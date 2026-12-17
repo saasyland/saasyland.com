@@ -89,7 +89,7 @@ export const Route = createFileRoute("/app")({
 
 ## 読み込み中のスケルトン [#loading-skeletons]
 
-ほとんどのナビゲーションは、ペンディング UI が表示される前に完了します。リンクはホバー時とタッチ時にルートをプリロードし、公開ページはプリレンダリング済みです。ナビゲーションが `defaultPendingMs` の <RepositoryFact name="navigationPendingMs" unit="millisecond" /> を過ぎても完了しない場合、ルーターはルートのスケルトンを表示します。`defaultPendingMinMs` は <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> なので、ページの準備ができた時点でスケルトンを取り除きます。これが起こるのは、低速な回線のときや、新しい Worker アイソレートへの最初のリクエストのときです（[パフォーマンス](/docs/conventions/performance#a-slow-navigation-shows-its-skeleton-at-once) を参照）。
+ほとんどのナビゲーションは、ペンディング UI が表示される前に完了します。リンクはホバー時とタッチ時にルートをプリロードし、公開ページはプリレンダリング済みです。ナビゲーションが `defaultPendingMs` の <RepositoryFact name="navigationPendingMs" unit="millisecond" /> を過ぎても完了しない場合、ルーターはルートのスケルトンを表示します。`defaultPendingMinMs` は <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> なので、ページの準備ができた時点でスケルトンを取り除きます。これが起こるのは、低速な回線のときや、新しい Worker アイソレートへの最初のリクエストのときです（[パフォーマンス](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once) を参照）。
 
 デフォルトのペンディングコンポーネントはありません。すべてのレイアウトルートとページルートが独自の `pendingComponent` を設定します。docs のページは docs レイアウトの内側に描画されます。`_site.docs.index.tsx` と `_site.docs.$.tsx` は、サイドバーの横に記事とその目次を描く `DocsIndexPending` と `DocsPagePending` を表示し、`docs` レイアウトは、別の場所から docs に入ったときに `DocsPending` を表示します。変更履歴のルート `_site.docs.project.changelog.index.tsx` と `_site.docs.project.changelog.page.$page.tsx` も `DocsPagePending` を表示します。各スケルトンは自分が代わりに表示されるページの見た目をそのまま再現します。
 
@@ -111,7 +111,7 @@ export const Route = createFileRoute("/app")({
 `src/router.tsx` がエクスポートする `getRouter` は、リクエストごとに新しい `QueryClient` とルーターを作成し、次の設定を行います。
 
 - `presentation/components/custom` のデフォルトのエラーと not-found の各コンポーネント。デフォルトのペンディングコンポーネントは設定しません（[読み込み中のスケルトン](#loading-skeletons)を参照）
-- インテントによるプリロードと <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> の `defaultPreloadStaleTime`。プリロード済みのページや再訪したページが何かを取得し直すかどうかは、ルーターではなく TanStack Query が決めます（[キャッシュと SSR](/docs/architecture/caching-and-ssr) と [パフォーマンス](/docs/conventions/performance#the-headers-pages-load-before-a-click) を参照）
+- インテントによるプリロードと <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> の `defaultPreloadStaleTime`。プリロード済みのページや再訪したページが何かを取得し直すかどうかは、ルーターではなく TanStack Query が決めます（[キャッシュと SSR](/docs/architecture/caching-and-ssr) と [パフォーマンス](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click) を参照）
 - 受信した URL からロケールプレフィックスを取り除き、生成するリンクには付け直す `rewrite`
 - `setupRouterSsrQueryIntegration` による SSR クエリ統合
 

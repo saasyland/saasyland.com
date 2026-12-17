@@ -142,7 +142,7 @@ Chaque déploiement en production lancé par la CI soumet les pages qu’il a aj
 
 ## Ce que charge un robot d’exploration
 
-Googlebot rend les pages qu’il explore, et chaque script qu’une page charge est une requête d’exploration de plus : dans les statistiques d’exploration de la Search Console fin novembre 2026, 92 % des requêtes de Googlebot vers saasyland.com étaient des fichiers JavaScript. L’en-tête ne précharge ses pages qu’après une interaction, qu’un robot d’exploration ne fait jamais : un robot qui rend une page ne récupère donc que les scripts de cette page et n’appelle aucune fonction serveur. [Performances](/docs/conventions/performance#the-headers-pages-load-before-a-click) compte les scripts que cela économise sur chaque page.
+Googlebot rend les pages qu’il explore, et chaque script qu’une page charge est une requête d’exploration de plus : dans les statistiques d’exploration de la Search Console fin novembre 2026, 92 % des requêtes de Googlebot vers saasyland.com étaient des fichiers JavaScript. L’en-tête ne précharge ses pages qu’après une interaction, qu’un robot d’exploration ne fait jamais : un robot qui rend une page ne récupère donc que les scripts de cette page et n’appelle aucune fonction serveur. [Performances](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click) compte les scripts que cela économise sur chaque page.
 
 ## Adresses canoniques [#canonical-addresses]
 

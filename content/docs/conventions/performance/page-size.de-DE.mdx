@@ -1,0 +1,63 @@
+---
+title: "Seitengröße"
+description: "HTML nur mit Klassen, die greifen können, lange Listen, die vom Container aus gestaltet werden, einmal gezeichnete Icons, HTML-Budget und Paginierung."
+metaTitle: "Performance: Seitengröße und HTML-Budget"
+---
+
+## Ein wiederholtes Icon wird einmal gezeichnet [#a-repeated-icon-is-drawn-once]
+
+Ein Inline-SVG-Icon trägt seine Pfade und Attribute im HTML, also wiederholt ein Icon, das eine Liste wiederholt, sie alle. Die Landingpage zeichnete den Haken oder das Code-Zeichen von `FeatureCheck` 74-mal und die Sanduhr neben jeder Option des CLI-Konfigurators, die noch kommt, 29-mal. `IconSymbol` in `icon-symbol.tsx` zeichnet ein Icon einmal, in einem `<symbol>`, und `IconUse` wiederholt es mit einem `<use>`, das auf die ID des Symbols zeigt: `FeatureLegend` zeichnet das Icon jeder Quelle, das jeder `FeatureCheck` der Seite wiederholt, und der Hinweis des Konfigurators auf die Optionen, die noch kommen, zeichnet die Sanduhr, die jede solche Option wiederholt. Der Browser malt ein `<use>` wie das Icon, auf das es zeigt, also sieht die Seite gleich aus. Nutze das Paar für ein Icon, das eine Liste wiederholt und das ein Element derselben Seite immer zeichnet, wie es eine Legende tut; `icon-symbol.component.test.tsx` prüft, dass die Pfade des Icons nur einmal im Dokument stehen.
+
+Auf einem Build mit `bun run build:test` das HTML, das der Worker sendet:
+
+| HTML                  | Vorher  | Nachher |
+| --------------------- | ------- | ------- |
+| `/`, Byte             | 598.502 | 570.747 |
+| `/`, Elemente         | 2.922   | 2.763   |
+| `/features`, Byte     | 264.977 | 246.513 |
+| `/features`, Elemente | 1.465   | 1.383   |
+
+## Das HTML enthält nur Klassen, die greifen können [#the-html-carries-only-the-classes-that-can-apply]
+
+Jede Klasse an einem gerenderten Element ist Text, den der Browser herunterlädt, parst und mit dem Stylesheet abgleicht, auf jeder Seite, die das Element rendert. Das `ToggleGroupItem` von shadcn gab jedem Eintrag die Klassen, die die Einträge einer Gruppe ohne Abstand verbinden, dazu die Variante `data-[state=on]` von Radix, die React Aria nie setzt: 883 Bytes pro Eintrag, die nur eine `ToggleGroup` mit `spacing={0}` anwenden kann. Der CLI-Konfigurator rendert 59 Einträge in Gruppen mit Abstand, also trug die Landingpage 52 KB Klassen, die nie griffen. `ToggleGroupItem` fügt die Klassen für verbundene Gruppen jetzt nur hinzu, wenn `spacing` seiner Gruppe 0 ist, `toggle.tsx` enthält die Radix-Variante nicht mehr, und `toggle-group.component.test.tsx` prüft je eine Gruppe beider Arten. Gib einer gemeinsam genutzten Komponente die Klassen einer ihrer Varianten nur dort, wo diese Variante verwendet wird.
+
+Auf einem Build mit `bun run build:test` blieben die Werte von Lighthouse, wo sie waren, und das HTML, das der Worker sendet, wurde kleiner:
+
+| HTML, Byte                       | Vorher  | Nachher |
+| -------------------------------- | ------- | ------- |
+| `/`                              | 598.502 | 546.405 |
+| `/`, mit Brotli komprimiert      | 47.323  | 47.106  |
+| `/de-DE`                         | 612.183 | 560.086 |
+| `/de-DE`, mit Brotli komprimiert | 51.270  | 50.980  |
+
+## Eine lange Liste gestaltet ihre Einträge vom Container aus [#a-long-list-styles-its-items-from-the-container]
+
+Eine Klassenliste an jedem Eintrag einer langen Liste wiederholt sich im HTML jeder Seite, die die Liste zeigt. Jeder Link zu einem Pull-Request oder einem Release im Changelog trug dieselbe Klassenliste von 252 Zeichen: bei heute 1.878 solcher Links auf Englisch etwa 490 KB HTML, verteilt auf die Seiten des Changelogs, und etwa ein Drittel der 1,4 MB, die der Changelog als einzelne Seite wog. Jeder Link ist jetzt ein schlichtes `<a href aria-label>`, und `ChangelogDays` in `changelog-links.tsx` gestaltet sie alle einmal vom Element um die Liste aus, mit beliebigen Varianten von Tailwind wie `[&_li>a[aria-label]]:text-muted-foreground`. Die shadcn-Komponenten gestalten ihre Kinder genauso, etwa mit `[&_svg]:shrink-0`. Screenshots mit vierfacher Pixeldichte von zwei Einträgen, hell und dunkel, im Ruhezustand und beim Hover, auf Englisch und Deutsch, waren vorher und nachher pixelgenau gleich.
+
+Gestalte ein Element, das eine Liste wiederholt, von seinem Container aus, sobald die Liste Dutzende Einträge erreichen kann, und gib dem Selektor etwas, das nur diese Elemente haben, etwa ein Attribut, damit er sonst nichts im Container trifft.
+
+## Jede Seite bleibt innerhalb eines HTML-Budgets [#every-page-stays-within-an-html-budget]
+
+Der Browser lädt jedes Byte HTML herunter, parst es und baut aus jedem Tag ein Element, bevor die Seite vollständig ist, und Suchmaschinen lesen nur bis zu einer bestimmten Menge: Die Bing Webmaster Tools melden „HTML size is too long“ ab einer weichen Grenze von 1 MB. Keine Seite kommt in ihre Nähe. Eine Liste, die immer weiter wächst, hält jede ihrer Seiten in ihrer längsten Sprache bei höchstens etwa 450 KB: <RepositoryFact name="changelogDaysPerPage" /> Tage pro Seite waren das Maximum, bei dem jede Seite des Changelogs darunter blieb, auf Englisch und auf Ukrainisch, während der Changelog als eine einzige Seite auf Englisch 1.390 KB und auf Ukrainisch 1.682 KB gewogen hatte. Am 12. Dezember 2026 war der ukrainische Beitrag, der Vercel und Cloudflare vergleicht, mit 662 KB die schwerste Seite der Website, und die Landingpage wog 540 KB auf Englisch und 610 KB auf Ukrainisch.
+
+Miss eine Seite nicht nur auf Englisch, sondern auch auf Ukrainisch, wo die Texte am längsten sind, und zwar unkomprimiert: `curl -s -H "Accept-Encoding: identity" -o /dev/null -w "%{size_download}" <url>`. Ein Pull-Request, der jeder Seite Markup hinzufügt, nennt die Menge, wie es der des Menüs für Smartphones mit seinen 10,3 KB tat.
+
+`scripts/verify-build.ts` lässt den Build scheitern, wenn eine vorgerenderte Seite mehr als <RepositoryFact name="pageHtmlMaxKilobytes" /> KB HTML enthält (`PAGE_HTML_MAX_KILOBYTES` in `src/modules/_core/constants/performance.ts`), nennt jede solche Seite mit ihrer Größe und gibt die schwerste Seite mit ihrer Größe aus, wenn der Build gelingt. Das Budget lässt der schwersten Seite etwa ein Fünftel Spielraum und bleibt deutlich unter der Grenze von Bing. Eine Seite, die es erreicht, gestaltet ein wiederholtes Element von seinem Container aus oder teilt die wachsende Liste auf mehrere Seiten auf, wie [Eine lange Liste gestaltet ihre Einträge vom Container aus](#a-long-list-styles-its-items-from-the-container) und [Eine Liste, die immer weiter wächst, wird paginiert](#a-list-that-keeps-growing-is-paginated) beschreiben, statt das Budget zu erhöhen. Die Seiten, die der Worker bei jeder Anfrage rendert, etwa die Kursseiten und die Anmeldung, sind nicht in der Ausgabe des Builds: Miss sie mit dem Befehl oben.
+
+## Eine Liste, die immer weiter wächst, wird paginiert [#a-list-that-keeps-growing-is-paginated]
+
+Eine Liste ohne Obergrenze, etwa der Changelog oder das Archiv des Blogs, wird in Seiten mit einer festen Zahl von Einträgen aufgeteilt, sodass keine Seite mit der Historie wächst. Jede Seite nach der ersten ist eine vollwertige Seite:
+
+- sie wird vorgerendert, ausgehend von den Links des Pagers auf den Seiten davor;
+- sie nennt ihre eigene Adresse als kanonisch, nie die der ersten Seite, und trägt die `hreflang`-Alternativen jeder Sprache;
+- sie steht in der Sitemap der Seiten, mit ihrem `lastmod`;
+- sie hat einen eigenen Titel und eine eigene Beschreibung, etwa „Changelog, Seite 2“, innerhalb der Länge, die ein Suchergebnis zeigt;
+- eine Seitenzahl außerhalb des Bereichs oder etwas, das keine Zahl ist, ergibt eine 404;
+- eine Adresse, die die Liste früher hatte, antwortet mit `301` und der Seite, die ihren Eintrag jetzt enthält, so wie `/docs/project/changelog/<date>` zu `/docs/project/changelog/page/<n>#<date>` führt, bei einem Tag auf der ersten Seite zu `/docs/project/changelog#<date>`.
+
+Die Seiten des Changelogs sind `_site.docs.project.changelog.page.$page.tsx`, mit <RepositoryFact name="changelogDaysPerPage" /> Tagen pro Seite, die Weiterleitung von der alten Adresse eines Tages ist `_site.docs.project.changelog.$day.tsx`, und die Seiten des Archivs kommen aus `src/lib/blog-archive.ts`. `content.spec.ts` prüft jede Seite des Changelogs mit ihren Tagen, Links und dem Pager, die Weiterleitung mit ihrem Anker und die 404-Antworten, `e2e/data/content.pages.ts` fügt die zweite Seite zu den Seiten hinzu, die die anderen Specs prüfen, und `seo.spec.ts` prüft die Sitemap sowie die kanonische Adresse und die Alternativen jeder Seite darin ([Suche und Social-Media-Vorschauen](/docs/features/seo)).
+
+## Verwandte Seiten
+
+- [Performance](/docs/conventions/performance)
+- [Animationen und verborgene Oberflächen](/docs/conventions/performance/animation-and-hidden-ui)

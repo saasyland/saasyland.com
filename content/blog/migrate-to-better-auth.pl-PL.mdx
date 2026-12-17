@@ -300,7 +300,7 @@ export const authorized = (permission?: Permission) =>
     })
 ```
 
-Guard trasy, który przekierowuje niezalogowanych odwiedzających, to wygoda dla nich; dane chroni kontrola w funkcji serwerowej. Nasz [przewodnik po funkcjach serwerowych](/docs/guides/server-functions) wyjaśnia ten wzorzec, a [przewodnik po rolach i uprawnieniach](/docs/guides/roles-and-permissions) pokazuje, jak deklaruje się uprawnienia.
+Guard trasy, który przekierowuje niezalogowanych odwiedzających, to wygoda dla nich; dane chroni kontrola w funkcji serwerowej. Nasz [przewodnik po funkcjach serwerowych](/docs/conventions/server-functions) wyjaśnia ten wzorzec, a [przewodnik po rolach i uprawnieniach](/docs/guides/roles-and-permissions) pokazuje, jak deklaruje się uprawnienia.
 
 **Pliki cookie.** Better Auth ustawia pliki cookie przez Twój framework, a TanStack Start potrzebuje do tego wtyczki `tanstackStartCookies()`. Przewodnik Better Auth dla TanStack Start każe „make sure this is the last plugin in the array”, i konfiguracja saasyland.com rzeczywiście kończy się tą wtyczką. W Next.js jej odpowiednikiem jest wtyczka `nextCookies()`.
 

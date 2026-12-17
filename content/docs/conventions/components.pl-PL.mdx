@@ -6,6 +6,37 @@ metaDescription: "Minimalne abstrakcje, komponenty czytające własne dane i tł
 
 To w komponentach najłatwiej narastają warstwy, o które nikt nie prosił. Poniższe reguły sprawiają, że każdy ekran da się zrozumieć z jednego pliku: otwierasz komponent i widzisz dane, które odczytuje, tekst, który pokazuje, i klasy, które stosuje.
 
+## Trasy składają strony
+
+Plik trasy definiuje komponent `<Name>Page` lub `<Name>Layout`, `NAMESPACE` lub `NAMESPACES`, loader i `head`. Strona jedynie rozmieszcza widżety; widżety znajdują się w `src/presentation/components/custom/<feature>/`. Tak wygląda layout (`src/routes/app.tsx`):
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; zobacz [Paski przewijania](/docs/ui/theme#scrollbars). Ma też `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` z `src/presentation/theme/layout.ts`, który router wskazuje w `scrollToTopSelectors`: link otwiera następną stronę od góry obszaru treści, tak jak zrobiłby to z oknem, a Wstecz przywraca pod tym identyfikatorem miejsce, w którym czytelnik skończył. Jego klasy pochodzą z `src/presentation/theme/layout.ts`, z którego korzystają też layout panelu administracyjnego i szkielety obu layoutów, więc oba panele mają tę samą ramę.
+
 ## Minimalne abstrakcje
 
 - **Jeden oczywisty mechanizm na zagadnienie.** Wywołuj bibliotekę bezpośrednio: `toast.error(...)` z `sonner`, `hasPermission(...)` z `auth.access.ts`, `Button` z shadcn. Nie dodawaj fasady, fabryki, providera ani komponentu opakowującego, który tylko przekazuje właściwości dalej lub zmienia ich nazwy.
@@ -57,7 +88,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 })}
 ```
 
-Wybór jednej z dwóch opcji to dwa wpisy, z których drugi jest zanegowany, jak w powyższym `newsletter-form.tsx`. Klucze mogą być obliczane: `curriculum.tsx` zapisuje `[COMPACT_COLUMNS]: compact`. Długi ciąg klas używany w pliku więcej niż raz staje się stałą w tym pliku, np. `HEADING_CLASSNAME` w `src/presentation/components/custom/footer.tsx`. Ciągi klas, które współdzieli kilka plików, trafiają do `src/presentation/theme/`, jak `SECTION_CLASSES` w `layout.ts`, a styl, który współdzieli kilka elementów jednego rodzaju, jest komponentem z wariantami `cva`, jak `CtaLink` i `ctaVariants` w `cta-link.tsx`. Element, który powtarza długa lista, nigdy nie ma własnego długiego ciągu klas: element otaczający listę styluje wszystkie pozycje naraz dowolnym wariantem, tak jak `ChangelogDays` w `changelog-links.tsx` robi to z `[&_li>a[aria-label]]:`, bo ciąg klas na każdej pozycji powtarza się w HTML-u ([Wydajność](/docs/conventions/performance#a-long-list-styles-its-items-from-the-container)).
+Wybór jednej z dwóch opcji to dwa wpisy, z których drugi jest zanegowany, jak w powyższym `newsletter-form.tsx`. Klucze mogą być obliczane: `curriculum.tsx` zapisuje `[COMPACT_COLUMNS]: compact`. Długi ciąg klas używany w pliku więcej niż raz staje się stałą w tym pliku, np. `HEADING_CLASSNAME` w `src/presentation/components/custom/footer.tsx`. Ciągi klas, które współdzieli kilka plików, trafiają do `src/presentation/theme/`, jak `SECTION_CLASSES` w `layout.ts`, a styl, który współdzieli kilka elementów jednego rodzaju, jest komponentem z wariantami `cva`, jak `CtaLink` i `ctaVariants` w `cta-link.tsx`. Element, który powtarza długa lista, nigdy nie ma własnego długiego ciągu klas: element otaczający listę styluje wszystkie pozycje naraz dowolnym wariantem, tak jak `ChangelogDays` w `changelog-links.tsx` robi to z `[&_li>a[aria-label]]:`, bo ciąg klas na każdej pozycji powtarza się w HTML-u ([Wydajność](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
 
 `~/src/lib/cn` to wymóg, a nie kwestia upodobań. To `createCn` zbudowany z `src/presentation/theme/cn.config.ts` i tablic, które `bun run generate:cn` zapisuje do `.source/cn-tables.ts`. Konfiguracja rejestruje tokeny typografii projektu (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` oraz rozmiary `text-headline-*` i `text-display-*`) jako rozmiary czcionki. Zwykły `cn` odczytałby je jako kolory i odrzucił jedną z dwóch klas, które uznaje za sprzeczne: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` zgubiłoby rozmiar czcionki. Do typografii używaj tych tokenów zamiast zwykłych rozmiarów, a kolorów motywu (`text-foreground`, `text-muted-foreground`, `bg-card`) zamiast stałych.
 
@@ -96,7 +127,7 @@ Ikona obok wiersza tekstu, na przykład gwiazdka obok liczby, jest wyśrodkowana
 
 `src/presentation/components/shadcn/` zawiera prymitywy shadcn/ui w stylu `aria-lyra` wskazanym w `components.json`, zbudowane na React Aria Components. Ekrany importują je bezpośrednio; nie ma warstwy opakowań. Dodawaj prymityw przez CLI shadcn, a plik prymitywu zmieniaj tylko po to, by naprawić sam prymityw, np. jego zachowanie fokusu lub dostępność, nigdy dla wyglądu jednego ekranu. Właściwości React Aria różnią się od nawyków z DOM: `onPress`, `isDisabled`, `isOpen` z `onOpenChange`, `isSelected`. Pełną tabelę i opis tego, jak nieużywane prymitywy zostają poza CSS, znajdziesz na stronie [Komponenty shadcn](/docs/ui/shadcn-components).
 
-Gdy żaden prymityw nie ma kształtu potrzebnego kontrolce, ekran używa samego komponentu React Aria, nigdy ręcznie napisanego elementu: przycisk odtwarzania prezentacji kursu i `back-to-top.tsx` używają `Button` z `react-aria-components`, a oferta cen regionalnych w `pricing.tsx` używa `CheckboxField` i `CheckboxButton`. Oferta stylizuje swoje pole na podstawie natywnego stanu `:checked` (`group-has-checked:`), a nie `data-selected`, ponieważ Worker odznacza je w prerenderowanym HTML-u dla kupującego, który z niej zrezygnował, jeszcze przed hydratacją strony. Natywny `<button>` zostaje tylko w `copy-button.tsx`, gdzie Motion animuje szerokość samego przycisku, gdy zmienia się jego etykieta, oraz w `mobile-menu.tsx`, którego przycisk menu i przycisk zamykania otwierają i zamykają menu na telefonie przez `popovertarget` z Popover API, zanim uruchomią się skrypty strony ([Wydajność](/docs/conventions/performance#the-phone-menu-opens-without-a-script)). Oba biorą wygląd z `buttonVariants` z `button.tsx` shadcn za pośrednictwem `MENU_BUTTON_CLASS`, więc pasują do otaczających je przycisków shadcn. Poza przyciskiem kopiowania natywna kontrolka jest dozwolona tylko tam, gdzie odwiedzający może ją nacisnąć podczas wczytywania strony, więc musi działać przed hydratacją, i jest stylizowana w ten sam sposób ([Wydajność](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+Gdy żaden prymityw nie ma kształtu potrzebnego kontrolce, ekran używa samego komponentu React Aria, nigdy ręcznie napisanego elementu: przycisk odtwarzania prezentacji kursu i `back-to-top.tsx` używają `Button` z `react-aria-components`, a oferta cen regionalnych w `pricing.tsx` używa `CheckboxField` i `CheckboxButton`. Oferta stylizuje swoje pole na podstawie natywnego stanu `:checked` (`group-has-checked:`), a nie `data-selected`, ponieważ Worker odznacza je w prerenderowanym HTML-u dla kupującego, który z niej zrezygnował, jeszcze przed hydratacją strony. Natywny `<button>` zostaje tylko w `copy-button.tsx`, gdzie Motion animuje szerokość samego przycisku, gdy zmienia się jego etykieta, oraz w `mobile-menu.tsx`, którego przycisk menu i przycisk zamykania otwierają i zamykają menu na telefonie przez `popovertarget` z Popover API, zanim uruchomią się skrypty strony ([Wydajność](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)). Oba biorą wygląd z `buttonVariants` z `button.tsx` shadcn za pośrednictwem `MENU_BUTTON_CLASS`, więc pasują do otaczających je przycisków shadcn. Poza przyciskiem kopiowania natywna kontrolka jest dozwolona tylko tam, gdzie odwiedzający może ją nacisnąć podczas wczytywania strony, więc musi działać przed hydratacją, i jest stylizowana w ten sam sposób ([Wydajność](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
 ## Obwódki fokusu
 
@@ -120,6 +151,5 @@ Zmierzone uzasadnienie znajduje się na stronie [Wydajność](/docs/conventions/
 
 ## Powiązane strony
 
-- [Wzorce kompozycji](/docs/ui/composition-patterns)
 - [Formularze i tabele](/docs/conventions/forms-and-tables)
 - [Dostępność](/docs/conventions/accessibility)

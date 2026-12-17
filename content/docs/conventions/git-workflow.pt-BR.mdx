@@ -8,22 +8,27 @@ O histórico de `main` faz parte do produto: cada pull request mesclado com squa
 
 ## Commits
 
-As mensagens de commit seguem o Conventional Commits, escritas sem emoji; o hook `prepare-commit-msg` adiciona o emoji do tipo (veja [Conventional commits](/docs/tooling/conventional-commits) para a tabela):
+Os assuntos dos commits seguem `<type>(<scope>): <description>`. O escopo é opcional e `!` indica uma breaking change. Escreva o assunto sem emoji:
 
 ```sh
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
+O hook `prepare-commit-msg` em `.vite-hooks/` executa `bun scripts/commit-msg.ts`, que valida o assunto e adiciona como prefixo o emoji do seu tipo, de modo que o commit acima se torna `🐛 fix(auth): keep the locale in verification links`.
+
+<RepositoryTable name="commitTypes" columns={["Tipo", "Emoji"]} />
+
+Qualquer outro tipo, ou um assunto fora do formato convencional, interrompe o commit e exibe a lista de tipos permitidos. O hook não altera assuntos que já começam com um emoji, que foram gerados pelo Git (`Merge`, `Revert "`, `fixup!`, `squash!`) nem mensagens de merge, squash e template.
+
 - O assunto é em minúsculas, no imperativo, e diz o que a alteração faz para os seus usuários: `feat(course): reorder the catalogue from the course list`, não `update course files`.
 - O escopo é o módulo ou a funcionalidade: `course`, `auth`, `a11y`, `deps`, `readme`.
-- O tipo é um de `feat` ✨, `fix` 🐛, `docs` 📚, `refactor` 📦, `chore` ♻️, `test` 🚨, `perf` 🚀, `build` 🛠️, `ci` ⚙️, `style` 💎 e `revert` 🗑️; o hook rejeita qualquer outro. Nunca digite o emoji você mesmo: o hook não verifica um assunto que já começa com um emoji.
 - Divida um pull request em commits lógicos: o recurso, a sua documentação como `docs(<scope>)` e as correções encontradas no caminho.
 - Nunca faça commit com `--no-verify`. O hook `pre-commit` executa `bun run check:pre-commit`; quando ele falhar, corrija a causa.
 - Formate e aplique o lint apenas nos arquivos que você alterou, com `bunx vp fmt <files>` e `bunx vp lint --fix <files>`. Não execute `bun run check:fix` nem `vp check --fix` sobre o repositório inteiro: eles reescrevem arquivos que você não tocou, incluindo as configurações compartilhadas do editor em `.vscode/settings.json`. Se `.vscode/` aparecer em `git status`, restaure-o a partir de `HEAD`.
 
 ## Nenhuma atribuição a IA
 
-Os commits e as descrições de pull requests não levam trailer `Co-Authored-By` de uma ferramenta de IA, nenhuma linha "Generated with" nem qualquer outra atribuição a IA, mesmo quando uma ferramenta a adiciona por padrão. O GitHub associa o endereço desse trailer a uma conta sem relação com o projeto, que passa então a aparecer como colaboradora do repositório. O hook `commit-msg` rejeita uma mensagem de commit que contenha uma dessas atribuições e indica a linha a remover (veja [Conventional commits](/docs/tooling/conventional-commits)). O mesmo vale para as correções enviadas upstream (veja [Dependências](/docs/conventions/dependencies)).
+Os commits e as descrições de pull requests não levam trailer `Co-Authored-By` de uma ferramenta de IA, nenhuma linha "Generated with" nem qualquer outra atribuição a IA, mesmo quando uma ferramenta a adiciona por padrão. O GitHub associa o endereço desse trailer a uma conta sem relação com o projeto, que passa então a aparecer como colaboradora do repositório. O hook `commit-msg` rejeita uma mensagem de commit que contenha uma dessas atribuições e indica a linha a remover (veja [Hooks do Git](/docs/testing/checks#git-hooks)). O mesmo vale para as correções enviadas upstream (veja [Dependências](/docs/conventions/dependencies)).
 
 ## O que os commits e os pull requests dizem [#what-commits-and-pull-requests-say]
 
@@ -107,6 +112,5 @@ A CI executa `bun run check` e `bun run test:coverage`, verifica o site sem cada
 
 ## Páginas relacionadas
 
-- [Conventional commits](/docs/tooling/conventional-commits)
 - [Como contribuir](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)

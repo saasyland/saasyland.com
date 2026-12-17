@@ -6,7 +6,6 @@
     "cloudflare-d1",
     "use-intl",
     "fumadocs",
-    "server-functions",
     "resend",
     "github-app",
     "cloudflare-kv",

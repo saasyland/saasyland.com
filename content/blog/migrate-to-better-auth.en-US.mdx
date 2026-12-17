@@ -296,7 +296,7 @@ export const authorized = (permission?: Permission) =>
     })
 ```
 
-A route guard that redirects signed-out visitors is a convenience for them; the check in the server function is what protects the data. Our [server functions guide](/docs/guides/server-functions) explains the pattern, and the [roles and permissions guide](/docs/guides/roles-and-permissions) how permissions are declared.
+A route guard that redirects signed-out visitors is a convenience for them; the check in the server function is what protects the data. Our [server functions guide](/docs/conventions/server-functions) explains the pattern, and the [roles and permissions guide](/docs/guides/roles-and-permissions) how permissions are declared.
 
 **Cookies.** Better Auth sets cookies through your framework, and TanStack Start needs its `tanstackStartCookies()` plugin for that. Better Auth’s TanStack Start guide says to "make sure this is the last plugin in the array", and saasyland.com’s configuration ends with it. On Next.js, the equivalent plugin is `nextCookies()`.
 

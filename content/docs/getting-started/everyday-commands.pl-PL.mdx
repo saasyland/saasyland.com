@@ -32,7 +32,7 @@ bun run test:watch
 
 ## Przed commitem
 
-Hook `pre-commit` uruchamia `bun run check:pre-commit`, który poprawia formatowanie i lint plików dodanych do commita i wykonuje część kontroli z `bun run check`. Hook `prepare-commit-msg` sprawdza, czy komunikat jest [konwencjonalnym commitem](/docs/tooling/conventional-commits), i dodaje do niego emoji, a hook `commit-msg` odrzuca wzmianki o udziale AI. Żeby sformatować i sprawdzić lintem własne pliki, zanim dodasz je do commita:
+Hook `pre-commit` uruchamia `bun run check:pre-commit`, który poprawia formatowanie i lint plików dodanych do commita i wykonuje część kontroli z `bun run check`. Hook `prepare-commit-msg` sprawdza, czy komunikat jest [konwencjonalnym commitem](/docs/conventions/git-workflow), i dodaje do niego emoji, a hook `commit-msg` odrzuca wzmianki o udziale AI. Żeby sformatować i sprawdzić lintem własne pliki, zanim dodasz je do commita:
 
 ```sh
 bunx vp fmt <files>

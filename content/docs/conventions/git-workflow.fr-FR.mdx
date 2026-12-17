@@ -8,22 +8,27 @@ L’historique de `main` fait partie du produit : chaque pull request fusionné
 
 ## Commits
 
-Les messages de commit suivent Conventional Commits et s’écrivent sans émoji ; le hook `prepare-commit-msg` ajoute l’émoji du type (voir [Commits conventionnels](/docs/tooling/conventional-commits) pour le tableau) :
+Les sujets de commit suivent le format `<type>(<scope>): <description>`. La portée est facultative et `!` signale un changement incompatible. Écrivez le sujet sans emoji :
 
 ```sh
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
+Le hook `prepare-commit-msg` de `.vite-hooks/` exécute `bun scripts/commit-msg.ts`, qui valide le sujet et le préfixe de l’emoji correspondant à son type ; le commit ci-dessus devient ainsi `🐛 fix(auth): keep the locale in verification links`.
+
+<RepositoryTable name="commitTypes" columns={["Type", "Emoji"]} />
+
+Tout autre type, ou un sujet qui ne respecte pas le format conventionnel, interrompt le commit en affichant la liste des types autorisés. Le hook ne modifie pas les sujets qui commencent déjà par un emoji, ceux générés par Git (`Merge`, `Revert "`, `fixup!`, `squash!`), ni les messages de merge, de squash et de modèle.
+
 - Le sujet est en minuscules, à l’impératif, et dit ce que la modification apporte à ses utilisateurs : `feat(course): reorder the catalogue from the course list`, et non `update course files`.
 - La portée est le module ou la fonctionnalité : `course`, `auth`, `a11y`, `deps`, `readme`.
-- Le type est l’un de `feat` ✨, `fix` 🐛, `docs` 📚, `refactor` 📦, `chore` ♻️, `test` 🚨, `perf` 🚀, `build` 🛠️, `ci` ⚙️, `style` 💎 et `revert` 🗑️ ; le hook rejette tout autre type. Ne tapez jamais l’émoji vous-même : le hook ne vérifie pas un sujet qui commence déjà par un émoji.
 - Découpez une pull request en commits logiques : la fonctionnalité, sa documentation sous la forme `docs(<scope>)`, et les corrections trouvées en chemin.
 - Ne committez jamais avec `--no-verify`. Le hook `pre-commit` exécute `bun run check:pre-commit` ; lorsqu’il échoue, corrigez la cause.
 - Formatez et lintez uniquement les fichiers que vous avez modifiés, avec `bunx vp fmt <files>` et `bunx vp lint --fix <files>`. N’exécutez pas `bun run check:fix` ni `vp check --fix` sur tout le dépôt : ils réécrivent des fichiers que vous n’avez pas touchés, y compris les réglages partagés de l’éditeur dans `.vscode/settings.json`. Si `.vscode/` apparaît dans `git status`, restaurez-le depuis `HEAD`.
 
 ## Aucune attribution à une IA
 
-Les commits et les descriptions de pull request ne portent aucun trailer `Co-Authored-By` pour un outil d’IA, aucune ligne « Generated with » ni aucune autre attribution à une IA, même lorsqu’un outil en ajoute une par défaut. GitHub associe l’adresse d’un tel trailer à un compte sans rapport, qui apparaît alors comme contributeur du dépôt. Le hook `commit-msg` rejette un message de commit qui en porte un et nomme la ligne à retirer (voir [Commits conventionnels](/docs/tooling/conventional-commits)). Il en va de même pour les correctifs proposés en amont (voir [Dépendances](/docs/conventions/dependencies)).
+Les commits et les descriptions de pull request ne portent aucun trailer `Co-Authored-By` pour un outil d’IA, aucune ligne « Generated with » ni aucune autre attribution à une IA, même lorsqu’un outil en ajoute une par défaut. GitHub associe l’adresse d’un tel trailer à un compte sans rapport, qui apparaît alors comme contributeur du dépôt. Le hook `commit-msg` rejette un message de commit qui en porte un et nomme la ligne à retirer (voir [Hooks Git](/docs/testing/checks#git-hooks)). Il en va de même pour les correctifs proposés en amont (voir [Dépendances](/docs/conventions/dependencies)).
 
 ## Ce que disent les commits et les pull requests [#what-commits-and-pull-requests-say]
 
@@ -107,6 +112,5 @@ La CI exécute `bun run check` et `bun run test:coverage`, vérifie le site sans
 
 ## Pages associées
 
-- [Commits conventionnels](/docs/tooling/conventional-commits)
 - [Contribuer](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)

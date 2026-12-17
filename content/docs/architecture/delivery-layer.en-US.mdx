@@ -87,7 +87,7 @@ The guards `requireSignedIn`, `requireAdmin`, `requirePermission`, `redirectIfSi
 
 ## Loading skeletons
 
-Most navigations finish before any pending UI appears: links preload their route on hover and touch, and public pages are prerendered. When a navigation has not finished after `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, the router shows the route's skeleton, and since `defaultPendingMinMs` is <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, it removes the skeleton the moment the page is ready. That happens on a slow connection or on the first request to a new Worker isolate (see [Performance](/docs/conventions/performance#a-slow-navigation-shows-its-skeleton-at-once)).
+Most navigations finish before any pending UI appears: links preload their route on hover and touch, and public pages are prerendered. When a navigation has not finished after `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, the router shows the route's skeleton, and since `defaultPendingMinMs` is <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, it removes the skeleton the moment the page is ready. That happens on a slow connection or on the first request to a new Worker isolate (see [Performance](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)).
 
 There is no default pending component. Every layout and page route sets its own `pendingComponent`. The docs pages are drawn inside the docs layout: `_site.docs.index.tsx` and `_site.docs.$.tsx` show `DocsIndexPending` and `DocsPagePending`, the article and its table of contents beside the sidebar, and the `docs` layout shows `DocsPending` when someone enters the docs from elsewhere. The changelog's routes, `_site.docs.project.changelog.index.tsx` and `_site.docs.project.changelog.page.$page.tsx`, show `DocsPagePending` too. Every skeleton mirrors the page it stands in for:
 
@@ -109,7 +109,7 @@ When you add a page, add its skeleton to the feature's pending file and set it a
 `src/router.tsx` exports `getRouter`, which creates a new `QueryClient` and router for every request. It sets:
 
 - default error and not-found components from `presentation/components/custom`, and no default pending component (see [Loading skeletons](#loading-skeletons))
-- preloading on intent, and a `defaultPreloadStaleTime` of <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, so TanStack Query, not the router, decides whether a preloaded or revisited page fetches anything again (see [Caching and SSR](/docs/architecture/caching-and-ssr) and [Performance](/docs/conventions/performance#the-headers-pages-load-before-a-click))
+- preloading on intent, and a `defaultPreloadStaleTime` of <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, so TanStack Query, not the router, decides whether a preloaded or revisited page fetches anything again (see [Caching and SSR](/docs/architecture/caching-and-ssr) and [Performance](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - a `rewrite` that removes the locale prefix from incoming URLs and adds it back to generated links
 - SSR query integration through `setupRouterSsrQueryIntegration`
 

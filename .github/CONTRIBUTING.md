@@ -30,7 +30,7 @@ This repository is the saasyland.com website: the marketing pages, docs, blog, c
 
    The browser suite serves the test build on port 3000. When another server holds that port, or you run several worktrees at once, give each run its own free port from 3020 to 3029, the ports the test build trusts: check it with `lsof -nP -iTCP:3027 -sTCP:LISTEN`, which prints nothing for a free port, then run `PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium`. Never stop a server you did not start. The run stops before the first test if the server on its port belongs to another worktree; [Playwright](https://saasyland.com/docs/testing/browser-tests#running-beside-other-worktrees) explains why.
 
-5. Write commit messages in the [conventional commit](https://saasyland.com/docs/tooling/conventional-commits) format, such as `fix(auth): keep the locale in verification links`. The commit hook adds the emoji.
+5. Write commit messages in the [conventional commit](https://saasyland.com/docs/conventions/git-workflow) format, such as `fix(auth): keep the locale in verification links`. The commit hook adds the emoji.
 
 ## Pull requests
 

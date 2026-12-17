@@ -13,7 +13,9 @@
     "german-style",
     "polish-style",
     "accessibility",
+    "security-checklist",
     "performance",
+    "seo",
     "testing",
     "dependencies",
     "git-workflow"

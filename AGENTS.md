@@ -35,7 +35,7 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 - Sign-in, sessions or permissions: skill `better-auth-best-practices`; [roles and permissions](content/docs/guides/roles-and-permissions.en-US.mdx).
 - Payments or licences: skill `polar-integration`.
 - Email: skills `react-email` and `resend`; [email templates](content/docs/guides/email-templates.en-US.mdx).
-- Worker, bindings or speed: skills `workers-best-practices` and `cf-cli`; [performance](content/docs/conventions/performance.en-US.mdx).
+- Worker, bindings or speed: skills `workers-best-practices` and `cf-cli`; [performance](content/docs/conventions/performance/index.en-US.mdx).
 - UI: [components](content/docs/conventions/components.en-US.mdx).
 - Copy, translations or docs: [translations](content/docs/conventions/translations.en-US.mdx), [German](content/docs/conventions/german-style.en-US.mdx) and [Polish](content/docs/conventions/polish-style.en-US.mdx) style.
 - Tests and flows: [testing](content/docs/conventions/testing.en-US.mdx).
@@ -49,7 +49,7 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 
 - `src/modules/<table>/`: one folder per real database table, with its schema, Zod schemas, types and `use-cases/`; copy `src/modules/course`. `src/modules/_core/` holds only what modules are built from.
 - `src/routes/`: route files whose loader awaits only what the first flush needs and streams the rest; copy `src/routes/admin.courses.index.tsx`, and `src/routes/admin.index.tsx` for a page that streams.
-- `src/presentation/components/custom/`: one component per file in flat folders, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in all nine locales, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx), [performance](content/docs/conventions/performance.en-US.mdx)).
+- `src/presentation/components/custom/`: one component per file in flat folders, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in all nine locales, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx), [performance](content/docs/conventions/performance/index.en-US.mdx)).
 - A hand-written constant lives in `<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/<topic>.ts`, and a function over it in the matching `utils` file or in `src/lib/`, which exports no constant. A vendor's code is in `src/integrations/<vendor>/`, the platform the app is built, checked and run on (the Worker request flow, `*.vite.ts` build and dev plugins, `testing/` and `lint/`) in `src/platform/`, programs in `scripts/`, each imported only by its own test, product content (menus, tiers, terms) and message protocols such as `LANDING_PREVIEW_MESSAGE` in `src/data/`, how a value looks beside the component that renders it or in `src/presentation/theme/`, and every path in `src/routes.ts`.
 - A list lives once, in the file that renders or runs it, or for the Worker in `src/platform/worker/`; no barrels. `src/platform/features/features.ts` names each optional feature's files: when `bun run check:features` cannot prune a reference, move the code, never add a pruner exception.
 - Import from `~/`, except in the files that `vite.config.ts`, `cloudflare.config.ts`, `scripts/generate-routes.ts` and the lint plugins load.

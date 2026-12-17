@@ -301,7 +301,7 @@ export const authorized = (permission?: Permission) =>
     })
 ```
 
-Una route guard che reindirizza i visitatori non autenticati è una comodità per loro; ciò che protegge i dati è il controllo nella server function. La nostra [guida alle server function](/docs/guides/server-functions) spiega lo schema, e la [guida a ruoli e permessi](/docs/guides/roles-and-permissions) come si dichiarano i permessi.
+Una route guard che reindirizza i visitatori non autenticati è una comodità per loro; ciò che protegge i dati è il controllo nella server function. La nostra [guida alle server function](/docs/conventions/server-functions) spiega lo schema, e la [guida a ruoli e permessi](/docs/guides/roles-and-permissions) come si dichiarano i permessi.
 
 **Cookie.** Better Auth imposta i cookie tramite il tuo framework, e per farlo TanStack Start ha bisogno del plugin `tanstackStartCookies()`. La guida di Better Auth per TanStack Start dice di «assicurarsi che sia l’ultimo plugin dell’array», e infatti la configurazione di saasyland.com si chiude con questo plugin. Su Next.js, il plugin equivalente è `nextCookies()`.
 

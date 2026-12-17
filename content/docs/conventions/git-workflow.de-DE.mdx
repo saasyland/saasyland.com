@@ -8,22 +8,27 @@ Die Historie von `main` ist Teil des Produkts: Jeder per Squash-Merge zusammenge
 
 ## Commits
 
-Commit-Nachrichten folgen Conventional Commits und werden ohne Emoji geschrieben; der Hook `prepare-commit-msg` fügt das Emoji des Typs hinzu (die Tabelle steht unter [Conventional Commits](/docs/tooling/conventional-commits)):
+Commit-Betreffzeilen folgen dem Muster `<type>(<scope>): <description>`. Der Scope ist optional, und `!` kennzeichnet eine inkompatible Änderung. Schreibe die Betreffzeile ohne Emoji:
 
 ```sh
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
+Der Hook `prepare-commit-msg` in `.vite-hooks/` führt `bun scripts/commit-msg.ts` aus, das die Betreffzeile validiert und das Emoji für ihren Typ voranstellt; aus dem obigen Commit wird so `🐛 fix(auth): keep the locale in verification links`.
+
+<RepositoryTable name="commitTypes" columns={["Typ", "Emoji"]} />
+
+Jeder andere Typ oder eine Betreffzeile ohne das konventionelle Format bricht den Commit mit der Liste der erlaubten Typen ab. Der Hook lässt Betreffzeilen unverändert, die bereits mit einem Emoji beginnen oder von Git erzeugt wurden (`Merge`, `Revert "`, `fixup!`, `squash!`), sowie Merge-, Squash- und Vorlagennachrichten.
+
 - Der Betreff ist kleingeschrieben, steht im Imperativ und sagt, was die Änderung für ihre Nutzer bewirkt: `feat(course): reorder the catalogue from the course list`, nicht `update course files`.
 - Der Scope ist das Modul oder das Feature: `course`, `auth`, `a11y`, `deps`, `readme`.
-- Der Typ ist einer von `feat` ✨, `fix` 🐛, `docs` 📚, `refactor` 📦, `chore` ♻️, `test` 🚨, `perf` 🚀, `build` 🛠️, `ci` ⚙️, `style` 💎 und `revert` 🗑️; der Hook lehnt jeden anderen ab. Tippe das Emoji nie selbst: Der Hook prüft keinen Betreff, der bereits mit einem Emoji beginnt.
 - Teile einen Pull-Request in logische Commits auf: die Funktion, ihre Dokumentation als `docs(<scope>)` und unterwegs gefundene Korrekturen.
 - Committe nie mit `--no-verify`. Der Hook `pre-commit` führt `bun run check:pre-commit` aus; wenn er fehlschlägt, behebe die Ursache.
 - Formatiere und linte nur die Dateien, die du geändert hast, mit `bunx vp fmt <files>` und `bunx vp lint --fix <files>`. Führe `bun run check:fix` oder `vp check --fix` nicht über das gesamte Repository aus: Sie schreiben Dateien um, die du nicht angefasst hast, einschließlich der gemeinsamen Editor-Einstellungen in `.vscode/settings.json`. Wenn `.vscode/` in `git status` erscheint, stelle es aus `HEAD` wieder her.
 
 ## Keine KI-Attribution
 
-Commits und Beschreibungen von Pull-Requests enthalten keinen `Co-Authored-By`-Trailer für ein KI-Werkzeug, keine Zeile "Generated with" und keine andere KI-Attribution, selbst wenn ein Werkzeug standardmäßig eine hinzufügt. GitHub ordnet die Adresse eines solchen Trailers einem fremden Konto zu, das dann als Mitwirkender des Repositorys erscheint. Der Hook `commit-msg` weist eine Commit-Nachricht zurück, die einen solchen Trailer enthält, und nennt die Zeile, die zu entfernen ist (siehe [Conventional Commits](/docs/tooling/conventional-commits)). Dasselbe gilt für Korrekturen, die upstream beigetragen werden (siehe [Abhängigkeiten](/docs/conventions/dependencies)).
+Commits und Beschreibungen von Pull-Requests enthalten keinen `Co-Authored-By`-Trailer für ein KI-Werkzeug, keine Zeile "Generated with" und keine andere KI-Attribution, selbst wenn ein Werkzeug standardmäßig eine hinzufügt. GitHub ordnet die Adresse eines solchen Trailers einem fremden Konto zu, das dann als Mitwirkender des Repositorys erscheint. Der Hook `commit-msg` weist eine Commit-Nachricht zurück, die einen solchen Trailer enthält, und nennt die Zeile, die zu entfernen ist (siehe [Git-Hooks](/docs/testing/checks#git-hooks)). Dasselbe gilt für Korrekturen, die upstream beigetragen werden (siehe [Abhängigkeiten](/docs/conventions/dependencies)).
 
 ## Was Commits und Pull-Requests sagen [#what-commits-and-pull-requests-say]
 
@@ -107,6 +112,5 @@ Die CI führt `bun run check` und `bun run test:coverage` aus, prüft mit `bun r
 
 ## Verwandte Seiten
 
-- [Conventional Commits](/docs/tooling/conventional-commits)
 - [Mitwirken](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)

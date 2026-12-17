@@ -1,0 +1,187 @@
+---
+title: "El script de entrada y la división del código"
+description: "Qué queda fuera del script de entrada del navegador y qué dentro: el ORM, mensajes, tablas del repositorio, esqueletos, loaders y objetos Intl."
+metaTitle: "Rendimiento: script de entrada y división del código"
+---
+
+## Los loaders se quedan en el chunk de su ruta [#loaders-stay-in-their-routes-chunk]
+
+`vite.config.ts` separa el loader de cada ruta en un chunk propio, junto con su componente, su componente de error y su componente de página no encontrada, mientras que TanStack Router, por defecto, deja el loader en el árbol de rutas. Dejarlo ahí hace que una navegación que nada ha precargado, un toque o un clic sin reposar sobre el enlace, sea una ida y vuelta más rápida, pero pone todos los loaders y lo que importan en el script de entrada. Medido en builds de `bun run build:test`, en Chromium con el ahorro de datos activado y 150 ms de latencia añadida por petición, en rondas intercaladas de 4 clics por build, de 8 a 12 clics por celda, con el tamaño de todos los scripts que carga cada página, con gzip:
+
+| Medida                                                             | Loaders separados | Loaders en el árbol de rutas |
+| ------------------------------------------------------------------ | ----------------- | ---------------------------- |
+| JavaScript en `/`                                                  | 530,5 KiB         | 644,5 KiB                    |
+| JavaScript en `/admin`                                             | 644,6 KiB         | 762,5 KiB                    |
+| Clic de `/` a `/courses`, sin nada precargado                      | 649 ms            | 508 ms                       |
+| Clic en la barra lateral de la administración, sin nada precargado | 515 ms            | 355 ms                       |
+
+Cada página cargaría unos 115 KiB más para ahorrar una ida y vuelta en los clics que la precarga no cubre, y las páginas de la cabecera ya se precargan, así que los loaders siguen separados.
+
+Las rutas bajo `/admin` y `/app` guardan, en cambio, su loader en el chunk de su componente, para que cargar por adelantado el código de una página de la consola cargue también su loader ([Las páginas del espacio de trabajo cargan en una sola ronda](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)).
+
+## Mantén el ORM fuera del navegador [#keep-the-orm-out-of-the-browser]
+
+Drizzle solo se ejecuta en el Worker. El navegador necesita los esquemas Zod de un módulo para sus formularios y sus tuplas de enum para sus campos de selección, así que ambos viven en archivos que no importan nada de Drizzle: `<table>.zod.ts` y `<table>.constants.ts` (consulta [Módulos](/docs/conventions/modules)). Una importación del navegador que llega a un `<table>.schema.ts` ejecuta `sqliteTable(...)`, una llamada que el bundler tiene que conservar, y arrastra consigo `drizzle-orm`.
+
+Antes, `<table>.zod.ts` también construía esquemas `insert`, `select` y `update` a partir de las tablas con `drizzle-zod`, y nada los leía en tiempo de ejecución. `drizzle-zod` retiene todo el espacio de nombres de zod, así que el bundler conservaba además todos los locales de zod, su conversor a JSON Schema y su compilador. Los esqueletos de carga de `/admin` y `/app` importaban `PreferencesCardPending` de `preferences-card.tsx`, que importaba `user.zod.ts`, y la división de código no separa los componentes de carga, así que todo ello se cargaba en cada página. Mover las tuplas a las constantes y eliminar esos esquemas le quitó a cada página unos 75 KiB de JavaScript comprimido con gzip. Los tamaños siguientes suman todos los scripts que carga cada página, comprimidos con gzip, según la salida de `bun run build:test`:
+
+| Página         | Antes     | Después   |
+| -------------- | --------- | --------- |
+| `/`            | 526,2 KiB | 450,7 KiB |
+| `/docs/<page>` | 612,1 KiB | 536,5 KiB |
+| `/blog`        | 487,2 KiB | 411,7 KiB |
+| `/app`         | 496,6 KiB | 421,0 KiB |
+| `/admin`       | 515,0 KiB | 439,4 KiB |
+
+`vite.config.ts` prohíbe `drizzle-orm` en el entorno del cliente mediante la protección de importaciones de TanStack Start:
+
+```ts title="vite.config.ts"
+importProtection: { client: { specifiers: [/^drizzle-orm(?:\/|$)/u] } },
+```
+
+Un build en el que una importación suya sobrevive al tree-shaking falla e imprime la cadena de importaciones desde la ruta hasta el archivo que llegó a Drizzle. Rompe la cadena donde empieza: importa la tupla desde las constantes del módulo o mueve el código a una función de servidor. Las importaciones de solo tipos se eliminan y nunca cuentan.
+
+## Carga los mensajes cuando una página los necesita [#load-messages-when-a-page-needs-them]
+
+La primera página que abre un visitante no carga ningún archivo de mensajes en el navegador: la ruta raíz y las rutas coincidentes precargan sus namespaces en la caché de consultas en el servidor, y TanStack Start envía esa caché con el HTML. El navegador carga un namespace solo cuando una navegación posterior necesita uno que la caché todavía no tiene.
+
+`import.meta.glob` da a cada archivo de mensajes un chunk propio, pero el mapa de cada archivo a su chunk, que nombra todos los namespaces de todos los locales, viaja en el módulo que llama al glob. Ese módulo era `i18n.messages.ts`, que importa la ruta raíz, y tenía el mapa dos veces, una para los mensajes y otra para los metadatos de página, así que cada página cargaba unos 240 KiB de loaders, 21 KiB con gzip. El mapa vive ahora solo en `i18n.loaders.ts`, y `loadNamespace` lo importa la primera vez que carga un namespace:
+
+```ts title="src/integrations/use-intl/i18n.messages.ts"
+const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loaders")
+```
+
+`loadPageMetadata` lee `metadata` del namespace de la página en lugar de un segundo mapa, así que el head de una página y sus mensajes salen del mismo chunk. El navegador descarga `i18n.loaders.ts`, unos 11 KiB con gzip, junto con el primer namespace que carga, en una navegación o al pasar el puntero sobre un enlace que precarga uno. Los namespaces raíz se siguen encontrando por nombre de archivo en `i18n.messages.ts`, y las claves de ese glob cuestan unos 2 KiB con gzip. Todos los scripts que carga cada página, con gzip, según la salida de `bun run build:test`:
+
+| Página         | Antes     | Después   |
+| -------------- | --------- | --------- |
+| `/`            | 462,9 KiB | 442,3 KiB |
+| `/docs/<page>` | 553,5 KiB | 532,9 KiB |
+| `/blog`        | 424,6 KiB | 404,0 KiB |
+| `/app`         | 430,4 KiB | 409,7 KiB |
+| `/admin`       | 452,8 KiB | 432,2 KiB |
+
+Carga los mensajes solo a través de `loadNamespace`, y nunca añadas un `import.meta.glob` sobre `messages/` a un módulo que importe la ruta raíz. `scripts/verify-build.ts` sigue los imports estáticos del script de entrada del navegador y hace fallar el build cuando contienen el loader de un namespace de página.
+
+## Las tablas del repositorio se cargan con la documentación [#repository-tables-load-with-the-docs]
+
+`REPOSITORY_FACTS` (`src/modules/_core/constants/repository-facts.ts`) está en el script de entrada de cada página, porque la página de inicio muestra sus cifras. El plugin `repositoryFacts` servía esas cifras y cada tabla que la documentación muestra con `<RepositoryTable>`, como los endpoints de la API de licencias de la CLI, las cuentas sembradas y los flujos de usuario, como un solo módulo, `virtual:repository-facts`. Rolldown coloca un módulo entero en un solo chunk, así que cada página cargaba también las tablas. Ahora las cifras y las tablas son dos módulos que escribe `scripts/generate-repository-facts.ts`, `.source/repository-facts/facts.ts` y `.source/repository-facts/tables.ts`, y las tablas solo las importa `repository-fact.tsx`, los componentes MDX de la documentación. `scripts/verify-build.ts` hace fallar el build cuando los imports estáticos del script de entrada del navegador llegan a ellas. Eso le quitó 26,0 KiB con gzip al script de entrada, pero Lighthouse no midió ningún cambio en `/`, porque entonces la cabecera precargaba el código de la documentación en cuanto la página quedaba inactiva (consulta [Las páginas de la cabecera cargan antes del clic](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)).
+
+Esa precarga era lo que costaba. `repository-fact.tsx` mostraba los términos polacos que la comprobación del glosario deja al lector a partir de `POLISH_GLOSSARY` en `src/platform/translations/glossary-terms.ts`, que al cargarse compila un patrón por cada término de los dos glosarios y busca cada uno en cada término preferido. Todas las páginas hacían ese trabajo cuando la cabecera precargaba la documentación: con la limitación móvil de Lighthouse era una sola tarea de unos dos segundos justo después de cargar la página. Ahora `scripts/generate-repository-facts.ts` construye las tablas de los glosarios y esos términos antes de que empiece el build, así que ningún navegador carga `glossary-terms.ts`.
+
+Abajo están el script de entrada con sus imports estáticos, según la salida de `bun run build:test`, y el preset móvil de Lighthouse en `/` (CPU 4 veces más lenta, 4G lenta simulada) sobre el mismo build detrás de un proxy HTTP/2 con compresión, medianas de cinco ejecuciones alternas:
+
+| Medida                                            | Antes      | Después    |
+| ------------------------------------------------- | ---------- | ---------- |
+| Script de entrada con sus imports estáticos, gzip | 416,3 KiB  | 390,2 KiB  |
+| Puntuación de rendimiento                         | 68         | 97         |
+| Largest Contentful Paint                          | 2485 ms    | 2425 ms    |
+| Total Blocking Time                               | 2458 ms    | 41 ms      |
+| Bytes transferidos                                | 1011,1 KiB | 1010,6 KiB |
+| Peticiones                                        | 287        | 287        |
+
+Durante estas ejecuciones otros builds mantenían ocupada la máquina, con una carga media de 13 a 19, lo que mueve los tiempos de pintado unos 300 ms de una ejecución a otra; el Total Blocking Time bajó de segundos a decenas de milisegundos en cada pareja. El HTML de la página de inicio no cambió: 450 KB, 38,1 KB con Brotli.
+
+Otras tres formas de aligerar la página de inicio se midieron y se descartaron:
+
+- **Menos chunks.** La página de inicio carga 278 scripts, 217 de ellos de menos de 2 KiB, porque Rolldown da un chunk propio a cada conjunto de módulos que el script de entrada comparte con las rutas diferidas. Un grupo de chunks con todos los módulos que el script de entrada importa estáticamente redujo sus archivos de 161 a 3, pero los imports estáticos de un módulo nombran cada módulo que un archivo barrel reexporta, se use o no, así que el script de entrada pasó de 415,3 KiB a 509,8 KiB con gzip y la mediana del Largest Contentful Paint de 2101 ms a 2586 ms. Un grupo que ordena los módulos según las rutas que los usan (`entriesAware`) y fusiona los conjuntos de menos de 16 KiB dejó 87 archivos y 1023,9 KiB con gzip.
+- **Un sprite SVG.** Los 122 iconos incrustados en el HTML ocupan 52 KB, pero solo 1,8 KB con Brotli, porque se repiten. Un sprite ahorraría como mucho eso y añadiría una petición.
+- **Menos mensajes en el HTML.** TanStack Start entrega la caché de consultas al navegador en un script de 94 KB, 14,3 KB con Brotli. Solo contiene el idioma de la página: los espacios de nombres que cargan la ruta raíz y la página de inicio, que la hidratación necesita. La página de inicio no renderiza todos los espacios de nombres raíz, pero cada componente lee su propio espacio de nombres en cualquier página (consulta [Traducciones y contenido](/docs/conventions/translations)), así que cargar menos cambiaría esa convención.
+
+Dentro de la documentación, las tablas de los glosarios alemán y polaco y el inventario de flujos de usuario seguían llegando con los componentes MDX que descargan cada página de la documentación y la precarga en reposo de la cabecera, aunque solo las dos guías de estilo, la página de cobertura de tests y la hoja de ruta las muestran. Ahora son `.source/repository-facts/glossary.ts` y `.source/repository-facts/flows.ts`, que `repository-fact.tsx` carga con `import()` cuando una página nombra una de sus tablas y lee con `use()`: el renderizado en el servidor las espera, y la hidratación conserva el HTML del servidor hasta que llegan. `scripts/verify-build.ts` hace fallar el build cuando un asset del cliente importa cualquiera de ellos de forma estática. En builds de `bun run build:test`:
+
+| Script, comprimido con Brotli                                                    | Antes    | Después  |
+| -------------------------------------------------------------------------------- | -------- | -------- |
+| Los componentes MDX de la documentación                                          | 70,1 KiB | 42,1 KiB |
+| Las tablas de los glosarios, solo en las guías de estilo                         |  —       | 5,6 KiB  |
+| Los flujos de usuario, solo en la página de cobertura de tests y la hoja de ruta |  —       | 22,5 KiB |
+
+## Ningún objeto Intl mientras carga el script de entrada [#no-intl-object-while-the-entry-script-loads]
+
+El navegador evalúa el script de entrada y cada módulo que importa en una sola tarea, antes de que la página se hidrate, y Lighthouse la contaba en escritorio como la tarea más larga de cada página pública: en PageSpeed Insights el 7 de diciembre de 2026, 210 ms de los 270 ms de Total Blocking Time de un artículo del blog. Perfilada en Chromium con la CPU siete veces más lenta, una quinta parte de esa tarea era el primer objeto `Intl` de la página. El primero que crea cualquier script carga los datos ICU del navegador, unos 4,5 ms en un portátil rápido sea cual sea el objeto, y cuatro módulos del script de entrada creaban uno mientras cargaban:
+
+- `src/lib/seo.ts` construía el `Intl.Segmenter` con el que `snippetColumns` cuenta los caracteres de un título. `snippetColumns` lo crea ahora al ejecutarse, lo que cuesta unos 5 µs.
+- `src/integrations/use-intl/i18n.paths.ts` listaba el idioma de cada locale con `Intl.Locale` para `canonicalizePathname`, que solo llama el Worker. `canonicalizePathname` lee ahora el idioma de un locale mientras busca el locale.
+- `useDefaultLocale` de React Aria leía el locale del navegador mientras cargaba su módulo. `patches/react-aria@3.54.0.patch` lo lee la primera vez que un componente lo pide ([Dependencias](/docs/conventions/dependencies#when-the-bug-is-upstream)).
+- `react-aria` y `react-stately` dependen de `@internationalized/number` `^3.6.9`, y el lockfile aún instalaba una copia de `@internationalized/number` 3.6.9 para cada uno, cuyo `NumberFormatter` probaba `Intl.NumberFormat` en alemán al cargar. `@internationalized/number` 3.6.10, del que el sitio ya depende, ya no lo prueba, y el lockfile instala ahora solo esa versión.
+
+El primer objeto `Intl` se crea ahora más tarde, en el head de la página o mientras React hidrata, en tareas que eran cortas. `src/lib/__test__/module-scope-intl.test.ts` carga `seo.ts`, `i18n.paths.ts` y `react-aria-components` y falla si alguno toca `Intl` mientras carga.
+
+La tarea del script de entrada, según trazas de Chromium con la CPU siete veces más lenta, tres cargas por página y build, medianas: de 115 a 131 ms antes y de 73 a 80 ms después en `/`, `/pl-PL`, `/features`, un artículo del blog y una página de la documentación. Lighthouse 13 sobre builds de `bun run build:test` detrás de un proxy HTTP/2 con Brotli, cinco ejecuciones intercaladas por página, preset y build, medianas; First Contentful Paint, Largest Contentful Paint y Speed Index se mantuvieron dentro de la dispersión de las ejecuciones:
+
+| Página                                          | Puntuación en escritorio | Total Blocking Time en escritorio | Tarea más larga en escritorio | Total Blocking Time en móvil |
+| ----------------------------------------------- | ------------------------ | --------------------------------- | ----------------------------- | ---------------------------- |
+| `/`                                             | 92 → 96                  | 223 → 165 ms                      | 181 → 193 ms                  | 12 → 1 ms                    |
+| `/features`                                     | 98 → 99                  | 123 → 94 ms                       | 127 → 96 ms                   | 12 → 1 ms                    |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 95 → 97                  | 180 → 147 ms                      | 131 → 128 ms                  | 17 → 12 ms                   |
+| `/docs/getting-started/installation`            | 96 → 96                  | 156 → 160 ms                      | 134 → 120 ms                  | 56 → 81 ms                   |
+| `/pl-PL`                                        | 95 → 94                  | 172 → 188 ms                      | 283 → 195 ms                  | 12 → 3 ms                    |
+
+En la página de la documentación y en `/pl-PL` las ejecuciones se dispersan más que la diferencia. Del tiempo que le queda al script de entrada, Zod construye los esquemas de los módulos que importa, unos 30 ms con la CPU siete veces más lenta, sobre todo esquemas que necesitan el árbol de rutas o una función de servidor; marcar los constructores de Zod como puros en Rolldown no elimina ninguno, porque el bundler solo respeta esas marcas en llamadas que no puede resolver.
+
+## Los esqueletos se quedan en el script de entrada [#skeletons-stay-in-the-entry-script]
+
+TanStack Router no separa `pendingComponent` en un chunk propio por defecto, y `vite.config.ts` mantiene ese valor por defecto, así que cada esqueleto está en el script de entrada y aparece en cuanto una navegación supera `pendingMs`. Separarlos se midió y se descartó:
+
+- Cuando se midió, los esqueletos de layout `AdminPending`, `AppPending` y `MarketingPending` dibujaban el esqueleto de la página a partir de una lista que importaba los esqueletos de todas las funcionalidades, y el router carga los componentes de carga de las rutas coincidentes antes de que la página se hidrate. `/`, `/app` y `/admin` seguían cargando todos los esqueletos, ahora en chunks propios, y crecieron entre 3,5 y 6,5 KiB con gzip; solo se aligeraron las páginas cuyo layout tiene un esqueleto propio, como `/docs` y `/blog`.
+- Un esqueleto separado tiene que cargarse antes de poder mostrarse. En Chromium sin interfaz, con 400 ms de latencia añadida y 200 KiB/s, una navegación en el cliente de `/` a `/blog` mostró el blog a los 2290 ms en lugar de a los 1390 ms, detrás de un esqueleto que el build sin separar nunca necesitó; con 150 ms de latencia tardó 800 ms en lugar de 640 ms.
+
+Como todas las páginas cargan todos los esqueletos, un esqueleto importa `Skeleton`, las primitivas de shadcn, otros esqueletos y las constantes que fijan sus longitudes, nunca un formulario. `PreferencesCardPending` se exportaba desde `preferences-card.tsx`, así que los esqueletos de `/admin` y `/app` metían el formulario de preferencias, TanStack Form, la lista de zonas horarias y los esquemas de usuario en el script de entrada de cada página; los esqueletos de los ajustes están ahora en `settings-pending.tsx`, que no importa ningún formulario. Todos los scripts que carga cada página, con gzip, según la salida de `bun run build:test`:
+
+| Página         | Antes     | Después   |
+| -------------- | --------- | --------- |
+| `/`            | 463,0 KiB | 451,9 KiB |
+| `/docs/<page>` | 553,6 KiB | 527,3 KiB |
+| `/blog`        | 424,7 KiB | 413,6 KiB |
+| `/app`         | 430,4 KiB | 404,1 KiB |
+| `/admin`       | 452,9 KiB | 427,7 KiB |
+
+`/` y `/blog` ahorran menos porque sus layouts renderizan el formulario del boletín, que necesita TanStack Form de todos modos. `pending-imports.test.ts` sigue los imports de cada `*-pending.tsx` y falla cuando alguno llega a `@tanstack/react-form`, `@tanstack/react-table` o `recharts`. Los paneles del panel de administración emparejaban cada esqueleto con su componente en una sola lista, y los esqueletos se dibujaban a partir de esa lista, así que los gráficos y las tablas de los paneles se cargaban con cada página. Ahora su lista solo nombra el esqueleto y la consulta de cada panel, y los paneles se cargan con el panel de administración (consulta [Una sección con controles se carga con su página](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)). Los scripts que importa el script de entrada, con gzip, de la salida de `bun run build:test`:
+
+| Medida                                      | Antes     | Después   |
+| ------------------------------------------- | --------- | --------- |
+| Script de entrada con sus imports estáticos | 557,8 KiB | 410,9 KiB |
+| Archivos                                    | 176       | 172       |
+
+Los esqueletos seguían llegando a código de las páginas a través de las listas y constantes que compartían con sus secciones, y lo mismo hacía el `head` de algunas rutas, que el script de entrada también incluye, así que cada página cargaba 180 scripts antes de su evento de carga. Cada uno de esos imports se cortó dando a la lista, la constante o el esqueleto un archivo propio:
+
+- `USER_PROFILE_SECTIONS` emparejaba cada tarjeta del perfil de un usuario con su esqueleto, así que cada página cargaba el diálogo de dispositivos de la tarjeta de la licencia con las superposiciones y los menús de React Aria, y las tarjetas de pedidos y de declaraciones de desistimiento. La lista está ahora en `user-profile-sections-pending.tsx` ([Usuarios (admin)](/docs/features/users-admin)).
+- `app/license-pending.tsx` tomaba `FEATURED_TIER` y `PRICING_TRUST_ITEMS` de `pricing.tsx`, que importa Motion a través de `highlight.tsx`, y los esqueletos de la mejora, de los cursos que desbloquea un paquete y del resumen del pedido del registro de los archivos de esas secciones, que importan el botón de checkout. Las constantes están ahora en `src/data/license.ts`, `UpgradeOfferPending` y `SignUpOrderSummaryPending` en `app/license-pending.tsx`, `CourseUnlocksPending` en `app/courses-pending.tsx` y las introducciones del registro en `sign-up-intro-pending.tsx`.
+- `USER_TABS` y `NEWSLETTER_TABS` se declaraban junto a los componentes que las renderizan con `Tabs` de React Aria, así que los esqueletos que cuentan las pestañas cargaban también las pestañas. Ahora están en `admin-users-pending.tsx` y `newsletter-pending.tsx`.
+- Las páginas de la documentación toman su `head` de `fumadocs.docs.ts`, que importaba los días del changelog de `virtual:changelog-pages` al principio del archivo. `loadChangelog` y `loadChangelogPage` los importan ahora cuando se carga una página del changelog, y `fumadocs.docs.test.ts` falla cuando `fumadocs.docs.ts` los importa antes.
+- El `head` del archivo del blog tomaba la secuencia de sus páginas de `fumadocs.blog.ts`, que también da formato a las entradas; `blogArchivePageCount`, `blogArchivePage`, `blogArchivePath` y `blogArchiveSequence` están ahora en `src/lib/blog-archive.ts`.
+
+Lo que queda en el script de entrada hace falta ahí: Zod, que `router.tsx` configura y que usa cada `validateSearch`; los catálogos de países y de zonas horarias, con los que los esquemas de búsqueda de los pedidos y de los usuarios comprueban sus filtros; `@saasyland/stack`, al que llegan `src/data/license.ts` y las filas de paquetes del esqueleto de la licencia a través de `src/data/cli.ts` y `REPOSITORY_FACTS`; `auth.access.ts`, con el que `beforeLoad` comprueba los permisos; y `DASHBOARD_STATS`, cuyo `permission` lee el esqueleto del panel y cuyo `prefetch` ejecuta su loader, así que la lista contiene todas las consultas de las estadísticas. `pending-imports.test.ts` falla ahora también cuando un esqueleto llega a `motion/react`, `motion/react-m`, `sonner` o `@polar-sh/checkout/embed`, o a un control de shadcn construido sobre `react-aria-components`, como `button.tsx`, `popover.tsx` o `tabs.tsx`. El script de entrada con sus imports estáticos y cada script que carga cada página, comprimidos con gzip, según la salida de `bun run build:test`:
+
+| Medida                                      | Antes     | Después   |
+| ------------------------------------------- | --------- | --------- |
+| Script de entrada con sus imports estáticos | 397,3 KiB | 303,6 KiB |
+| Archivos                                    | 180       | 130       |
+| `/`                                         | 529,8 KiB | 511,7 KiB |
+| `/terms`                                    | 444,6 KiB | 401,1 KiB |
+| `/docs/<page>`                              | 654,0 KiB | 628,2 KiB |
+| `/blog`                                     | 492,9 KiB | 467,5 KiB |
+| `/courses`                                  | 488,8 KiB | 462,7 KiB |
+| `/app`                                      | 497,0 KiB | 481,5 KiB |
+| `/admin`                                    | 627,3 KiB | 591,4 KiB |
+
+Con la configuración móvil de Lighthouse 13, sobre los mismos builds detrás de un proxy HTTP/2 con compresión, `/terms`, `/de-DE` y `/courses` obtuvieron 100 antes y después en esta máquina. Con la CPU 16 veces más lenta en lugar de 4, más cerca de las máquinas de PageSpeed Insights, las medianas de cinco ejecuciones intercaladas, once para `/de-DE`, son:
+
+| Medida                          | Antes  | Después |
+| ------------------------------- | ------ | ------- |
+| `/terms`, puntuación            | 90     | 91      |
+| `/terms`, Total Blocking Time   | 402 ms | 369 ms  |
+| `/de-DE`, puntuación            | 82     | 79      |
+| `/de-DE`, Total Blocking Time   | 705 ms | 885 ms  |
+| `/courses`, puntuación          | 83     | 92      |
+| `/courses`, Total Blocking Time | 662 ms | 350 ms  |
+
+`/de-DE` sigue necesitando la mayor parte de lo que salió del script de entrada, unos 70 KiB comprimidos con gzip de React Aria, Motion y los precios, y ahora lo carga a través de sus propios chunks, una petición después del script de entrada en lugar de con él, así que con esa ralentización su Total Blocking Time subió, mientras que las páginas que no necesitan ese código se volvieron más rápidas.
+
+PageSpeed Insights no muestra ese coste. El 7 de diciembre de 2026, en tres rondas que cargaban cada una el despliegue de vista previa de este cambio y saasyland.com uno junto a otro, `/de-DE` en móvil obtuvo 100 en todas las rondas en la vista previa, con un Total Blocking Time de 10 a 50 ms, y 100, 100 y 97 en saasyland.com, con hasta 190 ms. Sus hosts varían de velocidad de una ejecución a otra: en las dos ejecuciones de velocidad más parecida, con un `benchmarkIndex` de 744 en la vista previa y de 650 en saasyland.com, la página bloqueó durante 50 y 190 ms. `/terms` obtuvo 100 en las seis ejecuciones en la vista previa, en móvil y en escritorio.
+
+## Páginas relacionadas
+
+- [Rendimiento](/docs/conventions/performance)
+- [Navegación y precarga](/docs/conventions/performance/navigation)
+- [Renderizado e hidratación](/docs/conventions/performance/hydration)

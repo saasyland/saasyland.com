@@ -51,7 +51,7 @@ Les erreurs suivent la règle « récompenser tôt, sanctionner tard » :
 - Tant que le visiteur tape dans un champ, celui-ci n’affiche aucune erreur et ne porte pas `aria-invalid`, même si la valeur n’est pas encore valide.
 - Quand le visiteur quitte le champ, ou tente d’envoyer le formulaire, le champ affiche son erreur.
 - À partir de là, le champ est revalidé à chaque modification, si bien que l’erreur disparaît à la frappe qui corrige la valeur.
-- Le texte que le visiteur tape, ou que le navigateur remplit, avant l’hydratation de la page compte comme tout autre : le formulaire le prend pendant l’hydratation, et un champ que le visiteur a déjà quitté affiche son erreur comme s’il venait d’être quitté ([Performances](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+- Le texte que le visiteur tape, ou que le navigateur remplit, avant l’hydratation de la page compte comme tout autre : le formulaire le prend pendant l’hydratation, et un champ que le visiteur a déjà quitté affiche son erreur comme s’il venait d’être quitté ([Performances](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Les retours qui récompensent la progression, comme la liste des exigences du mot de passe, se mettent à jour dès la première frappe : ce ne sont pas des erreurs.
 - Les erreurs serveur, comme une adresse e-mail déjà enregistrée, s’affichent dans un toast.
 
@@ -100,7 +100,7 @@ Chaque champ est un `Field` de shadcn dont l’état invalide vient de `isFieldI
 
 ### Les boutons d’envoi restent actifs
 
-Le bouton d’envoi n’est jamais désactivé parce que le formulaire est incomplet : ni `isDisabled`, ni `disabled`, ni `aria-disabled` tant que des valeurs manquent ou sont invalides. Un bouton atténué ne dit pas ce qui ne va pas, et GOV.UK, NN/g et Adrian Roselli le déconseillent. L’activer malgré des erreurs constitue une tentative d’envoi ordinaire : `submitForm` affiche toutes les erreurs et place le focus sur le premier champ invalide. Seul `isPending` désactive le bouton, pendant la requête ; avant que le formulaire soit hydraté, le `Button` de shadcn le garde désactivé avec son aspect normal, car le formulaire ne fait rien sans JavaScript ([Performances](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+Le bouton d’envoi n’est jamais désactivé parce que le formulaire est incomplet : ni `isDisabled`, ni `disabled`, ni `aria-disabled` tant que des valeurs manquent ou sont invalides. Un bouton atténué ne dit pas ce qui ne va pas, et GOV.UK, NN/g et Adrian Roselli le déconseillent. L’activer malgré des erreurs constitue une tentative d’envoi ordinaire : `submitForm` affiche toutes les erreurs et place le focus sur le premier champ invalide. Seul `isPending` désactive le bouton, pendant la requête ; avant que le formulaire soit hydraté, le `Button` de shadcn le garde désactivé avec son aspect normal, car le formulaire ne fait rien sans JavaScript ([Performances](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
 Le `Button` de shadcn active `preventFocusOnPress` sur un bouton `type="submit"`, si bien qu’appuyer dessus avec la souris ou le doigt laisse le focus dans le champ en cours de saisie. Sinon, l’erreur qui apparaît en quittant ce champ déplacerait le bouton avant la fin de l’appui, et l’appui n’enverrait rien.
 

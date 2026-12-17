@@ -1,0 +1,187 @@
+---
+title: "エントリースクリプトとコード分割"
+description: "ブラウザーのエントリースクリプトに入れないものと残すもの。ORM、メッセージ、リポジトリの表、スケルトン、ローダー、Intl オブジェクトの扱いです。"
+metaTitle: "パフォーマンス：エントリースクリプトとコード分割"
+---
+
+## ローダーはルートのチャンクに置く [#loaders-stay-in-their-routes-chunk]
+
+`vite.config.ts` は、各ルートのローダーを、そのコンポーネント、エラーコンポーネント、not-found コンポーネントと一緒に専用のチャンクへ分割します。TanStack Router のデフォルトでは、ローダーはルートツリーに残ります。ルートツリーに残すと、何もプリロードされていないナビゲーション（タップや、リンクの上で止まらないクリック）が往復 1 回分速くなりますが、すべてのローダーとそれがインポートするものがエントリースクリプトに入ります。`bun run build:test` のビルドを使い、データセーバーを有効にして 1 リクエストあたり 150 ms の遅延を加えた Chromium で、ビルドごとに 4 クリックのラウンドを交互に実行し、セルごとに 8〜12 クリックで計測しました。サイズは各ページが読み込むすべてのスクリプトの gzip 圧縮後の合計です。
+
+| 指標                                               | ローダーを分割 | ローダーをルートツリーに置く |
+| -------------------------------------------------- | -------------- | ---------------------------- |
+| `/` の JavaScript                                  | 530.5 KiB      | 644.5 KiB                    |
+| `/admin` の JavaScript                             | 644.6 KiB      | 762.5 KiB                    |
+| `/` から `/courses` へのクリック（プリロードなし） | 649 ms         | 508 ms                       |
+| 管理画面のサイドバーでのクリック（プリロードなし） | 515 ms         | 355 ms                       |
+
+ルートツリーに置くと、プリロードが間に合わないクリックで往復 1 回分を節約するために、どのページも約 115 KiB 多く読み込むことになります。ヘッダーのページはすでにプリロードされているので、ローダーは分割したままにします。
+
+`/admin` と `/app` の下のルートは例外で、ローダーをコンポーネントのチャンクに置きます。コンソールのページのコードを先に読み込むと、そのローダーも一緒に読み込まれます（[ワークスペースのページは 1 往復で読み込む](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)）。
+
+## ORM をブラウザーに入れない [#keep-the-orm-out-of-the-browser]
+
+Drizzle は Worker の中だけで動きます。ブラウザーには、フォームのためにモジュールの Zod スキーマが、セレクトフィールドのために enum のタプルが必要です。そのため、どちらも Drizzle から何もインポートしないファイル、`<table>.zod.ts` と `<table>.constants.ts` に置きます（[モジュール](/docs/conventions/modules)を参照）。ブラウザー側のインポートが `<table>.schema.ts` に到達すると `sqliteTable(...)` が実行されます。バンドラーはこの呼び出しを取り除けないため、`drizzle-orm` も一緒に読み込まれます。
+
+以前の `<table>.zod.ts` は、`drizzle-zod` を使ってテーブルから `insert`、`select`、`update` のスキーマも組み立てていましたが、実行時にそれらを読むものはありませんでした。`drizzle-zod` は zod の名前空間全体を保持するため、バンドラーは zod のすべてのロケール、JSON Schema への変換器、コンパイラーまで残していました。`/admin` と `/app` の読み込み中のスケルトンは `preferences-card.tsx` から `PreferencesCardPending` をインポートしていて、このファイルは `user.zod.ts` をインポートしていました。ペンディングコンポーネントはコード分割されないため、これらすべてがすべてのページで読み込まれていました。タプルを定数に移し、これらのスキーマを削除したことで、すべてのページで gzip 圧縮後の JavaScript が約 75 KiB 減りました。以下のサイズは、各ページが読み込むすべてのスクリプトを gzip で圧縮した合計で、`bun run build:test` の出力から取ったものです。
+
+| ページ         | 変更前    | 変更後    |
+| -------------- | --------- | --------- |
+| `/`            | 526.2 KiB | 450.7 KiB |
+| `/docs/<page>` | 612.1 KiB | 536.5 KiB |
+| `/blog`        | 487.2 KiB | 411.7 KiB |
+| `/app`         | 496.6 KiB | 421.0 KiB |
+| `/admin`       | 515.0 KiB | 439.4 KiB |
+
+`vite.config.ts` は、TanStack Start のインポート保護によって、クライアント環境での `drizzle-orm` のインポートを禁止しています。
+
+```ts title="vite.config.ts"
+importProtection: { client: { specifiers: [/^drizzle-orm(?:\/|$)/u] } },
+```
+
+そのインポートがツリーシェイキング後も残るビルドは失敗し、ルートから Drizzle に到達したファイルまでのインポートの連鎖を出力します。連鎖はその起点で断ち切ってください。タプルはモジュールの定数からインポートするか、コードをサーバー関数に移します。型のみのインポートは消去されるため、対象になりません。
+
+## メッセージはページが必要とするときに読み込む [#load-messages-when-a-page-needs-them]
+
+訪問者が最初に開くページは、ブラウザーでメッセージファイルを 1 つも読み込みません。root ルートとマッチしたルートがサーバー上で名前空間をクエリキャッシュにプリロードし、TanStack Start がそのキャッシュを HTML と一緒に送るからです。ブラウザーが名前空間を読み込むのは、後のナビゲーションでキャッシュにまだない名前空間が必要になったときだけです。
+
+`import.meta.glob` はメッセージファイルごとに専用のチャンクを作りますが、各ファイルからチャンクへの対応表は、すべてのロケールのすべての名前空間を含み、glob を呼び出すモジュールに入ります。そのモジュールは root ルートがインポートする `i18n.messages.ts` で、メッセージ用とページメタデータ用に対応表を 2 つ持っていたため、どのページも約 240 KiB、gzip 圧縮後で 21 KiB のローダーを読み込んでいました。対応表は現在 `i18n.loaders.ts` に単独で置かれ、`loadNamespace` が最初に名前空間を読み込むときにインポートします。
+
+```ts title="src/integrations/use-intl/i18n.messages.ts"
+const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loaders")
+```
+
+`loadPageMetadata` は 2 つ目の対応表ではなくページの名前空間から `metadata` を読むため、ページの head とメッセージは同じチャンクから来ます。ブラウザーは `i18n.loaders.ts`（gzip 圧縮後で約 11 KiB）を、ナビゲーション時またはホバーによるプリロード時に、最初に読み込む名前空間と一緒に取得します。root 名前空間は引き続き `i18n.messages.ts` でファイル名から見つけられ、その glob のキーは gzip 圧縮後で約 2 KiB です。各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズ（`bun run build:test` の出力より）：
+
+| ページ         | 変更前    | 変更後    |
+| -------------- | --------- | --------- |
+| `/`            | 462.9 KiB | 442.3 KiB |
+| `/docs/<page>` | 553.5 KiB | 532.9 KiB |
+| `/blog`        | 424.6 KiB | 404.0 KiB |
+| `/app`         | 430.4 KiB | 409.7 KiB |
+| `/admin`       | 452.8 KiB | 432.2 KiB |
+
+メッセージは `loadNamespace` 経由でのみ読み込み、root ルートがインポートするモジュールに `messages/` を対象とする `import.meta.glob` を追加してはいけません。`scripts/verify-build.ts` はブラウザーのエントリースクリプトの静的インポートをたどり、ページ名前空間のローダーが含まれているとビルドを失敗させます。
+
+## リポジトリの表はドキュメントと一緒に読み込む [#repository-tables-load-with-the-docs]
+
+ランディングページがその数値を表示するため、`REPOSITORY_FACTS`（`src/modules/_core/constants/repository-facts.ts`）はすべてのページのエントリースクリプトに含まれます。`repositoryFacts` プラグインは以前、これらの数値と、ドキュメントが `<RepositoryTable>` で表示するすべての表（CLI ライセンス API のエンドポイント、シードで作るアカウント、ユーザーフローなど）を、1 つのモジュール `virtual:repository-facts` として提供していました。Rolldown はモジュールを丸ごと 1 つの chunk に入れるため、どのページも表まで読み込んでいました。現在、数値と表は `scripts/generate-repository-facts.ts` が書き出す 2 つのモジュール `.source/repository-facts/facts.ts` と `.source/repository-facts/tables.ts` に分かれ、表をインポートするのはドキュメントの MDX コンポーネントである `repository-fact.tsx` だけです。ブラウザーのエントリースクリプトの静的インポートが表に届くと、`scripts/verify-build.ts` がビルドを失敗させます。これでエントリースクリプトは gzip で 26.0 KiB 小さくなりましたが、当時のヘッダーはページがアイドルになるとドキュメントのコードを先読みしていたため（[ヘッダーのページはクリックの前に読み込む](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)を参照）、Lighthouse では `/` に違いが出ませんでした。
+
+コストの正体はこの先読みでした。`repository-fact.tsx` は、用語集のチェックが読み手に任せるポーランド語の用語を `src/platform/translations/glossary-terms.ts` の `POLISH_GLOSSARY` から表示していました。このモジュールは読み込み時に両方の用語集のすべての用語のパターンをコンパイルし、それぞれで推奨用語をすべて検索します。ヘッダーがドキュメントを先読みするたびにどのページもこの処理を実行し、Lighthouse のモバイルのスロットリングでは、ページの読み込み直後に約 2 秒のタスクが 1 つ発生していました。現在は `scripts/generate-repository-facts.ts` がビルドの開始前に用語集の表とこれらの用語を組み立てるため、`glossary-terms.ts` を読み込むブラウザーはありません。
+
+以下は、`bun run build:test` の出力から求めたエントリースクリプトと静的インポート、および同じビルドを圧縮付きの HTTP/2 プロキシ越しに `/` で測った Lighthouse のモバイルプリセット（CPU を 4 倍に減速、低速 4G をシミュレート）の値で、交互に実行した 5 回の中央値です。
+
+| 項目                                         | 変更前      | 変更後      |
+| -------------------------------------------- | ----------- | ----------- |
+| エントリースクリプトと静的インポート（gzip） | 416.3 KiB   | 390.2 KiB   |
+| パフォーマンススコア                         | 68          | 97          |
+| Largest Contentful Paint                     | 2,485 ms    | 2,425 ms    |
+| Total Blocking Time                          | 2,458 ms    | 41 ms       |
+| 転送バイト数                                 | 1,011.1 KiB | 1,010.6 KiB |
+| リクエスト数                                 | 287         | 287         |
+
+計測中はほかのビルドがマシンを使っていて（ロードアベレージ 13〜19）、描画の時間は実行ごとに 300 ms ほどずれます。それでも Total Blocking Time は、どの組でも数秒から数十ミリ秒に下がりました。ランディングページの HTML は変わっていません。450 KB、Brotli では 38.1 KB です。
+
+ランディングページを軽くする方法をほかに 3 つ測り、採用しませんでした。
+
+- **chunk を減らす。** ランディングページは 278 個のスクリプトを読み込み、そのうち 217 個は 2 KiB 未満です。エントリースクリプトが遅延読み込みのルートと共有するモジュールの組み合わせごとに、Rolldown が chunk を 1 つ作るためです。エントリースクリプトが静的にインポートするすべてのモジュールを 1 つにまとめるチャンクグループでは、エントリーのファイルが 161 から 3 に減りました。しかし、モジュールの静的インポートには、バレルファイルが再エクスポートするモジュールが使われているかどうかに関係なくすべて含まれるため、エントリーは gzip で 415.3 KiB から 509.8 KiB に増え、Largest Contentful Paint の中央値は 2,101 ms から 2,586 ms に延びました。使うルートごとにモジュールを分け（`entriesAware`）、16 KiB 未満の組をまとめるグループでは、87 ファイル、gzip で 1,023.9 KiB になりました。
+- **SVG スプライト。** HTML に埋め込まれた 122 個のアイコンは 52 KB を占めますが、繰り返しが多いため Brotli では 1.8 KB にすぎません。スプライトにしても節約できるのは最大でその分で、リクエストが 1 つ増えます。
+- **HTML 内のメッセージを減らす。** TanStack Start はクエリキャッシュを 94 KB（Brotli で 14.3 KB）のスクリプトでブラウザーに渡します。中身はページのロケールだけで、ハイドレーションに必要な、ルートルートとランディングページが読み込む名前空間です。ランディングページはルートの名前空間をすべて描画するわけではありませんが、どのコンポーネントもどのページでも自分の名前空間を読むため（[翻訳とコンテンツ](/docs/conventions/translations)を参照）、読み込みを減らすとこの規約が変わります。
+
+ドキュメントの中では、ドイツ語とポーランド語の用語集の表とユーザーフローの一覧が、2 つのスタイルガイド、テストカバレッジのページ、ロードマップでしか表示されないのに、ドキュメントの全ページとヘッダーのアイドル時のプリロードがダウンロードする MDX コンポーネントと一緒に届いていました。今は `.source/repository-facts/glossary.ts` と `.source/repository-facts/flows.ts` になり、`repository-fact.tsx` はページがその表を指定したときに `import()` で読み込み、`use()` で読み取ります。サーバーレンダリングはそれを待ち、ハイドレーションは届くまでサーバーの HTML を保ちます。クライアントのアセットがどちらかを静的にインポートすると、`scripts/verify-build.ts` がビルドを失敗させます。`bun run build:test` のビルドでの結果：
+
+| スクリプト（Brotli 圧縮後）                                  | 変更前   | 変更後   |
+| ------------------------------------------------------------ | -------- | -------- |
+| ドキュメントの MDX コンポーネント                            | 70.1 KiB | 42.1 KiB |
+| 用語集の表（スタイルガイドだけ）                             |  —       | 5.6 KiB  |
+| ユーザーフロー（テストカバレッジのページとロードマップだけ） |  —       | 22.5 KiB |
+
+## エントリースクリプトの読み込み中に Intl オブジェクトを作らない [#no-intl-object-while-the-entry-script-loads]
+
+ブラウザーは、ページのハイドレーションより前に、エントリースクリプトとそれが import するすべてのモジュールを 1 つのタスクで評価します。Lighthouse はデスクトップで、これをすべての公開ページで最も長いタスクとして数えていました。2026 年 12 月 7 日の PageSpeed Insights では、ブログ記事の Total Blocking Time 270 ms のうち 210 ms がこのタスクでした。Chromium で CPU を 7 倍に遅くしてプロファイルすると、このタスクの 5 分の 1 はページで最初の `Intl` オブジェクトでした。どのスクリプトが作るにせよ、最初の 1 つはブラウザーの ICU データを読み込み、どのオブジェクトでも速いノート PC で約 4.5 ms かかります。エントリースクリプトの 4 つのモジュールが、読み込み中にそれを作っていました。
+
+- `src/lib/seo.ts` は、`snippetColumns` がタイトルの文字数を数えるための `Intl.Segmenter` を作っていました。いまは `snippetColumns` が呼ばれたときに作り、そのコストは約 5 µs です。
+- `src/integrations/use-intl/i18n.paths.ts` は、Worker だけが呼ぶ `canonicalizePathname` のために、すべてのロケールの言語を `Intl.Locale` で並べていました。いまは `canonicalizePathname` がロケールを探しながらその言語を読みます。
+- React Aria の `useDefaultLocale` は、モジュールの読み込み中にブラウザーのロケールを読んでいました。`patches/react-aria@3.54.0.patch` は、コンポーネントが初めて求めたときにそれを読みます（[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)）。
+- `react-aria` と `react-stately` は `@internationalized/number` `^3.6.9` に依存し、lockfile はそれぞれに `@internationalized/number` 3.6.9 のコピーをまだインストールしていました。その `NumberFormatter` は読み込み時にドイツ語の `Intl.NumberFormat` を試していました。サイトがすでに依存している `@internationalized/number` 3.6.10 はもう試さず、lockfile はいまそれだけをインストールします。
+
+最初の `Intl` オブジェクトはいま、ページの head か React のハイドレーション中という、もともと短かったタスクで、あとから作られます。`src/lib/__test__/module-scope-intl.test.ts` は `seo.ts`、`i18n.paths.ts`、`react-aria-components` を読み込み、どれかが読み込み中に `Intl` に触れると失敗します。
+
+エントリースクリプトのタスクは、CPU を 7 倍に遅くした Chromium のトレースで、ページとビルドごとに 3 回読み込んだ中央値で、`/`、`/pl-PL`、`/features`、ブログ記事、ドキュメントページについて、変更前が 115〜131 ms、変更後が 73〜80 ms です。以下は `bun run build:test` のビルドを Brotli 付きの HTTP/2 プロキシの後ろに置き、ページ、プリセット、ビルドごとに交互に 5 回実行した Lighthouse 13 の中央値です。First Contentful Paint、Largest Contentful Paint、Speed Index は実行ごとのばらつきの範囲に収まりました。
+
+| ページ                                          | デスクトップのスコア | デスクトップの Total Blocking Time | デスクトップの最長タスク | モバイルの Total Blocking Time |
+| ----------------------------------------------- | -------------------- | ---------------------------------- | ------------------------ | ------------------------------ |
+| `/`                                             | 92 → 96              | 223 → 165 ms                       | 181 → 193 ms             | 12 → 1 ms                      |
+| `/features`                                     | 98 → 99              | 123 → 94 ms                        | 127 → 96 ms              | 12 → 1 ms                      |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 95 → 97              | 180 → 147 ms                       | 131 → 128 ms             | 17 → 12 ms                     |
+| `/docs/getting-started/installation`            | 96 → 96              | 156 → 160 ms                       | 134 → 120 ms             | 56 → 81 ms                     |
+| `/pl-PL`                                        | 95 → 94              | 172 → 188 ms                       | 283 → 195 ms             | 12 → 3 ms                      |
+
+ドキュメントページと `/pl-PL` では、実行ごとのばらつきが差より大きくなっています。エントリースクリプトに残った時間のうち、CPU を 7 倍に遅くして約 30 ms は、Zod が import されたモジュールのスキーマを組み立てる時間で、その多くはルートツリーかサーバー関数が必要とするスキーマです。Rolldown で Zod のコンストラクターを pure と指定しても 1 つも消えません。バンドラーがその指定を守るのは、解決できない呼び出しだけだからです。
+
+## スケルトンはエントリースクリプトに残す [#skeletons-stay-in-the-entry-script]
+
+TanStack Router はデフォルトでは `pendingComponent` を専用のチャンクに分割せず、`vite.config.ts` もこのデフォルトを保っています。そのため、すべてのスケルトンはエントリースクリプトに含まれ、ナビゲーションが `pendingMs` を超えた瞬間に表示されます。分割は計測したうえで採用しませんでした。
+
+- 計測した時点では、レイアウトのスケルトン `AdminPending`、`AppPending`、`MarketingPending` は、すべての機能のスケルトンをインポートするリストからページのスケルトンを描画していました。ルーターはページのハイドレーション前に、マッチしたルートの読み込み中コンポーネントを読み込みます。`/`、`/app`、`/admin` は分割後も、専用のチャンクとしてすべてのスケルトンを読み込み、gzip 圧縮後で 3.5〜6.5 KiB 増えました。軽くなったのは、`/docs` や `/blog` のように、レイアウトが独自のスケルトンを持つページだけでした。
+- 分割したスケルトンは、読み込まれるまで表示できません。ヘッドレス Chromium で 400 ms の遅延と 200 KiB/s を加えると、`/` から `/blog` へのクライアント側のナビゲーションでブログが表示されるまで 1,390 ms ではなく 2,290 ms かかり、その間、分割しないビルドでは一度も必要なかったスケルトンが表示されました。遅延が 150 ms の場合は 640 ms ではなく 800 ms でした。
+
+すべてのページがすべてのスケルトンを読み込むため、スケルトンがインポートするのは `Skeleton`、shadcn のプリミティブ、他のスケルトン、長さを決める定数だけで、フォームは決してインポートしません。`PreferencesCardPending` は `preferences-card.tsx` からエクスポートされていたため、`/admin` と `/app` のスケルトンが、設定フォーム、TanStack Form、タイムゾーンの一覧、ユーザーのスキーマをすべてのページのエントリースクリプトに持ち込んでいました。現在、設定のスケルトンはフォームをインポートしない `settings-pending.tsx` にあります。各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズ（`bun run build:test` の出力より）：
+
+| ページ         | 変更前    | 変更後    |
+| -------------- | --------- | --------- |
+| `/`            | 463.0 KiB | 451.9 KiB |
+| `/docs/<page>` | 553.6 KiB | 527.3 KiB |
+| `/blog`        | 424.7 KiB | 413.6 KiB |
+| `/app`         | 430.4 KiB | 404.1 KiB |
+| `/admin`       | 452.9 KiB | 427.7 KiB |
+
+`/` と `/blog` の削減量が小さいのは、レイアウトがニュースレターのフォームを描画しており、いずれにしても TanStack Form が必要だからです。`pending-imports.test.ts` はすべての `*-pending.tsx` のインポートをたどり、いずれかが `@tanstack/react-form`、`@tanstack/react-table`、`recharts` に到達するとテストを失敗させます。管理ダッシュボードのパネルは 1 つのリストでスケルトンとコンポーネントを組にしており、スケルトンはそのリストから描画されていたため、パネルのグラフと表はすべてのページで読み込まれていました。現在のリストは各パネルのスケルトンとクエリだけを指定し、パネルはダッシュボードと一緒に読み込まれます（[操作できるセクションはページと一緒に読み込む](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)を参照）。エントリースクリプトがインポートするスクリプト（gzip 圧縮後、`bun run build:test` の出力から）:
+
+| 指標                                 | 変更前    | 変更後    |
+| ------------------------------------ | --------- | --------- |
+| エントリースクリプトと静的インポート | 557.8 KiB | 410.9 KiB |
+| ファイル数                           | 176       | 172       |
+
+それでもスケルトンは、セクションと共有していたリストや定数を通じてページのコードに到達しており、エントリースクリプトに含まれる一部のルートの `head` も同じでした。そのため、どのページも読み込みイベントの前に 180 個のスクリプトを読み込んでいました。リスト、定数、スケルトンにそれぞれ専用のファイルを与えることで、これらのインポートを一つずつ断ち切りました。
+
+- `USER_PROFILE_SECTIONS` はユーザーのプロフィールの各カードをそのスケルトンと組にしていたため、どのページも、React Aria のオーバーレイとメニューを含むライセンスカードの端末のダイアログと、注文と撤回の意思表示のカードを読み込んでいました。このリストは現在 `user-profile-sections-pending.tsx` にあります（[ユーザー（管理）](/docs/features/users-admin)）。
+- `app/license-pending.tsx` は、`highlight.tsx` を通じて Motion をインポートする `pricing.tsx` から `FEATURED_TIER` と `PRICING_TRUST_ITEMS` を、チェックアウトボタンをインポートする各セクションのファイルから、アップグレード、プランで利用できるコース、登録時の注文概要のスケルトンを取り込んでいました。定数は現在 `src/data/license.ts` に、`UpgradeOfferPending` と `SignUpOrderSummaryPending` は `app/license-pending.tsx` に、`CourseUnlocksPending` は `app/courses-pending.tsx` に、登録ページの導入文は `sign-up-intro-pending.tsx` にあります。
+- `USER_TABS` と `NEWSLETTER_TABS` は、React Aria の `Tabs` でそれらを描画するコンポーネントの隣で宣言されていたため、タブの数を数えるスケルトンがタブそのものも読み込んでいました。現在は `admin-users-pending.tsx` と `newsletter-pending.tsx` にあります。
+- ドキュメントのページは `head` を `fumadocs.docs.ts` から受け取りますが、このファイルは先頭で `virtual:changelog-pages` から変更履歴の日付をインポートしていました。現在は `loadChangelog` と `loadChangelogPage` が変更履歴のページを読み込むときにそれらをインポートし、`fumadocs.docs.test.ts` は `fumadocs.docs.ts` がそれより前にインポートするとテストを失敗させます。
+- ブログのアーカイブの `head` は、記事の整形も行う `fumadocs.blog.ts` からページの並びを受け取っていました。`blogArchivePageCount`、`blogArchivePage`、`blogArchivePath`、`blogArchiveSequence` は現在 `src/lib/blog-archive.ts` にあります。
+
+エントリースクリプトに残っているものは、そこで必要です。`router.tsx` が設定し、すべての `validateSearch` が使う Zod。注文とユーザーの検索スキーマがフィルターの検証に使う国とタイムゾーンのカタログ。`src/data/license.ts` とライセンスのスケルトンのプランの行が `src/data/cli.ts` と `REPOSITORY_FACTS` を通じて到達する `@saasyland/stack`。`beforeLoad` が権限の確認に使う `auth.access.ts`。そして、ダッシュボードのスケルトンが `permission` を読み、ローダーが `prefetch` を実行する `DASHBOARD_STATS` で、このリストは統計のすべてのクエリを含みます。`pending-imports.test.ts` は現在、スケルトンが `motion/react`、`motion/react-m`、`sonner`、`@polar-sh/checkout/embed`、または `button.tsx`、`popover.tsx`、`tabs.tsx` のような `react-aria-components` の上に作られた shadcn のコントロールに到達した場合にもテストを失敗させます。`bun run build:test` の出力から、静的インポートを含むエントリースクリプトと、各ページが読み込むすべてのスクリプトの gzip 圧縮後のサイズです。
+
+| 指標                                 | 変更前    | 変更後    |
+| ------------------------------------ | --------- | --------- |
+| エントリースクリプトと静的インポート | 397.3 KiB | 303.6 KiB |
+| ファイル数                           | 180       | 130       |
+| `/`                                  | 529.8 KiB | 511.7 KiB |
+| `/terms`                             | 444.6 KiB | 401.1 KiB |
+| `/docs/<page>`                       | 654.0 KiB | 628.2 KiB |
+| `/blog`                              | 492.9 KiB | 467.5 KiB |
+| `/courses`                           | 488.8 KiB | 462.7 KiB |
+| `/app`                               | 497.0 KiB | 481.5 KiB |
+| `/admin`                             | 627.3 KiB | 591.4 KiB |
+
+同じビルドを圧縮付きの HTTP/2 プロキシの背後に置いた Lighthouse 13 のモバイルプリセットでは、このマシン上で `/terms`、`/de-DE`、`/courses` のいずれも変更前と変更後の両方で 100 でした。CPU の減速を 4 倍ではなく PageSpeed Insights のマシンに近い 16 倍にして交互に 5 回ずつ（`/de-DE` は 11 回ずつ）実行した中央値は次のとおりです。
+
+| 指標                            | 変更前 | 変更後 |
+| ------------------------------- | ------ | ------ |
+| `/terms`、スコア                | 90     | 91     |
+| `/terms`、Total Blocking Time   | 402 ms | 369 ms |
+| `/de-DE`、スコア                | 82     | 79     |
+| `/de-DE`、Total Blocking Time   | 705 ms | 885 ms |
+| `/courses`、スコア              | 83     | 92     |
+| `/courses`、Total Blocking Time | 662 ms | 350 ms |
+
+`/de-DE` は、エントリースクリプトから外れたもののほとんど、React Aria、Motion、料金の gzip 圧縮後で約 70 KiB を今も必要とし、それをエントリースクリプトと一緒にではなく、その 1 リクエスト後に自分のチャンクから読み込みます。そのため、この減速では `/de-DE` の Total Blocking Time が増え、そのコードを必要としないページは速くなりました。
+
+PageSpeed Insights では、このコストは現れません。2026 年 12 月 7 日に、この変更のプレビューデプロイと saasyland.com を並べて読み込む計測を 3 回行ったところ、モバイルの `/de-DE` はプレビューで毎回 100、Total Blocking Time は 10〜50 ms で、saasyland.com では 100、100、97、最大 190 ms でした。PageSpeed Insights のホストは実行ごとに速度が異なります。速度が最も近い 2 回、`benchmarkIndex` がプレビューで 744、saasyland.com で 650 の実行では、ページのブロック時間は 50 ms と 190 ms でした。`/terms` はプレビューの 6 回の実行すべてで、モバイルでもデスクトップでも 100 でした。
+
+## 関連ページ
+
+- [パフォーマンス](/docs/conventions/performance)
+- [ナビゲーションとプリロード](/docs/conventions/performance/navigation)
+- [レンダリングとハイドレーション](/docs/conventions/performance/hydration)

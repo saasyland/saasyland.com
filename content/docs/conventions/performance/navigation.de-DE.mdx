@@ -1,0 +1,192 @@
+---
+title: "Navigation und Vorabladen"
+description: "Skeleton und Fortschritt sofort, Header-Seiten vor dem Klick, vorladende Links, Admin- und Kundenbereich in einem Durchgang, gecachte Sessions."
+metaTitle: "Performance: Navigation und Vorabladen"
+---
+
+## Eine langsame Navigation zeigt ihr Skeleton sofort [#a-slow-navigation-shows-its-skeleton-at-once]
+
+`src/router.tsx` setzt `defaultPendingMs` auf <RepositoryFact name="navigationPendingMs" unit="millisecond" /> und `defaultPendingMinMs` auf <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, aus `src/presentation/theme/timing.ts`. Mit den Standardwerten von TanStack Router, einer Sekunde und einer halben Sekunde, zeigte eine langsame Navigation eine volle Sekunde lang nichts außer einer neuen Adresse: Ein erster Klick auf **Dokumentation** auf einem neuen Isolate dauerte etwa 1,6 Sekunden und zeigte das Skeleton der Dokumentation erst nach einer Sekunde oder gar nicht, und ein Klick von einer Docs-Seite zu einer anderen, deren Routen `pendingMs: Number.POSITIVE_INFINITY` hatten, behielt die vorherige Seite während der gesamten Wartezeit.
+
+- Eine Navigation, die innerhalb der Verzögerung abgeschlossen ist, behält die vorherige Seite, bis die nächste bereit ist, und zeigt nie ein Skeleton. Auf saasyland.com war eine Navigation zu einer Seite, die der Router beim Hovern vorab oder bereits geladen hatte, 40 bis 115 ms nach dem Klick abgeschlossen. Ein erster Besuch eines Bereichs auf einem warmen Worker dauerte, lokal gemessen mit 40 ms Latenz pro Anfrage und ohne Hovern über den Link, 184 bis 314 ms; die Verzögerung liegt über beiden Werten, sodass keine dieser Navigationen ein Skeleton zeigt.
+- Eine Navigation, die nach der Verzögerung noch lädt, zeigt das Skeleton ihrer Route genau so lange, wie sie noch lädt: `defaultPendingMinMs` beträgt <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, also entfernt der Router das Skeleton, sobald die Seite bereit ist, statt es auf dem Bildschirm festzuhalten.
+- Die Docs-Seiten haben eigene Skeletons, `DocsIndexPending` und `DocsPagePending`, die den Artikel und das Inhaltsverzeichnis neben der Seitenleiste füllen, sodass eine langsame Navigation zwischen Docs-Seiten die Form der nächsten Seite zeigt, statt die vorherige stehen zu lassen.
+
+`e2e/specs/content.spec.ts` hält den Docs-Index einer Navigation zu `/docs` und das kompilierte MDX einer Navigation zwischen Docs-Seiten zurück und prüft, dass jede ihr Skeleton zeigt, die zweite auch die Seitenleiste, bis sie eintreffen. Diese Tests schalten zuerst den Datensparmodus ein, damit der Header die Dokumentation nicht schon vor dem Klick lädt.
+
+## Eine langsame Navigation zeigt ihren Fortschritt sofort [#a-slow-navigation-shows-its-progress-at-once]
+
+Ein Skeleton erscheint erst nach `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, und erst, wenn der Router es rendern kann; bis dahin ließ ein Klick die Seite, wie sie war. Mit Slow 4G und einer viermal langsameren CPU zeigte ein Klick von `/features` auf eine Dokumentationsseite, deren Code der Browser noch nicht geladen hatte, eine halbe Sekunde lang nichts und dann das Skeleton der Dokumentation. Hatte der Besucher den Zeiger gerade erst bewegt, luden die Preloads des Headers noch und die Nachrichten der nächsten Route waren nicht da, und das Skeleton wartete ebenfalls auf sie, sodass 1,3 bis 1,6 Sekunden lang nichts zu sehen war.
+
+`NavigationProgress` (`src/presentation/components/custom/navigation-progress.tsx`) zeichnet einen 2 px hohen Balken am oberen Rand des Fensters, solange der Status des Routers `pending` ist, gleich was die Navigation ausgelöst hat: ein Link, ein Formular, eine Weiterleitung oder `router.navigate`.
+
+- Er liest den Status mit `useRouterState` und rendert nichts, solange der Router untätig ist.
+- Der Balken wartet <RepositoryFact name="navigationProgressDelayMs" unit="millisecond" /> (`NAVIGATION_PROGRESS_DELAY_MS`, seine `animation-delay`), bevor er erscheint, sodass eine Navigation, die früher endet, etwa eine, die der Router beim Hover vorgeladen hat, ihn nie aufblitzen lässt.
+- Er wächst mit `scale` und blendet sich mit `opacity` ein, die der Compositor animiert. Bei reduzierter Bewegung blendet er sich nur ein, in voller Breite, und bewegt sich nicht.
+- `RootDocument` rendert ihn neben `TranslationsProvider`, nicht darin: Der Provider suspendiert, solange die Nachrichten der nächsten Route laden, und ein Balken darin würde mit ihnen warten.
+- Er ist `aria-hidden`; sobald die Seite da ist, setzt `moveFocusAfterNavigation` den Fokus auf ihr `main`.
+
+Ein Balken am oberen Rand des Fensters statt eines Wartezustands am gedrückten Link: Eine Komponente, die den Status des Routers liest, deckt jede Navigation ab, während ein Link-Zustand jeden Link mitmachen lassen muss und für eine Navigation, die kein Link ausgelöst hat, nichts zeigt, und ein fester Balken verschiebt keinen Inhalt. GitHub und YouTube zeigen dieselbe Art von Balken.
+
+Gemessen auf `bun run build:test` hinter einem HTTP/2-Proxy mit Brotli, in Chromium bei 1440×900 mit Slow 4G (150 ms Latenz, 1,6 Mbit/s im Download, 0,75 Mbit/s im Upload) und einer viermal langsameren CPU, mit einem neuen Browser pro Lauf und fünf verschränkten Runden pro Build. Vor dem Drücken bewegte sich der Zeiger auf der Seite und die Preloads des Headers wurden fertig, dann ruhte er 300 ms auf dem Link oder gar nicht; in den letzten Zeilen war die Bewegung auf den Link die erste. Die erste Rückmeldung ist das erste Bild, das den Balken, ein Skeleton oder die Seite zeigt. Jede Zelle nennt den Median und in Klammern die Spanne:
+
+| Klick                                   | Zeiger auf dem Link    | Erste Rückmeldung, vorher | Erste Rückmeldung, nachher | Dokumentationsseite, vorher | Dokumentationsseite, nachher |
+| --------------------------------------- | ---------------------- | ------------------------- | -------------------------- | --------------------------- | ---------------------------- |
+| `/` → `/docs/testing/coverage`          | 300 ms                 | 1.092 ms (1.044–1.174)    | 197 ms (185–213)           | 1.092 ms (1.044–1.174)      | 811 ms (780–920)             |
+| `/` → `/docs/project/roadmap`           | 300 ms                 | 1.041 ms (996–1.078)      | 210 ms (129–218)           | 1.041 ms (996–1.078)        | 786 ms (777–796)             |
+| `/features` → `/docs/features/payments` | 300 ms                 | 509 ms (501–548)          | 208 ms (138–232)           | 873 ms (860–966)            | 564 ms (534–623)             |
+| `/features` → `/docs/features/licences` | 300 ms                 | 527 ms (501–541)          | 125 ms (125–141)           | 945 ms (894–960)            | 676 ms (668–698)             |
+| `/` → `/docs/testing/coverage`          | keine Pause            | 1.027 ms (607–1.119)      | 151 ms (143–159)           | 1.090 ms (1.020–1.152)      | 1.042 ms (1.039–1.094)       |
+| `/` → `/docs/project/roadmap`           | keine Pause            | 1.012 ms (596–1.059)      | 145 ms (133–152)           | 1.025 ms (1.001–1.107)      | 1.025 ms (1.022–1.052)       |
+| `/features` → `/docs/features/payments` | keine Pause            | 531 ms (504–541)          | 150 ms (126–157)           | 926 ms (859–942)            | 866 ms (854–947)             |
+| `/features` → `/docs/features/licences` | keine Pause            | 553 ms (502–556)          | 150 ms (130–161)           | 1.019 ms (902–1.362)        | 943 ms (893–1.052)           |
+| `/` → `/docs/project/roadmap`           | 300 ms, erste Bewegung | 1.316 ms (1.296–1.362)    | 141 ms (127–155)           | 2.601 ms (2.570–2.622)      | 2.587 ms (2.570–2.625)       |
+| `/features` → `/docs/features/payments` | 300 ms, erste Bewegung | 1.618 ms (1.575–1.628)    | 140 ms (137–142)           | 3.223 ms (3.215–3.345)      | 3.195 ms (3.166–3.283)       |
+
+`e2e/specs/feature-catalogue.spec.ts` hält das kompilierte MDX einer Dokumentationsseite zurück und prüft, dass ein Klick auf ihr Feature den Balken zeigt, bis die Seite da ist, und dass das Verweilen des Zeigers auf dem Feature die Seite vor dem Klick lädt.
+
+## Die Seiten des Headers laden vor dem Klick [#the-headers-pages-load-before-a-click]
+
+`defaultPreload: "intent"` lädt Code und Daten eines Links erst, wenn der Mauszeiger `defaultPreloadDelay` lang darauf geruht hat, also <RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" /> (`NAVIGATION_PRELOAD_DELAY_MS` in `src/presentation/theme/timing.ts`), und diese Zeit gibt ihm weder ein schneller Klick noch ein Tippen auf dem Telefon noch die Tastatur. Nachdem der Routenbaum leichter geworden war, dauerte eine clientseitige Navigation von `/` bis zur Überschrift von `/docs` auf saasyland.com auf einem warmen Worker-Isolate 255 bis 283 ms und auf einem neuen 1,3 bis 2,0 Sekunden, weil die beiden Serverfunktionen der Dokumentation 1,1 bis 2,0 Sekunden auf den Start des Isolates warteten.
+
+Deshalb lädt `Navigation` die Seite jedes Eintrags von `HEADER_NAVIGATION` über TanStack Router vorab, sobald ein Besucher mit der angezeigten Seite interagiert hat und sie im Leerlauf ist. So startet ein neues Isolate vor dem Klick, und der Klick findet Code und Daten der Seite im Cache des Routers. Es ruft in einem Effekt für jeden Eintrag `router.preloadRoute` auf und plant die Aufrufe mit `preloadAfterInteraction`:
+
+```ts title="src/lib/interaction-preload.ts"
+const schedule = (preload: () => void, signal: AbortSignal): void => {
+  if (dataSaverSchema.safeParse(navigator).success) {
+    return
+  }
+
+  afterInteraction(() => {
+    afterLoad(() => {
+      whenIdle(preload, signal)
+    }, signal)
+  }, signal)
+}
+```
+
+- `preloadAfterInteraction` (`src/lib/interaction-preload.ts`) wartet zuerst auf das erste der Ereignisse <RepositoryFact name="preloadInteractionEvents" /> (`PRELOAD_INTERACTION_EVENTS`): einen Fokuswechsel auf ein Element, einen Tastendruck, einen Druck auf eine Maustaste oder mit dem Finger auf den Bildschirm oder eine Bewegung des Zeigers. Ein Mensch löst eines davon vor einem Klick aus: Der Zeiger bewegt sich zum Link, ein Finger berührt den Bildschirm, um zu scrollen oder das Menü zu öffnen, oder Tab verschiebt den Fokus. Die Event-Listener sind passiv und hängen in der Capture-Phase an `window`, und das erste Ereignis, das einen von ihnen erreicht, entfernt alle.
+- Danach wartet es auf das Ereignis `load` und auf `requestIdleCallback`, sodass das Vorabladen nie mit den eigenen Anfragen der Seite, ihrem Largest Contentful Paint oder ihrer Hydration konkurriert. Safari hat kein `requestIdleCallback`, dort wartet es <RepositoryFact name="idleFallbackDelayMs" unit="millisecond" /> nach `load`. Es gibt die Funktion zurück, die das Warten abbricht; der Effekt ruft sie auf, wenn der Header vorher verschwindet oder die Seite wechselt.
+- Für Besucher, die den Datensparmodus eingeschaltet haben (`navigator.connection.saveData`), lädt es nichts vorab.
+- Jeder Besucher wartet auf eine Interaktion, weil ein Vorabladen, das im Leerlauf begann, eine Seite, die niemand berührt, Total Blocking Time kostete. In PageSpeed Insights auf saasyland.com am 7. Dezember 2026 nannte der User-Agent von Lighthouse keinen Crawler (auf dem Smartphone war es der von Chrome 157 auf einem Moto G Power), deshalb lief das Vorabladen in jedem Lauf. Nach dem Ereignis `load`, auf dem Smartphone bei 1,6 s, stellte es ab etwa 2,5 s 84 weitere Anfragen: 413 KB JavaScript für die Routen von Dokumentation, Blog, Suche und Anmeldung, darunter `mdx` (61 KB), Fumadocs, die Suchindizes von Dokumentation und Blog, `Dialog`, `auth.oauth` und `checkout-activation`, und zwei Aufrufe von Serverfunktionen. Das Ausführen dieses Codes erzeugte zwischen 3,1 und 3,4 s lange Aufgaben von 123, 56 und 55 ms, etwa 85 ms der 120 ms Total Blocking Time auf dem Smartphone, und schob die Time to Interactive auf 3,4 s. Auf dem Desktop lud dasselbe Zeitfenster etwa 1,2 MB. Lighthouse interagiert nie, deshalb messen seine Läufe jetzt nur die Seite selbst.
+- Auch der Crawler einer Suchmaschine interagiert nie; er holt deshalb nur die Skripte der Seite selbst und ruft keine Serverfunktion auf. In der Search Console waren 92 % der Crawling-Anfragen des Googlebots an saasyland.com JavaScript-Dateien, und jede Seite, die der Googlebot renderte, holte auch den Code aller Seiten des Headers. Bevor jeder Besucher wartete, wartete nur ein Browser, dessen User-Agent `isbot` als Crawler einstufte; Lighthouse blieb damit außen vor, und `isbot` ist keine Abhängigkeit mehr.
+- Das Warten kostet einen Besucher, dessen erste Interaktion der Weg des Zeigers zu einem Link des Headers ist: Das Vorabladen beginnt dann erst wenige hundert Millisekunden vor dem Klick, sodass sich die Seite später öffnen kann als mit einem Vorabladen, das im Leerlauf begann (letzte Tabelle unten). `defaultPreload: "intent"` lädt einen Link, auf dem der Zeiger ruht, weiterhin vorab.
+- Der Effekt hängt von `shownPath` ab, dem Pfad der angezeigten Seite aus `resolvedLocation` des Routers, deshalb wartet der Header nach jeder Navigation erneut auf die nächste Interaktion und auf den Leerlauf und hält seine Seiten frisch, während jemand die Website durchstöbert. Eine Seite, deren Daten noch frisch sind, wird nicht erneut geladen. Die angezeigte Seite, die gerade geladen wurde, lässt er aus. Die Seite, mit der ein Besuch beginnt, wurde beim Build gerendert, deshalb hält der Router ihre Daten für veraltet und lädt sie erneut, wenn der Header sie zum ersten Mal von einer anderen Seite aus vorab lädt.
+- `preload="viewport"` von TanStack Router an den Links des Headers würde beginnen, sobald ein Link im Viewport ist, und der fixierte Header ist es immer, also würde es mit der Hydration konkurrieren; außerdem liegen die Links auf dem Telefon im Menü, das sie erst rendert, wenn es sich öffnet.
+- Nur die Links des Headers laden auf diese Weise vorab. Jeder andere Link, etwa die Hunderte in der Seitenleiste der Dokumentation, behält `defaultPreload: "intent"`.
+- Sobald die Session den Konto-Link auf den Bereich des Besuchers zeigen lässt, `/admin` oder `/app`, lädt dieser Eintrag nur seinen Code, mit `router.loadRouteChunk` für jede Route, die er trifft. Das Vorabladen der Seite führte den Guard und den Loader dieses Bereichs aus: für einen Admin das ganze Dashboard samt Katalog von Polar, auf jeder Seite, die er aufrief. Ein Eintrag, dessen Seite die in `HEADER_NAVIGATION` deklarierte ist, **Anmelden** eingeschlossen, lädt weiterhin seine Daten. Gemessen auf einem Build von `bun run build:test` sanken die Anfragen an Serverfunktionen, die eine angemeldete Seite gestellt hatte, bis sie im Leerlauf war, auf `/` für einen Admin von 12 auf 2 und für einen Kunden von 4 auf 2.
+
+`src/router.tsx` setzt `defaultPreloadStaleTime` auf <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, den Wert aus dem Leitfaden von TanStack Router für TanStack Query, und lässt `defaultStaleTime` beim Standardwert des Routers, sodass allein TanStack Query entscheidet, was frisch ist: Ein Klick nach einem Preload führt die Loader der Seite erneut aus, und sie lesen, was der Preload in den Query-Cache gelegt hat. Früher hielt der Router vorab geladene Seiten für die Stale-Time der Queries, weil die Loader von Dokumentation und Blog Serverfunktionen außerhalb von TanStack Query aufriefen; inzwischen importieren sie die beim Build erzeugten Indizes, die der Browser nach dem ersten Laden behält, und das ist nicht mehr nötig. Auf einem Build von `bun run build:test` lösten das Überfahren eines Links und der anschließende Klick mit beiden Einstellungen dieselben Aufrufe von Serverfunktionen aus, für Kurs-, Blog-, Dokumentations- und Admin-Seiten gleichermaßen: einen oder zwei beim ersten Überfahren, je nach den Queries der Seite, und keinen beim zweiten Überfahren, beim Klick oder auf dem Rückweg.
+
+Gemessen auf preview.saasyland.com, als das Vorabladen im Leerlauf begann, mit einem frischen Browser pro Lauf, der jeweils `/` lädt, wartet, bis das Netzwerk ruhig ist, und zwei Sekunden länger, und dann auf **Dokumentation** klickt. Cloudflare verteilt die Anfragen eines Browsers auf mehrere Isolates, deshalb traf ohne das Vorabladen der größte Teil der Läufe auf ein neues. Jede Zelle nennt den Median und in Klammern die Spanne:
+
+| Messung                                                                                                                | Vorher                 | Nachher        |
+| ---------------------------------------------------------------------------------------------------------------------- | ---------------------- | -------------- |
+| Vom Klick bis zur Überschrift der Dokumentation, wenn eine Serverfunktion der Dokumentation auf ein neues Isolate traf | 1.287 ms (1.116–2.137) | 87 ms (67–145) |
+| Vom Klick bis zur Überschrift der Dokumentation, wenn beide auf warme Isolates trafen                                  | 194 ms (177–208)       | 96 ms (91–101) |
+| Anfragen an Serverfunktionen, auf die der Klick wartet                                                                 | 2                      | 0              |
+
+Lighthouse auf einem lokalen Build zeigte keine Kosten, als das Vorabladen im Leerlauf hinzukam. Auf `/`, auf einem Build von `bun run build:test` hinter einem HTTP/2-Proxy mit Kompression, Median aus 13 Läufen je Build, die Hälfte davon in jeder Reihenfolge:
+
+| Messung                           | Vorher   | Nachher  |
+| --------------------------------- | -------- | -------- |
+| Largest Contentful Paint, mobil   | 1.546 ms | 1.538 ms |
+| Total Blocking Time, mobil        | 12 ms    | 12 ms    |
+| Largest Contentful Paint, Desktop | 729 ms   | 728 ms   |
+| Total Blocking Time, Desktop      | 137 ms   | 136 ms   |
+
+Gemessen auf Builds von `bun run build:test` hinter dem HTTP/2-Proxy mit Kompression, als nur ein Crawler auf eine Interaktion wartete. Der Crawler ist ein Headless-Chromium mit dem User-Agent des Googlebots: Er lädt eine Seite, wartet, bis das Netzwerk eine halbe Sekunde lang ruhig ist, und dann vier Sekunden mehr, und interagiert nie. Das sind die Skripte, die er anforderte, und die Bytes, die sie übertrugen, bevor und nachdem er wartete; vorher stellte er auf jeder Seite außerdem 2 bis 3 Anfragen an Serverfunktionen, nachher keine. Lighthouse, das ebenfalls nie interagiert, lädt jetzt, was der Crawler nachher lädt:
+
+| Seite      | Skripte vorher | Skripte nachher | Skript-Bytes vorher | Skript-Bytes nachher |
+| ---------- | -------------- | --------------- | ------------------- | -------------------- |
+| `/`        | 280            | 205             | 791 KiB             | 499 KiB              |
+| `/docs`    | 294            | 220             | 766 KiB             | 632 KiB              |
+| `/blog`    | 295            | 201             | 802 KiB             | 478 KiB              |
+| `/courses` | 295            | 200             | 783 KiB             | 439 KiB              |
+
+Ein Besucher in Chromium mit dem User-Agent eines Desktop-Browsers lädt `/`, rührt die Maus 1,5 Sekunden lang nicht an, bewegt den Zeiger in 20 Schritten zu einem Link des Headers und klickt ihn an, mit der Latenz, die jede Zeile zu jeder Anfrage hinzufügt, und der Zeit, die der Zeiger bis zum Link braucht. Jede Zelle ist der Median aus 8 Läufen, die das Vorabladen im Leerlauf und das Vorabladen nach einer Interaktion abwechselten, vom Klick bis zum ersten Frame, der die Überschrift der Seite zeigt. Die erste Bewegung des Zeigers startet das Vorabladen, deshalb ist es bei 150 ms Latenz und 200 ms Weg beim Klick noch nicht fertig:
+
+| Klick                                              | Im Leerlauf | Nach einer Interaktion |
+| -------------------------------------------------- | ----------- | ---------------------- |
+| **Dokumentation**, 40 ms Latenz, Zeigerweg 400 ms  | 104 ms      | 119 ms                 |
+| **Kurse**, 40 ms Latenz, Zeigerweg 400 ms          | 57 ms       | 80 ms                  |
+| **Blog**, 40 ms Latenz, Zeigerweg 400 ms           | 93 ms       | 166 ms                 |
+| **Dokumentation**, 150 ms Latenz, Zeigerweg 200 ms | 208 ms      | 392 ms                 |
+| **Kurse**, 150 ms Latenz, Zeigerweg 200 ms         | 52 ms       | 221 ms                 |
+| **Blog**, 150 ms Latenz, Zeigerweg 200 ms          | 182 ms      | 724 ms                 |
+
+`e2e/specs/navigation.spec.ts` bewegt den Zeiger auf `/` und auf `/docs`, wartet, bis das Vorabladen des Headers abgeschlossen ist, hält jede Serverfunktion zurück und klickt auf jeden Link des Headers, auf dem Desktop und im Telefonmenü; jede Seite öffnet sich trotzdem. Außerdem prüft es, dass für Besucher mit eingeschaltetem Datensparmodus vor einem Klick nichts geladen wird, auch nachdem sich der Zeiger bewegt hat und die Seite im Leerlauf ist, direkt nach dem Build und mit einer Browseruhr, die Tage vorgeht, wenn die vorgerenderte Anzahl der GitHub-Sterne überall außer im Test-Build veraltet wäre ([Cloudflare KV](/docs/integrations/cloudflare-kv)). Und es prüft, dass `/` keine der Seiten des Headers lädt und keine Serverfunktion aufruft, solange nichts mit ihr interagiert, auch nicht im Leerlauf, bis sich ein Zeiger bewegt.
+
+Die eigene Standardverzögerung von TanStack Router beträgt 50 ms. Auf einem Build von `bun run build:test` mit 40 ms zusätzlicher Latenz, wobei der Zeiger vor dem Drücken 75 oder 150 ms auf einem Eintrag der Seitenleiste des Adminbereichs ruhte, mit 20 Klicks pro Zelle, erreichte der Klick die Seite im Median nach 37 ms mit 50 ms und nach 40 bis 46 ms mit der aktuellen Verzögerung, innerhalb der Streuung der Läufe (12 bis 122 ms), während ein Zeiger, der mit 75 ms pro Eintrag die Seitenleiste hinunterfuhr, ohne zu drücken, mit 50 ms 8 Anfragen an Serverfunktionen auslöste und mit der aktuellen Verzögerung 2. Die Verzögerung bleibt, wie sie ist.
+
+## Seiten des Admin- und Kundenbereichs laden in einem Durchgang [#workspace-pages-load-in-one-round]
+
+`build.modulePreload` ist abgeschaltet ([Seiten laden zuerst CSS und Schriften](/docs/conventions/performance/css-fonts-media#pages-load-css-and-fonts-first)), also findet der Browser die Importe eines nachgeladenen Chunks erst, wenn er ihn parst. Eine Seite des Adminbereichs, die noch nichts geladen hatte, holte ihren Routen-Chunk und danach bis zu vier weitere Ebenen von Importen, bevor ihr Loader starten konnte, und dann noch den eigenen Chunk des Loaders, den `vite.config.ts` von der Komponente getrennt hielt. Auf einem Build von `bun run build:test` mit 40 ms Latenz pro Anfrage verbrachte ein Klick auf **Dashboard** 340 ms mit Skripten vor seiner ersten Serverfunktion, und die Seiten zeigten ihre Skeletons länger als nötig.
+
+- `useWorkspacePreload` (`src/hooks/use-workspace-preload.ts`), das das Layout des Adminbereichs mit `/admin` und das Layout des Kundenbereichs mit `/app` aufruft, lädt den Code der Root-Route und jeder Seite dieses Bereichs ohne Pfadparameter mit `router.loadRouteChunk` und ihre Texte mit `preloadNamespaces`, sobald der Besucher mit der Seite interagiert hat und der Browser untätig ist (`preloadAfterInteraction`, wie es [der Header](#the-headers-pages-load-before-a-click) tut). Es lädt keine Daten, also laufen weder Guard noch Loader noch Serverfunktion. Eine Seite mit Pfadparameter, etwa eine Bestellung, ein Benutzer oder ein Kurs, lädt weiterhin, wenn der Zeiger auf ihrem Link ruht.
+- `vite.config.ts` behält den Loader jeder Route unter `/admin` und `/app` im Chunk ihrer Komponente (`isWorkspaceRoute` in `src/lib/workspace-routes.ts`, über `splitBehavior`), sodass das Vorabladen des Codes einer Seite auch ihren Loader lädt und ein Klick seine Serverfunktionen sofort startet. Jede andere Route behält ihren Loader in einem eigenen Chunk.
+- Das Einstiegsskript ändert sich nicht. Die Seiten des Adminbereichs ohne Pfadparameter bringen etwa 330 KiB JavaScript mit gzip mit, die der Browser eines Admins einmal nach der ersten Bewegung des Zeigers lädt und bis zum nächsten Deploy behält.
+- `modulePreload` nur für die Routen des Admin- und Kundenbereichs wieder einzuschalten, mit einem `resolveDependencies`, das nur ihre Chunks nennt, wurde gemessen und verworfen: Vite schreibt die Abhängigkeitsliste jedes nachgeladenen Imports in das Einstiegsskript, das auf jeder Seite, auch den öffentlichen, um 27 KB wuchs, 8,2 KB mit gzip.
+
+`listUserSessions` las die Session nach `authorized` noch zweimal: Der Endpunkt `listUserSessions` von Better Auth liest sie erneut, und seit #639 liest der Hook für die Zwei-Faktor-Pflicht des Teams auf `/api/auth/admin` sie noch einmal, also wartete die Sitzungskarte im Profil eines Benutzers auf vier D1-Abfragen nacheinander. Jetzt liest es die Tabelle `session` nach `authorized`, das `session: ["list"]` und die Zwei-Faktor-Pflicht des Teams selbst prüft: zwei Abfragen ([Sitzungen](/docs/features/sessions)).
+
+Gemessen auf Builds von `bun run build:test` von vor und nach der Änderung, ausgeliefert von `bun run start:test`, in Chromium mit 1440 mal 900 Pixeln und 40 ms Latenz pro Anfrage; jede D1-Abfrage wurde 25 ms und jeder Aufruf von Polar 300 ms zurückgehalten, stellvertretend für die Produktion, wo ein D1-Roundtrip vom Edge in Warschau am 13. Dezember 2026 etwa 47 ms dauerte. Jeder Klick folgt auf das vollständige Laden einer benachbarten Seite des Adminbereichs, eine Bewegung des Zeigers und einen untätigen Browser, und der Zeiger ruht nicht auf dem Link. Jede Zelle ist der Median aus 3 verschränkten Runden, vom Drücken bis zum Frame, in dem der Router die Seite gerendert hat; `/admin/analytics` und `/admin/products` rendern sofort und streamen ihre Zahlen aus Polar, und die Seite einer Bestellung wartet weiterhin auf Polar:
+
+| Klick                     | Vorher | Nachher |
+| ------------------------- | ------ | ------- |
+| `/admin`                  | 608 ms | 310 ms  |
+| `/admin/analytics`        | 230 ms | 31 ms   |
+| `/admin/products`         | 222 ms | 31 ms   |
+| `/admin/orders`           | 236 ms | 110 ms  |
+| `/admin/orders/<orderId>` | 476 ms | 409 ms  |
+| `/admin/courses`          | 248 ms | 118 ms  |
+| `/admin/users/all`        | 249 ms | 120 ms  |
+| `/admin/users/<userId>`   | 319 ms | 207 ms  |
+| `/admin/settings`         | 373 ms | 168 ms  |
+
+`e2e/specs/admin-navigation.spec.ts` bewegt den Zeiger im Adminbereich, wartet, bis der Browser untätig ist, und prüft, dass ein Klick auf **Bestellungen** kein Skript lädt. `use-workspace-preload.component.test.tsx` prüft, was der Hook lädt und dass er vor einer Interaktion oder nach dem Verlassen des Adminbereichs nichts lädt, und `list-user-sessions.test.ts`, dass die Sitzungen ohne ihre Tokens aus der Tabelle kommen.
+
+## Guards verwenden die zwischengespeicherte Session [#guards-reuse-the-cached-session]
+
+TanStack Router führt das `beforeLoad` eines Layouts bei jeder Navigation darunter aus und startet die Loader erst, wenn es fertig ist. `requireSignedIn` und `requireAdmin` lasen `getCurrentSessionQuery` bisher mit `staleTime: 0`, also wartete jeder Klick in `/app` und `/admin`, auch zurück auf eine schon geöffnete Seite, auf eine Session-Anfrage, bevor die eigenen Anfragen der Seite beginnen konnten. Auf saasyland.com dauerte diese Anfrage 60 bis 70 ms von jedem 190 bis 300 ms langen Klick in der Admin-Seitenleiste.
+
+Die Guards lesen die Session jetzt mit ihrer eigenen Stale Time, `SESSION_STALE_TIME_MS` (<RepositoryFact name="sessionStaleTimeMinutes" unit="minute" />): Eine frische Session lässt die Navigation ohne Anfrage durch, eine veraltete ebenso, und der Guard lädt sie im Hintergrund neu, sodass die nächste Navigation nach dem Ergebnis handelt. Eine Session, die eine Serverfunktion abgelehnt hat, die Prüfung nach einer Anmeldung und das Vorabladen eines Links laden die Session weiterhin, bevor es weitergeht. Guards entscheiden nur, was der Besucher sieht; jede Serverfunktion prüft weiterhin die Session ihrer eigenen Anfrage (siehe [Authentifizierung und Sicherheit](/docs/features/security)). Damit eine beendete Session trotzdem sofort auffällt, gibt `getRouter` seinem `QueryCache` und seinem `MutationCache` ein gemeinsames `onError`, das jeden Fehler an jeden Handler in `QUERY_ERROR_HANDLERS` weitergibt; der einzige ist `recheckRefusedSession` aus dem Auth-Feature. Antwortet eine Serverfunktion mit `UNAUTHORIZED` oder `FORBIDDEN`, lädt `recheckRefusedSession` die Session in einen eigenen Cache-Eintrag; haben sich Nutzer oder Rolle geändert, markiert es die zwischengespeicherte Session als veraltet und führt die Guards mit `router.invalidate()` erneut aus, die den Besucher mit dem Hinweis auf die beendete Session zur Anmeldung schicken oder einen früheren Admin nach `/app`. Eine unveränderte Session lässt die Seite in Ruhe, sodass eine Ablehnung nie in eine Schleife gerät.
+
+Gemessen auf einem Build von `bun run build:test`, ausgeliefert von `bun run start:test`, in Chromium mit 40 ms zusätzlicher Latenz pro Anfrage, angemeldet als der geseedete Admin, in 2 abwechselnden Runden mit je 5 Läufen pro Build. Jeder Lauf öffnete `/admin` und dann jeden Eintrag der Seitenleiste zweimal, wobei der Zeiger vor dem Drücken 250 ms auf dem Eintrag ruhte; ein Klick wird vom Drücken bis zum ersten Frame gemessen, nachdem der Router die Seite gerendert hat. Jede Zelle nennt den Median über alle Einträge und in Klammern die Spanne:
+
+| Messgröße                                                    | Vorher                          | Nachher                               |
+| ------------------------------------------------------------ | ------------------------------- | ------------------------------------- |
+| Vom Drücken bis zur Seite, erster Besuch                     | 209 ms (83–1.206)               | 156 ms (41–647)                       |
+| Vom Drücken bis zur Seite, erneuter Besuch                   | 68 ms (49–406)                  | 18 ms (11–56)                         |
+| Session-Anfragen pro Klick                                   | 1, 2 für **Benutzerverwaltung** | keine, solange die Session frisch ist |
+| Server-Function-Anfragen, auf die ein erneuter Besuch wartet | 1–2                             | 0                                     |
+
+Da auch eine lesende Serverfunktion die Session aus dem signierten Cookie-Cache von Better Auth akzeptiert, solange er höchstens <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> alt ist, während eine schreibende weiterhin D1 prüft ([Sicherheit und Härtung](/docs/features/security)), brauchen die meisten Klicks pro Serverfunktion einen D1-Roundtrip weniger. Derselbe Aufbau wie bei [Seiten des Admin- und Kundenbereichs laden in einem Durchgang](#workspace-pages-load-in-one-round), auf Builds von vor und nach beiden Änderungen, 3 verschränkte Runden, Mediane:
+
+| Messgröße                                                          | Vorher   | Nachher  |
+| ------------------------------------------------------------------ | -------- | -------- |
+| Ein erneuter Besuch nach der Stale-Zeit, vom Drücken bis zur Seite | 63–84 ms | 15–31 ms |
+| D1-Abfragen eines Klicks auf `/admin`                              | 19       | 9        |
+| Langsamste Serverfunktion eines Klicks auf `/admin/settings`       | 106 ms   | 37 ms    |
+| Langsamste Serverfunktion eines Klicks auf `/admin/users/<userId>` | 153 ms   | 73 ms    |
+
+`e2e/specs/admin-navigation.spec.ts` prüft, dass sich jede Seite der Konsole ein zweites Mal ohne Anfrage öffnet und dass eine anderswo beendete Session bei der ersten ablehnenden Serverfunktion zur Anmeldung führt.
+
+## React-Aria-Links laden vor wie Router-Links [#react-aria-links-preload-like-router-links]
+
+`defaultPreload: "intent"` gehört zu `<Link>` von TanStack Router. Die Seitenleisten, `LinkButton` und die anderen Link-Schaltflächen waren `Link`s von React Aria, die über den `RouterProvider` von React Aria navigieren, also lud das Verweilen des Zeigers darauf nichts, und ein Klick wartete auf den Code und die Serverfunktionen der Seite. `LinkButton` ist jetzt `createLink(AnchorButton)` und `SidebarMenuLink` ist `createLink(SidebarMenuButton)`, wie TanStack Router es für React Aria Components dokumentiert: Sie nehmen `to` mit `params` und `search` entgegen und laden wie `<Link>` bei Absicht, bei Fokus und bei Berührung vor. `AnchorButton` bleibt für Adressen außerhalb des Routenbaums. `TabsLink`, die Tabs von `/admin/users`, ruft `router.preloadRoute` auf, wenn der Zeiger auf einem Tab ruht oder er den Fokus erhält, und ein Ergebnis von `AdminCommandPalette` tut dasselbe, wenn der Zeiger darauf ruht.
+
+Derselbe Messaufbau wie oben, eine Runde mit fünf Läufen pro Build, wobei der Zeiger vor dem Drücken 250 ms auf jedem Eintrag der Seitenleiste ruhte:
+
+| Messgröße                                  | Vorher          | Nachher       |
+| ------------------------------------------ | --------------- | ------------- |
+| Vom Drücken bis zur Seite, erster Besuch   | 128 ms (38–270) | 34 ms (16–91) |
+| Vom Drücken bis zur Seite, erneuter Besuch | 16 ms (14–34)   | 16 ms (9–33)  |
+
+`RouterLink` (`src/presentation/components/custom/router-link.tsx`) tut dasselbe für einen Textlink: Es ist `createLink(Link)` über dem `Link` von React Aria, behält also die Zustände von React Aria für Drücken, Hover und Fokus und erhält `to`, `hash` und `params` wie `<Link>`. Die Feature-Links von „Was alles drinsteckt“ und von `/features`, der Link zur Roadmap unter dem Katalog und die Links in die Dokumentation auf der Landingpage, den Produktseiten und `/admin/analytics` waren `Link`s von React Aria mit einem `href`, also lud das Verweilen des Zeigers auf einem Feature nichts, und der Klick wartete auf den Code der Dokumentationsseite, ihren Index und ihr kompiliertes MDX. Sie sind jetzt `RouterLink`s; [Eine langsame Navigation zeigt ihren Fortschritt sofort](#a-slow-navigation-shows-its-progress-at-once) nennt die Zeiten.
+
+## Verwandte Seiten
+
+- [Performance](/docs/conventions/performance)
+- [Der Worker und der Server](/docs/conventions/performance/worker)
+- [Das Einstiegsskript und Code-Splitting](/docs/conventions/performance/entry-script)

@@ -106,7 +106,7 @@ export const categoryZodSchemas = {
 }
 ```
 
-Форми валідують дані цими схемами в браузері, тому файл бере кортежі й ліміти з `category.constants.ts` і нічого не імпортує ні з Drizzle, ні з `category.schema.ts`. Збірка, у якій `drizzle-orm` потрапляє в браузер, завершується помилкою; див. [Тримайте ORM поза браузером](/docs/conventions/performance#keep-the-orm-out-of-the-browser).
+Форми валідують дані цими схемами в браузері, тому файл бере кортежі й ліміти з `category.constants.ts` і нічого не імпортує ні з Drizzle, ні з `category.schema.ts`. Збірка, у якій `drizzle-orm` потрапляє в браузер, завершується помилкою; див. [Тримайте ORM поза браузером](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser).
 
 Додайте `messages/<locale>/<table>.validations.json` для кожної мови з усіма ключами, які використовують схеми. Форма, яка валідує дані цими схемами, передає простір імен `<table>.validations` у `ValidationFieldError`, а layout або маршрут, що рендерить форму, перелічує цей простір імен у `NAMESPACES`.
 

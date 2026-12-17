@@ -88,7 +88,7 @@ Os guards `requireSignedIn`, `requireAdmin`, `requirePermission`, `redirectIfSig
 
 ## Esqueletos de carregamento
 
-A maioria das navegações termina antes que qualquer UI de carregamento apareça: os links pré-carregam a sua rota no hover e no toque, e as páginas públicas são pré-renderizadas. Quando uma navegação não terminou depois de `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, o router mostra o esqueleto da rota e, como `defaultPendingMinMs` é <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, o remove assim que a página fica pronta. Isso acontece com uma conexão lenta ou na primeira requisição a um novo isolate do Worker (veja [Desempenho](/docs/conventions/performance#a-slow-navigation-shows-its-skeleton-at-once)).
+A maioria das navegações termina antes que qualquer UI de carregamento apareça: os links pré-carregam a sua rota no hover e no toque, e as páginas públicas são pré-renderizadas. Quando uma navegação não terminou depois de `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, o router mostra o esqueleto da rota e, como `defaultPendingMinMs` é <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, o remove assim que a página fica pronta. Isso acontece com uma conexão lenta ou na primeira requisição a um novo isolate do Worker (veja [Desempenho](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)).
 
 Não há componente de carregamento padrão. Cada rota de layout e de página define o seu próprio `pendingComponent`. As páginas da documentação são desenhadas dentro do layout da documentação: `_site.docs.index.tsx` e `_site.docs.$.tsx` mostram `DocsIndexPending` e `DocsPagePending`, o artigo e o seu sumário ao lado da barra lateral, e o layout `docs` mostra `DocsPending` quando alguém entra na documentação vindo de outro lugar. As rotas do changelog, `_site.docs.project.changelog.index.tsx` e `_site.docs.project.changelog.page.$page.tsx`, também mostram `DocsPagePending`. Cada esqueleto reproduz a página que substitui:
 
@@ -110,7 +110,7 @@ Ao adicionar uma página, adicione o esqueleto dela ao arquivo de esqueletos da 
 `src/router.tsx` exporta `getRouter`, que cria um novo `QueryClient` e um novo router a cada requisição. Ele configura:
 
 - os componentes padrão de erro e de página não encontrada, vindos de `presentation/components/custom`, e nenhum componente de carregamento padrão (veja [Esqueletos de carregamento](#esqueletos-de-carregamento))
-- pré-carregamento por intenção e um `defaultPreloadStaleTime` de <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, de modo que é o TanStack Query, e não o roteador, que decide se uma página pré-carregada ou visitada de novo busca algo outra vez (veja [Cache e SSR](/docs/architecture/caching-and-ssr) e [Desempenho](/docs/conventions/performance#the-headers-pages-load-before-a-click))
+- pré-carregamento por intenção e um `defaultPreloadStaleTime` de <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, de modo que é o TanStack Query, e não o roteador, que decide se uma página pré-carregada ou visitada de novo busca algo outra vez (veja [Cache e SSR](/docs/architecture/caching-and-ssr) e [Desempenho](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - um `rewrite` que remove o prefixo de locale das URLs recebidas e o adiciona de volta aos links gerados
 - a integração das queries com o SSR por meio de `setupRouterSsrQueryIntegration`
 

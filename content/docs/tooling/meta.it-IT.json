@@ -1,5 +1,5 @@
 {
   "title": "Strumenti",
-  "pages": ["environment", "database", "vite-plus", "agent-skills", "scripts", "conventional-commits"],
+  "pages": ["environment", "database", "vite-plus", "agent-skills", "scripts"],
   "icon": "Wrench"
 }

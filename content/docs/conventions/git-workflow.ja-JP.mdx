@@ -8,22 +8,27 @@ metaDescription: "絵文字フック付きの Conventional Commits、ブラン�
 
 ## コミット
 
-コミットメッセージは Conventional Commits に従い、絵文字なしで書きます。タイプに対応する絵文字は `prepare-commit-msg` フックが付けます（対応表は [Conventional Commits](/docs/tooling/conventional-commits) を参照）。
+コミットの件名は `<type>(<scope>): <description>` の形式に従います。スコープは省略でき、`!` は破壊的変更を示します。件名には絵文字を付けずに書いてください。
 
 ```sh
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
+`.vite-hooks/` の `prepare-commit-msg` フックは `bun scripts/commit-msg.ts` を実行します。このスクリプトは件名を検証し、タイプに対応する絵文字を先頭に付けます。そのため、上のコミットは `🐛 fix(auth): keep the locale in verification links` になります。
+
+<RepositoryTable name="commitTypes" columns={["タイプ", "絵文字"]} />
+
+これ以外のタイプや、規約の形式に従っていない件名の場合は、許可されているタイプの一覧を表示してコミットを中止します。件名がすでに絵文字で始まっている場合、Git が生成した件名（`Merge`、`Revert "`、`fixup!`、`squash!`）の場合、そしてマージ、スカッシュ、テンプレートのメッセージの場合、フックは件名を変更しません。
+
 - 件名は小文字の命令形で書き、その変更がユーザーにとって何をするのかを述べます。`update course files` ではなく、`feat(course): reorder the catalogue from the course list` のように書きます。
 - スコープはモジュールまたは機能です（`course`、`auth`、`a11y`、`deps`、`readme`）。
-- タイプは `feat` ✨、`fix` 🐛、`docs` 📚、`refactor` 📦、`chore` ♻️、`test` 🚨、`perf` 🚀、`build` 🛠️、`ci` ⚙️、`style` 💎、`revert` 🗑️ のいずれかで、それ以外はフックが拒否します。絵文字を自分で入力してはいけません。すでに絵文字で始まる件名は、フックがチェックしないためです。
 - プルリクエストは論理的なコミットに分割します。機能そのもの、`docs(<scope>)` としてのそのドキュメント、そして途中で見つけた修正です。
 - `--no-verify` を付けてコミットしてはいけません。`pre-commit` フックは `bun run check:pre-commit` を実行します。失敗した場合は原因を修正してください。
 - フォーマットとリントは、`bunx vp fmt <files>` と `bunx vp lint --fix <files>` で、変更したファイルだけに行います。リポジトリ全体に対して `bun run check:fix` や `vp check --fix` を実行してはいけません。触っていないファイルまで書き換えてしまい、`.vscode/settings.json` の共有エディター設定もその対象になります。`git status` に `.vscode/` が表示された場合は、`HEAD` から復元してください。
 
 ## AI の帰属表示をしない
 
-コミットとプルリクエストの説明には、AI ツールの `Co-Authored-By` トレーラーも、「Generated with」の行も、その他の AI の帰属表示も含めません。ツールがデフォルトで追加する場合も同様です。GitHub はそのようなトレーラーのアドレスを無関係なアカウントに結び付け、そのアカウントがリポジトリのコントリビューターとして表示されてしまいます。`commit-msg` フックは、そうした表示を含むコミットメッセージを拒否し、削除すべき行を示します（[Conventional Commits](/docs/tooling/conventional-commits)を参照）。アップストリームに提供する修正にも同じことが当てはまります（[依存関係](/docs/conventions/dependencies)を参照）。
+コミットとプルリクエストの説明には、AI ツールの `Co-Authored-By` トレーラーも、「Generated with」の行も、その他の AI の帰属表示も含めません。ツールがデフォルトで追加する場合も同様です。GitHub はそのようなトレーラーのアドレスを無関係なアカウントに結び付け、そのアカウントがリポジトリのコントリビューターとして表示されてしまいます。`commit-msg` フックは、そうした表示を含むコミットメッセージを拒否し、削除すべき行を示します（[Git フック](/docs/testing/checks#git-hooks)を参照）。アップストリームに提供する修正にも同じことが当てはまります（[依存関係](/docs/conventions/dependencies)を参照）。
 
 ## コミットとプルリクエストに書くこと [#what-commits-and-pull-requests-say]
 
@@ -107,6 +112,5 @@ CI は `bun run check` と `bun run test:coverage` を実行し、`bun run check
 
 ## 関連ページ
 
-- [Conventional Commits](/docs/tooling/conventional-commits)
 - [コントリビューション](/docs/project/contributing)
 - [CI/CD](/docs/testing/ci)

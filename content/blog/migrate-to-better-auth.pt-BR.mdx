@@ -300,7 +300,7 @@ export const authorized = (permission?: Permission) =>
     })
 ```
 
-Um guard de rota que redireciona os visitantes deslogados é uma conveniência para eles; a verificação na função de servidor é o que protege os dados. O nosso [guia de funções de servidor](/docs/guides/server-functions) explica o padrão, e o [guia de papéis e permissões](/docs/guides/roles-and-permissions), como as permissões são declaradas.
+Um guard de rota que redireciona os visitantes deslogados é uma conveniência para eles; a verificação na função de servidor é o que protege os dados. O nosso [guia de funções de servidor](/docs/conventions/server-functions) explica o padrão, e o [guia de papéis e permissões](/docs/guides/roles-and-permissions), como as permissões são declaradas.
 
 **Cookies.** O Better Auth define os cookies por meio do seu framework, e o TanStack Start precisa do plugin `tanstackStartCookies()` para isso. O guia do Better Auth para o TanStack Start pede para “garantir que este seja o último plugin do array”, e a configuração do saasyland.com termina com ele. No Next.js, o plugin equivalente é o `nextCookies()`.
 

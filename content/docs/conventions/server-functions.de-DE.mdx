@@ -40,6 +40,14 @@ Die Kette steht immer in dieser Reihenfolge:
 
 Dieselbe Datei exportiert die Optionen, die Aufrufer verwenden: `<name>Mutation`, gebaut mit `mutationOptions`, oder eine Query, gebaut mit `queryOptions` (siehe [Datenabruf und Caching](/docs/conventions/data-fetching)). Komponenten, Loader und Tests importieren diese Optionen, niemals die bloße Serverfunktion.
 
+## Wie ein Aufruf abläuft
+
+- Auf dem Server (Route-Loader während des SSR, anderer Servercode) führt der Aufruf `deleteCategory({ data })` die Funktion direkt aus.
+- Im Browser ersetzt der Build den Handler durch einen RPC-Stub. Der Aufruf wird zu einem HTTP-Request an den Server-Funktions-Endpunkt unter `/_serverFn`, und das Ergebnis oder der Fehler wird bei der Rückkehr deserialisiert.
+- Der Worker in `src/server.ts` überspringt für `/_serverFn`- und `/api`-Pfade die Suche nach statischen Assets und die Locale-Weiterleitungen.
+- Zuerst läuft die Middleware, dann der Validator, dann der Handler, sodass eine fehlende Session abgewiesen wird, bevor die Eingabe geparst wird.
+- `getCurrentLocale()` liest die Locale aus der Request-URL; die URL einer Server-Funktion enthält keine, daher liefert es dort die Standard-Locale. Funktionen, die lokalisierte Inhalte zurückgeben, nehmen die Locale als Eingabe entgegen, wie `getCatalogue` in `src/modules/course/use-cases/get-catalogue.ts`.
+
 ## Middleware
 
 `authorized` und `withRateLimit` stammen aus `src/integrations/better-auth/auth.middleware.ts`, `withRequest` aus `src/lib/with-request.ts`, damit auch Code außerhalb des Auth-Features es ausführt, etwa die Sternzahl von GitHub. `RATE_LIMITS` stammt aus `src/modules/rate-limit/rate-limit.constants.ts`.
@@ -90,16 +98,17 @@ Eine Operation auf den eigenen Daten des Aufrufers liest den Nutzer aus der Sess
 
 Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_core/constants/errors.ts`:
 
-| Code                | Wann                                                                      |
-| ------------------- | ------------------------------------------------------------------------- |
-| `NOT_FOUND`         | Die Zeile existiert nicht, auch bei einem Update oder Delete ohne Treffer |
-| `CONFLICT`          | Eine Unique-Constraint wurde verletzt                                     |
-| `UNAUTHORIZED`      | Keine Session (geworfen von `authorized`)                                 |
-| `FORBIDDEN`         | Fehlende Berechtigung oder fehlender Zugriff                              |
-| `VALIDATION`        | Die Eingabe hat ihr Schema nicht erfüllt (abgebildet aus `ZodError`)      |
-| `TOO_MANY_REQUESTS` | Ein Rate-Limit wurde erreicht                                             |
-| `AUTH_API_ERROR`    | Better Auth hat den Aufruf abgelehnt, mit dem Message-Key des Fehlers     |
-| `INTERNAL_ERROR`    | Alles andere; die Ursache wird geloggt, nie gesendet                      |
+| Code                  | Wann                                                                                                                    |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `NOT_FOUND`           | Die Zeile existiert nicht, auch bei einem Update oder Delete ohne Treffer                                               |
+| `CONFLICT`            | Eine Unique-Constraint wurde verletzt                                                                                   |
+| `UNAUTHORIZED`        | Keine Session (geworfen von `authorized`)                                                                               |
+| `FORBIDDEN`           | Fehlende Berechtigung oder fehlender Zugriff                                                                            |
+| `VALIDATION`          | Die Eingabe hat ihr Schema nicht erfüllt (abgebildet aus `ZodError`)                                                    |
+| `TOO_MANY_REQUESTS`   | Ein Rate-Limit wurde erreicht                                                                                           |
+| `TWO_FACTOR_REQUIRED` | Der Aufruf braucht eine Berechtigung, und das Konto hat keine Zwei-Faktor-Authentifizierung (geworfen von `authorized`) |
+| `AUTH_API_ERROR`      | Better Auth hat den Aufruf abgelehnt, mit dem Message-Key des Fehlers                                                   |
+| `INTERNAL_ERROR`      | Alles andere; die Ursache wird geloggt, nie gesendet                                                                    |
 
 - Ein Fehler, der in jedem Feature auftreten kann, bekommt seinen Code in `ERROR_CODES` und eine Meldung unter `errors.codes` in jeder Locale. Der Code ist alles, was der Browser erhält. Eine Ablehnung, die nur ein Feature erklärt, gehört dagegen zum Ergebnis seiner Serverfunktion: `startCheckout` gibt für ein Konto, das bereits eine aktive Lizenz hat, `{ alreadyActive: true }` zurück, und die Checkout-Schaltfläche zeigt `buy.alreadyActive` aus `pages.license`.
 - Erkenne eine fehlende Zeile am Ergebnis (`const [row] = await ... .returning(...)`, dann `if (row === undefined)`), nicht mit einer zweiten Abfrage.
@@ -115,6 +124,12 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 - Sende mehrere Anweisungen mit `db.batch([...])` in einem Roundtrip. D1 führt einen Batch als eine Transaktion aus; so nummeriert `moveCourse` alle Positionen auf einmal neu, und `getCourses` liest eine Seite zusammen mit ihrer Gesamtzahl.
 - Löse die Anzeigesprache auf dem Server auf, wenn die Daten lokalisiert sind: `getCourse` gibt Titel zurück, die bereits durch `localize(text, locale)` gelaufen sind.
 
+## Reiner Servercode
+
+- Module, die nie in den Browser gelangen dürfen, beginnen mit `import "@tanstack/react-start/server-only"`: der D1-Client, der Better-Auth-Server, der Resend-Client und der Rate-Limiter. Server-Funktionen dürfen sie importieren, weil ihre Handler aus dem Client-Bundle entfernt werden.
+- `createServerOnlyFn`, `createClientOnlyFn` und `createIsomorphicFn` kennzeichnen Hilfsfunktionen, die nur auf einer Seite laufen oder auf jeder Seite unterschiedlich (`getRequestSession`, die Better-Auth-Client-Aufrufe im Anmeldeformular, `getCurrentLocale`).
+- Secrets stammen aus `env` in `cloudflare:workers` und werden nur von Servercode gelesen: von Server-only-Modulen, Handlern von Server-Funktionen und Hilfsfunktionen, die nur diese importieren. `scripts/verify-build.ts` lässt den Build fehlschlagen, wenn ein Client-Asset `cloudflare:workers` importiert.
+
 ## Wo Serverfunktionen liegen
 
 | Serverfunktion                                             | Liegt in                                                                                           |
@@ -126,6 +141,26 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 | Nur auf dem Server, nie vom Browser aufgerufen             | Eine einfache `async`-Funktion in einer als `server-only` markierten Datei                         |
 
 Komponenten importieren niemals `db`, `env` aus `cloudflare:workers` oder einen Anbieter-Client. Sie rufen Serverfunktionen über Query- und Mutation-Optionen auf.
+
+## Eine Serverfunktion aufrufen
+
+Komponenten übernehmen die exportierten Optionen per Spread in `useQuery`, `useSuspenseQuery` oder `useMutation`, übersetzen Fehler mit `useErrorMessage()` aus `src/hooks/use-error-message.ts` und invalidieren nach einer erfolgreichen Mutation die Query-Schlüssel des Moduls:
+
+```tsx
+const deleteUser = useMutation({
+  ...deleteUserMutation,
+  onError: (error) => {
+    toast.error(errorMessage(error))
+  },
+  onSuccess: async () => {
+    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+    toast.success(t("feedback.deleteSuccess"))
+  },
+})
+```
+
+- Loader laden mit `context.queryClient.query(...)` vorab, sodass die Seite aus dem Cache rendert.
+- Tests rufen die Optionen mit `executeMutation` oder `executeQuery` auf; das Test-Setup behält die echte Middleware und den echten Validator im Aufruf. Siehe [Tests schreiben](/docs/testing/writing-tests).
 
 ## Verwandte Seiten
 

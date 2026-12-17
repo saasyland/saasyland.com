@@ -1,0 +1,133 @@
+---
+title: "CSS, fonts and media"
+description: "CSS and fonts before scripts, Early Hints that outlive a deploy, library styles with their page, one Tailwind build and sized media."
+metaTitle: "Performance: CSS, fonts and media"
+---
+
+## Pages load CSS and fonts first
+
+No page needs JavaScript for its first paint: public pages are prerendered, and the Worker streams the HTML of the pages it renders for each request. TanStack Start emits a `modulepreload` hint for every chunk a page may need, more than a hundred on the landing page and 200 on `/courses`, and under a simulated mobile network they compete with the stylesheet and fonts. The root route renders its head with `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) instead of TanStack Router's `HeadContent`: it reads the same tags with `useTags` and passes them through `stripDependencyPreloads`, which drops every hint but the one for the page's own entry script, the module script that TanStack Start's manifest names, and gives that one `fetchpriority="low"`:
+
+```ts title="src/lib/module-preloads.ts"
+export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+  const entryScripts = entryScriptsOf(manifest)
+
+  return tags.flatMap((tag) => {
+    const preload = modulePreloadSchema.safeParse(tag.attrs)
+
+    if (!preload.success) {
+      return [tag]
+    }
+
+    if (!entryScripts.has(preload.data.href)) {
+      return []
+    }
+
+    return [{ ...tag, attrs: { ...tag.attrs, fetchPriority: ENTRY_PRELOAD_PRIORITY } }]
+  })
+}
+```
+
+Removing the hints cut First Contentful Paint by about a third; keeping the entry hint at low priority cut mobile First Contentful Paint by another 375 ms. Never add preload hints back, for dependencies or for route chunks.
+
+The prerender, the Worker and the browser all render the head with this component, so a prerendered page and a page rendered for each request carry the same single hint, and hydration no longer adds the dropped hints back. Before, React put them back into the head of every prerendered page as it hydrated: `/` held 357 `modulepreload` links once hydrated, and now holds 1, its entry hint, because Vite's loader no longer adds any either (see below). `scripts/verify-build.ts` fails the build when a prerendered page carries any other hint, and `e2e/specs/navigation.spec.ts` checks the HTML of the public pages and of the sign-in page, so a change in what TanStack Start emits is caught rather than silently undoing this. In development, `DocumentHead` also does what the development build of `HeadContent` does: once the page has hydrated, it drops the stylesheet link that TanStack Start's server rendering adds for the dev server (`DEV_STYLES_ATTR`) and removes it from the document, so the server's copy does not shadow CSS that Vite updates. The production build keeps only the stripped tags, because `import.meta.env.DEV` removes the development head from it.
+
+TanStack Start now emits every hint with `fetchpriority="low"`, so the rule was measured again in November 2026 on the landing page, five interleaved runs per variant. Keeping all 156 hints let the browser fetch the page's chunks in one wave instead of eleven and hydrated the CLI configurator 250 ms sooner on desktop and 315 ms sooner on a throttled phone, but First Contentful Paint came 68 ms later on desktop and 77 ms later on mobile. The hints stay stripped.
+
+Vite's own loader added hints as well. With `build.modulePreload` at its default, Vite's preload helper appended a `modulepreload` link for every module of a chunk before each dynamic import, such as a route chunk the router loads to hydrate a page or to preload a header page, and `/` held 178 of them once it had hydrated and preloaded the header's pages. `vite.config.ts` sets `modulePreload: false`, which leaves the helper only the stylesheets of a lazy chunk; the browser finds a chunk's imports as it parses it. Lighthouse 13.7 on the landing page, at seven times CPU slowdown, medians of five interleaved runs:
+
+| Measure                       | Before   | After    |
+| ----------------------------- | -------- | -------- |
+| Desktop score                 | 90       | 98       |
+| Desktop Total Blocking Time   | 245 ms   | 126 ms   |
+| Desktop Time to Interactive   | 1,136 ms | 714 ms   |
+| Mobile First Contentful Paint | 1,427 ms | 1,380 ms |
+| Mobile Total Blocking Time    | 136 ms   | 104 ms   |
+| Mobile Time to Interactive    | 4,202 ms | 2,288 ms |
+
+In Chrome with a throttled network and CPU, five loads per variant, the CLI configurator hydrated as early as before on desktop (1,871 against 1,875 ms) and 129 ms later on a phone (5,705 against 5,576 ms), because the browser now finds a chunk's imports one level at a time; the `load` event came 134 ms sooner there. The test "neither hydration nor the router's preloads add a hint to the head" in `e2e/specs/navigation.spec.ts` keeps it that way.
+
+Until December 2026 a build script removed the hints from the prerendered pages only, so the pages the Worker renders for each request still sent every one of them: 200 on `/courses` and 206 on a course page. Lighthouse 13.6 measured `bun run build:test` builds from before and after the change behind an HTTP/2 proxy with compression, with the desktop preset at 7 times CPU slowdown, in 9 interleaved rounds per page and preset; the table gives medians. Every run started at a load average between 7 and 20. The landing page, prerendered without the hints both before and after, is the control:
+
+| Measure                                        | Before   | After    |
+| ---------------------------------------------- | -------- | -------- |
+| `/courses`, `modulepreload` hints in the HTML  | 200      | 1        |
+| `/courses`, mobile score                       | 100      | 100      |
+| `/courses`, mobile Largest Contentful Paint    | 1,200 ms | 1,123 ms |
+| `/courses`, mobile Speed Index                 | 1,438 ms | 1,151 ms |
+| `/courses`, desktop score                      | 96       | 97       |
+| `/courses`, desktop Largest Contentful Paint   | 463 ms   | 395 ms   |
+| `/courses`, desktop Total Blocking Time        | 163 ms   | 146 ms   |
+| Course page, `modulepreload` hints in the HTML | 206      | 1        |
+| Course page, mobile Largest Contentful Paint   | 1,170 ms | 1,130 ms |
+| Course page, mobile Speed Index                | 1,528 ms | 1,148 ms |
+| Course page, desktop score                     | 96       | 97       |
+| Course page, desktop Largest Contentful Paint  | 460 ms   | 408 ms   |
+| `/`, mobile score                              | 100      | 100      |
+| `/`, mobile Largest Contentful Paint           | 1,284 ms | 1,281 ms |
+| `/`, desktop score                             | 89       | 89       |
+| `/`, desktop Largest Contentful Paint          | 570 ms   | 543 ms   |
+| `/`, desktop Total Blocking Time               | 271 ms   | 274 ms   |
+
+The script policy keeps this order. The Worker streams every prerendered page through `withNonce`, an `HTMLRewriter` that adds the response's nonce to the entry's `<script type="module">` and to its hint and changes nothing else, so the hint in the head still starts the download at low priority and the module still runs when the parser reaches the end of the body. The rewrite streams, so it holds back no byte, but HTML responses carry no `ETag`, so a browser downloads a page again instead of revalidating it.
+
+`robots.txt` and `llms.txt` are static files in `public/`, which Cloudflare serves without running the Worker. Lighthouse fetches both with a two-second timeout, and a slow Worker response failed its SEO and agent-readiness audits.
+
+## Early Hints name only files that outlive a deploy
+
+The Worker's `Link` header on HTML responses names the locale's fonts and nothing else. Cloudflare stores the header per URL and sends it as a `103 Early Hints` response before the Worker answers the next request for that URL, and the stored copy survives a deploy. Vite names the stylesheet after its content, so after a deploy that changes any CSS, a hinted stylesheet is a file that no longer exists: the browser downloads a 404 and finds the new stylesheet in the HTML anyway. The files in `public/fonts` keep their names from one deploy to the next.
+
+Measured on saasyland.com with Chromium, 15 interleaved runs per variant on three pages, with the edge's own Early Hints timing: hinting the fonts brought First Contentful Paint from 168–208 ms down to 144–164 ms. A stylesheet hint saved another 12–28 ms when its URL was current and nothing when a deploy had replaced it, and 25 minutes after a deploy, 67 of the 91 sitemap pages that got Early Hints still hinted the previous stylesheet. The stylesheet's `<link>` sits in the first kilobyte of every page, so the browser finds it with the first bytes of HTML. Hint only files whose URLs outlive a deploy.
+
+## Library styles arrive with the page
+
+A stylesheet that appears once the page is on screen makes the browser recalculate the style of every element and lay the page out again. React Aria adds one: the first pressable component that hydrates, a button, a link or a toggle, inserts `<style id="react-aria-pressable-style">` into `<head>`, a cascade layer that sets `touch-action` on every element with `data-react-aria-pressable`, so a tap is not held back for a double-tap zoom. On the landing page, at six times CPU slowdown, that was one task of about 240 ms after hydration, 154 ms of it recalculating the style of 2,895 elements.
+
+The root route renders the same rule in `<head>`, from `PRESS_STYLE` in `src/integrations/react-aria/react-aria.styles.ts`, under the id React Aria looks for before it inserts its style, so React Aria inserts nothing. React hoists the stylesheet above the rest of `<head>`, so an unnamed layer in that `<style>` would come after Tailwind's layers and beat them. The rule sits in a layer named `react-aria` instead, which `globals.css` declares before any other: it stays the weakest, as React Aria's own copy was at the start of `<head>`, and `touch-none` and `touch-manipulation` still win where a component sets them.
+
+`react-aria.styles.component.test.tsx` renders a React Aria button and fails when the rule React Aria inserts or the id it looks for differs from `PRESS_STYLE`, so an update of React Aria that changes them is caught, and when `globals.css` no longer declares the `react-aria` layer first. `e2e/specs/navigation.spec.ts` checks that every public page carries the style, holds one copy of it once hydrated and lets `touch-none` win over it.
+
+Lighthouse 13.7, a `bun run build:test` build behind an HTTP/2 proxy with compression, seven times CPU slowdown, medians of five interleaved runs. The style costs more the more elements a page has, so the short pages barely move:
+
+| Measure                               | Before | After  |
+| ------------------------------------- | ------ | ------ |
+| `/`, desktop: score                   | 87     | 92     |
+| `/`, desktop: Total Blocking Time     | 301 ms | 227 ms |
+| `/`, mobile: score                    | 98     | 99     |
+| `/`, mobile: Total Blocking Time      | 158 ms | 132 ms |
+| `/terms`, mobile: Total Blocking Time | 101 ms | 100 ms |
+| `/docs`, mobile: Total Blocking Time  | 110 ms | 108 ms |
+
+## One Tailwind build
+
+Only `src/presentation/styles/globals.css` runs Tailwind. Route stylesheets such as `docs.css` and `typeset.css` are plain CSS, and Fumadocs' own styles come in through `globals.css`:
+
+```css
+@import "@fumadocs/base-ui/css/shadcn.css";
+@import "@fumadocs/base-ui/css/preset.css";
+```
+
+A second Tailwind build in a route stylesheet once shipped its own `.hidden`, `.rounded-md` and theme variables. Same-named cascade layers merge across stylesheets, and React never removes a stylesheet it inserted with `precedence`, so after one visit to the docs the landing page lost its responsive layout and fonts until a reload. The end-to-end test "landing keeps its responsive styles after visiting the docs" in `e2e/specs/landing.spec.ts` guards this. Anything that needs Tailwind goes through `globals.css`.
+
+## Media [#media]
+
+- **Landing loops.** Each `src/presentation/assets/motion/<locale>/<name>.webm` has a poster `<name>.webp` with exactly the video's dimensions, so the hand-over from poster to video does not visibly sharpen. The dimensions are `LANDING_VIDEO_SIZES` in `src/data/landing-videos.ts`, which both the Remotion compositions and `ConceptLoop` read. Smaller widths are separate files, `<name>-<width>.webp`, offered through the poster's `srcSet`. Every video is rendered in each locale from the site's own messages with `bun run video:landing:render`, and `ConceptLoop` and `course-showcase.tsx` pick the files of the page's locale, so a visitor loads only the video and the posters in their own language. `landing-videos.test.ts` fails when a poster's size differs from its composition or from the width in its file name. It also fails when a locale lacks a video or a poster, or keeps a file that belongs to no video. Never shrink the full-size poster; to make it lighter, re-encode it at the same dimensions. The videos load with `preload="none"`, play only while at least <RepositoryFact name="landingLoopVisiblePercent" unit="percent" /> of them is visible, so the hero's loop plays on a laptop screen that shows only its top above the fold, and never play for readers who prefer reduced motion. The hero's loop slides up without fading in (`--rise-opacity: 1` on its `animate-rise`), because on a desktop screen its poster is the largest element above the fold, and a poster that fades in from transparent only counts as painted once the fade starts. The hero's poster is the one poster with `loading="eager"`, and on a desktop screen it is also preloaded at high priority; every other poster keeps `loading="lazy"`. Chrome requests a lazy image only once layout has placed it near the viewport, and the image that is a page's Largest Contentful Paint should not wait for that. On a phone the poster sits below the fold, and in five Lighthouse runs loading it eagerly left the median Largest Contentful Paint at 1,421 ms before and 1,423 ms after.
+- **The course tour** in `course-showcase.tsx` is not a loop. Its `<video>` is rendered only after the visitor presses play, so until then the page loads just the poster: a `<picture>` with AVIF and WebP sources at the video's 1600 pixels and at 800. The video itself ships as WebM with an MP4 fallback.
+- **Course covers.** Chrome takes the largest image above the fold as a page's Largest Contentful Paint even when it only decorates the page, and on a course page and on a lesson without a player that image is the blurred cover behind the content. `CourseCover` loads a cover with `isPriority`, eagerly and at high priority, only where it is that image, and every other cover lazily, the cover in the course page's panel included. The lesson's backdrop used to load lazily, so the browser asked for it only after layout, at the same moment as the page's scripts, and PageSpeed Insights scored the lesson page 92 and 97 on mobile; the panel's cover loaded at high priority next to the course page's backdrop and held it back. Lighthouse 13.6 on `bun run build:test` builds behind an HTTP/2 proxy with compression, the mobile preset unless a row says desktop, medians of five or six interleaved runs per build:
+
+  | Measure                                                     | Before   | After    |
+  | ----------------------------------------------------------- | -------- | -------- |
+  | A lesson without a player, score                            | 99       | 100      |
+  | A lesson without a player, Largest Contentful Paint         | 2,159 ms | 1,909 ms |
+  | A lesson without a player, desktop Largest Contentful Paint | 533 ms   | 393 ms   |
+  | `/courses/build-a-feedback-board`, Largest Contentful Paint | 2,144 ms | 1,397 ms |
+  | `/courses/code-walkthrough`, Largest Contentful Paint       | 1,856 ms | 1,698 ms |
+
+- **Course videos** are encoded ahead of time to adaptive HLS and served from R2 with the Workers cache. See [Videos](/docs/features/videos).
+- **Scroll-scrubbed video.** The site has none today. A video whose time follows the scroll position must be encoded all-intra (every frame a keyframe, `keyint=1`): a normal encode seeks in about 200 ms, an all-intra one in about 3 ms, and no amount of smoothing in JavaScript makes a 200 ms seek scrub.
+
+## Related pages
+
+- [Performance](/docs/conventions/performance)
+- [Rendering and hydration](/docs/conventions/performance/hydration)
+- [Animation and hidden UI](/docs/conventions/performance/animation-and-hidden-ui)

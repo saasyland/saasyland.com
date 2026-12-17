@@ -1,0 +1,91 @@
+---
+title: "Rendimiento"
+description: "Las reglas medidas que mantienen rápidas las páginas: un grafo de arranque del Worker pequeño, un árbol de rutas ligero, secciones en streaming en las páginas renderizadas en cada petición, ningún contenido de la documentación ni del blog en el Worker, ningún ORM en el navegador, mensajes cargados bajo demanda, sugerencias de precarga eliminadas, la ubicación de los proveedores, esqueletos tempranos, un solo build de Tailwind, el tamaño de los medios y el patrón de aparición al desplazarse."
+metaTitle: "Reglas de rendimiento para páginas rápidas"
+metaDescription: "Reglas medidas para páginas rápidas: un Worker que arranca ligero y sin contenido, secciones en streaming, mensajes bajo demanda y esqueletos tempranos."
+---
+
+Cada regla de esta página salió de una medición, y varias sustituyeron una solución intuitiva que empeoraba las cosas. Cambia el código que hay detrás de una de ellas solo con una nueva medición que la supere.
+
+## Mide antes de afirmar
+
+- Compara el build anterior y el nuevo en la misma página, con al menos cinco ejecuciones de Lighthouse cada uno, intercaladas, y compara las medianas. Una sola ejecución no demuestra nada: aproximadamente una de cada cinco es un valor atípico causado por el ruido de la máquina.
+- No juzgues un cambio por una sola ejecución de PageSpeed Insights. El mismo despliegue obtiene puntuaciones muy distintas según la velocidad de la máquina que ejecuta la prueba, que Lighthouse indica como `benchmarkIndex`.
+- Mide un build de producción (`bun run build:test` y después `bun run start:test`) servido por HTTP/2 con compresión. Sobre HTTP/1.1 local sin compresión, la simulación de red de Lighthouse modela conexiones y tamaños de transferencia que producción nunca tiene.
+- Un diagnóstico de Lighthouse no es una puntuación. Una sugerencia de «reflow forzado» o de «ajustar el tamaño de las imágenes» puede ser errónea para la página, como muestran las secciones siguientes; comprueba las métricas puntuadas antes de actuar en consecuencia.
+- Ejecuta Lighthouse con su preajuste móvil y con el preajuste de escritorio con la CPU siete veces más lenta (`--preset=desktop --throttling.cpuSlowdownMultiplier=7`), que puntúa este sitio como lo hace la ejecución de escritorio de PageSpeed Insights. Alterna las ejecuciones de los dos builds, página a página, para que un pico de carga en la máquina afecte a ambos.
+- El `server-response-time` de PageSpeed no es el tiempo del HTML. Cloudflare responde a la petición de una página para la que tiene Early Hints con una respuesta `103 Early Hints` antes de que se haya ejecutado el Worker, y la auditoría mide esa respuesta: en los informes del 9 de diciembre de 2026 marcaba de 6 a 52 ms, mientras que el propio documento terminaba entre 0,76 y 2,0 segundos después del inicio de la carga. Lee la petición del propio documento en la auditoría de red del informe, `network-requests`.
+- Un isolate nuevo del Worker espera de 0,8 a 1,3 segundos antes de que se ejecute el handler, en cualquier ruta, y esa espera no forma parte del tiempo de reloj que muestran los logs del Worker. En una petición a la documentación atendida por un isolate nuevo, el handler tardó de 238 a 512 ms de tiempo de reloj y de 2 a 17 ms de CPU; el resto fue `ASSETS.fetch` leyendo la página prerenderizada desde un nodo del edge que no la tenía en caché. Mide una petición en frío desde el navegador, emparejada con el log del Worker por su `cf-ray`, y no esperes que un ahorro de CPU en el handler acorte la espera.
+
+## Reglas por página [#rules-by-page]
+
+### El Worker y el servidor
+
+- [Mantén pequeño el grafo de arranque del Worker](/docs/conventions/performance/worker#mantén-pequeño-el-grafo-de-arranque-del-worker)
+- [Mantén ligero el árbol de rutas](/docs/conventions/performance/worker#keep-the-route-tree-light)
+- [El Worker no contiene contenido de la documentación ni del blog](/docs/conventions/performance/worker#the-worker-holds-no-docs-or-blog-content)
+- [El Worker carga los mensajes de un locale como un solo módulo](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)
+- [Las páginas renderizadas en cada petición envían en streaming sus secciones lentas](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections)
+- [Una lección llega con su stream](/docs/conventions/performance/worker#a-lesson-arrives-with-its-stream)
+- [La cabecera conoce la sesión antes que sus scripts](/docs/conventions/performance/worker#the-header-knows-the-session-before-its-scripts)
+- [El Worker escribe los precios en la página](/docs/conventions/performance/worker#the-worker-writes-the-prices-into-the-page)
+
+### Navegación y precarga
+
+- [Una navegación lenta muestra su esqueleto enseguida](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)
+- [Una navegación lenta muestra su progreso al instante](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-progress-at-once)
+- [Las páginas de la cabecera cargan antes del clic](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)
+- [Las páginas del espacio de trabajo cargan en una sola ronda](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)
+- [Los guards reutilizan la sesión en caché](/docs/conventions/performance/navigation#guards-reuse-the-cached-session)
+- [Los enlaces de React Aria precargan como los del router](/docs/conventions/performance/navigation#react-aria-links-preload-like-router-links)
+
+### El script de entrada y la división del código
+
+- [Los loaders se quedan en el chunk de su ruta](/docs/conventions/performance/entry-script#loaders-stay-in-their-routes-chunk)
+- [Mantén el ORM fuera del navegador](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser)
+- [Carga los mensajes cuando una página los necesita](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)
+- [Las tablas del repositorio se cargan con la documentación](/docs/conventions/performance/entry-script#repository-tables-load-with-the-docs)
+- [Ningún objeto Intl mientras carga el script de entrada](/docs/conventions/performance/entry-script#no-intl-object-while-the-entry-script-loads)
+- [Los esqueletos se quedan en el script de entrada](/docs/conventions/performance/entry-script#skeletons-stay-in-the-entry-script)
+
+### Renderizado e hidratación
+
+- [El primer fotograma muestra la cabecera entera](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [Los controles funcionan antes de que la página se hidrate](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
+- [El menú del móvil se abre sin script](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
+- [La tabla de contenidos al principio de la página se abre sin script](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
+- [Los proveedores nunca envuelven un outlet de ruta](/docs/conventions/performance/hydration#los-proveedores-nunca-envuelven-un-outlet-de-ruta)
+- [Un widget costoso de hidratar tiene su propio límite](/docs/conventions/performance/hydration#a-widget-that-is-heavy-to-hydrate-gets-its-own-boundary)
+- [El contenido que se carga durante la hidratación tiene su propio límite](/docs/conventions/performance/hydration#content-that-loads-during-hydration-gets-its-own-boundary)
+- [Una sección con controles se carga con su página](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)
+- [Los enlaces de los encabezados funcionan antes de la hidratación](/docs/conventions/performance/hydration#heading-links-work-before-the-page-hydrates)
+
+### CSS, fuentes y medios
+
+- [Las páginas cargan primero el CSS y las fuentes](/docs/conventions/performance/css-fonts-media#pages-load-css-and-fonts-first)
+- [Los Early Hints solo nombran archivos que sobreviven a un despliegue](/docs/conventions/performance/css-fonts-media#los-early-hints-solo-nombran-archivos-que-sobreviven-a-un-despliegue)
+- [Los estilos de las bibliotecas llegan con la página](/docs/conventions/performance/css-fonts-media#library-styles-arrive-with-the-page)
+- [Un solo build de Tailwind](/docs/conventions/performance/css-fonts-media#un-solo-build-de-tailwind)
+- [Medios](/docs/conventions/performance/css-fonts-media#media)
+
+### Animación e interfaz oculta
+
+- [Aparición al desplazarse](/docs/conventions/performance/animation-and-hidden-ui#aparición-al-desplazarse)
+- [Anima solo lo que ejecuta el compositor](/docs/conventions/performance/animation-and-hidden-ui#animate-only-what-the-compositor-runs)
+- [El contenido que llega después conserva su tamaño](/docs/conventions/performance/animation-and-hidden-ui#el-contenido-que-llega-después-conserva-su-tamaño)
+- [La interfaz oculta no trabaja](/docs/conventions/performance/animation-and-hidden-ui#hidden-ui-does-no-work)
+- [La navegación oculta de la documentación no trabaja en un móvil](/docs/conventions/performance/animation-and-hidden-ui#hidden-docs-navigation-does-no-work-on-a-phone)
+
+### Tamaño de la página
+
+- [Un icono repetido se dibuja una vez](/docs/conventions/performance/page-size#a-repeated-icon-is-drawn-once)
+- [El HTML lleva solo las clases que pueden aplicarse](/docs/conventions/performance/page-size#the-html-carries-only-the-classes-that-can-apply)
+- [Una lista larga da estilo a sus elementos desde el contenedor](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
+- [Cada página se mantiene dentro de un presupuesto de HTML](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [Una lista que no deja de crecer se pagina](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
+
+## Páginas relacionadas
+
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)
+- [Caché y SSR](/docs/architecture/caching-and-ssr)
+- [Componentes y estilos](/docs/conventions/components)

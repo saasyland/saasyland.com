@@ -1,0 +1,81 @@
+---
+title: "Animation and hidden UI"
+description: "Reveal on scroll, animations the compositor runs, content that keeps its size, and hidden UI and docs navigation that do no work."
+metaTitle: "Performance: animation and hidden UI"
+---
+
+## Reveal on scroll
+
+`Reveal` (`src/presentation/components/custom/landing-page/components/reveal.tsx`) fades landing sections in as they enter the viewport. It shares one `IntersectionObserver` between every instance, decides from the observer's first callback whether an element starts below the fold, and writes `data-reveal` attributes directly, with no React state and no re-render. A version that kept the visibility in React state doubled Total Blocking Time, because every section re-rendered and the page laid out twice. Do not move it back into state, and do not replace it without a comparison.
+
+Two other optimisations were measured and rejected: `content-visibility: auto` on landing sections, which broke in-page links to sections further down, and loading the newsletter form lazily, which scored the same or worse than rendering it directly.
+
+## Animate only what the compositor runs
+
+A transition or an animation changes only `opacity` and where or how large an element is drawn: `translate`, `scale`, `rotate` or `transform`. The browser's compositor runs those on a thread of its own, so they stay smooth while the main thread hydrates the page. Any other property, such as `height`, `top` or `width`, makes the browser lay out or paint again on the main thread in every frame.
+
+- **Name the property the utility sets.** Tailwind 4's `translate-*`, `scale-*` and `rotate-*` utilities set the `translate`, `scale` and `rotate` properties, not `transform`. `transition-transform` lists all four, but a transition written by hand names the property itself: `transition-[opacity,translate]`, as the list of the phone menu in `mobile-menu.tsx` does. That list used to name `transform`, so its slide never ran and only its opacity changed, on the main thread.
+- **Give WebKit a value to end on.** An element that enters from a `starting:` value, such as `starting:-translate-y-2`, also sets the value it ends on, such as `translate-y-0`. Without one, WebKit starts no transition.
+- **Nothing moves for reduced motion.** Every transition carries `motion-reduce:transition-none`, and the components of Motion follow `MotionConfig reducedMotion="user"` ([Accessibility](/docs/conventions/accessibility)).
+
+`navigation.spec.ts` opens the phone menu and reads the transitions it started from `getAnimations()`: `opacity` and `translate` alone, and none for reduced motion. An animation that runs while a page loads or opens gets the same check.
+
+`performance/transition-names-property` and `performance/starting-end-value` in `src/platform/lint/performance-plugin.ts` fail `bun run check` on a class list in `src` whose `transition-[…]` names `transform` without a `transform-[…]` utility that sets it, and on a `starting:` translate, scale or rotate value without the value it ends on. The first rule found nineteen class lists: the press feedback of the shadcn button, of the calls to action and of the pricing section's links, `active:translate-y-px`, sat behind transitions that named `transform`, so a press moved the button by a pixel in one frame instead of easing it, and the plus signs of the FAQ and of the course curriculum folded with `scale-y-0` behind `transition-[opacity,transform]`. They name `translate` and `scale` now.
+
+## Content that arrives later keeps its size
+
+A prerendered page paints before any script runs, so a section that fills in afterwards has to fit the space it was given. The landing page's course block is one: it reads the published courses once it scrolls near, and its placeholder used to guess two courses of six lessons each, so the block grew or shrank when the courses arrived and moved everything below it by a hundred pixels or more. Its columns now hold a fixed set of single lines, the placeholder draws the same lines, and its messages sit in a frame the size of a column, so every state has the same height at every width (see [Courses](/docs/features/courses)). The star count on the landing page does the same with a skeleton as tall as the number. Printing the courses into the prerendered HTML is not an option: the build has no production database, and rendering the landing page in the Worker on every request would give back the time to first byte that prerendering saves.
+
+The docs keep the column of their table of contents the same way. The table of contents comes after the article in the HTML, so an empty element ahead of the article, `#nd-toc-column`, reserves its column, and the article has its final width and place in every frame the browser draws, before the table of contents has arrived (see [Docs site](/docs/features/docs-site)).
+
+The sidebar's column is set on the docs layout itself, `#nd-docs-layout` in `globals.css`, and not by a rule that waits for the sidebar to be in the document. Fumadocs animates that column, so when the browser drew the layout before the sidebar had arrived, the column opened from nothing while the article came in, and the article slid to the right and wrapped its lines again in front of the visitor. `navigation.spec.ts` serves a docs page cut off before its sidebar and checks that the sidebar's column already has its final width.
+
+## Hidden UI does no work
+
+UI that the visitor cannot see at the current width or in the current state, such as a closed menu, a drawer, a dialog or the sidebar of wide screens on a phone, costs nothing while it stays hidden: it is not laid out, measured, scrolled into view or animated.
+
+- **Render it when it opens.** A component that shows only when opened renders nothing while it is closed and unmounts once it has closed, as the docs menu on a phone does. When the HTML has to hold it so that it works before hydration, as the phone menu does, a closed popover is `display: none`, which keeps it out of style and layout.
+- **Hide it with `display: none`, never only from sight.** `invisible`, `opacity-0` or a transform that moves it off the screen still lay the element and everything in it out. The closed docs menu of Fumadocs was `invisible`, so a phone laid out about 250 objects it never showed and played their closing animation as the menu mounted, laying the page out in every frame for 250 ms.
+- **No effect works on what is hidden.** A layout effect that measures, a `scrollIntoView` and a closing animation run only while their element is shown, and a component that learns from a media query whether it is shown waits for the query before it measures or scrolls.
+
+A component of this kind gets a test that it is not in the document while it is closed, as `content-chrome.spec.ts` checks for the docs menu. The next section has the measurement behind this rule and the patches that bring Fumadocs and Base UI in line with it.
+
+## Hidden docs navigation does no work on a phone
+
+In PageSpeed Insights on 8 December 2026, the installation page scored 99 on mobile with a Speed Index of 3.1 seconds and a Largest Contentful Paint of 1.4 seconds, and this page 99 with 2.9 and 1.5 seconds; every other public page scored 100. Lighthouse estimates a phone's Speed Index from the frames it recorded while the page loaded and from the moments at which its simulation finishes the tasks that lay out the page, each weighted by the length of the task. The docs pages showed their last frame as early as other pages, so the difference was in the layout: in the mobile reports of `/docs`, the installation page and this page, those tasks finished 3.3 to 3.5 seconds into the simulated load, on that weighted average.
+
+They came from the docs navigation, which a phone does not show until someone opens it. Fumadocs chooses between the sidebar of wide screens and the menu of phones with `(width < 768px)`, which it reads only once the page has hydrated:
+
+- A phone hydrated the wide-screen sidebar that CSS hides there. The sidebar scrolled its current link into view, and its Base UI scroll area measured itself in a microtask as it mounted, so the browser laid out the page inside the tasks that hydrated it.
+- Once the query matched, Fumadocs built the closed menu with every link of the page tree, invisible but laid out, and played its closing animation, so the browser laid out the page again in every frame for 250 ms.
+
+`patches/@fumadocs%2Fbase-ui@16.20.4.patch` builds the menu only while it is open or sliding shut and scrolls a sidebar to its current link only when the query shows it, and `patches/@base-ui%2Freact@1.9.0.patch` leaves a scroll area's first measurement to its `ResizeObserver`, which reports a size after the browser's own layout and only once the scroll area has one ([Dependencies](/docs/conventions/dependencies)). On a phone, nothing makes the browser lay out a docs page while it hydrates any more; on a wide screen, the sidebar scrolls to its current link as before.
+
+Lighthouse 13 with the mobile preset on `bun run build:test` builds behind an HTTP/2 proxy with Brotli, five interleaved runs per page and build, medians. The layout column is the weighted average described above, worked out from each report's Speed Index and the Speed Index of its recorded frames:
+
+| Page                                            | Mobile score | Mobile Speed Index | Mobile layout    | Mobile Total Blocking Time |
+| ----------------------------------------------- | ------------ | ------------------ | ---------------- | -------------------------- |
+| `/docs/getting-started/installation`            | 100 → 100    | 1,789 → 1,287 ms   | 2,405 → 1,275 ms | 31 → 11 ms                 |
+| `/docs/conventions/performance`                 | 100 → 100    | 1,918 → 1,743 ms   | 2,394 → 1,937 ms | 10 → 8 ms                  |
+| `/docs`                                         | 100 → 100    | 1,878 → 1,253 ms   | 2,788 → 1,269 ms | 14 → 14 ms                 |
+| `/`                                             | 100 → 100    | 1,580 → 1,502 ms   | 1,390 → 1,402 ms | 2 → 6 ms                   |
+| `/features`                                     | 100 → 100    | 1,263 → 1,264 ms   | 1,462 → 1,383 ms | 1 → 2 ms                   |
+| `/blog/best-saas-boilerplates-and-starter-kits` | 100 → 100    | 1,289 → 1,497 ms   | 1,232 → 1,240 ms | 20 → 48 ms                 |
+
+`/`, `/features` and the blog post render no docs navigation and no Base UI scroll area: their layout column stays where it was, and their Speed Index moves with the frames each run happened to record.
+
+On a wide screen, the change only leaves the sidebar's first measurement to the observer. The desktop Lighthouse runs, made while other builds kept this machine at a load average of 12 to 25, moved by 10 to 25 points from one run to the next on `/`, `/features` and the blog post as much as on the docs pages, so the desktop figures are the long tasks Chromium itself recorded during a full load at 1440 by 900 pixels and seven times CPU slowdown, eight loads per page and build, medians:
+
+| Page                                 | Main thread blocked by long tasks | Longest task |
+| ------------------------------------ | --------------------------------- | ------------ |
+| `/docs/getting-started/installation` | 256 → 220 ms                      | 191 → 183 ms |
+| `/docs/conventions/performance`      | 328 → 318 ms                      | 188 → 192 ms |
+| `/docs`                              | 231 → 223 ms                      | 190 → 186 ms |
+
+`e2e/specs/content-chrome.spec.ts` checks on a phone that the docs menu exists only once its button opens it and is gone once it has closed, and `docs-toolbar.component.test.tsx` that a phone builds the menu only when it opens and that the docs sidebar is measured only once the browser reports its size.
+
+## Related pages
+
+- [Performance](/docs/conventions/performance)
+- [CSS, fonts and media](/docs/conventions/performance/css-fonts-media)
+- [Page size](/docs/conventions/performance/page-size)

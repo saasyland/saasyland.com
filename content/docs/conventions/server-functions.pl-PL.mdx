@@ -39,6 +39,14 @@ export const updateCourseMutation = mutationOptions({
 
 Ten sam plik eksportuje opcje, których używają wywołujący: `<name>Mutation` zbudowane przez `mutationOptions` lub zapytanie zbudowane przez `queryOptions` (zobacz [Pobieranie danych i cache](/docs/conventions/data-fetching)). Komponenty, loadery i testy importują te opcje, nigdy samą funkcję serwerową.
 
+## Droga wywołania
+
+- Na serwerze (loadery tras podczas SSR, inny kod serwerowy) wywołanie `deleteCategory({ data })` uruchamia funkcję bezpośrednio.
+- W przeglądarce build zastępuje handler zaślepką RPC. Wywołanie staje się żądaniem HTTP do endpointu funkcji serwerowych pod `/_serverFn`, a wynik lub błąd jest deserializowany po powrocie.
+- Worker w `src/server.ts` pomija wyszukiwanie zasobów statycznych i przekierowania językowe dla ścieżek `/_serverFn` i `/api`.
+- Najpierw działa middleware, potem walidator, a na końcu handler, więc brak sesji zostaje odrzucony, zanim dane wejściowe zostaną sparsowane.
+- `getCurrentLocale()` odczytuje język z adresu żądania, a adres funkcji serwerowej go nie zawiera, więc zwraca tam język domyślny. Funkcje zwracające zlokalizowaną treść przyjmują język jako dane wejściowe, jak `getCatalogue` w `src/modules/course/use-cases/get-catalogue.ts`.
+
 ## Middleware
 
 `authorized` i `withRateLimit` pochodzą z `src/integrations/better-auth/auth.middleware.ts`, a `withRequest` z `src/lib/with-request.ts`, dzięki czemu uruchamia go także kod spoza funkcji uwierzytelniania, na przykład liczba gwiazdek na GitHubie. `RATE_LIMITS` pochodzi z `src/modules/rate-limit/rate-limit.constants.ts`.
@@ -89,16 +97,17 @@ Operacja na własnych danych wywołującego odczytuje użytkownika z sesji, nigd
 
 Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/constants/errors.ts`:
 
-| Kod                 | Kiedy                                                                            |
-| ------------------- | -------------------------------------------------------------------------------- |
-| `NOT_FOUND`         | Wiersz nie istnieje, także gdy aktualizacja lub usunięcie nie dopasowały niczego |
-| `CONFLICT`          | Naruszono ograniczenie unikalności                                               |
-| `UNAUTHORIZED`      | Brak sesji (rzucany przez `authorized`)                                          |
-| `FORBIDDEN`         | Brak uprawnienia lub dostępu                                                     |
-| `VALIDATION`        | Dane wejściowe nie przeszły walidacji schematem (mapowany z `ZodError`)          |
-| `TOO_MANY_REQUESTS` | Przekroczono limit żądań                                                         |
-| `AUTH_API_ERROR`    | Better Auth odrzucił wywołanie; zawiera klucz komunikatu błędu                   |
-| `INTERNAL_ERROR`    | Wszystko inne; przyczyna trafia do logu i nigdy nie jest wysyłana                |
+| Kod                   | Kiedy                                                                                                       |
+| --------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `NOT_FOUND`           | Wiersz nie istnieje, także gdy aktualizacja lub usunięcie nie dopasowały niczego                            |
+| `CONFLICT`            | Naruszono ograniczenie unikalności                                                                          |
+| `UNAUTHORIZED`        | Brak sesji (rzucany przez `authorized`)                                                                     |
+| `FORBIDDEN`           | Brak uprawnienia lub dostępu                                                                                |
+| `VALIDATION`          | Dane wejściowe nie przeszły walidacji schematem (mapowany z `ZodError`)                                     |
+| `TOO_MANY_REQUESTS`   | Przekroczono limit żądań                                                                                    |
+| `TWO_FACTOR_REQUIRED` | Wywołanie wymaga uprawnienia, a konto nie ma uwierzytelniania dwuskładnikowego (rzucany przez `authorized`) |
+| `AUTH_API_ERROR`      | Better Auth odrzucił wywołanie; zawiera klucz komunikatu błędu                                              |
+| `INTERNAL_ERROR`      | Wszystko inne; przyczyna trafia do logu i nigdy nie jest wysyłana                                           |
 
 - Błąd, który może wystąpić w każdej funkcji, dostaje swój kod w `ERROR_CODES` i komunikat pod `errors.codes` w każdym języku. Kod to wszystko, co otrzymuje przeglądarka. Odmowa, którą wyjaśnia tylko jedna funkcja, jest natomiast częścią wyniku jego funkcji serwerowej: `startCheckout` zwraca `{ alreadyActive: true }` dla konta, które ma już aktywną licencję, a przycisk płatności pokazuje `buy.alreadyActive` z `pages.license`.
 - Brakujący wiersz wykrywaj na podstawie wyniku (`const [row] = await ... .returning(...)`, a potem `if (row === undefined)`), a nie drugim zapytaniem.
@@ -114,6 +123,12 @@ Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/cons
 - Kilka instrukcji wysyłaj w jednej wymianie z bazą za pomocą `db.batch([...])`. D1 wykonuje batch jako jedną transakcję; dzięki temu `moveCourse` przenumerowuje wszystkie pozycje naraz, a `getCourses` odczytuje stronę razem z łączną liczbą wierszy.
 - Gdy dane są zlokalizowane, ustalaj język wyświetlania na serwerze: `getCourse` zwraca tytuły już przepuszczone przez `localize(text, locale)`.
 
+## Kod wyłącznie serwerowy
+
+- Moduły, które nigdy nie mogą trafić do przeglądarki, zaczynają się od `import "@tanstack/react-start/server-only"`: klient D1, serwer Better Auth, klient Resend i mechanizm ograniczania liczby żądań. Funkcje serwerowe mogą je importować, bo ich handlery są usuwane z bundla klienta.
+- `createServerOnlyFn`, `createClientOnlyFn` i `createIsomorphicFn` oznaczają funkcje pomocnicze działające tylko po jednej stronie albo inaczej po każdej ze stron (`getRequestSession`, wywołania klienta Better Auth w formularzu logowania, `getCurrentLocale`).
+- Sekrety pochodzą z `env` w `cloudflare:workers` i odczytuje je wyłącznie kod serwerowy: moduły wyłącznie serwerowe, handlery funkcji serwerowych i funkcje pomocnicze importowane tylko przez nie. `scripts/verify-build.ts` przerywa build, gdy plik wysyłany do przeglądarki importuje `cloudflare:workers`.
+
 ## Gdzie znajdują się funkcje serwerowe
 
 | Funkcja serwerowa                                             | Znajduje się w                                                                                    |
@@ -125,6 +140,26 @@ Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/cons
 | Tylko serwerowa, nigdy niewywoływana z przeglądarki           | Zwykła funkcja `async` w pliku oznaczonym `server-only`                                           |
 
 Komponenty nigdy nie importują `db`, `env` z `cloudflare:workers` ani klienta dostawcy. Wywołują funkcje serwerowe przez opcje zapytań i mutacji.
+
+## Wywoływanie funkcji serwerowej
+
+Komponenty przekazują wyeksportowane opcje do `useQuery`, `useSuspenseQuery` lub `useMutation` operatorem spread, tłumaczą błędy za pomocą `useErrorMessage()` z `src/hooks/use-error-message.ts` i po udanej mutacji unieważniają klucze zapytań modułu:
+
+```tsx
+const deleteUser = useMutation({
+  ...deleteUserMutation,
+  onError: (error) => {
+    toast.error(errorMessage(error))
+  },
+  onSuccess: async () => {
+    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+    toast.success(t("feedback.deleteSuccess"))
+  },
+})
+```
+
+- Loadery pobierają dane z wyprzedzeniem przez `context.queryClient.query(...)`, dzięki czemu strona renderuje się z cache.
+- Testy wywołują opcje przez `executeMutation` lub `executeQuery`; konfiguracja testów zachowuje w wywołaniu prawdziwe middleware i walidator. Zobacz [Pisanie testów](/docs/testing/writing-tests).
 
 ## Powiązane strony
 

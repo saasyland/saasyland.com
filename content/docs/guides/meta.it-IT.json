@@ -5,7 +5,6 @@
     "add-a-module",
     "database-migrations",
     "add-a-use-case",
-    "server-functions",
     "add-an-admin-page",
     "add-a-data-table",
     "forms-and-validation",
@@ -14,7 +13,6 @@
     "email-templates",
     "add-an-api-route",
     "roles-and-permissions",
-    "security-checklist",
     "local-debugging"
   ],
   "icon": "BookOpen"

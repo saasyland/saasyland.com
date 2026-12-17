@@ -6,6 +6,37 @@ metaDescription: "Minimale Abstraktionen, Komponenten, die Daten und Übersetzun
 
 In Komponenten wachsen am leichtesten Schichten, um die niemand gebeten hat. Die folgenden Regeln halten jeden Bildschirm aus einer Datei heraus lesbar: Du öffnest die Komponente und siehst die Daten, die sie liest, den Text, den sie zeigt, und die Klassen, die sie anwendet.
 
+## Routen setzen Seiten zusammen
+
+Eine Routendatei definiert ihre Komponente `<Name>Page` oder `<Name>Layout`, `NAMESPACE` oder `NAMESPACES`, den Loader und `head`. Die Seite platziert nur Widgets; die Widgets liegen in `src/presentation/components/custom/<feature>/`. Ein Layout sieht so aus (`src/routes/app.tsx`):
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+Statt des Fensters scrollt der Inhaltsbereich, deshalb trägt er `data-page-scroller`; siehe [Scrollleisten](/docs/ui/theme#scrollbars). Außerdem trägt er `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` aus `src/presentation/theme/layout.ts`, den der Router in `scrollToTopSelectors` nennt: Ein Link öffnet die nächste Seite oben im Inhaltsbereich, wie er es beim Fenster täte, und Zurück stellt unter dieser ID die Stelle wieder her, an der der Leser ihn verlassen hat. Seine Klassen kommen aus `src/presentation/theme/layout.ts`, das auch das Admin-Layout und beide Layout-Skeletons lesen, sodass sich Adminbereich und Kundenbereich einen Rahmen teilen.
+
 ## Minimale Abstraktionen
 
 - **Ein offensichtlicher Mechanismus pro Belang.** Rufe die Bibliothek direkt auf: `toast.error(...)` aus `sonner`, `hasPermission(...)` aus `auth.access.ts`, den `Button` von shadcn. Füge keine Fassade, keine Factory, keinen Provider und keine Wrapper-Komponente hinzu, die Props nur weiterreicht oder umbenennt.
@@ -57,7 +88,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 })}
 ```
 
-Eine Wahl zwischen zwei Varianten sind zwei Einträge, der zweite negiert, wie in `newsletter-form.tsx` oben. Schlüssel können berechnet sein: `curriculum.tsx` schreibt `[COMPACT_COLUMNS]: compact`. Ein langer Klassen-String, der in einer Datei mehr als einmal vorkommt, wird zu einer Konstante in dieser Datei, etwa `HEADING_CLASSNAME` in `src/presentation/components/custom/footer.tsx`. Klassen-Strings, die mehrere Dateien teilen, liegen in `src/presentation/theme/`, wie `SECTION_CLASSES` in `layout.ts`, und ein Stil, den mehrere Elemente einer Art teilen, ist eine Komponente mit `cva`-Varianten, wie `CtaLink` und `ctaVariants` in `cta-link.tsx`. Ein Element, das eine lange Liste wiederholt, trägt nie eine eigene lange Klassenliste: Das Element um die Liste gestaltet alle Einträge einmal mit einer beliebigen Variante von Tailwind, wie `ChangelogDays` in `changelog-links.tsx` mit `[&_li>a[aria-label]]:`, weil eine Klassenliste an jedem Eintrag im HTML wiederholt wird ([Performance](/docs/conventions/performance#a-long-list-styles-its-items-from-the-container)).
+Eine Wahl zwischen zwei Varianten sind zwei Einträge, der zweite negiert, wie in `newsletter-form.tsx` oben. Schlüssel können berechnet sein: `curriculum.tsx` schreibt `[COMPACT_COLUMNS]: compact`. Ein langer Klassen-String, der in einer Datei mehr als einmal vorkommt, wird zu einer Konstante in dieser Datei, etwa `HEADING_CLASSNAME` in `src/presentation/components/custom/footer.tsx`. Klassen-Strings, die mehrere Dateien teilen, liegen in `src/presentation/theme/`, wie `SECTION_CLASSES` in `layout.ts`, und ein Stil, den mehrere Elemente einer Art teilen, ist eine Komponente mit `cva`-Varianten, wie `CtaLink` und `ctaVariants` in `cta-link.tsx`. Ein Element, das eine lange Liste wiederholt, trägt nie eine eigene lange Klassenliste: Das Element um die Liste gestaltet alle Einträge einmal mit einer beliebigen Variante von Tailwind, wie `ChangelogDays` in `changelog-links.tsx` mit `[&_li>a[aria-label]]:`, weil eine Klassenliste an jedem Eintrag im HTML wiederholt wird ([Performance](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
 
 `~/src/lib/cn` ist Pflicht, keine Vorliebe. Es ist `createCn`, gebaut aus `src/presentation/theme/cn.config.ts` und den Tabellen, die `bun run generate:cn` nach `.source/cn-tables.ts` schreibt. Die Konfiguration registriert die Typografie-Tokens des Projekts (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` sowie die Größen `text-headline-*` und `text-display-*`) als Schriftgrößen. Ein einfaches `cn` würde sie als Farben lesen und eine von zwei Klassen verwerfen, die es für widersprüchlich hält: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` würde die Schriftgröße verlieren. Verwende für Schrift diese Tokens statt roher Größen und für Farben die Theme-Farben (`text-foreground`, `text-muted-foreground`, `bg-card`) statt fester Farben.
 
@@ -96,7 +127,7 @@ Ein Symbol neben einer Textzeile, etwa der Stern neben der Zahl, wird auf die Bo
 
 `src/presentation/components/shadcn/` enthält die shadcn/ui-Primitive im Stil `aria-lyra`, der in `components.json` festgelegt ist, gebaut auf React Aria Components. Bildschirme importieren sie direkt; es gibt keine Wrapper-Schicht. Füge ein Primitiv mit der shadcn CLI hinzu, und ändere die Datei eines Primitivs nur, um das Primitiv selbst zu korrigieren, etwa sein Fokus- oder Barrierefreiheitsverhalten, niemals für das Aussehen eines einzelnen Bildschirms. Props von React Aria weichen von DOM-Gewohnheiten ab: `onPress`, `isDisabled`, `isOpen` mit `onOpenChange`, `isSelected`. Die vollständige Tabelle und wie ungenutzte Primitive aus dem CSS herausbleiben, findest du unter [Shadcn-Komponenten](/docs/ui/shadcn-components).
 
-Wenn kein Primitiv die Form hat, die ein Steuerelement braucht, verwendet der Bildschirm die React-Aria-Komponente selbst, nie ein handgeschriebenes Element: Der Play-Button der Kurstour und `back-to-top.tsx` verwenden `Button` aus `react-aria-components`, und das Angebot für regionale Preise in `pricing.tsx` verwendet `CheckboxField` und `CheckboxButton`. Das Angebot gestaltet sein Kästchen über den nativen Zustand `:checked` (`group-has-checked:`) statt über `data-selected`, weil der Worker es im vorgerenderten HTML für Käufer, die abgelehnt haben, abwählt, bevor die Seite hydriert. Ein natives `<button>` bleibt nur in `copy-button.tsx`, wo Motion die Breite des Buttons selbst animiert, wenn sich seine Beschriftung ändert, und in `mobile-menu.tsx`, dessen Menü- und Schließen-Schaltfläche das Menü für Smartphones über `popovertarget` aus der Popover API öffnen und schließen, bevor die Skripte der Seite gelaufen sind ([Performance](/docs/conventions/performance#the-phone-menu-opens-without-a-script)). Diese beiden Schaltflächen übernehmen ihr Aussehen über `MENU_BUTTON_CLASS` aus `buttonVariants` des shadcn-`button.tsx`, sodass sie zu den shadcn-Buttons um sie herum passen. Abgesehen vom Kopier-Button ist ein natives Bedienelement nur dort erlaubt, wo ein Besucher es drücken kann, während die Seite lädt, wo es also vor der Hydration funktionieren muss, und es wird auf diese Weise gestylt ([Performance](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+Wenn kein Primitiv die Form hat, die ein Steuerelement braucht, verwendet der Bildschirm die React-Aria-Komponente selbst, nie ein handgeschriebenes Element: Der Play-Button der Kurstour und `back-to-top.tsx` verwenden `Button` aus `react-aria-components`, und das Angebot für regionale Preise in `pricing.tsx` verwendet `CheckboxField` und `CheckboxButton`. Das Angebot gestaltet sein Kästchen über den nativen Zustand `:checked` (`group-has-checked:`) statt über `data-selected`, weil der Worker es im vorgerenderten HTML für Käufer, die abgelehnt haben, abwählt, bevor die Seite hydriert. Ein natives `<button>` bleibt nur in `copy-button.tsx`, wo Motion die Breite des Buttons selbst animiert, wenn sich seine Beschriftung ändert, und in `mobile-menu.tsx`, dessen Menü- und Schließen-Schaltfläche das Menü für Smartphones über `popovertarget` aus der Popover API öffnen und schließen, bevor die Skripte der Seite gelaufen sind ([Performance](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)). Diese beiden Schaltflächen übernehmen ihr Aussehen über `MENU_BUTTON_CLASS` aus `buttonVariants` des shadcn-`button.tsx`, sodass sie zu den shadcn-Buttons um sie herum passen. Abgesehen vom Kopier-Button ist ein natives Bedienelement nur dort erlaubt, wo ein Besucher es drücken kann, während die Seite lädt, wo es also vor der Hydration funktionieren muss, und es wird auf diese Weise gestylt ([Performance](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
 ## Fokusringe
 
@@ -120,6 +151,5 @@ Der gemessene Grund steht unter [Performance](/docs/conventions/performance).
 
 ## Verwandte Seiten
 
-- [Kompositionsmuster](/docs/ui/composition-patterns)
 - [Formulare und Tabellen](/docs/conventions/forms-and-tables)
 - [Barrierefreiheit](/docs/conventions/accessibility)

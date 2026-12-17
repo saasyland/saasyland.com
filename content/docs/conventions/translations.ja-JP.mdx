@@ -24,7 +24,7 @@ SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<Reposit
 | `countries`、`currencies`、`flow-features`、`locales`、`timezones` | カタログ                                                                                                           | それを必要とするレイアウトが                      |
 | `stack`                                                            | `@saasyland/stack` にある CLI の質問、オプション、追加機能のラベルと、各質問の注記                                 | ランディングページとドキュメントのレイアウトで    |
 
-root 名前空間は、`src/integrations/use-intl/i18n.messages.ts` でファイル名（`common.json`、`components.*.json`、`errors*.json`）によって検出されます。共有コンポーネントの文言はページの名前空間の中ではなく、専用の `components.custom.<file>` 名前空間に置きます。そうすれば、どこに表示されても同じテキストが描画されます。ルートが宣言するすべての名前空間は、すべてのロケールにファイルとして存在しなければなりません。存在しない名前空間に対しては `loadNamespace` がエラーをスローします。
+root 名前空間は、`src/integrations/use-intl/i18n.messages.ts` でファイル名（`common.json`、`components.*.json`、`dashboard.*.json`、`errors*.json`、`navigation.*.json`）によって検出されます。共有コンポーネントの文言はページの名前空間の中ではなく、専用の `components.custom.<file>` 名前空間に置きます。そうすれば、どこに表示されても同じテキストが描画されます。ルートが宣言するすべての名前空間は、すべてのロケールにファイルとして存在しなければなりません。存在しない名前空間に対しては `loadNamespace` がエラーをスローします。
 
 ## 1 コンポーネントに 1 つの翻訳関数
 
@@ -118,7 +118,7 @@ SaaSy Land や TanStack Start のように複数の語からなる製品名も�
 
 変更履歴のエントリ、ドキュメントのページ、ブログ記事では、バージョンを添えたライブラリを次の 2 つのどちらかの形で書きます。
 
-- 正確なバージョンを x.y.z で書くときは、必ず `package.json`、ワークフロー、npm の表記どおりのパッケージ名をインラインコードで書き、その後ろにバージョンを置きます。例: `@tanstack/react-router` 1.171.0、`fumadocs-core` 16.20.4、`@playwright/test` 1.66.0、`actions/setup-node` v6。
+- 正確なバージョンを x.y.z で書くときは、必ず `package.json`、ワークフロー、npm の表記どおりのパッケージ名をインラインコードで書き、その後ろにバージョンを置きます。例: `@tanstack/react-router` 1.171.0、`fumadocs-core` 16.20.4、`@playwright/test` 1.66.0、`actions/setup-node` v7.2.0。
 - それ以外は、作り手の表記どおりの製品名を通常のテキストで書きます。例: TanStack Router、Resend、Fumadocs、Node 24、WCAG 2.2、プラットフォームの世代としての React 19。バージョンのないパッケージ群も製品名で書きます。例: 「TanStack、React Aria、Fumadocs の各パッケージへのパッチ」。
 
 `scripts/check-content.ts` は、どのロケールでも、x.y.z のバージョンをインラインコードの直後以外に書いたドキュメントのページ、ブログ記事、変更履歴のエントリを失敗にします。両者の間に置けるのは、そのロケールで「to」「from」「at」に当たる語のうち 1 つだけです。例: `resend` を 6.44.0 に更新。
@@ -167,6 +167,6 @@ SaaSy Land や TanStack Start のように複数の語からなる製品名も�
 
 ## 関連ページ
 
-- [国際化とロケール](/docs/architecture/i18n-architecture)
+- [国際化のアーキテクチャ](/docs/architecture/i18n-architecture)
 - [翻訳メッセージ](/docs/guides/i18n-messages)
 - [use-intl](/docs/integrations/use-intl)

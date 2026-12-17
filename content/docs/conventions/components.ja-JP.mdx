@@ -5,6 +5,37 @@ description: "最小限の抽象化、データと翻訳を自分で読み込む
 
 コンポーネントは、誰も求めていないレイヤーが最も増えやすい場所です。以下のルールに従えば、各画面を 1 つのファイルから読み取れる状態が保たれます。コンポーネントを開けば、それが読み込むデータ、表示するテキスト、適用するクラスがわかります。
 
+## ルートがページを組み立てる
+
+ルートファイルは `<Name>Page` または `<Name>Layout` コンポーネント、`NAMESPACE` または `NAMESPACES`、ローダー、`head` を定義します。ページはウィジェットを配置するだけで、ウィジェットは `src/presentation/components/custom/<feature>/` にあります。レイアウトは次のようになります（`src/routes/app.tsx`）。
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+ウィンドウの代わりにコンテンツ領域がスクロールするため、この要素に `data-page-scroller` を付けます（[スクロールバー](/docs/ui/theme#scrollbars)）。さらに `src/presentation/theme/layout.ts` の `WORKSPACE_SCROLL_RESTORATION_ID` を `data-scroll-restoration-id` として持ち、ルーターはこれを `scrollToTopSelectors` に指定しています。そのため、リンクはウィンドウの場合と同じように次のページをコンテンツ領域の先頭から開き、「戻る」ではこの ID でスクロール位置を元に戻します。クラスは `src/presentation/theme/layout.ts` から読み込みます。管理コンソールのレイアウトと両方のレイアウトのスケルトンも同じファイルを読むので、2 つの画面が 1 つの枠を共有します。
+
 ## 最小限の抽象化
 
 - **1 つの関心事に、明白な仕組みを 1 つ。** ライブラリを直接呼び出します。`sonner` の `toast.error(...)`、`auth.access.ts` の `hasPermission(...)`、shadcn の `Button` などです。props を転送したり名前を変えたりするだけのファサード、ファクトリー、プロバイダー、ラッパーコンポーネントを追加してはいけません。
@@ -56,7 +87,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 })}
 ```
 
-上の `newsletter-form.tsx` の例のように、二者択一は 2 つのエントリで表し、2 つ目は条件を否定します。キーは計算してもかまいません。`curriculum.tsx` では `[COMPACT_COLUMNS]: compact` と書いています。1 つのファイルで 2 回以上使う長いクラス文字列は、`src/presentation/components/custom/footer.tsx` の `HEADING_CLASSNAME` のように、そのファイル内の定数にします。複数のファイルで共有するクラス文字列は、`layout.ts` の `SECTION_CLASSES` のように `src/presentation/theme/` に置きます。同じ種類の複数の要素が共有するスタイルは、`cta-link.tsx` の `CtaLink` と `ctaVariants` のように、`cva` のバリアントを持つコンポーネントにします。長いリストが繰り返す要素には、それ自身の長いクラスのリストを付けません。`changelog-links.tsx` の `ChangelogDays` が `[&_li>a[aria-label]]:` で行っているように、リストを囲む要素が任意のバリアントで各項目のスタイルを一度に指定します。各項目に付けたクラスのリストは HTML の中で繰り返されるためです（[パフォーマンス](/docs/conventions/performance#a-long-list-styles-its-items-from-the-container)）。
+上の `newsletter-form.tsx` の例のように、二者択一は 2 つのエントリで表し、2 つ目は条件を否定します。キーは計算してもかまいません。`curriculum.tsx` では `[COMPACT_COLUMNS]: compact` と書いています。1 つのファイルで 2 回以上使う長いクラス文字列は、`src/presentation/components/custom/footer.tsx` の `HEADING_CLASSNAME` のように、そのファイル内の定数にします。複数のファイルで共有するクラス文字列は、`layout.ts` の `SECTION_CLASSES` のように `src/presentation/theme/` に置きます。同じ種類の複数の要素が共有するスタイルは、`cta-link.tsx` の `CtaLink` と `ctaVariants` のように、`cva` のバリアントを持つコンポーネントにします。長いリストが繰り返す要素には、それ自身の長いクラスのリストを付けません。`changelog-links.tsx` の `ChangelogDays` が `[&_li>a[aria-label]]:` で行っているように、リストを囲む要素が任意のバリアントで各項目のスタイルを一度に指定します。各項目に付けたクラスのリストは HTML の中で繰り返されるためです（[パフォーマンス](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)）。
 
 `~/src/lib/cn` は好みではなく必須です。これは、`src/presentation/theme/cn.config.ts` と、`bun run generate:cn` が `.source/cn-tables.ts` に書き出すテーブルから作った `createCn` です。この設定は、プロジェクトのタイポグラフィのトークン（`text-body`、`text-body-sm`、`text-label`、`text-spec`、`text-code`、`text-lead`、`text-title-lg`、`text-title`、`text-statement`、`text-price`、および `text-headline-*` と `text-display-*` の各サイズ）をフォントサイズとして登録します。素の `cn` はこれらを色として解釈し、競合すると判断した 2 つのクラスの一方を削除してしまいます。`cn("text-body-sm text-muted-foreground", { "text-foreground": true })` ではフォントサイズが失われます。文字には生のサイズではなくこれらのトークンを、色には固定の色ではなくテーマの色（`text-foreground`、`text-muted-foreground`、`bg-card`）を使ってください。
 
@@ -95,7 +126,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 `src/presentation/components/shadcn/` には、`components.json` で指定された `aria-lyra` スタイルの shadcn/ui プリミティブがあり、React Aria Components の上に構築されています。画面はこれらを直接インポートし、ラッパーのレイヤーはありません。プリミティブは shadcn CLI で追加します。プリミティブのファイルを変更するのは、フォーカスやアクセシビリティの挙動などプリミティブ自体を修正する場合だけで、1 つの画面の見た目のために変更してはいけません。React Aria の props は DOM の慣習とは異なり、`onPress`、`isDisabled`、`isOpen` と `onOpenChange`、`isSelected` などを使います。完全な一覧と、使われていないプリミティブが CSS に入らない仕組みについては、[shadcn コンポーネント](/docs/ui/shadcn-components)を参照してください。
 
-コントロールに必要な形を持つプリミティブがない場合、画面は手書きの要素ではなく React Aria のコンポーネントそのものを使います。コースツアーの再生ボタンと `back-to-top.tsx` は `react-aria-components` の `Button` を、`pricing.tsx` の地域価格のオファーは `CheckboxField` と `CheckboxButton` を使います。このオファーは、チェックボックスの見た目を `data-selected` ではなくネイティブの `:checked` 状態（`group-has-checked:`）で指定します。辞退した購入者に対しては、ページがハイドレートする前に、Worker がプリレンダリングされた HTML でチェックを外すためです。ネイティブの `<button>` が残るのは `copy-button.tsx` と `mobile-menu.tsx` だけです。`copy-button.tsx` ではラベルが変わるときに Motion がボタン自体の幅をアニメーションさせ、`mobile-menu.tsx` ではメニューボタンと閉じるボタンが、ページのスクリプトが動く前から Popover API の `popovertarget` でスマートフォン用メニューを開閉するためです（[パフォーマンス](/docs/conventions/performance#the-phone-menu-opens-without-a-script)）。これらのボタンは `MENU_BUTTON_CLASS` を通じて shadcn の `button.tsx` の `buttonVariants` から見た目を取るため、周りの shadcn のボタンとそろいます。コピーボタンを除けば、ネイティブのコントロールを使ってよいのは、ページの読み込み中に訪問者が押せるためにページのハイドレーション前に動作しなければならない場所だけで、その場合もこの方法でスタイルを付けます（[パフォーマンス](/docs/conventions/performance#controls-work-before-the-page-hydrates)）。
+コントロールに必要な形を持つプリミティブがない場合、画面は手書きの要素ではなく React Aria のコンポーネントそのものを使います。コースツアーの再生ボタンと `back-to-top.tsx` は `react-aria-components` の `Button` を、`pricing.tsx` の地域価格のオファーは `CheckboxField` と `CheckboxButton` を使います。このオファーは、チェックボックスの見た目を `data-selected` ではなくネイティブの `:checked` 状態（`group-has-checked:`）で指定します。辞退した購入者に対しては、ページがハイドレートする前に、Worker がプリレンダリングされた HTML でチェックを外すためです。ネイティブの `<button>` が残るのは `copy-button.tsx` と `mobile-menu.tsx` だけです。`copy-button.tsx` ではラベルが変わるときに Motion がボタン自体の幅をアニメーションさせ、`mobile-menu.tsx` ではメニューボタンと閉じるボタンが、ページのスクリプトが動く前から Popover API の `popovertarget` でスマートフォン用メニューを開閉するためです（[パフォーマンス](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)）。これらのボタンは `MENU_BUTTON_CLASS` を通じて shadcn の `button.tsx` の `buttonVariants` から見た目を取るため、周りの shadcn のボタンとそろいます。コピーボタンを除けば、ネイティブのコントロールを使ってよいのは、ページの読み込み中に訪問者が押せるためにページのハイドレーション前に動作しなければならない場所だけで、その場合もこの方法でスタイルを付けます（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)）。
 
 ## フォーカスリング
 
@@ -119,6 +150,5 @@ React Aria は、ポップオーバー、メニュー、ツールチップ、ダ
 
 ## 関連ページ
 
-- [コンポジションパターン](/docs/ui/composition-patterns)
 - [フォームとテーブル](/docs/conventions/forms-and-tables)
 - [アクセシビリティ](/docs/conventions/accessibility)

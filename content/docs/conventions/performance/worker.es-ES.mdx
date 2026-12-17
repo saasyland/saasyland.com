@@ -1,0 +1,220 @@
+---
+title: "El Worker y el servidor"
+description: "Un arranque en frío pequeño del Worker: grafo de arranque, árbol de rutas, sin documentación ni blog, un módulo de mensajes por locale y streaming."
+metaTitle: "Rendimiento: el Worker y el servidor"
+---
+
+## Mantén pequeño el grafo de arranque del Worker
+
+`src/server.ts` se ejecuta en cada petición HTML (`htmlHandling` es `none` en `cloudflare.config.ts`, así que Cloudflare no sirve ninguna página sin él), y todo lo que importa de forma estática se evalúa en cada arranque en frío. Tanto él como los handlers del Worker que aportan las funcionalidades solo importan constantes y helpers puros, y cargan el resto cuando una petición lo necesita:
+
+```ts
+const { default: handler } = await import("@tanstack/react-start/server-entry")
+```
+
+```ts
+const { serveMedia } = await import("~/src/modules/video/video.delivery")
+```
+
+Una vez, una sola importación estática del nombre de una cabecera desde un módulo que también importaba el cliente de Polar metió unos 1,4 MB del SDK en cada arranque en frío, y el primer byte de la página de inicio llegó a tardar hasta 1,4 segundos. Por eso `COUNTRY_HEADER` e `IP_ADDRESS_HEADER` viven en `src/modules/_core/constants/api.ts`, que no importa nada pesado. Antes de añadir una importación estática a `server.ts` o a un módulo que este importa, sigue su cadena de importaciones: cualquier cosa que llegue a `polar`, `drizzle-orm` o `resend` es una regresión. `scripts/verify-build.ts` lo comprueba en cada build: sigue las importaciones estáticas del chunk del bundle del Worker que contiene `src/server.ts` y falla cuando llegan a código empaquetado desde `@polar-sh`, `drizzle-orm` o `resend`, o cuando suman más de `BOOT_CLOSURE_MAX_BYTES`. Las rutas forman parte de esas importaciones estáticas, así que `src/routes.ts` las declara y no importa nada.
+
+`src/server.ts` construye la política de scripts con `polarCheckoutOrigin`, y `license.constants.ts`, que carga por `BUNDLE_PATH_PREFIX`, nombra dos eventos de pedidos en `LICENSE_WEBHOOK_EVENTS`. Ambos venían de `polar.constants.ts`, que contiene todos los valores de Polar, así que cada arranque en frío los evaluaba todos. Ahora están en `polar.boot.ts` (`POLAR_SERVER`, `POLAR_DASHBOARD_HOSTS`, `POLAR_WEBHOOK_EVENT`, `polarCheckoutOrigin`), que no importa nada en tiempo de ejecución y se mantiene aparte para que las importaciones del arranque no superen su límite: el build de test carga 48.837 bytes al arrancar, devolverlos a `polar.constants.ts` lo sube a 54.168, y llevar `polarCheckoutOrigin` a `polar.utils.ts` mete Zod en el arranque. `src/__test__/worker-boot.test.ts` sigue las importaciones estáticas de `server.ts` y falla cuando llegan a `polar.constants.ts` o a `polar.utils.ts`.
+
+## Mantén ligero el árbol de rutas [#keep-the-route-tree-light]
+
+El Worker pasa a TanStack Start cada petición que no es ni una página prerenderizada ni un archivo estático, y Start carga el árbol de rutas antes de hacer nada más, tanto para la llamada a una función de servidor como para una página que renderiza: `src/routeTree.gen.ts` y todos los módulos que los archivos de ruta importan de forma estática, incluidos los handlers de las rutas de servidor como `/api/auth/$`. Un isolate del Worker lo evalúa en su primera petición de ese tipo, y una función de servidor carga su propio chunk en su primera llamada. Ambas cosas ocurren mientras un visitante espera una navegación en el cliente, así que todo lo que importan forma parte de la espera en un isolate nuevo.
+
+Antes, las colecciones de la documentación y del blog se cargaban enteras de entrada: `.source/server.ts` importaba el MDX compilado de todas las páginas de la documentación y de todas las entradas del blog en todos los idiomas, 1305 módulos con los encabezados y el texto de búsqueda de cada página, y el plugin de iconos de Lucide añadía el conjunto completo de iconos para los pocos que nombran los archivos meta de la documentación. El layout de la documentación, las páginas de la documentación, la página de inicio y el blog leían esa fuente a través de sus funciones de servidor, y `/api/search` la importaba de forma estática, lo que la metía en el árbol de rutas. En saasyland.com, una navegación en el cliente de `/` a `/docs` esperaba unos 1,3 segundos a sus dos funciones de servidor en un isolate nuevo, y unos 25 ms en uno ya caliente; la página de inicio y el blog pagaban lo mismo en su primera navegación.
+
+Las colecciones pasaron a ser `async`, así que la fuente guardaba el frontmatter de cada página e importaba el MDX compilado de una página solo cuando una petición necesitaba sus encabezados o su texto de búsqueda, y `/api/search` importaba su índice dentro de su handler. La sección siguiente sacó el contenido del Worker por completo. `fumadocs.icons.ts` importa solo los iconos que nombran los archivos meta, y `fumadocs.icons.test.ts` falla cuando un archivo meta nombra un icono que no importa o cuando importa uno que ningún archivo meta nombra.
+
+Los tamaños son lo que cada parte importa de forma estática en el Worker de `bun run build:test`, y los tiempos son la mediana de cinco ejecuciones intercaladas en un portátil:
+
+| Medida                                                                                  | Antes                   | Después                 |
+| --------------------------------------------------------------------------------------- | ----------------------- | ----------------------- |
+| Árbol de rutas, que carga cada petición al servidor                                     | 1635 módulos, 21,7 MiB  | 296 módulos, 4,9 MiB    |
+| El árbol de páginas de la documentación y `getDocsPage`, cada uno con sus importaciones | 1402 módulos, 16,9 MiB  | 41 módulos, 1,3 MiB     |
+| JavaScript en el bundle del Worker                                                      | 4275 archivos, 28,0 MiB | 2953 archivos, 26,8 MiB |
+| Evaluar el árbol de rutas en Node                                                       | 554 ms                  | 162 ms                  |
+| Evaluar la fuente de Fumadocs en Node                                                   | 375 ms                  | 24 ms                   |
+| Primera navegación de `/` al encabezado de `/docs` en un Worker nuevo de `vp preview`   | 260 ms                  | 198 ms                  |
+
+La mayor parte de lo que el árbol de rutas todavía carga, unos 3 MiB, es Better Auth y los módulos que importa, que `/api/auth/$`, el esquema de los parámetros de búsqueda de las páginas de autenticación y la API de licencias de la CLI importan de forma estática.
+
+## El Worker no contiene contenido de la documentación ni del blog [#the-worker-holds-no-docs-or-blog-content]
+
+Tras el cambio anterior, el Worker seguía empaquetando la documentación y el blog: el MDX compilado de 1305 páginas, unos 14,6 MiB de una subida de 27,5 MiB, que se conservaba para `/api/search` y para las tablas de contenidos y los tiempos de lectura de las entradas del blog, junto al frontmatter que leían las funciones de servidor de la documentación, del blog y de la página de inicio. Una petición en un isolate nuevo esperaba de 1 a 2 segundos antes de que se ejecutara ningún código, una navegación en el cliente por la documentación en saasyland.com tardaba de 1,3 a 2,0 segundos en un isolate nuevo y unos 270 ms en uno ya caliente, y una búsqueda en la documentación tardaba de 9 a 18 segundos.
+
+Ahora cada build convierte el contenido en datos que la aplicación importa como archivos estáticos. `src/integrations/fumadocs/fumadocs.indexes.vite.ts`, un plugin de Vite, carga `fumadocs.indexes.ts` con el module runner de Vite; ese módulo lee `content/docs` y `content/blog` con los esquemas de las colecciones y el `loader` de Fumadocs y construye, para cada idioma:
+
+- el índice de la documentación: el árbol de páginas;
+- los datos de las páginas de la documentación: las páginas por slug, con su título, su descripción, su sección y su archivo MDX;
+- el índice del blog: las entradas publicadas, de la más reciente a la más antigua, con su frontmatter, su tabla de contenidos y su tiempo de lectura;
+- el índice de búsqueda: la base de datos de búsqueda que Fumadocs exporta a partir de las páginas de la documentación, y que el build escribe en `/_build/search-index-<locale>-<hash>.json`.
+
+`loadDocsIndex`, `loadDocsPages` y `loadBlogIndex` de `virtual:content-indexes` importan el índice de la documentación, los datos de sus páginas o el índice del blog de un idioma, cada uno un chunk propio bajo `/_build/`. El layout y las páginas de la documentación, el blog, sus entradas y la página de inicio los leen en sus loaders, que se ejecutan en el navegador en una navegación en el cliente y en el servidor durante el prerenderizado, y el MDX compilado de una página sale de su chunk del navegador como antes. Cloudflare sirve los archivos de `/_build/` como assets estáticos, sin el Worker, así que una navegación en el cliente por la documentación o el blog no hace ninguna petición al Worker. La búsqueda de la documentación descarga el índice de su idioma con la primera consulta y busca en él dentro del navegador (consulta [Sitio de documentación](/docs/features/docs-site#search)); `/api/search` ya no existe.
+
+El Worker desplegado sirve prerenderizadas todas las páginas de la documentación y todas las entradas del blog, así que `src/platform/deployed-worker.vite.ts` resuelve cada importación de una página compilada a un único módulo que lanza un error, y el build no compila ninguna. `scripts/verify-build.ts` hace fallar el build cuando algún archivo del Worker desplegado contiene un módulo de la documentación o del blog, cuando un idioma no tiene índice de búsqueda o cuando el índice de un idioma no contiene exactamente las páginas de la documentación de ese idioma con sus títulos.
+
+Los tamaños salen del Worker de `bun run build:test`, y los tiempos, del despliegue de preview, con Chromium headless y cada muestra en un isolate nuevo, emparejada con los logs del Worker por su `cf-ray`:
+
+| Medida                                                                                                          | Antes                         | Después                       |
+| --------------------------------------------------------------------------------------------------------------- | ----------------------------- | ----------------------------- |
+| Subida del Worker, despliegue en simulación                                                                     | 30.115 KiB, 7201 KiB con gzip | 13.465 KiB, 3148 KiB con gzip |
+| Archivos en el bundle del Worker                                                                                | 3021                          | 1590                          |
+| Páginas compiladas de la documentación y del blog en el Worker desplegado                                       | 1341                          | ninguna                       |
+| Espera antes de que se ejecute el handler del Worker, primera petición HTML en un isolate nuevo (mediana)       | 934 ms                        | 561 ms                        |
+| Peticiones al Worker de una navegación en el cliente de `/` a `/docs` y de ahí a una página de la documentación | 2 (0,9–2,6 s)                 | ninguna                       |
+| Búsqueda en la documentación, de la consulta a los primeros resultados                                          | 7,3–15,5 s                    | 0,8–1,8 s                     |
+
+`e2e/specs/content.spec.ts` comprueba que las navegaciones en el cliente por la documentación y el blog no piden nada más que archivos estáticos, y que la búsqueda de la documentación descarga el índice del idioma de la página solo cuando alguien busca.
+
+Las páginas del changelog seguían dentro. `/docs/project/changelog` y sus páginas siguientes renderizan MDX compilado de `virtual:changelog-pages`, que `src/integrations/fumadocs/fumadocs.changelog.vite.ts` construye a partir de `content/changelog` y no de una colección de Fumadocs, así que `src/platform/deployed-worker.vite.ts` las dejaba en el Worker desplegado aunque todas están prerenderizadas: 72 módulos y 11,4 MB de sus 35,3 MB de JavaScript. Ahora se resuelven al mismo módulo que lanza un error. `scripts/verify-build.ts` hace fallar el build cuando un archivo del Worker desplegado contiene una página del changelog, y cuando el Worker tiene más de <RepositoryFact name="workerMaxFiles" /> archivos o más de <RepositoryFact name="workerMaxMebibytes" /> MiB de código (`WORKER_MAX_FILES` y `WORKER_MAX_MEBIBYTES` en `src/modules/_core/constants/performance.ts`): un isolate nuevo carga el código fuente de todos los módulos del Worker, los ejecute o no, y un isolate tiene 128 MB de memoria.
+
+Los tamaños vienen del Worker de `bun run build:production`. Las primeras respuestas vienen de los Workers de preview de dos pull requests, una sin el cambio y otra con él, solicitadas desde Varsovia en 10 pares intercalados por página, cada petición tras una pausa de 50 segundos; cada celda da la mediana y, entre paréntesis, el rango del tiempo hasta que llegaron las cabeceras de la respuesta:
+
+| Medida                                                                   | Antes             | Después           |
+| ------------------------------------------------------------------------ | ----------------- | ----------------- |
+| Archivos en el Worker desplegado                                         | 2433              | 2361              |
+| JavaScript en el Worker desplegado                                       | 35,3 MB           | 24,0 MB           |
+| Primera respuesta de `/docs/getting-started/installation` tras una pausa | 372 ms (270–1371) | 628 ms (316–1774) |
+| Primera respuesta de `/` tras una pausa                                  | 426 ms (301–1025) | 436 ms (312–1165) |
+
+Los dos builds respondieron en unos 300 ms o, cuando la petición encontró un isolate nuevo, en 0,9 a 1,8 segundos, y las respuestas lentas fueron igual de frecuentes e igual de lentas con un tercio menos de código: a este tamaño, el tiempo que tarda un isolate nuevo no sigue el tamaño del Worker. Lo que el recorte devuelve es memoria en cada isolate.
+
+Los datos de las páginas de la documentación seguían en él. El layout de la documentación lee en el servidor el índice de la documentación de un idioma para su barra lateral, y ese índice también contenía el título, la descripción, las migas de pan, la ruta y las fechas de cada página, que solo lee una página de la documentación, aunque el Worker desplegado renderiza una ruta de la documentación solo para una ruta sin página prerenderizada. El índice de la documentación de un idioma contiene ahora solo el árbol de páginas, y los datos de sus páginas son un chunk propio, `docs-pages-<locale>`, que leen `loadDocsPage` y `loadChangelogPage`. `src/platform/deployed-worker.vite.ts` resuelve ese chunk a un módulo vacío, así que el Worker desplegado responde a cualquier ruta de la documentación con el 404 de la documentación, dentro de su layout. `scripts/verify-build.ts` hace fallar el build si un archivo del Worker desplegado contiene los datos de las páginas, y si una página que estos incluyen, o una página del changelog, no se prerenderizó, así que ninguna página de la documentación llega a ese 404. En el navegador y durante el prerenderizado, una página de la documentación lee los datos de las páginas de su idioma mientras el layout lee el índice, así que los títulos, las migas de pan y los datos estructurados no cambian. Los tamaños salen del Worker de `bun run build:test`:
+
+| Medida                                                                   | Antes    | Después |
+| ------------------------------------------------------------------------ | -------- | ------- |
+| Índices de la documentación de los nueve idiomas en el Worker desplegado | 1,66 MB  | 0,63 MB |
+| Índice de la documentación en inglés en el Worker desplegado             | 166,4 kB | 64,4 kB |
+| JavaScript en el Worker desplegado                                       | 25,1 MB  | 24,1 MB |
+
+## El Worker carga los mensajes de un locale como un solo módulo [#the-worker-loads-a-locales-messages-as-one-module]
+
+`MESSAGE_LOADERS` en `src/integrations/use-intl/i18n.loaders.ts` da a cada archivo de mensajes su propio `import()`, para que el navegador descargue solo los namespaces que lee una página (consulta [Carga los mensajes cuando una página los necesita](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)). Rolldown pone cada módulo que carga un `import()` en un archivo propio, y en el Worker eso daba un archivo por locale y namespace: 1611 de los 2435 archivos del Worker de producción, 1091 de ellos de menos de 1 KiB. Esos archivos, no el código del Worker, lo habían llevado a su límite de archivos.
+
+`src/integrations/use-intl/i18n.vite.ts` da a los dos builds del Worker otros loaders con las mismas claves. Cada uno importa `virtual:locale-messages/<locale>`, un módulo que importa todos los archivos de mensajes del locale, y devuelve de él su namespace, así que el Worker tiene un archivo de mensajes por locale. `loadNamespace` no cambia, y el navegador y el servidor de desarrollo mantienen un archivo por namespace. `i18n.vite.test.ts` falla cuando los loaders del Worker y los del navegador cargan archivos distintos, y el límite de archivos bajó de 2450 a <RepositoryFact name="workerMaxFiles" />, así que un build que vuelva a dividir los mensajes falla.
+
+Un grupo de `codeSplitting` por locale en las opciones de Rolldown del Worker da los mismos archivos de mensajes, y se midió y se descartó. En `rolldown` 1.4.0, que viene con `vite-plus` 1.10.0, cualquier grupo hace que Rolldown divida el resto del Worker como lo hace con `avoidRedundantChunkLoads` desactivado: el árbol de rutas pasó de 74 archivos a 179, y el Worker del build de test creció 336.610 bytes, por encima de `WORKER_MAX_MEBIBYTES`. `rolldown` 1.5.0 cambió cómo trata ese paso los grupos ([rolldown#11917](https://github.com/rolldown/rolldown/pull/11917)).
+
+El primer namespace que un isolate carga en un locale ahora evalúa todos los namespaces de ese locale, de 217 a 349 KiB de código, en lugar de solo los que lee la petición. Ninguna ruta ni función de servidor se movió: las importaciones estáticas de `src/server.ts` y el árbol de rutas son los mismos bytes que antes. En Node 25, que ejecuta el mismo V8 que `workerd`, importar los 83 namespaces en inglés que lee `/auth/sign-in` tardó 7,1 ms y retuvo 781 KiB de heap, e importar el módulo en inglés tardó 3,0 ms y retuvo 1326 KiB (medianas de 15 ejecuciones, cada una en un proceso nuevo).
+
+Los tamaños vienen del Worker de `bun run build:production`. Las peticiones fueron al Worker de `bun run build:test` de cada versión bajo `vp preview`, iniciado de nuevo para cada uno de 20 pares intercalados; cada celda da la mediana y, entre paréntesis, el rango del tiempo hasta que llegaron las cabeceras de la respuesta:
+
+| Medida                                               | Antes            | Después          |
+| ---------------------------------------------------- | ---------------- | ---------------- |
+| Archivos en el Worker desplegado                     | 2435             | 842              |
+| Archivos de menos de 1 KiB                           | 1275             | 193              |
+| JavaScript en el Worker desplegado                   | 24.791.787 bytes | 24.760.274 bytes |
+| Importaciones estáticas de `src/server.ts`           | 48.592 bytes     | 48.592 bytes     |
+| Primera petición de un Worker nuevo, `/auth/sign-in` | 137 ms (129–317) | 135 ms (130–217) |
+| Segunda petición, `/uk-UA/auth/sign-in`              | 14 ms (13–28)    | 15 ms (14–30)    |
+| Memoria de `workerd` tras cuatro peticiones          | 316,1 MiB        | 316,0 MiB        |
+
+En los Workers de preview de dos pull requests, una sin el cambio y otra con él, solicitadas desde Varsovia en 10 pares intercalados por página, cada petición tras una pausa de 50 segundos:
+
+| Primera respuesta tras una pausa | Antes             | Después           |
+| -------------------------------- | ----------------- | ----------------- |
+| `/auth/sign-in`                  | 923 ms (356–1125) | 641 ms (350–1136) |
+| `/pl-PL/auth/sign-in`            | 603 ms (336–995)  | 859 ms (366–1233) |
+
+En las previews, una petición que encontró un isolate nuevo tardó de 0,75 a 1,2 segundos con cualquiera de los dos builds, y una que no, de 0,34 a 0,46 segundos, así que cada mediana sigue a cuántas de sus diez peticiones encontraron un isolate nuevo. En local, ni la primera petición ni la memoria de `workerd` se movieron más allá de la dispersión entre ejecuciones.
+
+## Las páginas renderizadas en cada petición envían en streaming sus secciones lentas [#request-rendered-pages-stream-their-slow-sections]
+
+La administración, el espacio de trabajo y las páginas de los cursos se renderizan en el Worker en cada petición. Sus loaders esperaban antes a cada consulta, así que nada salía del Worker hasta que respondía la más lenta; en `/admin` y `/admin/products` era el catálogo de productos de Polar, una llamada a la API de Polar en cada visita. Ahora cada loader espera solo lo que necesita la primera parte de la respuesta e inicia el resto sin esperarlo, y cada sección lenta llega en streaming a su esqueleto en la misma respuesta ([Secciones en streaming](/docs/conventions/routes#streamed-sections)):
+
+- `/admin` espera las cuentas más recientes, que su `DataGrid` lee con `useQuery`. Cada estadística y cada panel llegan en streaming en su propio límite, así que solo el número de productos espera a Polar.
+- `/admin/products` envía en streaming su cuadrícula.
+- `/app/billing` envía en streaming sus pedidos y suscripciones, y el botón al portal de clientes de Polar, que depende de ellos.
+- `/admin/orders/<orderId>` envía en streaming el pedido en vivo de Polar, sus disputas y el botón **Reembolsar**, que depende de ellos, así que la página espera solo a la copia de D1.
+- Una lección enviaba en streaming su reproductor mientras una segunda función de servidor firmaba su stream. Ahora `getLesson` firma el stream por sí misma, sin ninguna lectura propia, así que el reproductor llega con la primera parte de la página ([Una lección llega con su stream](#a-lesson-arrives-with-its-stream)).
+
+Transmite en streaming solo lo que es lento. React revela el contenido en streaming no antes de 300 ms después de haber mostrado un fallback por última vez, así que una sección cuyos datos llegan antes aparece más tarde si se transmite en streaming: transmitir así cada tarjeta del perfil de un usuario, cuyas lecturas tardan unos 120 ms, adelantó la página 18 ms y retrasó sus tarjetas 280 ms, por eso el perfil sigue esperando sus tarjetas en el loader, mientras que la página de un pedido, que espera unos 300 ms a Polar, se renderiza 267 ms antes con la parte de Polar en streaming.
+
+Medido en builds de `bun run build:test` servidas por `bun run start:test`, con el user agent de un navegador y con la sesión iniciada mediante cookie, en 3 rondas intercaladas de 10 peticiones por página y build. La build de prueba responde a Polar desde un doble en memoria; en estas ejecuciones esperó 300 ms antes de cada respuesta, para simular la ida y vuelta a la API de Polar. D1 es local en la build de prueba. El primer byte es el tiempo hasta que llegan las cabeceras de la respuesta, que TanStack Start envía con la primera parte de la página; cada celda es la mediana de las medianas de las tres rondas:
+
+| Página            | Primer byte antes | Primer byte después | Página completa antes | Página completa después |
+| ----------------- | ----------------- | ------------------- | --------------------- | ----------------------- |
+| `/admin`          | 403 ms            | 83 ms               | 419 ms                | 327 ms                  |
+| `/admin/products` | 361 ms            | 43 ms               | 370 ms                | 367 ms                  |
+| `/app/billing`    | 30 ms             | 28 ms               | 36 ms                 | 35 ms                   |
+| Una lección       | 38 ms             | 35 ms               | 45 ms                 | 44 ms                   |
+
+`/app/billing` y la lección solo leen D1, que aquí es local, así que estas ejecuciones no muestran diferencia para ellas; en Cloudflare, su primer byte ya no espera a las consultas que ahora llegan en streaming. Sin el retraso, cada página tardó lo mismo antes y después, dentro de la dispersión de las ejecuciones. Las páginas completamente cargadas son idénticas, píxel a píxel, a 1440 y 390 píxeles de ancho en inglés y en alemán, y cada esqueleto ocupa el tamaño de la sección que lo sustituye.
+
+Un rastreador recibe la página entera en su primera respuesta, con cada sección en su sitio: TanStack Start espera a todas las secciones antes de responder a una petición cuyo user agent reconoce `isbot`, y el parche de router-core impide que el router lea antes el stream de React ([Dependencias](/docs/conventions/dependencies)). `isbot` también cuenta como rastreadores `curl` y el `fetch` de Bun y Node, así que un script que mida el streaming tiene que enviar el user agent de un navegador.
+
+`src/routes/__test__/admin-products-loaders.test.ts` comprueba que `/admin` y `/admin/products` se renderizan mientras el catálogo de Polar aún se está cargando; `app-billing-routes.component.test.tsx`, que el historial de facturación mantiene su esqueleto mientras sus datos llegan en streaming, y `lesson-routes.component.test.tsx`, que el reproductor conserva su sitio mientras un stream vuelve a cargarse.
+
+## Una lección llega con su stream [#a-lesson-arrives-with-its-stream]
+
+`defaultPreload: "intent"` carga una lección mientras el puntero reposa sobre un enlace a ella: en el temario, en el contenido del curso, en **A continuación**, en las lecciones anterior y siguiente y en **Empezar el curso**, igual que carga un curso desde su tarjeta en `/courses`. En saasyland.com, el 7 de diciembre de 2026, como visitante sin sesión, una lección se abrió de 11 a 25 ms después de un clic precedido de 400 ms sobre su enlace, de 91 a 179 ms después de uno precedido de 150 ms y de 183 a 298 ms después de un clic sin pausa, y ninguna mostró un esqueleto; ninguna de esas lecciones tenía aún vídeo.
+
+Una lección con vídeo seguía mostrando el esqueleto del reproductor después del clic. Su loader iniciaba `getLessonPlayback`, que firma el stream, solo cuando `getLesson` había respondido que el espectador puede reproducir la lección, así que una precarga y un clic necesitaban cada uno dos funciones de servidor, una tras otra. Un clic que llegaba antes de que respondiera la segunda renderizaba la lección alrededor del esqueleto del reproductor, que seguía ahí hasta esa respuesta.
+
+`getLesson` firma ahora el stream de una lección que el espectador puede reproducir (`isPlayable`, a partir del propio `locked` de la lección) con `createPlayback`, como hace `getLessonPlayback`, y lo devuelve como `playback`. La firma es un HMAC sobre el ID del vídeo y la caducidad, sin ninguna lectura propia, así que la respuesta de `getLesson` y la primera parte de una lección que renderiza el Worker salen tan pronto como antes. El loader pasa el stream a `lessonPlaybackQuery` como `initialData`, así que el reproductor, su póster y la transcripción lo leen sin ninguna petición, y un stream que la consulta ya tiene se conserva, para que el reproductor mantenga su dirección mientras reproduce. `getLessonPlayback` solo vuelve a firmar el stream cuando la consulta deja de estar vigente ([Niveles de acceso](/docs/features/courses#access-levels)).
+
+Con su stream ya disponible, el reproductor de la lección siguiente se renderiza enseguida en lugar de pasar por su esqueleto, así que `lesson-stage.tsx` usa el ID de la lección como clave de `LessonPlayer`: cada lección monta un reproductor propio, que empieza en la posición guardada de esa lección y lleva su propio ritmo de guardado, en lugar de quedarse con el elemento `video`, la posición y el intervalo de la lección anterior.
+
+Medido en builds de `bun run build:test` en Chromium con la caché del navegador caliente y el ahorro de datos activado, para que la cabecera no precargue nada, con 40 ms añadidos a cada petición y cada función de servidor retenida 150 ms para simular el Worker y D1, como visitante y como alumno con Complete, de 2 a 4 clics por fila, desde la pulsación hasta el encabezado de la lección y hasta su elemento `video`:
+
+| Clic                                            | Encabezado antes | Reproductor antes | Encabezado y reproductor después |
+| ----------------------------------------------- | ---------------- | ----------------- | -------------------------------- |
+| Una lección del temario, tras 300 ms sobre ella | 80–121 ms        | 390–438 ms        | 116–143 ms                       |
+| Una lección del temario, sin pausa              | 306–339 ms       | 614–655 ms        | 336–399 ms                       |
+| **A continuación**, tras 300 ms sobre el enlace | 50–57 ms         | 255–262 ms        | 64–65 ms                         |
+| **A continuación**, sin pausa                   | 260 ms           | 464–465 ms        | 277–349 ms                       |
+
+Cada lección necesita ahora una función de servidor en lugar de dos, y 300 ms sobre un enlace no dejan nada que cargar al clic. Sin pausa sobre el enlace, el encabezado puede llegar hasta 60 ms más tarde que antes, porque el reproductor se renderiza con él.
+
+`e2e/specs/courses.spec.ts` deja el puntero sobre una lección del temario y después sobre **Lección siguiente**, retiene todas las funciones de servidor en cuanto `getLesson` ha respondido y hace clic: cada lección muestra su encabezado, la primera también su reproductor, sin esqueleto, y `getLessonPlayback` no se llama nunca. `src/routes/__test__/course-loaders.test.ts` comprueba que el loader rellena la consulta del stream a partir de la lección sin ninguna petición y conserva un stream que la consulta ya tiene; `lesson-page-use-cases.test.ts`, que `getLesson` firma el stream exactamente para los espectadores para los que lo firma `getLessonPlayback`, y `lesson-routes.component.test.tsx`, que **A continuación** abre un reproductor propio en la posición de la lección siguiente.
+
+Una precarga nunca abre una lección de pago. Para una lección cuya apertura cuenta como primer uso de una compra, `getLesson` retiene el stream y los materiales en la precarga y no registra nada, así que esa lección los carga después del clic, como una lección que no se precargó ([Niveles de acceso](/docs/features/courses#access-levels)). `lesson-first-use.test.ts` comprueba que la precarga de una lección así no registra nada ni deja nada en la caché y que el clic registra la apertura, y `e2e/specs/withdrawal.spec.ts` deja el puntero sobre el enlace de una lección de pago y encuentra la licencia todavía sin usar.
+
+## La cabecera conoce la sesión antes que sus scripts [#the-header-knows-the-session-before-its-scripts]
+
+Todas las páginas públicas están prerenderizadas, así que su HTML no puede saber quién las lee. El enlace **Iniciar sesión** de la cabecera solo se convertía en **Tu cuenta** después de que la página cargara sus scripts, se hidratara y pidiera la sesión, y la etiqueta, más ancha, desplazaba entonces **Precios**, **Cursos**, **Blog** y **Documentación** hacia un lado. Un navegador que alguna vez había iniciado sesión pedía la sesión en cada vista de página, porque lo decidía la cookie de Better Auth con el último método de inicio de sesión, que sobrevive al cierre de sesión.
+
+Ahora el Worker decide la etiqueta antes de que el HTML salga de él. `markSession` pone `data-session` en `<html>` cuando la petición lleva la cookie de sesión; solo comprueba si la cookie está presente, nunca consulta la base de datos. El enlace contiene las dos etiquetas y el CSS muestra solo la que selecciona la marca, así que el enlace mide lo que la etiqueta que muestra y queda a la misma distancia de sus vecinos que cualquier otro enlace de la cabecera. La petición de sesión solo se hace en una página marcada, y una cookie cuya sesión ha terminado se borra con esa primera petición, así que la página siguiente ya no lleva la marca (consulta [Rutas y navegación](/docs/conventions/routes#paths-and-navigation) y [Caché y SSR](/docs/architecture/caching-and-ssr#prerendering)). En la pull request que hizo este cambio, #405, el arranque en frío del Worker creció 702 bytes, hasta 38.292.
+
+Medido en builds de `bun run build:test` servidas por `vp preview` en una misma máquina, en Chromium a 1440 × 900 con el ahorro de datos activado, para que solo la petición de sesión llegue a una función de servidor. Las dos builds se ejecutaron en 2 rondas intercaladas de 2 ejecuciones en `/`, `/docs` y `/blog` cada una, 12 vistas de página por celda. Una etiqueta es correcta desde el primer fotograma que muestra la cabecera con el texto correcto; primero va la mediana y, entre paréntesis, el rango:
+
+| Medida                                                                     | Antes                          | Después                               |
+| -------------------------------------------------------------------------- | ------------------------------ | ------------------------------------- |
+| Con sesión: etiqueta correcta, CPU normal                                  | 684 ms (438–2863)              | 69 ms (52–101), el primer fotograma   |
+| Con sesión: etiqueta correcta, CPU 4 veces más lenta                       | 1206 ms (1021–1753)            | 162 ms (114–391), el primer fotograma |
+| Con sesión: enlaces de la cabecera que se mueven                           | 4 en cada vista de página      | ninguno                               |
+| Con sesión: desplazamiento del diseño                                      | 0,0004 en cada vista de página | 0                                     |
+| Peticiones de sesión por vista de página, sin sesión tras haberla iniciado | 1                              | 0                                     |
+| Peticiones de sesión por vista de página, con sesión                       | 1                              | 1                                     |
+| Peticiones de sesión por vista de página, sesión terminada en otro lugar   | 1 en cada vista de página      | 1 en la primera, después 0            |
+
+Un navegador cuya sesión terminó en otro lugar ve ahora **Tu cuenta** hasta que responde la comprobación, 405 ms (292–611) a velocidad normal, y después **Iniciar sesión**: la etiqueta dice la verdad en cuanto se conoce, y los enlaces anteriores se mueven una vez, en esa única vista de página, la diferencia de ancho entre las dos etiquetas. Lighthouse 13 en `/`, detrás de un proxy HTTP/2 con Brotli, preset de escritorio con la CPU 7 veces más lenta, 4 ejecuciones por celda, medianas, sin las 2 ejecuciones de un pico de carga: con la cookie de sesión, First Contentful Paint 453 ms antes y 403 ms después, Largest Contentful Paint 871 y 867 ms, Total Blocking Time 218 y 226 ms, Cumulative Layout Shift 0 en ambos casos; sin ella, y con el preset móvil, todas las métricas se quedaron dentro de la dispersión de las ejecuciones.
+
+`e2e/specs/header-session.spec.ts` comprueba, en Chromium y WebKit, que una página muestra la etiqueta correcta antes de que se ejecute ningún script, que ningún enlace de la cabecera se mueve mientras carga una página sin sesión o con sesión y que el enlace de la cuenta queda a la misma distancia de sus vecinos que los demás enlaces, en inglés y en polaco, que un navegador sin sesión no pide ninguna sesión, que una sesión terminada devuelve la etiqueta a **Iniciar sesión**, colocada como en cualquier página sin sesión, y no vuelve a preguntar, y que una pulsación en **Tu cuenta** llega al espacio de trabajo, antes de que se ejecuten los scripts o mientras se carga la sesión.
+
+## El Worker escribe los precios en la página [#the-worker-writes-the-prices-into-the-page]
+
+Los precios viven en Polar, así que una página prerenderizada no puede contenerlos, y tampoco puede conocer el país del visitante. Pedirlos desde el navegador costaría a cada página con precios una petición y un segundo renderizado, y renderizar la página de inicio en cada petición echaría a perder lo que el prerenderizado ahorra en el tiempo hasta el primer byte. En su lugar, `rewriteTierPrices` los escribe cuando el HTML sale del Worker: lee de KV la instantánea de precios de Polar, que cada ubicación de Cloudflare guarda en caché durante `PRICE_SNAPSHOT_CACHE_SECONDS`, rellena cada hueco de precio y marca `<body>` con los precios de la página. Los componentes leen esa marca al hidratarse, así que React renderiza el texto que escribió el Worker y no renderiza nada una segunda vez, y la página de inicio no hace ninguna petición ni carga ningún script para sus precios (consulta [Página de inicio](/docs/features/landing-page#pricing-and-regional-pricing)).
+
+- La reescritura espera a la lectura de KV en `<body>`, cuando el head ya ha salido, así que la hoja de estilos y las fuentes empiezan a cargarse antes.
+- `DOCUMENT_REWRITES` carga la reescritura con un `import()` dinámico, así que ni ella ni Zod entran en las importaciones estáticas del arranque, que pasaron de 45.196 a 43.326 bytes cuando esta reescritura sustituyó a la de los precios regionales, que se importaba de forma estática.
+- El precio regional, su etiqueta y la oferta son texto que escribe el Worker, no `content` de CSS, así que los lectores de pantalla los leen, y un visitante de fuera de un tramo regional no recibe nada de ese texto.
+
+Medido sobre builds de `bun run build:test` servidas por `vp preview` detrás de un proxy HTTP/2 con Brotli, Lighthouse 13 en `/`, 5 ejecuciones intercaladas por celda, medianas, en una máquina muy cargada por otras builds (`benchmarkIndex` de unos 3400), así que las puntuaciones absolutas son más bajas que las que da PageSpeed Insights:
+
+| Medida                                                           | Antes   | Después |
+| ---------------------------------------------------------------- | ------- | ------- |
+| Puntuación de rendimiento en móvil                               | 97      | 97      |
+| Largest Contentful Paint en móvil                                | 2442 ms | 2433 ms |
+| Total Blocking Time en móvil                                     | 75 ms   | 44 ms   |
+| Puntuación de rendimiento en escritorio, CPU ralentizada 7 veces | 78      | 81      |
+| Total Blocking Time en escritorio                                | 505 ms  | 427 ms  |
+| Cumulative Layout Shift                                          | 0       | 0       |
+
+## Páginas relacionadas
+
+- [Rendimiento](/docs/conventions/performance)
+- [Navegación y precarga](/docs/conventions/performance/navigation)

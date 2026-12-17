@@ -21,7 +21,7 @@ Cada sessão também armazena `country`, um campo adicional do Better Auth que o
 | `listUserSessions`                        | `session: ["list"]`                     | `UserSessions` |
 | `revokeUserSession`, `revokeUserSessions` | `session: ["revoke"]`                   | `UserSessions` |
 
-`getActiveSessions` retorna as sessões não expiradas do usuário atual, das mais recentes para as mais antigas, e deixa de fora as sessões de acesso como usuário. `listUserSessions` lê as sessões não expiradas de outro usuário da tabela `session`, das mais recentes para as mais antigas e sem os tokens, incluindo as de acesso como usuário; não chama mais o `listUserSessions` do Better Auth, que lia a sessão de quem chama mais duas vezes depois de `authorized` ([Desempenho](/docs/conventions/performance#workspace-pages-load-in-one-round)). `revokeUserSession` recebe um ID de sessão e procura o token dela no servidor, então nenhum token chega ao navegador.
+`getActiveSessions` retorna as sessões não expiradas do usuário atual, das mais recentes para as mais antigas, e deixa de fora as sessões de acesso como usuário. `listUserSessions` lê as sessões não expiradas de outro usuário da tabela `session`, das mais recentes para as mais antigas e sem os tokens, incluindo as de acesso como usuário; não chama mais o `listUserSessions` do Better Auth, que lia a sessão de quem chama mais duas vezes depois de `authorized` ([Desempenho](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)). `revokeUserSession` recebe um ID de sessão e procura o token dela no servidor, então nenhum token chega ao navegador.
 
 ## Interface
 

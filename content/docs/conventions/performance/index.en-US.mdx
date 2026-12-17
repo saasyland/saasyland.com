@@ -1,0 +1,91 @@
+---
+title: "Performance"
+description: "The measured rules that keep pages fast: a small Worker boot graph, a light route tree, streamed sections on request-rendered pages, no docs or blog content in the Worker, no ORM in the browser, messages loaded on demand, stripped preload hints, provider placement, early skeletons, one Tailwind build, media sizing and the reveal pattern."
+metaTitle: "Performance rules that keep pages fast"
+metaDescription: "The measured rules that keep pages fast: a small Worker boot graph, streamed sections, no content in the Worker, messages on demand and early skeletons."
+---
+
+Each rule on this page came from a measurement, and several replaced an intuitive fix that made things worse. Change the code behind one of them only with a new measurement that beats it.
+
+## Measure before you claim
+
+- Compare the previous build and the new build on the same page, at least five Lighthouse runs each, interleaved, and compare medians. One run proves nothing: about one run in five is an outlier from machine noise.
+- Do not judge a change on one PageSpeed Insights run. The same deployment scores very differently depending on the speed of the machine that runs the test, which Lighthouse reports as `benchmarkIndex`.
+- Measure a production build (`bun run build:test`, then `bun run start:test`) served over HTTP/2 with compression. Over plain local HTTP/1.1 without compression, Lighthouse's network simulation models connections and transfer sizes that production never has.
+- A Lighthouse diagnostic is not a score. A "forced reflow" or "properly size images" hint can be wrong for the page, as the sections below show; check the scored metrics before acting on it.
+- Run Lighthouse with its mobile preset, and with the desktop preset at seven times CPU slowdown (`--preset=desktop --throttling.cpuSlowdownMultiplier=7`), which scores this site as the desktop run of PageSpeed Insights does. Take the runs of the two builds in turns, page by page, so that a burst of load on the machine falls on both.
+- PageSpeed's `server-response-time` is not the time of the HTML. Cloudflare answers a request for a page it holds Early Hints for with a `103 Early Hints` response before the Worker has run, and the audit times that response: in the reports of 9 December 2026 it showed 6 to 52 ms, while the document itself finished 0.76 to 2.0 seconds into the load. Read the document's own request in the report's network audit, `network-requests`.
+- A new Worker isolate waits 0.8 to 1.3 seconds before the handler runs, on any path, and that wait is not part of the wall time the Worker's logs show. On a docs request to a new isolate, the handler took 238 to 512 ms of wall time and 2 to 17 ms of CPU; the rest was `ASSETS.fetch` reading the prerendered page from an edge that had not cached it. Time a cold request from the browser, matched to the Worker's log by its `cf-ray`, and do not expect a CPU saving in the handler to shorten the wait.
+
+## Rules by page [#rules-by-page]
+
+### The Worker and the server
+
+- [Keep the Worker's boot graph small](/docs/conventions/performance/worker#keep-the-workers-boot-graph-small)
+- [Keep the route tree light](/docs/conventions/performance/worker#keep-the-route-tree-light)
+- [The Worker holds no docs or blog content](/docs/conventions/performance/worker#the-worker-holds-no-docs-or-blog-content)
+- [The Worker loads a locale's messages as one module](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)
+- [Request-rendered pages stream their slow sections](/docs/conventions/performance/worker#request-rendered-pages-stream-their-slow-sections)
+- [A lesson arrives with its stream](/docs/conventions/performance/worker#a-lesson-arrives-with-its-stream)
+- [The header knows the session before its scripts](/docs/conventions/performance/worker#the-header-knows-the-session-before-its-scripts)
+- [The Worker writes the prices into the page](/docs/conventions/performance/worker#the-worker-writes-the-prices-into-the-page)
+
+### Navigation and preloading
+
+- [A slow navigation shows its skeleton at once](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)
+- [A slow navigation shows its progress at once](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-progress-at-once)
+- [The header's pages load before a click](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)
+- [Workspace pages load in one round](/docs/conventions/performance/navigation#workspace-pages-load-in-one-round)
+- [Guards reuse the cached session](/docs/conventions/performance/navigation#guards-reuse-the-cached-session)
+- [React Aria links preload like router links](/docs/conventions/performance/navigation#react-aria-links-preload-like-router-links)
+
+### The entry script and code splitting
+
+- [Loaders stay in their route's chunk](/docs/conventions/performance/entry-script#loaders-stay-in-their-routes-chunk)
+- [Keep the ORM out of the browser](/docs/conventions/performance/entry-script#keep-the-orm-out-of-the-browser)
+- [Load messages when a page needs them](/docs/conventions/performance/entry-script#load-messages-when-a-page-needs-them)
+- [Repository tables load with the docs](/docs/conventions/performance/entry-script#repository-tables-load-with-the-docs)
+- [No Intl object while the entry script loads](/docs/conventions/performance/entry-script#no-intl-object-while-the-entry-script-loads)
+- [Skeletons stay in the entry script](/docs/conventions/performance/entry-script#skeletons-stay-in-the-entry-script)
+
+### Rendering and hydration
+
+- [The first frame shows the whole header](/docs/conventions/performance/hydration#the-first-frame-shows-the-whole-header)
+- [Controls work before the page hydrates](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)
+- [The phone menu opens without a script](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)
+- [The inline table of contents opens without a script](/docs/conventions/performance/hydration#the-inline-table-of-contents-opens-without-a-script)
+- [Providers never wrap a route outlet](/docs/conventions/performance/hydration#providers-never-wrap-a-route-outlet)
+- [A widget that is heavy to hydrate gets its own boundary](/docs/conventions/performance/hydration#a-widget-that-is-heavy-to-hydrate-gets-its-own-boundary)
+- [Content that loads during hydration gets its own boundary](/docs/conventions/performance/hydration#content-that-loads-during-hydration-gets-its-own-boundary)
+- [A section with controls loads with its page](/docs/conventions/performance/hydration#a-section-with-controls-loads-with-its-page)
+- [Heading links work before the page hydrates](/docs/conventions/performance/hydration#heading-links-work-before-the-page-hydrates)
+
+### CSS, fonts and media
+
+- [Pages load CSS and fonts first](/docs/conventions/performance/css-fonts-media#pages-load-css-and-fonts-first)
+- [Early Hints name only files that outlive a deploy](/docs/conventions/performance/css-fonts-media#early-hints-name-only-files-that-outlive-a-deploy)
+- [Library styles arrive with the page](/docs/conventions/performance/css-fonts-media#library-styles-arrive-with-the-page)
+- [One Tailwind build](/docs/conventions/performance/css-fonts-media#one-tailwind-build)
+- [Media](/docs/conventions/performance/css-fonts-media#media)
+
+### Animation and hidden UI
+
+- [Reveal on scroll](/docs/conventions/performance/animation-and-hidden-ui#reveal-on-scroll)
+- [Animate only what the compositor runs](/docs/conventions/performance/animation-and-hidden-ui#animate-only-what-the-compositor-runs)
+- [Content that arrives later keeps its size](/docs/conventions/performance/animation-and-hidden-ui#content-that-arrives-later-keeps-its-size)
+- [Hidden UI does no work](/docs/conventions/performance/animation-and-hidden-ui#hidden-ui-does-no-work)
+- [Hidden docs navigation does no work on a phone](/docs/conventions/performance/animation-and-hidden-ui#hidden-docs-navigation-does-no-work-on-a-phone)
+
+### Page size
+
+- [A repeated icon is drawn once](/docs/conventions/performance/page-size#a-repeated-icon-is-drawn-once)
+- [The HTML carries only the classes that can apply](/docs/conventions/performance/page-size#the-html-carries-only-the-classes-that-can-apply)
+- [A long list styles its items from the container](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)
+- [Every page stays within an HTML budget](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)
+- [A list that keeps growing is paginated](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)
+
+## Related pages
+
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)
+- [Caching and SSR](/docs/architecture/caching-and-ssr)
+- [Components and styling](/docs/conventions/components)

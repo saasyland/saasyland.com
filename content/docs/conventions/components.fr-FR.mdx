@@ -6,6 +6,37 @@ metaDescription: "Abstractions minimales, composants qui lisent leurs données e
 
 C’est dans les composants que le code accumule le plus facilement des couches que personne n’a demandées. Les règles ci-dessous permettent de lire chaque écran à partir d’un seul fichier : vous ouvrez le composant et voyez les données qu’il lit, le texte qu’il affiche et les classes qu’il applique.
 
+## Les routes composent les pages
+
+Un fichier de route définit son composant `<Name>Page` ou `<Name>Layout`, `NAMESPACE` ou `NAMESPACES`, le loader et `head`. La page ne fait que placer des widgets ; les widgets se trouvent dans `src/presentation/components/custom/<feature>/`. Un layout ressemble à ceci (`src/routes/app.tsx`) :
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+La zone de contenu défile à la place de la fenêtre ; elle porte donc `data-page-scroller` (voir [Barres de défilement](/docs/ui/theme#scrollbars)). Elle porte aussi `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` de `src/presentation/theme/layout.ts`, que le routeur nomme dans `scrollToTopSelectors` : un lien ouvre la page suivante en haut de la zone de contenu, comme il le ferait pour la fenêtre, et Retour rétablit sous cet identifiant la position que le lecteur avait quittée. Ses classes viennent de `src/presentation/theme/layout.ts`, que lisent aussi le layout d’administration et les squelettes des deux layouts, si bien que les deux espaces partagent un même cadre.
+
 ## Abstractions minimales
 
 - **Un seul mécanisme évident par préoccupation.** Appelez directement la bibliothèque : `toast.error(...)` de `sonner`, `hasPermission(...)` de `auth.access.ts`, le `Button` de shadcn. N’ajoutez pas de façade, de fabrique, de fournisseur ou de composant enveloppe qui ne fait que transmettre des props ou les renommer.
@@ -57,7 +88,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 })}
 ```
 
-Un choix entre deux options s’écrit en deux entrées, la seconde étant la négation de la première, comme dans `newsletter-form.tsx` ci-dessus. Les clés peuvent être calculées : `curriculum.tsx` écrit `[COMPACT_COLUMNS]: compact`. Une longue chaîne de classes utilisée plusieurs fois dans un fichier devient une constante de ce fichier, comme `HEADING_CLASSNAME` dans `src/presentation/components/custom/footer.tsx`. Les chaînes de classes que partagent plusieurs fichiers vont dans `src/presentation/theme/`, comme `SECTION_CLASSES` dans `layout.ts`, et un style que partagent plusieurs éléments d’un même type est un composant à variantes `cva`, comme `CtaLink` et `ctaVariants` dans `cta-link.tsx`. Un élément qu’une longue liste répète ne porte jamais sa propre longue liste de classes : l’élément qui entoure la liste stylise chaque élément une seule fois avec une variante arbitraire, comme `ChangelogDays` dans `changelog-links.tsx` le fait avec `[&_li>a[aria-label]]:`, parce qu’une liste de classes sur chaque élément se répète dans le HTML ([Performances](/docs/conventions/performance#a-long-list-styles-its-items-from-the-container)).
+Un choix entre deux options s’écrit en deux entrées, la seconde étant la négation de la première, comme dans `newsletter-form.tsx` ci-dessus. Les clés peuvent être calculées : `curriculum.tsx` écrit `[COMPACT_COLUMNS]: compact`. Une longue chaîne de classes utilisée plusieurs fois dans un fichier devient une constante de ce fichier, comme `HEADING_CLASSNAME` dans `src/presentation/components/custom/footer.tsx`. Les chaînes de classes que partagent plusieurs fichiers vont dans `src/presentation/theme/`, comme `SECTION_CLASSES` dans `layout.ts`, et un style que partagent plusieurs éléments d’un même type est un composant à variantes `cva`, comme `CtaLink` et `ctaVariants` dans `cta-link.tsx`. Un élément qu’une longue liste répète ne porte jamais sa propre longue liste de classes : l’élément qui entoure la liste stylise chaque élément une seule fois avec une variante arbitraire, comme `ChangelogDays` dans `changelog-links.tsx` le fait avec `[&_li>a[aria-label]]:`, parce qu’une liste de classes sur chaque élément se répète dans le HTML ([Performances](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
 
 `~/src/lib/cn` est obligatoire, pas une préférence. Il s’agit de `createCn`, construit à partir de `src/presentation/theme/cn.config.ts` et des tables que `bun run generate:cn` écrit dans `.source/cn-tables.ts`. La configuration enregistre les jetons typographiques du projet (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` et les tailles `text-headline-*` et `text-display-*`) comme tailles de police. Un `cn` ordinaire les lirait comme des couleurs et supprimerait l’une des deux classes qu’il croit en conflit : `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` perdrait la taille de police. Utilisez ces jetons pour la typographie au lieu de tailles brutes, et les couleurs du thème (`text-foreground`, `text-muted-foreground`, `bg-card`) au lieu de couleurs fixes.
 
@@ -96,7 +127,7 @@ Une icône à côté d’une ligne de texte, comme l’étoile à côté du nomb
 
 `src/presentation/components/shadcn/` contient les primitives shadcn/ui du style `aria-lyra` indiqué dans `components.json`, construites sur React Aria Components. Les écrans les importent directement ; il n’y a pas de couche d’enveloppes. Ajoutez une primitive avec la CLI shadcn, et ne modifiez le fichier d’une primitive que pour corriger la primitive elle-même, par exemple son comportement de focus ou d’accessibilité, jamais pour l’apparence d’un seul écran. Les props de React Aria diffèrent des habitudes du DOM : `onPress`, `isDisabled`, `isOpen` avec `onOpenChange`, `isSelected`. Voir [Composants shadcn](/docs/ui/shadcn-components) pour le tableau complet et la façon dont les primitives inutilisées restent hors du CSS.
 
-Quand aucune primitive n’a la forme dont un contrôle a besoin, l’écran utilise le composant React Aria lui-même, jamais un élément écrit à la main : le bouton de lecture de la visite du cours et `back-to-top.tsx` utilisent `Button` de `react-aria-components`, et l’offre de tarification régionale de `pricing.tsx` utilise `CheckboxField` et `CheckboxButton`. L’offre style sa case à partir de l’état natif `:checked` (`group-has-checked:`) plutôt que de `data-selected`, parce que le Worker la décoche dans le HTML prérendu pour un acheteur qui l’a refusée, avant l’hydratation de la page. Un `<button>` natif ne reste que dans `copy-button.tsx`, où Motion anime la largeur du bouton lui-même quand son libellé change, et dans `mobile-menu.tsx`, dont le bouton du menu et le bouton de fermeture ouvrent et ferment le menu du téléphone par le `popovertarget` de la Popover API avant que les scripts de la page ne s’exécutent ([Performances](/docs/conventions/performance#the-phone-menu-opens-without-a-script)). Ils prennent leur apparence dans les `buttonVariants` du `button.tsx` de shadcn, par l’intermédiaire de `MENU_BUTTON_CLASS`, si bien qu’ils s’accordent avec les boutons shadcn qui les entourent. En dehors du bouton de copie, un contrôle natif n’est permis que là où un visiteur peut appuyer dessus pendant le chargement de la page, si bien qu’il doit fonctionner avant l’hydratation de la page, et il est alors stylé de cette façon ([Performances](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+Quand aucune primitive n’a la forme dont un contrôle a besoin, l’écran utilise le composant React Aria lui-même, jamais un élément écrit à la main : le bouton de lecture de la visite du cours et `back-to-top.tsx` utilisent `Button` de `react-aria-components`, et l’offre de tarification régionale de `pricing.tsx` utilise `CheckboxField` et `CheckboxButton`. L’offre style sa case à partir de l’état natif `:checked` (`group-has-checked:`) plutôt que de `data-selected`, parce que le Worker la décoche dans le HTML prérendu pour un acheteur qui l’a refusée, avant l’hydratation de la page. Un `<button>` natif ne reste que dans `copy-button.tsx`, où Motion anime la largeur du bouton lui-même quand son libellé change, et dans `mobile-menu.tsx`, dont le bouton du menu et le bouton de fermeture ouvrent et ferment le menu du téléphone par le `popovertarget` de la Popover API avant que les scripts de la page ne s’exécutent ([Performances](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)). Ils prennent leur apparence dans les `buttonVariants` du `button.tsx` de shadcn, par l’intermédiaire de `MENU_BUTTON_CLASS`, si bien qu’ils s’accordent avec les boutons shadcn qui les entourent. En dehors du bouton de copie, un contrôle natif n’est permis que là où un visiteur peut appuyer dessus pendant le chargement de la page, si bien qu’il doit fonctionner avant l’hydratation de la page, et il est alors stylé de cette façon ([Performances](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
 ## Anneaux de focus
 
@@ -120,6 +151,5 @@ La raison, mesurée, est expliquée dans [Performances](/docs/conventions/perfor
 
 ## Pages associées
 
-- [Modèles de composition](/docs/ui/composition-patterns)
 - [Formulaires et tableaux](/docs/conventions/forms-and-tables)
 - [Accessibilité](/docs/conventions/accessibility)

@@ -39,6 +39,14 @@ export const updateCourseMutation = mutationOptions({
 
 同じファイルが、呼び出し側が使うオプションもエクスポートします。`mutationOptions` で作る `<name>Mutation`、または `queryOptions` で作るクエリです（[データの取得とキャッシュ](/docs/conventions/data-fetching)を参照）。コンポーネント、ローダー、テストはこれらのオプションをインポートし、サーバー関数そのものはインポートしません。
 
+## 呼び出しの流れ
+
+- サーバー上（SSR 中のルートローダーやその他のサーバーコード）では、`deleteCategory({ data })` を呼び出すと関数が直接実行されます。
+- ブラウザでは、ビルド時にハンドラーが RPC スタブに置き換えられます。呼び出しは `/_serverFn` 配下のサーバー関数エンドポイントへの HTTP リクエストになり、結果やエラーは戻ってきたときにデシリアライズされます。
+- `src/server.ts` の Worker は、`/_serverFn` と `/api` のパスについて、静的アセットの検索とロケールのリダイレクトをスキップします。
+- ミドルウェア、バリデーター、ハンドラーの順に実行されるため、セッションがない呼び出しは入力をパースする前に拒否されます。
+- `getCurrentLocale()` はリクエストの URL からロケールを読み取りますが、サーバー関数の URL にはロケールが含まれないため、そこではデフォルトのロケールを返します。ローカライズされたコンテンツを返す関数は、`src/modules/course/use-cases/get-catalogue.ts` の `getCatalogue` のように、ロケールを入力として受け取ります。
+
 ## ミドルウェア
 
 `authorized` と `withRateLimit` は `src/integrations/better-auth/auth.middleware.ts` で、`withRequest` は `src/lib/with-request.ts` で提供されています。そのため、GitHub のスター数のように認証機能の外にあるコードも `withRequest` を実行できます。`RATE_LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` にあります。
@@ -89,16 +97,17 @@ export const ROLES = {
 
 サーバーのコードは、`src/modules/_core/constants/errors.ts` の `ERROR_CODES` のコードを付けて `AppError` をスローします。
 
-| コード              | 発生する場面                                                   |
-| ------------------- | -------------------------------------------------------------- |
-| `NOT_FOUND`         | 行が存在しない。何にも一致しなかった更新や削除を含む           |
-| `CONFLICT`          | 一意制約に違反した                                             |
-| `UNAUTHORIZED`      | セッションがない（`authorized` がスローする）                  |
-| `FORBIDDEN`         | 権限またはアクセス権がない                                     |
-| `VALIDATION`        | 入力がスキーマの検証に失敗した（`ZodError` から変換）          |
-| `TOO_MANY_REQUESTS` | レート制限に達した                                             |
-| `AUTH_API_ERROR`    | Better Auth が呼び出しを拒否した。エラーのメッセージキーを伴う |
-| `INTERNAL_ERROR`    | それ以外すべて。原因はログに記録し、送信しない                 |
+| コード                | 発生する場面                                                                      |
+| --------------------- | --------------------------------------------------------------------------------- |
+| `NOT_FOUND`           | 行が存在しない。何にも一致しなかった更新や削除を含む                              |
+| `CONFLICT`            | 一意制約に違反した                                                                |
+| `UNAUTHORIZED`        | セッションがない（`authorized` がスローする）                                     |
+| `FORBIDDEN`           | 権限またはアクセス権がない                                                        |
+| `VALIDATION`          | 入力がスキーマの検証に失敗した（`ZodError` から変換）                             |
+| `TOO_MANY_REQUESTS`   | レート制限に達した                                                                |
+| `TWO_FACTOR_REQUIRED` | 権限が必要な呼び出しで、アカウントの二段階認証が無効（`authorized` がスローする） |
+| `AUTH_API_ERROR`      | Better Auth が呼び出しを拒否した。エラーのメッセージキーを伴う                    |
+| `INTERNAL_ERROR`      | それ以外すべて。原因はログに記録し、送信しない                                    |
 
 - どの機能でも起こりうる失敗には、`ERROR_CODES` にコードを、すべてのロケールの `errors.codes` の下にメッセージを用意します。ブラウザーが受け取るのはコードだけです。1 つの機能だけが説明する拒否は、エラーではなくそのサーバー関数の結果に含めます。`startCheckout` はすでに有効なライセンスを持つアカウントに対して `{ alreadyActive: true }` を返し、購入ボタンは `pages.license` の `buy.alreadyActive` を表示します。
 - 行がないことは、2 回目のクエリではなく結果から検出します（`const [row] = await ... .returning(...)` の後に `if (row === undefined)`）。
@@ -114,6 +123,12 @@ export const ROLES = {
 - 複数のステートメントは `db.batch([...])` で 1 回のラウンドトリップにまとめて送ります。D1 はバッチを 1 つのトランザクションとして実行します。これにより、`moveCourse` はすべての位置を一度に番号付けし直し、`getCourses` はページとその合計件数を一緒に読み取ります。
 - データの形がローカライズされる場合は、表示言語をサーバーで解決します。`getCourse` は、すでに `localize(text, locale)` を通したタイトルを返します。
 
+## サーバー専用のコード
+
+- ブラウザに決して渡してはならないモジュールは、`import "@tanstack/react-start/server-only"` で始めます。D1 クライアント、Better Auth サーバー、Resend クライアント、レートリミッターが該当します。サーバー関数のハンドラーはクライアントバンドルから除去されるため、サーバー関数からはこれらをインポートできます。
+- `createServerOnlyFn`、`createClientOnlyFn`、`createIsomorphicFn` は、片側でのみ実行されるヘルパーや、両側で異なる動作をするヘルパーを示します（`getRequestSession`、サインインフォームでの Better Auth クライアントの呼び出し、`getCurrentLocale`）。
+- シークレットは `cloudflare:workers` の `env` から取得し、サーバーコード、つまりサーバー専用モジュール、サーバー関数のハンドラー、およびそれらだけがインポートするヘルパーでのみ読み取ります。クライアントアセットが `cloudflare:workers` をインポートしている場合、`scripts/verify-build.ts` がビルドを失敗させます。
+
 ## サーバー関数の置き場所
 
 | サーバー関数                                 | 置き場所                                                                                              |
@@ -125,6 +140,26 @@ export const ROLES = {
 | サーバー専用で、ブラウザーから呼び出されない | `server-only` を指定したファイル内の通常の `async` 関数                                               |
 
 コンポーネントは `db`、`cloudflare:workers` の `env`、プロバイダーのクライアントを決してインポートしません。サーバー関数は、クエリオプションとミューテーションオプションを通して呼び出します。
+
+## サーバー関数を呼び出す
+
+コンポーネントは、エクスポートされたオプションを `useQuery`、`useSuspenseQuery`、`useMutation` に展開し、`src/hooks/use-error-message.ts` の `useErrorMessage()` でエラーを翻訳します。ミューテーションが成功したら、モジュールのクエリキーを無効化します。
+
+```tsx
+const deleteUser = useMutation({
+  ...deleteUserMutation,
+  onError: (error) => {
+    toast.error(errorMessage(error))
+  },
+  onSuccess: async () => {
+    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+    toast.success(t("feedback.deleteSuccess"))
+  },
+})
+```
+
+- ローダーは `context.queryClient.query(...)` でプリフェッチし、ページがキャッシュからレンダリングされるようにします。
+- テストは `executeMutation` または `executeQuery` でオプションを呼び出します。テストのセットアップでは、実際のミドルウェアとバリデーターが呼び出しの経路に残ります。[テストを書く](/docs/testing/writing-tests) を参照してください。
 
 ## 関連ページ
 

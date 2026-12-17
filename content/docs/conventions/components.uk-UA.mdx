@@ -5,6 +5,37 @@ description: "Мінімум абстракцій, компоненти, що с
 
 Саме в компонентах найлегше наростають шари, яких ніхто не просив. Наведені нижче правила зберігають кожен екран зрозумілим з одного файлу: ви відкриваєте компонент і бачите дані, які він читає, текст, який він показує, і класи, які він застосовує.
 
+## Маршрути складають сторінки
+
+Файл маршруту визначає компонент `<Name>Page` або `<Name>Layout`, `NAMESPACE` або `NAMESPACES`, loader і `head`. Сторінка лише розміщує віджети; віджети розташовані в `src/presentation/components/custom/<feature>/`. Так виглядає макет (`src/routes/app.tsx`):
+
+```tsx title="src/routes/app.tsx"
+const AppLayout = (): JSX.Element => {
+  useWorkspacePreload(ROUTES.APP.INDEX)
+
+  return (
+    <SidebarProvider className="h-svh overflow-hidden">
+      <AppSidebar />
+      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+        <Background className="z-[-1]" glow={false} />
+        <ImpersonationBanner />
+        <AppHeader />
+        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+          <div className={WORKSPACE_CONTENT_CLASS}>
+            <EmailVerificationBanner />
+            <Outlet />
+          </div>
+          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
+        </div>
+        <AppBottomNavigation />
+      </SidebarInset>
+    </SidebarProvider>
+  )
+}
+```
+
+Замість вікна прокручується область вмісту, тому вона має `data-page-scroller`; див. Вона також має `data-scroll-restoration-id`, `WORKSPACE_SCROLL_RESTORATION_ID` з `src/presentation/theme/layout.ts`, який маршрутизатор указує в `scrollToTopSelectors`: посилання відкриває наступну сторінку з верху області вмісту, як це було б із вікном, а «Назад» відновлює за цим ідентифікатором позицію, на якій читач зупинився. [Смуги прокручування](/docs/ui/theme#scrollbars). Її класи походять із `src/presentation/theme/layout.ts`, який читають також макет адмінпанелі й скелетони обох макетів, тож адмінпанель і кабінет клієнта мають одну рамку.
+
 ## Мінімум абстракцій
 
 - **Один очевидний механізм на завдання.** Викликайте бібліотеку напряму: `toast.error(...)` із `sonner`, `hasPermission(...)` з `auth.access.ts`, `Button` із shadcn. Не додавайте фасад, фабрику, провайдер чи компонент-обгортку, які лише передають або перейменовують властивості.
@@ -56,7 +87,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 })}
 ```
 
-Вибір із двох варіантів — це два записи, другий із запереченням, як у `newsletter-form.tsx` вище. Ключі можуть бути обчисленими: `curriculum.tsx` пише `[COMPACT_COLUMNS]: compact`. Довгий рядок класів, який використовується у файлі більше одного разу, стає константою в цьому файлі, як-от `HEADING_CLASSNAME` у `src/presentation/components/custom/footer.tsx`. Рядки класів, спільні для кількох файлів, лежать у `src/presentation/theme/`, як-от `SECTION_CLASSES` у `layout.ts`, а стиль, спільний для кількох елементів одного виду, — це компонент із варіантами `cva`, як-от `CtaLink` і `ctaVariants` у `cta-link.tsx`. Елемент, який повторює довгий список, ніколи не має власного довгого рядка класів: елемент навколо списку стилізує всі пункти разом довільним варіантом, як це робить `ChangelogDays` у `changelog-links.tsx` з `[&_li>a[aria-label]]:`, бо рядок класів на кожному пункті повторюється в HTML ([Продуктивність](/docs/conventions/performance#a-long-list-styles-its-items-from-the-container)).
+Вибір із двох варіантів — це два записи, другий із запереченням, як у `newsletter-form.tsx` вище. Ключі можуть бути обчисленими: `curriculum.tsx` пише `[COMPACT_COLUMNS]: compact`. Довгий рядок класів, який використовується у файлі більше одного разу, стає константою в цьому файлі, як-от `HEADING_CLASSNAME` у `src/presentation/components/custom/footer.tsx`. Рядки класів, спільні для кількох файлів, лежать у `src/presentation/theme/`, як-от `SECTION_CLASSES` у `layout.ts`, а стиль, спільний для кількох елементів одного виду, — це компонент із варіантами `cva`, як-от `CtaLink` і `ctaVariants` у `cta-link.tsx`. Елемент, який повторює довгий список, ніколи не має власного довгого рядка класів: елемент навколо списку стилізує всі пункти разом довільним варіантом, як це робить `ChangelogDays` у `changelog-links.tsx` з `[&_li>a[aria-label]]:`, бо рядок класів на кожному пункті повторюється в HTML ([Продуктивність](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).
 
 `~/src/lib/cn` обов’язковий, це не питання вподобань. Це `createCn`, побудований з `src/presentation/theme/cn.config.ts` і таблиць, які `bun run generate:cn` записує в `.source/cn-tables.ts`. Конфігурація реєструє типографічні токени проєкту (`text-body`, `text-body-sm`, `text-label`, `text-spec`, `text-code`, `text-lead`, `text-title-lg`, `text-title`, `text-statement`, `text-price` і розміри `text-headline-*` та `text-display-*`) як розміри шрифту. Звичайний `cn` сприйняв би їх як кольори й відкинув би один із двох класів, які він вважає конфліктними: `cn("text-body-sm text-muted-foreground", { "text-foreground": true })` втратив би розмір шрифту. Використовуйте ці токени для типографіки замість сирих розмірів і кольори теми (`text-foreground`, `text-muted-foreground`, `bg-card`) замість фіксованих.
 
@@ -95,7 +126,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 `src/presentation/components/shadcn/` містить примітиви shadcn/ui стилю `aria-lyra`, указаного в `components.json`, побудовані на React Aria Components. Екрани імпортують їх напряму; жодного шару обгорток немає. Додавайте примітив через shadcn CLI і змінюйте файл примітива лише для виправлення самого примітива, як-от його поведінки фокусу чи доступності, але ніколи заради вигляду одного екрана. Властивості React Aria відрізняються від звичок DOM: `onPress`, `isDisabled`, `isOpen` з `onOpenChange`, `isSelected`. Повну таблицю та пояснення, як невикористані примітиви лишаються поза CSS, наведено на сторінці [Компоненти shadcn](/docs/ui/shadcn-components).
 
-Коли жоден примітив не має потрібної елементу керування форми, екран використовує сам компонент React Aria, а не написаний вручну елемент: кнопка відтворення в презентації курсу та `back-to-top.tsx` використовують `Button` з `react-aria-components`, а пропозиція регіональних цін у `pricing.tsx` використовує `CheckboxField` і `CheckboxButton`. Пропозиція стилізує своє поле за нативним станом `:checked` (`group-has-checked:`), а не за `data-selected`, бо Worker знімає позначку в попередньо відрендереному HTML для покупця, який від неї відмовився, ще до гідратації сторінки. Нативний `<button>` лишається тільки в `copy-button.tsx`, де Motion анімує ширину самої кнопки, коли змінюється її підпис, і в `mobile-menu.tsx`, чиї кнопка меню й кнопка закриття відкривають і закривають меню на телефоні через `popovertarget` із Popover API ще до того, як запустяться скрипти сторінки ([Продуктивність](/docs/conventions/performance#the-phone-menu-opens-without-a-script)). Обидві беруть вигляд із `buttonVariants` з `button.tsx` shadcn через `MENU_BUTTON_CLASS`, тож вони пасують до кнопок shadcn навколо. Окрім кнопки копіювання, нативний елемент керування дозволено лише там, де відвідувач може натиснути його, поки сторінка завантажується, тож він мусить працювати до гідратації, і його стилізують так само ([Продуктивність](/docs/conventions/performance#controls-work-before-the-page-hydrates)).
+Коли жоден примітив не має потрібної елементу керування форми, екран використовує сам компонент React Aria, а не написаний вручну елемент: кнопка відтворення в презентації курсу та `back-to-top.tsx` використовують `Button` з `react-aria-components`, а пропозиція регіональних цін у `pricing.tsx` використовує `CheckboxField` і `CheckboxButton`. Пропозиція стилізує своє поле за нативним станом `:checked` (`group-has-checked:`), а не за `data-selected`, бо Worker знімає позначку в попередньо відрендереному HTML для покупця, який від неї відмовився, ще до гідратації сторінки. Нативний `<button>` лишається тільки в `copy-button.tsx`, де Motion анімує ширину самої кнопки, коли змінюється її підпис, і в `mobile-menu.tsx`, чиї кнопка меню й кнопка закриття відкривають і закривають меню на телефоні через `popovertarget` із Popover API ще до того, як запустяться скрипти сторінки ([Продуктивність](/docs/conventions/performance/hydration#the-phone-menu-opens-without-a-script)). Обидві беруть вигляд із `buttonVariants` з `button.tsx` shadcn через `MENU_BUTTON_CLASS`, тож вони пасують до кнопок shadcn навколо. Окрім кнопки копіювання, нативний елемент керування дозволено лише там, де відвідувач може натиснути його, поки сторінка завантажується, тож він мусить працювати до гідратації, і його стилізують так само ([Продуктивність](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 
 ## Кільця фокусу
 
@@ -119,6 +150,5 @@ React Aria тримає поповер, меню, підказку чи діал
 
 ## Пов’язані сторінки
 
-- [Шаблони композиції](/docs/ui/composition-patterns)
 - [Форми та таблиці](/docs/conventions/forms-and-tables)
 - [Доступність](/docs/conventions/accessibility)

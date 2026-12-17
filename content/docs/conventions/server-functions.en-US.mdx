@@ -39,6 +39,14 @@ The chain is always in this order:
 
 The same file exports the options callers use: `<name>Mutation` built with `mutationOptions`, or a query built with `queryOptions` (see [Data fetching and caching](/docs/conventions/data-fetching)). Components, loaders and tests import those options, never the bare server function.
 
+## How a call travels
+
+- On the server (route loaders during SSR, other server code), calling `deleteCategory({ data })` runs the function directly.
+- In the browser, the build replaces the handler with an RPC stub. The call becomes an HTTP request to the server-function endpoint under `/_serverFn`, and the result or error is deserialized on return.
+- The Worker in `src/server.ts` skips the static-asset lookup and locale redirects for `/_serverFn` and `/api` paths.
+- Middleware runs first, then the validator, then the handler, so a missing session is rejected before the input is parsed.
+- `getCurrentLocale()` reads the locale from the request URL, and a server-function URL has none, so it returns the default locale there. Functions that return localized content take the locale as input, like `getCatalogue` in `src/modules/course/use-cases/get-catalogue.ts`.
+
 ## Middleware
 
 `authorized` and `withRateLimit` come from `src/integrations/better-auth/auth.middleware.ts`, and `withRequest` from `src/lib/with-request.ts`, so that code outside the auth feature, such as the GitHub star count, runs it too. `RATE_LIMITS` comes from `src/modules/rate-limit/rate-limit.constants.ts`.
@@ -89,16 +97,17 @@ An operation on the caller's own data reads the user from the session, never fro
 
 Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_core/constants/errors.ts`:
 
-| Code                | When                                                                       |
-| ------------------- | -------------------------------------------------------------------------- |
-| `NOT_FOUND`         | The row does not exist, including an update or delete that matched nothing |
-| `CONFLICT`          | A unique constraint failed                                                 |
-| `UNAUTHORIZED`      | No session (thrown by `authorized`)                                        |
-| `FORBIDDEN`         | Missing permission or access                                               |
-| `VALIDATION`        | Input failed its schema (mapped from `ZodError`)                           |
-| `TOO_MANY_REQUESTS` | A rate limit was hit                                                       |
-| `AUTH_API_ERROR`    | Better Auth rejected the call, with the error's message key                |
-| `INTERNAL_ERROR`    | Anything else; the cause is logged, never sent                             |
+| Code                  | When                                                                                                  |
+| --------------------- | ----------------------------------------------------------------------------------------------------- |
+| `NOT_FOUND`           | The row does not exist, including an update or delete that matched nothing                            |
+| `CONFLICT`            | A unique constraint failed                                                                            |
+| `UNAUTHORIZED`        | No session (thrown by `authorized`)                                                                   |
+| `FORBIDDEN`           | Missing permission or access                                                                          |
+| `VALIDATION`          | Input failed its schema (mapped from `ZodError`)                                                      |
+| `TOO_MANY_REQUESTS`   | A rate limit was hit                                                                                  |
+| `TWO_FACTOR_REQUIRED` | The call needs a permission and the account has no two-factor authentication (thrown by `authorized`) |
+| `AUTH_API_ERROR`      | Better Auth rejected the call, with the error's message key                                           |
+| `INTERNAL_ERROR`      | Anything else; the cause is logged, never sent                                                        |
 
 - A failure any feature can meet gets its code in `ERROR_CODES` and a message under `errors.codes` in every locale. The code is all the browser receives. A refusal that only one feature explains is part of its server function's result instead: `startCheckout` returns `{ alreadyActive: true }` for an account that already has an active licence, and the checkout button shows `buy.alreadyActive` from `pages.license`.
 - Detect a missing row from the result (`const [row] = await ... .returning(...)`, then `if (row === undefined)`), not with a second query.
@@ -114,6 +123,12 @@ Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_co
 - Send several statements in one round trip with `db.batch([...])`. D1 runs a batch as one transaction, which is how `moveCourse` renumbers every position at once and `getCourses` reads a page and its total together.
 - Resolve the display language on the server when the shape is localised: `getCourse` returns titles already passed through `localize(text, locale)`.
 
+## Server-only code
+
+- Modules that must never reach the browser start with `import "@tanstack/react-start/server-only"`: the D1 client, the Better Auth server, the Resend client and the rate limiter. Server functions may import them because their handlers are removed from the client bundle.
+- `createServerOnlyFn`, `createClientOnlyFn` and `createIsomorphicFn` mark helpers that run on one side only, or differently on each side (`getRequestSession`, the Better Auth client calls in the sign-in form, `getCurrentLocale`).
+- Secrets come from `env` in `cloudflare:workers` and are read only by server code: server-only modules, server function handlers and helpers that only they import. `scripts/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.
+
 ## Where server functions live
 
 | Server function                            | Lives in                                                                                          |
@@ -125,6 +140,26 @@ Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_co
 | Server-only, never called from the browser | A plain `async` function in a file marked `server-only`                                           |
 
 Components never import `db`, `env` from `cloudflare:workers` or a provider client. They call server functions through query and mutation options.
+
+## Calling a server function
+
+Components spread the exported options into `useQuery`, `useSuspenseQuery` or `useMutation`, translate errors with `useErrorMessage()` from `src/hooks/use-error-message.ts` and invalidate the module's query keys after a successful mutation:
+
+```tsx
+const deleteUser = useMutation({
+  ...deleteUserMutation,
+  onError: (error) => {
+    toast.error(errorMessage(error))
+  },
+  onSuccess: async () => {
+    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+    toast.success(t("feedback.deleteSuccess"))
+  },
+})
+```
+
+- Loaders prefetch with `context.queryClient.query(...)` so the page renders from the cache.
+- Tests call the options with `executeMutation` or `executeQuery`; the test setup keeps the real middleware and validator in the call. See [Writing tests](/docs/testing/writing-tests).
 
 ## Related pages
 

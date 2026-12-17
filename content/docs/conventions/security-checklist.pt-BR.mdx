@@ -1,0 +1,65 @@
+---
+title: "Checklist de segurança"
+description: "O que verificar antes de fazer merge de uma mudança que envolve rotas, funções de servidor, dados ou segredos."
+---
+
+Percorra a lista em toda mudança que adicione uma página, uma operação, um endpoint ou um segredo.
+
+## Acesso
+
+- [ ] Páginas privadas ficam sob um layout protegido: `requireAdmin` (`/admin`) ou `requireSignedIn` (`/app`) em `beforeLoad`, e uma página administrativa que precisa da sua própria declaração executa `requirePermission` com ela.
+- [ ] Toda função de servidor protegida tem `authorized(permission)` ou `authorized()`. O guard de rota não protege a chamada RPC.
+- [ ] Funções de servidor não precisam de um token CSRF próprio: `src/start.ts` recusa com `403` toda requisição a uma função de servidor que o navegador não marque como vinda desta origem (`Sec-Fetch-Site` ou, sem ele, `Origin` ou `Referer`), inclusive de um subdomínio vizinho. Uma rota fora das funções de servidor que um navegador chama com cookies confere a origem por conta própria, como fazem os endpoints do Better Auth.
+- [ ] Operações sobre os dados de quem chama pegam o usuário de `context.auth.user.id`, nunca da entrada.
+- [ ] Novas permissões estão em `APP_STATEMENTS` (`src/integrations/better-auth/auth.access.ts`) e são concedidas apenas aos papéis que precisam delas.
+- [ ] Os testes cobrem `UNAUTHORIZED` e `FORBIDDEN`.
+
+## Entrada
+
+- [ ] Toda função de servidor tem um `.validator` que analisa o schema Zod do módulo.
+- [ ] Handlers de API validam a query e o corpo antes de usá-los.
+- [ ] Destinos de redirecionamento são caminhos internos: `callbackPathSchema` em `auth.zod.ts` só aceita caminhos que começam com uma única `/` (não `//` nem `/\`). O parâmetro de busca `redirect` das páginas de autenticação, o cadastro e a troca de e-mail o usam. Ele também recusa um caractere de controle ou uma barra invertida em qualquer ponto do caminho, que um parser de URL descartaria ou leria como `/`.
+- [ ] As regras dos formulários também valem nos endpoints do Better Auth: adicione um schema a `INPUT_POLICY` em `auth.hooks.ts` para cada endpoint que defina senha, nome, e-mail, imagem ou papel.
+
+## Abuso
+
+- [ ] Operações que enviam e-mail, verificam um código ou consomem um token usam `withRateLimit` com um limite nomeado: `RATE_LIMITS.SENSITIVE`, `RATE_LIMITS.TOKEN` ou a constante do próprio módulo para uma operação com limite próprio, como `INVITATION_RATE_LIMIT`.
+- [ ] Todo e-mail que o site envia a um endereço a pedido, como um link de verificação, uma redefinição de senha, uma confirmação da newsletter ou um convite, passa antes pelo limite por destinatário de `rate-limit.limiter.ts`: no máximo <RepositoryFact name="recipientEmailsPerHour" /> de cada tipo por endereço por hora, contados sob um hash do endereço. Os formulários de reenvio e de redefinição leem a cota restante com `recipientAllowance` e dizem quando tentar de novo; qualquer outro envio verifica `withinRecipientRateLimit` e, acima do limite, dá a resposta normal sem enviar nada.
+- [ ] O limitador guarda os contadores no D1 por operação e IP do cliente (`cf-connecting-ip`) e rejeita a requisição quando o armazenamento está indisponível. Os endpoints próprios do Better Auth usam o mesmo armazenamento.
+- [ ] Os e-mails são enviados com uma chave de idempotência.
+
+## Erros
+
+- [ ] Falhas esperadas lançam `AppError` com um código de `ERROR_CODES`.
+- [ ] Nada mais chega ao cliente: toda função de servidor executa `withRequest`, que registra erros desconhecidos e os substitui por `INTERNAL_ERROR`.
+- [ ] Os componentes mostram erros com `useErrorMessage`, nunca com o `error.message` bruto.
+
+## Segredos e código exclusivo do servidor
+
+- [ ] Os segredos são lidos de `env` em `cloudflare:workers` apenas por código de servidor: módulos exclusivos do servidor, handlers de funções de servidor e helpers que só eles importam. `scripts/verify-build.ts` faz o build falhar quando um asset do cliente importa `cloudflare:workers`.
+- [ ] Nenhum valor privado tem o prefixo `VITE_`, que o exporia ao navegador.
+- [ ] Os dados de sessão enviados ao cliente vêm de `getCurrentSession`, que remove o token de sessão.
+
+## Sessões e cookies
+
+Estas configurações ficam em `auth.server.ts`; mantenha-as ao alterar a configuração:
+
+- [ ] `requireEmailVerification: true` e `revokeSessionsOnPasswordReset: true`.
+- [ ] `useSecureCookies` fora dos modos locais e `baseURL.allowedHosts` limitado aos hosts do ambiente.
+- [ ] `encryptOAuthTokens: true` e `verification.storeIdentifier: "hashed"`.
+- [ ] Login, logout e os guards, quando o usuário muda, removem toda query não marcada com `meta: { public: true }` e toda mutation, e nenhuma query pública lê a sessão.
+
+## Webhooks e saída
+
+- [ ] Os webhooks verificam a assinatura antes de processar o conteúdo; a Polar usa `POLAR_WEBHOOK_SECRET`.
+- [ ] Páginas privadas e que consomem tokens ficam fora da pré-renderização: <RepositoryFact name="requestRenderedRoutes" /> são excluídos.
+- [ ] Links com token que alteram ou removem algo só agem após uma ação explícita, nunca em um loader: as páginas de confirmação e de cancelamento da newsletter perguntam antes de agir, e um convite ou a exclusão de uma conta se confirma na própria página. O link de verificação do e-mail, que só confirma o endereço para o qual foi enviado, é resolvido quando a página carrega.
+- [ ] Os buckets R2 continuam privados, sem acesso público nem URL `r2.dev`; os arquivos de vídeo chegam ao navegador apenas por caminhos `/media/` assinados, e os pacotes de templates da CLI chegam à CLI apenas por URLs `/bundles/` assinadas.
+- [ ] As respostas mantêm os cabeçalhos de segurança: `src/server.ts` define `SECURITY_HEADERS`, e `HTTPS_SECURITY_HEADERS` sobre HTTPS, em toda resposta do Worker, e a regra `/*` de `_headers`, que o build grava a partir das mesmas constantes, dá os mesmos cabeçalhos aos arquivos servidos sem o Worker. Altere um cabeçalho só em `src/modules/_core/constants/api.ts`.
+- [ ] As páginas executam apenas os próprios scripts: nenhuma spec da suíte de navegador relata uma violação da Content Security Policy. Carregue um script de terceiros a partir do código do app, como `AffiliateReferral` carrega o pixel do Affonso, para que `'strict-dynamic'` permita que ele rode; um `<script>` escrito em uma página recebe o nonce da resposta, então adicione um apenas onde você mesmo executaria o código dele.
+
+## Páginas relacionadas
+
+- [Login e cadastro](/docs/features/authentication)
+- [Papéis e permissões](/docs/guides/roles-and-permissions)
+- [Funções de servidor](/docs/conventions/server-functions)

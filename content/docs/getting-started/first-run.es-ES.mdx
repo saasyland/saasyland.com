@@ -15,7 +15,7 @@ bun run build:test
 bun run start:test
 ```
 
-Abre <RepositoryFact name="localServerOrigin" /> e inicia sesión con una de las cuentas que precarga `e2e/data/accounts.ts`. Todas usan la contraseña <RepositoryFact name="testPassword" />. Los administradores llegan a `/admin` y los clientes a `/app`, y las cuentas con licencia y sus licencias vienen de `e2e/data/licenses.ts`. La licencia Complete da acceso a todas las lecciones de pago del curso de ejemplo.
+Abre <RepositoryFact name="localServerOrigin" /> e inicia sesión con una de las cuentas que precarga `e2e/data/accounts.ts`. Todas usan la contraseña <RepositoryFact name="testPassword" />. Los administradores llegan a `/admin` y los clientes a `/app`, y las cuentas con licencia, sus licencias y los pedidos pagados de esas licencias vienen de `e2e/data/licenses.ts`. La licencia Complete da acceso a todas las lecciones de pago del curso de ejemplo.
 
 <RepositoryTable columns={["Correo electrónico", "Rol", "Licencia"]} name="seededAccounts" />
 

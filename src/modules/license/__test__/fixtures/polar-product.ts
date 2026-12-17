@@ -6,6 +6,8 @@ import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { toMinorUnits } from "~/src/modules/_core/utils/currency"
 import { LICENSE_CHECKOUT_FIELD, LICENSE_TIER, type LicenseTier } from "~/src/modules/license/license.constants"
 
+import pricingMessages from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
+
 export const LICENSE_TEST_PRICES = {
   [LICENSE_TIER.AGENCY]: 899,
   [LICENSE_TIER.COMPLETE]: 399,
@@ -29,7 +31,7 @@ export const testRegionalPrice = (price: number, country: string): number => {
 
 export const licensePolarProduct = (tier: LicenseTier, id: string): PolarProduct => ({
   id,
-  name: tier,
+  name: pricingMessages.tiers[tier].name,
   price: { amount: toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE), currency: DEFAULT_CURRENCY_CODE },
   recurringInterval: null,
   requiredCheckboxes: [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT],

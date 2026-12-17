@@ -44,9 +44,9 @@ export const LICENSE_TEST_WORKER = [
     setup: async () => {
       const polar = await import("~/src/platform/testing/mocks/polar")
       const { POLAR_PRODUCT_IDS } = await import("~/src/modules/license/license.utils")
-      for (const { activation, key, polarLicenseKeyId, tier, user } of TEST_LICENSES) {
+      for (const { activation: { platform, ...activation }, key, polarLicenseKeyId, tier, user } of TEST_LICENSES) {
         polar.seedPolarLicenseKey({
-          activations: [activation],
+          activations: [{ ...activation, meta: { platform } }],
           externalCustomerId: user.id,
           key,
           licenseKeyId: polarLicenseKeyId,

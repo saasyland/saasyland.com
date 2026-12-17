@@ -15,13 +15,16 @@ export const TEST_LICENSED_ACCOUNT = {
 
 export const TEST_PURCHASE_CREATED_AT = "2025-01-01T09:00:00.000Z"
 
+const LICENSED_ORDER = { id: "ord_test-licensed", placedAt: TEST_PURCHASE_CREATED_AT } as const
+
 export const TEST_LICENSE = {
-  activation: { createdAt: "2025-01-01T12:00:00.000Z", id: "3f8e2a91-6c4d-4b7e-a2f5-9d1c8e7b6a40", label: "Development laptop" },
+  activation: { createdAt: "2025-01-01T12:00:00.000Z", id: "3f8e2a91-6c4d-4b7e-a2f5-9d1c8e7b6a40", label: "Development laptop", platform: PLATFORM.MACOS },
   id: "test-license",
   key: "SAASY-TEST-0000-0001",
+  order: LICENSED_ORDER,
   polarCustomerId: "cus_test-licensed",
   polarLicenseKeyId: "lk_test-licensed",
-  polarOrderId: "ord_test-licensed",
+  polarOrderId: LICENSED_ORDER.id,
   purchaseCreatedAt: TEST_PURCHASE_CREATED_AT,
   status: LICENSE_STATUS.ACTIVE,
   tier: LICENSE_TIER.CORE,
@@ -35,14 +38,17 @@ export const TEST_COURSE_LEARNER = {
   role: ROLE_CODES.CUSTOMER,
 } as const
 
+const LEARNER_ORDER = { id: "ord_test-learner", placedAt: TEST_PURCHASE_CREATED_AT } as const
+
 export const TEST_COURSE_LICENSE = {
   ...TEST_LICENSE,
   activation: { ...TEST_LICENSE.activation, id: "6a2d1f80-9b3c-4e5f-8a7b-1c2d3e4f5a60" },
   id: "test-course-license",
   key: "SAASY-TEST-0000-0002",
+  order: LEARNER_ORDER,
   polarCustomerId: "cus_test-learner",
   polarLicenseKeyId: "lk_test-learner",
-  polarOrderId: "ord_test-learner",
+  polarOrderId: LEARNER_ORDER.id,
   tier: LICENSE_TIER.COMPLETE,
   user: TEST_COURSE_LEARNER,
 } as const
@@ -68,7 +74,7 @@ export const TEST_CLI_LICENSES = Array.from({ length: PARALLEL_WORKERS }, (_, pa
 
 export const TEST_LICENSES = [TEST_LICENSE, TEST_COURSE_LICENSE, ...TEST_CLI_LICENSES]
 
-const MACHINES_ORDER_PLACED_AT = "2025-11-01T09:00:00.000Z"
+const MACHINES_ORDER = { id: "ord_test-machines", placedAt: "2025-11-01T09:00:00.000Z" } as const
 
 export const TEST_MACHINES_LICENSE = {
   activations: [
@@ -78,11 +84,11 @@ export const TEST_MACHINES_LICENSE = {
   id: "test-machines-license",
   key: "SAASY-TEST-MACHINES",
   lessonOpenedAt: "2025-11-02T10:00:00.000Z",
-  order: { id: "ord_test-machines", placedAt: MACHINES_ORDER_PLACED_AT },
+  order: MACHINES_ORDER,
   polarCustomerId: "cus_test-machines",
   polarLicenseKeyId: "lk_test-machines",
-  polarOrderId: "ord_test-machines",
-  purchaseCreatedAt: MACHINES_ORDER_PLACED_AT,
+  polarOrderId: MACHINES_ORDER.id,
+  purchaseCreatedAt: MACHINES_ORDER.placedAt,
   status: LICENSE_STATUS.ACTIVE,
   tier: LICENSE_TIER.COMPLETE,
   user: { email: "machines@example.test", id: "test-machines", name: "Test Machines Licensee", role: ROLE_CODES.CUSTOMER },

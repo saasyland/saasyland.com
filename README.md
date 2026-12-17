@@ -16,7 +16,7 @@ Sign-in, Polar checkout and licence keys, an admin console, a customer workspace
 
 The landing page in December 2026. [View the full page](.github/assets/landing-page.jpg).
 
-![A walk through the customer workspace: the overview with the licence and the first steps, the licence key with the CLI commands and the activated machine, and the security settings](.github/assets/workspace-tour.webp)
+![A walk through the customer workspace: the overview with the licence, the quick start and the paid order, the licence key with the CLI commands and the activated machine, and the security settings](.github/assets/workspace-tour.webp)
 
 The customer workspace in December 2026, signed in as a test customer with a Complete licence. [More screenshots](#customer-workspace).
 
@@ -68,11 +68,11 @@ Where a customer copies the licence key and the CLI commands, finds orders and i
 
 **Overview,** `/app`
 
-![The workspace overview of a customer with a Complete licence](.github/assets/workspace-overview.webp)
+![The workspace overview of a customer with a Complete licence, its quick start and its paid order](.github/assets/workspace-overview.webp)
 
 **Licence,** `/app/license`
 
-![The licence page with the key, its machine limit and the CLI commands to copy](.github/assets/workspace-license.webp)
+![The licence page with the key, its machine limit and the activated machine](.github/assets/workspace-license.webp)
 
 **Billing,** `/app/billing`
 
@@ -80,7 +80,7 @@ Where a customer copies the licence key and the CLI commands, finds orders and i
 
 **Settings,** `/app/settings`
 
-![The settings page with the time zone, the email address and the security settings](.github/assets/workspace-settings.webp)
+![The settings page with its sections and the account's name and email address](.github/assets/workspace-settings.webp)
 
 </details>
 

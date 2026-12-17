@@ -235,6 +235,7 @@ describe("useVideoUpload when a part fails", () => {
       if (form.get(PART_FIELDS.PART_NUMBER) === String(FIRST_PART)) {
         return firstPart.promise
       }
+
       return Promise.reject(new Error(ERROR_CODES.INTERNAL_ERROR))
     })
     const { result } = renderUpload()

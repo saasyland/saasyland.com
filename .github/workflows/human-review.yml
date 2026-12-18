@@ -11,12 +11,14 @@ concurrency:
 
 permissions:
   contents: read
-  pull-requests: read
 
 jobs:
   label:
     name: Human review label
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
     timeout-minutes: 10
     steps:
       - name: Pass a merge group, which the queue fills only with pull requests that passed this check
@@ -44,8 +46,11 @@ jobs:
           --jq '.[] | .filename, (.previous_filename // empty)'
           > "$RUNNER_TEMP/changed-files.txt"
 
-      - name: Require a person's label on a change to a path under human review
+      - name: Require a person's label on a change to a path under human review, and remove it when new commits arrive
         if: github.event_name == 'pull_request_target'
         env:
+          ACTION: ${{ github.event.action }}
+          GH_TOKEN: ${{ github.token }}
           LABELS: ${{ toJSON(github.event.pull_request.labels.*.name) }}
+          PULL_REQUEST: ${{ github.event.pull_request.number }}
         run: bun src/platform/ci/verify-human-review.ts "$RUNNER_TEMP/changed-files.txt"

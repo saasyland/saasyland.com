@@ -1,0 +1,1 @@
+- Changed: `cloudflare.config.ts` builds each mode's Worker from one record of what differs per mode, instead of four copies in a `switch`, and every D1 name now comes from the site's domain. The preview and production Workers are unchanged; the local development and test databases are now labelled `saasyland_com_development` and `saasyland_com_test`, and keep their data.

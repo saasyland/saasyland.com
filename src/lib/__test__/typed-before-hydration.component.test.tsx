@@ -1,4 +1,4 @@
-import { type JSX, type RefObject, StrictMode, createRef, useState } from "react"
+import { type JSX, type RefObject, StrictMode, createRef, useLayoutEffect, useState } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 
@@ -70,7 +70,13 @@ const NoteField = ({ onBlur, onChange }: Handlers): JSX.Element => {
   )
 }
 
-const EmailForm = (): JSX.Element => {
+const CommittedValue = ({ onCommit }: { readonly onCommit: (value: string) => void }): undefined => {
+  useLayoutEffect(() => {
+    onCommit(screen.getByRole<HTMLInputElement>("textbox", { name: "Email" }).value)
+  }, [onCommit])
+}
+
+const EmailForm = ({ onCommit }: { readonly onCommit: (value: string) => void }): JSX.Element => {
   const form = useForm({
     defaultValues: { email: "" },
     listeners: { onBlur: validateOnBlur },
@@ -89,6 +95,7 @@ const EmailForm = (): JSX.Element => {
             }}
             value={field.state.value}
           />
+          <CommittedValue onCommit={onCommit} />
           <output aria-label="Form value">{field.state.value}</output>
           {isFieldInvalid(field) && <p role="alert">{INVALID_EMAIL}</p>}
         </>
@@ -189,13 +196,25 @@ it("reports nothing for a field nobody typed in before the page hydrated", () =>
 })
 
 it("puts an email typed before the page hydrated into the form's state and validates the field the visitor left", () => {
-  const container = prerender(<EmailForm />)
+  const committed = vi.fn<(value: string) => void>()
+  const container = prerender(<EmailForm onCommit={committed} />)
   const field = screen.getByRole("textbox", { name: "Email" })
   Reflect.set(field, "value", "ada")
 
-  hydrate({ container, element: <EmailForm /> })
+  hydrate({ container, element: <EmailForm onCommit={committed} /> })
 
   expect(field).toHaveValue("ada")
   expect(screen.getByRole("status", { name: "Form value" })).toHaveTextContent("ada")
   expect(screen.getByRole("alert")).toHaveTextContent(INVALID_EMAIL)
+})
+
+it("leaves an email typed before the page hydrated in the field while React commits, so a key pressed before the form takes it adds to it", () => {
+  const committed = vi.fn<(value: string) => void>()
+  const container = prerender(<EmailForm onCommit={committed} />)
+  Reflect.set(screen.getByRole("textbox", { name: "Email" }), "value", "ad")
+
+  hydrate({ container, element: <EmailForm onCommit={committed} /> })
+
+  expect(committed).toHaveBeenNthCalledWith(1, "ad")
+  expect(screen.getByRole("status", { name: "Form value" })).toHaveTextContent("ad")
 })

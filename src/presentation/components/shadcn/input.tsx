@@ -1,13 +1,13 @@
-import { type ComponentProps, useMemo } from "react"
+import type { ComponentProps } from "react"
 
-import { mergeRefs } from "react-aria"
 import { Input as InputPrimitive, composeRenderProps } from "react-aria-components"
 
+import { useValueTypedBeforeHydration } from "~/src/hooks/use-value-typed-before-hydration"
+
 import { cn } from "~/src/lib/cn"
-import { keepValueTypedBeforeHydration } from "~/src/lib/typed-before-hydration"
 
 const Input = ({ className, ref, type, ...props }: ComponentProps<typeof InputPrimitive>) => {
-  const inputRef = useMemo(() => mergeRefs<HTMLInputElement>(ref, keepValueTypedBeforeHydration), [ref])
+  const inputRef = useValueTypedBeforeHydration(ref)
 
   return (
     <InputPrimitive

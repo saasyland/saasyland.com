@@ -1,13 +1,13 @@
-import { type ComponentProps, useMemo } from "react"
+import type { ComponentProps } from "react"
 
-import { mergeRefs } from "react-aria"
 import { TextArea as TextareaPrimitive, composeRenderProps } from "react-aria-components"
 
+import { useValueTypedBeforeHydration } from "~/src/hooks/use-value-typed-before-hydration"
+
 import { cn } from "~/src/lib/cn"
-import { keepValueTypedBeforeHydration } from "~/src/lib/typed-before-hydration"
 
 const Textarea = ({ className, ref, ...props }: Readonly<ComponentProps<typeof TextareaPrimitive>>) => {
-  const textareaRef = useMemo(() => mergeRefs<HTMLTextAreaElement>(ref, keepValueTypedBeforeHydration), [ref])
+  const textareaRef = useValueTypedBeforeHydration(ref)
 
   return (
     <TextareaPrimitive

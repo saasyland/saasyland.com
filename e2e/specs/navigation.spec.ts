@@ -46,6 +46,11 @@ const DOCS_FRAME = "#nd-docs-layout"
 const SIDEBAR_WIDTH = "--container-docs-sidebar"
 const SIDEBAR_PLACEHOLDER = "data-sidebar-placeholder"
 const SIDEBAR_TRACK = 1
+const SIDEBAR_OPENING = 'id="nd-sidebar"'
+const SELECT_TRIGGER = 'data-slot="select-trigger"'
+const BUTTON_END = "</button>"
+const SIDEBAR_FOOTER_CONTROLS = 2
+const SIDEBAR_CONTROLS = '#nd-sidebar :is([data-slot="select-trigger"], [data-slot="skeleton"])'
 const TABLE_OF_CONTENTS_ID = "nd-toc"
 const RENDER_BLOCKING_EXPECT = 'link[rel="expect"][blocking="render"]'
 const PIXEL_TOLERANCE = 1
@@ -124,6 +129,19 @@ const articleBox = async ({ page, path, served }: { readonly page: Page; readonl
 const sidebarColumn = async ({ page, path, served }: { readonly page: Page; readonly path: string; readonly served: (html: string) => string }): Promise<string | undefined> => {
   await openServed({ page, path, served })
   return page.locator(DOCS_FRAME).evaluate((frame, track) => getComputedStyle(frame).gridTemplateColumns.split(" ").at(track), SIDEBAR_TRACK)
+}
+
+const throughFirstSidebarControl = (html: string): string => {
+  const trigger = html.indexOf(SELECT_TRIGGER, html.indexOf(SIDEBAR_OPENING))
+
+  return html.slice(0, html.indexOf(BUTTON_END, trigger) + BUTTON_END.length)
+}
+
+const sidebarControls = async ({ page, path, served }: { readonly page: Page; readonly path: string; readonly served: (html: string) => string }) => {
+  await openServed({ page, path, served })
+  const controls = page.locator(SIDEBAR_CONTROLS)
+
+  return { count: await controls.count(), first: await controls.first().boundingBox() }
 }
 
 const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
@@ -523,6 +541,19 @@ test.describe("one site header", () => {
       await expect(page.locator(`[${SIDEBAR_PLACEHOLDER}]`)).toHaveCount(0)
 
       expect(beforeSidebar, `at ${String(viewport.width)} px`).toBe(`${String(await tokenWidth({ page, token: SIDEBAR_WIDTH }))}px`)
+    }
+  })
+
+  test("the docs sidebar's footer keeps its first control in place while the second, which follows it in the document, is still on its way", async ({ page }) => {
+    for (const viewport of FRAME_VIEWPORTS) {
+      await page.setViewportSize(viewport)
+      const whole = await sidebarControls({ page, path: DOCS_PAGE, served: (html) => html })
+      const beforeSecondControl = await sidebarControls({ page, path: DOCS_PAGE, served: throughFirstSidebarControl })
+      const label = `at ${String(viewport.width)} px`
+
+      expect(whole.count, label).toBe(SIDEBAR_FOOTER_CONTROLS)
+      expect(beforeSecondControl.count, label).toBe(SIDEBAR_FOOTER_CONTROLS - 1)
+      expect(beforeSecondControl.first, label).toEqual(whole.first)
     }
   })
 })

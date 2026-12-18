@@ -28,6 +28,10 @@ Sur cette machine, Lighthouse n’a jamais dessiné l’en-tête à moitié anal
 
 `navigation.spec.ts` vérifie que la page d’accueil, le blog et la documentation portent le lien et que leur bannière a cet id, que la page de connexion ne porte aucun lien de ce type, et que rien ne bouge dans l’en-tête ni dans l’article pendant le chargement d’une page de la documentation.
 
+## Le pied de la barre latérale de la documentation garde sa hauteur pendant le chargement [#the-docs-sidebar-footer-keeps-its-height-while-it-loads]
+
+La barre latérale de la documentation se termine par `LocaleSelect` et `ThemeSwitch` dans son pied, en bas de la barre, si bien que le pied grandit vers le haut. Quand Chromium dessinait une image après le champ de langue et avant le champ du thème, l’image suivante remontait le champ de langue de la hauteur du champ du thème, et le test de décalage de mise en page de `locale-suggestion.spec.ts` sur une page de la documentation échouait de temps en temps en CI. `_site.docs.tsx` dispose le pied en une grille de deux lignes de la hauteur des champs, `grid-rows-[repeat(2,--spacing(9))]`, si bien que le pied a toute sa hauteur dès que sa balise ouvrante est analysée. `navigation.spec.ts` sert une page de la documentation coupée après le champ de langue et vérifie que le champ se trouve au même endroit que sur la page entière.
+
 ## Les contrôles fonctionnent avant l’hydratation de la page [#controls-work-before-the-page-hydrates]
 
 Une page prérendue affiche ses contrôles bien avant que ses scripts ne s’exécutent. Sur saasyland.com, avec la 4G lente de Lighthouse et le processeur ralenti quatre fois, la page d’accueil affichait son bouton de menu 1,3 s après le début de la navigation et l’hydratait 6,3 s après. Un contrôle dont le comportement vit dans React ne fait rien entre les deux, et l’appui est perdu : avant la modification décrite dans la section suivante, 8 appuis sur 8 dans cet intervalle n’ouvraient rien.

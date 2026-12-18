@@ -28,6 +28,10 @@ Nesta máquina o Lighthouse nunca desenhou o cabeçalho analisado pela metade, e
 
 `navigation.spec.ts` verifica que a página inicial, o blog e a documentação têm o link e que o banner deles tem esse id, que a página de login não tem esse link e que nada no cabeçalho nem no artigo se move enquanto uma página da documentação carrega.
 
+## O rodapé da barra lateral da documentação mantém a altura enquanto carrega [#the-docs-sidebar-footer-keeps-its-height-while-it-loads]
+
+A barra lateral da documentação termina com `LocaleSelect` e `ThemeSwitch` no rodapé, na parte de baixo, então o rodapé cresce para cima. Quando o Chromium desenhava um quadro depois do campo de idioma e antes do campo de tema, o quadro seguinte subia o campo de idioma na altura do campo de tema, e o teste de deslocamento de layout de `locale-suggestion.spec.ts` numa página da documentação falhava de vez em quando no CI. `_site.docs.tsx` monta o rodapé como uma grade de duas linhas da altura dos campos, `grid-rows-[repeat(2,--spacing(9))]`, então o rodapé tem a altura inteira assim que a tag de abertura dele é analisada. `navigation.spec.ts` serve uma página da documentação cortada depois do campo de idioma e verifica que o campo fica onde fica na página inteira.
+
 ## Os controles funcionam antes de a página hidratar [#controls-work-before-the-page-hydrates]
 
 Uma página pré-renderizada mostra os controles muito antes de os scripts dela rodarem. No saasyland.com, com o 4G lento do Lighthouse e a CPU quatro vezes mais lenta, a landing page mostrava o botão do menu 1,3 s depois do início da navegação e o hidratava 6,3 s depois. Um controle cujo comportamento fica no React não faz nada nesse intervalo, e o toque se perde: antes da mudança descrita na próxima seção, 8 de 8 toques nesse intervalo não abriam nada.

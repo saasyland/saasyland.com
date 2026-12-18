@@ -61,40 +61,9 @@ Les catalogues vivent ici parce que le socle repose sur eux : `countryCodeField
 
 ## Erreurs
 
-Il existe une seule classe d’erreur et une seule liste de codes :
-
-```ts
-export const ERROR_CODES = {
-  AUTH_API_ERROR: "AUTH_API_ERROR",
-  CONFLICT: "CONFLICT",
-  FORBIDDEN: "FORBIDDEN",
-  INTERNAL_ERROR: "INTERNAL_ERROR",
-  NOT_FOUND: "NOT_FOUND",
-  TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
-  UNAUTHORIZED: "UNAUTHORIZED",
-  VALIDATION: "VALIDATION",
-} as const
-
-export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
-```
-
-```ts
-import type { ErrorCode } from "~/src/modules/_core/constants/errors"
-
-export class AppError extends Error {
-  readonly code: ErrorCode
-
-  constructor(code: ErrorCode, message: string = code) {
-    super(message)
-    this.name = "AppError"
-    this.code = code
-  }
-}
-```
-
-Les fonctions serveur lèvent des `AppError`. Le middleware `withRequest` (`src/lib/with-request.ts`) normalise tout le reste : les erreurs Zod deviennent `VALIDATION`, et les erreurs inconnues sont journalisées puis deviennent `INTERNAL_ERROR`. Avant lui, `authorized` et `withRateLimit` transforment les erreurs de l’API Better Auth en `AUTH_API_ERROR` avec la clé d’erreur Better Auth comme message, que `withRequest` conserve. Dans le navigateur, `useErrorMessage()` de `src/hooks/use-error-message.ts` fait correspondre le message aux traductions `auth.errors.*` ou `errors.codes.*`.
+`ERROR_CODES` dans `constants/errors.ts` est la seule liste de codes, et `AppError` dans `utils/errors.ts` la seule classe d’erreur, qui prend un code et un message qui vaut le code par défaut. [Fonctions serveur et erreurs](/docs/conventions/server-functions#errors) indique quand chaque code est levé, comment `withRequest` convertit toute autre erreur en l’un d’eux et comment le navigateur le traduit.
 
 ## Pages associées
 
-- [Fonctions serveur et cas d’usage](/docs/architecture/modules-and-use-cases)
+- [Modules et cas d’usage](/docs/architecture/modules-and-use-cases)
 - [Sécurité et durcissement](/docs/features/security)

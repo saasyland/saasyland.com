@@ -94,7 +94,7 @@ export const ROLES = {
 
 Une opération sur les propres données de l’appelant lit l’utilisateur dans la session, jamais dans l’entrée. `save-lesson-progress.ts` écrit `userId: context.auth.user.id`, et `get-current-license.ts` lit `getLicense(context.auth.user.id)`. Une entrée qui transporte un identifiant d’utilisateur relève d’une opération d’administration et vérifie une permission.
 
-## Erreurs
+## Erreurs [#errors]
 
 Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans `src/modules/_core/constants/errors.ts` :
 

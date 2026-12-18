@@ -6,18 +6,16 @@ metaTitle: "Caching and SSR: query cache, prerender, KV"
 
 ## Query cache
 
-`getRouter` creates a new `QueryClient` for every request, so no data leaks between users on the server. Defaults:
+`getRouter` creates a new `QueryClient` for every request, so no data leaks between users on the server. `setupRouterSsrQueryIntegration` serializes the server cache into the HTML and hydrates it in the browser. Defaults:
 
-| Setting                          | Value                                                                                                                                                                            |
-| -------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Query `staleTime`                | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                                                    |
-| Query `gcTime`                   | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                                                       |
-| Router `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                                            |
-| Preloading                       | On intent, and the [header's pages](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click) once a page is idle, for a crawler only after an interaction |
+| Setting                          | Value                                                                                                                                                                                           |
+| -------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Query `staleTime`                | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                                                                   |
+| Query `gcTime`                   | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                                                                      |
+| Router `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                                                           |
+| Preloading                       | On intent, and the [header's pages](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click) after the visitor's first interaction, once the page has loaded and is idle |
 
-TanStack Query alone decides what is fresh. `defaultPreloadStaleTime` is <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, as TanStack Router's guide to using it with TanStack Query asks, and `defaultStaleTime` keeps the router's default, so the router runs a route's loaders on every preload and navigation, and the loaders read the query cache, which fetches only what is missing or stale.
-
-Loaders fill the cache with `queryClient.query({ ...options, staleTime: "static" })` and components read the same keys with `useSuspenseQuery`. Course pages and the admin course editor are the exception: their queries keep `staleTime: COURSE_STALE_MS` (<RepositoryFact name="courseStaleMinutes" unit="minute" />), because `invalidateQueries` never refetches a `static` query, and finishing a lesson or saving a change in the editor has to refresh the curriculum. `setupRouterSsrQueryIntegration` serializes the server cache into the HTML and hydrates it in the browser.
+[Data fetching and caching](/docs/conventions/data-fetching) gives the rules behind these defaults: why TanStack Query alone decides what is fresh, how loaders fill the cache that components read, and why the course pages keep their own `staleTime`.
 
 - **Translation messages** are cached per locale and namespace with an infinite `staleTime` and `gcTime`.
 - **The session query** (`getCurrentSessionQuery`) has a `staleTime` of <RepositoryFact name="sessionStaleTimeMinutes" unit="minute" />. Route guards let a navigation through on the cached session while it is fresh and fetch it again once it is stale. A server function that answers `UNAUTHORIZED` or `FORBIDDEN` makes `recheckRefusedSession` in `auth.routes.ts` check the session again, and the guards run again when it changed. When the signed-in user changes, the guards remove every query that is not marked `meta: { public: true }`. Public queries, such as the translations and the star count a prerendered page was rendered with, stay cached. See [Public queries](/docs/conventions/data-fetching#public-queries).
@@ -35,7 +33,7 @@ Prerendering runs on a Worker build that contains every page. The deployed Worke
 
 - **KV (`CACHE`)** stores the GitHub star count for `src/integrations/github/github.stars.ts`, the Polar price snapshot that every page's prices are written from and the blog editor's GitHub App token ([Cloudflare KV](/docs/integrations/cloudflare-kv)). A Cron Trigger refreshes the star count every <RepositoryFact name="starCountRefreshHours" unit="hour" />, so a request only reads it.
 - **D1 (`DB`)** stores sessions and rate-limit counters. Writes check the session against D1 on every call; only a `GET` read accepts Better Auth's signed cookie cache, at most <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> old. Session checks are memoized for the rest of the request ([Security and hardening](/docs/features/security)).
-- **The Workers cache** keeps the video files that `serveMedia` reads from R2 under `/media/_/<videoId>/<file>`, without the signature, so the viewers at one edge location share a single cached copy. See [Cloudflare R2](/docs/integrations/cloudflare-r2). `serveCover` keeps the course covers in a Workers cache of its own, `covers`, under their public path, and sends them with `public, max-age=31536000, immutable`, since every new cover gets a new id.
+- **The Workers cache** keeps the video files that `serveMedia` reads from R2 under `/media/_/<videoId>/<file>`, without the signature, so the viewers at one edge location share a single cached copy. See [Cloudflare R2](/docs/integrations/cloudflare-r2). `serveCover` keeps the course covers in a Workers cache of its own, `covers`, under their public path, and sends them with `IMMUTABLE_CACHE_CONTROL` (<RepositoryFact name="assetCacheDays" unit="day" />), since every new cover gets a new id.
 - Server functions never make a permission decision from cached data.
 
 ## Related pages

@@ -94,7 +94,7 @@ export const ROLES = {
 
 Eine Operation auf den eigenen Daten des Aufrufers liest den Nutzer aus der Session, niemals aus der Eingabe. `save-lesson-progress.ts` schreibt `userId: context.auth.user.id`, und `get-current-license.ts` liest `getLicense(context.auth.user.id)`. Eine Eingabe, die eine Nutzer-ID enthält, ist eine Admin-Operation und prüft eine Berechtigung.
 
-## Fehler
+## Fehler [#errors]
 
 Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_core/constants/errors.ts`:
 

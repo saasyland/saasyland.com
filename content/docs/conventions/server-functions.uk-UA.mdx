@@ -94,7 +94,7 @@ export const ROLES = {
 
 Операція з власними даними того, хто викликає, бере користувача із сесії, а не з вхідних даних. `save-lesson-progress.ts` записує `userId: context.auth.user.id`, а `get-current-license.ts` читає `getLicense(context.auth.user.id)`. Вхідні дані з ідентифікатором користувача означають адміністративну операцію, яка перевіряє дозвіл.
 
-## Помилки
+## Помилки [#errors]
 
 Серверний код викидає `AppError` з кодом з `ERROR_CODES` у `src/modules/_core/constants/errors.ts`:
 

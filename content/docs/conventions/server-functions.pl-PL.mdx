@@ -93,7 +93,7 @@ export const ROLES = {
 
 Operacja na własnych danych wywołującego odczytuje użytkownika z sesji, nigdy z danych wejściowych. `save-lesson-progress.ts` zapisuje `userId: context.auth.user.id`, a `get-current-license.ts` odczytuje `getLicense(context.auth.user.id)`. Dane wejściowe zawierające ID użytkownika oznaczają operację administracyjną, która sprawdza uprawnienie.
 
-## Błędy
+## Błędy [#errors]
 
 Kod serwerowy rzuca `AppError` z kodem z `ERROR_CODES` w `src/modules/_core/constants/errors.ts`:
 

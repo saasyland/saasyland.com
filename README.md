@@ -658,6 +658,7 @@ src/
   routes.ts                      ROUTES: every path and the paths kept out of prerendering, with no import so every runtime loads it
   router.tsx                     Per-request QueryClient and SSR integration
   server.ts                      Cloudflare Worker entry: runs the request handlers, document rewrites and Cron tasks, the locale middleware, and the security headers
+  start.ts                       TanStack Start instance: same-origin check for server functions
   integrations/{vendor}/         Everything about one vendor: configuration, constants, utils and adapters ({prefix}.{concern}.ts, e.g. auth.server.ts)
   modules/{table}/               One folder per database table: schema, zod, constants, types, use-cases/*.ts
   modules/_core/                 Error codes, HTTP constants, units, catalogues, Zod fields and use-case inputs: values in constants/, functions in utils/
@@ -677,6 +678,7 @@ src/
   platform/                      Hosts per build mode, local servers, static files, Worker bindings and build output, Worker build and dev server plugins, lint plugins, exceptions and Sonar rules in lint/, the programs scripts start, deployment checks and missing-file recovery
     worker/                      The Worker's request handlers, document rewrites and Cron tasks, which server.ts runs
     testing/                     Test Worker, mocks, RPC helpers, and render helpers
+  types/                         Router, virtual module and import.meta.env declarations
 ```
 
 Application documentation lives in [`content/docs/`](content/docs), including the [architecture guides](content/docs/architecture) and the [conventions](content/docs/conventions/index.en-US.mdx), the coding standard every change follows. Coding agents start from [`AGENTS.md`](AGENTS.md).

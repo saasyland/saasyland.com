@@ -14,12 +14,15 @@ messages/<locale>/<namespace>.json   One file per translation namespace
 e2e/                                 Playwright specs, page objects, fixtures
 scripts/                             Programs (checks, generators, build, deploy, seed, video, Git hooks), each imported only by its own test
 public/                              Fonts and other static files
+remotion/                            The landing videos, a project with its own packages
 src/
 ├── routes/                          Flat TanStack file routes
 │   └── api/                         HTTP handlers
 ├── routes.ts                        ROUTES: every path and the unlisted ones, with no import
+├── routeTree.gen.ts                 Route tree that the router plugin writes
 ├── router.tsx                       Router, QueryClient, locale rewrite
 ├── server.ts                        Worker entry
+├── start.ts                         TanStack Start instance: same-origin check for server functions
 ├── modules/
 │   ├── _core/
 │   │   ├── constants/               Hand-written values and their types, one file per topic
@@ -36,6 +39,7 @@ src/
 ├── presentation/
 │   ├── components/
 │   │   ├── shadcn/                  Generated primitives
+│   │   │   └── _lib/                buttonVariants, outside the component file
 │   │   └── custom/
 │   │       ├── footer.tsx           Shared components, flat
 │   │       ├── data-grid.tsx
@@ -76,7 +80,7 @@ src/
 - **Gemeinsame Komponenten liegen flach.** Eine Komponente, die an mehreren Stellen der Website genutzt wird, ist eine einzelne Datei direkt in `presentation/components/custom`.
 - **Ein Ordner pro Teil der Website.** Komponenten, die nur ein Teil der Website nutzt, liegen in `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` oder `settings/`, das die Bereiche und Zeilen der Einstellungen enthält, die sich `/app/settings` und `/admin/settings` teilen. Admin-Seiten bekommen einen eigenen Ordner, etwa `admin/users/`. Die Landingpage ist aufgeteilt in `sections/` (eine Datei pro Seitenabschnitt) und `components/` (Bausteine, die sich die Abschnitte teilen).
 - **Ein Widget, Dialog, Formular oder Spaltensatz pro Datei.** Teile eine Komponente nicht in einen Wrapper und eine `-content`-Datei auf.
-- **Keine verschachtelten Hilfsordner.** Komponentenordner enthalten nie Unterordner wie `components/`, `constants/`, `hooks/`, `lib/` oder `types/`, und neben einer Komponente liegt keine `.ts`-Hilfsdatei. Eine Konstante, die nur eine Komponente nutzt, bleibt in deren Datei.
+- **Keine verschachtelten Hilfsordner.** Komponentenordner enthalten nie Unterordner wie `components/`, `constants/`, `hooks/`, `lib/` oder `types/`, und neben einer Komponente liegt keine `.ts`-Hilfsdatei. Eine Konstante, die nur eine Komponente nutzt, bleibt in deren Datei. Die eine Ausnahme ist `landing-page/components/` mit den Teilen, die seine Abschnitte teilen.
 - **Werte und Funktionen liegen getrennt.** Eine handgeschriebene Konstante gehört in eine Konstantendatei (`<table>.constants.ts`, `<vendor>.constants.ts` oder `src/modules/_core/constants/`), eine Funktion in die passende `utils`-Datei oder nach `src/lib`, das keine Konstante exportiert. Alles zu einem Anbieter liegt in seinem Ordner unter `src/integrations`; siehe [Dateien und Benennung](/docs/conventions/files-and-naming).
 - **Programme gehören nach `scripts/`, Lint-Konfiguration nach `src/platform/lint/`.** `scripts/` enthält nur, was `package.json`, die Git-Hooks und die Workflows ausführen. Kein Programm importiert ein anderes, und nur der eigene Test eines Programms, `<program>.test.ts`, importiert es, was `src/__test__/scripts-imports.test.ts` prüft; Code, den Programme gemeinsam nutzen, liegt in `src/platform/`. `src/platform/lint/` enthält die oxlint-Plugins, die Lint-Ausnahmen und die Sonar-Regeln, die `vite.config.ts` lädt.
 - **Cloudflare-Code liegt in zwei Ordnern.** `src/platform/` ist, wie die App auf dem Worker läuft: seine Bindings, die Build-Ausgabe, das Deployment und die lokalen und Dev-Server. `src/integrations/cloudflare/` enthält die Cloudflare-Produkte, die die App als Funktionen nutzt, heute Analytics Engine.
@@ -85,7 +89,7 @@ src/
 - **Jedes Menü gehört nach `src/data/navigation.ts`.** Die Menüs stehen dort als ausgeschriebene Listen, und die Datei importiert nur `lucide-react`, `~/src/routes` und `~/src/data/navigation.constants`, weil das Remotion-Projekt das Admin-Menü liest, wenn nur die eigenen Pakete von Remotion installiert sind.
 - **Live-Checks gehören nach `src/platform/deployment.ts`**, als `LIVE_SITE_CHECKS` neben `verifyDeployment`, das sie abruft.
 - **Berechtigungs-Statements gehören in `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts`**, damit ein Mensch jede Änderung daran prüft, so wie er auch prüft, wer in `src/modules/lesson/lesson.access.ts` kostenpflichtige Lektionen öffnen darf und welchen Code jedes Polar-Webhook-Ereignis in `src/integrations/polar/polar.webhooks.ts` erreicht.
-- **Generierte Dateien werden nicht von Hand bearbeitet.** Das Router-Plugin schreibt `src/routeTree.gen.ts`, `bun run typegen` sowie jedes `vp dev` und `vp build` schreiben `.cloudflare/types/index.d.ts`, das Git ignoriert, und `.source/` schreiben `bun run generate:cn` und `bun run generate:repository-facts`.
+- **Generierte Dateien werden nicht von Hand bearbeitet.** Das Router-Plugin schreibt `src/routeTree.gen.ts`, `bun run typegen` sowie jedes `vp dev` und `vp build` schreiben `.cloudflare/types/index.d.ts`, das Git ignoriert, und `.source/` schreiben Fumadocs MDX, `bun run generate:cn`, `bun run generate:repository-facts` sowie die Plugins für Tailwind CSS und die Website-Icons des Dev-Servers.
 
 ## Dateien im Stammverzeichnis [#root-files]
 

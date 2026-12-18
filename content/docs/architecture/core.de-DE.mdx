@@ -60,40 +60,9 @@ Die Kataloge liegen hier, weil das Fundament auf ihnen aufbaut: `countryCodeFiel
 
 ## Fehler
 
-Es gibt eine einzige Fehlerklasse und eine einzige Liste von Codes:
-
-```ts
-export const ERROR_CODES = {
-  AUTH_API_ERROR: "AUTH_API_ERROR",
-  CONFLICT: "CONFLICT",
-  FORBIDDEN: "FORBIDDEN",
-  INTERNAL_ERROR: "INTERNAL_ERROR",
-  NOT_FOUND: "NOT_FOUND",
-  TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
-  UNAUTHORIZED: "UNAUTHORIZED",
-  VALIDATION: "VALIDATION",
-} as const
-
-export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
-```
-
-```ts
-import type { ErrorCode } from "~/src/modules/_core/constants/errors"
-
-export class AppError extends Error {
-  readonly code: ErrorCode
-
-  constructor(code: ErrorCode, message: string = code) {
-    super(message)
-    this.name = "AppError"
-    this.code = code
-  }
-}
-```
-
-Serverfunktionen werfen `AppError`. Die Middleware `withRequest` (`src/lib/with-request.ts`) normalisiert alles andere: Zod-Fehler werden zu `VALIDATION`, und unbekannte Fehler werden geloggt und zu `INTERNAL_ERROR`. `authorized` und `withRateLimit` machen zuvor aus Better-Auth-API-Fehlern `AUTH_API_ERROR` mit dem Better-Auth-Fehlerschlüssel als Nachricht, die `withRequest` weitergibt. Im Browser ordnet `useErrorMessage()` aus `src/hooks/use-error-message.ts` die Nachricht den Übersetzungen unter `auth.errors.*` oder `errors.codes.*` zu.
+`ERROR_CODES` in `constants/errors.ts` ist die eine Liste der Codes und `AppError` in `utils/errors.ts` die eine Fehlerklasse; sie nimmt einen Code und eine Nachricht, die ohne Angabe der Code selbst ist. Wann welcher Code geworfen wird, wie `withRequest` jeden anderen Fehler in einen davon umwandelt und wie der Browser ihn übersetzt, steht unter [Serverfunktionen und Fehler](/docs/conventions/server-functions#errors).
 
 ## Verwandte Seiten
 
-- [Serverfunktionen und Use-Cases](/docs/architecture/modules-and-use-cases)
+- [Module und Use-Cases](/docs/architecture/modules-and-use-cases)
 - [Sicherheit und Härtung](/docs/features/security)

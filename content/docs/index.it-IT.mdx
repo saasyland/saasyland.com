@@ -10,7 +10,9 @@ SaaSy Land è il codice sorgente del sito saasyland.com, dell’area di lavoro d
   Inizia da **Per iniziare** per avviare l’applicazione. **CLI** presenta il generatore di progetti e le sue note di rilascio,
   **Funzionalità** descrive il comportamento del prodotto, **Guide** raccoglie ricette pratiche, **Architettura** spiega dove si trova il
   codice, **Convenzioni** contiene le regole che ogni modifica segue, **Test e CI** mostra come viene verificata ogni modifica e
-  **Integrazioni** documenta gli adattatori dei fornitori in `src/integrations`.
+  **Integrazioni** documenta gli adattatori dei fornitori in `src/integrations`. **Sistema UI** descrive il tema e i componenti condivisi,
+  **Strumenti** il database e Vite+, **Riferimenti** serve a consultare route, moduli, permessi, variabili, script, errori e termini, e
+  **Progetto** riguarda il repository stesso.
 </Callout>
 
 ## Tutte le pagine
@@ -39,4 +41,4 @@ Il blog mette a confronto SaaSy Land con gli altri starter kit SaaS e valuta ogn
 
 Le pagine si trovano in `content/docs` come `<slug>.<locale>.mdx`, un file per ciascun locale, e ogni cartella elenca le proprie pagine in `meta.<locale>.json`. Tutti i locale elencano gli stessi slug e mantengono i blocchi di codice identici byte per byte; `bun run check:content` lo verifica tramite `src/platform/checks/check-content.ts`. Il plugin Vite di Fumadocs le compila quando il server di sviluppo o una build chiede una pagina, quindi non viene generato nulla in anticipo.
 
-Le pagine MDX possono usare i componenti di Fumadocs (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) e alcune primitive shadcn (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). I link interni come `/docs/testing/unit-tests` ricevono automaticamente il prefisso del locale del lettore.
+[Fumadocs](/docs/integrations/fumadocs) elenca i componenti che una pagina può usare, tra cui `<RepositoryFact>`, che mostra un valore preso dal codice invece di scriverlo a mano. I link interni come `/docs/testing/unit-tests` ricevono automaticamente il prefisso del locale del lettore.

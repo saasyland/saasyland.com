@@ -10,6 +10,8 @@ SaaSy Land is the source of the saasyland.com website, customer workspace and ad
   Start with **Getting started** to run the application. **CLI** covers the project generator and its release notes, **Features** describe
   what the product does, **Guides** are task recipes, **Architecture** explains where code lives, **Conventions** are the rules every change
   follows, **Testing and CI** shows how every change is checked, and **Integrations** document the vendor adapters under `src/integrations`.
+  **UI system** covers the theme and the shared components, **Toolchain** the database and Vite+, **Reference** is where you look up routes,
+  modules, permissions, variables, scripts, errors and terms, and **Project** is about the repository itself.
 </Callout>
 
 ## All pages
@@ -38,4 +40,4 @@ The blog compares SaaSy Land with the other SaaS starter kits and weighs every c
 
 Pages live in `content/docs` as `<slug>.<locale>.mdx`, one file for each locale, and every folder lists its pages in `meta.<locale>.json`. All locales list the same slugs and keep code blocks byte-identical; `bun run check:content` enforces this through `src/platform/checks/check-content.ts`. The Fumadocs Vite plugin compiles them when the dev server or a build asks for a page, so nothing is generated beforehand.
 
-MDX pages can use Fumadocs components (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) and selected shadcn primitives (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). Internal links such as `/docs/testing/unit-tests` receive the reader's locale prefix automatically.
+[Fumadocs](/docs/integrations/fumadocs) lists the components a page may use, among them `<RepositoryFact>`, which prints a value from the code instead of a typed one. Internal links such as `/docs/testing/unit-tests` receive the reader's locale prefix automatically.

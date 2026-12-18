@@ -10,7 +10,9 @@ SaaSy Land est le code source du site saasyland.com, de l’espace client et de 
   Commencez par **Premiers pas** pour lancer l’application. **CLI** présente le générateur de projets et ses notes de version,
   **Fonctionnalités** décrit le comportement du produit, **Guides** propose des recettes pas à pas, **Architecture** explique où se trouve
   le code, **Conventions** énonce les règles que suit chaque modification, **Tests et CI** montre comment chaque modification est vérifiée
-  et **Intégrations** documente les adaptateurs de fournisseurs sous `src/integrations`.
+  et **Intégrations** documente les adaptateurs de fournisseurs sous `src/integrations`. **Système d’interface** décrit le thème et les
+  composants partagés, **Outillage** la base de données et Vite+, **Référence** sert à consulter les routes, les modules, les permissions,
+  les variables, les scripts, les erreurs et les termes, et **Projet** porte sur le dépôt lui-même.
 </Callout>
 
 ## Toutes les pages
@@ -39,4 +41,4 @@ Le blog compare SaaSy Land aux autres kits de démarrage SaaS et examine chaque 
 
 Les pages se trouvent dans `content/docs` sous la forme `<slug>.<locale>.mdx`, un fichier pour chaque langue, et chaque dossier liste ses pages dans `meta.<locale>.json`. Toutes les langues listent les mêmes slugs et conservent des blocs de code identiques octet pour octet ; `bun run check:content` le vérifie au moyen de `src/platform/checks/check-content.ts`. Le plugin Vite de Fumadocs les compile quand le serveur de développement ou un build demande une page ; rien n’est généré à l’avance.
 
-Les pages MDX peuvent utiliser les composants Fumadocs (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) et une sélection de primitives shadcn (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). Les liens internes comme `/docs/testing/unit-tests` reçoivent automatiquement le préfixe de langue du lecteur.
+[Fumadocs](/docs/integrations/fumadocs) liste les composants qu’une page peut utiliser, dont `<RepositoryFact>`, qui affiche une valeur tirée du code au lieu de la saisir à la main. Les liens internes comme `/docs/testing/unit-tests` reçoivent automatiquement le préfixe de langue du lecteur.

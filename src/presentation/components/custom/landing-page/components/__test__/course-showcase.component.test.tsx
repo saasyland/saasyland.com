@@ -206,11 +206,6 @@ const SKELETONS_PER_COURSE = 6 + COURSE_SHOWCASE.LESSONS * 4
 
 const lessonList = (title: string) => screen.getByRole("link", { name: title }).closest("li")?.querySelector("ol")
 
-const LESSON_ROOM = {
-  "--lesson-rows": String(COURSE_SHOWCASE.LESSONS / COURSE_SHOWCASE.LESSON_COLUMNS),
-  "--lessons": String(COURSE_SHOWCASE.LESSONS),
-}
-
 const renderShowcase = () =>
   renderWithRouter({
     ui: (
@@ -291,7 +286,7 @@ describe("course showcase data", () => {
     expect(screen.getByRole("link", { name: /^Billing/u })).toHaveAttribute("href", "/courses/code-walkthrough/billing")
     expect(screen.getByText("Billing").parentElement).toHaveTextContent(withOffer(meta.locked.paid))
     expect(screen.getByRole("link", { name: nameMatching("+ 5 more lessons") })).toHaveAttribute("href", "/courses/code-walkthrough")
-    expect(lessonList(WALKTHROUGH.title)).toHaveStyle(LESSON_ROOM)
+    expect(lessonList(WALKTHROUGH.title)).toHaveStyle({ gridTemplateRows: "repeat(2, auto)" })
     expect(container.querySelector(`img[src="/media/${COVER_KEY}"]`)).toHaveAttribute("alt", WALKTHROUGH.title)
     expect(container.querySelector(`img[src="/media/${COVER_KEY}"]`)).toHaveAttribute("aria-hidden", "true")
     expect(container.querySelector('[data-slot="skeleton"]')).toBeNull()
@@ -418,7 +413,7 @@ describe("course showcase lessons", () => {
     const numbers = [...(lessons?.querySelectorAll('[data-slot="lesson-number"]') ?? [])]
     expect(numbers.map((number) => number.textContent)).toStrictEqual(["01", "02", "03", "04", "05", "06"])
     expect(numbers.every((number) => number.getAttribute("aria-hidden") === "true")).toBe(true)
-    expect(lessons).toHaveStyle(LESSON_ROOM)
+    expect(lessons).toHaveStyle({ gridTemplateRows: "repeat(3, auto)" })
     expect(screen.getByRole("link", { name: "Lesson 0 Free preview 2:05" })).toHaveAttribute(
       "href",
       "/courses/empty-folder-to-production/lesson-0",

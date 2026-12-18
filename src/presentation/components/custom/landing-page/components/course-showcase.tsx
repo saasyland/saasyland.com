@@ -54,7 +54,7 @@ const COURSE_GRID =
   "relative grid snap-x snap-mandatory auto-cols-[minmax(88%,1fr)] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:-mx-7 max-md:scroll-px-4 max-md:px-4 md:grid-flow-row md:grid-cols-2 md:gap-4 md:overflow-visible"
 
 const COURSE_TILE =
-  "group/tile grid min-w-0 snap-start rounded-lg border border-border bg-background md:row-span-3 md:grid-rows-subgrid md:first:col-span-2 md:first:[--lesson-lines:7] md:first:[--lesson-title-lines:3] md:first:[--title-lines:1] lg:first:[--lesson-lines:4] lg:first:[--lesson-title-lines:2] xl:first:[--lesson-lines:3] xl:first:[--lesson-title-lines:1]"
+  "group/tile grid min-w-0 snap-start rounded-lg border border-border bg-background md:row-span-3 md:grid-rows-subgrid md:first:col-span-2"
 
 const COURSE_TILE_CONTENT = "flex flex-col p-4 max-md:min-h-(--phone-tile) md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0 md:p-6"
 
@@ -63,13 +63,13 @@ const COURSE_THUMBNAIL = "aspect-video w-16 shrink-0 overflow-hidden rounded-md 
 const THUMBNAIL_SIZES = "7rem"
 
 const COURSE_LESSONS =
-  "mt-4 grid content-start border-t border-border pt-2 text-body-sm md:min-h-[calc(1px+--spacing(2)+var(--lessons)*--spacing(11.5)+var(--lesson-lines)*1lh)] md:group-first/tile:min-h-[calc(1px+--spacing(2)+var(--lesson-rows)*--spacing(11.5)+var(--lesson-lines)*1lh)] md:group-first/tile:auto-cols-fr md:group-first/tile:grid-flow-col md:group-first/tile:grid-rows-[repeat(var(--lesson-rows),auto)] md:group-first/tile:gap-x-8"
+  "mt-4 border-t border-border pt-2 max-md:mb-auto md:group-first/tile:grid md:group-first/tile:auto-cols-fr md:group-first/tile:grid-flow-col md:group-first/tile:gap-x-8"
 
 const COURSE_LESSON_ITEM = "-mx-2 rounded-md"
 
 const COURSE_LESSON = "grid grid-cols-[1rem_1.25rem_minmax(0,1fr)] items-start gap-x-3 rounded-md px-2 py-2 text-body-sm"
 
-const LESSON_META = "col-span-2 col-start-2 mt-2 md:col-span-1 md:col-start-3 md:h-5.5"
+const LESSON_META = "col-span-2 col-start-2 mt-2 md:col-span-1 md:col-start-3"
 
 const LESSON_BADGE_WRAP =
   "max-md:**:data-[slot=badge]:h-auto max-md:**:data-[slot=badge]:shrink max-md:**:data-[slot=badge]:py-[calc((--spacing(5)-1cap)/2)] max-md:**:data-[slot=badge]:leading-tight max-md:**:data-[slot=badge]:whitespace-normal"
@@ -79,27 +79,23 @@ const COURSE_LESSON_LINK =
 
 const COURSE_HEADER = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 md:gap-x-4"
 
-const COURSE_COVER = "row-start-1 lg:row-span-3 lg:self-start"
+const COURSE_COVER = "row-start-1 md:row-start-2 lg:row-span-3 lg:row-start-1"
 
 const COURSE_KICKER =
-  "col-start-2 row-start-1 text-label wrap-break-word lg:min-h-[calc(var(--kicker-lines)*1lh)] lg:content-end lg:self-end"
+  "col-start-2 row-start-1 text-label wrap-break-word md:col-span-2 md:col-start-1 md:mb-3 lg:col-span-1 lg:col-start-2 lg:mb-0 lg:self-end"
 
 const COURSE_TITLE =
-  "col-span-2 row-start-2 mt-3 text-title wrap-break-word md:min-h-[calc(var(--title-lines)*1lh)] lg:col-span-1 lg:col-start-2 lg:mt-1 lg:self-start lg:text-title-lg"
+  "col-span-2 row-start-2 mt-3 text-title wrap-break-word md:col-span-1 md:col-start-2 md:mt-0 lg:mt-1 lg:self-start lg:text-title-lg"
 
 const COURSE_FACTS =
-  "col-span-2 row-start-3 mt-3 content-start gap-x-4 gap-y-2 text-spec max-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] overflow-y-clip md:min-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] lg:col-span-1 lg:col-start-2 lg:mt-0"
+  "col-span-2 row-start-3 mt-3 gap-x-4 text-spec max-md:max-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] max-md:overflow-y-clip lg:col-span-1 lg:col-start-2 lg:mt-0"
 
 const COMING_COLLAPSE = "@container @max-[19rem]:**:data-[slot=lesson-coming]:sr-only"
 
-const COURSE_MORE = "mt-auto pt-2 text-body-sm md:mt-2 md:h-lh md:pt-0"
+const COURSE_MORE = "mt-2 h-lh place-self-start text-body-sm font-medium"
 
-const TILE_PART_LINES = [
-  "[--badge-wraps:1] [--fact-rows:2] [--kicker-lines:3] [--lesson-lines:11] [--lesson-title-lines:5] [--title-lines:3]",
-  "md:[--fact-rows:2] md:[--lesson-lines:16] md:[--lesson-title-lines:4] md:[--title-lines:2]",
-  "lg:[--kicker-lines:2] lg:[--lesson-lines:10] lg:[--lesson-title-lines:2] lg:[--title-lines:3]",
-  "xl:[--fact-rows:1] xl:[--kicker-lines:1] xl:[--lesson-lines:7] xl:[--title-lines:2]",
-].join(" ")
+const PHONE_TILE_LINES =
+  "[--badge-wraps:1] [--fact-rows:2] [--kicker-lines:3] [--lesson-lines:11] [--lesson-title-lines:5] [--title-lines:3]"
 
 const PHONE_TILE_HEIGHT = {
   facts:
@@ -117,10 +113,9 @@ const PHONE_TILE_ROOM: CSSProperties & Record<`--${string}`, string> = {
 
 const lessonItem = (index: number): string => cn(COURSE_LESSON_ITEM, { "max-md:hidden": index >= COURSE_SHOWCASE.PHONE_LESSONS })
 
-const LESSON_ROWS: CSSProperties & Record<`--${string}`, string> = {
-  "--lesson-rows": String(COURSE_SHOWCASE.LESSONS / COURSE_SHOWCASE.LESSON_COLUMNS),
-  "--lessons": String(COURSE_SHOWCASE.LESSONS),
-}
+const lessonRows = (lessons: number): CSSProperties => ({
+  gridTemplateRows: `repeat(${String(Math.ceil(lessons / COURSE_SHOWCASE.LESSON_COLUMNS))}, auto)`,
+})
 
 const tourMedia = (file: string): string => zod.string().parse(TOUR_MEDIA[`./${getCurrentLocale()}/${file}`])
 
@@ -227,7 +222,10 @@ const LessonState = ({ lesson, lessons }: LessonStateProps): JSX.Element => (
       <LessonIcon lesson={lesson} />
     </span>
     <LessonNumber lessons={lessons} slug={lesson.slug} />
-    <span className="line-clamp-(--lesson-title-lines) font-medium text-pretty wrap-break-word text-foreground" data-slot="lesson-title">
+    <span
+      className="font-medium text-pretty wrap-break-word text-foreground max-md:line-clamp-(--lesson-title-lines)"
+      data-slot="lesson-title"
+    >
       {lesson.title}
     </span>{" "}
     <LessonMeta className={cn(COMING_COLLAPSE, LESSON_BADGE_WRAP, LESSON_META, "flex-nowrap overflow-hidden")} lesson={lesson} />
@@ -245,7 +243,7 @@ const MoreLessons = ({ className, count, slug }: MoreLessonsProps): JSX.Element 
 
   return (
     <Link
-      className={cn(LINK_CLASSNAME, "font-medium text-muted-foreground hover:text-foreground", className)}
+      className={cn(LINK_CLASSNAME, COURSE_MORE, "text-muted-foreground hover:text-foreground", className)}
       params={{ course: slug }}
       to="/courses/$course"
     >
@@ -266,7 +264,7 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           <CourseCover className="size-full" course={course} isDecorative sizes={THUMBNAIL_SIZES} />
         </div>
         <p className={cn(COURSE_KICKER, "text-muted-foreground uppercase")}>
-          <span className="line-clamp-(--kicker-lines)">
+          <span className="max-md:line-clamp-(--kicker-lines)">
             {t(`kinds.${course.kind}`)}
             {TEXT_SEPARATOR}
             {t(`levels.${course.level}`)}
@@ -274,7 +272,7 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
         </p>
         <h4 className={COURSE_TITLE}>
           <Link
-            className={cn(LINK_CLASSNAME, "line-clamp-(--title-lines) text-foreground hover:text-ring")}
+            className={cn(LINK_CLASSNAME, "text-foreground hover:text-ring max-md:line-clamp-(--title-lines)")}
             params={{ course: course.slug }}
             to="/courses/$course"
           >
@@ -291,7 +289,7 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           }}
         />
       </div>
-      <ol className={COURSE_LESSONS} style={LESSON_ROWS}>
+      <ol className={COURSE_LESSONS} style={lessonRows(course.lessons.length)}>
         {course.lessons.map((lesson, index) => (
           <li className={lessonItem(index)} key={lesson.slug}>
             <Link
@@ -304,10 +302,8 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           </li>
         ))}
       </ol>
-      <div className={COURSE_MORE}>
-        {more > 0 && <MoreLessons className={cn({ "max-md:hidden": phoneMore > more })} count={more} slug={course.slug} />}
-        {phoneMore > more && <MoreLessons className="md:hidden" count={phoneMore} slug={course.slug} />}
-      </div>
+      {more > 0 && <MoreLessons className={cn({ "max-md:hidden": phoneMore > more })} count={more} slug={course.slug} />}
+      {phoneMore > more && <MoreLessons className="md:hidden" count={phoneMore} slug={course.slug} />}
     </HighlightItem>
   )
 }
@@ -322,13 +318,13 @@ const ShowcaseCoursePending = (): JSX.Element => (
         </div>
         <div className={cn(COURSE_TITLE, "flex flex-col")}>
           <Skeleton className="h-lh w-2/3 scale-y-70" />
-          <Skeleton className="h-lh w-1/3 scale-y-70 md:group-first/tile:hidden lg:hidden" />
+          <Skeleton className="h-lh w-1/3 scale-y-70 lg:hidden" />
         </div>
         <div className={COURSE_FACTS}>
           <Skeleton className="h-lh w-1/2 scale-y-70" />
         </div>
       </div>
-      <div className={COURSE_LESSONS} style={LESSON_ROWS}>
+      <div className={COURSE_LESSONS} style={lessonRows(COURSE_SHOWCASE.LESSONS)}>
         {Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, lesson) => (
           <div className={cn(lessonItem(lesson), COURSE_LESSON)} key={lesson}>
             <Skeleton className="h-lh w-3 scale-y-30 justify-self-center" />
@@ -338,9 +334,7 @@ const ShowcaseCoursePending = (): JSX.Element => (
           </div>
         ))}
       </div>
-      <div className={COURSE_MORE}>
-        <Skeleton className="h-lh w-28 scale-y-70" />
-      </div>
+      <Skeleton className={cn(COURSE_MORE, "w-28 scale-y-70")} />
     </div>
   </div>
 )
@@ -399,7 +393,7 @@ export const CourseShowcase = (): JSX.Element => {
           </div>
         </div>
 
-        <div className={cn(TILE_PART_LINES, "px-7 py-8 md:px-9 md:py-10")} style={PHONE_TILE_ROOM}>
+        <div className={cn(PHONE_TILE_LINES, "px-7 py-8 md:px-9 md:py-10")} style={PHONE_TILE_ROOM}>
           {isPending && (
             <div aria-hidden>
               <ShowcasePending />

@@ -1,0 +1,33 @@
+---
+title: "Polar"
+description: "O cliente do SDK da Polar e seus serviços, e o arquivo por trás de cada parte do app que chama a Polar."
+metaTitle: "Polar: o cliente do SDK e seus arquivos"
+metaDescription: "Como o app chama a Polar: o cliente do SDK e seus serviços, o que o Worker carrega ao iniciar, a configuração do build e o arquivo de cada recurso."
+---
+
+A Polar guarda os preços dos planos, vende-os no checkout, emite as chaves de licença deles e cobra os impostos. Toda chamada à API dela passa por `src/integrations/polar/`, e o plugin da Polar no Better Auth serve o portal do cliente e recebe os webhooks ([Better Auth](/docs/integrations/better-auth#plugins)). [Configuração da Polar](/docs/getting-started/polar-setup) diz o que o código espera de uma organização na Polar, e `bun run polar:verify:<environment>` confere isso.
+
+## Cliente
+
+`polar.config.ts` cria `polarCore`, o cliente do SDK, a partir de `POLAR_ACCESS_TOKEN` e `POLAR_SERVER`, o servidor `sandbox` ou `production` da Polar. `polar` monta com ele os serviços que o app chama: concessões de benefícios, checkouts, clientes, descontos, disputas, chaves de licença, pedidos, produtos e reembolsos. `isPolarStatus` (`polar.errors.ts`) diz se um erro é a resposta da Polar com um dado status, e `rethrowPolarError` transforma o `404` da Polar no `NOT_FOUND` do app e lança de novo qualquer outro erro.
+
+`polar.boot.ts` guarda o que o caminho de inicialização do Worker precisa da Polar sem carregar o SDK: os servidores, os hosts do painel deles, os nomes dos eventos do webhook e `polarCheckoutOrigin`, a origem do checkout, que a Content Security Policy permite como frame ([O Worker e o servidor](/docs/conventions/performance/worker)). `polar.vite.ts` marca como externas as dependências peer opcionais do SDK que o app não instala, `@opentelemetry/*` e `ioredis`, para que o build não as procure ([Dependências](/docs/conventions/dependencies)).
+
+## Arquivos
+
+| Arquivo                                      | Contém                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `polar.constants.ts`                         | Os valores próprios da Polar: status, tipos de preço, de desconto e de benefício, o tamanho de página, o timeout de uma requisição, os escopos do token, os idiomas do checkout e os limites dos campos                                                                                                     |
+| `polar.customers.ts`                         | `polarCustomerAccount`, que liga o cliente de um pedido à conta dele pelo `external_id` da Polar, e `updatePolarCustomerEmail`, que envia à Polar um endereço alterado ([Configurações da conta](/docs/features/settings#email-address))                                                                    |
+| `polar.products.ts`, `polar.discounts.ts`    | As funções de servidor do admin que listam, criam, atualizam e arquivam produtos e listam, criam e excluem cupons de desconto ([Produtos e cupons de desconto](/docs/features/products))                                                                                                                    |
+| `polar.prices.ts`, `polar.price-snapshot.ts` | `readPolarPrices`, que lê da Polar os preços dos produtos e os descontos regionais, e o snapshot de preços no KV que as páginas mostram: `refreshPriceSnapshot`, `readPriceSnapshot` e `regionalDiscountFor` ([Preços e preços regionais](/docs/features/pricing-models))                                   |
+| `polar.webhooks.ts`                          | `POLAR_EVENT_HANDLERS`, que entrega cada evento aos recursos que o tratam, `POLAR_EVENTS`, os eventos que o webhook precisa enviar, e `handlePolarEvent`, que executa cada handler de um evento e falha quando um falha, para que a Polar entregue o evento de novo ([Pagamentos](/docs/features/payments)) |
+| `polar.verify.ts`                            | `verifyPolar`, a comparação de uma organização com o código que `polar:verify:<environment>` executa                                                                                                                                                                                                        |
+| `polar.utils.ts`                             | `polarDashboardUrl`, `polarCheckoutLanguage`, `isPolarCheckoutTranslated` e `regionalCountries`                                                                                                                                                                                                             |
+
+## Páginas relacionadas
+
+- [Configuração da Polar](/docs/getting-started/polar-setup)
+- [Pagamentos](/docs/features/payments)
+- [Licenças](/docs/features/licences)
+- [Preços e preços regionais](/docs/features/pricing-models)

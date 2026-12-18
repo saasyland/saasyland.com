@@ -4,6 +4,7 @@
     "tanstack-start",
     "tanstack-table",
     "better-auth",
+    "polar",
     "cloudflare-workers",
     "cloudflare-d1",
     "cloudflare-kv",

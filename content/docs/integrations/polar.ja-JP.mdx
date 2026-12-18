@@ -1,0 +1,33 @@
+---
+title: "Polar"
+description: "Polar SDK のクライアントとそのサービス、そして Polar を呼び出すアプリの各部分を支えるファイル。"
+metaTitle: "Polar：SDK クライアントとそのファイル"
+metaDescription: "アプリが Polar を呼び出すしくみ。SDK クライアントとそのサービス、Worker が起動時に読み込むもの、ビルドの設定、Polar の各機能を支えるファイルを説明します。"
+---
+
+Polar はプランの価格を保持し、チェックアウトで販売し、ライセンスキーを発行し、税金を徴収します。Polar の API への呼び出しはすべて `src/integrations/polar/` を通り、Better Auth の Polar プラグインがカスタマーポータルを提供して Webhook を受け取ります（[Better Auth](/docs/integrations/better-auth#plugins)）。コードが Polar の組織に求める設定は [Polar の設定](/docs/getting-started/polar-setup)にあり、`bun run polar:verify:<environment>` がそれを確認します。
+
+## クライアント
+
+`polar.config.ts` は、`POLAR_ACCESS_TOKEN` と、Polar の `sandbox` または `production` サーバーを示す `POLAR_SERVER` から SDK のクライアント `polarCore` を作ります。`polar` はこのクライアントから、アプリが呼び出すサービスを組み立てます。特典の付与、チェックアウト、顧客、割引、異議申し立て、ライセンスキー、注文、製品、返金です。`isPolarStatus`（`polar.errors.ts`）はエラーが特定のステータスの Polar の応答かどうかを判定し、`rethrowPolarError` は Polar の `404` をアプリの `NOT_FOUND` に変え、それ以外のエラーはそのまま投げ直します。
+
+`polar.boot.ts` は、Worker の起動経路が SDK を読み込まずに Polar から必要とするものを持ちます。サーバー、そのダッシュボードのホスト、Webhook のイベント名、そしてチェックアウトのオリジンで Content Security Policy がフレームとして許可する `polarCheckoutOrigin` です（[Worker とサーバー](/docs/conventions/performance/worker)）。`polar.vite.ts` は、アプリがインストールしない SDK のオプションの peer 依存関係 `@opentelemetry/*` と `ioredis` を external にし、ビルドがそれらを探さないようにします（[依存関係](/docs/conventions/dependencies)）。
+
+## ファイル
+
+| ファイル                                     | 内容                                                                                                                                                                                                                                                    |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `polar.constants.ts`                         | Polar 自身の値。ステータス、価格・割引・特典の種類、ページサイズ、リクエストのタイムアウト、トークンのスコープ、チェックアウトの言語、フィールドの上限                                                                                                  |
+| `polar.customers.ts`                         | Polar の `external_id` で注文の顧客をアカウントに結び付ける `polarCustomerAccount` と、変更されたアドレスを Polar に送る `updatePolarCustomerEmail`（[アカウント設定](/docs/features/settings#email-address)）                                          |
+| `polar.products.ts`、`polar.discounts.ts`    | 製品の一覧・作成・更新・アーカイブと、割引コードの一覧・作成・削除を行う管理者のサーバー関数（[製品と割引コード](/docs/features/products)）                                                                                                             |
+| `polar.prices.ts`、`polar.price-snapshot.ts` | Polar から製品の価格と地域別割引を読む `readPolarPrices` と、ページに表示する KV の価格スナップショットの `refreshPriceSnapshot`、`readPriceSnapshot`、`regionalDiscountFor`（[価格と地域別価格](/docs/features/pricing-models)）                       |
+| `polar.webhooks.ts`                          | 各イベントを処理する機能に渡す `POLAR_EVENT_HANDLERS`、Webhook が送るべきイベントの `POLAR_EVENTS`、イベントのすべてのハンドラーを実行し、1 つでも失敗すると失敗して Polar にイベントを再送させる `handlePolarEvent`（[決済](/docs/features/payments)） |
+| `polar.verify.ts`                            | `polar:verify:<environment>` が実行する、組織とコードの比較 `verifyPolar`                                                                                                                                                                               |
+| `polar.utils.ts`                             | `polarDashboardUrl`、`polarCheckoutLanguage`、`isPolarCheckoutTranslated`、`regionalCountries`                                                                                                                                                          |
+
+## 関連ページ
+
+- [Polar の設定](/docs/getting-started/polar-setup)
+- [決済](/docs/features/payments)
+- [ライセンスの販売](/docs/features/licences)
+- [価格と地域別価格](/docs/features/pricing-models)

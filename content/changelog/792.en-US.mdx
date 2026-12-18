@@ -1,0 +1,1 @@
+- Changed: the browser test in which one part of a lesson video upload fails for good now lets the upload's retries run in real time, about 3 seconds, and then waits for the message that the upload stopped. It no longer installs a fake clock, moves it forward in a loop or marks itself as slow, because the upload now stops only once the parts already on their way are stored.

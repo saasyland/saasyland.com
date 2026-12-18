@@ -43,6 +43,7 @@ export const MOVED_PAGES: readonly MovedPage[] = [
   { from: "/docs/integrations/next-safe-action", to: `${ROUTES.DOCS.INDEX}/conventions/server-functions` },
   { from: "/docs/integrations/nuqs", to: `${ROUTES.DOCS.INDEX}/guides/url-state` },
   { from: "/docs/integrations/server-functions", to: `${ROUTES.DOCS.INDEX}/conventions/server-functions` },
+  { from: "/docs/integrations/shadcn", to: `${ROUTES.DOCS.INDEX}/ui/shadcn-components` },
   { from: "/docs/integrations/upstash-redis", to: `${ROUTES.DOCS.INDEX}/integrations/cloudflare-kv` },
   { from: "/docs/integrations/vercel", to: `${ROUTES.DOCS.INDEX}/integrations/cloudflare-workers` },
   { from: "/docs/reference/conventions", to: `${ROUTES.DOCS.INDEX}/conventions` },

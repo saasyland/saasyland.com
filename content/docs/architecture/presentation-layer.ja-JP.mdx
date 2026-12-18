@@ -21,41 +21,7 @@ metaTitle: "プレゼンテーション層：UI、メール、スタイル"
 - 各ファイルには、ウィジェット、ダイアログ、フォーム、カラム定義のいずれか 1 つを置きます。テーブルのカラムは、ページの他のコンポーネントと同じ場所にある `<entity>-columns.tsx` に置きます。
 - ルートファイルは、これらのコンポーネントを組み立てるだけです。複数のファイルで共有するデータは `src/data` に置き、1 つのコンポーネントだけが使う定数はそのファイル内に置きます。
 
-## コンポーネントのルール
-
-- コンポーネントは、`useTranslations`、`useSuspenseQuery`、または `getRouteApi(…).useLoaderData()` を使って、自分の翻訳とデータを読み取ります。親が自分で読み取れたはずのテキスト、ラベル、データを props として受け取ることはありません。
-- コンポーネントは `useTranslations` をちょうど 1 回だけ呼び出し、翻訳関数を `t` と名付けます。2 つの名前空間のキーが必要な場合は、共通の親名前空間を使うか、完全なキーを指定して `useTranslations()` を使います。
-- 値を受け渡すだけのラッパーや、props のバケツリレー（prop drilling）はありません。
-- リッチテキストのタグマップは、モジュールレベルの定数にします。条件付きクラスには `cn` のオブジェクト構文を使います。例：`cn("base", { "text-foreground": isActive })`。
-- コンポーネントがデータベースやプロバイダーのクライアントをインポートすることはありません。ユースケースがエクスポートするクエリオプションとミューテーションオプションを使います。
-
-```tsx
-export const SignOutButton = (): JSX.Element => {
-  const t = useTranslations("auth.session")
-
-  const { isPending, mutate } = useSignOut()
-
-  return (
-    <Button
-      aria-label={isPending ? t("signingOut") : t("signOut")}
-      className="shrink-0 text-muted-foreground"
-      isDisabled={isPending}
-      onPress={() => {
-        mutate()
-      }}
-      size="icon-sm"
-      variant="ghost"
-    >
-      {isPending && <Spinner />}
-      {!isPending && <LogOut aria-hidden strokeWidth={1.5} />}
-    </Button>
-  )
-}
-```
-
-## スタイリング
-
-`src/lib/cn.ts` の `cn` は、`src/presentation/theme/cn.config.ts` から生成されたテーブルを使って Tailwind のクラスをマージします。この設定にはカスタムの `text-*` タイプスケールが登録されているため、マージしてもそれらのクラスは保持されます。Geist のフォントファイルは `public/fonts` から配信されます。すべてのロケールで Latin と mono のファイルをプリロードし、ポーランド語では Latin Extended、ウクライナ語では Cyrillic を追加でプリロードします。
+すべてのコンポーネントは[コンポーネントとスタイリング](/docs/conventions/components)のルールに従います。カラートークンとタイプスケールは[テーマ](/docs/ui/theme)に、フォントは[フォントとブランディング](/docs/ui/fonts-and-branding)にあります。
 
 ## メール
 
@@ -64,5 +30,5 @@ export const SignOutButton = (): JSX.Element => {
 ## 関連ページ
 
 - [shadcn コンポーネント](/docs/ui/shadcn-components)
-- [コンポジションパターン](/docs/conventions/components)
+- [コンポーネントとスタイリング](/docs/conventions/components)
 - [メールを送信する](/docs/guides/email-templates)

@@ -1,5 +1,5 @@
 {
   "title": "UI-System",
-  "pages": ["shadcn-components", "data-grid", "theme", "fonts-and-branding"],
+  "pages": ["theme", "fonts-and-branding", "shadcn-components", "data-grid"],
   "icon": "Palette"
 }

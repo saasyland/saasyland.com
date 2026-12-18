@@ -21,41 +21,7 @@ metaTitle: "Warstwa prezentacji: komponenty, e-maile, style"
 - Każdy plik zawiera jeden widżet, dialog, formularz lub definicję kolumn. Kolumny tabel znajdują się w `<entity>-columns.tsx` obok pozostałych komponentów strony.
 - Pliki tras tylko składają strony z tych komponentów. Dane współdzielone przez kilka plików znajdują się w `src/data`; stała używana przez jeden komponent zostaje w jego pliku.
 
-## Zasady dla komponentów
-
-- Komponent sam odczytuje swoje tłumaczenia i dane przez `useTranslations`, `useSuspenseQuery` lub `getRouteApi(…).useLoaderData()`. Nie przyjmuje propsów z tekstem, etykietami ani danymi, które rodzic mógłby odczytać samodzielnie.
-- Komponent wywołuje `useTranslations` dokładnie raz i nazywa funkcję tłumaczącą `t`. W przypadku kluczy z dwóch przestrzeni nazw używa ich wspólnej przestrzeni nadrzędnej albo `useTranslations()` z pełnymi kluczami.
-- Nie ma komponentów opakowujących, które tylko przekazują propsy dalej, ani prop drillingu.
-- Mapy znaczników tekstu sformatowanego to stałe na poziomie modułu. Klasy warunkowe używają składni obiektowej `cn`, na przykład `cn("base", { "text-foreground": isActive })`.
-- Komponenty nigdy nie importują klientów bazy danych ani dostawców. Korzystają z opcji zapytań i mutacji eksportowanych przez przypadki użycia.
-
-```tsx
-export const SignOutButton = (): JSX.Element => {
-  const t = useTranslations("auth.session")
-
-  const { isPending, mutate } = useSignOut()
-
-  return (
-    <Button
-      aria-label={isPending ? t("signingOut") : t("signOut")}
-      className="shrink-0 text-muted-foreground"
-      isDisabled={isPending}
-      onPress={() => {
-        mutate()
-      }}
-      size="icon-sm"
-      variant="ghost"
-    >
-      {isPending && <Spinner />}
-      {!isPending && <LogOut aria-hidden strokeWidth={1.5} />}
-    </Button>
-  )
-}
-```
-
-## Stylowanie
-
-`cn` z `src/lib/cn.ts` scala klasy Tailwinda przy użyciu tabel generowanych z `src/presentation/theme/cn.config.ts`, który rejestruje własną skalę typograficzną `text-*`, dzięki czemu scalanie zachowuje te klasy. Pliki fontu Geist są serwowane z `public/fonts`; każdy język wstępnie ładuje pliki Latin i mono, polski dodaje Latin Extended, a ukraiński – cyrylicę.
+Każdy komponent trzyma się zasad ze strony [Komponenty i stylowanie](/docs/conventions/components). Tokeny kolorów i skalę typograficzną opisuje strona [Motyw](/docs/ui/theme), a czcionki strona [Czcionki i branding](/docs/ui/fonts-and-branding).
 
 ## E-maile
 
@@ -64,5 +30,5 @@ Szablon e-maila w `presentation/emails` zawiera wyłącznie znaczniki i eksportu
 ## Powiązane strony
 
 - [Komponenty shadcn](/docs/ui/shadcn-components)
-- [Wzorce kompozycji](/docs/conventions/components)
+- [Komponenty i stylowanie](/docs/conventions/components)
 - [Wysyłanie e-maila](/docs/guides/email-templates)

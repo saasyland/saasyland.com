@@ -5,7 +5,7 @@ metaTitle: "Siatka danych: jedyna tabela w panelu"
 metaDescription: "Tabela panelu administracyjnego: wyszukiwanie, filtry kolumn, sortowanie, zapisywany układ, zaznaczanie, przeciąganie wierszy, menu akcji i eksport CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid.tsx`) to komponent tabeli. Buduje instancję TanStack Table v9 z funkcji w `src/integrations/tanstack-table/table.features.ts` i renderuje ją komponentami tabeli shadcn oraz kontrolkami React Aria. Strona przekazuje mu swoje kolumny oraz albo swoje wiersze, albo zapytanie; cała reszta, od paska narzędzi po pasek paginacji, znajduje się w nim.
+`DataGrid` (`src/presentation/components/custom/data-grid.tsx`) to komponent tabeli. Buduje instancję TanStack Table z funkcji w `src/integrations/tanstack-table/table.features.ts` i renderuje ją komponentami tabeli shadcn oraz kontrolkami React Aria. Strona przekazuje mu swoje kolumny oraz albo swoje wiersze, albo zapytanie; cała reszta, od paska narzędzi po pasek paginacji, znajduje się w nim.
 
 ```tsx
 <DataGrid
@@ -19,7 +19,7 @@ metaDescription: "Tabela panelu administracyjnego: wyszukiwanie, filtry kolumn, 
 />
 ```
 
-## Propsy
+## Propsy [#props]
 
 | Prop               | Przeznaczenie                                                                                                                                                                     |
 | ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

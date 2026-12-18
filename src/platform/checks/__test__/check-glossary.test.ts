@@ -50,7 +50,7 @@ describe("checkGlossary", () => {
         `content/docs/meta.pl-PL.json:5: ${POLISH_SUPPORT}`,
         `content/courses/basics.json:5: ${POLISH_SUPPORT}`,
         "",
-        "6 terms that a glossary in scripts/ never allows for their locale. Write the term the glossary prefers.",
+        "6 terms that a glossary in src/platform/translations/ never allows for their locale. Write the term the glossary prefers.",
         "",
       ].join("\n"),
     )

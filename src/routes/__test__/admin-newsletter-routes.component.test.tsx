@@ -16,15 +16,12 @@ import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { NEWSLETTER_ISSUE_MUTATION_KEYS, NEWSLETTER_ISSUE_STATUS } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 import type { createNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/create-newsletter-issue"
-import { getNewsletterIssuesPageQuery, getNewsletterIssuesQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 import type { sendNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/send-newsletter-issue"
 import { NEWSLETTER_SOURCE, NEWSLETTER_STATUS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
-import {
-  listNewsletterSubscribersPageQuery,
-  listNewsletterSubscribersQuery,
-} from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
 import { Route as NewsletterLayoutRoute } from "~/src/routes/admin.newsletter"
 import { Route as SubscribersRoute } from "~/src/routes/admin.newsletter.index"
@@ -33,6 +30,7 @@ import { Route as ComposeRoute } from "~/src/routes/admin.newsletter_.compose"
 
 import * as download from "~/src/lib/download"
 
+import { clearStoredLayouts } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { newsletterIssueRow, newsletterSubscriberRow } from "~/src/presentation/components/custom/admin/__test__/newsletter.fixtures"
@@ -109,7 +107,7 @@ const showColumn = async (user: ReturnType<typeof userEvent.setup>, name: string
 
 const renderSubscribers = (rows: readonly NewsletterSubscriber["listRow"][]) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(listNewsletterSubscribersQuery.queryKey, { rows: [...rows], total: rows.length })
+  queryClient.setQueryData(listNewsletterSubscribersPageQuery().queryKey, { rows: [...rows], total: rows.length })
   queryClient.setQueryData(listNewsletterSubscribersPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, {
     rows: [...rows],
     total: rows.length,
@@ -120,7 +118,7 @@ const renderSubscribers = (rows: readonly NewsletterSubscriber["listRow"][]) => 
 
 const renderIssues = (rows: readonly NewsletterIssue["listRow"][]) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getNewsletterIssuesQuery.queryKey, { rows: [...rows], total: rows.length })
+  queryClient.setQueryData(getNewsletterIssuesPageQuery().queryKey, { rows: [...rows], total: rows.length })
   queryClient.setQueryData(getNewsletterIssuesPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: [...rows], total: rows.length })
   vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
@@ -159,7 +157,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  localStorage.clear()
+  clearStoredLayouts()
   vi.clearAllMocks()
   vi.restoreAllMocks()
 })

@@ -17,11 +17,11 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   })
 ```
 
-| Art des Lesezugriffs              | Export                                                                   | Beispiel                                         |
-| --------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------ |
-| Erhält eine Eingabe               | Eine Funktion, die Optionen zurückgibt, benannt `<noun>Query`            | `courseEditorQuery(input)`, `courseQuery(input)` |
-| Erhält keine Eingabe              | Eine Konstante namens `<noun>Query`                                      | `currentLicenseQuery`                            |
-| Paginierte Liste für eine Tabelle | `get<Things>PageQuery(input)` und die erste Seite als `get<Things>Query` | `getOrdersPageQuery`, `getOrdersQuery`           |
+| Art des Lesezugriffs              | Export                                                                                                                                 | Beispiel                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Erhält eine Eingabe               | Eine Funktion, die Optionen zurückgibt, benannt `<noun>Query`                                                                          | `courseEditorQuery(input)`, `courseQuery(input)`        |
+| Erhält keine Eingabe              | Eine Konstante namens `<noun>Query`                                                                                                    | `currentLicenseQuery`                                   |
+| Paginierte Liste für eine Tabelle | `get<Things>PageQuery(input)`, das der Loader mit der Seitengröße aufruft, die `dataGridPageSize(id)` aus dem Cookie der Tabelle liest | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
 ## Query-Keys
 

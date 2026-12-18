@@ -22,7 +22,7 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import type { banUserMutation } from "~/src/modules/user/use-cases/ban-user"
 import type { createUserMutation } from "~/src/modules/user/use-cases/create-user"
 import type { deleteUserMutation } from "~/src/modules/user/use-cases/delete-user"
-import { getUsersPageQuery, getUsersQuery } from "~/src/modules/user/use-cases/get-users"
+import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import type { impersonateUserMutation } from "~/src/modules/user/use-cases/impersonate-user"
 import type { renameUserMutation } from "~/src/modules/user/use-cases/rename-user"
 import type { setUserPasswordMutation } from "~/src/modules/user/use-cases/set-user-password"
@@ -35,6 +35,7 @@ import { Route as UsersRoute } from "~/src/routes/admin.users.all"
 
 import * as download from "~/src/lib/download"
 
+import { clearStoredLayouts } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 
@@ -86,7 +87,7 @@ const FORBIDDEN = new AppError(ERROR_CODES.FORBIDDEN)
 const renderUsers = (users: User["select"][] = [ada], { signedInAs = "admin" } = {}) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: signedInAs }))
-  queryClient.setQueryData(getUsersQuery.queryKey, { pendingVerification: 0, rows: users, total: users.length })
+  queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: users, total: users.length })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
   const Page = UsersRoute.options.component
@@ -137,13 +138,13 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  localStorage.clear()
+  clearStoredLayouts()
 })
 
 describe("admin user management", () => {
   it("shows when each account was created and updated in the admin's own time zone, labelled, beside the account's zone", async () => {
     const queryClient = adminQueryClient()
-    queryClient.setQueryData(getUsersQuery.queryKey, { pendingVerification: 0, rows: [ada], total: 1 })
+    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [ada], total: 1 })
 
     const Page = UsersRoute.options.component
     if (!Page) {
@@ -617,7 +618,7 @@ describe("server user pagination", () => {
   it("requests another server page and resets to page one when sorting changes", async () => {
     const queryClient = adminQueryClient()
     const firstPage = Array.from({ length: 10 }, (_, index) => adminUser({ id: `first-${index}`, name: `Member ${index}` }))
-    queryClient.setQueryData(getUsersQuery.queryKey, { pendingVerification: 0, rows: firstPage, total: 11 })
+    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: firstPage, total: 11 })
     queryClient.setQueryData(getUsersPageQuery({ pageIndex: 1 }).queryKey, {
       pendingVerification: 0,
       rows: [adminUser({ name: "Last member" })],

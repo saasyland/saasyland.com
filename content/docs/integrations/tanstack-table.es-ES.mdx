@@ -31,7 +31,7 @@ Cada tipo de filtro corresponde a una función registrada en `DATA_GRID_FILTER_F
 
 ## Estado
 
-La cuadrícula controla cada parte del estado que usa. La paginación, la ordenación, los filtros de columna, la búsqueda y la selección viven en el estado del componente y vuelven a la primera página y a una selección vacía cuando cambian la búsqueda, un filtro, la ordenación o la página. La visibilidad, el orden, la fijación y el tamaño de las columnas, junto con la densidad y el tamaño de página, vienen de `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), que los lee y los escribe en `localStorage` mediante `useSyncExternalStore` y renderiza los valores por defecto en el servidor.
+La cuadrícula controla cada parte del estado que usa. La paginación, la ordenación, los filtros de columna, la búsqueda y la selección viven en el estado del componente y vuelven a la primera página y a una selección vacía cuando cambian la búsqueda, un filtro, la ordenación o la página. La visibilidad, el orden, la fijación y el tamaño de las columnas, junto con la densidad y el tamaño de página, vienen de `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), que los guarda en una cookie por cuadrícula y la lee mediante `useSyncExternalStore`: de la petición en el servidor y de `document.cookie` en el navegador, así que el servidor renderiza la disposición guardada y la hidratación la mantiene.
 
 ## Páginas relacionadas
 

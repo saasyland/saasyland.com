@@ -7,10 +7,9 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.zod"
-import {
-  listNewsletterSubscribersPageQuery,
-  listNewsletterSubscribersQuery,
-} from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+
+import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 
 import { pageHead } from "~/src/lib/seo"
 
@@ -50,10 +49,14 @@ export const Route = createFileRoute("/admin/newsletter/")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
+    const pageSize = dataGridPageSize(NEWSLETTER_SUBSCRIBER_GRID_ID)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...listNewsletterSubscribersQuery, staleTime: "static" }),
+      context.queryClient.query({
+        ...listNewsletterSubscribersPageQuery({ pageSize }),
+        staleTime: "static",
+      }),
     ])
 
     return { locale, metadata }

@@ -17,11 +17,11 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   })
 ```
 
-| Tipo de lectura               | Exportación                                                               | Ejemplo                                          |
-| ----------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------ |
-| Recibe una entrada            | Una función que devuelve opciones, llamada `<noun>Query`                  | `courseEditorQuery(input)`, `courseQuery(input)` |
-| No recibe entrada             | Una constante llamada `<noun>Query`                                       | `currentLicenseQuery`                            |
-| Lista paginada para una tabla | `get<Things>PageQuery(input)` y la primera página como `get<Things>Query` | `getOrdersPageQuery`, `getOrdersQuery`           |
+| Tipo de lectura               | Exportación                                                                                                                        | Ejemplo                                                 |
+| ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Recibe una entrada            | Una función que devuelve opciones, llamada `<noun>Query`                                                                           | `courseEditorQuery(input)`, `courseQuery(input)`        |
+| No recibe entrada             | Una constante llamada `<noun>Query`                                                                                                | `currentLicenseQuery`                                   |
+| Lista paginada para una tabla | `get<Things>PageQuery(input)`, que el loader llama con el tamaño de página que `dataGridPageSize(id)` lee de la cookie de la tabla | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
 ## Claves de consulta
 

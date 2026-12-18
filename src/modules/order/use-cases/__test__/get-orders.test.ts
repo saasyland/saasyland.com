@@ -27,7 +27,7 @@ import {
 import { ORDER_DISCOUNT_FILTER } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
-import { getOrdersPageQuery, getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
+import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 import { user } from "~/src/modules/user/user.schema"
 
 const NOW = new Date("2026-11-20T15:00:00.000Z")
@@ -54,7 +54,7 @@ afterEach(() => {
 
 describe("get-orders", () => {
   it("lists every order newest first with its account, amounts in major units and the total", async () => {
-    const { rows, total } = await executeQuery(getOrdersQuery)
+    const { rows, total } = await executeQuery(getOrdersPageQuery())
 
     expect(total).toBe(ORDERS.length)
     expect(rows.map(({ id }) => id)).toStrictEqual([PAID_CORE.id, PENDING_CORE.id, PARTLY_REFUNDED_AGENCY.id, REFUNDED_GUEST.id])
@@ -207,12 +207,12 @@ describe("get-orders ranges and choices", () => {
   it("rejects a caller without the permission to read orders", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
 
-    await expect(executeQuery(getOrdersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects an editor", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: ADMIN_ID }))
 
-    await expect(executeQuery(getOrdersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getOrdersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 })

@@ -41,3 +41,17 @@ export const expectPrefetched = (router: AdminRouter, query: PrefetchedQuery, da
   expect(query.queryFn).toHaveBeenCalledOnce()
   expect(router.options.context.queryClient.getQueryData(query.queryKey)).toEqual(data)
 }
+
+export const expectPrefetchedPage = ({
+  data,
+  queryKey,
+  router,
+}: {
+  readonly data: unknown
+  readonly queryKey: QueryKey
+  readonly router: AdminRouter
+}): void => {
+  const state = router.options.context.queryClient.getQueryState(queryKey)
+  expect(state?.dataUpdateCount).toBe(1)
+  expect(state?.data).toEqual(data)
+}

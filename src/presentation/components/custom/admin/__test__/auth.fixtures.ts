@@ -12,7 +12,7 @@ import type { BusinessProfile } from "~/src/modules/business-profile/business-pr
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
-import { getUsersPageQuery, getUsersQuery } from "~/src/modules/user/use-cases/get-users"
+import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import type { User } from "~/src/modules/user/user.types"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
@@ -44,7 +44,7 @@ export const adminBusinessProfile = (overrides: Partial<BusinessProfile["detail"
 
 export const seedAuthQueries = (queryClient: QueryClient): void => {
   queryClient.setQueryData(businessProfileQuery.queryKey, adminBusinessProfile())
-  queryClient.setQueryData(getUsersQuery.queryKey, { pendingVerification: 0, rows: [adminUser()], total: 1 })
+  queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [adminUser()], total: 1 })
   queryClient.setQueryData(getUsersPageQuery({ pageSize: PREVIEW_PAGE_SIZE }).queryKey, {
     pendingVerification: 0,
     rows: [adminUser()],

@@ -1,13 +1,19 @@
+import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { IDS, LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
-import { getCoursesQuery } from "~/src/modules/course/use-cases/get-courses"
+import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 
 import { expectLocalizedAdminPage, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
+
+import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
+
+import { COURSE_GRID_ID } from "~/src/presentation/components/custom/admin/courses/course-columns"
 
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 
@@ -30,7 +36,20 @@ describe("admin course route loaders", () => {
     const router = await loadAsAdmin("/admin/courses", ADMIN_SESSION)
 
     expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title", "Courses")
-    expect(router.options.context.queryClient.getQueryData(getCoursesQuery.queryKey)).toHaveProperty("total", 3)
+    expect(router.options.context.queryClient.getQueryData(getCoursesPageQuery().queryKey)).toHaveProperty("total", 3)
+  })
+
+  it("loads the course list at the page size the administrator's courses grid stored in its cookie", async () => {
+    const pageSize = MAX_PAGE_SIZE
+    const stored = encodeURIComponent(JSON.stringify({ pageSize }))
+    vi.mocked(getRequest).mockReturnValue(
+      new Request("http://127.0.0.1:3000/admin/courses", { headers: { cookie: `${DATA_GRID_COOKIE.PREFIX}${COURSE_GRID_ID}=${stored}` } }),
+    )
+    const router = await loadAsAdmin("/admin/courses", ADMIN_SESSION)
+    const { queryClient } = router.options.context
+
+    expect(queryClient.getQueryData(getCoursesPageQuery({ pageSize }).queryKey)).toHaveProperty("total", 3)
+    expect(queryClient.getQueryState(getCoursesPageQuery().queryKey)).toBeUndefined()
   })
 
   it("loads the create page with its page metadata", async () => {

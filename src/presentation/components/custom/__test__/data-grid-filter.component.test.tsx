@@ -14,6 +14,7 @@ import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import {
   type Person,
   TEAMS,
+  clearStoredLayouts,
   closePopover,
   columnTexts,
   gridMessages,
@@ -42,7 +43,7 @@ const chip = (column: string): HTMLElement => screen.getByRole("group", { hidden
 
 afterEach(() => {
   vi.useRealTimers()
-  localStorage.clear()
+  clearStoredLayouts()
 })
 
 describe("data grid filters", () => {

@@ -22,7 +22,7 @@ import {
 } from "~/src/modules/order/__test__/fixtures/order-buyers"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
-import { getCustomersPageQuery, getCustomersQuery } from "~/src/modules/order/use-cases/get-customers"
+import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 import { user } from "~/src/modules/user/user.schema"
 
 const customerIdsOf = async (input: Order["getCustomers"]): Promise<string[]> => {
@@ -49,7 +49,7 @@ afterEach(() => {
 
 describe("get-customers", () => {
   it("groups the orders by Polar customer, with the account, the order count and what was paid after refunds per currency", async () => {
-    const { rows, total } = await executeQuery(getCustomersQuery)
+    const { rows, total } = await executeQuery(getCustomersPageQuery())
 
     expect(total).toBe(3)
     expect(rows).toStrictEqual([
@@ -98,7 +98,7 @@ describe("get-customers", () => {
   it("keeps the account of a customer whose first orders arrived before the account was linked", async () => {
     await db.insert(order).values({ ...PAID_CORE, id: "ord_before_link", userId: JSON_NULL })
 
-    const { rows } = await executeQuery(getCustomersQuery)
+    const { rows } = await executeQuery(getCustomersPageQuery())
 
     expect(rows[0]?.orders).toBe(3)
     expect(rows[0]?.user?.id).toBe(BUYER_ID)
@@ -151,13 +151,13 @@ describe("get-customers", () => {
   it("answers an empty page when nobody has ordered", async () => {
     await db.delete(order)
 
-    await expect(executeQuery(getCustomersQuery)).resolves.toStrictEqual({ rows: [], total: 0 })
+    await expect(executeQuery(getCustomersPageQuery())).resolves.toStrictEqual({ rows: [], total: 0 })
   })
 
   it("rejects a caller without the permission to read orders", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
 
-    await expect(executeQuery(getCustomersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getCustomersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 })
 

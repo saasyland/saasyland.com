@@ -1,17 +1,25 @@
 import { useSyncExternalStore } from "react"
 
+import { createIsomorphicFn } from "@tanstack/react-start"
+import { getRequest } from "@tanstack/react-start/server"
 import * as zod from "zod"
 
 import { DATA_GRID_DENSITIES, DATA_GRID_PIN } from "~/src/integrations/tanstack-table/table.features"
 
-import { PAGE_SIZES } from "~/src/modules/_core/constants/pagination"
-import { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
+import { DEFAULT_PAGE_SIZE, PAGE_SIZES, type PageSize } from "~/src/modules/_core/constants/pagination"
+import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
-import { withWebStorage } from "~/src/lib/web-storage"
+import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 
-import { APP_DOMAIN } from "~/src/presentation/branding"
+import { readCookie, serializeCookie } from "~/src/lib/cookie"
 
-const STORAGE_PREFIX = `${APP_DOMAIN}:data-grid:v1:`
+const HTTPS = "https:"
+
+const NO_COOKIE = ""
+
+const EXPIRE_NOW = 0
+
+const COOKIE_MAX_AGE = SECONDS_PER_DAY * DATA_GRID_COOKIE.DAYS
 
 const columnIds = zod.array(zod.string())
 
@@ -35,11 +43,22 @@ interface StoredPreferences {
 
 const stored = new Map<string, StoredPreferences>()
 
-const refusedByTheBrowser = new Map<string, DataGridPreferences>()
+const keptForTheVisit = new Map<string, DataGridPreferences>()
 
 const listeners = new Set<() => void>()
 
-const storageKey = (id: string): string => `${STORAGE_PREFIX}${id}`
+const cookieName = (id: string): string => `${DATA_GRID_COOKIE.PREFIX}${id}`
+
+const cookieHeader = createIsomorphicFn()
+  .server(() => getRequest().headers.get("cookie"))
+  .client(() => globalThis.document.cookie)
+
+interface CookieRead {
+  readonly header: string | null
+  readonly id: string
+}
+
+const storedValue = ({ header, id }: CookieRead): string => readCookie({ header, name: cookieName(id) }) ?? NO_COOKIE
 
 const parse = (raw: string): DataGridPreferences => {
   try {
@@ -49,11 +68,8 @@ const parse = (raw: string): DataGridPreferences => {
   }
 }
 
-const storedPreferences = (area: Storage, id: string): DataGridPreferences => {
-  const raw = area.getItem(storageKey(id))
-  if (raw === null) {
-    return NO_PREFERENCES
-  }
+const cookiePreferences = ({ header, id }: CookieRead): DataGridPreferences => {
+  const raw = storedValue({ header, id })
 
   const known = stored.get(id)
   if (known?.raw === raw) {
@@ -66,30 +82,35 @@ const storedPreferences = (area: Storage, id: string): DataGridPreferences => {
   return preferences
 }
 
-const preferencesOf = (id: string): DataGridPreferences => {
-  const refused = refusedByTheBrowser.get(id)
-  if (refused !== undefined) {
-    return refused
-  }
+const preferencesIn = ({ header, id }: CookieRead): DataGridPreferences => keptForTheVisit.get(id) ?? cookiePreferences({ header, id })
 
-  return withWebStorage(WEB_STORAGE.LOCAL, (area) => storedPreferences(area, id), NO_PREFERENCES)
-}
+const browserPreferences = (id: string): DataGridPreferences => preferencesIn({ header: globalThis.document.cookie, id })
 
-const store = (area: Storage, id: string, preferences: DataGridPreferences): boolean => {
+const requestPreferences = (id: string): DataGridPreferences => preferencesIn({ header: cookieHeader(), id })
+
+const valueOf = (preferences: DataGridPreferences): string => {
   if (Object.keys(preferences).length === 0) {
-    area.removeItem(storageKey(id))
-  } else {
-    area.setItem(storageKey(id), JSON.stringify(preferences))
+    return NO_COOKIE
   }
 
-  return true
+  return JSON.stringify(preferences)
 }
 
-const save = (id: string, preferences: DataGridPreferences): void => {
-  if (withWebStorage(WEB_STORAGE.LOCAL, (area) => store(area, id, preferences), false)) {
-    refusedByTheBrowser.delete(id)
+const save = ({ id, preferences }: { readonly id: string; readonly preferences: DataGridPreferences }): void => {
+  const value = valueOf(preferences)
+  if (encodeURIComponent(value).length <= DATA_GRID_COOKIE.MAX_VALUE_LENGTH) {
+    const maxAge = value === NO_COOKIE ? EXPIRE_NOW : COOKIE_MAX_AGE
+    globalThis.document.cookie = serializeCookie({
+      name: cookieName(id),
+      options: { maxAge, secure: globalThis.location.protocol === HTTPS },
+      value,
+    })
+  }
+
+  if (storedValue({ header: globalThis.document.cookie, id }) === value) {
+    keptForTheVisit.delete(id)
   } else {
-    refusedByTheBrowser.set(id, preferences)
+    keptForTheVisit.set(id, preferences)
   }
 
   for (const listener of listeners) {
@@ -105,7 +126,7 @@ const subscribe = (listener: () => void): (() => void) => {
   }
 }
 
-const serverPreferences = (): DataGridPreferences => NO_PREFERENCES
+export const dataGridPageSize = (id: string): PageSize => requestPreferences(id).pageSize ?? DEFAULT_PAGE_SIZE
 
 export interface DataGridPreferencesState {
   readonly preferences: DataGridPreferences
@@ -114,17 +135,21 @@ export interface DataGridPreferencesState {
 }
 
 export const useDataGridPreferences = (id: string): DataGridPreferencesState => {
-  const preferences = useSyncExternalStore(subscribe, () => preferencesOf(id), serverPreferences)
+  const preferences = useSyncExternalStore(
+    subscribe,
+    () => browserPreferences(id),
+    () => requestPreferences(id),
+  )
 
   return {
     preferences,
 
     reset: () => {
-      save(id, NO_PREFERENCES)
+      save({ id, preferences: NO_PREFERENCES })
     },
 
     update: (change) => {
-      save(id, { ...preferencesOf(id), ...change })
+      save({ id, preferences: { ...browserPreferences(id), ...change } })
     },
   }
 }

@@ -4,15 +4,21 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
-import { getAuditLogQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { invitation } from "~/src/modules/invitation/invitation.schema"
 import { listInvitationsQuery } from "~/src/modules/invitation/use-cases/list-invitations"
 import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
-import { getUsersQuery } from "~/src/modules/user/use-cases/get-users"
+import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { user } from "~/src/modules/user/user.schema"
 
-import { EMPTY_PAGE, expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
+import {
+  EMPTY_PAGE,
+  expectLocalizedAdminPage,
+  expectPrefetched,
+  expectPrefetchedPage,
+  loadAsAdmin,
+} from "~/src/routes/__test__/fixtures/admin-router"
 import { Route as UsersIndexRoute } from "~/src/routes/admin.users.index"
 
 afterEach(() => vi.restoreAllMocks())
@@ -23,8 +29,11 @@ describe("admin user route loaders", () => {
   })
 
   it("populates required query data before rendering /admin/users/all", async () => {
-    vi.spyOn(getUsersQuery, "queryFn")
-    expectPrefetched(await loadAsAdmin("/admin/users/all"), getUsersQuery, { ...EMPTY_PAGE, pendingVerification: 0 })
+    expectPrefetchedPage({
+      data: { ...EMPTY_PAGE, pendingVerification: 0 },
+      queryKey: getUsersPageQuery().queryKey,
+      router: await loadAsAdmin("/admin/users/all"),
+    })
   })
 
   it("loads localized metadata and the open invitations before rendering /admin/users/invitations", async () => {
@@ -39,12 +48,11 @@ describe("admin user route loaders", () => {
 
   it("loads localized metadata and the first page of the audit log before rendering /admin/users/audit-log", async () => {
     await db.delete(auditLog)
-    vi.spyOn(getAuditLogQuery, "queryFn")
 
     const router = await loadAsAdmin("/admin/users/audit-log")
 
     expectLocalizedAdminPage(router)
-    expectPrefetched(router, getAuditLogQuery, EMPTY_PAGE)
+    expectPrefetchedPage({ data: EMPTY_PAGE, queryKey: getAuditLogPageQuery().queryKey, router })
   })
 
   it("titles a user's profile after them and loads their account and sessions", async () => {

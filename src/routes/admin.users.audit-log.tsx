@@ -9,7 +9,9 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
-import { getAuditLogPageQuery, getAuditLogQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+
+import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 
 import { pageHead } from "~/src/lib/seo"
 
@@ -56,10 +58,11 @@ export const Route = createFileRoute("/admin/users/audit-log")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
+    const pageSize = dataGridPageSize(AUDIT_LOG_GRID_ID)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-      context.queryClient.query({ ...getAuditLogQuery, staleTime: "static" }),
+      context.queryClient.query({ ...getAuditLogPageQuery({ pageSize }), staleTime: "static" }),
     ])
 
     return { locale, metadata }

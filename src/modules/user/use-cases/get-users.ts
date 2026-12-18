@@ -96,5 +96,3 @@ export const getUsersPageQuery = (input: User["getUsers"] = {}) =>
     queryFn: () => getUsers({ data: input }),
     queryKey: [...USER_QUERY_KEYS.LIST, userZodSchemas.getUsers.parse(input)],
   })
-
-export const getUsersQuery = getUsersPageQuery()

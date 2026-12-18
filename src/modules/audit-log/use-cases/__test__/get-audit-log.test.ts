@@ -11,7 +11,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
-import { getAuditLogPageQuery, getAuditLogQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 import { user } from "~/src/modules/user/user.schema"
 
 const ADMIN = { email: "grace@example.test", id: "01900000-0000-7000-8000-00000000a001", name: "Grace Admin" }
@@ -64,7 +64,7 @@ afterEach(() => {
 
 describe("get-audit-log", () => {
   it("lists every entry newest first with the accounts that still exist, the details and the country", async () => {
-    const { rows, total } = await executeQuery(getAuditLogQuery)
+    const { rows, total } = await executeQuery(getAuditLogPageQuery())
 
     expect(total).toBe(3)
     expect(rows).toStrictEqual([
@@ -131,10 +131,10 @@ describe("get-audit-log", () => {
   it("refuses an account without the audit log permission", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: CUSTOMER.id }))
 
-    await expect(executeQuery(getAuditLogQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
 
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: CUSTOMER.id }))
 
-    await expect(executeQuery(getAuditLogQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })

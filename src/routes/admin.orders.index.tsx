@@ -10,7 +10,9 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
-import { getOrdersPageQuery, getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
+import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
+
+import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
@@ -56,10 +58,11 @@ export const Route = createFileRoute("/admin/orders/")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
+    const pageSize = dataGridPageSize(ORDER_GRID_ID)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: ORDERS_NAMESPACE }),
       preloadNamespaces({ locale, namespaces: NAMESPACES, queryClient: context.queryClient }),
-      context.queryClient.query({ ...getOrdersQuery, staleTime: "static" }),
+      context.queryClient.query({ ...getOrdersPageQuery({ pageSize }), staleTime: "static" }),
       context.queryClient.query({ ...orderFiltersQuery, staleTime: "static" }),
     ])
 

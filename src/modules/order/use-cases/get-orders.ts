@@ -120,5 +120,3 @@ export const getOrdersPageQuery = (input: Order["getOrders"] = {}) =>
     queryFn: () => getOrders({ data: input }),
     queryKey: [...ORDER_QUERY_KEYS.LIST, orderZodSchemas.getOrders.parse(input)],
   })
-
-export const getOrdersQuery = getOrdersPageQuery()

@@ -7,7 +7,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { courseProgressQuery } from "~/src/modules/lesson-progress/use-cases/get-course-progress"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
-import { getUsersQuery } from "~/src/modules/user/use-cases/get-users"
+import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
 
@@ -85,7 +85,7 @@ describe("the admin pages an editor loads", () => {
     })
 
     expect(courseProgressQuery.queryFn).toHaveBeenCalledOnce()
-    expect(cached.getQueryState(getUsersQuery.queryKey)).toBeUndefined()
+    expect(cached.getQueryState(getUsersPageQuery().queryKey)).toBeUndefined()
     expect(cached.getQueryState(revenueQuery().queryKey)).toBeUndefined()
   })
 

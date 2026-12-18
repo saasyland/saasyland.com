@@ -24,7 +24,7 @@ metaDescription: "A tabela do admin: busca, filtros por coluna, ordenação, lay
 | Prop               | Finalidade                                                                                                                          |
 | ------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `columns`          | O conjunto de colunas do `<entity>-columns.tsx` da página. Toda linha precisa de um `id` do tipo string, usado como ID da linha     |
-| `id`               | Dá nome à grade: a chave do seu layout salvo no navegador e o começo do nome do seu arquivo CSV                                     |
+| `id`               | Nomeia a grade: o fim do nome do seu cookie de layout e o início do nome do seu arquivo CSV                                         |
 | `label`            | O nome acessível da tabela, geralmente o título da página                                                                           |
 | `data`             | Linhas em memória, para uma grade que busca, filtra, ordena e pagina no cliente                                                     |
 | `query`            | Modo servidor: uma função da requisição da grade que retorna query options resolvidas em `{ rows, total }`                          |
@@ -101,7 +101,7 @@ interface DataGridRequest {
 
 ## Layout
 
-O administrador reorganiza a grade, e o navegador guarda isso sob o `id` da grade em `localStorage` (`src/hooks/use-data-grid-preferences.ts`): quais colunas aparecem, a ordem delas, quais estão fixadas, as larguras, a densidade das linhas e o tamanho da página. Busca, filtros, ordenação e seleção não são guardados. Restaurar layout traz de volta os padrões. Quando o navegador recusa o armazenamento, o layout dura só a visita.
+O administrador reorganiza a grade, e o navegador a guarda em um cookie por grade, com o nome do `id` da grade (`src/hooks/use-data-grid-preferences.ts`): quais colunas aparecem, sua ordem, quais estão fixadas, suas larguras, a densidade das linhas e o tamanho da página. O servidor lê esse cookie, então a primeira renderização já mostra o layout salvo e a hidratação não muda nada. Uma rota cuja grade pagina no servidor pré-carrega a primeira página com `dataGridPageSize(id)`, como faz `/admin/courses`, então o navegador não pede as linhas de novo depois que a página carrega. Busca, filtros, ordenação e seleção não são guardados. Redefinir layout volta aos padrões e apaga o cookie. Um layout cujo valor de cookie passaria de `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` caracteres, ou que o navegador se recusa a guardar, dura pela visita.
 
 - **Menu Colunas.** Mostra e oculta cada coluna que pode ser ocultada.
 - **Menu da coluna.** O botão ⋮ de cada cabeçalho ordena de forma crescente ou decrescente, limpa a ordenação, fixa a coluna à esquerda ou à direita, desafixa, move a coluna uma posição para a esquerda ou para a direita dentro do seu lado e a oculta.

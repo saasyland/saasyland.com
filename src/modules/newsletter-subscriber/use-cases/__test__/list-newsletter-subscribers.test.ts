@@ -16,10 +16,7 @@ import {
   NEWSLETTER_TOKEN_LENGTH,
 } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
-import {
-  listNewsletterSubscribersPageQuery,
-  listNewsletterSubscribersQuery,
-} from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
 const POLISH: SupportedLocale = "pl-PL"
 const NOW = Date.parse("2026-11-20T10:00:00.000Z")
@@ -58,7 +55,7 @@ afterEach(() => {
 
 describe("list-newsletter-subscribers", () => {
   it("lists every subscriber, newest sign-up first, without their tokens", async () => {
-    await expect(executeQuery(listNewsletterSubscribersQuery)).resolves.toStrictEqual({
+    await expect(executeQuery(listNewsletterSubscribersPageQuery())).resolves.toStrictEqual({
       rows: [
         { ...SUBSCRIBERS[1], subscribedAt: null, unsubscribedAt: null },
         { ...SUBSCRIBERS[0], unsubscribedAt: null },
@@ -96,6 +93,6 @@ describe("list-newsletter-subscribers", () => {
   it("rejects a caller who may not open the admin", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
 
-    await expect(executeQuery(listNewsletterSubscribersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(listNewsletterSubscribersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 })

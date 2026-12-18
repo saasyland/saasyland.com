@@ -18,6 +18,7 @@ import { Route as TermsRoute } from "~/src/routes/_site._marketing.terms"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { FEATURE_STATUS, type FeatureStatus } from "~/src/data/navigation.constants"
+import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import affiliates from "~/messages/en-US/pages.legal.affiliates.json"
@@ -101,6 +102,7 @@ const renderPrivacy = async ({ locale, program }: { locale: SupportedLocale; pro
   const copy = t("sections.cookies.body", {
     cookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
     email: CONTACT_EMAIL,
+    gridDays: DATA_GRID_COOKIE.DAYS,
     program,
     sidebarDays: SIDEBAR_COOKIE.DAYS,
   })

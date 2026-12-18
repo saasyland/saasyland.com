@@ -105,7 +105,7 @@ const getOrders = paginationSchema.extend({
 
 `paginationSchema`, `searchTextField`, `choiceOf` e `sortingOf` vêm de `src/modules/_core/utils/pagination.ts`; os limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` e `MAX_FILTER_VALUES`, de `src/modules/_core/constants/pagination.ts`, e `idField`, `countryCodeField`, `numberRangeField` e `dateRangeField`, de `src/modules/_core/utils/zod-fields.ts`. A grade usa os mesmos limites, de modo que a caixa de busca aceita <RepositoryFact name="dataGridSearchMaxLength" /> caracteres e a grade ordena por até <RepositoryFact name="dataGridMaxSortedColumns" /> colunas. `getOrders` transforma cada filtro em SQL; um intervalo de valores em dinheiro compara cada pedido na sua própria moeda com `inMinorUnits`.
 
-Pré-carregue a primeira página no loader da rota com `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; a primeira requisição da grade gera a mesma chave de query.
+Pré-carregue a primeira página no loader da rota com `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; a primeira requisição da grade gera a mesma chave de query.
 
 ## 4. Espelhe no esqueleto
 

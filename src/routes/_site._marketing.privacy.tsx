@@ -7,6 +7,7 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
+import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
@@ -42,6 +43,7 @@ const PrivacyPage = (): JSX.Element => {
               {t(`sections.${section}.body`, {
                 cookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
                 email: CONTACT_EMAIL,
+                gridDays: DATA_GRID_COOKIE.DAYS,
                 program: AFFILIATE_PROGRAM,
                 sidebarDays: SIDEBAR_COOKIE.DAYS,
               })}

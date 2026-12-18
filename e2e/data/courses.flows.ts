@@ -515,13 +515,13 @@ export const COURSES_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-courses-grid",
     outcome:
-      "/admin/courses finds a course by its slug, filters the catalogue by status on the server and shows the filtered empty state, and keeps a hidden column after a reload until the layout is reset",
+      "/admin/courses finds a course by its slug, filters the catalogue by status on the server and shows the filtered empty state, and keeps a hidden column and the page size after a reload, rendered by the server with no second request for the rows, until the layout is reset",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "course-admin.spec.ts",
         title:
-          "an administrator finds a course by its slug, filters the catalogue by status, hides a column and keeps the layout after a reload",
+          "an administrator finds a course by its slug, filters the catalogue by status, hides a column, shows the largest page and gets that layout from the server after a reload",
       },
     ],
   },

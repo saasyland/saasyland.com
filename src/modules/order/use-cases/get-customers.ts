@@ -106,5 +106,3 @@ export const getCustomersPageQuery = (input: Order["getCustomers"] = {}) =>
     queryFn: () => getCustomers({ data: input }),
     queryKey: [...ORDER_QUERY_KEYS.CUSTOMERS, orderZodSchemas.getCustomers.parse(input)],
   })
-
-export const getCustomersQuery = getCustomersPageQuery()

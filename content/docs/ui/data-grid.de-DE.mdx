@@ -24,7 +24,7 @@ metaDescription: "Die Tabellenkomponente im Adminbereich: Suche, Spaltenfilter, 
 | Prop               | Zweck                                                                                                                                                   |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `columns`          | Der Spaltensatz aus der `<entity>-columns.tsx` der Seite. Jede Zeile braucht eine String-`id`, die als Zeilen-ID dient                                  |
-| `id`               | Benennt das Raster: der Schlüssel seines gespeicherten Layouts im Browser und der Anfang seines CSV-Dateinamens                                         |
+| `id`               | Benennt das Raster: das Ende des Namens seines Layout-Cookies und der Anfang seines CSV-Dateinamens                                                     |
 | `label`            | Der zugängliche Name der Tabelle, meist der Seitentitel                                                                                                 |
 | `data`             | Zeilen im Arbeitsspeicher, für ein Raster, das auf dem Client sucht, filtert, sortiert und paginiert                                                    |
 | `query`            | Servermodus: eine Funktion der Anfrage des Rasters, die Query-Optionen zurückgibt, die zu `{ rows, total }` auflösen                                    |
@@ -101,7 +101,7 @@ interface DataGridRequest {
 
 ## Layout
 
-Der Admin stellt das Raster um, und der Browser speichert es unter der `id` des Rasters in `localStorage` (`src/hooks/use-data-grid-preferences.ts`): welche Spalten sichtbar sind, ihre Reihenfolge, welche angeheftet sind, ihre Breiten, die Zeilendichte und die Seitengröße. Suche, Filter, Sortierung und Auswahl werden nicht gespeichert. Layout zurücksetzen stellt die Standardwerte wieder her. Verweigert der Browser den Speicher, bleibt das Layout nur für den Besuch erhalten.
+Der Admin stellt das Raster um, und der Browser speichert es in einem Cookie pro Raster, das nach der `id` des Rasters benannt ist (`src/hooks/use-data-grid-preferences.ts`): welche Spalten sichtbar sind, ihre Reihenfolge, welche angeheftet sind, ihre Breiten, die Zeilendichte und die Seitengröße. Der Server liest dieses Cookie, sodass schon das erste Rendern das gespeicherte Layout zeigt und die Hydration nichts ändert. Eine Route, deren Raster auf dem Server blättert, lädt die erste Seite mit `dataGridPageSize(id)` vor, wie `/admin/courses`, sodass der Browser die Zeilen nach dem Laden der Seite nicht noch einmal anfordert. Suche, Filter, Sortierung und Auswahl werden nicht gespeichert. Layout zurücksetzen stellt die Standardwerte wieder her und löscht das Cookie. Ein Layout, dessen Cookie-Wert länger als `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` Zeichen würde oder das der Browser nicht speichert, bleibt nur für den Besuch erhalten.
 
 - **Menü Spalten.** Blendet jede Spalte ein und aus, die sich ausblenden lässt.
 - **Spaltenmenü.** Die Schaltfläche ⋮ jeder Kopfzeile sortiert aufsteigend oder absteigend, hebt die Sortierung auf, heftet die Spalte links oder rechts an, löst sie, verschiebt sie innerhalb ihrer Seite um eine Stelle nach links oder rechts und blendet sie aus.

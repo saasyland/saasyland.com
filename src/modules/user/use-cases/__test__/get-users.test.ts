@@ -17,7 +17,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { FLAG_FILTER } from "~/src/modules/_core/constants/pagination"
-import { getUsersPageQuery, getUsersQuery } from "~/src/modules/user/use-cases/get-users"
+import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { USER_STATUS } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
@@ -65,7 +65,7 @@ describe("list-users", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 
-    const result = await executeQuery(getUsersQuery)
+    const result = await executeQuery(getUsersPageQuery())
     expect(result.rows.map((row) => row.id)).toEqual([
       "row-11",
       "row-10",
@@ -89,7 +89,7 @@ describe("list-users", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
 
-    await expect(executeQuery(getUsersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects an editor", async () => {
@@ -98,7 +98,7 @@ describe("list-users", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: USER_ID }))
 
-    await expect(executeQuery(getUsersQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects when the caller is signed out", async () => {
@@ -107,7 +107,7 @@ describe("list-users", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
 
-    await expect(executeQuery(getUsersQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
+    await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
   })
 
   it("returns the remaining page and keeps the database total", async () => {
@@ -118,7 +118,7 @@ describe("list-users", () => {
 
   it("returns an empty page for an empty table", async () => {
     await db.delete(user)
-    const result = await executeQuery(getUsersQuery)
+    const result = await executeQuery(getUsersPageQuery())
     expect(result).toMatchObject({ rows: [], total: 0 })
   })
 

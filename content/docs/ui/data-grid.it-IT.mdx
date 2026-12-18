@@ -24,7 +24,7 @@ metaDescription: "La tabella dell’amministrazione: ricerca, filtri per colonna
 | Prop               | Scopo                                                                                                                                      |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------ |
 | `columns`          | L’insieme di colonne del `<entity>-columns.tsx` della pagina. Ogni riga ha bisogno di un `id` stringa, usato come ID della riga            |
-| `id`               | Dà un nome alla griglia: la chiave del suo layout salvato nel browser e l’inizio del nome del suo file CSV                                 |
+| `id`               | Dà il nome alla griglia: la fine del nome del suo cookie di layout e l’inizio del nome del suo file CSV                                    |
 | `label`            | Il nome accessibile della tabella, di solito il titolo della pagina                                                                        |
 | `data`             | Righe in memoria, per una griglia che cerca, filtra, ordina e pagina sul client                                                            |
 | `query`            | Modalità server: una funzione della richiesta della griglia che restituisce opzioni di query risolte in `{ rows, total }`                  |
@@ -101,7 +101,7 @@ interface DataGridRequest {
 
 ## Layout
 
-L’amministratore riorganizza la griglia e il browser la conserva sotto l’`id` della griglia in `localStorage` (`src/hooks/use-data-grid-preferences.ts`): quali colonne sono visibili, il loro ordine, quali sono fissate, le loro larghezze, la densità delle righe e la dimensione della pagina. Ricerca, filtri, ordinamento e selezione non vengono conservati. Ripristina layout rimette i valori predefiniti. Quando il browser rifiuta l’archiviazione, il layout resta solo per la durata della visita.
+L’amministratore riorganizza la griglia, e il browser la conserva in un cookie per griglia, che prende il nome dall’`id` della griglia (`src/hooks/use-data-grid-preferences.ts`): quali colonne sono visibili, il loro ordine, quali sono fissate, le loro larghezze, la densità delle righe e la dimensione della pagina. Il server legge quel cookie, così il primo rendering mostra già il layout salvato e l’idratazione non cambia nulla. Una route la cui griglia pagina sul server precarica la prima pagina con `dataGridPageSize(id)`, come fa `/admin/courses`, così il browser non richiede di nuovo le righe dopo il caricamento della pagina. Ricerca, filtri, ordinamento e selezione non vengono conservati. Ripristina layout riporta i valori predefiniti ed elimina il cookie. Un layout il cui valore di cookie supererebbe `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` caratteri, o che il browser rifiuta di salvare, dura per la visita.
 
 - **Menu Colonne.** Mostra e nasconde ogni colonna che si può nascondere.
 - **Menu della colonna.** Il pulsante ⋮ di ogni intestazione ordina in modo crescente o decrescente, toglie l’ordinamento, fissa la colonna a sinistra o a destra, la sblocca, la sposta di un posto a sinistra o a destra all’interno del suo lato e la nasconde.

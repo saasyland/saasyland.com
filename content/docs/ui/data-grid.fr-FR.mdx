@@ -24,7 +24,7 @@ metaDescription: "Le tableau de l’administration : recherche, filtres de colo
 | Prop               | Rôle                                                                                                                                                    |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `columns`          | Le jeu de colonnes du `<entity>-columns.tsx` de la page. Chaque ligne a besoin d’un `id` de type chaîne, utilisé comme identifiant de ligne             |
-| `id`               | Nomme la grille : la clé de sa disposition enregistrée dans le navigateur et le début du nom de son fichier CSV                                         |
+| `id`               | Nomme la grille : la fin du nom de son cookie de disposition et le début du nom de son fichier CSV                                                      |
 | `label`            | Le nom accessible du tableau, en général le titre de la page                                                                                            |
 | `data`             | Des lignes en mémoire, pour une grille qui recherche, filtre, trie et pagine côté client                                                                |
 | `query`            | Mode serveur : une fonction de la demande de la grille qui renvoie des options de query résolues en `{ rows, total }`                                   |
@@ -101,7 +101,7 @@ interface DataGridRequest {
 
 ## Disposition
 
-L’administrateur réorganise la grille, et le navigateur la conserve sous l’`id` de la grille dans `localStorage` (`src/hooks/use-data-grid-preferences.ts`) : les colonnes affichées, leur ordre, celles qui sont épinglées, leurs largeurs, la densité des lignes et la taille de page. La recherche, les filtres, le tri et la sélection ne sont pas conservés. Réinitialiser la disposition rétablit les valeurs par défaut. Lorsque le navigateur refuse le stockage, la disposition dure le temps de la visite.
+L’administrateur réorganise la grille, et le navigateur la conserve dans un cookie par grille, nommé d’après l’`id` de la grille (`src/hooks/use-data-grid-preferences.ts`) : les colonnes affichées, leur ordre, celles qui sont épinglées, leurs largeurs, la densité des lignes et la taille de page. Le serveur lit ce cookie, si bien que le premier rendu montre déjà la disposition enregistrée et que l’hydratation ne change rien. Une route dont la grille pagine sur le serveur précharge la première page avec `dataGridPageSize(id)`, comme `/admin/courses`, si bien que le navigateur ne redemande jamais les lignes une fois la page chargée. La recherche, les filtres, le tri et la sélection ne sont pas conservés. Réinitialiser la disposition rétablit les valeurs par défaut et supprime le cookie. Une disposition dont la valeur de cookie dépasserait `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` caractères, ou que le navigateur refuse d’enregistrer, dure le temps de la visite.
 
 - **Menu Colonnes.** Affiche et masque chaque colonne qui peut être masquée.
 - **Menu de colonne.** Le bouton ⋮ de chaque en-tête trie par ordre croissant ou décroissant, efface le tri, épingle la colonne à gauche ou à droite, la détache, la déplace d’une place vers la gauche ou la droite de son côté, et la masque.

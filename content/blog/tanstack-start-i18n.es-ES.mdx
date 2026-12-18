@@ -196,10 +196,11 @@ export const Route = createFileRoute("/admin/courses/")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
+    const pageSize = dataGridPageSize(COURSE_GRID_ID)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getCoursesQuery, staleTime: "static" }),
+      context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" }),
     ])
 
     return { locale, metadata }

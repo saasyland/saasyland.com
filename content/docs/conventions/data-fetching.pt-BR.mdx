@@ -17,11 +17,11 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   })
 ```
 
-| Tipo de leitura                | Exportação                                                                | Exemplo                                          |
-| ------------------------------ | ------------------------------------------------------------------------- | ------------------------------------------------ |
-| Recebe uma entrada             | Uma função que retorna options, chamada `<noun>Query`                     | `courseEditorQuery(input)`, `courseQuery(input)` |
-| Não recebe entrada             | Uma constante chamada `<noun>Query`                                       | `currentLicenseQuery`                            |
-| Lista paginada para uma tabela | `get<Things>PageQuery(input)` e a primeira página como `get<Things>Query` | `getOrdersPageQuery`, `getOrdersQuery`           |
+| Tipo de leitura                | Exportação                                                                                                                  | Exemplo                                                 |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Recebe uma entrada             | Uma função que retorna options, chamada `<noun>Query`                                                                       | `courseEditorQuery(input)`, `courseQuery(input)`        |
+| Não recebe entrada             | Uma constante chamada `<noun>Query`                                                                                         | `currentLicenseQuery`                                   |
+| Lista paginada para uma tabela | `get<Things>PageQuery(input)`, que o loader chama com o tamanho de página que `dataGridPageSize(id)` lê do cookie da tabela | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
 ## Chaves de query
 

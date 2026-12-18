@@ -12,7 +12,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { NEWSLETTER_ISSUE_STATUS } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
-import { getNewsletterIssuesPageQuery, getNewsletterIssuesQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 
 const POLISH = "pl-PL"
 const NOW = Date.parse("2026-11-20T10:00:00.000Z")
@@ -51,7 +51,7 @@ afterEach(() => {
 
 describe("get-newsletter-issues", () => {
   it("lists the newest issue first with its English subject, progress and complete languages", async () => {
-    await expect(executeQuery(getNewsletterIssuesQuery)).resolves.toStrictEqual({
+    await expect(executeQuery(getNewsletterIssuesPageQuery())).resolves.toStrictEqual({
       rows: [
         {
           createdAt: new Date(NOW),
@@ -100,12 +100,12 @@ describe("get-newsletter-issues", () => {
   it("lists the issues for an editor", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
 
-    await expect(executeQuery(getNewsletterIssuesQuery)).resolves.toHaveProperty("rows")
+    await expect(executeQuery(getNewsletterIssuesPageQuery())).resolves.toHaveProperty("rows")
   })
 
   it("rejects a caller who may not open the admin", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
 
-    await expect(executeQuery(getNewsletterIssuesQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeQuery(getNewsletterIssuesPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 })

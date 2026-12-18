@@ -5,12 +5,18 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
-import { getNewsletterIssuesQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
+import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
-import { listNewsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
+import { listNewsletterSubscribersPageQuery } from "~/src/modules/newsletter-subscriber/use-cases/list-newsletter-subscribers"
 
-import { EMPTY_PAGE, expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
+import {
+  EMPTY_PAGE,
+  expectLocalizedAdminPage,
+  expectPrefetched,
+  expectPrefetchedPage,
+  loadAsAdmin,
+} from "~/src/routes/__test__/fixtures/admin-router"
 
 beforeEach(async () => {
   await db.delete(newsletterIssue)
@@ -21,19 +27,17 @@ afterEach(() => vi.restoreAllMocks())
 
 describe("admin newsletter route loaders", () => {
   it("loads the subscribers at /admin/newsletter", async () => {
-    vi.spyOn(listNewsletterSubscribersQuery, "queryFn")
     const router = await loadAsAdmin("/admin/newsletter")
 
     expectLocalizedAdminPage(router)
-    expectPrefetched(router, listNewsletterSubscribersQuery, EMPTY_PAGE)
+    expectPrefetchedPage({ data: EMPTY_PAGE, queryKey: listNewsletterSubscribersPageQuery().queryKey, router })
   })
 
   it("loads the issues at /admin/newsletter/issues", async () => {
-    vi.spyOn(getNewsletterIssuesQuery, "queryFn")
     const router = await loadAsAdmin("/admin/newsletter/issues")
 
     expectLocalizedAdminPage(router)
-    expectPrefetched(router, getNewsletterIssuesQuery, EMPTY_PAGE)
+    expectPrefetchedPage({ data: EMPTY_PAGE, queryKey: getNewsletterIssuesPageQuery().queryKey, router })
   })
 
   it("loads how many confirmed subscribers a new issue goes to at /admin/newsletter/compose", async () => {

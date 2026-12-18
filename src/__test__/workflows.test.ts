@@ -511,7 +511,9 @@ describe(DEPLOY_WORKFLOW, () => {
 
 describe(MAIN_WORKFLOW, () => {
   it(`runs the checks of ${CI_WORKFLOW} only for a commit that did not pass them before the merge`, () => {
-    expect(jobOf({ id: "tested", workflow: MAIN })).toContain('run: bun src/platform/ci/output-commit-tested.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"')
+    expect(jobOf({ id: "tested", workflow: MAIN })).toContain(
+      'run: bun src/platform/ci/output-commit-tested.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"',
+    )
     expect(jobOf({ id: "checks", workflow: MAIN })).toContain("needs: tested")
     expect(jobOf({ id: "checks", workflow: MAIN })).toContain(UNTESTED)
     expect(jobOf({ id: "checks", workflow: MAIN })).toContain(`uses: ./${CI_WORKFLOW}`)

@@ -1,4 +1,3 @@
-import { spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import process from "node:process"
 import { describe, expect, it, vi } from "vite-plus/test"
@@ -10,6 +9,7 @@ import {
   PATH_CONTEXT,
   REFERENCE_KIND,
   type Repository,
+  checkDocsReferences,
   docsReferenceProblems,
   gitIgnored,
   ignoreProbes,
@@ -27,8 +27,9 @@ import {
   wordsOf,
 } from "~/src/platform/checks/check-docs-references"
 import { codeBlocksOf, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { createTrackedDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 
 import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
 
@@ -281,19 +282,9 @@ describe("ignore probes", () => {
   })
 })
 
-const fixtureRepository = (files: Readonly<Record<string, string>>): string => {
-  const root = createContentDirectory(files)
-  const git = systemExecutable({ name: SYSTEM_EXECUTABLE.GIT })
-
-  spawnSync(git, ["init", "--quiet"], { cwd: root })
-  spawnSync(git, ["add", "--all"], { cwd: root })
-
-  return root
-}
-
 describe("docsReferenceProblems", () => {
   it("reads the tracked prose of a repository against its tracked files, scripts, code and own packages", () => {
-    const root = fixtureRepository(
+    const root = createTrackedDirectory(
       Object.fromEntries([
         [".gitignore", "/node_modules/\n"],
         ["README.md", "Run `bun run check` and read `src/lib/seo.ts` and `PACKAGE_CONSTANT`.\n"],
@@ -313,8 +304,26 @@ describe("docsReferenceProblems", () => {
     ])
   })
 
+  it("prints the problems and fails, or prints that it passed, as the check of a repository", () => {
+    const output = captureProgramOutput()
+
+    checkDocsReferences(
+      createTrackedDirectory({ [PAGE]: "`src/lib/old.ts`\n", "package.json": JSON.stringify({ scripts: {} }), "src/lib/seo.ts": "" }),
+    )
+
+    expect(output.stderr()).toBe(`${PAGE}:1 names the path src/lib/old.ts, which the repository does not have\n`)
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+
+    checkDocsReferences(
+      createTrackedDirectory({ [PAGE]: "`src/lib/seo.ts`\n", "package.json": JSON.stringify({ scripts: {} }), "src/lib/seo.ts": "" }),
+    )
+
+    expect(output.stdout()).toBe(`${PASSED}\n`)
+    expect(output.exitCode()).toBe(0)
+  })
+
   it("reads no package declarations when the project has none installed", () => {
-    expect(ownPackageDeclarations(fixtureRepository({ "package.json": "{}" }))).toStrictEqual([])
+    expect(ownPackageDeclarations(createTrackedDirectory({ "package.json": "{}" }))).toStrictEqual([])
   })
 })
 

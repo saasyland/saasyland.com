@@ -1,6 +1,11 @@
+import { writeFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
-import { SUMMARY_TITLE, TEST_OUTCOME, journeySummary, missingReport } from "~/src/platform/ci/write-journey-summary"
+import { SUMMARY_TITLE, TEST_OUTCOME, journeySummary, missingReport, writeJourneySummary } from "~/src/platform/ci/write-journey-summary"
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
 
 const CORE = "Core: pays in the Polar sandbox"
 const UPGRADE = "Core to Complete: pays the difference in the Polar sandbox"
@@ -39,6 +44,17 @@ describe("journeySummary", () => {
     expect(summary).toContain("### Run error\n\n```text\nError: Set POLAR_ACCESS_TOKEN")
     expect(summary).not.toContain("| Test |")
   })
+
+  it("labels the flaky and skipped tests and refuses a status that Playwright's report never writes", () => {
+    const flaky = { results: [{ duration: 2000, error: {} }, { duration: 3000 }], status: TEST_OUTCOME.FLAKY }
+    const skipped = { results: [], status: TEST_OUTCOME.SKIPPED }
+    const summary = journeySummary({ stats: STATS, suites: [{ specs: [{ tests: [flaky, skipped], title: CORE }] }] })
+
+    expect(summary).toContain(`| ${CORE} | flaky | 5 s |\n| ${CORE} | skipped | 0 s |`)
+    expect(() =>
+      journeySummary({ stats: STATS, suites: [{ specs: [{ tests: [{ results: [], status: "timedOut" }], title: CORE }] }] }),
+    ).toThrow(zod.ZodError)
+  })
 })
 
 describe("missingReport", () => {
@@ -46,5 +62,38 @@ describe("missingReport", () => {
     expect(missingReport("playwright-report/journey.json")).toBe(
       `${SUMMARY_TITLE}\n\nThe journey wrote no report to playwright-report/journey.json; its log says why.`,
     )
+  })
+})
+
+describe("writeJourneySummary", () => {
+  it("writes the summary of the report the journey wrote", () => {
+    const output = captureProgramOutput()
+    const report = { stats: STATS, suites: [{ specs: [{ tests: [passed], title: CORE }] }] }
+    const path = join(createContentDirectory({}), "journey.json")
+
+    writeFileSync(path, JSON.stringify(report))
+    withScriptArguments([path])
+    writeJourneySummary()
+
+    expect(output.stdout()).toBe(`${journeySummary(report)}\n`)
+    expect(output.stdout()).toContain(`| ${CORE} | passed | 61 s |`)
+  })
+
+  it("says that the journey wrote no report when the file is missing", () => {
+    const output = captureProgramOutput()
+    const path = join(createContentDirectory({}), "journey.json")
+
+    withScriptArguments([path])
+    writeJourneySummary()
+
+    expect(output.stdout()).toBe(`${missingReport(path)}\n`)
+  })
+
+  it("refuses to run without the path of the report", () => {
+    withScriptArguments([])
+
+    expect(() => {
+      writeJourneySummary()
+    }).toThrow(zod.ZodError)
   })
 })

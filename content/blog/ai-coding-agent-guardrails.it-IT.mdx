@@ -248,10 +248,10 @@ Abbiamo chiuso tutte le lacune della tabella il giorno dopo, nella #274. `code-s
 Il nostro controllo del changelog mostra il passo 4. L’esecuzione della CI di una pull request fallisce finché non esiste la voce che porta il suo numero, e il messaggio è la correzione:
 
 ```ts title="src/platform/checks/check-content.ts"
-export const pullRequestEntryProblems = (ref: string): string[] => {
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -424,9 +424,8 @@ La stessa suite esegue scansioni di accessibilità con axe in entrambi i temi di
 `src/platform/build/verify-build.ts` verifica proprietà dell’output della build che nessun test unitario può vedere: ogni pagina della documentazione e ogni articolo pubblicati sono stati prerenderizzati, nessun modulo solo server è arrivato in uno script del browser, ogni locale ha il proprio indice di ricerca, e il codice che il Worker carica a un avvio a freddo resta sotto un budget di byte, senza pacchetti che appartengono a richieste specifiche:
 
 ```ts title="src/platform/build/verify-build.ts"
-if (bootPackages.size > 0) {
-  throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
-}
+const BOOT_CLOSURE_MAX_BYTES = 51_200
+const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Anche il deploy ha i suoi controlli bloccanti. A novembre, un file d’ambiente di produzione conteneva ancora `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, il deploy l’ha caricato perché rifiutava solo i valori vuoti, e l’accesso con Google falliva con `invalid_client`. La pull request #223 ha fatto rifiutare al deploy i segnaposto prima della build: un valore tra parentesi quadre, o una parola di un breve elenco, con qualsiasi combinazione di maiuscole e minuscole.

@@ -1,9 +1,11 @@
-import { existsSync, globSync, readFileSync } from "node:fs"
+import { existsSync, globSync, mkdirSync, readFileSync, readlinkSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it } from "vite-plus/test"
+import process from "node:process"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
   type ScriptTargets,
+  checkFeatures,
   danglingScripts,
   featureRemoval,
   isInFootprint,
@@ -12,9 +14,14 @@ import {
   removedNames,
   removedNamespaces,
 } from "~/src/platform/checks/check-features"
+import { type CommandResult, FAILURE_EXIT_CODE, runCommand } from "~/src/platform/executables"
 import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type FeatureScenario } from "~/src/platform/features/features"
 import { pruneProject } from "~/src/platform/features/prune-references"
 import { PACKAGE_FILE } from "~/src/platform/features/prune-scripts"
+import { createTrackedDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
+
+vi.mock(import("~/src/platform/executables"), async (importOriginal) => ({ ...(await importOriginal()), runCommand: vi.fn() }))
 
 const ACCESS_FILE = "src/integrations/better-auth/auth.access.ts"
 const ROUTES_FILE = "src/routes.ts"
@@ -257,5 +264,153 @@ describe("the scripts of package.json in each scenario", () => {
     expect(danglingScripts({ scriptTargets: targetsIn(deleted), source: read(PACKAGE_FILE) })).toContain(
       `${PACKAGE_FILE}: \`check:content\` names src/platform/checks/check-content.ts, which the removed features delete`,
     )
+  })
+})
+
+const SITE_CHECKS = ["generate:cn", "generate:routes", "fmt", "check:types", "check:i18n"]
+const CONFIRM_PAGE = "src/routes/_site._marketing.newsletter.confirm.tsx"
+const PAGES_FILE = "src/lib/pages.ts"
+const PAGES_SOURCE = `import { ConfirmPage } from "~/src/routes/_site._marketing.newsletter.confirm"\n\nexport const PAGES = ["home", ConfirmPage]\n`
+const SITE_CHECK_CALLS = [
+  ["run", "generate:cn"],
+  ["run", "generate:routes"],
+  ["x", "vp", "fmt", PAGES_FILE],
+  ["run", "check:types"],
+  ["run", "check:i18n"],
+]
+
+interface CopiedProject {
+  readonly copy: string
+  readonly dependencies: string
+  readonly files: readonly string[]
+  readonly pages: string
+}
+
+const featureRepository = ({ scripts = {}, sources = {} }: { scripts?: object; sources?: Readonly<Record<string, string>> }): string => {
+  const root = createTrackedDirectory({
+    ".gitattributes": `${GENERATED} linguist-generated\n`,
+    ".gitignore": "/node_modules/\n",
+    [CONFIRM_MESSAGES]: "{}\n",
+    [CONFIRM_PAGE]: "export const ConfirmPage = () => null\n",
+    [GENERATED]: "export const routeTree = {}\n",
+    [LANDING_MESSAGES]: "{}\n",
+    [PACKAGE_FILE]: JSON.stringify({ scripts }),
+    [PAGES_FILE]: PAGES_SOURCE,
+    ...sources,
+  })
+
+  mkdirSync(join(root, "node_modules", ".bin"), { recursive: true })
+  writeFileSync(join(root, "node_modules", ".bin", "tsc"), "")
+
+  return root
+}
+
+const siteChecksPassing = ({ failing = -1 }: { failing?: number } = {}): CopiedProject[] => {
+  const copies: CopiedProject[] = []
+
+  vi.mocked(runCommand).mockImplementation(({ cwd }): CommandResult => {
+    const copy = String(cwd)
+
+    copies.push({
+      copy,
+      dependencies: readlinkSync(join(copy, "node_modules")),
+      files: [CONFIRM_MESSAGES, CONFIRM_PAGE, LANDING_MESSAGES, PAGES_FILE].filter((file) => existsSync(join(copy, file))),
+      pages: readFileSync(join(copy, PAGES_FILE), "utf8"),
+    })
+
+    return { status: copies.length - 1 === failing ? 1 : 0, stdout: "" }
+  })
+
+  return copies
+}
+
+const scenarioLine = ({ problems = 0, pruned = 1, scenario }: { problems?: number; pruned?: number; scenario: FeatureScenario }): string =>
+  `check:features ${scenario}: without ${removedFeatures(FEATURE_SCENARIOS[scenario]).join(", ")}; 2 files deleted, ${String(pruned)} files pruned, ${String(problems)} references left that cannot be pruned\n`
+
+describe("checkFeatures", () => {
+  afterEach(() => {
+    vi.mocked(runCommand).mockReset()
+  })
+
+  it("runs the site checks in a copy of the project without each feature of every scenario, and passes", () => {
+    const output = captureProgramOutput()
+    const root = featureRepository({ scripts: { "check:types": "tsc --noEmit" } })
+    const copies = siteChecksPassing()
+    withScriptArguments([])
+
+    checkFeatures(root)
+
+    expect(output.stdout()).toBe(
+      Object.values(FEATURE_SCENARIO)
+        .map((scenario) => scenarioLine({ scenario }))
+        .join(""),
+    )
+    expect(output.stderr()).toBe("")
+    expect(output.exitCode()).toBeUndefined()
+    expect(vi.mocked(runCommand).mock.calls.map(([{ args, command }]) => ({ args, command }))).toStrictEqual(
+      Object.values(FEATURE_SCENARIO).flatMap(() => SITE_CHECK_CALLS.map((args) => ({ args, command: process.execPath }))),
+    )
+    expect(copies.map(({ dependencies, files, pages }) => ({ dependencies, files, pages }))).toStrictEqual(
+      copies.map(() => ({
+        dependencies: join(root, "node_modules"),
+        files: [LANDING_MESSAGES, PAGES_FILE],
+        pages: 'export const PAGES = ["home"]\n',
+      })),
+    )
+    expect(copies.filter(({ copy }) => existsSync(copy))).toStrictEqual([])
+  })
+
+  it.each(SITE_CHECKS.map((check, index) => ({ check, index })))(
+    "fails the scenario when $check fails in the copy, and runs no later check",
+    ({ index }) => {
+      const output = captureProgramOutput()
+      siteChecksPassing({ failing: index })
+      withScriptArguments([FEATURE_SCENARIO.WITHOUT_COURSES])
+
+      checkFeatures(featureRepository({}))
+
+      expect(output.stderr()).toBe(`check:features: the site does not check in ${FEATURE_SCENARIO.WITHOUT_COURSES}\n`)
+      expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+      expect(runCommand).toHaveBeenCalledTimes(index + 1)
+    },
+  )
+
+  it("fails a scenario that leaves references it cannot prune or scripts that run what is gone, after the site checks pass", () => {
+    const output = captureProgramOutput()
+    siteChecksPassing()
+    withScriptArguments([FEATURE_SCENARIO.WEBSITE_ONLY, FEATURE_SCENARIO.WITHOUT_AUTH])
+
+    checkFeatures(
+      featureRepository({
+        scripts: { check: "bun run lint", confirm: `bun ${CONFIRM_PAGE}`, pages: `bun ${PAGES_FILE}` },
+        sources: {
+          [PAGE]: `import { ConfirmPage } from "~/src/routes/_site._marketing.newsletter.confirm"\n\nexport const PAGE = ConfirmPage\n`,
+        },
+      }),
+    )
+
+    const problems = [
+      `${PAGE}:3:21: \`ConfirmPage\` names what the removed features take away, and no array element, object property, JSX element, test, statement or declaration around it can go with it`,
+      `${PACKAGE_FILE}: \`check\` runs \`lint\`, which is neither one of its scripts nor an installed binary`,
+    ].join("\n")
+
+    expect(output.stdout()).toBe(
+      [FEATURE_SCENARIO.WEBSITE_ONLY, FEATURE_SCENARIO.WITHOUT_AUTH]
+        .map((scenario) => scenarioLine({ problems: 1, pruned: 3, scenario }))
+        .join(""),
+    )
+    expect(output.stderr()).toBe(
+      `${problems}\n${problems}\ncheck:features: the site does not check in ${FEATURE_SCENARIO.WEBSITE_ONLY}, in ${FEATURE_SCENARIO.WITHOUT_AUTH}\n`,
+    )
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+    expect(runCommand).toHaveBeenCalledTimes(SITE_CHECKS.length * 2)
+  })
+
+  it("refuses a scenario it does not know", () => {
+    withScriptArguments(["without-everything"])
+
+    expect(() => {
+      checkFeatures(featureRepository({}))
+    }).toThrow("Invalid option")
   })
 })

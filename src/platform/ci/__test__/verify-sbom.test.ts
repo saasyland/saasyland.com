@@ -1,7 +1,12 @@
+import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { SBOM_FORMAT, missingDependencies, packageOf } from "~/src/platform/ci/verify-sbom"
+import { SBOM_FILE, SBOM_FORMAT, missingDependencies, packageOf, verifySbom } from "~/src/platform/ci/verify-sbom"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
+import { PACKAGE_JSON } from "~/src/platform/toolchain/dependencies"
 
 const REACT = "react"
 const ROUTER = "@tanstack/react-router"
@@ -27,5 +32,50 @@ describe("missingDependencies", () => {
     expect(() =>
       missingDependencies({ dependencies: [], sbom: { bomFormat: SBOM_FORMAT, components: [component("pkg:pypi/requests@2.0.0")] } }),
     ).toThrow(zod.ZodError)
+  })
+})
+
+const CUSTOM_SBOM = "custom.cdx.json"
+
+const project = (): string =>
+  createContentDirectory({
+    [CUSTOM_SBOM]: JSON.stringify({ bomFormat: SBOM_FORMAT, components: [component("pkg:npm/react@19.3.1")] }),
+    [PACKAGE_JSON]: JSON.stringify({ dependencies: { [REACT]: "19.3.1", [ROUTER]: "^1.170.46" }, devDependencies: {} }),
+    [SBOM_FILE]: JSON.stringify({
+      bomFormat: SBOM_FORMAT,
+      components: [component("pkg:npm/react@19.3.1"), component("pkg:npm/%40tanstack/react-router@1.170.46")],
+    }),
+  })
+
+describe("verifySbom", () => {
+  it("reads sbom.cdx.json when it is given no file and says that it lists every production dependency", () => {
+    const output = captureProgramOutput()
+
+    withScriptArguments([])
+    verifySbom(project())
+
+    expect(output.stdout()).toBe(`${SBOM_FILE} lists all 2 production dependencies of package.json.\n`)
+    expect(output.exitCode()).toBeUndefined()
+  })
+
+  it("names the production dependencies the file it is given leaves out and fails", () => {
+    const output = captureProgramOutput()
+
+    withScriptArguments([CUSTOM_SBOM])
+    verifySbom(project())
+
+    expect(output.stderr()).toBe(`${CUSTOM_SBOM} does not list the production dependencies ${ROUTER}.\n`)
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+  })
+
+  it("reads a file given by its absolute path", () => {
+    const output = captureProgramOutput()
+    const root = project()
+    const file = join(root, SBOM_FILE)
+
+    withScriptArguments([file])
+    verifySbom(root)
+
+    expect(output.stdout()).toBe(`${file} lists all 2 production dependencies of package.json.\n`)
   })
 })

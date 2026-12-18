@@ -1,8 +1,9 @@
 import { readFileSync, writeFileSync } from "node:fs"
+import { resolve } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import {
   type LatestVersion,
   type OutdatedDependency,
@@ -203,24 +204,26 @@ export const writeUpdates = ({ path, updates }: { readonly path: string; readonl
 
 export const readUpdates = (path: string): Updates => updatesSchema.parse(JSON.parse(readFileSync(path, "utf8")))
 
-if (import.meta.main) {
+export const reportUpdates = async (root = process.cwd()): Promise<void> => {
   const [mode, path] = argumentsSchema.parse(scriptArguments())
+  const file = resolve(root, path)
 
   if (mode === UPDATES_REPORT_MODE.FIND) {
-    const root = process.cwd()
     const updates = await findUpdates({
       latestOf: latestVersion(readMinimumReleaseAge(root)),
       releaseOf: latestRelease,
       root,
-      updateSkills: () => runCommand({ args: SKILLS_UPDATE_SCRIPT, command: process.execPath }).status,
+      updateSkills: () => runCommand({ args: SKILLS_UPDATE_SCRIPT, command: process.execPath, cwd: root }).status,
     })
-    writeUpdates({ path, updates })
+    writeUpdates({ path: file, updates })
     console.log(
       `${String(updates.packages.length)} packages, ${String(updates.skills.length)} skills and ${String(updates.actions.length)} GitHub Actions have updates.`,
     )
   } else {
     console.log(
-      `Issue "${UPDATES_ISSUE_TITLE}": ${syncIssue({ gh: (args) => runCommand({ args, capture: true, command: systemExecutable({ name: SYSTEM_EXECUTABLE.GH }) }), updates: readUpdates(path) })}.`,
+      `Issue "${UPDATES_ISSUE_TITLE}": ${syncIssue({ gh: (args) => runCommand({ args, capture: true, command: systemExecutable({ name: SYSTEM_EXECUTABLE.GH }) }), updates: readUpdates(file) })}.`,
     )
   }
 }
+
+await runProgram({ main: reportUpdates, meta: import.meta })

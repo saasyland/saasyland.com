@@ -1,8 +1,8 @@
 import { readFileSync, readdirSync } from "node:fs"
-import { join } from "node:path"
+import { join, relative } from "node:path"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
 import {
   type CopyProblem,
   type CopySource,
@@ -20,42 +20,56 @@ const CONTENT_DIR = "content"
 const COURSES_DIR = join(CONTENT_DIR, "courses")
 const JSON_EXTENSION = ".json"
 
-const filesIn = (directory: string): string[] =>
-  readdirSync(directory, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name))
-
-const CONTENT_FILES = filesIn(CONTENT_DIR)
-
-const sources = ({
-  locale,
-}: Glossary): readonly (readonly [files: readonly string[], problems: (copySource: CopySource) => CopyProblem[]])[] => [
-  [filesIn(join("messages", locale)).filter((file) => file.endsWith(JSON_EXTENSION)), messageFileProblems],
-  [CONTENT_FILES.filter((file) => file.endsWith(`.${locale}.mdx`)), mdxFileProblems],
-  [CONTENT_FILES.filter((file) => file.endsWith(`.${locale}${JSON_EXTENSION}`)), metaFileProblems],
-  [filesIn(COURSES_DIR).filter((file) => file.endsWith(JSON_EXTENSION)), courseFileProblems],
-]
-
-const problems = GLOSSARIES.flatMap((glossary) =>
-  sources(glossary).flatMap(([files, problemsOf]) =>
-    files
-      .toSorted(codeUnitOrder)
-      .flatMap((file) =>
-        problemsOf({ glossary, source: readFileSync(file, "utf8") }).map((problem) =>
-          formatCopyProblem({ copyProblem: problem, file, glossary }),
-        ),
-      ),
-  ),
-)
-
-if (problems.length > 0) {
-  console.error(problems.join("\n"))
-  console.error(
-    `\n${String(problems.length)} terms that a glossary in scripts/ never allows for their locale. Write the term the glossary prefers.`,
-  )
-  process.exitCode = FAILURE_EXIT_CODE
-} else {
-  const languages = new Intl.ListFormat("en-US").format(GLOSSARIES.map(({ language }) => language))
-
-  console.log(`✅ ${languages} copy uses no term that its glossary never allows.`)
+interface Directory {
+  readonly directory: string
+  readonly root: string
 }
+
+const filesIn = ({ directory, root }: Directory): string[] =>
+  readdirSync(join(root, directory), { recursive: true, withFileTypes: true })
+    .filter((entry) => entry.isFile())
+    .map((entry) => relative(root, join(entry.parentPath, entry.name)))
+
+type GlossarySource = readonly [files: readonly string[], problems: (copySource: CopySource) => CopyProblem[]]
+
+const sources = ({ glossary: { locale }, root }: { glossary: Glossary; root: string }): readonly GlossarySource[] => {
+  const contentFiles = filesIn({ directory: CONTENT_DIR, root })
+
+  return [
+    [filesIn({ directory: join("messages", locale), root }).filter((file) => file.endsWith(JSON_EXTENSION)), messageFileProblems],
+    [contentFiles.filter((file) => file.endsWith(`.${locale}.mdx`)), mdxFileProblems],
+    [contentFiles.filter((file) => file.endsWith(`.${locale}${JSON_EXTENSION}`)), metaFileProblems],
+    [filesIn({ directory: COURSES_DIR, root }).filter((file) => file.endsWith(JSON_EXTENSION)), courseFileProblems],
+  ]
+}
+
+const glossaryProblems = (root = process.cwd()): string[] =>
+  GLOSSARIES.flatMap((glossary) =>
+    sources({ glossary, root }).flatMap(([files, problemsOf]) =>
+      files
+        .toSorted(codeUnitOrder)
+        .flatMap((file) =>
+          problemsOf({ glossary, source: readFileSync(join(root, file), "utf8") }).map((problem) =>
+            formatCopyProblem({ copyProblem: problem, file, glossary }),
+          ),
+        ),
+    ),
+  )
+
+export const checkGlossary = (root = process.cwd()): void => {
+  const problems = glossaryProblems(root)
+
+  if (problems.length > 0) {
+    console.error(problems.join("\n"))
+    console.error(
+      `\n${String(problems.length)} terms that a glossary in scripts/ never allows for their locale. Write the term the glossary prefers.`,
+    )
+    process.exitCode = FAILURE_EXIT_CODE
+  } else {
+    const languages = new Intl.ListFormat("en-US").format(GLOSSARIES.map(({ language }) => language))
+
+    console.log(`✅ ${languages} copy uses no term that its glossary never allows.`)
+  }
+}
+
+await runProgram({ main: checkGlossary, meta: import.meta })

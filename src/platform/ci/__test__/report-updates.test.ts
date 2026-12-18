@@ -1,6 +1,7 @@
 import { writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { describe, expect, it, vi } from "vite-plus/test"
+import process from "node:process"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
   type Gh,
@@ -12,16 +13,31 @@ import {
   findUpdates,
   issueBody,
   readUpdates,
+  reportUpdates,
   syncIssue,
   writeUpdates,
 } from "~/src/platform/ci/report-updates"
+import { type CommandResult, SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-import { type OutdatedDependency, UPDATES_ISSUE_TITLE } from "~/src/platform/toolchain/dependencies"
+import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
+import {
+  BUNFIG,
+  NPM_REGISTRY,
+  type OutdatedDependency,
+  UPDATES_ISSUE_TITLE,
+  UPDATES_REPORT_MODE,
+} from "~/src/platform/toolchain/dependencies"
 import type { LatestRelease } from "~/src/platform/toolchain/github-actions"
 import { SKILLS_UPDATE_SCRIPT } from "~/src/platform/toolchain/skills"
 import { type LockedSkill, SKILLS_LOCK } from "~/src/platform/toolchain/skills-lock"
 
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
+
+vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return { ...actual, runCommand: vi.fn(actual.runCommand), systemExecutable: vi.fn(actual.systemExecutable) }
+})
 
 const RESEND_SOURCE = "resend/resend-skills"
 const RESEND = "resend"
@@ -44,6 +60,7 @@ const SKILL_CHANGE = { from: "063246e", name: RESEND, source: RESEND_SOURCE, to:
 const CHECKOUT = "actions/checkout"
 const ACTION_CHANGE = { from: "v7.0.0", name: CHECKOUT, to: "v7.0.1" }
 const NOTHING: Updates = { actions: [], packages: [], skills: [] }
+const EVERYTHING_BUT_PINS: Updates = { actions: [ACTION_CHANGE], packages: [RANGE], skills: [SKILL_CHANGE] }
 const EVERYTHING: Updates = { actions: [ACTION_CHANGE], packages: [RANGE, PINNED], skills: [SKILL_CHANGE] }
 
 describe("changedSkills", () => {
@@ -183,5 +200,85 @@ describe("writeUpdates and readUpdates", () => {
     writeUpdates({ path, updates: EVERYTHING })
 
     expect(readUpdates(path)).toStrictEqual(EVERYTHING)
+  })
+})
+
+const SYSTEM_BIN = "/usr/bin"
+const UPDATES_FILE = "updates.json"
+const NEW_COMMIT = "b".repeat(40)
+const SETTLED = "2020-01-01T00:00:00.000Z"
+
+const useCommands = (answer: (call: { readonly args: readonly string[]; readonly command: string }) => CommandResult): void => {
+  vi.mocked(systemExecutable).mockImplementation(({ name }) => `${SYSTEM_BIN}/${name}`)
+  vi.mocked(runCommand).mockImplementation(({ args, command }) => answer({ args, command }))
+}
+
+describe("reportUpdates", () => {
+  afterEach(() => {
+    vi.mocked(runCommand).mockClear()
+  })
+
+  it("finds the package, skill and GitHub Action updates of the repository and writes them for the issue step", async () => {
+    const output = captureProgramOutput()
+    const root = repository()
+    const packument = vi.fn(() =>
+      Promise.resolve(Response.json({ "dist-tags": { latest: "6.40.0" }, time: { "6.39.0": SETTLED, "6.40.0": SETTLED } })),
+    )
+
+    writeFileSync(join(root, BUNFIG), "[install]\nminimumReleaseAge = 259200\n")
+    vi.stubGlobal("fetch", packument)
+    useCommands(({ command }) => {
+      if (command === process.execPath) {
+        writeFileSync(
+          join(root, SKILLS_LOCK),
+          JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
+        )
+
+        return { status: PASSED, stdout: "" }
+      }
+
+      return { status: PASSED, stdout: `${NEW_COMMIT}\trefs/tags/v7.0.1\n` }
+    })
+    withScriptArguments([UPDATES_REPORT_MODE.FIND, UPDATES_FILE])
+
+    await reportUpdates(root)
+
+    expect(packument).toHaveBeenCalledWith(`${NPM_REGISTRY}/${RESEND}`)
+    expect(vi.mocked(runCommand).mock.calls).toStrictEqual([
+      [
+        {
+          args: ["ls-remote", "--tags", `https://github.com/${CHECKOUT}.git`],
+          capture: true,
+          command: `${SYSTEM_BIN}/${SYSTEM_EXECUTABLE.GIT}`,
+        },
+      ],
+      [{ args: SKILLS_UPDATE_SCRIPT, command: process.execPath, cwd: root }],
+    ])
+    expect(readUpdates(join(root, UPDATES_FILE))).toStrictEqual(EVERYTHING_BUT_PINS)
+    expect(output.stdout()).toBe("1 packages, 1 skills and 1 GitHub Actions have updates.\n")
+  })
+
+  it("writes the issue from the updates the find step wrote, through gh", async () => {
+    const output = captureProgramOutput()
+    const root = createContentDirectory({})
+
+    writeUpdates({ path: join(root, UPDATES_FILE), updates: EVERYTHING })
+    useCommands(({ args }) => ({ status: PASSED, stdout: args[1] === "list" ? "[]" : "" }))
+    withScriptArguments([UPDATES_REPORT_MODE.ISSUE, UPDATES_FILE])
+
+    await reportUpdates(root)
+
+    expect(vi.mocked(runCommand)).toHaveBeenLastCalledWith({
+      args: ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", issueBody(EVERYTHING)],
+      capture: true,
+      command: `${SYSTEM_BIN}/${SYSTEM_EXECUTABLE.GH}`,
+    })
+    expect(output.stdout()).toBe(`Issue "${UPDATES_ISSUE_TITLE}": ${ISSUE_ACTION.CREATED}.\n`)
+  })
+
+  it("refuses a mode it does not know", async () => {
+    withScriptArguments(["publish", UPDATES_FILE])
+
+    await expect(reportUpdates(createContentDirectory({}))).rejects.toThrow("Invalid option")
   })
 })

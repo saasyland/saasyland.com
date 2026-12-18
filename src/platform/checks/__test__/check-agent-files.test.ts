@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { agentFileProblems, budgetProblems, claudeFileProblems, namedSkills, skillProblems } from "~/src/platform/checks/check-agent-files"
+import {
+  PASSED,
+  agentFileProblems,
+  budgetProblems,
+  checkAgentFiles,
+  claudeFileProblems,
+  namedSkills,
+  skillProblems,
+} from "~/src/platform/checks/check-agent-files"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 import { type LockedSkill, SKILLS_LOCK } from "~/src/platform/toolchain/skills-lock"
 
 import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, CLAUDE_FILE, CLAUDE_FILE_SOURCE } from "~/src/modules/_core/constants/agent-files"
@@ -67,5 +77,42 @@ describe("agentFileProblems", () => {
       `${AGENTS_FILE} names the skill ${MISSING}, which ${SKILLS_LOCK} does not lock`,
       `${CLAUDE_FILE} must hold only the line ${CLAUDE_FILE_SOURCE.trim()}, so Claude Code loads ${AGENTS_FILE} and nothing else`,
     ])
+  })
+})
+
+describe("checkAgentFiles", () => {
+  it("prints that a repository passed and leaves the exit code alone", () => {
+    const output = captureProgramOutput()
+
+    checkAgentFiles(
+      createSkillsRepository({
+        files: { [AGENTS_FILE]: `Read skill \`${RESEND}\`.\n`, [CLAUDE_FILE]: CLAUDE_FILE_SOURCE },
+        skills: { [RESEND]: locked(RESEND) },
+      }),
+    )
+
+    expect(output.stdout()).toBe(`${PASSED}\n`)
+    expect(output.stderr()).toBe("")
+    expect(output.exitCode()).toBeUndefined()
+  })
+
+  it("prints every problem of a repository that drifted and fails", () => {
+    const output = captureProgramOutput()
+
+    checkAgentFiles(createSkillsRepository({ files: { [AGENTS_FILE]: `Read skill \`${MISSING}\`.\n` } }))
+
+    expect(output.stderr()).toBe(
+      `✗ The agent instructions drifted:\n  ${AGENTS_FILE} names the skill ${MISSING}, which ${SKILLS_LOCK} does not lock\n  ${CLAUDE_FILE} must hold only the line ${CLAUDE_FILE_SOURCE.trim()}, so Claude Code loads ${AGENTS_FILE} and nothing else\n`,
+    )
+    expect(output.stdout()).toBe("")
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+  })
+
+  it("checks the working directory, where bun run starts it, when it is given no repository", () => {
+    const output = captureProgramOutput()
+
+    checkAgentFiles()
+
+    expect(output.stdout()).toBe(`${PASSED}\n`)
   })
 })

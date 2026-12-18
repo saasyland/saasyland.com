@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
 
 import { HTTP_METHOD, PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/constants/api"
 
@@ -34,7 +34,7 @@ export const withPreviewLink = ({ body, url }: { readonly body: string; readonly
   return [link, body.trim()].filter(Boolean).join("\n\n")
 }
 
-if (import.meta.main) {
+export const linkPrPreview = (): void => {
   const [pullRequest] = argumentsSchema.parse(scriptArguments())
   const url = previewAliasUrl(pullRequest)
   const { GITHUB_REPOSITORY } = environmentSchema.parse(process.env)
@@ -52,3 +52,5 @@ if (import.meta.main) {
 
   process.stdout.write(`#${pullRequest} links its preview at the top of its description: ${url}\n`)
 }
+
+await runProgram({ main: linkPrPreview, meta: import.meta })

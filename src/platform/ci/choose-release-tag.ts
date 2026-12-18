@@ -1,15 +1,19 @@
 import process from "node:process"
 
-import { scriptArguments } from "~/src/platform/executables"
+import { runProgram, scriptArguments } from "~/src/platform/executables"
 
 import { readTags, releaseTag } from "~/src/lib/release"
 
-const [commit] = scriptArguments()
+export const chooseReleaseTag = (root = process.cwd()): void => {
+  const [commit] = scriptArguments()
 
-if (commit === undefined) {
-  throw new Error("Usage: bun src/platform/ci/choose-release-tag.ts <commit to deploy>")
+  if (commit === undefined) {
+    throw new Error("Usage: bun src/platform/ci/choose-release-tag.ts <commit to deploy>")
+  }
+
+  const tags = readTags(root)
+
+  process.stdout.write(`tag=${releaseTag({ commit, deployedAt: new Date(), tags })}\n`)
 }
 
-const tags = readTags(process.cwd())
-
-process.stdout.write(`tag=${releaseTag({ commit, deployedAt: new Date(), tags })}\n`)
+await runProgram({ main: chooseReleaseTag, meta: import.meta })

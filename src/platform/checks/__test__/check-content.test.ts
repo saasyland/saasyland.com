@@ -1,7 +1,9 @@
 import { readFileSync } from "node:fs"
-import { describe, expect, it } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
+  CONTENT_PASSED,
+  checkContent,
   duplicateSnippetProblems,
   mdxProblems,
   metaProblems,
@@ -10,8 +12,13 @@ import {
   pullRequestEntryProblems,
   sourcePages,
 } from "~/src/platform/checks/check-content"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
 
 const API_LAYER = "content/docs/architecture/api-layer"
 const API_LAYER_LABEL = "docs/architecture/api-layer.pl-PL.mdx"
@@ -54,7 +61,7 @@ describe("check-content", () => {
   })
 
   it.each(sourcePages())("finds no drift between %s and its translations", (sourcePage) => {
-    expect(pageProblems(sourcePage)).toEqual([])
+    expect(pageProblems({ page: sourcePage })).toEqual([])
   })
 
   it("fails a translation that lost the CLI licence API row, as pl-PL and pt-BR had", () => {
@@ -278,19 +285,19 @@ describe("check-content blog posts", () => {
 
 describe("pullRequestEntryProblems", () => {
   it("passes a pull request that adds its changelog entry, and a run that is not for a pull request", () => {
-    expect(pullRequestEntryProblems(`refs/pull/${MERGED_PULL_REQUEST}/merge`)).toEqual([])
-    expect(pullRequestEntryProblems("refs/heads/main")).toEqual([])
+    expect(pullRequestEntryProblems({ ref: `refs/pull/${MERGED_PULL_REQUEST}/merge` })).toEqual([])
+    expect(pullRequestEntryProblems({ ref: "refs/heads/main" })).toEqual([])
   })
 
   it("fails a pull request without its changelog entry", () => {
-    expect(pullRequestEntryProblems("refs/pull/99999/merge")).toEqual([
+    expect(pullRequestEntryProblems({ ref: "refs/pull/99999/merge" })).toEqual([
       "Pull request #99999 has no changelog entry: add content/changelog/99999.<locale>.mdx in every locale",
     ])
   })
 
   it("checks the entry of the pull request a merge queue entry tests", () => {
-    expect(pullRequestEntryProblems(mergeGroupRef(MERGED_PULL_REQUEST))).toEqual([])
-    expect(pullRequestEntryProblems(mergeGroupRef("99999"))).toEqual([
+    expect(pullRequestEntryProblems({ ref: mergeGroupRef(MERGED_PULL_REQUEST) })).toEqual([])
+    expect(pullRequestEntryProblems({ ref: mergeGroupRef("99999") })).toEqual([
       "Pull request #99999 has no changelog entry: add content/changelog/99999.<locale>.mdx in every locale",
     ])
   })
@@ -503,5 +510,147 @@ describe("check-content docs search snippets", () => {
       )
 
     expect(duplicateSnippetProblems(pages)).toEqual([])
+  })
+})
+
+const DESCRIPTION = 'description: "What the page covers, in one line that tells a searcher what they will find."\n'
+const BLOG_LABEL = "blog/example.en-US.mdx"
+const ROUTES_LABEL = "docs/reference/routes.en-US.mdx"
+const SCRIPTS_LABEL = "docs/tooling/scripts.en-US.mdx"
+const QUOTED_FILE = "src/platform/checks/check-content.ts"
+
+const englishProblems = ({ body, label }: { body: string; label: string }): string[] => {
+  const source = docsPage(DESCRIPTION).replace("Body.", body)
+
+  return mdxProblems({ label, locale: "en-US", source, target: source })
+}
+
+const titledCode = ({ code, path }: { code: string; path: string }): string => `\`\`\`ts title="${path}"\n${code}\n\`\`\``
+
+describe("check-content pages", () => {
+  it("refuses a page without frontmatter", () => {
+    expect(() => mdxProblems({ label: EXAMPLE_LABEL, locale: "de-DE", source: page("Text."), target: "Text.\n" })).toThrow(
+      "Missing MDX frontmatter",
+    )
+  })
+
+  it("fails a page whose title is blank", () => {
+    const target = '---\ntitle: " "\n---\n\nBody.\n'
+
+    expect(mdxProblems({ label: BLOG_LABEL, locale: "en-US", source: target, target })).toEqual([`Missing title in ${BLOG_LABEL}`])
+  })
+
+  it("fails a translation that changes a code example or keeps a translation marker", () => {
+    expect(problemsOf({ source: "```ts\nconst a = 1\n```", target: "```ts\nconst a = 2\n```\n\nText ZXQ1QXZ." })).toEqual([
+      `Changed code examples in ${EXAMPLE_LABEL}`,
+      `Unresolved translation marker in ${EXAMPLE_LABEL}`,
+    ])
+  })
+
+  it("fails a titled code block that is not an excerpt of the file it names, or names a file that does not exist", () => {
+    expect(englishProblems({ body: titledCode({ code: "const quoted = 1", path: QUOTED_FILE }), label: BLOG_LABEL })).toEqual([
+      `A code block in ${BLOG_LABEL} is not an excerpt of ${QUOTED_FILE}`,
+    ])
+    expect(englishProblems({ body: titledCode({ code: "const quoted = 1", path: "src/missing.ts" }), label: BLOG_LABEL })).toEqual([
+      `A code block in ${BLOG_LABEL} is not an excerpt of src/missing.ts`,
+    ])
+    expect(
+      englishProblems({ body: titledCode({ code: "const MIN_ENGLISH_PROSE_WORDS = 7", path: QUOTED_FILE }), label: BLOG_LABEL }),
+    ).toEqual([])
+  })
+
+  it("fails a docs page that names a local or project host that no mode allows", () => {
+    expect(englishProblems({ body: "Open `localhost:9999` or `nowhere.saasyland.com`.", label: "docs/example.en-US.mdx" })).toEqual([
+      "docs/example.en-US.mdx names localhost:9999, which appHostsForMode allows in no mode",
+      "docs/example.en-US.mdx names nowhere.saasyland.com, which appHostsForMode allows in no mode",
+    ])
+  })
+
+  it("fails a routes table row whose path is not its constant's, a row without a path and every route it leaves out", () => {
+    const problems = englishProblems({
+      body: "| Path | Constant |\n| --- | --- |\n| `/wrong` | `HOME` |\n| Licence | `LICENCE` |\n| `/privacy` | `PRIVACY` |",
+      label: ROUTES_LABEL,
+    })
+
+    expect(problems).toContain(`${ROUTES_LABEL} lists /wrong for ROUTES.HOME, which is ${String(ROUTE_PATHS.get("HOME"))}`)
+    expect(problems).toContain(`${ROUTES_LABEL} lists undefined for ROUTES.LICENCE, which is ${String(ROUTE_PATHS.get("LICENCE"))}`)
+    expect(problems).toContain(`${ROUTES_LABEL} does not list TERMS`)
+    expect(problems.filter((problem) => problem.includes("PRIVACY") || problem.endsWith(" HOME") || problem.endsWith(" LICENCE"))).toEqual(
+      [],
+    )
+  })
+
+  it("fails a scripts table that lists a script package.json does not define and leaves out one it does", () => {
+    const problems = englishProblems({ body: "| Script | Runs |\n| --- | --- |\n| `dev` | Dev |\n| `gone` | Gone |", label: SCRIPTS_LABEL })
+
+    expect(problems).toContain(`${SCRIPTS_LABEL} lists gone, which package.json does not define`)
+    expect(problems).toContain(`${SCRIPTS_LABEL} does not list check`)
+    expect(problems).not.toContain(`${SCRIPTS_LABEL} does not list dev`)
+  })
+
+  it("fails a translation that keeps an English description", () => {
+    const description = "This page explains how the checkout works for your team."
+
+    expect(
+      mdxProblems({
+        label: POST_LABEL,
+        locale: "de-DE",
+        source: `---\ntitle: "Post"\ndescription: "${description}"\n---\n\nBody.\n`,
+        target: `---\ntitle: "Beitrag"\ndescription: "${description}"\n---\n\nText.\n`,
+      }),
+    ).toEqual([`Untranslated description in ${POST_LABEL}`])
+  })
+})
+
+const contentPage = ({ locale, kind }: { kind: string; locale: string }): string =>
+  `---\ntitle: "Fixture ${kind} page ${locale}"\ndescription: "Fixture ${kind} description for ${locale}, long enough for the shortest search result snippet."\n---\n\nBody ${locale}.\n`
+
+const contentRepository = ({ missing = "" }: { missing?: string }): string =>
+  createContentDirectory(
+    Object.fromEntries(
+      I18N.SUPPORTED_LOCALES.flatMap((locale): [string, string][] => [
+        [`content/docs/guides/index.${locale}.mdx`, contentPage({ kind: "docs", locale })],
+        [`content/docs/meta.${locale}.json`, JSON.stringify({ pages: ["guides"] })],
+        [`content/blog/post.${locale}.mdx`, contentPage({ kind: "post", locale })],
+      ]).filter(([path]) => path !== missing),
+    ),
+  )
+
+describe("checkContent", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("prints that the content of a repository passed and leaves the exit code alone", () => {
+    const output = captureProgramOutput()
+    vi.stubEnv("GITHUB_REF", undefined)
+
+    checkContent(contentRepository({}))
+
+    expect(output.stdout()).toBe(`${CONTENT_PASSED}\n`)
+    expect(output.stderr()).toBe("")
+    expect(output.exitCode()).toBeUndefined()
+  })
+
+  it("prints a missing translation and a pull request without its changelog entry, and fails", () => {
+    const output = captureProgramOutput()
+    vi.stubEnv("GITHUB_REF", "refs/pull/7/merge")
+
+    checkContent(contentRepository({ missing: "content/docs/guides/index.de-DE.mdx" }))
+
+    expect(output.stderr()).toBe(
+      "Missing docs/guides/index.de-DE.mdx\nPull request #7 has no changelog entry: add content/changelog/7.<locale>.mdx in every locale\n",
+    )
+    expect(output.stdout()).toBe("")
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+  })
+
+  it("looks for the changelog entry of a pull request in the repository it is given", () => {
+    const root = createContentDirectory({ "content/changelog/7.en-US.mdx": ENGLISH_ENTRY })
+
+    expect(pullRequestEntryProblems({ ref: "refs/pull/7/merge", root })).toEqual([])
+    expect(pullRequestEntryProblems({ ref: "refs/pull/8/merge", root })).toEqual([
+      "Pull request #8 has no changelog entry: add content/changelog/8.<locale>.mdx in every locale",
+    ])
   })
 })

@@ -4,6 +4,7 @@ import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
 import {
+  checkSkills,
   descriptionProblems,
   installProblems,
   packageProblems,
@@ -11,8 +12,9 @@ import {
   skillProblems,
   sourceProblems,
 } from "~/src/platform/checks/check-skills"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 import { BUN_LOCK, type Dependency, PACKAGE_JSON } from "~/src/platform/toolchain/dependencies"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES, linkTarget } from "~/src/platform/toolchain/skills"
 import {
@@ -278,5 +280,30 @@ describe("skillProblems", () => {
       `${RESEND} is 6.40.0 in ${BUN_LOCK}, but the agent skills were last updated for 6.39.0: run ${SKILLS_UPDATE_COMMAND}`,
     )
     expect(skillProblems(root)).toContain(`${ROUTER_SOURCE} is in SKILL_SOURCES but no skill in ${SKILLS_LOCK} comes from it: remove it`)
+  })
+})
+
+describe("checkSkills", () => {
+  it("prints nothing and leaves the exit code alone when the skills match their lock", () => {
+    const output = captureProgramOutput()
+    const dependencies = Object.fromEntries(ALL_PACKAGES.map(({ name, spec }) => [name, spec]))
+    const resolved = Object.fromEntries(ALL_PACKAGES.map(({ name, version }) => [name, `${name}@${version}`]))
+    const skills = Object.fromEntries(Object.keys(SKILL_SOURCES).map((source) => [source, locked({ skillPath: SKILL_FILE, source })]))
+
+    checkSkills(createSkillsRepository({ dependencies, recorded: RECORDED, resolved, skills }))
+
+    expect(output.stderr()).toBe("")
+    expect(output.exitCode()).toBeUndefined()
+  })
+
+  it("prints every problem of skills that drifted and fails", () => {
+    const output = captureProgramOutput()
+    const root = createSkillsRepository({ skills: { unknown: locked({ skillPath: SKILL_FILE, source: UNKNOWN_SOURCE }) } })
+
+    checkSkills(root)
+
+    expect(output.stderr()).toBe(`✗ The agent skills drifted from their lock:\n  ${skillProblems(root).join("\n  ")}\n`)
+    expect(output.stderr()).toContain(`${UNKNOWN_SOURCE} is in ${SKILLS_LOCK} but not in SKILL_SOURCES`)
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
   })
 })

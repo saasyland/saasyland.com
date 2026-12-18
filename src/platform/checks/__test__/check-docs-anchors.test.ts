@@ -1,18 +1,20 @@
-import { spawnSync } from "node:child_process"
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
 import {
+  PASSED,
   anchorLinksOf,
   anchorProblems,
+  checkDocsAnchors,
   docsAnchorProblems,
   docsPageOf,
   headingIdsOf,
   isAnchorSource,
 } from "~/src/platform/checks/check-docs-anchors"
-import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { createTrackedDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 
 import { APP_URL } from "~/src/presentation/branding"
 
@@ -175,8 +177,24 @@ describe("anchorProblems", () => {
 })
 
 describe("docsAnchorProblems", () => {
+  it("prints the problems and fails, or prints that it passed, as the check of a repository", () => {
+    const output = captureProgramOutput()
+
+    checkDocsAnchors(createTrackedDirectory({ [ENTRY]: "- [a](/docs/conventions/routes#gone)\n", [ROUTES_PAGE]: "## 1. Skeletons\n" }))
+
+    expect(output.stderr()).toBe(
+      `${ENTRY}:1 links to /docs/conventions/routes#gone, but ${ROUTES_PAGE} has no heading or [#id] named gone\n`,
+    )
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+
+    checkDocsAnchors(createTrackedDirectory({ [ENTRY]: "- [a](/docs/conventions/routes#skeletons)\n", [ROUTES_PAGE]: "## 1. Skeletons\n" }))
+
+    expect(output.stdout()).toBe(`${PASSED}\n`)
+    expect(output.exitCode()).toBe(0)
+  })
+
   it("reads the tracked docs, blog, changelog, Markdown and messages of a repository", () => {
-    const root = createContentDirectory(
+    const root = createTrackedDirectory(
       Object.fromEntries([
         [ENTRY, "- [a](/docs/conventions/routes#gone)\n"],
         [ROUTES_PAGE, "## 1. Skeletons\n"],
@@ -185,10 +203,6 @@ describe("docsAnchorProblems", () => {
         ["src/probe.ts", "export const a = '[a](/docs/conventions/routes#gone)'\n"],
       ]),
     )
-    const git = systemExecutable({ name: SYSTEM_EXECUTABLE.GIT })
-
-    spawnSync(git, ["init", "--quiet"], { cwd: root })
-    spawnSync(git, ["add", "--all"], { cwd: root })
 
     expect(docsAnchorProblems(root)).toStrictEqual([
       `${ENTRY}:1 links to /docs/conventions/routes#gone, but ${ROUTES_PAGE} has no heading or [#id] named gone`,

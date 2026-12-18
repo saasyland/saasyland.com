@@ -251,10 +251,10 @@ Nous avons comblé toutes les lacunes du tableau le lendemain, dans #274. `code-
 Notre vérification du journal des modifications illustre l’étape 4. L’exécution de CI d’une pull request échoue tant que l’entrée nommée d’après elle n’existe pas, et le message indique la correction :
 
 ```ts title="src/platform/checks/check-content.ts"
-export const pullRequestEntryProblems = (ref: string): string[] => {
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -427,9 +427,8 @@ La même suite exécute des analyses d’accessibilité axe dans les deux thème
 `src/platform/build/verify-build.ts` vérifie des propriétés du résultat du build qu’aucun test unitaire ne peut voir : chaque page de documentation et chaque article publiés ont été prérendus, aucun module réservé au serveur n’a atteint un script du navigateur, chaque locale a son index de recherche, et le code que le Worker charge lors d’un démarrage à froid reste sous un budget en octets, sans paquets propres à certaines requêtes :
 
 ```ts title="src/platform/build/verify-build.ts"
-if (bootPackages.size > 0) {
-  throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
-}
+const BOOT_CLOSURE_MAX_BYTES = 51_200
+const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Le déploiement a ses propres contrôles. En novembre, un fichier d’environnement de production contenait encore `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, le déploiement l’a envoyé parce qu’il ne refusait que les valeurs vides, et la connexion Google a échoué avec `invalid_client`. La pull request #223 a fait refuser par le déploiement les valeurs factices avant le build : une valeur entre crochets, ou l’un des mots d’une courte liste, quelle que soit la casse.

@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
 import { type BrowserTest, FLOWS, listBrowserTests, testLabel } from "~/src/platform/flow-inventory"
 
 import { FLOW_STATUS, type Flow, type FlowTest } from "~/e2e/data/flows"
@@ -68,11 +68,13 @@ export const flowProblems = ({ flows, journey, tests }: FlowCheck): string[] => 
 
 export const readJourney = (): string => readFileSync(JOURNEY_SPEC, "utf8")
 
-if (import.meta.main) {
-  const problems = flowProblems({ flows: FLOWS, journey: readJourney(), tests: await listBrowserTests() })
+export const checkFlows = async (listTests: () => Promise<readonly BrowserTest[]> = listBrowserTests): Promise<void> => {
+  const problems = flowProblems({ flows: FLOWS, journey: readJourney(), tests: await listTests() })
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))
     process.exitCode = FAILURE_EXIT_CODE
   }
 }
+
+await runProgram({ main: checkFlows, meta: import.meta })

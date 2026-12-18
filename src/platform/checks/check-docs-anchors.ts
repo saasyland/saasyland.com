@@ -4,6 +4,7 @@ import { join, posix } from "node:path"
 import process from "node:process"
 
 import { codeBlocksOf, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
+import { runProgram } from "~/src/platform/executables"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -219,6 +220,8 @@ export const docsAnchorProblems = (root: string): string[] => {
 
 export const PASSED = "✅ Every link to a docs page with an anchor names a heading of that page in its locale."
 
-if (import.meta.main) {
-  process.exitCode = reportedStatus({ passed: PASSED, problems: docsAnchorProblems(process.cwd()) })
+export const checkDocsAnchors = (root = process.cwd()): void => {
+  process.exitCode = reportedStatus({ passed: PASSED, problems: docsAnchorProblems(root) })
 }
+
+await runProgram({ main: checkDocsAnchors, meta: import.meta })

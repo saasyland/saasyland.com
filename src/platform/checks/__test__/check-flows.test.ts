@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { flowProblems, readJourney } from "~/src/platform/checks/check-flows"
-import { EXPECTED_STATUS, FLOWS, parseBrowserTests } from "~/src/platform/flow-inventory"
+import { checkFlows, flowProblems, readJourney } from "~/src/platform/checks/check-flows"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { type BrowserTest, EXPECTED_STATUS, FLOWS, parseBrowserTests } from "~/src/platform/flow-inventory"
+import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 
 import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
 
@@ -108,5 +110,33 @@ describe("the flow inventory", () => {
     expect(
       FLOWS.flatMap((flow) => ("journey" in flow ? [flow.journey] : [])).filter((step) => !journey.includes(`"${step}"`)),
     ).toStrictEqual([])
+  })
+})
+
+describe("checkFlows", () => {
+  const referencedTests: BrowserTest[] = FLOWS.flatMap((flow) => ("tests" in flow ? flow.tests : [])).map(({ spec, title }) => ({
+    skipped: false,
+    spec,
+    title,
+  }))
+
+  it("prints nothing and leaves the exit code alone when the browser suite has every test the flows name", async () => {
+    const output = captureProgramOutput()
+
+    await checkFlows(() => Promise.resolve(referencedTests))
+
+    expect(output.stderr()).toBe("")
+    expect(output.exitCode()).toBeUndefined()
+  })
+
+  it("prints the flows whose tests the browser suite lacks and fails", async () => {
+    const output = captureProgramOutput()
+    const [first, ...listed] = referencedTests
+
+    await checkFlows(() => Promise.resolve(listed))
+
+    expect(output.stderr()).toContain(`: ${String(first?.spec)} has no test "${String(first?.title)}"\n`)
+    expect(output.stderr()).toBe(`${flowProblems({ flows: FLOWS, journey: readJourney(), tests: listed }).join("\n")}\n`)
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
   })
 })

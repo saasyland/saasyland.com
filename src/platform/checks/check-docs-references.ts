@@ -4,6 +4,7 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { type CodeBlock, type ProseLine, codeBlocksOf, gitOutput, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
+import { runProgram } from "~/src/platform/executables"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -437,6 +438,8 @@ export const docsReferenceProblems = (root: string): string[] => {
 
 export const PASSED = "✅ Docs pages, blog posts and Markdown files name only paths, scripts and constants that the repository has."
 
-if (import.meta.main) {
-  process.exitCode = reportedStatus({ passed: PASSED, problems: docsReferenceProblems(process.cwd()) })
+export const checkDocsReferences = (root = process.cwd()): void => {
+  process.exitCode = reportedStatus({ passed: PASSED, problems: docsReferenceProblems(root) })
 }
+
+await runProgram({ main: checkDocsReferences, meta: import.meta })

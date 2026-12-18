@@ -4,7 +4,7 @@ import { join, relative } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
 import { appHostsForMode } from "~/src/platform/hosts"
 import { formOfAddressProblems } from "~/src/platform/translations/forms-of-address"
 import { noBreakSpaceProblems, percentSpaceProblems, productNameSpaceProblems } from "~/src/platform/translations/no-break-spaces"
@@ -74,6 +74,12 @@ const snippetSchema = zod.object({
   tags: zod.array(zod.string()).default([]),
   title: zod.string(),
 })
+const codeGroupsSchema = zod.object({ code: zod.string() })
+const propGroupsSchema = zod.object({ name: zod.string() })
+const linkGroupsSchema = zod.object({ href: zod.string() })
+const pathGroupsSchema = zod.object({ path: zod.string() })
+const rowGroupsSchema = zod.object({ cells: zod.string() })
+const quotedSourceGroupsSchema = zod.object({ code: zod.string(), path: zod.string() })
 
 interface Translation {
   readonly label: string
@@ -115,13 +121,14 @@ const proseParagraphs = (source: string): string[] =>
 const packageManifest: unknown = JSON.parse(readFileSync("package.json", "utf8"))
 const packageScripts = new Set(Object.keys(packageSchema.parse(packageManifest).scripts))
 const appHosts = new Set(Object.values(ENVIRONMENT).flatMap((mode) => appHostsForMode(mode)))
-const inlineCode = (text: string): string[] => [...text.matchAll(INLINE_CODE_PATTERN)].flatMap(({ groups }) => groups?.["code"] ?? [])
+const inlineCode = (text: string): string[] =>
+  [...text.matchAll(INLINE_CODE_PATTERN)].map(({ groups }) => codeGroupsSchema.parse(groups).code)
 
 const proseWithoutCode = (source: string): string => proseOf(source).replaceAll(INLINE_CODE_PATTERN, "")
 
 const untranslatedProps = (props: string): string[] =>
   [...props.matchAll(STRING_PROP_PATTERN)]
-    .filter(({ groups }) => !TRANSLATED_FIELDS.includes(groups?.["name"] ?? ""))
+    .filter(({ groups }) => !TRANSLATED_FIELDS.includes(propGroupsSchema.parse(groups).name))
     .map(([prop]) => prop)
     .toSorted(codeUnitOrder)
 
@@ -131,7 +138,7 @@ const componentsOf = (source: string): string[] =>
   )
 
 const linksOf = (source: string): string[] =>
-  [...proseWithoutCode(source).matchAll(LINK_PATTERN)].flatMap(({ groups }) => groups?.["href"] ?? [])
+  [...proseWithoutCode(source).matchAll(LINK_PATTERN)].map(({ groups }) => linkGroupsSchema.parse(groups).href)
 
 const canonicalPath = (path: string): string => {
   const kept = path.replace(REDIRECTED_ENDING_PATTERN, "")
@@ -140,7 +147,9 @@ const canonicalPath = (path: string): string => {
 }
 
 const linkProblems = ({ label, target }: Translation): string[] => {
-  const paths = new Set([...proseWithoutCode(target).matchAll(INTERNAL_LINK_PATTERN)].flatMap(({ groups }) => groups?.["path"] ?? []))
+  const paths = new Set(
+    [...proseWithoutCode(target).matchAll(INTERNAL_LINK_PATTERN)].map(({ groups }) => pathGroupsSchema.parse(groups).path),
+  )
 
   return [...paths]
     .filter((path) => canonicalPath(path) !== path)
@@ -158,7 +167,12 @@ const bareUrlProblems = ({ label, target }: Translation): string[] =>
     .map((url) => `${label} has a bare URL that runs into the text after it, so the link takes that text too: ${url}`)
 
 const tableRows = (source: string): string[][] =>
-  [...source.matchAll(TABLE_ROW_PATTERN)].map(({ groups }) => (groups?.["cells"] ?? "").split("|").map((cell) => cell.trim()))
+  [...source.matchAll(TABLE_ROW_PATTERN)].map(({ groups }) =>
+    rowGroupsSchema
+      .parse(groups)
+      .cells.split("|")
+      .map((cell) => cell.trim()),
+  )
 
 const firstColumnCode = (source: string): Set<string> => new Set(tableRows(source).flatMap(([firstCell = ""]) => inlineCode(firstCell)))
 
@@ -167,9 +181,9 @@ const undocumented = ({ documented, expected, label }: { documented: Set<string>
 
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const path = groups?.["path"] ?? ""
+    const { code, path } = quotedSourceGroupsSchema.parse(groups)
 
-    if (existsSync(path) && readFileSync(path, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
       return []
     }
 
@@ -424,10 +438,10 @@ export const mdxProblems = (translation: Translation): string[] => {
 export const postCodeProblems = ({ label, target }: Pick<Translation, "label" | "target">): string[] =>
   postMdxProblems(frontmatter(target).content).map((problem) => `${label}, ${problem}`)
 
-const postProblems = (): string[] =>
-  listFiles(join(CONTENT_DIR, BLOG_PREFIX))
+const postProblems = (root: string): string[] =>
+  listFiles(join(root, CONTENT_DIR, BLOG_PREFIX))
     .filter((path) => path.endsWith(".mdx"))
-    .flatMap((path) => postCodeProblems({ label: relative(CONTENT_DIR, path), target: readFileSync(path, "utf8") }))
+    .flatMap((path) => postCodeProblems({ label: relative(join(root, CONTENT_DIR), path), target: readFileSync(path, "utf8") }))
 
 const navigationSlugs = (meta: string): string[] =>
   metaSchema.parse(JSON.parse(meta)).pages.map((page) => (NAVIGATION_SEPARATOR_PATTERN.test(page) ? NAVIGATION_SEPARATOR : page))
@@ -435,11 +449,18 @@ const navigationSlugs = (meta: string): string[] =>
 export const metaProblems = ({ label, source, target }: Translation): string[] =>
   JSON.stringify(navigationSlugs(source)) === JSON.stringify(navigationSlugs(target)) ? [] : [`Changed navigation slugs in ${label}`]
 
-const translationProblems = ({ locale, source, sourcePath }: { locale: SupportedLocale; source: string; sourcePath: string }): string[] => {
+interface SourcePage {
+  readonly locale: SupportedLocale
+  readonly root: string
+  readonly source: string
+  readonly sourcePath: string
+}
+
+const translationProblems = ({ locale, root, source, sourcePath }: SourcePage): string[] => {
   const isMdx = sourcePath.endsWith(SOURCE_MDX_SUFFIX)
   const suffix = isMdx ? SOURCE_MDX_SUFFIX : SOURCE_META_SUFFIX
   const targetPath = `${sourcePath.slice(0, -suffix.length)}.${locale}.${isMdx ? "mdx" : "json"}`
-  const label = relative(CONTENT_DIR, targetPath)
+  const label = relative(join(root, CONTENT_DIR), targetPath)
 
   if (!existsSync(targetPath)) {
     return [`Missing ${label}`]
@@ -450,25 +471,25 @@ const translationProblems = ({ locale, source, sourcePath }: { locale: Supported
   return isMdx ? mdxProblems(translation) : metaProblems(translation)
 }
 
-export const sourcePages = (): string[] =>
-  listFiles(CONTENT_DIR)
+export const sourcePages = (root = process.cwd()): string[] =>
+  listFiles(join(root, CONTENT_DIR))
     .filter((path) => path.endsWith(SOURCE_MDX_SUFFIX) || path.endsWith(SOURCE_META_SUFFIX))
-    .map((path) => relative(CONTENT_DIR, path))
+    .map((path) => relative(join(root, CONTENT_DIR), path))
 
-export const pageProblems = (page: string): string[] => {
-  const sourcePath = join(CONTENT_DIR, page)
+export const pageProblems = ({ page, root = process.cwd() }: { page: string; root?: string }): string[] => {
+  const sourcePath = join(root, CONTENT_DIR, page)
   const source = readFileSync(sourcePath, "utf8")
 
-  return I18N.SUPPORTED_LOCALES.flatMap((locale) => translationProblems({ locale, source, sourcePath }))
+  return I18N.SUPPORTED_LOCALES.flatMap((locale) => translationProblems({ locale, root, source, sourcePath }))
 }
 
-const docsTranslations = (): Translation[] =>
-  sourcePages()
+const docsTranslations = (root: string): Translation[] =>
+  sourcePages(root)
     .filter((page) => page.startsWith(DOCS_PREFIX) && page.endsWith(SOURCE_MDX_SUFFIX))
     .flatMap((page) =>
       I18N.SUPPORTED_LOCALES.flatMap((locale) => {
         const label = `${page.slice(0, -SOURCE_MDX_SUFFIX.length)}.${locale}.mdx`
-        const path = join(CONTENT_DIR, label)
+        const path = join(root, CONTENT_DIR, label)
 
         if (!existsSync(path)) {
           return []
@@ -480,30 +501,32 @@ const docsTranslations = (): Translation[] =>
       }),
     )
 
-export const pullRequestEntryProblems = (ref: string): string[] => {
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
   return [`Pull request #${pullRequest} has no changelog entry: add ${CHANGELOG_DIRECTORY}/${pullRequest}.<locale>.mdx in every locale`]
 }
 
-if (import.meta.main) {
+export const CONTENT_PASSED = `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, no blog post runs code, no title or metaTitle breaks a product name, and every exact version in the docs, blog and changelog follows its package.`
+
+export const checkContent = (root = process.cwd()): void => {
   const problems = [
-    ...sourcePages().flatMap((page) => pageProblems(page)),
-    ...postProblems(),
-    ...duplicateSnippetProblems(docsTranslations()),
-    ...pullRequestEntryProblems(process.env["GITHUB_REF"] ?? ""),
+    ...sourcePages(root).flatMap((page) => pageProblems({ page, root })),
+    ...postProblems(root),
+    ...duplicateSnippetProblems(docsTranslations(root)),
+    ...pullRequestEntryProblems({ ref: process.env["GITHUB_REF"] ?? "", root }),
   ]
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))
     process.exitCode = FAILURE_EXIT_CODE
   } else {
-    console.log(
-      `✅ Content files, navigation, code examples, inline code, components, links and tables match across ${I18N.SUPPORTED_LOCALES.length} locales, the docs quote the code's own values, no blog post runs code, no title or metaTitle breaks a product name, and every exact version in the docs, blog and changelog follows its package.`,
-    )
+    console.log(CONTENT_PASSED)
   }
 }
+
+await runProgram({ main: checkContent, meta: import.meta })

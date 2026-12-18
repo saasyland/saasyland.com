@@ -3,7 +3,7 @@ import process from "node:process"
 import { stripVTControlCharacters } from "node:util"
 import * as zod from "zod"
 
-import { scriptArguments } from "~/src/platform/executables"
+import { runProgram, scriptArguments } from "~/src/platform/executables"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
@@ -11,7 +11,9 @@ const ERROR_LINES = 20
 
 export const TEST_OUTCOME = { EXPECTED: "expected", FLAKY: "flaky", SKIPPED: "skipped", UNEXPECTED: "unexpected" } as const
 
-const OUTCOME_LABEL: Readonly<Record<string, string>> = {
+type TestOutcome = (typeof TEST_OUTCOME)[keyof typeof TEST_OUTCOME]
+
+const OUTCOME_LABEL: Readonly<Record<TestOutcome, string>> = {
   [TEST_OUTCOME.EXPECTED]: "passed",
   [TEST_OUTCOME.FLAKY]: "flaky",
   [TEST_OUTCOME.SKIPPED]: "skipped",
@@ -22,7 +24,7 @@ export const SUMMARY_TITLE = "## Journey on preview"
 
 const errorSchema = zod.object({ message: zod.string().default("") })
 const resultSchema = zod.object({ duration: zod.number(), error: errorSchema.optional() })
-const testSchema = zod.object({ results: zod.array(resultSchema), status: zod.string() })
+const testSchema = zod.object({ results: zod.array(resultSchema), status: zod.enum(TEST_OUTCOME) })
 const specSchema = zod.object({ tests: zod.array(testSchema), title: zod.string() })
 
 interface Suite {
@@ -62,7 +64,7 @@ const rowsOf = (suite: Suite): Row[] => [
     tests.map(({ results, status }) => ({
       duration: results.reduce((total, result) => total + result.duration, 0),
       error: errorText(results.map((result) => result.error?.message ?? "").join("\n")),
-      outcome: OUTCOME_LABEL[status] ?? status,
+      outcome: OUTCOME_LABEL[status],
       title,
     })),
   ),
@@ -88,9 +90,11 @@ export const journeySummary = (report: unknown): string => {
 
 export const missingReport = (path: string): string => `${SUMMARY_TITLE}\n\nThe journey wrote no report to ${path}; its log says why.`
 
-if (import.meta.main) {
+export const writeJourneySummary = (): void => {
   const [path] = argumentsSchema.parse(scriptArguments())
   const summary = existsSync(path) ? journeySummary(JSON.parse(readFileSync(path, "utf8"))) : missingReport(path)
 
   process.stdout.write(`${summary}\n`)
 }
+
+await runProgram({ main: writeJourneySummary, meta: import.meta })

@@ -1,7 +1,9 @@
 import { mkdirSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
+import process from "node:process"
 
 import { COMMIT_EMOJIS } from "~/src/platform/commit-message"
+import { runProgram } from "~/src/platform/executables"
 import { parseBrowserTests, readBrowserTestList } from "~/src/platform/flow-inventory"
 import {
   collectCliApiTables,
@@ -88,11 +90,13 @@ const collectRepositoryModules = async (config: unknown) => {
   }
 }
 
-if (import.meta.main) {
+export const generateRepositoryFacts = async (destination = process.cwd()): Promise<void> => {
   const modules = await collectRepositoryModules(viteConfig({ command: "build", mode: ENVIRONMENT.DEVELOPMENT }))
 
-  mkdirSync(REPOSITORY_FACTS_DIRECTORY, { recursive: true })
+  mkdirSync(join(destination, REPOSITORY_FACTS_DIRECTORY), { recursive: true })
   for (const [file, source] of repositoryFactsSources(modules)) {
-    writeFileSync(file, source)
+    writeFileSync(join(destination, file), source)
   }
 }
+
+await runProgram({ main: generateRepositoryFacts, meta: import.meta })

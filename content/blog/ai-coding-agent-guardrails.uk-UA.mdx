@@ -241,10 +241,10 @@ _Остання перевірка: 20 листопада 2026 року. Те, �
 Наша перевірка журналу змін показує крок 4. Запуск CI для pull request падає, доки не з’явиться запис, названий його номером, а повідомлення і є виправленням:
 
 ```ts title="src/platform/checks/check-content.ts"
-export const pullRequestEntryProblems = (ref: string): string[] => {
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -417,9 +417,8 @@ const reportCspViolations = (prefix: string): void => {
 `src/platform/build/verify-build.ts` перевіряє властивості результату збірки, яких не бачить жоден модульний тест: кожну опубліковану сторінку документації й кожен допис попередньо відрендерено, жоден серверний модуль не потрапив у браузерний скрипт, кожна локаль має свій пошуковий індекс, а код, який Worker завантажує під час холодного старту, лишається в межах бюджету в байтах, без пакетів, що належать окремим запитам:
 
 ```ts title="src/platform/build/verify-build.ts"
-if (bootPackages.size > 0) {
-  throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
-}
+const BOOT_CLOSURE_MAX_BYTES = 51_200
+const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Розгортання має власні перевірки. У листопаді продакшн-файл середовища досі містив `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, розгортання вивантажило його, бо відхиляло лише порожні значення, і вхід через Google завершувався помилкою `invalid_client`. Pull request #223 змусив розгортання відхиляти заповнювачі ще до збирання: значення в квадратних дужках або одне зі слів короткого списку, у будь-якому регістрі.

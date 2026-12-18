@@ -1,11 +1,11 @@
 import { spawnSync } from "node:child_process"
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
-import { join, posix, resolve } from "node:path"
+import { join, posix } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import {
   FEATURE,
   FEATURES,
@@ -138,54 +138,54 @@ export const danglingScripts = ({
   return [...files, ...runs]
 }
 
-const gitFiles = (pathspecs: readonly string[]): string[] => {
+const gitFiles = ({ pathspecs, root }: { pathspecs: readonly string[]; root: string }): string[] => {
   const { stdout } = spawnSync(
     systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
     ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate", "--", ...pathspecs],
     {
+      cwd: root,
       encoding: "utf8",
     },
   )
 
-  return stdout.split("\0").filter((file) => file.length > 0 && existsSync(file))
+  return stdout.split("\0").filter((file) => file.length > 0 && existsSync(join(root, file)))
 }
 
-const copyProject = ({
-  featureRemoval: { kept, sources },
-  root,
-}: {
-  readonly featureRemoval: FeatureRemoval
+interface ProjectCopy {
+  readonly copy: string
+  readonly removal: FeatureRemoval
   readonly root: string
-}): void => {
+}
+
+const copyProject = ({ copy, removal: { kept, sources }, root }: ProjectCopy): void => {
   for (const file of kept) {
-    mkdirSync(posix.dirname(join(root, file)), { recursive: true })
-    cpSync(file, join(root, file))
+    mkdirSync(posix.dirname(join(copy, file)), { recursive: true })
+    cpSync(join(root, file), join(copy, file))
   }
 
   for (const [file, source] of sources) {
-    writeFileSync(join(root, file), source)
+    writeFileSync(join(copy, file), source)
   }
 
-  symlinkSync(resolve(DEPENDENCIES), join(root, DEPENDENCIES))
+  symlinkSync(join(root, DEPENDENCIES), join(copy, DEPENDENCIES))
 }
 
-const siteChecks = ({ removal, root }: { readonly removal: FeatureRemoval; readonly root: string }): boolean =>
-  DERIVED_SCRIPTS.every((script) => runCommand({ args: ["run", script], command: process.execPath, cwd: root }).status === 0) &&
-  runCommand({ args: [...FORMAT, ...removal.sources.keys()], command: process.execPath, cwd: root }).status === 0 &&
-  runCommand({ args: TYPE_CHECK, command: process.execPath, cwd: root }).status === 0 &&
-  runCommand({ args: TRANSLATION_CHECK, command: process.execPath, cwd: root }).status === 0
+const siteChecks = ({ copy, removal }: Omit<ProjectCopy, "root">): boolean =>
+  DERIVED_SCRIPTS.every((script) => runCommand({ args: ["run", script], command: process.execPath, cwd: copy }).status === 0) &&
+  runCommand({ args: [...FORMAT, ...removal.sources.keys()], command: process.execPath, cwd: copy }).status === 0 &&
+  runCommand({ args: TYPE_CHECK, command: process.execPath, cwd: copy }).status === 0 &&
+  runCommand({ args: TRANSLATION_CHECK, command: process.execPath, cwd: copy }).status === 0
 
-const checkScenario = ({
-  files,
-  project,
-  scenario,
-}: {
+interface ScenarioCheck {
   readonly files: readonly string[]
   readonly project: ProjectSource
+  readonly root: string
   readonly scenario: FeatureScenario
-}): boolean => {
+}
+
+const checkScenario = ({ files, project, root, scenario }: ScenarioCheck): boolean => {
   const removal = featureRemoval({ features: FEATURE_SCENARIOS[scenario], files, projectSource: project })
-  const root = mkdtempSync(join(tmpdir(), `check-features-${scenario}-`))
+  const copy = mkdtempSync(join(tmpdir(), `check-features-${scenario}-`))
 
   console.log(
     `check:features ${scenario}: without ${removal.removed.join(", ")}; ${String(files.length - removal.kept.length)} files deleted, ${String(removal.sources.size)} files pruned, ${String(removal.problems.length)} references left that cannot be pruned`,
@@ -195,7 +195,7 @@ const checkScenario = ({
   const kept = new Set(removal.kept)
   const dangling = danglingScripts({
     scriptTargets: {
-      isBinary: (name) => existsSync(join(DEPENDENCIES, BINARIES, name)),
+      isBinary: (name) => existsSync(join(root, DEPENDENCIES, BINARIES, name)),
       isGone: (file) => projectFiles.has(file) && !kept.has(file),
     },
     source: removal.sources.get(PACKAGE_FILE) ?? project.read(PACKAGE_FILE),
@@ -206,20 +206,23 @@ const checkScenario = ({
   }
 
   try {
-    copyProject({ featureRemoval: removal, root })
+    copyProject({ copy, removal, root })
 
-    return siteChecks({ removal, root }) && removal.problems.length === 0 && dangling.length === 0
+    return siteChecks({ copy, removal }) && removal.problems.length === 0 && dangling.length === 0
   } finally {
-    rmSync(root, { force: true, recursive: true })
+    rmSync(copy, { force: true, recursive: true })
   }
 }
 
-if (import.meta.main) {
+export const checkFeatures = (root = process.cwd()): void => {
   const requested = scriptArguments().map((scenario) => scenarioSchema.parse(scenario))
-  const files = gitFiles([])
-  const project: ProjectSource = { generated: new Set(gitFiles([GENERATED])), read: (file) => readFileSync(file, "utf8") }
+  const files = gitFiles({ pathspecs: [], root })
+  const project: ProjectSource = {
+    generated: new Set(gitFiles({ pathspecs: [GENERATED], root })),
+    read: (file) => readFileSync(join(root, file), "utf8"),
+  }
   const scenarios = requested.length > 0 ? requested : Object.values(FEATURE_SCENARIO)
-  const failed = scenarios.filter((scenario) => !checkScenario({ files, project, scenario }))
+  const failed = scenarios.filter((scenario) => !checkScenario({ files, project, root, scenario }))
 
   if (failed.length > 0) {
     const failures = failed.map((scenario) => `in ${scenario}`).join(", ")
@@ -227,3 +230,5 @@ if (import.meta.main) {
     process.exitCode = FAILURE_EXIT_CODE
   }
 }
+
+await runProgram({ main: checkFeatures, meta: import.meta })

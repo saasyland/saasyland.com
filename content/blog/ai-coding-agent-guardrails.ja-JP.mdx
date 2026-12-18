@@ -197,10 +197,10 @@ Google のエンジニアは、これらすべての根底にある考え方に�
 私たちの変更履歴のチェックは、ステップ 4 の例です。プルリクエストの CI の実行は、そのプルリクエストの番号を名前にしたエントリが存在するまで失敗し、メッセージがそのまま修正方法になっています。
 
 ```ts title="src/platform/checks/check-content.ts"
-export const pullRequestEntryProblems = (ref: string): string[] => {
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -373,9 +373,8 @@ const reportCspViolations = (prefix: string): void => {
 `src/platform/build/verify-build.ts` は、どのユニットテストにも見えないビルド出力の性質をチェックします。公開されているすべてのドキュメントページと記事がプリレンダリングされていること、サーバー専用のモジュールがブラウザーのスクリプトに入り込んでいないこと、すべてのロケールに検索インデックスがあること、そして Worker がコールドスタートで読み込むコードが、特定のリクエストのためのパッケージを含まずにバイト数の予算内に収まっていることです。
 
 ```ts title="src/platform/build/verify-build.ts"
-if (bootPackages.size > 0) {
-  throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
-}
+const BOOT_CLOSURE_MAX_BYTES = 51_200
+const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 デプロイにも独自のゲートがあります。11月、本番環境の環境ファイルにはまだ `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"` が残っていました。デプロイは空の値しか拒否しなかったのでそれをアップロードし、Google でのログインは `invalid_client` で失敗しました。プルリクエスト #223 は、デプロイがビルドの前にプレースホルダーを拒否するようにしました。対象は角括弧で囲まれた値か、短いリストにある語のいずれかで、大文字と小文字は問いません。

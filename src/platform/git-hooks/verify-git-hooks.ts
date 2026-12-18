@@ -3,7 +3,7 @@ import { readdirSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, isExecutable, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, isExecutable, runProgram, systemExecutable } from "~/src/platform/executables"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -13,8 +13,8 @@ export const DISPATCHER_DIRECTORY = `${HOOKS_DIRECTORY}/_`
 const GIT_SUCCESS = 0
 const REPAIR_COMMAND = `git config --local core.hooksPath ${DISPATCHER_DIRECTORY} && bunx vp hooks enable`
 
-const git = (args: readonly string[]): { output: string; succeeded: boolean } => {
-  const { status, stdout } = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), args, { encoding: "utf8" })
+const git = ({ args, directory }: { args: readonly string[]; directory: string }): { output: string; succeeded: boolean } => {
+  const { status, stdout } = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), args, { cwd: directory, encoding: "utf8" })
 
   return { output: stdout.trim(), succeeded: status === GIT_SUCCESS }
 }
@@ -33,11 +33,14 @@ export const gitHookProblems = ({ hooksPath, root }: { hooksPath: string; root: 
   ]
 }
 
-if (import.meta.main) {
-  const toplevel = git(["rev-parse", "--show-toplevel"])
+export const verifyGitHooks = (directory = process.cwd()): void => {
+  const toplevel = git({ args: ["rev-parse", "--show-toplevel"], directory })
 
   if (toplevel.succeeded) {
-    const problems = gitHookProblems({ hooksPath: git(["config", "--get", "core.hooksPath"]).output, root: toplevel.output })
+    const problems = gitHookProblems({
+      hooksPath: git({ args: ["config", "--get", "core.hooksPath"], directory }).output,
+      root: toplevel.output,
+    })
 
     if (problems.length > 0) {
       process.stderr.write(
@@ -47,3 +50,5 @@ if (import.meta.main) {
     }
   }
 }
+
+await runProgram({ main: verifyGitHooks, meta: import.meta })

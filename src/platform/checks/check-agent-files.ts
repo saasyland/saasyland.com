@@ -1,8 +1,9 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
+import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
 import { SKILLS_LOCK, readSkillsLock } from "~/src/platform/toolchain/skills-lock"
 
 import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, CLAUDE_FILE, CLAUDE_FILE_SOURCE } from "~/src/modules/_core/constants/agent-files"
@@ -14,9 +15,12 @@ const CODE_SPAN = /`(?<name>[\w-]+)`/gu
 
 export const PASSED = `✅ ${AGENTS_FILE} stays within its word budget, names only locked skills, and ${CLAUDE_FILE} imports it.`
 
+const skillNamesSchema = zod.object({ names: zod.string() })
+const skillNameSchema = zod.object({ name: zod.string() })
+
 export const namedSkills = (source: string): string[] =>
   [...source.matchAll(SKILL_NAMES)].flatMap(({ groups }) =>
-    [...(groups?.["names"] ?? "").matchAll(CODE_SPAN)].map((match) => match.groups?.["name"] ?? ""),
+    [...skillNamesSchema.parse(groups).names.matchAll(CODE_SPAN)].map(({ groups: code }) => skillNameSchema.parse(code).name),
   )
 
 export const budgetProblems = (source: string): string[] => {
@@ -53,8 +57,8 @@ export const agentFileProblems = (root: string): string[] => {
   return [...budgetProblems(source), ...skillProblems({ skills, source }), ...claudeFileProblems(root)]
 }
 
-if (import.meta.main) {
-  const problems = agentFileProblems(process.cwd())
+export const checkAgentFiles = (root = process.cwd()): void => {
+  const problems = agentFileProblems(root)
 
   if (problems.length > 0) {
     console.error(`✗ The agent instructions drifted:\n  ${problems.join("\n  ")}`)
@@ -63,3 +67,5 @@ if (import.meta.main) {
     console.log(PASSED)
   }
 }
+
+await runProgram({ main: checkAgentFiles, meta: import.meta })

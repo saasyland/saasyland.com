@@ -250,10 +250,10 @@ Am nächsten Tag haben wir in #274 jede Lücke der Tabelle geschlossen. `code-st
 Unsere Changelog-Prüfung zeigt Schritt 4. Der CI-Lauf eines Pull-Requests schlägt fehl, bis der nach ihm benannte Eintrag existiert, und die Meldung ist die Lösung:
 
 ```ts title="src/platform/checks/check-content.ts"
-export const pullRequestEntryProblems = (ref: string): string[] => {
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -426,9 +426,8 @@ Dieselbe Suite führt axe-Scans zur Barrierefreiheit in beiden Farbschemata aus.
 `src/platform/build/verify-build.ts` prüft Eigenschaften der Build-Ausgabe, die kein Unit-Test sehen kann: Jede veröffentlichte Dokumentationsseite und jeder Artikel wurde vorgerendert, kein reines Server-Modul erreichte ein Browserskript, jede Locale hat ihren Suchindex, und der Code, den der Worker bei einem Kaltstart lädt, bleibt unter einem Byte-Budget, ohne Pakete, die zu bestimmten Requests gehören:
 
 ```ts title="src/platform/build/verify-build.ts"
-if (bootPackages.size > 0) {
-  throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
-}
+const BOOT_CLOSURE_MAX_BYTES = 51_200
+const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Der Deploy hat eigene Gates. Im November enthielt eine Umgebungsdatei für die Produktion noch `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, der Deploy lud sie hoch, weil er nur leere Werte ablehnte, und die Anmeldung mit Google schlug mit `invalid_client` fehl. Pull-Request #223 ließ den Deploy Platzhalter ablehnen, bevor er baut: einen Wert in Klammern oder eines aus einer kurzen Liste von Wörtern, in beliebiger Groß- und Kleinschreibung.

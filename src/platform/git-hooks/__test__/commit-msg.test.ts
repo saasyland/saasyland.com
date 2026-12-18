@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs"
+import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { attributionProblems } from "~/src/platform/git-hooks/commit-msg"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { attributionProblems, checkCommitMessage } from "~/src/platform/git-hooks/commit-msg"
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
 
 const SUBJECT = "fix(auth): keep the locale in verification links"
 const BODY = "The verification link now carries the locale the user signed up in."
@@ -50,5 +54,35 @@ describe("attributionProblems", () => {
 
   it("runs as the commit-msg hook on the message Git is about to record", () => {
     expect(readFileSync(".vite-hooks/commit-msg", "utf8")).toBe('bun src/platform/git-hooks/commit-msg.ts "$1"\n')
+  })
+})
+
+describe("checkCommitMessage", () => {
+  const MESSAGE_FILE = "COMMIT_EDITMSG"
+
+  const messageFile = (source: string): string => join(createContentDirectory({ [MESSAGE_FILE]: source }), MESSAGE_FILE)
+
+  it("blocks the commit when its message credits an AI tool, naming each line and where the rule lives", () => {
+    const output = captureProgramOutput()
+    withScriptArguments([messageFile(message(BODY, "", CLAUDE_TRAILER, GENERATED_LINE))])
+
+    checkCommitMessage()
+
+    expect(output.stderr()).toBe(
+      `\n❌  The commit message credits an AI tool, and commits carry no AI attribution:\n   line 5: ${CLAUDE_TRAILER}\n   line 6: ${GENERATED_LINE}\n   Remove these lines and commit again. See https://saasyland.com/docs/conventions/git-workflow#no-ai-attribution\n\n`,
+    )
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+  })
+
+  it("lets a message without attribution through, and a run without a message file", () => {
+    const output = captureProgramOutput()
+    withScriptArguments([messageFile(message(BODY))])
+
+    checkCommitMessage()
+    withScriptArguments([])
+    checkCommitMessage()
+
+    expect(output.stderr()).toBe("")
+    expect(output.exitCode()).toBeUndefined()
   })
 })

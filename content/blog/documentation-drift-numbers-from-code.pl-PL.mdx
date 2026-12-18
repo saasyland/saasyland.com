@@ -229,9 +229,9 @@ Niektóre teksty muszą zawierać samą wartość: fragment kodu, tabela tras, l
 ```ts title="src/platform/checks/check-content.ts"
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const path = groups?.["path"] ?? ""
+    const { code, path } = quotedSourceGroupsSchema.parse(groups)
 
-    if (existsSync(path) && readFileSync(path, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
       return []
     }
 

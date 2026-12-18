@@ -1,9 +1,25 @@
-import { describe, expect, it } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { PREVIEW_LINK_END, PREVIEW_LINK_START, previewAliasUrl, previewLink, withPreviewLink } from "~/src/platform/ci/link-pr-preview"
+import {
+  PREVIEW_LINK_END,
+  PREVIEW_LINK_START,
+  linkPrPreview,
+  previewAliasUrl,
+  previewLink,
+  withPreviewLink,
+} from "~/src/platform/ci/link-pr-preview"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { isRequestHost } from "~/src/platform/hosts"
+import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
+import { type ScriptedExecutable, createScriptedExecutable } from "~/src/platform/testing/lib/scripted-executable"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT, HTTP_METHOD } from "~/src/modules/_core/constants/api"
+
+vi.mock(import("~/src/platform/executables"), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return { ...actual, systemExecutable: vi.fn(actual.systemExecutable) }
+})
 
 const URL = "https://pr-577-saasyland-preview.example.workers.dev"
 const OTHER_URL = "https://pr-578-saasyland-preview.example.workers.dev"
@@ -50,5 +66,74 @@ describe("withPreviewLink", () => {
     const url = `${URL}/?q=$&`
 
     expect(withPreviewLink({ body: withPreviewLink({ body: BODY, url: URL }), url })).toBe(`${previewLink(url)}\n\n${BODY}`)
+  })
+})
+
+const REPOSITORY = "saasyland/saasyland.com"
+const PULL_REQUEST = "577"
+
+const useGh = (body: string): ScriptedExecutable => {
+  const gh = createScriptedExecutable({
+    answers: [
+      { args: ["pr", "view"], stdout: `${JSON.stringify({ body })}\n` },
+      { args: ["api"], readsInput: true },
+    ],
+    name: SYSTEM_EXECUTABLE.GH,
+  })
+
+  vi.mocked(systemExecutable).mockReturnValue(gh.path)
+  vi.stubEnv("GITHUB_REPOSITORY", REPOSITORY)
+  withScriptArguments([PULL_REQUEST])
+
+  return gh
+}
+
+const VIEW = ["pr", "view", PULL_REQUEST, "--repo", REPOSITORY, "--json", "body"]
+
+describe("linkPrPreview", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs()
+  })
+
+  it("writes the preview link at the top of the pull request's description", () => {
+    const output = captureProgramOutput()
+    const gh = useGh(BODY)
+    const url = previewAliasUrl(PULL_REQUEST)
+
+    linkPrPreview()
+
+    expect(vi.mocked(systemExecutable)).toHaveBeenCalledWith({ name: SYSTEM_EXECUTABLE.GH })
+    expect(gh.calls()).toStrictEqual([
+      VIEW,
+      ["api", "--method", HTTP_METHOD.PATCH, `repos/${REPOSITORY}/pulls/${PULL_REQUEST}`, "--input", "-", "--silent"],
+    ])
+    expect(gh.inputs()).toStrictEqual([JSON.stringify({ body: withPreviewLink({ body: BODY, url }) })])
+    expect(output.stdout()).toBe(`#${PULL_REQUEST} links its preview at the top of its description: ${url}\n`)
+  })
+
+  it("leaves a description that already links the preview untouched", () => {
+    const output = captureProgramOutput()
+    const url = previewAliasUrl(PULL_REQUEST)
+    const gh = useGh(withPreviewLink({ body: BODY, url }))
+
+    linkPrPreview()
+
+    expect(gh.calls()).toStrictEqual([VIEW])
+    expect(output.stdout()).toBe(`#${PULL_REQUEST} links its preview at the top of its description: ${url}\n`)
+  })
+
+  it("refuses a pull request number that is not a positive integer and a run without the repository", () => {
+    withScriptArguments(["0"])
+
+    expect(() => {
+      linkPrPreview()
+    }).toThrow("Invalid string")
+
+    vi.stubEnv("GITHUB_REPOSITORY", "")
+    withScriptArguments([PULL_REQUEST])
+
+    expect(() => {
+      linkPrPreview()
+    }).toThrow("Too small")
   })
 })

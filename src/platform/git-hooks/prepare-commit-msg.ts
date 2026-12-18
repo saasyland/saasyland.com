@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs"
 import process from "node:process"
 
 import { COMMIT_EMOJIS, isCommitType, subjectProblems, typeOf } from "~/src/platform/commit-message"
-import { FAILURE_EXIT_CODE, scriptArguments } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgram, scriptArguments } from "~/src/platform/executables"
 
 const TRAILING_NEWLINE = /\n?$/u
 
@@ -51,10 +51,12 @@ const run = (): void => {
   )
 }
 
-if (import.meta.main) {
+export const prepareCommitMessage = (): void => {
   try {
     run()
   } catch (error) {
     fail([`Failed to process commit message: ${String(error)}`])
   }
 }
+
+await runProgram({ main: prepareCommitMessage, meta: import.meta })

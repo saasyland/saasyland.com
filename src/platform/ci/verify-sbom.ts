@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs"
+import { resolve } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE, scriptArguments } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgram, scriptArguments } from "~/src/platform/executables"
 import { readManifest } from "~/src/platform/toolchain/dependencies"
 
 export const SBOM_FILE = "sbom.cdx.json"
@@ -34,10 +35,10 @@ export const missingDependencies = ({
   return dependencies.filter((name) => !listed.has(name))
 }
 
-if (import.meta.main) {
+export const verifySbom = (root = process.cwd()): void => {
   const [file = SBOM_FILE] = scriptArguments()
-  const sbom: unknown = JSON.parse(readFileSync(file, "utf8"))
-  const dependencies = Object.keys(readManifest(process.cwd()).dependencies)
+  const sbom: unknown = JSON.parse(readFileSync(resolve(root, file), "utf8"))
+  const dependencies = Object.keys(readManifest(root).dependencies)
   const missing = missingDependencies({ dependencies, sbom })
 
   if (missing.length > 0) {
@@ -47,3 +48,5 @@ if (import.meta.main) {
     console.log(`${file} lists all ${String(dependencies.length)} production dependencies of package.json.`)
   }
 }
+
+await runProgram({ main: verifySbom, meta: import.meta })

@@ -17,6 +17,7 @@ import {
   packageManagerExecutable,
   runCommand,
   runProcess,
+  runProgram,
   scriptArguments,
   systemExecutable,
 } from "~/src/platform/executables"
@@ -143,6 +144,33 @@ describe("scriptArguments", () => {
     process.argv = ["/usr/local/bin/bun", "src/platform/checks/check-flows.ts", "--list", "admin"]
 
     expect(scriptArguments()).toStrictEqual(["--list", "admin"])
+  })
+})
+
+describe("runProgram", () => {
+  it("runs the program's main when the runtime started the file, and only then, so its test can import it", async () => {
+    const main = vi.fn<() => Promise<void>>().mockResolvedValue()
+
+    await runProgram({ main, meta: { main: false } })
+
+    expect(main).not.toHaveBeenCalled()
+
+    await runProgram({ main, meta: { main: true } })
+
+    expect(main).toHaveBeenCalledOnce()
+    expect(import.meta.main).toBe(false)
+  })
+
+  it("rejects with the error of a main that fails, so the runtime exits with it", async () => {
+    await expect(
+      runProgram({
+        main: () => {
+          throw new Error("failed")
+        },
+
+        meta: { main: true },
+      }),
+    ).rejects.toThrow("failed")
   })
 })
 

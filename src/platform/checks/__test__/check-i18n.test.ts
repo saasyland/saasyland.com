@@ -1,8 +1,14 @@
+import type { AbstractIntlMessages } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
-import { isUsedKey, missingKeys, recordContractNames, renderedMessageKeys } from "~/src/platform/checks/check-i18n"
+import { checkI18n, isUsedKey, missingKeys, recordContractNames, renderedMessageKeys } from "~/src/platform/checks/check-i18n"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 import { PAGE_KIND } from "~/src/platform/translations/rendered-headings"
 import { analyzeTranslations } from "~/src/platform/translations/translation-usage"
+
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -201,6 +207,23 @@ export const Page = () => {
 
     expect(missingKeys({ messages: { pages: { title: "Title" } }, usage })).toEqual(["  src/page.tsx:6: pages.missing"])
   })
+
+  it("lists a key whose path runs through a missing group or past a message", () => {
+    const usage = usageOf({
+      sources: {
+        "src/page.tsx": `${USE_TRANSLATIONS}
+export const Page = () => {
+  const t = useTranslations("pages")
+  return [t("gone.title"), t("title.short")]
+}`,
+      },
+    })
+
+    expect(missingKeys({ messages: { pages: { title: "Title" } }, usage })).toEqual([
+      "  src/page.tsx:4: pages.gone.title",
+      "  src/page.tsx:4: pages.title.short",
+    ])
+  })
 })
 
 describe("renderedMessageKeys", () => {
@@ -302,5 +325,100 @@ const AdminPage = () => {
       `${PAGE_KIND.MARKETING} label pages.courses.unlock`,
       `${PAGE_KIND.REFERENCE} heading pages.courses.locked`,
     ])
+  })
+})
+
+const PAGE_SOURCE = "src/routes/page.tsx"
+const pageComponent = (keys: readonly string[]): string => `${USE_TRANSLATIONS}
+export const Page = () => {
+  const t = useTranslations("common")
+  return [${keys.map((key) => `t("${key}")`).join(", ")}]
+}`
+const DOCS = { title: "Docs" }
+
+const i18nRepository = ({
+  keys = ["title"],
+  messages = () => ({ common: DOCS }),
+}: {
+  keys?: readonly string[]
+  messages?: (locale: string) => Readonly<Record<string, AbstractIntlMessages>>
+}): string =>
+  createContentDirectory({
+    ...Object.fromEntries(
+      I18N.SUPPORTED_LOCALES.flatMap((locale) =>
+        Object.entries(messages(locale)).map(([namespace, tree]) => [`messages/${locale}/${namespace}.json`, JSON.stringify(tree)]),
+      ),
+    ),
+    [PAGE_SOURCE]: pageComponent(keys),
+    "remotion/src/video.tsx": "export const Video = () => null\n",
+    "src/__test__/page.test.ts": 'export const read = (t: (key: string) => string) => t("common.testOnly")\n',
+    "src/notes.md": "Not source\n",
+    "src/types.d.ts": "declare const hidden: string\n",
+  })
+
+const PARITY_PASSED = `✅ Translation keys are in sync across ${I18N.SUPPORTED_LOCALES.join(", ")}.\n`
+const STATIC_KEYS_PASSED = "✅ Every static translation key resolves in the namespace of its translator.\n"
+const UNUSED_KEYS_PASSED = "✅ Every translation key is rendered by the application.\n"
+
+describe("checkI18n", () => {
+  it("prints each check it passed and leaves the exit code alone", () => {
+    const output = captureProgramOutput()
+
+    checkI18n(i18nRepository({}))
+
+    expect(output.stdout()).toBe(
+      `${PARITY_PASSED}${STATIC_KEYS_PASSED}${UNUSED_KEYS_PASSED}✅ Every heading of a marketing page ends a sentence, and no title, label, link, button or reference heading does.\n`,
+    )
+    expect(output.stderr()).toBe("")
+    expect(output.exitCode()).toBeUndefined()
+  })
+
+  it("names the keys a locale lacks or adds and stops before the source checks", () => {
+    const output = captureProgramOutput()
+
+    checkI18n(i18nRepository({ messages: (locale) => ({ common: locale === "de-DE" ? { extra: "Extra" } : DOCS }) }))
+
+    expect(output.stderr()).toBe(
+      '\n❌ Translation locale parity check failed.\n\nLocale "de-DE" is out of sync with "en-US":\n  missing: common.title\n  extra: common.extra\n\nUpdate messages/{locale}/*.json so every locale matches en-US keys exactly.\n\n',
+    )
+    expect(output.stdout()).toBe("")
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+  })
+
+  it("names a key that no message resolves and stops before the unused keys", () => {
+    const output = captureProgramOutput()
+
+    checkI18n(i18nRepository({ keys: ["title", "absent"] }))
+
+    expect(output.stderr()).toBe(
+      `\n❌ Translation keys do not resolve in the namespace of their translator.\n\n  ${PAGE_SOURCE}:4: common.absent\n\nAdd the key to messages/en-US/*.json, or read it with a translator of the namespace that holds it.\n\n`,
+    )
+    expect(output.stdout()).toBe(PARITY_PASSED)
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+  })
+
+  it("names in order the keys that no application source renders, whatever a test reads", () => {
+    const output = captureProgramOutput()
+
+    checkI18n(i18nRepository({ messages: () => ({ common: { ...DOCS, spare: "Spare", testOnly: "Test" } }) }))
+
+    expect(output.stderr()).toBe(
+      "\n❌ Translation keys that no source file renders.\n\n  common.spare\n  common.testOnly\n\nDelete them from messages/{locale}/*.json in every locale, or render them.\n\n",
+    )
+    expect(output.stdout()).toBe(`${PARITY_PASSED}${STATIC_KEYS_PASSED}`)
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+  })
+
+  it("names a page title that ends a sentence", () => {
+    const output = captureProgramOutput()
+
+    checkI18n(i18nRepository({ messages: () => ({ common: DOCS, pages: { docs: { metadata: { title: "Docs." } } } }) }))
+
+    expect(output.stderr()).toMatch(
+      /^\n❌ Headings and labels that break the punctuation rule\.\n\n {2}en-US\/pages\.docs\.metadata\.title \(page title\): ends with /u,
+    )
+    expect(output.stderr()).toMatch(/\n\nSee https:\/\/saasyland\.com\/docs\/conventions\/translations#headings for the rule\.\n\n$/u)
+    expect(output.stdout()).toBe(`${PARITY_PASSED}${STATIC_KEYS_PASSED}${UNUSED_KEYS_PASSED}`)
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
   })
 })

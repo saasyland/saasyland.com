@@ -1,9 +1,20 @@
-import { readFileSync } from "node:fs"
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs"
+import { dirname, join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { SOURCE_PATTERNS, YAML_COMMENT_MESSAGE, commentProblems, commentsOf, sourceFiles } from "~/src/platform/checks/check-comments"
+import {
+  SOURCE_PATTERNS,
+  YAML_COMMENT_MESSAGE,
+  checkComments,
+  commentProblems,
+  commentsOf,
+  sourceFiles,
+} from "~/src/platform/checks/check-comments"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
 import { COMMENT_MESSAGES } from "~/src/platform/lint/code-style-plugin"
+import { createTrackedDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 
 const SCRIPT = "src/platform/checks/check-comments.ts"
 const SPEC = "e2e/specs/probe.spec.ts"
@@ -193,5 +204,29 @@ describe("sourceFiles", () => {
     expect(scripts["check:comments"]).toBe(`bun ${SCRIPT}`)
     expect(scripts["check"]).toMatch(/^bun run generate:cn && bun run generate:repository-facts && bun run check:comments && /u)
     expect(scripts["check:pre-commit"]).toMatch(/^bun run generate:cn && bun run generate:repository-facts && bun run check:comments && /u)
+  })
+})
+
+describe("checkComments", () => {
+  it("prints each comment of the tracked and untracked source files of a repository, skips a deleted one and fails", () => {
+    const output = captureProgramOutput()
+    const root = createTrackedDirectory({ [SPEC]: "const first = 1 // Why\n", [STYLES]: ".cover { color: red; }\n", [WORKFLOW]: "" })
+
+    mkdirSync(dirname(join(root, COMPONENT)), { recursive: true })
+    writeFileSync(join(root, COMPONENT), "/* Untracked */\nexport const second = 2\n")
+    rmSync(join(root, WORKFLOW))
+    checkComments(root)
+
+    expect(output.stderr()).toBe(`${COMPONENT}:1:1: ${COMMENT_MESSAGES.comment}\n${SPEC}:1:17: ${COMMENT_MESSAGES.comment}\n`)
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
+  })
+
+  it("prints nothing and leaves the exit code alone when no source file has a comment", () => {
+    const output = captureProgramOutput()
+
+    checkComments(createTrackedDirectory({ [SPEC]: "const first = 1\n", "notes.md": "<!-- Not source -->\n" }))
+
+    expect(output.stderr()).toBe("")
+    expect(output.exitCode()).toBeUndefined()
   })
 })

@@ -11,8 +11,9 @@ import {
 import { readFileSync, readdirSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
+import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
 import { formOfAddressProblems } from "~/src/platform/translations/forms-of-address"
 import { literalTextOf } from "~/src/platform/translations/glossary-copy"
 import {
@@ -38,16 +39,28 @@ const TRANSLATION_MARKER_PATTERN = /ZXQ\d+QXZ|<ph\d+|▁|\{"translation":/u
 const PATH_PATTERN = /(?<![\w./-])\.?[a-z0-9][\w.@-]*\/[\w.@/-]*/gu
 const COMMAND_PATTERN = /\b(?:bun run|bunx|npx|vp) [\w@][\w:@./-]*[\w/]/gu
 
+const messageTreeSchema = zod.record(zod.string(), zod.unknown())
+
 const flatten = ({ node, prefix = "" }: { readonly node: unknown; readonly prefix?: string }): [string, string][] => {
   if (typeof node === "string") {
     return [[prefix, node]]
   }
 
-  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten({ node: value, prefix: prefix === "" ? key : `${prefix}.${key}` }))
+  return Object.entries(messageTreeSchema.parse(node)).flatMap(([key, value]) =>
+    flatten({ node: value, prefix: prefix === "" ? key : `${prefix}.${key}` }),
+  )
 }
 
-const readMessages = ({ file, locale }: { readonly file: string; readonly locale: string }): [string, string][] => {
-  const path = join(MESSAGES_DIR, locale, file)
+const readMessages = ({
+  file,
+  locale,
+  root,
+}: {
+  readonly file: string
+  readonly locale: string
+  readonly root: string
+}): [string, string][] => {
+  const path = join(root, MESSAGES_DIR, locale, file)
 
   return flatten({ node: JSON.parse(readFileSync(path, "utf8")) })
 }
@@ -172,28 +185,31 @@ export const messageProblems = ({ locale, original, value }: { locale: Supported
   return problems
 }
 
-export const messageFormatProblems = (): string[] =>
-  readdirSync(join(MESSAGES_DIR, I18N.DEFAULT_LOCALE))
+export const messageFormatProblems = (root = process.cwd()): string[] =>
+  readdirSync(join(root, MESSAGES_DIR, I18N.DEFAULT_LOCALE))
     .filter((name) => name.endsWith(".json"))
     .flatMap((file) => {
-      const source = new Map(readMessages({ file, locale: I18N.DEFAULT_LOCALE }))
+      const source = new Map(readMessages({ file, locale: I18N.DEFAULT_LOCALE, root }))
 
       return I18N.SUPPORTED_LOCALES.flatMap((locale) =>
-        readMessages({ file, locale }).flatMap(([key, value]) =>
+        readMessages({ file, locale, root }).flatMap(([key, value]) =>
           messageProblems({ locale, original: source.get(key) ?? "", value }).map((problem) => `${locale}/${file}:${key}: ${problem}`),
         ),
       )
     })
 
-if (import.meta.main) {
-  const problems = messageFormatProblems()
+export const MESSAGE_FORMATS_PASSED =
+  "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, puts no space before a percent sign where its locale writes none, and joins no number to its word, and no abbreviation to another, with an ordinary hyphen."
+
+export const checkMessageFormats = (root = process.cwd()): void => {
+  const problems = messageFormatProblems(root)
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))
     process.exitCode = FAILURE_EXIT_CODE
   } else {
-    console.log(
-      "✅ Every translated message parses, preserves its ICU arguments, rich-text tags, paths and commands, puts a no-break space wherever its locale needs one, wherever a number, a separator or a dash must not start or end a line apart from its word and inside every product name, puts no space before a percent sign where its locale writes none, and joins no number to its word, and no abbreviation to another, with an ordinary hyphen.",
-    )
+    console.log(MESSAGE_FORMATS_PASSED)
   }
 }
+
+await runProgram({ main: checkMessageFormats, meta: import.meta })

@@ -5,7 +5,7 @@ import { join, sep } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
 import { BUN_LOCK, type Dependency, PACKAGE_JSON, readDependencies } from "~/src/platform/toolchain/dependencies"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES, linkTarget } from "~/src/platform/toolchain/skills"
 import {
@@ -291,11 +291,13 @@ export const skillProblems = (root: string): string[] => {
   ]
 }
 
-if (import.meta.main) {
-  const problems = skillProblems(process.cwd())
+export const checkSkills = (root = process.cwd()): void => {
+  const problems = skillProblems(root)
 
   if (problems.length > 0) {
     console.error(`✗ The agent skills drifted from their lock:\n  ${problems.join("\n  ")}`)
     process.exitCode = FAILURE_EXIT_CODE
   }
 }
+
+await runProgram({ main: checkSkills, meta: import.meta })

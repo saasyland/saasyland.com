@@ -1,30 +1,46 @@
-import { $ } from "bun"
+import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { scriptArguments } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
 
 import { RELEASE_TAG } from "~/src/integrations/github/github.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { readChangelog, releaseNotes } from "~/src/lib/changelog"
 
-const RELEASE_NOTES: readonly ((tag: string) => Promise<string>)[] = [
-  async (tag) =>
-    releaseNotes({ changelog: await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE, upcomingRelease: tag }), tag }),
+interface ReleaseNotesSource {
+  readonly root: string
+  readonly tag: string
+}
+
+const RELEASE_NOTES: readonly ((source: ReleaseNotesSource) => Promise<string>)[] = [
+  async ({ root, tag }) =>
+    releaseNotes({ changelog: await readChangelog({ cwd: root, locale: I18N.DEFAULT_LOCALE, upcomingRelease: tag }), tag }),
 ]
 
 const NOTES_SEPARATOR = "\n\n"
+const RELEASED = 0
 
 const argumentsSchema = zod.tuple([zod.string().min(1), zod.string().regex(RELEASE_TAG)])
 
-const [commit, tag] = argumentsSchema.parse(scriptArguments())
-const existing = await $`gh release view ${tag}`.nothrow().quiet()
+export const publishRelease = async (root = process.cwd()): Promise<void> => {
+  const [commit, tag] = argumentsSchema.parse(scriptArguments())
+  const gh = systemExecutable({ name: SYSTEM_EXECUTABLE.GH })
 
-if (existing.exitCode === 0) {
-  process.stdout.write(`${tag} is already released.\n`)
-} else {
-  const notes = await Promise.all(RELEASE_NOTES.map((notesOf) => notesOf(tag)))
+  if (runCommand({ args: ["release", "view", tag], capture: true, command: gh, cwd: root }).status === RELEASED) {
+    process.stdout.write(`${tag} is already released.\n`)
 
-  await $`gh release create ${tag} --target ${commit} --notes-file - < ${new Response(notes.join(NOTES_SEPARATOR))}`
+    return
+  }
+
+  const notes = await Promise.all(RELEASE_NOTES.map((notesOf) => notesOf({ root, tag })))
+
+  execFileSync(gh, ["release", "create", tag, "--target", commit, "--notes-file", "-"], {
+    cwd: root,
+    input: notes.join(NOTES_SEPARATOR),
+    stdio: ["pipe", "inherit", "inherit"],
+  })
 }
+
+await runProgram({ main: publishRelease, meta: import.meta })

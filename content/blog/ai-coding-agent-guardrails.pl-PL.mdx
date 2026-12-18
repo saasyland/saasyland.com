@@ -243,10 +243,10 @@ Wszystkie luki z tabeli zamknęliśmy następnego dnia, w #274. `code-style/no-c
 Nasza kontrola wpisów na liście zmian pokazuje krok 4. Przebieg CI pull requesta kończy się błędem, dopóki nie istnieje wpis nazwany jego numerem, a komunikat jest zarazem poprawką:
 
 ```ts title="src/platform/checks/check-content.ts"
-export const pullRequestEntryProblems = (ref: string): string[] => {
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -419,9 +419,8 @@ Ten sam zestaw uruchamia skany dostępności axe w obu motywach kolorystycznych.
 `src/platform/build/verify-build.ts` sprawdza właściwości wyniku builda, których nie widzi żaden test jednostkowy: każda opublikowana strona dokumentacji i każdy wpis zostały prerenderowane, żaden moduł przeznaczony tylko dla serwera nie trafił do skryptu przeglądarki, każdy język ma swój indeks wyszukiwania, a kod, który Worker ładuje przy zimnym starcie, mieści się w budżecie bajtów, bez pakietów, które należą do konkretnych żądań:
 
 ```ts title="src/platform/build/verify-build.ts"
-if (bootPackages.size > 0) {
-  throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
-}
+const BOOT_CLOSURE_MAX_BYTES = 51_200
+const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Wdrożenie ma własne kontrole. W listopadzie produkcyjny plik środowiskowy wciąż zawierał `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, wdrożenie go przesłało, bo odrzucało tylko puste wartości, a logowanie przez Google kończyło się błędem `invalid_client`. Pull request #223 sprawił, że wdrożenie odrzuca wartości zastępcze, zanim zacznie budować: wartość w nawiasach kwadratowych albo jedno z krótkiej listy słów, pisane dowolną wielkością liter.

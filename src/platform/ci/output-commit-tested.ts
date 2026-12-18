@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import { SYSTEM_EXECUTABLE, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
 
 import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH } from "~/src/integrations/github/github.constants"
 
@@ -64,7 +64,7 @@ export const testedReport = ({ checkRuns, required }: CommitChecks): string => {
   return `The commit passed every check that ${GITHUB_MAIN_BRANCH} requires: ${required.join(", ")}.`
 }
 
-if (import.meta.main) {
+export const outputCommitTested = (): void => {
   const [commit] = argumentsSchema.parse(scriptArguments())
   const { GITHUB_REPOSITORY } = environmentSchema.parse(process.env)
   const required = requiredChecksOf(gh(`repos/${GITHUB_REPOSITORY}/rules/branches/${GITHUB_MAIN_BRANCH}`))
@@ -73,3 +73,5 @@ if (import.meta.main) {
   process.stderr.write(`${testedReport({ checkRuns, required })}\n`)
   process.stdout.write(`tested=${String(isTested({ checkRuns, required }))}\n`)
 }
+
+await runProgram({ main: outputCommitTested, meta: import.meta })

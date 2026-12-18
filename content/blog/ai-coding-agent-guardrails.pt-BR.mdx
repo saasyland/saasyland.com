@@ -246,10 +246,10 @@ Fechamos todas as lacunas da tabela no dia seguinte, no #274. `code-style/no-com
 A nossa verificação do changelog mostra o passo 4. A execução de CI de um pull request falha até que exista a entrada com o número dele, e a mensagem é a correção:
 
 ```ts title="src/platform/checks/check-content.ts"
-export const pullRequestEntryProblems = (ref: string): string[] => {
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -422,9 +422,8 @@ A mesma suíte roda varreduras de acessibilidade do axe nos dois temas de cores.
 `src/platform/build/verify-build.ts` verifica propriedades da saída do build que nenhum teste unitário consegue ver: toda página da documentação e todo post publicados foram pré-renderizados, nenhum módulo exclusivo do servidor chegou a um script do navegador, todo locale tem o seu índice de busca, e o código que o Worker carrega em um cold start fica abaixo de um orçamento de bytes, sem pacotes que pertencem a requisições específicas:
 
 ```ts title="src/platform/build/verify-build.ts"
-if (bootPackages.size > 0) {
-  throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
-}
+const BOOT_CLOSURE_MAX_BYTES = 51_200
+const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 O deploy tem os seus próprios gates. Em novembro, um arquivo de ambiente de produção ainda guardava `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, o deploy o enviou porque só recusava valores vazios, e o login com o Google falhou com `invalid_client`. O pull request #223 fez o deploy recusar placeholders antes do build: um valor entre colchetes, ou uma palavra de uma pequena lista, em maiúsculas ou minúsculas.

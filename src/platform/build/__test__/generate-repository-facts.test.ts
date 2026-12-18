@@ -1,6 +1,20 @@
-import { describe, expect, it } from "vite-plus/test"
+import { readFileSync, readdirSync } from "node:fs"
+import { join } from "node:path"
+import { describe, expect, it, vi } from "vite-plus/test"
 
-import { REPOSITORY_FACTS_DIRECTORY, literalType, repositoryFactsSources } from "~/src/platform/build/generate-repository-facts"
+import {
+  REPOSITORY_FACTS_DIRECTORY,
+  generateRepositoryFacts,
+  literalType,
+  repositoryFactsSources,
+} from "~/src/platform/build/generate-repository-facts"
+import { COMMIT_EMOJIS } from "~/src/platform/commit-message"
+import { EXPECTED_STATUS, readBrowserTestList } from "~/src/platform/flow-inventory"
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
+vi.mock(import("~/src/platform/flow-inventory"), async (importOriginal) => ({ ...(await importOriginal()), readBrowserTestList: vi.fn() }))
 
 describe("literalType", () => {
   it("prints a value as its exact readonly type, so a table row keeps its columns and a list its entries", () => {
@@ -51,6 +65,42 @@ describe("repositoryFactsSources", () => {
         String.raw`export const flowTables: FlowTables = JSON.parse("{\"toBuild\":[[\"sign-in\",\"\u003cb\u003e\"]]}")`,
         "",
       ].join("\n"),
+    )
+  })
+})
+
+describe("generateRepositoryFacts", () => {
+  const SPEC = "sign-in.spec.ts"
+  const listing = {
+    errors: [],
+    suites: [
+      {
+        specs: [
+          { file: SPEC, tests: [{ expectedStatus: EXPECTED_STATUS.PASSED }], title: "signs in" },
+          { file: SPEC, tests: [{ expectedStatus: EXPECTED_STATUS.SKIPPED }], title: "signs in with a passkey" },
+        ],
+        title: SPEC,
+      },
+    ],
+  }
+
+  it("writes the facts, flow, glossary and table modules that the docs import, counting the browser tests Playwright lists", async () => {
+    const destination = createContentDirectory({})
+    vi.mocked(readBrowserTestList).mockResolvedValue(JSON.stringify(listing))
+
+    await generateRepositoryFacts(destination)
+
+    const directory = join(destination, REPOSITORY_FACTS_DIRECTORY)
+    const facts = readFileSync(join(directory, "facts.ts"), "utf8")
+
+    expect(readBrowserTestList).toHaveBeenCalledOnce()
+    expect(readdirSync(directory).toSorted(codeUnitOrder)).toStrictEqual(["facts.ts", "flows.ts", "glossary.ts", "tables.ts"])
+    expect(facts).toMatch(/^export type Facts = \{ .*readonly "e2eTests": 2;/u)
+    expect(readFileSync(join(directory, "tables.ts"), "utf8")).toContain(
+      `export const commitEmojis: CommitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}\n`,
+    )
+    expect(readFileSync(join(directory, "flows.ts"), "utf8")).toMatch(
+      /^export type FlowTables = .*\nexport const flowTables: FlowTables = JSON\.parse\(/u,
     )
   })
 })

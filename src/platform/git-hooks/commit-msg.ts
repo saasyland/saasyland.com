@@ -1,9 +1,8 @@
 import { readFileSync } from "node:fs"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, runProgram, scriptArguments } from "~/src/platform/executables"
 
-const HOOK_ARGUMENTS_START = 2
 const ATTRIBUTION_DOCS = "https://saasyland.com/docs/conventions/git-workflow#no-ai-attribution"
 
 export const AI_TOOLS = [
@@ -36,8 +35,8 @@ export const attributionProblems = (message: string): string[] => {
     .flatMap((line, index) => (!line.startsWith(GIT_COMMENT) && isAttribution(line) ? [`line ${index + 1}: ${line.trim()}`] : []))
 }
 
-if (import.meta.main) {
-  const [messageFile] = process.argv.slice(HOOK_ARGUMENTS_START)
+export const checkCommitMessage = (): void => {
+  const [messageFile] = scriptArguments()
   const problems = messageFile === undefined ? [] : attributionProblems(readFileSync(messageFile, "utf8"))
 
   if (problems.length > 0) {
@@ -47,3 +46,5 @@ if (import.meta.main) {
     process.exitCode = FAILURE_EXIT_CODE
   }
 }
+
+await runProgram({ main: checkCommitMessage, meta: import.meta })

@@ -1,12 +1,13 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, readFileSync } from "node:fs"
+import { join } from "node:path"
 import process from "node:process"
 import { parse as parseStylesheet } from "postcss"
 import { parseSync } from "vite/rolldown/utils"
 import { Parser } from "yaml"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runProgram, systemExecutable } from "~/src/platform/executables"
 import { COMMENT_MESSAGES, type CommentSpan, commentMessageId, isLinkComment } from "~/src/platform/lint/code-style-plugin"
 
 const STYLE_EXTENSION = ".css"
@@ -108,7 +109,7 @@ export const commentProblems = ({ path, source }: { readonly path: string; reado
   return comments.flatMap((comment) => problemOf(comment).map((message) => `${path}:${comment.line}:${comment.column}: ${message}`))
 }
 
-export const sourceFiles = (): string[] => {
+export const sourceFiles = (root = process.cwd()): string[] => {
   const { stdout } = spawnSync(
     systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
     [
@@ -121,17 +122,19 @@ export const sourceFiles = (): string[] => {
       "--",
       ...SOURCE_PATTERNS.map((pattern) => `${NOT_GENERATED}${pattern}`),
     ],
-    { encoding: "utf8" },
+    { cwd: root, encoding: "utf8" },
   )
 
-  return stdout.split("\0").filter((path) => path.length > 0 && existsSync(path))
+  return stdout.split("\0").filter((path) => path.length > 0 && existsSync(join(root, path)))
 }
 
-if (import.meta.main) {
-  const problems = sourceFiles().flatMap((path) => commentProblems({ path, source: readFileSync(path, "utf8") }))
+export const checkComments = (root = process.cwd()): void => {
+  const problems = sourceFiles(root).flatMap((path) => commentProblems({ path, source: readFileSync(join(root, path), "utf8") }))
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))
     process.exitCode = FAILURE_EXIT_CODE
   }
 }
+
+await runProgram({ main: checkComments, meta: import.meta })

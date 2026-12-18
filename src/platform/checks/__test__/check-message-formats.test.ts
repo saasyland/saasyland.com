@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { messageFormatProblems, messageProblems } from "~/src/platform/checks/check-message-formats"
+import {
+  MESSAGE_FORMATS_PASSED,
+  checkMessageFormats,
+  messageFormatProblems,
+  messageProblems,
+} from "~/src/platform/checks/check-message-formats"
+import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
+
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 const NO_BREAK_SPACE = "\u00A0"
 const TRANSLATIONS_CHECK = "Every string lives in messages/en-US, checked by bun run check:i18n"
@@ -138,5 +148,66 @@ describe("check-message-formats", () => {
     expect(
       messageProblems({ locale: "es-ES", original: "Loaded on demand, not bundled", value: "Cargado bajo demanda, no `bundled`" }),
     ).toEqual(["unexpected Markdown code"])
+  })
+})
+
+describe("check-message-formats translations", () => {
+  it("fails a translation that drops or renames an ICU argument or a tag", () => {
+    expect(messageProblems({ locale: "de-DE", original: "Hello, {name}", value: "Hallo, {nom}" })).toEqual([
+      "changed ICU arguments or tags",
+    ])
+  })
+
+  it("fails a longer message that a locale left in English, and only outside the default locale", () => {
+    const original = "Read the guide before you start the course"
+
+    expect(messageProblems({ locale: "pl-PL", original, value: original })).toEqual(["untranslated English text"])
+    expect(messageProblems({ locale: I18N.DEFAULT_LOCALE, original, value: original })).toEqual([])
+    expect(messageProblems({ locale: "pl-PL", original: "Open the docs", value: "Open the docs" })).toEqual([])
+  })
+
+  it("names the parse error of a message that is not valid ICU", () => {
+    expect(messageProblems({ locale: "de-DE", original: "Hello, {name}", value: "Hallo, {name" })).toEqual([
+      "SyntaxError: EXPECT_ARGUMENT_CLOSING_BRACE",
+    ])
+  })
+
+  it("fails instructions and markers that a machine translation left in the copy", () => {
+    expect(messageProblems({ locale: "es-ES", original: "Start here", value: "Here is the translation: Empieza aquí ZXQ1QXZ" })).toEqual([
+      "translation instructions in visible copy",
+      "unresolved translation marker",
+    ])
+  })
+})
+
+const messageFiles = (messages: Readonly<Record<string, Readonly<Record<string, unknown>>>>): string =>
+  createContentDirectory(
+    Object.fromEntries(
+      I18N.SUPPORTED_LOCALES.map((locale) => [
+        `messages/${locale}/common.json`,
+        JSON.stringify(messages[locale] ?? { nav: { docs: "Docs" } }),
+      ]),
+    ),
+  )
+
+describe("checkMessageFormats", () => {
+  it("prints that every message passed and leaves the exit code alone", () => {
+    const output = captureProgramOutput()
+
+    checkMessageFormats(messageFiles({}))
+
+    expect(output.stdout()).toBe(`${MESSAGE_FORMATS_PASSED}\n`)
+    expect(output.exitCode()).toBeUndefined()
+  })
+
+  it("prints each message problem with its locale, file and key, a key the default locale lacks included, and fails", () => {
+    const output = captureProgramOutput()
+
+    checkMessageFormats(messageFiles({ "de-DE": { extra: "{count}", nav: { docs: "Doku `docs`" } } }))
+
+    expect(output.stderr()).toBe(
+      "de-DE/common.json:extra: changed ICU arguments or tags\nde-DE/common.json:nav.docs: unexpected Markdown code\n",
+    )
+    expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)
   })
 })

@@ -29,7 +29,7 @@ Dla konta z 2FA Better Auth odpowiada na próbę logowania wartością `twoFacto
 
 Logowanie przez GitHuba lub Google także wymaga drugiego składnika. Wtyczka Better Auth odpowiada w ten sposób tylko na własne logowanie e-mailem, dlatego po callbacku OAuth działa wtyczka `social-two-factor` (`challengeSocialSignIn` w `auth.hooks.ts`): gdy callback otworzył sesję konta z 2FA, usuwa tę sesję i jej pliki cookie, tworzy tę samą weryfikację co logowanie e-mailem, czyli podpisany plik cookie `two_factor` z jego wpisami w tabeli `verification` (`TWO_FACTOR_CHALLENGE` w `auth.constants.ts`, którego czasu ważności używa też `twoFactor`), i kieruje przeglądarkę do `/auth/two-factor` w języku callbacku, zachowując `redirect`. Zaufane urządzenie pozwala pominąć kod tylko przy logowaniu e-mailem, bo tylko tam Better Auth je sprawdza. Logowanie tokenem identyfikacyjnym Google jest wyłączone (`disableIdTokenSignIn`), więc każde logowanie przez Google przechodzi przez callback.
 
-Długości kodów są określone w `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` wynosi <RepositoryFact name="twoFactorCodeLength" />, a kody zapasowe mają od <RepositoryFact name="backupCodeMinLength" /> do <RepositoryFact name="backupCodeMaxLength" /> znaków.
+Długości kodów są określone w `auth.constants.ts`: `TWO_FACTOR_CODE_LENGTH` wynosi <RepositoryFact name="twoFactorCodeLength" />, a kody zapasowe mają od <RepositoryFact name="backupCodeMinLength" /> do <RepositoryFact name="backupCodeMaxLength" /> znaków.
 
 ## Obowiązkowe dla pracowników [#staff]
 

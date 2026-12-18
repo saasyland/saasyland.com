@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Check, Minus } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { cn } from "~/src/lib/cn"
 

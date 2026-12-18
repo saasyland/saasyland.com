@@ -29,7 +29,7 @@ description: "Двофакторна автентифікація TOTP із QR-�
 
 Вхід через GitHub або Google теж вимагає другого фактора. Плагін Better Auth відповідає так лише на власний вхід через пошту, тому після OAuth-колбека працює плагін `social-two-factor` (`challengeSocialSignIn` в `auth.hooks.ts`): коли колбек відкрив сесію для облікового запису з 2FA, він видаляє цю сесію та її cookie, створює ту саму перевірку, що й вхід через пошту, — підписаний cookie `two_factor` із записами в таблиці `verification` (`TWO_FACTOR_CHALLENGE` в `auth.constants.ts`, чий строк дії використовує й `twoFactor`), — і спрямовує браузер на `/auth/two-factor` мовою колбека, зберігаючи `redirect`. Довірений пристрій пропускає код лише під час входу через пошту, де його перевіряє Better Auth. Вхід за ID-токеном Google вимкнено (`disableIdTokenSignIn`), тож кожен вхід через Google проходить через колбек.
 
-Довжини кодів задано в `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` дорівнює <RepositoryFact name="twoFactorCodeLength" />, а резервні коди мають від <RepositoryFact name="backupCodeMinLength" /> до <RepositoryFact name="backupCodeMaxLength" /> символів.
+Довжини кодів задано в `auth.constants.ts`: `TWO_FACTOR_CODE_LENGTH` дорівнює <RepositoryFact name="twoFactorCodeLength" />, а резервні коди мають від <RepositoryFact name="backupCodeMinLength" /> до <RepositoryFact name="backupCodeMaxLength" /> символів.
 
 ## Обов’язкова для працівників [#staff]
 

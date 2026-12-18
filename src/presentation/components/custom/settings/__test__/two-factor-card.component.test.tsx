@@ -5,7 +5,7 @@ import { encode } from "uqr"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"

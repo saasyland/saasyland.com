@@ -6,7 +6,7 @@ import {
   NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
-} from "~/src/integrations/better-auth/auth.constraints"
+} from "~/src/integrations/better-auth/auth.constants"
 
 import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 

@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { ROUTES } from "~/src/routes"
 import { BREACHED_PASSWORD } from "~/e2e/data/accounts"

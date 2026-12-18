@@ -5,8 +5,7 @@ import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-q
 import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constraints"
+import { AUTH_PROVIDER, AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { type StringField, fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"

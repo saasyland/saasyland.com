@@ -1,7 +1,7 @@
 import { relations } from "drizzle-orm"
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
-import { DECLARED_COLUMN_LENGTH, IMAGE_URL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { DECLARED_COLUMN_LENGTH, IMAGE_URL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"

@@ -22,10 +22,11 @@ import {
   AUTH_PROVIDER,
   EMAIL_LINK_LIFETIME_SECONDS,
   LAST_LOGIN_METHOD_COOKIE,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
   SESSION_COOKIE_CACHE_SECONDS,
   TWO_FACTOR_CHALLENGE,
 } from "~/src/integrations/better-auth/auth.constants"
-import { PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
 import {
   challengeSocialSignIn,
   changesRole,

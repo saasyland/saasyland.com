@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import {
   callbackPathSchema,
   emailSchema,

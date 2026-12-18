@@ -1,0 +1,1 @@
+- Fixed: `bun run db:seed:local` creates the local admin as `admin@saasyland.test`, under the `.test` domain that can never receive mail, instead of the site's public contact address, so an email sent from the development server can no longer reach a real inbox. See [Database](/docs/tooling/database).

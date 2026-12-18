@@ -1,6 +1,6 @@
 import { TIMEZONES } from "~/src/modules/_core/constants/timezone"
 
-import { CONTACT_EMAIL } from "~/src/presentation/branding"
+import { APP_SLUG } from "~/src/presentation/branding"
 
 export const BAN_REASON_MAX_LENGTH = 255
 
@@ -54,6 +54,6 @@ export const USER_EMAIL_PURPOSE = {
 
 export const LOCAL_ADMIN = {
   DEFAULT_PASSWORD: "LocalAdmin123!",
-  EMAIL: CONTACT_EMAIL,
+  EMAIL: `admin@${APP_SLUG}.test`,
   PASSWORD_VARIABLE: "LOCAL_ADMIN_PASSWORD",
 } as const

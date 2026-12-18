@@ -11,7 +11,7 @@ Polityka obejmuje saasyland.com razem z panelem klienta i panelem administracyjn
 Nigdy nie zgłaszaj podatności w publicznym zgłoszeniu, pull requeście ani komentarzu. Zgłoś ją poufnie na jeden z dwóch sposobów:
 
 - przez [prywatne zgłaszanie podatności](https://github.com/saasyland/saasyland.com/security/advisories/new) w GitHubie;
-- e-mailem na hello@saasyland.com.
+- e-mailem na <RepositoryFact name="contactEmail" />.
 
 Napisz, czego dotyczy problem (adres URL, trasa, funkcja serwerowa, plik lub polecenie CLI), jak go odtworzyć albo dołącz dowód koncepcji, jaki ma skutek (co atakujący może odczytać, zmienić lub zrobić) oraz który commit lub które wydanie sprawdzono. Pisz po polsku albo po angielsku.
 
@@ -37,7 +37,7 @@ Daj nam rozsądny czas na naprawienie potwierdzonego problemu, zanim go ujawnisz
 | Najnowsze wydanie `saasyland`, `create-saasyland` i `@saasyland/stack` z tagu <RepositoryFact name="cliReleaseChannel" /> w npm | Tak         |
 | Wcześniejsze wydania i commity                                                                                                  | Nie         |
 
-Scalenie do `main` wdraża saasyland.com, gdy CI przejdzie, więc poprawka trafia najpierw na stronę ([CI/CD](/docs/testing/ci)). CLI i jego pakiety wychodzą razem, pod jednym numerem wersji, a poprawka trafia do nowego wydania w npm, które wymieniają [informacje o wydaniach](/docs/cli/releases). Na wcześniejszym wydaniu zaktualizuj CLI do najnowszego, aby dostać poprawkę.
+Scalenie do `main` wdraża saasyland.com, gdy CI przejdzie, więc poprawka trafia najpierw na stronę ([CI i kolejka scalania](/docs/testing/ci)). CLI i jego pakiety wychodzą razem, pod jednym numerem wersji, a poprawka trafia do nowego wydania w npm, które wymieniają [informacje o wydaniach](/docs/cli/releases). Na wcześniejszym wydaniu zaktualizuj CLI do najnowszego, aby dostać poprawkę.
 
 ## Zakres [#scope]
 

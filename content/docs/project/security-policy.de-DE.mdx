@@ -12,7 +12,7 @@ Diese Richtlinie gilt für saasyland.com einschließlich des Kunden- und des Adm
 Melde eine Sicherheitslücke nie in einem öffentlichen Issue, Pull-Request oder Kommentar, sondern vertraulich auf einem dieser beiden Wege:
 
 - über GitHubs [private Meldung von Sicherheitslücken](https://github.com/saasyland/saasyland.com/security/advisories/new);
-- per E-Mail an hello@saasyland.com.
+- per E-Mail an <RepositoryFact name="contactEmail" />.
 
 Nenne, was betroffen ist (eine URL, Route, Serverfunktion, Datei oder ein CLI-Befehl), die Schritte zum Nachstellen oder einen Proof of Concept, die Auswirkung (was ein Angreifer lesen, ändern oder tun kann) und den Commit oder das Release, das du getestet hast. Schreib auf Englisch oder Polnisch.
 
@@ -38,7 +38,7 @@ Gib uns bitte angemessen Zeit, ein bestätigtes Problem zu beheben, bevor du es 
 | Das neueste Release von `saasyland`, `create-saasyland` und `@saasyland/stack` unter dem npm-Tag <RepositoryFact name="cliReleaseChannel" /> | Ja          |
 | Frühere Releases und Commits                                                                                                                 | Nein        |
 
-Merges in `main` werden auf saasyland.com bereitgestellt, sobald die CI durchläuft, daher erreicht eine Korrektur zuerst die Website ([CI/CD](/docs/testing/ci)). Die CLI und ihre Pakete erscheinen gemeinsam unter einer Version, und eine Korrektur erscheint als neues Release auf npm, das die [Release-Notes](/docs/cli/releases) nennen. Wer ein früheres Release nutzt, aktualisiert auf das neueste, um die Korrektur zu erhalten.
+Merges in `main` werden auf saasyland.com bereitgestellt, sobald die CI durchläuft, daher erreicht eine Korrektur zuerst die Website ([CI und die Merge-Queue](/docs/testing/ci)). Die CLI und ihre Pakete erscheinen gemeinsam unter einer Version, und eine Korrektur erscheint als neues Release auf npm, das die [Release-Notes](/docs/cli/releases) nennen. Wer ein früheres Release nutzt, aktualisiert auf das neueste, um die Korrektur zu erhalten.
 
 ## Geltungsbereich [#scope]
 

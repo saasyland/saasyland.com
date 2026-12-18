@@ -11,7 +11,7 @@ metaTitle: "セキュリティポリシー：脆弱性の報告方法"
 脆弱性を公開の Issue、プルリクエスト、コメントで報告しないでください。次のいずれかの方法で非公開で報告してください。
 
 - GitHub の[非公開の脆弱性報告](https://github.com/saasyland/saasyland.com/security/advisories/new)
-- hello@saasyland.com へのメール
+- <RepositoryFact name="contactEmail" /> へのメール
 
 影響を受ける対象（URL、ルート、サーバー関数、ファイル、CLI のコマンド）、再現手順または概念実証、影響（攻撃者が何を読み取り、変更し、実行できるか）、テストしたコミットまたはリリースを記載してください。英語またはポーランド語で書いてください。
 
@@ -37,7 +37,7 @@ metaTitle: "セキュリティポリシー：脆弱性の報告方法"
 | npm の <RepositoryFact name="cliReleaseChannel" /> タグにある `saasyland`、`create-saasyland`、`@saasyland/stack` の最新リリース | 対象     |
 | それ以前のリリースとコミット                                                                                                     | 対象外   |
 
-`main` へのマージは CI に通ると saasyland.com にデプロイされるため、修正はまずサイトに届きます（[CI/CD](/docs/testing/ci)）。CLI とそのパッケージは 1 つのバージョンでまとめてリリースされ、修正は npm の新しいリリースとして公開されます。どのリリースかは[リリースノート](/docs/cli/releases)に記載します。以前のリリースを使っている場合は、最新のリリースに更新して修正を受け取ってください。
+`main` へのマージは CI に通ると saasyland.com にデプロイされるため、修正はまずサイトに届きます（[CI とマージキュー](/docs/testing/ci)）。CLI とそのパッケージは 1 つのバージョンでまとめてリリースされ、修正は npm の新しいリリースとして公開されます。どのリリースかは[リリースノート](/docs/cli/releases)に記載します。以前のリリースを使っている場合は、最新のリリースに更新して修正を受け取ってください。
 
 ## 対象範囲 [#scope]
 

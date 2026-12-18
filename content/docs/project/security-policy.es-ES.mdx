@@ -11,7 +11,7 @@ Esta política cubre saasyland.com, incluidas el área de cliente y la consola d
 Nunca informes de una vulnerabilidad en una issue, un pull request o un comentario públicos. Hazlo en privado, de una de estas dos formas:
 
 - con el [informe privado de vulnerabilidades](https://github.com/saasyland/saasyland.com/security/advisories/new) de GitHub;
-- por correo electrónico a hello@saasyland.com.
+- por correo electrónico a <RepositoryFact name="contactEmail" />.
 
 Indica qué está afectado (una URL, una ruta, una función de servidor, un archivo o un comando de la CLI), los pasos para reproducirlo o una prueba de concepto, el impacto (qué puede leer, cambiar o hacer un atacante) y el commit o la versión que probaste. Escribe en inglés o en polaco.
 
@@ -37,7 +37,7 @@ Danos un tiempo razonable para corregir un problema confirmado antes de divulgar
 | La versión más reciente de `saasyland`, `create-saasyland` y `@saasyland/stack` en la etiqueta <RepositoryFact name="cliReleaseChannel" /> de npm | Sí          |
 | Versiones y commits anteriores                                                                                                                    | No          |
 
-Lo que se fusiona en `main` se despliega en saasyland.com cuando pasa la CI, así que una corrección llega primero al sitio ([CI/CD](/docs/testing/ci)). La CLI y sus paquetes se publican juntos con una sola versión, y una corrección sale como una nueva versión en npm, que indican las [notas de la versión](/docs/cli/releases). Si usas una versión anterior, actualiza a la más reciente para obtener la corrección.
+Lo que se fusiona en `main` se despliega en saasyland.com cuando pasa la CI, así que una corrección llega primero al sitio ([La CI y la cola de fusión](/docs/testing/ci)). La CLI y sus paquetes se publican juntos con una sola versión, y una corrección sale como una nueva versión en npm, que indican las [notas de la versión](/docs/cli/releases). Si usas una versión anterior, actualiza a la más reciente para obtener la corrección.
 
 ## Alcance [#scope]
 

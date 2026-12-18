@@ -202,6 +202,7 @@ import {
   toolingTables,
   workerTables,
 } from "~/.source/repository-facts/tables"
+import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
 type Value = number | string | readonly string[]
@@ -326,6 +327,7 @@ const FACTS = {
   cliSetupCommands: CLI_SETUP_LINES.map(({ command }) => command),
   cliTestedStacks: Object.keys(TESTED_STACKS).length,
   cliWhoami: cliCommand(CLI_COMMAND.WHOAMI),
+  contactEmail: CONTACT_EMAIL,
   courseCoverHeight: COURSE_COVER_SIZE.height,
   courseCoverMaxMegabytes: COURSE_COVER_MAX_MEGABYTES,
   courseCoverSourceTypes: Object.keys(COURSE_COVER_SOURCE_TYPES),

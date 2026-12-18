@@ -113,7 +113,7 @@ describe("checkAgentFiles", () => {
 
     checkAgentFiles(
       createSkillsRepository({
-        files: { [AGENTS_FILE]: `Read skill \`${RESEND}\`.\n`, [CLAUDE_FILE]: CLAUDE_FILE_SOURCE },
+        files: { [AGENTS_FILE]: `Read skill \`${RESEND}\`.\n\n${reviewSection(HUMAN_REVIEW_PATHS)}`, [CLAUDE_FILE]: CLAUDE_FILE_SOURCE },
         skills: { [RESEND]: locked(RESEND) },
       }),
     )
@@ -126,7 +126,9 @@ describe("checkAgentFiles", () => {
   it("prints every problem of a repository that drifted and fails", () => {
     const output = captureProgramOutput()
 
-    checkAgentFiles(createSkillsRepository({ files: { [AGENTS_FILE]: `Read skill \`${MISSING}\`.\n` } }))
+    checkAgentFiles(
+      createSkillsRepository({ files: { [AGENTS_FILE]: `Read skill \`${MISSING}\`.\n\n${reviewSection(HUMAN_REVIEW_PATHS)}` } }),
+    )
 
     expect(output.stderr()).toBe(
       `✗ The agent instructions drifted:\n  ${AGENTS_FILE} names the skill ${MISSING}, which ${SKILLS_LOCK} does not lock\n  ${CLAUDE_FILE} must hold only the line ${CLAUDE_FILE_SOURCE.trim()}, so Claude Code loads ${AGENTS_FILE} and nothing else\n`,

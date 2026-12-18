@@ -675,7 +675,7 @@ src/
   data/                          Product content: menus (navigation.ts), licence tiers and prices, terms, the feature catalogue
   hooks/                         Shared React hooks
   lib/                           Functions: utilities and server functions that own no table, and no exported constant
-  platform/                      Hosts per build mode, local servers, static files, Worker bindings and build output, Worker build and dev server plugins, lint plugins, exceptions and Sonar rules in lint/, the checks, build steps, CI steps and Git hooks in checks/, build/, ci/ and git-hooks/, the programs scripts start, deployment checks and missing-file recovery
+  platform/                      Hosts per build mode, local servers, static files, Worker bindings and build output, Worker build and dev server plugins, lint plugins, exceptions and Sonar rules in lint/, the checks, build steps, CI steps, Git hooks and agent hooks in checks/, build/, ci/, git-hooks/ and agent-hooks/, the programs scripts start, deployment checks and missing-file recovery
     worker/                      The Worker's request handlers, document rewrites and Cron tasks, which server.ts runs
     testing/                     Test Worker, mocks, RPC helpers, and render helpers
   types/                         Router, virtual module and import.meta.env declarations

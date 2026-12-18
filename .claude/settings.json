@@ -74,13 +74,16 @@
       "Edit(/.github/workflows/**)",
       "Edit(/vite.config.ts)",
       "Edit(/e2e/playwright.config.ts)",
-      "Edit(/scripts/check-*.ts)",
+      "Edit(/src/platform/checks/**)",
+      "Edit(/src/platform/build/verify-*.ts)",
+      "Edit(/src/platform/ci/verify-*.ts)",
       "Edit(/scripts/verify-*.ts)",
+      "Edit(/src/platform/git-hooks/**)",
+      "Edit(/src/platform/agent-hooks/**)",
       "Edit(/src/platform/lint/**)",
       "Edit(/src/modules/_core/constants/performance.ts)",
       "Edit(/.vite-hooks/**)",
       "Edit(/.claude/settings.json)",
-      "Edit(/scripts/agent-*.ts)",
       "Edit(/src/modules/_core/constants/human-review.ts)"
     ]
   },
@@ -91,7 +94,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"$CLAUDE_PROJECT_DIR/scripts/agent-format.ts\"",
+            "command": "bun \"$CLAUDE_PROJECT_DIR/src/platform/agent-hooks/format-edited-file.ts\" /dev/stdin",
             "timeout": 120
           }
         ]
@@ -102,7 +105,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "bun \"$CLAUDE_PROJECT_DIR/scripts/agent-session.ts\""
+            "command": "bun \"$CLAUDE_PROJECT_DIR/src/platform/agent-hooks/output-free-test-port.ts\""
           }
         ]
       }

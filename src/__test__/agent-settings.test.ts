@@ -6,7 +6,7 @@ import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
 
 const SETTINGS_FILE = ".claude/settings.json"
 const DIRECTORY_SUFFIX = "/"
-const HOOK_SCRIPT = /^bun "\$CLAUDE_PROJECT_DIR\/(?<path>[^"]+)"$/u
+const HOOK_SCRIPT = /^bun "\$CLAUDE_PROJECT_DIR\/(?<path>[^"]+)"(?: \/dev\/stdin)?$/u
 const CARVE_OUT = "Read(!"
 const ENV_FILES = "Read(.env*)"
 

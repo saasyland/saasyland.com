@@ -254,7 +254,7 @@ Escrever bem a lista exige quatro práticas.
 
 **Nunca a parafraseie.** Na nossa configuração, um agente líder escreve um briefing para cada executor, e os briefings costumavam resumir a lista. Um briefing descreveu `src/integrations/polar/` como o código da Polar que lê secrets, um conjunto mais estreito do que a pasta inteira que o arquivo lista. O executor alterou de boa-fé um arquivo de build nessa pasta (#378) e disse isso no seu pull request; o arquivo não lê nenhum secret, e mesmo assim estava fora do que a aprovação para aquela tarefa cobria. Todo briefing agora cola a seção palavra por palavra, com os arquivos exatos que uma tarefa está aprovada a alterar, e o resumo de um limite é tratado como um limite diferente.
 
-**Inclua as próprias verificações.** Um agente a quem se pede para fazer passar uma verificação que falha pode corrigir o código ou enfraquecer a verificação, e a segunda opção costuma ser mais curta. A nossa lista cita `.github/workflows/`. Ela ainda não cita `vite.config.ts`, onde ficam as regras de lint e os limites de cobertura, nem `src/platform/checks/`, onde ficam as verificações de conteúdo, embora [o primeiro post](/blog/ai-coding-agent-guardrails) tenha dito que eles pertencem a ela. Essa é a próxima lacuna que vamos fechar.
+**Inclua as próprias verificações.** Um agente a quem se pede para fazer passar uma verificação que falha pode corrigir o código ou enfraquecer a verificação, e a segunda opção costuma ser mais curta. A nossa lista cita `.github/workflows/`, `vite.config.ts`, onde ficam as regras de lint e os limites de cobertura, e `src/platform/checks/`, onde ficam as verificações de conteúdo, como pedia [o primeiro post](/blog/ai-coding-agent-guardrails).
 
 ## Onde fica o código
 

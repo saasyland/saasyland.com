@@ -9,8 +9,10 @@ SaaSy Land es el código fuente del sitio web saasyland.com, del espacio de trab
 <Callout title="Cómo usar esta documentación">
   Empieza por **Primeros pasos** para ejecutar la aplicación. **CLI** presenta el generador de proyectos y sus notas de la versión,
   **Funcionalidades** describe el comportamiento del producto, **Guías** reúne recetas para tareas concretas, **Arquitectura** explica dónde
-  reside el código, **Convenciones** recoge las reglas que sigue cada cambio, **Pruebas y CI** muestra cómo se comprueba cada cambio e
-  **Integraciones** documenta los adaptadores de proveedor de `src/integrations`.
+  reside el código, **Convenciones** recoge las reglas que sigue cada cambio, **Pruebas y CI** muestra cómo se comprueba cada cambio,
+  **Sistema de UI** describe el tema y los componentes compartidos, **Integraciones** documenta los adaptadores de proveedor de
+  `src/integrations`, **Herramientas** describe la base de datos, Vite+ y las skills para agentes, **Referencia** sirve para consultar
+  rutas, módulos, permisos, variables, scripts, errores y términos, y **Proyecto** trata del propio repositorio.
 </Callout>
 
 ## Todas las páginas
@@ -39,4 +41,4 @@ El blog compara SaaSy Land con los demás kits de inicio SaaS y analiza cada dec
 
 Las páginas se encuentran en `content/docs` como `<slug>.<locale>.mdx`, un archivo por cada idioma, y cada carpeta enumera sus páginas en `meta.<locale>.json`. Todos los idiomas enumeran los mismos slugs y mantienen los bloques de código idénticos byte a byte; `bun run check:content` lo comprueba mediante `src/platform/checks/check-content.ts`. El plugin de Vite de Fumadocs las compila cuando el servidor de desarrollo o una compilación piden una página, así que no se genera nada de antemano.
 
-Las páginas MDX pueden usar componentes de Fumadocs (`<Cards>`, `<Callout>`, `<Steps>`, `<Tabs>`, `<Accordions>`) y una selección de primitivas de shadcn (`<Button>`, `<Badge>`, `<Alert>`, `<Table>`). Los enlaces internos como `/docs/testing/unit-tests` reciben automáticamente el prefijo del idioma del lector.
+[Fumadocs](/docs/integrations/fumadocs) enumera los componentes que puede usar una página, entre ellos `<RepositoryFact>`, que muestra un valor del código en lugar de escribirlo a mano. Los enlaces internos como `/docs/testing/unit-tests` reciben automáticamente el prefijo del idioma del lector.

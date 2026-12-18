@@ -1,4 +1,5 @@
 import type { Locator, Page } from "@playwright/test"
+import * as zod from "zod"
 
 import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
 import { ROUTES } from "~/src/routes"
@@ -204,7 +205,7 @@ test("on a phone, a product's actions open above the notifications, and a notifi
   const notification = page.getByRole("listitem").filter({ hasText: named({ message: form.saved, product: KIT.name }) })
   await notification.hover({ position: NOTIFICATION_REST })
   const actionsMenu = grid.locator("tbody tr").last().getByRole("button", { name: ROW_ACTIONS })
-  const product = ROW_ACTIONS.exec((await actionsMenu.getAttribute("aria-label")) ?? "")?.groups?.["product"] ?? ""
+  const { product } = zod.object({ product: zod.string() }).parse(ROW_ACTIONS.exec(String(await actionsMenu.getAttribute("aria-label")))?.groups)
   const confirmation = page.getByRole("alertdialog", { name: product })
   await actionsMenu.evaluate((button) => {
     button.scrollIntoView({ block: "end" })

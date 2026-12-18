@@ -9,7 +9,7 @@ metaDescription: "Give your copy its own name, domains, logo and profiles, and s
 
 ## The name
 
-`APP_NAME` is the name of the product. Page titles, the Better Auth app name and the two-factor issuer derive from it. The messages of the auth pages, the emails and the page metadata take it as an argument: page metadata through `loadPageMetadata`, the auth pages and the email previews receive `{appName}`, and the newsletter emails `{appDomain}`, so renaming the app changes them. The landing page, the open-source and TanStack Start pages and the [legal pages](/docs/features/legal-pages) describe SaaSy Land itself and name it as text: rewrite their messages in `messages/<locale>/` for your product.
+`APP_NAME` is the name of the product. Page titles, the Better Auth app name and the two-factor issuer derive from it. Some messages take it as an argument, so renaming the app changes them: the auth pages, the two-factor settings, the changelog's page metadata and the account emails (email verification, password reset, password change, email change, account deletion, existing account and invitation) receive `{appName}`, page metadata through `loadPageMetadata`, and the newsletter emails receive `{appDomain}`. Every other message that names SaaSy Land describes SaaSy Land's own product and writes the name as text, as the landing page, the licence emails and the [legal pages](/docs/features/legal-pages) do. A no-break space joins its two words, or a hyphen in a German compound, so search `messages/<locale>/` for `SaaSy` to find each one, and rewrite it for your product.
 
 ## The domains
 

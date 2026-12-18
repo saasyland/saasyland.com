@@ -9,7 +9,7 @@ metaDescription: "Nadaj kopii własną nazwę, domeny, logo i profile, a przed p
 
 ## Nazwa
 
-`APP_NAME` to nazwa produktu. Wynikają z niej tytuły stron, nazwa aplikacji w Better Auth i wystawca uwierzytelniania dwuskładnikowego. Komunikaty stron logowania i rejestracji, e-maili i metadanych stron dostają ją jako argument: metadane stron przez `loadPageMetadata`, strony logowania i rejestracji oraz podglądy e-maili dostają `{appName}`, a e-maile newslettera `{appDomain}`, więc zmiana nazwy aplikacji je zmienia. Strona główna, strony o open source i TanStack Start oraz [strony prawne](/docs/features/legal-pages) opisują sam produkt SaaSy Land i podają jego nazwę jako tekst: napisz ich komunikaty w `messages/<locale>/` od nowa dla swojego produktu.
+`APP_NAME` to nazwa produktu. Wynikają z niej tytuły stron, nazwa aplikacji w Better Auth i wystawca uwierzytelniania dwuskładnikowego. Niektóre komunikaty dostają ją jako argument, więc zmiana nazwy aplikacji je zmienia: strony logowania i rejestracji, ustawienia uwierzytelniania dwuskładnikowego, metadane strony z listą zmian i e-maile konta (weryfikacja adresu e-mail, reset hasła, zmienione hasło, zmiana adresu e-mail, usunięcie konta, istniejące konto i zaproszenie) dostają `{appName}`, metadane stron przez `loadPageMetadata`, a e-maile newslettera dostają `{appDomain}`. Każdy inny komunikat, który podaje nazwę SaaSy Land, opisuje sam produkt SaaSy Land i zapisuje jego nazwę jako tekst, tak jak strona główna, e-maile o licencji i [strony prawne](/docs/features/legal-pages). Oba słowa nazwy łączy twarda spacja, a w niemieckim złożeniu łącznik, więc wyszukaj `SaaSy` w `messages/<locale>/`, aby znaleźć każdy z tych komunikatów, i napisz go od nowa dla swojego produktu.
 
 ## Domeny
 

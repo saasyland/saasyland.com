@@ -24,7 +24,8 @@
 .DS_Store
 ._*
 .agents/
-.claude/
+.claude/*
+!.claude/settings.json
 .codex/
 .cursor/
 /.impeccable/

@@ -5,7 +5,7 @@ metaTitle: "Umiejętności agentów AI od dostawców"
 metaDescription: "Umiejętności dostawców dla agentów AI: przypięte w skills-lock.json, aktualizowane razem z pakietami, które opisują, i sprawdzane przez bun run check."
 ---
 
-`skills-lock.json` przypina umiejętności agentów używane w tym repozytorium, tylko dla bibliotek, których używa jego kod. Zainstalowane umiejętności nie trafiają do repozytorium: `.agents/` i `.claude/` są ignorowane przez Gita. CLI `skills`, które je instaluje, jest zależnością deweloperską, więc `bun.lock` przypina jego wersję.
+`skills-lock.json` przypina umiejętności agentów używane w tym repozytorium, tylko dla bibliotek, których używa jego kod. Zainstalowane umiejętności nie trafiają do repozytorium: Git ignoruje `.agents/` i całe `.claude/` poza [ustawieniami agentów](/docs/conventions/git-workflow#agent-settings), `.claude/settings.json`. CLI `skills`, które je instaluje, jest zależnością deweloperską, więc `bun.lock` przypina jego wersję.
 
 ```sh
 bun run skills:sync

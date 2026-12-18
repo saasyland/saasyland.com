@@ -245,7 +245,7 @@ Writing the list well takes four practices.
 
 **Never paraphrase it.** In our setup, a lead agent writes a brief for each worker, and briefs used to summarise the list. One brief described `src/integrations/polar/` as Polar code that reads secrets, a narrower set than the file’s whole folder. The worker changed a build file in that folder in good faith (#378) and said so in its pull request; it reads no secret, and it was still outside what the go-ahead for that task covered. Every brief now pastes the section word for word, with the exact files a task is approved to change, and a summary of a boundary is treated as a different boundary.
 
-**Include the checks themselves.** An agent asked to make a failing check pass can fix the code or weaken the check, and the second is often shorter. Our list names `.github/workflows/`. It still does not name `vite.config.ts`, where the lint rules and the coverage thresholds live, or `src/platform/checks/`, where the content checks live, although [the first post](/blog/ai-coding-agent-guardrails) said they belong on it. That is the gap we close next.
+**Include the checks themselves.** An agent asked to make a failing check pass can fix the code or weaken the check, and the second is often shorter. Our list names `.github/workflows/`, `vite.config.ts`, where the lint rules and the coverage thresholds live, and `src/platform/checks/`, where the content checks live, as [the first post](/blog/ai-coding-agent-guardrails) said it should.
 
 ## Where code goes
 

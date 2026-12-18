@@ -19,13 +19,13 @@ export const LOCAL_SERVER_ORIGIN = `http://${LOCAL_SERVER.HOST}:${String(LOCAL_S
 
 export const DEV_SERVER_ORIGIN = `http://localhost:${String(LOCAL_SERVER.PORT)}`
 
-const TEST_SERVER_PORT_COUNT = TEST_SERVER_PORTS.LAST - TEST_SERVER_PORTS.FIRST + 1
+export const TEST_SERVER_PORT_LIST: readonly number[] = Array.from(
+  { length: TEST_SERVER_PORTS.LAST - TEST_SERVER_PORTS.FIRST + 1 },
+  (_, offset) => TEST_SERVER_PORTS.FIRST + offset,
+)
 
 const loopbackHosts = (port: number): string[] => ["localhost", LOCAL_SERVER.HOST].map((host) => `${host}:${String(port)}`)
 
 export const LOCAL_HOSTS: readonly string[] = loopbackHosts(LOCAL_SERVER.PORT)
 
-export const TEST_HOSTS: readonly string[] = [
-  LOCAL_SERVER.PORT,
-  ...Array.from({ length: TEST_SERVER_PORT_COUNT }, (_, offset) => TEST_SERVER_PORTS.FIRST + offset),
-].flatMap((port) => loopbackHosts(port))
+export const TEST_HOSTS: readonly string[] = [LOCAL_SERVER.PORT, ...TEST_SERVER_PORT_LIST].flatMap((port) => loopbackHosts(port))

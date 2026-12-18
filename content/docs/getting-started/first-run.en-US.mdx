@@ -32,7 +32,7 @@ bun run dev
 ```
 
 1. Fill in `.env.development` as described in [Environment variables](/docs/getting-started/environment-variables), with `POLAR_SERVER=sandbox`.
-2. Seed the local database with `db:seed:local`: an admin, the course curriculum, licences and an order. It applies pending migrations first, so on the first run it creates the database.
+2. Seed the local database with `db:seed:local`: an admin, the course curriculum and covers, licences with their paid orders, an order without a licence and a CLI template bundle. It applies pending migrations first, so on the first run it creates the database.
 3. Start the server and sign in as <RepositoryFact name="localAdminEmail" /> with `LOCAL_ADMIN_PASSWORD` from `.env.development`, or <RepositoryFact name="localAdminPassword" /> when it is not set. The console then asks the admin to turn on two-factor authentication first ([Two-factor authentication](/docs/features/two-factor#staff)).
 
 `bun run db:studio:local` opens the local data in Drizzle Studio. Email sign-up needs a working Resend configuration, because a new account signs in only through the link in its confirmation email. [Database](/docs/tooling/database) describes the three databases and the seed, and [Create the first admin](/docs/getting-started/deploy-preview#create-the-first-admin) makes the first admin on preview and production.

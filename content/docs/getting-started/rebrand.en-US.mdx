@@ -9,7 +9,7 @@ metaDescription: "Give your copy its own name, domains, logo and profiles, and s
 
 ## The name
 
-`APP_NAME` is the name of the product. Page titles, the Better Auth app name and the two-factor issuer derive from it. Messages that name the product take it as an argument, never as text: page metadata through `loadPageMetadata`, the auth pages and the email previews receive `{appName}`, and the newsletter emails `{appDomain}`, so renaming the app changes every message.
+`APP_NAME` is the name of the product. Page titles, the Better Auth app name and the two-factor issuer derive from it. The messages of the auth pages, the emails and the page metadata take it as an argument: page metadata through `loadPageMetadata`, the auth pages and the email previews receive `{appName}`, and the newsletter emails `{appDomain}`, so renaming the app changes them. The landing page, the open-source and TanStack Start pages and the [legal pages](/docs/features/legal-pages) describe SaaSy Land itself and name it as text: rewrite their messages in `messages/<locale>/` for your product.
 
 ## The domains
 
@@ -19,6 +19,8 @@ metaDescription: "Give your copy its own name, domains, logo and profiles, and s
 
 Set `APP_WORKERS_DEV_DOMAIN` to your account's `workers.dev` subdomain, so the preview build trusts the preview address of each pull request ([CI and the merge queue](/docs/testing/ci)).
 
+The label of the consent checkbox, `WITHDRAWAL_CONSENT_FIELD.label`, names `APP_NAME` and links the Refund Policy on `APP_DOMAIN`, and `polar:verify` compares it with the label in Polar. After you change either constant, give the checkbox in Polar the new label ([Consent checkbox](/docs/getting-started/polar-setup#consent-checkbox)); until then `deploy:preview` and `deploy:production` stop at `polar:verify`.
+
 ## The slug [#the-slug]
 
 `APP_SLUG` is the short name of your copy:
@@ -26,6 +28,7 @@ Set `APP_WORKERS_DEV_DOMAIN` to your account's `workers.dev` subdomain, so the p
 - It prefixes the auth cookies, the session cookie among them, so changing it on a live site signs everyone out.
 - It names the Worker and the R2 buckets of each mode in `cloudflare.config.ts`, among them the production Worker and `PREVIEW_WORKER`, and the local D1 databases.
 - It names the file of backup codes that an account downloads.
+- It names the domain of the local admin's address, <RepositoryFact name="localAdminEmail" />, whose account `bun run db:seed:local` creates.
 
 Set it before the first deploy. The deploy creates no resource, so after a change it fails until the renamed buckets exist: create them first, as [Deploy a preview](/docs/getting-started/deploy-preview) shows.
 

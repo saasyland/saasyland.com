@@ -23,14 +23,14 @@ Seul `test` déclare `CLOUDFLARE_ANALYTICS_TOKEN` et les trois clés `GITHUB_APP
 
 Certains réglages relèvent du code et non des variables d’environnement :
 
-- `src/presentation/branding/index.ts` : le nom de l’application, `APP_DOMAIN` (l’URL canonique est `https://` suivi de ce domaine), l’hôte de préversion `APP_PREVIEW_DOMAIN`, les adresses de contact et le dépôt GitHub.
+- `src/presentation/branding/index.ts` : le nom de l’application, `APP_DOMAIN` (l’URL canonique est `https://` suivi de ce domaine), l’hôte de préversion `APP_PREVIEW_DOMAIN`, le sous-domaine `workers.dev` (`APP_WORKERS_DEV_DOMAIN`), le slug `APP_SLUG`, les adresses de contact et le dépôt GitHub. [Appliquer votre marque](/docs/getting-started/rebrand) indique ce que nomme chacun d’eux.
 - `src/modules/_core/constants/api.ts` : les hôtes de préversion et de production (`DEPLOYED_HOSTS`, lus depuis `APP_PREVIEW_DOMAIN` et `APP_DOMAIN`), qu’acceptent Better Auth et les liens de la newsletter (`appHostsForMode`, `src/platform/hosts.ts`) et que les scripts de déploiement vérifient après un déploiement.
 - `cloudflare.config.ts` : le Worker de chaque mode avec son nom, ses domaines personnalisés, que `src/platform/__test__/cloudflare-config.test.ts` maintient identiques à `DEPLOYED_HOSTS`, les identifiants D1 et KV et les noms des buckets R2.
 
 ## Callbacks des fournisseurs
 
 - GitHub et Google : <RepositoryFact name="oauthCallbackUrls" />.
-- Webhooks Polar : `https://<host>/api/auth/polar/webhooks`, signés avec `POLAR_WEBHOOK_SECRET`. [Configurer Polar](/docs/getting-started/polar-setup) liste les événements, les produits, la case de consentement et les scopes du jeton, et `bun run polar:verify:<environment>` les vérifie.
+- Webhooks Polar : <RepositoryFact name="polarWebhookUrl" />, signés avec `POLAR_WEBHOOK_SECRET`. [Configurer Polar](/docs/getting-started/polar-setup) liste les événements, les produits, la case de consentement et les scopes du jeton, et `bun run polar:verify:<environment>` les vérifie.
 
 ## Guides associés
 

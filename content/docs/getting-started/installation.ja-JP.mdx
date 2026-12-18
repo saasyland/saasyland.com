@@ -21,7 +21,7 @@ bun install --frozen-lockfile
 
 パッケージがそろうと、`prepare` ライフサイクルスクリプトが次の処理を行います。
 
-1. `vp config --no-agent` を実行し、`.vite-hooks/` 用の Git フックディスパッチャー（pre-commit のチェック、コミットメッセージのフック、新しいワークツリーにディスパッチャーをインストールする `post-checkout` フック）をインストールします。
+1. `vp config --no-agent` を実行し、`.vite-hooks/` 用の Git フックディスパッチャーをインストールします。`pre-commit` はチェックを実行し、`prepare-commit-msg` と `commit-msg` はコミットメッセージを確認し、`post-checkout` は新しいワークツリーにディスパッチャーをインストールします。
 2. `src/platform/git-hooks/verify-git-hooks.ts` を実行します。Git がそのディスパッチャーを実行しない状態ならインストールを失敗させ、修復するコマンドを表示します。
 3. `bun run typegen` を実行します。`cf workers types --mode development` が `cloudflare.config.ts` から Worker の型を `.cloudflare/types/index.d.ts` に生成し、`generate:cn` が `.source/cn-tables.ts` にクラスマージ用のテーブルを生成し、`generate:repository-facts` がドキュメントに表示する数値と表を `.source/repository-facts/` に書き出します。`bun run check` はコードの型を Worker の型と照らし合わせるため、インストール直後から通ります。`cf workers types` はローカルの `workerd` からランタイムの型を読むので、この手順にネットワークは不要です。
 

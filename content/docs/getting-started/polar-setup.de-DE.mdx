@@ -101,13 +101,13 @@ Die Preiskarten sagen, dass die Preise in US-Dollar angegeben sind, dass die Ums
 
 Die Kauf-Schaltflächen öffnen den Checkout von Polar über der Website in einem iframe ([Lizenzen](/docs/features/licences#the-checkout-over-the-page)), und Polar erlaubt nur den Hosts, die seine Organisation aufführt, seinen Checkout in einem Frame zu zeigen. Trage unter **Settings > Embedding** die Hosts ein, die `appHostsForMode` in jeder Umgebung bedient, ohne Schema und mit dem Port, wenn es einen gibt:
 
-| Umgebung      | Organisation | Hosts                                |
-| ------------- | ------------ | ------------------------------------ |
-| `development` | Sandbox      | <RepositoryFact name="localHosts" /> |
-| `preview`     | Sandbox      | `preview.saasyland.com`              |
-| `production`  | Produktion   | `saasyland.com`                      |
+| Umgebung      | Organisation | Hosts                                    |
+| ------------- | ------------ | ---------------------------------------- |
+| `development` | Sandbox      | <RepositoryFact name="localHosts" />     |
+| `preview`     | Sandbox      | <RepositoryFact name="previewHost" />    |
+| `production`  | Produktion   | <RepositoryFact name="productionHost" /> |
 
-Ein Eintrag `*.saasyland.com` deckt `preview.saasyland.com` ab, aber nicht `saasyland.com`. Polar fügt die verifizierten Domains der Organisation selbst zur Liste hinzu. Die API liefert die Liste als `embed_hosts` an der Organisation, und `polar:verify` schlägt fehl, solange ein Host der Umgebung fehlt. Bis er eingetragen ist, bleibt der Frame von Polar auf diesem Host leer, und nach <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> schickt die Schaltfläche den Käufer stattdessen zur Checkout-Seite von Polar, sodass Käufer weiterhin bezahlen können, nur etwas später.
+Ein Eintrag `*.example.com` deckt `preview.example.com` ab, aber nicht `example.com`. Polar fügt die verifizierten Domains der Organisation selbst zur Liste hinzu. Die API liefert die Liste als `embed_hosts` an der Organisation, und `polar:verify` schlägt fehl, solange ein Host der Umgebung fehlt. Bis er eingetragen ist, bleibt der Frame von Polar auf diesem Host leer, und nach <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> schickt die Schaltfläche den Käufer stattdessen zur Checkout-Seite von Polar, sodass Käufer weiterhin bezahlen können, nur etwas später.
 
 ## Regionale Preise [#regional-prices]
 
@@ -119,10 +119,10 @@ Die Website liest die Zonen zusammen mit den Preisen: Ein Käufer in einem Land 
 
 Lege für jede deployte Umgebung einen Webhook-Endpunkt an, und zwar in der Organisation, die diese Umgebung verwendet.
 
-| Umgebung     | Organisation | URL                                                     |
-| ------------ | ------------ | ------------------------------------------------------- |
-| `preview`    | Sandbox      | `https://preview.saasyland.com/api/auth/polar/webhooks` |
-| `production` | Produktion   | `https://saasyland.com/api/auth/polar/webhooks`         |
+| Umgebung     | Organisation | URL                                                 |
+| ------------ | ------------ | --------------------------------------------------- |
+| `preview`    | Sandbox      | <RepositoryFact name="previewPolarWebhookUrl" />    |
+| `production` | Produktion   | <RepositoryFact name="productionPolarWebhookUrl" /> |
 
 Der Host stammt aus `DEPLOYED_HOSTS` und der Pfad aus `ROUTES`. Wähle das Raw-Format, lass den Endpunkt aktiviert und abonniere für ihn genau die Ereignisse in `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), das die Ereignisse aller Handler in `POLAR_EVENT_HANDLERS` zusammenführt (siehe [Zahlungen](/docs/features/payments#webhooks)). Derzeit verarbeitet die Lizenz die Ereignisse in `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), die Kopien der Bestellungen und Abonnements die in `ORDER_WEBHOOK_EVENTS` und `SUBSCRIPTION_WEBHOOK_EVENTS` und der Preis-Snapshot die Produkt- und Rabattereignisse, die einen Preis ändern:
 

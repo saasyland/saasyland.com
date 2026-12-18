@@ -9,7 +9,7 @@ metaDescription: "Da a tu copia su propio nombre, dominios, logotipo y perfiles,
 
 ## El nombre
 
-`APP_NAME` es el nombre del producto. De él se derivan los títulos de página, el nombre de la aplicación en Better Auth y el emisor del doble factor. Los mensajes que nombran el producto lo reciben como argumento, nunca como texto: los metadatos de página a través de `loadPageMetadata`, las páginas de autenticación y las vistas previas de los correos reciben `{appName}`, y los correos del boletín `{appDomain}`, así que cambiar el nombre de la aplicación cambia todos los mensajes.
+`APP_NAME` es el nombre del producto. De él se derivan los títulos de página, el nombre de la aplicación en Better Auth y el emisor del doble factor. Los mensajes de las páginas de autenticación, de los correos y de los metadatos de página lo reciben como argumento: los metadatos de página a través de `loadPageMetadata`, las páginas de autenticación y las vistas previas de los correos reciben `{appName}`, y los correos del boletín `{appDomain}`, así que cambiar el nombre de la aplicación los cambia. La página de inicio, las páginas de código abierto y de TanStack Start y las [páginas legales](/docs/features/legal-pages) describen el propio SaaSy Land y lo nombran como texto: reescribe sus mensajes en `messages/<locale>/` para tu producto.
 
 ## Los dominios
 
@@ -19,6 +19,8 @@ metaDescription: "Da a tu copia su propio nombre, dominios, logotipo y perfiles,
 
 Pon en `APP_WORKERS_DEV_DOMAIN` el subdominio `workers.dev` de tu cuenta, para que la build de preview confíe en la dirección de preview de cada pull request ([La CI y la cola de fusión](/docs/testing/ci)).
 
+La etiqueta de la casilla de consentimiento, `WITHDRAWAL_CONSENT_FIELD.label`, nombra `APP_NAME` y enlaza la Política de reembolsos en `APP_DOMAIN`, y `polar:verify` la compara con la etiqueta en Polar. Si cambias cualquiera de las dos constantes, pon la nueva etiqueta en la casilla de Polar ([Casilla de consentimiento](/docs/getting-started/polar-setup#consent-checkbox)); hasta entonces, `deploy:preview` y `deploy:production` se detienen en `polar:verify`.
+
 ## El slug [#the-slug]
 
 `APP_SLUG` es el nombre corto de tu copia:
@@ -26,6 +28,7 @@ Pon en `APP_WORKERS_DEV_DOMAIN` el subdominio `workers.dev` de tu cuenta, para q
 - Es el prefijo de las cookies de autenticación, entre ellas la de sesión, así que cambiarlo en un sitio ya publicado cierra la sesión de todo el mundo.
 - Da nombre al Worker y a los buckets de R2 de cada modo en `cloudflare.config.ts`, entre ellos el Worker de producción y `PREVIEW_WORKER`, y a las bases de datos D1 locales.
 - Da nombre al archivo de códigos de respaldo que descarga una cuenta.
+- Da nombre al dominio de la dirección del administrador local, <RepositoryFact name="localAdminEmail" />, cuya cuenta crea `bun run db:seed:local`.
 
 Fíjalo antes del primer despliegue. El despliegue no crea ningún recurso, así que, después de un cambio, falla mientras no existan los buckets con el nombre nuevo: créalos antes, como muestra [Desplegar una preview](/docs/getting-started/deploy-preview).
 

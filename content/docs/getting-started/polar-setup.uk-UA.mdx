@@ -101,13 +101,13 @@ Polar показує свою сторінку оплати мовою, яку �
 
 Кнопки купівлі відкривають оплату Polar поверх сайту в iframe ([Ліцензії](/docs/features/licences#the-checkout-over-the-page)), а Polar дозволяє вбудовувати свою оплату у фрейм лише хостам зі списку організації. У **Settings > Embedding** перелічіть хости, які `appHostsForMode` обслуговує в кожному середовищі, без схеми та з портом, якщо він є:
 
-| Середовище    | Організація | Хости                                |
-| ------------- | ----------- | ------------------------------------ |
-| `development` | Пісочниця   | <RepositoryFact name="localHosts" /> |
-| `preview`     | Пісочниця   | `preview.saasyland.com`              |
-| `production`  | Продакшн    | `saasyland.com`                      |
+| Середовище    | Організація | Хости                                    |
+| ------------- | ----------- | ---------------------------------------- |
+| `development` | Пісочниця   | <RepositoryFact name="localHosts" />     |
+| `preview`     | Пісочниця   | <RepositoryFact name="previewHost" />    |
+| `production`  | Продакшн    | <RepositoryFact name="productionHost" /> |
 
-Запис `*.saasyland.com` охоплює `preview.saasyland.com`, але не `saasyland.com`. Перевірені домени організації Polar додає до списку сам. API повертає список як поле `embed_hosts` організації, а `polar:verify` завершується помилкою, поки бракує якогось хоста середовища. Доки хост не додано, фрейм Polar на ньому лишається порожнім, і через <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> кнопка натомість відправляє покупця на сторінку оплати Polar, тож покупці все одно можуть заплатити, лише трохи пізніше.
+Запис `*.example.com` охоплює `preview.example.com`, але не `example.com`. Перевірені домени організації Polar додає до списку сам. API повертає список як поле `embed_hosts` організації, а `polar:verify` завершується помилкою, поки бракує якогось хоста середовища. Доки хост не додано, фрейм Polar на ньому лишається порожнім, і через <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" /> кнопка натомість відправляє покупця на сторінку оплати Polar, тож покупці все одно можуть заплатити, лише трохи пізніше.
 
 ## Регіональні ціни [#regional-prices]
 
@@ -119,10 +119,10 @@ Polar показує свою сторінку оплати мовою, яку �
 
 Створіть по одному ендпоінту вебхука для кожного розгорнутого середовища в організації, яку це середовище використовує.
 
-| Середовище   | Організація | URL                                                     |
-| ------------ | ----------- | ------------------------------------------------------- |
-| `preview`    | Пісочниця   | `https://preview.saasyland.com/api/auth/polar/webhooks` |
-| `production` | Продакшн    | `https://saasyland.com/api/auth/polar/webhooks`         |
+| Середовище   | Організація | URL                                                 |
+| ------------ | ----------- | --------------------------------------------------- |
+| `preview`    | Пісочниця   | <RepositoryFact name="previewPolarWebhookUrl" />    |
+| `production` | Продакшн    | <RepositoryFact name="productionPolarWebhookUrl" /> |
 
 Хост береться з `DEPLOYED_HOSTS`, а шлях — з `ROUTES`. Виберіть формат Raw, залиште ендпоінт увімкненим і підпишіть його саме на події з `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), де зібрано події всіх обробників із `POLAR_EVENT_HANDLERS` (див. [Платежі](/docs/features/payments#webhooks)). Наразі модуль ліцензій обробляє події з `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`), копії замовлень і підписок — події з `ORDER_WEBHOOK_EVENTS` і `SUBSCRIPTION_WEBHOOK_EVENTS`, а знімок цін — події продуктів і знижок, які змінюють ціну:
 

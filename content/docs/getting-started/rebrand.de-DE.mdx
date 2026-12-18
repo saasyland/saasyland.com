@@ -9,7 +9,7 @@ metaDescription: "Gib deiner Kopie Namen, Domains, Logo und Profile und lege vor
 
 ## Der Name
 
-`APP_NAME` ist der Name des Produkts. Seitentitel, der App-Name in Better Auth und der Issuer für die Zwei-Faktor-Authentifizierung leiten sich davon ab. Texte, die das Produkt nennen, erhalten es als Argument statt als Text: Seitenmetadaten über `loadPageMetadata`, die Auth-Seiten und die Vorschauzeilen der E-Mails bekommen `{appName}`, die Newsletter-E-Mails `{appDomain}`, sodass eine Umbenennung der App jeden Text ändert.
+`APP_NAME` ist der Name des Produkts. Seitentitel, der App-Name in Better Auth und der Issuer für die Zwei-Faktor-Authentifizierung leiten sich davon ab. Die Texte der Auth-Seiten, der E-Mails und der Seitenmetadaten erhalten ihn als Argument: Seitenmetadaten über `loadPageMetadata`, die Auth-Seiten und die Vorschauzeilen der E-Mails bekommen `{appName}`, die Newsletter-E-Mails `{appDomain}`, sodass eine Umbenennung der App sie ändert. Die Landingpage, die Seiten zu Open Source und TanStack Start und die [rechtlichen Seiten](/docs/features/legal-pages) beschreiben SaaSy Land selbst und nennen es als Text: Schreibe ihre Texte in `messages/<locale>/` für dein Produkt neu.
 
 ## Die Domains
 
@@ -19,6 +19,8 @@ metaDescription: "Gib deiner Kopie Namen, Domains, Logo und Profile und lege vor
 
 Setze `APP_WORKERS_DEV_DOMAIN` auf die `workers.dev`-Subdomain deines Kontos, damit der Preview-Build der Vorschauadresse jedes Pull-Requests vertraut ([CI und die Merge-Queue](/docs/testing/ci)).
 
+Die Beschriftung der Zustimmungs-Checkbox, `WITHDRAWAL_CONSENT_FIELD.label`, nennt `APP_NAME` und verlinkt die Rückerstattungsrichtlinie auf `APP_DOMAIN`, und `polar:verify` vergleicht sie mit der Beschriftung in Polar. Wenn du eine der beiden Konstanten änderst, gib der Checkbox in Polar die neue Beschriftung ([Zustimmungs-Checkbox](/docs/getting-started/polar-setup#consent-checkbox)); bis dahin stoppen `deploy:preview` und `deploy:production` bei `polar:verify`.
+
 ## Der Slug [#the-slug]
 
 `APP_SLUG` ist der Kurzname deiner Kopie:
@@ -26,6 +28,7 @@ Setze `APP_WORKERS_DEV_DOMAIN` auf die `workers.dev`-Subdomain deines Kontos, da
 - Er ist das Präfix der Auth-Cookies, darunter des Sitzungs-Cookies, deshalb meldet eine Änderung auf einer Live-Website alle Nutzer ab.
 - Er benennt in `cloudflare.config.ts` den Worker und die R2-Buckets jedes Modus, darunter den Produktions-Worker und `PREVIEW_WORKER`, sowie die lokalen D1-Datenbanken.
 - Er benennt die Datei mit den Backup-Codes, die ein Konto herunterlädt.
+- Er benennt die Domain der Adresse des lokalen Admins, <RepositoryFact name="localAdminEmail" />, dessen Konto `bun run db:seed:local` anlegt.
 
 Lege ihn vor dem ersten Deployment fest. Das Deployment legt keine Ressource an und schlägt nach einer Änderung deshalb fehl, bis die umbenannten Buckets existieren: Lege sie zuerst an, wie [Eine Preview deployen](/docs/getting-started/deploy-preview) zeigt.
 

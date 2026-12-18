@@ -21,7 +21,7 @@ bun install --frozen-lockfile
 
 Gdy pakiety są już na miejscu, skrypt cyklu życia `prepare`:
 
-1. Uruchamia `vp config --no-agent`, który instaluje dyspozytor hooków Git dla `.vite-hooks/` (kontrole pre-commit, hook komunikatu commita i hook `post-checkout`, który instaluje dyspozytor w nowych worktree).
+1. Uruchamia `vp config --no-agent`, który instaluje dyspozytor hooków Git dla `.vite-hooks/` (`pre-commit` uruchamia kontrole, `prepare-commit-msg` i `commit-msg` sprawdzają komunikat commita, a `post-checkout` instaluje dyspozytor w nowych worktree).
 2. Uruchamia `src/platform/git-hooks/verify-git-hooks.ts`, który przerywa instalację błędem, gdy Git nie uruchomiłby tego dyspozytora, i wypisuje polecenie, które to naprawia.
 3. Uruchamia `bun run typegen`: `cf workers types --mode development` generuje typy Workera w `.cloudflare/types/index.d.ts` na podstawie `cloudflare.config.ts`, `generate:cn` buduje tablice scalania klas w `.source/cn-tables.ts`, a `generate:repository-facts` zapisuje w `.source/repository-facts/` liczby i tabele, które wyświetla dokumentacja. `bun run check` sprawdza typy kodu względem typów Workera, więc przechodzi zaraz po instalacji. `cf workers types` odczytuje typy środowiska uruchomieniowego z lokalnego `workerd`, więc ten krok nie potrzebuje sieci.
 

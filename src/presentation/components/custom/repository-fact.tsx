@@ -32,6 +32,7 @@ import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } f
 import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import {
   LOCALIZED_LIST_ITEM_MAX_LENGTH,
   LOCALIZED_LIST_MAX_ITEMS,
@@ -222,6 +223,8 @@ const LINE_SEPARATOR = "\n"
 const FILE_MODE_DIGITS = 4
 
 const renditionName = (height: number): string => `${String(height)}p`
+
+const polarWebhookUrl = (host: string): string => `https://${host}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`
 
 const statusLabel = (status: FeatureStatus): Label => ({
   label: `components.custom.pricing.status.${status}`,
@@ -420,9 +423,14 @@ const FACTS = {
   passwordMaxLength: PASSWORD_MAX_LENGTH,
   passwordMinLength: PASSWORD_MIN_LENGTH,
   plainUseCases: moduleTables.plainUseCases,
+  polarWebhookUrl: polarWebhookUrl("<host>"),
   posterSmallWidth: POSTER_SMALL_WIDTH,
   posterWidth: POSTER_WIDTH,
   preloadInteractionEvents: PRELOAD_INTERACTION_EVENTS,
+  previewHost: DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW],
+  previewPolarWebhookUrl: polarWebhookUrl(DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]),
+  productionHost: DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION],
+  productionPolarWebhookUrl: polarWebhookUrl(DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]),
   publicUseCases: moduleTables.publicUseCases,
   queryGcTimeMinutes: QUERY_GC_TIME_MS / MILLISECONDS_PER_MINUTE,
   queryStaleTimeMinutes: QUERY_STALE_TIME_MS / MILLISECONDS_PER_MINUTE,

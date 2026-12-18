@@ -21,7 +21,7 @@ bun install --frozen-lockfile
 
 Une fois les paquets en place, le script de cycle de vie `prepare` :
 
-1. Exécute `vp config --no-agent`, qui installe le répartiteur de hooks Git pour `.vite-hooks/` (les vérifications de pre-commit, le hook du message de commit et le hook `post-checkout`, qui installe le répartiteur dans les nouveaux worktrees).
+1. Exécute `vp config --no-agent`, qui installe le répartiteur de hooks Git pour `.vite-hooks/` (`pre-commit` lance les vérifications, `prepare-commit-msg` et `commit-msg` vérifient le message de commit, et `post-checkout` installe le répartiteur dans les nouveaux worktrees).
 2. Exécute `src/platform/git-hooks/verify-git-hooks.ts`, qui fait échouer l’installation quand Git n’exécuterait pas ce répartiteur et affiche la commande qui le répare.
 3. Exécute `bun run typegen` : `cf workers types --mode development` génère les types du Worker dans `.cloudflare/types/index.d.ts` à partir de `cloudflare.config.ts`, `generate:cn` construit les tables de fusion des classes dans `.source/cn-tables.ts`, et `generate:repository-facts` écrit dans `.source/repository-facts/` les nombres et les tableaux qu’affiche la documentation. `bun run check` vérifie les types du code avec ceux du Worker : il passe donc dès la fin de l’installation. `cf workers types` lit les types du runtime dans un `workerd` local, si bien que cette étape n’a pas besoin du réseau.
 

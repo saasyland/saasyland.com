@@ -14,6 +14,8 @@ export const GITHUB_REPOSITORY_API_URL = `${GITHUB_API_ORIGIN}/repos/${APP_GITHU
 
 export const GITHUB_MAIN_BRANCH = "main"
 
+export const GITHUB_HUMAN_REVIEW_LABEL = "human-review-approved"
+
 export const GITHUB_CHECK_CONCLUSION = {
   ACTION_REQUIRED: "action_required",
   CANCELLED: "cancelled",

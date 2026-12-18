@@ -5,13 +5,13 @@ metaTitle: "Umiejętności agentów AI od dostawców"
 metaDescription: "Umiejętności dostawców dla agentów AI: przypięte w skills-lock.json, aktualizowane razem z pakietami, które opisują, i sprawdzane przez bun run check."
 ---
 
-`skills-lock.json` przypina umiejętności agentów używane w tym repozytorium, tylko dla bibliotek, których używa jego kod. Zainstalowane umiejętności nie trafiają do repozytorium: Git ignoruje `.agents/` i całe `.claude/` poza [ustawieniami agentów](/docs/conventions/git-workflow#agent-settings), `.claude/settings.json`. CLI `skills`, które je instaluje, jest zależnością deweloperską, więc `bun.lock` przypina jego wersję.
+`skills-lock.json` przypina umiejętności agentów używane w tym repozytorium, tylko dla bibliotek, których używa jego kod. Zainstalowane umiejętności nie trafiają do repozytorium: `skills:sync` zapisuje w `.agents/skills` i `.claude/skills` plik `.gitignore`, który wymienia każdą z nich. Obok leżą [własne umiejętności](/docs/agents/skills) repozytorium, które do niego trafiają. CLI `skills`, które je instaluje, jest zależnością deweloperską, więc `bun.lock` przypina jego wersję.
 
 ```sh
 bun run skills:sync
 ```
 
-`scripts/sync-skills.ts` usuwa `.agents/skills` i `.claude/skills`, instaluje od nowa każdą umiejętność z pliku blokady przez `bunx skills install` w `.agents/skills/<name>/SKILL.md`, jeden folder w głąb, i tworzy do każdej dowiązanie w `.claude/skills/<name>`. Claude Code znajduje umiejętność tylko w `.claude/skills/<name>/SKILL.md`, a GitHub Copilot i Gemini CLI tylko jeden folder pod `.agents/skills`, więc nie pokazują umiejętności leżącej głębiej. Codex i Cursor też czytają `.agents/skills`.
+`scripts/sync-skills.ts` usuwa każdą umiejętność dostawcy i każde dowiązanie w `.agents/skills` i `.claude/skills`, instaluje od nowa każdą umiejętność z pliku blokady przez `bunx skills install` w `.agents/skills/<name>/SKILL.md`, jeden folder w głąb, i tworzy do każdej dowiązanie w `.claude/skills/<name>`. Claude Code znajduje umiejętność tylko jeden folder w głąb, w `.claude/skills/<name>`, a GitHub Copilot i Gemini CLI tylko jeden folder pod `.agents/skills`, więc nie pokazują umiejętności leżącej głębiej. Codex i Cursor też czytają `.agents/skills`.
 
 Każdy wpis zapisuje `commit` w Gicie, z którego pochodzi umiejętność, oraz `computedHash` jej plików, więc `skills:sync` przywraca te same pliki na każdym komputerze. Aby przenieść każdą umiejętność na najnowszy commit jej źródła:
 
@@ -38,12 +38,13 @@ TanStack Start, Router i Table dostarczają też umiejętności w swoich pakieta
 - źródła z `skills-lock.json` brakuje w `SKILL_SOURCES` albo źródło z `SKILL_SOURCES` nie ma żadnej przypiętej umiejętności;
 - pakiet z `SKILL_SOURCES` nie pasuje do żadnej zależności w `package.json`;
 - `bun.lock` ustala dla opisanego pakietu inną wersję niż ta w `src/platform/toolchain/skills-packages.json`, więc zmiana, która przesuwa `resend`, `better-auth` albo `cf` bez `bun run skills:update`, kończy się błędem, w CI tak samo jak lokalnie;
-- `.agents/skills` istnieje, a brakuje przypiętej umiejętności, jej pliki nie pasują już do jej `computedHash`, w `.agents/skills` leży plik lub katalog spoza pliku blokady, umiejętność leży folder głębiej niż `.agents/skills/<name>/SKILL.md` albo `.claude/skills/<name>` brakuje lub wskazuje gdzie indziej. Lokalna edycja, przerwana synchronizacja albo układ ze starszej synchronizacji kończy się w ten sposób błędem, a `bun run skills:sync` to naprawia. Bez `.agents/skills`, jak w CI, nie ma czego porównywać;
-- zainstalowana umiejętność nie ma opisu albo opisy zainstalowanych umiejętności mają razem więcej niż <RepositoryFact name="skillDescriptionBudget" /> znaków. To lista, którą agent wczytuje w każdej sesji, a ponad jej limit Claude Code pomija opisy, zaczynając od najrzadziej używanych umiejętności.
+- `.gitignore` w `.agents/skills` lub `.claude/skills` nie wymienia dokładnie przypiętych umiejętności;
+- zainstalowana jest umiejętność dostawcy, a brakuje przypiętej umiejętności, jej pliki nie pasują już do jej `computedHash`, w `.agents/skills` leży plik lub katalog, którego nie ma w pliku blokady i który nie jest własną umiejętnością, umiejętność leży folder głębiej niż `.agents/skills/<name>/SKILL.md` albo `.claude/skills/<name>` brakuje lub wskazuje gdzie indziej. Lokalna edycja, przerwana synchronizacja albo układ ze starszej synchronizacji kończy się w ten sposób błędem, a `bun run skills:sync` to naprawia. Bez zainstalowanej umiejętności dostawcy, jak w CI, nie ma czego porównywać;
+- zainstalowana lub własna umiejętność nie ma opisu albo opisy, które pokazuje agent, czyli opisy zainstalowanych i własnych umiejętności bez `disable-model-invocation: true`, mają razem więcej niż <RepositoryFact name="skillDescriptionBudget" /> znaków. To lista, którą agent wczytuje w każdej sesji, a ponad jej limit Claude Code pomija opisy, zaczynając od najrzadziej używanych umiejętności.
 
 Hash jest liczony tak samo jak w CLI skills: SHA-256 ze ścieżki i zawartości każdego pliku, posortowanych według ścieżki, bez `metadata.json`, `.git`, `__pycache__` i `__pypackages__`, ze znormalizowanymi końcami wierszy z Windowsa i z dowiązaniami śledzonymi tylko wewnątrz umiejętności.
 
-Synchronizacja zastępuje oba katalogi, więc własne umiejętności przechowuj gdzie indziej.
+Synchronizacja zastępuje każdą umiejętność dostawcy i jej dowiązanie, a zachowuje własne umiejętności, które śledzi Git.
 
 ## Zasada
 

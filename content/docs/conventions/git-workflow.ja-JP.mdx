@@ -114,7 +114,7 @@ bun scripts/enqueue-pr.ts 280
 
 `.claude/settings.json` は Claude Code 向けにこれらのルールを定めています。`--force-with-lease` 以外の強制プッシュ、Git フックの省略、`gh pr merge`、デプロイ、バージョンのアップロード、リモートのマイグレーション、プレビューや本番を変更するその他のスクリプト、シークレットのコマンド、`bun test`、`bun run check:fix`、`.env.example` と `.env.test` 以外の `.env*` の読み取りを拒否します。人によるレビューの対象パスを編集する前には確認を求めます。対象パスは `src/modules/_core/constants/human-review.ts` が挙げており、`AGENTS.md` の一覧がそのいずれかを欠くと `bun run check:agent-files` が失敗します。フックは Claude Code が編集した各ファイルをフォーマットしてリントし、セッションの開始時にブラウザーテスト用の空きポートを示します。CI とマージキューはすべての検査をもう一度実行し、どのエージェントもそれを飛ばせません。
 
-## チェック
+## チェック [#checks]
 
 CI は `bun run check` と `bun run test:coverage` を実行し、`bun run check:features` で `src/platform/features/features.ts` のシナリオごとに 1 つのジョブを使ってオプション機能をひとつずつ外したサイトを検査し、テスト用 Worker をビルドして Chromium と WebKit でブラウザーのスイートを実行し、プレビュー用 Worker を新しいバージョンとして Cloudflare にアップロードします。このアップロードが、Cloudflare が Worker を受け入れることを確かめるチェックです。ほかのチェックがすべて成功したのに、Cloudflare のアップロードの制限によってデプロイが失敗したことがあります。プルリクエストのバージョンは専用の `pr-<number>` プレビュー URL で開け、CI がその URL をプルリクエストの説明の先頭に載せます。また、CI は本番の依存関係の CycloneDX SBOM を作成します。マージキューは、プルリクエストを `main` およびその前に並んでいるプルリクエストと組み合わせて、同じチェックをもう一度実行します。[CI/CD](/docs/testing/ci) を参照してください。
 

@@ -6,9 +6,11 @@ import type { Dependency } from "~/src/platform/toolchain/dependencies"
 import {
   SKILL_PACKAGES,
   documentedDependencies,
+  ownSkills,
   readRecordedVersions,
   readSkillsLock,
   skillPackageVersions,
+  vendorIgnore,
   writeRecordedVersions,
 } from "~/src/platform/toolchain/skills-lock"
 
@@ -35,6 +37,34 @@ const DEPENDENCIES = [
 describe("readSkillsLock", () => {
   it("reads the locked skills", () => {
     expect(readSkillsLock(createSkillsRepository({ skills: { [RESEND]: SKILL } }))).toStrictEqual({ [RESEND]: SKILL })
+  })
+})
+
+describe("ownSkills", () => {
+  const OWN = "fix-bug"
+
+  it("names each skill in .agents/skills that the lock does not hold", () => {
+    const root = createSkillsRepository({
+      files: {
+        [`.agents/skills/${OWN}/SKILL.md`]: "# Fix a bug\n",
+        [`.agents/skills/${OWN}/references/steps.md`]: "# Steps\n",
+        [`.agents/skills/${RESEND}/SKILL.md`]: "# Resend\n",
+      },
+      skills: { [RESEND]: SKILL },
+      tracked: true,
+    })
+
+    expect(ownSkills(root)).toStrictEqual([OWN])
+  })
+
+  it("finds none outside a git repository", () => {
+    expect(ownSkills(createSkillsRepository({ files: { [`.agents/skills/${OWN}/SKILL.md`]: "# Fix a bug\n" } }))).toStrictEqual([])
+  })
+})
+
+describe("vendorIgnore", () => {
+  it("ignores every locked skill by its folder, in order", () => {
+    expect(vendorIgnore({ [RESEND]: SKILL, [SDK]: SKILL, [ZOD]: SKILL })).toBe(`/${SDK}\n/${RESEND}\n/${ZOD}\n`)
   })
 })
 

@@ -1,0 +1,1 @@
+- 追加: リポジトリ独自のエージェントスキルを `.agents/skills` にコミットし、`.claude/skills` にリンクを置きました。`bun run skills:sync` がインストールし Git が無視するベンダーのスキルと並びます。最初のスキルは人だけが起動する `write-skill` です。`bun run check:own-skills` は独自のスキルごとに形式、参照ファイル、リンク、各ロケールのドキュメントページ、そしてエージェントが起動できるスキルでは `AGENTS.md` の項目を確認し、`bun run check:skills` はどちらかのフォルダーの `.gitignore` がロックと食い違うと失敗します。[AI エージェントとの開発](/docs/agents)を参照してください。

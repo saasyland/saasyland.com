@@ -13,6 +13,7 @@ import {
   collectModuleTables,
   collectRepositoryFacts,
   collectSeededAccounts,
+  collectSkillFiles,
   collectSonarTypeAwareRules,
   collectTestViewports,
   collectToolingTables,
@@ -28,7 +29,7 @@ import viteConfig from "~/vite.config"
 
 export const REPOSITORY_FACTS_DIRECTORY = ".source/repository-facts"
 
-const PARSED_MODULES: ReadonlySet<string> = new Set(["flows", "glossary"])
+const PARSED_MODULES: ReadonlySet<string> = new Set(["flows", "glossary", "skills"])
 
 export const literalType = (value: unknown): string => {
   if (Array.isArray(value)) {
@@ -75,6 +76,7 @@ const collectRepositoryModules = async (config: unknown) => {
     facts: { facts: factsOf(parseBrowserTests(browserTests)) },
     flows: { flowTables: collectFlowTables() },
     glossary,
+    skills: { skillFiles: collectSkillFiles(process.cwd()) },
     tables: {
       checkSteps: readCheckSteps(),
       cliApiTables: collectCliApiTables(),

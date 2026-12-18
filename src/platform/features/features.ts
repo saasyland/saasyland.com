@@ -469,6 +469,8 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/presentation/components/custom/cli-roadmap.tsx",
       "src/presentation/components/custom/__test__/cli-roadmap.component.test.tsx",
       "src/presentation/components/custom/__test__/repository-fact.component.test.tsx",
+      "src/presentation/components/custom/skill-file.tsx",
+      "src/presentation/components/custom/__test__/skill-file.component.test.tsx",
       "src/data/repository-stars.ts",
       "src/hooks/use-star-count.ts",
       "src/integrations/github/github.{rewrite,star-query,stars}.ts",

@@ -14,7 +14,8 @@ import { IMMUTABLE_CACHE_SECONDS } from "~/src/platform/static-files"
 import { UPDATES_ISSUE_TITLE, readMinimumReleaseAge } from "~/src/platform/toolchain/dependencies"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/platform/toolchain/dependency-audit"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/src/platform/toolchain/playwright-image"
-import { SKILL_DESCRIPTION_BUDGET, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import { AGENTS_SKILLS, SKILL_DESCRIPTION_BUDGET, SKILL_FILE, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import { readSkillsLock } from "~/src/platform/toolchain/skills-lock"
 import { FORMS_OF_ADDRESS } from "~/src/platform/translations/forms-of-address"
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/src/platform/translations/german-glossary"
 import {
@@ -29,7 +30,13 @@ import { NO_BREAK_SPACES } from "~/src/platform/translations/no-break-spaces"
 import { VERSION_CONNECTORS } from "~/src/platform/translations/package-versions"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "~/src/platform/translations/polish-glossary"
 
-import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, AGENTS_FILE_RULES_HEADING } from "~/src/modules/_core/constants/agent-files"
+import {
+  AGENTS_FILE,
+  AGENTS_FILE_MAX_WORDS,
+  AGENTS_FILE_RULES_HEADING,
+  SKILL_DESCRIPTION_MAX_LENGTH,
+  SKILL_MAX_LINES,
+} from "~/src/modules/_core/constants/agent-files"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { COUNTRIES } from "~/src/modules/_core/constants/country"
 import { CURRENCY_CODES } from "~/src/modules/_core/constants/currency"
@@ -494,6 +501,8 @@ export const collectRepositoryFacts = (config: unknown) => {
     radiusSmPixels: radius.sm,
     reactMajor: majorVersionOf("react"),
     skillDescriptionBudget: SKILL_DESCRIPTION_BUDGET,
+    skillDescriptionMaxLength: SKILL_DESCRIPTION_MAX_LENGTH,
+    skillMaxLines: SKILL_MAX_LINES,
     sonarLintedRules: SONAR_LINTED_RULES.length,
     sonarTypeAwareRules: Object.keys(SONAR_TYPE_AWARE_RULES).length,
     sonarUncoveredRules: sonarRulesCoveredBy(SONAR_COVERAGE.NONE),
@@ -588,3 +597,15 @@ export const collectGlossaryTables = async () => {
 }
 
 export type GlossaryTables = Awaited<ReturnType<typeof collectGlossaryTables>>["glossaryTables"]
+
+export const collectSkillFiles = (root: string): Readonly<Record<string, string>> => {
+  const locked = readSkillsLock(root)
+
+  return Object.fromEntries(
+    globSync(`${AGENTS_SKILLS}/*/${SKILL_FILE}`, { cwd: root })
+      .map((path) => [posix.basename(posix.dirname(path)), path] as const)
+      .filter(([name]) => !Object.hasOwn(locked, name))
+      .map(([name, path]) => [name, readFileSync(posix.join(root, path), "utf8")] as const)
+      .toSorted(([left], [right]) => left.localeCompare(right)),
+  )
+}

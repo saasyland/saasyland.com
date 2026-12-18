@@ -1,0 +1,26 @@
+---
+title: "Skills"
+description: "The repository's own agent skills, the shape every skill keeps, and the checks that hold each one to the code it describes."
+metaTitle: "Agent skills: the repository's own and their checks"
+metaDescription: "SaaSy Land's own agent skills, the shape every skill keeps, and the checks that hold each one to the code it describes."
+---
+
+A skill is a folder with a `SKILL.md`: a checklist for one kind of task, which an agent loads when the task matches its description. The repository's own skills are committed at `.agents/skills/<name>/SKILL.md` and linked at `.claude/skills/<name>`, one folder deep, where Claude Code, Codex, Cursor, GitHub Copilot and Gemini CLI find them. The vendors' skills sit beside them, installed by `bun run skills:sync` and ignored by Git through the `.gitignore` file it writes in both folders; [Agent skills](/docs/tooling/agent-skills) describes them.
+
+## The shape of a skill [#shape]
+
+- **Frontmatter.** `name` equals the folder: lowercase words and hyphens, not the name of a vendor skill. `description` says, in the third person and in at most <RepositoryFact name="skillDescriptionMaxLength" /> characters, what the skill does and when to use it. `disable-model-invocation: true` marks a skill that only a person starts, and takes its description out of the listing an agent loads.
+- **Body.** At most <RepositoryFact name="skillMaxLines" /> lines. It opens with one line saying that the task's explicit instructions take precedence. Then come the sections Read first (optional), Steps, Done when, Not covered by checks and References (optional), in that order. Steps is a checklist in the order the job runs; Done when lists the commands that must exit 0; Not covered by checks says what only a reviewer catches.
+- **References.** The detail of each kind of work lives in the skill's own `references` folder, one level deep, and `SKILL.md` names every file under References.
+
+## What the checks hold [#checks]
+
+`bun run check:own-skills` fails when an own skill breaks the shape above, names a lint rule that the lint configuration does not have or a check that no workflow runs, links a reference it does not hold, lacks its link in `.claude/skills` or its docs page in any locale, or, when an agent may start it, is not named in `AGENTS.md`; `bun run check:agent-files` fails when `AGENTS.md` names a skill that neither `skills-lock.json` nor `.agents/skills` holds. Each docs page a skill reads first links back to the skill's page. `bun run check:docs-references` fails on a path, script or constant that the repository does not have, in a skill as in any Markdown file. `bun run check:skills` keeps the descriptions of the own and the installed vendor skills within <RepositoryFact name="skillDescriptionBudget" /> characters together.
+
+## Writing a skill [#writing]
+
+The [write-skill](/docs/agents/skills/write-skill) skill is the checklist for a new skill or a change to one. A skill earns its place by changing the result of a task: run it on two or three past tasks, with and without the skill, before adding it.
+
+## In this section
+
+<SectionPages />

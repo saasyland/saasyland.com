@@ -12,6 +12,7 @@ import {
 } from "~/src/platform/checks/check-agent-files"
 import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
 import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
+import { AGENTS_SKILLS } from "~/src/platform/toolchain/skills"
 import { type LockedSkill, SKILLS_LOCK } from "~/src/platform/toolchain/skills-lock"
 
 import {
@@ -54,7 +55,7 @@ describe("skillProblems", () => {
     const source = `skill \`${RESEND}\`, skill \`${MISSING}\`, skills \`${MISSING}\` and \`${RESEND}\``
 
     expect(skillProblems({ skills: new Set([RESEND]), source })).toStrictEqual([
-      `${AGENTS_FILE} names the skill ${MISSING}, which ${SKILLS_LOCK} does not lock`,
+      `${AGENTS_FILE} names the skill ${MISSING}, which neither ${SKILLS_LOCK} nor ${AGENTS_SKILLS} holds`,
     ])
   })
 })
@@ -101,9 +102,22 @@ describe("agentFileProblems", () => {
     })
 
     expect(agentFileProblems(root)).toStrictEqual([
-      `${AGENTS_FILE} names the skill ${MISSING}, which ${SKILLS_LOCK} does not lock`,
+      `${AGENTS_FILE} names the skill ${MISSING}, which neither ${SKILLS_LOCK} nor ${AGENTS_SKILLS} holds`,
       `${CLAUDE_FILE} must hold only the line ${CLAUDE_FILE_SOURCE.trim()}, so Claude Code loads ${AGENTS_FILE} and nothing else`,
     ])
+  })
+
+  it("accepts a skill of the repository's own in .agents/skills that the lock does not hold", () => {
+    const root = createSkillsRepository({
+      files: {
+        [`${AGENTS_SKILLS}/${MISSING}/SKILL.md`]: "# Own skill\n",
+        [AGENTS_FILE]: `Read skill \`${MISSING}\`.\n\n${reviewSection(HUMAN_REVIEW_PATHS)}`,
+        [CLAUDE_FILE]: CLAUDE_FILE_SOURCE,
+      },
+      tracked: true,
+    })
+
+    expect(agentFileProblems(root)).toStrictEqual([])
   })
 })
 
@@ -131,7 +145,7 @@ describe("checkAgentFiles", () => {
     )
 
     expect(output.stderr()).toBe(
-      `✗ The agent instructions drifted:\n  ${AGENTS_FILE} names the skill ${MISSING}, which ${SKILLS_LOCK} does not lock\n  ${CLAUDE_FILE} must hold only the line ${CLAUDE_FILE_SOURCE.trim()}, so Claude Code loads ${AGENTS_FILE} and nothing else\n`,
+      `✗ The agent instructions drifted:\n  ${AGENTS_FILE} names the skill ${MISSING}, which neither ${SKILLS_LOCK} nor ${AGENTS_SKILLS} holds\n  ${CLAUDE_FILE} must hold only the line ${CLAUDE_FILE_SOURCE.trim()}, so Claude Code loads ${AGENTS_FILE} and nothing else\n`,
     )
     expect(output.stdout()).toBe("")
     expect(output.exitCode()).toBe(FAILURE_EXIT_CODE)

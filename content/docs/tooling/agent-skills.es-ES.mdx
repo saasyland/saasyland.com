@@ -5,13 +5,13 @@ metaTitle: "Skills de proveedores para agentes de código"
 metaDescription: "Skills de proveedores para agentes de programación, fijadas en skills-lock.json, al día con los paquetes que documentan y comprobadas por bun run check."
 ---
 
-`skills-lock.json` fija las skills para agentes que se usan con este repositorio, solo para las bibliotecas que usa su código. Las skills instaladas no se incluyen en el repositorio: Git ignora `.agents/` y todo lo de `.claude/` salvo los [ajustes de los agentes](/docs/conventions/git-workflow#agent-settings), `.claude/settings.json`. La CLI `skills` que las instala es una dependencia de desarrollo, así que `bun.lock` fija su versión.
+`skills-lock.json` fija las skills para agentes que se usan con este repositorio, solo para las bibliotecas que usa su código. Las skills instaladas no se incluyen en el repositorio: `skills:sync` escribe en `.agents/skills` y `.claude/skills` un `.gitignore` que las nombra una a una. A su lado están las [skills propias](/docs/agents/skills) del repositorio, que sí se incluyen. La CLI `skills` que las instala es una dependencia de desarrollo, así que `bun.lock` fija su versión.
 
 ```sh
 bun run skills:sync
 ```
 
-`scripts/sync-skills.ts` elimina `.agents/skills` y `.claude/skills`, reinstala cada skill fijada con `bunx skills install` en `.agents/skills/<name>/SKILL.md`, a una carpeta de profundidad, y enlaza cada una en `.claude/skills/<name>`. Claude Code solo encuentra una skill en `.claude/skills/<name>/SKILL.md`, y GitHub Copilot y Gemini CLI solo una carpeta por debajo de `.agents/skills`, así que no listan ninguna skill que esté más abajo. Codex y Cursor también leen `.agents/skills`.
+`scripts/sync-skills.ts` elimina cada skill de proveedor y cada enlace de `.agents/skills` y `.claude/skills`, reinstala cada skill fijada con `bunx skills install` en `.agents/skills/<name>/SKILL.md`, a una carpeta de profundidad, y enlaza cada una en `.claude/skills/<name>`. Claude Code solo encuentra una skill a una carpeta de profundidad, en `.claude/skills/<name>`, y GitHub Copilot y Gemini CLI solo una carpeta por debajo de `.agents/skills`, así que no listan ninguna skill que esté más abajo. Codex y Cursor también leen `.agents/skills`.
 
 Cada entrada registra el `commit` de Git del que procede su skill y un `computedHash` de sus archivos, de modo que `skills:sync` restaura los mismos archivos en todas las máquinas. Para llevar cada skill al último commit de su origen:
 
@@ -38,12 +38,13 @@ TanStack Start, Router y Table también incluyen skills dentro de sus paquetes d
 - un origen de `skills-lock.json` falta en `SKILL_SOURCES`, o un origen de `SKILL_SOURCES` no tiene ninguna skill fijada;
 - un paquete de `SKILL_SOURCES` no coincide con ninguna dependencia de `package.json`;
 - `bun.lock` resuelve un paquete documentado a una versión distinta de la de `src/platform/toolchain/skills-packages.json`, de modo que un cambio que mueve `resend`, `better-auth` o `cf` sin `bun run skills:update` falla, tanto en CI como en local;
-- `.agents/skills` existe y falta una skill fijada, sus archivos ya no coinciden con su `computedHash`, `.agents/skills` contiene un archivo o directorio que no está en el lock, una skill está una carpeta más abajo que `.agents/skills/<name>/SKILL.md`, o `.claude/skills/<name>` falta o enlaza a otro sitio. Una edición local, una sincronización interrumpida o la estructura de una sincronización anterior falla así, y `bun run skills:sync` lo repara. Sin `.agents/skills`, como en CI, no hay nada instalado que comparar;
-- una skill instalada no tiene descripción, o las descripciones de las skills instaladas suman más de <RepositoryFact name="skillDescriptionBudget" /> caracteres. Es la lista que un agente carga en cada sesión, y por encima de su presupuesto Claude Code quita descripciones, empezando por las skills que menos se usan.
+- el `.gitignore` de `.agents/skills` o de `.claude/skills` no nombra exactamente las skills fijadas;
+- hay una skill de proveedor instalada y falta una skill fijada, sus archivos ya no coinciden con su `computedHash`, `.agents/skills` contiene un archivo o directorio que no está en el lock ni es una skill propia, una skill está una carpeta más abajo que `.agents/skills/<name>/SKILL.md`, o `.claude/skills/<name>` falta o enlaza a otro sitio. Una edición local, una sincronización interrumpida o la estructura de una sincronización anterior falla así, y `bun run skills:sync` lo repara. Sin ninguna skill de proveedor instalada, como en CI, no hay nada instalado que comparar;
+- una skill instalada o propia no tiene descripción, o las descripciones que lista un agente, las de las skills instaladas y propias sin `disable-model-invocation: true`, suman más de <RepositoryFact name="skillDescriptionBudget" /> caracteres. Es la lista que un agente carga en cada sesión, y por encima de su presupuesto Claude Code quita descripciones, empezando por las skills que menos se usan.
 
 El hash es el que escribe la CLI de skills: SHA-256 sobre la ruta y el contenido de cada archivo, ordenados por ruta, sin `metadata.json`, `.git`, `__pycache__` ni `__pypackages__`, con los finales de línea de Windows normalizados y siguiendo los enlaces solo dentro de la skill.
 
-La sincronización sustituye ambos directorios, así que guarda las skills personalizadas en otro lugar.
+La sincronización sustituye cada skill de proveedor y su enlace, y conserva las skills propias, que Git versiona.
 
 ## Regla
 

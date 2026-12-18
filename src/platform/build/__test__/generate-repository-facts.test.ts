@@ -84,7 +84,7 @@ describe("generateRepositoryFacts", () => {
     ],
   }
 
-  it("writes the facts, flow, glossary and table modules that the docs import, counting the browser tests Playwright lists", async () => {
+  it("writes the facts, flow, glossary, skills and table modules that the docs import, counting the browser tests Playwright lists", async () => {
     const destination = createContentDirectory({})
     vi.mocked(readBrowserTestList).mockResolvedValue(JSON.stringify(listing))
 
@@ -94,7 +94,7 @@ describe("generateRepositoryFacts", () => {
     const facts = readFileSync(join(directory, "facts.ts"), "utf8")
 
     expect(readBrowserTestList).toHaveBeenCalledOnce()
-    expect(readdirSync(directory).toSorted(codeUnitOrder)).toStrictEqual(["facts.ts", "flows.ts", "glossary.ts", "tables.ts"])
+    expect(readdirSync(directory).toSorted(codeUnitOrder)).toStrictEqual(["facts.ts", "flows.ts", "glossary.ts", "skills.ts", "tables.ts"])
     expect(facts).toMatch(/^export type Facts = \{ .*readonly "e2eTests": 2;/u)
     expect(readFileSync(join(directory, "tables.ts"), "utf8")).toContain(
       `export const commitEmojis: CommitEmojis = ${JSON.stringify(COMMIT_EMOJIS)}\n`,

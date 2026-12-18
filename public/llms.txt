@@ -24,6 +24,7 @@ Next.js, React Router, Solid, Vue, Svelte, Angular and the other options in the 
 - [CLI](https://saasyland.com/docs/cli): running the CLI, creating a project, licence activation, CI and exit codes
 - [Features](https://saasyland.com/docs/features): what each feature does today and where it lives
 - [Guides](https://saasyland.com/docs/guides): task-oriented recipes for everyday work
+- [Working with AI agents](https://saasyland.com/docs/agents): what a coding agent reads here, the skills it uses, what it may never do alone, and the checks that decide whether its work is done
 - [Architecture](https://saasyland.com/docs/architecture): routes compose pages, modules own database tables, integrations wrap vendors
 - [Conventions](https://saasyland.com/docs/conventions): the rules every change follows and the files that show them
 - [Testing and CI](https://saasyland.com/docs/testing): the test layers, where each check runs, the definition of done, CI, the merge queue and deploys

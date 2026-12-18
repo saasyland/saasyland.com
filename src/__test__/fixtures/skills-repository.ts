@@ -1,4 +1,4 @@
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { createContentDirectory, createTrackedDirectory } from "~/src/platform/testing/lib/content-directory"
 import { BUN_LOCK, PACKAGE_JSON } from "~/src/platform/toolchain/dependencies"
 import { type LockedSkill, SKILLS_LOCK, SKILL_PACKAGES } from "~/src/platform/toolchain/skills-lock"
 
@@ -9,6 +9,7 @@ export interface RepositoryOptions {
   readonly recorded?: Readonly<Record<string, string>>
   readonly resolved?: Readonly<Record<string, string>>
   readonly skills?: Readonly<Record<string, LockedSkill>>
+  readonly tracked?: boolean
 }
 
 const JSON_INDENT = 2
@@ -25,11 +26,15 @@ export const createSkillsRepository = ({
   recorded,
   resolved = {},
   skills = {},
-}: RepositoryOptions): string =>
-  createContentDirectory({
+  tracked = false,
+}: RepositoryOptions): string => {
+  const create = tracked ? createTrackedDirectory : createContentDirectory
+
+  return create({
     [BUN_LOCK]: bunLock(resolved),
     [PACKAGE_JSON]: JSON.stringify({ dependencies, devDependencies }),
     [SKILLS_LOCK]: JSON.stringify({ skills, version: 2 }, undefined, JSON_INDENT),
     ...(recorded === undefined ? {} : { [SKILL_PACKAGES]: JSON.stringify(recorded) }),
     ...files,
   })
+}

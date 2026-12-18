@@ -1,0 +1,26 @@
+---
+title: "Trabajar con agentes de IA"
+description: "Qué lee un agente de programación en este repositorio, qué skills usa, qué no puede hacer nunca por su cuenta y qué comprobaciones deciden si su trabajo está terminado."
+metaTitle: "Agentes de IA para programar en SaaSy Land"
+metaDescription: "Qué lee un agente de programación en SaaSy Land, qué skills usa, qué no puede hacer nunca solo y qué comprobaciones deciden si su trabajo está terminado."
+---
+
+Los agentes de programación trabajan en este repositorio como lo haría una persona: leen las convenciones, escriben el cambio con sus pruebas, ejecutan las mismas comprobaciones y abren una pull request que la cola de fusión vuelve a probar. Lo que los guía es breve y está comprobado; lo que decide es la ejecución de la CI, que ningún agente puede saltarse.
+
+## Qué lee un agente
+
+- **`AGENTS.md`**, en la raíz del repositorio: los comandos, la definición de terminado, un índice de tareas que indica la skill y la página de la documentación de cada tipo de tarea, dónde va el código, las reglas sin excepciones y las rutas en revisión humana. Codex, Cursor, GitHub Copilot y Claude Code lo leen en cada sesión, así que `bun run check:agent-files` lo mantiene en <RepositoryFact name="agentsFileMaxWords" /> palabras como máximo.
+- **`CLAUDE.md`**, que solo contiene `@AGENTS.md`, para que Claude Code cargue el mismo archivo.
+- **[Skills](/docs/agents/skills)**: las propias del repositorio, versionadas en `.agents/skills`, y las skills de proveedores que fija `skills-lock.json`.
+
+## Qué decide
+
+- Las comprobaciones obligatorias de la CI y de la cola de fusión: formato, lint, tipos, traducciones y contenido, cobertura del <RepositoryFact name="coverageThreshold" unit="percent" />, el build, la subida del Worker y cada spec de navegador. Consulta [Git y pull requests](/docs/conventions/git-workflow#checks).
+- Los [ajustes de los agentes](/docs/conventions/git-workflow#agent-settings) en `.claude/settings.json`, que rechazan los comandos que prohíbe una regla de `AGENTS.md` y preguntan antes de editar una ruta en revisión humana.
+- La comprobación de [revisión humana](/docs/conventions/git-workflow#human-review), que hace fallar un cambio en una de esas rutas hasta que una persona añade la etiqueta `human-review-approved`.
+
+La CI y la cola de fusión vuelven a ejecutar cada comprobación, y ningún agente puede saltárselas.
+
+## En esta sección
+
+<SectionPages />

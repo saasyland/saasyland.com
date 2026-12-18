@@ -1,9 +1,10 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs"
-import { dirname, join } from "node:path"
+import { dirname, join, posix } from "node:path"
 import * as zod from "zod"
 
+import { SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
 import type { Dependency } from "~/src/platform/toolchain/dependencies"
-import { SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import { AGENTS_SKILLS, SKILL_FILE, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
 
 export const SKILLS_LOCK = "skills-lock.json"
 export const SKILL_PACKAGES = "src/platform/toolchain/skills-packages.json"
@@ -32,6 +33,28 @@ export type PackageVersions = Readonly<Record<string, string>>
 const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"))
 
 export const readSkillsLock = (root: string): SkillsLock => skillsLockSchema.parse(readJson(join(root, SKILLS_LOCK))).skills
+
+export const ownSkills = (root: string): string[] => {
+  const locked = readSkillsLock(root)
+  const { stdout } = runCommand({
+    args: ["ls-files", "--cached", "--others", "--exclude-standard", AGENTS_SKILLS],
+    capture: true,
+    command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+    cwd: root,
+  })
+
+  return stdout
+    .split("\n")
+    .filter((path) => posix.basename(path) === SKILL_FILE && posix.dirname(posix.dirname(path)) === AGENTS_SKILLS)
+    .map((path) => posix.basename(posix.dirname(path)))
+    .filter((name) => !Object.hasOwn(locked, name))
+}
+
+export const vendorIgnore = (skills: SkillsLock): string =>
+  `${Object.keys(skills)
+    .toSorted((left, right) => left.localeCompare(right))
+    .map((name) => `/${name}`)
+    .join("\n")}\n`
 
 const matchesPackage = ({ name, pattern }: { readonly name: string; readonly pattern: string }): boolean =>
   pattern.endsWith(SCOPE_WILDCARD) ? name.startsWith(pattern.replace(WILDCARD, "")) : name === pattern

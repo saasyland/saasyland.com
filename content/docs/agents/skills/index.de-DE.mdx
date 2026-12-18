@@ -1,0 +1,26 @@
+---
+title: "Skills"
+description: "Die eigenen Agent-Skills des Repositorys, die Form, die jeder Skill einhält, und die Prüfungen, die jeden Skill an den Code binden, den er beschreibt."
+metaTitle: "Eigene Agent-Skills des Repositorys und ihre Prüfungen"
+metaDescription: "Die eigenen Agent-Skills von SaaSy Land, die Form, die jeder Skill einhält, und die Prüfungen, die jeden an den Code binden, den er beschreibt."
+---
+
+Ein Skill ist ein Ordner mit einer `SKILL.md`, einer Checkliste für eine Art von Aufgabe; ein Agent lädt ihn, wenn die Aufgabe zu seiner Beschreibung passt. Die eigenen Skills des Repositorys sind unter `.agents/skills/<name>/SKILL.md` eingecheckt und unter `.claude/skills/<name>` verlinkt, einen Ordner tief, wo Claude Code, Codex, Cursor, GitHub Copilot und Gemini CLI sie finden. Daneben liegen die Skills der Anbieter, die `bun run skills:sync` installiert und die Git über die `.gitignore`-Datei ignoriert, die der Befehl in beide Ordner schreibt; [Agent-Skills](/docs/tooling/agent-skills) beschreibt sie.
+
+## Die Form eines Skills [#shape]
+
+- **Frontmatter.** `name` entspricht dem Ordner: Wörter in Kleinbuchstaben mit Bindestrichen, nicht der Name eines Anbieter-Skills. `description` sagt in der dritten Person und in höchstens <RepositoryFact name="skillDescriptionMaxLength" /> Zeichen, was der Skill tut und wann er zu verwenden ist. `disable-model-invocation: true` kennzeichnet einen Skill, den nur ein Mensch startet, und nimmt seine Beschreibung aus der Liste, die ein Agent lädt.
+- **Hauptteil.** Höchstens <RepositoryFact name="skillMaxLines" /> Zeilen. Er beginnt mit einer Zeile, die sagt, dass die ausdrücklichen Anweisungen der Aufgabe Vorrang haben. Dann folgen die Abschnitte „Read first“ (optional), „Steps“, „Done when“, „Not covered by checks“ und „References“ (optional), in dieser Reihenfolge. „Steps“ ist eine Checkliste in der Reihenfolge, in der die Arbeit abläuft; „Done when“ nennt die Befehle, die mit dem Exit-Code 0 enden müssen; „Not covered by checks“ sagt, was nur ein Reviewer bemerkt.
+- **Referenzen.** Die Details jeder Art von Arbeit stehen im eigenen `references`-Ordner des Skills, eine Ebene tief, und `SKILL.md` nennt jede Datei unter „References“.
+
+## Was die Prüfungen sicherstellen [#checks]
+
+`bun run check:own-skills` schlägt fehl, wenn ein eigener Skill von der Form oben abweicht, eine Lint-Regel nennt, die die Lint-Konfiguration nicht kennt, oder eine Prüfung, die kein Workflow ausführt, auf eine Referenz verlinkt, die er nicht enthält, wenn ihm sein Link in `.claude/skills` oder seine Docs-Seite in einer Sprache fehlt oder wenn `AGENTS.md` ihn nicht nennt, obwohl ein Agent ihn starten darf; `bun run check:agent-files` schlägt fehl, wenn `AGENTS.md` einen Skill nennt, den weder `skills-lock.json` noch `.agents/skills` enthält. Jede Docs-Seite, die ein Skill zuerst liest, verlinkt zurück auf die Seite des Skills. `bun run check:docs-references` schlägt bei einem Pfad, einem Skript oder einer Konstante fehl, die es im Repository nicht gibt, in einem Skill wie in jeder Markdown-Datei. `bun run check:skills` hält die Beschreibungen der eigenen und der installierten Anbieter-Skills zusammen bei höchstens <RepositoryFact name="skillDescriptionBudget" /> Zeichen.
+
+## Einen Skill schreiben [#writing]
+
+Der Skill [write-skill](/docs/agents/skills/write-skill) ist die Checkliste für einen neuen Skill oder die Änderung an einem bestehenden. Ein Skill verdient seinen Platz, indem er das Ergebnis einer Aufgabe verändert: Führe ihn an zwei oder drei vergangenen Aufgaben aus, mit und ohne den Skill, bevor du ihn hinzufügst.
+
+## In diesem Abschnitt
+
+<SectionPages />

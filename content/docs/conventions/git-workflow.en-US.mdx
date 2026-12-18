@@ -114,7 +114,7 @@ A pull request that changes a path that `src/modules/_core/constants/human-revie
 
 `.claude/settings.json` holds these rules for Claude Code. It refuses a force push other than `--force-with-lease`, skipped Git hooks, `gh pr merge`, deploys, version uploads, remote migrations, the other scripts that change preview or production, secret commands, `bun test`, `bun run check:fix` and reads of `.env*` other than `.env.example` and `.env.test`. It asks before an edit to a path under human review: `src/modules/_core/constants/human-review.ts` lists these paths, and `bun run check:agent-files` fails while the list in `AGENTS.md` leaves one out. Its hooks format and lint each file Claude Code edits and name a free browser test port when a session starts. CI and the merge queue run every check again, and no agent can skip them.
 
-## Checks
+## Checks [#checks]
 
 CI runs `bun run check` and `bun run test:coverage`, checks the site without each optional feature with `bun run check:features`, one job per scenario of `src/platform/features/features.ts`, builds the test Worker and runs the browser suite in Chromium and in WebKit, and uploads the preview Worker to Cloudflare as a new version. That upload is the check that Cloudflare accepts the Worker: its upload limits have failed a deployment that every other check passed. A pull request's version opens at its own `pr-<number>` preview URL, which CI links at the top of the pull request's description, and CI writes a CycloneDX SBOM of the production dependencies. The merge queue runs the same checks again on the pull request together with `main` and the pull requests ahead of it. See [CI/CD](/docs/testing/ci).
 

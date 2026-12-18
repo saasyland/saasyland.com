@@ -15,11 +15,13 @@ it.each<[SupportedLocale, string]>([
   ["en-US", "Withdraw from contract here"],
   ["pl-PL", "Odstąp od umowy tutaj"],
 ])("ends a %s page with a link to the withdrawal function", (locale, name) => {
-  renderWithRouter(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
-      <WithdrawalLink className="pt-10" />
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+        <WithdrawalLink className="pt-10" />
+      </IntlProvider>
+    ),
+  })
 
   expect(screen.getByRole("contentinfo")).toHaveClass("pt-10")
   expect(screen.getByRole("link", { name })).toHaveAttribute("href", ROUTES.WITHDRAWAL)

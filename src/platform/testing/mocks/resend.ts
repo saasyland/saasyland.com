@@ -61,7 +61,15 @@ const resetResend = (): void => {
 
 type Refusal = Exclude<ErrorResponse, { used_by: unknown }>
 
-const refuse = (statusCode: number, name: Refusal["name"], message: string) => ({
+const refuse = ({
+  message,
+  name,
+  statusCode,
+}: {
+  readonly message: string
+  readonly name: Refusal["name"]
+  readonly statusCode: number
+}) => ({
   reason: `${name}: ${message}`,
   response: Response.json({ message, name, statusCode } satisfies Refusal, { status: statusCode }),
 })
@@ -76,22 +84,36 @@ interface Delivery {
       }
 }
 
-const deliver = async (request: Request, parse: (body: unknown) => zod.ZodSafeParseResult<Delivery>) => {
+const deliver = async ({
+  parse,
+  request,
+}: {
+  readonly parse: (body: unknown) => zod.ZodSafeParseResult<Delivery>
+  readonly request: Request
+}) => {
   const idempotencyKey = request.headers.get("Idempotency-Key")
   if (idempotencyKey !== null && (idempotencyKey.length === 0 || idempotencyKey.length > IDEMPOTENCY_KEY_MAX_LENGTH)) {
-    return refuse(HTTP_STATUS.BAD_REQUEST, "invalid_idempotency_key", "Key must be between 1 and 256 characters.")
+    return refuse({
+      message: "Key must be between 1 and 256 characters.",
+      name: "invalid_idempotency_key",
+      statusCode: HTTP_STATUS.BAD_REQUEST,
+    })
   }
 
   const body = await request.text()
 
   const delivery = parse(JSON.parse(body))
   if (!delivery.success) {
-    return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "validation_error", zod.prettifyError(delivery.error))
+    return refuse({ message: zod.prettifyError(delivery.error), name: "validation_error", statusCode: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
   const previous = idempotentRequests.get(idempotencyKey)
   if (previous !== undefined && previous.body !== body) {
-    return refuse(HTTP_STATUS.CONFLICT, "invalid_idempotent_request", "Same idempotency key used with a different request payload.")
+    return refuse({
+      message: "Same idempotency key used with a different request payload.",
+      name: "invalid_idempotent_request",
+      statusCode: HTTP_STATUS.CONFLICT,
+    })
   }
 
   if (previous !== undefined) {
@@ -151,7 +173,11 @@ export const resendApi = {
 
   respond: (request: Request) => {
     if (request.headers.get("Authorization") !== `Bearer ${env.RESEND_API_KEY}`) {
-      return refuse(HTTP_STATUS.UNAUTHORIZED, "missing_api_key", "Missing or invalid API key in the authorization header.")
+      return refuse({
+        message: "Missing or invalid API key in the authorization header.",
+        name: "missing_api_key",
+        statusCode: HTTP_STATUS.UNAUTHORIZED,
+      })
     }
 
     const path = new URL(request.url).pathname
@@ -159,10 +185,14 @@ export const resendApi = {
     const route =
       path === BATCH_PATH && request.headers.get("x-batch-validation") === PERMISSIVE ? permissiveBatchDelivery : ROUTES.get(path)
     if (request.method !== "POST" || route === undefined) {
-      return refuse(HTTP_STATUS.NOT_FOUND, "not_found", `The test double does not serve ${request.method} ${request.url}`)
+      return refuse({
+        message: `The test double does not serve ${request.method} ${request.url}`,
+        name: "not_found",
+        statusCode: HTTP_STATUS.NOT_FOUND,
+      })
     }
 
-    return deliver(request, (body) => route.safeParse(body))
+    return deliver({ parse: (body) => route.safeParse(body), request })
   },
 }
 

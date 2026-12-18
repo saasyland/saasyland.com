@@ -33,7 +33,7 @@ const tally = async (): Promise<{ chapters: number; courses: number; lessons: nu
   return { chapters: chapters?.total ?? 0, courses: courses?.total ?? 0, lessons: lessons?.total ?? 0, links: links?.total ?? 0 }
 }
 
-const summary = (counts: Record<string, number>, outcome: (total: number) => string): string =>
+const summary = ({ counts, outcome }: { readonly counts: Record<string, number>; readonly outcome: (total: number) => string }): string =>
   `Curriculum from ${COURSE_CURRICULUM_FILE}: ${Object.entries(counts)
     .map(([entity, total]) => `${entity} ${outcome(total)}`)
     .join(", ")}; 0 missing videos`
@@ -44,8 +44,8 @@ describe("seedLocalCurriculum", () => {
     const counts = await tally()
 
     expect(counts.courses).toBeGreaterThan(0)
-    expect(created).toBe(summary(counts, (total) => `+${String(total)} ~0 =0`))
-    await expect(seedLocalCurriculum()).resolves.toBe(summary(counts, (total) => `+0 ~0 =${String(total)}`))
+    expect(created).toBe(summary({ counts, outcome: (total) => `+${String(total)} ~0 =0` }))
+    await expect(seedLocalCurriculum()).resolves.toBe(summary({ counts, outcome: (total) => `+0 ~0 =${String(total)}` }))
   })
 
   it("refuses a file that is not a course file", async () => {

@@ -394,7 +394,7 @@ test.describe("landing page", () => {
   })
 })
 
-const holdCourses = async (page: Page, settle: (request: Route) => Promise<void>) => {
+const holdCourses = async ({ page, settle }: { readonly page: Page; readonly settle: (request: Route) => Promise<void> }) => {
   const requested = Promise.withResolvers<void>()
   const released = Promise.withResolvers<void>()
   await page.route(SERVER_FUNCTION, async (route) => {
@@ -417,7 +417,7 @@ test.describe("the course block", () => {
         await page.setViewportSize(viewport)
         await landingPage.goto()
         const showcase = landingPage.courseShowcase()
-        const courses = await holdCourses(page, outcome.settle)
+        const courses = await holdCourses({ page, settle: outcome.settle })
 
         await showcase.evaluate((article) => {
           window.scrollTo({ behavior: "instant", top: window.scrollY + article.getBoundingClientRect().bottom - window.innerHeight / 2 })
@@ -458,7 +458,7 @@ test.describe("the course block", () => {
       await page.addInitScript(recordLayoutShifts, LAYOUT_SHIFTS_KEY)
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
-      const courses = await holdCourses(page, async (request) => request.continue())
+      const courses = await holdCourses({ page, settle: async (request) => request.continue() })
 
       await showcase.evaluate((article) => {
         window.scrollTo({ behavior: "instant", top: window.scrollY + article.getBoundingClientRect().top - window.innerHeight + 1 })
@@ -513,7 +513,7 @@ test.describe("a page that is still loading", () => {
     })
     await landingPage.goto()
 
-    await landingPage.leaveWhileLoading(await features.promise, ROUTES.PRIVACY)
+    await landingPage.leaveWhileLoading({ destination: ROUTES.PRIVACY, loading: await features.promise })
 
     await expect(page).toHaveURL(ROUTES.PRIVACY)
     expect(errors).toEqual([])

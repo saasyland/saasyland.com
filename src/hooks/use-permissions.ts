@@ -21,7 +21,7 @@ export const useCanOpen = (): ((to: string) => boolean) => {
   const role = useRole()
 
   return useCallback(
-    (to: string) => router.getMatchedRoutes(to)[0].every(({ options }) => opensPage(role, options.staticData ?? {})),
+    (to: string) => router.getMatchedRoutes(to)[0].every(({ options }) => opensPage({ pagePermission: options.staticData ?? {}, role })),
     [role, router],
   )
 }

@@ -52,16 +52,24 @@ metaTitle: "Продуктивність: навігація та поперед
 Тому `Navigation` через TanStack Router попередньо завантажує сторінку кожного пункту `HEADER_NAVIGATION`, щойно відвідувач взаємодіє з показаною сторінкою і вона простоює. Новий isolate запускається ще до кліку, а клік знаходить код і дані сторінки в кеші роутера. В ефекті він викликає `router.preloadRoute` для кожного пункту й планує ці виклики через `preloadAfterInteraction`:
 
 ```ts title="src/lib/interaction-preload.ts"
-const schedule = (preload: () => void, signal: AbortSignal): void => {
+const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
 
-  afterInteraction(() => {
-    afterLoad(() => {
-      whenIdle(preload, signal)
-    }, signal)
-  }, signal)
+  afterInteraction({
+    signal,
+
+    task: () => {
+      afterLoad({
+        signal,
+
+        task: () => {
+          whenIdle({ signal, task: preload })
+        },
+      })
+    },
+  })
 }
 ```
 

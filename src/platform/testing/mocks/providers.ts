@@ -39,7 +39,7 @@ export const resetProviderDoubles = (): void => {
 
 export const servesProvider = (request: Request): boolean => PROVIDER_DOUBLES.has(new URL(request.url).origin)
 
-export const fetchFromProviders = async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]): Promise<Response> => {
+export const fetchFromProviders: WindowOrWorkerGlobalScope["fetch"] = async (input, init) => {
   const request = new Request(input, init)
 
   const provider = PROVIDER_DOUBLES.get(new URL(request.url).origin)

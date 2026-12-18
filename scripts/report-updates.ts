@@ -68,7 +68,7 @@ type IssueAction = (typeof ISSUE_ACTION)[keyof typeof ISSUE_ACTION]
 
 const shortCommit = (commit: string | undefined): string => (commit ?? UNKNOWN_COMMIT).slice(0, SHORT_COMMIT_LENGTH)
 
-export const changedSkills = (before: SkillsLock, after: SkillsLock): SkillChange[] =>
+export const changedSkills = ({ after, before }: { readonly after: SkillsLock; readonly before: SkillsLock }): SkillChange[] =>
   Object.entries(before).flatMap(([name, entry]) => {
     const updated = after[name]
 
@@ -129,7 +129,7 @@ export const issueBody = ({ actions, packages, skills }: Updates): string => {
   return `${sections.join("\n\n")}\n`
 }
 
-const ghOutput = (gh: Gh, args: readonly string[]): string => {
+const ghOutput = ({ args, gh }: { readonly args: readonly string[]; readonly gh: Gh }): string => {
   const { status, stdout } = gh(args)
 
   if (status !== SUCCESS_EXIT_CODE) {
@@ -139,11 +139,14 @@ const ghOutput = (gh: Gh, args: readonly string[]): string => {
   return stdout
 }
 
-export const syncIssue = (gh: Gh, updates: Updates): IssueAction => {
+export const syncIssue = ({ gh, updates }: { readonly gh: Gh; readonly updates: Updates }): IssueAction => {
   const open = issuesSchema
     .parse(
       JSON.parse(
-        ghOutput(gh, ["issue", "list", "--state", "open", "--search", `${UPDATES_ISSUE_TITLE} in:title`, "--json", "number,title"]),
+        ghOutput({
+          args: ["issue", "list", "--state", "open", "--search", `${UPDATES_ISSUE_TITLE} in:title`, "--json", "number,title"],
+          gh,
+        }),
       ),
     )
     .find(({ title }) => title === UPDATES_ISSUE_TITLE)
@@ -154,7 +157,7 @@ export const syncIssue = (gh: Gh, updates: Updates): IssueAction => {
       return ISSUE_ACTION.NONE
     }
 
-    ghOutput(gh, ["issue", "close", String(open.number), "--comment", UP_TO_DATE_COMMENT])
+    ghOutput({ args: ["issue", "close", String(open.number), "--comment", UP_TO_DATE_COMMENT], gh })
 
     return ISSUE_ACTION.CLOSED
   }
@@ -162,12 +165,12 @@ export const syncIssue = (gh: Gh, updates: Updates): IssueAction => {
   const body = issueBody(updates)
 
   if (open === undefined) {
-    ghOutput(gh, ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", body])
+    ghOutput({ args: ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", body], gh })
 
     return ISSUE_ACTION.CREATED
   }
 
-  ghOutput(gh, ["issue", "edit", String(open.number), "--body", body])
+  ghOutput({ args: ["issue", "edit", String(open.number), "--body", body], gh })
 
   return ISSUE_ACTION.UPDATED
 }
@@ -183,18 +186,18 @@ export const findUpdates = async ({
   root: string
   updateSkills: () => number
 }): Promise<Updates> => {
-  const packages = await outdatedDependencies(readDependencies(root), latestOf)
-  const actions = outdatedActions(root, releaseOf)
+  const packages = await outdatedDependencies({ dependencies: readDependencies(root), latestOf })
+  const actions = outdatedActions({ latestOf: releaseOf, root })
   const before = readSkillsLock(root)
 
   if (updateSkills() !== SUCCESS_EXIT_CODE) {
     throw new Error(`bun ${SKILLS_UPDATE_SCRIPT.join(" ")} failed`)
   }
 
-  return { actions, packages, skills: changedSkills(before, readSkillsLock(root)) }
+  return { actions, packages, skills: changedSkills({ after: readSkillsLock(root), before }) }
 }
 
-export const writeUpdates = (path: string, updates: Updates): void => {
+export const writeUpdates = ({ path, updates }: { readonly path: string; readonly updates: Updates }): void => {
   writeFileSync(path, JSON.stringify(updates))
 }
 
@@ -209,15 +212,15 @@ if (import.meta.main) {
       latestOf: latestVersion(readMinimumReleaseAge(root)),
       releaseOf: latestRelease,
       root,
-      updateSkills: () => runCommand(process.execPath, SKILLS_UPDATE_SCRIPT).status,
+      updateSkills: () => runCommand({ args: SKILLS_UPDATE_SCRIPT, command: process.execPath }).status,
     })
-    writeUpdates(path, updates)
+    writeUpdates({ path, updates })
     console.log(
       `${String(updates.packages.length)} packages, ${String(updates.skills.length)} skills and ${String(updates.actions.length)} GitHub Actions have updates.`,
     )
   } else {
     console.log(
-      `Issue "${UPDATES_ISSUE_TITLE}": ${syncIssue((args) => runCommand(systemExecutable(SYSTEM_EXECUTABLE.GH), args, { capture: true }), readUpdates(path))}.`,
+      `Issue "${UPDATES_ISSUE_TITLE}": ${syncIssue({ gh: (args) => runCommand({ args, capture: true, command: systemExecutable({ name: SYSTEM_EXECUTABLE.GH }) }), updates: readUpdates(path) })}.`,
     )
   }
 }

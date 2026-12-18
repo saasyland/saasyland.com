@@ -10,7 +10,7 @@ import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const changeEmail = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("change-email", RATE_LIMITS.SENSITIVE), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-email" }), authorized()])
   .validator((input: Account["changeEmail"]) => accountZodSchemas.changeEmail.parse(input))
   .handler(({ context, data }) => auth.api.changeEmail({ body: data, headers: context.requestHeaders }))
 

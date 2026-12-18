@@ -13,6 +13,6 @@ describe("hasLessonAccess", () => {
     { access: LESSON_ACCESS.ACCOUNT, expected: [false, true, true, true] },
     { access: LESSON_ACCESS.PAID, expected: [false, false, true, true] },
   ])("grants a $access lesson to guest, account, course access and staff as $expected", ({ access, expected }) => {
-    expect([GUEST, ACCOUNT, ENTITLED, STAFF].map((viewer) => hasLessonAccess(access, viewer))).toStrictEqual(expected)
+    expect([GUEST, ACCOUNT, ENTITLED, STAFF].map((viewer) => hasLessonAccess({ access, viewer }))).toStrictEqual(expected)
   })
 })

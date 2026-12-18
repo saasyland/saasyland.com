@@ -88,7 +88,13 @@ const MISSING_STYLESHEET = new Error("Unable to preload CSS for http://localhost
 
 const RELOAD = { href: DESTINATION, ignoreBlocker: true, reloadDocument: true, replace: true }
 
-const renderStaleBuild = (loadFailure: Error, failing: "component" | "loader" = "loader") => {
+const renderStaleBuild = ({
+  failing = "loader",
+  loadFailure,
+}: {
+  readonly failing?: "component" | "loader"
+  readonly loadFailure: Error
+}) => {
   startPageLeaving()
   const root = createRootRoute({ component: Outlet })
   const home = createRoute({ component: () => <p>Home content</p>, getParentRoute: () => root, path: "/" })
@@ -162,7 +168,7 @@ it.each([
 ])("loads the destination as a new page when a newer deploy removed %s", async (_, error) => {
   onTestFinished(listenForStaleBuilds())
   failPreload(MISSING_STYLESHEET)
-  const { navigate, router } = renderStaleBuild(error)
+  const { navigate, router } = renderStaleBuild({ loadFailure: error })
   expect(await screen.findByText("Home content")).toBeVisible()
 
   act(() => {
@@ -179,7 +185,7 @@ it.each([
 it("leaves a visitor who is going to another page alone and loads the page again only when they stay", async () => {
   onTestFinished(listenForStaleBuilds())
   failPreload(MISSING_STYLESHEET)
-  const { navigate, router } = renderStaleBuild(MISSING_STYLESHEET)
+  const { navigate, router } = renderStaleBuild({ loadFailure: MISSING_STYLESHEET })
   expect(await screen.findByText("Home content")).toBeVisible()
   leavePage()
 
@@ -198,7 +204,7 @@ it("leaves a visitor who is going to another page alone and loads the page again
 })
 
 it("decides itself what to do when the code of a route's component is missing, so the router no longer reloads the page on its own", async () => {
-  const { navigate, router } = renderStaleBuild(MISSING_CHUNK, "component")
+  const { navigate, router } = renderStaleBuild({ failing: "component", loadFailure: MISSING_CHUNK })
   expect(await screen.findByText("Home content")).toBeVisible()
 
   act(() => {
@@ -213,7 +219,7 @@ it("decides itself what to do when the code of a route's component is missing, s
 
 it("shows the error page when the destination's code is still missing after its reload", async () => {
   claimReload(DESTINATION)
-  const { navigate, router } = renderStaleBuild(MISSING_CHUNK)
+  const { navigate, router } = renderStaleBuild({ loadFailure: MISSING_CHUNK })
   expect(await screen.findByText("Home content")).toBeVisible()
 
   act(() => {
@@ -225,7 +231,7 @@ it("shows the error page when the destination's code is still missing after its 
 })
 
 it("keeps the reload for the navigation when a preload of the destination failed first", async () => {
-  const { navigate, router } = renderStaleBuild(MISSING_CHUNK)
+  const { navigate, router } = renderStaleBuild({ loadFailure: MISSING_CHUNK })
   expect(await screen.findByText("Home content")).toBeVisible()
 
   await act(() => router.preloadRoute({ to: DESTINATION }))

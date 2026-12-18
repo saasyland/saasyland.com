@@ -46,7 +46,7 @@ const NARROW_GRID_WIDTH = 320
 
 const GRID_HEIGHT = 480
 
-const machine = (id: string, label: string) => ({
+const machine = ({ id, label }: { readonly id: string; readonly label: string }) => ({
   created_at: "2026-09-08T10:00:00.000Z",
   id,
   label,
@@ -60,12 +60,14 @@ const renderActivations = () => {
   queryClient.setQueryData(currentLicenseQuery.queryKey, {
     license: licenseRow({ polarLicenseKeyId: POLAR_LICENSE_KEY_ID, tier: LICENSE_TIER.CORE }),
   })
-  const view = renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <LicenseActivations polarLicenseKeyId={POLAR_LICENSE_KEY_ID} tier={LICENSE_TIER.CORE} />
-    </IntlProvider>,
-    { queryClient },
-  )
+  const view = renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <LicenseActivations polarLicenseKeyId={POLAR_LICENSE_KEY_ID} tier={LICENSE_TIER.CORE} />
+      </IntlProvider>
+    ),
+  })
 
   return { ...view, user: userEvent.setup({ delay: null }) }
 }
@@ -83,9 +85,10 @@ const freeSlotOf = (label: string): HTMLElement => {
 const confirmIn = (action: string): HTMLElement => within(screen.getByRole("alertdialog")).getByRole("button", { name: action })
 
 beforeEach(() => {
-  activationsMock
-    .mockReset()
-    .mockResolvedValue({ activations: [machine("activation-1", LAPTOP), machine("activation-2", WORKSTATION)], limitActivations: LIMIT })
+  activationsMock.mockReset().mockResolvedValue({
+    activations: [machine({ id: "activation-1", label: LAPTOP }), machine({ id: "activation-2", label: WORKSTATION })],
+    limitActivations: LIMIT,
+  })
   deactivateMock.mockReset().mockResolvedValue({ deactivated: true })
   vi.spyOn(toast, "success").mockReturnValue(0)
 })
@@ -109,7 +112,7 @@ describe("the machines on a narrow screen", () => {
 
   it("names the system a machine reported", async () => {
     activationsMock.mockResolvedValue({
-      activations: [{ ...machine("activation-1", LAPTOP), meta: { platform: PLATFORM.LINUX } }],
+      activations: [{ ...machine({ id: "activation-1", label: LAPTOP }), meta: { platform: PLATFORM.LINUX } }],
       limitActivations: LIMIT,
     })
     renderActivations()
@@ -188,7 +191,7 @@ describe("freeing a machine's slot", () => {
     const request = Promise.withResolvers<{ deactivated: true }>()
     deactivateMock.mockReturnValueOnce(request.promise)
     vi.spyOn(toast, "error").mockReturnValue(0)
-    activationsMock.mockResolvedValue({ activations: [machine("activation-2", WORKSTATION)], limitActivations: JSON_NULL })
+    activationsMock.mockResolvedValue({ activations: [machine({ id: "activation-2", label: WORKSTATION })], limitActivations: JSON_NULL })
     const { user } = renderActivations()
 
     expect(await screen.findByText("1 in use")).toBeVisible()

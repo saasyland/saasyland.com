@@ -26,7 +26,7 @@ const checkoutFrame = (url: string): HTMLIFrameElement | undefined => {
   return [...document.querySelectorAll("iframe")].find(({ src }) => src.startsWith(`${origin}${pathname}?`))
 }
 
-const watchForRefusal = (frame: HTMLIFrameElement, onRefused: () => void): AbortController => {
+const watchForRefusal = ({ frame, onRefused }: { readonly frame: HTMLIFrameElement; readonly onRefused: () => void }): AbortController => {
   const watching = new AbortController()
 
   frame.addEventListener(
@@ -65,11 +65,19 @@ const isolate = (frame: HTMLIFrameElement): (() => void) => {
   }
 }
 
-const follow = (checkout: PolarEmbedCheckout, frame: HTMLIFrameElement, { onClose, onPaid }: CheckoutOutcome): void => {
+const follow = ({
+  checkout,
+  checkoutOutcome: { onClose, onPaid },
+  frame,
+}: {
+  readonly checkout: PolarEmbedCheckout
+  readonly checkoutOutcome: CheckoutOutcome
+  readonly frame: HTMLIFrameElement
+}): void => {
   const restore = isolate(frame)
   let isConfirmed = false
 
-  const finish = (event: Event, isPaid: boolean): void => {
+  const finish = ({ event, isPaid }: { readonly event: Event; readonly isPaid: boolean }): void => {
     event.preventDefault()
     checkout.close()
     restore()
@@ -87,10 +95,10 @@ const follow = (checkout: PolarEmbedCheckout, frame: HTMLIFrameElement, { onClos
     isConfirmed = true
   })
   checkout.addEventListener("close", (event) => {
-    finish(event, isConfirmed)
+    finish({ event, isPaid: isConfirmed })
   })
   checkout.addEventListener("success", (event) => {
-    finish(event, true)
+    finish({ event, isPaid: true })
   })
   frame.focus()
 }
@@ -105,10 +113,10 @@ const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOv
   }
 
   frame.title = title
-  const watching = watchForRefusal(frame, onUnavailable)
+  const watching = watchForRefusal({ frame, onRefused: onUnavailable })
   const checkout = await opening
   watching.abort()
-  follow(checkout, frame, outcome)
+  follow({ checkout, checkoutOutcome: outcome, frame })
 }
 
 export const openCheckoutOverlay = async (overlay: CheckoutOverlay): Promise<void> => {

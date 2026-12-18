@@ -327,16 +327,16 @@ Avoid the pattern that feels natural from other databases: read a row, check it 
 **A counter that cannot overshoot.** The rate limiter counts a request with one upsert per limit. The `setWhere` condition makes the database refuse to count a request that is already over its limit, so two isolates counting the same client at the same moment cannot both slip through:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
+const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert
     .onConflictDoUpdate({
       set: {
         attempts: sql`case when ${expired} then 1 else ${rateLimit.attempts} + 1 end`,
-        expiresAt: sql`case when ${expired} then ${windowEnd(input, now).getTime()} else ${rateLimit.expiresAt} end`,
+        expiresAt: sql`case when ${expired} then ${windowEnd({ now, rateLimitInput: input }).getTime()} else ${rateLimit.expiresAt} end`,
       },
-      setWhere: not(refuses(input, now)),
+      setWhere: not(refuses({ now, rateLimitInput: input })),
       target: rateLimit.key,
     })
     .returning({ resetsAt: rateLimit.expiresAt })
@@ -434,7 +434,7 @@ On Workers, a deploy is atomic for code and not for data: the new Worker replace
 At saasyland.com, schemas live in the table modules. `bun run db:generate` turns a schema change into a timestamp-prefixed SQL file in `src/integrations/drizzle-orm/migrations/`, committed with the change, and Vitest applies every migration to an in-memory SQLite database before the integration tests run. `cf d1 migrations apply` applies them to D1 and records each applied file in the `d1_migrations` table, so a deploy runs only the ones that are new. `bun run db:migrate:production` runs `scripts/d1-migrations.ts`, which passes it the database ID that `cloudflare.config.ts` gives the mode:
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = (command: string, mode: string): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
   "exec",
   "cf",
   "d1",

@@ -20,7 +20,7 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const groupItems = (dialog: HTMLElement, heading: string): (string | null)[] =>
+const groupItems = ({ dialog, heading }: { readonly dialog: HTMLElement; readonly heading: string }): (string | null)[] =>
   within(within(dialog).getByRole("group", { name: heading }))
     .getAllByRole("menuitem")
     .map((item) => item.textContent)
@@ -36,10 +36,10 @@ describe("workspace command palette", () => {
     expect(within(dialog).getByRole("group", { name: paletteMessages.groups.pages }).querySelectorAll("[role=menuitem]")).toHaveLength(
       APP_NAVIGATION.length,
     )
-    expect(groupItems(dialog, paletteMessages.groups.settings)).toStrictEqual(
+    expect(groupItems({ dialog, heading: paletteMessages.groups.settings })).toStrictEqual(
       WORKSPACE_SECTIONS.map((tab) => `${settingsMessages.sections[tab].title}${authNavigation.app.settings}`),
     )
-    expect(groupItems(dialog, paletteMessages.groups.actions)).toStrictEqual([contentNavigation.command.docs])
+    expect(groupItems({ dialog, heading: paletteMessages.groups.actions })).toStrictEqual([contentNavigation.command.docs])
     expect(within(dialog).getByText(authNavigation.shortcuts.move)).toBeInTheDocument()
 
     fireEvent.keyDown(document, { ctrlKey: true, key: "K" })

@@ -117,7 +117,7 @@ const unsubscribeInOneClick = async ({ request }: { readonly request: Request })
 
 export const Route = createFileRoute("/_site/_marketing/newsletter/unsubscribe")({
   validateSearch: zod.object({
-    status: searchChoice([UNSUBSCRIBE_STATUS.ERROR, UNSUBSCRIBE_STATUS.SUCCESS], SEARCH_DEFAULTS.status),
+    status: searchChoice({ choices: [UNSUBSCRIBE_STATUS.ERROR, UNSUBSCRIBE_STATUS.SUCCESS], fallback: SEARCH_DEFAULTS.status }),
     token: searchParam(newsletterSubscriberZodSchemas.unsubscribeFromNewsletter.shape.token),
   }),
   component: NewsletterUnsubscribePage,

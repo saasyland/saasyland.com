@@ -14,7 +14,13 @@ interface EncodeRequest<Size extends ImageSize> {
   readonly sizes: readonly Size[]
 }
 
-const encode = async (bitmap: ImageBitmap, request: Omit<EncodeRequest<ImageSize>, "file" | "sizes"> & ImageSize): Promise<Blob> => {
+const encode = async ({
+  bitmap,
+  request,
+}: {
+  readonly bitmap: ImageBitmap
+  readonly request: Omit<EncodeRequest<ImageSize>, "file" | "sizes"> & ImageSize
+}): Promise<Blob> => {
   const { fallbackType, height, preferredType, quality, width } = request
   const canvas = new OffscreenCanvas(width, height)
 
@@ -41,7 +47,7 @@ export const encodeImages = async <Size extends ImageSize>({ file, sizes, ...opt
   const bitmap = await createImageBitmap(file)
 
   try {
-    return await Promise.all(sizes.map(async (size) => ({ ...size, image: await encode(bitmap, { ...options, ...size }) })))
+    return await Promise.all(sizes.map(async (size) => ({ ...size, image: await encode({ bitmap, request: { ...options, ...size } }) })))
   } finally {
     bitmap.close()
   }
@@ -53,7 +59,13 @@ interface ContainRequest extends Omit<EncodeRequest<ImageSize>, "sizes"> {
 
 const SMALLEST_SIDE = 1
 
-const containedSize = ({ height, width }: ImageSize, maxSide: number): ImageSize => {
+const containedSize = ({
+  imageSize: { height, width },
+  maxSide,
+}: {
+  readonly imageSize: ImageSize
+  readonly maxSide: number
+}): ImageSize => {
   const scale = Math.min(1, maxSide / width, maxSide / height)
 
   return { height: Math.max(SMALLEST_SIDE, Math.round(height * scale)), width: Math.max(SMALLEST_SIDE, Math.round(width * scale)) }
@@ -63,7 +75,7 @@ export const encodeContainedImage = async ({ file, maxSide, ...options }: Contai
   const bitmap = await createImageBitmap(file)
 
   try {
-    return await encode(bitmap, { ...options, ...containedSize(bitmap, maxSide) })
+    return await encode({ bitmap, request: { ...options, ...containedSize({ imageSize: bitmap, maxSide }) } })
   } finally {
     bitmap.close()
   }

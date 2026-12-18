@@ -39,7 +39,7 @@ describe("path-aware skeletons", () => {
   })
 
   it.each(["/", "/pl-PL"])("renders the landing page skeleton at %s", (path) => {
-    expectMarketingSkeleton(path, HomePending)
+    expectMarketingSkeleton({ Page: HomePending, path })
   })
 })
 

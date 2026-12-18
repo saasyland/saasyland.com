@@ -30,7 +30,7 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
     }
   }
 
-  const refetch = async (url: string, attemptsLeft: number): Promise<void> => {
+  const refetch = async ({ attemptsLeft, url }: { readonly attemptsLeft: number; readonly url: string }): Promise<void> => {
     const { ok, type } = await fetch(url, { cache: "reload" }).catch(() => Response.error())
     if (type === "error" || ok || attemptsLeft === 0) {
       settle(ok)
@@ -39,7 +39,7 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
     }
 
     setTimeout(() => {
-      void refetch(url, attemptsLeft - 1)
+      void refetch({ attemptsLeft: attemptsLeft - 1, url })
     }, retryDelay)
   }
 
@@ -60,7 +60,7 @@ export const recoverMissingFiles = ({ keyPrefix, retries, retryDelay, scripts, s
   const recover = (url: string): void => {
     if (claim(url)) {
       pending += 1
-      void refetch(url, retries)
+      void refetch({ attemptsLeft: retries, url })
     }
   }
 

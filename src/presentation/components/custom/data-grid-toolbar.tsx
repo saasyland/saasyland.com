@@ -27,12 +27,18 @@ import { DataGridFilterChips, DataGridFilterMenu } from "~/src/presentation/comp
 
 const ISO_DAY_LENGTH = "YYYY-MM-DD".length
 
-const csvOfRows = <TData extends DataGridRow>(table: DataGridTableInstance<TData>, rows: readonly TData[]): string => {
+const csvOfRows = <TData extends DataGridRow>({
+  rows,
+  table,
+}: {
+  readonly rows: readonly TData[]
+  readonly table: DataGridTableInstance<TData>
+}): string => {
   const columns = table.getVisibleLeafColumns().filter((column) => isDataColumn(column.id))
 
   return csvOf([
     columns.map((column) => columnLabel(column)),
-    ...rows.map((row, index) => columns.map((column) => exportValueOf(column, row, column.accessorFn?.(row, index)))),
+    ...rows.map((row, index) => columns.map((column) => exportValueOf({ column, row, value: column.accessorFn?.(row, index) }))),
   ])
 }
 
@@ -52,7 +58,7 @@ const ExportButton = <TData extends DataGridRow>({
   const errorMessage = useErrorMessage()
   const exporting = useMutation({
     mutationFn: async () => {
-      const content = csvOfRows(table, await rows())
+      const content = csvOfRows({ rows: await rows(), table })
       downloadFile({ content, fileName: `${id}-${new Date().toISOString().slice(0, ISO_DAY_LENGTH)}.csv`, type: CSV_MEDIA_TYPE })
     },
 

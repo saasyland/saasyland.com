@@ -236,7 +236,7 @@ export const renderBlog = async ({
 
 export const metaTimes = (): Element[] => [...document.querySelectorAll("article time")].filter((time) => time.closest("section") === null)
 
-export const section = (element: HTMLElement, selector: "aside" | "section"): HTMLElement => {
+export const section = ({ element, selector }: { readonly element: HTMLElement; readonly selector: "aside" | "section" }): HTMLElement => {
   const container = element.closest(selector)
   if (!container) {
     throw new Error(`Missing ${selector}`)

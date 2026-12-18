@@ -28,10 +28,10 @@ export const searchOrders = createServerFn({ method: "GET" })
       .leftJoin(user, eq(order.userId, user.id))
       .where(
         or(
-          containsText(order.id, data.text),
-          containsText(order.customerId, data.text),
-          containsText(user.name, data.text),
-          containsText(user.email, data.text),
+          containsText({ column: order.id, text: data.text }),
+          containsText({ column: order.customerId, text: data.text }),
+          containsText({ column: user.name, text: data.text }),
+          containsText({ column: user.email, text: data.text }),
         ),
       )
       .orderBy(desc(order.placedAt), desc(order.id))

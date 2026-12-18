@@ -69,10 +69,13 @@ describe("create-product", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 
     await expect(
-      executeMutation(createProductMutation, {
-        name: "Pro",
-        priceCents: 19_900,
-        type: dbMocks.dbRow.type,
+      executeMutation({
+        options: createProductMutation,
+        variables: {
+          name: "Pro",
+          priceCents: 19_900,
+          type: dbMocks.dbRow.type,
+        },
       }),
     ).resolves.toMatchObject(dbMocks.dbRow)
 
@@ -87,10 +90,13 @@ describe("create-product", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
 
     await expect(
-      executeMutation(createProductMutation, {
-        name: "Pro",
-        priceCents: 19_900,
-        type: dbMocks.dbRow.type,
+      executeMutation({
+        options: createProductMutation,
+        variables: {
+          name: "Pro",
+          priceCents: 19_900,
+          type: dbMocks.dbRow.type,
+        },
       }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

@@ -223,16 +223,15 @@ const actionsColumn = <TData extends DataGridRow>(RowActions: ComponentType<{ re
     size: DATA_GRID_ACTIONS_SIZE,
   })
 
-const useGridColumns = <TData extends DataGridRow>(
-  columns: readonly DataGridColumn<TData>[],
-  {
-    fixed,
-    rowActions,
-  }: {
-    readonly fixed: FixedColumns
-    readonly rowActions: ComponentType<{ readonly row: TData }> | undefined
-  },
-): DataGridColumn<TData>[] =>
+const useGridColumns = <TData extends DataGridRow>({
+  columns,
+  fixed,
+  rowActions,
+}: {
+  readonly columns: readonly DataGridColumn<TData>[]
+  readonly fixed: FixedColumns
+  readonly rowActions: ComponentType<{ readonly row: TData }> | undefined
+}): DataGridColumn<TData>[] =>
   useMemo(() => {
     const filterable = columns.map((column): DataGridColumn<TData> => {
       const kind = column.meta?.filter?.kind
@@ -248,15 +247,19 @@ const useGridColumns = <TData extends DataGridRow>(
     ]
   }, [columns, fixed, rowActions])
 
-const useGridLayout = <TData extends DataGridRow>(
-  id: string,
-  columns: readonly DataGridColumn<TData>[],
-  { fixed }: { readonly fixed: FixedColumns },
-) => {
+const useGridLayout = <TData extends DataGridRow>({
+  columns,
+  fixed,
+  id,
+}: {
+  readonly columns: readonly DataGridColumn<TData>[]
+  readonly fixed: FixedColumns
+  readonly id: string
+}) => {
   const { preferences, reset, update } = useDataGridPreferences(id)
   const defaults = useMemo(() => ({ columnPinning: defaultPinning(columns), columnVisibility: defaultVisibility(columns) }), [columns])
   const columnPinning = useMemo(
-    () => withFixedColumnsPinned(preferences.columnPinning ?? defaults.columnPinning, fixed),
+    () => withFixedColumnsPinned({ fixedColumns: fixed, pinning: preferences.columnPinning ?? defaults.columnPinning }),
     [defaults, fixed, preferences.columnPinning],
   )
   const columnVisibility = useMemo(
@@ -275,7 +278,9 @@ const useGridLayout = <TData extends DataGridRow>(
     },
 
     onColumnPinningChange: (updater: Updater<ColumnPinningState>) => {
-      update({ columnPinning: withFixedColumnsPinned(functionalUpdate(updater, columnPinning), NO_FIXED_COLUMNS) })
+      update({
+        columnPinning: withFixedColumnsPinned({ fixedColumns: NO_FIXED_COLUMNS, pinning: functionalUpdate(updater, columnPinning) }),
+      })
     },
 
     onColumnSizingChange: (updater: Updater<ColumnSizingState>) => {
@@ -301,7 +306,13 @@ const useGridLayout = <TData extends DataGridRow>(
   }
 }
 
-const requestOf = ({ columnFilters, globalFilter, pageIndex, sorting }: QueryState, pageSize: number): DataGridRequest => ({
+const requestOf = ({
+  pageSize,
+  queryState: { columnFilters, globalFilter, pageIndex, sorting },
+}: {
+  readonly pageSize: number
+  readonly queryState: QueryState
+}): DataGridRequest => ({
   filters: Object.fromEntries(columnFilters.map(({ id, value }) => [id, value])),
   pageIndex,
   pageSize,
@@ -309,11 +320,15 @@ const requestOf = ({ columnFilters, globalFilter, pageIndex, sorting }: QuerySta
   sorting,
 })
 
-const useGridPage = <TData extends DataGridRow>(
-  query: DataGridQuery<TData> | undefined,
-  request: DataGridRequest,
-  data: readonly TData[],
-) => {
+const useGridPage = <TData extends DataGridRow>({
+  data,
+  query,
+  request,
+}: {
+  readonly data: readonly TData[]
+  readonly query: DataGridQuery<TData> | undefined
+  readonly request: DataGridRequest
+}) => {
   const options = query?.(request)
   const page = useQuery({
     ...options,
@@ -337,10 +352,13 @@ interface PagesRequest<TData extends DataGridRow> {
   readonly request: DataGridRequest
 }
 
-const fetchEveryPage = async <TData extends DataGridRow>(
-  queryClient: QueryClient,
-  { collected, query, request }: PagesRequest<TData>,
-): Promise<readonly TData[]> => {
+const fetchEveryPage = async <TData extends DataGridRow>({
+  pagesRequest: { collected, query, request },
+  queryClient,
+}: {
+  readonly pagesRequest: PagesRequest<TData>
+  readonly queryClient: QueryClient
+}): Promise<readonly TData[]> => {
   const page = await queryClient.query({ ...query({ ...request, pageSize: MAX_PAGE_SIZE }) })
   const rows = [...collected, ...page.rows]
 
@@ -348,15 +366,22 @@ const fetchEveryPage = async <TData extends DataGridRow>(
     return rows
   }
 
-  return fetchEveryPage(queryClient, { collected: rows, query, request: { ...request, pageIndex: request.pageIndex + 1 } })
+  return fetchEveryPage({
+    pagesRequest: { collected: rows, query, request: { ...request, pageIndex: request.pageIndex + 1 } },
+    queryClient,
+  })
 }
 
-const useGridState = (pageSize: number, setPageSize: (pageSize: PageSize) => void) => {
+const useGridState = ({ pageSize, setPageSize }: { readonly pageSize: number; readonly setPageSize: (pageSize: PageSize) => void }) => {
   const [state, setState] = useState<QueryState>(FRESH_QUERY)
   const [search, setSearch] = useState("")
-  const searching = useDebouncedCallback((text: string) => {
-    setState((previous) => ({ ...previous, ...FIRST_PAGE, globalFilter: text.trim() }))
-  }, DATA_GRID_TYPING_DELAY_MS)
+  const searching = useDebouncedCallback({
+    callback: (text: string) => {
+      setState((previous) => ({ ...previous, ...FIRST_PAGE, globalFilter: text.trim() }))
+    },
+
+    delay: DATA_GRID_TYPING_DELAY_MS,
+  })
   const pagination: PaginationState = { pageIndex: state.pageIndex, pageSize }
 
   return {
@@ -409,13 +434,21 @@ interface RowOrder<TData> {
   readonly source: readonly TData[]
 }
 
-const moveRow = <TData extends DataGridRow>(rows: readonly TData[], row: TData, index: number): TData[] => {
+const moveRow = <TData extends DataGridRow>({
+  index,
+  row,
+  rows,
+}: {
+  readonly index: number
+  readonly row: TData
+  readonly rows: readonly TData[]
+}): TData[] => {
   const rest = rows.filter((entry) => entry !== row)
 
   return [...rest.slice(0, index), row, ...rest.slice(index)]
 }
 
-const useRowOrder = <TData extends DataGridRow>(rows: readonly TData[], pageIndex: number) => {
+const useRowOrder = <TData extends DataGridRow>({ pageIndex, rows }: { readonly pageIndex: number; readonly rows: readonly TData[] }) => {
   const [order, setOrder] = useState<RowOrder<TData>>()
   const [moving, setMoving] = useState(0)
   const [dragged, setDragged] = useState<TData>()
@@ -461,7 +494,7 @@ const useRowDrag = <TData extends DataGridRow>({
   const start = pageIndex * pageSize
   const firstRow = isServer ? 0 : start
 
-  const persist = (row: TData, position: number, offset: number): void => {
+  const persist = ({ offset, position, row }: { readonly offset: number; readonly position: number; readonly row: TData }): void => {
     announce(t("moved", { position, total }))
     order.setMoving((count) => count + 1)
     void onReorder?.({ offset, row })
@@ -484,14 +517,14 @@ const useRowDrag = <TData extends DataGridRow>({
       draggedRow.current = undefined
       order.setDragged(undefined)
       if (!isDropped) {
-        order.place(moveRow(rows, row, from + firstRow))
+        order.place(moveRow({ index: from + firstRow, row, rows }))
 
         return
       }
 
       const index = rows.indexOf(row) - firstRow
       if (index !== from) {
-        persist(row, start + index + FIRST_POSITION, index - from)
+        persist({ offset: index - from, position: start + index + FIRST_POSITION, row })
       }
     },
 
@@ -501,7 +534,7 @@ const useRowDrag = <TData extends DataGridRow>({
         return
       }
 
-      draggedRows.current = moveRow(draggedRows.current, dragged, order.rows.indexOf(row))
+      draggedRows.current = moveRow({ index: order.rows.indexOf(row), row: dragged, rows: draggedRows.current })
       order.place(draggedRows.current)
     },
 
@@ -525,33 +558,37 @@ const useRowDrag = <TData extends DataGridRow>({
 
       const target = Math.floor((position - FIRST_POSITION) / pageSize)
       order.setFocused(row.id)
-      order.place(moveRow(order.rows, row, Math.max(index, 0)))
+      order.place(moveRow({ index: Math.max(index, 0), row, rows: order.rows }))
       if (target !== pageIndex) {
         table.setPageIndex(target)
       }
 
-      persist(row, position, step)
+      persist({ offset: step, position, row })
     },
   }
 }
 
-const useDataGrid = <TData extends DataGridRow>(
-  { columns, data = NO_ROWS, id, onReorder, query, rowActions, selectable = false }: DataGridProps<TData>,
-  announce: (message: string) => void,
-  width: number,
-) => {
+const useDataGrid = <TData extends DataGridRow>({
+  announce,
+  dataGridProps: { columns, data = NO_ROWS, id, onReorder, query, rowActions, selectable = false },
+  width,
+}: {
+  readonly announce: (message: string) => void
+  readonly dataGridProps: DataGridProps<TData>
+  readonly width: number
+}) => {
   const queryClient = useQueryClient()
   const hasActions = rowActions !== undefined
   const reorderable = onReorder !== undefined
   const fixed = useMemo(() => ({ actions: hasActions, reorderable, selectable }), [hasActions, reorderable, selectable])
-  const layout = useGridLayout(id, columns, { fixed })
-  const grid = useGridState(layout.pageSize, layout.setPageSize)
-  const request = requestOf(grid.state, layout.pageSize)
-  const page = useGridPage(query, request, data)
-  const order = useRowOrder(page.rows, grid.state.pageIndex)
+  const layout = useGridLayout({ columns, fixed, id })
+  const grid = useGridState({ pageSize: layout.pageSize, setPageSize: layout.setPageSize })
+  const request = requestOf({ pageSize: layout.pageSize, queryState: grid.state })
+  const page = useGridPage({ data, query, request })
+  const order = useRowOrder({ pageIndex: grid.state.pageIndex, rows: page.rows })
   const isServer = query !== undefined
   const isStoredOrder = grid.state.sorting.length === 0 && grid.state.columnFilters.length === 0 && grid.state.globalFilter.length === 0
-  const tableColumns = useGridColumns(columns, { fixed, rowActions })
+  const tableColumns = useGridColumns({ columns, fixed, rowActions })
   const table = useTable({
     autoResetPageIndex: false,
     columnResizeMode: "onChange",
@@ -579,7 +616,7 @@ const useDataGrid = <TData extends DataGridRow>(
     state: {
       ...layout.state,
       ...grid.state,
-      columnVisibility: { ...layout.state.columnVisibility, ...narrowGridVisibility(columns, width) },
+      columnVisibility: { ...layout.state.columnVisibility, ...narrowGridVisibility({ columns, width }) },
       pagination: grid.pagination,
     },
   })
@@ -591,7 +628,7 @@ const useDataGrid = <TData extends DataGridRow>(
         return Promise.resolve(table.getPrePaginatedRowModel().rows.map((row) => row.original))
       }
 
-      return fetchEveryPage(queryClient, { collected: [], query, request: { ...request, pageIndex: 0 } })
+      return fetchEveryPage({ pagesRequest: { collected: [], query, request: { ...request, pageIndex: 0 } }, queryClient })
     },
 
     drag,
@@ -608,7 +645,7 @@ export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>)
   const { bulkActions, empty, emptyDescription, id, isCompact = false, label, search } = props
   const [announcement, setAnnouncement] = useState("")
   const [width, setWidth] = useState(0)
-  const { collectRows, drag, grid, layout, page, table } = useDataGrid(props, setAnnouncement, width)
+  const { collectRows, drag, grid, layout, page, table } = useDataGrid({ announce: setAnnouncement, dataGridProps: props, width })
   const { clear, onSearch } = grid
   const { reset, setDensity } = layout
   const isFiltered = grid.state.globalFilter.length > 0 || grid.state.columnFilters.length > 0

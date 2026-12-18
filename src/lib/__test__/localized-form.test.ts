@@ -6,18 +6,19 @@ import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
 
 import { invalidLocales, isFilled, localeOfPath, localeStatuses } from "~/src/lib/localized-form"
 
-const stateOf = (statuses: ReturnType<typeof localeStatuses>, locale: string) => statuses.find((status) => status.id === locale)?.state
+const stateOf = ({ locale, statuses }: { readonly locale: string; readonly statuses: ReturnType<typeof localeStatuses> }) =>
+  statuses.find((status) => status.id === locale)?.state
 
 describe("isFilled", () => {
   it("counts text and lists with something in them", () => {
-    expect(isFilled({ "en-US": "Title" }, "en-US")).toBe(true)
-    expect(isFilled({ "en-US": ["Ship it"] }, "en-US")).toBe(true)
+    expect(isFilled({ locale: "en-US", value: { "en-US": "Title" } })).toBe(true)
+    expect(isFilled({ locale: "en-US", value: { "en-US": ["Ship it"] } })).toBe(true)
   })
 
   it("treats blank text, blank items and a missing language as empty", () => {
-    expect(isFilled({ "en-US": "  " }, "en-US")).toBe(false)
-    expect(isFilled({ "en-US": ["", " "] }, "en-US")).toBe(false)
-    expect(isFilled({ "en-US": "Title" }, "pl-PL")).toBe(false)
+    expect(isFilled({ locale: "en-US", value: { "en-US": "  " } })).toBe(false)
+    expect(isFilled({ locale: "en-US", value: { "en-US": ["", " "] } })).toBe(false)
+    expect(isFilled({ locale: "pl-PL", value: { "en-US": "Title" } })).toBe(false)
   })
 })
 
@@ -63,25 +64,25 @@ describe("invalidLocales", () => {
 
 describe("localeStatuses", () => {
   it("rates each language against the fields the default language fills", () => {
-    const statuses = localeStatuses(
-      [
+    const statuses = localeStatuses({
+      invalid: ["fr-FR"],
+      values: [
         { "de-DE": "Titel", "en-US": "Title", "pl-PL": "Tytuł" },
         { "en-US": "Summary", "pl-PL": "Opis" },
         { "de-DE": "", "en-US": "" },
       ],
-      ["fr-FR"],
-    )
+    })
 
     expect(statuses.map((status) => status.id)).toStrictEqual(I18N.SUPPORTED_LOCALES)
-    expect(stateOf(statuses, I18N.DEFAULT_LOCALE)).toBe(LOCALE_STATE.COMPLETE)
-    expect(stateOf(statuses, "pl-PL")).toBe(LOCALE_STATE.COMPLETE)
-    expect(stateOf(statuses, "de-DE")).toBe(LOCALE_STATE.PARTIAL)
-    expect(stateOf(statuses, "ja-JP")).toBe(LOCALE_STATE.MISSING)
-    expect(stateOf(statuses, "fr-FR")).toBe(LOCALE_STATE.INVALID)
+    expect(stateOf({ locale: I18N.DEFAULT_LOCALE, statuses })).toBe(LOCALE_STATE.COMPLETE)
+    expect(stateOf({ locale: "pl-PL", statuses })).toBe(LOCALE_STATE.COMPLETE)
+    expect(stateOf({ locale: "de-DE", statuses })).toBe(LOCALE_STATE.PARTIAL)
+    expect(stateOf({ locale: "ja-JP", statuses })).toBe(LOCALE_STATE.MISSING)
+    expect(stateOf({ locale: "fr-FR", statuses })).toBe(LOCALE_STATE.INVALID)
   })
 
   it("leaves every language missing while the default language is empty", () => {
-    const statuses = localeStatuses([{ "de-DE": "Titel", "en-US": "" }], [])
+    const statuses = localeStatuses({ invalid: [], values: [{ "de-DE": "Titel", "en-US": "" }] })
 
     expect(new Set(statuses.map((status) => status.state))).toStrictEqual(new Set([LOCALE_STATE.MISSING]))
   })

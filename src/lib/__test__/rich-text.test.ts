@@ -54,6 +54,6 @@ describe("textParagraphs", () => {
 
 describe("locateParts", () => {
   it("finds repeated parts in order", () => {
-    expect(locateParts("a-a-a", ["a", "-", "a", "-", "a"]).map(({ offset }) => offset)).toStrictEqual([0, 1, 2, 3, 4])
+    expect(locateParts({ parts: ["a", "-", "a", "-", "a"], source: "a-a-a" }).map(({ offset }) => offset)).toStrictEqual([0, 1, 2, 3, 4])
   })
 })

@@ -34,7 +34,7 @@ const PHONE_LOCALES = [
 
 const PHONE_ENTRIES = APP_NAVIGATION.filter(({ to }) => to !== ROUTES.APP.SETTINGS.INDEX)
 
-const signInThroughApi = async (page: Page, email: string, baseURL: string | undefined): Promise<void> => {
+const signInThroughApi = async ({ baseURL, email, page }: { readonly baseURL: string | undefined; readonly email: string; readonly page: Page }): Promise<void> => {
   const response = await page.request.post("/api/auth/sign-in/email", {
     data: { email, password: TEST_PASSWORD },
     headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
@@ -42,12 +42,12 @@ const signInThroughApi = async (page: Page, email: string, baseURL: string | und
   expect(response.ok()).toBe(true)
 }
 
-const openWorkspace = async (appPage: BasePage, page: Page, path: string = ROUTES.APP.INDEX): Promise<void> => {
+const openWorkspace = async ({ appPage, page, path = ROUTES.APP.INDEX }: { readonly appPage: BasePage; readonly page: Page; readonly path?: string }): Promise<void> => {
   await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
 }
 
-const openPalette = async (appPage: BasePage, page: Page) => {
+const openPalette = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
   const trigger = page.getByRole("button", { exact: true, name: paletteMessages.app.title })
   await appPage.waitForHydration(trigger)
   await page.keyboard.press("ControlOrMeta+k")
@@ -62,10 +62,10 @@ test("⌘K in the workspace finds a page, a course and a settings section, and c
   page,
   readClipboard,
 }) => {
-  await signInThroughApi(page, TEST_LICENSED_ACCOUNT.email, baseURL)
-  await openWorkspace(appPage, page)
+  await signInThroughApi({ page, email: TEST_LICENSED_ACCOUNT.email, baseURL })
+  await openWorkspace({ appPage, page })
 
-  const palette = await openPalette(appPage, page)
+  const palette = await openPalette({ appPage, page })
   const search = palette.getByRole("searchbox", { name: paletteMessages.app.placeholder })
   await search.fill(authNavigationMessages.app.overview)
   await expect(palette.getByRole("group", { name: paletteMessages.groups.pages }).getByRole("menuitem")).toHaveText([
@@ -83,7 +83,7 @@ test("⌘K in the workspace finds a page, a course and a settings section, and c
   await expect(page).toHaveURL(`${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.SECURITY}`)
   await appPage.waitForAppReady()
 
-  const reopened = await openPalette(appPage, page)
+  const reopened = await openPalette({ appPage, page })
   await reopened.getByRole("searchbox", { name: paletteMessages.app.placeholder }).fill(licenseKeyCommandMessages.copyKey)
   await reopened.getByRole("menuitem", { name: new RegExp(`^${licenseKeyCommandMessages.copyKey}`, "u") }).click()
   await expect(page.getByText(licenseKeyCommandMessages.keyCopied)).toBeVisible()
@@ -96,8 +96,8 @@ test("? lists the keyboard shortcuts in the workspace and in the console, and th
   baseURL,
   page,
 }) => {
-  await signInThroughApi(page, customer.email, baseURL)
-  await openWorkspace(appPage, page)
+  await signInThroughApi({ page, email: customer.email, baseURL })
+  await openWorkspace({ appPage, page })
   await appPage.waitForHydration(page.getByRole("button", { exact: true, name: paletteMessages.app.title }))
 
   await page.keyboard.press("?")
@@ -128,8 +128,8 @@ test.describe("on a 360 px phone", () => {
       baseURL,
       page,
     }) => {
-      await signInThroughApi(page, customer.email, baseURL)
-      await openWorkspace(appPage, page, localizePathname({ locale, pathname: ROUTES.APP.INDEX }))
+      await signInThroughApi({ page, email: customer.email, baseURL })
+      await openWorkspace({ appPage, page, path: localizePathname({ locale, pathname: ROUTES.APP.INDEX }) })
 
       const bar = page.getByRole("navigation", { exact: true, name: sections })
       const links = bar.getByRole("link")
@@ -153,17 +153,17 @@ test.describe("on a 360 px phone", () => {
   }
 
   test("the palette fits the window and cuts a long course summary short", async ({ appPage, baseURL, page }) => {
-    await signInThroughApi(page, TEST_LICENSED_ACCOUNT.email, baseURL)
-    await openWorkspace(appPage, page)
+    await signInThroughApi({ page, email: TEST_LICENSED_ACCOUNT.email, baseURL })
+    await openWorkspace({ appPage, page })
 
-    const palette = await openPalette(appPage, page)
+    const palette = await openPalette({ appPage, page })
     await expect(palette.getByRole("group", { name: courseCommandsMessages.courses })).toBeVisible()
     expect(await sidewaysOverflow(page)).toStrictEqual([])
   })
 
   test("the bar works before the workspace's scripts run", async ({ baseURL, pageWithoutJavaScript }) => {
     await pageWithoutJavaScript.setViewportSize(SMALL_PHONE_VIEWPORT)
-    await signInThroughApi(pageWithoutJavaScript, customer.email, baseURL)
+    await signInThroughApi({ page: pageWithoutJavaScript, email: customer.email, baseURL })
     await pageWithoutJavaScript.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     const bar = pageWithoutJavaScript.getByRole("navigation", { exact: true, name: enSidebarMessages.navigation.sections })

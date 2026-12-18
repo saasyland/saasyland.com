@@ -28,27 +28,30 @@ beforeEach(async () => {
   await db.delete(order)
   await db.delete(user)
   await db.insert(user).values(ORDER_USERS)
-  await insertEach(order, [
-    ...ORDERS,
-    orderRow({
-      description: "Core (old name)",
-      id: "ord_old_name",
-      placedAt: new Date("2025-01-01T00:00:00.000Z"),
-      productId: CORE_PRODUCT_ID,
-    }),
-    orderRow({ description: "Custom invoice", id: "ord_without_product", productId: null }),
-    orderRow({
-      billingCountry: "ZZ",
-      description: "Core",
-      discountAmount: 500,
-      discountCode: "SPRING",
-      discountId: LAUNCH_DISCOUNT.id,
-      discountName: "Launch week",
-      id: "ord_renamed_code",
-      placedAt: new Date("2026-11-20T00:00:00.000Z"),
-      productId: CORE_PRODUCT_ID,
-    }),
-  ])
+  await insertEach({
+    rows: [
+      ...ORDERS,
+      orderRow({
+        description: "Core (old name)",
+        id: "ord_old_name",
+        placedAt: new Date("2025-01-01T00:00:00.000Z"),
+        productId: CORE_PRODUCT_ID,
+      }),
+      orderRow({ description: "Custom invoice", id: "ord_without_product", productId: null }),
+      orderRow({
+        billingCountry: "ZZ",
+        description: "Core",
+        discountAmount: 500,
+        discountCode: "SPRING",
+        discountId: LAUNCH_DISCOUNT.id,
+        discountName: "Launch week",
+        id: "ord_renamed_code",
+        placedAt: new Date("2026-11-20T00:00:00.000Z"),
+        productId: CORE_PRODUCT_ID,
+      }),
+    ],
+    table: order,
+  })
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
 })
 

@@ -23,7 +23,7 @@ const seeds: readonly TestSeed[] = await Promise.all([
 const statements = seeds.flatMap((seed) => seed.statements)
 const objects = seeds.flatMap((seed) => seed.objects)
 
-const { dispose, env } = await localPlatform(ENVIRONMENT.TEST)
+const { dispose, env } = await localPlatform({ mode: ENVIRONMENT.TEST })
 try {
   await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)))
   await Promise.all(

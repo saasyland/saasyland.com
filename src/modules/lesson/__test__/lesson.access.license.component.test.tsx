@@ -55,16 +55,18 @@ const Names = (): JSX.Element => {
   )
 }
 
-const renderIn = (locale: SupportedLocale, ui: ReactElement) => {
+const renderIn = ({ locale, ui }: { readonly locale: SupportedLocale; readonly ui: ReactElement }) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(catalogueQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey, CATALOGUE)
 
-  return renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <Suspense>{ui}</Suspense>
-    </IntlProvider>,
-    { queryClient },
-  )
+  return renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <Suspense>{ui}</Suspense>
+      </IntlProvider>
+    ),
+  })
 }
 
 afterEach(cleanup)
@@ -74,7 +76,7 @@ describe("the licence's names in the course copy", () => {
     ["en-US", "Courses included with Complete and Agency"],
     ["pl-PL", "Kursy w pakietach Komplet i Agencja"],
   ] as const)("names the tiers that include the courses in %s", (locale, name) => {
-    renderIn(locale, <CourseUnlocks />)
+    renderIn({ locale, ui: <CourseUnlocks /> })
 
     expect(screen.getByRole("region", { name })).toBeVisible()
   })
@@ -83,7 +85,7 @@ describe("the licence's names in the course copy", () => {
     ["en-US", "Complete and Agency licences", "Complete"],
     ["pl-PL", "Licencje Komplet i Agencja", "Komplet"],
   ] as const)("names the licences that hold access and the tier on offer in %s", (locale, holders, offer) => {
-    renderIn(locale, <Names />)
+    renderIn({ locale, ui: <Names /> })
 
     expect(screen.getByText(holders)).toBeVisible()
     expect(screen.getByText(offer, { exact: true })).toBeVisible()
@@ -93,7 +95,7 @@ describe("the licence's names in the course copy", () => {
     ["en-US", "This lesson comes with Complete", "Get Complete"],
     ["pl-PL", "Ta lekcja jest w pakiecie Komplet", "Wybierz pakiet Komplet"],
   ] as const)("offers Complete on a locked paid lesson in %s", (locale, title, cta) => {
-    renderIn(locale, <LockedLesson access={LESSON_ACCESS.PAID} mustConfirmEmail={false} signedIn />)
+    renderIn({ locale, ui: <LockedLesson access={LESSON_ACCESS.PAID} mustConfirmEmail={false} signedIn /> })
 
     expect(screen.getByRole("heading", { name: title })).toBeVisible()
     expect(screen.getByRole("link", { name: cta })).toHaveAttribute(

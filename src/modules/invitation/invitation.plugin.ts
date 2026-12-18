@@ -33,7 +33,7 @@ export const invitationPlugin = () =>
           const [pending] = await db
             .select({ email: invitation.email, role: invitation.role })
             .from(invitation)
-            .where(openInvitation(tokenHash, new Date()))
+            .where(openInvitation({ now: new Date(), tokenHash }))
           if (pending === undefined) {
             throw APIError.from("NOT_FOUND", INVITATION_NOT_OPEN)
           }
@@ -58,7 +58,7 @@ export const invitationPlugin = () =>
           const claimed = await db
             .update(invitation)
             .set({ acceptedAt, acceptedBy: created.id })
-            .where(openInvitation(tokenHash, acceptedAt))
+            .where(openInvitation({ now: acceptedAt, tokenHash }))
             .returning({ id: invitation.id })
           if (claimed.length === 0) {
             await ctx.context.internalAdapter.deleteUser(created.id)

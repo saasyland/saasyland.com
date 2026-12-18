@@ -18,7 +18,13 @@ export const siteIconFiles = (render: IconRenderer): Map<string, DrawFile> =>
     [WEB_MANIFEST.PATH, () => Promise.resolve(WEB_MANIFEST_CONTENT)],
   ])
 
-export const writeSiteFiles = async (directory: string, files: ReadonlyMap<string, DrawFile>): Promise<void> => {
+export const writeSiteFiles = async ({
+  directory,
+  files,
+}: {
+  readonly directory: string
+  readonly files: ReadonlyMap<string, DrawFile>
+}): Promise<void> => {
   await Promise.all(
     [...files].map(async ([path, draw]) => {
       const target = join(directory, path)

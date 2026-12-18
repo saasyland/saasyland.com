@@ -76,29 +76,45 @@ const renderProducts = () => {
   queryClient.setQueryData(polarProductsQuery.queryKey, { products: PRODUCTS, read: POLAR_READ.AVAILABLE })
   queryClient.setQueryData(productSalesQuery.queryKey, { products: [] })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdminPage(ProductsRoute.options.component, { path: "/admin/products", queryClient })
+  renderAdminPage({ Page: ProductsRoute.options.component, path: "/admin/products", queryClient })
 
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
-const openMenu = async (user: User, product: string): Promise<HTMLElement> => {
-  await user.click(screen.getByRole("button", { name: formattedText(actions.menu, { product }) }))
+const openMenu = async ({ product, user }: { readonly product: string; readonly user: User }): Promise<HTMLElement> => {
+  await user.click(screen.getByRole("button", { name: formattedText({ message: actions.menu, values: { product } }) }))
 
   return screen.findByRole("menu")
 }
 
-const openEditor = async (user: User, product: string): Promise<HTMLElement> => {
-  await user.click(within(await openMenu(user, product)).getByRole("menuitem", { name: actions.edit }))
+const openEditor = async ({ product, user }: { readonly product: string; readonly user: User }): Promise<HTMLElement> => {
+  await user.click(within(await openMenu({ product, user })).getByRole("menuitem", { name: actions.edit }))
 
-  return screen.findByRole("dialog", { name: formattedText(form.editTitle, { product }) })
+  return screen.findByRole("dialog", { name: formattedText({ message: form.editTitle, values: { product } }) })
 }
 
-const replaceText = async (user: User, field: HTMLElement, text: string): Promise<void> => {
+const replaceText = async ({
+  field,
+  text,
+  user,
+}: {
+  readonly field: HTMLElement
+  readonly text: string
+  readonly user: User
+}): Promise<void> => {
   await user.clear(field)
-  await fill(user, field, text)
+  await fill({ field, text, user })
 }
 
-const chooseStatus = async (user: User, dialog: HTMLElement, status: string): Promise<void> => {
+const chooseStatus = async ({
+  dialog,
+  status,
+  user,
+}: {
+  readonly dialog: HTMLElement
+  readonly status: string
+  readonly user: User
+}): Promise<void> => {
   await user.click(within(dialog).getByRole("button", { name: new RegExp(form.status, "u") }))
   await user.click(await screen.findByRole("option", { name: status }))
 }
@@ -122,14 +138,14 @@ describe("creating a product", () => {
     await user.click(screen.getByRole("button", { name: actions.new }))
     const dialog = await screen.findByRole("dialog", { name: form.createTitle })
     expect(within(dialog).getByText(form.createDescription)).toBeVisible()
-    await fill(user, within(dialog).getByLabelText(form.name), "Course add-on")
-    await fill(user, within(dialog).getByLabelText(form.description), "Lifetime access to one course")
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Course add-on", user })
+    await fill({ field: within(dialog).getByLabelText(form.description), text: "Lifetime access to one course", user })
     await user.type(within(dialog).getByLabelText(form.price), "19.50")
-    await chooseStatus(user, dialog, statusLabels.private)
+    await chooseStatus({ dialog, status: statusLabels.private, user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(form.created, { product: "Course add-on" }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: form.created, values: { product: "Course add-on" } }))
     })
     expect(mutations.create).toHaveBeenCalledExactlyOnceWith(
       {
@@ -151,13 +167,13 @@ describe("creating a product", () => {
 
     await user.click(screen.getByRole("button", { name: actions.new }))
     const dialog = await screen.findByRole("dialog", { name: form.createTitle })
-    await fill(user, within(dialog).getByLabelText(form.name), "Ad")
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Ad", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
-    expect(await within(dialog).findByText(matchableText(form.validations.nameTooShort, { min: 3 }))).toBeVisible()
+    expect(await within(dialog).findByText(matchableText({ message: form.validations.nameTooShort, values: { min: 3 } }))).toBeVisible()
     expect(within(dialog).getByText(form.validations.descriptionRequired)).toBeVisible()
-    expect(within(dialog).getByText(formattedText(form.validations.priceTooLow, { min: "$0.50" }))).toBeVisible()
-    expect(within(dialog).getByText(formattedText(form.priceHint, { currency: "USD" }))).toBeVisible()
+    expect(within(dialog).getByText(formattedText({ message: form.validations.priceTooLow, values: { min: "$0.50" } }))).toBeVisible()
+    expect(within(dialog).getByText(formattedText({ message: form.priceHint, values: { currency: "USD" } }))).toBeVisible()
     expect(mutations.create).not.toHaveBeenCalled()
 
     await user.click(within(dialog).getByRole("button", { name: form.cancel }))
@@ -173,18 +189,20 @@ describe("editing a product", () => {
   it("saves a product's name, description and status in Polar from its menu", async () => {
     const { invalidateQueries, user } = renderProducts()
 
-    const dialog = await openEditor(user, PLAN.name)
+    const dialog = await openEditor({ product: PLAN.name, user })
     expect(within(dialog).getByText(form.editDescription)).toBeVisible()
     expect(within(dialog).getByLabelText(form.name)).toHaveValue(PLAN.name)
     expect(within(dialog).getByLabelText(form.description)).toHaveValue("")
     expect(within(dialog).queryByLabelText(form.price)).toBeNull()
-    await replaceText(user, within(dialog).getByLabelText(form.name), "Team plan, renamed")
-    await fill(user, within(dialog).getByLabelText(form.description), "Monthly access for the whole team")
-    await chooseStatus(user, dialog, statusLabels.draft)
+    await replaceText({ field: within(dialog).getByLabelText(form.name), text: "Team plan, renamed", user })
+    await fill({ field: within(dialog).getByLabelText(form.description), text: "Monthly access for the whole team", user })
+    await chooseStatus({ dialog, status: statusLabels.draft, user })
     await user.click(within(dialog).getByRole("button", { name: form.save }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(form.saved, { product: "Team plan, renamed" }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        formattedText({ message: form.saved, values: { product: "Team plan, renamed" } }),
+      )
     })
     expect(mutations.update).toHaveBeenCalledExactlyOnceWith(
       {
@@ -202,12 +220,12 @@ describe("editing a product", () => {
     const { user } = renderProducts()
 
     expect(
-      within(await openMenu(user, CORE.name))
+      within(await openMenu({ product: CORE.name, user }))
         .getAllByRole("menuitem")
         .map((item) => item.textContent),
     ).toStrictEqual([actions.edit])
     await user.keyboard("{Escape}")
-    const dialog = await openEditor(user, CORE.name)
+    const dialog = await openEditor({ product: CORE.name, user })
     expect(within(dialog).getByRole("button", { name: new RegExp(form.status, "u") })).toBeDisabled()
     expect(within(dialog).getByText(form.statusLocked)).toBeVisible()
     expect(within(dialog).getByLabelText(form.description)).toHaveValue(CORE.description)
@@ -225,15 +243,15 @@ describe("editing a product", () => {
     mutations.update.mockRejectedValueOnce(new AppError(ERROR_CODES.NOT_FOUND))
     const { user } = renderProducts()
 
-    const dialog = await openEditor(user, PLAN.name)
-    await fill(user, within(dialog).getByLabelText(form.description), "Monthly access for the whole team")
+    const dialog = await openEditor({ product: PLAN.name, user })
+    await fill({ field: within(dialog).getByLabelText(form.description), text: "Monthly access for the whole team", user })
     await user.click(within(dialog).getByRole("button", { name: form.save }))
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.NOT_FOUND)
     })
     expect(toast.success).not.toHaveBeenCalled()
-    expect(screen.getByRole("dialog", { name: formattedText(form.editTitle, { product: PLAN.name }) })).toBeVisible()
+    expect(screen.getByRole("dialog", { name: formattedText({ message: form.editTitle, values: { product: PLAN.name } }) })).toBeVisible()
   })
 })
 
@@ -241,18 +259,22 @@ describe("archiving a product", () => {
   it("archives a product after confirmation, and keeps it when the confirmation is cancelled", async () => {
     const { invalidateQueries, user } = renderProducts()
 
-    await user.click(within(await openMenu(user, PLAN.name)).getByRole("menuitem", { name: actions.archive }))
+    await user.click(within(await openMenu({ product: PLAN.name, user })).getByRole("menuitem", { name: actions.archive }))
     const cancelled = await screen.findByRole("alertdialog")
-    expect(within(cancelled).getByRole("heading", { name: formattedText(archive.archive.title, { product: PLAN.name }) })).toBeVisible()
+    expect(
+      within(cancelled).getByRole("heading", { name: formattedText({ message: archive.archive.title, values: { product: PLAN.name } }) }),
+    ).toBeVisible()
     expect(within(cancelled).getByText(archive.archive.body)).toBeVisible()
     await user.click(within(cancelled).getByRole("button", { name: archive.cancel }))
     expect(mutations.archive).not.toHaveBeenCalled()
 
-    await user.click(within(await openMenu(user, PLAN.name)).getByRole("menuitem", { name: actions.archive }))
+    await user.click(within(await openMenu({ product: PLAN.name, user })).getByRole("menuitem", { name: actions.archive }))
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: archive.archive.confirm }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(archive.archive.success, { product: PLAN.name }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        formattedText({ message: archive.archive.success, values: { product: PLAN.name } }),
+      )
     })
     expect(mutations.archive).toHaveBeenCalledExactlyOnceWith({ archived: true, productId: PLAN.id }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_PRODUCTS_QUERY_KEY })
@@ -261,13 +283,17 @@ describe("archiving a product", () => {
   it("restores an archived product after confirmation", async () => {
     const { user } = renderProducts()
 
-    await user.click(within(await openMenu(user, RETIRED.name)).getByRole("menuitem", { name: actions.restore }))
+    await user.click(within(await openMenu({ product: RETIRED.name, user })).getByRole("menuitem", { name: actions.restore }))
     const confirm = await screen.findByRole("alertdialog")
-    expect(within(confirm).getByRole("heading", { name: formattedText(archive.restore.title, { product: RETIRED.name }) })).toBeVisible()
+    expect(
+      within(confirm).getByRole("heading", { name: formattedText({ message: archive.restore.title, values: { product: RETIRED.name } }) }),
+    ).toBeVisible()
     await user.click(within(confirm).getByRole("button", { name: archive.restore.confirm }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(archive.restore.success, { product: RETIRED.name }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(
+        formattedText({ message: archive.restore.success, values: { product: RETIRED.name } }),
+      )
     })
     expect(mutations.archive).toHaveBeenCalledExactlyOnceWith({ archived: false, productId: RETIRED.id }, expect.anything())
   })
@@ -276,7 +302,7 @@ describe("archiving a product", () => {
     mutations.archive.mockRejectedValueOnce(new AppError(ERROR_CODES.FORBIDDEN))
     const { user } = renderProducts()
 
-    await user.click(within(await openMenu(user, PLAN.name)).getByRole("menuitem", { name: actions.archive }))
+    await user.click(within(await openMenu({ product: PLAN.name, user })).getByRole("menuitem", { name: actions.archive }))
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: archive.archive.confirm }))
 
     await waitFor(() => {

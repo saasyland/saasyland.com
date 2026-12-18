@@ -5,7 +5,13 @@ export interface DebouncedCallback<TValue> {
   readonly schedule: (value: TValue) => void
 }
 
-export const useDebouncedCallback = <TValue>(callback: (value: TValue) => void, delay: number): DebouncedCallback<TValue> => {
+export const useDebouncedCallback = <TValue>({
+  callback,
+  delay,
+}: {
+  readonly callback: (value: TValue) => void
+  readonly delay: number
+}): DebouncedCallback<TValue> => {
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(

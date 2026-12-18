@@ -36,7 +36,15 @@ const COURSE_ID = "course"
 const UPDATED_AT = new Date("2026-11-01T12:00:00Z")
 const RECORDING = new File(["take"], "take.mp4", { type: "video/mp4" })
 
-const lesson = (id: string, chapterId: string, position: number): Course["editorLesson"] => ({
+const lesson = ({
+  chapterId,
+  id,
+  position,
+}: {
+  readonly chapterId: string
+  readonly id: string
+  readonly position: number
+}): Course["editorLesson"] => ({
   access: LESSON_ACCESS.PAID,
   attachments: [],
   chapterId,
@@ -56,12 +64,21 @@ const EDITOR: Course["editor"] = {
   chapters: [
     {
       id: "foundations",
-      lessons: [lesson("boundaries", "foundations", 1), lesson("sessions", "foundations", 2)],
+      lessons: [
+        lesson({ chapterId: "foundations", id: "boundaries", position: 1 }),
+        lesson({ chapterId: "foundations", id: "sessions", position: 2 }),
+      ],
       position: 1,
       summary: {},
       title: { "en-US": "Foundations" },
     },
-    { id: "product", lessons: [lesson("billing", "product", 1)], position: 2, summary: {}, title: { "en-US": "Product" } },
+    {
+      id: "product",
+      lessons: [lesson({ chapterId: "product", id: "billing", position: 1 })],
+      position: 2,
+      summary: {},
+      title: { "en-US": "Product" },
+    },
   ],
   course: {
     cover: null,
@@ -91,7 +108,7 @@ const renderCurriculum = () => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(courseEditorQuery({ courseId: COURSE_ID }).queryKey, EDITOR)
   vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdmin(<Harness />, { path: `/admin/courses/${COURSE_ID}`, queryClient })
+  renderAdmin({ path: `/admin/courses/${COURSE_ID}`, queryClient, ui: <Harness /> })
 
   return { queryClient, user: userEvent.setup({ delay: null }) }
 }
@@ -102,10 +119,17 @@ const rowTitles = (): string[] =>
     .map((row) => row.querySelector("h3, p")?.textContent ?? "")
     .filter((title) => title.length > 0)
 
-const dragWithKeyboard = async (
-  user: ReturnType<typeof userEvent.setup>,
-  { name, start, steps }: { readonly name: string; readonly start: string; readonly steps: readonly (readonly [string, string])[] },
-): Promise<void> => {
+const dragWithKeyboard = async ({
+  name,
+  start,
+  steps,
+  user,
+}: {
+  readonly name: string
+  readonly start: string
+  readonly steps: readonly (readonly [string, string])[]
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   const row = screen.getByRole("row", { name })
   act(() => {
     row.focus()
@@ -146,10 +170,11 @@ describe("curriculum order", () => {
   it("moves a lesson into another chapter with the keyboard and saves the whole order", async () => {
     const { user } = renderCurriculum()
 
-    await dragWithKeyboard(user, {
+    await dragWithKeyboard({
       name: "Sessions",
       start: "Insert between Sessions and Product",
       steps: [["{ArrowDown}", "Insert between Product and Billing"]],
+      user,
     })
 
     await waitFor(() => {
@@ -171,13 +196,14 @@ describe("curriculum order", () => {
     reorder.mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT))
     const { user } = renderCurriculum()
 
-    await dragWithKeyboard(user, {
+    await dragWithKeyboard({
       name: "Product",
       start: "Insert after Billing",
       steps: [
         ["{ArrowUp}", "Insert between Sessions and Product"],
         ["{ArrowUp}", "Insert before Foundations"],
       ],
+      user,
     })
 
     await waitFor(() => {
@@ -203,7 +229,7 @@ describe("curriculum drop in place", () => {
   it("saves nothing when a row is dropped where it already was", async () => {
     const { user } = renderCurriculum()
 
-    await dragWithKeyboard(user, { name: "Sessions", start: "Insert between Sessions and Product", steps: [] })
+    await dragWithKeyboard({ name: "Sessions", start: "Insert between Sessions and Product", steps: [], user })
 
     await waitFor(() => {
       expect(screen.getByRole("row", { name: "Sessions" })).not.toHaveAttribute("data-dragging")

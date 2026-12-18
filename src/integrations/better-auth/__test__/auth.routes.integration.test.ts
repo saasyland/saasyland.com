@@ -47,7 +47,10 @@ const trackedQueryClient = (): QueryClient => {
   return queryClient
 }
 const routeContext = (queryClient = trackedQueryClient()) => ({ context: { queryClient } })
-const protectedPageContext = (publicHref = "/app", cause: AnyRouteMatch["cause"] = "enter") => ({
+const protectedPageContext = ({
+  cause = "enter",
+  publicHref = "/app",
+}: { readonly cause?: AnyRouteMatch["cause"]; readonly publicHref?: string } = {}) => ({
   ...routeContext(),
   cause,
   location: { publicHref },
@@ -94,7 +97,7 @@ describe("route authorization and locale handling", () => {
     "sends a %s without two-factor authentication to the two-factor step, keeping the page they opened",
     async (role) => {
       getSession.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
-      await expect(requireAdmin(protectedPageContext(ROUTES.ADMIN.USERS.ALL))).rejects.toHaveProperty(
+      await expect(requireAdmin(protectedPageContext({ publicHref: ROUTES.ADMIN.USERS.ALL }))).rejects.toHaveProperty(
         "options",
         expect.objectContaining({ replace: true, search: { redirect: ROUTES.ADMIN.USERS.ALL }, to: ROUTES.AUTH.TWO_FACTOR_SETUP }),
       )
@@ -137,7 +140,7 @@ describe("route authorization and locale handling", () => {
     expect(getSession).toHaveBeenCalledTimes(2)
   })
   it("tells a visitor moving within the workspace that the session ended after another check already emptied the cached session", async () => {
-    const context = protectedPageContext("/app/settings", "stay")
+    const context = protectedPageContext({ cause: "stay", publicHref: "/app/settings" })
     context.context.queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
     await expect(requireSignedIn(context)).rejects.toHaveProperty(
       "options",
@@ -343,7 +346,7 @@ describe("cached data when the visitor changes", () => {
 describe("return path through authentication", () => {
   it("sends a signed-out visitor to sign-in with the page they asked for as the return path", async () => {
     signedOut()
-    await expect(requireSignedIn(protectedPageContext("/pl-PL/app/settings"))).rejects.toHaveProperty(
+    await expect(requireSignedIn(protectedPageContext({ publicHref: "/pl-PL/app/settings" }))).rejects.toHaveProperty(
       "options",
       expect.objectContaining({ search: { redirect: "/pl-PL/app/settings" }, to: "/auth/sign-in" }),
     )
@@ -374,14 +377,20 @@ describe("return path through authentication", () => {
 const guardedRouter = () => ({ invalidate: vi.fn<() => Promise<void>>().mockResolvedValue(undefined), isServer: false })
 
 const signedInContext = async (role: Role) => {
-  const context = protectedPageContext("/admin/courses")
+  const context = protectedPageContext({ publicHref: "/admin/courses" })
   session(role)
   await requireSignedIn(context)
 
   return context
 }
 
-const watchRevalidation = (queryClient: QueryClient, router: ReturnType<typeof guardedRouter>): void => {
+const watchRevalidation = ({
+  queryClient,
+  router,
+}: {
+  readonly queryClient: QueryClient
+  readonly router: ReturnType<typeof guardedRouter>
+}): void => {
   queryClient.getQueryCache().subscribe(() => {
     rerouteRevalidatedSession({ queryClient, router })
   })
@@ -391,7 +400,7 @@ describe("the background check of a stale cached session", () => {
   it("runs the guards again when it finds that the session ended, and they send the visitor to sign in with the expired notice", async () => {
     const context = await signedInContext(ROLE_CODES.CUSTOMER)
     const watched = guardedRouter()
-    watchRevalidation(context.context.queryClient, watched)
+    watchRevalidation({ queryClient: context.context.queryClient, router: watched })
     signedOut()
     outliveTheCachedSession()
     await requireSignedIn(context)
@@ -408,7 +417,7 @@ describe("the background check of a stale cached session", () => {
     const { queryClient } = context.context
     queryClient.setQueryData(SESSION_QUERY_KEYS.ACTIVE, [{ id: "previous-session" }])
     const watched = guardedRouter()
-    watchRevalidation(queryClient, watched)
+    watchRevalidation({ queryClient, router: watched })
     const nextSession = anotherAccount()
     getSession.mockResolvedValue(nextSession)
     outliveTheCachedSession()
@@ -422,7 +431,7 @@ describe("the background check of a stale cached session", () => {
   it("leaves the page alone when it finds the same session, or when its request fails", async () => {
     const context = await signedInContext(ROLE_CODES.CUSTOMER)
     const watched = guardedRouter()
-    watchRevalidation(context.context.queryClient, watched)
+    watchRevalidation({ queryClient: context.context.queryClient, router: watched })
     outliveTheCachedSession()
     await requireSignedIn(context)
     await vi.waitFor(() => {
@@ -446,7 +455,7 @@ describe("the background check of a stale cached session", () => {
   it("does nothing on the server, where every request starts without a cached session", async () => {
     const context = await signedInContext(ROLE_CODES.CUSTOMER)
     const server = { ...guardedRouter(), isServer: true }
-    watchRevalidation(context.context.queryClient, server)
+    watchRevalidation({ queryClient: context.context.queryClient, router: server })
     signedOut()
     outliveTheCachedSession()
     await requireSignedIn(context)
@@ -568,40 +577,39 @@ describe("admin page permissions", () => {
     ).toHaveProperty("options.to", "/admin")
   })
   it("opens a page that names no statement to every role, and one that names a statement only to the roles that hold it", () => {
-    expect(opensPage(undefined, {})).toBe(true)
-    expect(opensPage(ROLE_CODES.EDITOR, { permission: { admin: ["access"] } })).toBe(true)
-    expect(opensPage(ROLE_CODES.EDITOR, { permission: { user: ["list"] } })).toBe(false)
+    expect(opensPage({ pagePermission: {}, role: undefined })).toBe(true)
+    expect(opensPage({ pagePermission: { permission: { admin: ["access"] } }, role: ROLE_CODES.EDITOR })).toBe(true)
+    expect(opensPage({ pagePermission: { permission: { user: ["list"] } }, role: ROLE_CODES.EDITOR })).toBe(false)
   })
 })
 
 describe("the staff two-factor step", () => {
   it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("opens the two-factor step for a %s without two-factor authentication", async (role) => {
     getSession.mockResolvedValue(createAuthSessionFixture({ role, twoFactorEnabled: false }))
-    await expect(requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: {} })).resolves.toHaveProperty(
-      "session.user.role",
-      role,
-    )
+    await expect(
+      requireStaffTwoFactorSetup({ ...protectedPageContext({ publicHref: ROUTES.AUTH.TWO_FACTOR_SETUP }), search: {} }),
+    ).resolves.toHaveProperty("session.user.role", role)
   })
   it("sends staff who already have two-factor authentication from the two-factor step to the console or the page they opened", async () => {
     session(ROLE_CODES.EDITOR)
-    await expect(requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: {} })).rejects.toHaveProperty(
-      "options.to",
-      ROUTES.ADMIN.INDEX,
-    )
     await expect(
-      requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: { redirect: ROUTES.ADMIN.USERS.ALL } }),
+      requireStaffTwoFactorSetup({ ...protectedPageContext({ publicHref: ROUTES.AUTH.TWO_FACTOR_SETUP }), search: {} }),
+    ).rejects.toHaveProperty("options.to", ROUTES.ADMIN.INDEX)
+    await expect(
+      requireStaffTwoFactorSetup({
+        ...protectedPageContext({ publicHref: ROUTES.AUTH.TWO_FACTOR_SETUP }),
+        search: { redirect: ROUTES.ADMIN.USERS.ALL },
+      }),
     ).rejects.toHaveProperty("options.href", ROUTES.ADMIN.USERS.ALL)
   })
   it("sends a customer from the two-factor step to their workspace and a signed-out visitor to sign in", async () => {
     session(ROLE_CODES.CUSTOMER)
-    await expect(requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: {} })).rejects.toHaveProperty(
-      "options.to",
-      ROUTES.APP.INDEX,
-    )
+    await expect(
+      requireStaffTwoFactorSetup({ ...protectedPageContext({ publicHref: ROUTES.AUTH.TWO_FACTOR_SETUP }), search: {} }),
+    ).rejects.toHaveProperty("options.to", ROUTES.APP.INDEX)
     signedOut()
-    await expect(requireStaffTwoFactorSetup({ ...protectedPageContext(ROUTES.AUTH.TWO_FACTOR_SETUP), search: {} })).rejects.toHaveProperty(
-      "options.to",
-      ROUTES.AUTH.SIGN_IN,
-    )
+    await expect(
+      requireStaffTwoFactorSetup({ ...protectedPageContext({ publicHref: ROUTES.AUTH.TWO_FACTOR_SETUP }), search: {} }),
+    ).rejects.toHaveProperty("options.to", ROUTES.AUTH.SIGN_IN)
   })
 })

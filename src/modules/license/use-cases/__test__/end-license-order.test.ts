@@ -30,11 +30,12 @@ const NOTICES = {
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-const idempotencyKey = (purpose: string, orderId: string): string => `${purpose}/${createHash("sha256").update(orderId).digest("hex")}`
+const idempotencyKey = ({ orderId, purpose }: { readonly orderId: string; readonly purpose: string }): string =>
+  `${purpose}/${createHash("sha256").update(orderId).digest("hex")}`
 
 const holdCompleteUpgrade = async () => {
   const order = createPolarOrder({ externalCustomerId: BUYER.id, productId: env.POLAR_PRODUCT_ID_CORE })
-  const grant = grantPolarLicenseKey(order, env.POLAR_PRODUCT_ID_COMPLETE)
+  const grant = grantPolarLicenseKey({ order, productId: env.POLAR_PRODUCT_ID_COMPLETE })
   await db.insert(license).values({
     id: crypto.randomUUID(),
     polarCustomerId: order.customer_id,
@@ -43,10 +44,11 @@ const holdCompleteUpgrade = async () => {
     tier: LICENSE_TIER.COMPLETE,
     userId: BUYER.id,
   })
-  const upgrade = createPolarOrder(
-    { externalCustomerId: BUYER.id, productId: env.POLAR_PRODUCT_ID_COMPLETE },
-    { metadata: upgradeMetadata({ order: order.id, tier: LICENSE_TIER.CORE }) },
-  )
+  const upgrade = createPolarOrder({
+    externalCustomerId: BUYER.id,
+    overrides: { metadata: upgradeMetadata({ order: order.id, tier: LICENSE_TIER.CORE }) },
+    productId: env.POLAR_PRODUCT_ID_COMPLETE,
+  })
 
   return { grant, order, upgrade }
 }
@@ -68,7 +70,7 @@ it.each(REVOKED_LICENSE_STATUSES)("marks the licence bought with the order %s, r
   expect(await getLicense(BUYER.id)).toMatchObject({ polarOrderId: order.id, status })
   expect(await revokedOrders()).toStrictEqual([{ polarOrderId: order.id }])
   expect(getSentEmails(BUYER.email).map(({ idempotencyKey: key }) => key)).toStrictEqual([
-    idempotencyKey(NOTICES[status].purpose, order.id),
+    idempotencyKey({ orderId: order.id, purpose: NOTICES[status].purpose }),
   ])
 })
 
@@ -83,7 +85,7 @@ it.each(REVOKED_LICENSE_STATUSES)(
     expect(polarLicenseKeyOf(grant).limit_activations).toBe(LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE])
     expect(await revokedOrders()).toStrictEqual([{ polarOrderId: upgrade.id }])
     expect(getSentEmails(BUYER.email).map(({ idempotencyKey: key }) => key)).toStrictEqual([
-      idempotencyKey(NOTICES[status].upgrade, upgrade.id),
+      idempotencyKey({ orderId: upgrade.id, purpose: NOTICES[status].upgrade }),
     ])
   },
 )

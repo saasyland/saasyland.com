@@ -32,8 +32,8 @@ describe("changelog pages", () => {
   })
 
   it("gives each page its days, newest first, and finds the page that holds a day", () => {
-    expect(changelogPageDays(DAYS, CHANGELOG_FIRST_PAGE)).toStrictEqual(DAYS.slice(0, CHANGELOG_DAYS_PER_PAGE))
-    expect(changelogPageDays(DAYS, SECOND_PAGE + 1)).toStrictEqual([DAYS.length - 1])
+    expect(changelogPageDays({ days: DAYS, page: CHANGELOG_FIRST_PAGE })).toStrictEqual(DAYS.slice(0, CHANGELOG_DAYS_PER_PAGE))
+    expect(changelogPageDays({ days: DAYS, page: SECOND_PAGE + 1 })).toStrictEqual([DAYS.length - 1])
     expect(changelogPageOf(0)).toBe(CHANGELOG_FIRST_PAGE)
     expect(changelogPageOf(CHANGELOG_DAYS_PER_PAGE - 1)).toBe(CHANGELOG_FIRST_PAGE)
     expect(changelogPageOf(CHANGELOG_DAYS_PER_PAGE)).toBe(SECOND_PAGE)
@@ -51,7 +51,7 @@ describe("changelog pages", () => {
     const dates = ["2026-12-01", "2026-11-30", "2026-11-29"]
 
     expect(changelogMonthOf("2026-12-01")).toBe("2026-12")
-    expect(dates.map((_, index) => startsChangelogMonth(dates, index))).toStrictEqual([true, true, false])
-    expect(startsChangelogMonth([], 0)).toBe(false)
+    expect(dates.map((_, index) => startsChangelogMonth({ dates, index }))).toStrictEqual([true, true, false])
+    expect(startsChangelogMonth({ dates: [], index: 0 })).toBe(false)
   })
 })

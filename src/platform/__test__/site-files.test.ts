@@ -33,7 +33,7 @@ describe("writeSiteFiles", () => {
   it("writes each drawn file under the directory, creating its folders", async () => {
     const directory = createContentDirectory({})
 
-    await writeSiteFiles(directory, siteIconFiles(render))
+    await writeSiteFiles({ directory, files: siteIconFiles(render) })
 
     expect(readFileSync(join(directory, SITE_ICONS.FAVICON.PATH), "utf8")).toBe(FAVICON)
     expect(readFileSync(join(directory, WEB_MANIFEST.PATH), "utf8")).toBe(WEB_MANIFEST_CONTENT)

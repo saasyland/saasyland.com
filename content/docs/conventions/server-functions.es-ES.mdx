@@ -52,15 +52,15 @@ El mismo archivo exporta las opciones que usan quienes la llaman: `<name>Mutatio
 
 `authorized` y `withRateLimit` vienen de `src/integrations/better-auth/auth.middleware.ts`, y `withRequest` de `src/lib/with-request.ts`, para que también lo ejecute el código ajeno a la funcionalidad de autenticación, como el número de estrellas de GitHub. `RATE_LIMITS` viene de `src/modules/rate-limit/rate-limit.constants.ts`.
 
-| Middleware                                   | Úsalo para                                                             | Añade a `context`         |
-| -------------------------------------------- | ---------------------------------------------------------------------- | ------------------------- |
-| `withRequest`                                | Lecturas públicas, como `getCatalogue` y `getCourse`                   | `requestHeaders`          |
-| `authorized()`                               | Todo lo que necesita un usuario con sesión iniciada                    | `requestHeaders` y `auth` |
-| `authorized({ course: ["update"] })`         | Todo lo que necesita un permiso                                        | `requestHeaders` y `auth` |
-| `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` | Operaciones que envían correo o cambian credenciales, como el registro | `requestHeaders`          |
-| `withRateLimit(kind, RATE_LIMITS.TOKEN)`     | Operaciones públicas que canjean un token de un enlace                 | `requestHeaders`          |
+| Middleware                                          | Úsalo para                                                             | Añade a `context`         |
+| --------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------- |
+| `withRequest`                                       | Lecturas públicas, como `getCatalogue` y `getCourse`                   | `requestHeaders`          |
+| `authorized()`                                      | Todo lo que necesita un usuario con sesión iniciada                    | `requestHeaders` y `auth` |
+| `authorized({ course: ["update"] })`                | Todo lo que necesita un permiso                                        | `requestHeaders` y `auth` |
+| `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` | Operaciones que envían correo o cambian credenciales, como el registro | `requestHeaders`          |
+| `withRateLimit({ ...RATE_LIMITS.TOKEN, kind })`     | Operaciones públicas que canjean un token de un enlace                 | `requestHeaders`          |
 
-Una operación sensible de un usuario con sesión iniciada combina ambos: `change-password.ts` usa `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. El `kind` nombra la operación en kebab-case y sirve de clave para su contador.
+Una operación sensible de un usuario con sesión iniciada combina ambos: `change-password.ts` usa `[withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()]`. El `kind` nombra la operación en kebab-case y sirve de clave para su contador.
 
 `authorized` y `withRateLimit` ejecutan primero `withRequest`, así que todas las funciones de servidor tienen el mismo tratamiento de errores. `src/__test__/server-function-middleware.test.ts` falla con una cadena de `createServerFn` en `src` que no ejecuta ninguno de los tres antes de `.handler(`.
 
@@ -122,7 +122,7 @@ El código de servidor lanza `AppError` con un código de `ERROR_CODES`, definid
 
 - Devuelve lo que usa quien llama. Una mutación devuelve el ID que ha modificado (`returning({ id: course.id })`), una lectura paginada devuelve `{ rows, total }` y un registro opcional se envuelve en un objeto, como `{ license }`, para que los datos de la consulta nunca sean `undefined`.
 - Envía varias sentencias en un solo viaje de ida y vuelta con `db.batch([...])`. D1 ejecuta un lote como una única transacción; así es como `moveCourse` renumera todas las posiciones a la vez y `getCourses` lee una página y su total juntos.
-- Resuelve en el servidor el idioma de presentación cuando la forma está localizada: `getCourse` devuelve los títulos ya pasados por `localize(text, locale)`.
+- Resuelve en el servidor el idioma de presentación cuando la forma está localizada: `getCourse` devuelve los títulos ya pasados por `localize({ locale, text })`.
 
 ## Código solo de servidor
 

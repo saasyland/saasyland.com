@@ -19,13 +19,15 @@ const Failing = ({ error }: { readonly error: Error }): never => {
 const renderFailedPanel = (error: Error) => {
   vi.spyOn(console, "error").mockImplementation(() => {})
 
-  return renderAdmin(
-    <CatchBoundary errorComponent={DefaultError} getResetKey={() => "page"}>
-      <CatchBoundary errorComponent={UnavailablePanel} getResetKey={() => "panel"}>
-        <Failing error={error} />
+  return renderAdmin({
+    ui: (
+      <CatchBoundary errorComponent={DefaultError} getResetKey={() => "page"}>
+        <CatchBoundary errorComponent={UnavailablePanel} getResetKey={() => "panel"}>
+          <Failing error={error} />
+        </CatchBoundary>
       </CatchBoundary>
-    </CatchBoundary>,
-  )
+    ),
+  })
 }
 
 afterEach(() => {

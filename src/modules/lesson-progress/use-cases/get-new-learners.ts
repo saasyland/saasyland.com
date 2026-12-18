@@ -20,8 +20,8 @@ export const getNewLearners = createServerFn({ method: "GET" })
   .validator((input: LessonProgress["getNewLearners"]) => lessonProgressZodSchemas.getNewLearners.parse(input))
   .handler(async ({ data }) => {
     const now = new Date()
-    const { since } = timeSeries(data.period, now)
-    const previousSince = previousTimeSeries(data.period, now).since
+    const { since } = timeSeries({ now, range: data.period })
+    const previousSince = previousTimeSeries({ now, range: data.period }).since
     const startedLearning = db
       .select({ userId: lessonProgress.userId })
       .from(lessonProgress)

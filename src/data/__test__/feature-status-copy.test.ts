@@ -49,21 +49,23 @@ interface Message {
   readonly value: string
 }
 
-const flatten = (node: unknown, prefix = ""): [string, string][] => {
+const flatten = ({ node, prefix = "" }: { readonly node: unknown; readonly prefix?: string }): [string, string][] => {
   if (typeof node === "string") {
     return [[prefix, node]]
   }
 
-  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten(value, prefix === "" ? key : `${prefix}.${key}`))
+  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten({ node: value, prefix: prefix === "" ? key : `${prefix}.${key}` }))
 }
 
-const readJson = (locale: SupportedLocale, file: string): unknown =>
+const readJson = ({ file, locale }: { readonly file: string; readonly locale: SupportedLocale }): unknown =>
   JSON.parse(readFileSync(join(MESSAGES_DIRECTORY, locale, file), "utf8"))
 
 const readMessages = (locale: SupportedLocale): Message[] =>
   readdirSync(join(MESSAGES_DIRECTORY, locale))
     .filter((file) => file.endsWith(".json"))
-    .flatMap((file) => flatten(readJson(locale, file)).map(([key, value]) => ({ id: `${file}:${key}`, nodes: parse(value), value })))
+    .flatMap((file) =>
+      flatten({ node: readJson({ file, locale }) }).map(([key, value]) => ({ id: `${file}:${key}`, nodes: parse(value), value })),
+    )
 
 const childrenOf = (node: MessageFormatElement): MessageFormatElement[][] => {
   if (isSelectElement(node) || isPluralElement(node)) {
@@ -73,10 +75,10 @@ const childrenOf = (node: MessageFormatElement): MessageFormatElement[][] => {
   return isTagElement(node) ? [node.children] : []
 }
 
-const selectsOn = (argument: string, nodes: MessageFormatElement[]): SelectElement[] =>
+const selectsOn = ({ argument, nodes }: { readonly argument: string; readonly nodes: MessageFormatElement[] }): SelectElement[] =>
   nodes.flatMap((node) => [
     ...(isSelectElement(node) && node.value === argument ? [node] : []),
-    ...childrenOf(node).flatMap((children) => selectsOn(argument, children)),
+    ...childrenOf(node).flatMap((children) => selectsOn({ argument, nodes: children })),
   ])
 
 const MESSAGE_VALUES = {
@@ -107,11 +109,11 @@ const render = ({
 describe.each(FEATURES)("the copy that depends on $argument", ({ argument, messages }) => {
   it("is the same list of messages in every locale, each with an available variant and an arriving one", () => {
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      const selected = readMessages(locale).filter(({ nodes }) => selectsOn(argument, nodes).length > 0)
+      const selected = readMessages(locale).filter(({ nodes }) => selectsOn({ argument, nodes }).length > 0)
 
       expect(selected.map(({ id }) => id).toSorted(codeUnitOrder), locale).toStrictEqual([...messages])
       for (const { id, nodes } of selected) {
-        for (const select of selectsOn(argument, nodes)) {
+        for (const select of selectsOn({ argument, nodes })) {
           expect(Object.keys(select.options).toSorted(codeUnitOrder), `${locale} ${id}`).toStrictEqual([
             FEATURE_STATUS.AVAILABLE,
             OTHER_OPTION,
@@ -123,7 +125,7 @@ describe.each(FEATURES)("the copy that depends on $argument", ({ argument, messa
 
   it("renders both variants in every locale without a placeholder left over", () => {
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      for (const { id, value } of readMessages(locale).filter(({ nodes }) => selectsOn(argument, nodes).length > 0)) {
+      for (const { id, value } of readMessages(locale).filter(({ nodes }) => selectsOn({ argument, nodes }).length > 0)) {
         const available = render({ argument, locale, status: FEATURE_STATUS.AVAILABLE, value })
         const arriving = render({ argument, locale, status: FEATURE_STATUS.ARRIVING, value })
 

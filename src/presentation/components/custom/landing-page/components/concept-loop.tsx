@@ -28,7 +28,7 @@ const VISIBLE_FRACTION = LANDING_LOOP_VISIBLE_PERCENT / PERCENT
 
 const DECORATIVE = { "aria-hidden": true } as const
 
-const play = (video: HTMLVideoElement, offsetSeconds: number): void => {
+const play = ({ offsetSeconds, video }: { readonly offsetSeconds: number; readonly video: HTMLVideoElement }): void => {
   if (offsetSeconds > 0 && video.currentTime === 0) {
     video.currentTime = offsetSeconds
   }
@@ -36,7 +36,7 @@ const play = (video: HTMLVideoElement, offsetSeconds: number): void => {
   video.play().catch(noop)
 }
 
-const sizedPosterFile = (name: string, width: number): string => `${name}-${String(width)}.webp`
+const sizedPosterFile = ({ name, width }: { readonly name: string; readonly width: number }): string => `${name}-${String(width)}.webp`
 
 interface ConceptLoopProps {
   readonly className?: string
@@ -64,7 +64,9 @@ export const ConceptLoop = ({
   const poster = media(`${name}.webp`)
   const { height, width } = LANDING_VIDEO_SIZES[name]
   const posterSrcSet = [
-    ...LANDING_VIDEO_POSTER_WIDTHS[name].map((posterWidth) => `${media(sizedPosterFile(name, posterWidth))} ${String(posterWidth)}w`),
+    ...LANDING_VIDEO_POSTER_WIDTHS[name].map(
+      (posterWidth) => `${media(sizedPosterFile({ name, width: posterWidth }))} ${String(posterWidth)}w`,
+    ),
     `${poster} ${String(width)}w`,
   ].join(", ")
 
@@ -88,7 +90,7 @@ export const ConceptLoop = ({
             return
           }
 
-          play(video, offsetSeconds)
+          play({ offsetSeconds, video })
         },
         { threshold: VISIBLE_FRACTION },
       )

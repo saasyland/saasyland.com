@@ -19,6 +19,6 @@ describe("newsletter skeletons", () => {
   })
 
   it.each([`/de-DE${ROUTES.NEWSLETTER.CONFIRM}`, ROUTES.NEWSLETTER.UNSUBSCRIBE])("renders the newsletter skeleton at %s", (path) => {
-    expectMarketingSkeleton(path, NewsletterPending)
+    expectMarketingSkeleton({ Page: NewsletterPending, path })
   })
 })

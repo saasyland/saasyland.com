@@ -10,7 +10,7 @@ type InlineCodeProps = Omit<ComponentProps<"code">, "children"> & { readonly chi
 
 export const InlineCode = ({ children, ...props }: InlineCodeProps): JSX.Element => (
   <code {...props}>
-    {locateParts(children, children.split(SEGMENT_BOUNDARY)).map(({ offset, text }) => {
+    {locateParts({ parts: children.split(SEGMENT_BOUNDARY), source: children }).map(({ offset, text }) => {
       if (text.includes(HYPHEN)) {
         return (
           <span className="inline-block" key={offset}>

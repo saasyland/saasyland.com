@@ -101,9 +101,9 @@ const renderCourseEditor = async () => {
   }
 }
 
-const typeTitle = async (user: ReturnType<typeof userEvent.setup>, title: string): Promise<void> => {
+const typeTitle = async ({ title, user }: { readonly title: string; readonly user: ReturnType<typeof userEvent.setup> }): Promise<void> => {
   await user.clear(screen.getByLabelText(labels.form.courseTitle))
-  await fill(user, screen.getByLabelText(labels.form.courseTitle), title)
+  await fill({ field: screen.getByLabelText(labels.form.courseTitle), text: title, user })
 }
 
 afterEach(() => {
@@ -120,7 +120,7 @@ describe("admin course details", () => {
   it("keeps what an admin is typing when a curriculum change refreshes the course", async () => {
     const { refresh, user } = await renderCourseEditor()
 
-    await typeTitle(user, "Typed title")
+    await typeTitle({ title: "Typed title", user })
     refresh({
       chapters: [...EDITOR.chapters, { id: "chapter-two", lessons: [], position: 2, summary: {}, title: { "en-US": "Checkout" } }],
       course: { ...COURSE, updatedAt: REFRESHED_AT },
@@ -136,7 +136,7 @@ describe("admin course details", () => {
     updateCourse.mockReturnValueOnce(promise)
     const { refresh, user } = await renderCourseEditor()
 
-    await typeTitle(user, "  Typed title  ")
+    await typeTitle({ title: "  Typed title  ", user })
     const save = screen.getByRole("button", { name: labels.form.save })
     await user.click(save)
     await waitFor(() => {

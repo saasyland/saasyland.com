@@ -26,7 +26,8 @@ const localesOf = (root: string): string[] =>
 
 const pageModuleId = (path: string): string => `${MODULE_ID}/${path}`
 
-const lazyImportEntry = (key: string, moduleId: string): string => `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
+const lazyImportEntry = ({ key, moduleId }: { readonly key: string; readonly moduleId: string }): string =>
+  `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
 
 const pagesModule = (pages: Pages): string => {
   const paths = [...pages].flatMap(([locale, { pages: sources }]) => [...sources.keys()].map((page) => `${locale}/${String(page)}.mdx`))
@@ -34,7 +35,7 @@ const pagesModule = (pages: Pages): string => {
 
   return [
     `export const CHANGELOG_DAYS = ${toScriptJson(days)}`,
-    `export const CHANGELOG_PAGES = {${paths.map((path) => lazyImportEntry(path, pageModuleId(path))).join(",")}}`,
+    `export const CHANGELOG_PAGES = {${paths.map((path) => lazyImportEntry({ key: path, moduleId: pageModuleId(path) })).join(",")}}`,
   ].join("\n")
 }
 

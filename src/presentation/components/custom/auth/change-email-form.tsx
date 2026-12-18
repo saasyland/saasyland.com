@@ -90,7 +90,7 @@ export const ChangeEmailForm = ({ onDone }: { readonly onDone: () => void }): JS
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="newEmail">

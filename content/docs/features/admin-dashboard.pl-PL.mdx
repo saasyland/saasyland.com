@@ -92,7 +92,7 @@ Każdy wskaźnik pokazuje swoją wartość w okresie, a pod nią porównanie z t
 
 ### Okresy [#periods]
 
-`timeSeries(period, now)` dzieli okres na dni w UTC do dzisiaj włącznie, a `previousTimeSeries(period, now)` wyznacza tyle samo dni przed nimi. Funkcja serwerowa odczytuje zegar, odczytuje wiersze obu okresów jednym zapytaniem i zwraca każdy dzień, więc przeglądarka rysuje dokładnie to, co policzył serwer. `bucketOf` w `src/integrations/drizzle-orm/drizzle.time-series.ts` grupuje wiersze funkcją `strftime` z SQLite w UTC, a `pointsOf` umieszcza każdą sumę w jej dniu i wypełnia zerem dni bez wierszy. Strona analityki zachowuje własne zakresy, `TIME_RANGES`.
+`timeSeries({ now, range: period })` dzieli okres na dni w UTC do dzisiaj włącznie, a `previousTimeSeries({ now, range: period })` wyznacza tyle samo dni przed nimi. Funkcja serwerowa odczytuje zegar, odczytuje wiersze obu okresów jednym zapytaniem i zwraca każdy dzień, więc przeglądarka rysuje dokładnie to, co policzył serwer. `bucketOf` w `src/integrations/drizzle-orm/drizzle.time-series.ts` grupuje wiersze funkcją `strftime` z SQLite w UTC, a `pointsOf` umieszcza każdą sumę w jej dniu i wypełnia zerem dni bez wierszy. Strona analityki zachowuje własne zakresy, `TIME_RANGES`.
 
 `PeriodPicker` przekazuje okresy z `PERIODS` do `RangePicker`. `RangePicker` opisuje każdy okres liczbą i jednostką z `TIME_RANGE_BUCKETS` (`src/modules/_core/constants/time-series.ts`) za pomocą komunikatów w liczbie mnogiej z `components.custom.range-picker`; strona analityki używa tego samego wyboru, a gotowe zakresy dat tabeli danych tych samych liczb, więc żaden język nie wpisuje ręcznie liczby dni ani miesięcy.
 

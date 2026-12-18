@@ -37,7 +37,7 @@ describe("readableProse", () => {
       "Zobacz https://example.com/dashboard, „the first stable release”, “helper” i »merge«.",
       'Kolejka scalania (ang. merge queue) i <Callout type="patch" title="Nowy dashboard">patch</Callout>.',
     ].join("\n")
-    const prose = readableProse(POLISH_GLOSSARY, source)
+    const prose = readableProse({ glossary: POLISH_GLOSSARY, text: source })
 
     expect(prose).toHaveLength(source.length)
     expect(prose.split("\n")).toHaveLength(source.split("\n").length)
@@ -70,7 +70,7 @@ describe("messageFileProblems", () => {
       2,
     )
 
-    expect(words(messageFileProblems(POLISH_GLOSSARY, source))).toEqual(["5:dashboard", "7:Wspierane"])
+    expect(words(messageFileProblems({ glossary: POLISH_GLOSSARY, source }))).toEqual(["5:dashboard", "7:Wspierane"])
   })
 })
 
@@ -82,7 +82,7 @@ describe("courseFileProblems", () => {
       2,
     )
 
-    expect(words(courseFileProblems(POLISH_GLOSSARY, source))).toEqual(["6:Checkout"])
+    expect(words(courseFileProblems({ glossary: POLISH_GLOSSARY, source }))).toEqual(["6:Checkout"])
   })
 })
 
@@ -90,7 +90,7 @@ describe("metaFileProblems", () => {
   it("reads the title of a navigation file and not its page slugs", () => {
     const source = JSON.stringify({ pages: ["dashboard", "patch"], title: "Dashboard" }, undefined, 2)
 
-    expect(words(metaFileProblems(POLISH_GLOSSARY, source))).toEqual(["6:Dashboard"])
+    expect(words(metaFileProblems({ glossary: POLISH_GLOSSARY, source }))).toEqual(["6:Dashboard"])
   })
 })
 
@@ -112,19 +112,22 @@ describe("mdxFileProblems", () => {
       "Treść z helperem.",
     ].join("\n")
 
-    expect(words(mdxFileProblems(POLISH_GLOSSARY, source))).toEqual(["2:Dashboard", "2:patcha", "3:dashboard", "13:helperem"])
+    expect(words(mdxFileProblems({ glossary: POLISH_GLOSSARY, source }))).toEqual(["2:Dashboard", "2:patcha", "3:dashboard", "13:helperem"])
   })
 
   it("reads a changelog entry, which has no frontmatter", () => {
-    expect(words(mdxFileProblems(POLISH_GLOSSARY, "- Dodano: dashboard.\n- Naprawiono: patch."))).toEqual(["1:dashboard", "2:patch"])
+    expect(words(mdxFileProblems({ glossary: POLISH_GLOSSARY, source: "- Dodano: dashboard.\n- Naprawiono: patch." }))).toEqual([
+      "1:dashboard",
+      "2:patch",
+    ])
   })
 })
 
 describe("formatCopyProblem", () => {
   it("prints the file, the line, the word, the term and what to write instead", () => {
-    const [problem] = messageFileProblems(POLISH_GLOSSARY, '{\n  "title": "Wspierane wersje"\n}')
+    const [problem] = messageFileProblems({ glossary: POLISH_GLOSSARY, source: '{\n  "title": "Wspierane wersje"\n}' })
 
-    expect(problem && formatCopyProblem(POLISH_GLOSSARY, "messages/pl-PL/pages.docs.json", problem)).toBe(
+    expect(problem && formatCopyProblem({ copyProblem: problem, file: "messages/pl-PL/pages.docs.json", glossary: POLISH_GLOSSARY })).toBe(
       "messages/pl-PL/pages.docs.json:2: „Wspierane” is „wspierać”, which Polish copy never writes for “support (a format, a provider)”; write „obsługiwać”",
     )
   })
@@ -134,19 +137,21 @@ describe("German copy", () => {
   it("skips German quotations and an English term after engl.", () => {
     const source = "Schreib nie „Armaturenbrett“ oder ‚Stufe‘, sondern Dashboard (engl. Seat) und das Armaturenbrett."
 
-    expect(words(mdxFileProblems(GERMAN_GLOSSARY, source))).toEqual(["1:Armaturenbrett"])
+    expect(words(mdxFileProblems({ glossary: GERMAN_GLOSSARY, source }))).toEqual(["1:Armaturenbrett"])
   })
 
   it("reads only the German text of a course file", () => {
     const source = JSON.stringify({ title: { "de-DE": "Jede Stufe", "pl-PL": "Każda Stufe" } }, undefined, 2)
 
-    expect(words(courseFileProblems(GERMAN_GLOSSARY, source))).toEqual(["3:Stufe"])
+    expect(words(courseFileProblems({ glossary: GERMAN_GLOSSARY, source }))).toEqual(["3:Stufe"])
   })
 
   it("names German copy in the problem", () => {
-    const [problem] = messageFileProblems(GERMAN_GLOSSARY, '{\n  "title": "Jede Stufe"\n}')
+    const [problem] = messageFileProblems({ glossary: GERMAN_GLOSSARY, source: '{\n  "title": "Jede Stufe"\n}' })
 
-    expect(problem && formatCopyProblem(GERMAN_GLOSSARY, "messages/de-DE/pages.landing.json", problem)).toBe(
+    expect(
+      problem && formatCopyProblem({ copyProblem: problem, file: "messages/de-DE/pages.landing.json", glossary: GERMAN_GLOSSARY }),
+    ).toBe(
       "messages/de-DE/pages.landing.json:2: „Stufe” is „Stufe”, which German copy never writes for “tier”; write „Paket” or „Pakete” or „das Paket Complete”",
     )
   })

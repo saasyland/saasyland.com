@@ -20,7 +20,8 @@ const TALL_SCREEN: SourceVideo = { durationMs: 10_000, hasAudio: false, height: 
 const PORTRAIT: SourceVideo = { durationMs: 30_000, hasAudio: true, height: 1920, width: 1080 }
 const TINY: SourceVideo = { durationMs: 1500, hasAudio: false, height: 181, width: 321 }
 
-const valueAfter = (args: readonly string[], flag: string): string | undefined => args[args.indexOf(flag) + 1]
+const valueAfter = ({ args, flag }: { readonly args: readonly string[]; readonly flag: string }): string | undefined =>
+  args[args.indexOf(flag) + 1]
 
 describe("parseProbe", () => {
   it("reads duration, size and whether there is sound", () => {
@@ -86,17 +87,17 @@ describe("encodeArguments", () => {
     const renditions = planRenditions(FULL_HD)
     const args = encodeArguments({ input: "in.mp4", output: "/out", renditions, source: FULL_HD })
 
-    expect(valueAfter(args, "-filter_complex")).toBe(
+    expect(valueAfter({ args, flag: "-filter_complex" })).toBe(
       "[0:v]split=3[s0][s1][s2];[s0]scale=w=1920:h=1080:flags=lanczos[v0];[s1]scale=w=1280:h=720:flags=lanczos[v1];[s2]scale=w=640:h=360:flags=lanczos[v2]",
     )
-    expect(valueAfter(args, "-var_stream_map")).toBe(
+    expect(valueAfter({ args, flag: "-var_stream_map" })).toBe(
       "v:0,agroup:audio,name:1080p v:1,agroup:audio,name:720p v:2,agroup:audio,name:360p a:0,agroup:audio,name:audio,default:yes",
     )
-    expect(valueAfter(args, "-maxrate:v:1")).toBe("2212k")
-    expect(valueAfter(args, "-hls_segment_type")).toBe("fmp4")
-    expect(valueAfter(args, "-hls_time")).toBe("6")
-    expect(valueAfter(args, "-force_key_frames")).toBe("expr:gte(t,n_forced*2)")
-    expect(valueAfter(args, "-b:a")).toBe("128k")
+    expect(valueAfter({ args, flag: "-maxrate:v:1" })).toBe("2212k")
+    expect(valueAfter({ args, flag: "-hls_segment_type" })).toBe("fmp4")
+    expect(valueAfter({ args, flag: "-hls_time" })).toBe("6")
+    expect(valueAfter({ args, flag: "-force_key_frames" })).toBe("expr:gte(t,n_forced*2)")
+    expect(valueAfter({ args, flag: "-b:a" })).toBe("128k")
     expect(args.at(-1)).toBe("/out/%v/index.m3u8")
   })
 
@@ -104,7 +105,7 @@ describe("encodeArguments", () => {
     const args = encodeArguments({ input: "in.mp4", output: "/out", renditions: planRenditions(TALL_SCREEN), source: TALL_SCREEN })
 
     expect(args).not.toContain("-c:a")
-    expect(valueAfter(args, "-var_stream_map")).toBe("v:0,name:1000p v:1,name:720p v:2,name:360p")
+    expect(valueAfter({ args, flag: "-var_stream_map" })).toBe("v:0,name:1000p v:1,name:720p v:2,name:360p")
   })
 })
 
@@ -159,7 +160,7 @@ describe("storyboard", () => {
   it("tiles the frames into one sprite", () => {
     const args = storyboardArguments({ input: "in.mp4", sprite: "/work/storyboard.png", storyboard: planStoryboard(TALL_SCREEN) })
 
-    expect(valueAfter(args, "-vf")).toBe("fps=1/2,scale=240:150,tile=5x1")
+    expect(valueAfter({ args, flag: "-vf" })).toBe("fps=1/2,scale=240:150,tile=5x1")
     expect(args.at(-1)).toBe("/work/storyboard.png")
   })
 

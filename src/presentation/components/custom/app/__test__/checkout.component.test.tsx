@@ -33,18 +33,20 @@ vi.mock(import("~/src/modules/license/use-cases/start-checkout"), () => ({
 vi.mock(import("~/src/lib/checkout-overlay"), () => ({ openCheckoutOverlay: overlayMock }))
 
 const renderButtons = async (path: string = ROUTES.APP.LICENSE) => {
-  const router = createTestRouter(path)
-  renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <CheckoutButton featured tier={LICENSE_TIER.CORE}>
-        {BUY_CORE}
-      </CheckoutButton>
-      <CheckoutButton featured={false} tier={LICENSE_TIER.AGENCY}>
-        {BUY_AGENCY}
-      </CheckoutButton>
-    </IntlProvider>,
-    { router },
-  )
+  const router = createTestRouter({ path })
+  renderWithRouter({
+    router,
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <CheckoutButton featured tier={LICENSE_TIER.CORE}>
+          {BUY_CORE}
+        </CheckoutButton>
+        <CheckoutButton featured={false} tier={LICENSE_TIER.AGENCY}>
+          {BUY_AGENCY}
+        </CheckoutButton>
+      </IntlProvider>
+    ),
+  })
   await act(() => router.load())
 
   return { router, user: userEvent.setup({ delay: null }) }

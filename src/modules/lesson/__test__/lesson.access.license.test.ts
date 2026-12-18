@@ -72,7 +72,7 @@ const decisions = async (viewer: (typeof VIEWERS)[number]): Promise<Record<strin
   for (const lesson of LESSONS) {
     const playback = await outcome(() => executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: lesson.slug })))
     const progress = await outcome(() =>
-      executeMutation(saveLessonProgressMutation, { completed: false, lessonId: lesson.id, positionMs: 0 }),
+      executeMutation({ options: saveLessonProgressMutation, variables: { completed: false, lessonId: lesson.id, positionMs: 0 } }),
     )
     entries.push([lesson.slug, `locked: ${String(locked.get(lesson.slug))}, playback: ${playback}, progress: ${progress}`])
   }
@@ -80,7 +80,13 @@ const decisions = async (viewer: (typeof VIEWERS)[number]): Promise<Record<strin
   return Object.fromEntries(entries)
 }
 
-const openEveryLesson = async (viewer: (typeof VIEWERS)[number], slugs: readonly string[]): Promise<void> => {
+const openEveryLesson = async ({
+  slugs,
+  viewer,
+}: {
+  readonly slugs: readonly string[]
+  readonly viewer: (typeof VIEWERS)[number]
+}): Promise<void> => {
   viewAs(viewer)
   for (const lessonSlug of slugs) {
     await outcome(() => executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug, locale: "en-US" })))
@@ -148,18 +154,18 @@ describe("course access through a licence", () => {
   it("records the first paid lesson an active Complete or Agency licence opens as the first use of the purchase, and only that one", async () => {
     vi.useFakeTimers({ now: FIRST_OPENED_AT, toFake: ["Date"] })
     for (const viewer of VIEWERS) {
-      await openEveryLesson(viewer, ["boundaries", "sessions"])
+      await openEveryLesson({ slugs: ["boundaries", "sessions"], viewer })
     }
 
     expect(await firstLessons()).toStrictEqual([])
 
     for (const viewer of VIEWERS) {
-      await openEveryLesson(viewer, ["billing"])
+      await openEveryLesson({ slugs: ["billing"], viewer })
     }
 
     vi.setSystemTime(LATER)
     for (const viewer of VIEWERS) {
-      await openEveryLesson(viewer, ["coverage", "billing"])
+      await openEveryLesson({ slugs: ["coverage", "billing"], viewer })
     }
 
     expect(await firstLessons()).toStrictEqual(

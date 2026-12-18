@@ -16,7 +16,7 @@ const PAGE_AUDIT_TIMEOUT_MS = 10_000
 
 const POLISH_PREFIX = "/pl-PL"
 
-const visit = async (page: Page, path: string): Promise<void> => {
+const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
   const response = await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   expect(response?.ok()).toBe(true)
   await new BasePage(page).waitForAppReady()
@@ -50,7 +50,7 @@ for (const preference of PREFERENCES) {
     await page.route("**/*", (route) =>
       route.request().resourceType() === "script" ? route.fulfill({ body: "", contentType: "text/javascript" }) : route.continue(),
     )
-    await signInThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN, TEST_ACCOUNTS[0].email)
+    await signInThroughTheApi({ request: page.request, origin: baseURL ?? LOCAL_SERVER_ORIGIN, email: TEST_ACCOUNTS[0].email })
     for (const path of ["/app", "/admin"]) {
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(new RegExp(`${path}/?$`, "u"))
@@ -109,7 +109,7 @@ for (const account of TEST_ACCOUNTS) {
     }
 
     if (account.role === ROLE_CODES.CUSTOMER) {
-      const { tab: polish } = await openInNewTab(context, "/pl-PL/app")
+      const { tab: polish } = await openInNewTab({ context, path: "/pl-PL/app" })
       await expect(polish.getByRole("heading").first()).toBeVisible()
       const navigation = polish.getByRole("navigation", { name: "Nawigacja aplikacji", exact: true })
       await expect(navigation.getByRole("link", { name: "Przegląd", exact: true })).toHaveAttribute("aria-current", "page")
@@ -120,7 +120,7 @@ for (const account of TEST_ACCOUNTS) {
       await polish.screenshot({ animations: "disabled", fullPage: true, path: testInfo.outputPath("app-settings-polish.png") })
       await polish.close()
 
-      const { tab: redirected } = await openInNewTab(context, "/admin")
+      const { tab: redirected } = await openInNewTab({ context, path: "/admin" })
       await expect(redirected).toHaveURL(/\/app\/?$/u)
       await redirected.close()
     }
@@ -131,7 +131,7 @@ for (const account of TEST_ACCOUNTS) {
     test(`${account.role} opens ${path} without an error`, async ({ appPage, baseURL, context, page }) => {
       const errors: string[] = []
       context.on("weberror", (webError) => errors.push(webError.error().message))
-      await signInThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN, account.email)
+      await signInThroughTheApi({ request: page.request, origin: baseURL ?? LOCAL_SERVER_ORIGIN, email: account.email })
 
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await appPage.waitForAppReady()
@@ -156,7 +156,7 @@ for (const account of TEST_ACCOUNTS) {
     await appPage.waitForAppReady()
 
     for (const prefix of ["", POLISH_PREFIX]) {
-      await visit(page, `${prefix}${workspace}`)
+      await visit({ page, path: `${prefix}${workspace}` })
       const wordmark = page.getByRole("link", { exact: true, name: APP_NAME })
       await expect(wordmark).toHaveAttribute("href", prefix.length > 0 ? prefix : ROUTES.HOME)
       await wordmark.click()
@@ -227,7 +227,7 @@ for (const account of TEST_ACCOUNTS) {
 
       const violations: Record<string, string[]> = {}
       for (const path of paths) {
-        await visit(page, path)
+        await visit({ page, path })
         violations[path] = await accessibilityViolations(page)
       }
 

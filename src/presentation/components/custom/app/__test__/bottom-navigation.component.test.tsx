@@ -19,12 +19,14 @@ import { routeTree } from "~/src/routeTree.gen"
 const messages = getTestMessages(I18N.DEFAULT_LOCALE)
 
 const renderBar = (path: string) =>
-  renderWithRouter(
-    <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={messages}>
-      <AppBottomNavigation />
-    </IntlProvider>,
-    { router: createTestRouter(path, routeTree) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path, routeTree }),
+    ui: (
+      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={messages}>
+        <AppBottomNavigation />
+      </IntlProvider>
+    ),
+  })
 
 describe("the workspace's phone navigation", () => {
   it("links every main page but the settings, as plain links that work before the page hydrates, and marks the one on screen", () => {
@@ -46,12 +48,14 @@ describe("the workspace's phone navigation", () => {
   })
 
   it("draws a placeholder for each entry in the workspace's skeleton", () => {
-    const { container } = renderWithRouter(
-      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={messages}>
-        <AppPending />
-      </IntlProvider>,
-      { router: createTestRouter(ROUTES.APP.INDEX, routeTree) },
-    )
+    const { container } = renderWithRouter({
+      router: createTestRouter({ path: ROUTES.APP.INDEX, routeTree }),
+      ui: (
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={messages}>
+          <AppPending />
+        </IntlProvider>
+      ),
+    })
 
     expect(container.querySelectorAll(String.raw`.md\:hidden > div`)).toHaveLength(APP_PHONE_NAVIGATION.length)
   })

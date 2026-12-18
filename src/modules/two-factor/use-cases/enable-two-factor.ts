@@ -10,7 +10,7 @@ import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 
 export const enableTwoFactor = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("enable-two-factor", RATE_LIMITS.SENSITIVE), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "enable-two-factor" }), authorized()])
   .validator((input: TwoFactor["enableTwoFactor"]) => twoFactorZodSchemas.enableTwoFactor.parse(input))
   .handler(({ context, data }) =>
     auth.api.enableTwoFactor({

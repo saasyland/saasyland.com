@@ -22,7 +22,7 @@ const signedUrl = async (version = VERSION): Promise<string> => {
   return url
 }
 
-const download = async (init?: RequestInit, version = VERSION): Promise<Response> =>
+const download = async ({ init, version = VERSION }: { readonly init?: RequestInit; readonly version?: string } = {}): Promise<Response> =>
   serveBundle(new Request(await signedUrl(version), init))
 
 beforeEach(async () => {
@@ -51,7 +51,7 @@ describe("serveBundle", () => {
   it("answers HEAD with the archive's headers and no body", async () => {
     const get = vi.spyOn(env.BUNDLES, "get")
 
-    const response = await download({ method: "HEAD" })
+    const response = await download({ init: { method: "HEAD" } })
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.headers.get("content-length")).toBe(String(ARCHIVE.byteLength))
@@ -103,13 +103,13 @@ describe("serveBundle", () => {
   it("answers 404 when the signed release has no archive in the bucket", async () => {
     await env.BUNDLES.delete(bundleObjectKey(VERSION))
 
-    const responses = await Promise.all([download(), download({ method: "HEAD" })])
+    const responses = await Promise.all([download(), download({ init: { method: "HEAD" } })])
 
     expect(responses.map(({ status }) => status)).toStrictEqual([HTTP_STATUS.NOT_FOUND, HTTP_STATUS.NOT_FOUND])
   })
 
   it("allows only GET and HEAD", async () => {
-    const response = await download({ method: HTTP_METHOD.POST })
+    const response = await download({ init: { method: HTTP_METHOD.POST } })
 
     expect(response.status).toBe(HTTP_STATUS.METHOD_NOT_ALLOWED)
     expect(response.headers.get("allow")).toBe("GET, HEAD")

@@ -21,7 +21,7 @@ const decodeBase32 = (secret: string): Buffer => {
   return Buffer.from(bytes.map((byte) => Number.parseInt(byte, 2)))
 }
 
-export const totpCode = (secret: string, at = Date.now()): string => {
+export const totpCode = ({ at = Date.now(), secret }: { readonly at?: number; readonly secret: string }): string => {
   const counter = Buffer.alloc(COUNTER_BYTES)
   counter.writeBigUInt64BE(BigInt(Math.floor(at / MILLISECONDS_PER_SECOND / PERIOD_SECONDS)))
   const digest = createHmac("sha1", decodeBase32(secret)).update(counter).digest()

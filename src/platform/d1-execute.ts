@@ -60,12 +60,19 @@ export const batchesOf = (statements: readonly string[]): string[][] => {
 export const rowsOf = ({ columns, rows }: zod.infer<typeof resultSchema>): Record<string, unknown>[] =>
   rows.map((row) => Object.fromEntries(columns.map((column, index) => [column, row[index]])))
 
-const executeBatch = async (environment: D1Environment, statements: readonly string[]): Promise<Record<string, unknown>[][]> => {
-  const { status, stdout: output } = await runProcess(
-    configuredExecutable(EXECUTABLE_VARIABLE.VP),
-    ["exec", "cf", "d1", "raw", databaseId(environment), "--batch", batchJson(statements), ...localStateArguments(environment)],
-    { stdin: "inherit", stdout: PROCESS_OUTPUT.CAPTURE },
-  )
+const executeBatch = async ({
+  environment,
+  statements,
+}: {
+  readonly environment: D1Environment
+  readonly statements: readonly string[]
+}): Promise<Record<string, unknown>[][]> => {
+  const { status, stdout: output } = await runProcess({
+    args: ["exec", "cf", "d1", "raw", databaseId(environment), "--batch", batchJson(statements), ...localStateArguments(environment)],
+    command: configuredExecutable(EXECUTABLE_VARIABLE.VP),
+    stdin: "inherit",
+    stdout: PROCESS_OUTPUT.CAPTURE,
+  })
   if (status !== 0) {
     throw new Error(`cf d1 raw failed on the ${environment} database. Run cf auth login with an account that can write to it.`)
   }
@@ -80,7 +87,8 @@ export const executeD1 = ({
   readonly environment: D1Environment
   readonly statements: readonly string[]
 }): Promise<Record<string, unknown>[][]> =>
-  foldInSequence<readonly string[], Record<string, unknown>[][]>(batchesOf(statements), [], async (results, batch) => [
-    ...results,
-    ...(await executeBatch(environment, batch)),
-  ])
+  foldInSequence<readonly string[], Record<string, unknown>[][]>({
+    initial: [],
+    items: batchesOf(statements),
+    step: async (results, batch) => [...results, ...(await executeBatch({ environment, statements: batch }))],
+  })

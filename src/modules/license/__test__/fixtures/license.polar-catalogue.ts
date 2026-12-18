@@ -8,7 +8,7 @@ import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 
 const LICENSE_KEY_PREFIX = "SAASYLAND"
 
-const TIER_PRODUCTS = LICENSE_TIERS.map((tier) => ({ product: licensePolarProduct(tier, POLAR_PRODUCT_IDS[tier]), tier }))
+const TIER_PRODUCTS = LICENSE_TIERS.map((tier) => ({ product: licensePolarProduct({ id: POLAR_PRODUCT_IDS[tier], tier }), tier }))
 
 export const LICENSE_POLAR_CATALOGUE = {
   discounts: LICENSE_TEST_REGIONAL_BANDS.map(({ basisPoints, countries }) => ({

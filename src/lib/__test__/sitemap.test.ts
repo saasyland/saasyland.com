@@ -19,7 +19,7 @@ import { APP_URL } from "~/src/presentation/branding"
 
 const MODIFIED = "2026-11-17T09:30:00.000Z"
 
-const page = (path: string, robots?: string) => ({
+const page = ({ path, robots }: { readonly path: string; readonly robots?: string }) => ({
   alternates: [
     { href: `${APP_URL}${path}`, hreflang: "en-US" },
     { href: `${APP_URL}${path}`, hreflang: "x-default" },
@@ -49,9 +49,14 @@ describe("isIndexable", () => {
 
 describe("listedPages", () => {
   it("leaves out pages that ask not to be indexed and paths robots.txt disallows", () => {
-    const pages = [page("/"), page("/draft", ROBOTS.NOINDEX), page("/private/report"), page("/docs", ROBOTS.NOINDEX_NOFOLLOW)]
+    const pages = [
+      page({ path: "/" }),
+      page({ path: "/draft", robots: ROBOTS.NOINDEX }),
+      page({ path: "/private/report" }),
+      page({ path: "/docs", robots: ROBOTS.NOINDEX_NOFOLLOW }),
+    ]
 
-    expect(listedPages(pages, "User-agent: *\nDisallow: /private/").map(({ canonical }) => canonical)).toStrictEqual([
+    expect(listedPages({ pages, robotsTxt: "User-agent: *\nDisallow: /private/" }).map(({ canonical }) => canonical)).toStrictEqual([
       `${APP_URL}/`,
       `${APP_URL}/docs`,
     ])
@@ -60,7 +65,7 @@ describe("listedPages", () => {
 
 describe("buildSitemap", () => {
   it("lists every page once, sorted, with the day it last changed and its language alternates", () => {
-    expect(buildSitemap([page("/docs"), page("/")])).toBe(
+    expect(buildSitemap([page({ path: "/docs" }), page({ path: "/" })])).toBe(
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">',
@@ -83,7 +88,7 @@ describe("buildSitemap", () => {
   })
 
   it("dates every page by the UTC day of its own last change", () => {
-    const sitemap = buildSitemap([{ ...page("/blog/post"), modified: "2026-11-20T23:59:59.000Z" }, page("/docs")])
+    const sitemap = buildSitemap([{ ...page({ path: "/blog/post" }), modified: "2026-11-20T23:59:59.000Z" }, page({ path: "/docs" })])
 
     expect(sitemap).toContain(`    <loc>${APP_URL}/blog/post</loc>\n    <lastmod>2026-11-20</lastmod>`)
     expect(sitemap).toContain(`    <loc>${APP_URL}/docs</loc>\n    <lastmod>2026-11-17</lastmod>`)
@@ -91,15 +96,17 @@ describe("buildSitemap", () => {
   })
 
   it("escapes the characters XML reserves", () => {
-    expect(buildSitemap([page(`/search?q="a"&b='c'<d>`)])).toContain(
+    expect(buildSitemap([page({ path: `/search?q="a"&b='c'<d>` })])).toContain(
       `<loc>${APP_URL}/search?q=&quot;a&quot;&amp;b=&apos;c&apos;&lt;d&gt;</loc>`,
     )
   })
 
   it("refuses a page listed twice or an alternate the sitemap does not list", () => {
-    expect(() => buildSitemap([page("/"), page("/")])).toThrow(`${APP_URL}/ is listed twice`)
+    expect(() => buildSitemap([page({ path: "/" }), page({ path: "/" })])).toThrow(`${APP_URL}/ is listed twice`)
     expect(() =>
-      buildSitemap([{ ...page("/"), alternates: [...page("/").alternates, { href: `${APP_URL}/de-DE`, hreflang: "de-DE" }] }]),
+      buildSitemap([
+        { ...page({ path: "/" }), alternates: [...page({ path: "/" }).alternates, { href: `${APP_URL}/de-DE`, hreflang: "de-DE" }] },
+      ]),
     ).toThrow(`${APP_URL}/ names ${APP_URL}/de-DE as an alternate, which is not listed`)
   })
 
@@ -108,12 +115,12 @@ describe("buildSitemap", () => {
   })
 
   it("refuses a page that does not name itself or an x-default among its alternates", () => {
-    const other = page("/other")
+    const other = page({ path: "/other" })
 
-    expect(() => buildSitemap([{ ...page("/docs"), alternates: other.alternates }, other])).toThrow(
+    expect(() => buildSitemap([{ ...page({ path: "/docs" }), alternates: other.alternates }, other])).toThrow(
       `${APP_URL}/docs does not name itself as an alternate`,
     )
-    expect(() => buildSitemap([{ ...page("/docs"), alternates: [{ href: `${APP_URL}/docs`, hreflang: "en-US" }] }])).toThrow(
+    expect(() => buildSitemap([{ ...page({ path: "/docs" }), alternates: [{ href: `${APP_URL}/docs`, hreflang: "en-US" }] }])).toThrow(
       `${APP_URL}/docs names no ${X_DEFAULT_HREFLANG} alternate`,
     )
   })
@@ -127,8 +134,8 @@ describe("buildSitemap", () => {
   })
 
   it("refuses an address that ends in a slash, except the home page", () => {
-    expect(() => buildSitemap([page("/")])).not.toThrow()
-    expect(() => buildSitemap([page("/docs/")])).toThrow(`${APP_URL}/docs/ names ${APP_URL}/docs/, which ends in a slash`)
+    expect(() => buildSitemap([page({ path: "/" })])).not.toThrow()
+    expect(() => buildSitemap([page({ path: "/docs/" })])).toThrow(`${APP_URL}/docs/ names ${APP_URL}/docs/, which ends in a slash`)
   })
 })
 

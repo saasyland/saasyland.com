@@ -64,7 +64,7 @@ export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps
         {
           onError: (error) => {
             if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-              showFieldError(formApi, { controlId: "invite-password", field: "password", message: error.message })
+              showFieldError({ fieldError: { controlId: "invite-password", field: "password", message: error.message }, form: formApi })
 
               return
             }
@@ -84,7 +84,7 @@ export const AcceptInvitationForm = ({ email, token }: AcceptInvitationFormProps
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <FieldGroup>

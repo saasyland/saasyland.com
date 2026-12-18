@@ -91,5 +91,7 @@ export const docsContent = {
     loadedPages.set(path, await docsPageAt(path).load())
   },
 
-  useContent: (page: DocsContentPage, article?: DocsArticleToc): JSX.Element => <DocsContent page={page} {...article} />,
+  useContent: ({ article, page }: { readonly article?: DocsArticleToc | undefined; readonly page: DocsContentPage }): JSX.Element => (
+    <DocsContent page={page} {...article} />
+  ),
 }

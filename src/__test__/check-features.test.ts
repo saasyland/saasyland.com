@@ -72,9 +72,9 @@ describe("removedFeatures", () => {
 
 describe("isInFootprint", () => {
   it("matches a file against the globs of the removed features only", () => {
-    expect(isInFootprint(COURSES_PAGE, [FEATURE.COURSES])).toBe(true)
-    expect(isInFootprint(COURSES_PAGE, [FEATURE.NEWSLETTER])).toBe(false)
-    expect(isInFootprint(ROUTES_FILE, [FEATURE.COURSES])).toBe(false)
+    expect(isInFootprint({ features: [FEATURE.COURSES], file: COURSES_PAGE })).toBe(true)
+    expect(isInFootprint({ features: [FEATURE.NEWSLETTER], file: COURSES_PAGE })).toBe(false)
+    expect(isInFootprint({ features: [FEATURE.COURSES], file: ROUTES_FILE })).toBe(false)
   })
 })
 
@@ -98,17 +98,22 @@ describe("removedNames", () => {
 describe("removedNamespaces", () => {
   it("is the namespace of each removed message file that no kept locale still has", () => {
     expect(
-      removedNamespaces(
-        [CONFIRM_MESSAGES, "messages/pl-PL/pages.newsletter.confirm.json", "messages/en-US/pages.landing.json", "src/data/newsletter.json"],
-        ["messages/pl-PL/pages.landing.json", "src/data/pages.json"],
-      ),
+      removedNamespaces({
+        deleted: [
+          CONFIRM_MESSAGES,
+          "messages/pl-PL/pages.newsletter.confirm.json",
+          "messages/en-US/pages.landing.json",
+          "src/data/newsletter.json",
+        ],
+        kept: ["messages/pl-PL/pages.landing.json", "src/data/pages.json"],
+      }),
     ).toStrictEqual(new Set(["pages.newsletter.confirm"]))
   })
 })
 
 describe("featureRemoval", () => {
   it("keeps the files outside the footprints and prunes what the kept ones name of the removed features", () => {
-    const removal = featureRemoval([FEATURE.NEWSLETTER, FEATURE.TEAM], FILES, PROJECT)
+    const removal = featureRemoval({ features: [FEATURE.NEWSLETTER, FEATURE.TEAM], files: FILES, projectSource: PROJECT })
 
     expect(removal.removed).toStrictEqual([FEATURE.NEWSLETTER, FEATURE.TEAM])
     expect(removal.kept).toStrictEqual([GENERATED, PAGE, ROUTES_FILE, LANDING_MESSAGES])
@@ -151,7 +156,11 @@ describe("featureRemoval", () => {
       [spec]:
         'import { expect, it } from "vite-plus/test"\n\nimport { ROUTES } from "~/src/routes"\n\nit("links the newsletter", () => {\n  expect(ROUTES.NEWSLETTER.BASE).toBe("/newsletter")\n})\n',
     }
-    const removal = featureRemoval([FEATURE.NEWSLETTER], [...FILES, spec], { ...PROJECT, read: (file) => sources[file] ?? "" })
+    const removal = featureRemoval({
+      features: [FEATURE.NEWSLETTER],
+      files: [...FILES, spec],
+      projectSource: { ...PROJECT, read: (file) => sources[file] ?? "" },
+    })
 
     expect(removal.kept).not.toContain(spec)
     expect(removal.sources.has(spec)).toBe(false)
@@ -160,7 +169,10 @@ describe("featureRemoval", () => {
   it("changes nothing when the kept files name nothing the removed features take away", () => {
     const files = FILES.filter((file) => file !== ROUTES_FILE)
 
-    expect(featureRemoval([FEATURE.PAGE_BUILDER], files, PROJECT)).toMatchObject({ problems: [], sources: new Map() })
+    expect(featureRemoval({ features: [FEATURE.PAGE_BUILDER], files, projectSource: PROJECT })).toMatchObject({
+      problems: [],
+      sources: new Map(),
+    })
   })
 })
 
@@ -205,7 +217,7 @@ describe("danglingScripts", () => {
       scripts: { check: "bun run lint && bun run check:content", "check:content": `bun ${CHECK}`, generate: "bun run --bun cn build" },
     })
 
-    expect(danglingScripts(source, targets)).toStrictEqual([
+    expect(danglingScripts({ scriptTargets: targets, source })).toStrictEqual([
       `${PACKAGE_FILE}: \`check:content\` names ${CHECK}, which the removed features delete`,
       `${PACKAGE_FILE}: \`check\` runs \`lint\`, which is neither one of its scripts nor an installed binary`,
     ])
@@ -235,13 +247,15 @@ describe("the scripts of package.json in each scenario", () => {
     })
 
     expect(problems).toStrictEqual([])
-    expect(danglingScripts(sources.get(PACKAGE_FILE) ?? read(PACKAGE_FILE), targetsIn(deleted))).toStrictEqual([])
+    expect(danglingScripts({ scriptTargets: targetsIn(deleted), source: sources.get(PACKAGE_FILE) ?? read(PACKAGE_FILE) })).toStrictEqual(
+      [],
+    )
   })
 
   it("would keep check:content running its deleted script in a site without the content, were they not pruned", () => {
     const deleted = deletedIn(FEATURE_SCENARIO.WITHOUT_CONTENT)
 
-    expect(danglingScripts(read(PACKAGE_FILE), targetsIn(deleted))).toContain(
+    expect(danglingScripts({ scriptTargets: targetsIn(deleted), source: read(PACKAGE_FILE) })).toContain(
       `${PACKAGE_FILE}: \`check:content\` names scripts/check-content.ts, which the removed features delete`,
     )
   })

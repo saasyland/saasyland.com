@@ -92,7 +92,7 @@ Each figure shows its value for the period and, under it, how it compares with t
 
 ### Periods
 
-`timeSeries(period, now)` turns a period into its UTC days, up to and including today, and `previousTimeSeries(period, now)` into the same number of days before them. The server function reads the clock, reads the rows of both periods in one query and returns every day, so the browser draws exactly what the server counted. `bucketOf` in `src/integrations/drizzle-orm/drizzle.time-series.ts` groups the rows with SQLite's `strftime` in UTC, and `pointsOf` puts each total in its day and fills the days without rows with zero. The analytics page keeps its own ranges, `TIME_RANGES`.
+`timeSeries({ now, range: period })` turns a period into its UTC days, up to and including today, and `previousTimeSeries({ now, range: period })` into the same number of days before them. The server function reads the clock, reads the rows of both periods in one query and returns every day, so the browser draws exactly what the server counted. `bucketOf` in `src/integrations/drizzle-orm/drizzle.time-series.ts` groups the rows with SQLite's `strftime` in UTC, and `pointsOf` puts each total in its day and fills the days without rows with zero. The analytics page keeps its own ranges, `TIME_RANGES`.
 
 `PeriodPicker` hands the periods of `PERIODS` to `RangePicker`. `RangePicker` labels each period with the count and the unit of `TIME_RANGE_BUCKETS` (`src/modules/_core/constants/time-series.ts`) through the plural messages of `components.custom.range-picker`; the analytics page uses the same picker, and the data grid's date presets the same counts, so no locale types a number of days or months.
 

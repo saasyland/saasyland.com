@@ -74,14 +74,17 @@ const renderTransfer = () => {
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
   return {
-    ...renderAdmin(
-      <>
-        <ImportCoursesDialog />
-        <ExportCoursesButton />
-        <ExportCoursesButton course={{ id: "course-id", slug: "the-walkthrough" }} />
-      </>,
-      { path: "/admin/courses", queryClient },
-    ),
+    ...renderAdmin({
+      path: "/admin/courses",
+      queryClient,
+      ui: (
+        <>
+          <ImportCoursesDialog />
+          <ExportCoursesButton />
+          <ExportCoursesButton course={{ id: "course-id", slug: "the-walkthrough" }} />
+        </>
+      ),
+    }),
     invalidateQueries,
     user: userEvent.setup({ delay: null }),
   }

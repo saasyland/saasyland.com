@@ -24,7 +24,7 @@ const pressesOf = (element: HTMLElement) => {
   return pressed
 }
 
-const move = (element: HTMLElement, init: PointerEventInit): void => {
+const move = ({ element, init }: { readonly element: HTMLElement; readonly init: PointerEventInit }): void => {
   element.dispatchEvent(new PointerEvent("pointermove", { bubbles: true, cancelable: true, composed: true, ...POSITION, ...init }))
 }
 
@@ -37,7 +37,7 @@ it("fires the pointerdown that WebKit reports as a move after a drag, at the sam
   const button = target()
   const pressed = pressesOf(button)
 
-  move(button, { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerId: 1, pointerType: POINTER.MOUSE })
+  move({ element: button, init: { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerId: 1, pointerType: POINTER.MOUSE } })
   stop()
 
   expect(pressed).toHaveBeenCalledOnce()
@@ -62,7 +62,7 @@ it.each([
   const button = target()
   const pressed = pressesOf(button)
 
-  move(button, init)
+  move({ element: button, init })
   stop()
 
   expect(pressed).not.toHaveBeenCalled()
@@ -73,7 +73,7 @@ it("stops restoring presses once it is cleaned up", () => {
   const button = target()
   const pressed = pressesOf(button)
 
-  move(button, { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerType: POINTER.MOUSE })
+  move({ element: button, init: { button: BUTTON.PRIMARY, buttons: BUTTONS.PRIMARY, pointerType: POINTER.MOUSE } })
 
   expect(pressed).not.toHaveBeenCalled()
 })

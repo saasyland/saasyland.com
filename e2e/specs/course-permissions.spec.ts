@@ -23,9 +23,9 @@ const guardedServerFunctions = async (modules: readonly string[]): Promise<Serve
     ({ file, name }) => modules.some((module) => file.startsWith(`src/modules/${module}/use-cases/`)) && !PUBLIC_READS.includes(name),
   )
 
-const expectRefused = async (request: APIRequestContext, origin: string, functions: readonly ServerFunction[], code: string) => {
+const expectRefused = async ({ code, functions, origin, request }: { readonly code: string; readonly functions: readonly ServerFunction[]; readonly origin: string; readonly request: APIRequestContext }) => {
   for (const serverFunction of functions) {
-    expect(await callServerFunction(request, serverFunction, { origin }), serverFunction.name).toContain(`"${code}"`)
+    expect(await callServerFunction({ request, serverFunction, serverFunctionCall: { origin } }), serverFunction.name).toContain(`"${code}"`)
   }
 }
 
@@ -54,17 +54,17 @@ for (const { area, modules } of [
     expect(functions.length).toBeGreaterThan(0)
 
     const visitor = await playwright.request.newContext({ baseURL: origin })
-    await expectRefused(visitor, origin, functions, ERROR_CODES.UNAUTHORIZED)
+    await expectRefused({ request: visitor, origin, functions, code: ERROR_CODES.UNAUTHORIZED })
     await visitor.dispose()
 
     await authPage.signIn(customer.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
-    await expectRefused(
-      page.request,
+    await expectRefused({
+      request: page.request,
       origin,
-      functions.filter(({ name }) => !SIGNED_IN_READS.includes(name)),
-      ERROR_CODES.FORBIDDEN,
-    )
+      functions: functions.filter(({ name }) => !SIGNED_IN_READS.includes(name)),
+      code: ERROR_CODES.FORBIDDEN,
+    })
 
     await expectSeededCourseIntact(page)
   })

@@ -34,7 +34,7 @@ type CheckoutDouble = zod.infer<typeof checkoutSchema>
 
 const dollars = (minorUnits: number): string => `$${(minorUnits / MINOR_UNITS_PER_DOLLAR).toFixed(2)}`
 
-const discountForm = ({ allow_discount_codes: allowed }: CheckoutDouble, refused: boolean): string => {
+const discountForm = ({ checkoutDouble: { allow_discount_codes: allowed }, refused }: { readonly checkoutDouble: CheckoutDouble; readonly refused: boolean }): string => {
   if (!allowed) {
     return ""
   }
@@ -48,7 +48,15 @@ const discountForm = ({ allow_discount_codes: allowed }: CheckoutDouble, refused
 
 export const isPolarCheckoutPage = (url: URL): boolean => url.origin === CHECKOUT_ORIGIN && CHECKOUT_PATH.test(url.pathname)
 
-const checkoutPage = (checkout: CheckoutDouble, { applying, refused }: { applying: boolean; refused: boolean }): string => {
+const checkoutPage = ({
+  applying,
+  checkout,
+  refused,
+}: {
+  readonly applying: boolean
+  readonly checkout: CheckoutDouble
+  readonly refused: boolean
+}): string => {
   const { embed_origin: embedOrigin, success_url: successUrl, total_amount: total } = checkout
 
   return `<!doctype html>
@@ -61,7 +69,7 @@ const checkoutPage = (checkout: CheckoutDouble, { applying, refused }: { applyin
     <main>
       <h1>Polar checkout test double</h1>
       <p>${POLAR_CHECKOUT_DOUBLE.TOTAL} ${dollars(total)}</p>
-      ${discountForm(checkout, refused)}
+      ${discountForm({ checkoutDouble: checkout, refused })}
       <button id="pay" type="button">Pay</button>
       <button id="close" type="button">Close</button>
     </main>
@@ -88,13 +96,13 @@ const checkoutPage = (checkout: CheckoutDouble, { applying, refused }: { applyin
 </html>`
 }
 
-const applyDiscount = async (context: BrowserContext, secret: string, code: string): Promise<CheckoutDouble | undefined> => {
+const applyDiscount = async ({ code, context, secret }: { readonly code: string; readonly context: BrowserContext; readonly secret: string }): Promise<CheckoutDouble | undefined> => {
   const response = await context.request.get("/__test/polar/checkout-discount", { params: { code, secret } })
 
   return response.ok() ? checkoutSchema.parse(await response.json()) : undefined
 }
 
-const serveCheckout = async (route: Route, context: BrowserContext, headers: Record<string, string>): Promise<void> => {
+const serveCheckout = async ({ context, headers, route }: { readonly context: BrowserContext; readonly headers: Record<string, string>; readonly route: Route }): Promise<void> => {
   const url = new URL(route.request().url())
   const secret = CHECKOUT_PATH.exec(url.pathname)?.groups?.["secret"] ?? ""
   const code = url.searchParams.get(DISCOUNT_PARAM)
@@ -106,18 +114,18 @@ const serveCheckout = async (route: Route, context: BrowserContext, headers: Rec
   }
 
   const checkout = checkoutSchema.parse(await response.json())
-  const discounted = code === null ? checkout : await applyDiscount(context, secret, code)
-  const page = checkoutPage(discounted ?? checkout, { applying: code !== null, refused: discounted === undefined })
+  const discounted = code === null ? checkout : await applyDiscount({ context, secret, code })
+  const page = checkoutPage({ applying: code !== null, checkout: discounted ?? checkout, refused: discounted === undefined })
 
   await route.fulfill({ body: page, contentType: "text/html", headers })
 }
 
 export const servePolarCheckout = async (context: BrowserContext): Promise<void> => {
-  await context.route(isPolarCheckoutPage, async (route) => serveCheckout(route, context, {}))
+  await context.route(isPolarCheckoutPage, async (route) => serveCheckout({ route, context, headers: {} }))
 }
 
 export const refusePolarCheckoutEmbedding = async (context: BrowserContext): Promise<void> => {
-  await context.route(isPolarCheckoutPage, async (route) => serveCheckout(route, context, REFUSE_FRAMING))
+  await context.route(isPolarCheckoutPage, async (route) => serveCheckout({ route, context, headers: REFUSE_FRAMING }))
 }
 
 export const checkoutOverlay = (page: Page): Locator => page.locator(`body > iframe[src^="${CHECKOUT_ORIGIN}/checkout/"]`)

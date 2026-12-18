@@ -28,7 +28,7 @@ const centreInScroller = async ({ source, target }: { readonly source: Locator; 
   }, middle)
 }
 
-export const dragOnto = async (source: Locator, target: Locator, { from, to }: DragPoints): Promise<void> => {
+export const dragOnto = async ({ dragPoints: { from, to }, source, target }: { readonly dragPoints: DragPoints; readonly source: Locator; readonly target: Locator }): Promise<void> => {
   const { mouse } = source.page()
   await centreInScroller({ source, target })
   await expect(source).toBeInViewport({ ratio: 1 })

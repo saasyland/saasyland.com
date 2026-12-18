@@ -97,7 +97,7 @@ vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOrigin
           return Promise.reject(new Error("No course page"))
         }
 
-        const lessonPage = fixtures.lessonPageOf(source, input.lessonSlug)
+        const lessonPage = fixtures.lessonPageOf({ slug: input.lessonSlug, source })
 
         return lessonPage === undefined ? Promise.reject(new Error("No lesson page")) : Promise.resolve(lessonPage)
       },
@@ -161,7 +161,10 @@ describe("course catalogue", () => {
       screen.getByRole("heading", { level: 2, name: withOffer(messages.course.unlock.title) }).closest("aside") ?? document.body,
     )
     expect(band.getByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toHaveAttribute("href", SIGNED_OUT_UNLOCK)
-    expect(band.getByRole("link", { name: "Sign in" })).toHaveAttribute("href", withRedirect(ROUTES.AUTH.SIGN_IN, ROUTES.COURSES))
+    expect(band.getByRole("link", { name: "Sign in" })).toHaveAttribute(
+      "href",
+      withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: ROUTES.COURSES }),
+    )
   })
 
   it("offers a signed-in customer what unlocks the paid lessons, and a holder who has not confirmed their email nothing to buy", async () => {
@@ -276,7 +279,7 @@ describe("course page", () => {
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
     expect(panel.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
-      withRedirect(ROUTES.AUTH.SIGN_IN, "/courses/the-walkthrough"),
+      withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: "/courses/the-walkthrough" }),
     )
   })
 
@@ -308,7 +311,7 @@ describe("course page", () => {
     const panel = within(screen.getByRole("region", { name: "The walkthrough" }))
     expect(panel.getByRole("link", { name: messages.lesson.locked.confirm.title })).toHaveAttribute(
       "href",
-      withRedirect(ROUTES.AUTH.VERIFY_EMAIL, "/courses/the-walkthrough"),
+      withRedirect({ page: ROUTES.AUTH.VERIFY_EMAIL, path: "/courses/the-walkthrough" }),
     )
     expect(panel.queryByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeNull()
     expect(panel.queryByText(messages.course.panel.access)).toBeNull()
@@ -317,8 +320,8 @@ describe("course page", () => {
   it("says a course is being recorded and offers no start link while no lesson plays", async () => {
     const recording = page({
       lessons: [
-        lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW, durationMs: null }),
-        lesson("billing", "Billing", { durationMs: null, locked: true }),
+        lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, durationMs: null }, slug: "boundaries", title: "Boundaries" }),
+        lesson({ overrides: { durationMs: null, locked: true }, slug: "billing", title: "Billing" }),
       ],
       viewer: { mustConfirmEmail: false, signedIn: false },
     })
@@ -334,8 +337,8 @@ describe("course page", () => {
   it("counts no free lesson, tags no free preview and offers nothing to buy while every lesson is being recorded", async () => {
     const recording = page({
       lessons: [
-        lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW, durationMs: null }),
-        lesson("billing", "Billing", { durationMs: null, locked: true }),
+        lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, durationMs: null }, slug: "boundaries", title: "Boundaries" }),
+        lesson({ overrides: { durationMs: null, locked: true }, slug: "billing", title: "Billing" }),
       ],
       viewer: { mustConfirmEmail: false, signedIn: false },
     })
@@ -350,8 +353,8 @@ describe("course page", () => {
   it("starts a learner on the first lesson that plays", async () => {
     const partly = page({
       lessons: [
-        lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW, durationMs: null }),
-        lesson("sessions", "Sessions", { access: LESSON_ACCESS.ACCOUNT }),
+        lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, durationMs: null }, slug: "boundaries", title: "Boundaries" }),
+        lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT }, slug: "sessions", title: "Sessions" }),
       ],
       viewer: { mustConfirmEmail: false, signedIn: true },
     })
@@ -363,7 +366,10 @@ describe("course page", () => {
   })
 
   it("offers only what unlocks a course whose lessons are all locked", async () => {
-    const locked = page({ lessons: [lesson("billing", "Billing", { locked: true })], viewer: { mustConfirmEmail: false, signedIn: false } })
+    const locked = page({
+      lessons: [lesson({ overrides: { locked: true }, slug: "billing", title: "Billing" })],
+      viewer: { mustConfirmEmail: false, signedIn: false },
+    })
     await renderCourses({ data: locked, path: "/courses/the-walkthrough" })
 
     expect(screen.queryByRole("link", { name: messages.course.start })).toBeNull()
@@ -383,7 +389,7 @@ describe("course page panel and lists", () => {
 
   it("introduces the course with its cover, level, size, outcomes, prerequisites and what it includes", async () => {
     const lessons = [
-      lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW, captioned: true }),
+      lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, captioned: true }, slug: "boundaries", title: "Boundaries" }),
       ...courseLessons(GUEST_PAGE).slice(1),
     ]
     const data = {
@@ -418,7 +424,7 @@ describe("course page panel and lists", () => {
 
   it("leaves out what a course does not have and the chapter heading of a course with one chapter", async () => {
     const lessons = ["Boundaries", "Sessions", "Billing", "Coverage"].map((title) =>
-      lesson(title.toLowerCase(), title, { durationMs: null }),
+      lesson({ overrides: { durationMs: null }, slug: title.toLowerCase(), title }),
     )
     const single = { ...GUEST_PAGE, chapters: [{ id: "only", lessons, summary: "Everything.", title: "Agents" }] }
     await renderCourses({ data: single, path: "/courses/the-walkthrough" })

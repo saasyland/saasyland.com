@@ -39,11 +39,17 @@ export const setCoursePage = (page: Course["page"]): void => {
 
 export const currentCoursePage = (): Course["page"] | undefined => coursePages.get("current")
 
-export const setLessonMaterials = (slug: string, attachments: Lesson["attachment"][]): void => {
+export const setLessonMaterials = ({
+  attachments,
+  slug,
+}: {
+  readonly attachments: Lesson["attachment"][]
+  readonly slug: string
+}): void => {
   materials.set(slug, attachments)
 }
 
-export const setLessonDetail = (slug: string, detail: LessonDetail): void => {
+export const setLessonDetail = ({ detail, slug }: { readonly detail: LessonDetail; readonly slug: string }): void => {
   details.set(slug, detail)
 }
 
@@ -58,8 +64,8 @@ export const resetCoursePages = (): void => {
   save.mockImplementation(({ completed, lessonId }) => Promise.resolve({ completed, lessonId }))
 }
 
-export const lessonPageOf = (source: Course["page"], slug: string): Lesson["page"] | undefined => {
-  const { lesson: entry, next, previous } = locateLesson(courseLessons(source), slug)
+export const lessonPageOf = ({ slug, source }: { readonly slug: string; readonly source: Course["page"] }): Lesson["page"] | undefined => {
+  const { lesson: entry, next, previous } = locateLesson({ lessons: courseLessons(source), slug })
 
   return (
     entry && {
@@ -81,11 +87,12 @@ export const lessonPageOf = (source: Course["page"], slug: string): Lesson["page
 
 export const withOffer = (message: string): string => message.replace("{offer}", COURSE_ACCESS_TEST_NAMES.offer)
 
-export const withRedirect = (page: string, path: string): string => `${page}?${new URLSearchParams({ redirect: path }).toString()}`
+export const withRedirect = ({ page, path }: { readonly page: string; readonly path: string }): string =>
+  `${page}?${new URLSearchParams({ redirect: path }).toString()}`
 
 export const SIGNED_IN_UNLOCK = ROUTES.COURSES
 
-export const SIGNED_OUT_UNLOCK = withRedirect(ROUTES.AUTH.SIGN_UP, SIGNED_IN_UNLOCK)
+export const SIGNED_OUT_UNLOCK = withRedirect({ page: ROUTES.AUTH.SIGN_UP, path: SIGNED_IN_UNLOCK })
 
 export const PLAYBACK: Video["playback"] = {
   captions: [],
@@ -95,7 +102,15 @@ export const PLAYBACK: Video["playback"] = {
   storyboard: "/media/a.b/v/storyboard.vtt",
 }
 
-export const lesson = (slug: string, title: string, overrides: Partial<Course["pageLesson"]> = {}): Course["pageLesson"] => ({
+export const lesson = ({
+  overrides = {},
+  slug,
+  title,
+}: {
+  readonly overrides?: Partial<Course["pageLesson"]>
+  readonly slug: string
+  readonly title: string
+}): Course["pageLesson"] => ({
   access: LESSON_ACCESS.PAID,
   captioned: false,
   chapterId: "chapter",
@@ -141,34 +156,34 @@ export const page = ({
 
 export const GUEST_PAGE = page({
   lessons: [
-    lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW }),
-    lesson("sessions", "Sessions", { access: LESSON_ACCESS.ACCOUNT, locked: true }),
-    lesson("billing", "Billing", { locked: true }),
-    lesson("coverage", "Coverage", { durationMs: null, locked: true }),
+    lesson({ overrides: { access: LESSON_ACCESS.PREVIEW }, slug: "boundaries", title: "Boundaries" }),
+    lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT, locked: true }, slug: "sessions", title: "Sessions" }),
+    lesson({ overrides: { locked: true }, slug: "billing", title: "Billing" }),
+    lesson({ overrides: { durationMs: null, locked: true }, slug: "coverage", title: "Coverage" }),
   ],
   viewer: { mustConfirmEmail: false, signedIn: false },
 })
 
 export const LEARNER_PAGE = page({
   lessons: [
-    lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW, completed: true }),
-    lesson("sessions", "Sessions", { access: LESSON_ACCESS.ACCOUNT, positionMs: 42_500 }),
-    lesson("billing", "Billing"),
-    lesson("coverage", "Coverage", { durationMs: null }),
+    lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, completed: true }, slug: "boundaries", title: "Boundaries" }),
+    lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT, positionMs: 42_500 }, slug: "sessions", title: "Sessions" }),
+    lesson({ slug: "billing", title: "Billing" }),
+    lesson({ overrides: { durationMs: null }, slug: "coverage", title: "Coverage" }),
   ],
   viewer: { mustConfirmEmail: false, signedIn: true },
 })
 
 export const CUSTOMER_PAGE = page({
   lessons: [
-    lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW }),
-    lesson("sessions", "Sessions", { access: LESSON_ACCESS.ACCOUNT }),
-    lesson("billing", "Billing", { locked: true }),
+    lesson({ overrides: { access: LESSON_ACCESS.PREVIEW }, slug: "boundaries", title: "Boundaries" }),
+    lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT }, slug: "sessions", title: "Sessions" }),
+    lesson({ overrides: { locked: true }, slug: "billing", title: "Billing" }),
   ],
   viewer: { mustConfirmEmail: false, signedIn: true },
 })
 
-export const completeLesson = (source: Course["page"], slug: string): Course["page"] => ({
+export const completeLesson = ({ slug, source }: { readonly slug: string; readonly source: Course["page"] }): Course["page"] => ({
   ...source,
   chapters: source.chapters.map((chapter) => ({
     ...chapter,

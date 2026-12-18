@@ -18,7 +18,7 @@ describe("localDatabaseFile", () => {
 
   it("names the SQLite file in which Miniflare keeps the development database", async () => {
     const root = createContentDirectory({})
-    const { dispose, env } = await localPlatform(ENVIRONMENT.DEVELOPMENT, root)
+    const { dispose, env } = await localPlatform({ mode: ENVIRONMENT.DEVELOPMENT, root })
     onTestFinished(dispose)
 
     await env.DB.prepare("select 1").run()

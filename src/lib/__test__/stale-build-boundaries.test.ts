@@ -42,7 +42,7 @@ const ERROR_PROP = "error"
 
 const descendants = (node: ESTree.Node): ESTree.Node[] => [node, ...childNodes(node).flatMap(([, child]) => descendants(child))]
 
-const parseModule = (file: string, source: string): Module => {
+const parseModule = ({ file, source }: { readonly file: string; readonly source: string }): Module => {
   const { errors, program } = parseSync(file, source)
 
   if (errors.length > 0) {
@@ -60,7 +60,8 @@ const keyName = (key: ESTree.PropertyKey): string => {
   return key.type === "Literal" ? String(key.value) : ""
 }
 
-const at = (module: Module, node: ESTree.Node): string => `${module.file}:${String(module.source.slice(0, node.start).split("\n").length)}`
+const at = ({ module, node }: { readonly module: Module; readonly node: ESTree.Node }): string =>
+  `${module.file}:${String(module.source.slice(0, node.start).split("\n").length)}`
 
 const optionFallbacks = (node: ESTree.Node): Fallback[] => {
   if (node.type !== "ObjectExpression") {
@@ -115,7 +116,7 @@ const errorBinding = (fn: ESTree.ArrowFunctionExpression | ESTree.Function): str
   return property?.type === "Property" && property.value.type === "Identifier" ? property.value.name : ""
 }
 
-const throwsOnly = (statement: ESTree.Statement, name: string): boolean => {
+const throwsOnly = ({ name, statement }: { readonly name: string; readonly statement: ESTree.Statement }): boolean => {
   const [thrown] = statement.type === "BlockStatement" && statement.body.length === 1 ? statement.body : [statement]
 
   return thrown?.type === "ThrowStatement" && thrown.argument.type === "Identifier" && thrown.argument.name === name
@@ -125,11 +126,17 @@ const importsCheck = (module: Module): boolean =>
   module.nodes.some(
     (node) =>
       node.type === "ImportDeclaration" &&
-      resolveSourceFile(module.file, node.source.value, new Set([STALE_BUILD_MODULE])) === STALE_BUILD_MODULE &&
+      resolveSourceFile({ files: new Set([STALE_BUILD_MODULE]), from: module.file, specifier: node.source.value }) === STALE_BUILD_MODULE &&
       node.specifiers.some((specifier) => specifier.type === "ImportSpecifier" && nameOf(specifier.imported) === STALE_BUILD_CHECK),
   )
 
-const passesStaleBuildsOn = (module: Module, fn: ESTree.ArrowFunctionExpression | ESTree.Function): boolean => {
+const passesStaleBuildsOn = ({
+  fn,
+  module,
+}: {
+  readonly fn: ESTree.ArrowFunctionExpression | ESTree.Function
+  readonly module: Module
+}): boolean => {
   const name = errorBinding(fn)
   const [first] = fn.body?.type === "BlockStatement" ? fn.body.body : []
 
@@ -144,11 +151,11 @@ const passesStaleBuildsOn = (module: Module, fn: ESTree.ArrowFunctionExpression 
     first.test.arguments.length === 1 &&
     first.test.arguments[0]?.type === "Identifier" &&
     first.test.arguments[0].name === name &&
-    throwsOnly(first.consequent, name)
+    throwsOnly({ name, statement: first.consequent })
   )
 }
 
-const declarationsOf = (module: Module, name: string): ESTree.Node[] =>
+const declarationsOf = ({ module, name }: { readonly module: Module; readonly name: string }): ESTree.Node[] =>
   module.nodes.flatMap((node) => {
     if (node.type === "VariableDeclarator" && node.id.type === "Identifier" && node.id.name === name && node.init !== null) {
       return [node.init]
@@ -161,24 +168,36 @@ const declarationsOf = (module: Module, name: string): ESTree.Node[] =>
     return []
   })
 
-const destructuredKeysOf = (module: Module, name: string): string[] =>
+const destructuredKeysOf = ({ module, name }: { readonly module: Module; readonly name: string }): string[] =>
   module.nodes
     .flatMap((node): ESTree.Node[] => (node.type === "ObjectPattern" ? node.properties : []))
     .flatMap((item) =>
       item.type === "Property" && item.value.type === "Identifier" && item.value.name === name ? [keyName(item.key)] : [],
     )
 
-const propertyValuesOf = (module: Module, key: string): ESTree.Node[] =>
+const propertyValuesOf = ({ key, module }: { readonly key: string; readonly module: Module }): ESTree.Node[] =>
   module.nodes
     .flatMap((node) => (node.type === "ObjectExpression" ? node.properties : []))
     .flatMap((item) => (item.type === "Property" && keyName(item.key) === key ? [item.value] : []))
 
-const importOf = (module: Module, name: string, modules: Modules): { readonly file: string; readonly imported: string } | null => {
+const importOf = ({
+  module,
+  modules,
+  name,
+}: {
+  readonly module: Module
+  readonly modules: Modules
+  readonly name: string
+}): { readonly file: string; readonly imported: string } | null => {
   for (const node of module.nodes) {
     if (node.type === "ImportDeclaration") {
       const specifier = node.specifiers.find((item) => item.type === "ImportSpecifier" && item.local.name === name)
 
-      const file = resolveSourceFile(module.file, node.source.value, new Set([...modules.keys(), DECISION_POINT.file]))
+      const file = resolveSourceFile({
+        files: new Set([...modules.keys(), DECISION_POINT.file]),
+        from: module.file,
+        specifier: node.source.value,
+      })
       if (specifier?.type === "ImportSpecifier" && file !== undefined) {
         return { file, imported: nameOf(specifier.imported) }
       }
@@ -188,52 +207,55 @@ const importOf = (module: Module, name: string, modules: Modules): { readonly fi
   return null
 }
 
-const passesOn = (module: Module, node: ESTree.Node, { modules, seen }: Walk): boolean => {
+const passesOn = ({ module, modules, node, seen }: Walk & { readonly module: Module; readonly node: ESTree.Node }): boolean => {
   if (seen.has(node)) {
     return false
   }
 
   const visited: Walk = { modules, seen: new Set([...seen, node]) }
   if (isFunctionNode(node)) {
-    return passesStaleBuildsOn(module, node)
+    return passesStaleBuildsOn({ fn: node, module })
   }
 
   if (node.type !== "Identifier") {
     return false
   }
 
-  const imported = importOf(module, node.name, modules)
+  const imported = importOf({ module, modules, name: node.name })
   if (imported !== null) {
     const target = modules.get(imported.file)
     if (imported.file === DECISION_POINT.file && imported.imported === DECISION_POINT.name) {
       return true
     }
 
-    return target !== undefined && declarationsOf(target, imported.imported).some((found) => passesOn(target, found, visited))
+    return (
+      target !== undefined &&
+      declarationsOf({ module: target, name: imported.imported }).some((found) => passesOn({ ...visited, module: target, node: found }))
+    )
   }
 
   const candidates = [
-    ...declarationsOf(module, node.name),
-    ...destructuredKeysOf(module, node.name).flatMap((key) => propertyValuesOf(module, key)),
+    ...declarationsOf({ module, name: node.name }),
+    ...destructuredKeysOf({ module, name: node.name }).flatMap((key) => propertyValuesOf({ key, module })),
   ]
 
-  return candidates.length > 0 && candidates.every((candidate) => passesOn(module, candidate, visited))
+  return candidates.length > 0 && candidates.every((candidate) => passesOn({ ...visited, module, node: candidate }))
 }
 
 const checkBoundaries = (sources: ReadonlyMap<string, string>): BoundaryCheck[] => {
-  const modules: Modules = new Map([...sources].map(([file, source]) => [file, parseModule(file, source)]))
+  const modules: Modules = new Map([...sources].map(([file, source]) => [file, parseModule({ file, source })]))
 
   return [...modules.values()].flatMap((module) =>
     fallbacksIn(module).map(([boundary, fallback]) => ({
-      at: at(module, boundary),
-      passesOn: fallback !== null && passesOn(module, fallback, { modules, seen: new Set() }),
+      at: at({ module, node: boundary }),
+      passesOn: fallback !== null && passesOn({ module, modules, node: fallback, seen: new Set() }),
     })),
   )
 }
 
 const STALE_BUILD_IMPORT = 'import { isStaleBuildError } from "~/src/lib/stale-build"'
 
-const checksOf = (source: string, others: Readonly<Record<string, string>> = {}): boolean[] =>
+const checksOf = ({ others = {}, source }: { readonly others?: Readonly<Record<string, string>>; readonly source: string }): boolean[] =>
   checkBoundaries(new Map([["src/page.tsx", source], [STALE_BUILD_MODULE, ""], ...Object.entries(others)])).map(
     ({ passesOn: passes }) => passes,
   )
@@ -270,7 +292,7 @@ describe("error boundaries and stale builds", () => {
       "export class Boundary extends Component { static getDerivedStateFromError() { return { failed: true } } }",
     ],
   ])("finds %s", (_, source) => {
-    expect(checksOf(source)).toStrictEqual([false])
+    expect(checksOf({ source })).toStrictEqual([false])
   })
 
   it.each([
@@ -291,7 +313,7 @@ describe("error boundaries and stale builds", () => {
       `${STALE_BUILD_IMPORT}\nconst ITEMS = LIST.map((item) => ({ Failed: ({ error }) => { if (isStaleBuildError(error)) { throw error }\n return <p>{item}</p> }, item }))\nexport const A = () => ITEMS.map(({ Failed, item }) => <CatchBoundary errorComponent={Failed} getResetKey={() => item} key={item}><B /></CatchBoundary>)`,
     ],
   ])("passes %s", (_, source) => {
-    expect(checksOf(source)).toStrictEqual([true])
+    expect(checksOf({ source })).toStrictEqual([true])
   })
 
   it("follows a component imported from another file of src", () => {
@@ -299,8 +321,8 @@ describe("error boundaries and stale builds", () => {
       'import { Failed } from "~/src/failed"\nexport const A = () => <CatchBoundary errorComponent={Failed} getResetKey={() => 1}><B /></CatchBoundary>'
     const passing = `${STALE_BUILD_IMPORT}\nexport const Failed = ({ error }) => { if (isStaleBuildError(error)) { throw error }\n return <p>Failed</p> }`
 
-    expect(checksOf(boundary, { "src/failed.tsx": passing })).toStrictEqual([true])
-    expect(checksOf(boundary, { "src/failed.tsx": "export const Failed = () => <p>Failed</p>" })).toStrictEqual([false])
+    expect(checksOf({ others: { "src/failed.tsx": passing }, source: boundary })).toStrictEqual([true])
+    expect(checksOf({ others: { "src/failed.tsx": "export const Failed = () => <p>Failed</p>" }, source: boundary })).toStrictEqual([false])
   })
 
   it("finds every boundary in src, and each one hands an error from a newer deploy to DefaultError", () => {

@@ -43,19 +43,19 @@ afterEach(() => {
 
 describe("admin navigation", () => {
   it.each(["/admin", "/admin/unknown"])("renders breadcrumbs and navigation for %s", (path) => {
-    renderAdminPage(AdminRoute.options.component, { path })
+    renderAdminPage({ Page: AdminRoute.options.component, path })
     expect(screen.getAllByRole("link", { name: navigationAuthMessages.admin.dashboard }).length).toBeGreaterThan(0)
     expect(screen.getByRole("navigation", { name: pagesAdminMessages.components.breadcrumbs.home })).toBeVisible()
   })
 
   it.each(["/admin", "/admin/orders"])("links the wordmark to the home page from %s", (path) => {
-    renderAdminPage(AdminRoute.options.component, { path })
+    renderAdminPage({ Page: AdminRoute.options.component, path })
 
     expect(screen.getByRole("link", { name: APP_NAME })).toHaveAttribute("href", ROUTES.HOME)
   })
 
   it("leaves a sub-page out of the breadcrumbs when its area does not name it", () => {
-    const { container } = renderAdmin(<AdminBreadcrumbs />, { path: "/admin/settings/unknown" })
+    const { container } = renderAdmin({ path: "/admin/settings/unknown", ui: <AdminBreadcrumbs /> })
 
     expect(screen.getByRole("link", { name: navigationAuthMessages.admin.settings })).toHaveAttribute("href", "/admin/settings")
     expect(breadcrumbDividers(container)).toHaveLength(1)
@@ -63,7 +63,7 @@ describe("admin navigation", () => {
   })
 
   it("names a sub-page in the breadcrumbs when its area does", () => {
-    const { container } = renderAdmin(<AdminBreadcrumbs />, { path: "/admin/courses/create" })
+    const { container } = renderAdmin({ path: "/admin/courses/create", ui: <AdminBreadcrumbs /> })
 
     expect(screen.getByRole("link", { name: navigationCoursesMessages.admin.courses })).toHaveAttribute("href", "/admin/courses")
     expect(screen.getByText(navigationCoursesMessages.breadcrumbs.create)).toHaveAttribute("aria-current", "page")
@@ -71,16 +71,18 @@ describe("admin navigation", () => {
   })
 
   it.each(["/", "/app"])("does not show admin breadcrumbs outside admin at %s", (path) => {
-    const { container } = renderAdmin(<AdminBreadcrumbs />, { path })
+    const { container } = renderAdmin({ path, ui: <AdminBreadcrumbs /> })
     expect(container).toBeEmptyDOMElement()
   })
 
   it("opens settings from the account menu", async () => {
-    const result = renderAdmin(
-      <SidebarProvider>
-        <UserWidget />
-      </SidebarProvider>,
-    )
+    const result = renderAdmin({
+      ui: (
+        <SidebarProvider>
+          <UserWidget />
+        </SidebarProvider>
+      ),
+    })
     const navigate = vi.spyOn(result.router, "navigate").mockResolvedValue()
     await userEvent.click(screen.getByRole("button", { name: /Test User/u }))
     await userEvent.click(screen.getByRole("menuitem", { name: pagesAdminMessages.components.userWidget.settings }))
@@ -97,19 +99,21 @@ describe("admin navigation", () => {
 
     session.user.name = ""
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
-    renderAdmin(
-      <SidebarProvider>
-        <UserWidget />
-      </SidebarProvider>,
-      { queryClient },
-    )
+    renderAdmin({
+      queryClient,
+      ui: (
+        <SidebarProvider>
+          <UserWidget />
+        </SidebarProvider>
+      ),
+    })
     expect(screen.getByRole("button", { name: new RegExp(session.user.email, "u") })).toBeVisible()
   })
 
   it("hides account details after the session ends", () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
-    const { container } = renderAdmin(<UserWidget />, { queryClient })
+    const { container } = renderAdmin({ queryClient, ui: <UserWidget /> })
     expect(container).toBeEmptyDOMElement()
   })
 })
@@ -126,7 +130,7 @@ describe("console settings", () => {
     vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.PREFERENCES })
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
-    renderAdminPage(SettingsRoute.options.component, { queryClient })
+    renderAdminPage({ Page: SettingsRoute.options.component, queryClient })
     expect(screen.getByRole("combobox", { name: preferencesCardMessages.timezone.label })).toHaveValue(timezonesMessages.UTC)
     expect(screen.getByRole("tab", { name: settingsMessages.sections.security.title })).toHaveAttribute(
       "href",
@@ -138,7 +142,7 @@ describe("console settings", () => {
     vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.SECURITY })
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, null)
-    renderAdminPage(SettingsRoute.options.component, { queryClient })
+    renderAdminPage({ Page: SettingsRoute.options.component, queryClient })
     expect(await screen.findByRole("tab", { name: settingsMessages.sections.security.title })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("button", { name: authSecurityMessages.twoFactor.enable })).toBeVisible()
     expect(screen.getByLabelText(authSecurityMessages.password.current)).toHaveValue("")
@@ -146,7 +150,7 @@ describe("console settings", () => {
 
   it("lists the business section for an admin, with its logo and its profile, and nothing that deletes the account", () => {
     vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.BUSINESS })
-    renderAdminPage(SettingsRoute.options.component)
+    renderAdminPage({ Page: SettingsRoute.options.component })
     expect(screen.getByRole("heading", { level: 1, name: pagesAdminSettingsMessages.title })).toBeVisible()
     expect(screen.getByRole("heading", { level: 2, name: settingsMessages.sections.business.title })).toBeVisible()
     expect(screen.getByRole("textbox", { name: pagesAdminSettingsMessages.business.name })).toHaveValue(adminBusinessProfile().name)
@@ -156,14 +160,14 @@ describe("console settings", () => {
 
   it("shows the admin's own saved time zone and no newsletter switch", () => {
     vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.PREFERENCES })
-    renderAdminPage(SettingsRoute.options.component)
+    renderAdminPage({ Page: SettingsRoute.options.component })
     expect(screen.getByRole("combobox", { name: preferencesCardMessages.timezone.label })).toHaveValue(timezonesMessages["Europe/Warsaw"])
     expect(screen.queryByRole("switch")).toBeNull()
   })
 
   it("sums up the admin's account without a way to delete it", () => {
     vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.ACCOUNT })
-    renderAdminPage(SettingsRoute.options.component)
+    renderAdminPage({ Page: SettingsRoute.options.component })
     expect(screen.getByRole("heading", { level: 3, name: settingsMessages.account.permissions.title })).toBeVisible()
     expect(screen.getByText(settingsMessages.account.roles.admin)).toBeVisible()
     expect(screen.queryByRole("button", { name: authSecurityMessages.delete.start })).toBeNull()

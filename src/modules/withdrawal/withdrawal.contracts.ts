@@ -53,16 +53,31 @@ export interface MatchedContract {
   readonly userId: string
 }
 
-const sameText = (column: SQLWrapper, value: string): SQL => sql`lower(${column}) = ${value.toLowerCase()}`
+const sameText = ({ column, value }: { readonly column: SQLWrapper; readonly value: string }): SQL =>
+  sql`lower(${column}) = ${value.toLowerCase()}`
 
-const isClaimedBy = ({ email, userId }: ContractClaim, contract: ActiveContract): boolean =>
-  contract.userId === userId || contract.email.toLowerCase() === email.toLowerCase()
+const isClaimedBy = ({
+  contract,
+  contractClaim: { email, userId },
+}: {
+  readonly contract: ActiveContract
+  readonly contractClaim: ContractClaim
+}): boolean => contract.userId === userId || contract.email.toLowerCase() === email.toLowerCase()
 
-export const matchContract = async (claim: ContractClaim, now: Date): Promise<MatchedContract | undefined> => {
+export const matchContract = async ({
+  claim,
+  now,
+}: {
+  readonly claim: ContractClaim
+  readonly now: Date
+}): Promise<MatchedContract | undefined> => {
   const contracts = await activeContracts(
-    or(sameText(license.polarOrderId, claim.reference), sameText(order.invoiceNumber, claim.reference)),
+    or(
+      sameText({ column: license.polarOrderId, value: claim.reference }),
+      sameText({ column: order.invoiceNumber, value: claim.reference }),
+    ),
   )
-  const contract = contracts.find((candidate) => isClaimedBy(claim, candidate))
+  const contract = contracts.find((candidate) => isClaimedBy({ contract: candidate, contractClaim: claim }))
 
   return (
     contract && {

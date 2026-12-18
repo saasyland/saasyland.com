@@ -26,7 +26,7 @@ import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.c
 const UPLOAD_RATE_LIMIT = { max: LESSON_ATTACHMENT_UPLOADS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
 
 export const uploadLessonAttachment = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("upload-lesson-attachment", UPLOAD_RATE_LIMIT), authorized({ course: ["update"] })])
+  .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-lesson-attachment" }), authorized({ course: ["update"] })])
   .validator((input: LessonAttachment["uploadLessonAttachment"]) => lessonAttachmentZodSchemas.uploadLessonAttachment.parse(input))
   .handler(async ({ data: { file, lessonId, title } }) => {
     const [owner] = await db.select({ id: lesson.id }).from(lesson).where(eq(lesson.id, lessonId)).limit(1)

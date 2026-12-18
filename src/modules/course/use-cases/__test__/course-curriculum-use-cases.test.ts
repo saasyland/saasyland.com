@@ -27,8 +27,13 @@ const signInAs = (role: string): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
 }
 
-const reorder = (chapters: Course["reorderCurriculum"]["chapters"], courseId: string = IDS.COURSE) =>
-  executeMutation(reorderCurriculumMutation, { chapters, courseId })
+const reorder = ({
+  chapters,
+  courseId = IDS.COURSE,
+}: {
+  readonly chapters: Course["reorderCurriculum"]["chapters"]
+  readonly courseId?: string
+}) => executeMutation({ options: reorderCurriculumMutation, variables: { chapters, courseId } })
 
 const storedOrder = async () => {
   const [chapters, lessons] = await Promise.all([
@@ -62,7 +67,7 @@ describe("reorderCurriculum", () => {
       { chapterId: IDS.CHAPTER_TWO, lessonIds: [LESSON_IDS.PAID_WITHOUT_VIDEO, LESSON_IDS.DRAFT] },
     ]
 
-    await expect(reorder(order)).resolves.toStrictEqual({ courseId: IDS.COURSE, moved: 4 })
+    await expect(reorder({ chapters: order })).resolves.toStrictEqual({ courseId: IDS.COURSE, moved: 4 })
 
     await expect(storedOrder()).resolves.toStrictEqual(order)
   })
@@ -71,9 +76,9 @@ describe("reorderCurriculum", () => {
     signInAs(ROLE_CODES.ADMIN)
     const order = [SECOND, FIRST]
 
-    await expect(reorder(order)).resolves.toStrictEqual({ courseId: IDS.COURSE, moved: 2 })
+    await expect(reorder({ chapters: order })).resolves.toStrictEqual({ courseId: IDS.COURSE, moved: 2 })
     await expect(storedOrder()).resolves.toStrictEqual(order)
-    await expect(reorder(order)).resolves.toStrictEqual({ courseId: IDS.COURSE, moved: 0 })
+    await expect(reorder({ chapters: order })).resolves.toStrictEqual({ courseId: IDS.COURSE, moved: 0 })
   })
 
   it.each([
@@ -87,19 +92,19 @@ describe("reorderCurriculum", () => {
   ])("refuses an order with $name, which means the curriculum changed elsewhere", async ({ chapters }) => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(reorder(chapters)).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(reorder({ chapters })).rejects.toThrow(ERROR_CODES.CONFLICT)
     await expect(storedOrder()).resolves.toStrictEqual(CURRENT)
   })
 
   it("rejects a course without a curriculum", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(reorder(CURRENT, MISSING_ID)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(reorder({ chapters: CURRENT, courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("is for staff only", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
-    await expect(reorder(CURRENT)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(reorder({ chapters: CURRENT })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })

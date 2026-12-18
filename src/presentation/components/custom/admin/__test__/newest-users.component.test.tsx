@@ -25,7 +25,7 @@ const renderPanel = (rows: readonly User["select"][]) => {
     .find({ queryKey })
     ?.setState({ dataUpdatedAt: fixtureDate.getTime() + DAY_MS })
 
-  return renderAdmin(<NewestUsers />, { queryClient })
+  return renderAdmin({ queryClient, ui: <NewestUsers /> })
 }
 
 describe("newest users", () => {

@@ -16,7 +16,7 @@ import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const resendPurchaseConfirmation = createServerFn({ method: "POST" })
   .middleware([
-    withRateLimit(LICENSE_STAFF_RATE_LIMIT_KIND.RESEND_CONFIRMATION, RATE_LIMITS.SENSITIVE),
+    withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: LICENSE_STAFF_RATE_LIMIT_KIND.RESEND_CONFIRMATION }),
     authorized({ license: ["resend"] }),
   ])
   .validator((input: License["resendPurchaseConfirmation"]) => licenseZodSchemas.resendPurchaseConfirmation.parse(input))

@@ -10,7 +10,7 @@ import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 
 export const generateBackupCodes = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("generate-backup-codes", RATE_LIMITS.SENSITIVE), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "generate-backup-codes" }), authorized()])
   .validator((input: TwoFactor["generateBackupCodes"]) => twoFactorZodSchemas.generateBackupCodes.parse(input))
   .handler(({ context, data }) => auth.api.generateBackupCodes({ body: data, headers: context.requestHeaders }))
 

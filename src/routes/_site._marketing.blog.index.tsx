@@ -39,7 +39,7 @@ const BlogIndexPage = (): JSX.Element => {
 
   const structuredDataHtml = buildBlogStructuredDataHtml({
     description: metadata.description,
-    listed: blogArchivePage(posts, BLOG_ARCHIVE.FIRST_PAGE),
+    listed: blogArchivePage({ posts, page: BLOG_ARCHIVE.FIRST_PAGE }),
     locale,
     offset: 0,
     pathname: ROUTES.BLOG.INDEX,
@@ -96,7 +96,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
   validateSearch: zod.object({
     page: searchParam(LOADED_PAGES),
     q: searchText(),
-    sort: searchChoice(BLOG_SORTS, SEARCH_DEFAULTS.sort),
+    sort: searchChoice({ choices: BLOG_SORTS, fallback: SEARCH_DEFAULTS.sort }),
     tag: searchParam(TOPIC),
   }),
   component: BlogIndexPage,
@@ -115,7 +115,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
       namespace: "pages.blog.index",
     })
     const { featured, latest, updated } = blogHighlights(index)
-    const summarize = (posts: typeof index) => posts.map((post) => toBlogPostSummary(post, locale))
+    const summarize = (posts: typeof index) => posts.map((post) => toBlogPostSummary({ locale, post }))
 
     return {
       featured: summarize(featured),

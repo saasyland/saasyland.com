@@ -26,10 +26,13 @@ const ANYWHERE = new Headers()
 const FROM_REGION = new Headers({ [COUNTRY_HEADER]: REGIONAL_COUNTRY })
 const FIRST_ORDER_ID = "polar-order-first"
 
-const listPrice = (tier: LicenseTier): number => toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE)
+const listPrice = (tier: LicenseTier): number => toMinorUnits({ amount: LICENSE_TEST_PRICES[tier], currency: DEFAULT_CURRENCY_CODE })
 
 const regionalPrice = (tier: LicenseTier): number =>
-  toMinorUnits(testRegionalPrice(LICENSE_TEST_PRICES[tier], REGIONAL_COUNTRY), DEFAULT_CURRENCY_CODE)
+  toMinorUnits({
+    amount: testRegionalPrice({ country: REGIONAL_COUNTRY, price: LICENSE_TEST_PRICES[tier] }),
+    currency: DEFAULT_CURRENCY_CODE,
+  })
 
 const CORE_PRICE = listPrice(LICENSE_TIER.CORE)
 const COMPLETE_PRICE = listPrice(LICENSE_TIER.COMPLETE)
@@ -40,7 +43,13 @@ const coreHolder = () => ({
   polarOrderId: FIRST_ORDER_ID,
 })
 
-const copyOrder = async (customerId: string, overrides: Partial<Order["insert"]> = {}): Promise<void> => {
+const copyOrder = async ({
+  customerId,
+  overrides = {},
+}: {
+  readonly customerId: string
+  readonly overrides?: Partial<Order["insert"]>
+}): Promise<void> => {
   await db.insert(order).values(
     orderRow({
       customerId,
@@ -60,10 +69,10 @@ const includedTax = (price: number): number => Math.round(price - price / (1 + I
 describe("the price of an upgrade", () => {
   it("charges the higher tier's price less what the licence orders charged, read from their copies without asking Polar", async () => {
     const license = coreHolder()
-    await copyOrder(license.polarCustomerId)
+    await copyOrder({ customerId: license.polarCustomerId })
     revokePolarScope(POLAR_SCOPE.ORDERS)
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toStrictEqual({
+    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toStrictEqual({
       amount: COMPLETE_PRICE - CORE_PRICE,
       credit: CORE_PRICE,
       fromOrder: FIRST_ORDER_ID,
@@ -75,15 +84,15 @@ describe("the price of an upgrade", () => {
   it("counts only the customer's paid or partly refunded licence orders in US dollars", async () => {
     const license = coreHolder()
     const customerId = license.polarCustomerId
-    await copyOrder(customerId)
-    await copyOrder(customerId, { refundedAmount: CORE_PRICE / 2, status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED })
-    await copyOrder(customerId, { refundedAmount: CORE_PRICE, status: POLAR_ORDER_STATUS.REFUNDED })
-    await copyOrder(customerId, { status: POLAR_ORDER_STATUS.PENDING })
-    await copyOrder(customerId, { currency: "eur" })
-    await copyOrder(customerId, { productId: crypto.randomUUID() })
-    await copyOrder(crypto.randomUUID())
+    await copyOrder({ customerId })
+    await copyOrder({ customerId, overrides: { refundedAmount: CORE_PRICE / 2, status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED } })
+    await copyOrder({ customerId, overrides: { refundedAmount: CORE_PRICE, status: POLAR_ORDER_STATUS.REFUNDED } })
+    await copyOrder({ customerId, overrides: { status: POLAR_ORDER_STATUS.PENDING } })
+    await copyOrder({ customerId, overrides: { currency: "eur" } })
+    await copyOrder({ customerId, overrides: { productId: crypto.randomUUID() } })
+    await copyOrder({ customerId: crypto.randomUUID() })
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toMatchObject({
+    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
       credit: CORE_PRICE + CORE_PRICE / 2,
     })
   })
@@ -93,14 +102,17 @@ describe("the price of an upgrade", () => {
     const tax = includedTax(CORE_PRICE)
     const refunded = Math.floor((CORE_PRICE - tax) / 2)
     const refundedTax = Math.floor(tax / 2)
-    await copyOrder(license.polarCustomerId, {
-      netAmount: CORE_PRICE - tax,
-      refundedAmount: refunded,
-      refundedTaxAmount: refundedTax,
-      status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
+    await copyOrder({
+      customerId: license.polarCustomerId,
+      overrides: {
+        netAmount: CORE_PRICE - tax,
+        refundedAmount: refunded,
+        refundedTaxAmount: refundedTax,
+        status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
+      },
     })
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toMatchObject({
+    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
       credit: CORE_PRICE - refunded - refundedTax,
     })
   })
@@ -108,31 +120,39 @@ describe("the price of an upgrade", () => {
   it("credits a price that left tax out at the price alone, whatever tax was refunded on top of it", async () => {
     const license = coreHolder()
     const refunded = Math.floor(CORE_PRICE / 4)
-    await copyOrder(license.polarCustomerId, {
-      refundedAmount: refunded,
-      refundedTaxAmount: includedTax(refunded),
-      status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
+    await copyOrder({
+      customerId: license.polarCustomerId,
+      overrides: {
+        refundedAmount: refunded,
+        refundedTaxAmount: includedTax(refunded),
+        status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,
+      },
     })
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toMatchObject({ credit: CORE_PRICE - refunded })
+    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
+      credit: CORE_PRICE - refunded,
+    })
   })
 
   it("credits a discounted order at its price less the discount, tax included", async () => {
     const license = coreHolder()
     const discount = Math.floor(CORE_PRICE / 4)
     const charged = CORE_PRICE - discount
-    await copyOrder(license.polarCustomerId, { discountAmount: discount, netAmount: charged - includedTax(charged), totalAmount: charged })
+    await copyOrder({
+      customerId: license.polarCustomerId,
+      overrides: { discountAmount: discount, netAmount: charged - includedTax(charged), totalAmount: charged },
+    })
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toMatchObject({ credit: charged })
+    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({ credit: charged })
   })
 
   it("charges a regional buyer the regional price of the higher tier less the regional price paid", async () => {
     const license = coreHolder()
     const paid = regionalPrice(LICENSE_TIER.CORE)
-    await copyOrder(license.polarCustomerId, { netAmount: paid, subtotalAmount: paid, totalAmount: paid })
+    await copyOrder({ customerId: license.polarCustomerId, overrides: { netAmount: paid, subtotalAmount: paid, totalAmount: paid } })
     const price = regionalPrice(LICENSE_TIER.AGENCY)
 
-    await expect(upgradePrice(license, LICENSE_TIER.AGENCY, FROM_REGION)).resolves.toMatchObject({
+    await expect(upgradePrice({ headers: FROM_REGION, license, tier: LICENSE_TIER.AGENCY })).resolves.toMatchObject({
       amount: price - paid,
       credit: paid,
       price,
@@ -142,31 +162,37 @@ describe("the price of an upgrade", () => {
   it("asks nothing when less than Polar's minimum price is left to pay", async () => {
     const license = coreHolder()
     const almost = COMPLETE_PRICE - POLAR_MINIMUM_PRICE_AMOUNT + 1
-    await copyOrder(license.polarCustomerId, { netAmount: almost, subtotalAmount: almost, totalAmount: almost })
+    await copyOrder({ customerId: license.polarCustomerId, overrides: { netAmount: almost, subtotalAmount: almost, totalAmount: almost } })
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toMatchObject({ amount: 0 })
+    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({ amount: 0 })
   })
 
   it("charges Polar's minimum price when exactly that much is left to pay", async () => {
     const license = coreHolder()
     const paid = COMPLETE_PRICE - POLAR_MINIMUM_PRICE_AMOUNT
-    await copyOrder(license.polarCustomerId, { netAmount: paid, subtotalAmount: paid, totalAmount: paid })
+    await copyOrder({ customerId: license.polarCustomerId, overrides: { netAmount: paid, subtotalAmount: paid, totalAmount: paid } })
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toMatchObject({ amount: POLAR_MINIMUM_PRICE_AMOUNT })
+    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
+      amount: POLAR_MINIMUM_PRICE_AMOUNT,
+    })
   })
 })
 
 const copyWithoutAmounts = async (license: ReturnType<typeof coreHolder>) => {
-  const live = createPolarOrder(
-    { externalCustomerId: license.polarCustomerId, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] },
-    { discount_amount: POLAR_MINIMUM_PRICE_AMOUNT, net_amount: CORE_PRICE - POLAR_MINIMUM_PRICE_AMOUNT, refunded_amount: 1 },
-  )
-  await copyOrder(license.polarCustomerId, {
-    discountAmount: JSON_NULL,
-    id: live.id,
-    netAmount: JSON_NULL,
-    refundedTaxAmount: JSON_NULL,
-    subtotalAmount: JSON_NULL,
+  const live = createPolarOrder({
+    externalCustomerId: license.polarCustomerId,
+    overrides: { discount_amount: POLAR_MINIMUM_PRICE_AMOUNT, net_amount: CORE_PRICE - POLAR_MINIMUM_PRICE_AMOUNT, refunded_amount: 1 },
+    productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
+  })
+  await copyOrder({
+    customerId: license.polarCustomerId,
+    overrides: {
+      discountAmount: JSON_NULL,
+      id: live.id,
+      netAmount: JSON_NULL,
+      refundedTaxAmount: JSON_NULL,
+      subtotalAmount: JSON_NULL,
+    },
   })
 }
 
@@ -175,7 +201,7 @@ describe("the price of an upgrade from an order copied before the copy kept its 
     const license = coreHolder()
     await copyWithoutAmounts(license)
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).resolves.toMatchObject({
+    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).resolves.toMatchObject({
       credit: CORE_PRICE - POLAR_MINIMUM_PRICE_AMOUNT - 1,
     })
   })
@@ -185,7 +211,7 @@ describe("the price of an upgrade from an order copied before the copy kept its 
     await copyWithoutAmounts(license)
     revokePolarScope(POLAR_SCOPE.ORDERS)
 
-    await expect(upgradePrice(license, LICENSE_TIER.COMPLETE, ANYWHERE)).rejects.toThrow(PolarClientError)
+    await expect(upgradePrice({ headers: ANYWHERE, license, tier: LICENSE_TIER.COMPLETE })).rejects.toThrow(PolarClientError)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.ORDERS} scope`)])
   })
 })

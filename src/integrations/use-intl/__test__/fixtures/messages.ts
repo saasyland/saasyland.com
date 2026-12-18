@@ -40,7 +40,12 @@ export const nameMatching =
   (name) =>
     matchedText(name) === text
 
-export const formattedText = (message: string, values?: TranslationValues): string =>
+interface FormattedMessage {
+  readonly message: string
+  readonly values?: TranslationValues
+}
+
+export const formattedText = ({ message, values }: FormattedMessage): string =>
   createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: { [MESSAGE_KEY]: message } })(MESSAGE_KEY, values)
 
-export const matchableText = (message: string, values?: TranslationValues): string => matchedText(formattedText(message, values))
+export const matchableText = (formatted: FormattedMessage): string => matchedText(formattedText(formatted))

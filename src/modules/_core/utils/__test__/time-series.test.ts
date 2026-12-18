@@ -17,7 +17,7 @@ const isoDays = (dates: readonly Date[]): string[] => dates.map((date) => date.t
 
 describe("time series", () => {
   it("ends the last 7 days on today's UTC day, across the end of February", () => {
-    const series = timeSeries(TIME_RANGE.LAST_7_DAYS, NOW)
+    const series = timeSeries({ now: NOW, range: TIME_RANGE.LAST_7_DAYS })
 
     expect(series.bucket).toBe(TIME_BUCKET.DAY)
     expect(isoDays(series.starts)).toStrictEqual([
@@ -33,17 +33,17 @@ describe("time series", () => {
   })
 
   it("covers 30 UTC days", () => {
-    const series = timeSeries(TIME_RANGE.LAST_30_DAYS, NOW)
+    const series = timeSeries({ now: NOW, range: TIME_RANGE.LAST_30_DAYS })
 
     expect(series.starts).toHaveLength(30)
     expect(series.since).toStrictEqual(new Date("2026-01-31T00:00:00.000Z"))
   })
 
   it("covers 12 UTC months, this one included, across the turn of the year", () => {
-    const series = timeSeries(TIME_RANGE.LAST_12_MONTHS, NOW)
+    const series = timeSeries({ now: NOW, range: TIME_RANGE.LAST_12_MONTHS })
 
     expect(series.bucket).toBe(TIME_BUCKET.MONTH)
-    expect(series.starts.map((start) => bucketKey(start, series.bucket))).toStrictEqual([
+    expect(series.starts.map((start) => bucketKey({ bucket: series.bucket, start }))).toStrictEqual([
       "2025-04",
       "2025-05",
       "2025-06",
@@ -61,7 +61,7 @@ describe("time series", () => {
   })
 
   it("covers 90 UTC days by the day", () => {
-    const series = timeSeries(TIME_RANGE.LAST_90_DAYS, NOW)
+    const series = timeSeries({ now: NOW, range: TIME_RANGE.LAST_90_DAYS })
 
     expect(series.bucket).toBe(TIME_BUCKET.DAY)
     expect(series.starts).toHaveLength(PERIOD_DAYS[TIME_RANGE.LAST_90_DAYS])
@@ -71,8 +71,8 @@ describe("time series", () => {
 
   it("ends the previous period on the day before the current one starts, as long as the current one", () => {
     for (const period of PERIODS) {
-      const current = timeSeries(period, NOW)
-      const previous = previousTimeSeries(period, NOW)
+      const current = timeSeries({ now: NOW, range: period })
+      const previous = previousTimeSeries({ now: NOW, range: period })
 
       expect(previous.starts).toHaveLength(PERIOD_DAYS[period])
       expect(previous.bucket).toBe(current.bucket)
@@ -80,7 +80,7 @@ describe("time series", () => {
       expect(previous.starts.at(-1)?.getTime()).toBeLessThan(current.since.getTime())
     }
 
-    expect(isoDays(previousTimeSeries(TIME_RANGE.LAST_7_DAYS, NOW).starts)).toStrictEqual([
+    expect(isoDays(previousTimeSeries({ now: NOW, range: TIME_RANGE.LAST_7_DAYS }).starts)).toStrictEqual([
       "2026-02-16",
       "2026-02-17",
       "2026-02-18",
@@ -89,18 +89,18 @@ describe("time series", () => {
       "2026-02-21",
       "2026-02-22",
     ])
-    expect(previousTimeSeries(TIME_RANGE.LAST_12_MONTHS, NOW).since).toStrictEqual(new Date("2024-04-01T00:00:00.000Z"))
+    expect(previousTimeSeries({ now: NOW, range: TIME_RANGE.LAST_12_MONTHS }).since).toStrictEqual(new Date("2024-04-01T00:00:00.000Z"))
   })
 
   it("names a bucket the way SQLite's strftime does", () => {
-    expect(bucketKey(new Date("2026-03-01T00:00:00.000Z"), TIME_BUCKET.DAY)).toBe("2026-03-01")
-    expect(bucketKey(new Date("2026-03-01T00:00:00.000Z"), TIME_BUCKET.MONTH)).toBe("2026-03")
+    expect(bucketKey({ bucket: TIME_BUCKET.DAY, start: new Date("2026-03-01T00:00:00.000Z") })).toBe("2026-03-01")
+    expect(bucketKey({ bucket: TIME_BUCKET.MONTH, start: new Date("2026-03-01T00:00:00.000Z") })).toBe("2026-03")
   })
 
   it("places each value in its bucket and fills the empty ones with zero", () => {
-    const series = timeSeries(TIME_RANGE.LAST_7_DAYS, NOW)
+    const series = timeSeries({ now: NOW, range: TIME_RANGE.LAST_7_DAYS })
 
-    expect(pointsOf(series, new Map([["2026-02-28", 4]])).map(({ value }) => value)).toStrictEqual([0, 0, 0, 0, 0, 4, 0])
+    expect(pointsOf({ series, values: new Map([["2026-02-28", 4]]) }).map(({ value }) => value)).toStrictEqual([0, 0, 0, 0, 0, 4, 0])
   })
 
   it("accepts the three periods and defaults to the last 30 days", () => {

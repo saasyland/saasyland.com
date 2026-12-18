@@ -30,11 +30,15 @@ export const ChurnFigures = ({ range }: { readonly range: TimeRange }): JSX.Elem
   const t = useTranslations("pages.admin.analytics.churn")
   const format = useFormatter()
   const { activeAtStart, cancelling, churned, orders, refunded } = useSuspenseQuery(churnQuery({ range })).data
-  const rate = (part: number, whole: number): string => (whole === 0 ? t("noBase") : format.number(part / whole, { style: "percent" }))
+  const rate = ({ part, whole }: { readonly part: number; readonly whole: number }): string =>
+    whole === 0 ? t("noBase") : format.number(part / whole, { style: "percent" })
   const figures = {
     cancelling: { detail: t("cancellingDetail"), value: format.number(cancelling) },
-    refunds: { detail: t("refundsDetail", { orders, refunded }), value: rate(refunded, orders) },
-    subscriptions: { detail: t("subscriptionsDetail", { active: activeAtStart, churned }), value: rate(churned, activeAtStart) },
+    refunds: { detail: t("refundsDetail", { orders, refunded }), value: rate({ part: refunded, whole: orders }) },
+    subscriptions: {
+      detail: t("subscriptionsDetail", { active: activeAtStart, churned }),
+      value: rate({ part: churned, whole: activeAtStart }),
+    },
   }
 
   return (

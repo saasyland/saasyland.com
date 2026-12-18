@@ -179,7 +179,7 @@ export type DocsPage = DocsPages[string]
 
 export type DocsNavigation = Pick<DocsIndex, "tree">
 
-const buildBlogIndex = (source: BlogSource, locale: SupportedLocale) =>
+const buildBlogIndex = ({ locale, source }: { readonly locale: SupportedLocale; readonly source: BlogSource }) =>
   Promise.all(
     source
       .getPages(locale)
@@ -208,15 +208,19 @@ export type BlogIndex = Awaited<ReturnType<typeof buildBlogIndex>>
 
 export type BlogPost = BlogIndex[number]
 
-const withName = (path: readonly string[], name: unknown): readonly string[] =>
+const withName = ({ name, path }: { readonly name: unknown; readonly path: readonly string[] }): readonly string[] =>
   typeof name === "string" && name.length > 0 ? [...path, name] : path
 
-export const collectBreadcrumbs = (
-  folder: Folder | Root,
-  parents: readonly string[] = [],
+export const collectBreadcrumbs = ({
   breadcrumbs = new Map<string, readonly string[]>(),
-): ReadonlyMap<string, readonly string[]> => {
-  const path = withName(parents, folder.name)
+  folder,
+  parents = [],
+}: {
+  readonly breadcrumbs?: Map<string, readonly string[]>
+  readonly folder: Folder | Root
+  readonly parents?: readonly string[]
+}): ReadonlyMap<string, readonly string[]> => {
+  const path = withName({ name: folder.name, path: parents })
   if (folder.type === "folder" && folder.index && !breadcrumbs.has(folder.index.url)) {
     breadcrumbs.set(folder.index.url, path)
   }
@@ -224,9 +228,9 @@ export const collectBreadcrumbs = (
   let current = path
   for (const node of folder.children) {
     if (node.type === "separator") {
-      current = withName(path, node.name)
+      current = withName({ name: node.name, path })
     } else if (node.type === "folder") {
-      collectBreadcrumbs(node, current, breadcrumbs)
+      collectBreadcrumbs({ breadcrumbs, folder: node, parents: current })
     } else if (!breadcrumbs.has(node.url)) {
       breadcrumbs.set(node.url, current)
     }
@@ -236,7 +240,7 @@ export const collectBreadcrumbs = (
 }
 
 const buildSearchIndex = async ({ locale, root, source }: { locale: SupportedLocale; root: string; source: DocsSource }) => {
-  const breadcrumbs = collectBreadcrumbs(source.getPageTree(locale))
+  const breadcrumbs = collectBreadcrumbs({ folder: source.getPageTree(locale) })
   const indexes = await Promise.all(
     source.getPages(locale).map(async (page) => ({
       breadcrumbs: [...(breadcrumbs.get(page.url) ?? [])],
@@ -251,12 +255,12 @@ const buildSearchIndex = async ({ locale, root, source }: { locale: SupportedLoc
   return createSearchAPI("advanced", { indexes }).export()
 }
 
-export const createContentIndexes = async (root: string, { dated = false }: { readonly dated?: boolean } = {}) => {
+export const createContentIndexes = async ({ dated = false, root }: { readonly dated?: boolean; readonly root: string }) => {
   const [docsSource, blogSource] = await Promise.all([createDocsSource(root), createBlogSource(root)])
   const modifiedOf = dated ? datedDocs({ root, source: docsSource }) : UNDATED
 
   return {
-    blog: (locale: SupportedLocale) => buildBlogIndex(blogSource, locale),
+    blog: (locale: SupportedLocale) => buildBlogIndex({ locale, source: blogSource }),
     docs: (locale: SupportedLocale) => buildDocsIndex({ locale, modifiedOf, source: docsSource }),
     locales: I18N.SUPPORTED_LOCALES,
     search: (locale: SupportedLocale) => buildSearchIndex({ locale, root, source: docsSource }),

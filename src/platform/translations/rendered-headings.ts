@@ -56,18 +56,22 @@ export const roleOf = (chain: RenderChain): RenderRole => {
 
 const componentId = ({ file, name }: ComponentReference): string => `${file}#${name}`
 
-const reachable = (
-  components: TranslationUsage["components"],
-  roots: readonly ComponentReference[],
+const reachable = ({
+  components,
   found = new Set<string>(),
-): Set<string> => {
+  roots,
+}: {
+  readonly components: TranslationUsage["components"]
+  readonly found?: Set<string>
+  readonly roots: readonly ComponentReference[]
+}): Set<string> => {
   for (const root of roots.filter((candidate) => !found.has(componentId(candidate)))) {
     found.add(componentId(root))
-    reachable(
+    reachable({
       components,
-      (components.get(root.file)?.get(root.name) ?? []).filter(({ file }) => !file.startsWith(ROUTES_DIRECTORY)),
       found,
-    )
+      roots: (components.get(root.file)?.get(root.name) ?? []).filter(({ file }) => !file.startsWith(ROUTES_DIRECTORY)),
+    })
   }
 
   return found
@@ -86,8 +90,8 @@ export const pageKindOf = (components: TranslationUsage["components"]): ((read: 
     [...components.entries()]
       .filter(([file]) => rootKind(file).includes(kind))
       .flatMap(([file, owners]) => [...owners.keys()].map((name) => ({ file, name })))
-  const marketing = reachable(components, rootsOf(PAGE_KIND.MARKETING))
-  const reference = reachable(components, rootsOf(PAGE_KIND.REFERENCE))
+  const marketing = reachable({ components, roots: rootsOf(PAGE_KIND.MARKETING) })
+  const reference = reachable({ components, roots: rootsOf(PAGE_KIND.REFERENCE) })
 
   return (read) => {
     const [root] = rootKind(read.file)
@@ -114,8 +118,15 @@ export interface RenderedKey {
 
 const prefixOf = (read: KeyRead): string => read.parts.slice(0, 1).join("")
 
-const isRenderedBy = (read: KeyRead, key: string, readsKey: (read: KeyRead, key: string) => boolean): boolean =>
-  key.startsWith(prefixOf(read)) && (read.parts.length === 1 || !PAGE_METADATA.test(key)) && readsKey(read, key)
+const isRenderedBy = ({
+  key,
+  read,
+  readsKey,
+}: {
+  readonly key: string
+  readonly read: KeyRead
+  readonly readsKey: (read: KeyRead, key: string) => boolean
+}): boolean => key.startsWith(prefixOf(read)) && (read.parts.length === 1 || !PAGE_METADATA.test(key)) && readsKey(read, key)
 
 export const renderedKeys = ({
   keys,
@@ -139,7 +150,7 @@ export const renderedKeys = ({
     const where = `${read.file}:${String(read.line)}`
 
     return kinds.flatMap((kind) =>
-      keys.filter((key) => isRenderedBy(read, key, readsKey)).flatMap((key) => roles.map((role) => ({ key, kind, role, where }))),
+      keys.filter((key) => isRenderedBy({ key, read, readsKey })).flatMap((key) => roles.map((role) => ({ key, kind, role, where }))),
     )
   })
 }
@@ -147,7 +158,7 @@ export const renderedKeys = ({
 const endsSentence = ({ key, kind, role }: RenderedKey): boolean =>
   kind === PAGE_KIND.MARKETING && role === RENDER_ROLE.HEADING && !key.endsWith(NAME)
 
-const messageAt = (messages: AbstractIntlMessages, key: string): string => {
+const messageAt = ({ key, messages }: { readonly key: string; readonly messages: AbstractIntlMessages }): string => {
   let value: AbstractIntlMessages | string = messages
 
   for (const segment of key.split(KEY_SEPARATOR)) {
@@ -176,7 +187,7 @@ export const headingPunctuationProblems = ({
 
   return [...messages].flatMap(([locale, localeMessages]) =>
     unique.flatMap(({ endsSentence: required, key, where }) => {
-      const value = messageAt(localeMessages, key)
+      const value = messageAt({ key, messages: localeMessages })
       const problems = required ? headingEndingProblems({ locale, value }) : unpunctuatedEndingProblems({ locale, value })
 
       return problems.map((problem) => `  ${locale}/${key} (${where}): ${problem}`)

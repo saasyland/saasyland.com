@@ -77,7 +77,7 @@ describe("rowsOf", () => {
 
 describe("executeD1", () => {
   it("sends the statements to cf d1 raw for the environment's database and returns each statement's rows", async () => {
-    const cf = createFakeExecutable("vp", ANSWERING_CF)
+    const cf = createFakeExecutable({ name: "vp", source: ANSWERING_CF })
     vi.stubEnv(EXECUTABLE_VARIABLE.VP, cf.path)
 
     await expect(executeD1({ environment: ENVIRONMENT.TEST, statements: ["select 1", "select 2"] })).resolves.toStrictEqual([
@@ -99,7 +99,7 @@ describe("executeD1", () => {
   })
 
   it("names the database and the sign-in step when cf d1 raw fails", async () => {
-    vi.stubEnv(EXECUTABLE_VARIABLE.VP, createFakeExecutable("vp", "process.exit(1)").path)
+    vi.stubEnv(EXECUTABLE_VARIABLE.VP, createFakeExecutable({ name: "vp", source: "process.exit(1)" }).path)
 
     await expect(executeD1({ environment: ENVIRONMENT.PREVIEW, statements: ["select 1"] })).rejects.toThrow(
       "cf d1 raw failed on the preview database. Run cf auth login with an account that can write to it.",

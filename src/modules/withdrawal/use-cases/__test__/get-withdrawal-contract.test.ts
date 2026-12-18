@@ -36,7 +36,7 @@ const signInAs = (userId: string): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId }))
 }
 
-const statementFor = (licenseId: string | undefined, polarOrderId: string) => ({
+const statementFor = ({ licenseId, polarOrderId }: { readonly licenseId: string | undefined; readonly polarOrderId: string }) => ({
   channel: WITHDRAWAL_CHANNEL.ACCOUNT,
   eligibility: WITHDRAWAL_ELIGIBILITY.REFUNDABLE,
   email: "buyer@example.test",
@@ -98,11 +98,14 @@ describe("get-withdrawal-contract", () => {
     signInAs(WITHDRAWAL_USERS.BUYER.id)
     await db
       .insert(withdrawal)
-      .values([statementFor(undefined, WITHDRAWAL_ORDERS.BUYER.id), statementFor(WITHDRAWAL_LICENSES.BUYER, "ord_earlier")])
+      .values([
+        statementFor({ licenseId: undefined, polarOrderId: WITHDRAWAL_ORDERS.BUYER.id }),
+        statementFor({ licenseId: WITHDRAWAL_LICENSES.BUYER, polarOrderId: "ord_earlier" }),
+      ])
 
     await expect(executeQuery(withdrawalContractQuery)).resolves.toMatchObject({ contract: { receivedAt: undefined } })
 
-    const current = statementFor(WITHDRAWAL_LICENSES.BUYER, WITHDRAWAL_ORDERS.BUYER.id)
+    const current = statementFor({ licenseId: WITHDRAWAL_LICENSES.BUYER, polarOrderId: WITHDRAWAL_ORDERS.BUYER.id })
     await db.insert(withdrawal).values(current)
     const [received] = await db.select({ createdAt: withdrawal.createdAt }).from(withdrawal).where(eq(withdrawal.id, current.id))
 

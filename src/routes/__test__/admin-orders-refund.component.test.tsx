@@ -45,7 +45,13 @@ const { refund: copy } = ordersMessages.detail
 
 const ORDER = adminOrderDetail()
 
-const renderOrder = async (polar: Order["polarDetail"]["polar"], role: string = ROLE_CODES.ADMIN) => {
+const renderOrder = async ({
+  polar,
+  role = ROLE_CODES.ADMIN,
+}: {
+  readonly polar: Order["polarDetail"]["polar"]
+  readonly role?: string
+}) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(getOrderQuery({ orderId: ORDER.id }).queryKey, {
@@ -98,18 +104,18 @@ afterEach(() => {
 
 describe("refunding an order", () => {
   it("refunds what is left of the order in Polar by default, with the reason and a note, and refreshes the order", async () => {
-    const { invalidateQueries, user } = await renderOrder(adminPolarOrder())
+    const { invalidateQueries, user } = await renderOrder({ polar: adminPolarOrder() })
 
     const dialog = await openRefund(user)
-    expect(within(dialog).getByText(formattedText(copy.description, { refundable: "$189.00" }))).toBeVisible()
+    expect(within(dialog).getByText(formattedText({ message: copy.description, values: { refundable: "$189.00" } }))).toBeVisible()
     expect(within(dialog).getByLabelText(copy.amount)).toHaveValue("$189.00")
     await user.click(within(dialog).getByRole("button", { name: new RegExp(copy.reason, "u") }))
     await user.click(await screen.findByRole("option", { name: copy.reasons.satisfaction_guarantee }))
-    await fill(user, within(dialog).getByLabelText(copy.comment), "Asked by email")
+    await fill({ field: within(dialog).getByLabelText(copy.comment), text: "Asked by email", user })
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(copy.success, { amount: "$189.00" }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: copy.success, values: { amount: "$189.00" } }))
     })
     expect(refundMock).toHaveBeenCalledExactlyOnceWith(
       expect.objectContaining({
@@ -129,11 +135,11 @@ describe("refunding an order", () => {
   })
 
   it("refunds part of the order without a note", async () => {
-    const { user } = await renderOrder(adminPolarOrder())
+    const { user } = await renderOrder({ polar: adminPolarOrder() })
 
     const dialog = await openRefund(user)
     await user.clear(within(dialog).getByLabelText(copy.amount))
-    await fill(user, within(dialog).getByLabelText(copy.amount), "20.50")
+    await fill({ field: within(dialog).getByLabelText(copy.amount), text: "20.50", user })
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
     await waitFor(() => {
@@ -145,21 +151,27 @@ describe("refunding an order", () => {
   })
 
   it("refuses an amount above what is left or below zero, and a note that is too long, before asking Polar", async () => {
-    const { user } = await renderOrder(adminPolarOrder())
+    const { user } = await renderOrder({ polar: adminPolarOrder() })
 
     const dialog = await openRefund(user)
     await user.clear(within(dialog).getByLabelText(copy.amount))
-    await fill(user, within(dialog).getByLabelText(copy.amount), "500")
-    await fill(user, within(dialog).getByLabelText(copy.comment), "x".repeat(ORDER_REFUND_COMMENT_MAX_LENGTH + 1))
+    await fill({ field: within(dialog).getByLabelText(copy.amount), text: "500", user })
+    await fill({ field: within(dialog).getByLabelText(copy.comment), text: "x".repeat(ORDER_REFUND_COMMENT_MAX_LENGTH + 1), user })
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
-    expect(await within(dialog).findByText(formattedText(copy.validations.amountRange, { max: "$189.00" }))).toBeVisible()
-    expect(within(dialog).getByText(matchableText(copy.validations.commentTooLong, { max: ORDER_REFUND_COMMENT_MAX_LENGTH }))).toBeVisible()
+    expect(
+      await within(dialog).findByText(formattedText({ message: copy.validations.amountRange, values: { max: "$189.00" } })),
+    ).toBeVisible()
+    expect(
+      within(dialog).getByText(
+        matchableText({ message: copy.validations.commentTooLong, values: { max: ORDER_REFUND_COMMENT_MAX_LENGTH } }),
+      ),
+    ).toBeVisible()
 
     await user.clear(within(dialog).getByLabelText(copy.amount))
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
-    expect(within(dialog).getByText(formattedText(copy.validations.amountRange, { max: "$189.00" }))).toBeVisible()
+    expect(within(dialog).getByText(formattedText({ message: copy.validations.amountRange, values: { max: "$189.00" } }))).toBeVisible()
     expect(refundMock).not.toHaveBeenCalled()
   })
 
@@ -169,7 +181,7 @@ describe("refunding an order", () => {
     { code: ERROR_CODES.INTERNAL_ERROR, message: errorsMessages.codes.INTERNAL_ERROR },
   ])("says why the refund failed with $code, keeps the form open and sends the same request key again", async ({ code, message }) => {
     refundMock.mockRejectedValueOnce(new AppError(code))
-    const { user } = await renderOrder(adminPolarOrder())
+    const { user } = await renderOrder({ polar: adminPolarOrder() })
 
     const dialog = await openRefund(user)
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
@@ -189,13 +201,13 @@ describe("refunding an order", () => {
     { name: "a fully refunded order", polar: adminPolarOrder({ refundable: { amount: 0, currency: "USD" } }) },
     { name: "an order Polar did not send", polar: { read: POLAR_READ.UNAVAILABLE } as const },
   ])("offers no refund for $name", async ({ polar }) => {
-    await renderOrder(polar)
+    await renderOrder({ polar })
 
     expect(screen.queryByRole("button", { name: copy.open })).toBeNull()
   })
 
   it("offers no refund to a role that may read orders but not refund them", async () => {
-    await renderOrder(adminPolarOrder(), ROLE_CODES.EDITOR)
+    await renderOrder({ polar: adminPolarOrder(), role: ROLE_CODES.EDITOR })
 
     expect(screen.queryByRole("button", { name: copy.open })).toBeNull()
   })

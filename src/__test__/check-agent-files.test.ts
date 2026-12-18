@@ -35,7 +35,7 @@ describe("skillProblems", () => {
   it("names each skill that the lock does not hold, once", () => {
     const source = `skill \`${RESEND}\`, skill \`${MISSING}\`, skills \`${MISSING}\` and \`${RESEND}\``
 
-    expect(skillProblems(source, new Set([RESEND]))).toStrictEqual([
+    expect(skillProblems({ skills: new Set([RESEND]), source })).toStrictEqual([
       `${AGENTS_FILE} names the skill ${MISSING}, which ${SKILLS_LOCK} does not lock`,
     ])
   })

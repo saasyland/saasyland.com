@@ -48,7 +48,7 @@ describe("request hosts by build mode", () => {
   })
 
   it.each([PULL_REQUEST_PREVIEW, PULL_REQUEST_PREVIEW.toUpperCase(), APP_PREVIEW_DOMAIN])("accepts %s in the preview build", (host) => {
-    expect(isRequestHost(ENVIRONMENT.PREVIEW, host)).toBe(true)
+    expect(isRequestHost({ host, mode: ENVIRONMENT.PREVIEW })).toBe(true)
   })
 
   it.each([
@@ -58,16 +58,16 @@ describe("request hosts by build mode", () => {
     `${PULL_REQUEST_PREVIEW}.example.test`,
     `pr--${APP_SLUG}-preview.${APP_WORKERS_DEV_DOMAIN}`,
   ])("refuses %s in the preview build", (host) => {
-    expect(isRequestHost(ENVIRONMENT.PREVIEW, host)).toBe(false)
+    expect(isRequestHost({ host, mode: ENVIRONMENT.PREVIEW })).toBe(false)
   })
 
   it.each([ENVIRONMENT.PRODUCTION, ENVIRONMENT.TEST])("refuses a pull request preview in the %s build", (mode) => {
-    expect(isRequestHost(mode, PULL_REQUEST_PREVIEW)).toBe(false)
+    expect(isRequestHost({ host: PULL_REQUEST_PREVIEW, mode })).toBe(false)
   })
 
   it("accepts the production domain only in production", () => {
-    expect(isRequestHost(ENVIRONMENT.PRODUCTION, APP_DOMAIN)).toBe(true)
-    expect(isRequestHost(ENVIRONMENT.PREVIEW, APP_DOMAIN)).toBe(false)
+    expect(isRequestHost({ host: APP_DOMAIN, mode: ENVIRONMENT.PRODUCTION })).toBe(true)
+    expect(isRequestHost({ host: APP_DOMAIN, mode: ENVIRONMENT.PREVIEW })).toBe(false)
   })
 })
 

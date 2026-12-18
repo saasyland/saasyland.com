@@ -10,7 +10,7 @@ import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 export const requestAccountDeletion = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("request-account-deletion", RATE_LIMITS.SENSITIVE), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "request-account-deletion" }), authorized()])
   .validator((input: User["requestAccountDeletion"]) => userZodSchemas.requestAccountDeletion.parse(input))
   .handler(({ context, data }) => auth.api.deleteUser({ body: data, headers: context.requestHeaders }))
 

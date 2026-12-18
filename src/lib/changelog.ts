@@ -54,8 +54,12 @@ const SITE_LINK = "](/"
 
 const keyOrder = new Intl.Collator(undefined, { numeric: true })
 
-const git = (cwd: string, args: readonly string[]): string =>
-  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), args, { cwd, encoding: "utf8", maxBuffer: Number.POSITIVE_INFINITY }).trim()
+const git = ({ args, cwd }: { readonly args: readonly string[]; readonly cwd: string }): string =>
+  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), args, {
+    cwd,
+    encoding: "utf8",
+    maxBuffer: Number.POSITIVE_INFINITY,
+  }).trim()
 
 interface LoggedCommit {
   readonly keys: readonly string[]
@@ -87,7 +91,13 @@ const loggedCommitsOf = (log: string): LoggedCommit[] =>
     }
   })
 
-const withUpcomingRelease = (commits: readonly LoggedCommit[], upcomingRelease: string | undefined): LoggedCommit[] =>
+const withUpcomingRelease = ({
+  commits,
+  upcomingRelease,
+}: {
+  readonly commits: readonly LoggedCommit[]
+  readonly upcomingRelease: string | undefined
+}): LoggedCommit[] =>
   commits.map((commit, index) => {
     if (index > 0 || upcomingRelease === undefined || commit.releases.length > 0) {
       return commit
@@ -118,15 +128,15 @@ const mergesOf = (commits: readonly LoggedCommit[]): ReadonlyMap<string, Merge> 
 }
 
 const readMerges = ({ cwd, upcomingRelease }: { cwd: string; upcomingRelease: string | undefined }): ReadonlyMap<string, Merge> => {
-  if (git(cwd, ["rev-parse", "--is-shallow-repository"]) === SHALLOW_REPOSITORY) {
+  if (git({ args: ["rev-parse", "--is-shallow-repository"], cwd }) === SHALLOW_REPOSITORY) {
     throw new Error(
       `The changelog dates each entry by the commit that brought it to main, and ${cwd} is a shallow clone: run git fetch --unshallow`,
     )
   }
 
-  const commits = loggedCommitsOf(git(cwd, ["log", FIRST_PARENT, TAG_DECORATIONS, LOG_FORMAT]))
+  const commits = loggedCommitsOf(git({ args: ["log", FIRST_PARENT, TAG_DECORATIONS, LOG_FORMAT], cwd }))
 
-  return mergesOf(withUpcomingRelease(commits, upcomingRelease))
+  return mergesOf(withUpcomingRelease({ commits, upcomingRelease }))
 }
 
 const readEntries = async ({ cwd, locale }: { cwd: string; locale: string }): Promise<ChangelogEntry[]> => {
@@ -178,25 +188,30 @@ export const entryItems = (source: string): string[] =>
     .split("\n")
     .filter((line) => line.trim().length > 0)
 
-export const joinEntries = <Entry extends ChangelogEntry>(entries: readonly Entry[], reference: (entry: Entry) => string): string =>
-  entries.flatMap((entry) => entryItems(entry.source).map((item) => `${item} ${reference(entry)}`)).join("\n")
+export const joinEntries = <Entry extends ChangelogEntry>({
+  entries,
+  reference,
+}: {
+  readonly entries: readonly Entry[]
+  readonly reference: (entry: Entry) => string
+}): string => entries.flatMap((entry) => entryItems(entry.source).map((item) => `${item} ${reference(entry)}`)).join("\n")
 
 const referenceOf = ({ key }: ChangelogEntry): string => (originOf(key) === ENTRY_ORIGIN.PULL_REQUEST ? `(#${key})` : `(${key})`)
 
-export const releaseNotes = (changelog: Changelog, tag: string): string => {
+export const releaseNotes = ({ changelog, tag }: { readonly changelog: Changelog; readonly tag: string }): string => {
   const shipped = changelog.days.flatMap(({ entries }) => entries).filter(({ release }) => release === tag)
 
   if (shipped.length === 0) {
     return `See the [changelog](${CHANGELOG_URL}).`
   }
 
-  return joinEntries(shipped, referenceOf).replaceAll(SITE_LINK, `](${APP_URL}/`)
+  return joinEntries({ entries: shipped, reference: referenceOf }).replaceAll(SITE_LINK, `](${APP_URL}/`)
 }
 
 export const pullRequestOf = (ref: string): string | undefined =>
   (PULL_REQUEST_REF.exec(ref) ?? MERGE_GROUP_REF.exec(ref))?.groups?.["number"]
 
-const unreleasedProblems = (entries: readonly ChangelogEntry[], rule: string): string[] =>
+const unreleasedProblems = ({ entries, rule }: { readonly entries: readonly ChangelogEntry[]; readonly rule: string }): string[] =>
   entries.map(
     ({ key }) =>
       `${CHANGELOG_DIRECTORY}/${key}.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; ${rule}. Delete the entry of a pull request that was closed without merging.`,
@@ -206,21 +221,21 @@ export const unreleasedEntryProblems = ({ changelog, run }: { changelog: Changel
   const awaited = PULL_REQUEST_REF.exec(run.ref)?.groups?.["number"]
 
   if (awaited !== undefined && run.baseRef === GITHUB_MAIN_BRANCH) {
-    return unreleasedProblems(
-      changelog.unreleased.filter(({ key }) => key !== awaited),
-      `in pull request #${awaited}, only its own entry may wait for the merge`,
-    )
+    return unreleasedProblems({
+      entries: changelog.unreleased.filter(({ key }) => key !== awaited),
+      rule: `in pull request #${awaited}, only its own entry may wait for the merge`,
+    })
   }
 
   if (MERGE_GROUP_REF.test(run.ref)) {
-    return unreleasedProblems(
-      changelog.unreleased,
-      "in the merge queue, whose branch already holds the squash commit of every pull request in the group, no entry may",
-    )
+    return unreleasedProblems({
+      entries: changelog.unreleased,
+      rule: "in the merge queue, whose branch already holds the squash commit of every pull request in the group, no entry may",
+    })
   }
 
   if (run.ref === MAIN_REF) {
-    return unreleasedProblems(changelog.unreleased, "on main, no entry may")
+    return unreleasedProblems({ entries: changelog.unreleased, rule: "on main, no entry may" })
   }
 
   return []

@@ -76,7 +76,13 @@ const findAccount = async ({ external_id: externalId }: PolarCustomer): Promise<
   return account
 }
 
-const findOrderAccount = async (customer: PolarCustomer, orderId: string): Promise<Account | undefined> => {
+const findOrderAccount = async ({
+  customer,
+  orderId,
+}: {
+  readonly customer: PolarCustomer
+  readonly orderId: string
+}): Promise<Account | undefined> => {
   const account = await findAccount(customer)
 
   if (account !== undefined) {
@@ -110,7 +116,15 @@ const disputeOutcome = async (orderId: string): Promise<models.DisputeStatus | u
   return disputes.find(({ status }) => DISPUTE_OUTCOMES.has(status))?.status
 }
 
-const settleDispute = async (outcome: models.DisputeStatus | undefined, polarOrderId: string, account: Account): Promise<void> => {
+const settleDispute = async ({
+  account,
+  outcome,
+  polarOrderId,
+}: {
+  readonly account: Account
+  readonly outcome: models.DisputeStatus | undefined
+  readonly polarOrderId: string
+}): Promise<void> => {
   if (outcome === POLAR_DISPUTE_STATUS.WON) {
     await restoreLicense({ polarOrderId, userId: account.id })
 
@@ -131,10 +145,10 @@ const applyDisputeOutcome = async ({ data }: DisputeEvent): Promise<void> => {
     return
   }
 
-  await settleDispute((await disputeOutcome(data.order_id)) ?? data.status, data.order_id, account)
+  await settleDispute({ account, outcome: (await disputeOutcome(data.order_id)) ?? data.status, polarOrderId: data.order_id })
 }
 
-const upgradesLicense = async (order: OrderEvent["data"], account: Account): Promise<boolean> => {
+const upgradesLicense = async ({ account, order }: { readonly account: Account; readonly order: OrderEvent["data"] }): Promise<boolean> => {
   const upgrade = orderUpgradeSchema.safeParse(order)
 
   return upgrade.success && (await upgradeLicense({ ...upgrade.data, polarOrderId: order.id, userId: account.id }))
@@ -148,7 +162,7 @@ export const licenseWebhookHandlers = {
       return
     }
 
-    const account = await findOrderAccount(data.customer, data.order_id)
+    const account = await findOrderAccount({ customer: data.customer, orderId: data.order_id })
 
     if (account === undefined) {
       console.error(`[license] benefit grant ${data.id} does not belong to a known account`)
@@ -170,7 +184,7 @@ export const licenseWebhookHandlers = {
       return
     }
 
-    await settleDispute(await disputeOutcome(data.order_id), data.order_id, account)
+    await settleDispute({ account, outcome: await disputeOutcome(data.order_id), polarOrderId: data.order_id })
   },
 
   onDisputeCreated: applyDisputeOutcome,
@@ -184,7 +198,7 @@ export const licenseWebhookHandlers = {
       return
     }
 
-    const account = await findOrderAccount(data.customer, data.id)
+    const account = await findOrderAccount({ customer: data.customer, orderId: data.id })
 
     if (account === undefined) {
       console.error(`[license] paid order ${data.id} maps to no account`)
@@ -199,7 +213,7 @@ export const licenseWebhookHandlers = {
 
     const consentAt = withdrawalConsentAt(data)
 
-    if (!(await upgradesLicense(data, account))) {
+    if (!(await upgradesLicense({ account, order: data }))) {
       await grantLicense({
         polarCustomerId: data.customer_id,
         polarOrderId: data.id,

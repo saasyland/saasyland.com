@@ -39,7 +39,13 @@ vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => 
   return withTestCourseAccess(importOriginal)
 })
 
-const lesson = (slug: string, overrides: Partial<Course["pageLesson"]> = {}): Course["pageLesson"] => ({
+const lesson = ({
+  overrides = {},
+  slug,
+}: {
+  readonly overrides?: Partial<Course["pageLesson"]>
+  readonly slug: string
+}): Course["pageLesson"] => ({
   access: LESSON_ACCESS.PREVIEW,
   captioned: false,
   chapterId: "chapter",
@@ -60,8 +66,8 @@ describe("course utils", () => {
   it("flattens chapters in order", () => {
     const page = {
       chapters: [
-        { id: "one", lessons: [lesson("a"), lesson("b")], summary: "", title: "One" },
-        { id: "two", lessons: [lesson("c")], summary: "", title: "Two" },
+        { id: "one", lessons: [lesson({ slug: "a" }), lesson({ slug: "b" })], summary: "", title: "One" },
+        { id: "two", lessons: [lesson({ slug: "c" })], summary: "", title: "Two" },
       ],
     } satisfies Pick<Course["page"], "chapters">
 
@@ -87,50 +93,60 @@ describe("course utils", () => {
   })
 
   it("continues with the first unlocked lesson that is not completed", () => {
-    expect(nextLessonToWatch([lesson("a", { completed: true }), lesson("b", { locked: true }), lesson("c")])?.slug).toBe("c")
+    expect(
+      nextLessonToWatch([
+        lesson({ overrides: { completed: true }, slug: "a" }),
+        lesson({ overrides: { locked: true }, slug: "b" }),
+        lesson({ slug: "c" }),
+      ])?.slug,
+    ).toBe("c")
   })
 
   it("restarts from the first unlocked lesson when every one is completed", () => {
-    expect(nextLessonToWatch([lesson("a", { locked: true }), lesson("b", { completed: true })])?.slug).toBe("b")
+    expect(
+      nextLessonToWatch([lesson({ overrides: { locked: true }, slug: "a" }), lesson({ overrides: { completed: true }, slug: "b" })])?.slug,
+    ).toBe("b")
   })
 
   it("skips lessons that are being recorded", () => {
-    expect(nextLessonToWatch([lesson("a", { durationMs: null, recording: true }), lesson("b")])?.slug).toBe("b")
-    expect(nextLessonToWatch([lesson("a", { durationMs: null, recording: true })])).toBeUndefined()
+    expect(nextLessonToWatch([lesson({ overrides: { durationMs: null, recording: true }, slug: "a" }), lesson({ slug: "b" })])?.slug).toBe(
+      "b",
+    )
+    expect(nextLessonToWatch([lesson({ overrides: { durationMs: null, recording: true }, slug: "a" })])).toBeUndefined()
   })
 
   it("offers a text lesson as the next one to take", () => {
-    const text = lesson("a", { durationMs: null, format: LESSON_FORMAT.TEXT })
+    const text = lesson({ overrides: { durationMs: null, format: LESSON_FORMAT.TEXT }, slug: "a" })
 
-    expect(nextLessonToWatch([lesson("b", { locked: true }), text])?.slug).toBe("a")
+    expect(nextLessonToWatch([lesson({ overrides: { locked: true }, slug: "b" }), text])?.slug).toBe("a")
   })
 
   it("plays only an open video lesson that is not being recorded", () => {
-    const text = lesson("a", { durationMs: null, format: LESSON_FORMAT.TEXT })
+    const text = lesson({ overrides: { durationMs: null, format: LESSON_FORMAT.TEXT }, slug: "a" })
 
     expect(isAvailable(text)).toBe(true)
     expect(isPlayable(text)).toBe(false)
-    expect(isPlayable(lesson("b"))).toBe(true)
-    expect(isPlayable(lesson("c", { locked: true }))).toBe(false)
-    expect(isPlayable(lesson("d", { durationMs: null, recording: true }))).toBe(false)
+    expect(isPlayable(lesson({ slug: "b" }))).toBe(true)
+    expect(isPlayable(lesson({ overrides: { locked: true }, slug: "c" }))).toBe(false)
+    expect(isPlayable(lesson({ overrides: { durationMs: null, recording: true }, slug: "d" }))).toBe(false)
   })
 
   it("has nothing to watch when every lesson is locked", () => {
-    expect(nextLessonToWatch([lesson("a", { locked: true })])).toBeUndefined()
+    expect(nextLessonToWatch([lesson({ overrides: { locked: true }, slug: "a" })])).toBeUndefined()
   })
 
   it("numbers a lesson by its place in the course, counting from one", () => {
-    const lessons = [lesson("a"), lesson("b"), lesson("c")]
+    const lessons = [lesson({ slug: "a" }), lesson({ slug: "b" }), lesson({ slug: "c" })]
 
-    expect(lessons.map(({ slug }) => lessonNumber(lessons, slug))).toStrictEqual([1, 2, 3])
+    expect(lessons.map(({ slug }) => lessonNumber({ lessons, slug }))).toStrictEqual([1, 2, 3])
   })
 
   it("finds a lesson with its neighbours", () => {
-    const lessons = [lesson("a"), lesson("b"), lesson("c")]
+    const lessons = [lesson({ slug: "a" }), lesson({ slug: "b" }), lesson({ slug: "c" })]
 
-    expect(locateLesson(lessons, "b")).toStrictEqual({ lesson: lessons[1], next: lessons[2], previous: lessons[0] })
-    expect(locateLesson(lessons, "a")).toStrictEqual({ lesson: lessons[0], next: lessons[1], previous: undefined })
-    expect(locateLesson(lessons, "missing").lesson).toBeUndefined()
+    expect(locateLesson({ lessons, slug: "b" })).toStrictEqual({ lesson: lessons[1], next: lessons[2], previous: lessons[0] })
+    expect(locateLesson({ lessons, slug: "a" })).toStrictEqual({ lesson: lessons[0], next: lessons[1], previous: undefined })
+    expect(locateLesson({ lessons, slug: "missing" }).lesson).toBeUndefined()
   })
 })
 
@@ -181,8 +197,8 @@ describe("findEditorLesson", () => {
       },
     }
 
-    expect(findEditorLesson(editor, "b")?.id).toBe("b")
-    expect(findEditorLesson(editor, "missing")).toBeUndefined()
+    expect(findEditorLesson({ editor, lessonId: "b" })?.id).toBe("b")
+    expect(findEditorLesson({ editor, lessonId: "missing" })).toBeUndefined()
   })
 })
 
@@ -205,22 +221,28 @@ describe("courseShareImage", () => {
 
 describe("isFreePreview", () => {
   it("counts as a free preview only a preview lesson that is not being recorded", () => {
-    expect(isFreePreview(lesson("a"))).toBe(true)
-    expect(isFreePreview(lesson("b", { recording: true }))).toBe(false)
-    expect(isFreePreview(lesson("c", { access: LESSON_ACCESS.ACCOUNT }))).toBe(false)
+    expect(isFreePreview(lesson({ slug: "a" }))).toBe(true)
+    expect(isFreePreview(lesson({ overrides: { recording: true }, slug: "b" }))).toBe(false)
+    expect(isFreePreview(lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT }, slug: "c" }))).toBe(false)
   })
 })
 
 describe("isOpenToVisitors", () => {
   it("opens to every visitor only a free preview that is not being recorded", () => {
-    expect(isOpenToVisitors(lesson("a"))).toBe(true)
-    expect(isOpenToVisitors(lesson("b", { recording: true }))).toBe(false)
-    expect(isOpenToVisitors(lesson("c", { access: LESSON_ACCESS.ACCOUNT }))).toBe(false)
-    expect(isOpenToVisitors(lesson("d", { access: LESSON_ACCESS.PAID }))).toBe(false)
+    expect(isOpenToVisitors(lesson({ slug: "a" }))).toBe(true)
+    expect(isOpenToVisitors(lesson({ overrides: { recording: true }, slug: "b" }))).toBe(false)
+    expect(isOpenToVisitors(lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT }, slug: "c" }))).toBe(false)
+    expect(isOpenToVisitors(lesson({ overrides: { access: LESSON_ACCESS.PAID }, slug: "d" }))).toBe(false)
   })
 })
 
-const coursePage = (lessons: readonly Course["pageLesson"][], overrides: Partial<Course["page"]["course"]> = {}): Course["page"] => ({
+const coursePage = ({
+  lessons,
+  overrides = {},
+}: {
+  readonly lessons: readonly Course["pageLesson"][]
+  readonly overrides?: Partial<Course["page"]["course"]>
+}): Course["page"] => ({
   chapters: [{ id: "one", lessons: [...lessons], summary: "", title: "One" }],
   course: {
     cover: null,
@@ -249,10 +271,16 @@ const readCourse = (page: Course["page"]): unknown => readGraph(page)[0]
 
 describe("courseStructuredDataHtml", () => {
   it("describes a course with free and paid lessons, its cover, what it teaches and its length in its language", () => {
-    const page = coursePage([lesson("a", { durationMs: 60_000 }), lesson("b", { access: LESSON_ACCESS.PAID, durationMs: 90_001 })], {
-      cover: COVER,
-      outcomes: ["Follow a request"],
-      prerequisites: ["Node"],
+    const page = coursePage({
+      lessons: [
+        lesson({ overrides: { durationMs: 60_000 }, slug: "a" }),
+        lesson({ overrides: { access: LESSON_ACCESS.PAID, durationMs: 90_001 }, slug: "b" }),
+      ],
+      overrides: {
+        cover: COVER,
+        outcomes: ["Follow a request"],
+        prerequisites: ["Node"],
+      },
     })
     const url = `${APP_URL}/pl-PL/courses/the-walkthrough`
 
@@ -277,10 +305,12 @@ describe("courseStructuredDataHtml", () => {
   })
 
   it("offers a course whose lessons need no licence for free, without a workload while every lesson is being recorded", () => {
-    const page = coursePage([
-      lesson("a", { durationMs: null, recording: true }),
-      lesson("b", { access: LESSON_ACCESS.ACCOUNT, durationMs: null, recording: true }),
-    ])
+    const page = coursePage({
+      lessons: [
+        lesson({ overrides: { durationMs: null, recording: true }, slug: "a" }),
+        lesson({ overrides: { access: LESSON_ACCESS.ACCOUNT, durationMs: null, recording: true }, slug: "b" }),
+      ],
+    })
 
     expect(readCourse(page)).toMatchObject({
       hasCourseInstance: [{ "@type": "CourseInstance", courseMode: COURSE_MODE.ONLINE }],
@@ -292,7 +322,7 @@ describe("courseStructuredDataHtml", () => {
   })
 
   it("leads its breadcrumb from the home page through the catalogue to the course, in its language", () => {
-    const [, breadcrumb] = readGraph(coursePage([lesson("a")]))
+    const [, breadcrumb] = readGraph(coursePage({ lessons: [lesson({ slug: "a" })] }))
 
     expect(breadcrumb).toStrictEqual({
       "@type": "BreadcrumbList",
@@ -305,7 +335,12 @@ describe("courseStructuredDataHtml", () => {
   })
 
   it("offers a course whose only free lessons are being recorded as paid", () => {
-    const page = coursePage([lesson("a", { durationMs: null, recording: true }), lesson("b", { access: LESSON_ACCESS.PAID })])
+    const page = coursePage({
+      lessons: [
+        lesson({ overrides: { durationMs: null, recording: true }, slug: "a" }),
+        lesson({ overrides: { access: LESSON_ACCESS.PAID }, slug: "b" }),
+      ],
+    })
 
     expect(readCourse(page)).toMatchObject({
       isAccessibleForFree: false,
@@ -314,7 +349,7 @@ describe("courseStructuredDataHtml", () => {
   })
 
   it("offers a course of paid lessons at the price of each course access", () => {
-    const page = coursePage([lesson("a", { access: LESSON_ACCESS.PAID })])
+    const page = coursePage({ lessons: [lesson({ overrides: { access: LESSON_ACCESS.PAID }, slug: "a" })] })
 
     expect(readCourse(page)).toMatchObject({
       offers: [{ category: COURSE_OFFER_CATEGORY.PAID, price: 100 }],

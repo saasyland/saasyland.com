@@ -31,7 +31,7 @@ export const getInvitation = createServerFn({ method: "GET" })
       return { invitation: undefined }
     }
 
-    return { invitation: { email: row.email, role: row.role, status: invitationStatus(row, new Date()) } }
+    return { invitation: { email: row.email, role: row.role, status: invitationStatus({ now: new Date(), pick: row }) } }
   })
 
 export const invitationQuery = (data: Invitation["getInvitation"]) =>

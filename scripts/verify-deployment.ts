@@ -11,4 +11,4 @@ if (environment !== ENVIRONMENT.PREVIEW && environment !== ENVIRONMENT.PRODUCTIO
   throw new Error(`Expected ${ENVIRONMENT.PREVIEW} or ${ENVIRONMENT.PRODUCTION}`)
 }
 
-process.stdout.write(`${await verifyDeployment(environment)}\n`)
+process.stdout.write(`${await verifyDeployment({ environment })}\n`)

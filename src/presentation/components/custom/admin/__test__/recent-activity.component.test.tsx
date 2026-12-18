@@ -43,7 +43,7 @@ const renderPanel = (rows: readonly AuditLog["listRow"][]) => {
     .find({ queryKey: getAuditLogPageQuery({ pageSize: PREVIEW_PAGE_SIZE }).queryKey })
     ?.setState({ dataUpdatedAt: fixtureDate.getTime() })
 
-  return renderAdmin(<RecentActivity />, { queryClient })
+  return renderAdmin({ queryClient, ui: <RecentActivity /> })
 }
 
 describe("recent activity", () => {

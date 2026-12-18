@@ -21,13 +21,15 @@ const storedOrders = (id: string) => db.select().from(order).where(eq(order.id, 
 describe("order table in D1", () => {
   it("keeps an order, without its account, when an admin deletes the account", async () => {
     const admin = await signUpAndVerify()
-    await promoteToAdmin(admin.userId)
+    await promoteToAdmin({ userId: admin.userId })
     const buyer = await signUpAndVerify()
     const row = orderRow({ userId: buyer.userId })
     const [placed] = await db.insert(order).values(row).returning()
     vi.mocked(getRequest).mockReturnValue(new Request(TEST_APP_URL, { headers: admin.headers }))
 
-    await expect(executeMutation(deleteUserMutation, { userId: buyer.userId })).resolves.toStrictEqual({ success: true })
+    await expect(executeMutation({ options: deleteUserMutation, variables: { userId: buyer.userId } })).resolves.toStrictEqual({
+      success: true,
+    })
 
     await expect(db.select().from(user).where(eq(user.id, buyer.userId))).resolves.toStrictEqual([])
     await expect(storedOrders(row.id)).resolves.toStrictEqual([{ ...placed, userId: JSON_NULL }])

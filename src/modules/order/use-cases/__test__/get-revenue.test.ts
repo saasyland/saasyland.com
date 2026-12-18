@@ -39,13 +39,18 @@ const ORDERS = [
   { ...paid(["ord_void", "2026-11-19T08:00:00.000Z", "usd", 70_000]), status: POLAR_ORDER_STATUS.VOID },
 ]
 
-const valueOn = (points: readonly { readonly start: Date; readonly value: number }[], start: string): number | undefined =>
-  points.find((point) => point.start.toISOString() === start)?.value
+const valueOn = ({
+  points,
+  start,
+}: {
+  readonly points: readonly { readonly start: Date; readonly value: number }[]
+  readonly start: string
+}): number | undefined => points.find((point) => point.start.toISOString() === start)?.value
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
   await db.delete(order)
-  await insertEach(order, ORDERS)
+  await insertEach({ rows: ORDERS, table: order })
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
 })
 
@@ -77,8 +82,8 @@ describe("get-revenue", () => {
     ])
     expect(eur?.previous.points).toHaveLength(30)
     expect(eur?.previous.points.at(0)?.start).toStrictEqual(new Date("2026-09-22T00:00:00.000Z"))
-    expect(valueOn(eur?.previous.points ?? [], "2026-10-21T00:00:00.000Z")).toBe(50)
-    expect(valueOn(jpy?.previous.points ?? [], "2026-10-01T00:00:00.000Z")).toBe(37_000)
+    expect(valueOn({ points: eur?.previous.points ?? [], start: "2026-10-21T00:00:00.000Z" })).toBe(50)
+    expect(valueOn({ points: jpy?.previous.points ?? [], start: "2026-10-01T00:00:00.000Z" })).toBe(37_000)
     expect(usd?.previous.points.every(({ value }) => value === 0)).toBe(true)
   })
 
@@ -89,11 +94,11 @@ describe("get-revenue", () => {
     expect(usd?.points).toHaveLength(30)
     expect(usd?.points.at(0)?.start).toStrictEqual(new Date("2026-10-22T00:00:00.000Z"))
     expect(usd?.points.at(-1)?.start).toStrictEqual(new Date("2026-11-20T00:00:00.000Z"))
-    expect(valueOn(usd?.points ?? [], "2026-11-20T00:00:00.000Z")).toBe(199)
-    expect(valueOn(usd?.points ?? [], "2026-11-18T00:00:00.000Z")).toBe(50)
-    expect(valueOn(usd?.points ?? [], "2026-11-19T00:00:00.000Z")).toBe(0)
-    expect(valueOn(eur?.points ?? [], "2026-10-22T00:00:00.000Z")).toBe(10)
-    expect(valueOn(eur?.points ?? [], "2026-11-01T00:00:00.000Z")).toBeCloseTo(719.2)
+    expect(valueOn({ points: usd?.points ?? [], start: "2026-11-20T00:00:00.000Z" })).toBe(199)
+    expect(valueOn({ points: usd?.points ?? [], start: "2026-11-18T00:00:00.000Z" })).toBe(50)
+    expect(valueOn({ points: usd?.points ?? [], start: "2026-11-19T00:00:00.000Z" })).toBe(0)
+    expect(valueOn({ points: eur?.points ?? [], start: "2026-10-22T00:00:00.000Z" })).toBe(10)
+    expect(valueOn({ points: eur?.points ?? [], start: "2026-11-01T00:00:00.000Z" })).toBeCloseTo(719.2)
   })
 
   it("keeps only the last 7 days and the 7 before them when asked", async () => {

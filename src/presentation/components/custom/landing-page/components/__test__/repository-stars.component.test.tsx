@@ -33,13 +33,15 @@ const STARS = 54_321
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-const renderStars = (ui: ReactElement, locale: keyof typeof MESSAGES = "en-US") =>
-  renderWithRouter(
-    <IntlProvider locale={locale} messages={{ components: { custom: { "repository-stars": MESSAGES[locale] } } }} timeZone="UTC">
-      {ui}
-    </IntlProvider>,
-    { queryClient },
-  )
+const renderStars = ({ locale = "en-US", ui }: { readonly locale?: keyof typeof MESSAGES; readonly ui: ReactElement }) =>
+  renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider locale={locale} messages={{ components: { custom: { "repository-stars": MESSAGES[locale] } } }} timeZone="UTC">
+        {ui}
+      </IntlProvider>
+    ),
+  })
 
 const slotOf = (container: HTMLElement): Element | null => container.querySelector(`[${STAR_COUNT_SLOT}]`)
 
@@ -57,7 +59,7 @@ describe("repository stars", () => {
       const shown = new Intl.NumberFormat(locale).format(STARS)
       document.body.setAttribute(STAR_COUNT_STAMP, String(STARS))
 
-      const { container } = renderStars(<OpenSourceLink />, locale)
+      const { container } = renderStars({ locale, ui: <OpenSourceLink /> })
 
       expect(slotOf(container)?.textContent).toBe(shown)
       expect(screen.getByRole("link", { name: `${MESSAGES[locale].starsLabel} ${shown}` })).toHaveAttribute(
@@ -72,7 +74,7 @@ describe("repository stars", () => {
   it("keeps the star count's button, with an empty slot for its placeholder, until a page without a stamp has fetched the count", async () => {
     fetchStarsMock.mockResolvedValue(STARS)
 
-    const { container } = renderStars(<OpenSourceLink />)
+    const { container } = renderStars({ ui: <OpenSourceLink /> })
 
     expect(screen.getAllByRole("link")).toHaveLength(2)
     expect(slotOf(container)).toBeEmptyDOMElement()
@@ -84,7 +86,7 @@ describe("repository stars", () => {
   it("keeps the slot empty when neither the page nor the server knows the count", async () => {
     fetchStarsMock.mockRejectedValue(new Error("GitHub unavailable"))
 
-    const { container } = renderStars(<OpenSourceLink />)
+    const { container } = renderStars({ ui: <OpenSourceLink /> })
 
     await vi.waitFor(() => {
       expect(fetchStarsMock).toHaveBeenCalledOnce()
@@ -96,7 +98,7 @@ describe("repository stars", () => {
     document.body.setAttribute(STAR_COUNT_STAMP, "many")
     fetchStarsMock.mockResolvedValue(7)
 
-    const { container } = renderStars(<OpenSourceLink />)
+    const { container } = renderStars({ ui: <OpenSourceLink /> })
 
     await vi.waitFor(() => {
       expect(slotOf(container)).toHaveTextContent("7")
@@ -106,7 +108,7 @@ describe("repository stars", () => {
   it("links the hero's open-source note to the open-source page, beside the star count", () => {
     document.body.setAttribute(STAR_COUNT_STAMP, "442")
 
-    const { container } = renderStars(<OpenSourceLink />)
+    const { container } = renderStars({ ui: <OpenSourceLink /> })
 
     expect(screen.getByRole("link", { name: english.openSource })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
     expect(screen.getAllByRole("link")).toHaveLength(2)
@@ -116,11 +118,13 @@ describe("repository stars", () => {
   it("divides a filled group's star count from its first button with a separator", () => {
     document.body.setAttribute(STAR_COUNT_STAMP, "7")
 
-    const { container } = renderStars(
-      <RepositoryButtonGroup variant="default">
-        <a href={ROUTES.OPEN_SOURCE}>{english.openSource}</a>
-      </RepositoryButtonGroup>,
-    )
+    const { container } = renderStars({
+      ui: (
+        <RepositoryButtonGroup variant="default">
+          <a href={ROUTES.OPEN_SOURCE}>{english.openSource}</a>
+        </RepositoryButtonGroup>
+      ),
+    })
 
     expect(container.querySelector("[data-slot=button-group-separator]")).toBeInTheDocument()
   })

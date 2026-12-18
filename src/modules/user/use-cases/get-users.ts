@@ -17,8 +17,8 @@ const statusOf = sql<string>`case when ${user.banned} then ${USER_STATUS.BANNED}
 const PERSON = [user.name, user.email]
 
 const SEARCH_MATCHES: readonly ((text: string) => SQL)[] = [
-  (text) => containsText(user.name, text),
-  (text) => containsText(user.email, text),
+  (text) => containsText({ column: user.name, text }),
+  (text) => containsText({ column: user.email, text }),
   holdsLicenseKey,
 ]
 
@@ -35,20 +35,23 @@ const searchMatching = (search: string): SQL[] => {
   ]
 }
 
-const matching = (
-  search: string,
-  { createdAt, emailVerified, role, status, timezone, twoFactorEnabled, updatedAt, user: person }: User["userFilters"],
-): SQL | undefined =>
+const matching = ({
+  options: { createdAt, emailVerified, role, status, timezone, twoFactorEnabled, updatedAt, user: person },
+  search,
+}: {
+  readonly options: User["userFilters"]
+  readonly search: string
+}): SQL | undefined =>
   and(
     ...searchMatching(search),
-    ...anyContains(PERSON, person),
-    ...oneOf(user.role, role),
-    ...oneOf(statusOf, status),
-    ...flagIs(user.emailVerified, emailVerified),
-    ...flagIs(user.twoFactorEnabled, twoFactorEnabled),
-    ...oneOf(user.timezone, timezone),
-    ...withinDates(user.createdAt, createdAt),
-    ...withinDates(user.updatedAt, updatedAt),
+    ...anyContains({ columns: PERSON, text: person }),
+    ...oneOf({ column: user.role, values: role }),
+    ...oneOf({ column: statusOf, values: status }),
+    ...flagIs({ column: user.emailVerified, flag: emailVerified }),
+    ...flagIs({ column: user.twoFactorEnabled, flag: twoFactorEnabled }),
+    ...oneOf({ column: user.timezone, values: timezone }),
+    ...withinDates({ expression: user.createdAt, range: createdAt }),
+    ...withinDates({ expression: user.updatedAt, range: updatedAt }),
   )
 
 const sortColumns = {
@@ -66,7 +69,7 @@ export const getUsers = createServerFn({ method: "GET" })
   .middleware([authorized({ user: ["list"] })])
   .validator((input: User["getUsers"]) => userZodSchemas.getUsers.parse(input))
   .handler(async ({ data }) => {
-    const where = matching(data.search, data.filters)
+    const where = matching({ options: data.filters, search: data.search })
     const [rows, totals] = await db.batch([
       db
         .select()

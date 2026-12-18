@@ -87,7 +87,7 @@ export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Ele
 
   return (
     <div className="flex justify-end">
-      <RowMenu label={t("menu", { title: localize(row.title, locale) })}>
+      <RowMenu label={t("menu", { title: localize({ locale, text: row.title }) })}>
         <DropdownMenuItem href={`${ROUTES.ADMIN.BLOG}/${row.id}`} textValue={t("edit")}>
           <Pencil aria-hidden />
           {t("edit")}
@@ -119,7 +119,7 @@ export const useBlogPostColumns = (): DataGridColumn<BlogPostRow>[] => {
   return useMemo(
     () =>
       columnHelper.columns([
-        columnHelper.accessor((row) => localize(row.title, locale), {
+        columnHelper.accessor((row) => localize({ locale, text: row.title }), {
           cell: PostCell,
           header: t("headers.post"),
           id: "post",

@@ -28,7 +28,7 @@ const signedPaths = async ({ download, playback, secret }: { readonly download: 
   playlist: (await createPlayback({ now: playback, secret, video: { captionLocales: [...TEST_VIDEO.captionLocales], id: TEST_VIDEO.id } })).src,
 })
 
-const copyFixture = async (bucket: R2Bucket, videoId: string): Promise<number> => {
+const copyFixture = async ({ bucket, videoId }: { readonly bucket: R2Bucket; readonly videoId: string }): Promise<number> => {
   const source = videoDirectory(TEST_VIDEO.id)
   const { objects } = await bucket.list({ prefix: source })
   const copies = objects.map(async ({ key }) => {
@@ -70,9 +70,9 @@ export const COURSES_TEST_WORKER = [
       const uploads = await queuedUploadsQuery(database)
       const encoded = await Promise.all(
         uploads.map(async ({ fileName, id, lessonId, objectKey }) => {
-          const sizeBytes = await copyFixture(env.MEDIA, id)
+          const sizeBytes = await copyFixture({ bucket: env.MEDIA, videoId: id })
           const row = videoZodSchemas.registerVideo.parse({ ...TEST_VIDEO, id, sizeBytes, title: videoTitle(fileName) })
-          await database.batch([...finishEncodingQueries(database, { lessonId, row })])
+          await database.batch([...finishEncodingQueries({ database, lessonId, row })])
           await env.MEDIA.delete(objectKey)
           return id
         }),

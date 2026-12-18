@@ -10,10 +10,13 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 
 const messageScrollerButtonRenderCache = new Map<string, ReactElement>()
 
-const getMessageScrollerButtonRender = (
-  size: NonNullable<ComponentProps<typeof Button>["size"]>,
-  variant: NonNullable<ComponentProps<typeof Button>["variant"]>,
-): ReactElement => {
+const getMessageScrollerButtonRender = ({
+  size,
+  variant,
+}: {
+  readonly size: NonNullable<ComponentProps<typeof Button>["size"]>
+  readonly variant: NonNullable<ComponentProps<typeof Button>["variant"]>
+}): ReactElement => {
   const cacheKey = `${size}:${variant}`
   const cached = messageScrollerButtonRenderCache.get(cacheKey)
 
@@ -79,7 +82,7 @@ const MessageScrollerButton = ({
   const t = useTranslations("components.shadcn.message-scroller")
   const resolvedSize = size ?? "icon-sm"
   const resolvedVariant = variant ?? "secondary"
-  const resolvedRender = render ?? getMessageScrollerButtonRender(resolvedSize, resolvedVariant)
+  const resolvedRender = render ?? getMessageScrollerButtonRender({ size: resolvedSize, variant: resolvedVariant })
 
   return (
     <MessageScrollerPrimitive.Button

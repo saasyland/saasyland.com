@@ -43,7 +43,7 @@ const removeNativeShare = (): void => {
   Reflect.deleteProperty(Navigator.prototype, "share")
 }
 
-const shareListPlacement = async (page: Page, list: number) => {
+const shareListPlacement = async ({ list, page }: { readonly list: number; readonly page: Page }) => {
   const [box, title] = await Promise.all([
     page.getByRole("list", { name: share.label }).nth(list).boundingBox(),
     page.getByRole("heading", { level: 1 }).boundingBox(),
@@ -146,7 +146,7 @@ test("keeps the share controls on a phone in place and on screen when the system
   await appPage.waitForAppReady()
   await expect(page.getByRole("button", { name: share.native }).first()).toBeVisible()
 
-  expect(await shareListPlacement(page, UNDER_THE_TITLE)).toStrictEqual(await shareListPlacement(pageWithoutJavaScript, UNDER_THE_TITLE))
+  expect(await shareListPlacement({ page, list: UNDER_THE_TITLE })).toStrictEqual(await shareListPlacement({ page: pageWithoutJavaScript, list: UNDER_THE_TITLE }))
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width)
   const nativeShare = page.getByRole("button", { name: share.native }).first()
   await nativeShare.scrollIntoViewIfNeeded()
@@ -164,7 +164,7 @@ test("keeps the end of the article where the server rendered it once the post hy
   await appPage.waitForAppReady()
   await expect(page.getByRole("button", { name: share.native }).nth(END_OF_ARTICLE)).toBeVisible()
 
-  expect(await shareListPlacement(page, END_OF_ARTICLE)).toStrictEqual(await shareListPlacement(pageWithoutJavaScript, END_OF_ARTICLE))
+  expect(await shareListPlacement({ page, list: END_OF_ARTICLE })).toStrictEqual(await shareListPlacement({ page: pageWithoutJavaScript, list: END_OF_ARTICLE }))
 })
 
 test("shares by link without JavaScript", async ({ pageWithoutJavaScript }) => {

@@ -35,7 +35,7 @@ const renderCell = (userId: string) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(userActivationsQuery({ userIds: ACCOUNTS }).queryKey, { machines: [...MACHINES] })
 
-  return renderAdmin(<CustomerMachines accounts={ACCOUNTS} userId={userId} />, { queryClient })
+  return renderAdmin({ queryClient, ui: <CustomerMachines accounts={ACCOUNTS} userId={userId} /> })
 }
 
 describe("machines of a customer", () => {
@@ -64,7 +64,7 @@ describe("machines of a customer", () => {
     const queryClient = adminQueryClient()
     const { queryKey } = userActivationsQuery({ userIds: ACCOUNTS })
     const asked = queryClient.query({ queryFn: () => read.promise, queryKey }).catch(() => {})
-    const { container } = renderAdmin(<CustomerMachines accounts={ACCOUNTS} userId="ada" />, { queryClient })
+    const { container } = renderAdmin({ queryClient, ui: <CustomerMachines accounts={ACCOUNTS} userId="ada" /> })
 
     await waitFor(() => {
       expect(container.querySelector('[data-slot="skeleton"]')).toBeInTheDocument()

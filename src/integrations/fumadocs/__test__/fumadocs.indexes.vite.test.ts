@@ -30,7 +30,7 @@ const BUILT = "built\n"
 const BUILDER = `import { appendFileSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 
-export const createContentIndexes = async (root, { dated }) => {
+export const createContentIndexes = async ({ dated, root }) => {
   appendFileSync(join(root, "${BUILDS_FILE}"), ${JSON.stringify(BUILT)})
 
   return {

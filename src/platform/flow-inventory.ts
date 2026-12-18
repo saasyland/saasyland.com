@@ -77,13 +77,13 @@ export interface BrowserTest extends FlowTest {
   readonly skipped: boolean
 }
 
-const testsOf = (suite: ListedSuite, path: readonly string[]): BrowserTest[] => [
+const testsOf = ({ path, suite }: { readonly path: readonly string[]; readonly suite: ListedSuite }): BrowserTest[] => [
   ...suite.specs.map(({ file, tests, title }) => ({
     skipped: tests.every(({ expectedStatus }) => expectedStatus === EXPECTED_STATUS.SKIPPED),
     spec: file,
     title: [...path, title].join(TITLE_SEPARATOR),
   })),
-  ...(suite.suites ?? []).flatMap((child) => testsOf(child, [...path, child.title])),
+  ...(suite.suites ?? []).flatMap((child) => testsOf({ path: [...path, child.title], suite: child })),
 ]
 
 export const parseBrowserTests = (json: string): BrowserTest[] => {
@@ -93,14 +93,14 @@ export const parseBrowserTests = (json: string): BrowserTest[] => {
     throw new Error(`Playwright could not list the browser suite: ${errors.map(({ message }) => message).join("; ")}`)
   }
 
-  return suites.flatMap((suite) => testsOf(suite, []))
+  return suites.flatMap((suite) => testsOf({ path: [], suite }))
 }
 
 export const readBrowserTestList = (): Promise<string> => {
   const { promise, resolve } = Promise.withResolvers<string>()
   const chunks: string[] = []
   const listing = spawn(
-    packageExecutable(PACKAGE_EXECUTABLE.VP),
+    packageExecutable({ name: PACKAGE_EXECUTABLE.VP }),
     [
       "exec",
       "playwright",

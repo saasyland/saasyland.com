@@ -36,19 +36,19 @@ describe("admin users", () => {
     const user = Object.assign(adminUser(), { role: "external-role" })
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [user], total: 1 })
-    renderAdminPage(UsersRoute.options.component, { queryClient })
+    renderAdminPage({ Page: UsersRoute.options.component, queryClient })
     expect(screen.getByText("external-role")).toBeVisible()
   })
 
   it.each(["/admin/users/all", "/admin/users", "/admin/users/ada"])("selects the users tab from %s", (path) => {
-    renderAdminPage(UsersLayoutRoute.options.component, { path })
+    renderAdminPage({ Page: UsersLayoutRoute.options.component, path })
     expect(screen.getByRole("heading", { name: pagesAdminUsersMessages.title })).toBeVisible()
     expect(screen.getByRole("tab", { name: navigationAuthMessages.userTabs.allUsers })).toHaveAttribute("aria-selected", "true")
     expect(screen.getAllByRole("tab").map((link) => link.getAttribute("href"))).toContain("/admin/users/all")
   })
 
   it("loads a users tab's page when the pointer rests on it or it takes focus", async () => {
-    const { router } = renderAdminPage(UsersLayoutRoute.options.component, { path: "/admin/users/all" })
+    const { router } = renderAdminPage({ Page: UsersLayoutRoute.options.component, path: "/admin/users/all" })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
     const user = userEvent.setup({ delay: null })
     const allUsers = screen.getByRole("tab", { name: navigationAuthMessages.userTabs.allUsers })
@@ -72,21 +72,24 @@ describe("admin users skeletons", () => {
     ["/de-DE/admin/users/invitations", AdminUsersPending, AdminUsersInvitationsPending],
   ])("renders the skeleton of the page at %s", (path, Layout, Page) => {
     const page = markupOf(<Page />)
-    const { container } = renderWithRouter(<Layout />, { router: createTestRouter(path, routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <Layout /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)
   })
 
   it("names the user management sub-page at /admin/users/all in the breadcrumbs", () => {
-    renderAdminPage(AdminBreadcrumbs, { path: "/admin/users/all" })
+    renderAdminPage({ Page: AdminBreadcrumbs, path: "/admin/users/all" })
 
     expect(screen.getByRole("link", { name: navigationAuthMessages.admin.userManagement })).toHaveAttribute("href", "/admin/users")
     expect(screen.getByText(navigationAuthMessages.userTabs.allUsers)).toHaveAttribute("aria-current", "page")
   })
 
   it("draws the breadcrumb trail of /pl-PL/admin/users/all", () => {
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/pl-PL/admin/users/all", routeTree) })
+    const { container } = renderWithRouter({
+      router: createTestRouter({ path: "/pl-PL/admin/users/all", routeTree }),
+      ui: <AdminPending />,
+    })
 
     expect(breadcrumbDividers(container)).toHaveLength(2)
   })

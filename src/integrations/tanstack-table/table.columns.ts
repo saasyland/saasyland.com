@@ -35,10 +35,13 @@ export const columnLabel = <TData extends RowData>(column: Column<DataGridFeatur
 export const defaultVisibility = <TData extends RowData>(columns: readonly ColumnDef<DataGridFeatures, TData>[]): ColumnVisibilityState =>
   Object.fromEntries(columns.filter((column) => column.meta?.hidden === true).map((column) => [columnIdOf(column), false]))
 
-export const narrowGridVisibility = <TData extends RowData>(
-  columns: readonly ColumnDef<DataGridFeatures, TData>[],
-  width: number,
-): ColumnVisibilityState =>
+export const narrowGridVisibility = <TData extends RowData>({
+  columns,
+  width,
+}: {
+  readonly columns: readonly ColumnDef<DataGridFeatures, TData>[]
+  readonly width: number
+}): ColumnVisibilityState =>
   Object.fromEntries(
     columns.filter((column) => width > 0 && (column.meta?.minGridWidth ?? 0) > width).map((column) => [columnIdOf(column), false]),
   )
@@ -56,10 +59,13 @@ export interface FixedColumns {
 
 export const NO_FIXED_COLUMNS: FixedColumns = { actions: false, reorderable: false, selectable: false }
 
-export const withFixedColumnsPinned = (
-  pinning: ColumnPinningState,
-  { actions, reorderable, selectable }: FixedColumns,
-): ColumnPinningState => {
+export const withFixedColumnsPinned = ({
+  fixedColumns: { actions, reorderable, selectable },
+  pinning,
+}: {
+  readonly fixedColumns: FixedColumns
+  readonly pinning: ColumnPinningState
+}): ColumnPinningState => {
   const start = pinning.start.filter((id) => isDataColumn(id))
   const end = pinning.end.filter((id) => isDataColumn(id))
 
@@ -83,7 +89,15 @@ export const pinnedStyle = <TData extends RowData>(column: Column<DataGridFeatur
   return {}
 }
 
-export const moveColumn = (order: readonly string[], columnId: string, targetId: string): string[] => {
+export const moveColumn = ({
+  columnId,
+  order,
+  targetId,
+}: {
+  readonly columnId: string
+  readonly order: readonly string[]
+  readonly targetId: string
+}): string[] => {
   const rest = order.filter((id) => id !== columnId)
   const target = rest.indexOf(targetId)
   const from = order.indexOf(columnId)
@@ -99,30 +113,49 @@ const COLUMN_MOVE = {
 
 type ColumnMove = (typeof COLUMN_MOVE)[keyof typeof COLUMN_MOVE]
 
-const directionOf = (ids: readonly string[], columnId: string, targetId: string): ColumnMove =>
-  ids.indexOf(columnId) < ids.indexOf(targetId) ? COLUMN_MOVE.AFTER : COLUMN_MOVE.BEFORE
+const directionOf = ({
+  columnId,
+  ids,
+  targetId,
+}: {
+  readonly columnId: string
+  readonly ids: readonly string[]
+  readonly targetId: string
+}): ColumnMove => (ids.indexOf(columnId) < ids.indexOf(targetId) ? COLUMN_MOVE.AFTER : COLUMN_MOVE.BEFORE)
 
-export const reorderColumn = <TData extends RowData>(
-  table: Table<DataGridFeatures, TData>,
-  column: Column<DataGridFeatures, TData>,
-  target: Column<DataGridFeatures, TData>,
-): ColumnMove => {
+export const reorderColumn = <TData extends RowData>({
+  column,
+  table,
+  target,
+}: {
+  readonly column: Column<DataGridFeatures, TData>
+  readonly table: Table<DataGridFeatures, TData>
+  readonly target: Column<DataGridFeatures, TData>
+}): ColumnMove => {
   const pinned = column.getIsPinned()
 
   if (pinned === false) {
     const order = table.getAllLeafColumns().map(({ id }) => id)
-    table.setColumnOrder(moveColumn(order, column.id, target.id))
+    table.setColumnOrder(moveColumn({ columnId: column.id, order, targetId: target.id }))
 
-    return directionOf(order, column.id, target.id)
+    return directionOf({ columnId: column.id, ids: order, targetId: target.id })
   }
 
   const pinning = table.atoms.columnPinning.get()
-  table.setColumnPinning({ ...pinning, [pinned]: moveColumn(pinning[pinned], column.id, target.id) })
+  table.setColumnPinning({ ...pinning, [pinned]: moveColumn({ columnId: column.id, order: pinning[pinned], targetId: target.id }) })
 
-  return directionOf(pinning[pinned], column.id, target.id)
+  return directionOf({ columnId: column.id, ids: pinning[pinned], targetId: target.id })
 }
 
-export const exportValueOf = <TData extends RowData>(column: Column<DataGridFeatures, TData>, row: TData, value: unknown): string => {
+export const exportValueOf = <TData extends RowData>({
+  column,
+  row,
+  value,
+}: {
+  readonly column: Column<DataGridFeatures, TData>
+  readonly row: TData
+  readonly value: unknown
+}): string => {
   const exported = column.columnDef.meta?.export
 
   if (exported !== undefined) {

@@ -329,16 +329,16 @@ D1 виконує інструкції в режимі автокоміту, і 
 **Лічильник, який не може перевищити ліміт.** Обмежувач частоти запитів рахує запит одним upsert на кожен ліміт. Умова `setWhere` змушує базу даних відмовитися рахувати запит, що вже перевищує свій ліміт, тож два ізоляти, які в ту саму мить рахують того самого клієнта, не можуть обидва проскочити:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
+const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert
     .onConflictDoUpdate({
       set: {
         attempts: sql`case when ${expired} then 1 else ${rateLimit.attempts} + 1 end`,
-        expiresAt: sql`case when ${expired} then ${windowEnd(input, now).getTime()} else ${rateLimit.expiresAt} end`,
+        expiresAt: sql`case when ${expired} then ${windowEnd({ now, rateLimitInput: input }).getTime()} else ${rateLimit.expiresAt} end`,
       },
-      setWhere: not(refuses(input, now)),
+      setWhere: not(refuses({ now, rateLimitInput: input })),
       target: rateLimit.key,
     })
     .returning({ resetsAt: rateLimit.expiresAt })
@@ -436,7 +436,7 @@ D1 бере плату за прочитані й записані рядки, �
 У saasyland.com схеми розміщено в модулях таблиць. `bun run db:generate` перетворює зміну схеми на SQL-файл із префіксом-міткою часу в `src/integrations/drizzle-orm/migrations/`, який комітять разом зі зміною, а Vitest застосовує кожну міграцію до SQLite-бази в пам’яті, перш ніж запустити інтеграційні тести. `cf d1 migrations apply` застосовує їх до D1 і записує кожен застосований файл у таблицю `d1_migrations`, тож розгортання виконує лише нові. `bun run db:migrate:production` запускає `scripts/d1-migrations.ts`, який передає команді ID бази даних, що його `cloudflare.config.ts` призначає режиму:
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = (command: string, mode: string): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
   "exec",
   "cf",
   "d1",

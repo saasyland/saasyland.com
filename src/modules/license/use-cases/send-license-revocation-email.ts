@@ -37,13 +37,13 @@ interface LicenseRevocation {
   readonly status: RevokedLicenseStatus
 }
 
-const absoluteUrl = (locale: SupportedLocale, pathname: string): string =>
+const absoluteUrl = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): string =>
   new URL(localizePathname({ locale, pathname }), getRequest().url).toString()
 
 export const revocationLinks = (locale: SupportedLocale): LicenseRevocationLinks => ({
-  account: absoluteUrl(locale, ROUTES.APP.LICENSE),
-  licence: absoluteUrl(locale, ROUTES.LICENCE),
-  refunds: absoluteUrl(locale, ROUTES.REFUNDS),
+  account: absoluteUrl({ locale, pathname: ROUTES.APP.LICENSE }),
+  licence: absoluteUrl({ locale, pathname: ROUTES.LICENCE }),
+  refunds: absoluteUrl({ locale, pathname: ROUTES.REFUNDS }),
 })
 
 export const sendLicenseRevocationEmail = async ({ polarOrderId, recipient, status }: LicenseRevocation): Promise<void> => {
@@ -63,7 +63,7 @@ export const sendLicenseRevocationEmail = async ({ polarOrderId, recipient, stat
   const currency = orderCurrencySchema.parse(order.currency)
   const [messages, tierName] = await Promise.all([
     loadNamespace<typeof licenseRevocationMessages>({ locale, namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE }),
-    localizedTierName(locale, current.tier),
+    localizedTierName({ locale, tier: current.tier }),
   ])
 
   await sendEmail({
@@ -74,7 +74,7 @@ export const sendLicenseRevocationEmail = async ({ polarOrderId, recipient, stat
       messages,
       orderedAt: new Date(order.created_at),
       reference: order.invoice_number ?? order.id,
-      refunded: { amount: fromMinorUnits(order.refunded_amount + order.refunded_tax_amount, currency), currency },
+      refunded: { amount: fromMinorUnits({ currency, minorUnits: order.refunded_amount + order.refunded_tax_amount }), currency },
       status,
       tierName,
     }),

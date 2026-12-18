@@ -31,7 +31,7 @@ const recordPlaylists = (page: Page): string[] => {
   return playlists
 }
 
-const openLesson = async (appPage: BasePage, page: Page, slug: string): Promise<void> => {
+const openLesson = async ({ appPage, page, slug }: { readonly appPage: BasePage; readonly page: Page; readonly slug: string }): Promise<void> => {
   await page.goto(lessonPath(slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
 }
@@ -53,10 +53,10 @@ test.describe("paid lessons for each licence", () => {
     request,
   }) => {
     const { userId } = await signUpAndVerify({ authPage, page, request })
-    await buyLicense(request, { tier: LICENSE_TIER.AGENCY, userId })
+    await buyLicense({ request, purchase: { tier: LICENSE_TIER.AGENCY, userId } })
 
     for (const lesson of PAID_LESSONS) {
-      await openLesson(appPage, page, lesson.slug)
+      await openLesson({ appPage, page, slug: lesson.slug })
       await expect(page.getByRole("heading", { level: 1, name: lesson.title["en-US"] })).toBeVisible()
       await expect(page.getByRole("heading", { name: "This lesson comes with Complete" })).toHaveCount(0)
       if ("videoId" in lesson) {
@@ -67,7 +67,7 @@ test.describe("paid lessons for each licence", () => {
     }
 
     const playlist = page.waitForResponse((response) => isPlaylist(response.url()))
-    await openLesson(appPage, page, paid.slug)
+    await openLesson({ appPage, page, slug: paid.slug })
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
     const download = await materials(page).getByRole("link", { name: checklist.title["en-US"] }).getAttribute("href")
     expect((await page.request.get(download ?? "")).status()).toBe(HTTP_STATUS.OK)
@@ -75,10 +75,10 @@ test.describe("paid lessons for each licence", () => {
 
   test("a Core licence holder is offered Complete on a paid lesson and receives no playlist", async ({ appPage, authPage, page, request }) => {
     const { userId } = await signUpAndVerify({ authPage, page, request })
-    await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+    await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
     const playlists = recordPlaylists(page)
 
-    await openLesson(appPage, page, paid.slug)
+    await openLesson({ appPage, page, slug: paid.slug })
 
     await expectOffered(page)
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
@@ -92,17 +92,17 @@ test.describe("paid lessons for each licence", () => {
 
   test("a refunded Complete licence no longer opens a paid lesson or its materials", async ({ appPage, authPage, page, request }) => {
     const { userId } = await signUpAndVerify({ authPage, page, request })
-    const { refund } = await buyLicense(request, { tier: LICENSE_TIER.COMPLETE, userId })
+    const { refund } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
 
     const playlist = page.waitForResponse((response) => isPlaylist(response.url()))
-    await openLesson(appPage, page, paid.slug)
+    await openLesson({ appPage, page, slug: paid.slug })
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
     await expect(materials(page).getByRole("link", { name: checklist.title["en-US"] })).toBeVisible()
 
     await refund()
     await page.goto("about:blank")
     const playlists = recordPlaylists(page)
-    await openLesson(appPage, page, paid.slug)
+    await openLesson({ appPage, page, slug: paid.slug })
 
     await expectOffered(page)
     await expect(materials(page).getByText(checklist.title["en-US"])).toBeVisible()

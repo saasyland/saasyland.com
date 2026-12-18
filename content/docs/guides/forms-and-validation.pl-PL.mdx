@@ -50,7 +50,7 @@ export const NewsletterForm = (): JSX.Element => {
     <form
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="email">
@@ -114,11 +114,11 @@ export const NewsletterForm = (): JSX.Element => {
 
 ## Wysyłka
 
-- `onSubmit` formularza wywołuje `submitForm(event, form)` z `src/integrations/tanstack-form/form.submit.ts`. Funkcja blokuje wysyłkę przez przeglądarkę i wywołuje `form.handleSubmit()`; gdy formularz jest nieprawidłowy, oznacza wszystkie pola jako opuszczone, więc pokazują się wszystkie błędy, i przenosi fokus na pierwszą kontrolkę z `aria-invalid="true"`.
+- `onSubmit` formularza wywołuje `submitForm({ event, form })` z `src/integrations/tanstack-form/form.submit.ts`. Funkcja blokuje wysyłkę przez przeglądarkę i wywołuje `form.handleSubmit()`; gdy formularz jest nieprawidłowy, oznacza wszystkie pola jako opuszczone, więc pokazują się wszystkie błędy, i przenosi fokus na pierwszą kontrolkę z `aria-invalid="true"`.
 - Wysyłaj formularz przez opcje mutacji przypadku użycia rozwinięte w `useMutation`. Wyjątkiem jest `SignInForm`: wywołuje `signIn.email` klienta Better Auth we własnym `useMutation`, a `twoFactorRedirect` obsługuje wtyczka uwierzytelniania dwuskładnikowego w kliencie.
 - `<Button isPending={mutation.isPending} type="submit">` wyłącza przycisk i ogłasza stan oczekiwania, dopóki trwa żądanie.
 - Przycisk wysyłki pozostaje aktywny, gdy formularz jest niekompletny; wyłącza go tylko `isPending`. Naciśnięcie go mimo błędów pokazuje wszystkie błędy i przenosi fokus na pierwsze nieprawidłowe pole.
-- Błąd serwera, który dotyczy jednego pola, np. `passwordCompromised` dla hasła znalezionego w znanym wycieku danych, trafia pod to pole przez `showFieldError(formApi, { controlId, field, message })` z `form.submit.ts` zamiast do toastu; znika, gdy pole się zmieni.
+- Błąd serwera, który dotyczy jednego pola, np. `passwordCompromised` dla hasła znalezionego w znanym wycieku danych, trafia pod to pole przez `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` z `form.submit.ts` zamiast do toastu; znika, gdy pole się zmieni.
 - Resetuj formularz lub nawiguj w `onSuccess` mutacji i unieważniaj zapytania modułu, które mutacja zmienia.
 
 Więcej przykładów: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` i `two-factor-form.tsx` w `src/presentation/components/custom/auth/`.

@@ -44,7 +44,7 @@ const readMaterials = (courseId: string): Promise<number> => {
   return db.$count(lessonAttachment, inArray(lessonAttachment.lessonId, lessons))
 }
 
-const readProgress = (userId: string | undefined, courseId: string) => {
+const readProgress = ({ courseId, userId }: { readonly courseId: string; readonly userId: string | undefined }) => {
   if (userId === undefined) {
     return Promise.resolve([])
   }
@@ -70,7 +70,7 @@ export const readCourseOutline = async ({ course, locale, viewer }: OutlineReque
     readChapters(course.id),
     readLessons(course.id),
     readMaterials(course.id),
-    readProgress(viewer.userId, course.id),
+    readProgress({ courseId: course.id, userId: viewer.userId }),
   ])
 
   const progressByLesson = new Map(progress.map((entry) => toProgressEntry(entry)))
@@ -83,12 +83,12 @@ export const readCourseOutline = async ({ course, locale, viewer }: OutlineReque
       durationMs: entry.durationMs,
       format: entry.format,
       id: entry.id,
-      locked: !hasLessonAccess(entry.access, viewer),
+      locked: !hasLessonAccess({ access: entry.access, viewer }),
       positionMs: progressByLesson.get(entry.id)?.positionMs ?? 0,
       recording: isBeingRecorded(entry),
       slug: entry.slug,
-      summary: localize(entry.summary, locale),
-      title: localize(entry.title, locale),
+      summary: localize({ locale, text: entry.summary }),
+      title: localize({ locale, text: entry.title }),
     })),
     (entry) => entry.chapterId,
   )
@@ -97,8 +97,8 @@ export const readCourseOutline = async ({ course, locale, viewer }: OutlineReque
     chapters: chapters.map((entry) => ({
       id: entry.id,
       lessons: lessonsByChapter.get(entry.id) ?? [],
-      summary: localize(entry.summary, locale),
-      title: localize(entry.title, locale),
+      summary: localize({ locale, text: entry.summary }),
+      title: localize({ locale, text: entry.title }),
     })),
     course: {
       cover: course.cover,
@@ -107,11 +107,11 @@ export const readCourseOutline = async ({ course, locale, viewer }: OutlineReque
       kind: course.kind,
       level: course.level,
       materials,
-      outcomes: localizeList(course.outcomes, locale),
-      prerequisites: localizeList(course.prerequisites, locale),
+      outcomes: localizeList({ list: course.outcomes, locale }),
+      prerequisites: localizeList({ list: course.prerequisites, locale }),
       slug: course.slug,
-      summary: localize(course.summary, locale),
-      title: localize(course.title, locale),
+      summary: localize({ locale, text: course.summary }),
+      title: localize({ locale, text: course.title }),
     },
     viewer: { mustConfirmEmail: viewer.mustConfirmEmail, signedIn: viewer.userId !== undefined },
   }

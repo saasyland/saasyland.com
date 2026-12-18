@@ -75,9 +75,12 @@ describe("update-product", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 
     await expect(
-      executeMutation(updateProductMutation, {
-        name: "Updated Starter",
-        productId: PRODUCT_ID,
+      executeMutation({
+        options: updateProductMutation,
+        variables: {
+          name: "Updated Starter",
+          productId: PRODUCT_ID,
+        },
       }),
     ).resolves.toMatchObject(dbMocks.dbRow)
 
@@ -93,9 +96,12 @@ describe("update-product", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 
     await expect(
-      executeMutation(updateProductMutation, {
-        name: "Missing",
-        productId: PRODUCT_ID,
+      executeMutation({
+        options: updateProductMutation,
+        variables: {
+          name: "Missing",
+          productId: PRODUCT_ID,
+        },
       }),
     ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
@@ -107,9 +113,12 @@ describe("update-product", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
 
     await expect(
-      executeMutation(updateProductMutation, {
-        name: "Updated Starter",
-        productId: PRODUCT_ID,
+      executeMutation({
+        options: updateProductMutation,
+        variables: {
+          name: "Updated Starter",
+          productId: PRODUCT_ID,
+        },
       }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

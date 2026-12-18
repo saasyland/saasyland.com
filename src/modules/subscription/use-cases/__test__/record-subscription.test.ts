@@ -36,7 +36,7 @@ const createAccount = async (): Promise<string> => {
 
 const startedSubscription = (externalId: string | null): models.Subscription => ({
   ...polarSubscription({
-    customer: { ...polarCustomer(env.POLAR_ORGANIZATION_ID, "subscriber"), external_id: externalId },
+    customer: { ...polarCustomer({ externalId: "subscriber", organizationId: env.POLAR_ORGANIZATION_ID }), external_id: externalId },
     product: PRODUCT,
     status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
   }),

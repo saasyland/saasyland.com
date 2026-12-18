@@ -22,7 +22,10 @@ const PAGES_SITEMAP = ["2026-11-02", "2026-12-06", "2026-10-30"]
   .map((day) => `  <url>\n    <loc>${APP_URL}/${day}</loc>\n    <lastmod>${day}</lastmod>\n  </url>`)
   .join("\n")
 
-const requestIndex = (init?: RequestInit, path: string = ROUTES.SITEMAPS.INDEX): Promise<Response> =>
+const requestIndex = ({
+  init,
+  path = ROUTES.SITEMAPS.INDEX,
+}: { readonly init?: RequestInit; readonly path?: string } = {}): Promise<Response> =>
   serveSitemapIndex(new Request(`${ORIGIN}${path}`, init))
 
 const readIndex = async (): Promise<Record<string, string | undefined>> => {
@@ -65,7 +68,7 @@ describe("serveSitemapIndex", () => {
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {
     coursePagesModified.mockResolvedValue(undefined)
-    const [get, head] = await Promise.all([requestIndex(), requestIndex({ method: "HEAD" })])
+    const [get, head] = await Promise.all([requestIndex(), requestIndex({ init: { method: "HEAD" } })])
 
     for (const response of [get, head]) {
       expect(response.status).toBe(HTTP_STATUS.OK)
@@ -77,7 +80,10 @@ describe("serveSitemapIndex", () => {
   })
 
   it("allows only GET and HEAD and knows no other path", async () => {
-    const [post, other] = await Promise.all([requestIndex({ method: "POST" }), requestIndex(undefined, `${ROUTES.SITEMAPS.INDEX}.gz`)])
+    const [post, other] = await Promise.all([
+      requestIndex({ init: { method: "POST" } }),
+      requestIndex({ path: `${ROUTES.SITEMAPS.INDEX}.gz` }),
+    ])
 
     expect([post.status, other.status]).toStrictEqual([HTTP_STATUS.METHOD_NOT_ALLOWED, HTTP_STATUS.NOT_FOUND])
   })

@@ -75,12 +75,12 @@ const cardOf = (title: string): HTMLElement => {
   return card
 }
 
-const valueIn = (title: string, term: string): Element | null =>
+const valueIn = ({ term, title }: { readonly term: string; readonly title: string }): Element | null =>
   within(cardOf(title)).getByText(term, { exact: true, selector: "dt" }).nextElementSibling
 
-const valueOf = (term: string): Element | null => valueIn(detail.mirror.title, term)
+const valueOf = (term: string): Element | null => valueIn({ term, title: detail.mirror.title })
 
-const polarValue = (term: string): Element | null => valueIn(polarLabels.title, term)
+const polarValue = (term: string): Element | null => valueIn({ term, title: polarLabels.title })
 
 const renderOrders = (rows: readonly Order["listRow"][]) => {
   const queryClient = adminQueryClient()
@@ -95,10 +95,16 @@ const renderOrders = (rows: readonly Order["listRow"][]) => {
     products: [{ id: "prod_agency", name: "Agency" }],
   })
 
-  return renderAdminPage(OrdersRoute.options.component, { queryClient })
+  return renderAdminPage({ Page: OrdersRoute.options.component, queryClient })
 }
 
-const renderOrder = async (polar: Order["polarDetail"]["polar"], order: Order["detail"]["order"] = adminOrderDetail()) => {
+const renderOrder = async ({
+  order = adminOrderDetail(),
+  polar,
+}: {
+  readonly order?: Order["detail"]["order"]
+  readonly polar: Order["polarDetail"]["polar"]
+}) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getOrderQuery({ orderId: order.id }).queryKey, {
     order,
@@ -296,7 +302,7 @@ describe("orders page filters and export", () => {
 
   it("mirrors the page in its skeleton", () => {
     const page = markupOf(<AdminOrdersPending />)
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/orders", routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/orders", routeTree }), ui: <AdminPending /> })
 
     expect(busyMarkup(container)).toBe(page)
   })
@@ -304,7 +310,7 @@ describe("orders page filters and export", () => {
 
 describe("order page", () => {
   it("shows the saved copy, the account and Polar's live payment with its discount code, country and invoice", async () => {
-    await renderOrder(adminPolarOrder())
+    await renderOrder({ polar: adminPolarOrder() })
 
     expect(screen.getByRole("heading", { level: 1, name: "Complete" })).toBeVisible()
     expect(screen.getByRole("link", { name: detail.openInPolar })).toHaveAttribute(
@@ -334,8 +340,9 @@ describe("order page", () => {
   })
 
   it("names a discount without a code and says what Polar did not give", async () => {
-    await renderOrder(
-      {
+    await renderOrder({
+      order: adminOrderDetail({ billingCountry: undefined, discount: undefined, invoiceNumber: null, subscriptionId: "sub_monthly" }),
+      polar: {
         ...adminPolarOrder(),
         billingCountry: undefined,
         billingName: null,
@@ -344,8 +351,7 @@ describe("order page", () => {
         discountCode: null,
         invoiceUrl: undefined,
       },
-      adminOrderDetail({ billingCountry: undefined, discount: undefined, invoiceNumber: null, subscriptionId: "sub_monthly" }),
-    )
+    })
 
     expect(valueOf(detail.mirror.fields.discount)).toHaveTextContent(detail.none)
     expect(valueOf(detail.mirror.fields.discountAmount)).toHaveTextContent(detail.none)
@@ -362,7 +368,10 @@ describe("order page", () => {
   })
 
   it("says when the saved copy does not hold the discount and billing country yet", async () => {
-    await renderOrder(adminPolarOrder(), adminOrderDetail({ billingCountry: undefined, discount: undefined, termsCopied: false }))
+    await renderOrder({
+      order: adminOrderDetail({ billingCountry: undefined, discount: undefined, termsCopied: false }),
+      polar: adminPolarOrder(),
+    })
 
     for (const field of [detail.mirror.fields.discount, detail.mirror.fields.discountAmount, detail.mirror.fields.billingCountry]) {
       expect(valueOf(field)).toHaveTextContent(detail.mirror.notCopied)
@@ -370,13 +379,13 @@ describe("order page", () => {
   })
 
   it("says no discount applied when the order had none", async () => {
-    await renderOrder({ ...adminPolarOrder(), discountCode: undefined, discountName: undefined })
+    await renderOrder({ polar: { ...adminPolarOrder(), discountCode: undefined, discountName: undefined } })
 
     expect(polarValue(polarLabels.fields.discountName)).toHaveTextContent(detail.none)
   })
 
   it("keeps the saved copy and says so when Polar cannot be read, and says when no account matches", async () => {
-    await renderOrder({ read: POLAR_READ.UNAVAILABLE }, adminOrderDetail({ user: null }))
+    await renderOrder({ order: adminOrderDetail({ user: null }), polar: { read: POLAR_READ.UNAVAILABLE } })
 
     expect(screen.getByRole("status")).toHaveTextContent(polarLabels.unavailable.title)
     expect(screen.queryByText(polarLabels.amounts.subtotal)).toBeNull()
@@ -395,7 +404,7 @@ const renderCustomers = (rows: Order["customerRow"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCustomersPageQuery().queryKey, { rows, total: rows.length })
   queryClient.setQueryData(getCustomersPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows, total: rows.length })
-  renderAdminPage(CustomersRoute.options.component, { queryClient })
+  renderAdminPage({ Page: CustomersRoute.options.component, queryClient })
 
   return userEvent.setup()
 }
@@ -492,7 +501,10 @@ describe("customers tab", () => {
 
   it("mirrors the tab in the skeleton of user management", () => {
     const page = markupOf(<AdminCustomersPending />)
-    const { container } = renderWithRouter(<AdminUsersPending />, { router: createTestRouter(ROUTES.ADMIN.USERS.CUSTOMERS, routeTree) })
+    const { container } = renderWithRouter({
+      router: createTestRouter({ path: ROUTES.ADMIN.USERS.CUSTOMERS, routeTree }),
+      ui: <AdminUsersPending />,
+    })
 
     expect(container.innerHTML).toContain(page)
   })
@@ -514,7 +526,7 @@ describe("orders on a profile", () => {
       ],
       revenue: [{ amount: 719.2, currency: "EUR" }],
     })
-    renderAdmin(<UserOrders userId="ada" />, { queryClient })
+    renderAdmin({ queryClient, ui: <UserOrders userId="ada" /> })
 
     expect(screen.getByRole("heading", { level: 2, name: customersMessages.profile.title })).toBeVisible()
     expect(screen.getByRole("link", { name: /^Agency/u })).toHaveAttribute("href", "/admin/orders/ord_agency")
@@ -522,7 +534,7 @@ describe("orders on a profile", () => {
   })
 
   it("says when the account has not ordered or paid", () => {
-    renderAdmin(<UserOrders userId="ada" />)
+    renderAdmin({ ui: <UserOrders userId="ada" /> })
 
     expect(screen.getByText(customersMessages.profile.none)).toBeVisible()
     expect(screen.getByText(customersMessages.table.noRevenue)).toBeVisible()

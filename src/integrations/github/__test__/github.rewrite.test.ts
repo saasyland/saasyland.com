@@ -2,6 +2,8 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
+
 import { rewriteStarCount } from "~/src/integrations/github/github.rewrite"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -16,10 +18,14 @@ const STARS = 12_345
 const rewriteHandlers = new Map<string, Handlers>()
 const transformPage = vi.fn<(page: Response) => Response>()
 
-class TestHTMLRewriter {
+class TestHTMLRewriter implements HTMLRewriter {
   on(selector: string, handlers: Handlers): this {
     rewriteHandlers.set(selector, handlers)
 
+    return this
+  }
+
+  onDocument(): this {
     return this
   }
 
@@ -35,19 +41,23 @@ const fakeElement = () => {
   return {
     content,
     element: {
-      setAttribute: (name: string, value: string) => {
+      setAttribute: (name, value) => {
         set.push([name, value])
       },
 
-      setInnerContent: (text: string) => {
+      setInnerContent: (text) => {
+        if (typeof text !== "string") {
+          throw new TypeError("The element double takes text only")
+        }
+
         content.push(text)
       },
-    },
+    } satisfies VendorDouble<Element, "setAttribute" | "setInnerContent">,
     set,
   }
 }
 
-const runElement = async (selector: string, element: object): Promise<void> => {
+const runElement = async ({ element, selector }: { readonly element: object; readonly selector: string }): Promise<void> => {
   const handlers = rewriteHandlers.get(selector)
   if (handlers?.element === undefined) {
     throw new Error(`The star count rewrite registered no ${selector} element handler`)
@@ -64,8 +74,8 @@ const rewritten = async (locale: "de-DE" | "en-US" = "en-US") => {
 
   const body = fakeElement()
   const slot = fakeElement()
-  await runElement("body", body.element)
-  await runElement(`[${STAR_COUNT_SLOT}]`, slot.element)
+  await runElement({ element: body.element, selector: "body" })
+  await runElement({ element: slot.element, selector: `[${STAR_COUNT_SLOT}]` })
 
   return { content: slot.content, stamp: body.set }
 }

@@ -14,8 +14,13 @@ type PlaywrightDistribution = (typeof PLAYWRIGHT_DISTRIBUTION)[keyof typeof PLAY
 
 export const PLAYWRIGHT_IMAGE_OUTPUT = "image"
 
-export const playwrightImage = (version: string, distribution: PlaywrightDistribution): string =>
-  `${PLAYWRIGHT_IMAGE.REGISTRY}:v${version}-${distribution}`
+export const playwrightImage = ({
+  distribution,
+  version,
+}: {
+  readonly distribution: PlaywrightDistribution
+  readonly version: string
+}): string => `${PLAYWRIGHT_IMAGE.REGISTRY}:v${version}-${distribution}`
 
 export const declaredPlaywrightImage = (): string =>
-  playwrightImage(manifest.devDependencies["@playwright/test"], PLAYWRIGHT_DISTRIBUTION.E2E)
+  playwrightImage({ distribution: PLAYWRIGHT_DISTRIBUTION.E2E, version: manifest.devDependencies["@playwright/test"] })

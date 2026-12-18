@@ -39,7 +39,7 @@ const TestForm = ({ onValid, schema: formSchema }: { readonly onValid: () => voi
     <form
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       {FIELD_NAMES.map((name) => (

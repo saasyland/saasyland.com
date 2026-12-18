@@ -42,7 +42,7 @@ const PRODUCT = {
   recurringInterval: POLAR_RECURRING_INTERVAL.YEAR,
 } as const satisfies PolarProduct
 
-const CUSTOMER = polarCustomer("organization-billing", "billing-customer")
+const CUSTOMER = polarCustomer({ externalId: "billing-customer", organizationId: "organization-billing" })
 
 const ORDER = polarOrder({
   checkoutId: JSON_NULL,
@@ -158,9 +158,13 @@ describe("the snapshot of Polar's prices", () => {
   it("stores the price a product has in Polar now when Polar says the product changed", async () => {
     seedPolarCatalogue({ licenseKeyBenefits: [], products: [PRODUCT] })
     await readPriceSnapshot()
-    setPolarProductPrice(PRODUCT.id, NEW_PRICE)
+    setPolarProductPrice({ amount: NEW_PRICE, productId: PRODUCT.id })
 
-    await handlePolarEvent({ ...SENT, data: polarProduct("organization", PRODUCT), type: POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED })
+    await handlePolarEvent({
+      ...SENT,
+      data: polarProduct({ organizationId: "organization", product: PRODUCT }),
+      type: POLAR_WEBHOOK_EVENT.PRODUCT_UPDATED,
+    })
     const snapshot = await readPriceSnapshot()
 
     expect(snapshot?.products).toContainEqual({
@@ -173,8 +177,11 @@ describe("the snapshot of Polar's prices", () => {
   it("stores the prices again when Polar says a discount was deleted", async () => {
     seedPolarCatalogue({ licenseKeyBenefits: [], products: [PRODUCT] })
     await readPriceSnapshot()
-    setPolarProductPrice(PRODUCT.id, NEW_PRICE)
-    const discount = polarDiscount("organization", { basisPoints: 1000, id: "gone", metadata: {}, name: "Gone", products: [] })
+    setPolarProductPrice({ amount: NEW_PRICE, productId: PRODUCT.id })
+    const discount = polarDiscount({
+      organizationId: "organization",
+      polarDiscount: { basisPoints: 1000, id: "gone", metadata: {}, name: "Gone", products: [] },
+    })
 
     await handlePolarEvent({ ...SENT, data: discount, type: POLAR_WEBHOOK_EVENT.DISCOUNT_DELETED })
     const snapshot = await readPriceSnapshot()

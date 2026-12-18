@@ -440,7 +440,15 @@ const LONG_LEAD = `description: "${"A lead that reads well on the page. ".repeat
 const docsProblems = (fields: string): string[] =>
   mdxProblems({ label: "docs/example.en-US.mdx", locale: "en-US", source: docsPage(fields), target: docsPage(fields) })
 
-const docsTranslation = (label: string, locale: "de-DE" | "en-US", fields: string) => ({
+const docsTranslation = ({
+  fields,
+  label,
+  locale,
+}: {
+  readonly fields: string
+  readonly label: string
+  readonly locale: "de-DE" | "en-US"
+}) => ({
   label,
   locale,
   source: docsPage(fields),
@@ -469,10 +477,10 @@ describe("check-content docs search snippets", () => {
   it("fails docs pages of one locale that share a search title or description, and a translation that repeats the English one", () => {
     expect(
       duplicateSnippetProblems([
-        docsTranslation("docs/a.en-US.mdx", "en-US", 'description: "Same."\n'),
-        docsTranslation("docs/b.en-US.mdx", "en-US", 'description: "Same."\n'),
-        docsTranslation("docs/a.de-DE.mdx", "de-DE", 'description: "Same."\n'),
-        docsTranslation("blog/a.en-US.mdx", "en-US", 'description: "Same."\n'),
+        docsTranslation({ fields: 'description: "Same."\n', label: "docs/a.en-US.mdx", locale: "en-US" }),
+        docsTranslation({ fields: 'description: "Same."\n', label: "docs/b.en-US.mdx", locale: "en-US" }),
+        docsTranslation({ fields: 'description: "Same."\n', label: "docs/a.de-DE.mdx", locale: "de-DE" }),
+        docsTranslation({ fields: 'description: "Same."\n', label: "blog/a.en-US.mdx", locale: "en-US" }),
       ]),
     ).toEqual([
       "docs/a.en-US.mdx, docs/b.en-US.mdx share one search title",

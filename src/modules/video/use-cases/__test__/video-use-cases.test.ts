@@ -21,7 +21,15 @@ const FIRST_ID = "0195a2b4-6c8d-7e9f-8a0b-000000000001"
 const SECOND_ID = "0195a2b4-6c8d-7e9f-8a0b-000000000002"
 const MISSING_ID = "0195a2b4-6c8d-7e9f-8a0b-000000000009"
 
-const row = (id: string, createdAt: string, overrides: Partial<Video["insert"]> = {}): Video["insert"] => ({
+const row = ({
+  createdAt,
+  id,
+  overrides = {},
+}: {
+  readonly createdAt: string
+  readonly id: string
+  readonly overrides?: Partial<Video["insert"]>
+}): Video["insert"] => ({
   captionLocales: [],
   createdAt: new Date(createdAt),
   durationMs: 754_000,
@@ -41,7 +49,10 @@ beforeEach(async () => {
   await db.delete(video)
   await db
     .insert(video)
-    .values([row(FIRST_ID, "2026-11-01T00:00:00Z"), row(SECOND_ID, "2026-11-02T00:00:00Z", { captionLocales: ["en-US"] })])
+    .values([
+      row({ createdAt: "2026-11-01T00:00:00Z", id: FIRST_ID }),
+      row({ createdAt: "2026-11-02T00:00:00Z", id: SECOND_ID, overrides: { captionLocales: ["en-US"] } }),
+    ])
 })
 
 afterEach(() => {
@@ -110,7 +121,9 @@ describe("deleteVideo", () => {
   it("removes the row and every file of that video only", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(executeMutation(deleteVideoMutation, { videoId: FIRST_ID })).resolves.toStrictEqual({ id: FIRST_ID })
+    await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: FIRST_ID } })).resolves.toStrictEqual({
+      id: FIRST_ID,
+    })
 
     const remaining = await db.select({ id: video.id }).from(video)
     const deleted = await env.MEDIA.list({ prefix: `videos/${FIRST_ID}/` })
@@ -126,7 +139,7 @@ describe("deleteVideo", () => {
     const list = env.MEDIA.list.bind(env.MEDIA)
     const pages = vi.spyOn(env.MEDIA, "list").mockImplementation((options) => list({ ...options, limit: 1 }))
 
-    await executeMutation(deleteVideoMutation, { videoId: FIRST_ID })
+    await executeMutation({ options: deleteVideoMutation, variables: { videoId: FIRST_ID } })
     const left = await list({ prefix: `videos/${FIRST_ID}/` })
 
     expect(left.objects).toStrictEqual([])
@@ -135,10 +148,12 @@ describe("deleteVideo", () => {
 
   it("removes a row whose files are already gone", async () => {
     signInAs(ROLE_CODES.ADMIN)
-    await db.insert(video).values(row(MISSING_ID, "2026-11-03T00:00:00Z"))
+    await db.insert(video).values(row({ createdAt: "2026-11-03T00:00:00Z", id: MISSING_ID }))
     const remove = vi.spyOn(env.MEDIA, "delete")
 
-    await expect(executeMutation(deleteVideoMutation, { videoId: MISSING_ID })).resolves.toStrictEqual({ id: MISSING_ID })
+    await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: MISSING_ID } })).resolves.toStrictEqual({
+      id: MISSING_ID,
+    })
     expect(remove).not.toHaveBeenCalled()
   })
 
@@ -146,14 +161,16 @@ describe("deleteVideo", () => {
     signInAs(ROLE_CODES.ADMIN)
     const remove = vi.spyOn(env.MEDIA, "delete")
 
-    await expect(executeMutation(deleteVideoMutation, { videoId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: MISSING_ID } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
     expect(remove).not.toHaveBeenCalled()
   })
 
   it("is closed to customers", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
-    await expect(executeMutation(deleteVideoMutation, { videoId: FIRST_ID })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: FIRST_ID } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     expect(await db.select({ id: video.id }).from(video)).toHaveLength(2)
   })
 })

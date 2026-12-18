@@ -32,7 +32,7 @@ export const moveLessonAttachment = createServerFn({ method: "POST" })
       .from(lessonAttachment)
       .where(eq(lessonAttachment.lessonId, row.lessonId))
       .orderBy(asc(lessonAttachment.position), asc(lessonAttachment.id))
-    const [first, ...rest] = reorder(siblings, attachmentId, position).map((entry) =>
+    const [first, ...rest] = reorder({ id: attachmentId, items: siblings, position }).map((entry) =>
       db.update(lessonAttachment).set({ position: entry.position }).where(eq(lessonAttachment.id, entry.id)),
     )
 

@@ -31,7 +31,12 @@ const JOINED = [
   [OTHER_USERS.LONG_AGO, "2026-08-01T10:00:00.000Z"],
 ] as const
 
-const saved = (userId: string, lessonId: string) => ({ lessonId, positionMs: 0, updatedAt: NOW, userId })
+const saved = ({ lessonId, userId }: { readonly lessonId: string; readonly userId: string }) => ({
+  lessonId,
+  positionMs: 0,
+  updatedAt: NOW,
+  userId,
+})
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
@@ -47,10 +52,10 @@ beforeEach(async () => {
   await db
     .insert(lessonProgress)
     .values([
-      saved(USERS.ENTITLED, LESSON_IDS.PREVIEW),
-      saved(USERS.VISITOR, LESSON_IDS.ACCOUNT),
-      saved(OTHER_USERS.DRAFT_ONLY, LESSON_IDS.DRAFT),
-      saved(OTHER_USERS.LONG_AGO, LESSON_IDS.PREVIEW),
+      saved({ lessonId: LESSON_IDS.PREVIEW, userId: USERS.ENTITLED }),
+      saved({ lessonId: LESSON_IDS.ACCOUNT, userId: USERS.VISITOR }),
+      saved({ lessonId: LESSON_IDS.DRAFT, userId: OTHER_USERS.DRAFT_ONLY }),
+      saved({ lessonId: LESSON_IDS.PREVIEW, userId: OTHER_USERS.LONG_AGO }),
     ])
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
 })

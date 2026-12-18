@@ -15,11 +15,11 @@ const earlierTags = (...names: readonly string[]): { commit: string; name: strin
 
 describe("releaseTag", () => {
   it("tags the first deploy of a day with its UTC date", () => {
-    expect(releaseTag(DEPLOYED_COMMIT, DEPLOYED_AT, [])).toBe("v2026.11.14")
+    expect(releaseTag({ commit: DEPLOYED_COMMIT, deployedAt: DEPLOYED_AT, tags: [] })).toBe("v2026.11.14")
   })
 
   it("takes the date in UTC, whatever the time zone of the runner", () => {
-    expect(releaseTag(DEPLOYED_COMMIT, new Date("2026-11-14T23:30:00-05:00"), [])).toBe("v2026.11.15")
+    expect(releaseTag({ commit: DEPLOYED_COMMIT, deployedAt: new Date("2026-11-14T23:30:00-05:00"), tags: [] })).toBe("v2026.11.15")
   })
 
   it.each([
@@ -28,23 +28,25 @@ describe("releaseTag", () => {
     { expected: "v2026.11.14.4", tags: ["v2026.11.14", "v2026.11.14.3"] },
     { expected: "v2026.11.14.11", tags: ["v2026.11.14.10", "v2026.11.14.9"] },
   ])("numbers a later deploy that day after the highest tag of the day: $expected", ({ expected, tags }) => {
-    expect(releaseTag(DEPLOYED_COMMIT, DEPLOYED_AT, earlierTags(...tags))).toBe(expected)
+    expect(releaseTag({ commit: DEPLOYED_COMMIT, deployedAt: DEPLOYED_AT, tags: earlierTags(...tags) })).toBe(expected)
   })
 
   it("ignores the tags of other days and tags that are not release tags", () => {
     const tags = earlierTags("v2026.11.13", "v2026.11.13.2", "v2026.11.15", "v2.0.0", "v2026.11.14-rc.1", "2026.11.14")
 
-    expect(releaseTag(DEPLOYED_COMMIT, DEPLOYED_AT, tags)).toBe("v2026.11.14")
+    expect(releaseTag({ commit: DEPLOYED_COMMIT, deployedAt: DEPLOYED_AT, tags })).toBe("v2026.11.14")
   })
 
   it("keeps the release tag the commit already has, so a re-run does not tag it twice", () => {
     const tags = [...earlierTags("v2026.11.13"), { commit: DEPLOYED_COMMIT, name: "v2026.11.13.2" }]
 
-    expect(releaseTag(DEPLOYED_COMMIT, DEPLOYED_AT, tags)).toBe("v2026.11.13.2")
+    expect(releaseTag({ commit: DEPLOYED_COMMIT, deployedAt: DEPLOYED_AT, tags })).toBe("v2026.11.13.2")
   })
 
   it("does not take another kind of tag on the commit for its release tag", () => {
-    expect(releaseTag(DEPLOYED_COMMIT, DEPLOYED_AT, [{ commit: DEPLOYED_COMMIT, name: "v2.0.0" }])).toBe("v2026.11.14")
+    expect(releaseTag({ commit: DEPLOYED_COMMIT, deployedAt: DEPLOYED_AT, tags: [{ commit: DEPLOYED_COMMIT, name: "v2.0.0" }] })).toBe(
+      "v2026.11.14",
+    )
   })
 })
 

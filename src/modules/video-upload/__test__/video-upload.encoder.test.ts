@@ -43,7 +43,7 @@ const queue = (lessonId: string = LESSON_IDS.PAID) =>
   })
 
 const statusOf = async (): Promise<string | undefined> => {
-  const [row] = await encodingStatusQuery(db, UPLOAD_ID)
+  const [row] = await encodingStatusQuery({ database: db, uploadId: UPLOAD_ID })
 
   return row?.status
 }
@@ -71,11 +71,11 @@ describe("video encoder queries", () => {
   it("marks an upload as encoding, then as failed with the reason", async () => {
     await queue()
 
-    await startEncodingQuery(db, UPLOAD_ID)
+    await startEncodingQuery({ database: db, uploadId: UPLOAD_ID })
     await expect(statusOf()).resolves.toBe(VIDEO_UPLOAD_STATUS.ENCODING)
     await expect(queuedUploadsQuery(db)).resolves.toStrictEqual([])
 
-    await failEncodingQuery(db, { failure: VIDEO_UPLOAD_FAILURE.UNREADABLE, uploadId: UPLOAD_ID })
+    await failEncodingQuery({ database: db, failure: VIDEO_UPLOAD_FAILURE.UNREADABLE, uploadId: UPLOAD_ID })
     const [row] = await db.select().from(videoUpload).where(eq(videoUpload.id, UPLOAD_ID))
     expect(row).toMatchObject({ failure: VIDEO_UPLOAD_FAILURE.UNREADABLE, status: VIDEO_UPLOAD_STATUS.FAILED })
   })
@@ -83,7 +83,7 @@ describe("video encoder queries", () => {
   it("registers the encoded video, puts it on the lesson in place of the old one and forgets the upload", async () => {
     await queue()
 
-    await db.batch([...finishEncodingQueries(db, { lessonId: LESSON_IDS.PAID, row: ROW })])
+    await db.batch([...finishEncodingQueries({ database: db, lessonId: LESSON_IDS.PAID, row: ROW })])
 
     await expect(videoOf(LESSON_IDS.PAID)).resolves.toBe(UPLOAD_ID)
     await expect(db.select({ id: video.id }).from(video).where(eq(video.id, IDS.VIDEO))).resolves.toHaveLength(1)
@@ -91,7 +91,7 @@ describe("video encoder queries", () => {
   })
 
   it("leaves the lesson alone when its upload was cancelled during the encoding", async () => {
-    await db.batch([...finishEncodingQueries(db, { lessonId: LESSON_IDS.PAID, row: ROW })])
+    await db.batch([...finishEncodingQueries({ database: db, lessonId: LESSON_IDS.PAID, row: ROW })])
 
     await expect(videoOf(LESSON_IDS.PAID)).resolves.toBe(IDS.VIDEO)
   })

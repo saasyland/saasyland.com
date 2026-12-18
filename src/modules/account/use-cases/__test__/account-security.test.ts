@@ -36,7 +36,13 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
   getRequest: vi.fn(() => new Request(`${ORIGIN}/app/settings`, { headers: request.headers })),
 }))
 
-const linkedAccount = (providerId: string, overrides: Partial<typeof account.$inferInsert> = {}): typeof account.$inferInsert => ({
+const linkedAccount = ({
+  overrides = {},
+  providerId,
+}: {
+  readonly overrides?: Partial<typeof account.$inferInsert>
+  readonly providerId: string
+}): typeof account.$inferInsert => ({
   accountId: `${providerId}-account`,
   createdAt: CREATED_AT,
   id: `${providerId}-row`,
@@ -61,7 +67,7 @@ describe("changePassword", () => {
       .spyOn(auth.api, "changePassword")
       .mockResolvedValue({ token: "new-token", user: createAuthSessionFixture().user })
 
-    await executeMutation(changePasswordMutation, { currentPassword: "OldSecret1!", newPassword: NEW_PASSWORD })
+    await executeMutation({ options: changePasswordMutation, variables: { currentPassword: "OldSecret1!", newPassword: NEW_PASSWORD } })
 
     expect(changePassword).toHaveBeenCalledWith(
       expect.objectContaining({ body: { currentPassword: "OldSecret1!", newPassword: NEW_PASSWORD, revokeOtherSessions: true } }),
@@ -74,7 +80,9 @@ describe("setPassword", () => {
     const setPassword = vi.spyOn(auth.api, "setPassword").mockResolvedValue({ status: true })
     const revokeOthers = vi.spyOn(auth.api, "revokeOtherSessions").mockResolvedValue({ status: true })
 
-    await expect(executeMutation(setPasswordMutation, { newPassword: NEW_PASSWORD })).resolves.toStrictEqual({ status: true })
+    await expect(executeMutation({ options: setPasswordMutation, variables: { newPassword: NEW_PASSWORD } })).resolves.toStrictEqual({
+      status: true,
+    })
 
     expect(setPassword).toHaveBeenCalledWith(expect.objectContaining({ body: { newPassword: NEW_PASSWORD } }))
     expect(revokeOthers).toHaveBeenCalledOnce()
@@ -86,7 +94,9 @@ describe("setPassword", () => {
   it("refuses a password that is too short before Better Auth sees it", async () => {
     const setPassword = vi.spyOn(auth.api, "setPassword")
 
-    await expect(executeMutation(setPasswordMutation, { newPassword: "short" })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: setPasswordMutation, variables: { newPassword: "short" } })).rejects.toThrow(
+      ERROR_CODES.VALIDATION,
+    )
     expect(setPassword).not.toHaveBeenCalled()
   })
 })
@@ -102,9 +112,9 @@ describe("listAccounts", () => {
     await db
       .insert(account)
       .values([
-        linkedAccount(AUTH_PROVIDER.GITHUB, { createdAt: LINKED_LATER_AT, password: null }),
-        linkedAccount(AUTH_PROVIDER.CREDENTIAL, { password: "hashed-password" }),
-        linkedAccount(AUTH_PROVIDER.GOOGLE, { id: "someone-else-row", userId: OTHER_USER_ID }),
+        linkedAccount({ overrides: { createdAt: LINKED_LATER_AT, password: null }, providerId: AUTH_PROVIDER.GITHUB }),
+        linkedAccount({ overrides: { password: "hashed-password" }, providerId: AUTH_PROVIDER.CREDENTIAL }),
+        linkedAccount({ overrides: { id: "someone-else-row", userId: OTHER_USER_ID }, providerId: AUTH_PROVIDER.GOOGLE }),
       ])
 
     await expect(executeQuery(listAccountsQuery)).resolves.toStrictEqual([
@@ -124,13 +134,17 @@ describe("unlinkAccount", () => {
   it("disconnects one of the caller's accounts by its row ID", async () => {
     const unlink = vi.spyOn(auth.api, "unlinkAccount").mockResolvedValue({ status: true })
 
-    await expect(executeMutation(unlinkAccountMutation, { accountId: ACCOUNT_ID })).resolves.toStrictEqual({ status: true })
+    await expect(executeMutation({ options: unlinkAccountMutation, variables: { accountId: ACCOUNT_ID } })).resolves.toStrictEqual({
+      status: true,
+    })
     expect(unlink).toHaveBeenCalledWith(expect.objectContaining({ body: { accountId: ACCOUNT_ID } }))
   })
 
   it("is for signed-in users only", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
 
-    await expect(executeMutation(unlinkAccountMutation, { accountId: ACCOUNT_ID })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: unlinkAccountMutation, variables: { accountId: ACCOUNT_ID } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
+    )
   })
 })

@@ -52,16 +52,24 @@ Mesuré sur `bun run build:test` derrière un proxy HTTP/2 avec Brotli, dans Chr
 `Navigation` précharge donc par TanStack Router la page de chaque entrée de `HEADER_NAVIGATION` dès qu’un visiteur a interagi avec la page affichée et qu’elle est inactive : un nouvel isolate démarre avant le clic, et le clic trouve le code et les données de la page dans le cache du routeur. Il appelle `router.preloadRoute` pour chaque entrée dans un effet et planifie les appels avec `preloadAfterInteraction` :
 
 ```ts title="src/lib/interaction-preload.ts"
-const schedule = (preload: () => void, signal: AbortSignal): void => {
+const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
 
-  afterInteraction(() => {
-    afterLoad(() => {
-      whenIdle(preload, signal)
-    }, signal)
-  }, signal)
+  afterInteraction({
+    signal,
+
+    task: () => {
+      afterLoad({
+        signal,
+
+        task: () => {
+          whenIdle({ signal, task: preload })
+        },
+      })
+    },
+  })
 }
 ```
 

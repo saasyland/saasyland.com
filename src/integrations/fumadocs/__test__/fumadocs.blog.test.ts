@@ -38,7 +38,7 @@ const [FIRST_FEATURED, SECOND_FEATURED] = FEATURED_BLOG_POSTS
 
 describe("blog post summary", () => {
   it("formats the title with the repository's values and localizes the url", () => {
-    expect(toBlogPostSummary(POST, "pl-PL")).toStrictEqual({
+    expect(toBlogPostSummary({ locale: "pl-PL", post: POST })).toStrictEqual({
       date: "2026-09-01",
       image: "/images/blog/release.webp",
       imageAlt: "A release diagram",
@@ -52,18 +52,18 @@ describe("blog post summary", () => {
   })
 
   it("keeps the url of a post in the default locale", () => {
-    expect(toBlogPostSummary(POST, "en-US").url).toBe("/blog/release")
+    expect(toBlogPostSummary({ locale: "en-US", post: POST }).url).toBe("/blog/release")
   })
 
   it("links a post by its formatted title and localized url alone", () => {
-    expect(toBlogPostLink(POST, "de-DE")).toStrictEqual({
+    expect(toBlogPostLink({ locale: "de-DE", post: POST })).toStrictEqual({
       title: `Coverage gate of ${String(REPOSITORY_FACTS.coverageThreshold)}%`,
       url: "/de-DE/blog/release",
     })
   })
 })
 
-const post = (slug: string, fields: Partial<BlogPost> = {}): BlogPost => ({
+const post = ({ fields = {}, slug }: { readonly fields?: Partial<BlogPost>; readonly slug: string }): BlogPost => ({
   ...POST,
   title: slug,
   updated: undefined,
@@ -73,12 +73,12 @@ const post = (slug: string, fields: Partial<BlogPost> = {}): BlogPost => ({
 
 describe("related blog posts", () => {
   const POSTS = [
-    post("newest", { tags: [BLOG_TAG.TESTING] }),
-    post("current", { tags: [BLOG_TAG.RELEASE, BLOG_TAG.TOOLING] }),
-    post("one-shared", { tags: [BLOG_TAG.TOOLING] }),
-    post("both-shared", { tags: [BLOG_TAG.RELEASE, BLOG_TAG.TOOLING] }),
-    post("unrelated", { tags: [BLOG_TAG.SAAS] }),
-    post("oldest-shared", { tags: [BLOG_TAG.RELEASE] }),
+    post({ fields: { tags: [BLOG_TAG.TESTING] }, slug: "newest" }),
+    post({ fields: { tags: [BLOG_TAG.RELEASE, BLOG_TAG.TOOLING] }, slug: "current" }),
+    post({ fields: { tags: [BLOG_TAG.TOOLING] }, slug: "one-shared" }),
+    post({ fields: { tags: [BLOG_TAG.RELEASE, BLOG_TAG.TOOLING] }, slug: "both-shared" }),
+    post({ fields: { tags: [BLOG_TAG.SAAS] }, slug: "unrelated" }),
+    post({ fields: { tags: [BLOG_TAG.RELEASE] }, slug: "oldest-shared" }),
   ]
 
   it("picks the posts that share the most tags, the newer first among equals, without the post itself", () => {
@@ -97,7 +97,7 @@ describe("related blog posts", () => {
 
 describe("featured blog posts", () => {
   it("picks the posts FEATURED_BLOG_POSTS names, in its order, and skips a name the locale does not have", () => {
-    const posts = [post("newest"), post(SECOND_FEATURED), post(FIRST_FEATURED)]
+    const posts = [post({ slug: "newest" }), post({ slug: SECOND_FEATURED }), post({ slug: FIRST_FEATURED })]
 
     expect(featuredBlogPosts(posts).map(({ url }) => url)).toStrictEqual([
       `${ROUTES.BLOG.INDEX}/${FIRST_FEATURED}`,
@@ -109,15 +109,15 @@ describe("featured blog posts", () => {
 describe("blog highlights", () => {
   it("keeps the featured posts, then the newest others, then the most recently revised of the rest", () => {
     const posts = [
-      post("one", { date: "2026-11-20" }),
-      post(FIRST_FEATURED, { date: "2026-11-19" }),
-      post("two", { date: "2026-11-18" }),
-      post("three", { date: "2026-11-17" }),
-      post("four", { date: "2026-11-16" }),
-      post("revised-early", { date: "2026-08-01", updated: "2026-09-01" }),
-      post("unchanged", { date: "2026-08-01", updated: "2026-08-01" }),
-      post("revised-late", { date: "2026-07-01", updated: "2026-11-01" }),
-      post("never-updated", { date: "2026-06-01" }),
+      post({ fields: { date: "2026-11-20" }, slug: "one" }),
+      post({ fields: { date: "2026-11-19" }, slug: FIRST_FEATURED }),
+      post({ fields: { date: "2026-11-18" }, slug: "two" }),
+      post({ fields: { date: "2026-11-17" }, slug: "three" }),
+      post({ fields: { date: "2026-11-16" }, slug: "four" }),
+      post({ fields: { date: "2026-08-01", updated: "2026-09-01" }, slug: "revised-early" }),
+      post({ fields: { date: "2026-08-01", updated: "2026-08-01" }, slug: "unchanged" }),
+      post({ fields: { date: "2026-07-01", updated: "2026-11-01" }, slug: "revised-late" }),
+      post({ fields: { date: "2026-06-01" }, slug: "never-updated" }),
     ]
 
     const { featured, latest, updated } = blogHighlights(posts)
@@ -130,7 +130,13 @@ describe("blog highlights", () => {
 
 describe("landing notes", () => {
   it("leads with the first featured post and lists the newest others", () => {
-    const posts = [post("one"), post("two"), post(FIRST_FEATURED), post("three"), post("four")]
+    const posts = [
+      post({ slug: "one" }),
+      post({ slug: "two" }),
+      post({ slug: FIRST_FEATURED }),
+      post({ slug: "three" }),
+      post({ slug: "four" }),
+    ]
 
     const { latest, lead } = blogNotes(posts)
 
@@ -139,7 +145,7 @@ describe("landing notes", () => {
   })
 
   it("leads with the newest post when none is featured, and with nothing when there is no post", () => {
-    expect(blogNotes([post("one"), post("two")]).lead?.title).toBe("one")
+    expect(blogNotes([post({ slug: "one" }), post({ slug: "two" })]).lead?.title).toBe("one")
     expect(blogNotes([])).toStrictEqual({ latest: [], lead: undefined })
   })
 })

@@ -37,9 +37,9 @@ describe("create-category", () => {
       createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: "01900000-0000-7000-8000-000000000001" }),
     )
 
-    await expect(executeMutation(createCategoryMutation, { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
-    )
+    await expect(
+      executeMutation({ options: createCategoryMutation, variables: { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" } }),
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })
 ```
@@ -52,15 +52,15 @@ Das SDK von Resend oder Polar nicht mocken. Den Code aufrufen, der den Request s
 
 ```ts
 const buyer = await signUpAndVerify()
-const order = await paidOrder(buyer, LICENSE_TIER.COMPLETE)
+const order = await paidOrder({ buyer, tier: LICENSE_TIER.COMPLETE })
 
-expect(await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)).toBe(HTTP_STATUS.OK)
+expect(await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
 expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
 ```
 
 `paidOrder` startet den Checkout über das echte `startCheckout` und bezahlt ihn im Double. `deliver` signiert das Event mit `signedPolarWebhook` aus `lib/polar.ts`, sendet es per POST an den Polar-Endpunkt von Better Auth und gibt den Status der Antwort zurück, sodass die Signaturprüfung, das Plugin und die Handler in `license.webhooks.ts` alle laufen. Um zu testen, wie die Anwendung mit einem Fehler des Anbieters umgeht, einen einzelnen Request mit dem Fehler des Anbieters beantworten, wie es `resend.utils.test.ts` tut: `vi.spyOn(globalThis, "fetch").mockResolvedValueOnce(Response.json(error, { status }))`.
 
-Das Double verkauft nur, was die Features in `__test__/fixtures/<feature>.polar-catalogue.ts` einspielen, beim Lizenz-Feature seine Pakete und deren Lizenzschlüssel-Benefits. Ein Test für ein anderes Produkt spielt es zuerst mit `seedPolarCatalogue` ein, mit ID, Namen, Preis in der kleinsten Währungseinheit samt Währung und Abrechnungsintervall, bei einem Einmalkauf `null`, und `createPolarOrder({ externalCustomerId, productId })` legt eine Bestellung dafür an. `createGuestPolarOrder({ email, name, productId })` legt eine Bestellung an, deren Kunde keine externe ID hat, und `setPolarCustomerExternalId(customerId, externalId)` gibt diesem Kunden eine, so wie Polar sie speichert: Die Bestellung, die das Double ausliefert, nennt dann das Konto, während die zuvor gebauten Ereignisse noch den alten Kunden enthalten. `src/integrations/polar/__test__/polar.webhooks.integration.test.ts` ordnet auf diese Weise eine Bestellung ohne passendes Konto nachträglich zu. Vor dem nächsten Test vergisst das Double das Produkt wieder. `src/platform/testing/__test__/providers.test.ts` öffnet so einen Checkout für ein Monatsabo. Abonnements stellt das Double nicht bereit: Ein Test, der ein Abonnement-Ereignis zustellt, baut es mit `polarSubscription({ customer, product, status })` aus `lib/polar.ts` für ein Produkt mit wiederkehrendem Intervall, so wie es `polar.webhooks.integration.test.ts` tut.
+Das Double verkauft nur, was die Features in `__test__/fixtures/<feature>.polar-catalogue.ts` einspielen, beim Lizenz-Feature seine Pakete und deren Lizenzschlüssel-Benefits. Ein Test für ein anderes Produkt spielt es zuerst mit `seedPolarCatalogue` ein, mit ID, Namen, Preis in der kleinsten Währungseinheit samt Währung und Abrechnungsintervall, bei einem Einmalkauf `null`, und `createPolarOrder({ externalCustomerId, productId })` legt eine Bestellung dafür an. `createGuestPolarOrder({ email, name, productId })` legt eine Bestellung an, deren Kunde keine externe ID hat, und `setPolarCustomerExternalId({ customerId, externalId })` gibt diesem Kunden eine, so wie Polar sie speichert: Die Bestellung, die das Double ausliefert, nennt dann das Konto, während die zuvor gebauten Ereignisse noch den alten Kunden enthalten. `src/integrations/polar/__test__/polar.webhooks.integration.test.ts` ordnet auf diese Weise eine Bestellung ohne passendes Konto nachträglich zu. Vor dem nächsten Test vergisst das Double das Produkt wieder. `src/platform/testing/__test__/providers.test.ts` öffnet so einen Checkout für ein Monatsabo. Abonnements stellt das Double nicht bereit: Ein Test, der ein Abonnement-Ereignis zustellt, baut es mit `polarSubscription({ customer, product, status })` aus `lib/polar.ts` für ein Produkt mit wiederkehrendem Intervall, so wie es `polar.webhooks.integration.test.ts` tut.
 
 ## Auth-Ablauf testen
 

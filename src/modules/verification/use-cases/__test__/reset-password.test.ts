@@ -30,9 +30,12 @@ describe("reset-password", () => {
     resetPasswordMock.mockResolvedValue(resetResult)
 
     await expect(
-      executeMutation(resetPasswordMutation, {
-        password: "NewPassword1!",
-        token: RESET_TOKEN,
+      executeMutation({
+        options: resetPasswordMutation,
+        variables: {
+          password: "NewPassword1!",
+          token: RESET_TOKEN,
+        },
       }),
     ).resolves.toMatchObject(resetResult)
 

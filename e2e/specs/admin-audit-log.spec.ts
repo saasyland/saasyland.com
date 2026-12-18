@@ -30,14 +30,14 @@ const clientHeaders = (origin: string): Record<string, string> => ({
 
 const auditLogTable = (page: Page) => page.getByRole("table", { name: auditLogMessages.title })
 
-const userActions = (page: Page, name: string) => page.getByRole("button", { name: `Actions for ${name}`, exact: true })
+const userActions = ({ name, page }: { readonly name: string; readonly page: Page }) => page.getByRole("button", { name: `Actions for ${name}`, exact: true })
 
-const chooseUserAction = async (page: Page, name: string, action: string): Promise<void> => {
-  await userActions(page, name).click()
+const chooseUserAction = async ({ action, name, page }: { readonly action: string; readonly name: string; readonly page: Page }): Promise<void> => {
+  await userActions({ page, name }).click()
   await page.getByRole("menuitem", { name: action }).click()
 }
 
-const openAuditLog = async (page: Page, search: string): Promise<void> => {
+const openAuditLog = async ({ page, search }: { readonly page: Page; readonly search: string }): Promise<void> => {
   await page.goto("/admin/users/audit-log", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await page.getByRole("searchbox", { name: auditLogMessages.search }).fill(search)
 }
@@ -62,25 +62,25 @@ test("the audit log names the admin who banned, unbanned, impersonated, promoted
 
   await page.goto(`/admin/users/${id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
-  await chooseUserAction(page, name, "Ban user")
+  await chooseUserAction({ page, name, action: "Ban user" })
   await page.getByRole("alertdialog", { name: "Ban user?" }).getByRole("button", { name: "Ban user" }).click()
   await expect(page.getByText("User banned.")).toBeVisible()
-  await chooseUserAction(page, name, "Unban user")
+  await chooseUserAction({ page, name, action: "Unban user" })
   await expect(page.getByText("User unbanned.")).toBeVisible()
-  await chooseUserAction(page, name, "Impersonate")
+  await chooseUserAction({ page, name, action: "Impersonate" })
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
   await page.getByRole("region", { name: "Impersonation", exact: true }).getByRole("button", { name: "Stop impersonating" }).click()
   await expect(page).toHaveURL(new RegExp(`/admin/users/${id}$`, "u"))
   await appPage.waitForAppReady()
-  await chooseUserAction(page, name, "Change role")
+  await chooseUserAction({ page, name, action: "Change role" })
   await page.getByRole("menuitemradio", { name: "Admin" }).click()
   await expect(page.getByText(`${name} now has the Admin role.`)).toBeVisible()
-  await chooseUserAction(page, name, "Delete user")
+  await chooseUserAction({ page, name, action: "Delete user" })
   await page.getByRole("alertdialog", { name: "Delete user?" }).getByRole("button", { name: "Delete user" }).click()
   await expect(page).toHaveURL(/\/admin\/users\/all$/u)
 
-  await openAuditLog(page, id)
+  await openAuditLog({ page, search: id })
   const rows = auditLogTable(page).locator("tbody tr")
   await expect(rows).toHaveCount(6)
   await expect(rows.locator("td:nth-child(3)")).toHaveText([
@@ -131,7 +131,7 @@ test("a customer and a signed-out visitor are refused the audit log, and the pag
   await expect(page).toHaveURL(/\/admin\/?$/u)
   await appPage.waitForAppReady()
   const read = page.waitForRequest((request: Request) => request.url().includes(SERVER_FUNCTION_PATH) && decodeURIComponent(request.url()).includes(marker))
-  await openAuditLog(page, marker)
+  await openAuditLog({ page, search: marker })
   const request = await read
   const headers = Object.fromEntries(Object.entries(request.headers()).filter(([header]) => header !== "cookie"))
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()

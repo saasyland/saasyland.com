@@ -15,7 +15,7 @@ const STORED_MESSAGES_SCHEMA = zod.record(zod.string(), zod.unknown())
 const PAGE_METADATA_SCHEMA = zod.object({ description: zod.string(), title: zod.string() })
 const PRICE = "$1"
 
-const readStoredMessages = (locale: string, file: string) => {
+const readStoredMessages = ({ file, locale }: { readonly file: string; readonly locale: string }) => {
   const stored = readFileSync(resolve(MESSAGES_DIRECTORY, locale, file), "utf8")
 
   return STORED_MESSAGES_SCHEMA.parse(JSON.parse(stored))
@@ -27,7 +27,7 @@ describe("message namespace loading", () => {
     expect(files).toStrictEqual(readdirSync(resolve(MESSAGES_DIRECTORY, I18N.DEFAULT_LOCALE)))
 
     const pages = files.map((file) => {
-      const stored = readStoredMessages(locale, file)
+      const stored = readStoredMessages({ file, locale })
 
       return { metadata: PAGE_METADATA_SCHEMA.safeParse(stored["metadata"]), namespace: toNamespace(file), stored }
     })

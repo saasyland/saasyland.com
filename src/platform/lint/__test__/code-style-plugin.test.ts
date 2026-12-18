@@ -1,4 +1,5 @@
 import {
+  namedArguments,
   noComments,
   noMultilineTernary,
   noUndefinedBranch,
@@ -19,6 +20,7 @@ const ternary = { messageId: "ternary" }
 const returned = { messageId: "return" }
 const zodImport = { messageId: "import" }
 const order = { messageId: "order" }
+const named = { messageId: "named" }
 
 tester.run("no-comments", noComments, {
   invalid: [
@@ -242,5 +244,51 @@ tester.run("statement-spacing", statementSpacing, {
     "class Point {\n  x = 0\n  y = 0\n}",
     "switch (kind) {\n  case 'a':\n    return 1\n}",
     "const run = () => { step(); return done() }",
+  ],
+})
+
+tester.run("named-arguments", namedArguments, {
+  invalid: [
+    { code: "function serve(request, env) {\n  return respond(request, env)\n}", errors: [named] },
+    { code: "const serve = (request, env) => respond(request, env)", errors: [named] },
+    { code: "const serve = async function (request, env) {\n  return respond(request, env)\n}", errors: [named] },
+    { code: "const serve = (request, ...handlers) => handlers.find(request)", errors: [named] },
+    { code: "const serve = (request, env) => respond(request, env)\nserve(request, env)\nexport { serve }", errors: [named] },
+    { code: "class Store {\n  save(key, value) {\n    return write(key, value)\n  }\n}", errors: [named] },
+    { code: "const format = {\n  date(value, locale) {\n    return value.toLocaleDateString(locale)\n  },\n}", errors: [named] },
+    { code: "const format = { date: (value, locale) => value.toLocaleDateString(locale) }", errors: [named] },
+    { code: "const sender = () => ({ send: (to, body) => deliver(to, body) })", errors: [named] },
+    { code: "class Store {\n  handlers = { save: (key, value) => write(key, value) }\n}", errors: [named] },
+    { code: "const formats = [{ date: (value, locale) => value.toLocaleDateString(locale) }]", errors: [named] },
+    { code: "const format = enabled && { date: (value, locale) => value.toLocaleDateString(locale) }", errors: [named] },
+    { code: "const format = { ...defaults, date: (value, locale) => value.toLocaleDateString(locale) }", errors: [named] },
+    { code: "const Store = class {\n  save(key, value) {\n    return write(key, value)\n  }\n}", errors: [named] },
+    { code: "const canUpgrade = (license: License, tier: Tier): boolean => license.tier < tier", errors: [named] },
+    { code: "const prepare = (query, values) => bind(query, values)\ntype Statement = ReturnType<typeof prepare>", errors: [named] },
+    { code: "function prepare(query, values) {\n  return bind(query, values)\n}\nlet statement: typeof prepare", errors: [named] },
+  ],
+  valid: [
+    "class Store {\n  handlers: Handlers = { save: (key, value) => write(key, value) }\n}",
+    "const formats: Formats = [{ date: (value, locale) => value.toLocaleDateString(locale) }]",
+    "const formats: Formats = { ...{ date: (value, locale) => value.toLocaleDateString(locale) } }",
+    "const serve = ({ env, request }) => respond({ env, request })",
+    "function close(this: Window, event) {\n  return event\n}",
+    "items.map((item, index) => item.at(index))",
+    "const Form = () => <form onSubmit={(event, data) => save(data)} />",
+    "const byName = (first, second) => first.name.localeCompare(second.name)\nitems.toSorted(byName)",
+    "function byName(first, second) {\n  return first.name.localeCompare(second.name)\n}\nconst sorted = items.toSorted(byName)",
+    "const serve: Handler = (request, env) => respond(request, env)",
+    "export default {\n  fetch(request, env) {\n    return respond(request, env)\n  },\n}",
+    "const worker = {\n  fetch(request, env) {\n    return respond(request, env)\n  },\n} satisfies Worker",
+    "const plugin = definePlugin({ transform: (code, id) => code })",
+    "const sender = (): Sender => ({ send: (to, body) => deliver(to, body) })",
+    "function sender(): Sender {\n  return { send: (to, body) => deliver(to, body) }\n}",
+    "class Store extends Base {\n  save(key, value) {\n    return write(key, value)\n  }\n}",
+    "class Store implements Repository {\n  save(key, value) {\n    return write(key, value)\n  }\n}",
+    "class Store {\n  get size() {\n    return 1\n  }\n}",
+    "vi.fn((media) => ({ addEventListener: (type, listener) => listeners.add(listener), media }))",
+    "vi.fn(function () {\n  return { setAttribute: (name, value) => attributes.set(name, value) }\n})",
+    "const canUpgrade = (license: License, tier: Tier): license is Upgradable => license.tier < tier",
+    "function isStatus(error: unknown, status: number): error is HttpError {\n  return error instanceof HttpError && error.status === status\n}",
   ],
 })

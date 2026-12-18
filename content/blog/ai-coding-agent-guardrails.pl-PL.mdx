@@ -278,12 +278,18 @@ Następnego dnia #220 zrobił to samo dla formy zwracania się do czytelnika. Ka
 Audyt powyżej pokazał, że naszą regułę zakazu komentarzy egzekwuje tylko przypadek. Oto reguła, która zamknęła tę lukę, napisana pod API reguł ESLint, które ładuje też Oxlint („Oxlint’s plugin API is compatible with ESLint v9+”); nasza to `code-style/no-comments` w `src/platform/lint/code-style-plugin.ts`, w obecnej postaci, z jedynym wyjątkiem, który zyskała później: na rzadki komentarz, który jest naprawdę potrzebny, pozwala jeden wiersz z linkiem do miejsca z uzasadnieniem:
 
 ```ts title="src/platform/lint/code-style-plugin.ts"
-export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
+export const isLinkComment = ({
+  comment,
+  comments,
+}: {
+  readonly comment: CommentSpan
+  readonly comments: readonly CommentSpan[]
+}): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
   !TASK_MARKER.test(comment.text) &&
   LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone(comment, comments)
+  standsAlone({ comment, comments })
 
 export const noComments = defineRule({
   create: (context) => ({
@@ -294,7 +300,7 @@ export const noComments = defineRule({
         .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
 
       for (const comment of comments) {
-        if (!isLinkComment(comment, comments)) {
+        if (!isLinkComment({ comment, comments })) {
           context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
         }
       }

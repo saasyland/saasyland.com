@@ -51,7 +51,7 @@ const CourseCompletion = ({ course }: { readonly course: LessonProgress["courseP
 
   return (
     <Progress
-      aria-label={t("completion", { course: localize(course.title, getCurrentLocale()) })}
+      aria-label={t("completion", { course: localize({ locale: getCurrentLocale(), text: course.title }) })}
       className="**:data-[slot=progress-indicator]:bg-ring"
       maxValue={course.lessons * course.learners}
       value={course.completedLessons}
@@ -82,7 +82,7 @@ export const CourseProgress = (): JSX.Element => {
           {rows.map((course) => (
             <li className="flex-col gap-2" key={course.id}>
               <div className="flex min-w-0 items-baseline justify-between gap-3">
-                <span className="truncate text-body-sm font-medium text-foreground">{localize(course.title, locale)}</span>
+                <span className="truncate text-body-sm font-medium text-foreground">{localize({ locale, text: course.title })}</span>
                 <span className="shrink-0 text-spec text-muted-foreground">{t("learners", { count: course.learners })}</span>
               </div>
               <CourseCompletion course={course} />

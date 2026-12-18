@@ -35,12 +35,15 @@ const FIRST_REQUEST: DataGridRequest = { filters: {}, pageIndex: 0, pageSize: 10
 
 const renderServerGrid = (fetchPage: FetchPage) =>
   renderGrid({
-    ...SEARCH,
-    data: [],
-    query: (request) => queryOptions<DataGridPage<Person>>({ queryFn: () => fetchPage(request), queryKey: ["people", request] }),
+    props: {
+      ...SEARCH,
+      data: [],
+      query: (request) => queryOptions<DataGridPage<Person>>({ queryFn: () => fetchPage(request), queryKey: ["people", request] }),
+    },
   })
 
-const servedPage = (rows: Person[], total: number): FetchPage => vi.fn<FetchPage>().mockResolvedValue({ rows, total })
+const servedPage = ({ rows, total }: { readonly rows: Person[]; readonly total: number }): FetchPage =>
+  vi.fn<FetchPage>().mockResolvedValue({ rows, total })
 
 beforeEach(() => {
   vi.spyOn(download, "downloadFile").mockImplementation(() => {})
@@ -53,7 +56,7 @@ afterEach(() => {
 
 describe("data grid on the server", () => {
   it("asks the server for one page and shows its total", async () => {
-    const fetchPage = servedPage(PEOPLE.slice(0, 2), 12)
+    const fetchPage = servedPage({ rows: PEOPLE.slice(0, 2), total: 12 })
     renderServerGrid(fetchPage)
 
     expect(await screen.findByText("Ada")).toBeVisible()
@@ -64,7 +67,7 @@ describe("data grid on the server", () => {
 
   it("asks for the next page and for the first page again when the sorting changes", async () => {
     const user = userEvent.setup()
-    const fetchPage = servedPage(PEOPLE, 30)
+    const fetchPage = servedPage({ rows: PEOPLE, total: 30 })
     renderServerGrid(fetchPage)
     await screen.findByText("Ada")
 
@@ -81,11 +84,11 @@ describe("data grid on the server", () => {
 
   it("sends the trimmed search once the visitor stops typing", async () => {
     const user = controlTimers()
-    const fetchPage = servedPage(PEOPLE, 3)
+    const fetchPage = servedPage({ rows: PEOPLE, total: 3 })
     renderServerGrid(fetchPage)
     await screen.findByText("Ada")
 
-    await fill(user, screen.getByRole("searchbox", { name: SEARCH.search }), "  ada ")
+    await fill({ field: screen.getByRole("searchbox", { name: SEARCH.search }), text: "  ada ", user })
     await passTime(DATA_GRID_TYPING_DELAY_MS)
 
     await waitFor(() => {
@@ -95,7 +98,7 @@ describe("data grid on the server", () => {
 
   it("sends the filters by column and keeps the server's rows as they come", async () => {
     const user = userEvent.setup()
-    const fetchPage = servedPage(PEOPLE, 3)
+    const fetchPage = servedPage({ rows: PEOPLE, total: 3 })
     renderServerGrid(fetchPage)
     await screen.findByText("Ada")
 
@@ -185,16 +188,16 @@ const [ada, grace, alan] = PEOPLE
 const copies = (people: readonly (Person | undefined)[]): Person[] =>
   people.flatMap((person) => (person === undefined ? [] : [{ ...person }]))
 
-const renderOrderedGrid = (fetchPage: FetchPage, onReorder: Reorder) => {
+const renderOrderedGrid = ({ fetchPage, onReorder }: { readonly fetchPage: FetchPage; readonly onReorder: Reorder }) => {
   const queryClient = gridQueryClient()
-  renderGrid(
-    {
+  renderGrid({
+    props: {
       data: [],
       onReorder,
       query: (request) => queryOptions<DataGridPage<Person>>({ queryFn: () => fetchPage(request), queryKey: ["people", request] }),
     },
-    { queryClient },
-  )
+    queryClient,
+  })
 
   return queryClient
 }
@@ -209,7 +212,7 @@ describe("data grid order on the server", () => {
     const saved = Promise.withResolvers<undefined>()
     const fetchPage = vi.fn<FetchPage>().mockImplementation(() => Promise.resolve({ rows: copies(PEOPLE), total: 13 }))
     const onReorder = vi.fn<Reorder>().mockReturnValue(saved.promise)
-    const queryClient = renderOrderedGrid(fetchPage, onReorder)
+    const queryClient = renderOrderedGrid({ fetchPage, onReorder })
     await screen.findByText("Ada")
     await user.click(screen.getByRole("button", { name: pagination.next }))
     await waitFor(() => {
@@ -241,7 +244,7 @@ describe("data grid order on the server", () => {
       .fn<FetchPage>()
       .mockImplementation((request) => Promise.resolve({ rows: copies(request.pageIndex === 0 ? [grace, alan, ada] : PEOPLE), total: 13 }))
     const onReorder = vi.fn<Reorder>().mockReturnValue(saved.promise)
-    renderOrderedGrid(fetchPage, onReorder)
+    renderOrderedGrid({ fetchPage, onReorder })
     await screen.findByText("Ada")
     await user.click(screen.getByRole("button", { name: pagination.next }))
     await waitFor(() => {
@@ -252,7 +255,7 @@ describe("data grid order on the server", () => {
     await user.keyboard("{ArrowUp}")
 
     expect(onReorder).toHaveBeenCalledWith({ offset: -1, row: ada })
-    expect(screen.getByText(matchableText(pagination.page, { current: 1, total: 2 }))).toBeVisible()
+    expect(screen.getByText(matchableText({ message: pagination.page, values: { current: 1, total: 2 } }))).toBeVisible()
     await waitFor(() => {
       expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan", "Ada"])
     })

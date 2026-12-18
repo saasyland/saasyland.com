@@ -16,7 +16,7 @@ describe("previewAliasUrl", () => {
 
     expect(protocol).toBe("https:")
     expect(host.startsWith("pr-577-")).toBe(true)
-    expect(isRequestHost(ENVIRONMENT.PREVIEW, host)).toBe(true)
+    expect(isRequestHost({ host, mode: ENVIRONMENT.PREVIEW })).toBe(true)
   })
 })
 
@@ -28,28 +28,28 @@ describe("previewLink", () => {
 
 describe("withPreviewLink", () => {
   it("puts the link above a description that has none", () => {
-    expect(withPreviewLink(`${BODY}\n`, URL)).toBe(`${previewLink(URL)}\n\n${BODY}`)
+    expect(withPreviewLink({ body: `${BODY}\n`, url: URL })).toBe(`${previewLink(URL)}\n\n${BODY}`)
   })
 
   it("writes only the link into an empty description", () => {
-    expect(withPreviewLink("", URL)).toBe(previewLink(URL))
+    expect(withPreviewLink({ body: "", url: URL })).toBe(previewLink(URL))
   })
 
   it("replaces the link it wrote before and keeps the text around it, line endings included", () => {
     const body = `Intro\r\n\r\n${PREVIEW_LINK_START}\r\n**Preview:** ${OTHER_URL}\r\n${PREVIEW_LINK_END}\r\n\r\n${BODY}`
 
-    expect(withPreviewLink(body, URL)).toBe(`Intro\r\n\r\n${previewLink(URL)}\r\n\r\n${BODY}`)
+    expect(withPreviewLink({ body, url: URL })).toBe(`Intro\r\n\r\n${previewLink(URL)}\r\n\r\n${BODY}`)
   })
 
   it("leaves a description that already links the preview as it is", () => {
-    const linked = withPreviewLink(BODY, URL)
+    const linked = withPreviewLink({ body: BODY, url: URL })
 
-    expect(withPreviewLink(linked, URL)).toBe(linked)
+    expect(withPreviewLink({ body: linked, url: URL })).toBe(linked)
   })
 
   it("writes a URL that holds replacement patterns as it is", () => {
     const url = `${URL}/?q=$&`
 
-    expect(withPreviewLink(withPreviewLink(BODY, URL), url)).toBe(`${previewLink(url)}\n\n${BODY}`)
+    expect(withPreviewLink({ body: withPreviewLink({ body: BODY, url: URL }), url })).toBe(`${previewLink(url)}\n\n${BODY}`)
   })
 })

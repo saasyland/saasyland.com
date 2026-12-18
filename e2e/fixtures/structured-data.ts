@@ -17,7 +17,7 @@ export interface BreadcrumbItem {
 export const structuredDataNodes = (html: string): unknown[] =>
   Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => graphSchema.safeParse(JSON.parse(groups?.["json"] ?? "")).data?.["@graph"] ?? []).flat()
 
-export const nodesOf = <TNode>(nodes: readonly unknown[], schema: zod.ZodType<TNode>): TNode[] =>
+export const nodesOf = <TNode>({ nodes, schema }: { readonly nodes: readonly unknown[]; readonly schema: zod.ZodType<TNode> }): TNode[] =>
   nodes.flatMap((node) => {
     const { data } = schema.safeParse(node)
 
@@ -25,4 +25,4 @@ export const nodesOf = <TNode>(nodes: readonly unknown[], schema: zod.ZodType<TN
   })
 
 export const breadcrumbTrails = (nodes: readonly unknown[]): BreadcrumbItem[][] =>
-  nodesOf(nodes, breadcrumbSchema).map(({ itemListElement }) => itemListElement.map(({ item, name }) => ({ item, name })))
+  nodesOf({ nodes, schema: breadcrumbSchema }).map(({ itemListElement }) => itemListElement.map(({ item, name }) => ({ item, name })))

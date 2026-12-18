@@ -70,11 +70,19 @@ const DISABLED: Disabled = { status: true }
 const REGENERATED: Regenerated = { backupCodes: [NEW_BACKUP_CODE], status: true }
 const VERIFIED: Verified = { token: "session-token", user: createAuthSessionFixture().user }
 
-const renderCard = (twoFactorEnabled = false) => renderSettings(<TwoFactorCard />, { session: settingsSession({ twoFactorEnabled }) })
+const renderCard = (twoFactorEnabled = false) => renderSettings({ session: settingsSession({ twoFactorEnabled }), ui: <TwoFactorCard /> })
 
 const dialog = (): HTMLElement => screen.getByRole("dialog")
 
-const confirmPassword = async (user: User, launcher: string, confirm: string): Promise<void> => {
+const confirmPassword = async ({
+  confirm,
+  launcher,
+  user,
+}: {
+  readonly confirm: string
+  readonly launcher: string
+  readonly user: User
+}): Promise<void> => {
   await user.click(screen.getByRole("button", { name: launcher }))
   await user.click(within(dialog()).getByLabelText(labels.password))
   await user.paste(PASSWORD)
@@ -82,7 +90,7 @@ const confirmPassword = async (user: User, launcher: string, confirm: string): P
 }
 
 const startSetup = async (user: User): Promise<HTMLElement> => {
-  await confirmPassword(user, labels.enable, labels.confirm.enable)
+  await confirmPassword({ confirm: labels.confirm.enable, launcher: labels.enable, user })
 
   return screen.findByLabelText(CODE_LABEL)
 }
@@ -94,7 +102,15 @@ const dismiss = async (user: User): Promise<void> => {
   })
 }
 
-const expectLockedUntil = async (user: User, launchers: readonly string[], settle: () => Promise<void>): Promise<void> => {
+const expectLockedUntil = async ({
+  launchers,
+  settle,
+  user,
+}: {
+  readonly launchers: readonly string[]
+  readonly settle: () => Promise<void>
+  readonly user: User
+}): Promise<void> => {
   await dismiss(user)
   for (const launcher of launchers) {
     const button = screen.getByRole("button", { name: launcher })
@@ -111,10 +127,18 @@ const expectLockedUntil = async (user: User, launchers: readonly string[], settl
   }
 }
 
-const expectBothLaunchersLocked = async (launcher: string, confirm: string, settle: () => Promise<void>): Promise<void> => {
+const expectBothLaunchersLocked = async ({
+  confirm,
+  launcher,
+  settle,
+}: {
+  readonly confirm: string
+  readonly launcher: string
+  readonly settle: () => Promise<void>
+}): Promise<void> => {
   const { user } = renderCard(true)
-  await confirmPassword(user, launcher, confirm)
-  await expectLockedUntil(user, [labels.regenerate, labels.disable], settle)
+  await confirmPassword({ confirm, launcher, user })
+  await expectLockedUntil({ launchers: [labels.regenerate, labels.disable], settle, user })
 
   await user.click(screen.getByRole("button", { name: launcher }))
   expect(within(dialog()).getByLabelText(labels.password)).toHaveValue("")
@@ -159,20 +183,23 @@ describe("two-factor card", () => {
   })
 
   it("shows two-factor as off when the session is gone", () => {
-    renderSettings(<TwoFactorCard />, { session: null })
+    renderSettings({ session: null, ui: <TwoFactorCard /> })
 
     expect(screen.getByText(labels.off)).toBeVisible()
   })
 
   it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("tells a %s without two-factor authentication that the console needs it", (role) => {
-    renderSettings(<TwoFactorCard />, { session: settingsSession({ role }) })
+    renderSettings({ session: settingsSession({ role }), ui: <TwoFactorCard /> })
 
     expect(screen.getByRole("alert")).toHaveTextContent(labels.staffRequired)
     expect(screen.getByRole("button", { name: labels.enable })).toBeVisible()
   })
 
   it("says nothing about the console once a staff member has turned two-factor authentication on, or to a customer", () => {
-    const { unmount } = renderSettings(<TwoFactorCard />, { session: settingsSession({ role: ROLE_CODES.ADMIN, twoFactorEnabled: true }) })
+    const { unmount } = renderSettings({
+      session: settingsSession({ role: ROLE_CODES.ADMIN, twoFactorEnabled: true }),
+      ui: <TwoFactorCard />,
+    })
     expect(screen.queryByText(labels.staffRequired)).not.toBeInTheDocument()
     unmount()
 
@@ -181,14 +208,14 @@ describe("two-factor card", () => {
   })
 
   it("asks a staff member without a password to set one first, under the console notice", () => {
-    renderSettings(<TwoFactorCard />, { accounts: [GITHUB_ACCOUNT], session: settingsSession({ role: ROLE_CODES.EDITOR }) })
+    renderSettings({ accounts: [GITHUB_ACCOUNT], session: settingsSession({ role: ROLE_CODES.EDITOR }), ui: <TwoFactorCard /> })
 
     expect(screen.getByRole("alert")).toHaveTextContent(labels.staffRequired)
     expect(screen.getByText(labels.needsPassword)).toBeVisible()
   })
 
   it("asks an account without a password to set one first", () => {
-    renderSettings(<TwoFactorCard />, { accounts: [GITHUB_ACCOUNT] })
+    renderSettings({ accounts: [GITHUB_ACCOUNT], ui: <TwoFactorCard /> })
 
     expect(screen.getByText(labels.needsPassword)).toBeVisible()
     expect(screen.queryByRole("button")).not.toBeInTheDocument()
@@ -224,7 +251,7 @@ describe("two-factor card", () => {
   ])("reports a failed $launcher request and keeps the password step open", async ({ confirm, enabled, launcher, request }) => {
     request.mockRejectedValueOnce(new Error("Request failed"))
     const { invalidate, user } = renderCard(enabled)
-    await confirmPassword(user, launcher, confirm)
+    await confirmPassword({ confirm, launcher, user })
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledExactlyOnceWith(errorsMessages.codes.INTERNAL_ERROR)
@@ -265,7 +292,7 @@ describe("turning two-factor on", () => {
   it("lets the setup be retried when the server starts a different method", async () => {
     enableMock.mockResolvedValueOnce({ method: OTP_METHOD })
     const { user } = renderCard()
-    await confirmPassword(user, labels.enable, labels.confirm.enable)
+    await confirmPassword({ confirm: labels.confirm.enable, launcher: labels.enable, user })
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(labels.setupError)
@@ -320,7 +347,7 @@ describe("turning two-factor on", () => {
   it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])(
     "sends a %s on to the console once the backup codes are saved, saying the console is open",
     async (role) => {
-      const { user } = renderSettings(<TwoFactorCard />, { session: settingsSession({ role }) })
+      const { user } = renderSettings({ session: settingsSession({ role }), ui: <TwoFactorCard /> })
       fireEvent.change(await startSetup(user), { target: { value: CODE } })
       await user.click(within(dialog()).getByRole("button", { name: labels.verify }))
       await user.click(await within(dialog()).findByRole("button", { name: labels.saved }))
@@ -405,10 +432,16 @@ const expectSetupDroppedAfterClose = async (): Promise<ReturnType<typeof renderC
   const pending = Promise.withResolvers<Enabled>()
   enableMock.mockReturnValueOnce(pending.promise)
   const { user } = renderCard()
-  await confirmPassword(user, labels.enable, labels.confirm.enable)
-  await expectLockedUntil(user, [labels.enable], async () => {
-    pending.resolve(ENABLED)
-    await pending.promise
+  await confirmPassword({ confirm: labels.confirm.enable, launcher: labels.enable, user })
+  await expectLockedUntil({
+    launchers: [labels.enable],
+
+    settle: async () => {
+      pending.resolve(ENABLED)
+      await pending.promise
+    },
+
+    user,
   })
 
   expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
@@ -436,9 +469,15 @@ describe("two-factor requests that outlive their dialog", () => {
     const { invalidate, user } = renderCard()
     fireEvent.change(await startSetup(user), { target: { value: CODE } })
     await user.click(within(dialog()).getByRole("button", { name: labels.verify }))
-    await expectLockedUntil(user, [labels.enable], async () => {
-      pending.resolve(VERIFIED)
-      await pending.promise
+    await expectLockedUntil({
+      launchers: [labels.enable],
+
+      settle: async () => {
+        pending.resolve(VERIFIED)
+        await pending.promise
+      },
+
+      user,
     })
 
     expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: SESSION_QUERY_KEYS.ALL })
@@ -450,9 +489,14 @@ describe("two-factor requests that outlive their dialog", () => {
     const pending = Promise.withResolvers<Disabled>()
     disableMock.mockReturnValueOnce(pending.promise)
 
-    await expectBothLaunchersLocked(labels.disable, labels.confirm.disable, async () => {
-      pending.resolve(DISABLED)
-      await pending.promise
+    await expectBothLaunchersLocked({
+      confirm: labels.confirm.disable,
+      launcher: labels.disable,
+
+      settle: async () => {
+        pending.resolve(DISABLED)
+        await pending.promise
+      },
     })
   })
 
@@ -460,9 +504,14 @@ describe("two-factor requests that outlive their dialog", () => {
     const pending = Promise.withResolvers<Regenerated>()
     regenerateMock.mockReturnValueOnce(pending.promise)
 
-    await expectBothLaunchersLocked(labels.regenerate, labels.confirm.regenerate, async () => {
-      pending.resolve(REGENERATED)
-      await pending.promise
+    await expectBothLaunchersLocked({
+      confirm: labels.confirm.regenerate,
+      launcher: labels.regenerate,
+
+      settle: async () => {
+        pending.resolve(REGENERATED)
+        await pending.promise
+      },
     })
     expect(screen.queryByText(NEW_BACKUP_CODE)).not.toBeInTheDocument()
     expect(toast.success).not.toHaveBeenCalled()

@@ -28,7 +28,7 @@ const generateInvoice = async (orderId: string) => {
 }
 
 export const requestCurrentOrderInvoice = createServerFn({ method: "POST" })
-  .middleware([withRateLimit(INVOICE_RATE_LIMIT_KIND, INVOICE_RATE_LIMIT), authorized()])
+  .middleware([withRateLimit({ ...INVOICE_RATE_LIMIT, kind: INVOICE_RATE_LIMIT_KIND }), authorized()])
   .validator((input: Order["requestCurrentOrderInvoice"]) => orderZodSchemas.requestCurrentOrderInvoice.parse(input))
   .handler(async ({ context, data: { orderId } }) => {
     const invoice = await ownedOrderInvoice({ orderId, userId: context.auth.user.id })

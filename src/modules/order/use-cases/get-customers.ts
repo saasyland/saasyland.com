@@ -34,24 +34,27 @@ const sortColumns = {
 
 const CUSTOMER_TEXT = [customers.customerId, user.name, user.email]
 
-const matching = (
-  search: string,
-  { customer, emailVerified, lastOrderAt, orders, signedUpAt }: Order["customerFilters"],
-): SQL | undefined =>
+const matching = ({
+  options: { customer, emailVerified, lastOrderAt, orders, signedUpAt },
+  search,
+}: {
+  readonly options: Order["customerFilters"]
+  readonly search: string
+}): SQL | undefined =>
   and(
-    ...anyContains(CUSTOMER_TEXT, search),
-    ...anyContains(CUSTOMER_TEXT, customer),
-    ...flagIs(user.emailVerified, emailVerified),
-    ...withinDates(customers.lastOrderAt, lastOrderAt),
-    ...withinNumbers(customers.orders, orders),
-    ...withinDates(user.createdAt, signedUpAt),
+    ...anyContains({ columns: CUSTOMER_TEXT, text: search }),
+    ...anyContains({ columns: CUSTOMER_TEXT, text: customer }),
+    ...flagIs({ column: user.emailVerified, flag: emailVerified }),
+    ...withinDates({ expression: customers.lastOrderAt, range: lastOrderAt }),
+    ...withinNumbers({ expression: customers.orders, range: orders }),
+    ...withinDates({ expression: user.createdAt, range: signedUpAt }),
   )
 
 export const getCustomers = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getCustomers"]) => orderZodSchemas.getCustomers.parse(input))
   .handler(async ({ data }) => {
-    const where = matching(data.search, data.filters)
+    const where = matching({ options: data.filters, search: data.search })
     const requestedOrder = data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id]))
     const ordering = [...requestedOrder, desc(customers.lastOrderAt), asc(customers.customerId)]
     const onRequestedPage = <Query extends SQLiteSelect>(query: Query) =>

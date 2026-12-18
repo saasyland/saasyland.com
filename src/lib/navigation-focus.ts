@@ -21,7 +21,7 @@ interface ResolvedNavigation {
   readonly pathChanged: boolean
 }
 
-interface NavigationEvents {
+export interface NavigationEvents {
   readonly subscribe: (type: "onResolved", listener: (navigation: ResolvedNavigation) => void) => () => void
 }
 

@@ -17,7 +17,13 @@ export const createContentDirectory = (files: Readonly<Record<string, string>>):
   return root
 }
 
-export const mdx = (frontmatter: Readonly<Record<string, unknown>>, body = ""): string =>
+export const mdx = ({
+  body = "",
+  frontmatter,
+}: {
+  readonly body?: string
+  readonly frontmatter: Readonly<Record<string, unknown>>
+}): string =>
   `---\n${Object.entries(frontmatter)
     .map(([key, value]) => `${key}: ${JSON.stringify(value)}`)
     .join("\n")}\n---\n\n${body}`

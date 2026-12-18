@@ -40,7 +40,7 @@ const renderDisputes = (disputes: Order["polarDetail"]["disputes"]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(orderPolarQuery({ orderId: ORDER_ID }).queryKey, { disputes, polar: { read: POLAR_READ.UNAVAILABLE } })
 
-  return renderAdmin(<OrderDisputes orderId={ORDER_ID} />, { queryClient })
+  return renderAdmin({ queryClient, ui: <OrderDisputes orderId={ORDER_ID} /> })
 }
 
 const card = async (): Promise<HTMLElement> => {

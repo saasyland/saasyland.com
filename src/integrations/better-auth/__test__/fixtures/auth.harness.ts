@@ -51,7 +51,7 @@ export const browserHeaders = ({ cookie = "", ip = nextClientAddress() }: Browse
 
 const COOKIE_CACHE = `${APP_SLUG}.session_data`
 
-export const sessionCookie = (response: Headers, { cookieCache = false }: { readonly cookieCache?: boolean } = {}): string =>
+export const sessionCookie = ({ cookieCache = false, response }: { readonly cookieCache?: boolean; readonly response: Headers }): string =>
   response
     .getSetCookie()
     .map((cookie) => cookie.split(";", 1).join(""))
@@ -71,17 +71,25 @@ export const withoutCookieCache = (browser: Headers): Headers => {
   return next
 }
 
-export const browserRequest = (pathname: string, init: RequestInit = {}): Request =>
+export const browserRequest = ({ init = {}, pathname }: { readonly init?: RequestInit; readonly pathname: string }): Request =>
   new Request(new URL(pathname, TEST_APP_URL), { headers: browserHeaders(), ...init })
 
-export const postJson = (pathname: string, body: Record<string, unknown>, browser: Browser = {}): Request => {
+export const postJson = ({
+  body,
+  browser = {},
+  pathname,
+}: {
+  readonly body: Record<string, unknown>
+  readonly browser?: Browser
+  readonly pathname: string
+}): Request => {
   const headers = browserHeaders(browser)
   headers.set("content-type", "application/json")
 
-  return browserRequest(pathname, { body: JSON.stringify(body), headers, method: "POST" })
+  return browserRequest({ init: { body: JSON.stringify(body), headers, method: "POST" }, pathname })
 }
 
-export const emailLink = (recipient: string, path: string): URL => {
+export const emailLink = ({ path, recipient }: { readonly path: string; readonly recipient: string }): URL => {
   const href = getSentEmails(recipient)
     .toReversed()
     .flatMap(({ html }) => [...html.matchAll(LINK)].map(({ groups }) => groups?.["href"]?.replaceAll("&amp;", "&") ?? ""))
@@ -93,8 +101,8 @@ export const emailLink = (recipient: string, path: string): URL => {
   return new URL(href)
 }
 
-export const emailToken = (recipient: string, path: string): string =>
-  tokenSchema.parse(emailLink(recipient, path).searchParams.get("token"))
+export const emailToken = ({ path, recipient }: { readonly path: string; readonly recipient: string }): string =>
+  tokenSchema.parse(emailLink({ path, recipient }).searchParams.get("token"))
 
 export const signUp = async (account: TestAccount = createTestAccount()): Promise<TestAccount> => {
   await auth.api.signUpEmail({ body: account, headers: browserHeaders() })
@@ -103,21 +111,27 @@ export const signUp = async (account: TestAccount = createTestAccount()): Promis
   return account
 }
 
-export const verifyEmail = async (recipient: string, browser: Headers = browserHeaders()): Promise<Headers> => {
+export const verifyEmail = async ({
+  browser = browserHeaders(),
+  recipient,
+}: {
+  readonly browser?: Headers
+  readonly recipient: string
+}): Promise<Headers> => {
   const { headers } = await auth.api.verifyEmail({
     headers: browser,
-    query: { token: emailToken(recipient, ROUTES.AUTH.VERIFY_EMAIL) },
+    query: { token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient }) },
     returnHeaders: true,
   })
   await flushWaitUntil()
 
-  return browserHeaders({ cookie: sessionCookie(headers) })
+  return browserHeaders({ cookie: sessionCookie({ response: headers }) })
 }
 
 export const signIn = async ({ email, password }: Pick<TestAccount, "email" | "password">): Promise<Headers> => {
   const { headers } = await auth.api.signInEmail({ body: { email, password }, headers: browserHeaders(), returnHeaders: true })
 
-  return browserHeaders({ cookie: sessionCookie(headers) })
+  return browserHeaders({ cookie: sessionCookie({ response: headers }) })
 }
 
 export const findUser = async (email: string) => {
@@ -131,7 +145,7 @@ export const findUser = async (email: string) => {
 
 export const signUpAndVerify = async (account: TestAccount = createTestAccount()) => {
   await signUp(account)
-  const headers = await verifyEmail(account.email)
+  const headers = await verifyEmail({ recipient: account.email })
   const { id } = await findUser(account.email)
 
   return { account, headers, userId: id }
@@ -144,9 +158,12 @@ export const signInUnconfirmed = async (account: TestAccount = createTestAccount
   return signedIn
 }
 
-export const promoteToAdmin = async (
-  userId: string,
-  { twoFactorEnabled = true }: { readonly twoFactorEnabled?: boolean } = {},
-): Promise<void> => {
+export const promoteToAdmin = async ({
+  twoFactorEnabled = true,
+  userId,
+}: {
+  readonly twoFactorEnabled?: boolean
+  readonly userId: string
+}): Promise<void> => {
   await db.update(user).set({ role: ROLE_CODES.ADMIN, twoFactorEnabled }).where(eq(user.id, userId))
 }

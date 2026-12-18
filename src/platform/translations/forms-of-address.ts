@@ -227,26 +227,31 @@ const clauseStart = (openers: readonly string[]): string =>
     .map((opener) => String.raw`|${WORD_BEFORE}${RegExp.escape(opener)}[^\S\n]+`)
     .join("")})${LINE_MARKER})`
 
-const patternOf = (alternatives: readonly string[], pattern: (alternation: string) => string): RegExp[] =>
-  alternatives.length === 0 ? [] : [new RegExp(pattern([...new Set(alternatives)].join("|")), "gmu")]
+const patternOf = ({
+  alternatives,
+  pattern,
+}: {
+  readonly alternatives: readonly string[]
+  readonly pattern: (alternation: string) => string
+}): RegExp[] => (alternatives.length === 0 ? [] : [new RegExp(pattern([...new Set(alternatives)].join("|")), "gmu")])
 
 const patternsOf = ({ clauseOpeners, never, neverEndingSentence, neverInsideSentence, neverStartingClause }: FormOfAddress): RegExp[] => [
-  ...patternOf(
-    withCapitals(never).map((word) => wholeWord(word)),
-    (alternation) => `${WORD_BEFORE}(?:${alternation})`,
-  ),
-  ...patternOf(
-    neverInsideSentence.map((word) => wholeWord(word)),
-    (alternation) => `${INSIDE_SENTENCE}(?:${alternation})`,
-  ),
-  ...patternOf(
-    neverEndingSentence.map((word) => RegExp.escape(word)),
-    (alternation) => `(?:${alternation})${SENTENCE_END}`,
-  ),
-  ...patternOf(
-    withCapitals(neverStartingClause).map((word) => wholeWord(word)),
-    (alternation) => `${clauseStart(clauseOpeners)}(?:${alternation})`,
-  ),
+  ...patternOf({
+    alternatives: withCapitals(never).map((word) => wholeWord(word)),
+    pattern: (alternation) => `${WORD_BEFORE}(?:${alternation})`,
+  }),
+  ...patternOf({
+    alternatives: neverInsideSentence.map((word) => wholeWord(word)),
+    pattern: (alternation) => `${INSIDE_SENTENCE}(?:${alternation})`,
+  }),
+  ...patternOf({
+    alternatives: neverEndingSentence.map((word) => RegExp.escape(word)),
+    pattern: (alternation) => `(?:${alternation})${SENTENCE_END}`,
+  }),
+  ...patternOf({
+    alternatives: withCapitals(neverStartingClause).map((word) => wholeWord(word)),
+    pattern: (alternation) => `${clauseStart(clauseOpeners)}(?:${alternation})`,
+  }),
 ]
 
 const compiledPatterns = new Map<SupportedLocale, RegExp[]>()

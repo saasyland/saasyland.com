@@ -10,7 +10,7 @@ import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const changePassword = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()])
   .validator((input: Account["changePassword"]) => accountZodSchemas.changePassword.parse(input))
   .handler(({ context, data }) =>
     auth.api.changePassword({

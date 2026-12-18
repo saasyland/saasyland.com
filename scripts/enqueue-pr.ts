@@ -8,7 +8,8 @@ import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, scriptArguments, systemExecutable
 const argumentsSchema = zod.tuple([zod.string().regex(/^[1-9]\d*$/u)])
 const pullRequestSchema = zod.object({ title: zod.string() })
 
-const gh = (args: readonly string[]): string => execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GH), args, { encoding: "utf8" }).trim()
+const gh = (args: readonly string[]): string =>
+  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GH }), args, { encoding: "utf8" }).trim()
 
 export const squashTitle = (title: string): string => decoratedSubject(title.trim())
 

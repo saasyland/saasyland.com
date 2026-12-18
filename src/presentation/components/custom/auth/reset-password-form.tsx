@@ -72,7 +72,10 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
             }
 
             if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-              showFieldError(formApi, { controlId: "reset-password-password", field: "password", message: error.message })
+              showFieldError({
+                fieldError: { controlId: "reset-password-password", field: "password", message: error.message },
+                form: formApi,
+              })
 
               return
             }
@@ -93,7 +96,7 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="password">

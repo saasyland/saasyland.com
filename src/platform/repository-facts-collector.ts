@@ -233,7 +233,10 @@ type WorkerReader = (mode: string) => { readonly env: Readonly<Record<string, { 
 
 type ResourceReader = (mode: string) => readonly { readonly binding: string; readonly resource?: string | undefined }[]
 
-export const collectWorkerTables = (read: WorkerReader = readWorker, readResources: ResourceReader = resourceIds) => {
+export const collectWorkerTables = ({
+  read = readWorker,
+  readResources = resourceIds,
+}: { readonly read?: WorkerReader; readonly readResources?: ResourceReader } = {}) => {
   const variables = WORKER_MODES.flatMap((mode) =>
     Object.entries(read(mode).env).flatMap(([name, { type }]) => (WORKER_VARIABLE_TYPES.has(type) ? [{ mode, name, type }] : [])),
   )
@@ -264,7 +267,7 @@ export const collectSeededAccounts = () => [
 
 export type SeededAccounts = ReturnType<typeof collectSeededAccounts>
 
-const coveredBy = (rule: string, coverage: SonarCoverage): readonly string[] => {
+const coveredBy = ({ coverage, rule }: { readonly coverage: SonarCoverage; readonly rule: string }): readonly string[] => {
   if (coverage.by === SONAR_COVERAGE.NATIVE) {
     return coverage.rules
   }
@@ -282,7 +285,7 @@ const coveredBy = (rule: string, coverage: SonarCoverage): readonly string[] => 
 
 export const collectSonarTypeAwareRules = () =>
   Object.entries(SONAR_TYPE_AWARE_RULES).map(
-    ([rule, coverage]: [string, SonarCoverage]) => [`${SONAR_PLUGIN}/${rule}`, coveredBy(rule, coverage)] as const,
+    ([rule, coverage]: [string, SonarCoverage]) => [`${SONAR_PLUGIN}/${rule}`, coveredBy({ coverage, rule })] as const,
   )
 
 export type SonarTypeAwareRules = ReturnType<typeof collectSonarTypeAwareRules>
@@ -349,7 +352,7 @@ interface UseCase {
   readonly serverFunction: boolean
 }
 
-const readUseCase = (module: string, path: string): UseCase => {
+const readUseCase = ({ module, path }: { readonly module: string; readonly path: string }): UseCase => {
   const source = readFileSync(path, "utf8")
 
   return {
@@ -380,14 +383,17 @@ const permissionsOf = (check: string): string[] =>
 
 const compareText = (first: string, second: string): number => first.localeCompare(second)
 
-export const collectModuleTables = (root = MODULES_PATH, serverFunctionSources: readonly string[] = SERVER_FUNCTION_SOURCES) => {
+export const collectModuleTables = ({
+  root = MODULES_PATH,
+  serverFunctionSources = SERVER_FUNCTION_SOURCES,
+}: { readonly root?: string; readonly serverFunctionSources?: readonly string[] } = {}) => {
   const modules = readdirSync(root)
     .filter((module) => existsSync(posix.join(root, module, `${module}.schema.ts`)))
     .toSorted(compareText)
   const useCases = modules.flatMap((module) =>
     globSync(posix.join(root, module, "use-cases", "*.ts"))
       .toSorted(compareText)
-      .map((path) => readUseCase(module, path)),
+      .map((path) => readUseCase({ module, path })),
   )
   const serverFunctions = globSync([...serverFunctionSources])
     .toSorted(compareText)
@@ -478,7 +484,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     pageHtmlMaxKilobytes: PAGE_HTML_MAX_KILOBYTES,
     playwrightCiRetries: CI_RETRIES,
     playwrightCiWorkers: CI_WORKERS,
-    playwrightImage: playwrightImage(versionOf("@playwright/test"), PLAYWRIGHT_DISTRIBUTION.E2E),
+    playwrightImage: playwrightImage({ distribution: PLAYWRIGHT_DISTRIBUTION.E2E, version: versionOf("@playwright/test") }),
     playwrightLocalRetries: DEV_RETRIES,
     playwrightLocalWorkers: LOCAL_WORKERS,
     printWidth: fmt.printWidth,
@@ -502,7 +508,7 @@ export const collectRepositoryFacts = (config: unknown) => {
     uiComponents: countFiles("src/presentation/components/shadcn/*.tsx"),
     updatesIssueTitle: UPDATES_ISSUE_TITLE,
     updatesSchedule: readSchedule(UPDATES_WORKFLOW),
-    visualBrowserImage: playwrightImage(versionOf("@playwright/test"), PLAYWRIGHT_DISTRIBUTION.VISUAL),
+    visualBrowserImage: playwrightImage({ distribution: PLAYWRIGHT_DISTRIBUTION.VISUAL, version: versionOf("@playwright/test") }),
     visualMaxDiffPercent: VISUAL_MAX_DIFF_PIXEL_RATIO * PERCENT,
     visualScreenshots: countFiles(VISUAL_SCREENSHOTS),
     vitestShards: readShards(CI_WORKFLOW),

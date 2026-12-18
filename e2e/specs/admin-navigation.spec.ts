@@ -22,17 +22,17 @@ const [admin] = TEST_ACCOUNTS
 
 const SERVER_FUNCTION = "**/_serverFn/**"
 
-const signInThroughTheApi = async (page: Page, baseURL: string | undefined): Promise<void> => {
+const signInThroughTheApi = async ({ baseURL, page }: { readonly baseURL: string | undefined; readonly page: Page }): Promise<void> => {
   const signedIn = await page.request.post("/api/auth/sign-in/email", {
     data: { email: admin.email, password: TEST_PASSWORD },
     headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
   })
   expect(signedIn.ok()).toBe(true)
-  await completeTwoFactorThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN)
+  await completeTwoFactorThroughTheApi({ request: page.request, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
 }
 
-const openConsole = async (page: Page, appPage: BasePage, baseURL: string | undefined): Promise<Locator> => {
-  await signInThroughTheApi(page, baseURL)
+const openConsole = async ({ appPage, baseURL, page }: { readonly appPage: BasePage; readonly baseURL: string | undefined; readonly page: Page }): Promise<Locator> => {
+  await signInThroughTheApi({ page, baseURL })
   await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   return page.getByRole("navigation", { exact: true, name: adminSidebar.navigationLabel })
@@ -113,7 +113,7 @@ const holdServerFunctions = async (page: Page): Promise<() => void> => {
   return held.resolve
 }
 
-const openEach = async (page: Page, appPage: BasePage, entries: readonly Locator[]): Promise<void> => {
+const openEach = async ({ appPage, entries, page }: { readonly appPage: BasePage; readonly entries: readonly Locator[]; readonly page: Page }): Promise<void> => {
   for (const entry of entries) {
     const href = await entry.getAttribute("href")
     await entry.click()
@@ -123,7 +123,7 @@ const openEach = async (page: Page, appPage: BasePage, entries: readonly Locator
   }
 }
 
-const expectSessionEnded = async (page: Page, returnPath: string): Promise<void> => {
+const expectSessionEnded = async ({ page, returnPath }: { readonly page: Page; readonly returnPath: string }): Promise<void> => {
   await expect(page).toHaveURL(
     (url) => url.pathname === ROUTES.AUTH.SIGN_IN && url.searchParams.get("redirect") === returnPath && url.searchParams.get("error") === SESSION_EXPIRED_CODE,
   )
@@ -135,18 +135,18 @@ test("an admin opens every console page again without a request, so returning to
   baseURL,
   page,
 }) => {
-  const sidebar = await openConsole(page, appPage, baseURL)
+  const sidebar = await openConsole({ page, appPage, baseURL })
   const entries = await sidebar.getByRole("link").all()
-  await openEach(page, appPage, entries)
+  await openEach({ page, appPage, entries })
   const requests = serverFunctionRequests(page)
 
-  await openEach(page, appPage, entries)
+  await openEach({ page, appPage, entries })
 
   expect(requests).toEqual([])
 })
 
 test("hovering a console entry loads its page, so the click opens it while every server function is held", async ({ appPage, baseURL, page }) => {
-  const sidebar = await openConsole(page, appPage, baseURL)
+  const sidebar = await openConsole({ page, appPage, baseURL })
   const courses = sidebar.getByRole("link", { exact: true, name: coursesNavigation.admin.courses })
   const requests = serverFunctionRequests(page)
   await courses.hover()
@@ -165,7 +165,7 @@ test("a pointer that moves on the console loads the code and messages of its pag
   baseURL,
   page,
 }) => {
-  const sidebar = await openConsole(page, appPage, baseURL)
+  const sidebar = await openConsole({ page, appPage, baseURL })
   await preloadConsole(page)
   const scripts = scriptRequests(page)
 
@@ -176,12 +176,12 @@ test("a pointer that moves on the console loads the code and messages of its pag
 })
 
 test("an admin whose session ended elsewhere is sent to sign-in by the first server function that refuses it", async ({ appPage, baseURL, page }) => {
-  const sidebar = await openConsole(page, appPage, baseURL)
+  const sidebar = await openConsole({ page, appPage, baseURL })
   await signOutElsewhere(page)
 
   await sidebar.getByRole("link", { exact: true, name: coursesNavigation.admin.courses }).click()
 
-  await expectSessionEnded(page, ROUTES.ADMIN.COURSES.INDEX)
+  await expectSessionEnded({ page, returnPath: ROUTES.ADMIN.COURSES.INDEX })
 })
 
 test("a console link opens its page at the top of the scroller, and Back returns to the offset the admin left", async ({
@@ -190,7 +190,7 @@ test("a console link opens its page at the top of the scroller, and Back returns
   page,
 }) => {
   await page.setViewportSize(SCROLLED_VIEWPORT)
-  const sidebar = await openConsole(page, appPage, baseURL)
+  const sidebar = await openConsole({ page, appPage, baseURL })
   const scroller = page.locator(`[data-scroll-restoration-id="${WORKSPACE_SCROLL_RESTORATION_ID}"]`)
   const scrollTop = (): Promise<number> => scroller.evaluate((element) => element.scrollTop)
   await scroller.evaluate((element, top) => {

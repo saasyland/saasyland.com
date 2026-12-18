@@ -33,9 +33,12 @@ const signInAs = (role: string): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: "business-admin" }))
 }
 
-const image = (type: string = BUSINESS_LOGO_STORED_TYPES.webp, body: BlobPart = "logo"): File => new File([body], "blob", { type })
+const image = ({
+  body = "logo",
+  type = BUSINESS_LOGO_STORED_TYPES.webp,
+}: { readonly body?: BlobPart; readonly type?: string } = {}): File => new File([body], "blob", { type })
 
-const upload = (file: File = image()) => executeMutation(uploadBusinessLogoMutation, logoFormData(file))
+const upload = (file: File = image()) => executeMutation({ options: uploadBusinessLogoMutation, variables: logoFormData(file) })
 
 const storedText = async (key: string): Promise<string | null> => {
   const object = await env.MEDIA.get(key)
@@ -89,10 +92,13 @@ describe("updateBusinessProfile", () => {
     signInAs(ROLE_CODES.ADMIN)
     const { logo } = await upload()
 
-    const saved = await executeMutation(updateBusinessProfileMutation, {
-      address: `  ${PROFILE.address}  `,
-      name: ` ${PROFILE.name} `,
-      supportEmail: ` ${PROFILE.supportEmail} `,
+    const saved = await executeMutation({
+      options: updateBusinessProfileMutation,
+      variables: {
+        address: `  ${PROFILE.address}  `,
+        name: ` ${PROFILE.name} `,
+        supportEmail: ` ${PROFILE.supportEmail} `,
+      },
     })
 
     expect(saved).toStrictEqual(PROFILE)
@@ -107,7 +113,7 @@ describe("updateBusinessProfile", () => {
   ])("refuses $name and keeps the saved profile", async ({ input }) => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(executeMutation(updateBusinessProfileMutation, input)).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: input })).rejects.toThrow(ERROR_CODES.VALIDATION)
     await expect(executeQuery(businessProfileQuery)).resolves.toMatchObject({ name: APP_NAME })
   })
 
@@ -115,17 +121,17 @@ describe("updateBusinessProfile", () => {
     signInAs(ROLE_CODES.ADMIN)
     await removeProfile()
 
-    await expect(executeMutation(updateBusinessProfileMutation, PROFILE)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("requires the settings permission", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
-    await expect(executeMutation(updateBusinessProfileMutation, PROFILE)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
 
     signInAs(ROLE_CODES.EDITOR)
 
-    await expect(executeMutation(updateBusinessProfileMutation, PROFILE)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })
 
@@ -146,7 +152,7 @@ describe("uploadBusinessLogo", () => {
   it("stores a PNG logo under a png key", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    const { logo } = await upload(image(BUSINESS_LOGO_STORED_TYPES.png))
+    const { logo } = await upload(image({ type: BUSINESS_LOGO_STORED_TYPES.png }))
 
     expect(logo).toMatch(/\.png$/u)
   })
@@ -163,9 +169,12 @@ describe("uploadBusinessLogo", () => {
   })
 
   it.each([
-    { file: image("image/gif"), name: "a type it would not serve" },
-    { file: image(BUSINESS_LOGO_STORED_TYPES.webp, ""), name: "an empty file" },
-    { file: image(BUSINESS_LOGO_STORED_TYPES.webp, new Uint8Array(BUSINESS_LOGO_MAX_BYTES + 1)), name: "a file over the limit" },
+    { file: image({ type: "image/gif" }), name: "a type it would not serve" },
+    { file: image({ body: "", type: BUSINESS_LOGO_STORED_TYPES.webp }), name: "an empty file" },
+    {
+      file: image({ body: new Uint8Array(BUSINESS_LOGO_MAX_BYTES + 1), type: BUSINESS_LOGO_STORED_TYPES.webp }),
+      name: "a file over the limit",
+    },
   ])("refuses $name and stores nothing", async ({ file }) => {
     signInAs(ROLE_CODES.ADMIN)
     const put = vi.spyOn(env.MEDIA, "put")
@@ -219,7 +228,7 @@ describe("removeBusinessLogo", () => {
     signInAs(ROLE_CODES.ADMIN)
     const { logo } = await upload()
 
-    await executeMutation(removeBusinessLogoMutation, undefined)
+    await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
 
     await expect(executeQuery(businessProfileQuery)).resolves.toMatchObject({ logo: null })
     await expect(storedText(logo ?? "")).resolves.toBeNull()
@@ -229,7 +238,7 @@ describe("removeBusinessLogo", () => {
     signInAs(ROLE_CODES.ADMIN)
     const remove = vi.spyOn(env.MEDIA, "delete")
 
-    await executeMutation(removeBusinessLogoMutation, undefined)
+    await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
 
     expect(remove).not.toHaveBeenCalled()
   })
@@ -238,12 +247,12 @@ describe("removeBusinessLogo", () => {
     signInAs(ROLE_CODES.ADMIN)
     await removeProfile()
 
-    await expect(executeMutation(removeBusinessLogoMutation, undefined)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: removeBusinessLogoMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("requires the settings permission", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
-    await expect(executeMutation(removeBusinessLogoMutation, undefined)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: removeBusinessLogoMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })

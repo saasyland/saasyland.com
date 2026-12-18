@@ -12,7 +12,7 @@ const OTHER_ID = "018f2b9c-0000-7000-8000-000000000004"
 
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
-const holdLicense = (userId: string, key: string) =>
+const holdLicense = ({ key, userId }: { readonly key: string; readonly userId: string }) =>
   db.insert(license).values({ id: crypto.randomUUID(), key, polarCustomerId: `cus_${key}`, tier: LICENSE_TIER.CORE, userId })
 
 beforeEach(async () => {
@@ -22,12 +22,12 @@ beforeEach(async () => {
     { email: "buyer@example.test", id: BUYER_ID, name: "Buyer" },
     { email: "other@example.test", id: OTHER_ID, name: "Other" },
   ])
-  await holdLicense(OTHER_ID, "SAASY-OTHER")
+  await holdLicense({ key: "SAASY-OTHER", userId: OTHER_ID })
 })
 
 describe("get-license", () => {
   it("returns the account's own licence, not another account's", async () => {
-    await holdLicense(BUYER_ID, "SAASY-1234")
+    await holdLicense({ key: "SAASY-1234", userId: BUYER_ID })
 
     await expect(getLicense(BUYER_ID)).resolves.toMatchObject({ key: "SAASY-1234", userId: BUYER_ID })
   })

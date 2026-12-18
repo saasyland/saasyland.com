@@ -38,10 +38,10 @@ const signInAs = (userId: string): void => {
 }
 
 const placeInPolar = (overrides: Partial<models.Order>): void => {
-  createPolarOrder({ externalCustomerId: BUYER_ID, productId: STARTER_KIT.id }, { id: PAID_CORE.id, ...overrides })
+  createPolarOrder({ externalCustomerId: BUYER_ID, overrides: { id: PAID_CORE.id, ...overrides }, productId: STARTER_KIT.id })
 }
 
-const requestInvoice = (orderId: string) => executeMutation(requestCurrentOrderInvoiceMutation, { orderId })
+const requestInvoice = (orderId: string) => executeMutation({ options: requestCurrentOrderInvoiceMutation, variables: { orderId } })
 
 beforeEach(async () => {
   seedPolarCatalogue({ licenseKeyBenefits: [], products: [STARTER_KIT] })

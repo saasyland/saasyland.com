@@ -17,7 +17,7 @@ import {
 const SNAPSHOT_KEY = "polar:prices"
 const CREATED_AT = "2026-11-01T00:00:00.000Z"
 
-const product = (id: string, overrides: Partial<PolarProduct> = {}): PolarProduct => ({
+const product = ({ id, overrides = {} }: { readonly id: string; readonly overrides?: Partial<PolarProduct> }): PolarProduct => ({
   id,
   name: id,
   price: { amount: 1500, currency: "EUR" },
@@ -25,7 +25,7 @@ const product = (id: string, overrides: Partial<PolarProduct> = {}): PolarProduc
   ...overrides,
 })
 
-const KIT = product("kit", { price: { amount: 4900, currency: "usd" } })
+const KIT = product({ id: "kit", overrides: { price: { amount: 4900, currency: "usd" } } })
 
 const BAND = {
   basisPoints: 3000,
@@ -73,7 +73,7 @@ describe("the Polar price snapshot", () => {
   it("refreshes the stored snapshot with the prices Polar holds now", async () => {
     seedPolarCatalogue({ licenseKeyBenefits: [], products: [KIT] })
     await readPriceSnapshot()
-    setPolarProductPrice(KIT.id, 3900)
+    setPolarProductPrice({ amount: 3900, productId: KIT.id })
 
     await refreshPriceSnapshot()
     const snapshot = await readPriceSnapshot()
@@ -82,23 +82,26 @@ describe("the Polar price snapshot", () => {
   })
 
   it("leaves out archived products, products without a fixed price and discounts that are not regional", async () => {
-    const free = product("free-product", {
-      prices: [
-        {
-          amount_type: POLAR_PRICE_TYPE.CUSTOM,
-          created_at: CREATED_AT,
-          id: "free-product-price",
-          is_archived: false,
-          maximum_amount: null,
-          minimum_amount: 0,
-          modified_at: null,
-          preset_amount: null,
-          price_currency: "eur",
-          product_id: "free-product",
-          source: "catalog",
-          tax_behavior: null,
-        },
-      ],
+    const free = product({
+      id: "free-product",
+      overrides: {
+        prices: [
+          {
+            amount_type: POLAR_PRICE_TYPE.CUSTOM,
+            created_at: CREATED_AT,
+            id: "free-product-price",
+            is_archived: false,
+            maximum_amount: null,
+            minimum_amount: 0,
+            modified_at: null,
+            preset_amount: null,
+            price_currency: "eur",
+            product_id: "free-product",
+            source: "catalog",
+            tax_behavior: null,
+          },
+        ],
+      },
     })
     seedPolarCatalogue({
       discounts: [
@@ -112,7 +115,7 @@ describe("the Polar price snapshot", () => {
         },
       ],
       licenseKeyBenefits: [],
-      products: [product("archived-product", { isArchived: true }), free],
+      products: [product({ id: "archived-product", overrides: { isArchived: true } }), free],
     })
 
     const snapshot = await refreshPriceSnapshot()
@@ -150,6 +153,6 @@ describe("a regional discount", () => {
     { country: "US", expected: undefined, productId: "core" },
     { country: undefined, expected: undefined, productId: "core" },
   ])("applies to $productId in $country: $expected", ({ country, expected, productId }) => {
-    expect(regionalDiscountFor(snapshot, { country, productId })?.basisPoints).toBe(expected)
+    expect(regionalDiscountFor({ country, productId, snapshot })?.basisPoints).toBe(expected)
   })
 })

@@ -16,15 +16,15 @@ const primitiveImportSchema = zod.object({ name: zod.string() })
 
 const primitiveFile = (name: string): string => `${name}.tsx`
 
-const importedPrimitives = (root: string, path: string): string[] =>
+const importedPrimitives = ({ path, root }: { readonly path: string; readonly root: string }): string[] =>
   [...readFileSync(join(root, path), "utf8").matchAll(PRIMITIVE_IMPORT)].map(({ groups }) => primitiveImportSchema.parse(groups).name)
 
 const usedPrimitives = (root: string): Set<string> => {
   const sources = globSync(SCANNED_SOURCES, { cwd: root }).filter((path) => !UNSCANNED_SOURCES.test(path))
-  const used = new Set(sources.flatMap((path) => importedPrimitives(root, path)))
+  const used = new Set(sources.flatMap((path) => importedPrimitives({ path, root })))
 
   for (const name of used) {
-    for (const dependency of importedPrimitives(root, `${SHADCN_DIRECTORY}/${name}.tsx`)) {
+    for (const dependency of importedPrimitives({ path: `${SHADCN_DIRECTORY}/${name}.tsx`, root })) {
       used.add(dependency)
     }
   }

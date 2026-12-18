@@ -21,7 +21,7 @@ import {
 
 const LOCALES = ["en-US", "pl-PL", "ja-JP"] as const
 
-const renderTranslated = (locale: SupportedLocale, children: ReactNode) =>
+const renderTranslated = ({ children, locale }: { readonly children: ReactNode; readonly locale: SupportedLocale }) =>
   render(
     <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
       {children}
@@ -46,7 +46,7 @@ const copyOf = (locale: SupportedLocale) => {
 describe("the CLI section of the roadmap", () => {
   it.each(LOCALES)("lists in %s each question with the answers the CLI generates today", (locale) => {
     const { either, name, t } = copyOf(locale)
-    const { container } = renderTranslated(locale, <CliRoadmapToday />)
+    const { container } = renderTranslated({ children: <CliRoadmapToday />, locale })
 
     const items = screen.getAllByRole("listitem").map((item) => item.textContent)
     const billing = either([BILLING.POLAR, BILLING.STRIPE, BILLING.NONE].map((optionId) => name(CHOICE.BILLING, optionId)))
@@ -57,7 +57,7 @@ describe("the CLI section of the roadmap", () => {
 
   it.each(LOCALES)("says in %s which answers do not work together yet and which need another answer", (locale) => {
     const { both, name, pair, question, t } = copyOf(locale)
-    renderTranslated(locale, <CliRoadmapNotes />)
+    renderTranslated({ children: <CliRoadmapNotes />, locale })
 
     const requirement = t("stack.phrases.requirement", { choice: CHOICE.AUTH, question: question(CHOICE.AUTH) })
     const billing = t("stack.phrases.topic", { choice: CHOICE.BILLING, question: question(CHOICE.BILLING) })
@@ -71,7 +71,7 @@ describe("the CLI section of the roadmap", () => {
 
   it.each(LOCALES)("lists in %s what comes next, in order, starting with the combinations not generated yet", (locale) => {
     const { either, name, pair, question, t } = copyOf(locale)
-    renderTranslated(locale, <CliRoadmapNext />)
+    renderTranslated({ children: <CliRoadmapNext />, locale })
 
     const requirement = (choiceId: string): string => t("stack.phrases.requirement", { choice: choiceId, question: question(choiceId) })
     const leftOut = either([requirement(CHOICE.EMAIL), requirement(CHOICE.CONTENT)])
@@ -85,7 +85,7 @@ describe("the CLI section of the roadmap", () => {
 
   it.each(LOCALES)("names in %s every other option, grouped by kind", (locale) => {
     const { name, t } = copyOf(locale)
-    renderTranslated(locale, <CliRoadmapLater />)
+    renderTranslated({ children: <CliRoadmapLater />, locale })
 
     expect(screen.getByRole("paragraph")).toHaveTextContent(
       t("stack.repository-facts.roadmap.groups.hosting", { options: name(CHOICE.DEPLOYMENT, DEPLOYMENT.VERCEL) }),
@@ -94,7 +94,7 @@ describe("the CLI section of the roadmap", () => {
 
   it.each(LOCALES)("names in %s the combinations the CLI is being taught to generate", (locale) => {
     const { pair, t } = copyOf(locale)
-    const { container } = renderTranslated(locale, <CliRoadmapWorkingOn />)
+    const { container } = renderTranslated({ children: <CliRoadmapWorkingOn />, locale })
 
     expect(container).toHaveTextContent(t("stack.repository-facts.roadmap.workingOn", { pairs: pair }))
   })

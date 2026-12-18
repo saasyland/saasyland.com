@@ -23,14 +23,14 @@ export const getUpgradePrice = createServerFn({ method: "GET" })
     }
 
     try {
-      const upgrade = await upgradePrice(license, tier, context.requestHeaders)
+      const upgrade = await upgradePrice({ headers: context.requestHeaders, license, tier })
 
       return {
         upgrade: {
-          amount: fromMinorUnits(upgrade.amount, DEFAULT_CURRENCY_CODE),
-          credit: fromMinorUnits(upgrade.credit, DEFAULT_CURRENCY_CODE),
+          amount: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: upgrade.amount }),
+          credit: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: upgrade.credit }),
           fromTier: upgrade.fromTier,
-          price: fromMinorUnits(upgrade.price, DEFAULT_CURRENCY_CODE),
+          price: fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: upgrade.price }),
         },
       }
     } catch (error) {

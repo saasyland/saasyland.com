@@ -24,11 +24,11 @@ const customerSchema = zod.object({ customer: zod.string().min(1) })
 
 const invalid = (error: string): Response => Response.json({ error }, { status: HTTP_STATUS.BAD_REQUEST })
 
-const paidOrderWebhooks = async (order: models.Order, secret: string) => {
+const paidOrderWebhooks = async ({ order, secret }: { readonly order: models.Order; readonly secret: string }) => {
   const polar = await import("~/src/platform/testing/mocks/polar")
   const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
 
-  const grant = polar.grantPolarLicenseKey(order)
+  const grant = polar.grantPolarLicenseKey({ order })
 
   return {
     grantCreated: signedPolarWebhook({ data: grant, secret, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated }),
@@ -97,7 +97,7 @@ export const LICENSE_TEST_WORKER = [
       }
       const { applyPolarCheckoutDiscount } = await import("~/src/platform/testing/mocks/polar-checkouts")
       try {
-        return Response.json(applyPolarCheckoutDiscount(discount.data.secret, discount.data.code))
+        return Response.json(applyPolarCheckoutDiscount({ clientSecret: discount.data.secret, code: discount.data.code }))
       } catch (error) {
         return Response.json({ error: String(error) }, { status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
       }
@@ -114,13 +114,14 @@ export const LICENSE_TEST_WORKER = [
       const { createPolarOrder } = await import("~/src/platform/testing/mocks/polar")
       const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
       const { POLAR_PRODUCT_IDS } = await import("~/src/modules/license/license.utils")
-      const order = createPolarOrder(
-        { externalCustomerId: purchase.data.customer, productId: POLAR_PRODUCT_IDS[purchase.data.tier] },
-        { custom_field_data: { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true } },
-      )
+      const order = createPolarOrder({
+        externalCustomerId: purchase.data.customer,
+        overrides: { custom_field_data: { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true } },
+        productId: POLAR_PRODUCT_IDS[purchase.data.tier],
+      })
       const secret = env.POLAR_WEBHOOK_SECRET
       return Response.json({
-        ...(await paidOrderWebhooks(order, secret)),
+        ...(await paidOrderWebhooks({ order, secret })),
         orderRefunded: signedPolarWebhook({
           data: { ...order, refundable_amount: 0, refunded_amount: order.net_amount, status: POLAR_ORDER_STATUS.REFUNDED },
           secret,
@@ -138,8 +139,8 @@ export const LICENSE_TEST_WORKER = [
         return Response.json({ error: "A checkout ID is required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
       const { payPolarCheckout } = await import("~/src/platform/testing/mocks/polar")
-      const order = payPolarCheckout(checkoutId, { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true })
-      return Response.json(await paidOrderWebhooks(order, env.POLAR_WEBHOOK_SECRET))
+      const order = payPolarCheckout({ checkoutId, customFieldData: { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true } })
+      return Response.json(await paidOrderWebhooks({ order, secret: env.POLAR_WEBHOOK_SECRET }))
     },
   },
   {
@@ -154,7 +155,7 @@ export const LICENSE_TEST_WORKER = [
       const { POLAR_PRODUCT_IDS } = await import("~/src/modules/license/license.utils")
       const { email, name, tier } = purchase.data
       const order = createGuestPolarOrder({ email, name, productId: POLAR_PRODUCT_IDS[tier] })
-      return Response.json(await paidOrderWebhooks(order, env.POLAR_WEBHOOK_SECRET))
+      return Response.json(await paidOrderWebhooks({ order, secret: env.POLAR_WEBHOOK_SECRET }))
     },
   },
   {
@@ -169,7 +170,7 @@ export const LICENSE_TEST_WORKER = [
       const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
       const { amount, order: orderId } = refund.data
       const order = polarOrderOf(orderId)
-      const refunded = refundPolarOrder(orderId, amount ?? order.refundable_amount)
+      const refunded = refundPolarOrder({ amount: amount ?? order.refundable_amount, orderId })
       return Response.json(signedPolarWebhook({ data: refunded, secret: env.POLAR_WEBHOOK_SECRET, type: LICENSE_WEBHOOK_EVENTS.onOrderRefunded }))
     },
   },
@@ -211,7 +212,7 @@ export const LICENSE_TEST_WORKER = [
       }
       const { createPolarDispute, polarLicenseKeyGrantOf, revokePolarLicenseKey } = await import("~/src/platform/testing/mocks/polar")
       const { signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
-      const dispute = createPolarDispute(closed.data.order, closed.data.status)
+      const dispute = createPolarDispute({ orderId: closed.data.order, status: closed.data.status })
       const revoked = revokePolarLicenseKey(polarLicenseKeyGrantOf(closed.data.order))
       const secret = env.POLAR_WEBHOOK_SECRET
       return Response.json({

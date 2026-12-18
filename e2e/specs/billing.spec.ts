@@ -20,7 +20,7 @@ import { ownAddress } from "~/e2e/fixtures/address"
 
 const POLAR_HOSTS: ReadonlySet<string> = new Set(Object.values(POLAR_DASHBOARD_HOSTS))
 
-const isPolarPage = (url: URL, path: string): boolean => url.protocol === "https:" && POLAR_HOSTS.has(url.host) && url.pathname === path
+const isPolarPage = ({ path, url }: { readonly path: string; readonly url: URL }): boolean => url.protocol === "https:" && POLAR_HOSTS.has(url.host) && url.pathname === path
 
 const invoicePath = (orderId: string): string => `/invoices/${orderId}.pdf`
 const PORTAL_HEADING = "Polar customer portal test double"
@@ -47,12 +47,12 @@ interface Purchase {
   readonly product: string
 }
 
-const deliver = async (request: APIRequestContext, { body, headers }: SignedWebhook): Promise<void> => {
+const deliver = async ({ request, signedWebhook: { body, headers } }: { readonly request: APIRequestContext; readonly signedWebhook: SignedWebhook }): Promise<void> => {
   const response = await request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, { data: body, headers })
   expect(response.ok()).toBe(true)
 }
 
-const placeOrder = async (request: APIRequestContext, { customer, invoice = TEST_INVOICE.ISSUED, product }: Purchase) => {
+const placeOrder = async ({ purchase: { customer, invoice = TEST_INVOICE.ISSUED, product }, request }: { readonly purchase: Purchase; readonly request: APIRequestContext }) => {
   const response = await request.get("/__test/polar/billing-purchase", {
     params: { customer, invoice, product },
   })
@@ -60,30 +60,37 @@ const placeOrder = async (request: APIRequestContext, { customer, invoice = TEST
   return purchaseSchema.parse(await response.json())
 }
 
-const buy = async (request: APIRequestContext, purchase: Purchase) => {
-  const placed = await placeOrder(request, purchase)
-  await deliver(request, placed.orderCreated)
-  await deliver(request, placed.orderUpdated)
+const buy = async ({ purchase, request }: { readonly purchase: Purchase; readonly request: APIRequestContext }) => {
+  const placed = await placeOrder({ request, purchase })
+  await deliver({ request, signedWebhook: placed.orderCreated })
+  await deliver({ request, signedWebhook: placed.orderUpdated })
   for (const subscription of placed.subscriptionsCreated) {
-    await deliver(request, subscription)
+    await deliver({ request, signedWebhook: subscription })
   }
   return placed
 }
 
-const signUp = async (
-  { authPage, page, request }: { authPage: AuthPage; page: Page; request: APIRequestContext },
-  { confirms }: { confirms: boolean },
-): Promise<string> => {
+const signUp = async ({
+  authPage,
+  confirms,
+  page,
+  request,
+}: {
+  readonly authPage: AuthPage
+  readonly confirms: boolean
+  readonly page: Page
+  readonly request: APIRequestContext
+}): Promise<string> => {
   const id = crypto.randomUUID()
   const email = `billing.${id}@example.test`
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   if (confirms) {
     await authPage.signUp(email, TEST_PASSWORD)
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
-    await page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/?$/u)
   } else {
-    await signInWithUnconfirmedGitHub({ authPage, page }, email)
+    await signInWithUnconfirmedGitHub({ authPage, email, page })
   }
   await authPage.waitForAppReady()
   return sessionSchema.parse(await (await page.request.get("/api/auth/get-session")).json()).user.id
@@ -100,12 +107,12 @@ const servePolarPages = async (context: BrowserContext): Promise<void> => {
   )
 }
 
-const openBilling = async (page: Page, authPage: AuthPage, search = ""): Promise<void> => {
+const openBilling = async ({ authPage, page, search = "" }: { readonly authPage: AuthPage; readonly page: Page; readonly search?: string }): Promise<void> => {
   await page.goto(`${ROUTES.APP.BILLING}${search}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await authPage.waitForAppReady()
 }
 
-const listItem = (page: Page, text: string) => page.getByRole("listitem").filter({ hasText: text })
+const listItem = ({ page, text }: { readonly page: Page; readonly text: string }) => page.getByRole("listitem").filter({ hasText: text })
 
 test.describe("billing", () => {
   test("a customer sees what they bought, opens an invoice and manages billing in Polar's customer portal", async ({
@@ -117,9 +124,9 @@ test.describe("billing", () => {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
     await servePolarPages(context)
-    const customer = await signUp({ authPage, page, request }, { confirms: true })
-    const kit = await buy(request, { customer, product: TEST_BILLING_PRODUCTS.KIT.id })
-    await buy(request, { customer, product: TEST_BILLING_PRODUCTS.PLAN.id })
+    const customer = await signUp({ authPage, confirms: true, page, request })
+    const kit = await buy({ request, purchase: { customer, product: TEST_BILLING_PRODUCTS.KIT.id } })
+    await buy({ request, purchase: { customer, product: TEST_BILLING_PRODUCTS.PLAN.id } })
 
     const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
     await navigation.getByRole("link", { name: "Billing", exact: true }).click()
@@ -127,11 +134,11 @@ test.describe("billing", () => {
     await authPage.waitForAppReady()
     await expect(navigation.getByRole("link", { name: "Billing", exact: true })).toHaveAttribute("aria-current", "page")
     await expect(page.getByRole("heading", { level: 1, name: "Billing", exact: true })).toBeVisible()
-    const plan = listItem(page, TEST_BILLING_PRODUCTS.PLAN.name)
+    const plan = listItem({ page, text: TEST_BILLING_PRODUCTS.PLAN.name })
     await expect(plan.getByText(TEST_BILLING_SHOWN.planPrice, { exact: true })).toBeVisible()
     await expect(plan.getByText("Active", { exact: true })).toBeVisible()
     await expect(plan.getByText(/^Renews on /u)).toBeVisible()
-    const order = listItem(page, TEST_BILLING_PRODUCTS.KIT.name)
+    const order = listItem({ page, text: TEST_BILLING_PRODUCTS.KIT.name })
     await expect(order.getByText(kit.invoiceNumber, { exact: true })).toBeVisible()
     await expect(order.getByText(TEST_BILLING_SHOWN.kitTotal, { exact: true })).toBeVisible()
     await expect(order.getByText("Paid", { exact: true })).toBeVisible()
@@ -141,12 +148,12 @@ test.describe("billing", () => {
     }
 
     await order.getByRole("button", { name: `Invoice ${kit.invoiceNumber}`, exact: true }).click()
-    await expect(page).toHaveURL((url) => isPolarPage(url, invoicePath(kit.orderId)))
+    await expect(page).toHaveURL((url) => isPolarPage({ url, path: invoicePath(kit.orderId) }))
     await expect(page.getByRole("heading", { name: INVOICE_HEADING })).toBeVisible()
 
-    await openBilling(page, authPage)
+    await openBilling({ page, authPage })
     await page.getByRole("button", { name: "Manage billing", exact: true }).click()
-    await expect(page).toHaveURL((url) => isPolarPage(url, POLAR_CUSTOMER_PORTAL_PATH))
+    await expect(page).toHaveURL((url) => isPolarPage({ url, path: POLAR_CUSTOMER_PORTAL_PATH }))
     expect(new URL(page.url()).searchParams.get(POLAR_CUSTOMER_SESSION_TOKEN_PARAM)).toMatch(/^polar_cst_/u)
     await expect(page.getByRole("heading", { name: PORTAL_HEADING })).toBeVisible()
     expect(errors).toEqual([])
@@ -159,17 +166,17 @@ test.describe("billing", () => {
     request,
   }) => {
     await servePolarPages(context)
-    const customer = await signUp({ authPage, page, request }, { confirms: true })
-    const kit = await buy(request, { customer, invoice: TEST_INVOICE.ON_REQUEST, product: TEST_BILLING_PRODUCTS.KIT.id })
-    const plan = await buy(request, { customer, invoice: TEST_INVOICE.NO_BILLING_DETAILS, product: TEST_BILLING_PRODUCTS.PLAN.id })
-    await openBilling(page, authPage)
+    const customer = await signUp({ authPage, confirms: true, page, request })
+    const kit = await buy({ request, purchase: { customer, invoice: TEST_INVOICE.ON_REQUEST, product: TEST_BILLING_PRODUCTS.KIT.id } })
+    const plan = await buy({ request, purchase: { customer, invoice: TEST_INVOICE.NO_BILLING_DETAILS, product: TEST_BILLING_PRODUCTS.PLAN.id } })
+    await openBilling({ page, authPage })
 
     await page.getByRole("button", { name: `Invoice ${plan.invoiceNumber}`, exact: true }).click()
     await expect(page.getByText(billingMessages.orders.invoiceNeedsDetails, { exact: true })).toBeVisible()
     await expect(page).toHaveURL(/\/app\/billing$/u)
 
     await page.getByRole("button", { name: `Invoice ${kit.invoiceNumber}`, exact: true }).click()
-    await expect(page).toHaveURL((url) => isPolarPage(url, invoicePath(kit.orderId)))
+    await expect(page).toHaveURL((url) => isPolarPage({ url, path: invoicePath(kit.orderId) }))
     await expect(page.getByRole("heading", { name: INVOICE_HEADING })).toBeVisible()
   })
 
@@ -178,15 +185,15 @@ test.describe("billing", () => {
     page,
     request,
   }) => {
-    const customer = await signUp({ authPage, page, request }, { confirms: false })
-    await openBilling(page, authPage)
+    const customer = await signUp({ authPage, confirms: false, page, request })
+    await openBilling({ page, authPage })
     await expect(page.getByText("You have not bought anything yet.", { exact: true })).toBeVisible()
     await expect(page.getByRole("button", { name: "Manage billing" })).toHaveCount(0)
 
-    const kit = await buy(request, { customer, product: TEST_BILLING_PRODUCTS.KIT.id })
-    await openBilling(page, authPage)
+    const kit = await buy({ request, purchase: { customer, product: TEST_BILLING_PRODUCTS.KIT.id } })
+    await openBilling({ page, authPage })
 
-    await expect(listItem(page, TEST_BILLING_PRODUCTS.KIT.name).getByRole("button", { name: `Invoice ${kit.invoiceNumber}` })).toBeVisible()
+    await expect(listItem({ page, text: TEST_BILLING_PRODUCTS.KIT.name }).getByRole("button", { name: `Invoice ${kit.invoiceNumber}` })).toBeVisible()
     await expect(page.getByRole("button", { name: "Manage billing" })).toHaveCount(0)
     expect((await page.request.get(ROUTES.API.AUTH.CUSTOMER_PORTAL)).status()).toBe(HTTP_STATUS.FORBIDDEN)
   })
@@ -196,17 +203,17 @@ test.describe("billing", () => {
     page,
     request,
   }) => {
-    const customer = await signUp({ authPage, page, request }, { confirms: false })
-    const placed = await buy(request, { customer, product: TEST_BILLING_PRODUCTS.PLAN.id })
-    await openBilling(page, authPage)
-    const plan = listItem(page, TEST_BILLING_PRODUCTS.PLAN.name).filter({ hasText: TEST_BILLING_SHOWN.planPrice })
+    const customer = await signUp({ authPage, confirms: false, page, request })
+    const placed = await buy({ request, purchase: { customer, product: TEST_BILLING_PRODUCTS.PLAN.id } })
+    await openBilling({ page, authPage })
+    const plan = listItem({ page, text: TEST_BILLING_PRODUCTS.PLAN.name }).filter({ hasText: TEST_BILLING_SHOWN.planPrice })
     await expect(plan.getByText(/^Renews on /u)).toBeVisible()
 
     for (const subscription of [...placed.subscriptionsUpdated, ...placed.subscriptionsCreated]) {
-      await deliver(request, subscription)
+      await deliver({ request, signedWebhook: subscription })
     }
 
-    await openBilling(page, authPage)
+    await openBilling({ page, authPage })
     await expect(plan).toHaveCount(1)
     await expect(plan.getByText(/^Ends on /u)).toBeVisible()
     await expect(plan.getByText(/^Renews on /u)).toHaveCount(0)
@@ -218,14 +225,14 @@ test.describe("billing", () => {
     page,
     request,
   }) => {
-    const customer = await signUp({ authPage, page, request }, { confirms: false })
-    const placed = await placeOrder(request, { customer, product: TEST_BILLING_PRODUCTS.KIT.id })
-    await deliver(request, placed.orderUpdated)
-    await deliver(request, placed.orderCreated)
-    await deliver(request, placed.orderUpdated)
+    const customer = await signUp({ authPage, confirms: false, page, request })
+    const placed = await placeOrder({ request, purchase: { customer, product: TEST_BILLING_PRODUCTS.KIT.id } })
+    await deliver({ request, signedWebhook: placed.orderUpdated })
+    await deliver({ request, signedWebhook: placed.orderCreated })
+    await deliver({ request, signedWebhook: placed.orderUpdated })
 
-    await openBilling(page, authPage)
-    const order = listItem(page, TEST_BILLING_PRODUCTS.KIT.name)
+    await openBilling({ page, authPage })
+    const order = listItem({ page, text: TEST_BILLING_PRODUCTS.KIT.name })
     await expect(order).toHaveCount(1)
     await expect(order.getByText("Paid", { exact: true })).toBeVisible()
     await expect(order.getByText("Pending", { exact: true })).toHaveCount(0)

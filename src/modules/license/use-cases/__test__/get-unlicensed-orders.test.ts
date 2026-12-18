@@ -69,7 +69,10 @@ beforeEach(async () => {
     { email: "buyer@example.test", id: BUYER_ID, name: "Buyer", role: ROLE_CODES.CUSTOMER },
     { email: "linked@example.test", id: LINKED_BUYER_ID, name: "Linked buyer", role: ROLE_CODES.CUSTOMER },
   ])
-  await insertEach(order, [UNMATCHED, LATER_UNMATCHED, LICENSED, REVOKED, REFUNDED, PARTIALLY_REFUNDED, PENDING, OTHER_PRODUCT])
+  await insertEach({
+    rows: [UNMATCHED, LATER_UNMATCHED, LICENSED, REVOKED, REFUNDED, PARTIALLY_REFUNDED, PENDING, OTHER_PRODUCT],
+    table: order,
+  })
   await db.insert(license).values({
     id: "buyer-license",
     polarCustomerId: LICENSED.customerId,

@@ -34,7 +34,7 @@ const ORDERS = [
 
 beforeEach(async () => {
   await db.delete(order)
-  await insertEach(order, ORDERS)
+  await insertEach({ rows: ORDERS, table: order })
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
 })
 

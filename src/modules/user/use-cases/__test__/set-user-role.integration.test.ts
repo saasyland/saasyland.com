@@ -23,7 +23,7 @@ const UPDATE_USER = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_UPDATE_USER}
 
 const signedInAdmin = async () => {
   const admin = await signUpAndVerify()
-  await promoteToAdmin(admin.userId)
+  await promoteToAdmin({ userId: admin.userId })
 
   return { ...admin, cookie: admin.headers.get("cookie") ?? "" }
 }
@@ -47,7 +47,7 @@ describe("an admin's own role", () => {
     const admin = await signedInAdmin()
 
     for (const { body, path } of ownRoleChanges(admin.userId)) {
-      const response = await auth.handler(postJson(path, body, { cookie: admin.cookie }))
+      const response = await auth.handler(postJson({ body, browser: { cookie: admin.cookie }, pathname: path }))
 
       expect(response.status, path).toBe(HTTP_STATUS.BAD_REQUEST)
       await expect(response.json()).resolves.toMatchObject({ code: OWN_ROLE_CHANGE.code })
@@ -60,7 +60,9 @@ describe("an admin's own role", () => {
     const admin = await signedInAdmin()
     vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn`, { headers: admin.headers }))
 
-    await expect(executeMutation(setUserRoleMutation, { role: ROLE_CODES.CUSTOMER, userId: admin.userId })).rejects.toMatchObject({
+    await expect(
+      executeMutation({ options: setUserRoleMutation, variables: { role: ROLE_CODES.CUSTOMER, userId: admin.userId } }),
+    ).rejects.toMatchObject({
       code: ERROR_CODES.AUTH_API_ERROR,
       message: AUTH_ERRORS[OWN_ROLE_CHANGE.code],
     })
@@ -72,7 +74,7 @@ describe("an admin's own role", () => {
     const admin = await signedInAdmin()
 
     for (const { body, path } of ownRoleChanges(admin.userId)) {
-      const response = await auth.handler(postJson(path, body, { cookie: admin.cookie }))
+      const response = await auth.handler(postJson({ body, browser: { cookie: admin.cookie }, pathname: path }))
       expect(response.status, path).toBe(HTTP_STATUS.BAD_REQUEST)
     }
 
@@ -83,9 +85,15 @@ describe("an admin's own role", () => {
     const admin = await signedInAdmin()
     const other = await signedInAdmin()
 
-    const demoted = await auth.handler(postJson(SET_ROLE, { role: ROLE_CODES.EDITOR, userId: other.userId }, { cookie: admin.cookie }))
+    const demoted = await auth.handler(
+      postJson({ body: { role: ROLE_CODES.EDITOR, userId: other.userId }, browser: { cookie: admin.cookie }, pathname: SET_ROLE }),
+    )
     const renamed = await auth.handler(
-      postJson(UPDATE_USER, { data: { name: "Renamed Admin" }, userId: admin.userId }, { cookie: admin.cookie }),
+      postJson({
+        body: { data: { name: "Renamed Admin" }, userId: admin.userId },
+        browser: { cookie: admin.cookie },
+        pathname: UPDATE_USER,
+      }),
     )
 
     expect([demoted.status, renamed.status]).toStrictEqual([HTTP_STATUS.OK, HTTP_STATUS.OK])
@@ -96,7 +104,7 @@ describe("an admin's own role", () => {
   it("leaves a signed-out request to Better Auth, which refuses it", async () => {
     const target = await signUpAndVerify()
 
-    const response = await auth.handler(postJson(SET_ROLE, { role: ROLE_CODES.ADMIN, userId: target.userId }))
+    const response = await auth.handler(postJson({ body: { role: ROLE_CODES.ADMIN, userId: target.userId }, pathname: SET_ROLE }))
 
     expect(response.status).toBe(HTTP_STATUS.UNAUTHORIZED)
     await expect(findUser(target.account.email)).resolves.toMatchObject({ role: DEFAULT_ROLE_CODE })
@@ -113,7 +121,9 @@ describe("the role an admin sets", () => {
     const admin = await signedInAdmin()
     const target = await signUpAndVerify()
 
-    const response = await auth.handler(postJson(path, { ...body, userId: target.userId }, { cookie: admin.cookie }))
+    const response = await auth.handler(
+      postJson({ body: { ...body, userId: target.userId }, browser: { cookie: admin.cookie }, pathname: path }),
+    )
 
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)
     await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })

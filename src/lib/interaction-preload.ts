@@ -4,7 +4,7 @@ import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/module
 
 const dataSaverSchema = zod.object({ connection: zod.object({ saveData: zod.literal(true) }) })
 
-const whenIdle = (task: () => void, signal: AbortSignal): void => {
+const whenIdle = ({ signal, task }: { readonly signal: AbortSignal; readonly task: () => void }): void => {
   if ("requestIdleCallback" in globalThis) {
     const handle = requestIdleCallback(task)
     signal.addEventListener("abort", () => {
@@ -20,7 +20,7 @@ const whenIdle = (task: () => void, signal: AbortSignal): void => {
   })
 }
 
-const afterLoad = (task: () => void, signal: AbortSignal): void => {
+const afterLoad = ({ signal, task }: { readonly signal: AbortSignal; readonly task: () => void }): void => {
   if (document.readyState === "complete") {
     task()
 
@@ -30,7 +30,7 @@ const afterLoad = (task: () => void, signal: AbortSignal): void => {
   globalThis.addEventListener("load", task, { once: true, signal })
 }
 
-const afterInteraction = (task: () => void, signal: AbortSignal): void => {
+const afterInteraction = ({ signal, task }: { readonly signal: AbortSignal; readonly task: () => void }): void => {
   const listeners = new AbortController()
   signal.addEventListener("abort", () => {
     listeners.abort()
@@ -44,21 +44,29 @@ const afterInteraction = (task: () => void, signal: AbortSignal): void => {
   }
 }
 
-const schedule = (preload: () => void, signal: AbortSignal): void => {
+const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
 
-  afterInteraction(() => {
-    afterLoad(() => {
-      whenIdle(preload, signal)
-    }, signal)
-  }, signal)
+  afterInteraction({
+    signal,
+
+    task: () => {
+      afterLoad({
+        signal,
+
+        task: () => {
+          whenIdle({ signal, task: preload })
+        },
+      })
+    },
+  })
 }
 
 export const preloadAfterInteraction = (preload: () => void): (() => void) => {
   const controller = new AbortController()
-  schedule(preload, controller.signal)
+  schedule({ preload, signal: controller.signal })
 
   return () => {
     controller.abort()

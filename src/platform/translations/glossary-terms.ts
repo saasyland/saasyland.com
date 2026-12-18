@@ -61,34 +61,36 @@ const wordsPattern = (term: string): string =>
 const sentenceStartPattern = (term: string): string =>
   `(?=${RegExp.escape(capitalized(term.charAt(0)))})${SENTENCE_START}${WORD_BEFORE}${wordsPattern(capitalized(term))}`
 
-const termPattern = (term: string, before = WORD_BEFORE): RegExp => {
+const termPattern = ({ before = WORD_BEFORE, term }: { readonly before?: string; readonly term: string }): RegExp => {
   const words = wordsPattern(term)
   const alternatives = LOWERCASE_START.test(term) ? [words, sentenceStartPattern(term)] : [words]
 
   return new RegExp(`(?:${before}${alternatives.join("|")})${WORD_AFTER}`, "gmu")
 }
 
-const compoundPrefixes = (pattern: RegExp, preferred: readonly string[]): string[] =>
+const compoundPrefixes = ({ pattern, preferred }: { readonly pattern: RegExp; readonly preferred: readonly string[] }): string[] =>
   preferred.flatMap((text) =>
     [...text.matchAll(pattern)]
       .filter(({ index }) => text.charAt(index - 1) === COMPOUND_JOINER)
       .map(({ index }) => text.slice(text.lastIndexOf(WORD_SEPARATOR, index) + 1, index)),
   )
 
-const neverPattern = (term: string, preferred: readonly string[]): RegExp => {
+const neverPattern = ({ preferred, term }: { readonly preferred: readonly string[]; readonly term: string }): RegExp => {
   if (!UPPERCASE_START.test(term)) {
-    return termPattern(term)
+    return termPattern({ term })
   }
 
-  const excluded = compoundPrefixes(termPattern(term, COMPOUND_BEFORE), preferred).map((prefix) => `(?<!${RegExp.escape(prefix)})`)
+  const excluded = compoundPrefixes({ pattern: termPattern({ before: COMPOUND_BEFORE, term }), preferred }).map(
+    (prefix) => `(?<!${RegExp.escape(prefix)})`,
+  )
 
-  return termPattern(term, `${COMPOUND_BEFORE}${excluded.join("")}`)
+  return termPattern({ before: `${COMPOUND_BEFORE}${excluded.join("")}`, term })
 }
 
 const glossary = ({ rows, ...language }: Omit<Glossary, "checkedTerms" | "contextTerms">): Glossary => {
   const preferredTerms = rows.flatMap(([, preferred]) => preferred)
   const neverTerms = rows.flatMap(([meaning, preferred, never]) =>
-    never.map((term) => ({ meaning, never: neverTermText(term), pattern: neverPattern(term, preferredTerms), preferred })),
+    never.map((term) => ({ meaning, never: neverTermText(term), pattern: neverPattern({ preferred: preferredTerms, term }), preferred })),
   )
   const isPreferredElsewhere = ({ pattern }: GlossaryTerm): boolean => preferredTerms.some((text) => text.search(pattern) >= 0)
 
@@ -121,7 +123,13 @@ export const POLISH_GLOSSARY = glossary({
 
 export const GLOSSARIES = [GERMAN_GLOSSARY, POLISH_GLOSSARY]
 
-export const glossaryMatches = ({ checkedTerms }: Glossary, text: string): GlossaryMatch[] => {
+export const glossaryMatches = ({
+  glossary: { checkedTerms },
+  text,
+}: {
+  readonly glossary: Glossary
+  readonly text: string
+}): GlossaryMatch[] => {
   const readable = text.replaceAll(TYPOGRAPHIC_APOSTROPHE, "'")
   const matches = checkedTerms
     .flatMap((term) =>

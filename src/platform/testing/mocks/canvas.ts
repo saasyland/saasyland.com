@@ -33,7 +33,7 @@ export const stubImageEncoding = ({ decodes = true, draws = true, encodes = ["im
         return null
       }
 
-      const context = {
+      const context: Pick<OffscreenCanvasRenderingContext2D, "drawImage" | "imageSmoothingQuality"> = {
         drawImage: (_: unknown, ...args: number[]) => {
           drawings.push({ args, height: this.height, smoothing: context.imageSmoothingQuality, width: this.width })
         },

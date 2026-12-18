@@ -221,7 +221,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 ```
 
 **Un filtro che la libreria rimuove già.** Tre filtri della data grid dell’amministrazione rimuovevano a mano il proprio valore vuoto, con `x.length === 0 ? undefined : x`. La #353 ha scoperto che la griglia dà già a ogni colonna filtrabile una funzione di filtro il cui `autoRemove` scarta un valore vuoto, ha eliminato i tre controlli e ha lasciato che la libreria facesse ciò per cui era configurata. Ogni ramo che duplica il comportamento di una libreria è un ramo in più da coprire e un punto in più in cui le due cose possono non essere d’accordo.

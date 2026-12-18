@@ -19,9 +19,18 @@ const SDK = "@polar-sh/sdk"
 const ZOD = "zod"
 const SKILL = { commit: "063246e", computedHash: "a1", skillPath: "skills/resend/SKILL.md", source: "resend/resend-skills" }
 
-const dependency = (name: string, version: string): Dependency => ({ name, package: name, spec: `^${version}`, version })
+const dependency = ({ name, version }: { readonly name: string; readonly version: string }): Dependency => ({
+  name,
+  package: name,
+  spec: `^${version}`,
+  version,
+})
 
-const DEPENDENCIES = [dependency(ZOD, "4.6.7"), dependency(SDK, "1.3.2"), dependency(RESEND, "6.39.0")]
+const DEPENDENCIES = [
+  dependency({ name: ZOD, version: "4.6.7" }),
+  dependency({ name: SDK, version: "1.3.2" }),
+  dependency({ name: RESEND, version: "6.39.0" }),
+]
 
 describe("readSkillsLock", () => {
   it("reads the locked skills", () => {
@@ -31,12 +40,21 @@ describe("readSkillsLock", () => {
 
 describe("documentedDependencies", () => {
   it("picks the dependencies that match a package name or a scope", () => {
-    expect(documentedDependencies([RESEND], DEPENDENCIES)).toStrictEqual([dependency(RESEND, "6.39.0")])
-    expect(documentedDependencies(["@polar-sh/*"], DEPENDENCIES)).toStrictEqual([dependency(SDK, "1.3.2")])
+    expect(documentedDependencies({ dependencies: DEPENDENCIES, patterns: [RESEND] })).toStrictEqual([
+      dependency({ name: RESEND, version: "6.39.0" }),
+    ])
+    expect(documentedDependencies({ dependencies: DEPENDENCIES, patterns: ["@polar-sh/*"] })).toStrictEqual([
+      dependency({ name: SDK, version: "1.3.2" }),
+    ])
     expect(
-      documentedDependencies(["@polar-sh/*"], [dependency("@polar-sh-fork/sdk", "1.0.0"), dependency("polar", "1.0.0")]),
+      documentedDependencies({
+        dependencies: [dependency({ name: "@polar-sh-fork/sdk", version: "1.0.0" }), dependency({ name: "polar", version: "1.0.0" })],
+        patterns: ["@polar-sh/*"],
+      }),
     ).toStrictEqual([])
-    expect(documentedDependencies([RESEND], [dependency("react-email", "5.0.0")])).toStrictEqual([])
+    expect(
+      documentedDependencies({ dependencies: [dependency({ name: "react-email", version: "5.0.0" })], patterns: [RESEND] }),
+    ).toStrictEqual([])
   })
 })
 
@@ -54,7 +72,7 @@ describe("recorded versions", () => {
 
   it("writes the versions as formatted JSON and reads them back", () => {
     const root = createSkillsRepository({})
-    writeRecordedVersions(root, { [RESEND]: "6.39.0" })
+    writeRecordedVersions({ root, versions: { [RESEND]: "6.39.0" } })
 
     expect(readFileSync(join(root, SKILL_PACKAGES), "utf8")).toBe('{\n  "resend": "6.39.0"\n}\n')
     expect(readRecordedVersions(root)).toStrictEqual({ [RESEND]: "6.39.0" })

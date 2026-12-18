@@ -18,7 +18,7 @@ const RESOURCE_TYPES = new Set<string>([BINDING_TYPE.D1, BINDING_TYPE.KV, BINDIN
 describe("localPlatform", () => {
   it("binds the mode's databases, caches and buckets, and keeps what they store in that mode's state folder", async () => {
     const root = createContentDirectory({})
-    const { dispose, env } = await localPlatform(ENVIRONMENT.TEST, root)
+    const { dispose, env } = await localPlatform({ mode: ENVIRONMENT.TEST, root })
     onTestFinished(dispose)
 
     const resources = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([name, { type }]) =>

@@ -41,5 +41,5 @@ export const changelogPage = {
     loaded.set(path, await loadPage(path))
   },
 
-  useContent: (path: string, props: ChangelogPageProps): JSX.Element => <ChangelogPageContent path={path} {...props} />,
+  useContent: (props: ChangelogPageProps & { readonly path: string }): JSX.Element => <ChangelogPageContent {...props} />,
 }

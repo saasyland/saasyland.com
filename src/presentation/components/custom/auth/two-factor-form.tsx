@@ -74,7 +74,7 @@ const TotpForm = (): JSX.Element => {
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="code">
@@ -178,7 +178,7 @@ const BackupCodeForm = (): JSX.Element => {
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="code">

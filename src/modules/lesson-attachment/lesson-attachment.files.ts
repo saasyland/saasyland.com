@@ -63,7 +63,7 @@ export const uploadFormData = ({ file, lessonId, title }: UploadValues): FormDat
   return form
 }
 
-export const uploadEntries = (form: FormData, locales: readonly SupportedLocale[]) => ({
+export const uploadEntries = ({ form, locales }: { readonly form: FormData; readonly locales: readonly SupportedLocale[] }) => ({
   file: form.get(UPLOAD_FIELDS.FILE),
   lessonId: form.get(UPLOAD_FIELDS.LESSON_ID),
   title: Object.fromEntries(

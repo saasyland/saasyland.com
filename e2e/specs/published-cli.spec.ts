@@ -15,7 +15,7 @@ const TIER = LICENSE_TIER.CORE
 const LIMIT = LICENSE_ACTIVATION_LIMITS[TIER]
 const LABEL = "Published CLI workstation"
 
-const machine = async (testInfo: TestInfo, baseURL: string | undefined, name: string): Promise<Machine> =>
+const machine = async ({ baseURL, name, testInfo }: { readonly baseURL: string | undefined; readonly name: string; readonly testInfo: TestInfo }): Promise<Machine> =>
   createMachine({ apiUrl: String(baseURL), home: testInfo.outputPath("machines", name), npmCache: testInfo.outputPath("npm-cache") })
 
 test.describe("published CLI", () => {
@@ -26,10 +26,10 @@ test.describe("published CLI", () => {
     request,
   }, testInfo) => {
     const { userId } = await signUpBuyer(baseURL)
-    const { key } = await buyLicense(request, { tier: TIER, userId })
-    const workstation = await machine(testInfo, baseURL, "workstation")
+    const { key } = await buyLicense({ request, purchase: { tier: TIER, userId } })
+    const workstation = await machine({ testInfo, baseURL, name: "workstation" })
 
-    const activated = await runCli(workstation, [CLI_COMMAND.ACTIVATE, key, "--label", LABEL])
+    const activated = await runCli({ machine: workstation, inputs: [CLI_COMMAND.ACTIVATE, key, "--label", LABEL] })
 
     expect(activated).toMatchObject({
       exitCode: EXIT_CODE.SUCCESS,
@@ -39,17 +39,17 @@ test.describe("published CLI", () => {
     assert(stored !== undefined)
     expect(stored).toMatchObject({ credentials: { key }, mode: CREDENTIALS_STORE.FILE_MODE })
     const { activationId } = stored.credentials
-    expect(await runCli(workstation, [CLI_COMMAND.WHOAMI])).toMatchObject({
+    expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
       exitCode: EXIT_CODE.SUCCESS,
       output: { activationId, machines: [{ current: true, id: activationId, label: LABEL }], result: CLI_RESULT.LICENSE_ACTIVE },
     })
 
-    expect(await runCli(workstation, [CLI_COMMAND.DEACTIVATE])).toMatchObject({
+    expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.DEACTIVATE] })).toMatchObject({
       exitCode: EXIT_CODE.SUCCESS,
       output: { activationId, license: { machinesUsed: 0 }, result: CLI_RESULT.DEACTIVATED },
     })
     expect(await storedCredentials(workstation)).toBeUndefined()
-    expect(await runCli(workstation, [CLI_COMMAND.WHOAMI])).toMatchObject({
+    expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
       exitCode: EXIT_CODE.NO_PERMISSION,
       output: { reason: CLI_ERROR.NOT_ACTIVATED },
     })
@@ -60,13 +60,13 @@ test.describe("published CLI", () => {
     request,
   }, testInfo) => {
     const { userId } = await signUpBuyer(baseURL)
-    const { key } = await buyLicense(request, { tier: TIER, userId })
+    const { key } = await buyLicense({ request, purchase: { tier: TIER, userId } })
     for (let used = 1; used <= LIMIT; used += 1) {
-      expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, await machineConnection(key, baseURL))).toMatchObject({ success: true })
+      expect(await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION, connection: await machineConnection({ key, baseURL }) })).toMatchObject({ success: true })
     }
-    const overflow = await machine(testInfo, baseURL, "overflow")
+    const overflow = await machine({ testInfo, baseURL, name: "overflow" })
 
-    expect(await runCli(overflow, [CLI_COMMAND.ACTIVATE, key, "--label", LABEL])).toMatchObject({
+    expect(await runCli({ machine: overflow, inputs: [CLI_COMMAND.ACTIVATE, key, "--label", LABEL] })).toMatchObject({
       exitCode: EXIT_CODE.NO_PERMISSION,
       output: {
         api: { code: CLI_ERROR.ACTIVATION_LIMIT_REACHED, license: { machineLimit: LIMIT, machinesUsed: LIMIT, tier: TIER } },
@@ -78,14 +78,14 @@ test.describe("published CLI", () => {
 
   test("loses the key of a refunded licence, refused with licenseRefunded, and removes its credentials", async ({ baseURL, request }, testInfo) => {
     const { userId } = await signUpBuyer(baseURL)
-    const { key, refund } = await buyLicense(request, { tier: TIER, userId })
-    const workstation = await machine(testInfo, baseURL, "workstation")
-    expect(await runCli(workstation, [CLI_COMMAND.ACTIVATE, key, "--label", LABEL])).toMatchObject({ exitCode: EXIT_CODE.SUCCESS })
+    const { key, refund } = await buyLicense({ request, purchase: { tier: TIER, userId } })
+    const workstation = await machine({ testInfo, baseURL, name: "workstation" })
+    expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.ACTIVATE, key, "--label", LABEL] })).toMatchObject({ exitCode: EXIT_CODE.SUCCESS })
     expect(await storedCredentials(workstation)).toBeDefined()
 
     await refund()
 
-    expect(await runCli(workstation, [CLI_COMMAND.WHOAMI])).toMatchObject({
+    expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
       exitCode: EXIT_CODE.NO_PERMISSION,
       output: { reason: CLI_ERROR.LICENSE_REFUNDED },
     })

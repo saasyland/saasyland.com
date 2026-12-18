@@ -61,12 +61,14 @@ const contract = (overrides: Partial<Withdrawal["contract"]> = {}): Withdrawal["
 const renderCard = (value: Withdrawal["contract"] | undefined) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   queryClient.setQueryData(withdrawalContractQuery.queryKey, { contract: value })
-  const view = renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <WithdrawalCard />
-    </IntlProvider>,
-    { queryClient },
-  )
+  const view = renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <WithdrawalCard />
+      </IntlProvider>
+    ),
+  })
 
   return { ...view, user: userEvent.setup({ delay: null }) }
 }

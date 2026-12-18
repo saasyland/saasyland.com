@@ -87,10 +87,14 @@ const useLessonForm = (lesson: Course["editorLesson"]) => {
     validators: { onChange: lessonFormSchema },
   })
 
-  const languages = useFormLocale(form, ({ description, keyMoments, summary, title }) => ({
-    lists: keyMoments.map(({ label }) => label),
-    texts: { description, summary, title },
-  }))
+  const languages = useFormLocale({
+    form,
+
+    localized: ({ description, keyMoments, summary, title }) => ({
+      lists: keyMoments.map(({ label }) => label),
+      texts: { description, summary, title },
+    }),
+  })
 
   return { form, isPending: update.isPending, languages }
 }
@@ -256,7 +260,7 @@ export const LessonForm = ({ lesson }: { readonly lesson: Course["editorLesson"]
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form, languages.showFirstInvalid)
+        void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
       }}
     >
       <Card>

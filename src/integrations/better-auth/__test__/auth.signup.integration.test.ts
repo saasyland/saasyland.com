@@ -46,7 +46,13 @@ const createSignUp = () => ({
   password: "SignupPassword123!",
 })
 
-const signUp = async (body: ReturnType<typeof createSignUp>, cookie = `${I18N.COOKIE_NAME}=de-DE`) => {
+const signUp = async ({
+  body,
+  cookie = `${I18N.COOKIE_NAME}=de-DE`,
+}: {
+  readonly body: ReturnType<typeof createSignUp>
+  readonly cookie?: string
+}) => {
   const request = new Request(`${ORIGIN}/_serverFn/sign-up`, {
     body: JSON.stringify({ data: body }),
     headers: {
@@ -59,7 +65,7 @@ const signUp = async (body: ReturnType<typeof createSignUp>, cookie = `${I18N.CO
   })
   await request.json()
   vi.mocked(getRequest).mockReturnValue(request)
-  const result = await executeMutation(signUpWithPasswordMutation, body)
+  const result = await executeMutation({ options: signUpWithPasswordMutation, variables: body })
   await flushWaitUntil()
 
   return result
@@ -83,8 +89,10 @@ const aMinuteLater = (): void => {
   vi.useFakeTimers({ now: Date.now() + A_MINUTE_MS, toFake: ["Date"] })
 }
 
-const signInStatus = async (email: string, password: string): Promise<number> => {
-  const response = await auth.handler(postJson(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, { email, password }))
+const signInStatus = async ({ email, password }: { readonly email: string; readonly password: string }): Promise<number> => {
+  const response = await auth.handler(
+    postJson({ body: { email, password }, pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}` }),
+  )
   await flushWaitUntil()
 
   return response.status
@@ -106,7 +114,7 @@ describe("production signup verification delivery", () => {
   it("sends a rendered verification email in the sign-up page's locale in the background, whatever the locale cookie says", async () => {
     const body = createSignUp()
 
-    const result = await signUp(body)
+    const result = await signUp({ body })
 
     expect(result.user).toMatchObject({ email: body.email, emailVerified: false })
     const deliveries = getSentEmails(body.email)
@@ -133,10 +141,10 @@ describe("production signup verification delivery", () => {
     "sends the repeated signup email in the locale of the sign-up page $callbackURL, not the $cookie cookie",
     async ({ callbackURL, cookie, path }) => {
       const body = { ...createSignUp(), callbackURL }
-      const first = await signUp(body, `${I18N.COOKIE_NAME}=${cookie}`)
+      const first = await signUp({ body, cookie: `${I18N.COOKIE_NAME}=${cookie}` })
       aMinuteLater()
 
-      const repeated = await signUp(body, `${I18N.COOKIE_NAME}=${cookie}`)
+      const repeated = await signUp({ body, cookie: `${I18N.COOKIE_NAME}=${cookie}` })
 
       expect(repeated.user.email).toBe(body.email)
       expect(repeated.user.id).not.toBe(first.user.id)
@@ -207,7 +215,7 @@ describe("production signup verification delivery", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
     failNextResendDelivery()
 
-    const first = await signUp(body)
+    const first = await signUp({ body })
 
     expect(getSentEmails(body.email)).toHaveLength(0)
     expect(first.user.emailVerified).toBe(false)
@@ -216,7 +224,7 @@ describe("production signup verification delivery", () => {
     expect(accounts).toHaveLength(1)
     expect(accounts[0]?.emailVerified).toBe(false)
 
-    const repeated = await signUp(body)
+    const repeated = await signUp({ body })
 
     expect(repeated.user.id).not.toBe(first.user.id)
     expect(getSentEmails(body.email)).toHaveLength(1)
@@ -233,11 +241,11 @@ describe("production signup verification delivery", () => {
 describe("repeated sign-up of an existing account", () => {
   it("keeps the generic signup response and tells an already verified account, in the sign-up page's locale, how to sign in", async () => {
     const body = { ...createSignUp(), callbackURL: "/pl-PL/auth/callback?redirect=%2Fpl-PL%2Fapp%2Fsettings" }
-    const first = await signUp(body)
+    const first = await signUp({ body })
     await db.update(user).set({ emailVerified: true }).where(eq(user.id, first.user.id))
     aMinuteLater()
 
-    const repeated = await signUp(body)
+    const repeated = await signUp({ body })
 
     expect(repeated.user).toMatchObject({ email: body.email, emailVerified: false })
     expect(repeated.user.id).not.toBe(first.user.id)
@@ -254,11 +262,17 @@ describe("repeated sign-up of an existing account", () => {
   it("answers an existing verified and an existing unverified email like a new one, and signs none of them in", async () => {
     const verified = createSignUp()
     const unverified = createSignUp()
-    const verifiedAccount = await signUp(verified)
+    const verifiedAccount = await signUp({ body: verified })
     await db.update(user).set({ emailVerified: true }).where(eq(user.id, verifiedAccount.user.id))
-    await signUp(unverified)
+    await signUp({ body: unverified })
     aMinuteLater()
-    const postSignUp = async ({ callbackURL, email, name, password }: ReturnType<typeof createSignUp>, client: number) => {
+    const postSignUp = async ({
+      client,
+      returnType: { callbackURL, email, name, password },
+    }: {
+      readonly client: number
+      readonly returnType: ReturnType<typeof createSignUp>
+    }) => {
       const request = new Request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
         body: JSON.stringify({ callbackURL, email, name, password }),
         headers: { [IP_ADDRESS_HEADER]: `203.0.113.${String(client)}`, "content-type": "application/json", origin: ORIGIN },
@@ -274,7 +288,7 @@ describe("repeated sign-up of an existing account", () => {
 
     const answers = []
     for (const [client, body] of [createSignUp(), verified, unverified].entries()) {
-      answers.push(await postSignUp(body, client + 20))
+      answers.push(await postSignUp({ client: client + 20, returnType: body }))
     }
 
     const shapes = answers.map(({ json, setCookie, status }) => ({
@@ -299,13 +313,13 @@ describe("repeated sign-up of an existing account", () => {
 
   it("tells an already verified account at most three times an hour, however often someone signs up with it", async () => {
     const body = createSignUp()
-    const first = await signUp(body)
+    const first = await signUp({ body })
     await db.update(user).set({ emailVerified: true }).where(eq(user.id, first.user.id))
     const consoleWarn = vi.spyOn(console, "warn").mockImplementation(() => {})
 
     for (let attempt = 0; attempt < 4; attempt++) {
       aMinuteLater()
-      await signUp(body)
+      await signUp({ body })
     }
 
     const notices = getSentEmails(body.email).filter(
@@ -321,7 +335,7 @@ describe("verification email idempotency", () => {
     const domain = "@example.test"
     const body = { ...createSignUp(), email: `${"a".repeat(EMAIL_MAX_LENGTH - domain.length)}${domain}` }
 
-    await signUp(body)
+    await signUp({ body })
 
     const deliveries = getSentEmails(body.email)
     expect(deliveries).toHaveLength(1)
@@ -336,7 +350,7 @@ describe("verification email link", () => {
   it("keeps the sign-up's redirect and locale, and always points at this site's verification page", async () => {
     const body = { ...createSignUp(), callbackURL: "/pl-PL/auth/callback?redirect=%2Fpl-PL%2Fapp%2Fsettings" }
 
-    await signUp(body)
+    await signUp({ body })
 
     expect(getSentEmails(body.email)[0]?.html).toContain(`${ORIGIN}/pl-PL/auth/verify-email?redirect=%2Fpl-PL%2Fapp%2Fsettings&amp;token=`)
   })
@@ -380,11 +394,13 @@ describe("a sign-up for an address whose account is not confirmed", () => {
     await addGitHubAndTwoFactor(earlier.userId)
     aMinuteLater()
 
-    const later = await signUp({ ...createSignUp(), email: earlier.account.email, name: "Later Registrant", password: LATER_PASSWORD })
+    const later = await signUp({
+      body: { ...createSignUp(), email: earlier.account.email, name: "Later Registrant", password: LATER_PASSWORD },
+    })
 
     expect(later.user.id).not.toBe(earlier.userId)
     expect(await auth.api.getSession({ headers: earlier.headers, query: { disableCookieCache: true } })).toBeNull()
-    expect(await signInStatus(earlier.account.email, earlier.account.password)).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(await signInStatus({ email: earlier.account.email, password: earlier.account.password })).toBe(HTTP_STATUS.UNAUTHORIZED)
     expect(await db.select({ providerId: account.providerId }).from(account).where(eq(account.userId, earlier.userId))).toStrictEqual([
       { providerId: AUTH_PROVIDER.CREDENTIAL },
     ])
@@ -404,25 +420,25 @@ describe("a sign-up for an address whose account is not confirmed", () => {
 
   it("refuses the earlier password at once, and the later one waits for the confirmed address", async () => {
     const earlier = createSignUp()
-    await signUp(earlier)
+    await signUp({ body: earlier })
     aMinuteLater()
 
-    await signUp({ ...earlier, password: LATER_PASSWORD })
+    await signUp({ body: { ...earlier, password: LATER_PASSWORD } })
 
-    expect(await signInStatus(earlier.email, earlier.password)).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await signInStatus(earlier.email, LATER_PASSWORD)).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(await signInStatus({ email: earlier.email, password: earlier.password })).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(await signInStatus({ email: earlier.email, password: LATER_PASSWORD })).toBe(HTTP_STATUS.FORBIDDEN)
   })
 
   it("leaves an unconfirmed staff account that an admin created as it is, and still sends its address a link", async () => {
     const staff = createSignUp()
-    const { user: created } = await signUp(staff)
+    const { user: created } = await signUp({ body: staff })
     await db.update(user).set({ role: ROLE_CODES.EDITOR }).where(eq(user.id, created.id))
     aMinuteLater()
 
-    await signUp({ ...staff, name: "Someone Else", password: LATER_PASSWORD })
+    await signUp({ body: { ...staff, name: "Someone Else", password: LATER_PASSWORD } })
 
-    expect(await signInStatus(staff.email, LATER_PASSWORD)).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await signInStatus(staff.email, staff.password)).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(await signInStatus({ email: staff.email, password: LATER_PASSWORD })).toBe(HTTP_STATUS.UNAUTHORIZED)
+    expect(await signInStatus({ email: staff.email, password: staff.password })).toBe(HTTP_STATUS.FORBIDDEN)
     expect(await db.select({ name: user.name, role: user.role }).from(user).where(eq(user.id, created.id))).toStrictEqual([
       { name: staff.name, role: ROLE_CODES.EDITOR },
     ])
@@ -430,11 +446,11 @@ describe("a sign-up for an address whose account is not confirmed", () => {
 
   it("changes nothing when the later password is found in a known data breach", async () => {
     const earlier = createSignUp()
-    await signUp(earlier)
+    await signUp({ body: earlier })
     aMinuteLater()
 
-    await expect(signUp({ ...earlier, password: BREACHED_PASSWORD })).rejects.toThrow(AUTH_ERRORS.PASSWORD_COMPROMISED)
+    await expect(signUp({ body: { ...earlier, password: BREACHED_PASSWORD } })).rejects.toThrow(AUTH_ERRORS.PASSWORD_COMPROMISED)
 
-    expect(await signInStatus(earlier.email, earlier.password)).toBe(HTTP_STATUS.FORBIDDEN)
+    expect(await signInStatus({ email: earlier.email, password: earlier.password })).toBe(HTTP_STATUS.FORBIDDEN)
   })
 })

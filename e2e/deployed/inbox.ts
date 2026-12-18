@@ -32,7 +32,7 @@ const withinRateLimit = async <Reply extends { readonly error: ErrorResponse | n
   return withinRateLimit(request)
 }
 
-const sentEmailId = async (recipient: string, subject: string): Promise<string | undefined> => {
+const sentEmailId = async ({ recipient, subject }: { readonly recipient: string; readonly subject: string }): Promise<string | undefined> => {
   const { data, error } = await withinRateLimit(async () => resend.emails.list({ limit: RECENT_EMAILS }))
 
   if (error) {
@@ -42,12 +42,12 @@ const sentEmailId = async (recipient: string, subject: string): Promise<string |
   return data.data.find((email) => email.subject === subject && email.to.includes(recipient))?.id
 }
 
-export const deliveredEmailHtml = async (recipient: string, subject: string): Promise<string> => {
+export const deliveredEmailHtml = async ({ recipient, subject }: { readonly recipient: string; readonly subject: string }): Promise<string> => {
   await expect
-    .poll(async () => sentEmailId(recipient, subject), { intervals: POLL_INTERVALS_MS, timeout: DELIVERY_TIMEOUT_MS })
+    .poll(async () => sentEmailId({ recipient, subject }), { intervals: POLL_INTERVALS_MS, timeout: DELIVERY_TIMEOUT_MS })
     .toEqual(expect.any(String))
 
-  const id = zod.string().parse(await sentEmailId(recipient, subject))
+  const id = zod.string().parse(await sentEmailId({ recipient, subject }))
   const { data, error } = await withinRateLimit(async () => resend.emails.get(id))
 
   if (error) {
@@ -58,7 +58,7 @@ export const deliveredEmailHtml = async (recipient: string, subject: string): Pr
 }
 
 export const verificationLink = async (recipient: string): Promise<URL> => {
-  const link = VERIFICATION_LINK.exec(await deliveredEmailHtml(recipient, VERIFICATION_SUBJECT))?.groups?.["link"]
+  const link = VERIFICATION_LINK.exec(await deliveredEmailHtml({ recipient, subject: VERIFICATION_SUBJECT }))?.groups?.["link"]
 
   if (link === undefined) {
     throw new Error(`The verification email sent to ${recipient} has no verification link`)

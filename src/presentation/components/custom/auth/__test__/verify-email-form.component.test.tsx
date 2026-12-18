@@ -206,7 +206,7 @@ describe("verify email page, signed out", () => {
     const field = screen.getByRole("textbox", { name: messages.form.email })
     expect(field).toHaveValue("")
     expect(screen.queryByRole("button", { name: messages.form.useDifferentEmail })).not.toBeInTheDocument()
-    await fill(user, field, NEW_EMAIL)
+    await fill({ field, text: NEW_EMAIL, user })
     await user.click(await resendButton(messages.pending.send))
 
     await waitFor(() => {
@@ -217,10 +217,10 @@ describe("verify email page, signed out", () => {
   it("asks a visitor without an address for one and refuses an invalid one", async () => {
     const { user } = await renderVerifyEmail()
 
-    expect(await screen.findByText(matchableText(messages.pending.askEmail, { hours: 1 }))).toBeVisible()
+    expect(await screen.findByText(matchableText({ message: messages.pending.askEmail, values: { hours: 1 } }))).toBeVisible()
     await user.click(await resendButton(messages.pending.send))
     expect(await screen.findByRole("alert")).toHaveTextContent(authValidationsMessages.emailInvalid)
-    await fill(user, screen.getByRole("textbox", { name: messages.form.email }), "not-an-address")
+    await fill({ field: screen.getByRole("textbox", { name: messages.form.email }), text: "not-an-address", user })
     await user.click(await resendButton(messages.pending.send))
 
     expect(resendMock).not.toHaveBeenCalled()
@@ -288,7 +288,7 @@ describe("verify email page, signed in", () => {
 
     await user.click(await screen.findByRole("button", { name: messages.form.useDifferentEmail }))
     sessionRequest.mockResolvedValue(unverifiedSession(NEW_EMAIL))
-    await fill(user, screen.getByRole("textbox", { name: changeEmailMessages.label }), NEW_EMAIL)
+    await fill({ field: screen.getByRole("textbox", { name: changeEmailMessages.label }), text: NEW_EMAIL, user })
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
 
     await waitFor(() => {

@@ -47,10 +47,15 @@ export const splitPost = (source: string): { readonly body: string; readonly fro
 
 const isEmpty = (value: FrontmatterValue): boolean => value === undefined || value === "" || (Array.isArray(value) && value.length === 0)
 
-export const writeFrontmatter = (
-  frontmatter: string,
-  { fields, quoted }: { readonly fields: Readonly<Record<string, FrontmatterValue>>; readonly quoted: readonly string[] },
-): string => {
+export const writeFrontmatter = ({
+  fields,
+  frontmatter,
+  quoted,
+}: {
+  readonly fields: Readonly<Record<string, FrontmatterValue>>
+  readonly frontmatter: string
+  readonly quoted: readonly string[]
+}): string => {
   const parsed = parseDocument(frontmatter)
   if (frontmatter.length > 0 && !isMap(parsed.contents)) {
     return frontmatter

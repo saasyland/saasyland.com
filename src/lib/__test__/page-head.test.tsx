@@ -15,7 +15,15 @@ import { ROUTES } from "~/src/routes"
 
 const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/conventions/files-and-naming`
 
-const renderDocument = (head: ReturnType<typeof buildPageHead>, locale: SupportedLocale, body = ""): string => {
+const renderDocument = ({
+  body = "",
+  head,
+  locale,
+}: {
+  readonly body?: string
+  readonly head: ReturnType<typeof buildPageHead>
+  readonly locale: SupportedLocale
+}): string => {
   const markup = renderToStaticMarkup(
     <html lang={locale}>
       <head>
@@ -42,7 +50,7 @@ describe("readPageHead", () => {
   it("reads back the social and search metadata buildPageHead renders", () => {
     const head = buildPageHead({ locale: "ja-JP", pathname: DOCS_PAGE, section: "規約", title: "ファイルと命名", type: "article" })
 
-    const { alternates, ...page } = readPageHead(renderDocument(head, "ja-JP"))
+    const { alternates, ...page } = readPageHead(renderDocument({ head, locale: "ja-JP" }))
 
     expect(alternates).toContainEqual({ href: `${APP_URL}/ja-JP${DOCS_PAGE}`, hreflang: "ja-JP" })
     expect(alternates).toContainEqual({ href: `${APP_URL}${DOCS_PAGE}`, hreflang: "x-default" })
@@ -69,7 +77,7 @@ describe("readPageHead", () => {
       type: "article",
     })
 
-    expect(readPageHead(renderDocument(head, "en-US")).modified).toBe("2026-11-17T00:00:00.000Z")
+    expect(readPageHead(renderDocument({ head, locale: "en-US" })).modified).toBe("2026-11-17T00:00:00.000Z")
   })
 
   it("reads back an article's author, dates, description and every tag", () => {
@@ -82,7 +90,7 @@ describe("readPageHead", () => {
       type: "article",
     })
     const tags = '<meta property="article:tag" content="Testing"/><meta property="article:tag" content="Tooling"/>'
-    const document = renderDocument(head, "en-US").replace("</head>", `${tags}</head>`)
+    const document = renderDocument({ head, locale: "en-US" }).replace("</head>", `${tags}</head>`)
 
     expect(readPageHead(document)).toMatchObject({
       author: "Ada Lovelace",
@@ -96,7 +104,7 @@ describe("readPageHead", () => {
   it("decodes the characters React escapes in attribute values and in the document title", () => {
     const title = `Tom & Jerry's "quoted" <tags>`
 
-    const document = renderDocument(buildPageHead({ pathname: ROUTES.BLOG.INDEX, title }), "en-US")
+    const document = renderDocument({ head: buildPageHead({ pathname: ROUTES.BLOG.INDEX, title }), locale: "en-US" })
 
     expect(readPageHead(document)).toMatchObject({ documentTitle: buildTitle({ locale: "en-US", title }), title })
   })
@@ -105,12 +113,12 @@ describe("readPageHead", () => {
     const head = buildPageHead({ pathname: ROUTES.HOME, title: "Home" })
     const noindex = { ...head, meta: [...head.meta, { content: ROBOTS.NOINDEX, name: "robots" }] }
 
-    expect(readPageHead(renderDocument(noindex, "en-US"))).toMatchObject({ robots: ROBOTS.NOINDEX, section: undefined })
+    expect(readPageHead(renderDocument({ head: noindex, locale: "en-US" }))).toMatchObject({ robots: ROBOTS.NOINDEX, section: undefined })
   })
 
   it("reads only the document head", () => {
     const head = buildPageHead({ pathname: ROUTES.HOME, title: "Home" })
-    const document = renderDocument(head, "en-US", '<meta property="og:title" content="Body"/>')
+    const document = renderDocument({ body: '<meta property="og:title" content="Body"/>', head, locale: "en-US" })
 
     expect(readPageHead(document).title).toBe("Home")
   })
@@ -118,8 +126,10 @@ describe("readPageHead", () => {
   it("refuses a page without a document language or social image", () => {
     const head = buildPageHead({ pathname: ROUTES.HOME, title: "Home" })
 
-    expect(() => readPageHead(renderDocument(head, "en-US").replace(' lang="en-US"', ""))).toThrow(zod.ZodError)
-    expect(() => readPageHead(renderDocument(head, "en-US").replace('property="og:image"', 'property="og:picture"'))).toThrow(zod.ZodError)
-    expect(() => readPageHead(renderDocument(head, "en-US").replace('rel="canonical"', 'rel="bookmark"'))).toThrow(zod.ZodError)
+    expect(() => readPageHead(renderDocument({ head, locale: "en-US" }).replace(' lang="en-US"', ""))).toThrow(zod.ZodError)
+    expect(() => readPageHead(renderDocument({ head, locale: "en-US" }).replace('property="og:image"', 'property="og:picture"'))).toThrow(
+      zod.ZodError,
+    )
+    expect(() => readPageHead(renderDocument({ head, locale: "en-US" }).replace('rel="canonical"', 'rel="bookmark"'))).toThrow(zod.ZodError)
   })
 })

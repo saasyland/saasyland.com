@@ -22,15 +22,26 @@ const buyFrom = (userId: string): void => {
   seedPolarCustomer(userId)
 }
 
-const confirmFromCurrentAddress = async (headers: Headers, currentEmail: string, newEmail: string): Promise<void> => {
+const confirmFromCurrentAddress = async ({
+  currentEmail,
+  headers,
+  newEmail,
+}: {
+  readonly currentEmail: string
+  readonly headers: Headers
+  readonly newEmail: string
+}): Promise<void> => {
   await auth.api.changeEmail({ body: { newEmail }, headers })
   await flushWaitUntil()
-  await auth.api.verifyEmail({ headers, query: { token: emailToken(currentEmail, ROUTES.API.AUTH.VERIFY_EMAIL) } })
+  await auth.api.verifyEmail({ headers, query: { token: emailToken({ path: ROUTES.API.AUTH.VERIFY_EMAIL, recipient: currentEmail }) } })
   await flushWaitUntil()
 }
 
 const verifyNewAddress = async (newEmail: string): Promise<void> => {
-  await auth.api.verifyEmail({ headers: browserHeaders(), query: { token: emailToken(newEmail, ROUTES.AUTH.VERIFY_EMAIL) } })
+  await auth.api.verifyEmail({
+    headers: browserHeaders(),
+    query: { token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: newEmail }) },
+  })
   await flushWaitUntil()
 }
 
@@ -41,7 +52,7 @@ describe("email change sent to Polar", () => {
     buyFrom(userId)
     const previous = polarCustomerOf(userId)?.email
 
-    await confirmFromCurrentAddress(headers, account.email, newEmail)
+    await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail })
 
     expect(polarCustomerOf(userId)?.email).toBe(previous)
 
@@ -66,7 +77,7 @@ describe("email change sent to Polar", () => {
     const { email: newEmail } = createTestAccount()
     const failure = vi.spyOn(console, "error")
 
-    await confirmFromCurrentAddress(headers, account.email, newEmail)
+    await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail })
     await verifyNewAddress(newEmail)
 
     await expect(findUser(newEmail)).resolves.toMatchObject({ id: userId })
@@ -82,7 +93,7 @@ describe("email change sent to Polar", () => {
     revokePolarScope(POLAR_SCOPE.CUSTOMERS_WRITE)
     const failure = vi.spyOn(console, "error").mockReturnValue()
 
-    await confirmFromCurrentAddress(headers, account.email, newEmail)
+    await confirmFromCurrentAddress({ currentEmail: account.email, headers, newEmail })
     await verifyNewAddress(newEmail)
 
     await expect(findUser(newEmail)).resolves.toMatchObject({ id: userId })

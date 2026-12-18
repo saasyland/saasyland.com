@@ -29,7 +29,7 @@ const root = document.documentElement
 const visit = ({ locale = I18N.DEFAULT_LOCALE, path }: { locale?: SupportedLocale; path: string }) => {
   page.locale = locale
   root.setAttribute(LOCALE_SUGGESTION_ATTRIBUTE, GERMAN)
-  renderWithRouter(<LocaleSuggestion />, { router: createTestRouter(path) })
+  renderWithRouter({ router: createTestRouter({ path }), ui: <LocaleSuggestion /> })
 
   return userEvent.setup({ delay: null })
 }

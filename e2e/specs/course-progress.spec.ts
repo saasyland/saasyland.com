@@ -20,21 +20,21 @@ const ONE_LESSON_COMPLETED = /^1\sof \d+\slessons completed$/u
 
 const lessonPath = (slug: string): string => `${ROUTES.COURSES}/${TEST_COURSE.slug}/${slug}`
 
-const openLesson = async (appPage: BasePage, page: Page, slug: string): Promise<void> => {
+const openLesson = async ({ appPage, page, slug }: { readonly appPage: BasePage; readonly page: Page; readonly slug: string }): Promise<void> => {
   await page.goto(lessonPath(slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
 }
 
 const mediaTime = async (page: Page): Promise<number> => page.locator("video").evaluate((video: HTMLVideoElement) => video.currentTime)
 
-const isProgressSave = (request: Request, lessonId: string): boolean =>
+const isProgressSave = ({ lessonId, request }: { readonly lessonId: string; readonly request: Request }): boolean =>
   request.method() === "POST" && new URL(request.url()).pathname.startsWith(SERVER_FUNCTION_PATH) && (request.postData() ?? "").includes(lessonId)
 
-const trackSaves = (page: Page, lessonId: string): (() => boolean) => {
+const trackSaves = ({ lessonId, page }: { readonly lessonId: string; readonly page: Page }): (() => boolean) => {
   const pending = new Set<Request>()
   let started = 0
   page.on("request", (sent) => {
-    if (isProgressSave(sent, lessonId)) {
+    if (isProgressSave({ request: sent, lessonId })) {
       started += 1
       pending.add(sent)
     }
@@ -72,8 +72,8 @@ const dropSessionChecks = async (page: Page): Promise<SessionChecks> => {
   }
 }
 
-const markLessonComplete = async (appPage: BasePage, page: Page): Promise<void> => {
-  await openLesson(appPage, page, account.slug)
+const markLessonComplete = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
+  await openLesson({ appPage, page, slug: account.slug })
   const markComplete = page.getByRole("button", { name: "Mark as complete" })
   await appPage.waitForHydration(markComplete)
   await markComplete.click()
@@ -82,7 +82,7 @@ const markLessonComplete = async (appPage: BasePage, page: Page): Promise<void> 
   await expect(page.getByText(ONE_LESSON_COMPLETED)).toBeVisible()
 }
 
-const signInWithForm = async (authPage: AuthPage, page: Page, email: string): Promise<void> => {
+const signInWithForm = async ({ authPage, email, page }: { readonly authPage: AuthPage; readonly email: string; readonly page: Page }): Promise<void> => {
   await authPage.emailField().fill(email)
   await authPage.passwordField().fill(SIGN_UP_PASSWORD)
   await authPage.signInSubmitButton().click()
@@ -90,7 +90,7 @@ const signInWithForm = async (authPage: AuthPage, page: Page, email: string): Pr
   await authPage.waitForAppReady()
 }
 
-const setPlaying = async (page: Page, playing: boolean): Promise<void> => {
+const setPlaying = async ({ page, playing }: { readonly page: Page; readonly playing: boolean }): Promise<void> => {
   await expect(async () => {
     await page.locator("video").evaluate(async (video: HTMLVideoElement, play: boolean) => {
       video.muted = true
@@ -111,16 +111,16 @@ test.describe("lesson progress", () => {
     request,
   }) => {
     await signUpAndVerify({ authPage, page, request })
-    await openLesson(appPage, page, account.slug)
+    await openLesson({ appPage, page, slug: account.slug })
     const markComplete = page.getByRole("button", { name: "Mark as complete" })
     await appPage.waitForHydration(markComplete)
-    const saved = trackSaves(page, account.id)
+    const saved = trackSaves({ page, lessonId: account.id })
     await markComplete.click()
     await expect.poll(saved).toBe(true)
 
     const completed = page.getByRole("paragraph").filter({ hasText: /^Completed$/u })
     await expect(async () => {
-      await openLesson(appPage, page, account.slug)
+      await openLesson({ appPage, page, slug: account.slug })
       await expect(completed).toBeVisible({ timeout: MILLISECONDS_PER_SECOND })
     }).toPass()
     await expect(markComplete).toHaveCount(0)
@@ -140,7 +140,7 @@ test.describe("lesson progress", () => {
     await signUpAndVerify({ authPage, page, request })
     const sessionChecks = await dropSessionChecks(page)
     const dropped = page.waitForEvent("requestfailed", (failed) => failed.url().includes(sessionChecks.path))
-    await openLesson(appPage, page, account.slug)
+    await openLesson({ appPage, page, slug: account.slug })
     const markComplete = page.getByRole("button", { name: "Mark as complete" })
     await appPage.waitForHydration(markComplete)
     await dropped
@@ -168,7 +168,7 @@ test.describe("lesson progress", () => {
     const other = await signUpAndVerify({ authPage, page, request })
     await page.context().clearCookies()
     await signUpAndVerify({ authPage, page, request })
-    await markLessonComplete(appPage, page)
+    await markLessonComplete({ appPage, page })
 
     await headerAccount(page).click()
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
@@ -176,7 +176,7 @@ test.describe("lesson progress", () => {
     await page.getByRole("button", { name: "Sign out", exact: true }).click()
     await expect(page).toHaveURL(ROUTES.AUTH.SIGN_IN)
     await authPage.waitForAppReady()
-    await signInWithForm(authPage, page, other.email)
+    await signInWithForm({ authPage, page, email: other.email })
 
     await page.getByRole("navigation", { name: "App navigation", exact: true }).getByRole("link", { name: "Courses", exact: true }).click()
     await expect(page).toHaveURL(ROUTES.COURSES)
@@ -195,17 +195,17 @@ test.describe("lesson progress", () => {
   test("the position where a signed-in learner pauses is saved, and the lesson resumes there", async ({ appPage, authPage, page, request }) => {
     const [moment] = preview.keyMoments
     await signUpAndVerify({ authPage, page, request })
-    await openLesson(appPage, page, preview.slug)
+    await openLesson({ appPage, page, slug: preview.slug })
     await expect.poll(async () => page.locator("video").evaluate((video: HTMLVideoElement) => video.readyState)).toBeGreaterThan(0)
     await page.getByRole("region", { name: "Key moments" }).getByRole("button", { name: `0:01 ${moment.label["en-US"]}` }).click()
     await expect.poll(async () => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
 
-    await setPlaying(page, true)
-    const saved = trackSaves(page, preview.id)
-    await setPlaying(page, false)
+    await setPlaying({ page, playing: true })
+    const saved = trackSaves({ page, lessonId: preview.id })
+    await setPlaying({ page, playing: false })
     await expect.poll(saved).toBe(true)
 
-    await openLesson(appPage, page, preview.slug)
+    await openLesson({ appPage, page, slug: preview.slug })
     await expect.poll(async () => mediaTime(page)).toBeGreaterThanOrEqual(moment.seconds)
     expect(await mediaTime(page)).toBeLessThan(TEST_VIDEO.durationMs / MILLISECONDS_PER_SECOND)
   })

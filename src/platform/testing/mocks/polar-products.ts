@@ -53,10 +53,10 @@ export const resetPolarProducts = (): void => {
 
 export const findPolarProduct = (productId: string): PolarProduct | undefined => products.get(productId)
 
-export const polarProductOf = (productId: string): PolarProduct => found(products.get(productId), "product", productId)
+export const polarProductOf = (productId: string): PolarProduct => found({ id: productId, kind: "product", value: products.get(productId) })
 
 export const polarLicenseKeyBenefitOf = (productId: string): PolarLicenseKeyBenefit =>
-  found(licenseKeyBenefits.get(productId), "licence-key benefit of product", productId)
+  found({ id: productId, kind: "licence-key benefit of product", value: licenseKeyBenefits.get(productId) })
 
 export const adHocPriceSchema = zod.strictObject({
   amount_type: zod.literal("fixed"),
@@ -91,13 +91,13 @@ const productUpdateSchema = zod.strictObject({
 const withBenefit = (product: PolarProduct): models.Product => {
   const benefit = licenseKeyBenefits.get(product.id)
 
-  return polarProduct(env.POLAR_ORGANIZATION_ID, product, benefit === undefined ? [] : [benefit])
+  return polarProduct({ benefits: benefit === undefined ? [] : [benefit], organizationId: env.POLAR_ORGANIZATION_ID, product })
 }
 
 const listProducts = (request: Request) => {
   const query = productsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
   if (!query.success) {
-    return invalid("query", zod.prettifyError(query.error))
+    return invalid({ issues: zod.prettifyError(query.error), location: "query" })
   }
 
   const { is_archived: archived, limit, page } = query.data
@@ -106,18 +106,22 @@ const listProducts = (request: Request) => {
     .toSorted((first, second) => first.name.localeCompare(second.name))
     .map((product) => withBenefit(product))
 
-  return respond(HTTP_STATUS.OK, {
-    items: items.slice((page - 1) * limit, page * limit),
-    pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
-  } satisfies models.ListResourceProduct)
+  return respond({
+    body: {
+      items: items.slice((page - 1) * limit, page * limit),
+      pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
+    } satisfies models.ListResourceProduct,
+    status: HTTP_STATUS.OK,
+  })
 }
 
-const productReply = (status: number, product: PolarProduct): Reply => respond(status, withBenefit(product))
+const productReply = ({ product, status }: { readonly product: PolarProduct; readonly status: number }): Reply =>
+  respond({ body: withBenefit(product), status })
 
 const createProduct = async (request: Request) => {
   const body = productCreateSchema.safeParse(await request.json())
   if (!body.success) {
-    return invalid("body", zod.prettifyError(body.error))
+    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
   }
 
   const { description, name, prices, visibility } = body.data
@@ -132,7 +136,7 @@ const createProduct = async (request: Request) => {
   }
   products.set(product.id, product)
 
-  return productReply(HTTP_STATUS.CREATED, product)
+  return productReply({ product, status: HTTP_STATUS.CREATED })
 }
 
 const updateProduct = async (request: Request, match: URLPatternResult) => {
@@ -140,7 +144,7 @@ const updateProduct = async (request: Request, match: URLPatternResult) => {
 
   const body = productUpdateSchema.safeParse(await request.json())
   if (!body.success) {
-    return invalid("body", zod.prettifyError(body.error))
+    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
   }
 
   const product = products.get(productId)
@@ -158,7 +162,7 @@ const updateProduct = async (request: Request, match: URLPatternResult) => {
   }
   products.set(productId, updated)
 
-  return productReply(HTTP_STATUS.OK, updated)
+  return productReply({ product: updated, status: HTTP_STATUS.OK })
 }
 
 export const POLAR_PRODUCT_ENDPOINTS: readonly Endpoint[] = [

@@ -49,18 +49,32 @@ export const curriculumRows = (chapters: readonly Chapter[]): CurriculumRow[] =>
     })),
   ])
 
-const gapOf = (rows: readonly CurriculumRow[], { dropPosition, id }: CurriculumDrop): number => {
+const gapOf = ({
+  curriculumDrop: { dropPosition, id },
+  rows,
+}: {
+  readonly curriculumDrop: CurriculumDrop
+  readonly rows: readonly CurriculumRow[]
+}): number => {
   const index = rows.findIndex((row) => row.id === id)
 
   return dropPosition === DROP_POSITION.BEFORE ? index : index + 1
 }
 
-export const canDropInCurriculum = (rows: readonly CurriculumRow[], kind: RowKind, target: DropTarget): boolean => {
+export const canDropInCurriculum = ({
+  kind,
+  rows,
+  target,
+}: {
+  readonly kind: RowKind
+  readonly rows: readonly CurriculumRow[]
+  readonly target: DropTarget
+}): boolean => {
   if (target.type !== "item" || target.dropPosition === DROP_POSITION.ON) {
     return false
   }
 
-  const gap = gapOf(rows, { dropPosition: target.dropPosition, id: String(target.key) })
+  const gap = gapOf({ curriculumDrop: { dropPosition: target.dropPosition, id: String(target.key) }, rows })
   if (kind === CURRICULUM_ROW.LESSON) {
     return gap > 0
   }
@@ -90,7 +104,7 @@ const regroup = (rows: readonly CurriculumRow[]): Chapter[] => {
   })
 }
 
-const blockOf = (rows: readonly CurriculumRow[], id: string): CurriculumRow[] => {
+const blockOf = ({ id, rows }: { readonly id: string; readonly rows: readonly CurriculumRow[] }): CurriculumRow[] => {
   const start = rows.findIndex((row) => row.id === id)
 
   const moved = rows[start]
@@ -103,13 +117,18 @@ const blockOf = (rows: readonly CurriculumRow[], id: string): CurriculumRow[] =>
   return rows.slice(start, next === NOT_FOUND ? rows.length : next)
 }
 
-export const moveInCurriculum = (
-  chapters: readonly Chapter[],
-  { drop, moved }: { readonly drop: CurriculumDrop; readonly moved: string },
-) => {
+export const moveInCurriculum = ({
+  chapters,
+  drop,
+  moved,
+}: {
+  readonly chapters: readonly Chapter[]
+  readonly drop: CurriculumDrop
+  readonly moved: string
+}) => {
   const rows = curriculumRows(chapters)
-  const block = blockOf(rows, moved)
-  const gap = gapOf(rows, drop)
+  const block = blockOf({ id: moved, rows })
+  const gap = gapOf({ curriculumDrop: drop, rows })
   const before = rows.slice(0, gap).filter((row) => !block.includes(row))
   const after = rows.slice(gap).filter((row) => !block.includes(row))
 
@@ -119,5 +138,10 @@ export const moveInCurriculum = (
 export const curriculumOrder = (chapters: readonly Chapter[]) =>
   chapters.map((chapter) => ({ chapterId: chapter.id, lessonIds: chapter.lessons.map((lesson) => lesson.id) }))
 
-export const curriculumOrdersMatch = (first: readonly Chapter[], second: readonly Chapter[]): boolean =>
-  JSON.stringify(curriculumOrder(first)) === JSON.stringify(curriculumOrder(second))
+export const curriculumOrdersMatch = ({
+  first,
+  second,
+}: {
+  readonly first: readonly Chapter[]
+  readonly second: readonly Chapter[]
+}): boolean => JSON.stringify(curriculumOrder(first)) === JSON.stringify(curriculumOrder(second))

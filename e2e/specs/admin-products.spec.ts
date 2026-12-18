@@ -15,17 +15,17 @@ const [admin] = TEST_ACCOUNTS
 const { headers, statusLabels } = productsMessages.table
 const { actions, archive, form } = productsMessages
 
-const named = (message: string, product: string): string => message.replace("{product}", product)
+const named = ({ message, product }: { readonly message: string; readonly product: string }): string => message.replace("{product}", product)
 
 const openProducts = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<Locator> => {
   await authPage.signIn(admin.email)
   await expect(page).toHaveURL(/\/admin\/?$/u)
   await page.goto(ROUTES.ADMIN.PRODUCTS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
-  return gridOf(page, productsMessages.title)
+  return gridOf({ page, label: productsMessages.title })
 }
 
-const rowOf = (grid: Locator, name: string): Locator => grid.locator("tbody tr").filter({ hasText: name })
+const rowOf = ({ grid, name }: { readonly grid: Locator; readonly name: string }): Locator => grid.locator("tbody tr").filter({ hasText: name })
 
 test("the product list shows the Polar catalogue with each product's prices, licence key and status, and its sales and what buyers paid from the copies of the orders", async ({
   appPage,
@@ -35,7 +35,7 @@ test("the product list shows the Polar catalogue with each product's prices, lic
   const grid = await openProducts({ appPage, authPage, page })
   const { ARCHIVE, KIT, PLAN } = TEST_CATALOGUE
 
-  const kit = rowOf(grid, KIT.name)
+  const kit = rowOf({ grid, name: KIT.name })
   await expect(kit).toContainText(KIT.description)
   await expect(kit).toContainText(TEST_CATALOGUE_SHOWN.KIT.price)
   await expect(kit).toContainText(TEST_CATALOGUE_SHOWN.KIT.licenseKey)
@@ -47,14 +47,14 @@ test("the product list shows the Polar catalogue with each product's prices, lic
     new RegExp(`/dashboard/${POLAR_ORGANIZATION_SLUG}/products/${KIT.id}$`, "u"),
   )
 
-  const plan = rowOf(grid, PLAN.name)
+  const plan = rowOf({ grid, name: PLAN.name })
   await expect(plan).toContainText(TEST_CATALOGUE_SHOWN.PLAN.price)
   await expect(plan).toContainText(productsMessages.table.unlimitedMachines)
   await expect(plan).toContainText(statusLabels.private)
   await expect(plan.locator("td").nth(5)).toHaveText(TEST_CATALOGUE_SHOWN.PLAN.sales)
   await expect(plan).toContainText(TEST_CATALOGUE_SHOWN.PLAN.revenue)
 
-  const archive = rowOf(grid, ARCHIVE.name)
+  const archive = rowOf({ grid, name: ARCHIVE.name })
   await expect(archive).toContainText(TEST_CATALOGUE_SHOWN.ARCHIVE.price)
   await expect(archive).toContainText(productsMessages.table.noLicenseKey)
   await expect(archive).toContainText(statusLabels.archived)
@@ -73,23 +73,23 @@ test("the admin searches the products, filters them by status, sorts them by sal
 
   await page.getByRole("searchbox", { name: productsMessages.table.search }).fill(TEST_CATALOGUE_SEARCH)
   await expect(rows).toHaveCount(Object.keys(TEST_CATALOGUE).length)
-  await filterByOption(grid, headers.status, statusLabels.archived)
+  await filterByOption({ grid, column: headers.status, option: statusLabels.archived })
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(ARCHIVE.name)
-  await removeFilter(grid, headers.status)
+  await removeFilter({ grid, column: headers.status })
   await expect(rows).toHaveCount(Object.keys(TEST_CATALOGUE).length)
 
   const salesHeader = grid.getByRole("columnheader", { name: new RegExp(`^${headers.sales}`, "u") })
-  await sortBy(grid, headers.sales)
+  await sortBy({ grid, column: headers.sales })
   await expect(salesHeader).toHaveAttribute("aria-sort", "descending")
   await expect(rows.first()).toContainText(KIT.name)
-  await sortBy(grid, headers.sales)
+  await sortBy({ grid, column: headers.sales })
   await expect(salesHeader).toHaveAttribute("aria-sort", "ascending")
   await expect(rows.first()).toContainText(ARCHIVE.name)
   await expect(rows.nth(1)).toContainText(PLAN.name)
 
   const headerNames = grid.getByRole("columnheader")
-  await hideColumn(grid, headers.licenseKeys)
+  await hideColumn({ grid, column: headers.licenseKeys })
   const arranged = ["", headers.product, headers.prices, headers.status, headers.sales, headers.revenue, headers.polar, gridMessages.actions.header]
   await expect(headerNames).toHaveText(arranged)
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -125,13 +125,13 @@ test("the admin creates a product in Polar, edits its name, description and stat
   await creator.getByLabel(form.price).fill("19.50")
   await creator.getByRole("button", { exact: true, name: form.create }).click()
   await expect(creator).toBeHidden()
-  const created = rowOf(grid, name)
+  const created = rowOf({ grid, name })
   await expect(created).toContainText("Lifetime access to one course")
   await expect(created).toContainText("$19.50")
   await expect(created).toContainText(statusLabels.public)
 
-  await chooseRowAction(created, named(actions.menu, name), actions.edit)
-  const editor = page.getByRole("dialog", { name: named(form.editTitle, name) })
+  await chooseRowAction({ row: created, menu: named({ message: actions.menu, product: name }), item: actions.edit })
+  const editor = page.getByRole("dialog", { name: named({ message: form.editTitle, product: name }) })
   await expect(editor.getByLabel(form.price)).toHaveCount(0)
   await editor.getByLabel(form.name).fill(renamed)
   await editor.getByLabel(form.description).fill("Lifetime access to one course and its updates")
@@ -139,20 +139,20 @@ test("the admin creates a product in Polar, edits its name, description and stat
   await page.getByRole("option", { exact: true, name: statusLabels.private }).click()
   await editor.getByRole("button", { exact: true, name: form.save }).click()
   await expect(editor).toBeHidden()
-  const edited = rowOf(grid, renamed)
+  const edited = rowOf({ grid, name: renamed })
   await expect(edited).toContainText("Lifetime access to one course and its updates")
   await expect(edited).toContainText(statusLabels.private)
 
-  await chooseRowAction(edited, named(actions.menu, renamed), actions.archive)
+  await chooseRowAction({ row: edited, menu: named({ message: actions.menu, product: renamed }), item: actions.archive })
   await page
-    .getByRole("alertdialog", { name: named(archive.archive.title, renamed) })
+    .getByRole("alertdialog", { name: named({ message: archive.archive.title, product: renamed }) })
     .getByRole("button", { exact: true, name: archive.archive.confirm })
     .click()
   await expect(edited).toContainText(statusLabels.archived)
 
-  await chooseRowAction(edited, named(actions.menu, renamed), actions.restore)
+  await chooseRowAction({ row: edited, menu: named({ message: actions.menu, product: renamed }), item: actions.restore })
   await page
-    .getByRole("alertdialog", { name: named(archive.restore.title, renamed) })
+    .getByRole("alertdialog", { name: named({ message: archive.restore.title, product: renamed }) })
     .getByRole("button", { exact: true, name: archive.restore.confirm })
     .click()
   await expect(edited).toContainText(statusLabels.private)

@@ -12,7 +12,7 @@ import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.c
 const IMPORT_RATE_LIMIT = { max: COURSE_IMPORTS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
 
 export const importCourses = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("import-courses", IMPORT_RATE_LIMIT), authorized({ course: ["create", "update", "delete"] })])
+  .middleware([withRateLimit({ ...IMPORT_RATE_LIMIT, kind: "import-courses" }), authorized({ course: ["create", "update", "delete"] })])
   .validator((input: Course["importCourses"]) => courseZodSchemas.importCourses.parse(input))
   .handler(async ({ data: { document, dryRun, removeMissing } }) => {
     const read = readCourseDocument(document)

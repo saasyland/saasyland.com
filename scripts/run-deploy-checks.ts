@@ -10,12 +10,17 @@ const VERIFY_SCRIPT_INFIX = ":verify:"
 
 const packageSchema = zod.object({ scripts: zod.record(zod.string(), zod.string()) })
 
-export const deployChecks = (scripts: Readonly<Record<string, string>>, environment: string): string[] =>
-  Object.keys(scripts).filter((script) => script.endsWith(`${VERIFY_SCRIPT_INFIX}${environment}`))
+export const deployChecks = ({
+  environment,
+  scripts,
+}: {
+  readonly environment: string
+  readonly scripts: Readonly<Record<string, string>>
+}): string[] => Object.keys(scripts).filter((script) => script.endsWith(`${VERIFY_SCRIPT_INFIX}${environment}`))
 
 const firstFailure = (checks: readonly string[]): number => {
   for (const check of checks) {
-    const { status } = runCommand(process.execPath, ["run", check])
+    const { status } = runCommand({ args: ["run", check], command: process.execPath })
 
     if (status !== 0) {
       return status
@@ -34,7 +39,7 @@ if (import.meta.main) {
 
   const { scripts } = packageSchema.parse(JSON.parse(readFileSync("package.json", "utf8")))
 
-  const status = firstFailure(deployChecks(scripts, environment))
+  const status = firstFailure(deployChecks({ environment, scripts }))
 
   if (status === 0) {
     process.stdout.write(`Ran every <name>${VERIFY_SCRIPT_INFIX}${environment} script in package.json.\n`)

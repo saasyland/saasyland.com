@@ -28,7 +28,13 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
 
-const renderSignIn = async (search: string, title = pagesAuthSignInMessages.form.title) => {
+const renderSignIn = async ({
+  search,
+  title = pagesAuthSignInMessages.form.title,
+}: {
+  readonly search: string
+  readonly title?: string
+}) => {
   Reflect.deleteProperty(RootRoute.options, "shellComponent")
   Object.assign(AuthRoute.options, { getParentRoute: () => RootRoute, id: ROUTES.AUTH.BASE, path: ROUTES.AUTH.BASE })
   Object.assign(SignInRoute.options, { getParentRoute: () => AuthRoute, id: SIGN_IN_SEGMENT, path: SIGN_IN_SEGMENT })
@@ -74,34 +80,34 @@ describe("sign-in redirect errors", () => {
     ["BANNED_USER", authErrorsMessages.accountSuspended],
     ["account_not_linked", authErrorsMessages.accountNotLinked],
   ])("announces %s as translated copy", async (error, message) => {
-    await renderSignIn(`?error=${error}`)
+    await renderSignIn({ search: `?error=${error}` })
 
     expect(screen.getByRole("alert")).toHaveTextContent(message)
   })
 
   it("maps an API code forwarded by the OAuth callback and ignores the provider description", async () => {
-    await renderSignIn("?error=BANNED_USER&error_description=Call%20%2B1%20555%200100")
+    await renderSignIn({ search: "?error=BANNED_USER&error_description=Call%20%2B1%20555%200100" })
 
     expect(screen.getByRole("alert")).toHaveTextContent(authErrorsMessages.accountSuspended)
     expect(screen.queryByText(/555 0100/u)).not.toBeInTheDocument()
   })
 
   it("never echoes an unrecognised code from the URL", async () => {
-    await renderSignIn("?error=Your%20account%20is%20locked.%20Call%20%2B1%20555%200100")
+    await renderSignIn({ search: "?error=Your%20account%20is%20locked.%20Call%20%2B1%20555%200100" })
 
     expect(screen.getByRole("alert")).toHaveTextContent(authErrorsMessages.unknownError)
     expect(screen.queryByText(/555 0100/u)).not.toBeInTheDocument()
   })
 
   it.each(["", "?error="])("shows no alert without a redirect error: %j", async (search) => {
-    await renderSignIn(search)
+    await renderSignIn({ search })
 
     expect(screen.queryByRole("alert")).not.toBeInTheDocument()
   })
 
   it("uses the visitor's locale", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000/pl-PL${ROUTES.AUTH.SIGN_IN}`))
-    await renderSignIn("?error=access_denied", plPagesAuthSignInMessages.form.title)
+    await renderSignIn({ search: "?error=access_denied", title: plPagesAuthSignInMessages.form.title })
 
     expect(screen.getByRole("alert")).toHaveTextContent(plAuthErrorsMessages.signInCancelled)
   })
@@ -111,7 +117,7 @@ describe("sign-in redirect errors", () => {
     { expected: {}, search: "?error=%5B%22access_denied%22%5D" },
     { expected: {}, search: "" },
   ])("keeps only a string error from the URL and leaves other params alone: $search", async ({ expected, search }) => {
-    const router = await renderSignIn(search)
+    const router = await renderSignIn({ search })
 
     expect(router.state.matches.at(-1)?.search).toStrictEqual(expected)
   })

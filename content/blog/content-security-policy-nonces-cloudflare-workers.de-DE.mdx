@@ -192,10 +192,10 @@ export const CONTENT_SECURITY_POLICY = {
 } as const
 ```
 
-Jede HTML-Antwort erhält `documentPolicy(nonce, frameSources)`, gebaut aus diesen Werten und dem Origin des Checkouts von Polar für den Polar-Server, den das Deployment verwendet:
+Jede HTML-Antwort erhält `documentPolicy({ frameSources, nonce })`, gebaut aus diesen Werten und dem Origin des Checkouts von Polar für den Polar-Server, den das Deployment verwendet:
 
 ```ts title="src/lib/content-security-policy.ts"
-export const documentPolicy = (nonce: string, frameSources: readonly string[]): string =>
+export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
   [
     `script-src 'nonce-${nonce}' ${CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
     `frame-src ${frameSources.join(" ")}`,
@@ -243,7 +243,7 @@ Zwei Regeln gelten für alle. **Finde jedes Skript, das du selbst renderst**, et
 `src/server.ts` ist der Einstiegspunkt des Workers und gibt jede Seitenanfrage an `src/platform/app-response.ts` weiter. Für eine Seite, die TanStack Start rendert, erzeugt dieses Modul die Nonce und übergibt sie dem Start-Handler als Request-Kontext; für eine vorgerenderte Seite aus dem Asset-Speicher tut es etwas anderes, das der nächste Abschnitt erklärt:
 
 ```ts title="src/platform/app-response.ts"
-const render = async (request: Request, env: Cloudflare.Env): Promise<AppResponse> => {
+const render = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<AppResponse> => {
   if (!shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isHtmlDocument(asset) && !isReadRequest(request)) {
@@ -253,7 +253,10 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<AppRespons
     if (isHtmlDocument(asset)) {
       const nonce = createNonce()
 
-      return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
+      return {
+        policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }),
+        response: withNonce({ nonce, page: asset }),
+      }
     }
   }
 
@@ -265,7 +268,7 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<AppRespons
     return { policy: BASE_CONTENT_SECURITY_POLICY, response }
   }
 
-  return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response }
+  return { policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }), response }
 }
 ```
 
@@ -301,7 +304,7 @@ Prerendering ist gut für die Geschwindigkeit und schlecht für Nonces: Eine sta
 Die meisten öffentlichen Seiten von saasyland.com, die Landingpage, die Dokumentation, der Blog und die Rechtstexte, werden beim Build vorgerendert und über das Binding `ASSETS` ausgeliefert. Der Worker nutzt Möglichkeit 2: Der erste Zweig von `render` oben gibt einer vorgerenderten HTML-Antwort eine neue Nonce und streamt ihren Body durch `withNonce`, einen `HTMLRewriter`:
 
 ```ts title="src/lib/content-security-policy.rewrite.ts"
-export const withNonce = (page: Response, nonce: string): Response => {
+export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
       element.setAttribute(NONCE_ATTRIBUTE, nonce)
@@ -460,7 +463,7 @@ Eine Richtlinie ist Konfiguration, die mit jedem Commit kaputtgehen kann, also t
 ```ts title="e2e/fixtures/test.ts"
   cspViolations: [
     async ({ context }, runWith) => {
-      const violations = consoleMessages(context, (text) => text.startsWith(CSP_VIOLATION))
+      const violations = consoleMessages({ context, matches: (text) => text.startsWith(CSP_VIOLATION) })
       await context.addInitScript(reportCspViolations, CSP_VIOLATION)
       await runWith(violations)
       expect(violations, "No page may break its Content Security Policy").toEqual([])
@@ -469,7 +472,7 @@ Eine Richtlinie ist Konfiguration, die mit jedem Commit kaputtgehen kann, also t
   ],
 ```
 
-**Eine eigene Spec prüft die Nonce.** `e2e/specs/content-security-policy.spec.ts` fragt drei vorgerenderte und zwei gerenderte Seiten je zweimal an. Sie prüft, dass der Header `documentPolicy(nonce, [polarCheckoutOrigin(POLAR_SERVER)])` entspricht, dass die zweite Antwort eine andere Nonce hat, dass jedes Skript und jeder Modul-Preload außer JSON-LD die Nonce des Headers trägt, dass das Tag `csp-nonce` übereinstimmt, dass es keine Meta-Richtlinie gibt und dass die Antwort `private, no-cache` ohne `ETag` ist. Danach meldet sie sich im Adminbereich an und lässt einen Kunden im Checkout von Polar über dem Kundenbereich bezahlen, einem Test-Double, dessen Frame das `frame-src` der Richtlinie erlauben muss.
+**Eine eigene Spec prüft die Nonce.** `e2e/specs/content-security-policy.spec.ts` fragt drei vorgerenderte und zwei gerenderte Seiten je zweimal an. Sie prüft, dass der Header `documentPolicy({ frameSources: [polarCheckoutOrigin(POLAR_SERVER)], nonce })` entspricht, dass die zweite Antwort eine andere Nonce hat, dass jedes Skript und jeder Modul-Preload außer JSON-LD die Nonce des Headers trägt, dass das Tag `csp-nonce` übereinstimmt, dass es keine Meta-Richtlinie gibt und dass die Antwort `private, no-cache` ohne `ETag` ist. Danach meldet sie sich im Adminbereich an und lässt einen Kunden im Checkout von Polar über dem Kundenbereich bezahlen, einem Test-Double, dessen Frame das `frame-src` der Richtlinie erlauben muss.
 
 **Eine Spec spielt die Rolle des Edge.** `e2e/specs/edge-scripts.spec.ts` schreibt eine ausgelieferte Seite so um, wie Cloudflare es tun würde, und fügt ein Skript mit der Nonce des Headers und eines ohne hinzu:
 

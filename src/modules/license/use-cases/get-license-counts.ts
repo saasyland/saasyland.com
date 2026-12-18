@@ -10,8 +10,13 @@ import { license } from "~/src/modules/license/license.schema"
 
 type LicenseGroup = Pick<typeof license.$inferSelect, "status" | "tier"> & { readonly licenses: number }
 
-const licensesIn = (groups: readonly LicenseGroup[], { status, tier }: Omit<LicenseGroup, "licenses">): number =>
-  groups.filter((group) => group.status === status && group.tier === tier).reduce((total, group) => total + group.licenses, 0)
+const licensesIn = ({
+  groups,
+  omit: { status, tier },
+}: {
+  readonly groups: readonly LicenseGroup[]
+  readonly omit: Omit<LicenseGroup, "licenses">
+}): number => groups.filter((group) => group.status === status && group.tier === tier).reduce((total, group) => total + group.licenses, 0)
 
 export const getLicenseCounts = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
@@ -23,9 +28,9 @@ export const getLicenseCounts = createServerFn({ method: "GET" })
 
     return {
       rows: LICENSE_TIERS.map((tier) => ({
-        [LICENSE_STATUS.ACTIVE]: licensesIn(groups, { status: LICENSE_STATUS.ACTIVE, tier }),
-        [LICENSE_STATUS.REFUNDED]: licensesIn(groups, { status: LICENSE_STATUS.REFUNDED, tier }),
-        [LICENSE_STATUS.REVOKED]: licensesIn(groups, { status: LICENSE_STATUS.REVOKED, tier }),
+        [LICENSE_STATUS.ACTIVE]: licensesIn({ groups, omit: { status: LICENSE_STATUS.ACTIVE, tier } }),
+        [LICENSE_STATUS.REFUNDED]: licensesIn({ groups, omit: { status: LICENSE_STATUS.REFUNDED, tier } }),
+        [LICENSE_STATUS.REVOKED]: licensesIn({ groups, omit: { status: LICENSE_STATUS.REVOKED, tier } }),
         id: tier,
         tier,
       })),

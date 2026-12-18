@@ -57,7 +57,7 @@ const textOf = (value: unknown): string | undefined => {
   return value
 }
 
-const textPropertyOf = (value: unknown, key: string): string | undefined => {
+const textPropertyOf = ({ key, value }: { readonly key: string; readonly value: unknown }): string | undefined => {
   if (!isNonNullObject(value)) {
     return
   }
@@ -110,7 +110,7 @@ const ChartContainer = ({
   )
 }
 
-const buildChartStyleHtml = (id: string, config: ChartConfig): string => {
+const buildChartStyleHtml = ({ config, id }: { readonly config: ChartConfig; readonly id: string }): string => {
   const colorConfig = Object.entries(config).filter(([, itemConfig]) => itemConfig.theme !== undefined || itemConfig.color !== undefined)
 
   if (colorConfig.length === 0) {
@@ -135,7 +135,7 @@ const buildChartStyleHtml = (id: string, config: ChartConfig): string => {
 }
 
 const ChartStyle = ({ config, id }: Readonly<{ config: ChartConfig; id: string }>) => {
-  const html = useMemo(() => buildChartStyleHtml(id, config), [config, id])
+  const html = useMemo(() => buildChartStyleHtml({ config, id }), [config, id])
   const styleContent = useMemo(() => ({ __html: html }), [html])
 
   if (html === "") {
@@ -210,8 +210,8 @@ const ChartTooltipItem = ({
   const { config } = useChart()
   const format = useFormatter()
   const key = toDisplayKey(nameKey ?? item.name ?? item.dataKey)
-  const itemConfig = getPayloadConfigFromPayload(config, item, key)
-  const resolvedIndicatorColor = payloadColor ?? textPropertyOf(item.payload, "fill") ?? textOf(item.color)
+  const itemConfig = getPayloadConfigFromPayload({ config, key, payload: item })
+  const resolvedIndicatorColor = payloadColor ?? textPropertyOf({ key: "fill", value: item.payload }) ?? textOf(item.color)
   const Icon = itemConfig?.icon
 
   const indicatorNode = (() => {
@@ -295,7 +295,7 @@ const ChartTooltipContent = ({
 
     const [item] = payload
     const key = toDisplayKey(labelKey ?? item?.dataKey ?? item?.name)
-    const itemConfig = getPayloadConfigFromPayload(config, item, key)
+    const itemConfig = getPayloadConfigFromPayload({ config, key, payload: item })
     const value = labelKey === undefined && typeof label === "string" ? (config[label]?.label ?? label) : itemConfig?.label
 
     if (labelFormatter !== undefined) {
@@ -396,7 +396,7 @@ const ChartLegendContent = ({
     <div className={cn("flex items-center justify-center gap-4", isTopLegendPosition(legendPosition) ? "pb-3" : "pt-3", className)}>
       {visiblePayload.map((item) => {
         const key = toDisplayKey(nameKey ?? item.dataKey)
-        const itemConfig = getPayloadConfigFromPayload(config, item, key)
+        const itemConfig = getPayloadConfigFromPayload({ config, key, payload: item })
         const Icon = itemConfig?.icon
 
         return (
@@ -413,12 +413,20 @@ const ChartLegendContent = ({
   )
 }
 
-const getPayloadConfigFromPayload = (config: ChartConfig, payload: unknown, key: string) => {
+const getPayloadConfigFromPayload = ({
+  config,
+  key,
+  payload,
+}: {
+  readonly config: ChartConfig
+  readonly key: string
+  readonly payload: unknown
+}) => {
   if (!isNonNullObject(payload)) {
     return
   }
 
-  const configLabelKey = textPropertyOf(payload, key) ?? textPropertyOf(payload["payload"], key) ?? key
+  const configLabelKey = textPropertyOf({ key, value: payload }) ?? textPropertyOf({ key, value: payload["payload"] }) ?? key
 
   if (configLabelKey in config) {
     return config[configLabelKey]

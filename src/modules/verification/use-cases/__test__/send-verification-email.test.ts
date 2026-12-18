@@ -29,7 +29,10 @@ describe("send-verification-email", () => {
     vi.spyOn(authServer.auth.api, "sendVerificationEmail").mockImplementation(sendVerificationEmailMock)
 
     await expect(
-      executeMutation(sendVerificationEmailMutation, { callbackURL: "https://example.com/en/app", email: "ada@example.com" }),
+      executeMutation({
+        options: sendVerificationEmailMutation,
+        variables: { callbackURL: "https://example.com/en/app", email: "ada@example.com" },
+      }),
     ).resolves.toStrictEqual({ sent: true })
     expect(sendVerificationEmailMock).toHaveBeenCalledWith({
       body: { callbackURL: "https://example.com/en/app", email: "ada@example.com" },
@@ -42,7 +45,10 @@ describe("send-verification-email", () => {
     const send = vi.spyOn(authServer.auth.api, "sendVerificationEmail")
 
     await expect(
-      executeMutation(sendVerificationEmailMutation, { callbackURL: "https://example.com/en/app", email: "ada@example.com" }),
+      executeMutation({
+        options: sendVerificationEmailMutation,
+        variables: { callbackURL: "https://example.com/en/app", email: "ada@example.com" },
+      }),
     ).resolves.toStrictEqual({ retryAfterSeconds: 1200, sent: false })
     expect(send).not.toHaveBeenCalled()
   })

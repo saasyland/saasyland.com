@@ -27,45 +27,45 @@ const LOCALES = [
   { home: POLISH_HOME, labels: polishAuthNavigation.header, navigation: polishNavigationMessages.ariaLabel },
 ] as const
 
-const signInThroughTheApi = async (page: Page, email: string, baseURL: string | undefined): Promise<void> => {
+const signInThroughTheApi = async ({ baseURL, email, page }: { readonly baseURL: string | undefined; readonly email: string; readonly page: Page }): Promise<void> => {
   const signedIn = await page.request.post("/api/auth/sign-in/email", {
     data: { email, password: TEST_PASSWORD },
     headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
   })
   expect(signedIn.ok()).toBe(true)
   if (TWO_FACTOR_TEST_EMAILS.includes(email)) {
-    await completeTwoFactorThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN)
+    await completeTwoFactorThroughTheApi({ request: page.request, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
   }
 }
 
-const signOutThroughTheApi = async (page: Page, baseURL: string | undefined): Promise<void> => {
+const signOutThroughTheApi = async ({ baseURL, page }: { readonly baseURL: string | undefined; readonly page: Page }): Promise<void> => {
   const signedOut = await page.request.post("/api/auth/sign-out", { data: {}, headers: { Origin: baseURL ?? LOCAL_SERVER_ORIGIN } })
   expect(signedOut.ok()).toBe(true)
 }
 
-const keepCookieOfEndedSession = async (page: Page, baseURL: string | undefined): Promise<void> => {
-  await signInThroughTheApi(page, customer.email, baseURL)
+const keepCookieOfEndedSession = async ({ baseURL, page }: { readonly baseURL: string | undefined; readonly page: Page }): Promise<void> => {
+  await signInThroughTheApi({ page, email: customer.email, baseURL })
   const cookies = await page.context().cookies()
-  await signOutThroughTheApi(page, baseURL)
+  await signOutThroughTheApi({ page, baseURL })
   await page.context().addCookies(cookies.filter(({ name }) => name === SESSION_COOKIE))
 }
 
-const headerOf = (page: Page, name: string = navigationMessages.ariaLabel): Locator => page.getByRole("navigation", { name })
+const headerOf = ({ name = navigationMessages.ariaLabel, page }: { readonly name?: string | undefined; readonly page: Page }): Locator => page.getByRole("navigation", { name })
 
-const linkBoxes = async (page: Page, name?: string): Promise<{ readonly width: number; readonly x: number }[]> =>
-  headerOf(page, name)
+const linkBoxes = async ({ name, page }: { readonly name?: string | undefined; readonly page: Page }): Promise<{ readonly width: number; readonly x: number }[]> =>
+  headerOf({ page, name })
     .getByRole("link")
     .evaluateAll((links) => links.map((link) => ({ width: link.getBoundingClientRect().width, x: link.getBoundingClientRect().x })))
 
 const rounded = (boxes: readonly { width: number; x: number }[]): string[] =>
   boxes.map(({ width, x }) => `${x.toFixed(PIXEL_DIGITS)} ${width.toFixed(PIXEL_DIGITS)}`)
 
-const expectSameBoxes = (actual: readonly { width: number; x: number }[], expected: readonly { width: number; x: number }[]): void => {
+const expectSameBoxes = ({ actual, expected }: { readonly actual: readonly { width: number; x: number }[]; readonly expected: readonly { width: number; x: number }[] }): void => {
   expect(rounded(actual)).toStrictEqual(rounded(expected))
 }
 
-const labelInsets = async (page: Page, name?: string): Promise<string[]> =>
-  headerOf(page, name)
+const labelInsets = async ({ name, page }: { readonly name?: string | undefined; readonly page: Page }): Promise<string[]> =>
+  headerOf({ page, name })
     .getByRole("link")
     .evaluateAll(
       (links, digits) =>
@@ -83,8 +83,8 @@ const labelInsets = async (page: Page, name?: string): Promise<string[]> =>
       PIXEL_DIGITS,
     )
 
-const expectTextLinksSpacedAlike = async (page: Page, name?: string): Promise<void> => {
-  const textLinks = (await labelInsets(page, name)).slice(1, -1)
+const expectTextLinksSpacedAlike = async ({ name, page }: { readonly name?: string; readonly page: Page }): Promise<void> => {
+  const textLinks = (await labelInsets({ page, name })).slice(1, -1)
   expect(textLinks).toStrictEqual(textLinks.map(() => textLinks[0]))
 }
 
@@ -96,7 +96,7 @@ const serverFunctionRequests = (page: Page): string[] => {
   return requests
 }
 
-const openQuietly = async (page: Page, appPage: BasePage, path: string): Promise<void> => {
+const openQuietly = async ({ appPage, page, path }: { readonly appPage: BasePage; readonly page: Page; readonly path: string }): Promise<void> => {
   await page.addInitScript(turnOnDataSaver)
   await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -115,19 +115,19 @@ test.describe("the header's account link", () => {
     await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
     for (const path of [ROUTES.HOME, ROUTES.COURSES]) {
       await pageWithoutJavaScript.goto(path)
-      await expect(headerOf(pageWithoutJavaScript).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toBeVisible()
-      await expect(headerOf(pageWithoutJavaScript).getByRole("link", { exact: true, name: authNavigation.header.account })).toHaveCount(0)
+      await expect(headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toBeVisible()
+      await expect(headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.account })).toHaveCount(0)
     }
 
-    await signInThroughTheApi(pageWithoutJavaScript, customer.email, baseURL)
+    await signInThroughTheApi({ page: pageWithoutJavaScript, email: customer.email, baseURL })
 
     for (const path of [ROUTES.HOME, ROUTES.COURSES]) {
       const response = await pageWithoutJavaScript.goto(path)
       expect(response?.headers()["cache-control"]).toBe("private, no-cache")
       expect(response?.headers()["vary"]).toContain("Cookie")
       await expect(pageWithoutJavaScript.locator("html")).toHaveAttribute(SESSION_ATTRIBUTE, "")
-      await expect(headerOf(pageWithoutJavaScript).getByRole("link", { exact: true, name: authNavigation.header.account })).toBeVisible()
-      await expect(headerOf(pageWithoutJavaScript).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toHaveCount(0)
+      await expect(headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.account })).toBeVisible()
+      await expect(headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toHaveCount(0)
       await expect(
         pageWithoutJavaScript.getByRole("contentinfo").getByRole("link", { exact: true, name: authNavigation.footer.account }),
       ).toBeVisible()
@@ -143,23 +143,23 @@ test.describe("the header's account link", () => {
     }) => {
       await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
       await pageWithoutJavaScript.goto(locale.home)
-      const signedOut = await linkBoxes(pageWithoutJavaScript, locale.navigation)
-      await expectTextLinksSpacedAlike(pageWithoutJavaScript, locale.navigation)
-      await signInThroughTheApi(pageWithoutJavaScript, customer.email, baseURL)
+      const signedOut = await linkBoxes({ page: pageWithoutJavaScript, name: locale.navigation })
+      await expectTextLinksSpacedAlike({ page: pageWithoutJavaScript, name: locale.navigation })
+      await signInThroughTheApi({ page: pageWithoutJavaScript, email: customer.email, baseURL })
       await pageWithoutJavaScript.goto(locale.home)
-      await expect(headerOf(pageWithoutJavaScript, locale.navigation).getByRole("link", { exact: true, name: locale.labels.account })).toBeVisible()
-      const firstPaint = await linkBoxes(pageWithoutJavaScript, locale.navigation)
-      await expectTextLinksSpacedAlike(pageWithoutJavaScript, locale.navigation)
+      await expect(headerOf({ page: pageWithoutJavaScript, name: locale.navigation }).getByRole("link", { exact: true, name: locale.labels.account })).toBeVisible()
+      const firstPaint = await linkBoxes({ page: pageWithoutJavaScript, name: locale.navigation })
+      await expectTextLinksSpacedAlike({ page: pageWithoutJavaScript, name: locale.navigation })
 
-      await openQuietly(page, appPage, locale.home)
-      expectSameBoxes(await linkBoxes(page, locale.navigation), signedOut)
-      await signInThroughTheApi(page, customer.email, baseURL)
+      await openQuietly({ page, appPage, path: locale.home })
+      expectSameBoxes({ actual: await linkBoxes({ page, name: locale.navigation }), expected: signedOut })
+      await signInThroughTheApi({ page, email: customer.email, baseURL })
       await page.goto(locale.home, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await appPage.waitForAppReady()
-      const account = headerOf(page, locale.navigation).getByRole("link", { exact: true, name: locale.labels.account })
+      const account = headerOf({ page, name: locale.navigation }).getByRole("link", { exact: true, name: locale.labels.account })
       await expect(account).toHaveAttribute("href", new RegExp(`${ROUTES.APP.INDEX}$`, "u"))
 
-      expectSameBoxes(await linkBoxes(page, locale.navigation), firstPaint)
+      expectSameBoxes({ actual: await linkBoxes({ page, name: locale.navigation }), expected: firstPaint })
     })
   }
 
@@ -168,19 +168,19 @@ test.describe("the header's account link", () => {
     baseURL,
     page,
   }) => {
-    await signInThroughTheApi(page, customer.email, baseURL)
+    await signInThroughTheApi({ page, email: customer.email, baseURL })
     const requests = serverFunctionRequests(page)
     const sessionCheck = page.waitForResponse((response) => response.url().includes(SERVER_FUNCTION_PATH))
-    await openQuietly(page, appPage, ROUTES.HOME)
+    await openQuietly({ page, appPage, path: ROUTES.HOME })
     await sessionCheck
     expect(requests).toHaveLength(1)
 
-    await signOutThroughTheApi(page, baseURL)
+    await signOutThroughTheApi({ page, baseURL })
     expect((await page.context().cookies()).map(({ name }) => name)).toContain(LAST_LOGIN_METHOD_COOKIE)
     requests.length = 0
     for (const path of [ROUTES.HOME, ROUTES.DOCS.INDEX, ROUTES.BLOG.INDEX]) {
-      await openQuietly(page, appPage, path)
-      await expect(headerOf(page).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toBeVisible()
+      await openQuietly({ page, appPage, path })
+      await expect(headerOf({ page }).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toBeVisible()
     }
     expect(requests).toStrictEqual([])
   })
@@ -193,20 +193,20 @@ test.describe("the header's account link", () => {
   }) => {
     await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
     await pageWithoutJavaScript.goto(ROUTES.HOME)
-    const signedOut = await linkBoxes(pageWithoutJavaScript)
-    await keepCookieOfEndedSession(page, baseURL)
+    const signedOut = await linkBoxes({ page: pageWithoutJavaScript })
+    await keepCookieOfEndedSession({ page, baseURL })
     const requests = serverFunctionRequests(page)
 
-    await openQuietly(page, appPage, ROUTES.HOME)
+    await openQuietly({ page, appPage, path: ROUTES.HOME })
 
     await expect(page.locator("html")).not.toHaveAttribute(SESSION_ATTRIBUTE)
-    await expect(headerOf(page).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toHaveAttribute("href", ROUTES.AUTH.SIGN_IN)
-    expectSameBoxes(await linkBoxes(page), signedOut)
-    await expectTextLinksSpacedAlike(page)
+    await expect(headerOf({ page }).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toHaveAttribute("href", ROUTES.AUTH.SIGN_IN)
+    expectSameBoxes({ actual: await linkBoxes({ page }), expected: signedOut })
+    await expectTextLinksSpacedAlike({ page })
     expect(requests).toHaveLength(1)
     expect((await page.context().cookies()).map(({ name }) => name)).not.toContain(SESSION_COOKIE)
 
-    await openQuietly(page, appPage, ROUTES.DOCS.INDEX)
+    await openQuietly({ page, appPage, path: ROUTES.DOCS.INDEX })
     expect(requests).toHaveLength(1)
   })
 
@@ -215,15 +215,15 @@ test.describe("the header's account link", () => {
     pageWithoutJavaScript,
   }) => {
     await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
-    await keepCookieOfEndedSession(pageWithoutJavaScript, baseURL)
+    await keepCookieOfEndedSession({ page: pageWithoutJavaScript, baseURL })
     await pageWithoutJavaScript.goto(ROUTES.HOME)
 
-    await headerOf(pageWithoutJavaScript).getByRole("link", { exact: true, name: authNavigation.header.account }).click()
+    await headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.account }).click()
 
     await expect(pageWithoutJavaScript).toHaveURL(ROUTES.AUTH.SIGN_IN)
     await expect(pageWithoutJavaScript.getByRole("heading", { level: 1, name: signInPage.form.title })).toBeVisible()
     await pageWithoutJavaScript.goto(ROUTES.HOME)
-    await expect(headerOf(pageWithoutJavaScript).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toBeVisible()
+    await expect(headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toBeVisible()
   })
 
   test("leads a signed-in admin from Your account, pressed before any script runs, to the admin console", async ({
@@ -231,10 +231,10 @@ test.describe("the header's account link", () => {
     pageWithoutJavaScript,
   }) => {
     await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
-    await signInThroughTheApi(pageWithoutJavaScript, admin.email, baseURL)
+    await signInThroughTheApi({ page: pageWithoutJavaScript, email: admin.email, baseURL })
     await pageWithoutJavaScript.goto(ROUTES.HOME)
 
-    await headerOf(pageWithoutJavaScript).getByRole("link", { exact: true, name: authNavigation.header.account }).click()
+    await headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.account }).click()
 
     await expect(pageWithoutJavaScript).toHaveURL(ROUTES.ADMIN.INDEX)
   })
@@ -244,7 +244,7 @@ test.describe("the header's account link", () => {
     baseURL,
     page,
   }) => {
-    await signInThroughTheApi(page, customer.email, baseURL)
+    await signInThroughTheApi({ page, email: customer.email, baseURL })
     const held = Promise.withResolvers<void>()
     await page.route(`**${SERVER_FUNCTION_PATH}**`, async (route) => {
       await held.promise
@@ -253,7 +253,7 @@ test.describe("the header's account link", () => {
     await page.addInitScript(turnOnDataSaver)
     await page.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    const account = headerOf(page).getByRole("link", { exact: true, name: authNavigation.header.account })
+    const account = headerOf({ page }).getByRole("link", { exact: true, name: authNavigation.header.account })
     await expect(account).toHaveAttribute("href", ROUTES.AUTH.SIGN_IN)
 
     await account.click()

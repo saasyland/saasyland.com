@@ -141,10 +141,10 @@ export const CONTENT_SECURITY_POLICY = {
 } as const
 ```
 
-すべての HTML レスポンスには、これらの値と、デプロイが使う Polar サーバーに対応する Polar の決済画面のオリジンから組み立てた `documentPolicy(nonce, frameSources)` が付きます。
+すべての HTML レスポンスには、これらの値と、デプロイが使う Polar サーバーに対応する Polar の決済画面のオリジンから組み立てた `documentPolicy({ frameSources, nonce })` が付きます。
 
 ```ts title="src/lib/content-security-policy.ts"
-export const documentPolicy = (nonce: string, frameSources: readonly string[]): string =>
+export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
   [
     `script-src 'nonce-${nonce}' ${CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
     `frame-src ${frameSources.join(" ")}`,
@@ -192,7 +192,7 @@ nonce を生成するのは、簡単なほうの作業です。ハイドレー�
 `src/server.ts` は Worker のエントリーで、ページへのリクエストをすべて `src/platform/app-response.ts` に渡します。TanStack Start がレンダリングするページでは、このモジュールが nonce を作り、リクエストコンテキストとして Start のハンドラーに渡します。アセットストアで見つかったプリレンダリング済みのページでは別のことを行います。これは次のセクションで説明します。
 
 ```ts title="src/platform/app-response.ts"
-const render = async (request: Request, env: Cloudflare.Env): Promise<AppResponse> => {
+const render = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<AppResponse> => {
   if (!shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isHtmlDocument(asset) && !isReadRequest(request)) {
@@ -202,7 +202,10 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<AppRespons
     if (isHtmlDocument(asset)) {
       const nonce = createNonce()
 
-      return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
+      return {
+        policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }),
+        response: withNonce({ nonce, page: asset }),
+      }
     }
   }
 
@@ -214,7 +217,7 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<AppRespons
     return { policy: BASE_CONTENT_SECURITY_POLICY, response }
   }
 
-  return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response }
+  return { policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }), response }
 }
 ```
 
@@ -250,7 +253,7 @@ declare module "@tanstack/react-router" {
 saasyland.com の公開ページの大部分、つまりランディングページ、ドキュメント、ブログ、法務ページは、ビルド時にプリレンダリングされ、`ASSETS` バインディングから配信されます。Worker は選択肢 2 を使っています。上の `render` の最初の分岐が、プリレンダリング済みの HTML レスポンスに新しい nonce を与え、その本文を `HTMLRewriter` である `withNonce` に通してストリーミングします。
 
 ```ts title="src/lib/content-security-policy.rewrite.ts"
-export const withNonce = (page: Response, nonce: string): Response => {
+export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
       element.setAttribute(NONCE_ATTRIBUTE, nonce)
@@ -409,7 +412,7 @@ saasyland.com は手順 2 と 3 を行わず、その結果が上のインシデ
 ```ts title="e2e/fixtures/test.ts"
   cspViolations: [
     async ({ context }, runWith) => {
-      const violations = consoleMessages(context, (text) => text.startsWith(CSP_VIOLATION))
+      const violations = consoleMessages({ context, matches: (text) => text.startsWith(CSP_VIOLATION) })
       await context.addInitScript(reportCspViolations, CSP_VIOLATION)
       await runWith(violations)
       expect(violations, "No page may break its Content Security Policy").toEqual([])
@@ -418,7 +421,7 @@ saasyland.com は手順 2 と 3 を行わず、その結果が上のインシデ
   ],
 ```
 
-**専用のスペックが nonce を確認します。** `e2e/specs/content-security-policy.spec.ts` は、プリレンダリング済みのページ 3 つとレンダリングされるページ 2 つを、それぞれ 2 回ずつリクエストします。そして、ヘッダーが `documentPolicy(nonce, [polarCheckoutOrigin(POLAR_SERVER)])` と等しいこと、2 回目のレスポンスの nonce が異なること、JSON-LD を除くすべてのスクリプトとモジュールプリロードがヘッダーの nonce を持つこと、`csp-nonce` タグが一致すること、meta のポリシーがないこと、レスポンスが `ETag` なしの `private, no-cache` であることを確認します。続いて管理画面にログインし、ワークスペースの上に開いた Polar の決済画面で顧客に支払わせます。この決済画面はテストダブルで、そのフレームはポリシーの `frame-src` が許可しなければなりません。
+**専用のスペックが nonce を確認します。** `e2e/specs/content-security-policy.spec.ts` は、プリレンダリング済みのページ 3 つとレンダリングされるページ 2 つを、それぞれ 2 回ずつリクエストします。そして、ヘッダーが `documentPolicy({ frameSources: [polarCheckoutOrigin(POLAR_SERVER)], nonce })` と等しいこと、2 回目のレスポンスの nonce が異なること、JSON-LD を除くすべてのスクリプトとモジュールプリロードがヘッダーの nonce を持つこと、`csp-nonce` タグが一致すること、meta のポリシーがないこと、レスポンスが `ETag` なしの `private, no-cache` であることを確認します。続いて管理画面にログインし、ワークスペースの上に開いた Polar の決済画面で顧客に支払わせます。この決済画面はテストダブルで、そのフレームはポリシーの `frame-src` が許可しなければなりません。
 
 **エッジの役を演じるスペックもあります。** `e2e/specs/edge-scripts.spec.ts` は、配信されたページを Cloudflare と同じように書き換え、ヘッダーの nonce を持つスクリプトと持たないスクリプトを 1 つずつ追加します。
 

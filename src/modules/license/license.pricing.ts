@@ -28,7 +28,8 @@ const getPppMultiplier = (countryCode: string | undefined): number =>
 
 export const pppMultiplierKey = (countryCode: string | undefined): number => Math.round(getPppMultiplier(countryCode) * PPP_PERCENT)
 
-export const regionalPrice = (amount: number, multiplierKey: number): number => Math.floor((amount * multiplierKey) / PPP_PERCENT)
+export const regionalPrice = ({ amount, multiplierKey }: { readonly amount: number; readonly multiplierKey: number }): number =>
+  Math.floor((amount * multiplierKey) / PPP_PERCENT)
 
 export const PPP_ATTRIBUTE = "data-ppp"
 
@@ -81,5 +82,5 @@ export const priceInHours = (amount: number): number => Math.ceil(amount / ILLUS
 
 const REGION_NAME_OPTIONS = { fallback: "code", type: "region" } as const
 
-export const regionName = (locale: string, country: string): string =>
+export const regionName = ({ country, locale }: { readonly country: string; readonly locale: string }): string =>
   String(new Intl.DisplayNames([locale], REGION_NAME_OPTIONS).of(country))

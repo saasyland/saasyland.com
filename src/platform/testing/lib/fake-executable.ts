@@ -16,7 +16,7 @@ export interface FakeExecutable {
   readonly path: string
 }
 
-export const createFakeExecutable = (name: string, source: string): FakeExecutable => {
+export const createFakeExecutable = ({ name, source }: { readonly name: string; readonly source: string }): FakeExecutable => {
   const directory = createContentDirectory({ [CALLS_FILE]: "" })
   const calls = join(directory, CALLS_FILE)
   const path = join(directory, name)

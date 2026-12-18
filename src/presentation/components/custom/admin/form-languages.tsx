@@ -226,7 +226,7 @@ const TranslationRows = <TText extends string>({ children, field, languages, que
       {rows.map((locale) => (
         <li className="flex items-start gap-3 py-3" data-locale={locale} key={locale}>
           <span className="pt-0.5">
-            <LocaleStateIcon state={isFilled(text, locale) ? LOCALE_STATE.COMPLETE : LOCALE_STATE.MISSING} />
+            <LocaleStateIcon state={isFilled({ locale, value: text }) ? LOCALE_STATE.COMPLETE : LOCALE_STATE.MISSING} />
           </span>
           <div className="min-w-0 flex-1">{children(field, locale, t(`locales.${locale}`))}</div>
         </li>
@@ -241,7 +241,7 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
   const [shown, setShown] = useState<ReadonlyMap<TText, ReadonlySet<SupportedLocale>>>()
 
   const missingIn = (field: TText): readonly SupportedLocale[] =>
-    I18N.SUPPORTED_LOCALES.filter((locale) => !isFilled(languages.texts[field], locale))
+    I18N.SUPPORTED_LOCALES.filter((locale) => !isFilled({ locale, value: languages.texts[field] }))
 
   return (
     <SheetTrigger>

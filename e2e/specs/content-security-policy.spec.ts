@@ -29,7 +29,7 @@ test.describe("content security policy", () => {
       const nonce = policyNonce(first.headers()[POLICY_HEADER])
       const html = await first.text()
 
-      expect(first.headers()[POLICY_HEADER]).toBe(documentPolicy(nonce, [polarCheckoutOrigin(TEST_POLAR.POLAR_SERVER)]))
+      expect(first.headers()[POLICY_HEADER]).toBe(documentPolicy({ nonce, frameSources: [polarCheckoutOrigin(TEST_POLAR.POLAR_SERVER)] }))
       expect(policyNonce(second.headers()[POLICY_HEADER])).not.toBe(nonce)
       expect(
         Array.from(html.matchAll(SCRIPT_TAG), ([tag]) => tag).filter((tag) => !DATA_BLOCK.test(tag) && !tag.includes(` nonce="${nonce}"`)),

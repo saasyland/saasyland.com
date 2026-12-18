@@ -38,25 +38,31 @@ describe("revoke-session", () => {
   it("revokes the caller's session by id, resolving its token on the server", async () => {
     const revokeSession = vi.spyOn(auth.api, "revokeSession").mockResolvedValue({ status: true })
 
-    await expect(executeMutation(revokeSessionMutation, { sessionId: "own-session" })).resolves.toStrictEqual({ status: true })
+    await expect(executeMutation({ options: revokeSessionMutation, variables: { sessionId: "own-session" } })).resolves.toStrictEqual({
+      status: true,
+    })
     expect(revokeSession).toHaveBeenCalledExactlyOnceWith({ body: { token: "own-token" }, headers: request.headers })
   })
 
   it.each(["foreign-session", "missing-session"])("treats %s as already revoked without touching it", async (sessionId) => {
     const revokeSession = vi.spyOn(auth.api, "revokeSession")
 
-    await expect(executeMutation(revokeSessionMutation, { sessionId })).resolves.toStrictEqual({ status: true })
+    await expect(executeMutation({ options: revokeSessionMutation, variables: { sessionId } })).resolves.toStrictEqual({ status: true })
     expect(revokeSession).not.toHaveBeenCalled()
     expect(await db.select().from(session).where(eq(session.id, "foreign-session"))).toHaveLength(1)
   })
 
   it("rejects an empty session id", async () => {
-    await expect(executeMutation(revokeSessionMutation, { sessionId: "" })).rejects.toMatchObject({ code: ERROR_CODES.VALIDATION })
+    await expect(executeMutation({ options: revokeSessionMutation, variables: { sessionId: "" } })).rejects.toMatchObject({
+      code: ERROR_CODES.VALIDATION,
+    })
   })
 
   it("returns a domain error when the caller is signed out", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
 
-    await expect(executeMutation(revokeSessionMutation, { sessionId: "own-session" })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: revokeSessionMutation, variables: { sessionId: "own-session" } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
+    )
   })
 })

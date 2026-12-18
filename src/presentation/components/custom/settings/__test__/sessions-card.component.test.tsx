@@ -13,7 +13,7 @@ import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-acti
 import type * as RevokeOtherSessionsUseCase from "~/src/modules/session/use-cases/revoke-other-sessions"
 import type * as RevokeSessionUseCase from "~/src/modules/session/use-cases/revoke-session"
 
-import { SETTINGS_DATE, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import { SETTINGS_DATE, type SettingsRenderOptions, renderSettings } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { SessionsCard } from "~/src/presentation/components/custom/settings/sessions-card"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
@@ -63,13 +63,15 @@ const activeSession = (fields: Partial<AuthActiveSession> = {}): AuthActiveSessi
 const OTHER_SESSION = activeSession()
 const CURRENT_SESSION = activeSession({ id: CURRENT_SESSION_ID, userAgent: EDGE_ON_WINDOWS })
 
-const renderSessions = (sessions: readonly AuthActiveSession[], options: Parameters<typeof renderSettings>[1] = {}) =>
-  renderSettings(<SessionsCard />, {
+const renderSessions = ({ sessions, ...options }: SettingsRenderOptions & { readonly sessions: readonly AuthActiveSession[] }) =>
+  renderSettings({
     ...options,
 
     seed: (queryClient) => {
       queryClient.setQueryData(getActiveSessionsQuery.queryKey, [...sessions], { updatedAt: SETTINGS_DATE.getTime() })
     },
+
+    ui: <SessionsCard />,
   })
 
 const rowOf = (device: string): HTMLElement => {
@@ -100,7 +102,7 @@ beforeEach(() => {
 describe("the sessions list", () => {
   it("lists this device first, active now and without a sign-out button of its own", () => {
     const later = activeSession({ id: "01900000-0000-7000-8000-000000000004", userAgent: FIREFOX_ON_LINUX })
-    renderSessions([OTHER_SESSION, CURRENT_SESSION, later])
+    renderSessions({ sessions: [OTHER_SESSION, CURRENT_SESSION, later] })
 
     const rows = screen.getAllByRole("listitem")
     expect(rows.map((row) => within(row).getByText(/ on /u).textContent)).toStrictEqual([
@@ -123,7 +125,7 @@ describe("the sessions list", () => {
   })
 
   it("says no other device is signed in and offers no bulk sign-out when this is the only session", () => {
-    renderSessions([CURRENT_SESSION])
+    renderSessions({ sessions: [CURRENT_SESSION] })
 
     expect(screen.getByText(labels.noOthers)).toBeVisible()
     expect(screen.queryByRole("button", { name: labels.revokeOthers })).not.toBeInTheDocument()
@@ -131,7 +133,7 @@ describe("the sessions list", () => {
   })
 
   it("treats every session as another device when the current session is gone", () => {
-    renderSessions([OTHER_SESSION, CURRENT_SESSION], { session: null })
+    renderSessions({ session: null, sessions: [OTHER_SESSION, CURRENT_SESSION] })
 
     expect(screen.queryByText(labels.thisDevice)).not.toBeInTheDocument()
     expect(screen.getByRole("button", { name: signOutLabel("Chrome on macOS") })).toBeVisible()
@@ -140,7 +142,7 @@ describe("the sessions list", () => {
   })
 
   it("shows when each device signed in", () => {
-    renderSessions([CURRENT_SESSION])
+    renderSessions({ sessions: [CURRENT_SESSION] })
     const t = createTranslator({
       formats: I18N.FORMATS,
       locale: "en-US",
@@ -162,7 +164,7 @@ describe("naming a session's device", () => {
     { device: labels.unknownDevice, isMobile: false, userAgent: "curl/8.7.1" },
     { device: labels.unknownDevice, isMobile: false, userAgent: null },
   ])("names $userAgent $device and signs out only that session", async ({ device, isMobile, userAgent }) => {
-    renderSessions([CURRENT_SESSION, activeSession({ userAgent })])
+    renderSessions({ sessions: [CURRENT_SESSION, activeSession({ userAgent })] })
     const row = rowOf(device)
 
     expect(row.querySelector(".lucide-smartphone") !== null).toBe(isMobile)
@@ -182,7 +184,7 @@ describe("a session's location and activity", () => {
     { country: null, details: `${labels.unknownLocation} · Active 3 minutes ago`, ipAddress: null },
     { country: COUNTRY, details: `${countriesMessages.PL} · Active 3 minutes ago`, ipAddress: "" },
   ])("shows $details", ({ country, details, ipAddress }) => {
-    renderSessions([CURRENT_SESSION, activeSession({ country, ipAddress })])
+    renderSessions({ sessions: [CURRENT_SESSION, activeSession({ country, ipAddress })] })
 
     expect(within(rowOf("Chrome on macOS")).getByText(details)).toBeVisible()
   })
@@ -193,14 +195,14 @@ describe("a session's location and activity", () => {
     { elapsed: 172_800_000, time: "2 days ago" },
   ])("counts $time from when the sessions were read", ({ elapsed, time }) => {
     const updatedAt = new Date(SETTINGS_DATE.getTime() - elapsed)
-    renderSessions([activeSession({ updatedAt })])
+    renderSessions({ sessions: [activeSession({ updatedAt })] })
 
     expect(screen.getByText(new RegExp(`Active ${time}$`, "u"))).toBeVisible()
   })
 
   it("localizes the device, the country and the activity in Polish", () => {
     const sessions = [activeSession({ ipAddress: null, userAgent: null }), activeSession({ id: CURRENT_SESSION_ID })]
-    renderSessions(sessions, { locale: "pl-PL", messages: getTestMessages("pl-PL") })
+    renderSessions({ locale: "pl-PL", messages: getTestMessages("pl-PL"), sessions })
     const polish = plAuthSecurityMessages.sessions
 
     expect(screen.getByText(polish.unknownDevice)).toBeVisible()
@@ -218,7 +220,7 @@ describe("signing out a device", () => {
     { button: signOutLabel("Chrome on macOS"), cancel: labels.revokeDialog.cancel },
     { button: labels.revokeOthers, cancel: labels.revokeOthersDialog.cancel },
   ])("asks before $button and keeps every session when the question is cancelled", async ({ button, cancel }) => {
-    renderSessions([CURRENT_SESSION, OTHER_SESSION])
+    renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     fireEvent.click(screen.getByRole("button", { name: button }))
     confirmIn(cancel)
 
@@ -230,7 +232,7 @@ describe("signing out a device", () => {
   })
 
   it("signs out the selected session and refreshes the sessions", async () => {
-    const { invalidate } = renderSessions([CURRENT_SESSION, OTHER_SESSION])
+    const { invalidate } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     fireEvent.click(screen.getByRole("button", { name: signOutLabel("Chrome on macOS") }))
     expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.revokeDialog.title.replace("{device}", "Chrome on macOS"))
     confirmIn(labels.revokeDialog.confirm)
@@ -246,7 +248,7 @@ describe("signing out a device", () => {
   it("marks the sign-out as pending and blocks repeats until the request settles", async () => {
     const pending = Promise.withResolvers<Revoked>()
     revokeMock.mockReturnValueOnce(pending.promise)
-    renderSessions([CURRENT_SESSION, OTHER_SESSION])
+    renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     const button = screen.getByRole("button", { name: signOutLabel("Chrome on macOS") })
     fireEvent.click(button)
     confirmIn(labels.revokeDialog.confirm)
@@ -271,7 +273,7 @@ describe("signing out a device", () => {
   it("signs out every other device, blocking the button while it runs", async () => {
     const pending = Promise.withResolvers<OthersRevoked>()
     revokeOthersMock.mockReturnValueOnce(pending.promise)
-    const { invalidate } = renderSessions([CURRENT_SESSION, OTHER_SESSION])
+    const { invalidate } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     const button = screen.getByRole("button", { name: labels.revokeOthers })
     fireEvent.click(button)
     expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.revokeOthersDialog.description)
@@ -295,7 +297,7 @@ describe("signing out a device", () => {
     { button: labels.revokeOthers, confirm: labels.revokeOthersDialog.confirm, mutation: revokeOthersMock },
   ])("reports a failed $button without refreshing the sessions", async ({ button, confirm, mutation }) => {
     mutation.mockRejectedValueOnce(new Error("Network unavailable"))
-    const { invalidate } = renderSessions([CURRENT_SESSION, OTHER_SESSION])
+    const { invalidate } = renderSessions({ sessions: [CURRENT_SESSION, OTHER_SESSION] })
     fireEvent.click(screen.getByRole("button", { name: button }))
     confirmIn(confirm)
 

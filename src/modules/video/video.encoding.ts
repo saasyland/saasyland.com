@@ -96,7 +96,7 @@ export const parseProbe = (output: string): SourceVideo => {
   }
 }
 
-const rendition = (source: SourceVideo, height: number): Rendition => {
+const rendition = ({ height, source }: { readonly height: number; readonly source: SourceVideo }): Rendition => {
   const width = toEven((source.width * height) / source.height)
   const maxKbps = Math.round((width * height * BITS_PER_PIXEL_SECOND) / KILOBITS)
 
@@ -107,7 +107,7 @@ export const planRenditions = (source: SourceVideo): Rendition[] => {
   const topHeight = toEven(Math.min(source.height, MAX_RENDITION_HEIGHT))
   const lowerHeights = LOWER_RENDITION_HEIGHTS.filter((height) => height < topHeight * DISTINCT_RENDITION_RATIO)
 
-  return [topHeight, ...lowerHeights].map((height) => rendition(source, height))
+  return [topHeight, ...lowerHeights].map((height) => rendition({ height, source }))
 }
 
 const splitPad = (index: number): string => `[s${String(index)}]`

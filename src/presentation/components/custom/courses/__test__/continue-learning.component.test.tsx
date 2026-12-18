@@ -1,3 +1,5 @@
+import type { JSX } from "react"
+
 import { QueryClient } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
@@ -40,27 +42,38 @@ const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["cur
   ...overrides,
 })
 
-const renderCard = (courses: readonly Course["currentCourse"][] | undefined, ui = <ContinueLearning />) => {
+const renderCard = ({
+  courses,
+  ui = <ContinueLearning />,
+}: {
+  readonly courses: readonly Course["currentCourse"][] | undefined
+  readonly ui?: JSX.Element
+}) => {
   const queryClient = new QueryClient()
   if (courses !== undefined) {
     queryClient.setQueryData(currentCoursesQuery({ locale: "en-US" }).queryKey, { courses: [...courses] })
   }
 
-  return renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} now={NOW} timeZone={I18N.DEFAULT_TIMEZONE}>
-      {ui}
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(ROUTES.APP.INDEX) },
-  )
+  return renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path: ROUTES.APP.INDEX }),
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} now={NOW} timeZone={I18N.DEFAULT_TIMEZONE}>
+        {ui}
+      </IntlProvider>
+    ),
+  })
 }
 
 describe("continue learning", () => {
   it("resumes the course opened last at its first unfinished lesson, with its progress", () => {
-    renderCard([
-      courseOf({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z"), slug: "older", title: "Older course" }),
-      courseOf({ completed: 2, lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") }),
-      courseOf({ id: "untouched", slug: "untouched", title: "Untouched course" }),
-    ])
+    renderCard({
+      courses: [
+        courseOf({ id: "older", lastOpenedAt: new Date("2026-12-01T09:00:00.000Z"), slug: "older", title: "Older course" }),
+        courseOf({ completed: 2, lastOpenedAt: new Date("2026-12-11T09:00:00.000Z") }),
+        courseOf({ id: "untouched", slug: "untouched", title: "Untouched course" }),
+      ],
+    })
 
     expect(screen.getByRole("heading", { level: 2, name: messages.title })).toBeVisible()
     expect(screen.getByRole("heading", { level: 3, name: "The walkthrough" })).toBeVisible()
@@ -72,25 +85,25 @@ describe("continue learning", () => {
   })
 
   it("offers to review a course whose open lessons are all finished", () => {
-    renderCard([courseOf({ completed: 6, lastOpenedAt: new Date("2026-12-12T09:00:00.000Z"), next: undefined })])
+    renderCard({ courses: [courseOf({ completed: 6, lastOpenedAt: new Date("2026-12-12T09:00:00.000Z"), next: undefined })] })
 
     expect(screen.getByText(messages.finished)).toBeVisible()
     expect(screen.getByRole("link", { name: messages.review })).toHaveAttribute("href", "/courses/the-walkthrough")
   })
 
   it("points to the courses when none has been started", () => {
-    renderCard([courseOf()])
+    renderCard({ courses: [courseOf()] })
 
     expect(screen.getByText(messages.none.title)).toBeVisible()
     expect(screen.getByRole("link", { name: messages.none.action })).toHaveAttribute("href", ROUTES.COURSES)
   })
 
   it("draws the skeleton of the state the card will show", () => {
-    const { container, unmount } = renderCard(undefined, <ContinueLearningPending />)
+    const { container, unmount } = renderCard({ courses: undefined, ui: <ContinueLearningPending /> })
     expect(container.querySelector(".aspect-video")).not.toBeNull()
     unmount()
 
-    const empty = renderCard([courseOf()], <ContinueLearningPending />)
+    const empty = renderCard({ courses: [courseOf()], ui: <ContinueLearningPending /> })
     expect(empty.container.querySelector(".aspect-video")).toBeNull()
   })
 

@@ -23,7 +23,7 @@ export interface SyncResult {
   readonly warnings: readonly string[]
 }
 
-const linkSkills = (root: string, names: readonly string[]): void => {
+const linkSkills = ({ names, root }: { readonly names: readonly string[]; readonly root: string }): void => {
   const directory = join(root, CLAUDE_SKILLS)
   rmSync(directory, { force: true, recursive: true })
   mkdirSync(directory, { recursive: true })
@@ -32,10 +32,10 @@ const linkSkills = (root: string, names: readonly string[]): void => {
   }
 }
 
-export const linkSkillsByName = (root: string, skills: SkillsLock): SyncResult => {
+export const linkSkillsByName = ({ root, skills }: { readonly root: string; readonly skills: SkillsLock }): SyncResult => {
   const names = Object.keys(skills).toSorted((left, right) => left.localeCompare(right))
   const restored = names.filter((name) => existsSync(join(root, AGENTS_SKILLS, name, SKILL_FILE)))
-  linkSkills(root, restored)
+  linkSkills({ names: restored, root })
 
   return {
     failures: [],
@@ -57,10 +57,10 @@ export const syncSkills = ({ root, run, update }: { root: string; run: RunSkills
     return { failures: [`skills ${failed.join(" ")} failed`], summary: "", warnings: [] }
   }
 
-  const result = linkSkillsByName(root, readSkillsLock(root))
+  const result = linkSkillsByName({ root, skills: readSkillsLock(root) })
 
   if (update) {
-    writeRecordedVersions(root, skillPackageVersions(readDependencies(root)))
+    writeRecordedVersions({ root, versions: skillPackageVersions(readDependencies(root)) })
   }
 
   return result
@@ -68,7 +68,7 @@ export const syncSkills = ({ root, run, update }: { root: string; run: RunSkills
 
 if (import.meta.main) {
   const run: RunSkills = (args) =>
-    runCommand(process.execPath, ["x", "--bun", "skills", ...args], { env: { ...process.env, PATH: FIXED_PATH } }).status
+    runCommand({ args: ["x", "--bun", "skills", ...args], command: process.execPath, env: { ...process.env, PATH: FIXED_PATH } }).status
   const { failures, summary, warnings } = syncSkills({ root: process.cwd(), run, update: process.argv.includes(UPDATE_ARGUMENT) })
 
   for (const warning of warnings) {

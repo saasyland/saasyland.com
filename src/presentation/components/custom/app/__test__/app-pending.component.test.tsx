@@ -14,7 +14,7 @@ afterEach(cleanup)
 describe("customer app skeletons", () => {
   it.each(["/app/settings", "/ja-JP/app/settings"])("renders the settings skeleton at %s", (path) => {
     const page = markupOf(<AppSettingsPending />)
-    const { container } = renderWithRouter(<AppPending />, { router: createTestRouter(path, routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <AppPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)
@@ -22,15 +22,16 @@ describe("customer app skeletons", () => {
 
   it("renders the account deletion skeleton on the page the deletion link opens", () => {
     const page = markupOf(<AppDeleteAccountPending />)
-    const { container } = renderWithRouter(<AppPending />, {
-      router: createTestRouter("/app/settings/delete-account?token=abc", routeTree),
+    const { container } = renderWithRouter({
+      router: createTestRouter({ path: "/app/settings/delete-account?token=abc", routeTree }),
+      ui: <AppPending />,
     })
 
     expect(busyMarkup(container)).toBe(page)
   })
 
   it("renders only the app chrome for a path without a page skeleton", () => {
-    const { container } = renderWithRouter(<AppPending />, { router: createTestRouter("/app/unknown", routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: "/app/unknown", routeTree }), ui: <AppPending /> })
 
     expect(container.firstElementChild).not.toBeNull()
     expect(container.querySelector('[aria-busy="true"]')).toBeNull()

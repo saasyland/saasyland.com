@@ -42,17 +42,18 @@ export const SOCIAL_CARD_FONTS = {
   SANS: familyStack(FONT_FAMILY.SANS, FONT_FAMILY.JAPANESE),
 } as const
 
-const codePoint = (digits: string, wildcard: string): number => Number.parseInt(digits.replaceAll(WILDCARD, wildcard), HEXADECIMAL)
+const codePoint = ({ digits, wildcard }: { readonly digits: string; readonly wildcard: string }): number =>
+  Number.parseInt(digits.replaceAll(WILDCARD, wildcard), HEXADECIMAL)
 
 const toRange = (range: string): [number, number] => {
   const { first, last } = codePointsSchema.parse(CODE_POINTS.exec(range.trim())?.groups)
 
-  return [codePoint(first, LOWEST_DIGIT), codePoint(last ?? first, HIGHEST_DIGIT)]
+  return [codePoint({ digits: first, wildcard: LOWEST_DIGIT }), codePoint({ digits: last ?? first, wildcard: HIGHEST_DIGIT })]
 }
 
 export const parseUnicodeRange = (ranges: string): [number, number][] => ranges.split(RANGE_LIST_SEPARATOR).map((range) => toRange(range))
 
-const readFontFace = (body: string, directory: string): FontLoader[] => {
+const readFontFace = ({ body, directory }: { readonly body: string; readonly directory: string }): FontLoader[] => {
   const { family, ranges, url } = fontFaceSchema.parse({
     ...FAMILY.exec(body)?.groups,
     ...SOURCE.exec(body)?.groups,
@@ -72,12 +73,14 @@ const readFontFace = (body: string, directory: string): FontLoader[] => {
   ]
 }
 
-export const readFontFaces = (stylesheet: string, directory: string): FontLoader[] =>
-  Array.from(stylesheet.matchAll(FONT_FACE), ({ groups }) => readFontFace(fontFaceBlockSchema.parse(groups).body, directory)).flat()
+export const readFontFaces = ({ directory, stylesheet }: { readonly directory: string; readonly stylesheet: string }): FontLoader[] =>
+  Array.from(stylesheet.matchAll(FONT_FACE), ({ groups }) =>
+    readFontFace({ body: fontFaceBlockSchema.parse(groups).body, directory }),
+  ).flat()
 
 export const loadFontFaces = async (): Promise<FontLoader[]> => {
   const faces = await Promise.all(
-    FONT_SOURCES.map(async ({ directory, stylesheet }) => readFontFaces(await readFile(stylesheet, "utf8"), directory)),
+    FONT_SOURCES.map(async ({ directory, stylesheet }) => readFontFaces({ directory, stylesheet: await readFile(stylesheet, "utf8") })),
   )
 
   return faces.flat()

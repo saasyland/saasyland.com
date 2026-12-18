@@ -56,7 +56,7 @@ export const removedFeatures = (features: readonly Feature[]): Feature[] => {
   return dependents.length > 0 ? removedFeatures([...features, ...dependents]) : features.toSorted(codeUnitOrder)
 }
 
-export const isInFootprint = (file: string, features: readonly Feature[]): boolean =>
+export const isInFootprint = ({ features, file }: { readonly features: readonly Feature[]; readonly file: string }): boolean =>
   features.some((feature) => FEATURES[feature].files.some((glob) => posix.matchesGlob(file, glob)))
 
 export const removedNames = (features: readonly Feature[]): Map<string, string[]> =>
@@ -76,26 +76,36 @@ const namespacesOf = (files: readonly string[]): Set<string> =>
       .map((file) => posix.basename(file, MESSAGE_EXTENSION)),
   )
 
-export const removedNamespaces = (deleted: readonly string[], kept: readonly string[]): Set<string> => {
+export const removedNamespaces = ({
+  deleted,
+  kept,
+}: {
+  readonly deleted: readonly string[]
+  readonly kept: readonly string[]
+}): Set<string> => {
   const keptNamespaces = namespacesOf(kept)
 
   return new Set([...namespacesOf(deleted)].filter((namespace) => !keptNamespaces.has(namespace)))
 }
 
-export const featureRemoval = (
-  features: readonly Feature[],
-  files: readonly string[],
-  { generated, read }: ProjectSource,
-): FeatureRemoval => {
+export const featureRemoval = ({
+  features,
+  files,
+  projectSource: { generated, read },
+}: {
+  readonly features: readonly Feature[]
+  readonly files: readonly string[]
+  readonly projectSource: ProjectSource
+}): FeatureRemoval => {
   const removed = removedFeatures(features)
-  const kept = files.filter((file) => !isInFootprint(file, removed))
-  const deleted = files.filter((file) => isInFootprint(file, removed))
+  const kept = files.filter((file) => !isInFootprint({ features: removed, file }))
+  const deleted = files.filter((file) => isInFootprint({ features: removed, file }))
   const pruned = pruneProject({
     deleted: new Set(deleted),
     generated,
     kept,
     names: removedNames(removed),
-    namespaces: removedNamespaces(deleted, kept),
+    namespaces: removedNamespaces({ deleted, kept }),
     read,
   })
 
@@ -105,10 +115,16 @@ export const featureRemoval = (
 export const problemLines = (problems: readonly PruneProblem[]): string[] =>
   problems.map(({ column, file, line, reason }) => `${file}:${String(line)}:${String(column)}: ${reason}`)
 
-export const danglingScripts = (source: string, { isBinary, isGone }: ScriptTargets): string[] => {
+export const danglingScripts = ({
+  scriptTargets: { isBinary, isGone },
+  source,
+}: {
+  readonly scriptTargets: ScriptTargets
+  readonly source: string
+}): string[] => {
   const scripts = scriptsOf(source)
   const steps = Object.entries(scripts).flatMap(([name, command]) =>
-    stepsOf(command).map((step): [string, ScriptReferences] => [name, referencesOf(step, ".")]),
+    stepsOf(command).map((step): [string, ScriptReferences] => [name, referencesOf({ directory: ".", step })]),
   )
   const files = steps.flatMap(([name, { files: named }]) =>
     named.filter((file) => isGone(file)).map((file) => `${PACKAGE_FILE}: \`${name}\` names ${file}, which the removed features delete`),
@@ -124,7 +140,7 @@ export const danglingScripts = (source: string, { isBinary, isGone }: ScriptTarg
 
 const gitFiles = (pathspecs: readonly string[]): string[] => {
   const { stdout } = spawnSync(
-    systemExecutable(SYSTEM_EXECUTABLE.GIT),
+    systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
     ["ls-files", "-z", "--cached", "--others", "--exclude-standard", "--deduplicate", "--", ...pathspecs],
     {
       encoding: "utf8",
@@ -134,7 +150,13 @@ const gitFiles = (pathspecs: readonly string[]): string[] => {
   return stdout.split("\0").filter((file) => file.length > 0 && existsSync(file))
 }
 
-const copyProject = ({ kept, sources }: FeatureRemoval, root: string): void => {
+const copyProject = ({
+  featureRemoval: { kept, sources },
+  root,
+}: {
+  readonly featureRemoval: FeatureRemoval
+  readonly root: string
+}): void => {
   for (const file of kept) {
     mkdirSync(posix.dirname(join(root, file)), { recursive: true })
     cpSync(file, join(root, file))
@@ -147,14 +169,22 @@ const copyProject = ({ kept, sources }: FeatureRemoval, root: string): void => {
   symlinkSync(resolve(DEPENDENCIES), join(root, DEPENDENCIES))
 }
 
-const siteChecks = (removal: FeatureRemoval, root: string): boolean =>
-  DERIVED_SCRIPTS.every((script) => runCommand(process.execPath, ["run", script], { cwd: root }).status === 0) &&
-  runCommand(process.execPath, [...FORMAT, ...removal.sources.keys()], { cwd: root }).status === 0 &&
-  runCommand(process.execPath, TYPE_CHECK, { cwd: root }).status === 0 &&
-  runCommand(process.execPath, TRANSLATION_CHECK, { cwd: root }).status === 0
+const siteChecks = ({ removal, root }: { readonly removal: FeatureRemoval; readonly root: string }): boolean =>
+  DERIVED_SCRIPTS.every((script) => runCommand({ args: ["run", script], command: process.execPath, cwd: root }).status === 0) &&
+  runCommand({ args: [...FORMAT, ...removal.sources.keys()], command: process.execPath, cwd: root }).status === 0 &&
+  runCommand({ args: TYPE_CHECK, command: process.execPath, cwd: root }).status === 0 &&
+  runCommand({ args: TRANSLATION_CHECK, command: process.execPath, cwd: root }).status === 0
 
-const checkScenario = (scenario: FeatureScenario, files: readonly string[], project: ProjectSource): boolean => {
-  const removal = featureRemoval(FEATURE_SCENARIOS[scenario], files, project)
+const checkScenario = ({
+  files,
+  project,
+  scenario,
+}: {
+  readonly files: readonly string[]
+  readonly project: ProjectSource
+  readonly scenario: FeatureScenario
+}): boolean => {
+  const removal = featureRemoval({ features: FEATURE_SCENARIOS[scenario], files, projectSource: project })
   const root = mkdtempSync(join(tmpdir(), `check-features-${scenario}-`))
 
   console.log(
@@ -163,9 +193,12 @@ const checkScenario = (scenario: FeatureScenario, files: readonly string[], proj
 
   const projectFiles = new Set(files)
   const kept = new Set(removal.kept)
-  const dangling = danglingScripts(removal.sources.get(PACKAGE_FILE) ?? project.read(PACKAGE_FILE), {
-    isBinary: (name) => existsSync(join(DEPENDENCIES, BINARIES, name)),
-    isGone: (file) => projectFiles.has(file) && !kept.has(file),
+  const dangling = danglingScripts({
+    scriptTargets: {
+      isBinary: (name) => existsSync(join(DEPENDENCIES, BINARIES, name)),
+      isGone: (file) => projectFiles.has(file) && !kept.has(file),
+    },
+    source: removal.sources.get(PACKAGE_FILE) ?? project.read(PACKAGE_FILE),
   })
 
   if (removal.problems.length > 0 || dangling.length > 0) {
@@ -173,9 +206,9 @@ const checkScenario = (scenario: FeatureScenario, files: readonly string[], proj
   }
 
   try {
-    copyProject(removal, root)
+    copyProject({ featureRemoval: removal, root })
 
-    return siteChecks(removal, root) && removal.problems.length === 0 && dangling.length === 0
+    return siteChecks({ removal, root }) && removal.problems.length === 0 && dangling.length === 0
   } finally {
     rmSync(root, { force: true, recursive: true })
   }
@@ -186,7 +219,7 @@ if (import.meta.main) {
   const files = gitFiles([])
   const project: ProjectSource = { generated: new Set(gitFiles([GENERATED])), read: (file) => readFileSync(file, "utf8") }
   const scenarios = requested.length > 0 ? requested : Object.values(FEATURE_SCENARIO)
-  const failed = scenarios.filter((scenario) => !checkScenario(scenario, files, project))
+  const failed = scenarios.filter((scenario) => !checkScenario({ files, project, scenario }))
 
   if (failed.length > 0) {
     const failures = failed.map((scenario) => `in ${scenario}`).join(", ")

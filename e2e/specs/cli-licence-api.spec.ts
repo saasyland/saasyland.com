@@ -49,16 +49,16 @@ const ACTIVATION = CLI_ACTIVATION
 
 const RETRY_AFTER_SECONDS = /^[1-9]\d*$/u
 
-const freshLicenceKey = async (request: APIRequestContext, baseURL: string | undefined): Promise<string> => {
+const freshLicenceKey = async ({ baseURL, request }: { readonly baseURL: string | undefined; readonly request: APIRequestContext }): Promise<string> => {
   const { userId } = await signUpBuyer(baseURL)
-  const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+  const { key } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
   return key
 }
 
-const repeat = async <Result>(times: number, send: () => Promise<Result>): Promise<Result[]> =>
+const repeat = async <Result>({ send, times }: { readonly send: () => Promise<Result>; readonly times: number }): Promise<Result[]> =>
   Promise.all(Array.from({ length: times }, async () => send()))
 
-const summary = ({ tier }: CliTestLicense, machinesUsed: number): Api["license"] => ({
+const summary = ({ cliTestLicense: { tier }, machinesUsed }: { readonly cliTestLicense: CliTestLicense; readonly machinesUsed: number }): Api["license"] => ({
   machineLimit: LICENSE_ACTIVATION_LIMITS[tier],
   machinesUsed,
   tier,
@@ -73,11 +73,11 @@ const test = base.extend<{ cliMachine: CliMachine }>({
 
     await runWith({ connection, license })
 
-    const read = await sendToApi(API_ENDPOINT.LICENSE, {}, connection)
+    const read = await sendToApi({ endpoint: API_ENDPOINT.LICENSE, input: {}, connection })
     assert(read.success)
     const held = read.data.machines.find(({ current }) => current)
     if (held !== undefined) {
-      expect(await sendToApi(API_ENDPOINT.DEACTIVATE, { params: { activationId: held.id } }, connection)).toMatchObject({ success: true })
+      expect(await sendToApi({ endpoint: API_ENDPOINT.DEACTIVATE, input: { params: { activationId: held.id } }, connection })).toMatchObject({ success: true })
     }
   },
 })
@@ -86,22 +86,22 @@ test.describe("CLI licence API", () => {
   test("activates, reuses, validates and releases a machine for the CLI through the Worker", async ({ cliMachine }) => {
     const { connection, license } = cliMachine
 
-    expect(await sendToApi(API_ENDPOINT.LICENSE, {}, connection)).toMatchObject({
-      data: { license: summary(license, SEEDED_MACHINES), machines: [{ current: false, id: license.activation.id }] },
+    expect(await sendToApi({ endpoint: API_ENDPOINT.LICENSE, input: {}, connection })).toMatchObject({
+      data: { license: summary({ cliTestLicense: license, machinesUsed: SEEDED_MACHINES }), machines: [{ current: false, id: license.activation.id }] },
     })
 
-    const created = await sendToApi(API_ENDPOINT.ACTIVATE, ACTIVATION, connection)
+    const created = await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION, connection })
     assert(created.success)
-    expect(created.data.license).toStrictEqual(summary(license, SEEDED_MACHINES + 1))
+    expect(created.data.license).toStrictEqual(summary({ cliTestLicense: license, machinesUsed: SEEDED_MACHINES + 1 }))
     const { activationId } = created.data
     const activation = { params: { activationId } }
 
-    expect(await sendToApi(API_ENDPOINT.ACTIVATE, ACTIVATION, connection)).toMatchObject({ data: { activationId } })
-    expect(await sendToApi(API_ENDPOINT.VALIDATE, activation, connection)).toMatchObject({ success: true })
-    expect(await sendToApi(API_ENDPOINT.DEACTIVATE, activation, connection)).toMatchObject({
-      data: { license: summary(license, SEEDED_MACHINES) },
+    expect(await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION, connection })).toMatchObject({ data: { activationId } })
+    expect(await sendToApi({ endpoint: API_ENDPOINT.VALIDATE, input: activation, connection })).toMatchObject({ success: true })
+    expect(await sendToApi({ endpoint: API_ENDPOINT.DEACTIVATE, input: activation, connection })).toMatchObject({
+      data: { license: summary({ cliTestLicense: license, machinesUsed: SEEDED_MACHINES }) },
     })
-    expect(await sendToApi(API_ENDPOINT.VALIDATE, activation, connection)).toStrictEqual({
+    expect(await sendToApi({ endpoint: API_ENDPOINT.VALIDATE, input: activation, connection })).toStrictEqual({
       failure: { code: API_ERROR.ACTIVATION_NOT_FOUND },
       success: false,
     })
@@ -110,12 +110,12 @@ test.describe("CLI licence API", () => {
   test("signs a URL to a release's bundle that the Worker serves with the digest and size it promised", async ({ baseURL, cliMachine }) => {
     const { connection } = cliMachine
     const archive = readFileSync(join(TEST_BUNDLE.fixture, bundleObjectKey(TEST_BUNDLE.version)))
-    const created = await sendToApi(API_ENDPOINT.ACTIVATE, ACTIVATION, connection)
+    const created = await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION, connection })
     assert(created.success)
     const params = { activationId: created.data.activationId }
 
-    const bundle = await sendToApi(API_ENDPOINT.BUNDLE, { body: { answers: STACK_DEFAULTS, version: TEST_BUNDLE.version }, params }, connection)
-    const unreleased = await sendToApi(API_ENDPOINT.BUNDLE, { body: { answers: STACK_DEFAULTS, version: UNRELEASED_VERSION }, params }, connection)
+    const bundle = await sendToApi({ endpoint: API_ENDPOINT.BUNDLE, input: { body: { answers: STACK_DEFAULTS, version: TEST_BUNDLE.version }, params }, connection })
+    const unreleased = await sendToApi({ endpoint: API_ENDPOINT.BUNDLE, input: { body: { answers: STACK_DEFAULTS, version: UNRELEASED_VERSION }, params }, connection })
 
     assert(bundle.success)
     expect(bundle.data).toMatchObject({ sha256: createHash("sha256").update(gunzipSync(archive)).digest("hex"), size: archive.byteLength })
@@ -133,7 +133,7 @@ test.describe("CLI licence API", () => {
   test("refuses a key the site never issued", async ({ baseURL }) => {
     const machine = await deriveMachineId(ACTIVATION_KIND.MACHINE, [crypto.randomUUID()])
 
-    expect(await sendToApi(API_ENDPOINT.LICENSE, {}, { credentials: { key: UNKNOWN_KEY, machine }, origin: String(baseURL) })).toStrictEqual({
+    expect(await sendToApi({ endpoint: API_ENDPOINT.LICENSE, input: {}, connection: { credentials: { key: UNKNOWN_KEY, machine }, origin: String(baseURL) } })).toStrictEqual({
       failure: { code: API_ERROR.INVALID_LICENSE_KEY },
       success: false,
     })
@@ -143,16 +143,16 @@ test.describe("CLI licence API", () => {
     baseURL,
     request,
   }) => {
-    const key = await freshLicenceKey(request, baseURL)
+    const key = await freshLicenceKey({ request, baseURL })
     const limit = LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]
     for (let used = 1; used <= limit; used += 1) {
-      expect(await sendToApi(API_ENDPOINT.ACTIVATE, ACTIVATION, await machineConnection(key, baseURL))).toMatchObject({
+      expect(await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION, connection: await machineConnection({ key, baseURL }) })).toMatchObject({
         data: { license: { machinesUsed: used } },
         success: true,
       })
     }
 
-    const refused = await sendToApi(API_ENDPOINT.ACTIVATE, ACTIVATION, await machineConnection(key, baseURL))
+    const refused = await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION, connection: await machineConnection({ key, baseURL }) })
 
     expect(refused).toMatchObject({
       failure: { code: API_ERROR.ACTIVATION_LIMIT_REACHED, license: { machineLimit: limit, machinesUsed: limit, tier: LICENSE_TIER.CORE } },
@@ -166,12 +166,12 @@ test.describe("CLI licence API", () => {
     baseURL,
     request,
   }) => {
-    const key = await freshLicenceKey(request, baseURL)
+    const key = await freshLicenceKey({ request, baseURL })
     const ciRun = async (name: string) => {
       const repository = ciRepository({ [CI_REPOSITORY_VARIABLE]: name })
       assert(repository !== undefined)
       const connection = { credentials: { key, machine: await deriveMachineId(ACTIVATION_KIND.CI, repository.identity) }, origin: String(baseURL) }
-      return sendToApi(API_ENDPOINT.ACTIVATE, { body: { ...ACTIVATION.body, kind: ACTIVATION_KIND.CI, label: repository.name } }, connection)
+      return sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: { body: { ...ACTIVATION.body, kind: ACTIVATION_KIND.CI, label: repository.name } }, connection })
     }
 
     const first = await ciRun("acme/storefront")
@@ -188,19 +188,19 @@ test.describe("CLI licence API", () => {
   test("refuses requests over the limit for one address or one key with rateLimited and a Retry-After", async ({ baseURL, request }) => {
     const address = ownAddress()
     const unknown = { credentials: { key: `SAASYLAND-${crypto.randomUUID()}`, machine: await deriveMachineId(ACTIVATION_KIND.MACHINE, [crypto.randomUUID()]) }, origin: String(baseURL) }
-    const fromOneAddress = async () => fetch(fromAddress(apiRequest(API_ENDPOINT.LICENSE, {}, unknown), address))
+    const fromOneAddress = async () => fetch(fromAddress({ request: apiRequest(API_ENDPOINT.LICENSE, {}, unknown), address }))
 
-    const allowed = await repeat(RATE_LIMIT.REQUESTS_PER_ADDRESS, async () => readApiResponse(API_ENDPOINT.LICENSE, await fromOneAddress()))
+    const allowed = await repeat({ times: RATE_LIMIT.REQUESTS_PER_ADDRESS, send: async () => readApiResponse(API_ENDPOINT.LICENSE, await fromOneAddress()) })
     const overAddress = await fromOneAddress()
 
     expect(allowed).toStrictEqual(Array.from(allowed, () => ({ failure: { code: API_ERROR.INVALID_LICENSE_KEY }, success: false })))
     expect(overAddress.headers.get(API_HEADER.RETRY_AFTER)).toMatch(RETRY_AFTER_SECONDS)
     expect(await readApiResponse(API_ENDPOINT.LICENSE, overAddress)).toMatchObject({ failure: { code: API_ERROR.RATE_LIMITED }, success: false })
 
-    const connection = await machineConnection(await freshLicenceKey(request, baseURL), baseURL)
-    const fromAnyAddress = async () => fetch(fromAddress(apiRequest(API_ENDPOINT.LICENSE, {}, connection)))
+    const connection = await machineConnection({ key: await freshLicenceKey({ request, baseURL }), baseURL })
+    const fromAnyAddress = async () => fetch(fromAddress({ request: apiRequest(API_ENDPOINT.LICENSE, {}, connection) }))
 
-    const answered = await repeat(RATE_LIMIT.REQUESTS_PER_LICENSE_KEY, async () => readApiResponse(API_ENDPOINT.LICENSE, await fromAnyAddress()))
+    const answered = await repeat({ times: RATE_LIMIT.REQUESTS_PER_LICENSE_KEY, send: async () => readApiResponse(API_ENDPOINT.LICENSE, await fromAnyAddress()) })
     const overKey = await fromAnyAddress()
 
     expect(answered.every(({ success }) => success)).toBe(true)
@@ -213,7 +213,7 @@ test.describe("CLI licence API", () => {
     const malformed = [JSON.stringify({ ...ACTIVATION.body, kind: "laptop" }), "{"]
 
     for (const body of malformed) {
-      expect(await readApiResponse(API_ENDPOINT.ACTIVATE, await fetch(fromAddress(new Request(valid, { body }))))).toMatchObject({
+      expect(await readApiResponse(API_ENDPOINT.ACTIVATE, await fetch(fromAddress({ request: new Request(valid, { body }) })))).toMatchObject({
         failure: { code: API_ERROR.INVALID_REQUEST },
         success: false,
       })
@@ -221,10 +221,10 @@ test.describe("CLI licence API", () => {
   })
 
   test("answers serviceUnavailable with a Retry-After when Polar cannot be reached", async ({ baseURL, request }) => {
-    const key = await freshLicenceKey(request, baseURL)
-    await cutOffPolar(request, key)
+    const key = await freshLicenceKey({ request, baseURL })
+    await cutOffPolar({ request, key })
 
-    const response = await fetch(fromAddress(apiRequest(API_ENDPOINT.LICENSE, {}, await machineConnection(key, baseURL))))
+    const response = await fetch(fromAddress({ request: apiRequest(API_ENDPOINT.LICENSE, {}, await machineConnection({ key, baseURL })) }))
 
     expect(response.headers.get(API_HEADER.RETRY_AFTER)).toBe(String(LICENSE_API_RETRY_AFTER_SECONDS))
     expect(await readApiResponse(API_ENDPOINT.LICENSE, response)).toStrictEqual({
@@ -234,15 +234,15 @@ test.describe("CLI licence API", () => {
   })
 
   test("signs a bundle for every answer the published CLI can send, not only the defaults", async ({ baseURL, request }) => {
-    const connection = await machineConnection(await freshLicenceKey(request, baseURL), baseURL)
-    const activated = await sendToApi(API_ENDPOINT.ACTIVATE, ACTIVATION, connection)
+    const connection = await machineConnection({ key: await freshLicenceKey({ request, baseURL }), baseURL })
+    const activated = await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: ACTIVATION, connection })
     assert(activated.success)
     const params = { activationId: activated.data.activationId }
 
     const bundles = await Promise.all(
       EVERY_STACK_ANSWER.map(async (answers) => ({
         answers,
-        bundle: await sendToApi(API_ENDPOINT.BUNDLE, { body: { answers, version: TEST_BUNDLE.version }, params }, connection),
+        bundle: await sendToApi({ endpoint: API_ENDPOINT.BUNDLE, input: { body: { answers, version: TEST_BUNDLE.version }, params }, connection }),
       })),
     )
 

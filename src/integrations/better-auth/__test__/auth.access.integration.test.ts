@@ -15,7 +15,7 @@ describe("auth.access integration", () => {
 
   it("allows admins to manage settings through Better Auth permission checks", async () => {
     const { headers, userId } = await signUpAndVerify()
-    await promoteToAdmin(userId)
+    await promoteToAdmin({ userId })
 
     const permission = await auth.api.userHasPermission({
       body: { permissions: { settings: ["manage"] }, role: ROLE_CODES.ADMIN },
@@ -38,7 +38,7 @@ describe("auth.access integration", () => {
 
   it("lets admins change another user's role", async () => {
     const admin = await signUpAndVerify()
-    await promoteToAdmin(admin.userId)
+    await promoteToAdmin({ userId: admin.userId })
     const target = await signUpAndVerify()
 
     await auth.api.setRole({ body: { role: ROLE_CODES.ADMIN, userId: target.userId }, headers: admin.headers })

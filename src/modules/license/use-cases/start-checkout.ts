@@ -28,36 +28,53 @@ interface TierPrice {
   readonly metadata: Record<string, string>
 }
 
-const adHocPrices = (productId: string, amount: number): Pick<models.CheckoutCreate, "prices"> => ({
+const adHocPrices = ({
+  amount,
+  productId,
+}: {
+  readonly amount: number
+  readonly productId: string
+}): Pick<models.CheckoutCreate, "prices"> => ({
   prices: { [productId]: [{ amount_type: POLAR_FIXED_PRICE, price_amount: amount, price_currency: POLAR_PRICE_CURRENCY }] },
 })
 
-const fullPrice = (tier: License["startCheckout"]["tier"]): number => toMinorUnits(TIER_PRICES[tier], DEFAULT_CURRENCY_CODE)
+const fullPrice = (tier: License["startCheckout"]["tier"]): number =>
+  toMinorUnits({ amount: TIER_PRICES[tier], currency: DEFAULT_CURRENCY_CODE })
 
-const tierPrice = async (
-  current: License["select"] | undefined,
-  tier: License["startCheckout"]["tier"],
-  headers: Headers,
-): Promise<TierPrice> => {
+const tierPrice = async ({
+  current,
+  headers,
+  tier,
+}: {
+  readonly current: License["select"] | undefined
+  readonly headers: Headers
+  readonly tier: License["startCheckout"]["tier"]
+}): Promise<TierPrice> => {
   if (!canUpgrade(current, tier)) {
-    const amount = toMinorUnits(buyerTierPrice(headers, tier), DEFAULT_CURRENCY_CODE)
+    const amount = toMinorUnits({ amount: buyerTierPrice({ headers, tier }), currency: DEFAULT_CURRENCY_CODE })
 
     return { amount, discountable: amount === fullPrice(tier), metadata: {} }
   }
 
-  const upgrade = await upgradePrice(current, tier, headers)
+  const upgrade = await upgradePrice({ headers, license: current, tier })
 
   return { amount: upgrade.amount, discountable: false, metadata: upgradeMetadata({ order: upgrade.fromOrder, tier: upgrade.fromTier }) }
 }
 
-const checkoutTerms = ({ amount, discountable, metadata }: TierPrice, tier: License["startCheckout"]["tier"]): CheckoutTerms => ({
+const checkoutTerms = ({
+  tier,
+  tierPrice: { amount, discountable, metadata },
+}: {
+  readonly tier: License["startCheckout"]["tier"]
+  readonly tierPrice: TierPrice
+}): CheckoutTerms => ({
   allow_discount_codes: discountable,
   metadata,
-  ...(amount !== fullPrice(tier) && adHocPrices(POLAR_PRODUCT_IDS[tier], amount)),
+  ...(amount !== fullPrice(tier) && adHocPrices({ amount, productId: POLAR_PRODUCT_IDS[tier] })),
 })
 
 export const startCheckout = createServerFn({ method: "POST" })
-  .middleware([withRateLimit(CHECKOUT_RATE_LIMIT_KIND, CHECKOUT_RATE_LIMIT), authorized()])
+  .middleware([withRateLimit({ ...CHECKOUT_RATE_LIMIT, kind: CHECKOUT_RATE_LIMIT_KIND }), authorized()])
   .validator((input: License["startCheckout"]) => licenseZodSchemas.startCheckout.parse(input))
   .handler(async ({ context, data: { locale, redirect, returnPath, tier } }) => {
     const current = await getLicense(context.auth.user.id)
@@ -67,13 +84,18 @@ export const startCheckout = createServerFn({ method: "POST" })
     }
 
     const purchase = new URLSearchParams({ ...(redirect !== undefined && { redirect }), tier })
-    const price = await tierPrice(current, tier, context.requestHeaders)
+    const price = await tierPrice({ current, headers: context.requestHeaders, tier })
 
-    return createCheckout(
-      context,
-      { locale, productId: POLAR_PRODUCT_IDS[tier], returnPath, successPath: `${ROUTES.APP.INDEX}?${purchase.toString()}` },
-      checkoutTerms(price, tier),
-    )
+    return createCheckout({
+      checkoutContext: context,
+      checkoutRequest: {
+        locale,
+        productId: POLAR_PRODUCT_IDS[tier],
+        returnPath,
+        successPath: `${ROUTES.APP.INDEX}?${purchase.toString()}`,
+      },
+      terms: checkoutTerms({ tier, tierPrice: price }),
+    })
   })
 
 export const startCheckoutMutation = mutationOptions({

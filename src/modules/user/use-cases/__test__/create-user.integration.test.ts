@@ -26,11 +26,15 @@ describe("the role of a user an admin creates", () => {
     "is one of the site's roles, so create-user refuses %j",
     async (role) => {
       const admin = await signUpAndVerify()
-      await promoteToAdmin(admin.userId)
+      await promoteToAdmin({ userId: admin.userId })
       const { email, name } = createTestAccount()
 
       const response = await auth.handler(
-        postJson(CREATE_USER, { email, name, password: AUTH_TEST_PASSWORD, ...role }, { cookie: admin.headers.get("cookie") ?? "" }),
+        postJson({
+          body: { email, name, password: AUTH_TEST_PASSWORD, ...role },
+          browser: { cookie: admin.headers.get("cookie") ?? "" },
+          pathname: CREATE_USER,
+        }),
       )
 
       expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)

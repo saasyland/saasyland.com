@@ -117,7 +117,10 @@ const REFUNDED = orderOf({
 
 const PENDING = orderOf({ description: "Pending kit", id: "ord_pending", status: POLAR_ORDER_STATUS.PENDING })
 
-const renderBilling = async (path: string = ROUTES.APP.BILLING, locale: SupportedLocale = "en-US") => {
+const renderBilling = async ({
+  locale = "en-US",
+  path = ROUTES.APP.BILLING,
+}: { readonly locale?: SupportedLocale; readonly path?: string } = {}) => {
   const queryClient = new QueryClient({
     defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: QUERY_STALE_TIME_MS } },
   })
@@ -306,7 +309,7 @@ describe("the billing page", () => {
   })
 
   it("speaks the reader's language", async () => {
-    await renderBilling(ROUTES.APP.BILLING, "pl-PL")
+    await renderBilling({ locale: "pl-PL", path: ROUTES.APP.BILLING })
 
     expect(await screen.findByRole("heading", { level: 1, name: plPagesBillingMessages.metadata.title })).toBeVisible()
     expect(screen.getByRole("button", { name: plPagesBillingMessages.manage })).toBeVisible()

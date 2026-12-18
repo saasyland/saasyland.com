@@ -128,7 +128,7 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <Card>
@@ -141,7 +141,7 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
         <CardContent className="flex flex-col gap-4">
           <CourseCover
             className="w-full rounded-md border border-border"
-            course={{ cover: course.cover, icon: course.icon, title: localize(course.title, getCurrentLocale()) }}
+            course={{ cover: course.cover, icon: course.icon, title: localize({ locale: getCurrentLocale(), text: course.title }) }}
             sizes={PREVIEW_SIZES}
           />
           <form.Field name="file">

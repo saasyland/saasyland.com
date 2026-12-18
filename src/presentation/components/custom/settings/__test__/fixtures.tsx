@@ -23,7 +23,7 @@ import { ROUTES } from "~/src/routes"
 
 type SettingsSession = ReturnType<typeof createAuthSessionFixture>
 
-interface SettingsRenderOptions {
+export interface SettingsRenderOptions {
   readonly accounts?: readonly Account["linked"][]
   readonly locale?: string
   readonly messages?: AbstractIntlMessages
@@ -88,7 +88,7 @@ const settingsQueryClient = ({
   return queryClient
 }
 
-export const renderSettings = (ui: ReactElement, options: SettingsRenderOptions = {}) => {
+export const renderSettings = ({ ui, ...options }: SettingsRenderOptions & { readonly ui: ReactElement }) => {
   const { locale = "en-US", messages = settingsMessages, path = ROUTES.APP.SETTINGS.INDEX } = options
   const queryClient = settingsQueryClient(options)
   const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()

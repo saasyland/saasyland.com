@@ -27,10 +27,13 @@ import { ROUTES } from "~/src/routes"
 const RECENT_STORAGE_KEY = "admin-command-palette-recent"
 const ADA: SearchHit = { detail: "ada@example.test", id: "user-ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.USERS.INDEX}/user-ada` }
 
-const seedSearch = (
-  text: string,
-  hits: { readonly courses?: SearchHit[]; readonly orders?: SearchHit[]; readonly users?: SearchHit[] },
-) => {
+const seedSearch = ({
+  hits,
+  text,
+}: {
+  readonly hits: { readonly courses?: SearchHit[]; readonly orders?: SearchHit[]; readonly users?: SearchHit[] }
+  readonly text: string
+}) => {
   const queryClient = adminQueryClient()
   const locale = I18N.DEFAULT_LOCALE
   const seeds = [
@@ -47,14 +50,14 @@ const seedSearch = (
 }
 
 const renderPalette = (queryClient = adminQueryClient()) => {
-  const { router } = renderAdmin(<AdminCommandPalette />, { queryClient })
+  const { router } = renderAdmin({ queryClient, ui: <AdminCommandPalette /> })
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
   const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
 
   return { navigate, preloadRoute, user: controlTimers() }
 }
 
-const searchFor = async (user: ReturnType<typeof userEvent.setup>, text: string): Promise<void> => {
+const searchFor = async ({ text, user }: { readonly text: string; readonly user: ReturnType<typeof userEvent.setup> }): Promise<void> => {
   await user.paste(text)
   await passTime(COMMAND_SEARCH_DEBOUNCE_MS)
 }
@@ -108,10 +111,10 @@ describe("admin command palette", () => {
   })
 
   it("finds a user on the server, opens the profile and lists it under recent the next time", async () => {
-    const { navigate, user } = renderPalette(seedSearch("ada", { users: [ADA] }))
+    const { navigate, user } = renderPalette(seedSearch({ hits: { users: [ADA] }, text: "ada" }))
 
     const dialog = await openPalette(user)
-    await searchFor(user, "ada")
+    await searchFor({ text: "ada", user })
     const hit = await within(dialog).findByRole("menuitem", { name: /Ada Lovelace/u })
     expect(hit).toHaveTextContent(ADA.detail)
     expect(within(dialog).getByText(authNavigation.search.users)).toBeVisible()
@@ -129,10 +132,10 @@ describe("admin command palette", () => {
 
   it("moves through results with the arrow keys and opens an order with Enter", async () => {
     const order: SearchHit = { detail: "ord_ada · Core", id: "ord_ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.ORDERS}/ord_ada` }
-    const { navigate, user } = renderPalette(seedSearch("ord_ada", { orders: [order] }))
+    const { navigate, user } = renderPalette(seedSearch({ hits: { orders: [order] }, text: "ord_ada" }))
 
     const dialog = await openPalette(user)
-    await searchFor(user, "ord_ada")
+    await searchFor({ text: "ord_ada", user })
     await within(dialog).findByRole("menuitem", { name: /ord_ada/u })
     expect(within(dialog).getByText(paymentsNavigation.search.orders)).toBeVisible()
     expect(within(dialog).queryByText(copy.groups.pages)).toBeNull()
@@ -143,10 +146,10 @@ describe("admin command palette", () => {
 
   it("loads a result's page when the pointer rests on it", async () => {
     const order: SearchHit = { detail: "ord_ada · Core", id: "ord_ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.ORDERS}/ord_ada` }
-    const { preloadRoute, user } = renderPalette(seedSearch("ord_ada", { orders: [order] }))
+    const { preloadRoute, user } = renderPalette(seedSearch({ hits: { orders: [order] }, text: "ord_ada" }))
 
     const dialog = await openPalette(user)
-    await searchFor(user, "ord_ada")
+    await searchFor({ text: "ord_ada", user })
     await user.hover(await within(dialog).findByRole("menuitem", { name: /ord_ada/u }))
 
     expect(preloadRoute).toHaveBeenCalledExactlyOnceWith({ to: order.to })
@@ -154,10 +157,10 @@ describe("admin command palette", () => {
 
   it("keeps the pages and actions that match beside the records, and drops the records below two letters", async () => {
     const course: SearchHit = { detail: "shipping", id: "course-1", title: "Shipping", to: `${ROUTES.ADMIN.COURSES.INDEX}/course-1` }
-    const { user } = renderPalette(seedSearch("sh", { courses: [course] }))
+    const { user } = renderPalette(seedSearch({ hits: { courses: [course] }, text: "sh" }))
 
     const dialog = await openPalette(user)
-    await searchFor(user, "sh")
+    await searchFor({ text: "sh", user })
     expect(await within(dialog).findByRole("menuitem", { name: /Shipping/u })).toBeVisible()
     expect(within(dialog).getByText(coursesNavigation.search.courses)).toBeVisible()
     await user.keyboard("{Backspace}")
@@ -179,12 +182,12 @@ describe("admin command palette", () => {
   })
 
   it("searches no records the signed-in role may not read", async () => {
-    const queryClient = seedSearch("ada", { users: [ADA] })
+    const queryClient = seedSearch({ hits: { users: [ADA] }, text: "ada" })
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
     const { user } = renderPalette(queryClient)
 
     const dialog = await openPalette(user)
-    await searchFor(user, "ada")
+    await searchFor({ text: "ada", user })
 
     expect(await within(dialog).findByText(copy.empty.replace("{query}", "ada"))).toBeVisible()
   })
@@ -259,7 +262,7 @@ describe("admin command palette sessions", () => {
     const { navigate, user } = renderPalette()
 
     const dialog = await openPalette(user)
-    await searchFor(user, "sett")
+    await searchFor({ text: "sett", user })
     await user.click(within(dialog).getByRole("menuitem", { name: /^Settings/u }))
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: ROUTES.ADMIN.SETTINGS })
     fireEvent.keyDown(document, { ctrlKey: true, key: "k" })

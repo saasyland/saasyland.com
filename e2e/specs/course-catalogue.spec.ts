@@ -55,40 +55,40 @@ test("an administrator orders the catalogue by dragging a course and with the ke
   const suffix = crypto.randomUUID().slice(0, 8)
   const first = { slug: `e2e-${suffix}-a`, title: `Catalogue order ${suffix} a` }
   const second = { slug: `e2e-${suffix}-b`, title: `Catalogue order ${suffix} b` }
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   for (const course of [first, second]) {
-    await createCourse(page, appPage, course)
+    await createCourse({ page, appPage, course })
   }
 
-  const grid = gridOf(page, coursesMessages.title)
+  const grid = gridOf({ page, label: coursesMessages.title })
   const rowOf = (course: { readonly slug: string }): Locator => grid.getByRole("row").filter({ hasText: course.slug })
   const handleOf = (course: { readonly slug: string }): Locator => rowOf(course).getByRole("button", { name: gridMessages.rows.handle })
   const rowIndex = (course: { readonly slug: string }): Promise<number> =>
     rowOf(course).evaluate((row: HTMLTableRowElement) => row.rowIndex)
-  const isAbove = async (upper: { readonly slug: string }, lower: { readonly slug: string }): Promise<boolean> =>
+  const isAbove = async ({ lower, upper }: { readonly lower: { readonly slug: string }; readonly upper: { readonly slug: string } }): Promise<boolean> =>
     (await rowIndex(upper)) < (await rowIndex(lower))
   const openCatalogue = async (): Promise<void> => {
-    await openCatalogueOrder(page, appPage)
+    await openCatalogueOrder({ page, appPage })
     await appPage.waitForHydration(handleOf(second))
   }
 
   try {
     await openCatalogue()
-    expect(await isAbove(first, second)).toBe(true)
+    expect(await isAbove({ upper: first, lower: second })).toBe(true)
 
-    await saveCourseMove(page, async () => handleOf(second).dragTo(rowOf(first), { steps: DRAG_STEPS }))
+    await saveCourseMove({ page, move: async () => handleOf(second).dragTo(rowOf(first), { steps: DRAG_STEPS }) })
     await openCatalogue()
-    expect(await isAbove(second, first)).toBe(true)
+    expect(await isAbove({ upper: second, lower: first })).toBe(true)
 
     const visitor = await browser.newPage()
     await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(visitor.getByRole("link").filter({ hasText: suffix }).first()).toContainText(second.title)
     await visitor.close()
 
-    await saveCourseMove(page, async () => handleOf(second).press("ArrowDown"))
+    await saveCourseMove({ page, move: async () => handleOf(second).press("ArrowDown") })
     await expect(handleOf(second)).toBeFocused()
     await openCatalogue()
-    expect(await isAbove(first, second)).toBe(true)
+    expect(await isAbove({ upper: first, lower: second })).toBe(true)
   } finally {
     await openCatalogue()
     for (const course of [first, second]) {
@@ -117,7 +117,7 @@ test("a course created and renamed in the admin reaches the landing page and the
   const title = `Fresh course ${suffix}`
   const renamed = `Renamed course ${suffix}`
   const href = `${ROUTES.COURSES}/${slug}`
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   const visitor = await browser.newPage()
 
   const landingShows = async (name: string): Promise<void> => {
@@ -125,12 +125,12 @@ test("a course created and renamed in the admin reaches the landing page and the
     await expect(showcase.getByRole("link", { exact: true, name }).and(visitor.locator(`[href="${href}"]`))).toBeVisible()
   }
 
-  await createCourse(page, appPage, { slug, title })
+  await createCourse({ page, appPage, course: { slug, title } })
   const editor = page.url()
 
   try {
-    await openCatalogueOrder(page, appPage)
-    await moveCourseToTop(appPage, courseRow(page, slug))
+    await openCatalogueOrder({ page, appPage })
+    await moveCourseToTop({ appPage, row: courseRow({ page, slug }) })
 
     await landingShows(title)
 
@@ -144,7 +144,7 @@ test("a course created and renamed in the admin reaches the landing page and the
     await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(visitor.getByRole("link", { name: new RegExp(renamed, "u") })).toHaveAttribute("href", href)
   } finally {
-    await deleteCourse(page, appPage, { slug })
+    await deleteCourse({ page, appPage, pick: { slug } })
     await visitor.close()
   }
 })
@@ -159,10 +159,10 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
   const slug = `e2e-cover-${suffix}`
   const title = `Covered course ${suffix}`
   const href = `${ROUTES.COURSES}/${slug}`
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   const visitor = await browser.newPage()
 
-  await createCourse(page, appPage, { slug, title })
+  await createCourse({ page, appPage, course: { slug, title } })
   const editor = page.url()
 
   try {
@@ -181,8 +181,8 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
     expect(served.headers()["content-type"]).toBe(COURSE_COVER_STORED_TYPES.webp)
     expect(served.headers()["cache-control"]).toBe("public, max-age=31536000, immutable")
 
-    await openCatalogueOrder(page, appPage)
-    await moveCourseToTop(appPage, courseRow(page, slug))
+    await openCatalogueOrder({ page, appPage })
+    await moveCourseToTop({ appPage, row: courseRow({ page, slug }) })
 
     await visitor.goto(ROUTES.COURSES, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     const catalogueCard = visitor.getByRole("link", { name: new RegExp(title, "u") })
@@ -208,7 +208,7 @@ test("an administrator uploads a course cover that the catalogue, the landing pa
     await expect(catalogueCard.locator("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
     await expect(catalogueCard.locator("img")).toHaveCount(0)
   } finally {
-    await deleteCourse(page, appPage, { slug })
+    await deleteCourse({ page, appPage, pick: { slug } })
     await visitor.close()
   }
 })
@@ -229,18 +229,18 @@ test("a course with more lessons than the landing page's course block lists ends
     slug: `lesson-${String(index + 1)}`,
     title: `Lesson ${String(index + 1)} of ${suffix}`,
   }))
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   const visitor = await browser.newPage()
 
-  await createCourse(page, appPage, { slug, title })
+  await createCourse({ page, appPage, course: { slug, title } })
 
   try {
-    await addChapter(page, chapter)
+    await addChapter({ page, title: chapter })
     for (const lesson of lessons) {
-      await expect(await addLesson(page, chapter, lesson)).toBeHidden()
+      await expect(await addLesson({ page, chapter, draftLesson: lesson })).toBeHidden()
     }
-    await openCatalogueOrder(page, appPage)
-    await moveCourseToTop(appPage, courseRow(page, slug))
+    await openCatalogueOrder({ page, appPage })
+    await moveCourseToTop({ appPage, row: courseRow({ page, slug }) })
 
     const showcase = await showcaseOf(visitor)
     const tile = showcase.getByRole("listitem").filter({ has: visitor.getByRole("link", { exact: true, name: title }) })
@@ -253,7 +253,7 @@ test("a course with more lessons than the landing page's course block lists ends
     await expect(visitor).toHaveURL(href)
     await expect(visitor.getByRole("heading", { level: 1, name: title })).toBeVisible()
   } finally {
-    await deleteCourse(page, appPage, { slug })
+    await deleteCourse({ page, appPage, pick: { slug } })
     await visitor.close()
   }
 })

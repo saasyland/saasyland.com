@@ -41,13 +41,15 @@ const KeyProbe = (): JSX.Element => {
 }
 
 const renderProbe = () =>
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <Suspense>
-        <KeyProbe />
-      </Suspense>
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <Suspense>
+          <KeyProbe />
+        </Suspense>
+      </IntlProvider>
+    ),
+  })
 
 beforeEach(() => {
   licenseKeyMock.mockReset().mockResolvedValue({ key: JSON_NULL })

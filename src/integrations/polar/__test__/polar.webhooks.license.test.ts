@@ -43,7 +43,7 @@ const PRODUCT = {
 
 const ORDER = polarOrder({
   checkoutId: JSON_NULL,
-  customer: polarCustomer("organization-billing", "billing-customer"),
+  customer: polarCustomer({ externalId: "billing-customer", organizationId: "organization-billing" }),
   metadata: {},
   product: PRODUCT,
   status: POLAR_ORDER_STATUS.PAID,
@@ -57,8 +57,8 @@ const [ORDERS, , LICENSE_EVENTS] = POLAR_EVENT_HANDLERS
 
 const deliveries = () => {
   const order = createPolarOrder({ externalCustomerId: "license-buyer", productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
-  const grant = grantPolarLicenseKey(order)
-  const dispute = createPolarDispute(order.id, POLAR_DISPUTE_STATUS.LOST)
+  const grant = grantPolarLicenseKey({ order })
+  const dispute = createPolarDispute({ orderId: order.id, status: POLAR_DISPUTE_STATUS.LOST })
 
   return [
     { event: { ...SENT, data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated }, handler: handlers.onBenefitGrantCreated },

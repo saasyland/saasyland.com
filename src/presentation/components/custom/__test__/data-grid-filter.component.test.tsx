@@ -32,7 +32,13 @@ const TEAM_CHOICES = helper.columns([
   helper.accessor("team", { header: "Team", meta: { filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: TEAMS } } }),
 ])
 
-const openFilter = async (user: ReturnType<typeof userEvent.setup>, column: string): Promise<HTMLElement> => {
+const openFilter = async ({
+  column,
+  user,
+}: {
+  readonly column: string
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: new RegExp(`^${filters.filter}`, "u") }))
   await user.click(screen.getByRole("option", { name: new RegExp(`^${column}`, "u") }))
 
@@ -61,7 +67,7 @@ describe("data grid filters", () => {
     const user = controlTimers()
     renderGrid()
 
-    const dialog = await openFilter(user, "Name")
+    const dialog = await openFilter({ column: "Name", user })
     expect(within(dialog).getByRole("heading", { name: "Filter by Name" })).toBeVisible()
     expect(within(dialog).getByRole("button", { name: filters.clear })).toBeDisabled()
     await user.paste(" ad ")
@@ -77,7 +83,7 @@ describe("data grid filters", () => {
     const user = controlTimers()
     renderGrid()
 
-    await openFilter(user, "Name")
+    await openFilter({ column: "Name", user })
     await user.paste("ad")
     await passTime(DATA_GRID_TYPING_DELAY_MS)
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
@@ -95,7 +101,7 @@ describe("data grid filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const dialog = await openFilter(user, "Team")
+    const dialog = await openFilter({ column: "Team", user })
     await user.click(within(dialog).getByRole("option", { name: "Kernels" }))
     expect(columnTexts("Name")).toStrictEqual(["Alan"])
     expect(within(chip("Team")).getByRole("button", { hidden: true, name: "Team: Kernels" })).toBeInTheDocument()
@@ -107,9 +113,9 @@ describe("data grid filters", () => {
 
   it("highlights the option under the pointer and shows each choice as a chip in the toolbar while the list stays open", async () => {
     const user = userEvent.setup()
-    renderGrid({ columns: TEAM_CHOICES })
+    renderGrid({ props: { columns: TEAM_CHOICES } })
 
-    const dialog = await openFilter(user, "Team")
+    const dialog = await openFilter({ column: "Team", user })
     const kernels = within(dialog).getByRole("option", { name: "Kernels" })
     await user.hover(kernels)
     expect(kernels).toHaveAttribute("data-hovered", "true")
@@ -129,7 +135,7 @@ describe("data grid filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const dialog = await openFilter(user, "Role")
+    const dialog = await openFilter({ column: "Role", user })
     await user.paste("zzz")
     expect(within(dialog).getByText(filters.options.none)).toBeVisible()
     await user.clear(within(dialog).getByRole("searchbox", { name: filters.options.search }))
@@ -146,7 +152,7 @@ describe("data grid filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const dialog = await openFilter(user, "Role")
+    const dialog = await openFilter({ column: "Role", user })
     await user.click(within(dialog).getByRole("option", { name: "Researcher" }))
     await user.click(within(dialog).getByRole("option", { name: "Engineer" }))
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Alan"])
@@ -160,7 +166,7 @@ describe("data grid filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const dialog = await openFilter(user, "Role")
+    const dialog = await openFilter({ column: "Role", user })
     await user.click(within(dialog).getByRole("option", { name: "Lead" }))
     await user.click(within(dialog).getByRole("option", { name: "Lead" }))
 
@@ -169,9 +175,9 @@ describe("data grid filters", () => {
 
   it("keeps every option of a short list at once from the keyboard", async () => {
     const user = userEvent.setup()
-    renderGrid({ columns: TEAM_CHOICES })
+    renderGrid({ props: { columns: TEAM_CHOICES } })
 
-    await openFilter(user, "Team")
+    await openFilter({ column: "Team", user })
     await user.keyboard("{Control>}a{/Control}")
 
     expect(within(chip("Team")).getByRole("button", { hidden: true, name: "Team: Compilers or Kernels" })).toBeInTheDocument()
@@ -183,7 +189,7 @@ describe("data grid range filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const dialog = await openFilter(user, "Age")
+    const dialog = await openFilter({ column: "Age", user })
     await user.paste("40")
     await user.tab()
     expect(columnTexts("Name")).toStrictEqual(["Grace", "Alan"])
@@ -200,7 +206,7 @@ describe("data grid range filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const dialog = await openFilter(user, "Age")
+    const dialog = await openFilter({ column: "Age", user })
     await user.tab()
     await user.paste("44")
     await user.tab()
@@ -216,7 +222,7 @@ describe("data grid range filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const dialog = await openFilter(user, "Joined")
+    const dialog = await openFilter({ column: "Joined", user })
     await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_12_MONTHS) }))
     expect(columnTexts("Name")).toStrictEqual(["Ada", "Grace"])
     await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_30_DAYS) }))
@@ -233,7 +239,7 @@ describe("data grid range filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const dialog = await openFilter(user, "Joined")
+    const dialog = await openFilter({ column: "Joined", user })
     await user.click(within(dialog).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }))
     const calendar = within(dialog).getByRole("application", { name: /Joined/u })
     await user.click(within(calendar).getByRole("button", { name: /November 1, 2026/u }))
@@ -248,9 +254,11 @@ describe("data grid range filters", () => {
   it("reads the days in UTC when the page sets no time zone", async () => {
     vi.useFakeTimers({ now: NOW, shouldAdvanceTime: true, toFake: ["Date"] })
     const user = userEvent.setup()
-    renderGrid({}, { withoutTimeZone: true })
+    renderGrid({ props: {}, withoutTimeZone: true })
 
-    await user.click(within(await openFilter(user, "Joined")).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }))
+    await user.click(
+      within(await openFilter({ column: "Joined", user })).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_7_DAYS) }),
+    )
 
     expect(columnTexts("Name")).toStrictEqual(["Ada"])
   })
@@ -259,7 +267,7 @@ describe("data grid range filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    await user.click(within(await openFilter(user, "Team")).getByRole("option", { name: "Compilers" }))
+    await user.click(within(await openFilter({ column: "Team", user })).getByRole("option", { name: "Compilers" }))
     await closePopover(user)
     await user.click(screen.getByRole("button", { name: "Remove the Team filter" }))
 
@@ -270,7 +278,7 @@ describe("data grid range filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const dialog = await openFilter(user, "Team")
+    const dialog = await openFilter({ column: "Team", user })
     await user.click(within(dialog).getByRole("option", { name: "Kernels" }))
     await user.click(within(dialog).getByRole("button", { name: filters.clear }))
 
@@ -281,7 +289,7 @@ describe("data grid range filters", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    await user.click(within(await openFilter(user, "Team")).getByRole("option", { name: "Kernels" }))
+    await user.click(within(await openFilter({ column: "Team", user })).getByRole("option", { name: "Kernels" }))
     await closePopover(user)
     await user.click(screen.getByRole("button", { name: filters.clearAll }))
 

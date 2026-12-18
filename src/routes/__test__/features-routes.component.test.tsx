@@ -27,9 +27,11 @@ vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: vi.fn(() => Promise.r
 
 const messages = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: getTestMessages(I18N.DEFAULT_LOCALE) })
 
-const titles = (key: string, values?: TranslationValues): string => messages(`feature-catalogue.${key}`, values)
+const titles = ({ key, values }: { readonly key: string; readonly values?: TranslationValues }): string =>
+  messages(`feature-catalogue.${key}`, values)
 
-const copy = (key: string, values?: TranslationValues): string => messages(`pages.features.${key}`, values)
+const copy = ({ key, values }: { readonly key: string; readonly values?: TranslationValues }): string =>
+  messages(`pages.features.${key}`, values)
 
 const markOf = (sources: readonly FeatureSource[]): FeatureSource =>
   sources.includes(FEATURE_SOURCE.CLI) ? FEATURE_SOURCE.CLI : FEATURE_SOURCE.SITE
@@ -46,11 +48,13 @@ describe("the features page", () => {
       throw new Error("The features route has no page component")
     }
 
-    renderWithRouter(
-      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
-        <FeaturesPage />
-      </IntlProvider>,
-    )
+    renderWithRouter({
+      ui: (
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+          <FeaturesPage />
+        </IntlProvider>
+      ),
+    })
 
     expect(screen.getByRole("heading", { level: 1, name: page.title })).toBeVisible()
     const structuredData: unknown = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.innerHTML ?? "")
@@ -61,26 +65,28 @@ describe("the features page", () => {
       ],
     })
     for (const source of FEATURE_SOURCES) {
-      expect(screen.getAllByText(titles(`sources.${source}`)).some(({ tagName }) => tagName === "LI")).toBe(true)
+      expect(screen.getAllByText(titles({ key: `sources.${source}` })).some(({ tagName }) => tagName === "LI")).toBe(true)
     }
 
     for (const group of FEATURE_CATALOGUE) {
-      const section = screen.getByRole("region", { name: titles(`groups.${group.id}.title`) })
+      const section = screen.getByRole("region", { name: titles({ key: `groups.${group.id}.title` }) })
 
       for (const feature of group.features) {
-        const name = titles(`groups.${group.id}.features.${feature.id}`, REPOSITORY_FACTS)
+        const name = titles({ key: `groups.${group.id}.features.${feature.id}`, values: REPOSITORY_FACTS })
         const item = within(section).getByRole("link", { name }).closest("li")
 
         expect(within(section).getByRole("link", { name })).toHaveAttribute("href", feature.docs)
         expect(item).toHaveTextContent(
-          matchedText(copy(`features.${feature.id}`, { ...REPOSITORY_FACTS, withdrawal: licenseNavigation.footer.withdrawal })),
+          matchedText(
+            copy({ key: `features.${feature.id}`, values: { ...REPOSITORY_FACTS, withdrawal: licenseNavigation.footer.withdrawal } }),
+          ),
         )
-        expect(item).toHaveTextContent(titles(`sources.${markOf(feature.sources)}`))
-        expect(item?.textContent.includes(titles("status.arriving"))).toBe(feature.status === FEATURE_STATUS.ARRIVING)
+        expect(item).toHaveTextContent(titles({ key: `sources.${markOf(feature.sources)}` }))
+        expect(item?.textContent.includes(titles({ key: "status.arriving" }))).toBe(feature.status === FEATURE_STATUS.ARRIVING)
       }
     }
 
-    expect(screen.getByText(copy("cta.body"))).toBeVisible()
+    expect(screen.getByText(copy({ key: "cta.body" }))).toBeVisible()
     expect(screen.getByRole("link", { name: page.cta.pricing })).toHaveAttribute("href", `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`)
     expect(screen.getByRole("link", { name: page.cta.roadmap })).toHaveAttribute("href", ROUTES.DOCS.PROJECT.ROADMAP)
   })
@@ -98,7 +104,10 @@ describe("the features page", () => {
     await router.load()
 
     expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
-      metadata: { description: copy("metadata.description", { languages: REPOSITORY_FACTS.languages }), title: page.metadata.title },
+      metadata: {
+        description: copy({ key: "metadata.description", values: { languages: REPOSITORY_FACTS.languages } }),
+        title: page.metadata.title,
+      },
     })
   })
 })

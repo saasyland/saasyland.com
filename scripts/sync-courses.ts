@@ -30,43 +30,62 @@ const dialect = new SQLiteSyncDialect()
 
 const statement = (query: SQL): string => `${inline(dialect.sqlToQuery(query))};`
 
-const selectRows = (table: SQLiteTable, where: SQL): string => statement(sql`select * from ${table} where ${where}`)
+const selectRows = ({ table, where }: { readonly table: SQLiteTable; readonly where: SQL }): string =>
+  statement(sql`select * from ${table} where ${where}`)
 
-const selectIds = (table: SQLiteTable, where: SQL): string => statement(sql`select ${sql.identifier(ID)} from ${table} where ${where}`)
+const selectIds = ({ table, where }: { readonly table: SQLiteTable; readonly where: SQL }): string =>
+  statement(sql`select ${sql.identifier(ID)} from ${table} where ${where}`)
 
-const countRows = (table: SQLiteTable, where: SQL): string => statement(sql`select count(*) as count from ${table} where ${where}`)
+const countRows = ({ table, where }: { readonly table: SQLiteTable; readonly where: SQL }): string =>
+  statement(sql`select count(*) as count from ${table} where ${where}`)
 
-const deleteRows = (table: SQLiteTable, where: SQL): string => statement(sql`delete from ${table} where ${where}`)
+const deleteRows = ({ table, where }: { readonly table: SQLiteTable; readonly where: SQL }): string =>
+  statement(sql`delete from ${table} where ${where}`)
 
-const both = (first: SQL, second: SQL): SQL => sql`${first} and ${second}`
+const both = ({ first, second }: { readonly first: SQL; readonly second: SQL }): SQL => sql`${first} and ${second}`
 
-const read = (environment: D1Environment, statements: readonly string[]): Promise<unknown[][]> => executeD1({ environment, statements })
+const read = ({
+  environment,
+  statements,
+}: {
+  readonly environment: D1Environment
+  readonly statements: readonly string[]
+}): Promise<unknown[][]> => executeD1({ environment, statements })
 
 const idsOf = (rows: readonly Readonly<Record<string, unknown>>[]): string[] => rows.map((row) => zod.string().parse(row[ID]))
 
 const idSetOf = (rows: unknown): Set<string> => new Set(idsOf(idsSchema.parse(rows)))
 
 const readProduction = async () => {
-  const [courses, retired] = await read(SOURCE, [
-    selectRows(course, eq(course.status, COURSE_STATUS.PUBLISHED)),
-    selectIds(course, ne(course.status, COURSE_STATUS.PUBLISHED)),
-  ])
+  const [courses, retired] = await read({
+    environment: SOURCE,
+    statements: [
+      selectRows({ table: course, where: eq(course.status, COURSE_STATUS.PUBLISHED) }),
+      selectIds({ table: course, where: ne(course.status, COURSE_STATUS.PUBLISHED) }),
+    ],
+  })
   const courseRows = rowsSchema.parse(courses)
   const courseIds = idsOf(courseRows)
 
-  const [chapters, lessons] = await read(SOURCE, [
-    selectRows(chapter, inArray(chapter.courseId, courseIds)),
-    selectRows(lesson, inArray(lesson.courseId, courseIds)),
-  ])
+  const [chapters, lessons] = await read({
+    environment: SOURCE,
+    statements: [
+      selectRows({ table: chapter, where: inArray(chapter.courseId, courseIds) }),
+      selectRows({ table: lesson, where: inArray(lesson.courseId, courseIds) }),
+    ],
+  })
   const lessonRows = rowsSchema.parse(lessons)
 
   const ofLessons = inArray(lessonAttachment.lessonId, idsOf(lessonRows))
   const isLink = eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.LINK)
   const isFile = eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.FILE)
-  const [links, files] = await read(SOURCE, [
-    selectRows(lessonAttachment, both(ofLessons, isLink)),
-    selectIds(lessonAttachment, both(ofLessons, isFile)),
-  ])
+  const [links, files] = await read({
+    environment: SOURCE,
+    statements: [
+      selectRows({ table: lessonAttachment, where: both({ first: ofLessons, second: isLink }) }),
+      selectIds({ table: lessonAttachment, where: both({ first: ofLessons, second: isFile }) }),
+    ],
+  })
 
   return {
     chapters: rowsSchema.parse(chapters),
@@ -85,18 +104,21 @@ const readPreview = async (catalogue: Catalogue) => {
   const slugs = catalogue.courses.map((row) => zod.string().parse(row[course.slug.name]))
   const known = [...courseIds, ...catalogue.retired]
   const previewLessons = sql`select ${sql.identifier(ID)} from ${lesson} where ${inArray(lesson.courseId, courseIds)}`
-  const linksOfLessons = both(
-    inArray(lessonAttachment.lessonId, sql`(${previewLessons})`),
-    eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.LINK),
-  )
+  const linksOfLessons = both({
+    first: inArray(lessonAttachment.lessonId, sql`(${previewLessons})`),
+    second: eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.LINK),
+  })
   const sameSlug = sql`select ${sql.identifier(ID)}, ${sql.identifier(course.slug.name)} from ${course} where ${inArray(course.slug, slugs)}`
-  const [slugged, courses, chapters, lessons, links] = await read(TARGET, [
-    statement(sameSlug),
-    selectIds(course, inArray(course.id, known)),
-    selectIds(chapter, inArray(chapter.courseId, courseIds)),
-    statement(previewLessons),
-    selectIds(lessonAttachment, linksOfLessons),
-  ])
+  const [slugged, courses, chapters, lessons, links] = await read({
+    environment: TARGET,
+    statements: [
+      statement(sameSlug),
+      selectIds({ table: course, where: inArray(course.id, known) }),
+      selectIds({ table: chapter, where: inArray(chapter.courseId, courseIds) }),
+      statement(previewLessons),
+      selectIds({ table: lessonAttachment, where: linksOfLessons }),
+    ],
+  })
 
   return {
     chapters: idSetOf(chapters),
@@ -142,26 +164,26 @@ const changeOf = ({ existing, removed, rows }: { existing: ReadonlySet<string>; 
   return { created: rows.length - updated, removed, updated }
 }
 
-const missingFrom = (existing: ReadonlySet<string>, rows: readonly Row[]): string[] => {
+const missingFrom = ({ existing, rows }: { readonly existing: ReadonlySet<string>; readonly rows: readonly Row[] }): string[] => {
   const kept = new Set(idsOf(rows))
 
   return [...existing].filter((id) => !kept.has(id))
 }
 
-const planSync = (catalogue: Catalogue, preview: Preview) => {
+const planSync = ({ catalogue, preview }: { readonly catalogue: Catalogue; readonly preview: Preview }) => {
   const published = new Set(idsOf(catalogue.courses))
   const retired = [...preview.courses].filter((id) => !published.has(id))
-  const links = missingFrom(preview.links, catalogue.links)
-  const lessons = missingFrom(preview.lessons, catalogue.lessons)
-  const chapters = missingFrom(preview.chapters, catalogue.chapters)
+  const links = missingFrom({ existing: preview.links, rows: catalogue.links })
+  const lessons = missingFrom({ existing: preview.lessons, rows: catalogue.lessons })
+  const chapters = missingFrom({ existing: preview.chapters, rows: catalogue.chapters })
   const fileColumns = [course.cover.name]
   const videoColumns = [lesson.videoId.name]
 
   const statements = [
-    deleteRows(course, inArray(course.id, retired)),
-    deleteRows(lessonAttachment, inArray(lessonAttachment.id, links)),
-    deleteRows(lesson, inArray(lesson.id, lessons)),
-    deleteRows(chapter, inArray(chapter.id, chapters)),
+    deleteRows({ table: course, where: inArray(course.id, retired) }),
+    deleteRows({ table: lessonAttachment, where: inArray(lessonAttachment.id, links) }),
+    deleteRows({ table: lesson, where: inArray(lesson.id, lessons) }),
+    deleteRows({ table: chapter, where: inArray(chapter.id, chapters) }),
     ...catalogue.courses.map((row) => upsert({ omit: fileColumns, row, table: course })),
     ...catalogue.chapters.map((row) => upsert({ row, table: chapter })),
     ...catalogue.lessons.map((row) => upsert({ omit: videoColumns, row, table: lesson })),
@@ -185,17 +207,20 @@ const write = async (statements: readonly string[]): Promise<void> => {
 const countPreview = async (catalogue: Catalogue): Promise<number[]> => {
   const courseIds = idsOf(catalogue.courses)
   const linkIds = idsOf(catalogue.links)
-  const results = await read(TARGET, [
-    countRows(course, inArray(course.id, courseIds)),
-    countRows(chapter, inArray(chapter.courseId, courseIds)),
-    countRows(lesson, inArray(lesson.courseId, courseIds)),
-    countRows(lessonAttachment, inArray(lessonAttachment.id, linkIds)),
-  ])
+  const results = await read({
+    environment: TARGET,
+    statements: [
+      countRows({ table: course, where: inArray(course.id, courseIds) }),
+      countRows({ table: chapter, where: inArray(chapter.courseId, courseIds) }),
+      countRows({ table: lesson, where: inArray(lesson.courseId, courseIds) }),
+      countRows({ table: lessonAttachment, where: inArray(lessonAttachment.id, linkIds) }),
+    ],
+  })
 
   return results.map((rows) => countSchema.parse(rows)[0].count)
 }
 
-const summary = (table: string, { created, removed, updated }: Change): string =>
+const summary = ({ change: { created, removed, updated }, table }: { readonly change: Change; readonly table: string }): string =>
   `${table}: ${String(created)} created, ${String(updated)} updated, ${String(removed)} removed\n`
 
 const syncCourses = async (): Promise<void> => {
@@ -212,11 +237,11 @@ const syncCourses = async (): Promise<void> => {
     )
   }
 
-  const { changes, statements } = planSync(catalogue, preview)
+  const { changes, statements } = planSync({ catalogue, preview })
   await write(statements)
 
   for (const [table, change] of Object.entries(changes)) {
-    process.stdout.write(summary(table, change))
+    process.stdout.write(summary({ change, table }))
   }
 
   if (catalogue.files > 0) {

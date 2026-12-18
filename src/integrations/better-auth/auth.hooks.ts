@@ -110,7 +110,7 @@ export const restartUnconfirmedSignUp = createAuthMiddleware(async (ctx) => {
   await ctx.context.internalAdapter.updateUser(id, { name: signUp.name, twoFactorEnabled: false })
 })
 
-const twoFactorPage = (callbackURL: string, baseURL: string): string => {
+const twoFactorPage = ({ baseURL, callbackURL }: { readonly baseURL: string; readonly callbackURL: string }): string => {
   const callback = new URL(callbackURL, baseURL)
   const locale = extractLocaleFromPath(callback.pathname) ?? I18N.DEFAULT_LOCALE
 
@@ -140,7 +140,7 @@ export const challengeSocialSignIn = createAuthMiddleware(async (ctx) => {
   await ctx.setSignedCookie(cookie.name, identifier, ctx.context.secret, cookie.attributes)
 
   const callbackURL = redirectSchema.parse(ctx.context.responseHeaders?.get("location"))
-  throw ctx.redirect(twoFactorPage(callbackURL, ctx.context.baseURL))
+  throw ctx.redirect(twoFactorPage({ baseURL: ctx.context.baseURL, callbackURL }))
 })
 
 export const isWriteRequest = ({ request }: { readonly request?: Request | undefined }): boolean =>
@@ -198,7 +198,13 @@ interface PasswordChangeRecipient {
 
 const adminResetCallbackURL = (): string => ROUTES.AUTH.CALLBACK
 
-const sendPasswordChangeNotice = async (recipient: PasswordChangeRecipient, callbackURL = pageCallbackURL): Promise<void> => {
+const sendPasswordChangeNotice = async ({
+  callbackURL = pageCallbackURL,
+  recipient,
+}: {
+  readonly callbackURL?: () => string
+  readonly recipient: PasswordChangeRecipient
+}): Promise<void> => {
   try {
     await sendPasswordChangedEmail({ callbackURL: callbackURL(), user: recipient })
   } catch (error) {
@@ -213,7 +219,7 @@ export const notifyPasswordChange = createAuthMiddleware(async (ctx) => {
     return
   }
 
-  await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice(response.data.user))
+  await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice({ recipient: response.data.user }))
 })
 
 export const endSessionsAfterAdminPasswordReset = createAuthMiddleware(async (ctx) => {
@@ -230,5 +236,5 @@ export const endSessionsAfterAdminPasswordReset = createAuthMiddleware(async (ct
   }
 
   await ctx.context.internalAdapter.deleteUserSessions(target.id)
-  await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice(target, adminResetCallbackURL))
+  await ctx.context.runInBackgroundOrAwait(sendPasswordChangeNotice({ callbackURL: adminResetCallbackURL, recipient: target }))
 })

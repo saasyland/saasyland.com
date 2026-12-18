@@ -20,11 +20,13 @@ describe("user widget", () => {
   it("opens the account menu with settings, the customer workspace, the keyboard shortcuts and sign out", async () => {
     expect.hasAssertions()
 
-    renderAdmin(
-      <SidebarProvider>
-        <UserWidget />
-      </SidebarProvider>,
-    )
+    renderAdmin({
+      ui: (
+        <SidebarProvider>
+          <UserWidget />
+        </SidebarProvider>
+      ),
+    })
 
     await userEvent.click(screen.getByRole("button", { name: /Test User/u }))
 
@@ -43,11 +45,13 @@ describe("user widget", () => {
     [pagesAdminMessages.components.userWidget.settings, ROUTES.ADMIN.SETTINGS],
     [pagesAdminMessages.components.userWidget.workspace, ROUTES.APP.INDEX],
   ])("opens %s from the account menu", async (item, path) => {
-    const { router } = renderAdmin(
-      <SidebarProvider>
-        <UserWidget />
-      </SidebarProvider>,
-    )
+    const { router } = renderAdmin({
+      ui: (
+        <SidebarProvider>
+          <UserWidget />
+        </SidebarProvider>
+      ),
+    })
     const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
 
     await userEvent.click(screen.getByRole("button", { name: /Test User/u }))
@@ -57,11 +61,13 @@ describe("user widget", () => {
   })
 
   it("lists the keyboard shortcuts from the account menu, so they can be found without the keyboard", async () => {
-    renderAdmin(
-      <SidebarProvider>
-        <UserWidget />
-      </SidebarProvider>,
-    )
+    renderAdmin({
+      ui: (
+        <SidebarProvider>
+          <UserWidget />
+        </SidebarProvider>
+      ),
+    })
 
     await userEvent.click(screen.getByRole("button", { name: /Test User/u }))
     await userEvent.click(await screen.findByRole("menuitem", { name: shortcutsMessages.title }))

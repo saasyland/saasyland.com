@@ -55,7 +55,13 @@ const observeProgress = (element: HTMLDivElement | null): (() => void) | undefin
   }
 }
 
-const preloadEntry = (router: ReturnType<typeof useRouter>, { to }: SiteEntry): Promise<unknown> => {
+const preloadEntry = ({
+  router,
+  siteEntry: { to },
+}: {
+  readonly router: ReturnType<typeof useRouter>
+  readonly siteEntry: SiteEntry
+}): Promise<unknown> => {
   if (HEADER_NAVIGATION.some((entry) => entry.to === to)) {
     return router.preloadRoute({ to })
   }
@@ -99,7 +105,7 @@ export const Navigation = (): JSX.Element => {
     () =>
       preloadAfterInteraction(() => {
         for (const entry of header.filter(({ to }) => to !== shownPath)) {
-          void preloadEntry(router, entry).catch(noop)
+          void preloadEntry({ router, siteEntry: entry }).catch(noop)
         }
       }),
     [header, router, shownPath],

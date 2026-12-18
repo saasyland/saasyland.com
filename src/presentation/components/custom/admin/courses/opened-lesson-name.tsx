@@ -18,8 +18,8 @@ export const OpenedLessonName = ({ lessonId }: { readonly lessonId: string }): J
 
   return (
     <span className="flex flex-col items-end">
-      <span className="text-foreground">{localize(title.lesson, locale)}</span>
-      <span className="text-spec text-muted-foreground">{localize(title.course, locale)}</span>
+      <span className="text-foreground">{localize({ locale, text: title.lesson })}</span>
+      <span className="text-spec text-muted-foreground">{localize({ locale, text: title.course })}</span>
     </span>
   )
 }

@@ -284,16 +284,16 @@ D1 はステートメントを自動コミットモードで実行し、「バ�
 **上限を超えられないカウンター。** レートリミッターは、リクエストを上限ごとに 1 つのアップサートで数えます。`setWhere` の条件によって、すでに上限を超えたリクエストはデータベースが数えることを拒否するので、同じクライアントを同じ瞬間に数える 2 つのアイソレートが、両方とも上限をすり抜けることはありません。
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
+const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert
     .onConflictDoUpdate({
       set: {
         attempts: sql`case when ${expired} then 1 else ${rateLimit.attempts} + 1 end`,
-        expiresAt: sql`case when ${expired} then ${windowEnd(input, now).getTime()} else ${rateLimit.expiresAt} end`,
+        expiresAt: sql`case when ${expired} then ${windowEnd({ now, rateLimitInput: input }).getTime()} else ${rateLimit.expiresAt} end`,
       },
-      setWhere: not(refuses(input, now)),
+      setWhere: not(refuses({ now, rateLimitInput: input })),
       target: rateLimit.key,
     })
     .returning({ resetsAt: rateLimit.expiresAt })
@@ -391,7 +391,7 @@ Workers では、デプロイはコードについてはアトミックですが
 saasyland.com では、スキーマはテーブルのモジュールにあります。`bun run db:generate` はスキーマの変更を `src/integrations/drizzle-orm/migrations/` 内のタイムスタンプで始まる SQL ファイルに変換し、このファイルは変更と一緒にコミットされます。Vitest は、統合テストを実行する前に、すべてのマイグレーションをインメモリの SQLite データベースに適用します。`cf d1 migrations apply` はそれらを D1 に適用し、適用した各ファイルを `d1_migrations` テーブルに記録するので、デプロイは新しいものだけを実行します。`bun run db:migrate:production` は `scripts/d1-migrations.ts` を実行し、このスクリプトが、`cloudflare.config.ts` がそのモードに割り当てたデータベース ID をコマンドに渡します。
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = (command: string, mode: string): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
   "exec",
   "cf",
   "d1",

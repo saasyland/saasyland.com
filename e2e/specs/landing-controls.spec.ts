@@ -20,7 +20,7 @@ const hasScrolledAndStopped = async (page: Page): Promise<boolean> =>
       }),
   )
 
-const scrollScreens = async (page: Page, screens: number): Promise<void> => {
+const scrollScreens = async ({ page, screens }: { readonly page: Page; readonly screens: number }): Promise<void> => {
   await page.evaluate((count) => window.scrollTo({ behavior: "instant", top: window.innerHeight * count }), screens)
 }
 
@@ -29,10 +29,10 @@ const PAUSE_AHEAD_MS = 1000
 
 const glowOf = (item: Locator): Locator => item.locator(":scope > [aria-hidden]")
 
-const tierOf = (page: Page, name: string): Locator =>
+const tierOf = ({ name, page }: { readonly name: string; readonly page: Page }): Locator =>
   page.locator(`#${MARKETING_SECTION_IDS.PRICING} .grid > div`).filter({ has: page.getByRole("heading", { exact: true, level: 3, name }) })
 
-const otherOptionOf = (page: Page, title: string): Locator =>
+const otherOptionOf = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
   page
     .locator(`#${MARKETING_SECTION_IDS.PRICING}`)
     .getByRole("heading", { exact: true, name: "Other options" })
@@ -40,24 +40,24 @@ const otherOptionOf = (page: Page, title: string): Locator =>
     .getByRole("listitem")
     .filter({ has: page.getByRole("heading", { exact: true, level: 4, name: title }) })
 
-const comparisonRowOf = (page: Page, label: string): Locator =>
+const comparisonRowOf = ({ label, page }: { readonly label: string; readonly page: Page }): Locator =>
   page
     .locator("dl", { has: page.getByText("What you pay", { exact: true }) })
     .locator(":scope > div")
     .filter({ has: page.getByText(label, { exact: true }) })
 
 const SLIDES = [
-  { from: (page: Page) => tierOf(page, "Complete"), name: "back over the featured tier", to: (page: Page) => tierOf(page, "Core") },
-  { from: (page: Page) => tierOf(page, "Core"), name: "forward over the tiers", to: (page: Page) => tierOf(page, "Complete") },
+  { from: (page: Page) => tierOf({ page, name: "Complete" }), name: "back over the featured tier", to: (page: Page) => tierOf({ page, name: "Core" }) },
+  { from: (page: Page) => tierOf({ page, name: "Core" }), name: "forward over the tiers", to: (page: Page) => tierOf({ page, name: "Complete" }) },
   {
-    from: (page: Page) => otherOptionOf(page, "The engineer is reachable."),
+    from: (page: Page) => otherOptionOf({ page, title: "The engineer is reachable." }),
     name: "back over the other options",
-    to: (page: Page) => otherOptionOf(page, "Start from the MIT source."),
+    to: (page: Page) => otherOptionOf({ page, title: "Start from the MIT source." }),
   },
-  { from: (page: Page) => comparisonRowOf(page, "What you pay"), name: "down the comparison", to: (page: Page) => comparisonRowOf(page, "Code coverage") },
+  { from: (page: Page) => comparisonRowOf({ page, label: "What you pay" }), name: "down the comparison", to: (page: Page) => comparisonRowOf({ page, label: "Code coverage" }) },
 ] as const
 
-const layersUnderGlow = async (leaving: Locator, glow: Locator): Promise<{ content: number; glow: number; item: number }> => {
+const layersUnderGlow = async ({ glow, leaving }: { readonly glow: Locator; readonly leaving: Locator }): Promise<{ content: number; glow: number; item: number }> => {
   const item = await leaving.elementHandle()
   return glow.evaluate((slidingGlow, leavingItem) => {
     const glowBox = slidingGlow.getBoundingClientRect()
@@ -139,7 +139,7 @@ for (const slide of SLIDES) {
     await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2)
     await page.clock.runFor(MID_SLIDE_MS)
 
-    const { content, glow, item } = await layersUnderGlow(leaving, glowOf(entering))
+    const { content, glow, item } = await layersUnderGlow({ leaving, glow: glowOf(entering) })
     expect(content).toBeGreaterThanOrEqual(0)
     expect(content).toBeLessThan(glow)
     expect(glow).toBeLessThan(item)
@@ -169,20 +169,20 @@ test("back to top appears past half a screen while the visitor scrolls up, keeps
   const backToTop = page.getByRole("button", { name: "Back to top", exact: true })
   await expect(backToTop).toBeHidden()
 
-  await scrollScreens(page, 0.25)
+  await scrollScreens({ page, screens: 0.25 })
   await expect(backToTop).toBeHidden()
-  await scrollScreens(page, 0.8)
+  await scrollScreens({ page, screens: 0.8 })
   await expect(backToTop).toHaveCSS("opacity", "0")
   await expect(backToTop).toHaveCSS("pointer-events", "none")
-  await scrollScreens(page, 0.7)
+  await scrollScreens({ page, screens: 0.7 })
   await expect(backToTop).toBeVisible()
   await expect(backToTop).toHaveCSS("opacity", "1")
-  await scrollScreens(page, 0.25)
+  await scrollScreens({ page, screens: 0.25 })
   await expect(backToTop).toBeHidden()
 
-  await scrollScreens(page, 3)
+  await scrollScreens({ page, screens: 3 })
   await expect(backToTop).toHaveCSS("pointer-events", "none")
-  await scrollScreens(page, 2.9)
+  await scrollScreens({ page, screens: 2.9 })
   await expect(backToTop).toHaveCSS("opacity", "1")
   await backToTop.click()
   expect(await scrollY(page)).toBeGreaterThan(0)
@@ -194,7 +194,7 @@ test("back to top appears past half a screen while the visitor scrolls up, keeps
 
 test("back to top stays reachable from the keyboard while it keeps out of the way, and shows itself when focused", async ({ landingPage, page }) => {
   await landingPage.goto()
-  await scrollScreens(page, 3)
+  await scrollScreens({ page, screens: 3 })
   const backToTop = page.getByRole("button", { name: "Back to top", exact: true })
   await expect(backToTop).toHaveCSS("opacity", "0")
 
@@ -212,9 +212,9 @@ test("back to top jumps straight to the top for reduced motion", async ({ landin
   await page.emulateMedia({ reducedMotion: "reduce" })
   await landingPage.goto()
   const backToTop = page.getByRole("button", { name: "Back to top", exact: true })
-  await scrollScreens(page, 3)
+  await scrollScreens({ page, screens: 3 })
   await expect(backToTop).toHaveCSS("pointer-events", "none")
-  await scrollScreens(page, 2.9)
+  await scrollScreens({ page, screens: 2.9 })
   await expect(backToTop).toHaveCSS("opacity", "1")
 
   await backToTop.click()
@@ -225,7 +225,7 @@ test("the logo on the landing page scrolls back to the top and drops the section
   await landingPage.goto()
   const logo = landingPage.navigation().getByRole("link", { name: "SaaSy Land", exact: true })
 
-  await scrollScreens(page, 3)
+  await scrollScreens({ page, screens: 3 })
   await logo.click()
   await expect.poll(async () => scrollY(page)).toBe(0)
   await expect(page).toHaveURL("/")

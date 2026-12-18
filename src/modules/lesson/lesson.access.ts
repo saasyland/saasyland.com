@@ -22,7 +22,7 @@ export const GUEST = { entitled: false, isStaff: false, mustConfirmEmail: false,
 
 export type Viewer = SignedInViewer | typeof GUEST
 
-export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: Viewer): boolean => {
+export const hasLessonAccess = ({ access, viewer }: { readonly access: Lesson["select"]["access"]; readonly viewer: Viewer }): boolean => {
   if (access === LESSON_ACCESS.PREVIEW || viewer.isStaff) {
     return true
   }

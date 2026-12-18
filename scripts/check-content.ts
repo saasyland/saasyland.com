@@ -127,7 +127,7 @@ const untranslatedProps = (props: string): string[] =>
     .toSorted(codeUnitOrder)
 
 const componentsOf = (source: string): string[] =>
-  jsxTags(proseWithoutCode(source), COMPONENT_TAG).map(
+  jsxTags({ grammar: COMPONENT_TAG, text: proseWithoutCode(source) }).map(
     ({ attributes, opening }) => `${[opening, ...untranslatedProps(attributes)].join(" ")}>`,
   )
 
@@ -183,13 +183,13 @@ const hostProblems = ({ label, target }: Translation): string[] =>
     .filter((host) => (LOCAL_HOST_PATTERN.test(host) || host.endsWith(`.${APP_DOMAIN}`)) && !appHosts.has(host))
     .map((host) => `${label} names ${host}, which appHostsForMode allows in no mode`)
 
-const isDocumentedRoute = (documented: ReadonlySet<string>, name: string): boolean =>
+const isDocumentedRoute = ({ documented, name }: { readonly documented: ReadonlySet<string>; readonly name: string }): boolean =>
   name.split(ROUTE_KEY_SEPARATOR).some((_, index, keys) => documented.has(keys.slice(0, index + 1).join(ROUTE_KEY_SEPARATOR)))
 
 const undocumentedRoutes = ({ label, target }: Pick<Translation, "label" | "target">): string[] => {
   const documented = new Set(inlineCode(target).map((code) => code.replace(ROUTES_PREFIX, "")))
 
-  return [...ROUTE_PATHS.keys()].filter((name) => !isDocumentedRoute(documented, name)).map((name) => `${label} does not list ${name}`)
+  return [...ROUTE_PATHS.keys()].filter((name) => !isDocumentedRoute({ documented, name })).map((name) => `${label} does not list ${name}`)
 }
 
 const routeProblems = ({ label, target }: Translation): string[] => [
@@ -273,14 +273,16 @@ const untranslatedFieldProblems = ({ label, source, target }: Translation): stri
   }).map((field) => `Untranslated ${field} in ${label}`)
 }
 
-const dateOf = (field: string, value: string | undefined): string => (value === undefined ? `no ${field}` : `${field} ${value}`)
+const dateOf = ({ field, value }: { readonly field: string; readonly value: string | undefined }): string =>
+  value === undefined ? `no ${field}` : `${field} ${value}`
 
 const dateProblems = ({ label, source, target }: Translation): string[] => {
   const expected = datesSchema.parse(readFrontmatter(source))
   const found = datesSchema.parse(readFrontmatter(target))
 
   return DATE_FIELDS.filter((field) => found[field] !== expected[field]).map(
-    (field) => `${label} has ${dateOf(field, found[field])} where the English page has ${dateOf(field, expected[field])}`,
+    (field) =>
+      `${label} has ${dateOf({ field, value: found[field] })} where the English page has ${dateOf({ field, value: expected[field] })}`,
   )
 }
 
@@ -337,7 +339,7 @@ const spaceProblems = ({ label, locale, target }: Translation): string[] => {
   return [...noBreakSpaceProblems({ locale, text }), ...percentSpaceProblems({ locale, text })].map((problem) => `${label} ${problem}`)
 }
 
-const hasSearchSnippet = (label: string, post: zod.infer<typeof snippetSchema>): boolean =>
+const hasSearchSnippet = ({ label, post }: { readonly label: string; readonly post: zod.infer<typeof snippetSchema> }): boolean =>
   label.startsWith(DOCS_PREFIX) || (label.startsWith(BLOG_PREFIX) && post.tags.includes(BLOG_TAG.COMPARISON))
 
 const searchSnippetOf = ({ label, locale, target }: Pick<Translation, "label" | "locale" | "target">) => {
@@ -357,7 +359,7 @@ const searchSnippetOf = ({ label, locale, target }: Pick<Translation, "label" | 
 const searchSnippetProblems = (translation: Translation): string[] => {
   const { post, snippet } = searchSnippetOf(translation)
 
-  return hasSearchSnippet(translation.label, post) ? snippetLengthProblems(snippet) : []
+  return hasSearchSnippet({ label: translation.label, post }) ? snippetLengthProblems(snippet) : []
 }
 
 const localizedSnippetOf = (page: Pick<Translation, "label" | "locale" | "target">) => {

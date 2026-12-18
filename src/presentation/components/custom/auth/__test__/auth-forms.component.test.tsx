@@ -82,12 +82,14 @@ const invokeFetchOnSuccess = async (
 }
 
 const renderWithAuthMessages = (ui: ReactNode): ReturnType<typeof render> =>
-  render(
-    <IntlProvider locale="en-US" messages={enMessages}>
-      {ui}
-    </IntlProvider>,
-    { router },
-  )
+  render({
+    router,
+    ui: (
+      <IntlProvider locale="en-US" messages={enMessages}>
+        {ui}
+      </IntlProvider>
+    ),
+  })
 
 const renderResetPasswordPage = async () => {
   vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
@@ -220,8 +222,8 @@ afterEach(() => {
 })
 
 const submitSignIn = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
-  await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
-  await fill(user, getPasswordInput("sign-in-password"), TEST_PASSWORD)
+  await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
+  await fill({ field: getPasswordInput("sign-in-password"), text: TEST_PASSWORD, user })
   await user.click(screen.getByTestId("sign-in-form-submit-button"))
 }
 
@@ -231,7 +233,7 @@ describe("sign in form", () => {
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignInForm />)
     const input = getPasswordInput("sign-in-password")
-    await fill(user, input, TEST_PASSWORD)
+    await fill({ field: input, text: TEST_PASSWORD, user })
     await user.click(screen.getByRole("button", { name: authFormMessages.showPassword }))
     expect(input).toHaveAttribute("type", "text")
     expect(input).toHaveValue(TEST_PASSWORD)
@@ -329,8 +331,8 @@ describe("sign in form, once submitted", () => {
     signInEmailMock.mockResolvedValueOnce({ data: { twoFactorRedirect: true }, error: null })
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignInForm />)
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
-    await fill(user, getPasswordInput("sign-in-password"), TEST_PASSWORD)
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
+    await fill({ field: getPasswordInput("sign-in-password"), text: TEST_PASSWORD, user })
     await user.click(screen.getByTestId("sign-in-form-submit-button"))
     await waitFor(() => {
       expect(pushMock).toHaveBeenCalledWith(expect.objectContaining({ to: ROUTES.AUTH.TWO_FACTOR }))
@@ -343,8 +345,8 @@ describe("sign in form, once submitted", () => {
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignInForm />)
 
-    await fill(user, screen.getByLabelText(/email/iu), "not-an-email")
-    await fill(user, getPasswordInput("sign-in-password"), TEST_PASSWORD)
+    await fill({ field: screen.getByLabelText(/email/iu), text: "not-an-email", user })
+    await fill({ field: getPasswordInput("sign-in-password"), text: TEST_PASSWORD, user })
     await user.click(screen.getByTestId("sign-in-form-submit-button"))
 
     expect(screen.getByLabelText(/email/iu)).toHaveAttribute("aria-invalid", "true")
@@ -357,7 +359,7 @@ describe("sign in form, once submitted", () => {
     renderWithAuthMessages(<SignInForm />)
     const password = getPasswordInput("sign-in-password")
 
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
     await user.click(screen.getByTestId("sign-in-form-submit-button"))
 
     expect(password).toHaveAttribute("aria-invalid", "true")
@@ -365,7 +367,7 @@ describe("sign in form, once submitted", () => {
     expect(screen.getByLabelText(/email/iu)).toHaveAttribute("aria-invalid", "false")
     expect(signInEmailMock).not.toHaveBeenCalled()
 
-    await fill(user, password, TEST_PASSWORD)
+    await fill({ field: password, text: TEST_PASSWORD, user })
 
     expect(password).toHaveAttribute("aria-invalid", "false")
     expect(password).toHaveAccessibleDescription("")
@@ -380,8 +382,8 @@ describe("sign in form, once submitted", () => {
     renderWithAuthMessages(<SignInForm />)
     const submit = screen.getByTestId("sign-in-form-submit-button")
 
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
-    await fill(user, getPasswordInput("sign-in-password"), TEST_PASSWORD)
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
+    await fill({ field: getPasswordInput("sign-in-password"), text: TEST_PASSWORD, user })
     await user.click(submit)
 
     expect(submit).toHaveTextContent(pagesAuthSignInMessages.form.submitting)
@@ -404,8 +406,8 @@ describe("sign in form, once submitted", () => {
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignInForm />)
 
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
-    await fill(user, getPasswordInput("sign-in-password"), TEST_PASSWORD)
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
+    await fill({ field: getPasswordInput("sign-in-password"), text: TEST_PASSWORD, user })
     await user.click(screen.getByTestId("sign-in-form-submit-button"))
 
     await waitFor(() => {
@@ -422,9 +424,9 @@ describe("sign up form", () => {
     signUpMock.mockRejectedValueOnce(new Error("Sign up unavailable"))
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignUpForm />)
-    await fill(user, screen.getByLabelText(/^name$/iu), TEST_NAME)
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
-    await fill(user, getPasswordInput("sign-up-password"), TEST_PASSWORD)
+    await fill({ field: screen.getByLabelText(/^name$/iu), text: TEST_NAME, user })
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
+    await fill({ field: getPasswordInput("sign-up-password"), text: TEST_PASSWORD, user })
     await user.click(screen.getByRole("button", { name: "Continue" }))
     expect(await screen.findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
     expect(toastErrorMock).not.toHaveBeenCalled()
@@ -441,7 +443,7 @@ describe("sign up form", () => {
     expect(password).not.toHaveAttribute("placeholder")
     expect(password).toHaveAttribute("aria-describedby", "sign-up-password-error sign-up-password-requirements")
     expect(document.querySelector("#sign-up-password-requirements")).toHaveTextContent(authValidationMessages.breachCheck)
-    await fill(user, password, "a".repeat(PASSWORD_MIN_LENGTH - 1))
+    await fill({ field: password, text: "a".repeat(PASSWORD_MIN_LENGTH - 1), user })
     expect(screen.getByRole("listitem")).toHaveTextContent(authValidationMessages.requirementNotMet)
     expect(password).toHaveAttribute("aria-invalid", "false")
     await user.type(password, "a")
@@ -456,7 +458,7 @@ describe("sign up form", () => {
     const continueButton = screen.getByRole("button", { name: "Continue" })
 
     expect(continueButton).not.toHaveAttribute("aria-disabled")
-    await fill(user, screen.getByLabelText(/email/iu), "not-an-email")
+    await fill({ field: screen.getByLabelText(/email/iu), text: "not-an-email", user })
     expect(screen.getByLabelText(/email/iu)).toHaveAttribute("aria-invalid", "false")
     await user.click(continueButton)
 
@@ -474,7 +476,7 @@ describe("sign up form", () => {
     renderWithAuthMessages(<SignUpForm />)
     const email = screen.getByLabelText(/email/iu)
 
-    await fill(user, email, "ada@gmial.com")
+    await fill({ field: email, text: "ada@gmial.com", user })
     expect(screen.queryByRole("button", { name: "ada@gmail.com" })).not.toBeInTheDocument()
     await user.tab()
     await user.click(screen.getByRole("button", { name: "ada@gmail.com" }))
@@ -490,9 +492,9 @@ describe("sign up form", () => {
     renderWithAuthMessages(<SignUpForm />)
     const password = getPasswordInput("sign-up-password")
 
-    await fill(user, screen.getByLabelText(/^name$/iu), TEST_NAME)
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
-    await fill(user, password, TEST_PASSWORD)
+    await fill({ field: screen.getByLabelText(/^name$/iu), text: TEST_NAME, user })
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
+    await fill({ field: password, text: TEST_PASSWORD, user })
     await user.click(screen.getByRole("button", { name: "Continue" }))
 
     await waitFor(() => {
@@ -514,9 +516,9 @@ describe("sign up outcome", () => {
     renderWithAuthMessages(<SignUpForm />)
     const submit = screen.getByRole("button", { name: pagesAuthSignUpMessages.form.submit })
 
-    await fill(user, screen.getByLabelText(/^name$/iu), TEST_NAME)
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
-    await fill(user, getPasswordInput("sign-up-password"), TEST_PASSWORD)
+    await fill({ field: screen.getByLabelText(/^name$/iu), text: TEST_NAME, user })
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
+    await fill({ field: getPasswordInput("sign-up-password"), text: TEST_PASSWORD, user })
     await user.click(submit)
 
     expect(submit).toHaveTextContent(pagesAuthSignUpMessages.form.submitting)
@@ -540,9 +542,9 @@ describe("sign up outcome", () => {
     const user = userEvent.setup({ delay: null })
     renderWithAuthMessages(<SignUpForm />)
 
-    await fill(user, screen.getByLabelText(/^name$/iu), TEST_NAME)
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
-    await fill(user, getPasswordInput("sign-up-password"), TEST_PASSWORD)
+    await fill({ field: screen.getByLabelText(/^name$/iu), text: TEST_NAME, user })
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
+    await fill({ field: getPasswordInput("sign-up-password"), text: TEST_PASSWORD, user })
     await user.click(screen.getByRole("button", { name: "Continue" }))
 
     await waitFor(() => {
@@ -563,7 +565,7 @@ describe("reset password form", () => {
     resetPasswordMock.mockRejectedValueOnce(new Error("Reset link expired"))
     const user = userEvent.setup({ delay: null })
     const { navigate } = await renderResetPasswordPage()
-    await fill(user, getPasswordInput("reset-password-password"), TEST_PASSWORD)
+    await fill({ field: getPasswordInput("reset-password-password"), text: TEST_PASSWORD, user })
     await user.click(screen.getByTestId("reset-password-form-submit-button"))
     expect(await screen.findByRole("alert")).toHaveTextContent(errorsMessages.codes.INTERNAL_ERROR)
     expect(toastErrorMock).not.toHaveBeenCalled()
@@ -578,7 +580,7 @@ describe("reset password form", () => {
     const { navigate } = await renderResetPasswordPage()
     navigate.mockRestore()
 
-    await fill(user, getPasswordInput("reset-password-password"), TEST_PASSWORD)
+    await fill({ field: getPasswordInput("reset-password-password"), text: TEST_PASSWORD, user })
     await user.click(screen.getByTestId("reset-password-form-submit-button"))
 
     expect(await screen.findByRole("link", { name: pagesAuthResetPasswordMessages.form.requestNewLink })).toHaveAttribute(
@@ -595,7 +597,7 @@ describe("reset password form", () => {
     const user = userEvent.setup({ delay: null })
     await renderResetPasswordPage()
 
-    await fill(user, getPasswordInput("reset-password-password"), "a".repeat(PASSWORD_MIN_LENGTH - 1))
+    await fill({ field: getPasswordInput("reset-password-password"), text: "a".repeat(PASSWORD_MIN_LENGTH - 1), user })
     await user.click(screen.getByTestId("reset-password-form-submit-button"))
 
     expect(getPasswordInput("reset-password-password")).toHaveAttribute("aria-invalid", "true")
@@ -610,7 +612,7 @@ describe("reset password form", () => {
     const user = userEvent.setup({ delay: null })
     await renderResetPasswordPage()
 
-    await fill(user, getPasswordInput("reset-password-password"), TEST_PASSWORD)
+    await fill({ field: getPasswordInput("reset-password-password"), text: TEST_PASSWORD, user })
     await user.click(screen.getByTestId("reset-password-form-submit-button"))
 
     await waitFor(() => {
@@ -628,7 +630,7 @@ describe("reset password form", () => {
     const { navigate } = await renderResetPasswordPage()
     const submit = screen.getByTestId("reset-password-form-submit-button")
 
-    await fill(user, getPasswordInput("reset-password-password"), TEST_PASSWORD)
+    await fill({ field: getPasswordInput("reset-password-password"), text: TEST_PASSWORD, user })
     await user.click(submit)
 
     expect(submit).toHaveTextContent(pagesAuthResetPasswordMessages.form.submitting)
@@ -653,7 +655,7 @@ describe("reset password form", () => {
     const user = userEvent.setup({ delay: null })
     const { navigate } = await renderResetPasswordPage()
 
-    await fill(user, getPasswordInput("reset-password-password"), TEST_PASSWORD)
+    await fill({ field: getPasswordInput("reset-password-password"), text: TEST_PASSWORD, user })
     await user.click(screen.getByTestId("reset-password-form-submit-button"))
 
     await waitFor(() => {

@@ -15,8 +15,11 @@ import { type Traffic, trafficQuery } from "~/src/lib/analytics"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 
-export const analyticsTraffic = (range: TimeRange = TIME_RANGE.LAST_30_DAYS, views = 1234): Traffic => {
-  const series = timeSeries(range, fixtureDate)
+export const analyticsTraffic = ({
+  range = TIME_RANGE.LAST_30_DAYS,
+  views = 1234,
+}: { readonly range?: TimeRange; readonly views?: number } = {}): Traffic => {
+  const series = timeSeries({ now: fixtureDate, range })
 
   return {
     bucket: series.bucket,
@@ -28,7 +31,10 @@ export const analyticsTraffic = (range: TimeRange = TIME_RANGE.LAST_30_DAYS, vie
       { id: "/", page: "/", views: 800 },
       { id: "/docs", page: "/docs", views: 434 },
     ],
-    points: pointsOf(series, new Map(series.starts.slice(-1).map((start) => [bucketKey(start, series.bucket), views]))),
+    points: pointsOf({
+      series,
+      values: new Map(series.starts.slice(-1).map((start) => [bucketKey({ bucket: series.bucket, start }), views])),
+    }),
     sources: [
       { campaign: "launch", id: "newsletter launch", source: "newsletter", visits: 200 },
       { campaign: "", id: " ", source: "", visits: 76 },
@@ -57,20 +63,20 @@ export const analyticsChurn = (overrides: Partial<Order["churn"]> = {}): Order["
 })
 
 export const analyticsRetention = (): Order["retentionRow"][] =>
-  timeSeries(TIME_RANGE.LAST_12_MONTHS, fixtureDate)
+  timeSeries({ now: fixtureDate, range: TIME_RANGE.LAST_12_MONTHS })
     .starts.toReversed()
     .map((month, index) => ({
       activated: index === 0 ? 3 : 0,
       active: index === 0 ? 4 : 0,
       buyers: index === 0 ? 4 : 0,
       generated: index === 0 ? 2 : 0,
-      id: bucketKey(month, TIME_BUCKET.MONTH),
+      id: bucketKey({ bucket: TIME_BUCKET.MONTH, start: month }),
       month,
     }))
 
 export const seedAnalyticsQueries = (queryClient: QueryClient): void => {
   for (const range of ANALYTICS_RANGES) {
-    queryClient.setQueryData(trafficQuery({ range }).queryKey, analyticsTraffic(range))
+    queryClient.setQueryData(trafficQuery({ range }).queryKey, analyticsTraffic({ range }))
     queryClient.setQueryData(salesFunnelQuery({ range }).queryKey, analyticsSalesFunnel())
     queryClient.setQueryData(churnQuery({ range }).queryKey, analyticsChurn())
   }

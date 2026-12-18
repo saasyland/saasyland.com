@@ -70,8 +70,8 @@ if (target.endsWith(".png")) {
   for (const playlist of ${JSON.stringify(PLAYLISTS)}) writeFileSync(media + "/" + playlist, "#EXTM3U\\n")
 }`
 
-const useFake = (variable: string, source: string) => {
-  const fake = createFakeExecutable(variable.toLowerCase(), source)
+const useFake = ({ source, variable }: { readonly source: string; readonly variable: string }) => {
+  const fake = createFakeExecutable({ name: variable.toLowerCase(), source })
   vi.stubEnv(variable, fake.path)
 
   return fake
@@ -104,20 +104,20 @@ afterEach(() => {
 
 describe("planEncoding", () => {
   it("probes the recording and plans its renditions and storyboard", async () => {
-    const ffprobe = useFake(EXECUTABLE_VARIABLE.FFPROBE, answering(PROBE))
+    const ffprobe = useFake({ source: answering(PROBE), variable: EXECUTABLE_VARIABLE.FFPROBE })
 
     await expect(planEncoding(INPUT)).resolves.toStrictEqual(PLAN)
     expect(ffprobe.calls()).toStrictEqual([probeArguments(INPUT)])
   })
 
   it("asks for FFmpeg when ffprobe cannot read the file, and refuses a file without a video stream", async () => {
-    useFake(EXECUTABLE_VARIABLE.FFPROBE, FAILING)
+    useFake({ source: FAILING, variable: EXECUTABLE_VARIABLE.FFPROBE })
 
     await expect(planEncoding(INPUT)).rejects.toThrow(
       new UnreadableVideoError(`Could not read ${INPUT}. Install FFmpeg (brew install ffmpeg) or set FFMPEG and FFPROBE.`),
     )
 
-    useFake(EXECUTABLE_VARIABLE.FFPROBE, answering({ format: PROBE.format, streams: [{ codec_type: "audio" }] }))
+    useFake({ source: answering({ format: PROBE.format, streams: [{ codec_type: "audio" }] }), variable: EXECUTABLE_VARIABLE.FFPROBE })
 
     await expect(planEncoding(INPUT)).rejects.toThrow(new UnreadableVideoError(`${INPUT} has no video stream`))
   })
@@ -133,7 +133,7 @@ describe("encodingSummary", () => {
 describe("encodeRecording", () => {
   it("encodes the renditions, a poster from the recording, the storyboard and the captions, and sums their sizes", async () => {
     const image = await frame()
-    const ffmpeg = useFake(EXECUTABLE_VARIABLE.FFMPEG, encodingFfmpeg(image))
+    const ffmpeg = useFake({ source: encodingFfmpeg(image), variable: EXECUTABLE_VARIABLE.FFMPEG })
     const output = createContentDirectory({ "en.vtt": "WEBVTT\n\n" })
     const media = join(output, "media")
 
@@ -166,7 +166,7 @@ describe("encodeRecording", () => {
 
   it("makes the poster from the image it is given instead of a frame", async () => {
     const image = await frame()
-    const ffmpeg = useFake(EXECUTABLE_VARIABLE.FFMPEG, encodingFfmpeg(image))
+    const ffmpeg = useFake({ source: encodingFfmpeg(image), variable: EXECUTABLE_VARIABLE.FFMPEG })
     const output = createContentDirectory({})
 
     const { files } = await encodeRecording({ captions: [], input: INPUT, output, plan: PLAN, poster: image })
@@ -176,7 +176,7 @@ describe("encodeRecording", () => {
   })
 
   it("refuses captions that are not WebVTT files", async () => {
-    useFake(EXECUTABLE_VARIABLE.FFMPEG, encodingFfmpeg(await frame()))
+    useFake({ source: encodingFfmpeg(await frame()), variable: EXECUTABLE_VARIABLE.FFMPEG })
     const output = createContentDirectory({ "en.srt": "WEBVTT\n", "en.vtt": "1\n00:00:00,000 --> 00:00:01,000\n" })
     const encode = (file: string) =>
       encodeRecording({
@@ -192,7 +192,7 @@ describe("encodeRecording", () => {
   })
 
   it("names FFmpeg and its arguments when it fails", async () => {
-    useFake(EXECUTABLE_VARIABLE.FFMPEG, FAILING)
+    useFake({ source: FAILING, variable: EXECUTABLE_VARIABLE.FFMPEG })
     const output = createContentDirectory({})
     const media = join(output, "media")
 
@@ -204,7 +204,7 @@ describe("encodeRecording", () => {
 
 describe("uploadVideoFiles", () => {
   it("puts each file in the bucket under the video's key with its content type, one at a time", async () => {
-    const vp = useFake(EXECUTABLE_VARIABLE.VP, "")
+    const vp = useFake({ source: "", variable: EXECUTABLE_VARIABLE.VP })
 
     await upload(PLAYLISTS)
 
@@ -212,7 +212,7 @@ describe("uploadVideoFiles", () => {
   })
 
   it("refuses a file the player would not know how to serve, and names cf when an upload fails", async () => {
-    const vp = useFake(EXECUTABLE_VARIABLE.VP, FAILING)
+    const vp = useFake({ source: FAILING, variable: EXECUTABLE_VARIABLE.VP })
     await expect(upload(["notes.txt"])).rejects.toThrow("Unexpected output file notes.txt")
     expect(vp.calls()).toStrictEqual([])
     await expect(upload([VIDEO_FILES.MASTER_PLAYLIST])).rejects.toThrow("vp failed: exec cf r2 objects put")
@@ -221,7 +221,7 @@ describe("uploadVideoFiles", () => {
 
 describe("removeVideoFiles", () => {
   it("deletes each file of the video from the bucket", async () => {
-    const vp = useFake(EXECUTABLE_VARIABLE.VP, "")
+    const vp = useFake({ source: "", variable: EXECUTABLE_VARIABLE.VP })
 
     await removeVideoFiles({ bucket: BUCKET, environment: ENVIRONMENT.PREVIEW, files: [VIDEO_FILES.POSTER], videoId: VIDEO_ID })
 
@@ -245,14 +245,14 @@ describe("downloadObject", () => {
   it("writes the object cf prints into the file, and names the object when cf fails", async () => {
     const file = join(createContentDirectory({}), "recording.mov")
     const object = { bucket: BUCKET, environment: ENVIRONMENT.DEVELOPMENT, key: "uploads/recording.mov" }
-    const vp = useFake(EXECUTABLE_VARIABLE.VP, 'process.stdout.write("recording")')
+    const vp = useFake({ source: 'process.stdout.write("recording")', variable: EXECUTABLE_VARIABLE.VP })
 
     await downloadObject({ ...object, file })
 
     expect(readFileSync(file, "utf8")).toBe("recording")
     expect(vp.calls()).toStrictEqual([["exec", "cf", "r2", "objects", "get", object.key, "--bucket-name", BUCKET, "--local"]])
 
-    useFake(EXECUTABLE_VARIABLE.VP, FAILING)
+    useFake({ source: FAILING, variable: EXECUTABLE_VARIABLE.VP })
 
     await expect(downloadObject({ ...object, file })).rejects.toThrow(`cf r2 objects get failed: ${BUCKET}/${object.key}`)
   })

@@ -40,12 +40,14 @@ vi.mock(import("~/src/modules/_core/constants/repository-facts"), async (importO
 })
 
 const renderFooter = (path: string = ROUTES.HOME) =>
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <Footer />
-    </IntlProvider>,
-    { router: createTestRouter(path) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path }),
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <Footer />
+      </IntlProvider>
+    ),
+  })
 
 const currentPages = (): string[] =>
   within(screen.getByRole("contentinfo"))

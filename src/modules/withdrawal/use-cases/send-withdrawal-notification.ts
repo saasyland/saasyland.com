@@ -31,14 +31,14 @@ export interface WithdrawalNotification {
   readonly statement: Withdrawal["select"]
 }
 
-const adminUserUrl = (origin: string, userId: string): string =>
+const adminUserUrl = ({ origin, userId }: { readonly origin: string; readonly userId: string }): string =>
   new URL(localizePathname({ locale: I18N.DEFAULT_LOCALE, pathname: `${ROUTES.ADMIN.USERS.INDEX}/${userId}` }), origin).toString()
 
 export const sendWithdrawalNotification = async ({ contract, origin, statement }: WithdrawalNotification): Promise<void> => {
   const locale = I18N.DEFAULT_LOCALE
   const [messages, tierName] = await Promise.all([
     loadNamespace<typeof notificationMessages>({ locale, namespace: WITHDRAWAL_NOTIFICATION_EMAIL_NAMESPACE }),
-    contract && localizedTierName(locale, contract.tier),
+    contract && localizedTierName({ locale, tier: contract.tier }),
   ])
 
   const deadline = new Date(statement.createdAt.getTime() + REFUND_TERMS.REIMBURSEMENT_DAYS * MILLISECONDS_PER_DAY)
@@ -52,7 +52,7 @@ export const sendWithdrawalNotification = async ({ contract, origin, statement }
       messages,
       statement,
       tierName,
-      ...(statement.userId !== null && { accountUrl: adminUserUrl(origin, statement.userId) }),
+      ...(statement.userId !== null && { accountUrl: adminUserUrl({ origin, userId: statement.userId }) }),
       ...(statement.polarOrderId !== null && { polarUrl: polarOrderUrl(statement.polarOrderId) }),
     }),
     replyTo: statement.email,

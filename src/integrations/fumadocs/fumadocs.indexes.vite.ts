@@ -40,12 +40,13 @@ const CLIENT = "client"
 
 const jsonModule = (data: unknown): string => `export default JSON.parse(${toScriptJson(JSON.stringify(data))})`
 
-const lazyImportEntry = (key: string, moduleId: string): string => `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
+const lazyImportEntry = ({ key, moduleId }: { readonly key: string; readonly moduleId: string }): string =>
+  `${toScriptJson(key)}: () => import(${toScriptJson(moduleId)})`
 
-const localeIndexId = (kind: string, locale: Locale): string => `${MODULE_ID}/${kind}-${locale}`
+const localeIndexId = ({ kind, locale }: { readonly kind: string; readonly locale: Locale }): string => `${MODULE_ID}/${kind}-${locale}`
 
 const importers = ({ kind, locales }: { kind: string; locales: readonly Locale[] }): string =>
-  `{${locales.map((locale) => lazyImportEntry(locale, localeIndexId(kind, locale))).join(",")}}`
+  `{${locales.map((locale) => lazyImportEntry({ key: locale, moduleId: localeIndexId({ kind, locale }) })).join(",")}}`
 
 const loadersModule = (locales: readonly Locale[]): string =>
   [
@@ -69,7 +70,7 @@ export const contentIndexes = (): Plugin => {
     const built =
       builds.get(config.root) ??
       runnerImport<typeof Builder>(join(config.root, BUILDER), { resolve: { tsconfigPaths: true }, root: config.root }).then(({ module }) =>
-        module.createContentIndexes(config.root, { dated: !config.serving }),
+        module.createContentIndexes({ dated: !config.serving, root: config.root }),
       )
     builds.set(config.root, built)
 

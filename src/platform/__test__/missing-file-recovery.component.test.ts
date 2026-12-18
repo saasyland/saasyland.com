@@ -39,7 +39,7 @@ const entryScript = (src = ENTRY): HTMLScriptElement => {
   return script
 }
 
-const setSheet = (link: HTMLLinkElement, sheet: object | null): void => {
+const setSheet = ({ link, sheet }: { readonly link: HTMLLinkElement; readonly sheet: object | null }): void => {
   Object.defineProperty(link, "sheet", { configurable: true, value: sheet })
 }
 
@@ -51,7 +51,7 @@ const stylesheet = (href = STYLESHEET, attributes: Readonly<Record<string, strin
     link.setAttribute(name, value)
   }
 
-  setSheet(link, LOADED_SHEET)
+  setSheet({ link, sheet: LOADED_SHEET })
   document.head.replaceChildren(...document.head.children, link)
 
   return link
@@ -118,7 +118,7 @@ it.each([
   ["an empty sheet, as Chromium and WebKit give a stylesheet that failed", EMPTY_SHEET],
 ])("recovers the page's stylesheet that failed before the script ran and has %s", async (_, sheet) => {
   fetchMock.mockResolvedValue(served())
-  setSheet(stylesheet(), sheet)
+  setSheet({ link: stylesheet(), sheet })
 
   startRecovery()
   await settle()
@@ -140,7 +140,7 @@ it("leaves a stylesheet alone that loaded before the script ran", async () => {
 it("recovers a stylesheet once when the script finds it failed and its error arrives afterwards, as in Chromium and WebKit", async () => {
   fetchMock.mockResolvedValue(served())
   const link = stylesheet()
-  setSheet(link, EMPTY_SHEET)
+  setSheet({ link, sheet: EMPTY_SHEET })
   startRecovery()
 
   failToLoad(link)
@@ -153,7 +153,7 @@ it("recovers a stylesheet once when the script finds it failed and its error arr
 it("reloads once for a page whose stylesheet and entry script both failed, after both were fetched again", async () => {
   const answers = [Promise.withResolvers<Response>(), Promise.withResolvers<Response>()]
   fetchMock.mockImplementation(() => answers[fetchMock.mock.calls.length - 1]?.promise ?? Promise.reject(new Error("unexpected fetch")))
-  setSheet(stylesheet(), EMPTY_SHEET)
+  setSheet({ link: stylesheet(), sheet: EMPTY_SHEET })
   startRecovery()
 
   failToLoad(entryScript())
@@ -214,7 +214,7 @@ it("leaves the page as it is when the request fails, as it does offline", async 
 
 it("reloads for the file that came back even when another one stays missing", async () => {
   fetchMock.mockImplementation((url) => Promise.resolve(url === ENTRY ? served() : missing()))
-  setSheet(stylesheet(), EMPTY_SHEET)
+  setSheet({ link: stylesheet(), sheet: EMPTY_SHEET })
   startRecovery()
 
   failToLoad(entryScript())

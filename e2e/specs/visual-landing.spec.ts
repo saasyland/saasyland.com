@@ -20,17 +20,17 @@ for (const target of COPY_MATRIX) {
   test(`the landing page, its header and its footer in ${locale} at ${String(viewport.width)}px match their approved screenshots`, async ({
     page,
   }) => {
-    await openForScreenshots(page, { locale, path: ROUTES.HOME, viewport })
-    await fixCounts(page, locale, countedFacts(page, locale))
+    await openForScreenshots({ page, visit: { locale, path: ROUTES.HOME, viewport } })
+    await fixCounts({ page, locale, elements: countedFacts({ page, locale }) })
     const copy = LANDING[locale]
     const footer = page.getByRole("contentinfo")
 
-    await expectRegion(page, page.getByRole("banner"), visualName("header", target))
-    await expectRegion(page, page.locator(`#${MARKETING_SECTION_IDS.FLOOR}`), visualName("hero", target))
-    await expectRegion(page, page.locator(`#${MARKETING_SECTION_IDS.PRICING}`), visualName("pricing", target))
-    await expectRegion(page, sectionWith(page, page.getByRole("heading", { level: 2, name: copy.cases.title })), visualName("cases", target))
-    await expectRegion(page, page.locator(`#${MARKETING_SECTION_IDS.MANIFESTO}`), visualName("manifesto", target))
-    await expectRegion(page, page.locator(`#${MARKETING_SECTION_IDS.GATE}`), visualName("closing", target))
-    await expectRegion(page, footer, visualName("footer", target), [footer.locator("p").filter({ has: page.getByText(APP_NAME, { exact: true }) })])
+    await expectRegion({ page, region: page.getByRole("banner"), name: visualName({ locale, target: "header", viewport }) })
+    await expectRegion({ page, region: page.locator(`#${MARKETING_SECTION_IDS.FLOOR}`), name: visualName({ locale, target: "hero", viewport }) })
+    await expectRegion({ page, region: page.locator(`#${MARKETING_SECTION_IDS.PRICING}`), name: visualName({ locale, target: "pricing", viewport }) })
+    await expectRegion({ page, region: sectionWith({ page, content: page.getByRole("heading", { level: 2, name: copy.cases.title }) }), name: visualName({ locale, target: "cases", viewport }) })
+    await expectRegion({ page, region: page.locator(`#${MARKETING_SECTION_IDS.MANIFESTO}`), name: visualName({ locale, target: "manifesto", viewport }) })
+    await expectRegion({ page, region: page.locator(`#${MARKETING_SECTION_IDS.GATE}`), name: visualName({ locale, target: "closing", viewport }) })
+    await expectRegion({ page, region: footer, name: visualName({ locale, target: "footer", viewport }), mask: [footer.locator("p").filter({ has: page.getByText(APP_NAME, { exact: true }) })] })
   })
 }

@@ -37,25 +37,38 @@ const SKILL_TEXT = "---\nname: skill\ndescription: Use it.\n---\n\n# Skill\n"
 const FIXTURE_HASH = "6e8f9b3187efc3e4322afeed75b3afb76d895ff3bcb709b043af3a4e95aa5370"
 const SIMPLE_FIXTURE_HASH = "581c7794151b9684fc6bf26a349f6f8a87a93b56eac89365922828ed4f507f73"
 
-const locked = (source: string, skillPath: string, computedHash = ""): LockedSkill => ({
+const locked = ({
+  computedHash = "",
+  skillPath,
+  source,
+}: {
+  readonly computedHash?: string
+  readonly skillPath: string
+  readonly source: string
+}): LockedSkill => ({
   commit: "1234567",
   computedHash,
   skillPath,
   source,
 })
 
-const dependency = (name: string, version: string): Dependency => ({ name, package: name, spec: `^${version}`, version })
+const dependency = ({ name, version }: { readonly name: string; readonly version: string }): Dependency => ({
+  name,
+  package: name,
+  spec: `^${version}`,
+  version,
+})
 
 const ALL_PACKAGES = [
-  dependency("@cloudflare/vite-plugin", "1.70.1"),
-  dependency("@polar-sh/sdk", "1.3.2"),
-  dependency("@tanstack/react-router", "1.170.46"),
-  dependency("@tanstack/react-start", "1.169.7"),
-  dependency("@tanstack/react-table", "9.3.1"),
-  dependency("better-auth", "1.7.27"),
-  dependency("cf", "1.1.0"),
-  dependency("react-email", "6.11.16"),
-  dependency("resend", "6.39.0"),
+  dependency({ name: "@cloudflare/vite-plugin", version: "1.70.1" }),
+  dependency({ name: "@polar-sh/sdk", version: "1.3.2" }),
+  dependency({ name: "@tanstack/react-router", version: "1.170.46" }),
+  dependency({ name: "@tanstack/react-start", version: "1.169.7" }),
+  dependency({ name: "@tanstack/react-table", version: "9.3.1" }),
+  dependency({ name: "better-auth", version: "1.7.27" }),
+  dependency({ name: "cf", version: "1.1.0" }),
+  dependency({ name: "react-email", version: "6.11.16" }),
+  dependency({ name: "resend", version: "6.39.0" }),
 ]
 
 const RECORDED = Object.fromEntries(ALL_PACKAGES.map(({ name, version }) => [name, version]))
@@ -90,7 +103,7 @@ describe("skillFolderHash", () => {
     mkdirSync(join(skill, "refs2"))
     symlinkSync("../references", join(skill, "refs2/.git"))
     writeFileSync(join(skill, "binary.bin"), Buffer.from("a\r\n\0b", "latin1"))
-    spawnSync(systemExecutable(SYSTEM_EXECUTABLE.MKFIFO), [join(skill, "pipe")])
+    spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.MKFIFO }), [join(skill, "pipe")])
 
     expect(skillFolderHash(skill)).toBe(FIXTURE_HASH)
   })
@@ -101,10 +114,10 @@ describe("sourceProblems", () => {
     const skills = Object.fromEntries(
       Object.keys(SKILL_SOURCES)
         .filter((source) => source !== RESEND_SOURCE)
-        .map((source) => [source, locked(source, SKILL_FILE)]),
+        .map((source) => [source, locked({ skillPath: SKILL_FILE, source })]),
     )
 
-    expect(sourceProblems({ ...skills, unknown: locked(UNKNOWN_SOURCE, SKILL_FILE) })).toStrictEqual([
+    expect(sourceProblems({ ...skills, unknown: locked({ skillPath: SKILL_FILE, source: UNKNOWN_SOURCE }) })).toStrictEqual([
       `${UNKNOWN_SOURCE} is in ${SKILLS_LOCK} but not in SKILL_SOURCES (src/platform/toolchain/skills.ts): add the packages its skills document`,
       `${RESEND_SOURCE} is in SKILL_SOURCES but no skill in ${SKILLS_LOCK} comes from it: remove it`,
     ])
@@ -113,14 +126,14 @@ describe("sourceProblems", () => {
 
 describe("packageProblems", () => {
   it("accepts packages whose versions match the ones the skills were last updated for", () => {
-    expect(packageProblems(ALL_PACKAGES, RECORDED)).toStrictEqual([])
+    expect(packageProblems({ dependencies: ALL_PACKAGES, recorded: RECORDED })).toStrictEqual([])
   })
 
   it("asks for a skills update when a documented package moved, has no recorded version or is no longer documented", () => {
-    const moved = ALL_PACKAGES.map((each) => (each.name === RESEND ? dependency(RESEND, "6.40.0") : each))
+    const moved = ALL_PACKAGES.map((each) => (each.name === RESEND ? dependency({ name: RESEND, version: "6.40.0" }) : each))
     const { cf, ...withoutCf } = RECORDED
 
-    expect(packageProblems(moved, { ...withoutCf, retired: "1.0.0" })).toStrictEqual([
+    expect(packageProblems({ dependencies: moved, recorded: { ...withoutCf, retired: "1.0.0" } })).toStrictEqual([
       `cf ${String(cf)} has no version in ${SKILL_PACKAGES}: run ${SKILLS_UPDATE_COMMAND}`,
       `${RESEND} is 6.40.0 in ${BUN_LOCK}, but the agent skills were last updated for 6.39.0: run ${SKILLS_UPDATE_COMMAND}`,
       `${SKILL_PACKAGES} records retired, which no skill source documents: run ${SKILLS_UPDATE_COMMAND}`,
@@ -131,13 +144,21 @@ describe("packageProblems", () => {
     const withoutResend = ALL_PACKAGES.filter(({ name }) => name !== RESEND)
     const recorded = Object.fromEntries(withoutResend.map(({ name, version }) => [name, version]))
 
-    expect(packageProblems(withoutResend, recorded)).toStrictEqual([
+    expect(packageProblems({ dependencies: withoutResend, recorded })).toStrictEqual([
       `${RESEND_SOURCE} documents ${RESEND}, which ${PACKAGE_JSON} does not list: remove it from SKILL_SOURCES`,
     ])
   })
 })
 
-const installSkill = (root: string, name: string, text = SKILL_TEXT): string => {
+const installSkill = ({
+  name,
+  root,
+  text = SKILL_TEXT,
+}: {
+  readonly name: string
+  readonly root: string
+  readonly text?: string
+}): string => {
   const directory = join(root, AGENTS_SKILLS, name)
   mkdirSync(directory, { recursive: true })
   writeFileSync(join(directory, SKILL_FILE), text)
@@ -145,51 +166,53 @@ const installSkill = (root: string, name: string, text = SKILL_TEXT): string => 
   return skillFolderHash(directory)
 }
 
-const linkSkill = (root: string, name: string): void => {
+const linkSkill = ({ name, root }: { readonly name: string; readonly root: string }): void => {
   mkdirSync(join(root, CLAUDE_SKILLS), { recursive: true })
   symlinkSync(linkTarget(name), join(root, CLAUDE_SKILLS, name))
 }
 
 const installedRepository = (): { root: string; skills: Record<string, LockedSkill> } => {
   const root = createContentDirectory({})
-  const resendHash = installSkill(root, RESEND)
-  const startHash = installSkill(root, START)
-  linkSkill(root, RESEND)
-  linkSkill(root, START)
+  const resendHash = installSkill({ name: RESEND, root })
+  const startHash = installSkill({ name: START, root })
+  linkSkill({ name: RESEND, root })
+  linkSkill({ name: START, root })
 
   return {
     root,
     skills: {
-      [RESEND]: locked(RESEND_SOURCE, "skills/resend/SKILL.md", resendHash),
-      [START]: locked(ROUTER_SOURCE, "packages/react-start/skills/react-start/SKILL.md", startHash),
+      [RESEND]: locked({ computedHash: resendHash, skillPath: "skills/resend/SKILL.md", source: RESEND_SOURCE }),
+      [START]: locked({ computedHash: startHash, skillPath: "packages/react-start/skills/react-start/SKILL.md", source: ROUTER_SOURCE }),
     },
   }
 }
 
 describe("installProblems", () => {
   it("has nothing to check before the skills are installed", () => {
-    expect(installProblems(createContentDirectory({}), { [RESEND]: locked(RESEND_SOURCE, SKILL_FILE) })).toStrictEqual([])
+    expect(
+      installProblems({ root: createContentDirectory({}), skills: { [RESEND]: locked({ skillPath: SKILL_FILE, source: RESEND_SOURCE }) } }),
+    ).toStrictEqual([])
   })
 
   it("accepts skills installed one folder deep exactly as locked and linked by name", () => {
     const { root, skills } = installedRepository()
 
-    expect(installProblems(root, skills)).toStrictEqual([])
+    expect(installProblems({ root, skills })).toStrictEqual([])
   })
 
   it("names a skill that is missing, edited, nested or not locked, and a link that is missing, wrong or extra", () => {
     const { root, skills } = installedRepository()
     writeFileSync(join(root, AGENTS_SKILLS, RESEND, SKILL_FILE), "---\ndescription: Edited.\n---\n")
     rmSync(join(root, AGENTS_SKILLS, START), { recursive: true })
-    installSkill(root, "tanstack/table-state")
+    installSkill({ name: "tanstack/table-state", root })
     mkdirSync(join(root, AGENTS_SKILLS, ".staging"))
     unlinkSync(join(root, CLAUDE_SKILLS, START))
     mkdirSync(join(root, CLAUDE_SKILLS, START))
     unlinkSync(join(root, CLAUDE_SKILLS, RESEND))
     symlinkSync("../elsewhere", join(root, CLAUDE_SKILLS, RESEND))
-    linkSkill(root, "extra")
+    linkSkill({ name: "extra", root })
 
-    expect(installProblems(root, skills).toSorted(codeUnitOrder)).toStrictEqual(
+    expect(installProblems({ root, skills }).toSorted(codeUnitOrder)).toStrictEqual(
       [
         `${AGENTS_SKILLS}/${RESEND} differs from ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND} to restore it`,
         `${AGENTS_SKILLS}/${START}/${SKILL_FILE} is missing: run ${SKILLS_SYNC_COMMAND}`,
@@ -207,14 +230,14 @@ describe("installProblems", () => {
     writeFileSync(join(root, AGENTS_SKILLS, "notes.md"), "")
     unlinkSync(join(root, CLAUDE_SKILLS, RESEND))
 
-    expect(installProblems(root, skills)).toStrictEqual([
+    expect(installProblems({ root, skills })).toStrictEqual([
       `${AGENTS_SKILLS}/notes.md is not in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`,
       `${CLAUDE_SKILLS}/${RESEND} does not link to ${AGENTS_SKILLS}/${RESEND}: run ${SKILLS_SYNC_COMMAND}`,
     ])
 
     rmSync(join(root, CLAUDE_SKILLS), { recursive: true })
 
-    expect(installProblems(root, skills)).toStrictEqual([
+    expect(installProblems({ root, skills })).toStrictEqual([
       `${AGENTS_SKILLS}/notes.md is not in ${SKILLS_LOCK}: run ${SKILLS_SYNC_COMMAND}`,
       `${CLAUDE_SKILLS} is missing: run ${SKILLS_SYNC_COMMAND}`,
     ])
@@ -224,18 +247,18 @@ describe("installProblems", () => {
 describe("descriptionProblems", () => {
   it("accepts descriptions that fit the listing budget together", () => {
     const root = createContentDirectory({})
-    installSkill(root, RESEND, `---\ndescription: ${"a".repeat(SKILL_DESCRIPTION_BUDGET)}\n---\n`)
+    installSkill({ name: RESEND, root, text: `---\ndescription: ${"a".repeat(SKILL_DESCRIPTION_BUDGET)}\n---\n` })
 
-    expect(descriptionProblems(join(root, AGENTS_SKILLS), [RESEND, START])).toStrictEqual([])
+    expect(descriptionProblems({ directory: join(root, AGENTS_SKILLS), names: [RESEND, START] })).toStrictEqual([])
   })
 
   it("names a skill without a description and descriptions that pass the budget together", () => {
     const root = createContentDirectory({})
-    installSkill(root, RESEND, `---\ndescription: ${"a".repeat(SKILL_DESCRIPTION_BUDGET)}\n---\n`)
-    installSkill(root, START, "# No frontmatter\n")
-    installSkill(root, "table-state", "---\ndescription: b\n---\n")
+    installSkill({ name: RESEND, root, text: `---\ndescription: ${"a".repeat(SKILL_DESCRIPTION_BUDGET)}\n---\n` })
+    installSkill({ name: START, root, text: "# No frontmatter\n" })
+    installSkill({ name: "table-state", root, text: "---\ndescription: b\n---\n" })
 
-    expect(descriptionProblems(join(root, AGENTS_SKILLS), [RESEND, START, "table-state"])).toStrictEqual([
+    expect(descriptionProblems({ directory: join(root, AGENTS_SKILLS), names: [RESEND, START, "table-state"] })).toStrictEqual([
       `${AGENTS_SKILLS}/${START}/${SKILL_FILE} has no description, so agents cannot tell when to use it`,
       `The skills' descriptions take ${String(SKILL_DESCRIPTION_BUDGET + 1)} characters, more than the ${String(SKILL_DESCRIPTION_BUDGET)} that fit in an agent's skill listing: drop skills from ${SKILLS_LOCK}`,
     ])
@@ -248,7 +271,7 @@ describe("skillProblems", () => {
       dependencies: { resend: "^6.40.0" },
       recorded: { resend: "6.39.0" },
       resolved: { resend: "resend@6.40.0" },
-      skills: { [RESEND]: locked(RESEND_SOURCE, "skills/resend/SKILL.md") },
+      skills: { [RESEND]: locked({ skillPath: "skills/resend/SKILL.md", source: RESEND_SOURCE }) },
     })
 
     expect(skillProblems(root)).toContain(

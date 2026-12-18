@@ -158,14 +158,14 @@ describe("rate limiting middleware", () => {
   it("uses Cloudflare's client IP and a separate action key", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/", { headers: { [IP_ADDRESS_HEADER]: "203.0.113.1" } }))
     const action = createServerFn()
-      .middleware([withRateLimit("test", RATE_LIMITS.SENSITIVE)])
+      .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
       .handler(() => "done")
     await expect(action()).resolves.toBe("done")
     expect(await withinRateLimit({ key: "test:203.0.113.1", limit: 1, windowSeconds: 60 })).toBe(false)
   })
   it("rejects attempts over the configured limit", async () => {
     const action = createServerFn()
-      .middleware([withRateLimit("test", RATE_LIMITS.SENSITIVE)])
+      .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
       .handler(() => "done")
     for (let count = 0; count < RATE_LIMITS.SENSITIVE.max; count++) {
       await action()
@@ -175,7 +175,7 @@ describe("rate limiting middleware", () => {
   })
   it("counts every address in one IPv6 /64 against the same limit", async () => {
     const action = createServerFn()
-      .middleware([withRateLimit("test", RATE_LIMITS.SENSITIVE)])
+      .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
       .handler(() => "done")
     for (let count = 1; count <= RATE_LIMITS.SENSITIVE.max; count++) {
       vi.mocked(getRequest).mockReturnValue(
@@ -191,7 +191,7 @@ describe("rate limiting middleware", () => {
     vi.spyOn(db, "batch").mockRejectedValueOnce(new Error("offline"))
     vi.spyOn(console, "error").mockImplementation(() => {})
     const action = createServerFn()
-      .middleware([withRateLimit("test", RATE_LIMITS.SENSITIVE)])
+      .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "test" })])
       .handler(() => "done")
     await expect(action()).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })

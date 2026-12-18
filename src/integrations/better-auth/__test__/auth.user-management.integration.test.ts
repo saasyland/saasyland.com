@@ -37,11 +37,11 @@ describe("auth update user", () => {
     const { headers } = await signUpAndVerify()
 
     const response = await auth.handler(
-      postJson(
-        `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.UPDATE_USER}`,
-        { email: createTestAccount().email },
-        { cookie: headers.get("cookie") ?? "" },
-      ),
+      postJson({
+        body: { email: createTestAccount().email },
+        browser: { cookie: headers.get("cookie") ?? "" },
+        pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.UPDATE_USER}`,
+      }),
     )
 
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)

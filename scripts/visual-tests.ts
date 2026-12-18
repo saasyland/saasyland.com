@@ -32,7 +32,7 @@ const packageSchema = zod.object({ version: zod.string().regex(/^\d+\.\d+\.\d+$/
 const addressSchema = zod.string().regex(/^127\.0\.0\.1:\d+$/u)
 
 const docker = (args: readonly string[]): string => {
-  const { status, stdout } = runCommand(systemExecutable(SYSTEM_EXECUTABLE.DOCKER), args, { capture: true })
+  const { status, stdout } = runCommand({ args, capture: true, command: systemExecutable({ name: SYSTEM_EXECUTABLE.DOCKER }) })
   if (status !== 0) {
     throw new Error(`docker ${args.join(" ")} exited with ${String(status)}`)
   }
@@ -41,9 +41,12 @@ const docker = (args: readonly string[]): string => {
 }
 
 const startBrowser = (version: string): string => {
-  const image = playwrightImage(version, PLAYWRIGHT_DISTRIBUTION.VISUAL)
+  const image = playwrightImage({ distribution: PLAYWRIGHT_DISTRIBUTION.VISUAL, version })
   if (
-    runCommand(systemExecutable(SYSTEM_EXECUTABLE.DOCKER), ["pull", "--quiet", "--platform", PLAYWRIGHT_IMAGE.PLATFORM, image]).status !== 0
+    runCommand({
+      args: ["pull", "--quiet", "--platform", PLAYWRIGHT_IMAGE.PLATFORM, image],
+      command: systemExecutable({ name: SYSTEM_EXECUTABLE.DOCKER }),
+    }).status !== 0
   ) {
     throw new Error(`docker could not pull ${image}; start Docker and try again`)
   }
@@ -73,7 +76,7 @@ const startBrowser = (version: string): string => {
   ])
 }
 
-const waitUntilListening = async (container: string, deadline: number): Promise<void> => {
+const waitUntilListening = async ({ container, deadline }: { readonly container: string; readonly deadline: number }): Promise<void> => {
   if (docker(["logs", container]).includes(READY_LINE)) {
     return
   }
@@ -83,7 +86,7 @@ const waitUntilListening = async (container: string, deadline: number): Promise<
   }
 
   await sleep(POLL_INTERVAL_MS)
-  await waitUntilListening(container, deadline)
+  await waitUntilListening({ container, deadline })
 }
 
 const refuseRunningServer = async (): Promise<void> => {
@@ -103,17 +106,15 @@ const runVisualTests = async (): Promise<number> => {
   const container = startBrowser(version)
 
   try {
-    await waitUntilListening(container, Date.now() + START_TIMEOUT_MS)
+    await waitUntilListening({ container, deadline: Date.now() + START_TIMEOUT_MS })
     const address = addressSchema.parse(docker(["port", container, `${String(VISUAL_BROWSER.PORT)}/tcp`]).split("\n")[0])
     const env = { ...process.env, [VISUAL_BROWSER_VARIABLE]: `ws://${address}/` }
 
-    return runCommand(
-      packageExecutable(PACKAGE_EXECUTABLE.PLAYWRIGHT),
-      ["test", "--config", PLAYWRIGHT_CONFIG_DIRECTORY, `--project=${VISUAL_PROJECT}`, ...scriptArguments()],
-      {
-        env,
-      },
-    ).status
+    return runCommand({
+      args: ["test", "--config", PLAYWRIGHT_CONFIG_DIRECTORY, `--project=${VISUAL_PROJECT}`, ...scriptArguments()],
+      command: packageExecutable({ name: PACKAGE_EXECUTABLE.PLAYWRIGHT }),
+      env,
+    }).status
   } finally {
     docker(["stop", container])
   }

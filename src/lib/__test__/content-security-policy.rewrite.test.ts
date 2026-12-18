@@ -6,10 +6,14 @@ const NONCE = "0123456789abcdef0123456789abcdef"
 
 const rewriteHandlers = vi.fn<(selector: string, handlers: HTMLRewriterElementContentHandlers) => void>()
 
-class TestHTMLRewriter {
+class TestHTMLRewriter implements HTMLRewriter {
   on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
     rewriteHandlers(selector, handlers)
 
+    return this
+  }
+
+  onDocument(): this {
     return this
   }
 
@@ -40,7 +44,7 @@ afterEach(() => {
 
 describe("withNonce", () => {
   it("streams the page through the rewriter", async () => {
-    const page = withNonce(new Response("<html></html>"), NONCE)
+    const page = withNonce({ nonce: NONCE, page: new Response("<html></html>") })
 
     expect(await page.text()).toBe("rewritten 200")
     expect(rewriteHandlers.mock.calls.map(([selector]) => selector)).toStrictEqual([
@@ -54,14 +58,14 @@ describe("withNonce", () => {
   it.each(['script:not([type="application/ld+json"])', 'link[rel="modulepreload"]', "[nonce]"])(
     "gives %s the nonce of this response, replacing the one prerendering baked in",
     async (selector) => {
-      withNonce(new Response("<html></html>"), NONCE)
+      withNonce({ nonce: NONCE, page: new Response("<html></html>") })
 
       expect(await runElementHandler(selector)).toStrictEqual([["nonce", NONCE]])
     },
   )
 
   it("tells the router the nonce of this response, so the scripts it adds in the browser match the header", async () => {
-    withNonce(new Response("<html></html>"), NONCE)
+    withNonce({ nonce: NONCE, page: new Response("<html></html>") })
 
     expect(await runElementHandler('meta[property="csp-nonce"]')).toStrictEqual([["content", NONCE]])
   })

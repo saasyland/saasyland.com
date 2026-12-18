@@ -52,7 +52,7 @@ describe("admin course grid", () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCoursesPageQuery().queryKey, { rows: ROWS, total: ROWS.length })
     queryClient.setQueryData(getCoursesPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: ROWS, total: ROWS.length })
-    renderAdminPage(CoursesRoute.options.component, { path: "/admin/courses", queryClient })
+    renderAdminPage({ Page: CoursesRoute.options.component, path: "/admin/courses", queryClient })
 
     await userEvent.click(screen.getByRole("button", { name: gridMessages.toolbar.export }))
 

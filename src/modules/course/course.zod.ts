@@ -75,7 +75,13 @@ const repeatedSlugs = (entries: readonly SlugEntry[]): SlugEntry[] =>
 const courseSlugs = (courses: readonly zod.output<typeof documentCourse>[]): SlugEntry[] =>
   courses.map((course, courseIndex) => ({ path: ["courses", courseIndex, "slug"], slug: course.slug }))
 
-const lessonSlugs = (course: zod.output<typeof documentCourse>, courseIndex: number): SlugEntry[] =>
+const lessonSlugs = ({
+  course,
+  courseIndex,
+}: {
+  readonly course: zod.output<typeof documentCourse>
+  readonly courseIndex: number
+}): SlugEntry[] =>
   course.chapters.flatMap((chapter, chapterIndex) =>
     chapter.lessons.map((lesson, lessonIndex) => ({
       path: ["courses", courseIndex, "chapters", chapterIndex, "lessons", lessonIndex, "slug"],
@@ -92,7 +98,7 @@ const courseDocument = zod
   .superRefine(({ courses }, context) => {
     const repeated = [
       ...repeatedSlugs(courseSlugs(courses)),
-      ...courses.flatMap((course, courseIndex) => repeatedSlugs(lessonSlugs(course, courseIndex))),
+      ...courses.flatMap((course, courseIndex) => repeatedSlugs(lessonSlugs({ course, courseIndex }))),
     ]
 
     for (const { path, slug } of repeated) {

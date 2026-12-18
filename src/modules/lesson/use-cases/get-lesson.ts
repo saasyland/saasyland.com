@@ -61,7 +61,7 @@ interface AttachmentView {
 
 const publicAttachment = async ({ attachment, locale, unlocked }: AttachmentView) => {
   const target = attachmentTarget(attachment)
-  const title = localize(attachment.title, locale)
+  const title = localize({ locale, text: attachment.title })
 
   if (target.kind === LESSON_ATTACHMENT_KIND.LINK) {
     const link = { href: undefined, id: attachment.id, kind: target.kind, title }
@@ -122,7 +122,7 @@ export const getLesson = createServerFn({ method: "GET" })
       readDetails({ courseId: row.id, lessonSlug }),
       readAttachments({ courseId: row.id, lessonSlug }),
     ])
-    const { lesson: entry, next, previous } = locateLesson(courseLessons(outline), lessonSlug)
+    const { lesson: entry, next, previous } = locateLesson({ lessons: courseLessons(outline), slug: lessonSlug })
 
     if (entry === undefined || details === undefined) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
@@ -133,7 +133,7 @@ export const getLesson = createServerFn({ method: "GET" })
     const [lessonAttachments, stream] = await Promise.all([
       Promise.all(attachments.map(({ attachment }) => publicAttachment({ attachment, locale, unlocked: !shown.locked }))),
       signStream({ entry: shown, video: details.video }),
-      ...(withheld ? [] : [recordPaidLessonOpened(entry, viewer)]),
+      ...(withheld ? [] : [recordPaidLessonOpened({ lesson: entry, viewer })]),
     ])
 
     return {
@@ -142,8 +142,8 @@ export const getLesson = createServerFn({ method: "GET" })
         ...entry,
         attachments: lessonAttachments,
         captionLocales: details.video?.captionLocales ?? [],
-        description: localize(details.description, locale),
-        keyMoments: details.keyMoments.map(({ label, seconds }) => ({ label: localize(label, locale), seconds })),
+        description: localize({ locale, text: details.description }),
+        keyMoments: details.keyMoments.map(({ label, seconds }) => ({ label: localize({ locale, text: label }), seconds })),
       },
       next,
       previous,

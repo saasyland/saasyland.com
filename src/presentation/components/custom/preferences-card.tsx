@@ -72,7 +72,7 @@ export const PreferencesCard = (): JSX.Element => {
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <Field className={SETTINGS_ROW_CLASS} orientation="responsive">

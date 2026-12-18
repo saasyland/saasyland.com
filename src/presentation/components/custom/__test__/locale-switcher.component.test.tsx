@@ -24,12 +24,14 @@ const keepPage = (event: MouseEvent): void => {
 }
 
 const renderSwitcher = (path = "/") => {
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
-      <LocaleSwitcher />
-    </IntlProvider>,
-    { router: createTestRouter(path) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path }),
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+        <LocaleSwitcher />
+      </IntlProvider>
+    ),
+  })
   const trigger = screen.getByText(getLocaleName(I18N.DEFAULT_LOCALE), { selector: "summary" })
 
   return { menu: screen.getByRole("group"), trigger, user: userEvent.setup({ delay: null }) }
@@ -111,12 +113,14 @@ describe("locale switcher", () => {
 
 describe("locale globe", () => {
   it("names the current language behind a globe and links every supported language to the current page", async () => {
-    renderWithRouter(
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
-        <LocaleGlobe />
-      </IntlProvider>,
-      { router: createTestRouter("/blog") },
-    )
+    renderWithRouter({
+      router: createTestRouter({ path: "/blog" }),
+      ui: (
+        <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+          <LocaleGlobe />
+        </IntlProvider>
+      ),
+    })
     const menu = screen.getByRole("group")
     const trigger = within(menu).getByText(`${localeSwitcherMessages.label}: ${getLocaleName(I18N.DEFAULT_LOCALE)}`)
     expect(trigger).toHaveClass("sr-only")
@@ -132,12 +136,14 @@ describe("locale globe", () => {
 const renderSelect = (path: string) => {
   const assign = vi.fn<(url: string) => void>()
   vi.stubGlobal("location", { assign, hash: "", pathname: path, search: "" })
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
-      <LocaleSelect />
-    </IntlProvider>,
-    { router: createTestRouter(path) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path }),
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+        <LocaleSelect />
+      </IntlProvider>
+    ),
+  })
 
   return { assign, user: userEvent.setup({ delay: null }) }
 }
@@ -168,7 +174,7 @@ describe("locale select", () => {
   it("renders the current language on the server before the options are collected", () => {
     const html = renderToString(
       <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
-        <TestProviders queryClient={new QueryClient()} router={createTestRouter("/docs")}>
+        <TestProviders queryClient={new QueryClient()} router={createTestRouter({ path: "/docs" })}>
           <LocaleSelect />
         </TestProviders>
       </IntlProvider>,

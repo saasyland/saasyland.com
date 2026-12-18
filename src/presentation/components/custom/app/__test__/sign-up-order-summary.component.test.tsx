@@ -25,15 +25,17 @@ import { ROUTES } from "~/src/routes"
 
 const tierRedirect = (tier: LicenseTier): string => `${ROUTES.APP.INDEX}?${new URLSearchParams({ tier }).toString()}`
 
-const listPrice = (locale: SupportedLocale, tier: LicenseTier): string =>
+const listPrice = ({ locale, tier }: { readonly locale: SupportedLocale; readonly tier: LicenseTier }): string =>
   new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(LICENSE_TEST_PRICES[tier]).replaceAll(/\s/gu, " ")
 
-const renderSummary = (tier: LicenseTier, locale: SupportedLocale = I18N.DEFAULT_LOCALE) =>
-  renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <SignUpOrderSummary redirect={tierRedirect(tier)} />
-    </IntlProvider>,
-  )
+const renderSummary = ({ locale = I18N.DEFAULT_LOCALE, tier }: { readonly locale?: SupportedLocale; readonly tier: LicenseTier }) =>
+  renderWithRouter({
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <SignUpOrderSummary redirect={tierRedirect(tier)} />
+      </IntlProvider>
+    ),
+  })
 
 beforeEach(() => {
   stampTierPrices()
@@ -43,28 +45,36 @@ afterEach(cleanup)
 
 describe("SignUpOrderSummary", () => {
   it.each(LICENSE_TIERS)("heads the order with the name of %s, its price from Polar and its one-time period", (tier) => {
-    renderSummary(tier)
+    renderSummary({ tier })
 
     const heading = screen.getByRole("heading", { level: 2, name: new RegExp(`^${pricing.tiers[tier].name}`, "u") })
 
     expect(screen.getByRole("region")).toContainElement(heading)
-    expect(within(heading).getAllByText(listPrice(I18N.DEFAULT_LOCALE, tier)).at(0)).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
+    expect(
+      within(heading)
+        .getAllByText(listPrice({ locale: I18N.DEFAULT_LOCALE, tier }))
+        .at(0),
+    ).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
     expect(within(heading).getByText(pricing.tiers[tier].period)).toBeInTheDocument()
   })
 
   it.each(LICENSE_TIERS)("names the account as the first of the purchase steps and the price %s is paid once", (tier) => {
-    renderSummary(tier)
+    renderSummary({ tier })
 
     const step = screen.getByText(`Step ${String(PURCHASE_STEP.ACCOUNT)} of ${String(PURCHASE_STEP_COUNT)}:`)
     const steps = screen.getByText(/create your account, then pay/u)
 
     expect(steps).toContainElement(step)
     expect(steps).toHaveTextContent(/once with Polar\.$/u)
-    expect(within(steps).getAllByText(listPrice(I18N.DEFAULT_LOCALE, tier)).at(0)).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
+    expect(
+      within(steps)
+        .getAllByText(listPrice({ locale: I18N.DEFAULT_LOCALE, tier }))
+        .at(0),
+    ).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
   })
 
   it("links the refund window from REFUND_TERMS to the refund policy", () => {
-    renderSummary(LICENSE_TIER.COMPLETE)
+    renderSummary({ tier: LICENSE_TIER.COMPLETE })
 
     const link = screen.getByRole("link", { name: nameMatching(`Full refund within ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} days`) })
 
@@ -73,21 +83,25 @@ describe("SignUpOrderSummary", () => {
   })
 
   it("formats the price and names the tier in the visitor's locale", () => {
-    renderSummary(LICENSE_TIER.CORE, "pl-PL")
+    renderSummary({ locale: "pl-PL", tier: LICENSE_TIER.CORE })
 
     const heading = screen.getByRole("heading", { level: 2, name: new RegExp(`^${plPricing.tiers.core.name}`, "u") })
 
-    expect(within(heading).getAllByText(listPrice("pl-PL", LICENSE_TIER.CORE)).at(0)).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
+    expect(
+      within(heading)
+        .getAllByText(listPrice({ locale: "pl-PL", tier: LICENSE_TIER.CORE }))
+        .at(0),
+    ).toHaveAttribute(TIER_PRICE_SLOT.PRICE)
     const refund = nameMatching(`Pełny zwrot w ciągu ${String(REFUND_TERMS.WITHDRAWAL_DAYS)} dni`)
     expect(screen.getByRole("link", { name: refund })).toHaveAttribute("href", ROUTES.REFUNDS)
   })
 
   it("draws its skeleton in the summary's card", () => {
-    renderSummary(LICENSE_TIER.AGENCY)
+    renderSummary({ tier: LICENSE_TIER.AGENCY })
     const { className } = screen.getByRole("region")
 
     cleanup()
-    const { container } = renderWithRouter(<SignUpOrderSummaryPending />)
+    const { container } = renderWithRouter({ ui: <SignUpOrderSummaryPending /> })
 
     expect(container.firstElementChild).toHaveClass(className, { exact: true })
     expect(container).toHaveTextContent("")

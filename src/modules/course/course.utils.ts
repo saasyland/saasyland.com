@@ -36,7 +36,7 @@ type Lesson = Course["pageLesson"]
 
 export const courseLessons = (page: Course["page"]): Lesson[] => page.chapters.flatMap(({ lessons }) => lessons)
 
-export const lessonNumber = (lessons: readonly Pick<Lesson, "slug">[], slug: string): number =>
+export const lessonNumber = ({ lessons, slug }: { readonly lessons: readonly Pick<Lesson, "slug">[]; readonly slug: string }): number =>
   lessons.findIndex((lesson) => lesson.slug === slug) + FIRST_POSITION
 
 export const isAvailable = (lesson: Pick<Lesson, "locked" | "recording">): boolean => !lesson.locked && !lesson.recording
@@ -48,7 +48,7 @@ export const isFreePreview = (lesson: Pick<Lesson, "access" | "recording">): boo
   lesson.access === LESSON_ACCESS.PREVIEW && !lesson.recording
 
 export const isOpenToVisitors = (lesson: Pick<Lesson, "access" | "recording">): boolean =>
-  hasLessonAccess(lesson.access, GUEST) && !lesson.recording
+  hasLessonAccess({ access: lesson.access, viewer: GUEST }) && !lesson.recording
 
 export const nextLessonToWatch = (lessons: readonly Lesson[]): Lesson | undefined => {
   const available = lessons.filter((lesson) => isAvailable(lesson))
@@ -56,14 +56,19 @@ export const nextLessonToWatch = (lessons: readonly Lesson[]): Lesson | undefine
   return available.find((lesson) => !lesson.completed) ?? available[0]
 }
 
-export const locateLesson = (lessons: readonly Lesson[], slug: string) => {
+export const locateLesson = ({ lessons, slug }: { readonly lessons: readonly Lesson[]; readonly slug: string }) => {
   const index = lessons.findIndex((lesson) => lesson.slug === slug)
 
   return { lesson: lessons[index], next: lessons[index + 1], previous: lessons[index - 1] }
 }
 
-export const findEditorLesson = (editor: Course["editor"], lessonId: string): Course["editorLesson"] | undefined =>
-  editor.chapters.flatMap(({ lessons }) => lessons).find((lesson) => lesson.id === lessonId)
+export const findEditorLesson = ({
+  editor,
+  lessonId,
+}: {
+  readonly editor: Course["editor"]
+  readonly lessonId: string
+}): Course["editorLesson"] | undefined => editor.chapters.flatMap(({ lessons }) => lessons).find((lesson) => lesson.id === lessonId)
 
 const shareImageSchema = zod.object({ cover: zod.string(), title: zod.string() }).transform(({ cover, title }, context): ShareImage => {
   const type = coverContentType(cover)
@@ -110,7 +115,8 @@ const courseInstance = (lessons: readonly Lesson[]): StructuredDataNode => {
   return minutes > 0 ? { ...instance, courseWorkload: `PT${String(minutes)}M` } : instance
 }
 
-const optionalList = (key: string, items: readonly string[]): StructuredDataNode => (items.length > 0 ? { [key]: items } : {})
+const optionalList = ({ items, key }: { readonly items: readonly string[]; readonly key: string }): StructuredDataNode =>
+  items.length > 0 ? { [key]: items } : {}
 
 const courseTrail = ({
   catalogue,
@@ -155,9 +161,9 @@ export const courseStructuredDataHtml = ({
         offers: courseOffers({ category, url }),
         provider: ORGANIZATION,
         url,
-        ...(image === undefined ? {} : { image: absoluteUrl(APP_URL, image.path) }),
-        ...optionalList("teaches", page.course.outcomes),
-        ...optionalList("coursePrerequisites", page.course.prerequisites),
+        ...(image === undefined ? {} : { image: absoluteUrl({ baseUrl: APP_URL, path: image.path }) }),
+        ...optionalList({ items: page.course.outcomes, key: "teaches" }),
+        ...optionalList({ items: page.course.prerequisites, key: "coursePrerequisites" }),
       },
       breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...courseTrail({ catalogue, course: page.course })], locale }),
     ],

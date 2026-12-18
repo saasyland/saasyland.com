@@ -52,12 +52,12 @@ interface Device {
 
 const clientHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": ownAddress() })
 
-const section = (page: Page, title: string): Locator =>
+const section = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
   page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })
 
 const twoFactorEmails = new Set<string>(TWO_FACTOR_TEST_EMAILS)
 
-const signInWith = async (page: Page, email: string, password = TEST_PASSWORD, withCode = twoFactorEmails.has(email)): Promise<void> => {
+const signInWith = async ({ email, page, password = TEST_PASSWORD, withCode = twoFactorEmails.has(email) }: { readonly email: string; readonly page: Page; readonly password?: string; readonly withCode?: boolean }): Promise<void> => {
   const authPage = new AuthPage(page)
   await page.setExtraHTTPHeaders(clientHeaders())
   await authPage.gotoSignIn()
@@ -69,17 +69,17 @@ const signInWith = async (page: Page, email: string, password = TEST_PASSWORD, w
   }
 }
 
-const openDevice = async ({ baseURL, browser }: Browsers, email: string, userAgent?: string): Promise<Device> => {
+const openDevice = async ({ browsers: { baseURL, browser }, email, userAgent }: { readonly browsers: Browsers; readonly email: string; readonly userAgent?: string }): Promise<Device> => {
   const context = await browser.newContext({ ...(baseURL === undefined ? {} : { baseURL }), ...(userAgent === undefined ? {} : { userAgent }) })
   await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
   const page = await context.newPage()
-  await signInWith(page, email)
+  await signInWith({ page, email })
   return { context, page }
 }
 
 const addAdmin = async (browsers: Browsers): Promise<string> => {
   const email = `settings-admin.${crypto.randomUUID()}@example.test`
-  const { context, page } = await openDevice(browsers, admin.email)
+  const { context, page } = await openDevice({ browsers, email: admin.email })
   await expect(page).toHaveURL(ADMIN_HOME)
   await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await new AuthPage(page).waitForAppReady()
@@ -100,10 +100,10 @@ const signInAsNewAdmin = async (
   { authPage, baseURL, browser, page, request }: Browsers & { authPage: AuthPage; page: Page; request: APIRequestContext },
 ): Promise<string> => {
   const email = await addAdmin({ baseURL, browser })
-  await signInWith(page, email)
+  await signInWith({ page, email })
   await expect(page).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
   await authPage.waitForAppReady()
-  await page.goto((await expectVerificationEmail(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(TWO_FACTOR_SETUP)
   return email
 }
@@ -112,7 +112,7 @@ const signInAsNewAdminWithTwoFactor = async (
   options: Browsers & { authPage: AuthPage; page: Page; request: APIRequestContext },
 ): Promise<string> => {
   const email = await signInAsNewAdmin(options)
-  await turnOnTestTwoFactor(options.request, email)
+  await turnOnTestTwoFactor({ request: options.request, email })
   await expireCookieCache(options.page.context())
   twoFactorEmails.add(email)
   await options.page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -120,7 +120,7 @@ const signInAsNewAdminWithTwoFactor = async (
   return email
 }
 
-const openSettings = async (page: Page, authPage: AuthPage, tab: SettingsTab): Promise<void> => {
+const openSettings = async ({ authPage, page, tab }: { readonly authPage: AuthPage; readonly page: Page; readonly tab: SettingsTab }): Promise<void> => {
   await page.goto(`${ROUTES.ADMIN.SETTINGS}?tab=${tab}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await authPage.waitForAppReady()
   await authPage.waitForHydration(page.getByRole("tabpanel"))
@@ -132,7 +132,7 @@ const expectSignedOut = async (page: Page): Promise<void> => {
   await expect(page).toHaveURL(/\/auth\/sign-in/u)
 }
 
-const fillCode = async (page: Page, code: string): Promise<void> => {
+const fillCode = async ({ code, page }: { readonly code: string; readonly page: Page }): Promise<void> => {
   await page.getByRole("textbox", { name: /code/iu }).first().fill(code)
 }
 
@@ -145,19 +145,19 @@ test.describe("admin security settings", () => {
     request,
   }) => {
     const email = await signInAsNewAdminWithTwoFactor({ authPage, baseURL, browser, page, request })
-    await openSettings(page, authPage, SETTINGS_TAB.SECURITY)
+    await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
 
-    const password = section(page, "Security")
+    const password = section({ page, title: "Security" })
     await password.getByLabel("Current password").fill(TEST_PASSWORD)
     await password.getByLabel("New password").fill(NEW_PASSWORD)
     await password.getByRole("button", { name: "Change password" }).click()
     await expect(page.getByText("Your password was changed, and every other device was signed out.")).toBeVisible()
-    await expectPasswordChangedEmail(request, email)
+    await expectPasswordChangedEmail({ request, recipient: email })
 
     await page.context().clearCookies()
-    await signInWith(page, email, TEST_PASSWORD, false)
+    await signInWith({ page, email, password: TEST_PASSWORD, withCode: false })
     await expect(page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
-    await signInWith(page, email, NEW_PASSWORD)
+    await signInWith({ page, email, password: NEW_PASSWORD })
     await expect(page).toHaveURL(ADMIN_HOME)
   })
 
@@ -185,7 +185,7 @@ test.describe("admin security settings", () => {
     await expect(dialog.getByRole("img", { name: "QR code for your authenticator app" })).toBeVisible()
     await expect(dialog.getByRole("textbox", { name: /code/iu })).toBeFocused()
     const setupKey = (await dialog.locator("code").innerText()).replaceAll(/\s/gu, "")
-    await fillCode(page, totpCode(setupKey))
+    await fillCode({ page, code: totpCode({ secret: setupKey }) })
     await dialog.getByRole("button", { name: "Verify and turn on" }).click()
 
     const codesDialog = page.getByRole("dialog", { name: "Save your backup codes" })
@@ -198,16 +198,16 @@ test.describe("admin security settings", () => {
     await expect(page.getByText(authSecurityMessages.twoFactor.consoleOpen)).toBeVisible()
     await expect(page.locator("html")).toHaveAttribute("data-e2e-kept", "true")
 
-    const withCode = await openDevice({ baseURL, browser }, email)
+    const withCode = await openDevice({ browsers: { baseURL, browser }, email })
     await expect(withCode.page).toHaveURL(/\/auth\/two-factor/u)
     await new AuthPage(withCode.page).waitForAppReady()
-    await fillCode(withCode.page, totpCode(setupKey))
+    await fillCode({ page: withCode.page, code: totpCode({ secret: setupKey }) })
     await withCode.page.getByTestId("two-factor-form-submit-button").click()
     await expect(withCode.page).toHaveURL(ADMIN_HOME)
     await withCode.context.close()
 
-    await openSettings(page, authPage, SETTINGS_TAB.SECURITY)
-    const consoleTwoFactor = section(page, "Security")
+    await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
+    const consoleTwoFactor = section({ page, title: "Security" })
     await consoleTwoFactor.getByRole("button", { name: "Turn off" }).click()
     const disable = page.getByRole("dialog", { name: "Turn off two-factor authentication" })
     await disable.getByLabel("Current password").fill(TEST_PASSWORD)
@@ -216,7 +216,7 @@ test.describe("admin security settings", () => {
     await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(TWO_FACTOR_SETUP)
 
-    const withoutCode = await openDevice({ baseURL, browser }, email)
+    const withoutCode = await openDevice({ browsers: { baseURL, browser }, email })
     await expect(withoutCode.page).toHaveURL(TWO_FACTOR_SETUP)
     await withoutCode.context.close()
   })
@@ -229,13 +229,13 @@ test.describe("admin security settings", () => {
     request,
   }) => {
     const email = await signInAsNewAdminWithTwoFactor({ authPage, baseURL, browser, page, request })
-    const firefox = await openDevice({ baseURL, browser }, email, FIREFOX_ON_WINDOWS)
-    const iphone = await openDevice({ baseURL, browser }, email, SAFARI_ON_IPHONE)
+    const firefox = await openDevice({ browsers: { baseURL, browser }, email, userAgent: FIREFOX_ON_WINDOWS })
+    const iphone = await openDevice({ browsers: { baseURL, browser }, email, userAgent: SAFARI_ON_IPHONE })
     await expect(firefox.page).toHaveURL(ADMIN_HOME)
     await expect(iphone.page).toHaveURL(ADMIN_HOME)
 
-    await openSettings(page, authPage, SETTINGS_TAB.SESSIONS)
-    const sessions = section(page, "Sessions")
+    await openSettings({ page, authPage, tab: SETTINGS_TAB.SESSIONS })
+    const sessions = section({ page, title: "Sessions" })
     await expect(sessions.getByRole("listitem")).toHaveCount(3)
     await sessions.getByRole("button", { name: "Sign out Firefox on Windows" }).click()
     await page

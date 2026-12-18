@@ -9,7 +9,7 @@ export interface LandingNotes {
   readonly lead: BlogPostSummary | undefined
 }
 
-export const noteSummary = (title: string, slug: string): BlogPostSummary => ({
+export const noteSummary = ({ slug, title }: { readonly slug: string; readonly title: string }): BlogPostSummary => ({
   date: "2026-09-01",
   image: undefined,
   imageAlt: "",
@@ -22,9 +22,9 @@ export const noteSummary = (title: string, slug: string): BlogPostSummary => ({
 })
 
 export const NOTES: readonly BlogPostSummary[] = [
-  noteSummary("Featured", "featured"),
-  noteSummary("Recent", "recent"),
-  noteSummary("Older", "older"),
+  noteSummary({ slug: "featured", title: "Featured" }),
+  noteSummary({ slug: "recent", title: "Recent" }),
+  noteSummary({ slug: "older", title: "Older" }),
 ]
 
 export const landingNotes = (posts: readonly BlogPostSummary[]): LandingNotes => ({ latest: posts.slice(1), lead: posts.at(0) })

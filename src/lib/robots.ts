@@ -38,7 +38,7 @@ const readDirective = (line: string): Directive[] => {
   return match === null ? [] : [directiveSchema.parse(match.groups)]
 }
 
-const addDirective = (groups: Group[], { field, value }: Directive): Group[] => {
+const addDirective = ({ directive: { field, value }, groups }: { readonly directive: Directive; readonly groups: Group[] }): Group[] => {
   const current = groups.at(LAST_GROUP_INDEX)
 
   if (field !== FIELD.USER_AGENT) {
@@ -60,7 +60,7 @@ const groupsOf = (directives: readonly Directive[]): Group[] => {
   let groups: Group[] = []
 
   for (const directive of directives) {
-    groups = addDirective(groups, directive)
+    groups = addDirective({ directive, groups })
   }
 
   return groups
@@ -86,7 +86,7 @@ const toPattern = (path: string): RegExp => {
 const byPrecedence = (first: RobotsRule, second: RobotsRule): number =>
   firstDifference(second.path.length - first.path.length, Number(second.allow) - Number(first.allow))
 
-export const isAllowedByRobots = (rules: readonly RobotsRule[], pathname: string): boolean =>
+export const isAllowedByRobots = ({ pathname, rules }: { readonly pathname: string; readonly rules: readonly RobotsRule[] }): boolean =>
   rules
     .filter(({ path }) => toPattern(path).test(pathname))
     .toSorted(byPrecedence)

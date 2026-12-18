@@ -61,14 +61,15 @@ export const BILLING_TEST_WORKER = [
       const { customer, invoice, product: productId } = purchase.data
       const { createPolarOrder } = await import("~/src/platform/testing/mocks/polar")
       const { polarCustomer, polarSubscription, signedPolarWebhook } = await import("~/src/platform/testing/lib/polar")
-      const placed = createPolarOrder(
-        { externalCustomerId: customer, productId },
-        { ...INVOICE_FIELDS[invoice], invoice_number: `TEST-${crypto.randomUUID().slice(0, 8).toUpperCase()}` },
-      )
+      const placed = createPolarOrder({
+        externalCustomerId: customer,
+        overrides: { ...INVOICE_FIELDS[invoice], invoice_number: `TEST-${crypto.randomUUID().slice(0, 8).toUpperCase()}` },
+        productId,
+      })
       const secret = env.POLAR_WEBHOOK_SECRET
       const subscriptions = RECURRING_PRODUCTS.filter(({ id }) => id === productId).map((product) =>
         polarSubscription({
-          customer: { ...polarCustomer(env.POLAR_ORGANIZATION_ID, customer), id: placed.customer_id },
+          customer: { ...polarCustomer({ externalId: customer, organizationId: env.POLAR_ORGANIZATION_ID }), id: placed.customer_id },
           product,
           status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
         }),

@@ -25,9 +25,9 @@ export const PAYMENTS_TEST_WORKER = [
       const now = Date.now()
       const discount = polarOrderDiscount({ ...TEST_ORDER_DISCOUNT, organizationId: env.POLAR_ORGANIZATION_ID })
       for (const { country, currency, daysAgo, discountAmount, discounted, id, product, refundedAmount, status, totalAmount } of TEST_BUYER_ORDERS) {
-        polar.createPolarOrder(
-          { externalCustomerId: TEST_ORDER_BUYER.id, productId: product.id },
-          {
+        polar.createPolarOrder({
+          externalCustomerId: TEST_ORDER_BUYER.id,
+          overrides: {
             billing_address: { country },
             billing_name: TEST_ORDER_BILLING.name,
             created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(),
@@ -42,10 +42,11 @@ export const PAYMENTS_TEST_WORKER = [
             subtotal_amount: totalAmount + discountAmount,
             total_amount: totalAmount,
           },
-        )
+          productId: product.id,
+        })
       }
       const { daysAgo, orderId, reason, status } = TEST_ORDER_DISPUTE
-      polar.createPolarDispute(orderId, status, { created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(), reason })
+      polar.createPolarDispute({ fields: { created_at: new Date(now - daysAgo * MILLISECONDS_PER_DAY).toISOString(), reason }, orderId, status })
     },
   },
   {

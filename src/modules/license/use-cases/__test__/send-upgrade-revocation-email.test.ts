@@ -38,10 +38,11 @@ const NOT_REFUNDED = { refunded_amount: 0, refunded_tax_amount: 0, status: POLAR
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 const upgradeOrder = (fields: Partial<models.Order> = {}): models.Order =>
-  createPolarOrder(
-    { externalCustomerId: BUYER.id, productId: env.POLAR_PRODUCT_ID_COMPLETE },
-    { ...REFUNDED, created_at: "2026-10-02T10:00:00.000Z", currency: "usd", status: POLAR_ORDER_STATUS.REFUNDED, ...fields },
-  )
+  createPolarOrder({
+    externalCustomerId: BUYER.id,
+    overrides: { ...REFUNDED, created_at: "2026-10-02T10:00:00.000Z", currency: "usd", status: POLAR_ORDER_STATUS.REFUNDED, ...fields },
+    productId: env.POLAR_PRODUCT_ID_COMPLETE,
+  })
 
 const holdLicense = async ({
   polarOrderId = ORIGINAL_ORDER,
@@ -51,7 +52,7 @@ const holdLicense = async ({
   await db.insert(license).values({ id: crypto.randomUUID(), polarCustomerId: "cus_1", polarOrderId, status, tier, userId: BUYER.id })
 }
 
-const send = (order: models.Order, status: RevokedLicenseStatus = LICENSE_STATUS.REFUNDED) =>
+const send = ({ order, status = LICENSE_STATUS.REFUNDED }: { readonly order: models.Order; readonly status?: RevokedLicenseStatus }) =>
   sendUpgradeRevocationEmail({
     order,
     recipient: BUYER,
@@ -82,8 +83,8 @@ describe("the upgrade refund notice", () => {
     const order = upgradeOrder({ invoice_number: INVOICE_NUMBER, metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "en-US" } })
     await holdLicense()
 
-    await send(order)
-    await send(order)
+    await send({ order })
+    await send({ order })
 
     const email = onlyEmail()
     expect(email).toMatchObject({
@@ -107,7 +108,7 @@ describe("the upgrade refund notice", () => {
     const order = upgradeOrder({ currency: "eur", metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "pl-PL" } })
     await holdLicense()
 
-    await send(order)
+    await send({ order })
 
     const email = onlyEmail()
     expect(email.subject).toBe("Zwróciliśmy pieniądze za przejście SaaSy Land na pakiet Komplet")
@@ -127,7 +128,7 @@ describe("the upgrade refund notice", () => {
       await holdLicense(held)
     }
 
-    await send(upgradeOrder())
+    await send({ order: upgradeOrder() })
 
     expect(getSentEmails(RECIPIENT)).toStrictEqual([])
   })
@@ -138,8 +139,8 @@ describe("the upgrade revocation notice", () => {
     const order = upgradeOrder({ ...NOT_REFUNDED, invoice_number: INVOICE_NUMBER, metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "en-US" } })
     await holdLicense()
 
-    await send(order, LICENSE_STATUS.REVOKED)
-    await send(order, LICENSE_STATUS.REVOKED)
+    await send({ order, status: LICENSE_STATUS.REVOKED })
+    await send({ order, status: LICENSE_STATUS.REVOKED })
 
     const email = onlyEmail()
     expect(email).toMatchObject({
@@ -157,7 +158,7 @@ describe("the upgrade revocation notice", () => {
   it("is not sent for an upgrade order Polar refunded, whose refund notice speaks for it", async () => {
     await holdLicense()
 
-    await send(upgradeOrder(), LICENSE_STATUS.REVOKED)
+    await send({ order: upgradeOrder(), status: LICENSE_STATUS.REVOKED })
 
     expect(getSentEmails(RECIPIENT)).toStrictEqual([])
   })

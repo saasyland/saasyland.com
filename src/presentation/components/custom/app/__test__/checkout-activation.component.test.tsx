@@ -90,12 +90,15 @@ const renderActivation = (options: ActivationRender = {}) => {
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: undefined }, { updatedAt: serverReadAt })
   queryClient.setQueryData(currentLicenseKeyQuery.queryKey, { key: undefined })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <CheckoutActivation checkoutId={CHECKOUT_ID} tier={tier} />
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(path) },
-  )
+  renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path }),
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <CheckoutActivation checkoutId={CHECKOUT_ID} tier={tier} />
+      </IntlProvider>
+    ),
+  })
 }
 
 const advance = async (milliseconds: number): Promise<void> => {

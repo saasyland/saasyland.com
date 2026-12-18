@@ -18,7 +18,7 @@ const listFixtureFiles = async (): Promise<string[]> => {
   return entries.filter((entry) => entry.isFile()).map((entry) => relative(TEST_VIDEO.fixture, join(entry.parentPath, entry.name)))
 }
 
-const servedType = (type: string | undefined, file: string): string => {
+const servedType = ({ file, type }: { readonly file: string; readonly type: string | undefined }): string => {
   if (type === undefined) {
     throw new Error(`The fixture contains a file the Worker would not serve: ${file}`)
   }
@@ -36,24 +36,24 @@ const materialObject = (material: (typeof TEST_MATERIALS)[number]): SeedObject[]
       file: material.file,
       key: attachmentObjectKey({ attachmentId: material.id, fileName: material.fileName }),
       metadata: {},
-      type: servedType(attachmentContentType(material.fileName), material.fileName),
+      type: servedType({ type: attachmentContentType(material.fileName), file: material.fileName }),
     },
   ]
 }
 
-const materialStatement = async (material: (typeof TEST_MATERIALS)[number], position: number): Promise<string> => {
+const materialStatement = async ({ material, position }: { readonly material: (typeof TEST_MATERIALS)[number]; readonly position: number }): Promise<string> => {
   if (material.kind === LESSON_ATTACHMENT_KIND.LINK) {
     return `INSERT INTO lesson_attachment (id, lesson_id, position, title, kind, url) VALUES (${literal(material.id)}, ${literal(material.lessonId)}, ${String(position)}, ${json(material.title)}, ${literal(material.kind)}, ${literal(material.url)}) ON CONFLICT(id) DO UPDATE SET title = excluded.title, url = excluded.url;`
   }
 
   const { size } = await stat(material.file)
   const objectKey = attachmentObjectKey({ attachmentId: material.id, fileName: material.fileName })
-  const contentType = servedType(attachmentContentType(material.fileName), material.fileName)
+  const contentType = servedType({ type: attachmentContentType(material.fileName), file: material.fileName })
 
   return `INSERT INTO lesson_attachment (id, lesson_id, position, title, kind, object_key, size_bytes, content_type) VALUES (${literal(material.id)}, ${literal(material.lessonId)}, ${String(position)}, ${json(material.title)}, ${literal(material.kind)}, ${literal(objectKey)}, ${String(size)}, ${literal(contentType)}) ON CONFLICT(id) DO UPDATE SET title = excluded.title, object_key = excluded.object_key, size_bytes = excluded.size_bytes;`
 }
 
-const lessonStatement = (lesson: (typeof TEST_LESSONS)[number], position: number): string => {
+const lessonStatement = ({ lesson, position }: { readonly lesson: (typeof TEST_LESSONS)[number]; readonly position: number }): string => {
   const { access, chapterId, description, id, keyMoments, slug, summary, title } = lesson
   const videoId = "videoId" in lesson ? literal(lesson.videoId) : SQL_NULL
 
@@ -73,7 +73,7 @@ export const coursesSeed = async (): Promise<TestSeed> => {
           file: join(TEST_VIDEO.fixture, file),
           key: videoObjectKey({ file, videoId: id }),
           metadata: {},
-          type: servedType(mediaContentType(file), file),
+          type: servedType({ type: mediaContentType(file), file }),
         })),
       ),
       ...TEST_MATERIALS.flatMap((material) => materialObject(material)),
@@ -88,8 +88,8 @@ export const coursesSeed = async (): Promise<TestSeed> => {
         (chapter, position) =>
           `INSERT INTO chapter (id, course_id, position, title, summary) VALUES (${literal(chapter.id)}, ${literal(TEST_COURSE.id)}, ${String(position)}, ${json(chapter.title)}, ${json(chapter.summary)}) ON CONFLICT(id) DO UPDATE SET position = excluded.position, title = excluded.title, summary = excluded.summary;`,
       ),
-      ...TEST_LESSONS.map((lesson, position) => lessonStatement(lesson, position)),
-      ...(await Promise.all(TEST_MATERIALS.map((material, position) => materialStatement(material, position)))),
+      ...TEST_LESSONS.map((lesson, position) => lessonStatement({ lesson, position })),
+      ...(await Promise.all(TEST_MATERIALS.map((material, position) => materialStatement({ material, position })))),
     ],
   }
 }

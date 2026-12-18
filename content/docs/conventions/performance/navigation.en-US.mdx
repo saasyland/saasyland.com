@@ -52,16 +52,24 @@ Measured on `bun run build:test` behind an HTTP/2 proxy with Brotli, in Chromium
 `Navigation` therefore preloads the page of every `HEADER_NAVIGATION` entry through TanStack Router once a visitor has interacted with the page on screen and it is idle, so a new isolate starts before the click and the click finds the page's code and data in the router's cache. It calls `router.preloadRoute` for each entry in an effect and schedules the calls with `preloadAfterInteraction`:
 
 ```ts title="src/lib/interaction-preload.ts"
-const schedule = (preload: () => void, signal: AbortSignal): void => {
+const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
 
-  afterInteraction(() => {
-    afterLoad(() => {
-      whenIdle(preload, signal)
-    }, signal)
-  }, signal)
+  afterInteraction({
+    signal,
+
+    task: () => {
+      afterLoad({
+        signal,
+
+        task: () => {
+          whenIdle({ signal, task: preload })
+        },
+      })
+    },
+  })
 }
 ```
 

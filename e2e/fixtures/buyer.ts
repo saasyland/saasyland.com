@@ -18,7 +18,7 @@ export interface Buyer {
   readonly userId: string
 }
 
-const signUp = async (request: APIRequestContext, baseURL: string | undefined): Promise<Buyer> => {
+const signUp = async ({ baseURL, request }: { readonly baseURL: string | undefined; readonly request: APIRequestContext }): Promise<Buyer> => {
   const email = `buyer.${crypto.randomUUID()}@example.test`
   const response = await request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_UP_EMAIL}`, {
     data: { email, name: BUYER_NAME, password: BUYER_PASSWORD },
@@ -33,16 +33,16 @@ export const signUpBuyer = async (baseURL: string | undefined): Promise<Buyer> =
   const request = await requests.newContext({ baseURL: String(baseURL) })
 
   try {
-    return await signUp(request, baseURL)
+    return await signUp({ request, baseURL })
   } finally {
     await request.dispose()
   }
 }
 
-export const signUpVerifiedBuyer = async (page: Page, request: APIRequestContext, baseURL: string | undefined): Promise<Buyer> => {
+export const signUpVerifiedBuyer = async ({ baseURL, page, request }: { readonly baseURL: string | undefined; readonly page: Page; readonly request: APIRequestContext }): Promise<Buyer> => {
   await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-  const buyer = await signUp(page.request, baseURL)
-  await page.goto((await expectVerificationEmail(request, buyer.email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  const buyer = await signUp({ request: page.request, baseURL })
+  await page.goto((await expectVerificationEmail({ request, recipient: buyer.email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
   return buyer
 }

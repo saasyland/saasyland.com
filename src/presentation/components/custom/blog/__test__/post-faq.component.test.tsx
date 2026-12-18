@@ -19,7 +19,13 @@ const ENTRIES = [
   { answer: "The site has {testFiles, number} test files.", question: "Is coverage held at {coverageThreshold, number}%?" },
 ]
 
-const renderFaq = (entries: Parameters<typeof PostFaq>[0]["entries"], locale: SupportedLocale = "en-US") =>
+const renderFaq = ({
+  entries,
+  locale = "en-US",
+}: {
+  readonly entries: Parameters<typeof PostFaq>[0]["entries"]
+  readonly locale?: SupportedLocale
+}) =>
   render(
     <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
       <PostFaq entries={entries} />
@@ -40,7 +46,7 @@ describe("PostFaq", () => {
         `The site has ${number.format(REPOSITORY_FACTS.testFiles)} test files.`,
       ]
       stampTierPrices()
-      renderFaq(ENTRIES, locale)
+      renderFaq({ entries: ENTRIES, locale })
 
       const questions = ["What does Core cost?", `Is coverage held at ${number.format(REPOSITORY_FACTS.coverageThreshold)}%?`]
       for (const [index, question] of questions.entries()) {
@@ -55,7 +61,7 @@ describe("PostFaq", () => {
 
   it("renders each question as a level-three heading in the summary of a native disclosure of one group, its answer in the HTML while closed, so it opens before hydration and one at a time", () => {
     stampTierPrices()
-    const { container } = renderFaq(ENTRIES)
+    const { container } = renderFaq({ entries: ENTRIES })
     const disclosures = [...container.querySelectorAll("details")]
     const [name] = disclosures.map((disclosure) => disclosure.getAttribute("name"))
 
@@ -72,7 +78,7 @@ describe("PostFaq", () => {
   })
 
   it("renders no question for a post without a FAQ", () => {
-    const { container } = renderFaq(undefined)
+    const { container } = renderFaq({ entries: undefined })
 
     expect(container.querySelector("details")).not.toBeInTheDocument()
   })

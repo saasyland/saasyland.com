@@ -50,7 +50,7 @@ describe("stop-impersonating-user", () => {
     }
     stopImpersonatingMock.mockResolvedValue(stopResult)
 
-    await expect(executeMutation(stopImpersonatingUserMutation, undefined)).resolves.toMatchObject(stopResult)
+    await expect(executeMutation({ options: stopImpersonatingUserMutation, variables: undefined })).resolves.toMatchObject(stopResult)
     expect(stopImpersonatingMock).toHaveBeenCalledWith({ headers: HEADERS })
   })
 
@@ -60,6 +60,8 @@ describe("stop-impersonating-user", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
 
-    await expect(executeMutation(stopImpersonatingUserMutation, undefined)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: stopImpersonatingUserMutation, variables: undefined })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
+    )
   })
 })

@@ -47,7 +47,7 @@ const withinRateLimit = async <Result>(request: () => Promise<Result>): Promise<
 export const accountOrders = async (userId: string): Promise<models.Order[]> =>
   withinRateLimit(async () => Array.fromAsync(orders.iterList({ external_customer_id: userId })))
 
-export const orderLicenseKey = async (userId: string, orderId: string): Promise<OrderLicenseKey> => {
+export const orderLicenseKey = async ({ orderId, userId }: { readonly orderId: string; readonly userId: string }): Promise<OrderLicenseKey> => {
   const grants = await withinRateLimit(async () => Array.fromAsync(benefitGrants.iterList({ external_customer_id: userId })))
   const grant = grants.find(({ order_id: grantOrderId }) => grantOrderId === orderId)
   const { license_key_id: licenseKeyId } = licenseKeyGrantSchema.parse(grant?.properties)

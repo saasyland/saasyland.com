@@ -31,7 +31,7 @@ const settleLocaleSuggestion = ({ KEY, SETTLED }: typeof LOCALE_SUGGESTION_STORA
 
 const BROWSER_DOUBLES: readonly ((context: BrowserContext) => Promise<void>)[] = [servePolarCheckout]
 
-const consoleMessages = (context: BrowserContext, matches: (text: string) => boolean): string[] => {
+const consoleMessages = ({ context, matches }: { readonly context: BrowserContext; readonly matches: (text: string) => boolean }): string[] => {
   const messages: string[] = []
   context.on("console", (message) => {
     if (matches(message.text())) messages.push(message.text())
@@ -76,7 +76,7 @@ export const test = base.extend<AppFixtures & AppOptions>({
   browserDoublesEnabled: [true, { option: true }],
   checkPermissionsPolicy: [
     async ({ context }, runWith) => {
-      const errors = consoleMessages(context, (text) => PERMISSIONS_POLICY_ERROR.test(text))
+      const errors = consoleMessages({ context, matches: (text) => PERMISSIONS_POLICY_ERROR.test(text) })
       await runWith()
       expect(errors, "Every page must send a Permissions-Policy whose features the browser recognizes").toEqual([])
     },
@@ -84,7 +84,7 @@ export const test = base.extend<AppFixtures & AppOptions>({
   ],
   checkTranslations: [
     async ({ context }, runWith) => {
-      const errors = consoleMessages(context, (text) => TRANSLATION_ERROR.test(text))
+      const errors = consoleMessages({ context, matches: (text) => TRANSLATION_ERROR.test(text) })
       await runWith()
       expect(errors, "Every visited page must resolve and format its translations").toEqual([])
     },
@@ -92,7 +92,7 @@ export const test = base.extend<AppFixtures & AppOptions>({
   ],
   cspViolations: [
     async ({ context }, runWith) => {
-      const violations = consoleMessages(context, (text) => text.startsWith(CSP_VIOLATION))
+      const violations = consoleMessages({ context, matches: (text) => text.startsWith(CSP_VIOLATION) })
       await context.addInitScript(reportCspViolations, CSP_VIOLATION)
       await runWith(violations)
       expect(violations, "No page may break its Content Security Policy").toEqual([])

@@ -44,16 +44,16 @@ const idsOf = async (input: User["getUsers"]): Promise<string[]> => {
 
 beforeEach(async () => {
   await db.delete(user)
-  await insertEach(
-    user,
-    Array.from({ length: 12 }, (_, index) => ({
+  await insertEach({
+    rows: Array.from({ length: 12 }, (_, index) => ({
       createdAt: new Date("2026-09-24T12:00:00Z"),
       email: `member${index}@example.test`,
       emailVerified: index % 2 === 0,
       id: `row-${String(index).padStart(2, "0")}`,
       name: `Member ${String(index).padStart(2, "0")}`,
     })),
-  )
+    table: user,
+  })
   vi.spyOn(authServer.auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 })
 afterEach(() => vi.restoreAllMocks())

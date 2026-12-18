@@ -2,6 +2,8 @@ import "@tanstack/react-start/server-only"
 
 import * as zod from "zod"
 
+import type { DocumentRewrite } from "~/src/platform/worker/document-rewrites"
+
 import { readPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -48,41 +50,57 @@ const applicationNodeSchema = zod.looseObject({
 
 const graphSchema = zod.looseObject({ "@graph": zod.array(zod.unknown()) })
 
-const formatNumber = (locale: SupportedLocale, value: number, options: Intl.NumberFormatOptions): string =>
-  new Intl.NumberFormat(locale, options).format(value)
+const formatNumber = ({
+  locale,
+  options,
+  value,
+}: {
+  readonly locale: SupportedLocale
+  readonly options: Intl.NumberFormatOptions
+  readonly value: number
+}): string => new Intl.NumberFormat(locale, options).format(value)
 
-const amountsFor = (prices: TierPrices, tier: string | null | undefined) => Object.entries(prices.tiers).find(([key]) => key === tier)?.[1]
+const amountsFor = ({ prices, tier }: { readonly prices: TierPrices; readonly tier: string | null | undefined }) =>
+  Object.entries(prices.tiers).find(([key]) => key === tier)?.[1]
 
-const tierAmounts = (element: RewriterElement, attribute: string, prices: TierPrices) => amountsFor(prices, element.getAttribute(attribute))
+const tierAmounts = ({
+  attribute,
+  element,
+  prices,
+}: {
+  readonly attribute: string
+  readonly element: RewriterElement
+  readonly prices: TierPrices
+}) => amountsFor({ prices, tier: element.getAttribute(attribute) })
 
 const FILLS: Readonly<Record<string, Fill>> = {
   [TIER_PRICE_SLOT.HOURS]: (element, { locale, prices }) => {
-    const amounts = tierAmounts(element, TIER_PRICE_SLOT.HOURS, prices)
+    const amounts = tierAmounts({ attribute: TIER_PRICE_SLOT.HOURS, element, prices })
 
-    return amounts && formatNumber(locale, priceInHours(amounts.regular), TIER_HOURS_FORMAT)
+    return amounts && formatNumber({ locale, options: TIER_HOURS_FORMAT, value: priceInHours(amounts.regular) })
   },
 
   [TIER_PRICE_SLOT.PRICE]: (element, { locale, prices }) => {
-    const amounts = tierAmounts(element, TIER_PRICE_SLOT.PRICE, prices)
+    const amounts = tierAmounts({ attribute: TIER_PRICE_SLOT.PRICE, element, prices })
 
-    return amounts && formatNumber(locale, amounts.regular, tierPriceFormat(prices.currency))
+    return amounts && formatNumber({ locale, options: tierPriceFormat(prices.currency), value: amounts.regular })
   },
 
-  [TIER_PRICE_SLOT.REGION]: (_element, { locale, prices }) => prices.region && regionName(locale, prices.region.country),
+  [TIER_PRICE_SLOT.REGION]: (_element, { locale, prices }) => prices.region && regionName({ country: prices.region.country, locale }),
 
   [TIER_PRICE_SLOT.REGIONAL_DISCOUNT]: (_element, { locale, prices }) =>
-    prices.region && formatNumber(locale, prices.region.discount, REGIONAL_DISCOUNT_FORMAT),
+    prices.region && formatNumber({ locale, options: REGIONAL_DISCOUNT_FORMAT, value: prices.region.discount }),
 
   [TIER_PRICE_SLOT.REGIONAL_PRICE]: (element, { locale, prices }) => {
-    const amounts = tierAmounts(element, TIER_PRICE_SLOT.REGIONAL_PRICE, prices)
+    const amounts = tierAmounts({ attribute: TIER_PRICE_SLOT.REGIONAL_PRICE, element, prices })
 
-    return amounts?.regional !== undefined && formatNumber(locale, amounts.regional, tierPriceFormat(prices.currency))
+    return amounts?.regional !== undefined && formatNumber({ locale, options: tierPriceFormat(prices.currency), value: amounts.regional })
   },
 
   [TIER_PRICE_SLOT.REGIONAL_TEXT]: (element, { prices }) => prices.region && (element.getAttribute(TIER_PRICE_SLOT.REGIONAL_TEXT) ?? ""),
 }
 
-const withOffers = (json: string, prices: TierPrices | undefined): string => {
+const withOffers = ({ json, prices }: { readonly json: string; readonly prices: TierPrices | undefined }): string => {
   const [decoded] = decodeJson(json)
   const graph = graphSchema.safeParse(decoded).data
 
@@ -90,8 +108,8 @@ const withOffers = (json: string, prices: TierPrices | undefined): string => {
     return json
   }
 
-  const priced = <Offer extends object>(offer: Offer, tier: LicenseTier | undefined): Offer => {
-    const amounts = amountsFor(prices, tier)
+  const priced = <Offer extends object>({ offer, tier }: { readonly offer: Offer; readonly tier: LicenseTier | undefined }): Offer => {
+    const amounts = amountsFor({ prices, tier })
 
     return (amounts && { ...offer, price: amounts.regular, priceCurrency: prices.currency }) ?? offer
   }
@@ -102,26 +120,24 @@ const withOffers = (json: string, prices: TierPrices | undefined): string => {
     if (application !== undefined) {
       return {
         ...application,
-        offers: application.offers.map((offer) =>
-          priced(
-            offer,
-            LICENSE_TIERS.find((tier) => tier === offer.sku),
-          ),
-        ),
+        offers: application.offers.map((offer) => priced({ offer, tier: LICENSE_TIERS.find((tier) => tier === offer.sku) })),
       }
     }
 
     const product = productNodeSchema.safeParse(node).data
 
-    return (product && { ...product, offers: priced(product.offers, product.sku) }) ?? node
+    return (product && { ...product, offers: priced({ offer: product.offers, tier: product.sku }) }) ?? node
   })
 
   return toScriptJson({ ...graph, "@graph": nodes })
 }
 
-export const rewriteTierPrices = (page: Response, { locale, request }: { locale: SupportedLocale; request: Request }): Response => {
+export const rewriteTierPrices = ((
+  page: Response,
+  { locale, request }: { readonly locale: SupportedLocale; readonly request: Request },
+): Response => {
   const country = requestCountry(request.headers)
-  const loading = readPriceSnapshot().then((snapshot) => snapshot && tierPricesFor(snapshot, country))
+  const loading = readPriceSnapshot().then((snapshot) => snapshot && tierPricesFor({ country, snapshot }))
   const declined = readCookie({ header: request.headers.get("Cookie"), name: PPP_COOKIE }) === PPP_DECLINED
   let offers = ""
 
@@ -156,7 +172,7 @@ export const rewriteTierPrices = (page: Response, { locale, request }: { locale:
           return
         }
 
-        chunk.replace(withOffers(offers, await loading), { html: true })
+        chunk.replace(withOffers({ json: offers, prices: await loading }), { html: true })
         offers = ""
       },
     })
@@ -175,4 +191,4 @@ export const rewriteTierPrices = (page: Response, { locale, request }: { locale:
   }
 
   return rewriter.transform(page)
-}
+}) satisfies DocumentRewrite

@@ -47,7 +47,13 @@ const licenseOf = (overrides: Partial<Pick<License["select"], "activatedAt" | "d
   ...overrides,
 })
 
-const renderQuickStart = async (license: ReturnType<typeof licenseOf> | undefined, path: string = ROUTES.APP.INDEX) => {
+const renderQuickStart = async ({
+  license,
+  path = ROUTES.APP.INDEX,
+}: {
+  readonly license: ReturnType<typeof licenseOf> | undefined
+  readonly path?: string
+}) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
   const root = createRootRoute()
@@ -63,7 +69,7 @@ const renderQuickStart = async (license: ReturnType<typeof licenseOf> | undefine
     path: ROUTES.HOME,
     validateSearch: licenseSearchSchema,
   })
-  const router = createTestRouter(path, root.addChildren([app.addChildren([overview])]))
+  const router = createTestRouter({ path, routeTree: root.addChildren([app.addChildren([overview])]) })
   const view = render(
     <QueryClientProvider client={queryClient}>
       <RouterProvider router={router} />
@@ -80,7 +86,7 @@ describe("quick start", () => {
     { command: INIT_LINE.command, license: licenseOf({ activatedAt: AT }), text: quickStart.init },
     { command: INIT_LINE.command, license: licenseOf({ activatedAt: AT, deliveredAt: AT }), text: quickStart.another },
   ])("shows the next command to run: $command", async ({ command, license, text }) => {
-    await renderQuickStart(license)
+    await renderQuickStart({ license })
 
     expect(screen.getByRole("heading", { level: 2, name: quickStart.title })).toBeVisible()
     expect(screen.getByText(text)).toBeVisible()
@@ -94,7 +100,7 @@ describe("quick start", () => {
     { license: licenseOf({ status: LICENSE_STATUS.REVOKED }), path: ROUTES.APP.INDEX },
     { license: licenseOf(), path: `${ROUTES.APP.INDEX}?checkoutId=${CHECKOUT_ID}` },
   ])("stays out of the way without an active licence or while a checkout activates ($path)", async ({ license, path }) => {
-    const { container } = await renderQuickStart(license, path)
+    const { container } = await renderQuickStart({ license, path })
 
     expect(container).toBeEmptyDOMElement()
   })

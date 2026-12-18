@@ -10,7 +10,7 @@ import type { Verification } from "~/src/modules/verification/verification.types
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
 export const resetPassword = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("reset-password", RATE_LIMITS.TOKEN)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.TOKEN, kind: "reset-password" })])
   .validator((input: Verification["resetPassword"]) => verificationZodSchemas.resetPassword.parse(input))
   .handler(({ context, data }) => {
     const { password, token } = data

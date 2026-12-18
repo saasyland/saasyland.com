@@ -13,7 +13,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
-const ENV = systemExecutable(SYSTEM_EXECUTABLE.ENV)
+const ENV = systemExecutable({ name: SYSTEM_EXECUTABLE.ENV })
 
 export const CLI_RESULT = {
   ACTIVATED: "activated",
@@ -103,7 +103,7 @@ const readStoredCredentials = async (file: string): Promise<StoredCredentials> =
   mode: (await stat(file)).mode & PERMISSION_BITS,
 })
 
-export const runCli = async ({ env, home }: Machine, inputs: readonly string[]): Promise<CliRun> => {
+export const runCli = async ({ inputs, machine: { env, home } }: { readonly inputs: readonly string[]; readonly machine: Machine }): Promise<CliRun> => {
   const variables = Object.entries(env).map(([name, value]) => `${name}=${value}`)
   const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
   const stdout: Buffer[] = []

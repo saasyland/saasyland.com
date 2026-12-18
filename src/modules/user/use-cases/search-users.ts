@@ -22,7 +22,7 @@ export const searchUsers = createServerFn({ method: "GET" })
     const rows = await db
       .select({ email: user.email, id: user.id, name: user.name })
       .from(user)
-      .where(or(containsText(user.name, data.text), containsText(user.email, data.text)))
+      .where(or(containsText({ column: user.name, text: data.text }), containsText({ column: user.email, text: data.text })))
       .orderBy(desc(user.createdAt), desc(user.id))
       .limit(SEARCH_HITS_LIMIT)
 

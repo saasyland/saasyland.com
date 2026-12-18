@@ -47,7 +47,7 @@ export const getCurrentSubscriptions = createServerFn({ method: "GET" })
           currentPeriodEnd,
           endedAt,
           id,
-          price: moneyOf(amount, currency),
+          price: moneyOf({ code: currency, minorUnits: amount }),
           productName,
           recurringInterval,
           recurringIntervalCount,

@@ -35,7 +35,10 @@ const WEEK_VIEWS = 77
 
 const renderAnalytics = async () => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(trafficQuery({ range: TIME_RANGE.LAST_7_DAYS }).queryKey, analyticsTraffic(TIME_RANGE.LAST_7_DAYS, WEEK_VIEWS))
+  queryClient.setQueryData(
+    trafficQuery({ range: TIME_RANGE.LAST_7_DAYS }).queryKey,
+    analyticsTraffic({ range: TIME_RANGE.LAST_7_DAYS, views: WEEK_VIEWS }),
+  )
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
   Object.assign(AnalyticsRoute.options, {
     getParentRoute: () => root,
@@ -101,7 +104,7 @@ describe("admin analytics", () => {
 describe("admin analytics skeleton", () => {
   it("renders the skeleton of the analytics page", () => {
     const page = markupOf(<AdminAnalyticsPending />)
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter(ROUTES.ADMIN.ANALYTICS, routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: ROUTES.ADMIN.ANALYTICS, routeTree }), ui: <AdminPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)

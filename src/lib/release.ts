@@ -17,7 +17,7 @@ const TAG_FIELD_SEPARATOR = "\t"
 
 const FIRST_SEQUENCE = 1
 
-const sequenceOn = (firstTag: string, name: string): number => {
+const sequenceOn = ({ firstTag, name }: { readonly firstTag: string; readonly name: string }): number => {
   const release = RELEASE_TAG.exec(name)?.groups
 
   if (release?.["firstTag"] !== firstTag) {
@@ -28,7 +28,7 @@ const sequenceOn = (firstTag: string, name: string): number => {
 }
 
 export const readTags = (cwd: string): GitTag[] =>
-  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["for-each-ref", TAG_FORMAT, TAG_REFS], { cwd, encoding: "utf8" })
+  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["for-each-ref", TAG_FORMAT, TAG_REFS], { cwd, encoding: "utf8" })
     .split("\n")
     .filter((line) => line.length > 0)
     .map((line) => {
@@ -37,7 +37,15 @@ export const readTags = (cwd: string): GitTag[] =>
       return { commit, name }
     })
 
-export const releaseTag = (commit: string, deployedAt: Date, tags: readonly GitTag[]): string => {
+export const releaseTag = ({
+  commit,
+  deployedAt,
+  tags,
+}: {
+  readonly commit: string
+  readonly deployedAt: Date
+  readonly tags: readonly GitTag[]
+}): string => {
   const released = tags.find((tag) => tag.commit === commit && RELEASE_TAG.test(tag.name))
 
   if (released !== undefined) {
@@ -45,7 +53,7 @@ export const releaseTag = (commit: string, deployedAt: Date, tags: readonly GitT
   }
 
   const firstTag = deployedAt.toISOString().replace(UTC_TIMESTAMP, FIRST_TAG)
-  const next = Math.max(0, ...tags.map(({ name }) => sequenceOn(firstTag, name))) + 1
+  const next = Math.max(0, ...tags.map(({ name }) => sequenceOn({ firstTag, name }))) + 1
 
   return next === FIRST_SEQUENCE ? firstTag : `${firstTag}.${String(next)}`
 }

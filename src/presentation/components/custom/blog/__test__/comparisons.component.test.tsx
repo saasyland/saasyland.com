@@ -70,12 +70,16 @@ describe("compared posts on the landing page", () => {
   it("lists every comparison post under its group, by its search title, in the page's locale", async () => {
     loadBlogIndex.mockResolvedValue([
       {
-        ...noteSummary("ShipFast alternative for founders", "shipfast"),
+        ...noteSummary({ slug: "shipfast", title: "ShipFast alternative for founders" }),
         metaTitle: "ShipFast Alternative",
         tags: [BLOG_TAG.COMPARISON, BLOG_TAG.BOILERPLATE],
       },
-      { ...noteSummary("Vercel vs Cloudflare", "vercel"), metaTitle: undefined, tags: [BLOG_TAG.COMPARISON, BLOG_TAG.STACK] },
-      { ...noteSummary("Guardrails", "guardrails"), metaTitle: undefined, tags: [BLOG_TAG.AI_AGENTS] },
+      {
+        ...noteSummary({ slug: "vercel", title: "Vercel vs Cloudflare" }),
+        metaTitle: undefined,
+        tags: [BLOG_TAG.COMPARISON, BLOG_TAG.STACK],
+      },
+      { ...noteSummary({ slug: "guardrails", title: "Guardrails" }), metaTitle: undefined, tags: [BLOG_TAG.AI_AGENTS] },
     ])
 
     await expect(loadComparedPosts(I18N.DEFAULT_LOCALE)).resolves.toStrictEqual([
@@ -88,13 +92,15 @@ describe("compared posts on the landing page", () => {
 
 describe("the comparisons question of the landing page's FAQ", () => {
   it("answers with a link to every comparison post", async () => {
-    renderWithRouter(
-      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
-        <Accordion defaultExpandedKeys={["compare"]}>
-          <ComparisonsFaqItem />
-        </Accordion>
-      </IntlProvider>,
-    )
+    renderWithRouter({
+      ui: (
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+          <Accordion defaultExpandedKeys={["compare"]}>
+            <ComparisonsFaqItem />
+          </Accordion>
+        </IntlProvider>
+      ),
+    })
 
     const question = await screen.findByRole("button", { name: faqContent.items.compare.question })
     const answer = within(question.closest("[data-slot=accordion-item]") ?? document.body)

@@ -1,3 +1,4 @@
+import type { QueryOptions } from "@tanstack/react-query"
 import { isNotFound, isRedirect } from "@tanstack/react-router"
 
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
@@ -13,5 +14,6 @@ const ANSWERED_FAILURES = new Set<string>(
 const isAnswer = (error: unknown): boolean =>
   isRedirect(error) || isNotFound(error) || (error instanceof Error && ANSWERED_FAILURES.has(error.message))
 
-export const retryTransientFailures = (failureCount: number, error: unknown): boolean =>
-  failureCount < QUERY_MAX_RETRIES && !isAnswer(error)
+type ShouldRetry = Exclude<QueryOptions<unknown, unknown>["retry"], boolean | number | undefined>
+
+export const retryTransientFailures: ShouldRetry = (failureCount, error) => failureCount < QUERY_MAX_RETRIES && !isAnswer(error)

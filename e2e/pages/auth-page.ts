@@ -20,7 +20,7 @@ export class AuthPage extends BasePage {
   async completeTwoFactor(): Promise<void> {
     await expect(this.page).toHaveURL(/\/auth\/two-factor/u)
     await this.waitForAppReady()
-    await this.page.getByRole("textbox", { name: /code/iu }).first().fill(totpCode(TEST_TWO_FACTOR_SECRET))
+    await this.page.getByRole("textbox", { name: /code/iu }).first().fill(totpCode({ secret: TEST_TWO_FACTOR_SECRET }))
     await this.twoFactorSubmitButton().click()
   }
 

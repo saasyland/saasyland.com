@@ -26,7 +26,7 @@ const rethrowRefusal = (error: unknown): never => {
 }
 
 export const replaceLicenseKey = createServerFn({ method: "POST" })
-  .middleware([withRateLimit(LICENSE_KEY_REPLACEMENT_RATE_LIMIT_KIND, RATE_LIMITS.SENSITIVE), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: LICENSE_KEY_REPLACEMENT_RATE_LIMIT_KIND }), authorized()])
   .handler(async ({ context: { auth } }) => {
     if (!auth.user.emailVerified) {
       throw new AppError(ERROR_CODES.FORBIDDEN)

@@ -80,7 +80,7 @@ const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
 const PERMISSION: Permission = { order: ["read"] }
 
 export const Route = createFileRoute("/admin/analytics")({
-  validateSearch: zod.object({ range: searchChoice(ANALYTICS_RANGES, SEARCH_DEFAULTS.range) }),
+  validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission(PERMISSION),
   component: AnalyticsPage,

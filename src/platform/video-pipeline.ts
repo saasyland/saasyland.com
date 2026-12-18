@@ -47,8 +47,8 @@ export class UnreadableVideoError extends Error {
   public override name = "UnreadableVideoError"
 }
 
-export const run = async (program: string, args: readonly string[]): Promise<void> => {
-  const { status } = await runProcess(program, args)
+export const run = async ({ args, program }: { readonly args: readonly string[]; readonly program: string }): Promise<void> => {
+  const { status } = await runProcess({ args, command: program })
   if (status !== 0) {
     throw new Error(`${basename(program)} failed: ${args.join(" ")}`)
   }
@@ -60,34 +60,43 @@ interface StoredObject {
   readonly key: string
 }
 
-const r2Objects = (command: string, { bucket, environment, key }: StoredObject, args: readonly string[] = []): string[] => [
-  "exec",
-  "cf",
-  "r2",
-  "objects",
+const r2Objects = ({
+  args = [],
   command,
-  key,
-  "--bucket-name",
-  bucket,
-  ...args,
-  ...localStateArguments(environment),
-]
+  storedObject: { bucket, environment, key },
+}: {
+  readonly args?: readonly string[]
+  readonly command: string
+  readonly storedObject: StoredObject
+}): string[] => ["exec", "cf", "r2", "objects", command, key, "--bucket-name", bucket, ...args, ...localStateArguments(environment)]
 
 export const downloadObject = async ({ file, ...object }: StoredObject & { readonly file: string }): Promise<void> => {
-  const { status } = await runProcess(configuredExecutable(EXECUTABLE_VARIABLE.VP), r2Objects("get", object), { stdout: { file } })
+  const { status } = await runProcess({
+    args: r2Objects({ command: "get", storedObject: object }),
+    command: configuredExecutable(EXECUTABLE_VARIABLE.VP),
+    stdout: { file },
+  })
   if (status !== 0) {
     throw new Error(`cf r2 objects get failed: ${object.bucket}/${object.key}`)
   }
 }
 
 export const uploadObject = ({ file, type, ...object }: StoredObject & { readonly file: string; readonly type: string }): Promise<void> =>
-  run(configuredExecutable(EXECUTABLE_VARIABLE.VP), r2Objects("put", object, ["--file", file, "--content-type", type]))
+  run({
+    args: r2Objects({ args: ["--file", file, "--content-type", type], command: "put", storedObject: object }),
+    program: configuredExecutable(EXECUTABLE_VARIABLE.VP),
+  })
 
 export const deleteObject = (object: StoredObject): Promise<void> =>
-  run(configuredExecutable(EXECUTABLE_VARIABLE.VP), r2Objects("delete", object, ["--force"]))
+  run({
+    args: r2Objects({ args: ["--force"], command: "delete", storedObject: object }),
+    program: configuredExecutable(EXECUTABLE_VARIABLE.VP),
+  })
 
 const probe = async (videoPath: string): Promise<SourceVideo> => {
-  const { status, stdout: output } = await runProcess(configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE), probeArguments(videoPath), {
+  const { status, stdout: output } = await runProcess({
+    args: probeArguments(videoPath),
+    command: configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE),
     stdout: PROCESS_OUTPUT.CAPTURE,
   })
   if (status !== 0) {
@@ -156,10 +165,13 @@ export const encodeRecording = async ({
   const media = join(output, "media")
 
   await mkdir(join(media, "captions"), { recursive: true })
-  await run(configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG), encodeArguments({ input, output: media, renditions, source }))
+  await run({
+    args: encodeArguments({ input, output: media, renditions, source }),
+    program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG),
+  })
   const frame = poster ?? join(output, "poster.png")
   if (poster === undefined) {
-    await run(configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG), posterFrameArguments({ frame, input, source }))
+    await run({ args: posterFrameArguments({ frame, input, source }), program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG) })
   }
 
   await Promise.all(
@@ -172,7 +184,7 @@ export const encodeRecording = async ({
     ),
   )
   const sprite = join(output, "storyboard.png")
-  await run(configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG), storyboardArguments({ input, sprite, storyboard }))
+  await run({ args: storyboardArguments({ input, sprite, storyboard }), program: configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG) })
   await sharp(sprite).webp({ effort: WEBP_EFFORT, quality: IMAGE_QUALITY.STORYBOARD }).toFile(join(media, VIDEO_FILES.STORYBOARD_IMAGE))
   await writeFile(join(media, VIDEO_FILES.STORYBOARD_TRACK), storyboardTrack({ source, storyboard }))
   await Promise.all(captions.map(({ file: path, locale }) => copyCaption({ locale, output: media, path })))
@@ -197,11 +209,14 @@ export const uploadVideoFiles = async ({
   media,
   videoId,
 }: VideoFiles & { readonly media: string }): Promise<void> => {
-  await mapInSequence(files, (file) =>
-    uploadObject({ bucket, environment, file: join(media, file), key: videoObjectKey({ file, videoId }), type: contentTypeOf(file) }),
-  )
+  await mapInSequence({
+    items: files,
+
+    run: (file) =>
+      uploadObject({ bucket, environment, file: join(media, file), key: videoObjectKey({ file, videoId }), type: contentTypeOf(file) }),
+  })
 }
 
 export const removeVideoFiles = async ({ bucket, environment, files, videoId }: VideoFiles): Promise<void> => {
-  await mapInSequence(files, (file) => deleteObject({ bucket, environment, key: videoObjectKey({ file, videoId }) }))
+  await mapInSequence({ items: files, run: (file) => deleteObject({ bucket, environment, key: videoObjectKey({ file, videoId }) }) })
 }

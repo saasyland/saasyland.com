@@ -35,11 +35,12 @@ const signInAs = (role: string): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
 }
 
-const exportCourses = (input: Course["exportCourses"] = {}) => executeMutation(exportCoursesMutation, input)
+const exportCourses = (input: Course["exportCourses"] = {}) => executeMutation({ options: exportCoursesMutation, variables: input })
 
-const check = (document: string) => executeMutation(importCoursesMutation, { document, dryRun: true, removeMissing: false })
+const check = (document: string) =>
+  executeMutation({ options: importCoursesMutation, variables: { document, dryRun: true, removeMissing: false } })
 
-const documentOf = (courses: unknown[], header: Record<string, unknown> = {}): string =>
+const documentOf = ({ courses, header = {} }: { readonly courses: unknown[]; readonly header?: Record<string, unknown> }): string =>
   JSON.stringify({ courses, format: COURSE_DOCUMENT.FORMAT, version: COURSE_DOCUMENT.VERSION, ...header })
 
 const LESSON = {
@@ -184,7 +185,7 @@ describe("importCourses checks the file", () => {
   it("names the format and version it reads", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    const result = await problemsOf(documentOf([], { format: "lessons", version: 2 }))
+    const result = await problemsOf(documentOf({ courses: [], header: { format: "lessons", version: 2 } }))
 
     expect(result.problems).toStrictEqual([
       { message: "documentFormat", path: "format" },
@@ -199,7 +200,7 @@ describe("importCourses checks the file", () => {
       { ...LESSON, slug: "Bad Slug" },
     ]
 
-    const result = await problemsOf(documentOf([{ ...COURSE, chapters: [{ lessons, summary: {}, title: {} }] }]))
+    const result = await problemsOf(documentOf({ courses: [{ ...COURSE, chapters: [{ lessons, summary: {}, title: {} }] }] }))
 
     expect(result.problems).toStrictEqual([
       { message: "defaultLocaleRequired", path: "courses.0.chapters.0.title.en-US" },
@@ -213,7 +214,7 @@ describe("importCourses checks the file", () => {
     signInAs(ROLE_CODES.ADMIN)
     const twoChapters = { ...COURSE, chapters: [...COURSE.chapters, ...COURSE.chapters] }
 
-    const result = await problemsOf(documentOf([twoChapters, COURSE]))
+    const result = await problemsOf(documentOf({ courses: [twoChapters, COURSE] }))
 
     expect(result.problems).toStrictEqual([
       { message: "slugDuplicate", path: "courses.1.slug" },
@@ -228,7 +229,7 @@ describe("importCourses checks the file", () => {
       slug: `Not a slug ${String(index)}`,
     }))
 
-    const result = await problemsOf(documentOf(broken))
+    const result = await problemsOf(documentOf({ courses: broken }))
 
     expect(result.problems).toHaveLength(COURSE_IMPORT_PROBLEMS_MAX)
     expect(result.problemCount).toBe(COURSE_IMPORT_PROBLEMS_MAX + 1)
@@ -244,15 +245,15 @@ describe("importCourses checks the file", () => {
   it("is for staff who may create, update and delete courses", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
-    await expect(check(documentOf([]))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(check(documentOf({ courses: [] }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 
   it("limits how often one address imports", async () => {
     signInAs(ROLE_CODES.ADMIN)
     for (let count = 0; count < COURSE_IMPORTS_PER_MINUTE; count++) {
-      await check(documentOf([]))
+      await check(documentOf({ courses: [] }))
     }
 
-    await expect(check(documentOf([]))).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(check(documentOf({ courses: [] }))).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
   })
 })

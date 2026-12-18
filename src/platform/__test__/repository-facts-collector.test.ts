@@ -398,14 +398,14 @@ describe("collectWorkerTables", () => {
     expect(bindings).toContainEqual([
       BUNDLE_BINDING,
       ...[ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST, ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION].map((mode) =>
-        bucketName(mode, BUNDLE_BINDING),
+        bucketName({ binding: BUNDLE_BINDING, mode }),
       ),
     ])
     expect(variables.every(([, type]) => type === BINDING_TYPE.SECRET || type === BINDING_TYPE.TEXT)).toBe(true)
   })
 
   it("leaves a cell empty for a mode without the binding or its resource, and keeps the type of each variable", () => {
-    expect(collectWorkerTables(readFixtureWorker, readFixtureResources)).toStrictEqual({
+    expect(collectWorkerTables({ read: readFixtureWorker, readResources: readFixtureResources })).toStrictEqual({
       bindings: [
         ["DB", "development-db", "test-db", "", ""],
         ["MEDIA", "development-media", "", "", ""],

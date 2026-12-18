@@ -17,7 +17,7 @@ export const useSlugConflict = ({ controlId, message }: SlugControl) => {
   return (form: FieldErrorTarget<"slug">) =>
     (error: Error): void => {
       if (error.message === ERROR_CODES.CONFLICT) {
-        showFieldError(form, { controlId, field: "slug", message })
+        showFieldError({ fieldError: { controlId, field: "slug", message }, form })
 
         return
       }

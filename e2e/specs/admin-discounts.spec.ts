@@ -16,7 +16,7 @@ const openDiscounts = async ({ appPage, authPage, page }: { appPage: BasePage; a
   await expect(page).toHaveURL(/\/admin\/?$/u)
   await page.goto(ROUTES.ADMIN.DISCOUNTS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
-  return gridOf(page, discountsMessages.title)
+  return gridOf({ page, label: discountsMessages.title })
 }
 
 test("the admin creates a discount code in Polar, sees it with its uses, end and status, and deletes it", async ({
@@ -45,7 +45,7 @@ test("the admin creates a discount code in Polar, sees it with its uses, end and
   await expect(row).toContainText("Dec 31, 2099")
   await expect(row).toContainText(table.statusLabels.active)
 
-  await chooseRowAction(row, actions.menu.replace("{code}", code), actions.delete)
+  await chooseRowAction({ row, menu: actions.menu.replace("{code}", code), item: actions.delete })
   await page
     .getByRole("alertdialog", { name: removal.title.replace("{code}", code) })
     .getByRole("button", { exact: true, name: removal.confirm })

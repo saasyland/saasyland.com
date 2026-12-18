@@ -141,7 +141,7 @@ class TestObserver {
 
 const routers: ReturnType<typeof createMarketingRouter>[] = []
 
-const createMarketingRouter = (path: string, seeds: readonly QuerySeed[]) => {
+const createMarketingRouter = ({ path, seeds }: { readonly path: string; readonly seeds: readonly QuerySeed[] }) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   for (const seed of [...QUERY_SEEDS, ...seeds]) {
     seed(queryClient)
@@ -180,8 +180,8 @@ const createMarketingRouter = (path: string, seeds: readonly QuerySeed[]) => {
   })
 }
 
-const renderRoute = async (path: string, seeds: readonly QuerySeed[] = []) => {
-  const router = createMarketingRouter(path, seeds)
+const renderRoute = async ({ path, seeds = [] }: { readonly path: string; readonly seeds?: readonly QuerySeed[] }) => {
+  const router = createMarketingRouter({ path, seeds })
   routers.push(router)
   render(
     <QueryClientProvider client={router.options.context.queryClient}>
@@ -231,7 +231,7 @@ describe("public route content", () => {
     { copy: pagesLegalLicenceMessages, document: "licence" },
     { copy: pagesLegalAffiliatesMessages, document: "affiliates" },
   ])("loads and renders the complete $document document", async ({ copy, document }) => {
-    const router = await renderRoute(`/${document}`)
+    const router = await renderRoute({ path: `/${document}` })
     expect(screen.getByRole("heading", { name: copy.title })).toBeVisible()
     const sections: Record<string, { title: string; body: string }> = copy.sections
     for (const section of Object.values(sections)) {
@@ -245,7 +245,7 @@ describe("public route content", () => {
   })
 
   it("answers an unknown path with the not-found page between the site header and footer, kept out of search results", async () => {
-    const router = await renderRoute("/no/such/page")
+    const router = await renderRoute({ path: "/no/such/page" })
 
     expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeVisible()
     expect(screen.getByText(notFoundMessages.metadata.description)).toBeVisible()
@@ -259,18 +259,18 @@ describe("public route content", () => {
   })
 
   it.each([ROUTES.TERMS, "/no/such/page"])("starts %s below the fixed site header", async (path) => {
-    await renderRoute(path)
+    await renderRoute({ path })
     expect(screen.getByRole("main")).toHaveClass("pt-header")
   })
 
   it("lets the landing page draw its hero under the site header, below the language suggestion bar when one shows", async () => {
-    await renderRoute("/")
+    await renderRoute({ path: "/" })
     expect(screen.getByRole("main")).not.toHaveClass("pt-header")
     expect(screen.getByRole("main")).toHaveClass("pt-locale-banner")
   })
 
   it("renders the landing page with cached stars, installation controls and public navigation", async () => {
-    await renderRoute("/")
+    await renderRoute({ path: "/" })
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       createTranslator({ locale: "en-US", messages: pagesLandingMessages.hero }).markup("title", { accent: (chunks: string) => chunks }),
     )
@@ -282,14 +282,14 @@ describe("public route content", () => {
 
   it("describes the organisation in the landing page's structured data", async () => {
     const { __html: html } = toStructuredDataHtml(SITE_STRUCTURED_DATA)
-    await renderRoute("/")
+    await renderRoute({ path: "/" })
     expect(document.querySelector('script[type="application/ld+json"]')?.innerHTML).toBe(html)
   })
 
   it("leads the notes with the featured post and its cover, then lists the latest posts in the order the server selected them", async () => {
-    const featured = { ...noteSummary("Featured", "featured"), image: "/images/blog/featured.webp" }
+    const featured = { ...noteSummary({ slug: "featured", title: "Featured" }), image: "/images/blog/featured.webp" }
     const notesWithCover = landingNotes([featured, ...NOTES.slice(1)])
-    await renderRoute("/", [seedNotes(notesWithCover)])
+    await renderRoute({ path: "/", seeds: [seedNotes(notesWithCover)] })
     const notes = sectionOf(screen.getByRole("heading", { level: 2, name: landingNotesMessages.title }))
     expect(within(notes).getByRole("heading", { level: 3, name: "Featured" })).toBeVisible()
     expect(within(notes).getByRole("link", { name: "Featured" })).toHaveAttribute("href", "/blog/featured")
@@ -305,7 +305,7 @@ describe("public route content", () => {
   })
 
   it("links every comparison post from the comparison section, grouped into starter kits and the stack", async () => {
-    await renderRoute("/")
+    await renderRoute({ path: "/" })
     const compared = screen.getByRole("heading", { level: 3, name: compareContent.title }).parentElement ?? document.body
 
     expect(
@@ -318,16 +318,19 @@ describe("public route content", () => {
   })
 
   it("leaves the comparison links out when no post compares", async () => {
-    await renderRoute("/", [
-      (queryClient) => {
-        queryClient.setQueryData(comparedPostsQuery(I18N.DEFAULT_LOCALE).queryKey, [])
-      },
-    ])
+    await renderRoute({
+      path: "/",
+      seeds: [
+        (queryClient) => {
+          queryClient.setQueryData(comparedPostsQuery(I18N.DEFAULT_LOCALE).queryKey, [])
+        },
+      ],
+    })
     expect(screen.queryByRole("heading", { level: 3, name: compareContent.title })).toBeNull()
   })
 
   it("keeps the notes without a lead post or summaries", async () => {
-    await renderRoute("/", [seedNotes(landingNotes([]))])
+    await renderRoute({ path: "/", seeds: [seedNotes(landingNotes([]))] })
     const notes = sectionOf(screen.getByRole("heading", { level: 2, name: landingNotesMessages.title }))
     expect(within(notes).queryByRole("heading", { level: 4 })).toBeNull()
     expect(notes.querySelector("[data-slot=post-cover]")).toBeNull()
@@ -335,9 +338,9 @@ describe("public route content", () => {
   })
 
   it("draws a cover for a lead post without an image and leaves out missing summaries", async () => {
-    const lead = { ...noteSummary("Lead", "lead"), summary: undefined }
-    const plain = { ...noteSummary("Plain", "plain"), summary: undefined }
-    await renderRoute("/", [seedNotes(landingNotes([lead, plain]))])
+    const lead = { ...noteSummary({ slug: "lead", title: "Lead" }), summary: undefined }
+    const plain = { ...noteSummary({ slug: "plain", title: "Plain" }), summary: undefined }
+    await renderRoute({ path: "/", seeds: [seedNotes(landingNotes([lead, plain]))] })
     const notes = sectionOf(screen.getByRole("heading", { level: 2, name: landingNotesMessages.title }))
     expect(notes.querySelector("[data-slot=post-cover]")).toHaveAttribute("aria-hidden", "true")
     expect(within(notes).queryByText("Article summary")).toBeNull()

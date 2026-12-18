@@ -25,12 +25,12 @@ export interface StoredImageRoute {
 const serveImage = ({ contentType, key, method }: StoredImage): Promise<Response> =>
   serveObject({
     bucket: env.MEDIA,
-    headers: (object) => objectHeaders({ cacheControl: IMMUTABLE_CACHE_CONTROL, contentType }, object),
+    headers: (object) => objectHeaders({ object, objectHeaders: { cacheControl: IMMUTABLE_CACHE_CONTROL, contentType } }),
     key,
     method,
   })
 
-const serveCachedImage = async (image: StoredImage, url: URL): Promise<Response> => {
+const serveCachedImage = async ({ image, url }: { readonly image: StoredImage; readonly url: URL }): Promise<Response> => {
   const cache = await caches.open(image.cacheName)
   const cacheKey = new Request(url)
 
@@ -47,10 +47,13 @@ const serveCachedImage = async (image: StoredImage, url: URL): Promise<Response>
   return response
 }
 
-export const serveStoredImage = (
-  request: Request,
-  { cacheName, contentType: contentTypeOf, pattern }: StoredImageRoute,
-): Promise<Response> => {
+export const serveStoredImage = ({
+  request,
+  storedImageRoute: { cacheName, contentType: contentTypeOf, pattern },
+}: {
+  readonly request: Request
+  readonly storedImageRoute: StoredImageRoute
+}): Promise<Response> => {
   if (!isReadRequest(request)) {
     return Promise.resolve(methodNotAllowed())
   }
@@ -60,10 +63,10 @@ export const serveStoredImage = (
 
   const contentType = contentTypeOf(key)
   if (!pattern.test(url) || contentType === undefined) {
-    return Promise.resolve(emptyResponse(HTTP_STATUS.NOT_FOUND))
+    return Promise.resolve(emptyResponse({ status: HTTP_STATUS.NOT_FOUND }))
   }
 
   const image = { cacheName, contentType, key, method: request.method }
 
-  return request.method === HTTP_METHOD.HEAD ? serveImage(image) : serveCachedImage(image, url)
+  return request.method === HTTP_METHOD.HEAD ? serveImage(image) : serveCachedImage({ image, url })
 }

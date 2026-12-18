@@ -14,7 +14,7 @@ const GIT_SUCCESS = 0
 const REPAIR_COMMAND = `git config --local core.hooksPath ${DISPATCHER_DIRECTORY} && bunx vp hooks enable`
 
 const git = (args: readonly string[]): { output: string; succeeded: boolean } => {
-  const { status, stdout } = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), args, { encoding: "utf8" })
+  const { status, stdout } = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), args, { encoding: "utf8" })
 
   return { output: stdout.trim(), succeeded: status === GIT_SUCCESS }
 }

@@ -40,12 +40,14 @@ const NEW_KEY = "SAASY-NEW0-0000-0002"
 const ShownKey = () => <output>{useQuery(currentLicenseKeyQuery).data?.key}</output>
 
 const renderButton = () => {
-  renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <ShownKey />
-      <ReplaceLicenseKeyButton />
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <ShownKey />
+        <ReplaceLicenseKeyButton />
+      </IntlProvider>
+    ),
+  })
 
   return userEvent.setup({ delay: null })
 }

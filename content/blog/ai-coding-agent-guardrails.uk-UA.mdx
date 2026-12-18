@@ -276,12 +276,18 @@ React рендерить сторінку двічі, на сервері й у 
 Аудит вище показав, що наше правило «жодних коментарів» забезпечувалося лише випадково. Ось правило, яке закрило цю прогалину, написане для API правил ESLint, яке Oxlint теж завантажує («API плагінів Oxlint сумісний з ESLint v9+»); у нас це `code-style/no-comments` у `src/platform/lint/code-style-plugin.ts`, у нинішньому вигляді, з єдиним винятком, який воно отримало пізніше: для рідкісного коментаря, що справді потрібен, — один рядок із посиланням на місце з обґрунтуванням:
 
 ```ts title="src/platform/lint/code-style-plugin.ts"
-export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
+export const isLinkComment = ({
+  comment,
+  comments,
+}: {
+  readonly comment: CommentSpan
+  readonly comments: readonly CommentSpan[]
+}): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
   !TASK_MARKER.test(comment.text) &&
   LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone(comment, comments)
+  standsAlone({ comment, comments })
 
 export const noComments = defineRule({
   create: (context) => ({
@@ -292,7 +298,7 @@ export const noComments = defineRule({
         .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
 
       for (const comment of comments) {
-        if (!isLinkComment(comment, comments)) {
+        if (!isLinkComment({ comment, comments })) {
           context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
         }
       }

@@ -30,9 +30,9 @@ describe("request-password-reset", () => {
     requestPasswordResetMock.mockResolvedValue(resetRequestResult)
 
     await expect(
-      executeMutation(requestPasswordResetMutation, {
-        email: "user@example.com",
-        redirectTo: "https://example.com/reset-password",
+      executeMutation({
+        options: requestPasswordResetMutation,
+        variables: { email: "user@example.com", redirectTo: "https://example.com/reset-password" },
       }),
     ).resolves.toStrictEqual({ sent: true })
 
@@ -50,7 +50,10 @@ describe("request-password-reset", () => {
     const request = vi.spyOn(authServer.auth.api, "requestPasswordReset")
 
     await expect(
-      executeMutation(requestPasswordResetMutation, { email: "user@example.com", redirectTo: "https://example.com/reset-password" }),
+      executeMutation({
+        options: requestPasswordResetMutation,
+        variables: { email: "user@example.com", redirectTo: "https://example.com/reset-password" },
+      }),
     ).resolves.toStrictEqual({ retryAfterSeconds: 900, sent: false })
     expect(request).not.toHaveBeenCalled()
   })

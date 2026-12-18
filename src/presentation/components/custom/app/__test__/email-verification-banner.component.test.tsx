@@ -58,12 +58,14 @@ const renderBanner = (session: typeof confirmedSession | null) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
   queryClient.setQueryData(ACCOUNT_QUERY_KEYS.LIST, [])
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <EmailVerificationBanner />
-    </IntlProvider>,
-    { queryClient },
-  )
+  renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <EmailVerificationBanner />
+      </IntlProvider>
+    ),
+  })
 
   return { queryClient, user: userEvent.setup({ delay: null }) }
 }
@@ -109,7 +111,7 @@ describe("email verification banner", () => {
 
     await user.click(screen.getByRole("button", { name: messages.change }))
     sessionRequest.mockResolvedValue(unconfirmedSession(NEW_EMAIL))
-    await fill(user, screen.getByRole("textbox", { name: changeEmailMessages.label }), NEW_EMAIL)
+    await fill({ field: screen.getByRole("textbox", { name: changeEmailMessages.label }), text: NEW_EMAIL, user })
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
 
     expect(await screen.findByText(NEW_EMAIL, { selector: "strong" })).toBeVisible()
@@ -123,7 +125,7 @@ describe("email verification banner", () => {
     const { user } = renderBanner(unconfirmedSession())
 
     await user.click(screen.getByRole("button", { name: messages.change }))
-    await fill(user, screen.getByRole("textbox", { name: changeEmailMessages.label }), NEW_EMAIL)
+    await fill({ field: screen.getByRole("textbox", { name: changeEmailMessages.label }), text: NEW_EMAIL, user })
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
 
     const submitting = await screen.findByRole("button", { name: changeEmailMessages.submitting })
@@ -142,7 +144,7 @@ describe("email verification banner", () => {
     const { user } = renderBanner(unconfirmedSession())
 
     await user.click(screen.getByRole("button", { name: messages.change }))
-    await fill(user, screen.getByRole("textbox", { name: changeEmailMessages.label }), NEW_EMAIL)
+    await fill({ field: screen.getByRole("textbox", { name: changeEmailMessages.label }), text: NEW_EMAIL, user })
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
 
     await waitFor(() => {
@@ -158,7 +160,7 @@ describe("email verification banner", () => {
     await user.click(screen.getByRole("button", { name: messages.change }))
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
     expect(await screen.findByRole("alert")).toHaveTextContent(authValidationsMessages.emailInvalid)
-    await fill(user, screen.getByRole("textbox", { name: changeEmailMessages.label }), NEW_EMAIL)
+    await fill({ field: screen.getByRole("textbox", { name: changeEmailMessages.label }), text: NEW_EMAIL, user })
     await user.click(screen.getByRole("button", { name: changeEmailMessages.submit }))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)

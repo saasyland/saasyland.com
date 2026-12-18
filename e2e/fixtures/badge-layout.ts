@@ -57,7 +57,7 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
 
     const centre = (element: Element): number => element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2
 
-    const sharesLine = (first: Element, second: Element): boolean =>
+    const sharesLine = ({ first, second }: { readonly first: Element; readonly second: Element }): boolean =>
       first.getBoundingClientRect().top < second.getBoundingClientRect().bottom && second.getBoundingClientRect().top < first.getBoundingClientRect().bottom
 
     const badges = [...root.querySelectorAll("[data-slot=badge]")].filter((badge) => isShown(badge))
@@ -70,9 +70,9 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
       }
       const line = capCentre(badge)
       const items = [...row.querySelectorAll(":scope > :not([data-slot=badge]), :scope > * > :not(svg)")].filter(
-        (item) => isShown(item) && item.childElementCount === 0 && sharesLine(item, badge),
+        (item) => isShown(item) && item.childElementCount === 0 && sharesLine({ first: item, second: badge }),
       )
-      const icons = [...row.querySelectorAll("svg")].filter((icon) => isShown(icon) && sharesLine(icon, badge))
+      const icons = [...row.querySelectorAll("svg")].filter((icon) => isShown(icon) && sharesLine({ first: icon, second: badge }))
       return Math.max(0, ...items.map((item) => Math.abs(capCentre(item) - line)), ...icons.map((icon) => Math.abs(centre(icon) - line)))
     }
 

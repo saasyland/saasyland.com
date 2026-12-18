@@ -16,7 +16,7 @@ const BROWSER = "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/605.1.
 const IP_ADDRESS = "203.0.113.7"
 const ORIGIN = "https://saasyland.com"
 
-const navigation = (url: string, headers: Record<string, string> = {}): Request =>
+const navigation = ({ headers = {}, url }: { readonly headers?: Record<string, string>; readonly url: string }): Request =>
   new Request(url, {
     headers: {
       [COUNTRY_HEADER]: "PL",
@@ -42,9 +42,9 @@ const fieldsOf = (blobs: readonly unknown[] | undefined) =>
 
 describe("countPageView", () => {
   it("counts a visit from another site with its source, campaign, country and tier, and nothing that identifies the visitor", () => {
-    const request = navigation(
-      `https://saasyland.com/de-DE${ROUTES.AUTH.SIGN_UP}?redirect=%2Fapp%3Ftier%3Dcomplete&utm_source=News+Letter!&utm_medium=Email&utm_campaign=launch_2026`,
-    )
+    const request = navigation({
+      url: `https://saasyland.com/de-DE${ROUTES.AUTH.SIGN_UP}?redirect=%2Fapp%3Ftier%3Dcomplete&utm_source=News+Letter!&utm_medium=Email&utm_campaign=launch_2026`,
+    })
 
     countPageView({ locale: "de-DE", request })
 
@@ -69,7 +69,10 @@ describe("countPageView", () => {
   it("counts a page a link inside the site loads from the Worker, such as one opened in a new tab, as a later page of a visit, without a source", () => {
     countPageView({
       locale: I18N.DEFAULT_LOCALE,
-      request: navigation("https://saasyland.com/docs?utm_source=ignored", { [FETCH_METADATA.SITE]: FETCH_SITE.SAME_ORIGIN }),
+      request: navigation({
+        headers: { [FETCH_METADATA.SITE]: FETCH_SITE.SAME_ORIGIN },
+        url: "https://saasyland.com/docs?utm_source=ignored",
+      }),
     })
 
     expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({
@@ -83,7 +86,10 @@ describe("countPageView", () => {
   it("counts a typed-in address as a visit without a referrer or country", () => {
     countPageView({
       locale: I18N.DEFAULT_LOCALE,
-      request: navigation("https://saasyland.com/", { [COUNTRY_HEADER]: "", [FETCH_METADATA.SITE]: FETCH_SITE.NONE, Referer: "" }),
+      request: navigation({
+        headers: { [COUNTRY_HEADER]: "", [FETCH_METADATA.SITE]: FETCH_SITE.NONE, Referer: "" },
+        url: "https://saasyland.com/",
+      }),
     })
 
     expect(fieldsOf(takeAnalyticsDataPoints()[0]?.blobs)).toMatchObject({
@@ -94,7 +100,7 @@ describe("countPageView", () => {
   })
 
   it("counts a navigation that does not say where it came from as a later page of a visit", () => {
-    const request = navigation("https://saasyland.com/blog")
+    const request = navigation({ url: "https://saasyland.com/blog" })
     request.headers.delete(FETCH_METADATA.SITE)
 
     countPageView({ locale: I18N.DEFAULT_LOCALE, request })
@@ -103,16 +109,22 @@ describe("countPageView", () => {
   })
 
   it.each([
-    { kind: "a crawler", request: navigation("https://saasyland.com/", { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" }) },
-    { kind: "Lighthouse", request: navigation("https://saasyland.com/", { "User-Agent": `${BROWSER} Chrome-Lighthouse` }) },
-    { kind: "a prefetch", request: navigation("https://saasyland.com/", { "Sec-Purpose": "prefetch" }) },
+    {
+      kind: "a crawler",
+      request: navigation({ headers: { "User-Agent": "Mozilla/5.0 (compatible; Googlebot/2.1)" }, url: "https://saasyland.com/" }),
+    },
+    {
+      kind: "Lighthouse",
+      request: navigation({ headers: { "User-Agent": `${BROWSER} Chrome-Lighthouse` }, url: "https://saasyland.com/" }),
+    },
+    { kind: "a prefetch", request: navigation({ headers: { "Sec-Purpose": "prefetch" }, url: "https://saasyland.com/" }) },
     {
       kind: "a fetch from a script",
-      request: navigation("https://saasyland.com/", { [FETCH_METADATA.DEST]: "empty", [FETCH_METADATA.MODE]: "cors" }),
+      request: navigation({ headers: { [FETCH_METADATA.DEST]: "empty", [FETCH_METADATA.MODE]: "cors" }, url: "https://saasyland.com/" }),
     },
     { kind: "a request without fetch metadata", request: new Request("https://saasyland.com/", { headers: { "User-Agent": BROWSER } }) },
     { kind: "a HEAD request", request: new Request("https://saasyland.com/", { method: "HEAD" }) },
-    { kind: "the admin console", request: navigation(`https://saasyland.com${ROUTES.ADMIN.ANALYTICS}`) },
+    { kind: "the admin console", request: navigation({ url: `https://saasyland.com${ROUTES.ADMIN.ANALYTICS}` }) },
   ])("counts nothing for $kind", ({ request }) => {
     countPageView({ locale: I18N.DEFAULT_LOCALE, request })
 

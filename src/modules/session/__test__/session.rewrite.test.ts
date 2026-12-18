@@ -13,10 +13,14 @@ import { APP_SLUG } from "~/src/presentation/branding"
 const rewriteHandlers = vi.fn<(selector: string, handlers: HTMLRewriterElementContentHandlers) => void>()
 const transformPage = vi.fn<(page: Response) => Response>()
 
-class TestHTMLRewriter {
+class TestHTMLRewriter implements HTMLRewriter {
   on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
     rewriteHandlers(selector, handlers)
 
+    return this
+  }
+
+  onDocument(): this {
     return this
   }
 

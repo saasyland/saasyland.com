@@ -73,13 +73,16 @@ const editorQueryClient = () => {
   return queryClient
 }
 
-const renderAsEditor = (ui: ReactElement, path: string = ROUTES.ADMIN.INDEX) =>
-  renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
-      {ui}
-    </IntlProvider>,
-    { queryClient: editorQueryClient(), router: createTestRouter(path, routeTree) },
-  )
+const renderAsEditor = ({ path = ROUTES.ADMIN.INDEX, ui }: { readonly path?: string; readonly ui: ReactElement }) =>
+  renderWithRouter({
+    queryClient: editorQueryClient(),
+    router: createTestRouter({ path, routeTree }),
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        {ui}
+      </IntlProvider>
+    ),
+  })
 
 const pageOf = (Page: ComponentType | undefined): ReactElement => {
   if (Page === undefined) {
@@ -97,7 +100,7 @@ afterEach(() => {
 
 describe("the admin console of an editor", () => {
   it("lists in the sidebar and its skeleton only the pages an editor can open", () => {
-    renderAsEditor(pageOf(AdminRoute.options.component))
+    renderAsEditor({ ui: pageOf(AdminRoute.options.component) })
     const navigation = screen.getByRole("navigation", { name: pagesAdminSidebarMessages.navigationLabel })
 
     expect(
@@ -107,7 +110,7 @@ describe("the admin console of an editor", () => {
     ).toStrictEqual(EDITOR_PAGES)
     expect(within(navigation).queryByText(pagesAdminSidebarMessages.groups.catalog)).toBeNull()
 
-    const { container } = renderAsEditor(<AdminPending />)
+    const { container } = renderAsEditor({ ui: <AdminPending /> })
     expect(container.querySelectorAll(".h-8.items-center.px-2")).toHaveLength(EDITOR_PAGES.length)
   })
 
@@ -120,7 +123,7 @@ describe("the admin console of an editor", () => {
       ]),
     )
     const user = userEvent.setup()
-    renderAsEditor(<AdminCommandPalette />)
+    renderAsEditor({ ui: <AdminCommandPalette /> })
 
     await user.click(screen.getByRole("button", { name: paletteMessages.admin.title }))
     const items = within(await screen.findByRole("dialog"))
@@ -137,7 +140,7 @@ describe("the admin console of an editor", () => {
 
   it("shows an editor the dashboard of the content, the courses and the newsletter, in the page and its skeleton", () => {
     vi.spyOn(DashboardRoute, "useSearch").mockReturnValue({ period: DEFAULT_PERIOD })
-    renderAsEditor(pageOf(DashboardRoute.options.component))
+    renderAsEditor({ ui: pageOf(DashboardRoute.options.component) })
 
     for (const label of [dashboardCoursesMessages.newLearners, dashboardNewsletterMessages.newSubscribers]) {
       expect(screen.getByRole("link", { name: label })).toBeVisible()
@@ -159,7 +162,7 @@ describe("the admin console of an editor", () => {
 
     expect(screen.queryByRole("link", { name: navigationPaymentsMessages.dashboard.orders })).toBeNull()
 
-    const { container } = renderAsEditor(<AdminDashboardPending />)
+    const { container } = renderAsEditor({ ui: <AdminDashboardPending /> })
     expect(container.querySelectorAll(".gap-px > div")).toHaveLength(2)
     expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(1)
   })
@@ -170,14 +173,14 @@ describe("the admin console of an editor", () => {
       vi.fn((media: string) => ({ addEventListener: vi.fn(), matches: false, media, removeEventListener: vi.fn() })),
     )
     vi.spyOn(SettingsRoute, "useSearch").mockReturnValue({ tab: SETTINGS_TAB.BUSINESS })
-    renderAsEditor(pageOf(SettingsRoute.options.component), ROUTES.ADMIN.SETTINGS)
+    renderAsEditor({ path: ROUTES.ADMIN.SETTINGS, ui: pageOf(SettingsRoute.options.component) })
 
     expect(screen.queryByRole("tab", { name: settingsMessages.sections.business.title })).toBeNull()
     expect(screen.queryByRole("heading", { name: pagesAdminSettingsMessages.logo.title })).toBeNull()
     expect(screen.getByRole("tab", { name: settingsMessages.sections.profile.title })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("heading", { name: authSecurityMessages.name.title })).toBeVisible()
 
-    const { container } = renderAsEditor(<AdminSettingsPending />, ROUTES.ADMIN.SETTINGS)
+    const { container } = renderAsEditor({ path: ROUTES.ADMIN.SETTINGS, ui: <AdminSettingsPending /> })
     expect(container.querySelectorAll("[data-slot=card]")).toHaveLength(1)
   })
 })

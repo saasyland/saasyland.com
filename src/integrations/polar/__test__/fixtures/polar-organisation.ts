@@ -65,7 +65,13 @@ export const valuesFor = (environment: PolarEnvironment): Record<string, string>
   POLAR_WEBHOOK_SECRET: WEBHOOK_SECRET,
 })
 
-export const fixedPrice = (tier: LicenseTier, fields: Partial<models.ProductPriceFixed> = {}): models.ProductPriceFixed => ({
+export const fixedPrice = ({
+  fields = {},
+  tier,
+}: {
+  readonly fields?: Partial<models.ProductPriceFixed>
+  readonly tier: LicenseTier
+}): models.ProductPriceFixed => ({
   amount_type: POLAR_PRICE_TYPE.FIXED,
   created_at: CREATED_AT,
   id: `price-${tier}`,
@@ -106,10 +112,13 @@ export const BENEFIT_FIELDS = {
   visibility_configurable: true,
 } as const
 
-export const licenseKeys = (
-  tier: LicenseTier,
-  properties: Partial<models.BenefitLicenseKeysProperties> = {},
-): models.BenefitLicenseKeys => ({
+export const licenseKeys = ({
+  properties = {},
+  tier,
+}: {
+  readonly properties?: Partial<models.BenefitLicenseKeysProperties>
+  readonly tier: LicenseTier
+}): models.BenefitLicenseKeys => ({
   ...BENEFIT_FIELDS,
   description: `${tier} licence key`,
   id: `license-keys-${tier}`,
@@ -157,7 +166,13 @@ export const textField = (slug: string): models.CustomFieldText => ({
   type: "text",
 })
 
-export const attached = (field: models.CustomField, required = true): models.AttachedCustomField => ({
+export const attached = ({
+  field,
+  required = true,
+}: {
+  readonly field: models.CustomField
+  readonly required?: boolean
+}): models.AttachedCustomField => ({
   custom_field: field,
   custom_field_id: field.id,
   order: 0,
@@ -181,19 +196,31 @@ export const PRODUCT_FIELDS = {
   visibility: "public",
 } as const
 
-export const product = (tier: LicenseTier, fields: Partial<models.Product> = {}): models.Product => ({
+export const product = ({
+  fields = {},
+  tier,
+}: {
+  readonly fields?: Partial<models.Product>
+  readonly tier: LicenseTier
+}): models.Product => ({
   ...PRODUCT_FIELDS,
-  attached_custom_fields: [attached(consentField())],
-  benefits: [licenseKeys(tier)],
+  attached_custom_fields: [attached({ field: consentField() })],
+  benefits: [licenseKeys({ tier })],
   id: PRODUCT_IDS[tier],
   is_deletable: false,
   medias: [],
   name: tier,
-  prices: [fixedPrice(tier)],
+  prices: [fixedPrice({ tier })],
   ...fields,
 })
 
-export const webhookEndpoint = (url: string, fields: Partial<models.WebhookEndpoint> = {}): models.WebhookEndpoint => ({
+export const webhookEndpoint = ({
+  fields = {},
+  url,
+}: {
+  readonly fields?: Partial<models.WebhookEndpoint>
+  readonly url: string
+}): models.WebhookEndpoint => ({
   api_version: "2026-10",
   created_at: CREATED_AT,
   enabled: true,
@@ -208,11 +235,15 @@ export const webhookEndpoint = (url: string, fields: Partial<models.WebhookEndpo
   ...fields,
 })
 
-export const organization = (
-  featureSettings: models.Organization["feature_settings"],
-  taxBehavior: models.Organization["default_tax_behavior"] = POLAR_TAX_BEHAVIOR.LOCATION,
-  embedHosts: readonly string[] = EMBED_HOSTS,
-): models.Organization => ({
+export const organization = ({
+  embedHosts = EMBED_HOSTS,
+  featureSettings,
+  taxBehavior = POLAR_TAX_BEHAVIOR.LOCATION,
+}: {
+  readonly embedHosts?: readonly string[]
+  readonly featureSettings: models.Organization["feature_settings"]
+  readonly taxBehavior?: models.Organization["default_tax_behavior"]
+}): models.Organization => ({
   account_id: JSON_NULL,
   allow_customer_updates: true,
   avatar_url: JSON_NULL,
@@ -269,22 +300,31 @@ export const organization = (
   website: JSON_NULL,
 })
 
-export const regionalDiscount = (
-  countries: readonly string[],
-  basisPoints: number,
-  fields: Partial<models.DiscountPercentageOnceForeverDuration> = {},
-): models.Discount => ({
-  ...polarDiscount(ORGANIZATION_ID, {
-    basisPoints,
-    id: `regional-${String(basisPoints)}`,
-    metadata: { [POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES]: countries.join(", ") },
-    name: `Regional ${String(basisPoints)}`,
-    products: [],
+export const regionalDiscount = ({
+  basisPoints,
+  countries,
+  fields = {},
+}: {
+  readonly basisPoints: number
+  readonly countries: readonly string[]
+  readonly fields?: Partial<models.DiscountPercentageOnceForeverDuration>
+}): models.Discount => ({
+  ...polarDiscount({
+    organizationId: ORGANIZATION_ID,
+    polarDiscount: {
+      basisPoints,
+      id: `regional-${String(basisPoints)}`,
+      metadata: { [POLAR_DISCOUNT_METADATA.REGIONAL_COUNTRIES]: countries.join(", ") },
+      name: `Regional ${String(basisPoints)}`,
+      products: [],
+    },
   }),
   ...fields,
 })
 
-export const REGIONAL_DISCOUNTS = LICENSE_TEST_REGIONAL_BANDS.map(({ basisPoints, countries }) => regionalDiscount(countries, basisPoints))
+export const REGIONAL_DISCOUNTS = LICENSE_TEST_REGIONAL_BANDS.map(({ basisPoints, countries }) =>
+  regionalDiscount({ basisPoints, countries }),
+)
 
 export interface PolarOrganisation {
   readonly discounts: readonly models.Discount[]
@@ -295,9 +335,9 @@ export interface PolarOrganisation {
 
 export const MATCHING_ORGANISATION: PolarOrganisation = {
   discounts: REGIONAL_DISCOUNTS,
-  endpoints: [webhookEndpoint(PREVIEW_WEBHOOK)],
-  organization: organization({ checkout_localization_enabled: true }),
-  products: LICENSE_TIERS.map((tier) => product(tier)),
+  endpoints: [webhookEndpoint({ url: PREVIEW_WEBHOOK })],
+  organization: organization({ featureSettings: { checkout_localization_enabled: true } }),
+  products: LICENSE_TIERS.map((tier) => product({ tier })),
 }
 
 export const TAX_NOT_LOCATION_BASED = `The organisation's default tax behaviour is not ${POLAR_TAX_BEHAVIOR.LOCATION}, which the pricing note promises: VAT included in the EU, sales tax added at checkout in the US, Canada and India; set it to location-based.`
@@ -310,7 +350,7 @@ export const embedRefused = (host: string): string =>
 
 export const fetchMock = vi.fn<(input: string, init: RequestInit) => Promise<Response>>()
 
-export const paginate = (items: readonly unknown[], url: URL): Response => {
+export const paginate = ({ items, url }: { readonly items: readonly unknown[]; readonly url: URL }): Response => {
   const end = Number(url.searchParams.get("page")) * FAKE_PAGE_SIZE
 
   return Response.json({
@@ -321,7 +361,10 @@ export const paginate = (items: readonly unknown[], url: URL): Response => {
 
 export const ORGANIZATION_PATH = `/v1/organizations/${ORGANIZATION_ID}`
 
-export const serve = (organisation: Partial<PolarOrganisation> = {}, refusals: Readonly<Record<string, Response>> = {}): void => {
+export const serve = ({
+  organisation = {},
+  refusals = {},
+}: { readonly organisation?: Partial<PolarOrganisation>; readonly refusals?: Readonly<Record<string, Response>> } = {}): void => {
   const { discounts, endpoints, organization: settings, products } = { ...MATCHING_ORGANISATION, ...organisation }
   const lists: Readonly<Record<string, readonly unknown[]>> = {
     "/v1/discounts/": discounts,
@@ -346,29 +389,56 @@ export const serve = (organisation: Partial<PolarOrganisation> = {}, refusals: R
       return Promise.reject(new Error(`unexpected request to ${url.href}`))
     }
 
-    return Promise.resolve(paginate(items, url))
+    return Promise.resolve(paginate({ items, url }))
   })
 }
 
-export const verify = (
-  environment: PolarEnvironment,
-  values: Readonly<Record<string, string | undefined>> = valuesFor(environment),
-): Promise<string> => verifyPolar({ environment, values })
+export const verify = ({
+  environment,
+  values = valuesFor(environment),
+}: {
+  readonly environment: PolarEnvironment
+  readonly values?: Readonly<Record<string, string | undefined>>
+}): Promise<string> => verifyPolar({ environment, values })
 
-export const mismatch = (environment: PolarEnvironment, ...problems: readonly string[]): Error =>
-  new Error([`Polar ${SERVERS[environment]} does not match the code for ${environment}:`, ...problems].join("\n"))
+export const mismatch = ({
+  environment,
+  problems = [],
+}: {
+  readonly environment: PolarEnvironment
+  readonly problems?: readonly string[]
+}): Error => new Error([`Polar ${SERVERS[environment]} does not match the code for ${environment}:`, ...problems].join("\n"))
 
-export const expectPreviewProblems = async (organisation: Partial<PolarOrganisation>, ...problems: readonly string[]): Promise<void> => {
-  serve(organisation)
+export const expectPreviewProblems = async ({
+  organisation,
+  problems = [],
+}: {
+  readonly organisation: Partial<PolarOrganisation>
+  readonly problems?: readonly string[]
+}): Promise<void> => {
+  serve({ organisation })
 
-  await expect(verify(ENVIRONMENT.PREVIEW)).rejects.toThrow(mismatch(ENVIRONMENT.PREVIEW, ...problems))
+  await expect(verify({ environment: ENVIRONMENT.PREVIEW })).rejects.toThrow(
+    mismatch({ environment: ENVIRONMENT.PREVIEW, problems: [...problems] }),
+  )
 }
 
-export const withProduct = (tier: LicenseTier, fields: Partial<models.Product>): Partial<PolarOrganisation> => ({
-  products: LICENSE_TIERS.map((each) => product(each, each === tier ? fields : {})),
+export const withProduct = ({
+  fields,
+  tier,
+}: {
+  readonly fields: Partial<models.Product>
+  readonly tier: LicenseTier
+}): Partial<PolarOrganisation> => ({
+  products: LICENSE_TIERS.map((each) => product({ fields: each === tier ? fields : {}, tier: each })),
 })
 
-export const withCheckoutFields = (tier: LicenseTier, ...fields: readonly models.AttachedCustomField[]): Partial<PolarOrganisation> =>
-  withProduct(tier, { attached_custom_fields: [...fields] })
+export const withCheckoutFields = ({
+  fields = [],
+  tier,
+}: {
+  readonly fields?: readonly models.AttachedCustomField[]
+  readonly tier: LicenseTier
+}): Partial<PolarOrganisation> => withProduct({ fields: { attached_custom_fields: [...fields] }, tier })
 
 export const requestedUrls = (): URL[] => fetchMock.mock.calls.map(([input]) => new URL(input))

@@ -32,7 +32,7 @@ const [admin] = TEST_ACCOUNTS
 
 const GET_COURSES_FUNCTION = "getCourses"
 
-const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
+const signInAsAdmin = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   await authPage.gotoSignIn()
   await authPage.emailField().fill(admin.email)
@@ -42,13 +42,13 @@ const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
   await expect(page).toHaveURL(/\/admin\/?$/u)
 }
 
-const choose = async (scope: Locator, label: string, option: string): Promise<void> => {
+const choose = async ({ label, option, scope }: { readonly label: string; readonly option: string; readonly scope: Locator }): Promise<void> => {
   await scope.getByRole("button", { name: new RegExp(label, "u") }).click()
   await scope.page().getByRole("option", { name: option, exact: true }).click()
 }
 
 const useLibraryVideo = async (page: Page): Promise<void> => {
-  await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
+  await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
   await page.getByRole("button", { name: "Use an existing video" }).click()
   await page.getByRole("dialog", { name: "Use an existing video" }).getByRole("button", { name: `Use ${TEST_VIDEO.title}` }).click()
   await expect(page.getByText("Video added to the lesson")).toBeVisible()
@@ -65,7 +65,7 @@ test("an administrator builds a course whose free lesson visitors can watch", as
       },
     })
   })
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   try {
     await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
@@ -74,7 +74,7 @@ test("an administrator builds a course whose free lesson visitors can watch", as
     await page.getByLabel("Title", { exact: true }).fill("Shipping the first release")
     await page.getByLabel("Summary", { exact: true }).fill("From an empty repository to a paying customer.")
     await page.getByLabel("URL slug").fill(slug)
-    await choose(page.locator("form"), "Status", "Published")
+    await choose({ scope: page.locator("form"), label: "Status", option: "Published" })
     await page.getByRole("button", { name: "Create course" }).click()
     await expect(page).toHaveURL(/\/admin\/courses\/[\da-f-]{36}$/u)
     await expect(page.getByRole("heading", { level: 1, name: "Shipping the first release" })).toBeVisible()
@@ -91,8 +91,8 @@ test("an administrator builds a course whose free lesson visitors can watch", as
     await lessonDialog.getByLabel("Lesson title").fill("A first look")
     await lessonDialog.getByLabel("Summary", { exact: true }).fill("What you are about to build.")
     await lessonDialog.getByLabel("URL slug").fill("first-look")
-    await choose(lessonDialog, "Who can watch", "Everyone (free preview)")
-    await choose(lessonDialog, "Status", "Published")
+    await choose({ scope: lessonDialog, label: "Who can watch", option: "Everyone (free preview)" })
+    await choose({ scope: lessonDialog, label: "Status", option: "Published" })
     await lessonDialog.getByRole("button", { name: "Save lesson" }).click()
     await expect(lessonDialog).toBeHidden()
     await useLibraryVideo(page)
@@ -106,40 +106,40 @@ test("an administrator builds a course whose free lesson visitors can watch", as
     expect((await playlist).status()).toBe(200)
     await visitor.close()
 
-    const row = await findCourse(page, appPage, slug)
+    const row = await findCourse({ page, appPage, slug })
     const menu = "Actions for Shipping the first release"
     const opened = page.waitForEvent("popup")
-    await chooseRowAction(row, menu, coursesMessages.actions.view)
+    await chooseRowAction({ row, menu, item: coursesMessages.actions.view })
     const publicPage = await opened
     await expect(publicPage).toHaveURL(new RegExp(`/courses/${slug}$`, "u"))
     await expect(publicPage.getByRole("heading", { level: 1, name: "Shipping the first release" })).toBeVisible()
     await publicPage.close()
-    await chooseRowAction(row, menu, coursesMessages.actions.copyLink)
+    await chooseRowAction({ row, menu, item: coursesMessages.actions.copyLink })
     await expect(page.getByText(coursesMessages.actions.copied)).toBeVisible()
     await expect(page.locator("html")).toHaveAttribute("data-copied-link", new URL(`/courses/${slug}`, page.url()).href)
-    await chooseRowAction(row, menu, coursesMessages.actions.edit)
+    await chooseRowAction({ row, menu, item: coursesMessages.actions.edit })
     await expect(page.getByRole("heading", { level: 1, name: "Shipping the first release" })).toBeVisible()
 
-    await chooseRowAction(await findCourse(page, appPage, slug), menu, coursesMessages.actions.delete)
+    await chooseRowAction({ row: await findCourse({ page, appPage, slug }), menu, item: coursesMessages.actions.delete })
     await page.getByRole("alertdialog", { name: "Delete this course?" }).getByRole("button", { name: "Delete course" }).click()
     await expect(page.getByText("“Shipping the first release” was deleted")).toBeVisible()
     await expect(row).toHaveCount(0)
   } finally {
-    await deleteLeftoverCourse(page, appPage, { slug })
+    await deleteLeftoverCourse({ page, appPage, pick: { slug } })
   }
 })
 
 test("an administrator translates a course from one language control and visitors read it in their language", async ({ appPage, authPage, page }) => {
   const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
   const languages = labels.components.formLanguages
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   try {
     await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await page.getByLabel("Title", { exact: true }).fill("Shipping the first release")
     await page.getByLabel("Summary", { exact: true }).fill("From an empty repository to a paying customer.")
     await page.getByLabel("URL slug").fill(slug)
-    await choose(page.locator("form"), "Status", "Published")
+    await choose({ scope: page.locator("form"), label: "Status", option: "Published" })
 
     await page.getByRole("button", { name: new RegExp(languages.label, "u") }).click()
     await page.getByRole("searchbox", { name: languages.search }).fill("pol")
@@ -163,7 +163,7 @@ test("an administrator translates a course from one language control and visitor
     await page.goto(`/de-DE/courses/${slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page.getByRole("heading", { level: 1, name: "Die erste Version" })).toBeVisible()
   } finally {
-    await deleteLeftoverCourse(page, appPage, { slug })
+    await deleteLeftoverCourse({ page, appPage, pick: { slug } })
   }
 })
 
@@ -175,15 +175,15 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
 }) => {
   const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
   const lessonPath = `/courses/${slug}/first-look`
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   try {
     await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await page.getByLabel("Title", { exact: true }).fill("Materials and recordings")
     await page.getByLabel("Summary", { exact: true }).fill("A course to try the lesson editor.")
     await page.getByLabel("URL slug").fill(slug)
-    await choose(page.locator("form"), "Status", "Published")
-    await choose(page.locator("form"), "Level", "Intermediate")
+    await choose({ scope: page.locator("form"), label: "Status", option: "Published" })
+    await choose({ scope: page.locator("form"), label: "Level", option: "Intermediate" })
     await page.getByRole("button", { name: "Add an outcome" }).click()
     await page.getByLabel("Outcome 1", { exact: true }).fill("Edit every part of a lesson")
     await page.getByRole("button", { name: "Create course" }).click()
@@ -201,19 +201,19 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await lessonDialog.getByLabel("Lesson title").fill("A first look")
     await lessonDialog.getByLabel("Summary", { exact: true }).fill("What you are about to build.")
     await lessonDialog.getByLabel("URL slug").fill("first-look")
-    await choose(lessonDialog, "Who can watch", "Everyone (free preview)")
-    await choose(lessonDialog, "Status", "Published")
+    await choose({ scope: lessonDialog, label: "Who can watch", option: "Everyone (free preview)" })
+    await choose({ scope: lessonDialog, label: "Status", option: "Published" })
     await lessonDialog.getByRole("button", { name: "Save lesson" }).click()
     await expect(lessonDialog).toBeHidden()
 
-    await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
+    await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
     await expect(page.getByRole("heading", { level: 1, name: "A first look" })).toBeVisible()
     await page.getByLabel("Description", { exact: true }).fill("Open `src/modules` first.\n\nThen follow one table.")
     await expect(page.getByRole("region", { name: "Description preview" }).locator("code")).toHaveText("src/modules")
     await page.getByRole("button", { name: "Add a key moment" }).click()
     await page.getByLabel("Time of moment 1", { exact: true }).fill("0:01")
     await page.getByLabel("Label of moment 1", { exact: true }).fill("The modules folder")
-    await saveLesson(page, async () => page.getByRole("button", { name: "Save lesson" }).click())
+    await saveLesson({ page, save: async () => page.getByRole("button", { name: "Save lesson" }).click() })
     await expect(page.getByText("Lesson saved")).toBeVisible()
 
     await page.getByRole("button", { name: "Upload a file" }).click()
@@ -232,12 +232,15 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await expect(linkDialog).toBeHidden()
 
     const materialList = page.getByRole("grid", { name: "Materials" })
-    await saveMaterialMove(page, async () =>
-      dragOnto(materialList.getByRole("row", { name: "Course docs" }), materialList.getByRole("row", { name: "Workbook" }), {
-        from: { x: 16, y: 20 },
-        to: { x: 40, y: 4 },
-      }),
-    )
+    await saveMaterialMove({
+      page,
+      move: async () =>
+        dragOnto({
+          source: materialList.getByRole("row", { name: "Course docs" }),
+          target: materialList.getByRole("row", { name: "Workbook" }),
+          dragPoints: { from: { x: 16, y: 20 }, to: { x: 40, y: 4 } },
+        }),
+    })
     await expect.poll(() => materialList.getByRole("row").allTextContents()).toStrictEqual([
       expect.stringContaining("Course docs"),
       expect.stringContaining("Workbook"),
@@ -260,13 +263,13 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     expect((await playlist).status()).toBe(200)
     await visitor.close()
 
-    const row = await findCourse(page, appPage, slug)
-    await chooseRowAction(row, "Actions for Materials and recordings", "Delete")
+    const row = await findCourse({ page, appPage, slug })
+    await chooseRowAction({ row, menu: "Actions for Materials and recordings", item: "Delete" })
     await page.getByRole("alertdialog", { name: "Delete this course?" }).getByRole("button", { name: "Delete course" }).click()
     await expect(row).toHaveCount(0)
     expect((await page.request.get(download ?? "")).status()).toBe(404)
   } finally {
-    await deleteLeftoverCourse(page, appPage, { slug })
+    await deleteLeftoverCourse({ page, appPage, pick: { slug } })
   }
 })
 
@@ -276,23 +279,23 @@ test("an administrator finds a course by its slug, filters the catalogue by stat
   browser,
   page,
 }) => {
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   const { headers } = coursesMessages.table
-  const grid = gridOf(page, coursesMessages.title)
+  const grid = gridOf({ page, label: coursesMessages.title })
   const rows = grid.locator("tbody tr")
 
   await page.getByRole("searchbox", { name: coursesMessages.table.search }).fill(TEST_COURSE.slug)
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(TEST_COURSE.title["en-US"])
-  await filterByOption(grid, headers.status, coursesMessages.form.statuses.draft)
+  await filterByOption({ grid, column: headers.status, option: coursesMessages.form.statuses.draft })
   await expect(filteredEmpty(grid)).toBeVisible()
-  await removeFilter(grid, headers.status)
+  await removeFilter({ grid, column: headers.status })
   await expect(rows).toHaveCount(1)
 
   const headerNames = grid.getByRole("columnheader")
-  await hideColumn(grid, headers.kind)
+  await hideColumn({ grid, column: headers.kind })
   await showLargestPage(grid)
   const fixedHeaders = ["", gridMessages.rows.header, headers.position]
   const arranged = [...fixedHeaders, headers.course, headers.status, headers.lessons, headers.updated, gridMessages.actions.header]
@@ -300,7 +303,7 @@ test("an administrator finds a course by its slug, filters the catalogue by stat
 
   const firstPaint = await browser.newPage({ javaScriptEnabled: false, storageState: await page.context().storageState() })
   await firstPaint.goto(ROUTES.ADMIN.COURSES.INDEX)
-  const served = gridOf(firstPaint, coursesMessages.title)
+  const served = gridOf({ page: firstPaint, label: coursesMessages.title })
   await expect(served.getByRole("columnheader")).toHaveText(arranged)
   await expect(rowsPerPage(served)).toContainText(String(MAX_PAGE_SIZE))
   await firstPaint.close()

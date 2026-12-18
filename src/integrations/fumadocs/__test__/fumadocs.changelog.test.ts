@@ -52,7 +52,7 @@ const repositoryWithDays = (count: number): GitRepository => {
   return repository
 }
 
-const listIn = (repository: GitRepository, source: string) =>
+const listIn = ({ repository, source }: { readonly repository: GitRepository; readonly source: string }) =>
   listChangelogEntries({ cwd: repository.path, path: `${repository.path}/${PAGE}`, source })
 
 const runIn = ({ baseRef, ref }: { baseRef: string; ref: string }): void => {
@@ -77,7 +77,7 @@ describe("changelog entries", () => {
     repository.writeFile(`${CHANGELOG_DIRECTORY}/13.pl-PL.mdx`, "- Zmiana.\n")
     repository.writeFile(`${CHANGELOG_DIRECTORY}/12.pl-PL.mdx`, "- Zmiana.\n")
 
-    const page = await listIn(repository, CHANGELOG_PAGE)
+    const page = await listIn({ repository, source: CHANGELOG_PAGE })
 
     expect(page).toContain(`## Tuesday, December 1, 2026 [#2026-12-01]\n\n- Change 0.`)
     expect(page).toContain(
@@ -122,7 +122,7 @@ describe("changelog entries", () => {
       DAYS.CLOSE,
     ]
 
-    await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).resolves.toBe(`${sections.join("\n\n")}\n`)
+    await expect(listIn({ repository: repositoryWithEntries(), source: CHANGELOG_PAGE })).resolves.toBe(`${sections.join("\n\n")}\n`)
   })
 
   it("links an entry that reached main without a pull request to its commit", async () => {
@@ -131,7 +131,7 @@ describe("changelog entries", () => {
 
     repository.writeFile(`${CHANGELOG_DIRECTORY}/${commit}.${I18N.DEFAULT_LOCALE}.mdx`, "- Dependencies updated.\n")
 
-    await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toContain(
+    await expect(listIn({ repository, source: CHANGELOG_PAGE })).resolves.toContain(
       `## Monday, November 16, 2026 [#2026-11-16]\n\n- Dependencies updated. <ChangelogLinks commit="${commit}" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
     )
   })
@@ -142,7 +142,7 @@ describe("changelog entries", () => {
     repository.writeFile(`${CHANGELOG_DIRECTORY}/14.${I18N.DEFAULT_LOCALE}.mdx`, "- Pull request 14.\n")
     runIn({ baseRef: GITHUB_MAIN_BRANCH, ref: "refs/pull/14/merge" })
 
-    await expect(listIn(repository, CHANGELOG_PAGE)).rejects.toThrow(
+    await expect(listIn({ repository, source: CHANGELOG_PAGE })).rejects.toThrow(
       "content/changelog/13.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; in pull request #14, only its own entry may wait for the merge.",
     )
   })
@@ -150,16 +150,16 @@ describe("changelog entries", () => {
   it("builds a pull request into main whose own entry is the only one waiting for the merge", async () => {
     runIn({ baseRef: GITHUB_MAIN_BRANCH, ref: "refs/pull/13/merge" })
 
-    await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).resolves.toContain("## Unreleased")
+    await expect(listIn({ repository: repositoryWithEntries(), source: CHANGELOG_PAGE })).resolves.toContain("## Unreleased")
   })
 
   it("fails the build of main while an entry is unreleased, and leaves every other page alone", async () => {
     runIn({ baseRef: "", ref: `refs/heads/${GITHUB_MAIN_BRANCH}` })
 
-    await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).rejects.toThrow(
+    await expect(listIn({ repository: repositoryWithEntries(), source: CHANGELOG_PAGE })).rejects.toThrow(
       "content/changelog/13.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; on main, no entry may.",
     )
-    await expect(listIn(repositoryWithEntries(), INTRODUCTION)).resolves.toBe(INTRODUCTION)
+    await expect(listIn({ repository: repositoryWithEntries(), source: INTRODUCTION })).resolves.toBe(INTRODUCTION)
   })
 
   it("leaves out the unreleased section when every entry has reached main", async () => {
@@ -167,7 +167,7 @@ describe("changelog entries", () => {
 
     repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
 
-    await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toContain(
+    await expect(listIn({ repository, source: CHANGELOG_PAGE })).resolves.toContain(
       `${INTRODUCTION}\n\n${DAYS.OPEN}\n\n<span id="2026-11" />\n\n## Monday, November 16, 2026 [#2026-11-16]\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
     )
   })
@@ -178,20 +178,20 @@ describe("changelog entries", () => {
     repository.commit("♻️ chore(deps): update packages", "2026-11-16T09:00:00Z")
     repository.writeFile(`${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`, "- Changelog entries.\n")
 
-    await expect(listIn(repository, CHANGELOG_PAGE)).resolves.toBe(
+    await expect(listIn({ repository, source: CHANGELOG_PAGE })).resolves.toBe(
       `${INTRODUCTION}\n\n${DAYS.OPEN}\n\n## Unreleased\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n${DAYS.CLOSE}\n`,
     )
   })
 
   it("leaves every other page as it is", async () => {
-    await expect(listIn(repositoryWithEntries(), INTRODUCTION)).resolves.toBe(INTRODUCTION)
+    await expect(listIn({ repository: repositoryWithEntries(), source: INTRODUCTION })).resolves.toBe(INTRODUCTION)
   })
 })
 
 describe("changelog pages", () => {
   it("shows the newest days on the changelog page, a fixed number of them, and gives every older page its days, newest first, each page ending with the pager", async () => {
     const repository = repositoryWithDays(CHANGELOG_DAYS_PER_PAGE + 1)
-    const page = await listIn(repository, CHANGELOG_PAGE)
+    const page = await listIn({ repository, source: CHANGELOG_PAGE })
     const { days, pages } = await listChangelogPages({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE })
 
     expect(page).toContain(`## Monday, November 2, 2026 [#2026-11-02]`)
@@ -218,7 +218,7 @@ describe("changelog pages", () => {
 
     expect(days).toStrictEqual(["2026-11-15", "2026-11-13"])
     expect(pages.size).toBe(0)
-    await expect(listIn(repository, CHANGELOG_PAGE)).resolves.not.toContain("<ChangelogPager")
+    await expect(listIn({ repository, source: CHANGELOG_PAGE })).resolves.not.toContain("<ChangelogPager")
   })
 })
 
@@ -230,7 +230,7 @@ describe("changelog releases", () => {
     repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
     vi.stubEnv("RELEASE_TAG", "v2026.11.16")
 
-    const page = await listIn(repository, CHANGELOG_PAGE)
+    const page = await listIn({ repository, source: CHANGELOG_PAGE })
 
     expect(page).toContain('- Changelog entries. <ChangelogLinks pullRequest="13" release="v2026.11.16" />')
     expect(page).toContain('- The browser no longer downloads Drizzle. <ChangelogLinks pullRequest="12" release="v2026.11.15" />')
@@ -240,6 +240,6 @@ describe("changelog releases", () => {
   it("refuses a release tag that the release job would not create", async () => {
     vi.stubEnv("RELEASE_TAG", "v2.0.0")
 
-    await expect(listIn(repositoryWithEntries(), CHANGELOG_PAGE)).rejects.toThrow("RELEASE_TAG")
+    await expect(listIn({ repository: repositoryWithEntries(), source: CHANGELOG_PAGE })).rejects.toThrow("RELEASE_TAG")
   })
 })

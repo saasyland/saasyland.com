@@ -9,7 +9,8 @@ const BREADCRUMB = 1
 
 const skeletonsIn = (container: HTMLElement): number => container.querySelectorAll('[data-slot="skeleton"]').length
 
-const layoutSkeletonAt = (path: string): HTMLElement => renderWithRouter(<DocsPending />, { router: createTestRouter(path) }).container
+const layoutSkeletonAt = (path: string): HTMLElement =>
+  renderWithRouter({ router: createTestRouter({ path }), ui: <DocsPending /> }).container
 
 describe("docs page skeletons", () => {
   it("marks the article of a page as the busy region and draws its breadcrumb, which the docs home does not have", () => {

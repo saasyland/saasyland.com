@@ -13,16 +13,18 @@ import { Calendar } from "~/src/presentation/components/shadcn/calendar"
 
 const renderLink = () => {
   vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/pl-PL"))
-  const router = createTestRouter("/pl-PL")
+  const router = createTestRouter({ path: "/pl-PL" })
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
-  renderWithRouter(
-    <AriaProvider>
-      <Link href="/admin">Console</Link>
-      <Link href="/#pricing">Pricing</Link>
-      <Calendar aria-label="Calendar" defaultValue={new CalendarDate(2026, 9, 6)} />
-    </AriaProvider>,
-    { router },
-  )
+  renderWithRouter({
+    router,
+    ui: (
+      <AriaProvider>
+        <Link href="/admin">Console</Link>
+        <Link href="/#pricing">Pricing</Link>
+        <Calendar aria-label="Calendar" defaultValue={new CalendarDate(2026, 9, 6)} />
+      </AriaProvider>
+    ),
+  })
 
   return navigate
 }

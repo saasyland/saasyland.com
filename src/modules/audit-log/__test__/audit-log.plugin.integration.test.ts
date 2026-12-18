@@ -22,7 +22,7 @@ const COUNTRY = "PL"
 
 const signedInAdmin = async () => {
   const admin = await signUpAndVerify()
-  await promoteToAdmin(admin.userId)
+  await promoteToAdmin({ userId: admin.userId })
   const headers = new Headers(admin.headers)
   headers.set(COUNTRY_HEADER, COUNTRY.toLowerCase())
 
@@ -127,7 +127,10 @@ describe("the audit log plugin", () => {
     await flushWaitUntil()
     await expect(entriesAbout(userId)).resolves.toStrictEqual([])
 
-    await auth.api.deleteUser({ body: { token: emailToken(account.email, ROUTES.APP.SETTINGS.DELETE_ACCOUNT) }, headers })
+    await auth.api.deleteUser({
+      body: { token: emailToken({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email }) },
+      headers,
+    })
 
     await expect(entriesAbout(userId)).resolves.toMatchObject([{ action: AUDIT_LOG_ACTION.DELETE, actorId: userId }])
   })
@@ -137,7 +140,7 @@ describe("the audit log plugin", () => {
     await auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: account.password }, headers })
     await flushWaitUntil()
     const callback = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.DELETE_USER_CALLBACK}`, TEST_APP_URL)
-    callback.searchParams.set("token", emailToken(account.email, ROUTES.APP.SETTINGS.DELETE_ACCOUNT))
+    callback.searchParams.set("token", emailToken({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email }))
 
     await auth.handler(new Request(callback, { headers: browserHeaders() }))
     await expect(entriesAbout(userId)).resolves.toStrictEqual([])

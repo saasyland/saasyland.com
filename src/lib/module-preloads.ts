@@ -18,7 +18,13 @@ const entryScriptsOf = (manifest: Manifest | undefined): Set<string> =>
       }),
   )
 
-export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+export const stripDependencyPreloads = ({
+  manifest,
+  tags,
+}: {
+  readonly manifest: Manifest | undefined
+  readonly tags: readonly RouterManagedTag[]
+}): RouterManagedTag[] => {
   const entryScripts = entryScriptsOf(manifest)
 
   return tags.flatMap((tag) => {

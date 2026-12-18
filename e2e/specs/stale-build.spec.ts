@@ -81,13 +81,13 @@ const recordWaitingError = async ({ page }: { readonly page: Page }): Promise<{ 
   return { waited: () => waited }
 }
 
-const isDocument = (request: Request, pathname: string): boolean =>
+const isDocument = ({ pathname, request }: { readonly pathname: string; readonly request: Request }): boolean =>
   request.isNavigationRequest() && new URL(request.url()).pathname === pathname
 
-const recordDocuments = (page: Page, pathname: string): Request[] => {
+const recordDocuments = ({ page, pathname }: { readonly page: Page; readonly pathname: string }): Request[] => {
   const documents: Request[] = []
   page.on("request", (request) => {
-    if (isDocument(request, pathname)) {
+    if (isDocument({ request, pathname })) {
       documents.push(request)
     }
   })
@@ -147,7 +147,7 @@ const openHome = async (page: Page): Promise<Locator> => {
 test.describe("a tab opened before a deploy", () => {
   test("lands on the page a visitor clicks when the deploy removed that page's code", async ({ appPage, page }) => {
     const blogLink = await openHome(page)
-    const documents = recordDocuments(page, ROUTES.BLOG.INDEX)
+    const documents = recordDocuments({ page, pathname: ROUTES.BLOG.INDEX })
     await removeBlogCodeUntilNextPageLoad(page)
 
     await blogLink.click()
@@ -161,7 +161,7 @@ test.describe("a tab opened before a deploy", () => {
 
   test("lands on the page after a hover failed to preload the removed code", async ({ appPage, page }) => {
     const blogLink = await openHome(page)
-    const documents = recordDocuments(page, ROUTES.BLOG.INDEX)
+    const documents = recordDocuments({ page, pathname: ROUTES.BLOG.INDEX })
     await removeBlogCodeUntilNextPageLoad(page)
     const preload = page.waitForResponse((response) => BLOG_CODE.test(response.url()) && response.status() === HTTP_STATUS.NOT_FOUND)
 
@@ -179,7 +179,7 @@ test.describe("a tab opened before a deploy", () => {
 
   test("shows the error page instead of loading the page again when its code is still missing", async ({ page }) => {
     const blogLink = await openHome(page)
-    const documents = recordDocuments(page, ROUTES.BLOG.INDEX)
+    const documents = recordDocuments({ page, pathname: ROUTES.BLOG.INDEX })
     await removeBlogCode(page)
 
     await blogLink.click()
@@ -192,7 +192,7 @@ test.describe("a tab opened before a deploy", () => {
 
 test.describe("a visitor leaving a page", () => {
   test("waits for a visitor who began to leave before the page's code ran, and loads the page again once they stay", async ({ page }) => {
-    const documents = recordDocuments(page, ROUTES.PRIVACY)
+    const documents = recordDocuments({ page, pathname: ROUTES.PRIVACY })
     const entry = await openWithoutLayoutCode(page)
 
     await page.evaluate(() => {
@@ -209,7 +209,7 @@ test.describe("a visitor leaving a page", () => {
   })
 
   test("goes where they asked when they follow a link before the page's code ran", async ({ browserName, page }) => {
-    const documents = recordDocuments(page, ROUTES.PRIVACY)
+    const documents = recordDocuments({ page, pathname: ROUTES.PRIVACY })
     const { waited } = await recordWaitingError({ page })
     const entry = await openWithoutLayoutCode(page)
     const departing = Promise.withResolvers<void>()
@@ -237,14 +237,14 @@ test.describe("a visitor leaving a page", () => {
   })
 
   test("goes where they asked when leaving cancels the code the page still loads", async ({ appPage, page }) => {
-    const lessons = recordDocuments(page, LESSON)
+    const lessons = recordDocuments({ page, pathname: LESSON })
     const code = Promise.withResolvers<Route>()
     await page.route(LESSON_CODE, (route) => {
       code.resolve(route)
     })
     await page.goto(LESSON, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
-    await appPage.leaveWhileLoading(await code.promise, ROUTES.PRIVACY)
+    await appPage.leaveWhileLoading({ destination: ROUTES.PRIVACY, loading: await code.promise })
 
     await expect(page).toHaveURL(ROUTES.PRIVACY)
     expect(lessons).toHaveLength(1)
@@ -252,7 +252,7 @@ test.describe("a visitor leaving a page", () => {
 
   test("goes where they asked when the page finishes loading after they began to leave it", async ({ appPage, browserName, page }) => {
     test.skip(browserName !== WEBKIT, "WebKit, where the browser suite saw it, fires the load event of a page that the visitor has begun to leave")
-    const lessons = recordDocuments(page, LESSON)
+    const lessons = recordDocuments({ page, pathname: LESSON })
     await page.addInitScript(markWaitingForVisitor, WAITING_FOR_VISITOR_KEY)
     const code = Promise.withResolvers<Route>()
     await page.route(LESSON_CODE, (route) => {
@@ -260,12 +260,16 @@ test.describe("a visitor leaving a page", () => {
     })
     await page.goto(LESSON, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
-    await appPage.leaveWhileLoading(await code.promise, ROUTES.PRIVACY, async () => {
-      await page.unroute(LESSON_CODE)
-      await waitUntilWaitingForVisitor(page)
-      await page.evaluate(() => {
-        globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }))
-      })
+    await appPage.leaveWhileLoading({
+      destination: ROUTES.PRIVACY,
+      loading: await code.promise,
+      whileLeaving: async () => {
+        await page.unroute(LESSON_CODE)
+        await waitUntilWaitingForVisitor(page)
+        await page.evaluate(() => {
+          globalThis.dispatchEvent(new PageTransitionEvent("pageshow", { persisted: false }))
+        })
+      },
     })
 
     await expect(page).toHaveURL(ROUTES.PRIVACY)

@@ -58,7 +58,7 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 
 1. No comment unless it is really needed, and then one line that links to where the reason lives (a docs page, README, roadmap or upstream issue) after a few words.
 2. No disable comments, `as` casts or `any` to get past a rule, SonarSource's included: fix the cause. Start programs through `src/platform/executables.ts`.
-3. No multi-line ternaries; conditional classes use `cn("base", { "classes": condition })` from `~/src/lib/cn`.
+3. No multi-line ternaries; conditional classes use `cn("base", { "classes": condition })` from `~/src/lib/cn`; functions with two or more parameters take one object.
 4. No `?? undefined`: validate with Zod. Outside tests, write `null` only where an API defines it.
 5. Domain values and lengths are named constants (`COURSE_STATUS.DRAFT`, `HTTP_STATUS.NOT_FOUND`), in tests, e2e data and the seed too.
 6. Server functions validate their input with the module's Zod schema, type it as `Module["operation"]` and run a middleware (`server-function-middleware.test.ts`). Route guards are not authorization.

@@ -11,7 +11,7 @@ import { readCookie } from "~/src/lib/cookie"
 
 const cookieOf = (id: string): string | undefined => readCookie({ header: document.cookie, name: `${DATA_GRID_COOKIE.PREFIX}${id}` })
 
-const storeCookie = (id: string, value: string): void => {
+const storeCookie = ({ id, value }: { readonly id: string; readonly value: string }): void => {
   document.cookie = `${DATA_GRID_COOKIE.PREFIX}${id}=${encodeURIComponent(value)}; Path=/`
 }
 
@@ -32,7 +32,7 @@ afterEach(() => {
 
 describe("data grid preferences in the browser", () => {
   it("reads the layout a grid saved earlier in this browser's cookie", () => {
-    storeCookie("saved", JSON.stringify({ density: DATA_GRID_DENSITY.COMPACT, pageSize: 25 }))
+    storeCookie({ id: "saved", value: JSON.stringify({ density: DATA_GRID_DENSITY.COMPACT, pageSize: 25 }) })
 
     const { result } = renderHook(() => useDataGridPreferences("saved"))
 
@@ -40,8 +40,8 @@ describe("data grid preferences in the browser", () => {
   })
 
   it("starts from nothing when the saved layout is not JSON or not a layout", () => {
-    storeCookie("broken", "{")
-    storeCookie("foreign", JSON.stringify({ pageSize: 7 }))
+    storeCookie({ id: "broken", value: "{" })
+    storeCookie({ id: "foreign", value: JSON.stringify({ pageSize: 7 }) })
 
     expect(renderHook(() => useDataGridPreferences("broken")).result.current.preferences).toStrictEqual({})
     expect(renderHook(() => useDataGridPreferences("foreign")).result.current.preferences).toStrictEqual({})

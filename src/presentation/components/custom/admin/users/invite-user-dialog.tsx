@@ -87,7 +87,7 @@ export const InviteUserDialog = (): JSX.Element => {
           method="post"
           noValidate
           onSubmit={(event) => {
-            void submitForm(event, form)
+            void submitForm({ event, form })
           }}
         >
           <FieldGroup>

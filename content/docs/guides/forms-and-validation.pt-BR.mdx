@@ -50,7 +50,7 @@ export const NewsletterForm = (): JSX.Element => {
     <form
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="email">
@@ -114,11 +114,11 @@ export const NewsletterForm = (): JSX.Element => {
 
 ## Envio
 
-- O `onSubmit` do formulário chama `submitForm(event, form)`, de `src/integrations/tanstack-form/form.submit.ts`. Ele impede o envio do navegador e chama `form.handleSubmit()`; quando o formulário é inválido, marca todos os campos como deixados, para que todos os erros apareçam, e move o foco para o primeiro controle com `aria-invalid="true"`.
+- O `onSubmit` do formulário chama `submitForm({ event, form })`, de `src/integrations/tanstack-form/form.submit.ts`. Ele impede o envio do navegador e chama `form.handleSubmit()`; quando o formulário é inválido, marca todos os campos como deixados, para que todos os erros apareçam, e move o foco para o primeiro controle com `aria-invalid="true"`.
 - Envie pelas opções de mutation do caso de uso espalhadas em `useMutation`. `SignInForm` é a exceção: ele chama `signIn.email` do cliente do Better Auth no seu próprio `useMutation`, e o plugin de dois fatores do cliente trata `twoFactorRedirect`.
 - `<Button isPending={mutation.isPending} type="submit">` desativa o botão e anuncia o estado pendente enquanto a requisição está em andamento.
 - O botão de envio continua habilitado enquanto o formulário está incompleto; só `isPending` o desativa. Pressioná-lo com erros mostra todos os erros e coloca o foco no primeiro campo inválido.
-- Um erro do servidor que pertence a um campo, como `passwordCompromised` para uma senha encontrada em um vazamento de dados conhecido, vai abaixo desse campo com `showFieldError(formApi, { controlId, field, message })`, de `form.submit.ts`, em vez de um toast; ele some quando o campo muda.
+- Um erro do servidor que pertence a um campo, como `passwordCompromised` para uma senha encontrada em um vazamento de dados conhecido, vai abaixo desse campo com `showFieldError({ fieldError: { controlId, field, message }, form: formApi })`, de `form.submit.ts`, em vez de um toast; ele some quando o campo muda.
 - Redefina o formulário ou navegue no `onSuccess` da mutation e invalide as queries do módulo que a mutation altera.
 
 Mais exemplos: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` e `two-factor-form.tsx` em `src/presentation/components/custom/auth/`.

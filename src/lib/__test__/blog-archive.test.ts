@@ -18,7 +18,7 @@ import {
 
 import { ROUTES } from "~/src/routes"
 
-const post = (title: string, fields: Partial<BlogPostSummary> = {}): BlogPostSummary => ({
+const post = ({ fields = {}, title }: { readonly fields?: Partial<BlogPostSummary>; readonly title: string }): BlogPostSummary => ({
   date: "2026-08-15",
   image: undefined,
   imageAlt: "",
@@ -68,9 +68,9 @@ describe("search text", () => {
 
 describe("filtering posts", () => {
   const POSTS = [
-    post("Better Auth vs Clerk", { summary: "Who owns the user table", tags: [BLOG_TAG.AUTH] }),
-    post("Polar vs Stripe", { summary: "Merchant of record", tags: [BLOG_TAG.PAYMENTS, BLOG_TAG.SAAS] }),
-    post("Sicherheit ohne Nonces", { tags: [BLOG_TAG.SECURITY] }),
+    post({ fields: { summary: "Who owns the user table", tags: [BLOG_TAG.AUTH] }, title: "Better Auth vs Clerk" }),
+    post({ fields: { summary: "Merchant of record", tags: [BLOG_TAG.PAYMENTS, BLOG_TAG.SAAS] }, title: "Polar vs Stripe" }),
+    post({ fields: { tags: [BLOG_TAG.SECURITY] }, title: "Sicherheit ohne Nonces" }),
   ]
 
   it("keeps every post for an empty query and no topic", () => {
@@ -100,22 +100,32 @@ describe("filtering posts", () => {
 
 describe("sorting posts", () => {
   const POSTS = [
-    post("old-long", { date: "2026-01-01", readingTimeMinutes: 30 }),
-    post("new-short", { date: "2026-11-01", readingTimeMinutes: 5 }),
-    post("mid-revised", { date: "2026-05-01", readingTimeMinutes: 5, updated: "2026-11-15" }),
-    post("old-revised-same-day", { date: "2026-02-01", readingTimeMinutes: 12, updated: "2026-11-15" }),
+    post({ fields: { date: "2026-01-01", readingTimeMinutes: 30 }, title: "old-long" }),
+    post({ fields: { date: "2026-11-01", readingTimeMinutes: 5 }, title: "new-short" }),
+    post({ fields: { date: "2026-05-01", readingTimeMinutes: 5, updated: "2026-11-15" }, title: "mid-revised" }),
+    post({ fields: { date: "2026-02-01", readingTimeMinutes: 12, updated: "2026-11-15" }, title: "old-revised-same-day" }),
   ]
 
   it("puts the newest publication first", () => {
-    expect(titles(sortBlogPosts(POSTS, BLOG_SORT.NEWEST))).toStrictEqual(["new-short", "mid-revised", "old-revised-same-day", "old-long"])
+    expect(titles(sortBlogPosts({ posts: POSTS, sort: BLOG_SORT.NEWEST }))).toStrictEqual([
+      "new-short",
+      "mid-revised",
+      "old-revised-same-day",
+      "old-long",
+    ])
   })
 
   it("puts the latest change first, the newer publication first among equals", () => {
-    expect(titles(sortBlogPosts(POSTS, BLOG_SORT.UPDATED))).toStrictEqual(["mid-revised", "old-revised-same-day", "new-short", "old-long"])
+    expect(titles(sortBlogPosts({ posts: POSTS, sort: BLOG_SORT.UPDATED }))).toStrictEqual([
+      "mid-revised",
+      "old-revised-same-day",
+      "new-short",
+      "old-long",
+    ])
   })
 
   it("puts the shortest read first, the newer publication first among equals", () => {
-    expect(titles(sortBlogPosts(POSTS, BLOG_SORT.READING_TIME))).toStrictEqual([
+    expect(titles(sortBlogPosts({ posts: POSTS, sort: BLOG_SORT.READING_TIME }))).toStrictEqual([
       "new-short",
       "mid-revised",
       "old-revised-same-day",
@@ -124,7 +134,7 @@ describe("sorting posts", () => {
   })
 
   it("leaves the input in place", () => {
-    sortBlogPosts(POSTS, BLOG_SORT.READING_TIME)
+    sortBlogPosts({ posts: POSTS, sort: BLOG_SORT.READING_TIME })
 
     expect(titles(POSTS)).toStrictEqual(["old-long", "new-short", "mid-revised", "old-revised-same-day"])
   })
@@ -133,9 +143,9 @@ describe("sorting posts", () => {
 describe("topic counts", () => {
   it("counts the posts of each topic, the largest first and topics of the same size in the order of BLOG_TAGS, leaving out topics without posts", () => {
     const posts = [
-      post("a", { tags: [BLOG_TAG.TESTING, BLOG_TAG.AUTH] }),
-      post("b", { tags: [BLOG_TAG.TESTING] }),
-      post("c", { tags: [BLOG_TAG.PAYMENTS] }),
+      post({ fields: { tags: [BLOG_TAG.TESTING, BLOG_TAG.AUTH] }, title: "a" }),
+      post({ fields: { tags: [BLOG_TAG.TESTING] }, title: "b" }),
+      post({ fields: { tags: [BLOG_TAG.PAYMENTS] }, title: "c" }),
     ]
 
     expect(countBlogTags(posts)).toStrictEqual([
@@ -161,8 +171,8 @@ describe("blog archive pages", () => {
   it("slices the posts of one page", () => {
     const posts = Array.from({ length: BLOG_ARCHIVE.PAGE_SIZE + 2 }, (_, index) => index)
 
-    expect(blogArchivePage(posts, 1)).toHaveLength(BLOG_ARCHIVE.PAGE_SIZE)
-    expect(blogArchivePage(posts, 2)).toStrictEqual([BLOG_ARCHIVE.PAGE_SIZE, BLOG_ARCHIVE.PAGE_SIZE + 1])
+    expect(blogArchivePage({ page: 1, posts })).toHaveLength(BLOG_ARCHIVE.PAGE_SIZE)
+    expect(blogArchivePage({ page: 2, posts })).toStrictEqual([BLOG_ARCHIVE.PAGE_SIZE, BLOG_ARCHIVE.PAGE_SIZE + 1])
   })
 
   it("names the previous and next pages where they exist", () => {

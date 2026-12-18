@@ -112,7 +112,7 @@ vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOrigin
           return Promise.reject(new Error("No course page"))
         }
 
-        const lessonPage = fixtures.lessonPageOf(source, input.lessonSlug)
+        const lessonPage = fixtures.lessonPageOf({ slug: input.lessonSlug, source })
 
         return lessonPage === undefined ? Promise.reject(new Error("No lesson page")) : Promise.resolve(lessonPage)
       },
@@ -179,7 +179,7 @@ describe("lesson page", () => {
       expect(invalidate.mock.calls).toStrictEqual([[{ queryKey: COURSE_QUERY_KEYS.CURRENT }]])
     })
 
-    setCoursePage(completeLesson(LEARNER_PAGE, "sessions"))
+    setCoursePage(completeLesson({ slug: "sessions", source: LEARNER_PAGE }))
     renderedPlayer()?.onEnded?.()
     await waitFor(() => {
       expect(invalidate).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.DETAIL })
@@ -258,7 +258,7 @@ describe("lesson page", () => {
     {
       cta: messages.lesson.locked.account.cta,
       data: GUEST_PAGE,
-      href: withRedirect(ROUTES.AUTH.SIGN_UP, "/courses/the-walkthrough/sessions"),
+      href: withRedirect({ page: ROUTES.AUTH.SIGN_UP, path: "/courses/the-walkthrough/sessions" }),
       path: "sessions",
     },
     {
@@ -289,7 +289,7 @@ describe("lesson locks", () => {
     const lock = within(screen.getByRole("heading", { name: messages.lesson.locked.account.title }).parentElement ?? document.body)
     expect(lock.getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
-      withRedirect(ROUTES.AUTH.SIGN_IN, "/courses/the-walkthrough/sessions"),
+      withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: "/courses/the-walkthrough/sessions" }),
     )
   })
 
@@ -300,7 +300,7 @@ describe("lesson locks", () => {
     expect(price).toBeVisible()
     expect(within(price.parentElement ?? document.body).getByRole("link", { name: "Sign in" })).toHaveAttribute(
       "href",
-      withRedirect(ROUTES.AUTH.SIGN_IN, "/courses/the-walkthrough/billing"),
+      withRedirect({ page: ROUTES.AUTH.SIGN_IN, path: "/courses/the-walkthrough/billing" }),
     )
   })
 
@@ -311,14 +311,14 @@ describe("lesson locks", () => {
     const signedIn = createAuthSessionFixture()
     const { user } = signedIn
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, unconfirmed())
-    await mountCourseRouter(router)
+    await mountCourseRouter({ router })
 
     expect(screen.getByRole("heading", { name: messages.lesson.locked.confirm.title })).toBeVisible()
     expect(screen.getByText(user.email, { selector: "strong" })).toBeVisible()
     expect(screen.queryByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeNull()
     expect(screen.getByRole("link", { name: messages.lesson.locked.confirm.change })).toHaveAttribute(
       "href",
-      withRedirect(ROUTES.AUTH.VERIFY_EMAIL, "/courses/the-walkthrough/billing"),
+      withRedirect({ page: ROUTES.AUTH.VERIFY_EMAIL, path: "/courses/the-walkthrough/billing" }),
     )
     await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: messages.lesson.locked.confirm.resend }))
     await waitFor(() => {
@@ -348,7 +348,7 @@ describe("lesson locks", () => {
         queryKey: lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: "boundaries" }).queryKey,
       })
       .catch(noop)
-    const { container } = await mountCourseRouter(router)
+    const { container } = await mountCourseRouter({ router })
 
     expect(screen.queryByTestId("video-player")).toBeNull()
     expect(container.querySelector(".aspect-video[data-slot='skeleton']")).not.toBeNull()
@@ -357,12 +357,18 @@ describe("lesson locks", () => {
 
 describe("lesson page details and contents", () => {
   it("describes the lesson and lists its key moments, which a locked lesson cannot seek", async () => {
-    setLessonDetail("boundaries", {
-      captionLocales: ["en-US"],
-      description: "Start here.\n\nThen `src/modules`.",
-      keyMoments: [{ label: "The folder", seconds: 75 }],
+    setLessonDetail({
+      detail: {
+        captionLocales: ["en-US"],
+        description: "Start here.\n\nThen `src/modules`.",
+        keyMoments: [{ label: "The folder", seconds: 75 }],
+      },
+      slug: "boundaries",
     })
-    setLessonDetail("billing", { captionLocales: ["en-US"], description: "", keyMoments: [{ label: "Webhooks", seconds: 3725 }] })
+    setLessonDetail({
+      detail: { captionLocales: ["en-US"], description: "", keyMoments: [{ label: "Webhooks", seconds: 3725 }] },
+      slug: "billing",
+    })
     await renderCourses({ path: "/courses/the-walkthrough/boundaries" })
 
     expect(screen.getByText("Start here.")).toBeVisible()
@@ -427,7 +433,11 @@ describe("lesson page while recording, and its materials", () => {
     const user = userEvent.setup({ delay: null })
     const text = page({
       lessons: [
-        lesson("glossary", "Glossary", { access: LESSON_ACCESS.PREVIEW, durationMs: null, format: LESSON_FORMAT.TEXT, recording: false }),
+        lesson({
+          overrides: { access: LESSON_ACCESS.PREVIEW, durationMs: null, format: LESSON_FORMAT.TEXT, recording: false },
+          slug: "glossary",
+          title: "Glossary",
+        }),
       ],
       viewer: { mustConfirmEmail: false, signedIn: true },
     })
@@ -446,7 +456,13 @@ describe("lesson page while recording, and its materials", () => {
   it("locks a paid text lesson behind its offer", async () => {
     await renderCourses({
       data: page({
-        lessons: [lesson("glossary", "Glossary", { durationMs: null, format: LESSON_FORMAT.TEXT, locked: true, recording: false })],
+        lessons: [
+          lesson({
+            overrides: { durationMs: null, format: LESSON_FORMAT.TEXT, locked: true, recording: false },
+            slug: "glossary",
+            title: "Glossary",
+          }),
+        ],
         viewer: { mustConfirmEmail: false, signedIn: false },
       }),
       path: "/courses/the-walkthrough/glossary",
@@ -458,7 +474,7 @@ describe("lesson page while recording, and its materials", () => {
 
   it("shows a lesson without a video as being recorded, never plays it and loads the cover behind it first", async () => {
     const recording = page({
-      lessons: [lesson("boundaries", "Boundaries", { access: LESSON_ACCESS.PREVIEW, durationMs: null })],
+      lessons: [lesson({ overrides: { access: LESSON_ACCESS.PREVIEW, durationMs: null }, slug: "boundaries", title: "Boundaries" })],
       viewer: { mustConfirmEmail: false, signedIn: false },
     })
     await renderCourses({
@@ -481,19 +497,25 @@ describe("lesson page while recording, and its materials", () => {
   })
 
   it("lists the materials, with downloads and links only for a lesson the viewer may open", async () => {
-    setLessonMaterials("boundaries", [
-      {
-        contentType: LESSON_ATTACHMENT_FILE_TYPES.pdf,
-        fileName: "slides.pdf",
-        href: "/media/downloads/a.b/attachment/slides.pdf",
-        id: "file",
-        kind: LESSON_ATTACHMENT_KIND.FILE,
-        sizeBytes: 2_500_000,
-        title: "Slides",
-      },
-      { href: "/docs/features/courses", id: "link", kind: LESSON_ATTACHMENT_KIND.LINK, title: "Course docs" },
-    ])
-    setLessonMaterials("billing", [{ href: undefined, id: "locked", kind: LESSON_ATTACHMENT_KIND.LINK, title: "Pricing sheet" }])
+    setLessonMaterials({
+      attachments: [
+        {
+          contentType: LESSON_ATTACHMENT_FILE_TYPES.pdf,
+          fileName: "slides.pdf",
+          href: "/media/downloads/a.b/attachment/slides.pdf",
+          id: "file",
+          kind: LESSON_ATTACHMENT_KIND.FILE,
+          sizeBytes: 2_500_000,
+          title: "Slides",
+        },
+        { href: "/docs/features/courses", id: "link", kind: LESSON_ATTACHMENT_KIND.LINK, title: "Course docs" },
+      ],
+      slug: "boundaries",
+    })
+    setLessonMaterials({
+      attachments: [{ href: undefined, id: "locked", kind: LESSON_ATTACHMENT_KIND.LINK, title: "Pricing sheet" }],
+      slug: "billing",
+    })
     await renderCourses({ path: "/courses/the-walkthrough/boundaries" })
 
     const list = within(screen.getByRole("region", { name: messages.lesson.materials.title }))

@@ -43,19 +43,27 @@ const receiptOf = (acknowledged: boolean): Withdrawal["receipt"] => ({ ...STATEM
 
 const renderForm = (props: { defaultValues?: WithdrawalStatementFields; onSubmitted?: () => Promise<undefined> } = {}) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
-  renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <WithdrawalForm {...props} />
-    </IntlProvider>,
-    { queryClient },
-  )
+  renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <WithdrawalForm {...props} />
+      </IntlProvider>
+    ),
+  })
 
   return userEvent.setup({ delay: null })
 }
 
 const field = (label: string): HTMLElement => screen.getByRole("textbox", { name: label })
 
-const fill = async (user: ReturnType<typeof userEvent.setup>, values: typeof STATEMENT): Promise<void> => {
+const fill = async ({
+  user,
+  values,
+}: {
+  readonly user: ReturnType<typeof userEvent.setup>
+  readonly values: typeof STATEMENT
+}): Promise<void> => {
   for (const [label, value] of [
     [form.name, values.name],
     [form.email, values.email],
@@ -90,7 +98,7 @@ describe("withdrawal form", () => {
 
   it("sends the statement in the page's language and shows the receipt with its content, time and acknowledgement", async () => {
     const user = renderForm()
-    await fill(user, STATEMENT)
+    await fill({ user, values: STATEMENT })
     await user.click(confirm())
 
     expect(await screen.findByRole("heading", { level: 3, name: receipt.title })).toHaveFocus()
@@ -153,7 +161,9 @@ describe("withdrawal form", () => {
     await user.click(confirm())
 
     expect(
-      await screen.findByText(matchableText(validationMessages.referenceMaxLength, { max: WITHDRAWAL_REFERENCE_MAX_LENGTH })),
+      await screen.findByText(
+        matchableText({ message: validationMessages.referenceMaxLength, values: { max: WITHDRAWAL_REFERENCE_MAX_LENGTH } }),
+      ),
     ).toBeInTheDocument()
   })
 

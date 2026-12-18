@@ -22,7 +22,13 @@ export const packageOf = (purl: string): string => {
   return coordinates.slice(0, coordinates.lastIndexOf(VERSION_SEPARATOR))
 }
 
-export const missingDependencies = (sbom: unknown, dependencies: readonly string[]): string[] => {
+export const missingDependencies = ({
+  dependencies,
+  sbom,
+}: {
+  readonly dependencies: readonly string[]
+  readonly sbom: unknown
+}): string[] => {
   const listed = new Set(sbomSchema.parse(sbom).components.map(({ purl }) => packageOf(purl)))
 
   return dependencies.filter((name) => !listed.has(name))
@@ -32,7 +38,7 @@ if (import.meta.main) {
   const [file = SBOM_FILE] = scriptArguments()
   const sbom: unknown = JSON.parse(readFileSync(file, "utf8"))
   const dependencies = Object.keys(readManifest(process.cwd()).dependencies)
-  const missing = missingDependencies(sbom, dependencies)
+  const missing = missingDependencies({ dependencies, sbom })
 
   if (missing.length > 0) {
     console.error(`${file} does not list the production dependencies ${missing.join(", ")}.`)

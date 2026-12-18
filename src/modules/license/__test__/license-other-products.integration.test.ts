@@ -52,7 +52,13 @@ const STARTER_KIT_CATALOGUE = {
 
 const EVERY_EVENT_ACKNOWLEDGED = [HTTP_STATUS.OK, HTTP_STATUS.OK, HTTP_STATUS.OK, HTTP_STATUS.OK, HTTP_STATUS.OK]
 
-const deliver = async (type: models.WebhookEventType, data: models.BenefitGrantWebhook | models.Order): Promise<number> => {
+const deliver = async ({
+  data,
+  type,
+}: {
+  readonly data: models.BenefitGrantWebhook | models.Order
+  readonly type: models.WebhookEventType
+}): Promise<number> => {
   const { body, headers } = signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type })
   const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
 
@@ -61,11 +67,11 @@ const deliver = async (type: models.WebhookEventType, data: models.BenefitGrantW
 
 const buyLicense = async () => {
   const buyer = await signUpAndVerify()
-  const checkout = await startCheckout(buyer, { tier: LICENSE_TIER.CORE })
-  const order = payPolarCheckout(checkout.id, CONSENT)
-  await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)
-  const grant = grantPolarLicenseKey(order)
-  await deliver(LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated, grant)
+  const checkout = await startCheckout({ buyer, tier: LICENSE_TIER.CORE })
+  const order = payPolarCheckout({ checkoutId: checkout.id, customFieldData: CONSENT })
+  await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
+  const grant = grantPolarLicenseKey({ order })
+  await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })
 
   return { buyer, grant }
 }
@@ -73,21 +79,21 @@ const buyLicense = async () => {
 const buyStarterKit = (buyer: Buyer): models.Order => createPolarOrder({ externalCustomerId: buyer.userId, productId: STARTER_KIT.id })
 
 const deliverEveryEventOf = async (paid: models.Order): Promise<number[]> => {
-  const grant = grantPolarLicenseKey(paid)
+  const grant = grantPolarLicenseKey({ order: paid })
 
   return [
-    await deliver(POLAR_WEBHOOK_EVENT.ORDER_CREATED, paid),
-    await deliver(POLAR_WEBHOOK_EVENT.ORDER_PAID, paid),
-    await deliver(LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated, grant),
-    await deliver(POLAR_WEBHOOK_EVENT.ORDER_REFUNDED, refundPolarOrder(paid.id, paid.net_amount)),
-    await deliver(LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked, revokePolarLicenseKey(grant)),
+    await deliver({ data: paid, type: POLAR_WEBHOOK_EVENT.ORDER_CREATED }),
+    await deliver({ data: paid, type: POLAR_WEBHOOK_EVENT.ORDER_PAID }),
+    await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated }),
+    await deliver({ data: refundPolarOrder({ amount: paid.net_amount, orderId: paid.id }), type: POLAR_WEBHOOK_EVENT.ORDER_REFUNDED }),
+    await deliver({ data: revokePolarLicenseKey(grant), type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantRevoked }),
   ]
 }
 
 const licencesOf = (buyer: Buyer) => db.select().from(license).where(eq(license.userId, buyer.userId))
 
-const copyOf = async (buyer: Buyer, orderId: string) => {
-  actAs(buyer)
+const copyOf = async ({ buyer, orderId }: { readonly buyer: Buyer; readonly orderId: string }) => {
+  actAs({ buyer })
   const { orders } = await executeQuery(currentOrdersQuery)
 
   return orders.find(({ id }) => id === orderId)
@@ -116,11 +122,11 @@ describe("orders for other Polar products", () => {
     expect(polarLicenseKeyOf(grant)).toStrictEqual(licenseKey)
     expect(getSentEmails()).toStrictEqual(emails)
     expect(consoleError).not.toHaveBeenCalled()
-    actAs(buyer)
+    actAs({ buyer })
     await expect(executeQuery(upgradePriceQuery({ tier: LICENSE_TIER.COMPLETE }))).resolves.toMatchObject({
       upgrade: { credit: LICENSE_TEST_PRICES[LICENSE_TIER.CORE] },
     })
-    expect(await copyOf(buyer, paid.id)).toMatchObject({ checkoutId: paid.checkout_id, status: POLAR_ORDER_STATUS.REFUNDED })
+    expect(await copyOf({ buyer, orderId: paid.id })).toMatchObject({ checkoutId: paid.checkout_id, status: POLAR_ORDER_STATUS.REFUNDED })
   })
 
   it("grants no licence to an account without one that buys another product", async () => {
@@ -134,6 +140,6 @@ describe("orders for other Polar products", () => {
     expect(await licencesOf(buyer)).toStrictEqual([])
     expect(getSentEmails()).toStrictEqual(emails)
     expect(consoleError).not.toHaveBeenCalled()
-    expect(await copyOf(buyer, paid.id)).toMatchObject({ checkoutId: paid.checkout_id, status: POLAR_ORDER_STATUS.REFUNDED })
+    expect(await copyOf({ buyer, orderId: paid.id })).toMatchObject({ checkoutId: paid.checkout_id, status: POLAR_ORDER_STATUS.REFUNDED })
   })
 })

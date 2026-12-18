@@ -73,10 +73,10 @@ export const getCourseShowcase = createServerFn({ method: "GET" })
           access,
           durationMs,
           format,
-          locked: !hasLessonAccess(access, viewer),
+          locked: !hasLessonAccess({ access, viewer }),
           recording: isBeingRecorded({ durationMs, format }),
           slug,
-          title: localize(title, locale),
+          title: localize({ locale, text: title }),
         })),
         level: entry.level,
         previewCount: own.filter(
@@ -84,7 +84,7 @@ export const getCourseShowcase = createServerFn({ method: "GET" })
         ).length,
         recordedCount: own.filter(({ durationMs, format }) => !isBeingRecorded({ durationMs, format })).length,
         slug: entry.slug,
-        title: localize(entry.title, locale),
+        title: localize({ locale, text: entry.title }),
       }
     })
   })

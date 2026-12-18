@@ -23,7 +23,7 @@ const loadEveryImage = async (page: Page): Promise<void> => {
   })
 }
 
-export const openForScreenshots = async (page: Page, { locale, path, viewport }: Visit): Promise<void> => {
+export const openForScreenshots = async ({ page, visit: { locale, path, viewport } }: { readonly page: Page; readonly visit: Visit }): Promise<void> => {
   const app = new BasePage(page)
   await page.setViewportSize(viewport)
   await page.goto(localizePathname({ locale, pathname: path }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -86,9 +86,9 @@ const countedPatterns = (locale: VisualLocale): string[] =>
     .map((message) => messagePattern(message))
     .filter((pattern) => pattern !== BARE_NUMBER)
 
-export const sectionWith = (page: Page, content: Locator): Locator => page.locator("section").filter({ has: content })
+export const sectionWith = ({ content, page }: { readonly content: Locator; readonly page: Page }): Locator => page.locator("section").filter({ has: content })
 
-export const fixCounts = async (page: Page, locale: VisualLocale, elements: readonly Locator[] = []): Promise<void> => {
+export const fixCounts = async ({ elements = [], locale, page }: { readonly elements?: readonly Locator[]; readonly locale: VisualLocale; readonly page: Page }): Promise<void> => {
   await page.waitForLoadState("networkidle")
   await page.evaluate(
     ({ patterns, placeholder }) => {
@@ -122,7 +122,7 @@ const placeOnWholePixel = async (region: Locator): Promise<number> =>
     return pageTop()
   })
 
-export const expectRegion = async (page: Page, region: Locator, name: string, mask: readonly Locator[] = []): Promise<void> => {
+export const expectRegion = async ({ mask = [], name, page, region }: { readonly mask?: readonly Locator[]; readonly name: string; readonly page: Page; readonly region: Locator }): Promise<void> => {
   const top = await placeOnWholePixel(region)
   if (!Number.isInteger(top)) {
     throw new Error(`${name} starts at ${String(top)} px, and its margin cannot move it onto a whole pixel`)
@@ -134,6 +134,6 @@ export const expectRegion = async (page: Page, region: Locator, name: string, ma
   await expect.soft(page).toHaveScreenshot(name, { clip, fullPage: true, mask: [...mask] })
 }
 
-export const expectScreen = async (page: Page, name: string, stylePath: readonly string[] = []): Promise<void> => {
+export const expectScreen = async ({ name, page, stylePath = [] }: { readonly name: string; readonly page: Page; readonly stylePath?: readonly string[] }): Promise<void> => {
   await expect.soft(page).toHaveScreenshot(name, { stylePath: [...stylePath] })
 }

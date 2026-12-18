@@ -39,7 +39,7 @@ Better Auth зберігає користувачів, облікові запи
 Гарди сторінок захищають лише навігацію, тому кожна захищена серверна функція повторно перевіряє викликача за допомогою middleware з `auth.middleware.ts`:
 
 - `authorized(permission?)` вимагає сесію, за потреби перевіряє дозвіл і додає сесію до контексту як `context.auth`. Операції з власними даними викликача використовують `context.auth.user.id`, а не ідентифікатор користувача із вхідних даних.
-- `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` (ліміт запитів — <RepositoryFact name="sensitiveRateLimit" /> у вікні тривалістю <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) або `RATE_LIMITS.TOKEN` (<RepositoryFact name="tokenRateLimit" /> у вікні тривалістю <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) обмежує публічну операцію для кожної клієнтської IP-адреси з `cf-connecting-ip`.
+- `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` (ліміт запитів — <RepositoryFact name="sensitiveRateLimit" /> у вікні тривалістю <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) або `RATE_LIMITS.TOKEN` (<RepositoryFact name="tokenRateLimit" /> у вікні тривалістю <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) обмежує публічну операцію для кожної клієнтської IP-адреси з `cf-connecting-ip`.
 - `withAuthErrors`, який обидва виконують першим, перетворює помилку API Better Auth на `AUTH_API_ERROR` з її ключем помилки й виконує `withRequest` (`src/lib/with-request.ts`), що перетворює помилки Zod на `VALIDATION`, а неочікувані помилки записує в лог і повертає як `INTERNAL_ERROR`. Якщо працює лише `withRequest`, помилка API Better Auth записується в лог і повертається як `INTERNAL_ERROR`.
 
 ## Ролі та дозволи

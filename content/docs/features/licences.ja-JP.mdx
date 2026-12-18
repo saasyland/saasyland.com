@@ -234,7 +234,7 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 
 ### 送信
 
-`submitWithdrawal`（`src/modules/withdrawal/use-cases/submit-withdrawal.ts`）は `withRateLimit("submit-withdrawal", RATE_LIMITS.SENSITIVE)` を実行し（クライアントごとに 1 分あたり <RepositoryFact name="sensitiveRateLimit" /> 件の意思表示まで）、セッションがあれば読み取ります。`matchContract`（`src/modules/withdrawal/withdrawal.contracts.ts`）は、現在の注文が入力された番号を持つ有効なライセンスを探します。番号は Polar の注文 ID でも請求書番号でもよく、大文字と小文字は区別しません。ログイン中のアカウントがそのライセンスを所有している場合、または入力されたメールアドレスがそのアカウントのものである場合、意思表示はそのライセンスに属します。続いて `recordWithdrawal`（`record-withdrawal.ts`、サーバー専用）が次の処理を行います。
+`submitWithdrawal`（`src/modules/withdrawal/use-cases/submit-withdrawal.ts`）は `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "submit-withdrawal" })` を実行し（クライアントごとに 1 分あたり <RepositoryFact name="sensitiveRateLimit" /> 件の意思表示まで）、セッションがあれば読み取ります。`matchContract`（`src/modules/withdrawal/withdrawal.contracts.ts`）は、現在の注文が入力された番号を持つ有効なライセンスを探します。番号は Polar の注文 ID でも請求書番号でもよく、大文字と小文字は区別しません。ログイン中のアカウントがそのライセンスを所有している場合、または入力されたメールアドレスがそのアカウントのものである場合、意思表示はそのライセンスに属します。続いて `recordWithdrawal`（`record-withdrawal.ts`、サーバー専用）が次の処理を行います。
 
 1. 意思表示を、一致したライセンスのその時点の返金条件、または `unmatched` とともに `withdrawal` テーブルに保存します。
 2. `WithdrawalAcknowledgementEmail`（名前空間 `emails.withdrawal-acknowledgement-email`）を、入力されたアドレスにページの言語で送ります。内容は意思表示、氏名、注文番号、アドレス、送信日時で、送信はアドレスあたり 1 時間に <RepositoryFact name="recipientEmailsPerHour" /> 通までです。Resend が受け付けた日時を `acknowledged_at` に記録します。

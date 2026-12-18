@@ -91,24 +91,28 @@ const INTL_WITHOUT_TIME_ZONE = { onError: expectOnlyTheMissingTimeZone }
 
 const INTL_WITH_TIME_ZONE = { timeZone: I18N.DEFAULT_TIMEZONE }
 
-export const renderGrid = (
-  props: Partial<DataGridProps<Person>> = {},
-  {
-    queryClient = gridQueryClient(),
-    withoutTimeZone = false,
-  }: { readonly queryClient?: QueryClient; readonly withoutTimeZone?: boolean } = {},
-) =>
-  renderWithRouter(
-    <IntlProvider
-      formats={I18N.FORMATS}
-      locale="en-US"
-      messages={messages}
-      {...(withoutTimeZone ? INTL_WITHOUT_TIME_ZONE : INTL_WITH_TIME_ZONE)}
-    >
-      <DataGrid columns={PEOPLE_COLUMNS} data={PEOPLE} id={crypto.randomUUID()} label="People" {...props} />
-    </IntlProvider>,
-    { queryClient },
-  )
+export const renderGrid = ({
+  props = {},
+  queryClient = gridQueryClient(),
+  withoutTimeZone = false,
+}: {
+  readonly props?: Partial<DataGridProps<Person>>
+  readonly queryClient?: QueryClient
+  readonly withoutTimeZone?: boolean
+} = {}) =>
+  renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale="en-US"
+        messages={messages}
+        {...(withoutTimeZone ? INTL_WITHOUT_TIME_ZONE : INTL_WITH_TIME_ZONE)}
+      >
+        <DataGrid columns={PEOPLE_COLUMNS} data={PEOPLE} id={crypto.randomUUID()} label="People" {...props} />
+      </IntlProvider>
+    ),
+  })
 
 export const HEADER_ROWS = 1
 

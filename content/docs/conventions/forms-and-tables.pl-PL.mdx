@@ -30,7 +30,7 @@ return (
     method="post"
     noValidate
     onSubmit={(event) => {
-      void submitForm(event, form)
+      void submitForm({ event, form })
     }}
   >
 ```
@@ -38,7 +38,7 @@ return (
 - **Schemat formularza to schemat serwera.** Walidatorem jest ten sam `courseZodSchemas.createCourse`, którym parsuje dane funkcja serwerowa, lub jego `.pick(...)`, tak jak w `chapter-dialog.tsx` z `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Nigdy nie pisz drugiego schematu tylko dla formularza.
 - **Jeden walidator, `onChange`.** TanStack Form uruchamia go przy każdej zmianie i ponownie przy wysyłce. Nie dodawaj jego kopii w `onSubmit`: błąd z walidatora wysyłki znika dopiero wtedy, gdy zmieni się jego własne pole, więc błąd obejmujący kilka pól, taki jak `passwordsMustMatch`, pozostawał czerwony po poprawieniu drugiego pola.
 - **Waliduj pole, które odwiedzający opuszcza.** `listeners: { onBlur: validateOnBlur }` uruchamia ten sam walidator, gdy pole traci fokus, więc pole, przez które odwiedzający tylko przeszedł, dostaje swój błąd właśnie w tej chwili, a nie przy późniejszym naciśnięciu klawisza w innym polu.
-- **Wysyłaj przez `submitForm`.** `submitForm(event, form)` z `src/integrations/tanstack-form/form.submit.ts` zatrzymuje wbudowaną wysyłkę przeglądarki i wywołuje `form.handleSubmit()`. Gdy formularz jest nieprawidłowy, oznacza wszystkie pola jako opuszczone, więc wszystkie błędy pojawiają się naraz, i przenosi fokus na pierwszą kontrolkę z `aria-invalid="true"`. To krok ustawiania fokusu, który [przewodnik po zarządzaniu fokusem](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) TanStack Form umieszcza w `onSubmitInvalid`; `submitForm` wykonuje go zamiast tego po `handleSubmit()`, dla wszystkich formularzy naraz, bo przed przeniesieniem fokusu oznacza każde pole jako opuszczone i otwiera język, w którym jest pierwszy błąd, a to wie tylko komponent formularza.
+- **Wysyłaj przez `submitForm`.** `submitForm({ event, form })` z `src/integrations/tanstack-form/form.submit.ts` zatrzymuje wbudowaną wysyłkę przeglądarki i wywołuje `form.handleSubmit()`. Gdy formularz jest nieprawidłowy, oznacza wszystkie pola jako opuszczone, więc wszystkie błędy pojawiają się naraz, i przenosi fokus na pierwszą kontrolkę z `aria-invalid="true"`. To krok ustawiania fokusu, który [przewodnik po zarządzaniu fokusem](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) TanStack Form umieszcza w `onSubmitInvalid`; `submitForm` wykonuje go zamiast tego po `handleSubmit()`, dla wszystkich formularzy naraz, bo przed przeniesieniem fokusu oznacza każde pole jako opuszczone i otwiera język, w którym jest pierwszy błąd, a to wie tylko komponent formularza.
 - **`noValidate`.** Wbudowana walidacja przeglądarki jest wyłączona, więc każdy komunikat pochodzi ze schematu i jest przetłumaczony.
 - **`method="post"`.** Każdy `<form>` wysyła metodą POST, więc natywna wysyłka, zanim strona się zhydratuje, na przykład Enter w polu, nigdy nie wpisuje wpisanych danych do adresu, tak jak formularze w [przewodniku po TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) TanStack Start. Strona renderowana przy każdym żądaniu odpowiada na wysyłkę samą stroną, a Worker odpowiada na wysyłkę do strony wyrenderowanej wcześniej przez `303 See Other` do tej strony. `src/__test__/form-method.test.ts` zgłasza błąd dla formularza bez tego atrybutu.
 - **Wartości domyślne są typowane przez interfejs modułu**, jak w `NEW_COURSE: Course["createCourse"]`.
@@ -111,7 +111,7 @@ Gdy serwer odrzuca jedno pole, błąd należy pokazać pod tym polem, a nie w to
 ```tsx
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-    showFieldError(formApi, { controlId: "sign-up-password", field: "password", message: error.message })
+    showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
     return
   }
   toast.error(errorMessage(error))

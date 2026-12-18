@@ -50,7 +50,7 @@ export const NewsletterForm = (): JSX.Element => {
     <form
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="email">
@@ -114,11 +114,11 @@ export const NewsletterForm = (): JSX.Element => {
 
 ## Submission
 
-- The form's `onSubmit` calls `submitForm(event, form)` from `src/integrations/tanstack-form/form.submit.ts`. It prevents the browser's submission and calls `form.handleSubmit()`; when the form is invalid it marks every field as left, so all errors show, and moves focus to the first control with `aria-invalid="true"`.
+- The form's `onSubmit` calls `submitForm({ event, form })` from `src/integrations/tanstack-form/form.submit.ts`. It prevents the browser's submission and calls `form.handleSubmit()`; when the form is invalid it marks every field as left, so all errors show, and moves focus to the first control with `aria-invalid="true"`.
 - Submit through the use case's mutation options spread into `useMutation`. `SignInForm` is the exception: it calls the Better Auth client's `signIn.email` in its own `useMutation`, and the client's two-factor plugin handles `twoFactorRedirect`.
 - `<Button isPending={mutation.isPending} type="submit">` disables the button and announces the pending state while the request runs.
 - The submit button stays enabled while the form is incomplete; only `isPending` disables it. Pressing it with mistakes shows every error and focuses the first invalid field.
-- A server error that belongs to one field, such as `passwordCompromised` for a password found in a known data breach, goes under that field with `showFieldError(formApi, { controlId, field, message })` from `form.submit.ts` instead of a toast; it clears when the field changes.
+- A server error that belongs to one field, such as `passwordCompromised` for a password found in a known data breach, goes under that field with `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` from `form.submit.ts` instead of a toast; it clears when the field changes.
 - Reset the form or navigate in the mutation's `onSuccess`, and invalidate the module queries the mutation changes.
 
 More examples: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` and `two-factor-form.tsx` in `src/presentation/components/custom/auth/`.

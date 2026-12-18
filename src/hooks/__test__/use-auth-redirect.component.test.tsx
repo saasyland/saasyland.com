@@ -13,9 +13,9 @@ import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
-const renderAuthRedirect = (path: string, target?: string) => {
+const renderAuthRedirect = ({ path, target }: { readonly path: string; readonly target?: string }) => {
   vi.mocked(getRequest).mockReturnValue(new Request(new URL(path, "http://127.0.0.1:3000")))
-  const router = createTestRouter(path)
+  const router = createTestRouter({ path })
   const queryClient = new QueryClient()
   const wrapper = ({ children }: { children: ReactNode }) => (
     <TestProviders queryClient={queryClient} router={router}>
@@ -28,7 +28,7 @@ const renderAuthRedirect = (path: string, target?: string) => {
 
 describe("useAuthRedirect", () => {
   it("reads the redirect and links to auth pages that keep it, in the visitor's locale", () => {
-    const { result } = renderAuthRedirect("/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings")
+    const { result } = renderAuthRedirect({ path: "/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings" })
 
     expect(result.current.redirect).toBe("/pl-PL/app/settings")
     expect(result.current.hrefWithRedirect("/auth/callback")).toBe("/pl-PL/auth/callback?redirect=%2Fpl-PL%2Fapp%2Fsettings")
@@ -36,7 +36,10 @@ describe("useAuthRedirect", () => {
   })
 
   it("returns to the page it is given in place of the redirect in the address", () => {
-    const { result } = renderAuthRedirect("/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings", "/auth/invite?token=invitation")
+    const { result } = renderAuthRedirect({
+      path: "/pl-PL/auth/sign-in?redirect=%2Fpl-PL%2Fapp%2Fsettings",
+      target: "/auth/invite?token=invitation",
+    })
 
     expect(result.current.redirect).toBe("/auth/invite?token=invitation")
     expect(result.current.hrefWithRedirect("/auth/callback")).toBe("/pl-PL/auth/callback?redirect=%2Fauth%2Finvite%3Ftoken%3Dinvitation")
@@ -44,14 +47,14 @@ describe("useAuthRedirect", () => {
   })
 
   it("ignores a redirect that would leave the site", () => {
-    const { result } = renderAuthRedirect("/auth/sign-in?redirect=%2F%2Fevil.example")
+    const { result } = renderAuthRedirect({ path: "/auth/sign-in?redirect=%2F%2Fevil.example" })
 
     expect(result.current.redirect).toBeUndefined()
     expect(result.current.hrefWithRedirect("/auth/callback")).toBe("/auth/callback")
   })
 
   it("finishes sign-in by removing the previous account's data, keeping public data, and continuing through the guarded callback with the redirect", async () => {
-    const { queryClient, result, router } = renderAuthRedirect("/auth/sign-in?redirect=%2Fapp%2Fsettings")
+    const { queryClient, result, router } = renderAuthRedirect({ path: "/auth/sign-in?redirect=%2Fapp%2Fsettings" })
     const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
     const clearCache = vi.spyOn(router, "clearCache")
     const translations = messagesQueryOptions({ locale: "en-US", namespace: "common" })

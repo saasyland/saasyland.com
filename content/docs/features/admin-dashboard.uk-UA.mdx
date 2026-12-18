@@ -92,7 +92,7 @@ metaDescription: "Каркас /admin і панель керування: пок
 
 ### Періоди [#periods]
 
-`timeSeries(period, now)` ділить період на дні в UTC до сьогодні включно, а `previousTimeSeries(period, now)` дає таку саму кількість днів перед ними. Серверна функція читає годинник, читає рядки обох періодів одним запитом і повертає кожен день, тож браузер малює саме те, що порахував сервер. `bucketOf` у `src/integrations/drizzle-orm/drizzle.time-series.ts` групує рядки за допомогою `strftime` із SQLite в UTC, а `pointsOf` кладе кожну суму в її день і заповнює дні без рядків нулями. Сторінка аналітики зберігає власні діапазони, `TIME_RANGES`.
+`timeSeries({ now, range: period })` ділить період на дні в UTC до сьогодні включно, а `previousTimeSeries({ now, range: period })` дає таку саму кількість днів перед ними. Серверна функція читає годинник, читає рядки обох періодів одним запитом і повертає кожен день, тож браузер малює саме те, що порахував сервер. `bucketOf` у `src/integrations/drizzle-orm/drizzle.time-series.ts` групує рядки за допомогою `strftime` із SQLite в UTC, а `pointsOf` кладе кожну суму в її день і заповнює дні без рядків нулями. Сторінка аналітики зберігає власні діапазони, `TIME_RANGES`.
 
 `PeriodPicker` передає періоди з `PERIODS` до `RangePicker`. `RangePicker` підписує кожен період числом і одиницею з `TIME_RANGE_BUCKETS` (`src/modules/_core/constants/time-series.ts`) через повідомлення в множині з `components.custom.range-picker`; сторінка аналітики використовує той самий вибір, а готові діапазони дат таблиці даних — ті самі числа, тож жодна мова не вписує вручну кількість днів чи місяців.
 

@@ -9,7 +9,13 @@ metaTitle: "Performance: CSS, Schriften und Medien"
 Keine Seite braucht für ihren ersten Paint JavaScript: Öffentliche Seiten werden vorgerendert, und der Worker streamt das HTML der Seiten, die er pro Anfrage rendert. TanStack Start erzeugt einen `modulepreload`-Hinweis für jeden Chunk, den eine Seite brauchen könnte, auf der Landingpage mehr als hundert und auf `/courses` 200, und in einem simulierten Mobilfunknetz konkurrieren sie mit dem Stylesheet und den Schriften. Die Root-Route rendert ihren Head mit `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) statt mit `HeadContent` von TanStack Router: Die Komponente liest dieselben Tags mit `useTags` und gibt sie an `stripDependencyPreloads` weiter, das jeden Hinweis entfernt außer dem auf das eigene Entry-Skript der Seite, das Modul-Skript, das das Manifest von TanStack Start nennt, und diesem `fetchpriority="low"` gibt:
 
 ```ts title="src/lib/module-preloads.ts"
-export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+export const stripDependencyPreloads = ({
+  manifest,
+  tags,
+}: {
+  readonly manifest: Manifest | undefined
+  readonly tags: readonly RouterManagedTag[]
+}): RouterManagedTag[] => {
   const entryScripts = entryScriptsOf(manifest)
 
   return tags.flatMap((tag) => {

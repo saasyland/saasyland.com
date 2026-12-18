@@ -17,13 +17,13 @@ import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { sha256Hex } from "~/src/lib/hex"
 
 export const acceptInvitation = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("accept-invitation", RATE_LIMITS.TOKEN)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.TOKEN, kind: "accept-invitation" })])
   .validator((input: Invitation["acceptInvitation"]) => invitationZodSchemas.acceptInvitation.parse(input))
   .handler(async ({ context, data }) => {
     const open = await db
       .select({ id: invitation.id })
       .from(invitation)
-      .where(openInvitation(await sha256Hex(data.token), new Date()))
+      .where(openInvitation({ now: new Date(), tokenHash: await sha256Hex(data.token) }))
     if (open.length === 0) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }

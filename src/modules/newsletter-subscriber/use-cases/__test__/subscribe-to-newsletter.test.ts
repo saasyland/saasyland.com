@@ -59,7 +59,9 @@ describe("subscribe-to-newsletter", () => {
   it("stores the address as pending and asks the owner of it to confirm", async () => {
     expect.hasAssertions()
 
-    await expect(executeMutation(subscribeToNewsletterMutation, { email: SUBSCRIBER, locale: "pl-PL" })).resolves.toMatchObject({
+    await expect(
+      executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "pl-PL" } }),
+    ).resolves.toMatchObject({
       status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT,
     })
 
@@ -79,7 +81,7 @@ describe("subscribe-to-newsletter", () => {
   it("tells nobody but the address itself that it was entered", async () => {
     expect.hasAssertions()
 
-    await executeMutation(subscribeToNewsletterMutation, { email: SUBSCRIBER, locale: "en-US" })
+    await executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } })
 
     expect(getSentEmails().map(({ to }) => to)).toStrictEqual([[ADDRESS]])
   })
@@ -87,8 +89,8 @@ describe("subscribe-to-newsletter", () => {
   it("gives every attempt a fresh confirmation window", async () => {
     expect.hasAssertions()
 
-    await executeMutation(subscribeToNewsletterMutation, { email: SUBSCRIBER, locale: "en-US" })
-    await executeMutation(subscribeToNewsletterMutation, { email: SUBSCRIBER, locale: "en-US" })
+    await executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } })
+    await executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } })
 
     const keys = getSentEmails(ADDRESS).map(({ idempotencyKey }) => idempotencyKey)
 
@@ -102,7 +104,9 @@ describe("subscribe-to-newsletter", () => {
       .insert(newsletterSubscriber)
       .values({ email: ADDRESS, id: "existing", status: NEWSLETTER_STATUS.SUBSCRIBED, unsubscribeToken: "existing-token" })
 
-    await expect(executeMutation(subscribeToNewsletterMutation, { email: SUBSCRIBER, locale: "en-US" })).resolves.toMatchObject({
+    await expect(
+      executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } }),
+    ).resolves.toMatchObject({
       status: SUBSCRIPTION_RESULT.ALREADY_SUBSCRIBED,
     })
 
@@ -116,7 +120,9 @@ describe("subscribe-to-newsletter", () => {
       .insert(newsletterSubscriber)
       .values({ email: ADDRESS, id: "existing", status: NEWSLETTER_STATUS.UNSUBSCRIBED, unsubscribeToken: "existing-token" })
 
-    await expect(executeMutation(subscribeToNewsletterMutation, { email: SUBSCRIBER, locale: "en-US" })).resolves.toMatchObject({
+    await expect(
+      executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } }),
+    ).resolves.toMatchObject({
       status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT,
     })
 
@@ -129,17 +135,17 @@ describe("subscribe-to-newsletter", () => {
       Response.json({ message: "failed", name: "application_error", statusCode: 500 }, { status: 500 }),
     )
 
-    await expect(executeMutation(subscribeToNewsletterMutation, { email: ADDRESS, locale: "en-US" })).rejects.toThrow(
-      ERROR_CODES.INTERNAL_ERROR,
-    )
+    await expect(
+      executeMutation({ options: subscribeToNewsletterMutation, variables: { email: ADDRESS, locale: "en-US" } }),
+    ).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
   })
 
   it("rejects an address that is not an email and sends nothing", async () => {
     expect.hasAssertions()
 
-    await expect(executeMutation(subscribeToNewsletterMutation, { email: "not-an-email", locale: "en-US" })).rejects.toThrow(
-      ERROR_CODES.VALIDATION,
-    )
+    await expect(
+      executeMutation({ options: subscribeToNewsletterMutation, variables: { email: "not-an-email", locale: "en-US" } }),
+    ).rejects.toThrow(ERROR_CODES.VALIDATION)
     expect(getSentEmails()).toStrictEqual([])
   })
 
@@ -163,7 +169,7 @@ describe("subscribe-to-newsletter", () => {
       }),
     )
 
-    await executeMutation(subscribeToNewsletterMutation, { email: SUBSCRIBER, locale: "pl-PL" })
+    await executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "pl-PL" } })
 
     const row = await readSubscriber()
     const html = getSentEmails(ADDRESS)[0]?.html
@@ -175,9 +181,9 @@ describe("subscribe-to-newsletter", () => {
   it("rejects an untrusted deployment before storing a subscriber or sending email", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request(`${APP_URL}.attacker.example/_serverFn/subscribe`))
 
-    await expect(executeMutation(subscribeToNewsletterMutation, { email: SUBSCRIBER, locale: "en-US" })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
-    )
+    await expect(
+      executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } }),
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     expect(await readSubscriber()).toBeUndefined()
     expect(getSentEmails()).toStrictEqual([])
   })
@@ -191,7 +197,7 @@ describe("subscribe-to-newsletter recipient limit", () => {
 
     for (const client of ["203.0.113.1", "203.0.113.2", "203.0.113.3", "203.0.113.4"]) {
       vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { [IP_ADDRESS_HEADER]: client } }))
-      results.push(await executeMutation(subscribeToNewsletterMutation, { email: SUBSCRIBER, locale: "en-US" }))
+      results.push(await executeMutation({ options: subscribeToNewsletterMutation, variables: { email: SUBSCRIBER, locale: "en-US" } }))
     }
 
     expect(getSentEmails(ADDRESS)).toHaveLength(3)

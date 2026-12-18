@@ -153,14 +153,14 @@ describe("limits counted in one batch", () => {
 
   it("removes one bounded batch of expired counters per request, whatever the number of limits", async () => {
     vi.useFakeTimers({ now: WINDOW_START })
-    await insertEach(
-      rateLimit,
-      Array.from({ length: EXPIRED_COUNTERS_PER_CLEANUP + LEFT_FOR_THE_NEXT_REQUEST }, (_, index) => ({
+    await insertEach({
+      rows: Array.from({ length: EXPIRED_COUNTERS_PER_CLEANUP + LEFT_FOR_THE_NEXT_REQUEST }, (_, index) => ({
         attempts: 1,
         expiresAt: new Date(WINDOW_START.getTime() - PART_OF_A_SECOND_MS),
         key: `expired:${String(index)}`,
       })),
-    )
+      table: rateLimit,
+    })
 
     await countAll([first, second, machine])
 

@@ -67,7 +67,7 @@ describe("createAppJwt", () => {
     const now = Date.UTC(2026, 11, 5, 12)
     const issuedAt = now / 1000 - GITHUB_JWT.BACKDATE_SECONDS
 
-    const jwt = await createAppJwt(credentials(), now)
+    const jwt = await createAppJwt({ gitHubAppCredentials: credentials(), now })
 
     expect(decodedPayload(jwt)).toStrictEqual({
       exp: issuedAt + GITHUB_JWT.LIFETIME_SECONDS,
@@ -103,7 +103,7 @@ describe("the GitHub client", () => {
   it("fails a request that GitHub refuses with its status", async () => {
     await env.CACHE.put(GITHUB_TOKEN_CACHE_KEY, JSON.stringify({ expiresAt: Date.now() + 3_600_000, token: "ghs_revoked" }))
 
-    await expect(readRepositoryFile(credentials(), { path: "README.md", ref: GITHUB_MAIN_BRANCH })).rejects.toMatchObject({
+    await expect(readRepositoryFile({ credentials: credentials(), path: "README.md", ref: GITHUB_MAIN_BRANCH })).rejects.toMatchObject({
       name: "GitHubRequestError",
       status: HTTP_STATUS.UNAUTHORIZED,
     })
@@ -111,7 +111,7 @@ describe("the GitHub client", () => {
   })
 
   it("fails a commit on a parent that GitHub does not have", async () => {
-    await expect(commitFiles(credentials(), { files: [], message: "nothing", parent: "f".repeat(40) })).rejects.toBeInstanceOf(
+    await expect(commitFiles({ credentials: credentials(), files: [], message: "nothing", parent: "f".repeat(40) })).rejects.toBeInstanceOf(
       GitHubRequestError,
     )
   })

@@ -12,7 +12,7 @@ import { routeTree } from "~/src/routeTree.gen"
 
 const PUBLIC_REQUEST_RENDERED_ROUTES = [ROUTES.API.INDEX, ROUTES.COURSES]
 
-const ROUTE_PATHS = Object.keys(createTestRouter(ROUTES.HOME, routeTree).routesByPath)
+const ROUTE_PATHS = Object.keys(createTestRouter({ path: ROUTES.HOME, routeTree }).routesByPath)
 
 const isIndexable = (path: string): boolean => documentRobots({ mode: ENVIRONMENT.PRODUCTION, pathnames: [path] }) === ROBOTS.FULL_PREVIEWS
 

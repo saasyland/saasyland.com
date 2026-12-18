@@ -52,7 +52,7 @@ const GITHUB_TEST_STAR_COUNT = zod
   .default(GITHUB_DEFAULT_TEST_STAR_COUNT)
   .parse(import.meta.env.VITE_GITHUB_TEST_STAR_COUNT)
 
-const refuse = (request: Request, status: number) => ({
+const refuse = ({ request, status }: { readonly request: Request; readonly status: number }) => ({
   reason: `The test double does not serve ${request.method} ${request.url}`,
   response: new Response(null, { status }),
 })
@@ -63,7 +63,7 @@ export const githubLogin = {
 
   respond: async (request: Request) => {
     if (request.method !== "POST" || new URL(request.url).pathname !== GITHUB_TOKEN_PATH) {
-      return refuse(request, HTTP_STATUS.NOT_FOUND)
+      return refuse({ request, status: HTTP_STATUS.NOT_FOUND })
     }
 
     const body = new URLSearchParams(await request.text())
@@ -92,7 +92,7 @@ export const githubApi = {
 
     const identity = githubTestIdentity(request.headers.get("authorization")?.replace(BEARER_PREFIX, "") ?? "")
     if (request.method !== "GET" || identity === undefined) {
-      return refuse(request, HTTP_STATUS.UNAUTHORIZED)
+      return refuse({ request, status: HTTP_STATUS.UNAUTHORIZED })
     }
 
     const { pathname } = new URL(request.url)
@@ -110,7 +110,7 @@ export const githubApi = {
       return Response.json([{ email: identity.email, primary: true, verified: identity.verified, visibility: "public" }])
     }
 
-    return refuse(request, HTTP_STATUS.NOT_FOUND)
+    return refuse({ request, status: HTTP_STATUS.NOT_FOUND })
   },
 } satisfies ProviderDouble
 
@@ -155,7 +155,7 @@ const googleIdToken = ({ email, name, sub }: GoogleGrant): string => {
 const isGoogleClient = (body: URLSearchParams): boolean =>
   body.get("client_id") === env.AUTH_GOOGLE_CLIENT_ID && body.get("client_secret") === env.AUTH_GOOGLE_CLIENT_SECRET
 
-const answersGrant = async (body: URLSearchParams, grant: GoogleGrant): Promise<boolean> =>
+const answersGrant = async ({ body, grant }: { readonly body: URLSearchParams; readonly grant: GoogleGrant }): Promise<boolean> =>
   body.get("grant_type") === GOOGLE_GRANT_TYPE &&
   URL.parse(body.get("redirect_uri") ?? "")?.pathname === GOOGLE_CALLBACK_PATH &&
   (await codeChallengeOf(body.get("code_verifier") ?? "")) === grant.codeChallenge
@@ -166,7 +166,7 @@ export const googleOAuth = {
 
   respond: async (request: Request) => {
     if (request.method !== "POST" || new URL(request.url).pathname !== GOOGLE_TOKEN_PATH) {
-      return refuse(request, HTTP_STATUS.NOT_FOUND)
+      return refuse({ request, status: HTTP_STATUS.NOT_FOUND })
     }
 
     const body = new URLSearchParams(await request.text())
@@ -178,7 +178,7 @@ export const googleOAuth = {
     }
 
     const grant = googleTestGrant(body.get("code") ?? "")
-    if (grant === undefined || !(await answersGrant(body, grant))) {
+    if (grant === undefined || !(await answersGrant({ body, grant }))) {
       return {
         reason: "The code, its PKCE verifier or the redirect_uri does not match the authorization",
         response: Response.json({ error: "invalid_grant" }, { status: HTTP_STATUS.BAD_REQUEST }),

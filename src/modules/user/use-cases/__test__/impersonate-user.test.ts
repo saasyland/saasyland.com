@@ -51,7 +51,9 @@ describe("impersonate-user", () => {
     }
     impersonateUserMock.mockResolvedValue(impersonationResult)
 
-    await expect(executeMutation(impersonateUserMutation, { userId: TARGET_USER_ID })).resolves.toMatchObject(impersonationResult)
+    await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: TARGET_USER_ID } })).resolves.toMatchObject(
+      impersonationResult,
+    )
     expect(impersonateUserMock).toHaveBeenCalledWith({
       body: { userId: TARGET_USER_ID },
       headers: HEADERS,
@@ -64,6 +66,8 @@ describe("impersonate-user", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_USER_ID }))
 
-    await expect(executeMutation(impersonateUserMutation, { userId: TARGET_USER_ID })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: TARGET_USER_ID } })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
   })
 })

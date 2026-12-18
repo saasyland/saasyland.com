@@ -35,7 +35,7 @@ beforeEach(() => {
 
 describe("the staff two-factor step", () => {
   it("lists what setup needs and opens the two-factor dialog from its button", async () => {
-    const { user } = renderSettings(<StaffTwoFactorSetup />, { session: settingsSession({ role: ROLE_CODES.EDITOR }) })
+    const { user } = renderSettings({ session: settingsSession({ role: ROLE_CODES.EDITOR }), ui: <StaffTwoFactorSetup /> })
 
     expect(screen.getByRole("heading", { level: 2, name: messages.needs.title })).toBeVisible()
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toEqual(
@@ -50,7 +50,7 @@ describe("the staff two-factor step", () => {
   })
 
   it("closes the two-factor dialog when it asks to", async () => {
-    const { user } = renderSettings(<StaffTwoFactorSetup />, { session: settingsSession({ role: ROLE_CODES.ADMIN }) })
+    const { user } = renderSettings({ session: settingsSession({ role: ROLE_CODES.ADMIN }), ui: <StaffTwoFactorSetup /> })
     await user.click(screen.getByRole("button", { name: messages.start }))
 
     act(() => {
@@ -61,7 +61,7 @@ describe("the staff two-factor step", () => {
   })
 
   it("asks an account without a password to set one in its security settings first", () => {
-    renderSettings(<StaffTwoFactorSetup />, { accounts: [GITHUB_ACCOUNT], session: settingsSession({ role: ROLE_CODES.EDITOR }) })
+    renderSettings({ accounts: [GITHUB_ACCOUNT], session: settingsSession({ role: ROLE_CODES.EDITOR }), ui: <StaffTwoFactorSetup /> })
 
     expect(screen.getByRole("note")).toHaveTextContent(messages.needsPassword)
     expect(screen.queryByRole("button", { name: messages.start })).not.toBeInTheDocument()

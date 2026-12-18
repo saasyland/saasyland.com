@@ -50,7 +50,7 @@ export const NewsletterForm = (): JSX.Element => {
     <form
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="email">
@@ -114,11 +114,11 @@ export const NewsletterForm = (): JSX.Element => {
 
 ## Надсилання
 
-- `onSubmit` форми викликає `submitForm(event, form)` з `src/integrations/tanstack-form/form.submit.ts`. Він запобігає надсиланню браузером і викликає `form.handleSubmit()`; якщо форма некоректна, він позначає кожне поле як залишене, тож з'являються всі помилки, і переводить фокус на перший елемент керування з `aria-invalid="true"`.
+- `onSubmit` форми викликає `submitForm({ event, form })` з `src/integrations/tanstack-form/form.submit.ts`. Він запобігає надсиланню браузером і викликає `form.handleSubmit()`; якщо форма некоректна, він позначає кожне поле як залишене, тож з'являються всі помилки, і переводить фокус на перший елемент керування з `aria-invalid="true"`.
 - Надсилайте форму через параметри мутації сценарію використання, розгорнуті в `useMutation`. Виняток — `SignInForm`: вона викликає `signIn.email` клієнта Better Auth у власному `useMutation`, а двофакторний плагін клієнта обробляє `twoFactorRedirect`.
 - `<Button isPending={mutation.isPending} type="submit">` блокує кнопку й повідомляє про стан очікування, поки триває запит.
 - Кнопка надсилання залишається активною, поки форму не заповнено; вимикає її лише `isPending`. Натискання на неї з помилками показує всі помилки й переводить фокус на перше некоректне поле.
-- Помилка сервера, що стосується одного поля, як-от `passwordCompromised` для пароля, знайденого у відомому витоку даних, показується під цим полем через `showFieldError(formApi, { controlId, field, message })` з `form.submit.ts`, а не сповіщенням; вона зникає, коли поле змінюється.
+- Помилка сервера, що стосується одного поля, як-от `passwordCompromised` для пароля, знайденого у відомому витоку даних, показується під цим полем через `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` з `form.submit.ts`, а не сповіщенням; вона зникає, коли поле змінюється.
 - Скидайте форму або переходьте на іншу сторінку в `onSuccess` мутації та інвалідуйте запити модуля, які змінює мутація.
 
 Більше прикладів: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` і `two-factor-form.tsx` у `src/presentation/components/custom/auth/`.

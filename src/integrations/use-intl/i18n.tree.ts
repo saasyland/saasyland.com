@@ -10,13 +10,19 @@ export const toNamespace = (path: string): string => path.replaceAll(/^.*\/|\.js
 
 const isMessageTree = (value: AbstractIntlMessages | string | undefined): value is MessageTree => typeof value === "object"
 
-const mergeMessages = (existing: AbstractIntlMessages, messages: AbstractIntlMessages): AbstractIntlMessages => {
+const mergeMessages = ({
+  existing,
+  messages,
+}: {
+  readonly existing: AbstractIntlMessages
+  readonly messages: AbstractIntlMessages
+}): AbstractIntlMessages => {
   const merged: AbstractIntlMessages = { ...existing }
 
   for (const [key, value] of Object.entries(messages)) {
     const current = merged[key]
 
-    merged[key] = isMessageTree(current) && isMessageTree(value) ? mergeMessages(current, value) : value
+    merged[key] = isMessageTree(current) && isMessageTree(value) ? mergeMessages({ existing: current, messages: value }) : value
   }
 
   return merged
@@ -46,10 +52,16 @@ const insertNamespace = ({
   }
 
   const existing = node[leaf]
-  node[leaf] = isMessageTree(existing) ? mergeMessages(existing, messages) : messages
+  node[leaf] = isMessageTree(existing) ? mergeMessages({ existing, messages }) : messages
 }
 
-export const overlayMessages = (base: AbstractIntlMessages, entries: readonly NamespaceEntry[]): AbstractIntlMessages => {
+export const overlayMessages = ({
+  base,
+  entries,
+}: {
+  readonly base: AbstractIntlMessages
+  readonly entries: readonly NamespaceEntry[]
+}): AbstractIntlMessages => {
   const tree = { ...base }
 
   for (const [namespace, messages] of entries) {
@@ -59,4 +71,4 @@ export const overlayMessages = (base: AbstractIntlMessages, entries: readonly Na
   return tree
 }
 
-export const buildMessageTree = (entries: readonly NamespaceEntry[]): AbstractIntlMessages => overlayMessages({}, entries)
+export const buildMessageTree = (entries: readonly NamespaceEntry[]): AbstractIntlMessages => overlayMessages({ base: {}, entries })

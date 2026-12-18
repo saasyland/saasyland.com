@@ -30,7 +30,13 @@ type RecordedViewer = Extract<Viewer, { readonly userId: string }> & { readonly 
 export const recordsOpening = (lesson: Pick<Lesson["select"], "access">, viewer: Viewer): viewer is RecordedViewer =>
   lesson.access === LESSON_ACCESS.PAID && viewer.entitled
 
-export const recordPaidLessonOpened = async (lesson: Pick<Lesson["select"], "access" | "id">, viewer: Viewer): Promise<void> => {
+export const recordPaidLessonOpened = async ({
+  lesson,
+  viewer,
+}: {
+  readonly lesson: Pick<Lesson["select"], "access" | "id">
+  readonly viewer: Viewer
+}): Promise<void> => {
   if (!recordsOpening(lesson, viewer)) {
     return
   }

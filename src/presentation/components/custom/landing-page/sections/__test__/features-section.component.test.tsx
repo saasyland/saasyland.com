@@ -52,13 +52,15 @@ afterEach(() => {
 
 describe("the landing page's features section", () => {
   it("shows each group with its highlighted features, marks each with where you get it, explains the marks and links the full catalogue", () => {
-    const { container } = renderWithRouter(
-      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
-        <MotionProvider>
-          <FeaturesSection />
-        </MotionProvider>
-      </IntlProvider>,
-    )
+    const { container } = renderWithRouter({
+      ui: (
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+          <MotionProvider>
+            <FeaturesSection />
+          </MotionProvider>
+        </IntlProvider>
+      ),
+    })
 
     expect(container.querySelector(`#${MARKETING_SECTION_IDS.FEATURES}`)).toBeInTheDocument()
     expect(screen.getByRole("heading", { level: 2, name: section.title })).toBeVisible()
@@ -83,13 +85,15 @@ describe("the landing page's features section", () => {
   })
 
   it("links each group's card to that group's section of the features page", () => {
-    renderWithRouter(
-      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
-        <MotionProvider>
-          <FeaturesSection />
-        </MotionProvider>
-      </IntlProvider>,
-    )
+    renderWithRouter({
+      ui: (
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+          <MotionProvider>
+            <FeaturesSection />
+          </MotionProvider>
+        </IntlProvider>
+      ),
+    })
 
     for (const { id } of FEATURE_CATALOGUE) {
       const title = t(`feature-catalogue.groups.${id}.title`)

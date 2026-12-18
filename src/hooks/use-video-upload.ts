@@ -49,7 +49,7 @@ const warnBeforeLeaving = (event: BeforeUnloadEvent): void => {
 
 const isUploading = (): boolean => [...uploads.values()].some(({ phase }) => phase === LOCAL_UPLOAD_PHASE.UPLOADING)
 
-const publish = (lessonId: string, upload: LocalVideoUpload | undefined): void => {
+const publish = ({ lessonId, upload }: { readonly lessonId: string; readonly upload: LocalVideoUpload | undefined }): void => {
   if (upload === undefined) {
     uploads.delete(lessonId)
   } else {
@@ -74,23 +74,42 @@ const subscribe = (listener: () => void): (() => void) => {
   }
 }
 
-const run = <TData, TVariables>(queryClient: QueryClient, options: MutationOptions<TData, Error, TVariables>, variables: TVariables) =>
-  new MutationObserver(queryClient, options).mutate(variables)
+const run = <TData, TVariables>({
+  options,
+  queryClient,
+  variables,
+}: {
+  readonly options: MutationOptions<TData, Error, TVariables>
+  readonly queryClient: QueryClient
+  readonly variables: TVariables
+}) => new MutationObserver(queryClient, options).mutate(variables)
 
-const sendPart = async (plan: PartPlan, partNumber: number, attempt = PART_NUMBER_BASE): Promise<void> => {
+const sendPart = async ({
+  attempt = PART_NUMBER_BASE,
+  partNumber,
+  plan,
+}: {
+  readonly attempt?: number
+  readonly partNumber: number
+  readonly plan: PartPlan
+}): Promise<void> => {
   plan.signal.throwIfAborted()
   const start = (partNumber - PART_NUMBER_BASE) * plan.partBytes
   const part = plan.file.slice(start, start + uploadPartLength({ partBytes: plan.partBytes, partNumber, sizeBytes: plan.file.size }))
 
   try {
-    await run(plan.queryClient, uploadVideoPartMutation, partFormData({ part, partNumber, uploadId: plan.uploadId }))
+    await run({
+      options: uploadVideoPartMutation,
+      queryClient: plan.queryClient,
+      variables: partFormData({ part, partNumber, uploadId: plan.uploadId }),
+    })
   } catch (error) {
     if (attempt >= VIDEO_UPLOAD_PART_ATTEMPTS) {
       throw error
     }
 
     await wait(VIDEO_UPLOAD_RETRY_DELAY_MS * attempt)
-    await sendPart(plan, partNumber, attempt + 1)
+    await sendPart({ attempt: attempt + 1, partNumber, plan })
   }
 }
 
@@ -100,12 +119,12 @@ const sendParts = async (plan: PartPlan & { readonly lessonId: string; readonly 
     return
   }
 
-  await sendPart(plan, partNumber)
+  await sendPart({ partNumber, plan })
 
   const current = uploads.get(plan.lessonId)
   if (current !== undefined) {
     const length = uploadPartLength({ partBytes: plan.partBytes, partNumber, sizeBytes: plan.file.size })
-    publish(plan.lessonId, { ...current, uploadedBytes: current.uploadedBytes + length })
+    publish({ lessonId: plan.lessonId, upload: { ...current, uploadedBytes: current.uploadedBytes + length } })
   }
 
   await sendParts(plan)
@@ -122,11 +141,15 @@ const transfer = async ({
   lessonId: string
   queryClient: QueryClient
 }) => {
-  const started = await run(queryClient, startVideoUploadMutation, {
-    fileName: file.name,
-    lastModified: file.lastModified,
-    lessonId,
-    sizeBytes: file.size,
+  const started = await run({
+    options: startVideoUploadMutation,
+    queryClient,
+    variables: {
+      fileName: file.name,
+      lastModified: file.lastModified,
+      lessonId,
+      sizeBytes: file.size,
+    },
   })
   const plan = { file, partBytes: started.partBytes, queryClient, signal: controller.signal, uploadId: started.uploadId }
   const done = new Set<number>(started.parts)
@@ -139,7 +162,7 @@ const transfer = async ({
     0,
   )
 
-  publish(lessonId, { file, phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadId: started.uploadId, uploadedBytes })
+  publish({ lessonId, upload: { file, phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadId: started.uploadId, uploadedBytes } })
 
   const pending = { ...plan, lessonId, queue: queue.filter((partNumber) => !done.has(partNumber)) }
   await Promise.all(
@@ -150,27 +173,30 @@ const transfer = async ({
     ),
   )
   controller.signal.throwIfAborted()
-  await run(queryClient, completeVideoUploadMutation, { uploadId: started.uploadId })
+  await run({ options: completeVideoUploadMutation, queryClient, variables: { uploadId: started.uploadId } })
 }
 
 export const uploadLessonVideo = async ({ file, lessonId, queryClient }: { file: File; lessonId: string; queryClient: QueryClient }) => {
   controllers.get(lessonId)?.abort()
   const controller = new AbortController()
   controllers.set(lessonId, controller)
-  publish(lessonId, { file, phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadedBytes: 0 })
+  publish({ lessonId, upload: { file, phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadedBytes: 0 } })
 
   try {
     await transfer({ controller, file, lessonId, queryClient })
     await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-    publish(lessonId, undefined)
+    publish({ lessonId, upload: undefined })
   } catch (error) {
     if (controllers.get(lessonId) === controller) {
-      publish(lessonId, {
-        file,
-        uploadedBytes: 0,
-        ...uploads.get(lessonId),
-        error: error instanceof Error ? error : new Error(String(error)),
-        phase: LOCAL_UPLOAD_PHASE.FAILED,
+      publish({
+        lessonId,
+        upload: {
+          file,
+          uploadedBytes: 0,
+          ...uploads.get(lessonId),
+          error: error instanceof Error ? error : new Error(String(error)),
+          phase: LOCAL_UPLOAD_PHASE.FAILED,
+        },
       })
     }
   } finally {
@@ -191,10 +217,10 @@ export const cancelLessonVideoUpload = async ({
 }) => {
   controllers.get(lessonId)?.abort()
   controllers.delete(lessonId)
-  publish(lessonId, undefined)
+  publish({ lessonId, upload: undefined })
 
   if (uploadId !== undefined) {
-    await run(queryClient, cancelVideoUploadMutation, { uploadId })
+    await run({ options: cancelVideoUploadMutation, queryClient, variables: { uploadId } })
   }
 
   await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })

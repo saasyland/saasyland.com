@@ -69,7 +69,9 @@ describe("updatePreferences", () => {
   it("stores the signed-in user's time zone in D1 and returns it on their session", async () => {
     const userId = await signIn()
 
-    await expect(executeMutation(updatePreferencesMutation, { timezone: CHOSEN_TIMEZONE })).resolves.toStrictEqual({ status: true })
+    await expect(executeMutation({ options: updatePreferencesMutation, variables: { timezone: CHOSEN_TIMEZONE } })).resolves.toStrictEqual({
+      status: true,
+    })
 
     await expect(storedTimezone(userId)).resolves.toBe(CHOSEN_TIMEZONE)
     await expect(auth.api.getSession({ headers: request.headers, query: { disableCookieCache: true } })).resolves.toMatchObject({
@@ -84,6 +86,8 @@ describe("updatePreferences", () => {
   })
 
   it("refuses a visitor who is not signed in", async () => {
-    await expect(executeMutation(updatePreferencesMutation, { timezone: CHOSEN_TIMEZONE })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: updatePreferencesMutation, variables: { timezone: CHOSEN_TIMEZONE } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
+    )
   })
 })

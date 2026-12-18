@@ -49,7 +49,7 @@ const searchForBuyer = async (page: Page): Promise<void> => {
   await expect(rowsOf(page)).toHaveCount(TEST_BUYER_ORDERS.length)
 }
 
-const openFilter = async (page: Page, column: string): Promise<Locator> => {
+const openFilter = async ({ column, page }: { readonly column: string; readonly page: Page }): Promise<Locator> => {
   await page.getByRole("button", { name: new RegExp(`^${gridFilters.filter}`, "u") }).click()
   const dialog = filterDialog(page)
   await dialog.getByRole("option", { name: new RegExp(`^${column}`, "u") }).click()
@@ -61,25 +61,25 @@ const closeFilter = async (page: Page): Promise<void> => {
   await expect(filterDialog(page)).toHaveCount(0)
 }
 
-const chooseFilter = async (page: Page, column: string, option: string): Promise<void> => {
-  const dialog = await openFilter(page, column)
+const chooseFilter = async ({ column, option, page }: { readonly column: string; readonly option: string; readonly page: Page }): Promise<void> => {
+  const dialog = await openFilter({ page, column })
   await dialog.getByRole("option", { exact: true, name: option }).click()
   await closeFilter(page)
 }
 
-const removeFilter = async (page: Page, column: string): Promise<void> => {
+const removeFilter = async ({ column, page }: { readonly column: string; readonly page: Page }): Promise<void> => {
   await page.getByRole("button", { name: gridFilters.remove.replace("{column}", column) }).click()
 }
 
-const cardOf = (page: Page, title: string): Locator =>
+const cardOf = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
   page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })
 
-const valueIn = (card: Locator, term: string): Locator =>
+const valueIn = ({ card, term }: { readonly card: Locator; readonly term: string }): Locator =>
   card.locator("dt").filter({ hasText: new RegExp(`^${term}$`, "u") }).locator("xpath=following-sibling::dd")
 
-const valueOf = (page: Page, term: string): Locator => valueIn(cardOf(page, detail.mirror.title), term)
+const valueOf = ({ page, term }: { readonly page: Page; readonly term: string }): Locator => valueIn({ card: cardOf({ page, title: detail.mirror.title }), term })
 
-const polarValueOf = (page: Page, term: string): Locator => valueIn(cardOf(page, detail.polar.title), term)
+const polarValueOf = ({ page, term }: { readonly page: Page; readonly term: string }): Locator => valueIn({ card: cardOf({ page, title: detail.polar.title }), term })
 
 test("the admin finds the buyer's orders by search, status and product, and opens one with Polar's live payment", async ({
   appPage,
@@ -97,24 +97,24 @@ test("the admin finds the buyer's orders by search, status and product, and open
     await expect(rows.filter({ hasText: order.id })).toContainText(ordersMessages.status[order.status])
   }
 
-  await chooseFilter(page, headers.status, ordersMessages.status[POLAR_ORDER_STATUS.REFUNDED])
+  await chooseFilter({ page, column: headers.status, option: ordersMessages.status[POLAR_ORDER_STATUS.REFUNDED] })
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText("ord_test-buyer-refunded")
-  await removeFilter(page, headers.status)
+  await removeFilter({ page, column: headers.status })
 
-  await chooseFilter(page, headers.product, TEST_ORDER_PRODUCTS.STARTER.name)
+  await chooseFilter({ page, column: headers.product, option: TEST_ORDER_PRODUCTS.STARTER.name })
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(TEST_BUYER_SHOWN.paidOrderTotal)
 
   await rows.getByRole("link", { name: new RegExp(paidOrder.id, "u") }).click()
   await expect(page).toHaveURL(`${ROUTES.ADMIN.ORDERS}/${paidOrder.id}`)
   await expect(page.getByRole("heading", { level: 1, name: TEST_ORDER_PRODUCTS.STARTER.name })).toBeVisible()
-  await expect(polarValueOf(page, detail.polar.fields.discountName)).toHaveText(TEST_BUYER_SHOWN.discount)
-  await expect(polarValueOf(page, detail.polar.fields.billingCountry)).toHaveText(TEST_ORDER_BILLING.countryName)
-  await expect(polarValueOf(page, detail.polar.fields.billingName)).toHaveText(TEST_ORDER_BILLING.name)
-  await expect(valueOf(page, detail.mirror.fields.discount)).toHaveText(TEST_BUYER_SHOWN.discount)
-  await expect(valueOf(page, detail.mirror.fields.discountAmount)).toHaveText(TEST_BUYER_SHOWN.discountAmount)
-  await expect(valueOf(page, detail.mirror.fields.billingCountry)).toHaveText(TEST_ORDER_BILLING.countryName)
+  await expect(polarValueOf({ page, term: detail.polar.fields.discountName })).toHaveText(TEST_BUYER_SHOWN.discount)
+  await expect(polarValueOf({ page, term: detail.polar.fields.billingCountry })).toHaveText(TEST_ORDER_BILLING.countryName)
+  await expect(polarValueOf({ page, term: detail.polar.fields.billingName })).toHaveText(TEST_ORDER_BILLING.name)
+  await expect(valueOf({ page, term: detail.mirror.fields.discount })).toHaveText(TEST_BUYER_SHOWN.discount)
+  await expect(valueOf({ page, term: detail.mirror.fields.discountAmount })).toHaveText(TEST_BUYER_SHOWN.discountAmount)
+  await expect(valueOf({ page, term: detail.mirror.fields.billingCountry })).toHaveText(TEST_ORDER_BILLING.countryName)
   await expect(page.getByRole("link", { name: detail.polar.invoice })).toHaveAttribute("href", new RegExp(`${paidOrder.id}`, "u"))
 
   await page.getByRole("link", { exact: true, name: TEST_ORDER_BUYER.name }).click()
@@ -135,16 +135,16 @@ test("the admin reads the payment dispute Polar records on an order, and that an
   await page.goto(`${ROUTES.ADMIN.ORDERS}/${TEST_ORDER_DISPUTE.orderId}`)
   await appPage.waitForAppReady()
 
-  const disputes = cardOf(page, detail.disputes.title)
+  const disputes = cardOf({ page, title: detail.disputes.title })
   await expect(disputes.getByText(detail.disputes.status[TEST_ORDER_DISPUTE.status], { exact: true })).toBeVisible()
-  await expect(valueIn(disputes, detail.disputes.fields.amount)).toHaveText(TEST_BUYER_SHOWN.paidOrderTotal)
-  await expect(valueIn(disputes, detail.disputes.fields.reason)).toHaveText(TEST_ORDER_DISPUTE.reason.replaceAll("_", " "))
-  await expect(valueIn(disputes, detail.disputes.fields.evidenceDueBy)).toHaveText(detail.none)
+  await expect(valueIn({ card: disputes, term: detail.disputes.fields.amount })).toHaveText(TEST_BUYER_SHOWN.paidOrderTotal)
+  await expect(valueIn({ card: disputes, term: detail.disputes.fields.reason })).toHaveText(TEST_ORDER_DISPUTE.reason.replaceAll("_", " "))
+  await expect(valueIn({ card: disputes, term: detail.disputes.fields.evidenceDueBy })).toHaveText(detail.none)
   await expect(disputes.getByText(detail.disputes.licence)).toBeVisible()
 
   await page.goto(`${ROUTES.ADMIN.ORDERS}/${refundedOrder.id}`)
   await appPage.waitForAppReady()
-  await expect(cardOf(page, detail.disputes.title).getByText(detail.disputes.none)).toBeVisible()
+  await expect(cardOf({ page, title: detail.disputes.title }).getByText(detail.disputes.none)).toBeVisible()
 })
 
 test("the admin filters the buyer's orders by discount and billing country, and sees both in the list", async ({ appPage, authPage, page }) => {
@@ -157,7 +157,7 @@ test("the admin filters the buyer's orders by discount and billing country, and 
   await expect(rows.filter({ hasText: paidOrder.id })).toContainText(TEST_BUYER_SHOWN.discount)
   await expect(rows.filter({ hasText: refundedOrder.id })).toContainText(ordersMessages.table.noDiscount)
 
-  const discounts = await openFilter(page, headers.discount)
+  const discounts = await openFilter({ page, column: headers.discount })
   await discounts.getByRole("option", { exact: true, name: ordersMessages.filters.discounts.any }).click()
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(paidOrder.id)
@@ -168,9 +168,9 @@ test("the admin filters the buyer's orders by discount and billing country, and 
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(paidOrder.id)
   await closeFilter(page)
-  await removeFilter(page, headers.discount)
+  await removeFilter({ page, column: headers.discount })
 
-  const countries = await openFilter(page, headers.country)
+  const countries = await openFilter({ page, column: headers.country })
   await countries.getByRole("option", { exact: true, name: TEST_ORDER_OTHER_COUNTRY.countryName }).click()
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(otherCountryOrder.id)
@@ -192,16 +192,16 @@ test("the admin narrows the buyer's orders by total and day and sorts them by to
   const rows = rowsOf(page)
   await searchForBuyer(page)
 
-  const totals = await openFilter(page, headers.totalAmount)
+  const totals = await openFilter({ page, column: headers.totalAmount })
   await totals.getByRole("textbox", { name: gridFilters.range.min }).fill("100")
   await totals.getByRole("textbox", { name: gridFilters.range.max }).fill("200")
   await totals.getByRole("textbox", { name: gridFilters.range.max }).press("Tab")
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(paidOrder.id)
   await closeFilter(page)
-  await removeFilter(page, headers.totalAmount)
+  await removeFilter({ page, column: headers.totalAmount })
 
-  await (await openFilter(page, headers.placedAt)).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_30_DAYS) }).click()
+  await (await openFilter({ page, column: headers.placedAt })).getByRole("button", { name: presetLabel(TIME_RANGE.LAST_30_DAYS) }).click()
   await expect(rows).toHaveCount(TEST_BUYER_ORDERS.length - 1)
   await expect(rows.filter({ hasText: otherCountryOrder.id })).toHaveCount(0)
   await closeFilter(page)
@@ -313,7 +313,7 @@ test("an order Polar does not answer for shows the saved copy and says Polar cou
   await appPage.waitForAppReady()
 
   await expect(page.getByRole("status").filter({ hasText: detail.polar.unavailable.title })).toBeVisible()
-  await expect(valueOf(page, detail.mirror.fields.total)).toHaveText("£129.00")
+  await expect(valueOf({ page, term: detail.mirror.fields.total })).toHaveText("£129.00")
   await expect(page.getByText(detail.account.none)).toBeVisible()
 })
 
@@ -332,7 +332,7 @@ test("the admin filters the customers by order count and verification, sorts the
   const rows = customerRows(page)
   const customerHeaders = customersMessages.table.headers
 
-  const orders = await openFilter(page, customerHeaders.orders)
+  const orders = await openFilter({ page, column: customerHeaders.orders })
   await orders.getByRole("textbox", { name: gridFilters.range.min }).fill(String(TEST_BUYER_ORDERS.length))
   await orders.getByRole("textbox", { name: gridFilters.range.min }).press("Tab")
   await expect
@@ -341,7 +341,7 @@ test("the admin filters the customers by order count and verification, sorts the
   await expect(rows.filter({ hasText: TEST_ORDER_BUYER.email })).toHaveCount(1)
   await closeFilter(page)
 
-  await chooseFilter(page, customerHeaders.emailVerified, customersMessages.table.yes)
+  await chooseFilter({ page, column: customerHeaders.emailVerified, option: customersMessages.table.yes })
   await expect(customerTable(page)).toHaveAttribute("aria-busy", "false")
   await expect(rows.filter({ hasText: TEST_ORDER_BUYER.email })).toHaveCount(1)
   await page.getByRole("button", { name: gridFilters.clearAll }).click()
@@ -408,7 +408,7 @@ test("the admin ticks two statuses and sees each one as a chip and in the result
   const rows = rowsOf(page)
   const chips = page.getByRole("group", { includeHidden: true, name: gridFilters.active })
 
-  const statuses = await openFilter(page, headers.status)
+  const statuses = await openFilter({ page, column: headers.status })
   const paid = statuses.getByRole("option", { exact: true, name: ordersMessages.status[POLAR_ORDER_STATUS.PAID] })
   await paid.hover()
   await expect(paid).toHaveAttribute("data-hovered", "true")

@@ -16,7 +16,7 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 
 const placeOf = (...parts: readonly (number | string)[]): string => parts.join(" ")
 
-const sameIds = (stored: readonly { id: string }[], wanted: readonly string[]): boolean =>
+const sameIds = ({ stored, wanted }: { readonly stored: readonly { id: string }[]; readonly wanted: readonly string[] }): boolean =>
   stored.length === wanted.length && new Set(wanted).size === wanted.length && stored.every(({ id }) => wanted.includes(id))
 
 export const reorderCurriculum = createServerFn({ method: "POST" })
@@ -37,7 +37,7 @@ export const reorderCurriculum = createServerFn({ method: "POST" })
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
-    if (!sameIds(storedChapters, chapterIds) || !sameIds(storedLessons, lessonIds)) {
+    if (!sameIds({ stored: storedChapters, wanted: chapterIds }) || !sameIds({ stored: storedLessons, wanted: lessonIds })) {
       throw new AppError(ERROR_CODES.CONFLICT)
     }
 

@@ -5,8 +5,8 @@ import { DEV_STYLES_ATTR } from "@tanstack/router-core"
 
 import { stripDependencyPreloads } from "~/src/lib/module-preloads"
 
-const renderTags = (router: AnyRouter, tags: readonly RouterManagedTag[]) =>
-  stripDependencyPreloads(tags, router.ssr?.manifest).map((tag) => (
+const renderTags = ({ router, tags }: { readonly router: AnyRouter; readonly tags: readonly RouterManagedTag[] }) =>
+  stripDependencyPreloads({ manifest: router.ssr?.manifest, tags }).map((tag) => (
     <Asset {...tag} {...router.options.ssr} key={`tsr-meta-${JSON.stringify(tag)}`} />
   ))
 
@@ -29,7 +29,7 @@ const DevelopmentHead = () => {
 
   return (
     <>
-      {renderTags(router, hydrated ? tags.filter((tag) => !isDevStylesheet(tag)) : tags)}
+      {renderTags({ router, tags: hydrated ? tags.filter((tag) => !isDevStylesheet(tag)) : tags })}
       {hydrated && <RemoveDevStylesheets />}
     </>
   )
@@ -39,7 +39,7 @@ const ProductionHead = () => {
   const router = useRouter()
   const tags = useTags()
 
-  return renderTags(router, tags)
+  return renderTags({ router, tags })
 }
 
 export const DocumentHead = import.meta.env.DEV ? DevelopmentHead : ProductionHead

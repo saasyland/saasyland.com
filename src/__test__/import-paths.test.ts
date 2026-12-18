@@ -32,7 +32,7 @@ const specifiersOf = (file: string): string[] => {
   return SPECIFIER_PATTERNS.flatMap((pattern) => Array.from(source.matchAll(pattern), ({ groups }) => groups?.["specifier"] ?? ""))
 }
 
-const resolved = (file: string, specifier: string): string[] => {
+const resolved = ({ file, specifier }: { readonly file: string; readonly specifier: string }): string[] => {
   const [path = ""] = specifier.split("?")
   const base = specifier.startsWith(ALIAS) ? path.slice(ALIAS.length) : normalize(join(dirname(file), path))
 
@@ -51,7 +51,7 @@ const importGraphOf = (roots: readonly string[]): Set<string> => {
       pending.push(
         ...specifiersOf(file)
           .filter((specifier) => RELATIVE.test(specifier) || specifier.startsWith(ALIAS))
-          .flatMap((specifier) => resolved(file, specifier).slice(0, 1)),
+          .flatMap((specifier) => resolved({ file, specifier }).slice(0, 1)),
       )
     }
   }
@@ -64,7 +64,7 @@ describe("import paths", () => {
     const relativeOnly = importGraphOf(RELATIVE_IMPORT_ROOTS)
     const violations = SOURCE_FILES.filter((file) => !relativeOnly.has(file)).flatMap((file) =>
       specifiersOf(file)
-        .filter((specifier) => RELATIVE.test(specifier) && resolved(file, specifier).length > 0)
+        .filter((specifier) => RELATIVE.test(specifier) && resolved({ file, specifier }).length > 0)
         .map((specifier) => `${file}: ${specifier}`),
     )
 

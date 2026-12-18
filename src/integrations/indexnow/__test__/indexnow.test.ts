@@ -66,15 +66,15 @@ describe("changedPages", () => {
     const before = { [`${ORIGIN}/changed`]: "2026-12-01", [`${ORIGIN}/removed`]: "2026-12-01", [`${ORIGIN}/same`]: "2026-12-01" }
     const after = { [`${ORIGIN}/changed`]: "2026-12-12", [`${ORIGIN}/new`]: "", [`${ORIGIN}/same`]: "2026-12-01" }
 
-    expect(changedPages(before, after)).toStrictEqual([`${ORIGIN}/changed`, `${ORIGIN}/new`, `${ORIGIN}/removed`])
+    expect(changedPages({ after, before })).toStrictEqual([`${ORIGIN}/changed`, `${ORIGIN}/new`, `${ORIGIN}/removed`])
   })
 
   it("lists every page when nothing was recorded before the deploy", () => {
-    expect(changedPages({}, { [`${ORIGIN}/`]: "2026-12-12" })).toStrictEqual([`${ORIGIN}/`])
+    expect(changedPages({ after: { [`${ORIGIN}/`]: "2026-12-12" }, before: {} })).toStrictEqual([`${ORIGIN}/`])
   })
 })
 
-const keyServed = (key: string, status: number = HTTP_STATUS.OK) =>
+const keyServed = ({ key, status = HTTP_STATUS.OK }: { readonly key: string; readonly status?: number }) =>
   vi.fn((url: string, init?: RequestInit) => {
     if (init === undefined) {
       expect(url).toBe(indexNowKeyLocation(HOST))
@@ -87,7 +87,7 @@ const keyServed = (key: string, status: number = HTTP_STATUS.OK) =>
 
 describe("submitToIndexNow", () => {
   it("posts the pages in batches the protocol accepts, with the key and its location", async () => {
-    const fetcher = keyServed(INDEXNOW_KEY, HTTP_STATUS.ACCEPTED)
+    const fetcher = keyServed({ key: INDEXNOW_KEY, status: HTTP_STATUS.ACCEPTED })
     const urls = Array.from({ length: INDEXNOW_MAX_URLS + 1 }, (_, page) => `${ORIGIN}/${String(page)}`)
 
     vi.stubGlobal("fetch", fetcher)
@@ -104,7 +104,7 @@ describe("submitToIndexNow", () => {
   })
 
   it("submits nothing while the site does not serve the key", async () => {
-    const fetcher = keyServed("another-key")
+    const fetcher = keyServed({ key: "another-key" })
 
     vi.stubGlobal("fetch", fetcher)
     await expect(submitToIndexNow({ host: HOST, urls: [`${ORIGIN}/`] })).rejects.toThrow("does not hold the IndexNow key")
@@ -112,7 +112,7 @@ describe("submitToIndexNow", () => {
   })
 
   it("fails when IndexNow refuses the pages", async () => {
-    const fetcher = keyServed(INDEXNOW_KEY, HTTP_STATUS.TOO_MANY_REQUESTS)
+    const fetcher = keyServed({ key: INDEXNOW_KEY, status: HTTP_STATUS.TOO_MANY_REQUESTS })
 
     vi.stubGlobal("fetch", fetcher)
     await expect(submitToIndexNow({ host: HOST, urls: [`${ORIGIN}/`] })).rejects.toThrow(

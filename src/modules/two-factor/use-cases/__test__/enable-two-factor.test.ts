@@ -38,7 +38,7 @@ describe("enable-two-factor", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
     enableTwoFactorMock.mockResolvedValue({ backupCodes: ["code-1"], method: "totp", totpURI: "otpauth://totp" })
 
-    await expect(executeMutation(enableTwoFactorMutation, { password: "SecretPass1!" })).resolves.toMatchObject({
+    await expect(executeMutation({ options: enableTwoFactorMutation, variables: { password: "SecretPass1!" } })).resolves.toMatchObject({
       backupCodes: ["code-1"],
       totpURI: "otpauth://totp",
     })
@@ -51,6 +51,8 @@ describe("enable-two-factor", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
 
-    await expect(executeMutation(enableTwoFactorMutation, { password: "SecretPass1!" })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: enableTwoFactorMutation, variables: { password: "SecretPass1!" } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
+    )
   })
 })

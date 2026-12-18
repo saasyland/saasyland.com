@@ -45,7 +45,7 @@ interface DocumentField {
   readonly handleChange: (document: string) => void
 }
 
-const readDocument = async (file: File, field: DocumentField): Promise<void> => {
+const readDocument = async ({ field, file }: { readonly field: DocumentField; readonly file: File }): Promise<void> => {
   field.handleChange(await file.text())
   field.handleBlur()
 }
@@ -204,7 +204,7 @@ export const ImportCoursesDialog = (): JSX.Element => {
           method="post"
           noValidate
           onSubmit={(event) => {
-            void submitForm(event, form)
+            void submitForm({ event, form })
           }}
         >
           <DialogHeader>
@@ -225,7 +225,7 @@ export const ImportCoursesDialog = (): JSX.Element => {
                         if (file !== undefined) {
                           check.reset()
                           setFileName(file.name)
-                          void readDocument(file, field)
+                          void readDocument({ field, file })
                         }
                       }}
                     >

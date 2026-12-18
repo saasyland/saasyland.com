@@ -57,7 +57,7 @@ const CENTRING_TOLERANCE_PX = 0.6
 
 const SCREENSHOT_SCALE = 2
 
-const inkRows = async (png: Buffer, from: number, to: number) => {
+const inkRows = async ({ from, png, to }: { readonly from: number; readonly png: Buffer; readonly to: number }) => {
   const { data, info } = await sharp(png).raw().toBuffer({ resolveWithObject: true })
   const rows = Array.from({ length: info.height }, (_, y) => y).filter((y) =>
     Array.from({ length: Math.min(to, info.width) - from }, (_, index) => from + index).some((x) => {
@@ -84,9 +84,12 @@ test.describe("the star beside the count", () => {
       return
     }
     const png = await page.screenshot({ clip: box })
-    const column = (from: number, width: number) => [Math.round((from - box.x) * SCREENSHOT_SCALE), Math.round((from + width - box.x) * SCREENSHOT_SCALE)] as const
-    const star = await inkRows(png, ...column(icon.x, icon.width))
-    const digits = await inkRows(png, ...column(count.x, count.width))
+    const column = ({ from, width }: { readonly from: number; readonly width: number }) => ({
+      from: Math.round((from - box.x) * SCREENSHOT_SCALE),
+      to: Math.round((from + width - box.x) * SCREENSHOT_SCALE),
+    })
+    const star = await inkRows({ png, ...column({ from: icon.x, width: icon.width }) })
+    const digits = await inkRows({ png, ...column({ from: count.x, width: count.width }) })
     const starCentre = star.top + PENTAGRAM_CENTRE_FROM_TOP * (star.bottom - star.top)
     const digitsCentre = (digits.top + digits.bottom) / 2
 

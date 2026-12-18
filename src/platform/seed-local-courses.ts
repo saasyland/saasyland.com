@@ -49,7 +49,7 @@ export const seedLocalCovers = async (env: Cloudflare.Env): Promise<string> => {
       const cover = coverObjectKey({ courseId: id, coverId: v7(), extension: COVER_EXTENSION })
       await Promise.all(
         COURSE_COVER_WIDTHS.map(async (width) =>
-          env.MEDIA.put(coverVariantKey(cover, width), await readFile(coverVariantKey(source, width)), {
+          env.MEDIA.put(coverVariantKey({ cover, width }), await readFile(coverVariantKey({ cover: source, width })), {
             httpMetadata: { contentType: COURSE_COVER_STORED_TYPES[COVER_EXTENSION] },
           }),
         ),

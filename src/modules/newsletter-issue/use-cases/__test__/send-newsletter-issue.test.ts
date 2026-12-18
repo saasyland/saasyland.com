@@ -63,7 +63,13 @@ const idempotencyKeyOf = (token: string): string => `${NEWSLETTER_ISSUE_EMAIL_PU
 
 const tokenOf = (index: number): string => String(index).padStart(NEWSLETTER_TOKEN_LENGTH, "a")
 
-const subscriber = (index: number, overrides: Partial<typeof newsletterSubscriber.$inferInsert> = {}) => ({
+const subscriber = ({
+  index,
+  overrides = {},
+}: {
+  readonly index: number
+  readonly overrides?: Partial<typeof newsletterSubscriber.$inferInsert>
+}) => ({
   email: `reader${String(index)}@example.test`,
   id: `reader-${String(index)}`,
   locale: I18N.DEFAULT_LOCALE,
@@ -79,23 +85,23 @@ const readIssue = async () => {
   return issue
 }
 
-const createIssue = () => executeMutation(createNewsletterIssueMutation, { ...TEXTS, issueId: ISSUE_ID })
+const createIssue = () => executeMutation({ options: createNewsletterIssueMutation, variables: { ...TEXTS, issueId: ISSUE_ID } })
 
 const sendToReaders = async () => {
   const confirmedLater = new Date(Date.now() + MILLISECONDS_PER_SECOND * NEWSLETTER_ISSUE_LEASE_SECONDS)
   await db
     .insert(newsletterSubscriber)
     .values([
-      subscriber(1, { locale: POLISH }),
-      subscriber(2, { locale: GERMAN }),
-      subscriber(3),
-      subscriber(4, { status: NEWSLETTER_STATUS.PENDING, subscribedAt: null }),
-      subscriber(5, { status: NEWSLETTER_STATUS.UNSUBSCRIBED }),
-      subscriber(6, { subscribedAt: confirmedLater }),
+      subscriber({ index: 1, overrides: { locale: POLISH } }),
+      subscriber({ index: 2, overrides: { locale: GERMAN } }),
+      subscriber({ index: 3 }),
+      subscriber({ index: 4, overrides: { status: NEWSLETTER_STATUS.PENDING, subscribedAt: null } }),
+      subscriber({ index: 5, overrides: { status: NEWSLETTER_STATUS.UNSUBSCRIBED } }),
+      subscriber({ index: 6, overrides: { subscribedAt: confirmedLater } }),
     ])
   await createIssue()
 
-  return executeMutation(sendNewsletterIssueMutation, { issueId: ISSUE_ID })
+  return executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })
 }
 
 beforeEach(async () => {
@@ -160,7 +166,7 @@ describe("send-newsletter-issue", () => {
     expect(issue?.sentAt).toBeInstanceOf(Date)
 
     await expect(createIssue()).resolves.toStrictEqual({ issueId: ISSUE_ID })
-    await expect(executeMutation(sendNewsletterIssueMutation, { issueId: ISSUE_ID })).resolves.toMatchObject({
+    await expect(executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })).resolves.toMatchObject({
       isClaimed: false,
       status: NEWSLETTER_ISSUE_STATUS.SENT,
     })
@@ -168,7 +174,7 @@ describe("send-newsletter-issue", () => {
   })
 
   it("sends a bounded number of batches per request and resumes after the last one", async () => {
-    await db.insert(newsletterSubscriber).values([1, 2, 3, 4, 5].map((index) => subscriber(index)))
+    await db.insert(newsletterSubscriber).values([1, 2, 3, 4, 5].map((index) => subscriber({ index })))
     await createIssue()
 
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).resolves.toStrictEqual({
@@ -188,10 +194,10 @@ describe("send-newsletter-issue", () => {
   })
 
   it("keeps calling the server until the issue is sent when the admin sends it", async () => {
-    await db.insert(newsletterSubscriber).values([1, 2, 3, 4, 5].map((index) => subscriber(index)))
+    await db.insert(newsletterSubscriber).values([1, 2, 3, 4, 5].map((index) => subscriber({ index })))
     await createIssue()
 
-    await expect(executeMutation(sendNewsletterIssueMutation, { issueId: ISSUE_ID })).resolves.toMatchObject({
+    await expect(executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })).resolves.toMatchObject({
       isClaimed: true,
       sentCount: 5,
       status: NEWSLETTER_ISSUE_STATUS.SENT,
@@ -200,7 +206,7 @@ describe("send-newsletter-issue", () => {
   })
 
   it("finishes an issue whose last batch was full on the next read of an empty batch", async () => {
-    await db.insert(newsletterSubscriber).values([subscriber(1), subscriber(2)])
+    await db.insert(newsletterSubscriber).values([subscriber({ index: 1 }), subscriber({ index: 2 })])
     await createIssue()
 
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).resolves.toMatchObject({
@@ -211,7 +217,9 @@ describe("send-newsletter-issue", () => {
 
   it("counts only the emails Resend accepts and still finishes the issue", async () => {
     vi.spyOn(console, "warn").mockImplementation(() => {})
-    await db.insert(newsletterSubscriber).values([subscriber(1), subscriber(2, { email: "not-an-address" })])
+    await db
+      .insert(newsletterSubscriber)
+      .values([subscriber({ index: 1 }), subscriber({ index: 2, overrides: { email: "not-an-address" } })])
     await createIssue()
 
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).resolves.toMatchObject({
@@ -222,14 +230,14 @@ describe("send-newsletter-issue", () => {
   })
 
   it("sends nothing while another request holds the lease", async () => {
-    await db.insert(newsletterSubscriber).values([subscriber(1)])
+    await db.insert(newsletterSubscriber).values([subscriber({ index: 1 })])
     await createIssue()
     await db
       .update(newsletterIssue)
       .set({ leaseExpiresAt: new Date(Date.now() + NEWSLETTER_ISSUE_LEASE_SECONDS * MILLISECONDS_PER_SECOND) })
       .where(eq(newsletterIssue.id, ISSUE_ID))
 
-    await expect(executeMutation(sendNewsletterIssueMutation, { issueId: ISSUE_ID })).resolves.toStrictEqual({
+    await expect(executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })).resolves.toStrictEqual({
       isClaimed: false,
       issueId: ISSUE_ID,
       recipientCount: 1,
@@ -240,7 +248,7 @@ describe("send-newsletter-issue", () => {
   })
 
   it("releases the lease when Resend refuses a batch, and a retry sends each email once", async () => {
-    await db.insert(newsletterSubscriber).values([1, 2, 3].map((index) => subscriber(index)))
+    await db.insert(newsletterSubscriber).values([1, 2, 3].map((index) => subscriber({ index })))
     await createIssue()
     vi.spyOn(console, "error").mockImplementation(() => {})
     failNextResendDelivery()
@@ -248,7 +256,7 @@ describe("send-newsletter-issue", () => {
     await expect(sendNewsletterIssue({ data: { issueId: ISSUE_ID } })).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })
     await expect(readIssue()).resolves.toMatchObject({ leaseExpiresAt: null, sentCount: 0, status: NEWSLETTER_ISSUE_STATUS.SENDING })
 
-    await expect(executeMutation(sendNewsletterIssueMutation, { issueId: ISSUE_ID })).resolves.toMatchObject({
+    await expect(executeMutation({ options: sendNewsletterIssueMutation, variables: { issueId: ISSUE_ID } })).resolves.toMatchObject({
       sentCount: 3,
       status: NEWSLETTER_ISSUE_STATUS.SENT,
     })

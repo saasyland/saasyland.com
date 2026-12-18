@@ -43,7 +43,7 @@ vi.mock("~/src/presentation/components/custom/blog-content", () => ({
 prepareBlogTestEnvironment()
 
 const COMPLETE: BlogPost = {
-  ...noteSummary("Complete guide", "complete"),
+  ...noteSummary({ slug: "complete", title: "Complete guide" }),
   author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
   description: undefined,
   image: "/article.webp",
@@ -94,7 +94,7 @@ describe("blog routes", () => {
 
   it("links table-of-contents entries and distinguishes nested headings", async () => {
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
-    const toc = within(section(screen.getByText(pagesBlogMessages.post.contents, { selector: "aside p" }), "aside"))
+    const toc = within(section({ element: screen.getByText(pagesBlogMessages.post.contents, { selector: "aside p" }), selector: "aside" }))
     expect(toc.getByRole("link", { name: "Start" })).toHaveAttribute("href", "#start")
     expect(toc.getByRole("link", { name: "Start" })).toHaveClass("pl-4")
     expect(toc.getByRole("link", { name: "Detail" })).toHaveClass("pl-7")
@@ -145,7 +145,9 @@ describe("blog routes", () => {
 
   it("renders summaries, tags and reading times without empty placeholders", async () => {
     await renderBlog({ locale: "en-US", path: "/blog", posts: [GUIDE, MINIMAL] })
-    const ledger = within(section(screen.getByRole("heading", { level: 2, name: pagesBlogMessages.archive.title }), "section"))
+    const ledger = within(
+      section({ element: screen.getByRole("heading", { level: 2, name: pagesBlogMessages.archive.title }), selector: "section" }),
+    )
     expect(ledger.getByText("Article summary")).toBeVisible()
     expect(
       ledger.getByText(matchedText(`${pagesBlogMessages.tags[BLOG_TAG.TANSTACK_START]} · ${pagesBlogMessages.tags[BLOG_TAG.SAAS]}`)),
@@ -214,7 +216,9 @@ describe("the end of a blog post and its metadata", () => {
 
   it("links the related posts with their dates and reading times", async () => {
     await renderBlog({ locale: "en-US", path: "/blog/guide" })
-    const related = within(section(screen.getByRole("heading", { level: 2, name: pagesBlogMessages.post.related }), "section"))
+    const related = within(
+      section({ element: screen.getByRole("heading", { level: 2, name: pagesBlogMessages.post.related }), selector: "section" }),
+    )
     expect(related.getByRole("link", { name: "Related guide" })).toHaveAttribute("href", "/blog/related")
     expect(related.getByText("9 min read", { exact: false })).toBeVisible()
   })
@@ -259,7 +263,7 @@ describe("the author page", () => {
     await renderBlog({ locale: "en-US", path: `${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}`, posts: [RELATED] })
     const { image, name } = BLOG_AUTHORS[BLOG_AUTHOR.PIOTR_BOROWIECKI]
     const messages = pagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI]
-    const posts = within(section(screen.getByRole("heading", { level: 2, name: `Posts by ${name}` }), "section"))
+    const posts = within(section({ element: screen.getByRole("heading", { level: 2, name: `Posts by ${name}` }), selector: "section" }))
 
     expect(screen.getByRole("heading", { level: 1, name })).toBeVisible()
     expect(screen.getByText(matchedText(messages.role))).toBeVisible()
@@ -293,7 +297,7 @@ describe("the author page", () => {
   })
 })
 
-const searchParam = (name: string, param: string, index: number): string | null =>
+const searchParam = ({ index, name, param }: { readonly index: number; readonly name: string; readonly param: string }): string | null =>
   new URL(screen.getAllByRole("link", { name })[index]?.getAttribute("href") ?? "").searchParams.get(param)
 
 describe("sharing a blog post", () => {
@@ -304,11 +308,19 @@ describe("sharing a blog post", () => {
 
     expect(screen.getAllByRole("list", { name: pagesBlogMessages.post.share.label })).toHaveLength(2)
     for (const index of [0, 1]) {
-      expect([searchParam(targets.x, "text", index), searchParam(targets.x, "url", index)]).toStrictEqual([SHARED_TITLE, url])
-      expect(searchParam(targets.linkedin, "url", index)).toBe(url)
-      expect(searchParam(targets.bluesky, "text", index)).toBe(`${SHARED_TITLE} ${url}`)
-      expect([searchParam(targets.hackerNews, "u", index), searchParam(targets.hackerNews, "t", index)]).toStrictEqual([url, SHARED_TITLE])
-      expect([searchParam(targets.reddit, "url", index), searchParam(targets.reddit, "title", index)]).toStrictEqual([url, SHARED_TITLE])
+      expect([searchParam({ index, name: targets.x, param: "text" }), searchParam({ index, name: targets.x, param: "url" })]).toStrictEqual(
+        [SHARED_TITLE, url],
+      )
+      expect(searchParam({ index, name: targets.linkedin, param: "url" })).toBe(url)
+      expect(searchParam({ index, name: targets.bluesky, param: "text" })).toBe(`${SHARED_TITLE} ${url}`)
+      expect([
+        searchParam({ index, name: targets.hackerNews, param: "u" }),
+        searchParam({ index, name: targets.hackerNews, param: "t" }),
+      ]).toStrictEqual([url, SHARED_TITLE])
+      expect([
+        searchParam({ index, name: targets.reddit, param: "url" }),
+        searchParam({ index, name: targets.reddit, param: "title" }),
+      ]).toStrictEqual([url, SHARED_TITLE])
       expect(screen.getAllByRole("link", { name: targets.email })[index]).toHaveAttribute(
         "href",
         `mailto:?subject=${encodeURIComponent(SHARED_TITLE)}&body=${encodeURIComponent(url)}`,

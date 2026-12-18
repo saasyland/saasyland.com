@@ -117,7 +117,7 @@ describe("session location", () => {
       returnHeaders: true,
     })
 
-    const signedInBrowser = browserHeaders({ cookie: sessionCookie(signedIn.headers) })
+    const signedInBrowser = browserHeaders({ cookie: sessionCookie({ response: signedIn.headers }) })
 
     expect(await countryOfSession(signedInBrowser)).toBe(expected)
   })
@@ -129,7 +129,7 @@ describe("account deletion", () => {
 
     await auth.api.deleteUser({ body: { callbackURL: `/pl-PL${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}`, password: account.password }, headers })
     await flushWaitUntil()
-    const link = emailLink(account.email, ROUTES.APP.SETTINGS.DELETE_ACCOUNT)
+    const link = emailLink({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email })
     expect(link.pathname).toBe(`/pl-PL${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}`)
 
     await expect(auth.api.deleteUser({ body: { token: "not-the-token" }, headers })).rejects.toThrow(BASE_ERROR_CODES.INVALID_TOKEN.message)

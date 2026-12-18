@@ -14,17 +14,17 @@ import {
 
 import { isFilled } from "~/src/lib/localized-form"
 
-const issueText = (maxLength: number, tooLong: string) =>
+const issueText = ({ maxLength, tooLong }: { readonly maxLength: number; readonly tooLong: string }) =>
   zod.partialRecord(localeField, zod.string().trim().max(maxLength, { error: tooLong }))
 
 const issueTexts = zod
   .object({
-    body: issueText(NEWSLETTER_ISSUE_BODY_MAX_LENGTH, "bodyTooLong"),
-    subject: issueText(NEWSLETTER_ISSUE_SUBJECT_MAX_LENGTH, "subjectTooLong"),
+    body: issueText({ maxLength: NEWSLETTER_ISSUE_BODY_MAX_LENGTH, tooLong: "bodyTooLong" }),
+    subject: issueText({ maxLength: NEWSLETTER_ISSUE_SUBJECT_MAX_LENGTH, tooLong: "subjectTooLong" }),
   })
   .superRefine((texts, context) => {
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      const filled = NEWSLETTER_ISSUE_TEXTS.filter((text) => isFilled(texts[text], locale))
+      const filled = NEWSLETTER_ISSUE_TEXTS.filter((text) => isFilled({ locale, value: texts[text] }))
       const isStarted = filled.length > 0 || locale === I18N.DEFAULT_LOCALE
 
       for (const text of NEWSLETTER_ISSUE_TEXTS.filter((candidate) => isStarted && !filled.includes(candidate))) {

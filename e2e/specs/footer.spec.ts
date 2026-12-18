@@ -23,7 +23,7 @@ interface Layout {
   readonly overflow: number
 }
 
-const visit = async (page: Page, path: string): Promise<void> => {
+const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
   await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await new BasePage(page).waitForAppReady()
 }
@@ -63,7 +63,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   test(`${locale}: no two footer links touch, and none leaves the footer, on a phone`, async ({ page }) => {
     for (const width of FOOTER_PHONE_WIDTHS) {
       await page.setViewportSize({ height: PHONE_HEIGHT, width })
-      await visit(page, localizePathname({ locale, pathname: ROUTES.LICENCE }))
+      await visit({ page, path: localizePathname({ locale, pathname: ROUTES.LICENCE }) })
       const { closest, overflow } = await layoutOf(page)
 
       expect(closest.gap, `${String(width)} px: ${closest.pair}`).toBeGreaterThan(0)
@@ -73,7 +73,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
 }
 
 test("marks no landing section current on the rest of the home page", async ({ page }) => {
-  await visit(page, ROUTES.HOME)
+  await visit({ page, path: ROUTES.HOME })
 
   for (const { name } of SECTION_LINKS) {
     await expect(footer(page).getByRole("link", { exact: true, name })).not.toHaveAttribute("aria-current")
@@ -82,7 +82,7 @@ test("marks no landing section current on the rest of the home page", async ({ p
 
 for (const { name, section } of SECTION_LINKS) {
   test(`marks only ${name} current on the ${section} section`, async ({ page }) => {
-    await visit(page, `${ROUTES.HOME}#${section}`)
+    await visit({ page, path: `${ROUTES.HOME}#${section}` })
 
     await expect(footer(page).getByRole("link", { exact: true, name })).toHaveAttribute("aria-current", "page")
     for (const other of SECTION_LINKS.filter((link) => link.section !== section)) {
@@ -93,7 +93,7 @@ for (const { name, section } of SECTION_LINKS) {
 
 test("gives the contact address a tap target of at least 24 by 24 pixels", async ({ page }) => {
   await page.setViewportSize({ height: PHONE_HEIGHT, width: FOOTER_PHONE_WIDTHS[1] })
-  await visit(page, ROUTES.LICENCE)
+  await visit({ page, path: ROUTES.LICENCE })
   const email = await footer(page).getByRole("link", { exact: true, name: CONTACT_EMAIL }).boundingBox()
 
   expect(email?.width).toBeGreaterThanOrEqual(MINIMUM_TARGET)

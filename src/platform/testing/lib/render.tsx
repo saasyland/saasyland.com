@@ -6,7 +6,10 @@ import { type RenderOptions, render } from "@testing-library/react"
 
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
-export const createTestRouter = (path = "/", routeTree: AnyRoute = createRootRoute()) =>
+export const createTestRouter = ({
+  path = "/",
+  routeTree = createRootRoute(),
+}: { readonly path?: string; readonly routeTree?: AnyRoute } = {}) =>
   createRouter({ history: createMemoryHistory({ initialEntries: [path] }), rewrite: LOCALE_REWRITE, routeTree })
 
 export const TestProviders = ({
@@ -23,17 +26,16 @@ export const TestProviders = ({
   </QueryClientProvider>
 )
 
-export const renderWithRouter = (
-  ui: ReactElement,
-  {
-    router = createTestRouter(),
-    queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } }),
-    ...options
-  }: RenderOptions & {
-    router?: ReturnType<typeof createTestRouter>
-    queryClient?: QueryClient
-  } = {},
-) => ({
+export const renderWithRouter = ({
+  queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } }),
+  router = createTestRouter(),
+  ui,
+  ...options
+}: RenderOptions & {
+  readonly queryClient?: QueryClient
+  readonly router?: ReturnType<typeof createTestRouter>
+  readonly ui: ReactElement
+}) => ({
   ...render(
     <TestProviders router={router} queryClient={queryClient}>
       {ui}

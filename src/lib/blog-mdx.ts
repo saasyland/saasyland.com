@@ -70,7 +70,7 @@ const elementProblems = (node: unknown): readonly string[] => {
   return [`${tag} has an attribute that is code rather than text, a literal or a frontmatter field`]
 }
 
-const ownProblems = (type: string, node: unknown): readonly string[] => {
+const ownProblems = ({ node, type }: { readonly node: unknown; readonly type: string }): readonly string[] => {
   switch (type) {
     case MDX_NODE.ESM: {
       return ["an import or export statement runs code"]
@@ -91,7 +91,7 @@ const ownProblems = (type: string, node: unknown): readonly string[] => {
 
 const nodeProblems = (node: unknown): readonly string[] => {
   const { children, position, type } = treeNodeSchema.parse(node)
-  const own = ownProblems(type, node).map((problem) => `line ${String(position.start.line)}: ${problem}`)
+  const own = ownProblems({ node, type }).map((problem) => `line ${String(position.start.line)}: ${problem}`)
 
   return [...own, ...children.flatMap((child) => nodeProblems(child))]
 }

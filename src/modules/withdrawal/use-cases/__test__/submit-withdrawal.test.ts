@@ -115,7 +115,7 @@ describe("submit-withdrawal", () => {
   it("records a signed-out buyer's statement against their licence and acknowledges it by email with its content and time", async () => {
     signedOut()
 
-    const receipt = await executeMutation(submitWithdrawalMutation, statement({ locale: "pl-PL" }))
+    const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement({ locale: "pl-PL" }) })
 
     const [row] = await storedWithdrawals()
     expect(row).toMatchObject({
@@ -153,7 +153,7 @@ describe("submit-withdrawal", () => {
   it("tells the site's contact address who withdrew, from which licence and order, on what terms, with links to the account and Polar, and a reply reaches the buyer", async () => {
     signedOut()
 
-    await executeMutation(submitWithdrawalMutation, statement({ email: "BUYER@example.test" }))
+    await executeMutation({ options: submitWithdrawalMutation, variables: statement({ email: "BUYER@example.test" }) })
 
     const [row] = await storedWithdrawals()
     const notification = onlyEmailTo(CONTACT_EMAIL)
@@ -176,7 +176,10 @@ describe("submit-withdrawal", () => {
   it("finds the licence by the invoice number from the purchase confirmation, in any letter case", async () => {
     signedOut()
 
-    await executeMutation(submitWithdrawalMutation, statement({ reference: ` ${WITHDRAWAL_ORDERS.BUYER.invoiceNumber.toLowerCase()} ` }))
+    await executeMutation({
+      options: submitWithdrawalMutation,
+      variables: statement({ reference: ` ${WITHDRAWAL_ORDERS.BUYER.invoiceNumber.toLowerCase()} ` }),
+    })
 
     await expect(storedWithdrawals()).resolves.toMatchObject([
       { licenseId: WITHDRAWAL_LICENSES.BUYER, reference: WITHDRAWAL_ORDERS.BUYER.invoiceNumber.toLowerCase() },
@@ -187,16 +190,16 @@ describe("submit-withdrawal", () => {
     signedOut()
     await db.update(license).set({ deliveredAt: DELIVERED_AT }).where(eq(license.id, WITHDRAWAL_LICENSES.BUYER))
 
-    await executeMutation(submitWithdrawalMutation, statement())
-    await executeMutation(
-      submitWithdrawalMutation,
-      statement({ email: WITHDRAWAL_USERS.NO_CONSENT.email, name: "Grace Buyer", reference: WITHDRAWAL_ORDERS.NO_CONSENT.id }),
-    )
+    await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
+    await executeMutation({
+      options: submitWithdrawalMutation,
+      variables: statement({ email: WITHDRAWAL_USERS.NO_CONSENT.email, name: "Grace Buyer", reference: WITHDRAWAL_ORDERS.NO_CONSENT.id }),
+    })
     vi.setSystemTime(AFTER_THE_PERIOD)
-    await executeMutation(
-      submitWithdrawalMutation,
-      statement({ email: WITHDRAWAL_USERS.NO_CONSENT.email, name: "Grace Buyer", reference: WITHDRAWAL_ORDERS.NO_CONSENT.id }),
-    )
+    await executeMutation({
+      options: submitWithdrawalMutation,
+      variables: statement({ email: WITHDRAWAL_USERS.NO_CONSENT.email, name: "Grace Buyer", reference: WITHDRAWAL_ORDERS.NO_CONSENT.id }),
+    })
 
     const rows = await storedWithdrawals()
     expect(rows.map(({ eligibility }) => eligibility)).toStrictEqual([
@@ -216,7 +219,7 @@ describe("submit-withdrawal", () => {
   ])("still records and acknowledges a statement with $case, unmatched, and asks the owner to find the order", async ({ overrides }) => {
     signedOut()
 
-    const receipt = await executeMutation(submitWithdrawalMutation, statement(overrides))
+    const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement(overrides) })
 
     const [row] = await storedWithdrawals()
     expect(row).toMatchObject({
@@ -232,11 +235,13 @@ describe("submit-withdrawal", () => {
     expect(notification.html).not.toContain("/admin/users/")
     expect(notification.html).not.toContain("/sales/")
   })
+})
 
+describe("submit-withdrawal by a signed-in buyer", () => {
   it("identifies a signed-in buyer by their account, whatever address they want the acknowledgement at", async () => {
     signedInAs(WITHDRAWAL_USERS.BUYER.id)
 
-    await executeMutation(submitWithdrawalMutation, statement({ email: "elsewhere@example.test" }))
+    await executeMutation({ options: submitWithdrawalMutation, variables: statement({ email: "elsewhere@example.test" }) })
 
     await expect(storedWithdrawals()).resolves.toMatchObject([
       {
@@ -253,7 +258,7 @@ describe("submit-withdrawal", () => {
   it("keeps a signed-in visitor's unmatched statement on their own account", async () => {
     signedInAs(WITHDRAWAL_USERS.VISITOR.id)
 
-    await executeMutation(submitWithdrawalMutation, statement({ email: WITHDRAWAL_USERS.VISITOR.email }))
+    await executeMutation({ options: submitWithdrawalMutation, variables: statement({ email: WITHDRAWAL_USERS.VISITOR.email }) })
 
     await expect(storedWithdrawals()).resolves.toMatchObject([
       { eligibility: WITHDRAWAL_ELIGIBILITY.UNMATCHED, licenseId: null, userId: WITHDRAWAL_USERS.VISITOR.id },
@@ -267,7 +272,7 @@ describe("submit-withdrawal delivery", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
     failNextResendDelivery()
 
-    const receipt = await executeMutation(submitWithdrawalMutation, statement())
+    const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
 
     expect(receipt.acknowledged).toBe(false)
     await expect(storedWithdrawals()).resolves.toMatchObject([{ acknowledgedAt: null }])
@@ -281,7 +286,7 @@ describe("submit-withdrawal delivery", () => {
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
     failResendRequest(2)
 
-    const receipt = await executeMutation(submitWithdrawalMutation, statement())
+    const receipt = await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
 
     expect(receipt.acknowledged).toBe(true)
     expect(getSentEmails(CONTACT_EMAIL)).toStrictEqual([])
@@ -294,7 +299,7 @@ describe("submit-withdrawal delivery", () => {
 
     for (const client of ["203.0.113.1", "203.0.113.2", "203.0.113.3", "203.0.113.4"]) {
       vi.mocked(getRequest).mockReturnValue(new Request(`${ORIGIN}/`, { headers: { [IP_ADDRESS_HEADER]: client } }))
-      await executeMutation(submitWithdrawalMutation, statement())
+      await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
     }
 
     expect(await storedWithdrawals()).toHaveLength(4)
@@ -307,11 +312,13 @@ describe("submit-withdrawal limits", () => {
   it("refuses a fourth statement from one client within a minute", async () => {
     signedOut()
 
-    await executeMutation(submitWithdrawalMutation, statement())
-    await executeMutation(submitWithdrawalMutation, statement())
-    await executeMutation(submitWithdrawalMutation, statement())
+    await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
+    await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
+    await executeMutation({ options: submitWithdrawalMutation, variables: statement() })
 
-    await expect(executeMutation(submitWithdrawalMutation, statement())).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(executeMutation({ options: submitWithdrawalMutation, variables: statement() })).rejects.toThrow(
+      ERROR_CODES.TOO_MANY_REQUESTS,
+    )
   })
 
   it.each([
@@ -321,7 +328,9 @@ describe("submit-withdrawal limits", () => {
   ])("rejects $case and stores nothing", async ({ overrides }) => {
     signedOut()
 
-    await expect(executeMutation(submitWithdrawalMutation, statement(overrides))).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: submitWithdrawalMutation, variables: statement(overrides) })).rejects.toThrow(
+      ERROR_CODES.VALIDATION,
+    )
     expect(await storedWithdrawals()).toStrictEqual([])
   })
 
@@ -329,7 +338,7 @@ describe("submit-withdrawal limits", () => {
     signedOut()
     vi.mocked(getRequest).mockReturnValue(new Request(`${APP_URL}.attacker.example/_serverFn/withdraw`))
 
-    await expect(executeMutation(submitWithdrawalMutation, statement())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: submitWithdrawalMutation, variables: statement() })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     expect(await storedWithdrawals()).toStrictEqual([])
   })
 })

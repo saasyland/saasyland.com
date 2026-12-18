@@ -21,7 +21,7 @@ export interface FormErrors {
 
 const PATH_SEPARATOR = /[.[\]]/u
 
-export const isFilled = (value: LocalizedValue, locale: SupportedLocale): boolean => {
+export const isFilled = ({ locale, value }: { readonly locale: SupportedLocale; readonly value: LocalizedValue }): boolean => {
   const text = value[locale]
   if (typeof text === "string") {
     return text.trim().length > 0
@@ -40,12 +40,20 @@ export const invalidLocales = ({ errorMap, fieldMeta }: FormErrors): readonly Su
   return I18N.SUPPORTED_LOCALES.filter((locale) => invalid.has(locale))
 }
 
-const stateOf = (locale: SupportedLocale, sources: readonly LocalizedValue[], invalid: readonly SupportedLocale[]): LocaleState => {
+const stateOf = ({
+  invalid,
+  locale,
+  sources,
+}: {
+  readonly invalid: readonly SupportedLocale[]
+  readonly locale: SupportedLocale
+  readonly sources: readonly LocalizedValue[]
+}): LocaleState => {
   if (invalid.includes(locale)) {
     return LOCALE_STATE.INVALID
   }
 
-  const filled = sources.filter((value) => isFilled(value, locale)).length
+  const filled = sources.filter((value) => isFilled({ locale, value })).length
   if (filled === 0) {
     return LOCALE_STATE.MISSING
   }
@@ -53,8 +61,14 @@ const stateOf = (locale: SupportedLocale, sources: readonly LocalizedValue[], in
   return filled === sources.length ? LOCALE_STATE.COMPLETE : LOCALE_STATE.PARTIAL
 }
 
-export const localeStatuses = (values: readonly LocalizedValue[], invalid: readonly SupportedLocale[]): readonly LocaleStatus[] => {
-  const sources = values.filter((value) => isFilled(value, I18N.DEFAULT_LOCALE))
+export const localeStatuses = ({
+  invalid,
+  values,
+}: {
+  readonly invalid: readonly SupportedLocale[]
+  readonly values: readonly LocalizedValue[]
+}): readonly LocaleStatus[] => {
+  const sources = values.filter((value) => isFilled({ locale: I18N.DEFAULT_LOCALE, value }))
 
-  return I18N.SUPPORTED_LOCALES.map((id) => ({ id, state: stateOf(id, sources, invalid) }))
+  return I18N.SUPPORTED_LOCALES.map((id) => ({ id, state: stateOf({ invalid, locale: id, sources }) }))
 }

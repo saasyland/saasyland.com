@@ -32,7 +32,7 @@ export const localizedListSchema = zod.partialRecord(
     .max(LOCALIZED_LIST_MAX_ITEMS, { error: "tooManyItems" }),
 )
 
-export const localize = (text: LocalizedText, locale: SupportedLocale): string => {
+export const localize = ({ locale, text }: { readonly locale: SupportedLocale; readonly text: LocalizedText }): string => {
   const translation = text[locale]
 
   if (translation !== undefined && translation.length > 0) {
@@ -42,7 +42,7 @@ export const localize = (text: LocalizedText, locale: SupportedLocale): string =
   return text[I18N.DEFAULT_LOCALE] ?? ""
 }
 
-export const localizeList = (list: LocalizedList, locale: SupportedLocale): string[] => {
+export const localizeList = ({ list, locale }: { readonly list: LocalizedList; readonly locale: SupportedLocale }): string[] => {
   const translation = list[locale]
 
   if (translation !== undefined && translation.length > 0) {

@@ -46,7 +46,7 @@ const lastLine = (stdout: string): string => {
   return output.slice(output.lastIndexOf(LINE_BREAK) + 1)
 }
 
-const parsedOutcome = <Outcome>(schema: zod.ZodType<Outcome>, run: CliRun, command: readonly string[]): Outcome => {
+const parsedOutcome = <Outcome>({ command, run, schema }: { readonly command: readonly string[]; readonly run: CliRun; readonly schema: zod.ZodType<Outcome> }): Outcome => {
   const [printed] = decodeJson(lastLine(run.stdout))
   const outcome = schema.safeParse(printed)
 
@@ -60,8 +60,8 @@ const parsedOutcome = <Outcome>(schema: zod.ZodType<Outcome>, run: CliRun, comma
 export const verifyCliJourney = (run: CliRunner): string => {
   const init = run(CLI_JOURNEY_COMMANDS.INIT)
   const deactivate = run(CLI_JOURNEY_COMMANDS.DEACTIVATE)
-  const planned = parsedOutcome(plannedSchema, init, CLI_JOURNEY_COMMANDS.INIT)
-  parsedOutcome(deactivatedSchema, deactivate, CLI_JOURNEY_COMMANDS.DEACTIVATE)
+  const planned = parsedOutcome({ schema: plannedSchema, run: init, command: CLI_JOURNEY_COMMANDS.INIT })
+  parsedOutcome({ schema: deactivatedSchema, run: deactivate, command: CLI_JOURNEY_COMMANDS.DEACTIVATE })
 
   return `${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT} downloaded release ${planned.version} with the test licence and planned ${String(planned.files.length)} files, then freed its machine.`
 }

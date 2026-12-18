@@ -22,24 +22,25 @@ const WORDS_PER_MINUTE = 220
 const DOCS = {
   [`${DOCS_DIRECTORY}/meta.en-US.json`]: JSON.stringify({ pages: ["index", "guide"], title: "Documentation" }),
   [`${DOCS_DIRECTORY}/meta.pl-PL.json`]: JSON.stringify({ pages: ["index", "guide"], title: "Dokumentacja" }),
-  [`${DOCS_DIRECTORY}/index.en-US.mdx`]: mdx({ title: "Docs" }, "Welcome to the documentation.\n"),
-  [`${DOCS_DIRECTORY}/index.pl-PL.mdx`]: mdx({ title: "Dokumentacja" }, "Witamy w dokumentacji.\n"),
-  [`${DOCS_DIRECTORY}/unlisted.en-US.mdx`]: mdx({ title: "Unlisted" }, "A page that no meta file lists.\n"),
+  [`${DOCS_DIRECTORY}/index.en-US.mdx`]: mdx({ body: "Welcome to the documentation.\n", frontmatter: { title: "Docs" } }),
+  [`${DOCS_DIRECTORY}/index.pl-PL.mdx`]: mdx({ body: "Witamy w dokumentacji.\n", frontmatter: { title: "Dokumentacja" } }),
+  [`${DOCS_DIRECTORY}/unlisted.en-US.mdx`]: mdx({ body: "A page that no meta file lists.\n", frontmatter: { title: "Unlisted" } }),
   [`${DOCS_DIRECTORY}/guide/meta.en-US.json`]: JSON.stringify({ icon: "Rocket", pages: ["install"], title: "Guide" }),
   [`${DOCS_DIRECTORY}/guide/meta.pl-PL.json`]: JSON.stringify({ icon: "Rocket", pages: ["install"], title: "Przewodnik" }),
-  [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx(
-    { description: "Install the starter", title: "Install" },
-    "## Clone the repository\n\nClone the starter and install dependencies.\n",
-  ),
-  [`${DOCS_DIRECTORY}/guide/install.pl-PL.mdx`]: mdx(
-    { description: "Instalacja startera", title: "Instalacja" },
-    "## Sklonuj repozytorium\n\nSklonuj starter i zainstaluj zależności.\n",
-  ),
+  [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx({
+    body: "## Clone the repository\n\nClone the starter and install dependencies.\n",
+    frontmatter: { description: "Install the starter", title: "Install" },
+  }),
+  [`${DOCS_DIRECTORY}/guide/install.pl-PL.mdx`]: mdx({
+    body: "## Sklonuj repozytorium\n\nSklonuj starter i zainstaluj zależności.\n",
+    frontmatter: { description: "Instalacja startera", title: "Instalacja" },
+  }),
 }
 
 const BLOG = {
-  [`${BLOG_DIRECTORY}/newer.en-US.mdx`]: mdx(
-    {
+  [`${BLOG_DIRECTORY}/newer.en-US.mdx`]: mdx({
+    body: `## Start with \`bun\` and **care**\n\n${"word ".repeat(660)}\n\n### Ship <Badge>it</Badge>\n\nDone.\n`,
+    frontmatter: {
       author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
       date: "2026-09-02",
       description: "Newer description",
@@ -47,10 +48,10 @@ const BLOG = {
       tags: [BLOG_TAG.STACK],
       title: "Newer",
     },
-    `## Start with \`bun\` and **care**\n\n${"word ".repeat(660)}\n\n### Ship <Badge>it</Badge>\n\nDone.\n`,
-  ),
-  [`${BLOG_DIRECTORY}/older.en-US.mdx`]: mdx(
-    {
+  }),
+  [`${BLOG_DIRECTORY}/older.en-US.mdx`]: mdx({
+    body: "Three short words\n",
+    frontmatter: {
       author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
       date: "2025-01-01",
       description: "Older description",
@@ -60,19 +61,18 @@ const BLOG = {
       title: "Older",
       updated: "2026-01-01",
     },
-    "Three short words\n",
-  ),
-  [`${BLOG_DIRECTORY}/draft.en-US.mdx`]: mdx(
-    { author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: "2026-12-01", published: false, title: "Draft" },
-    "Draft text.\n",
-  ),
-  [`${BLOG_DIRECTORY}/newer.ja-JP.mdx`]: mdx(
-    { author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: "2026-09-02", title: "日本語" },
-    `${"認証と請求の仕組みを学びます。".repeat(100)}\n`,
-  ),
+  }),
+  [`${BLOG_DIRECTORY}/draft.en-US.mdx`]: mdx({
+    body: "Draft text.\n",
+    frontmatter: { author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: "2026-12-01", published: false, title: "Draft" },
+  }),
+  [`${BLOG_DIRECTORY}/newer.ja-JP.mdx`]: mdx({
+    body: `${"認証と請求の仕組みを学びます。".repeat(100)}\n`,
+    frontmatter: { author: BLOG_AUTHOR.PIOTR_BOROWIECKI, date: "2026-09-02", title: "日本語" },
+  }),
 }
 
-const searchWith = (exported: unknown, query: string) => {
+const searchWith = ({ exported, query }: { readonly exported: unknown; readonly query: string }) => {
   vi.stubGlobal(
     "fetch",
     vi.fn(() => Promise.resolve(Response.json(exported))),
@@ -87,7 +87,7 @@ afterEach(() => {
 
 describe("docs index", () => {
   it("serializes each locale's page tree and keys its pages by slug, each with the trail of linked sections that leads to it", async () => {
-    const indexes = await createContentIndexes(createContentDirectory(DOCS))
+    const indexes = await createContentIndexes({ root: createContentDirectory(DOCS) })
     const english = await indexes.docs("en-US")
     const polish = await indexes.docs("pl-PL")
 
@@ -160,14 +160,14 @@ describe("docs index", () => {
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
       repository.writeFile(`${DOCS_DIRECTORY}/meta.${locale}.json`, JSON.stringify({ pages: ["index"], title: "Documentation" }))
-      repository.writeFile(`${DOCS_DIRECTORY}/index.${locale}.mdx`, mdx({ title: "Docs" }, "Welcome.\n"))
+      repository.writeFile(`${DOCS_DIRECTORY}/index.${locale}.mdx`, mdx({ body: "Welcome.\n", frontmatter: { title: "Docs" } }))
     }
 
     repository.commit("docs: write the docs", WRITTEN)
-    repository.writeFile(`${DOCS_DIRECTORY}/index.${POLISH}.mdx`, mdx({ title: "Dokumentacja" }, "Witamy.\n"))
+    repository.writeFile(`${DOCS_DIRECTORY}/index.${POLISH}.mdx`, mdx({ body: "Witamy.\n", frontmatter: { title: "Dokumentacja" } }))
     repository.commit("docs: translate the docs", TRANSLATED)
 
-    const { docs } = await createContentIndexes(repository.path, { dated: true })
+    const { docs } = await createContentIndexes({ dated: true, root: repository.path })
     const [english, polish] = await Promise.all([docs(I18N.DEFAULT_LOCALE), docs(POLISH)])
 
     expect(english.pages[""]).toMatchObject({ modified: WRITTEN })
@@ -175,7 +175,7 @@ describe("docs index", () => {
   })
 
   it("falls back to the default locale's page when a translation is missing", async () => {
-    const { docs } = await createContentIndexes(createContentDirectory(DOCS))
+    const { docs } = await createContentIndexes({ root: createContentDirectory(DOCS) })
 
     const { pages } = await docs("pl-PL")
 
@@ -185,7 +185,7 @@ describe("docs index", () => {
 
 describe("blog index", () => {
   it("lists a locale's published posts newest first with their frontmatter, leaving the FAQ to the post that renders it", async () => {
-    const { blog } = await createContentIndexes(createContentDirectory(BLOG))
+    const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
     const posts = await blog("en-US")
 
     expect(posts.map(({ title }) => title)).toStrictEqual(["Newer", "Older"])
@@ -211,7 +211,7 @@ describe("blog index", () => {
   })
 
   it("gives each post its plain-text table of contents and reading time", async () => {
-    const { blog } = await createContentIndexes(createContentDirectory(BLOG))
+    const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
     const [newer, older] = await blog("en-US")
 
     expect(newer?.toc).toStrictEqual([
@@ -223,7 +223,7 @@ describe("blog index", () => {
   })
 
   it("counts words in Japanese prose without spaces", async () => {
-    const { blog } = await createContentIndexes(createContentDirectory(BLOG))
+    const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
     const [post] = await blog("ja-JP")
 
     expect(post?.url).toBe("/blog/newer")
@@ -231,11 +231,11 @@ describe("blog index", () => {
   })
 
   it("dates a post whose frontmatter holds a date", async () => {
-    const { blog } = await createContentIndexes(
-      createContentDirectory({
+    const { blog } = await createContentIndexes({
+      root: createContentDirectory({
         [`${BLOG_DIRECTORY}/dated.en-US.mdx`]: `---\ntitle: Dated\nauthor: ${BLOG_AUTHOR.PIOTR_BOROWIECKI}\ndate: !!timestamp 2026-09-01\nupdated: !!timestamp 2026-10-01\n---\n`,
       }),
-    )
+    })
 
     expect(await blog("en-US")).toMatchObject([{ date: "2026-09-01T00:00:00.000Z", updated: "2026-10-01T00:00:00.000Z" }])
   })
@@ -257,33 +257,35 @@ describe("reading time and table of contents", () => {
 
 describe("search index", () => {
   it("indexes each locale's pages on their own, with their breadcrumbs, headings and text", async () => {
-    const { search } = await createContentIndexes(createContentDirectory(DOCS))
+    const { search } = await createContentIndexes({ root: createContentDirectory(DOCS) })
     const [english, polish] = await Promise.all([search("en-US"), search("pl-PL")])
 
-    expect(await searchWith(english, "dependencies")).toMatchObject([
+    expect(await searchWith({ exported: english, query: "dependencies" })).toMatchObject([
       { breadcrumbs: ["Documentation", "Guide"], content: "Install", type: "page", url: "/docs/guide/install" },
       { content: "Clone the starter and install dependencies.", type: "text", url: "/docs/guide/install#clone-the-repository" },
     ])
-    expect(await searchWith(english, "zależności")).toStrictEqual([])
-    expect(await searchWith(polish, "zależności")).toMatchObject([
+    expect(await searchWith({ exported: english, query: "zależności" })).toStrictEqual([])
+    expect(await searchWith({ exported: polish, query: "zależności" })).toMatchObject([
       { breadcrumbs: ["Dokumentacja", "Przewodnik"], content: "Instalacja", url: "/docs/guide/install" },
       { content: "Sklonuj starter i zainstaluj zależności.", type: "text" },
     ])
-    expect(await searchWith(english, "unlisted")).toMatchObject([{ breadcrumbs: [], content: "Unlisted", url: "/docs/unlisted" }])
+    expect(await searchWith({ exported: english, query: "unlisted" })).toMatchObject([
+      { breadcrumbs: [], content: "Unlisted", url: "/docs/unlisted" },
+    ])
   })
 
   it("links a numbered heading of a docs page by the id of its step, without its number, as the page renders it", async () => {
-    const { search } = await createContentIndexes(
-      createContentDirectory({
+    const { search } = await createContentIndexes({
+      root: createContentDirectory({
         ...DOCS,
-        [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx(
-          { title: "Install" },
-          "## 1. Clone the repository\n\nClone the starter first.\n",
-        ),
+        [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx({
+          body: "## 1. Clone the repository\n\nClone the starter first.\n",
+          frontmatter: { title: "Install" },
+        }),
       }),
-    )
+    })
 
-    expect(await searchWith(await search("en-US"), "clone")).toMatchObject([
+    expect(await searchWith({ exported: await search("en-US"), query: "clone" })).toMatchObject([
       { content: "Install", type: "page", url: "/docs/guide/install" },
       { content: "Clone the repository", type: "heading", url: "/docs/guide/install#clone-the-repository" },
       { content: "Clone the starter first.", type: "text", url: "/docs/guide/install#clone-the-repository" },
@@ -291,14 +293,14 @@ describe("search index", () => {
   })
 
   it("finds a word that every JavaScript object has as a property, such as constructor, by its first letters", async () => {
-    const { search } = await createContentIndexes(
-      createContentDirectory({
+    const { search } = await createContentIndexes({
+      root: createContentDirectory({
         ...DOCS,
-        [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx({ title: "Install" }, "Call the constructor once.\n"),
+        [`${DOCS_DIRECTORY}/guide/install.en-US.mdx`]: mdx({ body: "Call the constructor once.\n", frontmatter: { title: "Install" } }),
       }),
-    )
+    })
 
-    expect(await searchWith(await search("en-US"), "con")).toMatchObject([
+    expect(await searchWith({ exported: await search("en-US"), query: "con" })).toMatchObject([
       { content: "Install", type: "page", url: "/docs/guide/install" },
       { content: "Call the constructor once.", type: "text", url: "/docs/guide/install" },
     ])
@@ -310,15 +312,17 @@ describe("breadcrumbs", () => {
     const install = { name: "Install", type: "page" as const, url: "/docs/guide/install" }
     const overview = { name: "Overview", type: "page" as const, url: "/docs/guide" }
     const breadcrumbs = collectBreadcrumbs({
-      children: [
-        { name: "Start", type: "page", url: "/docs" },
-        { name: "Basics", type: "separator" },
-        { children: [install], index: overview, name: "Guide", type: "folder" },
-        { name: "", type: "separator" },
-        { children: [{ name: "Deep", type: "page", url: "/docs/deep" }], name: "", type: "folder" },
-        { name: "Again", type: "page", url: "/docs" },
-      ],
-      name: "Documentation",
+      folder: {
+        children: [
+          { name: "Start", type: "page", url: "/docs" },
+          { name: "Basics", type: "separator" },
+          { children: [install], index: overview, name: "Guide", type: "folder" },
+          { name: "", type: "separator" },
+          { children: [{ name: "Deep", type: "page", url: "/docs/deep" }], name: "", type: "folder" },
+          { name: "Again", type: "page", url: "/docs" },
+        ],
+        name: "Documentation",
+      },
     })
 
     expect(Object.fromEntries(breadcrumbs)).toStrictEqual({

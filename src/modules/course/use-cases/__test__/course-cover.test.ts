@@ -34,16 +34,20 @@ const signInAs = (role: string): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
 }
 
-const image = (width: number, type: string = COURSE_COVER_STORED_TYPES.webp): File => new File([`cover-${String(width)}`], "blob", { type })
+const image = ({ type = COURSE_COVER_STORED_TYPES.webp, width }: { readonly type?: string | undefined; readonly width: number }): File =>
+  new File([`cover-${String(width)}`], "blob", { type })
 
-const variants = (type?: string) => COURSE_COVER_WIDTHS.map((width) => ({ image: image(width, type), width }))
+const variants = (type?: string) => COURSE_COVER_WIDTHS.map((width) => ({ image: image({ type, width }), width }))
 
 const sized = (file: () => File) => COURSE_COVER_WIDTHS.map((width) => ({ image: file(), width }))
 
 const [SMALLEST] = COURSE_COVER_WIDTHS
 
-const upload = (courseId: string = IDS.COURSE, entries = variants()) =>
-  executeMutation(uploadCourseCoverMutation, coverFormData({ courseId, variants: entries }))
+const upload = ({
+  courseId = IDS.COURSE,
+  entries = variants(),
+}: { readonly courseId?: string; readonly entries?: { image: File; width: 480 | 960 | 1600 }[] } = {}) =>
+  executeMutation({ options: uploadCourseCoverMutation, variables: coverFormData({ courseId, variants: entries }) })
 
 const storedCover = async (courseId: string = IDS.COURSE): Promise<string | null | undefined> => {
   const [row] = await db.select({ cover: course.cover }).from(course).where(eq(course.id, courseId))
@@ -89,7 +93,7 @@ describe("uploadCourseCover", () => {
   it("stores a JPEG cover under a jpg key", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    const { cover } = await upload(IDS.COURSE, variants(COURSE_COVER_STORED_TYPES.jpg))
+    const { cover } = await upload({ courseId: IDS.COURSE, entries: variants(COURSE_COVER_STORED_TYPES.jpg) })
 
     expect(cover).toMatch(/\.jpg$/u)
   })
@@ -108,7 +112,7 @@ describe("uploadCourseCover", () => {
   it.each([
     { entries: variants("image/gif"), name: "a type it would not serve" },
     {
-      entries: [...variants().slice(1), { image: image(SMALLEST, COURSE_COVER_STORED_TYPES.jpg), width: SMALLEST }],
+      entries: [...variants().slice(1), { image: image({ type: COURSE_COVER_STORED_TYPES.jpg, width: SMALLEST }), width: SMALLEST }],
       name: "sizes of different types",
     },
     { entries: variants().slice(1), name: "a missing size" },
@@ -121,7 +125,7 @@ describe("uploadCourseCover", () => {
     signInAs(ROLE_CODES.ADMIN)
     const put = vi.spyOn(env.MEDIA, "put")
 
-    await expect(upload(IDS.COURSE, entries)).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(upload({ courseId: IDS.COURSE, entries })).rejects.toThrow(ERROR_CODES.VALIDATION)
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -129,7 +133,7 @@ describe("uploadCourseCover", () => {
     signInAs(ROLE_CODES.ADMIN)
     const put = vi.spyOn(env.MEDIA, "put")
 
-    await expect(upload(MISSING_ID)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(upload({ courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
     expect(put).not.toHaveBeenCalled()
   })
 
@@ -183,7 +187,9 @@ describe("removeCourseCover", () => {
     signInAs(ROLE_CODES.ADMIN)
     const { cover } = await upload()
 
-    await expect(executeMutation(removeCourseCoverMutation, { courseId: IDS.COURSE })).resolves.toStrictEqual({ id: IDS.COURSE })
+    await expect(executeMutation({ options: removeCourseCoverMutation, variables: { courseId: IDS.COURSE } })).resolves.toStrictEqual({
+      id: IDS.COURSE,
+    })
 
     await expect(storedCover()).resolves.toBeNull()
     await expect(storedTexts(cover ?? "")).resolves.toStrictEqual(GONE)
@@ -193,7 +199,7 @@ describe("removeCourseCover", () => {
     signInAs(ROLE_CODES.ADMIN)
     const remove = vi.spyOn(env.MEDIA, "delete")
 
-    await executeMutation(removeCourseCoverMutation, { courseId: IDS.COURSE })
+    await executeMutation({ options: removeCourseCoverMutation, variables: { courseId: IDS.COURSE } })
 
     await expect(storedCover()).resolves.toBeNull()
     expect(remove).not.toHaveBeenCalled()
@@ -202,13 +208,17 @@ describe("removeCourseCover", () => {
   it("reports a missing course as not found", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(executeMutation(removeCourseCoverMutation, { courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: removeCourseCoverMutation, variables: { courseId: MISSING_ID } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
   })
 
   it("requires the course update permission", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
-    await expect(executeMutation(removeCourseCoverMutation, { courseId: IDS.COURSE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: removeCourseCoverMutation, variables: { courseId: IDS.COURSE } })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
   })
 })
 
@@ -217,7 +227,7 @@ describe("cover files of removed courses", () => {
     signInAs(ROLE_CODES.ADMIN)
     const { cover } = await upload()
 
-    await executeMutation(deleteCoursesMutation, { courseIds: [IDS.COURSE] })
+    await executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } })
 
     await expect(storedTexts(cover ?? "")).resolves.toStrictEqual(GONE)
   })
@@ -225,7 +235,7 @@ describe("cover files of removed courses", () => {
   it("deletes the cover of a course an import removes, keeps a kept course's cover and leaves covers out of the file", async () => {
     signInAs(ROLE_CODES.ADMIN)
     const { cover } = await upload()
-    const exported = await executeMutation(exportCoursesMutation, { courseId: IDS.TUTORIAL })
+    const exported = await executeMutation({ options: exportCoursesMutation, variables: { courseId: IDS.TUTORIAL } })
 
     const read = readCourseDocument(JSON.stringify(exported))
     if (!("document" in read)) {

@@ -38,7 +38,7 @@ describe("bundled locale namespaces", () => {
   it("lays a draft namespace over loaded messages and leaves the loaded tree as it was", () => {
     const loaded = { common: { save: "Save" }, pages: { landing: { hero: { lead: "Kept", title: "Old" } } } }
 
-    expect(overlayMessages(loaded, [["pages.landing.hero", { title: "New" }]])).toEqual({
+    expect(overlayMessages({ base: loaded, entries: [["pages.landing.hero", { title: "New" }]] })).toEqual({
       common: { save: "Save" },
       pages: { landing: { hero: { lead: "Kept", title: "New" } } },
     })

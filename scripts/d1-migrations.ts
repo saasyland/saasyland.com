@@ -19,7 +19,13 @@ export const MIGRATIONS_COMMAND = {
 const MIGRATION_EXTENSION = ".sql"
 const APPLIED_MIGRATIONS = "SELECT name FROM d1_migrations"
 
-export const hasPendingLocalMigrations = (file: string, migrations: readonly string[]): boolean => {
+export const hasPendingLocalMigrations = ({
+  file,
+  migrations,
+}: {
+  readonly file: string
+  readonly migrations: readonly string[]
+}): boolean => {
   if (!existsSync(file)) {
     return true
   }
@@ -44,7 +50,7 @@ export const hasPendingLocalMigrations = (file: string, migrations: readonly str
 
 const argumentsSchema = zod.tuple([zod.enum(MIGRATIONS_COMMAND), zod.enum(ENVIRONMENT)])
 
-export const migrationsArguments = (command: string, mode: string): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
   "exec",
   "cf",
   "d1",
@@ -63,10 +69,13 @@ if (import.meta.main) {
   if (
     command === MIGRATIONS_COMMAND.APPLY &&
     mode === ENVIRONMENT.DEVELOPMENT &&
-    !hasPendingLocalMigrations(databaseFile(databaseId(mode)), migrations)
+    !hasPendingLocalMigrations({ file: databaseFile(databaseId(mode)), migrations })
   ) {
     console.log("No migrations to apply to the local database.")
   } else {
-    process.exitCode = runCommand(packageExecutable(PACKAGE_EXECUTABLE.VP), migrationsArguments(command, mode)).status
+    process.exitCode = runCommand({
+      args: migrationsArguments({ command, mode }),
+      command: packageExecutable({ name: PACKAGE_EXECUTABLE.VP }),
+    }).status
   }
 }

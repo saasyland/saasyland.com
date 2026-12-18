@@ -50,14 +50,20 @@ const LOGO = "logos/0195a2b4-6c8d-7e9f-8a0b-00000000b0b0.webp"
 const PHOTO = new File([new Uint8Array(2500)], "logo.png", { type: "image/png" })
 const SAVED = { address: "2 Market Square\nKraków", name: "Example Studio", supportEmail: "help@example.test" }
 
-const renderCard = (card: "logo" | "profile", profile: BusinessProfile["detail"] = adminBusinessProfile()) => {
+const renderCard = ({
+  card,
+  profile = adminBusinessProfile(),
+}: {
+  readonly card: "logo" | "profile"
+  readonly profile?: BusinessProfile["detail"]
+}) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(businessProfileQuery.queryKey, profile)
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   const ui = card === "logo" ? <BusinessLogoCard /> : <BusinessProfileCard />
 
   return {
-    ...renderAdmin(ui, { path: "/admin/settings", queryClient }),
+    ...renderAdmin({ path: "/admin/settings", queryClient, ui }),
     invalidateQueries,
     user: userEvent.setup({ delay: null }),
   }
@@ -88,7 +94,7 @@ afterEach(() => {
 
 describe("business profile card", () => {
   it("fills the form from the saved profile and saves the edited one", async () => {
-    const { container, invalidateQueries, user } = renderCard("profile")
+    const { container, invalidateQueries, user } = renderCard({ card: "profile" })
     const name = screen.getByRole("textbox", { name: business.name })
 
     expect(container.querySelectorAll("[data-slot=field][data-orientation=responsive]")).toHaveLength(3)
@@ -97,11 +103,11 @@ describe("business profile card", () => {
     expect(screen.getByRole("textbox", { name: business.address })).toHaveValue(adminBusinessProfile().address)
 
     await user.clear(name)
-    await fill(user, name, SAVED.name)
+    await fill({ field: name, text: SAVED.name, user })
     await user.clear(screen.getByRole("textbox", { name: business.supportEmail }))
-    await fill(user, screen.getByRole("textbox", { name: business.supportEmail }), SAVED.supportEmail)
+    await fill({ field: screen.getByRole("textbox", { name: business.supportEmail }), text: SAVED.supportEmail, user })
     await user.clear(screen.getByRole("textbox", { name: business.address }))
-    await fill(user, screen.getByRole("textbox", { name: business.address }), SAVED.address)
+    await fill({ field: screen.getByRole("textbox", { name: business.address }), text: SAVED.address, user })
     await user.click(screen.getByRole("button", { name: business.save }))
 
     await waitFor(() => {
@@ -112,11 +118,11 @@ describe("business profile card", () => {
   })
 
   it("explains each field it refuses after the field loses focus, and saves nothing", async () => {
-    const { user } = renderCard("profile")
+    const { user } = renderCard({ card: "profile" })
 
     await user.clear(screen.getByRole("textbox", { name: business.name }))
     await user.clear(screen.getByRole("textbox", { name: business.supportEmail }))
-    await fill(user, screen.getByRole("textbox", { name: business.supportEmail }), "help")
+    await fill({ field: screen.getByRole("textbox", { name: business.supportEmail }), text: "help", user })
     await user.tab()
     await user.click(screen.getByRole("button", { name: business.save }))
 
@@ -127,19 +133,19 @@ describe("business profile card", () => {
   })
 
   it("names the length a long name may have", async () => {
-    const { user } = renderCard("profile")
+    const { user } = renderCard({ card: "profile" })
 
-    await fill(user, screen.getByRole("textbox", { name: business.name }), "x".repeat(BUSINESS_NAME_MAX_LENGTH))
+    await fill({ field: screen.getByRole("textbox", { name: business.name }), text: "x".repeat(BUSINESS_NAME_MAX_LENGTH), user })
     await user.tab()
 
-    const message = matchableText(validations.nameMaxLength, { max: BUSINESS_NAME_MAX_LENGTH })
+    const message = matchableText({ message: validations.nameMaxLength, values: { max: BUSINESS_NAME_MAX_LENGTH } })
 
     expect(await screen.findByText(message)).toBeVisible()
   })
 
   it("explains a save that failed", async () => {
     mocks.update.mockRejectedValueOnce(new Error(ERROR_CODES.FORBIDDEN))
-    const { user } = renderCard("profile")
+    const { user } = renderCard({ card: "profile" })
 
     await user.click(screen.getByRole("button", { name: business.save }))
 
@@ -151,7 +157,7 @@ describe("business profile card", () => {
 
 describe("business logo card", () => {
   it("shows a placeholder for a profile without a logo and offers only an upload", () => {
-    const { container } = renderCard("logo")
+    const { container } = renderCard({ card: "logo" })
 
     expect(screen.getByRole("heading", { level: 3, name: logoMessages.title })).toBeVisible()
     expect(container.querySelector("[data-slot=business-logo] img")).toBeNull()
@@ -165,7 +171,7 @@ describe("business logo card", () => {
   })
 
   it("scales the chosen image to fit and uploads it, after checking that one is chosen", async () => {
-    const { invalidateQueries, user } = renderCard("logo")
+    const { invalidateQueries, user } = renderCard({ card: "logo" })
 
     await user.click(screen.getByRole("button", { name: logoMessages.upload }))
     expect(await screen.findByText(validations.fileRequired)).toBeVisible()
@@ -196,10 +202,10 @@ describe("business logo card", () => {
     { file: new File(["gif"], "logo.gif", { type: "image/gif" }), message: validations.logoTypeUnsupported },
     {
       file: new File([new Uint8Array(BUSINESS_LOGO_MAX_BYTES + 1)], "huge.png", { type: "image/png" }),
-      message: matchableText(validations.logoTooLarge, { max: 10 }),
+      message: matchableText({ message: validations.logoTooLarge, values: { max: 10 } }),
     },
   ])("refuses $file.name before encoding it", async ({ file, message }) => {
-    renderCard("logo")
+    renderCard({ card: "logo" })
     const user = userEvent.setup({ applyAccept: false, delay: null })
 
     await user.upload(fileInput(), file)
@@ -211,7 +217,7 @@ describe("business logo card", () => {
 
   it("says so when the browser cannot read the image, and uploads nothing", async () => {
     stubImageEncoding({ decodes: false })
-    const { user } = renderCard("logo")
+    const { user } = renderCard({ card: "logo" })
 
     await user.upload(fileInput(), PHOTO)
     await user.click(screen.getByRole("button", { name: logoMessages.upload }))
@@ -224,7 +230,7 @@ describe("business logo card", () => {
 
   it("explains an upload that failed and keeps the chosen image", async () => {
     mocks.upload.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
-    const { user } = renderCard("logo")
+    const { user } = renderCard({ card: "logo" })
 
     await user.upload(fileInput(), PHOTO)
     await user.click(screen.getByRole("button", { name: logoMessages.upload }))
@@ -236,7 +242,7 @@ describe("business logo card", () => {
   })
 
   it("shows the stored logo, offers to replace it and removes it", async () => {
-    const { invalidateQueries, user } = renderCard("logo", adminBusinessProfile({ logo: LOGO }))
+    const { invalidateQueries, user } = renderCard({ card: "logo", profile: adminBusinessProfile({ logo: LOGO }) })
 
     const preview = logoMessages.preview.replace("{name}", adminBusinessProfile().name)
 
@@ -256,7 +262,7 @@ describe("business logo card", () => {
 
   it("explains a removal that failed", async () => {
     mocks.remove.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
-    const { user } = renderCard("logo", adminBusinessProfile({ logo: LOGO }))
+    const { user } = renderCard({ card: "logo", profile: adminBusinessProfile({ logo: LOGO }) })
 
     await user.click(screen.getByRole("button", { name: logoMessages.remove }))
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: logoMessages.removeDialog.cancel }))

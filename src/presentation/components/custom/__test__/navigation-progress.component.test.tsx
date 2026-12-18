@@ -19,7 +19,7 @@ const slowRouter = (loaded: Promise<void>) => {
     createRoute({ getParentRoute: () => rootRoute, loader: () => loaded, path: SLOW }),
   ])
 
-  return createTestRouter(HOME, routeTree)
+  return createTestRouter({ path: HOME, routeTree })
 }
 
 describe("navigation progress", () => {
@@ -28,7 +28,7 @@ describe("navigation progress", () => {
     const router = slowRouter(Promise.resolve())
     await router.load()
 
-    const { container } = renderWithRouter(<NavigationProgress />, { router })
+    const { container } = renderWithRouter({ router, ui: <NavigationProgress /> })
 
     expect(container.querySelector(PROGRESS)).not.toBeInTheDocument()
   })
@@ -38,7 +38,7 @@ describe("navigation progress", () => {
     const loaded = Promise.withResolvers<void>()
     const router = slowRouter(loaded.promise)
     await router.load()
-    const { container } = renderWithRouter(<NavigationProgress />, { router })
+    const { container } = renderWithRouter({ router, ui: <NavigationProgress /> })
 
     let navigation = Promise.resolve()
     act(() => {

@@ -21,7 +21,15 @@ const PASSWORD = "TimezonePassword1!"
 const INVALID_TIMEZONE = "Mars/Olympus_Mons"
 const VALID_TIMEZONE = "Europe/Warsaw"
 
-const postAuth = (path: string, body: Record<string, unknown>, cookie = ""): Promise<Response> =>
+const postAuth = ({
+  body,
+  cookie = "",
+  path,
+}: {
+  readonly body: Record<string, unknown>
+  readonly cookie?: string
+  readonly path: string
+}): Promise<Response> =>
   auth.handler(
     new Request(createTestRequestUrl(`${ROUTES.API.AUTH.BASE}${path}`), {
       body: JSON.stringify(body),
@@ -40,7 +48,7 @@ const createSignedInUser = async (): Promise<{ cookie: string; userId: string }>
     providerId: AUTH_PROVIDER.CREDENTIAL,
     userId: created.id,
   })
-  const response = await postAuth(ROUTES.API.AUTH.SIGN_IN_EMAIL, { email, password: PASSWORD })
+  const response = await postAuth({ body: { email, password: PASSWORD }, path: ROUTES.API.AUTH.SIGN_IN_EMAIL })
   expect(response.status).toBe(HTTP_STATUS.OK)
   const cookie = response.headers
     .getSetCookie()
@@ -51,7 +59,7 @@ const createSignedInUser = async (): Promise<{ cookie: string; userId: string }>
 }
 
 const signUp = async (body: Record<string, unknown>): Promise<Record<string, unknown>> => {
-  const response = await postAuth(ROUTES.API.AUTH.SIGN_UP_EMAIL, { name: "Timezone Tester", password: PASSWORD, ...body })
+  const response = await postAuth({ body: { name: "Timezone Tester", password: PASSWORD, ...body }, path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
   await flushWaitUntil()
   expect(response.status).toBe(HTTP_STATUS.OK)
   const { user: created } = await response.json<{ user: Record<string, unknown> }>()
@@ -69,7 +77,7 @@ describe("validated user timezone", () => {
   it("rejects an unknown timezone over HTTP without touching the stored value", async () => {
     const { cookie, userId } = await createSignedInUser()
 
-    const response = await postAuth(ROUTES.API.AUTH.UPDATE_USER, { timezone: INVALID_TIMEZONE }, cookie)
+    const response = await postAuth({ body: { timezone: INVALID_TIMEZONE }, cookie, path: ROUTES.API.AUTH.UPDATE_USER })
 
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)
     await expect(response.json()).resolves.toMatchObject({ code: "VALIDATION_ERROR" })
@@ -89,11 +97,14 @@ describe("validated user timezone", () => {
   it("rejects an unknown timezone at sign-up before creating the account", async () => {
     const email = `timezone-${crypto.randomUUID()}@example.test`
 
-    const response = await postAuth(ROUTES.API.AUTH.SIGN_UP_EMAIL, {
-      email,
-      name: "Timezone Tester",
-      password: PASSWORD,
-      timezone: INVALID_TIMEZONE,
+    const response = await postAuth({
+      body: {
+        email,
+        name: "Timezone Tester",
+        password: PASSWORD,
+        timezone: INVALID_TIMEZONE,
+      },
+      path: ROUTES.API.AUTH.SIGN_UP_EMAIL,
     })
 
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)

@@ -334,16 +334,16 @@ Evita lo schema che sembra naturale venendo da altri database: leggere una riga,
 **Un contatore che non può sforare.** Il rate limiter conteggia una richiesta con un upsert per limite. La condizione `setWhere` fa sì che il database si rifiuti di conteggiare una richiesta che ha già superato il suo limite, così due isolate che conteggiano lo stesso client nello stesso istante non possono passare entrambi:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
+const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert
     .onConflictDoUpdate({
       set: {
         attempts: sql`case when ${expired} then 1 else ${rateLimit.attempts} + 1 end`,
-        expiresAt: sql`case when ${expired} then ${windowEnd(input, now).getTime()} else ${rateLimit.expiresAt} end`,
+        expiresAt: sql`case when ${expired} then ${windowEnd({ now, rateLimitInput: input }).getTime()} else ${rateLimit.expiresAt} end`,
       },
-      setWhere: not(refuses(input, now)),
+      setWhere: not(refuses({ now, rateLimitInput: input })),
       target: rateLimit.key,
     })
     .returning({ resetsAt: rateLimit.expiresAt })
@@ -441,7 +441,7 @@ Su Workers un deploy è atomico per il codice e non per i dati: il nuovo Worker 
 In saasyland.com, gli schemi stanno nei moduli delle tabelle. `bun run db:generate` trasforma una modifica dello schema in un file SQL con prefisso di timestamp in `src/integrations/drizzle-orm/migrations/`, incluso nello stesso commit della modifica, e Vitest applica ogni migrazione a un database SQLite in memoria prima che partano i test di integrazione. `cf d1 migrations apply` le applica a D1 e registra ogni file applicato nella tabella `d1_migrations`, quindi un deploy esegue solo quelle nuove. `bun run db:migrate:production` esegue `scripts/d1-migrations.ts`, che passa al comando l’ID del database che `cloudflare.config.ts` assegna alla modalità:
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = (command: string, mode: string): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
   "exec",
   "cf",
   "d1",

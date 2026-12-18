@@ -26,14 +26,16 @@ it("formats in the default time zone when no feature contributes a time zone hoo
   const queryClient = new QueryClient()
   await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
 
-  renderWithRouter(
-    <Suspense fallback="pending">
-      <TranslationsProvider>
-        <TimeProbe />
-      </TranslationsProvider>
-    </Suspense>,
-    { queryClient },
-  )
+  renderWithRouter({
+    queryClient,
+    ui: (
+      <Suspense fallback="pending">
+        <TranslationsProvider>
+          <TimeProbe />
+        </TranslationsProvider>
+      </Suspense>
+    ),
+  })
 
   expect(await screen.findByTestId("instant")).toHaveTextContent(`12:00 PM ${I18N.DEFAULT_TIMEZONE}`)
 })

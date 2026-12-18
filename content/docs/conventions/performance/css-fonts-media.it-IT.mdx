@@ -9,7 +9,13 @@ metaTitle: "Prestazioni: CSS, font e media"
 Nessuna pagina ha bisogno di JavaScript per il primo rendering: le pagine pubbliche sono prerenderizzate, e il Worker trasmette in streaming l’HTML delle pagine che renderizza a ogni richiesta. TanStack Start emette un hint `modulepreload` per ogni chunk di cui una pagina potrebbe avere bisogno, più di cento sulla landing page e 200 su `/courses`, e su una rete mobile simulata questi competono con il foglio di stile e i font. La route radice renderizza il suo head con `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) invece che con `HeadContent` di TanStack Router: il componente legge gli stessi tag con `useTags` e li passa a `stripDependencyPreloads`, che rimuove ogni hint tranne quello dello script di ingresso della pagina, lo script di modulo indicato dal manifest di TanStack Start, e gli assegna `fetchpriority="low"`:
 
 ```ts title="src/lib/module-preloads.ts"
-export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+export const stripDependencyPreloads = ({
+  manifest,
+  tags,
+}: {
+  readonly manifest: Manifest | undefined
+  readonly tags: readonly RouterManagedTag[]
+}): RouterManagedTag[] => {
   const entryScripts = entryScriptsOf(manifest)
 
   return tags.flatMap((tag) => {

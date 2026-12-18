@@ -51,17 +51,25 @@ const pageOf = (route: typeof OpenSourceRoute | typeof TanstackStartRoute) => {
   return Page
 }
 
-const renderPage = (route: typeof OpenSourceRoute | typeof TanstackStartRoute, locale: SupportedLocale = "en-US") => {
+const renderPage = ({
+  locale = "en-US",
+  route,
+}: {
+  readonly locale?: SupportedLocale
+  readonly route: typeof OpenSourceRoute | typeof TanstackStartRoute
+}) => {
   const Page = pageOf(route)
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(starCountQuery.queryKey, STAR_COUNT)
 
-  return renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <Page />
-    </IntlProvider>,
-    { queryClient },
-  )
+  return renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <Page />
+      </IntlProvider>
+    ),
+  })
 }
 
 const nodeSchema = zod.looseObject({ "@type": zod.string() })
@@ -79,7 +87,7 @@ const structuredGraph = (container: HTMLElement): GraphNode[] => {
   return graphSchema.parse(JSON.parse(script.innerHTML))["@graph"]
 }
 
-const nodeOf = (graph: readonly GraphNode[], type: string): GraphNode => {
+const nodeOf = ({ graph, type }: { readonly graph: readonly GraphNode[]; readonly type: string }): GraphNode => {
   const node = graph.find((entry) => entry["@type"] === type)
   if (node === undefined) {
     throw new Error(`The structured data has no ${type}`)
@@ -90,7 +98,7 @@ const nodeOf = (graph: readonly GraphNode[], type: string): GraphNode => {
 
 describe("the TanStack Start page", () => {
   it("leads with the kit, the way to pricing and the command that creates a project", () => {
-    renderPage(TanstackStartRoute)
+    renderPage({ route: TanstackStartRoute })
 
     expect(screen.getByRole("heading", { level: 1, name: tanstackStartMessages.title })).toBeVisible()
     expect(screen.getAllByRole("link", { name: tanstackStartMessages.ctaPrimary })[0]).toHaveAttribute("href", `/#pricing`)
@@ -100,7 +108,7 @@ describe("the TanStack Start page", () => {
   })
 
   it("draws the folders the default answers write, with what each one holds", () => {
-    renderPage(TanstackStartRoute)
+    renderPage({ route: TanstackStartRoute })
 
     const tree = screen.getByRole("figure", { name: tanstackStartMessages.tree.label })
     expect(within(tree).getByText("src/")).toBeVisible()
@@ -111,7 +119,7 @@ describe("the TanStack Start page", () => {
   })
 
   it("describes every module and lists what the CLI generates today", () => {
-    renderPage(TanstackStartRoute)
+    renderPage({ route: TanstackStartRoute })
 
     for (const { label } of Object.values(tanstackStartMessages.modules.items)) {
       expect(screen.getByText(label, { selector: "dt" })).toBeVisible()
@@ -123,7 +131,7 @@ describe("the TanStack Start page", () => {
   })
 
   it("compares the kit with supastarter, MakerKit and TanStarter, links their pages and the full comparison", () => {
-    renderPage(TanstackStartRoute)
+    renderPage({ route: TanstackStartRoute })
 
     const table = screen.getByRole("table", { name: tanstackStartMessages.compare.label })
     expect(within(table).getAllByRole("row")).toHaveLength(Object.keys(tanstackStartMessages.compare.rows).length + 1)
@@ -145,7 +153,7 @@ describe("the TanStack Start page", () => {
   })
 
   it("answers the buyer's questions on the page and describes the page in its structured data", () => {
-    const { container } = renderPage(TanstackStartRoute)
+    const { container } = renderPage({ route: TanstackStartRoute })
 
     const questions = Object.values(tanstackStartMessages.faq.items)
     for (const { question } of questions) {
@@ -156,12 +164,12 @@ describe("the TanStack Start page", () => {
 
     const graph = structuredGraph(container)
     expect(graph.map((node) => node["@type"])).toStrictEqual(["WebPage", "BreadcrumbList"])
-    expect(nodeOf(graph, "WebPage")).toMatchObject({ name: tanstackStartMessages.metadata.title })
-    expect(nodeOf(graph, "BreadcrumbList")["itemListElement"]).toHaveLength(2)
+    expect(nodeOf({ graph, type: "WebPage" })).toMatchObject({ name: tanstackStartMessages.metadata.title })
+    expect(nodeOf({ graph, type: "BreadcrumbList" })["itemListElement"]).toHaveLength(2)
   })
 
   it.each(I18N.SUPPORTED_LOCALES)("renders completely in %s", (locale) => {
-    const { container } = renderPage(TanstackStartRoute, locale)
+    const { container } = renderPage({ locale, route: TanstackStartRoute })
 
     expect(container).not.toHaveTextContent("pages.tanstack-start")
     expect(container).not.toHaveTextContent("stack.repository-facts")
@@ -170,7 +178,7 @@ describe("the TanStack Start page", () => {
 
 describe("the open-source page", () => {
   it("shows the stars, the repository and the clone command", () => {
-    renderPage(OpenSourceRoute)
+    renderPage({ route: OpenSourceRoute })
 
     expect(screen.getByRole("heading", { level: 1, name: openSourceMessages.title })).toBeVisible()
     expect(screen.getByText(new Intl.NumberFormat("en-US").format(STAR_COUNT))).toBeVisible()
@@ -181,7 +189,7 @@ describe("the open-source page", () => {
   })
 
   it("lists what the MIT code includes with the counts measured from the repository", () => {
-    renderPage(OpenSourceRoute)
+    renderPage({ route: OpenSourceRoute })
 
     for (const { label } of Object.values(openSourceMessages.includes.items)) {
       expect(screen.getByText(label, { selector: "dt" })).toBeVisible()
@@ -192,7 +200,7 @@ describe("the open-source page", () => {
   })
 
   it("sets cloning against generating, and links the licence's scope", () => {
-    renderPage(OpenSourceRoute)
+    renderPage({ route: OpenSourceRoute })
 
     const table = screen.getByRole("table", { name: openSourceMessages.cli.label })
     expect(within(table).getAllByRole("row")).toHaveLength(Object.keys(openSourceMessages.cli.rows).length + 1)
@@ -202,20 +210,20 @@ describe("the open-source page", () => {
   })
 
   it("describes the repository as source code in its structured data", () => {
-    const { container } = renderPage(OpenSourceRoute)
+    const { container } = renderPage({ route: OpenSourceRoute })
 
     const graph = structuredGraph(container)
-    expect(nodeOf(graph, "SoftwareSourceCode")).toMatchObject({ codeRepository: APP_GITHUB_URL })
-    expect(nodeOf(graph, "WebPage")).toMatchObject({ name: openSourceMessages.metadata.title })
+    expect(nodeOf({ graph, type: "SoftwareSourceCode" })).toMatchObject({ codeRepository: APP_GITHUB_URL })
+    expect(nodeOf({ graph, type: "WebPage" })).toMatchObject({ name: openSourceMessages.metadata.title })
   })
 
   it.each(I18N.SUPPORTED_LOCALES)("renders completely in %s", (locale) => {
-    const { container } = renderPage(OpenSourceRoute, locale)
+    const { container } = renderPage({ locale, route: OpenSourceRoute })
 
     expect(container).not.toHaveTextContent("pages.open-source")
   })
 })
 
 it.each([ROUTES.TANSTACK_START, ROUTES.OPEN_SOURCE, `/pl-PL${ROUTES.OPEN_SOURCE}`])("renders the product page skeleton at %s", (path) => {
-  expectMarketingSkeleton(path, ProductPagePending)
+  expectMarketingSkeleton({ Page: ProductPagePending, path })
 })

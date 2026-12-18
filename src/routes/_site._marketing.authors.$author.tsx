@@ -132,7 +132,7 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
       author,
       description: t(`authors.${author}.description`),
       locale,
-      posts: (Object.groupBy(index, (post) => post.author)[author] ?? []).map((post) => toBlogPostSummary(post, locale)),
+      posts: (Object.groupBy(index, (post) => post.author)[author] ?? []).map((post) => toBlogPostSummary({ locale, post })),
       title: t("author.metaTitle", { name: BLOG_AUTHORS[author].name }),
     }
   },

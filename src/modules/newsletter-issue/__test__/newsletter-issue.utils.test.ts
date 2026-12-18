@@ -14,18 +14,18 @@ const TEXTS = {
 
 describe("issueLocale", () => {
   it("keeps a language whose subject and body are both written", () => {
-    expect(issueLocale(TEXTS, POLISH)).toBe(POLISH)
+    expect(issueLocale({ locale: POLISH, texts: TEXTS })).toBe(POLISH)
   })
 
   it("falls back to the default language when a language misses the subject or the body", () => {
-    expect(issueLocale(TEXTS, GERMAN)).toBe(I18N.DEFAULT_LOCALE)
-    expect(issueLocale(TEXTS, "ja-JP")).toBe(I18N.DEFAULT_LOCALE)
+    expect(issueLocale({ locale: GERMAN, texts: TEXTS })).toBe(I18N.DEFAULT_LOCALE)
+    expect(issueLocale({ locale: "ja-JP", texts: TEXTS })).toBe(I18N.DEFAULT_LOCALE)
   })
 })
 
 describe("issueContent", () => {
   it("returns the language shown with its trimmed subject and its paragraphs", () => {
-    expect(issueContent(TEXTS, GERMAN)).toStrictEqual({
+    expect(issueContent({ locale: GERMAN, texts: TEXTS })).toStrictEqual({
       locale: I18N.DEFAULT_LOCALE,
       paragraphs: [
         { offset: 0, text: "First line\nsecond line" },
@@ -33,7 +33,7 @@ describe("issueContent", () => {
       ],
       subject: "Issue one",
     })
-    expect(issueContent(TEXTS, POLISH)).toStrictEqual({
+    expect(issueContent({ locale: POLISH, texts: TEXTS })).toStrictEqual({
       locale: POLISH,
       paragraphs: [{ offset: 0, text: "Treść" }],
       subject: "Numer pierwszy",
@@ -41,6 +41,10 @@ describe("issueContent", () => {
   })
 
   it("returns an empty issue while nothing is written", () => {
-    expect(issueContent({ body: {}, subject: {} }, POLISH)).toStrictEqual({ locale: I18N.DEFAULT_LOCALE, paragraphs: [], subject: "" })
+    expect(issueContent({ locale: POLISH, texts: { body: {}, subject: {} } })).toStrictEqual({
+      locale: I18N.DEFAULT_LOCALE,
+      paragraphs: [],
+      subject: "",
+    })
   })
 })

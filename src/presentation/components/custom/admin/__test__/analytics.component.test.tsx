@@ -51,7 +51,7 @@ const bodyRows = (): HTMLElement[] => within(screen.getByRole("table")).getAllBy
 
 describe("traffic overview", () => {
   it("shows the page views and visits of the period and the page views per day", () => {
-    renderAdmin(<TrafficOverview range={RANGE} />)
+    renderAdmin({ ui: <TrafficOverview range={RANGE} /> })
 
     expect(screen.getByRole("heading", { level: 2, name: labels.traffic.title })).toBeVisible()
     expect(figureOf(labels.traffic.views)).toBe("1,234")
@@ -62,21 +62,21 @@ describe("traffic overview", () => {
   })
 
   it("says when no page was viewed in the period", () => {
-    renderAdmin(<TrafficOverview range={RANGE} />, { queryClient: withTraffic(analyticsTraffic(RANGE, 0)) })
+    renderAdmin({ queryClient: withTraffic(analyticsTraffic({ range: RANGE, views: 0 })), ui: <TrafficOverview range={RANGE} /> })
 
     expect(screen.getByText(labels.traffic.empty)).toBeVisible()
     expect(screen.queryByRole("table")).toBeNull()
   })
 
   it("explains that the counts need a token and links to the setup", () => {
-    renderAdmin(<TrafficOverview range={RANGE} />, { queryClient: withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED }) })
+    renderAdmin({ queryClient: withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED }), ui: <TrafficOverview range={RANGE} /> })
 
     expect(screen.getByText(labels.traffic.unconfigured)).toBeVisible()
     expect(screen.getByRole("link", { name: labels.traffic.setUp })).toHaveAttribute("href", ROUTES.DOCS.FEATURES.ANALYTICS)
   })
 
   it("says when Cloudflare did not answer, without the setup link", () => {
-    renderAdmin(<TrafficOverview range={RANGE} />, { queryClient: withTraffic({ status: ANALYTICS_STATUS.UNAVAILABLE }) })
+    renderAdmin({ queryClient: withTraffic({ status: ANALYTICS_STATUS.UNAVAILABLE }), ui: <TrafficOverview range={RANGE} /> })
 
     expect(screen.getByText(labels.traffic.unavailable)).toBeVisible()
     expect(screen.queryByRole("link")).toBeNull()
@@ -86,7 +86,7 @@ describe("traffic overview", () => {
 describe("traffic breakdown", () => {
   it("lists the top pages, then the sources and countries of the visits in their own tabs", async () => {
     const user = userEvent.setup()
-    renderAdmin(<TrafficBreakdown range={RANGE} />)
+    renderAdmin({ ui: <TrafficBreakdown range={RANGE} /> })
 
     expect(screen.getByRole("tab", { name: labels.pages.title })).toHaveAttribute("aria-selected", "true")
     expect(bodyRows().map((row) => cellsOf(row))).toStrictEqual([
@@ -108,8 +108,9 @@ describe("traffic breakdown", () => {
   })
 
   it("shows nothing while the counts are not available", () => {
-    const { container } = renderAdmin(<TrafficBreakdown range={RANGE} />, {
+    const { container } = renderAdmin({
       queryClient: withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED }),
+      ui: <TrafficBreakdown range={RANGE} />,
     })
 
     expect(container).toBeEmptyDOMElement()
@@ -123,7 +124,7 @@ const stepsOf = (): (string | null)[] =>
 
 describe("sales funnel", () => {
   it("lists every step from visits to generated projects with its share of the step before", () => {
-    renderAdmin(<SalesFunnel range={RANGE} />)
+    renderAdmin({ ui: <SalesFunnel range={RANGE} /> })
 
     expect(screen.getByRole("heading", { level: 2, name: labels.funnel.title })).toBeVisible()
     expect(stepsOf()).toStrictEqual([
@@ -142,7 +143,7 @@ describe("sales funnel", () => {
   it("leaves the steps the Worker counts out when its counts are not available, and shows no share after a step of zero", () => {
     const queryClient = withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED })
     queryClient.setQueryData(salesFunnelQuery({ range: RANGE }).queryKey, analyticsSalesFunnel({ accounts: 0, verified: 0 }))
-    renderAdmin(<SalesFunnel range={RANGE} />, { queryClient })
+    renderAdmin({ queryClient, ui: <SalesFunnel range={RANGE} /> })
 
     expect(stepsOf()).toStrictEqual([
       `${labels.funnel.steps.visits}${labels.funnel.notCounted}`,
@@ -159,7 +160,7 @@ describe("sales funnel", () => {
 
 describe("buyer retention", () => {
   it("lists each month's licences with the share activated, used and still active", () => {
-    renderAdmin(<BuyerRetention />)
+    renderAdmin({ ui: <BuyerRetention /> })
 
     expect(screen.getByRole("heading", { level: 2, name: labels.retention.title })).toBeVisible()
     const [newest, older] = bodyRows()
@@ -170,7 +171,7 @@ describe("buyer retention", () => {
 
 describe("churn", () => {
   it("shows the subscription churn, the subscriptions set to cancel and the refund rate of the period", () => {
-    renderAdmin(<ChurnFigures range={RANGE} />)
+    renderAdmin({ ui: <ChurnFigures range={RANGE} /> })
 
     expect(figureOf(labels.churn.subscriptions)).toBe("13%1 of 8 subscriptions active at the start ended")
     expect(figureOf(labels.churn.cancelling)).toBe(`2${labels.churn.cancellingDetail}`)
@@ -180,7 +181,7 @@ describe("churn", () => {
   it("says there is no base for a rate without subscriptions or orders", () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(churnQuery({ range: RANGE }).queryKey, analyticsChurn({ activeAtStart: 0, churned: 0, orders: 0 }))
-    renderAdmin(<ChurnFigures range={RANGE} />, { queryClient })
+    renderAdmin({ queryClient, ui: <ChurnFigures range={RANGE} /> })
 
     expect(figureOf(labels.churn.subscriptions)).toBe(`${labels.churn.noBase}0 of 0 subscriptions active at the start ended`)
     expect(figureOf(labels.churn.refunds)).toBe(`${labels.churn.noBase}0 of 0 orders placed in this period were refunded`)

@@ -13,7 +13,7 @@ import {
 const wordsIn =
   (glossary: Glossary) =>
   (text: string): string[] =>
-    glossaryMatches(glossary, text).map(({ word }) => word)
+    glossaryMatches({ glossary, text }).map(({ word }) => word)
 
 const found = wordsIn(POLISH_GLOSSARY)
 
@@ -86,7 +86,7 @@ describe("glossaryMatches", () => {
   })
 
   it("names the term, its meaning and the terms the glossary prefers", () => {
-    const [match] = glossaryMatches(POLISH_GLOSSARY, "Nie wspiera.")
+    const [match] = glossaryMatches({ glossary: POLISH_GLOSSARY, text: "Nie wspiera." })
 
     expect(match?.index).toBe(4)
     expect(match?.word).toBe("wspiera")

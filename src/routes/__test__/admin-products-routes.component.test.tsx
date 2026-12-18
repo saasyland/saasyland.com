@@ -110,7 +110,7 @@ const renderProducts = (catalogue: PolarCatalogue = LISTED) => {
   queryClient.setQueryData(polarProductsQuery.queryKey, catalogue)
   queryClient.setQueryData(productSalesQuery.queryKey, { products: SALES })
 
-  return renderAdminPage(ProductsRoute.options.component, { path: "/admin/products", queryClient })
+  return renderAdminPage({ Page: ProductsRoute.options.component, path: "/admin/products", queryClient })
 }
 
 const rowOf = (name: string): HTMLElement => {
@@ -214,7 +214,7 @@ describe("admin products", () => {
     const user = controlTimers()
     renderProducts()
 
-    await fill(user, screen.getByRole("searchbox", { name: productsMessages.table.search }), "plan")
+    await fill({ field: screen.getByRole("searchbox", { name: productsMessages.table.search }), text: "plan", user })
     await passTime(DATA_GRID_TYPING_DELAY_MS)
 
     expect(screen.getAllByRole("row")).toHaveLength(2)
@@ -261,7 +261,7 @@ describe("admin products export", () => {
 describe("admin products skeleton", () => {
   it("renders the skeleton of the products page", () => {
     const page = markupOf(<AdminProductsPending />)
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/products", routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/products", routeTree }), ui: <AdminPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)

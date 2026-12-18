@@ -28,22 +28,26 @@ export const createSocialCardRenderer = async () => {
   const renderer = new Renderer()
   const [stylesheet, fonts] = await Promise.all([readFile(STYLESHEET, "utf8"), loadFontFaces()])
 
-  const render = async (
-    card: ReactElement,
-    {
-      format = SOCIAL_IMAGE.FORMAT,
-      height = SOCIAL_IMAGE.HEIGHT,
-      lang,
-      width = SOCIAL_IMAGE.WIDTH,
-    }: { format?: OutputFormat; height?: number; lang: SupportedLocale; width?: number },
-  ): Promise<Buffer> => {
+  const render = async ({
+    card,
+    format = SOCIAL_IMAGE.FORMAT,
+    height = SOCIAL_IMAGE.HEIGHT,
+    lang,
+    width = SOCIAL_IMAGE.WIDTH,
+  }: {
+    readonly card: ReactElement
+    readonly format?: OutputFormat
+    readonly height?: number
+    readonly lang: SupportedLocale
+    readonly width?: number
+  }): Promise<Buffer> => {
     const { css, node } = await fromJsx(card)
 
     return renderer.render(node, { css: [stylesheet, ...css], fonts, format, height, lang, width })
   }
 
   const mark = async (size: number): Promise<Buffer> => {
-    const pixels = await render(<MarkCard />, { format: RGBA_PIXELS.FORMAT, height: size, lang: I18N.DEFAULT_LOCALE, width: size })
+    const pixels = await render({ card: <MarkCard />, format: RGBA_PIXELS.FORMAT, height: size, lang: I18N.DEFAULT_LOCALE, width: size })
 
     return sharp(pixels, { raw: { channels: RGBA_PIXELS.CHANNELS, height: size, width: size } })
       .png()
@@ -52,8 +56,8 @@ export const createSocialCardRenderer = async () => {
 
   return {
     favicon: async () => icoFile(await Promise.all(SITE_ICONS.FAVICON.SIZES.map(async (size) => ({ png: await mark(size), size })))),
-    logo: (size: number) => render(<LogoCard />, { height: size, lang: I18N.DEFAULT_LOCALE, width: size }),
-    page: ({ lang, section, title }: PageCardInput) => render(<PageCard section={section} title={title} />, { lang }),
-    site: () => render(<SiteCard />, { lang: I18N.DEFAULT_LOCALE }),
+    logo: (size: number) => render({ card: <LogoCard />, height: size, lang: I18N.DEFAULT_LOCALE, width: size }),
+    page: ({ lang, section, title }: PageCardInput) => render({ card: <PageCard section={section} title={title} />, lang }),
+    site: () => render({ card: <SiteCard />, lang: I18N.DEFAULT_LOCALE }),
   }
 }

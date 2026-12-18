@@ -30,7 +30,9 @@ describe("verify-totp", () => {
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyTotpMock.mockResolvedValue(verifyResult)
 
-    await expect(executeMutation(verifyTotpMutation, { code: "123456", trustDevice: true })).resolves.toMatchObject(verifyResult)
+    await expect(executeMutation({ options: verifyTotpMutation, variables: { code: "123456", trustDevice: true } })).resolves.toMatchObject(
+      verifyResult,
+    )
     expect(verifyTotpMock).toHaveBeenCalledWith({
       body: { code: "123456", trustDevice: true },
       headers: HEADERS,
@@ -44,7 +46,7 @@ describe("verify-totp", () => {
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyTotpMock.mockResolvedValue(verifyResult)
 
-    await expect(executeMutation(verifyTotpMutation, { code: "123456" })).resolves.toMatchObject(verifyResult)
+    await expect(executeMutation({ options: verifyTotpMutation, variables: { code: "123456" } })).resolves.toMatchObject(verifyResult)
     expect(verifyTotpMock).toHaveBeenCalledWith({
       body: { code: "123456" },
       headers: HEADERS,

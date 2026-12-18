@@ -46,11 +46,11 @@ export const getLessonPlayback = createServerFn({ method: "GET" })
     }
 
     const viewer = await resolveViewer()
-    if (!hasLessonAccess(row.access, viewer)) {
+    if (!hasLessonAccess({ access: row.access, viewer })) {
       throw new AppError(viewer.userId === undefined ? ERROR_CODES.UNAUTHORIZED : ERROR_CODES.FORBIDDEN)
     }
 
-    await recordPaidLessonOpened({ access: row.access, id: row.lessonId }, viewer)
+    await recordPaidLessonOpened({ lesson: { access: row.access, id: row.lessonId }, viewer })
 
     return createPlayback({ now: Date.now(), secret: env.AUTH_SECRET, video: row })
   })

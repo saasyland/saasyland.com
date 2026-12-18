@@ -37,7 +37,13 @@ const decodeBase64 = (text: string): Uint8Array<ArrayBuffer> => Uint8Array.from(
 const signingKey = (privateKey: string): Promise<CryptoKey> =>
   crypto.subtle.importKey("pkcs8", decodeBase64(privateKey), SIGNING_ALGORITHM, false, ["sign"])
 
-export const createAppJwt = async ({ appId, privateKey }: GitHubAppCredentials, now = Date.now()): Promise<string> => {
+export const createAppJwt = async ({
+  gitHubAppCredentials: { appId, privateKey },
+  now = Date.now(),
+}: {
+  readonly gitHubAppCredentials: GitHubAppCredentials
+  readonly now?: number
+}): Promise<string> => {
   const issuedAt = Math.floor(now / MILLISECONDS_PER_SECOND) - GITHUB_JWT.BACKDATE_SECONDS
   const unsigned = `${jsonSegment({ alg: GITHUB_JWT.ALGORITHM, typ: "JWT" })}.${jsonSegment({
     exp: issuedAt + GITHUB_JWT.LIFETIME_SECONDS,
@@ -54,7 +60,7 @@ export const githubHeaders = (authorization: string): Record<string, string> => 
 const requestInstallationToken = async (credentials: GitHubAppCredentials): Promise<string> => {
   const response = await fetch(`${GITHUB_API_ORIGIN}/app/installations/${credentials.installationId}/access_tokens`, {
     body: JSON.stringify({ repositories: [GITHUB_REPOSITORY.NAME] }),
-    headers: githubHeaders(`Bearer ${await createAppJwt(credentials)}`),
+    headers: githubHeaders(`Bearer ${await createAppJwt({ gitHubAppCredentials: credentials })}`),
     method: HTTP_METHOD.POST,
     signal: AbortSignal.timeout(GITHUB_REQUEST_TIMEOUT_MS),
   })

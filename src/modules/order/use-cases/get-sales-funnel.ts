@@ -14,13 +14,14 @@ import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
 
-const totalOf = <TRow>(rows: readonly TRow[], pick: (row: TRow) => number): number => rows.reduce((total, row) => total + pick(row), 0)
+const totalOf = <TRow>({ pick, rows }: { readonly pick: (row: TRow) => number; readonly rows: readonly TRow[] }): number =>
+  rows.reduce((total, row) => total + pick(row), 0)
 
 export const getSalesFunnel = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getSalesFunnel"]) => orderZodSchemas.getSalesFunnel.parse(input))
   .handler(async ({ data }) => {
-    const { since } = timeSeries(data.range, new Date())
+    const { since } = timeSeries({ now: new Date(), range: data.range })
     const placedOrders = and(gte(order.placedAt, since), inArray(order.status, REVENUE_ORDER_STATUSES))
     const accountCounts = db
       .select({ accounts: count(), verified: countWhere(eq(user.emailVerified, true)) })
@@ -33,11 +34,11 @@ export const getSalesFunnel = createServerFn({ method: "GET" })
     const [accounts, orders, licenses] = await db.batch([accountCounts, orderCounts, licenseCounts])
 
     return {
-      accounts: totalOf(accounts, (row) => row.accounts),
-      activated: totalOf(licenses, (row) => row.activated),
-      generated: totalOf(licenses, (row) => row.generated),
-      orders: totalOf(orders, (row) => row.orders),
-      verified: totalOf(accounts, (row) => row.verified),
+      accounts: totalOf({ pick: (row) => row.accounts, rows: accounts }),
+      activated: totalOf({ pick: (row) => row.activated, rows: licenses }),
+      generated: totalOf({ pick: (row) => row.generated, rows: licenses }),
+      orders: totalOf({ pick: (row) => row.orders, rows: orders }),
+      verified: totalOf({ pick: (row) => row.verified, rows: accounts }),
     }
   })
 

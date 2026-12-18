@@ -35,21 +35,23 @@ interface Message {
   readonly value: string
 }
 
-const flatten = (node: unknown, prefix = ""): [string, string][] => {
+const flatten = ({ node, prefix = "" }: { readonly node: unknown; readonly prefix?: string }): [string, string][] => {
   if (typeof node === "string") {
     return [[prefix, node]]
   }
 
-  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten(value, prefix === "" ? key : `${prefix}.${key}`))
+  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten({ node: value, prefix: prefix === "" ? key : `${prefix}.${key}` }))
 }
 
-const readJson = (locale: SupportedLocale, file: string): unknown =>
+const readJson = ({ file, locale }: { readonly file: string; readonly locale: SupportedLocale }): unknown =>
   JSON.parse(readFileSync(join(MESSAGES_DIRECTORY, locale, file), "utf8"))
 
 const readMessages = (locale: SupportedLocale): Message[] =>
   readdirSync(join(MESSAGES_DIRECTORY, locale))
     .filter((file) => file.endsWith(".json"))
-    .flatMap((file) => flatten(readJson(locale, file)).map(([key, value]) => ({ id: `${file}:${key}`, nodes: parse(value), value })))
+    .flatMap((file) =>
+      flatten({ node: readJson({ file, locale }) }).map(([key, value]) => ({ id: `${file}:${key}`, nodes: parse(value), value })),
+    )
 
 const childrenOf = (node: MessageFormatElement): MessageFormatElement[][] => {
   if (isSelectElement(node) || isPluralElement(node)) {

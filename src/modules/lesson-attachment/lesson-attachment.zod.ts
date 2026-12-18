@@ -56,7 +56,7 @@ const updateLessonAttachment = attachmentIdInput.extend({ title: localizedTextSc
 
 const uploadLessonAttachment = zod
   .instanceof(FormData)
-  .transform((form) => uploadEntries(form, I18N.SUPPORTED_LOCALES))
+  .transform((form) => uploadEntries({ form, locales: I18N.SUPPORTED_LOCALES }))
   .pipe(
     zod.object({
       file: fileField,

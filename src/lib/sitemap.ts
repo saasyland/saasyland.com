@@ -28,10 +28,16 @@ export const escapeXml = (value: string): string =>
 export const isIndexable = (robots: string | undefined): boolean =>
   robots === undefined || robots === ROBOTS.NOINDEX_NOFOLLOW || !NOINDEX.test(robots)
 
-export const listedPages = <TPage extends Pick<PageHead, "canonical" | "robots">>(pages: readonly TPage[], robotsTxt: string): TPage[] => {
+export const listedPages = <TPage extends Pick<PageHead, "canonical" | "robots">>({
+  pages,
+  robotsTxt,
+}: {
+  readonly pages: readonly TPage[]
+  readonly robotsTxt: string
+}): TPage[] => {
   const rules = parseRobotsRules(robotsTxt)
 
-  return pages.filter(({ canonical, robots }) => isIndexable(robots) && isAllowedByRobots(rules, new URL(canonical).pathname))
+  return pages.filter(({ canonical, robots }) => isIndexable(robots) && isAllowedByRobots({ pathname: new URL(canonical).pathname, rules }))
 }
 
 const clusterOf = ({ alternates }: SitemapPage): string =>
@@ -51,7 +57,7 @@ const missingAlternates = ({ alternates, canonical }: SitemapPage): string[] => 
   ...(alternates.some(({ hreflang }) => hreflang === X_DEFAULT_HREFLANG) ? [] : [`${canonical} names no ${X_DEFAULT_HREFLANG} alternate`]),
 ]
 
-const clusterProblems = (page: SitemapPage, listed: ReadonlyMap<string, SitemapPage>): string[] => {
+const clusterProblems = ({ listed, page }: { readonly listed: ReadonlyMap<string, SitemapPage>; readonly page: SitemapPage }): string[] => {
   const { alternates, canonical } = page
   const urls = [canonical, ...alternates.map(({ href }) => href)]
 
@@ -74,7 +80,10 @@ const findProblems = (pages: readonly SitemapPage[]): string[] => {
   const listed = new Map(pages.map((page) => [page.canonical, page]))
   const duplicates = pages.filter(({ canonical }, index) => pages.findIndex((page) => page.canonical === canonical) !== index)
 
-  return [...duplicates.map(({ canonical }) => `${canonical} is listed twice`), ...pages.flatMap((page) => clusterProblems(page, listed))]
+  return [
+    ...duplicates.map(({ canonical }) => `${canonical} is listed twice`),
+    ...pages.flatMap((page) => clusterProblems({ listed, page })),
+  ]
 }
 
 const lastmodElement = (modified: string): string => `    <lastmod>${modified.slice(0, W3C_DATE_LENGTH)}</lastmod>`

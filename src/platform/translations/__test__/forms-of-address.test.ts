@@ -6,7 +6,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-const problem = (locale: SupportedLocale, word: string): string =>
+const problem = ({ locale, word }: { readonly locale: SupportedLocale; readonly word: string }): string =>
   `uses “${word}” where ${locale} addresses the reader as “${FORMS_OF_ADDRESS[locale].form}”`
 
 describe("FORMS_OF_ADDRESS", () => {
@@ -34,7 +34,7 @@ describe("formOfAddressProblems", () => {
     { found: ["te"], locale: "pt-BR", text: "Uma vez, e depois os vendedores te cobram." },
     { found: ["Твоя", "Ваш"], locale: "uk-UA", text: "Твоя команда готова, і Ваш ключ теж." },
   ] as const)("finds $found in $locale text", ({ found, locale, text }) => {
-    expect(formOfAddressProblems({ locale, text })).toEqual(found.map((word) => problem(locale, word)))
+    expect(formOfAddressProblems({ locale, text })).toEqual(found.map((word) => problem({ locale, word })))
   })
 
   it.each([

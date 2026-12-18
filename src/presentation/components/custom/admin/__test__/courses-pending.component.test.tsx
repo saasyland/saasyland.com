@@ -27,14 +27,14 @@ describe("admin course skeletons", () => {
     [`/admin/courses/${COURSE_ID}/lessons/lesson-sessions`, AdminCourseSectionPending, AdminLessonEditorPending],
   ])("renders the skeleton of the page at %s", (path, Layout, Page) => {
     const page = markupOf(<Page />)
-    const { container } = renderWithRouter(<Layout />, { router: createTestRouter(path, routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <Layout /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)
   })
 
   it("draws the breadcrumb trail of /admin/courses/create", () => {
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/courses/create", routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/courses/create", routeTree }), ui: <AdminPending /> })
 
     expect(breadcrumbDividers(container)).toHaveLength(2)
   })

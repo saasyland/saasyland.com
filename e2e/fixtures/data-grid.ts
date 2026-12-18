@@ -11,10 +11,10 @@ const startsWith = (text: string): RegExp => new RegExp(`^${text}`, "u")
 
 export const filterDialog = (page: Page): Locator => page.getByRole("dialog", { exact: true, name: gridMessages.filters.filter })
 
-export const gridOf = (page: Page, label: string): Locator =>
+export const gridOf = ({ label, page }: { readonly label: string; readonly page: Page }): Locator =>
   page.locator("[data-slot=data-grid]").filter({ has: page.getByRole("table", { name: label }) })
 
-export const filterByOption = async (grid: Locator, column: string, option: string): Promise<void> => {
+export const filterByOption = async ({ column, grid, option }: { readonly column: string; readonly grid: Locator; readonly option: string }): Promise<void> => {
   const page = grid.page()
   await grid.getByRole("button", { name: startsWith(gridMessages.filters.filter) }).click()
   const dialog = filterDialog(page)
@@ -24,22 +24,22 @@ export const filterByOption = async (grid: Locator, column: string, option: stri
   await expect(dialog).toHaveCount(0)
 }
 
-export const removeFilter = async (grid: Locator, column: string): Promise<void> => {
+export const removeFilter = async ({ column, grid }: { readonly column: string; readonly grid: Locator }): Promise<void> => {
   await grid.getByRole("button", { name: gridMessages.filters.remove.replace("{column}", column) }).click()
 }
 
-export const sortBy = async (grid: Locator, column: string): Promise<void> => {
+export const sortBy = async ({ column, grid }: { readonly column: string; readonly grid: Locator }): Promise<void> => {
   await grid.getByRole("button", { exact: true, name: column }).click()
   await expect(grid.getByRole("table")).toHaveAttribute("aria-busy", "false")
 }
 
-export const hideColumn = async (grid: Locator, column: string): Promise<void> => {
+export const hideColumn = async ({ column, grid }: { readonly column: string; readonly grid: Locator }): Promise<void> => {
   await grid.getByRole("button", { name: `${column} column options` }).click()
   await grid.page().getByRole("menuitem", { name: gridMessages.column.hide }).click()
   await expect(grid.page().getByRole("menu")).toHaveCount(0)
 }
 
-export const showColumn = async (grid: Locator, column: string): Promise<void> => {
+export const showColumn = async ({ column, grid }: { readonly column: string; readonly grid: Locator }): Promise<void> => {
   await grid.getByRole("button", { name: gridMessages.toolbar.columns }).click()
   await grid.page().getByRole("menuitemcheckbox", { name: column }).click()
   await grid.page().keyboard.press("Escape")
@@ -61,7 +61,7 @@ export const showLargestPage = async (grid: Locator): Promise<void> => {
   await expect(grid.getByRole("table")).toHaveAttribute("aria-busy", "false")
 }
 
-export const chooseRowAction = async (row: Locator, menu: RegExp | string, item: string): Promise<void> => {
+export const chooseRowAction = async ({ item, menu, row }: { readonly item: string; readonly menu: RegExp | string; readonly row: Locator }): Promise<void> => {
   await row.getByRole("button", { exact: true, name: menu }).click()
   await row.page().getByRole("menuitem", { exact: true, name: item }).click()
 }

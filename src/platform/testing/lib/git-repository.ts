@@ -17,8 +17,16 @@ const SETTINGS = [
   "core.hooksPath=/dev/null",
 ]
 
-const git = (cwd: string, args: readonly string[], env: Readonly<Record<string, string>> = {}): string =>
-  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), [...SETTINGS, ...args], {
+const git = ({
+  args,
+  cwd,
+  env = {},
+}: {
+  readonly args: readonly string[]
+  readonly cwd: string
+  readonly env?: Readonly<Record<string, string>>
+}): string =>
+  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), [...SETTINGS, ...args], {
     cwd,
     encoding: "utf8",
     env: { ...process.env, ...env },
@@ -44,30 +52,34 @@ export const createGitRepository = (): GitRepository => {
       rmSync(directory, { force: true, recursive: true })
     }
   })
-  git(path, ["init", "--quiet", "--initial-branch=main"])
+  git({ args: ["init", "--quiet", "--initial-branch=main"], cwd: path })
 
   return {
     cloneShallow: () => {
-      git(tmpdir(), ["clone", "--quiet", "--depth=1", `file://${path}`, clone])
+      git({ args: ["clone", "--quiet", "--depth=1", `file://${path}`, clone], cwd: tmpdir() })
 
       return clone
     },
 
     cloneWithoutTrees: () => {
-      git(path, ["config", "uploadpack.allowFilter", "true"])
-      git(tmpdir(), ["clone", "--quiet", "--filter=tree:0", "--no-checkout", `file://${path}`, treeless])
+      git({ args: ["config", "uploadpack.allowFilter", "true"], cwd: path })
+      git({ args: ["clone", "--quiet", "--filter=tree:0", "--no-checkout", `file://${path}`, treeless], cwd: tmpdir() })
 
       return treeless
     },
 
     commit: (subject, committedAt) => {
-      git(path, ["add", "--all"])
-      git(path, ["commit", "--quiet", "--allow-empty", `--message=${subject}`], {
-        GIT_AUTHOR_DATE: committedAt,
-        GIT_COMMITTER_DATE: committedAt,
+      git({ args: ["add", "--all"], cwd: path })
+      git({
+        args: ["commit", "--quiet", "--allow-empty", `--message=${subject}`],
+        cwd: path,
+        env: {
+          GIT_AUTHOR_DATE: committedAt,
+          GIT_COMMITTER_DATE: committedAt,
+        },
       })
 
-      return git(path, ["rev-parse", "HEAD"])
+      return git({ args: ["rev-parse", "HEAD"], cwd: path })
     },
 
     path,
@@ -77,7 +89,7 @@ export const createGitRepository = (): GitRepository => {
     },
 
     tag: (name) => {
-      git(path, ["tag", name])
+      git({ args: ["tag", name], cwd: path })
     },
 
     writeFile: (file, source) => {

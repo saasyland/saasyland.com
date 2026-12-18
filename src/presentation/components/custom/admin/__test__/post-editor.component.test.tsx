@@ -75,17 +75,17 @@ const HEAD = "a".repeat(40)
 
 type EditorData = Extract<PostEditorData, { configured: true }>
 
-const source = (title: string, body: string, extra = ""): string =>
+const source = ({ body, extra = "", title }: { readonly body: string; readonly extra?: string; readonly title: string }): string =>
   `---\ntitle: "${title}"\nauthor: ${BLOG_AUTHOR.PIOTR_BOROWIECKI}\ndate: 2026-11-01\ntags:\n  - ${BLOG_TAG.RELEASE}\n${extra}---\n\n${body}`
 
 const EXISTING: EditorData = {
   configured: true,
   files: {
     "de-DE": "---\n- not a mapping\n---\n\nText.\n",
-    "en-US": source("Release notes", "- first\n- second\n\nClosing words.\n", 'excerpt: "Short"\n'),
+    "en-US": source({ body: "- first\n- second\n\nClosing words.\n", extra: 'excerpt: "Short"\n', title: "Release notes" }),
   },
   head: HEAD,
-  published: { "en-US": source("Release notes", "Old body.\n") },
+  published: { "en-US": source({ body: "Old body.\n", title: "Release notes" }) },
   pullRequest: undefined,
 }
 
@@ -102,14 +102,14 @@ const OPEN_STATUS: PublishStatus = {
   },
 }
 
-const renderEditor = (data: EditorData, status?: PublishStatus) => {
+const renderEditor = ({ data, status }: { readonly data: EditorData; readonly status?: PublishStatus }) => {
   const queryClient = adminQueryClient()
   if (status !== undefined) {
     queryClient.setQueryData(publishStatusQuery({ slug: SLUG }).queryKey, status)
   }
 
   const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdmin(<PostEditor data={data} slug={SLUG} today={TODAY} />, { path: `/admin/blog/${SLUG}`, queryClient })
+  renderAdmin({ path: `/admin/blog/${SLUG}`, queryClient, ui: <PostEditor data={data} slug={SLUG} today={TODAY} /> })
 
   return { invalidate, user: userEvent.setup() }
 }
@@ -138,7 +138,7 @@ afterEach(() => {
 
 describe("the post editor", () => {
   it("starts a new post in English with no draft, no pull request and publishing off", async () => {
-    renderEditor(NEW_POST, { pullRequest: undefined })
+    renderEditor({ data: NEW_POST, status: { pullRequest: undefined } })
 
     expect(screen.getByRole("heading", { level: 1, name: editor.newTitle })).toBeVisible()
     expect(screen.getByText(`/blog/${SLUG}`)).toBeVisible()
@@ -150,7 +150,7 @@ describe("the post editor", () => {
   })
 
   it("asks for an English title before it saves anything", async () => {
-    const { user } = renderEditor(NEW_POST)
+    const { user } = renderEditor({ data: NEW_POST })
 
     await user.click(screen.getByRole("button", { name: editor.save }))
 
@@ -160,9 +160,9 @@ describe("the post editor", () => {
 
   it("saves a new post as one formatted file per language that has a title", async () => {
     save.mockResolvedValue({ head: HEAD, outcome: POST_SAVE.SAVED })
-    const { invalidate, user } = renderEditor(NEW_POST)
+    const { invalidate, user } = renderEditor({ data: NEW_POST })
 
-    await fill(user, screen.getByRole("textbox", { name: editor.fields.title }), "Editor notes")
+    await fill({ field: screen.getByRole("textbox", { name: editor.fields.title }), text: "Editor notes", user })
     await user.type(await bodyEditor(), "Written here.")
     await user.click(screen.getByRole("button", { name: blogTags.tags.testing }))
     await user.click(screen.getByRole("button", { name: editor.save }))
@@ -185,7 +185,7 @@ describe("the post editor", () => {
 
   it("changes only the blocks the admin edits, marks a revision with today's date and leaves untouched languages alone", async () => {
     save.mockResolvedValue({ outcome: POST_SAVE.CONFLICT })
-    const { user } = renderEditor(EXISTING)
+    const { user } = renderEditor({ data: EXISTING })
 
     await user.click(screen.getByRole("button", { name: "normalize" }))
     await user.type(await bodyEditor(), "{End}{Backspace} More.\n")
@@ -198,7 +198,11 @@ describe("the post editor", () => {
     expect(save).toHaveBeenCalledExactlyOnceWith(
       {
         files: {
-          "en-US": source("Release notes", "- first\n- second\n\nClosing words. More.\n", 'excerpt: "Short"\nupdated: 2026-12-05\n'),
+          "en-US": source({
+            body: "- first\n- second\n\nClosing words. More.\n",
+            extra: 'excerpt: "Short"\nupdated: 2026-12-05\n',
+            title: "Release notes",
+          }),
         },
         head: HEAD,
         slug: SLUG,
@@ -209,25 +213,25 @@ describe("the post editor", () => {
 
   it("says when nothing changed, and names the languages the server refused", async () => {
     save.mockResolvedValue({ locales: ["de-DE"], outcome: POST_SAVE.INVALID })
-    const { user } = renderEditor(EXISTING)
+    const { user } = renderEditor({ data: EXISTING })
 
     await user.click(screen.getByRole("button", { name: editor.save }))
     await waitFor(() => {
       expect(toast.info).toHaveBeenCalledWith(editor.unchanged)
     })
 
-    await fill(user, screen.getByRole("textbox", { name: editor.fields.excerpt }), " and more")
+    await fill({ field: screen.getByRole("textbox", { name: editor.fields.excerpt }), text: " and more", user })
     await user.click(screen.getByRole("button", { name: editor.save }))
     await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(formattedText(editor.invalid, { languages: locales["de-DE"] }))
+      expect(toast.error).toHaveBeenCalledWith(formattedText({ message: editor.invalid, values: { languages: locales["de-DE"] } }))
     })
   })
 
   it("tells the admin when the GitHub App went away between loading and saving", async () => {
     save.mockResolvedValue({ outcome: POST_SAVE.UNCONFIGURED })
-    const { user } = renderEditor(EXISTING)
+    const { user } = renderEditor({ data: EXISTING })
 
-    await fill(user, screen.getByRole("textbox", { name: editor.fields.image }), "/images/blog/notes.webp")
+    await fill({ field: screen.getByRole("textbox", { name: editor.fields.image }), text: "/images/blog/notes.webp", user })
     await user.click(screen.getByRole("button", { name: editor.save }))
 
     await waitFor(() => {
@@ -236,7 +240,7 @@ describe("the post editor", () => {
   })
 
   it("shows the English text under each field of another language, and nothing where English has none", async () => {
-    const { user } = renderEditor(EXISTING)
+    const { user } = renderEditor({ data: EXISTING })
 
     await user.click(screen.getByRole("button", { name: new RegExp(adminLabels.components.formLanguages.label, "u") }))
     await user.click(await screen.findByRole("option", { name: /de-DE/u }))
@@ -249,11 +253,11 @@ describe("the post editor", () => {
 
   it("fills the title of another language in the all-languages panel", async () => {
     save.mockResolvedValue({ head: HEAD, outcome: POST_SAVE.SAVED })
-    const { user } = renderEditor(EXISTING)
+    const { user } = renderEditor({ data: EXISTING })
 
     await user.click(screen.getByRole("button", { name: adminLabels.components.formLanguages.panel.open }))
     const sheet = await screen.findByRole("dialog", { name: adminLabels.components.formLanguages.panel.title })
-    await fill(user, within(sheet).getByRole("textbox", { name: locales["pl-PL"] }), "Notatki")
+    await fill({ field: within(sheet).getByRole("textbox", { name: locales["pl-PL"] }), text: "Notatki", user })
     await user.click(screen.getByRole("button", { name: adminLabels.components.formLanguages.panel.done }))
     await user.click(screen.getByRole("button", { name: editor.save }))
 
@@ -271,18 +275,18 @@ describe("publishing from the post editor", () => {
       .mockResolvedValueOnce({ locales: ["de-DE", "pl-PL"], outcome: POST_PUBLISH.INCOMPLETE })
       .mockResolvedValueOnce({ outcome: POST_PUBLISH.CONFLICT })
       .mockResolvedValueOnce({ outcome: POST_PUBLISH.UNCONFIGURED })
-    const { user } = renderEditor(EXISTING)
+    const { user } = renderEditor({ data: EXISTING })
     const button = screen.getByRole("button", { name: editor.publish })
 
     await user.click(button)
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(formattedText(editor.published, { number: 7 }))
+      expect(toast.success).toHaveBeenCalledWith(formattedText({ message: editor.published, values: { number: 7 } }))
     })
     expect(publish).toHaveBeenCalledWith({ head: HEAD, slug: SLUG }, expect.anything())
     await user.click(button)
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(
-        formattedText(editor.incomplete, { languages: `${locales["de-DE"]} and ${locales["pl-PL"]}` }),
+        formattedText({ message: editor.incomplete, values: { languages: `${locales["de-DE"]} and ${locales["pl-PL"]}` } }),
       )
     })
     await user.click(button)
@@ -294,9 +298,9 @@ describe("publishing from the post editor", () => {
   })
 
   it("keeps publishing off while the form has unsaved changes", async () => {
-    const { user } = renderEditor(EXISTING)
+    const { user } = renderEditor({ data: EXISTING })
 
-    await fill(user, screen.getByRole("textbox", { name: editor.fields.title }), " again")
+    await fill({ field: screen.getByRole("textbox", { name: editor.fields.title }), text: " again", user })
 
     expect(screen.getByRole("button", { name: editor.publish })).toBeDisabled()
   })
@@ -304,10 +308,10 @@ describe("publishing from the post editor", () => {
   it("reports an error from the server for saving and publishing", async () => {
     save.mockRejectedValue(new Error("INTERNAL_ERROR"))
     publish.mockRejectedValue(new Error("INTERNAL_ERROR"))
-    const { user } = renderEditor(EXISTING)
+    const { user } = renderEditor({ data: EXISTING })
 
     await user.click(screen.getByRole("button", { name: editor.publish }))
-    await fill(user, screen.getByRole("textbox", { name: editor.fields.metaTitle }), "Search title")
+    await fill({ field: screen.getByRole("textbox", { name: editor.fields.metaTitle }), text: "Search title", user })
     await user.click(screen.getByRole("button", { name: editor.save }))
 
     await waitFor(() => {
@@ -318,34 +322,37 @@ describe("publishing from the post editor", () => {
 
 describe("the publishing timeline", () => {
   it("shows the draft, the pull request, its checks and the merge while polling", () => {
-    renderEditor(EXISTING, OPEN_STATUS)
+    renderEditor({ data: EXISTING, status: OPEN_STATUS })
 
     expect(screen.getByText(editor.status.draftSaved)).toBeVisible()
     expect(screen.getByRole("link", { name: editor.status.openBranch })).toHaveAttribute("href", `${APP_GITHUB_URL}/tree/blog/${SLUG}`)
-    expect(screen.getByText(formattedText(editor.status.pullRequestOpen, { number: 7 }))).toBeVisible()
+    expect(screen.getByText(formattedText({ message: editor.status.pullRequestOpen, values: { number: 7 } }))).toBeVisible()
     expect(screen.getByRole("link", { name: editor.status.openPullRequest })).toHaveAttribute("href", `${APP_GITHUB_URL}/pull/7`)
-    expect(screen.getByText(matchableText(editor.status.checksFailed, { failed: 1 }))).toBeVisible()
+    expect(screen.getByText(matchableText({ message: editor.status.checksFailed, values: { failed: 1 } }))).toBeVisible()
     expect(screen.getByRole("link", { name: "e2e" })).toHaveAttribute("href", `${APP_GITHUB_URL}/runs/e2e`)
-    expect(screen.getByText(matchableText(editor.status.checksPending, { pending: 2 }))).toBeVisible()
-    expect(screen.getByText(matchableText(editor.status.checksPassed, { passed: 3 }))).toBeVisible()
+    expect(screen.getByText(matchableText({ message: editor.status.checksPending, values: { pending: 2 } }))).toBeVisible()
+    expect(screen.getByText(matchableText({ message: editor.status.checksPassed, values: { passed: 3 } }))).toBeVisible()
     expect(screen.getByText(editor.status.notMerged)).toBeVisible()
   })
 
   it("says when the pull request is merged, or closed without merging, and when checks are still running or all passed", () => {
     const pullRequest = { ...OPEN_STATUS.pullRequest, checks: { failed: [], passed: 0, pending: 1 } }
-    renderEditor(EXISTING, { pullRequest: { ...pullRequest, isMerged: true } })
+    renderEditor({ data: EXISTING, status: { pullRequest: { ...pullRequest, isMerged: true } } })
     expect(screen.getByText(editor.status.merged)).toBeVisible()
   })
 
   it("shows a closed pull request and checks that all passed", () => {
-    renderEditor(EXISTING, {
-      pullRequest: { ...OPEN_STATUS.pullRequest, checks: { failed: [], passed: 2, pending: 0 }, state: GITHUB_PULL_REQUEST_STATE.CLOSED },
+    renderEditor({
+      data: EXISTING,
+      status: {
+        pullRequest: { ...OPEN_STATUS.pullRequest, checks: { failed: [], passed: 2, pending: 0 }, state: GITHUB_PULL_REQUEST_STATE.CLOSED },
+      },
     })
-    expect(screen.getByText(formattedText(editor.status.pullRequestClosed, { number: 7 }))).toBeVisible()
+    expect(screen.getByText(formattedText({ message: editor.status.pullRequestClosed, values: { number: 7 } }))).toBeVisible()
   })
 
   it("says it is reading the pull request until GitHub answers", () => {
-    renderEditor(EXISTING)
+    renderEditor({ data: EXISTING })
     expect(screen.getByText(editor.status.loading)).toBeVisible()
   })
 })
@@ -353,7 +360,7 @@ describe("the publishing timeline", () => {
 describe("the new post dialog", () => {
   it("checks the address and opens the editor for it", async () => {
     const user = userEvent.setup()
-    const { router } = renderAdmin(<NewPostDialog />, { path: ROUTES.ADMIN.BLOG })
+    const { router } = renderAdmin({ path: ROUTES.ADMIN.BLOG, ui: <NewPostDialog /> })
     const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
 
     await user.click(screen.getByRole("button", { name: labels.newPost.open }))
@@ -364,12 +371,12 @@ describe("the new post dialog", () => {
 
     await user.click(screen.getByRole("button", { name: labels.newPost.open }))
     const dialog = await screen.findByRole("dialog", { name: labels.newPost.title })
-    await fill(user, within(dialog).getByRole("textbox", { name: labels.newPost.slug }), "Not A Slug")
+    await fill({ field: within(dialog).getByRole("textbox", { name: labels.newPost.slug }), text: "Not A Slug", user })
     await user.click(within(dialog).getByRole("button", { name: labels.newPost.create }))
     expect(await within(dialog).findByText(editor.validation.slugInvalid)).toBeVisible()
 
     await user.clear(within(dialog).getByRole("textbox", { name: labels.newPost.slug }))
-    await fill(user, within(dialog).getByRole("textbox", { name: labels.newPost.slug }), "editor-notes")
+    await fill({ field: within(dialog).getByRole("textbox", { name: labels.newPost.slug }), text: "editor-notes", user })
     await user.click(within(dialog).getByRole("button", { name: labels.newPost.create }))
 
     await waitFor(() => {
@@ -380,7 +387,7 @@ describe("the new post dialog", () => {
 
 describe("the unconfigured editor", () => {
   it("explains the missing GitHub App and links its setup guide", () => {
-    renderAdmin(<PostEditorUnconfigured />)
+    renderAdmin({ ui: <PostEditorUnconfigured /> })
 
     expect(screen.getByText(editor.unconfigured.title)).toBeVisible()
     expect(screen.getByRole("link", { name: editor.unconfigured.docs })).toHaveAttribute("href", ROUTES.DOCS.INTEGRATIONS.GITHUB_APP)

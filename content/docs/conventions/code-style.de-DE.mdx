@@ -23,6 +23,7 @@ oxlint behandelt die Kategorien `correctness`, `nursery`, `pedantic`, `perf`, `s
 | `typescript/no-explicit-any`            | `error`                                                       | Kein Wert ist als `any` typisiert                                                       |
 | `typescript/ban-ts-comment`             | `true` für `@ts-expect-error`, `@ts-ignore` und `@ts-nocheck` | Kein Compilerfehler wird unterdrückt, mit oder ohne Begründung                          |
 | `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                     | Kein `as`-Cast; `as const` und `satisfies` bleiben erlaubt                              |
+| `code-style/named-arguments`            | `error`                                                       | Eine Funktion mit mehr als einem Parameter nimmt ein Objekt                             |
 | `code-style/no-comments`                | `error`                                                       | Kein Kommentar außer einem einzeiligen Link, und nie eine Direktive                     |
 | `code-style/no-multiline-ternary`       | `error`                                                       | Ein ternärer Ausdruck passt in eine Zeile                                               |
 | `code-style/no-undefined-branch`        | `error`                                                       | Kein ternärer Ausdruck mit einem Zweig `undefined` oder `null`, kein `return undefined` |
@@ -157,6 +158,12 @@ Das Tupel, das eine Spalte oder ein Enum-Schema braucht, wird aus dem Objekt geb
 - Eine Konstante, die nur eine Datei verwendet, bleibt in dieser Datei, unterhalb der Importe. Eine Konstante, die mehrere Dateien verwenden, kommt in ihr Modul, nach `src/data` (siehe [Dateien und Benennung](/docs/conventions/files-and-naming)) oder nach `src/modules/_core/constants`. Gib einer einzelnen Konstante nie eine eigene Datei.
 - Typisierte API-Feldnamen wie `license_key_id` sind Eigenschaften, keine Werte, und bleiben Eigenschaftszugriffe.
 
+## Benannte Argumente [#named-arguments]
+
+Eine Funktion mit mehr als einem Parameter nimmt ein Objekt und destrukturiert es, sodass jeder Aufruf benennt, was er übergibt: `serveImmutableFile({ env, request })`, nicht `serveImmutableFile(request, env)`. Ein Aufruf lässt sich dann ohne die Definition daneben lesen, und ein Parameter kann hinzukommen, optional werden oder seinen Platz wechseln, ohne die anderen zu verschieben. Der Typ des Objekts markiert jede Eigenschaft als `readonly`.
+
+`code-style/named-arguments` lässt eine Funktionsdeklaration, eine `const`-Funktion ohne Typ, eine Klassenmethode und eine Objektmethode mit mehr als einem Parameter scheitern. Eine Signatur, die eine andere API vorgibt, bleibt positionell: ein direkt geschriebener Callback wie `items.map((item, index) => …)`, eine als Referenz übergebene Funktion wie `items.toSorted(byName)`, eine `const`, die mit dem Funktionstyp getypt ist, den sie implementiert, eine Methode eines Objekts, dessen Typ der Kontext vorgibt, weil das Objekt als Argument übergeben, einer getypten Variablen zugewiesen oder mit `satisfies` geprüft wird, wie die Handler `fetch` und `scheduled` in `src/server.ts`, und eine Methode einer Klasse, die einen anderen Typ erweitert oder implementiert. Auch ein Type-Guard wie `canUpgrade` bleibt positionell, weil TypeScript einen Parameter eingrenzt, aber keine daraus destrukturierte Eigenschaft.
+
 ## Leerzeilen [#blank-lines]
 
 Eine Leerzeile trennt die Schritte einer Funktion. `code-style/statement-spacing` verlangt sie nach einem Block, der mehrere Zeilen umfasst, vor einem `return`, dem andere Anweisungen vorausgehen, vor einer Deklaration, die das direkt folgende `if` prüft, und zwischen den Elementen eines Objekts oder einer Klasse, wenn eines davon eine mehrzeilige Methode oder Funktion ist. `vp lint --fix` fügt sie ein. `src/server.ts`:
@@ -169,26 +176,35 @@ export default {
 
     const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
     if (handler) {
-      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+      return withSecurityHeaders({
+        response: await handler.fetch(request),
+        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+      })
     }
 
     if (isImmutableFile(pathname)) {
-      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+      return withSecurityHeaders({
+        response: await serveImmutableFile({ env, request }),
+        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+      })
     }
 
     const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
 
     const moved = findMovedPage(pathname)
     if (moved) {
-      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+      return withSecurityHeaders({
+        response: redirectToMovedPage({ movedPage: moved, url }),
+        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+      })
     }
 
-    const { policy, response } = await appResponse(request, env)
+    const { policy, response } = await appResponse({ env, request })
     if (isSelfFramed(pathname)) {
-      return withSelfFraming(response, { policy, protocol })
+      return withSelfFraming({ response, securityContext: { policy, protocol } })
     }
 
-    return withSecurityHeaders(response, { policy, protocol })
+    return withSecurityHeaders({ response, securityContext: { policy, protocol } })
   },
 
   async scheduled(controller: ScheduledController): Promise<void> {

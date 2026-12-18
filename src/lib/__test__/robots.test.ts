@@ -58,7 +58,7 @@ describe("isAllowedByRobots", () => {
     ["/files/guide.pdf.html", true],
     ["/fair", true],
   ])("answers %s with %s, the longest matching rule winning and Allow winning a tie", (pathname, allowed) => {
-    expect(isAllowedByRobots(rules, pathname)).toBe(allowed)
+    expect(isAllowedByRobots({ pathname, rules })).toBe(allowed)
   })
 
   it.each([
@@ -68,12 +68,12 @@ describe("isAllowedByRobots", () => {
   ])("lets the most specific rule win in whichever order %j lists it", (lines, pathname, allowed) => {
     const robotsTxt = ["User-agent: *", ...lines].join("\n")
 
-    expect(isAllowedByRobots(parseRobotsRules(robotsTxt), pathname)).toBe(allowed)
+    expect(isAllowedByRobots({ pathname, rules: parseRobotsRules(robotsTxt) })).toBe(allowed)
   })
 
   it("treats regular expression characters in a rule as literal text", () => {
-    expect(isAllowedByRobots(parseRobotsRules("User-agent: *\nDisallow: /a.b(c)"), "/axb(c)")).toBe(true)
-    expect(isAllowedByRobots(parseRobotsRules("User-agent: *\nDisallow: /a.b(c)"), "/a.b(c)")).toBe(false)
+    expect(isAllowedByRobots({ pathname: "/axb(c)", rules: parseRobotsRules("User-agent: *\nDisallow: /a.b(c)") })).toBe(true)
+    expect(isAllowedByRobots({ pathname: "/a.b(c)", rules: parseRobotsRules("User-agent: *\nDisallow: /a.b(c)") })).toBe(false)
   })
 })
 
@@ -95,26 +95,26 @@ describe("PRODUCTION_ROBOTS_TXT", () => {
     expect(pathlessPrefixes).not.toStrictEqual([])
 
     for (const prefix of pathlessPrefixes) {
-      expect(isAllowedByRobots(rules, prefix), prefix).toBe(false)
-      expect(isAllowedByRobots(rules, `${prefix}/blog`), prefix).toBe(false)
+      expect(isAllowedByRobots({ pathname: prefix, rules }), prefix).toBe(false)
+      expect(isAllowedByRobots({ pathname: `${prefix}/blog`, rules }), prefix).toBe(false)
     }
   })
 
   it("lets crawlers read every address that is not such a route ID", () => {
     expect(rules.filter(({ allow, path }) => !allow && !path.startsWith(PATHLESS_SEGMENT_START))).toStrictEqual([])
-    expect(isAllowedByRobots(rules, "/_serverFn/example")).toBe(true)
+    expect(isAllowedByRobots({ pathname: "/_serverFn/example", rules })).toBe(true)
   })
 })
 
 const CLOUDFLARE_MANAGED_GROUP = "User-agent: *\nContent-Signal: search=yes,ai-train=no,use=reference\nAllow: /\n\n"
 
 it.each(["/", "/docs", "/de-DE/blog/rss.xml"])("keeps crawlers off %s on a preview or test deployment", (pathname) => {
-  expect(isAllowedByRobots(parseRobotsRules(NON_PRODUCTION_ROBOTS_TXT), pathname)).toBe(false)
+  expect(isAllowedByRobots({ pathname, rules: parseRobotsRules(NON_PRODUCTION_ROBOTS_TXT) })).toBe(false)
 })
 
 it.each(["/", "/docs", "/de-DE/blog/rss.xml"])(
   "keeps crawlers off %s when Cloudflare's managed block allows every path in front of it",
   (pathname) => {
-    expect(isAllowedByRobots(parseRobotsRules(`${CLOUDFLARE_MANAGED_GROUP}${NON_PRODUCTION_ROBOTS_TXT}`), pathname)).toBe(false)
+    expect(isAllowedByRobots({ pathname, rules: parseRobotsRules(`${CLOUDFLARE_MANAGED_GROUP}${NON_PRODUCTION_ROBOTS_TXT}`) })).toBe(false)
   },
 )

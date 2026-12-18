@@ -61,7 +61,7 @@ const licence = (status: License["select"]["status"] = LICENSE_STATUS.ACTIVE): N
   withdrawalConsentAt: PURCHASED_AT,
 })
 
-const renderCard = (license: License["userLicense"], role: string = ROLE_CODES.ADMIN) => {
+const renderCard = ({ license, role = ROLE_CODES.ADMIN }: { readonly license: License["userLicense"]; readonly role?: string }) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(userLicenseQuery({ userId: USER_ID }).queryKey, { license })
@@ -69,7 +69,7 @@ const renderCard = (license: License["userLicense"], role: string = ROLE_CODES.A
     machines: [{ state: LICENSE_MACHINES.NO_KEY, userId: USER_ID }],
   })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdmin(<UserLicense userId={USER_ID} />, { queryClient })
+  renderAdmin({ queryClient, ui: <UserLicense userId={USER_ID} /> })
 
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
@@ -93,34 +93,36 @@ afterEach(() => {
 
 describe("the admin's licence actions", () => {
   it("sends the purchase confirmation again and says where it went", async () => {
-    const { user } = renderCard(licence())
+    const { user } = renderCard({ license: licence() })
 
     await user.click(await screen.findByRole("button", { name: copy.resend }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(copy.resent, { email: EMAIL }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: copy.resent, values: { email: EMAIL } }))
     })
     expect(mutations.resend).toHaveBeenCalledExactlyOnceWith({ userId: USER_ID }, expect.anything())
   })
 
   it("revokes the licence once the admin confirms, names the tier and refreshes the card", async () => {
-    const { invalidateQueries, user } = renderCard(licence())
+    const { invalidateQueries, user } = renderCard({ license: licence() })
 
     const dialog = await openRevoke(user)
     expect(
-      within(dialog).getByText(formattedText(copy.revokeDialog.description, { tier: pricingMessages.tiers.agency.name })),
+      within(dialog).getByText(
+        formattedText({ message: copy.revokeDialog.description, values: { tier: pricingMessages.tiers.agency.name } }),
+      ),
     ).toBeVisible()
     await user.click(within(dialog).getByRole("button", { name: copy.revokeDialog.confirm }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(copy.revoked, { email: EMAIL }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: copy.revoked, values: { email: EMAIL } }))
     })
     expect(mutations.revoke).toHaveBeenCalledExactlyOnceWith({ userId: USER_ID }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: LICENSE_QUERY_KEYS.ALL })
   })
 
   it("keeps the licence when the admin cancels", async () => {
-    const { user } = renderCard(licence())
+    const { user } = renderCard({ license: licence() })
 
     const dialog = await openRevoke(user)
     await user.click(within(dialog).getByRole("button", { name: copy.revokeDialog.cancel }))
@@ -134,7 +136,7 @@ describe("the admin's licence actions", () => {
   it("shows the error when either action fails", async () => {
     mutations.resend.mockRejectedValue(new AppError(ERROR_CODES.NOT_FOUND))
     mutations.revoke.mockRejectedValue(new AppError(ERROR_CODES.INTERNAL_ERROR))
-    const { user } = renderCard(licence())
+    const { user } = renderCard({ license: licence() })
 
     await user.click(await screen.findByRole("button", { name: copy.resend }))
     const dialog = await openRevoke(user)
@@ -150,7 +152,7 @@ describe("the admin's licence actions", () => {
     { license: licence(LICENSE_STATUS.REVOKED), role: ROLE_CODES.ADMIN, when: "the licence is no longer active" },
     { license: licence(), role: ROLE_CODES.EDITOR, when: "the role may not change licences" },
   ])("offers no action when $when", async ({ license, role }) => {
-    renderCard(license, role)
+    renderCard({ license, role })
 
     expect(await screen.findByRole("heading", { level: 2, name: labels.title })).toBeVisible()
     expect(screen.queryByRole("button", { name: copy.resend })).toBeNull()

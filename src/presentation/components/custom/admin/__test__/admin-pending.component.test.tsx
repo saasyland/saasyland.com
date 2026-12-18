@@ -16,16 +16,16 @@ describe("admin skeletons", () => {
     ["/de-DE/admin/settings", AdminSettingsPending],
   ])("renders the skeleton of the page at %s", (path, Page) => {
     const queryClient = adminQueryClient()
-    const page = renderWithRouter(<Page />, { queryClient }).container.innerHTML
+    const page = renderWithRouter({ queryClient, ui: <Page /> }).container.innerHTML
     cleanup()
-    const { container } = renderWithRouter(<AdminPending />, { queryClient, router: createTestRouter(path, routeTree) })
+    const { container } = renderWithRouter({ queryClient, router: createTestRouter({ path, routeTree }), ui: <AdminPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)
   })
 
   it("renders only the layout chrome at /admin/unknown", () => {
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/unknown", routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/unknown", routeTree }), ui: <AdminPending /> })
 
     expect(container.firstElementChild).not.toBeNull()
     expect(container.querySelector('[aria-busy="true"]')).toBeNull()
@@ -35,7 +35,7 @@ describe("admin skeletons", () => {
     ["/admin", 1],
     ["/admin/unknown/create", 0],
   ])("draws the breadcrumb trail of %s", (path, dividers) => {
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter(path, routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <AdminPending /> })
 
     expect(breadcrumbDividers(container)).toHaveLength(dividers)
   })

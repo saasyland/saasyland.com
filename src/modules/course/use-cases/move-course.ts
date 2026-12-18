@@ -25,8 +25,8 @@ export const moveCourse = createServerFn({ method: "POST" })
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
-    const [first, ...rest] = reorder(courses, courseId, courses.indexOf(moving) + FIRST_POSITION + offset).map((entry) =>
-      db.update(course).set({ position: entry.position }).where(eq(course.id, entry.id)),
+    const [first, ...rest] = reorder({ id: courseId, items: courses, position: courses.indexOf(moving) + FIRST_POSITION + offset }).map(
+      (entry) => db.update(course).set({ position: entry.position }).where(eq(course.id, entry.id)),
     )
     if (first !== undefined) {
       await db.batch([first, ...rest])

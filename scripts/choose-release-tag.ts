@@ -12,4 +12,4 @@ if (commit === undefined) {
 
 const tags = readTags(process.cwd())
 
-process.stdout.write(`tag=${releaseTag(commit, new Date(), tags)}\n`)
+process.stdout.write(`tag=${releaseTag({ commit, deployedAt: new Date(), tags })}\n`)

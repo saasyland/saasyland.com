@@ -36,7 +36,7 @@ const RELEASED_BY = Date.parse("2026-12-09T12:00:00.000Z")
 const SETTLED = "2026-12-01T00:00:00.000Z"
 const FRESH = "2026-12-11T00:00:00.000Z"
 
-const packument = (latest: string, time: Readonly<Record<string, string>>) => ({
+const packument = ({ latest, time }: { readonly latest: string; readonly time: Readonly<Record<string, string>> }) => ({
   "dist-tags": { latest },
   time: { created: "2020-01-01T00:00:00.000Z", modified: FRESH, ...time },
 })
@@ -124,22 +124,22 @@ describe("isRange and isUpdatedByCommand", () => {
 
 describe("isNewer", () => {
   it("compares the major, minor and patch numbers in turn", () => {
-    expect(isNewer("2.0.0", "1.9.9")).toBe(true)
-    expect(isNewer("1.10.0", "1.9.9")).toBe(true)
-    expect(isNewer("1.9.10", "1.9.9")).toBe(true)
-    expect(isNewer("1.9.8", "1.9.9")).toBe(false)
-    expect(isNewer("1.9.9", "1.9.9")).toBe(false)
+    expect(isNewer({ candidate: "2.0.0", current: "1.9.9" })).toBe(true)
+    expect(isNewer({ candidate: "1.10.0", current: "1.9.9" })).toBe(true)
+    expect(isNewer({ candidate: "1.9.10", current: "1.9.9" })).toBe(true)
+    expect(isNewer({ candidate: "1.9.8", current: "1.9.9" })).toBe(false)
+    expect(isNewer({ candidate: "1.9.9", current: "1.9.9" })).toBe(false)
   })
 
   it("counts the release as newer than its prerelease, and not the other way round", () => {
-    expect(isNewer("0.1.0", "0.1.0-beta.5")).toBe(true)
-    expect(isNewer("0.1.0-beta.6", "0.1.0")).toBe(false)
-    expect(isNewer("0.1.0-beta.4", "0.1.0-beta.5")).toBe(false)
+    expect(isNewer({ candidate: "0.1.0", current: "0.1.0-beta.5" })).toBe(true)
+    expect(isNewer({ candidate: "0.1.0-beta.6", current: "0.1.0" })).toBe(false)
+    expect(isNewer({ candidate: "0.1.0-beta.4", current: "0.1.0-beta.5" })).toBe(false)
   })
 
   it("reports any other version when either one is not semver", () => {
-    expect(isNewer("next", "1.0.0")).toBe(true)
-    expect(isNewer("next", "next")).toBe(false)
+    expect(isNewer({ candidate: "next", current: "1.0.0" })).toBe(true)
+    expect(isNewer({ candidate: "next", current: "next" })).toBe(false)
   })
 })
 
@@ -163,13 +163,19 @@ describe("readMinimumReleaseAge", () => {
 
 describe("settledVersion", () => {
   it("returns the latest version once it is older than the minimum release age", () => {
-    expect(settledVersion(SDK, packument("1.4.0", { "1.3.0": SETTLED, "1.4.0": SETTLED }), RELEASED_BY)).toBe("1.4.0")
+    expect(
+      settledVersion({
+        name: SDK,
+        packument: packument({ latest: "1.4.0", time: { "1.3.0": SETTLED, "1.4.0": SETTLED } }),
+        releasedBy: RELEASED_BY,
+      }),
+    ).toBe("1.4.0")
   })
 
   it("falls back to the newest stable version old enough while the latest one is too new", () => {
     const versions = { "1.2.0": SETTLED, "1.3.0": SETTLED, "1.3.1-beta.1": SETTLED, "1.4.0": FRESH, "2.0.0-rc.1": SETTLED }
 
-    expect(settledVersion(SDK, packument("1.4.0", versions), RELEASED_BY)).toBe("1.3.0")
+    expect(settledVersion({ name: SDK, packument: packument({ latest: "1.4.0", time: versions }), releasedBy: RELEASED_BY })).toBe("1.3.0")
   })
 
   it("picks the highest version, not the one published last, when a backport follows a newer release", () => {
@@ -178,19 +184,25 @@ describe("settledVersion", () => {
       ["1.2.9", SETTLED],
     ])
 
-    expect(settledVersion(SDK, packument("1.3.0", publishedInOrder), RELEASED_BY)).toBe("1.3.0")
+    expect(settledVersion({ name: SDK, packument: packument({ latest: "1.3.0", time: publishedInOrder }), releasedBy: RELEASED_BY })).toBe(
+      "1.3.0",
+    )
   })
 
   it("keeps a prerelease that the latest tag points at", () => {
-    expect(settledVersion(SDK, packument("0.1.0-beta.6", { "0.1.0-beta.5": SETTLED, "0.1.0-beta.6": SETTLED }), RELEASED_BY)).toBe(
-      "0.1.0-beta.6",
-    )
+    expect(
+      settledVersion({
+        name: SDK,
+        packument: packument({ latest: "0.1.0-beta.6", time: { "0.1.0-beta.5": SETTLED, "0.1.0-beta.6": SETTLED } }),
+        releasedBy: RELEASED_BY,
+      }),
+    ).toBe("0.1.0-beta.6")
   })
 
   it("fails when every release is too new", () => {
-    expect(() => settledVersion(SDK, packument("1.0.0", { "1.0.0": FRESH }), RELEASED_BY)).toThrow(
-      `${SDK} has no release published before 2026-12-09T12:00:00.000Z`,
-    )
+    expect(() =>
+      settledVersion({ name: SDK, packument: packument({ latest: "1.0.0", time: { "1.0.0": FRESH } }), releasedBy: RELEASED_BY }),
+    ).toThrow(`${SDK} has no release published before 2026-12-09T12:00:00.000Z`)
   })
 })
 
@@ -201,7 +213,9 @@ describe("latestVersion", () => {
 
   it("reads the newest version of a package older than the minimum release age from the npm registry", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
-    const fetch = vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(packument("1.4.0", { "1.3.0": SETTLED, "1.4.0": FRESH })))
+    const fetch = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(Response.json(packument({ latest: "1.4.0", time: { "1.3.0": SETTLED, "1.4.0": FRESH } })))
 
     await expect(latestVersion(THREE_DAYS)(SDK)).resolves.toBe("1.3.0")
     expect(fetch).toHaveBeenCalledWith(`${NPM_REGISTRY}/${SDK}`)
@@ -209,7 +223,7 @@ describe("latestVersion", () => {
 
   it("fails when no release of the package is old enough", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(packument("1.0.0", { "1.0.0": FRESH })))
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(Response.json(packument({ latest: "1.0.0", time: { "1.0.0": FRESH } })))
 
     await expect(latestVersion(THREE_DAYS)(SDK)).rejects.toThrow(`${SDK} has no release published before 2026-12-09T12:00:00.000Z`)
   })
@@ -237,7 +251,7 @@ describe("outdatedDependencies", () => {
       dependency({ name: VITE_PLUS, package: VITE_PLUS, spec: "1.7.0", version: "1.7.0" }),
     ]
 
-    await expect(outdatedDependencies(dependencies, latestOf)).resolves.toStrictEqual([
+    await expect(outdatedDependencies({ dependencies, latestOf })).resolves.toStrictEqual([
       { ...dependency({}), latest: "6.41.0" },
       { ...dependency({ name: VITE_PLUS, package: VITE_PLUS, spec: "1.7.0", version: "1.7.0" }), latest: "1.8.0" },
     ])

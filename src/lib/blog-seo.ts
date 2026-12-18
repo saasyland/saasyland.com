@@ -56,7 +56,7 @@ const authorPerson = ({ author, authorRole, baseUrl, locale }: AuthorStructuredD
   return {
     "@id": `${url}#person`,
     "@type": "Person",
-    image: absoluteUrl(baseUrl, image),
+    image: absoluteUrl({ baseUrl, path: image }),
     jobTitle: authorRole,
     name,
     sameAs: profiles.map((profile) => profile.url),
@@ -65,7 +65,7 @@ const authorPerson = ({ author, authorRole, baseUrl, locale }: AuthorStructuredD
 }
 
 export const buildBlogPostStructuredData = (input: PostStructuredDataInput): PostStructuredData => {
-  const canonical = absoluteUrl(input.baseUrl, input.url)
+  const canonical = absoluteUrl({ baseUrl: input.baseUrl, path: input.url })
   const { modified, published } = postDates(input)
   const person = authorPerson(input)
 
@@ -89,7 +89,7 @@ export const buildBlogPostStructuredData = (input: PostStructuredDataInput): Pos
     article["image"] = {
       "@type": "ImageObject",
       height: BLOG_COVER.HEIGHT,
-      url: absoluteUrl(input.baseUrl, input.image),
+      url: absoluteUrl({ baseUrl: input.baseUrl, path: input.image }),
       width: BLOG_COVER.WIDTH,
     }
   }
@@ -154,7 +154,7 @@ const blogList = ({ listed, locale, offset, pathname, total }: BlogListInput): S
     "@type": "ListItem",
     name: post.title,
     position: offset + index + 1,
-    url: absoluteUrl(APP_URL, post.url),
+    url: absoluteUrl({ baseUrl: APP_URL, path: post.url }),
   })),
   itemListOrder: ITEM_LIST_ORDER_DESCENDING,
   numberOfItems: total,
@@ -173,7 +173,7 @@ export const buildBlogStructuredData = ({ description, posts, title, ...list }: 
           "@type": "BlogPosting",
           datePublished: toIsoDate(post.date),
           headline: post.title,
-          url: absoluteUrl(APP_URL, post.url),
+          url: absoluteUrl({ baseUrl: APP_URL, path: post.url }),
         })),
         description,
         inLanguage: list.locale,

@@ -92,7 +92,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ### 期間 [#periods]
 
-`timeSeries(period, now)` は期間を今日までの UTC の日に分け、`previousTimeSeries(period, now)` はその直前の同じ日数を返します。サーバー関数が時計を読み、両方の期間の行を 1 回のクエリで読み取り、すべての日を返すため、ブラウザーはサーバーが数えたとおりに描画します。`src/integrations/drizzle-orm/drizzle.time-series.ts` の `bucketOf` は SQLite の `strftime` で行を UTC でグループ化し、`pointsOf` は各合計をその日に入れ、行のない日を 0 で埋めます。アナリティクスページは独自の範囲である `TIME_RANGES` を使い続けます。
+`timeSeries({ now, range: period })` は期間を今日までの UTC の日に分け、`previousTimeSeries({ now, range: period })` はその直前の同じ日数を返します。サーバー関数が時計を読み、両方の期間の行を 1 回のクエリで読み取り、すべての日を返すため、ブラウザーはサーバーが数えたとおりに描画します。`src/integrations/drizzle-orm/drizzle.time-series.ts` の `bucketOf` は SQLite の `strftime` で行を UTC でグループ化し、`pointsOf` は各合計をその日に入れ、行のない日を 0 で埋めます。アナリティクスページは独自の範囲である `TIME_RANGES` を使い続けます。
 
 `PeriodPicker` は `PERIODS` の期間を `RangePicker` に渡します。各期間のラベルは、`TIME_RANGE_BUCKETS`（`src/modules/_core/constants/time-series.ts`）の数と単位から `components.custom.range-picker` の複数形メッセージで作られます。分析ページも同じ選択肢を使い、データグリッドの日付のプリセットも同じ数を使うため、どの言語も日数や月数を手書きしません。
 

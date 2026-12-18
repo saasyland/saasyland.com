@@ -86,7 +86,7 @@ const useFileAttachmentForm = ({ lessonId, onSaved }: FileAttachmentFormOptions)
     validators: { onChange: uploadSchema },
   })
 
-  const languages = useFormLocale(form, ({ title }) => ({ texts: { title } }))
+  const languages = useFormLocale({ form, localized: ({ title }) => ({ texts: { title } }) })
 
   return { form, isPending: upload.isPending, languages }
 }
@@ -114,7 +114,7 @@ export const FileAttachmentDialog = ({ lessonId, trigger }: FileAttachmentDialog
           method="post"
           noValidate
           onSubmit={(event) => {
-            void submitForm(event, form, languages.showFirstInvalid)
+            void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
           }}
         >
           <DialogHeader>

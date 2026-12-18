@@ -32,7 +32,7 @@ import type confirmationMessages from "~/messages/en-US/emails.newsletter-confir
 import { NEWSLETTER_CONFIRMATION_NAMESPACE, NewsletterConfirmationEmail } from "~/src/presentation/emails/newsletter-confirmation-email"
 
 export const subscribeToNewsletter = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("subscribe-to-newsletter", RATE_LIMITS.SENSITIVE)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "subscribe-to-newsletter" })])
   .validator((input: NewsletterSubscriber["subscribeToNewsletter"]) => newsletterSubscriberZodSchemas.subscribeToNewsletter.parse(input))
   .handler(async ({ data: { email, locale, source } }) => {
     const origin = trustedRequestOrigin(getRequest())

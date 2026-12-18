@@ -39,7 +39,15 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
     toc: [],
     updated: undefined,
   }
-  const post = (slug: string, fields: Record<string, unknown>, locale = "en-US") => ({
+  const post = ({
+    fields,
+    locale = "en-US",
+    slug,
+  }: {
+    readonly fields: Record<string, unknown>
+    readonly locale?: string
+    readonly slug: string
+  }) => ({
     ...base,
     path: `${slug}.${locale}.mdx`,
     url: `/blog/${slug}`,
@@ -47,33 +55,39 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
   })
   const posts: Record<string, unknown[]> = {
     "en-US": [
-      post("recent", { date: "2026-09-02", title: "Recent" }),
-      post("older", { title: "Older" }),
-      post("complete", {
-        date: "2025-06-01",
-        description: "Article description",
-        image: "/article.webp",
-        title: "Complete guide",
-        toc: [
-          { depth: 2, title: "Introduction", url: "#intro" },
-          { depth: 3, title: "Deploy", url: "#deploy" },
-        ],
-        updated: "2025-07-01",
+      post({ fields: { date: "2026-09-02", title: "Recent" }, slug: "recent" }),
+      post({ fields: { title: "Older" }, slug: "older" }),
+      post({
+        fields: {
+          date: "2025-06-01",
+          description: "Article description",
+          image: "/article.webp",
+          title: "Complete guide",
+          toc: [
+            { depth: 2, title: "Introduction", url: "#intro" },
+            { depth: 3, title: "Deploy", url: "#deploy" },
+          ],
+          updated: "2025-07-01",
+        },
+        slug: "complete",
       }),
-      post(blog.FEATURED_BLOG_POSTS[0], { date: "2025-01-01", title: "Featured" }),
-      post("minimal", { date: "2024-01-01", summary: undefined, tags: [], title: "Minimal" }),
-      post("compared", {
-        date: "2024-02-01",
-        description: "The long description the article opens with",
-        metaDescription: "The short description search results show",
-        metaTitle: "Compared",
-        title: "The long headline of a comparison",
+      post({ fields: { date: "2025-01-01", title: "Featured" }, slug: blog.FEATURED_BLOG_POSTS[0] }),
+      post({ fields: { date: "2024-01-01", summary: undefined, tags: [], title: "Minimal" }, slug: "minimal" }),
+      post({
+        fields: {
+          date: "2024-02-01",
+          description: "The long description the article opens with",
+          metaDescription: "The short description search results show",
+          metaTitle: "Compared",
+          title: "The long headline of a comparison",
+        },
+        slug: "compared",
       }),
     ],
     "fr-FR": Array.from({ length: blog.BLOG_ARCHIVE.PAGE_SIZE + 1 }, (_, index) =>
-      post(`article-${String(index + 1)}`, { title: `Article ${String(index + 1)}` }, "fr-FR"),
+      post({ fields: { title: `Article ${String(index + 1)}` }, locale: "fr-FR", slug: `article-${String(index + 1)}` }),
     ),
-    "pl-PL": [post("guide", { title: "Przewodnik" }, "pl-PL")],
+    "pl-PL": [post({ fields: { title: "Przewodnik" }, locale: "pl-PL", slug: "guide" })],
   }
 
   return {
@@ -132,7 +146,7 @@ const captureBlogPostLoad = async (path: string) => {
   return { input, loader }
 }
 
-const loadNotes = async (path: string, locale: SupportedLocale) => {
+const loadNotes = async ({ locale, path }: { readonly locale: SupportedLocale; readonly path: string }) => {
   const router = await load(path)
 
   return router.options.context.queryClient.getQueryData(landingNotesQuery(locale).queryKey)
@@ -140,18 +154,18 @@ const loadNotes = async (path: string, locale: SupportedLocale) => {
 
 describe("landing notes loader", () => {
   it("leads the notes with the first featured post, then lists the newest others", async () => {
-    expect(await loadNotes("/", "en-US")).toMatchObject({
+    expect(await loadNotes({ locale: "en-US", path: "/" })).toMatchObject({
       latest: [{ title: "Recent" }, { title: "Older" }, { title: "Complete guide" }],
       lead: { title: "Featured" },
     })
   })
 
   it("leads the notes with the newest post when the language has no featured post", async () => {
-    expect(await loadNotes("/pl-PL", "pl-PL")).toMatchObject({ latest: [], lead: { title: "Przewodnik" } })
+    expect(await loadNotes({ locale: "pl-PL", path: "/pl-PL" })).toMatchObject({ latest: [], lead: { title: "Przewodnik" } })
   })
 
   it("leaves the notes without a lead when the language has no post", async () => {
-    expect(await loadNotes("/de-DE", "de-DE")).toMatchObject({ latest: [], lead: undefined })
+    expect(await loadNotes({ locale: "de-DE", path: "/de-DE" })).toMatchObject({ latest: [], lead: undefined })
   })
 })
 

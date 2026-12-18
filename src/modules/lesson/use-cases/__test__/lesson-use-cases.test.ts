@@ -24,7 +24,7 @@ vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => 
 
 const COURSE_SLUG = "the-walkthrough"
 
-const signIn = (userId: string, role: string = ROLE_CODES.CUSTOMER): void => {
+const signIn = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
 }
 
@@ -59,13 +59,13 @@ describe("getLessonPlayback", () => {
   })
 
   it("lets any account watch an account lesson", async () => {
-    signIn(USERS.VISITOR)
+    signIn({ userId: USERS.VISITOR })
 
     await expect(playback("sessions")).resolves.toHaveProperty("src")
   })
 
   it("refuses a paid lesson to an account without course access", async () => {
-    signIn(USERS.VISITOR)
+    signIn({ userId: USERS.VISITOR })
 
     await expect(playback("billing")).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -74,7 +74,7 @@ describe("getLessonPlayback", () => {
     { name: "an account an area grants course access", role: ROLE_CODES.CUSTOMER, user: USERS.ENTITLED },
     { name: "staff", role: ROLE_CODES.ADMIN, user: USERS.VISITOR },
   ])("signs a paid lesson for $name", async ({ role, user }) => {
-    signIn(user, role)
+    signIn({ role, userId: user })
 
     await expect(playback("billing")).resolves.toHaveProperty("src")
   })
@@ -84,13 +84,13 @@ describe("getLessonPlayback", () => {
     { name: "an unpublished lesson", slug: "unfinished" },
     { name: "a missing lesson", slug: "missing" },
   ])("reports $name as not found", async ({ slug }) => {
-    signIn(USERS.VISITOR, ROLE_CODES.ADMIN)
+    signIn({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(playback(slug)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("reports a lesson of an unpublished course as not found", async () => {
-    signIn(USERS.VISITOR, ROLE_CODES.ADMIN)
+    signIn({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: "unreleased", lessonSlug: "boundaries" }))).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
@@ -106,17 +106,26 @@ const progressOf = async (lessonId: string) => {
 
 describe("saveLessonProgress", () => {
   it("records the position and keeps the first completion", async () => {
-    signIn(USERS.VISITOR)
+    signIn({ userId: USERS.VISITOR })
 
-    await executeMutation(saveLessonProgressMutation, { completed: false, lessonId: LESSON_IDS.ACCOUNT, positionMs: 30_000 })
+    await executeMutation({
+      options: saveLessonProgressMutation,
+      variables: { completed: false, lessonId: LESSON_IDS.ACCOUNT, positionMs: 30_000 },
+    })
     expect(await progressOf(LESSON_IDS.ACCOUNT)).toMatchObject({ completedAt: null, positionMs: 30_000, userId: USERS.VISITOR })
 
-    await executeMutation(saveLessonProgressMutation, { completed: true, lessonId: LESSON_IDS.ACCOUNT, positionMs: 0 })
+    await executeMutation({
+      options: saveLessonProgressMutation,
+      variables: { completed: true, lessonId: LESSON_IDS.ACCOUNT, positionMs: 0 },
+    })
     const completed = await progressOf(LESSON_IDS.ACCOUNT)
     expect(completed?.completedAt).toBeInstanceOf(Date)
 
     await expect(
-      executeMutation(saveLessonProgressMutation, { completed: false, lessonId: LESSON_IDS.ACCOUNT, positionMs: 5000 }),
+      executeMutation({
+        options: saveLessonProgressMutation,
+        variables: { completed: false, lessonId: LESSON_IDS.ACCOUNT, positionMs: 5000 },
+      }),
     ).resolves.toStrictEqual({
       completed: false,
       lessonId: LESSON_IDS.ACCOUNT,
@@ -128,24 +137,27 @@ describe("saveLessonProgress", () => {
     signOut()
 
     await expect(
-      executeMutation(saveLessonProgressMutation, { completed: false, lessonId: LESSON_IDS.PREVIEW, positionMs: 0 }),
+      executeMutation({
+        options: saveLessonProgressMutation,
+        variables: { completed: false, lessonId: LESSON_IDS.PREVIEW, positionMs: 0 },
+      }),
     ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 
   it("refuses a lesson the viewer cannot watch", async () => {
-    signIn(USERS.VISITOR)
+    signIn({ userId: USERS.VISITOR })
 
     await expect(
-      executeMutation(saveLessonProgressMutation, { completed: true, lessonId: LESSON_IDS.PAID, positionMs: 0 }),
+      executeMutation({ options: saveLessonProgressMutation, variables: { completed: true, lessonId: LESSON_IDS.PAID, positionMs: 0 } }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     expect(await progressOf(LESSON_IDS.PAID)).toBeUndefined()
   })
 
   it.each([LESSON_IDS.DRAFT, "missing"])("reports the lesson %s as not found", async (lessonId) => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
 
-    await expect(executeMutation(saveLessonProgressMutation, { completed: false, lessonId, positionMs: 0 })).rejects.toThrow(
-      ERROR_CODES.NOT_FOUND,
-    )
+    await expect(
+      executeMutation({ options: saveLessonProgressMutation, variables: { completed: false, lessonId, positionMs: 0 } }),
+    ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 })

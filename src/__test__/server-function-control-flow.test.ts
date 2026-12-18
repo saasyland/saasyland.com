@@ -31,7 +31,7 @@ interface Source {
   readonly text: string
 }
 
-const analyze = ([path, text]: readonly [string, string]): Source => ({ module: analyzeModule(path, text), path, text })
+const analyze = ([path, text]: readonly [string, string]): Source => ({ module: analyzeModule({ file: path, source: text }), path, text })
 
 const controlFlowImports = ({ module }: Source): string[] =>
   module.bindings
@@ -39,7 +39,13 @@ const controlFlowImports = ({ module }: Source): string[] =>
     .flatMap(({ path }) => path)
     .filter((name) => HANDLED_BY.has(name))
 
-const isServerFunction = ({ declaration, kind }: ModuleBinding, text: string): boolean =>
+const isServerFunction = ({
+  moduleBinding: { declaration, kind },
+  text,
+}: {
+  readonly moduleBinding: ModuleBinding
+  readonly text: string
+}): boolean =>
   kind === BINDING_KIND.LOCAL &&
   declaration.type === "VariableDeclarator" &&
   declaration.init !== null &&
@@ -47,10 +53,10 @@ const isServerFunction = ({ declaration, kind }: ModuleBinding, text: string): b
 
 const serverFunctions = (source: Source): (readonly [string, string[]])[] =>
   source.module.bindings
-    .filter((binding) => isServerFunction(binding, source.text))
+    .filter((binding) => isServerFunction({ moduleBinding: binding, text: source.text }))
     .map(({ name }) => [name, controlFlowImports(source)] as const)
 
-const callerOf = (node: ESTree.Node, parents: ReadonlyMap<ESTree.Node, ESTree.Node>): string => {
+const callerOf = ({ node, parents }: { readonly node: ESTree.Node; readonly parents: ReadonlyMap<ESTree.Node, ESTree.Node> }): string => {
   const parent = parents.get(node)
   if (parent?.type === "CallExpression" && parent.callee.type === "Identifier" && parent.callee.name === CALLER.USE_SERVER_FN) {
     return CALLER.USE_SERVER_FN
@@ -65,7 +71,8 @@ const callerOf = (node: ESTree.Node, parents: ReadonlyMap<ESTree.Node, ESTree.No
   return CALLER.DIRECT
 }
 
-const lineOf = (text: string, { start }: ESTree.Node): number => text.slice(0, start).split("\n").length
+const lineOf = ({ node: { start }, text }: { readonly node: ESTree.Node; readonly text: string }): number =>
+  text.slice(0, start).split("\n").length
 
 const unhandledServerFunctionUses = (files: ReadonlyMap<string, string>): string[] => {
   const throwing = new Map(
@@ -79,13 +86,13 @@ const unhandledServerFunctionUses = (files: ReadonlyMap<string, string>): string
   return callers.flatMap(({ module, path, text }) =>
     module.bindings.flatMap(({ path: [name = ""], references }) =>
       references.flatMap((reference) => {
-        const caller = callerOf(reference, module.parents)
+        const caller = callerOf({ node: reference, parents: module.parents })
 
         return (throwing.get(name) ?? [])
           .filter((thrown) => HANDLED_BY.get(thrown)?.has(caller) !== true)
           .map(
             (thrown) =>
-              `${path}:${String(lineOf(text, reference))}: ${name} throws ${thrown}() and reaches ${caller}, which does not handle it`,
+              `${path}:${String(lineOf({ node: reference, text }))}: ${name} throws ${thrown}() and reaches ${caller}, which does not handle it`,
           )
       }),
     ),

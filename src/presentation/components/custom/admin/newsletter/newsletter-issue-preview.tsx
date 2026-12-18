@@ -16,7 +16,7 @@ interface NewsletterIssuePreviewProps {
 export const NewsletterIssuePreview = ({ locale, texts }: NewsletterIssuePreviewProps): JSX.Element => {
   const t = useTranslations()
 
-  const content = issueContent(texts, locale)
+  const content = issueContent({ locale, texts })
   const isFallback = content.locale !== locale
   const language = t(`locales.${locale}`)
 

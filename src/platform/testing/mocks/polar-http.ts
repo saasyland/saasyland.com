@@ -9,10 +9,18 @@ export type RequestSchema<Model> = { readonly [Key in keyof Model]?: zod.ZodType
 
 export const MAX_PAGE_SIZE = 100
 
-export const respond = (status: number, body?: unknown): Response =>
+export const respond = ({ body, status }: { readonly body?: unknown; readonly status: number }): Response =>
   body === undefined ? new Response(undefined, { status }) : Response.json(body, { status })
 
-export const found = <Value>(value: Value | null | undefined, kind: string, id: string): Value => {
+export const found = <Value>({
+  id,
+  kind,
+  value,
+}: {
+  readonly id: string
+  readonly kind: string
+  readonly value: Value | null | undefined
+}): Value => {
   if (value === undefined || value === null) {
     throw new Error(`The Polar test double has no ${kind} ${id}`)
   }
@@ -21,21 +29,24 @@ export const found = <Value>(value: Value | null | undefined, kind: string, id: 
 }
 
 export const notFound = (): Response =>
-  respond(HTTP_STATUS.NOT_FOUND, { detail: "Not found", error: "ResourceNotFound" } satisfies models.ResourceNotFound)
+  respond({ body: { detail: "Not found", error: "ResourceNotFound" } satisfies models.ResourceNotFound, status: HTTP_STATUS.NOT_FOUND })
 
 export const notPermitted = (detail: string): Response =>
-  respond(HTTP_STATUS.FORBIDDEN, { detail, error: "NotPermitted" } satisfies models.NotPermitted)
+  respond({ body: { detail, error: "NotPermitted" } satisfies models.NotPermitted, status: HTTP_STATUS.FORBIDDEN })
 
-export const refuse = (status: number, body: unknown, reason: string) => ({ reason, response: respond(status, body) })
+export const refuse = ({ body, reason, status }: { readonly body: unknown; readonly reason: string; readonly status: number }) => ({
+  reason,
+  response: respond({ body, status }),
+})
 
 export type Reply = ReturnType<typeof refuse> | Response
 
-export const invalid = (location: string, issues: string) =>
-  refuse(
-    HTTP_STATUS.UNPROCESSABLE_CONTENT,
-    { detail: [{ loc: [location], msg: issues, type: "value_error" }] } satisfies models.HTTPValidationError,
-    `${location}: ${issues}`,
-  )
+export const invalid = ({ issues, location }: { readonly issues: string; readonly location: string }) =>
+  refuse({
+    body: { detail: [{ loc: [location], msg: issues, type: "value_error" }] } satisfies models.HTTPValidationError,
+    reason: `${location}: ${issues}`,
+    status: HTTP_STATUS.UNPROCESSABLE_CONTENT,
+  })
 
 export interface Endpoint {
   method: string

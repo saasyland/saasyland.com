@@ -28,7 +28,7 @@ vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => 
 
 const CATALOGUE_KEY = catalogueQuery({ locale: I18N.DEFAULT_LOCALE }).queryKey
 
-const course = (id: string, paid: number): Course["catalogueCourse"] => ({
+const course = ({ id, paid }: { readonly id: string; readonly paid: number }): Course["catalogueCourse"] => ({
   completed: 0,
   cover: null,
   durationMs: 0,
@@ -45,30 +45,32 @@ const course = (id: string, paid: number): Course["catalogueCourse"] => ({
   title: `Course ${id}`,
 })
 
-const render = (ui: ReactElement, courses?: Course["catalogue"]["courses"]) => {
+const render = ({ courses, ui }: { readonly courses?: Course["catalogue"]["courses"]; readonly ui: ReactElement }) => {
   const queryClient = new QueryClient()
   if (courses !== undefined) {
     queryClient.setQueryData(CATALOGUE_KEY, { courses, viewer: { mustConfirmEmail: false, signedIn: true, unlocked: false } })
   }
 
-  return renderWithRouter(
-    <IntlProvider
-      formats={I18N.FORMATS}
-      locale={I18N.DEFAULT_LOCALE}
-      messages={{ ...getTestMessages(I18N.DEFAULT_LOCALE), ...COURSE_ACCESS_TEST_MESSAGES }}
-      timeZone={I18N.DEFAULT_TIMEZONE}
-    >
-      <Suspense>{ui}</Suspense>
-    </IntlProvider>,
-    { queryClient },
-  )
+  return renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={I18N.DEFAULT_LOCALE}
+        messages={{ ...getTestMessages(I18N.DEFAULT_LOCALE), ...COURSE_ACCESS_TEST_MESSAGES }}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
+        <Suspense>{ui}</Suspense>
+      </IntlProvider>
+    ),
+  })
 }
 
 afterEach(cleanup)
 
 describe("course unlocks", () => {
   it("lists the courses with paid lessons, names what includes them and counts the locked lessons", () => {
-    render(<CourseUnlocks />, [course("a", 2), course("b", 0), course("c", 1)])
+    render({ courses: [course({ id: "a", paid: 2 }), course({ id: "b", paid: 0 }), course({ id: "c", paid: 1 })], ui: <CourseUnlocks /> })
 
     const region = screen.getByRole("region", { name: messages.title.replace("{includedWith}", COURSE_ACCESS_TEST_NAMES.offer) })
     expect(within(region).getByText("Your account cannot open 3 lessons in 2 courses yet.")).toBeVisible()
@@ -78,16 +80,19 @@ describe("course unlocks", () => {
   })
 
   it("is left out while no course has a paid lesson", () => {
-    const { container } = render(<CourseUnlocks />, [course("b", 0)])
+    const { container } = render({ courses: [course({ id: "b", paid: 0 })], ui: <CourseUnlocks /> })
 
     expect(container).toBeEmptyDOMElement()
   })
 
   it("mirrors one row per course with paid lessons in the cached catalogue, and nothing before the catalogue loads", () => {
-    const { container } = render(<CourseUnlocksPending />, [course("a", 2), course("b", 0), course("c", 1)])
+    const { container } = render({
+      courses: [course({ id: "a", paid: 2 }), course({ id: "b", paid: 0 }), course({ id: "c", paid: 1 })],
+      ui: <CourseUnlocksPending />,
+    })
 
     expect(container.querySelectorAll(".divide-y > div")).toHaveLength(2)
     cleanup()
-    expect(render(<CourseUnlocksPending />).container).toBeEmptyDOMElement()
+    expect(render({ ui: <CourseUnlocksPending /> }).container).toBeEmptyDOMElement()
   })
 })

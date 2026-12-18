@@ -17,11 +17,13 @@ vi.mock(import("~/src/modules/lesson-progress/use-cases/get-completed-lessons"),
 })
 
 const renderBadge = () =>
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <CourseProgressBadge />
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <CourseProgressBadge />
+      </IntlProvider>
+    ),
+  })
 
 beforeEach(() => {
   progressMock.mockReset()

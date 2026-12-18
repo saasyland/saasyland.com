@@ -24,7 +24,7 @@ const [, customer] = TEST_ACCOUNTS
 const [firstLesson, secondLesson] = TEST_LESSONS
 const [ACTIVATE_LINE] = CLI_SETUP_LINES
 
-const card = (page: Page, title: string) =>
+const card = ({ page, title }: { readonly page: Page; readonly title: string }) =>
   page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })
 
 test.describe("workspace overview", () => {
@@ -43,12 +43,12 @@ test.describe("workspace overview", () => {
     await appPage.waitForAppReady()
 
     await expect(page.getByRole("heading", { exact: true, level: 2, name: licenseMessages.summary.none.title })).toBeVisible()
-    await expect(card(page, licenseMessages.summary.none.title).getByRole("link", { exact: true, name: licenseMessages.summary.none.action })).toHaveAttribute(
+    await expect(card({ page, title: licenseMessages.summary.none.title }).getByRole("link", { exact: true, name: licenseMessages.summary.none.action })).toHaveAttribute(
       "href",
       `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`,
     )
-    await expect(card(page, recentOrdersMessages.title).getByText(recentOrdersMessages.none.title)).toBeVisible()
-    const courses = card(page, continueLearningMessages.title)
+    await expect(card({ page, title: recentOrdersMessages.title }).getByText(recentOrdersMessages.none.title)).toBeVisible()
+    const courses = card({ page, title: continueLearningMessages.title })
     await expect(courses.getByText(continueLearningMessages.none.title)).toBeVisible()
     await expect(courses.getByRole("link", { exact: true, name: continueLearningMessages.none.action })).toHaveAttribute("href", ROUTES.COURSES)
     await expect(page.getByRole("heading", { exact: true, level: 2, name: licenseMessages.quickStart.title })).toHaveCount(0)
@@ -60,8 +60,8 @@ test.describe("workspace overview", () => {
     page,
     request,
   }) => {
-    const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
-    await buyLicense(request, { tier: LICENSE_TIER.COMPLETE, userId })
+    const { userId } = await signUpVerifiedBuyer({ page, request, baseURL })
+    await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
     await page.goto(`${ROUTES.COURSES}/${TEST_COURSE.slug}/${firstLesson.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     const complete = page.getByRole("button", { exact: true, name: coursesMessages.lesson.markComplete })
@@ -72,15 +72,15 @@ test.describe("workspace overview", () => {
     await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
-    const licence = card(page, licenseMessages.summary.title)
+    const licence = card({ page, title: licenseMessages.summary.title })
     await expect(licence.getByText("Complete", { exact: true })).toBeVisible()
     await expect(licence.getByText(licenseMessages.statusCard.active, { exact: true })).toBeVisible()
     await expect(licence.getByRole("progressbar", { name: licenseMessages.summary.machines })).toBeVisible()
-    await expect(card(page, licenseMessages.quickStart.title).getByText(ACTIVATE_LINE.command)).toBeVisible()
-    const orders = card(page, recentOrdersMessages.title)
+    await expect(card({ page, title: licenseMessages.quickStart.title }).getByText(ACTIVATE_LINE.command)).toBeVisible()
+    const orders = card({ page, title: recentOrdersMessages.title })
     await expect(orders.getByRole("listitem")).toHaveCount(1)
     await expect(orders.getByText(billingMessages.orders.status.paid, { exact: true })).toBeVisible()
-    const learning = card(page, continueLearningMessages.title)
+    const learning = card({ page, title: continueLearningMessages.title })
     await expect(learning.getByRole("heading", { level: 3, name: TEST_COURSE.title["en-US"] })).toBeVisible()
     await expect(learning.getByText(`Next: ${secondLesson.title["en-US"]}`)).toBeVisible()
 
@@ -90,8 +90,8 @@ test.describe("workspace overview", () => {
   })
 
   test("the licence page hides the key until asked and lists the machines in a table", async ({ appPage, baseURL, page, request }) => {
-    const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
-    const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+    const { userId } = await signUpVerifiedBuyer({ page, request, baseURL })
+    const { key } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
@@ -105,8 +105,8 @@ test.describe("workspace overview", () => {
 
   for (const locale of I18N.SUPPORTED_LOCALES) {
     test(`the overview and the licence page fit a small phone in ${locale}`, async ({ appPage, baseURL, page, request }) => {
-      const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
-      await buyLicense(request, { tier: LICENSE_TIER.AGENCY, userId })
+      const { userId } = await signUpVerifiedBuyer({ page, request, baseURL })
+      await buyLicense({ request, purchase: { tier: LICENSE_TIER.AGENCY, userId } })
       await page.setViewportSize(SMALL_PHONE_VIEWPORT)
       for (const pathname of [ROUTES.APP.INDEX, ROUTES.APP.LICENSE]) {
         await page.goto(localizePathname({ locale, pathname }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })

@@ -88,21 +88,32 @@ type StoredBundle =
 
 const refuse = (error: Api["error"]): Admission<never> => ({ error, success: false })
 
-const summary = (tier: LicenseTier, machinesUsed: number): Api["license"] => ({
+const summary = ({ machinesUsed, tier }: { readonly machinesUsed: number; readonly tier: LicenseTier }): Api["license"] => ({
   machineLimit: LICENSE_ACTIVATION_LIMITS[tier],
   machinesUsed,
   tier,
 })
 
-const machinesOf = ({ activations }: models.LicenseKeyWithActivations, machine: Api["machineId"]): Api["machine"][] =>
+const machinesOf = ({
+  licenseKeyWithActivations: { activations },
+  machine,
+}: {
+  readonly licenseKeyWithActivations: models.LicenseKeyWithActivations
+  readonly machine: Api["machineId"]
+}): Api["machine"][] =>
   activations.map(({ created_at: createdAt, id, label, meta }) => {
     const { machine: activationMachine, ...details } = activationMetaSchema.safeParse(meta).data ?? {}
 
     return { ...details, createdAt: new Date(createdAt).toISOString(), current: activationMachine === machine, id, label }
   })
 
-const holdsActivation = (machines: readonly Api["machine"][], activationId: string): boolean =>
-  machines.some(({ current, id }) => current && id === activationId)
+const holdsActivation = ({
+  activationId,
+  machines,
+}: {
+  readonly activationId: string
+  readonly machines: readonly Api["machine"][]
+}): boolean => machines.some(({ current, id }) => current && id === activationId)
 
 const storedBundle = async (version: string): Promise<StoredBundle> => {
   const key = bundleObjectKey(version)
@@ -121,11 +132,21 @@ const storedBundle = async (version: string): Promise<StoredBundle> => {
   return { bundle: { sha256: metadata.data[BUNDLE_METADATA.SHA256], size: object.size }, success: true }
 }
 
-const perPeriod = (key: string, limit: number): RateLimitInput => ({ key, limit, windowSeconds: RATE_LIMIT.PERIOD_SECONDS })
+const perPeriod = ({ key, limit }: { readonly key: string; readonly limit: number }): RateLimitInput => ({
+  key,
+  limit,
+  windowSeconds: RATE_LIMIT.PERIOD_SECONDS,
+})
 
 const rateLimited = ({ retryAfter }: RateLimitDecision): Api["error"] => ({ code: API_ERROR.RATE_LIMITED, retryAfterSeconds: retryAfter })
 
-const recordFirstUse = async (use: keyof FirstUse["records"], { credentials, records }: FirstUse): Promise<void> => {
+const recordFirstUse = async ({
+  firstUse: { credentials, records },
+  use,
+}: {
+  readonly firstUse: FirstUse
+  readonly use: keyof FirstUse["records"]
+}): Promise<void> => {
   if (records[use] !== null) {
     return
   }
@@ -138,10 +159,10 @@ const recordFirstUse = async (use: keyof FirstUse["records"], { credentials, rec
 
 const presentedKey = ({ headers }: Request) => apiZodSchemas.authorization.safeParse(headers.get(API_HEADER.AUTHORIZATION))
 
-const countAndFindLicense = async (address: RateLimitInput, key: string) => {
+const countAndFindLicense = async ({ address, key }: { readonly address: RateLimitInput; readonly key: string }) => {
   const rateLimits = rateLimitBatch([
     address,
-    perPeriod(`${LICENSE_KEY_RATE_LIMIT_PREFIX}${await sha256Hex(key)}`, RATE_LIMIT.REQUESTS_PER_LICENSE_KEY),
+    perPeriod({ key: `${LICENSE_KEY_RATE_LIMIT_PREFIX}${await sha256Hex(key)}`, limit: RATE_LIMIT.REQUESTS_PER_LICENSE_KEY }),
   ])
   const [[row], ...counters] = await db.batch([
     db
@@ -161,11 +182,17 @@ const countAndFindLicense = async (address: RateLimitInput, key: string) => {
   return { decision: rateLimits.decision(counters), row }
 }
 
-const admit = async <Schema extends zod.ZodType>(
-  endpoint: Endpoint<Schema>,
-  { params, request }: ApiCall,
-): Promise<Admission<zod.output<Schema>>> => {
-  const address = perPeriod(`${ADDRESS_RATE_LIMIT_PREFIX}${clientAddress(request.headers)}`, RATE_LIMIT.REQUESTS_PER_ADDRESS)
+const admit = async <Schema extends zod.ZodType>({
+  apiCall: { params, request },
+  endpoint,
+}: {
+  readonly apiCall: ApiCall
+  readonly endpoint: Endpoint<Schema>
+}): Promise<Admission<zod.output<Schema>>> => {
+  const address = perPeriod({
+    key: `${ADDRESS_RATE_LIMIT_PREFIX}${clientAddress(request.headers)}`,
+    limit: RATE_LIMIT.REQUESTS_PER_ADDRESS,
+  })
   const key = presentedKey(request)
 
   if (!key.success) {
@@ -174,7 +201,7 @@ const admit = async <Schema extends zod.ZodType>(
     return refuse(decision.allowed ? { code: API_ERROR.INVALID_LICENSE_KEY } : rateLimited(decision))
   }
 
-  const { decision, row } = await countAndFindLicense(address, key.data)
+  const { decision, row } = await countAndFindLicense({ address, key: key.data })
 
   if (!decision.allowed) {
     return refuse(rateLimited(decision))
@@ -210,20 +237,24 @@ const admit = async <Schema extends zod.ZodType>(
   }
 }
 
-const describeFailure = (error: unknown, request: Request): string => {
+const describeFailure = ({ error, request }: { readonly error: unknown; readonly request: Request }): string => {
   const failure = inspect(error)
   const key = presentedKey(request)
 
   return key.success ? failure.replaceAll(key.data, REDACTED_LICENSE_KEY) : failure
 }
 
-const serve = async <Schema extends zod.ZodType>(
-  endpoint: Endpoint<Schema>,
-  call: ApiCall,
-  operation: (licence: Licence<zod.output<Schema>>) => Promise<Response> | Response,
-): Promise<Response> => {
+const serve = async <Schema extends zod.ZodType>({
+  call,
+  endpoint,
+  operation,
+}: {
+  readonly call: ApiCall
+  readonly endpoint: Endpoint<Schema>
+  readonly operation: (licence: Licence<zod.output<Schema>>) => Promise<Response> | Response
+}): Promise<Response> => {
   try {
-    const admission = await admit(endpoint, call)
+    const admission = await admit({ apiCall: call, endpoint })
 
     if (!admission.success) {
       return apiErrorResponse(endpoint, admission.error)
@@ -231,7 +262,10 @@ const serve = async <Schema extends zod.ZodType>(
 
     return await operation(admission)
   } catch (error) {
-    console.error(`[license] ${endpoint.method} ${API_BASE_PATH}${endpoint.route} failed`, describeFailure(error, call.request))
+    console.error(
+      `[license] ${endpoint.method} ${API_BASE_PATH}${endpoint.route} failed`,
+      describeFailure({ error, request: call.request }),
+    )
 
     return apiErrorResponse(endpoint, SERVICE_UNAVAILABLE)
   }
@@ -239,103 +273,137 @@ const serve = async <Schema extends zod.ZodType>(
 
 export const licenseApiHandlers = {
   activate: (call: ApiCall): Promise<Response> =>
-    serve(API_ENDPOINT.ACTIVATE, call, async ({ credentials, input: { body }, licenseKey, records, tier }) => {
-      const machines = machinesOf(licenseKey, credentials.machine)
-      const current = machines.find((machine) => machine.current)
+    serve({
+      call,
+      endpoint: API_ENDPOINT.ACTIVATE,
 
-      if (current !== undefined) {
-        await recordFirstUse("activatedAt", { credentials, records })
+      operation: async ({ credentials, input: { body }, licenseKey, records, tier }) => {
+        const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine })
+        const current = machines.find((machine) => machine.current)
 
-        return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.OK, { activationId: current.id, license: summary(tier, machines.length) })
-      }
+        if (current !== undefined) {
+          await recordFirstUse({ firstUse: { credentials, records }, use: "activatedAt" })
 
-      const { label, ...details } = body
-
-      try {
-        const { id } = await polar.licenseKeys.activate({
-          conditions: { machine: credentials.machine },
-          key: credentials.key,
-          label,
-          meta: { ...details, machine: credentials.machine },
-          organization_id: env.POLAR_ORGANIZATION_ID,
-        })
-        await recordFirstUse("activatedAt", { credentials, records })
-
-        return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.CREATED, {
-          activationId: id,
-          license: summary(tier, machines.length + ONE_SLOT),
-        })
-      } catch (error) {
-        if (error instanceof errors.NotPermitted) {
-          return apiErrorResponse(API_ENDPOINT.ACTIVATE, {
-            code: API_ERROR.ACTIVATION_LIMIT_REACHED,
-            license: summary(tier, machines.length),
-            machines,
+          return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.OK, {
+            activationId: current.id,
+            license: summary({ machinesUsed: machines.length, tier }),
           })
         }
 
-        throw error
-      }
+        const { label, ...details } = body
+
+        try {
+          const { id } = await polar.licenseKeys.activate({
+            conditions: { machine: credentials.machine },
+            key: credentials.key,
+            label,
+            meta: { ...details, machine: credentials.machine },
+            organization_id: env.POLAR_ORGANIZATION_ID,
+          })
+          await recordFirstUse({ firstUse: { credentials, records }, use: "activatedAt" })
+
+          return apiResponse(API_ENDPOINT.ACTIVATE, HTTP_STATUS.CREATED, {
+            activationId: id,
+            license: summary({ machinesUsed: machines.length + ONE_SLOT, tier }),
+          })
+        } catch (error) {
+          if (error instanceof errors.NotPermitted) {
+            return apiErrorResponse(API_ENDPOINT.ACTIVATE, {
+              code: API_ERROR.ACTIVATION_LIMIT_REACHED,
+              license: summary({ machinesUsed: machines.length, tier }),
+              machines,
+            })
+          }
+
+          throw error
+        }
+      },
     }),
 
   bundle: (call: ApiCall): Promise<Response> =>
-    serve(API_ENDPOINT.BUNDLE, call, async ({ credentials, input: { body, params }, licenseKey, records }) => {
-      if (!holdsActivation(machinesOf(licenseKey, credentials.machine), params.activationId)) {
-        return apiErrorResponse(API_ENDPOINT.BUNDLE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
-      }
+    serve({
+      call,
+      endpoint: API_ENDPOINT.BUNDLE,
 
-      const stored = await storedBundle(body.version)
+      operation: async ({ credentials, input: { body, params }, licenseKey, records }) => {
+        if (
+          !holdsActivation({
+            activationId: params.activationId,
+            machines: machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine }),
+          })
+        ) {
+          return apiErrorResponse(API_ENDPOINT.BUNDLE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
+        }
 
-      if (!stored.success) {
-        return apiErrorResponse(API_ENDPOINT.BUNDLE, stored.error)
-      }
+        const stored = await storedBundle(body.version)
 
-      const signed = await signBundle({
-        host: new URL(call.request.url).host,
-        now: Date.now(),
-        secret: env.AUTH_SECRET,
-        version: body.version,
-      })
-      await recordFirstUse("deliveredAt", { credentials, records })
+        if (!stored.success) {
+          return apiErrorResponse(API_ENDPOINT.BUNDLE, stored.error)
+        }
 
-      return apiResponse(API_ENDPOINT.BUNDLE, HTTP_STATUS.OK, { ...stored.bundle, ...signed })
+        const signed = await signBundle({
+          host: new URL(call.request.url).host,
+          now: Date.now(),
+          secret: env.AUTH_SECRET,
+          version: body.version,
+        })
+        await recordFirstUse({ firstUse: { credentials, records }, use: "deliveredAt" })
+
+        return apiResponse(API_ENDPOINT.BUNDLE, HTTP_STATUS.OK, { ...stored.bundle, ...signed })
+      },
     }),
 
   deactivate: (call: ApiCall): Promise<Response> =>
-    serve(API_ENDPOINT.DEACTIVATE, call, async ({ credentials, input: { params }, licenseKey, tier }) => {
-      try {
-        await polar.licenseKeys.deactivate({
-          activation_id: params.activationId,
-          key: credentials.key,
-          organization_id: env.POLAR_ORGANIZATION_ID,
-        })
-      } catch (error) {
-        if (error instanceof errors.ResourceNotFound) {
-          return apiErrorResponse(API_ENDPOINT.DEACTIVATE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
+    serve({
+      call,
+      endpoint: API_ENDPOINT.DEACTIVATE,
+
+      operation: async ({ credentials, input: { params }, licenseKey, tier }) => {
+        try {
+          await polar.licenseKeys.deactivate({
+            activation_id: params.activationId,
+            key: credentials.key,
+            organization_id: env.POLAR_ORGANIZATION_ID,
+          })
+        } catch (error) {
+          if (error instanceof errors.ResourceNotFound) {
+            return apiErrorResponse(API_ENDPOINT.DEACTIVATE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
+          }
+
+          throw error
         }
 
-        throw error
-      }
-
-      return apiResponse(API_ENDPOINT.DEACTIVATE, HTTP_STATUS.OK, { license: summary(tier, licenseKey.activations.length - ONE_SLOT) })
+        return apiResponse(API_ENDPOINT.DEACTIVATE, HTTP_STATUS.OK, {
+          license: summary({ machinesUsed: licenseKey.activations.length - ONE_SLOT, tier }),
+        })
+      },
     }),
 
   license: (call: ApiCall): Promise<Response> =>
-    serve(API_ENDPOINT.LICENSE, call, ({ credentials, licenseKey, tier }) =>
-      apiResponse(API_ENDPOINT.LICENSE, HTTP_STATUS.OK, {
-        license: summary(tier, licenseKey.activations.length),
-        machines: machinesOf(licenseKey, credentials.machine),
-      }),
-    ),
+    serve({
+      call,
+      endpoint: API_ENDPOINT.LICENSE,
+
+      operation: ({ credentials, licenseKey, tier }) =>
+        apiResponse(API_ENDPOINT.LICENSE, HTTP_STATUS.OK, {
+          license: summary({ machinesUsed: licenseKey.activations.length, tier }),
+          machines: machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine }),
+        }),
+    }),
 
   validate: (call: ApiCall): Promise<Response> =>
-    serve(API_ENDPOINT.VALIDATE, call, ({ credentials, input: { params }, licenseKey, tier }) => {
-      const machines = machinesOf(licenseKey, credentials.machine)
+    serve({
+      call,
+      endpoint: API_ENDPOINT.VALIDATE,
 
-      if (!holdsActivation(machines, params.activationId)) {
-        return apiErrorResponse(API_ENDPOINT.VALIDATE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
-      }
+      operation: ({ credentials, input: { params }, licenseKey, tier }) => {
+        const machines = machinesOf({ licenseKeyWithActivations: licenseKey, machine: credentials.machine })
 
-      return apiResponse(API_ENDPOINT.VALIDATE, HTTP_STATUS.OK, { license: summary(tier, machines.length) })
+        if (!holdsActivation({ activationId: params.activationId, machines })) {
+          return apiErrorResponse(API_ENDPOINT.VALIDATE, { code: API_ERROR.ACTIVATION_NOT_FOUND })
+        }
+
+        return apiResponse(API_ENDPOINT.VALIDATE, HTTP_STATUS.OK, { license: summary({ machinesUsed: machines.length, tier }) })
+      },
     }),
 }

@@ -55,30 +55,30 @@ const subscriptionOf = (id: string): Subscription["current"] => ({
   status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
 })
 
-const renderAt = (ui: ReactElement, path: string, cache?: Cache) => {
+const renderAt = ({ cache, path, ui }: { readonly cache?: Cache; readonly path: string; readonly ui: ReactElement }) => {
   const queryClient = new QueryClient()
   if (cache !== undefined) {
     queryClient.setQueryData(currentOrdersQuery.queryKey, { orders: cache.orders.map((id) => orderOf(id)) })
     queryClient.setQueryData(currentSubscriptionsQuery.queryKey, { subscriptions: cache.subscriptions.map((id) => subscriptionOf(id)) })
   }
 
-  return renderWithRouter(ui, { queryClient, router: createTestRouter(path, routeTree) }).container
+  return renderWithRouter({ queryClient, router: createTestRouter({ path, routeTree }), ui }).container
 }
 
 afterEach(cleanup)
 
 describe("billing skeleton", () => {
   it.each(["/app/billing", "/pl-PL/app/billing"])("is the skeleton the app layout shows at %s", (path) => {
-    const page = busyMarkup(renderAt(<AppBillingPending />, path))
+    const page = busyMarkup(renderAt({ path, ui: <AppBillingPending /> }))
     cleanup()
-    const container = renderAt(<AppPending />, path)
+    const container = renderAt({ path, ui: <AppPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)
   })
 
   it("draws one empty orders card before the first visit has loaded anything", () => {
-    const container = renderAt(<AppBillingPending />, "/app/billing")
+    const container = renderAt({ path: "/app/billing", ui: <AppBillingPending /> })
 
     expect(container.querySelectorAll(SELECTORS.CARD)).toHaveLength(1)
     expect(container.querySelectorAll(SELECTORS.ROW)).toHaveLength(0)
@@ -86,7 +86,7 @@ describe("billing skeleton", () => {
   })
 
   it("mirrors the orders and subscriptions already loaded, with the portal button and an invoice button per order", () => {
-    const container = renderAt(<AppBillingPending />, "/app/billing", { orders: ["a", "b"], subscriptions: ["c"] })
+    const container = renderAt({ cache: { orders: ["a", "b"], subscriptions: ["c"] }, path: "/app/billing", ui: <AppBillingPending /> })
 
     expect(container.querySelectorAll(SELECTORS.CARD)).toHaveLength(2)
     expect(container.querySelectorAll(SELECTORS.ROW)).toHaveLength(3)

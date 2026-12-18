@@ -26,15 +26,20 @@ const SYSTEMS = [
   [/\bLinux\b/u, "Linux"],
 ] as const
 
-const firstMatch = (patterns: readonly (readonly [RegExp, string])[], userAgent: string): string | undefined =>
-  patterns.find(([pattern]) => pattern.test(userAgent))?.[1]
+const firstMatch = ({
+  patterns,
+  userAgent,
+}: {
+  readonly patterns: readonly (readonly [RegExp, string])[]
+  readonly userAgent: string
+}): string | undefined => patterns.find(([pattern]) => pattern.test(userAgent))?.[1]
 
 export const sessionDevice = ({ userAgent }: { readonly userAgent?: string | null | undefined }): SessionDevice => {
   const agent = userAgent ?? ""
 
   return {
-    browser: firstMatch(BROWSERS, agent),
+    browser: firstMatch({ patterns: BROWSERS, userAgent: agent }),
     isMobile: MOBILE_USER_AGENT_PATTERN.test(agent),
-    os: firstMatch(SYSTEMS, agent),
+    os: firstMatch({ patterns: SYSTEMS, userAgent: agent }),
   }
 }

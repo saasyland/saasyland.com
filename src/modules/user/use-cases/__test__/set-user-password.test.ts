@@ -43,17 +43,17 @@ describe("set-user-password", () => {
   it("sets a user password when the caller is an admin", async () => {
     signInAsAdmin()
 
-    await expect(executeMutation(setUserPasswordMutation, RESET)).resolves.toMatchObject({ status: true })
+    await expect(executeMutation({ options: setUserPasswordMutation, variables: RESET })).resolves.toMatchObject({ status: true })
   })
 
   it("limits how often one address sets passwords", async () => {
     signInAsAdmin()
     HEADERS.set(IP_ADDRESS_HEADER, "203.0.113.77")
     for (let count = 0; count < RATE_LIMITS.SENSITIVE.max; count++) {
-      await executeMutation(setUserPasswordMutation, RESET)
+      await executeMutation({ options: setUserPasswordMutation, variables: RESET })
     }
 
-    await expect(executeMutation(setUserPasswordMutation, RESET)).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
+    await expect(executeMutation({ options: setUserPasswordMutation, variables: RESET })).rejects.toThrow(ERROR_CODES.TOO_MANY_REQUESTS)
     expect(setUserPasswordMock).toHaveBeenCalledTimes(RATE_LIMITS.SENSITIVE.max)
   })
 })

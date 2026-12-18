@@ -41,14 +41,16 @@ const messages = {
 }
 
 const renderHeader = (path: string) =>
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={messages}>
-      <SidebarProvider>
-        <AppHeader />
-      </SidebarProvider>
-    </IntlProvider>,
-    { router: createTestRouter(path) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path }),
+    ui: (
+      <IntlProvider locale="en-US" messages={messages}>
+        <SidebarProvider>
+          <AppHeader />
+        </SidebarProvider>
+      </IntlProvider>
+    ),
+  })
 
 beforeEach(() => {
   vi.stubGlobal(

@@ -50,7 +50,7 @@ const FILE_CONTENT = "%PDF-1.7"
 const LESSON_SLUGS = { ACCOUNT: "sessions", PAID: "billing", PREVIEW: "boundaries" } as const
 const SIGNED_PLAYLIST = new RegExp(`^/media/[\\da-z]+\\.[\\da-f]{64}/${IDS.VIDEO}/master\\.m3u8$`, "u")
 
-const signIn = (userId: string, role: string = ROLE_CODES.CUSTOMER): void => {
+const signIn = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
 }
 
@@ -58,7 +58,7 @@ const signOut = (): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
 }
 
-const page = (lessonSlug: string, locale: "en-US" | "pl-PL" = "en-US") =>
+const page = ({ lessonSlug, locale = "en-US" }: { readonly lessonSlug: string; readonly locale?: "en-US" | "pl-PL" }) =>
   executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug, locale }))
 
 const MATERIALS = [
@@ -91,7 +91,7 @@ const seedMaterials = async (): Promise<void> => {
 }
 
 const hrefsOf = async (lessonSlug: string) => {
-  const { lesson: detail } = await page(lessonSlug)
+  const { lesson: detail } = await page({ lessonSlug })
 
   return detail.attachments.map(({ href }) => href)
 }
@@ -119,7 +119,7 @@ describe("getLesson", () => {
       })
       .where(eq(lesson.id, LESSON_IDS.ACCOUNT))
 
-    const data = await page(LESSON_SLUGS.ACCOUNT, "pl-PL")
+    const data = await page({ lessonSlug: LESSON_SLUGS.ACCOUNT, locale: "pl-PL" })
 
     expect(data.course).toMatchObject({ slug: COURSE_SLUG, title: "Przewodnik" })
     expect(data.chapters.map(({ lessons }) => lessons.map(({ slug }) => slug))).toStrictEqual([
@@ -146,7 +146,7 @@ describe("getLesson", () => {
   it("lists the materials in order with their titles, kinds and sizes", async () => {
     signOut()
 
-    const { lesson: detail } = await page(LESSON_SLUGS.PREVIEW, "pl-PL")
+    const { lesson: detail } = await page({ lessonSlug: LESSON_SLUGS.PREVIEW, locale: "pl-PL" })
     const [file] = detail.attachments
 
     expect(file?.href).toMatch(
@@ -174,7 +174,7 @@ describe("getLesson", () => {
     if (user === undefined) {
       signOut()
     } else {
-      signIn(user)
+      signIn({ userId: user })
     }
 
     for (const slug of Object.values(LESSON_SLUGS)) {
@@ -185,14 +185,14 @@ describe("getLesson", () => {
   })
 
   it("gives staff the materials of every lesson", async () => {
-    signIn(USERS.VISITOR, ROLE_CODES.ADMIN)
+    signIn({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     expect(await hrefsOf(LESSON_SLUGS.PAID)).not.toContain(undefined)
   })
 
   it("signs a download that the Worker serves", async () => {
-    signIn(USERS.ENTITLED)
-    const { lesson: detail } = await page(LESSON_SLUGS.PAID)
+    signIn({ userId: USERS.ENTITLED })
+    const { lesson: detail } = await page({ lessonSlug: LESSON_SLUGS.PAID })
     const [file] = detail.attachments
 
     const response = await serveAttachment(new Request(`https://saasyland.test${file?.href ?? ""}`))
@@ -205,7 +205,7 @@ describe("getLesson", () => {
     signOut()
     await makeTextLesson(LESSON_IDS.PREVIEW)
 
-    const text = await page(LESSON_SLUGS.PREVIEW)
+    const text = await page({ lessonSlug: LESSON_SLUGS.PREVIEW })
 
     expect(text.lesson).toMatchObject({ captionLocales: [], durationMs: null, format: LESSON_FORMAT.TEXT, locked: false, recording: false })
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUGS.PREVIEW }))).rejects.toThrow(
@@ -217,16 +217,16 @@ describe("getLesson", () => {
     signOut()
     await takeVideoOff(LESSON_IDS.PREVIEW)
 
-    const recording = await page(LESSON_SLUGS.PREVIEW)
+    const recording = await page({ lessonSlug: LESSON_SLUGS.PREVIEW })
 
     expect(recording.lesson).toMatchObject({ captionLocales: [], durationMs: null, recording: true })
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUGS.PREVIEW }))).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
     )
 
-    await playLessonOn(LESSON_IDS.PREVIEW, IDS.VIDEO)
+    await playLessonOn({ lessonId: LESSON_IDS.PREVIEW, videoId: IDS.VIDEO })
 
-    const replaced = await page(LESSON_SLUGS.PREVIEW)
+    const replaced = await page({ lessonSlug: LESSON_SLUGS.PREVIEW })
 
     expect(replaced.lesson).toMatchObject({ captionLocales: ["en-US"], durationMs: 125_000, recording: false })
     await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUGS.PREVIEW }))).resolves.toHaveProperty(
@@ -235,9 +235,9 @@ describe("getLesson", () => {
   })
 
   it("shows a lesson without a video as being recorded", async () => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
 
-    const coverage = await page("coverage")
+    const coverage = await page({ lessonSlug: "coverage" })
 
     expect(coverage.lesson).toMatchObject({ durationMs: null, recording: true })
   })
@@ -248,7 +248,7 @@ describe("getLesson", () => {
     { courseSlug: "unreleased", lessonSlug: "boundaries", name: "a lesson of an unpublished course" },
     { courseSlug: "missing", lessonSlug: "boundaries", name: "a missing course" },
   ])("reports $name as not found", async ({ courseSlug, lessonSlug }) => {
-    signIn(USERS.VISITOR, ROLE_CODES.ADMIN)
+    signIn({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeQuery(lessonQuery({ courseSlug, lessonSlug, locale: "en-US" }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
@@ -269,12 +269,12 @@ describe("getLesson's stream", () => {
     if (user === undefined) {
       signOut()
     } else {
-      signIn(user, role)
+      signIn({ role, userId: user })
     }
 
     const signed: { readonly playback: NonNullable<Awaited<ReturnType<typeof page>>["playback"]>; readonly slug: string }[] = []
     for (const slug of Object.values(LESSON_SLUGS)) {
-      const { playback } = await page(slug)
+      const { playback } = await page({ lessonSlug: slug })
       if (playback !== undefined) {
         signed.push({ playback, slug })
       }
@@ -288,10 +288,10 @@ describe("getLesson's stream", () => {
   })
 
   it("signs no stream for a lesson being recorded or a text lesson", async () => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
     await makeTextLesson(LESSON_IDS.PREVIEW)
 
-    const [coverage, text] = await Promise.all([page("coverage"), page(LESSON_SLUGS.PREVIEW)])
+    const [coverage, text] = await Promise.all([page({ lessonSlug: "coverage" }), page({ lessonSlug: LESSON_SLUGS.PREVIEW })])
 
     expect(coverage).not.toHaveProperty("playback")
     expect(text).not.toHaveProperty("playback")

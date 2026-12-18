@@ -41,7 +41,7 @@ export const listInvitations = createServerFn({ method: "GET" })
       invitedBy,
       role,
       sentAt,
-      status: invitationStatus({ acceptedAt, expiresAt, revokedAt }, now),
+      status: invitationStatus({ now, pick: { acceptedAt, expiresAt, revokedAt } }),
     }))
   })
 

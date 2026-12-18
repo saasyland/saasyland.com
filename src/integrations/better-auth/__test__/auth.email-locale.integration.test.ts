@@ -26,7 +26,7 @@ const { host: HOST } = new URL(ORIGIN)
 const PASSWORD = "LocalePassword1!"
 const OTHER_TAB_COOKIE = `${I18N.COOKIE_NAME}=de-DE`
 
-const request = (url: string, { cookie = OTHER_TAB_COOKIE, ...init }: RequestInit & { cookie?: string } = {}) =>
+const request = ({ cookie = OTHER_TAB_COOKIE, url, ...init }: RequestInit & { readonly cookie?: string; readonly url: string }) =>
   new Request(url, {
     ...init,
     headers: { [IP_ADDRESS_HEADER]: "203.0.113.10", "content-type": "application/json", cookie, host: HOST, origin: ORIGIN },
@@ -46,13 +46,17 @@ const createUser = async ({ emailVerified }: { emailVerified: boolean }): Promis
   return email
 }
 
-const callServerFunction = async <TData, TVariables>(
-  mutation: MutationOptions<TData, Error, TVariables>,
-  data: TVariables,
+const callServerFunction = async <TData, TVariables>({
   cookie = OTHER_TAB_COOKIE,
-) => {
-  vi.mocked(getRequest).mockReturnValue(request(`${ORIGIN}/_serverFn/auth`, { cookie, method: "POST" }))
-  await executeMutation(mutation, data)
+  data,
+  mutation,
+}: {
+  readonly cookie?: string
+  readonly data: TVariables
+  readonly mutation: MutationOptions<TData, Error, TVariables>
+}) => {
+  vi.mocked(getRequest).mockReturnValue(request({ cookie, method: "POST", url: `${ORIGIN}/_serverFn/auth` }))
+  await executeMutation({ options: mutation, variables: data })
   await flushWaitUntil()
 }
 
@@ -64,7 +68,7 @@ describe("auth emails follow the page the flow started on, not the locale cookie
   it("writes the password reset email in the locale of the forgot-password page", async () => {
     const email = await createUser({ emailVerified: true })
 
-    await callServerFunction(requestPasswordResetMutation, { email, redirectTo: `/pl-PL${ROUTES.AUTH.RESET_PASSWORD}` })
+    await callServerFunction({ data: { email, redirectTo: `/pl-PL${ROUTES.AUTH.RESET_PASSWORD}` }, mutation: requestPasswordResetMutation })
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: resetPasswordMessages.subject, to: [email] })])
   })
@@ -72,7 +76,7 @@ describe("auth emails follow the page the flow started on, not the locale cookie
   it("writes the resent verification email in the locale of the verify-email page", async () => {
     const email = await createUser({ emailVerified: false })
 
-    await callServerFunction(sendVerificationEmailMutation, { callbackURL: `/pl-PL${ROUTES.AUTH.CALLBACK}`, email })
+    await callServerFunction({ data: { callbackURL: `/pl-PL${ROUTES.AUTH.CALLBACK}`, email }, mutation: sendVerificationEmailMutation })
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: verifyEmailMessages.subject, to: [email] })])
     expect(getSentEmails(email)[0]?.html).toContain(`${ORIGIN}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?token=`)
@@ -82,9 +86,10 @@ describe("auth emails follow the page the flow started on, not the locale cookie
     const email = await createUser({ emailVerified: true })
     const newEmail = `locale-${crypto.randomUUID()}@example.test`
     const signIn = await auth.handler(
-      request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, {
+      request({
         body: JSON.stringify({ email, password: PASSWORD }),
         method: "POST",
+        url: `${ORIGIN}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`,
       }),
     )
     const session = signIn.headers
@@ -92,14 +97,18 @@ describe("auth emails follow the page the flow started on, not the locale cookie
       .map((cookie) => cookie.split(";")[0])
       .join("; ")
 
-    await callServerFunction(changeEmailMutation, { callbackURL: `/pl-PL${ROUTES.APP.INDEX}`, newEmail }, `${session}; ${OTHER_TAB_COOKIE}`)
+    await callServerFunction({
+      cookie: `${session}; ${OTHER_TAB_COOKIE}`,
+      data: { callbackURL: `/pl-PL${ROUTES.APP.INDEX}`, newEmail },
+      mutation: changeEmailMutation,
+    })
 
     expect(getSentEmails(email)).toStrictEqual([expect.objectContaining({ subject: changeEmailMessages.subject, to: [email] })])
     const confirmUrl = zod
       .string()
       .parse(/href="(?<url>[^"]+\/verify-email\?[^"]+)"/u.exec(getSentEmails(email)[0]?.html ?? "")?.groups?.["url"])
       .replaceAll("&amp;", "&")
-    const click = request(confirmUrl)
+    const click = request({ url: confirmUrl })
     vi.mocked(getRequest).mockReturnValue(click)
 
     await auth.handler(click)

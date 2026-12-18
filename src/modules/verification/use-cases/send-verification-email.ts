@@ -11,7 +11,7 @@ import type { Verification } from "~/src/modules/verification/verification.types
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
 export const sendVerificationEmail = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("send-verification-email", RATE_LIMITS.SENSITIVE)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "send-verification-email" })])
   .validator((input: Verification["sendVerificationEmail"]) => verificationZodSchemas.sendVerificationEmail.parse(input))
   .handler(async ({ context, data }) => {
     const { allowed, retryAfter } = await recipientAllowance({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: data.email })

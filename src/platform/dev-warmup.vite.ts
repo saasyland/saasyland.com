@@ -24,7 +24,7 @@ const load = async (url: URL): Promise<string> => {
   return response.text()
 }
 
-const prepare = async (server: ViteDevServer, origin: string): Promise<void> => {
+const prepare = async ({ origin, server }: { readonly origin: string; readonly server: ViteDevServer }): Promise<void> => {
   const started = performance.now()
   const html = await load(new URL(ROUTES.HOME, origin))
   await Promise.all(moduleUrlsOf(html).map((url) => load(new URL(url, origin))))
@@ -42,7 +42,7 @@ export const devWarmup = (): Plugin => ({
         return
       }
 
-      prepare(server, originOf(address)).catch((error: unknown) => {
+      prepare({ origin: originOf(address), server }).catch((error: unknown) => {
         const reason = error instanceof Error ? error.message : JSON.stringify(error)
         server.config.logger.warn(`could not prepare ${ROUTES.HOME}: ${reason}`, { timestamp: true })
       })

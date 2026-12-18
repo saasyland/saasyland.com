@@ -9,7 +9,13 @@ metaTitle: "Продуктивність: CSS, шрифти й медіа"
 Жодній сторінці не потрібен JavaScript для першого відображення: публічні сторінки пререндерено, а HTML сторінок, які рендеряться на кожен запит, Worker передає потоком. TanStack Start генерує підказку `modulepreload` для кожного чанка, який може знадобитися сторінці, — на лендингу їх понад сотню, а на `/courses` 200, — і в симульованій мобільній мережі вони конкурують із таблицею стилів і шрифтами. Кореневий маршрут рендерить свій head через `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) замість `HeadContent` з TanStack Router: компонент читає ті самі теги через `useTags` і пропускає їх через `stripDependencyPreloads`, який прибирає всі підказки, крім підказки власного вхідного скрипту сторінки, тобто модульного скрипту, який називає маніфест TanStack Start, і дає їй `fetchpriority="low"`:
 
 ```ts title="src/lib/module-preloads.ts"
-export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+export const stripDependencyPreloads = ({
+  manifest,
+  tags,
+}: {
+  readonly manifest: Manifest | undefined
+  readonly tags: readonly RouterManagedTag[]
+}): RouterManagedTag[] => {
   const entryScripts = entryScriptsOf(manifest)
 
   return tags.flatMap((tag) => {

@@ -12,10 +12,13 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 
 import { randomHex, sha256Hex } from "~/src/lib/hex"
 
-export const invitationStatus = (
-  { acceptedAt, expiresAt, revokedAt }: Pick<Invitation["select"], "acceptedAt" | "expiresAt" | "revokedAt">,
-  now: Date,
-): InvitationStatus => {
+export const invitationStatus = ({
+  now,
+  pick: { acceptedAt, expiresAt, revokedAt },
+}: {
+  readonly now: Date
+  readonly pick: Pick<Invitation["select"], "acceptedAt" | "expiresAt" | "revokedAt">
+}): InvitationStatus => {
   if (acceptedAt !== null) {
     return INVITATION_STATUS.ACCEPTED
   }
@@ -39,5 +42,5 @@ export const issueInvitationToken = async (): Promise<{ readonly token: string; 
   return { token, tokenHash: await sha256Hex(token) }
 }
 
-export const openInvitation = (tokenHash: string, now: Date): SQL | undefined =>
+export const openInvitation = ({ now, tokenHash }: { readonly now: Date; readonly tokenHash: string }): SQL | undefined =>
   and(eq(invitation.tokenHash, tokenHash), isNull(invitation.acceptedAt), isNull(invitation.revokedAt), gt(invitation.expiresAt, now))

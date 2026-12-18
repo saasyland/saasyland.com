@@ -36,7 +36,13 @@ export const isExecutable = (path: string): boolean => {
   }
 }
 
-export const systemExecutable = (name: string, directories: readonly string[] = SYSTEM_DIRECTORIES): string => {
+export const systemExecutable = ({
+  directories = SYSTEM_DIRECTORIES,
+  name,
+}: {
+  readonly directories?: readonly string[]
+  readonly name: string
+}): string => {
   const path = directories.map((directory) => join(directory, name)).find((candidate) => isExecutable(candidate))
 
   if (path === undefined) {
@@ -46,8 +52,13 @@ export const systemExecutable = (name: string, directories: readonly string[] = 
   return path
 }
 
-export const packageExecutable = (name: string, root = resolve(import.meta.dirname, "..", "..")): string =>
-  join(root, "node_modules", ".bin", name)
+export const packageExecutable = ({
+  name,
+  root = resolve(import.meta.dirname, "..", ".."),
+}: {
+  readonly name: string
+  readonly root?: string
+}): string => join(root, "node_modules", ".bin", name)
 
 export const packageManagerExecutable = (environment: NodeJS.ProcessEnv = process.env): string => {
   const path = environment["npm_execpath"]
@@ -78,11 +89,16 @@ export interface CommandOptions {
   readonly env?: NodeJS.ProcessEnv
 }
 
-export const runCommand = (
-  command: string,
-  args: readonly string[],
-  { capture = false, cwd = process.cwd(), env = process.env }: CommandOptions = {},
-): CommandResult => {
+export const runCommand = ({
+  args,
+  capture = false,
+  command,
+  cwd = process.cwd(),
+  env = process.env,
+}: CommandOptions & {
+  readonly args: readonly string[]
+  readonly command: string
+}): CommandResult => {
   const { status, stdout } = spawnSync(command, args, { cwd, encoding: "utf8", env, stdio: capture ? "pipe" : "inherit" })
 
   return { status: status ?? FAILURE_EXIT_CODE, stdout: capture ? stdout : "" }
@@ -99,9 +115,9 @@ export type ExecutableVariable = (typeof EXECUTABLE_VARIABLE)[keyof typeof EXECU
 const executablePathSchema = zod.string().nonempty().optional()
 
 const INSTALLED_EXECUTABLES: Readonly<Record<ExecutableVariable, () => string>> = {
-  [EXECUTABLE_VARIABLE.FFMPEG]: () => systemExecutable(SYSTEM_EXECUTABLE.FFMPEG),
-  [EXECUTABLE_VARIABLE.FFPROBE]: () => systemExecutable(SYSTEM_EXECUTABLE.FFPROBE),
-  [EXECUTABLE_VARIABLE.VP]: () => packageExecutable(PACKAGE_EXECUTABLE.VP),
+  [EXECUTABLE_VARIABLE.FFMPEG]: () => systemExecutable({ name: SYSTEM_EXECUTABLE.FFMPEG }),
+  [EXECUTABLE_VARIABLE.FFPROBE]: () => systemExecutable({ name: SYSTEM_EXECUTABLE.FFPROBE }),
+  [EXECUTABLE_VARIABLE.VP]: () => packageExecutable({ name: PACKAGE_EXECUTABLE.VP }),
 }
 
 export const configuredExecutable = (variable: ExecutableVariable): string =>
@@ -133,11 +149,15 @@ const finished = async ({ args, command, stdin, stdout }: ProcessStart): Promise
   return { status: code ?? FAILURE_EXIT_CODE, stdout: output }
 }
 
-export const runProcess = async (
-  command: string,
-  args: readonly string[],
-  { stdin = "ignore", stdout = PROCESS_OUTPUT.INHERIT }: ProcessOptions = {},
-): Promise<CommandResult> => {
+export const runProcess = async ({
+  args,
+  command,
+  stdin = "ignore",
+  stdout = PROCESS_OUTPUT.INHERIT,
+}: ProcessOptions & {
+  readonly args: readonly string[]
+  readonly command: string
+}): Promise<CommandResult> => {
   if (typeof stdout === "string") {
     return finished({ args, command, stdin, stdout: stdout === PROCESS_OUTPUT.CAPTURE ? "pipe" : "inherit" })
   }

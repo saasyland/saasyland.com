@@ -15,18 +15,22 @@ interface Endpoint<Input extends zod.ZodType, Output extends zod.ZodType> {
 
 export const CLI_ACTIVATION = { body: { cliVersion: "0.1.0", kind: ACTIVATION_KIND.MACHINE, label: "e2e-runner", platform: PLATFORM.LINUX } }
 
-export const fromAddress = (request: Request, address: string = ownAddress()): Request => {
+export const fromAddress = ({ address = ownAddress(), request }: { readonly address?: string; readonly request: Request }): Request => {
   request.headers.set(IP_ADDRESS_HEADER, address)
   return request
 }
 
-export const sendToApi = async <Input extends zod.ZodType, Output extends zod.ZodType>(
-  endpoint: Endpoint<Input, Output>,
-  input: zod.input<Input>,
-  connection: Api["connection"],
-) => readApiResponse(endpoint, await fetch(fromAddress(apiRequest(endpoint, input, connection))))
+export const sendToApi = async <Input extends zod.ZodType, Output extends zod.ZodType>({
+  connection,
+  endpoint,
+  input,
+}: {
+  readonly connection: Api["connection"]
+  readonly endpoint: Endpoint<Input, Output>
+  readonly input: zod.input<Input>
+}) => readApiResponse(endpoint, await fetch(fromAddress({ request: apiRequest(endpoint, input, connection) })))
 
-export const machineConnection = async (key: string, baseURL: string | undefined): Promise<Api["connection"]> => ({
+export const machineConnection = async ({ baseURL, key }: { readonly baseURL: string | undefined; readonly key: string }): Promise<Api["connection"]> => ({
   credentials: { key, machine: await deriveMachineId(ACTIVATION_KIND.MACHINE, [crypto.randomUUID()]) },
   origin: String(baseURL),
 })

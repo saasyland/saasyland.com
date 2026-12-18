@@ -10,7 +10,7 @@ import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 export const setUserPassword = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("set-user-password", RATE_LIMITS.SENSITIVE), authorized({ user: ["set-password"] })])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "set-user-password" }), authorized({ user: ["set-password"] })])
   .validator((input: User["setUserPassword"]) => userZodSchemas.setUserPassword.parse(input))
   .handler(({ context, data }) => auth.api.setUserPassword({ body: data, headers: context.requestHeaders }))
 

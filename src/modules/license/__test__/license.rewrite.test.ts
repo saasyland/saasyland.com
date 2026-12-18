@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
@@ -19,10 +20,14 @@ type Handlers = HTMLRewriterElementContentHandlers
 const rewriteHandlers = new Map<string, Handlers>()
 const transformPage = vi.fn<(page: Response) => Response>()
 
-class TestHTMLRewriter {
+class TestHTMLRewriter implements HTMLRewriter {
   on(selector: string, handlers: Handlers): this {
     rewriteHandlers.set(selector, handlers)
 
+    return this
+  }
+
+  onDocument(): this {
     return this
   }
 
@@ -43,26 +48,30 @@ const fakeElement = (attributes: Readonly<Record<string, string>> = {}) => {
   return {
     content,
     element: {
-      getAttribute: (name: string) => attributes[name] ?? null,
+      getAttribute: (name) => attributes[name] ?? null,
 
-      removeAttribute: (name: string) => {
+      removeAttribute: (name) => {
         removed.push(name)
       },
 
-      setAttribute: (name: string, value: string) => {
+      setAttribute: (name, value) => {
         set.push([name, value])
       },
 
-      setInnerContent: (text: string) => {
+      setInnerContent: (text) => {
+        if (typeof text !== "string") {
+          throw new TypeError("The element double takes text only")
+        }
+
         content.push(text)
       },
-    },
+    } satisfies VendorDouble<Element, "getAttribute" | "removeAttribute" | "setAttribute" | "setInnerContent">,
     removed,
     set,
   }
 }
 
-const runElement = async (selector: string, element: object): Promise<void> => {
+const runElement = async ({ element, selector }: { readonly element: object; readonly selector: string }): Promise<void> => {
   const handlers = rewriteHandlers.get(selector)
   if (handlers?.element === undefined) {
     throw new Error(`The price rewrite registered no ${selector} element handler`)
@@ -71,9 +80,15 @@ const runElement = async (selector: string, element: object): Promise<void> => {
   await Reflect.apply(handlers.element.bind(handlers), handlers, [element])
 }
 
-const fill = async (attribute: string, attributes: Readonly<Record<string, string>>): Promise<string[]> => {
+const fill = async ({
+  attribute,
+  attributes,
+}: {
+  readonly attribute: string
+  readonly attributes: Readonly<Record<string, string>>
+}): Promise<string[]> => {
   const { content, element } = fakeElement(attributes)
-  await runElement(`[${attribute}]`, element)
+  await runElement({ element, selector: `[${attribute}]` })
 
   return content.map((text) => spaced(text))
 }
@@ -93,7 +108,7 @@ const rewrite = ({ cookie, country, locale = "en-US" }: { cookie?: string; count
 
 const stampOf = async () => {
   const { element, set } = fakeElement()
-  await runElement("body", element)
+  await runElement({ element, selector: "body" })
 
   return set
 }
@@ -171,12 +186,20 @@ describe("the tier prices the Worker writes into a page", () => {
         [LICENSE_TIER.CORE]: { regular: LICENSE_TEST_PRICES.core },
       },
     })
-    expect(await fill(TIER_PRICE_SLOT.PRICE, { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE })).toStrictEqual(["249 $"])
-    expect(await fill(TIER_PRICE_SLOT.HOURS, { [TIER_PRICE_SLOT.HOURS]: LICENSE_TIER.CORE })).toStrictEqual(["2 Stunden"])
-    expect(await fill(TIER_PRICE_SLOT.REGIONAL_PRICE, { [TIER_PRICE_SLOT.REGIONAL_PRICE]: LICENSE_TIER.CORE })).toStrictEqual([])
-    expect(await fill(TIER_PRICE_SLOT.REGIONAL_TEXT, { [TIER_PRICE_SLOT.REGIONAL_TEXT]: "Regional pricing" })).toStrictEqual([])
-    expect(await fill(TIER_PRICE_SLOT.REGION, {})).toStrictEqual([])
-    expect(await fill(TIER_PRICE_SLOT.REGIONAL_DISCOUNT, {})).toStrictEqual([])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE } })).toStrictEqual([
+      "249 $",
+    ])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.HOURS, attributes: { [TIER_PRICE_SLOT.HOURS]: LICENSE_TIER.CORE } })).toStrictEqual([
+      "2 Stunden",
+    ])
+    expect(
+      await fill({ attribute: TIER_PRICE_SLOT.REGIONAL_PRICE, attributes: { [TIER_PRICE_SLOT.REGIONAL_PRICE]: LICENSE_TIER.CORE } }),
+    ).toStrictEqual([])
+    expect(
+      await fill({ attribute: TIER_PRICE_SLOT.REGIONAL_TEXT, attributes: { [TIER_PRICE_SLOT.REGIONAL_TEXT]: "Regional pricing" } }),
+    ).toStrictEqual([])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.REGION, attributes: {} })).toStrictEqual([])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.REGIONAL_DISCOUNT, attributes: {} })).toStrictEqual([])
   })
 
   it.each([
@@ -191,22 +214,22 @@ describe("the tier prices the Worker writes into a page", () => {
       region: { country: "PL", discount: 0.3 },
       tiers: { [LICENSE_TIER.CORE]: { regional: 174, regular: LICENSE_TEST_PRICES.core } },
     })
-    expect(await fill(TIER_PRICE_SLOT.REGIONAL_PRICE, { [TIER_PRICE_SLOT.REGIONAL_PRICE]: LICENSE_TIER.CORE })).toStrictEqual([
-      expected.price,
-    ])
-    expect(await fill(TIER_PRICE_SLOT.REGION, {})).toStrictEqual([expected.region])
-    expect(await fill(TIER_PRICE_SLOT.REGIONAL_DISCOUNT, {})).toStrictEqual([expected.discount])
-    expect(await fill(TIER_PRICE_SLOT.REGIONAL_TEXT, { [TIER_PRICE_SLOT.REGIONAL_TEXT]: "Regional pricing" })).toStrictEqual([
-      "Regional pricing",
-    ])
-    expect(await fill(TIER_PRICE_SLOT.REGIONAL_TEXT, {})).toStrictEqual([""])
+    expect(
+      await fill({ attribute: TIER_PRICE_SLOT.REGIONAL_PRICE, attributes: { [TIER_PRICE_SLOT.REGIONAL_PRICE]: LICENSE_TIER.CORE } }),
+    ).toStrictEqual([expected.price])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.REGION, attributes: {} })).toStrictEqual([expected.region])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.REGIONAL_DISCOUNT, attributes: {} })).toStrictEqual([expected.discount])
+    expect(
+      await fill({ attribute: TIER_PRICE_SLOT.REGIONAL_TEXT, attributes: { [TIER_PRICE_SLOT.REGIONAL_TEXT]: "Regional pricing" } }),
+    ).toStrictEqual(["Regional pricing"])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.REGIONAL_TEXT, attributes: {} })).toStrictEqual([""])
   })
 
   it("fills no slot that names no tier", async () => {
     rewrite()
 
-    expect(await fill(TIER_PRICE_SLOT.PRICE, { [TIER_PRICE_SLOT.PRICE]: "enterprise" })).toStrictEqual([])
-    expect(await fill(TIER_PRICE_SLOT.PRICE, {})).toStrictEqual([])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: "enterprise" } })).toStrictEqual([])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: {} })).toStrictEqual([])
   })
 
   it("leaves the page as it is, and says why, when Polar's prices cannot be read", async () => {
@@ -215,7 +238,7 @@ describe("the tier prices the Worker writes into a page", () => {
     rewrite({ country: "PL" })
 
     expect(await stampOf()).toStrictEqual([])
-    expect(await fill(TIER_PRICE_SLOT.PRICE, { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE })).toStrictEqual([])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE } })).toStrictEqual([])
     expect(await offersFrom('{"@graph":[]}')).toStrictEqual(['{"@graph":[]}'])
     expect(report).toHaveBeenCalledWith("[polar] the price snapshot could not be read", expect.any(Error))
     expect(takeProviderRefusals()).toHaveLength(1)
@@ -228,7 +251,7 @@ describe("the tier prices the Worker writes into a page", () => {
     rewrite({ country: "PL", ...(cookie !== undefined && { cookie }) })
 
     const { element, removed } = fakeElement()
-    await runElement(".ppp-offer input", element)
+    await runElement({ element, selector: ".ppp-offer input" })
     expect(removed).toStrictEqual(checked ? [] : ["checked"])
   })
 

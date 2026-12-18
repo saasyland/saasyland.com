@@ -66,9 +66,12 @@ describe("update-category", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 
     await expect(
-      executeMutation(updateCategoryMutation, {
-        categoryId: CATEGORY_ID,
-        name: "Updated SaaS Plans",
+      executeMutation({
+        options: updateCategoryMutation,
+        variables: {
+          categoryId: CATEGORY_ID,
+          name: "Updated SaaS Plans",
+        },
       }),
     ).resolves.toMatchObject(dbMocks.dbRow)
 
@@ -84,9 +87,12 @@ describe("update-category", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 
     await expect(
-      executeMutation(updateCategoryMutation, {
-        categoryId: CATEGORY_ID,
-        name: "Missing",
+      executeMutation({
+        options: updateCategoryMutation,
+        variables: {
+          categoryId: CATEGORY_ID,
+          name: "Missing",
+        },
       }),
     ).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
@@ -98,9 +104,12 @@ describe("update-category", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
 
     await expect(
-      executeMutation(updateCategoryMutation, {
-        categoryId: CATEGORY_ID,
-        name: "Updated SaaS Plans",
+      executeMutation({
+        options: updateCategoryMutation,
+        variables: {
+          categoryId: CATEGORY_ID,
+          name: "Updated SaaS Plans",
+        },
       }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

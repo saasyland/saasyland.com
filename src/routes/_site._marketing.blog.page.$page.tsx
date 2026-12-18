@@ -94,11 +94,11 @@ export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
       namespace: "pages.blog.archive",
     })
 
-    const posts = index.map((post) => toBlogPostSummary(post, locale))
+    const posts = index.map((post) => toBlogPostSummary({ locale, post }))
 
     return {
       blogTitle: metadata.title,
-      listed: blogArchivePage(posts, page),
+      listed: blogArchivePage({ posts, page }),
       locale,
       metadata: {
         description: t("pageDescription", { page, pages, total: index.length }),

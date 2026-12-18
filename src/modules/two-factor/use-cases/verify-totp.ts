@@ -10,7 +10,7 @@ import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 
 export const verifyTotp = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("verify-totp", RATE_LIMITS.SENSITIVE)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "verify-totp" })])
   .validator((input: TwoFactor["verifyTotp"]) => twoFactorZodSchemas.verifyTotp.parse(input))
   .handler(({ context, data }) =>
     auth.api.verifyTOTP({

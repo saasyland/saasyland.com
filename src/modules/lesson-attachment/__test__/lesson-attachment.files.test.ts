@@ -53,7 +53,7 @@ describe("attachment files", () => {
     const form = uploadFormData({ file, lessonId: "lesson", title: { "en-US": "Slides", "pl-PL": "Slajdy" } })
 
     expect(form.get(UPLOAD_FIELDS.FILE)).toBeInstanceOf(File)
-    expect(uploadEntries(form, ["en-US", "pl-PL", "de-DE"])).toStrictEqual({
+    expect(uploadEntries({ form, locales: ["en-US", "pl-PL", "de-DE"] })).toStrictEqual({
       file: form.get(UPLOAD_FIELDS.FILE),
       lessonId: "lesson",
       title: { "en-US": "Slides", "pl-PL": "Slajdy" },

@@ -96,7 +96,7 @@ const exportedLines = async (user: ReturnType<typeof userEvent.setup>): Promise<
   return vi.mocked(download.downloadFile).mock.calls[0]?.[0].content.replace("﻿", "").trim().split("\r\n") ?? []
 }
 
-const showColumn = async (user: ReturnType<typeof userEvent.setup>, name: string): Promise<void> => {
+const showColumn = async ({ name, user }: { readonly name: string; readonly user: ReturnType<typeof userEvent.setup> }): Promise<void> => {
   await user.click(screen.getByRole("button", { name: toolbar.columns }))
   await user.click(screen.getByRole("menuitemcheckbox", { name }))
   await user.keyboard("{Escape}")
@@ -113,7 +113,7 @@ const renderSubscribers = (rows: readonly NewsletterSubscriber["listRow"][]) => 
     total: rows.length,
   })
 
-  return renderAdminPage(SubscribersRoute.options.component, { path: ROUTES.ADMIN.NEWSLETTER.INDEX, queryClient })
+  return renderAdminPage({ Page: SubscribersRoute.options.component, path: ROUTES.ADMIN.NEWSLETTER.INDEX, queryClient })
 }
 
 const renderIssues = (rows: readonly NewsletterIssue["listRow"][]) => {
@@ -122,27 +122,33 @@ const renderIssues = (rows: readonly NewsletterIssue["listRow"][]) => {
   queryClient.setQueryData(getNewsletterIssuesPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: [...rows], total: rows.length })
   vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
-  return renderAdminPage(IssuesRoute.options.component, { path: ROUTES.ADMIN.NEWSLETTER.ISSUES, queryClient })
+  return renderAdminPage({ Page: IssuesRoute.options.component, path: ROUTES.ADMIN.NEWSLETTER.ISSUES, queryClient })
 }
 
 const renderCompose = (recipients: number) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(newsletterSubscribersQuery.queryKey, { total: recipients })
   vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  const rendered = renderAdminPage(ComposeRoute.options.component, { path: ROUTES.ADMIN.NEWSLETTER.COMPOSE, queryClient })
+  const rendered = renderAdminPage({ Page: ComposeRoute.options.component, path: ROUTES.ADMIN.NEWSLETTER.COMPOSE, queryClient })
   const navigate = vi.spyOn(rendered.router, "navigate").mockResolvedValue()
 
   return { ...rendered, navigate, user: userEvent.setup({ delay: null }) }
 }
 
-const chooseLanguage = async (user: ReturnType<typeof userEvent.setup>, locale: string): Promise<void> => {
+const chooseLanguage = async ({
+  locale,
+  user,
+}: {
+  readonly locale: string
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   await user.click(screen.getByRole("button", { name: new RegExp(adminLabels.components.formLanguages.label, "u") }))
   await user.click(await screen.findByRole("option", { name: new RegExp(locale, "u") }))
 }
 
 const writeEnglishIssue = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
-  await fill(user, screen.getByLabelText(composeMessages.form.subject), "Issue two")
-  await fill(user, screen.getByLabelText(composeMessages.form.body), "First paragraph.\n\nSecond paragraph.")
+  await fill({ field: screen.getByLabelText(composeMessages.form.subject), text: "Issue two", user })
+  await fill({ field: screen.getByLabelText(composeMessages.form.body), text: "First paragraph.\n\nSecond paragraph.", user })
 }
 
 const preview = (): HTMLElement => screen.getByRole("region", { name: composeMessages.preview.title })
@@ -168,7 +174,7 @@ describe("newsletter layout", () => {
     [ROUTES.ADMIN.NEWSLETTER.ISSUES, navigationMessages.tabs.issues],
     ["/admin/newsletter/elsewhere", navigationMessages.tabs.subscribers],
   ])("names the page, links both tabs and New issue, and selects the tab of %s", (path, selected) => {
-    renderAdminPage(NewsletterLayoutRoute.options.component, { path })
+    renderAdminPage({ Page: NewsletterLayoutRoute.options.component, path })
 
     expect(screen.getByRole("heading", { level: 1, name: newsletterMessages.title })).toBeVisible()
     expect(screen.getByRole("tab", { name: navigationMessages.tabs.subscribers })).toHaveAttribute("href", ROUTES.ADMIN.NEWSLETTER.INDEX)
@@ -227,7 +233,7 @@ describe("newsletter subscribers", () => {
       newsletterSubscriberRow({ email: "@at@example.test", id: "at", source: NEWSLETTER_SOURCE.APP }),
     ])
 
-    await showColumn(user, subscribers.table.source)
+    await showColumn({ name: subscribers.table.source, user })
     expect(cellsOf(bodyRows()[0] ?? document.body)).toContain(subscribers.source.blog)
 
     expect(await exportedLines(user)).toStrictEqual([
@@ -297,7 +303,7 @@ describe("newsletter issues", () => {
   it.each([
     {
       answer: progress(),
-      message: formattedText(issues.feedback.sent, { count: 2 }),
+      message: formattedText({ message: issues.feedback.sent, values: { count: 2 } }),
       notice: () => toast.success,
       state: "sent",
     },
@@ -362,10 +368,10 @@ describe("writing an issue", () => {
     expect(within(preview()).getByText("Issue two")).toBeVisible()
     expect(within(preview()).getByText("Second paragraph.")).toBeVisible()
 
-    await chooseLanguage(user, POLISH)
+    await chooseLanguage({ locale: POLISH, user })
     expect(preview()).toHaveTextContent(composeMessages.preview.fallback.replace("{language}", locales[POLISH]))
     expect(within(preview()).getByText("Issue two").closest("[lang]")).toHaveAttribute("lang", I18N.DEFAULT_LOCALE)
-    await fill(user, screen.getByLabelText(composeMessages.form.subject), "Numer drugi")
+    await fill({ field: screen.getByLabelText(composeMessages.form.subject), text: "Numer drugi", user })
     await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
     expect(await screen.findByText(validations.translationIncomplete)).toBeVisible()
     expect(mutations.createNewsletterIssue).not.toHaveBeenCalled()
@@ -375,9 +381,9 @@ describe("writing an issue", () => {
     const { navigate, user } = renderCompose(2)
 
     await writeEnglishIssue(user)
-    await chooseLanguage(user, POLISH)
-    await fill(user, screen.getByLabelText(composeMessages.form.subject), "Numer drugi")
-    await fill(user, screen.getByLabelText(composeMessages.form.body), "Treść.")
+    await chooseLanguage({ locale: POLISH, user })
+    await fill({ field: screen.getByLabelText(composeMessages.form.subject), text: "Numer drugi", user })
+    await fill({ field: screen.getByLabelText(composeMessages.form.body), text: "Treść.", user })
     expect(within(preview()).getByText("Numer drugi")).toBeVisible()
     await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
     const dialog = await screen.findByRole("alertdialog", { name: composeMessages.confirm.title })
@@ -400,8 +406,8 @@ describe("writing an issue", () => {
     const { navigate, user } = renderCompose(1)
     mutations.sendNewsletterIssue.mockResolvedValueOnce(progress({ isClaimed: false, status: NEWSLETTER_ISSUE_STATUS.SENDING }))
 
-    await fill(user, screen.getByLabelText(composeMessages.form.subject), "Issue three")
-    await fill(user, screen.getByLabelText(composeMessages.form.body), "Body.")
+    await fill({ field: screen.getByLabelText(composeMessages.form.subject), text: "Issue three", user })
+    await fill({ field: screen.getByLabelText(composeMessages.form.body), text: "Body.", user })
     await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: composeMessages.confirm.send }))
     await waitFor(() => {
@@ -427,7 +433,7 @@ describe("newsletter skeletons", () => {
     [`/${POLISH}${ROUTES.ADMIN.NEWSLETTER.ISSUES}`, AdminNewsletterIssuesPending],
   ])("mirrors the tab at %s inside the layout skeleton", (path, Page) => {
     const page = markupOf(<Page />)
-    const { container } = renderWithRouter(<AdminNewsletterPending />, { router: createTestRouter(path, routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <AdminNewsletterPending /> })
 
     expect(busyMarkup(container)).toBe(page)
   })
@@ -437,7 +443,7 @@ describe("newsletter skeletons", () => {
     [ROUTES.ADMIN.NEWSLETTER.COMPOSE, AdminNewsletterComposePending],
   ])("shows the skeleton of %s when it is entered from outside the admin", (path, Page) => {
     const page = markupOf(<Page />)
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter(path, routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <AdminPending /> })
 
     expect(container.innerHTML).toContain(page)
   })

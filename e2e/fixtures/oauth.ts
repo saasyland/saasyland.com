@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test"
 
-const authorizationPage = (provider: string, approval: URL): string => `<!doctype html>
+const authorizationPage = ({ approval, provider }: { readonly approval: URL; readonly provider: string }): string => `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
@@ -13,11 +13,18 @@ const authorizationPage = (provider: string, approval: URL): string => `<!doctyp
   </body>
 </html>`
 
-export const serveAuthorization = async (
-  page: Page,
-  { approve, authorizeUrl, provider }: { approve: (authorize: URL) => URL; authorizeUrl: string; provider: string },
-): Promise<void> => {
+export const serveAuthorization = async ({
+  approve,
+  authorizeUrl,
+  page,
+  provider,
+}: {
+  readonly approve: (authorize: URL) => URL
+  readonly authorizeUrl: string
+  readonly page: Page
+  readonly provider: string
+}): Promise<void> => {
   await page.route(authorizeUrl, async (route) => {
-    await route.fulfill({ body: authorizationPage(provider, approve(new URL(route.request().url()))), contentType: "text/html" })
+    await route.fulfill({ body: authorizationPage({ provider, approval: approve(new URL(route.request().url())) }), contentType: "text/html" })
   })
 }

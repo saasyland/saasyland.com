@@ -15,7 +15,7 @@ import { invitationZodSchemas } from "~/src/modules/invitation/invitation.zod"
 import { sendInvitationEmail } from "~/src/modules/invitation/use-cases/send-invitation-email"
 
 export const resendInvitation = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("resend-invitation", INVITATION_RATE_LIMIT), authorized({ user: ["create"] })])
+  .middleware([withRateLimit({ ...INVITATION_RATE_LIMIT, kind: "resend-invitation" }), authorized({ user: ["create"] })])
   .validator((input: Invitation["resendInvitation"]) => invitationZodSchemas.resendInvitation.parse(input))
   .handler(async ({ context, data }) => {
     const isOpen = and(eq(invitation.id, data.id), isNull(invitation.acceptedAt), isNull(invitation.revokedAt))

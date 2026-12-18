@@ -1,4 +1,10 @@
-export const textValueProps = (textValue: string | undefined, children: unknown): { readonly textValue?: string } => {
+export const textValueProps = ({
+  children,
+  textValue,
+}: {
+  readonly children: unknown
+  readonly textValue: string | undefined
+}): { readonly textValue?: string } => {
   if (textValue !== undefined) {
     return { textValue }
   }

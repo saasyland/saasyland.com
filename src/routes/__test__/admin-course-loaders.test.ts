@@ -29,11 +29,11 @@ afterEach(() => {
 
 describe("admin course route loaders", () => {
   it("loads localized metadata for an authorized administrator", async () => {
-    expectLocalizedAdminPage(await loadAsAdmin("/admin/courses/create", ADMIN_SESSION))
+    expectLocalizedAdminPage(await loadAsAdmin({ path: "/admin/courses/create", session: ADMIN_SESSION }))
   })
 
   it("loads the course list with its page metadata", async () => {
-    const router = await loadAsAdmin("/admin/courses", ADMIN_SESSION)
+    const router = await loadAsAdmin({ path: "/admin/courses", session: ADMIN_SESSION })
 
     expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title", "Courses")
     expect(router.options.context.queryClient.getQueryData(getCoursesPageQuery().queryKey)).toHaveProperty("total", 3)
@@ -45,7 +45,7 @@ describe("admin course route loaders", () => {
     vi.mocked(getRequest).mockReturnValue(
       new Request("http://127.0.0.1:3000/admin/courses", { headers: { cookie: `${DATA_GRID_COOKIE.PREFIX}${COURSE_GRID_ID}=${stored}` } }),
     )
-    const router = await loadAsAdmin("/admin/courses", ADMIN_SESSION)
+    const router = await loadAsAdmin({ path: "/admin/courses", session: ADMIN_SESSION })
     const { queryClient } = router.options.context
 
     expect(queryClient.getQueryData(getCoursesPageQuery({ pageSize }).queryKey)).toHaveProperty("total", 3)
@@ -53,13 +53,13 @@ describe("admin course route loaders", () => {
   })
 
   it("loads the create page with its page metadata", async () => {
-    const router = await loadAsAdmin("/admin/courses/create", ADMIN_SESSION)
+    const router = await loadAsAdmin({ path: "/admin/courses/create", session: ADMIN_SESSION })
 
     expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title", "New course")
   })
 
   it("titles the editor after the course and loads its curriculum", async () => {
-    const router = await loadAsAdmin(`/admin/courses/${IDS.COURSE}`, ADMIN_SESSION)
+    const router = await loadAsAdmin({ path: `/admin/courses/${IDS.COURSE}`, session: ADMIN_SESSION })
 
     expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({
       locale: "en-US",
@@ -73,7 +73,7 @@ describe("admin course route loaders", () => {
   })
 
   it("titles the lesson editor after the lesson and its course", async () => {
-    const router = await loadAsAdmin(`/admin/courses/${IDS.COURSE}/lessons/${LESSON_IDS.PAID}`, ADMIN_SESSION)
+    const router = await loadAsAdmin({ path: `/admin/courses/${IDS.COURSE}/lessons/${LESSON_IDS.PAID}`, session: ADMIN_SESSION })
 
     expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({
       locale: "en-US",
@@ -85,26 +85,26 @@ describe("admin course route loaders", () => {
   it.each([`/admin/courses/${IDS.COURSE}/lessons/${MISSING_ID}`, `/admin/courses/${MISSING_ID}/lessons/${LESSON_IDS.PAID}`])(
     "answers %s with not found",
     async (path) => {
-      const router = await loadAsAdmin(path, ADMIN_SESSION)
+      const router = await loadAsAdmin({ path, session: ADMIN_SESSION })
 
       expect(router.state.matches.some((match) => match.status === "notFound")).toBe(true)
     },
   )
 
   it("answers a missing course with not found", async () => {
-    const router = await loadAsAdmin(`/admin/courses/${MISSING_ID}`, ADMIN_SESSION)
+    const router = await loadAsAdmin({ path: `/admin/courses/${MISSING_ID}`, session: ADMIN_SESSION })
 
     expect(router.state.matches.some((match) => match.status === "notFound")).toBe(true)
   })
 
   it.each(["/admin/courses", "/admin/courses/create"])("opens %s for an editor", async (path) => {
-    const router = await loadAsAdmin(path, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+    const router = await loadAsAdmin({ path, session: createAuthSessionFixture({ role: ROLE_CODES.EDITOR }) })
 
     expect(router.state.matches.at(-1)?.status).toBe("success")
   })
 
   it("stops a customer at /admin/courses", async () => {
-    const router = await loadAsAdmin("/admin/courses", createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+    const router = await loadAsAdmin({ path: "/admin/courses", session: createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }) })
 
     expect(router.state.matches).toStrictEqual([])
   })

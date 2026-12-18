@@ -26,17 +26,17 @@ const ATTEMPTS_PAST_THE_LIMIT = 10
 
 const sessionSchema = zod.object({ user: zod.object({ email: zod.string() }) }).nullable()
 
-const emailsOf = async (page: Page, recipient: string, purpose: string): Promise<number> =>
-  (await getSentEmails(page.request, recipient)).filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`)).length
+const emailsOf = async ({ page, purpose, recipient }: { readonly page: Page; readonly purpose: string; readonly recipient: string }): Promise<number> =>
+  (await getSentEmails({ request: page.request, recipient })).filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`)).length
 
-const askForResetLink = async (authPage: AuthPage, page: Page, email: string, address: string): Promise<void> => {
+const askForResetLink = async ({ address, authPage, email, page }: { readonly address: string; readonly authPage: AuthPage; readonly email: string; readonly page: Page }): Promise<void> => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": address })
   await authPage.gotoForgotPassword()
   await authPage.emailField().fill(email)
   await page.getByRole("button", { exact: true, name: "Send reset link" }).click()
 }
 
-const subscribe = async (appPage: BasePage, page: Page, email: string): Promise<void> => {
+const subscribe = async ({ appPage, email, page }: { readonly appPage: BasePage; readonly email: string; readonly page: Page }): Promise<void> => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   await page.goto(ROUTES.BLOG.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -58,17 +58,17 @@ test.describe("auth limits", () => {
       const serverFunction = await builtServerFunction(name)
       const answers: string[] = []
       for (let attempt = 0; attempt < ATTEMPTS_PAST_THE_LIMIT; attempt += 1) {
-        answers.push(await callServerFunction(page.request, serverFunction, { address: exhausted, origin }))
+        answers.push(await callServerFunction({ request: page.request, serverFunction, serverFunctionCall: { address: exhausted, origin } }))
       }
       expect(answers.at(0), name).not.toContain(ERROR_CODES.TOO_MANY_REQUESTS)
       expect(answers.at(-1), name).toContain(ERROR_CODES.TOO_MANY_REQUESTS)
-      expect(await callServerFunction(page.request, serverFunction, { origin }), name).not.toContain(ERROR_CODES.TOO_MANY_REQUESTS)
+      expect(await callServerFunction({ request: page.request, serverFunction, serverFunctionCall: { origin } }), name).not.toContain(ERROR_CODES.TOO_MANY_REQUESTS)
     }
 
-    await askForResetLink(authPage, page, `reset-limit.${crypto.randomUUID()}@example.test`, exhausted)
+    await askForResetLink({ authPage, page, email: `reset-limit.${crypto.randomUUID()}@example.test`, address: exhausted })
     await expect(page.getByText(errors.codes.TOO_MANY_REQUESTS)).toBeVisible()
     const email = `reset-limit.${crypto.randomUUID()}@example.test`
-    await askForResetLink(authPage, page, email, ownAddress())
+    await askForResetLink({ authPage, page, email, address: ownAddress() })
     await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
   })
 
@@ -83,21 +83,21 @@ test.describe("auth limits", () => {
     const { email } = await signUpAndVerify({ authPage, page, request })
     await context.clearCookies()
     for (let attempt = 0; attempt < RECIPIENT_EMAILS_PER_HOUR; attempt += 1) {
-      await askForResetLink(authPage, page, email, ownAddress())
+      await askForResetLink({ authPage, page, email, address: ownAddress() })
       await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
     }
-    await expect.poll(async () => emailsOf(page, email, VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD)).toBe(RECIPIENT_EMAILS_PER_HOUR)
+    await expect.poll(async () => emailsOf({ page, recipient: email, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD })).toBe(RECIPIENT_EMAILS_PER_HOUR)
 
-    await askForResetLink(authPage, page, email, ownAddress())
+    await askForResetLink({ authPage, page, email, address: ownAddress() })
     await expect(page.getByRole("status").getByText(resendMessages.limit.split("{")[0] ?? "", { exact: false })).toBeVisible()
     await expect(page.getByText(errors.codes.TOO_MANY_REQUESTS)).toHaveCount(0)
-    expect(await emailsOf(page, email, VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD)).toBe(RECIPIENT_EMAILS_PER_HOUR)
+    expect(await emailsOf({ page, recipient: email, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD })).toBe(RECIPIENT_EMAILS_PER_HOUR)
 
     const reader = `newsletter-limit.${crypto.randomUUID()}@example.test`
     for (let attempt = 0; attempt <= RECIPIENT_EMAILS_PER_HOUR; attempt += 1) {
-      await subscribe(appPage, page, reader)
+      await subscribe({ appPage, page, email: reader })
     }
-    await expect.poll(async () => emailsOf(page, reader, NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION)).toBe(RECIPIENT_EMAILS_PER_HOUR)
+    await expect.poll(async () => emailsOf({ page, recipient: reader, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION })).toBe(RECIPIENT_EMAILS_PER_HOUR)
   })
 
   test("a sign-in or a sign-out from another origin is refused", async ({ authPage, baseURL, page }) => {

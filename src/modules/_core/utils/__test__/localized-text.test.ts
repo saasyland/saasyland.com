@@ -17,10 +17,10 @@ describe("localized text", () => {
   it("uses the translation and falls back to English when it is missing or empty", () => {
     const text = { "de-DE": "", "en-US": "Lesson", "pl-PL": "Lekcja" }
 
-    expect(localize(text, "pl-PL")).toBe("Lekcja")
-    expect(localize(text, "de-DE")).toBe("Lesson")
-    expect(localize(text, "ja-JP")).toBe("Lesson")
-    expect(localize({}, "ja-JP")).toBe("")
+    expect(localize({ locale: "pl-PL", text })).toBe("Lekcja")
+    expect(localize({ locale: "de-DE", text })).toBe("Lesson")
+    expect(localize({ locale: "ja-JP", text })).toBe("Lesson")
+    expect(localize({ locale: "ja-JP", text: {} })).toBe("")
   })
 
   it("requires English and accepts only supported locales", () => {
@@ -54,10 +54,10 @@ describe("localized lists", () => {
   it("uses the visitor's list and falls back to the English one when it is missing or empty", () => {
     const list = { "de-DE": [], "en-US": ["Ship it"], "pl-PL": ["Wdróż"] }
 
-    expect(localizeList(list, "pl-PL")).toStrictEqual(["Wdróż"])
-    expect(localizeList(list, "de-DE")).toStrictEqual(["Ship it"])
-    expect(localizeList(list, "ja-JP")).toStrictEqual(["Ship it"])
-    expect(localizeList({}, "ja-JP")).toStrictEqual([])
+    expect(localizeList({ list, locale: "pl-PL" })).toStrictEqual(["Wdróż"])
+    expect(localizeList({ list, locale: "de-DE" })).toStrictEqual(["Ship it"])
+    expect(localizeList({ list, locale: "ja-JP" })).toStrictEqual(["Ship it"])
+    expect(localizeList({ list: {}, locale: "ja-JP" })).toStrictEqual([])
   })
 
   it("trims each item and refuses empty, long or too many items", () => {

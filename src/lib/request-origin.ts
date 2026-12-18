@@ -10,7 +10,7 @@ export const trustedRequestOrigin = (request: Request): string => {
   const mode = import.meta.env.MODE
   const isTrustedProtocol = url.protocol === "https:" || (isLocalMode(mode) && url.protocol === "http:")
 
-  if (!isTrustedProtocol || !isRequestHost(mode, url.host)) {
+  if (!isTrustedProtocol || !isRequestHost({ host: url.host, mode })) {
     throw new AppError(ERROR_CODES.FORBIDDEN)
   }
 

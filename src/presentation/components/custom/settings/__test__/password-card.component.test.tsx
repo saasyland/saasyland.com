@@ -42,15 +42,15 @@ const NEW_PASSWORD = "NewPassword1!"
 const PASSWORD_SAVED = { status: true } satisfies Awaited<ReturnType<typeof setPasswordMock>>
 const PASSWORD_CHANGED: PasswordChanged = { token: null, user: createAuthSessionFixture().user }
 
-const fill = (label: string, value: string): void => {
+const fill = ({ label, value }: { readonly label: string; readonly value: string }): void => {
   const field = screen.getByLabelText(label)
   fireEvent.change(field, { target: { value } })
   fireEvent.blur(field)
 }
 
 const fillPasswords = (newPassword = NEW_PASSWORD): void => {
-  fill(labels.current, CURRENT_PASSWORD)
-  fill(labels.new, newPassword)
+  fill({ label: labels.current, value: CURRENT_PASSWORD })
+  fill({ label: labels.new, value: newPassword })
 }
 
 const expectPasswordsRefreshed = (invalidate: ReturnType<typeof renderSettings>["invalidate"]): void => {
@@ -70,7 +70,7 @@ describe("changing the password of an account that has one", () => {
   it("waits for the change, signs out the other devices, refreshes sessions and accounts and clears the fields", async () => {
     const pending = Promise.withResolvers<PasswordChanged>()
     changePasswordMock.mockReturnValueOnce(pending.promise)
-    const { invalidate } = renderSettings(<PasswordCard />)
+    const { invalidate } = renderSettings({ ui: <PasswordCard /> })
 
     expect(screen.getByRole("heading", { name: labels.title })).toBeVisible()
     expect(screen.getByText(labels.description)).toBeVisible()
@@ -96,7 +96,7 @@ describe("changing the password of an account that has one", () => {
 
   it("keeps the passwords to retry when the request fails", async () => {
     changePasswordMock.mockRejectedValueOnce(new Error("Network unavailable"))
-    const { invalidate } = renderSettings(<PasswordCard />)
+    const { invalidate } = renderSettings({ ui: <PasswordCard /> })
     fillPasswords()
     fireEvent.click(screen.getByRole("button", { name: labels.update }))
 
@@ -109,7 +109,7 @@ describe("changing the password of an account that has one", () => {
   })
 
   it("rejects a new password that is too short before calling the server", async () => {
-    renderSettings(<PasswordCard />)
+    renderSettings({ ui: <PasswordCard /> })
     fillPasswords("short")
     fireEvent.click(screen.getByRole("button", { name: labels.update }))
 
@@ -118,14 +118,14 @@ describe("changing the password of an account that has one", () => {
       expect(newPassword).toHaveAttribute("aria-invalid", "true")
     })
     expect(newPassword).toHaveFocus()
-    const tooShort = matchableText(authValidationsMessages.passwordMinLength, { min: PASSWORD_MIN_LENGTH })
+    const tooShort = matchableText({ message: authValidationsMessages.passwordMinLength, values: { min: PASSWORD_MIN_LENGTH } })
     expect(screen.getByText(tooShort)).toHaveAttribute("id", "newPassword-error")
     expect(changePasswordMock).not.toHaveBeenCalled()
   })
 
   it("shows a password found in a known data breach on the new password field and focuses it", async () => {
     changePasswordMock.mockRejectedValueOnce(new Error(AUTH_ERRORS.PASSWORD_COMPROMISED))
-    renderSettings(<PasswordCard />)
+    renderSettings({ ui: <PasswordCard /> })
     fillPasswords()
     fireEvent.click(screen.getByRole("button", { name: labels.update }))
 
@@ -149,7 +149,7 @@ describe("setting a password on an account that signs in with a provider", () =>
     { accounts: [GITHUB_ACCOUNT], providers: "GitHub" },
     { accounts: [GITHUB_ACCOUNT, GOOGLE_ACCOUNT], providers: "GitHub and Google" },
   ])("names $providers and asks only for the new password", ({ accounts, providers }) => {
-    renderSettings(<PasswordCard />, { accounts })
+    renderSettings({ accounts, ui: <PasswordCard /> })
 
     expect(screen.getByRole("heading", { name: labels.setTitle })).toBeVisible()
     expect(screen.getByText(labels.setDescription.replace("{providers}", providers))).toBeVisible()
@@ -160,8 +160,8 @@ describe("setting a password on an account that signs in with a provider", () =>
   it("sets the password, refreshes sessions and accounts and clears the field", async () => {
     const pending = Promise.withResolvers<typeof PASSWORD_SAVED>()
     setPasswordMock.mockReturnValueOnce(pending.promise)
-    const { invalidate } = renderSettings(<PasswordCard />, { accounts: [GITHUB_ACCOUNT] })
-    fill(labels.new, NEW_PASSWORD)
+    const { invalidate } = renderSettings({ accounts: [GITHUB_ACCOUNT], ui: <PasswordCard /> })
+    fill({ label: labels.new, value: NEW_PASSWORD })
     const button = screen.getByRole("button", { name: labels.set })
     fireEvent.click(button)
     await waitFor(() => {
@@ -182,8 +182,8 @@ describe("setting a password on an account that signs in with a provider", () =>
 
   it("keeps the password to retry when setting it fails", async () => {
     setPasswordMock.mockRejectedValueOnce(new Error("Network unavailable"))
-    const { invalidate } = renderSettings(<PasswordCard />, { accounts: [GITHUB_ACCOUNT] })
-    fill(labels.new, NEW_PASSWORD)
+    const { invalidate } = renderSettings({ accounts: [GITHUB_ACCOUNT], ui: <PasswordCard /> })
+    fill({ label: labels.new, value: NEW_PASSWORD })
     fireEvent.click(screen.getByRole("button", { name: labels.set }))
 
     await waitFor(() => {
@@ -195,8 +195,8 @@ describe("setting a password on an account that signs in with a provider", () =>
 
   it("shows a breached password on the field instead of a toast", async () => {
     setPasswordMock.mockRejectedValueOnce(new Error(AUTH_ERRORS.PASSWORD_COMPROMISED))
-    renderSettings(<PasswordCard />, { accounts: [GITHUB_ACCOUNT] })
-    fill(labels.new, NEW_PASSWORD)
+    renderSettings({ accounts: [GITHUB_ACCOUNT], ui: <PasswordCard /> })
+    fill({ label: labels.new, value: NEW_PASSWORD })
     fireEvent.click(screen.getByRole("button", { name: labels.set }))
 
     await waitFor(() => {
@@ -209,7 +209,7 @@ describe("setting a password on an account that signs in with a provider", () =>
 
 describe("password card", () => {
   it("treats an account with a password and a provider as one that has a password", () => {
-    renderSettings(<PasswordCard />, { accounts: [GITHUB_ACCOUNT, CREDENTIAL_ACCOUNT] })
+    renderSettings({ accounts: [GITHUB_ACCOUNT, CREDENTIAL_ACCOUNT], ui: <PasswordCard /> })
 
     expect(screen.getByRole("heading", { name: labels.title })).toBeVisible()
     expect(screen.getByLabelText(labels.current)).toBeVisible()

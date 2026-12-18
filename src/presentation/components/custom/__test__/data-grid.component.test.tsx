@@ -142,9 +142,9 @@ describe("data grid", () => {
 
   it("searches every column after the visitor stops typing and clears the search", async () => {
     const user = controlTimers()
-    renderGrid(SEARCH)
+    renderGrid({ props: SEARCH })
 
-    await fill(user, screen.getByRole("searchbox", { name: "Search people" }), "gra")
+    await fill({ field: screen.getByRole("searchbox", { name: "Search people" }), text: "gra", user })
     await passTime(DATA_GRID_TYPING_DELAY_MS)
     expect(columnTexts("Name")).toStrictEqual(["Grace"])
 
@@ -160,20 +160,20 @@ describe("data grid", () => {
   })
 
   it("says nothing is there yet, in the page's words or its own", () => {
-    const { unmount } = renderGrid({ data: [], empty: "No people yet." })
+    const { unmount } = renderGrid({ props: { data: [], empty: "No people yet." } })
 
     expect(screen.getByRole("status")).toHaveTextContent("No people yet.")
     unmount()
 
-    renderGrid({ data: [] })
+    renderGrid({ props: { data: [] } })
     expect(screen.getByRole("status")).toHaveTextContent(empty.title)
   })
 
   it("says when nothing matches and clears the search and filters from there", async () => {
     const user = controlTimers()
-    renderGrid(SEARCH)
+    renderGrid({ props: SEARCH })
 
-    await fill(user, screen.getByRole("searchbox", { name: "Search people" }), "nobody")
+    await fill({ field: screen.getByRole("searchbox", { name: "Search people" }), text: "nobody", user })
     await passTime(DATA_GRID_TYPING_DELAY_MS)
     expect(screen.getByText(empty.filteredTitle)).toBeVisible()
 
@@ -185,19 +185,19 @@ describe("data grid", () => {
 
 describe("data grid paging, density and export", () => {
   it("leaves a compact list without its toolbar, and without paging while one page holds every row", () => {
-    const { unmount } = renderGrid({ data: MANY_PEOPLE.slice(0, 3), isCompact: true })
+    const { unmount } = renderGrid({ props: { data: MANY_PEOPLE.slice(0, 3), isCompact: true } })
 
     expect(screen.queryByRole("button", { name: toolbar.export })).not.toBeInTheDocument()
     expect(screen.queryByText("Page 1 of 1")).not.toBeInTheDocument()
     unmount()
-    renderGrid({ data: MANY_PEOPLE, isCompact: true })
+    renderGrid({ props: { data: MANY_PEOPLE, isCompact: true } })
 
     expect(screen.getByText("Page 1 of 3")).toBeVisible()
   })
 
   it("pages through the rows", async () => {
     const user = userEvent.setup()
-    renderGrid({ data: MANY_PEOPLE })
+    renderGrid({ props: { data: MANY_PEOPLE } })
 
     expect(screen.getByText("1–10 of 23")).toBeVisible()
     expect(screen.getByText("Page 1 of 3")).toBeVisible()
@@ -216,7 +216,7 @@ describe("data grid paging, density and export", () => {
 
   it("changes the page size and remembers it", async () => {
     const user = userEvent.setup()
-    renderGrid({ data: MANY_PEOPLE, id: "paged" })
+    renderGrid({ props: { data: MANY_PEOPLE, id: "paged" } })
 
     await user.click(screen.getByRole("button", { name: new RegExp(pagination.rowsPerPage, "u") }))
     await user.click(screen.getByRole("option", { name: "25" }))
@@ -240,7 +240,7 @@ describe("data grid paging, density and export", () => {
   it("exports the filtered rows of every page with the visible columns to CSV", async () => {
     const user = userEvent.setup()
     vi.useFakeTimers({ now: new Date("2026-11-22T12:00:00.000Z"), toFake: ["Date"] })
-    renderGrid({ id: "people" })
+    renderGrid({ props: { id: "people" } })
 
     await user.click(screen.getByRole("button", { name: toolbar.export }))
 
@@ -289,7 +289,7 @@ describe("data grid selection", () => {
   it("selects a row, then exports and acts on the selection", async () => {
     const user = userEvent.setup()
     const bulkActions = vi.fn((rows: readonly Person[]) => <span>{`${String(rows.length)} chosen`}</span>)
-    renderGrid({ bulkActions, selectable: true })
+    renderGrid({ props: { bulkActions, selectable: true } })
 
     expect(headerNames()[0]).toBe("")
     await user.click(within(bodyRows()[0] ?? document.body).getByRole("checkbox", { name: selection.selectRow }))
@@ -308,7 +308,7 @@ describe("data grid selection", () => {
 
   it("selects the whole page and forgets the selection when the page changes", async () => {
     const user = userEvent.setup()
-    renderGrid({ data: MANY_PEOPLE, selectable: true })
+    renderGrid({ props: { data: MANY_PEOPLE, selectable: true } })
 
     await user.click(screen.getByRole("checkbox", { name: selection.selectPage }))
     expect(screen.getByRole("region", { name: selection.region })).toHaveTextContent("10 rows selected")
@@ -322,7 +322,7 @@ describe("data grid selection", () => {
 
   it("selects and clears every row between two rows when Shift is held, with the mouse or the keyboard", async () => {
     const user = userEvent.setup()
-    renderGrid({ data: MANY_PEOPLE, selectable: true })
+    renderGrid({ props: { data: MANY_PEOPLE, selectable: true } })
     const rowCheckbox = (index: number): HTMLElement =>
       within(bodyRows()[index] ?? document.body).getByRole("checkbox", { name: selection.selectRow })
     const selectedRows = (): number[] => bodyRows().flatMap((_, index) => (rowCheckbox(index).matches(":checked") ? [index] : []))
@@ -344,7 +344,7 @@ describe("data grid selection", () => {
 
   it("selects without a bulk action slot", async () => {
     const user = userEvent.setup()
-    renderGrid({ selectable: true })
+    renderGrid({ props: { selectable: true } })
 
     await user.click(within(bodyRows()[0] ?? document.body).getByRole("checkbox", { name: selection.selectRow }))
 
@@ -357,7 +357,7 @@ const PersonActions = ({ row }: { readonly row: Person }) => <button type="butto
 describe("data grid row actions", () => {
   it("ends every row with its actions, pinned to the right, out of the menus and the CSV", async () => {
     const user = userEvent.setup()
-    renderGrid({ rowActions: PersonActions, selectable: true })
+    renderGrid({ props: { rowActions: PersonActions, selectable: true } })
 
     expect(headerNames()).toStrictEqual(["", "Name", "Team", "Role", "Age", "Profile", gridMessages.actions.header])
     expect(screen.getByRole("columnheader", { name: gridMessages.actions.header })).toHaveClass("sticky")
@@ -377,7 +377,7 @@ describe("data grid row actions", () => {
   })
 
   it("keeps the actions column at the width of one menu button and lets the last data column take the rest", () => {
-    const { container } = renderGrid({ rowActions: PersonActions })
+    const { container } = renderGrid({ props: { rowActions: PersonActions } })
 
     const widths = [...container.querySelectorAll("col")].map((col) => col.style.width)
     expect(widths.at(-1)).toBe(`${String(DATA_GRID_ACTIONS_SIZE)}px`)
@@ -401,7 +401,7 @@ const announced = (): string =>
 describe("data grid row order", () => {
   it("drags a row by its handle onto another place, shows the new order at once and saves it", () => {
     const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
-    renderGrid({ onReorder, selectable: true })
+    renderGrid({ props: { onReorder, selectable: true } })
 
     expect(headerNames()).toStrictEqual(["", rowMessages.header, "Name", "Team", "Role", "Age", "Profile"])
     expect(screen.getByRole("columnheader", { name: rowMessages.header })).toHaveClass("sticky")
@@ -422,7 +422,7 @@ describe("data grid row order", () => {
 
   it("saves a drop when the browser fires the whole drag before React draws the rows it moved", () => {
     const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
-    renderGrid({ onReorder })
+    renderGrid({ props: { onReorder } })
     const last = bodyRows()[2] ?? document.body
 
     act(() => {
@@ -437,7 +437,7 @@ describe("data grid row order", () => {
 
   it("places the row by the rows on screen when the browser enters the same rows again before React draws the move", () => {
     const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
-    renderGrid({ onReorder })
+    renderGrid({ props: { onReorder } })
     const [first, second] = bodyRows()
 
     act(() => {
@@ -455,7 +455,7 @@ describe("data grid row order", () => {
 
   it("puts a row back when the drag is cancelled and saves nothing for a row dropped where it was", () => {
     const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
-    renderGrid({ onReorder })
+    renderGrid({ props: { onReorder } })
 
     fireEvent.dragStart(dragSourceOf(0), transfer("move"))
     fireEvent.dragEnter(bodyRows()[1] ?? document.body, transfer("none"))
@@ -471,7 +471,7 @@ describe("data grid row order", () => {
   })
 
   it("leaves the rows alone under a drag that did not start on a handle", () => {
-    renderGrid({ onReorder: vi.fn<Reorder>() })
+    renderGrid({ props: { onReorder: vi.fn<Reorder>() } })
 
     expect(fireEvent.dragEnter(bodyRows()[2] ?? document.body)).toBe(true)
     expect(fireEvent.dragOver(bodyRows()[2] ?? document.body, transfer("none"))).toBe(true)
@@ -481,7 +481,7 @@ describe("data grid row order", () => {
   it("moves a row one place with the arrow keys on its handle and keeps the focus there", async () => {
     const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
     const user = userEvent.setup()
-    renderGrid({ onReorder })
+    renderGrid({ props: { onReorder } })
 
     handleOf(0).focus()
     await user.keyboard("{ArrowUp}")
@@ -503,7 +503,7 @@ describe("data grid row order", () => {
 
   it("puts the rows back when the move cannot be saved", async () => {
     const user = userEvent.setup()
-    renderGrid({ onReorder: vi.fn<Reorder>().mockRejectedValue(new Error("offline")) })
+    renderGrid({ props: { onReorder: vi.fn<Reorder>().mockRejectedValue(new Error("offline")) } })
 
     handleOf(0).focus()
     await user.keyboard("{ArrowDown}")
@@ -516,7 +516,7 @@ describe("data grid row order", () => {
   it("follows a row moved past the top of its page to the page before", async () => {
     const onReorder = vi.fn<Reorder>().mockResolvedValue(undefined)
     const user = userEvent.setup()
-    renderGrid({ data: MANY_PEOPLE, onReorder })
+    renderGrid({ props: { data: MANY_PEOPLE, onReorder } })
 
     await user.click(screen.getByRole("button", { name: pagination.next }))
     expect(columnTexts("Name")[0]).toBe("Person 10")
@@ -524,7 +524,7 @@ describe("data grid row order", () => {
     await user.keyboard("{ArrowUp}")
 
     expect(onReorder).toHaveBeenCalledWith({ offset: -1, row: MANY_PEOPLE[10] })
-    expect(screen.getByText(matchableText(pagination.page, { current: 1, total: 3 }))).toBeVisible()
+    expect(screen.getByText(matchableText({ message: pagination.page, values: { current: 1, total: 3 } }))).toBeVisible()
     expect(columnTexts("Name").at(-1)).toBe("Person 10")
     await waitFor(() => {
       expect(handles().at(-1)).toHaveFocus()
@@ -533,7 +533,7 @@ describe("data grid row order", () => {
 
   it("turns the handles off while the rows are sorted, filtered or searched", async () => {
     const user = userEvent.setup()
-    renderGrid({ ...SEARCH, onReorder: vi.fn<Reorder>() })
+    renderGrid({ props: { ...SEARCH, onReorder: vi.fn<Reorder>() } })
 
     await user.click(screen.getByRole("button", { name: "Name" }))
 

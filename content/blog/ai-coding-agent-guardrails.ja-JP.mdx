@@ -232,12 +232,18 @@ React はページを 2 回、サーバーで 1 回とブラウザーで 1 回�
 上の監査は、私たちの「コメントを書かない」というルールが偶然にしか強制されていないことを示しました。その穴を塞いだのが次のルールです。ESLint のルール API に対して書いたもので、Oxlint もこれを読み込みます（「Oxlint のプラグイン API は ESLint v9 以降と互換性がある」）。私たちのリポジトリでは、`src/platform/lint/code-style-plugin.ts` の `code-style/no-comments` がこれにあたります。以下は現在の形で、後から加わった唯一の例外も含みます。本当に必要な稀なコメントに限り、理由が書かれた場所へリンクする 1 行だけを認めるものです。
 
 ```ts title="src/platform/lint/code-style-plugin.ts"
-export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
+export const isLinkComment = ({
+  comment,
+  comments,
+}: {
+  readonly comment: CommentSpan
+  readonly comments: readonly CommentSpan[]
+}): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
   !TASK_MARKER.test(comment.text) &&
   LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone(comment, comments)
+  standsAlone({ comment, comments })
 
 export const noComments = defineRule({
   create: (context) => ({
@@ -248,7 +254,7 @@ export const noComments = defineRule({
         .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
 
       for (const comment of comments) {
-        if (!isLinkComment(comment, comments)) {
+        if (!isLinkComment({ comment, comments })) {
           context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
         }
       }

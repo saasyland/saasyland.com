@@ -22,13 +22,17 @@ describe("generateBackupCodes", () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture())
     const generate = vi.spyOn(auth.api, "generateBackupCodes").mockResolvedValue(CODES)
 
-    await expect(executeMutation(generateBackupCodesMutation, { password: "SecretPass1!" })).resolves.toStrictEqual(CODES)
+    await expect(executeMutation({ options: generateBackupCodesMutation, variables: { password: "SecretPass1!" } })).resolves.toStrictEqual(
+      CODES,
+    )
     expect(generate).toHaveBeenCalledWith(expect.objectContaining({ body: { password: "SecretPass1!" } }))
   })
 
   it("is for signed-in users only", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
 
-    await expect(executeMutation(generateBackupCodesMutation, { password: "SecretPass1!" })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: generateBackupCodesMutation, variables: { password: "SecretPass1!" } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
+    )
   })
 })

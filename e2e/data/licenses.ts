@@ -94,7 +94,7 @@ export const TEST_MACHINES_LICENSE = {
   user: { email: "machines@example.test", id: "test-machines", name: "Test Machines Licensee", role: ROLE_CODES.CUSTOMER },
 } as const
 
-const tierTestLicense = (tier: LicenseTier, status: LicenseStatus) => {
+const tierTestLicense = ({ status, tier }: { readonly status: LicenseStatus; readonly tier: LicenseTier }) => {
   const id = `test-${tier}-${status}`
 
   return {
@@ -111,11 +111,11 @@ const tierTestLicense = (tier: LicenseTier, status: LicenseStatus) => {
 }
 
 export const TEST_TIER_LICENSES = [
-  tierTestLicense(LICENSE_TIER.AGENCY, LICENSE_STATUS.ACTIVE),
-  tierTestLicense(LICENSE_TIER.AGENCY, LICENSE_STATUS.REFUNDED),
-  tierTestLicense(LICENSE_TIER.AGENCY, LICENSE_STATUS.REVOKED),
-  tierTestLicense(LICENSE_TIER.COMPLETE, LICENSE_STATUS.REFUNDED),
-  tierTestLicense(LICENSE_TIER.CORE, LICENSE_STATUS.REVOKED),
+  tierTestLicense({ tier: LICENSE_TIER.AGENCY, status: LICENSE_STATUS.ACTIVE }),
+  tierTestLicense({ tier: LICENSE_TIER.AGENCY, status: LICENSE_STATUS.REFUNDED }),
+  tierTestLicense({ tier: LICENSE_TIER.AGENCY, status: LICENSE_STATUS.REVOKED }),
+  tierTestLicense({ tier: LICENSE_TIER.COMPLETE, status: LICENSE_STATUS.REFUNDED }),
+  tierTestLicense({ tier: LICENSE_TIER.CORE, status: LICENSE_STATUS.REVOKED }),
 ] as const
 
 export const TEST_UNLICENSED_ORDER = {

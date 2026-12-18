@@ -49,12 +49,15 @@ describe("recommendedRules", () => {
 
 describe("sonarRuleDrift", () => {
   it("finds no drift when the lists in src/platform/lint/sonar.ts match the plugin", () => {
-    expect(sonarRuleDrift({ plain: SONAR_RULES, typeAware: Object.keys(SONAR_TYPE_AWARE_RULES) })).toStrictEqual([])
+    expect(sonarRuleDrift({ recommended: { plain: SONAR_RULES, typeAware: Object.keys(SONAR_TYPE_AWARE_RULES) } })).toStrictEqual([])
   })
 
   it("names every rule the plugin recommends that a list lacks, and every listed rule it no longer recommends", () => {
     expect(
-      sonarRuleDrift({ plain: [PLAIN, "new-rule"], typeAware: ["new-typed-rule"] }, { plain: [PLAIN, "gone"], typeAware: [TYPE_AWARE] }),
+      sonarRuleDrift({
+        listed: { plain: [PLAIN, "gone"], typeAware: [TYPE_AWARE] },
+        recommended: { plain: [PLAIN, "new-rule"], typeAware: ["new-typed-rule"] },
+      }),
     ).toStrictEqual([
       "sonarjs/new-rule is recommended and runs without types: add it to SONAR_RULES in src/platform/lint/sonar.ts",
       "sonarjs/gone is in SONAR_RULES but is no longer a recommended rule that runs without types: remove it",

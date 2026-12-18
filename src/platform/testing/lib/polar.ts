@@ -61,10 +61,13 @@ const intervalFields = (recurringInterval: PolarProduct["recurringInterval"]) =>
   return { is_recurring: true, recurring_interval: recurringInterval, recurring_interval_count: RECURRING_INTERVAL_COUNT }
 }
 
-const productFields = (
-  organizationId: string,
-  { description, id, isArchived = false, name, recurringInterval, visibility = "public" }: PolarProduct,
-): Omit<models.OrderProduct, "metadata"> => ({
+const productFields = ({
+  organizationId,
+  polarProduct: { description, id, isArchived = false, name, recurringInterval, visibility = "public" },
+}: {
+  readonly organizationId: string
+  readonly polarProduct: PolarProduct
+}): Omit<models.OrderProduct, "metadata"> => ({
   created_at: CATALOGUE_CREATED_AT,
   description: description ?? null,
   id,
@@ -80,8 +83,14 @@ const productFields = (
   visibility,
 })
 
-export const polarOrderProduct = (organizationId: string, product: PolarProduct): models.OrderProduct => ({
-  ...productFields(organizationId, product),
+export const polarOrderProduct = ({
+  organizationId,
+  product,
+}: {
+  readonly organizationId: string
+  readonly product: PolarProduct
+}): models.OrderProduct => ({
+  ...productFields({ organizationId, polarProduct: product }),
   metadata: {},
 })
 
@@ -98,7 +107,13 @@ export interface PolarDiscountRequest {
   readonly name: string
 }
 
-export const polarDiscountFrom = (organizationId: string, body: PolarDiscountRequest): models.Discount => {
+export const polarDiscountFrom = ({
+  body,
+  organizationId,
+}: {
+  readonly body: PolarDiscountRequest
+  readonly organizationId: string
+}): models.Discount => {
   const common = {
     code: body.code,
     created_at: new Date().toISOString(),
@@ -125,7 +140,13 @@ export const polarDiscountFrom = (organizationId: string, body: PolarDiscountReq
   return { ...common, ...months, amount, amounts, currency, duration: body.duration, type: "fixed" }
 }
 
-export const polarRefund = (order: models.Order, { amount, reason }: Pick<models.Refund, "amount" | "reason">): models.Refund => ({
+export const polarRefund = ({
+  order,
+  pick: { amount, reason },
+}: {
+  readonly order: models.Order
+  readonly pick: Pick<models.Refund, "amount" | "reason">
+}): models.Refund => ({
   amount,
   created_at: new Date().toISOString(),
   currency: order.currency,
@@ -143,10 +164,13 @@ export const polarRefund = (order: models.Order, { amount, reason }: Pick<models
   tax_amount: 0,
 })
 
-export const polarDiscount = (
-  organizationId: string,
-  { basisPoints, id, metadata, name, products }: PolarDiscount,
-): models.DiscountPercentageOnceForeverDuration => ({
+export const polarDiscount = ({
+  organizationId,
+  polarDiscount: { basisPoints, id, metadata, name, products },
+}: {
+  readonly organizationId: string
+  readonly polarDiscount: PolarDiscount
+}): models.DiscountPercentageOnceForeverDuration => ({
   basis_points: basisPoints,
   code: null,
   created_at: CATALOGUE_CREATED_AT,
@@ -159,7 +183,7 @@ export const polarDiscount = (
   modified_at: null,
   name,
   organization_id: organizationId,
-  products: products.map((product) => polarOrderProduct(organizationId, product)),
+  products: products.map((product) => polarOrderProduct({ organizationId, product })),
   redemptions_count: 0,
   starts_at: null,
   type: "percentage",
@@ -178,14 +202,26 @@ export const polarProductPrice = ({ id, price }: PolarProduct): models.ProductPr
   tax_behavior: null,
 })
 
-export const polarCheckoutProduct = (organizationId: string, product: PolarProduct): models.CheckoutProduct => ({
-  ...productFields(organizationId, product),
+export const polarCheckoutProduct = ({
+  organizationId,
+  product,
+}: {
+  readonly organizationId: string
+  readonly product: PolarProduct
+}): models.CheckoutProduct => ({
+  ...productFields({ organizationId, polarProduct: product }),
   benefits: [],
   medias: [],
   prices: [polarProductPrice(product)],
 })
 
-export const polarCustomer = (organizationId: string, externalId: string): models.CustomerIndividual => ({
+export const polarCustomer = ({
+  externalId,
+  organizationId,
+}: {
+  readonly externalId: string
+  readonly organizationId: string
+}): models.CustomerIndividual => ({
   avatar_url: null,
   billing_address: null,
   billing_name: null,
@@ -245,7 +281,7 @@ interface PolarOrderInput {
 export const polarOrder = ({ checkoutId, customer, metadata, product, status }: PolarOrderInput): models.Order => {
   const createdAt = new Date().toISOString()
   const { amount } = product.price
-  const orderProduct = polarOrderProduct(customer.organization_id, product)
+  const orderProduct = polarOrderProduct({ organizationId: customer.organization_id, product })
 
   return {
     applied_balance_amount: 0,
@@ -310,7 +346,13 @@ const licenseKeyActivations = (limit: number | null): models.BenefitLicenseKeyAc
   return { enable_customer_admin: true, limit }
 }
 
-export const polarLicenseKeysBenefit = (organizationId: string, benefit: PolarLicenseKeyBenefit): models.BenefitLicenseKeys => ({
+export const polarLicenseKeysBenefit = ({
+  benefit,
+  organizationId,
+}: {
+  readonly benefit: PolarLicenseKeyBenefit
+  readonly organizationId: string
+}): models.BenefitLicenseKeys => ({
   created_at: CATALOGUE_CREATED_AT,
   deletable: true,
   description: `${benefit.prefix} licence key`,
@@ -331,21 +373,25 @@ export const polarLicenseKeysBenefit = (organizationId: string, benefit: PolarLi
   visibility_configurable: false,
 })
 
-export const polarProduct = (
-  organizationId: string,
-  product: PolarProduct,
-  benefits: readonly PolarLicenseKeyBenefit[] = [],
-): models.Product => ({
-  ...productFields(organizationId, product),
+export const polarProduct = ({
+  benefits = [],
+  organizationId,
+  product,
+}: {
+  readonly benefits?: readonly PolarLicenseKeyBenefit[]
+  readonly organizationId: string
+  readonly product: PolarProduct
+}): models.Product => ({
+  ...productFields({ organizationId, polarProduct: product }),
   attached_custom_fields: [],
-  benefits: [...benefits.map((benefit) => polarLicenseKeysBenefit(organizationId, benefit)), ...(product.benefits ?? [])],
+  benefits: [...benefits.map((benefit) => polarLicenseKeysBenefit({ benefit, organizationId })), ...(product.benefits ?? [])],
   is_deletable: false,
   medias: [],
   metadata: {},
   prices: product.prices === undefined ? [polarProductPrice(product)] : [...product.prices],
 })
 
-const periodEnd = (start: Date, interval: models.RecurringInterval): Date => {
+const periodEnd = ({ interval, start }: { readonly interval: models.RecurringInterval; readonly start: Date }): Date => {
   const end = new Date(start)
   const advance = {
     [POLAR_RECURRING_INTERVAL.DAY]: () => end.setUTCDate(end.getUTCDate() + RECURRING_INTERVAL_COUNT),
@@ -377,7 +423,7 @@ export const polarSubscription = ({ customer, product, status }: PolarSubscripti
     currency: product.price.currency.toLowerCase(),
     current_meter_period_end: null,
     current_meter_period_start: null,
-    current_period_end: periodEnd(startedAt, product.recurringInterval).toISOString(),
+    current_period_end: periodEnd({ interval: product.recurringInterval, start: startedAt }).toISOString(),
     current_period_start: createdAt,
     customer,
     customer_cancellation_comment: null,
@@ -395,7 +441,7 @@ export const polarSubscription = ({ customer, product, status }: PolarSubscripti
     paused_at: null,
     pending_update: null,
     prices: [polarProductPrice(product)],
-    product: polarProduct(customer.organization_id, product),
+    product: polarProduct({ organizationId: customer.organization_id, product }),
     product_id: product.id,
     recurring_interval: product.recurringInterval,
     recurring_interval_count: RECURRING_INTERVAL_COUNT,
@@ -453,7 +499,7 @@ export const polarLicenseKeyGrant = ({
   readonly licenseKey: models.LicenseKeyWithActivations
   readonly orderId: string
 }): models.BenefitGrantLicenseKeysWebhook => ({
-  benefit: polarLicenseKeysBenefit(licenseKey.organization_id, benefit),
+  benefit: polarLicenseKeysBenefit({ benefit, organizationId: licenseKey.organization_id }),
   benefit_id: benefit.id,
   created_at: licenseKey.created_at,
   customer,

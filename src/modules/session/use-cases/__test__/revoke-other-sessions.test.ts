@@ -38,7 +38,7 @@ describe("revoke-other-sessions", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
     revokeOtherSessionsMock.mockResolvedValue({ status: true })
 
-    await expect(executeMutation(revokeOtherSessionsMutation, undefined)).resolves.toMatchObject({ status: true })
+    await expect(executeMutation({ options: revokeOtherSessionsMutation, variables: undefined })).resolves.toMatchObject({ status: true })
   })
 
   it("returns a domain error when the caller is signed out", async () => {
@@ -47,6 +47,6 @@ describe("revoke-other-sessions", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
 
-    await expect(executeMutation(revokeOtherSessionsMutation, undefined)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: revokeOtherSessionsMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

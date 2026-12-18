@@ -35,7 +35,7 @@ interface Section {
   readonly link: number
 }
 
-const measure = (list: HTMLElement, items: readonly TableOfContentsItem[]): MeasuredLayout => {
+const measure = ({ items, list }: { readonly items: readonly TableOfContentsItem[]; readonly list: HTMLElement }): MeasuredLayout => {
   const anchors = list.querySelectorAll("a")
   const sections = items.flatMap((_, link): Section[] => {
     const anchor = anchors.item(link)
@@ -65,7 +65,15 @@ const measure = (list: HTMLElement, items: readonly TableOfContentsItem[]): Meas
   }
 }
 
-const keepInView = (list: HTMLElement, entry: Span | undefined, isReduced: boolean): void => {
+const keepInView = ({
+  entry,
+  isReduced,
+  list,
+}: {
+  readonly entry: Span | undefined
+  readonly isReduced: boolean
+  readonly list: HTMLElement
+}): void => {
   if (entry === undefined || (entry.top >= list.scrollTop && entry.top + entry.height <= list.scrollTop + list.clientHeight)) {
     return
   }
@@ -73,7 +81,15 @@ const keepInView = (list: HTMLElement, entry: Span | undefined, isReduced: boole
   list.scrollTo({ behavior: isReduced ? "instant" : "smooth", top: entry.top + (entry.height - list.clientHeight) * CENTER })
 }
 
-const trackReading = (list: HTMLDivElement, items: readonly TableOfContentsItem[], onSection: (link: number) => void): (() => void) => {
+const trackReading = ({
+  items,
+  list,
+  onSection,
+}: {
+  readonly items: readonly TableOfContentsItem[]
+  readonly list: HTMLDivElement
+  readonly onSection: (link: number) => void
+}): (() => void) => {
   const motion = globalThis.matchMedia(REDUCED_MOTION)
   const controller = new AbortController()
   const { signal } = controller
@@ -83,13 +99,13 @@ const trackReading = (list: HTMLDivElement, items: readonly TableOfContentsItem[
 
   const render = (): void => {
     frame = 0
-    const { active, thumb: span } = readingFrame(layout, globalThis.scrollY, !motion.matches)
+    const { active, thumb: span } = readingFrame({ glides: !motion.matches, readingLayout: layout, scroll: globalThis.scrollY })
     list.style.setProperty(THUMB_TOP, `${String(span.top)}px`)
     list.style.setProperty(THUMB_HEIGHT, String(span.height))
     if (active !== shown) {
       shown = active
       onSection(layout.links[active] ?? NO_SECTION)
-      keepInView(list, layout.entries[active], motion.matches)
+      keepInView({ entry: layout.entries[active], isReduced: motion.matches, list })
     }
   }
   const schedule = (): void => {
@@ -98,7 +114,7 @@ const trackReading = (list: HTMLDivElement, items: readonly TableOfContentsItem[
     }
   }
   const remeasure = (): void => {
-    layout = measure(list, items)
+    layout = measure({ items, list })
     schedule()
   }
 
@@ -119,7 +135,7 @@ const trackReading = (list: HTMLDivElement, items: readonly TableOfContentsItem[
 export const TableOfContents = ({ className, items }: TableOfContentsProps): JSX.Element => {
   const [current, setCurrent] = useState(NO_SECTION)
 
-  const track = useCallback((list: HTMLDivElement) => trackReading(list, items, setCurrent), [items])
+  const track = useCallback((list: HTMLDivElement) => trackReading({ items, list, onSection: setCurrent }), [items])
 
   return (
     <div className={cn("custom-scrollbar relative overflow-y-auto overscroll-contain pr-3", className)} ref={track}>

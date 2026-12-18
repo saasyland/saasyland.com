@@ -49,11 +49,13 @@ const createErrorContext = (error: BetterFetchError): ErrorContext => ({
 })
 
 const clickSignIn = async (buttons: ReactElement = <OAuthButtons />): Promise<void> => {
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={{ auth: { errors: authErrorsMessages, oauth: authOauthMessages } }}>
-      {buttons}
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider locale="en-US" messages={{ auth: { errors: authErrorsMessages, oauth: authOauthMessages } }}>
+        {buttons}
+      </IntlProvider>
+    ),
+  })
   await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: continueWith(githubProvider.name) }))
 }
 

@@ -30,14 +30,20 @@ const START_RATE_LIMIT = { max: VIDEO_UPLOADS_PER_MINUTE, window: RATE_LIMIT_WIN
 
 const uploadedParts = (parts: VideoUpload["select"]["parts"]): number[] => Object.keys(parts).map(Number)
 
-const isSameFile = (upload: VideoUpload["select"], file: { fileName: string; lastModified: number; sizeBytes: number }): boolean =>
+const isSameFile = ({
+  file,
+  upload,
+}: {
+  readonly file: { fileName: string; lastModified: number; sizeBytes: number }
+  readonly upload: VideoUpload["select"]
+}): boolean =>
   upload.status === VIDEO_UPLOAD_STATUS.UPLOADING &&
   upload.fileName === file.fileName &&
   upload.sizeBytes === file.sizeBytes &&
   upload.lastModified === file.lastModified
 
 export const startVideoUpload = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("start-video-upload", START_RATE_LIMIT), authorized({ course: ["update"] })])
+  .middleware([withRateLimit({ ...START_RATE_LIMIT, kind: "start-video-upload" }), authorized({ course: ["update"] })])
   .validator((input: VideoUpload["startVideoUpload"]) => videoUploadZodSchemas.startVideoUpload.parse(input))
   .handler(async ({ data: { fileName, lastModified, lessonId, sizeBytes } }) => {
     const [owner] = await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, lessonId)).limit(1)
@@ -53,7 +59,7 @@ export const startVideoUpload = createServerFn({ method: "POST" })
     const [existing] = await db.select().from(videoUpload).where(eq(videoUpload.lessonId, lessonId)).limit(1)
     const file = { fileName: fileName.fileName, lastModified, sizeBytes }
 
-    if (existing !== undefined && isSameFile(existing, file)) {
+    if (existing !== undefined && isSameFile({ file, upload: existing })) {
       return { partBytes: existing.partBytes, parts: uploadedParts(existing.parts), uploadId: existing.id }
     }
 

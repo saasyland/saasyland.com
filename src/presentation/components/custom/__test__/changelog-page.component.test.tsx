@@ -47,20 +47,22 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "getAnimations")
 })
 
-const ChangelogPage = ({ path }: Readonly<{ path: string }>) => changelogPage.useContent(path, PAGE)
+const ChangelogPage = ({ path }: Readonly<{ path: string }>) => changelogPage.useContent({ ...PAGE, path })
 
 const renderPage = (path: string) =>
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <RootProvider theme={{ enabled: false }}>
-        <DocsLayout tree={{ children: [], name: "Docs" }}>
-          <Suspense>
-            <ChangelogPage path={path} />
-          </Suspense>
-        </DocsLayout>
-      </RootProvider>
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <RootProvider theme={{ enabled: false }}>
+          <DocsLayout tree={{ children: [], name: "Docs" }}>
+            <Suspense>
+              <ChangelogPage path={path} />
+            </Suspense>
+          </DocsLayout>
+        </RootProvider>
+      </IntlProvider>
+    ),
+  })
 
 it("renders an older page of the changelog in the docs article with its title, its description, its days and the list of every day", async () => {
   await changelogPage.preload(PATH)

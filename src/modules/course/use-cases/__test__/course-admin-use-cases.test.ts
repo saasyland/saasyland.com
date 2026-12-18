@@ -274,7 +274,7 @@ describe("createCourse", () => {
   it("creates the course after the last one", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    const { id } = await executeMutation(createCourseMutation, NEW_COURSE)
+    const { id } = await executeMutation({ options: createCourseMutation, variables: NEW_COURSE })
 
     const [row] = await db.select().from(course).where(eq(course.id, id))
     expect(row).toMatchObject({ ...NEW_COURSE, position: 3 })
@@ -283,7 +283,9 @@ describe("createCourse", () => {
   it("refuses a slug another course uses", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(executeMutation(createCourseMutation, { ...NEW_COURSE, slug: "the-walkthrough" })).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(executeMutation({ options: createCourseMutation, variables: { ...NEW_COURSE, slug: "the-walkthrough" } })).rejects.toThrow(
+      ERROR_CODES.CONFLICT,
+    )
   })
 
   it.each([
@@ -293,14 +295,14 @@ describe("createCourse", () => {
   ])("rejects $name", async ({ input }) => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(executeMutation(createCourseMutation, input)).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: createCourseMutation, variables: input })).rejects.toThrow(ERROR_CODES.VALIDATION)
     await expect(db.select().from(course)).resolves.toHaveLength(3)
   })
 
   it("is for staff only", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
-    await expect(executeMutation(createCourseMutation, NEW_COURSE)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: createCourseMutation, variables: NEW_COURSE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })
 
@@ -308,7 +310,7 @@ describe("updateCourse", () => {
   it("saves the details and returns the saved course", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    const saved = await executeMutation(updateCourseMutation, { ...NEW_COURSE, courseId: IDS.TUTORIAL })
+    const saved = await executeMutation({ options: updateCourseMutation, variables: { ...NEW_COURSE, courseId: IDS.TUTORIAL } })
 
     const [row] = await db.select().from(course).where(eq(course.id, IDS.TUTORIAL))
     expect(row).toMatchObject({ ...NEW_COURSE, position: 2 })
@@ -318,10 +320,12 @@ describe("updateCourse", () => {
   it("refuses a slug another course uses and a missing course", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(executeMutation(updateCourseMutation, { ...NEW_COURSE, courseId: IDS.TUTORIAL, slug: "the-walkthrough" })).rejects.toThrow(
-      ERROR_CODES.CONFLICT,
+    await expect(
+      executeMutation({ options: updateCourseMutation, variables: { ...NEW_COURSE, courseId: IDS.TUTORIAL, slug: "the-walkthrough" } }),
+    ).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(executeMutation({ options: updateCourseMutation, variables: { ...NEW_COURSE, courseId: MISSING_ID } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
     )
-    await expect(executeMutation(updateCourseMutation, { ...NEW_COURSE, courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 })
 
@@ -330,7 +334,9 @@ describe("deleteCourses", () => {
     signInAs(ROLE_CODES.ADMIN)
     await recordProgress({ lessonId: LESSON_IDS.PAID, positionMs: 1000, userId: USERS.ENTITLED })
 
-    await expect(executeMutation(deleteCoursesMutation, { courseIds: [IDS.COURSE, IDS.TUTORIAL, MISSING_ID] })).resolves.toStrictEqual({
+    await expect(
+      executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE, IDS.TUTORIAL, MISSING_ID] } }),
+    ).resolves.toStrictEqual({
       ids: [IDS.COURSE, IDS.TUTORIAL],
     })
 
@@ -344,14 +350,18 @@ describe("deleteCourses", () => {
   it("rejects a list without a course it can find, and an empty list", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(executeMutation(deleteCoursesMutation, { courseIds: [MISSING_ID] })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
-    await expect(executeMutation(deleteCoursesMutation, { courseIds: [] })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [MISSING_ID] } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
+    await expect(executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [] } })).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("is for staff only", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
-    await expect(executeMutation(deleteCoursesMutation, { courseIds: [IDS.COURSE] })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
   })
 })
 
@@ -359,31 +369,31 @@ describe("moveCourse", () => {
   it("moves the course up or down by any number of places in the catalogue order", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await executeMutation(moveCourseMutation, { courseId: IDS.TUTORIAL, offset: -2 })
+    await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: -2 } })
     await expect(courseOrder()).resolves.toStrictEqual([IDS.TUTORIAL, IDS.DRAFT_COURSE, IDS.COURSE])
 
-    await executeMutation(moveCourseMutation, { courseId: IDS.TUTORIAL, offset: 1 })
+    await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: 1 } })
     await expect(courseOrder()).resolves.toStrictEqual([IDS.DRAFT_COURSE, IDS.TUTORIAL, IDS.COURSE])
   })
 
   it("keeps a move past either end at that end, and leaves a course that moves by nothing alone", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await executeMutation(moveCourseMutation, { courseId: IDS.DRAFT_COURSE, offset: 40 })
+    await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.DRAFT_COURSE, offset: 40 } })
     await expect(courseOrder()).resolves.toStrictEqual([IDS.COURSE, IDS.TUTORIAL, IDS.DRAFT_COURSE])
 
-    await executeMutation(moveCourseMutation, { courseId: IDS.DRAFT_COURSE, offset: 0 })
+    await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.DRAFT_COURSE, offset: 0 } })
     await expect(courseOrder()).resolves.toStrictEqual([IDS.COURSE, IDS.TUTORIAL, IDS.DRAFT_COURSE])
 
-    await executeMutation(moveCourseMutation, { courseId: IDS.TUTORIAL, offset: -40 })
+    await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: -40 } })
     await expect(courseOrder()).resolves.toStrictEqual([IDS.TUTORIAL, IDS.COURSE, IDS.DRAFT_COURSE])
   })
 
   it("moves the course from where it is now, whatever was deleted since the admin loaded the list", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await executeMutation(deleteCoursesMutation, { courseIds: [IDS.DRAFT_COURSE] })
-    await executeMutation(moveCourseMutation, { courseId: IDS.TUTORIAL, offset: -1 })
+    await executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.DRAFT_COURSE] } })
+    await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: -1 } })
 
     await expect(courseOrder()).resolves.toStrictEqual([IDS.TUTORIAL, IDS.COURSE])
   })
@@ -391,14 +401,20 @@ describe("moveCourse", () => {
   it("rejects a missing course and an offset that is not a whole number", async () => {
     signInAs(ROLE_CODES.ADMIN)
 
-    await expect(executeMutation(moveCourseMutation, { courseId: MISSING_ID, offset: -1 })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
-    await expect(executeMutation(moveCourseMutation, { courseId: IDS.COURSE, offset: 0.5 })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: moveCourseMutation, variables: { courseId: MISSING_ID, offset: -1 } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
+    await expect(executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.COURSE, offset: 0.5 } })).rejects.toThrow(
+      ERROR_CODES.VALIDATION,
+    )
   })
 
   it("is for staff only", async () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
-    await expect(executeMutation(moveCourseMutation, { courseId: IDS.COURSE, offset: 1 })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.COURSE, offset: 1 } })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
   })
 })
 

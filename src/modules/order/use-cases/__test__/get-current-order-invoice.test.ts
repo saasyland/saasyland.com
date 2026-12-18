@@ -34,12 +34,16 @@ const STARTER_KIT: PolarProduct = {
   recurringInterval: null,
 }
 
-const signInAs = (userId: string, role: string = ROLE_CODES.CUSTOMER): void => {
+const signInAs = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
 }
 
-const placeInPolar = (orderId: string, isInvoiceGenerated: boolean): void => {
-  createPolarOrder({ externalCustomerId: BUYER_ID, productId: STARTER_KIT.id }, { id: orderId, is_invoice_generated: isInvoiceGenerated })
+const placeInPolar = ({ isInvoiceGenerated, orderId }: { readonly isInvoiceGenerated: boolean; readonly orderId: string }): void => {
+  createPolarOrder({
+    externalCustomerId: BUYER_ID,
+    overrides: { id: orderId, is_invoice_generated: isInvoiceGenerated },
+    productId: STARTER_KIT.id,
+  })
 }
 
 beforeEach(async () => {
@@ -56,8 +60,8 @@ afterEach(() => {
 
 describe("get-current-order-invoice", () => {
   it("hands the buyer the invoice Polar has issued for their own order", async () => {
-    signInAs(BUYER_ID)
-    placeInPolar(PAID_CORE.id, true)
+    signInAs({ userId: BUYER_ID })
+    placeInPolar({ isInvoiceGenerated: true, orderId: PAID_CORE.id })
 
     await expect(executeQuery(currentOrderInvoiceQuery({ orderId: PAID_CORE.id }))).resolves.toStrictEqual({
       status: ORDER_INVOICE_STATUS.ISSUED,
@@ -66,8 +70,8 @@ describe("get-current-order-invoice", () => {
   })
 
   it("says so while Polar has not issued the invoice yet", async () => {
-    signInAs(BUYER_ID)
-    placeInPolar(PAID_CORE.id, false)
+    signInAs({ userId: BUYER_ID })
+    placeInPolar({ isInvoiceGenerated: false, orderId: PAID_CORE.id })
 
     await expect(executeQuery(currentOrderInvoiceQuery({ orderId: PAID_CORE.id }))).resolves.toStrictEqual({
       status: ORDER_INVOICE_STATUS.PENDING,
@@ -79,7 +83,7 @@ describe("get-current-order-invoice", () => {
     ["an order of a customer without an account", REFUNDED_GUEST.id],
     ["an order the copies do not hold", "ord_unknown"],
   ])("answers not found for %s, without asking Polar", async (_case, orderId) => {
-    signInAs(BUYER_ID)
+    signInAs({ userId: BUYER_ID })
     const fetchSpy = vi.spyOn(globalThis, "fetch")
 
     await expect(executeQuery(currentOrderInvoiceQuery({ orderId }))).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
@@ -87,7 +91,7 @@ describe("get-current-order-invoice", () => {
   })
 
   it("does not open a customer's invoice to an administrator, who reads orders in the admin console", async () => {
-    signInAs(ADMIN_ID, ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
 
     await expect(executeQuery(currentOrderInvoiceQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
   })

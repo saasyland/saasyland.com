@@ -102,7 +102,7 @@ export const Route = createFileRoute("/admin/courses/$courseId")({
     const locale = getCurrentLocale()
     const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
 
-    return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize(data.course.title, locale) }
+    return { locale, pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}`, title: localize({ text: data.course.title, locale }) }
   },
 
   head: recordHead(ROUTES.ADMIN.COURSES.INDEX),
@@ -186,12 +186,12 @@ Nunca escribas en línea un array o un objeto de datos dentro de `createFileRout
 
 `validateSearch` es un `zod.object` construido con los helpers de `src/lib/search-params.ts`:
 
-| Helper                            | Valor cuando el parámetro falta o está mal formado | Uso                                            |
-| --------------------------------- | -------------------------------------------------- | ---------------------------------------------- |
-| `searchText()`                    | `undefined`                                        | Tokens, correos electrónicos, códigos de error |
-| `searchFlag()`                    | `undefined`                                        | Booleanos                                      |
-| `searchParam(schema)`             | `undefined`                                        | Cualquier otro esquema, como una ruta          |
-| `searchChoice(choices, fallback)` | `fallback`                                         | Una pestaña o una vista                        |
+| Helper                                | Valor cuando el parámetro falta o está mal formado | Uso                                            |
+| ------------------------------------- | -------------------------------------------------- | ---------------------------------------------- |
+| `searchText()`                        | `undefined`                                        | Tokens, correos electrónicos, códigos de error |
+| `searchFlag()`                        | `undefined`                                        | Booleanos                                      |
+| `searchParam(schema)`                 | `undefined`                                        | Cualquier otro esquema, como una ruta          |
+| `searchChoice({ choices, fallback })` | `fallback`                                         | Una pestaña o una vista                        |
 
 Un texto ausente se queda en `undefined`, así que un valor por defecto nunca se cuela en una URL que construye el router. Un parámetro `searchChoice` va acompañado de `search: { middlewares: [stripSearchParams({ tab: DEFAULT_TAB })] }`, que elimina el valor por defecto de la URL. Una página a la que otro sitio devuelve a los visitantes declara además `search: { middlewares: [onlyDeclaredSearch(schema)] }` con su propio esquema, como hacen `/app` y `/app/license` para el pago de Polar: el router construye entonces su dirección solo con los parámetros declarados, y el servidor redirige una dirección que lleva cualquier otro parámetro a la misma dirección sin él, antes de que una comprobación o la página lo lean. Nunca escribas a mano comprobaciones `typeof search["x"] === "string"`; añade un helper cuando haga falta un nuevo tipo de campo. Cuando un hijo necesita un parámetro que la página ha validado como presente, la página estrecha su tipo y se lo pasa, como `auth.reset-password.tsx` pasa `token` a `ResetPasswordForm`. Las páginas que leen los mismos parámetros comparten un esquema en el `.zod.ts` del módulo que leen, que también parsean sus esqueletos, como hacen `/app/license` y la parte del resumen que aporta la funcionalidad de licencias con `licenseSearchSchema` (`src/modules/license/license.zod.ts`).
 

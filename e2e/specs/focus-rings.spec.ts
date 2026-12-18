@@ -9,7 +9,7 @@ const [admin] = TEST_ACCOUNTS
 
 const RING = { "outline-style": "solid", "outline-width": "2px" } as const
 
-const focusWithKeyboard = async (page: Page, target: Locator): Promise<void> => {
+const focusWithKeyboard = async ({ page, target }: { readonly page: Page; readonly target: Locator }): Promise<void> => {
   await target.focus()
   await page.keyboard.press("Shift+Tab")
   await page.keyboard.press("Tab")
@@ -27,7 +27,7 @@ test("the footer language switcher, a plain element, draws its ring for the keyb
   await appPage.waitForAppReady()
   const summary = page.getByRole("contentinfo").locator("summary")
 
-  await focusWithKeyboard(page, summary)
+  await focusWithKeyboard({ page, target: summary })
 
   await expectRing(summary)
 })
@@ -38,7 +38,7 @@ test("the admin command palette trigger, a React Aria button, draws its ring for
   await appPage.waitForAppReady()
   const trigger = page.getByRole("button", { name: /^Search the console/u })
 
-  await focusWithKeyboard(page, trigger)
+  await focusWithKeyboard({ page, target: trigger })
 
   await expect(trigger).toHaveAttribute("data-focus-visible", "true")
   await expectRing(trigger)

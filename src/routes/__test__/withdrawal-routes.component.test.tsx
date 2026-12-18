@@ -23,11 +23,13 @@ const renderPage = (locale: (typeof I18N.SUPPORTED_LOCALES)[number]) => {
     throw new Error("The withdrawal route has no page component")
   }
 
-  return renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <Page />
-    </IntlProvider>,
-  )
+  return renderWithRouter({
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <Page />
+      </IntlProvider>
+    ),
+  })
 }
 
 describe("withdrawal page", () => {

@@ -52,16 +52,24 @@ Gemessen auf `bun run build:test` hinter einem HTTP/2-Proxy mit Brotli, in Chrom
 Deshalb lädt `Navigation` die Seite jedes Eintrags von `HEADER_NAVIGATION` über TanStack Router vorab, sobald ein Besucher mit der angezeigten Seite interagiert hat und sie im Leerlauf ist. So startet ein neues Isolate vor dem Klick, und der Klick findet Code und Daten der Seite im Cache des Routers. Es ruft in einem Effekt für jeden Eintrag `router.preloadRoute` auf und plant die Aufrufe mit `preloadAfterInteraction`:
 
 ```ts title="src/lib/interaction-preload.ts"
-const schedule = (preload: () => void, signal: AbortSignal): void => {
+const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
 
-  afterInteraction(() => {
-    afterLoad(() => {
-      whenIdle(preload, signal)
-    }, signal)
-  }, signal)
+  afterInteraction({
+    signal,
+
+    task: () => {
+      afterLoad({
+        signal,
+
+        task: () => {
+          whenIdle({ signal, task: preload })
+        },
+      })
+    },
+  })
 }
 ```
 

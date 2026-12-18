@@ -39,6 +39,8 @@ describe("unban-user", () => {
     const mutationResult = createAuthUserMutationResult({ userId: TARGET_USER_ID })
     unbanUserMock.mockResolvedValue(mutationResult)
 
-    await expect(executeMutation(unbanUserMutation, { userId: TARGET_USER_ID })).resolves.toMatchObject(mutationResult)
+    await expect(executeMutation({ options: unbanUserMutation, variables: { userId: TARGET_USER_ID } })).resolves.toMatchObject(
+      mutationResult,
+    )
   })
 })

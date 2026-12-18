@@ -52,15 +52,15 @@ export const updateCourseMutation = mutationOptions({
 
 `authorized` і `withRateLimit` надходять із `src/integrations/better-auth/auth.middleware.ts`, а `withRequest` — із `src/lib/with-request.ts`, щоб його виконував і код поза можливістю автентифікації, як-от кількість зірок на GitHub. `RATE_LIMITS` надходить із `src/modules/rate-limit/rate-limit.constants.ts`.
 
-| Middleware                                   | Для чого                                                                   | Додає до `context`        |
-| -------------------------------------------- | -------------------------------------------------------------------------- | ------------------------- |
-| `withRequest`                                | Публічні читання, як-от `getCatalogue` і `getCourse`                       | `requestHeaders`          |
-| `authorized()`                               | Усе, що потребує користувача, який увійшов                                 | `requestHeaders` і `auth` |
-| `authorized({ course: ["update"] })`         | Усе, що потребує дозволу                                                   | `requestHeaders` і `auth` |
-| `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` | Операції, що надсилають листи або змінюють облікові дані, як-от реєстрація | `requestHeaders`          |
-| `withRateLimit(kind, RATE_LIMITS.TOKEN)`     | Публічні операції, що використовують токен із посилання                    | `requestHeaders`          |
+| Middleware                                          | Для чого                                                                   | Додає до `context`        |
+| --------------------------------------------------- | -------------------------------------------------------------------------- | ------------------------- |
+| `withRequest`                                       | Публічні читання, як-от `getCatalogue` і `getCourse`                       | `requestHeaders`          |
+| `authorized()`                                      | Усе, що потребує користувача, який увійшов                                 | `requestHeaders` і `auth` |
+| `authorized({ course: ["update"] })`                | Усе, що потребує дозволу                                                   | `requestHeaders` і `auth` |
+| `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` | Операції, що надсилають листи або змінюють облікові дані, як-от реєстрація | `requestHeaders`          |
+| `withRateLimit({ ...RATE_LIMITS.TOKEN, kind })`     | Публічні операції, що використовують токен із посилання                    | `requestHeaders`          |
 
-Чутлива операція користувача, який увійшов, поєднує обидва види: `change-password.ts` використовує `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. `kind` називає операцію в kebab-case і є ключем її лічильника.
+Чутлива операція користувача, який увійшов, поєднує обидва види: `change-password.ts` використовує `[withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()]`. `kind` називає операцію в kebab-case і є ключем її лічильника.
 
 `authorized` і `withRateLimit` спершу запускають `withRequest`, тож кожна серверна функція отримує однакову обробку помилок. `src/__test__/server-function-middleware.test.ts` падає на ланцюжку `createServerFn` у `src`, який не виконує жодного з трьох перед `.handler(`.
 
@@ -122,7 +122,7 @@ export const ROLES = {
 
 - Повертайте те, що використовує той, хто викликає. Мутація повертає ідентифікатор, який вона змінила (`returning({ id: course.id })`), посторінкове читання повертає `{ rows, total }`, а необов’язковий запис обгортається в об’єкт, як-от `{ license }`, щоб дані запиту ніколи не були `undefined`.
 - Надсилайте кілька інструкцій за один обмін із сервером через `db.batch([...])`. D1 виконує пакет як одну транзакцію; саме так `moveCourse` перенумеровує всі позиції одразу, а `getCourses` читає сторінку разом із загальною кількістю.
-- Визначайте мову відображення на сервері, коли дані локалізовано: `getCourse` повертає назви, уже пропущені через `localize(text, locale)`.
+- Визначайте мову відображення на сервері, коли дані локалізовано: `getCourse` повертає назви, уже пропущені через `localize({ locale, text })`.
 
 ## Лише серверний код
 

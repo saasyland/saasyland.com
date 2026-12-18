@@ -51,15 +51,15 @@ The same file exports the options callers use: `<name>Mutation` built with `muta
 
 `authorized` and `withRateLimit` come from `src/integrations/better-auth/auth.middleware.ts`, and `withRequest` from `src/lib/with-request.ts`, so that code outside the auth feature, such as the GitHub star count, runs it too. `RATE_LIMITS` comes from `src/modules/rate-limit/rate-limit.constants.ts`.
 
-| Middleware                                   | Use it for                                                        | Adds to `context`           |
-| -------------------------------------------- | ----------------------------------------------------------------- | --------------------------- |
-| `withRequest`                                | Public reads, such as `getCatalogue` and `getCourse`              | `requestHeaders`            |
-| `authorized()`                               | Anything that needs a signed-in user                              | `requestHeaders` and `auth` |
-| `authorized({ course: ["update"] })`         | Anything that needs a permission                                  | `requestHeaders` and `auth` |
-| `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` | Operations that send email or change credentials, such as sign-up | `requestHeaders`            |
-| `withRateLimit(kind, RATE_LIMITS.TOKEN)`     | Public operations that redeem a token from a link                 | `requestHeaders`            |
+| Middleware                                          | Use it for                                                        | Adds to `context`           |
+| --------------------------------------------------- | ----------------------------------------------------------------- | --------------------------- |
+| `withRequest`                                       | Public reads, such as `getCatalogue` and `getCourse`              | `requestHeaders`            |
+| `authorized()`                                      | Anything that needs a signed-in user                              | `requestHeaders` and `auth` |
+| `authorized({ course: ["update"] })`                | Anything that needs a permission                                  | `requestHeaders` and `auth` |
+| `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` | Operations that send email or change credentials, such as sign-up | `requestHeaders`            |
+| `withRateLimit({ ...RATE_LIMITS.TOKEN, kind })`     | Public operations that redeem a token from a link                 | `requestHeaders`            |
 
-A sensitive operation of a signed-in user combines both: `change-password.ts` uses `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. The `kind` names the operation in kebab-case and keys its counter.
+A sensitive operation of a signed-in user combines both: `change-password.ts` uses `[withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()]`. The `kind` names the operation in kebab-case and keys its counter.
 
 `authorized` and `withRateLimit` run `withRequest` first, so every server function gets the same error handling. `src/__test__/server-function-middleware.test.ts` fails a `createServerFn` chain in `src` that runs none of the three before `.handler(`.
 
@@ -121,7 +121,7 @@ Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_co
 
 - Return what the caller uses. A mutation returns the ID it touched (`returning({ id: course.id })`), a paginated read returns `{ rows, total }`, and an optional record is wrapped in an object, such as `{ license }`, so the query data is never `undefined`.
 - Send several statements in one round trip with `db.batch([...])`. D1 runs a batch as one transaction, which is how `moveCourse` renumbers every position at once and `getCourses` reads a page and its total together.
-- Resolve the display language on the server when the shape is localised: `getCourse` returns titles already passed through `localize(text, locale)`.
+- Resolve the display language on the server when the shape is localised: `getCourse` returns titles already passed through `localize({ locale, text })`.
 
 ## Server-only code
 

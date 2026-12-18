@@ -9,7 +9,7 @@ const LICENSE_KEY = ["license"]
 
 const createClient = (): QueryClient => new QueryClient({ defaultOptions: { queries: { retry: false } } })
 
-const pendingFetch = (queryClient: QueryClient, queryKey: string[]) => {
+const pendingFetch = ({ queryClient, queryKey }: { readonly queryClient: QueryClient; readonly queryKey: string[] }) => {
   const response = Promise.withResolvers<string>()
   const fetching = queryClient.query({ queryFn: () => response.promise, queryKey }).catch(() => queryKey)
 
@@ -32,8 +32,8 @@ describe("settleQueries", () => {
   it("waits for every fetch in flight, failed ones included, and for the ones they start", async () => {
     expect.hasAssertions()
     const queryClient = createClient()
-    const session = pendingFetch(queryClient, SESSION_KEY)
-    const license = pendingFetch(queryClient, LICENSE_KEY)
+    const session = pendingFetch({ queryClient, queryKey: SESSION_KEY })
+    const license = pendingFetch({ queryClient, queryKey: LICENSE_KEY })
 
     let settled = false
     const markSettled = async (): Promise<void> => {
@@ -43,7 +43,7 @@ describe("settleQueries", () => {
     const settling = markSettled()
     session.response.resolve("admin")
     await session.fetching
-    const refetch = pendingFetch(queryClient, SESSION_KEY)
+    const refetch = pendingFetch({ queryClient, queryKey: SESSION_KEY })
     license.response.reject(new Error("refused"))
     await license.fetching
     await nextTask()

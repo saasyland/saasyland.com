@@ -52,7 +52,7 @@ const termsColumns = (terms: SeededTerms | undefined): string => {
   return [literal(terms.country), String(terms.discountAmount), ...discountColumns(terms.discounted)].join(", ")
 }
 
-const orderStatement = (now: number, order: SeededOrder): string => {
+const orderStatement = ({ now, order }: { readonly now: number; readonly order: SeededOrder }): string => {
   const placed = String(now - order.daysAgo * MILLISECONDS_PER_DAY)
   const userId = order.userId === undefined ? "NULL" : literal(order.userId)
 
@@ -67,21 +67,27 @@ export const paymentsSeed = (): Promise<TestSeed> => {
     statements: [
       userStatement(TEST_ORDER_BUYER),
       ...TEST_REVENUE_ORDERS.map((order) =>
-        orderStatement(now, {
-          ...order,
-          customerId: TEST_REVENUE_CUSTOMER_ID,
-          description: TEST_REVENUE_PRODUCT_NAME,
-          productId: TEST_REVENUE_PRODUCT_ID,
+        orderStatement({
+          now,
+          order: {
+            ...order,
+            customerId: TEST_REVENUE_CUSTOMER_ID,
+            description: TEST_REVENUE_PRODUCT_NAME,
+            productId: TEST_REVENUE_PRODUCT_ID,
+          },
         }),
       ),
       ...TEST_BUYER_ORDERS.map(({ country, discountAmount, discounted, product, ...order }) =>
-        orderStatement(now, {
-          ...order,
-          customerId: TEST_ORDER_BUYER_CUSTOMER_ID,
-          description: product.name,
-          productId: product.id,
-          terms: { country, discountAmount, discounted },
-          userId: TEST_ORDER_BUYER.id,
+        orderStatement({
+          now,
+          order: {
+            ...order,
+            customerId: TEST_ORDER_BUYER_CUSTOMER_ID,
+            description: product.name,
+            productId: product.id,
+            terms: { country, discountAmount, discounted },
+            userId: TEST_ORDER_BUYER.id,
+          },
         }),
       ),
     ],

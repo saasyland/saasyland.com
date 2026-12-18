@@ -27,14 +27,14 @@ afterEach(() => vi.restoreAllMocks())
 
 describe("admin newsletter route loaders", () => {
   it("loads the subscribers at /admin/newsletter", async () => {
-    const router = await loadAsAdmin("/admin/newsletter")
+    const router = await loadAsAdmin({ path: "/admin/newsletter" })
 
     expectLocalizedAdminPage(router)
     expectPrefetchedPage({ data: EMPTY_PAGE, queryKey: listNewsletterSubscribersPageQuery().queryKey, router })
   })
 
   it("loads the issues at /admin/newsletter/issues", async () => {
-    const router = await loadAsAdmin("/admin/newsletter/issues")
+    const router = await loadAsAdmin({ path: "/admin/newsletter/issues" })
 
     expectLocalizedAdminPage(router)
     expectPrefetchedPage({ data: EMPTY_PAGE, queryKey: getNewsletterIssuesPageQuery().queryKey, router })
@@ -42,14 +42,14 @@ describe("admin newsletter route loaders", () => {
 
   it("loads how many confirmed subscribers a new issue goes to at /admin/newsletter/compose", async () => {
     vi.spyOn(newsletterSubscribersQuery, "queryFn")
-    const router = await loadAsAdmin("/admin/newsletter/compose")
+    const router = await loadAsAdmin({ path: "/admin/newsletter/compose" })
 
     expectLocalizedAdminPage(router)
-    expectPrefetched(router, newsletterSubscribersQuery, { total: 0 })
+    expectPrefetched({ data: { total: 0 }, query: newsletterSubscribersQuery, router })
   })
 
   it.each(["/admin/newsletter", "/admin/newsletter/issues", "/admin/newsletter/compose"])("opens %s for an editor", async (path) => {
-    const router = await loadAsAdmin(path, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+    const router = await loadAsAdmin({ path, session: createAuthSessionFixture({ role: ROLE_CODES.EDITOR }) })
 
     expect(router.state.matches.at(-1)?.status).toBe("success")
   })

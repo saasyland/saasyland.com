@@ -23,52 +23,81 @@ export const CONSENT = { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true }
 
 const WEBHOOKS_URL = new URL(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`, TEST_APP_URL)
 
-export const postWebhook = async (body: string, headers: Record<string, string>): Promise<number> => {
+export const postWebhook = async ({
+  body,
+  headers,
+}: {
+  readonly body: string
+  readonly headers: Record<string, string>
+}): Promise<number> => {
   const response = await auth.handler(new Request(WEBHOOKS_URL, { body, headers, method: "POST" }))
 
   return response.status
 }
 
-export const deliver = (
-  type: models.WebhookEventType,
-  data: models.BenefitGrantWebhook | models.Dispute | models.Order,
-  signing: { secret?: string; sentAt?: Date } = {},
-): Promise<number> => {
+export const deliver = ({
+  data,
+  signing = {},
+  type,
+}: {
+  readonly data: models.BenefitGrantWebhook | models.Dispute | models.Order
+  readonly signing?: { secret?: string; sentAt?: Date }
+  readonly type: models.WebhookEventType
+}): Promise<number> => {
   const { body, headers } = signedPolarWebhook({ data, secret: env.POLAR_WEBHOOK_SECRET, type, ...signing })
 
-  return postWebhook(body, headers)
+  return postWebhook({ body, headers })
 }
 
-export const paidOrder = async (buyer: Buyer, tier: LicenseTier = LICENSE_TIER.CORE, browser: BrowserState = {}): Promise<models.Order> => {
-  const checkout = await startCheckout(buyer, { tier, ...browser })
+export const paidOrder = async ({
+  browser = {},
+  buyer,
+  tier = LICENSE_TIER.CORE,
+}: {
+  readonly browser?: BrowserState
+  readonly buyer: Buyer
+  readonly tier?: LicenseTier
+}): Promise<models.Order> => {
+  const checkout = await startCheckout({ ...browser, buyer, tier })
 
-  return payPolarCheckout(checkout.id, CONSENT)
+  return payPolarCheckout({ checkoutId: checkout.id, customFieldData: CONSENT })
 }
 
 export const currentLicense = async (buyer: Buyer) => {
-  actAs(buyer)
+  actAs({ buyer })
   const [{ license }, { key }] = await Promise.all([executeQuery(currentLicenseQuery), executeQuery(currentLicenseKeyQuery)])
 
   return license && { ...license, key }
 }
 
-export const emailSubjects = (email: string, purpose: string): string[] =>
+export const emailSubjects = ({ email, purpose }: { readonly email: string; readonly purpose: string }): string[] =>
   getSentEmails(email)
     .filter(({ idempotencyKey }) => idempotencyKey?.startsWith(`${purpose}/`) === true)
     .map(({ subject }) => matchedText(subject))
 
-export const buyLicense = async (tier: LicenseTier = LICENSE_TIER.CORE, browser: BrowserState = {}) => {
+export const buyLicense = async ({
+  browser = {},
+  tier = LICENSE_TIER.CORE,
+}: { readonly browser?: BrowserState; readonly tier?: LicenseTier } = {}) => {
   const buyer = await signUpAndVerify()
-  const order = await paidOrder(buyer, tier, browser)
-  await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)
-  const grant = grantPolarLicenseKey(order)
-  await deliver(LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated, grant)
+  const order = await paidOrder({ browser, buyer, tier })
+  await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })
+  const grant = grantPolarLicenseKey({ order })
+  await deliver({ data: grant, type: LICENSE_WEBHOOK_EVENTS.onBenefitGrantCreated })
 
   return { buyer, grant, order }
 }
 
-export const upgradeTo = async (buyer: Buyer, tier: LicenseTier, browser: BrowserState = {}) => {
-  const checkout = await startCheckout(buyer, { tier, ...browser })
+export const upgradeTo = async ({
+  browser = {},
+  buyer,
+  tier,
+}: {
+  readonly browser?: BrowserState
+  readonly buyer: Buyer
+  readonly tier: LicenseTier
+}) => {
+  const checkout = await startCheckout({ ...browser, buyer, tier })
 
-  return { checkout, order: payPolarCheckout(checkout.id, CONSENT) }
+  return { checkout, order: payPolarCheckout({ checkoutId: checkout.id, customFieldData: CONSENT }) }
 }

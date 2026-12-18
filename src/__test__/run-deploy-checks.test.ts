@@ -21,12 +21,15 @@ describe("deployChecks", () => {
       "verify:preview": "bun scripts/verify.ts preview",
     }
 
-    expect(deployChecks(declared, ENVIRONMENT.PREVIEW)).toStrictEqual(["polar:verify:preview", "reports:verify:preview"])
-    expect(deployChecks(declared, ENVIRONMENT.PRODUCTION)).toStrictEqual(["reports:verify:production"])
+    expect(deployChecks({ environment: ENVIRONMENT.PREVIEW, scripts: declared })).toStrictEqual([
+      "polar:verify:preview",
+      "reports:verify:preview",
+    ])
+    expect(deployChecks({ environment: ENVIRONMENT.PRODUCTION, scripts: declared })).toStrictEqual(["reports:verify:production"])
   })
 
   it.each(DEPLOYED_ENVIRONMENTS)("finds at least one check for %s among the project's scripts", (environment) => {
-    expect(deployChecks(scripts, environment)).not.toStrictEqual([])
+    expect(deployChecks({ environment, scripts })).not.toStrictEqual([])
   })
 
   it.each(DEPLOYED_ENVIRONMENTS)("runs the checks for %s after the secrets and before the build", (environment) => {
@@ -43,6 +46,8 @@ describe("deployChecks", () => {
   })
 
   it.each(DEPLOYED_ENVIRONMENTS)("leaves the checks out of the %s deploy script itself", (environment) => {
-    expect(deployChecks(scripts, environment).filter((check) => (scripts[`deploy:${environment}`] ?? "").includes(check))).toStrictEqual([])
+    expect(
+      deployChecks({ environment, scripts }).filter((check) => (scripts[`deploy:${environment}`] ?? "").includes(check)),
+    ).toStrictEqual([])
   })
 })

@@ -30,7 +30,7 @@ return (
     method="post"
     noValidate
     onSubmit={(event) => {
-      void submitForm(event, form)
+      void submitForm({ event, form })
     }}
   >
 ```
@@ -38,7 +38,7 @@ return (
 - **El esquema es el del servidor.** El validador es el mismo `courseZodSchemas.createCourse` con el que parsea la función de servidor, o un `.pick(...)` suyo, como hace `chapter-dialog.tsx` con `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Nunca escribas un segundo esquema solo para el formulario.
 - **Un solo validador, `onChange`.** TanStack Form lo ejecuta en cada cambio y otra vez al enviar. No añadas una copia en `onSubmit`: un error del validador de envío solo se borra cuando cambia su propio campo, así que un error entre campos como `passwordsMustMatch` seguía en rojo después de corregir el otro campo.
 - **Valida el campo que el visitante abandona.** `listeners: { onBlur: validateOnBlur }` ejecuta el mismo validador cuando un campo pierde el foco, así que un campo por el que el visitante solo ha pasado recibe su error en ese momento y no con una pulsación posterior en otro campo.
-- **Envía mediante `submitForm`.** `submitForm(event, form)` de `src/integrations/tanstack-form/form.submit.ts` detiene el envío propio del navegador y llama a `form.handleSubmit()`. Cuando el formulario no es válido, marca todos los campos como abandonados, de modo que todos los errores aparecen a la vez, y mueve el foco al primer control con `aria-invalid="true"`. Es el paso de foco que la [guía de gestión del foco](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) de TanStack Form pone en `onSubmitInvalid`; `submitForm` lo ejecuta después de `handleSubmit()`, para todos los formularios a la vez, porque antes de mover el foco marca cada campo como abandonado y abre el idioma que contiene el primer error, algo que solo sabe el componente del formulario.
+- **Envía mediante `submitForm`.** `submitForm({ event, form })` de `src/integrations/tanstack-form/form.submit.ts` detiene el envío propio del navegador y llama a `form.handleSubmit()`. Cuando el formulario no es válido, marca todos los campos como abandonados, de modo que todos los errores aparecen a la vez, y mueve el foco al primer control con `aria-invalid="true"`. Es el paso de foco que la [guía de gestión del foco](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) de TanStack Form pone en `onSubmitInvalid`; `submitForm` lo ejecuta después de `handleSubmit()`, para todos los formularios a la vez, porque antes de mover el foco marca cada campo como abandonado y abre el idioma que contiene el primer error, algo que solo sabe el componente del formulario.
 - **`noValidate`.** La validación propia del navegador está desactivada, así que cada mensaje viene del esquema y está traducido.
 - **`method="post"`.** Cada `<form>` envía por POST, así que un envío nativo antes de que la página se haya hidratado, como pulsar Enter en un campo, nunca pone lo escrito en la dirección, como hacen los formularios de la [guía de TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) de TanStack Start. Una página renderizada en cada petición responde al envío con la propia página, y el Worker responde a un envío a una página prerenderizada con `303 See Other` hacia esa página. `src/__test__/form-method.test.ts` falla con un formulario que no lo tenga.
 - **Los valores por defecto se tipan a través de la interfaz del módulo**, como `NEW_COURSE: Course["createCourse"]`.
@@ -111,7 +111,7 @@ Cuando el servidor rechaza un campo, el error va bajo ese campo y no en un toast
 ```tsx
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-    showFieldError(formApi, { controlId: "sign-up-password", field: "password", message: error.message })
+    showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
     return
   }
   toast.error(errorMessage(error))

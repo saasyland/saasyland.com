@@ -47,7 +47,7 @@ metaDescription: "Better Auth の Polar プラグイン。決済、お支払い�
 
 `PolarCheckoutButton` (`src/presentation/components/custom/billing/checkout-button.tsx`) は、独自の決済を持つ機能が描画するボタンで、ライセンスもプランに対してこれを使います（[ライセンス](/docs/features/licences#checkout)）。`checkout` には機能独自のコールバックを含むミューテーションオプション、`variables` にはページの言語と `returnPath` に機能の入力を加える関数、`onPaid` には支払い後に開く先を渡します。決済の開始中は同じミューテーションのほかのボタンを無効にし、`components.custom.checkout-button` の `pending` を表示します。オーバーレイには同じ名前空間の `overlay` で名前を付け、機能のコールバックが終わったあとで失敗を `toast.error` で知らせ、開始済みの決済セッションを表す応答（`order.zod.ts` の `startedCheckoutSchema`）だけを開きます。そのため、機能は代わりに独自の拒否で応答できます。
 
-ライセンスの `startCheckout` は `authorized()` の前に `withRateLimit(CHECKOUT_RATE_LIMIT_KIND, CHECKOUT_RATE_LIMIT)` を実行し、クライアントごとに 1 分あたり <RepositoryFact name="checkoutsPerMinute" /> 件までの決済の開始を許可します。決済の開始はそれぞれ組織のトークンを使った Polar API へのリクエストで、そのレート制限はすべての購入者で共有されます。
+ライセンスの `startCheckout` は `authorized()` の前に `withRateLimit({ ...CHECKOUT_RATE_LIMIT, kind: CHECKOUT_RATE_LIMIT_KIND })` を実行し、クライアントごとに 1 分あたり <RepositoryFact name="checkoutsPerMinute" /> 件までの決済の開始を許可します。決済の開始はそれぞれ組織のトークンを使った Polar API へのリクエストで、そのレート制限はすべての購入者で共有されます。
 
 ## Webhook [#webhooks]
 
@@ -115,7 +115,7 @@ const { licenseWebhookHandlers } = await import("~/src/modules/license/license.w
 - `InvoiceButton` は `requestCurrentOrderInvoice`（`request-current-order-invoice.ts`）に注文の請求書を求めます。この関数は Polar から最新の注文を読み取り、Polar が請求書を発行済みであればそのアドレスを返して、ブラウザーがそれを開きます。未発行なら `polar.orders.generateInvoice` で Polar に請求書の作成を依頼します。これに `orders:read` 以外のスコープは要りません。ボタンは請求書ができるまで `ORDER_INVOICE_POLL_MS` ごとに `getCurrentOrderInvoice` を読み、できたら開きます。`ORDER_INVOICE_POLL_ATTEMPTS` 回読んでもできていなければ、1 分ほどしてからもう一度押すよう伝えます。請求先の氏名と住所がない注文には Polar が請求書を発行しないため、その場合ボタンは、カスタマーポータルで編集できる **お支払いの管理** で入力するよう伝えます。
 - **お支払いの管理**（`ManageBillingButton`）はカスタマーポータルを開きます（[カスタマーポータル](#customer-portal)）。このボタンが表示されるのは、アカウントが何かを購入し、かつアドレスが確認された後です。購入していないアカウントには、Polar 上の顧客が存在しないためです。
 
-4 つのサーバー関数はいずれも `authorized()` を実行し、セッション自身のアカウントだけを読み取ります。そのため管理者は、ここでは自分の購入を、管理画面ではすべての顧客の購入を確認します（[注文と顧客](/docs/features/orders)）。別のアカウントの注文や、どのアカウントにも属さない注文の請求書を求めると、Polar に問い合わせることなく `NOT_FOUND` を返します。 `requestCurrentOrderInvoice` は、リクエストごとに組織のトークンで Polar API を呼ぶため、`authorized()` の前に `withRateLimit(INVOICE_RATE_LIMIT_KIND, INVOICE_RATE_LIMIT)` も実行します。
+4 つのサーバー関数はいずれも `authorized()` を実行し、セッション自身のアカウントだけを読み取ります。そのため管理者は、ここでは自分の購入を、管理画面ではすべての顧客の購入を確認します（[注文と顧客](/docs/features/orders)）。別のアカウントの注文や、どのアカウントにも属さない注文の請求書を求めると、Polar に問い合わせることなく `NOT_FOUND` を返します。 `requestCurrentOrderInvoice` は、リクエストごとに組織のトークンで Polar API を呼ぶため、`authorized()` の前に `withRateLimit({ ...INVOICE_RATE_LIMIT, kind: INVOICE_RATE_LIMIT_KIND })` も実行します。
 
 `AppBillingPending`（`custom/billing/billing-pending.tsx`）はこのページのスケルトンです。キャッシュ済みの注文とサブスクリプションを読み取り、読み込み済みの注文とサブスクリプションごとの行とポータルのボタンを描画します。
 

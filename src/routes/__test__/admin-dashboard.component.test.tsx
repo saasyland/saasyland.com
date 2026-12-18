@@ -63,14 +63,22 @@ const EMPTY_PERIOD_FIGURES: readonly ((queryClient: QueryClient, period: Period)
   },
 ]
 
-const seedPeriod = (queryClient: QueryClient, period: Period, signups: number): void => {
-  const series = timeSeries(period, fixtureDate)
+const seedPeriod = ({
+  period,
+  queryClient,
+  signups,
+}: {
+  readonly period: Period
+  readonly queryClient: QueryClient
+  readonly signups: number
+}): void => {
+  const series = timeSeries({ now: fixtureDate, range: period })
   const lastDay = series.starts.at(-1)?.toISOString().slice(0, 10) ?? ""
 
   queryClient.setQueryData(userSignupsQuery({ period }).queryKey, {
     bucket: series.bucket,
-    points: pointsOf(series, new Map([[lastDay, signups]])),
-    previous: { points: pointsOf(previousTimeSeries(period, fixtureDate), new Map()), total: 0 },
+    points: pointsOf({ series, values: new Map([[lastDay, signups]]) }),
+    previous: { points: pointsOf({ series: previousTimeSeries({ now: fixtureDate, range: period }), values: new Map() }), total: 0 },
     total: signups,
   })
   for (const seedFigures of EMPTY_PERIOD_FIGURES) {
@@ -78,7 +86,13 @@ const seedPeriod = (queryClient: QueryClient, period: Period, signups: number): 
   }
 }
 
-const renderDashboard = async (queryClient: QueryClient, path: string = ROUTES.ADMIN.INDEX) => {
+const renderDashboard = async ({
+  path = ROUTES.ADMIN.INDEX,
+  queryClient,
+}: {
+  readonly path?: string
+  readonly queryClient: QueryClient
+}) => {
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
   const admin = createRoute({ component: Outlet, getParentRoute: () => root, path: ROUTES.ADMIN.INDEX })
   Object.assign(DashboardRoute.options, {
@@ -114,7 +128,7 @@ const renderDashboard = async (queryClient: QueryClient, path: string = ROUTES.A
 describe("admin dashboard", () => {
   it("lays out the figures, the full-width charts and the compact panels of the last 30 days", async () => {
     reportElementSize(CHART_SIZE)
-    await renderDashboard(adminQueryClient())
+    await renderDashboard({ queryClient: adminQueryClient() })
 
     expect(await screen.findByRole("heading", { level: 1, name: pagesAdminDashboardMessages.metadata.title })).toBeVisible()
     expect(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_30_DAYS) })).toBeChecked()
@@ -134,9 +148,9 @@ describe("admin dashboard", () => {
     reportElementSize(CHART_SIZE)
     const user = userEvent.setup()
     const queryClient = adminQueryClient()
-    seedPeriod(queryClient, DEFAULT_PERIOD, 4)
-    seedPeriod(queryClient, TIME_RANGE.LAST_7_DAYS, 2)
-    const router = await renderDashboard(queryClient)
+    seedPeriod({ period: DEFAULT_PERIOD, queryClient, signups: 4 })
+    seedPeriod({ period: TIME_RANGE.LAST_7_DAYS, queryClient, signups: 2 })
+    const router = await renderDashboard({ queryClient })
 
     expect(await screen.findByText("4 new users")).toBeVisible()
     await user.click(screen.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_7_DAYS) }))
@@ -160,8 +174,8 @@ describe("admin dashboard", () => {
   it("opens on the period the address names", async () => {
     reportElementSize(CHART_SIZE)
     const queryClient = adminQueryClient()
-    seedPeriod(queryClient, TIME_RANGE.LAST_90_DAYS, 9)
-    await renderDashboard(queryClient, `${ROUTES.ADMIN.INDEX}?period=${TIME_RANGE.LAST_90_DAYS}`)
+    seedPeriod({ period: TIME_RANGE.LAST_90_DAYS, queryClient, signups: 9 })
+    await renderDashboard({ path: `${ROUTES.ADMIN.INDEX}?period=${TIME_RANGE.LAST_90_DAYS}`, queryClient })
 
     expect(await screen.findByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) })).toBeChecked()
     expect(screen.getByText("9 new users")).toBeVisible()
@@ -227,7 +241,7 @@ describe("a dashboard source that fails", () => {
       .build(queryClient, { queryKey: licenseCountsQuery.queryKey })
       .setState({ error: new Error("D1 unavailable"), fetchStatus: "idle", status: "error" })
     vi.spyOn(console, "error").mockImplementation(() => {})
-    renderAdminPage(DashboardRoute.options.component, { queryClient })
+    renderAdminPage({ Page: DashboardRoute.options.component, queryClient })
 
     expect(screen.getByText(pagesAdminDashboardMessages.unavailable.panel)).toBeVisible()
     expect(screen.queryByRole("heading", { level: 2, name: licenseDashboardMessages.licenses.title })).toBeNull()
@@ -239,7 +253,7 @@ describe("a dashboard source that fails", () => {
     vi.spyOn(DashboardRoute, "useSearch").mockReturnValue({ period: DEFAULT_PERIOD })
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
-    renderAdminPage(DashboardRoute.options.component, { queryClient })
+    renderAdminPage({ Page: DashboardRoute.options.component, queryClient })
 
     const progress = screen.getByRole("heading", { level: 2, name: coursesDashboardMessages.progress.title }).closest("[data-slot=card]")
     expect(progress?.parentElement?.children).toHaveLength(1)

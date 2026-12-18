@@ -9,7 +9,9 @@ const DESKTOP_VIEWPORT_WIDTH = 1024
 
 const mobileChangeListener = { current: () => {} }
 
-const createMatchMedia = (query: string) => ({
+const createMatchMedia = (
+  query: string,
+): Pick<MediaQueryList, "addEventListener" | "dispatchEvent" | "matches" | "media" | "removeEventListener"> => ({
   addEventListener: (_type: string, listener: EventListenerOrEventListenerObject) => {
     if (typeof listener === "function") {
       mobileChangeListener.current = () => {

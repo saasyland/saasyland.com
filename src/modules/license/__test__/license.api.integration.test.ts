@@ -77,11 +77,14 @@ const LATER = new Date(NOW.getTime() + MILLISECONDS_PER_SECOND)
 
 const keyLimitAddress = (request: number): string => `198.51.100.${String(request % KEY_LIMIT_ADDRESSES)}`
 
-const activationFrom = (key: string, address: string): Request =>
-  rawRequest(API_ROUTE.ACTIVATIONS, {
-    body: JSON.stringify(STUDIO_ACTIVATION.body),
-    headers: { ...signedHeaders(key, STUDIO), [IP_ADDRESS_HEADER]: address },
-    method: HTTP_METHOD.POST,
+const activationFrom = ({ address, key }: { readonly address: string; readonly key: string }): Request =>
+  rawRequest({
+    init: {
+      body: JSON.stringify(STUDIO_ACTIVATION.body),
+      headers: { ...signedHeaders({ key, machine: STUDIO }), [IP_ADDRESS_HEADER]: address },
+      method: HTTP_METHOD.POST,
+    },
+    route: API_ROUTE.ACTIVATIONS,
   })
 
 const EXHAUSTED_LIMITS = [
@@ -89,20 +92,29 @@ const EXHAUSTED_LIMITS = [
   { limit: "licence key", refusedFrom: OTHER_ADDRESS, requests: RATE_LIMIT.REQUESTS_PER_LICENSE_KEY, sentFrom: keyLimitAddress },
 ]
 
-const otherMachine = (
-  details: Api["activateRequest"]["body"],
-  { created_at: createdAt, id }: models.LicenseKeyActivationBase,
-): Api["machine"] => ({
+const otherMachine = ({
+  details,
+  licenseKeyActivationBase: { created_at: createdAt, id },
+}: {
+  readonly details: Api["activateRequest"]["body"]
+  readonly licenseKeyActivationBase: models.LicenseKeyActivationBase
+}): Api["machine"] => ({
   ...details,
   createdAt,
   current: false,
   id,
 })
 
-const polarMachines = ({ grant }: Buyer, details: Api["activateRequest"]["body"]): Api["machine"][] =>
-  polarLicenseKeyOf(grant).activations.map((activation) => otherMachine(details, activation))
+const polarMachines = ({
+  buyer: { grant },
+  details,
+}: {
+  readonly buyer: Buyer
+  readonly details: Api["activateRequest"]["body"]
+}): Api["machine"][] =>
+  polarLicenseKeyOf(grant).activations.map((activation) => otherMachine({ details, licenseKeyActivationBase: activation }))
 
-const failingPolar = (method: string, answer: (request: Request) => Promise<Response>): void => {
+const failingPolar = ({ answer, method }: { readonly answer: (request: Request) => Promise<Response>; readonly method: string }): void => {
   vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
     const request = new Request(input, init)
 
@@ -155,16 +167,16 @@ afterEach(() => {
 describe("GET /license", () => {
   it("lists the key's machines, marks the calling one current and counts them against the tier's limit", async () => {
     const buyer = await buy(LICENSE_TIER.COMPLETE)
-    const studio = await activated({ key: buyer.key, machine: STUDIO })
-    const ci = await activated({ key: buyer.key, machine: CI }, CI_ACTIVATION)
-    const portal = activatePolarLicenseKey(buyer.grant, "Activated in the Polar portal")
+    const studio = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
+    const ci = await activated({ credentials: { key: buyer.key, machine: CI }, input: CI_ACTIVATION })
+    const portal = activatePolarLicenseKey({ grant: buyer.grant, label: "Activated in the Polar portal" })
     const createdAt = (activationId: string) => polarLicenseKeyOf(buyer.grant).activations.find(({ id }) => id === activationId)?.created_at
 
     const { result } = await getLicense({ key: buyer.key, machine: STUDIO })
 
     expect(result).toStrictEqual({
       data: {
-        license: summary(LICENSE_TIER.COMPLETE, 3),
+        license: summary({ machinesUsed: 3, tier: LICENSE_TIER.COMPLETE }),
         machines: [
           { ...STUDIO_ACTIVATION.body, createdAt: createdAt(studio), current: true, id: studio },
           { ...CI_ACTIVATION.body, createdAt: createdAt(ci), current: false, id: ci },
@@ -181,7 +193,11 @@ describe("GET /license", () => {
 
     const { result } = await getLicense({ key, machine: STUDIO })
 
-    expect(result).toStrictEqual({ data: { license: summary(tier, 0), machines: [] }, status: HTTP_STATUS.OK, success: true })
+    expect(result).toStrictEqual({
+      data: { license: summary({ machinesUsed: 0, tier }), machines: [] },
+      status: HTTP_STATUS.OK,
+      success: true,
+    })
   })
 })
 
@@ -189,12 +205,12 @@ describe("POST /activations", () => {
   it("activates a new machine in Polar with its label, details and machine id, and takes one slot", async () => {
     const buyer = await buy()
 
-    const { result } = await activate({ key: buyer.key, machine: STUDIO })
+    const { result } = await activate({ credentials: { key: buyer.key, machine: STUDIO } })
 
     const [activation] = polarLicenseKeyOf(buyer.grant).activations
     assert(activation)
     expect(result).toStrictEqual({
-      data: { activationId: activation.id, license: summary(LICENSE_TIER.CORE, 1) },
+      data: { activationId: activation.id, license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
       status: HTTP_STATUS.CREATED,
       success: true,
     })
@@ -206,15 +222,19 @@ describe("POST /activations", () => {
 
   it("reuses the machine's own activation unchanged instead of taking another slot", async () => {
     const buyer = await buy()
-    const activationId = await activated({ key: buyer.key, machine: STUDIO })
+    const activationId = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
     const before = polarLicenseKeyOf(buyer.grant).activations
 
-    const { result } = await activate(
-      { key: buyer.key, machine: STUDIO },
-      { body: { cliVersion: NEWER_CLI_VERSION, kind: ACTIVATION_KIND.MACHINE, label: "renamed-mac", platform: PLATFORM.LINUX } },
-    )
+    const { result } = await activate({
+      credentials: { key: buyer.key, machine: STUDIO },
+      input: { body: { cliVersion: NEWER_CLI_VERSION, kind: ACTIVATION_KIND.MACHINE, label: "renamed-mac", platform: PLATFORM.LINUX } },
+    })
 
-    expect(result).toStrictEqual({ data: { activationId, license: summary(LICENSE_TIER.CORE, 1) }, status: HTTP_STATUS.OK, success: true })
+    expect(result).toStrictEqual({
+      data: { activationId, license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
+      status: HTTP_STATUS.OK,
+      success: true,
+    })
     expect(polarLicenseKeyOf(buyer.grant).activations).toStrictEqual(before)
   })
 
@@ -222,16 +242,18 @@ describe("POST /activations", () => {
     const buyer = await buy()
     const limit = LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]
     for (let slot = 0; slot < limit; slot++) {
-      await activated({ key: buyer.key, machine: await deriveMachineId(ACTIVATION_KIND.MACHINE, [`machine-${String(slot)}`]) })
+      await activated({
+        credentials: { key: buyer.key, machine: await deriveMachineId(ACTIVATION_KIND.MACHINE, [`machine-${String(slot)}`]) },
+      })
     }
 
-    const { result } = await activate({ key: buyer.key, machine: LAPTOP }, LAPTOP_ACTIVATION)
+    const { result } = await activate({ credentials: { key: buyer.key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
 
     expect(result).toStrictEqual({
       failure: {
         code: API_ERROR.ACTIVATION_LIMIT_REACHED,
-        license: summary(LICENSE_TIER.CORE, limit),
-        machines: polarMachines(buyer, STUDIO_ACTIVATION.body),
+        license: summary({ machinesUsed: limit, tier: LICENSE_TIER.CORE }),
+        machines: polarMachines({ buyer, details: STUDIO_ACTIVATION.body }),
       },
       success: false,
     })
@@ -240,21 +262,21 @@ describe("POST /activations", () => {
 
   it("lets a machine that holds a slot activate again when every slot is taken", async () => {
     const buyer = await buy()
-    const activationId = await activated({ key: buyer.key, machine: STUDIO })
+    const activationId = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
     for (let slot = 1; slot < LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]; slot++) {
-      activatePolarLicenseKey(buyer.grant, `Portal machine ${String(slot)}`)
+      activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${String(slot)}` })
     }
 
-    const { result } = await activate({ key: buyer.key, machine: STUDIO })
+    const { result } = await activate({ credentials: { key: buyer.key, machine: STUDIO } })
 
     expect(result).toMatchObject({ data: { activationId }, status: HTTP_STATUS.OK, success: true })
   })
 
   it("does not trust machine details it did not write", async () => {
     const buyer = await buy()
-    const foreign = activatePolarLicenseKey(buyer.grant, "Copied details", { kind: "laptop", machine: STUDIO })
+    const foreign = activatePolarLicenseKey({ grant: buyer.grant, label: "Copied details", meta: { kind: "laptop", machine: STUDIO } })
 
-    const { result } = await activate({ key: buyer.key, machine: STUDIO })
+    const { result } = await activate({ credentials: { key: buyer.key, machine: STUDIO } })
     const listing = await getLicense({ key: buyer.key, machine: STUDIO })
 
     assert(result.success)
@@ -271,7 +293,7 @@ describe("the record of the first activation", () => {
     const { key } = await buy()
     const updates = watchLicenseUpdates()
 
-    const { result } = await activate({ key, machine: STUDIO })
+    const { result } = await activate({ credentials: { key, machine: STUDIO } })
 
     expect(result).toMatchObject({ status: HTTP_STATUS.CREATED, success: true })
     expect(updates()).toHaveLength(1)
@@ -280,11 +302,11 @@ describe("the record of the first activation", () => {
 
   it("writes nothing to the licence once its first activation is recorded", async () => {
     const { key } = await buy()
-    await activated({ key, machine: STUDIO })
+    await activated({ credentials: { key, machine: STUDIO } })
     const updates = watchLicenseUpdates()
 
-    const again = await activate({ key, machine: STUDIO })
-    const another = await activate({ key, machine: LAPTOP }, LAPTOP_ACTIVATION)
+    const again = await activate({ credentials: { key, machine: STUDIO } })
+    const another = await activate({ credentials: { key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
 
     expect([again.result, another.result]).toMatchObject([
       { status: HTTP_STATUS.OK, success: true },
@@ -296,11 +318,11 @@ describe("the record of the first activation", () => {
   it("never overwrites the first activation when the key activates more machines later", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
     const { key } = await buy()
-    await activated({ key, machine: STUDIO })
+    await activated({ credentials: { key, machine: STUDIO } })
     vi.setSystemTime(LATER)
 
-    await activated({ key, machine: LAPTOP }, LAPTOP_ACTIVATION)
-    await activated({ key, machine: STUDIO })
+    await activated({ credentials: { key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
+    await activated({ credentials: { key, machine: STUDIO } })
 
     expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: null })
   })
@@ -308,11 +330,11 @@ describe("the record of the first activation", () => {
   it("records an activation that a machine already held when none is recorded yet", async () => {
     vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
     const { key } = await buy()
-    const activationId = await activated({ key, machine: STUDIO })
+    const activationId = await activated({ credentials: { key, machine: STUDIO } })
     await db.update(license).set({ activatedAt: null }).where(eq(license.key, key))
     vi.setSystemTime(LATER)
 
-    const { result } = await activate({ key, machine: STUDIO })
+    const { result } = await activate({ credentials: { key, machine: STUDIO } })
 
     expect(result).toMatchObject({ data: { activationId }, status: HTTP_STATUS.OK, success: true })
     expect(await licenseRecords(key)).toStrictEqual({ activatedAt: LATER, deliveredAt: null })
@@ -321,10 +343,10 @@ describe("the record of the first activation", () => {
   it("records nothing when every slot is taken by machines activated elsewhere", async () => {
     const buyer = await buy()
     for (let slot = 0; slot < LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]; slot++) {
-      activatePolarLicenseKey(buyer.grant, `Portal machine ${String(slot)}`)
+      activatePolarLicenseKey({ grant: buyer.grant, label: `Portal machine ${String(slot)}` })
     }
 
-    const { result } = await activate({ key: buyer.key, machine: LAPTOP }, LAPTOP_ACTIVATION)
+    const { result } = await activate({ credentials: { key: buyer.key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
 
     expect(result).toMatchObject({ failure: { code: API_ERROR.ACTIVATION_LIMIT_REACHED }, success: false })
     expect(await licenseRecords(buyer.key)).toStrictEqual({ activatedAt: null, deliveredAt: null })
@@ -336,17 +358,17 @@ describe("the record of the first activation", () => {
     const errors = consoleErrors()
     const restore = await refuseRecordWrites(license.activatedAt)
 
-    expectServiceUnavailable(await activate({ key: buyer.key, machine: STUDIO }))
-    expectFailureLogged(errors, API_ENDPOINT.ACTIVATE, RECORD_OUTAGE)
+    expectServiceUnavailable(await activate({ credentials: { key: buyer.key, machine: STUDIO } }))
+    expectFailureLogged({ errors, pick: API_ENDPOINT.ACTIVATE, reason: RECORD_OUTAGE })
     expect(await licenseRecords(buyer.key)).toStrictEqual({ activatedAt: null, deliveredAt: null })
 
     await restore()
     vi.setSystemTime(LATER)
-    const { result } = await activate({ key: buyer.key, machine: STUDIO })
+    const { result } = await activate({ credentials: { key: buyer.key, machine: STUDIO } })
 
     const [activation] = polarLicenseKeyOf(buyer.grant).activations
     expect(result).toStrictEqual({
-      data: { activationId: activation?.id, license: summary(LICENSE_TIER.CORE, 1) },
+      data: { activationId: activation?.id, license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
       status: HTTP_STATUS.OK,
       success: true,
     })
@@ -357,24 +379,28 @@ describe("the record of the first activation", () => {
 describe("GET /activations/:activationId", () => {
   it("confirms the calling machine's activation", async () => {
     const buyer = await buy(LICENSE_TIER.AGENCY)
-    const activationId = await activated({ key: buyer.key, machine: STUDIO })
-    await activated({ key: buyer.key, machine: CI }, CI_ACTIVATION)
+    const activationId = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
+    await activated({ credentials: { key: buyer.key, machine: CI }, input: CI_ACTIVATION })
 
-    const { result } = await validate({ key: buyer.key, machine: STUDIO }, activationId)
+    const { result } = await validate({ activationId, credentials: { key: buyer.key, machine: STUDIO } })
 
-    expect(result).toStrictEqual({ data: { license: summary(LICENSE_TIER.AGENCY, 2) }, status: HTTP_STATUS.OK, success: true })
+    expect(result).toStrictEqual({
+      data: { license: summary({ machinesUsed: 2, tier: LICENSE_TIER.AGENCY }) },
+      status: HTTP_STATUS.OK,
+      success: true,
+    })
   })
 
   it("answers activationNotFound for an unknown activation, another machine's activation and a released one", async () => {
     const buyer = await buy()
-    const studio = await activated({ key: buyer.key, machine: STUDIO })
-    const laptop = await activated({ key: buyer.key, machine: LAPTOP }, LAPTOP_ACTIVATION)
-    await deactivate({ key: buyer.key, machine: STUDIO }, laptop)
+    const studio = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
+    const laptop = await activated({ credentials: { key: buyer.key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
+    await deactivate({ activationId: laptop, credentials: { key: buyer.key, machine: STUDIO } })
 
     const results = await Promise.all([
-      validate({ key: buyer.key, machine: STUDIO }, crypto.randomUUID()),
-      validate({ key: buyer.key, machine: LAPTOP }, studio),
-      validate({ key: buyer.key, machine: LAPTOP }, laptop),
+      validate({ activationId: crypto.randomUUID(), credentials: { key: buyer.key, machine: STUDIO } }),
+      validate({ activationId: studio, credentials: { key: buyer.key, machine: LAPTOP } }),
+      validate({ activationId: laptop, credentials: { key: buyer.key, machine: LAPTOP } }),
     ])
 
     expect(results.map(({ result }) => result)).toStrictEqual(
@@ -386,23 +412,27 @@ describe("GET /activations/:activationId", () => {
 describe("DELETE /activations/:activationId", () => {
   it("releases any machine of the key and frees its slot", async () => {
     const buyer = await buy()
-    const studio = await activated({ key: buyer.key, machine: STUDIO })
-    const ci = await activated({ key: buyer.key, machine: CI }, CI_ACTIVATION)
+    const studio = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
+    const ci = await activated({ credentials: { key: buyer.key, machine: CI }, input: CI_ACTIVATION })
 
-    const { result } = await deactivate({ key: buyer.key, machine: STUDIO }, ci)
+    const { result } = await deactivate({ activationId: ci, credentials: { key: buyer.key, machine: STUDIO } })
 
-    expect(result).toStrictEqual({ data: { license: summary(LICENSE_TIER.CORE, 1) }, status: HTTP_STATUS.OK, success: true })
+    expect(result).toStrictEqual({
+      data: { license: summary({ machinesUsed: 1, tier: LICENSE_TIER.CORE }) },
+      status: HTTP_STATUS.OK,
+      success: true,
+    })
     expect(polarLicenseKeyOf(buyer.grant).activations.map(({ id }) => id)).toStrictEqual([studio])
   })
 
   it("answers activationNotFound for an unknown activation and for one held by another key, which stays activated", async () => {
     const owner = await buy()
     const other = await buy()
-    const ownerMachine = await activated({ key: owner.key, machine: STUDIO })
+    const ownerMachine = await activated({ credentials: { key: owner.key, machine: STUDIO } })
 
     const results = await Promise.all([
-      deactivate({ key: other.key, machine: LAPTOP }, crypto.randomUUID()),
-      deactivate({ key: other.key, machine: LAPTOP }, ownerMachine),
+      deactivate({ activationId: crypto.randomUUID(), credentials: { key: other.key, machine: LAPTOP } }),
+      deactivate({ activationId: ownerMachine, credentials: { key: other.key, machine: LAPTOP } }),
     ])
 
     expect(results.map(({ result }) => result)).toStrictEqual(
@@ -422,7 +452,7 @@ describe("licence keys", () => {
 
   it.each(ENDPOINT_CALLS)("answers $name with licenseRefunded once Polar reports the order refunded", async ({ call }) => {
     const buyer = await buy()
-    await licenseWebhookHandlers.onOrderRefunded({ data: refundPolarOrder(buyer.order.id, buyer.order.net_amount) })
+    await licenseWebhookHandlers.onOrderRefunded({ data: refundPolarOrder({ amount: buyer.order.net_amount, orderId: buyer.order.id }) })
     await licenseWebhookHandlers.onBenefitGrantRevoked({ data: revokePolarLicenseKey(buyer.grant) })
 
     const { result } = await call({ key: buyer.key, machine: STUDIO })
@@ -464,11 +494,14 @@ describe("licence keys", () => {
     ["another scheme", { [API_HEADER.AUTHORIZATION]: "Basic c2Fhc3lsYW5k" }],
     ["a key that cannot be one", { [API_HEADER.AUTHORIZATION]: `${AUTHORIZATION_SCHEME} not a key` }],
   ])("answers a request with %s with invalidLicenseKey", async (_case, authorization) => {
-    const request = rawRequest(API_ROUTE.LICENSE, {
-      headers: { ...authorization, [API_HEADER.MACHINE]: STUDIO, [IP_ADDRESS_HEADER]: ADDRESS },
+    const request = rawRequest({
+      init: {
+        headers: { ...authorization, [API_HEADER.MACHINE]: STUDIO, [IP_ADDRESS_HEADER]: ADDRESS },
+      },
+      route: API_ROUTE.LICENSE,
     })
 
-    const { headers, result } = await exchange(API_ENDPOINT.LICENSE, licenseApiHandlers.license, request)
+    const { headers, result } = await exchange({ endpoint: API_ENDPOINT.LICENSE, handler: licenseApiHandlers.license, request })
 
     expect(result).toStrictEqual({ failure: { code: API_ERROR.INVALID_LICENSE_KEY }, success: false })
     expect(headers.get(API_HEADER.WWW_AUTHENTICATE)).toBe(AUTHORIZATION_SCHEME)
@@ -480,47 +513,65 @@ describe("invalid requests", () => {
     const { key } = await buy()
     const polarRequests = vi.spyOn(globalThis, "fetch")
     const body = { ...STUDIO_ACTIVATION.body, kind: "laptop", label: "x".repeat(API_LIMIT.LABEL_MAX_LENGTH + 1) }
-    const request = rawRequest(API_ROUTE.ACTIVATIONS, {
-      body: JSON.stringify(body),
-      headers: signedHeaders(key, STUDIO),
-      method: HTTP_METHOD.POST,
+    const request = rawRequest({
+      init: {
+        body: JSON.stringify(body),
+        headers: signedHeaders({ key, machine: STUDIO }),
+        method: HTTP_METHOD.POST,
+      },
+      route: API_ROUTE.ACTIVATIONS,
     })
 
-    const { result } = await exchange(API_ENDPOINT.ACTIVATE, licenseApiHandlers.activate, request)
+    const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request })
 
-    expectInvalid(result, "body.kind", "body.label")
+    expectInvalid({ paths: ["body.kind", "body.label"], result })
     expect(polarRequests).not.toHaveBeenCalled()
   })
 
   it("refuses an activation whose body is not JSON", async () => {
     const { key } = await buy()
-    const request = rawRequest(API_ROUTE.ACTIVATIONS, { body: "{", headers: signedHeaders(key, STUDIO), method: HTTP_METHOD.POST })
+    const request = rawRequest({
+      init: { body: "{", headers: signedHeaders({ key, machine: STUDIO }), method: HTTP_METHOD.POST },
+      route: API_ROUTE.ACTIVATIONS,
+    })
 
-    const { result } = await exchange(API_ENDPOINT.ACTIVATE, licenseApiHandlers.activate, request)
+    const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request })
 
-    expectInvalid(result, "body")
+    expectInvalid({ paths: ["body"], result })
   })
 
   it("refuses a request without the machine header", async () => {
     const { key } = await buy()
-    const headers = new Headers(signedHeaders(key, STUDIO))
+    const headers = new Headers(signedHeaders({ key, machine: STUDIO }))
     headers.delete(API_HEADER.MACHINE)
 
-    const { result } = await exchange(API_ENDPOINT.LICENSE, licenseApiHandlers.license, rawRequest(API_ROUTE.LICENSE, { headers }))
+    const { result } = await exchange({
+      endpoint: API_ENDPOINT.LICENSE,
+      handler: licenseApiHandlers.license,
+      request: rawRequest({ init: { headers }, route: API_ROUTE.LICENSE }),
+    })
 
-    expectInvalid(result, `headers.${API_HEADER.MACHINE}`)
+    expectInvalid({ paths: [`headers.${API_HEADER.MACHINE}`], result })
   })
 
   it("refuses an activation id that is not a UUID", async () => {
     const { key } = await buy()
     const request = (method: Api["httpMethod"]) =>
-      rawRequest(`${API_ROUTE.ACTIVATIONS}/not-an-id`, { headers: signedHeaders(key, STUDIO), method })
+      rawRequest({ init: { headers: signedHeaders({ key, machine: STUDIO }), method }, route: `${API_ROUTE.ACTIVATIONS}/not-an-id` })
 
-    const validation = await exchange(API_ENDPOINT.VALIDATE, licenseApiHandlers.validate, request(HTTP_METHOD.GET))
-    const release = await exchange(API_ENDPOINT.DEACTIVATE, licenseApiHandlers.deactivate, request(HTTP_METHOD.DELETE))
+    const validation = await exchange({
+      endpoint: API_ENDPOINT.VALIDATE,
+      handler: licenseApiHandlers.validate,
+      request: request(HTTP_METHOD.GET),
+    })
+    const release = await exchange({
+      endpoint: API_ENDPOINT.DEACTIVATE,
+      handler: licenseApiHandlers.deactivate,
+      request: request(HTTP_METHOD.DELETE),
+    })
 
-    expectInvalid(validation.result, `params.${ROUTE_PARAMETER.ACTIVATION_ID}`)
-    expectInvalid(release.result, `params.${ROUTE_PARAMETER.ACTIVATION_ID}`)
+    expectInvalid({ paths: [`params.${ROUTE_PARAMETER.ACTIVATION_ID}`], result: validation.result })
+    expectInvalid({ paths: [`params.${ROUTE_PARAMETER.ACTIVATION_ID}`], result: release.result })
   })
 })
 
@@ -531,14 +582,14 @@ describe("rate limits", () => {
     for (let request = 0; request < RATE_LIMIT.REQUESTS_PER_ADDRESS; request++) {
       await licenseApiHandlers.license({
         params: {},
-        request: rawRequest(API_ROUTE.LICENSE, { headers: { [IP_ADDRESS_HEADER]: ADDRESS } }),
+        request: rawRequest({ init: { headers: { [IP_ADDRESS_HEADER]: ADDRESS } }, route: API_ROUTE.LICENSE }),
       })
     }
 
     const limited = await getLicense({ key, machine: STUDIO })
     const keyless = await licenseApiHandlers.license({
       params: {},
-      request: rawRequest(API_ROUTE.LICENSE, { headers: { [IP_ADDRESS_HEADER]: ADDRESS } }),
+      request: rawRequest({ init: { headers: { [IP_ADDRESS_HEADER]: ADDRESS } }, route: API_ROUTE.LICENSE }),
     })
 
     expect(limited.result).toStrictEqual({
@@ -601,9 +652,9 @@ describe("rate limits", () => {
         await getLicense({ address: sentFrom(request), key, machine: STUDIO })
       }
 
-      const refused = activationFrom(key, refusedFrom)
+      const refused = activationFrom({ address: refusedFrom, key })
 
-      const { result } = await exchange(API_ENDPOINT.ACTIVATE, licenseApiHandlers.activate, refused)
+      const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request: refused })
 
       expect(result).toStrictEqual({
         failure: { code: API_ERROR.RATE_LIMITED, retryAfterSeconds: RATE_LIMIT.PERIOD_SECONDS },
@@ -615,9 +666,9 @@ describe("rate limits", () => {
 
   it("reads the body of a request that both limits admit", async () => {
     const { key } = await buy()
-    const admitted = activationFrom(key, ADDRESS)
+    const admitted = activationFrom({ address: ADDRESS, key })
 
-    const { result } = await exchange(API_ENDPOINT.ACTIVATE, licenseApiHandlers.activate, admitted)
+    const { result } = await exchange({ endpoint: API_ENDPOINT.ACTIVATE, handler: licenseApiHandlers.activate, request: admitted })
 
     expect(result).toMatchObject({ status: HTTP_STATUS.CREATED, success: true })
     expect(admitted.bodyUsed).toBe(true)
@@ -645,17 +696,20 @@ describe("server-side failures", () => {
       vi.spyOn(db, "batch").mockRejectedValueOnce(new Error(D1_OUTAGE))
 
       expectServiceUnavailable(await call({ key, machine: STUDIO }))
-      expectFailureLogged(errors, endpoint, D1_OUTAGE)
+      expectFailureLogged({ errors, pick: endpoint, reason: D1_OUTAGE })
     },
   )
 
   it("answers a request without a key with serviceUnavailable when its address cannot be counted", async () => {
     const errors = consoleErrors()
     vi.spyOn(db, "batch").mockRejectedValueOnce(new Error(D1_OUTAGE))
-    const request = rawRequest(API_ROUTE.LICENSE, { headers: { [API_HEADER.MACHINE]: STUDIO, [IP_ADDRESS_HEADER]: ADDRESS } })
+    const request = rawRequest({
+      init: { headers: { [API_HEADER.MACHINE]: STUDIO, [IP_ADDRESS_HEADER]: ADDRESS } },
+      route: API_ROUTE.LICENSE,
+    })
 
-    expectServiceUnavailable(await exchange(API_ENDPOINT.LICENSE, licenseApiHandlers.license, request))
-    expectFailureLogged(errors, API_ENDPOINT.LICENSE, D1_OUTAGE)
+    expectServiceUnavailable(await exchange({ endpoint: API_ENDPOINT.LICENSE, handler: licenseApiHandlers.license, request }))
+    expectFailureLogged({ errors, pick: API_ENDPOINT.LICENSE, reason: D1_OUTAGE })
   })
 
   it.each(ENDPOINT_CALLS)(
@@ -666,8 +720,8 @@ describe("server-side failures", () => {
       await takeLicenseTableOffline()
 
       expectServiceUnavailable(await call({ key, machine: STUDIO }))
-      expectFailureLogged(errors, endpoint, MISSING_LICENSE_TABLE)
-      expectKeyNotLogged(errors, key)
+      expectFailureLogged({ errors, pick: endpoint, reason: MISSING_LICENSE_TABLE })
+      expectKeyNotLogged({ errors, key })
     },
   )
 
@@ -675,31 +729,31 @@ describe("server-side failures", () => {
     it.each(ENDPOINT_CALLS)("answers $name with serviceUnavailable and retry-after, and logs the failure", async ({ call, endpoint }) => {
       const { key } = await buy()
       const errors = consoleErrors()
-      failingPolar(HTTP_METHOD.GET, answer)
+      failingPolar({ answer, method: HTTP_METHOD.GET })
 
       expectServiceUnavailable(await call({ key, machine: STUDIO }))
-      expectFailureLogged(errors, endpoint, reason)
+      expectFailureLogged({ errors, pick: endpoint, reason })
     })
 
     it("answers an activation that Polar fails to record with serviceUnavailable, and logs it without the key", async () => {
       const { key } = await buy()
       const errors = consoleErrors()
-      failingPolar(HTTP_METHOD.POST, answer)
+      failingPolar({ answer, method: HTTP_METHOD.POST })
 
-      expectServiceUnavailable(await activate({ key, machine: STUDIO }))
-      expectFailureLogged(errors, API_ENDPOINT.ACTIVATE, reason)
-      expectKeyNotLogged(errors, key)
+      expectServiceUnavailable(await activate({ credentials: { key, machine: STUDIO } }))
+      expectFailureLogged({ errors, pick: API_ENDPOINT.ACTIVATE, reason })
+      expectKeyNotLogged({ errors, key })
     })
 
     it("answers a release that Polar fails to record with serviceUnavailable, keeps the machine and logs it without the key", async () => {
       const buyer = await buy()
-      const activationId = await activated({ key: buyer.key, machine: STUDIO })
+      const activationId = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
       const errors = consoleErrors()
-      failingPolar(HTTP_METHOD.POST, answer)
+      failingPolar({ answer, method: HTTP_METHOD.POST })
 
-      expectServiceUnavailable(await deactivate({ key: buyer.key, machine: STUDIO }, activationId))
-      expectFailureLogged(errors, API_ENDPOINT.DEACTIVATE, reason)
-      expectKeyNotLogged(errors, buyer.key)
+      expectServiceUnavailable(await deactivate({ activationId, credentials: { key: buyer.key, machine: STUDIO } }))
+      expectFailureLogged({ errors, pick: API_ENDPOINT.DEACTIVATE, reason })
+      expectKeyNotLogged({ errors, key: buyer.key })
       expect(polarLicenseKeyOf(buyer.grant).activations).toHaveLength(1)
     })
   })

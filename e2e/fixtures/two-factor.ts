@@ -11,27 +11,27 @@ const TWO_FACTOR_VERIFY_TOTP = "/two-factor/verify-totp"
 
 const turnedOnSchema = zod.object({ enabled: zod.literal(1) })
 
-export const turnOnTestTwoFactor = async (request: APIRequestContext, email: string): Promise<void> => {
+export const turnOnTestTwoFactor = async ({ email, request }: { readonly email: string; readonly request: APIRequestContext }): Promise<void> => {
   const response = await request.get("/__test/two-factor/turn-on", { params: { email } })
   expect(response.ok()).toBe(true)
   turnedOnSchema.parse(await response.json())
 }
 
-export const completeTwoFactorThroughTheApi = async (request: APIRequestContext, origin: string): Promise<void> => {
+export const completeTwoFactorThroughTheApi = async ({ origin, request }: { readonly origin: string; readonly request: APIRequestContext }): Promise<void> => {
   const verified = await request.post(`${ROUTES.API.AUTH.BASE}${TWO_FACTOR_VERIFY_TOTP}`, {
-    data: { code: totpCode(TEST_TWO_FACTOR_SECRET) },
+    data: { code: totpCode({ secret: TEST_TWO_FACTOR_SECRET }) },
     headers: { "CF-Connecting-IP": ownAddress(), Origin: origin },
   })
   expect(verified.ok()).toBe(true)
 }
 
-export const signInThroughTheApi = async (request: APIRequestContext, origin: string, email: string): Promise<void> => {
+export const signInThroughTheApi = async ({ email, origin, request }: { readonly email: string; readonly origin: string; readonly request: APIRequestContext }): Promise<void> => {
   const signedIn = await request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, {
     data: { email, password: TEST_PASSWORD },
     headers: { "CF-Connecting-IP": ownAddress(), Origin: origin },
   })
   expect(signedIn.ok()).toBe(true)
   if (TWO_FACTOR_TEST_EMAILS.includes(email)) {
-    await completeTwoFactorThroughTheApi(request, origin)
+    await completeTwoFactorThroughTheApi({ request, origin })
   }
 }

@@ -39,22 +39,22 @@ describe("systemExecutable", () => {
   it("takes the first executable file of that name in the fixed directories, in their order", () => {
     const { first, second } = directories()
 
-    expect(systemExecutable(TOOL, [first, second])).toBe(join(second, TOOL))
+    expect(systemExecutable({ directories: [first, second], name: TOOL })).toBe(join(second, TOOL))
 
     chmodSync(join(first, TOOL), EXECUTABLE_MODE)
 
-    expect(systemExecutable(TOOL, [first, second])).toBe(join(first, TOOL))
+    expect(systemExecutable({ directories: [first, second], name: TOOL })).toBe(join(first, TOOL))
   })
 
   it("names the directories it searched when none holds the program", () => {
     const { first } = directories()
 
-    expect(() => systemExecutable("missing", [first])).toThrow(`missing is not installed in ${first}`)
+    expect(() => systemExecutable({ directories: [first], name: "missing" })).toThrow(`missing is not installed in ${first}`)
   })
 
   it("searches only directories the operating system or its package manager owns, never the inherited PATH", () => {
     expect(SYSTEM_DIRECTORIES).toStrictEqual(["/usr/bin", "/bin", "/usr/sbin", "/sbin", "/usr/local/bin", "/opt/homebrew/bin"])
-    expect(systemExecutable(SYSTEM_EXECUTABLE.GIT)).toMatch(/^\/(?:usr|bin|sbin|opt)\//u)
+    expect(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT })).toMatch(/^\/(?:usr|bin|sbin|opt)\//u)
   })
 })
 
@@ -74,8 +74,8 @@ describe("isExecutable", () => {
 
 describe("packageExecutable", () => {
   it("runs a package's binary from the project's own node_modules, which bun.lock installs", () => {
-    expect(packageExecutable(PACKAGE_EXECUTABLE.VP, "/project")).toBe("/project/node_modules/.bin/vp")
-    expect(packageExecutable(PACKAGE_EXECUTABLE.VP)).toBe(join(process.cwd(), "node_modules", ".bin", PACKAGE_EXECUTABLE.VP))
+    expect(packageExecutable({ name: PACKAGE_EXECUTABLE.VP, root: "/project" })).toBe("/project/node_modules/.bin/vp")
+    expect(packageExecutable({ name: PACKAGE_EXECUTABLE.VP })).toBe(join(process.cwd(), "node_modules", ".bin", PACKAGE_EXECUTABLE.VP))
   })
 })
 
@@ -91,7 +91,11 @@ const EXIT_CODE = 3
 describe("runCommand", () => {
   it("returns the exit status and, when asked to capture it, the output", () => {
     expect(
-      runCommand(process.execPath, ["-e", `process.stdout.write("out"); process.exit(${String(EXIT_CODE)})`], { capture: true }),
+      runCommand({
+        args: ["-e", `process.stdout.write("out"); process.exit(${String(EXIT_CODE)})`],
+        capture: true,
+        command: process.execPath,
+      }),
     ).toStrictEqual({
       status: EXIT_CODE,
       stdout: "out",
@@ -100,25 +104,33 @@ describe("runCommand", () => {
 
   it("passes the output through and the environment it is given", () => {
     expect(
-      runCommand(process.execPath, ["-e", "process.exit(Number(process.env.EXIT_WITH))"], { env: { ...process.env, EXIT_WITH: "0" } }),
+      runCommand({
+        args: ["-e", "process.exit(Number(process.env.EXIT_WITH))"],
+        command: process.execPath,
+        env: { ...process.env, EXIT_WITH: "0" },
+      }),
     ).toStrictEqual({
       status: 0,
       stdout: "",
     })
-    expect(runCommand(process.execPath, ["-e", ""])).toStrictEqual({ status: 0, stdout: "" })
+    expect(runCommand({ args: ["-e", ""], command: process.execPath })).toStrictEqual({ status: 0, stdout: "" })
   })
 
   it("runs the command in the directory it is given", () => {
     const directory = realpathSync(tmpdir())
 
-    expect(runCommand(process.execPath, ["-e", "process.stdout.write(process.cwd())"], { capture: true, cwd: directory })).toStrictEqual({
+    expect(
+      runCommand({ args: ["-e", "process.stdout.write(process.cwd())"], capture: true, command: process.execPath, cwd: directory }),
+    ).toStrictEqual({
       status: 0,
       stdout: directory,
     })
   })
 
   it("reports a command killed by a signal as a failure", () => {
-    expect(runCommand(process.execPath, ["-e", 'process.kill(process.pid, "SIGKILL")'], { capture: true }).status).toBe(FAILURE_EXIT_CODE)
+    expect(runCommand({ args: ["-e", 'process.kill(process.pid, "SIGKILL")'], capture: true, command: process.execPath }).status).toBe(
+      FAILURE_EXIT_CODE,
+    )
   })
 })
 
@@ -158,11 +170,13 @@ describe("configuredExecutable", () => {
     vi.stubEnv(EXECUTABLE_VARIABLE.FFPROBE, undefined)
     vi.stubEnv(EXECUTABLE_VARIABLE.VP, undefined)
 
-    expect(outcome(() => configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG))).toBe(outcome(() => systemExecutable(SYSTEM_EXECUTABLE.FFMPEG)))
-    expect(outcome(() => configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE))).toBe(
-      outcome(() => systemExecutable(SYSTEM_EXECUTABLE.FFPROBE)),
+    expect(outcome(() => configuredExecutable(EXECUTABLE_VARIABLE.FFMPEG))).toBe(
+      outcome(() => systemExecutable({ name: SYSTEM_EXECUTABLE.FFMPEG })),
     )
-    expect(configuredExecutable(EXECUTABLE_VARIABLE.VP)).toBe(packageExecutable(PACKAGE_EXECUTABLE.VP))
+    expect(outcome(() => configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE))).toBe(
+      outcome(() => systemExecutable({ name: SYSTEM_EXECUTABLE.FFPROBE })),
+    )
+    expect(configuredExecutable(EXECUTABLE_VARIABLE.VP)).toBe(packageExecutable({ name: PACKAGE_EXECUTABLE.VP }))
   })
 
   it("refuses an empty variable", () => {
@@ -175,21 +189,28 @@ describe("configuredExecutable", () => {
 describe("runProcess", () => {
   it("returns the exit status and, when asked to capture it, the output", async () => {
     await expect(
-      runProcess(process.execPath, ["-e", `process.stdout.write("out"); process.exit(${String(EXIT_CODE)})`], {
+      runProcess({
+        args: ["-e", `process.stdout.write("out"); process.exit(${String(EXIT_CODE)})`],
+        command: process.execPath,
         stdout: PROCESS_OUTPUT.CAPTURE,
       }),
     ).resolves.toStrictEqual({ status: EXIT_CODE, stdout: "out" })
   })
 
   it("passes the output and the input through by default or when asked", async () => {
-    await expect(runProcess(process.execPath, ["-e", ""])).resolves.toStrictEqual({ status: 0, stdout: "" })
-    await expect(runProcess(process.execPath, ["-e", ""], { stdin: "inherit" })).resolves.toStrictEqual({ status: 0, stdout: "" })
+    await expect(runProcess({ args: ["-e", ""], command: process.execPath })).resolves.toStrictEqual({ status: 0, stdout: "" })
+    await expect(runProcess({ args: ["-e", ""], command: process.execPath, stdin: "inherit" })).resolves.toStrictEqual({
+      status: 0,
+      stdout: "",
+    })
   })
 
   it("writes the output to the file it is given", async () => {
     const file = join(createContentDirectory({}), "output.txt")
 
-    await expect(runProcess(process.execPath, ["-e", 'process.stdout.write("saved")'], { stdout: { file } })).resolves.toStrictEqual({
+    await expect(
+      runProcess({ args: ["-e", 'process.stdout.write("saved")'], command: process.execPath, stdout: { file } }),
+    ).resolves.toStrictEqual({
       status: 0,
       stdout: "",
     })
@@ -198,8 +219,8 @@ describe("runProcess", () => {
 
   it("reports a command killed by a signal as a failure and rejects when the program does not exist", async () => {
     await expect(
-      runProcess(process.execPath, ["-e", 'process.kill(process.pid, "SIGKILL")'], { stdout: PROCESS_OUTPUT.CAPTURE }),
+      runProcess({ args: ["-e", 'process.kill(process.pid, "SIGKILL")'], command: process.execPath, stdout: PROCESS_OUTPUT.CAPTURE }),
     ).resolves.toStrictEqual({ status: FAILURE_EXIT_CODE, stdout: "" })
-    await expect(runProcess("/missing/program", [])).rejects.toThrow("spawn /missing/program ENOENT")
+    await expect(runProcess({ args: [], command: "/missing/program" })).rejects.toThrow("spawn /missing/program ENOENT")
   })
 })

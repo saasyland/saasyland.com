@@ -47,9 +47,9 @@ const becomeIdle = (): void => {
 }
 
 const renderWorkspace = () => {
-  const router = createTestRouter(ROUTES.ADMIN.INDEX, routeTree)
+  const router = createTestRouter({ path: ROUTES.ADMIN.INDEX, routeTree })
   const loadRouteChunk = vi.spyOn(router, "loadRouteChunk").mockResolvedValue(undefined)
-  const view = renderWithRouter(<AdminWorkspace />, { router })
+  const view = renderWithRouter({ router, ui: <AdminWorkspace /> })
 
   return { loadRouteChunk, view }
 }

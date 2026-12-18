@@ -54,9 +54,9 @@ afterEach(() => {
 
 describe("get-order", () => {
   it("joins the saved copy with Polar's live order, its discount, billing address and invoice", async () => {
-    createPolarOrder(
-      { externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] },
-      {
+    createPolarOrder({
+      externalCustomerId: BUYER_ID,
+      overrides: {
         billing_address: { country: "DE" },
         billing_name: "Ada GmbH",
         discount: polarOrderDiscount({ basisPoints: 2000, code: "LAUNCH", name: "Launch week", organizationId: env.POLAR_ORGANIZATION_ID }),
@@ -71,7 +71,8 @@ describe("get-order", () => {
         tax_amount: 3781,
         total_amount: 23_681,
       },
-    )
+      productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
+    })
 
     const { order: copy, polarUrl } = await executeQuery(getOrderQuery({ orderId: PAID_CORE.id }))
     const { polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
@@ -123,7 +124,7 @@ describe("get-order", () => {
   })
 
   it("reads an order without a discount, billing address or invoice", async () => {
-    createPolarOrder({ externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }, { id: PAID_CORE.id })
+    createPolarOrder({ externalCustomerId: BUYER_ID, overrides: { id: PAID_CORE.id }, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
 
     const { polar } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
 
@@ -167,19 +168,28 @@ describe("get-order", () => {
 
 describe("get-order-polar disputes", () => {
   it("lists the order's payment disputes from Polar, newest first, with the amount and tax disputed", async () => {
-    createPolarOrder(
-      { externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] },
-      { id: PAID_CORE.id, net_amount: 19_900 },
-    )
-    const lost = createPolarDispute(PAID_CORE.id, POLAR_DISPUTE_STATUS.LOST, {
-      created_at: "2026-11-02T10:00:00.000Z",
-      reason: "product_not_received",
-      tax_amount: 3781,
+    createPolarOrder({
+      externalCustomerId: BUYER_ID,
+      overrides: { id: PAID_CORE.id, net_amount: 19_900 },
+      productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE],
     })
-    const open = createPolarDispute(PAID_CORE.id, POLAR_DISPUTE_STATUS.NEEDS_RESPONSE, {
-      created_at: "2026-11-20T10:00:00.000Z",
-      evidence_due_by: "2026-11-27T10:00:00.000Z",
-      reason: null,
+    const lost = createPolarDispute({
+      fields: {
+        created_at: "2026-11-02T10:00:00.000Z",
+        reason: "product_not_received",
+        tax_amount: 3781,
+      },
+      orderId: PAID_CORE.id,
+      status: POLAR_DISPUTE_STATUS.LOST,
+    })
+    const open = createPolarDispute({
+      fields: {
+        created_at: "2026-11-20T10:00:00.000Z",
+        evidence_due_by: "2026-11-27T10:00:00.000Z",
+        reason: null,
+      },
+      orderId: PAID_CORE.id,
+      status: POLAR_DISPUTE_STATUS.NEEDS_RESPONSE,
     })
 
     const { disputes } = await executeQuery(orderPolarQuery({ orderId: PAID_CORE.id }))
@@ -208,7 +218,7 @@ describe("get-order-polar disputes", () => {
   })
 
   it("shows the order and its live payment without the disputes while the token lacks the disputes:read scope", async () => {
-    createPolarOrder({ externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] }, { id: PAID_CORE.id })
+    createPolarOrder({ externalCustomerId: BUYER_ID, overrides: { id: PAID_CORE.id }, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
     revokePolarScope(POLAR_SCOPE.DISPUTES)
     const logged = vi.spyOn(console, "error").mockReturnValue()
 

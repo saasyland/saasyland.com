@@ -21,7 +21,7 @@ import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.c
 const UPLOAD_RATE_LIMIT = { max: COURSE_COVER_UPLOADS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
 
 export const uploadCourseCover = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("upload-course-cover", UPLOAD_RATE_LIMIT), authorized({ course: ["update"] })])
+  .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-course-cover" }), authorized({ course: ["update"] })])
   .validator((input: Course["uploadCourseCover"]) => courseZodSchemas.uploadCourseCover.parse(input))
   .handler(async ({ data: { contentType, courseId, extension, variants } }) => {
     const [row] = await db.select({ cover: course.cover }).from(course).where(eq(course.id, courseId)).limit(1)
@@ -33,7 +33,7 @@ export const uploadCourseCover = createServerFn({ method: "POST" })
     const cover = coverObjectKey({ courseId, coverId: v7(), extension })
 
     await Promise.all(
-      variants.map(({ image, width }) => env.MEDIA.put(coverVariantKey(cover, width), image, { httpMetadata: { contentType } })),
+      variants.map(({ image, width }) => env.MEDIA.put(coverVariantKey({ cover, width }), image, { httpMetadata: { contentType } })),
     ).catch(async (error: unknown) => {
       await removeCoverObjects(cover)
       throw error

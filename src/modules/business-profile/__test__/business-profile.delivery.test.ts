@@ -11,7 +11,8 @@ const ORIGIN = "https://saasyland.test"
 const LOGO = "logos/0195a2b4-6c8d-7e9f-8a0b-00000000b0b0.png"
 const BYTES = "PNG-logo"
 
-const request = (key: string, init?: RequestInit): Promise<Response> => serveBusinessLogo(new Request(`${ORIGIN}/media/${key}`, init))
+const request = ({ init, key }: { readonly init?: RequestInit; readonly key: string }): Promise<Response> =>
+  serveBusinessLogo(new Request(`${ORIGIN}/media/${key}`, init))
 
 let edge = createEdgeCache()
 
@@ -26,7 +27,7 @@ afterEach(() => {
 
 describe("serveBusinessLogo", () => {
   it("serves the logo with its type and a public, immutable cache policy", async () => {
-    const response = await request(LOGO)
+    const response = await request({ key: LOGO })
 
     expect(response.status).toBe(200)
     expect(await response.text()).toBe(BYTES)
@@ -38,19 +39,19 @@ describe("serveBusinessLogo", () => {
   })
 
   it("keeps a copy at the edge and serves repeats from it without reading R2", async () => {
-    await request(LOGO)
+    await request({ key: LOGO })
     await flushWaitUntil()
     expect(edge.entries.has(`${ORIGIN}/media/${LOGO}`)).toBe(true)
 
     const get = vi.spyOn(env.MEDIA, "get")
-    const repeat = await request(LOGO)
+    const repeat = await request({ key: LOGO })
 
     expect(await repeat.text()).toBe(BYTES)
     expect(get).not.toHaveBeenCalled()
   })
 
   it("answers HEAD with the headers alone", async () => {
-    const response = await request(LOGO, { method: "HEAD" })
+    const response = await request({ init: { method: "HEAD" }, key: LOGO })
 
     expect(response.status).toBe(200)
     expect(response.headers.get("content-length")).toBe(String(BYTES.length))
@@ -58,7 +59,7 @@ describe("serveBusinessLogo", () => {
   })
 
   it.each(["GET", "HEAD"])("reports a logo that is not stored as not found on %s", async (method) => {
-    const response = await request(LOGO.replace("b0b0", "b0b1"), { method })
+    const response = await request({ init: { method }, key: LOGO.replace("b0b0", "b0b1") })
 
     expect(response.status).toBe(404)
   })
@@ -68,7 +69,7 @@ describe("serveBusinessLogo", () => {
     async (key) => {
       const get = vi.spyOn(env.MEDIA, "get")
 
-      const response = await request(key)
+      const response = await request({ key })
 
       expect(response.status).toBe(404)
       expect(get).not.toHaveBeenCalled()
@@ -76,7 +77,7 @@ describe("serveBusinessLogo", () => {
   )
 
   it("allows only GET and HEAD", async () => {
-    const response = await request(LOGO, { method: "POST" })
+    const response = await request({ init: { method: "POST" }, key: LOGO })
 
     expect(response.status).toBe(405)
     expect(response.headers.get("allow")).toBe("GET, HEAD")

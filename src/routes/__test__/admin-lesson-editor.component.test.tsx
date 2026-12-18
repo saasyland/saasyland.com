@@ -143,7 +143,13 @@ const LESSON: Course["editorLesson"] = {
   video: RECORDING,
 }
 
-const editor = (lesson: Course["editorLesson"], status: Course["select"]["status"] = COURSE_STATUS.PUBLISHED): Course["editor"] => ({
+const editor = ({
+  lesson,
+  status = COURSE_STATUS.PUBLISHED,
+}: {
+  readonly lesson: Course["editorLesson"]
+  readonly status?: Course["select"]["status"]
+}): Course["editor"] => ({
   chapters: [{ id: "chapter-one", lessons: [lesson], position: 1, summary: {}, title: { "en-US": "Foundations" } }],
   course: {
     cover: null,
@@ -165,7 +171,7 @@ const editor = (lesson: Course["editorLesson"], status: Course["select"]["status
 
 const queryClients: QueryClient[] = []
 
-const renderLessonEditor = async (data: Course["editor"] = editor(LESSON)) => {
+const renderLessonEditor = async (data: Course["editor"] = editor({ lesson: LESSON })) => {
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${PATH}`))
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
@@ -201,15 +207,24 @@ const renderLessonEditor = async (data: Course["editor"] = editor(LESSON)) => {
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
-const chooseLanguage = async (user: ReturnType<typeof userEvent.setup>, locale: string): Promise<void> => {
+const chooseLanguage = async ({
+  locale,
+  user,
+}: {
+  readonly locale: string
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   await user.click(screen.getByRole("button", { name: new RegExp(adminLabels.components.formLanguages.label, "u") }))
   await user.click(await screen.findByRole("option", { name: new RegExp(locale, "u") }))
 }
 
-const fillPolishInPanel = async (
-  user: ReturnType<typeof userEvent.setup>,
-  entries: readonly (readonly [string, string])[],
-): Promise<void> => {
+const fillPolishInPanel = async ({
+  entries,
+  user,
+}: {
+  readonly entries: readonly (readonly [string, string])[]
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   await user.click(screen.getByRole("button", { name: adminLabels.components.formLanguages.panel.open }))
   const panel = await screen.findByRole("dialog", { name: adminLabels.components.formLanguages.panel.title })
   for (const [tab, text] of entries) {
@@ -230,7 +245,15 @@ const card = (title: string): HTMLElement => {
   return element
 }
 
-const openMaterialMenu = async (user: ReturnType<typeof userEvent.setup>, title: string, item: string): Promise<void> => {
+const openMaterialMenu = async ({
+  item,
+  title,
+  user,
+}: {
+  readonly item: string
+  readonly title: string
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   await user.click(screen.getByRole("button", { name: `Actions for ${title}` }))
   await user.click(await screen.findByRole("menuitem", { name: item }))
 }
@@ -240,11 +263,15 @@ const materialTitles = (): string[] =>
     .getAllByRole("row")
     .map((row) => row.querySelector("p")?.textContent ?? "")
 
-const dragMaterial = async (
-  user: ReturnType<typeof userEvent.setup>,
-  name: string,
-  steps: readonly (readonly [string, string])[],
-): Promise<void> => {
+const dragMaterial = async ({
+  name,
+  steps,
+  user,
+}: {
+  readonly name: string
+  readonly steps: readonly (readonly [string, string])[]
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   const row = screen.getByRole("row", { name })
   act(() => {
     row.focus()
@@ -304,17 +331,17 @@ describe("lesson editor", () => {
   })
 
   it("links to the public lesson only once the course and the lesson are published", async () => {
-    await renderLessonEditor(editor(LESSON, COURSE_STATUS.DRAFT))
+    await renderLessonEditor(editor({ lesson: LESSON, status: COURSE_STATUS.DRAFT }))
     expect(screen.queryByRole("link", { name: labels.lessonEditor.view })).toBeNull()
 
     cleanup()
-    await renderLessonEditor(editor({ ...LESSON, attachments: [], status: LESSON_STATUS.DRAFT }))
+    await renderLessonEditor(editor({ lesson: { ...LESSON, attachments: [], status: LESSON_STATUS.DRAFT } }))
     expect(screen.queryByRole("link", { name: labels.lessonEditor.view })).toBeNull()
     expect(within(card(labels.materials.title)).getByText(labels.materials.empty)).toBeVisible()
   })
 
   it("shows the not-found page when the lesson is no longer in the course", async () => {
-    await renderLessonEditor(editor({ ...LESSON, id: "another-lesson" }))
+    await renderLessonEditor(editor({ lesson: { ...LESSON, id: "another-lesson" } }))
 
     expect(screen.queryByRole("heading", { level: 1, name: "Boundaries" })).toBeNull()
   })
@@ -323,21 +350,21 @@ describe("lesson editor", () => {
     const { invalidateQueries, user } = await renderLessonEditor()
 
     await user.clear(screen.getByLabelText(labels.lessonEditor.description))
-    await fill(user, screen.getByLabelText(labels.lessonEditor.description), "Run `bun run dev`.\n\nThen open the site.")
+    await fill({ field: screen.getByLabelText(labels.lessonEditor.description), text: "Run `bun run dev`.\n\nThen open the site.", user })
     const preview = within(screen.getByRole("region", { name: labels.lessonEditor.descriptionPreview }))
     expect(preview.getByText("bun run dev", { selector: "code" })).toBeVisible()
     expect(preview.getByText("Then open the site.")).toBeVisible()
     await user.click(screen.getByRole("button", { name: labels.lessonEditor.keyMoments.add }))
-    await fill(user, screen.getByLabelText("Time of moment 2"), "12")
+    await fill({ field: screen.getByLabelText("Time of moment 2"), text: "12", user })
     await user.click(screen.getByRole("button", { name: labels.lesson.save }))
     expect(await screen.findByText(matchedText(validations.timeInvalid))).toBeVisible()
     expect(mutations.updateLesson).not.toHaveBeenCalled()
 
     await user.clear(screen.getByLabelText("Time of moment 2"))
-    await fill(user, screen.getByLabelText("Time of moment 2"), "0:30")
-    await fill(user, screen.getByLabelText("Label of moment 2"), "Clone")
-    await chooseLanguage(user, "pl-PL")
-    await fill(user, screen.getByLabelText("Label of moment 1"), "Instalacja")
+    await fill({ field: screen.getByLabelText("Time of moment 2"), text: "0:30", user })
+    await fill({ field: screen.getByLabelText("Label of moment 2"), text: "Clone", user })
+    await chooseLanguage({ locale: "pl-PL", user })
+    await fill({ field: screen.getByLabelText("Label of moment 1"), text: "Instalacja", user })
     await user.click(screen.getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
@@ -365,10 +392,13 @@ describe("lesson editor", () => {
   it("fills the title and the description of another language in the all-languages panel", async () => {
     const { user } = await renderLessonEditor()
 
-    await fillPolishInPanel(user, [
-      [labels.lesson.title, "Granice"],
-      [labels.lessonEditor.description, "Opis."],
-    ])
+    await fillPolishInPanel({
+      entries: [
+        [labels.lesson.title, "Granice"],
+        [labels.lessonEditor.description, "Opis."],
+      ],
+      user,
+    })
     await user.click(screen.getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
@@ -385,7 +415,7 @@ describe("lesson editor", () => {
   it("starts an empty description in a language that has none", async () => {
     const { user } = await renderLessonEditor()
 
-    await chooseLanguage(user, "pl-PL")
+    await chooseLanguage({ locale: "pl-PL", user })
 
     expect(screen.getByLabelText(labels.lessonEditor.description)).toHaveValue("")
     expect(screen.queryByRole("region", { name: labels.lessonEditor.descriptionPreview })).toBeNull()
@@ -423,7 +453,7 @@ describe("new lesson materials", () => {
 
     await user.click(screen.getByRole("button", { name: labels.materials.uploadFile }))
     const dialog = within(await screen.findByRole("dialog"))
-    await fill(user, dialog.getByLabelText(labels.materials.titleLabel), "Workbook")
+    await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Workbook", user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
     expect(await dialog.findByText(validations.fileRequired)).toBeVisible()
 
@@ -453,7 +483,7 @@ describe("new lesson materials", () => {
 
     await user.click(screen.getByRole("button", { name: labels.materials.uploadFile }))
     const dialog = within(await screen.findByRole("dialog"))
-    await fill(user, dialog.getByLabelText(labels.materials.titleLabel), "Workbook")
+    await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Workbook", user })
 
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
     if (input === null) {
@@ -461,7 +491,7 @@ describe("new lesson materials", () => {
     }
 
     await user.upload(input, new File(["%PDF"], "workbook.pdf", { type: "application/pdf" }))
-    await fillPolishInPanel(user, [[labels.materials.titleLabel, "Zeszyt"]])
+    await fillPolishInPanel({ entries: [[labels.materials.titleLabel, "Zeszyt"]], user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
     await waitFor(() => {
@@ -476,7 +506,7 @@ describe("new lesson materials", () => {
 
     await user.click(screen.getByRole("button", { name: labels.materials.uploadFile }))
     const dialog = within(await screen.findByRole("dialog"))
-    await fill(user, dialog.getByLabelText(labels.materials.titleLabel), "Huge")
+    await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Huge", user })
 
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
     if (input === null) {
@@ -486,7 +516,7 @@ describe("new lesson materials", () => {
     await user.upload(input, new File([new Uint8Array(LESSON_ATTACHMENT_MAX_BYTES + 1)], "huge.zip", { type: "application/zip" }))
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
-    expect(await dialog.findByText(matchableText(validations.fileTooLarge, { max: 25 }))).toBeVisible()
+    expect(await dialog.findByText(matchableText({ message: validations.fileTooLarge, values: { max: 25 } }))).toBeVisible()
     expect(mutations.uploadAttachment).not.toHaveBeenCalled()
   })
 
@@ -495,14 +525,14 @@ describe("new lesson materials", () => {
 
     await user.click(screen.getByRole("button", { name: labels.materials.addLink }))
     const dialog = within(await screen.findByRole("dialog"))
-    await fill(user, dialog.getByLabelText(labels.materials.titleLabel), "Source")
-    await fill(user, dialog.getByLabelText(labels.materials.url), "http://example.com")
+    await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Source", user })
+    await fill({ field: dialog.getByLabelText(labels.materials.url), text: "http://example.com", user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
     expect(await dialog.findByText(validations.urlInvalid)).toBeVisible()
 
     await user.clear(dialog.getByLabelText(labels.materials.url))
-    await fill(user, dialog.getByLabelText(labels.materials.url), "https://github.com/saasyland/cli")
-    await fillPolishInPanel(user, [[labels.materials.titleLabel, "Kod"]])
+    await fill({ field: dialog.getByLabelText(labels.materials.url), text: "https://github.com/saasyland/cli", user })
+    await fillPolishInPanel({ entries: [[labels.materials.titleLabel, "Kod"]], user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
     await waitFor(() => {
@@ -519,8 +549,8 @@ describe("new lesson materials", () => {
 
     await user.click(screen.getByRole("button", { name: labels.materials.addLink }))
     const dialog = within(await screen.findByRole("dialog"))
-    await fill(user, dialog.getByLabelText(labels.materials.titleLabel), "Docs")
-    await fill(user, dialog.getByLabelText(labels.materials.url), "/docs")
+    await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Docs", user })
+    await fill({ field: dialog.getByLabelText(labels.materials.url), text: "/docs", user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
     await waitFor(() => {
@@ -533,11 +563,11 @@ describe("lesson material changes", () => {
   it("renames a file", async () => {
     const { invalidateQueries, user } = await renderLessonEditor()
 
-    await openMaterialMenu(user, "Slides", labels.materials.edit)
+    await openMaterialMenu({ item: labels.materials.edit, title: "Slides", user })
     const dialog = within(await screen.findByRole("dialog"))
     await user.clear(dialog.getByLabelText(labels.materials.titleLabel))
-    await fill(user, dialog.getByLabelText(labels.materials.titleLabel), "Deck")
-    await fillPolishInPanel(user, [[labels.materials.titleLabel, "Slajdy"]])
+    await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Deck", user })
+    await fillPolishInPanel({ entries: [[labels.materials.titleLabel, "Slajdy"]], user })
     await user.click(dialog.getByRole("button", { name: labels.materials.save }))
 
     await waitFor(() => {
@@ -556,22 +586,22 @@ describe("lesson material changes", () => {
   it("edits a link, renames a file and explains a failure", async () => {
     const { user } = await renderLessonEditor()
 
-    await openMaterialMenu(user, "Course docs", labels.materials.edit)
+    await openMaterialMenu({ item: labels.materials.edit, title: "Course docs", user })
     const linkDialog = within(await screen.findByRole("dialog"))
     expect(linkDialog.getByLabelText(labels.materials.url)).toHaveValue(LINK.url)
     await user.clear(linkDialog.getByLabelText(labels.materials.url))
-    await fill(user, linkDialog.getByLabelText(labels.materials.url), "/docs")
+    await fill({ field: linkDialog.getByLabelText(labels.materials.url), text: "/docs", user })
     await user.click(linkDialog.getByRole("button", { name: labels.materials.save }))
     await waitFor(() => {
       expect(mutations.updateAttachment).toHaveBeenCalledWith({ attachmentId: LINK.id, title: LINK.title, url: "/docs" }, expect.anything())
     })
 
     mutations.updateAttachment.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
-    await openMaterialMenu(user, "Slides", labels.materials.edit)
+    await openMaterialMenu({ item: labels.materials.edit, title: "Slides", user })
     const fileDialog = within(await screen.findByRole("dialog"))
     expect(fileDialog.queryByLabelText(labels.materials.url)).toBeNull()
     await user.clear(fileDialog.getByLabelText(labels.materials.titleLabel))
-    await fill(user, fileDialog.getByLabelText(labels.materials.titleLabel), "Deck")
+    await fill({ field: fileDialog.getByLabelText(labels.materials.titleLabel), text: "Deck", user })
     await user.click(fileDialog.getByRole("button", { name: labels.materials.save }))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
@@ -583,10 +613,14 @@ describe("lesson material changes", () => {
     const { user } = await renderLessonEditor()
 
     expect(screen.getByText(labels.materials.reorderHint)).toBeVisible()
-    await dragMaterial(user, "Course docs", [
-      ["{ArrowUp}", "Insert between Slides and Course docs"],
-      ["{ArrowUp}", "Insert before Slides"],
-    ])
+    await dragMaterial({
+      name: "Course docs",
+      steps: [
+        ["{ArrowUp}", "Insert between Slides and Course docs"],
+        ["{ArrowUp}", "Insert before Slides"],
+      ],
+      user,
+    })
 
     await waitFor(() => {
       expect(mutations.moveAttachment).toHaveBeenCalledWith({ attachmentId: LINK.id, position: 1 }, expect.anything())
@@ -598,7 +632,7 @@ describe("lesson material changes", () => {
     mutations.moveAttachment.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
     const { user } = await renderLessonEditor()
 
-    await dragMaterial(user, "Slides", [["{ArrowDown}", "Insert after Course docs"]])
+    await dragMaterial({ name: "Slides", steps: [["{ArrowDown}", "Insert after Course docs"]], user })
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
@@ -612,7 +646,7 @@ describe("lesson material changes", () => {
   it("deletes a material from its menu after confirmation and refreshes the lesson", async () => {
     const { invalidateQueries, user } = await renderLessonEditor()
 
-    await openMaterialMenu(user, "Course docs", labels.materials.delete)
+    await openMaterialMenu({ item: labels.materials.delete, title: "Course docs", user })
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: labels.materials.delete }))
 
     await waitFor(() => {
@@ -625,7 +659,7 @@ describe("lesson material changes", () => {
     mutations.deleteAttachment.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
     const { user } = await renderLessonEditor()
 
-    await openMaterialMenu(user, "Slides", labels.materials.delete)
+    await openMaterialMenu({ item: labels.materials.delete, title: "Slides", user })
     const confirm = within(await screen.findByRole("alertdialog"))
     expect(confirm.getByText(labels.materials.deleteBody.replace("{title}", "Slides"))).toBeVisible()
     await user.click(confirm.getByRole("button", { name: labels.materials.delete }))

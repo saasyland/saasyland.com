@@ -231,7 +231,7 @@ const flowFeature = (feature: string): Label => ({ label: `flow-features.${featu
 
 const tierFeatureRows = (tier: LicenseTier) =>
   FEATURE_STATUSES.flatMap((status) =>
-    tierFeaturesWith(tier, status).map(
+    tierFeaturesWith({ status, tier }).map(
       ({ id }) =>
         [
           { label: `components.custom.pricing.tiers.${tier}.name` },

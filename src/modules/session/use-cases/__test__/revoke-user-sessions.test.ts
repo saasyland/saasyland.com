@@ -37,7 +37,9 @@ describe("revoke-user-sessions", () => {
     const revokeResult = { success: true }
     revokeUserSessionsMock.mockResolvedValue(revokeResult)
 
-    await expect(executeMutation(revokeUserSessionsMutation, { userId: TARGET_USER_ID })).resolves.toMatchObject(revokeResult)
+    await expect(executeMutation({ options: revokeUserSessionsMutation, variables: { userId: TARGET_USER_ID } })).resolves.toMatchObject(
+      revokeResult,
+    )
     expect(revokeUserSessionsMock).toHaveBeenCalledWith({
       body: { userId: TARGET_USER_ID },
       headers: HEADERS,
@@ -50,6 +52,8 @@ describe("revoke-user-sessions", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_USER_ID }))
 
-    await expect(executeMutation(revokeUserSessionsMutation, { userId: TARGET_USER_ID })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: revokeUserSessionsMutation, variables: { userId: TARGET_USER_ID } })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
   })
 })

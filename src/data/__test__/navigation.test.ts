@@ -51,7 +51,7 @@ const LABELS = [
   ...KEYBOARD_SHORTCUTS.map(({ label }) => label),
 ]
 
-const ROUTE_PATHS = new Set(Object.keys(createTestRouter(ROUTES.HOME, routeTree).routesByPath))
+const ROUTE_PATHS = new Set(Object.keys(createTestRouter({ path: ROUTES.HOME, routeTree }).routesByPath))
 
 const isDocsPage = (to: string): boolean => existsSync(`content${to}.${I18N.DEFAULT_LOCALE}.mdx`)
 

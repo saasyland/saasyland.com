@@ -2,8 +2,8 @@ import { CURRENCIES, type CurrencyCode } from "~/src/modules/_core/constants/cur
 
 const MINOR_UNIT_BASE = 10
 
-export const toMinorUnits = (amount: number, currency: CurrencyCode): number =>
+export const toMinorUnits = ({ amount, currency }: { readonly amount: number; readonly currency: CurrencyCode }): number =>
   Math.round(amount * MINOR_UNIT_BASE ** CURRENCIES[currency].exponent)
 
-export const fromMinorUnits = (minorUnits: number, currency: CurrencyCode): number =>
+export const fromMinorUnits = ({ currency, minorUnits }: { readonly currency: CurrencyCode; readonly minorUnits: number }): number =>
   minorUnits / MINOR_UNIT_BASE ** CURRENCIES[currency].exponent

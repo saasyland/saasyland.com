@@ -1,47 +1,19 @@
 ---
 title: "Resend"
 description: "Transactional email with Resend and React Email templates."
-metaDescription: "Transactional email through Resend: the client, sending one email or a batch, the React Email templates the use cases send, and their tests."
+metaDescription: "Transactional email through Resend: the client, sending one email or a batch, the sending domain, key and addresses to set up, and the tests."
 metaTitle: "Resend: transactional email with React Email"
 ---
 
 `src/integrations/resend/resend.config.ts` exports `resendClient`, which creates the Resend client from `RESEND_API_KEY` each time an email is sent: the Resend SDK throws without a key, so a build, a prerendered page or a request that sends no email needs none. `resend.utils.ts` exports `sendEmail` and `sendBatchEmails`, the only functions that send email; `sendBatchEmails` sends up to <RepositoryFact name="newsletterBatchSize" /> emails (`RESEND_BATCH_LIMIT` in `resend.constants.ts`) in one request with `batchValidation: "permissive"`, so an address Resend refuses is logged and the others still go out ([Newsletter](/docs/features/newsletter#sending)). `resend.constants.ts` also names the `List-Unsubscribe` and `List-Unsubscribe-Post` headers and the one-click value an issue sends. `from` defaults to `RESEND_EMAIL_FROM`, the required `idempotency` option names the email's purpose and the token that triggered it, and `sendEmail` turns them into the key `${purpose}/${sha256Hex(token)}`, which stops Resend from sending a retried request twice and stays within Resend's 256-character limit, and a Resend error is thrown. Both files are server-only. Each module that sends email names its purposes in its `<module>.constants.ts`, such as `VERIFICATION_EMAIL_PURPOSE` in `verification.constants.ts`, and `email-purposes.test.ts` fails when two modules use the same purpose. The use cases pass the same name as the `kind` of the per-recipient limit.
 
-## Templates and use cases
+## Set up Resend
 
-Templates in `src/presentation/emails/` are React Email components with markup only. Each exports a `*_NAMESPACE` constant, receives `locale` and `messages` as props and translates with use-intl `createTranslator`. The use case that sends an email receives the locale from its caller (the verification email reads it from the callback URL), loads the messages, renders the template and calls `sendEmail`:
+1. Add `APP_DOMAIN` (`src/presentation/branding/index.ts`) to Resend as a sending domain and verify it with the DNS records Resend gives. Every email leaves from an address on it: `RESEND_EMAIL_FROM` by default, and `NOTIFICATIONS_EMAIL` for the emails to the site owner.
+2. Create an API key that may send, and set it as the `RESEND_API_KEY` secret and an address on that domain as `RESEND_EMAIL_FROM` ([Environment variables](/docs/getting-started/environment-variables)).
+3. Make sure `CONTACT_EMAIL` receives mail. The newsletter notification, the unmatched order alert and the withdrawal notification go there, and an alert that Resend refuses fails the Polar `order.paid` handler, which Polar then delivers again.
 
-```ts
-const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
-await sendEmail({
-  idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl: verifyUrl.toString() }),
-  subject: createTranslator({ locale, messages })("subject"),
-  to: user.email,
-})
-```
-
-| Template                               | Namespace                                 | Sent by                                                                                          |
-| -------------------------------------- | ----------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| `verify-email.tsx`                     | `emails.verify-email`                     | `modules/verification/use-cases/send-verify-email.ts`                                            |
-| `reset-password-email.tsx`             | `emails.reset-password-email`             | `modules/verification/use-cases/send-reset-password-email.ts`                                    |
-| `change-email-confirmation-email.tsx`  | `emails.change-email-confirmation-email`  | `modules/account/use-cases/send-change-email-confirmation-email.ts`                              |
-| `existing-account-email.tsx`           | `emails.existing-account-email`           | `modules/account/use-cases/send-existing-account-email.ts`                                       |
-| `password-changed-email.tsx`           | `emails.password-changed-email`           | `modules/account/use-cases/send-password-changed-email.ts`                                       |
-| `delete-account-email.tsx`             | `emails.delete-account-email`             | `modules/user/use-cases/send-delete-account-email.ts`                                            |
-| `invitation-email.tsx`                 | `emails.invitation-email`                 | `modules/invitation/use-cases/send-invitation-email.ts`                                          |
-| `newsletter-confirmation-email.tsx`    | `emails.newsletter-confirmation-email`    | `modules/newsletter-subscriber/use-cases/subscribe-to-newsletter.ts`                             |
-| `newsletter-notification-email.tsx`    | `emails.newsletter-notification-email`    | `modules/newsletter-subscriber/use-cases/confirm-newsletter-subscription.ts`                     |
-| `newsletter-issue-email.tsx`           | `emails.newsletter-issue-email`           | `modules/newsletter-issue/use-cases/send-newsletter-issue.ts`                                    |
-| `purchase-confirmation-email.tsx`      | `emails.purchase-confirmation-email`      | `modules/license/use-cases/send-purchase-confirmation-email.ts`                                  |
-| `license-revocation-email.tsx`         | `emails.license-revocation-email`         | `modules/license/use-cases/send-license-revocation-email.ts`, `send-upgrade-revocation-email.ts` |
-| `unmatched-order-alert-email.tsx`      | `emails.unmatched-order-alert-email`      | `modules/license/use-cases/send-unmatched-order-alert.ts`                                        |
-| `withdrawal-acknowledgement-email.tsx` | `emails.withdrawal-acknowledgement-email` | `modules/withdrawal/use-cases/send-withdrawal-acknowledgement.ts`                                |
-| `withdrawal-notification-email.tsx`    | `emails.withdrawal-notification-email`    | `modules/withdrawal/use-cases/send-withdrawal-notification.ts`                                   |
-
-Better Auth calls the first six use cases from its hooks in `auth.server.ts` directly. A newsletter issue goes to each subscriber in the language they subscribed in, or in English when the issue is not written in it ([Newsletter](/docs/features/newsletter)). The newsletter notification goes to the site owner in English after a subscription is confirmed. The licence feature's `order.paid` handler sends the purchase confirmation in the language stored on the order, or, for a licence order whose customer matches no account, the unmatched order alert to the site owner in English. Its `order.refunded` and `benefit_grant.revoked` handlers tell the buyer, in the language stored on the order, that the licence was refunded or revoked. A withdrawal statement gets an acknowledgement of receipt in the language of the page it was sent from, and the site owner a notification in English. Links inside emails are built with `localizePathname`, so they open in the email's locale. `createInvitation` and `resendInvitation` send the invitation in the language the admin chose for it.
-
-The verification, password reset, existing account and newsletter confirmation use cases first call `withinRecipientRateLimit` from `src/modules/rate-limit/rate-limit.limiter.ts`: at most <RepositoryFact name="recipientEmailsPerHour" /> emails of each kind per address per hour, keyed on a SHA-256 hash of the address. Over the limit they skip the email without an error. `sendInvitationEmail` checks the same limit but fails with `TOO_MANY_REQUESTS` over it, so the admin sees the error.
+[Transactional email](/docs/features/email) lists every template, the use case that sends it, its language and its per-address limit.
 
 ## Testing
 

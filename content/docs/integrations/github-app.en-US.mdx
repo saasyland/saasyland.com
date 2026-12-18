@@ -38,12 +38,12 @@ openssl pkcs8 -topk8 -nocrypt -in editor.private-key.pem -out editor.pkcs8.pem
 
 ## The Worker secrets
 
-The owner sets the app's secrets on the Worker of each environment that should edit posts, here production:
+The owner sets the app's secrets on the Worker of each environment that should edit posts. `<Worker>` is that environment's Worker name in `cloudflare.config.ts`: `APP_SLUG` in production and `PREVIEW_WORKER` in preview.
 
 ```sh
-vp exec cf workers secrets update GITHUB_APP_ID --worker saasyland --type secret_text --text "<app ID>"
-vp exec cf workers secrets update GITHUB_APP_INSTALLATION_ID --worker saasyland --type secret_text --text "<installation ID>"
-vp exec cf workers secrets update GITHUB_APP_PRIVATE_KEY --worker saasyland --type secret_text --text "$(cat editor.pkcs8.pem)"
+vp exec cf workers secrets update GITHUB_APP_ID --worker <Worker> --type secret_text --text "<app ID>"
+vp exec cf workers secrets update GITHUB_APP_INSTALLATION_ID --worker <Worker> --type secret_text --text "<installation ID>"
+vp exec cf workers secrets update GITHUB_APP_PRIVATE_KEY --worker <Worker> --type secret_text --text "$(cat editor.pkcs8.pem)"
 ```
 
 Delete both key files afterwards. Only the `test` mode of `cloudflare.config.ts` declares these names, so a deploy never depends on them, and later deploys keep them once they are set: while one is missing or not valid, `/admin/blog/<slug>` says that the GitHub App is not configured and links this page, and the rest of the site works as before. In `test` they have dummy values in `.env.test`, so that the browser tests reach the GitHub double in `src/platform/testing/mocks/github.ts`, which accepts only a JWT signed with the test key.

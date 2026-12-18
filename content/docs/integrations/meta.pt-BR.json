@@ -2,15 +2,15 @@
   "title": "Integrações",
   "pages": [
     "tanstack-start",
+    "tanstack-table",
     "better-auth",
+    "cloudflare-workers",
     "cloudflare-d1",
-    "fumadocs",
-    "resend",
-    "github-app",
     "cloudflare-kv",
     "cloudflare-r2",
-    "cloudflare-workers",
-    "tanstack-table"
+    "resend",
+    "fumadocs",
+    "github-app"
   ],
   "icon": "Plug"
 }

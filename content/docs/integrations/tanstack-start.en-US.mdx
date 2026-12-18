@@ -13,7 +13,7 @@ The repository carries Bun patches to `@tanstack/router-core`, `@tanstack/react-
 
 `src/routes/` contains flat file routes: `admin.users.all.tsx` serves `/admin/users/all`, `_site.tsx` is a pathless layout and `_site.docs.$.tsx` is a splat route. The ID in `createFileRoute("…")` is a string literal maintained by the router generator in `src/routeTree.gen.ts`; `__test__` folders are ignored as routes.
 
-A route file only composes its page. It defines the `<Name>Page` or `<Name>Layout` component, `NAMESPACE` or `NAMESPACES`, a loader that awaits metadata, messages and the data of its first flush in one `Promise.all` and streams the rest into the page's skeletons, `head: pageHead(ROUTES.X)` and, for protected areas, a guard in `beforeLoad`. Widgets, dialogs, forms and table columns live in `src/presentation/components/custom/` and read their own translations and data. See [Internationalization architecture](/docs/architecture/i18n-architecture) for the loader and [Better Auth](/docs/integrations/better-auth) for the guards.
+[Route files](/docs/conventions/routes) gives what a route file holds and how its loader, head and guard are written.
 
 ## Server functions
 
@@ -21,23 +21,7 @@ Operations are native `createServerFn` functions exported from module use cases,
 
 ## HTTP handlers
 
-These routes declare `server.handlers` in `src/routes/api/`:
-
-| Route                                        | Handler                                                                                 |
-| -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `/api`                                       | Returns the runtime as JSON                                                             |
-| `/api/auth/$`                                | Better Auth, including OAuth callbacks and Polar webhooks at `/api/auth/polar/webhooks` |
-| <RepositoryFact name="cliApiBasePath" />`/*` | The CLI licence API, `licenseApiHandlers` in `src/modules/license/license.api.ts`       |
-
-```ts
-import { createFileRoute } from "@tanstack/react-router"
-
-import { auth } from "~/src/integrations/better-auth/auth.server"
-
-export const Route = createFileRoute("/api/auth/$")({
-  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
-})
-```
+[TanStack Start HTTP handlers](/docs/architecture/api-layer) lists every route under `src/routes/api/` that declares `server.handlers`, and what each one answers.
 
 ## Prerendering
 

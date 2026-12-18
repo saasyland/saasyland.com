@@ -20,31 +20,25 @@ Cloudflare D1 (SQLite) — це база даних застосунку, пр�
 
 ## Таблиці
 
-Кожна таблиця належить до модуля в `src/modules/<table>/` з `<table>.schema.ts` (`drizzle-orm/sqlite-core`), а також `.zod.ts`, `.constants.ts`, `.types.ts` і `use-cases/`, коли таблиця має операції, і `.utils.ts`, коли їй потрібні допоміжні функції. [Каталог модулів](/docs/reference/modules) перелічує кожен модуль із його таблицями й сценаріями використання, прочитаними з коду. Код, який не володіє таблицею, не отримує модуля.
-
-Схеми дотримуються однакових конвенцій:
-
-- Згенеровані ідентифікатори — це рядки UUID v7. `order` і `subscription` копіюють записи Polar під ідентифікаторами Polar (див. [Модулі](/docs/conventions/modules#tables-that-mirror-a-provider)), ключ `revoked_license_order` — ідентифікатор замовлення в Polar, `business_profile` зберігає свій єдиний рядок під `BUSINESS_PROFILE_ID`, ключ `rate_limit` — `key` його лічильника, а ключ `lesson_progress` — користувач і урок разом.
-- Дати — це стовпці `integer` у режимі `timestamp_ms` з типовим значенням `unixepoch() * 1000`. `...timestamps()` додає так `createdAt` і `updatedAt`, а `updatedAt` оновлюється під час кожного оновлення.
-- Булеві значення — це стовпці `integer` у режимі `boolean`.
-- Зв'язки, індекси, обмеження унікальності та зовнішні ключі оголошуються в схемі.
+Кожна таблиця належить модулю в `src/modules/<table>/`. [Модулі](/docs/conventions/modules) описують правила, яких дотримується схема, а [Каталог модулів](/docs/reference/modules) перелічує кожен модуль з його таблицями та сценаріями використання, прочитаними з коду.
 
 ## Атомарні записи
 
 D1 не підтримує інтерактивних транзакцій. Зберігайте атомарність операції за допомогою одного запиту, наприклад upsert з `onConflictDoUpdate`, або групуйте запити через `db.batch`. Сценарії використання посторінкових списків отримують сторінку та загальну кількість в одному пакеті (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts
-const filter = data.kind && eq(category.kind, data.kind)
+const filter = matching(data)
 const [rows, totals] = await db.batch([
   db
     .select()
     .from(category)
     .where(filter)
-    .orderBy(desc(category.createdAt), desc(category.id))
+    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
     .limit(data.pageSize)
     .offset(data.pageIndex * data.pageSize),
   db.select({ total: count() }).from(category).where(filter),
 ])
+
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 

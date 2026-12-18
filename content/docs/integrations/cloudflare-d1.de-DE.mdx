@@ -20,31 +20,25 @@ Cloudflare D1 (SQLite) ist die Datenbank der Anwendung und als `DB` gebunden. `s
 
 ## Tabellen
 
-Jede Tabelle gehört zu einem Modul in `src/modules/<table>/` mit `<table>.schema.ts` (`drizzle-orm/sqlite-core`), dazu `.zod.ts`, `.constants.ts`, `.types.ts` und `use-cases/`, wenn die Tabelle Operationen hat, und `.utils.ts`, wenn sie Hilfsfunktionen braucht. Der [Modulkatalog](/docs/reference/modules) listet jedes Modul mit seinen Tabellen und Use-Cases auf, aus dem Code gelesen. Code, dem keine Tabelle gehört, erhält kein Modul.
-
-Die Schemas folgen denselben Konventionen:
-
-- Generierte IDs sind UUID-v7-Strings. `order` und `subscription` kopieren die Datensätze von Polar unter den IDs von Polar (siehe [Module](/docs/conventions/modules#tables-that-mirror-a-provider)), der Schlüssel von `revoked_license_order` ist die Bestell-ID von Polar, `business_profile` hält seine einzige Zeile unter `BUSINESS_PROFILE_ID`, der Schlüssel von `rate_limit` ist der `key` seines Zählers und der von `lesson_progress` das Paar aus Nutzer und Lektion.
-- Datumswerte sind `integer`-Spalten im Modus `timestamp_ms` mit dem Standardwert `unixepoch() * 1000`. `...timestamps()` fügt `createdAt` und `updatedAt` in dieser Form hinzu; `updatedAt` wird bei jedem Update neu gesetzt.
-- Boolesche Werte sind `integer`-Spalten im Modus `boolean`.
-- Relationen, Indizes, Unique-Constraints und Fremdschlüssel werden im Schema deklariert.
+Jede Tabelle gehört zu einem Modul in `src/modules/<table>/`. [Module](/docs/conventions/modules) nennt die Regeln, denen ein Schema folgt, und der [Modulkatalog](/docs/reference/modules) listet jedes Modul mit seinen Tabellen und Anwendungsfällen, aus dem Code gelesen.
 
 ## Atomare Schreibvorgänge
 
 D1 hat keine interaktiven Transaktionen. Halte eine Operation mit einer einzelnen Anweisung atomar, etwa einem Upsert mit `onConflictDoUpdate`, oder fasse Anweisungen mit `db.batch` zusammen. Die Anwendungsfälle für paginierte Listen laden eine Seite und die Gesamtzahl in einem Batch (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts
-const filter = data.kind && eq(category.kind, data.kind)
+const filter = matching(data)
 const [rows, totals] = await db.batch([
   db
     .select()
     .from(category)
     .where(filter)
-    .orderBy(desc(category.createdAt), desc(category.id))
+    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
     .limit(data.pageSize)
     .offset(data.pageIndex * data.pageSize),
   db.select({ total: count() }).from(category).where(filter),
 ])
+
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 

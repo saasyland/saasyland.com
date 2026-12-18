@@ -32,7 +32,7 @@ Worker は、アプリケーションを読み込む前に、`ASSETS` バイン�
 ## KV と D1
 
 - **KV（`CACHE`）** には、`src/integrations/github/github.stars.ts` 用の GitHub スター数、各ページの価格の元になる Polar の価格スナップショット、ブログエディターの GitHub App トークンを保存します（[Cloudflare KV](/docs/integrations/cloudflare-kv)）。スター数は Cron Trigger が<RepositoryFact name="starCountRefreshHours" unit="hour" />ごとに更新するため、リクエストは読み取るだけです。
-- **D1（`DB`）** にはセッションとレート制限のカウンターを保存します。書き込みは呼び出しのたびに D1 でセッションを確認し、Better Auth の署名付きクッキーキャッシュ（最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 前のもの）を受け入れるのは `GET` の読み取りだけです。セッションチェックはリクエストの残りの処理の間メモ化されます（[セキュリティと堅牢化](/docs/features/security)）。
+- **D1（`DB`）** にはセッションとレート制限のカウンターを保存します。書き込みと、権限を確認するすべてのサーバー関数は呼び出しのたびにセッションを D1 から読み、Better Auth の署名付きクッキーキャッシュ（最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 前のもの）を受け入れるのは、権限を確認しない `GET` の読み取りだけです。セッションチェックはリクエストの残りの処理の間メモ化されます（[セキュリティと堅牢化](/docs/features/security)）。
 - **Workers のキャッシュ** には、`serveMedia` が R2 から読み取った動画ファイルを、署名を除いた `/media/_/<videoId>/<file>` の下に保持します。そのため、同じエッジロケーションの視聴者は、キャッシュされた 1 つのコピーを共有します。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。 `serveCover` は、コースのカバー画像を専用の Workers キャッシュ `covers` に公開パスのまま保持し、新しいカバー画像には毎回新しい ID が付くため、`IMMUTABLE_CACHE_CONTROL`（<RepositoryFact name="assetCacheDays" unit="day" />） で送ります。
 - サーバー関数が、キャッシュされたデータをもとに権限を判断することはありません。
 

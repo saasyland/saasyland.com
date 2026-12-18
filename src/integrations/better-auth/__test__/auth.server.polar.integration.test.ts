@@ -41,7 +41,7 @@ const portal = (headers: Headers) => auth.handler(new Request(new URL(ROUTES.API
 const deliver = async (type: models.WebhookEventType): Promise<number> => {
   const order = polarOrder({
     checkoutId: JSON_NULL,
-    customer: polarCustomer(env.POLAR_ORGANIZATION_ID, "user-sample"),
+    customer: polarCustomer({ externalId: "user-sample", organizationId: env.POLAR_ORGANIZATION_ID }),
     metadata: {},
     product: PRODUCT,
     status: POLAR_ORDER_STATUS.PAID,
@@ -78,7 +78,7 @@ describe("the Polar plugin", () => {
   it("answers 404 at the path of the plugin's own checkout, which no disabled path closes any more, so adding checkout() to the plugin fails here", async () => {
     const checkoutPath = `${ROUTES.API.AUTH.BASE}${checkout()(polarCore).checkout.path}`
 
-    const response = await auth.handler(postJson(checkoutPath, { products: PRODUCT.id }))
+    const response = await auth.handler(postJson({ body: { products: PRODUCT.id }, pathname: checkoutPath }))
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
   })

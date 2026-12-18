@@ -17,7 +17,7 @@ const ROUTE_VALUES: ReadonlySet<string> = new Set(ROUTE_PATHS.values())
 
 const SECTION_IDS: ReadonlySet<string> = new Set(Object.values(MARKETING_SECTION_IDS))
 
-const isContentPage = (path: string, locale: string): boolean =>
+const isContentPage = ({ locale, path }: { readonly locale: string; readonly path: string }): boolean =>
   existsSync(`content${path}.${locale}.mdx`) || existsSync(`content${path}/index.${locale}.mdx`)
 
 describe("MOVED_PAGES", () => {
@@ -27,11 +27,11 @@ describe("MOVED_PAGES", () => {
 
   it.each(MOVED_PAGES)("$from is no page today, and $to is one in every locale", ({ from, hash, to }) => {
     expect(ROUTE_VALUES.has(from)).toBe(false)
-    expect(ROUTE_VALUES.has(to) || I18N.SUPPORTED_LOCALES.every((locale) => isContentPage(to, locale)), to).toBe(true)
+    expect(ROUTE_VALUES.has(to) || I18N.SUPPORTED_LOCALES.every((locale) => isContentPage({ locale, path: to })), to).toBe(true)
     expect(hash === undefined || SECTION_IDS.has(hash), hash).toBe(true)
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      expect(isContentPage(from, locale), `${from} in ${locale}`).toBe(false)
+      expect(isContentPage({ locale, path: from }), `${from} in ${locale}`).toBe(false)
     }
   })
 })
@@ -66,7 +66,7 @@ describe("redirectToMovedPage", () => {
       "https://saasyland.com/uk-UA/docs/conventions/files-and-naming",
     ],
   ])("answers %s with a permanent redirect in the request's locale, keeping its query", (request, page, location) => {
-    const response = redirectToMovedPage(new URL(request), page)
+    const response = redirectToMovedPage({ movedPage: page, url: new URL(request) })
 
     expect(response.status).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
     expect(response.headers.get("location")).toBe(location)

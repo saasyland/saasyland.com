@@ -22,7 +22,13 @@ export const MIGRATE_OPTIONS: readonly string[] = ["--no-interactive", "--no-age
 
 export type Run = (args: readonly string[]) => number
 
-const migrateCommands = (dependencies: readonly Dependency[], latestVitePlus: string): string[][] => {
+const migrateCommands = ({
+  dependencies,
+  latestVitePlus,
+}: {
+  readonly dependencies: readonly Dependency[]
+  readonly latestVitePlus: string
+}): string[][] => {
   if (dependencies.every(({ name, version }) => name !== VITE_PLUS || version === latestVitePlus)) {
     return []
   }
@@ -36,11 +42,13 @@ const rangeUpdateCommands = (dependencies: readonly Dependency[]): string[][] =>
   return ranges.length === 0 ? [] : [["update", "--latest", ...ranges]]
 }
 
-export const updateCommands = (dependencies: readonly Dependency[], latestVitePlus: string): string[][] => [
-  ...migrateCommands(dependencies, latestVitePlus),
-  ...rangeUpdateCommands(dependencies),
-  [...SKILLS_UPDATE_SCRIPT],
-]
+export const updateCommands = ({
+  dependencies,
+  latestVitePlus,
+}: {
+  readonly dependencies: readonly Dependency[]
+  readonly latestVitePlus: string
+}): string[][] => [...migrateCommands({ dependencies, latestVitePlus }), ...rangeUpdateCommands(dependencies), [...SKILLS_UPDATE_SCRIPT]]
 
 export const pinnedReport = (outdated: readonly OutdatedDependency[]): string[] =>
   outdated
@@ -66,16 +74,16 @@ export const updateDependencies = async ({
   root: string
   run: Run
 }): Promise<UpdateReport> => {
-  const commands = updateCommands(readDependencies(root), await latestOf(VITE_PLUS))
+  const commands = updateCommands({ dependencies: readDependencies(root), latestVitePlus: await latestOf(VITE_PLUS) })
   const failed = commands.find((args) => run(args) !== SUCCESS_EXIT_CODE)
 
   if (failed !== undefined) {
     throw new Error(`bun ${failed.join(" ")} failed`)
   }
 
-  const actions = updateActions(root, releaseOf)
+  const actions = updateActions({ latestOf: releaseOf, root })
 
-  return { actions, pinned: pinnedReport(await outdatedDependencies(readDependencies(root), latestOf)) }
+  return { actions, pinned: pinnedReport(await outdatedDependencies({ dependencies: readDependencies(root), latestOf })) }
 }
 
 if (import.meta.main) {
@@ -84,7 +92,7 @@ if (import.meta.main) {
     latestOf: latestVersion(readMinimumReleaseAge(root)),
     releaseOf: latestRelease,
     root,
-    run: (args) => runCommand(process.execPath, args).status,
+    run: (args) => runCommand({ args, command: process.execPath }).status,
   })
 
   for (const { from, name, to } of actions) {

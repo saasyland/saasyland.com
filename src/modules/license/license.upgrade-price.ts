@@ -85,8 +85,16 @@ const licenseCredit = async (polarCustomerId: string): Promise<number> => {
   return amounts.reduce((credit, charged) => credit + paidAtPrice(charged), 0)
 }
 
-export const upgradePrice = async (license: UpgradableLicense, tier: LicenseTier, headers: Headers): Promise<UpgradePrice> => {
-  const [price, credit] = await Promise.all([buyerTierAmount(headers, tier), licenseCredit(license.polarCustomerId)])
+export const upgradePrice = async ({
+  headers,
+  license,
+  tier,
+}: {
+  readonly headers: Headers
+  readonly license: UpgradableLicense
+  readonly tier: LicenseTier
+}): Promise<UpgradePrice> => {
+  const [price, credit] = await Promise.all([buyerTierAmount({ headers, tier }), licenseCredit(license.polarCustomerId)])
   const remaining = price - credit
 
   return {

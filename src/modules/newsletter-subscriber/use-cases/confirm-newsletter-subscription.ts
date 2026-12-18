@@ -26,7 +26,7 @@ import { CONTACT_EMAIL, NOTIFICATIONS_EMAIL } from "~/src/presentation/branding"
 import { NEWSLETTER_NOTIFICATION_NAMESPACE, NewsletterNotificationEmail } from "~/src/presentation/emails/newsletter-notification-email"
 
 export const confirmNewsletterSubscription = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("confirm-newsletter-subscription", RATE_LIMITS.TOKEN)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.TOKEN, kind: "confirm-newsletter-subscription" })])
   .validator((input: NewsletterSubscriber["confirmNewsletterSubscription"]) =>
     newsletterSubscriberZodSchemas.confirmNewsletterSubscription.parse(input),
   )

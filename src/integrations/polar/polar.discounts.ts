@@ -29,9 +29,9 @@ import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { moneyOf } from "~/src/modules/order/order.utils"
 
-export const POLAR_DISCOUNT_MINIMUM_AMOUNT = fromMinorUnits(1, DEFAULT_CURRENCY_CODE)
+export const POLAR_DISCOUNT_MINIMUM_AMOUNT = fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: 1 })
 
-const discountStatus = (discount: models.Discount, now: number): PolarDiscountStatus => {
+const discountStatus = ({ discount, now }: { readonly discount: models.Discount; readonly now: number }): PolarDiscountStatus => {
   if (discount.ends_at !== null && Date.parse(discount.ends_at) <= now) {
     return POLAR_DISCOUNT_STATUS.EXPIRED
   }
@@ -53,12 +53,12 @@ const discountAmount = (discount: models.Discount) => {
   }
 
   return {
-    amounts: Object.entries(discount.amounts).map(([currency, amount]) => moneyOf(amount, currency)),
+    amounts: Object.entries(discount.amounts).map(([currency, amount]) => moneyOf({ code: currency, minorUnits: amount })),
     type: POLAR_DISCOUNT_TYPE.FIXED,
   }
 }
 
-const discountCode = (discount: models.Discount, code: string, now: number) => ({
+const discountCode = ({ code, discount, now }: { readonly code: string; readonly discount: models.Discount; readonly now: number }) => ({
   amount: discountAmount(discount),
   code,
   duration: discount.duration,
@@ -69,7 +69,7 @@ const discountCode = (discount: models.Discount, code: string, now: number) => (
   name: discount.name,
   products: discount.products.map(({ name }) => name),
   redemptions: discount.redemptions_count,
-  status: discountStatus(discount, now),
+  status: discountStatus({ discount, now }),
 })
 
 const readDiscountCodes = async () => {
@@ -84,7 +84,7 @@ const readDiscountCodes = async () => {
     const now = Date.now()
 
     return {
-      discounts: discounts.flatMap((discount) => (discount.code === null ? [] : [discountCode(discount, discount.code, now)])),
+      discounts: discounts.flatMap((discount) => (discount.code === null ? [] : [discountCode({ code: discount.code, discount, now })])),
       read: POLAR_READ.AVAILABLE,
     }
   } catch (error) {
@@ -164,7 +164,7 @@ const polarAmount = ({
     return { basis_points: amount * POLAR_BASIS_POINTS_PER_PERCENT, type: amountType }
   }
 
-  return { amounts: { [POLAR_PRICE_CURRENCY]: toMinorUnits(amount, DEFAULT_CURRENCY_CODE) }, type: amountType }
+  return { amounts: { [POLAR_PRICE_CURRENCY]: toMinorUnits({ amount, currency: DEFAULT_CURRENCY_CODE }) }, type: amountType }
 }
 
 export const createPolarDiscount = createServerFn({ method: "POST" })

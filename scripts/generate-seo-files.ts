@@ -39,7 +39,7 @@ const environment = environmentSchema.parse(environmentArgument)
 const files = listPrerenderedPages()
 
 const pages = await Promise.all(files.map(async (file) => readPageHead(await readFile(join(CLIENT_DIR, file), "utf8"))))
-const listed = listedPages(pages, PRODUCTION_ROBOTS_TXT)
+const listed = listedPages({ pages, robotsTxt: PRODUCTION_ROBOTS_TXT })
 
 const snippets = listed.map(({ canonical, description = "", documentTitle, lang }) => ({
   description,
@@ -113,7 +113,7 @@ for (const page of pages) {
   }
 }
 
-await writeSiteFiles(CLIENT_DIR, new Map([...icons, ...cards]))
+await writeSiteFiles({ directory: CLIENT_DIR, files: new Map([...icons, ...cards]) })
 
 const seconds = ((performance.now() - started) / MILLISECONDS_PER_SECOND).toFixed(1)
 

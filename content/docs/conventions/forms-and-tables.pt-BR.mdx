@@ -30,7 +30,7 @@ return (
     method="post"
     noValidate
     onSubmit={(event) => {
-      void submitForm(event, form)
+      void submitForm({ event, form })
     }}
   >
 ```
@@ -111,7 +111,7 @@ Quando o servidor rejeita um campo, o erro fica abaixo desse campo, e não em um
 ```tsx
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-    showFieldError(formApi, { controlId: "sign-up-password", field: "password", message: error.message })
+    showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
     return
   }
   toast.error(errorMessage(error))

@@ -38,7 +38,7 @@ describe("change-name", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
     updateUserMock.mockResolvedValue({ status: true })
 
-    await expect(executeMutation(changeNameMutation, { name: "Ada" })).resolves.toMatchObject({ status: true })
+    await expect(executeMutation({ options: changeNameMutation, variables: { name: "Ada" } })).resolves.toMatchObject({ status: true })
   })
 
   it("returns a domain error when the caller is not signed in", async () => {
@@ -47,6 +47,6 @@ describe("change-name", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
 
-    await expect(executeMutation(changeNameMutation, { name: "Ada" })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: changeNameMutation, variables: { name: "Ada" } })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

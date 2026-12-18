@@ -182,7 +182,7 @@ const SelectItem = <TValue extends object>({ children, className, textValue, ...
     )}
     data-slot="select-item"
     {...props}
-    {...textValueProps(textValue, children)}
+    {...textValueProps({ children, textValue })}
   >
     {composeRenderProps(children, (renderedChildren, { isSelected }) => (
       <>

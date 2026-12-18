@@ -105,7 +105,7 @@ const DATA_IMPORTS = READER_FILES.map((file) => ({
   file,
   imports: importSpecifiers(file)
     .filter((specifier) => DATA_SPECIFIER.test(specifier))
-    .map((specifier) => resolveImport(file, specifier)),
+    .map((specifier) => resolveImport({ file, specifier })),
 }))
 
 const readersOf = (dataFile: string): string[] =>
@@ -148,16 +148,16 @@ const isControlPackage = (specifier: string): boolean =>
   CONTROL_PACKAGES.some((control) => specifier === control || specifier.startsWith(`${control}/`))
 
 const lazyModulesOf = (file: string): string[] => {
-  const { bindings, imports } = analyzeModule(file, readFileSync(file, "utf8"))
+  const { bindings, imports } = analyzeModule({ file, source: readFileSync(file, "utf8") })
 
-  return bindings.some((binding) => isLazyLoader(binding)) ? imports.map(({ source }) => resolveImport(file, source)) : []
+  return bindings.some((binding) => isLazyLoader(binding)) ? imports.map(({ source }) => resolveImport({ file, specifier: source })) : []
 }
 
 const BARRELS = "{e2e,remotion/src,scripts,src}/**/*.entries.ts"
 
 const TYPES_FOLDER = "src/types"
 
-const DECLARATION_FILES = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["ls-files", "-z", "*.d.ts"], { encoding: "utf8" })
+const DECLARATION_FILES = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files", "-z", "*.d.ts"], { encoding: "utf8" })
   .stdout.split("\0")
   .filter((file) => file.length > 0)
 
@@ -176,7 +176,7 @@ interface ExportedValue {
 }
 
 const exportedValuesOf = (file: string): ExportedValue[] =>
-  analyzeModule(file, readFileSync(file, "utf8")).program.body.flatMap((statement: Node) => {
+  analyzeModule({ file, source: readFileSync(file, "utf8") }).program.body.flatMap((statement: Node) => {
     if (statement.type !== "ExportNamedDeclaration" || statement.declaration === null) {
       return []
     }
@@ -199,7 +199,7 @@ const isCodeExport = ({ kind }: ExportedValue): boolean =>
   kind === "FunctionDeclaration" || kind === "ClassDeclaration" || FUNCTION_NODES.has(kind)
 
 const importsOf = (file: string): string[] => {
-  const { imports, program } = analyzeModule(file, readFileSync(file, "utf8"))
+  const { imports, program } = analyzeModule({ file, source: readFileSync(file, "utf8") })
   const statements = program.body.flatMap((statement) => {
     if (statement.type === "ImportDeclaration" || statement.type === "ExportAllDeclaration") {
       return [statement.source.value]
@@ -278,7 +278,9 @@ describe("the source layout", () => {
 
   it(`keeps no class list in ${DATA_FOLDER}, and imports nothing from src/presentation or lucide-react but ${NAVIGATION_FILE}'s icons: how a value looks lives beside the component that renders it`, () => {
     const classLists = DATA_FILES.flatMap((file) =>
-      stringsOf(analyzeModule(file, readFileSync(file, "utf8")).program).flatMap((text) => (isClassList(text) ? [`${file}: ${text}`] : [])),
+      stringsOf(analyzeModule({ file, source: readFileSync(file, "utf8") }).program).flatMap((text) =>
+        isClassList(text) ? [`${file}: ${text}`] : [],
+      ),
     )
     const presentationImports = DATA_FILES.filter((file) => file !== NAVIGATION_FILE).flatMap((file) =>
       importsOf(file).flatMap((specifier) => (PRESENTATION_IMPORT.test(specifier) ? [`${file}: ${specifier}`] : [])),

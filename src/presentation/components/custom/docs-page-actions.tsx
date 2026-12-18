@@ -25,7 +25,8 @@ const OUTBOUND = { rel: "noopener nofollow", target: "_blank" } as const
 
 const ACTION_CLASS = cn(buttonVariants({ size: "sm", variant: "secondary" }), "[&_svg]:text-muted-foreground")
 
-const assistantUrl = (url: string, prompt: string): string => `${url}?${new URLSearchParams({ q: prompt }).toString()}`
+const assistantUrl = ({ prompt, url }: { readonly prompt: string; readonly url: string }): string =>
+  `${url}?${new URLSearchParams({ q: prompt }).toString()}`
 
 export const DocsPageActions = (): JSX.Element => {
   const t = useTranslations("fumadocs")
@@ -52,7 +53,7 @@ export const DocsPageActions = (): JSX.Element => {
         {ASSISTANTS.map(({ label, url }) => (
           <a
             className="flex items-center justify-between gap-4 rounded-sm px-2 py-1.5 text-sm whitespace-nowrap outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&_svg]:size-3.5 [&_svg]:text-muted-foreground"
-            href={assistantUrl(url, prompt)}
+            href={assistantUrl({ prompt, url })}
             key={url}
             {...OUTBOUND}
           >

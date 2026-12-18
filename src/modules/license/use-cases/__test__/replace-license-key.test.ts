@@ -78,7 +78,7 @@ describe("replaceLicenseKey", () => {
     signIn()
     await holdLicense()
 
-    const { key } = await executeMutation(replaceLicenseKeyMutation, undefined)
+    const { key } = await executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })
 
     expect(key).not.toBe(OLD_KEY)
     expect(await storedKey()).toBe(key)
@@ -92,7 +92,7 @@ describe("replaceLicenseKey", () => {
     signIn(false)
     await holdLicense()
 
-    await expect(executeMutation(replaceLicenseKeyMutation, undefined)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     expect(await storedKey()).toBe(OLD_KEY)
   })
 
@@ -106,7 +106,7 @@ describe("replaceLicenseKey", () => {
       await holdLicense(held)
     }
 
-    await expect(executeMutation(replaceLicenseKeyMutation, undefined)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
     expect(await auditActions()).toStrictEqual([])
   })
 
@@ -115,7 +115,7 @@ describe("replaceLicenseKey", () => {
     await holdLicense()
     await polar.licenseKeys.update(LICENSE_KEY_ID, { status: POLAR_LICENSE_KEY_STATUS.REVOKED })
 
-    await expect(executeMutation(replaceLicenseKeyMutation, undefined)).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.CONFLICT)
     expect(await storedKey()).toBe(OLD_KEY)
     expect(takeProviderRefusals()).toStrictEqual([
       expect.stringContaining(`the license key ${LICENSE_KEY_ID} is ${POLAR_LICENSE_KEY_STATUS.REVOKED}`),
@@ -127,12 +127,12 @@ describe("replaceLicenseKey", () => {
     await holdLicense({ polarLicenseKeyId: "lk_unknown-to-polar" })
     vi.spyOn(console, "error").mockReturnValue()
 
-    await expect(executeMutation(replaceLicenseKeyMutation, undefined)).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
   })
 
   it("refuses a signed-out caller", async () => {
     vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
 
-    await expect(executeMutation(replaceLicenseKeyMutation, undefined)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

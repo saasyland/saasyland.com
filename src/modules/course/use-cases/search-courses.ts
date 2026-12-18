@@ -23,14 +23,14 @@ export const searchCourses = createServerFn({ method: "GET" })
     const rows = await db
       .select({ id: course.id, slug: course.slug, title: course.title })
       .from(course)
-      .where(or(anyTranslationContains(course.title, data.text), containsText(course.slug, data.text)))
+      .where(or(anyTranslationContains({ column: course.title, text: data.text }), containsText({ column: course.slug, text: data.text })))
       .orderBy(asc(course.position), asc(course.id))
       .limit(SEARCH_HITS_LIMIT)
 
     return rows.map(({ id, slug, title }) => ({
       detail: slug,
       id,
-      title: localize(title, data.locale),
+      title: localize({ locale: data.locale, text: title }),
       to: `${ROUTES.ADMIN.COURSES.INDEX}/${id}`,
     }))
   })

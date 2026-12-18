@@ -54,7 +54,7 @@ const RegionName = (): JSX.Element => {
 
   return (
     <span {...{ [TIER_PRICE_SLOT.REGION]: "" }} suppressHydrationWarning>
-      {region === undefined ? "" : regionName(locale, region.country)}
+      {region === undefined ? "" : regionName({ country: region.country, locale })}
     </span>
   )
 }
@@ -152,7 +152,7 @@ const TierFeatures = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element =>
             {t(`status.${status}`)}
           </p>
           <ul aria-labelledby={`${id}-${status}`} className="mt-3 space-y-3">
-            {tierFeaturesWith(tier, status).map((feature) => (
+            {tierFeaturesWith({ status, tier }).map((feature) => (
               <TierFeature key={feature.id} status={status}>
                 {t.rich(`tiers.${tier}.features.${feature.id}`, FEATURE_TAGS)}
               </TierFeature>
@@ -323,7 +323,7 @@ export const TierStructuredData = (): JSX.Element => {
       "@type": "Product",
       brand: { "@type": "Brand", name: APP_NAME },
       description: t(`tiers.${tier}.tagline`, CLI_GENERATION_VALUES),
-      image: absoluteUrl(APP_URL, SOCIAL_IMAGE.SITE_PATH),
+      image: absoluteUrl({ baseUrl: APP_URL, path: SOCIAL_IMAGE.SITE_PATH }),
       name: `${APP_NAME} ${tierName}`,
       offers: {
         "@type": "Offer",
@@ -342,7 +342,7 @@ export const TierStructuredData = (): JSX.Element => {
     "@id": `${home}#application`,
     "@type": "SoftwareApplication",
     applicationCategory: SCHEMA_APPLICATION_CATEGORY.DEVELOPER,
-    image: absoluteUrl(APP_URL, SOCIAL_IMAGE.SITE_PATH),
+    image: absoluteUrl({ baseUrl: APP_URL, path: SOCIAL_IMAGE.SITE_PATH }),
     name: APP_NAME,
     offers: LICENSE_TIERS.map((tier) => {
       const amounts = prices?.tiers[tier]

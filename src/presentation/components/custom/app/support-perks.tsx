@@ -59,7 +59,7 @@ export const SupportPerks = (): JSX.Element | undefined => {
                 </div>
                 <AnchorButton
                   className="mt-auto h-auto min-h-7 text-balance whitespace-normal"
-                  href={mailtoUrl(CONTACT_EMAIL, subject)}
+                  href={mailtoUrl({ address: CONTACT_EMAIL, subject })}
                   size="sm"
                   variant="outline"
                 >

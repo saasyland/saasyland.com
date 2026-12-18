@@ -7,7 +7,8 @@ const USE = 'import { useTranslations } from "use-intl/react"'
 const CREATE = 'import { createTranslator } from "use-intl"'
 const PLACEHOLDER = "$"
 
-const usageOf = (sources: Readonly<Record<string, string>>) => analyzeTranslations(Object.keys(sources), (file) => sources[file] ?? "")
+const usageOf = (sources: Readonly<Record<string, string>>) =>
+  analyzeTranslations({ files: Object.keys(sources), read: (file) => sources[file] ?? "" })
 
 const partsOf = (sources: Readonly<Record<string, string>>): (readonly string[])[] => usageOf(sources).reads.map(({ parts }) => parts)
 

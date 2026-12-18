@@ -164,7 +164,7 @@ const LessonPage = (): JSX.Element => {
 
   const { lesson, next, previous } = data
   const playable = isPlayable(lesson)
-  const number = lessonNumber(courseLessons(data), lesson.slug)
+  const number = lessonNumber({ lessons: courseLessons(data), slug: lesson.slug })
 
   return (
     <section className="relative">

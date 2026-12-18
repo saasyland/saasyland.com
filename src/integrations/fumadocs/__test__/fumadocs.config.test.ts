@@ -27,7 +27,7 @@ const compile = async (directory: string) => {
   return processor.run(processor.parse(GUIDE), { path: join(process.cwd(), directory, "guide.en-US.mdx"), value: GUIDE })
 }
 
-const step = (title: string, id: string, number: number) => ({
+const step = ({ id, number, title }: { readonly id: string; readonly number: number; readonly title: string }) => ({
   attributes: [{ name: "className", value: "fd-step" }],
   children: [
     { children: [{ value: title }], data: { hProperties: { "data-fd-step": number, id } }, type: "heading" },
@@ -67,7 +67,10 @@ describe("MDX options", () => {
         { type: "mdxjsEsm" },
         {
           attributes: [{ name: "className", value: "fd-steps" }],
-          children: [step("Clone the repository", "clone-the-repository", 1), step("Install", "install", 2)],
+          children: [
+            step({ id: "clone-the-repository", number: 1, title: "Clone the repository" }),
+            step({ id: "install", number: 2, title: "Install" }),
+          ],
         },
       ],
     })

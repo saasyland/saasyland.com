@@ -31,7 +31,7 @@ const PASSED = 0
 const FAILED = 1
 const ISSUE_NUMBER = 42
 
-const skill = (computedHash: string, commit?: string): LockedSkill => ({
+const skill = ({ commit, computedHash }: { readonly commit?: string; readonly computedHash: string }): LockedSkill => ({
   ...(commit === undefined ? {} : { commit }),
   computedHash,
   skillPath: "skills/resend/SKILL.md",
@@ -48,16 +48,23 @@ const EVERYTHING: Updates = { actions: [ACTION_CHANGE], packages: [RANGE, PINNED
 
 describe("changedSkills", () => {
   it("names each skill whose files changed upstream, with the commits it moves between", () => {
-    const before = { [GONE]: skill("g1", "1111111"), [KEPT]: skill("k1", "2222222"), [RESEND]: skill("r1", "063246e39987") }
-    const after = { [KEPT]: skill("k1", "3333333"), [RESEND]: skill("r2", "abcdef1234567") }
+    const before = {
+      [GONE]: skill({ commit: "1111111", computedHash: "g1" }),
+      [KEPT]: skill({ commit: "2222222", computedHash: "k1" }),
+      [RESEND]: skill({ commit: "063246e39987", computedHash: "r1" }),
+    }
+    const after = {
+      [KEPT]: skill({ commit: "3333333", computedHash: "k1" }),
+      [RESEND]: skill({ commit: "abcdef1234567", computedHash: "r2" }),
+    }
 
-    expect(changedSkills(before, after)).toStrictEqual([SKILL_CHANGE])
+    expect(changedSkills({ after, before })).toStrictEqual([SKILL_CHANGE])
   })
 
   it("marks a commit the lock does not record as unknown", () => {
-    expect(changedSkills({ [RESEND]: skill("r1") }, { [RESEND]: skill("r2") })).toStrictEqual([
-      { from: "unknown", name: RESEND, source: RESEND_SOURCE, to: "unknown" },
-    ])
+    expect(
+      changedSkills({ after: { [RESEND]: skill({ computedHash: "r2" }) }, before: { [RESEND]: skill({ computedHash: "r1" }) } }),
+    ).toStrictEqual([{ from: "unknown", name: RESEND, source: RESEND_SOURCE, to: "unknown" }])
   })
 })
 
@@ -80,7 +87,7 @@ describe("issueBody", () => {
   })
 })
 
-const fakeGh = (open: readonly { number: number; title: string }[], status = PASSED) => {
+const fakeGh = ({ open, status = PASSED }: { readonly open: readonly { number: number; title: string }[]; readonly status?: number }) => {
   const gh = vi.fn<Gh>((args) => ({ status, stdout: args[1] === "list" ? JSON.stringify(open) : "" }))
 
   return gh
@@ -93,42 +100,42 @@ const OPEN = [
 
 describe("syncIssue", () => {
   it("opens the issue when there are updates and none is open", () => {
-    const gh = fakeGh([])
+    const gh = fakeGh({ open: [] })
 
-    expect(syncIssue(gh, EVERYTHING)).toBe(ISSUE_ACTION.CREATED)
+    expect(syncIssue({ gh, updates: EVERYTHING })).toBe(ISSUE_ACTION.CREATED)
     expect(gh).toHaveBeenLastCalledWith(["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", issueBody(EVERYTHING)])
   })
 
   it("opens the issue when only a GitHub Action has a newer release", () => {
-    const gh = fakeGh([])
+    const gh = fakeGh({ open: [] })
     const actionsOnly: Updates = { ...NOTHING, actions: [ACTION_CHANGE] }
 
-    expect(syncIssue(gh, actionsOnly)).toBe(ISSUE_ACTION.CREATED)
+    expect(syncIssue({ gh, updates: actionsOnly })).toBe(ISSUE_ACTION.CREATED)
   })
 
   it("rewrites the open issue with the current updates", () => {
-    const gh = fakeGh(OPEN)
+    const gh = fakeGh({ open: OPEN })
 
-    expect(syncIssue(gh, EVERYTHING)).toBe(ISSUE_ACTION.UPDATED)
+    expect(syncIssue({ gh, updates: EVERYTHING })).toBe(ISSUE_ACTION.UPDATED)
     expect(gh).toHaveBeenLastCalledWith(["issue", "edit", String(ISSUE_NUMBER), "--body", issueBody(EVERYTHING)])
   })
 
   it("closes the open issue once everything is up to date", () => {
-    const gh = fakeGh(OPEN)
+    const gh = fakeGh({ open: OPEN })
 
-    expect(syncIssue(gh, NOTHING)).toBe(ISSUE_ACTION.CLOSED)
+    expect(syncIssue({ gh, updates: NOTHING })).toBe(ISSUE_ACTION.CLOSED)
     expect(gh).toHaveBeenLastCalledWith(["issue", "close", String(ISSUE_NUMBER), "--comment", UP_TO_DATE_COMMENT])
   })
 
   it("does nothing when everything is up to date and no issue is open", () => {
-    const gh = fakeGh([])
+    const gh = fakeGh({ open: [] })
 
-    expect(syncIssue(gh, NOTHING)).toBe(ISSUE_ACTION.NONE)
+    expect(syncIssue({ gh, updates: NOTHING })).toBe(ISSUE_ACTION.NONE)
     expect(gh).toHaveBeenCalledOnce()
   })
 
   it("fails when gh fails", () => {
-    expect(() => syncIssue(fakeGh([], FAILED), NOTHING)).toThrow("gh issue list")
+    expect(() => syncIssue({ gh: fakeGh({ open: [], status: FAILED }), updates: NOTHING })).toThrow("gh issue list")
   })
 })
 
@@ -137,7 +144,7 @@ const repository = (): string =>
     dependencies: { [RESEND]: "^6.39.0" },
     files: { ".github/workflows/ci.yml": `steps:\n  - uses: ${CHECKOUT}@${"a".repeat(40)} # v7.0.0\n` },
     resolved: { [RESEND]: `${RESEND}@6.39.0` },
-    skills: { [RESEND]: skill("r1", "063246e") },
+    skills: { [RESEND]: skill({ commit: "063246e", computedHash: "r1" }) },
   })
 
 const latestOf = (): Promise<string> => Promise.resolve("6.40.0")
@@ -148,7 +155,10 @@ describe("findUpdates", () => {
   it("lists the outdated packages, the skills the update changed and the GitHub Actions with a newer release", async () => {
     const root = repository()
     const updateSkills = (): number => {
-      writeFileSync(join(root, SKILLS_LOCK), JSON.stringify({ skills: { [RESEND]: skill("r2", "abcdef1") }, version: 2 }))
+      writeFileSync(
+        join(root, SKILLS_LOCK),
+        JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
+      )
 
       return PASSED
     }
@@ -170,7 +180,7 @@ describe("findUpdates", () => {
 describe("writeUpdates and readUpdates", () => {
   it("hand the updates from the step that finds them to the step that writes the issue", () => {
     const path = join(createContentDirectory({}), "updates.json")
-    writeUpdates(path, EVERYTHING)
+    writeUpdates({ path, updates: EVERYTHING })
 
     expect(readUpdates(path)).toStrictEqual(EVERYTHING)
   })

@@ -12,7 +12,15 @@ import type { PageHead } from "~/src/lib/page-head"
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const page = (locale: SupportedLocale, pathname: string, head: Partial<PageHead> = {}): PageHead => {
+const page = ({
+  head = {},
+  locale,
+  pathname,
+}: {
+  readonly head?: Partial<PageHead>
+  readonly locale: SupportedLocale
+  readonly pathname: string
+}): PageHead => {
   const canonical = `${APP_URL}${localizePathname({ locale, pathname })}`
 
   return {
@@ -27,24 +35,34 @@ const page = (locale: SupportedLocale, pathname: string, head: Partial<PageHead>
   }
 }
 
-const blogIndexes = I18N.SUPPORTED_LOCALES.map((locale) => page(locale, ROUTES.BLOG.INDEX, { description: "Notes", title: "Blog" }))
+const blogIndexes = I18N.SUPPORTED_LOCALES.map((locale) =>
+  page({ head: { description: "Notes", title: "Blog" }, locale, pathname: ROUTES.BLOG.INDEX }),
+)
 
-const feedFor = (pages: readonly PageHead[], locale: SupportedLocale): string =>
+const feedFor = ({ locale, pages }: { readonly locale: SupportedLocale; readonly pages: readonly PageHead[] }): string =>
   buildBlogFeeds(pages).find(({ path }) => path === blogFeedPath(locale))?.xml ?? ""
 
-const OLDER = page("en-US", `${ROUTES.BLOG.INDEX}/older`, {
-  author: "Ada",
-  description: "An older post",
-  published: "2026-08-15T00:00:00.000Z",
-  tags: ["Testing", "Tooling"],
-  title: "Older & wiser",
+const OLDER = page({
+  head: {
+    author: "Ada",
+    description: "An older post",
+    published: "2026-08-15T00:00:00.000Z",
+    tags: ["Testing", "Tooling"],
+    title: "Older & wiser",
+  },
+  locale: "en-US",
+  pathname: `${ROUTES.BLOG.INDEX}/older`,
 })
 
-const NEWER = page("en-US", `${ROUTES.BLOG.INDEX}/newer`, {
-  description: "A newer post",
-  modified: "2026-11-18T00:00:00.000Z",
-  published: "2026-11-17T00:00:00.000Z",
-  title: "Newer",
+const NEWER = page({
+  head: {
+    description: "A newer post",
+    modified: "2026-11-18T00:00:00.000Z",
+    published: "2026-11-17T00:00:00.000Z",
+    title: "Newer",
+  },
+  locale: "en-US",
+  pathname: `${ROUTES.BLOG.INDEX}/newer`,
 })
 
 describe("blog feeds", () => {
@@ -56,7 +74,7 @@ describe("blog feeds", () => {
   })
 
   it("describes the channel with the blog index of its locale and links to itself", () => {
-    const xml = feedFor(blogIndexes, "pl-PL")
+    const xml = feedFor({ locale: "pl-PL", pages: blogIndexes })
 
     expect(xml).toContain(`<title>Blog – ${APP_NAME}</title>`)
     expect(xml).toContain(`<link>${APP_URL}/pl-PL${ROUTES.BLOG.INDEX}</link>`)
@@ -68,10 +86,15 @@ describe("blog feeds", () => {
   })
 
   it("lists the posts of its locale newest first with their publication dates, authors and tags", () => {
-    const xml = feedFor(
-      [...blogIndexes, OLDER, NEWER, page("de-DE", `${ROUTES.BLOG.INDEX}/fremd`, { published: "2026-11-19T00:00:00.000Z" })],
-      "en-US",
-    )
+    const xml = feedFor({
+      locale: "en-US",
+      pages: [
+        ...blogIndexes,
+        OLDER,
+        NEWER,
+        page({ head: { published: "2026-11-19T00:00:00.000Z" }, locale: "de-DE", pathname: `${ROUTES.BLOG.INDEX}/fremd` }),
+      ],
+    })
 
     expect(xml.indexOf("<title>Newer</title>")).toBeLessThan(xml.indexOf("<title>Older &amp; wiser</title>"))
     expect(xml).not.toContain("fremd")
@@ -86,26 +109,34 @@ describe("blog feeds", () => {
   })
 
   it("leaves the later pages of the blog's archive out of the feed", () => {
-    const xml = feedFor([...blogIndexes, page("en-US", blogArchivePath(2), { title: "Blog, page 2" })], "en-US")
+    const xml = feedFor({
+      locale: "en-US",
+      pages: [...blogIndexes, page({ head: { title: "Blog, page 2" }, locale: "en-US", pathname: blogArchivePath(2) })],
+    })
 
     expect(xml).not.toContain("<item>")
   })
 
   it("leaves pages outside the blog out of the feed", () => {
-    const xml = feedFor([...blogIndexes, page("en-US", ROUTES.DOCS.INDEX, { published: "2026-11-17T00:00:00.000Z" })], "en-US")
+    const xml = feedFor({
+      locale: "en-US",
+      pages: [...blogIndexes, page({ head: { published: "2026-11-17T00:00:00.000Z" }, locale: "en-US", pathname: ROUTES.DOCS.INDEX })],
+    })
 
     expect(xml).not.toContain("<item>")
   })
 
   it("writes an empty description for a channel or post without one", () => {
     const indexes = blogIndexes.map((index) => ({ ...index, description: undefined }))
-    const xml = feedFor([...indexes, { ...OLDER, description: undefined }], "en-US")
+    const xml = feedFor({ locale: "en-US", pages: [...indexes, { ...OLDER, description: undefined }] })
 
     expect(xml.match(/<description><\/description>/gu)).toHaveLength(2)
   })
 
   it("refuses a post it cannot date", () => {
-    expect(() => buildBlogFeeds([...blogIndexes, page("en-US", `${ROUTES.BLOG.INDEX}/undated`)])).toThrow(/article:published_time/u)
+    expect(() => buildBlogFeeds([...blogIndexes, page({ locale: "en-US", pathname: `${ROUTES.BLOG.INDEX}/undated` })])).toThrow(
+      /article:published_time/u,
+    )
   })
 
   it("refuses a locale without a blog index", () => {

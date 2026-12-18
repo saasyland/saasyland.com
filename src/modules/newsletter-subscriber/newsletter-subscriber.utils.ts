@@ -18,13 +18,21 @@ interface NewsletterTokenUrlOptions {
   readonly token: string
 }
 
-const newsletterTokenUrl = (pathname: string, { locale, origin, token }: NewsletterTokenUrlOptions): string => {
+const newsletterTokenUrl = ({
+  newsletterTokenUrlOptions: { locale, origin, token },
+  pathname,
+}: {
+  readonly newsletterTokenUrlOptions: NewsletterTokenUrlOptions
+  readonly pathname: string
+}): string => {
   const url = new URL(localizePathname({ locale, pathname }), origin)
   url.searchParams.set("token", token)
 
   return url.toString()
 }
 
-export const confirmationUrl = (options: NewsletterTokenUrlOptions): string => newsletterTokenUrl(ROUTES.NEWSLETTER.CONFIRM, options)
+export const confirmationUrl = (options: NewsletterTokenUrlOptions): string =>
+  newsletterTokenUrl({ newsletterTokenUrlOptions: options, pathname: ROUTES.NEWSLETTER.CONFIRM })
 
-export const unsubscribeUrl = (options: NewsletterTokenUrlOptions): string => newsletterTokenUrl(ROUTES.NEWSLETTER.UNSUBSCRIBE, options)
+export const unsubscribeUrl = (options: NewsletterTokenUrlOptions): string =>
+  newsletterTokenUrl({ newsletterTokenUrlOptions: options, pathname: ROUTES.NEWSLETTER.UNSUBSCRIBE })

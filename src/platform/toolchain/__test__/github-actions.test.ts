@@ -65,7 +65,7 @@ const latestOf = vi.fn<LatestRelease>((name) => {
 
 describe("referencesIn", () => {
   it("reads each other repository's action with its ref and tag, and skips local actions", () => {
-    expect(referencesIn(WORKFLOW, workflow(`${CHECKOUT}@${OLD_COMMIT} # v7.0.0`))).toStrictEqual([
+    expect(referencesIn({ file: WORKFLOW, source: workflow(`${CHECKOUT}@${OLD_COMMIT} # v7.0.0`) })).toStrictEqual([
       { action: CHECKOUT, file: WORKFLOW, ref: OLD_COMMIT, repository: CHECKOUT, tag: "v7.0.0" },
       { action: `${CHECKOUT}/subpath`, file: WORKFLOW, ref: "v7", repository: CHECKOUT },
     ])
@@ -90,22 +90,26 @@ describe("releaseFromTags", () => {
   ].join("\n")
 
   it("takes the newest stable release and the commit an annotated tag points to", () => {
-    expect(releaseFromTags(CHECKOUT, tags)).toStrictEqual(CHECKOUT_RELEASE)
+    expect(releaseFromTags({ output: tags, repository: CHECKOUT })).toStrictEqual(CHECKOUT_RELEASE)
   })
 
   it("fails for a repository without a release tag", () => {
-    expect(() => releaseFromTags(CHECKOUT, `${MAJOR_COMMIT}\trefs/tags/v7\n`)).toThrow(`${CHECKOUT} has no release tag`)
+    expect(() => releaseFromTags({ output: `${MAJOR_COMMIT}\trefs/tags/v7\n`, repository: CHECKOUT })).toThrow(
+      `${CHECKOUT} has no release tag`,
+    )
   })
 })
 
 const GIT_ISOLATION = { GIT_CONFIG_GLOBAL: "/dev/null", GIT_CONFIG_NOSYSTEM: "1" } as const
 
-const git = (cwd: string, args: readonly string[]): void => {
-  const { status } = runCommand(
-    systemExecutable(SYSTEM_EXECUTABLE.GIT),
-    ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args],
-    { capture: true, cwd, env: { ...process.env, ...GIT_ISOLATION } },
-  )
+const git = ({ args, cwd }: { readonly args: readonly string[]; readonly cwd: string }): void => {
+  const { status } = runCommand({
+    args: ["-c", "user.name=Test", "-c", "user.email=test@example.com", "-c", "commit.gpgsign=false", "-c", "tag.gpgsign=false", ...args],
+    capture: true,
+    command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+    cwd,
+    env: { ...process.env, ...GIT_ISOLATION },
+  })
 
   expect(status).toBe(0)
 }
@@ -114,12 +118,12 @@ describe("latestRelease", () => {
   it("asks git for the tags of the action's GitHub repository and takes its newest release", () => {
     const root = createContentDirectory({ "owner/action.git/README.md": "action\n" })
     const action = join(root, "owner/action.git")
-    git(action, ["init", "--quiet"])
-    git(action, ["add", "README.md"])
-    git(action, ["commit", "--quiet", "-m", "first"])
-    git(action, ["tag", "v1.0.0"])
-    git(action, ["commit", "--quiet", "--allow-empty", "-m", "second"])
-    git(action, ["tag", "-a", "v1.1.0", "-m", "v1.1.0"])
+    git({ args: ["init", "--quiet"], cwd: action })
+    git({ args: ["add", "README.md"], cwd: action })
+    git({ args: ["commit", "--quiet", "-m", "first"], cwd: action })
+    git({ args: ["tag", "v1.0.0"], cwd: action })
+    git({ args: ["commit", "--quiet", "--allow-empty", "-m", "second"], cwd: action })
+    git({ args: ["tag", "-a", "v1.1.0", "-m", "v1.1.0"], cwd: action })
     vi.stubEnv("GIT_CONFIG_GLOBAL", GIT_ISOLATION.GIT_CONFIG_GLOBAL)
     vi.stubEnv("GIT_CONFIG_NOSYSTEM", GIT_ISOLATION.GIT_CONFIG_NOSYSTEM)
     vi.stubEnv("GIT_CONFIG_COUNT", "1")
@@ -128,7 +132,12 @@ describe("latestRelease", () => {
     onTestFinished(() => {
       vi.unstubAllEnvs()
     })
-    const head = runCommand(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["rev-parse", "HEAD"], { capture: true, cwd: action })
+    const head = runCommand({
+      args: ["rev-parse", "HEAD"],
+      capture: true,
+      command: systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+      cwd: action,
+    })
 
     expect(latestRelease("owner/action")).toStrictEqual({ commit: head.stdout.trim(), version: "v1.1.0" })
     expect(() => latestRelease("owner/missing")).toThrow("git ls-remote --tags failed for owner/missing")
@@ -137,7 +146,7 @@ describe("latestRelease", () => {
 
 describe("pinActions", () => {
   it("rewrites the commit and the tag of every action it has a release for", () => {
-    expect(pinActions(`  - uses: ${CHECKOUT}@v7\n  - uses: other/action@v1\n`, RELEASES)).toBe(
+    expect(pinActions({ releases: RELEASES, source: `  - uses: ${CHECKOUT}@v7\n  - uses: other/action@v1\n` })).toBe(
       `  - uses: ${CHECKOUT}@${NEW_COMMIT} # v7.0.1\n  - uses: other/action@v1\n`,
     )
   })
@@ -145,13 +154,13 @@ describe("pinActions", () => {
 
 describe("outdatedActions", () => {
   it("names each repository whose pin is not its latest release, once", () => {
-    expect(outdatedActions(repository(`${CHECKOUT}@${OLD_COMMIT} # v7.0.0`), latestOf)).toStrictEqual([
+    expect(outdatedActions({ latestOf, root: repository(`${CHECKOUT}@${OLD_COMMIT} # v7.0.0`) })).toStrictEqual([
       { from: "v7.0.0", name: CHECKOUT, to: "v7.0.1" },
     ])
   })
 
   it("names a pin without a tag by its ref", () => {
-    expect(outdatedActions(repository(`${CHECKOUT}@${NEW_COMMIT} # v7.0.1`), latestOf)).toStrictEqual([
+    expect(outdatedActions({ latestOf, root: repository(`${CHECKOUT}@${NEW_COMMIT} # v7.0.1`) })).toStrictEqual([
       { from: "v7", name: CHECKOUT, to: "v7.0.1" },
     ])
   })
@@ -161,11 +170,11 @@ describe("updateActions", () => {
   it("pins every action to its latest release and leaves the files already current untouched", () => {
     const root = repository(`${CHECKOUT}@v7`)
 
-    expect(updateActions(root, latestOf)).toStrictEqual([{ from: "v7", name: CHECKOUT, to: "v7.0.1" }])
+    expect(updateActions({ latestOf, root })).toStrictEqual([{ from: "v7", name: CHECKOUT, to: "v7.0.1" }])
     expect(readFileSync(join(root, WORKFLOW), "utf8")).toBe(
       workflow(`${CHECKOUT}@${NEW_COMMIT} # v7.0.1`).replace(`${CHECKOUT}/subpath@v7`, `${CHECKOUT}/subpath@${NEW_COMMIT} # v7.0.1`),
     )
     expect(readFileSync(join(root, SETUP_ACTION), "utf8")).toBe(SETUP)
-    expect(outdatedActions(root, latestOf)).toStrictEqual([])
+    expect(outdatedActions({ latestOf, root })).toStrictEqual([])
   })
 })

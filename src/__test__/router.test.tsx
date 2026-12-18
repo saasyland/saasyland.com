@@ -59,7 +59,13 @@ const NONCE = "0123456789abcdef0123456789abcdef"
 const rootOptions: Pick<RootRouteOptions, "component" | "shellComponent"> = RootRoute.options
 const RootShell = rootOptions.shellComponent
 
-const runWithRequestContext = <Result,>(contextAfterGlobalMiddlewares: object, run: () => Result): Result => {
+const runWithRequestContext = <Result,>({
+  contextAfterGlobalMiddlewares,
+  run,
+}: {
+  readonly contextAfterGlobalMiddlewares: object
+  readonly run: () => Result
+}): Result => {
   vi.mocked(getGlobalStartContext).mockImplementationOnce(readStartContext)
 
   return runWithStartContext(
@@ -69,12 +75,14 @@ const runWithRequestContext = <Result,>(contextAfterGlobalMiddlewares: object, r
 }
 
 it("gives the router the nonce of the request it renders, so its scripts match the page's policy", () => {
-  expect(runWithRequestContext({ nonce: NONCE }, getRouter).options.ssr).toStrictEqual({ nonce: NONCE })
+  expect(runWithRequestContext({ contextAfterGlobalMiddlewares: { nonce: NONCE }, run: getRouter }).options.ssr).toStrictEqual({
+    nonce: NONCE,
+  })
 })
 
 it("writes only the request's nonce into the page, whatever else a global middleware adds to the request context", async () => {
   const leak = { "data-request-context": "leaked" }
-  const router = runWithRequestContext({ attrs: leak, nonce: NONCE, scriptProps: leak }, getRouter)
+  const router = runWithRequestContext({ contextAfterGlobalMiddlewares: { attrs: leak, nonce: NONCE, scriptProps: leak }, run: getRouter })
   const { queryClient } = router.options.context
   router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: ["/"] }) })
   await router.load()

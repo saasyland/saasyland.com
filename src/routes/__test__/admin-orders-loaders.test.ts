@@ -35,16 +35,16 @@ afterEach(() => vi.restoreAllMocks())
 describe("admin order route loaders", () => {
   it("loads the orders and the products, discounts and countries to filter them by at /admin/orders", async () => {
     vi.spyOn(orderFiltersQuery, "queryFn")
-    const router = await loadAsAdmin("/admin/orders")
+    const router = await loadAsAdmin({ path: "/admin/orders" })
 
     expectLocalizedAdminPage(router)
     expectPrefetchedPage({ data: EMPTY_PAGE, queryKey: getOrdersPageQuery().queryKey, router })
-    expectPrefetched(router, orderFiltersQuery, { countries: [], discounts: [], products: [] })
+    expectPrefetched({ data: { countries: [], discounts: [], products: [] }, query: orderFiltersQuery, router })
   })
 
   it("loads an order with the page title of its product, and streams Polar's part, which falls back when Polar does not know it", async () => {
     await db.insert(order).values(ORDER)
-    const router = await loadAsAdmin(`/admin/orders/${ORDER.id}`)
+    const router = await loadAsAdmin({ path: `/admin/orders/${ORDER.id}` })
     const match = router.state.matches.at(-1)
 
     expect(match?.status).toBe("success")
@@ -61,20 +61,20 @@ describe("admin order route loaders", () => {
   })
 
   it("answers not found for an order the copy does not have", async () => {
-    const router = await loadAsAdmin("/admin/orders/ord_missing")
+    const router = await loadAsAdmin({ path: "/admin/orders/ord_missing" })
 
     expect(router.state.matches.at(-1)?.status).toBe("notFound")
   })
 
   it("loads the customers tab of user management", async () => {
-    const router = await loadAsAdmin("/admin/users/customers")
+    const router = await loadAsAdmin({ path: "/admin/users/customers" })
 
     expectLocalizedAdminPage(router)
     expectPrefetchedPage({ data: EMPTY_PAGE, queryKey: getCustomersPageQuery().queryKey, router })
   })
 
   it("loads the orders of a profile with the profile", async () => {
-    const router = await loadAsAdmin("/admin/users/ord-buyer")
+    const router = await loadAsAdmin({ path: "/admin/users/ord-buyer" })
     const { queryClient } = router.options.context
 
     expect(queryClient.getQueryData(userOrdersQuery({ userId: "ord-buyer" }).queryKey)).toStrictEqual({ orders: [], revenue: [] })
@@ -83,7 +83,7 @@ describe("admin order route loaders", () => {
   it.each([ROUTES.ADMIN.ORDERS, `${ROUTES.ADMIN.ORDERS}/ord_missing`, ROUTES.ADMIN.USERS.CUSTOMERS])(
     "stops an editor at %s before the page or its data loads",
     async (path) => {
-      const router = await loadAsAdmin(path, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+      const router = await loadAsAdmin({ path, session: createAuthSessionFixture({ role: ROLE_CODES.EDITOR }) })
 
       expect(router.state.matches).toStrictEqual([])
       expect(router.options.context.queryClient.getQueryState(getOrdersPageQuery().queryKey)).toBeUndefined()

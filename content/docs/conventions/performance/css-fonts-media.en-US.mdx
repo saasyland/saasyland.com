@@ -9,7 +9,13 @@ metaTitle: "Performance: CSS, fonts and media"
 No page needs JavaScript for its first paint: public pages are prerendered, and the Worker streams the HTML of the pages it renders for each request. TanStack Start emits a `modulepreload` hint for every chunk a page may need, more than a hundred on the landing page and 200 on `/courses`, and under a simulated mobile network they compete with the stylesheet and fonts. The root route renders its head with `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) instead of TanStack Router's `HeadContent`: it reads the same tags with `useTags` and passes them through `stripDependencyPreloads`, which drops every hint but the one for the page's own entry script, the module script that TanStack Start's manifest names, and gives that one `fetchpriority="low"`:
 
 ```ts title="src/lib/module-preloads.ts"
-export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+export const stripDependencyPreloads = ({
+  manifest,
+  tags,
+}: {
+  readonly manifest: Manifest | undefined
+  readonly tags: readonly RouterManagedTag[]
+}): RouterManagedTag[] => {
   const entryScripts = entryScriptsOf(manifest)
 
   return tags.flatMap((tag) => {

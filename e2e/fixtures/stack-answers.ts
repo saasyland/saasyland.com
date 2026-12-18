@@ -13,10 +13,10 @@ interface Wanted {
 
 const DEFAULTS: Readonly<Record<string, unknown>> = STACK_DEFAULTS
 
-const defaultFirst = <Option extends { readonly id: string }>(choiceId: string, options: readonly Option[]): Option[] =>
+const defaultFirst = <Option extends { readonly id: string }>({ choiceId, options }: { readonly choiceId: string; readonly options: readonly Option[] }): Option[] =>
   options.toSorted((first, second) => Number(second.id === DEFAULTS[choiceId]) - Number(first.id === DEFAULTS[choiceId]))
 
-function* completions(selection: Selection, index: number, wanted: Wanted): Generator<Answers> {
+function* completions({ index, selection, wanted }: { readonly index: number; readonly selection: Selection; readonly wanted: Wanted }): Generator<Answers> {
   const choice = STACK_CHOICES[index]
 
   if (choice === undefined) {
@@ -32,19 +32,19 @@ function* completions(selection: Selection, index: number, wanted: Wanted): Gene
   const legal = choice.options.filter((option) => isOptionLegal(option, selection))
 
   if (legal.length === 0) {
-    yield* completions(selection, index + 1, wanted)
+    yield* completions({ selection, index: index + 1, wanted })
     return
   }
 
-  const candidates = choice.id === wanted.choice ? legal.filter(({ id }) => id === wanted.option) : defaultFirst(choice.id, legal)
+  const candidates = choice.id === wanted.choice ? legal.filter(({ id }) => id === wanted.option) : defaultFirst({ choiceId: choice.id, options: legal })
 
   for (const option of candidates) {
-    yield* completions({ ...selection, [choice.id]: option.id }, index + 1, wanted)
+    yield* completions({ selection: { ...selection, [choice.id]: option.id }, index: index + 1, wanted })
   }
 }
 
 const answersWith = (wanted: Wanted): Answers => {
-  const [answers] = completions({}, 0, wanted)
+  const [answers] = completions({ selection: {}, index: 0, wanted })
 
   if (answers === undefined) {
     throw new Error(`No legal answers choose ${JSON.stringify(wanted)}`)

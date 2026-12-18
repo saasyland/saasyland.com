@@ -58,7 +58,9 @@ describe("set-newsletter-subscription", () => {
     expect.hasAssertions()
     signedIn()
 
-    await expect(executeMutation(setNewsletterSubscriptionMutation, { isSubscribed: true, locale: "en-US" })).resolves.toMatchObject({
+    await expect(
+      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: true, locale: "en-US" } }),
+    ).resolves.toMatchObject({
       isSubscribed: true,
     })
 
@@ -70,7 +72,9 @@ describe("set-newsletter-subscription", () => {
     expect.hasAssertions()
     signedIn()
 
-    await expect(executeMutation(setNewsletterSubscriptionMutation, { isSubscribed: false, locale: "en-US" })).resolves.toMatchObject({
+    await expect(
+      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: false, locale: "en-US" } }),
+    ).resolves.toMatchObject({
       isSubscribed: false,
     })
 
@@ -83,9 +87,9 @@ describe("set-newsletter-subscription", () => {
     expect.hasAssertions()
     signedIn({ emailVerified: false })
 
-    await expect(executeMutation(setNewsletterSubscriptionMutation, { isSubscribed: true, locale: "en-US" })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
-    )
+    await expect(
+      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: true, locale: "en-US" } }),
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
 
     expect(dbMocks.insertMock).not.toHaveBeenCalled()
     expect(dbMocks.updateMock).not.toHaveBeenCalled()
@@ -95,7 +99,9 @@ describe("set-newsletter-subscription", () => {
     expect.hasAssertions()
     signedIn({ emailVerified: false })
 
-    await expect(executeMutation(setNewsletterSubscriptionMutation, { isSubscribed: false, locale: "en-US" })).resolves.toMatchObject({
+    await expect(
+      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: false, locale: "en-US" } }),
+    ).resolves.toMatchObject({
       isSubscribed: false,
     })
 
@@ -108,8 +114,8 @@ describe("set-newsletter-subscription", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(JSON_NULL)
 
-    await expect(executeMutation(setNewsletterSubscriptionMutation, { isSubscribed: true, locale: "en-US" })).rejects.toThrow(
-      ERROR_CODES.UNAUTHORIZED,
-    )
+    await expect(
+      executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: true, locale: "en-US" } }),
+    ).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

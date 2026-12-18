@@ -2,7 +2,15 @@ import type { WEB_STORAGE } from "~/src/modules/_core/constants/web-storage"
 
 type WebStorage = (typeof WEB_STORAGE)[keyof typeof WEB_STORAGE]
 
-export const withWebStorage = <Result>(storage: WebStorage, read: (area: Storage) => Result, unavailable: Result): Result => {
+export const withWebStorage = <Result>({
+  read,
+  storage,
+  unavailable,
+}: {
+  readonly read: (area: Storage) => Result
+  readonly storage: WebStorage
+  readonly unavailable: Result
+}): Result => {
   try {
     return read(globalThis[storage])
   } catch {

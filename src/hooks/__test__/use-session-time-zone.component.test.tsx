@@ -61,14 +61,16 @@ const DateProbe = () => {
 const renderDates = async (queryClient: QueryClient) => {
   await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
 
-  return renderWithRouter(
-    <Suspense fallback="pending">
-      <TranslationsProvider>
-        <DateProbe />
-      </TranslationsProvider>
-    </Suspense>,
-    { queryClient },
-  )
+  return renderWithRouter({
+    queryClient,
+    ui: (
+      <Suspense fallback="pending">
+        <TranslationsProvider>
+          <DateProbe />
+        </TranslationsProvider>
+      </Suspense>
+    ),
+  })
 }
 
 beforeEach(() => {

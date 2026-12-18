@@ -13,7 +13,7 @@ const specifierSchema = zod.object({ specifier: zod.string() })
 
 const isFile = (path: string): boolean => statSync(path, { throwIfNoEntry: false })?.isFile() === true
 
-export const resolveImport = (file: string, specifier: string): string => {
+export const resolveImport = ({ file, specifier }: { readonly file: string; readonly specifier: string }): string => {
   const [path = specifier] = specifier.split(QUERY_SEPARATOR)
   const base = path.startsWith(ROOT_ALIAS) ? path.slice(ROOT_ALIAS.length) : posix.join(posix.dirname(file), path)
 
@@ -31,7 +31,7 @@ export const importSpecifiers = (file: string): string[] =>
 const localImports = (file: string): string[] =>
   importSpecifiers(file)
     .filter((specifier) => LOCAL_SPECIFIER.test(specifier))
-    .map((specifier) => resolveImport(file, specifier))
+    .map((specifier) => resolveImport({ file, specifier }))
 
 export const importClosure = (entries: readonly string[]): string[] => {
   const files = new Set(entries)

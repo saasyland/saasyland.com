@@ -31,7 +31,7 @@ export interface TimeSeries {
   readonly starts: readonly Date[]
 }
 
-const bucketStart = (bucket: TimeBucket, now: Date, offset: number): Date => {
+const bucketStart = ({ bucket, now, offset }: { readonly bucket: TimeBucket; readonly now: Date; readonly offset: number }): Date => {
   if (bucket === TIME_BUCKET.MONTH) {
     return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + offset))
   }
@@ -39,22 +39,33 @@ const bucketStart = (bucket: TimeBucket, now: Date, offset: number): Date => {
   return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + offset))
 }
 
-const shiftedSeries = (range: SeriesRange, now: Date, periodsBack: number): TimeSeries => {
+const shiftedSeries = ({
+  now,
+  periodsBack,
+  range,
+}: {
+  readonly now: Date
+  readonly periodsBack: number
+  readonly range: SeriesRange
+}): TimeSeries => {
   const { bucket, count } = TIME_RANGE_BUCKETS[range]
   const first = 1 - count * (periodsBack + 1)
 
   return {
     bucket,
-    since: bucketStart(bucket, now, first),
-    starts: Array.from({ length: count }, (_, index) => bucketStart(bucket, now, first + index)),
+    since: bucketStart({ bucket, now, offset: first }),
+    starts: Array.from({ length: count }, (_, index) => bucketStart({ bucket, now, offset: first + index })),
   }
 }
 
-export const timeSeries = (range: SeriesRange, now: Date): TimeSeries => shiftedSeries(range, now, 0)
+export const timeSeries = ({ now, range }: { readonly now: Date; readonly range: SeriesRange }): TimeSeries =>
+  shiftedSeries({ now, periodsBack: 0, range })
 
-export const previousTimeSeries = (range: SeriesRange, now: Date): TimeSeries => shiftedSeries(range, now, 1)
+export const previousTimeSeries = ({ now, range }: { readonly now: Date; readonly range: SeriesRange }): TimeSeries =>
+  shiftedSeries({ now, periodsBack: 1, range })
 
-export const bucketKey = (start: Date, bucket: TimeBucket): string => start.toISOString().slice(0, BUCKET_KEY_LENGTHS[bucket])
+export const bucketKey = ({ bucket, start }: { readonly bucket: TimeBucket; readonly start: Date }): string =>
+  start.toISOString().slice(0, BUCKET_KEY_LENGTHS[bucket])
 
-export const pointsOf = (series: TimeSeries, values: ReadonlyMap<string, number>): TimePoint[] =>
-  series.starts.map((start) => ({ start, value: values.get(bucketKey(start, series.bucket)) ?? 0 }))
+export const pointsOf = ({ series, values }: { readonly series: TimeSeries; readonly values: ReadonlyMap<string, number> }): TimePoint[] =>
+  series.starts.map((start) => ({ start, value: values.get(bucketKey({ bucket: series.bucket, start })) ?? 0 }))

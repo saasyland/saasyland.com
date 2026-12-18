@@ -19,7 +19,13 @@ const COLUMN_DRAG_TYPE = "application/x-data-grid-column"
 
 const header = (name: string): HTMLElement => screen.getByRole("columnheader", { hidden: true, name: new RegExp(`^${name}`, "u") })
 
-const openColumnMenu = async (user: ReturnType<typeof userEvent.setup>, name: string): Promise<HTMLElement> => {
+const openColumnMenu = async ({
+  name,
+  user,
+}: {
+  readonly name: string
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: `${name} column options` }))
 
   return screen.getByRole("menu")
@@ -27,7 +33,7 @@ const openColumnMenu = async (user: ReturnType<typeof userEvent.setup>, name: st
 
 const announced = (): string | null => document.querySelector("[aria-live=polite].sr-only")?.textContent ?? null
 
-const dataTransfer = () => {
+const dataTransfer = (): Pick<DataTransfer, "effectAllowed" | "getData" | "setData" | "types"> => {
   const store = new Map<string, string>()
 
   return {
@@ -49,7 +55,7 @@ afterEach(() => {
 describe("data grid layout", () => {
   it("shows and hides columns from the columns menu and keeps the choice", async () => {
     const user = userEvent.setup()
-    renderGrid({ id: "visible" })
+    renderGrid({ props: { id: "visible" } })
 
     await user.click(screen.getByRole("button", { name: toolbar.columns }))
     const menu = screen.getByRole("menu", { name: toolbar.columns })
@@ -76,7 +82,7 @@ describe("data grid layout", () => {
       id: "saved",
       layout: { columnOrder: ["age", "name"], columnVisibility: { joined: true, team: false }, density: "compact" },
     })
-    const { container } = renderGrid({ id: "saved" })
+    const { container } = renderGrid({ props: { id: "saved" } })
 
     expect(headerNames()).toStrictEqual(["Name", "Age", "Role", "Joined", "Profile"])
     expect(container.querySelector("[data-density]")).toHaveAttribute("data-density", "compact")
@@ -94,15 +100,15 @@ describe("data grid layout", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const menu = await openColumnMenu(user, "Age")
+    const menu = await openColumnMenu({ name: "Age", user })
     expect(within(menu).getByRole("menuitem", { name: column.clearSort })).toHaveAttribute("aria-disabled", "true")
     await user.click(within(menu).getByRole("menuitem", { name: column.sortAscending }))
     expect(columnTexts("Age")).toStrictEqual(["36", "41", "45"])
     expect(announced()).toBe("Sorted by Age, ascending.")
 
-    await user.click(within(await openColumnMenu(user, "Age")).getByRole("menuitem", { name: column.sortDescending }))
+    await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.sortDescending }))
     expect(columnTexts("Age")).toStrictEqual(["45", "41", "36"])
-    await user.click(within(await openColumnMenu(user, "Age")).getByRole("menuitem", { name: column.clearSort }))
+    await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.clearSort }))
     expect(announced()).toBe("No longer sorted by Age.")
   })
 })
@@ -110,15 +116,18 @@ describe("data grid layout", () => {
 describe("data grid column menu", () => {
   it("pins a column to the left after the pinned ones and moves it among them", async () => {
     const user = userEvent.setup()
-    renderGrid({ selectable: true })
+    renderGrid({ props: { selectable: true } })
 
-    expect(within(await openColumnMenu(user, "Age")).getByRole("menuitem", { name: column.unpin })).toHaveAttribute("aria-disabled", "true")
+    expect(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.unpin })).toHaveAttribute(
+      "aria-disabled",
+      "true",
+    )
     await user.click(screen.getByRole("menuitem", { name: column.pinStart }))
     expect(headerNames()).toStrictEqual(["", "Name", "Age", "Team", "Role", "Profile"])
     expect(header("Age")).toHaveStyle({ insetInlineStart: "220px" })
     expect(announced()).toBe("Age pinned to the left.")
 
-    const menu = await openColumnMenu(user, "Age")
+    const menu = await openColumnMenu({ name: "Age", user })
     expect(within(menu).getByRole("menuitem", { name: column.pinStart })).toHaveAttribute("aria-disabled", "true")
     expect(within(menu).queryByRole("menuitem", { name: column.moveEnd })).not.toBeInTheDocument()
     await user.click(within(menu).getByRole("menuitem", { name: column.moveStart }))
@@ -130,12 +139,12 @@ describe("data grid column menu", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    await user.click(within(await openColumnMenu(user, "Age")).getByRole("menuitem", { name: column.pinEnd }))
+    await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.pinEnd }))
     expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Profile", "Age"])
     expect(header("Age")).toHaveStyle({ insetInlineEnd: "0px" })
     expect(announced()).toBe("Age pinned to the right.")
 
-    await user.click(within(await openColumnMenu(user, "Age")).getByRole("menuitem", { name: column.unpin }))
+    await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.unpin }))
     expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Age", "Profile"])
     expect(announced()).toBe("Age unpinned.")
   })
@@ -144,11 +153,11 @@ describe("data grid column menu", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    await user.click(within(await openColumnMenu(user, "Team")).getByRole("menuitem", { name: column.moveEnd }))
+    await user.click(within(await openColumnMenu({ name: "Team", user })).getByRole("menuitem", { name: column.moveEnd }))
     expect(headerNames()).toStrictEqual(["Name", "Role", "Team", "Age", "Profile"])
     expect(announced()).toBe("Team moved after Role.")
 
-    await user.click(within(await openColumnMenu(user, "Team")).getByRole("menuitem", { name: column.hide }))
+    await user.click(within(await openColumnMenu({ name: "Team", user })).getByRole("menuitem", { name: column.hide }))
     expect(headerNames()).toStrictEqual(["Name", "Role", "Age", "Profile"])
     expect(announced()).toBe("Team hidden. Show it again from the Columns menu.")
   })
@@ -157,7 +166,7 @@ describe("data grid column menu", () => {
     const user = userEvent.setup()
     renderGrid()
 
-    const menu = await openColumnMenu(user, "Profile")
+    const menu = await openColumnMenu({ name: "Profile", user })
 
     expect(within(menu).queryByRole("menuitem", { name: column.sortAscending })).not.toBeInTheDocument()
     expect(within(menu).queryByRole("menuitem", { name: column.moveStart })).not.toBeInTheDocument()
@@ -214,7 +223,7 @@ describe("data grid column dragging and resizing", () => {
 
   it("resizes a column with the arrow keys and keeps the width", async () => {
     const user = userEvent.setup()
-    renderGrid({ id: "sized" })
+    renderGrid({ props: { id: "sized" } })
     const resizer = screen.getByRole("slider", { name: "Resize the Team column" })
 
     expect(resizer).toHaveValue("176")

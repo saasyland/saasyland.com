@@ -65,6 +65,11 @@ export interface CopyProblem {
   readonly word: string
 }
 
+export interface CopySource {
+  readonly glossary: Glossary
+  readonly source: string
+}
+
 interface JsonString {
   readonly index: number
   readonly key: string
@@ -86,8 +91,8 @@ const proseProps = (tag: string): string => {
   return kept
 }
 
-export const readableProse = (glossary: Glossary, text: string): string => {
-  let prose = replaceJsxTags(text, COMPONENT_TAG, proseProps)
+export const readableProse = ({ glossary, text }: { readonly glossary: Glossary; readonly text: string }): string => {
+  let prose = replaceJsxTags({ grammar: COMPONENT_TAG, replace: proseProps, text })
 
   for (const pattern of nonProse(glossary)) {
     prose = prose.replaceAll(pattern, blank)
@@ -112,10 +117,18 @@ const frontmatterFields = (yaml: string): (readonly [start: number, end: number]
   return fields
 }
 
-const lineAt = (text: string, index: number): number => text.slice(0, index).split("\n").length
+const lineAt = ({ index, text }: { readonly index: number; readonly text: string }): number => text.slice(0, index).split("\n").length
 
-const problemsIn = (glossary: Glossary, text: string, line: (index: number) => number): CopyProblem[] =>
-  glossaryMatches(glossary, readableProse(glossary, text)).map(({ index, term: { meaning, never, preferred }, word }) => ({
+const problemsIn = ({
+  glossary,
+  line,
+  text,
+}: {
+  readonly glossary: Glossary
+  readonly line: (index: number) => number
+  readonly text: string
+}): CopyProblem[] =>
+  glossaryMatches({ glossary, text: readableProse({ glossary, text }) }).map(({ index, term: { meaning, never, preferred }, word }) => ({
     line: line(index),
     meaning,
     never,
@@ -161,46 +174,56 @@ const jsonStrings = (source: string): JsonString[] => {
   return strings
 }
 
-const jsonProblems = (glossary: Glossary, source: string, strings: readonly JsonString[]): CopyProblem[] =>
-  strings.flatMap(({ index, value }) => problemsIn(glossary, value, () => lineAt(source, index)))
+const jsonProblems = ({
+  glossary,
+  source,
+  strings,
+}: {
+  readonly glossary: Glossary
+  readonly source: string
+  readonly strings: readonly JsonString[]
+}): CopyProblem[] =>
+  strings.flatMap(({ index, value }) => problemsIn({ glossary, line: () => lineAt({ index, text: source }), text: value }))
 
-export const messageFileProblems = (glossary: Glossary, source: string): CopyProblem[] =>
-  jsonProblems(
+export const messageFileProblems = ({ glossary, source }: CopySource): CopyProblem[] =>
+  jsonProblems({
     glossary,
     source,
-    jsonStrings(source).map(({ index, key, value }) => ({ index, key, value: literalTextOf(parse(value)) })),
-  )
+    strings: jsonStrings(source).map(({ index, key, value }) => ({ index, key, value: literalTextOf(parse(value)) })),
+  })
 
-export const courseFileProblems = (glossary: Glossary, source: string): CopyProblem[] =>
-  jsonProblems(
-    glossary,
-    source,
-    jsonStrings(source).filter(({ key }) => key === glossary.locale),
-  )
+export const courseFileProblems = ({ glossary, source }: CopySource): CopyProblem[] =>
+  jsonProblems({ glossary, source, strings: jsonStrings(source).filter(({ key }) => key === glossary.locale) })
 
-export const metaFileProblems = (glossary: Glossary, source: string): CopyProblem[] =>
-  jsonProblems(
-    glossary,
-    source,
-    jsonStrings(source).filter(({ key }) => PROSE_FIELDS.has(key)),
-  )
+export const metaFileProblems = ({ glossary, source }: CopySource): CopyProblem[] =>
+  jsonProblems({ glossary, source, strings: jsonStrings(source).filter(({ key }) => PROSE_FIELDS.has(key)) })
 
-export const mdxFileProblems = (glossary: Glossary, source: string): CopyProblem[] => {
+export const mdxFileProblems = ({ glossary, source }: CopySource): CopyProblem[] => {
   const frontmatter = FRONTMATTER.exec(source)?.[0] ?? ""
   const body = `${blank(frontmatter)}${source.slice(frontmatter.length)}`
   const fields = frontmatterFields(frontmatter.slice(FRONTMATTER_OPEN.length, -FRONTMATTER_CLOSE.length))
 
   return [
     ...fields.flatMap(([start, end]) =>
-      problemsIn(glossary, source.slice(FRONTMATTER_OPEN.length + start, FRONTMATTER_OPEN.length + end), (index) =>
-        lineAt(source, FRONTMATTER_OPEN.length + start + index),
-      ),
+      problemsIn({
+        glossary,
+        line: (index) => lineAt({ index: FRONTMATTER_OPEN.length + start + index, text: source }),
+        text: source.slice(FRONTMATTER_OPEN.length + start, FRONTMATTER_OPEN.length + end),
+      }),
     ),
-    ...problemsIn(glossary, body, (index) => lineAt(body, index)),
+    ...problemsIn({ glossary, line: (index) => lineAt({ index, text: body }), text: body }),
   ]
 }
 
 const quoted = (term: string): string => `„${term}”`
 
-export const formatCopyProblem = ({ language }: Glossary, file: string, { line, meaning, never, preferred, word }: CopyProblem): string =>
+export const formatCopyProblem = ({
+  copyProblem: { line, meaning, never, preferred, word },
+  file,
+  glossary: { language },
+}: {
+  readonly copyProblem: CopyProblem
+  readonly file: string
+  readonly glossary: Glossary
+}): string =>
   `${file}:${String(line)}: „${word}” is „${never}”, which ${language} copy never writes for “${meaning}”; write ${preferred.map((term) => quoted(term)).join(" or ")}`

@@ -30,10 +30,11 @@ import { sendPurchaseConfirmationEmail } from "~/src/modules/license/use-cases/s
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { user } from "~/src/modules/user/user.schema"
 
-const isPolarRefusal = (error: unknown, status: number): boolean => error instanceof PolarClientError && error.statusCode === status
+const isPolarRefusal = ({ error, status }: { readonly error: unknown; readonly status: number }): boolean =>
+  error instanceof PolarClientError && error.statusCode === status
 
 const rethrowMissing = (error: unknown): never => {
-  if (isPolarRefusal(error, HTTP_STATUS.NOT_FOUND)) {
+  if (isPolarRefusal({ error, status: HTTP_STATUS.NOT_FOUND })) {
     throw new AppError(ERROR_CODES.NOT_FOUND)
   }
 
@@ -65,12 +66,24 @@ const licenceOrderOf = async (orderId: string) => {
   return { order, tier }
 }
 
-const holdsAnotherLicence = (current: License["select"] | undefined, order: models.Order): boolean =>
+const holdsAnotherLicence = ({
+  current,
+  order,
+}: {
+  readonly current: License["select"] | undefined
+  readonly order: models.Order
+}): boolean =>
   current !== undefined &&
   current.polarOrderId !== order.id &&
   (current.status === LICENSE_STATUS.ACTIVE || current.purchaseCreatedAt >= new Date(order.created_at))
 
-const linkCustomer = async ({ customer, customer_id: customerId }: models.Order, userId: string): Promise<boolean> => {
+const linkCustomer = async ({
+  order: { customer, customer_id: customerId },
+  userId,
+}: {
+  readonly order: models.Order
+  readonly userId: string
+}): Promise<boolean> => {
   if (customer.external_id === userId) {
     return true
   }
@@ -80,7 +93,7 @@ const linkCustomer = async ({ customer, customer_id: customerId }: models.Order,
 
     return true
   } catch (error) {
-    if (isPolarRefusal(error, HTTP_STATUS.UNPROCESSABLE_CONTENT)) {
+    if (isPolarRefusal({ error, status: HTTP_STATUS.UNPROCESSABLE_CONTENT })) {
       return false
     }
 
@@ -97,7 +110,7 @@ const issuedKeyId = async ({ customer_id: customerId, id }: models.Order): Promi
     .find((licenseKeyId) => licenseKeyId !== undefined)
 }
 
-const attachIssuedKey = async (order: models.Order, userId: string): Promise<void> => {
+const attachIssuedKey = async ({ order, userId }: { readonly order: models.Order; readonly userId: string }): Promise<void> => {
   const polarLicenseKeyId = await issuedKeyId(order)
 
   if (polarLicenseKeyId !== undefined) {
@@ -106,17 +119,20 @@ const attachIssuedKey = async (order: models.Order, userId: string): Promise<voi
 }
 
 export const assignUnlicensedOrder = createServerFn({ method: "POST" })
-  .middleware([withRateLimit(LICENSE_STAFF_RATE_LIMIT_KIND.ASSIGN_ORDER, RATE_LIMITS.SENSITIVE), authorized({ license: ["assign"] })])
+  .middleware([
+    withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: LICENSE_STAFF_RATE_LIMIT_KIND.ASSIGN_ORDER }),
+    authorized({ license: ["assign"] }),
+  ])
   .validator((input: License["assignUnlicensedOrder"]) => licenseZodSchemas.assignUnlicensedOrder.parse(input))
   .handler(async ({ context: { auth }, data: { orderId, userId } }) => {
     const account = await accountOf(userId)
     const { order, tier } = await licenceOrderOf(orderId)
 
-    if (holdsAnotherLicence(await getLicense(userId), order)) {
+    if (holdsAnotherLicence({ current: await getLicense(userId), order })) {
       return { refused: LICENSE_ASSIGNMENT_REFUSAL.ACCOUNT_LICENSED }
     }
 
-    if (!(await linkCustomer(order, userId))) {
+    if (!(await linkCustomer({ order, userId }))) {
       return { refused: LICENSE_ASSIGNMENT_REFUSAL.CUSTOMER_LINKED }
     }
 
@@ -136,7 +152,7 @@ export const assignUnlicensedOrder = createServerFn({ method: "POST" })
       throw new AppError(ERROR_CODES.CONFLICT)
     }
 
-    await attachIssuedKey(order, userId)
+    await attachIssuedKey({ order, userId })
     await sendPurchaseConfirmationEmail({ order, recipient: account, tier, withdrawalConsent: consentAt !== undefined })
     await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.ASSIGN_LICENSE, actorId: auth.user.id, targetId: order.id })
 

@@ -102,7 +102,7 @@ export const TwoFactorPasswordStep = ({ intent, onBackupCodes, onDisabled, onEna
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <FieldGroup className="gap-4">

@@ -24,9 +24,9 @@ const MERGE_GROUP_REF = `refs/heads/gh-readonly-queue/${GITHUB_MAIN_BRANCH}/pr-2
 
 const entry = (key: string) => ({ key, source: `- Change ${key}.\n` })
 
-const merged = (key: string, release?: string) => ({ ...entry(key), release })
+const merged = ({ key, release }: { readonly key: string; readonly release?: string }) => ({ ...entry(key), release })
 
-const writeEntries = (repository: GitRepository, keys: readonly string[]): void => {
+const writeEntries = ({ keys, repository }: { readonly keys: readonly string[]; readonly repository: GitRepository }): void => {
   for (const key of keys) {
     repository.writeFile(`${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, entry(key).source)
   }
@@ -34,10 +34,10 @@ const writeEntries = (repository: GitRepository, keys: readonly string[]): void 
 
 const MERGE_QUEUE_RULE = "in the merge queue, whose branch already holds the squash commit of every pull request in the group, no entry may"
 
-const problemOf = (key: string, rule: string): string =>
+const problemOf = ({ key, rule }: { readonly key: string; readonly rule: string }): string =>
   `content/changelog/${key}.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; ${rule}. Delete the entry of a pull request that was closed without merging.`
 
-const readEnglish = (repository: GitRepository, upcomingRelease?: string) =>
+const readEnglish = ({ repository, upcomingRelease }: { readonly repository: GitRepository; readonly upcomingRelease?: string }) =>
   readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, upcomingRelease })
 
 const repositoryWithReleases = (): GitRepository => {
@@ -51,7 +51,7 @@ const repositoryWithReleases = (): GitRepository => {
   repository.tag("v2026.11.14.2")
   repository.tag("v2.0.0")
   repository.commit("📚 docs(blog): add a post (#14)", "2026-11-15T09:00:00Z")
-  writeEntries(repository, ["10", "11", "12", "13", "14", "15"])
+  writeEntries({ keys: ["10", "11", "12", "13", "14", "15"], repository })
 
   return repository
 }
@@ -64,12 +64,12 @@ describe("readChangelog", () => {
     repository.commit("🐛 fix(auth): keep the locale (#11)", "2026-11-15T00:20:00+01:00")
     const pushed = repository.commit("♻️ chore(deps): update packages", "2026-11-16T09:00:00Z")
     repository.commit("🚀 perf(worker): load less (#12)", "2026-11-16T10:00:00Z")
-    writeEntries(repository, ["10", "11", "12", "13", "14", pushed])
+    writeEntries({ keys: ["10", "11", "12", "13", "14", pushed], repository })
 
-    await expect(readEnglish(repository)).resolves.toStrictEqual({
+    await expect(readEnglish({ repository })).resolves.toStrictEqual({
       days: [
-        { date: "2026-11-16", entries: [merged("12"), merged(pushed)] },
-        { date: "2026-11-14", entries: [merged("11"), merged("10")] },
+        { date: "2026-11-16", entries: [merged({ key: "12" }), merged({ key: pushed })] },
+        { date: "2026-11-14", entries: [merged({ key: "11" }), merged({ key: "10" })] },
       ],
       unreleased: [entry("14"), entry("13")],
     })
@@ -80,9 +80,11 @@ describe("readChangelog", () => {
 
     repository.commit("✨ feat(app): first (#9)", "2026-09-24T22:22:46Z")
     repository.commit("✨ feat(app): second (#20)", "2026-09-24T22:22:46Z")
-    writeEntries(repository, ["9", "20"])
+    writeEntries({ keys: ["9", "20"], repository })
 
-    await expect(readEnglish(repository)).resolves.toMatchObject({ days: [{ date: "2026-09-24", entries: [merged("20"), merged("9")] }] })
+    await expect(readEnglish({ repository })).resolves.toMatchObject({
+      days: [{ date: "2026-09-24", entries: [merged({ key: "20" }), merged({ key: "9" })] }],
+    })
   })
 
   it("reads the entries of the locale it is asked for", async () => {
@@ -99,19 +101,30 @@ describe("readChangelog", () => {
   })
 
   it("names the first release that shipped each entry and none for the entries merged before the first release tag or after the last", async () => {
-    await expect(readEnglish(repositoryWithReleases())).resolves.toStrictEqual({
+    await expect(readEnglish({ repository: repositoryWithReleases() })).resolves.toStrictEqual({
       days: [
-        { date: "2026-11-15", entries: [merged("14")] },
-        { date: "2026-11-14", entries: [merged("13", "v2026.11.14.2"), merged("12", "v2026.11.14.2"), merged("11", "v2026.11.14")] },
-        { date: "2026-11-13", entries: [merged("10")] },
+        { date: "2026-11-15", entries: [merged({ key: "14" })] },
+        {
+          date: "2026-11-14",
+          entries: [
+            merged({ key: "13", release: "v2026.11.14.2" }),
+            merged({ key: "12", release: "v2026.11.14.2" }),
+            merged({ key: "11", release: "v2026.11.14" }),
+          ],
+        },
+        { date: "2026-11-13", entries: [merged({ key: "10" })] },
       ],
       unreleased: [entry("15")],
     })
   })
 
   it("names the release a production deploy is about to publish for the entries it brings", async () => {
-    await expect(readEnglish(repositoryWithReleases(), "v2026.11.15")).resolves.toMatchObject({
-      days: [{ date: "2026-11-15", entries: [merged("14", "v2026.11.15")] }, { date: "2026-11-14" }, { date: "2026-11-13" }],
+    await expect(readEnglish({ repository: repositoryWithReleases(), upcomingRelease: "v2026.11.15" })).resolves.toMatchObject({
+      days: [
+        { date: "2026-11-15", entries: [merged({ key: "14", release: "v2026.11.15" })] },
+        { date: "2026-11-14" },
+        { date: "2026-11-13" },
+      ],
     })
   })
 
@@ -121,8 +134,12 @@ describe("readChangelog", () => {
     repository.tag("v2026.11.15")
     repository.tag("v2026.11.15.2")
 
-    await expect(readEnglish(repository, "v2026.11.15.3")).resolves.toMatchObject({
-      days: [{ date: "2026-11-15", entries: [merged("14", "v2026.11.15")] }, { date: "2026-11-14" }, { date: "2026-11-13" }],
+    await expect(readEnglish({ repository, upcomingRelease: "v2026.11.15.3" })).resolves.toMatchObject({
+      days: [
+        { date: "2026-11-15", entries: [merged({ key: "14", release: "v2026.11.15" })] },
+        { date: "2026-11-14" },
+        { date: "2026-11-13" },
+      ],
     })
   })
 
@@ -131,12 +148,12 @@ describe("readChangelog", () => {
 
     repository.commit("✨ feat(courses): add courses (#10)", "2026-11-13T10:00:00Z")
     repository.commit("🐛 fix(auth): keep the locale (#11)", "2026-11-14T11:00:00Z")
-    writeEntries(repository, ["10", "11"])
+    writeEntries({ keys: ["10", "11"], repository })
 
-    await expect(readEnglish(repository, "v2026.11.14")).resolves.toMatchObject({
+    await expect(readEnglish({ repository, upcomingRelease: "v2026.11.14" })).resolves.toMatchObject({
       days: [
-        { date: "2026-11-14", entries: [merged("11", "v2026.11.14")] },
-        { date: "2026-11-13", entries: [merged("10")] },
+        { date: "2026-11-14", entries: [merged({ key: "11", release: "v2026.11.14" })] },
+        { date: "2026-11-13", entries: [merged({ key: "10" })] },
       ],
     })
   })
@@ -144,7 +161,7 @@ describe("readChangelog", () => {
   it("refuses a shallow clone, whose history would date every entry wrongly", async () => {
     const repository = createGitRepository()
 
-    writeEntries(repository, ["1", "2"])
+    writeEntries({ keys: ["1", "2"], repository })
     repository.commit("✨ feat(app): first (#1)", "2026-11-01T12:00:00Z")
     repository.commit("✨ feat(app): second (#2)", "2026-11-02T12:00:00Z")
     const clone = repository.cloneShallow()
@@ -157,9 +174,9 @@ describe("readChangelog", () => {
 
 describe("joinEntries", () => {
   it("joins the entries into one Markdown list and ends every item with its entry's reference", () => {
-    expect(joinEntries([entry("12"), { key: "11", source: "- First.\n\n- Second.\n\n" }], ({ key }) => `(#${key})`)).toBe(
-      "- Change 12. (#12)\n- First. (#11)\n- Second. (#11)",
-    )
+    expect(
+      joinEntries({ entries: [entry("12"), { key: "11", source: "- First.\n\n- Second.\n\n" }], reference: ({ key }) => `(#${key})` }),
+    ).toBe("- Change 12. (#12)\n- First. (#11)\n- Second. (#11)")
   })
 })
 
@@ -175,13 +192,13 @@ describe("originOf", () => {
 
 describe("unreleasedEntryProblems", () => {
   const changelog: Changelog = {
-    days: [{ date: "2026-11-20", entries: [merged("218")] }],
+    days: [{ date: "2026-11-20", entries: [merged({ key: "218" })] }],
     unreleased: [entry("220"), entry("219")],
   }
 
   it("fails a pull request into main whose changelog lists another entry as unreleased, as #220 listed the closed #219", () => {
     expect(unreleasedEntryProblems({ changelog, run: { baseRef: GITHUB_MAIN_BRANCH, ref: PULL_REQUEST_REF } })).toStrictEqual([
-      problemOf("219", "in pull request #220, only its own entry may wait for the merge"),
+      problemOf({ key: "219", rule: "in pull request #220, only its own entry may wait for the merge" }),
     ])
   })
 
@@ -196,8 +213,8 @@ describe("unreleasedEntryProblems", () => {
 
   it("fails a merge group while any entry is unreleased, since its branch holds the squash commit of each pull request in the group", () => {
     expect(unreleasedEntryProblems({ changelog, run: { baseRef: "", ref: MERGE_GROUP_REF } })).toStrictEqual([
-      problemOf("220", MERGE_QUEUE_RULE),
-      problemOf("219", MERGE_QUEUE_RULE),
+      problemOf({ key: "220", rule: MERGE_QUEUE_RULE }),
+      problemOf({ key: "219", rule: MERGE_QUEUE_RULE }),
     ])
   })
 
@@ -207,17 +224,17 @@ describe("unreleasedEntryProblems", () => {
     repository.commit("✨ feat(courses): add courses (#218)", "2026-11-20T10:00:00Z")
     repository.commit("🐛 fix(auth): keep the locale (#220)", "2026-11-21T10:00:00Z")
     repository.commit("⚙️ ci(queue): test pull requests together (#221)", "2026-11-21T10:00:01Z")
-    writeEntries(repository, ["218", "220", "221"])
+    writeEntries({ keys: ["218", "220", "221"], repository })
 
-    expect(unreleasedEntryProblems({ changelog: await readEnglish(repository), run: { baseRef: "", ref: MERGE_GROUP_REF } })).toStrictEqual(
-      [],
-    )
+    expect(
+      unreleasedEntryProblems({ changelog: await readEnglish({ repository }), run: { baseRef: "", ref: MERGE_GROUP_REF } }),
+    ).toStrictEqual([])
   })
 
   it("fails main while any entry is unreleased", () => {
     expect(unreleasedEntryProblems({ changelog, run: { baseRef: "", ref: MAIN_REF } })).toStrictEqual([
-      problemOf("220", "on main, no entry may"),
-      problemOf("219", "on main, no entry may"),
+      problemOf({ key: "220", rule: "on main, no entry may" }),
+      problemOf({ key: "219", rule: "on main, no entry may" }),
     ])
   })
 
@@ -290,7 +307,7 @@ const CHANGELOG: Changelog = {
 
 describe("releaseNotes", () => {
   it("gives a release the entries it shipped, newest first and across days, with absolute site links and every bullet ending with the pull request it came from", () => {
-    expect(releaseNotes(CHANGELOG, "v2026.11.14")).toBe(
+    expect(releaseNotes({ changelog: CHANGELOG, tag: "v2026.11.14" })).toBe(
       [
         "- Dependencies updated, see [Vite+](https://viteplus.dev/). (#150)",
         "- Fixed: the logo scrolls to the top. (#150)",
@@ -300,7 +317,7 @@ describe("releaseNotes", () => {
   })
 
   it("leaves out the entries of other releases and the ones not on main yet, and names the commit of an entry without a pull request", () => {
-    expect(releaseNotes(CHANGELOG, "v2026.11.14.2")).toBe(
+    expect(releaseNotes({ changelog: CHANGELOG, tag: "v2026.11.14.2" })).toBe(
       `- Videos play with captions. See [Videos](https://saasyland.com/docs/features/videos). (#151)\n- Dependencies updated. (${DEPLOYED_COMMIT})`,
     )
   })
@@ -319,8 +336,8 @@ describe("releaseNotes", () => {
 
     const changelog = await readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, upcomingRelease: "v2026.11.14.2" })
 
-    expect(releaseNotes(changelog, "v2026.11.14.2")).toBe("- Change 12. (#12)\n- Change 11. (#11)")
-    expect(releaseNotes(changelog, "v2026.11.14")).toBe("- Change 10. (#10)")
+    expect(releaseNotes({ changelog, tag: "v2026.11.14.2" })).toBe("- Change 12. (#12)\n- Change 11. (#11)")
+    expect(releaseNotes({ changelog, tag: "v2026.11.14" })).toBe("- Change 10. (#10)")
   })
 
   it("gives the release of one push every pull request of the merge group that push brought to main", async () => {
@@ -338,10 +355,10 @@ describe("releaseNotes", () => {
 
     const changelog = await readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, upcomingRelease: "v2026.11.21.2" })
 
-    expect(releaseNotes(changelog, "v2026.11.21.2")).toBe("- Change 13. (#13)\n- Change 12. (#12)\n- Change 11. (#11)")
+    expect(releaseNotes({ changelog, tag: "v2026.11.21.2" })).toBe("- Change 13. (#13)\n- Change 12. (#12)\n- Change 11. (#11)")
   })
 
   it("links to the changelog when the release shipped no entry", () => {
-    expect(releaseNotes(CHANGELOG, "v2026.11.14.3")).toBe(CHANGELOG_LINK)
+    expect(releaseNotes({ changelog: CHANGELOG, tag: "v2026.11.14.3" })).toBe(CHANGELOG_LINK)
   })
 })

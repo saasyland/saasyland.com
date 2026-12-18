@@ -32,17 +32,24 @@ export const savePolarCheckout = (checkout: models.Checkout): models.Checkout =>
   return checkout
 }
 
-export const polarCheckoutOf = (checkoutId: string): models.Checkout => found(checkouts.get(checkoutId), "checkout", checkoutId)
+export const polarCheckoutOf = (checkoutId: string): models.Checkout =>
+  found({ id: checkoutId, kind: "checkout", value: checkouts.get(checkoutId) })
 
 export const polarCheckouts = (): models.Checkout[] => [...checkouts.values()]
 
-export const applyPolarCheckoutDiscount = (clientSecret: string, code: string): models.Checkout => {
-  const checkout = found(
-    [...checkouts.values()].find(({ client_secret: secret }) => secret === clientSecret),
-    "checkout with client secret",
-    clientSecret,
-  )
-  const discounted = discountedPolarCheckout(checkout, code)
+export const applyPolarCheckoutDiscount = ({
+  clientSecret,
+  code,
+}: {
+  readonly clientSecret: string
+  readonly code: string
+}): models.Checkout => {
+  const checkout = found({
+    id: clientSecret,
+    kind: "checkout with client secret",
+    value: [...checkouts.values()].find(({ client_secret: secret }) => secret === clientSecret),
+  })
+  const discounted = discountedPolarCheckout({ checkout, code })
 
   return savePolarCheckout(discounted)
 }
@@ -50,20 +57,20 @@ export const applyPolarCheckoutDiscount = (clientSecret: string, code: string): 
 const createCheckout = async (request: Request) => {
   const body = checkoutCreateSchema.safeParse(await request.json())
   if (!body.success) {
-    return invalid("body", zod.prettifyError(body.error))
+    return invalid({ issues: zod.prettifyError(body.error), location: "body" })
   }
 
   const [productId] = body.data.products
 
   const catalogueProduct = findPolarProduct(productId)
   if (catalogueProduct === undefined) {
-    return invalid("body.products", `${productId} is not a product of the organization`)
+    return invalid({ issues: `${productId} is not a product of the organization`, location: "body.products" })
   }
 
   const id = crypto.randomUUID()
   const clientSecret = `polar_c_${id.replaceAll("-", "")}`
   const createdAt = new Date()
-  const product = polarCheckoutProduct(env.POLAR_ORGANIZATION_ID, catalogueProduct)
+  const product = polarCheckoutProduct({ organizationId: env.POLAR_ORGANIZATION_ID, product: catalogueProduct })
   const price = polarProductPrice(catalogueProduct)
   const amount = body.data.prices?.[productId]?.[0].price_amount ?? catalogueProduct.price.amount
   const checkout: models.Checkout = {
@@ -138,7 +145,7 @@ const createCheckout = async (request: Request) => {
   }
   savePolarCheckout(checkout)
 
-  return respond(HTTP_STATUS.CREATED, checkout)
+  return respond({ body: checkout, status: HTTP_STATUS.CREATED })
 }
 
 export const POLAR_CHECKOUT_ENDPOINTS: readonly Endpoint[] = [

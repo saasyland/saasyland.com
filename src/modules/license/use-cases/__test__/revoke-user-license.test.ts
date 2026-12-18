@@ -26,7 +26,7 @@ const ADMIN_ID = "01900000-0000-7000-8000-0000000000b1"
 const HOLDER_ID = "01900000-0000-7000-8000-0000000000b2"
 const HOLDER_EMAIL = "holder@example.test"
 
-const revoke = (userId = HOLDER_ID) => executeMutation(revokeUserLicenseMutation, { userId })
+const revoke = (userId = HOLDER_ID) => executeMutation({ options: revokeUserLicenseMutation, variables: { userId } })
 
 const paidOrder = () => createPolarOrder({ externalCustomerId: HOLDER_ID, productId: env.POLAR_PRODUCT_ID_COMPLETE })
 
@@ -72,7 +72,7 @@ afterEach(() => {
 describe("revokeUserLicense", () => {
   it("revokes the key in Polar, ends the licence for its order, tells the holder and records who revoked it", async () => {
     const order = paidOrder()
-    const licenseKey = polarLicenseKeyOf(grantPolarLicenseKey(order))
+    const licenseKey = polarLicenseKeyOf(grantPolarLicenseKey({ order }))
     await holdLicense({ key: licenseKey.key, polarLicenseKeyId: licenseKey.id, polarOrderId: order.id })
 
     expect(await revoke()).toStrictEqual({ email: HOLDER_EMAIL })

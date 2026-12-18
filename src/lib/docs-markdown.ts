@@ -77,15 +77,18 @@ const HEADING_LINK = "data-heading-link"
 const HIDDEN = "aria-hidden"
 const HIDDEN_VALUE = "true"
 
-const attribute = (element: Element, name: string): string | undefined =>
+const attribute = ({ element, name }: { readonly element: Element; readonly name: string }): string | undefined =>
   defaultTreeAdapter.getAttrList(element).find((item) => item.name === name)?.value
 
-const hasClass = (element: Element, name: string): boolean => (attribute(element, "class") ?? "").split(WHITESPACE).includes(name)
+const hasClass = ({ element, name }: { readonly element: Element; readonly name: string }): boolean =>
+  (attribute({ element, name: "class" }) ?? "").split(WHITESPACE).includes(name)
 
 const elementsOf = (nodes: readonly Node[]): Element[] => nodes.filter((node) => defaultTreeAdapter.isElementNode(node))
 
 const isSkipped = (element: Element): boolean =>
-  SKIPPED.has(element.tagName) || attribute(element, HIDDEN) === HIDDEN_VALUE || attribute(element, HEADING_LINK) !== undefined
+  SKIPPED.has(element.tagName) ||
+  attribute({ element, name: HIDDEN }) === HIDDEN_VALUE ||
+  attribute({ element, name: HEADING_LINK }) !== undefined
 
 const textOf = (node: Node): string => {
   if (defaultTreeAdapter.isTextNode(node)) {
@@ -119,14 +122,15 @@ const SLOT_TEXTS: readonly SlotText[] = [
   },
 ]
 
-const slotText = (element: Element, { locale }: Context): string | undefined =>
+const slotText = ({ context: { locale }, element }: { readonly context: Context; readonly element: Element }): string | undefined =>
   SLOT_TEXTS.flatMap(({ name, text }) => {
-    const value = attribute(element, name)
+    const value = attribute({ element, name })
 
     return value === undefined ? [] : text(value, locale)
   }).at(0)
 
-const absoluteUrl = (href: string, { pageUrl }: Context): string => new URL(href, pageUrl).href
+const absoluteUrl = ({ context: { pageUrl }, href }: { readonly context: Context; readonly href: string }): string =>
+  new URL(href, pageUrl).href
 
 const longestRun = (text: string): number => Math.max(0, ...Array.from(text.matchAll(BACKTICKS), ([run]) => run.length))
 
@@ -138,16 +142,16 @@ const inlineCode = (text: string): string => {
   return `${fence}${padding}${text}${padding}${fence}`
 }
 
-const indent = (text: string, prefix: string): string =>
+const indent = ({ prefix, text }: { readonly prefix: string; readonly text: string }): string =>
   text
     .split(LINE_SEPARATOR)
     .map((line) => `${prefix}${line}`.trimEnd())
     .join(LINE_SEPARATOR)
 
-const descendants = (element: Element, matches: (child: Element) => boolean): Element[] =>
-  elementsOf(element.childNodes).flatMap((child) => (matches(child) ? [child] : descendants(child, matches)))
+const descendants = ({ element, matches }: { readonly element: Element; readonly matches: (child: Element) => boolean }): Element[] =>
+  elementsOf(element.childNodes).flatMap((child) => (matches(child) ? [child] : descendants({ element: child, matches })))
 
-const inline = (node: Node, context: Context): string => {
+const inline = ({ context, node }: { readonly context: Context; readonly node: Node }): string => {
   if (defaultTreeAdapter.isTextNode(node)) {
     return node.value.replaceAll(WHITESPACE, " ")
   }
@@ -159,29 +163,29 @@ const inline = (node: Node, context: Context): string => {
   return (INLINE[node.tagName] ?? inlineDefault)(node, context)
 }
 
-const content = (element: Element, context: Context): string =>
+const content = ({ context, element }: { readonly context: Context; readonly element: Element }): string =>
   element.childNodes
-    .map((child) => inline(child, context))
+    .map((child) => inline({ context, node: child }))
     .join("")
     .replaceAll(SPACES, " ")
 
 const inlineDefault = (element: Element, context: Context): string => {
-  const children = content(element, context)
+  const children = content({ context, element })
 
-  return slotText(element, context) ?? (BLOCKS.has(element.tagName) ? ` ${children} ` : children)
+  return slotText({ context, element }) ?? (BLOCKS.has(element.tagName) ? ` ${children} ` : children)
 }
 
 const emphasis =
   (marker: string) =>
   (element: Element, context: Context): string =>
-    `${marker}${content(element, context).trim()}${marker}`
+    `${marker}${content({ context, element }).trim()}${marker}`
 
 const INLINE: Partial<Record<string, (element: Element, context: Context) => string>> = {
   a: (element, context) => {
-    const text = content(element, context).trim()
-    const href = attribute(element, "href")
+    const text = content({ context, element }).trim()
+    const href = attribute({ element, name: "href" })
 
-    return href === undefined || text.length === 0 || context.heading === true ? text : `[${text}](${absoluteUrl(href, context)})`
+    return href === undefined || text.length === 0 || context.heading === true ? text : `[${text}](${absoluteUrl({ context, href })})`
   },
 
   b: emphasis("**"),
@@ -191,25 +195,25 @@ const INLINE: Partial<Record<string, (element: Element, context: Context) => str
   i: emphasis("*"),
 
   img: (element, context) => {
-    const source = attribute(element, "src")
+    const source = attribute({ element, name: "src" })
 
-    return source === undefined ? "" : `![${attribute(element, "alt") ?? ""}](${absoluteUrl(source, context)})`
+    return source === undefined ? "" : `![${attribute({ element, name: "alt" }) ?? ""}](${absoluteUrl({ context, href: source })})`
   },
 
-  input: (element) => (attribute(element, "checked") === undefined ? "[ ] " : "[x] "),
+  input: (element) => (attribute({ element, name: "checked" }) === undefined ? "[ ] " : "[x] "),
   strong: emphasis("**"),
 }
 
 const codeBlock = (element: Element): string => {
-  const lines = descendants(element, (child) => hasClass(child, LINE_CLASS))
+  const lines = descendants({ element, matches: (child) => hasClass({ element: child, name: LINE_CLASS }) })
   const code = lines.length > 0 ? lines.map((line) => textOf(line)).join(LINE_SEPARATOR) : textOf(element).replace(TRAILING_NEWLINE, "")
   const fence = "`".repeat(Math.max(MIN_FENCE_LENGTH, longestRun(code) + 1))
 
   return [fence, code, fence].join(LINE_SEPARATOR)
 }
 
-const cellText = (cell: Element, context: Context): string =>
-  blocksOf(cell.childNodes, context)
+const cellText = ({ cell, context }: { readonly cell: Element; readonly context: Context }): string =>
+  blocksOf({ context, nodes: cell.childNodes })
     .join(" ")
     .replaceAll(WHITESPACE, " ")
     .replaceAll(TABLE_PIPE, String.raw`\|`)
@@ -217,14 +221,14 @@ const cellText = (cell: Element, context: Context): string =>
 
 const tableLine = (cells: readonly string[]): string => `| ${cells.join(" | ")} |`
 
-const table = (element: Element, context: Context): string => {
-  const captions = descendants(element, (child) => child.tagName === "caption").map(
-    (caption) => `**${blocksOf(caption.childNodes, context).join(" ").trim()}**`,
+const table = ({ context, element }: { readonly context: Context; readonly element: Element }): string => {
+  const captions = descendants({ element, matches: (child) => child.tagName === "caption" }).map(
+    (caption) => `**${blocksOf({ context, nodes: caption.childNodes }).join(" ").trim()}**`,
   )
-  const [head = [], ...body] = descendants(element, (child) => child.tagName === "tr").map((row) =>
+  const [head = [], ...body] = descendants({ element, matches: (child) => child.tagName === "tr" }).map((row) =>
     elementsOf(row.childNodes)
       .filter((cell) => CELLS.has(cell.tagName))
-      .map((cell) => cellText(cell, context)),
+      .map((cell) => cellText({ cell, context })),
   )
 
   return [
@@ -233,43 +237,46 @@ const table = (element: Element, context: Context): string => {
   ].join(BLOCK_SEPARATOR)
 }
 
-const list = (element: Element, context: Context): string =>
+const list = ({ context, element }: { readonly context: Context; readonly element: Element }): string =>
   elementsOf(element.childNodes)
     .filter((item) => item.tagName === "li")
     .map((item, index) => {
       const marker = element.tagName === "ol" ? `${String(index + 1)}. ` : BULLET
-      const [first = "", ...rest] = blocksOf(item.childNodes, context)
+      const [first = "", ...rest] = blocksOf({ context, nodes: item.childNodes })
 
-      return [`${marker}${first}`, ...rest.map((text) => indent(text, LIST_INDENT))].join(LINE_SEPARATOR)
+      return [`${marker}${first}`, ...rest.map((text) => indent({ prefix: LIST_INDENT, text }))].join(LINE_SEPARATOR)
     })
     .join(LINE_SEPARATOR)
 
 const BLOCK: Partial<Record<string, (element: Element, context: Context) => string[]>> = {
-  blockquote: (element, context) => [indent(blocksOf(element.childNodes, context).join(BLOCK_SEPARATOR), QUOTE_PREFIX)],
+  blockquote: (element, context) => [
+    indent({ prefix: QUOTE_PREFIX, text: blocksOf({ context, nodes: element.childNodes }).join(BLOCK_SEPARATOR) }),
+  ],
+
   figure: (element) => [codeBlock(element)],
   hr: () => [RULE],
-  ol: (element, context) => [list(element, context)],
-  p: (element, context) => [inline(element, context).trim()],
+  ol: (element, context) => [list({ context, element })],
+  p: (element, context) => [inline({ context, node: element }).trim()],
   pre: (element) => [codeBlock(element)],
-  summary: (element, context) => [`**${inline(element, context).trim()}**`],
-  table: (element, context) => [table(element, context)],
-  ul: (element, context) => [list(element, context)],
+  summary: (element, context) => [`**${inline({ context, node: element }).trim()}**`],
+  table: (element, context) => [table({ context, element })],
+  ul: (element, context) => [list({ context, element })],
 }
 
-const block = (element: Element, context: Context): string[] => {
+const block = ({ context, element }: { readonly context: Context; readonly element: Element }): string[] => {
   const level = HEADING.exec(element.tagName)?.groups?.["level"]
 
   if (level !== undefined) {
-    return [`${"#".repeat(Number(level))} ${inline(element, { ...context, heading: true }).trim()}`]
+    return [`${"#".repeat(Number(level))} ${inline({ context: { ...context, heading: true }, node: element }).trim()}`]
   }
 
-  return (BLOCK[element.tagName] ?? ((container) => blocksOf(container.childNodes, context)))(element, context)
+  return (BLOCK[element.tagName] ?? ((container) => blocksOf({ context, nodes: container.childNodes })))(element, context)
 }
 
 const isCard = (node: Node): boolean =>
   defaultTreeAdapter.isElementNode(node) && node.tagName === "a" && elementsOf(node.childNodes).some((child) => BLOCKS.has(child.tagName))
 
-const blocksOf = (nodes: readonly Node[], context: Context): string[] => {
+const blocksOf = ({ context, nodes }: { readonly context: Context; readonly nodes: readonly Node[] }): string[] => {
   const blocks: string[] = []
   let phrase = ""
   const flush = (): void => {
@@ -284,13 +291,13 @@ const blocksOf = (nodes: readonly Node[], context: Context): string[] => {
   for (const node of nodes) {
     if (defaultTreeAdapter.isElementNode(node) && BLOCKS.has(node.tagName) && !isSkipped(node)) {
       flush()
-      blocks.push(...block(node, context).filter((text) => text.length > 0))
+      blocks.push(...block({ context, element: node }).filter((text) => text.length > 0))
     } else if (isCard(node)) {
       flush()
-      phrase = inline(node, context)
+      phrase = inline({ context, node })
       flush()
     } else {
-      phrase += inline(node, context)
+      phrase += inline({ context, node })
     }
   }
 
@@ -317,15 +324,15 @@ export const docsMarkdown = ({
   const titleIndex = parts.findIndex((part) => part.tagName === "h1")
   const title = parts[titleIndex]
   const description = parts[titleIndex + 1]
-  const body = parts.find((part) => hasClass(part, BODY_CLASS))
+  const body = parts.find((part) => hasClass({ element: part, name: BODY_CLASS }))
 
   if (title === undefined || description?.tagName !== "p" || body === undefined) {
     throw new Error(`${url} has no docs article with a title, a description and a body`)
   }
 
-  const heading = inline(title, context).trim()
-  const summary = inline(description, context).trim()
-  const blocks = [`# ${heading}`, summary, ...blocksOf(body.childNodes, context)]
+  const heading = inline({ context, node: title }).trim()
+  const summary = inline({ context, node: description }).trim()
+  const blocks = [`# ${heading}`, summary, ...blocksOf({ context, nodes: body.childNodes })]
 
   return {
     description: summary,

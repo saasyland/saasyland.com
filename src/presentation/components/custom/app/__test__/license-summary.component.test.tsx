@@ -65,12 +65,15 @@ const renderSummary = (license: ReturnType<typeof licenseOf> | undefined) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
 
-  return renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <LicenseSummary />
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(ROUTES.APP.INDEX) },
-  )
+  return renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path: ROUTES.APP.INDEX }),
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <LicenseSummary />
+      </IntlProvider>
+    ),
+  })
 }
 
 beforeEach(() => {

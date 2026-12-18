@@ -42,10 +42,11 @@ const releaseProp = (release: string | undefined): string => (release === undefi
 const entryLinks = ({ key, release }: ChangelogEntry & Partial<Pick<MergedEntry, "release">>): string =>
   `<ChangelogLinks ${originOf(key)}="${key}"${releaseProp(release)} />`
 
-const section = (heading: string, entries: readonly ChangelogEntry[]): string[] =>
-  entries.length === 0 ? [] : [`## ${heading}`, joinEntries(entries, entryLinks)]
+const section = ({ entries, heading }: { readonly entries: readonly ChangelogEntry[]; readonly heading: string }): string[] =>
+  entries.length === 0 ? [] : [`## ${heading}`, joinEntries({ entries, reference: entryLinks })]
 
-const dayName = (date: string, locale: string): string => changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY, locale })
+const dayName = ({ date, locale }: { readonly date: string; readonly locale: string }): string =>
+  changelogDateName({ date, format: CHANGELOG_DATE_FORMAT.DAY, locale })
 
 const daySection = ({
   dates,
@@ -58,9 +59,9 @@ const daySection = ({
   index: number
   locale: string
 }): string[] => {
-  const sections = section(`${dayName(day.date, locale)} [#${day.date}]`, day.entries)
+  const sections = section({ entries: day.entries, heading: `${dayName({ date: day.date, locale })} [#${day.date}]` })
 
-  if (!startsChangelogMonth(dates, index)) {
+  if (!startsChangelogMonth({ dates, index })) {
     return sections
   }
 
@@ -85,7 +86,7 @@ const pageContent = ({
   const first = (page - CHANGELOG_FIRST_PAGE) * CHANGELOG_DAYS_PER_PAGE
   const sections = [
     ...unreleased,
-    ...changelogPageDays(days, page).flatMap((day, index) => daySection({ dates, day, index: first + index, locale })),
+    ...changelogPageDays({ days, page }).flatMap((day, index) => daySection({ dates, day, index: first + index, locale })),
   ]
 
   return [DAYS_ELEMENT.OPEN, ...sections, DAYS_ELEMENT.CLOSE, ...pager({ page, pages: changelogPageCount(days.length) })].join(
@@ -120,7 +121,7 @@ export const listChangelogEntries = async ({ cwd, path, source }: { cwd: string;
     days: changelog.days,
     locale,
     page: CHANGELOG_FIRST_PAGE,
-    unreleased: section(unreleased, changelog.unreleased),
+    unreleased: section({ entries: changelog.unreleased, heading: unreleased }),
   })
 
   return source.replace(element[0], () => content)

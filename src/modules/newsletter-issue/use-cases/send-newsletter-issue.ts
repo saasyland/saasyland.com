@@ -47,7 +47,13 @@ interface Recipient {
   readonly unsubscribeToken: string
 }
 
-const progressOf = ({ id, recipientCount, sentCount, status }: Issue, isClaimed: boolean) => ({
+const progressOf = ({
+  isClaimed,
+  issue: { id, recipientCount, sentCount, status },
+}: {
+  readonly isClaimed: boolean
+  readonly issue: Issue
+}) => ({
   isClaimed,
   issueId: id,
   recipientCount,
@@ -70,8 +76,16 @@ const nextRecipients = (issue: Issue): Promise<Recipient[]> =>
     .orderBy(asc(newsletterSubscriber.id))
     .limit(RESEND_BATCH_LIMIT)
 
-const issueEmail = async (issue: Issue, recipient: Recipient, origin: string) => {
-  const content = issueContent(issue, recipient.locale)
+const issueEmail = async ({
+  issue,
+  origin,
+  recipient,
+}: {
+  readonly issue: Issue
+  readonly origin: string
+  readonly recipient: Recipient
+}) => {
+  const content = issueContent({ locale: recipient.locale, texts: issue })
   const messages = await loadNamespace<typeof issueMessages>({ locale: content.locale, namespace: NEWSLETTER_ISSUE_NAMESPACE })
   const url = unsubscribeUrl({ locale: recipient.locale, origin, token: recipient.unsubscribeToken })
 
@@ -83,7 +97,13 @@ const issueEmail = async (issue: Issue, recipient: Recipient, origin: string) =>
   }
 }
 
-const sendBatch = async (issue: Issue, origin: string): Promise<{ readonly isDone: boolean; readonly issue: Issue }> => {
+const sendBatch = async ({
+  issue,
+  origin,
+}: {
+  readonly issue: Issue
+  readonly origin: string
+}): Promise<{ readonly isDone: boolean; readonly issue: Issue }> => {
   const recipients = await nextRecipients(issue)
   const last = recipients.at(LAST_INDEX)
 
@@ -92,7 +112,7 @@ const sendBatch = async (issue: Issue, origin: string): Promise<{ readonly isDon
   }
 
   const accepted = await sendBatchEmails({
-    emails: await Promise.all(recipients.map((recipient) => issueEmail(issue, recipient, origin))),
+    emails: await Promise.all(recipients.map((recipient) => issueEmail({ issue, origin, recipient }))),
     idempotency: {
       purpose: NEWSLETTER_ISSUE_EMAIL_PURPOSE.NEWSLETTER_ISSUE,
       token: [issue.id, ...recipients.map(({ id }) => id)].join(":"),
@@ -114,8 +134,16 @@ const releaseLease = (issueId: string) =>
     .set({ leaseExpiresAt: sql`null` })
     .where(eq(newsletterIssue.id, issueId))
 
-const sendBatches = async (issue: Issue, origin: string, batchesLeft: number): Promise<Issue> => {
-  const { isDone, issue: sent } = await sendBatch(issue, origin)
+const sendBatches = async ({
+  batchesLeft,
+  issue,
+  origin,
+}: {
+  readonly batchesLeft: number
+  readonly issue: Issue
+  readonly origin: string
+}): Promise<Issue> => {
+  const { isDone, issue: sent } = await sendBatch({ issue, origin })
 
   if (isDone) {
     await db
@@ -127,7 +155,7 @@ const sendBatches = async (issue: Issue, origin: string, batchesLeft: number): P
   }
 
   if (batchesLeft > 1) {
-    return sendBatches(sent, origin, batchesLeft - 1)
+    return sendBatches({ batchesLeft: batchesLeft - 1, issue: sent, origin })
   }
 
   await releaseLease(issue.id)
@@ -136,7 +164,7 @@ const sendBatches = async (issue: Issue, origin: string, batchesLeft: number): P
 }
 
 export const sendNewsletterIssue = createServerFn({ method: "POST" })
-  .middleware([authorized({ newsletter: ["send"] }), withRateLimit("send-newsletter-issue", NEWSLETTER_ISSUE_RATE_LIMIT)])
+  .middleware([authorized({ newsletter: ["send"] }), withRateLimit({ ...NEWSLETTER_ISSUE_RATE_LIMIT, kind: "send-newsletter-issue" })])
   .validator((input: NewsletterIssue["sendNewsletterIssue"]) => newsletterIssueZodSchemas.sendNewsletterIssue.parse(input))
   .handler(async ({ data: { issueId } }) => {
     const origin = trustedRequestOrigin(getRequest())
@@ -154,11 +182,14 @@ export const sendNewsletterIssue = createServerFn({ method: "POST" })
         throw new AppError(ERROR_CODES.NOT_FOUND)
       }
 
-      return progressOf(issue, false)
+      return progressOf({ isClaimed: false, issue })
     }
 
     try {
-      return progressOf(await sendBatches(claimed, origin, NEWSLETTER_ISSUE_BATCHES_PER_STEP), true)
+      return progressOf({
+        isClaimed: true,
+        issue: await sendBatches({ batchesLeft: NEWSLETTER_ISSUE_BATCHES_PER_STEP, issue: claimed, origin }),
+      })
     } catch (error) {
       await releaseLease(issueId)
       throw error

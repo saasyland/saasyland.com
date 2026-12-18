@@ -23,7 +23,7 @@ describe("currency catalog", () => {
     { amount: 1234.5, currency: "JPY", minorUnits: 1235 },
     { amount: 12.3456, currency: "BHD", minorUnits: 12_346 },
   ] as const)("converts $amount $currency to $minorUnits minor units by the ISO 4217 exponent", ({ amount, currency, minorUnits }) => {
-    expect(toMinorUnits(amount, currency)).toBe(minorUnits)
+    expect(toMinorUnits({ amount, currency })).toBe(minorUnits)
   })
 
   it.each([
@@ -31,6 +31,6 @@ describe("currency catalog", () => {
     { amount: 1235, currency: "JPY", minorUnits: 1235 },
     { amount: 12.346, currency: "BHD", minorUnits: 12_346 },
   ] as const)("reads $minorUnits minor units of $currency as $amount by the ISO 4217 exponent", ({ amount, currency, minorUnits }) => {
-    expect(fromMinorUnits(minorUnits, currency)).toBe(amount)
+    expect(fromMinorUnits({ currency, minorUnits })).toBe(amount)
   })
 })

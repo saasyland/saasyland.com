@@ -50,7 +50,9 @@ describe("delete-category", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 
-    await expect(executeMutation(deleteCategoryMutation, { categoryId: CATEGORY_ID })).resolves.toMatchObject({ id: CATEGORY_ID })
+    await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).resolves.toMatchObject({
+      id: CATEGORY_ID,
+    })
 
     expect(dbMocks.deleteMock).toHaveBeenCalledOnce()
     expect(getSessionMock).toHaveBeenCalledOnce()
@@ -63,7 +65,9 @@ describe("delete-category", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 
-    await expect(executeMutation(deleteCategoryMutation, { categoryId: CATEGORY_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
   })
 
   it("returns a domain error when the caller is not an admin", async () => {
@@ -72,6 +76,8 @@ describe("delete-category", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
 
-    await expect(executeMutation(deleteCategoryMutation, { categoryId: CATEGORY_ID })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
   })
 })

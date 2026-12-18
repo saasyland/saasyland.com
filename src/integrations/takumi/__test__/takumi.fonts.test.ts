@@ -64,20 +64,23 @@ describe("parseUnicodeRange", () => {
 
 describe("readFontFaces", () => {
   it("registers every face with a file under the site's own family name, with its unicode range", () => {
-    expect(readFontFaces(STYLESHEET, "fixtures").map((face) => describeFace(face))).toStrictEqual([
+    expect(readFontFaces({ directory: "fixtures", stylesheet: STYLESHEET }).map((face) => describeFace(face))).toStrictEqual([
       { name: `${APP_NAME} Geist`, unicodeRange: parseUnicodeRange("U+??, U+131, U+2000-206F") },
       { name: `${APP_NAME} Noto Sans JP Variable`, unicodeRange: undefined },
     ])
   })
 
   it("reads a face from the file its stylesheet names, relative to the directory the site serves it from", async () => {
-    const [face] = readFontFaces('@font-face { font-family: Geist; src: url("/fonts/latin.woff2"); }', "missing-directory")
+    const [face] = readFontFaces({
+      directory: "missing-directory",
+      stylesheet: '@font-face { font-family: Geist; src: url("/fonts/latin.woff2"); }',
+    })
 
     await expect(readData(face)).rejects.toThrow("missing-directory/fonts/latin.woff2")
   })
 
   it("refuses a face without a family", () => {
-    expect(() => readFontFaces('@font-face { src: url("/fonts/a.woff2"); }', "public")).toThrow(zod.ZodError)
+    expect(() => readFontFaces({ directory: "public", stylesheet: '@font-face { src: url("/fonts/a.woff2"); }' })).toThrow(zod.ZodError)
   })
 })
 

@@ -14,11 +14,15 @@ interface SubmittableForm<TName extends string> {
 const isFieldName = <TName extends string>(fieldMeta: Partial<Record<TName, unknown>>, name: string): name is TName =>
   Object.hasOwn(fieldMeta, name)
 
-export const submitForm = async <TName extends string>(
-  event: SubmitEvent<HTMLFormElement>,
-  form: SubmittableForm<TName>,
-  revealInvalid?: () => void,
-): Promise<void> => {
+export const submitForm = async <TName extends string>({
+  event,
+  form,
+  revealInvalid,
+}: {
+  readonly event: SubmitEvent<HTMLFormElement>
+  readonly form: SubmittableForm<TName>
+  readonly revealInvalid?: () => void
+}): Promise<void> => {
   event.preventDefault()
   const element = event.currentTarget
   await form.handleSubmit()
@@ -47,10 +51,13 @@ interface FieldError<TName extends string> {
   readonly message: string
 }
 
-export const showFieldError = <TName extends string>(
-  form: FieldErrorTarget<TName>,
-  { controlId, field, message }: FieldError<TName>,
-): void => {
+export const showFieldError = <TName extends string>({
+  fieldError: { controlId, field, message },
+  form,
+}: {
+  readonly fieldError: FieldError<TName>
+  readonly form: FieldErrorTarget<TName>
+}): void => {
   flushSync(() => {
     form.setFieldMeta(field, (meta) => ({ ...meta, errorMap: { ...meta.errorMap, onSubmit: message }, isBlurred: true }))
   })

@@ -105,7 +105,7 @@ const boxOf = (element: Element): Box => {
   return { bottom, left, right, top }
 }
 
-const openServed = async (page: Page, path: string, served: (html: string) => string): Promise<void> => {
+const openServed = async ({ page, path, served }: { readonly page: Page; readonly path: string; readonly served: (html: string) => string }): Promise<void> => {
   await page.unrouteAll()
   await page.route(`**${path}`, async (route) => {
     const response = await route.fetch()
@@ -116,17 +116,17 @@ const openServed = async (page: Page, path: string, served: (html: string) => st
   await page.goto(path, { waitUntil: "load" })
 }
 
-const articleBox = async (page: Page, path: string, served: (html: string) => string): ReturnType<Locator["boundingBox"]> => {
-  await openServed(page, path, served)
+const articleBox = async ({ page, path, served }: { readonly page: Page; readonly path: string; readonly served: (html: string) => string }): ReturnType<Locator["boundingBox"]> => {
+  await openServed({ page, path, served })
   return page.locator(`#${DOCS_CONTENT_ID}`).boundingBox()
 }
 
-const sidebarColumn = async (page: Page, path: string, served: (html: string) => string): Promise<string | undefined> => {
-  await openServed(page, path, served)
+const sidebarColumn = async ({ page, path, served }: { readonly page: Page; readonly path: string; readonly served: (html: string) => string }): Promise<string | undefined> => {
+  await openServed({ page, path, served })
   return page.locator(DOCS_FRAME).evaluate((frame, track) => getComputedStyle(frame).gridTemplateColumns.split(" ").at(track), SIDEBAR_TRACK)
 }
 
-const visit = async (page: Page, path: string): Promise<void> => {
+const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
   await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await new BasePage(page).waitForAppReady()
 }
@@ -182,7 +182,7 @@ const columnOf = (locator: Locator): Promise<{ left: number; right: number }> =>
     return { left, right }
   })
 
-const tokenWidth = (page: Page, token: string): Promise<number> =>
+const tokenWidth = ({ page, token }: { readonly page: Page; readonly token: string }): Promise<number> =>
   page.evaluate((name) => {
     const probe = document.createElement("div")
     probe.style.width = `var(${name})`
@@ -238,7 +238,7 @@ test.describe("a page that is still loading", () => {
 
 test.describe("one site header", () => {
   test("keeps the same header element through client navigations from the landing page to the docs and back", async ({ page }) => {
-    await visit(page, ROUTES.HOME)
+    await visit({ page, path: ROUTES.HOME })
     const header = page.getByRole("banner")
     await new BasePage(page).waitForHydration(header)
     await header.evaluate((element, mark) => Reflect.set(element, mark, true), HEADER_MARK)
@@ -258,7 +258,7 @@ test.describe("one site header", () => {
   test("lists the same links in the same order on every public page", async ({ page }) => {
     const headers = new Map<string, string[][]>()
     for (const path of PUBLIC_PAGES) {
-      await visit(page, path)
+      await visit({ page, path })
       headers.set(path, await headerLinks(page))
     }
 
@@ -276,7 +276,7 @@ test.describe("one site header", () => {
       await page.setViewportSize(viewport)
       const placements = new Map<string, Awaited<ReturnType<typeof headerPlacement>>>()
       for (const path of HEADER_PAGES) {
-        await visit(page, path)
+        await visit({ page, path })
         const top = { line: await headerLine(page), placement: await headerPlacement(page) }
         await page.evaluate(() => {
           window.scrollTo({ behavior: "instant", top: window.innerHeight })
@@ -303,14 +303,14 @@ test.describe("one site header", () => {
       await page.setViewportSize(viewport)
       const frames = new Map<string, { footer: { left: number; right: number }; header: { left: number; right: number } }>()
       for (const path of FRAMED_PAGES) {
-        await visit(page, path)
+        await visit({ page, path })
         frames.set(path, {
           footer: await columnOf(page.getByRole("contentinfo").locator(":scope > div")),
           header: await columnOf(page.getByRole("banner").getByRole("navigation")),
         })
       }
 
-      const siteWidth = await tokenWidth(page, SITE_WIDTH)
+      const siteWidth = await tokenWidth({ page, token: SITE_WIDTH })
       const pageWidth = await page.evaluate(() => document.documentElement.clientWidth)
       const landing = frames.get(ROUTES.HOME)
       for (const [path, frame] of frames) {
@@ -328,7 +328,7 @@ test.describe("one site header", () => {
   }) => {
     for (const viewport of FRAME_VIEWPORTS) {
       await page.setViewportSize(viewport)
-      await visit(page, ROUTES.HOME)
+      await visit({ page, path: ROUTES.HOME })
       const header = page.getByRole("banner")
       await new BasePage(page).waitForHydration(header)
       await page.evaluate(
@@ -386,7 +386,7 @@ test.describe("one site header", () => {
   })
 
   test("keeps the same links, localized, on the Polish landing page, blog and docs", async ({ page }) => {
-    await visit(page, ROUTES.HOME)
+    await visit({ page, path: ROUTES.HOME })
     const english = await headerLinks(page)
     const polish = english.map(([, href = ""]) => {
       const [pathname = "", hash] = href.split("#")
@@ -394,7 +394,7 @@ test.describe("one site header", () => {
     })
 
     for (const path of POLISH_PAGES) {
-      await visit(page, path)
+      await visit({ page, path })
       expect((await headerLinks(page)).map(([, href]) => href), path).toStrictEqual(polish)
     }
   })
@@ -405,7 +405,7 @@ test.describe("one site header", () => {
     await page.setViewportSize(MOBILE_VIEWPORT)
     const menus = new Map<string, string[][]>()
     for (const path of PUBLIC_PAGES) {
-      await visit(page, path)
+      await visit({ page, path })
       await expect(page.getByRole("banner")).toHaveCount(1)
       await menuButton(page).click()
       await expect(menu(page)).toBeVisible()
@@ -418,7 +418,7 @@ test.describe("one site header", () => {
       expect(links, path).toStrictEqual(landing)
     }
 
-    await visit(page, DOCS_PAGE)
+    await visit({ page, path: DOCS_PAGE })
     const sidebarButton = page.getByRole("navigation", { exact: true, name: "Docs" }).getByRole("button", { exact: true, name: "Open docs menu" })
     const header = await page.getByRole("banner").boundingBox()
     expect((await sidebarButton.boundingBox())?.y).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0))
@@ -429,7 +429,7 @@ test.describe("one site header", () => {
 
   for (const { current, path } of CURRENT_ENTRIES) {
     test(`marks ${current.join(", ") || "no entry"} as the current section on ${path}`, async ({ page }) => {
-      await visit(page, path)
+      await visit({ page, path })
 
       const marked = await page
         .getByRole("banner")
@@ -440,7 +440,7 @@ test.describe("one site header", () => {
   }
 
   test("marks Pricing on the pricing section, and never the Start building call to action that leads there", async ({ page }) => {
-    await visit(page, `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}`)
+    await visit({ page, path: `${ROUTES.HOME}#${MARKETING_SECTION_IDS.PRICING}` })
     const header = page.getByRole("banner")
 
     await expect(header.getByRole("link", { exact: true, name: "Pricing" })).toHaveAttribute("aria-current", "page")
@@ -449,7 +449,7 @@ test.describe("one site header", () => {
 
   test("gives the logo a tap target of at least 24 by 24 pixels", async ({ page }) => {
     await page.setViewportSize(MOBILE_VIEWPORT)
-    await visit(page, ROUTES.LICENCE)
+    await visit({ page, path: ROUTES.LICENCE })
     const logo = await page.getByRole("banner").getByRole("link", { exact: true, name: "SaaSy Land" }).boundingBox()
 
     expect(logo?.width).toBeGreaterThanOrEqual(MINIMUM_TARGET)
@@ -458,12 +458,12 @@ test.describe("one site header", () => {
 
   test("holds the first frame of the landing page, the blog and the docs until their header is parsed, and never holds the sign-in page, which has no such header", async ({ page }) => {
     for (const path of HEADER_PAGES) {
-      await visit(page, path)
+      await visit({ page, path })
 
       await expect(page.locator(RENDER_BLOCKING_EXPECT), path).toHaveAttribute("href", `#${SITE_HEADER_ID}`)
       await expect(page.getByRole("banner"), path).toHaveAttribute("id", SITE_HEADER_ID)
     }
-    await visit(page, ROUTES.AUTH.SIGN_IN)
+    await visit({ page, path: ROUTES.AUTH.SIGN_IN })
 
     await expect(page.locator(RENDER_BLOCKING_EXPECT)).toHaveCount(0)
   })
@@ -487,7 +487,7 @@ test.describe("one site header", () => {
       }).observe({ buffered: true, type: "layout-shift" })
     })
 
-    await visit(page, DOCS_PAGE)
+    await visit({ page, path: DOCS_PAGE })
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     const heading = await page.getByRole("heading", { level: 1 }).boundingBox()
     const header = await page.getByRole("banner").boundingBox()
@@ -508,9 +508,9 @@ test.describe("one site header", () => {
   test("the docs article keeps its place and width while the table of contents, which follows it in the document, is still on its way", async ({ page }) => {
     for (const viewport of FRAME_VIEWPORTS) {
       await page.setViewportSize(viewport)
-      const whole = await articleBox(page, DOCS_PAGE, (html) => html)
+      const whole = await articleBox({ page, path: DOCS_PAGE, served: (html) => html })
       await expect(page.locator(`#${TABLE_OF_CONTENTS_ID}`)).toBeVisible()
-      const beforeTableOfContents = await articleBox(page, DOCS_PAGE, (html) => html.slice(0, html.lastIndexOf("<nav", html.indexOf(`id="${TABLE_OF_CONTENTS_ID}"`))))
+      const beforeTableOfContents = await articleBox({ page, path: DOCS_PAGE, served: (html) => html.slice(0, html.lastIndexOf("<nav", html.indexOf(`id="${TABLE_OF_CONTENTS_ID}"`))) })
 
       expect(beforeTableOfContents, `at ${String(viewport.width)} px`).toEqual(whole)
     }
@@ -519,10 +519,10 @@ test.describe("one site header", () => {
   test("the docs sidebar's column has its full width before the sidebar, which follows the layout's opening in the document, has arrived", async ({ page }) => {
     for (const viewport of FRAME_VIEWPORTS) {
       await page.setViewportSize(viewport)
-      const beforeSidebar = await sidebarColumn(page, DOCS_PAGE, (html) => html.slice(0, html.lastIndexOf("<div", html.indexOf(SIDEBAR_PLACEHOLDER))))
+      const beforeSidebar = await sidebarColumn({ page, path: DOCS_PAGE, served: (html) => html.slice(0, html.lastIndexOf("<div", html.indexOf(SIDEBAR_PLACEHOLDER))) })
       await expect(page.locator(`[${SIDEBAR_PLACEHOLDER}]`)).toHaveCount(0)
 
-      expect(beforeSidebar, `at ${String(viewport.width)} px`).toBe(`${String(await tokenWidth(page, SIDEBAR_WIDTH))}px`)
+      expect(beforeSidebar, `at ${String(viewport.width)} px`).toBe(`${String(await tokenWidth({ page, token: SIDEBAR_WIDTH }))}px`)
     }
   })
 })
@@ -530,7 +530,7 @@ test.describe("one site header", () => {
 test.describe("the phone menu", () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize(MOBILE_VIEWPORT)
-    await visit(page, ROUTES.HOME)
+    await visit({ page, path: ROUTES.HOME })
   })
 
   test("is a modal: focus moves to its close button, Tab stays inside, and assistive technology reaches only the menu, with nothing made inert", async ({
@@ -669,7 +669,7 @@ const serverFunctionRequests = (page: Page): string[] => {
   return requests
 }
 
-const headerPreloads = async (page: Page): Promise<boolean[]> => Promise.all(HEADER_DESTINATIONS.map(async (to) => isPreloaded(page, to)))
+const headerPreloads = async (page: Page): Promise<boolean[]> => Promise.all(HEADER_DESTINATIONS.map(async (to) => isPreloaded({ page, to })))
 
 const hydrateHeader = async (page: Page): Promise<void> => {
   await new BasePage(page).waitForHydration(page.getByRole("banner"))
@@ -688,8 +688,8 @@ const moveUntilPreloaded = async (page: Page): Promise<void> => {
   }).toPass()
 }
 
-const waitForHeaderPreloads = async (page: Page, path: string): Promise<void> => {
-  await visit(page, path)
+const waitForHeaderPreloads = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
+  await visit({ page, path })
   await moveUntilPreloaded(page)
 }
 
@@ -728,7 +728,7 @@ const holdServerFunctions = async (page: Page): Promise<() => void> => {
 test.describe("the header's pages", () => {
   for (const { from, link, shown } of PRELOADED_DESTINATIONS) {
     test(`are loaded once a pointer moves on ${from} and it is idle, so ${link} opens while every server function is held`, async ({ page }) => {
-      await waitForHeaderPreloads(page, from)
+      await waitForHeaderPreloads({ page, path: from })
       const release = await holdServerFunctions(page)
 
       await page.getByRole("banner").getByRole("link", { exact: true, name: link }).click()
@@ -740,7 +740,7 @@ test.describe("the header's pages", () => {
 
   test("are loaded on a phone too, so Docs opens from the menu while every server function is held", async ({ page }) => {
     await page.setViewportSize(MOBILE_VIEWPORT)
-    await waitForHeaderPreloads(page, ROUTES.HOME)
+    await waitForHeaderPreloads({ page, path: ROUTES.HOME })
     const release = await holdServerFunctions(page)
 
     await menuButton(page).click()
@@ -756,7 +756,7 @@ test.describe("the header's pages", () => {
       await page.addInitScript(turnOnDataSaver)
       await page.clock.setSystemTime(Date.now() + age)
 
-      await visit(page, ROUTES.HOME)
+      await visit({ page, path: ROUTES.HOME })
       await hydrateHeader(page)
       await movePointer(page)
       await waitUntilIdle(page)
@@ -780,7 +780,7 @@ test.describe("script hints", () => {
   }
 
   test("neither hydration nor the router's preloads add a hint to the head", async ({ page }) => {
-    await visit(page, ROUTES.HOME)
+    await visit({ page, path: ROUTES.HOME })
     const preloaded = await page.evaluate(async (destinations) => {
       const router = Reflect.get(window, "__TSR_ROUTER__")
       if (router === undefined) {
@@ -802,7 +802,7 @@ test.describe("React Aria's press style", () => {
 
       expect(html).toContain(`<style id="${PRESS_STYLE.id}">${PRESS_STYLE.css}</style>`)
 
-      await visit(page, path)
+      await visit({ page, path })
 
       const pressStyles = await page.evaluate(
         (id) => Array.from(document.querySelectorAll("style")).filter((style) => style.id === id || style.textContent.includes("data-react-aria-pressable")).length,
@@ -845,11 +845,11 @@ test.describe("a page nothing interacts with", () => {
   }) => {
     const requests = serverFunctionRequests(page)
     const awayFromHome = headerPagesAwayFrom(ROUTES.HOME)
-    await visit(page, ROUTES.HOME)
+    await visit({ page, path: ROUTES.HOME })
     await waitUntilIdle(page)
 
     expect(requests).toEqual([])
-    expect(await Promise.all(awayFromHome.map(async (to) => isPreloaded(page, to)))).toEqual(awayFromHome.map(() => false))
+    expect(await Promise.all(awayFromHome.map(async (to) => isPreloaded({ page, to })))).toEqual(awayFromHome.map(() => false))
 
     await moveUntilPreloaded(page)
   })
@@ -858,13 +858,13 @@ test.describe("a page nothing interacts with", () => {
 test.describe("a link preloaded on hover", () => {
   test("opens its page without another server function call, because the click reads what the preload put in the query cache", async ({ page }) => {
     const course = `${ROUTES.COURSES}/${TEST_COURSE.slug}`
-    await waitForHeaderPreloads(page, ROUTES.COURSES)
+    await waitForHeaderPreloads({ page, path: ROUTES.COURSES })
     const requests = serverFunctionRequests(page)
     const link = page.getByRole("main").locator(`a[href="${course}"]`).first()
 
     await link.hover()
     await expect.poll(() => requests.length).toBeGreaterThan(0)
-    await expect.poll(() => isPreloaded(page, course)).toBe(true)
+    await expect.poll(() => isPreloaded({ page, to: course })).toBe(true)
     requests.length = 0
     await link.click()
 
@@ -877,7 +877,7 @@ test.describe("a link preloaded on hover", () => {
 test.describe("Sonner's styles", () => {
   for (const path of PUBLIC_PAGES) {
     test(`${path} gets them from its stylesheet and adds no style element for them`, async ({ page }) => {
-      await visit(page, path)
+      await visit({ page, path })
 
       const sources = await page.evaluate(
         (selector) => ({

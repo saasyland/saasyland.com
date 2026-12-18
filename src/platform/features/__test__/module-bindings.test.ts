@@ -4,20 +4,21 @@ import { BINDING_KIND, DEFAULT_EXPORT, analyzeModule } from "~/src/platform/feat
 
 const FILE = "src/probe.tsx"
 
-const textOf = (source: string, { end, start }: { readonly end: number; readonly start: number }): string => source.slice(start, end)
+const textOf = ({ end, source, start }: { readonly end: number; readonly source: string; readonly start: number }): string =>
+  source.slice(start, end)
 
-const referencesTo = (source: string, name: string): string[] =>
-  analyzeModule(FILE, `${source}\nimport { ${name} } from "./probe"\n`)
+const referencesTo = ({ name, source }: { readonly name: string; readonly source: string }): string[] =>
+  analyzeModule({ file: FILE, source: `${source}\nimport { ${name} } from "./probe"\n` })
     .bindings.filter((binding) => binding.name === name)
-    .flatMap(({ references }) => references.map((reference) => textOf(source, reference)))
+    .flatMap(({ references }) => references.map((reference) => textOf({ ...reference, source })))
 
-const countOf = (source: string, name: string): number => referencesTo(source, name).length
+const countOf = ({ name, source }: { readonly name: string; readonly source: string }): number => referencesTo({ name, source }).length
 
 describe("analyzeModule: module bindings", () => {
   it("reads every import with the path of the export it names", () => {
     const source = 'import Default, * as Space from "./a"\nimport { named, "string name" as alias, type Shape } from "./b"\n'
 
-    expect(analyzeModule(FILE, source).bindings.map(({ kind, name, path }) => ({ kind, name, path }))).toStrictEqual([
+    expect(analyzeModule({ file: FILE, source }).bindings.map(({ kind, name, path }) => ({ kind, name, path }))).toStrictEqual([
       { kind: BINDING_KIND.IMPORT, name: "Default", path: [DEFAULT_EXPORT] },
       { kind: BINDING_KIND.IMPORT, name: "Space", path: [] },
       { kind: BINDING_KIND.IMPORT, name: "named", path: ["named"] },
@@ -45,7 +46,7 @@ describe("analyzeModule: module bindings", () => {
     ].join("\n")
 
     expect(
-      analyzeModule("src/probe.ts", source).bindings.flatMap((binding) =>
+      analyzeModule({ file: "src/probe.ts", source }).bindings.flatMap((binding) =>
         binding.kind === BINDING_KIND.LOCAL ? [`${binding.name}:${String(binding.removable)}`] : [],
       ),
     ).toStrictEqual([
@@ -67,21 +68,21 @@ describe("analyzeModule: module bindings", () => {
   })
 
   it("reads no name from an anonymous default export", () => {
-    expect(analyzeModule("src/probe.ts", "export default class {}\n").bindings).toStrictEqual([])
+    expect(analyzeModule({ file: "src/probe.ts", source: "export default class {}\n" }).bindings).toStrictEqual([])
   })
 
   it("shares the references of declarations that merge under one name", () => {
-    const { bindings } = analyzeModule(
-      "src/probe.ts",
-      "function f(value: string): string\nfunction f(value: unknown) {\n  return value\n}\nf(1)\n",
-    )
+    const { bindings } = analyzeModule({
+      file: "src/probe.ts",
+      source: "function f(value: string): string\nfunction f(value: unknown) {\n  return value\n}\nf(1)\n",
+    })
 
     expect(bindings.map(({ references }) => references.length)).toStrictEqual([1, 1])
     expect(bindings[0]?.references).toBe(bindings[1]?.references)
   })
 
   it("refuses a file it cannot parse, rather than prune references it never read", () => {
-    expect(() => analyzeModule(FILE, "const = 1")).toThrow(`${FILE} does not parse`)
+    expect(() => analyzeModule({ file: FILE, source: "const = 1" })).toThrow(`${FILE} does not parse`)
   })
 })
 
@@ -99,7 +100,7 @@ describe("analyzeModule: references", () => {
       "export default Item",
     ].join("\n")
 
-    expect(countOf(source, "Item")).toBe(17)
+    expect(countOf({ name: "Item", source })).toBe(17)
   })
 
   it("skips names that are not references: keys, members, labels, exported names and declarations", () => {
@@ -120,7 +121,7 @@ describe("analyzeModule: references", () => {
       'type Imported = import("./other").Item',
     ].join("\n")
 
-    expect(countOf(source, "Item")).toBe(0)
+    expect(countOf({ name: "Item", source })).toBe(0)
   })
 
   it("lets every inner declaration shadow a module name of the same spelling", () => {
@@ -154,16 +155,16 @@ describe("analyzeModule: references", () => {
       "const s = function () { return Item }",
     ].join("\n")
 
-    expect(referencesTo(source, "Item")).toStrictEqual(["Item", "Item", "Item"])
+    expect(referencesTo({ name: "Item", source })).toStrictEqual(["Item", "Item", "Item"])
   })
 
   it("tracks every local with its references, and marks the ones the pruning may delete", () => {
     const source =
       "function outer(parameter) {\n  const kept = 1\n  const { picked, ...rest } = values\n  const [first, , last] = values\n  function inner() {}\n  return [parameter, kept, picked, rest, first, last, inner]\n}\n"
-    const { locals } = analyzeModule(FILE, source)
+    const { locals } = analyzeModule({ file: FILE, source })
 
     expect(
-      locals.map(({ declaration, references, removable }) => [textOf(source, declaration), references.length, removable]),
+      locals.map(({ declaration, references, removable }) => [textOf({ ...declaration, source }), references.length, removable]),
     ).toStrictEqual([
       ["parameter", 1, false],
       ["kept = 1", 1, true],
@@ -180,20 +181,23 @@ describe("analyzeModule: arrays, dynamic imports and ambient modules", () => {
   it("lists every array literal, every block and every import whose module is a string", () => {
     const source =
       'const list = [[1], 2]\nconst lazy = () => import("./lazy")\nconst dynamic = import("./" + name)\ntype Module = typeof import("./types")\nfunction run() {\n  if (list) {}\n}\n'
-    const { arrays, blocks, imports } = analyzeModule(FILE, source)
+    const { arrays, blocks, imports } = analyzeModule({ file: FILE, source })
 
-    expect(arrays.map((array) => textOf(source, array))).toStrictEqual(["[[1], 2]", "[1]"])
-    expect(blocks.map((block) => textOf(source, block))).toStrictEqual(["{\n  if (list) {}\n}", "{}"])
+    expect(arrays.map((array) => textOf({ ...array, source }))).toStrictEqual(["[[1], 2]", "[1]"])
+    expect(blocks.map((block) => textOf({ ...block, source }))).toStrictEqual(["{\n  if (list) {}\n}", "{}"])
     expect(imports.map(({ source: module }) => module)).toStrictEqual(["./lazy", "./types"])
   })
 
   it("reads the modules a script declaration file declares, but not the ones a module file augments", () => {
     expect(
-      analyzeModule("src/a.d.ts", 'declare module "virtual:a" {}\ndeclare module Space {}\ninterface Window {}\n').ambientModules,
+      analyzeModule({ file: "src/a.d.ts", source: 'declare module "virtual:a" {}\ndeclare module Space {}\ninterface Window {}\n' })
+        .ambientModules,
     ).toStrictEqual(["virtual:a"])
 
     for (const statement of ['import "x"', 'export * from "x"', "export default 1", "export {}"]) {
-      expect(analyzeModule("src/a.d.ts", `${statement}\ndeclare module "virtual:a" {}\n`).ambientModules).toStrictEqual([])
+      expect(analyzeModule({ file: "src/a.d.ts", source: `${statement}\ndeclare module "virtual:a" {}\n` }).ambientModules).toStrictEqual(
+        [],
+      )
     }
   })
 })

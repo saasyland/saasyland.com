@@ -44,7 +44,10 @@ const buildCourseRouter = ({ catalogue, data, locale, path }: CourseRouterOption
   setCoursePage(data)
   for (const { slug } of data.chapters.flatMap((chapter) => chapter.lessons)) {
     queryClient.setQueryData(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: slug }).queryKey, PLAYBACK)
-    queryClient.setQueryData(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: slug, locale }).queryKey, lessonPageOf(data, slug))
+    queryClient.setQueryData(
+      lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: slug, locale }).queryKey,
+      lessonPageOf({ slug, source: data }),
+    )
   }
 
   const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
@@ -85,7 +88,13 @@ export const createCourseRouter = (options: CourseRouterOptions): CourseRouter =
   return router
 }
 
-export const mountCourseRouter = async (router: CourseRouter, locale: SupportedLocale = "en-US") => {
+export const mountCourseRouter = async ({
+  locale = "en-US",
+  router,
+}: {
+  readonly locale?: SupportedLocale
+  readonly router: CourseRouter
+}) => {
   const view = render(
     <QueryClientProvider client={router.options.context.queryClient}>
       <IntlProvider
@@ -111,7 +120,7 @@ export const renderCourses = async ({
 }: Partial<CourseRouterOptions> & Pick<CourseRouterOptions, "path">) => {
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${path}`))
   const router = createCourseRouter({ catalogue, data, locale, path })
-  await mountCourseRouter(router, locale)
+  await mountCourseRouter({ locale, router })
 
   return router
 }

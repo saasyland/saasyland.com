@@ -26,7 +26,7 @@ const renderPanel = (rows: LessonProgress["courseProgress"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(courseProgressQuery.queryKey, { learners: 12, rows })
 
-  return renderAdmin(<CourseProgress />, { queryClient })
+  return renderAdmin({ queryClient, ui: <CourseProgress /> })
 }
 
 describe("course progress panel", () => {

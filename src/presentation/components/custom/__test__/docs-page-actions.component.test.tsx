@@ -18,12 +18,14 @@ const MARKDOWN = `/${GERMAN}${PAGE}.md`
 
 const renderActions = async () => {
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000/${GERMAN}${PAGE}`))
-  renderWithRouter(
-    <IntlProvider locale={GERMAN} messages={getTestMessages(GERMAN)} timeZone="UTC">
-      <DocsPageActions />
-    </IntlProvider>,
-    { router: createTestRouter(`/${GERMAN}${PAGE}`) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path: `/${GERMAN}${PAGE}` }),
+    ui: (
+      <IntlProvider locale={GERMAN} messages={getTestMessages(GERMAN)} timeZone="UTC">
+        <DocsPageActions />
+      </IntlProvider>
+    ),
+  })
   await screen.findByRole("link", { name: germanMessages.page.viewAsMarkdown })
 }
 

@@ -30,7 +30,7 @@ const HEADINGS: ReadonlyMap<string, ReadonlySet<string>> = new Map([
 
 const { scripts } = zod.object({ scripts: zod.record(zod.string(), zod.string()) }).parse(JSON.parse(readFileSync("package.json", "utf8")))
 
-const linksOf = (file: string, source: string): string[] =>
+const linksOf = ({ file, source }: { readonly file: string; readonly source: string }): string[] =>
   anchorLinksOf({ file, pages: PAGES, source }).map(({ anchor, line, page }) => `${String(line)} ${page}#${anchor}`)
 
 describe("docsPageOf", () => {
@@ -52,7 +52,7 @@ describe("anchorLinksOf", () => {
       `<a href="/docs/conventions/routes#skeletons">x</a> [home](${APP_URL}/docs#start)`,
     ].join("\n")
 
-    expect(linksOf(ROUTES_PAGE, source)).toStrictEqual([
+    expect(linksOf({ file: ROUTES_PAGE, source })).toStrictEqual([
       `1 ${ROUTES_PAGE}#streamed-sections`,
       `2 ${ROUTES_PAGE}#skeletons`,
       `2 ${DOCS_INDEX}#start`,
@@ -60,46 +60,52 @@ describe("anchorLinksOf", () => {
   })
 
   it("reads the link's locale from the page, and decodes the anchor", () => {
-    expect(linksOf("content/blog/probe.de-DE.mdx", "[a](/docs/conventions/routes#streamed%2Dsections)")).toStrictEqual([
+    expect(linksOf({ file: "content/blog/probe.de-DE.mdx", source: "[a](/docs/conventions/routes#streamed%2Dsections)" })).toStrictEqual([
       `1 ${GERMAN_ROUTES_PAGE}#streamed-sections`,
     ])
   })
 
   it("reads links to a heading of the same docs page or blog post, and not in a changelog entry", () => {
-    expect(linksOf(POST, "[a](#sources)")).toStrictEqual([`1 ${POST}#sources`])
-    expect(linksOf(ENTRY, "[a](#sources)")).toStrictEqual([])
+    expect(linksOf({ file: POST, source: "[a](#sources)" })).toStrictEqual([`1 ${POST}#sources`])
+    expect(linksOf({ file: ENTRY, source: "[a](#sources)" })).toStrictEqual([])
   })
 
   it("reads links from a Markdown file to the source of a docs page, from the file's folder", () => {
     const source =
       "[a](content/docs/conventions/routes.en-US.mdx#skeletons) [b](../content/docs/conventions/routes.de-DE.mdx#streamed-sections) [c](README.md#x)"
 
-    expect(linksOf("README.md", source)).toStrictEqual([
+    expect(linksOf({ file: "README.md", source })).toStrictEqual([
       `1 ${ROUTES_PAGE}#skeletons`,
       "1 ../content/docs/conventions/routes.de-DE.mdx#streamed-sections",
     ])
-    expect(linksOf("remotion/README.md", source)).toStrictEqual([
+    expect(linksOf({ file: "remotion/README.md", source })).toStrictEqual([
       `1 remotion/${ROUTES_PAGE}#skeletons`,
       `1 ${GERMAN_ROUTES_PAGE}#streamed-sections`,
     ])
-    expect(linksOf(POST, "[a](content/docs/conventions/routes.en-US.mdx#skeletons)")).toStrictEqual([])
+    expect(linksOf({ file: POST, source: "[a](content/docs/conventions/routes.en-US.mdx#skeletons)" })).toStrictEqual([])
   })
 
   it("reads a link to the site from a Markdown file in the default locale", () => {
-    expect(linksOf(".github/CONTRIBUTING.md", `[a](${APP_URL}/docs/conventions/routes#skeletons)`)).toStrictEqual([
+    expect(linksOf({ file: ".github/CONTRIBUTING.md", source: `[a](${APP_URL}/docs/conventions/routes#skeletons)` })).toStrictEqual([
       `1 ${ROUTES_PAGE}#skeletons`,
     ])
   })
 
   it("reads links in messages, in the messages' locale", () => {
     expect(
-      linksOf("messages/de-DE/pages.probe.json", '{\n  "body": "<a href=\\"/docs/conventions/routes#streamed-sections\\">x</a>"\n}'),
+      linksOf({
+        file: "messages/de-DE/pages.probe.json",
+        source: '{\n  "body": "<a href=\\"/docs/conventions/routes#streamed-sections\\">x</a>"\n}',
+      }),
     ).toStrictEqual([`2 ${GERMAN_ROUTES_PAGE}#streamed-sections`])
   })
 
   it("leaves out links in code", () => {
     expect(
-      linksOf(ROUTES_PAGE, `\`[a](/docs/conventions/routes#gone)\`\n\n${FENCE}md\n[a](/docs/conventions/routes#gone)\n${FENCE}`),
+      linksOf({
+        file: ROUTES_PAGE,
+        source: `\`[a](/docs/conventions/routes#gone)\`\n\n${FENCE}md\n[a](/docs/conventions/routes#gone)\n${FENCE}`,
+      }),
     ).toStrictEqual([])
   })
 })
@@ -172,7 +178,7 @@ describe("docsAnchorProblems", () => {
         ["src/probe.ts", "export const a = '[a](/docs/conventions/routes#gone)'\n"],
       ]),
     )
-    const git = systemExecutable(SYSTEM_EXECUTABLE.GIT)
+    const git = systemExecutable({ name: SYSTEM_EXECUTABLE.GIT })
 
     spawnSync(git, ["init", "--quiet"], { cwd: root })
     spawnSync(git, ["add", "--all"], { cwd: root })

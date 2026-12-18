@@ -27,22 +27,41 @@ const rethrowRefusal = (error: unknown): never => {
   throw error
 }
 
-const refundOf = ({ amount, currency, id, status }: models.Refund) => ({ amount: moneyOf(amount, currency), id, status })
+const refundOf = ({ amount, currency, id, status }: models.Refund) => ({
+  amount: moneyOf({ code: currency, minorUnits: amount }),
+  id,
+  status,
+})
 
-const earlierRefund = async (orderId: string, idempotencyKey: string): Promise<models.Refund | undefined> => {
+const earlierRefund = async ({
+  idempotencyKey,
+  orderId,
+}: {
+  readonly idempotencyKey: string
+  readonly orderId: string
+}): Promise<models.Refund | undefined> => {
   const { items } = await polar.refunds.list({ limit: ORDER_REFUNDS_PER_PAGE, order_id: orderId })
 
   return items.find(({ metadata }) => metadata[ORDER_REFUND_METADATA.IDEMPOTENCY_KEY] === idempotencyKey)
 }
 
-const createRefund = async ({ amount, comment, idempotencyKey, orderId, reason }: Order["refundOrder"], actorId: string) => {
-  const [live, earlier] = await Promise.all([polar.orders.get(orderId).catch(rethrowPolarError), earlierRefund(orderId, idempotencyKey)])
+const createRefund = async ({
+  actorId,
+  options: { amount, comment, idempotencyKey, orderId, reason },
+}: {
+  readonly actorId: string
+  readonly options: Order["refundOrder"]
+}) => {
+  const [live, earlier] = await Promise.all([
+    polar.orders.get(orderId).catch(rethrowPolarError),
+    earlierRefund({ idempotencyKey, orderId }),
+  ])
 
   if (earlier !== undefined) {
     return refundOf(earlier)
   }
 
-  const minorUnits = toMinorUnits(amount, moneyOf(live.refundable_amount, live.currency).currency)
+  const minorUnits = toMinorUnits({ amount, currency: moneyOf({ code: live.currency, minorUnits: live.refundable_amount }).currency })
 
   if (minorUnits > live.refundable_amount) {
     throw new AppError(ERROR_CODES.VALIDATION)
@@ -73,7 +92,7 @@ export const refundOrder = createServerFn({ method: "POST" })
     }
 
     try {
-      return await createRefund(data, auth.user.id)
+      return await createRefund({ actorId: auth.user.id, options: data })
     } finally {
       await releaseRateLimit(lock)
     }

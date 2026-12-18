@@ -94,13 +94,19 @@ export const buy = async (tier: LicenseTier = LICENSE_TIER.CORE): Promise<Buyer>
   await db.insert(user).values({ email: `${userId}@example.test`, id: userId, name: "Buyer" })
   const order = createPolarOrder({ externalCustomerId: userId, productId: POLAR_PRODUCT_IDS[tier] })
   await licenseWebhookHandlers.onOrderPaid({ data: order })
-  const grant = grantPolarLicenseKey(order)
+  const grant = grantPolarLicenseKey({ order })
   await licenseWebhookHandlers.onBenefitGrantCreated({ data: grant })
 
   return { grant, key: polarLicenseKeyOf(grant).key, order }
 }
 
-const connect = ({ address = ADDRESS, key, machine }: Credentials, build: (connection: Api["connection"]) => Request): Request => {
+const connect = ({
+  build,
+  credentials: { address = ADDRESS, key, machine },
+}: {
+  readonly build: (connection: Api["connection"]) => Request
+  readonly credentials: Credentials
+}): Request => {
   const request = build({ credentials: { key, machine }, origin: TEST_APP_URL })
   const headers = new Headers(request.headers)
   headers.set(IP_ADDRESS_HEADER, address)
@@ -108,16 +114,20 @@ const connect = ({ address = ADDRESS, key, machine }: Credentials, build: (conne
   return new Request(request, { headers })
 }
 
-export const exchange = async <Schema extends zod.ZodType>(
-  endpoint: {
+export const exchange = async <Schema extends zod.ZodType>({
+  endpoint,
+  handler,
+  request,
+}: {
+  readonly endpoint: {
     readonly errors: readonly Api["errorCode"][]
     readonly response: Schema
     readonly route: string
     readonly statuses: readonly number[]
-  },
-  handler: (call: ApiCall) => Promise<Response>,
-  request: Request,
-) => {
+  }
+  readonly handler: (call: ApiCall) => Promise<Response>
+  readonly request: Request
+}) => {
   const params = new URLPattern({ pathname: `${API_BASE_PATH}${endpoint.route}` }).exec(request.url)?.pathname.groups
   const response = await handler({ params, request })
 
@@ -125,48 +135,77 @@ export const exchange = async <Schema extends zod.ZodType>(
 }
 
 export const getLicense = (credentials: Credentials) =>
-  exchange(
-    API_ENDPOINT.LICENSE,
-    licenseApiHandlers.license,
-    connect(credentials, (connection) => apiRequest(API_ENDPOINT.LICENSE, {}, connection)),
-  )
+  exchange({
+    endpoint: API_ENDPOINT.LICENSE,
+    handler: licenseApiHandlers.license,
+    request: connect({ build: (connection) => apiRequest(API_ENDPOINT.LICENSE, {}, connection), credentials }),
+  })
 
-export const activate = (credentials: Credentials, input: Api["activateRequest"] = STUDIO_ACTIVATION) =>
-  exchange(
-    API_ENDPOINT.ACTIVATE,
-    licenseApiHandlers.activate,
-    connect(credentials, (connection) => apiRequest(API_ENDPOINT.ACTIVATE, input, connection)),
-  )
+export const activate = ({
+  credentials,
+  input = STUDIO_ACTIVATION,
+}: {
+  readonly credentials: Credentials
+  readonly input?: Api["activateRequest"]
+}) =>
+  exchange({
+    endpoint: API_ENDPOINT.ACTIVATE,
+    handler: licenseApiHandlers.activate,
+    request: connect({ build: (connection) => apiRequest(API_ENDPOINT.ACTIVATE, input, connection), credentials }),
+  })
 
-export const validate = (credentials: Credentials, activationId: string) =>
-  exchange(
-    API_ENDPOINT.VALIDATE,
-    licenseApiHandlers.validate,
-    connect(credentials, (connection) => apiRequest(API_ENDPOINT.VALIDATE, { params: { activationId } }, connection)),
-  )
+export const validate = ({ activationId, credentials }: { readonly activationId: string; readonly credentials: Credentials }) =>
+  exchange({
+    endpoint: API_ENDPOINT.VALIDATE,
+    handler: licenseApiHandlers.validate,
+    request: connect({
+      build: (connection) => apiRequest(API_ENDPOINT.VALIDATE, { params: { activationId } }, connection),
+      credentials,
+    }),
+  })
 
-export const requestBundle = (credentials: Credentials, activationId: string, body: Api["bundleRequest"]["body"] = BUNDLE_REQUEST) =>
-  exchange(
-    API_ENDPOINT.BUNDLE,
-    licenseApiHandlers.bundle,
-    connect(credentials, (connection) => apiRequest(API_ENDPOINT.BUNDLE, { body, params: { activationId } }, connection)),
-  )
+export const requestBundle = ({
+  activationId,
+  body = BUNDLE_REQUEST,
+  credentials,
+}: {
+  readonly activationId: string
+  readonly body?: Api["bundleRequest"]["body"]
+  readonly credentials: Credentials
+}) =>
+  exchange({
+    endpoint: API_ENDPOINT.BUNDLE,
+    handler: licenseApiHandlers.bundle,
+    request: connect({
+      build: (connection) => apiRequest(API_ENDPOINT.BUNDLE, { body, params: { activationId } }, connection),
+      credentials,
+    }),
+  })
 
-export const deactivate = (credentials: Credentials, activationId: string) =>
-  exchange(
-    API_ENDPOINT.DEACTIVATE,
-    licenseApiHandlers.deactivate,
-    connect(credentials, (connection) => apiRequest(API_ENDPOINT.DEACTIVATE, { params: { activationId } }, connection)),
-  )
+export const deactivate = ({ activationId, credentials }: { readonly activationId: string; readonly credentials: Credentials }) =>
+  exchange({
+    endpoint: API_ENDPOINT.DEACTIVATE,
+    handler: licenseApiHandlers.deactivate,
+    request: connect({
+      build: (connection) => apiRequest(API_ENDPOINT.DEACTIVATE, { params: { activationId } }, connection),
+      credentials,
+    }),
+  })
 
-export const activated = async (credentials: Credentials, input: Api["activateRequest"] = STUDIO_ACTIVATION): Promise<string> => {
-  const { result } = await activate(credentials, input)
+export const activated = async ({
+  credentials,
+  input = STUDIO_ACTIVATION,
+}: {
+  readonly credentials: Credentials
+  readonly input?: Api["activateRequest"]
+}): Promise<string> => {
+  const { result } = await activate({ credentials, input })
   assert(result.success)
 
   return result.data.activationId
 }
 
-export const summary = (tier: LicenseTier, machinesUsed: number): Api["license"] => ({
+export const summary = ({ machinesUsed, tier }: { readonly machinesUsed: number; readonly tier: LicenseTier }): Api["license"] => ({
   machineLimit: LICENSE_ACTIVATION_LIMITS[tier],
   machinesUsed,
   tier,
@@ -174,15 +213,19 @@ export const summary = (tier: LicenseTier, machinesUsed: number): Api["license"]
 
 export const ENDPOINT_CALLS = [
   { call: (credentials: Credentials) => getLicense(credentials), endpoint: API_ENDPOINT.LICENSE, name: "LICENSE" },
-  { call: (credentials: Credentials) => activate(credentials), endpoint: API_ENDPOINT.ACTIVATE, name: "ACTIVATE" },
-  { call: (credentials: Credentials) => validate(credentials, crypto.randomUUID()), endpoint: API_ENDPOINT.VALIDATE, name: "VALIDATE" },
+  { call: (credentials: Credentials) => activate({ credentials }), endpoint: API_ENDPOINT.ACTIVATE, name: "ACTIVATE" },
   {
-    call: (credentials: Credentials) => requestBundle(credentials, crypto.randomUUID()),
+    call: (credentials: Credentials) => validate({ activationId: crypto.randomUUID(), credentials }),
+    endpoint: API_ENDPOINT.VALIDATE,
+    name: "VALIDATE",
+  },
+  {
+    call: (credentials: Credentials) => requestBundle({ activationId: crypto.randomUUID(), credentials }),
     endpoint: API_ENDPOINT.BUNDLE,
     name: "BUNDLE",
   },
   {
-    call: (credentials: Credentials) => deactivate(credentials, crypto.randomUUID()),
+    call: (credentials: Credentials) => deactivate({ activationId: crypto.randomUUID(), credentials }),
     endpoint: API_ENDPOINT.DEACTIVATE,
     name: "DEACTIVATE",
   },
@@ -200,26 +243,36 @@ export const expectServiceUnavailable = ({ headers, result }: { readonly headers
 
 export const consoleErrors = (): MockInstance<typeof console.error> => vi.spyOn(console, "error").mockImplementation(() => {})
 
-export const expectFailureLogged = (
-  errors: MockInstance<typeof console.error>,
-  { method, route }: Pick<Api["endpoint"], "method" | "route">,
-  reason: string,
-): void => {
+export const expectFailureLogged = ({
+  errors,
+  pick: { method, route },
+  reason,
+}: {
+  readonly errors: MockInstance<typeof console.error>
+  readonly pick: Pick<Api["endpoint"], "method" | "route">
+  readonly reason: string
+}): void => {
   expect(errors).toHaveBeenCalledExactlyOnceWith(`[license] ${method} ${API_BASE_PATH}${route} failed`, expect.stringContaining(reason))
 }
 
-export const expectKeyNotLogged = (errors: MockInstance<typeof console.error>, key: string): void => {
+export const expectKeyNotLogged = ({
+  errors,
+  key,
+}: {
+  readonly errors: MockInstance<typeof console.error>
+  readonly key: string
+}): void => {
   expect(errors).not.toHaveBeenCalledWith(expect.anything(), expect.stringContaining(key))
 }
 
-export const expectInvalid = (result: unknown, ...paths: string[]): void => {
+export const expectInvalid = ({ paths = [], result }: { readonly paths?: string[]; readonly result: unknown }): void => {
   expect(result).toMatchObject({ failure: { code: API_ERROR.INVALID_REQUEST, issues: paths.map((path) => ({ path })) }, success: false })
 }
 
-export const rawRequest = (route: string, init: RequestInit): Request =>
+export const rawRequest = ({ init, route }: { readonly init: RequestInit; readonly route: string }): Request =>
   new Request(new URL(`${API_BASE_PATH}${route}`, TEST_APP_URL), init)
 
-export const signedHeaders = (key: string, machine: string): Record<string, string> => ({
+export const signedHeaders = ({ key, machine }: { readonly key: string; readonly machine: string }): Record<string, string> => ({
   [API_HEADER.AUTHORIZATION]: `${AUTHORIZATION_SCHEME} ${key}`,
   [API_HEADER.MACHINE]: machine,
   [IP_ADDRESS_HEADER]: ADDRESS,

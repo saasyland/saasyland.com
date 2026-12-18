@@ -23,16 +23,21 @@ export const LICENSE_TEST_REGIONAL_BANDS = [
 
 export const TEST_REGIONAL_COUNTRY = "PL"
 
-export const testRegionalPrice = (price: number, country: string): number => {
+export const testRegionalPrice = ({ country, price }: { readonly country: string; readonly price: number }): number => {
   const basisPoints = LICENSE_TEST_REGIONAL_BANDS.find(({ countries }) => countries.some((code) => code === country))?.basisPoints ?? 0
 
   return Math.floor((price * (POLAR_BASIS_POINTS_PER_WHOLE - basisPoints)) / POLAR_BASIS_POINTS_PER_WHOLE)
 }
 
-export const licensePolarProduct = (tier: LicenseTier, id: string): PolarProduct => ({
+export const licensePolarProduct = ({ id, tier }: { readonly id: string; readonly tier: LicenseTier }): PolarProduct => ({
   id,
   name: pricingMessages.tiers[tier].name,
-  price: { amount: toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE), currency: DEFAULT_CURRENCY_CODE },
+  price: { amount: toMinorUnits({ amount: LICENSE_TEST_PRICES[tier], currency: DEFAULT_CURRENCY_CODE }), currency: DEFAULT_CURRENCY_CODE },
   recurringInterval: null,
   requiredCheckboxes: [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT],
 })
+
+export const listPrice = (tier: LicenseTier): number => toMinorUnits({ amount: LICENSE_TEST_PRICES[tier], currency: DEFAULT_CURRENCY_CODE })
+
+export const regionalPrice = ({ country, tier }: { readonly country: string; readonly tier: LicenseTier }): number =>
+  toMinorUnits({ amount: testRegionalPrice({ country, price: LICENSE_TEST_PRICES[tier] }), currency: DEFAULT_CURRENCY_CODE })

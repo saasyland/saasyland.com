@@ -128,10 +128,10 @@ describe("locale resolution request boundary", () => {
 
 describe("locale cookie", () => {
   it("reads a supported locale from the locale cookie", () => {
-    expect(parseLocaleCookie(createCookieHeader(I18N.COOKIE_NAME, "pl-PL"))).toBe("pl-PL")
+    expect(parseLocaleCookie(createCookieHeader({ name: I18N.COOKIE_NAME, value: "pl-PL" }))).toBe("pl-PL")
   })
 
-  it.each([null, createCookieHeader(I18N.COOKIE_NAME, "invalid"), createCookieHeader("other", "pl-PL")])(
+  it.each([null, createCookieHeader({ name: I18N.COOKIE_NAME, value: "invalid" }), createCookieHeader({ name: "other", value: "pl-PL" })])(
     "ignores a missing or unsupported locale cookie: %j",
     (cookie) => {
       expect(parseLocaleCookie(cookie)).toBeUndefined()

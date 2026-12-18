@@ -29,6 +29,6 @@ describe("isWorkspacePage", () => {
     { fullPath: "/administrators", page: false },
     { fullPath: ROUTES.APP.INDEX, page: false },
   ])("counts $fullPath as a console page whose code loads ahead: $page", ({ fullPath, page }) => {
-    expect(isWorkspacePage(ROUTES.ADMIN.INDEX, { fullPath })).toBe(page)
+    expect(isWorkspacePage({ route: { fullPath }, workspace: ROUTES.ADMIN.INDEX })).toBe(page)
   })
 })

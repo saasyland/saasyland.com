@@ -74,7 +74,7 @@ const changelogToc = ({ days, locale, page }: { days: readonly string[]; locale:
       url: anchor({ id: date, index }),
     }
 
-    if (!startsChangelogMonth(days, index)) {
+    if (!startsChangelogMonth({ dates: days, index })) {
       return [day]
     }
 

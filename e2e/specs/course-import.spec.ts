@@ -18,7 +18,7 @@ const [admin] = TEST_ACCOUNTS
 const curriculum = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
 const [firstCourse] = curriculum.courses
 
-const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
+const signInAsAdmin = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   await authPage.gotoSignIn()
   await authPage.emailField().fill(admin.email)
@@ -28,7 +28,7 @@ const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
   await expect(page).toHaveURL(/\/admin\/?$/u)
 }
 
-const checkCurriculum = async (page: Page, appPage: BasePage) => {
+const checkCurriculum = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
   await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await page.getByRole("button", { name: "Import", exact: true }).click()
@@ -47,9 +47,9 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
   page,
 }) => {
   assert(firstCourse)
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
 
-  const dialog = await checkCurriculum(page, appPage)
+  const dialog = await checkCurriculum({ page, appPage })
   if (await dialog.getByText(PLAN_TITLE).isVisible()) {
     await expect(dialog.getByText(/^5\sto add, 0\sto update, 0\sunchanged, 0\sto remove, \d+\snot in the file and kept$/u)).toBeVisible()
     await expect(dialog.getByText("74 to add, 0 to update, 0 unchanged, 0 to remove, 0 not in the file and kept")).toBeVisible()
@@ -71,7 +71,7 @@ test("an administrator imports the curriculum, visitors see it being recorded, a
   await expect(page.getByText("Free preview", { exact: true })).toHaveCount(0)
   await expect(page.getByRole("link", { name: "Get Complete" })).toHaveCount(0)
 
-  const again = await checkCurriculum(page, appPage)
+  const again = await checkCurriculum({ page, appPage })
   await expect(again.getByText(NO_CHANGES)).toBeVisible()
   await expect(again.getByRole("button", { name: "Import", exact: true })).toBeDisabled()
 })

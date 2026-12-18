@@ -286,12 +286,18 @@ Le lendemain, #220 a fait de même pour le tutoiement et le vouvoiement. Chaque 
 L’audit ci-dessus a montré que notre règle « pas de commentaires » n’était imposée que par accident. Voici la règle qui a comblé la lacune, écrite pour l’API de règles d’ESLint, qu’Oxlint charge aussi (« l’API de plugins d’Oxlint est compatible avec ESLint v9+ ») ; la nôtre est `code-style/no-comments` dans `src/platform/lint/code-style-plugin.ts`, telle qu’elle est aujourd’hui, avec la seule exception qu’elle a acquise depuis : pour le rare commentaire vraiment nécessaire, une ligne unique qui renvoie à l’endroit où se trouve la justification :
 
 ```ts title="src/platform/lint/code-style-plugin.ts"
-export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
+export const isLinkComment = ({
+  comment,
+  comments,
+}: {
+  readonly comment: CommentSpan
+  readonly comments: readonly CommentSpan[]
+}): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
   !TASK_MARKER.test(comment.text) &&
   LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone(comment, comments)
+  standsAlone({ comment, comments })
 
 export const noComments = defineRule({
   create: (context) => ({
@@ -302,7 +308,7 @@ export const noComments = defineRule({
         .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
 
       for (const comment of comments) {
-        if (!isLinkComment(comment, comments)) {
+        if (!isLinkComment({ comment, comments })) {
           context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
         }
       }

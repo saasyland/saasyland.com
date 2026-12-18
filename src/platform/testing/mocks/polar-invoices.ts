@@ -24,7 +24,7 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
       return notFound()
     }
 
-    return respond(HTTP_STATUS.OK, { url: polarInvoiceUrl(orderId) } satisfies models.OrderInvoice)
+    return respond({ body: { url: polarInvoiceUrl(orderId) } satisfies models.OrderInvoice, status: HTTP_STATUS.OK })
   }
 
   const INVOICE_STATUSES: ReadonlySet<models.OrderStatus> = new Set([
@@ -42,30 +42,30 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
     }
 
     if (!INVOICE_STATUSES.has(order.status)) {
-      return refuse(
-        HTTP_STATUS.CONFLICT,
-        {
+      return refuse({
+        body: {
           detail: "Order is not eligible for invoice generation.",
           error: "OrderNotEligibleForInvoice",
         } satisfies models.OrderNotEligibleForInvoice,
-        `order ${orderId} is ${order.status}`,
-      )
+        reason: `order ${orderId} is ${order.status}`,
+        status: HTTP_STATUS.CONFLICT,
+      })
     }
 
     if (order.billing_name === null || order.billing_address === null) {
-      return refuse(
-        HTTP_STATUS.UNPROCESSABLE_CONTENT,
-        {
+      return refuse({
+        body: {
           detail: "Order is missing billing name or address.",
           error: "MissingInvoiceBillingDetails",
         } satisfies models.MissingInvoiceBillingDetails,
-        `order ${orderId} has no billing name or address`,
-      )
+        reason: `order ${orderId} has no billing name or address`,
+        status: HTTP_STATUS.UNPROCESSABLE_CONTENT,
+      })
     }
 
     orders.set(orderId, { ...order, is_invoice_generated: true })
 
-    return respond(HTTP_STATUS.ACCEPTED, {})
+    return respond({ body: {}, status: HTTP_STATUS.ACCEPTED })
   }
 
   return [

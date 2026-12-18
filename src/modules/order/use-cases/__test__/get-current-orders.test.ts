@@ -24,7 +24,7 @@ import { user } from "~/src/modules/user/user.schema"
 
 const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
 
-const signInAs = (userId: string, role: string = ROLE_CODES.CUSTOMER): void => {
+const signInAs = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
 }
 
@@ -41,7 +41,7 @@ afterEach(() => {
 
 describe("get-current-orders", () => {
   it("lists the signed-in account's own orders newest first, with the checkout each came from and its invoice number", async () => {
-    signInAs(BUYER_ID)
+    signInAs({ userId: BUYER_ID })
 
     await expect(executeQuery(currentOrdersQuery)).resolves.toStrictEqual({
       orders: [
@@ -70,7 +70,7 @@ describe("get-current-orders", () => {
   })
 
   it("shows an administrator only their own orders, never another account's", async () => {
-    signInAs(ADMIN_ID, ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
 
     await expect(executeQuery(currentOrdersQuery)).resolves.toStrictEqual({ orders: [] })
   })

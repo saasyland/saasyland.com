@@ -281,12 +281,18 @@ No dia seguinte, o #220 fez o mesmo com a forma de tratamento. Cada locale se di
 A auditoria acima mostrou que a nossa regra contra comentários só era imposta por acaso. Esta é a regra que fechou a lacuna, escrita com a API de regras do ESLint, que o Oxlint também carrega (“a API de plugins do Oxlint é compatível com o ESLint v9+”); a nossa é `code-style/no-comments` em `src/platform/lint/code-style-plugin.ts`, mostrada como está hoje, com a única exceção que ganhou depois: para o raro comentário que é mesmo necessário, uma única linha com um link para onde está o motivo:
 
 ```ts title="src/platform/lint/code-style-plugin.ts"
-export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
+export const isLinkComment = ({
+  comment,
+  comments,
+}: {
+  readonly comment: CommentSpan
+  readonly comments: readonly CommentSpan[]
+}): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
   !TASK_MARKER.test(comment.text) &&
   LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone(comment, comments)
+  standsAlone({ comment, comments })
 
 export const noComments = defineRule({
   create: (context) => ({
@@ -297,7 +303,7 @@ export const noComments = defineRule({
         .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
 
       for (const comment of comments) {
-        if (!isLinkComment(comment, comments)) {
+        if (!isLinkComment({ comment, comments })) {
           context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
         }
       }

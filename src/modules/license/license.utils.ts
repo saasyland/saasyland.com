@@ -54,7 +54,13 @@ export const withdrawalConsentAt = (order: { readonly created_at: string; readon
 export const grantedLicenseKeyId = ({ properties }: { readonly properties: unknown }): string | undefined =>
   licenseKeyGrantSchema.safeParse(properties).data?.license_key_id
 
-export const localizedTierName = async (locale: SupportedLocale, tier: LicenseTier): Promise<string> => {
+export const localizedTierName = async ({
+  locale,
+  tier,
+}: {
+  readonly locale: SupportedLocale
+  readonly tier: LicenseTier
+}): Promise<string> => {
   const messages = await loadNamespace<typeof pricingMessages>({ locale, namespace: "components.custom.pricing" })
 
   return createTranslator({ locale, messages })(`tiers.${tier}.name`)

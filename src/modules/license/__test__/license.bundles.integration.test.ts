@@ -60,7 +60,7 @@ const bundleRoute = (activationId: string): string =>
 
 const studioBundle = async () => {
   const buyer = await buy()
-  const activationId = await activated({ key: buyer.key, machine: STUDIO })
+  const activationId = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
 
   return { ...buyer, activationId }
 }
@@ -80,7 +80,7 @@ describe("POST /activations/:activationId/bundles", () => {
     const { activationId, key } = await studioBundle()
     const reads = vi.spyOn(env.BUNDLES, "get")
 
-    const { result } = await requestBundle({ key, machine: STUDIO }, activationId)
+    const { result } = await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
 
     assert(result.success)
     const { url, ...described } = result.data
@@ -97,7 +97,7 @@ describe("POST /activations/:activationId/bundles", () => {
 
   it("serves exactly the bytes it described at the signed URL", async () => {
     const { activationId, key } = await studioBundle()
-    const { result } = await requestBundle({ key, machine: STUDIO }, activationId)
+    const { result } = await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
     assert(result.success)
 
     const download = await serveBundle(new Request(result.data.url))
@@ -110,7 +110,7 @@ describe("POST /activations/:activationId/bundles", () => {
 
   it("stops serving the signed URL once it expires", async () => {
     const { activationId, key } = await studioBundle()
-    const { result } = await requestBundle({ key, machine: STUDIO }, activationId)
+    const { result } = await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
     assert(result.success)
 
     vi.setSystemTime(Date.parse(result.data.expiresAt))
@@ -122,23 +122,27 @@ describe("POST /activations/:activationId/bundles", () => {
   it("answers versionNotFound with the version when the release has no bundle", async () => {
     const { activationId, key } = await studioBundle()
 
-    const { result } = await requestBundle({ key, machine: STUDIO }, activationId, { ...BUNDLE_REQUEST, version: UNRELEASED_VERSION })
+    const { result } = await requestBundle({
+      activationId,
+      body: { ...BUNDLE_REQUEST, version: UNRELEASED_VERSION },
+      credentials: { key, machine: STUDIO },
+    })
 
     expect(result).toStrictEqual({ failure: { code: API_ERROR.VERSION_NOT_FOUND, version: UNRELEASED_VERSION }, success: false })
   })
 
   it("answers activationNotFound for an unknown activation, another machine's activation and a released one, without reading the bucket", async () => {
     const buyer = await buy()
-    const studio = await activated({ key: buyer.key, machine: STUDIO })
-    const laptop = await activated({ key: buyer.key, machine: LAPTOP }, LAPTOP_ACTIVATION)
-    await activated({ key: buyer.key, machine: CI }, CI_ACTIVATION)
-    await deactivate({ key: buyer.key, machine: STUDIO }, laptop)
+    const studio = await activated({ credentials: { key: buyer.key, machine: STUDIO } })
+    const laptop = await activated({ credentials: { key: buyer.key, machine: LAPTOP }, input: LAPTOP_ACTIVATION })
+    await activated({ credentials: { key: buyer.key, machine: CI }, input: CI_ACTIVATION })
+    await deactivate({ activationId: laptop, credentials: { key: buyer.key, machine: STUDIO } })
     const reads = vi.spyOn(env.BUNDLES, "head")
 
     const results = await Promise.all([
-      requestBundle({ key: buyer.key, machine: STUDIO }, crypto.randomUUID()),
-      requestBundle({ key: buyer.key, machine: CI }, studio),
-      requestBundle({ key: buyer.key, machine: LAPTOP }, laptop),
+      requestBundle({ activationId: crypto.randomUUID(), credentials: { key: buyer.key, machine: STUDIO } }),
+      requestBundle({ activationId: studio, credentials: { key: buyer.key, machine: CI } }),
+      requestBundle({ activationId: laptop, credentials: { key: buyer.key, machine: LAPTOP } }),
     ])
 
     expect(results.map(({ result }) => result)).toStrictEqual(
@@ -152,7 +156,7 @@ describe("POST /activations/:activationId/bundles", () => {
       code: API_ERROR.LICENSE_REFUNDED,
 
       end: async ({ grant, order }: Awaited<ReturnType<typeof buy>>) => {
-        await licenseWebhookHandlers.onOrderRefunded({ data: refundPolarOrder(order.id, order.net_amount) })
+        await licenseWebhookHandlers.onOrderRefunded({ data: refundPolarOrder({ amount: order.net_amount, orderId: order.id }) })
         await licenseWebhookHandlers.onBenefitGrantRevoked({ data: revokePolarLicenseKey(grant) })
       },
 
@@ -171,7 +175,7 @@ describe("POST /activations/:activationId/bundles", () => {
     const buyer = await studioBundle()
     await end(buyer)
 
-    const { result } = await requestBundle({ key: buyer.key, machine: STUDIO }, buyer.activationId)
+    const { result } = await requestBundle({ activationId: buyer.activationId, credentials: { key: buyer.key, machine: STUDIO } })
 
     expect(result).toStrictEqual({ failure: { code }, success: false })
   })
@@ -181,7 +185,7 @@ describe("the record of the first template download", () => {
   it("records the first download before it hands out the signed URL", async () => {
     const { activationId, key } = await studioBundle()
 
-    const { result } = await requestBundle({ key, machine: STUDIO }, activationId)
+    const { result } = await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
 
     expect(result.success).toBe(true)
     expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: NOW })
@@ -191,18 +195,18 @@ describe("the record of the first template download", () => {
     const { activationId, key } = await studioBundle()
     const updates = watchLicenseUpdates()
 
-    await requestBundle({ key, machine: STUDIO }, activationId)
+    await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
 
     expect(updates()).toHaveLength(1)
   })
 
   it("answers a later download with one round trip to D1 and writes nothing to the licence", async () => {
     const { activationId, key } = await studioBundle()
-    await requestBundle({ key, machine: STUDIO }, activationId)
+    await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
     const updates = watchLicenseUpdates()
     const batches = vi.spyOn(env.DB, "batch")
 
-    const { result } = await requestBundle({ key, machine: STUDIO }, activationId)
+    const { result } = await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
 
     expect(result.success).toBe(true)
     expect(updates()).toStrictEqual([])
@@ -211,10 +215,10 @@ describe("the record of the first template download", () => {
 
   it("never overwrites the first download when the CLI downloads templates again", async () => {
     const { activationId, key } = await studioBundle()
-    await requestBundle({ key, machine: STUDIO }, activationId)
+    await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
     vi.setSystemTime(LATER)
 
-    const { result } = await requestBundle({ key, machine: STUDIO }, activationId)
+    const { result } = await requestBundle({ activationId, credentials: { key, machine: STUDIO } })
 
     expect(result.success).toBe(true)
     expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: NOW })
@@ -224,9 +228,9 @@ describe("the record of the first template download", () => {
     const { activationId, key } = await studioBundle()
 
     const results = await Promise.all([
-      requestBundle({ key, machine: STUDIO }, activationId, { ...BUNDLE_REQUEST, version: UNRELEASED_VERSION }),
-      requestBundle({ key, machine: STUDIO }, crypto.randomUUID()),
-      requestBundle({ key, machine: LAPTOP }, activationId),
+      requestBundle({ activationId, body: { ...BUNDLE_REQUEST, version: UNRELEASED_VERSION }, credentials: { key, machine: STUDIO } }),
+      requestBundle({ activationId: crypto.randomUUID(), credentials: { key, machine: STUDIO } }),
+      requestBundle({ activationId, credentials: { key, machine: LAPTOP } }),
     ])
 
     expect(results.map(({ result }) => result.success)).toStrictEqual([false, false, false])
@@ -238,8 +242,8 @@ describe("the record of the first template download", () => {
     const errors = consoleErrors()
     await refuseRecordWrites(license.deliveredAt)
 
-    expectServiceUnavailable(await requestBundle({ key, machine: STUDIO }, activationId))
-    expectFailureLogged(errors, API_ENDPOINT.BUNDLE, RECORD_OUTAGE)
+    expectServiceUnavailable(await requestBundle({ activationId, credentials: { key, machine: STUDIO } }))
+    expectFailureLogged({ errors, pick: API_ENDPOINT.BUNDLE, reason: RECORD_OUTAGE })
     expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: null })
   })
 })
@@ -250,8 +254,8 @@ describe("bundle storage", () => {
     const errors = consoleErrors()
     vi.spyOn(env.BUNDLES, "head").mockRejectedValueOnce(new Error(R2_OUTAGE))
 
-    expectServiceUnavailable(await requestBundle({ key, machine: STUDIO }, activationId))
-    expectFailureLogged(errors, API_ENDPOINT.BUNDLE, R2_OUTAGE)
+    expectServiceUnavailable(await requestBundle({ activationId, credentials: { key, machine: STUDIO } }))
+    expectFailureLogged({ errors, pick: API_ENDPOINT.BUNDLE, reason: R2_OUTAGE })
   })
 
   it.each([
@@ -264,8 +268,8 @@ describe("bundle storage", () => {
       const errors = consoleErrors()
       await env.BUNDLES.put(bundleObjectKey(CLI_VERSION), ARCHIVE, { customMetadata })
 
-      expectServiceUnavailable(await requestBundle({ key, machine: STUDIO }, activationId))
-      expectFailureLogged(errors, API_ENDPOINT.BUNDLE, UNDESCRIBED)
+      expectServiceUnavailable(await requestBundle({ activationId, credentials: { key, machine: STUDIO } }))
+      expectFailureLogged({ errors, pick: API_ENDPOINT.BUNDLE, reason: UNDESCRIBED })
       expect(await licenseRecords(key)).toStrictEqual({ activatedAt: NOW, deliveredAt: null })
     },
   )
@@ -275,15 +279,18 @@ describe("invalid bundle requests", () => {
   it("names the answer the stack's rules refuse and a version that is not a release, without reading the bucket", async () => {
     const { activationId, key } = await studioBundle()
     const reads = vi.spyOn(env.BUNDLES, "head")
-    const request = rawRequest(bundleRoute(activationId), {
-      body: JSON.stringify({ answers: { ...STACK_DEFAULTS, deployment: DEPLOYMENT.VERCEL }, version: "latest" }),
-      headers: signedHeaders(key, STUDIO),
-      method: HTTP_METHOD.POST,
+    const request = rawRequest({
+      init: {
+        body: JSON.stringify({ answers: { ...STACK_DEFAULTS, deployment: DEPLOYMENT.VERCEL }, version: "latest" }),
+        headers: signedHeaders({ key, machine: STUDIO }),
+        method: HTTP_METHOD.POST,
+      },
+      route: bundleRoute(activationId),
     })
 
-    const { result } = await exchange(API_ENDPOINT.BUNDLE, licenseApiHandlers.bundle, request)
+    const { result } = await exchange({ endpoint: API_ENDPOINT.BUNDLE, handler: licenseApiHandlers.bundle, request })
 
-    expectInvalid(result, "body.answers.database", "body.version")
+    expectInvalid({ paths: ["body.answers.database", "body.version"], result })
     expect(reads).not.toHaveBeenCalled()
   })
 })
@@ -294,11 +301,14 @@ describe("bundle rate limits", () => {
     for (let request = 0; request < RATE_LIMIT.REQUESTS_PER_ADDRESS; request++) {
       await licenseApiHandlers.bundle({
         params: { activationId },
-        request: rawRequest(bundleRoute(activationId), { headers: { [IP_ADDRESS_HEADER]: "203.0.113.30" }, method: HTTP_METHOD.POST }),
+        request: rawRequest({
+          init: { headers: { [IP_ADDRESS_HEADER]: "203.0.113.30" }, method: HTTP_METHOD.POST },
+          route: bundleRoute(activationId),
+        }),
       })
     }
 
-    const { headers, result } = await requestBundle({ address: "203.0.113.30", key, machine: STUDIO }, activationId)
+    const { headers, result } = await requestBundle({ activationId, credentials: { address: "203.0.113.30", key, machine: STUDIO } })
 
     expect(result).toStrictEqual({
       failure: { code: API_ERROR.RATE_LIMITED, retryAfterSeconds: RATE_LIMIT.PERIOD_SECONDS },
@@ -310,10 +320,13 @@ describe("bundle rate limits", () => {
   it("answers rateLimited to every address once the key has sent its limit in one period", async () => {
     const { activationId, key } = await studioBundle()
     for (let request = 0; request < RATE_LIMIT.REQUESTS_PER_LICENSE_KEY; request++) {
-      await requestBundle({ address: `198.51.100.${String(request % KEY_LIMIT_ADDRESSES)}`, key, machine: STUDIO }, crypto.randomUUID())
+      await requestBundle({
+        activationId: crypto.randomUUID(),
+        credentials: { address: `198.51.100.${String(request % KEY_LIMIT_ADDRESSES)}`, key, machine: STUDIO },
+      })
     }
 
-    const { result } = await requestBundle({ address: "192.0.2.40", key, machine: STUDIO }, activationId)
+    const { result } = await requestBundle({ activationId, credentials: { address: "192.0.2.40", key, machine: STUDIO } })
 
     expect(result).toStrictEqual({
       failure: { code: API_ERROR.RATE_LIMITED, retryAfterSeconds: RATE_LIMIT.PERIOD_SECONDS },

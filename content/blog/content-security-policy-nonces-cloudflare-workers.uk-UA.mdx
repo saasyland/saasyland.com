@@ -191,7 +191,7 @@ export const CONTENT_SECURITY_POLICY = {
 Кожна HTML-відповідь отримує `documentPolicy(nonce, frameSources)`, побудовану з цих значень і origin сторінки оплати Polar для сервера Polar, який використовує розгортання:
 
 ```ts title="src/lib/content-security-policy.ts"
-export const documentPolicy = (nonce: string, frameSources: readonly string[]): string =>
+export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
   [
     `script-src 'nonce-${nonce}' ${CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
     `frame-src ${frameSources.join(" ")}`,
@@ -239,7 +239,7 @@ export const createNonce = (): string => randomHex(NONCE_LENGTH)
 `src/server.ts` — точка входу Worker, яка передає кожен запит на сторінку до `src/platform/app-response.ts`. Для сторінки, яку рендерить TanStack Start, цей модуль створює nonce і передає його обробнику Start як контекст запиту; для попередньо відрендереної сторінки, знайденої у сховищі статичних файлів, він робить дещо інше, про що йдеться в наступному розділі:
 
 ```ts title="src/platform/app-response.ts"
-const render = async (request: Request, env: Cloudflare.Env): Promise<AppResponse> => {
+const render = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<AppResponse> => {
   if (!shouldIgnorePath(new URL(request.url).pathname)) {
     const asset = await env.ASSETS.fetch(prerenderedDocument(request))
     if (isHtmlDocument(asset) && !isReadRequest(request)) {
@@ -249,7 +249,10 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<AppRespons
     if (isHtmlDocument(asset)) {
       const nonce = createNonce()
 
-      return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response: withNonce(asset, nonce) }
+      return {
+        policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }),
+        response: withNonce({ nonce, page: asset }),
+      }
     }
   }
 
@@ -261,7 +264,7 @@ const render = async (request: Request, env: Cloudflare.Env): Promise<AppRespons
     return { policy: BASE_CONTENT_SECURITY_POLICY, response }
   }
 
-  return { policy: documentPolicy(nonce, [polarCheckoutOrigin(env.POLAR_SERVER)]), response }
+  return { policy: documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce }), response }
 }
 ```
 
@@ -297,7 +300,7 @@ declare module "@tanstack/react-router" {
 Більшість публічних сторінок saasyland.com, тобто лендинг, документація, блог і юридичні сторінки, попередньо рендеряться під час збирання й віддаються з прив’язки `ASSETS`. Worker використовує варіант 2: перша гілка наведеної вище `render` дає попередньо відрендереній HTML-відповіді новий nonce і потоково пропускає її тіло через `withNonce`, тобто через `HTMLRewriter`:
 
 ```ts title="src/lib/content-security-policy.rewrite.ts"
-export const withNonce = (page: Response, nonce: string): Response => {
+export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
   const nonceElement = {
     element: (element: { setAttribute: (name: string, value: string) => unknown }): void => {
       element.setAttribute(NONCE_ATTRIBUTE, nonce)
@@ -456,7 +459,7 @@ saasyland.com пропустив кроки 2 і 3, і описаний вище
 ```ts title="e2e/fixtures/test.ts"
   cspViolations: [
     async ({ context }, runWith) => {
-      const violations = consoleMessages(context, (text) => text.startsWith(CSP_VIOLATION))
+      const violations = consoleMessages({ context, matches: (text) => text.startsWith(CSP_VIOLATION) })
       await context.addInitScript(reportCspViolations, CSP_VIOLATION)
       await runWith(violations)
       expect(violations, "No page may break its Content Security Policy").toEqual([])

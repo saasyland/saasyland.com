@@ -16,7 +16,7 @@ const COMMIT = "0b9a1b9865859643bedbbb41c3f26b3ff6a1eede"
 const SHORT_COMMIT = "0b9a1b9"
 const RELEASE = "v2026.11.20.15"
 
-const renderLinks = (props: ChangelogLinksProps, locale: SupportedLocale = I18N.DEFAULT_LOCALE) =>
+const renderLinks = ({ locale = I18N.DEFAULT_LOCALE, props }: { readonly locale?: SupportedLocale; readonly props: ChangelogLinksProps }) =>
   render(
     <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
       <ChangelogLinks {...props} />
@@ -25,7 +25,7 @@ const renderLinks = (props: ChangelogLinksProps, locale: SupportedLocale = I18N.
 
 describe("ChangelogLinks", () => {
   it("links an entry to the pull request it came from, named for screen readers", () => {
-    renderLinks({ pullRequest: PULL_REQUEST })
+    renderLinks({ props: { pullRequest: PULL_REQUEST } })
 
     const link = screen.getByRole("link", { name: `Pull request #${PULL_REQUEST}` })
 
@@ -34,7 +34,7 @@ describe("ChangelogLinks", () => {
   })
 
   it("links an entry that reached main without a pull request to its commit, shown by its short hash", () => {
-    renderLinks({ commit: COMMIT })
+    renderLinks({ props: { commit: COMMIT } })
 
     const link = screen.getByRole("link", { name: `Commit ${SHORT_COMMIT}` })
 
@@ -43,7 +43,7 @@ describe("ChangelogLinks", () => {
   })
 
   it("links a released entry to the release that first shipped it as well", () => {
-    renderLinks({ pullRequest: PULL_REQUEST, release: RELEASE })
+    renderLinks({ props: { pullRequest: PULL_REQUEST, release: RELEASE } })
 
     const release = screen.getByRole("link", { name: `Release ${RELEASE}` })
 
@@ -53,8 +53,8 @@ describe("ChangelogLinks", () => {
   })
 
   it.each(I18N.SUPPORTED_LOCALES)("names the links in %s with the text they show", (locale) => {
-    renderLinks({ pullRequest: PULL_REQUEST, release: RELEASE }, locale)
-    renderLinks({ commit: COMMIT }, locale)
+    renderLinks({ locale, props: { pullRequest: PULL_REQUEST, release: RELEASE } })
+    renderLinks({ locale, props: { commit: COMMIT } })
 
     const [pullRequest, release, commit] = screen.getAllByRole("link")
 

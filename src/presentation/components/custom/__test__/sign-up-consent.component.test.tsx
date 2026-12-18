@@ -14,12 +14,14 @@ it.each([
   ["Terms of Service", ROUTES.TERMS],
   ["Privacy Policy", ROUTES.PRIVACY],
 ] as const)("links %s to %s", (name, href) => {
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
-      <SignUpConsent />
-    </IntlProvider>,
-    { router: createTestRouter() },
-  )
+  renderWithRouter({
+    router: createTestRouter(),
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+        <SignUpConsent />
+      </IntlProvider>
+    ),
+  })
 
   expect(screen.getByRole("link", { name })).toHaveAttribute("href", href)
 })

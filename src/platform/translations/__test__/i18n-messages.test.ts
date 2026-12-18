@@ -15,7 +15,7 @@ describe("loadLocaleMessages", () => {
       [`${LOCALE}/pages.landing.json`]: JSON.stringify({ hero: { title: "Ship it." } }),
     })
 
-    expect(loadLocaleMessages(LOCALE, directory)).toStrictEqual({
+    expect(loadLocaleMessages({ locale: LOCALE, messagesDirectory: directory })).toStrictEqual({
       common: { save: "Save" },
       pages: { landing: { hero: { title: "Ship it." } } },
     })
@@ -28,10 +28,12 @@ describe("loadLocaleMessages", () => {
   ])("refuses a message file that holds %s instead of messages", (_shape, source) => {
     const directory = createContentDirectory({ [`${LOCALE}/common.json`]: source })
 
-    expect(() => loadLocaleMessages(LOCALE, directory)).toThrow(`Invalid message file: ${directory}/${LOCALE}/common.json`)
+    expect(() => loadLocaleMessages({ locale: LOCALE, messagesDirectory: directory })).toThrow(
+      `Invalid message file: ${directory}/${LOCALE}/common.json`,
+    )
   })
 
   it("reads the repository's messages by default", () => {
-    expect(Object.keys(loadLocaleMessages(LOCALE)).length).toBeGreaterThan(0)
+    expect(Object.keys(loadLocaleMessages({ locale: LOCALE })).length).toBeGreaterThan(0)
   })
 })

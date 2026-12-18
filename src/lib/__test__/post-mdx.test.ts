@@ -44,8 +44,9 @@ describe("splitPost and joinPost", () => {
 
 describe("writeFrontmatter", () => {
   it("changes values in place, keeps their quoting, quotes new text fields and removes emptied ones", () => {
-    const written = writeFrontmatter(`${FRONTMATTER}excerpt: "Old excerpt"\n`, {
+    const written = writeFrontmatter({
       fields: { date: "2026-12-05", description: "New description", excerpt: "", tags: ["release", "testing"], title: "Renamed" },
+      frontmatter: `${FRONTMATTER}excerpt: "Old excerpt"\n`,
       quoted: ["title", "description", "excerpt"],
     })
 
@@ -53,7 +54,7 @@ describe("writeFrontmatter", () => {
   })
 
   it("writes the frontmatter of a new file", () => {
-    expect(writeFrontmatter("", { fields: { author: "piotr-borowiecki", title: "New" }, quoted: ["title"] })).toBe(
+    expect(writeFrontmatter({ fields: { author: "piotr-borowiecki", title: "New" }, frontmatter: "", quoted: ["title"] })).toBe(
       'author: piotr-borowiecki\ntitle: "New"\n',
     )
   })

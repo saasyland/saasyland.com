@@ -129,7 +129,7 @@ const REGIONAL_OFFER = createTranslator({ locale: I18N.DEFAULT_LOCALE, messages:
   region: () => "Poland",
 })
 
-const slotTexts = (container: Element, attribute: string): string[] =>
+const slotTexts = ({ attribute, container }: { readonly attribute: string; readonly container: Element }): string[] =>
   [...container.querySelectorAll(`[${attribute}]`)].map(({ textContent }) => textContent)
 
 const EVIDENCE_CODE: readonly string[] = [
@@ -145,12 +145,14 @@ const EVIDENCE_CODE: readonly string[] = [
 
 const glowOf = (item: Element): Element | null => item.querySelector(":scope > [aria-hidden]")
 
-const renderSection = (ui: ReactElement, locale: SupportedLocale = I18N.DEFAULT_LOCALE) =>
-  renderWithRouter(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
-      <MotionProvider>{ui}</MotionProvider>
-    </IntlProvider>,
-  )
+const renderSection = ({ locale = I18N.DEFAULT_LOCALE, ui }: { readonly locale?: SupportedLocale; readonly ui: ReactElement }) =>
+  renderWithRouter({
+    ui: (
+      <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+        <MotionProvider>{ui}</MotionProvider>
+      </IntlProvider>
+    ),
+  })
 
 beforeEach(() => {
   vi.stubGlobal(
@@ -183,29 +185,33 @@ afterEach(() => {
 describe("regional pricing", () => {
   it("shows the comparison and closing prices from the page's Polar prices, with nothing regional at the regular price", () => {
     stampTierPrices()
-    const { container } = renderSection(
-      <>
-        <CompareSection />
-        <GateSection />
-      </>,
-    )
+    const { container } = renderSection({
+      ui: (
+        <>
+          <CompareSection />
+          <GateSection />
+        </>
+      ),
+    })
 
     const comparison = screen.getByText("once, with no subscription or per-user fees", { exact: false })
 
     expect(comparison.textContent).toBe(`${english.compare.columns.saasyland} $249 once, with no subscription or per-user fees`)
     expect(container.querySelector(`#gate [${TIER_PRICE_SLOT.PRICE}]`)?.closest("p")).toHaveTextContent(`$249 ${english.gate.terms}`)
-    expect(slotTexts(container, TIER_PRICE_SLOT.REGIONAL_PRICE)).toStrictEqual(["", ""])
+    expect(slotTexts({ attribute: TIER_PRICE_SLOT.REGIONAL_PRICE, container })).toStrictEqual(["", ""])
     expect(container.querySelector("s")).toBeNull()
   })
 
   it("anchors the price under the hero's buttons, with the refund period, and keeps one destination per call-to-action label", () => {
     stampTierPrices()
-    renderSection(
-      <>
-        <HeroSection />
-        <RallySection />
-      </>,
-    )
+    renderSection({
+      ui: (
+        <>
+          <HeroSection />
+          <RallySection />
+        </>
+      ),
+    })
 
     const line = screen.getByText((_, element) => element?.tagName === "P" && element.textContent.startsWith("From $249"))
     expect(
@@ -222,7 +228,7 @@ describe("regional pricing", () => {
   })
 
   it("says under the tiers who sells, how tax works, when the refund ends and that the CLI is in beta", () => {
-    renderSection(<PricingSection />)
+    renderSection({ ui: <PricingSection /> })
 
     const t = createTranslator({ locale: "en-US", messages: pricing.trust })
     for (const item of PRICING_TRUST_ITEMS) {
@@ -237,33 +243,33 @@ describe("regional pricing", () => {
 
   it("gives a buyer in a regional pricing country the regional price beside a regional pricing label, and strikes nothing through", () => {
     stampTierPrices(TEST_REGIONAL_TIER_PRICES)
-    const { container } = renderSection(<PricingSection />)
+    const { container } = renderSection({ ui: <PricingSection /> })
 
-    expect(slotTexts(container, TIER_PRICE_SLOT.REGIONAL_PRICE)).toStrictEqual(["$174", "$279", "$629", "$174"])
-    expect(slotTexts(container, TIER_PRICE_SLOT.PRICE)).toStrictEqual(["$249", "$399", "$899", "$249"])
+    expect(slotTexts({ attribute: TIER_PRICE_SLOT.REGIONAL_PRICE, container })).toStrictEqual(["$174", "$279", "$629", "$174"])
+    expect(slotTexts({ attribute: TIER_PRICE_SLOT.PRICE, container })).toStrictEqual(["$249", "$399", "$899", "$249"])
     expect(
       container.querySelectorAll(`.pv-regional.basis-full[${TIER_PRICE_SLOT.REGIONAL_TEXT}="${pricing.regional.label}"]`),
     ).toHaveLength(3)
     expect(screen.getAllByText(pricing.regional.label)).toHaveLength(3)
     expect(container.querySelector("s")).toBeNull()
     expect(screen.getByRole("checkbox").closest("label")).toHaveTextContent(REGIONAL_OFFER)
-    expect(slotTexts(container, TIER_PRICE_SLOT.HOURS)).toStrictEqual(["2 hours"])
+    expect(slotTexts({ attribute: TIER_PRICE_SLOT.HOURS, container })).toStrictEqual(["2 hours"])
   })
 
   it("keeps every regional text out of the page for a buyer at the regular price, so the Worker writes it only for a regional buyer", () => {
     stampTierPrices()
-    const { container } = renderSection(<PricingSection />)
+    const { container } = renderSection({ ui: <PricingSection /> })
     const offer = screen.getByRole("checkbox").closest("label")
 
     expect(offer).toHaveTextContent(/^$/u)
-    expect(slotTexts(container, TIER_PRICE_SLOT.REGIONAL_TEXT).every((text) => text === "")).toBe(true)
+    expect(slotTexts({ attribute: TIER_PRICE_SLOT.REGIONAL_TEXT, container }).every((text) => text === "")).toBe(true)
     expect(container.querySelectorAll(`[${TIER_PRICE_SLOT.REGIONAL_TEXT}="${pricing.regional.label}"]`)).toHaveLength(3)
     expect(screen.queryByText(pricing.regional.label)).toBeNull()
   })
 
   it("applies regional pricing by default and remembers when the buyer turns it off", async () => {
     const user = userEvent.setup({ delay: null })
-    renderSection(<PricingSection />)
+    renderSection({ ui: <PricingSection /> })
     const offer = screen.getByRole("checkbox")
 
     expect(offer).toBeChecked()
@@ -275,7 +281,7 @@ describe("regional pricing", () => {
   })
   it("starts unchecked for a buyer who already turned regional pricing off", () => {
     document.cookie = "regional_pricing=off"
-    renderSection(<PricingSection />)
+    renderSection({ ui: <PricingSection /> })
 
     expect(screen.getByRole("checkbox")).not.toBeChecked()
   })
@@ -287,7 +293,7 @@ describe("tier structured data", () => {
   })
 
   it("leaves the price of each offer to the Worker on a page without prices", () => {
-    const { container } = renderSection(<PricingSection />)
+    const { container } = renderSection({ ui: <PricingSection /> })
     const script = container.querySelector(`script[${TIER_PRICE_SLOT.OFFERS}]`)
 
     expect(script?.textContent).toContain('"@type":"Offer"')
@@ -296,7 +302,7 @@ describe("tier structured data", () => {
 
   it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows, sold by the organisation that states the refund window of the refunds page once and names it from every offer, and the kit as a developer application offered at those prices", () => {
     stampTierPrices()
-    const { container } = renderSection(<PricingSection />)
+    const { container } = renderSection({ ui: <PricingSection /> })
     const script = container.querySelector('script[type="application/ld+json"]')
     const translate = createTranslator({ locale: "en-US", messages: pricing })
     const home = `${APP_URL}${ROUTES.HOME}`
@@ -367,7 +373,7 @@ describe("tier structured data", () => {
     const returnPolicy = `${localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.HOME })}#return-policy`
     const reference = { hasMerchantReturnPolicy: { "@id": returnPolicy } }
     page.locale = locale
-    const { container } = renderSection(<PricingSection />, locale)
+    const { container } = renderSection({ locale, ui: <PricingSection /> })
     const script = container.querySelector('script[type="application/ld+json"]')
 
     expect(JSON.parse(script?.textContent ?? "")).toMatchObject({
@@ -387,7 +393,7 @@ describe("tier structured data", () => {
 
 describe("machine limits", () => {
   it("shows on each tier card how many machines its key runs on at a time, from LICENSE_ACTIVATION_LIMITS", () => {
-    renderSection(<PricingSection />)
+    renderSection({ ui: <PricingSection /> })
     const translate = createTranslator({ locale: "en-US", messages: pricing })
     for (const tier of LICENSE_TIERS) {
       const card = screen.getByRole("heading", { name: pricing.tiers[tier].name }).parentElement
@@ -401,7 +407,7 @@ describe("machine limits", () => {
   })
 
   it("lists each tier's features under what is available now and, when it has any, what is arriving, as TIER_FEATURES declares", () => {
-    renderSection(<PricingSection />)
+    renderSection({ ui: <PricingSection /> })
     const translate = createTranslator({ locale: "en-US", messages: pricing })
     for (const tier of LICENSE_TIERS) {
       const card = screen.getByRole("heading", { name: pricing.tiers[tier].name }).parentElement
@@ -437,7 +443,7 @@ describe("machine limits", () => {
 describe("marketing content and purchase links", () => {
   it("offers a working install command for every package manager", async () => {
     const user = userEvent.setup({ delay: null })
-    renderSection(<HeroSection />)
+    renderSection({ ui: <HeroSection /> })
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: english.hero }).markup("title", { accent: (chunks: string) => chunks }),
     )
@@ -459,7 +465,7 @@ describe("marketing content and purchase links", () => {
   })
 
   it("sends each tier to sign-up with a return path that keeps the chosen tier, and marks only the featured tier", () => {
-    renderSection(<PricingSection />)
+    renderSection({ ui: <PricingSection /> })
     for (const [id, tier] of Object.entries(pricing.tiers)) {
       expect(screen.getByRole("heading", { name: tier.name })).toBeVisible()
       const returnPath = `${ROUTES.APP.INDEX}?tier=${id}`
@@ -486,7 +492,7 @@ describe("marketing content and purchase links", () => {
 
   it("exposes every FAQ answer through its question and keeps the contact link available", async () => {
     const user = userEvent.setup({ delay: null })
-    renderSection(<FaqSection />)
+    renderSection({ ui: <FaqSection /> })
     for (const [id, item] of Object.entries(english.faq.items)) {
       const trigger = screen.getByRole("button", { name: withFacts(FAQ_QUESTIONS.get(id) ?? "") })
       if (trigger.getAttribute("aria-expanded") !== "true") {
@@ -505,11 +511,13 @@ describe("marketing content and purchase links", () => {
 
   it("answers whether there is a free version and whether the CLI writes Next.js, with links to the open-source page, the TanStack Start page and the roadmap", async () => {
     const user = userEvent.setup({ delay: null })
-    renderSection(
-      <FaqSection>
-        <ProductFaqItems />
-      </FaqSection>,
-    )
+    renderSection({
+      ui: (
+        <FaqSection>
+          <ProductFaqItems />
+        </FaqSection>
+      ),
+    })
     await user.click(screen.getByRole("button", { name: faqLicense.items.free.question }))
     expect(screen.getByRole("link", { name: "see what the open-source code includes" })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
 
@@ -521,12 +529,14 @@ describe("marketing content and purchase links", () => {
 
 describe("claims, comparisons and the foundation cards", () => {
   it("preserves the evidence behind each claim", () => {
-    renderSection(
-      <>
-        <RecordSection />
-        <QualitySection />
-      </>,
-    )
+    renderSection({
+      ui: (
+        <>
+          <RecordSection />
+          <QualitySection />
+        </>
+      ),
+    })
     for (const item of Object.values(recordFacts.items)) {
       expect(screen.getByText(factText(item.claim), { selector: "dt" })).toBeVisible()
       expect(screen.getByText(factText(item.evidence))).toBeVisible()
@@ -542,7 +552,7 @@ describe("claims, comparisons and the foundation cards", () => {
   })
 
   it("keeps comparison choices, dimensions, and pricing navigation together", () => {
-    renderSection(<CompareSection />)
+    renderSection({ ui: <CompareSection /> })
     for (const item of Object.values(english.compare.options)) {
       expect(screen.getByText(item.title)).toBeVisible()
       expect(screen.getByText(factText(item.body))).toBeVisible()
@@ -556,7 +566,7 @@ describe("claims, comparisons and the foundation cards", () => {
   })
 
   it("pairs the page designer with the course showcase", () => {
-    renderSection(<StudioSection />)
+    renderSection({ ui: <StudioSection /> })
     expect(screen.getByRole("heading", { name: english.studio.builder.title })).toBeVisible()
     expect(screen.getByLabelText(english.studio.builder.imageAlt)).toHaveAttribute("preload", "none")
     expect(screen.getByRole("heading", { name: masterclass.title })).toBeVisible()
@@ -564,7 +574,7 @@ describe("claims, comparisons and the foundation cards", () => {
   })
 
   it("highlights only the hovered foundation card and resets the highlight on exit", async () => {
-    const { container } = renderSection(<LineSection />)
+    const { container } = renderSection({ ui: <LineSection /> })
     const title = screen.getByRole("heading", { name: lineFacts.stations.auth.title })
 
     const card = title.parentElement?.parentElement
@@ -594,14 +604,16 @@ describe("claims, comparisons and the foundation cards", () => {
 
 describe("closing call to action", () => {
   it("gives each closing call to action its intended destination", () => {
-    const { container } = renderSection(
-      <>
-        <ManifestoSection />
-        <RallySection />
-        <GateSection />
-        <StackSection />
-      </>,
-    )
+    const { container } = renderSection({
+      ui: (
+        <>
+          <ManifestoSection />
+          <RallySection />
+          <GateSection />
+          <StackSection />
+        </>
+      ),
+    })
     expect(screen.getByRole("link", { name: withoutMarkup(english.manifesto.p3) })).toHaveAttribute("href", "#pricing")
     expect(screen.getAllByRole("link", { name: english.rally.ctaPrimary }).some((link) => link.getAttribute("href") === "#cli")).toBe(true)
     expect(screen.getByRole("link", { name: gateContent.ctaSecondary })).toHaveAttribute("href", "/docs")
@@ -628,7 +640,7 @@ const caseCard = (name: string): HTMLElement => {
 
 describe("customer cases", () => {
   it("shows every product with its status, kind, body and modules", () => {
-    renderSection(<CasesSection />)
+    renderSection({ ui: <CasesSection /> })
 
     expect(screen.getByRole("heading", { level: 2, name: english.cases.title })).toBeVisible()
     expect(screen.getAllByRole("heading", { level: 3 }).map(({ textContent }) => textContent)).toStrictEqual(
@@ -647,7 +659,7 @@ describe("customer cases", () => {
   })
 
   it("links each product whose waitlist is open to its site in a new tab, and leaves products that are not live unlinked", () => {
-    renderSection(<CasesSection />)
+    renderSection({ ui: <CasesSection /> })
     const linked = PRODUCT_CASES.flatMap((product) => (product.status === PRODUCT_CASE_STATUS.WAITLIST ? [product] : []))
     const unlinked = PRODUCT_CASES.filter((product) => product.status === PRODUCT_CASE_STATUS.LATER)
 
@@ -675,7 +687,7 @@ describe("customer cases", () => {
   })
 
   it("lays the products out in three columns from the large breakpoint and highlights only the hovered one", async () => {
-    const { container } = renderSection(<CasesSection />)
+    const { container } = renderSection({ ui: <CasesSection /> })
 
     const grid = container.querySelector(".grid.gap-px")
     if (!grid) {
@@ -706,7 +718,7 @@ describe("customer cases", () => {
 
 describe("record evidence", () => {
   it.each(I18N.SUPPORTED_LOCALES)("cites the paths and commands exactly as the repository spells them in %s", (locale) => {
-    renderSection(<RecordSection />, locale)
+    renderSection({ locale, ui: <RecordSection /> })
     const evidence = screen
       .getAllByRole("definition")
       .map(({ textContent }) => textContent)
@@ -720,7 +732,7 @@ describe("record evidence", () => {
 
 describe("positioning in the CLI section and beside the tiers", () => {
   it("names the stack the CLI writes today from its templates and links the roadmap for the others", () => {
-    renderSection(<CliSection />)
+    renderSection({ ui: <CliSection /> })
     const label = (choice: (typeof GENERATED_STACK)[number]): string =>
       new Intl.ListFormat(I18N.DEFAULT_LOCALE, { type: "disjunction" }).format(
         CLI_TEMPLATE_SUPPORT.choices[choice].flatMap((option) =>
@@ -739,7 +751,7 @@ describe("positioning in the CLI section and beside the tiers", () => {
   })
 
   it("offers the free MIT source and consulting under other options, and the Agency licence only as a tier", () => {
-    renderSection(<PricingSection />)
+    renderSection({ ui: <PricingSection /> })
 
     const others = screen.getByRole("heading", { name: english.pricing.otherOptions }).parentElement
     if (!others) {

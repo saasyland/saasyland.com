@@ -11,7 +11,13 @@ export const findMovedPage = (pathname: string): MovedPage | undefined => {
   return MOVED_PAGES.find(({ from }) => from === page)
 }
 
-export const redirectToMovedPage = (url: URL, { hash = "", to }: MovedPage): Response => {
+export const redirectToMovedPage = ({
+  movedPage: { hash = "", to },
+  url,
+}: {
+  readonly movedPage: MovedPage
+  readonly url: URL
+}): Response => {
   const locale = extractLocaleFromPath(canonicalizePathname(url.pathname)) ?? I18N.DEFAULT_LOCALE
   const location = new URL(localizePathname({ locale, pathname: to }), url)
 

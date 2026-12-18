@@ -44,5 +44,13 @@ export const BLOG_CARD_MATRIX = [
   ...VISUAL_LOCALES.map((locale) => ({ locale, viewport: VISUAL_VIEWPORTS.PHONE })),
 ] as const satisfies readonly { locale: VisualLocale; viewport: VisualViewport }[]
 
-export const visualName = (target: string, { locale, viewport }: { locale: VisualLocale; viewport: VisualViewport }): string =>
+export const visualName = ({
+  locale,
+  target,
+  viewport,
+}: {
+  readonly locale: VisualLocale
+  readonly target: string
+  readonly viewport: VisualViewport
+}): string =>
   `${target}-${locale}-${String(viewport.width)}.png`

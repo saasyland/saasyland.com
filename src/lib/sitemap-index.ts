@@ -45,12 +45,12 @@ export const serveSitemapIndex = async (request: Request): Promise<Response> => 
   }
 
   if (new URL(request.url).pathname !== ROUTES.SITEMAPS.INDEX) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   const headers = { "Cache-Control": SITEMAP_CACHE_CONTROL, "Content-Type": SITEMAP_CONTENT_TYPE }
   if (request.method === HTTP_METHOD.HEAD) {
-    return emptyResponse(HTTP_STATUS.OK, headers)
+    return emptyResponse({ headers, status: HTTP_STATUS.OK })
   }
 
   const sitemaps = await Promise.all(

@@ -52,16 +52,24 @@ Misurato su `bun run build:test` dietro un proxy HTTP/2 con Brotli, in Chromium 
 Per questo `Navigation` precarica tramite TanStack Router la pagina di ogni voce di `HEADER_NAVIGATION` appena un visitatore ha interagito con la pagina sullo schermo e questa è inattiva: un isolate nuovo si avvia prima del clic, e il clic trova il codice e i dati della pagina nella cache del router. Chiama `router.preloadRoute` per ogni voce in un effetto e pianifica le chiamate con `preloadAfterInteraction`:
 
 ```ts title="src/lib/interaction-preload.ts"
-const schedule = (preload: () => void, signal: AbortSignal): void => {
+const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
 
-  afterInteraction(() => {
-    afterLoad(() => {
-      whenIdle(preload, signal)
-    }, signal)
-  }, signal)
+  afterInteraction({
+    signal,
+
+    task: () => {
+      afterLoad({
+        signal,
+
+        task: () => {
+          whenIdle({ signal, task: preload })
+        },
+      })
+    },
+  })
 }
 ```
 

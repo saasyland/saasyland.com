@@ -25,19 +25,19 @@ afterEach(() => {
 
 describe("admin blog route loaders", () => {
   it("loads localized metadata for an authorized administrator at /admin/blog", async () => {
-    expectLocalizedAdminPage(await loadAsAdmin("/admin/blog"))
+    expectLocalizedAdminPage(await loadAsAdmin({ path: "/admin/blog" }))
   })
 
   it("reads the published posts from the blog indexes before /admin/blog renders", async () => {
     vi.spyOn(blogPostsQuery, "queryFn")
-    const router = await loadAsAdmin("/admin/blog")
+    const router = await loadAsAdmin({ path: "/admin/blog" })
 
-    expectPrefetched(router, blogPostsQuery, [])
+    expectPrefetched({ data: [], query: blogPostsQuery, router })
   })
 
   it("lets an editor read the published posts at /admin/blog", async () => {
     vi.spyOn(blogPostsQuery, "queryFn")
-    const router = await loadAsAdmin("/admin/blog", createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+    const router = await loadAsAdmin({ path: "/admin/blog", session: createAuthSessionFixture({ role: ROLE_CODES.EDITOR }) })
 
     expect(router.state.matches.at(-1)?.status).toBe("success")
     expect(blogPostsQuery.queryFn).toHaveBeenCalledOnce()
@@ -48,7 +48,7 @@ describe("admin blog editor route loader", () => {
   it("reads the post from GitHub before /admin/blog/$slug renders, and names the page after the post's address", async () => {
     installGitHubAppSecrets()
     vi.spyOn(postEditorQuery({ slug: "notes" }), "queryFn")
-    const router = await loadAsAdmin("/admin/blog/notes")
+    const router = await loadAsAdmin({ path: "/admin/blog/notes" })
 
     expect(router.state.matches.at(-1)?.status).toBe("success")
     expect(router.state.matches.at(-1)?.loaderData).toStrictEqual({ locale: "en-US", pathname: "/admin/blog/notes", title: "notes" })

@@ -17,7 +17,7 @@ export const useWorkspacePreload = (workspace: Workspace): void => {
     () =>
       preloadAfterInteraction(() => {
         const locale = getCurrentLocale()
-        const routes = Object.values<AnyRoute>(router.routesById).filter((route) => route.isRoot || isWorkspacePage(workspace, route))
+        const routes = Object.values<AnyRoute>(router.routesById).filter((route) => route.isRoot || isWorkspacePage({ route, workspace }))
         for (const route of routes) {
           void Promise.resolve(router.loadRouteChunk(route)).catch(noop)
           void preloadNamespaces({ locale, namespaces: route.options.staticData?.namespaces ?? [], queryClient }).catch(noop)

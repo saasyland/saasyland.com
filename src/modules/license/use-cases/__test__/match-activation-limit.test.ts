@@ -18,10 +18,16 @@ vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 const coreKey = () => {
   const order = createPolarOrder({ externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
 
-  return { grant: grantPolarLicenseKey(order), order }
+  return { grant: grantPolarLicenseKey({ order }), order }
 }
 
-const holdCompleteLicense = async (polarLicenseKeyId: string | null, status: LicenseStatus): Promise<void> => {
+const holdCompleteLicense = async ({
+  polarLicenseKeyId,
+  status,
+}: {
+  readonly polarLicenseKeyId: string | null
+  readonly status: LicenseStatus
+}): Promise<void> => {
   await db.insert(license).values({
     id: crypto.randomUUID(),
     polarCustomerId: "cus_limit",
@@ -40,7 +46,7 @@ beforeEach(async () => {
 
 it("sets the machine limit of an active licence's key to its tier's limit", async () => {
   const { grant } = coreKey()
-  await holdCompleteLicense(polarLicenseKeyOf(grant).id, LICENSE_STATUS.ACTIVE)
+  await holdCompleteLicense({ polarLicenseKeyId: polarLicenseKeyOf(grant).id, status: LICENSE_STATUS.ACTIVE })
 
   await matchActivationLimit(USER_ID)
 
@@ -49,7 +55,7 @@ it("sets the machine limit of an active licence's key to its tier's limit", asyn
 
 it.each([LICENSE_STATUS.REFUNDED, LICENSE_STATUS.REVOKED] as const)("leaves the key of a %s licence alone", async (status) => {
   const { grant } = coreKey()
-  await holdCompleteLicense(polarLicenseKeyOf(grant).id, status)
+  await holdCompleteLicense({ polarLicenseKeyId: polarLicenseKeyOf(grant).id, status })
 
   await matchActivationLimit(USER_ID)
 
@@ -60,7 +66,7 @@ it("asks Polar nothing for an account without a licence, or for a licence whose 
   const fetch = vi.spyOn(globalThis, "fetch")
 
   await matchActivationLimit(USER_ID)
-  await holdCompleteLicense(null, LICENSE_STATUS.ACTIVE)
+  await holdCompleteLicense({ polarLicenseKeyId: null, status: LICENSE_STATUS.ACTIVE })
   await matchActivationLimit(USER_ID)
 
   expect(fetch).not.toHaveBeenCalled()

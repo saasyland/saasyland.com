@@ -112,17 +112,17 @@ const test = base.extend<JourneyFixtures>({
 
 const formatPrice = (amount: number): string => new Intl.NumberFormat(I18N.DEFAULT_LOCALE, CURRENCY_FORMAT).format(amount)
 
-const regionalPrice = async (request: APIRequestContext, tier: LicenseTier): Promise<number> => {
+const regionalPrice = async ({ request, tier }: { readonly request: APIRequestContext; readonly tier: LicenseTier }): Promise<number> => {
   const trace = await (await request.get("/cdn-cgi/trace")).text()
 
-  return roundedRegionalPrice(TIER_PRICES[tier], pppMultiplierKey(RUNNER_COUNTRY.exec(trace)?.groups?.["country"]))
+  return roundedRegionalPrice({ amount: TIER_PRICES[tier], multiplierKey: pppMultiplierKey(RUNNER_COUNTRY.exec(trace)?.groups?.["country"]) })
 }
 
-const ciRepository = (journey: Journey, slot: number): string => `journey/${RUN}/${journey}/${String(slot)}`
+const ciRepository = ({ journey, slot }: { readonly journey: Journey; readonly slot: number }): string => `journey/${RUN}/${journey}/${String(slot)}`
 
-const usage = (used: number, tier: LicenseTier): string => `${String(used)} of ${String(LICENSE_ACTIVATION_LIMITS[tier])} in use`
+const usage = ({ tier, used }: { readonly tier: LicenseTier; readonly used: number }): string => `${String(used)} of ${String(LICENSE_ACTIVATION_LIMITS[tier])} in use`
 
-const limitReached = (tier: LicenseTier, machinesUsed: number): Record<string, unknown> => ({
+const limitReached = ({ machinesUsed, tier }: { readonly machinesUsed: number; readonly tier: LicenseTier }): Record<string, unknown> => ({
   exitCode: EXIT_CODE.NO_PERMISSION,
   output: {
     api: { code: CLI_ERROR.ACTIVATION_LIMIT_REACHED, license: { machineLimit: LICENSE_ACTIVATION_LIMITS[tier], machinesUsed, tier } },
@@ -135,10 +135,17 @@ const openLicence = async ({ appPage, page }: Pages): Promise<void> => {
   await appPage.waitForAppReady()
 }
 
-const signUp = async (
-  { authPage, page }: { authPage: AuthPage; page: Page },
-  { journey, tier }: { journey: Journey; tier: LicenseTier },
-): Promise<Buyer> => {
+const signUp = async ({
+  authPage,
+  journey,
+  page,
+  tier,
+}: {
+  readonly authPage: AuthPage
+  readonly journey: Journey
+  readonly page: Page
+  readonly tier: LicenseTier
+}): Promise<Buyer> => {
   const email = inboxAddress(`journey-${RUN}-${journey}`)
   const name = `Journey ${TIER_NAMES[tier]}`
   const password = `${crypto.randomUUID()}-Journey!`
@@ -158,11 +165,17 @@ const signUp = async (
   return { email, name, tier, userId: user.id }
 }
 
-const checkOut = async (
-  { appPage, page }: Pages,
-  buyer: Buyer,
-  { button, tier }: { button: Locator; tier: LicenseTier },
-): Promise<void> => {
+const checkOut = async ({
+  button,
+  buyer,
+  pages: { appPage, page },
+  tier,
+}: {
+  readonly button: Locator
+  readonly buyer: Buyer
+  readonly pages: Pages
+  readonly tier: LicenseTier
+}): Promise<void> => {
   const startedAt = page.url()
   const events = await overlayEvents(page)
   const otherTiers = LICENSE_TIERS.filter((other) => other !== tier)
@@ -185,18 +198,15 @@ const checkOut = async (
   expect(await Promise.all(thanked.map(async (saw) => saw()))).toStrictEqual(otherTiers.map(() => false))
 }
 
-const buy = async (pages: Pages, buyer: Buyer, price: number): Promise<void> => {
+const buy = async ({ buyer, pages, price }: { readonly buyer: Buyer; readonly pages: Pages; readonly price: number }): Promise<void> => {
   await openLicence(pages)
   const offer = pages.page.getByRole("region", { name: "Get your licence" })
   await expect.poll(async () => offer.ariaSnapshot()).toContain(formatPrice(price))
 
-  await checkOut(pages, buyer, {
-    button: offer.getByRole("button", { name: `Get ${TIER_NAMES[buyer.tier]}`, exact: true }),
-    tier: buyer.tier,
-  })
+  await checkOut({ button: offer.getByRole("button", { name: `Get ${TIER_NAMES[buyer.tier]}`, exact: true }), buyer, pages, tier: buyer.tier })
 }
 
-const paidOrder = async ({ tier, userId }: Buyer, price: number): Promise<models.Order> => {
+const paidOrder = async ({ buyer: { tier, userId }, price }: { readonly buyer: Buyer; readonly price: number }): Promise<models.Order> => {
   const [order, ...others] = await accountOrders(userId)
   assert(order !== undefined)
   expect(others).toEqual([])
@@ -205,13 +215,13 @@ const paidOrder = async ({ tier, userId }: Buyer, price: number): Promise<models
     metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: I18N.DEFAULT_LOCALE },
     product_id: PRODUCT_IDS[tier],
     status: POLAR_ORDER_STATUS.PAID,
-    subtotal_amount: toMinorUnits(price, DEFAULT_CURRENCY_CODE),
+    subtotal_amount: toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY_CODE }),
   })
 
   return order
 }
 
-const issuedKey = async (pages: Pages, tier: LicenseTier): Promise<string> => {
+const issuedKey = async ({ pages, tier }: { readonly pages: Pages; readonly tier: LicenseTier }): Promise<string> => {
   const { page } = pages
   const key = page.getByText(LICENCE_KEY)
   await expect(async () => {
@@ -224,7 +234,7 @@ const issuedKey = async (pages: Pages, tier: LicenseTier): Promise<string> => {
   await expect(page.getByText("Activate the key with the SaaSy Land CLI on each machine you build on. Keep the key private.")).toBeVisible()
   await Promise.all(CLI_KEY_LINES.map(({ command }) => expect(page.getByRole("button", { name: `Copy ${command}` })).toBeVisible()))
   await expect(page.getByText(`In CI, store the key as a secret in ${CLI_VARIABLE.LICENSE_KEY}.`)).toBeVisible()
-  await expect(page.getByText(usage(0, tier))).toBeVisible()
+  await expect(page.getByText(usage({ used: 0, tier }))).toBeVisible()
   await expect(page.getByText("No machines have used this key yet.")).toBeVisible()
 
   return zod
@@ -233,10 +243,19 @@ const issuedKey = async (pages: Pages, tier: LicenseTier): Promise<string> => {
     .parse(await key.textContent())
 }
 
-const machines = async (
-  testInfo: TestInfo,
-  { journey, key, origin, tier }: { journey: Journey; key: string; origin: string; tier: LicenseTier },
-): Promise<Machines> => {
+const machines = async ({
+  journey,
+  key,
+  origin,
+  testInfo,
+  tier,
+}: {
+  readonly journey: Journey
+  readonly key: string
+  readonly origin: string
+  readonly testInfo: TestInfo
+  readonly tier: LicenseTier
+}): Promise<Machines> => {
   const npmCache = testInfo.outputPath("npm-cache")
   const limit = LICENSE_ACTIVATION_LIMITS[tier]
   const ciMachine = async (slot: number): Promise<Machine> =>
@@ -245,7 +264,7 @@ const machines = async (
       home: testInfo.outputPath("machines", `ci-${String(slot)}`),
       licenseKey: key,
       npmCache,
-      repository: ciRepository(journey, slot),
+      repository: ciRepository({ journey, slot }),
     })
 
   return {
@@ -268,22 +287,22 @@ for (const tier of LICENSE_TIERS) {
     request,
   }, testInfo) => {
     const pages = { appPage, page }
-    const price = await regionalPrice(request, tier)
-    const buyer = await test.step("sign up and verify the email address", async () => signUp({ authPage, page }, { journey: tier, tier }))
+    const price = await regionalPrice({ request, tier })
+    const buyer = await test.step("sign up and verify the email address", async () => signUp({ authPage, journey: tier, page, tier }))
     buyers.add(buyer.userId)
 
-    await test.step("pay the regional price with the Stripe test card", async () => buy(pages, buyer, price))
-    const order = await test.step("Polar records the order of the tier", async () => paidOrder(buyer, price))
+    await test.step("pay the regional price with the Stripe test card", async () => buy({ pages, buyer, price }))
+    const order = await test.step("Polar records the order of the tier", async () => paidOrder({ buyer, price }))
     await test.step("the buyer receives the confirmation of the consent to immediate supply by email", async () => {
-      expect(await deliveredEmailHtml(buyer.email, purchaseEmailMessages.subject.replace("{tier}", TIER_NAMES[tier]))).toContain(
+      expect(await deliveredEmailHtml({ recipient: buyer.email, subject: purchaseEmailMessages.subject.replace("{tier}", TIER_NAMES[tier]) })).toContain(
         "so the right of withdrawal does not apply to this order",
       )
     })
-    const key = await test.step("the webhooks issue the key on /app/license", async () => issuedKey(pages, tier))
-    const { ci, overflow, workstation } = await machines(testInfo, { journey: tier, key, origin: String(baseURL), tier })
+    const key = await test.step("the webhooks issue the key on /app/license", async () => issuedKey({ pages, tier }))
+    const { ci, overflow, workstation } = await machines({ journey: tier, key, origin: String(baseURL), testInfo, tier })
 
     const activationId = await test.step("activate this machine with the key", async () => {
-      expect(await runCli(workstation, [CLI_COMMAND.ACTIVATE, key, "--label", label])).toMatchObject({
+      expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.ACTIVATE, key, "--label", label] })).toMatchObject({
         exitCode: EXIT_CODE.SUCCESS,
         output: { license: { machineLimit: limit, machinesUsed: WORKSTATION_SLOT, tier }, result: CLI_RESULT.ACTIVATED },
       })
@@ -295,11 +314,11 @@ for (const tier of LICENSE_TIERS) {
     })
 
     await test.step("activating again keeps the same slot, and whoami shows it", async () => {
-      expect(await runCli(workstation, [CLI_COMMAND.ACTIVATE])).toMatchObject({
+      expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.ACTIVATE] })).toMatchObject({
         exitCode: EXIT_CODE.SUCCESS,
         output: { activationId, license: { machinesUsed: WORKSTATION_SLOT }, result: CLI_RESULT.ALREADY_ACTIVATED },
       })
-      expect(await runCli(workstation, [CLI_COMMAND.WHOAMI])).toMatchObject({
+      expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
         exitCode: EXIT_CODE.SUCCESS,
         output: {
           activationId,
@@ -312,12 +331,12 @@ for (const tier of LICENSE_TIERS) {
 
     await test.step("CI machines fill the remaining slots and the next one is refused", async () => {
       for (const [index, machine] of ci.entries()) {
-        expect(await runCli(machine, [CLI_COMMAND.ACTIVATE])).toMatchObject({
+        expect(await runCli({ machine, inputs: [CLI_COMMAND.ACTIVATE] })).toMatchObject({
           exitCode: EXIT_CODE.SUCCESS,
           output: { license: { machinesUsed: WORKSTATION_SLOT + index + 1 }, result: CLI_RESULT.ACTIVATED },
         })
       }
-      expect(await runCli(overflow, [CLI_COMMAND.ACTIVATE])).toMatchObject(limitReached(tier, limit))
+      expect(await runCli({ machine: overflow, inputs: [CLI_COMMAND.ACTIVATE] })).toMatchObject(limitReached({ tier, machinesUsed: limit }))
       expect(await storedCredentials(overflow)).toBeUndefined()
     })
 
@@ -325,35 +344,35 @@ for (const tier of LICENSE_TIERS) {
       const freed = ci.at(-1)
       assert(freed !== undefined)
       await openLicence(pages)
-      await expect(page.getByText(usage(limit, tier))).toBeVisible()
+      await expect(page.getByText(usage({ used: limit, tier }))).toBeVisible()
       await expect(page.getByText(label, { exact: true })).toBeVisible()
 
       await page
         .getByRole("listitem")
-        .filter({ has: page.getByText(`CI ${ciRepository(tier, limit)}`, { exact: true }) })
-        .getByRole("button", { name: `Free the slot of CI ${ciRepository(tier, limit)}` })
+        .filter({ has: page.getByText(`CI ${ciRepository({ journey: tier, slot: limit })}`, { exact: true }) })
+        .getByRole("button", { name: `Free the slot of CI ${ciRepository({ journey: tier, slot: limit })}` })
         .click()
       await page.getByRole("alertdialog", { name: "Free this slot?" }).getByRole("button", { name: "Free the slot" }).click()
       await expect(page.getByText("Slot freed.")).toBeVisible()
-      await expect(page.getByText(usage(limit - 1, tier))).toBeVisible()
+      await expect(page.getByText(usage({ used: limit - 1, tier }))).toBeVisible()
 
-      expect(await runCli(freed, [CLI_COMMAND.WHOAMI])).toMatchObject({
+      expect(await runCli({ machine: freed, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
         exitCode: EXIT_CODE.NO_PERMISSION,
         output: { reason: CLI_ERROR.ACTIVATION_NOT_FOUND },
       })
-      expect(await runCli(overflow, [CLI_COMMAND.ACTIVATE])).toMatchObject({
+      expect(await runCli({ machine: overflow, inputs: [CLI_COMMAND.ACTIVATE] })).toMatchObject({
         exitCode: EXIT_CODE.SUCCESS,
         output: { license: { machinesUsed: limit }, result: CLI_RESULT.ACTIVATED },
       })
     })
 
     await test.step("deactivate frees this machine and removes its credentials", async () => {
-      expect(await runCli(workstation, [CLI_COMMAND.DEACTIVATE])).toMatchObject({
+      expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.DEACTIVATE] })).toMatchObject({
         exitCode: EXIT_CODE.SUCCESS,
         output: { activationId, license: { machinesUsed: limit - 1 }, result: CLI_RESULT.DEACTIVATED },
       })
       expect(await storedCredentials(workstation)).toBeUndefined()
-      expect(await runCli(workstation, [CLI_COMMAND.WHOAMI])).toMatchObject({
+      expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
         exitCode: EXIT_CODE.NO_PERMISSION,
         output: { reason: CLI_ERROR.NOT_ACTIVATED },
       })
@@ -367,7 +386,7 @@ for (const tier of LICENSE_TIERS) {
       }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
       expect(await accountOrders(buyer.userId)).toMatchObject([{ status: POLAR_ORDER_STATUS.REFUNDED }])
 
-      expect(await runCli(overflow, [CLI_COMMAND.WHOAMI])).toMatchObject({
+      expect(await runCli({ machine: overflow, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
         exitCode: EXIT_CODE.NO_PERMISSION,
         output: { reason: CLI_ERROR.LICENSE_REFUNDED },
       })
@@ -392,33 +411,33 @@ for (const tier of LICENSE_TIERS) {
     request,
   }, testInfo) => {
     const pages = { appPage, page }
-    const [price, higherPrice] = await Promise.all([regionalPrice(request, from), regionalPrice(request, to)])
+    const [price, higherPrice] = await Promise.all([regionalPrice({ request, tier: from }), regionalPrice({ request, tier: to })])
     const difference = higherPrice - price
-    const buyer = await test.step("sign up and verify the email address", async () => signUp({ authPage, page }, { journey, tier: from }))
+    const buyer = await test.step("sign up and verify the email address", async () => signUp({ authPage, journey, page, tier: from }))
     buyers.add(buyer.userId)
 
-    await test.step("pay the regional price with the Stripe test card", async () => buy(pages, buyer, price))
-    const order = await test.step("Polar records the order of the tier", async () => paidOrder(buyer, price))
-    const key = await test.step("the webhooks issue the key on /app/license", async () => issuedKey(pages, from))
-    const { ci, overflow, workstation } = await machines(testInfo, { journey, key, origin: String(baseURL), tier: to })
+    await test.step("pay the regional price with the Stripe test card", async () => buy({ pages, buyer, price }))
+    const order = await test.step("Polar records the order of the tier", async () => paidOrder({ buyer, price }))
+    const key = await test.step("the webhooks issue the key on /app/license", async () => issuedKey({ pages, tier: from }))
+    const { ci, overflow, workstation } = await machines({ journey, key, origin: String(baseURL), testInfo, tier: to })
     const lowerSlots = ci.slice(0, fromLimit - WORKSTATION_SLOT)
     const addedSlots = ci.slice(fromLimit - WORKSTATION_SLOT)
     const [firstAdded] = addedSlots
     assert(firstAdded !== undefined)
 
     const activationId = await test.step("the key fills the lower tier's machines, and the next one is refused", async () => {
-      expect(await runCli(workstation, [CLI_COMMAND.ACTIVATE, key, "--label", label])).toMatchObject({
+      expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.ACTIVATE, key, "--label", label] })).toMatchObject({
         exitCode: EXIT_CODE.SUCCESS,
         output: { license: { machineLimit: fromLimit, machinesUsed: WORKSTATION_SLOT, tier: from }, result: CLI_RESULT.ACTIVATED },
       })
       for (const [index, machine] of lowerSlots.entries()) {
-        expect(await runCli(machine, [CLI_COMMAND.ACTIVATE])).toMatchObject({
+        expect(await runCli({ machine, inputs: [CLI_COMMAND.ACTIVATE] })).toMatchObject({
           exitCode: EXIT_CODE.SUCCESS,
           output: { license: { machinesUsed: WORKSTATION_SLOT + index + 1 }, result: CLI_RESULT.ACTIVATED },
         })
       }
-      expect(await runCli(firstAdded, [CLI_COMMAND.ACTIVATE])).toMatchObject(limitReached(from, fromLimit))
-      expect(await orderLicenseKey(buyer.userId, order.id)).toMatchObject({
+      expect(await runCli({ machine: firstAdded, inputs: [CLI_COMMAND.ACTIVATE] })).toMatchObject(limitReached({ tier: from, machinesUsed: fromLimit }))
+      expect(await orderLicenseKey({ userId: buyer.userId, orderId: order.id })).toMatchObject({
         limit_activations: fromLimit,
         status: POLAR_LICENSE_KEY_STATUS.GRANTED,
       })
@@ -446,7 +465,7 @@ for (const tier of LICENSE_TIERS) {
 
     await test.step("pay the difference with the Stripe test card", async () => {
       const offer = page.getByRole("region", { name: upgradeName })
-      await checkOut(pages, buyer, { button: offer.getByRole("button", { name: upgradeName }), tier: to })
+      await checkOut({ button: offer.getByRole("button", { name: upgradeName }), buyer, pages, tier: to })
     })
     const upgrade = await test.step("Polar records the upgrade order at the difference", async () => {
       const [upgradeOrder, ...others] = (await accountOrders(buyer.userId)).filter(({ id }) => id !== order.id)
@@ -461,7 +480,7 @@ for (const tier of LICENSE_TIERS) {
         },
         product_id: PRODUCT_IDS[to],
         status: POLAR_ORDER_STATUS.PAID,
-        subtotal_amount: toMinorUnits(difference, DEFAULT_CURRENCY_CODE),
+        subtotal_amount: toMinorUnits({ amount: difference, currency: DEFAULT_CURRENCY_CODE }),
       })
 
       return upgradeOrder
@@ -469,28 +488,28 @@ for (const tier of LICENSE_TIERS) {
 
     await test.step("the key stays the same with the higher tier's limit, and the upgrade order's own key is disabled", async () => {
       await expect(async () => {
-        expect(await orderLicenseKey(buyer.userId, order.id)).toMatchObject({
+        expect(await orderLicenseKey({ userId: buyer.userId, orderId: order.id })).toMatchObject({
           limit_activations: toLimit,
           status: POLAR_LICENSE_KEY_STATUS.GRANTED,
         })
-        expect(await orderLicenseKey(buyer.userId, upgrade.id)).toMatchObject({ status: POLAR_LICENSE_KEY_STATUS.DISABLED })
+        expect(await orderLicenseKey({ userId: buyer.userId, orderId: upgrade.id })).toMatchObject({ status: POLAR_LICENSE_KEY_STATUS.DISABLED })
       }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
       await openLicence(pages)
       await expect(page.getByRole("heading", { exact: true, level: 2, name: TIER_NAMES[to] })).toBeVisible()
       await expect(page.getByText(LICENCE_KEY)).toHaveText(key)
-      await expect(page.getByText(usage(fromLimit, to))).toBeVisible()
+      await expect(page.getByText(usage({ used: fromLimit, tier: to }))).toBeVisible()
       await expect(page.getByRole("link", { name: upgradeName })).toHaveCount(0)
     })
 
     await test.step("the refused machine and the next ones take the higher tier's slots, and the one after is refused", async () => {
       for (const [index, machine] of addedSlots.entries()) {
-        expect(await runCli(machine, [CLI_COMMAND.ACTIVATE])).toMatchObject({
+        expect(await runCli({ machine, inputs: [CLI_COMMAND.ACTIVATE] })).toMatchObject({
           exitCode: EXIT_CODE.SUCCESS,
           output: { license: { machineLimit: toLimit, machinesUsed: fromLimit + index + 1, tier: to }, result: CLI_RESULT.ACTIVATED },
         })
       }
-      expect(await runCli(overflow, [CLI_COMMAND.ACTIVATE])).toMatchObject(limitReached(to, toLimit))
-      expect(await runCli(workstation, [CLI_COMMAND.WHOAMI])).toMatchObject({
+      expect(await runCli({ machine: overflow, inputs: [CLI_COMMAND.ACTIVATE] })).toMatchObject(limitReached({ tier: to, machinesUsed: toLimit }))
+      expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
         exitCode: EXIT_CODE.SUCCESS,
         output: { activationId, license: { machineLimit: toLimit, machinesUsed: toLimit, tier: to }, result: CLI_RESULT.LICENSE_ACTIVE },
       })
@@ -499,7 +518,7 @@ for (const tier of LICENSE_TIERS) {
     await test.step("a refund of the upgrade returns the lower tier and its limit, and the key still works", async () => {
       await refundOrder(upgrade)
       await expect(async () => {
-        expect(await orderLicenseKey(buyer.userId, order.id)).toMatchObject({
+        expect(await orderLicenseKey({ userId: buyer.userId, orderId: order.id })).toMatchObject({
           limit_activations: fromLimit,
           status: POLAR_LICENSE_KEY_STATUS.GRANTED,
         })
@@ -507,14 +526,14 @@ for (const tier of LICENSE_TIERS) {
         await expect(page.getByRole("heading", { exact: true, level: 2, name: TIER_NAMES[from] })).toBeVisible()
       }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
       await expect(page.getByText(LICENCE_KEY)).toHaveText(key)
-      await expect(page.getByText(usage(toLimit, from))).toBeVisible()
+      await expect(page.getByText(usage({ used: toLimit, tier: from }))).toBeVisible()
       await expect(page.getByRole("link", { name: upgradeName })).toBeVisible()
       expect(Object.fromEntries((await accountOrders(buyer.userId)).map(({ id, status }) => [id, status]))).toEqual({
         [order.id]: POLAR_ORDER_STATUS.PAID,
         [upgrade.id]: POLAR_ORDER_STATUS.REFUNDED,
       })
 
-      expect(await runCli(workstation, [CLI_COMMAND.WHOAMI])).toMatchObject({
+      expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
         exitCode: EXIT_CODE.SUCCESS,
         output: {
           activationId,
@@ -522,7 +541,7 @@ for (const tier of LICENSE_TIERS) {
           result: CLI_RESULT.LICENSE_ACTIVE,
         },
       })
-      expect(await runCli(overflow, [CLI_COMMAND.ACTIVATE])).toMatchObject(limitReached(from, toLimit))
+      expect(await runCli({ machine: overflow, inputs: [CLI_COMMAND.ACTIVATE] })).toMatchObject(limitReached({ tier: from, machinesUsed: toLimit }))
     })
 
     await test.step("a refund of the first order stops the key", async () => {
@@ -532,7 +551,7 @@ for (const tier of LICENSE_TIERS) {
         await expect(page.getByText(REFUNDED_NOTICE)).toBeVisible()
       }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
 
-      expect(await runCli(workstation, [CLI_COMMAND.WHOAMI])).toMatchObject({
+      expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.WHOAMI] })).toMatchObject({
         exitCode: EXIT_CODE.NO_PERMISSION,
         output: { reason: CLI_ERROR.LICENSE_REFUNDED },
       })

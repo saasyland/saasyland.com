@@ -5,33 +5,33 @@ import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.co
 import { getSentEmails, latestEmail } from "~/e2e/fixtures/emails"
 import { expect } from "~/e2e/fixtures/test"
 
-export const expectPurchaseConfirmation = async (request: APIRequestContext, recipient: string): Promise<string> => {
+export const expectPurchaseConfirmation = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }): Promise<string> => {
   const isConfirmation = ({ idempotencyKey }: { idempotencyKey: string }): boolean =>
     idempotencyKey.startsWith(`${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`)
 
-  await expect.poll(async () => (await getSentEmails(request, recipient)).filter(isConfirmation).length).toBe(1)
+  await expect.poll(async () => (await getSentEmails({ request, recipient })).filter(isConfirmation).length).toBe(1)
 
-  const [email] = (await getSentEmails(request, recipient)).filter(isConfirmation)
+  const [email] = (await getSentEmails({ request, recipient })).filter(isConfirmation)
   if (!email) throw new Error(`No purchase confirmation was sent to ${recipient}`)
 
   expect(email.to).toEqual([recipient])
   return `${email.subject}\n${email.html}`
 }
 
-export const expectWithdrawalAcknowledgement = async (request: APIRequestContext, recipient: string): Promise<string> => {
-  const email = await latestEmail(request, recipient, WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT, 1)
+export const expectWithdrawalAcknowledgement = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }): Promise<string> => {
+  const email = await latestEmail({ request, recipient, purpose: WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_ACKNOWLEDGEMENT, expectedCount: 1 })
 
   expect(email.subject).toBe("We received your withdrawal")
   return email.html
 }
 
-export const expectWithdrawalNotification = async (request: APIRequestContext, recipient: string, reference: string): Promise<string> => {
+export const expectWithdrawalNotification = async ({ recipient, reference, request }: { readonly recipient: string; readonly reference: string; readonly request: APIRequestContext }): Promise<string> => {
   const isNotification = ({ html, idempotencyKey }: { html: string; idempotencyKey: string }): boolean =>
     idempotencyKey.startsWith(`${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/`) && html.includes(reference)
 
-  await expect.poll(async () => (await getSentEmails(request, recipient)).filter(isNotification).length).toBe(1)
+  await expect.poll(async () => (await getSentEmails({ request, recipient })).filter(isNotification).length).toBe(1)
 
-  const [email] = (await getSentEmails(request, recipient)).filter(isNotification)
+  const [email] = (await getSentEmails({ request, recipient })).filter(isNotification)
   if (!email) throw new Error(`No withdrawal notification for ${reference} was sent to ${recipient}`)
 
   return email.html

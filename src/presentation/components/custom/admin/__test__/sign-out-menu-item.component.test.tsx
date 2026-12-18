@@ -32,14 +32,16 @@ const renderSignOut = () => {
   const router = createTestRouter()
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
   const clearCache = vi.spyOn(router, "clearCache")
-  const result = renderWithRouter(
-    <IntlProvider locale="en-US" messages={messages}>
-      <Menu aria-label="Account">
-        <SignOutMenuItem />
-      </Menu>
-    </IntlProvider>,
-    { router },
-  )
+  const result = renderWithRouter({
+    router,
+    ui: (
+      <IntlProvider locale="en-US" messages={messages}>
+        <Menu aria-label="Account">
+          <SignOutMenuItem />
+        </Menu>
+      </IntlProvider>
+    ),
+  })
   result.queryClient.setQueryData(["private-data"], { secret: "cached" })
 
   return { ...result, clearCache, navigate }

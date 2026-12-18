@@ -82,7 +82,7 @@ const renderAuditLog = (rows: readonly AuditLog["listRow"][]) => {
   queryClient.setQueryData(getAuditLogPageQuery().queryKey, { rows: [...rows], total: rows.length })
   queryClient.setQueryData(getAuditLogPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: [...rows], total: rows.length })
 
-  return renderAdminPage(AuditLogRoute.options.component, { path: "/admin/users/audit-log", queryClient })
+  return renderAdminPage({ Page: AuditLogRoute.options.component, path: "/admin/users/audit-log", queryClient })
 }
 
 afterEach(() => {
@@ -92,7 +92,7 @@ afterEach(() => {
 
 describe("audit log page", () => {
   it("selects the audit log tab", () => {
-    renderAdminPage(UsersLayoutRoute.options.component, { path: "/admin/users/audit-log" })
+    renderAdminPage({ Page: UsersLayoutRoute.options.component, path: "/admin/users/audit-log" })
 
     expect(screen.getByRole("tab", { name: navigationAuthMessages.userTabs.auditLog })).toHaveAttribute("aria-selected", "true")
   })
@@ -227,7 +227,7 @@ describe("audit log skeleton", () => {
     ["/pl-PL/admin/users/audit-log", AdminUsersPending],
   ])("renders the skeleton of the page at %s", (path, Layout) => {
     const page = markupOf(<AdminUsersAuditLogPending />)
-    const { container } = renderWithRouter(<Layout />, { router: createTestRouter(path, routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <Layout /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)

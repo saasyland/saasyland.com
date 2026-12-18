@@ -49,7 +49,7 @@ const BUILD_VARIABLE_READ =
   /import\.meta\.env(?:\.(?<dotted>VITE_[A-Z\d][A-Z\d_]*)\b|\[\s*["'`](?<quoted>VITE_[A-Z\d][A-Z\d_]*)["'`]\s*\])/gu
 const BUILD_VARIABLE_DECLARATION = /^[ \t]*readonly (?<name>VITE_[A-Z\d_]*)\??:/gmu
 
-const readsOf = (files: readonly string[], pattern: RegExp): string[] =>
+const readsOf = ({ files, pattern }: { readonly files: readonly string[]; readonly pattern: RegExp }): string[] =>
   sorted([
     ...new Set(
       files.flatMap((file) =>
@@ -81,7 +81,7 @@ const devOptionsOf = (mode: string): unknown[] => Object.values(readWorker(mode)
 
 const { htmlHandling: HTML_HANDLING, runWorkerFirst: WORKER_FIRST } = readWorker(ENVIRONMENT.PRODUCTION).assets
 
-const matchesRule = (rule: string, pathname: string): boolean =>
+const matchesRule = ({ pathname, rule }: { readonly pathname: string; readonly rule: string }): boolean =>
   new RegExp(
     `^${rule
       .replace(/^!/u, "")
@@ -91,7 +91,7 @@ const matchesRule = (rule: string, pathname: string): boolean =>
     "u",
   ).test(pathname)
 
-const rulesFor = (pathname: string): string[] => WORKER_FIRST.filter((rule) => matchesRule(rule, pathname))
+const rulesFor = (pathname: string): string[] => WORKER_FIRST.filter((rule) => matchesRule({ pathname, rule }))
 
 const STATIC_FILES = [
   ...IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => `${prefix}index-D6V8qOfL.js`),
@@ -105,7 +105,7 @@ const PAGES = [ROUTES.HOME, ROUTES.DOCS.INDEX, ROUTES.COURSES, "/pl-PL/docs/gett
 
 describe("the bindings cloudflare.config.ts declares", () => {
   it("declares every binding, secret and variable the Worker reads from env", () => {
-    expect(readsOf(WORKER_SOURCES, ENV_READ).filter((name) => !DECLARED_BINDINGS.includes(name))).toStrictEqual([])
+    expect(readsOf({ files: WORKER_SOURCES, pattern: ENV_READ }).filter((name) => !DECLARED_BINDINGS.includes(name))).toStrictEqual([])
   })
 
   it("declares no binding, secret or variable the Worker never reads", () => {
@@ -227,7 +227,7 @@ describe("the resources a script reaches", () => {
     const resources = new Map(resourceIds(mode).map(({ binding, resource }) => [binding, resource]))
 
     expect(databaseId(mode)).toBe(resources.get(DATABASE_BINDING))
-    expect(bucketName(mode, MEDIA_BINDING)).toBe(resources.get(MEDIA_BINDING))
+    expect(bucketName({ binding: MEDIA_BINDING, mode })).toBe(resources.get(MEDIA_BINDING))
   })
 
   it("include a bucket's name in every mode, a different one in each", () => {
@@ -245,7 +245,7 @@ describe("the resources a script reaches", () => {
   })
 
   it("exclude a binding that names no resource, such as the static files", () => {
-    expect(() => bucketName(ENVIRONMENT.PRODUCTION, ASSETS_BINDING)).toThrow(
+    expect(() => bucketName({ binding: ASSETS_BINDING, mode: ENVIRONMENT.PRODUCTION })).toThrow(
       `cloudflare.config.ts names no resource for the ${ASSETS_BINDING} binding in the ${ENVIRONMENT.PRODUCTION} mode`,
     )
   })
@@ -253,6 +253,6 @@ describe("the resources a script reaches", () => {
 
 describe("src/types/vite-env.d.ts", () => {
   it("declares every import.meta.env.VITE_ value the build reads, and reads every one it declares", () => {
-    expect(readsOf(BUILD_SOURCES, BUILD_VARIABLE_READ)).toStrictEqual(DECLARED_BUILD_VARIABLES)
+    expect(readsOf({ files: BUILD_SOURCES, pattern: BUILD_VARIABLE_READ })).toStrictEqual(DECLARED_BUILD_VARIABLES)
   })
 })

@@ -20,22 +20,25 @@ export const upgradeOriginSchema = zod
     tier: metadata[LICENSE_CHECKOUT_METADATA.UPGRADE_FROM_TIER],
   }))
 
-export const isUpgrade = (from: LicenseTier, to: LicenseTier): boolean => LICENSE_TIERS.indexOf(to) > LICENSE_TIERS.indexOf(from)
+export const isUpgrade = ({ from, to }: { readonly from: LicenseTier; readonly to: LicenseTier }): boolean =>
+  LICENSE_TIERS.indexOf(to) > LICENSE_TIERS.indexOf(from)
 
-export const higherTiers = (tier: LicenseTier): readonly LicenseTier[] => LICENSE_TIERS.filter((candidate) => isUpgrade(tier, candidate))
+export const higherTiers = (tier: LicenseTier): readonly LicenseTier[] =>
+  LICENSE_TIERS.filter((candidate) => isUpgrade({ from: tier, to: candidate }))
 
-export const lowerTiers = (tier: LicenseTier): LicenseTier[] => LICENSE_TIERS.filter((candidate) => isUpgrade(candidate, tier))
+export const lowerTiers = (tier: LicenseTier): LicenseTier[] =>
+  LICENSE_TIERS.filter((candidate) => isUpgrade({ from: candidate, to: tier }))
 
 export const hasReachedTier = <Licence extends Pick<License["select"], "status" | "tier">>(
   license: Licence | undefined,
   tier: LicenseTier | undefined,
-): license is Licence => license?.status === LICENSE_STATUS.ACTIVE && (tier === undefined || !isUpgrade(license.tier, tier))
+): license is Licence => license?.status === LICENSE_STATUS.ACTIVE && (tier === undefined || !isUpgrade({ from: license.tier, to: tier }))
 
 export const canUpgrade = (license: License["select"] | undefined, tier: LicenseTier): license is UpgradableLicense =>
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 
 export const upgradeOrigin = (metadata: unknown): UpgradeOrigin | undefined => upgradeOriginSchema.safeParse(metadata).data
 

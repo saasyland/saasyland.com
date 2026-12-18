@@ -30,11 +30,13 @@ const messages = {
 
 describe("dashboard actions", () => {
   it("links every action of the list, labelled by its message key, and nothing else", () => {
-    renderWithRouter(
-      <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
-        <DashboardActions />
-      </IntlProvider>,
-    )
+    renderWithRouter({
+      ui: (
+        <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
+          <DashboardActions />
+        </IntlProvider>
+      ),
+    })
 
     expect(screen.getByRole("link", { name: TEST_ACTION_LABEL })).toHaveAttribute("href", TEST_ACTION.to)
     expect(screen.getAllByRole("link")).toHaveLength(ADMIN_DASHBOARD_ACTIONS.length)
@@ -42,7 +44,7 @@ describe("dashboard actions", () => {
   })
 
   it("draws a button placeholder for every action and one for the period", () => {
-    const { container } = renderWithRouter(<AdminDashboardPending />, { queryClient: adminQueryClient() })
+    const { container } = renderWithRouter({ queryClient: adminQueryClient(), ui: <AdminDashboardPending /> })
 
     expect(container.querySelectorAll(".h-9.w-32.rounded-md")).toHaveLength(ADMIN_DASHBOARD_ACTIONS.length + 1)
   })

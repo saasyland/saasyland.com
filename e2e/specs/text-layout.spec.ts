@@ -49,7 +49,7 @@ const GRID_PAGES = [
 
 const CLEAR = { clipped: [], overflow: [], overlaps: [], truncated: [] }
 
-const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
+const signInAsAdmin = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   await authPage.gotoSignIn()
   await authPage.emailField().fill(admin.email)
@@ -67,7 +67,7 @@ const fontsLoaded = async (page: Page): Promise<void> => {
 
 test("the admin course form and tables keep every line of text whole, clear of the others and inside the window", async ({ appPage, authPage, page }) => {
   test.setTimeout(Math.max(test.info().timeout, ADMIN_PAGES.length * TEXT_LAYOUT_VIEWPORTS.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
 
   for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
     await page.setViewportSize(viewport)
@@ -110,7 +110,7 @@ test("every admin grid fits each header label in its column on at most two lines
   page,
 }) => {
   test.setTimeout(Math.max(test.info().timeout, GRID_PAGES.length * I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   await page.setViewportSize(PHONE_VIEWPORT)
 
   for (const locale of I18N.SUPPORTED_LOCALES) {
@@ -132,7 +132,7 @@ test("the users grid fits the header of every column it hides by default in its 
   page,
 }) => {
   test.setTimeout(Math.max(test.info().timeout, I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   await page.setViewportSize(PHONE_VIEWPORT)
   await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -162,7 +162,7 @@ test("every admin grid on a phone keeps its columns pinned only while they leave
   page,
 }) => {
   test.setTimeout(Math.max(test.info().timeout, GRID_PAGES.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   await page.setViewportSize(PHONE_VIEWPORT)
 
   for (const path of GRID_PAGES) {
@@ -175,7 +175,7 @@ test("every admin grid on a phone keeps its columns pinned only while they leave
 })
 
 test("the admin course form keeps one language control, and its list reaches every language, at every width", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
 
   for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
     await page.setViewportSize(viewport)

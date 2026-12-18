@@ -111,7 +111,7 @@ const SEARCH_DEFAULTS = { status: CONFIRMATION_STATUS.EXPIRED } as const
 
 export const Route = createFileRoute("/_site/_marketing/newsletter/confirm")({
   validateSearch: zod.object({
-    status: searchChoice([CONFIRMATION_STATUS.CONFIRMED, CONFIRMATION_STATUS.EXPIRED], SEARCH_DEFAULTS.status),
+    status: searchChoice({ choices: [CONFIRMATION_STATUS.CONFIRMED, CONFIRMATION_STATUS.EXPIRED], fallback: SEARCH_DEFAULTS.status }),
     token: searchParam(newsletterSubscriberZodSchemas.confirmNewsletterSubscription.shape.token),
   }),
   component: NewsletterConfirmPage,

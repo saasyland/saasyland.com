@@ -8,7 +8,7 @@ import { ownAddress } from "~/e2e/fixtures/address"
 
 const [, customer] = TEST_ACCOUNTS
 
-const signInAsCustomer = async (page: Page, authPage: AuthPage): Promise<void> => {
+const signInAsCustomer = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
   await page.locator("#sign-in-email").fill(customer.email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
@@ -32,7 +32,7 @@ test.describe("returning after sign-in", () => {
 
       await expect(page).toHaveURL(`${locale}/auth/sign-in?redirect=${encodeURIComponent(`${locale}/app/settings`)}`)
       await authPage.waitForAppReady()
-      await signInAsCustomer(page, authPage)
+      await signInAsCustomer({ page, authPage })
 
       await expect(page).toHaveURL(`${locale}/app/settings`)
       await expect(page.getByRole("heading", { level: 1, name: heading, exact: true })).toBeVisible()
@@ -51,7 +51,7 @@ test.describe("returning after sign-in", () => {
 
   test("a signed-in visitor who follows a sign-in link goes straight to its return path", async ({ authPage, page }) => {
     await authPage.gotoSignIn()
-    await signInAsCustomer(page, authPage)
+    await signInAsCustomer({ page, authPage })
     await expect(page).toHaveURL("/app")
 
     await page.goto(`/auth/sign-in?redirect=${encodeURIComponent("/app/settings")}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -64,7 +64,7 @@ test.describe("returning after sign-in", () => {
     await page.goto(`/auth/sign-in?redirect=${encodeURIComponent("//evil.example/steal")}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await authPage.waitForAppReady()
 
-    await signInAsCustomer(page, authPage)
+    await signInAsCustomer({ page, authPage })
 
     await expect(page).toHaveURL("/app")
   })

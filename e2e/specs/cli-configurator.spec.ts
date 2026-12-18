@@ -39,7 +39,7 @@ type PressPoint = (typeof PRESS_POINTS)[number]["point"]
 
 const configurator = (page: Page): Locator => page.locator(`#${MARKETING_SECTION_IDS.CLI}`)
 
-const question = (page: Page, label: string): Locator => configurator(page).getByRole("radiogroup", { name: label, exact: true })
+const question = ({ label, page }: { readonly label: string; readonly page: Page }): Locator => configurator(page).getByRole("radiogroup", { name: label, exact: true })
 
 const extras = (page: Page): Locator => configurator(page).getByRole("toolbar", { name: choices.extras.label, exact: true })
 
@@ -58,7 +58,7 @@ const optionBoxes = async (page: Page): Promise<string[]> =>
       }),
     )
 
-const press = async (page: Page, option: Locator, point: PressPoint): Promise<void> => {
+const press = async ({ option, page, point }: { readonly option: Locator; readonly page: Page; readonly point: PressPoint }): Promise<void> => {
   await option.evaluate((element) => {
     element.scrollIntoView({ behavior: "instant", block: "center" })
   })
@@ -75,14 +75,14 @@ for (const { name, point } of PRESS_POINTS) {
     await landingPage.goto()
 
     for (const choice of STACK_CHOICES) {
-      const options = question(page, choices[choice.id].label).getByRole("radio")
+      const options = question({ page, label: choices[choice.id].label }).getByRole("radio")
       await expect(options).toHaveCount(choice.options.length)
       for (const [index, { id }] of choice.options.entries()) {
         const flag = stackArguments(stackZodSchemas.flags.out.parse({ [choice.id]: id })).join(" ")
         const option = options.nth(index)
         if (await option.isEnabled()) {
           const before = await optionBoxes(page)
-          await press(page, option, point)
+          await press({ page, option, point })
           expect(await option.getAttribute("aria-checked")).toBe("true")
           await expect(command(page)).toContainText(flag)
           expect(await optionBoxes(page)).toStrictEqual(before)
@@ -95,7 +95,7 @@ for (const { name, point } of PRESS_POINTS) {
       const option = extras(page).getByRole("button").nth(index)
       if (await option.isEnabled()) {
         const before = await optionBoxes(page)
-        await press(page, option, point)
+        await press({ page, option, point })
         expect(await option.getAttribute("aria-pressed")).toBe("true")
         await expect(command(page)).toContainText(flag)
         expect(await optionBoxes(page)).toStrictEqual(before)
@@ -109,12 +109,12 @@ test("pressing an option the templates do not generate yet changes nothing, and 
   page,
 }) => {
   await landingPage.goto()
-  const library = question(page, choices.library.label)
-  const framework = question(page, choices.framework.label)
+  const library = question({ page, label: choices.library.label })
+  const framework = question({ page, label: choices.framework.label })
   const angular = library.getByRole("radio", { name: choices.library.options.angular, exact: true })
   const next = framework.getByRole("radio", { name: choices.framework.options.next, exact: true })
   const analog = framework.getByRole("radio", { name: choices.framework.options.analog, exact: true })
-  const vercel = question(page, choices.deployment.label).getByRole("radio", { name: choices.deployment.options.vercel, exact: true })
+  const vercel = question({ page, label: choices.deployment.label }).getByRole("radio", { name: choices.deployment.options.vercel, exact: true })
   const builder = extras(page).getByRole("button", { name: choices.extras.options["page-builder"], exact: true })
   await expect(command(page)).toContainText("--library react")
   await expect(command(page)).toContainText("--billing polar")
@@ -122,11 +122,11 @@ test("pressing an option the templates do not generate yet changes nothing, and 
   const boxes = await optionBoxes(page)
 
   for (const option of [angular, next, vercel, builder]) {
-    await press(page, option, PRESS_POINTS[0].point)
+    await press({ page, option, point: PRESS_POINTS[0].point })
     await expect(option).toBeDisabled()
     await expect(option).toHaveAccessibleDescription(coming)
   }
-  await press(page, analog, PRESS_POINTS[0].point)
+  await press({ page, option: analog, point: PRESS_POINTS[0].point })
   await expect(analog).toBeDisabled()
   await expect(analog).toHaveAccessibleDescription(`${coming} ${choices.framework.note}`)
   await expect(library).toMatchAriaSnapshot(`
@@ -172,8 +172,8 @@ test("an answer the templates do not generate with the chosen answers yet stays 
   page,
 }) => {
   await landingPage.goto()
-  const self = question(page, choices.deployment.label).getByRole("radio", { name: choices.deployment.options.self, exact: true })
-  const prisma = question(page, choices.orm.label).getByRole("radio", { name: choices.orm.options.prisma, exact: true })
+  const self = question({ page, label: choices.deployment.label }).getByRole("radio", { name: choices.deployment.options.self, exact: true })
+  const prisma = question({ page, label: choices.orm.label }).getByRole("radio", { name: choices.orm.options.prisma, exact: true })
   const t = createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: { cli: landing.cli, stack: choices } })
   const prismaWithSelf = t("cli.arriving", {
     answers: t("stack.phrases.name", { label: choices[CHOICE.DEPLOYMENT].options[DEPLOYMENT.SELF], option: DEPLOYMENT.SELF }),
@@ -183,23 +183,23 @@ test("an answer the templates do not generate with the chosen answers yet stays 
   await expect(prisma).toBeEnabled()
   const boxes = await optionBoxes(page)
 
-  await press(page, self, PRESS_POINTS[0].point)
+  await press({ page, option: self, point: PRESS_POINTS[0].point })
   await expect(command(page)).toContainText("--deploy self")
   await expect(prisma).toBeDisabled()
   await expect(prisma).toHaveAccessibleDescription(prismaWithSelf)
   expect(await optionBoxes(page)).toStrictEqual(boxes)
   const before = await command(page).textContent()
 
-  await press(page, prisma, PRESS_POINTS[0].point)
+  await press({ page, option: prisma, point: PRESS_POINTS[0].point })
   await expect(prisma).not.toBeChecked()
   await expect(command(page)).toHaveText(before ?? "")
 })
 
 test("the arrow keys move within a question, Space and Enter answer it, and Tab moves to the next question", async ({ landingPage, page }) => {
   await landingPage.goto()
-  const betterAuth = question(page, choices.auth.label).getByRole("radio", { name: choices.auth.options["better-auth"], exact: true })
-  const noAuth = question(page, choices.auth.label).getByRole("radio", { name: choices.auth.options.none, exact: true })
-  const resend = question(page, choices.email.label).getByRole("radio", { name: choices.email.options.resend, exact: true })
+  const betterAuth = question({ page, label: choices.auth.label }).getByRole("radio", { name: choices.auth.options["better-auth"], exact: true })
+  const noAuth = question({ page, label: choices.auth.label }).getByRole("radio", { name: choices.auth.options.none, exact: true })
+  const resend = question({ page, label: choices.email.label }).getByRole("radio", { name: choices.email.options.resend, exact: true })
 
   await betterAuth.focus()
   await page.keyboard.press("ArrowRight")
@@ -226,8 +226,8 @@ test("an option that is coming and that another answer rules out stays in place,
   page,
 }) => {
   await landingPage.goto()
-  const bun = question(page, choices.runtime.label).getByRole("radio", { name: choices.runtime.options.bun, exact: true })
-  const deno = question(page, choices.runtime.label).getByRole("radio", { name: choices.runtime.options.deno, exact: true })
+  const bun = question({ page, label: choices.runtime.label }).getByRole("radio", { name: choices.runtime.options.bun, exact: true })
+  const deno = question({ page, label: choices.runtime.label }).getByRole("radio", { name: choices.runtime.options.deno, exact: true })
 
   await expect(bun).toBeDisabled()
   await expect(bun).toHaveAccessibleDescription(`${coming} ${choices.runtime.note}`)
@@ -243,10 +243,10 @@ test("an option answers the first press right after the landing page hydrates", 
     await devtools.send("Emulation.setCPUThrottlingRate", { rate: HYDRATION_CPU_SLOWDOWN })
   }
   await page.goto("/", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  const noAuth = question(page, choices.auth.label).getByRole("radio", { name: choices.auth.options.none, exact: true })
+  const noAuth = question({ page, label: choices.auth.label }).getByRole("radio", { name: choices.auth.options.none, exact: true })
   await appPage.waitForHydration(configurator(page).locator("dl").first())
 
-  await press(page, noAuth, PRESS_POINTS[0].point)
+  await press({ page, option: noAuth, point: PRESS_POINTS[0].point })
   expect(await noAuth.getAttribute("aria-checked")).toBe("true")
   await expect(command(page)).toContainText("--no-auth")
 })
@@ -264,13 +264,13 @@ test("the command, the output and the clipboard follow every answer", async ({ l
   await landingPage.goto()
   const cli = configurator(page)
   await expect(command(page)).toContainText("--provider d1")
-  await expect(question(page, choices.provider.label).getByRole("radio", { name: choices.provider.options.d1, exact: true })).toBeChecked()
+  await expect(question({ page, label: choices.provider.label }).getByRole("radio", { name: choices.provider.options.d1, exact: true })).toBeChecked()
 
   await cli.getByRole("radio", { name: "npm", exact: true }).click()
   await expect(command(page)).toContainText(CLI_EXEC)
   await expect(command(page)).toContainText("--billing polar")
   await expect(command(page)).not.toContainText("--api")
-  await question(page, choices.auth.label).getByRole("radio", { name: choices.auth.options.none, exact: true }).click()
+  await question({ page, label: choices.auth.label }).getByRole("radio", { name: choices.auth.options.none, exact: true }).click()
   await expect(command(page)).toContainText("--no-auth")
   await expect(command(page)).not.toContainText("--auth better-auth")
 
@@ -290,7 +290,7 @@ for (const colorScheme of COLOR_SCHEMES) {
   test(`the configurator with disabled options meets WCAG 2.2 AA in the ${colorScheme} theme`, async ({ landingPage, page }) => {
     await page.emulateMedia({ colorScheme })
     await landingPage.goto()
-    await question(page, choices.auth.label).getByRole("radio", { name: choices.auth.options.none, exact: true }).click()
+    await question({ page, label: choices.auth.label }).getByRole("radio", { name: choices.auth.options.none, exact: true }).click()
 
     expect(await accessibilityViolations(page)).toEqual([])
   })
@@ -302,8 +302,8 @@ for (const phone of PHONES) {
 
     test("lays the UI library options out on one row, and the frameworks of each library on one row", async ({ landingPage, page }) => {
       await landingPage.goto()
-      const libraries = question(page, choices.library.label).getByRole("radio")
-      const groups = question(page, choices.framework.label).getByRole("group")
+      const libraries = question({ page, label: choices.library.label }).getByRole("radio")
+      const groups = question({ page, label: choices.framework.label }).getByRole("group")
 
       await expect(libraries).toHaveCount(Object.keys(choices.library.options).length)
       expect(await rowsOf(libraries)).toBe(1)

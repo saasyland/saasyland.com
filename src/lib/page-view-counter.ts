@@ -33,12 +33,13 @@ const REDIRECT_PARAM = "redirect"
 
 const UNCOUNTED_SECTIONS = [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX] as const
 
-const isWithin = (pathname: string, section: string): boolean => pathname === section || pathname.startsWith(`${section}/`)
+const isWithin = ({ pathname, section }: { readonly pathname: string; readonly section: string }): boolean =>
+  pathname === section || pathname.startsWith(`${section}/`)
 
 export const isCountedPath = (pathname: string): boolean => {
   const path = deLocalizePathname(pathname)
 
-  return !shouldIgnorePath(path) && !UNCOUNTED_SECTIONS.some((section) => isWithin(path, section))
+  return !shouldIgnorePath(path) && !UNCOUNTED_SECTIONS.some((section) => isWithin({ pathname: path, section }))
 }
 
 export const tierOf = (url: URL): string => {
@@ -62,19 +63,19 @@ const isBrowserNavigation = (request: Request): boolean =>
   !PREFETCH_HEADERS.some((name) => request.headers.has(name)) &&
   !isCrawler(request)
 
-const campaignText = (url: URL, param: string): string =>
+const campaignText = ({ param, url }: { readonly param: string; readonly url: URL }): string =>
   (url.searchParams.get(param) ?? "").toLowerCase().replaceAll(UNSAFE_TEXT, "").slice(0, ANALYTICS_TEXT_MAX_LENGTH)
 
-const sourceOf = (request: Request, url: URL) => ({
+const sourceOf = ({ request, url }: { readonly request: Request; readonly url: URL }) => ({
   referrer: URL.parse(request.headers.get("Referer") ?? "")?.hostname ?? "",
-  utmCampaign: campaignText(url, "utm_campaign"),
-  utmMedium: campaignText(url, "utm_medium"),
-  utmSource: campaignText(url, "utm_source"),
+  utmCampaign: campaignText({ param: "utm_campaign", url }),
+  utmMedium: campaignText({ param: "utm_medium", url }),
+  utmSource: campaignText({ param: "utm_source", url }),
 })
 
 export const countryOf = (request: Request): string => requestCountry(request.headers) ?? ""
 
-export const writeAnalyticsEvent = (event: AnalyticsEvent, fields: AnalyticsFields): void => {
+export const writeAnalyticsEvent = ({ event, fields }: { readonly event: AnalyticsEvent; readonly fields: AnalyticsFields }): void => {
   env.ANALYTICS.writeDataPoint({ blobs: ANALYTICS_FIELDS.map((field) => fields[field]), indexes: [event] })
 }
 
@@ -85,12 +86,15 @@ export const countPageView = ({ locale, request }: { locale: SupportedLocale; re
   }
 
   const isEntrance = ENTRANCE_SITES.has(request.headers.get(FETCH_METADATA.SITE) ?? "")
-  writeAnalyticsEvent(ANALYTICS_EVENT.PAGE_VIEW, {
-    country: countryOf(request),
-    entrance: isEntrance ? ANALYTICS_ENTRANCE.FIRST_PAGE : ANALYTICS_ENTRANCE.LATER_PAGE,
-    host: url.host,
-    locale,
-    ...pageViewOf(url),
-    ...(isEntrance ? sourceOf(request, url) : NO_SOURCE),
+  writeAnalyticsEvent({
+    event: ANALYTICS_EVENT.PAGE_VIEW,
+    fields: {
+      country: countryOf(request),
+      entrance: isEntrance ? ANALYTICS_ENTRANCE.FIRST_PAGE : ANALYTICS_ENTRANCE.LATER_PAGE,
+      host: url.host,
+      locale,
+      ...pageViewOf(url),
+      ...(isEntrance ? sourceOf({ request, url }) : NO_SOURCE),
+    },
   })
 }

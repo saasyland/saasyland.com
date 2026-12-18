@@ -12,7 +12,15 @@ import {
 import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 
-const lesson = (id: string, chapterId: string, position: number): Course["editorLesson"] => ({
+const lesson = ({
+  chapterId,
+  id,
+  position,
+}: {
+  readonly chapterId: string
+  readonly id: string
+  readonly position: number
+}): Course["editorLesson"] => ({
   access: LESSON_ACCESS.PAID,
   attachments: [],
   chapterId,
@@ -28,15 +36,27 @@ const lesson = (id: string, chapterId: string, position: number): Course["editor
   video: null,
 })
 
-const chapter = (id: string, position: number, lessonIds: readonly string[]): Course["editorChapter"] => ({
+const chapter = ({
   id,
-  lessons: lessonIds.map((lessonId, index) => lesson(lessonId, id, index + 1)),
+  lessonIds,
+  position,
+}: {
+  readonly id: string
+  readonly lessonIds: readonly string[]
+  readonly position: number
+}): Course["editorChapter"] => ({
+  id,
+  lessons: lessonIds.map((lessonId, index) => lesson({ chapterId: id, id: lessonId, position: index + 1 })),
   position,
   summary: {},
   title: { "en-US": id },
 })
 
-const CHAPTERS = [chapter("one", 1, ["a", "b"]), chapter("two", 2, []), chapter("three", 3, ["c"])]
+const CHAPTERS = [
+  chapter({ id: "one", lessonIds: ["a", "b"], position: 1 }),
+  chapter({ id: "two", lessonIds: [], position: 2 }),
+  chapter({ id: "three", lessonIds: ["c"], position: 3 }),
+]
 
 const ROWS = curriculumRows(CHAPTERS)
 
@@ -65,14 +85,17 @@ describe("curriculum rows", () => {
   })
 
   it("tells whether two curricula keep the same order", () => {
-    expect(curriculumOrdersMatch(CHAPTERS, structuredClone(CHAPTERS))).toBe(true)
-    expect(curriculumOrdersMatch(CHAPTERS, CHAPTERS.toReversed())).toBe(false)
+    expect(curriculumOrdersMatch({ first: CHAPTERS, second: structuredClone(CHAPTERS) })).toBe(true)
+    expect(curriculumOrdersMatch({ first: CHAPTERS, second: CHAPTERS.toReversed() })).toBe(false)
   })
 
   it("numbers the lessons from one within each chapter, whatever their stored positions", () => {
     const rows = curriculumRows([
-      chapter("one", 1, []),
-      { ...chapter("two", 2, ["d", "e"]), lessons: [lesson("d", "two", 7), lesson("e", "two", 9)] },
+      chapter({ id: "one", lessonIds: [], position: 1 }),
+      {
+        ...chapter({ id: "two", lessonIds: ["d", "e"], position: 2 }),
+        lessons: [lesson({ chapterId: "two", id: "d", position: 7 }), lesson({ chapterId: "two", id: "e", position: 9 })],
+      },
     ])
 
     expect(rows.flatMap((row) => (row.kind === CURRICULUM_ROW.LESSON ? [`${row.id}:${String(row.number)}`] : []))).toStrictEqual([
@@ -94,17 +117,19 @@ describe("drops in the curriculum", () => {
     { allowed: false, key: "a", kind: CURRICULUM_ROW.CHAPTER, position: DROP_POSITION.AFTER },
     { allowed: false, key: "three", kind: CURRICULUM_ROW.CHAPTER, position: DROP_POSITION.AFTER },
   ])("allows a $kind $position $key: $allowed", ({ allowed, key, kind, position }) => {
-    expect(canDropInCurriculum(ROWS, kind, { dropPosition: position, key, type: "item" })).toBe(allowed)
+    expect(canDropInCurriculum({ kind, rows: ROWS, target: { dropPosition: position, key, type: "item" } })).toBe(allowed)
   })
 
   it("refuses a drop on the list itself", () => {
-    expect(canDropInCurriculum(ROWS, CURRICULUM_ROW.LESSON, { type: "root" })).toBe(false)
+    expect(canDropInCurriculum({ kind: CURRICULUM_ROW.LESSON, rows: ROWS, target: { type: "root" } })).toBe(false)
   })
 })
 
 describe("moves in the curriculum", () => {
   it("moves a lesson within its chapter", () => {
-    expect(orderOf(moveInCurriculum(CHAPTERS, { drop: { dropPosition: DROP_POSITION.BEFORE, id: "a" }, moved: "b" }))).toStrictEqual([
+    expect(
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.BEFORE, id: "a" }, moved: "b" })),
+    ).toStrictEqual([
       ["one", 1, ["b:one:1", "a:one:2"]],
       ["two", 2, []],
       ["three", 3, ["c:three:1"]],
@@ -112,12 +137,16 @@ describe("moves in the curriculum", () => {
   })
 
   it("moves a lesson into an empty chapter and to the end of the last one", () => {
-    expect(orderOf(moveInCurriculum(CHAPTERS, { drop: { dropPosition: DROP_POSITION.AFTER, id: "two" }, moved: "a" }))).toStrictEqual([
+    expect(
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.AFTER, id: "two" }, moved: "a" })),
+    ).toStrictEqual([
       ["one", 1, ["b:one:1"]],
       ["two", 2, ["a:two:1"]],
       ["three", 3, ["c:three:1"]],
     ])
-    expect(orderOf(moveInCurriculum(CHAPTERS, { drop: { dropPosition: DROP_POSITION.AFTER, id: "c" }, moved: "b" }))).toStrictEqual([
+    expect(
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.AFTER, id: "c" }, moved: "b" })),
+    ).toStrictEqual([
       ["one", 1, ["a:one:1"]],
       ["two", 2, []],
       ["three", 3, ["c:three:1", "b:three:2"]],
@@ -125,12 +154,16 @@ describe("moves in the curriculum", () => {
   })
 
   it("moves a chapter with its lessons", () => {
-    expect(orderOf(moveInCurriculum(CHAPTERS, { drop: { dropPosition: DROP_POSITION.AFTER, id: "c" }, moved: "one" }))).toStrictEqual([
+    expect(
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.AFTER, id: "c" }, moved: "one" })),
+    ).toStrictEqual([
       ["two", 1, []],
       ["three", 2, ["c:three:1"]],
       ["one", 3, ["a:one:1", "b:one:2"]],
     ])
-    expect(orderOf(moveInCurriculum(CHAPTERS, { drop: { dropPosition: DROP_POSITION.BEFORE, id: "one" }, moved: "three" }))).toStrictEqual([
+    expect(
+      orderOf(moveInCurriculum({ chapters: CHAPTERS, drop: { dropPosition: DROP_POSITION.BEFORE, id: "one" }, moved: "three" })),
+    ).toStrictEqual([
       ["three", 1, ["c:three:1"]],
       ["one", 2, ["a:one:1", "b:one:2"]],
       ["two", 3, []],

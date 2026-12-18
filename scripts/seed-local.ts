@@ -15,7 +15,7 @@ import type { TestSeed } from "~/e2e/data/seed"
 
 type LocalSeed = (env: Cloudflare.Env) => Promise<string>
 
-const platform = await localPlatform(ENVIRONMENT.DEVELOPMENT)
+const platform = await localPlatform({ mode: ENVIRONMENT.DEVELOPMENT })
 
 plugin({
   name: "cloudflare-workers",
@@ -25,7 +25,13 @@ plugin({
   },
 })
 
-const writeSeed = async (env: Cloudflare.Env, { objects, statements }: TestSeed): Promise<number> => {
+const writeSeed = async ({
+  env,
+  testSeed: { objects, statements },
+}: {
+  readonly env: Cloudflare.Env
+  readonly testSeed: TestSeed
+}): Promise<number> => {
   await env.DB.batch(statements.map((statement) => env.DB.prepare(statement)))
   await Promise.all(
     objects.map(async ({ binding, file, key, metadata, type }) =>
@@ -41,12 +47,16 @@ const LOCAL_SEEDS: readonly LocalSeed[] = [
   () => seedLocalCurriculum(),
   seedLocalCovers,
   async (env) =>
-    `Licences, their paid orders, an order without a licence and a CLI template bundle: ${String(await writeSeed(env, await licenseSeed()))} statements`,
+    `Licences, their paid orders, an order without a licence and a CLI template bundle: ${String(await writeSeed({ env, testSeed: await licenseSeed() }))} statements`,
 ]
 
 try {
-  await mapInSequence(LOCAL_SEEDS, async (seed) => {
-    process.stdout.write(`${await seed(platform.env)}\n`)
+  await mapInSequence({
+    items: LOCAL_SEEDS,
+
+    run: async (seed) => {
+      process.stdout.write(`${await seed(platform.env)}\n`)
+    },
   })
 } finally {
   await platform.dispose()

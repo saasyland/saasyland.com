@@ -30,7 +30,7 @@ export const noOffScale = defineRule({
         }
       }
     }),
-    ...styleKeyVisitor(context, STYLE_KEY),
+    ...styleKeyVisitor({ context, key: STYLE_KEY }),
   }),
 
   meta: {

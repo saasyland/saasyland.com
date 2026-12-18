@@ -19,7 +19,13 @@ const OTHER_TARGET_USER_ID = "01900000-0000-7000-8000-000000000004"
 const DAY_MS = 86_400_000
 const NOW = Date.now()
 
-const createSessionRow = (id: string, overrides: Partial<typeof session.$inferInsert> = {}): typeof session.$inferInsert => ({
+const createSessionRow = ({
+  id,
+  overrides = {},
+}: {
+  readonly id: string
+  readonly overrides?: Partial<typeof session.$inferInsert>
+}): typeof session.$inferInsert => ({
   createdAt: new Date(NOW - DAY_MS),
   expiresAt: new Date(NOW + DAY_MS),
   id,
@@ -45,15 +51,18 @@ afterEach(() => vi.restoreAllMocks())
 
 describe("list-user-sessions", () => {
   it("lists the user's live sessions newest first without their tokens when the caller is an admin", async () => {
-    const older = createSessionRow("older", { country: "PL", ipAddress: "192.0.2.1", userAgent: "Firefox" })
-    const impersonated = createSessionRow("impersonated", { createdAt: new Date(NOW - 60_000), impersonatedBy: ADMIN_USER_ID })
+    const older = createSessionRow({ id: "older", overrides: { country: "PL", ipAddress: "192.0.2.1", userAgent: "Firefox" } })
+    const impersonated = createSessionRow({
+      id: "impersonated",
+      overrides: { createdAt: new Date(NOW - 60_000), impersonatedBy: ADMIN_USER_ID },
+    })
     await db
       .insert(session)
       .values([
         older,
         impersonated,
-        createSessionRow("expired", { createdAt: new Date(NOW - 1000), expiresAt: new Date(NOW - 1000) }),
-        createSessionRow("someone-else", { userId: OTHER_TARGET_USER_ID }),
+        createSessionRow({ id: "expired", overrides: { createdAt: new Date(NOW - 1000), expiresAt: new Date(NOW - 1000) } }),
+        createSessionRow({ id: "someone-else", overrides: { userId: OTHER_TARGET_USER_ID } }),
       ])
     signInAs(ROLE_CODES.ADMIN)
 
@@ -84,7 +93,7 @@ describe("list-user-sessions", () => {
   })
 
   it("isolates target users in one cache and reuses a fresh result for the same user", async () => {
-    await db.insert(session).values([createSessionRow("other-target", { userId: OTHER_TARGET_USER_ID })])
+    await db.insert(session).values([createSessionRow({ id: "other-target", overrides: { userId: OTHER_TARGET_USER_ID } })])
     signInAs(ROLE_CODES.ADMIN)
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
 
@@ -92,7 +101,7 @@ describe("list-user-sessions", () => {
     await expect(queryClient.query(listUserSessionsQuery({ userId: OTHER_TARGET_USER_ID }))).resolves.toMatchObject([
       { id: "other-target" },
     ])
-    await db.insert(session).values([createSessionRow("arrived-later")])
+    await db.insert(session).values([createSessionRow({ id: "arrived-later" })])
     await expect(queryClient.query(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toEqual([])
 
     expect(queryClient.getQueryData(listUserSessionsQuery({ userId: OTHER_TARGET_USER_ID }).queryKey)).toMatchObject([

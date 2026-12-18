@@ -23,17 +23,17 @@ export const serveBundle = async (request: Request): Promise<Response> => {
 
   const signed = signedPathSchema.safeParse(SIGNED_BUNDLE_PATH.exec(request.url)?.pathname.groups)
   if (!signed.success) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   const { expiry, signature, version } = signed.data
   if (!(await verifyBundle({ expiry, now: Date.now(), secret: env.AUTH_SECRET, signature, version }))) {
-    return emptyResponse(HTTP_STATUS.FORBIDDEN)
+    return emptyResponse({ status: HTTP_STATUS.FORBIDDEN })
   }
 
   return serveObject({
     bucket: env.BUNDLES,
-    headers: (object) => objectHeaders({ cacheControl: CACHE_CONTROL, contentType: BUNDLE_CONTENT_TYPE }, object),
+    headers: (object) => objectHeaders({ object, objectHeaders: { cacheControl: CACHE_CONTROL, contentType: BUNDLE_CONTENT_TYPE } }),
     key: bundleObjectKey(version),
     method: request.method,
   })

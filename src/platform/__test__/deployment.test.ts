@@ -63,7 +63,7 @@ const EVERY_RETRY_MS = LIVE_SITE_CHECK_RETRY_DELAYS_MS.reduce((total, delay) => 
 type Answer = () => Promise<Response>
 
 const page =
-  (status: number, contentType: string): Answer =>
+  ({ contentType, status }: { readonly contentType: string; readonly status: number }): Answer =>
   () =>
     Promise.resolve(new Response("body", { headers: { "content-type": contentType }, status }))
 
@@ -73,7 +73,7 @@ const untyped =
     Promise.resolve(new Response(null, { status }))
 
 const missingFile =
-  (status: number, headers: Readonly<Record<string, string>>): Answer =>
+  ({ headers, status }: { readonly headers: Readonly<Record<string, string>>; readonly status: number }): Answer =>
   () =>
     Promise.resolve(new Response("", { headers, status }))
 
@@ -83,14 +83,14 @@ const homeNaming =
     Promise.resolve(new Response(body, { headers: { "content-type": HTML } }))
 
 const lookupAnswer =
-  (status: number, problems: readonly string[]): Answer =>
+  ({ problems, status }: { readonly problems: readonly string[]; readonly status: number }): Answer =>
   () =>
     Promise.resolve(Response.json({ problems }, { status }))
 
 const WORKING_SITE: Readonly<Record<string, Answer>> = {
   ...Object.fromEntries(CHECKS.map((check) => [check.path, () => Promise.resolve(workingAnswer(check))])),
   [ENTRY_SCRIPT_PATH]: () => Promise.resolve(workingEntryScript()),
-  [LOOKUP.path]: lookupAnswer(HTTP_STATUS.OK, []),
+  [LOOKUP.path]: lookupAnswer({ problems: [], status: HTTP_STATUS.OK }),
 }
 
 const fetchMock = vi.fn<(input: URL, init: RequestInit) => Promise<Response>>()
@@ -114,7 +114,7 @@ const productionRefusal = (...problems: readonly string[]): Error =>
 
 const expectProductionRefusal = async (expected: Error | string): Promise<void> => {
   await Promise.all([
-    expect(verifyDeployment(ENVIRONMENT.PRODUCTION, CHECKS)).rejects.toThrow(expected),
+    expect(verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PRODUCTION })).rejects.toThrow(expected),
     vi.advanceTimersByTimeAsync(EVERY_RETRY_MS),
   ])
 }
@@ -162,7 +162,7 @@ describe("verifyDeployment on a working site", () => {
   ] as const)("asks the %s Worker on its custom domain for every checked path", async (environment, origin) => {
     serve()
 
-    await expect(verifyDeployment(environment, CHECKS)).resolves.toBe(
+    await expect(verifyDeployment({ checks: CHECKS, environment })).resolves.toBe(
       `The ${environment} Worker at ${origin} answered ${DESCRIBED_CHECKS.join(", ")} as expected.`,
     )
     expect(fetchMock.mock.calls.map(([url]) => url.href).toSorted(codeUnitOrder)).toStrictEqual(
@@ -174,7 +174,7 @@ describe("verifyDeployment on a working site", () => {
     serve()
     const timeout = vi.spyOn(AbortSignal, "timeout")
 
-    await verifyDeployment(ENVIRONMENT.PRODUCTION, CHECKS)
+    await verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PRODUCTION })
 
     expect(fetchMock).toHaveBeenCalledTimes(REQUESTED_PATHS.length)
     expect(fetchMock.mock.calls.every(([, init]) => init.redirect === "manual" && init.signal instanceof AbortSignal)).toBe(true)
@@ -184,7 +184,7 @@ describe("verifyDeployment on a working site", () => {
   it("posts a check's JSON body from the site's own origin and fetches every other path without a body", async () => {
     serve()
 
-    await verifyDeployment(ENVIRONMENT.PREVIEW, CHECKS)
+    await verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PREVIEW })
 
     const posts = fetchMock.mock.calls.filter(([url]) => url.pathname === LOOKUP.path).map(([, init]) => init)
     expect(posts).toStrictEqual([
@@ -203,10 +203,10 @@ describe("verifyDeployment on a working site", () => {
     const entry = "/_build/index-Cb2at9Gp.js"
     serve({
       "/": homeNaming(`<script nonce="2268cc8e" src="${entry}" async="" type="module"></script>`),
-      [entry]: page(HTTP_STATUS.OK, JAVASCRIPT),
+      [entry]: page({ contentType: JAVASCRIPT, status: HTTP_STATUS.OK }),
     })
 
-    await verifyDeployment(ENVIRONMENT.PREVIEW, CHECKS)
+    await verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PREVIEW })
 
     expect(requestsFor(entry)).toBe(1)
     expect(fetchMock.mock.calls.filter(([url]) => url.pathname === entry).map(([url]) => url.origin)).toStrictEqual([PREVIEW_ORIGIN])
@@ -219,7 +219,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("refuses a home page that cannot render", async () => {
-    serve({ "/": page(500, HTML) })
+    serve({ "/": page({ contentType: HTML, status: 500 }) })
 
     await expectProductionRefusal(productionRefusal(`GET ${PRODUCTION_ORIGIN}/ answered 500 ${HTML} instead of 200 text/html.`))
   })
@@ -235,7 +235,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
     )
 
     await Promise.all([
-      expect(verifyDeployment(ENVIRONMENT.PREVIEW, CHECKS)).rejects.toThrow(refusal),
+      expect(verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PREVIEW })).rejects.toThrow(refusal),
       vi.advanceTimersByTimeAsync(EVERY_RETRY_MS),
     ])
   })
@@ -247,7 +247,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("refuses an API endpoint that fails, as when the Worker is missing a secret", async () => {
-    serve({ [ROUTES.API.INDEX]: page(500, JSON_BODY) })
+    serve({ [ROUTES.API.INDEX]: page({ contentType: JSON_BODY, status: 500 }) })
 
     await expectProductionRefusal(
       productionRefusal(`GET ${PRODUCTION_ORIGIN}${ROUTES.API.INDEX} answered 500 ${JSON_BODY} instead of 200 application/json.`),
@@ -255,13 +255,13 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("refuses a robots.txt rendered by the Worker instead of served as a static file", async () => {
-    serve({ "/robots.txt": page(404, HTML) })
+    serve({ "/robots.txt": page({ contentType: HTML, status: 404 }) })
 
     await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/robots.txt answered 404 ${HTML} instead of 200 text/plain.`)
   })
 
   it("refuses a sitemap the build did not write, which the Worker answers with its HTML 404 page", async () => {
-    serve({ "/sitemap.xml": page(404, HTML) })
+    serve({ "/sitemap.xml": page({ contentType: HTML, status: 404 }) })
 
     await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/sitemap.xml answered 404 ${HTML} instead of 200 ${XML}.`)
   })
@@ -273,7 +273,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it("lists every path that failed, in the order it checks them, and only those", async () => {
-    serve({ "/": page(500, HTML), "/api": page(404, HTML) })
+    serve({ "/": page({ contentType: HTML, status: 500 }), "/api": page({ contentType: HTML, status: 404 }) })
 
     await expectProductionRefusal(
       productionRefusal(
@@ -284,7 +284,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   })
 
   it(`asks a failing path ${String(ATTEMPTS)} times before giving up, and every other path once`, async () => {
-    serve({ "/sitemap.xml": page(500, HTML) })
+    serve({ "/sitemap.xml": page({ contentType: HTML, status: 500 }) })
 
     await expectProductionRefusal("/sitemap.xml answered 500")
 
@@ -297,12 +297,12 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   it("waits before asking again, so a version still spreading across Cloudflare can take over", async () => {
     const home = vi
       .fn<Answer>()
-      .mockImplementationOnce(page(500, HTML))
+      .mockImplementationOnce(page({ contentType: HTML, status: 500 }))
       .mockImplementation(homeNaming(pageNaming(ENTRY_SCRIPT_PATH)))
     serve({ "/": home })
 
     const [firstRetryDelay = 0] = LIVE_SITE_CHECK_RETRY_DELAYS_MS
-    const verifying = verifyDeployment(ENVIRONMENT.PRODUCTION, CHECKS)
+    const verifying = verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PRODUCTION })
     await vi.advanceTimersByTimeAsync(firstRetryDelay - 1)
 
     expect(home).toHaveBeenCalledOnce()
@@ -320,7 +320,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
   })
 
   it("refuses a home page whose entry script is missing, which leaves every visitor without JavaScript", async () => {
-    serve({ [ENTRY_SCRIPT_PATH]: missingFile(HTTP_STATUS.NOT_FOUND, { "cache-control": MISSING_FILE_CACHE_CONTROL }) })
+    serve({ [ENTRY_SCRIPT_PATH]: missingFile({ headers: { "cache-control": MISSING_FILE_CACHE_CONTROL }, status: HTTP_STATUS.NOT_FOUND }) })
 
     await expectProductionRefusal(
       productionRefusal(
@@ -331,7 +331,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
   })
 
   it("refuses an entry script that answers with a page instead of JavaScript", async () => {
-    serve({ [ENTRY_SCRIPT_PATH]: page(HTTP_STATUS.OK, HTML) })
+    serve({ [ENTRY_SCRIPT_PATH]: page({ contentType: HTML, status: HTTP_STATUS.OK }) })
 
     await expectProductionRefusal(`its entry script ${ENTRY_SCRIPT_PATH} answered 200 ${HTML} instead of 200 ${JAVASCRIPT}.`)
   })
@@ -353,11 +353,11 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
   it("asks for the entry script again while the version that has it is still spreading across Cloudflare", async () => {
     const entry = vi
       .fn<Answer>()
-      .mockImplementationOnce(missingFile(HTTP_STATUS.NOT_FOUND, {}))
-      .mockImplementation(page(HTTP_STATUS.OK, JAVASCRIPT))
+      .mockImplementationOnce(missingFile({ headers: {}, status: HTTP_STATUS.NOT_FOUND }))
+      .mockImplementation(page({ contentType: JAVASCRIPT, status: HTTP_STATUS.OK }))
     serve({ [ENTRY_SCRIPT_PATH]: entry })
 
-    const verifying = verifyDeployment(ENVIRONMENT.PRODUCTION, CHECKS)
+    const verifying = verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PRODUCTION })
     await vi.advanceTimersByTimeAsync(EVERY_RETRY_MS)
 
     await expect(verifying).resolves.toContain("as expected")
@@ -371,9 +371,13 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
       .fn<Answer>()
       .mockImplementationOnce(homeNaming(pageNaming(ENTRY_SCRIPT_PATH)))
       .mockImplementation(homeNaming(pageNaming(later)))
-    serve({ "/": home, [ENTRY_SCRIPT_PATH]: missingFile(HTTP_STATUS.NOT_FOUND, {}), [later]: page(HTTP_STATUS.OK, JAVASCRIPT) })
+    serve({
+      "/": home,
+      [ENTRY_SCRIPT_PATH]: missingFile({ headers: {}, status: HTTP_STATUS.NOT_FOUND }),
+      [later]: page({ contentType: JAVASCRIPT, status: HTTP_STATUS.OK }),
+    })
 
-    const verifying = verifyDeployment(ENVIRONMENT.PRODUCTION, CHECKS)
+    const verifying = verifyDeployment({ checks: CHECKS, environment: ENVIRONMENT.PRODUCTION })
     await vi.advanceTimersByTimeAsync(EVERY_RETRY_MS)
 
     await expect(verifying).resolves.toContain("as expected")
@@ -381,7 +385,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
   })
 
   it("refuses a missing file whose 404 browsers would keep for a year, as when Cloudflare's static files answer it and not the Worker", async () => {
-    serve({ [MISSING_BUILD_FILE]: missingFile(HTTP_STATUS.NOT_FOUND, { "cache-control": IMMUTABLE }) })
+    serve({ [MISSING_BUILD_FILE]: missingFile({ headers: { "cache-control": IMMUTABLE }, status: HTTP_STATUS.NOT_FOUND }) })
 
     await expectProductionRefusal(
       productionRefusal(
@@ -391,7 +395,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
   })
 
   it("refuses a missing file's 404 that says nothing about caching, as the page for an unknown address does", async () => {
-    serve({ [MISSING_BUILD_FILE]: page(HTTP_STATUS.NOT_FOUND, HTML) })
+    serve({ [MISSING_BUILD_FILE]: page({ contentType: HTML, status: HTTP_STATUS.NOT_FOUND }) })
 
     await expectProductionRefusal(
       `GET ${PRODUCTION_ORIGIN}${MISSING_BUILD_FILE} answered 404 ${HTML} with Cache-Control unset instead of 404 text/plain with Cache-Control ${MISSING_FILE_CACHE_CONTROL}.`,
@@ -399,7 +403,9 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
   })
 
   it("refuses a file that should be missing and is served", async () => {
-    serve({ [MISSING_BUILD_FILE]: missingFile(HTTP_STATUS.OK, { "cache-control": IMMUTABLE, "content-type": JAVASCRIPT }) })
+    serve({
+      [MISSING_BUILD_FILE]: missingFile({ headers: { "cache-control": IMMUTABLE, "content-type": JAVASCRIPT }, status: HTTP_STATUS.OK }),
+    })
 
     await expectProductionRefusal(
       `GET ${PRODUCTION_ORIGIN}${MISSING_BUILD_FILE} answered 200 ${JAVASCRIPT} with Cache-Control ${IMMUTABLE} instead of 404 text/plain with Cache-Control ${MISSING_FILE_CACHE_CONTROL}.`,
@@ -413,7 +419,7 @@ describe("verifyDeployment on a site whose posted check fails", () => {
   })
 
   it("names the posted request and the check when its endpoint fails", async () => {
-    serve({ [LOOKUP.path]: lookupAnswer(500, []) })
+    serve({ [LOOKUP.path]: lookupAnswer({ problems: [], status: 500 }) })
 
     await expectProductionRefusal(
       productionRefusal(`POST ${PRODUCTION_ORIGIN}${LOOKUP.path} (lookup) answered 500 ${JSON_BODY} instead of 200 ${JSON_BODY}.`),
@@ -421,7 +427,7 @@ describe("verifyDeployment on a site whose posted check fails", () => {
   })
 
   it("reports every problem the check finds in the answer, which it judges against the site's own origin", async () => {
-    serve({ [LOOKUP.path]: lookupAnswer(200, ["no match", "stale index"]) })
+    serve({ [LOOKUP.path]: lookupAnswer({ problems: ["no match", "stale index"], status: 200 }) })
 
     await expectProductionRefusal(
       productionRefusal(

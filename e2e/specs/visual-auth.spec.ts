@@ -29,9 +29,9 @@ for (const target of APP_MATRIX) {
   }) => {
     await authPage.signIn(customer.email)
     await expect(page).not.toHaveURL(SIGN_IN_PAGE)
-    await openForScreenshots(page, { locale, path: ROUTES.HOME, viewport })
+    await openForScreenshots({ page, visit: { locale, path: ROUTES.HOME, viewport } })
 
-    await expectRegion(page, page.getByRole("banner"), visualName("header-signed-in", target))
+    await expectRegion({ page, region: page.getByRole("banner"), name: visualName({ locale, target: "header-signed-in", viewport }) })
   })
 
   test(`the admin dashboard and settings in ${locale} at ${String(viewport.width)}px match their approved screenshots`, async ({
@@ -46,8 +46,8 @@ for (const target of APP_MATRIX) {
     expect(datedSchema.parse(await dated.json())).toStrictEqual({ dated: TEST_REVENUE_ORDERS.length + TEST_BUYER_ORDERS.length })
 
     for (const { name, path, stylePath } of ADMIN_SCREENS) {
-      await openForScreenshots(page, { locale, path, viewport })
-      await expectScreen(page, visualName(name, target), stylePath)
+      await openForScreenshots({ page, visit: { locale, path, viewport } })
+      await expectScreen({ page, name: visualName({ locale, target: name, viewport }), stylePath })
     }
   })
 }

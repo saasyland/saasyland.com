@@ -55,7 +55,15 @@ const currency = ({ code, net, orders, previous }: CurrencyFigures): Order["curr
   refunded: 0,
 })
 
-const seed = (queryClient: QueryClient, period: Period, { learners, orders, signups, subscribers }: Trends): void => {
+const seed = ({
+  period,
+  queryClient,
+  trends: { learners, orders, signups, subscribers },
+}: {
+  readonly period: Period
+  readonly queryClient: QueryClient
+  readonly trends: Trends
+}): void => {
   queryClient.setQueryData(revenueQuery({ period }).queryKey, { bucket: TIME_BUCKET.DAY, currencies: orders })
   queryClient.setQueryData(userSignupsQuery({ period }).queryKey, {
     bucket: TIME_BUCKET.DAY,
@@ -78,7 +86,15 @@ const tile = (label: string): HTMLElement => {
   return element
 }
 
-const failFigure = (queryClient: QueryClient, { queryKey }: { readonly queryKey: QueryKey }, error: Error): void => {
+const failFigure = ({
+  error,
+  query: { queryKey },
+  queryClient,
+}: {
+  readonly error: Error
+  readonly query: { readonly queryKey: QueryKey }
+  readonly queryClient: QueryClient
+}): void => {
   queryClient.removeQueries({ queryKey })
   queryClient.getQueryCache().build(queryClient, { queryKey }).setState({ error, fetchStatus: "idle", status: "error" })
 }
@@ -91,16 +107,20 @@ afterEach(() => {
 describe("the dashboard's figures", () => {
   it("shows each figure of the period with its change against the period before it, up, down, unchanged or new", () => {
     const queryClient = adminQueryClient()
-    seed(queryClient, TIME_RANGE.LAST_30_DAYS, {
-      learners: [5, 0],
-      orders: [
-        currency({ code: DEFAULT_CURRENCY_CODE, net: 300, orders: 3, previous: 200 }),
-        currency({ code: "EUR", net: 50, orders: 1, previous: 0 }),
-      ],
-      signups: [12, 12],
-      subscribers: [0, 0],
+    seed({
+      period: TIME_RANGE.LAST_30_DAYS,
+      queryClient,
+      trends: {
+        learners: [5, 0],
+        orders: [
+          currency({ code: DEFAULT_CURRENCY_CODE, net: 300, orders: 3, previous: 200 }),
+          currency({ code: "EUR", net: 50, orders: 1, previous: 0 }),
+        ],
+        signups: [12, 12],
+        subscribers: [0, 0],
+      },
     })
-    renderAdmin(<DashboardStats period={TIME_RANGE.LAST_30_DAYS} />, { queryClient })
+    renderAdmin({ queryClient, ui: <DashboardStats period={TIME_RANGE.LAST_30_DAYS} /> })
 
     expect(tile(paymentsDashboardMessages.netRevenue)).toHaveTextContent("$300.00")
     expect(tile(paymentsDashboardMessages.netRevenue)).toHaveTextContent("+50%vs previous 30 days")
@@ -114,8 +134,8 @@ describe("the dashboard's figures", () => {
 
   it("counts in the store's currency when nothing sold in either period, and names the length of the period it compares", () => {
     const queryClient = adminQueryClient()
-    seed(queryClient, TIME_RANGE.LAST_7_DAYS, { learners: [2, 4], orders: [], signups: [1, 0], subscribers: [3, 1] })
-    renderAdmin(<DashboardStats period={TIME_RANGE.LAST_7_DAYS} />, { queryClient })
+    seed({ period: TIME_RANGE.LAST_7_DAYS, queryClient, trends: { learners: [2, 4], orders: [], signups: [1, 0], subscribers: [3, 1] } })
+    renderAdmin({ queryClient, ui: <DashboardStats period={TIME_RANGE.LAST_7_DAYS} /> })
 
     expect(tile(paymentsDashboardMessages.netRevenue)).toHaveTextContent("$0.00None in the previous 7 days")
     expect(tile(coursesDashboardMessages.newLearners)).toHaveTextContent("-50%vs previous 7 days")
@@ -125,10 +145,10 @@ describe("the dashboard's figures", () => {
   it("turns a figure whose source fails into unavailable and keeps the others", () => {
     const queryClient = adminQueryClient()
     queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
-    seed(queryClient, TIME_RANGE.LAST_90_DAYS, { learners: [1, 1], orders: [], signups: [1, 1], subscribers: [1, 1] })
-    failFigure(queryClient, newLearnersQuery({ period: TIME_RANGE.LAST_90_DAYS }), new Error("D1 unavailable"))
+    seed({ period: TIME_RANGE.LAST_90_DAYS, queryClient, trends: { learners: [1, 1], orders: [], signups: [1, 1], subscribers: [1, 1] } })
+    failFigure({ error: new Error("D1 unavailable"), query: newLearnersQuery({ period: TIME_RANGE.LAST_90_DAYS }), queryClient })
     vi.spyOn(console, "error").mockImplementation(() => {})
-    renderAdmin(<DashboardStats period={TIME_RANGE.LAST_90_DAYS} />, { queryClient })
+    renderAdmin({ queryClient, ui: <DashboardStats period={TIME_RANGE.LAST_90_DAYS} /> })
 
     expect(within(tile(coursesDashboardMessages.newLearners)).getByRole("definition")).toHaveTextContent(dashboardMessages.unavailable.stat)
     expect(tile(newsletterDashboardMessages.newSubscribers)).toHaveTextContent("No change vs previous 90 days")
@@ -138,14 +158,16 @@ describe("the dashboard's figures", () => {
     startPageLeaving()
     const queryClient = adminQueryClient()
     queryClient.setDefaultOptions({ queries: { ...queryClient.getDefaultOptions().queries, retryOnMount: false } })
-    failFigure(queryClient, userSignupsQuery({ period: TIME_RANGE.LAST_90_DAYS }), MISSING_CHUNK)
+    failFigure({ error: MISSING_CHUNK, query: userSignupsQuery({ period: TIME_RANGE.LAST_90_DAYS }), queryClient })
     vi.spyOn(console, "error").mockImplementation(() => {})
-    const { container } = renderAdmin(
-      <CatchBoundary errorComponent={DefaultError} getResetKey={() => "page"}>
-        <DashboardStats period={TIME_RANGE.LAST_90_DAYS} />
-      </CatchBoundary>,
-      { queryClient },
-    )
+    const { container } = renderAdmin({
+      queryClient,
+      ui: (
+        <CatchBoundary errorComponent={DefaultError} getResetKey={() => "page"}>
+          <DashboardStats period={TIME_RANGE.LAST_90_DAYS} />
+        </CatchBoundary>
+      ),
+    })
 
     expect(container.querySelector("[data-slot=default-error]")).toHaveAttribute("aria-busy", "true")
     expect(Object.keys(sessionStorage).filter((key) => key.startsWith("stale-build-reload:"))).toHaveLength(1)
@@ -155,15 +177,15 @@ describe("the dashboard's figures", () => {
   it("shows an editor only the figures their role may read, in the page and its skeleton", () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
-    seed(queryClient, TIME_RANGE.LAST_30_DAYS, { learners: [1, 0], orders: [], signups: [0, 0], subscribers: [1, 0] })
-    renderAdmin(<DashboardStats period={TIME_RANGE.LAST_30_DAYS} />, { queryClient })
+    seed({ period: TIME_RANGE.LAST_30_DAYS, queryClient, trends: { learners: [1, 0], orders: [], signups: [0, 0], subscribers: [1, 0] } })
+    renderAdmin({ queryClient, ui: <DashboardStats period={TIME_RANGE.LAST_30_DAYS} /> })
 
     expect(screen.getAllByRole("link").map((link) => link.textContent)).toStrictEqual([
       coursesDashboardMessages.newLearners,
       newsletterDashboardMessages.newSubscribers,
     ])
 
-    const { container } = renderAdmin(<DashboardStatsPending />, { queryClient })
+    const { container } = renderAdmin({ queryClient, ui: <DashboardStatsPending /> })
     expect(container.querySelectorAll(".gap-px > div")).toHaveLength(2)
   })
 

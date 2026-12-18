@@ -29,16 +29,19 @@ const renderTabs = ({
   readonly selectedKey?: SettingsTab
   readonly to?: typeof ROUTES.ADMIN.SETTINGS | typeof ROUTES.APP.SETTINGS.INDEX
 } = {}) =>
-  renderSettings(
-    <SettingsTabs selectedKey={selectedKey} to={to}>
-      {SETTINGS_TABS.map((section) => (
-        <SettingsSection id={section} key={section}>
-          <p>{ROW}</p>
-        </SettingsSection>
-      ))}
-    </SettingsTabs>,
-    { path, session: settingsSession({ role }) },
-  )
+  renderSettings({
+    path,
+    session: settingsSession({ role }),
+    ui: (
+      <SettingsTabs selectedKey={selectedKey} to={to}>
+        {SETTINGS_TABS.map((section) => (
+          <SettingsSection id={section} key={section}>
+            <p>{ROW}</p>
+          </SettingsSection>
+        ))}
+      </SettingsTabs>
+    ),
+  })
 
 beforeEach(() => {
   viewport.listeners.clear()

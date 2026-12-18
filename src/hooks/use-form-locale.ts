@@ -35,17 +35,26 @@ const sameItems = <TItem>(first: readonly TItem[], second: readonly TItem[]): bo
 const sameRecords = <TKey extends string, TItem>(first: Readonly<Record<TKey, TItem>>, second: Readonly<Record<TKey, TItem>>): boolean =>
   sameItems(Object.keys(first), Object.keys(second)) && sameItems(Object.values(first), Object.values(second))
 
-export const useFormLocale = <TValues, TText extends string>(
-  form: LocalizedForm<TValues>,
-  localized: (values: TValues) => { readonly lists?: readonly LocalizedEntry[]; readonly texts: Readonly<Record<TText, LocalizedText>> },
-): FormLocale<TText> => {
+export const useFormLocale = <TValues, TText extends string>({
+  form,
+  localized,
+}: {
+  readonly form: LocalizedForm<TValues>
+  readonly localized: (values: TValues) => {
+    readonly lists?: readonly LocalizedEntry[]
+    readonly texts: Readonly<Record<TText, LocalizedText>>
+  }
+}): FormLocale<TText> => {
   const [locale, setLocale] = useState<SupportedLocale>(I18N.DEFAULT_LOCALE)
 
   const texts = useSelector(form.store, (state) => localized(state.values).texts, { compare: sameRecords })
   const lists = useSelector(form.store, (state) => localized(state.values).lists?.flat() ?? [], { compare: sameItems })
   const invalid = useSelector(form.store, (state) => invalidLocales(state), { compare: sameItems })
 
-  const statuses = useMemo(() => localeStatuses([...Object.values<LocalizedText>(texts), ...lists], invalid), [texts, lists, invalid])
+  const statuses = useMemo(
+    () => localeStatuses({ invalid, values: [...Object.values<LocalizedText>(texts), ...lists] }),
+    [texts, lists, invalid],
+  )
 
   const revalidate = useCallback(() => {
     void form.validate("change")

@@ -40,7 +40,7 @@ const GOOGLE_REFUSAL = `${GOOGLE_VARIABLE} in ${FILE} is not a Google OAuth clie
 
 const GITHUB_REFUSAL = `${GITHUB_VARIABLE} in ${FILE} is not a GitHub OAuth client ID.`
 
-const callbackUrl = (provider: Provider, origin = ORIGIN): string =>
+const callbackUrl = ({ origin = ORIGIN, provider }: { readonly origin?: string; readonly provider: Provider }): string =>
   `${origin}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.CALLBACK}/${provider}`
 
 const AUTHORIZE_ENDPOINT = {
@@ -66,30 +66,33 @@ const withoutTls = (endpoint: string): string => {
 }
 
 const CALLBACK = {
-  [AUTH_PROVIDER.GITHUB]: callbackUrl(AUTH_PROVIDER.GITHUB),
-  [AUTH_PROVIDER.GOOGLE]: callbackUrl(AUTH_PROVIDER.GOOGLE),
+  [AUTH_PROVIDER.GITHUB]: callbackUrl({ provider: AUTH_PROVIDER.GITHUB }),
+  [AUTH_PROVIDER.GOOGLE]: callbackUrl({ provider: AUTH_PROVIDER.GOOGLE }),
 } as const satisfies Record<Provider, string>
 
 const signInRequestSchema = zod.object({ provider: zod.literal(OAUTH_PROVIDERS.map(({ id }) => id)) })
 
 const answer =
-  (body: unknown, status: number = HTTP_STATUS.OK): SignIn =>
+  ({ body, status = HTTP_STATUS.OK }: { readonly body: unknown; readonly status?: number }): SignIn =>
   () =>
     Response.json(body, { status })
 
-const signInAt = (endpoint: string, parameters: Parameters): SignIn => {
+const signInAt = ({ endpoint, parameters }: { readonly endpoint: string; readonly parameters: Parameters }): SignIn => {
   const url = new URL(endpoint)
   url.search = new URLSearchParams({ response_type: "code", state: "state", ...parameters }).toString()
 
-  return answer({ redirect: true, url: url.href })
+  return answer({ body: { redirect: true, url: url.href } })
 }
 
-const providerSignIn = (provider: Provider, parameters: Parameters = {}): SignIn =>
-  signInAt(AUTHORIZE_ENDPOINT[provider], { client_id: CLIENT_ID[provider], redirect_uri: CALLBACK[provider], ...parameters })
+const providerSignIn = ({ parameters = {}, provider }: { readonly parameters?: Parameters; readonly provider: Provider }): SignIn =>
+  signInAt({
+    endpoint: AUTHORIZE_ENDPOINT[provider],
+    parameters: { client_id: CLIENT_ID[provider], redirect_uri: CALLBACK[provider], ...parameters },
+  })
 
 const WORKING_SIGN_INS: Readonly<Record<Provider, SignIn>> = {
-  [AUTH_PROVIDER.GITHUB]: providerSignIn(AUTH_PROVIDER.GITHUB),
-  [AUTH_PROVIDER.GOOGLE]: providerSignIn(AUTH_PROVIDER.GOOGLE),
+  [AUTH_PROVIDER.GITHUB]: providerSignIn({ provider: AUTH_PROVIDER.GITHUB }),
+  [AUTH_PROVIDER.GOOGLE]: providerSignIn({ provider: AUTH_PROVIDER.GOOGLE }),
 }
 
 const PAGES: Readonly<Record<string, () => Response>> = {
@@ -124,7 +127,7 @@ const expectRefusal = async (...problems: readonly string[]): Promise<void> => {
   const refusal = new Error([`The production Worker at ${ORIGIN} is deployed but does not answer as expected:`, ...problems].join("\n"))
 
   await Promise.all([
-    expect(verifyDeployment(ENVIRONMENT.PRODUCTION)).rejects.toThrow(refusal),
+    expect(verifyDeployment({ environment: ENVIRONMENT.PRODUCTION })).rejects.toThrow(refusal),
     vi.advanceTimersByTimeAsync(EVERY_RETRY_MS),
   ])
 }
@@ -143,7 +146,7 @@ describe("the live sign-in check on a site whose providers are configured", () =
   it("starts the sign-in with every provider of the sign-in page as the browser does, from the site's own origin", async () => {
     serve()
 
-    const report = await verifyDeployment(ENVIRONMENT.PRODUCTION)
+    const report = await verifyDeployment({ environment: ENVIRONMENT.PRODUCTION })
 
     for (const { name } of OAUTH_PROVIDERS) {
       expect(report).toContain(`${SOCIAL_SIGN_IN_PATH} (${name} sign-in)`)
@@ -165,9 +168,9 @@ describe("the live sign-in check on a site whose providers are configured", () =
     ["a GitHub App's current client ID", "Iv23liAbCdEfGhIjKlMn"],
     ["a GitHub App's older client ID", "Iv1.0123456789abcdef"],
   ])("accepts %s for GitHub", async (_kind, clientId) => {
-    serve({ [AUTH_PROVIDER.GITHUB]: providerSignIn(AUTH_PROVIDER.GITHUB, { client_id: clientId }) })
+    serve({ [AUTH_PROVIDER.GITHUB]: providerSignIn({ parameters: { client_id: clientId }, provider: AUTH_PROVIDER.GITHUB }) })
 
-    await expect(verifyDeployment(ENVIRONMENT.PRODUCTION)).resolves.toContain("as expected")
+    await expect(verifyDeployment({ environment: ENVIRONMENT.PRODUCTION })).resolves.toContain("as expected")
   })
 })
 
@@ -177,7 +180,7 @@ describe("the live sign-in check on a site whose providers are misconfigured", (
   })
 
   it("refuses a placeholder client_id, naming the provider without printing the value", async () => {
-    serve({ [AUTH_PROVIDER.GOOGLE]: providerSignIn(AUTH_PROVIDER.GOOGLE, { client_id: PLACEHOLDER }) })
+    serve({ [AUTH_PROVIDER.GOOGLE]: providerSignIn({ parameters: { client_id: PLACEHOLDER }, provider: AUTH_PROVIDER.GOOGLE }) })
 
     await expectRefusal(`${SIGN_IN_REQUEST} (Google sign-in): client_id is not a Google OAuth client ID.`)
   })
@@ -188,13 +191,18 @@ describe("the live sign-in check on a site whose providers are misconfigured", (
     [AUTH_PROVIDER.GOOGLE, "Google", CLIENT_ID[AUTH_PROVIDER.GITHUB]],
     [AUTH_PROVIDER.GOOGLE, "Google", ""],
   ] as const)("refuses a %s sign-in whose client_id belongs to no %s OAuth client", async (provider, name, clientId) => {
-    serve({ [provider]: providerSignIn(provider, { client_id: clientId }) })
+    serve({ [provider]: providerSignIn({ parameters: { client_id: clientId }, provider }) })
 
     await expectRefusal(`${SIGN_IN_REQUEST} (${name} sign-in): client_id is not a ${name} OAuth client ID.`)
   })
 
   it("refuses an authorize URL without a client_id", async () => {
-    serve({ [AUTH_PROVIDER.GITHUB]: signInAt(AUTHORIZE_ENDPOINT[AUTH_PROVIDER.GITHUB], { redirect_uri: CALLBACK[AUTH_PROVIDER.GITHUB] }) })
+    serve({
+      [AUTH_PROVIDER.GITHUB]: signInAt({
+        endpoint: AUTHORIZE_ENDPOINT[AUTH_PROVIDER.GITHUB],
+        parameters: { redirect_uri: CALLBACK[AUTH_PROVIDER.GITHUB] },
+      }),
+    })
 
     await expectRefusal(`${SIGN_IN_REQUEST} (GitHub sign-in): client_id is not a GitHub OAuth client ID.`)
   })
@@ -204,9 +212,12 @@ describe("the live sign-in check on a site whose providers are misconfigured", (
     ["the provider's host without TLS", withoutTls(AUTHORIZE_ENDPOINT[AUTH_PROVIDER.GITHUB])],
   ])("refuses an authorize URL on %s", async (_target, endpoint) => {
     serve({
-      [AUTH_PROVIDER.GITHUB]: signInAt(endpoint, {
-        client_id: CLIENT_ID[AUTH_PROVIDER.GITHUB],
-        redirect_uri: CALLBACK[AUTH_PROVIDER.GITHUB],
+      [AUTH_PROVIDER.GITHUB]: signInAt({
+        endpoint,
+        parameters: {
+          client_id: CLIENT_ID[AUTH_PROVIDER.GITHUB],
+          redirect_uri: CALLBACK[AUTH_PROVIDER.GITHUB],
+        },
       }),
     })
 
@@ -214,21 +225,24 @@ describe("the live sign-in check on a site whose providers are misconfigured", (
   })
 
   it.each([
-    ["another deployment's callback", callbackUrl(AUTH_PROVIDER.GOOGLE, PREVIEW_ORIGIN)],
+    ["another deployment's callback", callbackUrl({ origin: PREVIEW_ORIGIN, provider: AUTH_PROVIDER.GOOGLE })],
     ["another provider's callback", CALLBACK[AUTH_PROVIDER.GITHUB]],
   ])("refuses a redirect_uri that returns to %s", async (_target, redirectUri) => {
-    serve({ [AUTH_PROVIDER.GOOGLE]: providerSignIn(AUTH_PROVIDER.GOOGLE, { redirect_uri: redirectUri }) })
+    serve({ [AUTH_PROVIDER.GOOGLE]: providerSignIn({ parameters: { redirect_uri: redirectUri }, provider: AUTH_PROVIDER.GOOGLE }) })
 
     await expectRefusal(`${SIGN_IN_REQUEST} (Google sign-in): redirect_uri is not ${CALLBACK[AUTH_PROVIDER.GOOGLE]}.`)
   })
 
   it("lists every problem of a sign-in, and of each provider that has one", async () => {
     serve({
-      [AUTH_PROVIDER.GITHUB]: signInAt(AUTHORIZE_ENDPOINT[AUTH_PROVIDER.GOOGLE], {
-        client_id: PLACEHOLDER,
-        redirect_uri: CALLBACK[AUTH_PROVIDER.GOOGLE],
+      [AUTH_PROVIDER.GITHUB]: signInAt({
+        endpoint: AUTHORIZE_ENDPOINT[AUTH_PROVIDER.GOOGLE],
+        parameters: {
+          client_id: PLACEHOLDER,
+          redirect_uri: CALLBACK[AUTH_PROVIDER.GOOGLE],
+        },
       }),
-      [AUTH_PROVIDER.GOOGLE]: providerSignIn(AUTH_PROVIDER.GOOGLE, { client_id: PLACEHOLDER }),
+      [AUTH_PROVIDER.GOOGLE]: providerSignIn({ parameters: { client_id: PLACEHOLDER }, provider: AUTH_PROVIDER.GOOGLE }),
     })
 
     await expectRefusal(
@@ -242,7 +256,7 @@ describe("the live sign-in check on a site whose providers are misconfigured", (
   })
 
   it("refuses a sign-in endpoint that fails, naming the provider and asking it again before giving up", async () => {
-    serve({ [AUTH_PROVIDER.GOOGLE]: answer({}, HTTP_STATUS.NOT_FOUND) })
+    serve({ [AUTH_PROVIDER.GOOGLE]: answer({ body: {}, status: HTTP_STATUS.NOT_FOUND }) })
 
     await expectRefusal(
       `${SIGN_IN_REQUEST} (Google sign-in) answered ${String(HTTP_STATUS.NOT_FOUND)} ${CONTENT_TYPE.JSON} instead of ${String(HTTP_STATUS.OK)} ${CONTENT_TYPE.JSON}.`,
@@ -251,7 +265,7 @@ describe("the live sign-in check on a site whose providers are misconfigured", (
   })
 
   it("refuses a sign-in that answers without an authorize URL", async () => {
-    serve({ [AUTH_PROVIDER.GITHUB]: answer({ redirect: false }) })
+    serve({ [AUTH_PROVIDER.GITHUB]: answer({ body: { redirect: false } }) })
 
     await expectRefusal(`${SIGN_IN_REQUEST} (GitHub sign-in): the answer carries no authorize URL.`)
   })

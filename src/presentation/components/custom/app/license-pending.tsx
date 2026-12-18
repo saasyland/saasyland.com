@@ -97,7 +97,7 @@ const TierFeaturesPending = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Ele
       <div key={status}>
         <Skeleton className="h-lh w-24 scale-y-70 text-label" />
         <div className="mt-3 space-y-3">
-          {tierFeaturesWith(tier, status).map((feature) => (
+          {tierFeaturesWith({ status, tier }).map((feature) => (
             <Skeleton className="h-lh w-4/5 scale-y-70 text-body-sm" key={feature.id} />
           ))}
           {status === FEATURE_STATUS.AVAILABLE && <Skeleton className="h-lh w-4/5 scale-y-70 text-body-sm" />}

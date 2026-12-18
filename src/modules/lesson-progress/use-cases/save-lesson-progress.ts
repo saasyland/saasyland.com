@@ -31,7 +31,7 @@ export const saveLessonProgress = createServerFn({ method: "POST" })
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
-    if (!hasLessonAccess(row.access, viewer)) {
+    if (!hasLessonAccess({ access: row.access, viewer })) {
       throw new AppError(ERROR_CODES.FORBIDDEN)
     }
 

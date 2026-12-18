@@ -42,21 +42,28 @@ vi.mock(import("~/src/modules/license/use-cases/get-current-license-key"), async
   return { ...actual, licenseKeySetupQuery: { ...actual.licenseKeySetupQuery, queryFn: licenseKeyMock } }
 })
 
-const renderCard = (
-  ui: JSX.Element,
-  { key, license }: { readonly key: string | null | undefined; readonly license?: License["select"] },
-) => {
+const renderCard = ({
+  key,
+  license,
+  ui,
+}: {
+  readonly key: string | null | undefined
+  readonly license?: License["select"]
+  readonly ui: JSX.Element
+}) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
   queryClient.setQueryData(LICENSE_QUERY_KEYS.KEY, { key })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
 
-  return renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      {ui}
-    </IntlProvider>,
-    { queryClient },
-  )
+  return renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        {ui}
+      </IntlProvider>
+    ),
+  })
 }
 
 beforeEach(() => {
@@ -74,13 +81,13 @@ describe("licence cards", () => {
     ["license details", LicenseDetails],
     ["license commands", LicenseCommands],
   ] as const)("renders no %s for an account without a license", (_, Card) => {
-    const { container } = renderCard(<Card />, { key: undefined })
+    const { container } = renderCard({ key: undefined, ui: <Card /> })
 
     expect(container).toBeEmptyDOMElement()
   })
 
   it("hides every character of the key but the last four until the holder shows it", async () => {
-    renderCard(<LicenseCard />, { key: LICENSE_KEY, license: licenseRow() })
+    renderCard({ key: LICENSE_KEY, license: licenseRow(), ui: <LicenseCard /> })
     const user = userEvent.setup({ delay: null })
 
     expect(screen.getByText(MASKED_KEY)).toBeVisible()
@@ -92,7 +99,7 @@ describe("licence cards", () => {
   })
 
   it("names the tier and its machine limit beside the invoices", () => {
-    renderCard(<LicenseDetails />, { key: LICENSE_KEY, license: licenseRow({ tier: LICENSE_TIER.CORE }) })
+    renderCard({ key: LICENSE_KEY, license: licenseRow({ tier: LICENSE_TIER.CORE }), ui: <LicenseDetails /> })
 
     expect(screen.getByText(pagesLicenseMessages.details.limit)).toBeVisible()
     expect(screen.getByText(pricingMessages.tiers.core.name)).toBeVisible()
@@ -100,7 +107,7 @@ describe("licence cards", () => {
   })
 
   it("leaves the commands out of a refunded licence", () => {
-    const { container } = renderCard(<LicenseCommands />, { key: JSON_NULL, license: licenseRow({ status: LICENSE_STATUS.REFUNDED }) })
+    const { container } = renderCard({ key: JSON_NULL, license: licenseRow({ status: LICENSE_STATUS.REFUNDED }), ui: <LicenseCommands /> })
 
     expect(container).toBeEmptyDOMElement()
   })
@@ -109,7 +116,7 @@ describe("licence cards", () => {
     licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
     currentLicenseMock.mockResolvedValue({ license: licenseRow({ polarLicenseKeyId: JSON_NULL }) })
     controlTimers()
-    renderCard(<LicenseCard />, { key: JSON_NULL, license: licenseRow({ polarLicenseKeyId: JSON_NULL }) })
+    renderCard({ key: JSON_NULL, license: licenseRow({ polarLicenseKeyId: JSON_NULL }), ui: <LicenseCard /> })
 
     expect(await screen.findByText(pagesLicenseMessages.pending)).toBeVisible()
     await passTime(LICENSE_KEY_WAIT_MS)

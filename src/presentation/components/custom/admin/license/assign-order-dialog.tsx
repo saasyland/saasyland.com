@@ -94,7 +94,7 @@ const AssignOrderForm = ({ onAssigned, order }: { readonly onAssigned: () => voi
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <DialogHeader>

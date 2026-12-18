@@ -3,7 +3,7 @@ import { env } from "cloudflare:workers"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { polarDiscountFrom, polarOrderProduct } from "~/src/platform/testing/lib/polar"
+import { type PolarDiscountRequest, polarDiscountFrom, polarOrderProduct } from "~/src/platform/testing/lib/polar"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { seedPolarDiscount } from "~/src/platform/testing/mocks/polar-discounts"
@@ -34,8 +34,14 @@ const ADMIN_ID = "01900000-0000-7000-8000-000000000071"
 const DAY_MS = 86_400_000
 const MISSING_DISCOUNT_ID = "00000000-0000-4000-8000-0000000000fe"
 
-const seeded = (overrides: Partial<models.DiscountPercentageOnceForeverDuration>, request: Parameters<typeof polarDiscountFrom>[1]) => {
-  const discount = { ...polarDiscountFrom(env.POLAR_ORGANIZATION_ID, request), ...overrides }
+const seeded = ({
+  overrides,
+  request,
+}: {
+  readonly overrides: Partial<models.DiscountPercentageOnceForeverDuration>
+  readonly request: PolarDiscountRequest
+}) => {
+  const discount = { ...polarDiscountFrom({ body: request, organizationId: env.POLAR_ORGANIZATION_ID }), ...overrides }
   seedPolarDiscount(discount)
 
   return discount
@@ -62,21 +68,27 @@ afterEach(() => {
 describe("polar discount codes", () => {
   it("lists only the discounts that have a code, with their amount, duration, uses, end and status", async () => {
     const now = Date.now()
-    const spring = seeded({}, { basis_points: 1500, code: "SPRING", duration: POLAR_DISCOUNT_DURATION.ONCE, name: "Spring" })
+    const spring = seeded({
+      overrides: {},
+      request: { basis_points: 1500, code: "SPRING", duration: POLAR_DISCOUNT_DURATION.ONCE, name: "Spring" },
+    })
     const summerEnds = new Date(now + 2 * DAY_MS).toISOString()
-    seeded(
-      {
+    seeded({
+      overrides: {
         products: [
-          polarOrderProduct(env.POLAR_ORGANIZATION_ID, {
-            id: "prod_team",
-            name: "Team plan",
-            price: { amount: 1900, currency: "usd" },
-            recurringInterval: null,
+          polarOrderProduct({
+            organizationId: env.POLAR_ORGANIZATION_ID,
+            product: {
+              id: "prod_team",
+              name: "Team plan",
+              price: { amount: 1900, currency: "usd" },
+              recurringInterval: null,
+            },
           }),
         ],
         redemptions_count: 3,
       },
-      {
+      request: {
         amounts: { usd: 1000 },
         code: "TEAM",
         duration: POLAR_DISCOUNT_DURATION.REPEATING,
@@ -84,25 +96,25 @@ describe("polar discount codes", () => {
         max_redemptions: 3,
         name: "Team",
       },
-    )
-    seeded(
-      { ends_at: new Date(now - DAY_MS).toISOString() },
-      { basis_points: 1000, code: "WINTER", duration: POLAR_DISCOUNT_DURATION.FOREVER, name: "Winter" },
-    )
-    seeded(
-      { starts_at: new Date(now + DAY_MS).toISOString() },
-      {
+    })
+    seeded({
+      overrides: { ends_at: new Date(now - DAY_MS).toISOString() },
+      request: { basis_points: 1000, code: "WINTER", duration: POLAR_DISCOUNT_DURATION.FOREVER, name: "Winter" },
+    })
+    seeded({
+      overrides: { starts_at: new Date(now + DAY_MS).toISOString() },
+      request: {
         basis_points: 500,
         code: "SUMMER",
         duration: POLAR_DISCOUNT_DURATION.ONCE,
         ends_at: summerEnds,
         name: "Summer",
       },
-    )
-    const automatic = seeded(
-      { code: null },
-      { basis_points: 4000, code: "UNUSED", duration: POLAR_DISCOUNT_DURATION.FOREVER, name: "Regional" },
-    )
+    })
+    const automatic = seeded({
+      overrides: { code: null },
+      request: { basis_points: 4000, code: "UNUSED", duration: POLAR_DISCOUNT_DURATION.FOREVER, name: "Regional" },
+    })
 
     const { discounts, read } = await listed()
 
@@ -143,7 +155,7 @@ describe("polar discount codes", () => {
 
 describe("polar discount code changes", () => {
   it("creates a percentage code for the first payment", async () => {
-    const { id } = await executeMutation(createPolarDiscountMutation, LAUNCH)
+    const { id } = await executeMutation({ options: createPolarDiscountMutation, variables: LAUNCH })
 
     await expect(listed()).resolves.toMatchObject({
       discounts: [
@@ -161,14 +173,17 @@ describe("polar discount code changes", () => {
   it("creates a fixed amount off a number of months of payments, with a use limit and a last day", async () => {
     const endsAt = new Date(Date.now() + DAY_MS).toISOString()
 
-    await executeMutation(createPolarDiscountMutation, {
-      ...LAUNCH,
-      amount: 12.5,
-      amountType: POLAR_DISCOUNT_TYPE.FIXED,
-      duration: POLAR_DISCOUNT_DURATION.REPEATING,
-      endsAt,
-      maxRedemptions: 50,
-      months: 6,
+    await executeMutation({
+      options: createPolarDiscountMutation,
+      variables: {
+        ...LAUNCH,
+        amount: 12.5,
+        amountType: POLAR_DISCOUNT_TYPE.FIXED,
+        duration: POLAR_DISCOUNT_DURATION.REPEATING,
+        endsAt,
+        maxRedemptions: 50,
+        months: 6,
+      },
     })
 
     await expect(listed()).resolves.toMatchObject({
@@ -203,30 +218,32 @@ describe("polar discount code changes", () => {
     expect(
       polarDiscountZodSchemas.createDiscount.safeParse(discount).error?.issues.map(({ path, message: text }) => [path, text]),
     ).toStrictEqual([[[field], message]])
-    await expect(executeMutation(createPolarDiscountMutation, discount)).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: createPolarDiscountMutation, variables: discount })).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("deletes a code", async () => {
-    const { id } = await executeMutation(createPolarDiscountMutation, LAUNCH)
+    const { id } = await executeMutation({ options: createPolarDiscountMutation, variables: LAUNCH })
 
-    await expect(executeMutation(deletePolarDiscountMutation, { discountId: id })).resolves.toStrictEqual({ id })
+    await expect(executeMutation({ options: deletePolarDiscountMutation, variables: { discountId: id } })).resolves.toStrictEqual({ id })
     await expect(listed()).resolves.toMatchObject({ discounts: [] })
   })
 
   it("says a code Polar no longer has is not found, and passes on any other refusal", async () => {
-    await expect(executeMutation(deletePolarDiscountMutation, { discountId: MISSING_DISCOUNT_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: deletePolarDiscountMutation, variables: { discountId: MISSING_DISCOUNT_ID } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
 
     revokePolarScope(POLAR_SCOPE.DISCOUNTS_WRITE)
 
-    await expect(executeMutation(deletePolarDiscountMutation, { discountId: MISSING_DISCOUNT_ID })).rejects.toThrow(
+    await expect(executeMutation({ options: deletePolarDiscountMutation, variables: { discountId: MISSING_DISCOUNT_ID } })).rejects.toThrow(
       ERROR_CODES.INTERNAL_ERROR,
     )
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISCOUNTS_WRITE} scope`)])
   })
 
   it.each([
-    { mutation: () => executeMutation(createPolarDiscountMutation, LAUNCH) },
-    { mutation: () => executeMutation(deletePolarDiscountMutation, { discountId: MISSING_DISCOUNT_ID }) },
+    { mutation: () => executeMutation({ options: createPolarDiscountMutation, variables: LAUNCH }) },
+    { mutation: () => executeMutation({ options: deletePolarDiscountMutation, variables: { discountId: MISSING_DISCOUNT_ID } }) },
     { mutation: () => listed() },
   ])("refuses a caller without the permission", async ({ mutation }) => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_ID }))

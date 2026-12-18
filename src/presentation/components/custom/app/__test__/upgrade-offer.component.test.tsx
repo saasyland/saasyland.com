@@ -27,11 +27,13 @@ const { upgrade: copy } = pagesLicenseMessages
 
 it("says the upgrade price could not be worked out, without a checkout, when its price cannot be read", async () => {
   upgradePriceMock.mockResolvedValue({ unavailable: true, upgrade: undefined })
-  renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <UpgradeOffer tier={LICENSE_TIER.COMPLETE} />
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <UpgradeOffer tier={LICENSE_TIER.COMPLETE} />
+      </IntlProvider>
+    ),
+  })
 
   const card = await screen.findByRole("region", { name: copy.title.replace("{tier}", pricingMessages.tiers.complete.name) })
   expect(within(card).getByRole("status")).toHaveTextContent(copy.unavailable)

@@ -23,7 +23,13 @@ const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 
 const SELF_FRAMED_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]
 
-export const withSecurityHeaders = (response: Response, { policy, protocol }: SecurityContext): Response => {
+export const withSecurityHeaders = ({
+  response,
+  securityContext: { policy, protocol },
+}: {
+  readonly response: Response
+  readonly securityContext: SecurityContext
+}): Response => {
   const secured = new Response(response.body, response)
   const headers = protocol === "https:" ? { ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS } : SECURITY_HEADERS
 
@@ -40,17 +46,26 @@ export const isSelfFramed = (pathname: string): boolean => {
   return SELF_FRAMED_ROUTES.some((prefix) => route === prefix || route.startsWith(`${prefix}/`))
 }
 
-export const withSelfFraming = (response: Response, { policy, protocol }: SecurityContext): Response => {
-  const framed = withSecurityHeaders(response, {
-    policy: policy.replace(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS, SELF_FRAMING.FRAME_ANCESTORS),
-    protocol,
+export const withSelfFraming = ({
+  response,
+  securityContext: { policy, protocol },
+}: {
+  readonly response: Response
+  readonly securityContext: SecurityContext
+}): Response => {
+  const framed = withSecurityHeaders({
+    response,
+    securityContext: {
+      policy: policy.replace(CONTENT_SECURITY_POLICY.FRAME_ANCESTORS, SELF_FRAMING.FRAME_ANCESTORS),
+      protocol,
+    },
   })
   framed.headers.set(SECURITY_HEADER.FRAME_OPTIONS, SELF_FRAMING.FRAME_OPTIONS)
 
   return framed
 }
 
-export const setDocumentHeaders = (headers: Headers, locale: SupportedLocale): void => {
+export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: SupportedLocale }): void => {
   const fonts = fontPreloads(locale).map(
     (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
   )

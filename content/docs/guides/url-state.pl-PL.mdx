@@ -14,7 +14,7 @@ Parametry adresu URL przechowują stan, który ma przetrwać przeładowanie stro
 ```tsx
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
+  tab: searchChoice({ choices: SETTINGS_TABS, fallback: SETTINGS_TAB.PROFILE }),
 })
 ```
 

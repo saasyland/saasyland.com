@@ -35,17 +35,20 @@ export const renderAppPalette = (seed: PaletteSeed = noop) => {
   }
 
   seed(queryClient)
-  const { router } = renderWithRouter(
-    <IntlProvider
-      formats={I18N.FORMATS}
-      locale={I18N.DEFAULT_LOCALE}
-      messages={getTestMessages(I18N.DEFAULT_LOCALE)}
-      timeZone={I18N.DEFAULT_TIMEZONE}
-    >
-      <AppCommandPalette />
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(ROUTES.APP.INDEX) },
-  )
+  const { router } = renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path: ROUTES.APP.INDEX }),
+    ui: (
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale={I18N.DEFAULT_LOCALE}
+        messages={getTestMessages(I18N.DEFAULT_LOCALE)}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
+        <AppCommandPalette />
+      </IntlProvider>
+    ),
+  })
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
   const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
   const user = controlTimers()

@@ -34,7 +34,13 @@ const PREVIOUS = -1
 
 const NEXT = 1
 
-const regionOf = <TData extends DataGridRow>(table: DataGridTableInstance<TData>, column: Column<DataGridFeatures, TData>) => {
+const regionOf = <TData extends DataGridRow>({
+  column,
+  table,
+}: {
+  readonly column: Column<DataGridFeatures, TData>
+  readonly table: DataGridTableInstance<TData>
+}) => {
   const pinned = column.getIsPinned()
 
   if (pinned === DATA_GRID_PIN.START) {
@@ -150,7 +156,7 @@ const PinItems = <TData extends DataGridRow>({ announce, column }: Omit<ColumnMe
 
 const MoveItems = <TData extends DataGridRow>({ announce, column, table }: ColumnMenuProps<TData>): JSX.Element | undefined => {
   const t = useTranslations("components.custom.data-grid.column")
-  const region = regionOf(table, column)
+  const region = regionOf({ column, table })
   const position = region.indexOf(column)
   const previous = region[position + PREVIOUS]
   const next = region[position + NEXT]
@@ -160,7 +166,7 @@ const MoveItems = <TData extends DataGridRow>({ announce, column, table }: Colum
   }
 
   const moveOnto = (target: Column<DataGridFeatures, TData>): void => {
-    announce(t(reorderColumn(table, column, target), { column: columnLabel(column), target: columnLabel(target) }))
+    announce(t(reorderColumn({ column, table, target }), { column: columnLabel(column), target: columnLabel(target) }))
   }
 
   return (

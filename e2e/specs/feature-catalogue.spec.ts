@@ -63,12 +63,12 @@ test.describe("a feature's link to its docs page", () => {
 
   test("loads the docs page and its content while the pointer rests on it, before the click", async ({ page }) => {
     const content = page.waitForRequest(FEATURE_DOCS_CHUNK)
-    expect(await isPreloaded(page, FEATURE_DOCS)).toBe(false)
+    expect(await isPreloaded({ page, to: FEATURE_DOCS })).toBe(false)
 
     await featureLink(page).hover()
 
     await content
-    await expect.poll(async () => isPreloaded(page, FEATURE_DOCS)).toBe(true)
+    await expect.poll(async () => isPreloaded({ page, to: FEATURE_DOCS })).toBe(true)
   })
 
   test("shows the navigation progress at the top of the page while the docs page loads, and removes it once the page is there", async ({

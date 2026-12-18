@@ -3,6 +3,7 @@ import { resolve } from "node:path"
 import { DatabaseSync, type SQLInputValue } from "node:sqlite"
 
 import { BINDING_TYPE, readWorker } from "~/src/platform/cloudflare-config"
+import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
@@ -19,7 +20,7 @@ for (const file of readdirSync(migrations)
 // https://developers.cloudflare.com/d1/platform/limits/
 const D1_MAX_BOUND_PARAMETERS = 100
 
-const bindWithinD1Limit = (query: string, parameters: SQLInputValue[]) => {
+const bindWithinD1Limit = ({ parameters, query }: { readonly parameters: SQLInputValue[]; readonly query: string }) => {
   if (parameters.length > D1_MAX_BOUND_PARAMETERS) {
     throw new Error(`D1_ERROR: too many SQL variables: ${String(parameters.length)} bound, D1 allows ${String(D1_MAX_BOUND_PARAMETERS)}`)
   }
@@ -32,7 +33,7 @@ const prepare = (query: string, values: SQLInputValue[] = []) => ({
     return Promise.resolve(this.execute())
   },
 
-  bind: (...parameters: SQLInputValue[]) => bindWithinD1Limit(query, parameters),
+  bind: (...parameters: SQLInputValue[]) => bindWithinD1Limit({ parameters, query }),
 
   execute() {
     return { meta: {}, results: database.prepare(query).all(...values), success: true }
@@ -68,7 +69,7 @@ const cache = new Map<string, string>()
 const analyticsDataPoints: AnalyticsEngineDataPoint[] = []
 const pendingTasks = new Set<Promise<unknown>>()
 
-type ObjectBody = Blob | string | Uint8Array<ArrayBuffer>
+type ObjectBody = Parameters<R2Bucket["put"]>[1]
 
 interface StoredObject {
   readonly body: Uint8Array<ArrayBuffer>
@@ -86,14 +87,7 @@ interface PendingUpload {
   readonly parts: Map<number, UploadedPart>
 }
 
-interface ObjectRange {
-  readonly length: number
-  readonly offset: number
-}
-
 const BUCKET_LIST_LIMIT = 1000
-
-const WHOLE_OBJECT: ObjectRange = { length: Number.POSITIVE_INFINITY, offset: 0 }
 
 const testBuckets = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([binding, { type }]) =>
   type === BINDING_TYPE.R2 ? [binding] : [],
@@ -103,18 +97,32 @@ const buckets = new Map(testBuckets.map((binding) => [binding, new Map<string, S
 const multipartUploads = new Map<string, PendingUpload>()
 
 const bodyBytes = async (value: ObjectBody): Promise<Uint8Array<ArrayBuffer>> => {
-  if (typeof value === "string") {
-    return new TextEncoder().encode(value)
+  if (ArrayBuffer.isView(value)) {
+    return Uint8Array.from(new Uint8Array(value.buffer, value.byteOffset, value.byteLength))
   }
 
-  if (value instanceof Blob) {
-    return new Uint8Array(await value.arrayBuffer())
-  }
-
-  return value
+  return new Uint8Array(await new Response(value).arrayBuffer())
 }
 
-const pendingUpload = (key: string, uploadId: string): PendingUpload => {
+const rangeOf = ({ range, size }: { readonly range: R2GetOptions["range"]; readonly size: number }): readonly [number, number] => {
+  if (range === undefined) {
+    return [0, size]
+  }
+
+  if (range instanceof Headers) {
+    throw new TypeError("The R2 double reads a range given as an object, not as headers")
+  }
+
+  if ("suffix" in range) {
+    return [size - range.suffix, size]
+  }
+
+  const offset = range.offset ?? 0
+
+  return [offset, offset + (range.length ?? size)]
+}
+
+const pendingUpload = ({ key, uploadId }: { readonly key: string; readonly uploadId: string }): PendingUpload => {
   const upload = multipartUploads.get(uploadId)
   if (upload?.key !== key) {
     throw new Error("NoSuchUpload: the multipart upload does not exist")
@@ -134,16 +142,24 @@ const joinParts = (parts: readonly UploadedPart[]): Uint8Array<ArrayBuffer> => {
   return body
 }
 
-const multipartUpload = (objects: Map<string, StoredObject>, key: string, uploadId: string) => ({
+const multipartUpload = ({
+  key,
+  objects,
+  uploadId,
+}: {
+  readonly key: string
+  readonly objects: Map<string, StoredObject>
+  readonly uploadId: string
+}): VendorDouble<R2MultipartUpload, "abort" | "complete" | "key" | "uploadId" | "uploadPart"> => ({
   abort: () =>
     Promise.try(() => {
-      pendingUpload(key, uploadId)
+      pendingUpload({ key, uploadId })
       multipartUploads.delete(uploadId)
     }),
 
-  complete: (parts: readonly { etag: string; partNumber: number }[]) =>
+  complete: (parts) =>
     Promise.try(() => {
-      const upload = pendingUpload(key, uploadId)
+      const upload = pendingUpload({ key, uploadId })
       const stored = parts.map(({ etag, partNumber }) => {
         const part = upload.parts.get(partNumber)
         if (part?.etag !== etag) {
@@ -162,8 +178,8 @@ const multipartUpload = (objects: Map<string, StoredObject>, key: string, upload
   key,
   uploadId,
 
-  uploadPart: async (partNumber: number, value: ObjectBody) => {
-    const upload = pendingUpload(key, uploadId)
+  uploadPart: async (partNumber, value) => {
+    const upload = pendingUpload({ key, uploadId })
     const body = await bodyBytes(value)
     const etag = `${uploadId}:${String(partNumber)}:${String(body.byteLength)}`
     upload.parts.set(partNumber, { body, etag })
@@ -172,22 +188,24 @@ const multipartUpload = (objects: Map<string, StoredObject>, key: string, upload
   },
 })
 
-const objectMetadata = (key: string, stored: StoredObject) => ({
+const objectMetadata = ({ key, stored }: { readonly key: string; readonly stored: StoredObject }) => ({
   customMetadata: { ...stored.customMetadata },
   httpEtag: `"${stored.etag}"`,
   key,
   size: stored.body.byteLength,
 })
 
-const createBucket = (objects: Map<string, StoredObject>) => ({
-  createMultipartUpload: (key: string) => {
+const createBucket = (
+  objects: Map<string, StoredObject>,
+): VendorDouble<R2Bucket, "createMultipartUpload" | "delete" | "get" | "head" | "list" | "put" | "resumeMultipartUpload"> => ({
+  createMultipartUpload: (key) => {
     const uploadId = crypto.randomUUID()
     multipartUploads.set(uploadId, { key, parts: new Map() })
 
-    return Promise.resolve(multipartUpload(objects, key, uploadId))
+    return Promise.resolve(multipartUpload({ key, objects, uploadId }))
   },
 
-  delete: (keys: string | string[]) => {
+  delete: (keys) => {
     for (const key of [keys].flat()) {
       objects.delete(key)
     }
@@ -195,27 +213,27 @@ const createBucket = (objects: Map<string, StoredObject>) => ({
     return Promise.resolve()
   },
 
-  get: (key: string, { range = WHOLE_OBJECT }: { range?: ObjectRange } = {}) => {
+  get: (key, options) => {
     const stored = objects.get(key)
     if (stored === undefined) {
       return Promise.resolve(null)
     }
 
-    const body = stored.body.slice(range.offset, range.offset + range.length)
+    const body = stored.body.slice(...rangeOf({ range: options?.range, size: stored.body.byteLength }))
 
-    return Promise.resolve({ ...objectMetadata(key, stored), body: new Blob([body]).stream() })
+    return Promise.resolve({ ...objectMetadata({ key, stored }), body: new Blob([body]).stream() })
   },
 
-  head: (key: string) => {
+  head: (key) => {
     const stored = objects.get(key)
     if (stored === undefined) {
       return Promise.resolve(null)
     }
 
-    return Promise.resolve(objectMetadata(key, stored))
+    return Promise.resolve(objectMetadata({ key, stored }))
   },
 
-  list: ({ cursor = "", limit = BUCKET_LIST_LIMIT, prefix = "" }: { cursor?: string; limit?: number; prefix?: string } = {}) => {
+  list: ({ cursor = "", limit = BUCKET_LIST_LIMIT, prefix = "" } = {}) => {
     const keys = [...objects.keys()].filter((key) => key.startsWith(prefix) && key > cursor).toSorted(codeUnitOrder)
     const page = keys.slice(0, limit)
     const truncated = keys.length > limit
@@ -223,12 +241,12 @@ const createBucket = (objects: Map<string, StoredObject>) => ({
     return Promise.resolve({ objects: page.map((key) => ({ key })), truncated, ...(truncated ? { cursor: page.at(-1) } : {}) })
   },
 
-  put: async (key: string, value: ObjectBody, options?: { customMetadata?: Record<string, string> }) => {
+  put: async (key, value, options) => {
     const body = await bodyBytes(value)
     objects.set(key, { body, customMetadata: { ...options?.customMetadata }, etag: `${key}:${String(body.byteLength)}` })
   },
 
-  resumeMultipartUpload: (key: string, uploadId: string) => multipartUpload(objects, key, uploadId),
+  resumeMultipartUpload: (key, uploadId) => multipartUpload({ key, objects, uploadId }),
 })
 
 export const takeAnalyticsDataPoints = (): AnalyticsEngineDataPoint[] => analyticsDataPoints.splice(0)
@@ -259,22 +277,26 @@ export const env = {
       return Promise.resolve()
     },
 
-    get: (key: string, options?: string | { readonly cacheTtl?: number; readonly type?: string }) => {
+    get: ((key, typeOrOptions) => {
       const value = cache.get(key)
       if (value === undefined) {
         return Promise.resolve(null)
       }
 
-      const type = typeof options === "string" ? options : options?.type
+      const type = typeof typeOrOptions === "string" ? typeOrOptions : typeOrOptions?.type
 
       return Promise.try((): unknown => (type === "json" ? JSON.parse(value) : value))
-    },
+    }) satisfies (key: string, typeOrOptions?: "json" | "text" | KVNamespaceGetOptions<"json" | "text">) => Promise<unknown>,
 
-    put: (key: string, value: string) => {
+    put: ((key, value) => {
+      if (typeof value !== "string") {
+        return Promise.reject(new TypeError("The KV double stores text only"))
+      }
+
       cache.set(key, value)
 
       return Promise.resolve()
-    },
+    }) satisfies VendorDouble<KVNamespace, "put">["put"],
   },
   DB: {
     batch: (statements: ReturnType<typeof prepare>[]) => {

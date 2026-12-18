@@ -14,26 +14,35 @@ export default {
 
     const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
     if (handler) {
-      return withSecurityHeaders(await handler.fetch(request), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+      return withSecurityHeaders({
+        response: await handler.fetch(request),
+        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+      })
     }
 
     if (isImmutableFile(pathname)) {
-      return withSecurityHeaders(await serveImmutableFile(request, env), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+      return withSecurityHeaders({
+        response: await serveImmutableFile({ env, request }),
+        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+      })
     }
 
     const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
 
     const moved = findMovedPage(pathname)
     if (moved) {
-      return withSecurityHeaders(redirectToMovedPage(url, moved), { policy: BASE_CONTENT_SECURITY_POLICY, protocol })
+      return withSecurityHeaders({
+        response: redirectToMovedPage({ movedPage: moved, url }),
+        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+      })
     }
 
-    const { policy, response } = await appResponse(request, env)
+    const { policy, response } = await appResponse({ env, request })
     if (isSelfFramed(pathname)) {
-      return withSelfFraming(response, { policy, protocol })
+      return withSelfFraming({ response, securityContext: { policy, protocol } })
     }
 
-    return withSecurityHeaders(response, { policy, protocol })
+    return withSecurityHeaders({ response, securityContext: { policy, protocol } })
   },
 
   async scheduled(controller: ScheduledController): Promise<void> {

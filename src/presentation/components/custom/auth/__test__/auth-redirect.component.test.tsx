@@ -64,32 +64,34 @@ const AuthLinks = () => {
   )
 }
 
-const renderOnPage = (pathname: string, ui: React.ReactElement) => {
+const renderOnPage = ({ pathname, ui }: { readonly pathname: string; readonly ui: React.ReactElement }) => {
   const page = `/pl-PL${pathname}?redirect=${ENCODED_RETURN_TO}`
   vi.mocked(getRequest).mockReturnValue(new Request(createTestRequestUrl(page)))
-  const router = createTestRouter(page)
+  const router = createTestRouter({ path: page })
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
 
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
-      {ui}
-    </IntlProvider>,
-    { router },
-  )
+  renderWithRouter({
+    router,
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+        {ui}
+      </IntlProvider>
+    ),
+  })
 
   return { navigate, user: userEvent.setup({ delay: null }) }
 }
 
 const signInWith = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
-  await fill(user, screen.getByLabelText(/email/iu), EMAIL)
-  await fill(user, screen.getByLabelText(/^password/iu), PASSWORD)
+  await fill({ field: screen.getByLabelText(/email/iu), text: EMAIL, user })
+  await fill({ field: screen.getByLabelText(/^password/iu), text: PASSWORD, user })
   await user.click(screen.getByTestId("sign-in-form-submit-button"))
 }
 
 const signUpWith = async (user: ReturnType<typeof userEvent.setup>): Promise<void> => {
-  await fill(user, screen.getByLabelText(/^name$/iu), "Ada Lovelace")
-  await fill(user, screen.getByLabelText(/email/iu), EMAIL)
-  await fill(user, screen.getByLabelText(/^password$/iu), PASSWORD)
+  await fill({ field: screen.getByLabelText(/^name$/iu), text: "Ada Lovelace", user })
+  await fill({ field: screen.getByLabelText(/email/iu), text: EMAIL, user })
+  await fill({ field: screen.getByLabelText(/^password$/iu), text: PASSWORD, user })
   await user.click(screen.getByRole("button", { name: "Continue" }))
 }
 
@@ -103,7 +105,7 @@ beforeEach(() => {
 
 describe("return path through the auth pages", () => {
   it("continues a completed sign-in through the auth callback to the return path", async () => {
-    const { navigate, user } = renderOnPage(ROUTES.AUTH.SIGN_IN, <SignInForm />)
+    const { navigate, user } = renderOnPage({ pathname: ROUTES.AUTH.SIGN_IN, ui: <SignInForm /> })
 
     await signInWith(user)
 
@@ -114,7 +116,7 @@ describe("return path through the auth pages", () => {
 
   it("keeps the return path when sign-in asks for a two-factor code", async () => {
     signInEmailMock.mockResolvedValueOnce({ data: { twoFactorRedirect: true }, error: null })
-    const { navigate, user } = renderOnPage(ROUTES.AUTH.SIGN_IN, <SignInForm />)
+    const { navigate, user } = renderOnPage({ pathname: ROUTES.AUTH.SIGN_IN, ui: <SignInForm /> })
 
     await signInWith(user)
 
@@ -125,7 +127,7 @@ describe("return path through the auth pages", () => {
 
   it("keeps the return path when sign-in needs a verified email first", async () => {
     signInEmailMock.mockResolvedValueOnce({ data: null, error: { code: "EMAIL_NOT_VERIFIED", status: 403, statusText: "Forbidden" } })
-    const { navigate, user } = renderOnPage(ROUTES.AUTH.SIGN_IN, <SignInForm />)
+    const { navigate, user } = renderOnPage({ pathname: ROUTES.AUTH.SIGN_IN, ui: <SignInForm /> })
 
     await signInWith(user)
 
@@ -138,7 +140,7 @@ describe("return path through the auth pages", () => {
   })
 
   it("keeps the return path on the way to the inbox, and in the link that confirms the address", async () => {
-    const { navigate, user } = renderOnPage(ROUTES.AUTH.SIGN_UP, <SignUpForm />)
+    const { navigate, user } = renderOnPage({ pathname: ROUTES.AUTH.SIGN_UP, ui: <SignUpForm /> })
 
     await signUpWith(user)
 
@@ -153,7 +155,7 @@ describe("return path through the auth pages", () => {
   })
 
   it("sends OAuth back through the auth callback, and failures back to sign-in, keeping the return path", async () => {
-    const { user } = renderOnPage(ROUTES.AUTH.SIGN_IN, <OAuthButtons />)
+    const { user } = renderOnPage({ pathname: ROUTES.AUTH.SIGN_IN, ui: <OAuthButtons /> })
 
     await user.click(screen.getByRole("button", { name: continueWith(githubProvider.name) }))
 
@@ -168,9 +170,9 @@ describe("return path through the auth pages", () => {
   })
 
   it("carries the typed email and the return path to the forgot-password page", async () => {
-    const { user } = renderOnPage(ROUTES.AUTH.SIGN_IN, <SignInForm />)
+    const { user } = renderOnPage({ pathname: ROUTES.AUTH.SIGN_IN, ui: <SignInForm /> })
 
-    await fill(user, screen.getByLabelText(/email/iu), EMAIL)
+    await fill({ field: screen.getByLabelText(/email/iu), text: EMAIL, user })
 
     expect(screen.getByRole("link", { name: "Forgot password?" })).toHaveAttribute(
       "href",
@@ -179,7 +181,7 @@ describe("return path through the auth pages", () => {
   })
 
   it("keeps the return path on the links between sign-in and sign-up", () => {
-    renderOnPage(ROUTES.AUTH.SIGN_IN, <AuthLinks />)
+    renderOnPage({ pathname: ROUTES.AUTH.SIGN_IN, ui: <AuthLinks /> })
 
     const [signUpLink, signInLink] = screen.getAllByRole("link")
 

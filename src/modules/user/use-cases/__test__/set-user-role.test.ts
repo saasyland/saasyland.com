@@ -39,8 +39,8 @@ describe("set-user-role", () => {
     const mutationResult = createAuthUserMutationResult({ role: ROLE_CODES.CUSTOMER, userId: TARGET_USER_ID })
     setRoleMock.mockResolvedValue(mutationResult)
 
-    await expect(executeMutation(setUserRoleMutation, { role: ROLE_CODES.CUSTOMER, userId: TARGET_USER_ID })).resolves.toMatchObject(
-      mutationResult,
-    )
+    await expect(
+      executeMutation({ options: setUserRoleMutation, variables: { role: ROLE_CODES.CUSTOMER, userId: TARGET_USER_ID } }),
+    ).resolves.toMatchObject(mutationResult)
   })
 })

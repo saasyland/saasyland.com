@@ -33,7 +33,7 @@ const isAppCallback = (url: URL, redirectUri: ReturnType<typeof URL.parse>, path
 
 const testEmail = (url: URL): string | undefined => testEmailSchema.safeParse(url.searchParams.get("email")).data
 
-const turnOnTwoFactor = async ({ AUTH_SECRET, DB }: Cloudflare.Env, email: string): Promise<number> => {
+const turnOnTwoFactor = async ({ email, env: { AUTH_SECRET, DB } }: { readonly email: string; readonly env: Cloudflare.Env }): Promise<number> => {
   const { backupCodes, secret } = await encryptedTestTwoFactor(AUTH_SECRET)
   const [, enabled] = await DB.batch([
     DB.prepare(
@@ -55,7 +55,7 @@ export const AUTH_TEST_WORKER = [
       if (email === undefined) {
         return requireTestEmail()
       }
-      return Response.json({ enabled: await turnOnTwoFactor(env, email) })
+      return Response.json({ enabled: await turnOnTwoFactor({ env, email }) })
     },
   },
   {

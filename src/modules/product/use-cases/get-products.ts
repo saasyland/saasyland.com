@@ -25,15 +25,15 @@ const NAMED = [product.name, product.description]
 
 const matching = ({ filters, search, status, type }: Product["productList"]): SQL | undefined =>
   and(
-    ...equalTo(product.type, type),
-    ...equalTo(product.status, status),
-    ...anyContains(NAMED, search),
-    ...anyContains(NAMED, filters.product),
-    ...oneOf(product.type, filters.type),
-    ...oneOf(product.status, filters.status),
-    ...withinAmounts(product.priceCents, product.currency, filters.pricing),
-    ...withinDates(product.createdAt, filters.createdAt),
-    ...withinDates(product.updatedAt, filters.updatedAt),
+    ...equalTo({ column: product.type, value: type }),
+    ...equalTo({ column: product.status, value: status }),
+    ...anyContains({ columns: NAMED, text: search }),
+    ...anyContains({ columns: NAMED, text: filters.product }),
+    ...oneOf({ column: product.type, values: filters.type }),
+    ...oneOf({ column: product.status, values: filters.status }),
+    ...withinAmounts({ currency: product.currency, minorUnits: product.priceCents, range: filters.pricing }),
+    ...withinDates({ expression: product.createdAt, range: filters.createdAt }),
+    ...withinDates({ expression: product.updatedAt, range: filters.updatedAt }),
   )
 
 export const getProducts = createServerFn({ method: "GET" })

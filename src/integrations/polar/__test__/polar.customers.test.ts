@@ -20,7 +20,9 @@ describe("updatePolarCustomerEmail", () => {
   })
 
   it("sends the address to the customer whose external ID is the account", async () => {
-    const update = vi.spyOn(polar.customers, "updateExternal").mockResolvedValue(polarCustomer("organization-sample", ACCOUNT.id))
+    const update = vi
+      .spyOn(polar.customers, "updateExternal")
+      .mockResolvedValue(polarCustomer({ externalId: ACCOUNT.id, organizationId: "organization-sample" }))
 
     await updatePolarCustomerEmail(ACCOUNT)
 

@@ -15,14 +15,14 @@ import { withdrawalZodSchemas } from "~/src/modules/withdrawal/withdrawal.zod"
 import { trustedRequestOrigin } from "~/src/lib/request-origin"
 
 export const submitWithdrawal = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("submit-withdrawal", RATE_LIMITS.SENSITIVE)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "submit-withdrawal" })])
   .validator((input: Withdrawal["submitWithdrawal"]) => withdrawalZodSchemas.submitWithdrawal.parse(input))
   .handler(async ({ data }) => {
     const request = getRequest()
     const origin = trustedRequestOrigin(request)
     const session = await getRequestSession(request)
     const userId = session?.user.id
-    const contract = await matchContract({ email: data.email, reference: data.reference, userId }, new Date())
+    const contract = await matchContract({ claim: { email: data.email, reference: data.reference, userId }, now: new Date() })
 
     return recordWithdrawal({
       ...data,

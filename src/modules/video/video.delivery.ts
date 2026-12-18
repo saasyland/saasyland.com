@@ -36,7 +36,7 @@ interface ByteRange {
 }
 
 const mediaHeaders = ({ contentType, object }: { readonly contentType: string; readonly object: R2Object }): Headers => {
-  const headers = objectHeaders({ cacheControl: CLIENT_CACHE_CONTROL, contentType }, object)
+  const headers = objectHeaders({ object, objectHeaders: { cacheControl: CLIENT_CACHE_CONTROL, contentType } })
   headers.set("Accept-Ranges", "bytes")
 
   return headers
@@ -80,17 +80,17 @@ const servePartial = async ({
 }) => {
   const head = await env.MEDIA.head(key)
   if (head === null) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   const [range] = satisfiableRanges({ header, size: head.size })
   if (range === undefined) {
-    return emptyResponse(HTTP_STATUS.RANGE_NOT_SATISFIABLE, { "Content-Range": `bytes */${String(head.size)}` })
+    return emptyResponse({ headers: { "Content-Range": `bytes */${String(head.size)}` }, status: HTTP_STATUS.RANGE_NOT_SATISFIABLE })
   }
 
   const object = await env.MEDIA.get(key, { range })
   if (object === null) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   const headers = mediaHeaders({ contentType, object })
@@ -143,18 +143,18 @@ export const serveMedia = async (request: Request): Promise<Response> => {
 
   const parsed = mediaRequestSchema.safeParse(MEDIA_REQUEST.exec(url.pathname)?.groups)
   if (!parsed.success) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   const { expires, file, signature, videoId } = parsed.data
 
   const contentType = mediaContentType(file)
   if (contentType === undefined) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   if (!(await verifyPlayback({ expires, now: Date.now(), secret: env.AUTH_SECRET, signature, videoId }))) {
-    return emptyResponse(HTTP_STATUS.FORBIDDEN)
+    return emptyResponse({ status: HTTP_STATUS.FORBIDDEN })
   }
 
   const key = videoObjectKey({ file, videoId })

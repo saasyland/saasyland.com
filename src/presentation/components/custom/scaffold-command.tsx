@@ -9,7 +9,7 @@ import { resolveCliAnswers } from "~/src/lib/cli"
 
 const CONTINUED_LINE = " \\\n  "
 
-const OPENING_FLAGS = stackArguments(resolveCliAnswers({}, CLI_TEMPLATE_SUPPORT.choices))
+const OPENING_FLAGS = stackArguments(resolveCliAnswers({ selection: {}, supported: CLI_TEMPLATE_SUPPORT.choices }))
 
 export const ScaffoldCommand = (): JSX.Element => (
   <defaultMdxComponents.pre>

@@ -132,7 +132,7 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
     validators: { onChange: lessonFormSchema },
   })
 
-  const languages = useFormLocale(form, ({ summary, title }) => ({ texts: { summary, title } }))
+  const languages = useFormLocale({ form, localized: ({ summary, title }) => ({ texts: { summary, title } }) })
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={changeOpen}>
@@ -143,7 +143,7 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
           method="post"
           noValidate
           onSubmit={(event) => {
-            void submitForm(event, form, languages.showFirstInvalid)
+            void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
           }}
         >
           <DialogHeader>

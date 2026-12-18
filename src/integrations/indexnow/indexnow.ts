@@ -43,7 +43,7 @@ export const readSitemapPages = async (origin: string): Promise<SitemapPages> =>
   return Object.fromEntries(pages.flat())
 }
 
-export const changedPages = (before: SitemapPages, after: SitemapPages): string[] => [
+export const changedPages = ({ after, before }: { readonly after: SitemapPages; readonly before: SitemapPages }): string[] => [
   ...Object.entries(after)
     .filter(([url, modified]) => before[url] !== modified)
     .map(([url]) => url),

@@ -37,9 +37,9 @@ describe("create-category", () => {
       createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: "01900000-0000-7000-8000-000000000001" }),
     )
 
-    await expect(executeMutation(createCategoryMutation, { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
-    )
+    await expect(
+      executeMutation({ options: createCategoryMutation, variables: { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" } }),
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })
 ```
@@ -52,9 +52,9 @@ No simules el SDK de Resend ni el de Polar. Llama al código que envía la petic
 
 ```ts
 const buyer = await signUpAndVerify()
-const order = await paidOrder(buyer, LICENSE_TIER.COMPLETE)
+const order = await paidOrder({ buyer, tier: LICENSE_TIER.COMPLETE })
 
-expect(await deliver(LICENSE_WEBHOOK_EVENTS.onOrderPaid, order)).toBe(HTTP_STATUS.OK)
+expect(await deliver({ data: order, type: LICENSE_WEBHOOK_EVENTS.onOrderPaid })).toBe(HTTP_STATUS.OK)
 expect(await currentLicense(buyer)).toMatchObject({ status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.COMPLETE })
 ```
 

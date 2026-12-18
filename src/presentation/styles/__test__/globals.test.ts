@@ -27,7 +27,7 @@ const exclusionOf = (name: string): string => `@source not "../${PRIMITIVES}/${n
 
 const project = mkdtempSync(join(tmpdir(), "primitives-"))
 
-const write = (path: string, source: string): void => {
+const write = ({ path, source }: { readonly path: string; readonly source: string }): void => {
   mkdirSync(dirname(join(project, path)), { recursive: true })
   writeFileSync(join(project, path), source)
 }
@@ -43,7 +43,7 @@ const files = {
 }
 
 for (const [path, source] of Object.entries(files)) {
-  write(path, source)
+  write({ path, source })
 }
 
 const exclusions = (): string => readFileSync(join(project, EXCLUSIONS), "utf8")
@@ -73,11 +73,11 @@ describe("unused shadcn primitives", () => {
     expect(writeUnusedPrimitives(project)).toBe(false)
     expect(statSync(join(project, EXCLUSIONS)).mtimeMs).toBe(written)
 
-    write(PAGE, importOf("dialog") + importOf("calendar"))
+    write({ path: PAGE, source: importOf("dialog") + importOf("calendar") })
     expect(writeUnusedPrimitives(project)).toBe(true)
     expect(exclusions()).toBe(exclusionOf("tabs"))
 
-    write(PAGE, importOf("dialog"))
+    write({ path: PAGE, source: importOf("dialog") })
     expect(writeUnusedPrimitives(project)).toBe(true)
     expect(exclusions()).toBe(exclusionOf("calendar") + exclusionOf("tabs"))
   })
@@ -105,8 +105,8 @@ describe("unused shadcn primitives", () => {
         },
       },
     }
-    write(STYLESHEET, TAILWIND_IMPORT)
-    write(OTHER_STYLESHEET, TAILWIND_IMPORT)
+    write({ path: STYLESHEET, source: TAILWIND_IMPORT })
+    write({ path: OTHER_STYLESHEET, source: TAILWIND_IMPORT })
     const server = await createServer({
       configFile: false,
       logLevel: "silent",

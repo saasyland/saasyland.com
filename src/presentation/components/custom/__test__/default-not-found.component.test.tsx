@@ -13,11 +13,13 @@ import commonMessages from "~/messages/pl-PL/common.json"
 import notFoundMessages from "~/messages/pl-PL/errors.not-found.json"
 
 it("titles the page, explains it and offers the way home as the primary call to action, in the visitor's locale", () => {
-  renderWithRouter(
-    <IntlProvider locale="pl-PL" messages={getTestMessages("pl-PL")}>
-      <DefaultNotFound />
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider locale="pl-PL" messages={getTestMessages("pl-PL")}>
+        <DefaultNotFound />
+      </IntlProvider>
+    ),
+  })
 
   expect(screen.getByRole("heading", { level: 1, name: notFoundMessages.title })).toHaveClass("text-headline-peak")
   expect(screen.getByText(notFoundMessages.metadata.description)).toBeVisible()

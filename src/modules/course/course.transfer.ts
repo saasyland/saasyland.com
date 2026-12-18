@@ -63,7 +63,7 @@ const readState = async () => {
 
 type State = Awaited<ReturnType<typeof readState>>
 
-const rowsOf = <Row>(groups: ReadonlyMap<string, Row[]>, key: string): Row[] => groups.get(key) ?? []
+const rowsOf = <Row>({ groups, key }: { readonly groups: ReadonlyMap<string, Row[]>; readonly key: string }): Row[] => groups.get(key) ?? []
 
 const linksOf = (attachments: readonly LessonAttachment["select"][]) =>
   attachments.flatMap((row) => {
@@ -72,11 +72,11 @@ const linksOf = (attachments: readonly LessonAttachment["select"][]) =>
     return target.kind === LESSON_ATTACHMENT_KIND.LINK ? [{ row, url: target.url }] : []
   })
 
-const exportedLesson = (state: State, row: Lesson["select"]): ExportedLesson => ({
+const exportedLesson = ({ row, state }: { readonly row: Lesson["select"]; readonly state: State }): ExportedLesson => ({
   access: row.access,
   description: row.description,
   keyMoments: row.keyMoments.map(({ label, seconds }) => ({ at: formatClock(seconds * MILLISECONDS_PER_SECOND), label })),
-  links: linksOf(rowsOf(state.attachmentsByLesson, row.id)).map(({ row: link, url }) => ({ title: link.title, url })),
+  links: linksOf(rowsOf({ groups: state.attachmentsByLesson, key: row.id })).map(({ row: link, url }) => ({ title: link.title, url })),
   slug: row.slug,
   status: row.status,
   summary: row.summary,
@@ -95,8 +95,8 @@ export const exportCourseDocument = async (courseId: string | undefined): Promis
 
   return {
     courses: courses.map(({ id, icon, kind, level, outcomes, prerequisites, slug, status, summary, title }) => ({
-      chapters: rowsOf(state.chaptersByCourse, id).map((row) => ({
-        lessons: rowsOf(state.lessonsByChapter, row.id).map((entry) => exportedLesson(state, entry)),
+      chapters: rowsOf({ groups: state.chaptersByCourse, key: id }).map((row) => ({
+        lessons: rowsOf({ groups: state.lessonsByChapter, key: row.id }).map((entry) => exportedLesson({ row: entry, state })),
         summary: row.summary,
         title: row.title,
       })),
@@ -173,7 +173,15 @@ interface Plan {
 
 const emptyTally = (): Tally => ({ create: 0, keep: 0, remove: 0, unchanged: 0, update: 0 })
 
-const count = (plan: Plan, entity: CourseDocumentEntity, outcome: Outcome): void => {
+const count = ({
+  entity,
+  outcome,
+  plan,
+}: {
+  readonly entity: CourseDocumentEntity
+  readonly outcome: Outcome
+  readonly plan: Plan
+}): void => {
   plan.tallies[entity][outcome] += 1
 }
 
@@ -193,7 +201,7 @@ const canonical = (value: unknown): unknown => {
   return value
 }
 
-const matches = (current: object, desired: object): boolean => {
+const matches = ({ current, desired }: { readonly current: object; readonly desired: object }): boolean => {
   const values = new Map(Object.entries(current))
 
   return Object.entries(desired).every(([key, value]) => JSON.stringify(canonical(values.get(key))) === JSON.stringify(canonical(value)))
@@ -204,35 +212,51 @@ interface Update {
   readonly unchanged: boolean
 }
 
-const planUpdate = (plan: Plan, entity: CourseDocumentEntity, { statement, unchanged }: Update): void => {
+const planUpdate = ({
+  entity,
+  plan,
+  update: { statement, unchanged },
+}: {
+  readonly entity: CourseDocumentEntity
+  readonly plan: Plan
+  readonly update: Update
+}): void => {
   if (unchanged) {
-    count(plan, entity, "unchanged")
+    count({ entity, outcome: "unchanged", plan })
 
     return
   }
 
   plan.writes.push(statement())
-  count(plan, entity, "update")
+  count({ entity, outcome: "update", plan })
 }
 
-const planMissing = (plan: Plan, entity: CourseDocumentEntity, statement: () => BatchItem<"sqlite">): boolean => {
+const planMissing = ({
+  entity,
+  plan,
+  statement,
+}: {
+  readonly entity: CourseDocumentEntity
+  readonly plan: Plan
+  readonly statement: () => BatchItem<"sqlite">
+}): boolean => {
   if (!plan.removeMissing) {
-    count(plan, entity, "keep")
+    count({ entity, outcome: "keep", plan })
 
     return false
   }
 
   plan.removals.push(statement())
-  count(plan, entity, "remove")
+  count({ entity, outcome: "remove", plan })
 
   return true
 }
 
-const dropLessonFiles = (plan: Plan, state: State, lessonId: string): void => {
-  for (const row of rowsOf(state.attachmentsByLesson, lessonId)) {
+const dropLessonFiles = ({ lessonId, plan, state }: { readonly lessonId: string; readonly plan: Plan; readonly state: State }): void => {
+  for (const row of rowsOf({ groups: state.attachmentsByLesson, key: lessonId })) {
     const target = attachmentTarget(row)
     if (target.kind === LESSON_ATTACHMENT_KIND.LINK) {
-      count(plan, "links", "remove")
+      count({ entity: "links", outcome: "remove", plan })
     } else {
       plan.objectKeys.push(target.objectKey)
     }
@@ -244,8 +268,18 @@ const dropLessonFiles = (plan: Plan, state: State, lessonId: string): void => {
   }
 }
 
-const planLinks = (plan: Plan, state: State, { lessonId, links }: { lessonId: string; links: DocumentLesson["links"] }): void => {
-  const attachments = rowsOf(state.attachmentsByLesson, lessonId)
+const planLinks = ({
+  lessonId,
+  links,
+  plan,
+  state,
+}: {
+  readonly lessonId: string
+  readonly links: DocumentLesson["links"]
+  readonly plan: Plan
+  readonly state: State
+}): void => {
+  const attachments = rowsOf({ groups: state.attachmentsByLesson, key: lessonId })
   const rows = linksOf(attachments).map(({ row }) => row)
   const firstPosition = nextPosition(attachments) - rows.length
 
@@ -257,17 +291,21 @@ const planLinks = (plan: Plan, state: State, { lessonId, links }: { lessonId: st
           .insert(lessonAttachment)
           .values({ ...fields, id: v7(), kind: LESSON_ATTACHMENT_KIND.LINK, lessonId, position: firstPosition + index }),
       )
-      count(plan, "links", "create")
+      count({ entity: "links", outcome: "create", plan })
     } else {
-      planUpdate(plan, "links", {
-        statement: () => db.update(lessonAttachment).set(fields).where(eq(lessonAttachment.id, row.id)),
-        unchanged: matches(row, fields),
+      planUpdate({
+        entity: "links",
+        plan,
+        update: {
+          statement: () => db.update(lessonAttachment).set(fields).where(eq(lessonAttachment.id, row.id)),
+          unchanged: matches({ current: row, desired: fields }),
+        },
       })
     }
   }
 
   for (const row of rows.slice(links.length)) {
-    planMissing(plan, "links", () => db.delete(lessonAttachment).where(eq(lessonAttachment.id, row.id)))
+    planMissing({ entity: "links", plan, statement: () => db.delete(lessonAttachment).where(eq(lessonAttachment.id, row.id)) })
   }
 }
 
@@ -280,7 +318,15 @@ interface LessonTarget {
   readonly row: Lesson["select"] | undefined
 }
 
-const resolveVideo = (plan: Plan, state: State, { courseSlug, entry }: LessonTarget): string | undefined => {
+const resolveVideo = ({
+  lessonTarget: { courseSlug, entry },
+  plan,
+  state,
+}: {
+  readonly lessonTarget: LessonTarget
+  readonly plan: Plan
+  readonly state: State
+}): string | undefined => {
   const knownVideoId = [...state.videoIds].find((id) => id === entry.videoId)
   if (entry.videoId !== undefined && knownVideoId === undefined) {
     plan.warnings.push({ course: courseSlug, lesson: entry.slug, videoId: entry.videoId })
@@ -300,26 +346,30 @@ const lessonContent = ({ access, description, format, keyMoments, slug, status, 
   ...(format === undefined ? {} : { format }),
 })
 
-const planLesson = (plan: Plan, state: State, target: LessonTarget): void => {
+const planLesson = ({ plan, state, target }: { readonly plan: Plan; readonly state: State; readonly target: LessonTarget }): void => {
   const { chapterId, courseId, entry, position, row } = target
   const content = lessonContent(entry)
-  const videoId = resolveVideo(plan, state, target)
+  const videoId = resolveVideo({ lessonTarget: target, plan, state })
   const fields = { ...content, chapterId, position, ...(videoId === undefined ? {} : { videoId }) }
 
   if (row === undefined) {
     const id = v7()
     plan.writes.push(db.insert(lesson).values({ ...fields, courseId, id }))
-    count(plan, "lessons", "create")
-    planLinks(plan, state, { lessonId: id, links: entry.links })
+    count({ entity: "lessons", outcome: "create", plan })
+    planLinks({ lessonId: id, links: entry.links, plan, state })
 
     return
   }
 
-  planUpdate(plan, "lessons", {
-    statement: () => db.update(lesson).set(fields).where(eq(lesson.id, row.id)),
-    unchanged: matches(row, fields),
+  planUpdate({
+    entity: "lessons",
+    plan,
+    update: {
+      statement: () => db.update(lesson).set(fields).where(eq(lesson.id, row.id)),
+      unchanged: matches({ current: row, desired: fields }),
+    },
   })
-  planLinks(plan, state, { lessonId: row.id, links: entry.links })
+  planLinks({ lessonId: row.id, links: entry.links, plan, state })
 }
 
 const isIncreasing = (values: readonly number[]): boolean =>
@@ -336,23 +386,26 @@ interface CourseTarget {
   readonly courseSlug: string
 }
 
-const planChapterLessons = (
-  plan: Plan,
-  state: State,
-  {
-    chapterId,
-    kept,
-    placed,
-    ...owner
-  }: CourseTarget & { chapterId: string; kept: Lesson["select"][]; placed: { entry: DocumentLesson; row: Lesson["select"] | undefined }[] },
-): void => {
+const planChapterLessons = ({
+  plan,
+  state,
+  target: { chapterId, kept, placed, ...owner },
+}: {
+  readonly plan: Plan
+  readonly state: State
+  readonly target: CourseTarget & {
+    chapterId: string
+    kept: Lesson["select"][]
+    placed: { entry: DocumentLesson; row: Lesson["select"] | undefined }[]
+  }
+}): void => {
   const current = [...placed.map(({ row }) => row), ...kept]
   const positions = current.flatMap((row) => (row?.chapterId === chapterId ? [row.position] : []))
   const inPlace = positions.length === current.length && isIncreasing(positions)
 
   for (const [index, { entry, row }] of placed.entries()) {
     const position = inPlace && row !== undefined ? row.position : index + 1
-    planLesson(plan, state, { ...owner, chapterId, entry, position, row })
+    planLesson({ plan, state, target: { ...owner, chapterId, entry, position, row } })
   }
 
   if (!inPlace) {
@@ -367,27 +420,43 @@ const planChapterLessons = (
   }
 }
 
-const planLessons = (plan: Plan, state: State, { chapters, ...owner }: CourseTarget & { chapters: ChapterTarget[] }): void => {
-  const rows = rowsOf(state.lessonsByCourse, owner.courseId)
+const planLessons = ({
+  plan,
+  state,
+  target: { chapters, ...owner },
+}: {
+  readonly plan: Plan
+  readonly state: State
+  readonly target: CourseTarget & { chapters: ChapterTarget[] }
+}): void => {
+  const rows = rowsOf({ groups: state.lessonsByCourse, key: owner.courseId })
   const bySlug = new Map(rows.map((row) => [row.slug, row]))
   const slugs = new Set(chapters.flatMap(({ lessons }) => lessons.map(({ slug }) => slug)))
   const leftovers = rows.filter(({ slug }) => !slugs.has(slug))
 
   for (const row of leftovers) {
-    if (planMissing(plan, "lessons", () => db.delete(lesson).where(eq(lesson.id, row.id)))) {
-      dropLessonFiles(plan, state, row.id)
+    if (planMissing({ entity: "lessons", plan, statement: () => db.delete(lesson).where(eq(lesson.id, row.id)) })) {
+      dropLessonFiles({ lessonId: row.id, plan, state })
     }
   }
 
   for (const { id, lessons } of chapters) {
     const placed = lessons.map((entry) => ({ entry, row: bySlug.get(entry.slug) }))
     const kept = plan.removeMissing ? [] : leftovers.filter(({ chapterId }) => chapterId === id)
-    planChapterLessons(plan, state, { ...owner, chapterId: id, kept, placed })
+    planChapterLessons({ plan, state, target: { ...owner, chapterId: id, kept, placed } })
   }
 }
 
-const planChapters = (plan: Plan, state: State, { chapters, ...owner }: CourseTarget & { chapters: DocumentCourse["chapters"] }): void => {
-  const rows = rowsOf(state.chaptersByCourse, owner.courseId)
+const planChapters = ({
+  plan,
+  state,
+  target: { chapters, ...owner },
+}: {
+  readonly plan: Plan
+  readonly state: State
+  readonly target: CourseTarget & { chapters: DocumentCourse["chapters"] }
+}): void => {
+  const rows = rowsOf({ groups: state.chaptersByCourse, key: owner.courseId })
   const firstPosition = nextPosition(rows) - rows.length
 
   const targets = chapters.map(({ lessons, ...fields }, index): ChapterTarget => {
@@ -395,29 +464,41 @@ const planChapters = (plan: Plan, state: State, { chapters, ...owner }: CourseTa
     if (row === undefined) {
       const id = v7()
       plan.writes.push(db.insert(chapter).values({ ...fields, courseId: owner.courseId, id, position: firstPosition + index }))
-      count(plan, "chapters", "create")
+      count({ entity: "chapters", outcome: "create", plan })
 
       return { id, lessons }
     }
 
-    planUpdate(plan, "chapters", {
-      statement: () => db.update(chapter).set(fields).where(eq(chapter.id, row.id)),
-      unchanged: matches(row, fields),
+    planUpdate({
+      entity: "chapters",
+      plan,
+      update: {
+        statement: () => db.update(chapter).set(fields).where(eq(chapter.id, row.id)),
+        unchanged: matches({ current: row, desired: fields }),
+      },
     })
 
     return { id: row.id, lessons }
   })
 
-  planLessons(plan, state, { ...owner, chapters: targets })
+  planLessons({ plan, state, target: { ...owner, chapters: targets } })
 
   for (const row of rows.slice(chapters.length)) {
-    planMissing(plan, "chapters", () => db.delete(chapter).where(eq(chapter.id, row.id)))
+    planMissing({ entity: "chapters", plan, statement: () => db.delete(chapter).where(eq(chapter.id, row.id)) })
   }
 }
 
-const dropCourse = (plan: Plan, state: State, { cover, id: courseId }: Course["select"]): void => {
-  const lessons = rowsOf(state.lessonsByCourse, courseId)
-  plan.tallies.chapters.remove += rowsOf(state.chaptersByCourse, courseId).length
+const dropCourse = ({
+  course: { cover, id: courseId },
+  plan,
+  state,
+}: {
+  readonly course: Course["select"]
+  readonly plan: Plan
+  readonly state: State
+}): void => {
+  const lessons = rowsOf({ groups: state.lessonsByCourse, key: courseId })
+  plan.tallies.chapters.remove += rowsOf({ groups: state.chaptersByCourse, key: courseId }).length
   plan.tallies.lessons.remove += lessons.length
 
   if (cover !== null) {
@@ -425,11 +506,19 @@ const dropCourse = (plan: Plan, state: State, { cover, id: courseId }: Course["s
   }
 
   for (const row of lessons) {
-    dropLessonFiles(plan, state, row.id)
+    dropLessonFiles({ lessonId: row.id, plan, state })
   }
 }
 
-const planCourses = (plan: Plan, state: State, document: Course["document"]): void => {
+const planCourses = ({
+  document,
+  plan,
+  state,
+}: {
+  readonly document: Course["document"]
+  readonly plan: Plan
+  readonly state: State
+}): void => {
   const bySlug = new Map(state.courses.map((row) => [row.slug, row]))
   const firstPosition = nextPosition(state.courses)
 
@@ -438,21 +527,25 @@ const planCourses = (plan: Plan, state: State, document: Course["document"]): vo
     if (row === undefined) {
       const id = v7()
       plan.writes.push(db.insert(course).values({ ...fields, id, position: firstPosition + plan.tallies.courses.create }))
-      count(plan, "courses", "create")
-      planChapters(plan, state, { chapters, courseId: id, courseSlug: fields.slug })
+      count({ entity: "courses", outcome: "create", plan })
+      planChapters({ plan, state, target: { chapters, courseId: id, courseSlug: fields.slug } })
     } else {
-      planUpdate(plan, "courses", {
-        statement: () => db.update(course).set(fields).where(eq(course.id, row.id)),
-        unchanged: matches(row, fields),
+      planUpdate({
+        entity: "courses",
+        plan,
+        update: {
+          statement: () => db.update(course).set(fields).where(eq(course.id, row.id)),
+          unchanged: matches({ current: row, desired: fields }),
+        },
       })
-      planChapters(plan, state, { chapters, courseId: row.id, courseSlug: fields.slug })
+      planChapters({ plan, state, target: { chapters, courseId: row.id, courseSlug: fields.slug } })
     }
   }
 
   const slugs = new Set(document.courses.map(({ slug }) => slug))
   for (const row of state.courses.filter(({ slug }) => !slugs.has(slug))) {
-    if (planMissing(plan, "courses", () => db.delete(course).where(eq(course.id, row.id)))) {
-      dropCourse(plan, state, row)
+    if (planMissing({ entity: "courses", plan, statement: () => db.delete(course).where(eq(course.id, row.id)) })) {
+      dropCourse({ course: row, plan, state })
     }
   }
 }
@@ -469,7 +562,7 @@ export const planCourseImport = async ({ document, removeMissing }: { document: 
     writes: [],
   }
 
-  planCourses(plan, state, document)
+  planCourses({ document, plan, state })
 
   return plan
 }

@@ -25,7 +25,7 @@ const CONTENT_PAGES = [
 
 const TOKEN = "a".repeat(NEWSLETTER_TOKEN_LENGTH)
 
-const visit = async (page: Page, path: string): Promise<void> => {
+const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
   await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await new BasePage(page).waitForAppReady()
 }
@@ -46,7 +46,7 @@ const buttonShape = async (button: Locator) =>
 test("every content page sets its title in the same type at the same place", async ({ page }) => {
   const titles = new Map<string, Awaited<ReturnType<typeof typeAndPlace>>>()
   for (const path of CONTENT_PAGES) {
-    await visit(page, path)
+    await visit({ page, path })
     titles.set(path, await typeAndPlace(page.getByRole("heading", { level: 1 })))
   }
 
@@ -57,13 +57,13 @@ test("every content page sets its title in the same type at the same place", asy
 })
 
 test("the primary call to action has one size on the landing page, the not-found page and the newsletter pages", async ({ page }) => {
-  await visit(page, ROUTES.HOME)
+  await visit({ page, path: ROUTES.HOME })
   const landingButton = await buttonShape(page.getByRole("main").getByRole("link", { exact: true, name: landing.hero.ctaPrimary }).first())
 
-  await visit(page, "/this-page-does-not-exist")
+  await visit({ page, path: "/this-page-does-not-exist" })
   const notFoundButton = await buttonShape(page.getByRole("main").getByRole("link", { exact: true, name: common.backHome }))
 
-  await visit(page, `${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`)
+  await visit({ page, path: `${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}` })
   const newsletterButton = await buttonShape(page.getByRole("button", { exact: true, name: confirm.prompt.action }))
 
   expect(notFoundButton).toStrictEqual(landingButton)
@@ -71,7 +71,7 @@ test("the primary call to action has one size on the landing page, the not-found
 })
 
 test("the spent newsletter link offers the same way home as the not-found page", async ({ page }) => {
-  await visit(page, ROUTES.NEWSLETTER.CONFIRM)
+  await visit({ page, path: ROUTES.NEWSLETTER.CONFIRM })
 
   await expect(page.getByRole("heading", { exact: true, level: 1, name: confirm.expired.title })).toBeVisible()
   await expect(page.getByRole("main").getByRole("link", { exact: true, name: common.backHome })).toHaveAttribute("href", ROUTES.HOME)

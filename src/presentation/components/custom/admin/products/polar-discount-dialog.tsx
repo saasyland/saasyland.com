@@ -84,22 +84,36 @@ const AMOUNT_INPUT_FORMAT = { currency: DEFAULT_CURRENCY_CODE, style: "currency"
 
 const LAST_MOMENT_OF_DAY_MS = 1
 
-const endOfDay = (date: string, timeZone: string): string =>
+const endOfDay = ({ date, timeZone }: { readonly date: string; readonly timeZone: string }): string =>
   new Date(parseDate(date).add({ days: 1 }).toDate(timeZone).getTime() - LAST_MOMENT_OF_DAY_MS).toISOString()
 
-const discountTerms = (value: DiscountForm, timeZone: string): PolarDiscounts["createDiscount"] => ({
+const discountTerms = ({
+  timeZone,
+  value,
+}: {
+  readonly timeZone: string
+  readonly value: DiscountForm
+}): PolarDiscounts["createDiscount"] => ({
   amount: value.amount,
   amountType: value.amountType,
   code: value.code,
   duration: value.duration,
-  ...(value.endsOn !== "" && { endsAt: endOfDay(value.endsOn, timeZone) }),
+  ...(value.endsOn !== "" && { endsAt: endOfDay({ date: value.endsOn, timeZone }) }),
   ...(value.maxRedemptions !== "" && { maxRedemptions: Number(value.maxRedemptions) }),
   ...(value.duration === POLAR_DISCOUNT_DURATION.REPEATING && value.months !== "" && { months: Number(value.months) }),
   name: value.name,
 })
 
-const discountErrors = (value: DiscountForm, timeZone: string, takenCodes: ReadonlySet<string>): Record<string, string> => {
-  const issues = polarDiscountZodSchemas.createDiscount.safeParse(discountTerms(value, timeZone)).error?.issues ?? []
+const discountErrors = ({
+  takenCodes,
+  timeZone,
+  value,
+}: {
+  readonly takenCodes: ReadonlySet<string>
+  readonly timeZone: string
+  readonly value: DiscountForm
+}): Record<string, string> => {
+  const issues = polarDiscountZodSchemas.createDiscount.safeParse(discountTerms({ timeZone, value })).error?.issues ?? []
   const errors = Object.fromEntries(issues.map(({ message, path: [field] }) => [String(field), message]))
 
   if (errors["code"] === undefined && takenCodes.has(value.code.trim().toLowerCase())) {
@@ -277,10 +291,10 @@ const DiscountFormFields = ({
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      create.mutate(discountTerms(value, timeZone))
+      create.mutate(discountTerms({ timeZone, value }))
     },
 
-    validators: { onChange: ({ value }) => ({ fields: discountErrors(value, timeZone, takenCodes) }) },
+    validators: { onChange: ({ value }) => ({ fields: discountErrors({ takenCodes, timeZone, value }) }) },
   })
 
   return (
@@ -289,7 +303,7 @@ const DiscountFormFields = ({
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <DialogHeader>

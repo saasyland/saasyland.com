@@ -82,27 +82,27 @@ const featureFaqSchema = zod.object({ items: zod.record(zod.string(), zod.object
 
 const consultingCopySchema = zod.object({ consulting: zod.object({ period: zod.string() }) })
 
-const readCopy = (locale: SupportedLocale, namespace: string): unknown =>
+const readCopy = ({ locale, namespace }: { readonly locale: SupportedLocale; readonly namespace: string }): unknown =>
   JSON.parse(readFileSync(`messages/${locale}/${namespace}.json`, "utf8"))
 
 type Requester = { get: (path: string) => Promise<{ status: () => number; text: () => Promise<string> }> }
 
-const readSitemap = async (request: Requester, path: string = ROUTES.SITEMAPS.PAGES) => {
+const readSitemap = async ({ path = ROUTES.SITEMAPS.PAGES, request }: { readonly path?: string; readonly request: Requester }) => {
   const response = await request.get(path)
   expect(response.status()).toBe(HTTP_STATUS.OK)
   return Array.from((await response.text()).matchAll(LOCATION), (match) => match.groups?.["url"] ?? "")
 }
 
 const readSitemaps = async (request: Requester) => {
-  const sitemaps = await readSitemap(request, ROUTES.SITEMAPS.INDEX)
-  const lists = await Promise.all(sitemaps.map((url) => readSitemap(request, new URL(url).pathname)))
+  const sitemaps = await readSitemap({ request, path: ROUTES.SITEMAPS.INDEX })
+  const lists = await Promise.all(sitemaps.map((url) => readSitemap({ request, path: new URL(url).pathname })))
   return lists.flat()
 }
 
 test("the sitemap index names the pages' sitemap first, and the index and every sitemap it names answer as UTF-8 XML", async ({
   request,
 }) => {
-  const sitemaps = await readSitemap(request, ROUTES.SITEMAPS.INDEX)
+  const sitemaps = await readSitemap({ request, path: ROUTES.SITEMAPS.INDEX })
 
   expect(sitemaps[0]).toBe(`${APP_URL}${ROUTES.SITEMAPS.PAGES}`)
   for (const path of [ROUTES.SITEMAPS.INDEX, ...sitemaps.map((url) => new URL(url).pathname)]) {
@@ -114,9 +114,9 @@ test("the sitemap index names the pages' sitemap first, and the index and every 
 })
 
 test("the sitemap lists every prerendered page that allows indexing and nothing else", async ({ request }) => {
-  const listed = await readSitemap(request)
+  const listed = await readSitemap({ request })
   const pages = globSync("**/index.html", { cwd: CLIENT_DIR }).map((file) => readPageHead(readFileSync(join(CLIENT_DIR, file), "utf8")))
-  const expected = listedPages(pages, PRODUCTION_ROBOTS_TXT).map(({ canonical }) => canonical)
+  const expected = listedPages({ pages, robotsTxt: PRODUCTION_ROBOTS_TXT }).map(({ canonical }) => canonical)
   const unindexed = new Set(pages.filter(({ robots }) => !isIndexable(robots)).map(({ canonical }) => canonical))
 
   expect(listed.toSorted()).toStrictEqual(expected.toSorted())
@@ -127,13 +127,13 @@ test("the sitemap lists every prerendered page that allows indexing and nothing 
 const DATED_ENTRY = /<(?<kind>url|sitemap)>\s*<loc>(?<url>[^<]+)<\/loc>\s*(?:<lastmod>(?<lastmod>[^<]+)<\/lastmod>)?/gu
 const W3C_DATE = /^\d{4}-\d{2}-\d{2}$/u
 
-const readDates = async (request: Requester, path: string): Promise<Map<string, string | undefined>> =>
+const readDates = async ({ path, request }: { readonly path: string; readonly request: Requester }): Promise<Map<string, string | undefined>> =>
   new Map(
     Array.from((await (await request.get(path)).text()).matchAll(DATED_ENTRY), ({ groups }) => [groups?.["url"] ?? "", groups?.["lastmod"]]),
   )
 
 const builtCommitDay = (): string => {
-  const seconds = execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["show", "--no-patch", "--format=%ct", "HEAD"], { encoding: "utf8" }).trim()
+  const seconds = execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["show", "--no-patch", "--format=%ct", "HEAD"], { encoding: "utf8" }).trim()
 
   return new Date(Number(seconds) * MILLISECONDS_PER_SECOND).toISOString().slice(0, "YYYY-MM-DD".length)
 }
@@ -141,10 +141,10 @@ const builtCommitDay = (): string => {
 test("every page of the sitemap carries the day its content last changed, and the index dates each sitemap by the newest of its pages", async ({
   request,
 }) => {
-  const pages = await readDates(request, ROUTES.SITEMAPS.PAGES)
+  const pages = await readDates({ request, path: ROUTES.SITEMAPS.PAGES })
   const days = [...pages.values()].map((day) => day ?? "")
-  const courseDays = [...(await readDates(request, ROUTES.SITEMAPS.COURSES)).values()].map((day) => day ?? "")
-  const index = await readDates(request, ROUTES.SITEMAPS.INDEX)
+  const courseDays = [...(await readDates({ request, path: ROUTES.SITEMAPS.COURSES })).values()].map((day) => day ?? "")
+  const index = await readDates({ request, path: ROUTES.SITEMAPS.INDEX })
   const lastCommit = builtCommitDay()
 
   expect(pages.size).toBeGreaterThan(0)
@@ -223,7 +223,7 @@ test("every sitemap URL answers 200 on the built site without a redirect, and no
   request,
 }) => {
   const listed = await readSitemaps(request)
-  const prerendered = new Set(await readSitemap(request))
+  const prerendered = new Set(await readSitemap({ request }))
 
   for (let start = 0; start < listed.length; start += REQUESTS_AT_ONCE) {
     const batch = listed.slice(start, start + REQUESTS_AT_ONCE)
@@ -243,7 +243,7 @@ test("every sitemap URL answers 200 on the built site without a redirect, and no
 const META_CONTENT = (key: string): RegExp => new RegExp(`<meta[^>]*(?:property|name)="${key}"[^>]*>`, "gu")
 const CONTENT_ATTRIBUTE = /\bcontent="(?<content>[^"]*)"/u
 
-const metaContents = (html: string, key: string): string[] =>
+const metaContents = ({ html, key }: { readonly html: string; readonly key: string }): string[] =>
   Array.from(html.slice(0, html.indexOf("</head>")).matchAll(META_CONTENT(key)), ([tag]) => CONTENT_ATTRIBUTE.exec(tag)?.groups?.["content"] ?? "")
 
 test("every prerendered page names its social image, a large Twitter card and its locale with every other locale as an alternate", () => {
@@ -252,10 +252,10 @@ test("every prerendered page names its social image, a large Twitter card and it
     const { image, lang } = readPageHead(html)
     const others = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== lang).map((locale) => toOpenGraphLocale(locale))
     const found = {
-      alternates: metaContents(html, "og:locale:alternate").toSorted(),
-      card: metaContents(html, "twitter:card"),
-      locale: metaContents(html, "og:locale"),
-      twitterImage: metaContents(html, "twitter:image"),
+      alternates: metaContents({ html, key: "og:locale:alternate" }).toSorted(),
+      card: metaContents({ html, key: "twitter:card" }),
+      locale: metaContents({ html, key: "og:locale" }),
+      twitterImage: metaContents({ html, key: "twitter:image" }),
     }
     const expected = { alternates: others.toSorted(), card: [SOCIAL_IMAGE.TWITTER_CARD], locale: [toOpenGraphLocale(lang)], twitterImage: [image] }
 
@@ -411,12 +411,12 @@ for (const path of SHARED_PAGES) {
 
 for (const locale of I18N.SUPPORTED_LOCALES) {
   const home = localizePathname({ locale, pathname: ROUTES.HOME })
-  const pricing = pricingCopySchema.parse(readCopy(locale, "components.custom.pricing"))
-  const landing = landingCopySchema.parse(readCopy(locale, "pages.landing"))
+  const pricing = pricingCopySchema.parse(readCopy({ locale, namespace: "components.custom.pricing" }))
+  const landing = landingCopySchema.parse(readCopy({ locale, namespace: "pages.landing" }))
   const featureAnswers = globSync(`messages/${locale}/pages.landing.faq.*.json`).flatMap((file) =>
     Object.values(featureFaqSchema.parse(JSON.parse(readFileSync(file, "utf8"))).items).filter(({ answer }) => answer !== undefined),
   )
-  const { consulting } = consultingCopySchema.parse(readCopy(locale, "pages.landing.pricing.license"))
+  const { consulting } = consultingCopySchema.parse(readCopy({ locale, namespace: "pages.landing.pricing.license" }))
   const price = (amount: number): string => new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(amount)
   const offer = createTranslator({ locale, messages: { offer: pricing.regional.offer } }).markup("offer", {
     percent: () => new Intl.NumberFormat(locale, { style: "percent" }).format((REGIONAL_BAND?.basisPoints ?? 0) / PERCENT_BASIS_POINTS),
@@ -429,11 +429,11 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
       request,
     }) => {
       const response = await request.get(home, { headers: visitor.headers })
-      const text = await readerText(page, await response.text())
+      const text = await readerText({ page, html: await response.text() })
       expect(response.status()).toBe(HTTP_STATUS.OK)
       expect(text.includes(collapse(offer))).toBe(visitor.regional)
       for (const tier of LICENSE_TIERS) {
-        const amount = visitor.regional ? testRegionalPrice(LICENSE_TEST_PRICES[tier], TEST_REGIONAL_COUNTRY) : LICENSE_TEST_PRICES[tier]
+        const amount = visitor.regional ? testRegionalPrice({ price: LICENSE_TEST_PRICES[tier], country: TEST_REGIONAL_COUNTRY }) : LICENSE_TEST_PRICES[tier]
         expect(text).toContain(collapse(`${price(amount)} ${pricing.tiers[tier].period}`))
         expect(text.includes(collapse(`${pricing.tiers[tier].period} ${pricing.regional.label}`))).toBe(visitor.regional)
       }
@@ -442,7 +442,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   }
 
   test(`${home} carries every FAQ answer in its prerendered text, open or collapsed`, async ({ appPage, page, request }) => {
-    const text = await readerText(page, await (await request.get(home)).text())
+    const text = await readerText({ page, html: await (await request.get(home)).text() })
     await page.goto(home)
     await appPage.waitForAppReady()
     const answers = await page.locator(`#${MARKETING_SECTION_IDS.FAQ} [data-slot="accordion-content"]`).allTextContents()

@@ -12,13 +12,13 @@ const COUNTED_FACTS = ["admin", "components", "stars", "tests"] as const
 
 const COUNTED_NOTES = ["tests"] as const
 
-export const factsGrid = (page: Page, locale: VisualLocale): Locator =>
-  sectionWith(page, page.getByText(PROOF[locale].facts.stars.label, { exact: true }))
+export const factsGrid = ({ locale, page }: { readonly locale: VisualLocale; readonly page: Page }): Locator =>
+  sectionWith({ page, content: page.getByText(PROOF[locale].facts.stars.label, { exact: true }) })
 
-export const countedFacts = (page: Page, locale: VisualLocale): Locator[] => {
+export const countedFacts = ({ locale, page }: { readonly locale: VisualLocale; readonly page: Page }): Locator[] => {
   const labels = PROOF[locale].facts
   const factOf = (key: keyof typeof labels): Locator =>
-    factsGrid(page, locale).locator("dl > div").filter({ has: page.getByText(labels[key].label, { exact: true }) })
+    factsGrid({ page, locale }).locator("dl > div").filter({ has: page.getByText(labels[key].label, { exact: true }) })
 
   return [
     ...COUNTED_FACTS.map((key) => factOf(key).getByRole("definition").first()),

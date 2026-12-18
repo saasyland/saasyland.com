@@ -13,8 +13,8 @@ import { serveAuthorization } from "~/e2e/fixtures/oauth"
 
 const AUTHORIZE_URL = `${OAUTH_CLIENTS[AUTH_PROVIDER.GOOGLE].authorizeOrigin}${GOOGLE_AUTHORIZE_PATH}**`
 
-export const approveGoogle = async (page: Page, identity: GoogleIdentity): Promise<void> => {
-  await serveAuthorization(page, {
+export const approveGoogle = async ({ identity, page }: { readonly identity: GoogleIdentity; readonly page: Page }): Promise<void> => {
+  await serveAuthorization({
     approve: (authorize) => {
       const approval = new URL(GOOGLE_AUTHORIZE_TEST_PATH, authorize.searchParams.get("redirect_uri") ?? "")
       approval.search = authorize.search
@@ -22,6 +22,7 @@ export const approveGoogle = async (page: Page, identity: GoogleIdentity): Promi
       return approval
     },
     authorizeUrl: AUTHORIZE_URL,
+    page,
     provider: "Google",
   })
 }

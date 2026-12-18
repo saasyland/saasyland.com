@@ -23,7 +23,13 @@ export interface LocalPlatform {
   readonly env: Cloudflare.Env
 }
 
-export const localPlatform = async (mode: LocalMode, root = process.cwd()): Promise<LocalPlatform> => {
+export const localPlatform = async ({
+  mode,
+  root = process.cwd(),
+}: {
+  readonly mode: LocalMode
+  readonly root?: string
+}): Promise<LocalPlatform> => {
   const { compatibilityDate, env, name } = readWorker(mode)
   const miniflare = new Miniflare({
     resourcePersistencePath: join(root, STATE_DIRECTORIES[mode], LOCAL_STATE_VERSION),

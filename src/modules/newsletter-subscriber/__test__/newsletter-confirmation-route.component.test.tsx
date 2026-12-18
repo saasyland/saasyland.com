@@ -241,7 +241,7 @@ describe("newsletter unsubscribe route", () => {
   })
 })
 
-const pressTwiceWhilePending = async (path: string, action: string) => {
+const pressTwiceWhilePending = async ({ action, path }: { readonly action: string; readonly path: string }) => {
   await renderNewsletter(path)
   const button = await screen.findByRole("button", { name: action })
   await userEvent.click(button)
@@ -254,7 +254,10 @@ describe("newsletter actions in flight", () => {
   it("announces progress and ignores further presses until the confirmation answers", async () => {
     confirmMock.mockReturnValue(Promise.withResolvers<never>().promise)
 
-    const button = await pressTwiceWhilePending(`${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`, confirmMessages.prompt.action)
+    const button = await pressTwiceWhilePending({
+      action: confirmMessages.prompt.action,
+      path: `${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`,
+    })
 
     expect(button).toHaveAttribute("aria-disabled", "true")
     expect(within(button).getByRole("status", { name: spinnerMessages.loading })).toBeInTheDocument()
@@ -264,7 +267,10 @@ describe("newsletter actions in flight", () => {
   it("announces progress and ignores further presses until the unsubscribe answers", async () => {
     unsubscribeMock.mockReturnValue(Promise.withResolvers<never>().promise)
 
-    const button = await pressTwiceWhilePending(`${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}`, unsubscribeMessages.prompt.action)
+    const button = await pressTwiceWhilePending({
+      action: unsubscribeMessages.prompt.action,
+      path: `${ROUTES.NEWSLETTER.UNSUBSCRIBE}?token=${TOKEN}`,
+    })
 
     expect(button).toHaveAttribute("aria-disabled", "true")
     expect(within(button).getByRole("status", { name: spinnerMessages.loading })).toBeInTheDocument()

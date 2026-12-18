@@ -18,7 +18,7 @@ export interface RichTextParagraph {
   readonly segments: readonly RichTextSegment[]
 }
 
-export const locateParts = (source: string, parts: readonly string[]): TextPart[] => {
+export const locateParts = ({ parts, source }: { readonly parts: readonly string[]; readonly source: string }): TextPart[] => {
   const located: TextPart[] = []
   let cursor = 0
   for (const text of parts) {
@@ -31,16 +31,16 @@ export const locateParts = (source: string, parts: readonly string[]): TextPart[
 }
 
 export const textParagraphs = (text: string): TextPart[] =>
-  locateParts(
-    text,
-    text
+  locateParts({
+    parts: text
       .split(PARAGRAPH_BREAK)
       .map((paragraph) => paragraph.trim())
       .filter((paragraph) => paragraph.length > 0),
-  )
+    source: text,
+  })
 
 const segmentsOf = (paragraph: string): RichTextSegment[] =>
-  locateParts(paragraph, paragraph.split(CODE_SPAN))
+  locateParts({ parts: paragraph.split(CODE_SPAN), source: paragraph })
     .map((part, index) => ({ code: index % EVEN === 1, offset: part.offset, text: part.text }))
     .filter(({ text }) => text.length > 0)
 

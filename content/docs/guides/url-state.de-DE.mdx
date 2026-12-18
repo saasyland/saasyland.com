@@ -14,7 +14,7 @@ Suchparameter halten Zustand, der ein Neuladen oder einen geteilten Link überst
 ```tsx
 export const settingsSearchSchema = zod.object({
   error: searchText(),
-  tab: searchChoice(SETTINGS_TABS, SETTINGS_TAB.PROFILE),
+  tab: searchChoice({ choices: SETTINGS_TABS, fallback: SETTINGS_TAB.PROFILE }),
 })
 ```
 

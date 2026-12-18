@@ -41,7 +41,7 @@ const renderCard = (rows: Withdrawal["userRow"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(userWithdrawalsQuery({ userId: USER_ID }).queryKey, { rows })
 
-  return renderAdmin(<UserWithdrawals userId={USER_ID} />, { queryClient })
+  return renderAdmin({ queryClient, ui: <UserWithdrawals userId={USER_ID} /> })
 }
 
 const card = async (): Promise<HTMLElement> => {

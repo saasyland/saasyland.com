@@ -40,11 +40,14 @@ describe("create-user", () => {
     createUserMock.mockResolvedValue(mutationResult)
 
     await expect(
-      executeMutation(createUserMutation, {
-        email: "new@example.com",
-        name: "New User",
-        password: "Password1234!",
-        role: ROLE_CODES.CUSTOMER,
+      executeMutation({
+        options: createUserMutation,
+        variables: {
+          email: "new@example.com",
+          name: "New User",
+          password: "Password1234!",
+          role: ROLE_CODES.CUSTOMER,
+        },
       }),
     ).resolves.toMatchObject(mutationResult)
 
@@ -66,11 +69,14 @@ describe("create-user", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_USER_ID }))
 
     await expect(
-      executeMutation(createUserMutation, {
-        email: "new@example.com",
-        name: "New User",
-        password: "Password1234!",
-        role: ROLE_CODES.CUSTOMER,
+      executeMutation({
+        options: createUserMutation,
+        variables: {
+          email: "new@example.com",
+          name: "New User",
+          password: "Password1234!",
+          role: ROLE_CODES.CUSTOMER,
+        },
       }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

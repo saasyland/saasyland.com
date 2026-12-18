@@ -31,15 +31,17 @@ const TIER_RETURN_PATH = `${ROUTES.APP.INDEX}?${new URLSearchParams({ tier: LICE
 const TIER_SIGN_UP = `${ROUTES.AUTH.SIGN_UP}?${new URLSearchParams({ redirect: TIER_RETURN_PATH }).toString()}`
 
 const renderAuthPending = (path: string) =>
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <AuthPending />
-    </IntlProvider>,
-    { router: createTestRouter(path, routeTree) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path, routeTree }),
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <AuthPending />
+      </IntlProvider>
+    ),
+  })
 
-const pageMarkupAt = (path: string, Page: () => JSX.Element): string => {
-  const { container, unmount } = renderWithRouter(<Page />, { router: createTestRouter(path, routeTree) })
+const pageMarkupAt = ({ Page, path }: { readonly Page: () => JSX.Element; readonly path: string }): string => {
+  const { container, unmount } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <Page /> })
   const markup = container.innerHTML
   unmount()
 
@@ -66,7 +68,7 @@ describe("path-aware skeletons", () => {
     { Page: VerifyEmailPending, path: "/auth/verify-email" },
     { Page: AcceptInvitationPending, path: `/pl-PL${ROUTES.AUTH.INVITE}?token=invitation-token` },
   ])("renders the skeleton of the page at $path", ({ Page, path }) => {
-    const page = pageMarkupAt(path, Page)
+    const page = pageMarkupAt({ Page, path })
     const { container } = renderAuthPending(path)
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)

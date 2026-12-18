@@ -24,6 +24,6 @@ test("a buyer whose visit through an affiliate link left Affonso's referral cook
   await page.getByRole("button", { exact: true, name: "Get Core" }).click()
   await expect(checkoutOverlay(page)).toBeAttached()
 
-  const [checkout] = await startedCheckouts(request, userId)
+  const [checkout] = await startedCheckouts({ request, customer: userId })
   expect(checkout?.metadata).toMatchObject({ [AFFONSO.METADATA_KEY]: REFERRAL_ID })
 })

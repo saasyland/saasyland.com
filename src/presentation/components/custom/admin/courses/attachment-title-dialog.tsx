@@ -58,7 +58,7 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
     validators: { onChange: titleSchema },
   })
 
-  const languages = useFormLocale(form, ({ title }) => ({ texts: { title } }))
+  const languages = useFormLocale({ form, localized: ({ title }) => ({ texts: { title } }) })
 
   return (
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="sm:max-w-lg">
@@ -67,7 +67,7 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
         method="post"
         noValidate
         onSubmit={(event) => {
-          void submitForm(event, form, languages.showFirstInvalid)
+          void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
         }}
       >
         <DialogHeader>

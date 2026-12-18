@@ -105,7 +105,8 @@ const subscribeToStorage = (onChange: () => void): (() => void) => {
   }
 }
 
-const storedRecent = (): string => withWebStorage(WEB_STORAGE.LOCAL, (area) => area.getItem(RECENT_STORAGE_KEY) ?? NO_RECENT, NO_RECENT)
+const storedRecent = (): string =>
+  withWebStorage({ read: (area) => area.getItem(RECENT_STORAGE_KEY) ?? NO_RECENT, storage: WEB_STORAGE.LOCAL, unavailable: NO_RECENT })
 
 const recentFrom = (stored: string): readonly AdminPaletteItem[] =>
   decodeJson(stored)
@@ -119,15 +120,16 @@ const rememberRecent = ({ detail, group, title, to }: AdminPaletteItem): boolean
     .filter((item) => item.to !== to)
     .map((item) => ({ detail: item.detail, group: item.group, title: item.title, to: item.to }))
 
-  return withWebStorage(
-    WEB_STORAGE.LOCAL,
-    (area) => {
+  return withWebStorage({
+    read: (area) => {
       area.setItem(RECENT_STORAGE_KEY, JSON.stringify([{ detail, group, title, to }, ...kept].slice(0, RECENT_LIMIT)))
 
       return true
     },
-    false,
-  )
+
+    storage: WEB_STORAGE.LOCAL,
+    unavailable: false,
+  })
 }
 
 const useDebounced = (value: string): string => {
@@ -175,7 +177,7 @@ const useRecordGroups = (query: string): { readonly groups: readonly PaletteGrou
   }
 }
 
-const usePaletteGroups = (query: string, recent: readonly AdminPaletteItem[]) => {
+const usePaletteGroups = ({ query, recent }: { readonly query: string; readonly recent: readonly AdminPaletteItem[] }) => {
   const t = useTranslations()
 
   const canOpen = useCanOpen()
@@ -238,7 +240,7 @@ const AdminPaletteContent = ({ onClose }: { readonly onClose: () => void }): JSX
   const recent = useMemo(() => recentFrom(stored), [stored])
 
   const { open, preload } = usePaletteNavigation(onClose)
-  const { groups, isSearching } = usePaletteGroups(query, recent)
+  const { groups, isSearching } = usePaletteGroups({ query, recent })
 
   return (
     <>

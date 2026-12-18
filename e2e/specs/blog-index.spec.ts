@@ -72,12 +72,12 @@ const centreOf = async (locator: Locator): Promise<{ x: number; y: number }> => 
   return { x: box.x + box.width / 2, y: box.y + box.height / 2 }
 }
 
-const scrollToFraction = (page: Page, fraction: number): Promise<void> =>
+const scrollToFraction = ({ fraction, page }: { readonly fraction: number; readonly page: Page }): Promise<void> =>
   page.evaluate((share) => {
     window.scrollTo({ behavior: "instant", top: document.documentElement.scrollHeight * share })
   }, fraction)
 
-const openBlog = async (page: Page, path: string = ROUTES.BLOG.INDEX): Promise<void> => {
+const openBlog = async ({ page, path = ROUTES.BLOG.INDEX }: { readonly page: Page; readonly path?: string }): Promise<void> => {
   await page.goto(path)
   await new BasePage(page).waitForHydration(finder(page))
 }
@@ -94,7 +94,7 @@ test("leads the blog with the featured posts, then the latest and the recently u
 })
 
 test("searches every post as the reader types and keeps the search in the address", async ({ page }) => {
-  await openBlog(page)
+  await openBlog({ page })
   const [title = ""] = await archiveTitles(page)
 
   await page.getByRole("searchbox", { name: archive.search }).fill(title)
@@ -129,7 +129,7 @@ test("a search typed before the blog has loaded filters the posts once it has", 
 })
 
 test("filters the posts by topic", async ({ page }) => {
-  await openBlog(page)
+  await openBlog({ page })
   const topic = page.getByRole("radiogroup", { name: archive.topics }).getByRole("radio").nth(1)
   const label = (await topic.textContent())?.replace(/\d+$/u, "") ?? ""
 
@@ -145,7 +145,7 @@ test("filters the posts by topic", async ({ page }) => {
 })
 
 test("sorts the posts by their latest update and shows that date", async ({ page }) => {
-  await openBlog(page)
+  await openBlog({ page })
 
   await page.getByRole("radiogroup", { name: archive.sort }).getByRole("radio", { name: archive.sorts.updated }).click()
 
@@ -155,7 +155,7 @@ test("sorts the posts by their latest update and shows that date", async ({ page
 
 test("loads the next posts in place without moving the page", async ({ page }) => {
   await page.setViewportSize(WIDE)
-  await openBlog(page)
+  await openBlog({ page })
   const more = page.getByRole("link", { name: archive.loadMore })
   await expect(more).toHaveAttribute("href", SECOND_PAGE)
   await more.scrollIntoViewIfNeeded()
@@ -212,7 +212,7 @@ test("hydrates a filtered address onto the prerendered blog without a browser er
   })
   page.on("pageerror", (error) => errors.push(error.message))
 
-  await openBlog(page, `${ROUTES.BLOG.INDEX}?sort=${BLOG_SORT.READING_TIME}&page=${String(SECOND_PAGE_NUMBER)}`)
+  await openBlog({ page, path: `${ROUTES.BLOG.INDEX}?sort=${BLOG_SORT.READING_TIME}&page=${String(SECOND_PAGE_NUMBER)}` })
 
   await expect.poll(() => archiveTitles(page)).toHaveLength(postsThrough(SECOND_PAGE_NUMBER))
   await expect(page.getByRole("radio", { name: archive.sorts["reading-time"] })).toBeChecked()
@@ -221,7 +221,7 @@ test("hydrates a filtered address onto the prerendered blog without a browser er
 
 test("keeps the finder beside the posts from the featured posts through the archive", async ({ page }) => {
   await page.setViewportSize(WIDE)
-  await openBlog(page)
+  await openBlog({ page })
   const search = finder(page).getByRole("searchbox", { name: archive.search })
 
   await expect(finder(page).getByRole("navigation", { name: pagesBlog.post.rail }).getByRole("link")).toHaveCount(POSTS)
@@ -246,7 +246,7 @@ test("keeps the finder beside the posts from the featured posts through the arch
 
 test("keeps the search, the sort and the topics in place while the page and the finder's index scroll, and scrolls only the index", async ({ page }) => {
   await page.setViewportSize(WIDE)
-  await openBlog(page)
+  await openBlog({ page })
   await archiveHeading(page).scrollIntoViewIfNeeded()
   const controls = finderControls(page)
   const list = finderIndex(page).getByRole("list")
@@ -283,7 +283,7 @@ for (const height of WINDOW_HEIGHTS) {
     page,
   }) => {
     await page.setViewportSize({ height, width: WIDE.width })
-    await openBlog(page)
+    await openBlog({ page })
     await archiveHeading(page).scrollIntoViewIfNeeded()
 
     expect(await heightOf(finderIndex(page))).toBeGreaterThanOrEqual(INDEX_MIN_HEIGHT)
@@ -301,7 +301,7 @@ for (const height of WINDOW_HEIGHTS) {
 
 test("opens every topic from the finder in a popover and keeps the finder's controls the same height", async ({ page }) => {
   await page.setViewportSize(WIDE)
-  await openBlog(page)
+  await openBlog({ page })
   const panel = finder(page)
   const topics = panel.getByRole("radiogroup", { name: archive.topics })
   await expect(topics.getByRole("radio")).toHaveCount(BLOG_FINDER_TOPICS + 1)
@@ -324,7 +324,7 @@ test("opens every topic from the finder in a popover and keeps the finder's cont
 
 test("brings the reader from the featured posts to the posts a finder filter matches, and clears every filter in one press", async ({ page }) => {
   await page.setViewportSize(WIDE)
-  await openBlog(page)
+  await openBlog({ page })
   const panel = finder(page)
   const topic = panel.getByRole("radiogroup", { name: archive.topics }).getByRole("radio").nth(1)
   const label = (await topic.textContent())?.replace(/\d+$/u, "") ?? ""
@@ -368,10 +368,10 @@ test("searches every post from an archive page and opens the blog at the matchin
 
 test("keeps the search under the header on a phone and filters the posts from a sheet that shows and clears the active filters", async ({ page }) => {
   await page.setViewportSize(PHONE)
-  await openBlog(page)
+  await openBlog({ page })
   const bar = finder(page)
 
-  await scrollToFraction(page, 0.5)
+  await scrollToFraction({ page, fraction: 0.5 })
 
   await expect(bar.getByRole("searchbox", { name: archive.search })).toBeInViewport()
   await expect.poll(async () => Math.round((await bar.boundingBox())?.y ?? 0)).toBe(HEADER_HEIGHT)

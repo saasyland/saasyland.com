@@ -243,13 +243,13 @@ for (const file of clientScripts) {
   }
 }
 
-const importsOf = (file: string, kind: string): string[] =>
+const importsOf = ({ file, kind }: { readonly file: string; readonly kind: string }): string[] =>
   scanner
     .scan(readFileSync(file, "utf8"))
     .imports.filter((imported) => imported.kind === kind && imported.path.startsWith("."))
     .map(({ path: specifier }) => resolve(dirname(file), specifier))
 
-const staticImportsOf = (file: string): string[] => importsOf(file, "import-statement")
+const staticImportsOf = (file: string): string[] => importsOf({ file, kind: "import-statement" })
 
 const staticClosureOf = (entry: string): string[] => {
   const closure = [entry]
@@ -291,7 +291,7 @@ if (checkoutEmbed === resolve(CLIENT_DIR, clientEntry) || clientAssets.some((fil
   )
 }
 
-if (!clientAssets.some((file) => importsOf(file, "dynamic-import").includes(checkoutEmbed))) {
+if (!clientAssets.some((file) => importsOf({ file, kind: "dynamic-import" }).includes(checkoutEmbed))) {
   throw new Error(`No client asset imports Polar's checkout embed in ${relative(process.cwd(), checkoutEmbed)} when a checkout starts`)
 }
 
@@ -396,14 +396,26 @@ const searchIndexes = readdirSync(ASSETS_DIR).flatMap((name) => {
   return groups === undefined ? [] : [{ locale: searchIndexSchema.parse(groups).locale, name }]
 })
 
-const searchedPage = ({ directory, route }: ContentRoute, file: string): string => {
+const searchedPage = ({
+  contentRoute: { directory, route },
+  file,
+}: {
+  readonly contentRoute: ContentRoute
+  readonly file: string
+}): string => {
   const { slug } = contentPageSchema.parse(CONTENT_PAGE.exec(file)?.groups)
   const { title } = titleSchema.parse(frontmatterOf(join(directory, file)))
 
   return `${[route, slug].filter(Boolean).join("/")} ${title}`
 }
 
-const verifySearchIndex = async (searched: ContentRoute, locale: SupportedLocale): Promise<void> => {
+const verifySearchIndex = async ({
+  locale,
+  searched,
+}: {
+  readonly locale: SupportedLocale
+  readonly searched: ContentRoute
+}): Promise<void> => {
   const indexes = searchIndexes.filter((index) => index.locale === locale)
   const [index] = indexes
 
@@ -414,7 +426,7 @@ const verifySearchIndex = async (searched: ContentRoute, locale: SupportedLocale
   const from = pathToFileURL(resolve(ASSETS_DIR, index.name)).href
   const results = await staticClient({ from, search: ALL_RESULTS }).search("")
   const indexed = results.filter(({ type }) => type === PAGE_RESULT).map(({ content, url }) => `${url} ${content}`)
-  const pages = globSync(`**/*.${locale}.mdx`, { cwd: searched.directory }).map((file) => searchedPage(searched, file))
+  const pages = globSync(`**/*.${locale}.mdx`, { cwd: searched.directory }).map((file) => searchedPage({ contentRoute: searched, file }))
 
   if (indexed.toSorted(codeUnitOrder).join("\n") !== pages.toSorted(codeUnitOrder).join("\n")) {
     throw new Error(
@@ -425,7 +437,7 @@ const verifySearchIndex = async (searched: ContentRoute, locale: SupportedLocale
 
 await Promise.all(
   CONTENT_ROUTES.filter(({ searched }) => searched).flatMap((route) =>
-    I18N.SUPPORTED_LOCALES.map((locale) => verifySearchIndex(route, locale)),
+    I18N.SUPPORTED_LOCALES.map((locale) => verifySearchIndex({ locale, searched: route })),
   ),
 )
 

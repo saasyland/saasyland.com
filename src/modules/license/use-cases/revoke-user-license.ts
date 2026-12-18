@@ -16,7 +16,10 @@ import { sendLicenseRevocationEmail } from "~/src/modules/license/use-cases/send
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const revokeUserLicense = createServerFn({ method: "POST" })
-  .middleware([withRateLimit(LICENSE_STAFF_RATE_LIMIT_KIND.REVOKE, RATE_LIMITS.SENSITIVE), authorized({ license: ["revoke"] })])
+  .middleware([
+    withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: LICENSE_STAFF_RATE_LIMIT_KIND.REVOKE }),
+    authorized({ license: ["revoke"] }),
+  ])
   .validator((input: License["revokeUserLicense"]) => licenseZodSchemas.revokeUserLicense.parse(input))
   .handler(async ({ context: { auth }, data: { userId } }) => {
     const { license: current, recipient } = await getActiveLicenseHolder(userId)

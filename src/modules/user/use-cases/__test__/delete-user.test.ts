@@ -35,6 +35,8 @@ describe("delete-user", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID }))
     removeUserMock.mockResolvedValue({ success: true })
 
-    await expect(executeMutation(deleteUserMutation, { userId: TARGET_USER_ID })).resolves.toMatchObject({ success: true })
+    await expect(executeMutation({ options: deleteUserMutation, variables: { userId: TARGET_USER_ID } })).resolves.toMatchObject({
+      success: true,
+    })
   })
 })

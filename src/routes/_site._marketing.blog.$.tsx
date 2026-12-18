@@ -38,7 +38,7 @@ const toPostData = ({ locale, post, posts }: { locale: SupportedLocale; post: Bl
   const { author, description, image, imageAlt, metaDescription, metaTitle, path, toc, updated } = post
 
   return {
-    ...toBlogPostSummary(post, locale),
+    ...toBlogPostSummary({ locale, post }),
     author,
     description,
     image,
@@ -158,7 +158,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
       author: pageAuthor(post.author),
       locale,
       post: toPostData({ locale, post, posts }),
-      posts: posts.map((other) => toBlogPostLink(other, locale)),
+      posts: posts.map((other) => toBlogPostLink({ post: other, locale })),
       section: blog.title,
     }
   },

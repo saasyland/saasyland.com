@@ -1,6 +1,8 @@
 const BEFORE = -1
 
-export const codeUnitOrder = (left: string, right: string): number => {
+type Comparator<Value> = (left: Value, right: Value) => number
+
+export const codeUnitOrder: Comparator<string> = (left, right) => {
   if (left < right) {
     return BEFORE
   }

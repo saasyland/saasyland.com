@@ -25,7 +25,13 @@ const isKeyed = (current: License["select"] | undefined): current is KeyedLicens
 const forgetRevokedOrder = (polarOrderId: string) =>
   db.delete(revokedLicenseOrder).where(eq(revokedLicenseOrder.polarOrderId, polarOrderId))
 
-const restorePurchase = async (current: KeyedLicense, { polarOrderId, userId }: RestoreLicenseInput): Promise<void> => {
+const restorePurchase = async ({
+  current,
+  restoreLicenseInput: { polarOrderId, userId },
+}: {
+  readonly current: KeyedLicense
+  readonly restoreLicenseInput: RestoreLicenseInput
+}): Promise<void> => {
   const revokedByThisOrder = and(
     eq(license.userId, userId),
     eq(license.polarOrderId, polarOrderId),
@@ -39,7 +45,13 @@ const restorePurchase = async (current: KeyedLicense, { polarOrderId, userId }: 
   await db.batch([forgetRevokedOrder(polarOrderId), db.update(license).set({ status: LICENSE_STATUS.ACTIVE }).where(revokedByThisOrder)])
 }
 
-const restoreUpgrade = async (current: KeyedLicense, { polarOrderId, userId }: RestoreLicenseInput): Promise<void> => {
+const restoreUpgrade = async ({
+  current,
+  restoreLicenseInput: { polarOrderId, userId },
+}: {
+  readonly current: KeyedLicense
+  readonly restoreLicenseInput: RestoreLicenseInput
+}): Promise<void> => {
   const order = await polar.orders.get(polarOrderId)
   const upgrade = orderUpgradeSchema.safeParse(order)
 
@@ -59,10 +71,10 @@ export const restoreLicense = async (input: RestoreLicenseInput): Promise<void> 
   }
 
   if (current.polarOrderId === input.polarOrderId) {
-    await restorePurchase(current, input)
+    await restorePurchase({ current, restoreLicenseInput: input })
 
     return
   }
 
-  await restoreUpgrade(current, input)
+  await restoreUpgrade({ current, restoreLicenseInput: input })
 }

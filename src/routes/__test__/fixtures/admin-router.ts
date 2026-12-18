@@ -19,7 +19,13 @@ interface PrefetchedQuery {
 
 export const EMPTY_PAGE = { rows: [], total: 0 } as const
 
-export const loadAsAdmin = async (path: string, session = createAuthSessionFixture({ role: ROLE_CODES.ADMIN })): Promise<AdminRouter> => {
+export const loadAsAdmin = async ({
+  path,
+  session = createAuthSessionFixture({ role: ROLE_CODES.ADMIN }),
+}: {
+  readonly path: string
+  readonly session?: ReturnType<typeof createAuthSessionFixture>
+}): Promise<AdminRouter> => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   vi.spyOn(getCurrentSessionQuery, "queryFn")
   const router = getRouter()
@@ -37,7 +43,15 @@ export const expectLocalizedAdminPage = (router: AdminRouter): void => {
   expect(router.state.matches.at(-1)?.loaderData).toHaveProperty("metadata.title")
 }
 
-export const expectPrefetched = (router: AdminRouter, query: PrefetchedQuery, data: unknown): void => {
+export const expectPrefetched = ({
+  data,
+  query,
+  router,
+}: {
+  readonly data: unknown
+  readonly query: PrefetchedQuery
+  readonly router: AdminRouter
+}): void => {
   expect(query.queryFn).toHaveBeenCalledOnce()
   expect(router.options.context.queryClient.getQueryData(query.queryKey)).toEqual(data)
 }

@@ -51,12 +51,12 @@ const resourceOf = ({ binding, mode }: { binding: string; mode: string }): strin
   return resource
 }
 
-export const bucketName = (mode: string, binding: string): string => resourceOf({ binding, mode })
+export const bucketName = ({ binding, mode }: { readonly binding: string; readonly mode: string }): string => resourceOf({ binding, mode })
 
 export const databaseId = (mode: string): string => resourceOf({ binding: DATABASE_BINDING, mode })
 
 export const bucketNames = (binding: string): (readonly [mode: string, bucket: string])[] =>
-  Object.values(ENVIRONMENT).map((mode) => [mode, bucketName(mode, binding)] as const)
+  Object.values(ENVIRONMENT).map((mode) => [mode, bucketName({ binding, mode })] as const)
 
 const LOCAL_STATE_ARGUMENTS: Readonly<Record<string, readonly string[]>> = {
   [ENVIRONMENT.DEVELOPMENT]: [LOCAL_FLAG],

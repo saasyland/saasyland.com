@@ -12,27 +12,36 @@ type NumberRange = zod.infer<typeof numberRangeField>
 
 const NO_RANGE = {}
 
-const MINOR_UNITS_PER_MAJOR = JSON.stringify(Object.fromEntries(CURRENCY_CODES.map((code) => [code, toMinorUnits(1, code)])))
+const MINOR_UNITS_PER_MAJOR = JSON.stringify(
+  Object.fromEntries(CURRENCY_CODES.map((code) => [code, toMinorUnits({ amount: 1, currency: code })])),
+)
 
-export const containsText = (column: SQLWrapper, text: string): SQL => sql`instr(lower(${column}), ${text.toLowerCase()}) > 0`
+export const containsText = ({ column, text }: { readonly column: SQLWrapper; readonly text: string }): SQL =>
+  sql`instr(lower(${column}), ${text.toLowerCase()}) > 0`
 
-export const anyTranslationContains = (column: SQLWrapper, text: string): SQL =>
+export const anyTranslationContains = ({ column, text }: { readonly column: SQLWrapper; readonly text: string }): SQL =>
   sql`exists (select 1 from json_each(${column}) where instr(lower(json_each.value), ${text.toLowerCase()}) > 0)`
 
-export const anyContains = (columns: readonly SQLWrapper[], text = ""): SQL[] => {
+export const anyContains = ({
+  columns,
+  text = "",
+}: {
+  readonly columns: readonly SQLWrapper[]
+  readonly text: string | undefined
+}): SQL[] => {
   if (text.length === 0) {
     return []
   }
 
   return [
     sql`(${sql.join(
-      columns.map((column) => containsText(column, text)),
+      columns.map((column) => containsText({ column, text })),
       sql` or `,
     )})`,
   ]
 }
 
-export const equalTo = (column: SQLWrapper, value: string | undefined): SQL[] => {
+export const equalTo = ({ column, value }: { readonly column: SQLWrapper; readonly value: string | undefined }): SQL[] => {
   if (value === undefined) {
     return []
   }
@@ -40,7 +49,7 @@ export const equalTo = (column: SQLWrapper, value: string | undefined): SQL[] =>
   return [eq(column, value)]
 }
 
-export const oneOf = (column: SQLWrapper, values: readonly string[] = []): SQL[] => {
+export const oneOf = ({ column, values = [] }: { readonly column: SQLWrapper; readonly values: readonly string[] | undefined }): SQL[] => {
   if (values.length === 0) {
     return []
   }
@@ -48,7 +57,7 @@ export const oneOf = (column: SQLWrapper, values: readonly string[] = []): SQL[]
   return [inArray(column, values)]
 }
 
-const atLeast = (expression: SQLWrapper, bound: number | undefined): SQL[] => {
+const atLeast = ({ bound, expression }: { readonly bound: number | undefined; readonly expression: SQLWrapper }): SQL[] => {
   if (bound === undefined) {
     return []
   }
@@ -56,7 +65,7 @@ const atLeast = (expression: SQLWrapper, bound: number | undefined): SQL[] => {
   return [sql`${expression} >= ${bound}`]
 }
 
-const atMost = (expression: SQLWrapper, bound: number | undefined): SQL[] => {
+const atMost = ({ bound, expression }: { readonly bound: number | undefined; readonly expression: SQLWrapper }): SQL[] => {
   if (bound === undefined) {
     return []
   }
@@ -64,25 +73,39 @@ const atMost = (expression: SQLWrapper, bound: number | undefined): SQL[] => {
   return [sql`${expression} <= ${bound}`]
 }
 
-export const withinDates = (expression: SQLWrapper, { from, to }: DateRange = NO_RANGE): SQL[] => [
-  ...atLeast(expression, from),
-  ...atMost(expression, to),
-]
+export const withinDates = ({
+  expression,
+  range: { from, to } = NO_RANGE,
+}: {
+  readonly expression: SQLWrapper
+  readonly range: DateRange | undefined
+}): SQL[] => [...atLeast({ bound: from, expression }), ...atMost({ bound: to, expression })]
 
-export const withinNumbers = (expression: SQLWrapper, { max, min }: NumberRange = NO_RANGE): SQL[] => [
-  ...atLeast(expression, min),
-  ...atMost(expression, max),
-]
+export const withinNumbers = ({
+  expression,
+  range: { max, min } = NO_RANGE,
+}: {
+  readonly expression: SQLWrapper
+  readonly range: NumberRange | undefined
+}): SQL[] => [...atLeast({ bound: min, expression }), ...atMost({ bound: max, expression })]
 
-const inMinorUnits = (amount: number, currency: SQLWrapper): SQL<number> =>
+const inMinorUnits = ({ amount, currency }: { readonly amount: number; readonly currency: SQLWrapper }): SQL<number> =>
   sql<number>`round(${amount} * json_extract(${MINOR_UNITS_PER_MAJOR}, '$.' || upper(${currency})))`.mapWith(Number)
 
-export const withinAmounts = (minorUnits: SQLWrapper, currency: SQLWrapper, { max, min }: NumberRange = NO_RANGE): SQL[] => [
-  ...(min === undefined ? [] : [gte(minorUnits, inMinorUnits(min, currency))]),
-  ...(max === undefined ? [] : [lte(minorUnits, inMinorUnits(max, currency))]),
+export const withinAmounts = ({
+  currency,
+  minorUnits,
+  range: { max, min } = NO_RANGE,
+}: {
+  readonly currency: SQLWrapper
+  readonly minorUnits: SQLWrapper
+  readonly range: NumberRange | undefined
+}): SQL[] => [
+  ...(min === undefined ? [] : [gte(minorUnits, inMinorUnits({ amount: min, currency }))]),
+  ...(max === undefined ? [] : [lte(minorUnits, inMinorUnits({ amount: max, currency }))]),
 ]
 
-export const flagIs = (column: SQLWrapper, flag: FlagFilter | undefined): SQL[] => {
+export const flagIs = ({ column, flag }: { readonly column: SQLWrapper; readonly flag: FlagFilter | undefined }): SQL[] => {
   if (flag === undefined) {
     return []
   }

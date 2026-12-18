@@ -34,6 +34,6 @@ describe("sign-out-user", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
     signOutMock.mockResolvedValue({ redirect: undefined, success: true, url: undefined })
 
-    await expect(executeMutation(signOutUserMutation, undefined)).resolves.toMatchObject({ success: true })
+    await expect(executeMutation({ options: signOutUserMutation, variables: undefined })).resolves.toMatchObject({ success: true })
   })
 })

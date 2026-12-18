@@ -30,11 +30,11 @@ export const getAuditLog = createServerFn({ method: "GET" })
     const actorText = [auditLog.actorId, actor.name, actor.email]
     const targetText = [auditLog.targetId, target.name, target.email]
     const where = and(
-      ...anyContains([...actorText, ...targetText, auditLog.banReason], data.search),
-      ...anyContains(actorText, data.filters.actor),
-      ...anyContains(targetText, data.filters.target),
-      ...oneOf(auditLog.action, data.filters.action),
-      ...withinDates(auditLog.createdAt, data.filters.createdAt),
+      ...anyContains({ columns: [...actorText, ...targetText, auditLog.banReason], text: data.search }),
+      ...anyContains({ columns: actorText, text: data.filters.actor }),
+      ...anyContains({ columns: targetText, text: data.filters.target }),
+      ...oneOf({ column: auditLog.action, values: data.filters.action }),
+      ...withinDates({ expression: auditLog.createdAt, range: data.filters.createdAt }),
     )
     const [rows, totals] = await db.batch([
       db

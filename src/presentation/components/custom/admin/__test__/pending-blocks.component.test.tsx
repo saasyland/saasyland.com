@@ -14,7 +14,7 @@ afterEach(cleanup)
 describe("form skeleton blocks shared by the admin areas", () => {
   it("draws a field as a label line above a control as tall, wide and round as the input", () => {
     const [label, control] = render(<FieldPending />).container.querySelectorAll(SKELETON)
-    const input = renderWithRouter(<Input aria-label="Name" />).container.querySelector("input")
+    const input = renderWithRouter({ ui: <Input aria-label="Name" /> }).container.querySelector("input")
 
     expect(label).toHaveClass("text-sm")
     expect(control).toHaveClass("h-8", "w-full", "rounded-md")

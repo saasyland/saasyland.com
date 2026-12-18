@@ -104,7 +104,7 @@ const DeletionRequestForm = ({ onSent }: { readonly onSent: () => void }): JSX.E
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       {hasPassword && (

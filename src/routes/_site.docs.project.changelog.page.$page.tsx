@@ -12,7 +12,7 @@ import { DocsPagePending } from "~/src/presentation/components/custom/docs-pendi
 const ChangelogPage = () => {
   const page = Route.useLoaderData()
   const t = useTranslations("components.custom.changelog-page")
-  const content = changelogPage.useContent(page.path, { ...page, tocTitle: t("allDays") })
+  const content = changelogPage.useContent({ ...page, tocTitle: t("allDays") })
 
   return (
     <>

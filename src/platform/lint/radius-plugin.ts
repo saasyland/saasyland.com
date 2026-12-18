@@ -76,7 +76,7 @@ export const classTextVisitor = (check: (node: ESTree.Node, utilities: readonly 
   },
 })
 
-export const styleKeyVisitor = (context: Context, key: string): Visitor => ({
+export const styleKeyVisitor = ({ context, key }: { readonly context: Context; readonly key: string }): Visitor => ({
   Property: (node) => {
     if (node.parent.type === "ObjectExpression" && nameOf(node.key) === key) {
       context.report({ messageId: "style", node: node.key })
@@ -120,7 +120,7 @@ export const noOffScale = defineRule({
         }
       }
     }),
-    ...styleKeyVisitor(context, STYLE_KEY),
+    ...styleKeyVisitor({ context, key: STYLE_KEY }),
   }),
 
   meta: {

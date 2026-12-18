@@ -24,10 +24,10 @@ import { ROUTES } from "~/src/routes"
 
 const A_MINUTE_MS = 60_000
 
-const verificationRequest = (email: string, callbackURL: string): Request => {
-  const query = new URLSearchParams({ callbackURL, token: emailToken(email, ROUTES.AUTH.VERIFY_EMAIL) })
+const verificationRequest = ({ callbackURL, email }: { readonly callbackURL: string; readonly email: string }): Request => {
+  const query = new URLSearchParams({ callbackURL, token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: email }) })
 
-  return browserRequest(`${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`)
+  return browserRequest({ pathname: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}` })
 }
 
 describe("auth email verification", () => {
@@ -35,8 +35,8 @@ describe("auth email verification", () => {
     const { email } = await signUp()
 
     expect(getSentEmails(email)).toHaveLength(1)
-    expect(emailLink(email, ROUTES.AUTH.VERIFY_EMAIL).pathname).toBe(ROUTES.AUTH.VERIFY_EMAIL)
-    expect(emailToken(email, ROUTES.AUTH.VERIFY_EMAIL)).not.toBe("")
+    expect(emailLink({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: email }).pathname).toBe(ROUTES.AUTH.VERIFY_EMAIL)
+    expect(emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: email })).not.toBe("")
   })
 
   it("verifies the address and signs the user in", async () => {
@@ -52,21 +52,21 @@ describe("auth email verification", () => {
     const { email } = await signUp()
     const callbackURL = `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`
 
-    const response = await auth.handler(verificationRequest(email, callbackURL))
+    const response = await auth.handler(verificationRequest({ callbackURL, email }))
 
     expect(response.status).toBe(HTTP_STATUS.FOUND)
     expect(response.headers.get("location")).toBe(callbackURL)
     expect(response.headers.getSetCookie().join("; ")).toContain("HttpOnly")
-    const session = await auth.api.getSession({ headers: browserHeaders({ cookie: sessionCookie(response.headers) }) })
+    const session = await auth.api.getSession({ headers: browserHeaders({ cookie: sessionCookie({ response: response.headers }) }) })
     expect(session?.user).toMatchObject({ email, emailVerified: true })
   })
 
   it("does not create another session when a signed-out user reopens an already-used verification link", async () => {
     const { email } = await signUp()
     const callbackURL = `${TEST_APP_URL}${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`
-    await auth.handler(verificationRequest(email, callbackURL))
+    await auth.handler(verificationRequest({ callbackURL, email }))
 
-    const response = await auth.handler(verificationRequest(email, callbackURL))
+    const response = await auth.handler(verificationRequest({ callbackURL, email }))
 
     expect(response.status).toBe(HTTP_STATUS.FOUND)
     expect(response.headers.get("location")).toBe(callbackURL)
@@ -77,7 +77,7 @@ describe("auth email verification", () => {
     const callbackURL = `${TEST_APP_URL}/pl-PL${ROUTES.AUTH.VERIFY_EMAIL}?verified=true`
     const query = new URLSearchParams({ callbackURL, token: "invalid-token" })
 
-    const response = await auth.handler(browserRequest(`${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}`))
+    const response = await auth.handler(browserRequest({ pathname: `${ROUTES.API.AUTH.VERIFY_EMAIL}?${query}` }))
 
     expect(response.status).toBe(HTTP_STATUS.FOUND)
     expect(response.headers.get("location")).toBe(`${callbackURL}&error=INVALID_TOKEN`)
@@ -89,8 +89,14 @@ describe("auth email verification", () => {
   })
 })
 
-const signInFrom = async (account: { email: string; password: string }, referer: string | undefined) => {
-  const request = postJson(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, account)
+const signInFrom = async ({
+  account,
+  referer,
+}: {
+  readonly account: { email: string; password: string }
+  readonly referer: string | undefined
+}) => {
+  const request = postJson({ body: account, pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}` })
   if (referer !== undefined) {
     request.headers.set("referer", referer)
   }
@@ -130,7 +136,7 @@ describe("signing in before verifying", () => {
       const account = await signUp()
       vi.useFakeTimers({ now: Date.now() + A_MINUTE_MS, toFake: ["Date"] })
 
-      const response = await signInFrom(account, referer)
+      const response = await signInFrom({ account, referer })
 
       expect(response.status).toBe(HTTP_STATUS.FORBIDDEN)
       expect(response.headers.getSetCookie()).toStrictEqual([])
@@ -145,7 +151,7 @@ describe("signing in before verifying", () => {
     vi.useFakeTimers({ now: Date.now(), toFake: ["Date"] })
     const account = await signUp()
 
-    const response = await signInFrom(account, undefined)
+    const response = await signInFrom({ account, referer: undefined })
 
     expect(response.status).toBe(HTTP_STATUS.FORBIDDEN)
     const deliveries = getSentEmails(account.email)
@@ -159,7 +165,7 @@ describe("signing in before verifying", () => {
   it("sends nothing when the password is wrong, so a stranger cannot trigger the email", async () => {
     const account = await signUp()
 
-    const response = await signInFrom({ ...account, password: "Wrong-Password1!" }, undefined)
+    const response = await signInFrom({ account: { ...account, password: "Wrong-Password1!" }, referer: undefined })
 
     expect(response.status).toBe(HTTP_STATUS.UNAUTHORIZED)
     expect(getSentEmails(account.email)).toHaveLength(1)

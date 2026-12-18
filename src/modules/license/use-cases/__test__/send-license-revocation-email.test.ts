@@ -31,12 +31,13 @@ const REFUNDED = { refunded_amount: 32_975, refunded_tax_amount: 6925, total_amo
 vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 const polarOrder = (fields: Partial<models.Order> = {}): models.Order =>
-  createPolarOrder(
-    { externalCustomerId: BUYER.id, productId: env.POLAR_PRODUCT_ID_COMPLETE },
-    { created_at: "2026-09-24T10:00:00.000Z", currency: "usd", ...fields },
-  )
+  createPolarOrder({
+    externalCustomerId: BUYER.id,
+    overrides: { created_at: "2026-09-24T10:00:00.000Z", currency: "usd", ...fields },
+    productId: env.POLAR_PRODUCT_ID_COMPLETE,
+  })
 
-const holdLicense = async (polarOrderId: string, status: LicenseStatus): Promise<void> => {
+const holdLicense = async ({ polarOrderId, status }: { readonly polarOrderId: string; readonly status: LicenseStatus }): Promise<void> => {
   await db
     .insert(license)
     .values({ id: crypto.randomUUID(), polarCustomerId: "cus_1", polarOrderId, status, tier: LICENSE_TIER.COMPLETE, userId: BUYER.id })
@@ -54,7 +55,8 @@ const onlyEmail = () => {
   return { ...email, subject: spaced(email.subject), text: spaced(email.html) }
 }
 
-const keyOf = (purpose: string, orderId: string): string => `${purpose}/${createHash("sha256").update(orderId).digest("hex")}`
+const keyOf = ({ orderId, purpose }: { readonly orderId: string; readonly purpose: string }): string =>
+  `${purpose}/${createHash("sha256").update(orderId).digest("hex")}`
 
 beforeEach(async () => {
   await db.delete(license)
@@ -70,14 +72,14 @@ describe("the refund notice", () => {
       metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "en-US" },
       status: POLAR_ORDER_STATUS.REFUNDED,
     })
-    await holdLicense(order.id, LICENSE_STATUS.REFUNDED)
+    await holdLicense({ polarOrderId: order.id, status: LICENSE_STATUS.REFUNDED })
 
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE_STATUS.REFUNDED })
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE_STATUS.REFUNDED })
 
     const email = onlyEmail()
     expect(email).toMatchObject({
-      idempotencyKey: keyOf(LICENSE_EMAIL_PURPOSE.REFUND_NOTICE, order.id),
+      idempotencyKey: keyOf({ orderId: order.id, purpose: LICENSE_EMAIL_PURPOSE.REFUND_NOTICE }),
       subject: "Your SaaSy Land Complete licence was refunded",
       to: [RECIPIENT],
     })
@@ -101,7 +103,7 @@ describe("the refund notice", () => {
       metadata: { [ORDER_CHECKOUT_METADATA.LOCALE]: "pl-PL" },
       status: POLAR_ORDER_STATUS.REFUNDED,
     })
-    await holdLicense(order.id, LICENSE_STATUS.REFUNDED)
+    await holdLicense({ polarOrderId: order.id, status: LICENSE_STATUS.REFUNDED })
     const format = createFormatter({ formats: I18N.FORMATS, locale: "pl-PL", timeZone: I18N.DEFAULT_TIMEZONE })
     const details = createTranslator({ locale: "pl-PL", messages: plMessages })("refunded.details", {
       amount: format.number(399, { currency: "EUR", style: "currency" }),
@@ -123,13 +125,13 @@ describe("the refund notice", () => {
 describe("the revocation notice", () => {
   it("tells the buyer in English that the licence no longer works, naming the order by its Polar ID before it has an invoice", async () => {
     const order = polarOrder()
-    await holdLicense(order.id, LICENSE_STATUS.REVOKED)
+    await holdLicense({ polarOrderId: order.id, status: LICENSE_STATUS.REVOKED })
 
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE_STATUS.REVOKED })
 
     const email = onlyEmail()
     expect(email).toMatchObject({
-      idempotencyKey: keyOf(LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE, order.id),
+      idempotencyKey: keyOf({ orderId: order.id, purpose: LICENSE_EMAIL_PURPOSE.REVOCATION_NOTICE }),
       subject: "Your SaaSy Land Complete licence is no longer active",
     })
     expect(email.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
@@ -140,7 +142,7 @@ describe("the revocation notice", () => {
 
   it("leaves a key that Polar revoked because the order was refunded to the refund notice", async () => {
     const order = polarOrder({ ...REFUNDED, status: POLAR_ORDER_STATUS.REFUNDED })
-    await holdLicense(order.id, LICENSE_STATUS.REVOKED)
+    await holdLicense({ polarOrderId: order.id, status: LICENSE_STATUS.REVOKED })
 
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: LICENSE_STATUS.REVOKED })
 
@@ -155,7 +157,7 @@ describe("no notice", () => {
     { held: LICENSE_STATUS.REVOKED, sent: LICENSE_STATUS.REFUNDED, when: "the licence was revoked, not refunded" },
   ] as const)("is sent when $when", async ({ held, sent }) => {
     const order = polarOrder({ status: POLAR_ORDER_STATUS.REFUNDED })
-    await holdLicense(order.id, held)
+    await holdLicense({ polarOrderId: order.id, status: held })
 
     await sendLicenseRevocationEmail({ polarOrderId: order.id, recipient: BUYER, status: sent })
 
@@ -167,7 +169,7 @@ describe("no notice", () => {
     const upgrade = polarOrder({ status: POLAR_ORDER_STATUS.REFUNDED })
 
     await sendLicenseRevocationEmail({ polarOrderId: licensed.id, recipient: BUYER, status: LICENSE_STATUS.REFUNDED })
-    await holdLicense(licensed.id, LICENSE_STATUS.REFUNDED)
+    await holdLicense({ polarOrderId: licensed.id, status: LICENSE_STATUS.REFUNDED })
     await sendLicenseRevocationEmail({ polarOrderId: upgrade.id, recipient: BUYER, status: LICENSE_STATUS.REFUNDED })
 
     expect(getSentEmails(RECIPIENT)).toStrictEqual([])

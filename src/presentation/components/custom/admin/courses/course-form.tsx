@@ -132,10 +132,14 @@ const useCourseForm = (course: Course["select"] | undefined) => {
     validators: { onChange: courseZodSchemas.createCourse },
   })
 
-  const languages = useFormLocale(form, ({ outcomes, prerequisites, summary, title }) => ({
-    lists: [outcomes, prerequisites],
-    texts: { summary, title },
-  }))
+  const languages = useFormLocale({
+    form,
+
+    localized: ({ outcomes, prerequisites, summary, title }) => ({
+      lists: [outcomes, prerequisites],
+      texts: { summary, title },
+    }),
+  })
 
   return { form, isPending: create.isPending || update.isPending, languages }
 }
@@ -244,7 +248,7 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form, languages.showFirstInvalid)
+        void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
       }}
     >
       <Card>

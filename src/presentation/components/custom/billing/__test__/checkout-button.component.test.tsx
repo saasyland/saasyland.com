@@ -54,14 +54,16 @@ const OfferButton = ({ children, offer }: Readonly<{ children: string; offer: st
 )
 
 const renderOffer = async () => {
-  const router = createTestRouter(OFFER_PATH)
-  renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <OfferButton offer={STARTER}>{BUY_STARTER}</OfferButton>
-      <OfferButton offer={TEAM}>{BUY_TEAM}</OfferButton>
-    </IntlProvider>,
-    { router },
-  )
+  const router = createTestRouter({ path: OFFER_PATH })
+  renderWithRouter({
+    router,
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <OfferButton offer={STARTER}>{BUY_STARTER}</OfferButton>
+        <OfferButton offer={TEAM}>{BUY_TEAM}</OfferButton>
+      </IntlProvider>
+    ),
+  })
   await act(() => router.load())
 
   return { router, user: userEvent.setup({ delay: null }) }

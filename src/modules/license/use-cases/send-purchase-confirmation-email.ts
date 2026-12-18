@@ -47,19 +47,25 @@ interface PurchaseConfirmation {
   readonly withdrawalConsent: boolean
 }
 
-const absoluteUrl = (locale: SupportedLocale, pathname: string): string =>
+const absoluteUrl = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): string =>
   new URL(localizePathname({ locale, pathname }), getRequest().url).toString()
 
 const confirmationLinks = (locale: SupportedLocale): PurchaseConfirmationLinks => ({
-  account: absoluteUrl(locale, ROUTES.APP.LICENSE),
-  docs: absoluteUrl(locale, ROUTES.DOCS.CLI),
-  licence: absoluteUrl(locale, ROUTES.LICENCE),
-  refunds: absoluteUrl(locale, ROUTES.REFUNDS),
-  terms: absoluteUrl(locale, ROUTES.TERMS),
-  withdrawal: absoluteUrl(locale, ROUTES.WITHDRAWAL),
+  account: absoluteUrl({ locale, pathname: ROUTES.APP.LICENSE }),
+  docs: absoluteUrl({ locale, pathname: ROUTES.DOCS.CLI }),
+  licence: absoluteUrl({ locale, pathname: ROUTES.LICENCE }),
+  refunds: absoluteUrl({ locale, pathname: ROUTES.REFUNDS }),
+  terms: absoluteUrl({ locale, pathname: ROUTES.TERMS }),
+  withdrawal: absoluteUrl({ locale, pathname: ROUTES.WITHDRAWAL }),
 })
 
-const nextSteps = async (locale: SupportedLocale, userId: string): Promise<PurchaseConfirmationStep[]> => {
+const nextSteps = async ({
+  locale,
+  userId,
+}: {
+  readonly locale: SupportedLocale
+  readonly userId: string
+}): Promise<PurchaseConfirmationStep[]> => {
   if (!(await holdsCourseAccess(userId))) {
     return []
   }
@@ -67,10 +73,18 @@ const nextSteps = async (locale: SupportedLocale, userId: string): Promise<Purch
   const messages = await loadNamespace<typeof coursesStepMessages>({ locale, namespace: COURSES_STEP_NAMESPACE })
   const t = createTranslator({ locale, messages: { "purchase-email": { courses: messages } }, namespace: COURSES_STEP_NAMESPACE })
 
-  return [{ link: t("link"), text: t("text"), url: absoluteUrl(locale, ROUTES.COURSES) }]
+  return [{ link: t("link"), text: t("text"), url: absoluteUrl({ locale, pathname: ROUTES.COURSES }) }]
 }
 
-const supportSteps = async (locale: SupportedLocale, tier: LicenseTier, tierName: string): Promise<PurchaseConfirmationStep[]> => {
+const supportSteps = async ({
+  locale,
+  tier,
+  tierName,
+}: {
+  readonly locale: SupportedLocale
+  readonly tier: LicenseTier
+  readonly tierName: string
+}): Promise<PurchaseConfirmationStep[]> => {
   const perks = TIER_SUPPORT_PERKS[tier]
 
   if (perks.length === 0) {
@@ -87,7 +101,7 @@ const supportSteps = async (locale: SupportedLocale, tier: LicenseTier, tierName
     return {
       link: t(`${perk}.action`),
       text: t.markup(`${perk}.body`, { ...values, mail: (chunks) => chunks, subject }),
-      url: mailtoUrl(CONTACT_EMAIL, subject),
+      url: mailtoUrl({ address: CONTACT_EMAIL, subject }),
     }
   })
 }
@@ -104,15 +118,15 @@ export const sendPurchaseConfirmationEmail = async ({
   const orderedAt = new Date(order.created_at)
   const [messages, tierName, courseSteps] = await Promise.all([
     loadNamespace<typeof purchaseConfirmationMessages>({ locale, namespace: PURCHASE_CONFIRMATION_EMAIL_NAMESPACE }),
-    localizedTierName(locale, tier),
-    nextSteps(locale, recipient.id),
+    localizedTierName({ locale, tier }),
+    nextSteps({ locale, userId: recipient.id }),
   ])
-  const steps = [...courseSteps, ...(await supportSteps(locale, tier, tierName))]
+  const steps = [...courseSteps, ...(await supportSteps({ locale, tier, tierName }))]
 
   await sendEmail({
     idempotency: { purpose: LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION, token: delivery ?? order.id },
     react: createElement(PurchaseConfirmationEmail, {
-      amount: fromMinorUnits(order.total_amount, currency),
+      amount: fromMinorUnits({ currency, minorUnits: order.total_amount }),
       currency,
       links: confirmationLinks(locale),
       locale,

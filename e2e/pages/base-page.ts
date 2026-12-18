@@ -28,7 +28,7 @@ const WEBKIT = "webkit"
 
 export const tabToLinksKey = (browserName: string): string => (browserName === WEBKIT && process.platform === MACOS ? "Alt+Tab" : "Tab")
 
-export const isPreloaded = async (page: Page, to: string): Promise<boolean> =>
+export const isPreloaded = async ({ page, to }: { readonly page: Page; readonly to: string }): Promise<boolean> =>
   page.evaluate((path) => {
     const router = Reflect.get(window, "__TSR_ROUTER__")
     if (router === undefined) {
@@ -58,7 +58,7 @@ export class BasePage {
     await this.waitForRender()
   }
 
-  async leaveWhileLoading(loading: Route, destination: string, whileLeaving = async (): Promise<void> => {}): Promise<void> {
+  async leaveWhileLoading({ destination, loading, whileLeaving = async (): Promise<void> => {} }: { readonly destination: string; readonly loading: Route; readonly whileLeaving?: () => Promise<void> }): Promise<void> {
     const departing = Promise.withResolvers<void>()
     const departed = Promise.withResolvers<void>()
     await this.page.route(`**${destination}`, async (route) => {
@@ -79,15 +79,15 @@ export class BasePage {
       .poll(
         async () =>
           element.evaluate((root, prefix) => {
-            const reactValue = (node: Element, key: string): unknown => Object.entries(node).find(([name]) => name.startsWith(key))?.[1]
+            const reactValue = ({ key, node }: { readonly key: string; readonly node: Element }): unknown => Object.entries(node).find(([name]) => name.startsWith(key))?.[1]
             const nodes = [root, ...root.querySelectorAll("*")]
             const rawHtmlOwners = nodes.filter((node) => {
-              const props = reactValue(node, prefix.PROPS)
+              const props = reactValue({ node, key: prefix.PROPS })
 
               return typeof props === "object" && props !== null && "dangerouslySetInnerHTML" in props
             })
 
-            return nodes.every((node) => reactValue(node, prefix.FIBER) !== undefined || rawHtmlOwners.some((owner) => owner.contains(node)))
+            return nodes.every((node) => reactValue({ node, key: prefix.FIBER }) !== undefined || rawHtmlOwners.some((owner) => owner.contains(node)))
           }, REACT_KEY_PREFIX),
         { timeout: APP_READY_TIMEOUT_MS },
       )
@@ -123,7 +123,7 @@ export class BasePage {
   }
 }
 
-export const openInNewTab = async (context: BrowserContext, path: string): Promise<{ response: Response | null; tab: Page }> => {
+export const openInNewTab = async ({ context, path }: { readonly context: BrowserContext; readonly path: string }): Promise<{ response: Response | null; tab: Page }> => {
   const tab = await context.newPage()
   const response = await tab.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await new BasePage(tab).waitForAppReady()

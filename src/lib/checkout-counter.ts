@@ -14,16 +14,19 @@ interface StartedCheckout {
 }
 
 export const countCheckoutStart = ({ locale, productId, request }: StartedCheckout): void => {
-  writeAnalyticsEvent(ANALYTICS_EVENT.CHECKOUT_STARTED, {
-    country: countryOf(request),
-    entrance: "",
-    host: new URL(request.url).host,
-    locale,
-    path: "",
-    referrer: "",
-    tier: licenseTierForProduct(productId) ?? "",
-    utmCampaign: "",
-    utmMedium: "",
-    utmSource: "",
+  writeAnalyticsEvent({
+    event: ANALYTICS_EVENT.CHECKOUT_STARTED,
+    fields: {
+      country: countryOf(request),
+      entrance: "",
+      host: new URL(request.url).host,
+      locale,
+      path: "",
+      referrer: "",
+      tier: licenseTierForProduct(productId) ?? "",
+      utmCampaign: "",
+      utmMedium: "",
+      utmSource: "",
+    },
   })
 }

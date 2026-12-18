@@ -9,7 +9,13 @@ metaTitle: "Wydajność: CSS, czcionki i media"
 Żadna strona nie potrzebuje JavaScriptu do pierwszego renderowania: strony publiczne są prerenderowane, a Worker strumieniuje HTML stron, które renderuje przy każdym żądaniu. TanStack Start emituje wskazówkę `modulepreload` dla każdego chunka, którego strona może potrzebować, na stronie głównej ponad sto, a na `/courses` 200, i w symulowanej sieci mobilnej konkurują one z arkuszem stylów i czcionkami. Główna trasa renderuje swoją sekcję head komponentem `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) zamiast `HeadContent` z TanStack Router: komponent czyta te same tagi przez `useTags` i przepuszcza je przez `stripDependencyPreloads`, które usuwa wszystkie wskazówki poza wskazówką własnego skryptu wejściowego strony, czyli skryptu modułu wskazanego w manifeście TanStack Start, i nadaje jej `fetchpriority="low"`:
 
 ```ts title="src/lib/module-preloads.ts"
-export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+export const stripDependencyPreloads = ({
+  manifest,
+  tags,
+}: {
+  readonly manifest: Manifest | undefined
+  readonly tags: readonly RouterManagedTag[]
+}): RouterManagedTag[] => {
   const entryScripts = entryScriptsOf(manifest)
 
   return tags.flatMap((tag) => {

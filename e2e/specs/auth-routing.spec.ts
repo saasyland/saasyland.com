@@ -21,7 +21,7 @@ const LESSON_PROGRESS_FUNCTION = "getCompletedLessons"
 
 const SESSION_FUNCTION = "getCurrentSession"
 
-const signInAsCustomer = async (page: Page, origin: string): Promise<void> => {
+const signInAsCustomer = async ({ origin, page }: { readonly origin: string; readonly page: Page }): Promise<void> => {
   const signedIn = await page.request.post("/api/auth/sign-in/email", {
     data: { email: TEST_ACCOUNTS[1].email, password: TEST_PASSWORD },
     headers: { "CF-Connecting-IP": ownAddress(), Origin: origin },
@@ -31,7 +31,7 @@ const signInAsCustomer = async (page: Page, origin: string): Promise<void> => {
 
 const serverFunctionPath = async (name: string): Promise<string> => `${SERVER_FUNCTION_PATH}${(await builtServerFunction(name)).id}`
 
-const openWorkspace = async (page: Page, appPage: BasePage): Promise<void> => {
+const openWorkspace = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
   const path = await serverFunctionPath(LESSON_PROGRESS_FUNCTION)
   const lessonProgressRead = page.waitForResponse((response) => response.url().includes(path))
   await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -87,7 +87,7 @@ for (const account of TEST_ACCOUNTS) {
     })
     expect(signedIn.ok()).toBe(true)
     if (TWO_FACTOR_TEST_EMAILS.includes(account.email)) {
-      await completeTwoFactorThroughTheApi(context.request, baseURL ?? LOCAL_SERVER_ORIGIN)
+      await completeTwoFactorThroughTheApi({ request: context.request, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
     }
     const workspace = account.role === ROLE_CODES.ADMIN ? "/admin" : "/app"
     for (const prefix of ["", "/pl-PL"]) {
@@ -124,8 +124,8 @@ test("a client navigation once the cached session is stale rechecks an ended ses
   page,
 }) => {
   await page.clock.install()
-  await signInAsCustomer(page, baseURL ?? LOCAL_SERVER_ORIGIN)
-  await openWorkspace(page, appPage)
+  await signInAsCustomer({ page, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
+  await openWorkspace({ page, appPage })
   await signOutElsewhere(page)
   await page.clock.fastForward(SESSION_STALE_TIME_MS)
   await page.getByRole("navigation", { name: "App navigation", exact: true }).getByRole("link", { name: "Settings", exact: true }).click()
@@ -158,8 +158,8 @@ test("a workspace link pressed after hovering it, which already found the ended 
     if (request.url().includes(SERVER_FUNCTION_PATH)) serverFunctions.finished += 1
   })
   await page.clock.install()
-  await signInAsCustomer(page, baseURL ?? LOCAL_SERVER_ORIGIN)
-  await openWorkspace(page, appPage)
+  await signInAsCustomer({ page, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
+  await openWorkspace({ page, appPage })
   const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
   await appPage.waitForHydration(navigation)
   await signOutElsewhere(page)
@@ -196,7 +196,7 @@ test("a workspace read refused because the session ended elsewhere sends the vis
     await released.promise
     await route.continue()
   })
-  await signInAsCustomer(page, baseURL ?? LOCAL_SERVER_ORIGIN)
+  await signInAsCustomer({ page, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
   await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await requested.promise
@@ -227,7 +227,7 @@ test("a signed-in visitor who presses a header link while the landing page hydra
 }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  await signInAsCustomer(page, baseURL ?? LOCAL_SERVER_ORIGIN)
+  await signInAsCustomer({ page, origin: baseURL ?? LOCAL_SERVER_ORIGIN })
   if (browserName === "chromium") {
     const devtools = await page.context().newCDPSession(page)
     await devtools.send("Emulation.setCPUThrottlingRate", { rate: LANDING_CPU_SLOWDOWN })

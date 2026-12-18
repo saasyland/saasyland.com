@@ -148,7 +148,7 @@ const CommandItem = <TValue extends object>({ children, className, textValue, ..
       className,
     )}
     data-slot="command-item"
-    {...textValueProps(textValue, children)}
+    {...textValueProps({ children, textValue })}
     {...props}
   >
     {composeRenderProps(children, (renderedChildren) => (

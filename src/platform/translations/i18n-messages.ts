@@ -23,7 +23,13 @@ const parseMessageFile = (filePath: string): AbstractIntlMessages => {
   return parsed
 }
 
-export const loadLocaleMessages = (locale: string, messagesDirectory = MESSAGES_DIR): AbstractIntlMessages => {
+export const loadLocaleMessages = ({
+  locale,
+  messagesDirectory = MESSAGES_DIR,
+}: {
+  readonly locale: string
+  readonly messagesDirectory?: string
+}): AbstractIntlMessages => {
   const localeDir = join(messagesDirectory, locale)
   const entries = readdirSync(localeDir)
     .filter((file) => file.endsWith(".json"))

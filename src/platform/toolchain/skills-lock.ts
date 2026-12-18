@@ -33,14 +33,19 @@ const readJson = (path: string): unknown => JSON.parse(readFileSync(path, "utf8"
 
 export const readSkillsLock = (root: string): SkillsLock => skillsLockSchema.parse(readJson(join(root, SKILLS_LOCK))).skills
 
-const matchesPackage = (pattern: string, name: string): boolean =>
+const matchesPackage = ({ name, pattern }: { readonly name: string; readonly pattern: string }): boolean =>
   pattern.endsWith(SCOPE_WILDCARD) ? name.startsWith(pattern.replace(WILDCARD, "")) : name === pattern
 
-export const documentedDependencies = (patterns: readonly string[], dependencies: readonly Dependency[]): Dependency[] =>
-  dependencies.filter(({ name }) => patterns.some((pattern) => matchesPackage(pattern, name)))
+export const documentedDependencies = ({
+  dependencies,
+  patterns,
+}: {
+  readonly dependencies: readonly Dependency[]
+  readonly patterns: readonly string[]
+}): Dependency[] => dependencies.filter(({ name }) => patterns.some((pattern) => matchesPackage({ name, pattern })))
 
 export const skillPackageVersions = (dependencies: readonly Dependency[]): PackageVersions => {
-  const documented = Object.values(SKILL_SOURCES).flatMap(({ packages }) => documentedDependencies(packages, dependencies))
+  const documented = Object.values(SKILL_SOURCES).flatMap(({ packages }) => documentedDependencies({ dependencies, patterns: packages }))
   const versions = documented.map(({ name, version }) => [name, version] as const).toSorted(([left], [right]) => left.localeCompare(right))
 
   return Object.fromEntries(versions)
@@ -52,7 +57,7 @@ export const readRecordedVersions = (root: string): PackageVersions => {
   return existsSync(path) ? recordedVersionsSchema.parse(readJson(path)) : {}
 }
 
-export const writeRecordedVersions = (root: string, versions: PackageVersions): void => {
+export const writeRecordedVersions = ({ root, versions }: { readonly root: string; readonly versions: PackageVersions }): void => {
   const path = join(root, SKILL_PACKAGES)
 
   mkdirSync(dirname(path), { recursive: true })

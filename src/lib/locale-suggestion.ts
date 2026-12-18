@@ -47,13 +47,14 @@ export const suggestLocale = ({ attribute, key, locales }: LocaleSuggestionOptio
 export const localeSuggestionScript = (): string => `(${suggestLocale.toString()})(${toScriptJson(LOCALE_SUGGESTION)})`
 
 export const settleLocaleSuggestion = (): void => {
-  withWebStorage(
-    WEB_STORAGE.LOCAL,
-    (area) => {
+  withWebStorage({
+    read: (area) => {
       area.setItem(LOCALE_SUGGESTION_STORAGE.KEY, LOCALE_SUGGESTION_STORAGE.SETTLED)
     },
-    undefined,
-  )
+
+    storage: WEB_STORAGE.LOCAL,
+    unavailable: undefined,
+  })
 }
 
 export const dismissLocaleSuggestion = (): void => {

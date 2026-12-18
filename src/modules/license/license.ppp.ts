@@ -38,9 +38,10 @@ const buyerMultiplierKey = (headers: Headers): number => {
   return pppMultiplierKey(requestCountry(headers))
 }
 
-export const buyerTierPrice = (headers: Headers, tier: LicenseTier): number => regionalPrice(TIER_PRICES[tier], buyerMultiplierKey(headers))
+export const buyerTierPrice = ({ headers, tier }: { readonly headers: Headers; readonly tier: LicenseTier }): number =>
+  regionalPrice({ amount: TIER_PRICES[tier], multiplierKey: buyerMultiplierKey(headers) })
 
-export const regionalAmount = (regular: number, basisPoints: number): number =>
+export const regionalAmount = ({ basisPoints, regular }: { readonly basisPoints: number; readonly regular: number }): number =>
   Math.floor((regular * (POLAR_BASIS_POINTS_PER_WHOLE - basisPoints)) / POLAR_BASIS_POINTS_PER_WHOLE)
 
 interface Buyer {
@@ -50,9 +51,17 @@ interface Buyer {
 
 type SnapshotProduct = PriceSnapshot["products"][number]
 
-const productAmount = (snapshot: PriceSnapshot, product: SnapshotProduct, { country, regional }: Buyer): TierAmount => {
-  const regular = fromMinorUnits(product.amount, product.currency)
-  const discount = regionalDiscountFor(snapshot, { country, productId: product.id })
+const productAmount = ({
+  buyer: { country, regional },
+  product,
+  snapshot,
+}: {
+  readonly buyer: Buyer
+  readonly product: SnapshotProduct
+  readonly snapshot: PriceSnapshot
+}): TierAmount => {
+  const regular = fromMinorUnits({ currency: product.currency, minorUnits: product.amount })
+  const discount = regionalDiscountFor({ country, productId: product.id, snapshot })
 
   if (!regional || discount === undefined) {
     return { currency: product.currency, regular }
@@ -61,20 +70,34 @@ const productAmount = (snapshot: PriceSnapshot, product: SnapshotProduct, { coun
   return {
     currency: product.currency,
     discount: discount.basisPoints / POLAR_BASIS_POINTS_PER_WHOLE,
-    regional: regionalAmount(regular, discount.basisPoints),
+    regional: regionalAmount({ basisPoints: discount.basisPoints, regular }),
     regular,
   }
 }
 
-const tierAmount = (snapshot: PriceSnapshot, tier: LicenseTier, buyer: Buyer): TierAmount | undefined => {
+const tierAmount = ({
+  buyer,
+  snapshot,
+  tier,
+}: {
+  readonly buyer: Buyer
+  readonly snapshot: PriceSnapshot
+  readonly tier: LicenseTier
+}): TierAmount | undefined => {
   const product = snapshot.products.find(({ id }) => id === POLAR_PRODUCT_IDS[tier])
 
-  return product && productAmount(snapshot, product, buyer)
+  return product && productAmount({ buyer, product, snapshot })
 }
 
-export const tierPricesFor = (snapshot: PriceSnapshot, country: string | undefined): TierPrices | undefined => {
+export const tierPricesFor = ({
+  country,
+  snapshot,
+}: {
+  readonly country: string | undefined
+  readonly snapshot: PriceSnapshot
+}): TierPrices | undefined => {
   const amounts = LICENSE_TIERS.flatMap((tier) => {
-    const amount = tierAmount(snapshot, tier, { country, regional: true })
+    const amount = tierAmount({ buyer: { country, regional: true }, snapshot, tier })
 
     return amount === undefined ? [] : [{ ...amount, tier }]
   })
@@ -92,13 +115,13 @@ export const tierPricesFor = (snapshot: PriceSnapshot, country: string | undefin
   )
 }
 
-export const buyerTierAmount = async (headers: Headers, tier: LicenseTier): Promise<number> => {
+export const buyerTierAmount = async ({ headers, tier }: { readonly headers: Headers; readonly tier: LicenseTier }): Promise<number> => {
   const snapshot = await readPriceSnapshot()
-  const amount = snapshot && tierAmount(snapshot, tier, { country: requestCountry(headers), regional: !hasDeclined(headers) })
+  const amount = snapshot && tierAmount({ buyer: { country: requestCountry(headers), regional: !hasDeclined(headers) }, snapshot, tier })
 
   if (amount === undefined) {
     throw new Error(`The Polar price snapshot holds no price for the ${tier} product (POLAR_PRODUCT_IDS.${tier}).`)
   }
 
-  return toMinorUnits(amount.regional ?? amount.regular, amount.currency)
+  return toMinorUnits({ amount: amount.regional ?? amount.regular, currency: amount.currency })
 }

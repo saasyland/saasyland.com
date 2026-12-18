@@ -74,7 +74,7 @@ export const SignUpForm = (): JSX.Element => {
         {
           onError: (error) => {
             if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-              showFieldError(formApi, { controlId: "sign-up-password", field: "password", message: error.message })
+              showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
 
               return
             }
@@ -95,7 +95,7 @@ export const SignUpForm = (): JSX.Element => {
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <FieldGroup>

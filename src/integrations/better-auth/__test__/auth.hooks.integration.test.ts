@@ -26,7 +26,7 @@ const LONG_IMAGE = `https://example.test/${"i".repeat(IMAGE_URL_MAX_LENGTH)}`
 
 let requestCount = 0
 
-const post = async (path: string, body: Record<string, unknown>): Promise<Response> => {
+const post = async ({ body, path }: { readonly body: Record<string, unknown>; readonly path: string }): Promise<Response> => {
   requestCount += 1
   const response = await auth.handler(
     new Request(`${ORIGIN}${ROUTES.API.AUTH.BASE}${path}`, {
@@ -54,17 +54,17 @@ const signUpBody = (overrides: Record<string, unknown> = {}) => ({
 
 describe("auth input policy on Better Auth's own endpoints", () => {
   it.each(SHORT_PASSWORDS)("rejects a sign-up posted straight to Better Auth with the short password %s", async (password) => {
-    await expectRejected(await post(ROUTES.API.AUTH.SIGN_UP_EMAIL, signUpBody({ password })))
+    await expectRejected(await post({ body: signUpBody({ password }), path: ROUTES.API.AUTH.SIGN_UP_EMAIL }))
   })
 
   it("accepts a long password without uppercase letters, digits or special characters", async () => {
-    const response = await post(ROUTES.API.AUTH.SIGN_UP_EMAIL, signUpBody({ password: PASSPHRASE }))
+    const response = await post({ body: signUpBody({ password: PASSPHRASE }), path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
 
     expect(response.status).toBe(HTTP_STATUS.OK)
   })
 
   it("refuses a password found in a known data breach, after checking only a prefix of its hash", async () => {
-    const response = await post(ROUTES.API.AUTH.SIGN_UP_EMAIL, signUpBody({ password: BREACHED_PASSWORD }))
+    const response = await post({ body: signUpBody({ password: BREACHED_PASSWORD }), path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
 
     expect(response.status).toBe(HTTP_STATUS.BAD_REQUEST)
     expect(await response.json()).toMatchObject({ code: "PASSWORD_COMPROMISED" })
@@ -75,11 +75,11 @@ describe("auth input policy on Better Auth's own endpoints", () => {
     { field: "email", value: LONG_EMAIL },
     { field: "image", value: LONG_IMAGE },
   ])("rejects a sign-up whose $field is longer than the forms allow", async ({ field, value }) => {
-    await expectRejected(await post(ROUTES.API.AUTH.SIGN_UP_EMAIL, signUpBody({ [field]: value })))
+    await expectRejected(await post({ body: signUpBody({ [field]: value }), path: ROUTES.API.AUTH.SIGN_UP_EMAIL }))
   })
 
   it("lets a sign-up that meets the policy through to Better Auth", async () => {
-    const response = await post(ROUTES.API.AUTH.SIGN_UP_EMAIL, signUpBody())
+    const response = await post({ body: signUpBody(), path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
 
     expect(response.status).toBe(HTTP_STATUS.OK)
   })
@@ -94,18 +94,18 @@ describe("auth input policy on Better Auth's own endpoints", () => {
     { body: { newPassword: SHORT_PASSWORD, userId: "any-user" }, path: ROUTES.API.AUTH.ADMIN_SET_USER_PASSWORD },
     { body: { data: { name: LONG_NAME }, userId: "any-user" }, path: ROUTES.API.AUTH.ADMIN_UPDATE_USER },
   ])("rejects $path with input the forms would refuse, before Better Auth runs it", async ({ body, path }) => {
-    await expectRejected(await post(path, body))
+    await expectRejected(await post({ body, path }))
   })
 
   it("leaves endpoints without a policy, such as sign-in, to Better Auth", async () => {
-    const response = await post(ROUTES.API.AUTH.SIGN_IN_EMAIL, { email: "nobody@example.test", password: "x" })
+    const response = await post({ body: { email: "nobody@example.test", password: "x" }, path: ROUTES.API.AUTH.SIGN_IN_EMAIL })
 
     expect(response.status).toBe(HTTP_STATUS.UNAUTHORIZED)
   })
 
   it("opens no session for a sign-up, whether Better Auth creates the account or refuses it", async () => {
-    const created = await post(ROUTES.API.AUTH.SIGN_UP_EMAIL, signUpBody())
-    const refused = await post(ROUTES.API.AUTH.SIGN_UP_EMAIL, signUpBody({ timezone: "Mars/Olympus_Mons" }))
+    const created = await post({ body: signUpBody(), path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
+    const refused = await post({ body: signUpBody({ timezone: "Mars/Olympus_Mons" }), path: ROUTES.API.AUTH.SIGN_UP_EMAIL })
 
     expect(created.status).toBe(HTTP_STATUS.OK)
     expect(refused.status).toBe(HTTP_STATUS.BAD_REQUEST)

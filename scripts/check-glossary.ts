@@ -5,6 +5,7 @@ import process from "node:process"
 import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
 import {
   type CopyProblem,
+  type CopySource,
   courseFileProblems,
   formatCopyProblem,
   mdxFileProblems,
@@ -29,7 +30,7 @@ const CONTENT_FILES = filesIn(CONTENT_DIR)
 
 const sources = ({
   locale,
-}: Glossary): readonly (readonly [files: readonly string[], problems: (glossary: Glossary, source: string) => CopyProblem[]])[] => [
+}: Glossary): readonly (readonly [files: readonly string[], problems: (copySource: CopySource) => CopyProblem[]])[] => [
   [filesIn(join("messages", locale)).filter((file) => file.endsWith(JSON_EXTENSION)), messageFileProblems],
   [CONTENT_FILES.filter((file) => file.endsWith(`.${locale}.mdx`)), mdxFileProblems],
   [CONTENT_FILES.filter((file) => file.endsWith(`.${locale}${JSON_EXTENSION}`)), metaFileProblems],
@@ -41,7 +42,9 @@ const problems = GLOSSARIES.flatMap((glossary) =>
     files
       .toSorted(codeUnitOrder)
       .flatMap((file) =>
-        problemsOf(glossary, readFileSync(join(REPOSITORY_DIR, file), "utf8")).map((problem) => formatCopyProblem(glossary, file, problem)),
+        problemsOf({ glossary, source: readFileSync(join(REPOSITORY_DIR, file), "utf8") }).map((problem) =>
+          formatCopyProblem({ copyProblem: problem, file, glossary }),
+        ),
       ),
   ),
 )

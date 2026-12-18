@@ -29,16 +29,16 @@ const NOINDEX_ROUTES: readonly string[] = [ROUTES.ADMIN.INDEX, ROUTES.APP.INDEX,
 
 const HIDDEN_ROUTES: readonly string[] = [ROUTES.PREVIEW.BASE]
 
-const isUnder = (routes: readonly string[], href: string): boolean => {
+const isUnder = ({ href, routes }: { readonly href: string; readonly routes: readonly string[] }): boolean => {
   const pathname = deLocalizePathname(new URL(href, APP_URL).pathname)
 
   return routes.some((route) => pathname === route || pathname.startsWith(`${route}/`))
 }
 
-export const isNoindexRoute = (href: string): boolean => isUnder(NOINDEX_ROUTES, href)
+export const isNoindexRoute = (href: string): boolean => isUnder({ href, routes: NOINDEX_ROUTES })
 
 export const documentRobots = ({ mode, pathnames }: { readonly mode: string; readonly pathnames: readonly string[] }): string => {
-  if (mode !== ENVIRONMENT.PRODUCTION || pathnames.some((pathname) => isUnder(HIDDEN_ROUTES, pathname))) {
+  if (mode !== ENVIRONMENT.PRODUCTION || pathnames.some((pathname) => isUnder({ href: pathname, routes: HIDDEN_ROUTES }))) {
     return ROBOTS.NOINDEX_NOFOLLOW
   }
 
@@ -204,10 +204,11 @@ const articleTimes = (dates: PostDates): { readonly content: string; readonly pr
   ]
 }
 
-export const absoluteUrl = (baseUrl: string, path: string): string => new URL(path, baseUrl).toString()
+export const absoluteUrl = ({ baseUrl, path }: { readonly baseUrl: string; readonly path: string }): string =>
+  new URL(path, baseUrl).toString()
 
 export const localizedUrl = ({ baseUrl, locale, pathname }: { baseUrl: string; locale: SupportedLocale; pathname: string }): string =>
-  absoluteUrl(baseUrl, localizePathname({ locale, pathname }))
+  absoluteUrl({ baseUrl, path: localizePathname({ locale, pathname }) })
 
 export interface PageAuthor {
   readonly name: string

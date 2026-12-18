@@ -333,6 +333,7 @@ const lint = {
   plugins: ["unicorn", "typescript", "oxc", "react", "jsx-a11y", "import", "promise", "node"],
   rules: {
     ...SONAR_RULE_SETTINGS,
+    "code-style/named-arguments": "error",
     "code-style/no-comments": "error",
     "code-style/no-multiline-ternary": "error",
     "code-style/no-undefined-branch": "error",

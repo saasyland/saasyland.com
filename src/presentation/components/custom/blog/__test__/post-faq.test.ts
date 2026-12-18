@@ -40,7 +40,7 @@ const posts = readdirSync(BLOG_DIR)
 
 type StatusArgument = (typeof STATUS_ARGUMENTS)[number]
 
-const statusSelects = (text: string, argument: StatusArgument): SelectElement[] =>
+const statusSelects = ({ argument, text }: { readonly argument: StatusArgument; readonly text: string }): SelectElement[] =>
   parse(text).filter((node: MessageFormatElement): node is SelectElement => isSelectElement(node) && node.value === argument)
 
 interface StatusFormat {
@@ -92,7 +92,7 @@ describe("blog FAQs", () => {
   it.each(STATUS_ARGUMENTS)("words every sentence that changes with %s for both statuses", (argument) => {
     const texts = posts.flatMap(({ faq, file, locale, title }) =>
       [title, ...faq.flatMap(({ answer, question }) => [question, answer])]
-        .filter((text) => statusSelects(text, argument).length > 0)
+        .filter((text) => statusSelects({ argument, text }).length > 0)
         .map((text) => ({ file, locale, text })),
     )
 
@@ -102,7 +102,7 @@ describe("blog FAQs", () => {
       const available = formatWithStatus({ argument, locale, status: FEATURE_STATUS.AVAILABLE, text })
       const arriving = formatWithStatus({ argument, locale, status: FEATURE_STATUS.ARRIVING, text })
 
-      for (const select of statusSelects(text, argument)) {
+      for (const select of statusSelects({ argument, text })) {
         expect(Object.keys(select.options).toSorted(codeUnitOrder), file).toStrictEqual([FEATURE_STATUS.AVAILABLE, OTHER_OPTION])
       }
 

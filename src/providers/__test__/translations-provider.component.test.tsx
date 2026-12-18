@@ -32,21 +32,28 @@ const DateProbe = () => {
   )
 }
 
-const loadNamespaces = (queryClient: QueryClient, namespaces: readonly string[] = ROOT_NAMESPACES) =>
-  act(() => preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces, queryClient }))
+const loadNamespaces = ({
+  namespaces = ROOT_NAMESPACES,
+  queryClient,
+}: {
+  readonly namespaces?: readonly string[]
+  readonly queryClient: QueryClient
+}) => act(() => preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces, queryClient }))
 
 const renderDates = async () => {
   const queryClient = new QueryClient()
   await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
 
-  return renderWithRouter(
-    <Suspense fallback={PENDING}>
-      <TranslationsProvider>
-        <DateProbe />
-      </TranslationsProvider>
-    </Suspense>,
-    { queryClient },
-  )
+  return renderWithRouter({
+    queryClient,
+    ui: (
+      <Suspense fallback={PENDING}>
+        <TranslationsProvider>
+          <DateProbe />
+        </TranslationsProvider>
+      </Suspense>
+    ),
+  })
 }
 
 const Probe = () => {
@@ -62,17 +69,19 @@ const LandingProbe = () => {
 }
 
 it("loads shared translations through React Query before rendering consumers", async () => {
-  const { queryClient } = renderWithRouter(
-    <Suspense fallback={PENDING}>
-      <TranslationsProvider>
-        <Probe />
-      </TranslationsProvider>
-    </Suspense>,
-  )
+  const { queryClient } = renderWithRouter({
+    ui: (
+      <Suspense fallback={PENDING}>
+        <TranslationsProvider>
+          <Probe />
+        </TranslationsProvider>
+      </Suspense>
+    ),
+  })
   expect(screen.getByText(PENDING)).toBeInTheDocument()
   expect(screen.queryByText(errorsGlobalMessages.title)).toBeNull()
 
-  await loadNamespaces(queryClient)
+  await loadNamespaces({ queryClient })
 
   expect(screen.getByText(errorsGlobalMessages.title)).toBeInTheDocument()
   expect(queryClient.getQueryData(messagesQueryOptions({ locale: "en-US", namespace: "errors.global" }).queryKey)).toEqual(
@@ -106,7 +115,7 @@ it("adds the namespaces declared by matched routes to the shared translations", 
   )
   await act(() => router.load())
 
-  await loadNamespaces(queryClient, [...ROOT_NAMESPACES, "pages.landing"])
+  await loadNamespaces({ namespaces: [...ROOT_NAMESPACES, "pages.landing"], queryClient })
 
   expect(screen.getByText(pagesLandingMessages.metadata.title)).toBeInTheDocument()
   expect(screen.getByText(errorsGlobalMessages.title)).toBeInTheDocument()

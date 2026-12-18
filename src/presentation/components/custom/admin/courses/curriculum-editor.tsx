@@ -106,7 +106,7 @@ const useCurriculumOrder = (editor: Course["editor"]) => {
   })
 
   return (chapters: EditorChapter[]): void => {
-    if (curriculumOrdersMatch(chapters, editor.chapters)) {
+    if (curriculumOrdersMatch({ first: chapters, second: editor.chapters })) {
       return
     }
 
@@ -125,7 +125,7 @@ const useCurriculumOrder = (editor: Course["editor"]) => {
 }
 
 const rowTitle = (row: CurriculumRow): string =>
-  localize(row.kind === CURRICULUM_ROW.CHAPTER ? row.chapter.title : row.lesson.title, getCurrentLocale())
+  localize({ locale: getCurrentLocale(), text: row.kind === CURRICULUM_ROW.CHAPTER ? row.chapter.title : row.lesson.title })
 
 const draggedKind = (types: DragTypes) =>
   types.has(CURRICULUM_DRAG_TYPES[CURRICULUM_ROW.CHAPTER]) ? CURRICULUM_ROW.CHAPTER : CURRICULUM_ROW.LESSON
@@ -226,7 +226,7 @@ interface LessonRowProps {
 
 const LessonRow = ({ courseId, lesson, number }: LessonRowProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses")
-  const title = localize(lesson.title, getCurrentLocale())
+  const title = localize({ locale: getCurrentLocale(), text: lesson.title })
 
   const [isDeleting, setIsDeleting] = useState(false)
 
@@ -290,8 +290,8 @@ interface ChapterRowProps {
 
 const ChapterRow = ({ chapter, courseId, isFirst }: ChapterRowProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.curriculum")
-  const title = localize(chapter.title, getCurrentLocale())
-  const summary = localize(chapter.summary, getCurrentLocale())
+  const title = localize({ locale: getCurrentLocale(), text: chapter.title })
+  const summary = localize({ locale: getCurrentLocale(), text: chapter.summary })
   const [dialog, setDialog] = useState<ChapterDialogKind>()
 
   const remove = useCurriculumMutation(deleteChapterMutation)
@@ -394,7 +394,7 @@ const CurriculumList = ({ editor }: { readonly editor: Course["editor"] }): JSX.
 
   const { dragAndDropHooks } = useDragAndDrop<CurriculumRow>({
     getDropOperation: (target: DropTarget, types: DragTypes) =>
-      canDropInCurriculum(rows, draggedKind(types), target) ? DROP_MOVE : DROP_CANCEL,
+      canDropInCurriculum({ kind: draggedKind(types), rows, target }) ? DROP_MOVE : DROP_CANCEL,
 
     getItems: (keys) =>
       rows
@@ -404,7 +404,11 @@ const CurriculumList = ({ editor }: { readonly editor: Course["editor"] }): JSX.
     onReorder: ({ keys, target }) => {
       const [moved] = keys
       reorder(
-        moveInCurriculum(editor.chapters, { drop: { dropPosition: target.dropPosition, id: String(target.key) }, moved: String(moved) }),
+        moveInCurriculum({
+          chapters: editor.chapters,
+          drop: { dropPosition: target.dropPosition, id: String(target.key) },
+          moved: String(moved),
+        }),
       )
     },
 

@@ -10,7 +10,7 @@ import { bucketKey, pointsOf, timeSeries } from "~/src/modules/_core/utils/time-
 import { TimeSeriesBars, TimeSeriesChart } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 
 const NOW = new Date("2026-11-20T12:00:00.000Z")
-const SERIES = timeSeries(TIME_RANGE.LAST_7_DAYS, NOW)
+const SERIES = timeSeries({ now: NOW, range: TIME_RANGE.LAST_7_DAYS })
 const CHART = { height: 200, width: 320 } as const
 
 beforeAll(() => TimeSeriesBars.preload?.())
@@ -22,7 +22,10 @@ describe("time series chart", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect(CHART))
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(CHART.width)
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(CHART.height)
-    const points = pointsOf(SERIES, new Map(SERIES.starts.map((start, index) => [bucketKey(start, SERIES.bucket), index + 1])))
+    const points = pointsOf({
+      series: SERIES,
+      values: new Map(SERIES.starts.map((start, index) => [bucketKey({ bucket: SERIES.bucket, start }), index + 1])),
+    })
     const { container } = render(
       <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={{}} timeZone={I18N.DEFAULT_TIMEZONE}>
         <TimeSeriesChart
@@ -51,7 +54,10 @@ describe("time series chart", () => {
     vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue(DOMRect.fromRect(CHART))
     vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(CHART.width)
     vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(CHART.height)
-    const points = pointsOf(SERIES, new Map(SERIES.starts.map((start, index) => [bucketKey(start, SERIES.bucket), index + 1])))
+    const points = pointsOf({
+      series: SERIES,
+      values: new Map(SERIES.starts.map((start, index) => [bucketKey({ bucket: SERIES.bucket, start }), index + 1])),
+    })
     const before = points.map(({ start, value }) => ({ start, value: value * 10 }))
     const { container, rerender } = render(
       <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={{}} timeZone={I18N.DEFAULT_TIMEZONE}>

@@ -23,7 +23,15 @@ const PARSER = "parser"
 const SERVER = "server"
 const BUNDLER = "esbuild"
 
-const advisory = (id: string, name: string, severity: Advisory["severity"]): Advisory => ({
+const advisory = ({
+  id,
+  name,
+  severity,
+}: {
+  readonly id: string
+  readonly name: string
+  readonly severity: Advisory["severity"]
+}): Advisory => ({
   id,
   package: name,
   severity,
@@ -31,9 +39,9 @@ const advisory = (id: string, name: string, severity: Advisory["severity"]): Adv
   url: `${ADVISORY_URL}${id}`,
 })
 
-const HIGH = advisory(HIGH_ID, PARSER, ADVISORY_SEVERITY.HIGH)
-const CRITICAL = advisory(CRITICAL_ID, SERVER, ADVISORY_SEVERITY.CRITICAL)
-const MODERATE = advisory(MODERATE_ID, BUNDLER, ADVISORY_SEVERITY.MODERATE)
+const HIGH = advisory({ id: HIGH_ID, name: PARSER, severity: ADVISORY_SEVERITY.HIGH })
+const CRITICAL = advisory({ id: CRITICAL_ID, name: SERVER, severity: ADVISORY_SEVERITY.CRITICAL })
+const MODERATE = advisory({ id: MODERATE_ID, name: BUNDLER, severity: ADVISORY_SEVERITY.MODERATE })
 
 const exception = (overrides: Partial<AuditException>): AuditException => ({
   advisory: HIGH_ID,
@@ -71,15 +79,23 @@ describe("readAdvisories", () => {
 
 describe("evaluateAudit", () => {
   it("blocks every high and critical advisory without an exception and only notes the others", () => {
-    expect(evaluateAudit([HIGH, CRITICAL, MODERATE], [], NOW)).toStrictEqual({ ...EMPTY, below: [MODERATE], blocking: [HIGH, CRITICAL] })
+    expect(evaluateAudit({ advisories: [HIGH, CRITICAL, MODERATE], exceptions: [], now: NOW })).toStrictEqual({
+      ...EMPTY,
+      below: [MODERATE],
+      blocking: [HIGH, CRITICAL],
+    })
   })
 
   it("allows an advisory that a current exception names for the same package", () => {
-    expect(evaluateAudit([HIGH, CRITICAL], [exception({})], NOW)).toStrictEqual({ ...EMPTY, allowed: [HIGH], blocking: [CRITICAL] })
+    expect(evaluateAudit({ advisories: [HIGH, CRITICAL], exceptions: [exception({})], now: NOW })).toStrictEqual({
+      ...EMPTY,
+      allowed: [HIGH],
+      blocking: [CRITICAL],
+    })
   })
 
   it("does not let an exception for one package allow the same advisory in another", () => {
-    expect(evaluateAudit([HIGH], [exception({ package: SERVER })], NOW)).toStrictEqual({
+    expect(evaluateAudit({ advisories: [HIGH], exceptions: [exception({ package: SERVER })], now: NOW })).toStrictEqual({
       ...EMPTY,
       blocking: [HIGH],
       unused: [exception({ package: SERVER })],
@@ -89,20 +105,32 @@ describe("evaluateAudit", () => {
   it("fails an exception from the day it expires and blocks its advisory again", () => {
     const expired = exception({ expiresOn: "2026-11-25" })
 
-    expect(evaluateAudit([HIGH], [expired], NOW)).toStrictEqual({ ...EMPTY, blocking: [HIGH], expired: [expired] })
+    expect(evaluateAudit({ advisories: [HIGH], exceptions: [expired], now: NOW })).toStrictEqual({
+      ...EMPTY,
+      blocking: [HIGH],
+      expired: [expired],
+    })
   })
 
   it(`fails an exception that lasts more than ${String(AUDIT_EXCEPTION_MAX_DAYS)} days after its review, or that is reviewed in the future`, () => {
     const overlong = exception({ expiresOn: "2027-02-19", reviewedOn: "2026-11-20" })
     const future = exception({ reviewedOn: "2026-11-26" })
 
-    expect(evaluateAudit([HIGH], [overlong, future], NOW)).toStrictEqual({ ...EMPTY, allowed: [HIGH], overlong: [overlong, future] })
+    expect(evaluateAudit({ advisories: [HIGH], exceptions: [overlong, future], now: NOW })).toStrictEqual({
+      ...EMPTY,
+      allowed: [HIGH],
+      overlong: [overlong, future],
+    })
   })
 
   it("fails an exception that no longer matches a blocking advisory, so none outlives its reason", () => {
     const moderate = exception({ advisory: MODERATE_ID, package: BUNDLER })
 
-    expect(evaluateAudit([MODERATE], [moderate], NOW)).toStrictEqual({ ...EMPTY, below: [MODERATE], unused: [moderate] })
+    expect(evaluateAudit({ advisories: [MODERATE], exceptions: [moderate], now: NOW })).toStrictEqual({
+      ...EMPTY,
+      below: [MODERATE],
+      unused: [moderate],
+    })
   })
 })
 

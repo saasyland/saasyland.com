@@ -14,7 +14,7 @@ export const blogArchivePageCount = (posts: number): number => Math.max(BLOG_ARC
 export const blogArchivePath = (page: number): string =>
   page > BLOG_ARCHIVE.FIRST_PAGE ? `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}/${String(page)}` : ROUTES.BLOG.INDEX
 
-export const blogArchivePage = <TPost>(posts: readonly TPost[], page: number): TPost[] =>
+export const blogArchivePage = <TPost>({ page, posts }: { readonly page: number; readonly posts: readonly TPost[] }): TPost[] =>
   posts.slice((page - BLOG_ARCHIVE.FIRST_PAGE) * BLOG_ARCHIVE.PAGE_SIZE, page * BLOG_ARCHIVE.PAGE_SIZE)
 
 export const blogArchiveSequence = ({ page, pages }: { page: number; pages: number }): PageSequence => ({
@@ -51,7 +51,13 @@ export const searchTerms = ({ locale, query }: { locale: SupportedLocale; query:
     .split(WHITESPACE)
     .filter((term) => term.length > 0)
 
-export const sortBlogPosts = <TPost extends ArchivePost>(posts: readonly TPost[], sort: BlogSort): TPost[] =>
+export const sortBlogPosts = <TPost extends ArchivePost>({
+  posts,
+  sort,
+}: {
+  readonly posts: readonly TPost[]
+  readonly sort: BlogSort
+}): TPost[] =>
   posts.toSorted((first, second) => COMPARATORS[sort].map((compare) => compare(first, second)).find((order) => order !== 0) ?? 0)
 
 export const filterBlogPosts = <TPost extends ArchivePost>({

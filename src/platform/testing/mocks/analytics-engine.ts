@@ -22,7 +22,7 @@ export const failAnalyticsEngine = (): void => {
 const bucketRows = (query: string) => {
   const bucket = query.includes(`'${BUCKET_SQL_FORMATS[TIME_BUCKET.MONTH]}'`) ? TIME_BUCKET.MONTH : TIME_BUCKET.DAY
 
-  return [{ bucket: bucketKey(new Date(), bucket), ...TEST_TRAFFIC.totals }]
+  return [{ bucket: bucketKey({ bucket, start: new Date() }), ...TEST_TRAFFIC.totals }]
 }
 
 const GROUPINGS: readonly { readonly pattern: RegExp; readonly rows: (query: string) => readonly object[] }[] = [
@@ -32,7 +32,10 @@ const GROUPINGS: readonly { readonly pattern: RegExp; readonly rows: (query: str
   { pattern: /GROUP BY source, campaign ORDER BY visits DESC LIMIT \d+$/u, rows: () => TEST_TRAFFIC.sources },
 ]
 
-const refuse = (status: number, reason: string) => ({ reason, response: Response.json({ errors: [{ message: reason }] }, { status }) })
+const refuse = ({ reason, status }: { readonly reason: string; readonly status: number }) => ({
+  reason,
+  response: Response.json({ errors: [{ message: reason }] }, { status }),
+})
 
 export const analyticsEngineApi = {
   origin: ANALYTICS_SQL_API_ORIGIN,
@@ -43,11 +46,11 @@ export const analyticsEngineApi = {
 
   respond: async (request: Request) => {
     if (request.method !== "POST" || new URL(request.url).pathname !== analyticsSqlPath(env.CLOUDFLARE_ACCOUNT_ID)) {
-      return refuse(HTTP_STATUS.NOT_FOUND, `The test double does not serve ${request.method} ${request.url}`)
+      return refuse({ reason: `The test double does not serve ${request.method} ${request.url}`, status: HTTP_STATUS.NOT_FOUND })
     }
 
     if (request.headers.get("Authorization") !== `Bearer ${String(env.CLOUDFLARE_ANALYTICS_TOKEN)}`) {
-      return refuse(HTTP_STATUS.UNAUTHORIZED, "The API token is missing or invalid")
+      return refuse({ reason: "The API token is missing or invalid", status: HTTP_STATUS.UNAUTHORIZED })
     }
 
     if (isOutage.current) {
@@ -59,7 +62,7 @@ export const analyticsEngineApi = {
 
     const grouping = GROUPINGS.find(({ pattern }) => pattern.test(query))
     if (!body.endsWith(FORMAT_JSON) || !query.includes(`FROM ${ANALYTICS_DATASET} WHERE`) || grouping === undefined) {
-      return refuse(HTTP_STATUS.BAD_REQUEST, `The test double does not answer ${body}`)
+      return refuse({ reason: `The test double does not answer ${body}`, status: HTTP_STATUS.BAD_REQUEST })
     }
 
     const rows = grouping.rows(query)

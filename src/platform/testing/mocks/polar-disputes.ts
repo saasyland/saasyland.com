@@ -63,7 +63,7 @@ const disputesQuerySchema = zod.strictObject({
 const listDisputes = (request: Request) => {
   const query = disputesQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
   if (!query.success) {
-    return invalid("query", zod.prettifyError(query.error))
+    return invalid({ issues: zod.prettifyError(query.error), location: "query" })
   }
 
   const { limit, order_id: orderId, page } = query.data
@@ -71,10 +71,13 @@ const listDisputes = (request: Request) => {
     .filter((dispute) => dispute.order_id === orderId)
     .toSorted((first, second) => second.created_at.localeCompare(first.created_at))
 
-  return respond(HTTP_STATUS.OK, {
-    items: items.slice((page - 1) * limit, page * limit),
-    pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
-  } satisfies models.ListResourceDispute)
+  return respond({
+    body: {
+      items: items.slice((page - 1) * limit, page * limit),
+      pagination: { max_page: Math.max(1, Math.ceil(items.length / limit)), total_count: items.length },
+    } satisfies models.ListResourceDispute,
+    status: HTTP_STATUS.OK,
+  })
 }
 
 export const POLAR_DISPUTE_ENDPOINTS: readonly Endpoint[] = [

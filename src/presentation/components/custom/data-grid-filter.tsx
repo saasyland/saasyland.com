@@ -89,16 +89,33 @@ const dateRangeOf = <TData extends DataGridRow>(column: FilterColumn<TData>): Da
   return parsed.success ? parsed.data : {}
 }
 
-const dayOf = (moment: number, timeZone: string): CalendarDate => toCalendarDate(fromDate(new Date(moment), timeZone))
+const dayOf = ({ moment, timeZone }: { readonly moment: number; readonly timeZone: string }): CalendarDate =>
+  toCalendarDate(fromDate(new Date(moment), timeZone))
 
-const dayRange = (start: DateValue, end: DateValue, timeZone: string): DataGridDateRange => ({
+const dayRange = ({
+  end,
+  start,
+  timeZone,
+}: {
+  readonly end: DateValue
+  readonly start: DateValue
+  readonly timeZone: string
+}): DataGridDateRange => ({
   from: toCalendarDate(start).toDate(timeZone).getTime(),
   to: toCalendarDate(end).add({ days: 1 }).toDate(timeZone).getTime() - LAST_MOMENT_OF_DAY_MS,
 })
 
 const isBound = (value: number | undefined): value is number => value !== undefined && !Number.isNaN(value)
 
-const withBound = (range: DataGridNumberRange, bound: keyof DataGridNumberRange, value: number): DataGridNumberRange => {
+const withBound = ({
+  bound,
+  range,
+  value,
+}: {
+  readonly bound: keyof DataGridNumberRange
+  readonly range: DataGridNumberRange
+  readonly value: number
+}): DataGridNumberRange => {
   const next = { ...range, [bound]: value }
   const { max, min } = next
 
@@ -109,9 +126,10 @@ const useTimeZoneName = (): string => useTimeZone() ?? I18N.DEFAULT_TIMEZONE
 
 const BOUNDS = { AT_LEAST: "atLeast", AT_MOST: "atMost", BETWEEN: "between" } as const
 
-const shown = (value: number | undefined, show: (value: number) => string): string => (value === undefined ? "" : show(value))
+const shown = ({ show, value }: { readonly show: (value: number) => string; readonly value: number | undefined }): string =>
+  value === undefined ? "" : show(value)
 
-const boundsOf = (low: unknown, high: unknown): (typeof BOUNDS)[keyof typeof BOUNDS] => {
+const boundsOf = ({ high, low }: { readonly high: unknown; readonly low: unknown }): (typeof BOUNDS)[keyof typeof BOUNDS] => {
   if (low === undefined) {
     return BOUNDS.AT_MOST
   }
@@ -131,14 +149,20 @@ const useFilterSummary = (): (<TData extends DataGridRow>(column: FilterColumn<T
     if (filter.kind === DATA_GRID_FILTER.NUMBER_RANGE) {
       const { max, min } = numberRangeOf(column)
 
-      return t(`range.${boundsOf(min, max)}`, { max: shown(max, format.number), min: shown(min, format.number) })
+      return t(`range.${boundsOf({ high: max, low: min })}`, {
+        max: shown({ show: format.number, value: max }),
+        min: shown({ show: format.number, value: min }),
+      })
     }
 
     if (filter.kind === DATA_GRID_FILTER.DATE_RANGE) {
       const { from, to } = dateRangeOf(column)
       const day = (moment: number): string => format.dateTime(moment, "date")
 
-      return t(`date.${boundsOf(from, to)}`, { from: shown(from, day), to: shown(to, day) })
+      return t(`date.${boundsOf({ high: to, low: from })}`, {
+        from: shown({ show: day, value: from }),
+        to: shown({ show: day, value: to }),
+      })
     }
 
     const values = valuesOf(column)
@@ -161,9 +185,13 @@ const TextFilter = <TData extends DataGridRow>({
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters.text")
   const [text, setText] = useState(() => textOf(column))
-  const applying = useDebouncedCallback((value: string) => {
-    column.setFilterValue(value.trim())
-  }, DATA_GRID_TYPING_DELAY_MS)
+  const applying = useDebouncedCallback({
+    callback: (value: string) => {
+      column.setFilterValue(value.trim())
+    },
+
+    delay: DATA_GRID_TYPING_DELAY_MS,
+  })
 
   return (
     <TextField
@@ -255,7 +283,7 @@ const NumberRangeFilter = <TData extends DataGridRow>({ column }: { readonly col
         autoFocus
         className="flex flex-col gap-1.5"
         onChange={(value) => {
-          column.setFilterValue(withBound(range, "min", value))
+          column.setFilterValue(withBound({ bound: "min", range, value }))
         }}
         value={range.min ?? Number.NaN}
       >
@@ -265,7 +293,7 @@ const NumberRangeFilter = <TData extends DataGridRow>({ column }: { readonly col
       <NumberField
         className="flex flex-col gap-1.5"
         onChange={(value) => {
-          column.setFilterValue(withBound(range, "max", value))
+          column.setFilterValue(withBound({ bound: "max", range, value }))
         }}
         value={range.max ?? Number.NaN}
       >
@@ -286,7 +314,8 @@ const DateRangeFilter = <TData extends DataGridRow>({
   const t = useTranslations("components.custom.data-grid.filters.date")
   const timeZone = useTimeZoneName()
   const { from, to } = dateRangeOf(column)
-  const days = from !== undefined && to !== undefined && { defaultValue: { end: dayOf(to, timeZone), start: dayOf(from, timeZone) } }
+  const days = from !== undefined &&
+    to !== undefined && { defaultValue: { end: dayOf({ moment: to, timeZone }), start: dayOf({ moment: from, timeZone }) } }
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
@@ -301,7 +330,7 @@ const DateRangeFilter = <TData extends DataGridRow>({
               onPress={() => {
                 const end = today(timeZone)
                 const start = end.subtract(PRESET_SPANS[bucket](count)).add({ days: 1 })
-                column.setFilterValue(dayRange(start, end, timeZone))
+                column.setFilterValue(dayRange({ end, start, timeZone }))
               }}
               size="xs"
               variant="outline"
@@ -316,7 +345,7 @@ const DateRangeFilter = <TData extends DataGridRow>({
         className="mx-auto sm:mx-0"
         key={`${String(from)}-${String(to)}`}
         onChange={(value: RangeValue<DateValue>) => {
-          column.setFilterValue(dayRange(value.start, value.end, timeZone))
+          column.setFilterValue(dayRange({ end: value.end, start: value.start, timeZone }))
         }}
         {...days}
       />

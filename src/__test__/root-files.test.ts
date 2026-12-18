@@ -13,7 +13,7 @@ const TABLE_ENTRY = /^\| `(?<entry>[^`]+)` +\|/gmu
 
 const byName = (left: string, right: string): number => left.localeCompare(right)
 
-const trackedFiles = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["ls-files", "-z"], { encoding: "utf8" })
+const trackedFiles = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files", "-z"], { encoding: "utf8" })
   .stdout.split("\0")
   .filter((file) => file.length > 0)
 

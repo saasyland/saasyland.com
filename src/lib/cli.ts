@@ -26,8 +26,13 @@ const keepLegalAnswers = (selection: Stack["selection"]): Stack["selection"] => 
   return kept
 }
 
-export const resolveCliAnswers = (selection: Stack["selection"], supported: Stack["support"]["choices"]): Stack["partialAnswers"] =>
-  stackZodSchemas.flags.out.parse(resolveAnswers(keepLegalAnswers(selection), supported))
+export const resolveCliAnswers = ({
+  selection,
+  supported,
+}: {
+  readonly selection: Stack["selection"]
+  readonly supported: Stack["support"]["choices"]
+}): Stack["partialAnswers"] => stackZodSchemas.flags.out.parse(resolveAnswers(keepLegalAnswers(selection), supported))
 
 const isAnswer =
   ([choiceId, optionId]: Stack["answer"]) =>
@@ -68,7 +73,7 @@ export interface CliDependency {
   readonly questions: readonly string[]
 }
 
-const isWholeQuestion = (choiceId: string, subjects: readonly Stack["answer"][]): boolean => {
+const isWholeQuestion = ({ choiceId, subjects }: { readonly choiceId: string; readonly subjects: readonly Stack["answer"][] }): boolean => {
   const generated = cliGeneratedAnswers(choiceId)
 
   return (
@@ -86,7 +91,7 @@ export const cliDependencies = (): readonly CliDependency[] => {
 
   return [...new Set(needed.map(({ needs }) => needs))].map((needs) => {
     const subjects = needed.filter((entry) => entry.needs === needs).map(({ subject }) => subject)
-    const questions = [...new Set(subjects.map(([choiceId]) => choiceId))].filter((choiceId) => isWholeQuestion(choiceId, subjects))
+    const questions = [...new Set(subjects.map(([choiceId]) => choiceId))].filter((choiceId) => isWholeQuestion({ choiceId, subjects }))
 
     return { answers: subjects.filter(([choiceId]) => !questions.includes(choiceId)), needs, questions }
   })

@@ -44,7 +44,7 @@ export const Route = createFileRoute("/auth/verify-email")({
     }
 
     if (search.token !== undefined) {
-      const email = readUnverifiedJwtPayload(search.token, tokenPayloadSchema)?.email
+      const email = readUnverifiedJwtPayload({ token: search.token, schema: tokenPayloadSchema })?.email
       const { publicHref: callbackURL } = buildLocation({
         search: { email, redirect: search.redirect, verified: true },
         to: ROUTES.AUTH.VERIFY_EMAIL,

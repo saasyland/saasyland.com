@@ -70,7 +70,7 @@ const renderInvitations = (rows: Invitation["open"][] = [grace]) => {
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
   return {
-    ...renderAdminPage(InvitationsRoute.options.component, { path: "/admin/users/invitations", queryClient }),
+    ...renderAdminPage({ Page: InvitationsRoute.options.component, path: "/admin/users/invitations", queryClient }),
     invalidateQueries,
     user: userEvent.setup({ delay: null }),
   }
@@ -82,7 +82,7 @@ const openInviteDialog = async (user: User): Promise<HTMLElement> => {
   return screen.getByRole("dialog")
 }
 
-const choose = async (user: User, field: string, option: string): Promise<void> => {
+const choose = async ({ field, option, user }: { readonly field: string; readonly option: string; readonly user: User }): Promise<void> => {
   await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: new RegExp(field, "u") }))
   await user.click(screen.getByRole("option", { name: option }))
 }
@@ -113,7 +113,7 @@ beforeEach(() => {
 
 describe("the invitations tab", () => {
   it("selects the invitations tab from /admin/users/invitations", () => {
-    renderAdminPage(UsersLayoutRoute.options.component, { path: "/admin/users/invitations" })
+    renderAdminPage({ Page: UsersLayoutRoute.options.component, path: "/admin/users/invitations" })
 
     expect(screen.getByRole("tab", { name: navigationTeamMessages.userTabs.invitations })).toHaveAttribute("aria-selected", "true")
     expect(screen.getByRole("tab", { name: navigationAuthMessages.userTabs.allUsers })).toHaveAttribute("aria-selected", "false")
@@ -202,8 +202,8 @@ describe("inviting a user", () => {
     const { invalidateQueries, user } = renderInvitations()
     const dialog = await fillInvitation(user)
     expect(dialog).toHaveTextContent(matchedText(t("dialog.description", { days: INVITATION_LIFETIME_DAYS })))
-    await choose(user, labels.dialog.role, roleLabels.admin)
-    await choose(user, labels.dialog.language, getLocaleName(LANGUAGE))
+    await choose({ field: labels.dialog.role, option: roleLabels.admin, user })
+    await choose({ field: labels.dialog.language, option: getLocaleName(LANGUAGE), user })
     await user.click(within(dialog).getByRole("button", { name: labels.dialog.confirm }))
 
     await waitFor(() => {

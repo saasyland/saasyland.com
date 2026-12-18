@@ -45,12 +45,15 @@ const impersonated = () => {
 const renderBanner = (session: ReturnType<typeof createAuthSessionFixture> | null) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
-  const result = renderWithRouter(
-    <IntlProvider locale="en-US" messages={messages}>
-      <ImpersonationBanner />
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(ROUTES.APP.INDEX) },
-  )
+  const result = renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path: ROUTES.APP.INDEX }),
+    ui: (
+      <IntlProvider locale="en-US" messages={messages}>
+        <ImpersonationBanner />
+      </IntlProvider>
+    ),
+  })
 
   return { ...result, user: userEvent.setup({ delay: null }) }
 }

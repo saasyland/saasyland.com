@@ -2,7 +2,11 @@ import { screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
+import {
+  type SettingsRenderOptions,
+  renderSettings,
+  settingsSession,
+} from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { BackupCodes } from "~/src/presentation/components/custom/settings/backup-codes"
 
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
@@ -12,10 +16,10 @@ const labels = authSecurityMessages.twoFactor
 const BACKUP_CODES = ["first-backup-code", "second-backup-code"] as const
 const DATA_URL_PREFIX = "data:text/plain;charset=utf-8,"
 
-const renderCodes = (options: Parameters<typeof renderSettings>[1] = {}) => {
+const renderCodes = (options: SettingsRenderOptions = {}) => {
   const onDone = vi.fn<() => void>()
 
-  return { ...renderSettings(<BackupCodes backupCodes={BACKUP_CODES} onDone={onDone} />, options), onDone }
+  return { ...renderSettings({ ...options, ui: <BackupCodes backupCodes={BACKUP_CODES} onDone={onDone} /> }), onDone }
 }
 
 const downloadedFile = (): string => {

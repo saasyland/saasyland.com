@@ -60,8 +60,8 @@ export const sendUpgradeRevocationEmail = async ({
   const currency = orderCurrencySchema.parse(order.currency)
   const [messages, tierName, keptTierName] = await Promise.all([
     loadNamespace<typeof licenseRevocationMessages>({ locale, namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE }),
-    localizedTierName(locale, tier),
-    localizedTierName(locale, origin.tier),
+    localizedTierName({ locale, tier }),
+    localizedTierName({ locale, tier: origin.tier }),
   ])
 
   await sendEmail({
@@ -73,7 +73,7 @@ export const sendUpgradeRevocationEmail = async ({
       messages,
       orderedAt: new Date(order.created_at),
       reference: order.invoice_number ?? order.id,
-      refunded: { amount: fromMinorUnits(order.refunded_amount + order.refunded_tax_amount, currency), currency },
+      refunded: { amount: fromMinorUnits({ currency, minorUnits: order.refunded_amount + order.refunded_tax_amount }), currency },
       status: notice,
       tierName,
     }),

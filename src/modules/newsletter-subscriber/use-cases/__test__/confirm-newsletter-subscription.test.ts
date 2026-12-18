@@ -65,7 +65,9 @@ describe("confirm-newsletter-subscription", () => {
     expect.hasAssertions()
     mockMatchingToken()
 
-    await expect(executeMutation(confirmNewsletterSubscriptionMutation, { token: TOKEN })).resolves.toMatchObject({ confirmed: true })
+    await expect(executeMutation({ options: confirmNewsletterSubscriptionMutation, variables: { token: TOKEN } })).resolves.toMatchObject({
+      confirmed: true,
+    })
 
     expect(dbMocks.set).toHaveBeenCalledWith(expect.objectContaining({ status: NEWSLETTER_STATUS.SUBSCRIBED }))
     expect(getSentEmails()).toStrictEqual([

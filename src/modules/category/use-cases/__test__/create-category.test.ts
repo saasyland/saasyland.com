@@ -60,9 +60,12 @@ describe("create-category", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
 
     await expect(
-      executeMutation(createCategoryMutation, {
-        kind: dbMocks.dbRow.kind,
-        name: "SaaS Plans",
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
       }),
     ).resolves.toMatchObject(dbMocks.dbRow)
 
@@ -77,9 +80,12 @@ describe("create-category", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
 
     await expect(
-      executeMutation(createCategoryMutation, {
-        kind: dbMocks.dbRow.kind,
-        name: "SaaS Plans",
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
       }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

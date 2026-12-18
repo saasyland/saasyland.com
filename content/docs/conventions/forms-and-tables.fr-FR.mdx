@@ -30,7 +30,7 @@ return (
     method="post"
     noValidate
     onSubmit={(event) => {
-      void submitForm(event, form)
+      void submitForm({ event, form })
     }}
   >
 ```
@@ -111,7 +111,7 @@ Quand le serveur rejette un seul champ, l’erreur va sous ce champ plutôt que 
 ```tsx
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-    showFieldError(formApi, { controlId: "sign-up-password", field: "password", message: error.message })
+    showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
     return
   }
   toast.error(errorMessage(error))

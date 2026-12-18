@@ -73,10 +73,18 @@ export const draftBranch = (slug: string): string => `${POST_DRAFT_BRANCH_PREFIX
 
 export const branchUrl = (slug: string): string => `${APP_GITHUB_URL}/tree/${draftBranch(slug)}`
 
-const readPostFiles = async (credentials: GitHubAppCredentials, { ref, slug }: { readonly ref: string; readonly slug: string }) => {
+const readPostFiles = async ({
+  credentials,
+  ref,
+  slug,
+}: {
+  readonly credentials: GitHubAppCredentials
+  readonly ref: string
+  readonly slug: string
+}) => {
   const entries = await Promise.all(
     I18N.SUPPORTED_LOCALES.map(
-      async (locale) => [locale, await readRepositoryFile(credentials, { path: postFilePath({ locale, slug }), ref })] as const,
+      async (locale) => [locale, await readRepositoryFile({ credentials, path: postFilePath({ locale, slug }), ref })] as const,
     ),
   )
 
@@ -103,11 +111,11 @@ const readPostEditor = async (slug: string) => {
 
   const branch = draftBranch(slug)
   const [head, pullRequest, published] = await Promise.all([
-    branchHead(credentials, branch),
-    findPullRequest(credentials, branch),
-    readPostFiles(credentials, { ref: GITHUB_MAIN_BRANCH, slug }),
+    branchHead({ branch, credentials }),
+    findPullRequest({ branch, credentials }),
+    readPostFiles({ credentials, ref: GITHUB_MAIN_BRANCH, slug }),
   ])
-  const files = head === undefined ? published : await readPostFiles(credentials, { ref: head, slug })
+  const files = head === undefined ? published : await readPostFiles({ credentials, ref: head, slug })
 
   return { configured: true, files, head, published, pullRequest } as const
 }
@@ -144,18 +152,20 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
 
   const branch = draftBranch(slug)
 
-  const current = await branchHead(credentials, branch)
+  const current = await branchHead({ branch, credentials })
   if (current !== head) {
     return { outcome: POST_SAVE.CONFLICT } as const
   }
 
-  const sha = await commitFiles(credentials, {
+  const sha = await commitFiles({
+    credentials,
     files: entries.map(({ locale, source }) => ({ content: source, path: postFilePath({ locale, slug }) })),
     message: `docs(blog): save the draft of ${slug}`,
     parent: current ?? (await mainHead(credentials)),
   })
+  const placeBranch = current === undefined ? createBranch : moveBranch
   try {
-    await (current === undefined ? createBranch(credentials, { branch, sha }) : moveBranch(credentials, { branch, sha }))
+    await placeBranch({ branch, credentials, sha })
   } catch (error) {
     if (isRefused(error)) {
       return { outcome: POST_SAVE.CONFLICT } as const
@@ -200,17 +210,23 @@ const changelogEntry = async ({
   return `${CHANGELOG_BULLET}${entry}\n`
 }
 
-const openPullRequest = (
-  credentials: GitHubAppCredentials,
-  { existing, slug }: { readonly existing: GitHubPullRequest | undefined; readonly slug: string },
-): Promise<GitHubPullRequest> => {
+const openPullRequest = ({
+  credentials,
+  existing,
+  slug,
+}: {
+  readonly credentials: GitHubAppCredentials
+  readonly existing: GitHubPullRequest | undefined
+  readonly slug: string
+}): Promise<GitHubPullRequest> => {
   if (existing?.state === GITHUB_PULL_REQUEST_STATE.OPEN) {
     return Promise.resolve(existing)
   }
 
-  return createPullRequest(credentials, {
+  return createPullRequest({
     body: `Publishes the blog post ${postUrl(slug)} from the admin editor, with its changelog entry in every language.`,
     branch: draftBranch(slug),
+    credentials,
     title: `docs(blog): publish ${slug}`,
   })
 }
@@ -222,11 +238,11 @@ const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) =>
   }
 
   const branch = draftBranch(slug)
-  if ((await branchHead(credentials, branch)) !== head) {
+  if ((await branchHead({ branch, credentials })) !== head) {
     return { outcome: POST_PUBLISH.CONFLICT } as const
   }
 
-  const files = await readPostFiles(credentials, { ref: head, slug })
+  const files = await readPostFiles({ credentials, ref: head, slug })
 
   const sources = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
     const source = files[locale]
@@ -238,13 +254,13 @@ const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) =>
   }
 
   const [existing, published] = await Promise.all([
-    findPullRequest(credentials, branch),
-    readRepositoryFile(credentials, { path: postFilePath({ locale: I18N.DEFAULT_LOCALE, slug }), ref: GITHUB_MAIN_BRANCH }),
+    findPullRequest({ branch, credentials }),
+    readRepositoryFile({ credentials, path: postFilePath({ locale: I18N.DEFAULT_LOCALE, slug }), ref: GITHUB_MAIN_BRANCH }),
   ])
-  const pullRequest = await openPullRequest(credentials, { existing, slug })
+  const pullRequest = await openPullRequest({ credentials, existing, slug })
 
   const changelogPath = changelogFilePath({ locale: I18N.DEFAULT_LOCALE, number: pullRequest.number })
-  if ((await readRepositoryFile(credentials, { path: changelogPath, ref: head })) !== undefined) {
+  if ((await readRepositoryFile({ credentials, path: changelogPath, ref: head })) !== undefined) {
     return { outcome: POST_PUBLISH.PUBLISHED, pullRequest } as const
   }
 
@@ -254,12 +270,13 @@ const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) =>
       path: changelogFilePath({ locale, number: pullRequest.number }),
     })),
   )
-  const sha = await commitFiles(credentials, {
+  const sha = await commitFiles({
+    credentials,
     files: changelog,
     message: `docs(changelog): add the entry for #${String(pullRequest.number)}`,
     parent: head,
   })
-  await moveBranch(credentials, { branch, sha })
+  await moveBranch({ branch, credentials, sha })
 
   return { outcome: POST_PUBLISH.PUBLISHED, pullRequest: { ...pullRequest, head: sha } } as const
 }
@@ -280,12 +297,12 @@ const readPublishStatus = async (slug: string) => {
     return { pullRequest: credentials }
   }
 
-  const pullRequest = await findPullRequest(credentials, draftBranch(slug))
+  const pullRequest = await findPullRequest({ branch: draftBranch(slug), credentials })
   if (pullRequest === undefined) {
     return { pullRequest }
   }
 
-  const runs = await checkRuns(credentials, pullRequest.head)
+  const runs = await checkRuns({ credentials, sha: pullRequest.head })
   const failed = runs.filter(({ conclusion }) => conclusion !== null && !GITHUB_PASSING_CONCLUSIONS.includes(conclusion))
 
   return {

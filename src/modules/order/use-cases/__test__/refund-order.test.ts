@@ -42,13 +42,16 @@ const KIT: PolarProduct = {
 
 const placedOrder = (): string => createPolarOrder({ externalCustomerId: BUYER_ID, productId: KIT.id }).id
 
-const refund = (orderId: string, overrides: Partial<Order["refundOrder"]> = {}) =>
-  executeMutation(refundOrderMutation, {
-    amount: 49,
-    idempotencyKey: crypto.randomUUID(),
-    orderId,
-    reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST,
-    ...overrides,
+const refund = ({ orderId, overrides = {} }: { readonly orderId: string; readonly overrides?: Partial<Order["refundOrder"]> }) =>
+  executeMutation({
+    options: refundOrderMutation,
+    variables: {
+      amount: 49,
+      idempotencyKey: crypto.randomUUID(),
+      orderId,
+      reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST,
+      ...overrides,
+    },
   })
 
 const refundsOf = async (orderId: string) => {
@@ -74,7 +77,7 @@ describe("refund-order", () => {
   it("refunds the whole order in Polar with its reason and note", async () => {
     const orderId = placedOrder()
 
-    const refunded = await refund(orderId, { comment: " Asked by email " })
+    const refunded = await refund({ orderId, overrides: { comment: " Asked by email " } })
 
     expect(refunded.amount).toStrictEqual({ amount: 49, currency: "USD" })
     expect(refunded.status).toBe(POLAR_REFUND_STATUS.SUCCEEDED)
@@ -85,7 +88,7 @@ describe("refund-order", () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://127.0.0.1:3000/", { headers: { [COUNTRY_HEADER]: "PL" } }))
     const orderId = placedOrder()
 
-    await refund(orderId)
+    await refund({ orderId })
 
     expect(await auditEntries()).toStrictEqual([{ action: AUDIT_LOG_ACTION.REFUND, actorId: ADMIN_ID, country: "PL", targetId: orderId }])
   })
@@ -93,7 +96,7 @@ describe("refund-order", () => {
   it("refunds part of an order and leaves the rest refundable", async () => {
     const orderId = placedOrder()
 
-    await refund(orderId, { amount: 20, reason: POLAR_REFUND_REASON.SATISFACTION_GUARANTEE })
+    await refund({ orderId, overrides: { amount: 20, reason: POLAR_REFUND_REASON.SATISFACTION_GUARANTEE } })
 
     expect(polarOrderOf(orderId)).toMatchObject({
       refundable_amount: 2900,
@@ -104,9 +107,9 @@ describe("refund-order", () => {
 
   it("refuses more than the order has left to refund, before asking Polar", async () => {
     const orderId = placedOrder()
-    await refund(orderId, { amount: 20 })
+    await refund({ orderId, overrides: { amount: 20 } })
 
-    await expect(refund(orderId, { amount: 30 })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(refund({ orderId, overrides: { amount: 30 } })).rejects.toThrow(ERROR_CODES.VALIDATION)
     expect(polarOrderOf(orderId).refunded_amount).toBe(2000)
     expect(await auditEntries()).toHaveLength(1)
   })
@@ -126,15 +129,15 @@ describe("refund-order", () => {
     expect(orderZodSchemas.refundOrder.safeParse(terms).error?.issues.map(({ message: text, path }) => [path, text])).toStrictEqual([
       [[field], message],
     ])
-    await expect(executeMutation(refundOrderMutation, terms)).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: refundOrderMutation, variables: terms })).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("refunds once when the same request comes again, as a retry after a lost answer does, and returns the first refund", async () => {
     const orderId = placedOrder()
     const idempotencyKey = crypto.randomUUID()
 
-    const first = await refund(orderId, { amount: 20, idempotencyKey })
-    const retried = await refund(orderId, { amount: 20, idempotencyKey })
+    const first = await refund({ orderId, overrides: { amount: 20, idempotencyKey } })
+    const retried = await refund({ orderId, overrides: { amount: 20, idempotencyKey } })
 
     expect(retried).toStrictEqual(first)
     expect(polarOrderOf(orderId).refunded_amount).toBe(2000)
@@ -146,19 +149,19 @@ describe("refund-order", () => {
     const orderId = placedOrder()
     await withinRateLimit({ key: `${ORDER_REFUND_LOCK.KIND}:${orderId}`, limit: 1, windowSeconds: ORDER_REFUND_LOCK.SECONDS })
 
-    await expect(refund(orderId, { amount: 20 })).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.CONFLICT)
     expect(polarOrderOf(orderId).refunded_amount).toBe(0)
 
-    await refund(placedOrder(), { amount: 20 })
+    await refund({ orderId: placedOrder(), overrides: { amount: 20 } })
     const other = placedOrder()
-    await refund(other, { amount: 10 })
-    await refund(other, { amount: 10 })
+    await refund({ orderId: other, overrides: { amount: 10 } })
+    await refund({ orderId: other, overrides: { amount: 10 } })
     expect(polarOrderOf(other).refunded_amount).toBe(2000)
   })
 
   it("frees the order when the refund fails, so the next attempt is not refused as in progress", async () => {
-    await expect(refund(MISSING_ORDER_ID)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
-    await expect(refund(MISSING_ORDER_ID)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(refund({ orderId: MISSING_ORDER_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(refund({ orderId: MISSING_ORDER_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("says Polar refused the refund when Polar answers that it cannot be made", async () => {
@@ -168,7 +171,7 @@ describe("refund-order", () => {
       new PolarClientError(HTTP_STATUS.UNPROCESSABLE_CONTENT, { detail: "Refund amount exceeds" }),
     )
 
-    await expect(refund(orderId, { amount: 20 })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.VALIDATION)
     expect(consoleError).toHaveBeenCalledWith("[order] Polar refused a refund", expect.any(PolarClientError))
   })
 
@@ -180,24 +183,24 @@ describe("refund-order", () => {
     vi.spyOn(console, "error").mockReturnValue()
     vi.spyOn(polar.refunds, "create").mockRejectedValue(error)
 
-    await expect(refund(orderId, { amount: 20 })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(refund({ orderId, overrides: { amount: 20 } })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
   })
 
   it("says an order Polar does not have is not found", async () => {
-    await expect(refund(MISSING_ORDER_ID)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(refund({ orderId: MISSING_ORDER_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it.each([POLAR_SCOPE.ORDERS, POLAR_SCOPE.REFUNDS_WRITE])("passes on Polar's refusal when the token lacks %s", async (scope) => {
     const orderId = placedOrder()
     revokePolarScope(scope)
 
-    await expect(refund(orderId)).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(refund({ orderId })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${scope} scope`)])
   })
 
   it("refuses a caller who may not refund orders", async () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID }))
 
-    await expect(refund(placedOrder())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(refund({ orderId: placedOrder() })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })

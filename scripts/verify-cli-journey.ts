@@ -32,12 +32,16 @@ const home = mkdtempSync(join(tmpdir(), "saasyland-cli-journey-"))
 
 try {
   const summary = verifyCliJourney((args) => {
-    const { status, stdout } = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.ENV), [PACKAGE_MANAGER.NPM.exec, NPX_ASSUME_YES, ...args], {
-      cwd: home,
-      encoding: "utf8",
-      env: { ...process.env, [CLI_VARIABLE.LICENSE_KEY]: licenseKey, HOME: home, XDG_CONFIG_HOME: home },
-      stdio: ["ignore", "pipe", "inherit"],
-    })
+    const { status, stdout } = spawnSync(
+      systemExecutable({ name: SYSTEM_EXECUTABLE.ENV }),
+      [PACKAGE_MANAGER.NPM.exec, NPX_ASSUME_YES, ...args],
+      {
+        cwd: home,
+        encoding: "utf8",
+        env: { ...process.env, [CLI_VARIABLE.LICENSE_KEY]: licenseKey, HOME: home, XDG_CONFIG_HOME: home },
+        stdio: ["ignore", "pipe", "inherit"],
+      },
+    )
 
     return { status: status ?? FAILURE_EXIT_CODE, stdout }
   })

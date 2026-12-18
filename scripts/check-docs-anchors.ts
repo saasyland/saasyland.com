@@ -120,7 +120,7 @@ const linksOnLine = (line: Line & { file: string; pages: ReadonlyMap<string, unk
   ...repositoryLinks(line),
 ]
 
-const linesOf = (file: string, source: string): Line[] => {
+const linesOf = ({ file, source }: { readonly file: string; readonly source: string }): Line[] => {
   if (file.endsWith(JSON_FILE)) {
     return source.split("\n").map((text, index) => ({ line: index + 1, text }))
   }
@@ -136,7 +136,7 @@ export const anchorLinksOf = ({
   file: string
   pages: ReadonlyMap<string, unknown>
   source: string
-}): AnchorLink[] => linesOf(file, source).flatMap((line) => linksOnLine({ ...line, file, pages }))
+}): AnchorLink[] => linesOf({ file, source }).flatMap((line) => linksOnLine({ ...line, file, pages }))
 
 interface Heading {
   readonly custom: boolean
@@ -155,7 +155,7 @@ const stepText = (text: string): string => {
   return text.replace(STEP_TAG, "")
 }
 
-const headingOf = (text: string, steps: boolean): Heading => {
+const headingOf = ({ steps, text }: { readonly steps: boolean; readonly text: string }): Heading => {
   const content = (steps ? stepText(text) : text).trim()
 
   if (content.includes(CUSTOM_ID_START) && content.endsWith(CUSTOM_ID_END)) {
@@ -168,7 +168,7 @@ const headingOf = (text: string, steps: boolean): Heading => {
 export const headingIdsOf = ({ source, steps }: { source: string; steps: boolean }): Set<string> => {
   const headings = codeBlocksOf(withoutFrontmatter(source))
     .prose.filter(({ text }) => HEADING.test(text))
-    .map(({ text }) => headingOf(text.replace(HEADING, ""), steps))
+    .map(({ text }) => headingOf({ steps, text: text.replace(HEADING, "") }))
   const ids = createHeadingIds((_page, slug) =>
     headings.map(({ custom, text }) => {
       const slugged = slug([text])

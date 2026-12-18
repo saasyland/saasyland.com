@@ -18,11 +18,15 @@ export type AnalyticsCredentials = zod.infer<typeof credentialsSchema>
 
 export const analyticsCredentials = (): AnalyticsCredentials | undefined => credentialsSchema.safeParse(env).data
 
-export const queryAnalyticsEngine = async <TRow>(
-  credentials: AnalyticsCredentials,
-  query: string,
-  row: zod.ZodType<TRow>,
-): Promise<TRow[]> => {
+export const queryAnalyticsEngine = async <TRow>({
+  credentials,
+  query,
+  row,
+}: {
+  readonly credentials: AnalyticsCredentials
+  readonly query: string
+  readonly row: zod.ZodType<TRow>
+}): Promise<TRow[]> => {
   const response = await fetch(`${ANALYTICS_SQL_API_ORIGIN}${analyticsSqlPath(credentials.CLOUDFLARE_ACCOUNT_ID)}`, {
     body: `${query} FORMAT JSON`,
     headers: { Authorization: `Bearer ${credentials.CLOUDFLARE_ANALYTICS_TOKEN}` },

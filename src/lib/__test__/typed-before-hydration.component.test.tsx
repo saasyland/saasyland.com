@@ -107,7 +107,7 @@ const prerender = (element: JSX.Element): HTMLDivElement => {
   return container
 }
 
-const hydrate = (container: HTMLDivElement, element: JSX.Element): void => {
+const hydrate = ({ container, element }: { readonly container: HTMLDivElement; readonly element: JSX.Element }): void => {
   act(() => {
     hydrateRoot(container, element)
   })
@@ -124,7 +124,7 @@ it("keeps an email typed before the page hydrated, reports it as a change and gi
   const field = screen.getByRole("textbox", { name: "Email" })
   Reflect.set(field, "value", TYPED)
 
-  hydrate(container, <EmailField {...before} forwardedRef={forwardedRef} />)
+  hydrate({ container, element: <EmailField {...before} forwardedRef={forwardedRef} /> })
 
   expect(field).toHaveValue(TYPED)
   expect(before.onChange).toHaveBeenCalledExactlyOnceWith(TYPED)
@@ -137,12 +137,14 @@ it("reports an email typed before the page hydrated once, even when React attach
   const container = prerender(<Input aria-label="Email" />)
   Reflect.set(screen.getByRole("textbox", { name: "Email" }), "value", TYPED)
 
-  hydrate(
+  hydrate({
     container,
-    <StrictMode>
-      <UncontrolledEmailField {...before} />
-    </StrictMode>,
-  )
+    element: (
+      <StrictMode>
+        <UncontrolledEmailField {...before} />
+      </StrictMode>
+    ),
+  })
 
   expect(before.onChange).toHaveBeenCalledExactlyOnceWith(TYPED)
   expect(before.onBlur).toHaveBeenCalledOnce()
@@ -155,7 +157,7 @@ it("leaves the blur to an email field the visitor is still typing in", () => {
   field.focus()
   Reflect.set(field, "value", TYPED)
 
-  hydrate(container, <EmailField {...before} />)
+  hydrate({ container, element: <EmailField {...before} /> })
 
   expect(field).toHaveValue(TYPED)
   expect(field).toHaveFocus()
@@ -169,7 +171,7 @@ it("keeps a note typed before the page hydrated", () => {
   const field = screen.getByRole("textbox", { name: "Note" })
   Reflect.set(field, "value", NOTE)
 
-  hydrate(container, <NoteField {...before} />)
+  hydrate({ container, element: <NoteField {...before} /> })
 
   expect(field).toHaveValue(NOTE)
   expect(before.onChange).toHaveBeenCalledExactlyOnceWith(NOTE)
@@ -179,7 +181,7 @@ it("reports nothing for a field nobody typed in before the page hydrated", () =>
   const before = handlers()
   const container = prerender(<EmailField {...before} />)
 
-  hydrate(container, <EmailField {...before} />)
+  hydrate({ container, element: <EmailField {...before} /> })
 
   expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("")
   expect(before.onChange).not.toHaveBeenCalled()
@@ -191,7 +193,7 @@ it("puts an email typed before the page hydrated into the form's state and valid
   const field = screen.getByRole("textbox", { name: "Email" })
   Reflect.set(field, "value", "ada")
 
-  hydrate(container, <EmailForm />)
+  hydrate({ container, element: <EmailForm /> })
 
   expect(field).toHaveValue("ada")
   expect(screen.getByRole("status", { name: "Form value" })).toHaveTextContent("ada")

@@ -84,13 +84,13 @@ const LocalizedForm = ({ onSave }: { readonly onSave: (values: Values) => void }
 
     validators: { onChange: schema },
   })
-  const languages = useFormLocale(form, ({ summary, title }) => ({ texts: { summary, title } }))
+  const languages = useFormLocale({ form, localized: ({ summary, title }) => ({ texts: { summary, title } }) })
 
   return (
     <form
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form, languages.showFirstInvalid)
+        void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
       }}
     >
       <FormLanguages languages={languages}>
@@ -121,19 +121,25 @@ const LocalizedForm = ({ onSave }: { readonly onSave: (values: Values) => void }
 
 const renderForm = () => {
   const onSave = vi.fn<(values: Values) => void>()
-  renderAdmin(<LocalizedForm onSave={onSave} />)
+  renderAdmin({ ui: <LocalizedForm onSave={onSave} /> })
 
   return { onSave, user: userEvent.setup({ delay: null }) }
 }
 
 const languagePicker = (): HTMLElement => screen.getByRole("button", { name: new RegExp(copy.label, "u") })
 
-const chooseLanguage = async (user: ReturnType<typeof userEvent.setup>, locale: SupportedLocale): Promise<void> => {
+const chooseLanguage = async ({
+  locale,
+  user,
+}: {
+  readonly locale: SupportedLocale
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   await user.click(languagePicker())
   await user.click(await screen.findByRole("option", { name: new RegExp(locale, "u") }))
 }
 
-const progress = (complete: number): string => matchableText(copy.progress, { complete, total: LOCALES.length })
+const progress = (complete: number): string => matchableText({ message: copy.progress, values: { complete, total: LOCALES.length } })
 
 describe("FormLanguages", () => {
   it("keeps one compact control for every supported language, however many there are", async () => {
@@ -157,18 +163,18 @@ describe("FormLanguages", () => {
   it("switches every field to the chosen language and rates each language", async () => {
     const { onSave, user } = renderForm()
 
-    await fill(user, screen.getByLabelText("Title"), "Pricing")
-    await fill(user, screen.getByLabelText("Summary"), "How it works.")
+    await fill({ field: screen.getByLabelText("Title"), text: "Pricing", user })
+    await fill({ field: screen.getByLabelText("Summary"), text: "How it works.", user })
     expect(screen.getByText(progress(1))).toBeVisible()
-    await chooseLanguage(user, "pl-PL")
+    await chooseLanguage({ locale: "pl-PL", user })
     expect(screen.getByLabelText("Title")).toHaveAttribute("lang", "pl-PL")
     expect(screen.getByLabelText("Summary")).toHaveValue("")
-    await fill(user, screen.getByLabelText("Title"), "Cennik")
+    await fill({ field: screen.getByLabelText("Title"), text: "Cennik", user })
     await user.click(languagePicker())
     const polish = await screen.findByRole("option", { name: /pl-PL/u })
     expect(polish).toHaveTextContent(copy.states.partial)
     await user.click(polish)
-    await fill(user, screen.getByLabelText("Summary"), "Jak to działa.")
+    await fill({ field: screen.getByLabelText("Summary"), text: "Jak to działa.", user })
     expect(screen.getByText(progress(2))).toBeVisible()
     await user.click(screen.getByRole("button", { name: "Save" }))
 
@@ -181,10 +187,10 @@ describe("FormLanguages", () => {
   it("names the other languages with errors and moves to them", async () => {
     const { user } = renderForm()
 
-    await fill(user, screen.getByLabelText("Title"), "Pricing")
-    await chooseLanguage(user, "de-DE")
-    await fill(user, screen.getByLabelText("Title"), TOO_LONG)
-    await chooseLanguage(user, "en-US")
+    await fill({ field: screen.getByLabelText("Title"), text: "Pricing", user })
+    await chooseLanguage({ locale: "de-DE", user })
+    await fill({ field: screen.getByLabelText("Title"), text: TOO_LONG, user })
+    await chooseLanguage({ locale: "en-US", user })
 
     const alert = screen.getByRole("alert")
     expect(alert).toHaveTextContent(copy.invalid.replace("{languages}", locales["de-DE"]))
@@ -197,8 +203,8 @@ describe("FormLanguages", () => {
   it("moves to the first language with an error when the form is submitted", async () => {
     const { onSave, user } = renderForm()
 
-    await chooseLanguage(user, "ja-JP")
-    await fill(user, screen.getByLabelText("Title"), "料金")
+    await chooseLanguage({ locale: "ja-JP", user })
+    await fill({ field: screen.getByLabelText("Title"), text: "料金", user })
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     const title = screen.getByLabelText("Title")
@@ -215,9 +221,15 @@ const openPanel = async (user: ReturnType<typeof userEvent.setup>): Promise<HTML
   return screen.findByRole("dialog", { name: copy.panel.title })
 }
 
-const fillPolishInPanel = async (user: ReturnType<typeof userEvent.setup>, sheet: HTMLElement): Promise<void> => {
+const fillPolishInPanel = async ({
+  sheet,
+  user,
+}: {
+  readonly sheet: HTMLElement
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   const search = within(sheet).getByRole("searchbox", { name: copy.panel.search })
-  await fill(user, search, "pol")
+  await fill({ field: search, text: "pol", user })
   await user.click(within(sheet).getByLabelText(locales["pl-PL"]))
   await user.paste("Cennik")
   await user.clear(search)
@@ -227,7 +239,7 @@ describe("TranslationsSheet", () => {
   it("lists every language for one field, the source first, with what is missing", async () => {
     const { user } = renderForm()
 
-    await fill(user, screen.getByLabelText("Title"), "Pricing")
+    await fill({ field: screen.getByLabelText("Title"), text: "Pricing", user })
     const sheet = await openPanel(user)
 
     const rows = within(sheet).getAllByRole("listitem")
@@ -240,14 +252,14 @@ describe("TranslationsSheet", () => {
   it("fills a language in the panel, narrows it to the missing ones and saves with the form", async () => {
     const { onSave, user } = renderForm()
 
-    await fill(user, screen.getByLabelText("Title"), "Pricing")
+    await fill({ field: screen.getByLabelText("Title"), text: "Pricing", user })
     const sheet = await openPanel(user)
-    await fillPolishInPanel(user, sheet)
+    await fillPolishInPanel({ sheet, user })
     await user.click(within(sheet).getByRole("button", { name: copy.panel.missingOnly }))
     expect(within(sheet).queryByLabelText(locales["pl-PL"])).toBeNull()
     expect(within(sheet).getAllByRole("listitem")).toHaveLength(LOCALES.length - 2)
     await user.click(within(sheet).getByRole("tab", { name: /Summary/u }))
-    await fill(user, within(sheet).getByRole("searchbox", { name: copy.panel.search }), "zzz")
+    await fill({ field: within(sheet).getByRole("searchbox", { name: copy.panel.search }), text: "zzz", user })
     expect(within(sheet).getByText(copy.noMatch)).toBeVisible()
     await user.click(within(sheet).getByRole("button", { name: copy.panel.missingOnly }))
     await user.click(within(sheet).getByRole("button", { name: copy.panel.done }))

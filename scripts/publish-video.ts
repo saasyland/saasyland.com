@@ -57,7 +57,7 @@ if (input === undefined || values.title === undefined) {
 }
 
 const captions = zod.array(captionSchema).parse(values.captions ?? [])
-const bucket = bucketName(environment, MEDIA_BINDING)
+const bucket = bucketName({ binding: MEDIA_BINDING, mode: environment })
 const videoId = v7()
 const output = await mkdtemp(join(tmpdir(), "saasyland-video-"))
 

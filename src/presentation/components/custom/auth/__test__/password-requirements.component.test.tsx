@@ -12,7 +12,7 @@ import { PasswordRequirements } from "~/src/presentation/components/custom/auth/
 import validations from "~/messages/en-US/auth.validations.json"
 
 const REQUIREMENTS_ID = "password-requirements"
-const LENGTH_RULE = matchableText(validations.atLeastMinCharactersLong, { min: PASSWORD_MIN_LENGTH })
+const LENGTH_RULE = matchableText({ message: validations.atLeastMinCharactersLong, values: { min: PASSWORD_MIN_LENGTH } })
 
 const MessagesProvider = ({ children }: Readonly<{ children: ReactNode }>) => (
   <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>

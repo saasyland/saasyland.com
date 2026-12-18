@@ -82,8 +82,8 @@ export const getCatalogue = createServerFn({ method: "GET" })
       previews: row.previews,
       recorded: row.recorded,
       slug: row.slug,
-      summary: localize(row.summary, locale),
-      title: localize(row.title, locale),
+      summary: localize({ locale, text: row.summary }),
+      title: localize({ locale, text: row.title }),
     }))
 
     return {
@@ -91,7 +91,7 @@ export const getCatalogue = createServerFn({ method: "GET" })
       viewer: {
         mustConfirmEmail: viewer.mustConfirmEmail,
         signedIn: viewer.userId !== undefined,
-        unlocked: hasLessonAccess(LESSON_ACCESS.PAID, viewer),
+        unlocked: hasLessonAccess({ access: LESSON_ACCESS.PAID, viewer }),
       },
     }
   })

@@ -130,7 +130,13 @@ const lessonWith = (overrides: Partial<Course["editorLesson"]> = {}): Course["ed
   ...overrides,
 })
 
-const renderVideo = (lesson: Course["editorLesson"], library: Video["libraryVideo"][] | null = LIBRARY) => {
+const renderVideo = ({
+  lesson,
+  library = LIBRARY,
+}: {
+  readonly lesson: Course["editorLesson"]
+  readonly library?: Video["libraryVideo"][] | null
+}) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(videoPlaybackQuery({ videoId: VIDEO.id }).queryKey, PLAYBACK)
   if (library !== null) {
@@ -140,7 +146,7 @@ const renderVideo = (lesson: Course["editorLesson"], library: Video["libraryVide
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
   return {
-    ...renderAdmin(<LessonVideo lesson={lesson} />, { path: `/admin/courses/course/lessons/${LESSON_ID}`, queryClient }),
+    ...renderAdmin({ path: `/admin/courses/course/lessons/${LESSON_ID}`, queryClient, ui: <LessonVideo lesson={lesson} /> }),
     invalidateQueries,
     user: userEvent.setup({ delay: null }),
   }
@@ -176,7 +182,7 @@ afterEach(() => {
 
 describe("lesson video without a video", () => {
   it("uploads a recording chosen in the drop zone and refuses a file that is not one", async () => {
-    renderVideo(lessonWith())
+    renderVideo({ lesson: lessonWith() })
     const user = userEvent.setup({ applyAccept: false, delay: null })
 
     expect(screen.getByRole("button", { name: copy.drop.label })).toBeVisible()
@@ -196,7 +202,7 @@ describe("lesson video without a video", () => {
   })
 
   it("uploads a recording dropped on the zone, and refuses one over the size limit", async () => {
-    const { container } = renderVideo(lessonWith())
+    const { container } = renderVideo({ lesson: lessonWith() })
     const zone = container.querySelector("[data-slot=video-drop-zone]") ?? container
     const drop = (file: File) => {
       const dataTransfer = {
@@ -214,7 +220,7 @@ describe("lesson video without a video", () => {
     const large = recording("large.mp4")
     Object.defineProperty(large, "size", { value: VIDEO_UPLOAD_MAX_BYTES + 1 })
     drop(large)
-    expect(await screen.findByText(matchableText(validations.videoTooLarge, { max: 10 }))).toBeVisible()
+    expect(await screen.findByText(matchableText({ message: validations.videoTooLarge, values: { max: 10 } }))).toBeVisible()
 
     const file = recording()
     drop(file)
@@ -224,7 +230,7 @@ describe("lesson video without a video", () => {
   })
 
   it("makes the lesson a text lesson, and offers a video from the library", async () => {
-    const { user } = renderVideo(lessonWith())
+    const { user } = renderVideo({ lesson: lessonWith() })
 
     expect(screen.getByText(copy.noVideo.description)).toBeVisible()
     await user.click(screen.getByRole("switch", { name: copy.noVideo.label }))
@@ -237,7 +243,7 @@ describe("lesson video without a video", () => {
 
   it("explains a refused change of format", async () => {
     mocks.setFormat.mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT))
-    const { user } = renderVideo(lessonWith())
+    const { user } = renderVideo({ lesson: lessonWith() })
 
     await user.click(screen.getByRole("switch", { name: copy.noVideo.label }))
 
@@ -250,7 +256,7 @@ describe("lesson video without a video", () => {
 describe("text lesson", () => {
   it("says the lesson has no video and turns it back into a video lesson", async () => {
     mocks.setFormat.mockResolvedValue({ format: LESSON_FORMAT.VIDEO, id: LESSON_ID })
-    const { invalidateQueries, user } = renderVideo(lessonWith({ format: LESSON_FORMAT.TEXT }))
+    const { invalidateQueries, user } = renderVideo({ lesson: lessonWith({ format: LESSON_FORMAT.TEXT }) })
 
     expect(screen.getByText(copy.text)).toBeVisible()
     expect(screen.queryByRole("button", { name: copy.drop.label })).toBeNull()
@@ -269,7 +275,7 @@ describe("text lesson", () => {
 
 describe("lesson with a video", () => {
   it("plays the video and describes it, and keeps the lesson a video lesson", async () => {
-    renderVideo(lessonWith({ video: VIDEO }))
+    renderVideo({ lesson: lessonWith({ video: VIDEO }) })
 
     expect(await screen.findByTestId("video-player")).toHaveAttribute("data-src", PLAYBACK.src)
     expect(screen.getByText(VIDEO.title, { selector: "p" })).toBeVisible()
@@ -282,14 +288,14 @@ describe("lesson with a video", () => {
   })
 
   it("shows a skeleton until the signed playback arrives", () => {
-    renderVideo(lessonWith({ video: { ...VIDEO, captionLocales: [], id: "video-unsigned" } }))
+    renderVideo({ lesson: lessonWith({ video: { ...VIDEO, captionLocales: [], id: "video-unsigned" } }) })
 
     expect(screen.queryByTestId("video-player")).toBeNull()
     expect(screen.queryByText(/Captions/u)).toBeNull()
   })
 
   it("replaces the video with a new recording", async () => {
-    const { user } = renderVideo(lessonWith({ video: VIDEO }))
+    const { user } = renderVideo({ lesson: lessonWith({ video: VIDEO }) })
 
     const file = recording()
     await user.upload(fileInput(), file)
@@ -301,7 +307,7 @@ describe("lesson with a video", () => {
     ["the drop zone", lessonWith()],
     ["the replace button", lessonWith({ video: VIDEO })],
   ])("starts nothing when the file dialog of %s closes without a file", (_, lesson) => {
-    renderVideo(lesson)
+    renderVideo({ lesson })
 
     fireEvent.change(fileInput(), { target: { files: [] } })
 
@@ -309,7 +315,7 @@ describe("lesson with a video", () => {
   })
 
   it("deletes a video only this lesson uses", async () => {
-    const { user } = renderVideo(lessonWith({ video: VIDEO }))
+    const { user } = renderVideo({ lesson: lessonWith({ video: VIDEO }) })
 
     await user.click(screen.getByRole("button", { name: copy.remove }))
     const dialog = await screen.findByRole("alertdialog")
@@ -324,7 +330,7 @@ describe("lesson with a video", () => {
 
   it("takes a shared video off the lesson only", async () => {
     mocks.removeVideo.mockResolvedValue({ deleted: false, lessonId: LESSON_ID })
-    const { user } = renderVideo(lessonWith({ video: { ...VIDEO, lessonCount: 3 } }))
+    const { user } = renderVideo({ lesson: lessonWith({ video: { ...VIDEO, lessonCount: 3 } }) })
 
     await user.click(screen.getByRole("button", { name: copy.detach }))
     const dialog = await screen.findByRole("alertdialog")
@@ -338,7 +344,7 @@ describe("lesson with a video", () => {
 
   it("explains a failed removal", async () => {
     mocks.removeVideo.mockRejectedValueOnce(new Error(ERROR_CODES.FORBIDDEN))
-    const { user } = renderVideo(lessonWith({ video: VIDEO }))
+    const { user } = renderVideo({ lesson: lessonWith({ video: VIDEO }) })
 
     await user.click(screen.getByRole("button", { name: copy.remove }))
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: copy.remove }))
@@ -349,7 +355,7 @@ describe("lesson with a video", () => {
   })
 
   it("keeps playing the current video while its replacement waits for the encoder", () => {
-    renderVideo(lessonWith({ upload: UPLOAD, video: VIDEO }))
+    renderVideo({ lesson: lessonWith({ upload: UPLOAD, video: VIDEO }) })
 
     expect(screen.getByText(VIDEO.title, { selector: "p" })).toBeVisible()
     expect(screen.getByText(copy.queued)).toBeVisible()
@@ -361,7 +367,7 @@ describe("lesson with a video", () => {
 describe("upload in this tab", () => {
   it("shows the progress and cancels the upload", async () => {
     mocks.upload.current = { file: recording(), phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadId: UPLOAD.id, uploadedBytes: 2 }
-    const { user } = renderVideo(lessonWith())
+    const { user } = renderVideo({ lesson: lessonWith() })
 
     expect(screen.getByRole("progressbar", { name: "Uploading take.mp4" })).toHaveAttribute("aria-valuetext", "0 kB of 0 kB")
     expect(screen.getByText(copy.keepOpen)).toBeVisible()
@@ -379,7 +385,7 @@ describe("upload in this tab", () => {
   it("explains a cancellation that failed", async () => {
     mocks.cancel.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
     mocks.upload.current = { file: recording(), phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadedBytes: 0 }
-    const { user } = renderVideo(lessonWith())
+    const { user } = renderVideo({ lesson: lessonWith() })
 
     await user.click(screen.getByRole("button", { name: copy.cancel }))
 
@@ -391,7 +397,7 @@ describe("upload in this tab", () => {
   it("says why an upload stopped and continues it with the same file", async () => {
     const file = recording()
     mocks.upload.current = { error: new Error(ERROR_CODES.INTERNAL_ERROR), file, phase: LOCAL_UPLOAD_PHASE.FAILED, uploadedBytes: 0 }
-    const { user } = renderVideo(lessonWith())
+    const { user } = renderVideo({ lesson: lessonWith() })
 
     expect(screen.getByRole("alert")).toHaveTextContent(`The upload stopped: ${errors.codes.INTERNAL_ERROR}`)
     expect(screen.queryByText(copy.keepOpen)).toBeNull()
@@ -403,7 +409,9 @@ describe("upload in this tab", () => {
 
 describe("upload stored on the server", () => {
   it("continues an interrupted upload with the file chosen again", async () => {
-    const { user } = renderVideo(lessonWith({ upload: { ...UPLOAD, status: VIDEO_UPLOAD_STATUS.UPLOADING, uploadedBytes: 10_000_000 } }))
+    const { user } = renderVideo({
+      lesson: lessonWith({ upload: { ...UPLOAD, status: VIDEO_UPLOAD_STATUS.UPLOADING, uploadedBytes: 10_000_000 } }),
+    })
 
     expect(screen.getByRole("progressbar", { name: "Uploading take-2.mp4" })).toHaveAttribute("aria-valuetext", "10 MB of 30 MB")
     expect(screen.getByText("The upload of take-2.mp4 stopped before it finished. Choose the same file to continue it.")).toBeVisible()
@@ -414,7 +422,7 @@ describe("upload stored on the server", () => {
   })
 
   it("shows the encoder command while the upload waits for it", async () => {
-    const { user } = renderVideo(lessonWith({ upload: UPLOAD }))
+    const { user } = renderVideo({ lesson: lessonWith({ upload: UPLOAD }) })
 
     expect(screen.getByText(copy.queued)).toBeVisible()
     expect(screen.getByText(`bun run video:encode:${import.meta.env.MODE}`)).toBeVisible()
@@ -424,7 +432,7 @@ describe("upload stored on the server", () => {
   })
 
   it("shows that the upload is being encoded", () => {
-    renderVideo(lessonWith({ upload: { ...UPLOAD, status: VIDEO_UPLOAD_STATUS.ENCODING } }))
+    renderVideo({ lesson: lessonWith({ upload: { ...UPLOAD, status: VIDEO_UPLOAD_STATUS.ENCODING } }) })
 
     expect(screen.getByRole("progressbar", { name: "Encoding take-2.mp4" })).toBeVisible()
     expect(screen.getByText(copy.encodingHint)).toBeVisible()
@@ -434,7 +442,9 @@ describe("upload stored on the server", () => {
     { failure: VIDEO_UPLOAD_FAILURE.UNREADABLE, message: "FFmpeg could not read take-2.mp4 as a video. Upload another recording." },
     { failure: null, message: "FFmpeg stopped before take-2.mp4 was encoded. Encode it again, or upload another recording." },
   ])("explains a failed encoding ($failure) and encodes it again", async ({ failure, message }) => {
-    const { invalidateQueries, user } = renderVideo(lessonWith({ upload: { ...UPLOAD, failure, status: VIDEO_UPLOAD_STATUS.FAILED } }))
+    const { invalidateQueries, user } = renderVideo({
+      lesson: lessonWith({ upload: { ...UPLOAD, failure, status: VIDEO_UPLOAD_STATUS.FAILED } }),
+    })
 
     expect(screen.getByText(copy.failed)).toBeVisible()
     expect(screen.getByRole("alert")).toHaveTextContent(message)
@@ -448,7 +458,7 @@ describe("upload stored on the server", () => {
   })
 
   it("starts over with another recording after a failed encoding", async () => {
-    const { user } = renderVideo(lessonWith({ upload: { ...UPLOAD, status: VIDEO_UPLOAD_STATUS.FAILED } }))
+    const { user } = renderVideo({ lesson: lessonWith({ upload: { ...UPLOAD, status: VIDEO_UPLOAD_STATUS.FAILED } }) })
     const file = recording("take-3.mp4")
 
     await user.upload(fileInput(), file)
@@ -461,7 +471,7 @@ describe("video picker", () => {
   it("marks only the video being put on the lesson while it saves", async () => {
     const { promise, resolve } = Promise.withResolvers<{ id: string }>()
     mocks.replaceVideo.mockReturnValueOnce(promise)
-    const { user } = renderVideo(lessonWith())
+    const { user } = renderVideo({ lesson: lessonWith() })
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })
@@ -479,7 +489,7 @@ describe("video picker", () => {
   })
 
   it("lists the encoded videos with their use and puts one on the lesson", async () => {
-    const { user } = renderVideo(lessonWith())
+    const { user } = renderVideo({ lesson: lessonWith() })
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })
@@ -497,22 +507,22 @@ describe("video picker", () => {
   })
 
   it("marks the lesson's own video and finds videos by title", async () => {
-    const { user } = renderVideo(lessonWith({ video: VIDEO }))
+    const { user } = renderVideo({ lesson: lessonWith({ video: VIDEO }) })
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })
     expect(within(dialog).getByRole("button", { name: "Use Boundaries take" })).toBeDisabled()
     expect(within(dialog).getByText(copy.picker.current)).toBeVisible()
 
-    await fill(user, within(dialog).getByRole("searchbox", { name: copy.picker.search }), "spare")
+    await fill({ field: within(dialog).getByRole("searchbox", { name: copy.picker.search }), text: "spare", user })
     expect(within(dialog).queryByText(VIDEO.title)).toBeNull()
     await user.clear(within(dialog).getByRole("searchbox", { name: copy.picker.search }))
-    await fill(user, within(dialog).getByRole("searchbox", { name: copy.picker.search }), "nothing")
+    await fill({ field: within(dialog).getByRole("searchbox", { name: copy.picker.search }), text: "nothing", user })
     expect(within(dialog).getByText("No video matches “nothing”.")).toBeVisible()
   })
 
   it("deletes a video no lesson uses", async () => {
-    const { user } = renderVideo(lessonWith())
+    const { user } = renderVideo({ lesson: lessonWith() })
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })
@@ -529,7 +539,7 @@ describe("video picker", () => {
   it("explains failures to use or delete a video", async () => {
     mocks.replaceVideo.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
     mocks.deleteVideo.mockRejectedValueOnce(new Error(ERROR_CODES.FORBIDDEN))
-    const { user } = renderVideo(lessonWith())
+    const { user } = renderVideo({ lesson: lessonWith() })
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })
@@ -545,14 +555,14 @@ describe("video picker", () => {
   })
 
   it("says when there is no video yet, and waits for the list", async () => {
-    const { user } = renderVideo(lessonWith(), [])
+    const { user } = renderVideo({ lesson: lessonWith(), library: [] })
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     expect(within(await screen.findByRole("dialog", { name: copy.picker.title })).getByText(copy.picker.empty)).toBeVisible()
   })
 
   it("shows placeholders while the list loads", async () => {
-    const { user } = renderVideo(lessonWith(), null)
+    const { user } = renderVideo({ lesson: lessonWith(), library: null })
 
     await user.click(screen.getByRole("button", { name: copy.picker.open }))
     const dialog = await screen.findByRole("dialog", { name: copy.picker.title })

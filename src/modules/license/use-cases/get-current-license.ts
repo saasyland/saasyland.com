@@ -18,7 +18,7 @@ export const getCurrentLicense = createServerFn({ method: "GET" })
       return { license: undefined }
     }
 
-    return { license: omit(row, ["key"]) }
+    return { license: omit({ keys: ["key"], object: row }) }
   })
 
 export const currentLicenseQuery = queryOptions({ queryFn: () => getCurrentLicense(), queryKey: LICENSE_QUERY_KEYS.CURRENT })

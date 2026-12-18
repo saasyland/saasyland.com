@@ -29,5 +29,5 @@ export const requestHostsForMode = (mode: string): string[] => [...appHostsForMo
 const hostPattern = (pattern: string): RegExp =>
   new RegExp(`^${pattern.replaceAll(".", ESCAPED_DOT).replaceAll(HOST_WILDCARD, HOST_LABEL_CHARACTERS)}$`, "u")
 
-export const isRequestHost = (mode: string, host: string): boolean =>
+export const isRequestHost = ({ host, mode }: { readonly host: string; readonly mode: string }): boolean =>
   requestHostsForMode(mode).some((pattern) => hostPattern(pattern).test(host.toLowerCase()))

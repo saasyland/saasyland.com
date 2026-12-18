@@ -224,7 +224,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 ```
 
 **Un filtre que la bibliothèque supprime déjà.** Trois filtres de la grille de données de l’administration retiraient eux-mêmes une valeur vide, à la main, avec `x.length === 0 ? undefined : x`. #353 a constaté que la grille donne déjà à chaque colonne filtrable une fonction de filtre dont `autoRemove` supprime une valeur vide, a supprimé les trois vérifications et a laissé la bibliothèque faire ce pour quoi elle était configurée. Chaque branche qui duplique le comportement d’une bibliothèque est une branche de plus à couvrir et un endroit de plus où les deux peuvent diverger.

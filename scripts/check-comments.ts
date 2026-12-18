@@ -30,12 +30,12 @@ const YAML_CHILDREN = zod.union([
   zod.record(zod.string(), zod.unknown()).transform((token) => Object.values(token)),
 ])
 
-const positionAt = (source: string, offset: number): Pick<SourceComment, "column" | "line"> => ({
+const positionAt = ({ offset, source }: { readonly offset: number; readonly source: string }): Pick<SourceComment, "column" | "line"> => ({
   column: offset - source.lastIndexOf("\n", offset - 1),
   line: source.slice(0, offset).split("\n").length,
 })
 
-const codeComments = (path: string, source: string): SourceComment[] => {
+const codeComments = ({ path, source }: { readonly path: string; readonly source: string }): SourceComment[] => {
   const { comments, errors } = parseSync(path, source)
 
   if (errors.length > 0) {
@@ -43,13 +43,13 @@ const codeComments = (path: string, source: string): SourceComment[] => {
   }
 
   return comments.map(({ end, start, value }) => {
-    const { column, line } = positionAt(source, start)
+    const { column, line } = positionAt({ offset: start, source })
 
-    return { column, endLine: positionAt(source, end).line, line, text: value }
+    return { column, endLine: positionAt({ offset: end, source }).line, line, text: value }
   })
 }
 
-const styleComments = (path: string, source: string): SourceComment[] => {
+const styleComments = ({ path, source }: { readonly path: string; readonly source: string }): SourceComment[] => {
   const comments: SourceComment[] = []
 
   parseStylesheet(source, { from: path }).walkComments((comment) => {
@@ -75,34 +75,34 @@ const yamlTokens = (token: unknown): zod.infer<typeof YAML_COMMENT>[] => {
 
 const yamlComments = (source: string): SourceComment[] =>
   yamlTokens([...new Parser().parse(source)]).map(({ offset, source: text }) => {
-    const { column, line } = positionAt(source, offset)
+    const { column, line } = positionAt({ offset, source })
 
     return { column, endLine: line, line, text }
   })
 
-export const commentsOf = (path: string, source: string): SourceComment[] => {
+export const commentsOf = ({ path, source }: { readonly path: string; readonly source: string }): SourceComment[] => {
   if (YAML_EXTENSION.test(path)) {
     return yamlComments(source)
   }
 
-  return path.endsWith(STYLE_EXTENSION) ? styleComments(path, source) : codeComments(path, source)
+  return path.endsWith(STYLE_EXTENSION) ? styleComments({ path, source }) : codeComments({ path, source })
 }
 
 const pinnedActionLines = (source: string): Set<number> =>
   new Set(source.split("\n").flatMap((text, index) => (PINNED_ACTION.test(text) ? [index + 1] : [])))
 
-const codeProblem = (comment: SourceComment, comments: readonly SourceComment[]): string[] =>
-  isLinkComment(comment, comments) ? [] : [COMMENT_MESSAGES[commentMessageId(comment.text)]]
+const codeProblem = ({ comment, comments }: { readonly comment: SourceComment; readonly comments: readonly SourceComment[] }): string[] =>
+  isLinkComment({ comment, comments }) ? [] : [COMMENT_MESSAGES[commentMessageId(comment.text)]]
 
-export const commentProblems = (path: string, source: string): string[] => {
-  const comments = commentsOf(path, source)
+export const commentProblems = ({ path, source }: { readonly path: string; readonly source: string }): string[] => {
+  const comments = commentsOf({ path, source })
   const pinned = pinnedActionLines(source)
   const problemOf = (comment: SourceComment): string[] => {
     if (YAML_EXTENSION.test(path)) {
       return pinned.has(comment.line) ? [] : [YAML_COMMENT_MESSAGE]
     }
 
-    return codeProblem(comment, comments)
+    return codeProblem({ comment, comments })
   }
 
   return comments.flatMap((comment) => problemOf(comment).map((message) => `${path}:${comment.line}:${comment.column}: ${message}`))
@@ -110,7 +110,7 @@ export const commentProblems = (path: string, source: string): string[] => {
 
 export const sourceFiles = (): string[] => {
   const { stdout } = spawnSync(
-    systemExecutable(SYSTEM_EXECUTABLE.GIT),
+    systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
     [
       "ls-files",
       "-z",
@@ -128,7 +128,7 @@ export const sourceFiles = (): string[] => {
 }
 
 if (import.meta.main) {
-  const problems = sourceFiles().flatMap((path) => commentProblems(path, readFileSync(path, "utf8")))
+  const problems = sourceFiles().flatMap((path) => commentProblems({ path, source: readFileSync(path, "utf8") }))
 
   if (problems.length > 0) {
     console.error(problems.join("\n"))

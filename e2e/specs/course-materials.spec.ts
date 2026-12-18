@@ -25,7 +25,7 @@ const signedPathsResponseSchema = zod.object({ current: signedPathsSchema, expir
 
 const materials = (page: Page) => page.getByRole("region", { name: "Materials" })
 
-const downloadOf = async (page: Page, title: string): Promise<string> => {
+const downloadOf = async ({ page, title }: { readonly page: Page; readonly title: string }): Promise<string> => {
   const href = await materials(page).getByRole("link", { name: title }).getAttribute("href")
   expect(href).toMatch(SIGNED_DOWNLOAD)
   return href ?? ""
@@ -40,7 +40,7 @@ test.describe("lesson materials", () => {
     await page.goto(lessonPath(preview.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
-    const href = await downloadOf(page, workbook.title["en-US"])
+    const href = await downloadOf({ page, title: workbook.title["en-US"] })
     const response = await page.request.get(href)
 
     expect(response.status()).toBe(HTTP_STATUS.OK)
@@ -81,7 +81,7 @@ test.describe("lesson materials", () => {
     await page.goto(lessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
-    const response = await page.request.get(await downloadOf(page, checklist.title["en-US"]))
+    const response = await page.request.get(await downloadOf({ page, title: checklist.title["en-US"] }))
     expect(response.status()).toBe(HTTP_STATUS.OK)
     expect(response.headers()["content-disposition"]).toBe(`attachment; filename="${checklist.fileName}"`)
 

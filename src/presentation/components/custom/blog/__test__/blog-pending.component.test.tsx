@@ -28,12 +28,14 @@ describe("path-aware skeletons", () => {
     ["/blog/saasy-land-release", BlogPostPending],
   ])("renders the skeleton of the page at %s", (path, Page) => {
     const page = markupOf(<Page />)
-    const { container } = renderWithRouter(
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-        <BlogPending />
-      </IntlProvider>,
-      { router: createTestRouter(path) },
-    )
+    const { container } = renderWithRouter({
+      router: createTestRouter({ path }),
+      ui: (
+        <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+          <BlogPending />
+        </IntlProvider>
+      ),
+    })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)

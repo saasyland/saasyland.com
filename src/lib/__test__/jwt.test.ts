@@ -14,7 +14,7 @@ describe("readUnverifiedJwtPayload", () => {
     const payload = segment(bytes)
 
     expect(payload).toMatch(/[-_]/u)
-    expect(readUnverifiedJwtPayload(`header.${payload}.signature`, schema)).toStrictEqual({ email })
+    expect(readUnverifiedJwtPayload({ schema, token: `header.${payload}.signature` })).toStrictEqual({ email })
   })
 
   it.each([
@@ -24,6 +24,6 @@ describe("readUnverifiedJwtPayload", () => {
     `header.${segment("not json")}.signature`,
     `header.${segment('{"email":4}')}.signature`,
   ])("reads nothing from %j", (token) => {
-    expect(readUnverifiedJwtPayload(token, schema)).toBeUndefined()
+    expect(readUnverifiedJwtPayload({ schema, token })).toBeUndefined()
   })
 })

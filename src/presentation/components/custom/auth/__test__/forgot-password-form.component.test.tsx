@@ -35,13 +35,15 @@ vi.mock(import("~/src/modules/verification/use-cases/request-password-reset"), (
   requestPasswordResetMutation: { mutationFn: requestPasswordResetMock, mutationKey: VERIFICATION_MUTATION_KEYS.REQUEST_PASSWORD_RESET },
 }))
 
-const renderWithAuthMessages = (ui: ReactNode, path = "/") =>
-  render(
-    <IntlProvider locale="en-US" messages={enMessages}>
-      {ui}
-    </IntlProvider>,
-    { router: createTestRouter(path) },
-  )
+const renderWithAuthMessages = ({ path = "/", ui }: { readonly path?: string; readonly ui: ReactNode }) =>
+  render({
+    router: createTestRouter({ path }),
+    ui: (
+      <IntlProvider locale="en-US" messages={enMessages}>
+        {ui}
+      </IntlProvider>
+    ),
+  })
 
 const expectPending = (button: HTMLElement): void => {
   expect(button).toHaveAttribute("aria-disabled", "true")
@@ -66,16 +68,19 @@ const sentDescription =
   (_: string, element: Element | null): boolean =>
     element?.tagName === "P" &&
     matchedText(element.textContent) ===
-      matchableText(pagesAuthForgotPasswordMessages.sent.description.replace("<address>{email}</address>", email), { hours: 1 })
+      matchableText({
+        message: pagesAuthForgotPasswordMessages.sent.description.replace("<address>{email}</address>", email),
+        values: { hours: 1 },
+      })
 
 describe("forgot password form", () => {
   it("reports an invalid email only once the visitor leaves the field", async () => {
     setupForgotPasswordFormMocks()
     const user = userEvent.setup({ delay: null })
-    renderWithAuthMessages(<ForgotPasswordForm />)
+    renderWithAuthMessages({ ui: <ForgotPasswordForm /> })
     const email = screen.getByLabelText(/email/iu)
 
-    await fill(user, email, "not-an-email")
+    await fill({ field: email, text: "not-an-email", user })
     expect(email).toHaveAttribute("aria-invalid", "false")
     expect(screen.queryByText(authValidationMessages.emailInvalid)).not.toBeInTheDocument()
 
@@ -88,7 +93,7 @@ describe("forgot password form", () => {
 
   it("fills in the address carried from sign-in", () => {
     setupForgotPasswordFormMocks()
-    renderWithAuthMessages(<ForgotPasswordForm />, `${ROUTES.AUTH.FORGOT_PASSWORD}?email=${encodeURIComponent(TEST_EMAIL)}`)
+    renderWithAuthMessages({ path: `${ROUTES.AUTH.FORGOT_PASSWORD}?email=${encodeURIComponent(TEST_EMAIL)}`, ui: <ForgotPasswordForm /> })
 
     expect(screen.getByLabelText(/email/iu)).toHaveValue(TEST_EMAIL)
   })
@@ -97,11 +102,11 @@ describe("forgot password form", () => {
     setupForgotPasswordFormMocks()
     requestPasswordResetMock.mockRejectedValueOnce(new Error("Email delivery failed"))
     const user = userEvent.setup({ delay: null })
-    renderWithAuthMessages(<ForgotPasswordForm />)
+    renderWithAuthMessages({ ui: <ForgotPasswordForm /> })
     const email = screen.getByLabelText(/email/iu)
     const submit = screen.getByTestId("forgot-password-form-submit-button")
 
-    await fill(user, email, TEST_EMAIL)
+    await fill({ field: email, text: TEST_EMAIL, user })
     await user.click(submit)
     await waitFor(() => {
       expect(toastErrorMock).toHaveBeenCalledOnce()
@@ -123,9 +128,9 @@ describe("forgot password form", () => {
   it("keeps the return path in the reset link", async () => {
     setupForgotPasswordFormMocks()
     const user = userEvent.setup({ delay: null })
-    renderWithAuthMessages(<ForgotPasswordForm />, `${ROUTES.AUTH.FORGOT_PASSWORD}?redirect=%2Fapp%2Flicense`)
+    renderWithAuthMessages({ path: `${ROUTES.AUTH.FORGOT_PASSWORD}?redirect=%2Fapp%2Flicense`, ui: <ForgotPasswordForm /> })
 
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
     await user.click(screen.getByTestId("forgot-password-form-submit-button"))
 
     await waitFor(() => {
@@ -140,9 +145,9 @@ describe("forgot password form", () => {
     vi.useFakeTimers({ shouldAdvanceTime: true })
     setupForgotPasswordFormMocks()
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, delay: null })
-    renderWithAuthMessages(<ForgotPasswordForm />)
+    renderWithAuthMessages({ ui: <ForgotPasswordForm /> })
 
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
     await user.click(screen.getByTestId("forgot-password-form-submit-button"))
 
     const resend = await screen.findByRole("button", { name: new RegExp(`^${pagesAuthForgotPasswordMessages.sent.resend}`, "u") })
@@ -171,9 +176,9 @@ describe("forgot password form", () => {
     setupForgotPasswordFormMocks()
     requestPasswordResetMock.mockResolvedValueOnce({ retryAfterSeconds: 600, sent: false })
     const user = userEvent.setup({ delay: null })
-    renderWithAuthMessages(<ForgotPasswordForm />)
+    renderWithAuthMessages({ ui: <ForgotPasswordForm /> })
 
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
     await user.click(screen.getByTestId("forgot-password-form-submit-button"))
 
     expect(await screen.findByRole("status")).toHaveTextContent("We've sent 3 links to this address in the last hour")
@@ -182,9 +187,9 @@ describe("forgot password form", () => {
   it("goes back to an empty form to use a different email", async () => {
     setupForgotPasswordFormMocks()
     const user = userEvent.setup({ delay: null })
-    renderWithAuthMessages(<ForgotPasswordForm />)
+    renderWithAuthMessages({ ui: <ForgotPasswordForm /> })
 
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
     await user.click(screen.getByTestId("forgot-password-form-submit-button"))
     await user.click(await screen.findByRole("button", { name: pagesAuthForgotPasswordMessages.sent.useDifferentEmail }))
 
@@ -197,10 +202,10 @@ describe("forgot password form", () => {
     const pending = Promise.withResolvers<Awaited<ReturnType<typeof requestPasswordResetMock>>>()
     requestPasswordResetMock.mockReturnValueOnce(pending.promise)
     const user = userEvent.setup({ delay: null })
-    renderWithAuthMessages(<ForgotPasswordForm />)
+    renderWithAuthMessages({ ui: <ForgotPasswordForm /> })
     const submit = screen.getByTestId("forgot-password-form-submit-button")
 
-    await fill(user, screen.getByLabelText(/email/iu), TEST_EMAIL)
+    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
     await user.click(submit)
 
     expect(submit).toHaveTextContent(pagesAuthForgotPasswordMessages.form.submitting)

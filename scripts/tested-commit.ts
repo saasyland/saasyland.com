@@ -27,7 +27,8 @@ interface CommitChecks {
   readonly required: readonly string[]
 }
 
-const gh = (path: string): unknown => JSON.parse(execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GH), ["api", path], { encoding: "utf8" }))
+const gh = (path: string): unknown =>
+  JSON.parse(execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GH }), ["api", path], { encoding: "utf8" }))
 
 const contextsOf = (rule: unknown): string[] => {
   const statusChecks = statusChecksRuleSchema.safeParse(rule)
@@ -41,10 +42,10 @@ const contextsOf = (rule: unknown): string[] => {
 
 export const requiredChecksOf = (rules: unknown): string[] => rulesSchema.parse(rules).flatMap((rule) => contextsOf(rule))
 
-const passed = (checkRuns: readonly CheckRun[], name: string): boolean =>
+const passed = ({ checkRuns, name }: { readonly checkRuns: readonly CheckRun[]; readonly name: string }): boolean =>
   checkRuns.some((run) => run.name === name && run.conclusion === GITHUB_CHECK_CONCLUSION.SUCCESS)
 
-export const untestedChecks = ({ checkRuns, required }: CommitChecks): string[] => required.filter((name) => !passed(checkRuns, name))
+export const untestedChecks = ({ checkRuns, required }: CommitChecks): string[] => required.filter((name) => !passed({ checkRuns, name }))
 
 export const isTested = ({ checkRuns, required }: CommitChecks): boolean =>
   required.length > 0 && untestedChecks({ checkRuns, required }).length === 0

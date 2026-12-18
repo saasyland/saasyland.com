@@ -1,11 +1,13 @@
 import "@tanstack/react-start/server-only"
 
+import type { DocumentRewrite } from "~/src/platform/worker/document-rewrites"
+
 import { readStarCount } from "~/src/integrations/github/github.stars"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 
-export const rewriteStarCount = (page: Response, { locale }: { locale: SupportedLocale }): Response => {
+export const rewriteStarCount = ((page: Response, { locale }: { readonly locale: SupportedLocale }): Response => {
   const loading = readStarCount().catch((error: unknown) => {
     console.error("[github] the star count could not be read", error)
   })
@@ -30,4 +32,4 @@ export const rewriteStarCount = (page: Response, { locale }: { locale: Supported
       },
     })
     .transform(page)
-}
+}) satisfies DocumentRewrite

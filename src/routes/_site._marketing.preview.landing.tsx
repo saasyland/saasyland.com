@@ -64,7 +64,7 @@ const LandingPreviewPage = (): JSX.Element => {
   }, [])
 
   const previewMessages = useMemo(
-    () => overlayMessages(messages, [...landingMessages, ...(draft?.messages ?? [])]),
+    () => overlayMessages({ base: messages, entries: [...landingMessages, ...(draft?.messages ?? [])] }),
     [draft, landingMessages, messages],
   )
 

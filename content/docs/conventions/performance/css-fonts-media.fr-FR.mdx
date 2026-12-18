@@ -9,7 +9,13 @@ metaTitle: "Performances : CSS, polices et médias"
 Aucune page n’a besoin de JavaScript pour son premier affichage : les pages publiques sont prérendues, et le Worker diffuse en streaming le HTML des pages qu’il rend à chaque requête. TanStack Start émet une indication `modulepreload` pour chaque chunk dont une page peut avoir besoin, plus d’une centaine sur la page d’accueil et 200 sur `/courses`, et sur un réseau mobile simulé elles entrent en concurrence avec la feuille de style et les polices. La route racine rend son head avec `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) au lieu du `HeadContent` de TanStack Router : ce composant lit les mêmes balises avec `useTags` et les fait passer par `stripDependencyPreloads`, qui retire toutes les indications sauf celle du script d’entrée de la page, le script de module que nomme le manifeste de TanStack Start, et lui donne `fetchpriority="low"` :
 
 ```ts title="src/lib/module-preloads.ts"
-export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+export const stripDependencyPreloads = ({
+  manifest,
+  tags,
+}: {
+  readonly manifest: Manifest | undefined
+  readonly tags: readonly RouterManagedTag[]
+}): RouterManagedTag[] => {
   const entryScripts = entryScriptsOf(manifest)
 
   return tags.flatMap((tag) => {

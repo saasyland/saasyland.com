@@ -207,16 +207,18 @@ const SKELETONS_PER_COURSE = 6 + COURSE_SHOWCASE.LESSONS * 4
 const lessonList = (title: string) => screen.getByRole("link", { name: title }).closest("li")?.querySelector("ol")
 
 const renderShowcase = () =>
-  renderWithRouter(
-    <IntlProvider
-      formats={I18N.FORMATS}
-      locale="en-US"
-      messages={{ ...getTestMessages("en-US"), ...COURSE_ACCESS_TEST_MESSAGES }}
-      timeZone="UTC"
-    >
-      <CourseShowcase />
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale="en-US"
+        messages={{ ...getTestMessages("en-US"), ...COURSE_ACCESS_TEST_MESSAGES }}
+        timeZone="UTC"
+      >
+        <CourseShowcase />
+      </IntlProvider>
+    ),
+  })
 
 const showcaseLoaded = async (): Promise<void> => {
   approach()

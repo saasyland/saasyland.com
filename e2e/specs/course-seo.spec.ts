@@ -66,7 +66,7 @@ test("a course page describes its course and its place under the catalogue in st
   const inPolish = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: POLISH, pathname })
   const nodes = structuredDataNodes(await (await request.get(localizePathname({ locale: POLISH, pathname: COURSE_PATH }))).text())
 
-  expect(nodesOf(nodes, courseSchema)).toStrictEqual([
+  expect(nodesOf({ nodes, schema: courseSchema })).toStrictEqual([
     expect.objectContaining({ inLanguage: POLISH, name: TEST_COURSE.title[POLISH], url: inPolish(COURSE_PATH) }),
   ])
   expect(trailAddresses(nodes)).toStrictEqual([[inPolish(ROUTES.HOME), inPolish(ROUTES.COURSES), inPolish(COURSE_PATH)]])
@@ -103,8 +103,8 @@ test("the course catalogue is a collection page whose main entity lists the publ
   request,
 }) => {
   const nodes = structuredDataNodes(await (await request.get(ROUTES.COURSES)).text())
-  const [catalogue] = nodesOf(nodes, collectionPageSchema)
-  const lists = nodesOf(nodes, itemListSchema)
+  const [catalogue] = nodesOf({ nodes, schema: collectionPageSchema })
+  const lists = nodesOf({ nodes, schema: itemListSchema })
   const inEnglish = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: I18N.DEFAULT_LOCALE, pathname })
 
   expect(lists.map((list) => list["@id"])).toStrictEqual([catalogue?.mainEntity["@id"]])

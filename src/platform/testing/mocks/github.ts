@@ -120,7 +120,13 @@ const resetGitHub = (): void => {
 
 resetGitHub()
 
-export const seedGitHubFiles = (files: Readonly<Record<string, string>>, branch: string = GITHUB_MAIN_BRANCH): string => {
+export const seedGitHubFiles = ({
+  branch = GITHUB_MAIN_BRANCH,
+  files,
+}: {
+  readonly branch?: string
+  readonly files: Readonly<Record<string, string>>
+}): string => {
   const head = branches.get(branch) ?? branches.get(GITHUB_MAIN_BRANCH)
   const base = trees.get(commits.get(head ?? "")?.tree ?? "") ?? new Map<string, string>()
   const sha = commitTree({ files: new Map([...base, ...Object.entries(files)]), message: `seed ${branch}`, parent: head })
@@ -141,7 +147,7 @@ export const gitHubCommit = (sha: string): GitHubCommit | undefined => commits.g
 
 export const gitHubPullRequests = (): readonly GitHubDoublePullRequest[] => pulls
 
-export const setGitHubCheckRuns = (sha: string, runs: readonly GitHubDoubleCheckRun[]): void => {
+export const setGitHubCheckRuns = ({ runs, sha }: { readonly runs: readonly GitHubDoubleCheckRun[]; readonly sha: string }): void => {
   checkRuns.set(sha, runs)
 }
 
@@ -156,7 +162,10 @@ export const mergeGitHubPullRequest = (number: number): void => {
   }
 }
 
-const refuse = (status: number, reason: string) => ({ reason, response: Response.json({ message: reason }, { status }) })
+const refuse = ({ reason, status }: { readonly reason: string; readonly status: number }) => ({
+  reason,
+  response: Response.json({ message: reason }, { status }),
+})
 
 const notFound = (): Response => Response.json({ message: "Not Found" }, { status: HTTP_STATUS.NOT_FOUND })
 
@@ -192,13 +201,13 @@ const isValidAppJwt = async (jwt: string): Promise<boolean> => {
 
 const credentialOf = (request: Request): string => BEARER.exec(request.headers.get("authorization") ?? "")?.groups?.["credential"] ?? ""
 
-const issueToken = async (request: Request, installation: string) => {
+const issueToken = async ({ installation, request }: { readonly installation: string; readonly request: Request }) => {
   if (installation !== appSecrets().GITHUB_APP_INSTALLATION_ID || !(await isValidAppJwt(credentialOf(request)))) {
-    return refuse(HTTP_STATUS.UNAUTHORIZED, "the app JWT or the installation is not valid")
+    return refuse({ reason: "the app JWT or the installation is not valid", status: HTTP_STATUS.UNAUTHORIZED })
   }
 
   if (!tokenRequestSchema.safeParse(await request.json()).success) {
-    return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "an installation token is scoped to the one repository")
+    return refuse({ reason: "an installation token is scoped to the one repository", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
   const token = `ghs_${nextSha()}`
@@ -215,10 +224,10 @@ const pullRequestJson = (pullRequest: GitHubDoublePullRequest) => ({
   state: pullRequest.state,
 })
 
-const isAncestor = (ancestor: string, sha: string | undefined): boolean =>
-  sha !== undefined && (sha === ancestor || isAncestor(ancestor, commits.get(sha)?.parent))
+const isAncestor = ({ ancestor, sha }: { readonly ancestor: string; readonly sha: string | undefined }): boolean =>
+  sha !== undefined && (sha === ancestor || isAncestor({ ancestor, sha: commits.get(sha)?.parent }))
 
-const readContents = (url: URL, request: Request, path: string): Response => {
+const readContents = ({ path, request, url }: { readonly path: string; readonly request: Request; readonly url: URL }): Response => {
   const files = gitHubFilesAt(url.searchParams.get("ref") ?? GITHUB_MAIN_BRANCH)
 
   const content = files?.get(decodeURIComponent(path))
@@ -234,7 +243,7 @@ const createTree = async (request: Request) => {
 
   const base = trees.get(commits.get(body.data?.base_tree ?? "")?.tree ?? "") ?? trees.get(body.data?.base_tree ?? "")
   if (!body.success || base === undefined) {
-    return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "the tree needs a known base tree and blob entries")
+    return refuse({ reason: "the tree needs a known base tree and blob entries", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
   const sha = nextSha()
@@ -248,7 +257,7 @@ const createCommit = async (request: Request) => {
 
   const [parent = ""] = body.data?.parents ?? []
   if (!body.success || !trees.has(body.data.tree) || !commits.has(parent)) {
-    return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "the commit needs a known tree and one known parent")
+    return refuse({ reason: "the commit needs a known tree and one known parent", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
   const sha = nextSha()
@@ -262,7 +271,7 @@ const createReference = async (request: Request) => {
 
   const branch = body.data?.ref.slice("refs/heads/".length) ?? ""
   if (!body.success || branches.has(branch) || !commits.has(body.data.sha)) {
-    return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "Reference already exists or names an unknown commit")
+    return refuse({ reason: "Reference already exists or names an unknown commit", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
   branches.set(branch, body.data.sha)
@@ -270,17 +279,17 @@ const createReference = async (request: Request) => {
   return Response.json({ object: { sha: body.data.sha }, ref: body.data.ref }, { status: HTTP_STATUS.CREATED })
 }
 
-const moveReference = async (request: Request, branch: string) => {
+const moveReference = async ({ branch, request }: { readonly branch: string; readonly request: Request }) => {
   const failure = failures.shift()
   if (failure !== undefined) {
-    return refuse(failure, "the test asked the next branch move to fail")
+    return refuse({ reason: "the test asked the next branch move to fail", status: failure })
   }
 
   const body = moveReferenceSchema.safeParse(await request.json())
 
   const head = branches.get(branch)
-  if (!body.success || head === undefined || !isAncestor(head, body.data.sha)) {
-    return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "Update is not a fast forward")
+  if (!body.success || head === undefined || !isAncestor({ ancestor: head, sha: body.data.sha })) {
+    return refuse({ reason: "Update is not a fast forward", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
   branches.set(branch, body.data.sha)
@@ -297,7 +306,7 @@ const createPullRequest = async (request: Request) => {
     !branches.has(branch) ||
     pulls.some((pull) => pull.branch === branch && pull.state === GITHUB_PULL_REQUEST_STATE.OPEN)
   ) {
-    return refuse(HTTP_STATUS.UNPROCESSABLE_CONTENT, "A pull request needs a pushed branch with no open pull request")
+    return refuse({ reason: "A pull request needs a pushed branch with no open pull request", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
   const pullRequest: GitHubDoublePullRequest = {
@@ -334,7 +343,7 @@ const listCheckRuns = (sha: string): Response => {
   return Response.json({ check_runs: runs, total_count: runs.length })
 }
 
-const respondToRead = (request: Request, url: URL) => {
+const respondToRead = ({ request, url }: { readonly request: Request; readonly url: URL }) => {
   const { pathname } = url
   const contents = ROUTE.CONTENTS.exec(pathname)?.groups?.["path"]
   const branch = ROUTE.BRANCH.exec(pathname)?.groups?.["branch"]
@@ -342,7 +351,7 @@ const respondToRead = (request: Request, url: URL) => {
   const runs = ROUTE.CHECK_RUNS.exec(pathname)?.groups?.["sha"]
 
   if (contents !== undefined) {
-    return readContents(url, request, contents)
+    return readContents({ path: contents, request, url })
   }
 
   if (branch !== undefined) {
@@ -365,7 +374,7 @@ const respondToRead = (request: Request, url: URL) => {
     return listPullRequests(url)
   }
 
-  return refuse(HTTP_STATUS.NOT_FOUND, `the GitHub double does not serve GET ${pathname}`)
+  return refuse({ reason: `the GitHub double does not serve GET ${pathname}`, status: HTTP_STATUS.NOT_FOUND })
 }
 
 const WRITES = {
@@ -375,22 +384,22 @@ const WRITES = {
   [ROUTE.TREES]: createTree,
 } as const
 
-const respondToRepository = (request: Request, url: URL) => {
+const respondToRepository = ({ request, url }: { readonly request: Request; readonly url: URL }) => {
   const branch = ROUTE.BRANCH.exec(url.pathname)?.groups?.["branch"]
   const write = Object.entries(WRITES).find(([path]) => path === url.pathname)?.[1]
   if (request.method === "GET") {
-    return respondToRead(request, url)
+    return respondToRead({ request, url })
   }
 
   if (request.method === "PATCH" && branch !== undefined) {
-    return moveReference(request, decodeURIComponent(branch))
+    return moveReference({ branch: decodeURIComponent(branch), request })
   }
 
   if (request.method === "POST" && write !== undefined) {
     return write(request)
   }
 
-  return refuse(HTTP_STATUS.NOT_FOUND, `the GitHub double does not serve ${request.method} ${url.pathname}`)
+  return refuse({ reason: `the GitHub double does not serve ${request.method} ${url.pathname}`, status: HTTP_STATUS.NOT_FOUND })
 }
 
 const respond = (request: Request) => {
@@ -398,14 +407,14 @@ const respond = (request: Request) => {
   const installation = ROUTE.TOKEN.exec(url.pathname)?.groups?.["installation"]
 
   if (request.method === "POST" && installation !== undefined) {
-    return issueToken(request, installation)
+    return issueToken({ installation, request })
   }
 
   if (!tokens.has(credentialOf(request))) {
     return githubApi.respond(request)
   }
 
-  return respondToRepository(request, url)
+  return respondToRepository({ request, url })
 }
 
 export const GITHUB_PROVIDER_DOUBLES = [

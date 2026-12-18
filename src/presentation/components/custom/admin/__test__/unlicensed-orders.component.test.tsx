@@ -31,17 +31,23 @@ const unlicensedOrder = (overrides: Partial<License["unlicensedOrder"]> = {}): L
   ...overrides,
 })
 
-const renderPanel = (rows: readonly License["unlicensedOrder"][], role: string = ROLE_CODES.ADMIN) => {
+const renderPanel = ({
+  role = ROLE_CODES.ADMIN,
+  rows,
+}: {
+  readonly role?: string
+  readonly rows: readonly License["unlicensedOrder"][]
+}) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(unlicensedOrdersQuery.queryKey, { rows: [...rows] })
 
-  return renderAdmin(<UnlicensedOrders />, { queryClient })
+  return renderAdmin({ queryClient, ui: <UnlicensedOrders /> })
 }
 
 describe("paid orders without a licence", () => {
   it("lists each order with its date, Polar customer, amount and menu, and links it to Polar in a new tab", async () => {
-    renderPanel([unlicensedOrder()])
+    renderPanel({ rows: [unlicensedOrder()] })
 
     expect(await screen.findByRole("heading", { level: 2, name: labels.title })).toBeVisible()
 
@@ -63,14 +69,14 @@ describe("paid orders without a licence", () => {
   })
 
   it("offers no assignment to a role that may not assign licences", async () => {
-    renderPanel([unlicensedOrder()], ROLE_CODES.EDITOR)
+    renderPanel({ role: ROLE_CODES.EDITOR, rows: [unlicensedOrder()] })
 
     expect(await screen.findByRole("link", { name: "Open order ord_unmatched in Polar" })).toBeVisible()
     expect(screen.queryByRole("button")).toBeNull()
   })
 
   it("says every paid licence order has its licence when there is none to list", async () => {
-    renderPanel([])
+    renderPanel({ rows: [] })
 
     expect(await screen.findByText(labels.empty)).toBeVisible()
     expect(screen.queryByRole("listitem")).toBeNull()

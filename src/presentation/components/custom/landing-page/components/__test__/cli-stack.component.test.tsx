@@ -25,11 +25,13 @@ afterEach(() => {
 
 describe("the stack strip's row of what the CLI generates", () => {
   it("names only what the templates generate today and leaves the roadmap to its link", () => {
-    const { container } = renderWithRouter(
-      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
-        <CliStack />
-      </IntlProvider>,
-    )
+    const { container } = renderWithRouter({
+      ui: (
+        <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+          <CliStack />
+        </IntlProvider>
+      ),
+    })
     const [shown, copy] = [...container.querySelectorAll(".animate-marquee > div")]
     const names = [...(shown?.querySelectorAll("span:not([aria-hidden])") ?? [])].map(({ textContent }) => textContent)
     const later = cliLaterGroups().flatMap(({ answers }) => answers.map((answer) => label(answer)))

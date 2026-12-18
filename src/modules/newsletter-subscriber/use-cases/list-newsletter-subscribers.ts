@@ -19,17 +19,20 @@ const sortColumns = {
   subscribedAt: newsletterSubscriber.subscribedAt,
 }
 
-const matching = (
-  search: string,
-  { createdAt, locale, source, status, subscribedAt }: NewsletterSubscriber["subscriberFilters"],
-): SQL | undefined =>
+const matching = ({
+  options: { createdAt, locale, source, status, subscribedAt },
+  search,
+}: {
+  readonly options: NewsletterSubscriber["subscriberFilters"]
+  readonly search: string
+}): SQL | undefined =>
   and(
-    ...anyContains([newsletterSubscriber.email], search),
-    ...withinDates(newsletterSubscriber.createdAt, createdAt),
-    ...oneOf(newsletterSubscriber.locale, locale),
-    ...oneOf(newsletterSubscriber.source, source),
-    ...oneOf(newsletterSubscriber.status, status),
-    ...withinDates(newsletterSubscriber.subscribedAt, subscribedAt),
+    ...anyContains({ columns: [newsletterSubscriber.email], text: search }),
+    ...withinDates({ expression: newsletterSubscriber.createdAt, range: createdAt }),
+    ...oneOf({ column: newsletterSubscriber.locale, values: locale }),
+    ...oneOf({ column: newsletterSubscriber.source, values: source }),
+    ...oneOf({ column: newsletterSubscriber.status, values: status }),
+    ...withinDates({ expression: newsletterSubscriber.subscribedAt, range: subscribedAt }),
   )
 
 export const listNewsletterSubscribers = createServerFn({ method: "GET" })
@@ -38,7 +41,7 @@ export const listNewsletterSubscribers = createServerFn({ method: "GET" })
     newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input),
   )
   .handler(async ({ data }) => {
-    const where = matching(data.search, data.filters)
+    const where = matching({ options: data.filters, search: data.search })
     const [rows, totals] = await db.batch([
       db
         .select({

@@ -52,16 +52,24 @@ metaTitle: "パフォーマンス：ナビゲーションとプリロード"
 そこで `Navigation` は、訪問者が表示中のページを操作し、そのページがアイドルになると、`HEADER_NAVIGATION` の各項目のページを TanStack Router を通じてプリロードします。新しい isolate はクリックの前に起動し、クリック時にはページのコードとデータがルーターのキャッシュにあります。エフェクトの中で各項目について `router.preloadRoute` を呼び出し、その呼び出しを `preloadAfterInteraction` でスケジュールします。
 
 ```ts title="src/lib/interaction-preload.ts"
-const schedule = (preload: () => void, signal: AbortSignal): void => {
+const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
 
-  afterInteraction(() => {
-    afterLoad(() => {
-      whenIdle(preload, signal)
-    }, signal)
-  }, signal)
+  afterInteraction({
+    signal,
+
+    task: () => {
+      afterLoad({
+        signal,
+
+        task: () => {
+          whenIdle({ signal, task: preload })
+        },
+      })
+    },
+  })
 }
 ```
 

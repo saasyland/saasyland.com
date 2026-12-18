@@ -21,28 +21,49 @@ export const queuedUploadsQuery = <TRunResult>(database: Database<TRunResult>) =
     .where(eq(videoUpload.status, VIDEO_UPLOAD_STATUS.QUEUED))
     .orderBy(asc(videoUpload.createdAt), asc(videoUpload.id))
 
-export const encodingStatusQuery = <TRunResult>(database: Database<TRunResult>, uploadId: string) =>
-  database.select({ status: videoUpload.status }).from(videoUpload).where(eq(videoUpload.id, uploadId))
+export const encodingStatusQuery = <TRunResult>({
+  database,
+  uploadId,
+}: {
+  readonly database: Database<TRunResult>
+  readonly uploadId: string
+}) => database.select({ status: videoUpload.status }).from(videoUpload).where(eq(videoUpload.id, uploadId))
 
-export const startEncodingQuery = <TRunResult>(database: Database<TRunResult>, uploadId: string) =>
+export const startEncodingQuery = <TRunResult>({
+  database,
+  uploadId,
+}: {
+  readonly database: Database<TRunResult>
+  readonly uploadId: string
+}) =>
   database
     .update(videoUpload)
     .set({ status: VIDEO_UPLOAD_STATUS.ENCODING })
     .where(and(eq(videoUpload.id, uploadId), eq(videoUpload.status, VIDEO_UPLOAD_STATUS.QUEUED)))
 
-export const failEncodingQuery = <TRunResult>(
-  database: Database<TRunResult>,
-  { failure, uploadId }: { failure: VideoUploadFailure; uploadId: string },
-) =>
+export const failEncodingQuery = <TRunResult>({
+  database,
+  failure,
+  uploadId,
+}: {
+  readonly database: Database<TRunResult>
+  readonly failure: VideoUploadFailure
+  readonly uploadId: string
+}) =>
   database
     .update(videoUpload)
     .set({ failure, status: VIDEO_UPLOAD_STATUS.FAILED })
     .where(and(eq(videoUpload.id, uploadId), eq(videoUpload.status, VIDEO_UPLOAD_STATUS.ENCODING)))
 
-export const finishEncodingQueries = <TRunResult>(
-  database: Database<TRunResult>,
-  { lessonId, row }: { readonly lessonId: string; readonly row: EncodedVideo },
-) =>
+export const finishEncodingQueries = <TRunResult>({
+  database,
+  lessonId,
+  row,
+}: {
+  readonly database: Database<TRunResult>
+  readonly lessonId: string
+  readonly row: EncodedVideo
+}) =>
   [
     database.insert(video).values(row),
     database

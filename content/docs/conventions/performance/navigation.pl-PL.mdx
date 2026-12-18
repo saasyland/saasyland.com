@@ -52,16 +52,24 @@ Zmierzone na `bun run build:test` za proxy HTTP/2 z Brotli, w Chromium przy 1440
 Dlatego `Navigation` wstępnie ładuje przez TanStack Router stronę każdej pozycji `HEADER_NAVIGATION`, gdy odwiedzający wejdzie w interakcję z wyświetlaną stroną, a ta będzie bezczynna. Nowy izolat startuje więc przed kliknięciem, a kliknięcie znajduje kod i dane strony w pamięci podręcznej routera. Wywołuje `router.preloadRoute` dla każdej pozycji wewnątrz efektu Reacta i planuje te wywołania za pomocą `preloadAfterInteraction`:
 
 ```ts title="src/lib/interaction-preload.ts"
-const schedule = (preload: () => void, signal: AbortSignal): void => {
+const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {
   if (dataSaverSchema.safeParse(navigator).success) {
     return
   }
 
-  afterInteraction(() => {
-    afterLoad(() => {
-      whenIdle(preload, signal)
-    }, signal)
-  }, signal)
+  afterInteraction({
+    signal,
+
+    task: () => {
+      afterLoad({
+        signal,
+
+        task: () => {
+          whenIdle({ signal, task: preload })
+        },
+      })
+    },
+  })
 }
 ```
 

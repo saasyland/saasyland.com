@@ -226,7 +226,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 ```
 
 **Ein Filter, den die Bibliothek schon entfernt.** Drei Filter der Datentabelle im Adminbereich leerten sich von Hand, mit `x.length === 0 ? undefined : x`. #353 stellte fest, dass die Tabelle jeder filterbaren Spalte bereits eine Filterfunktion gibt, deren `autoRemove` einen leeren Wert verwirft, löschte die drei Prüfungen und ließ die Bibliothek tun, wofür sie konfiguriert war. Jede Verzweigung, die das Verhalten einer Bibliothek dupliziert, ist eine Verzweigung mehr, die abgedeckt werden muss, und eine Stelle mehr, an der sich beide widersprechen können.

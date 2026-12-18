@@ -222,7 +222,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 ```
 
 **Filtr, który biblioteka i tak usuwa.** Trzy filtry tabeli danych w panelu administracyjnym czyściły się ręcznie, przez `x.length === 0 ? undefined : x`. #353 ustalił, że tabela już daje każdej kolumnie z filtrem funkcję filtrującą, której `autoRemove` usuwa pustą wartość, usunął te trzy sprawdzenia i pozwolił bibliotece robić to, do czego została skonfigurowana. Każda gałąź, która powiela zachowanie biblioteki, to jeszcze jedna gałąź do pokrycia i jeszcze jedno miejsce, w którym kod i biblioteka mogą się nie zgodzić.

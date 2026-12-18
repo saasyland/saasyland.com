@@ -31,7 +31,10 @@ const PAGE_TAGS: RouterManagedTag[] = [
 
 describe("stripDependencyPreloads", () => {
   it("keeps only the page's entry script hint, at low priority, and drops every dependency hint", () => {
-    const tags = stripDependencyPreloads([preload(ENTRY), ...DEPENDENCIES.map((href) => preload(href)), ...PAGE_TAGS], MANIFEST)
+    const tags = stripDependencyPreloads({
+      manifest: MANIFEST,
+      tags: [preload(ENTRY), ...DEPENDENCIES.map((href) => preload(href)), ...PAGE_TAGS],
+    })
 
     expect(tags).toStrictEqual([
       { attrs: { fetchPriority: ENTRY_PRELOAD_PRIORITY, href: ENTRY, rel: MODULE_PRELOAD }, tag: "link" },
@@ -40,10 +43,10 @@ describe("stripDependencyPreloads", () => {
   })
 
   it("keeps every other tag in its order", () => {
-    expect(stripDependencyPreloads(PAGE_TAGS, MANIFEST)).toStrictEqual(PAGE_TAGS)
+    expect(stripDependencyPreloads({ manifest: MANIFEST, tags: PAGE_TAGS })).toStrictEqual(PAGE_TAGS)
   })
 
   it("keeps no hint when the page has no manifest to name its entry script", () => {
-    expect(stripDependencyPreloads([preload(ENTRY), ...PAGE_TAGS], undefined)).toStrictEqual(PAGE_TAGS)
+    expect(stripDependencyPreloads({ manifest: undefined, tags: [preload(ENTRY), ...PAGE_TAGS] })).toStrictEqual(PAGE_TAGS)
   })
 })

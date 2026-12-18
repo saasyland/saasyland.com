@@ -14,7 +14,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ROUTES } from "~/src/routes"
 
-const changeEmail = async (headers: Headers, newEmail: string) => {
+const changeEmail = async ({ headers, newEmail }: { readonly headers: Headers; readonly newEmail: string }) => {
   const result = await auth.api.changeEmail({ body: { newEmail }, headers })
   await flushWaitUntil()
 
@@ -26,12 +26,15 @@ describe("auth change email", () => {
     const { account, headers } = await signUpAndVerify()
     const { email: newEmail } = createTestAccount()
 
-    await changeEmail(headers, newEmail)
-    await auth.api.verifyEmail({ headers, query: { token: emailToken(account.email, ROUTES.API.AUTH.VERIFY_EMAIL) } })
+    await changeEmail({ headers, newEmail })
+    await auth.api.verifyEmail({ headers, query: { token: emailToken({ path: ROUTES.API.AUTH.VERIFY_EMAIL, recipient: account.email }) } })
     await flushWaitUntil()
 
     await expect(findUser(account.email)).resolves.toMatchObject({ email: account.email })
-    await auth.api.verifyEmail({ headers: browserHeaders(), query: { token: emailToken(newEmail, ROUTES.AUTH.VERIFY_EMAIL) } })
+    await auth.api.verifyEmail({
+      headers: browserHeaders(),
+      query: { token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: newEmail }) },
+    })
 
     expect(await findUser(newEmail)).toMatchObject({ email: newEmail, emailVerified: true })
   })
@@ -47,7 +50,7 @@ describe("auth change email", () => {
     const { account, headers } = await signUpAndVerify()
     const emailsBefore = getSentEmails(account.email).length
 
-    const result = await changeEmail(headers, existing.account.email)
+    const result = await changeEmail({ headers, newEmail: existing.account.email })
 
     expect(result.status).toBe(true)
     expect(getSentEmails(account.email)).toHaveLength(emailsBefore)

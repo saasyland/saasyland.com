@@ -162,7 +162,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
     validators: { onChange: newsletterIssueZodSchemas.issueTexts },
   })
 
-  const languages = useFormLocale(form, ({ body, subject }) => ({ texts: { body, subject } }))
+  const languages = useFormLocale({ form, localized: ({ body, subject }) => ({ texts: { body, subject } }) })
   const { locale, texts } = languages
 
   return (
@@ -171,7 +171,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
         method="post"
         noValidate
         onSubmit={(event) => {
-          void submitForm(event, form, languages.showFirstInvalid)
+          void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
         }}
       >
         <Card>

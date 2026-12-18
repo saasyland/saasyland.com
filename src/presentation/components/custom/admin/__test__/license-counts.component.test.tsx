@@ -18,7 +18,13 @@ import dashboardMessages from "~/messages/en-US/dashboard.license.json"
 
 const labels = dashboardMessages.licenses
 
-const licenseCount = (tier: LicenseTier, counts: Partial<Pick<License["licenseCount"], LicenseStatus>> = {}): License["licenseCount"] => ({
+const licenseCount = ({
+  counts = {},
+  tier,
+}: {
+  readonly counts?: Partial<Pick<License["licenseCount"], LicenseStatus>>
+  readonly tier: LicenseTier
+}): License["licenseCount"] => ({
   [LICENSE_STATUS.ACTIVE]: 0,
   [LICENSE_STATUS.REFUNDED]: 0,
   [LICENSE_STATUS.REVOKED]: 0,
@@ -31,7 +37,7 @@ const renderPanel = (rows: readonly License["licenseCount"][]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(licenseCountsQuery.queryKey, { rows: [...rows] })
 
-  return renderAdmin(<LicenseCounts />, { queryClient })
+  return renderAdmin({ queryClient, ui: <LicenseCounts /> })
 }
 
 const tiers = (): string[] =>
@@ -42,9 +48,9 @@ const tiers = (): string[] =>
 describe("licences by tier", () => {
   it("lists each tier by its name with its active, revoked and refunded licences", () => {
     renderPanel([
-      licenseCount(LICENSE_TIER.CORE, { active: 1250, refunded: 7, revoked: 2 }),
-      licenseCount(LICENSE_TIER.COMPLETE, { active: 40, refunded: 1 }),
-      licenseCount(LICENSE_TIER.AGENCY, { active: 3, revoked: 1 }),
+      licenseCount({ counts: { active: 1250, refunded: 7, revoked: 2 }, tier: LICENSE_TIER.CORE }),
+      licenseCount({ counts: { active: 40, refunded: 1 }, tier: LICENSE_TIER.COMPLETE }),
+      licenseCount({ counts: { active: 3, revoked: 1 }, tier: LICENSE_TIER.AGENCY }),
     ])
 
     expect(screen.getByRole("heading", { level: 2, name: labels.title })).toBeVisible()
@@ -58,15 +64,20 @@ describe("licences by tier", () => {
   })
 
   it("shows every tier with zero licences before the first sale", () => {
-    renderPanel([licenseCount(LICENSE_TIER.CORE), licenseCount(LICENSE_TIER.COMPLETE), licenseCount(LICENSE_TIER.AGENCY)])
+    renderPanel([
+      licenseCount({ tier: LICENSE_TIER.CORE }),
+      licenseCount({ tier: LICENSE_TIER.COMPLETE }),
+      licenseCount({ tier: LICENSE_TIER.AGENCY }),
+    ])
 
     expect(screen.getAllByRole("definition").map((count) => count.textContent)).toStrictEqual(Array.from({ length: 9 }, () => "0"))
   })
 
   it("draws its skeleton among the dashboard's pending panels", () => {
-    const { container } = renderWithRouter(<AdminDashboardPending />, {
+    const { container } = renderWithRouter({
       queryClient: adminQueryClient(),
-      router: createTestRouter("/admin"),
+      router: createTestRouter({ path: "/admin" }),
+      ui: <AdminDashboardPending />,
     })
 
     expect(busyMarkup(container)).toContain(markupOf(<LicenseCountsPending />))

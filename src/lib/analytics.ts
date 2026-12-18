@@ -72,40 +72,48 @@ const SIGN_UP_WITH_TIER = `${PAGE_VIEW} AND ${analyticsColumn("path")} = '${ROUT
 
 const CHECKOUT = `index1 = '${ANALYTICS_EVENT.CHECKOUT_STARTED}'`
 
-const scopeOf = (host: string, since: Date): string =>
+const scopeOf = ({ host, since }: { readonly host: string; readonly since: Date }): string =>
   `FROM ${ANALYTICS_DATASET} WHERE timestamp >= toDateTime(${String(since.getTime() / MILLISECONDS_PER_SECOND)}) AND ${analyticsColumn("host")} = '${host}'`
 
-const trafficQueries = (series: TimeSeries, scope: string) => ({
+const trafficQueries = ({ scope, series }: { readonly scope: string; readonly series: TimeSeries }) => ({
   buckets: `SELECT formatDateTime(timestamp, '${BUCKET_SQL_FORMATS[series.bucket]}') AS bucket, ${weighted(PAGE_VIEW)} AS views, ${weighted(VISIT)} AS visits, ${weighted(SIGN_UP_WITH_TIER)} AS signUps, ${weighted(CHECKOUT)} AS checkouts ${scope} GROUP BY bucket`,
   countries: `SELECT ${analyticsColumn("country")} AS country, sum(_sample_interval) AS visits ${scope} AND ${VISIT} GROUP BY country ORDER BY visits DESC LIMIT ${String(ANALYTICS_TOP_ROWS)}`,
   pages: `SELECT ${analyticsColumn("path")} AS page, sum(_sample_interval) AS views ${scope} AND ${PAGE_VIEW} GROUP BY page ORDER BY views DESC LIMIT ${String(ANALYTICS_TOP_ROWS)}`,
   sources: `SELECT if(${analyticsColumn("utmSource")} != '', ${analyticsColumn("utmSource")}, ${analyticsColumn("referrer")}) AS source, ${analyticsColumn("utmCampaign")} AS campaign, sum(_sample_interval) AS visits ${scope} AND ${VISIT} GROUP BY source, campaign ORDER BY visits DESC LIMIT ${String(ANALYTICS_TOP_ROWS)}`,
 })
 
-const totalOf = (rows: readonly zod.infer<typeof bucketRow>[], key: keyof TrafficTotals): number =>
+const totalOf = ({ key, rows }: { readonly key: keyof TrafficTotals; readonly rows: readonly zod.infer<typeof bucketRow>[] }): number =>
   rows.reduce((total, row) => total + row[key], 0)
 
-const readTraffic = async (credentials: AnalyticsCredentials, series: TimeSeries, scope: string): Promise<Traffic> => {
-  const queries = trafficQueries(series, scope)
+const readTraffic = async ({
+  credentials,
+  scope,
+  series,
+}: {
+  readonly credentials: AnalyticsCredentials
+  readonly scope: string
+  readonly series: TimeSeries
+}): Promise<Traffic> => {
+  const queries = trafficQueries({ scope, series })
   const [buckets, countries, pages, sources] = await Promise.all([
-    queryAnalyticsEngine(credentials, queries.buckets, bucketRow),
-    queryAnalyticsEngine(credentials, queries.countries, countryRow),
-    queryAnalyticsEngine(credentials, queries.pages, pageRow),
-    queryAnalyticsEngine(credentials, queries.sources, sourceRow),
+    queryAnalyticsEngine({ credentials, query: queries.buckets, row: bucketRow }),
+    queryAnalyticsEngine({ credentials, query: queries.countries, row: countryRow }),
+    queryAnalyticsEngine({ credentials, query: queries.pages, row: pageRow }),
+    queryAnalyticsEngine({ credentials, query: queries.sources, row: sourceRow }),
   ])
 
   return {
     bucket: series.bucket,
     countries,
     pages,
-    points: pointsOf(series, new Map(buckets.map((row) => [row.bucket, row.views]))),
+    points: pointsOf({ series, values: new Map(buckets.map((row) => [row.bucket, row.views])) }),
     sources,
     status: ANALYTICS_STATUS.READY,
     totals: {
-      checkouts: totalOf(buckets, "checkouts"),
-      signUps: totalOf(buckets, "signUps"),
-      views: totalOf(buckets, "views"),
-      visits: totalOf(buckets, "visits"),
+      checkouts: totalOf({ key: "checkouts", rows: buckets }),
+      signUps: totalOf({ key: "signUps", rows: buckets }),
+      views: totalOf({ key: "views", rows: buckets }),
+      visits: totalOf({ key: "visits", rows: buckets }),
     },
   }
 }
@@ -119,10 +127,10 @@ export const getTraffic = createServerFn({ method: "GET" })
       return Promise.resolve({ status: ANALYTICS_STATUS.UNCONFIGURED })
     }
 
-    const series = timeSeries(data.range, new Date())
+    const series = timeSeries({ now: new Date(), range: data.range })
     const { host } = new URL(trustedRequestOrigin(getRequest()))
 
-    return readTraffic(credentials, series, scopeOf(host, series.since)).catch((error: unknown) => {
+    return readTraffic({ credentials, scope: scopeOf({ host, since: series.since }), series }).catch((error: unknown) => {
       console.error("Analytics Engine query failed", error)
 
       return { status: ANALYTICS_STATUS.UNAVAILABLE }

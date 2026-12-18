@@ -48,8 +48,8 @@ it("does not call Polar before a license key is attached", async () => {
 })
 it("fetches the activations and limit of the owned Polar license key", async () => {
   const order = createPolarOrder({ externalCustomerId: session.user.id, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
-  const grant = grantPolarLicenseKey(order)
-  const activation = activatePolarLicenseKey(grant, "Laptop")
+  const grant = grantPolarLicenseKey({ order })
+  const activation = activatePolarLicenseKey({ grant, label: "Laptop" })
   vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
   vi.spyOn(licenses, "getLicense").mockResolvedValue({ ...ownedLicense, polarLicenseKeyId: polarLicenseKeyOf(grant).id })
   const granted = { ...issuedKey, polarLicenseKeyId: polarLicenseKeyOf(grant).id }

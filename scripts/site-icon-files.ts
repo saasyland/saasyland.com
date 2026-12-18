@@ -7,4 +7,4 @@ import { createSocialCardRenderer } from "~/src/integrations/takumi/takumi.rende
 
 const [directory] = zod.tuple([zod.string().min(1)]).parse(scriptArguments())
 
-await writeSiteFiles(directory, siteIconFiles(await createSocialCardRenderer()))
+await writeSiteFiles({ directory, files: siteIconFiles(await createSocialCardRenderer()) })

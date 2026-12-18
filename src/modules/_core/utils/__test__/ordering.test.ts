@@ -17,44 +17,44 @@ const SPARSE = [
 
 describe("ordering", () => {
   it("moves an item to any place and returns only the items whose position changes", () => {
-    expect(reorder(ITEMS, "d", 1)).toStrictEqual([
+    expect(reorder({ id: "d", items: ITEMS, position: 1 })).toStrictEqual([
       { id: "d", position: 1 },
       { id: "a", position: 2 },
       { id: "b", position: 3 },
       { id: "c", position: 4 },
     ])
-    expect(reorder(ITEMS, "a", 3)).toStrictEqual([
+    expect(reorder({ id: "a", items: ITEMS, position: 3 })).toStrictEqual([
       { id: "b", position: 1 },
       { id: "c", position: 2 },
       { id: "a", position: 3 },
     ])
-    expect(reorder(ITEMS, "b", 3)).toStrictEqual([
+    expect(reorder({ id: "b", items: ITEMS, position: 3 })).toStrictEqual([
       { id: "c", position: 2 },
       { id: "b", position: 3 },
     ])
   })
 
   it("keeps a place past either end at that end", () => {
-    expect(reorder(ITEMS, "b", 0)).toStrictEqual([
+    expect(reorder({ id: "b", items: ITEMS, position: 0 })).toStrictEqual([
       { id: "b", position: 1 },
       { id: "a", position: 2 },
     ])
-    expect(reorder(ITEMS, "c", 40)).toStrictEqual([
+    expect(reorder({ id: "c", items: ITEMS, position: 40 })).toStrictEqual([
       { id: "d", position: 3 },
       { id: "c", position: 4 },
     ])
   })
 
   it("numbers a sparse list from one", () => {
-    expect(reorder(SPARSE, "a", 1)).toStrictEqual([
+    expect(reorder({ id: "a", items: SPARSE, position: 1 })).toStrictEqual([
       { id: "b", position: 2 },
       { id: "c", position: 3 },
     ])
   })
 
   it("changes nothing for an item already in its place or an unknown item", () => {
-    expect(reorder(ITEMS, "b", 2)).toStrictEqual([])
-    expect(reorder(ITEMS, "z", 1)).toStrictEqual([])
+    expect(reorder({ id: "b", items: ITEMS, position: 2 })).toStrictEqual([])
+    expect(reorder({ id: "z", items: ITEMS, position: 1 })).toStrictEqual([])
   })
 
   it("places a new item after the highest position", () => {

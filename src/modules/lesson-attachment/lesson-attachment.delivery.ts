@@ -26,8 +26,14 @@ interface Download {
   readonly key: string
 }
 
-const downloadHeaders = ({ contentType, fileName }: Download, object: R2Object): Headers => {
-  const headers = objectHeaders({ cacheControl: CACHE_CONTROL, contentType }, object)
+const downloadHeaders = ({
+  download: { contentType, fileName },
+  object,
+}: {
+  readonly download: Download
+  readonly object: R2Object
+}): Headers => {
+  const headers = objectHeaders({ object, objectHeaders: { cacheControl: CACHE_CONTROL, contentType } })
   headers.set("Content-Disposition", `attachment; filename="${fileName}"`)
 
   return headers
@@ -40,25 +46,25 @@ export const serveAttachment = async (request: Request): Promise<Response> => {
 
   const signed = signedPathSchema.safeParse(SIGNED_DOWNLOAD_PATH.exec(request.url)?.pathname.groups)
   if (!signed.success) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   const { attachmentId, expires, fileName, signature } = signed.data
 
   const contentType = attachmentContentType(fileName)
   if (contentType === undefined) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   if (!(await verifyDownload({ attachmentId, expires, fileName, now: Date.now(), secret: env.AUTH_SECRET, signature }))) {
-    return emptyResponse(HTTP_STATUS.FORBIDDEN)
+    return emptyResponse({ status: HTTP_STATUS.FORBIDDEN })
   }
 
   const download = { contentType, fileName, key: attachmentObjectKey({ attachmentId, fileName }) }
 
   return serveObject({
     bucket: env.MEDIA,
-    headers: (object) => downloadHeaders(download, object),
+    headers: (object) => downloadHeaders({ download, object }),
     key: download.key,
     method: request.method,
   })

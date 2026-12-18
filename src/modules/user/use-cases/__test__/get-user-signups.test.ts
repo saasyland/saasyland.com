@@ -23,8 +23,13 @@ const SIGNUPS = [
   "2025-11-30T12:00:00.000Z",
 ]
 
-const valueOn = (points: readonly { readonly start: Date; readonly value: number }[], start: string): number | undefined =>
-  points.find((point) => point.start.toISOString() === start)?.value
+const valueOn = ({
+  points,
+  start,
+}: {
+  readonly points: readonly { readonly start: Date; readonly value: number }[]
+  readonly start: string
+}): number | undefined => points.find((point) => point.start.toISOString() === start)?.value
 
 beforeEach(async () => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
@@ -63,7 +68,7 @@ describe("get-user-signups", () => {
 
     expect(total).toBe(4)
     expect(points).toHaveLength(30)
-    expect(valueOn(points, "2026-11-13T00:00:00.000Z")).toBe(1)
+    expect(valueOn({ points, start: "2026-11-13T00:00:00.000Z" })).toBe(1)
     expect(previous.total).toBe(0)
   })
 
@@ -74,7 +79,7 @@ describe("get-user-signups", () => {
     expect(points).toHaveLength(90)
     expect(total).toBe(4)
     expect(previous.total).toBe(1)
-    expect(valueOn(previous.points, "2026-06-02T00:00:00.000Z")).toBe(1)
+    expect(valueOn({ points: previous.points, start: "2026-06-02T00:00:00.000Z" })).toBe(1)
   })
 
   it("answers zero when nobody signed up in either period", async () => {

@@ -19,13 +19,13 @@ export const getUserSignups = createServerFn({ method: "GET" })
   .validator((input: User["getUserSignups"]) => userZodSchemas.getUserSignups.parse(input))
   .handler(async ({ data }) => {
     const now = new Date()
-    const series = timeSeries(data.period, now)
-    const previousSeries = previousTimeSeries(data.period, now)
-    const bucket = bucketOf(user.createdAt, series.bucket)
+    const series = timeSeries({ now, range: data.period })
+    const previousSeries = previousTimeSeries({ now, range: data.period })
+    const bucket = bucketOf({ bucket: series.bucket, column: user.createdAt })
     const rows = await db.select({ bucket, signups: count() }).from(user).where(gte(user.createdAt, previousSeries.since)).groupBy(bucket)
     const signups = new Map(rows.map((row) => [row.bucket, row.signups]))
-    const points = pointsOf(series, signups)
-    const previousPoints = pointsOf(previousSeries, signups)
+    const points = pointsOf({ series, values: signups })
+    const previousPoints = pointsOf({ series: previousSeries, values: signups })
 
     return {
       bucket: series.bucket,

@@ -40,7 +40,9 @@ describe("ban-user", () => {
     const mutationResult = createAuthUserMutationResult({ userId: TARGET_USER_ID })
     banUserMock.mockResolvedValue(mutationResult)
 
-    await expect(executeMutation(banUserMutation, { banReason: "spam", userId: TARGET_USER_ID })).resolves.toMatchObject(mutationResult)
+    await expect(
+      executeMutation({ options: banUserMutation, variables: { banReason: "spam", userId: TARGET_USER_ID } }),
+    ).resolves.toMatchObject(mutationResult)
     expect(banUserMock).toHaveBeenCalledWith({
       body: { banReason: "spam", userId: TARGET_USER_ID },
       headers: HEADERS,
@@ -53,6 +55,8 @@ describe("ban-user", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_USER_ID }))
 
-    await expect(executeMutation(banUserMutation, { userId: TARGET_USER_ID })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(executeMutation({ options: banUserMutation, variables: { userId: TARGET_USER_ID } })).rejects.toThrow(
+      ERROR_CODES.FORBIDDEN,
+    )
   })
 })

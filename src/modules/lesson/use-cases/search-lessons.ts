@@ -25,14 +25,14 @@ export const searchLessons = createServerFn({ method: "GET" })
       .select({ course: course.title, courseId: lesson.courseId, id: lesson.id, title: lesson.title })
       .from(lesson)
       .innerJoin(course, eq(lesson.courseId, course.id))
-      .where(or(anyTranslationContains(lesson.title, data.text), containsText(lesson.slug, data.text)))
+      .where(or(anyTranslationContains({ column: lesson.title, text: data.text }), containsText({ column: lesson.slug, text: data.text })))
       .orderBy(asc(course.position), asc(lesson.position), asc(lesson.id))
       .limit(SEARCH_HITS_LIMIT)
 
     return rows.map((row) => ({
-      detail: localize(row.course, data.locale),
+      detail: localize({ locale: data.locale, text: row.course }),
       id: row.id,
-      title: localize(row.title, data.locale),
+      title: localize({ locale: data.locale, text: row.title }),
       to: `${ROUTES.ADMIN.COURSES.INDEX}/${row.courseId}/lessons/${row.id}`,
     }))
   })

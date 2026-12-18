@@ -220,7 +220,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 ```
 
 **Фільтр, який бібліотека вже прибирає.** Три фільтри таблиці даних в адмінпанелі очищували себе вручну через `x.length === 0 ? undefined : x`. #353 з’ясував, що таблиця вже дає кожному стовпцю з фільтром функцію фільтрації, чий `autoRemove` відкидає порожнє значення, видалив три перевірки й дав бібліотеці робити те, для чого її налаштовано. Кожна гілка, що дублює поведінку бібліотеки, — це ще одна гілка, яку треба покрити, і ще одне місце, де код і бібліотека можуть розійтися.

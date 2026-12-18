@@ -58,7 +58,8 @@ const REMOTION_SOURCES = "remotion/src/**/*.{ts,tsx}"
 
 const expression = (body: string): string => `\${{ ${body} }}`
 
-const contextExpression = (context: string, property: string): string => expression(`${context}.${property}`)
+const contextExpression = ({ context, property }: { readonly context: string; readonly property: string }): string =>
+  expression(`${context}.${property}`)
 
 const BROWSER = expression("inputs.browser")
 const TEST_WORKER_ARCHIVE = `test-worker-${BROWSER}.tar.zst`
@@ -72,8 +73,8 @@ const AFTER_BUILD = "\n    needs: build\n"
 const AFTER_IMAGE_AND_BUILD = "\n    needs: [image, build]\n"
 const SETUP_STEP = "- uses: ./.github/actions/setup"
 const NAME_IMAGE = `run: bun scripts/playwright-image.ts >> "$GITHUB_OUTPUT"`
-const IMAGE_OUTPUT = `${PLAYWRIGHT_IMAGE_OUTPUT}: ${contextExpression("steps.image.outputs", PLAYWRIGHT_IMAGE_OUTPUT)}`
-const IMAGE_CONTAINER = `container:\n      image: ${contextExpression("needs.image.outputs", PLAYWRIGHT_IMAGE_OUTPUT)}\n      options: --init --ipc=host --user 1001\n    defaults:\n      run:\n        shell: bash\n`
+const IMAGE_OUTPUT = `${PLAYWRIGHT_IMAGE_OUTPUT}: ${contextExpression({ context: "steps.image.outputs", property: PLAYWRIGHT_IMAGE_OUTPUT })}`
+const IMAGE_CONTAINER = `container:\n      image: ${contextExpression({ context: "needs.image.outputs", property: PLAYWRIGHT_IMAGE_OUTPUT })}\n      options: --init --ipc=host --user 1001\n    defaults:\n      run:\n        shell: bash\n`
 const BUN_FROM_NPM = `run: npm install --global --prefix "$HOME/.bun" "$(node --print 'require("./package.json").packageManager')"`
 const INSTALLED_PLAYWRIGHT = "node_modules/@playwright/test/package.json"
 const BROWSER_PROVISIONING = ["playwright install", "apt-get", "cloud-init", "ms-playwright", "sudo", "unzip -q"]
@@ -189,7 +190,7 @@ const jobsOf = (workflow: string): ReadonlyMap<string, string> => {
   )
 }
 
-const jobOf = (workflow: string, id: string): string => zod.string().parse(jobsOf(workflow).get(id))
+const jobOf = ({ id, workflow }: { readonly id: string; readonly workflow: string }): string => zod.string().parse(jobsOf(workflow).get(id))
 
 const concurrencyOf = (workflow: string): string[] =>
   concurrencySchema
@@ -213,7 +214,7 @@ const scenariosOf = (job: string): string[] =>
     .scenarios.split(",")
     .map((scenario) => scenario.trim())
 
-const DOWNLOAD_BUILD = `${zod.string().parse(DOWNLOAD_ACTION.exec(jobOf(E2E, "report"))?.[0])}        with:\n          name: ${TEST_WORKER_ARCHIVE}\n`
+const DOWNLOAD_BUILD = `${zod.string().parse(DOWNLOAD_ACTION.exec(jobOf({ id: "report", workflow: E2E }))?.[0])}        with:\n          name: ${TEST_WORKER_ARCHIVE}\n`
 
 const isWatched = (file: string): boolean => WEBSITE_PATHS.some((glob) => posix.matchesGlob(file, glob))
 const isImported = (glob: string): boolean => IMPORTED_WEBSITE_FILES.some((file) => posix.matchesGlob(file, glob))
@@ -250,10 +251,13 @@ describe(DEPLOY_WORKFLOW, () => {
 
 describe("checkouts that read the changelog", () => {
   it.each([
-    { checkouts: checkoutsOf(jobOf(E2E, "build")), job: `the build in ${E2E_WORKFLOW}` },
-    { checkouts: checkoutsOf(jobOf(E2E, "shard")), job: `the shards in ${E2E_WORKFLOW}, whose content spec reads the changelog` },
+    { checkouts: checkoutsOf(jobOf({ id: "build", workflow: E2E })), job: `the build in ${E2E_WORKFLOW}` },
+    {
+      checkouts: checkoutsOf(jobOf({ id: "shard", workflow: E2E })),
+      job: `the shards in ${E2E_WORKFLOW}, whose content spec reads the changelog`,
+    },
     { checkouts: checkoutsOf(DEPLOY), job: `the build in ${DEPLOY_WORKFLOW}` },
-    { checkouts: checkoutsOf(jobOf(MAIN, "release")), job: `the release job in ${MAIN_WORKFLOW}` },
+    { checkouts: checkoutsOf(jobOf({ id: "release", workflow: MAIN })), job: `the release job in ${MAIN_WORKFLOW}` },
   ])("clone the whole history in one request for $job, which dates the changelog entries", ({ checkouts }) => {
     expect(checkouts).toHaveLength(1)
     expect(checkouts.flat()).toEqual(expect.arrayContaining(WHOLE_COMMIT_HISTORY))
@@ -263,8 +267,8 @@ describe("checkouts that read the changelog", () => {
 
 describe(E2E_WORKFLOW, () => {
   it("builds the test Worker once and hands the build and its seeded state to the shards", () => {
-    const build = jobOf(E2E, "build")
-    const shard = jobOf(E2E, "shard")
+    const build = jobOf({ id: "build", workflow: E2E })
+    const shard = jobOf({ id: "shard", workflow: E2E })
 
     expect(build).toContain("run: bun run db:reset:test")
     expect(build).toContain("run: bun run build:test")
@@ -281,11 +285,13 @@ describe(E2E_WORKFLOW, () => {
   ])(
     "starts the $job job only after the build, so it never holds a runner while it waits, and downloads the build with the report's pinned action",
     ({ job, needs }) => {
-      expect(jobOf(E2E, job)).toContain(needs)
-      expect(jobOf(E2E, job)).toContain(DOWNLOAD_BUILD)
-      expect(jobOf(E2E, job).indexOf(SETUP_STEP)).toBeLessThan(jobOf(E2E, job).indexOf(DOWNLOAD_BUILD))
-      expect(jobOf(E2E, job).indexOf(DOWNLOAD_BUILD)).toBeLessThan(jobOf(E2E, job).indexOf(UNPACK_BUILD))
-      expect(jobOf(E2E, job)).toContain(`rm ${TEST_WORKER_ARCHIVE} test-worker.tags`)
+      expect(jobOf({ id: job, workflow: E2E })).toContain(needs)
+      expect(jobOf({ id: job, workflow: E2E })).toContain(DOWNLOAD_BUILD)
+      expect(jobOf({ id: job, workflow: E2E }).indexOf(SETUP_STEP)).toBeLessThan(jobOf({ id: job, workflow: E2E }).indexOf(DOWNLOAD_BUILD))
+      expect(jobOf({ id: job, workflow: E2E }).indexOf(DOWNLOAD_BUILD)).toBeLessThan(
+        jobOf({ id: job, workflow: E2E }).indexOf(UNPACK_BUILD),
+      )
+      expect(jobOf({ id: job, workflow: E2E })).toContain(`rm ${TEST_WORKER_ARCHIVE} test-worker.tags`)
     },
   )
 
@@ -294,19 +300,19 @@ describe(E2E_WORKFLOW, () => {
   })
 
   it("gives the shards the release tags the build read, so a release tagged in between cannot change the changelog they expect", () => {
-    expect(jobOf(E2E, "shard")).toContain(
+    expect(jobOf({ id: "shard", workflow: E2E })).toContain(
       "git tag --list | LC_ALL=C sort | comm -13 test-worker.tags - | xargs --no-run-if-empty git tag --delete",
     )
   })
 
   it("splits the browser suite across ten shards that each run their part", () => {
     expect(shardsOf(E2E)).toStrictEqual(E2E_SHARDS)
-    expect(jobOf(E2E, "shard")).toContain(`run: ${SHARD_COMMAND}`)
-    expect(jobOf(E2E, "shard")).toContain("fail-fast: false")
+    expect(jobOf({ id: "shard", workflow: E2E })).toContain(`run: ${SHARD_COMMAND}`)
+    expect(jobOf({ id: "shard", workflow: E2E })).toContain("fail-fast: false")
   })
 
   it("reports one check per browser that needs the build, every shard and the visual tests and fails unless each passed or was skipped for WebKit", () => {
-    const report = jobOf(E2E, "report")
+    const report = jobOf({ id: "report", workflow: E2E })
 
     expect(report).toContain(AGGREGATE_CHECK)
     expect(report).toContain("needs: [build, shard, visual]")
@@ -317,7 +323,7 @@ describe(E2E_WORKFLOW, () => {
   })
 
   it("runs the visual tests in Chromium only, on the shards' build, and uploads the differences when they fail", () => {
-    const visual = jobOf(E2E, "visual")
+    const visual = jobOf({ id: "visual", workflow: E2E })
 
     expect(visual).toContain("if: inputs.browser == 'chromium'")
     expect(visual).toContain(DOWNLOAD_BUILD)
@@ -327,17 +333,22 @@ describe(E2E_WORKFLOW, () => {
   })
 
   it("merges the shards' blob reports into one HTML report when a shard fails", () => {
-    expect(jobOf(E2E, "shard")).toContain(BLOB_REPORT_ARTIFACT)
-    expect(jobOf(E2E, "report")).toContain("run: bunx playwright merge-reports --reporter html all-blob-reports")
+    expect(jobOf({ id: "shard", workflow: E2E })).toContain(BLOB_REPORT_ARTIFACT)
+    expect(jobOf({ id: "report", workflow: E2E })).toContain("run: bunx playwright merge-reports --reporter html all-blob-reports")
   })
 })
 
 describe("the jobs that drive a browser", () => {
   it.each([
-    { job: jobOf(E2E, "shard"), name: `the shards in ${E2E_WORKFLOW}`, needs: AFTER_IMAGE_AND_BUILD, workflow: E2E },
-    { job: jobOf(JOURNEY, "journey"), name: `the journey in ${JOURNEY_WORKFLOW}`, needs: "\n    needs: image\n", workflow: JOURNEY },
+    { job: jobOf({ id: "shard", workflow: E2E }), name: `the shards in ${E2E_WORKFLOW}`, needs: AFTER_IMAGE_AND_BUILD, workflow: E2E },
+    {
+      job: jobOf({ id: "journey", workflow: JOURNEY }),
+      name: `the journey in ${JOURNEY_WORKFLOW}`,
+      needs: "\n    needs: image\n",
+      workflow: JOURNEY,
+    },
   ])("run $name in the Playwright image of the version in package.json, which a job beside them names", ({ job, needs, workflow }) => {
-    const image = jobOf(workflow, "image")
+    const image = jobOf({ id: "image", workflow })
 
     expect(image).toContain(NAME_IMAGE)
     expect(image).toContain(IMAGE_OUTPUT)
@@ -349,8 +360,8 @@ describe("the jobs that drive a browser", () => {
   })
 
   it.each([
-    { job: jobOf(E2E, "shard"), name: `the shards in ${E2E_WORKFLOW}` },
-    { job: jobOf(JOURNEY, "journey"), name: `the journey in ${JOURNEY_WORKFLOW}` },
+    { job: jobOf({ id: "shard", workflow: E2E }), name: `the shards in ${E2E_WORKFLOW}` },
+    { job: jobOf({ id: "journey", workflow: JOURNEY }), name: `the journey in ${JOURNEY_WORKFLOW}` },
   ])("install no browser and no system package in $name, and Bun from npm before the setup action", ({ job }) => {
     expect(BROWSER_PROVISIONING.filter((command) => job.includes(command))).toStrictEqual([])
     expect(job.indexOf(BUN_FROM_NPM)).toBeGreaterThan(0)
@@ -360,7 +371,7 @@ describe("the jobs that drive a browser", () => {
   it("use the image of the installed @playwright/test, which package.json pins", () => {
     const { version } = zod.object({ version: zod.string() }).parse(JSON.parse(readFileSync(INSTALLED_PLAYWRIGHT, "utf8")))
 
-    expect(declaredPlaywrightImage()).toBe(playwrightImage(version, PLAYWRIGHT_DISTRIBUTION.E2E))
+    expect(declaredPlaywrightImage()).toBe(playwrightImage({ distribution: PLAYWRIGHT_DISTRIBUTION.E2E, version }))
   })
 })
 
@@ -389,18 +400,18 @@ describe(CI_WORKFLOW, () => {
   })
 
   it("runs the format, lint, type and i18n checks in a job of their own, beside the test shards", () => {
-    expect(jobOf(CI, "check")).toContain("run: bun run check")
-    expect(jobOf(CI, "check")).not.toContain("needs:")
+    expect(jobOf({ id: "check", workflow: CI })).toContain("run: bun run check")
+    expect(jobOf({ id: "check", workflow: CI })).not.toContain("needs:")
   })
 
   it("fails the required check on a high or critical advisory in a production dependency, after the other checks", () => {
-    const check = jobOf(CI, "check")
+    const check = jobOf({ id: "check", workflow: CI })
 
     expect(check.indexOf(DEPENDENCY_SCAN)).toBeGreaterThan(check.indexOf("run: bun run check"))
   })
 
   it("writes the CycloneDX SBOM of the production dependencies in every run and uploads it", () => {
-    const sbom = jobOf(CI, "sbom")
+    const sbom = jobOf({ id: "sbom", workflow: CI })
 
     expect(sbom).toContain("run: bun run deps:sbom")
     expect(sbom).toContain("name: sbom\n          path: sbom.cdx.json\n")
@@ -409,7 +420,7 @@ describe(CI_WORKFLOW, () => {
   })
 
   it("splits the tests with coverage across four shards that each upload a blob report", () => {
-    const test = jobOf(CI, "test")
+    const test = jobOf({ id: "test", workflow: CI })
 
     expect(shardsOf(test)).toStrictEqual(TEST_SHARDS)
     expect(test).toContain("fail-fast: false")
@@ -419,7 +430,7 @@ describe(CI_WORKFLOW, () => {
   })
 
   it("reports the required check from one job that merges the shards' coverage under the configured thresholds and fails unless the checks, every shard and every scenario without features passed", () => {
-    const verify = jobOf(CI, "verify")
+    const verify = jobOf({ id: "verify", workflow: CI })
 
     expect(verify).toContain(REQUIRED_CHECK)
     expect(verify).toContain("needs: [check, test, features]")
@@ -432,13 +443,13 @@ describe(CI_WORKFLOW, () => {
   })
 
   it("runs the browser suite in Chromium and in WebKit on every pull request, one required check per browser", () => {
-    expect(jobOf(CI, "e2e")).toContain("browser: chromium")
-    expect(jobOf(CI, "e2e-webkit")).toContain("browser: webkit")
-    expect(jobOf(CI, "e2e-webkit")).toContain(`uses: ./${E2E_WORKFLOW}`)
+    expect(jobOf({ id: "e2e", workflow: CI })).toContain("browser: chromium")
+    expect(jobOf({ id: "e2e-webkit", workflow: CI })).toContain("browser: webkit")
+    expect(jobOf({ id: "e2e-webkit", workflow: CI })).toContain(`uses: ./${E2E_WORKFLOW}`)
   })
 
   it("fails the run when the site does not check without the features of a scenario in src/platform/features/features.ts, one job per scenario", () => {
-    const features = jobOf(CI, "features")
+    const features = jobOf({ id: "features", workflow: CI })
 
     expect(scenariosOf(features)).toStrictEqual(Object.values(FEATURE_SCENARIO))
     expect(features).toContain("fail-fast: false")
@@ -447,7 +458,7 @@ describe(CI_WORKFLOW, () => {
   })
 
   it("uploads the preview Worker as a version, deploying nothing, for every merge group and every pull request that can read the secrets", () => {
-    const upload = jobOf(CI, "upload")
+    const upload = jobOf({ id: "upload", workflow: CI })
 
     expect(upload).toContain(`uses: ./${DEPLOY_WORKFLOW}`)
     expect(upload).toContain("target: preview")
@@ -500,26 +511,28 @@ describe(DEPLOY_WORKFLOW, () => {
 
 describe(MAIN_WORKFLOW, () => {
   it(`runs the checks of ${CI_WORKFLOW} only for a commit that did not pass them before the merge`, () => {
-    expect(jobOf(MAIN, "tested")).toContain('run: bun scripts/tested-commit.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"')
-    expect(jobOf(MAIN, "checks")).toContain("needs: tested")
-    expect(jobOf(MAIN, "checks")).toContain(UNTESTED)
-    expect(jobOf(MAIN, "checks")).toContain(`uses: ./${CI_WORKFLOW}`)
+    expect(jobOf({ id: "tested", workflow: MAIN })).toContain('run: bun scripts/tested-commit.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"')
+    expect(jobOf({ id: "checks", workflow: MAIN })).toContain("needs: tested")
+    expect(jobOf({ id: "checks", workflow: MAIN })).toContain(UNTESTED)
+    expect(jobOf({ id: "checks", workflow: MAIN })).toContain(`uses: ./${CI_WORKFLOW}`)
   })
 
   it("deploys the shared preview after the checks, and production only after the preview deploy succeeded", () => {
-    expect(jobOf(MAIN, "deploy-preview")).toContain(TESTED_OR_CHECKED)
-    expect(jobOf(MAIN, "deploy-preview")).toContain("target: preview")
-    expect(jobOf(MAIN, "deploy-production")).toContain("needs: [tested, checks, deploy-preview]")
-    expect(jobOf(MAIN, "deploy-production")).toContain(AFTER_PREVIEW)
+    expect(jobOf({ id: "deploy-preview", workflow: MAIN })).toContain(TESTED_OR_CHECKED)
+    expect(jobOf({ id: "deploy-preview", workflow: MAIN })).toContain("target: preview")
+    expect(jobOf({ id: "deploy-production", workflow: MAIN })).toContain("needs: [tested, checks, deploy-preview]")
+    expect(jobOf({ id: "deploy-production", workflow: MAIN })).toContain(AFTER_PREVIEW)
   })
 })
 
 describe(PREVIEW_WORKFLOW, () => {
   it("deploys a branch to the shared preview only by hand, and only after its commit passed the checks main requires", () => {
     expect(triggersOf(PREVIEW)).toStrictEqual(["workflow_dispatch:"])
-    expect(jobOf(PREVIEW, "tested")).toContain('run: bun scripts/tested-commit.ts "$GITHUB_SHA" | grep --quiet --line-regexp "tested=true"')
-    expect(jobOf(PREVIEW, "deploy-preview")).toContain("needs: tested")
-    expect(jobOf(PREVIEW, "deploy-preview")).toContain("target: preview")
+    expect(jobOf({ id: "tested", workflow: PREVIEW })).toContain(
+      'run: bun scripts/tested-commit.ts "$GITHUB_SHA" | grep --quiet --line-regexp "tested=true"',
+    )
+    expect(jobOf({ id: "deploy-preview", workflow: PREVIEW })).toContain("needs: tested")
+    expect(jobOf({ id: "deploy-preview", workflow: PREVIEW })).toContain("target: preview")
   })
 })
 
@@ -537,24 +550,24 @@ describe(JOURNEY_WORKFLOW, () => {
   })
 
   it("reads the Preview environment's secrets without recording a deployment, and gives the suite every setting it parses", () => {
-    const job = jobOf(JOURNEY, "journey")
+    const job = jobOf({ id: "journey", workflow: JOURNEY })
 
     expect(job).toContain("environment:\n      name: Preview\n      deployment: false\n")
     expect(JOURNEY_SECRET_NAMES).toHaveLength(JOURNEY_SETTING_NAMES.length - 1)
 
     for (const name of JOURNEY_SECRET_NAMES) {
-      expect(job).toContain(`${name}: ${contextExpression("secrets", name)}`)
+      expect(job).toContain(`${name}: ${contextExpression({ context: "secrets", property: name })}`)
     }
   })
 
   it("pays only in the Polar sandbox", () => {
-    expect(jobOf(JOURNEY, "journey")).toContain(`POLAR_SERVER: ${POLAR_SERVER.SANDBOX}\n`)
+    expect(jobOf({ id: "journey", workflow: JOURNEY })).toContain(`POLAR_SERVER: ${POLAR_SERVER.SANDBOX}\n`)
     expect(JOURNEY_SETTINGS).toContain("POLAR_SERVER: zod.literal(POLAR_SERVER.SANDBOX)")
     expect(JOURNEY.split("secrets.")).toHaveLength(JOURNEY_SECRET_NAMES.length + 1)
   })
 
   it("summarises the run in the job summary and uploads the report unless the run was cancelled", () => {
-    const job = jobOf(JOURNEY, "journey")
+    const job = jobOf({ id: "journey", workflow: JOURNEY })
 
     expect(job).toContain(JOURNEY_SUMMARY)
     expect(job).toContain("name: journey-report")
@@ -583,7 +596,7 @@ describe("the release tag of a production deploy", () => {
   it("leaves the deploy as an output of the reusable workflow and becomes the tag the release job publishes", () => {
     expect(DEPLOY).toMatch(DEPLOY_JOB_RELEASE_TAG)
     expect(DEPLOY).toMatch(WORKFLOW_RELEASE_TAG)
-    expect(jobOf(MAIN, "release")).toMatch(PUBLISH_RELEASE_TAG)
+    expect(jobOf({ id: "release", workflow: MAIN })).toMatch(PUBLISH_RELEASE_TAG)
   })
 })
 
@@ -600,7 +613,7 @@ describe(UPDATES_WORKFLOW, () => {
   })
 
   it("finds the updates in a step without a token and hands the token only to the step that writes the issue", () => {
-    const job = jobOf(UPDATES, "report")
+    const job = jobOf({ id: "report", workflow: UPDATES })
     const find = job.indexOf(`run: bun scripts/report-updates.ts ${UPDATES_REPORT_MODE.FIND} ${UPDATES_FILE}`)
     const issue = job.indexOf(`run: bun scripts/report-updates.ts ${UPDATES_REPORT_MODE.ISSUE} ${UPDATES_FILE}`)
 
@@ -612,7 +625,7 @@ describe(UPDATES_WORKFLOW, () => {
   })
 
   it("scans the production dependencies every week once the issue is written, so a new advisory fails a run even when no pull request is open", () => {
-    const job = jobOf(UPDATES, "report")
+    const job = jobOf({ id: "report", workflow: UPDATES })
 
     expect(job.indexOf(DEPENDENCY_SCAN)).toBeGreaterThan(job.indexOf("GH_TOKEN"))
   })
@@ -673,7 +686,13 @@ const requestedPermissions = (file: string): [string, Permissions[string]][] => 
   return Object.values(workflow.jobs).flatMap(({ permissions }) => Object.entries(permissions ?? workflow.permissions ?? {}))
 }
 
-const missingPermissions = (granted: Permissions, requested: readonly [string, Permissions[string]][]): string[] =>
+const missingPermissions = ({
+  granted,
+  requested,
+}: {
+  readonly granted: Permissions
+  readonly requested: readonly [string, Permissions[string]][]
+}): string[] =>
   requested
     .filter(([scope, level]) => PERMISSION_LEVELS.indexOf(granted[scope] ?? "none") < PERMISSION_LEVELS.indexOf(level))
     .map(([scope, level]) => `${scope}: ${level}`)
@@ -696,7 +715,7 @@ describe("the reusable workflows", () => {
           return [
             {
               call: `${file} ${id} -> ${callee}`,
-              missing: missingPermissions(permissions ?? workflow.permissions ?? {}, requestedPermissions(callee)),
+              missing: missingPermissions({ granted: permissions ?? workflow.permissions ?? {}, requested: requestedPermissions(callee) }),
             },
           ]
         })

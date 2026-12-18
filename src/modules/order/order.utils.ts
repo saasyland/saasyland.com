@@ -16,7 +16,7 @@ import { ORDER_CHECKOUT_METADATA, REVENUE_ORDER_STATUSES } from "~/src/modules/o
 import { order } from "~/src/modules/order/order.schema"
 import { user } from "~/src/modules/user/user.schema"
 
-export const polarOrderUrl = (orderId: string): string => polarDashboardUrl(env.POLAR_SERVER, "sales", orderId)
+export const polarOrderUrl = (orderId: string): string => polarDashboardUrl({ path: ["sales", orderId], server: env.POLAR_SERVER })
 
 const orderLocaleSchema = zod.object({ [ORDER_CHECKOUT_METADATA.LOCALE]: localeField })
 
@@ -37,14 +37,16 @@ export interface Money {
   readonly currency: CurrencyCode
 }
 
-export const moneyOf = (minorUnits: number, code: string): Money => {
+export const moneyOf = ({ code, minorUnits }: { readonly code: string; readonly minorUnits: number }): Money => {
   const currency = currencyCodeField.parse(code)
 
-  return { amount: fromMinorUnits(minorUnits, currency), currency }
+  return { amount: fromMinorUnits({ currency, minorUnits }), currency }
 }
 
 export const revenueByCurrency = (rows: readonly { readonly currency: string; readonly net: number }[]): Money[] =>
-  rows.map(({ currency, net }) => moneyOf(net, currency)).toSorted((first, second) => first.currency.localeCompare(second.currency))
+  rows
+    .map(({ currency, net }) => moneyOf({ code: currency, minorUnits: net }))
+    .toSorted((first, second) => first.currency.localeCompare(second.currency))
 
 export const billingCountryOf = (code: string | null | undefined): CountryCode | undefined =>
   COUNTRIES.find(({ alpha2 }) => alpha2 === code)?.alpha2
@@ -73,7 +75,7 @@ const discountSchema = zod
     discountName: zod.string().nullable(),
   })
   .transform(({ currency, discountAmount, discountCode, discountId, discountName }): OrderDiscount => ({
-    amount: moneyOf(discountAmount, currency),
+    amount: moneyOf({ code: currency, minorUnits: discountAmount }),
     code: discountCode,
     id: discountId,
     name: discountName,

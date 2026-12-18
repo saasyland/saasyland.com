@@ -142,7 +142,8 @@ export const seedCatalogue = async (): Promise<void> => {
 export const recordProgress = (values: { completedAt?: Date; lessonId: string; positionMs: number; userId: string }) =>
   db.insert(lessonProgress).values(values)
 
-export const playLessonOn = (lessonId: string, videoId: string) => db.update(lesson).set({ videoId }).where(eq(lesson.id, lessonId))
+export const playLessonOn = ({ lessonId, videoId }: { readonly lessonId: string; readonly videoId: string }) =>
+  db.update(lesson).set({ videoId }).where(eq(lesson.id, lessonId))
 
 export const takeVideoOff = (lessonId: string) => db.update(lesson).set({ videoId: null }).where(eq(lesson.id, lessonId))
 

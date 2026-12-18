@@ -6,7 +6,7 @@ export const changelogPagePath = (page: number): string =>
 
 export const changelogPageCount = (days: number): number => Math.max(CHANGELOG_FIRST_PAGE, Math.ceil(days / CHANGELOG_DAYS_PER_PAGE))
 
-export const changelogPageDays = <Day>(days: readonly Day[], page: number): Day[] =>
+export const changelogPageDays = <Day>({ days, page }: { readonly days: readonly Day[]; readonly page: number }): Day[] =>
   days.slice((page - CHANGELOG_FIRST_PAGE) * CHANGELOG_DAYS_PER_PAGE, page * CHANGELOG_DAYS_PER_PAGE)
 
 export const changelogPageOf = (dayIndex: number): number => CHANGELOG_FIRST_PAGE + Math.floor(dayIndex / CHANGELOG_DAYS_PER_PAGE)
@@ -29,5 +29,5 @@ const MONTH_LENGTH = "YYYY-MM".length
 
 export const changelogMonthOf = (date: string): string => date.slice(0, MONTH_LENGTH)
 
-export const startsChangelogMonth = (dates: readonly string[], index: number): boolean =>
+export const startsChangelogMonth = ({ dates, index }: { readonly dates: readonly string[]; readonly index: number }): boolean =>
   dates[index]?.slice(0, MONTH_LENGTH) !== dates[index - 1]?.slice(0, MONTH_LENGTH)

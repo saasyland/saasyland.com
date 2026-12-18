@@ -149,7 +149,7 @@ export const BusinessProfileCard = (): JSX.Element => {
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="name">
@@ -258,7 +258,7 @@ export const BusinessLogoCard = (): JSX.Element => {
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="file">

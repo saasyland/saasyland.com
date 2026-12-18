@@ -31,8 +31,13 @@ const READING_ZONE_RATIO = 2
 
 const PIXELS = "px"
 
-const cssLength = (element: Element, property: "scrollMarginTop" | "scrollPaddingTop"): number =>
-  Number(getComputedStyle(element)[property].replace(PIXELS, ""))
+const cssLength = ({
+  element,
+  property,
+}: {
+  readonly element: Element
+  readonly property: "scrollMarginTop" | "scrollPaddingTop"
+}): number => Number(getComputedStyle(element)[property].replace(PIXELS, ""))
 
 const revealArchive = (): void => {
   const archive = document.querySelector(`#${BLOG_ARCHIVE.SECTION_ID}`)
@@ -42,7 +47,9 @@ const revealArchive = (): void => {
 
   const { top } = archive.getBoundingClientRect()
 
-  const resting = cssLength(archive, "scrollMarginTop") + cssLength(document.documentElement, "scrollPaddingTop")
+  const resting =
+    cssLength({ element: archive, property: "scrollMarginTop" }) +
+    cssLength({ element: document.documentElement, property: "scrollPaddingTop" })
   if (Math.round(top) < Math.round(resting) || top > window.innerHeight / READING_ZONE_RATIO) {
     archive.scrollIntoView({ block: "start" })
   }
@@ -68,7 +75,7 @@ export const useBlogView = ({ locale, posts, query }: BlogViewOptions): BlogView
   const view: BlogView = hydrated && search !== undefined ? search : STATIC_VIEW
   const text = query ?? view.q ?? ""
   const label = (tag: BlogTag): string => t(`tags.${tag}`)
-  const matches = sortBlogPosts(filterBlogPosts({ label, locale, posts, query: text, tag: view.tag }), view.sort)
+  const matches = sortBlogPosts({ posts: filterBlogPosts({ label, locale, posts, query: text, tag: view.tag }), sort: view.sort })
 
   const update = (next: Partial<BlogView>): void => {
     if (search === undefined) {

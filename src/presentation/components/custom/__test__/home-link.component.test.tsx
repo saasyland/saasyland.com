@@ -13,7 +13,7 @@ const MODIFIERS = ["altKey", "ctrlKey", "metaKey", "shiftKey"] as const
 
 const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
 
-const renderHomeLink = (path: string) => renderWithRouter(<HomeLink />, { router: createTestRouter(path) })
+const renderHomeLink = (path: string) => renderWithRouter({ router: createTestRouter({ path }), ui: <HomeLink /> })
 
 const logo = () => screen.getByRole("link", { name: APP_NAME })
 
@@ -96,7 +96,7 @@ describe("logo in the mobile menu", () => {
   it.each([ROUTES.HOME, ROUTES.BLOG.INDEX])("lets the menu close when it is chosen on %s", async (path) => {
     const user = userEvent.setup({ delay: null })
     const onClick = vi.fn<() => void>()
-    renderWithRouter(<HomeLink onClick={onClick} />, { router: createTestRouter(path) })
+    renderWithRouter({ router: createTestRouter({ path }), ui: <HomeLink onClick={onClick} /> })
 
     await user.click(logo())
 

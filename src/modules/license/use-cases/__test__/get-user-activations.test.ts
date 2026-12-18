@@ -34,12 +34,12 @@ const SECOND_ACTIVATION = new Date("2026-11-13T09:00:00.000Z")
 
 const grantKey = () => {
   const order = createPolarOrder({ externalCustomerId: BUYER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
-  const grant = grantPolarLicenseKey(order)
+  const grant = grantPolarLicenseKey({ order })
   vi.setSystemTime(SECOND_ACTIVATION)
-  const runner = activatePolarLicenseKey(grant, "CI runner", { platform: PLATFORM.LINUX })
+  const runner = activatePolarLicenseKey({ grant, label: "CI runner", meta: { platform: PLATFORM.LINUX } })
   vi.setSystemTime(FIRST_ACTIVATION)
-  const mac = activatePolarLicenseKey(grant, "Studio Mac", { platform: PLATFORM.MACOS })
-  const laptop = activatePolarLicenseKey(grant, "Old laptop", { platform: "beos" })
+  const mac = activatePolarLicenseKey({ grant, label: "Studio Mac", meta: { platform: PLATFORM.MACOS } })
+  const laptop = activatePolarLicenseKey({ grant, label: "Old laptop", meta: { platform: "beos" } })
 
   return { ids: { laptop: laptop.id, mac: mac.id, runner: runner.id }, polarLicenseKeyId: polarLicenseKeyOf(grant).id }
 }

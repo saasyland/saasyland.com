@@ -47,20 +47,27 @@ export const adminQueryClient = () => {
   return queryClient
 }
 
-export const renderAdmin = (ui: ReactElement, { path = "/admin", queryClient = adminQueryClient() }: AdminRenderOptions = {}) =>
-  renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
-      {ui}
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(path) },
-  )
+export const renderAdmin = ({
+  path = "/admin",
+  queryClient = adminQueryClient(),
+  ui,
+}: AdminRenderOptions & { readonly ui: ReactElement }) =>
+  renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path }),
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        {ui}
+      </IntlProvider>
+    ),
+  })
 
-export const renderAdminPage = (Page: ComponentType | undefined, options: AdminRenderOptions = {}) => {
+export const renderAdminPage = ({ Page, ...options }: AdminRenderOptions & { readonly Page: ComponentType | undefined }) => {
   if (!Page) {
     throw new Error("The route must provide a page")
   }
 
-  return renderAdmin(<Page />, options)
+  return renderAdmin({ ...options, ui: <Page /> })
 }
 
 export const breadcrumbDividers = (container: HTMLElement) =>

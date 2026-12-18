@@ -48,28 +48,35 @@ afterEach(() => {
 const MODIFIED = "2026-12-09T10:00:00.000Z"
 
 const DocsContent = ({ path, toc }: Readonly<{ path: string; toc: DocsArticleToc | undefined }>) =>
-  docsContent.useContent({ description: "Start your project", modified: MODIFIED, path, title: "Getting started" }, toc)
+  docsContent.useContent({ article: toc, page: { description: "Start your project", modified: MODIFIED, path, title: "Getting started" } })
 
-const renderPage = (path: string, toc?: DocsArticleToc) =>
-  renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <RootProvider theme={{ enabled: false }}>
-        <DocsLayout tree={{ children: [], name: "Docs" }}>
-          <Suspense>
-            <DocsContent path={path} toc={toc} />
-          </Suspense>
-        </DocsLayout>
-      </RootProvider>
-    </IntlProvider>,
-  )
+interface RenderedPage {
+  readonly path: string
+  readonly toc?: DocsArticleToc
+}
 
-const renderContent = async (path: string, toc?: DocsArticleToc) => {
-  await docsContent.preload(path)
-  renderPage(path, toc)
+const renderPage = ({ path, toc }: RenderedPage) =>
+  renderWithRouter({
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <RootProvider theme={{ enabled: false }}>
+          <DocsLayout tree={{ children: [], name: "Docs" }}>
+            <Suspense>
+              <DocsContent path={path} toc={toc} />
+            </Suspense>
+          </DocsLayout>
+        </RootProvider>
+      </IntlProvider>
+    ),
+  })
+
+const renderContent = async (page: RenderedPage) => {
+  await docsContent.preload(page.path)
+  renderPage(page)
 }
 
 it("renders a documentation page with its title, description and MDX body", async () => {
-  await renderContent("getting-started.mdx")
+  await renderContent({ path: "getting-started.mdx" })
   expect(await screen.findByRole("heading", { name: "Getting started" })).toBeInTheDocument()
   expect(screen.getByText("Start your project")).toBeInTheDocument()
   expect(screen.getByText("Compiled MDX body")).toBeInTheDocument()
@@ -77,7 +84,7 @@ it("renders a documentation page with its title, description and MDX body", asyn
 })
 
 it("keeps the id that the docs layout's skip link, its first link, jumps to", async () => {
-  await renderContent("getting-started.mdx")
+  await renderContent({ path: "getting-started.mdx" })
   const article = await screen.findByRole("article")
   const [skipLink] = screen.getAllByRole("link")
 
@@ -86,7 +93,7 @@ it("keeps the id that the docs layout's skip link, its first link, jumps to", as
 })
 
 it("lists a page's headings in a closed native disclosure at its top on narrow screens, which opens without a script, and in no sticky bar", async () => {
-  await renderContent("guide.mdx")
+  await renderContent({ path: "guide.mdx" })
   expect(await screen.findByRole("heading", { name: "Getting started" })).toBeInTheDocument()
   expect(document.querySelector("[data-toc-popover]")).not.toBeInTheDocument()
   expect(screen.getByRole("navigation").querySelector('a[href="#install"]')).toBeInTheDocument()
@@ -98,7 +105,7 @@ it("lists a page's headings in a closed native disclosure at its top on narrow s
 })
 
 it("lists a page's headings beside the article in the table of contents the blog uses, with none current before the page is measured", async () => {
-  await renderContent("guide.mdx")
+  await renderContent({ path: "guide.mdx" })
   const toc = within(await screen.findByRole("navigation", { name: fumadocsMessages.tableOfContents }))
 
   expect(toc.getByRole("link", { name: "Install" })).toHaveAttribute("href", "#install")
@@ -109,7 +116,7 @@ it("lists a page's headings beside the article in the table of contents the blog
 it.each(["guide.mdx", "getting-started.mdx"])(
   "reserves the table of contents column ahead of the article on %s, so the article never moves when the table of contents arrives",
   async (path) => {
-    await renderContent(path)
+    await renderContent({ path })
     const article = await screen.findByRole("article")
     const column = document.querySelector("#nd-toc-column")
 
@@ -118,7 +125,7 @@ it.each(["guide.mdx", "getting-started.mdx"])(
 )
 
 it("keeps the table of contents column, and renders no table of contents, for a page without headings", async () => {
-  await renderContent("getting-started.mdx")
+  await renderContent({ path: "getting-started.mdx" })
   await screen.findByRole("heading", { name: "Getting started" })
 
   expect(document.querySelector("#nd-toc-column")).toBeInTheDocument()
@@ -127,7 +134,7 @@ it("keeps the table of contents column, and renders no table of contents, for a 
 
 it("lists the table of contents a page passes in place of its own headings, under the title it passes, beside the article and at its top", async () => {
   const toc = { toc: [{ depth: 3, title: "Monday, November 30", url: "/docs/project/changelog/page/2#2026-11-30" }], tocTitle: "All days" }
-  await renderContent("guide.mdx", toc)
+  await renderContent({ path: "guide.mdx", toc })
   const column = within(await screen.findByRole("navigation", { name: toc.tocTitle }))
 
   expect(column.getByRole("link", { name: "Monday, November 30" })).toHaveAttribute("href", "/docs/project/changelog/page/2#2026-11-30")
@@ -142,7 +149,7 @@ it("lists the table of contents a page passes in place of its own headings, unde
 })
 
 it("loads a page that its route did not preload while its section waits", async () => {
-  await act(() => renderPage("reference.mdx"))
+  await act(() => renderPage({ path: "reference.mdx" }))
 
   expect(screen.getByText("Compiled MDX body")).toBeInTheDocument()
 })
@@ -152,7 +159,7 @@ it("refuses a page that no compiled docs file has", async () => {
 })
 
 it("ends the article with the date its page last changed and a link that edits its file on GitHub, ahead of the links to the next page", async () => {
-  await renderContent("guide.mdx")
+  await renderContent({ path: "guide.mdx" })
   const article = await screen.findByRole("article")
   const edit = within(article).getByRole("link", { name: fumadocsMessages.page.edit })
 

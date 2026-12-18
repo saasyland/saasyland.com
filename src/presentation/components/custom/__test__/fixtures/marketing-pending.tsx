@@ -31,14 +31,16 @@ export const stubMarketingObservers = (): void => {
 }
 
 export const renderMarketingPending = (path: string) =>
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <MarketingPending />
-    </IntlProvider>,
-    { router: createTestRouter(path, routeTree) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path, routeTree }),
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <MarketingPending />
+      </IntlProvider>
+    ),
+  })
 
-export const expectMarketingSkeleton = (path: string, Page: () => JSX.Element): void => {
+export const expectMarketingSkeleton = ({ Page, path }: { readonly Page: () => JSX.Element; readonly path: string }): void => {
   const page = markupOf(<Page />)
   const { container } = renderMarketingPending(path)
 

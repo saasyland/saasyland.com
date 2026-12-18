@@ -34,7 +34,7 @@ beforeEach(() => {
 
 const { archive, tags } = pagesBlogMessages
 
-const summary = (slug: string, fields: Partial<BlogPostSummary>): BlogPostSummary => ({
+const summary = ({ fields, slug }: { readonly fields: Partial<BlogPostSummary>; readonly slug: string }): BlogPostSummary => ({
   date: "2026-09-01",
   image: undefined,
   imageAlt: "",
@@ -48,21 +48,27 @@ const summary = (slug: string, fields: Partial<BlogPostSummary>): BlogPostSummar
 })
 
 const POSTS = [
-  summary("better-auth", { date: "2026-11-20", readingTimeMinutes: 13, tags: [BLOG_TAG.AUTH, BLOG_TAG.SAAS], title: "Better Auth guide" }),
-  summary("polar", {
-    date: "2026-11-17",
-    readingTimeMinutes: 9,
-    tags: [BLOG_TAG.PAYMENTS],
-    title: "Polar payments",
-    updated: "2026-11-21",
+  summary({
+    fields: { date: "2026-11-20", readingTimeMinutes: 13, tags: [BLOG_TAG.AUTH, BLOG_TAG.SAAS], title: "Better Auth guide" },
+    slug: "better-auth",
   }),
-  summary("release", { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], title: "Release notes" }),
+  summary({
+    fields: {
+      date: "2026-11-17",
+      readingTimeMinutes: 9,
+      tags: [BLOG_TAG.PAYMENTS],
+      title: "Polar payments",
+      updated: "2026-11-21",
+    },
+    slug: "polar",
+  }),
+  summary({ fields: { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], title: "Release notes" }, slug: "release" }),
 ]
 
 const TOPIC_COUNT = 7
 
 const MANY_TOPICS = Array.from({ length: TOPIC_COUNT }, (_, index) =>
-  summary(`topic-${String(index)}`, { tags: BLOG_TAGS.slice(0, TOPIC_COUNT - index) }),
+  summary({ fields: { tags: BLOG_TAGS.slice(0, TOPIC_COUNT - index) }, slug: `topic-${String(index)}` }),
 )
 
 const finder = () => within(screen.getByRole("complementary", { name: archive.finder }))
@@ -74,7 +80,8 @@ const indexTitles = (): string[] =>
     .queryAllByRole("link")
     .map((link) => link.textContent)
 
-const archiveSection = (): HTMLElement => section(screen.getByRole("heading", { level: 2, name: archive.title }), "section")
+const archiveSection = (): HTMLElement =>
+  section({ element: screen.getByRole("heading", { level: 2, name: archive.title }), selector: "section" })
 
 const placeArchive = (top: number) => {
   const element = archiveSection()
@@ -94,7 +101,7 @@ describe("the post finder beside the blog", () => {
     expect(postIndex().getByRole("link", { name: "Polar payments" })).toHaveAttribute("href", "/blog/polar")
     expect(postIndex().getByText(String(POSTS.length))).toBeVisible()
 
-    await fill(user, finder().getByRole("searchbox", { name: archive.search }), "polar")
+    await fill({ field: finder().getByRole("searchbox", { name: archive.search }), text: "polar", user })
 
     await waitFor(() => {
       expect(indexTitles()).toStrictEqual(["Polar payments"])

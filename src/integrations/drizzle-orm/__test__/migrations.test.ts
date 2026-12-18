@@ -44,7 +44,7 @@ const isLicenseTable = (entry: Record<string, unknown>): boolean => entry["type"
 
 const plain = (rows: readonly Record<string, unknown>[]): Record<string, unknown>[] => rows.map((row) => ({ ...row }))
 
-const columnsOf = (database: DatabaseSync, table: string) =>
+const columnsOf = ({ database, table }: { readonly database: DatabaseSync; readonly table: string }) =>
   plain(database.prepare("SELECT * FROM pragma_table_info(?) ORDER BY cid").all(table))
 
 const licenseRows = (database: DatabaseSync) => plain(database.prepare(`SELECT * FROM ${LICENSE_TABLE} ORDER BY id`).all())
@@ -113,13 +113,13 @@ describe("the migration that adds the licence records", () => {
       )
       .run("migrated-license", "cus_migrated", "ord_migrated", PURCHASED_AT, LICENSE_STATUS.ACTIVE, LICENSE_TIER.COMPLETE, BUYER.id)
     const before = schemaOf(database)
-    const columnsBefore = columnsOf(database, LICENSE_TABLE)
+    const columnsBefore = columnsOf({ database, table: LICENSE_TABLE })
     const [licenseBefore] = licenseRows(database)
 
     database.exec(migrationSql(LICENSE_RECORDS))
 
     expect(schemaOf(database).filter((entry) => !isLicenseTable(entry))).toStrictEqual(before.filter((entry) => !isLicenseTable(entry)))
-    expect(columnsOf(database, LICENSE_TABLE)).toStrictEqual([
+    expect(columnsOf({ database, table: LICENSE_TABLE })).toStrictEqual([
       ...columnsBefore,
       ...RECORD_COLUMNS.map((name, index) => ({
         cid: columnsBefore.length + index,
@@ -163,7 +163,7 @@ const isExtendedTable = (entry: Record<string, unknown>): boolean =>
 
 const isAttachmentEntry = (entry: Record<string, unknown>): boolean => entry["tbl_name"] === ATTACHMENT_TABLE
 
-const rowOf = (database: DatabaseSync, table: string, id: string) =>
+const rowOf = ({ database, id, table }: { readonly database: DatabaseSync; readonly id: string; readonly table: string }) =>
   plain(database.prepare(`SELECT * FROM ${table} WHERE id = ?`).all(id))[0]
 
 const seedCourseContent = (database: DatabaseSync): void => {
@@ -208,12 +208,12 @@ describe("the migration that adds the course content", () => {
     const database = databaseBefore(COURSE_CONTENT)
     seedCourseContent(database)
     const before = schemaOf(database)
-    const columnsBefore = Object.fromEntries(Object.keys(ADDED_COLUMNS).map((table) => [table, columnsOf(database, table)]))
+    const columnsBefore = Object.fromEntries(Object.keys(ADDED_COLUMNS).map((table) => [table, columnsOf({ database, table })]))
     const rowsBefore = {
-      chapter: rowOf(database, "chapter", EXISTING_CHAPTER.id),
-      course: rowOf(database, "course", EXISTING_COURSE.id),
-      lesson: rowOf(database, "lesson", EXISTING_LESSON.id),
-      video: rowOf(database, "video", EXISTING_VIDEO.id),
+      chapter: rowOf({ database, id: EXISTING_CHAPTER.id, table: "chapter" }),
+      course: rowOf({ database, id: EXISTING_COURSE.id, table: "course" }),
+      lesson: rowOf({ database, id: EXISTING_LESSON.id, table: "lesson" }),
+      video: rowOf({ database, id: EXISTING_VIDEO.id, table: "video" }),
     }
 
     database.exec(migrationSql(COURSE_CONTENT))
@@ -225,7 +225,7 @@ describe("the migration that adds the course content", () => {
     )
     for (const [table, columns] of Object.entries(ADDED_COLUMNS)) {
       const existing = columnsBefore[table] ?? []
-      expect(columnsOf(database, table)).toStrictEqual([
+      expect(columnsOf({ database, table })).toStrictEqual([
         ...existing,
         ...columns.map(([name, type, value], index) => ({
           cid: existing.length + index,
@@ -238,16 +238,20 @@ describe("the migration that adds the course content", () => {
       ])
     }
 
-    expect(rowOf(database, "course", EXISTING_COURSE.id)).toStrictEqual({
+    expect(rowOf({ database, id: EXISTING_COURSE.id, table: "course" })).toStrictEqual({
       ...rowsBefore.course,
       icon: COURSE_ICON.BOOK_OPEN,
       level: COURSE_LEVEL.BEGINNER,
       outcomes: "{}",
       prerequisites: "{}",
     })
-    expect(rowOf(database, "chapter", EXISTING_CHAPTER.id)).toStrictEqual({ ...rowsBefore.chapter, summary: "{}" })
-    expect(rowOf(database, "lesson", EXISTING_LESSON.id)).toStrictEqual({ ...rowsBefore.lesson, description: "{}", key_moments: "[]" })
-    expect(rowOf(database, "video", EXISTING_VIDEO.id)).toStrictEqual({ ...rowsBefore.video, placeholder: 0 })
+    expect(rowOf({ database, id: EXISTING_CHAPTER.id, table: "chapter" })).toStrictEqual({ ...rowsBefore.chapter, summary: "{}" })
+    expect(rowOf({ database, id: EXISTING_LESSON.id, table: "lesson" })).toStrictEqual({
+      ...rowsBefore.lesson,
+      description: "{}",
+      key_moments: "[]",
+    })
+    expect(rowOf({ database, id: EXISTING_VIDEO.id, table: "video" })).toStrictEqual({ ...rowsBefore.video, placeholder: 0 })
   })
 
   it("deletes a lesson's attachments with the lesson", () => {
@@ -343,13 +347,13 @@ describe("the migration that records the first paid lesson", () => {
       .prepare("INSERT INTO license (id, polar_customer_id, delivered_at, tier, user_id) VALUES (?, ?, ?, ?, ?)")
       .run("migrated-license", "cus_migrated", PURCHASED_AT, LICENSE_TIER.COMPLETE, BUYER.id)
     const before = schemaOf(database)
-    const columnsBefore = columnsOf(database, LICENSE_TABLE)
+    const columnsBefore = columnsOf({ database, table: LICENSE_TABLE })
     const [licenseBefore] = licenseRows(database)
 
     database.exec(migrationSql(LESSON_RECORDS))
 
     expect(schemaOf(database).filter((entry) => !isLicenseTable(entry))).toStrictEqual(before.filter((entry) => !isLicenseTable(entry)))
-    expect(columnsOf(database, LICENSE_TABLE)).toStrictEqual([
+    expect(columnsOf({ database, table: LICENSE_TABLE })).toStrictEqual([
       ...columnsBefore,
       ...LESSON_RECORD_COLUMNS.map(([name, type], index) => ({
         cid: columnsBefore.length + index,
@@ -402,13 +406,13 @@ describe("the migration that copies the discount and billing country of orders",
         PLACED_ORDER.total,
       )
     const before = schemaOf(database)
-    const columnsBefore = columnsOf(database, ORDER_TABLE)
+    const columnsBefore = columnsOf({ database, table: ORDER_TABLE })
     const [orderBefore] = plain(database.prepare("SELECT * FROM `order`").all())
 
     database.exec(migrationSql(ORDER_TERMS))
 
     expect(schemaOf(database).filter((entry) => !isOrderTable(entry))).toStrictEqual(before.filter((entry) => !isOrderTable(entry)))
-    expect(columnsOf(database, ORDER_TABLE)).toStrictEqual([
+    expect(columnsOf({ database, table: ORDER_TABLE })).toStrictEqual([
       ...columnsBefore,
       ...ORDER_TERM_COLUMNS.map(([name, type], index) => ({
         cid: columnsBefore.length + index,

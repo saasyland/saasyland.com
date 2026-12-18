@@ -25,7 +25,7 @@ const HOLDER_ID = "01900000-0000-7000-8000-0000000000c2"
 const HOLDER = { email: "holder@example.test", id: HOLDER_ID }
 const CONSENTED_AT = new Date("2026-11-10T09:30:00.000Z")
 
-const resend = (userId = HOLDER_ID) => executeMutation(resendPurchaseConfirmationMutation, { userId })
+const resend = (userId = HOLDER_ID) => executeMutation({ options: resendPurchaseConfirmationMutation, variables: { userId } })
 
 const holdLicense = (fields: Partial<typeof license.$inferInsert> = {}) =>
   db.insert(license).values({

@@ -39,7 +39,7 @@ test("the blog list shows every published post with the languages it is written 
   await expect(page).toHaveURL(/\/admin\/?$/u)
   await page.goto(ROUTES.ADMIN.BLOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
-  const grid = gridOf(page, blogMessages.title)
+  const grid = gridOf({ page, label: blogMessages.title })
   await showLargestPage(grid)
 
   const rows = grid.locator("tbody tr")

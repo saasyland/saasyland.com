@@ -11,7 +11,7 @@ const NONCE = "0123456789abcdef0123456789abcdef"
 
 describe("documentPolicy", () => {
   it("allows the scripts that carry the nonce and the scripts they load, and keeps every directive of the base policy", () => {
-    const policy = documentPolicy(NONCE, [polarCheckoutOrigin(POLAR_SERVER.PRODUCTION)])
+    const policy = documentPolicy({ frameSources: [polarCheckoutOrigin(POLAR_SERVER.PRODUCTION)], nonce: NONCE })
 
     expect(policy).toBe(
       `script-src 'nonce-${NONCE}' 'strict-dynamic' 'unsafe-inline' https:; frame-src https://polar.sh; object-src 'none'; base-uri 'none'; frame-ancestors 'none'`,
@@ -23,7 +23,7 @@ describe("documentPolicy", () => {
     { origin: "https://polar.sh", server: POLAR_SERVER.PRODUCTION },
     { origin: "https://sandbox.polar.sh", server: POLAR_SERVER.SANDBOX },
   ])("frames only the $server checkout of Polar, at $origin", ({ origin, server }) => {
-    const frameSources = documentPolicy(NONCE, [polarCheckoutOrigin(server)])
+    const frameSources = documentPolicy({ frameSources: [polarCheckoutOrigin(server)], nonce: NONCE })
       .split("; ")
       .filter((directive) => directive.startsWith("frame-src "))
 

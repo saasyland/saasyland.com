@@ -1,6 +1,7 @@
 import { posix } from "node:path"
 import type { ESTree } from "vite/rolldown/utils"
 
+import { declaredProperties, memberSteps } from "~/src/platform/features/member-paths"
 import {
   BINDING_KIND,
   type ModuleBinding,
@@ -101,73 +102,54 @@ interface ParsedFile {
   readonly tests: readonly TestCall[]
 }
 
-interface MemberStep {
-  readonly name: string
-  readonly node: ESTree.Node
-}
+export const resolveModule = ({
+  from,
+  pick: { deleted, files },
+  specifier,
+}: {
+  readonly from: string
+  readonly pick: Pick<Context, "deleted" | "files">
+  readonly specifier: string
+}): string | undefined => (deleted.has(specifier) ? specifier : resolveSourceFile({ files, from, specifier }))
 
-export const resolveModule = (
-  from: string,
-  specifier: string,
-  { deleted, files }: Pick<Context, "deleted" | "files">,
-): string | undefined => (deleted.has(specifier) ? specifier : resolveSourceFile(from, specifier, files))
-
-const pathsOf = (context: Context, owner: string | undefined): string[] =>
+const pathsOf = ({ context, owner }: { readonly context: Context; readonly owner: string | undefined }): string[] =>
   owner === undefined ? [] : [...(context.paths.get(owner) ?? [])]
 
-const isGone = (context: Context, owner: string | undefined, path: readonly string[]): boolean =>
+const isGone = ({
+  context,
+  owner,
+  path,
+}: {
+  readonly context: Context
+  readonly owner: string | undefined
+  readonly path: readonly string[]
+}): boolean =>
   owner !== undefined &&
   (context.deleted.has(owner) ||
     path.some((_, index) => context.paths.get(owner)?.has(path.slice(0, index + 1).join(PATH_SEPARATOR)) === true))
 
-const positionAt = (source: string, offset: number): Pick<PruneProblem, "column" | "line"> => ({
+const positionAt = ({ offset, source }: { readonly offset: number; readonly source: string }): Pick<PruneProblem, "column" | "line"> => ({
   column: offset - source.lastIndexOf(LINE_BREAK, offset - 1),
   line: source.slice(0, offset).split(LINE_BREAK).length,
 })
 
-const problemAt = (prune: Prune, node: ESTree.Node, reason: string): PruneProblem => ({
+const problemAt = ({
+  node,
+  prune,
+  reason,
+}: {
+  readonly node: ESTree.Node
+  readonly prune: Prune
+  readonly reason: string
+}): PruneProblem => ({
   file: prune.file,
-  ...positionAt(prune.source, node.start),
+  ...positionAt({ offset: node.start, source: prune.source }),
   reason,
 })
 
-const memberNames = (parent: ESTree.Node, child: ESTree.Node): string[] => {
-  if (parent.type === "TSQualifiedName" || parent.type === "JSXMemberExpression") {
-    return [parent.type === "TSQualifiedName" ? parent.right.name : parent.property.name]
-  }
-
-  if (parent.type !== "MemberExpression" || parent.object !== child) {
-    return []
-  }
-
-  if (!parent.computed) {
-    return parent.property.type === "Identifier" ? [parent.property.name] : []
-  }
-
-  return parent.property.type === "Literal" && typeof parent.property.value === "string" ? [parent.property.value] : []
-}
-
-const memberSteps = (parents: ReadonlyMap<ESTree.Node, ESTree.Node>, node: ESTree.Node): MemberStep[] => {
-  const steps: MemberStep[] = []
-  let child = node
-
-  for (const parent of ancestorsOf(parents, node)) {
-    const [name] = memberNames(parent, child)
-
-    if (name === undefined) {
-      break
-    }
-
-    steps.push({ name, node: parent })
-    child = parent
-  }
-
-  return steps
-}
-
-const boundBy = (prune: Prune, declarator: ESTree.VariableDeclarator): ESTree.Node[] =>
+const boundBy = ({ declarator, prune }: { readonly declarator: ESTree.VariableDeclarator; readonly prune: Prune }): ESTree.Node[] =>
   [...prune.module.bindings, ...prune.module.locals]
-    .filter(({ declaration }) => declaration === declarator || isInside([declarator.id], declaration))
+    .filter(({ declaration }) => declaration === declarator || isInside({ node: declaration, ranges: [declarator.id] }))
     .flatMap(({ references }) => references)
 
 const markOf = ({ removed, targets, unprunable }: Prune): Mark => ({
@@ -176,19 +158,19 @@ const markOf = ({ removed, targets, unprunable }: Prune): Mark => ({
   unprunable: unprunable.size,
 })
 
-const dropAfter = <Item>(items: Map<Item, unknown> | Set<Item>, size: number): void => {
+const dropAfter = <Item>({ items, size }: { readonly items: Map<Item, unknown> | Set<Item>; readonly size: number }): void => {
   for (const item of [...items.keys()].slice(size)) {
     items.delete(item)
   }
 }
 
-const rollBack = (prune: Prune, mark: Mark): void => {
-  dropAfter(prune.removed, mark.removed)
-  dropAfter(prune.targets, mark.targets)
-  dropAfter(prune.unprunable, mark.unprunable)
+const rollBack = ({ mark, prune }: { readonly mark: Mark; readonly prune: Prune }): void => {
+  dropAfter({ items: prune.removed, size: mark.removed })
+  dropAfter({ items: prune.targets, size: mark.targets })
+  dropAfter({ items: prune.unprunable, size: mark.unprunable })
 }
 
-const takeUnit = (prune: Prune, target: ESTree.Node): boolean => {
+const takeUnit = ({ prune, target }: { readonly prune: Prune; readonly target: ESTree.Node }): boolean => {
   if (prune.targets.has(target)) {
     return true
   }
@@ -201,8 +183,11 @@ const takeUnit = (prune: Prune, target: ESTree.Node): boolean => {
     prune.removed.add(nameOf(target.exported))
   }
 
-  if (target.type === "VariableDeclarator" && !boundBy(prune, target).every((reference) => cut(prune, reference, reference))) {
-    rollBack(prune, mark)
+  if (
+    target.type === "VariableDeclarator" &&
+    !boundBy({ declarator: target, prune }).every((reference) => cut({ node: reference, prune, reported: reference }))
+  ) {
+    rollBack({ mark, prune })
 
     return false
   }
@@ -210,10 +195,11 @@ const takeUnit = (prune: Prune, target: ESTree.Node): boolean => {
   return true
 }
 
-const take = (prune: Prune, units: readonly ESTree.Node[]): boolean => units.some((unit) => takeUnit(prune, unit))
+const take = ({ prune, units }: { readonly prune: Prune; readonly units: readonly ESTree.Node[] }): boolean =>
+  units.some((unit) => takeUnit({ prune, target: unit }))
 
-const cut = (prune: Prune, node: ESTree.Node, reported: ESTree.Node): boolean => {
-  const taken = take(prune, unitOf(prune, node))
+const cut = ({ node, prune, reported }: { readonly node: ESTree.Node; readonly prune: Prune; readonly reported: ESTree.Node }): boolean => {
+  const taken = take({ prune, units: unitOf({ node, scope: prune }) })
 
   if (!taken) {
     prune.unprunable.set(reported, node)
@@ -222,67 +208,87 @@ const cut = (prune: Prune, node: ESTree.Node, reported: ESTree.Node): boolean =>
   return taken
 }
 
-const ownerOf = (prune: Prune, binding: ModuleBinding): Owner => ({
-  module: binding.kind === BINDING_KIND.IMPORT ? resolveModule(prune.file, binding.source, prune.context) : prune.file,
+const ownerOf = ({ binding, prune }: { readonly binding: ModuleBinding; readonly prune: Prune }): Owner => ({
+  module:
+    binding.kind === BINDING_KIND.IMPORT ? resolveModule({ from: prune.file, pick: prune.context, specifier: binding.source }) : prune.file,
   path: binding.path,
 })
 
-const goneMember = (prune: Prune, owner: Owner, reference: ESTree.Node): ESTree.Node[] => {
-  const steps = memberSteps(prune.module.parents, reference)
+const goneMember = ({
+  owner,
+  prune,
+  reference,
+}: {
+  readonly owner: Owner
+  readonly prune: Prune
+  readonly reference: ESTree.Node
+}): ESTree.Node[] => {
+  const steps = memberSteps({ node: reference, parents: prune.module.parents })
   const path = [...owner.path, ...steps.map(({ name }) => name)]
 
   return steps
-    .filter((_, index) => isGone(prune.context, owner.module, path.slice(0, owner.path.length + index + 1)))
+    .filter((_, index) => isGone({ context: prune.context, owner: owner.module, path: path.slice(0, owner.path.length + index + 1) }))
     .slice(0, 1)
     .map(({ node }) => node)
 }
 
-const isTaken = (prune: Prune, node: ESTree.Node): boolean =>
-  [node, ...ancestorsOf(prune.module.parents, node)].some((ancestor) => prune.targets.has(ancestor))
+const isTaken = ({ node, prune }: { readonly node: ESTree.Node; readonly prune: Prune }): boolean =>
+  [node, ...ancestorsOf({ node, parents: prune.module.parents })].some((ancestor) => prune.targets.has(ancestor))
 
-const isDoomed = (prune: Prune, declaration: ESTree.Node): boolean => {
-  const declarator = [declaration, ...ancestorsOf(prune.module.parents, declaration)].find(
+const isDoomed = ({ declaration, prune }: { readonly declaration: ESTree.Node; readonly prune: Prune }): boolean => {
+  const declarator = [declaration, ...ancestorsOf({ node: declaration, parents: prune.module.parents })].find(
     (node): node is ESTree.VariableDeclarator => node.type === "VariableDeclarator",
   )
 
   if (
     declarator === undefined ||
     prune.deciding.has(declarator) ||
-    (declarator !== declaration && !isInside([declarator.id], declaration))
+    (declarator !== declaration && !isInside({ node: declaration, ranges: [declarator.id] }))
   ) {
     return false
   }
 
   prune.deciding.add(declarator)
 
-  const doomed = isRemovableDeclarator(prune, declarator)
+  const doomed = isRemovableDeclarator({ declarator, scope: prune })
 
   prune.deciding.delete(declarator)
 
   return doomed
 }
 
-const isGoneDeclaration = (prune: Prune, declaration: ESTree.Node): boolean => isTaken(prune, declaration) || isDoomed(prune, declaration)
+const isGoneDeclaration = ({ declaration, prune }: { readonly declaration: ESTree.Node; readonly prune: Prune }): boolean =>
+  isTaken({ node: declaration, prune }) || isDoomed({ declaration, prune })
 
-const isRemovedReference = (prune: Prune, binding: ModuleBinding, reference: ESTree.Node): boolean => {
-  const owner = ownerOf(prune, binding)
+const isRemovedReference = ({
+  binding,
+  prune,
+  reference,
+}: {
+  readonly binding: ModuleBinding
+  readonly prune: Prune
+  readonly reference: ESTree.Node
+}): boolean => {
+  const owner = ownerOf({ binding, prune })
 
   return (
-    isGone(prune.context, owner.module, owner.path) ||
-    isGoneDeclaration(prune, binding.declaration) ||
-    goneMember(prune, owner, reference).length > 0
+    isGone({ context: prune.context, owner: owner.module, path: owner.path }) ||
+    isGoneDeclaration({ declaration: binding.declaration, prune }) ||
+    goneMember({ owner, prune, reference }).length > 0
   )
 }
 
-const isDerived = (prune: Prune, node: ESTree.Node): boolean => {
+const isDerived = ({ node, prune }: { readonly node: ESTree.Node; readonly prune: Prune }): boolean => {
   const ranges = [node]
   const fromModule = prune.module.bindings.flatMap((binding) =>
-    binding.references.filter((reference) => isInside(ranges, reference)).map((reference) => isRemovedReference(prune, binding, reference)),
+    binding.references
+      .filter((reference) => isInside({ node: reference, ranges }))
+      .map((reference) => isRemovedReference({ binding, prune, reference })),
   )
   const fromScopes = prune.module.locals
-    .filter(({ declaration }) => !isInside(ranges, declaration))
+    .filter(({ declaration }) => !isInside({ node: declaration, ranges }))
     .flatMap(({ declaration, references }) =>
-      references.filter((reference) => isInside(ranges, reference)).map(() => isGoneDeclaration(prune, declaration)),
+      references.filter((reference) => isInside({ node: reference, ranges })).map(() => isGoneDeclaration({ declaration, prune })),
     )
   const references = [...fromModule, ...fromScopes]
 
@@ -291,31 +297,39 @@ const isDerived = (prune: Prune, node: ESTree.Node): boolean => {
 
 const pruneBindings = (prune: Prune): void => {
   for (const binding of prune.module.bindings) {
-    const owner = ownerOf(prune, binding)
+    const owner = ownerOf({ binding, prune })
 
-    if (isGone(prune.context, owner.module, owner.path)) {
+    if (isGone({ context: prune.context, owner: owner.module, path: owner.path })) {
       prune.targets.add(binding.declaration)
 
       for (const reference of binding.references) {
-        cut(prune, reference, reference)
+        cut({ node: reference, prune, reported: reference })
       }
-    } else if (pathsOf(prune.context, owner.module).length > 0) {
-      for (const member of binding.references.flatMap((reference) => goneMember(prune, owner, reference))) {
-        cut(prune, member, member)
+    } else if (pathsOf({ context: prune.context, owner: owner.module }).length > 0) {
+      for (const member of binding.references.flatMap((reference) => goneMember({ owner, prune, reference }))) {
+        cut({ node: member, prune, reported: member })
       }
     }
   }
 }
 
-const pruneExportFrom = (prune: Prune, statement: ESTree.ExportNamedDeclaration, source: ESTree.StringLiteral): void => {
-  const owner = resolveModule(prune.file, source.value, prune.context)
-  const paths = pathsOf(prune.context, owner)
+const pruneExportFrom = ({
+  prune,
+  source,
+  statement,
+}: {
+  readonly prune: Prune
+  readonly source: ESTree.StringLiteral
+  readonly statement: ESTree.ExportNamedDeclaration
+}): void => {
+  const owner = resolveModule({ from: prune.file, pick: prune.context, specifier: source.value })
+  const paths = pathsOf({ context: prune.context, owner })
 
   for (const specifier of statement.specifiers) {
     const local = nameOf(specifier.local)
     const exported = nameOf(specifier.exported)
 
-    if (isGone(prune.context, owner, [local])) {
+    if (isGone({ context: prune.context, owner, path: [local] })) {
       prune.targets.add(specifier)
       prune.removed.add(exported)
     }
@@ -326,8 +340,8 @@ const pruneExportFrom = (prune: Prune, statement: ESTree.ExportNamedDeclaration,
   }
 }
 
-const pruneExportAll = (prune: Prune, statement: ESTree.ExportAllDeclaration): void => {
-  const owner = resolveModule(prune.file, statement.source.value, prune.context)
+const pruneExportAll = ({ prune, statement }: { readonly prune: Prune; readonly statement: ESTree.ExportAllDeclaration }): void => {
+  const owner = resolveModule({ from: prune.file, pick: prune.context, specifier: statement.source.value })
   const prefix = statement.exported === null ? "" : `${nameOf(statement.exported)}${PATH_SEPARATOR}`
 
   if (owner !== undefined && prune.context.deleted.has(owner)) {
@@ -335,18 +349,18 @@ const pruneExportAll = (prune: Prune, statement: ESTree.ExportAllDeclaration): v
 
     if (statement.exported === null) {
       prune.problems.push(
-        problemAt(
+        problemAt({
+          node: statement,
           prune,
-          statement,
-          "`export *` from a removed file: the names it brought cannot be followed into the files that import this one",
-        ),
+          reason: "`export *` from a removed file: the names it brought cannot be followed into the files that import this one",
+        }),
       )
     } else {
       prune.removed.add(nameOf(statement.exported))
     }
   }
 
-  for (const path of pathsOf(prune.context, owner)) {
+  for (const path of pathsOf({ context: prune.context, owner })) {
     prune.removed.add(`${prefix}${path}`)
   }
 }
@@ -355,46 +369,24 @@ const pruneModuleStatements = (prune: Prune): void => {
   for (const statement of prune.module.program.body) {
     if (
       statement.type === "ImportDeclaration" &&
-      isGone(prune.context, resolveModule(prune.file, statement.source.value, prune.context), [])
+      isGone({
+        context: prune.context,
+        owner: resolveModule({ from: prune.file, pick: prune.context, specifier: statement.source.value }),
+        path: [],
+      })
     ) {
       prune.targets.add(statement)
     }
 
     if (statement.type === "ExportNamedDeclaration" && statement.source !== null) {
-      pruneExportFrom(prune, statement, statement.source)
+      pruneExportFrom({ prune, source: statement.source, statement })
     }
 
     if (statement.type === "ExportAllDeclaration") {
-      pruneExportAll(prune, statement)
+      pruneExportAll({ prune, statement })
     }
   }
 }
-
-const keyIs = (key: ESTree.PropertyKey, name: string): boolean =>
-  (key.type === "Identifier" && key.name === name) || (key.type === "Literal" && key.value === name)
-
-const propertyAt = (value: ESTree.Node, name: string, rest: readonly string[]): ESTree.Node[] => {
-  if (value.type === "ParenthesizedExpression" || value.type === "TSAsExpression" || value.type === "TSSatisfiesExpression") {
-    return propertyAt(value.expression, name, rest)
-  }
-
-  if (value.type !== "ObjectExpression") {
-    return []
-  }
-
-  return value.properties.flatMap((property) => {
-    if (property.type !== "Property" || property.computed || !keyIs(property.key, name)) {
-      return []
-    }
-
-    const [next, ...after] = rest
-
-    return next === undefined ? [property] : propertyAt(property.value, next, after)
-  })
-}
-
-const declaredProperties = (declaration: ESTree.Node, name: string, rest: readonly string[]): ESTree.Node[] =>
-  declaration.type === "VariableDeclarator" && declaration.init !== null ? propertyAt(declaration.init, name, rest) : []
 
 const pruneNames = (prune: Prune): void => {
   for (const name of prune.context.names) {
@@ -402,11 +394,16 @@ const pruneNames = (prune: Prune): void => {
     const declarations = prune.module.bindings
       .filter((binding) => binding.kind === BINDING_KIND.LOCAL && binding.name === first)
       .map(({ declaration }) => declaration)
-    const properties = next === undefined ? [] : declarations.flatMap((declaration) => declaredProperties(declaration, next, after))
+    const properties =
+      next === undefined ? [] : declarations.flatMap((declaration) => declaredProperties({ declaration, name: next, rest: after }))
 
     if (declarations.length === 0 || (next !== undefined && properties.length === 0)) {
       prune.problems.push(
-        problemAt(prune, prune.module.program, `the removed features take away \`${name}\`, which ${prune.file} does not declare`),
+        problemAt({
+          node: prune.module.program,
+          prune,
+          reason: `the removed features take away \`${name}\`, which ${prune.file} does not declare`,
+        }),
       )
     }
 
@@ -416,24 +413,33 @@ const pruneNames = (prune: Prune): void => {
   }
 }
 
+const enclosingFunctions = ({ node, parents }: { readonly node: ESTree.Node; readonly parents: ReadonlyMap<ESTree.Node, ESTree.Node> }) => {
+  if (node.type !== "ImportExpression") {
+    return []
+  }
+
+  return ancestorsOf({ node, parents }).filter((ancestor) => FUNCTIONS.has(ancestor.type))
+}
+
 const pruneDynamicImports = (prune: Prune): void => {
   const mocked = new Set(prune.mocks.map(({ specifier }) => specifier))
 
   for (const { node, source } of prune.module.imports) {
-    if (!mocked.has(node) && isGone(prune.context, resolveModule(prune.file, source, prune.context), [])) {
-      const functions =
-        node.type === "ImportExpression" ? ancestorsOf(prune.module.parents, node).filter((ancestor) => FUNCTIONS.has(ancestor.type)) : []
-      const [nearest = node] = functions
+    if (
+      !mocked.has(node) &&
+      isGone({ context: prune.context, owner: resolveModule({ from: prune.file, pick: prune.context, specifier: source }), path: [] })
+    ) {
+      const [nearest = node] = enclosingFunctions({ node, parents: prune.module.parents })
 
-      cut(prune, prune.callbacks.has(nearest) ? node : nearest, node)
+      cut({ node: prune.callbacks.has(nearest) ? node : nearest, prune, reported: node })
     }
   }
 }
 
 const pruneMocks = (prune: Prune): void => {
   for (const { call, source, specifier } of prune.mocks) {
-    if (isGone(prune.context, resolveModule(prune.file, source, prune.context), [])) {
-      cut(prune, call, specifier)
+    if (isGone({ context: prune.context, owner: resolveModule({ from: prune.file, pick: prune.context, specifier: source }), path: [] })) {
+      cut({ node: call, prune, reported: specifier })
     }
   }
 }
@@ -448,7 +454,7 @@ const pruneNamespaces = (prune: Prune): void => {
   }
 }
 
-const isEmptiedArray = (prune: Prune, value: ESTree.Node): boolean =>
+const isEmptiedArray = ({ prune, value }: { readonly prune: Prune; readonly value: ESTree.Node }): boolean =>
   value.type === "ArrayExpression" &&
   value.elements.length > 0 &&
   value.elements.every((element) => element !== null && prune.targets.has(element))
@@ -456,7 +462,7 @@ const isEmptiedArray = (prune: Prune, value: ESTree.Node): boolean =>
 const ownsEmptiedArray = (prune: Prune, element: ESTree.ArrayExpression["elements"][number]): element is ESTree.ObjectExpression =>
   element?.type === "ObjectExpression" &&
   !prune.targets.has(element) &&
-  element.properties.some((property) => property.type === "Property" && isEmptiedArray(prune, property.value))
+  element.properties.some((property) => property.type === "Property" && isEmptiedArray({ prune, value: property.value }))
 
 const pruneEmptiedArrays = (prune: Prune): void => {
   const owners = prune.module.arrays.flatMap(({ elements }) => elements.filter((element) => ownsEmptiedArray(prune, element)))
@@ -470,21 +476,23 @@ const pruneEmptiedArrays = (prune: Prune): void => {
   }
 }
 
-const removedNodes = (prune: Prune, node: ESTree.Node): ESTree.Node[] =>
-  childNodes(node).flatMap(([, child]) => (isRemoved(prune, child) ? [child] : removedNodes(prune, child)))
+const removedNodes = ({ node, prune }: { readonly node: ESTree.Node; readonly prune: Prune }): ESTree.Node[] =>
+  childNodes(node).flatMap(([, child]) => (isRemoved({ node: child, scope: prune }) ? [child] : removedNodes({ node: child, prune })))
 
-const isInside = (ranges: readonly ESTree.Node[], node: ESTree.Node): boolean =>
+const isInside = ({ node, ranges }: { readonly node: ESTree.Node; readonly ranges: readonly ESTree.Node[] }): boolean =>
   ranges.some((range) => node.start >= range.start && node.end <= range.end)
 
 const settleUnused = (prune: Prune): void => {
-  const removed = removedNodes(prune, prune.module.program)
+  const removed = removedNodes({ node: prune.module.program, prune })
   const candidates = [
     ...prune.module.bindings.filter((binding) => binding.kind === BINDING_KIND.IMPORT || binding.removable),
     ...prune.module.locals.filter(({ removable }) => removable),
   ]
   const unused = candidates.filter(
     ({ declaration, references }) =>
-      references.length > 0 && references.every((reference) => isInside(removed, reference)) && !isInside(removed, declaration),
+      references.length > 0 &&
+      references.every((reference) => isInside({ node: reference, ranges: removed })) &&
+      !isInside({ node: declaration, ranges: removed }),
   )
   const declarations = [...new Set(unused.map(({ declaration }) => declaration))].filter((declaration) =>
     candidates.every((candidate) => candidate.declaration !== declaration || unused.includes(candidate)),
@@ -499,51 +507,61 @@ const settleUnused = (prune: Prune): void => {
   }
 }
 
-const strand = (prune: Prune, blocks: readonly ESTree.Node[]): void => {
+const strand = ({ blocks, prune }: { readonly blocks: readonly ESTree.Node[]; readonly prune: Prune }): void => {
   for (const block of blocks) {
     prune.stranded.add(block)
   }
 }
 
-const isEmptiedBlock = (removed: readonly ESTree.Node[], block: ESTree.Node): boolean =>
+const isEmptiedBlock = ({ block, removed }: { readonly block: ESTree.Node; readonly removed: readonly ESTree.Node[] }): boolean =>
   block.type === "BlockStatement" &&
   block.body.length > 0 &&
-  !isInside(removed, block) &&
-  block.body.every((statement: ESTree.Node) => isInside(removed, statement))
+  !isInside({ node: block, ranges: removed }) &&
+  block.body.every((statement: ESTree.Node) => isInside({ node: statement, ranges: removed }))
 
-const casesIn = (prune: Prune, { callbacks }: TestCall): TestCall[] =>
-  prune.tests.filter(({ call, kind }) => kind === TEST_KIND.CASE && isInside(callbacks, call))
+const casesIn = ({ prune, testCall: { callbacks } }: { readonly prune: Prune; readonly testCall: TestCall }): TestCall[] =>
+  prune.tests.filter(({ call, kind }) => kind === TEST_KIND.CASE && isInside({ node: call, ranges: callbacks }))
 
-const isEmptiedTest = (prune: Prune, removed: readonly ESTree.Node[], test: TestCall): boolean => {
-  const cases = test.kind === TEST_KIND.GROUP ? casesIn(prune, test) : []
+const isEmptiedTest = ({
+  prune,
+  removed,
+  test,
+}: {
+  readonly prune: Prune
+  readonly removed: readonly ESTree.Node[]
+  readonly test: TestCall
+}): boolean => {
+  const cases = test.kind === TEST_KIND.GROUP ? casesIn({ prune, testCall: test }) : []
 
   return (
-    test.tables.some((table) => table.type === "ArrayExpression" && isEmptiedArray(prune, table)) ||
-    test.callbacks.some(({ body }) => isEmptiedBlock(removed, body)) ||
-    (cases.length > 0 && cases.every(({ call }) => isInside(removed, call)))
+    test.tables.some((table) => table.type === "ArrayExpression" && isEmptiedArray({ prune, value: table })) ||
+    test.callbacks.some(({ body }) => isEmptiedBlock({ block: body, removed })) ||
+    (cases.length > 0 && cases.every(({ call }) => isInside({ node: call, ranges: removed })))
   )
 }
 
 const pruneEmptied = (prune: Prune): void => {
-  const removed = removedNodes(prune, prune.module.program)
+  const removed = removedNodes({ node: prune.module.program, prune })
 
-  for (const test of prune.tests.filter((candidate) => !isInside(removed, candidate.call) && isEmptiedTest(prune, removed, candidate))) {
-    if (!take(prune, callUnit(prune, test))) {
+  for (const test of prune.tests.filter(
+    (candidate) => !isInside({ node: candidate.call, ranges: removed }) && isEmptiedTest({ prune, removed, test: candidate }),
+  )) {
+    if (!take({ prune, units: callUnit({ scope: prune, testCall: test }) })) {
       prune.emptied.add(test.call)
-      strand(prune, [...test.callbacks.map(({ body }) => body), ...test.tables])
+      strand({ blocks: [...test.callbacks.map(({ body }) => body), ...test.tables], prune })
     }
   }
 
   const owners = prune.module.blocks.flatMap((block): [ESTree.Node, ESTree.Node][] => {
     const owner = prune.module.parents.get(block)
 
-    return owner !== undefined && !prune.callbacks.has(owner) && isEmptiedBlock(removed, block) ? [[block, owner]] : []
+    return owner !== undefined && !prune.callbacks.has(owner) && isEmptiedBlock({ block, removed }) ? [[block, owner]] : []
   })
 
-  strand(
+  strand({
+    blocks: owners.filter(([, owner]) => !take({ prune, units: emptiedUnit({ owner, scope: prune }) })).map(([block]) => block),
     prune,
-    owners.filter(([, owner]) => !take(prune, emptiedUnit(prune, owner))).map(([block]) => block),
-  )
+  })
 }
 
 const retryUnprunable = (prune: Prune): void => {
@@ -552,7 +570,7 @@ const retryUnprunable = (prune: Prune): void => {
   prune.unprunable.clear()
 
   for (const [reported, node] of attempts) {
-    cut(prune, node, reported)
+    cut({ node, prune, reported })
   }
 }
 
@@ -569,41 +587,53 @@ const settleSource = (prune: Prune): void => {
   }
 }
 
-const textOf = (prune: Prune, node: ESTree.Node): string => prune.source.slice(node.start, node.end).replace(AFTER_FIRST_LINE, "")
+const textOf = ({ node, prune }: { readonly node: ESTree.Node; readonly prune: Prune }): string =>
+  prune.source.slice(node.start, node.end).replace(AFTER_FIRST_LINE, "")
 
-const unprunableReason = (prune: Prune, node: ESTree.Node): string =>
-  `\`${textOf(prune, node)}\` names what the removed features take away, and no array element, object property, JSX element, test, statement or declaration around it can go with it`
+const unprunableReason = ({ node, prune }: { readonly node: ESTree.Node; readonly prune: Prune }): string =>
+  `\`${textOf({ node, prune })}\` names what the removed features take away, and no array element, object property, JSX element, test, statement or declaration around it can go with it`
 
-const emptiedReason = (prune: Prune, node: ESTree.Node): string =>
-  `\`${textOf(prune, node)}\` is left empty once the code that names what the removed features take away goes, and it cannot go whole`
+const emptiedReason = ({ node, prune }: { readonly node: ESTree.Node; readonly prune: Prune }): string =>
+  `\`${textOf({ node, prune })}\` is left empty once the code that names what the removed features take away goes, and it cannot go whole`
 
-const isLeftWithoutCases = (prune: Prune, removed: readonly ESTree.Node[]): boolean => {
+const isLeftWithoutCases = ({ prune, removed }: { readonly prune: Prune; readonly removed: readonly ESTree.Node[] }): boolean => {
   const cases = prune.tests.filter(({ kind }) => kind === TEST_KIND.CASE)
 
-  return isTestFile(prune.file) && cases.length > 0 && cases.every(({ call }) => isInside(removed, call))
+  return isTestFile(prune.file) && cases.length > 0 && cases.every(({ call }) => isInside({ node: call, ranges: removed }))
 }
 
 const finish = (prune: Prune): FilePrune => {
-  const removed = prune.targets.size > 0 ? removedNodes(prune, prune.module.program) : []
+  const removed = prune.targets.size > 0 ? removedNodes({ node: prune.module.program, prune }) : []
   const problems = [
     ...[...prune.unprunable.keys()]
-      .filter((node) => !isInside(removed, node))
-      .map((node) => problemAt(prune, node, unprunableReason(prune, node))),
-    ...[...prune.emptied].filter((node) => !isInside(removed, node)).map((node) => problemAt(prune, node, emptiedReason(prune, node))),
+      .filter((node) => !isInside({ node, ranges: removed }))
+      .map((node) => problemAt({ node, prune, reason: unprunableReason({ node, prune }) })),
+    ...[...prune.emptied]
+      .filter((node) => !isInside({ node, ranges: removed }))
+      .map((node) => problemAt({ node, prune, reason: emptiedReason({ node, prune }) })),
   ]
-  const deleted = isLeftWithoutCases(prune, removed)
+  const deleted = isLeftWithoutCases({ prune, removed })
+  const changed = prune.targets.size > 0
 
   return {
-    changed: prune.targets.size > 0,
+    changed,
     deleted,
     file: prune.file,
     problems: deleted ? [] : [...prune.problems, ...problems],
     removed: prune.removed,
-    source: prune.targets.size > 0 ? applyEdits(prune.source, editsOf(prune, prune.module.program)) : prune.source,
+    source: changed ? applyEdits({ edits: editsOf({ node: prune.module.program, scope: prune }), source: prune.source }) : prune.source,
   }
 }
 
-const pruneSource = (parsed: ParsedFile, context: Context, guarded: ReadonlySet<ESTree.Node>): FilePrune => {
+const pruneSource = ({
+  context,
+  guarded,
+  parsed,
+}: {
+  readonly context: Context
+  readonly guarded: ReadonlySet<ESTree.Node>
+  readonly parsed: ParsedFile
+}): FilePrune => {
   const { file, mocks, module, source, tests } = parsed
   const prune: Prune = {
     callbacks: new Map(tests.flatMap((test) => test.callbacks.map((callback): [ESTree.Node, TestCall] => [callback, test]))),
@@ -612,7 +642,7 @@ const pruneSource = (parsed: ParsedFile, context: Context, guarded: ReadonlySet<
     emptied: new Set(),
     file,
     guarded,
-    isDerived: (node) => isDerived(prune, node),
+    isDerived: (node) => isDerived({ node, prune }),
     mocks,
     module,
     problems: [],
@@ -638,7 +668,7 @@ const pruneSource = (parsed: ParsedFile, context: Context, guarded: ReadonlySet<
   const stranded = [...prune.stranded].filter((block) => !guarded.has(block))
 
   if (stranded.length > 0) {
-    return pruneSource(parsed, context, new Set([...guarded, ...stranded]))
+    return pruneSource({ context, guarded: new Set([...guarded, ...stranded]), parsed })
   }
 
   return finish(prune)
@@ -649,23 +679,39 @@ const pathCount = (paths: Paths): number => [...paths.values()].reduce((count, n
 const compareProblems = (left: PruneProblem, right: PruneProblem): number =>
   firstDifference(left.file.localeCompare(right.file), left.line - right.line, left.column - right.column)
 
-const parse = (read: (file: string) => string, file: string): ParsedFile => {
+const parse = ({ file, read }: { readonly file: string; readonly read: (file: string) => string }): ParsedFile => {
   const source = read(file)
-  const module = analyzeModule(file, source)
+  const module = analyzeModule({ file, source })
 
   return { file, mocks: moduleMocksOf(module), module, source, tests: testCallsOf(module) }
 }
 
 const ambientModulesOf = (files: readonly ParsedFile[]): Set<string> => new Set(files.flatMap(({ module }) => module.ambientModules))
 
-const removedModules = (deletedFiles: ReadonlySet<string>, kept: readonly ParsedFile[], read: (file: string) => string): Set<string> => {
+const removedModules = ({
+  deletedFiles,
+  kept,
+  read,
+}: {
+  readonly deletedFiles: ReadonlySet<string>
+  readonly kept: readonly ParsedFile[]
+  readonly read: (file: string) => string
+}): Set<string> => {
   const declared = ambientModulesOf(kept)
-  const ambient = ambientModulesOf([...deletedFiles].filter((file) => file.endsWith(DECLARATION_FILE)).map((file) => parse(read, file)))
+  const ambient = ambientModulesOf([...deletedFiles].filter((file) => file.endsWith(DECLARATION_FILE)).map((file) => parse({ file, read })))
 
   return new Set([...deletedFiles, ...[...ambient].filter((name) => !declared.has(name))])
 }
 
-const pruneManifest = (file: string, source: string, deleted: ReadonlySet<string>): Omit<FilePrune, "removed"> => {
+const pruneManifest = ({
+  deleted,
+  file,
+  source,
+}: {
+  readonly deleted: ReadonlySet<string>
+  readonly file: string
+  readonly source: string
+}): Omit<FilePrune, "removed"> => {
   const pruned = pruneScripts({ deleted, directory: posix.dirname(file), source })
 
   return {
@@ -674,7 +720,7 @@ const pruneManifest = (file: string, source: string, deleted: ReadonlySet<string
     file,
     problems: pruned.problems.map(({ name, reason }) => ({
       file,
-      ...positionAt(source, source.indexOf(`${JSON.stringify(name)}:`)),
+      ...positionAt({ offset: source.indexOf(`${JSON.stringify(name)}:`), source }),
       reason,
     })),
     source: pruned.source,
@@ -683,11 +729,11 @@ const pruneManifest = (file: string, source: string, deleted: ReadonlySet<string
 
 export const pruneProject = ({ deleted: deletedFiles, generated, kept, names, namespaces, read }: ProjectPrune): PrunedProject => {
   const files = new Set([...kept, ...deletedFiles])
-  const modules = kept.filter((file) => CODE_FILE.test(file) && !generated.has(file)).map((file) => parse(read, file))
-  const deleted = removedModules(deletedFiles, modules, read)
+  const modules = kept.filter((file) => CODE_FILE.test(file) && !generated.has(file)).map((file) => parse({ file, read }))
+  const deleted = removedModules({ deletedFiles, kept: modules, read })
   const settle = (paths: Paths): FilePrune[] => {
     const results = modules.map((parsed) =>
-      pruneSource(parsed, { deleted, files, names: names.get(parsed.file) ?? [], namespaces, paths }, new Set()),
+      pruneSource({ context: { deleted, files, names: names.get(parsed.file) ?? [], namespaces, paths }, guarded: new Set(), parsed }),
     )
     const discovered = results
       .filter(({ removed }) => removed.size > 0)
@@ -699,7 +745,7 @@ export const pruneProject = ({ deleted: deletedFiles, generated, kept, names, na
   const results = settle(new Map([...names].map(([file, list]) => [file, new Set(list)])))
   const manifests = kept
     .filter((file) => posix.basename(file) === PACKAGE_FILE)
-    .map((file) => pruneManifest(file, read(file), deletedFiles))
+    .map((file) => pruneManifest({ deleted: deletedFiles, file, source: read(file) }))
 
   return {
     deleted: new Set(results.filter((result) => result.deleted).map(({ file }) => file)),

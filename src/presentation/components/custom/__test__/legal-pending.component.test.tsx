@@ -10,6 +10,6 @@ stubMarketingObservers()
 it.each([ROUTES.AFFILIATES, ROUTES.LICENCE, ROUTES.PRIVACY, ROUTES.REFUNDS, ROUTES.TERMS, `/de-DE${ROUTES.TERMS}`])(
   "renders the legal page skeleton at %s",
   (path) => {
-    expectMarketingSkeleton(path, LegalPending)
+    expectMarketingSkeleton({ Page: LegalPending, path })
   },
 )

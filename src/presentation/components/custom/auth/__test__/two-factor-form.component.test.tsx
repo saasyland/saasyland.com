@@ -32,15 +32,17 @@ const code = "123456"
 const backupCode = "recover123"
 
 const setup = () => {
-  const router = createTestRouter(ROUTES.AUTH.TWO_FACTOR)
+  const router = createTestRouter({ path: ROUTES.AUTH.TWO_FACTOR })
   const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
   const clearCache = vi.spyOn(router, "clearCache")
-  const result = renderWithRouter(
-    <IntlProvider locale="en-US" messages={messages}>
-      <TwoFactorForm />
-    </IntlProvider>,
-    { router },
-  )
+  const result = renderWithRouter({
+    router,
+    ui: (
+      <IntlProvider locale="en-US" messages={messages}>
+        <TwoFactorForm />
+      </IntlProvider>
+    ),
+  })
   result.queryClient.setQueryData(["private-session"], { userId: "user-1" })
 
   return { ...result, clearCache, navigate, user: userEvent.setup({ delay: null }) }

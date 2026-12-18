@@ -19,13 +19,13 @@ describe("missingDependencies", () => {
   it("names each production dependency the SBOM does not list", () => {
     const sbom = { bomFormat: SBOM_FORMAT, components: [component("pkg:npm/react@19.3.1")] }
 
-    expect(missingDependencies(sbom, [REACT, ROUTER])).toStrictEqual([ROUTER])
+    expect(missingDependencies({ dependencies: [REACT, ROUTER], sbom })).toStrictEqual([ROUTER])
   })
 
   it("refuses a file that is not a CycloneDX SBOM of npm packages", () => {
-    expect(() => missingDependencies({ bomFormat: "SPDX", components: [] }, [])).toThrow(zod.ZodError)
-    expect(() => missingDependencies({ bomFormat: SBOM_FORMAT, components: [component("pkg:pypi/requests@2.0.0")] }, [])).toThrow(
-      zod.ZodError,
-    )
+    expect(() => missingDependencies({ dependencies: [], sbom: { bomFormat: "SPDX", components: [] } })).toThrow(zod.ZodError)
+    expect(() =>
+      missingDependencies({ dependencies: [], sbom: { bomFormat: SBOM_FORMAT, components: [component("pkg:pypi/requests@2.0.0")] } }),
+    ).toThrow(zod.ZodError)
   })
 })

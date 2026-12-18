@@ -108,7 +108,13 @@ const failing = (checks: readonly Check[]): string[] => checks.filter(([failed])
 
 const webhookUrl = (host: string): string => `https://${host}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`
 
-const readSettings = (values: Readonly<Record<string, string | undefined>>, { file, server }: Source): Settings => {
+const readSettings = ({
+  source: { file, server },
+  values,
+}: {
+  readonly source: Source
+  readonly values: Readonly<Record<string, string | undefined>>
+}): Settings => {
   const parsed = settingsSchema.safeParse(values)
 
   if (!parsed.success) {
@@ -122,7 +128,7 @@ const readSettings = (values: Readonly<Record<string, string | undefined>>, { fi
   return parsed.data
 }
 
-const lacksScope = (scope: PolarScope, file: string): string => {
+const lacksScope = ({ file, scope }: { readonly file: string; readonly scope: PolarScope }): string => {
   const use = SITE_SCOPE_USES[scope]
 
   if (use === undefined) {
@@ -132,13 +138,21 @@ const lacksScope = (scope: PolarScope, file: string): string => {
   return `POLAR_ACCESS_TOKEN in ${file} lacks the ${scope} scope, which the deployed site needs too: ${use}.`
 }
 
-const describeRefusal = (error: unknown, scope: PolarScope, { file, server }: Source): string => {
+const describeRefusal = ({
+  error,
+  scope,
+  source: { file, server },
+}: {
+  readonly error: unknown
+  readonly scope: PolarScope
+  readonly source: Source
+}): string => {
   if (isPolarStatus(error, HTTP_STATUS.UNAUTHORIZED)) {
     return `Polar ${server} rejects POLAR_ACCESS_TOKEN from ${file}: create an organisation token in the Polar ${server} and copy it there.`
   }
 
   if (isPolarStatus(error, HTTP_STATUS.FORBIDDEN)) {
-    return lacksScope(scope, file)
+    return lacksScope({ file, scope })
   }
 
   return `Polar ${server} refused or failed a request that needs ${scope}: ${String(error)}`
@@ -149,31 +163,47 @@ interface Listing<Item> {
   readonly refusal?: string
 }
 
-const listAll = async <Item>(items: AsyncIterable<Item>, scope: PolarScope, source: Source): Promise<Listing<Item>> => {
+const listAll = async <Item>({
+  items,
+  scope,
+  source,
+}: {
+  readonly items: AsyncIterable<Item>
+  readonly scope: PolarScope
+  readonly source: Source
+}): Promise<Listing<Item>> => {
   try {
     return { items: await Array.fromAsync(items) }
   } catch (error) {
-    return { items: [], refusal: describeRefusal(error, scope, source) }
+    return { items: [], refusal: describeRefusal({ error, scope, source }) }
   }
 }
 
-const readOne = async <Item>(item: Promise<Item>, scope: PolarScope, source: Source): Promise<Listing<Item>> => {
+const readOne = async <Item>({
+  item,
+  scope,
+  source,
+}: {
+  readonly item: Promise<Item>
+  readonly scope: PolarScope
+  readonly source: Source
+}): Promise<Listing<Item>> => {
   try {
     return { items: [await item] }
   } catch (error) {
-    return { items: [], refusal: describeRefusal(error, scope, source) }
+    return { items: [], refusal: describeRefusal({ error, scope, source }) }
   }
 }
 
-const readPolar = async (settings: Settings, source: Source): Promise<PolarState> => {
+const readPolar = async ({ settings, source }: { readonly settings: Settings; readonly source: Source }): Promise<PolarState> => {
   const polar = createPolarCore({ accessToken: settings.POLAR_ACCESS_TOKEN, environment: source.server })
   const query = { limit: POLAR_PAGE_SIZE, organization_id: settings.POLAR_ORGANIZATION_ID }
 
   const [products, discounts, endpoints, organizations] = await Promise.all([
-    listAll(createProductsService(polar).iterList(query), POLAR_SCOPE.PRODUCTS, source),
-    listAll(createDiscountsService(polar).iterList(query), POLAR_SCOPE.DISCOUNTS, source),
-    listAll(createWebhooksService(polar).iterListWebhookEndpoints(query), POLAR_SCOPE.WEBHOOKS, source),
-    readOne(createOrganizationsService(polar).get(settings.POLAR_ORGANIZATION_ID), POLAR_SCOPE.ORGANIZATIONS, source),
+    listAll({ items: createProductsService(polar).iterList(query), scope: POLAR_SCOPE.PRODUCTS, source }),
+    listAll({ items: createDiscountsService(polar).iterList(query), scope: POLAR_SCOPE.DISCOUNTS, source }),
+    listAll({ items: createWebhooksService(polar).iterListWebhookEndpoints(query), scope: POLAR_SCOPE.WEBHOOKS, source }),
+    readOne({ item: createOrganizationsService(polar).get(settings.POLAR_ORGANIZATION_ID), scope: POLAR_SCOPE.ORGANIZATIONS, source }),
   ])
   const refusals = new Set(
     [products.refusal, discounts.refusal, endpoints.refusal, organizations.refusal].filter((refusal) => refusal !== undefined),
@@ -186,12 +216,18 @@ const readPolar = async (settings: Settings, source: Source): Promise<PolarState
   return { discounts: discounts.items, endpoints: endpoints.items, organizations: organizations.items, products: products.items }
 }
 
-const allowsHost = (embedHosts: readonly string[], host: string): boolean =>
+const allowsHost = ({ embedHosts, host }: { readonly embedHosts: readonly string[]; readonly host: string }): boolean =>
   embedHosts.some((entry) => entry === host || (entry.startsWith(ANY_SUBDOMAIN) && host.endsWith(entry.slice(ANY_SUBDOMAIN.length - 1))))
 
-const embedProblems = (organizations: readonly models.Organization[], environment: PolarEnvironment): string[] =>
+const embedProblems = ({
+  environment,
+  organizations,
+}: {
+  readonly environment: PolarEnvironment
+  readonly organizations: readonly models.Organization[]
+}): string[] =>
   appHostsForMode(environment)
-    .filter((host) => !organizations.some(({ embed_hosts: embedHosts }) => allowsHost(embedHosts, host)))
+    .filter((host) => !organizations.some(({ embed_hosts: embedHosts }) => allowsHost({ embedHosts, host })))
     .map(
       (host) =>
         `The organisation does not let ${host} embed its checkout, so the buy buttons there open Polar's checkout page instead of the overlay (openCheckoutOverlay); add ${host} under Settings > Embedding.`,
@@ -209,9 +245,17 @@ const organizationProblems = (organizations: readonly models.Organization[]): st
     ],
   ])
 
-const priceProblems = (tier: LicenseTier, product: models.Product, label: string): string[] => {
+const priceProblems = ({
+  label,
+  product,
+  tier,
+}: {
+  readonly label: string
+  readonly product: models.Product
+  readonly tier: LicenseTier
+}): string[] => {
   const prices = product.prices.filter(({ is_archived: archived }) => !archived)
-  const amount = toMinorUnits(TIER_PRICES[tier], DEFAULT_CURRENCY_CODE)
+  const amount = toMinorUnits({ amount: TIER_PRICES[tier], currency: DEFAULT_CURRENCY_CODE })
 
   return [
     ...failing([[prices.length === 0, `${label} has no price.`]]),
@@ -236,7 +280,15 @@ const priceProblems = (tier: LicenseTier, product: models.Product, label: string
   ]
 }
 
-const licenseKeyProblems = (tier: LicenseTier, product: models.Product, label: string): string[] => {
+const licenseKeyProblems = ({
+  label,
+  product,
+  tier,
+}: {
+  readonly label: string
+  readonly product: models.Product
+  readonly tier: LicenseTier
+}): string[] => {
   const licenseKeys = product.benefits.filter((benefit) => benefit.type === POLAR_BENEFIT_TYPE.LICENSE_KEYS)
   const [licenseKey, ...extraLicenseKeys] = licenseKeys
 
@@ -257,7 +309,7 @@ const licenseKeyProblems = (tier: LicenseTier, product: models.Product, label: s
   ])
 }
 
-const consentFieldProblems = (product: models.Product, label: string): string[] => {
+const consentFieldProblems = ({ label, product }: { readonly label: string; readonly product: models.Product }): string[] => {
   const { slug } = WITHDRAWAL_CONSENT_FIELD
   const attached = product.attached_custom_fields.find(({ custom_field: field }) => field.slug === slug)
 
@@ -277,7 +329,15 @@ const consentFieldProblems = (product: models.Product, label: string): string[] 
   ])
 }
 
-const productProblems = (tier: LicenseTier, settings: Settings, products: readonly models.Product[]): string[] => {
+const productProblems = ({
+  products,
+  settings,
+  tier,
+}: {
+  readonly products: readonly models.Product[]
+  readonly settings: Settings
+  readonly tier: LicenseTier
+}): string[] => {
   const key = PRODUCT_ID_KEYS[tier]
   const product = products.find(({ id }) => id === settings[key])
   const label = `The ${tier} product (${key})`
@@ -291,9 +351,9 @@ const productProblems = (tier: LicenseTier, settings: Settings, products: readon
       [product.is_archived, `${label} is archived.`],
       [product.is_recurring, `${label} is a subscription; it must be a one-time purchase.`],
     ]),
-    ...priceProblems(tier, product, label),
-    ...licenseKeyProblems(tier, product, label),
-    ...consentFieldProblems(product, label),
+    ...priceProblems({ label, product, tier }),
+    ...licenseKeyProblems({ label, product, tier }),
+    ...consentFieldProblems({ label, product }),
   ]
 }
 
@@ -310,7 +370,13 @@ const regionalBands = (discounts: readonly models.Discount[]): RegionalBand[] =>
     return countries === undefined ? [] : [{ countries, discount, label: `The regional discount ${discount.name} (${discount.id})` }]
   })
 
-const bandProblems = ({ countries, discount, label }: RegionalBand, productIds: readonly string[]): string[] => {
+const bandProblems = ({
+  productIds,
+  regionalBand: { countries, discount, label },
+}: {
+  readonly productIds: readonly string[]
+  readonly regionalBand: RegionalBand
+}): string[] => {
   const invalid = countries.filter((country) => !countryCodeField.safeParse(country).success)
   const missed = productIds.filter((productId) => discount.products.length > 0 && !discount.products.some(({ id }) => id === productId))
 
@@ -336,7 +402,7 @@ const overlapProblems = (bands: readonly RegionalBand[]): string[] =>
     ])
   })
 
-const sameCountries = (first: readonly string[], second: readonly string[]): boolean =>
+const sameCountries = ({ first, second }: { readonly first: readonly string[]; readonly second: readonly string[] }): boolean =>
   first.length === second.length && first.every((country) => second.includes(country))
 
 const checkoutBandProblems = (bands: readonly RegionalBand[]): string[] =>
@@ -345,7 +411,7 @@ const checkoutBandProblems = (bands: readonly RegionalBand[]): string[] =>
     const basisPoints = (percent * POLAR_BASIS_POINTS_PER_WHOLE) / PPP_PERCENT
     const matching = bands.some(
       ({ discount, ...band }) =>
-        "basis_points" in discount && discount.basis_points === basisPoints && sameCountries(band.countries, countries),
+        "basis_points" in discount && discount.basis_points === basisPoints && sameCountries({ first: band.countries, second: countries }),
     )
 
     return failing([
@@ -356,11 +422,21 @@ const checkoutBandProblems = (bands: readonly RegionalBand[]): string[] =>
     ])
   })
 
-const regionalProblems = (settings: Settings, discounts: readonly models.Discount[]): string[] => {
+const regionalProblems = ({
+  discounts,
+  settings,
+}: {
+  readonly discounts: readonly models.Discount[]
+  readonly settings: Settings
+}): string[] => {
   const bands = regionalBands(discounts)
   const productIds = LICENSE_TIERS.map((tier) => settings[PRODUCT_ID_KEYS[tier]])
 
-  return [...bands.flatMap((band) => bandProblems(band, productIds)), ...overlapProblems(bands), ...checkoutBandProblems(bands)]
+  return [
+    ...bands.flatMap((band) => bandProblems({ productIds, regionalBand: band })),
+    ...overlapProblems(bands),
+    ...checkoutBandProblems(bands),
+  ]
 }
 
 interface WebhookContext {
@@ -369,7 +445,13 @@ interface WebhookContext {
   readonly secret: string
 }
 
-const endpointProblems = ({ enabled, events, format, secret, url }: models.WebhookEndpoint, context: WebhookContext): string[] => {
+const endpointProblems = ({
+  context,
+  webhookEndpoint: { enabled, events, format, secret, url },
+}: {
+  readonly context: WebhookContext
+  readonly webhookEndpoint: models.WebhookEndpoint
+}): string[] => {
   const missing = POLAR_EVENTS.filter((event) => !events.includes(event))
   const unhandled = events.filter((event) => !POLAR_EVENTS.includes(event))
 
@@ -382,16 +464,22 @@ const endpointProblems = ({ enabled, events, format, secret, url }: models.Webho
   ])
 }
 
-const ownWebhookProblems = (url: string, context: WebhookContext): string[] => {
+const ownWebhookProblems = ({ context, url }: { readonly context: WebhookContext; readonly url: string }): string[] => {
   const matching = context.endpoints.filter((endpoint) => endpoint.url === url)
 
   return [
     ...failing([[matching.length === 0, `No webhook endpoint posts to ${url}.`]]),
-    ...matching.flatMap((endpoint) => endpointProblems(endpoint, context)),
+    ...matching.flatMap((endpoint) => endpointProblems({ context, webhookEndpoint: endpoint })),
   ]
 }
 
-const foreignWebhookProblems = (server: PolarServer, endpoints: readonly models.WebhookEndpoint[]): string[] =>
+const foreignWebhookProblems = ({
+  endpoints,
+  server,
+}: {
+  readonly endpoints: readonly models.WebhookEndpoint[]
+  readonly server: PolarServer
+}): string[] =>
   endpoints.flatMap(({ url }) =>
     DEPLOYED_ENVIRONMENTS.filter((name) => POLAR_SERVER_BY_ENVIRONMENT[name] !== server && DEPLOYED_HOSTS[name] === new URL(url).host).map(
       (name) => `A webhook endpoint posts to ${url}, the ${name} host, from this Polar ${server} organisation; remove it.`,
@@ -409,17 +497,19 @@ export const verifyPolar = async ({
   readonly values: Readonly<Record<string, string | undefined>>
 }): Promise<string> => {
   const source = { file: `.env.${environment}`, server: POLAR_SERVER_BY_ENVIRONMENT[environment] }
-  const settings = readSettings(values, source)
-  const { discounts, endpoints, organizations, products } = await readPolar(settings, source)
+  const settings = readSettings({ source, values })
+  const { discounts, endpoints, organizations, products } = await readPolar({ settings, source })
   const webhookUrls = ownWebhookUrls(environment)
 
   const problems = [
     ...organizationProblems(organizations),
-    ...embedProblems(organizations, environment),
-    ...LICENSE_TIERS.flatMap((tier) => productProblems(tier, settings, products)),
-    ...regionalProblems(settings, discounts),
-    ...webhookUrls.flatMap((url) => ownWebhookProblems(url, { endpoints, file: source.file, secret: settings.POLAR_WEBHOOK_SECRET })),
-    ...foreignWebhookProblems(source.server, endpoints),
+    ...embedProblems({ environment, organizations }),
+    ...LICENSE_TIERS.flatMap((tier) => productProblems({ products, settings, tier })),
+    ...regionalProblems({ discounts, settings }),
+    ...webhookUrls.flatMap((url) =>
+      ownWebhookProblems({ context: { endpoints, file: source.file, secret: settings.POLAR_WEBHOOK_SECRET }, url }),
+    ),
+    ...foreignWebhookProblems({ endpoints, server: source.server }),
   ]
 
   if (problems.length > 0) {

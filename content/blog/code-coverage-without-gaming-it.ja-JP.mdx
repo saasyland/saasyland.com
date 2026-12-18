@@ -185,7 +185,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 ```
 
 **ライブラリがすでに取り除くフィルター。** 管理画面のデータグリッドの 3 つのフィルターは、`x.length === 0 ? undefined : x` で自分自身を手作業で消していました。#353 は、グリッドがすでにフィルターできるすべての列に、`autoRemove` が空の値を取り除くフィルター関数を与えていることに気づき、3 つのチェックを削除して、ライブラリに設定どおりの仕事をさせました。ライブラリの振る舞いを重複させる分岐は、どれもカバーすべき分岐が 1 つ増えることであり、両者が食い違いうる場所が 1 つ増えることです。

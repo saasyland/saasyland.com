@@ -36,7 +36,13 @@ let githubIds = 0
 
 const startedSchema = zod.object({ url: zod.url() })
 
-const cookieJar = (headers: Headers, jar = new Map<string, string>()): Map<string, string> => {
+const cookieJar = ({
+  headers,
+  jar = new Map<string, string>(),
+}: {
+  readonly headers: Headers
+  readonly jar?: Map<string, string>
+}): Map<string, string> => {
   for (const cookie of headers.getSetCookie()) {
     const [pair = "", ...attributes] = cookie.split(";")
     const [name = "", value = ""] = pair.split("=", 2)
@@ -57,23 +63,28 @@ const cookieHeader = (jar: Map<string, string>): string => [...jar].map(([name, 
 const turnOnTwoFactor = async (userId: string): Promise<void> => {
   const { backupCodes, secret } = await encryptedTestTwoFactor(env.AUTH_SECRET)
   await db.insert(twoFactor).values({ backupCodes, id: crypto.randomUUID(), secret, userId })
-  await promoteToAdmin(userId)
+  await promoteToAdmin({ userId })
 }
 
-const signInWithGitHub = async (email: string, callbackURL = CALLBACK_URL) => {
+const signInWithGitHub = async ({ callbackURL = CALLBACK_URL, email }: { readonly callbackURL?: string; readonly email: string }) => {
   const started = await auth.handler(
-    postJson(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_SOCIAL}`, { callbackURL, provider: AUTH_PROVIDER.GITHUB }),
+    postJson({
+      body: { callbackURL, provider: AUTH_PROVIDER.GITHUB },
+      pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_SOCIAL}`,
+    }),
   )
   const state = new URL(startedSchema.parse(await started.json()).url).searchParams.get("state") ?? ""
-  const jar = cookieJar(started.headers)
+  const jar = cookieJar({ headers: started.headers })
   githubIds += 1
   const code = githubTestCode({ email, id: GITHUB_ID_BASE + githubIds, name: "Octo Admin" })
   const query = new URLSearchParams({ code, state })
   const headers = browserHeaders({ cookie: cookieHeader(jar) })
-  const callback = await auth.handler(browserRequest(`${oauthCallbackPath(AUTH_PROVIDER.GITHUB)}?${query}`, { headers }))
+  const callback = await auth.handler(
+    browserRequest({ init: { headers }, pathname: `${oauthCallbackPath(AUTH_PROVIDER.GITHUB)}?${query}` }),
+  )
   await flushWaitUntil()
 
-  return { callback, jar: cookieJar(callback.headers, jar) }
+  return { callback, jar: cookieJar({ headers: callback.headers, jar }) }
 }
 
 const sessionOf = (jar: Map<string, string>) =>
@@ -84,7 +95,7 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
     const { account, userId } = await signUpAndVerify()
     await turnOnTwoFactor(userId)
 
-    const { callback, jar } = await signInWithGitHub(account.email)
+    const { callback, jar } = await signInWithGitHub({ email: account.email })
 
     expect(callback.status).toBe(HTTP_STATUS.FOUND)
     expect(callback.headers.get("location")).toBe(`/pl-PL${ROUTES.AUTH.TWO_FACTOR}?redirect=${encodeURIComponent(ROUTES.ADMIN.INDEX)}`)
@@ -93,18 +104,22 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
     expect(await sessionOf(jar)).toBeNull()
 
     const verified = await auth.handler(
-      postJson(`${ROUTES.API.AUTH.BASE}${VERIFY_TOTP}`, { code: totpCode(TEST_TWO_FACTOR_SECRET) }, { cookie: cookieHeader(jar) }),
+      postJson({
+        body: { code: totpCode({ secret: TEST_TWO_FACTOR_SECRET }) },
+        browser: { cookie: cookieHeader(jar) },
+        pathname: `${ROUTES.API.AUTH.BASE}${VERIFY_TOTP}`,
+      }),
     )
 
     expect(verified.status).toBe(HTTP_STATUS.OK)
-    expect(await sessionOf(cookieJar(verified.headers, jar))).toMatchObject({ user: { id: userId } })
+    expect(await sessionOf(cookieJar({ headers: verified.headers, jar }))).toMatchObject({ user: { id: userId } })
   })
 
   it("asks for the code in the default locale when the sign-in started there", async () => {
     const { account, userId } = await signUpAndVerify()
     await turnOnTwoFactor(userId)
 
-    const { callback } = await signInWithGitHub(account.email, ROUTES.AUTH.CALLBACK)
+    const { callback } = await signInWithGitHub({ callbackURL: ROUTES.AUTH.CALLBACK, email: account.email })
 
     expect(callback.headers.get("location")).toBe(ROUTES.AUTH.TWO_FACTOR)
   })
@@ -112,18 +127,20 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
   it("refuses a wrong code and opens no session", async () => {
     const { account, userId } = await signUpAndVerify()
     await turnOnTwoFactor(userId)
-    const { jar } = await signInWithGitHub(account.email)
+    const { jar } = await signInWithGitHub({ email: account.email })
 
-    const refused = await auth.handler(postJson(`${ROUTES.API.AUTH.BASE}${VERIFY_TOTP}`, { code: "000000" }, { cookie: cookieHeader(jar) }))
+    const refused = await auth.handler(
+      postJson({ body: { code: "000000" }, browser: { cookie: cookieHeader(jar) }, pathname: `${ROUTES.API.AUTH.BASE}${VERIFY_TOTP}` }),
+    )
 
     expect(refused.status).toBe(HTTP_STATUS.UNAUTHORIZED)
-    expect(await sessionOf(cookieJar(refused.headers, jar))).toBeNull()
+    expect(await sessionOf(cookieJar({ headers: refused.headers, jar }))).toBeNull()
   })
 
   it("signs an account without two-factor authentication straight in", async () => {
     const { account, userId } = await signUpAndVerify()
 
-    const { callback, jar } = await signInWithGitHub(account.email)
+    const { callback, jar } = await signInWithGitHub({ email: account.email })
 
     expect(callback.headers.get("location")).toBe(CALLBACK_URL)
     expect(await sessionOf(jar)).toMatchObject({ user: { id: userId } })
@@ -131,9 +148,12 @@ describe("two-factor authentication on GitHub and Google sign-in", () => {
 
   it("refuses a Google ID token, so every Google sign-in goes through the callback", async () => {
     const refused = await auth.handler(
-      postJson(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_SOCIAL}`, {
-        idToken: { token: "any-token" },
-        provider: AUTH_PROVIDER.GOOGLE,
+      postJson({
+        body: {
+          idToken: { token: "any-token" },
+          provider: AUTH_PROVIDER.GOOGLE,
+        },
+        pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_SOCIAL}`,
       }),
     )
 

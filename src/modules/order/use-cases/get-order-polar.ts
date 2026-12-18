@@ -14,7 +14,7 @@ const readPolarOrder = async (orderId: string) => {
   try {
     const live = await polar.orders.get(orderId)
     const [invoice] = live.is_invoice_generated ? [await polar.orders.invoice(orderId)] : []
-    const money = (minorUnits: number) => moneyOf(minorUnits, live.currency)
+    const money = (minorUnits: number) => moneyOf({ code: live.currency, minorUnits })
 
     return {
       amounts: {
@@ -50,7 +50,7 @@ const readDisputes = async (orderId: string) => {
 
     return {
       disputes: disputes.map((dispute) => ({
-        amount: moneyOf(dispute.amount + dispute.tax_amount, dispute.currency),
+        amount: moneyOf({ code: dispute.currency, minorUnits: dispute.amount + dispute.tax_amount }),
         evidenceDueBy: dispute.evidence_due_by,
         id: dispute.id,
         openedAt: new Date(dispute.created_at),

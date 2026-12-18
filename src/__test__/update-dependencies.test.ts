@@ -15,19 +15,27 @@ const PASSED = 0
 const FAILED = 1
 const SKILLS_UPDATE_COMMAND = [...SKILLS_UPDATE_SCRIPT]
 
-const dependency = (name: string, spec: string, version: string): Dependency => ({ name, package: name, spec, version })
+const dependency = ({ name, spec, version }: { readonly name: string; readonly spec: string; readonly version: string }): Dependency => ({
+  name,
+  package: name,
+  spec,
+  version,
+})
 
-const RANGE = dependency(RESEND, "^6.39.0", "6.39.0")
-const PINNED = dependency(BETTER_AUTH, "1.7.27", "1.7.27")
-const TOOLCHAIN = dependency(VITE_PLUS, "1.7.0", "1.7.0")
+const RANGE = dependency({ name: RESEND, spec: "^6.39.0", version: "6.39.0" })
+const PINNED = dependency({ name: BETTER_AUTH, spec: "1.7.27", version: "1.7.27" })
+const TOOLCHAIN = dependency({ name: VITE_PLUS, spec: "1.7.0", version: "1.7.0" })
 
 describe("updateCommands", () => {
   it("moves every range to its latest release, leaves the pins and then updates the agent skills", () => {
-    expect(updateCommands([RANGE, PINNED, TOOLCHAIN], "1.7.0")).toStrictEqual([["update", "--latest", RESEND], SKILLS_UPDATE_COMMAND])
+    expect(updateCommands({ dependencies: [RANGE, PINNED, TOOLCHAIN], latestVitePlus: "1.7.0" })).toStrictEqual([
+      ["update", "--latest", RESEND],
+      SKILLS_UPDATE_COMMAND,
+    ])
   })
 
   it("runs the migrator of a newer Vite+ release first", () => {
-    expect(updateCommands([RANGE, TOOLCHAIN], "1.8.0")).toStrictEqual([
+    expect(updateCommands({ dependencies: [RANGE, TOOLCHAIN], latestVitePlus: "1.8.0" })).toStrictEqual([
       ["x", `--package=${VITE_PLUS}@1.8.0`, "vp", "migrate", ...MIGRATE_OPTIONS],
       ["update", "--latest", RESEND],
       SKILLS_UPDATE_COMMAND,
@@ -35,7 +43,7 @@ describe("updateCommands", () => {
   })
 
   it("never runs a bare bun update, which would move the pins too", () => {
-    expect(updateCommands([PINNED], "1.8.0")).toStrictEqual([SKILLS_UPDATE_COMMAND])
+    expect(updateCommands({ dependencies: [PINNED], latestVitePlus: "1.8.0" })).toStrictEqual([SKILLS_UPDATE_COMMAND])
   })
 })
 

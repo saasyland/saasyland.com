@@ -30,7 +30,9 @@ describe("verify-backup-code", () => {
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyBackupCodeMock.mockResolvedValue(verifyResult)
 
-    await expect(executeMutation(verifyBackupCodeMutation, { code: "backup-code", trustDevice: true })).resolves.toMatchObject(verifyResult)
+    await expect(
+      executeMutation({ options: verifyBackupCodeMutation, variables: { code: "backup-code", trustDevice: true } }),
+    ).resolves.toMatchObject(verifyResult)
     expect(verifyBackupCodeMock).toHaveBeenCalledWith({
       body: { code: "backup-code", trustDevice: true },
       headers: HEADERS,
@@ -44,7 +46,9 @@ describe("verify-backup-code", () => {
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyBackupCodeMock.mockResolvedValue(verifyResult)
 
-    await expect(executeMutation(verifyBackupCodeMutation, { code: "backup-code" })).resolves.toMatchObject(verifyResult)
+    await expect(executeMutation({ options: verifyBackupCodeMutation, variables: { code: "backup-code" } })).resolves.toMatchObject(
+      verifyResult,
+    )
     expect(verifyBackupCodeMock).toHaveBeenCalledWith({
       body: { code: "backup-code" },
       headers: HEADERS,

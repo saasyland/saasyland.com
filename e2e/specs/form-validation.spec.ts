@@ -14,7 +14,7 @@ import validations from "~/messages/en-US/auth.validations.json" with { type: "j
 const VALID_PASSWORD = "correct horse battery staple"
 const PASSWORD_TOO_SHORT = validations.passwordMinLength.replace("{min, number}", String(PASSWORD_MIN_LENGTH))
 
-const continueTyping = async (field: Locator, text: string): Promise<void> => {
+const continueTyping = async ({ field, text }: { readonly field: Locator; readonly text: string }): Promise<void> => {
   await field.focus()
   await field.evaluate((input: HTMLInputElement) => {
     input.setSelectionRange(input.value.length, input.value.length)
@@ -50,7 +50,7 @@ test.describe("form validation timing", () => {
     await expect(password).toHaveAttribute("aria-invalid", "true")
     await expect(page.getByText(PASSWORD_TOO_SHORT, { exact: true })).toBeVisible()
 
-    await continueTyping(password, " horse battery")
+    await continueTyping({ field: password, text: " horse battery" })
 
     await expect(password).toHaveAttribute("aria-invalid", "false")
     await expect(page.getByText(PASSWORD_TOO_SHORT, { exact: true })).toHaveCount(0)
@@ -103,7 +103,7 @@ test.describe("form validation timing", () => {
     await expect(authPage.signUpPasswordField()).toBeFocused()
     await expect(page).toHaveURL(signUpUrl)
 
-    await continueTyping(authPage.signUpPasswordField(), VALID_PASSWORD)
+    await continueTyping({ field: authPage.signUpPasswordField(), text: VALID_PASSWORD })
 
     await expect(page.getByText(validations.passwordCompromised, { exact: true })).toHaveCount(0)
   })
@@ -156,7 +156,7 @@ test.describe("form validation timing", () => {
     await expect(password).toHaveAttribute("aria-invalid", "false")
     await expect(page.getByText(PASSWORD_TOO_SHORT, { exact: true })).toHaveCount(0)
 
-    await continueTyping(password, " horse battery staple")
+    await continueTyping({ field: password, text: " horse battery staple" })
     await page.getByRole("button", { exact: true, name: suggested }).click()
 
     await expect(authPage.nameField()).toHaveValue(name)

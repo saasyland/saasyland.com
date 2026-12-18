@@ -20,7 +20,7 @@ describe("current session query", () => {
     const session = createAuthSessionFixture()
     const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
 
-    const clientSession = omit(session.session, ["token"])
+    const clientSession = omit({ keys: ["token"], object: session.session })
 
     await expect(executeQuery(getCurrentSessionQuery)).resolves.toStrictEqual({ session: clientSession, user: session.user })
     expect(getSession).toHaveBeenCalledExactlyOnceWith({ headers: request.headers, query: { disableCookieCache: false } })

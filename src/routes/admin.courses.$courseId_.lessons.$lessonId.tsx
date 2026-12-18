@@ -36,7 +36,7 @@ const LessonEditorPage = (): JSX.Element => {
 
   const { data } = useSuspenseQuery(courseEditorQuery({ courseId }))
 
-  const lesson = findEditorLesson(data, lessonId)
+  const lesson = findEditorLesson({ editor: data, lessonId })
 
   if (lesson === undefined) {
     return <DefaultNotFound />
@@ -62,9 +62,9 @@ const LessonEditorPage = (): JSX.Element => {
             </LinkButton>
           )
         }
-        back={{ label: localize(data.course.title, locale), to: `${ROUTES.ADMIN.COURSES.INDEX}/${courseId}` }}
+        back={{ label: localize({ text: data.course.title, locale }), to: `${ROUTES.ADMIN.COURSES.INDEX}/${courseId}` }}
         description={t("pageDescription")}
-        title={localize(lesson.title, locale)}
+        title={localize({ text: lesson.title, locale })}
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_26rem]">
         <LessonForm key={lesson.id} lesson={lesson} />
@@ -84,7 +84,7 @@ export const Route = createFileRoute("/admin/courses/$courseId_/lessons/$lessonI
     const locale = getCurrentLocale()
     const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
 
-    const lesson = findEditorLesson(data, params.lessonId)
+    const lesson = findEditorLesson({ editor: data, lessonId: params.lessonId })
     if (lesson === undefined) {
       throw notFound()
     }
@@ -92,7 +92,7 @@ export const Route = createFileRoute("/admin/courses/$courseId_/lessons/$lessonI
     return {
       locale,
       pathname: `${ROUTES.ADMIN.COURSES.INDEX}/${data.course.id}/lessons/${lesson.id}`,
-      title: `${localize(lesson.title, locale)} · ${localize(data.course.title, locale)}`,
+      title: `${localize({ text: lesson.title, locale })} · ${localize({ text: data.course.title, locale })}`,
     }
   },
 

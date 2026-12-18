@@ -100,7 +100,7 @@ export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: T
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <ol className="flex flex-col gap-6">

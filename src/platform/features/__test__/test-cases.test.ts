@@ -7,17 +7,18 @@ const FILE = "src/probe.test.tsx"
 const VITEST = 'import { afterAll, afterEach, beforeAll, beforeEach, describe, it, vi } from "vite-plus/test"\n'
 const PLAYWRIGHT = 'import { test as base } from "../fixtures/test"\n'
 
-const textOf = (source: string, { end, start }: { readonly end: number; readonly start: number }): string => source.slice(start, end)
+const textOf = ({ end, source, start }: { readonly end: number; readonly source: string; readonly start: number }): string =>
+  source.slice(start, end)
 
 const testsOf = (source: string): string[] =>
-  testCallsOf(analyzeModule(FILE, source)).map(
+  testCallsOf(analyzeModule({ file: FILE, source })).map(
     ({ call, callbacks, kind, tables }) =>
-      `${kind} ${textOf(source, call.callee)} callbacks:${String(callbacks.length)} tables:${tables.map((table) => textOf(source, table)).join("|")}`,
+      `${kind} ${textOf({ ...call.callee, source })} callbacks:${String(callbacks.length)} tables:${tables.map((table) => textOf({ ...table, source })).join("|")}`,
   )
 
 const mocksOf = (source: string): string[] =>
-  moduleMocksOf(analyzeModule(FILE, source)).map(
-    ({ call, source: module, specifier }) => `${textOf(source, call.callee)} ${module} ${textOf(source, specifier)}`,
+  moduleMocksOf(analyzeModule({ file: FILE, source })).map(
+    ({ call, source: module, specifier }) => `${textOf({ ...call.callee, source })} ${module} ${textOf({ ...specifier, source })}`,
   )
 
 describe("isTestFile", () => {

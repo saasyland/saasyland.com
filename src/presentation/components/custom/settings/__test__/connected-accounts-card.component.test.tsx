@@ -95,7 +95,7 @@ beforeEach(() => {
 
 describe("connected accounts", () => {
   it("shows each provider as connected since its date or not connected", () => {
-    renderSettings(<ConnectedAccountsCard />, { accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT] })
+    renderSettings({ accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT], ui: <ConnectedAccountsCard /> })
     const t = createTranslator({
       formats: I18N.FORMATS,
       locale: "en-US",
@@ -114,14 +114,14 @@ describe("connected accounts", () => {
   })
 
   it("keeps the only way to sign in connected and says why", () => {
-    renderSettings(<ConnectedAccountsCard />, { accounts: [GITHUB_ACCOUNT] })
+    renderSettings({ accounts: [GITHUB_ACCOUNT], ui: <ConnectedAccountsCard /> })
 
     expect(screen.queryByRole("button", { name: disconnectLabel(GITHUB.name) })).not.toBeInTheDocument()
     expect(screen.getByText(labels.lastMethod)).toBeVisible()
   })
 
   it("offers every provider to an account that signs in only with a password, without the last-method note", () => {
-    renderSettings(<ConnectedAccountsCard />)
+    renderSettings({ ui: <ConnectedAccountsCard /> })
 
     expect(OAUTH_PROVIDERS.map(({ name }) => screen.getByRole("button", { name: connectLabel(name) }))).toHaveLength(OAUTH_PROVIDERS.length)
     expect(screen.queryByText(labels.lastMethod)).not.toBeInTheDocument()
@@ -131,7 +131,10 @@ describe("connected accounts", () => {
     { code: LINK_ERROR_CODE.toLowerCase(), message: authErrorsMessages[AUTH_ERRORS.UNABLE_TO_LINK_ACCOUNT] },
     { code: "not_a_better_auth_code", message: authErrorsMessages[AUTH_ERRORS.UNKNOWN_ERROR] },
   ])("explains a failed connection that returned with ?error=$code", ({ code, message }) => {
-    renderSettings(<ConnectedAccountsCard />, { path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.CONNECTED_ACCOUNTS}&error=${code}` })
+    renderSettings({
+      path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.CONNECTED_ACCOUNTS}&error=${code}`,
+      ui: <ConnectedAccountsCard />,
+    })
 
     expect(screen.getByRole("alert")).toHaveTextContent(message)
   })
@@ -141,7 +144,10 @@ describe("connecting a provider", () => {
   it.each([ROUTES.APP.SETTINGS.INDEX, ROUTES.ADMIN.SETTINGS])(
     "returns to the connected accounts section of %s, after success or failure",
     async (page) => {
-      const { user } = renderSettings(<ConnectedAccountsCard />, { path: `${page}?tab=${SETTINGS_TAB.PROFILE}&error=${LINK_ERROR_CODE}` })
+      const { user } = renderSettings({
+        path: `${page}?tab=${SETTINGS_TAB.PROFILE}&error=${LINK_ERROR_CODE}`,
+        ui: <ConnectedAccountsCard />,
+      })
       await user.click(within(rowOf(GOOGLE.name)).getByRole("button", { name: connectLabel(GOOGLE.name) }))
 
       const callbackURL = `${page}?tab=${SETTINGS_TAB.CONNECTED_ACCOUNTS}`
@@ -156,7 +162,7 @@ describe("connecting a provider", () => {
   it("marks only the provider being connected as pending", async () => {
     const pending = Promise.withResolvers<Linked>()
     linkSocialMock.mockReturnValueOnce(pending.promise)
-    const { user } = renderSettings(<ConnectedAccountsCard />)
+    const { user } = renderSettings({ ui: <ConnectedAccountsCard /> })
     const github = within(rowOf(GITHUB.name)).getByRole("button", { name: connectLabel(GITHUB.name) })
     await user.click(github)
 
@@ -182,7 +188,7 @@ describe("connecting a provider", () => {
         error: { code: LINK_ERROR_CODE, message: LINK_ERROR_CODE, status: HTTP_STATUS.BAD_REQUEST, statusText: "Bad Request" },
       }
     })
-    const { user } = renderSettings(<ConnectedAccountsCard />)
+    const { user } = renderSettings({ ui: <ConnectedAccountsCard /> })
     await user.click(within(rowOf(GITHUB.name)).getByRole("button", { name: connectLabel(GITHUB.name) }))
 
     await waitFor(() => {
@@ -193,7 +199,7 @@ describe("connecting a provider", () => {
 
 describe("disconnecting a provider", () => {
   it("asks before disconnecting and keeps the provider when the question is cancelled", async () => {
-    const { user } = renderSettings(<ConnectedAccountsCard />, { accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT] })
+    const { user } = renderSettings({ accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT], ui: <ConnectedAccountsCard /> })
     await user.click(screen.getByRole("button", { name: disconnectLabel(GITHUB.name) }))
     await user.click(dialogButton(labels.disconnectDialog.cancel))
 
@@ -204,7 +210,7 @@ describe("disconnecting a provider", () => {
   })
 
   it("disconnects the provider, says so and refreshes the accounts", async () => {
-    const { invalidate, user } = renderSettings(<ConnectedAccountsCard />, { accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT] })
+    const { invalidate, user } = renderSettings({ accounts: [CREDENTIAL_ACCOUNT, GITHUB_ACCOUNT], ui: <ConnectedAccountsCard /> })
     await user.click(screen.getByRole("button", { name: disconnectLabel(GITHUB.name) }))
     expect(screen.getByRole("alertdialog")).toHaveTextContent(labels.disconnectDialog.description.replace("{provider}", GITHUB.name))
     await user.click(dialogButton(labels.disconnectDialog.confirm))
@@ -219,7 +225,7 @@ describe("disconnecting a provider", () => {
   it("marks only the provider being disconnected as pending", async () => {
     const pending = Promise.withResolvers<Unlinked>()
     unlinkMock.mockReturnValueOnce(pending.promise)
-    const { user } = renderSettings(<ConnectedAccountsCard />, { accounts: [GITHUB_ACCOUNT, GOOGLE_ACCOUNT] })
+    const { user } = renderSettings({ accounts: [GITHUB_ACCOUNT, GOOGLE_ACCOUNT], ui: <ConnectedAccountsCard /> })
     const github = screen.getByRole("button", { name: disconnectLabel(GITHUB.name) })
     await user.click(github)
     await user.click(dialogButton(labels.disconnectDialog.confirm))
@@ -236,7 +242,7 @@ describe("disconnecting a provider", () => {
 
   it("reports a failed disconnection without refreshing the accounts", async () => {
     unlinkMock.mockRejectedValueOnce(new Error("Network unavailable"))
-    const { invalidate, user } = renderSettings(<ConnectedAccountsCard />, { accounts: [GITHUB_ACCOUNT, GOOGLE_ACCOUNT] })
+    const { invalidate, user } = renderSettings({ accounts: [GITHUB_ACCOUNT, GOOGLE_ACCOUNT], ui: <ConnectedAccountsCard /> })
     await user.click(screen.getByRole("button", { name: disconnectLabel(GOOGLE.name) }))
     await user.click(dialogButton(labels.disconnectDialog.confirm))
 

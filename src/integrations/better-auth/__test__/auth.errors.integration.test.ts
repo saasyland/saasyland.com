@@ -32,11 +32,11 @@ const readClientError = async (response: Response): Promise<Record<string, unkno
 
 const signInWithUnknownAccount = (ip: string): Promise<Response> =>
   auth.handler(
-    postJson(
-      `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`,
-      { email: createTestAccount().email, password: "WrongPassword1!" },
-      { ip },
-    ),
+    postJson({
+      body: { email: createTestAccount().email, password: "WrongPassword1!" },
+      browser: { ip },
+      pathname: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`,
+    }),
   )
 
 const LAST = -1
@@ -75,9 +75,9 @@ describe("Better Auth responses mapped to user-facing errors", () => {
     const state = new URL(started.response.url ?? "").searchParams.get("state")
     const query = new URLSearchParams({ error: "access_denied", error_description: "Call +1 555 0100 to unlock", state: state ?? "" })
 
-    const headers = browserHeaders({ cookie: sessionCookie(started.headers) })
+    const headers = browserHeaders({ cookie: sessionCookie({ response: started.headers }) })
 
-    const response = await auth.handler(browserRequest(`${PROVIDER_CALLBACK}?${query}`, { headers }))
+    const response = await auth.handler(browserRequest({ init: { headers }, pathname: `${PROVIDER_CALLBACK}?${query}` }))
 
     expect(response.status).toBe(HTTP_STATUS.FOUND)
     const { error, pathname } = redirectError(response)
@@ -86,7 +86,7 @@ describe("Better Auth responses mapped to user-facing errors", () => {
   })
 
   it("maps a callback that lost its OAuth state to the social sign-in failure", async () => {
-    const response = await auth.handler(browserRequest(`${PROVIDER_CALLBACK}?code=provider-code`))
+    const response = await auth.handler(browserRequest({ pathname: `${PROVIDER_CALLBACK}?code=provider-code` }))
 
     expect(response.status).toBe(HTTP_STATUS.FOUND)
     const { error } = redirectError(response)

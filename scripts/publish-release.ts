@@ -10,7 +10,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { readChangelog, releaseNotes } from "~/src/lib/changelog"
 
 const RELEASE_NOTES: readonly ((tag: string) => Promise<string>)[] = [
-  async (tag) => releaseNotes(await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE, upcomingRelease: tag }), tag),
+  async (tag) =>
+    releaseNotes({ changelog: await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE, upcomingRelease: tag }), tag }),
 ]
 
 const NOTES_SEPARATOR = "\n\n"

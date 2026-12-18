@@ -15,7 +15,9 @@ describe("withWebStorage", () => {
     const area = { getItem: vi.fn(() => "stored") }
     vi.stubGlobal(WEB_STORAGE.SESSION, area)
 
-    expect(withWebStorage(WEB_STORAGE.SESSION, (storage) => storage.getItem(KEY), "unavailable")).toBe("stored")
+    expect(withWebStorage({ read: (storage) => storage.getItem(KEY), storage: WEB_STORAGE.SESSION, unavailable: "unavailable" })).toBe(
+      "stored",
+    )
     expect(area.getItem).toHaveBeenCalledWith(KEY)
   })
 
@@ -27,15 +29,16 @@ describe("withWebStorage", () => {
     })
 
     expect(
-      withWebStorage(
-        WEB_STORAGE.LOCAL,
-        (storage) => {
+      withWebStorage({
+        read: (storage) => {
           storage.setItem(KEY, "value")
 
           return true
         },
-        false,
-      ),
+
+        storage: WEB_STORAGE.LOCAL,
+        unavailable: false,
+      }),
     ).toBe(false)
   })
 })

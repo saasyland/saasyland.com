@@ -94,7 +94,7 @@ const renderPreview = async (role: Role = ROLE_CODES.ADMIN) => {
   return router
 }
 
-const post = (data: unknown, origin = globalThis.location.origin): void => {
+const post = ({ data, origin = globalThis.location.origin }: { readonly data: unknown; readonly origin?: string }): void => {
   act(() => {
     globalThis.dispatchEvent(new MessageEvent("message", { data, origin }))
   })
@@ -155,9 +155,9 @@ describe("the landing preview", () => {
   it("ignores a draft from another origin and a message that is no draft", async () => {
     await renderPreview()
 
-    post(draftMessage, "https://example.com")
-    post({ draft: { sections: "hero" }, type: LANDING_PREVIEW_MESSAGE.DRAFT })
-    post({ type: LANDING_PREVIEW_MESSAGE.READY })
+    post({ data: draftMessage, origin: "https://example.com" })
+    post({ data: { draft: { sections: "hero" }, type: LANDING_PREVIEW_MESSAGE.DRAFT } })
+    post({ data: { type: LANDING_PREVIEW_MESSAGE.READY } })
 
     expect(heroTitle()).not.toHaveTextContent(DRAFT_TITLE)
     expect(gateDescription()).toBeVisible()
@@ -166,7 +166,7 @@ describe("the landing preview", () => {
   it("renders a draft from the site itself: its sections in its order, without a kind the registry lacks, and its copy", async () => {
     await renderPreview()
 
-    post(draftMessage)
+    post({ data: draftMessage })
 
     expect(within(screen.getByRole("main")).getAllByRole("heading", { level: 2 })).toHaveLength(1)
     expect(heroTitle()).toHaveTextContent(DRAFT_TITLE)

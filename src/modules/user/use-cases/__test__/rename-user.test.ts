@@ -44,7 +44,9 @@ describe("rename-user", () => {
     const updatedUser = createAuthUserMutationResult({ userId: TARGET_USER_ID }).user
     adminUpdateUserMock.mockResolvedValue(updatedUser)
 
-    await expect(executeMutation(renameUserMutation, { name: "Updated Name", userId: TARGET_USER_ID })).resolves.toMatchObject(updatedUser)
+    await expect(
+      executeMutation({ options: renameUserMutation, variables: { name: "Updated Name", userId: TARGET_USER_ID } }),
+    ).resolves.toMatchObject(updatedUser)
 
     expect(adminUpdateUserMock).toHaveBeenCalledExactlyOnceWith({
       body: { data: { name: "Updated Name" }, userId: TARGET_USER_ID },
@@ -56,7 +58,9 @@ describe("rename-user", () => {
     expect.hasAssertions()
     mockAdminSession()
 
-    await expect(executeMutation(renameUserMutation, { name: "", userId: TARGET_USER_ID })).rejects.toThrow(ERROR_CODES.VALIDATION)
+    await expect(executeMutation({ options: renameUserMutation, variables: { name: "", userId: TARGET_USER_ID } })).rejects.toThrow(
+      ERROR_CODES.VALIDATION,
+    )
 
     expect(adminUpdateUserMock).not.toHaveBeenCalled()
   })
@@ -69,9 +73,9 @@ describe("rename-user", () => {
     vi.spyOn(authServer.auth.api, "adminUpdateUser").mockImplementation(adminUpdateUserMock)
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_USER_ID }))
 
-    await expect(executeMutation(renameUserMutation, { name: "Updated Name", userId: TARGET_USER_ID })).rejects.toThrow(
-      ERROR_CODES.FORBIDDEN,
-    )
+    await expect(
+      executeMutation({ options: renameUserMutation, variables: { name: "Updated Name", userId: TARGET_USER_ID } }),
+    ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
 
     expect(adminUpdateUserMock).not.toHaveBeenCalled()
   })

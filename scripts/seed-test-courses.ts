@@ -6,7 +6,7 @@ import { seedLocalCovers, seedLocalCurriculum } from "~/src/platform/seed-local-
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
-const platform = await localPlatform(ENVIRONMENT.TEST)
+const platform = await localPlatform({ mode: ENVIRONMENT.TEST })
 
 plugin({
   name: "cloudflare-workers",

@@ -79,9 +79,17 @@ const recordFetches = async (page: Page): Promise<PageFetch[]> => {
   return fetches
 }
 
-const cachesOf = (fetches: readonly PageFetch[], file: RegExp): string[] => fetches.filter(({ url }) => file.test(url)).map(({ cache }) => cache)
+const cachesOf = ({ fetches, file }: { readonly fetches: readonly PageFetch[]; readonly file: RegExp }): string[] => fetches.filter(({ url }) => file.test(url)).map(({ cache }) => cache)
 
-const holdAsMissing = async (page: Page, file: RegExp, { forGood }: { forGood: boolean }): Promise<FileRequest[]> => {
+const holdAsMissing = async ({
+  file,
+  forGood,
+  page,
+}: {
+  readonly file: RegExp
+  readonly forGood: boolean
+  readonly page: Page
+}): Promise<FileRequest[]> => {
   const requests: FileRequest[] = []
   let held = true
   await page.route(file, async (route) => {
@@ -100,7 +108,7 @@ const holdAsMissing = async (page: Page, file: RegExp, { forGood }: { forGood: b
   return requests
 }
 
-const holdUntilReleased = async (page: Page, file: RegExp): Promise<{ readonly held: Route[]; readonly release: () => void }> => {
+const holdUntilReleased = async ({ file, page }: { readonly file: RegExp; readonly page: Page }): Promise<{ readonly held: Route[]; readonly release: () => void }> => {
   const held: Route[] = []
   let holding = true
   await page.route(file, async (route) => {
@@ -122,7 +130,7 @@ const holdUntilReleased = async (page: Page, file: RegExp): Promise<{ readonly h
 
 const recoveriesOf = (requests: readonly FileRequest[]): FileRequest[] => requests.filter(({ kind }) => kind === RECOVERY_REQUEST)
 
-const expectRecovered = (requests: readonly FileRequest[], kind: string): void => {
+const expectRecovered = ({ kind, requests }: { readonly kind: string; readonly requests: readonly FileRequest[] }): void => {
   expect(requests.at(0)).toMatchObject({ kind, served: false })
   expect(recoveriesOf(requests)).toStrictEqual([{ kind: RECOVERY_REQUEST, served: true }])
   expect(requests.at(-1)).toMatchObject({ kind, served: true })
@@ -134,7 +142,7 @@ const openHome = async (page: Page): Promise<void> => {
   await page.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 }
 
-const expectWorkingPage = async (appPage: BasePage, page: Page): Promise<void> => {
+const expectWorkingPage = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
   await appPage.waitForAppReady()
   await appPage.waitForHydration(page.getByRole("banner"))
 }
@@ -184,33 +192,33 @@ test.describe("a browser that holds a file of the page as missing, as one that a
   test("fetches the entry script again past its cache, loads the page once more and runs it", async ({ appPage, page }) => {
     const documents = recordDocuments(page)
     const fetches = await recordFetches(page)
-    const entryRequests = await holdAsMissing(page, ENTRY_CODE, { forGood: false })
+    const entryRequests = await holdAsMissing({ file: ENTRY_CODE, forGood: false, page })
 
     await openHome(page)
 
     await expect.poll(() => documents.length, { timeout: RECOVERY_TIMEOUT_MS }).toBe(2)
-    await expectWorkingPage(appPage, page)
-    expectRecovered(entryRequests, "script")
-    expect(cachesOf(fetches, ENTRY_CODE)).toStrictEqual([PAST_THE_CACHE])
+    await expectWorkingPage({ appPage, page })
+    expectRecovered({ requests: entryRequests, kind: "script" })
+    expect(cachesOf({ fetches, file: ENTRY_CODE })).toStrictEqual([PAST_THE_CACHE])
     expect(documents).toHaveLength(2)
   })
 
   test("fetches the page's stylesheet again past its cache, loads the page once more and styles it", async ({ appPage, page }) => {
     const documents = recordDocuments(page)
     const fetches = await recordFetches(page)
-    const styleRequests = await holdAsMissing(page, PAGE_STYLES, { forGood: false })
+    const styleRequests = await holdAsMissing({ file: PAGE_STYLES, forGood: false, page })
 
     await openHome(page)
 
     await expect.poll(() => documents.length, { timeout: RECOVERY_TIMEOUT_MS }).toBe(2)
-    await expectWorkingPage(appPage, page)
+    await expectWorkingPage({ appPage, page })
     const styled = await page
       .locator(PAGE_STYLESHEET)
       .evaluateAll((links) => links.map((link) => link instanceof HTMLLinkElement && (link.sheet?.cssRules.length ?? 0) > 0))
     expect(styled).toContain(true)
     expect(styled).not.toContain(false)
-    expectRecovered(styleRequests, "stylesheet")
-    expect(cachesOf(fetches, PAGE_STYLES)).toStrictEqual([PAST_THE_CACHE])
+    expectRecovered({ requests: styleRequests, kind: "stylesheet" })
+    expect(cachesOf({ fetches, file: PAGE_STYLES })).toStrictEqual([PAST_THE_CACHE])
     expect(documents).toHaveLength(2)
   })
 
@@ -219,21 +227,21 @@ test.describe("a browser that holds a file of the page as missing, as one that a
     page,
   }) => {
     const documents = recordDocuments(page)
-    const styleRequests = await holdAsMissing(page, PAGE_STYLES, { forGood: false })
-    const entryRequests = await holdAsMissing(page, ENTRY_CODE, { forGood: false })
+    const styleRequests = await holdAsMissing({ file: PAGE_STYLES, forGood: false, page })
+    const entryRequests = await holdAsMissing({ file: ENTRY_CODE, forGood: false, page })
 
     await openHome(page)
 
     await expect.poll(() => entryRequests.at(-1), { timeout: RECOVERY_TIMEOUT_MS }).toMatchObject({ kind: "script", served: true })
-    await expectWorkingPage(appPage, page)
-    expectRecovered(styleRequests, "stylesheet")
-    expectRecovered(entryRequests, "script")
+    await expectWorkingPage({ appPage, page })
+    expectRecovered({ requests: styleRequests, kind: "stylesheet" })
+    expectRecovered({ requests: entryRequests, kind: "script" })
     expect(documents.length).toBeLessThanOrEqual(MOST_LOADS_FOR_TWO_FILES)
   })
 
   test("leaves the page as it is, without loading it again, when the entry script stays missing", async ({ page }) => {
     const documents = recordDocuments(page)
-    const entryRequests = await holdAsMissing(page, ENTRY_CODE, { forGood: true })
+    const entryRequests = await holdAsMissing({ file: ENTRY_CODE, forGood: true, page })
 
     await openHome(page)
 
@@ -247,7 +255,7 @@ test.describe("a visitor who leaves a page whose entry script is still loading",
   test("goes where they asked, and the page they left neither fetches the script again nor loads again", async ({ appPage, page }) => {
     const documents = recordDocuments(page)
     const fetches = await recordFetches(page)
-    const entry = await holdUntilReleased(page, ENTRY_CODE)
+    const entry = await holdUntilReleased({ page, file: ENTRY_CODE })
     await openHome(page)
     await expect.poll(() => entry.held.length).toBeGreaterThan(0)
     const [first, ...others] = entry.held
@@ -255,14 +263,18 @@ test.describe("a visitor who leaves a page whose entry script is still loading",
       throw new Error("The page asked for no entry script")
     }
 
-    await appPage.leaveWhileLoading(first, ROUTES.PRIVACY, async () => {
-      entry.release()
-      await Promise.all(others.map((route) => route.abort()))
+    await appPage.leaveWhileLoading({
+      destination: ROUTES.PRIVACY,
+      loading: first,
+      whileLeaving: async () => {
+        entry.release()
+        await Promise.all(others.map((route) => route.abort()))
+      },
     })
 
     await expect(page).toHaveURL(ROUTES.PRIVACY)
-    await expectWorkingPage(appPage, page)
-    expect(cachesOf(fetches, ENTRY_CODE)).toStrictEqual([])
+    await expectWorkingPage({ appPage, page })
+    expect(cachesOf({ fetches, file: ENTRY_CODE })).toStrictEqual([])
     expect(documents.map((request) => new URL(request.url()).pathname)).toStrictEqual([ROUTES.HOME, ROUTES.PRIVACY])
   })
 })

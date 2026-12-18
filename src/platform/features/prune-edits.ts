@@ -29,48 +29,46 @@ const TYPE_KIND = "type"
 const SPECIFIERS = "specifiers"
 const ARRAY_PATTERN = "ArrayPattern"
 
-export const isRemoved = (scope: EditScope, node: ESTree.Node): boolean => scope.targets.has(node) || isEmptied(scope, node)
+export const isRemoved = ({ node, scope }: { readonly node: ESTree.Node; readonly scope: EditScope }): boolean =>
+  scope.targets.has(node) || isEmptied({ node, scope })
 
-const allRemoved = (scope: EditScope, nodes: readonly ESTree.Node[]): boolean =>
-  nodes.length > 0 && nodes.every((node) => isRemoved(scope, node))
+const allRemoved = ({ nodes, scope }: { readonly nodes: readonly ESTree.Node[]; readonly scope: EditScope }): boolean =>
+  nodes.length > 0 && nodes.every((node) => isRemoved({ node, scope }))
 
-const isEmptiedPattern = (scope: EditScope, node: ESTree.Node): boolean => {
+const isEmptiedPattern = ({ node, scope }: { readonly node: ESTree.Node; readonly scope: EditScope }): boolean => {
   if (node.type === "ObjectPattern") {
-    return allRemoved(scope, node.properties)
+    return allRemoved({ nodes: node.properties, scope })
   }
 
   if (node.type !== "ArrayPattern") {
     return false
   }
 
-  return allRemoved(
-    scope,
-    node.elements.filter((element) => element !== null),
-  )
+  return allRemoved({ nodes: node.elements.filter((element) => element !== null), scope })
 }
 
-const isEmptied = (scope: EditScope, node: ESTree.Node): boolean => {
+const isEmptied = ({ node, scope }: { readonly node: ESTree.Node; readonly scope: EditScope }): boolean => {
   if (node.type === "ImportDeclaration") {
-    return allRemoved(scope, node.specifiers)
+    return allRemoved({ nodes: node.specifiers, scope })
   }
 
   if (node.type === "ExportNamedDeclaration") {
-    return node.declaration === null ? allRemoved(scope, node.specifiers) : isRemoved(scope, node.declaration)
+    return node.declaration === null ? allRemoved({ nodes: node.specifiers, scope }) : isRemoved({ node: node.declaration, scope })
   }
 
   if (node.type === "ExportDefaultDeclaration") {
-    return isRemoved(scope, node.declaration)
+    return isRemoved({ node: node.declaration, scope })
   }
 
   if (node.type === "VariableDeclaration") {
-    return allRemoved(scope, node.declarations)
+    return allRemoved({ nodes: node.declarations, scope })
   }
 
   if (node.type === "VariableDeclarator") {
-    return isEmptiedPattern(scope, node.id)
+    return isEmptiedPattern({ node: node.id, scope })
   }
 
-  return isEmptiedPattern(scope, node.type === "Property" ? node.value : node)
+  return isEmptiedPattern({ node: node.type === "Property" ? node.value : node, scope })
 }
 
 const childGroups = (node: ESTree.Node): ESTree.Node[][] =>
@@ -81,17 +79,39 @@ const childGroups = (node: ESTree.Node): ESTree.Node[][] =>
     return key === SPECIFIERS || nodes.length === 0 ? [] : [nodes]
   })
 
-const lineBreaks = (scope: EditScope, start: number, end: number): number => scope.source.slice(start, end).split(LINE_BREAK).length
+const lineBreaks = ({ end, scope, start }: { readonly end: number; readonly scope: EditScope; readonly start: number }): number =>
+  scope.source.slice(start, end).split(LINE_BREAK).length
 
-const keepsGapAfter = (scope: EditScope, item: ESTree.Node, [previous, next]: readonly [ESTree.Node, ESTree.Node]): boolean =>
-  lineBreaks(scope, item.end, next.start) > lineBreaks(scope, previous.end, item.start)
+const keepsGapAfter = ({
+  item,
+  options: [previous, next],
+  scope,
+}: {
+  readonly item: ESTree.Node
+  readonly options: readonly [ESTree.Node, ESTree.Node]
+  readonly scope: EditScope
+}): boolean => lineBreaks({ end: next.start, scope, start: item.end }) > lineBreaks({ end: item.start, scope, start: previous.end })
 
-const removal = (scope: EditScope, item: ESTree.Node, { holes, keptAfter, keptBefore, keptPrevious, next, previous }: Neighbours): Edit => {
+const removal = ({
+  item,
+  neighbours: { holes, keptAfter, keptBefore, keptPrevious, next, previous },
+  scope,
+}: {
+  readonly item: ESTree.Node
+  readonly neighbours: Neighbours
+  readonly scope: EditScope
+}): Edit => {
   if (keptAfter && next !== undefined && holes) {
     return { end: item.end, start: item.start, text: "" }
   }
 
-  if (keptAfter && next !== undefined && keptPrevious && previous !== undefined && keepsGapAfter(scope, item, [previous, next])) {
+  if (
+    keptAfter &&
+    next !== undefined &&
+    keptPrevious &&
+    previous !== undefined &&
+    keepsGapAfter({ item, options: [previous, next], scope })
+  ) {
     return { end: item.end, start: previous.end, text: "" }
   }
 
@@ -106,7 +126,7 @@ const removal = (scope: EditScope, item: ESTree.Node, { holes, keptAfter, keptBe
 
 const kindPrefix = (kind: string | undefined): string => (kind === TYPE_KIND ? `${TYPE_KIND} ` : "")
 
-const importText = (scope: EditScope, node: ESTree.ImportDeclaration): string => {
+const importText = ({ node, scope }: { readonly node: ESTree.ImportDeclaration; readonly scope: EditScope }): string => {
   const kept = node.specifiers.filter((specifier) => !scope.targets.has(specifier))
   const named = kept.flatMap((specifier) =>
     specifier.type === "ImportSpecifier" ? [scope.source.slice(specifier.start, specifier.end)] : [],
@@ -120,48 +140,67 @@ const importText = (scope: EditScope, node: ESTree.ImportDeclaration): string =>
   return `import ${kindPrefix(node.importKind)}${clauses.join(", ")} from `
 }
 
-const exportText = (scope: EditScope, node: ESTree.ExportNamedDeclaration): string => {
+const exportText = ({ node, scope }: { readonly node: ESTree.ExportNamedDeclaration; readonly scope: EditScope }): string => {
   const kept = node.specifiers.filter((specifier) => !scope.targets.has(specifier)).map(({ end, start }) => scope.source.slice(start, end))
 
   return `export ${kindPrefix(node.exportKind)}{ ${kept.join(", ")} }${node.source === null ? "" : " from "}`
 }
 
-const specifierEdits = (scope: EditScope, node: ESTree.Node): Edit[] => {
+const specifierEdits = ({ node, scope }: { readonly node: ESTree.Node; readonly scope: EditScope }): Edit[] => {
   if (node.type === "ImportDeclaration" && node.specifiers.some((specifier) => scope.targets.has(specifier))) {
-    return [{ end: node.source.start, start: node.start, text: importText(scope, node) }]
+    return [{ end: node.source.start, start: node.start, text: importText({ node, scope }) }]
   }
 
   if (node.type === "ExportNamedDeclaration" && node.specifiers.some((specifier) => scope.targets.has(specifier))) {
-    return [{ end: node.source?.start ?? node.end, start: node.start, text: exportText(scope, node) }]
+    return [{ end: node.source?.start ?? node.end, start: node.start, text: exportText({ node, scope }) }]
   }
 
   return []
 }
 
-const itemEdits = (scope: EditScope, item: ESTree.Node, neighbours: Neighbours): Edit[] =>
-  isRemoved(scope, item) ? [removal(scope, item, neighbours)] : editsOf(scope, item)
+const itemEdits = ({
+  item,
+  neighbours,
+  scope,
+}: {
+  readonly item: ESTree.Node
+  readonly neighbours: Neighbours
+  readonly scope: EditScope
+}): Edit[] => (isRemoved({ node: item, scope }) ? [removal({ item, neighbours, scope })] : editsOf({ node: item, scope }))
 
-const listEdits = (scope: EditScope, items: readonly ESTree.Node[], holes: boolean): Edit[] => {
-  const removed = items.map((item) => isRemoved(scope, item))
+const listEdits = ({
+  holes,
+  items,
+  scope,
+}: {
+  readonly holes: boolean
+  readonly items: readonly ESTree.Node[]
+  readonly scope: EditScope
+}): Edit[] => {
+  const removed = items.map((item) => isRemoved({ node: item, scope }))
 
   return items.flatMap((item, index) =>
-    itemEdits(scope, item, {
-      holes,
-      keptAfter: removed.slice(index + 1).includes(false),
-      keptBefore: removed.slice(0, index).includes(false),
-      keptPrevious: removed[index - 1] === false,
-      next: items[index + 1],
-      previous: items[index - 1],
+    itemEdits({
+      item,
+      neighbours: {
+        holes,
+        keptAfter: removed.slice(index + 1).includes(false),
+        keptBefore: removed.slice(0, index).includes(false),
+        keptPrevious: removed[index - 1] === false,
+        next: items[index + 1],
+        previous: items[index - 1],
+      },
+      scope,
     }),
   )
 }
 
-export const editsOf = (scope: EditScope, node: ESTree.Node): Edit[] => [
-  ...specifierEdits(scope, node),
-  ...childGroups(node).flatMap((items) => listEdits(scope, items, node.type === ARRAY_PATTERN)),
+export const editsOf = ({ node, scope }: { readonly node: ESTree.Node; readonly scope: EditScope }): Edit[] => [
+  ...specifierEdits({ node, scope }),
+  ...childGroups(node).flatMap((items) => listEdits({ holes: node.type === ARRAY_PATTERN, items, scope })),
 ]
 
-export const applyEdits = (source: string, edits: readonly Edit[]): string => {
+export const applyEdits = ({ edits, source }: { readonly edits: readonly Edit[]; readonly source: string }): string => {
   let text = source
 
   for (const edit of edits.toSorted((left, right) => right.start - left.start)) {

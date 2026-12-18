@@ -12,7 +12,7 @@ import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const signUpWithPassword = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("sign-up", RATE_LIMITS.SENSITIVE)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "sign-up" })])
   .validator((input: Account["signUpWithPassword"]) => accountZodSchemas.signUpWithPassword.parse(input))
   .handler(async ({ context, data }) => {
     const request = new Request(getRequest().url, {

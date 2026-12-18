@@ -52,8 +52,10 @@ it("runs each command with npx from the release channel of the CLI", () => {
 })
 
 it("opens on the answers init --yes resolves, and re-resolves only the answers a changed answer rules out", () => {
-  expect(resolveCliAnswers({}, CLI_TEMPLATE_SUPPORT.choices)).toStrictEqual(INIT_YES_ANSWERS)
-  expect(resolveCliAnswers({ ...INIT_YES_ANSWERS, deployment: DEPLOYMENT.VERCEL }, CLI_TEMPLATE_SUPPORT.choices)).toStrictEqual({
+  expect(resolveCliAnswers({ selection: {}, supported: CLI_TEMPLATE_SUPPORT.choices })).toStrictEqual(INIT_YES_ANSWERS)
+  expect(
+    resolveCliAnswers({ selection: { ...INIT_YES_ANSWERS, deployment: DEPLOYMENT.VERCEL }, supported: CLI_TEMPLATE_SUPPORT.choices }),
+  ).toStrictEqual({
     ...INIT_YES_ANSWERS,
     database: DATABASE.POSTGRES,
     deployment: DEPLOYMENT.VERCEL,

@@ -27,16 +27,22 @@ const titled = (text = ""): SQL[] => {
     return []
   }
 
-  return [sql`(${anyTranslationContains(course.title, text)} or ${containsText(course.slug, text)})`]
+  return [sql`(${anyTranslationContains({ column: course.title, text })} or ${containsText({ column: course.slug, text })})`]
 }
 
-const matching = (search: string, { course: title, kind, status, updatedAt }: Course["courseFilters"]): SQL | undefined =>
+const matching = ({
+  filters: { course: title, kind, status, updatedAt },
+  search,
+}: {
+  readonly filters: Course["courseFilters"]
+  readonly search: string
+}): SQL | undefined =>
   and(
     ...titled(search),
     ...titled(title),
-    ...oneOf(course.kind, kind),
-    ...oneOf(course.status, status),
-    ...withinDates(course.updatedAt, updatedAt),
+    ...oneOf({ column: course.kind, values: kind }),
+    ...oneOf({ column: course.status, values: status }),
+    ...withinDates({ expression: course.updatedAt, range: updatedAt }),
   )
 
 export const getCourses = createServerFn({ method: "GET" })
@@ -50,8 +56,8 @@ export const getCourses = createServerFn({ method: "GET" })
       status: course.status,
       updatedAt: course.updatedAt,
     }
-    const where = matching(data.search, data.filters)
-    const having = and(...withinNumbers(lessons, data.filters.lessons))
+    const where = matching({ filters: data.filters, search: data.search })
+    const having = and(...withinNumbers({ expression: lessons, range: data.filters.lessons }))
     const listed = db
       .select({ id: course.id })
       .from(course)

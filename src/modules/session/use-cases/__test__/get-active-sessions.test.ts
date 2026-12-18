@@ -16,7 +16,13 @@ const OTHER_USER_ID = "01900000-0000-7000-8000-000000000002"
 const DAY_MS = 86_400_000
 const NOW = Date.now()
 
-const createSessionRow = (id: string, overrides: Partial<typeof session.$inferInsert> = {}): typeof session.$inferInsert => ({
+const createSessionRow = ({
+  id,
+  overrides = {},
+}: {
+  readonly id: string
+  readonly overrides?: Partial<typeof session.$inferInsert>
+}): typeof session.$inferInsert => ({
   createdAt: new Date(NOW - DAY_MS),
   expiresAt: new Date(NOW + DAY_MS),
   id,
@@ -37,20 +43,23 @@ afterEach(() => vi.restoreAllMocks())
 
 describe("get-active-sessions", () => {
   it("lists the caller's live sessions newest first, including sign-ins older than a day, without tokens", async () => {
-    const signedInLongAgo = createSessionRow("long-ago", {
-      country: "PL",
-      createdAt: new Date(NOW - 3 * DAY_MS),
-      ipAddress: "192.0.2.1",
-      userAgent: "Firefox",
+    const signedInLongAgo = createSessionRow({
+      id: "long-ago",
+      overrides: {
+        country: "PL",
+        createdAt: new Date(NOW - 3 * DAY_MS),
+        ipAddress: "192.0.2.1",
+        userAgent: "Firefox",
+      },
     })
     await db
       .insert(session)
       .values([
         signedInLongAgo,
-        createSessionRow("recent", { createdAt: new Date(NOW - 60_000) }),
-        createSessionRow("expired", { expiresAt: new Date(NOW - 1000) }),
-        createSessionRow("impersonated", { impersonatedBy: OTHER_USER_ID }),
-        createSessionRow("someone-else", { userId: OTHER_USER_ID }),
+        createSessionRow({ id: "recent", overrides: { createdAt: new Date(NOW - 60_000) } }),
+        createSessionRow({ id: "expired", overrides: { expiresAt: new Date(NOW - 1000) } }),
+        createSessionRow({ id: "impersonated", overrides: { impersonatedBy: OTHER_USER_ID } }),
+        createSessionRow({ id: "someone-else", overrides: { userId: OTHER_USER_ID } }),
       ])
     vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ userId: USER_ID }))
 

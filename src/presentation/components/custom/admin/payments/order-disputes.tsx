@@ -44,7 +44,7 @@ const DisputesUnavailable = (): JSX.Element => {
 const OrderDispute = ({ dispute }: { readonly dispute: Order["dispute"] }): JSX.Element => {
   const t = useTranslations()
 
-  const optional = (value: string | null, shown: (given: string) => string): string => {
+  const optional = ({ shown, value }: { readonly shown: (given: string) => string; readonly value: string | null }): string => {
     if (value === null) {
       return t("pages.admin.orders.detail.none")
     }
@@ -54,9 +54,9 @@ const OrderDispute = ({ dispute }: { readonly dispute: Order["dispute"] }): JSX.
 
   const values: Record<DisputeDetail, ReactNode> = {
     amount: <MoneyAmount money={dispute.amount} />,
-    evidenceDueBy: optional(dispute.evidenceDueBy, (dueBy) => t("auth.dates.dateTime", { value: new Date(dueBy) })),
+    evidenceDueBy: optional({ shown: (dueBy) => t("auth.dates.dateTime", { value: new Date(dueBy) }), value: dispute.evidenceDueBy }),
     openedAt: t("auth.dates.dateTime", { value: dispute.openedAt }),
-    reason: optional(dispute.reason, (reason) => reason.replaceAll(REASON_WORD_SEPARATOR, " ")),
+    reason: optional({ shown: (reason) => reason.replaceAll(REASON_WORD_SEPARATOR, " "), value: dispute.reason }),
   }
 
   return (

@@ -19,7 +19,7 @@ export const unsubscribeByToken = createServerOnlyFn(async (token: string): Prom
 })
 
 export const unsubscribeFromNewsletter = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("unsubscribe-from-newsletter", RATE_LIMITS.TOKEN)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.TOKEN, kind: "unsubscribe-from-newsletter" })])
   .validator((input: NewsletterSubscriber["unsubscribeFromNewsletter"]) =>
     newsletterSubscriberZodSchemas.unsubscribeFromNewsletter.parse(input),
   )

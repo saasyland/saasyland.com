@@ -31,7 +31,7 @@ export const budgetProblems = (source: string): string[] => {
   ]
 }
 
-export const skillProblems = (source: string, skills: ReadonlySet<string>): string[] =>
+export const skillProblems = ({ skills, source }: { readonly skills: ReadonlySet<string>; readonly source: string }): string[] =>
   [...new Set(namedSkills(source))]
     .filter((name) => !skills.has(name))
     .map((name) => `${AGENTS_FILE} names the skill ${name}, which ${SKILLS_LOCK} does not lock`)
@@ -50,7 +50,7 @@ export const agentFileProblems = (root: string): string[] => {
   const source = readFileSync(join(root, AGENTS_FILE), "utf8")
   const skills = new Set(Object.keys(readSkillsLock(root)))
 
-  return [...budgetProblems(source), ...skillProblems(source, skills), ...claudeFileProblems(root)]
+  return [...budgetProblems(source), ...skillProblems({ skills, source }), ...claudeFileProblems(root)]
 }
 
 if (import.meta.main) {

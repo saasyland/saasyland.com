@@ -87,19 +87,26 @@ const FIRST_CUE: MediaTextCue = { endTime: 1, id: "first", startTime: 0, text: "
 const SECOND_CUE: MediaTextCue = { endTime: 62, id: "second", startTime: 61, text: "Open the modules folder." }
 const CUES = [FIRST_CUE, SECOND_CUE]
 
-const render = (
-  ui: ReactNode,
-  { locale = "en-US", playback = PLAYBACK }: { locale?: SupportedLocale; playback?: Video["playback"] } = {},
-) => {
+const render = ({
+  locale = "en-US",
+  playback = PLAYBACK,
+  ui,
+}: {
+  readonly locale?: SupportedLocale
+  readonly playback?: Video["playback"]
+  readonly ui: ReactNode
+}) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: LESSON_SLUG }).queryKey, playback)
 
-  return renderWithRouter(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
-      {ui}
-    </IntlProvider>,
-    { queryClient },
-  )
+  return renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+        {ui}
+      </IntlProvider>
+    ),
+  })
 }
 
 beforeEach(() => {
@@ -120,22 +127,26 @@ afterEach(() => {
 
 describe("LessonMedia", () => {
   it("gives the player the lesson's title and the poster of a lesson that plays", () => {
-    render(
-      <LessonMedia courseSlug={COURSE_SLUG} lesson={LESSON}>
-        <p>Lesson body</p>
-      </LessonMedia>,
-    )
+    render({
+      ui: (
+        <LessonMedia courseSlug={COURSE_SLUG} lesson={LESSON}>
+          <p>Lesson body</p>
+        </LessonMedia>
+      ),
+    })
 
     expect(screen.getByText("Lesson body")).toBeVisible()
     expect(playerProps.get("props")).toStrictEqual({ poster: PLAYBACK.poster, title: "Boundaries" })
   })
 
   it("asks for no stream when the lesson does not play", () => {
-    render(
-      <LessonMedia courseSlug="other" lesson={{ ...LESSON, locked: true }}>
-        <p>Locked body</p>
-      </LessonMedia>,
-    )
+    render({
+      ui: (
+        <LessonMedia courseSlug="other" lesson={{ ...LESSON, locked: true }}>
+          <p>Locked body</p>
+        </LessonMedia>
+      ),
+    })
 
     expect(playerProps.get("props")).toStrictEqual({ poster: undefined, title: "Boundaries" })
   })
@@ -144,7 +155,7 @@ describe("LessonMedia", () => {
 describe("KeyMoments", () => {
   it("seeks to a key moment, plays from there and adds the moments as chapters", async () => {
     const user = userEvent.setup({ delay: null })
-    render(<KeyMoments moments={MOMENTS} playable />)
+    render({ ui: <KeyMoments moments={MOMENTS} playable /> })
 
     await user.click(screen.getByRole("button", { name: "1:02:05 One table" }))
 
@@ -166,7 +177,7 @@ describe("KeyMoments", () => {
   it("seeks even before the player's frame has mounted", async () => {
     const user = userEvent.setup({ delay: null })
     container.clear()
-    render(<KeyMoments moments={MOMENTS} playable />)
+    render({ ui: <KeyMoments moments={MOMENTS} playable /> })
 
     await user.click(screen.getByRole("button", { name: "1:15 The modules folder" }))
 
@@ -174,7 +185,7 @@ describe("KeyMoments", () => {
   })
 
   it("lists the moments of a lesson that cannot play without seeking", () => {
-    render(<KeyMoments moments={MOMENTS} playable={false} />)
+    render({ ui: <KeyMoments moments={MOMENTS} playable={false} /> })
 
     expect(screen.getByText("The modules folder")).toBeVisible()
     expect(screen.queryByRole("button")).toBeNull()
@@ -182,7 +193,7 @@ describe("KeyMoments", () => {
   })
 
   it("says nothing about a lesson without key moments", () => {
-    const { container: root } = render(<KeyMoments moments={[]} playable />)
+    const { container: root } = render({ ui: <KeyMoments moments={[]} playable /> })
 
     expect(root).toBeEmptyDOMElement()
   })
@@ -193,7 +204,7 @@ describe("LessonTranscript", () => {
     const user = userEvent.setup({ delay: null })
     cues.set("all", CUES)
     cues.set("active", [SECOND_CUE])
-    render(<LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />, { locale: "pl-PL" })
+    render({ locale: "pl-PL", ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} /> })
 
     const transcript = screen.getByRole("list")
     expect(transcript).toHaveAttribute("lang", "pl-PL")
@@ -213,29 +224,31 @@ describe("LessonTranscript", () => {
 
   it("falls back to the English captions, then to the first ones", () => {
     cues.set("all", CUES)
-    render(<LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />, { locale: "de-DE" })
+    render({ locale: "de-DE", ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} /> })
 
     expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: "en-US" }))
     expect(screen.getAllByRole("button").every((button) => button.getAttribute("aria-current") === "false")).toBe(true)
 
     cleanup()
-    render(<LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />, {
+    render({
       locale: "de-DE",
       playback: { ...PLAYBACK, captions: PLAYBACK.captions.slice(1) },
+      ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />,
     })
 
     expect(createTrack).toHaveBeenLastCalledWith(expect.objectContaining({ language: "pl-PL" }))
   })
 
   it("holds the transcript's place while its lines load, and says nothing when the video has no captions", () => {
-    render(<LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />)
+    render({ ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} /> })
 
     expect(screen.getByRole("region", { name: messages.lesson.transcript })).toHaveAttribute("aria-busy", "true")
     expect(screen.queryByRole("list")).toBeNull()
 
     cleanup()
-    const { container: bare } = render(<LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />, {
+    const { container: bare } = render({
       playback: { ...PLAYBACK, captions: [] },
+      ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} />,
     })
 
     expect(bare).toBeEmptyDOMElement()

@@ -22,9 +22,9 @@ test("the admin refunds an order from its page in Polar, the audit log names the
   request,
 }) => {
   const { userId } = await signUpBuyer(baseURL)
-  const { orderId } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+  const { orderId } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
 
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   await page.goto(`${ROUTES.ADMIN.ORDERS}/${orderId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await page.getByRole("button", { exact: true, name: copy.open }).click()
@@ -43,7 +43,7 @@ test("the admin refunds an order from its page in Polar, the audit log names the
   await expect(refunded).toContainText(auditLogMessages.actions.refund)
   await expect(refunded).toContainText(`${auditLogMessages.table.targets.order}${orderId}`)
 
-  await deliverOrderRefunded(request, orderId)
+  await deliverOrderRefunded({ request, orderId })
 
   await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${userId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -60,10 +60,10 @@ test("a refund whose answer is lost on the way back is not made twice when the a
   request,
 }) => {
   const { userId } = await signUpBuyer(baseURL)
-  const { orderId } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+  const { orderId } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
   const refundPath = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(REFUND_FUNCTION)).id}`
 
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   await page.goto(`${ROUTES.ADMIN.ORDERS}/${orderId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await page.getByRole("button", { exact: true, name: copy.open }).click()

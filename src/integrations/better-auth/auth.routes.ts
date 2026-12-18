@@ -63,8 +63,13 @@ const revalidations = new WeakMap<QueryClient, RouteSession>()
 
 const ownerOf = (session: RouteSession | undefined): string | undefined => session?.user.id
 
-const isSameSession = (first: RouteSession | undefined, second: RouteSession | undefined): boolean =>
-  ownerOf(first) === ownerOf(second) && first?.user.role === second?.user.role
+const isSameSession = ({
+  first,
+  second,
+}: {
+  readonly first: RouteSession | undefined
+  readonly second: RouteSession | undefined
+}): boolean => ownerOf(first) === ownerOf(second) && first?.user.role === second?.user.role
 
 export const recordUserDataOwner = ({ queryClient }: Pick<SessionCacheEvent, "queryClient">): void => {
   if (!userDataOwners.has(queryClient) && queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.status === "success") {
@@ -72,7 +77,13 @@ export const recordUserDataOwner = ({ queryClient }: Pick<SessionCacheEvent, "qu
   }
 }
 
-const readRouteSession = async (queryClient: QueryClient, read: SessionRead): Promise<RouteSession> => {
+const readRouteSession = async ({
+  queryClient,
+  read,
+}: {
+  readonly queryClient: QueryClient
+  readonly read: SessionRead
+}): Promise<RouteSession> => {
   if (read === "fresh") {
     return queryClient.query({ ...getCurrentSessionQuery, staleTime: 0 })
   }
@@ -102,15 +113,26 @@ export const rerouteRevalidatedSession = ({ queryClient, router }: SessionCacheE
   }
 
   revalidations.delete(queryClient)
-  if (state.status === "success" && !isSameSession(admitted, queryClient.getQueryData(getCurrentSessionQuery.queryKey))) {
+  if (
+    state.status === "success" &&
+    !isSameSession({ first: admitted, second: queryClient.getQueryData(getCurrentSessionQuery.queryKey) })
+  ) {
     void queryClient
       .invalidateQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey, refetchType: "none" })
       .then(() => router.invalidate())
   }
 }
 
-const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, read: SessionRead): Promise<RouteSession> => {
-  const session = await readRouteSession(queryClient, read)
+const loadRouteSession = async ({
+  authRouteContext: {
+    context: { queryClient },
+  },
+  read,
+}: {
+  readonly authRouteContext: AuthRouteContext
+  readonly read: SessionRead
+}): Promise<RouteSession> => {
+  const session = await readRouteSession({ queryClient, read })
 
   const owner = ownerOf(session)
   if (userDataOwners.get(queryClient) !== owner) {
@@ -124,14 +146,19 @@ const loadRouteSession = async ({ context: { queryClient } }: AuthRouteContext, 
 
 const isAdmin = (role: string | null | undefined): boolean => hasPermission({ permission: { admin: ["access"] }, role })
 
-export const opensPage = (role: string | null | undefined, { permission }: PagePermission): boolean =>
-  permission === undefined || hasPermission({ permission, role })
+export const opensPage = ({
+  pagePermission: { permission },
+  role,
+}: {
+  readonly pagePermission: PagePermission
+  readonly role: string | null | undefined
+}): boolean => permission === undefined || hasPermission({ permission, role })
 
 const signInFirst = (search: AuthSearch & { readonly error?: typeof SESSION_EXPIRED_CODE }): never => {
   throw redirect({ replace: true, search, to: ROUTES.AUTH.SIGN_IN })
 }
 
-const goToRedirectOrWorkspace = (search: AuthSearch, role: string | null | undefined): never => {
+const goToRedirectOrWorkspace = ({ role, search }: { readonly role: string | null | undefined; readonly search: AuthSearch }): never => {
   if (search.redirect !== undefined) {
     throw redirect({ href: search.redirect, replace: true })
   }
@@ -139,15 +166,21 @@ const goToRedirectOrWorkspace = (search: AuthSearch, role: string | null | undef
   throw redirect({ replace: true, to: isAdmin(role) ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX })
 }
 
-const requireSession = async (
-  context: AuthRouteContext,
-  search: AuthSearch,
-  { admitted, read }: { admitted: boolean; read: SessionRead },
-) => {
+const requireSession = async ({
+  admitted,
+  context,
+  read,
+  search,
+}: {
+  readonly admitted: boolean
+  readonly context: AuthRouteContext
+  readonly read: SessionRead
+  readonly search: AuthSearch
+}) => {
   const hadSession =
     admitted || context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user !== undefined || hasSessionCookie()
 
-  const session = await loadRouteSession(context, read)
+  const session = await loadRouteSession({ authRouteContext: context, read })
   if (!session) {
     return signInFirst(hadSession ? { ...search, error: SESSION_EXPIRED_CODE } : search)
   }
@@ -156,25 +189,26 @@ const requireSession = async (
 }
 
 export const redirectIfSignedIn = async (context: AuthPageContext): Promise<void> => {
-  const session = await loadRouteSession(context, "current")
+  const session = await loadRouteSession({ authRouteContext: context, read: "current" })
   if (session) {
-    goToRedirectOrWorkspace(context.search, session.user.role)
+    goToRedirectOrWorkspace({ role: session.user.role, search: context.search })
   }
 }
 
 export const redirectIfVerified = async (context: AuthPageContext): Promise<void> => {
-  const session = await loadRouteSession(context, "current")
+  const session = await loadRouteSession({ authRouteContext: context, read: "current" })
   if (session?.user.emailVerified === true) {
-    goToRedirectOrWorkspace(context.search, session.user.role)
+    goToRedirectOrWorkspace({ role: session.user.role, search: context.search })
   }
 }
 
 export const requireSignedIn = async (context: ProtectedRouteContext) => ({
-  session: await requireSession(
+  session: await requireSession({
+    admitted: context.cause === "stay",
     context,
-    { redirect: context.location.publicHref },
-    { admitted: context.cause === "stay", read: context.preload === true ? "current" : "revalidate" },
-  ),
+    read: context.preload === true ? "current" : "revalidate",
+    search: { redirect: context.location.publicHref },
+  }),
 })
 
 export const requireAdmin = async (context: ProtectedRouteContext) => {
@@ -193,7 +227,7 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
 export const requireStaffTwoFactorSetup = async (context: StaffSetupContext) => {
   const result = await requireSignedIn(context)
   if (!lacksStaffTwoFactor(result.session.user)) {
-    goToRedirectOrWorkspace(context.search, result.session.user.role)
+    goToRedirectOrWorkspace({ role: result.session.user.role, search: context.search })
   }
 
   return result
@@ -208,9 +242,9 @@ export const requirePermission =
   }
 
 export const redirectAfterAuth = async (context: AuthPageContext): Promise<never> => {
-  const session = await requireSession(context, context.search, { admitted: false, read: "fresh" })
+  const session = await requireSession({ admitted: false, context, read: "fresh", search: context.search })
 
-  return goToRedirectOrWorkspace(context.search, session.user.role)
+  return goToRedirectOrWorkspace({ role: session.user.role, search: context.search })
 }
 
 export const recheckRefusedSession = async ({ error, queryClient, router }: RefusalRecheck): Promise<void> => {
@@ -221,7 +255,7 @@ export const recheckRefusedSession = async ({ error, queryClient, router }: Refu
   const admitted = queryClient.getQueryData(getCurrentSessionQuery.queryKey)
 
   const current = await queryClient.query(recheckSessionQuery).catch(() => admitted)
-  if (!isSameSession(admitted, current)) {
+  if (!isSameSession({ first: admitted, second: current })) {
     await queryClient.invalidateQueries({ exact: true, queryKey: getCurrentSessionQuery.queryKey, refetchType: "none" })
     await router.invalidate()
   }

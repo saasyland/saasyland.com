@@ -17,7 +17,7 @@ const useOwnRateLimit = async (page: Page): Promise<void> => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
 }
 
-const signIn = async (authPage: AuthPage, email: string): Promise<void> => {
+const signIn = async ({ authPage, email }: { readonly authPage: AuthPage; readonly email: string }): Promise<void> => {
   await authPage.emailField().fill(email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
@@ -25,7 +25,7 @@ const signIn = async (authPage: AuthPage, email: string): Promise<void> => {
 
 const SERVER_FUNCTIONS = `**${SERVER_FUNCTION_PATH}**`
 
-const openWithServerFunctionsHeld = async (page: Page, link: Locator, lessonFunctionId: string): Promise<() => void> => {
+const openWithServerFunctionsHeld = async ({ lessonFunctionId, link, page }: { readonly lessonFunctionId: string; readonly link: Locator; readonly page: Page }): Promise<() => void> => {
   const preloaded = page.waitForResponse((response) => response.url().includes(lessonFunctionId))
   await link.hover()
   await preloaded
@@ -73,18 +73,18 @@ test.describe("courses", () => {
     await page.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
-    const releaseLesson = await openWithServerFunctionsHeld(
+    const releaseLesson = await openWithServerFunctionsHeld({
       page,
-      page.getByRole("main").getByRole("link", { name: new RegExp(preview.title["en-US"], "u") }),
-      lessonFunction.id,
-    )
+      link: page.getByRole("main").getByRole("link", { name: new RegExp(preview.title["en-US"], "u") }),
+      lessonFunctionId: lessonFunction.id,
+    })
     await expect(page.getByRole("heading", { level: 1, name: preview.title["en-US"] })).toBeVisible()
     await expect(page.locator("video")).toHaveCount(1)
     await expect(page.locator("[aria-busy=true], .aspect-video[data-slot=skeleton]")).toHaveCount(0)
     releaseLesson()
     await page.unrouteAll({ behavior: "wait" })
 
-    const releaseNext = await openWithServerFunctionsHeld(page, page.getByRole("link", { name: new RegExp(`^Next lesson`, "u") }), lessonFunction.id)
+    const releaseNext = await openWithServerFunctionsHeld({ page, link: page.getByRole("link", { name: new RegExp(`^Next lesson`, "u") }), lessonFunctionId: lessonFunction.id })
     await expect(page.getByRole("heading", { level: 1, name: account.title["en-US"] })).toBeVisible()
     await expect(page.getByRole("heading", { name: "Create a free account to watch" })).toBeVisible()
     releaseNext()
@@ -152,7 +152,7 @@ test.describe("courses", () => {
     await authPage.waitForAppReady()
 
     const playlist = signedPlaylist(page)
-    await signIn(authPage, customer.email)
+    await signIn({ authPage, email: customer.email })
     await expect(page).toHaveURL(lessonPath(account.slug))
     expect((await playlist).status()).toBe(200)
   })
@@ -160,7 +160,7 @@ test.describe("courses", () => {
   test("an administrator can watch every lesson", async ({ authPage, page }) => {
     await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
     await authPage.gotoSignIn()
-    await signIn(authPage, admin.email)
+    await signIn({ authPage, email: admin.email })
     await authPage.completeTwoFactor()
     await expect(page).toHaveURL("/admin")
 

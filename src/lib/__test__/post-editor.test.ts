@@ -41,11 +41,11 @@ import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const SLUG = "editor-notes"
 
-const post = (title: string, body = "The post's first paragraph.\n"): string =>
+const post = ({ body = "The post's first paragraph.\n", title }: { readonly body?: string; readonly title: string }): string =>
   `---\ntitle: "${title}"\nauthor: ${BLOG_AUTHOR.PIOTR_BOROWIECKI}\ndate: 2026-12-05\n---\n\n${body}`
 
 const allLocales = (title: string): Partial<Record<SupportedLocale, string>> =>
-  Object.fromEntries(I18N.SUPPORTED_LOCALES.map((locale) => [locale, post(`${title} (${locale})`)]))
+  Object.fromEntries(I18N.SUPPORTED_LOCALES.map((locale) => [locale, post({ title: `${title} (${locale})` })]))
 
 const filesOf = (sources: Partial<Record<SupportedLocale, string>>): Record<string, string> =>
   Object.fromEntries(
@@ -59,8 +59,8 @@ const signInAs = (role: string): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role }))
 }
 
-const save = (files: Partial<Record<SupportedLocale, string>>, head?: string) =>
-  executeMutation(savePostDraftMutation, { files, slug: SLUG, ...(head !== undefined && { head }) })
+const save = ({ files, head }: { readonly files: Partial<Record<SupportedLocale, string>>; readonly head?: string }) =>
+  executeMutation({ options: savePostDraftMutation, variables: { files, slug: SLUG, ...(head !== undefined && { head }) } })
 
 beforeEach(() => {
   installGitHubAppSecrets()
@@ -74,20 +74,20 @@ afterEach(() => {
 
 describe("isValidPostSource", () => {
   it("accepts a post whose frontmatter and MDX are valid", () => {
-    expect(isValidPostSource(post("Valid"))).toBe(true)
+    expect(isValidPostSource(post({ title: "Valid" }))).toBe(true)
   })
 
   it("refuses a post without a title, broken YAML or MDX that does not parse", () => {
-    expect(isValidPostSource(post("").replace('title: ""\n', ""))).toBe(false)
+    expect(isValidPostSource(post({ title: "" }).replace('title: ""\n', ""))).toBe(false)
     expect(isValidPostSource("---\ntitle: [unclosed\n---\n\nText\n")).toBe(false)
-    expect(isValidPostSource(post("Broken", "<Callout>\nnever closed\n"))).toBe(false)
+    expect(isValidPostSource(post({ body: "<Callout>\nnever closed\n", title: "Broken" }))).toBe(false)
   })
 
   it("refuses a post whose MDX runs code, imports a module or uses a component posts may not use", () => {
-    expect(isValidPostSource(post("Import", 'import { env } from "cloudflare:workers"\n'))).toBe(false)
-    expect(isValidPostSource(post("Expression", "Hello {globalThis.location.href}.\n"))).toBe(false)
-    expect(isValidPostSource(post("Attribute", '<Callout title={fetch("https://example.test")} />\n'))).toBe(false)
-    expect(isValidPostSource(post("Element", "<script>alert(1)</script>\n"))).toBe(false)
+    expect(isValidPostSource(post({ body: 'import { env } from "cloudflare:workers"\n', title: "Import" }))).toBe(false)
+    expect(isValidPostSource(post({ body: "Hello {globalThis.location.href}.\n", title: "Expression" }))).toBe(false)
+    expect(isValidPostSource(post({ body: '<Callout title={fetch("https://example.test")} />\n', title: "Attribute" }))).toBe(false)
+    expect(isValidPostSource(post({ body: "<script>alert(1)</script>\n", title: "Element" }))).toBe(false)
   })
 })
 
@@ -109,14 +109,14 @@ describe("getPostEditor", () => {
   })
 
   it("reads the published files from main and the draft from its branch", async () => {
-    seedGitHubFiles(filesOf({ "de-DE": post("Veröffentlicht"), "en-US": post("Published") }))
-    const head = seedGitHubFiles(filesOf({ "en-US": post("Draft") }), draftBranch(SLUG))
+    seedGitHubFiles({ files: filesOf({ "de-DE": post({ title: "Veröffentlicht" }), "en-US": post({ title: "Published" }) }) })
+    const head = seedGitHubFiles({ branch: draftBranch(SLUG), files: filesOf({ "en-US": post({ title: "Draft" }) }) })
 
     await expect(executeQuery(postEditorQuery({ slug: SLUG }))).resolves.toStrictEqual({
       configured: true,
-      files: { "de-DE": post("Veröffentlicht"), "en-US": post("Draft") },
+      files: { "de-DE": post({ title: "Veröffentlicht" }), "en-US": post({ title: "Draft" }) },
       head,
-      published: { "de-DE": post("Veröffentlicht"), "en-US": post("Published") },
+      published: { "de-DE": post({ title: "Veröffentlicht" }), "en-US": post({ title: "Published" }) },
       pullRequest: undefined,
     })
   })
@@ -131,8 +131,8 @@ describe("getPostEditor", () => {
     signInAs(ROLE_CODES.CUSTOMER)
 
     await expect(executeQuery(postEditorQuery({ slug: SLUG }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
-    await expect(save({ "en-US": post("Customer") })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
-    await expect(executeMutation(publishPostMutation, { head: "0".repeat(40), slug: SLUG })).rejects.toMatchObject({
+    await expect(save({ files: { "en-US": post({ title: "Customer" }) } })).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
+    await expect(executeMutation({ options: publishPostMutation, variables: { head: "0".repeat(40), slug: SLUG } })).rejects.toMatchObject({
       code: ERROR_CODES.FORBIDDEN,
     })
     await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
@@ -141,11 +141,11 @@ describe("getPostEditor", () => {
 
 describe("savePostDraft", () => {
   it("commits the changed files to a new branch for the post, starting from main", async () => {
-    const saved = await save({ "en-US": post("First draft") })
+    const saved = await save({ files: { "en-US": post({ title: "First draft" }) } })
 
     expect(saved).toStrictEqual({ head: gitHubBranches().get(draftBranch(SLUG)), outcome: POST_SAVE.SAVED })
     const draft = gitHubFilesAt(draftBranch(SLUG))
-    expect(draft?.get(postFilePath({ locale: "en-US", slug: SLUG }))).toBe(post("First draft"))
+    expect(draft?.get(postFilePath({ locale: "en-US", slug: SLUG }))).toBe(post({ title: "First draft" }))
     const head = gitHubBranches().get(draftBranch(SLUG)) ?? ""
     expect(gitHubCommit(head)).toMatchObject({
       message: `docs(blog): save the draft of ${SLUG}`,
@@ -154,23 +154,25 @@ describe("savePostDraft", () => {
   })
 
   it("adds a commit on top of the branch head it was given and refuses a head that moved since", async () => {
-    const first = await save({ "en-US": post("First draft") })
+    const first = await save({ files: { "en-US": post({ title: "First draft" }) } })
     const head = first.outcome === POST_SAVE.SAVED ? first.head : ""
 
-    const second = await save({ "de-DE": post("Erster Entwurf") }, head)
+    const second = await save({ files: { "de-DE": post({ title: "Erster Entwurf" }) }, head })
 
     expect(second.outcome).toBe(POST_SAVE.SAVED)
     expect(gitHubFilesAt(draftBranch(SLUG))?.size).toBe(2)
-    await expect(save({ "en-US": post("Stale") }, head)).resolves.toStrictEqual({ outcome: POST_SAVE.CONFLICT })
-    await expect(save({ "en-US": post("No head") })).resolves.toStrictEqual({ outcome: POST_SAVE.CONFLICT })
+    await expect(save({ files: { "en-US": post({ title: "Stale" }) }, head })).resolves.toStrictEqual({ outcome: POST_SAVE.CONFLICT })
+    await expect(save({ files: { "en-US": post({ title: "No head" }) } })).resolves.toStrictEqual({ outcome: POST_SAVE.CONFLICT })
   })
 
   it("names the languages whose file is not a valid post and commits nothing", async () => {
     await expect(
       save({
-        "de-DE": post("Code", "export const leak = 1\n"),
-        "en-US": post("Fine"),
-        "pl-PL": "---\ndate: 2026-12-05\n---\n\nBez tytułu\n",
+        files: {
+          "de-DE": post({ body: "export const leak = 1\n", title: "Code" }),
+          "en-US": post({ title: "Fine" }),
+          "pl-PL": "---\ndate: 2026-12-05\n---\n\nBez tytułu\n",
+        },
       }),
     ).resolves.toStrictEqual({
       locales: ["de-DE", "pl-PL"],
@@ -180,34 +182,34 @@ describe("savePostDraft", () => {
   })
 
   it("reports a conflict when GitHub refuses to move the branch, and fails on any other error", async () => {
-    const first = await save({ "en-US": post("First draft") })
+    const first = await save({ files: { "en-US": post({ title: "First draft" }) } })
     const head = first.outcome === POST_SAVE.SAVED ? first.head : ""
 
     failNextGitHubBranchMove(HTTP_STATUS.UNPROCESSABLE_CONTENT)
-    await expect(save({ "en-US": post("Raced") }, head)).resolves.toStrictEqual({ outcome: POST_SAVE.CONFLICT })
+    await expect(save({ files: { "en-US": post({ title: "Raced" }) }, head })).resolves.toStrictEqual({ outcome: POST_SAVE.CONFLICT })
     failNextGitHubBranchMove(HTTP_STATUS.SERVICE_UNAVAILABLE)
-    await expect(save({ "en-US": post("Outage") }, head)).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })
+    await expect(save({ files: { "en-US": post({ title: "Outage" }) }, head })).rejects.toMatchObject({ code: ERROR_CODES.INTERNAL_ERROR })
     expect(takeProviderRefusals()).toHaveLength(2)
   })
 
   it("saves nothing while the GitHub App is not configured", async () => {
     Reflect.set(env, "GITHUB_APP_PRIVATE_KEY", "-----BEGIN RSA PRIVATE KEY-----\nAAAA\n-----END RSA PRIVATE KEY-----")
 
-    await expect(save({ "en-US": post("Offline") })).resolves.toStrictEqual({ outcome: POST_SAVE.UNCONFIGURED })
+    await expect(save({ files: { "en-US": post({ title: "Offline" }) } })).resolves.toStrictEqual({ outcome: POST_SAVE.UNCONFIGURED })
   })
 })
 
 const draftHead = async (sources: Partial<Record<SupportedLocale, string>>): Promise<string> => {
-  const saved = await save(sources)
+  const saved = await save({ files: sources })
 
   return saved.outcome === POST_SAVE.SAVED ? saved.head : ""
 }
 
 describe("publishPost", () => {
   it("refuses to publish until every language has its file", async () => {
-    const head = await draftHead({ "en-US": post("Only English") })
+    const head = await draftHead({ "en-US": post({ title: "Only English" }) })
 
-    await expect(executeMutation(publishPostMutation, { head, slug: SLUG })).resolves.toStrictEqual({
+    await expect(executeMutation({ options: publishPostMutation, variables: { head, slug: SLUG } })).resolves.toStrictEqual({
       locales: I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE),
       outcome: POST_PUBLISH.INCOMPLETE,
     })
@@ -216,7 +218,7 @@ describe("publishPost", () => {
   it("opens a pull request for a new post and commits its changelog entry in every language", async () => {
     const head = await draftHead(allLocales("Editor notes"))
 
-    const published = await executeMutation(publishPostMutation, { head, slug: SLUG })
+    const published = await executeMutation({ options: publishPostMutation, variables: { head, slug: SLUG } })
 
     expect(published).toMatchObject({ outcome: POST_PUBLISH.PUBLISHED, pullRequest: { number: 1, url: `${APP_GITHUB_URL}/pull/1` } })
     expect(gitHubPullRequests()).toMatchObject([{ branch: draftBranch(SLUG), title: `docs(blog): publish ${SLUG}` }])
@@ -226,12 +228,12 @@ describe("publishPost", () => {
   })
 
   it("writes a changed entry for a post that main already has, escapes Markdown in titles, and publishes again without a second entry", async () => {
-    seedGitHubFiles(filesOf({ "en-US": post("Old title") }))
-    const head = await draftHead({ ...allLocales("Notes"), "en-US": post("Notes [draft] *two*") })
+    seedGitHubFiles({ files: filesOf({ "en-US": post({ title: "Old title" }) }) })
+    const head = await draftHead({ ...allLocales("Notes"), "en-US": post({ title: "Notes [draft] *two*" }) })
 
-    const first = await executeMutation(publishPostMutation, { head, slug: SLUG })
+    const first = await executeMutation({ options: publishPostMutation, variables: { head, slug: SLUG } })
     const republishHead = gitHubBranches().get(draftBranch(SLUG)) ?? ""
-    const second = await executeMutation(publishPostMutation, { head: republishHead, slug: SLUG })
+    const second = await executeMutation({ options: publishPostMutation, variables: { head: republishHead, slug: SLUG } })
 
     const changedEntry = String.raw`- Changed: the blog post [Notes \[draft\] \*two\*]`
     expect(gitHubFilesAt(draftBranch(SLUG))?.get("content/changelog/1.en-US.mdx")).toBe(`${changedEntry}(/blog/${SLUG}).\n`)
@@ -244,13 +246,17 @@ describe("publishPost", () => {
   it("refuses a head that is not the draft's, and does nothing while the app is not configured", async () => {
     await draftHead(allLocales("Notes"))
 
-    await expect(executeMutation(publishPostMutation, { head: "0".repeat(40), slug: SLUG })).resolves.toStrictEqual({
-      outcome: POST_PUBLISH.CONFLICT,
-    })
+    await expect(executeMutation({ options: publishPostMutation, variables: { head: "0".repeat(40), slug: SLUG } })).resolves.toStrictEqual(
+      {
+        outcome: POST_PUBLISH.CONFLICT,
+      },
+    )
     Reflect.set(env, "GITHUB_APP_INSTALLATION_ID", "")
-    await expect(executeMutation(publishPostMutation, { head: "0".repeat(40), slug: SLUG })).resolves.toStrictEqual({
-      outcome: POST_PUBLISH.UNCONFIGURED,
-    })
+    await expect(executeMutation({ options: publishPostMutation, variables: { head: "0".repeat(40), slug: SLUG } })).resolves.toStrictEqual(
+      {
+        outcome: POST_PUBLISH.UNCONFIGURED,
+      },
+    )
   })
 })
 
@@ -262,14 +268,20 @@ describe("getPublishStatus", () => {
   })
 
   it("counts the checks of the pull request's head and says when it is merged", async () => {
-    const saved = await save(allLocales("Notes"))
-    await executeMutation(publishPostMutation, { head: saved.outcome === POST_SAVE.SAVED ? saved.head : "", slug: SLUG })
-    setGitHubCheckRuns(gitHubBranches().get(draftBranch(SLUG)) ?? "", [
-      { conclusion: GITHUB_CHECK_CONCLUSION.SUCCESS, name: "verify" },
-      { conclusion: GITHUB_CHECK_CONCLUSION.SKIPPED, name: "visual" },
-      { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE, name: "e2e" },
-      { conclusion: null, name: "preview" },
-    ])
+    const saved = await save({ files: allLocales("Notes") })
+    await executeMutation({
+      options: publishPostMutation,
+      variables: { head: saved.outcome === POST_SAVE.SAVED ? saved.head : "", slug: SLUG },
+    })
+    setGitHubCheckRuns({
+      runs: [
+        { conclusion: GITHUB_CHECK_CONCLUSION.SUCCESS, name: "verify" },
+        { conclusion: GITHUB_CHECK_CONCLUSION.SKIPPED, name: "visual" },
+        { conclusion: GITHUB_CHECK_CONCLUSION.FAILURE, name: "e2e" },
+        { conclusion: null, name: "preview" },
+      ],
+      sha: gitHubBranches().get(draftBranch(SLUG)) ?? "",
+    })
     mergeGitHubPullRequest(1)
 
     await expect(executeQuery(publishStatusQuery({ slug: SLUG }))).resolves.toMatchObject({

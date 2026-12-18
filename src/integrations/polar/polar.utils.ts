@@ -10,7 +10,7 @@ import {
 } from "~/src/integrations/polar/polar.constants"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-export const polarDashboardUrl = (server: Environment, ...path: readonly string[]): string =>
+export const polarDashboardUrl = ({ path = [], server }: { readonly path?: readonly string[]; readonly server: Environment }): string =>
   new URL(
     ["", "dashboard", POLAR_ORGANIZATION_SLUG, ...path].map((segment) => encodeURIComponent(segment)).join("/"),
     polarCheckoutOrigin(server),

@@ -22,7 +22,7 @@ interface Box {
   readonly y: number
 }
 
-const visit = async (page: Page, path: string, toc: string): Promise<Locator> => {
+const visit = async ({ page, path, toc }: { readonly page: Page; readonly path: string; readonly toc: string }): Promise<Locator> => {
   const app = new BasePage(page)
   await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await app.waitForAppReady()
@@ -38,7 +38,7 @@ const boxOf = async (locator: Locator): Promise<Box> => {
 
 const headingOf = (link: Locator): Promise<string> => link.evaluate((anchor) => decodeURIComponent(anchor.getAttribute("href") ?? "").slice(1))
 
-const scrollHeadingTo = (page: Page, id: string, top: number): Promise<void> =>
+const scrollHeadingTo = ({ id, page, top }: { readonly id: string; readonly page: Page; readonly top: number }): Promise<void> =>
   page.evaluate(
     ([target, offset]) => {
       const heading = document.querySelector(`#${CSS.escape(target)}`)
@@ -69,7 +69,7 @@ interface Mark {
   readonly thickness: number
 }
 
-const markOf = (line: Locator, horizontal: boolean): Promise<Mark> =>
+const markOf = ({ horizontal, line }: { readonly horizontal: boolean; readonly line: Locator }): Promise<Mark> =>
   line.evaluate((element, isHorizontal) => {
     const canvas = document.createElement("canvas")
     const context = canvas.getContext("2d", { willReadFrequently: true })
@@ -112,7 +112,7 @@ const accentOf = (page: Page): Promise<{ readonly color: string; readonly thickn
     return { color: [...(context?.getImageData(0, 0, 1, 1).data ?? [])].join(), thickness: element.getBoundingClientRect().height }
   })
 
-const expectThumbOn = async (thumb: Locator, link: Locator): Promise<void> => {
+const expectThumbOn = async ({ link, thumb }: { readonly link: Locator; readonly thumb: Locator }): Promise<void> => {
   await expect.poll(async () => Math.abs((await boxOf(thumb)).y - (await boxOf(link)).y)).toBeLessThanOrEqual(PIXEL_TOLERANCE)
   await expect.poll(async () => Math.abs((await boxOf(thumb)).height - (await boxOf(link)).height)).toBeLessThanOrEqual(PIXEL_TOLERANCE)
 }
@@ -124,7 +124,7 @@ test.describe("the table of contents beside an article", () => {
 
   for (const { name, path, toc } of PAGES) {
     test(`marks the section the reader scrolls to in ${name} and glides its line to the next entry as the next heading rises`, async ({ page }) => {
-      const contents = await visit(page, path, toc)
+      const contents = await visit({ page, path, toc })
       const links = contents.getByRole("link")
       const thumb = contents.locator(THUMB)
       const index = await longSectionIndex(links)
@@ -133,19 +133,19 @@ test.describe("the table of contents beside an article", () => {
       expect(index, `a section of ${name} longer than ${String(LONG_SECTION)} px`).toBeGreaterThanOrEqual(0)
       await expect(contents.locator(CURRENT)).toHaveCount(0)
 
-      await scrollHeadingTo(page, await headingOf(section), ABOVE_READING_LINE)
+      await scrollHeadingTo({ page, id: await headingOf(section), top: ABOVE_READING_LINE })
       await expect(section).toHaveAttribute("aria-current", "location")
       await expect(contents.locator(CURRENT)).toHaveCount(1)
-      await expectThumbOn(thumb, section)
+      await expectThumbOn({ thumb, link: section })
 
-      await scrollHeadingTo(page, await headingOf(next), BELOW_READING_LINE)
+      await scrollHeadingTo({ page, id: await headingOf(next), top: BELOW_READING_LINE })
       await expect(section).toHaveAttribute("aria-current", "location")
       await expect
         .poll(async () => (await boxOf(thumb)).y)
         .toBeGreaterThan((await boxOf(section)).y + PIXEL_TOLERANCE)
       expect((await boxOf(thumb)).y).toBeLessThan((await boxOf(next)).y - PIXEL_TOLERANCE)
 
-      await scrollHeadingTo(page, await headingOf(next), ABOVE_READING_LINE)
+      await scrollHeadingTo({ page, id: await headingOf(next), top: ABOVE_READING_LINE })
       await expect(next).toHaveAttribute("aria-current", "location")
       await expect(section).not.toHaveAttribute("aria-current")
       const entry = await boxOf(next)
@@ -160,38 +160,38 @@ test.describe("the table of contents beside an article", () => {
         page,
       }) => {
         await page.emulateMedia({ colorScheme })
-        const contents = await visit(page, path, toc)
+        const contents = await visit({ page, path, toc })
         const links = contents.getByRole("link")
         const section = links.nth(await longSectionIndex(links))
-        await scrollHeadingTo(page, await headingOf(section), ABOVE_READING_LINE)
+        await scrollHeadingTo({ page, id: await headingOf(section), top: ABOVE_READING_LINE })
         await expect(section).toHaveAttribute("aria-current", "location")
         const accent = await accentOf(page)
 
-        await expect.poll(async () => (await markOf(section, true)).color).toBe(accent.color)
-        expect((await markOf(section, true)).contrast).toBeGreaterThanOrEqual(MINIMUM_CONTRAST)
-        expect((await markOf(contents.locator(THUMB), false)).thickness).toBe(accent.thickness)
+        await expect.poll(async () => (await markOf({ line: section, horizontal: true })).color).toBe(accent.color)
+        expect((await markOf({ line: section, horizontal: true })).contrast).toBeGreaterThanOrEqual(MINIMUM_CONTRAST)
+        expect((await markOf({ line: contents.locator(THUMB), horizontal: false })).thickness).toBe(accent.thickness)
       })
     }
 
     test(`writes the current post of the posts rail in the same teal, readable in the ${colorScheme} theme`, async ({ page }) => {
       const [post] = PAGES
       await page.emulateMedia({ colorScheme })
-      await visit(page, post.path, post.toc)
+      await visit({ page, path: post.path, toc: post.toc })
       const current = page.locator(CURRENT_POST)
       const accent = await accentOf(page)
 
-      await expect.poll(async () => (await markOf(current, true)).color).toBe(accent.color)
-      expect((await markOf(current, true)).contrast).toBeGreaterThanOrEqual(MINIMUM_CONTRAST)
+      await expect.poll(async () => (await markOf({ line: current, horizontal: true })).color).toBe(accent.color)
+      expect((await markOf({ line: current, horizontal: true })).contrast).toBeGreaterThanOrEqual(MINIMUM_CONTRAST)
       expect(await current.evaluate((element) => Number.parseFloat(getComputedStyle(element).borderLeftWidth))).toBe(accent.thickness)
     })
   }
 
   test("keeps the current entry in view of its own list without moving the page", async ({ page }) => {
     const [post] = PAGES
-    const contents = await visit(page, post.path, post.toc)
+    const contents = await visit({ page, path: post.path, toc: post.toc })
     const last = contents.getByRole("link").last()
 
-    await scrollHeadingTo(page, await headingOf(last), ABOVE_READING_LINE)
+    await scrollHeadingTo({ page, id: await headingOf(last), top: ABOVE_READING_LINE })
     const scrolled = await page.evaluate(() => window.scrollY)
 
     await expect(last).toHaveAttribute("aria-current", "location")
@@ -202,14 +202,14 @@ test.describe("the table of contents beside an article", () => {
   test("keeps the line on the current entry without gliding when the reader prefers reduced motion", async ({ page }) => {
     const [post] = PAGES
     await page.emulateMedia({ reducedMotion: "reduce" })
-    const contents = await visit(page, post.path, post.toc)
+    const contents = await visit({ page, path: post.path, toc: post.toc })
     const links = contents.getByRole("link")
     const index = await longSectionIndex(links)
     const [section, next] = [links.nth(index), links.nth(index + 1)]
 
-    await scrollHeadingTo(page, await headingOf(next), BELOW_READING_LINE)
+    await scrollHeadingTo({ page, id: await headingOf(next), top: BELOW_READING_LINE })
 
     await expect(section).toHaveAttribute("aria-current", "location")
-    await expectThumbOn(contents.locator(THUMB), section)
+    await expectThumbOn({ thumb: contents.locator(THUMB), link: section })
   })
 })

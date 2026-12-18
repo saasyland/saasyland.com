@@ -12,7 +12,7 @@ const D1_OBJECT_CLASS = "miniflare-D1DatabaseObject"
 const LOCAL_D1_DIRECTORY = join(LOCAL_STATE.DEVELOPMENT, LOCAL_STATE_VERSION, "d1", D1_OBJECT_CLASS)
 const OBJECT_ID_HALF_BYTES = 16
 
-const durableObjectIdFromName = (uniqueKey: string, name: string): string => {
+const durableObjectIdFromName = ({ name, uniqueKey }: { readonly name: string; readonly uniqueKey: string }): string => {
   const key = createHash("sha256").update(uniqueKey).digest()
   const nameHmac = createHmac("sha256", key).update(name).digest().subarray(0, OBJECT_ID_HALF_BYTES)
   const checksum = createHmac("sha256", key).update(nameHmac).digest().subarray(0, OBJECT_ID_HALF_BYTES)
@@ -20,7 +20,8 @@ const durableObjectIdFromName = (uniqueKey: string, name: string): string => {
   return Buffer.concat([nameHmac, checksum]).toString("hex")
 }
 
-export const databaseFile = (id: string): string => join(LOCAL_D1_DIRECTORY, `${durableObjectIdFromName(D1_OBJECT_CLASS, id)}.sqlite`)
+export const databaseFile = (id: string): string =>
+  join(LOCAL_D1_DIRECTORY, `${durableObjectIdFromName({ name: id, uniqueKey: D1_OBJECT_CLASS })}.sqlite`)
 
 export const localDatabaseFile = (root = process.cwd()): string => {
   const file = databaseFile(databaseId(ENVIRONMENT.DEVELOPMENT))

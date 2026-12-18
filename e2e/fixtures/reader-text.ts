@@ -2,7 +2,7 @@ import type { Page } from "@playwright/test"
 
 export const collapse = (text: string): string => text.replaceAll(/\s+/gu, " ").trim()
 
-export const readerText = async (page: Page, html: string): Promise<string> =>
+export const readerText = async ({ html, page }: { readonly html: string; readonly page: Page }): Promise<string> =>
   collapse(
     await page.evaluate((source) => {
       const parsed = new DOMParser().parseFromString(source, "text/html")

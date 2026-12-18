@@ -20,7 +20,13 @@ import { ROUTES } from "~/src/routes"
 
 const { supportPerks } = licenseMessages
 
-const licenseOf = (tier: LicenseTier, status: License["select"]["status"] = LICENSE_STATUS.ACTIVE) => ({
+const licenseOf = ({
+  status = LICENSE_STATUS.ACTIVE,
+  tier,
+}: {
+  readonly status?: License["select"]["status"]
+  readonly tier: LicenseTier
+}) => ({
   activatedAt: new Date("2026-11-20T10:00:00.000Z"),
   createdAt: new Date("2026-11-20T09:00:00.000Z"),
   deliveredAt: new Date("2026-11-20T09:05:00.000Z"),
@@ -42,17 +48,20 @@ const renderPerks = (license: ReturnType<typeof licenseOf> | undefined) => {
   const queryClient = new QueryClient()
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license })
 
-  return renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <SupportPerks />
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(ROUTES.APP.INDEX) },
-  ).container
+  return renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path: ROUTES.APP.INDEX }),
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <SupportPerks />
+      </IntlProvider>
+    ),
+  }).container
 }
 
 describe("support perks", () => {
   it("shows a Complete licence priority support, answered within one business day, with the address and a mail button", async () => {
-    renderPerks(licenseOf(LICENSE_TIER.COMPLETE))
+    renderPerks(licenseOf({ tier: LICENSE_TIER.COMPLETE }))
 
     const heading = await screen.findByRole("heading", { name: supportPerks.title })
 
@@ -71,7 +80,7 @@ describe("support perks", () => {
   })
 
   it("shows an Agency licence how to book the 60-minute architecture call, with the subject the copy names", async () => {
-    renderPerks(licenseOf(LICENSE_TIER.AGENCY))
+    renderPerks(licenseOf({ tier: LICENSE_TIER.AGENCY }))
 
     expect(await screen.findByRole("heading", { name: supportPerks.priority.title })).toBeVisible()
     expect(screen.getByRole("heading", { name: supportPerks.call.title }).closest("li")).toHaveTextContent(
@@ -84,8 +93,8 @@ describe("support perks", () => {
   })
 
   it.each([
-    ["a Core licence", licenseOf(LICENSE_TIER.CORE)],
-    ["a refunded Agency licence", licenseOf(LICENSE_TIER.AGENCY, LICENSE_STATUS.REFUNDED)],
+    ["a Core licence", licenseOf({ tier: LICENSE_TIER.CORE })],
+    ["a refunded Agency licence", licenseOf({ status: LICENSE_STATUS.REFUNDED, tier: LICENSE_TIER.AGENCY })],
     ["an account without a licence", undefined],
   ])("shows nothing for %s", (_case, license) => {
     expect(renderPerks(license).textContent).toBe("")

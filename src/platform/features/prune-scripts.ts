@@ -55,7 +55,7 @@ const scriptRun = (words: readonly string[]): string[] => {
   return runner === PACKAGE_MANAGER && command === RUN && script !== undefined ? [script] : []
 }
 
-export const referencesOf = (step: string, directory: string): ScriptReferences => {
+export const referencesOf = ({ directory, step }: { readonly directory: string; readonly step: string }): ScriptReferences => {
   const words = step.trim().split(WORDS)
 
   return { files: words.map((word) => posix.join(directory, word.replace(ASSIGNMENT, ""))), runs: scriptRun(words) }
@@ -64,13 +64,17 @@ export const referencesOf = (step: string, directory: string): ScriptReferences 
 const stuckReason = (step: string): string =>
   `\`${step}\` names what the removed features take away, and it shares its command with another through an operator other than \`&&\`, so it cannot go alone`
 
-const settle = (
-  scripts: Readonly<Record<string, string>>,
-  { deleted, directory }: Omit<ScriptsPrune, "source">,
-  removed: ReadonlySet<string>,
-): ScriptSteps[] => {
+const settle = ({
+  omit: { deleted, directory },
+  removed,
+  scripts,
+}: {
+  readonly omit: Omit<ScriptsPrune, "source">
+  readonly removed: ReadonlySet<string>
+  readonly scripts: Readonly<Record<string, string>>
+}): ScriptSteps[] => {
   const isGone = (step: string): boolean => {
-    const { files, runs } = referencesOf(step, directory)
+    const { files, runs } = referencesOf({ directory, step })
 
     return files.some((file) => deleted.has(file)) || runs.some((script) => removed.has(script))
   }
@@ -82,12 +86,12 @@ const settle = (
   })
   const emptied = results.filter(({ kept }) => kept.length === 0).map(({ name }) => name)
 
-  return emptied.length > removed.size ? settle(scripts, { deleted, directory }, new Set(emptied)) : results
+  return emptied.length > removed.size ? settle({ omit: { deleted, directory }, removed: new Set(emptied), scripts }) : results
 }
 
 export const pruneScripts = ({ deleted, directory, source }: ScriptsPrune): PrunedScripts => {
   const manifest = manifestSchema.parse(JSON.parse(source))
-  const results = settle(scriptsOf(source), { deleted, directory }, new Set())
+  const results = settle({ omit: { deleted, directory }, removed: new Set(), scripts: scriptsOf(source) })
   const scripts = Object.fromEntries(
     results.filter(({ kept }) => kept.length > 0).map(({ kept, name }) => [name, kept.join(STEP_SEPARATOR)]),
   )

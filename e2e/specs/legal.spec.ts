@@ -28,7 +28,7 @@ test("lets a visitor leave while its route code loads", async ({ appPage, page }
   })
   await page.goto(ROUTES.TERMS, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
-  await appPage.leaveWhileLoading(await chunk.promise, ROUTES.PRIVACY)
+  await appPage.leaveWhileLoading({ destination: ROUTES.PRIVACY, loading: await chunk.promise })
 
   await expect(page).toHaveURL(ROUTES.PRIVACY)
   await appPage.waitForAppReady()
@@ -70,7 +70,7 @@ for (const [path, { breadcrumb }] of [
     const address = (pathname: string): string => localizedUrl({ baseUrl: APP_URL, locale: I18N.DEFAULT_LOCALE, pathname })
     const nodes = structuredDataNodes(await (await request.get(path)).text())
 
-    expect(nodesOf(nodes, webPageSchema)).toStrictEqual([{ "@type": "WebPage", url: address(path) }])
+    expect(nodesOf({ nodes, schema: webPageSchema })).toStrictEqual([{ "@type": "WebPage", url: address(path) }])
     expect(breadcrumbTrails(nodes)).toStrictEqual([
       [
         { item: address(ROUTES.HOME), name: APP_NAME },

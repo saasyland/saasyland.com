@@ -79,7 +79,7 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
 
         return {
           access: entry.access,
-          available: hasLessonAccess(entry.access, viewer) && !isBeingRecorded(entry),
+          available: hasLessonAccess({ access: entry.access, viewer }) && !isBeingRecorded(entry),
           completed: lessonProgressEntry?.completedAt instanceof Date,
           courseId: entry.courseId,
           openedAt: lessonProgressEntry?.updatedAt,
@@ -112,11 +112,11 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
             lastOpenedAt: latest(outline.flatMap(({ openedAt }) => (openedAt === undefined ? [] : [openedAt]))),
             lessons: outline.length,
             level: row.level,
-            locked: outline.filter((entry) => !hasLessonAccess(entry.access, viewer)).length,
-            next: next && { slug: next.slug, title: localize(next.title, locale) },
+            locked: outline.filter((entry) => !hasLessonAccess({ access: entry.access, viewer })).length,
+            next: next && { slug: next.slug, title: localize({ locale, text: next.title }) },
             slug: row.slug,
-            summary: localize(row.summary, locale),
-            title: localize(row.title, locale),
+            summary: localize({ locale, text: row.summary }),
+            title: localize({ locale, text: row.title }),
           },
         ]
       }),

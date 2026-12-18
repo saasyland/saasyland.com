@@ -56,11 +56,13 @@ const plain = (message: string): string =>
   })
 
 const renderSection = (ui: ReactElement) =>
-  renderWithRouter(
-    <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
-      <MotionProvider>{ui}</MotionProvider>
-    </IntlProvider>,
-  )
+  renderWithRouter({
+    ui: (
+      <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
+        <MotionProvider>{ui}</MotionProvider>
+      </IntlProvider>
+    ),
+  })
 
 beforeEach(() => {
   vi.stubGlobal(

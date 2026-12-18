@@ -21,23 +21,30 @@ const BROWSER_TESTS = tsconfigSchema.parse(readJson(posix.join(BROWSER_SUITE, "t
 const { scripts } = manifestSchema.parse(readJson("package.json"))
 const { scripts: videoScripts } = manifestSchema.parse(readJson(posix.join(REMOTION, "package.json")))
 
-const FILES = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["ls-files", "-z", "--", ...TYPESCRIPT_FILES], { encoding: "utf8" })
+const FILES = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files", "-z", "--", ...TYPESCRIPT_FILES], {
+  encoding: "utf8",
+})
   .stdout.split("\0")
   .filter((file) => file.length > 0)
 
-const isUnder = (file: string, pattern: string): boolean => {
+const isUnder = ({ file, pattern }: { readonly file: string; readonly pattern: string }): boolean => {
   const glob = posix.normalize(pattern)
 
   return posix.matchesGlob(file, glob) || posix.matchesGlob(file, `${glob}/**`)
 }
 
-const isInProgram = (file: string, { exclude, include }: zod.infer<typeof tsconfigSchema>): boolean =>
-  include.some((pattern) => isUnder(file, pattern)) && !exclude.some((pattern) => isUnder(file, pattern))
+const isInProgram = ({
+  file,
+  tsconfig: { exclude, include },
+}: {
+  readonly file: string
+  readonly tsconfig: zod.infer<typeof tsconfigSchema>
+}): boolean => include.some((pattern) => isUnder({ file, pattern })) && !exclude.some((pattern) => isUnder({ file, pattern }))
 
-const isVideoFile = (file: string): boolean => isUnder(file, REMOTION)
+const isVideoFile = (file: string): boolean => isUnder({ file, pattern: REMOTION })
 
 const isBrowserTest = (file: string): boolean =>
-  isUnder(file, BROWSER_SUITE) && isInProgram(posix.relative(BROWSER_SUITE, file), BROWSER_TESTS)
+  isUnder({ file, pattern: BROWSER_SUITE }) && isInProgram({ file: posix.relative(BROWSER_SUITE, file), tsconfig: BROWSER_TESTS })
 
 describe("the type check", () => {
   it("reads the TypeScript files that Git tracks, the browser suite and the scripts among them", () => {
@@ -47,25 +54,31 @@ describe("the type check", () => {
   })
 
   it("type-checks every TypeScript file of the website with the root tsconfig.json or, for the browser suite, with e2e/tsconfig.json", () => {
-    expect(FILES.filter((file) => !isVideoFile(file) && !isInProgram(file, WEBSITE) && !isBrowserTest(file))).toStrictEqual([])
+    expect(FILES.filter((file) => !isVideoFile(file) && !isInProgram({ file, tsconfig: WEBSITE }) && !isBrowserTest(file))).toStrictEqual(
+      [],
+    )
   })
 
   it("checks the browser suite with DOM types only, and leaves the e2e files that run in a Worker to the root program and its Worker types", () => {
-    const browserSuite = FILES.filter((file) => isUnder(file, BROWSER_SUITE))
+    const browserSuite = FILES.filter((file) => isUnder({ file, pattern: BROWSER_SUITE }))
 
-    expect(browserSuite.filter((file) => isBrowserTest(file) === isInProgram(file, WEBSITE))).toStrictEqual([])
-    expect(browserSuite.filter((file) => isInProgram(file, WEBSITE))).toStrictEqual(
+    expect(browserSuite.filter((file) => isBrowserTest(file) === isInProgram({ file, tsconfig: WEBSITE }))).toStrictEqual([])
+    expect(browserSuite.filter((file) => isInProgram({ file, tsconfig: WEBSITE }))).toStrictEqual(
       expect.arrayContaining(["e2e/data/seed.ts", "e2e/data/worker.ts", "e2e/data/auth.worker.ts", "e2e/data/auth.seed.ts"]),
     )
     expect(WEBSITE.include).toContain(".cloudflare/types")
-    expect(BROWSER_TESTS.include.some((pattern) => isUnder(".cloudflare/types/index.d.ts", posix.join(BROWSER_SUITE, pattern)))).toBe(false)
+    expect(
+      BROWSER_TESTS.include.some((pattern) =>
+        isUnder({ file: ".cloudflare/types/index.d.ts", pattern: posix.join(BROWSER_SUITE, pattern) }),
+      ),
+    ).toBe(false)
   })
 
   it("leaves the Remotion project, which installs its own packages, to its own tsconfig.json and its own check", () => {
     const videoFiles = FILES.filter((file) => isVideoFile(file))
 
-    expect(videoFiles.filter((file) => isInProgram(file, WEBSITE))).toStrictEqual([])
-    expect(videoFiles.filter((file) => !isInProgram(posix.relative(REMOTION, file), VIDEOS))).toStrictEqual([])
+    expect(videoFiles.filter((file) => isInProgram({ file, tsconfig: WEBSITE }))).toStrictEqual([])
+    expect(videoFiles.filter((file) => !isInProgram({ file: posix.relative(REMOTION, file), tsconfig: VIDEOS }))).toStrictEqual([])
     expect(videoScripts["check"]).toMatch(/&& tsc$/u)
   })
 

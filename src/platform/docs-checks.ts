@@ -19,7 +19,7 @@ export interface ProseLine {
   readonly text: string
 }
 
-const closes = (fence: string, text: string): boolean => {
+const closes = ({ fence, text }: { readonly fence: string; readonly text: string }): boolean => {
   const marker = text.trim()
 
   return marker.startsWith(fence) && marker.replaceAll(fence.charAt(0), "").length === 0
@@ -46,7 +46,7 @@ export const codeBlocksOf = (source: string): { blocks: CodeBlock[]; prose: Pros
       prose.push({ line: index + 1, text })
     } else if (open === CLOSED) {
       open = { fence: marker, info: text.trimStart().slice(marker.length).trim(), start: index }
-    } else if (closes(open.fence, text)) {
+    } else if (closes({ fence: open.fence, text })) {
       blocks.push({ info: open.info, line: open.start + 1, lines: lines.slice(open.start + 1, index) })
       open = CLOSED
     }
@@ -56,7 +56,7 @@ export const codeBlocksOf = (source: string): { blocks: CodeBlock[]; prose: Pros
 }
 
 export const gitOutput = ({ args, input = "", root }: { args: readonly string[]; input?: string; root: string }): string => {
-  const { status, stderr, stdout } = spawnSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), args, {
+  const { status, stderr, stdout } = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), args, {
     cwd: root,
     encoding: "utf8",
     input,

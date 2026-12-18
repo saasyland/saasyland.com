@@ -18,7 +18,7 @@ import { licenseZodSchemas } from "~/src/modules/license/license.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const deactivateLicense = createServerFn({ method: "POST" })
-  .middleware([authorized(), withRateLimit("deactivate-license", RATE_LIMITS.SENSITIVE)])
+  .middleware([authorized(), withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "deactivate-license" })])
   .validator((input: License["deactivateLicense"]) => licenseZodSchemas.deactivateLicense.parse(input))
   .handler(async ({ context, data: { activationId } }) => {
     const [row] = await db.select({ key: license.key }).from(license).where(eq(license.userId, context.auth.user.id)).limit(1)

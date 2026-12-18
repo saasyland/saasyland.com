@@ -26,10 +26,17 @@ class TestIntersectionObserver {
   }
 }
 
-const intersect = (
-  target: Element,
-  { top, isIntersecting, rootBounds = new DOMRect(0, 0, 1000, 800) }: { top: number; isIntersecting: boolean; rootBounds?: DOMRect | null },
-) => {
+const intersect = ({
+  isIntersecting,
+  rootBounds = new DOMRect(0, 0, 1000, 800),
+  target,
+  top,
+}: {
+  readonly isIntersecting: boolean
+  readonly rootBounds?: DOMRect | null
+  readonly target: Element
+  readonly top: number
+}) => {
   act(() => {
     for (const notify of observers) {
       notify([{ boundingClientRect: new DOMRect(0, top, 100, 100), isIntersecting, rootBounds, target }])
@@ -78,12 +85,12 @@ describe("reveal", () => {
     render(<Reveal>Visible content</Reveal>)
     const element = screen.getByText("Visible content")
 
-    intersect(element, { isIntersecting, top })
+    intersect({ isIntersecting, target: element, top })
     expect(element).not.toHaveAttribute("data-reveal")
     expect(unobserve).toHaveBeenCalledExactlyOnceWith(element)
 
-    intersect(element, { isIntersecting: false, top: 1000 })
-    intersect(element, { isIntersecting: true, top: 400 })
+    intersect({ isIntersecting: false, target: element, top: 1000 })
+    intersect({ isIntersecting: true, target: element, top: 400 })
     expect(element).not.toHaveAttribute("data-reveal")
   })
 
@@ -99,14 +106,14 @@ describe("reveal", () => {
     )
     const element = screen.getByText("Below-fold content")
 
-    intersect(element, { isIntersecting: false, top: 1000 })
+    intersect({ isIntersecting: false, target: element, top: 1000 })
     expect(element).toHaveAttribute("data-reveal", "hidden")
 
-    intersect(element, { isIntersecting: false, top: 900 })
+    intersect({ isIntersecting: false, target: element, top: 900 })
     expect(element).toHaveAttribute("data-reveal", "hidden")
     expect(unobserve).not.toHaveBeenCalled()
 
-    intersect(element, { isIntersecting: true, top: 600 })
+    intersect({ isIntersecting: true, target: element, top: 600 })
     expect(element).toHaveAttribute("data-reveal", "revealed")
     expect(element).toHaveClass(
       "motion-safe:data-[reveal=hidden]:opacity-0",
@@ -118,7 +125,7 @@ describe("reveal", () => {
     expect(element).toHaveStyle({ animationDelay: "0.16s", animationFillMode: "backwards" })
     expect(unobserve).toHaveBeenCalledExactlyOnceWith(element)
 
-    intersect(element, { isIntersecting: false, top: 1000 })
+    intersect({ isIntersecting: false, target: element, top: 1000 })
     expect(element).toHaveAttribute("data-reveal", "revealed")
     expect(unobserve).toHaveBeenCalledOnce()
   })
@@ -133,8 +140,8 @@ describe("reveal", () => {
     const observerContent = screen.getByText("Observer viewport")
     const windowContent = screen.getByText("Window viewport")
 
-    intersect(observerContent, { isIntersecting: false, rootBounds: new DOMRect(0, 0, 1000, 500), top: 600 })
-    intersect(windowContent, { isIntersecting: false, rootBounds: null, top: 900 })
+    intersect({ isIntersecting: false, rootBounds: new DOMRect(0, 0, 1000, 500), target: observerContent, top: 600 })
+    intersect({ isIntersecting: false, rootBounds: null, target: windowContent, top: 900 })
 
     expect(observerContent).toHaveAttribute("data-reveal", "hidden")
     expect(windowContent).toHaveAttribute("data-reveal", "hidden")
@@ -145,10 +152,10 @@ describe("reveal", () => {
   it("stops observing unmounted content and ignores already queued entries", () => {
     const { unmount } = render(<Reveal>Unmounted content</Reveal>)
     const element = screen.getByText("Unmounted content")
-    intersect(element, { isIntersecting: false, top: 1000 })
+    intersect({ isIntersecting: false, target: element, top: 1000 })
 
     unmount()
-    intersect(element, { isIntersecting: true, top: 600 })
+    intersect({ isIntersecting: true, target: element, top: 600 })
 
     expect(unobserve).toHaveBeenCalledExactlyOnceWith(element)
     expect(element).not.toHaveAttribute("data-reveal")
@@ -165,10 +172,10 @@ describe("reveal lifecycle", () => {
     )
     const element = screen.getByText("Observed content")
 
-    intersect(element, { isIntersecting: false, top: 1000 })
+    intersect({ isIntersecting: false, target: element, top: 1000 })
     expect(element).toHaveAttribute("data-reveal", "hidden")
 
-    intersect(element, { isIntersecting: true, top: 600 })
+    intersect({ isIntersecting: true, target: element, top: 600 })
     expect(element).toHaveAttribute("data-reveal", "revealed")
     expect(onRender).toHaveBeenCalledOnce()
   })
@@ -176,7 +183,7 @@ describe("reveal lifecycle", () => {
   it("preserves observer state when the parent changes props and children", () => {
     const { rerender } = render(<Reveal>Original content</Reveal>)
     const element = screen.getByText("Original content")
-    intersect(element, { isIntersecting: false, top: 1000 })
+    intersect({ isIntersecting: false, target: element, top: 1000 })
 
     rerender(
       <Reveal className="mt-14" delay={160} variant="heading">
@@ -191,7 +198,7 @@ describe("reveal lifecycle", () => {
     expect(observe).toHaveBeenCalledOnce()
     expect(unobserve).not.toHaveBeenCalled()
 
-    intersect(element, { isIntersecting: true, top: 600 })
+    intersect({ isIntersecting: true, target: element, top: 600 })
     rerender(<Reveal>Updated again</Reveal>)
 
     expect(element).toHaveAttribute("data-reveal", "revealed")
@@ -211,14 +218,14 @@ describe("reveal lifecycle", () => {
     expect(unobserve).toHaveBeenCalledOnce()
     expect(element).not.toHaveAttribute("data-reveal")
 
-    intersect(element, { isIntersecting: false, top: 1000 })
+    intersect({ isIntersecting: false, target: element, top: 1000 })
     expect(element).toHaveAttribute("data-reveal", "hidden")
 
-    intersect(element, { isIntersecting: true, top: 600 })
+    intersect({ isIntersecting: true, target: element, top: 600 })
     expect(element).toHaveAttribute("data-reveal", "revealed")
 
     unmount()
-    intersect(element, { isIntersecting: true, top: 600 })
+    intersect({ isIntersecting: true, target: element, top: 600 })
     expect(element).not.toHaveAttribute("data-reveal")
     expect(unobserve).toHaveBeenCalledTimes(3)
   })

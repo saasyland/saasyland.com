@@ -10,7 +10,7 @@ import { ScaffoldCommand } from "~/src/presentation/components/custom/scaffold-c
 
 const CONTINUED_LINE = " \\\n  "
 
-const answerArgument = (choiceId: string, optionId: string): string =>
+const answerArgument = ({ choiceId, optionId }: { readonly choiceId: string; readonly optionId: string }): string =>
   stackArguments(stackZodSchemas.flags.out.parse({ [choiceId]: optionId })).join(" ")
 
 it("prints the command the configurator opens on, one flag per continued line, each for an option the templates generate, for every question its answers ask", () => {
@@ -18,7 +18,7 @@ it("prints the command the configurator opens on, one flag per continued line, e
 
   const code = screen.getByText((_, element) => element?.tagName === "CODE")
   const [command, ...flags] = code.textContent.split(CONTINUED_LINE)
-  const opening = resolveCliAnswers({}, CLI_TEMPLATE_SUPPORT.choices)
+  const opening = resolveCliAnswers({ selection: {}, supported: CLI_TEMPLATE_SUPPORT.choices })
   const answered = STACK_CHOICES.filter((choice) => opening[choice.id] !== undefined)
 
   expect(code.closest("pre")).toBeInTheDocument()
@@ -28,6 +28,6 @@ it("prints the command the configurator opens on, one flag per continued line, e
     const supported: readonly string[] = CLI_TEMPLATE_SUPPORT.choices[choice.id]
     const generated = choice.options.filter((option) => supported.includes(option.id))
 
-    expect(generated.map((option) => answerArgument(choice.id, option.id))).toContain(flags[index])
+    expect(generated.map((option) => answerArgument({ choiceId: choice.id, optionId: option.id }))).toContain(flags[index])
   }
 })

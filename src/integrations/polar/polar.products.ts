@@ -42,11 +42,11 @@ const recurrenceSchema = zod.object({ count: zod.int().positive(), interval: zod
 
 const cataloguePrice = (price: models.LegacyRecurringProductPrice | models.ProductPrice) => {
   if (price.amount_type === POLAR_PRICE_TYPE.FIXED) {
-    return { amountType: price.amount_type, id: price.id, money: moneyOf(price.price_amount, price.price_currency) }
+    return { amountType: price.amount_type, id: price.id, money: moneyOf({ code: price.price_currency, minorUnits: price.price_amount }) }
   }
 
   if (price.amount_type === POLAR_PRICE_TYPE.CUSTOM) {
-    return { amountType: price.amount_type, id: price.id, money: moneyOf(price.minimum_amount, price.price_currency) }
+    return { amountType: price.amount_type, id: price.id, money: moneyOf({ code: price.price_currency, minorUnits: price.minimum_amount }) }
   }
 
   return { amountType: price.amount_type, currency: currencyCodeField.parse(price.price_currency), id: price.id }
@@ -59,7 +59,7 @@ const catalogueProduct = (product: models.Product) => ({
     benefit.type === POLAR_BENEFIT_TYPE.LICENSE_KEYS ? [{ activations: benefit.properties.activations?.limit, id: benefit.id }] : [],
   ),
   name: product.name,
-  polarUrl: polarDashboardUrl(env.POLAR_SERVER, POLAR_PRODUCTS_PATH, product.id),
+  polarUrl: polarDashboardUrl({ path: [POLAR_PRODUCTS_PATH, product.id], server: env.POLAR_SERVER }),
   prices: product.prices.filter(({ is_archived: isArchived }) => !isArchived).map((price) => cataloguePrice(price)),
   recurrence: recurrenceSchema.safeParse({ count: product.recurring_interval_count, interval: product.recurring_interval }).data,
   status: product.is_archived ? POLAR_PRODUCT_STATUS.ARCHIVED : product.visibility,
@@ -103,7 +103,7 @@ const productIdSchema = zod.string().trim().nonempty()
 
 const visibilitySchema = zod.enum(POLAR_PRODUCT_VISIBILITY)
 
-export const POLAR_PRODUCT_MINIMUM_PRICE = fromMinorUnits(POLAR_MINIMUM_PRICE_AMOUNT, DEFAULT_CURRENCY_CODE)
+export const POLAR_PRODUCT_MINIMUM_PRICE = fromMinorUnits({ currency: DEFAULT_CURRENCY_CODE, minorUnits: POLAR_MINIMUM_PRICE_AMOUNT })
 
 export const polarProductZodSchemas = {
   archiveProduct: zod.object({ archived: zod.boolean(), productId: productIdSchema }),
@@ -139,7 +139,7 @@ export const createPolarProduct = createServerFn({ method: "POST" })
         prices: [
           {
             amount_type: POLAR_FIXED_PRICE,
-            price_amount: toMinorUnits(price, DEFAULT_CURRENCY_CODE),
+            price_amount: toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY_CODE }),
             price_currency: POLAR_PRICE_CURRENCY,
           },
         ],

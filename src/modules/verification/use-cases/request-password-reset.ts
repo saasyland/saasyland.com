@@ -11,7 +11,7 @@ import type { Verification } from "~/src/modules/verification/verification.types
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
 export const requestPasswordReset = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("request-password-reset", RATE_LIMITS.SENSITIVE)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "request-password-reset" })])
   .validator((input: Verification["requestPasswordReset"]) => verificationZodSchemas.requestPasswordReset.parse(input))
   .handler(async ({ context, data }) => {
     const { allowed, retryAfter } = await recipientAllowance({ kind: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, recipient: data.email })

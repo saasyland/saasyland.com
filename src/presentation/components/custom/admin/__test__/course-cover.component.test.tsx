@@ -67,7 +67,7 @@ const renderCard = (course: Course["select"] = COURSE) => {
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
   return {
-    ...renderAdmin(<CourseCoverCard course={course} />, { path: `/admin/courses/${COURSE_ID}`, queryClient }),
+    ...renderAdmin({ path: `/admin/courses/${COURSE_ID}`, queryClient, ui: <CourseCoverCard course={course} /> }),
     invalidateQueries,
     user: userEvent.setup({ delay: null }),
   }
@@ -145,7 +145,7 @@ describe("course cover card", () => {
     { file: new File(["gif"], "cover.gif", { type: "image/gif" }), message: validations.coverTypeUnsupported },
     {
       file: new File([new Uint8Array(COURSE_COVER_MAX_BYTES + 1)], "huge.png", { type: "image/png" }),
-      message: matchableText(validations.coverTooLarge, { max: 10 }),
+      message: matchableText({ message: validations.coverTooLarge, values: { max: 10 } }),
     },
   ])("refuses $file.name before encoding it", async ({ file, message }) => {
     renderCard()

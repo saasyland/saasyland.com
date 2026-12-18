@@ -64,9 +64,8 @@ export const claimReload = (destination: string): boolean => {
   const key = `${RELOAD_KEY_PREFIX}${destination}`
   const build = runningBuild()
 
-  return withWebStorage(
-    WEB_STORAGE.SESSION,
-    (area) => {
+  return withWebStorage({
+    read: (area) => {
       if (area.getItem(key) === build) {
         return false
       }
@@ -75,6 +74,8 @@ export const claimReload = (destination: string): boolean => {
 
       return true
     },
-    false,
-  )
+
+    storage: WEB_STORAGE.SESSION,
+    unavailable: false,
+  })
 }

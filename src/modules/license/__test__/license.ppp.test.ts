@@ -25,8 +25,8 @@ const headers = (fields: Readonly<Record<string, string>>): Headers => new Heade
 
 describe("the price a buyer pays for a tier", () => {
   it.each(LICENSE_TIERS)("charges the full %s price where no regional price applies", (tier) => {
-    expect(buyerTierPrice(headers({}), tier)).toBe(TIER_PRICES[tier])
-    expect(buyerTierPrice(headers({ [COUNTRY_HEADER]: "US" }), tier)).toBe(TIER_PRICES[tier])
+    expect(buyerTierPrice({ headers: headers({}), tier })).toBe(TIER_PRICES[tier])
+    expect(buyerTierPrice({ headers: headers({ [COUNTRY_HEADER]: "US" }), tier })).toBe(TIER_PRICES[tier])
   })
 
   it.each([
@@ -37,13 +37,13 @@ describe("the price a buyer pays for a tier", () => {
   ])("charges a buyer from $country the regional price in whole dollars, rounded down", ({ country, prices }) => {
     const fromCountry = headers({ [COUNTRY_HEADER]: country })
 
-    expect(LICENSE_TIERS.map((tier) => buyerTierPrice(fromCountry, tier))).toStrictEqual(prices)
+    expect(LICENSE_TIERS.map((tier) => buyerTierPrice({ headers: fromCountry, tier }))).toStrictEqual(prices)
   })
 
   it("charges the full price to a buyer who turned regional pricing off", () => {
-    expect(buyerTierPrice(headers({ [COUNTRY_HEADER]: "IN", Cookie: `${PPP_COOKIE}=${PPP_DECLINED}` }), LICENSE_TIER.CORE)).toBe(
-      TIER_PRICES[LICENSE_TIER.CORE],
-    )
+    expect(
+      buyerTierPrice({ headers: headers({ [COUNTRY_HEADER]: "IN", Cookie: `${PPP_COOKIE}=${PPP_DECLINED}` }), tier: LICENSE_TIER.CORE }),
+    ).toBe(TIER_PRICES[LICENSE_TIER.CORE])
   })
 })
 
@@ -56,19 +56,21 @@ describe("the tier prices read from Polar", () => {
   ])("charges a buyer from $country the regional price of the Polar price in whole dollars, rounded down", async ({ country, prices }) => {
     const fromCountry = headers({ [COUNTRY_HEADER]: country })
 
-    expect(await Promise.all(LICENSE_TIERS.map((tier) => buyerTierAmount(fromCountry, tier)))).toStrictEqual(
-      prices.map((price) => toMinorUnits(price, DEFAULT_CURRENCY_CODE)),
+    expect(await Promise.all(LICENSE_TIERS.map((tier) => buyerTierAmount({ headers: fromCountry, tier })))).toStrictEqual(
+      prices.map((price) => toMinorUnits({ amount: price, currency: DEFAULT_CURRENCY_CODE })),
     )
   })
 
   it.each(LICENSE_TIERS)(
     "charges the full %s price from Polar where no regional price applies or the buyer turned it off",
     async (tier) => {
-      const full = toMinorUnits(LICENSE_TEST_PRICES[tier], DEFAULT_CURRENCY_CODE)
+      const full = toMinorUnits({ amount: LICENSE_TEST_PRICES[tier], currency: DEFAULT_CURRENCY_CODE })
 
-      expect(await buyerTierAmount(headers({}), tier)).toBe(full)
-      expect(await buyerTierAmount(headers({ [COUNTRY_HEADER]: "US" }), tier)).toBe(full)
-      expect(await buyerTierAmount(headers({ [COUNTRY_HEADER]: "IN", Cookie: `${PPP_COOKIE}=${PPP_DECLINED}` }), tier)).toBe(full)
+      expect(await buyerTierAmount({ headers: headers({}), tier })).toBe(full)
+      expect(await buyerTierAmount({ headers: headers({ [COUNTRY_HEADER]: "US" }), tier })).toBe(full)
+      expect(await buyerTierAmount({ headers: headers({ [COUNTRY_HEADER]: "IN", Cookie: `${PPP_COOKIE}=${PPP_DECLINED}` }), tier })).toBe(
+        full,
+      )
     },
   )
 
@@ -76,7 +78,7 @@ describe("the tier prices read from Polar", () => {
     const report = vi.spyOn(console, "error").mockImplementation(() => {})
     revokePolarScope(POLAR_SCOPE.PRODUCTS)
 
-    await expect(buyerTierAmount(headers({}), LICENSE_TIER.CORE)).rejects.toThrow(
+    await expect(buyerTierAmount({ headers: headers({}), tier: LICENSE_TIER.CORE })).rejects.toThrow(
       "The Polar price snapshot holds no price for the core product (POLAR_PRODUCT_IDS.core).",
     )
     expect(report).toHaveBeenCalledOnce()
@@ -89,14 +91,17 @@ describe("the tier prices read from Polar", () => {
       regionalDiscounts: [{ basisPoints: 3000, countries: ["PL"], productIds: [] }],
     } as const satisfies PriceSnapshot
 
-    expect(tierPricesFor(snapshot, "PL")).toStrictEqual({
+    expect(tierPricesFor({ country: "PL", snapshot })).toStrictEqual({
       currency: "USD",
       region: { country: "PL", discount: 0.3 },
       tiers: { [LICENSE_TIER.CORE]: { regional: 174, regular: 249 } },
     })
-    expect(tierPricesFor(snapshot, "US")).toStrictEqual({ currency: "USD", tiers: { [LICENSE_TIER.CORE]: { regular: 249 } } })
-    expect(tierPricesFor(snapshot, undefined)).toStrictEqual({ currency: "USD", tiers: { [LICENSE_TIER.CORE]: { regular: 249 } } })
-    expect(tierPricesFor({ products: [], regionalDiscounts: [] }, "PL")).toBeUndefined()
+    expect(tierPricesFor({ country: "US", snapshot })).toStrictEqual({ currency: "USD", tiers: { [LICENSE_TIER.CORE]: { regular: 249 } } })
+    expect(tierPricesFor({ country: undefined, snapshot })).toStrictEqual({
+      currency: "USD",
+      tiers: { [LICENSE_TIER.CORE]: { regular: 249 } },
+    })
+    expect(tierPricesFor({ country: "PL", snapshot: { products: [], regionalDiscounts: [] } })).toBeUndefined()
   })
 
   it.each([
@@ -104,6 +109,6 @@ describe("the tier prices read from Polar", () => {
     { basisPoints: 3000, expected: 279, regular: 399 },
     { basisPoints: 5000, expected: 449, regular: 899 },
   ])("takes $basisPoints basis points off $regular and rounds down to $expected", ({ basisPoints, expected, regular }) => {
-    expect(regionalAmount(regular, basisPoints)).toBe(expected)
+    expect(regionalAmount({ basisPoints, regular })).toBe(expected)
   })
 })

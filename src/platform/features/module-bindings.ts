@@ -159,7 +159,15 @@ export const isIntrinsicElement = (name: string): boolean => LOWERCASE_START.tes
 
 export const nameOf = (node: ESTree.ModuleExportName): string => (node.type === "Literal" ? node.value : node.name)
 
-export const resolveSourceFile = (from: string, specifier: string, files: ReadonlySet<string>): string | undefined => {
+export const resolveSourceFile = ({
+  files,
+  from,
+  specifier,
+}: {
+  readonly files: ReadonlySet<string>
+  readonly from: string
+  readonly specifier: string
+}): string | undefined => {
   const path = specifier.replace(QUERY, "")
   const isAliased = path.startsWith(ROOT_ALIAS)
   const base = isAliased ? path.slice(ROOT_ALIAS.length) : posix.join(posix.dirname(from), path)
@@ -168,49 +176,65 @@ export const resolveSourceFile = (from: string, specifier: string, files: Readon
   return candidates.find((candidate) => files.has(candidate))
 }
 
-const patternDeclarations = (node: Pattern, owner: ESTree.Node, removable: boolean): Declared[] => {
+const patternDeclarations = ({
+  node,
+  owner,
+  removable,
+}: {
+  readonly node: Pattern
+  readonly owner: ESTree.Node
+  readonly removable: boolean
+}): Declared[] => {
   if (node.type === "Identifier") {
     return [{ declaration: owner, name: node.name, removable }]
   }
 
   if (node.type === "ObjectPattern") {
-    return node.properties.flatMap((property) => patternDeclarations(property, property, removable))
+    return node.properties.flatMap((property) => patternDeclarations({ node: property, owner: property, removable }))
   }
 
   if (node.type === "ArrayPattern") {
-    return node.elements.flatMap((element) => (element === null ? [] : patternDeclarations(element, element, removable)))
+    return node.elements.flatMap((element) => (element === null ? [] : patternDeclarations({ node: element, owner: element, removable })))
   }
 
   if (node.type === "Property") {
-    return patternDeclarations(node.value, owner, removable)
+    return patternDeclarations({ node: node.value, owner, removable })
   }
 
   if (node.type === "AssignmentPattern") {
-    return patternDeclarations(node.left, owner, removable)
+    return patternDeclarations({ node: node.left, owner, removable })
   }
 
-  return patternDeclarations(node.type === "RestElement" ? node.argument : node.parameter, owner, removable)
+  return patternDeclarations({ node: node.type === "RestElement" ? node.argument : node.parameter, owner, removable })
 }
 
-const shadows = (node: Pattern): Declared[] => patternDeclarations(node, node, false)
+const shadows = (node: Pattern): Declared[] => patternDeclarations({ node, owner: node, removable: false })
 
-const named = (node: ESTree.Node, name: string, removable: boolean): Declared[] => [{ declaration: node, name, removable }]
+const named = ({
+  name,
+  node,
+  removable,
+}: {
+  readonly name: string
+  readonly node: ESTree.Node
+  readonly removable: boolean
+}): Declared[] => [{ declaration: node, name, removable }]
 
-const statementDeclarations = (node: ESTree.Node, removable: boolean): Declared[] => {
+const statementDeclarations = ({ node, removable }: { readonly node: ESTree.Node; readonly removable: boolean }): Declared[] => {
   if (node.type === "VariableDeclaration") {
-    return node.declarations.flatMap((declarator) => patternDeclarations(declarator.id, declarator, removable))
+    return node.declarations.flatMap((declarator) => patternDeclarations({ node: declarator.id, owner: declarator, removable }))
   }
 
   if (node.type === "ExportNamedDeclaration") {
-    return node.declaration === null ? [] : statementDeclarations(node.declaration, false)
+    return node.declaration === null ? [] : statementDeclarations({ node: node.declaration, removable: false })
   }
 
   if (node.type === "ExportDefaultDeclaration") {
-    return statementDeclarations(node.declaration, false)
+    return statementDeclarations({ node: node.declaration, removable: false })
   }
 
   if (node.type === "ClassDeclaration" || node.type === "FunctionDeclaration" || node.type === "TSDeclareFunction") {
-    return node.id === null ? [] : named(node, node.id.name, removable)
+    return node.id === null ? [] : named({ name: node.id.name, node, removable })
   }
 
   if (
@@ -219,20 +243,25 @@ const statementDeclarations = (node: ESTree.Node, removable: boolean): Declared[
     node.type === "TSInterfaceDeclaration" ||
     node.type === "TSTypeAliasDeclaration"
   ) {
-    return named(node, node.id.name, removable)
+    return named({ name: node.id.name, node, removable })
   }
 
-  return node.type === "TSModuleDeclaration" && node.id.type === "Identifier" ? named(node, node.id.name, false) : []
+  return node.type === "TSModuleDeclaration" && node.id.type === "Identifier" ? named({ name: node.id.name, node, removable: false }) : []
 }
 
 const ownName = (node: { readonly id: ESTree.BindingIdentifier | null }): Declared[] =>
-  node.id === null ? [] : named(node.id, node.id.name, false)
+  node.id === null ? [] : named({ name: node.id.name, node: node.id, removable: false })
 
 const typeParameters = (declaration: ESTree.TSTypeParameterDeclaration | null | undefined): Declared[] =>
-  declaration?.params.flatMap(({ name }) => named(name, name.name, false)) ?? []
+  declaration?.params.flatMap(({ name }) => named({ name: name.name, node: name, removable: false })) ?? []
 
-const inferred = (node: ESTree.Node): Declared[] =>
-  node.type === "TSInferType" ? named(node, node.typeParameter.name.name, false) : childNodes(node).flatMap(([, child]) => inferred(child))
+const inferred = (node: ESTree.Node): Declared[] => {
+  if (node.type === "TSInferType") {
+    return named({ name: node.typeParameter.name.name, node, removable: false })
+  }
+
+  return childNodes(node).flatMap(([, child]) => inferred(child))
+}
 
 const signature = (node: {
   readonly params: readonly Pattern[]
@@ -241,19 +270,21 @@ const signature = (node: {
 
 const blockDeclarations = (node: ESTree.Node): Declared[] => {
   if (node.type === "BlockStatement" || node.type === "StaticBlock" || node.type === "TSModuleBlock") {
-    return node.body.flatMap((statement) => statementDeclarations(statement, true))
+    return node.body.flatMap((statement) => statementDeclarations({ node: statement, removable: true }))
   }
 
   if (node.type === "SwitchStatement") {
-    return node.cases.flatMap(({ consequent }) => consequent.flatMap((statement) => statementDeclarations(statement, true)))
+    return node.cases.flatMap(({ consequent }) =>
+      consequent.flatMap((statement) => statementDeclarations({ node: statement, removable: true })),
+    )
   }
 
   if (node.type === "ForStatement") {
-    return node.init === null ? [] : statementDeclarations(node.init, false)
+    return node.init === null ? [] : statementDeclarations({ node: node.init, removable: false })
   }
 
   if (node.type === "ForInStatement" || node.type === "ForOfStatement") {
-    return statementDeclarations(node.left, false)
+    return statementDeclarations({ node: node.left, removable: false })
   }
 
   return node.type === "CatchClause" && node.param !== null ? shadows(node.param) : []
@@ -287,17 +318,17 @@ const signatureDeclarations = (node: ESTree.Node): Declared[] => {
   }
 
   if (node.type === "TSMappedType") {
-    return named(node.key, node.key.name, false)
+    return named({ name: node.key.name, node: node.key, removable: false })
   }
 
   return node.type === "TSConditionalType" ? inferred(node.extendsType) : []
 }
 
-const isSkipped = (node: ESTree.Node, key: string): boolean =>
+const isSkipped = ({ key, node }: { readonly key: string; readonly node: ESTree.Node }): boolean =>
   SKIPPED_KEYS[node.type]?.includes(key) === true ||
   (node.type === "ExportNamedDeclaration" && node.source !== null && key === "specifiers")
 
-const roleOf = (node: ESTree.Node, key: string, binding: boolean): Role => {
+const roleOf = ({ binding, key, node }: { readonly binding: boolean; readonly key: string; readonly node: ESTree.Node }): Role => {
   if (PROPERTY_KEYS[node.type] === key) {
     return "computed" in node && node.computed ? "visit" : "skip"
   }
@@ -306,23 +337,23 @@ const roleOf = (node: ESTree.Node, key: string, binding: boolean): Role => {
     return "binding"
   }
 
-  if (isSkipped(node, key)) {
+  if (isSkipped({ key, node })) {
     return "skip"
   }
 
   return node.type === "JSXOpeningElement" && key === "name" ? "jsxName" : "visit"
 }
 
-const addReference = (walk: Walk, node: NamedReference, scopes: Scopes): void => {
+const addReference = ({ node, scopes, walk }: { readonly node: NamedReference; readonly scopes: Scopes; readonly walk: Walk }): void => {
   const local = scopes.findLast((scope) => scope.has(node.name))?.get(node.name)
   const references = local === undefined ? walk.references.get(node.name) : local.references
 
   references?.push(node)
 }
 
-const record = (walk: Walk, node: ESTree.Node, scopes: Scopes): void => {
+const record = ({ node, scopes, walk }: { readonly node: ESTree.Node; readonly scopes: Scopes; readonly walk: Walk }): void => {
   if (node.type === "Identifier") {
-    addReference(walk, node, scopes)
+    addReference({ node, scopes, walk })
   }
 
   if (node.type === "ArrayExpression") {
@@ -342,21 +373,21 @@ const record = (walk: Walk, node: ESTree.Node, scopes: Scopes): void => {
   }
 }
 
-const visitJsxObject = (walk: Walk, node: ESTree.Node, scopes: Scopes): void => {
+const visitJsxObject = ({ node, scopes, walk }: { readonly node: ESTree.Node; readonly scopes: Scopes; readonly walk: Walk }): void => {
   if (node.type === "JSXIdentifier") {
-    addReference(walk, node, scopes)
+    addReference({ node, scopes, walk })
   }
 
   for (const [key, child] of childNodes(node)) {
     walk.parents.set(child, node)
 
     if (key === "object") {
-      visitJsxObject(walk, child, scopes)
+      visitJsxObject({ node: child, scopes, walk })
     }
   }
 }
 
-const scopeOf = (walk: Walk, node: ESTree.Node): Map<string, Tracked>[] => {
+const scopeOf = ({ node, walk }: { readonly node: ESTree.Node; readonly walk: Walk }): Map<string, Tracked>[] => {
   const declared = [...blockDeclarations(node), ...signatureDeclarations(node)]
   const tracked = declared.map((declaration): Tracked => {
     const references: ESTree.Node[] = []
@@ -369,11 +400,11 @@ const scopeOf = (walk: Walk, node: ESTree.Node): Map<string, Tracked>[] => {
   return tracked.length > 0 ? [new Map(tracked.map((entry) => [entry.name, entry]))] : []
 }
 
-const visitChildren = (walk: Walk, node: ESTree.Node, frame: Frame): void => {
-  const scopes = [...frame.scopes, ...scopeOf(walk, node)]
+const visitChildren = ({ frame, node, walk }: { readonly frame: Frame; readonly node: ESTree.Node; readonly walk: Walk }): void => {
+  const scopes = [...frame.scopes, ...scopeOf({ node, walk })]
 
   for (const [key, child] of childNodes(node)) {
-    const role = roleOf(node, key, frame.binding)
+    const role = roleOf({ binding: frame.binding, key, node })
 
     walk.parents.set(child, node)
 
@@ -385,18 +416,18 @@ const visitChildren = (walk: Walk, node: ESTree.Node, frame: Frame): void => {
 
 const VISITORS: Readonly<Record<Exclude<Role, "skip">, (walk: Walk, node: ESTree.Node, scopes: Scopes) => void>> = {
   binding: (walk, node, scopes) => {
-    visitChildren(walk, node, { binding: true, scopes })
+    visitChildren({ frame: { binding: true, scopes }, node, walk })
   },
 
   jsxName: (walk, node, scopes) => {
     if (node.type !== "JSXIdentifier" || !isIntrinsicElement(node.name)) {
-      visitJsxObject(walk, node, scopes)
+      visitJsxObject({ node, scopes, walk })
     }
   },
 
   visit: (walk, node, scopes) => {
-    record(walk, node, scopes)
-    visitChildren(walk, node, { binding: false, scopes })
+    record({ node, scopes, walk })
+    visitChildren({ frame: { binding: false, scopes }, node, walk })
   },
 }
 
@@ -420,7 +451,7 @@ const bindingSites = (statement: Statement): (ImportSite | LocalSite)[] => {
     }))
   }
 
-  return statementDeclarations(statement, true).map((declared) =>
+  return statementDeclarations({ node: statement, removable: true }).map((declared) =>
     Object.assign(declared, { kind: BINDING_KIND.LOCAL, path: [declared.name], statement }),
   )
 }
@@ -441,7 +472,7 @@ const ambientModules = (program: ESTree.Program): string[] => {
   )
 }
 
-export const analyzeModule = (file: string, source: string): SourceModule => {
+export const analyzeModule = ({ file, source }: { readonly file: string; readonly source: string }): SourceModule => {
   const { errors, program } = parseSync(file, source)
 
   if (errors.length > 0) {

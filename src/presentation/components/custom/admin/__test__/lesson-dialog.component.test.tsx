@@ -41,7 +41,7 @@ const CHAPTER_ID = "chapter-two"
 const renderDialog = async () => {
   const queryClient = adminQueryClient()
   vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdmin(<LessonDialog chapterId={CHAPTER_ID} trigger={<Button>{labels.curriculum.addLesson}</Button>} />, { queryClient })
+  renderAdmin({ queryClient, ui: <LessonDialog chapterId={CHAPTER_ID} trigger={<Button>{labels.curriculum.addLesson}</Button>} /> })
   const user = userEvent.setup({ delay: null })
   await user.click(screen.getByRole("button", { name: labels.curriculum.addLesson }))
   const dialog = await screen.findByRole("dialog")
@@ -49,7 +49,15 @@ const renderDialog = async () => {
   return { dialog, user }
 }
 
-const chooseOption = async (user: ReturnType<typeof userEvent.setup>, label: string, option: string): Promise<void> => {
+const chooseOption = async ({
+  label,
+  option,
+  user,
+}: {
+  readonly label: string
+  readonly option: string
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   await user.click(screen.getByRole("button", { name: new RegExp(label, "u") }))
   await user.click(await screen.findByRole("option", { name: option }))
 }
@@ -63,7 +71,13 @@ const fileInput = (dialog: HTMLElement): HTMLInputElement => {
   return input
 }
 
-const fillPolishSummary = async (user: ReturnType<typeof userEvent.setup>, text: string): Promise<void> => {
+const fillPolishSummary = async ({
+  text,
+  user,
+}: {
+  readonly text: string
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
   await user.click(screen.getByRole("button", { name: adminLabels.components.formLanguages.panel.open }))
   const panel = await screen.findByRole("dialog", { name: adminLabels.components.formLanguages.panel.title })
   await user.click(within(panel).getByRole("tab", { name: new RegExp(`^${labels.lesson.summary}`, "u") }))
@@ -88,13 +102,13 @@ describe("lesson dialog", () => {
     const { dialog, user } = await renderDialog()
     const recording = new File(["take"], "checkout.mp4", { type: "video/mp4" })
 
-    await fill(user, within(dialog).getByLabelText(labels.lesson.title), "Checkout")
-    await fill(user, within(dialog).getByLabelText(labels.lesson.summary), "Paying.")
-    await fill(user, within(dialog).getByLabelText(labels.lesson.slug), "checkout")
-    await chooseOption(user, labels.lesson.access, labels.lesson.accessLevels.account)
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.title), text: "Checkout", user })
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.summary), text: "Paying.", user })
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "checkout", user })
+    await chooseOption({ label: labels.lesson.access, option: labels.lesson.accessLevels.account, user })
     await user.upload(fileInput(dialog), recording)
     expect(within(dialog).getByText("checkout.mp4 · 0 kB")).toBeVisible()
-    await fillPolishSummary(user, "Płacenie.")
+    await fillPolishSummary({ text: "Płacenie.", user })
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
 
     await waitFor(() => {
@@ -118,14 +132,14 @@ describe("lesson dialog", () => {
   it("adds a text lesson without uploading the recording it no longer needs", async () => {
     const { dialog, user } = await renderDialog()
 
-    await fill(user, within(dialog).getByLabelText(labels.lesson.title), "Glossary")
-    await fill(user, within(dialog).getByLabelText(labels.lesson.summary), "Words.")
-    await fill(user, within(dialog).getByLabelText(labels.lesson.slug), "words")
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.title), text: "Glossary", user })
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.summary), text: "Words.", user })
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "words", user })
     await user.upload(fileInput(dialog), new File(["take"], "words.mp4", { type: "video/mp4" }))
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.removeRecording.replace("{name}", "words.mp4") }))
     expect(within(dialog).getByRole("button", { name: labels.lessonEditor.video.drop.choose })).toBeVisible()
     await user.upload(fileInput(dialog), new File(["take"], "words.mp4", { type: "video/mp4" }))
-    await chooseOption(user, labels.lesson.format, labels.lesson.formats.text)
+    await chooseOption({ label: labels.lesson.format, option: labels.lesson.formats.text, user })
     expect(within(dialog).queryByText(labels.lesson.recording)).toBeNull()
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
 

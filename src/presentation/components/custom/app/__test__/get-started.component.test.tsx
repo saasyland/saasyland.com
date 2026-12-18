@@ -81,18 +81,28 @@ const license = (fields: Partial<License["select"]> = {}): License["select"] => 
   ...fields,
 })
 
-const renderChecklist = (owned: License["select"] | undefined, session = confirmedSession, includesKey = true) => {
+const renderChecklist = ({
+  includesKey = true,
+  owned,
+  session = confirmedSession,
+}: {
+  readonly includesKey?: boolean
+  readonly owned: License["select"] | undefined
+  readonly session?: typeof confirmedSession
+}) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: owned })
   queryClient.setQueryData(currentLicenseKeyQuery.queryKey, session.user.emailVerified ? { key: owned?.key } : UNCONFIRMED_KEY)
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
 
-  return renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <GetStarted includesKey={includesKey} />
-    </IntlProvider>,
-    { queryClient },
-  )
+  return renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <GetStarted includesKey={includesKey} />
+      </IntlProvider>
+    ),
+  })
 }
 
 const advance = async (milliseconds: number): Promise<void> => {
@@ -125,7 +135,7 @@ afterEach(() => {
 
 describe("the steps from a licence to a first project", () => {
   it("leaves the key out where the page shows it already, and numbers the commands from one", () => {
-    renderChecklist(license(), confirmedSession, false)
+    renderChecklist({ includesKey: false, owned: license(), session: confirmedSession })
 
     expect(stepStates()).toStrictEqual([true, false, false])
     expect(screen.getByRole("progressbar", { name: nameMatching("1 of 3 done") })).toHaveAttribute("aria-valuenow", "1")
@@ -134,7 +144,7 @@ describe("the steps from a licence to a first project", () => {
   })
 
   it("marks the purchase done and lists the key and the commands that activate it and generate a project, each to copy", () => {
-    renderChecklist(license())
+    renderChecklist({ owned: license() })
 
     expect(within(checklist()).getByText(setup.steps.purchase.replace("{tier}", pricingMessages.tiers.complete.name))).toBeVisible()
     expect(screen.getByRole("progressbar", { name: nameMatching("1 of 4 done") })).toHaveAttribute("aria-valuenow", "1")
@@ -151,7 +161,7 @@ describe("the steps from a licence to a first project", () => {
 
   it("ticks the key once it is copied, then each command once the licence server records it, and stops checking", async () => {
     currentLicenseMock.mockResolvedValue({ license: license() })
-    renderChecklist(license())
+    renderChecklist({ owned: license() })
 
     await act(async () => {
       fireEvent.click(screen.getByRole("button", { name: copy.key }))
@@ -181,7 +191,7 @@ describe("the steps from a licence to a first project", () => {
     const pending = license({ key: JSON_NULL, polarLicenseKeyId: JSON_NULL })
     currentLicenseMock.mockResolvedValue({ license: pending })
     licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
-    renderChecklist(pending)
+    renderChecklist({ owned: pending })
 
     expect(within(checklist()).getByText(setup.steps.key.pending)).toBeVisible()
     expect(screen.queryByRole("button", { name: copy.key })).toBeNull()
@@ -198,7 +208,7 @@ describe("the steps from a licence to a first project", () => {
     const pending = license({ key: JSON_NULL, polarLicenseKeyId: JSON_NULL })
     currentLicenseMock.mockResolvedValue({ license: pending })
     licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
-    renderChecklist(pending)
+    renderChecklist({ owned: pending })
 
     await advance(LICENSE_KEY_WAIT_MS)
 
@@ -207,7 +217,7 @@ describe("the steps from a licence to a first project", () => {
   })
 
   it("asks for the confirmed email in the key's step, without the key, while the commands stay listed", () => {
-    renderChecklist(license(), unconfirmedSession)
+    renderChecklist({ owned: license(), session: unconfirmedSession })
 
     const keyStep = within(checklist()).getAllByRole("listitem")[1] ?? checklist()
     expect(within(keyStep).getByText(confirmedSession.user.email, { selector: "p > strong" })).toBeVisible()
@@ -223,13 +233,13 @@ describe("the steps from a licence to a first project", () => {
   })
 
   it.each([LICENSE_STATUS.REFUNDED, LICENSE_STATUS.REVOKED])("shows nothing for a %s licence", (status) => {
-    const { container } = renderChecklist(license({ status }))
+    const { container } = renderChecklist({ owned: license({ status }) })
 
     expect(container).toBeEmptyDOMElement()
   })
 
   it("shows nothing to an account without a licence", () => {
-    const { container } = renderChecklist(undefined)
+    const { container } = renderChecklist({ owned: undefined })
 
     expect(container).toBeEmptyDOMElement()
   })

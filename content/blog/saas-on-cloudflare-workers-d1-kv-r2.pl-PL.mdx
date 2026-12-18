@@ -331,16 +331,16 @@ Unikaj wzorca, który wydaje się naturalny przy innych bazach: odczytaj wiersz,
 **Licznik, który nie może przekroczyć limitu.** Limiter żądań zlicza żądanie jednym upsertem na każdy limit. Warunek `setWhere` sprawia, że baza danych odmawia zliczenia żądania, które już przekroczyło swój limit, więc dwa izolaty, które w tej samej chwili zliczają tego samego klienta, nie przepuszczą obu żądań ponad limit:
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
+const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert
     .onConflictDoUpdate({
       set: {
         attempts: sql`case when ${expired} then 1 else ${rateLimit.attempts} + 1 end`,
-        expiresAt: sql`case when ${expired} then ${windowEnd(input, now).getTime()} else ${rateLimit.expiresAt} end`,
+        expiresAt: sql`case when ${expired} then ${windowEnd({ now, rateLimitInput: input }).getTime()} else ${rateLimit.expiresAt} end`,
       },
-      setWhere: not(refuses(input, now)),
+      setWhere: not(refuses({ now, rateLimitInput: input })),
       target: rateLimit.key,
     })
     .returning({ resetsAt: rateLimit.expiresAt })
@@ -438,7 +438,7 @@ W Workers wdrożenie jest atomowe dla kodu, ale nie dla danych: nowy Worker od r
 W saasyland.com schematy są w modułach tabel. `bun run db:generate` zamienia zmianę schematu w plik SQL z prefiksem znacznika czasu w `src/integrations/drizzle-orm/migrations/`, commitowany razem ze zmianą, a Vitest stosuje każdą migrację do bazy SQLite w pamięci, zanim uruchomią się testy integracyjne. `cf d1 migrations apply` stosuje je do D1 i zapisuje każdy zastosowany plik w tabeli `d1_migrations`, więc wdrożenie uruchamia tylko nowe. `bun run db:migrate:production` uruchamia skrypt `scripts/d1-migrations.ts`, który przekazuje poleceniu identyfikator bazy danych przypisany danemu trybowi w `cloudflare.config.ts`:
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = (command: string, mode: string): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
   "exec",
   "cf",
   "d1",

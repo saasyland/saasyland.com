@@ -31,14 +31,14 @@ export const sendUnmatchedOrderAlert = async ({ order, tier }: UnmatchedOrderAle
   const currency = orderCurrencySchema.parse(order.currency)
   const [messages, tierName] = await Promise.all([
     loadNamespace<typeof alertMessages>({ locale, namespace: UNMATCHED_ORDER_ALERT_EMAIL_NAMESPACE }),
-    localizedTierName(locale, tier),
+    localizedTierName({ locale, tier }),
   ])
 
   await sendEmail({
     from: NOTIFICATIONS_EMAIL,
     idempotency: { purpose: LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT, token: order.id },
     react: createElement(UnmatchedOrderAlertEmail, {
-      amount: fromMinorUnits(order.total_amount, currency),
+      amount: fromMinorUnits({ currency, minorUnits: order.total_amount }),
       currency,
       customer: order.customer,
       locale,

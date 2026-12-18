@@ -34,7 +34,9 @@ export const COURSE_GRID_ID = "courses"
 
 const TitleCell = ({ row }: CellContext<DataGridFeatures, CourseRow, CourseRow["title"]>): JSX.Element => (
   <div className="flex min-w-0 flex-col">
-    <span className="truncate text-sm font-medium text-foreground">{localize(row.original.title, getCurrentLocale())}</span>
+    <span className="truncate text-sm font-medium text-foreground">
+      {localize({ locale: getCurrentLocale(), text: row.original.title })}
+    </span>
     <span className="truncate font-mono text-spec text-muted-foreground">{`${ROUTES.COURSES}/${row.original.slug}`}</span>
   </div>
 )
@@ -68,7 +70,7 @@ const PositionCell = ({ getValue }: CellContext<DataGridFeatures, CourseRow, num
 export const CourseActions = ({ row }: { readonly row: CourseRow }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.actions")
   const [isDeleting, setIsDeleting] = useState(false)
-  const title = localize(row.title, getCurrentLocale())
+  const title = localize({ locale: getCurrentLocale(), text: row.title })
   const path = `${ROUTES.COURSES}/${row.slug}`
 
   const copyLink = async (): Promise<void> => {
@@ -146,7 +148,7 @@ export const useCourseColumns = (): DataGridColumn<CourseRow>[] => {
           header: t("table.headers.course"),
           id: "course",
           meta: {
-            export: ({ slug, title }) => `${localize(title, getCurrentLocale())} (/courses/${slug})`,
+            export: ({ slug, title }) => `${localize({ locale: getCurrentLocale(), text: title })} (/courses/${slug})`,
             filter: { kind: DATA_GRID_FILTER.TEXT },
             pinned: DATA_GRID_PIN.START,
           },

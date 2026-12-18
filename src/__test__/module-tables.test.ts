@@ -54,7 +54,7 @@ describe("collectModuleTables", () => {
         'export const widget = sqliteTable(\n  "widget",\n  {},\n)\nexport const part = sqliteTable("widget_part", {})',
     })
 
-    expect(collectModuleTables(root, [`${root}/lib/*.ts`])).toStrictEqual({
+    expect(collectModuleTables({ root, serverFunctionSources: [`${root}/lib/*.ts`] })).toStrictEqual({
       checkedPermissions: ["widget.list", "widget.read"],
       modules: [["widget", ["widget", "widget_part"], ["get-public-widgets", "get-widgets", "rename-widget", "send-widget-email"]]],
       permissions: [

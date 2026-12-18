@@ -10,7 +10,7 @@ import { accountZodSchemas } from "~/src/modules/account/account.zod"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const unlinkAccount = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("unlink-account", RATE_LIMITS.SENSITIVE), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "unlink-account" }), authorized()])
   .validator((input: Account["unlinkAccount"]) => accountZodSchemas.unlinkAccount.parse(input))
   .handler(({ context, data }) => auth.api.unlinkAccount({ body: data, headers: context.requestHeaders }))
 

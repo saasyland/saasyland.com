@@ -62,16 +62,22 @@ const resizeBody = (height?: number) => {
   })
 }
 
-const renderNavigation = (
-  ui: ReactElement = <Navigation />,
-  options: { router?: ReturnType<typeof createTestRouter>; wrapper?: typeof StrictMode } = {},
-) =>
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      {ui}
-    </IntlProvider>,
-    options,
-  )
+const renderNavigation = ({
+  ui = <Navigation />,
+  ...options
+}: {
+  readonly router?: ReturnType<typeof createTestRouter>
+  readonly ui?: ReactElement
+  readonly wrapper?: typeof StrictMode
+} = {}) =>
+  renderWithRouter({
+    ...options,
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        {ui}
+      </IntlProvider>
+    ),
+  })
 
 const hrefOf = getHeaderHref("en-US")
 
@@ -142,7 +148,7 @@ describe("public navigation links", () => {
   })
 
   it.each(HEADER_NAVIGATION)("marks $key as the current page with a dot only where the visitor is", (entry) => {
-    const { container } = renderNavigation(<Navigation />, { router: createTestRouter(hrefOf(entry)) })
+    const { container } = renderNavigation({ router: createTestRouter({ path: hrefOf(entry) }), ui: <Navigation /> })
     const current = within(screen.getByRole("navigation", { name: navigationMessages.ariaLabel })).getByRole("link", {
       current: "page",
       name: pageLabel(entry),
@@ -155,16 +161,16 @@ describe("public navigation links", () => {
   })
 
   it("marks only the logo current on the rest of the home page, and nothing on a page the header does not list", () => {
-    renderNavigation(<Navigation />, { router: createTestRouter(ROUTES.HOME) })
+    renderNavigation({ router: createTestRouter({ path: ROUTES.HOME }), ui: <Navigation /> })
     expect(currentLinks()).toStrictEqual([APP_NAME])
     cleanup()
 
-    renderNavigation(<Navigation />, { router: createTestRouter(ROUTES.LICENCE) })
+    renderNavigation({ router: createTestRouter({ path: ROUTES.LICENCE }), ui: <Navigation /> })
     expect(currentLinks()).toStrictEqual([])
   })
 
   it("marks Pricing on the pricing section and never the call to action that leads there", () => {
-    renderNavigation(<Navigation />, { router: createTestRouter(PRICING_PATH) })
+    renderNavigation({ router: createTestRouter({ path: PRICING_PATH }), ui: <Navigation /> })
 
     expect(currentLinks()).toStrictEqual([APP_NAME, ...PRICING_LABELS])
     expect(callToAction(screen.getByRole("navigation", { name: navigationMessages.ariaLabel }))).not.toHaveAttribute("aria-current")
@@ -203,12 +209,14 @@ describe("mobile menu", () => {
   })
 
   it("hides the rest of the page from assistive technology while it is open, and leaves what was hidden before", () => {
-    const { container, unmount } = renderNavigation(
-      <>
-        <Navigation />
-        <p aria-hidden />
-      </>,
-    )
+    const { container, unmount } = renderNavigation({
+      ui: (
+        <>
+          <Navigation />
+          <p aria-hidden />
+        </>
+      ),
+    })
     const hiddenBefore = container.querySelector(":scope > p")
     const banner = screen.getByRole("banner")
 
@@ -245,7 +253,7 @@ describe("mobile menu", () => {
   })
 
   it("lists the logo, the header entries in their order and the call to action, and closes after any of them", () => {
-    renderNavigation(<Navigation />, { router: createTestRouter(ROUTES.LICENCE) })
+    renderNavigation({ router: createTestRouter({ path: ROUTES.LICENCE }), ui: <Navigation /> })
     toggleMenu("open")
 
     expect(entryLinks(menu())).toStrictEqual(HEADER_NAVIGATION.map((entry) => [pageLabel(entry), hrefOf(entry)]))
@@ -264,7 +272,7 @@ describe("mobile menu", () => {
   })
 
   it("marks Pricing on the pricing section and never the call to action", () => {
-    renderNavigation(<Navigation />, { router: createTestRouter(PRICING_PATH) })
+    renderNavigation({ router: createTestRouter({ path: PRICING_PATH }), ui: <Navigation /> })
 
     expect(
       within(menu())
@@ -377,7 +385,7 @@ describe("navigation scroll progress", () => {
   })
 
   it("disconnects and reattaches the progress fallback safely in Strict Mode", () => {
-    const { unmount } = renderNavigation(<Navigation />, { wrapper: StrictMode })
+    const { unmount } = renderNavigation({ ui: <Navigation />, wrapper: StrictMode })
     expect(observeSize).toHaveBeenCalledTimes(2)
     expect(disconnectSize).toHaveBeenCalledOnce()
     expect(screen.getByRole("banner")).toBeInTheDocument()
@@ -424,9 +432,9 @@ describe("header preloading", () => {
   })
 
   it("loads the page of every header entry through the router once a visitor has interacted and the browser is idle, and not before", () => {
-    const router = createTestRouter(ROUTES.LICENCE)
+    const router = createTestRouter({ path: ROUTES.LICENCE })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    renderNavigation(<Navigation />, { router })
+    renderNavigation({ router, ui: <Navigation /> })
 
     becomeIdle()
     expect(preloadRoute).not.toHaveBeenCalled()
@@ -439,12 +447,14 @@ describe("header preloading", () => {
   it("loads only the code of the workspace the account link leads to, so a marketing page never runs the console's guard or loaders", async () => {
     document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
     sessionRequest.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
-    const router = createTestRouter(ROUTES.LICENCE)
+    const router = createTestRouter({ path: ROUTES.LICENCE })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
     const loadRouteChunk = vi.spyOn(router, "loadRouteChunk").mockResolvedValue(undefined)
-    renderNavigation(<Navigation />, { router })
+    renderNavigation({ router, ui: <Navigation /> })
     await waitFor(() => {
-      expect(accountLink(screen.getByRole("navigation", { name: navigationMessages.ariaLabel }), ROUTES.ADMIN.INDEX)).toBeDefined()
+      expect(
+        accountLink({ href: ROUTES.ADMIN.INDEX, scope: screen.getByRole("navigation", { name: navigationMessages.ariaLabel }) }),
+      ).toBeDefined()
     })
 
     interact()
@@ -456,9 +466,9 @@ describe("header preloading", () => {
   })
 
   it("loads them again, all but the page on screen, once a visitor interacts with the next page", async () => {
-    const router = createTestRouter(ROUTES.LICENCE)
+    const router = createTestRouter({ path: ROUTES.LICENCE })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    renderNavigation(<Navigation />, { router })
+    renderNavigation({ router, ui: <Navigation /> })
     interact()
     becomeIdle()
 
@@ -472,9 +482,9 @@ describe("header preloading", () => {
   })
 
   it("loads nothing when the header goes away before the browser is idle", () => {
-    const router = createTestRouter(ROUTES.LICENCE)
+    const router = createTestRouter({ path: ROUTES.LICENCE })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    const { unmount } = renderNavigation(<Navigation />, { router })
+    const { unmount } = renderNavigation({ router, ui: <Navigation /> })
     interact()
 
     unmount()
@@ -484,7 +494,7 @@ describe("header preloading", () => {
   })
 })
 
-const accountLink = (scope: HTMLElement, href: string): HTMLElement | undefined =>
+const accountLink = ({ href, scope }: { readonly href: string; readonly scope: HTMLElement }): HTMLElement | undefined =>
   within(scope)
     .getAllByRole("link", { hidden: true })
     .find((link) => link.getAttribute("href") === href)
@@ -499,7 +509,7 @@ describe("signed-in visitors", () => {
 
   it("shows only the label the page's mark selects, so the link is as wide as the label it shows", () => {
     renderNavigation()
-    const link = accountLink(screen.getByRole("navigation", { name: navigationMessages.ariaLabel }), ROUTES.AUTH.SIGN_IN)
+    const link = accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: screen.getByRole("navigation", { name: navigationMessages.ariaLabel }) })
 
     expect([...(link?.children ?? [])].map((label) => [label.textContent, label.className])).toStrictEqual([
       [signInLabel, "signed-in:hidden"],
@@ -519,10 +529,10 @@ describe("signed-in visitors", () => {
       const nav = screen.getByRole("navigation", { name: navigationMessages.ariaLabel })
 
       await waitFor(() => {
-        expect(accountLink(nav, workspace)).toHaveTextContent(accountLabel)
+        expect(accountLink({ href: workspace, scope: nav })).toHaveTextContent(accountLabel)
       })
-      expect(accountLink(nav, ROUTES.AUTH.SIGN_IN)).toBeUndefined()
-      expect(accountLink(menu(), workspace)).toHaveTextContent(accountLabel)
+      expect(accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: nav })).toBeUndefined()
+      expect(accountLink({ href: workspace, scope: menu() })).toHaveTextContent(accountLabel)
       expect(document.documentElement).toHaveAttribute(SESSION_ATTRIBUTE)
     },
   )
@@ -533,14 +543,14 @@ describe("signed-in visitors", () => {
     sessionRequest.mockReturnValue(session.promise)
     renderNavigation()
     const nav = screen.getByRole("navigation", { name: navigationMessages.ariaLabel })
-    const headerLink = accountLink(nav, ROUTES.AUTH.SIGN_IN)
-    const menuLink = accountLink(menu(), ROUTES.AUTH.SIGN_IN)
+    const headerLink = accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: nav })
+    const menuLink = accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: menu() })
     session.resolve(createAuthSessionFixture())
 
     await waitFor(() => {
-      expect(accountLink(nav, ROUTES.APP.INDEX)).toBe(headerLink)
+      expect(accountLink({ href: ROUTES.APP.INDEX, scope: nav })).toBe(headerLink)
     })
-    expect(accountLink(menu(), ROUTES.APP.INDEX)).toBe(menuLink)
+    expect(accountLink({ href: ROUTES.APP.INDEX, scope: menu() })).toBe(menuLink)
   })
 
   it("removes the mark of a page whose session has ended, and keeps its link on sign-in", async () => {
@@ -552,14 +562,18 @@ describe("signed-in visitors", () => {
       expect(document.documentElement).not.toHaveAttribute(SESSION_ATTRIBUTE)
     })
     expect(sessionRequest).toHaveBeenCalledOnce()
-    expect(accountLink(screen.getByRole("navigation", { name: navigationMessages.ariaLabel }), ROUTES.AUTH.SIGN_IN)).toBeVisible()
+    expect(
+      accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: screen.getByRole("navigation", { name: navigationMessages.ariaLabel }) }),
+    ).toBeVisible()
   })
 
   it("keeps sign-in, and asks for no session, on a page the Worker left unmarked", () => {
     sessionRequest.mockResolvedValue(createAuthSessionFixture())
     renderNavigation()
 
-    expect(accountLink(screen.getByRole("navigation", { name: navigationMessages.ariaLabel }), ROUTES.AUTH.SIGN_IN)).toBeVisible()
+    expect(
+      accountLink({ href: ROUTES.AUTH.SIGN_IN, scope: screen.getByRole("navigation", { name: navigationMessages.ariaLabel }) }),
+    ).toBeVisible()
     expect(sessionRequest).not.toHaveBeenCalled()
   })
 })

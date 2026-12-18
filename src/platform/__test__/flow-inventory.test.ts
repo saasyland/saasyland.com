@@ -31,7 +31,15 @@ const listing = (): { child: ChildProcess; stdout: PassThrough } => {
   return { child, stdout }
 }
 
-const print = async ({ child, stdout }: { child: ChildProcess; stdout: PassThrough }, output: string): Promise<void> => {
+const print = async ({
+  child,
+  output,
+  stdout,
+}: {
+  readonly child: ChildProcess
+  readonly output: string
+  readonly stdout: PassThrough
+}): Promise<void> => {
   stdout.end(output)
   await once(stdout, "end")
   child.emit("close", 0)
@@ -42,11 +50,11 @@ describe("readBrowserTestList", () => {
     const started = listing()
     const list = readBrowserTestList()
 
-    await print(started, LISTING)
+    await print({ ...started, output: LISTING })
 
     await expect(list).resolves.toBe(LISTING)
     expect(spawn).toHaveBeenLastCalledWith(
-      packageExecutable(PACKAGE_EXECUTABLE.VP),
+      packageExecutable({ name: PACKAGE_EXECUTABLE.VP }),
       ["exec", "playwright", "test", "--config", PLAYWRIGHT_CONFIG_DIRECTORY, "--list", "--reporter=json", "--project=chromium"],
       { stdio: ["ignore", "pipe", "ignore"] },
     )
@@ -67,7 +75,7 @@ describe("listBrowserTests", () => {
     const started = listing()
     const tests = listBrowserTests()
 
-    await print(started, LISTING)
+    await print({ ...started, output: LISTING })
 
     await expect(tests).resolves.toStrictEqual([{ skipped: false, spec: SPEC, title: TITLE }])
   })

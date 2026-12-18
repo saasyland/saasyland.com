@@ -35,9 +35,9 @@ export const getCurrentOrders = createServerFn({ method: "GET" })
         id,
         invoiceNumber,
         placedAt,
-        refunded: moneyOf(refundedAmount, currency),
+        refunded: moneyOf({ code: currency, minorUnits: refundedAmount }),
         status,
-        total: moneyOf(totalAmount, currency),
+        total: moneyOf({ code: currency, minorUnits: totalAmount }),
       })),
     }
   })

@@ -9,6 +9,7 @@ import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
+import { CURSOR, HALF, type Point, TOUR, between, cursorOverlay, easeInOutSine, travelSeconds } from "~/src/platform/readme-tour"
 
 import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
 
@@ -34,27 +35,10 @@ const THEME = "dark"
 const WARM_UP = { RENDERED_FRAMES: 2, STEP_PX: 700 } as const
 const FRAME_NAME_DIGITS = 5
 const SIZE_DECIMALS = 2
-const HALF = 0.5
 const PAGE_SCROLLER = "[data-page-scroller]"
 const SIDEBAR_LINK = '[data-sidebar="menu-button"]'
 const SIGN_IN_FORM = { EMAIL: "#sign-in-email", PASSWORD: "#sign-in-password", SUBMIT: "sign-in-form-submit-button" } as const
 const TWO_FACTOR_FORM = { CODE: "#two-factor-code", SUBMIT: "two-factor-form-submit-button" } as const
-
-const TOUR = {
-  FILE: "landing-page-tour.webp",
-  FPS: 15,
-  HERO_HOLD_SECONDS: 2.5,
-  MAX_MEBIBYTES: 5,
-  QUALITY: { MAX: 75, MIN: 60, STEP: 5 },
-  SECTION_OFFSET_PX: -64,
-  SLOW_MOTION: 4,
-  TRAVEL_PX_PER_SECOND: 1400,
-  TRAVEL_SECONDS: { MAX: 1.4, MIN: 0.6 },
-  VIEWPORT: { height: 800, width: 1280 },
-  WIDTH: 896,
-} as const
-
-const TOUR_HEIGHT = Math.round((TOUR.VIEWPORT.height * TOUR.WIDTH) / TOUR.VIEWPORT.width)
 
 const TOUR_ENCODING = ["-loop", "0", "-lossy", "-m", "4", "-kmin", "6", "-kmax", "10"] as const
 
@@ -69,19 +53,6 @@ const TOUR_STOPS = [
   { hold: 2, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.PRICING },
   { hold: 1, offset: TOUR.SECTION_OFFSET_PX, section: MARKETING_SECTION_IDS.GATE },
 ] as const
-
-const CURSOR = {
-  FILL: "white",
-  OUTLINE: "black",
-  OUTLINE_PX: 1.2,
-  PATH: "M3 2.5 L3 18.2 L7.1 14.4 L9.8 20.3 L12.7 19 L10.1 13.2 L15.8 13.2 Z",
-  PRESS: { SCALE: 0.88, SECONDS: 0.2 },
-  REST: { x: 1256, y: 600 },
-  RIPPLE: { GROWTH: 0.8, OPACITY: 0.55, RADIUS_PX: 18, SECONDS: 0.45, START: 0.4, STROKE_PX: 2 },
-  SCALE: 1.25,
-  SHADOW: { BLUR_PX: 1.5, OFFSET_PX: 2, OPACITY: 0.5 },
-  TIP: { x: 3, y: 2.5 },
-} as const
 
 const FULL_PAGE = { FILE: "landing-page.jpg", QUALITY: 55, VIEWPORT: { height: 900, width: 1440 } } as const
 
@@ -115,11 +86,6 @@ interface TourPlan {
   readonly duration: number
   readonly last: number
   readonly segments: readonly Segment[]
-}
-
-interface Point {
-  readonly x: number
-  readonly y: number
 }
 
 interface View {
@@ -223,7 +189,7 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
       email: admin.email,
       from: ROUTES.AUTH.SIGN_IN,
       password: TEST_PASSWORD,
-      secondStep: { at: ROUTES.AUTH.TWO_FACTOR, code: () => totpCode(TEST_TWO_FACTOR_SECRET) },
+      secondStep: { at: ROUTES.AUTH.TWO_FACTOR, code: () => totpCode({ secret: TEST_TWO_FACTOR_SECRET }) },
       to: ROUTES.ADMIN.INDEX,
     },
     stops: [
@@ -244,14 +210,7 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
 
 const range = (count: number): number[] => Array.from({ length: count }, (_, index) => index)
 
-const easeInOutSine = (progress: number): number => HALF - HALF * Math.cos(Math.PI * progress)
-
-const between = (from: number, to: number, progress: number): number => Math.round(from + (to - from) * progress)
-
-const travelSeconds = (distance: number): number =>
-  Math.min(TOUR.TRAVEL_SECONDS.MAX, Math.max(TOUR.TRAVEL_SECONDS.MIN, distance / TOUR.TRAVEL_PX_PER_SECOND))
-
-const scrollTo = async (page: Page, top: number): Promise<void> => {
+const scrollTo = async ({ page, top }: { readonly page: Page; readonly top: number }): Promise<void> => {
   await page.evaluate(
     ([selector, scrollTop]) => {
       const scroller = document.querySelector(selector) ?? document.documentElement
@@ -268,7 +227,7 @@ const maxScroll = (page: Page): Promise<number> =>
     return scroller.scrollHeight - scroller.clientHeight
   }, PAGE_SCROLLER)
 
-const renderedFrames = async (page: Page, count: number): Promise<void> => {
+const renderedFrames = async ({ count, page }: { readonly count: number; readonly page: Page }): Promise<void> => {
   await page.evaluate(async (frames) => {
     const { promise, resolve } = Promise.withResolvers<void>()
     const tick = (remaining: number): void => {
@@ -286,7 +245,7 @@ const renderedFrames = async (page: Page, count: number): Promise<void> => {
   }, count)
 }
 
-const frameAt = async (page: Page, deadline: number): Promise<void> => {
+const frameAt = async ({ deadline, page }: { readonly deadline: number; readonly page: Page }): Promise<void> => {
   await page.evaluate(async (at) => {
     const { promise, resolve } = Promise.withResolvers<void>()
     const tick = (now: number): void => {
@@ -331,18 +290,31 @@ const settle = async (page: Page): Promise<void> => {
   const height = await maxScroll(page)
   const tops = range(Math.ceil(height / WARM_UP.STEP_PX) + 1).map((index) => index * WARM_UP.STEP_PX)
 
-  await mapInSequence(tops, async (top) => {
-    await scrollTo(page, top)
-    await renderedFrames(page, WARM_UP.RENDERED_FRAMES)
+  await mapInSequence({
+    items: tops,
+
+    run: async (top) => {
+      await scrollTo({ page, top })
+      await renderedFrames({ count: WARM_UP.RENDERED_FRAMES, page })
+    },
   })
-  await scrollTo(page, 0)
+  await scrollTo({ page, top: 0 })
   await page.waitForLoadState("networkidle")
   await finishedAnimations(page)
 }
 
-const framePath = (frames: string, frame: number): string => join(frames, `${String(frame).padStart(FRAME_NAME_DIGITS, "0")}.png`)
+const framePath = ({ frame, frames }: { readonly frame: number; readonly frames: string }): string =>
+  join(frames, `${String(frame).padStart(FRAME_NAME_DIGITS, "0")}.png`)
 
-const saveFrame = async (shot: Buffer, path: string, overlay: readonly Buffer[]): Promise<void> => {
+const saveFrame = async ({
+  overlay,
+  path,
+  shot,
+}: {
+  readonly overlay: readonly Buffer[]
+  readonly path: string
+  readonly shot: Buffer
+}): Promise<void> => {
   await sharp(shot)
     .resize({ kernel: "lanczos3", width: TOUR.WIDTH })
     .composite(overlay.map((input) => ({ input })))
@@ -387,7 +359,7 @@ const tourPlan = async (page: Page): Promise<TourPlan> => {
   return { duration: clock, last: at, segments }
 }
 
-const scrollAt = ({ last, segments }: TourPlan, time: number): number => {
+const scrollAt = ({ time, tourPlan: { last, segments } }: { readonly time: number; readonly tourPlan: TourPlan }): number => {
   const segment = segments.find(({ end, start }) => time >= start && time < end)
 
   if (segment === undefined) {
@@ -396,7 +368,7 @@ const scrollAt = ({ last, segments }: TourPlan, time: number): number => {
 
   const progress = Math.min(1, Math.max(0, (time - segment.start) / (segment.end - segment.start)))
 
-  return between(segment.from, segment.to, easeInOutSine(progress))
+  return between({ from: segment.from, progress: easeInOutSine(progress), to: segment.to })
 }
 
 const slowDown = async (page: Page): Promise<void> => {
@@ -424,7 +396,15 @@ const slowDown = async (page: Page): Promise<void> => {
   }, TOUR.SLOW_MOTION)
 }
 
-const recordTour = async (browser: Browser, baseUrl: string, frames: string): Promise<void> => {
+const recordTour = async ({
+  baseUrl,
+  browser,
+  frames,
+}: {
+  readonly baseUrl: string
+  readonly browser: Browser
+  readonly frames: string
+}): Promise<void> => {
   const page = await browser.newPage({ colorScheme: THEME, viewport: TOUR.VIEWPORT })
 
   await page.goto(new URL(ROUTES.HOME, baseUrl).href)
@@ -433,86 +413,68 @@ const recordTour = async (browser: Browser, baseUrl: string, frames: string): Pr
   await slowDown(page)
   const started = await pageClock(page)
 
-  await mapInSequence(range(Math.round(plan.duration * TOUR.FPS)), async (frame) => {
-    const time = frame / TOUR.FPS
-    await scrollTo(page, scrollAt(plan, time))
-    await frameAt(page, started + time * MILLISECONDS_PER_SECOND)
-    await saveFrame(await page.screenshot(), framePath(frames, frame), [])
+  await mapInSequence({
+    items: range(Math.round(plan.duration * TOUR.FPS)),
+
+    run: async (frame) => {
+      const time = frame / TOUR.FPS
+      await scrollTo({ page, top: scrollAt({ time, tourPlan: plan }) })
+      await frameAt({ deadline: started + time * MILLISECONDS_PER_SECOND, page })
+      await saveFrame({ overlay: [], path: framePath({ frame, frames }), shot: await page.screenshot() })
+    },
   })
   await page.close()
 }
 
-const svgAttributes = (attributes: Readonly<Record<string, number | string>>): string =>
-  Object.entries(attributes)
-    .map(([name, value]) => `${name}="${String(value)}"`)
-    .join(" ")
-
-const rippleRing = ({ x, y }: Point, ripple: number): string => {
-  if (ripple <= 0 || ripple >= 1) {
-    return ""
-  }
-
-  return `<circle ${svgAttributes({
-    cx: x,
-    cy: y,
-    fill: "none",
-    r: CURSOR.RIPPLE.RADIUS_PX * (CURSOR.RIPPLE.START + CURSOR.RIPPLE.GROWTH * ripple),
-    stroke: CURSOR.FILL,
-    "stroke-opacity": CURSOR.RIPPLE.OPACITY * (1 - ripple),
-    "stroke-width": CURSOR.RIPPLE.STROKE_PX,
-  })}/>`
-}
-
-const cursorOverlay = (pointer: Point, pressed: boolean, ripple: number): Buffer => {
-  const scale = pressed ? CURSOR.SCALE * CURSOR.PRESS.SCALE : CURSOR.SCALE
-  const shadow = `<filter id="shadow"><feDropShadow ${svgAttributes({
-    dx: 0,
-    dy: CURSOR.SHADOW.OFFSET_PX,
-    "flood-color": CURSOR.OUTLINE,
-    "flood-opacity": CURSOR.SHADOW.OPACITY,
-    stdDeviation: CURSOR.SHADOW.BLUR_PX,
-  })}/></filter>`
-  const arrow = `<path ${svgAttributes({
-    d: CURSOR.PATH,
-    fill: CURSOR.FILL,
-    filter: "url(#shadow)",
-    stroke: CURSOR.OUTLINE,
-    "stroke-linejoin": "round",
-    "stroke-width": CURSOR.OUTLINE_PX,
-    transform: `translate(${String(pointer.x)} ${String(pointer.y)}) scale(${String(scale)}) translate(${String(-CURSOR.TIP.x)} ${String(-CURSOR.TIP.y)})`,
-  })}/>`
-  const canvas = svgAttributes({
-    height: TOUR_HEIGHT,
-    viewBox: `0 0 ${String(TOUR.VIEWPORT.width)} ${String(TOUR.VIEWPORT.height)}`,
-    width: TOUR.WIDTH,
-    xmlns: "http://www.w3.org/2000/svg",
-  })
-
-  return Buffer.from(`<svg ${canvas}>${shadow}${rippleRing(pointer, ripple)}${arrow}</svg>`)
-}
-
-const film = async ({ frames, page, session }: Camera, reel: Reel, { pressed, seconds, to }: Shot): Promise<Reel> => {
+const film = async ({
+  camera: { frames, page, session },
+  reel,
+  shot: { pressed, seconds, to },
+}: {
+  readonly camera: Camera
+  readonly reel: Reel
+  readonly shot: Shot
+}): Promise<Reel> => {
   const count = Math.round(seconds * TOUR.FPS)
 
   await session.send("Animation.setPlaybackRate", { playbackRate: 1 / TOUR.SLOW_MOTION })
   const started = await pageClock(page)
 
-  await mapInSequence(range(count), async (index) => {
-    const progress = easeInOutSine((index + 1) / count)
-    const pointer = { x: between(reel.pointer.x, to.pointer.x, progress), y: between(reel.pointer.y, to.pointer.y, progress) }
-    const time = index / TOUR.FPS
-    await page.mouse.move(pointer.x, pointer.y)
-    await scrollTo(page, between(reel.top, to.top, progress))
-    await frameAt(page, started + time * MILLISECONDS_PER_SECOND)
-    const ripple = (reel.clock + time - reel.clicked) / CURSOR.RIPPLE.SECONDS
-    await saveFrame(await page.screenshot(), framePath(frames, reel.frame + index), [cursorOverlay(pointer, pressed, ripple)])
+  await mapInSequence({
+    items: range(count),
+
+    run: async (index) => {
+      const progress = easeInOutSine((index + 1) / count)
+      const pointer = {
+        x: between({ from: reel.pointer.x, progress, to: to.pointer.x }),
+        y: between({ from: reel.pointer.y, progress, to: to.pointer.y }),
+      }
+      const time = index / TOUR.FPS
+      await page.mouse.move(pointer.x, pointer.y)
+      await scrollTo({ page, top: between({ from: reel.top, progress, to: to.top }) })
+      await frameAt({ deadline: started + time * MILLISECONDS_PER_SECOND, page })
+      const ripple = (reel.clock + time - reel.clicked) / CURSOR.RIPPLE.SECONDS
+      await saveFrame({
+        overlay: [cursorOverlay({ pointer, pressed, ripple })],
+        path: framePath({ frame: reel.frame + index, frames }),
+        shot: await page.screenshot(),
+      })
+    },
   })
   await session.send("Animation.setPlaybackRate", { playbackRate: 1 })
 
   return { ...reel, clock: reel.clock + count / TOUR.FPS, frame: reel.frame + count, pointer: to.pointer, top: to.top }
 }
 
-const click = async (camera: Camera, reel: Reel, target: Locator): Promise<Reel> => {
+const click = async ({
+  camera,
+  reel,
+  target,
+}: {
+  readonly camera: Camera
+  readonly reel: Reel
+  readonly target: Locator
+}): Promise<Reel> => {
   await target.waitFor()
   const box = await target.boundingBox()
 
@@ -522,8 +484,12 @@ const click = async (camera: Camera, reel: Reel, target: Locator): Promise<Reel>
 
   const pointer = { x: Math.round(box.x + box.width * HALF), y: Math.round(box.y + box.height * HALF) }
   const distance = Math.hypot(pointer.x - reel.pointer.x, pointer.y - reel.pointer.y)
-  const glided = await film(camera, reel, { pressed: false, seconds: travelSeconds(distance), to: { pointer, top: reel.top } })
-  const pressed = await film(camera, glided, { pressed: true, seconds: CURSOR.PRESS.SECONDS, to: { pointer, top: reel.top } })
+  const glided = await film({ camera, reel, shot: { pressed: false, seconds: travelSeconds(distance), to: { pointer, top: reel.top } } })
+  const pressed = await film({
+    camera,
+    reel: glided,
+    shot: { pressed: true, seconds: CURSOR.PRESS.SECONDS, to: { pointer, top: reel.top } },
+  })
   const from = camera.page.url()
 
   await camera.page.mouse.down()
@@ -534,21 +500,45 @@ const click = async (camera: Camera, reel: Reel, target: Locator): Promise<Reel>
   return { ...pressed, clicked: pressed.clock, top: 0 }
 }
 
-const look = async (camera: Camera, reel: Reel, { hold, top }: View): Promise<Reel> => {
+const look = async ({
+  camera,
+  reel,
+  view: { hold, top },
+}: {
+  readonly camera: Camera
+  readonly reel: Reel
+  readonly view: View
+}): Promise<Reel> => {
   const target = Math.min(top, await maxScroll(camera.page))
   const travel = { pressed: false, seconds: travelSeconds(Math.abs(target - reel.top)), to: { pointer: reel.pointer, top: target } }
-  const arrived = target === reel.top ? reel : await film(camera, reel, travel)
+  const arrived = target === reel.top ? reel : await film({ camera, reel, shot: travel })
 
-  return film(camera, arrived, { pressed: false, seconds: hold, to: { pointer: arrived.pointer, top: target } })
+  return film({ camera, reel: arrived, shot: { pressed: false, seconds: hold, to: { pointer: arrived.pointer, top: target } } })
 }
 
-const visit = async (camera: Camera, reel: Reel, { open, views }: WorkspaceStop): Promise<Reel> => {
-  const arrived = open === undefined ? reel : await click(camera, reel, open(camera.page))
+const visit = async ({
+  camera,
+  reel,
+  workspaceStop: { open, views },
+}: {
+  readonly camera: Camera
+  readonly reel: Reel
+  readonly workspaceStop: WorkspaceStop
+}): Promise<Reel> => {
+  const arrived = open === undefined ? reel : await click({ camera, reel, target: open(camera.page) })
 
-  return foldInSequence(views, arrived, (current, view) => look(camera, current, view))
+  return foldInSequence({ initial: arrived, items: views, step: (current, view) => look({ camera, reel: current, view }) })
 }
 
-const signInAs = async (page: Page, baseUrl: string, { email, from, password, secondStep, to }: SignIn): Promise<void> => {
+const signInAs = async ({
+  baseUrl,
+  page,
+  signIn: { email, from, password, secondStep, to },
+}: {
+  readonly baseUrl: string
+  readonly page: Page
+  readonly signIn: SignIn
+}): Promise<void> => {
   await page.goto(new URL(from, baseUrl).href, { waitUntil: "networkidle" })
   await page.locator(SIGN_IN_FORM.EMAIL).fill(email)
   await page.locator(SIGN_IN_FORM.PASSWORD).fill(password)
@@ -563,19 +553,31 @@ const signInAs = async (page: Page, baseUrl: string, { email, from, password, se
   await page.reload()
 }
 
-const recordWorkspaceTour = async ({ baseUrl, browser }: Studio, frames: string, { signIn, stops }: WorkspaceTour): Promise<void> => {
+const recordWorkspaceTour = async ({
+  frames,
+  studio: { baseUrl, browser },
+  workspaceTour: { signIn, stops },
+}: {
+  readonly frames: string
+  readonly studio: Studio
+  readonly workspaceTour: WorkspaceTour
+}): Promise<void> => {
   const page = await browser.newPage({ colorScheme: THEME, viewport: TOUR.VIEWPORT })
   const session = await page.context().newCDPSession(page)
   const start: Reel = { clicked: Number.NEGATIVE_INFINITY, clock: 0, frame: 0, pointer: CURSOR.REST, top: 0 }
 
-  await signInAs(page, baseUrl, signIn)
+  await signInAs({ baseUrl, page, signIn })
   await settle(page)
   await session.send("Animation.enable")
-  await foldInSequence(stops, start, (reel, stop) => visit({ frames, page, session }, reel, stop))
+  await foldInSequence({
+    initial: start,
+    items: stops,
+    step: (reel, stop) => visit({ camera: { frames, page, session }, reel, workspaceStop: stop }),
+  })
   await page.close()
 }
 
-const encodeTour = (frames: string, file: string): void => {
+const encodeTour = ({ file, frames }: { readonly file: string; readonly frames: string }): void => {
   const destination = join(ASSETS, file)
   const files = readdirSync(frames)
     .toSorted(codeUnitOrder)
@@ -583,13 +585,11 @@ const encodeTour = (frames: string, file: string): void => {
   const delay = String(Math.round(MILLISECONDS_PER_SECOND / TOUR.FPS))
 
   for (let quality: number = TOUR.QUALITY.MAX; quality >= TOUR.QUALITY.MIN; quality -= TOUR.QUALITY.STEP) {
-    const { status } = runCommand(
-      systemExecutable(SYSTEM_EXECUTABLE.IMG2WEBP),
-      [...TOUR_ENCODING, "-q", String(quality), "-d", delay, ...files, "-o", destination],
-      {
-        capture: true,
-      },
-    )
+    const { status } = runCommand({
+      args: [...TOUR_ENCODING, "-q", String(quality), "-d", delay, ...files, "-o", destination],
+      capture: true,
+      command: systemExecutable({ name: SYSTEM_EXECUTABLE.IMG2WEBP }),
+    })
 
     if (status !== 0) {
       throw new Error("img2webp failed; it comes with libwebp (brew install webp)")
@@ -603,15 +603,23 @@ const encodeTour = (frames: string, file: string): void => {
   throw new Error(`${destination} stays above ${String(TOUR.MAX_MEBIBYTES)} MiB at every quality down to ${String(TOUR.QUALITY.MIN)}`)
 }
 
-const recordAndEncode = async (work: string, file: string, record: (frames: string) => Promise<void>): Promise<void> => {
+const recordAndEncode = async ({
+  file,
+  record,
+  work,
+}: {
+  readonly file: string
+  readonly record: (frames: string) => Promise<void>
+  readonly work: string
+}): Promise<void> => {
   const frames = join(work, parse(file).name)
 
   mkdirSync(frames)
   await record(frames)
-  encodeTour(frames, file)
+  encodeTour({ file, frames })
 }
 
-const shootFullPage = async (browser: Browser, baseUrl: string): Promise<void> => {
+const shootFullPage = async ({ baseUrl, browser }: { readonly baseUrl: string; readonly browser: Browser }): Promise<void> => {
   const page = await browser.newPage({ colorScheme: THEME, reducedMotion: "reduce", viewport: FULL_PAGE.VIEWPORT })
 
   await page.goto(new URL(ROUTES.HOME, baseUrl).href)
@@ -620,7 +628,15 @@ const shootFullPage = async (browser: Browser, baseUrl: string): Promise<void> =
   await page.close()
 }
 
-const shootPage = async (browser: Browser, baseUrl: string, { file, path }: PageShot): Promise<void> => {
+const shootPage = async ({
+  baseUrl,
+  browser,
+  pageShot: { file, path },
+}: {
+  readonly baseUrl: string
+  readonly browser: Browser
+  readonly pageShot: PageShot
+}): Promise<void> => {
   const page = await browser.newPage({
     colorScheme: THEME,
     deviceScaleFactor: PAGE_SHOT.SCALE,
@@ -648,7 +664,7 @@ const gitHubStarCount = async (): Promise<number> => {
   return repositorySchema.parse(await response.json()).stargazers_count
 }
 
-const checkStarCount = async (browser: Browser, baseUrl: string): Promise<void> => {
+const checkStarCount = async ({ baseUrl, browser }: { readonly baseUrl: string; readonly browser: Browser }): Promise<void> => {
   const stars = await gitHubStarCount()
   const page = await browser.newPage()
 
@@ -670,14 +686,25 @@ const main = async (): Promise<void> => {
   const browser = await chromium.launch()
 
   try {
-    await checkStarCount(browser, baseUrl)
-    await recordAndEncode(work, TOUR.FILE, (frames) => recordTour(browser, baseUrl, frames))
-    await mapInSequence(WORKSPACE_TOURS, (tour) =>
-      recordAndEncode(work, tour.file, (frames) => recordWorkspaceTour({ baseUrl, browser }, frames, tour)),
-    )
-    await shootFullPage(browser, baseUrl)
-    await mapInSequence(PAGE_SHOTS, async (shot) => {
-      await shootPage(browser, baseUrl, shot)
+    await checkStarCount({ baseUrl, browser })
+    await recordAndEncode({ file: TOUR.FILE, record: (frames) => recordTour({ baseUrl, browser, frames }), work })
+    await mapInSequence({
+      items: WORKSPACE_TOURS,
+
+      run: (tour) =>
+        recordAndEncode({
+          file: tour.file,
+          record: (frames) => recordWorkspaceTour({ frames, studio: { baseUrl, browser }, workspaceTour: tour }),
+          work,
+        }),
+    })
+    await shootFullPage({ baseUrl, browser })
+    await mapInSequence({
+      items: PAGE_SHOTS,
+
+      run: async (shot) => {
+        await shootPage({ baseUrl, browser, pageShot: shot })
+      },
     })
   } finally {
     await browser.close()

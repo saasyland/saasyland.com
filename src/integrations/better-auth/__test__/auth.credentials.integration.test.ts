@@ -45,7 +45,7 @@ describe("auth email and password credentials", () => {
 
   it("signs in with valid credentials after email verification", async () => {
     const account = await signUp()
-    await verifyEmail(account.email)
+    await verifyEmail({ recipient: account.email })
 
     const session = await auth.api.getSession({ headers: await signIn(account) })
 
@@ -54,14 +54,14 @@ describe("auth email and password credentials", () => {
 
   it("rejects sign-in with an invalid password", async () => {
     const account = await signUp()
-    await verifyEmail(account.email)
+    await verifyEmail({ recipient: account.email })
 
     await expect(signIn({ email: account.email, password: "WrongPassword1!" })).rejects.toThrow("Invalid email or password")
   })
 
   it("signs out and clears the active session", async () => {
     const account = await signUp()
-    await verifyEmail(account.email)
+    await verifyEmail({ recipient: account.email })
     const headers = await signIn(account)
 
     await auth.api.signOut({ headers })

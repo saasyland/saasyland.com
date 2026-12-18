@@ -16,7 +16,7 @@ import pagerMessages from "~/messages/en-US/components.custom.changelog-pager.js
 const MANY_PAGES = 9
 const MIDDLE_PAGE = 5
 
-const renderPager = (page: number, pages: number) =>
+const renderPager = ({ page, pages }: { readonly page: number; readonly pages: number }) =>
   render(
     <IntlProvider locale={I18N.DEFAULT_LOCALE} messages={getTestMessages(I18N.DEFAULT_LOCALE)} timeZone="UTC">
       <ChangelogPager page={page} pages={pages} />
@@ -29,7 +29,7 @@ const pageLinks = (): (string | null)[] =>
     .map((link) => link.textContent)
 
 it("links every page of a short changelog by number from the first page, marks the current one and offers the older days", () => {
-  renderPager(CHANGELOG_FIRST_PAGE, 3)
+  renderPager({ page: CHANGELOG_FIRST_PAGE, pages: 3 })
 
   expect(pageLinks()).toStrictEqual(["1", "2", "3", pagerMessages.older])
   expect(screen.getByRole("link", { name: "Page 1" })).toHaveAttribute("aria-current", "page")
@@ -39,7 +39,7 @@ it("links every page of a short changelog by number from the first page, marks t
 })
 
 it("shows the first and last pages and the neighbours of the current one, with a gap for the pages between", () => {
-  const { container } = renderPager(MIDDLE_PAGE, MANY_PAGES)
+  const { container } = renderPager({ page: MIDDLE_PAGE, pages: MANY_PAGES })
 
   expect(pageLinks()).toStrictEqual([pagerMessages.newer, "1", "4", "5", "6", "9", pagerMessages.older])
   expect(container.querySelectorAll('[data-slot="pagination-ellipsis"]')).toHaveLength(2)
@@ -48,7 +48,7 @@ it("shows the first and last pages and the neighbours of the current one, with a
 })
 
 it("offers only newer days on the last page", () => {
-  renderPager(MANY_PAGES, MANY_PAGES)
+  renderPager({ page: MANY_PAGES, pages: MANY_PAGES })
 
   expect(pageLinks()).toStrictEqual([pagerMessages.newer, "1", "8", "9"])
   expect(screen.queryByRole("link", { name: pagerMessages.older })).not.toBeInTheDocument()

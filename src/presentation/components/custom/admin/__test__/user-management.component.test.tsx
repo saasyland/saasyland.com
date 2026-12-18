@@ -84,7 +84,7 @@ const menuLabel = (name: string): string => labels.actions.row.menu.replace("{na
 const ada = adminUser()
 const FORBIDDEN = new AppError(ERROR_CODES.FORBIDDEN)
 
-const renderUsers = (users: User["select"][] = [ada], { signedInAs = "admin" } = {}) => {
+const renderUsers = ({ signedInAs = "admin", users = [ada] }: { readonly signedInAs?: string; readonly users?: User["select"][] } = {}) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: signedInAs }))
   queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: users, total: users.length })
@@ -95,30 +95,30 @@ const renderUsers = (users: User["select"][] = [ada], { signedInAs = "admin" } =
     throw new Error("Missing users page")
   }
 
-  return { ...renderAdmin(<Page />, { queryClient }), invalidateQueries, user: userEvent.setup({ delay: null }) }
+  return { ...renderAdmin({ queryClient, ui: <Page /> }), invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
-const openMenu = async (user: ReturnType<typeof userEvent.setup>, name = ada.name) => {
+const openMenu = async ({ name = ada.name, user }: { readonly name?: string; readonly user: ReturnType<typeof userEvent.setup> }) => {
   await user.click(screen.getByRole("button", { name: menuLabel(name) }))
 }
 
-const chooseAction = async (user: ReturnType<typeof userEvent.setup>, action: string) => {
-  await openMenu(user)
+const chooseAction = async ({ action, user }: { readonly action: string; readonly user: ReturnType<typeof userEvent.setup> }) => {
+  await openMenu({ user })
   await user.click(screen.getByRole("menuitem", { name: action }))
 }
 
 const fillNewUser = async (user: ReturnType<typeof userEvent.setup>) => {
   await user.click(screen.getByRole("button", { name: labels.actions.addUser }))
   const dialog = screen.getByRole("dialog")
-  await fill(user, within(dialog).getByLabelText(labels.actions.createDialog.name), "Grace Hopper")
-  await fill(user, within(dialog).getByLabelText(labels.actions.createDialog.email), "grace@example.com")
-  await fill(user, within(dialog).getByLabelText(labels.actions.createDialog.password), "StrongerPass1!")
+  await fill({ field: within(dialog).getByLabelText(labels.actions.createDialog.name), text: "Grace Hopper", user })
+  await fill({ field: within(dialog).getByLabelText(labels.actions.createDialog.email), text: "grace@example.com", user })
+  await fill({ field: within(dialog).getByLabelText(labels.actions.createDialog.password), text: "StrongerPass1!", user })
 
   return dialog
 }
 
 const openRoles = async (user: ReturnType<typeof userEvent.setup>) => {
-  await openMenu(user)
+  await openMenu({ user })
   await user.click(screen.getByRole("menuitem", { name: labels.actions.row.changeRole }))
 }
 
@@ -151,12 +151,14 @@ describe("admin user management", () => {
       throw new Error("Missing users page")
     }
 
-    renderAdmin(
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone="America/New_York">
-        <Page />
-      </IntlProvider>,
-      { queryClient },
-    )
+    renderAdmin({
+      queryClient,
+      ui: (
+        <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone="America/New_York">
+          <Page />
+        </IntlProvider>
+      ),
+    })
     const user = userEvent.setup({ delay: null })
     await user.click(screen.getByRole("button", { name: gridMessages.toolbar.columns }))
     await user.click(screen.getByRole("menuitemcheckbox", { name: labels.table.headers.updatedAt }))
@@ -173,12 +175,14 @@ describe("admin user management", () => {
   })
 
   it("renders user details, links each name to its profile and supports individual and page selection", async () => {
-    renderUsers([
-      ada,
-      adminUser({ emailVerified: false, id: "pending", image: "https://example.com/grace.jpg", name: "Grace", twoFactorEnabled: true }),
-      adminUser({ banned: true, id: "banned", image: "https://example.com/linus.jpg", name: "Linus" }),
-      adminUser({ banned: true, id: "nameless", name: "" }),
-    ])
+    renderUsers({
+      users: [
+        ada,
+        adminUser({ emailVerified: false, id: "pending", image: "https://example.com/grace.jpg", name: "Grace", twoFactorEnabled: true }),
+        adminUser({ banned: true, id: "banned", image: "https://example.com/linus.jpg", name: "Linus" }),
+        adminUser({ banned: true, id: "nameless", name: "" }),
+      ],
+    })
     expect(screen.getAllByText("ada@example.com")[0]).toBeVisible()
     expect(screen.getByRole("link", { name: ada.name })).toHaveAttribute("href", "/admin/users/ada")
     expect(screen.getByRole("img", { name: "Grace" })).toHaveAttribute("src", "https://example.com/grace.jpg")
@@ -209,7 +213,7 @@ describe("admin user management", () => {
       adminUser({ emailVerified: false, id: "grace", name: "Grace", role: ROLE_CODES.ADMIN, twoFactorEnabled: true }),
       Object.assign(adminUser({ id: "legacy", name: "Legacy" }), { role: "external-role" }),
     ]
-    const { queryClient, user } = renderUsers(users)
+    const { queryClient, user } = renderUsers({ users })
     queryClient.setQueryData(getUsersPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, {
       pendingVerification: 0,
       rows: users,
@@ -236,7 +240,7 @@ describe("admin user management", () => {
 
   it("offers every action on another customer's row", async () => {
     const { user } = renderUsers()
-    await openMenu(user)
+    await openMenu({ user })
 
     expect(menuItems()).toStrictEqual([
       labels.actions.row.edit,
@@ -249,8 +253,8 @@ describe("admin user management", () => {
   })
 
   it("keeps the signed-in admin from changing their own role, banning or deleting themselves", async () => {
-    const { user } = renderUsers([adminUser({ role: ROLE_CODES.ADMIN })], { signedInAs: ada.id })
-    await openMenu(user)
+    const { user } = renderUsers({ signedInAs: ada.id, users: [adminUser({ role: ROLE_CODES.ADMIN })] })
+    await openMenu({ user })
 
     expect(menuItems()).toStrictEqual([labels.actions.row.edit, labels.actions.row.resetPassword])
   })
@@ -259,8 +263,8 @@ describe("admin user management", () => {
     ["an admin", adminUser({ role: ROLE_CODES.ADMIN })],
     ["a banned user", adminUser({ banned: true })],
   ])("does not offer to impersonate %s", async (_kind, target) => {
-    const { user } = renderUsers([target])
-    await openMenu(user)
+    const { user } = renderUsers({ users: [target] })
+    await openMenu({ user })
 
     expect(screen.queryByRole("menuitem", { name: labels.actions.row.impersonate })).not.toBeInTheDocument()
   })
@@ -290,7 +294,7 @@ describe("adding a user", () => {
     const { user } = renderUsers()
     await user.click(screen.getByRole("button", { name: labels.actions.addUser }))
     const dialog = screen.getByRole("dialog")
-    await fill(user, within(dialog).getByLabelText(labels.actions.createDialog.email), "not-an-email")
+    await fill({ field: within(dialog).getByLabelText(labels.actions.createDialog.email), text: "not-an-email", user })
     fireEvent.blur(within(dialog).getByLabelText(labels.actions.createDialog.email))
     await user.click(within(dialog).getByRole("button", { name: labels.actions.createDialog.confirm }))
 
@@ -329,12 +333,12 @@ describe("adding a user", () => {
 describe("editing a user", () => {
   it("renames the user and refreshes the users", async () => {
     const { invalidateQueries, user } = renderUsers()
-    await chooseAction(user, labels.actions.row.edit)
+    await chooseAction({ action: labels.actions.row.edit, user })
     const dialog = screen.getByRole("dialog")
     expect(dialog).toHaveTextContent(ada.email)
     const name = within(dialog).getByLabelText(labels.actions.editDialog.name)
     await user.clear(name)
-    await fill(user, name, "Augusta Ada King")
+    await fill({ field: name, text: "Augusta Ada King", user })
     await user.click(within(dialog).getByRole("button", { name: labels.actions.editDialog.confirm }))
 
     await waitFor(() => {
@@ -347,7 +351,7 @@ describe("editing a user", () => {
 
   it("refuses an empty name", async () => {
     const { user } = renderUsers()
-    await chooseAction(user, labels.actions.row.edit)
+    await chooseAction({ action: labels.actions.row.edit, user })
     const dialog = screen.getByRole("dialog")
     await user.clear(within(dialog).getByLabelText(labels.actions.editDialog.name))
     await user.click(within(dialog).getByRole("button", { name: labels.actions.editDialog.confirm }))
@@ -362,7 +366,7 @@ describe("editing a user", () => {
   ])("reports %s and keeps the dialog open", async (_kind, error, message) => {
     update.mockRejectedValueOnce(error)
     const { invalidateQueries, user } = renderUsers()
-    await chooseAction(user, labels.actions.row.edit)
+    await chooseAction({ action: labels.actions.row.edit, user })
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: labels.actions.editDialog.confirm }))
 
     await waitFor(() => {
@@ -374,7 +378,7 @@ describe("editing a user", () => {
 
   it("closes without sending anything when cancelled", async () => {
     const { user } = renderUsers()
-    await chooseAction(user, labels.actions.row.edit)
+    await chooseAction({ action: labels.actions.row.edit, user })
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: labels.actions.editDialog.cancel }))
 
     expect(update).not.toHaveBeenCalled()
@@ -421,7 +425,7 @@ describe("impersonating a user", () => {
     const pending = Promise.withResolvers<Awaited<ReturnType<typeof impersonate>>>()
     impersonate.mockReturnValueOnce(pending.promise)
     const { queryClient, router, user } = renderUsers()
-    await chooseAction(user, labels.actions.row.impersonate)
+    await chooseAction({ action: labels.actions.row.impersonate, user })
     expect(screen.getByRole("button", { name: menuLabel(ada.name) })).toHaveAttribute("data-pending", "true")
 
     await act(async () => {
@@ -442,7 +446,7 @@ describe("impersonating a user", () => {
   ])("reports %s and stays signed in as the admin", async (_kind, error, message) => {
     impersonate.mockRejectedValueOnce(error)
     const { router, user } = renderUsers()
-    await chooseAction(user, labels.actions.row.impersonate)
+    await chooseAction({ action: labels.actions.row.impersonate, user })
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
@@ -455,7 +459,7 @@ describe("impersonating a user", () => {
 describe("banning a user", () => {
   it("bans only after confirmation and reloads the user with the sessions the ban ended", async () => {
     const { invalidateQueries, user } = renderUsers()
-    await chooseAction(user, labels.actions.row.ban)
+    await chooseAction({ action: labels.actions.row.ban, user })
     const dialog = screen.getByRole("alertdialog")
     expect(dialog).toHaveTextContent(ada.name)
     expect(ban).not.toHaveBeenCalled()
@@ -470,7 +474,7 @@ describe("banning a user", () => {
 
   it("leaves the user alone when the ban is cancelled", async () => {
     const { user } = renderUsers()
-    await chooseAction(user, labels.actions.row.ban)
+    await chooseAction({ action: labels.actions.row.ban, user })
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: labels.actions.banDialog.cancel }))
 
     expect(ban).not.toHaveBeenCalled()
@@ -483,7 +487,7 @@ describe("banning a user", () => {
   ])("reports %s without reporting success", async (_kind, error, message) => {
     ban.mockRejectedValueOnce(error)
     const { invalidateQueries, user } = renderUsers()
-    await chooseAction(user, labels.actions.row.ban)
+    await chooseAction({ action: labels.actions.row.ban, user })
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: labels.actions.banDialog.confirm }))
 
     await waitFor(() => {
@@ -494,8 +498,8 @@ describe("banning a user", () => {
   })
 
   it("unbans a banned user straight away", async () => {
-    const { invalidateQueries, user } = renderUsers([adminUser({ banned: true })])
-    await chooseAction(user, labels.actions.row.unban)
+    const { invalidateQueries, user } = renderUsers({ users: [adminUser({ banned: true })] })
+    await chooseAction({ action: labels.actions.row.unban, user })
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.feedback.unbanSuccess)
@@ -506,8 +510,8 @@ describe("banning a user", () => {
 
   it("reports a failed unban", async () => {
     unban.mockRejectedValueOnce(FORBIDDEN)
-    const { user } = renderUsers([adminUser({ banned: true })])
-    await chooseAction(user, labels.actions.row.unban)
+    const { user } = renderUsers({ users: [adminUser({ banned: true })] })
+    await chooseAction({ action: labels.actions.row.unban, user })
 
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.FORBIDDEN)
@@ -521,7 +525,7 @@ describe("deleting a user", () => {
     const pending = Promise.withResolvers<{ success: boolean }>()
     remove.mockReturnValueOnce(pending.promise)
     const { invalidateQueries, router, user } = renderUsers()
-    await chooseAction(user, labels.actions.row.delete)
+    await chooseAction({ action: labels.actions.row.delete, user })
     const dialog = screen.getByRole("alertdialog")
     expect(dialog).toHaveTextContent(ada.name)
     expect(remove).not.toHaveBeenCalled()
@@ -548,7 +552,7 @@ describe("deleting a user", () => {
   ])("reports %s and preserves the user", async (_kind, error, message) => {
     remove.mockRejectedValueOnce(error)
     const { user } = renderUsers()
-    await chooseAction(user, labels.actions.row.delete)
+    await chooseAction({ action: labels.actions.row.delete, user })
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: labels.actions.deleteDialog.confirm }))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(message)
@@ -564,10 +568,10 @@ const submitPasswordReset = async (
   const pending = Promise.withResolvers<{ status: boolean }>()
   resetPassword.mockReturnValueOnce(pending.promise)
   const rendered = renderUsers()
-  await chooseAction(rendered.user, labels.actions.row.resetPassword)
+  await chooseAction({ action: labels.actions.row.resetPassword, user: rendered.user })
   const dialog = screen.getByRole("dialog")
   const input = within(dialog).getByLabelText(labels.actions.resetPasswordDialog.password)
-  await fill(rendered.user, input, "StrongerPass1!")
+  await fill({ field: input, text: "StrongerPass1!", user: rendered.user })
   fireEvent.blur(input)
   const submit = within(dialog).getByRole("button", { name: labels.actions.resetPasswordDialog.confirm })
   await rendered.user.click(submit)
@@ -586,7 +590,7 @@ const submitPasswordReset = async (
 describe("resetting a password", () => {
   it("cancels a password reset without sending a request", async () => {
     const { user } = renderUsers()
-    await chooseAction(user, labels.actions.row.resetPassword)
+    await chooseAction({ action: labels.actions.row.resetPassword, user })
     await user.click(within(screen.getByRole("dialog")).getByRole("button", { name: labels.actions.resetPasswordDialog.cancel }))
     expect(resetPassword).not.toHaveBeenCalled()
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument()
@@ -637,7 +641,7 @@ describe("server user pagination", () => {
       throw new Error("Missing users page")
     }
 
-    renderAdmin(<Page />, { queryClient })
+    renderAdmin({ queryClient, ui: <Page /> })
     await userEvent.click(screen.getByRole("button", { name: "Next page" }))
     expect(await screen.findByText("Last member")).toBeVisible()
     await userEvent.click(screen.getByRole("button", { name: labels.table.headers.user }))

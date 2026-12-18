@@ -16,8 +16,8 @@ import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
 export const getBuyerRetention = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .handler(async () => {
-    const series = timeSeries(TIME_RANGE.LAST_12_MONTHS, new Date())
-    const month = bucketOf(license.purchaseCreatedAt, series.bucket)
+    const series = timeSeries({ now: new Date(), range: TIME_RANGE.LAST_12_MONTHS })
+    const month = bucketOf({ bucket: series.bucket, column: license.purchaseCreatedAt })
     const groups = await db
       .select({
         activated: countWhere(isNotNull(license.activatedAt)),
@@ -33,7 +33,7 @@ export const getBuyerRetention = createServerFn({ method: "GET" })
 
     return {
       rows: series.starts.toReversed().map((start) => {
-        const id = bucketKey(start, series.bucket)
+        const id = bucketKey({ bucket: series.bucket, start })
         const group = byMonth.get(id)
 
         return {

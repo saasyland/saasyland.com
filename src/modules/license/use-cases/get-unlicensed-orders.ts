@@ -39,7 +39,14 @@ export const getUnlicensedOrders = createServerFn({ method: "GET" })
       rows: rows.map(({ currency: code, customerId, id, placedAt, totalAmount }) => {
         const currency = orderCurrencySchema.parse(code)
 
-        return { amount: fromMinorUnits(totalAmount, currency), currency, customerId, id, placedAt, polarUrl: polarOrderUrl(id) }
+        return {
+          amount: fromMinorUnits({ currency, minorUnits: totalAmount }),
+          currency,
+          customerId,
+          id,
+          placedAt,
+          polarUrl: polarOrderUrl(id),
+        }
       }),
     }
   })

@@ -61,7 +61,7 @@ const NAMESPACE = "pages.admin.dashboard"
 const SEARCH_DEFAULTS = { period: DEFAULT_PERIOD }
 
 export const Route = createFileRoute("/admin/")({
-  validateSearch: zod.object({ period: searchChoice(PERIODS, SEARCH_DEFAULTS.period) }),
+  validateSearch: zod.object({ period: searchChoice({ choices: PERIODS, fallback: SEARCH_DEFAULTS.period }) }),
   loaderDeps: ({ search: { period } }) => ({ period }),
   component: DashboardPage,
 

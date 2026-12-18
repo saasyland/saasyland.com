@@ -40,7 +40,7 @@ const statusSchema = zod.object({ status: zod.enum([VIDEO_UPLOAD_STATUS.ENCODING
 
 const [environmentArgument] = scriptArguments()
 const environment = environmentSchema.parse(environmentArgument)
-const bucket = bucketName(environment, MEDIA_BINDING)
+const bucket = bucketName({ binding: MEDIA_BINDING, mode: environment })
 
 const execute = (query: { toSQL: () => { params: unknown[]; sql: string } }): Promise<unknown[][]> =>
   executeD1({ environment, statements: [inline(query.toSQL())] })
@@ -53,13 +53,13 @@ const plannedEncoding = async (input: string): Promise<EncodingPlan> => {
 }
 
 const isStillWanted = async (uploadId: string): Promise<boolean> => {
-  const [rows = []] = await execute(encodingStatusQuery(sqlBuilder, uploadId))
+  const [rows = []] = await execute(encodingStatusQuery({ database: sqlBuilder, uploadId }))
 
   return statusSchema.safeParse(rows[0]).success
 }
 
 const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> => {
-  await execute(startEncodingQuery(sqlBuilder, upload.id))
+  await execute(startEncodingQuery({ database: sqlBuilder, uploadId: upload.id }))
   const output = await mkdtemp(join(tmpdir(), "saasyland-encode-"))
   const input = join(output, `source${extname(upload.object_key)}`)
 
@@ -90,14 +90,16 @@ const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> =>
       title: videoTitle(upload.file_name),
       width: source.width,
     })
-    const statements = finishEncodingQueries(sqlBuilder, { lessonId: upload.lesson_id, row }).map((query) => `${inline(query.toSQL())};`)
+    const statements = finishEncodingQueries({ database: sqlBuilder, lessonId: upload.lesson_id, row }).map(
+      (query) => `${inline(query.toSQL())};`,
+    )
     await executeD1({ environment, statements })
     await deleteObject({ bucket, environment, key: upload.object_key })
     console.log(`Encoded ${upload.file_name} (${upload.id}): ${String(files.length)} files`)
   } catch (error) {
     const failure = error instanceof UnreadableVideoError ? VIDEO_UPLOAD_FAILURE.UNREADABLE : VIDEO_UPLOAD_FAILURE.ENCODING
     console.error(`Could not encode ${upload.file_name}`, error)
-    await execute(failEncodingQuery(sqlBuilder, { failure, uploadId: upload.id }))
+    await execute(failEncodingQuery({ database: sqlBuilder, failure, uploadId: upload.id }))
   } finally {
     await rm(output, { force: true, recursive: true })
   }
@@ -107,4 +109,4 @@ const [queued = []] = await execute(queuedUploadsQuery(sqlBuilder))
 const uploads = zod.array(uploadSchema).parse(queued)
 
 console.log(`${String(uploads.length)} upload(s) waiting for the encoder in ${environment}`)
-await mapInSequence(uploads, (upload) => encode(upload))
+await mapInSequence({ items: uploads, run: (upload) => encode(upload) })

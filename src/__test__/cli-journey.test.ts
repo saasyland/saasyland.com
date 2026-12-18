@@ -19,12 +19,12 @@ const PLANNED = printed({
 
 const DEACTIVATED = printed({ result: CLI_JOURNEY_RESULT.DEACTIVATED, status: CLI_JOURNEY_RESULT.SUCCESS })
 
-const runnerOf = (init: CliRun, deactivate: CliRun = DEACTIVATED) =>
+const runnerOf = ({ deactivate = DEACTIVATED, init }: { readonly deactivate?: CliRun; readonly init: CliRun }) =>
   vi.fn<CliRunner>((args) => (args.includes(CLI_COMMAND.INIT) ? init : deactivate))
 
 describe("verifyCliJourney", () => {
   it("plans a project with the published CLI's init in a dry run, then frees the machine, and says what it downloaded", () => {
-    const run = runnerOf(PLANNED)
+    const run = runnerOf({ init: PLANNED })
 
     expect(verifyCliJourney(run)).toBe(
       `${CLI_PACKAGE_SPEC} ${CLI_COMMAND.INIT} downloaded release ${RELEASE} with the test licence and planned 2 files, then freed its machine.`,
@@ -33,7 +33,7 @@ describe("verifyCliJourney", () => {
   })
 
   it("reads the outcome from the last line, after whatever the CLI printed before it", () => {
-    const run = runnerOf({ ...PLANNED, stdout: `Activated this machine.\n${PLANNED.stdout}` })
+    const run = runnerOf({ init: { ...PLANNED, stdout: `Activated this machine.\n${PLANNED.stdout}` } })
 
     expect(verifyCliJourney(run)).toContain(`release ${RELEASE}`)
   })
@@ -46,7 +46,7 @@ describe("verifyCliJourney", () => {
       when: "init plans no file",
     },
   ])("fails with the command and its output when $when, and still frees the machine", ({ init }) => {
-    const run = runnerOf(init)
+    const run = runnerOf({ init })
 
     expect(() => verifyCliJourney(run)).toThrow(
       `\`${CLI_JOURNEY_COMMANDS.INIT.join(" ")}\` exited with ${String(init.status)} and printed:\n${init.stdout}`,
@@ -57,7 +57,7 @@ describe("verifyCliJourney", () => {
   it("fails when the machine cannot be freed after a good run", () => {
     const refused = { status: FAILED, stdout: JSON.stringify({ reason: API_ERROR.ACTIVATION_NOT_FOUND }) }
 
-    expect(() => verifyCliJourney(runnerOf(PLANNED, refused))).toThrow(
+    expect(() => verifyCliJourney(runnerOf({ deactivate: refused, init: PLANNED }))).toThrow(
       `\`${CLI_JOURNEY_COMMANDS.DEACTIVATE.join(" ")}\` exited with ${String(FAILED)} and printed:\n${refused.stdout}`,
     )
   })

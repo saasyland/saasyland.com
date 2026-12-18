@@ -217,7 +217,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 ```
 
 **A filter the library already removes.** Three filters of the admin data grid cleared themselves by hand, with `x.length === 0 ? undefined : x`. #353 found that the grid already gives every filterable column a filter function whose `autoRemove` drops an empty value, deleted the three checks and let the library do what it was configured to do. Every branch that duplicates a library’s behaviour is one more branch to cover and one more place where the two can disagree.

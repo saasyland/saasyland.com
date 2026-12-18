@@ -18,7 +18,7 @@ const SESSION_FUNCTION = "getCurrentSession"
 const REFUSED = "Forbidden"
 const SERVER_FUNCTION_HEADER = { "x-tsr-serverFn": "true" }
 
-const expectSecurityHeaders = (response: APIResponse, label: string): void => {
+const expectSecurityHeaders = ({ label, response }: { readonly label: string; readonly response: APIResponse }): void => {
   const headers = response.headers()
   for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
     if (name === SECURITY_HEADER.CONTENT_SECURITY_POLICY) {
@@ -52,7 +52,7 @@ test("every response carries X-Frame-Options, X-Content-Type-Options, Referrer-P
 }) => {
   for (const { label, response, status } of await responsesOf(request)) {
     expect(response.status(), label).toBe(status)
-    expectSecurityHeaders(response, label)
+    expectSecurityHeaders({ response, label })
   }
 })
 
@@ -67,7 +67,7 @@ test("every response over HTTPS carries Strict-Transport-Security", async ({ bas
       expect(response.headers()[SECURITY_HEADER.STRICT_TRANSPORT_SECURITY.toLowerCase()], label).toBe(
         HTTPS_SECURITY_HEADERS[SECURITY_HEADER.STRICT_TRANSPORT_SECURITY],
       )
-      expectSecurityHeaders(response, label)
+      expectSecurityHeaders({ response, label })
     }
   } finally {
     await overHttps.dispose()

@@ -14,11 +14,22 @@ export interface NewsletterIssueContent {
   readonly subject: string
 }
 
-export const issueLocale = (texts: NewsletterIssueTexts, locale: SupportedLocale): SupportedLocale =>
-  NEWSLETTER_ISSUE_TEXTS.every((text) => isFilled(texts[text], locale)) ? locale : I18N.DEFAULT_LOCALE
+export const issueLocale = ({
+  locale,
+  texts,
+}: {
+  readonly locale: SupportedLocale
+  readonly texts: NewsletterIssueTexts
+}): SupportedLocale => (NEWSLETTER_ISSUE_TEXTS.every((text) => isFilled({ locale, value: texts[text] })) ? locale : I18N.DEFAULT_LOCALE)
 
-export const issueContent = (texts: NewsletterIssueTexts, locale: SupportedLocale): NewsletterIssueContent => {
-  const shown = issueLocale(texts, locale)
+export const issueContent = ({
+  locale,
+  texts,
+}: {
+  readonly locale: SupportedLocale
+  readonly texts: NewsletterIssueTexts
+}): NewsletterIssueContent => {
+  const shown = issueLocale({ locale, texts })
 
   return { locale: shown, paragraphs: textParagraphs(texts.body[shown] ?? ""), subject: (texts.subject[shown] ?? "").trim() }
 }

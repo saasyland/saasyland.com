@@ -49,7 +49,7 @@ export const authorized = (permission?: Permission) =>
       return next({ context: { auth: session } })
     })
 
-export const withRateLimit = (kind: string, { max, window }: { readonly max: number; readonly window: number }) =>
+export const withRateLimit = ({ kind, max, window }: { readonly kind: string; readonly max: number; readonly window: number }) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ context, next }) => {

@@ -17,9 +17,18 @@ export interface ReadingFrame {
 
 const clampUnit = (value: number): number => Math.min(Math.max(value, 0), 1)
 
-const mix = (from: number, to: number, progress: number): number => from + (to - from) * progress
+const mix = ({ from, progress, to }: { readonly from: number; readonly progress: number; readonly to: number }): number =>
+  from + (to - from) * progress
 
-export const readingFrame = ({ entries, glide, headings, line }: ReadingLayout, scroll: number, glides: boolean): ReadingFrame => {
+export const readingFrame = ({
+  glides,
+  readingLayout: { entries, glide, headings, line },
+  scroll,
+}: {
+  readonly glides: boolean
+  readonly readingLayout: ReadingLayout
+  readonly scroll: number
+}): ReadingFrame => {
   const position = scroll + line
   const next = headings.filter((top) => top <= position).length
   const active = next - 1
@@ -36,6 +45,9 @@ export const readingFrame = ({ entries, glide, headings, line }: ReadingLayout, 
 
   return {
     active,
-    thumb: { height: mix(current.height, upcoming.height, progress), top: mix(current.top, upcoming.top, progress) },
+    thumb: {
+      height: mix({ from: current.height, progress, to: upcoming.height }),
+      top: mix({ from: current.top, progress, to: upcoming.top }),
+    },
   }
 }

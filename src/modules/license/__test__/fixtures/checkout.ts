@@ -24,7 +24,7 @@ export interface BrowserState {
   readonly country?: string
 }
 
-export const actAs = ({ headers }: Buyer, { cookie, country = "US" }: BrowserState = {}): void => {
+export const actAs = ({ buyer: { headers }, cookie, country = "US" }: BrowserState & { readonly buyer: Buyer }): void => {
   const requestHeaders = new Headers(headers)
   requestHeaders.set(COUNTRY_HEADER, country)
   if (cookie !== undefined) {
@@ -34,18 +34,21 @@ export const actAs = ({ headers }: Buyer, { cookie, country = "US" }: BrowserSta
   vi.mocked(getRequest).mockReturnValue(new Request(`${TEST_APP_URL}/_serverFn/license`, { headers: requestHeaders, method: "POST" }))
 }
 
-export const startCheckout = async (
-  buyer: Buyer,
-  {
-    locale = "en-US",
-    redirect,
-    tier,
-    ...browser
-  }: BrowserState & { readonly locale?: SupportedLocale; readonly redirect?: string; readonly tier: LicenseTier },
-): Promise<models.Checkout> => {
-  actAs(buyer, browser)
+export const startCheckout = async ({
+  buyer,
+  locale = "en-US",
+  redirect,
+  tier,
+  ...browser
+}: BrowserState & {
+  readonly buyer: Buyer
+  readonly locale?: SupportedLocale
+  readonly redirect?: string
+  readonly tier: LicenseTier
+}): Promise<models.Checkout> => {
+  actAs({ ...browser, buyer })
 
-  const started = await executeMutation(startCheckoutMutation, { locale, redirect, returnPath: RETURN_PATH, tier })
+  const started = await executeMutation({ options: startCheckoutMutation, variables: { locale, redirect, returnPath: RETURN_PATH, tier } })
   if ("alreadyActive" in started) {
     throw new Error("The account already holds an active licence, so no checkout started")
   }

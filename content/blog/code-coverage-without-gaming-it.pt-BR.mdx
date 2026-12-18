@@ -222,7 +222,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 ```
 
 **Um filtro que a biblioteca já remove.** Três filtros do data grid do painel administrativo se limpavam à mão, com `x.length === 0 ? undefined : x`. O #353 descobriu que o grid já dá a toda coluna filtrável uma função de filtro cujo `autoRemove` descarta um valor vazio, apagou as três verificações e deixou a biblioteca fazer o que ela tinha sido configurada para fazer. Cada ramificação que duplica o comportamento de uma biblioteca é mais uma ramificação para cobrir e mais um lugar onde as duas podem discordar.

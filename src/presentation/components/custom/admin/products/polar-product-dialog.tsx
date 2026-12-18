@@ -2,7 +2,7 @@ import { type JSX, type ReactNode, type SubmitEvent, useId, useMemo, useState } 
 
 import { NumberParser } from "@internationalized/number"
 import { useForm } from "@tanstack/react-form"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { type UseMutationOptions, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
 import { toast } from "sonner"
 import { useFormatter, useLocale, useTranslations } from "use-intl/react"
@@ -224,7 +224,13 @@ const ProductForm = ({ children, description, isPending, onSubmit, submitLabel, 
   )
 }
 
-const useSavedProduct = (message: "created" | "saved", onSaved: () => void) => {
+const useSavedProduct = ({
+  message,
+  onSaved,
+}: {
+  readonly message: "created" | "saved"
+  readonly onSaved: () => void
+}): Pick<UseMutationOptions<unknown, Error, { readonly name: string }>, "onError" | "onSuccess"> => {
   const t = useTranslations("pages.admin.products.form")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -245,7 +251,7 @@ const useSavedProduct = (message: "created" | "saved", onSaved: () => void) => {
 const CreateProductForm = ({ onCreated }: { readonly onCreated: () => void }): JSX.Element => {
   const t = useTranslations("pages.admin.products.form")
   const id = useId()
-  const create = useMutation({ ...createPolarProductMutation, ...useSavedProduct("created", onCreated) })
+  const create = useMutation({ ...createPolarProductMutation, ...useSavedProduct({ message: "created", onSaved: onCreated }) })
 
   const form = useForm({
     defaultValues: NEW_PRODUCT,
@@ -263,7 +269,7 @@ const CreateProductForm = ({ onCreated }: { readonly onCreated: () => void }): J
       description={t("createDescription")}
       isPending={create.isPending}
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
       submitLabel={t("create")}
       title={t("createTitle")}
@@ -281,7 +287,7 @@ const CreateProductForm = ({ onCreated }: { readonly onCreated: () => void }): J
 const EditProductForm = ({ onSaved, product }: { readonly onSaved: () => void; readonly product: PolarCatalogueProduct }): JSX.Element => {
   const t = useTranslations("pages.admin.products.form")
   const id = useId()
-  const update = useMutation({ ...updatePolarProductMutation, ...useSavedProduct("saved", onSaved) })
+  const update = useMutation({ ...updatePolarProductMutation, ...useSavedProduct({ message: "saved", onSaved }) })
 
   const form = useForm({
     defaultValues: { description: product.description ?? "", name: product.name, visibility: product.visibility },
@@ -299,7 +305,7 @@ const EditProductForm = ({ onSaved, product }: { readonly onSaved: () => void; r
       description={t("editDescription")}
       isPending={update.isPending}
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
       submitLabel={t("save")}
       title={t("editTitle", { product: product.name })}

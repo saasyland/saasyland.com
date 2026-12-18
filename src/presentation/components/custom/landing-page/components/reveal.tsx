@@ -9,7 +9,7 @@ type OnIntersection = (entry: IntersectionObserverEntry) => void
 const observerHolder: { current?: IntersectionObserver } = {}
 const observedTargets = new WeakMap<Element, OnIntersection>()
 
-const observe = (element: Element, onIntersection: OnIntersection): (() => void) => {
+const observe = ({ element, onIntersection }: { readonly element: Element; readonly onIntersection: OnIntersection }): (() => void) => {
   observerHolder.current ??= new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -30,20 +30,24 @@ const observe = (element: Element, onIntersection: OnIntersection): (() => void)
 
 const observeElement = (element: HTMLDivElement): (() => void) => {
   let isInitial = true
-  const unobserve = observe(element, (entry): void => {
-    if (isInitial) {
-      isInitial = false
-      if (entry.boundingClientRect.top < (entry.rootBounds?.bottom ?? globalThis.innerHeight)) {
+  const unobserve = observe({
+    element,
+
+    onIntersection: (entry): void => {
+      if (isInitial) {
+        isInitial = false
+        if (entry.boundingClientRect.top < (entry.rootBounds?.bottom ?? globalThis.innerHeight)) {
+          unobserve()
+
+          return
+        }
+
+        element.dataset["reveal"] = "hidden"
+      } else if (entry.isIntersecting) {
+        element.dataset["reveal"] = "revealed"
         unobserve()
-
-        return
       }
-
-      element.dataset["reveal"] = "hidden"
-    } else if (entry.isIntersecting) {
-      element.dataset["reveal"] = "revealed"
-      unobserve()
-    }
+    },
   })
 
   return () => {

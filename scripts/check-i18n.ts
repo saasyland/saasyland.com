@@ -11,12 +11,12 @@ import type { AbstractIntlMessages } from "use-intl"
 import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
 import { loadLocaleMessages } from "~/src/platform/translations/i18n-messages"
 import { type RenderedKey, headingPunctuationProblems, renderedKeys } from "~/src/platform/translations/rendered-headings"
+import { WHOLE_KEY } from "~/src/platform/translations/source-values"
 import {
   KEY_SEPARATOR,
   type KeyRead,
   TRANSLATOR_METHOD,
   type TranslationUsage,
-  WHOLE_KEY,
   analyzeTranslations,
 } from "~/src/platform/translations/translation-usage"
 
@@ -36,7 +36,7 @@ const NO_NAMES: ReadonlySet<string> = new Set()
 
 const compareAlphabetically = (left: string, right: string): number => left.localeCompare(right)
 
-const flattenMessageKeys = (value: unknown, prefix = ""): string[] => {
+const flattenMessageKeys = ({ prefix = "", value }: { readonly prefix?: string; readonly value: unknown }): string[] => {
   if (value === null || typeof value !== "object" || Array.isArray(value)) {
     return prefix.length > 0 ? [prefix] : []
   }
@@ -45,16 +45,16 @@ const flattenMessageKeys = (value: unknown, prefix = ""): string[] => {
     const path = prefix.length > 0 ? `${prefix}.${key}` : key
 
     if (nested !== null && typeof nested === "object" && !Array.isArray(nested)) {
-      return flattenMessageKeys(nested, path)
+      return flattenMessageKeys({ prefix: path, value: nested })
     }
 
     return [path]
   })
 }
 
-const loadLocaleKeys = (locale: string): Set<string> => new Set(flattenMessageKeys(loadLocaleMessages(locale)))
+const loadLocaleKeys = (locale: string): Set<string> => new Set(flattenMessageKeys({ value: loadLocaleMessages({ locale }) }))
 
-const localeParityProblems = (locale: string, sourceKeys: Set<string>): string[] => {
+const localeParityProblems = ({ locale, sourceKeys }: { readonly locale: string; readonly sourceKeys: Set<string> }): string[] => {
   const localeKeys = loadLocaleKeys(locale)
   const missing = [...sourceKeys].filter((key) => !localeKeys.has(key)).toSorted(compareAlphabetically)
   const extra = [...localeKeys].filter((key) => !sourceKeys.has(key)).toSorted(compareAlphabetically)
@@ -73,7 +73,7 @@ const localeParityProblems = (locale: string, sourceKeys: Set<string>): string[]
 const checkLocaleParity = (): boolean => {
   const sourceKeys = loadLocaleKeys(SOURCE_LOCALE)
   const problems = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== SOURCE_LOCALE).flatMap((locale) =>
-    localeParityProblems(locale, sourceKeys),
+    localeParityProblems({ locale, sourceKeys }),
   )
 
   if (problems.length === 0) {
@@ -89,12 +89,12 @@ const checkLocaleParity = (): boolean => {
   return false
 }
 
-const collectSourceFiles = (dir: string, found: string[] = []): string[] => {
+const collectSourceFiles = ({ dir, found = [] }: { readonly dir: string; readonly found?: string[] }): string[] => {
   for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
     const path = posix.join(dir, entry.name)
 
     if (entry.isDirectory()) {
-      collectSourceFiles(path, found)
+      collectSourceFiles({ dir: path, found })
     } else if (SOURCE_EXTENSIONS.some((extension) => path.endsWith(extension))) {
       found.push(path)
     }
@@ -107,7 +107,7 @@ const isApplicationSource = (file: string): boolean => !file.includes(TEST_DIREC
 
 const readSource = (file: string): string => readFileSync(join(ROOT, file), "utf8")
 
-const hasMessage = (messages: AbstractIntlMessages, key: string): boolean => {
+const hasMessage = ({ key, messages }: { readonly key: string; readonly messages: AbstractIntlMessages }): boolean => {
   let node: AbstractIntlMessages | string | undefined = messages
 
   for (const segment of key.split(KEY_SEPARATOR)) {
@@ -121,16 +121,24 @@ const hasMessage = (messages: AbstractIntlMessages, key: string): boolean => {
   return node !== undefined
 }
 
-export const missingKeys = (usage: TranslationUsage, messages: AbstractIntlMessages): string[] => [
+export const missingKeys = ({
+  messages,
+  usage,
+}: {
+  readonly messages: AbstractIntlMessages
+  readonly usage: TranslationUsage
+}): string[] => [
   ...new Set(
     usage.reads
-      .filter(({ method, parts }) => parts.length === 1 && method !== TRANSLATOR_METHOD.HAS && !hasMessage(messages, parts.join("")))
+      .filter(
+        ({ method, parts }) => parts.length === 1 && method !== TRANSLATOR_METHOD.HAS && !hasMessage({ key: parts.join(""), messages }),
+      )
       .map(({ file, line, parts }) => `  ${file}:${String(line)}: ${parts.join("")}`),
   ),
 ]
 
 const checkStaticKeys = (usage: TranslationUsage): boolean => {
-  const missing = missingKeys(usage, loadLocaleMessages(SOURCE_LOCALE))
+  const missing = missingKeys({ messages: loadLocaleMessages({ locale: SOURCE_LOCALE }), usage })
 
   if (missing.length === 0) {
     process.stdout.write("✅ Every static translation key resolves in the namespace of its translator.\n")
@@ -157,7 +165,13 @@ const stringValues = (value: unknown): string[] => {
   return Object.values(value).flatMap((nested) => stringValues(nested))
 }
 
-export const recordContractNames = (modules: readonly unknown[], usage: TranslationUsage): void => {
+export const recordContractNames = ({
+  modules,
+  usage,
+}: {
+  readonly modules: readonly unknown[]
+  readonly usage: TranslationUsage
+}): void => {
   for (const name of modules.flatMap((module) => stringValues(module))) {
     usage.declared.add(name)
   }
@@ -170,7 +184,15 @@ interface Placeholders {
   readonly subtree: boolean
 }
 
-const matchesParts = (key: string, parts: readonly string[], placeholders: Placeholders): boolean => {
+const matchesParts = ({
+  key,
+  parts,
+  placeholders,
+}: {
+  readonly key: string
+  readonly parts: readonly string[]
+  readonly placeholders: Placeholders
+}): boolean => {
   const [first = "", ...rest] = parts
 
   if (!key.startsWith(first)) {
@@ -184,13 +206,21 @@ const matchesParts = (key: string, parts: readonly string[], placeholders: Place
   }
 
   return nameEnds(remaining).some(
-    (end) => placeholders.isName(remaining.slice(0, end)) && matchesParts(remaining.slice(end), rest, placeholders),
+    (end) => placeholders.isName(remaining.slice(0, end)) && matchesParts({ key: remaining.slice(end), parts: rest, placeholders }),
   )
 }
 
 const isWholeKey = (parts: readonly string[]): boolean => parts.length === WHOLE_KEY.length && parts.every((part) => part.length === 0)
 
-const readsKey = (usage: TranslationUsage, { file, method, parts }: KeyRead, key: string): boolean => {
+const readsKey = ({
+  key,
+  keyRead: { file, method, parts },
+  usage,
+}: {
+  readonly key: string
+  readonly keyRead: KeyRead
+  readonly usage: TranslationUsage
+}): boolean => {
   const own = usage.own.get(file) ?? NO_NAMES
   const given = usage.given.get(file) ?? NO_NAMES
   const isLocal = (name: string): boolean => own.has(name) || given.has(name)
@@ -199,19 +229,19 @@ const readsKey = (usage: TranslationUsage, { file, method, parts }: KeyRead, key
   const [first, ...rest] = parts
 
   if (first !== "" || isWholeKey(parts)) {
-    return matchesParts(key, parts, placeholders)
+    return matchesParts({ key, parts, placeholders })
   }
 
-  return nameEnds(key).some((end) => isLocal(key.slice(0, end)) && matchesParts(key.slice(end), rest, placeholders))
+  return nameEnds(key).some((end) => isLocal(key.slice(0, end)) && matchesParts({ key: key.slice(end), parts: rest, placeholders }))
 }
 
-export const isUsedKey = (key: string, usage: TranslationUsage): boolean =>
+export const isUsedKey = ({ key, usage }: { readonly key: string; readonly usage: TranslationUsage }): boolean =>
   CATALOGUE_NAMESPACES.some((namespace) => key.startsWith(`${namespace}${KEY_SEPARATOR}`)) ||
   PAGE_METADATA_PATTERN.test(key) ||
-  usage.reads.some((read) => readsKey(usage, read, key))
+  usage.reads.some((read) => readsKey({ key, keyRead: read, usage }))
 
 const checkUnusedKeys = (usage: TranslationUsage): boolean => {
-  const unused = [...loadLocaleKeys(SOURCE_LOCALE)].filter((key) => !isUsedKey(key, usage)).toSorted(compareAlphabetically)
+  const unused = [...loadLocaleKeys(SOURCE_LOCALE)].filter((key) => !isUsedKey({ key, usage })).toSorted(compareAlphabetically)
 
   if (unused.length === 0) {
     process.stdout.write("✅ Every translation key is rendered by the application.\n")
@@ -227,16 +257,22 @@ const checkUnusedKeys = (usage: TranslationUsage): boolean => {
   return false
 }
 
-export const renderedMessageKeys = (usage: TranslationUsage, keys: readonly string[]): RenderedKey[] => {
+export const renderedMessageKeys = ({
+  keys,
+  usage,
+}: {
+  readonly keys: readonly string[]
+  readonly usage: TranslationUsage
+}): RenderedKey[] => {
   const declaredOnly = { ...usage, given: new Map(), own: new Map() }
 
-  return renderedKeys({ keys, readsKey: (read, key) => readsKey(declaredOnly, read, key), usage })
+  return renderedKeys({ keys, readsKey: (read, key) => readsKey({ key, keyRead: read, usage: declaredOnly }), usage })
 }
 
 const checkHeadingPunctuation = (usage: TranslationUsage): boolean => {
   const keys = [...loadLocaleKeys(SOURCE_LOCALE)]
-  const rendered = renderedMessageKeys(usage, keys)
-  const messages = new Map(I18N.SUPPORTED_LOCALES.map((locale) => [locale, loadLocaleMessages(locale)]))
+  const rendered = renderedMessageKeys({ keys, usage })
+  const messages = new Map(I18N.SUPPORTED_LOCALES.map((locale) => [locale, loadLocaleMessages({ locale })]))
   const problems = headingPunctuationProblems({ keys, messages, rendered })
 
   if (problems.length === 0) {
@@ -255,12 +291,12 @@ const checkHeadingPunctuation = (usage: TranslationUsage): boolean => {
 }
 
 const checkTranslationKeys = (): boolean => {
-  const usage = analyzeTranslations(
-    SOURCE_DIRECTORIES.flatMap((directory) => collectSourceFiles(directory)).filter((file) => isApplicationSource(file)),
-    readSource,
-  )
+  const usage = analyzeTranslations({
+    files: SOURCE_DIRECTORIES.flatMap((directory) => collectSourceFiles({ dir: directory })).filter((file) => isApplicationSource(file)),
+    read: readSource,
+  })
 
-  recordContractNames([STACK, STACK_API, STACK_CLI], usage)
+  recordContractNames({ modules: [STACK, STACK_API, STACK_CLI], usage })
 
   return checkStaticKeys(usage) && checkUnusedKeys(usage) && checkHeadingPunctuation(usage)
 }

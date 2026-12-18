@@ -34,7 +34,7 @@ const INIT_YES_ANSWERS = [
   { label: choices.content.label, option: choices.content.options.mdx },
 ]
 
-const answerArgument = (choiceId: string, optionId: string): string =>
+const answerArgument = ({ choiceId, optionId }: { readonly choiceId: string; readonly optionId: string }): string =>
   stackArguments(stackZodSchemas.flags.out.parse({ [choiceId]: optionId })).join(" ")
 
 const COMING_OPTIONS = STACK_CHOICES.flatMap((choice) => {
@@ -43,7 +43,7 @@ const COMING_OPTIONS = STACK_CHOICES.flatMap((choice) => {
 
   return choice.options
     .filter((option) => !supported.includes(option.id))
-    .map((option) => ({ flag: answerArgument(choice.id, option.id), name: names[option.id] }))
+    .map((option) => ({ flag: answerArgument({ choiceId: choice.id, optionId: option.id }), name: names[option.id] }))
 })
 
 const EXTRA_NAMES: Readonly<Record<string, string>> = choices.extras.options
@@ -54,14 +54,15 @@ const COMING_EXTRAS = STACK_EXTRAS.filter(({ id }) => !GENERATED_EXTRAS.includes
 
 const t = createTranslator<Messages>({ locale: I18N.DEFAULT_LOCALE, messages: getTestMessages(I18N.DEFAULT_LOCALE) })
 
-const nameOf = (choiceId: string, optionId: string): string =>
+const nameOf = ({ choiceId, optionId }: { readonly choiceId: string; readonly optionId: string }): string =>
   t("stack.phrases.name", { label: t(`stack.${choiceId}.options.${optionId}`), option: optionId })
 
-const PRISMA = nameOf(CHOICE.ORM, ORM.PRISMA)
+const PRISMA = nameOf({ choiceId: CHOICE.ORM, optionId: ORM.PRISMA })
 
-const SELF_HOSTED = nameOf(CHOICE.DEPLOYMENT, DEPLOYMENT.SELF)
+const SELF_HOSTED = nameOf({ choiceId: CHOICE.DEPLOYMENT, optionId: DEPLOYMENT.SELF })
 
-const arriving = (option: string, answers: string): string => t("pages.landing.cli.arriving", { answers, option })
+const arriving = ({ answers, option }: { readonly answers: string; readonly option: string }): string =>
+  t("pages.landing.cli.arriving", { answers, option })
 
 const isComing = (description: string): boolean => description.startsWith(coming)
 
@@ -81,7 +82,8 @@ const question = (label: string): HTMLElement => screen.getByRole("radiogroup", 
 
 const libraryGroup = (library: string): HTMLElement => within(question(choices.framework.label)).getByRole("group", { name: library })
 
-const answer = (label: string, option: string): HTMLElement => within(question(label)).getByRole("radio", { name: option })
+const answer = ({ label, option }: { readonly label: string; readonly option: string }): HTMLElement =>
+  within(question(label)).getByRole("radio", { name: option })
 
 const extra = (name: string): HTMLElement =>
   within(screen.getByRole("toolbar", { name: choices.extras.label })).getByRole("button", { name })
@@ -102,9 +104,9 @@ describe("CLI configurator", () => {
     }
 
     for (const { label, option } of INIT_YES_ANSWERS) {
-      expect(answer(label, option)).toBeChecked()
-      expect(answer(label, option)).toBeEnabled()
-      expect(answer(label, option)).not.toHaveAccessibleDescription()
+      expect(answer({ label, option })).toBeChecked()
+      expect(answer({ label, option })).toBeEnabled()
+      expect(answer({ label, option })).not.toHaveAccessibleDescription()
     }
 
     expect(within(question(choices.api.label)).queryByRole("radio", { checked: true })).not.toBeInTheDocument()
@@ -137,21 +139,27 @@ describe("CLI configurator", () => {
     }
 
     expect(extra(choices.extras.options["page-builder"])).toHaveAccessibleDescription(coming)
-    expect(answer(choices.framework.label, choices.framework.options.next)).toHaveAccessibleDescription(coming)
+    expect(answer({ label: choices.framework.label, option: choices.framework.options.next })).toHaveAccessibleDescription(coming)
     expect(screen.getByText(coming)).toBeVisible()
   })
 
   it("gives an option that is coming and that another answer rules out both reasons", () => {
     renderConfigurator()
 
-    expect(answer(choices.runtime.label, choices.runtime.options.bun)).toHaveAccessibleDescription(`${coming} ${choices.runtime.note}`)
-    expect(answer(choices.runtime.label, choices.runtime.options.deno)).toHaveAccessibleDescription(`${coming} ${choices.runtime.note}`)
+    expect(answer({ label: choices.runtime.label, option: choices.runtime.options.bun })).toHaveAccessibleDescription(
+      `${coming} ${choices.runtime.note}`,
+    )
+    expect(answer({ label: choices.runtime.label, option: choices.runtime.options.deno })).toHaveAccessibleDescription(
+      `${coming} ${choices.runtime.note}`,
+    )
     for (const option of within(question(choices.api.label)).getAllByRole("radio")) {
       expect(option).toBeDisabled()
     }
 
-    expect(answer(choices.api.label, choices.api.options.hono)).toHaveAccessibleDescription(choices.api.note)
-    expect(answer(choices.api.label, choices.api.options.elysia)).toHaveAccessibleDescription(`${coming} ${choices.api.note}`)
+    expect(answer({ label: choices.api.label, option: choices.api.options.hono })).toHaveAccessibleDescription(choices.api.note)
+    expect(answer({ label: choices.api.label, option: choices.api.options.elysia })).toHaveAccessibleDescription(
+      `${coming} ${choices.api.note}`,
+    )
     expect(screen.getByText(choices.api.note)).toBeVisible()
     expect(command()).not.toContain("--api")
   })
@@ -160,12 +168,12 @@ describe("CLI configurator", () => {
     const user = renderConfigurator()
     const before = command()
 
-    await user.click(answer(choices.framework.label, choices.framework.options.next))
-    await user.click(answer(choices.deployment.label, choices.deployment.options.vercel))
+    await user.click(answer({ label: choices.framework.label, option: choices.framework.options.next }))
+    await user.click(answer({ label: choices.deployment.label, option: choices.deployment.options.vercel }))
     await user.click(extra(choices.extras.options.commerce))
 
-    expect(answer(choices.framework.label, choices.framework.options.tanstack)).toBeChecked()
-    expect(answer(choices.deployment.label, choices.deployment.options.cloudflare)).toBeChecked()
+    expect(answer({ label: choices.framework.label, option: choices.framework.options.tanstack })).toBeChecked()
+    expect(answer({ label: choices.deployment.label, option: choices.deployment.options.cloudflare })).toBeChecked()
     expect(extra(choices.extras.options.commerce)).toHaveAttribute("aria-pressed", "false")
     expect(command()).toBe(before)
   })
@@ -173,39 +181,39 @@ describe("CLI configurator", () => {
   it("answers a question the templates cover with either option and rewrites the command", async () => {
     const user = renderConfigurator()
 
-    await user.click(answer(choices.auth.label, choices.auth.options.none))
-    expect(answer(choices.auth.label, choices.auth.options.none)).toBeChecked()
+    await user.click(answer({ label: choices.auth.label, option: choices.auth.options.none }))
+    expect(answer({ label: choices.auth.label, option: choices.auth.options.none })).toBeChecked()
     expect(command()).toContain("--no-auth")
     expect(command()).not.toContain("--auth better-auth")
 
-    await user.click(answer(choices.auth.label, choices.auth.options["better-auth"]))
-    await user.click(answer(choices.auth.label, choices.auth.options["better-auth"]))
-    expect(answer(choices.auth.label, choices.auth.options["better-auth"])).toBeChecked()
+    await user.click(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] }))
+    await user.click(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] }))
+    expect(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] })).toBeChecked()
     expect(command()).toContain("--auth better-auth")
   })
 
   it("moves the arrow keys only between options the templates generate, and leaves the question with Tab", async () => {
     const user = renderConfigurator()
 
-    await user.click(answer(choices.framework.label, choices.framework.options.tanstack))
+    await user.click(answer({ label: choices.framework.label, option: choices.framework.options.tanstack }))
     await user.keyboard("{ArrowRight}")
-    expect(answer(choices.framework.label, choices.framework.options.tanstack)).toHaveFocus()
+    expect(answer({ label: choices.framework.label, option: choices.framework.options.tanstack })).toHaveFocus()
     await user.keyboard(" ")
-    expect(answer(choices.framework.label, choices.framework.options.tanstack)).toBeChecked()
+    expect(answer({ label: choices.framework.label, option: choices.framework.options.tanstack })).toBeChecked()
     expect(command()).toContain("--framework tanstack")
 
-    await user.click(answer(choices.auth.label, choices.auth.options["better-auth"]))
+    await user.click(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] }))
     await user.keyboard("{ArrowRight}")
-    expect(answer(choices.auth.label, choices.auth.options.none)).toHaveFocus()
+    expect(answer({ label: choices.auth.label, option: choices.auth.options.none })).toHaveFocus()
     await user.keyboard(" ")
-    expect(answer(choices.auth.label, choices.auth.options.none)).toBeChecked()
+    expect(answer({ label: choices.auth.label, option: choices.auth.options.none })).toBeChecked()
     expect(command()).toContain("--no-auth")
 
     await user.keyboard("{ArrowLeft}{Enter}")
-    expect(answer(choices.auth.label, choices.auth.options["better-auth"])).toBeChecked()
+    expect(answer({ label: choices.auth.label, option: choices.auth.options["better-auth"] })).toBeChecked()
 
     await user.tab()
-    expect(answer(choices.email.label, choices.email.options.resend)).toHaveFocus()
+    expect(answer({ label: choices.email.label, option: choices.email.options.resend })).toHaveFocus()
   })
 
   it("counts the modules it lists in the output, in the plural the count takes", () => {
@@ -234,38 +242,38 @@ describe("CLI configurator arriving combinations", () => {
   it("names under each question the answers an option is not generated with yet, before any of them is chosen", () => {
     renderConfigurator()
 
-    expect(screen.getByText(arriving(PRISMA, SELF_HOSTED))).toBeVisible()
-    expect(screen.getByText(arriving(SELF_HOSTED, PRISMA))).toBeVisible()
-    expect(answer(choices.orm.label, choices.orm.options.prisma)).toBeEnabled()
-    expect(answer(choices.orm.label, choices.orm.options.prisma)).not.toHaveAccessibleDescription()
+    expect(screen.getByText(arriving({ answers: SELF_HOSTED, option: PRISMA }))).toBeVisible()
+    expect(screen.getByText(arriving({ answers: PRISMA, option: SELF_HOSTED }))).toBeVisible()
+    expect(answer({ label: choices.orm.label, option: choices.orm.options.prisma })).toBeEnabled()
+    expect(answer({ label: choices.orm.label, option: choices.orm.options.prisma })).not.toHaveAccessibleDescription()
   })
 
   it("disables an answer the templates do not generate with the current answers yet, and points it at the answers it waits for", async () => {
     const user = renderConfigurator()
 
-    await user.click(answer(choices.deployment.label, choices.deployment.options.self))
+    await user.click(answer({ label: choices.deployment.label, option: choices.deployment.options.self }))
 
-    const prisma = answer(choices.orm.label, choices.orm.options.prisma)
+    const prisma = answer({ label: choices.orm.label, option: choices.orm.options.prisma })
     expect(prisma).toBeDisabled()
-    expect(prisma).toHaveAccessibleDescription(arriving(PRISMA, SELF_HOSTED))
+    expect(prisma).toHaveAccessibleDescription(arriving({ answers: SELF_HOSTED, option: PRISMA }))
     expect(prisma).toHaveTextContent(choices.orm.options.prisma)
-    expect(answer(choices.orm.label, choices.orm.options.drizzle)).toBeChecked()
+    expect(answer({ label: choices.orm.label, option: choices.orm.options.drizzle })).toBeChecked()
     expect(command()).toContain("--deploy self")
 
     await user.click(prisma)
-    expect(answer(choices.orm.label, choices.orm.options.drizzle)).toBeChecked()
+    expect(answer({ label: choices.orm.label, option: choices.orm.options.drizzle })).toBeChecked()
   })
 
   it("enables the answer again once the answer it waits for is no longer chosen", async () => {
     const user = renderConfigurator()
 
-    await user.click(answer(choices.orm.label, choices.orm.options.prisma))
-    const self = answer(choices.deployment.label, choices.deployment.options.self)
+    await user.click(answer({ label: choices.orm.label, option: choices.orm.options.prisma }))
+    const self = answer({ label: choices.deployment.label, option: choices.deployment.options.self })
     expect(self).toBeDisabled()
-    expect(self).toHaveAccessibleDescription(arriving(SELF_HOSTED, PRISMA))
+    expect(self).toHaveAccessibleDescription(arriving({ answers: PRISMA, option: SELF_HOSTED }))
     expect(command()).toContain("--orm prisma")
 
-    await user.click(answer(choices.orm.label, choices.orm.options.drizzle))
+    await user.click(answer({ label: choices.orm.label, option: choices.orm.options.drizzle }))
     expect(self).toBeEnabled()
     expect(self).not.toHaveAccessibleDescription()
   })
@@ -277,8 +285,8 @@ describe("CLI configurator UI library", () => {
 
     expect(screen.getAllByRole("term")[0]).toHaveTextContent(choices.library.label)
     for (const library of [choices.library.options.angular, choices.library.options.vue, choices.library.options.svelte]) {
-      expect(answer(choices.library.label, library)).toBeDisabled()
-      expect(answer(choices.library.label, library)).toHaveAccessibleDescription(coming)
+      expect(answer({ label: choices.library.label, option: library })).toBeDisabled()
+      expect(answer({ label: choices.library.label, option: library })).toHaveAccessibleDescription(coming)
     }
 
     expect(
@@ -299,10 +307,10 @@ describe("CLI configurator UI library", () => {
     expect(libraryGroup(choices.library.options.solid)).toHaveTextContent(
       matchedText(english.cli.shared.replace("{option}", choices.framework.options.tanstack)),
     )
-    expect(answer(choices.framework.label, choices.framework.options.analog)).toHaveAccessibleDescription(
+    expect(answer({ label: choices.framework.label, option: choices.framework.options.analog })).toHaveAccessibleDescription(
       `${coming} ${choices.framework.note}`,
     )
-    expect(answer(choices.framework.label, choices.framework.options.next)).toHaveAccessibleDescription(coming)
+    expect(answer({ label: choices.framework.label, option: choices.framework.options.next })).toHaveAccessibleDescription(coming)
     expect(screen.getByText(matchedText(choices.framework.note))).toBeVisible()
   })
 })

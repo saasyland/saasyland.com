@@ -115,10 +115,11 @@ describe("grant-license", () => {
   })
 
   it("fetches the true purchase date of a migrated license from Polar before comparing an older event", async () => {
-    const migrated = createPolarOrder(
-      { externalCustomerId: USER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.COMPLETE] },
-      { created_at: PURCHASED_AT },
-    )
+    const migrated = createPolarOrder({
+      externalCustomerId: USER_ID,
+      overrides: { created_at: PURCHASED_AT },
+      productId: POLAR_PRODUCT_IDS[LICENSE_TIER.COMPLETE],
+    })
     await db.insert(license).values({
       id: "legacy",
       polarCustomerId: migrated.customer_id,

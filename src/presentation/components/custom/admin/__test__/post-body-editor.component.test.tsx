@@ -27,16 +27,18 @@ describe("the body editor", () => {
     const onChange = vi.fn<(markdown: string) => void>()
     const onNormalize = vi.fn<(markdown: string) => void>()
     const user = userEvent.setup()
-    renderAdmin(
-      <PostBodyEditor
-        diffMarkdown=""
-        label={editor.fields.body}
-        lang="en-US"
-        markdown={MARKDOWN}
-        onChange={onChange}
-        onNormalize={onNormalize}
-      />,
-    )
+    renderAdmin({
+      ui: (
+        <PostBodyEditor
+          diffMarkdown=""
+          label={editor.fields.body}
+          lang="en-US"
+          markdown={MARKDOWN}
+          onChange={onChange}
+          onNormalize={onNormalize}
+        />
+      ),
+    })
 
     const textbox = await screen.findByRole("textbox", { name: editor.fields.body })
     expect(screen.getByText('Callout type="warning" hidden')).toBeVisible()

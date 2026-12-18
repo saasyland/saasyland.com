@@ -8,7 +8,7 @@ import { formatPostText } from "~/src/lib/post-text"
 
 import { ROUTES } from "~/src/routes"
 
-export const toBlogPostSummary = (post: BlogPost, locale: SupportedLocale) => ({
+export const toBlogPostSummary = ({ locale, post }: { readonly locale: SupportedLocale; readonly post: BlogPost }) => ({
   date: post.date,
   image: post.image,
   imageAlt: post.imageAlt,
@@ -22,7 +22,7 @@ export const toBlogPostSummary = (post: BlogPost, locale: SupportedLocale) => ({
 
 export type BlogPostSummary = ReturnType<typeof toBlogPostSummary>
 
-export const toBlogPostLink = (post: BlogPost, locale: SupportedLocale) => ({
+export const toBlogPostLink = ({ locale, post }: { readonly locale: SupportedLocale; readonly post: BlogPost }) => ({
   title: formatPostText({ locale, text: post.title }),
   url: localizePathname({ locale, pathname: post.url }),
 })
@@ -45,7 +45,7 @@ export const relatedBlogPosts = ({
     .filter((other) => other.url !== post.url)
     .toSorted((first, second) => sharedTags(second) - sharedTags(first))
     .slice(0, RELATED_POSTS)
-    .map((other) => toBlogPostSummary(other, locale))
+    .map((other) => toBlogPostSummary({ locale, post: other }))
 }
 
 export const featuredBlogPosts = (posts: BlogIndex): BlogIndex =>

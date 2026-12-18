@@ -56,20 +56,20 @@ const curriculumAlignment = async (list: Locator) =>
       return bottom
     }
     const centre = (element: Element): number => element.getBoundingClientRect().top + element.getBoundingClientRect().height / 2
-    const marks = (title: Element, selector: string): Element[] => [...(title.parentElement?.querySelectorAll(selector) ?? [])]
+    const marks = ({ selector, title }: { readonly selector: string; readonly title: Element }): Element[] => [...(title.parentElement?.querySelectorAll(selector) ?? [])]
     const drift = (title: Element): number =>
       Math.max(
-        ...marks(title, "[data-slot=lesson-icon] svg, [data-slot=lesson-lock] svg, [data-slot=chapter-toggle]").map((mark) =>
+        ...marks({ title, selector: "[data-slot=lesson-icon] svg, [data-slot=lesson-lock] svg, [data-slot=chapter-toggle]" }).map((mark) =>
           Math.abs(centre(mark) - firstLineCentre(title)),
         ),
-        ...marks(title, "[data-slot=lesson-number], [data-slot=chapter-number]").map((number) =>
+        ...marks({ title, selector: "[data-slot=lesson-number], [data-slot=chapter-number]" }).map((number) =>
           Math.abs(firstLineCentre(number) - firstLineCentre(title)),
         ),
       )
     const baselineDrift = (title: Element): number =>
       Math.max(
         0,
-        ...marks(title, "[data-slot=lesson-number], [data-slot=chapter-number]").map((number) => Math.abs(baseline(number) - baseline(title))),
+        ...marks({ title, selector: "[data-slot=lesson-number], [data-slot=chapter-number]" }).map((number) => Math.abs(baseline(number) - baseline(title))),
       )
     const visible = (selector: string): Element[] => [...section.querySelectorAll(selector)].filter((element) => element.getClientRects().length > 0)
     const lessons = visible("[data-slot=lesson-title]")
@@ -81,7 +81,7 @@ const curriculumAlignment = async (list: Locator) =>
       centreDrift: Math.max(...titles.map((title) => drift(title))),
       chapterLefts: chapters.map((title) => title.getBoundingClientRect().left),
       lessonLefts: lessons.map((title) => title.getBoundingClientRect().left),
-      marks: titles.flatMap((title) => marks(title, "[data-slot=lesson-icon] svg, [data-slot=chapter-toggle]")).length,
+      marks: titles.flatMap((title) => marks({ title, selector: "[data-slot=lesson-icon] svg, [data-slot=chapter-toggle]" })).length,
       wrapped: lessons.filter((title) => title.getBoundingClientRect().height > Number.parseFloat(getComputedStyle(title).lineHeight) * 1.5).length,
     }
   })
@@ -102,7 +102,7 @@ const expectOneCentreLine = (alignment: Awaited<ReturnType<typeof curriculumAlig
   }
 }
 
-const lessonPath = (slug: string, prefix = ""): string => `${prefix}/courses/${TEST_COURSE.slug}/${slug}`
+const lessonPath = ({ prefix = "", slug }: { readonly prefix?: string; readonly slug: string }): string => `${prefix}/courses/${TEST_COURSE.slug}/${slug}`
 
 const signedPlaylist = (page: Page) => page.waitForResponse((response) => /\/media\/[\da-z]+\.[\da-f]{64}\/.+\/master\.m3u8$/u.test(response.url()))
 
@@ -151,7 +151,7 @@ const VIEWERS = [
   },
 ] as const
 
-const signIn = async (page: Page, authPage: AuthPage, email: string | undefined): Promise<void> => {
+const signIn = async ({ authPage, email, page }: { readonly authPage: AuthPage; readonly email: string | undefined; readonly page: Page }): Promise<void> => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   if (email === undefined) {
     return
@@ -160,7 +160,7 @@ const signIn = async (page: Page, authPage: AuthPage, email: string | undefined)
   await expect(page).toHaveURL(/\/(?:app|admin)\/?$/u)
 }
 
-const courseBlockTitle = async (page: Page, prefix: string, title: string): Promise<void> => {
+const courseBlockTitle = async ({ page, prefix, title }: { readonly page: Page; readonly prefix: string; readonly title: string }): Promise<void> => {
   const href = `${prefix}/courses/${TEST_COURSE.slug}`
   await page.goto(`${prefix}/`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   const showcase = page.locator("#toolkit article").nth(1)
@@ -171,14 +171,14 @@ const courseBlockTitle = async (page: Page, prefix: string, title: string): Prom
 test.describe("lesson pages for each viewer", () => {
   for (const viewer of VIEWERS) {
     test(`${viewer.name} sees what each kind of lesson offers`, async ({ authPage, page }) => {
-      await signIn(page, authPage, viewer.email)
+      await signIn({ page, authPage, email: viewer.email })
 
       for (const [index, lesson] of TEST_LESSONS.entries()) {
         const view = viewer.views[index]
         if (view === undefined) {
           throw new Error(`No expected view for ${lesson.slug}`)
         }
-        await LESSON_CHECKS[view](page, lessonPath(lesson.slug))
+        await LESSON_CHECKS[view](page, lessonPath({ slug: lesson.slug }))
         await expect(page.getByRole("heading", { level: 1, name: lesson.title["en-US"] })).toBeVisible()
       }
     })
@@ -236,7 +236,7 @@ test.describe("course and lesson pages", () => {
     }
 
     await page.setViewportSize(ALIGNMENT_VIEWPORTS[0])
-    await page.goto(lessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(lessonPath({ slug: paid.slug }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await fontsLoaded(page)
     expectOneCentreLine(await curriculumAlignment(page.locator("#lesson-sidebar")))
 
@@ -254,7 +254,7 @@ test.describe("course and lesson pages", () => {
     browser,
     page,
   }) => {
-    const expectBadges = async (scope: Locator, label: string): Promise<void> => {
+    const expectBadges = async ({ label, scope }: { readonly label: string; readonly scope: Locator }): Promise<void> => {
       const layout = await badgeLayout(scope)
       expect(layout.badges, label).toBeGreaterThan(0)
       expect(layout.inkOffset, label).toBeLessThanOrEqual(BADGE_INK_TOLERANCE_PX)
@@ -271,18 +271,18 @@ test.describe("course and lesson pages", () => {
       const curriculum = page.locator("section[aria-labelledby=course-curriculum]")
       await curriculum.scrollIntoViewIfNeeded()
       expect((await badgeLayout(curriculum)).titleGaps.length).toBeGreaterThan(0)
-      await expectBadges(page.locator("main"), `course page at ${String(viewport.width)}px`)
+      await expectBadges({ scope: page.locator("main"), label: `course page at ${String(viewport.width)}px` })
 
-      await page.goto(lessonPath(recording.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+      await page.goto(lessonPath({ slug: recording.slug }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await fontsLoaded(page)
-      await expectBadges(page.locator("article"), `lesson page at ${String(viewport.width)}px`)
+      await expectBadges({ scope: page.locator("article"), label: `lesson page at ${String(viewport.width)}px` })
     }
 
     const zoomed = await browser.newContext({ ...ZOOMED_VIEW, ...(baseURL === undefined ? {} : { baseURL }) })
     const zoomedPage = await zoomed.newPage()
     await zoomedPage.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await fontsLoaded(zoomedPage)
-    await expectBadges(zoomedPage.locator("main"), "course page at 200%")
+    await expectBadges({ scope: zoomedPage.locator("main"), label: "course page at 200%" })
     await zoomed.close()
   })
 
@@ -306,7 +306,7 @@ test.describe("course and lesson pages", () => {
 
   test("key moments and transcript lines seek the player", async ({ page }) => {
     const playlist = signedPlaylist(page)
-    await page.goto(lessonPath(preview.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(lessonPath({ slug: preview.slug }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
     await expect(page.locator("#lesson-description").getByText(preview.description["en-US"].split("\n")[0] ?? "")).toBeVisible()
 
@@ -322,7 +322,7 @@ test.describe("course and lesson pages", () => {
 
   test("on a phone the course contents open in a sheet", async ({ page }) => {
     await page.setViewportSize({ height: 844, width: 390 })
-    await page.goto(lessonPath(preview.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(lessonPath({ slug: preview.slug }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     await expect(page.locator("#lesson-sidebar")).toBeHidden()
     const sheet = page.getByRole("dialog", { name: "Course contents" })
@@ -332,13 +332,13 @@ test.describe("course and lesson pages", () => {
     }).toPass()
     await sheet.getByRole("link", { name: new RegExp(paid.title["en-US"], "u") }).click()
 
-    await expect(page).toHaveURL(lessonPath(paid.slug))
+    await expect(page).toHaveURL(lessonPath({ slug: paid.slug }))
     await expect(sheet).toBeHidden()
   })
 
   test("on a wide screen the course contents sit beside the lesson and can be hidden", async ({ page }) => {
     await page.setViewportSize({ height: 800, width: 1280 })
-    await page.goto(lessonPath(recording.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(lessonPath({ slug: recording.slug }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     const sidebar = page.getByRole("navigation", { name: "Course contents" })
     await expect(sidebar.getByRole("link", { name: new RegExp(recording.title["en-US"], "u") })).toHaveAttribute("aria-current", "page")
@@ -358,10 +358,10 @@ test.describe("course and lesson pages", () => {
     await expect(page.getByText("Średnio zaawansowany", { exact: true }).first()).toBeVisible()
     await expect(page.getByRole("heading", { level: 2, name: "Program" })).toBeVisible()
     await page.getByRole("link", { name: new RegExp(`${preview.title["pl-PL"]}.*Darmowy podgląd`, "u") }).click()
-    await expect(page).toHaveURL(lessonPath(preview.slug, "/pl-PL"))
+    await expect(page).toHaveURL(lessonPath({ slug: preview.slug, prefix: "/pl-PL" }))
     await expect(page.getByRole("heading", { level: 2, name: "Najważniejsze momenty" })).toBeVisible()
 
-    await courseBlockTitle(page, "/pl-PL", TEST_COURSE.title["pl-PL"])
+    await courseBlockTitle({ page, prefix: "/pl-PL", title: TEST_COURSE.title["pl-PL"] })
     await expect(page.getByRole("link", { name: `${preview.title["pl-PL"]} Darmowy podgląd` })).toBeVisible()
   })
 })

@@ -97,7 +97,7 @@ export const isRange = (spec: string): boolean => RANGE_SPEC.test(spec)
 
 export const isUpdatedByCommand = ({ name, spec }: Pick<Dependency, "name" | "spec">): boolean => isRange(spec) || name === VITE_PLUS
 
-export const isNewer = (candidate: string, current: string): boolean => {
+export const isNewer = ({ candidate, current }: { readonly candidate: string; readonly current: string }): boolean => {
   const next = semverSchema.safeParse(SEMVER.exec(candidate)?.groups)
   const now = semverSchema.safeParse(SEMVER.exec(current)?.groups)
 
@@ -127,10 +127,20 @@ export const readMinimumReleaseAge = (root: string): number => {
 
 const isStable = (version: string): boolean => SEMVER.exec(version)?.groups?.["prerelease"] === undefined
 
-export const settledVersion = (name: string, packument: zod.infer<typeof packumentSchema>, releasedBy: number): string => {
+export const settledVersion = ({
+  name,
+  packument,
+  releasedBy,
+}: {
+  readonly name: string
+  readonly packument: zod.infer<typeof packumentSchema>
+  readonly releasedBy: number
+}): string => {
   const { latest } = packument["dist-tags"]
   const [first, ...rest] = Object.entries(packument.time)
-    .filter(([version]) => SEMVER.test(version) && !isNewer(version, latest) && (version === latest || isStable(version)))
+    .filter(
+      ([version]) => SEMVER.test(version) && !isNewer({ candidate: version, current: latest }) && (version === latest || isStable(version)),
+    )
     .filter(([, published]) => Date.parse(published) <= releasedBy)
     .map(([version]) => version)
 
@@ -141,7 +151,7 @@ export const settledVersion = (name: string, packument: zod.infer<typeof packume
   let newest = first
 
   for (const version of rest) {
-    if (isNewer(version, newest)) {
+    if (isNewer({ candidate: version, current: newest })) {
       newest = version
     }
   }
@@ -158,17 +168,30 @@ export const latestVersion =
       throw new Error(`${NPM_REGISTRY} answered ${String(response.status)} for ${name}`)
     }
 
-    return settledVersion(name, packumentSchema.parse(await response.json()), Date.now() - minimumReleaseAge * MILLISECONDS_PER_SECOND)
+    return settledVersion({
+      name,
+      packument: packumentSchema.parse(await response.json()),
+      releasedBy: Date.now() - minimumReleaseAge * MILLISECONDS_PER_SECOND,
+    })
   }
 
-const withLatest = (dependency: Dependency, latest: string): OutdatedDependency => ({ ...dependency, latest })
+const withLatest = ({ dependency, latest }: { readonly dependency: Dependency; readonly latest: string }): OutdatedDependency => ({
+  ...dependency,
+  latest,
+})
 
-export const outdatedDependencies = async (dependencies: readonly Dependency[], latestOf: LatestVersion): Promise<OutdatedDependency[]> => {
+export const outdatedDependencies = async ({
+  dependencies,
+  latestOf,
+}: {
+  readonly dependencies: readonly Dependency[]
+  readonly latestOf: LatestVersion
+}): Promise<OutdatedDependency[]> => {
   const checked = await Promise.all(
     dependencies
       .filter(({ name }) => !VITE_PLUS_BUNDLED.includes(name))
-      .map(async (dependency) => withLatest(dependency, await latestOf(dependency.package))),
+      .map(async (dependency) => withLatest({ dependency, latest: await latestOf(dependency.package) })),
   )
 
-  return checked.filter(({ latest, version }) => isNewer(latest, version))
+  return checked.filter(({ latest, version }) => isNewer({ candidate: latest, current: version }))
 }

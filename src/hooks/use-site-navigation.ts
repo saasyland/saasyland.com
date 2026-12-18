@@ -18,12 +18,12 @@ const [useWorkspace = noop]: readonly (() => string | undefined)[] = WORKSPACE_H
 
 const SIGNED_OUT_NAVIGATION: SiteNavigation = { footer: FOOTER_NAVIGATION, header: HEADER_NAVIGATION }
 
-const signedInEntry = (entry: SiteEntry, workspace: string): SiteEntry =>
+const signedInEntry = ({ entry, workspace }: { readonly entry: SiteEntry; readonly workspace: string }): SiteEntry =>
   entry.signedIn === undefined ? entry : { ...entry, to: workspace }
 
 const signedInNavigation = (workspace: string): SiteNavigation => ({
-  footer: FOOTER_NAVIGATION.map(({ key, links }) => ({ key, links: links.map((link) => signedInEntry(link, workspace)) })),
-  header: HEADER_NAVIGATION.map((entry) => signedInEntry(entry, workspace)),
+  footer: FOOTER_NAVIGATION.map(({ key, links }) => ({ key, links: links.map((link) => signedInEntry({ entry: link, workspace })) })),
+  header: HEADER_NAVIGATION.map((entry) => signedInEntry({ entry, workspace })),
 })
 
 export const useSiteNavigation = (): SiteNavigation => {

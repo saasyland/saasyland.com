@@ -36,16 +36,18 @@ const FumadocsRoot = ({ children }: Readonly<{ children: ReactNode }>) => {
 
 const renderToolbar = (path: string) => {
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${path}`))
-  renderWithRouter(
-    <IntlProvider locale={POLISH} messages={getTestMessages(POLISH)} timeZone="UTC">
-      <FumadocsRoot>
-        <DocsLayout slots={{ header: DocsToolbar }} tree={TREE}>
-          <p>Documentation content</p>
-        </DocsLayout>
-      </FumadocsRoot>
-    </IntlProvider>,
-    { router: createTestRouter(path) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path }),
+    ui: (
+      <IntlProvider locale={POLISH} messages={getTestMessages(POLISH)} timeZone="UTC">
+        <FumadocsRoot>
+          <DocsLayout slots={{ header: DocsToolbar }} tree={TREE}>
+            <p>Documentation content</p>
+          </DocsLayout>
+        </FumadocsRoot>
+      </IntlProvider>
+    ),
+  })
 
   return within(screen.getByRole("navigation", { name: contentNavigationMessages.header.docs }))
 }

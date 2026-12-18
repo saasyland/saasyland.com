@@ -332,16 +332,16 @@ D1 exécute les instructions en mode autocommit, et « les instructions regroup
 **Un compteur qui ne peut pas déborder.** Le limiteur de débit compte une requête avec un upsert par limite. Avec la condition `setWhere`, la base de données refuse de compter une requête qui dépasse déjà sa limite : deux isolats qui comptent le même client au même instant ne peuvent donc pas passer tous les deux entre les mailles du filet :
 
 ```ts title="src/modules/rate-limit/rate-limit.limiter.ts"
-const upsertCounter = (insert: CounterInsert, input: RateLimitInput, now: Date) => {
+const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput; readonly insert: CounterInsert; readonly now: Date }) => {
   const expired = lte(rateLimit.expiresAt, now)
 
   return insert
     .onConflictDoUpdate({
       set: {
         attempts: sql`case when ${expired} then 1 else ${rateLimit.attempts} + 1 end`,
-        expiresAt: sql`case when ${expired} then ${windowEnd(input, now).getTime()} else ${rateLimit.expiresAt} end`,
+        expiresAt: sql`case when ${expired} then ${windowEnd({ now, rateLimitInput: input }).getTime()} else ${rateLimit.expiresAt} end`,
       },
-      setWhere: not(refuses(input, now)),
+      setWhere: not(refuses({ now, rateLimitInput: input })),
       target: rateLimit.key,
     })
     .returning({ resetsAt: rateLimit.expiresAt })
@@ -439,7 +439,7 @@ Sur Workers, un déploiement est atomique pour le code et pas pour les données�
 Chez saasyland.com, les schémas se trouvent dans les modules des tables. `bun run db:generate` transforme une modification de schéma en un fichier SQL préfixé par un horodatage dans `src/integrations/drizzle-orm/migrations/`, commité avec la modification, et Vitest applique toutes les migrations à une base SQLite en mémoire avant l’exécution des tests d’intégration. `cf d1 migrations apply` les applique à D1 et enregistre chaque fichier appliqué dans la table `d1_migrations` : un déploiement n’exécute donc que les nouvelles. `bun run db:migrate:production` lance `scripts/d1-migrations.ts`, qui transmet à la commande l’identifiant de la base de données que `cloudflare.config.ts` attribue au mode :
 
 ```ts title="scripts/d1-migrations.ts"
-export const migrationsArguments = (command: string, mode: string): string[] => [
+export const migrationsArguments = ({ command, mode }: { readonly command: string; readonly mode: string }): string[] => [
   "exec",
   "cf",
   "d1",

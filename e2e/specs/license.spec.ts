@@ -139,8 +139,8 @@ test("admin finds a paid licence order without a licence on the dashboard, linke
 })
 
 test("a buyer's new email reaches their customer record in Polar once the new address is verified", async ({ authPage, baseURL, page, request }) => {
-  const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
-  await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+  const { email, userId } = await signUpVerifiedBuyer({ page, request, baseURL })
+  await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
   const newEmail = `buyer-moved.${crypto.randomUUID()}@example.test`
 
   await page.goto(ROUTES.APP.SETTINGS.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -150,12 +150,12 @@ test("a buyer's new email reaches their customer record in Polar once the new ad
   await address.getByRole("button", { name: "Change email" }).click()
   await address.getByRole("textbox", { name: "New email address" }).fill(newEmail)
   await address.getByRole("button", { name: "Send the link there" }).click()
-  await page.goto((await expectChangeEmailConfirmation(request, email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  expect(await polarCustomerEmail(request, userId)).not.toBe(newEmail)
+  await page.goto((await expectChangeEmailConfirmation({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  expect(await polarCustomerEmail({ request, userId })).not.toBe(newEmail)
 
-  await page.goto((await expectVerificationEmail(request, newEmail)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await page.goto((await expectVerificationEmail({ request, recipient: newEmail })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/app\/settings/u)
-  await expect.poll(() => polarCustomerEmail(request, userId)).toBe(newEmail)
+  await expect.poll(() => polarCustomerEmail({ request, userId })).toBe(newEmail)
 })
 
 test.describe("cached data when the account changes", () => {
@@ -242,18 +242,18 @@ test.describe("display preferences", () => {
     await authPage.signInSubmitButton().click()
     await expect(page).toHaveURL("/app")
 
-    const { tab: settings } = await openInNewTab(context, `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}`)
+    const { tab: settings } = await openInNewTab({ context, path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
     await timeZoneField(settings).fill("New York")
     await settings.getByRole("option", { name: "New York (Eastern Time)", exact: true }).click()
     await expect(timeZoneField(settings)).toHaveValue("New York (Eastern Time)")
     await saveAndWait(settings)
     await settings.close()
 
-    const { tab: license } = await openInNewTab(context, "/app/license")
+    const { tab: license } = await openInNewTab({ context, path: "/app/license" })
     await expect(activation(license)).toContainText("Jan 1, 2025, 7:00 AM EST")
     await license.close()
 
-    const { tab: settingsAgain } = await openInNewTab(context, `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}`)
+    const { tab: settingsAgain } = await openInNewTab({ context, path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
     await expect(timeZoneField(settingsAgain)).toHaveValue("New York (Eastern Time)")
     await settingsAgain.getByRole("button", { name: "Detect from this browser", exact: true }).click()
     await expect(timeZoneField(settingsAgain)).toHaveValue("Tokyo (Japan Standard Time)")
@@ -282,7 +282,7 @@ test.describe("display preferences", () => {
     expect(signedIn.ok()).toBe(true)
     for (const locale of I18N.SUPPORTED_LOCALES) {
       const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
-      const { response, tab } = await openInNewTab(context, `${prefix}/app/license`)
+      const { response, tab } = await openInNewTab({ context, path: `${prefix}/app/license` })
       const html = (await response?.text()) ?? ""
       await new BasePage(tab).waitForHydration(activation(tab))
       const texts = await activation(tab)
@@ -303,8 +303,8 @@ test.describe("a licence holder", () => {
     page,
     request,
   }) => {
-    const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
-    const { refund } = await buyLicense(request, { tier: LICENSE_TIER.COMPLETE, userId })
+    const { userId } = await signUpVerifiedBuyer({ page, request, baseURL })
+    const { refund } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
     await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
@@ -328,8 +328,8 @@ test.describe("a licence holder", () => {
     page,
     request,
   }) => {
-    const { email, userId } = await signUpVerifiedBuyer(page, request, baseURL)
-    await buyLicense(request, { tier: LICENSE_TIER.AGENCY, userId })
+    const { email, userId } = await signUpVerifiedBuyer({ page, request, baseURL })
+    await buyLicense({ request, purchase: { tier: LICENSE_TIER.AGENCY, userId } })
     await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
@@ -343,7 +343,7 @@ test.describe("a licence holder", () => {
       "href",
       `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Architecture call, Agency licence")}`,
     )
-    expect(await expectPurchaseConfirmation(request, email)).toContain(encodeURIComponent("Architecture call, Agency licence"))
+    expect(await expectPurchaseConfirmation({ request, recipient: email })).toContain(encodeURIComponent("Architecture call, Agency licence"))
   })
 
   test("frees a machine's slot on the licence page, which lowers the count, and that machine is then refused with activationNotFound", async ({
@@ -352,13 +352,13 @@ test.describe("a licence holder", () => {
     page,
     request,
   }) => {
-    const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
-    const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+    const { userId } = await signUpVerifiedBuyer({ page, request, baseURL })
+    const { key } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
     const limit = LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE]
-    const kept = await machineConnection(key, baseURL)
-    const freed = await machineConnection(key, baseURL)
-    const keptActivation = await sendToApi(API_ENDPOINT.ACTIVATE, { body: { ...CLI_ACTIVATION.body, label: KEPT_MACHINE } }, kept)
-    const freedActivation = await sendToApi(API_ENDPOINT.ACTIVATE, { body: { ...CLI_ACTIVATION.body, label: FREED_MACHINE } }, freed)
+    const kept = await machineConnection({ key, baseURL })
+    const freed = await machineConnection({ key, baseURL })
+    const keptActivation = await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: { body: { ...CLI_ACTIVATION.body, label: KEPT_MACHINE } }, connection: kept })
+    const freedActivation = await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: { body: { ...CLI_ACTIVATION.body, label: FREED_MACHINE } }, connection: freed })
     assert(keptActivation.success && freedActivation.success)
     await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
@@ -372,11 +372,11 @@ test.describe("a licence holder", () => {
     await expect(page.getByText("Slot freed.")).toBeVisible()
     await expect(page.getByText(`1 of ${String(limit)}`, { exact: true })).toBeVisible()
     await expect(page.getByText(FREED_MACHINE, { exact: true })).toHaveCount(0)
-    expect(await sendToApi(API_ENDPOINT.VALIDATE, { params: { activationId: freedActivation.data.activationId } }, freed)).toStrictEqual({
+    expect(await sendToApi({ endpoint: API_ENDPOINT.VALIDATE, input: { params: { activationId: freedActivation.data.activationId } }, connection: freed })).toStrictEqual({
       failure: { code: API_ERROR.ACTIVATION_NOT_FOUND },
       success: false,
     })
-    expect(await sendToApi(API_ENDPOINT.VALIDATE, { params: { activationId: keptActivation.data.activationId } }, kept)).toMatchObject({
+    expect(await sendToApi({ endpoint: API_ENDPOINT.VALIDATE, input: { params: { activationId: keptActivation.data.activationId } }, connection: kept })).toMatchObject({
       success: true,
     })
   })
@@ -388,9 +388,9 @@ test("a licence holder keeps the licence page, with the tier, the key and the ma
   page,
   request,
 }) => {
-  const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
-  const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
-  await cutOffPolar(request, key)
+  const { userId } = await signUpVerifiedBuyer({ page, request, baseURL })
+  const { key } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
+  await cutOffPolar({ request, key })
   await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
 
@@ -408,10 +408,10 @@ test("a licence holder replaces a leaked key on the licence page: the old key is
   page,
   request,
 }) => {
-  const { userId } = await signUpVerifiedBuyer(page, request, baseURL)
-  const { key } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
-  const machine = await machineConnection(key, baseURL)
-  const activated = await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, machine)
+  const { userId } = await signUpVerifiedBuyer({ page, request, baseURL })
+  const { key } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
+  const machine = await machineConnection({ key, baseURL })
+  const activated = await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION, connection: machine })
   assert(activated.success)
   await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
@@ -429,18 +429,18 @@ test("a licence holder replaces a leaked key on the licence page: the old key is
     .textContent()
   assert(newKey !== null && newKey !== key)
 
-  expect(await sendToApi(API_ENDPOINT.VALIDATE, { params: { activationId: activated.data.activationId } }, machine)).toStrictEqual({
+  expect(await sendToApi({ endpoint: API_ENDPOINT.VALIDATE, input: { params: { activationId: activated.data.activationId } }, connection: machine })).toStrictEqual({
     failure: { code: API_ERROR.INVALID_LICENSE_KEY },
     success: false,
   })
   const renewed = { ...machine, credentials: { ...machine.credentials, key: newKey } }
-  expect(await sendToApi(API_ENDPOINT.ACTIVATE, CLI_ACTIVATION, renewed)).toMatchObject({ data: { license: { machinesUsed: 1 } }, success: true })
+  expect(await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION, connection: renewed })).toMatchObject({ data: { license: { machinesUsed: 1 } }, success: true })
 })
 
 test.describe("the licence offer", () => {
   const offer = (page: Page) => page.getByRole("region", { name: "Get your licence" })
 
-  const price = (page: Page, amount: number) => offer(page).getByText(`$${String(amount)}`, { exact: true }).filter({ visible: true })
+  const price = ({ amount, page }: { readonly amount: number; readonly page: Page }) => offer(page).getByText(`$${String(amount)}`, { exact: true }).filter({ visible: true })
 
   const openOffer = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<void> => {
     await authPage.signIn(customer.email)
@@ -453,7 +453,7 @@ test.describe("the licence offer", () => {
     await openOffer({ appPage, authPage, page })
 
     for (const tier of LICENSE_TIERS) {
-      await expect(price(page, LICENSE_TEST_PRICES[tier])).toHaveCount(1)
+      await expect(price({ page, amount: LICENSE_TEST_PRICES[tier] })).toHaveCount(1)
     }
     await expect(offer(page).locator("s").filter({ visible: true })).toHaveCount(0)
   })
@@ -469,7 +469,7 @@ test.describe("the licence offer", () => {
       await openOffer({ appPage, authPage, page })
 
       for (const tier of LICENSE_TIERS) {
-        const regional = `$${String(testRegionalPrice(LICENSE_TEST_PRICES[tier], REGIONAL_COUNTRY))}`
+        const regional = `$${String(testRegionalPrice({ price: LICENSE_TEST_PRICES[tier], country: REGIONAL_COUNTRY }))}`
         await expect.poll(async () => offer(page).ariaSnapshot()).toContain(`- paragraph: ${regional} one-time Regional pricing`)
       }
       await expect(offer(page).locator("s")).toHaveCount(0)

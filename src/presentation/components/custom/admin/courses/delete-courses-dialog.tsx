@@ -38,7 +38,7 @@ export const DeleteCoursesDialog = ({ courses, isOpen, onOpenChange }: DeleteCou
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const count = courses.length
-  const title = courses.map((course) => localize(course.title, getCurrentLocale())).join(", ")
+  const title = courses.map((course) => localize({ locale: getCurrentLocale(), text: course.title })).join(", ")
 
   const remove = useMutation({
     ...deleteCoursesMutation,

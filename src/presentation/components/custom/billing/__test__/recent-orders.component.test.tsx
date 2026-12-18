@@ -1,3 +1,5 @@
+import type { JSX } from "react"
+
 import { QueryClient } from "@tanstack/react-query"
 import { screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
@@ -23,7 +25,7 @@ import messages from "~/messages/en-US/components.custom.recent-orders.json"
 import billingMessages from "~/messages/en-US/pages.billing.json"
 import { ROUTES } from "~/src/routes"
 
-const orderOf = (index: number, status: OrderStatus = POLAR_ORDER_STATUS.PAID) => ({
+const orderOf = ({ index, status = POLAR_ORDER_STATUS.PAID }: { readonly index: number; readonly status?: OrderStatus }) => ({
   checkoutId: JSON_NULL,
   description: `Order ${String(index)}`,
   id: `order-${String(index)}`,
@@ -34,23 +36,39 @@ const orderOf = (index: number, status: OrderStatus = POLAR_ORDER_STATUS.PAID) =
   total: { amount: 249, currency: DEFAULT_CURRENCY_CODE },
 })
 
-const renderOrders = (orders: ReturnType<typeof orderOf>[] | undefined, ui = <RecentOrders />) => {
+const renderOrders = ({
+  orders,
+  ui = <RecentOrders />,
+}: {
+  readonly orders: ReturnType<typeof orderOf>[] | undefined
+  readonly ui?: JSX.Element
+}) => {
   const queryClient = new QueryClient()
   if (orders !== undefined) {
     queryClient.setQueryData(recentOrdersQuery.queryKey, { orders })
   }
 
-  return renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
-      {ui}
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(ROUTES.APP.INDEX) },
-  )
+  return renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path: ROUTES.APP.INDEX }),
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
+        {ui}
+      </IntlProvider>
+    ),
+  })
 }
 
 describe("recent orders", () => {
   it("lists the newest orders with their date, amount and status, and links to billing", () => {
-    renderOrders([orderOf(1), orderOf(2, POLAR_ORDER_STATUS.REFUNDED), orderOf(3), orderOf(4)])
+    renderOrders({
+      orders: [
+        orderOf({ index: 1 }),
+        orderOf({ index: 2, status: POLAR_ORDER_STATUS.REFUNDED }),
+        orderOf({ index: 3 }),
+        orderOf({ index: 4 }),
+      ],
+    })
 
     const items = screen.getAllByRole("listitem")
 
@@ -68,7 +86,7 @@ describe("recent orders", () => {
   })
 
   it("says there are no orders yet and points to the pricing", () => {
-    renderOrders([])
+    renderOrders({ orders: [] })
 
     expect(screen.getByText(messages.none.title)).toBeVisible()
     expect(screen.getByRole("link", { name: messages.none.action })).toHaveAttribute(
@@ -78,15 +96,15 @@ describe("recent orders", () => {
   })
 
   it("draws a row per order it will show, or the empty state", () => {
-    const { container, unmount } = renderOrders(undefined, <RecentOrdersPending />)
+    const { container, unmount } = renderOrders({ orders: undefined, ui: <RecentOrdersPending /> })
     expect(container.querySelectorAll(".divide-y > div")).toHaveLength(RECENT_ORDERS_LIMIT)
     unmount()
 
-    const empty = renderOrders([], <RecentOrdersPending />)
+    const empty = renderOrders({ orders: [], ui: <RecentOrdersPending /> })
     expect(empty.container.querySelectorAll(".divide-y > div")).toHaveLength(0)
     empty.unmount()
 
-    const one = renderOrders([orderOf(0)], <RecentOrdersPending />)
+    const one = renderOrders({ orders: [orderOf({ index: 0 })], ui: <RecentOrdersPending /> })
     expect(one.container.querySelectorAll(".divide-y > div")).toHaveLength(1)
   })
 

@@ -10,7 +10,13 @@ const decodeSegment = (segment: string): unknown[] => {
   }
 }
 
-export const readUnverifiedJwtPayload = <Schema extends zod.ZodType>(token: string, schema: Schema): zod.output<Schema> | undefined => {
+export const readUnverifiedJwtPayload = <Schema extends zod.ZodType>({
+  schema,
+  token,
+}: {
+  readonly schema: Schema
+  readonly token: string
+}): zod.output<Schema> | undefined => {
   const [payload] = decodeSegment(token.split(".")[PAYLOAD_SEGMENT] ?? "")
 
   return schema.safeParse(payload).data

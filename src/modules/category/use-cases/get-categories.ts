@@ -22,12 +22,12 @@ const NAMED = [category.name, category.description]
 
 const matching = ({ filters, kind, search }: Category["categoryList"]): SQL | undefined =>
   and(
-    ...equalTo(category.kind, kind),
-    ...anyContains(NAMED, search),
-    ...anyContains(NAMED, filters.name),
-    ...oneOf(category.visibility, filters.visibility),
-    ...withinDates(category.createdAt, filters.createdAt),
-    ...withinDates(category.updatedAt, filters.updatedAt),
+    ...equalTo({ column: category.kind, value: kind }),
+    ...anyContains({ columns: NAMED, text: search }),
+    ...anyContains({ columns: NAMED, text: filters.name }),
+    ...oneOf({ column: category.visibility, values: filters.visibility }),
+    ...withinDates({ expression: category.createdAt, range: filters.createdAt }),
+    ...withinDates({ expression: category.updatedAt, range: filters.updatedAt }),
   )
 
 export const getCategories = createServerFn({ method: "GET" })

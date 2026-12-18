@@ -38,7 +38,7 @@ vi.mock("~/src/presentation/components/custom/blog-content", () => ({
 
 prepareBlogTestEnvironment()
 
-const indexPost = (slug: string, fields: Partial<BlogPostSummary> = {}): BlogPostSummary => ({
+const indexPost = ({ fields = {}, slug }: { readonly fields?: Partial<BlogPostSummary>; readonly slug: string }): BlogPostSummary => ({
   date: "2026-09-01",
   image: undefined,
   imageAlt: "",
@@ -52,18 +52,27 @@ const indexPost = (slug: string, fields: Partial<BlogPostSummary> = {}): BlogPos
 })
 
 const ARCHIVE = [
-  indexPost("better-auth-vs-clerk", {
-    date: "2026-11-20",
-    readingTimeMinutes: 13,
-    summary: "Who owns the user table",
-    tags: [BLOG_TAG.AUTH, BLOG_TAG.SAAS],
+  indexPost({
+    fields: {
+      date: "2026-11-20",
+      readingTimeMinutes: 13,
+      summary: "Who owns the user table",
+      tags: [BLOG_TAG.AUTH, BLOG_TAG.SAAS],
+    },
+    slug: "better-auth-vs-clerk",
   }),
-  indexPost("polar-vs-stripe", { date: "2026-11-17", readingTimeMinutes: 9, tags: [BLOG_TAG.PAYMENTS], updated: "2026-11-19" }),
-  indexPost("release-notes", { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], updated: "2026-11-21" }),
+  indexPost({
+    fields: { date: "2026-11-17", readingTimeMinutes: 9, tags: [BLOG_TAG.PAYMENTS], updated: "2026-11-19" },
+    slug: "polar-vs-stripe",
+  }),
+  indexPost({
+    fields: { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], updated: "2026-11-21" },
+    slug: "release-notes",
+  }),
 ]
 
 const archiveSection = (): HTMLElement =>
-  section(screen.getByRole("heading", { level: 2, name: pagesBlogMessages.archive.title }), "section")
+  section({ element: screen.getByRole("heading", { level: 2, name: pagesBlogMessages.archive.title }), selector: "section" })
 
 const archiveRows = (): string[] =>
   within(archiveSection())
@@ -75,9 +84,9 @@ const { archive: archiveMessages, index: indexMessages } = pagesBlogMessages
 describe("the blog index", () => {
   it("leads with the featured posts, then the latest and the most recently updated posts", async () => {
     const [lead, side, plain] = [
-      indexPost("lead-post", { image: "/images/blog/lead.webp", tags: [BLOG_TAG.COMPARISON], updated: "2026-12-05" }),
-      indexPost("side-post", { image: "/images/blog/side.webp" }),
-      indexPost("plain-post", { summary: undefined }),
+      indexPost({ fields: { image: "/images/blog/lead.webp", tags: [BLOG_TAG.COMPARISON], updated: "2026-12-05" }, slug: "lead-post" }),
+      indexPost({ fields: { image: "/images/blog/side.webp" }, slug: "side-post" }),
+      indexPost({ fields: { summary: undefined }, slug: "plain-post" }),
     ]
     await renderBlog({
       index: { featured: [lead, side, plain], latest: [ARCHIVE[0] ?? lead], updated: [ARCHIVE[2] ?? lead] },
@@ -86,7 +95,9 @@ describe("the blog index", () => {
       posts: ARCHIVE,
     })
 
-    const featured = within(section(screen.getByRole("heading", { level: 2, name: indexMessages.featured }), "section"))
+    const featured = within(
+      section({ element: screen.getByRole("heading", { level: 2, name: indexMessages.featured }), selector: "section" }),
+    )
     expect(featured.getAllByRole("heading", { level: 3 }).map((heading) => heading.textContent)).toStrictEqual([
       "lead-post",
       "side-post",
@@ -104,18 +115,20 @@ describe("the blog index", () => {
       expect(date.parentElement).not.toHaveTextContent(/Updated/u)
     }
 
-    const latest = within(section(screen.getByRole("heading", { level: 2, name: indexMessages.latest }), "section"))
+    const latest = within(section({ element: screen.getByRole("heading", { level: 2, name: indexMessages.latest }), selector: "section" }))
     expect(latest.getByRole("link", { name: "better-auth-vs-clerk" })).toHaveAttribute("href", "/blog/better-auth-vs-clerk")
     expect(latest.getByText("Nov 20, 2026")).toHaveAttribute("datetime", "2026-11-20T00:00:00.000Z")
 
-    const updated = within(section(screen.getByRole("heading", { level: 2, name: indexMessages.updated }), "section"))
+    const updated = within(
+      section({ element: screen.getByRole("heading", { level: 2, name: indexMessages.updated }), selector: "section" }),
+    )
     expect(updated.getByRole("link", { name: "release-notes" })).toBeVisible()
     expect(updated.getByText("Nov 21, 2026").parentElement).toHaveTextContent(/^Updated Nov 21, 2026/u)
   })
 
   it("leaves out the lists it has nothing for", async () => {
     await renderBlog({
-      index: { featured: [indexPost("only-feature")], latest: [ARCHIVE[0] ?? indexPost("x")] },
+      index: { featured: [indexPost({ slug: "only-feature" })], latest: [ARCHIVE[0] ?? indexPost({ slug: "x" })] },
       locale: "en-US",
       path: "/blog",
       posts: ARCHIVE,
@@ -182,7 +195,7 @@ describe("searching, filtering and sorting the blog", () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
 
-    await fill(user, screen.getByRole("searchbox", { name: archiveMessages.search }), "   ")
+    await fill({ field: screen.getByRole("searchbox", { name: archiveMessages.search }), text: "   ", user })
 
     expect(archiveRows()).toHaveLength(ARCHIVE.length)
     expect(router.state.location.searchStr).toBe("")
@@ -254,7 +267,7 @@ describe("searching, filtering and sorting the blog", () => {
     const user = userEvent.setup({ delay: null })
     const router = await renderBlog({ locale: "en-US", path: `/blog?tag=${BLOG_TAG.AUTH}`, posts: ARCHIVE })
 
-    await fill(user, screen.getByRole("searchbox", { name: archiveMessages.search }), "stripe")
+    await fill({ field: screen.getByRole("searchbox", { name: archiveMessages.search }), text: "stripe", user })
 
     expect(await screen.findByText(archiveMessages.empty)).toBeVisible()
     expect(within(archiveSection()).getByText("No matches")).toBeVisible()
@@ -272,14 +285,17 @@ describe("searching, filtering and sorting the blog", () => {
 })
 
 const polishRows = (): HTMLElement[] => {
-  const archive = section(screen.getByRole("heading", { level: 2, name: plPagesBlogMessages.archive.title }), "section")
+  const archive = section({
+    element: screen.getByRole("heading", { level: 2, name: plPagesBlogMessages.archive.title }),
+    selector: "section",
+  })
 
   return within(archive).getAllByRole("heading", { level: 3 })
 }
 
 describe("loading more posts", () => {
   const MANY = Array.from({ length: BLOG_ARCHIVE.PAGE_SIZE + 2 }, (_, index) =>
-    indexPost(`post-${String(index + 1)}`, { date: new Date(Date.UTC(2026, 10, 30 - index)).toISOString() }),
+    indexPost({ fields: { date: new Date(Date.UTC(2026, 10, 30 - index)).toISOString() }, slug: `post-${String(index + 1)}` }),
   )
 
   it("shows the next page in place, keeping it in the address, through a link to the archive page that works without JavaScript", async () => {

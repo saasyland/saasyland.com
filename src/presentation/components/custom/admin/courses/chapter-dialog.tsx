@@ -67,7 +67,7 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
     validators: { onChange: chapterSchema },
   })
 
-  const languages = useFormLocale(form, ({ summary, title }) => ({ texts: { summary, title } }))
+  const languages = useFormLocale({ form, localized: ({ summary, title }) => ({ texts: { summary, title } }) })
 
   return (
     <Dialog isOpen={isOpen} onOpenChange={onOpenChange} className="sm:max-w-lg">
@@ -76,7 +76,7 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
         method="post"
         noValidate
         onSubmit={(event) => {
-          void submitForm(event, form, languages.showFirstInvalid)
+          void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
         }}
       >
         <DialogHeader>

@@ -24,7 +24,7 @@ test("the analytics screen shows page views, visits, the funnel, buyer retention
   const views = page.locator("dt", { hasText: labels.traffic.views }).locator("+ dd")
   await expect(views).toHaveText(FORMAT.format(TEST_TRAFFIC.totals.views))
   await expect(page.locator("dt", { hasText: labels.traffic.visits }).locator("+ dd")).toHaveText(FORMAT.format(TEST_TRAFFIC.totals.visits))
-  await expect(gridOf(page, labels.pages.title).locator("tbody tr")).toHaveCount(TEST_TRAFFIC.pages.length)
+  await expect(gridOf({ page, label: labels.pages.title }).locator("tbody tr")).toHaveCount(TEST_TRAFFIC.pages.length)
 
   const funnel = page.getByRole("list").filter({ hasText: labels.funnel.steps.generated })
   await expect(funnel.getByRole("listitem")).toHaveCount(FUNNEL_STEPS.length)
@@ -32,7 +32,7 @@ test("the analytics screen shows page views, visits, the funnel, buyer retention
     "aria-valuenow",
     String(TEST_TRAFFIC.totals.visits),
   )
-  await expect(gridOf(page, labels.retention.title)).toBeVisible()
+  await expect(gridOf({ page, label: labels.retention.title })).toBeVisible()
   await expect(page.getByRole("heading", { level: 2, name: labels.churn.title })).toBeVisible()
   await expect(page.locator("dt", { hasText: labels.churn.subscriptions })).toBeVisible()
 

@@ -34,7 +34,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
       return slot === null ? "" : `[${slot}]`
     }
 
-    const label = (element: Element, text: string): string =>
+    const label = ({ element, text }: { readonly element: Element; readonly text: string }): string =>
       `${element.tagName.toLowerCase()}${slotOf(element)} "${text.trim().slice(0, SAMPLE_LENGTH)}"`
 
     const isHiddenByClip = (style: CSSStyleDeclaration): boolean => style.clipPath === "inset(50%)" || style.clip === "rect(0px, 0px, 0px, 0px)"
@@ -53,7 +53,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
 
     const isScroller = (style: CSSStyleDeclaration): boolean => SCROLLING.has(style.overflowX) && style.scrollbarWidth !== "none"
 
-    const clipOf = (element: Element, line: DOMRect): Clip => {
+    const clipOf = ({ element, line }: { readonly element: Element; readonly line: DOMRect }): Clip => {
       let { bottom, left, right, top } = line
       let clipped = false
       let reachable = false
@@ -86,11 +86,11 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
         const range = document.createRange()
         range.selectNodeContents(node)
         for (const line of range.getClientRects()) {
-          const clip = clipOf(element, line)
+          const clip = clipOf({ element, line })
           if (clip.rect.width > MIN_BOX_PX && clip.rect.height > MIN_BOX_PX) {
             texts.push({ element, rect: clip.rect, text })
             if (clip.clipped) {
-              clipped.push(label(element, text))
+              clipped.push(label({ element, text }))
             }
           }
         }
@@ -109,7 +109,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
 
     const icons: Box[] = [...root.querySelectorAll("svg")]
       .filter((icon) => isShown(icon) && icon.getBoundingClientRect().width <= ICON_MAX_PX && !isOverlayControl(icon))
-      .map((icon) => ({ element: icon, rect: clipOf(icon, icon.getBoundingClientRect()).rect, text: icon.getAttribute("class") ?? "icon" }))
+      .map((icon) => ({ element: icon, rect: clipOf({ element: icon, line: icon.getBoundingClientRect() }).rect, text: icon.getAttribute("class") ?? "icon" }))
       .filter(({ rect }) => rect.width > MIN_BOX_PX && rect.height > MIN_BOX_PX)
 
     const isStuck = (element: Element): boolean => {
@@ -121,7 +121,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
       return false
     }
 
-    const collides = (first: Box, second: Box): boolean => {
+    const collides = ({ first, second }: { readonly first: Box; readonly second: Box }): boolean => {
       if (first.element === second.element || first.element.contains(second.element) || second.element.contains(first.element)) {
         return false
       }
@@ -137,8 +137,8 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
     const overlaps = texts.flatMap((first, index) =>
       boxes
         .slice(index + 1)
-        .filter((second) => collides(first, second))
-        .map((second) => `${label(first.element, first.text)} overlaps ${label(second.element, second.text)}`),
+        .filter((second) => collides({ first, second }))
+        .map((second) => `${label({ element: first.element, text: first.text })} overlaps ${label({ element: second.element, text: second.text })}`),
     )
 
     const truncated = [root, ...root.querySelectorAll("*")]
@@ -146,7 +146,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
         const style = getComputedStyle(element)
         return isShown(element) && style.textOverflow === "ellipsis" && element.scrollWidth > element.clientWidth + 1 && element.clientWidth < TRUNCATED_BELOW_PX
       })
-      .map((element) => label(element, element.textContent ?? ""))
+      .map((element) => label({ element, text: element.textContent ?? "" }))
 
     const { clientWidth, scrollWidth } = document.documentElement
     const overflow = scrollWidth > clientWidth ? [`the page is ${String(scrollWidth - clientWidth)}px wider than the window`] : []

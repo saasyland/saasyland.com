@@ -39,7 +39,7 @@ describe("change-email", () => {
     getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
     changeEmailMock.mockResolvedValue({ status: true })
 
-    await expect(executeMutation(changeEmailMutation, CHANGE_EMAIL)).resolves.toMatchObject({ status: true })
+    await expect(executeMutation({ options: changeEmailMutation, variables: CHANGE_EMAIL })).resolves.toMatchObject({ status: true })
     expect(changeEmailMock).toHaveBeenCalledWith({ body: CHANGE_EMAIL, headers: HEADERS })
   })
 
@@ -49,6 +49,6 @@ describe("change-email", () => {
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
 
-    await expect(executeMutation(changeEmailMutation, CHANGE_EMAIL)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: changeEmailMutation, variables: CHANGE_EMAIL })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 })

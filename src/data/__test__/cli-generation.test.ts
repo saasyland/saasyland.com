@@ -68,21 +68,23 @@ interface Message {
   readonly value: string
 }
 
-const flatten = (node: unknown, prefix = ""): [string, string][] => {
+const flatten = ({ node, prefix = "" }: { readonly node: unknown; readonly prefix?: string }): [string, string][] => {
   if (typeof node === "string") {
     return [[prefix, node]]
   }
 
-  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten(value, prefix === "" ? key : `${prefix}.${key}`))
+  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten({ node: value, prefix: prefix === "" ? key : `${prefix}.${key}` }))
 }
 
-const readJson = (locale: SupportedLocale, file: string): unknown =>
+const readJson = ({ file, locale }: { readonly file: string; readonly locale: SupportedLocale }): unknown =>
   JSON.parse(readFileSync(join(MESSAGES_DIRECTORY, locale, file), "utf8"))
 
 const readMessages = (locale: SupportedLocale): Message[] =>
   readdirSync(join(MESSAGES_DIRECTORY, locale))
     .filter((file) => file.endsWith(".json"))
-    .flatMap((file) => flatten(readJson(locale, file)).map(([key, value]) => ({ id: `${file}:${key}`, nodes: parse(value), value })))
+    .flatMap((file) =>
+      flatten({ node: readJson({ file, locale }) }).map(([key, value]) => ({ id: `${file}:${key}`, nodes: parse(value), value })),
+    )
 
 const isGenerationSelect = (node: MessageFormatElement): node is SelectElement =>
   isSelectElement(node) && node.value === GENERATION_ARGUMENT
@@ -101,7 +103,13 @@ const generationSelects = (nodes: MessageFormatElement[]): SelectElement[] =>
     ...childrenOf(node).flatMap((children) => generationSelects(children)),
   ])
 
-const nodeText = (node: MessageFormatElement, textOf: (nodes: MessageFormatElement[]) => string): string => {
+const nodeText = ({
+  node,
+  textOf,
+}: {
+  readonly node: MessageFormatElement
+  readonly textOf: (nodes: MessageFormatElement[]) => string
+}): string => {
   if (isLiteralElement(node)) {
     return node.value
   }
@@ -114,10 +122,10 @@ const nodeText = (node: MessageFormatElement, textOf: (nodes: MessageFormatEleme
 const textOutsideGeneration = (nodes: MessageFormatElement[]): string =>
   nodes
     .filter((node) => !isGenerationSelect(node))
-    .map((node) => nodeText(node, textOutsideGeneration))
+    .map((node) => nodeText({ node, textOf: textOutsideGeneration }))
     .join(" ")
 
-const literalText = (nodes: MessageFormatElement[]): string => nodes.map((node) => nodeText(node, literalText)).join(" ")
+const literalText = (nodes: MessageFormatElement[]): string => nodes.map((node) => nodeText({ node, textOf: literalText })).join(" ")
 
 const tagNames = (nodes: MessageFormatElement[]): string[] =>
   nodes.flatMap((node) => [...(isTagElement(node) ? [node.value] : []), ...childrenOf(node).flatMap((children) => tagNames(children))])

@@ -39,7 +39,7 @@ const MISSING_PAGES = [
 
 const LITERAL_DOLLAR_PATHS = ["/$course", `${ROUTES.COURSES}/$course`, `${ROUTES.BLOG.INDEX}/$slug`, `${ROUTES.DOCS.INDEX}/$slug`] as const
 
-const visit = async (page: Page, path: string): Promise<number | undefined> => {
+const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<number | undefined> => {
   const response = await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await new BasePage(page).waitForAppReady()
   return response?.status()
@@ -49,7 +49,7 @@ for (const { locale, path } of MISSING_PAGES) {
   test(`${path} answers 404 with the one titled not-found page under the site header`, async ({ page }) => {
     const copy = COPY[locale]
 
-    expect(await visit(page, path)).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(await visit({ page, path })).toBe(HTTP_STATUS.NOT_FOUND)
 
     await expect(page).toHaveTitle(buildTitle({ locale, title: copy.title }))
     await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", ROBOTS.NOINDEX)
@@ -75,7 +75,7 @@ for (const path of LITERAL_DOLLAR_PATHS) {
 
     expect(response.status()).toBe(HTTP_STATUS.NOT_FOUND)
     expect(response.headers()["location"]).toBeUndefined()
-    expect(await visit(page, path)).toBe(HTTP_STATUS.NOT_FOUND)
+    expect(await visit({ page, path })).toBe(HTTP_STATUS.NOT_FOUND)
     await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toBeVisible()
     expect(new URL(page.url()).pathname).toBe(path)
   })
@@ -83,7 +83,7 @@ for (const path of LITERAL_DOLLAR_PATHS) {
 
 test("keeps the marketing dark theme on a not-found page when the visitor's system is light", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light" })
-  await visit(page, `/${MISSING}`)
+  await visit({ page, path: `/${MISSING}` })
 
   expect(await page.getByRole("main").evaluate((main) => main.closest(".dark") !== null)).toBe(true)
 })
@@ -91,21 +91,21 @@ test("keeps the marketing dark theme on a not-found page when the visitor's syst
 for (const colorScheme of COLOR_SCHEMES) {
   test(`the not-found page meets WCAG 2.2 AA in the ${colorScheme} theme`, async ({ page }) => {
     await page.emulateMedia({ colorScheme })
-    await visit(page, `/${MISSING}`)
+    await visit({ page, path: `/${MISSING}` })
 
     expect(await accessibilityViolations(page)).toEqual([])
   })
 }
 
 test("sends /premium, the pricing page of an earlier site, to the pricing section instead of the not-found page", async ({ page }) => {
-  expect(await visit(page, "/premium")).toBe(HTTP_STATUS.OK)
+  expect(await visit({ page, path: "/premium" })).toBe(HTTP_STATUS.OK)
   expect(new URL(page.url()).hash).toBe(`#${MARKETING_SECTION_IDS.PRICING}`)
   await expect(page.locator(`#${MARKETING_SECTION_IDS.PRICING}`)).toBeVisible()
   await expect(page.getByRole("heading", { exact: true, level: 1, name: enNotFound.title })).toHaveCount(0)
 })
 
 test("navigating to a missing page in the browser shows the same page and title", async ({ page }) => {
-  await visit(page, ROUTES.BLOG.INDEX)
+  await visit({ page, path: ROUTES.BLOG.INDEX })
   await page.evaluate((path) => {
     window.history.pushState({}, "", path)
     window.dispatchEvent(new PopStateEvent("popstate"))

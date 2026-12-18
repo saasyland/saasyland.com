@@ -51,14 +51,16 @@ const renderNotice = (owned: CurrentLicense | undefined) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(currentLicenseQuery.queryKey, { license: owned })
 
-  return renderWithRouter(
-    <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
-      <ul>
-        <LicenseDeletionNotice />
-      </ul>
-    </IntlProvider>,
-    { queryClient },
-  )
+  return renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
+        <ul>
+          <LicenseDeletionNotice />
+        </ul>
+      </IntlProvider>
+    ),
+  })
 }
 
 describe("licence deletion notice", () => {

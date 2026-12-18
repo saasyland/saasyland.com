@@ -49,7 +49,7 @@ describe("search params", () => {
     { expected: "grid", value: undefined },
     { expected: "grid", value: "list" },
   ])("reads $value as choice $expected", ({ expected, value }) => {
-    expect(searchChoice(VIEWS, "grid").parse(value)).toBe(expected)
+    expect(searchChoice({ choices: VIEWS, fallback: "grid" }).parse(value)).toBe(expected)
   })
 
   it("keeps only the params a route declares, in the order the address gives them, whatever the inner middlewares return", () => {

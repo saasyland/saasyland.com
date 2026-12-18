@@ -27,36 +27,48 @@ beforeEach(() => {
 
 const labels = dashboardMessages.revenue
 
-const lastDay = (period: Period, value: number): Order["currencyRevenue"]["points"] => {
-  const series = timeSeries(period, fixtureDate)
+const lastDay = ({ period, value }: { readonly period: Period; readonly value: number }): Order["currencyRevenue"]["points"] => {
+  const series = timeSeries({ now: fixtureDate, range: period })
 
-  return pointsOf(series, new Map([[series.starts.at(-1)?.toISOString().slice(0, 10) ?? "", value]]))
+  return pointsOf({ series, values: new Map([[series.starts.at(-1)?.toISOString().slice(0, 10) ?? "", value]]) })
 }
 
-const firstDayBefore = (period: Period, value: number): Order["currencyRevenue"]["points"] => {
-  const series = previousTimeSeries(period, fixtureDate)
+const firstDayBefore = ({ period, value }: { readonly period: Period; readonly value: number }): Order["currencyRevenue"]["points"] => {
+  const series = previousTimeSeries({ now: fixtureDate, range: period })
 
-  return pointsOf(series, new Map([[series.starts.at(0)?.toISOString().slice(0, 10) ?? "", value]]))
+  return pointsOf({ series, values: new Map([[series.starts.at(0)?.toISOString().slice(0, 10) ?? "", value]]) })
 }
 
-const currencyRevenue = (period: Period, overrides: Partial<Order["currencyRevenue"]> = {}): Order["currencyRevenue"] => ({
+const currencyRevenue = ({
+  overrides = {},
+  period,
+}: {
+  readonly overrides?: Partial<Order["currencyRevenue"]>
+  readonly period: Period
+}): Order["currencyRevenue"] => ({
   currency: DEFAULT_CURRENCY_CODE,
   gross: 397,
   net: 249,
   orders: 3,
-  points: lastDay(period, 199),
-  previous: { net: 99, orders: 1, points: firstDayBefore(period, 99) },
+  points: lastDay({ period, value: 199 }),
+  previous: { net: 99, orders: 1, points: firstDayBefore({ period, value: 99 }) },
   refunded: 148,
   ...overrides,
 })
 
-const revenue = (bucket: TimeBucket, currencies: Order["currencyRevenue"][]): Order["revenue"] => ({ bucket, currencies })
+const revenue = ({
+  bucket,
+  currencies,
+}: {
+  readonly bucket: TimeBucket
+  readonly currencies: Order["currencyRevenue"][]
+}): Order["revenue"] => ({ bucket, currencies })
 
-const renderChart = (data: Order["revenue"], period: Period = TIME_RANGE.LAST_30_DAYS) => {
+const renderChart = ({ data, period = TIME_RANGE.LAST_30_DAYS }: { readonly data: Order["revenue"]; readonly period?: Period }) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(revenueQuery({ period }).queryKey, data)
 
-  return renderAdmin(<RevenueChart period={period} />, { queryClient })
+  return renderAdmin({ queryClient, ui: <RevenueChart period={period} /> })
 }
 
 const valueTicks = (container: HTMLElement) =>
@@ -67,7 +79,7 @@ const figure = (name: string): string | null | undefined =>
 
 describe("revenue panel", () => {
   it("says so when no order was paid in the period or the one before, and draws no chart", () => {
-    renderChart(revenue(TIME_BUCKET.DAY, []))
+    renderChart({ data: revenue({ bucket: TIME_BUCKET.DAY, currencies: [] }) })
 
     expect(screen.getByRole("heading", { level: 2, name: labels.title })).toBeVisible()
     expect(screen.getByText(labels.empty.title)).toBeVisible()
@@ -78,12 +90,18 @@ describe("revenue panel", () => {
   })
 
   it("shows each currency's revenue after refunds, its orders and its refunds, and lists every day beside the day of the period before", async () => {
-    renderChart(
-      revenue(TIME_BUCKET.DAY, [
-        currencyRevenue(TIME_RANGE.LAST_30_DAYS),
-        currencyRevenue(TIME_RANGE.LAST_30_DAYS, { currency: "EUR", gross: 719.2, net: 719.2, orders: 1, refunded: 0 }),
-      ]),
-    )
+    renderChart({
+      data: revenue({
+        bucket: TIME_BUCKET.DAY,
+        currencies: [
+          currencyRevenue({ period: TIME_RANGE.LAST_30_DAYS }),
+          currencyRevenue({
+            overrides: { currency: "EUR", gross: 719.2, net: 719.2, orders: 1, refunded: 0 },
+            period: TIME_RANGE.LAST_30_DAYS,
+          }),
+        ],
+      }),
+    })
 
     const tabs = within(screen.getByRole("tablist", { name: labels.currencies })).getAllByRole("tab")
     expect(tabs.map((tab) => tab.textContent)).toStrictEqual(["USD", "EUR"])
@@ -109,14 +127,20 @@ describe("revenue panel", () => {
   })
 
   it("labels the value axis in the store currency, in compact notation", () => {
-    const sales = currencyRevenue(TIME_RANGE.LAST_30_DAYS, { points: lastDay(TIME_RANGE.LAST_30_DAYS, 1500) })
-    const { container } = renderChart(revenue(TIME_BUCKET.DAY, [sales]))
+    const sales = currencyRevenue({
+      overrides: { points: lastDay({ period: TIME_RANGE.LAST_30_DAYS, value: 1500 }) },
+      period: TIME_RANGE.LAST_30_DAYS,
+    })
+    const { container } = renderChart({ data: revenue({ bucket: TIME_BUCKET.DAY, currencies: [sales] }) })
 
     expect(valueTicks(container)).toStrictEqual(["$0", "$400", "$800", "$1.2K", "$1.6K"])
   })
 
   it("draws a day for each of the last 90 days and names the 90 before them", () => {
-    renderChart(revenue(TIME_BUCKET.DAY, [currencyRevenue(TIME_RANGE.LAST_90_DAYS)]), TIME_RANGE.LAST_90_DAYS)
+    renderChart({
+      data: revenue({ bucket: TIME_BUCKET.DAY, currencies: [currencyRevenue({ period: TIME_RANGE.LAST_90_DAYS })] }),
+      period: TIME_RANGE.LAST_90_DAYS,
+    })
 
     const days = within(screen.getByRole("table", { name: labels.series }))
       .getAllByRole("row")

@@ -48,10 +48,10 @@ const DEPENDENCIES = new Set([...Object.keys(MANIFEST.dependencies), ...Object.k
 const LINT_CONFIG = readFileSync("vite.config.ts", "utf8")
 const WORKFLOW_FILES = globSync(".github/workflows/*.yml").toSorted(codeUnitOrder)
 const WORKFLOWS = WORKFLOW_FILES.map((path) => readFileSync(path, "utf8"))
-const MESSAGES: unknown = loadLocaleMessages(I18N.DEFAULT_LOCALE)
+const MESSAGES: unknown = loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })
 const MESSAGE_NODE = zod.record(zod.string(), zod.unknown())
 const TRACKED_NAMES = new Set(
-  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["ls-files"], { encoding: "utf8" })
+  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files"], { encoding: "utf8" })
     .split("\n")
     .map((path) => basename(path)),
 )
@@ -124,7 +124,8 @@ const majorOf = (packageName: string): string =>
     .parse(readJson(`node_modules/${packageName}/package.json`))
     .version.split(".")[0] ?? ""
 
-const greatestDivisor = (first: number, second: number): number => (second === 0 ? first : greatestDivisor(second, first % second))
+const greatestDivisor = ({ first, second }: { readonly first: number; readonly second: number }): number =>
+  second === 0 ? first : greatestDivisor({ first: second, second: first % second })
 
 const listOf = (items: readonly string[]): string => new Intl.ListFormat("en", { type: "conjunction" }).format(items)
 
@@ -136,7 +137,7 @@ const stringsOf = (value: unknown): string[] => {
   return typeof value === "object" && value !== null ? Object.values(value).flatMap((nested) => stringsOf(nested)) : []
 }
 
-const RATIO_DIVISOR = greatestDivisor(COURSE_COVER_SIZE.width, COURSE_COVER_SIZE.height)
+const RATIO_DIVISOR = greatestDivisor({ first: COURSE_COVER_SIZE.width, second: COURSE_COVER_SIZE.height })
 const WCAG_VERSIONS = [
   ...new Set(
     [...readFileSync("e2e/fixtures/accessibility.ts", "utf8").matchAll(/"wcag(?<major>\d)(?<minor>\d?)a+"/gu)].map(
@@ -328,7 +329,7 @@ const unverifiedNumbers = (readme: string): string[] => {
 const isScript = (name: string): boolean => {
   const [prefix = ""] = name.split(PLACEHOLDER)
 
-  return name === prefix ? SCRIPTS.some((script) => isKeyPath(script, name)) : SCRIPTS.some((script) => script.startsWith(prefix))
+  return name === prefix ? SCRIPTS.some((script) => isKeyPath({ name, script })) : SCRIPTS.some((script) => script.startsWith(prefix))
 }
 
 const isScriptFamily = (code: string): boolean => SCRIPTS.some((script) => script.startsWith(`${code.split(":")[0] ?? ""}:`))
@@ -344,11 +345,12 @@ const commandProblems = (readme: string): string[] => {
   return [...new Set(names)].filter((name) => !isScript(name)).map((name) => `README.md names ${name}, which package.json does not define`)
 }
 
-const isKeyPath = (script: string, name: string): boolean => script === name || script.startsWith(`${name}:`)
+const isKeyPath = ({ name, script }: { readonly name: string; readonly script: string }): boolean =>
+  script === name || script.startsWith(`${name}:`)
 
 const isIgnored = (path: string): boolean => {
   try {
-    execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["check-ignore", "--quiet", path])
+    execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["check-ignore", "--quiet", path])
 
     return true
   } catch {
@@ -409,7 +411,7 @@ const structurePaths = (readme: string): string[] => {
   })
 }
 
-const listedCodes = (readme: string, pattern: RegExp): string[] =>
+const listedCodes = ({ pattern, readme }: { readonly pattern: RegExp; readonly readme: string }): string[] =>
   [...(pattern.exec(readme)?.[0] ?? "").matchAll(INLINE_CODE)].map(({ groups }) => groups?.["code"] ?? "")
 
 const messageAt = (key: string): string => {
@@ -422,7 +424,8 @@ const messageAt = (key: string): string => {
   return zod.string().parse(node).replaceAll(NO_BREAK_SPACE, " ")
 }
 
-const optionLabel = (choiceId: string, optionId: string): string => messageAt(`stack.${choiceId}.options.${optionId}`)
+const optionLabel = ({ choiceId, optionId }: { readonly choiceId: string; readonly optionId: string }): string =>
+  messageAt(`stack.${choiceId}.options.${optionId}`)
 
 const adminGroupLabel = (key: string): string => messageAt(`pages.admin.sidebar.groups.${key}`)
 
@@ -436,8 +439,8 @@ interface CliChoice {
 
 const cliRow = ({ choiceId, generated, optionIds }: CliChoice): string[] => [
   messageAt(`stack.${choiceId}.label`),
-  cellOf(optionIds.filter((optionId) => generated.includes(optionId)).map((optionId) => optionLabel(choiceId, optionId))),
-  cellOf(optionIds.filter((optionId) => !generated.includes(optionId)).map((optionId) => optionLabel(choiceId, optionId))),
+  cellOf(optionIds.filter((optionId) => generated.includes(optionId)).map((optionId) => optionLabel({ choiceId, optionId }))),
+  cellOf(optionIds.filter((optionId) => !generated.includes(optionId)).map((optionId) => optionLabel({ choiceId, optionId }))),
 ]
 
 const tableRows = (table: string): string[][] =>
@@ -532,7 +535,7 @@ describe("README.md", () => {
 
   it("lists the seeded accounts, the locales, the legal routes and the live checks the code defines", () => {
     expect(
-      listedCodes(README, /^\| Role[\s\S]*?\n\n/mu)
+      listedCodes({ pattern: /^\| Role[\s\S]*?\n\n/mu, readme: README })
         .filter((code) => code.includes("@"))
         .toSorted(codeUnitOrder),
     ).toStrictEqual(
@@ -540,15 +543,18 @@ describe("README.md", () => {
         .map(([email]) => email)
         .toSorted(codeUnitOrder),
     )
-    expect(listedCodes(README, /The supported locales are [^\n]+/u).slice(0, -1)).toStrictEqual([...I18N.SUPPORTED_LOCALES])
-    expect(listedCodes(README, /The public legal routes are [^.]+\./u).toSorted(codeUnitOrder)).toStrictEqual(
+    expect(listedCodes({ pattern: /The supported locales are [^\n]+/u, readme: README }).slice(0, -1)).toStrictEqual([
+      ...I18N.SUPPORTED_LOCALES,
+    ])
+    expect(listedCodes({ pattern: /The public legal routes are [^.]+\./u, readme: README }).toSorted(codeUnitOrder)).toStrictEqual(
       [...new Set(LEGAL_PATHS)].toSorted(codeUnitOrder),
     )
     expect(
       new Set(
-        listedCodes(README, /it requests the paths that `LIVE_SITE_CHECKS` names [^\n]+?sign-in through `[^`]+`/u).filter((code) =>
-          code.startsWith("/"),
-        ),
+        listedCodes({
+          pattern: /it requests the paths that `LIVE_SITE_CHECKS` names [^\n]+?sign-in through `[^`]+`/u,
+          readme: README,
+        }).filter((code) => code.startsWith("/")),
       ),
     ).toStrictEqual(new Set(LIVE_SITE_CHECKS.map(({ path }) => path)))
   })
@@ -575,7 +581,7 @@ describe("README.md", () => {
     ).toStrictEqual(
       TEMPLATE_SUPPORT.arriving.map((rule) =>
         Object.entries(rule)
-          .flatMap(([choiceId, optionIds]) => optionIds.map((optionId) => optionLabel(choiceId, optionId)))
+          .flatMap(([choiceId, optionIds]) => optionIds.map((optionId) => optionLabel({ choiceId, optionId })))
           .join(COMBINATION_SEPARATOR),
       ),
     )
@@ -590,12 +596,12 @@ describe("README.md", () => {
   })
 
   it("names the roles and the default role that auth.roles.ts defines", () => {
-    expect(listedCodes(README, ROLES_SENTENCE)).toStrictEqual([...ROLE_VALUES])
-    expect(listedCodes(README, DEFAULT_ROLE_SENTENCE)).toStrictEqual([DEFAULT_ROLE_CODE])
+    expect(listedCodes({ pattern: ROLES_SENTENCE, readme: README })).toStrictEqual([...ROLE_VALUES])
+    expect(listedCodes({ pattern: DEFAULT_ROLE_SENTENCE, readme: README })).toStrictEqual([DEFAULT_ROLE_CODE])
   })
 
   it("lists the steps of bun run check in the order package.json runs them", () => {
-    expect(listedCodes(README, CHECK_STEPS)).toStrictEqual(
+    expect(listedCodes({ pattern: CHECK_STEPS, readme: README })).toStrictEqual(
       zod
         .string()
         .parse(MANIFEST.scripts["check"])

@@ -19,14 +19,22 @@ const MAX_BRACE_DEPTH = 2
 const TAG_CLOSE = /\s*\/?>/uy
 const LOOSE_OPENING = /<\/?[A-Za-z]/uy
 
-const endAt = (pattern: RegExp, text: string, index: number): number => {
+const endAt = ({ index, pattern, text }: { readonly index: number; readonly pattern: RegExp; readonly text: string }): number => {
   pattern.lastIndex = index
 
   return pattern.test(text) ? pattern.lastIndex : NOT_FOUND
 }
 
-const tagAt = (text: string, index: number, { attribute, opening }: TagGrammar): JsxTag[] => {
-  const attributesStart = endAt(opening, text, index)
+const tagAt = ({
+  index,
+  tagGrammar: { attribute, opening },
+  text,
+}: {
+  readonly index: number
+  readonly tagGrammar: TagGrammar
+  readonly text: string
+}): JsxTag[] => {
+  const attributesStart = endAt({ index, pattern: opening, text })
 
   if (attributesStart === NOT_FOUND) {
     return []
@@ -34,11 +42,15 @@ const tagAt = (text: string, index: number, { attribute, opening }: TagGrammar):
 
   let attributesEnd = attributesStart
 
-  for (let next = endAt(attribute, text, attributesEnd); next !== NOT_FOUND; next = endAt(attribute, text, attributesEnd)) {
+  for (
+    let next = endAt({ index: attributesEnd, pattern: attribute, text });
+    next !== NOT_FOUND;
+    next = endAt({ index: attributesEnd, pattern: attribute, text })
+  ) {
     attributesEnd = next
   }
 
-  const end = endAt(TAG_CLOSE, text, attributesEnd)
+  const end = endAt({ index: attributesEnd, pattern: TAG_CLOSE, text })
 
   if (end === NOT_FOUND) {
     return []
@@ -47,12 +59,12 @@ const tagAt = (text: string, index: number, { attribute, opening }: TagGrammar):
   return [{ attributes: text.slice(attributesStart, attributesEnd), end, index, opening: text.slice(index, attributesStart) }]
 }
 
-export const jsxTags = (text: string, grammar: TagGrammar): JsxTag[] => {
+export const jsxTags = ({ grammar, text }: { readonly grammar: TagGrammar; readonly text: string }): JsxTag[] => {
   const tags: JsxTag[] = []
   let index = text.indexOf(TAG_START)
 
   while (index !== NOT_FOUND) {
-    const found = tagAt(text, index, grammar)
+    const found = tagAt({ index, tagGrammar: grammar, text })
     tags.push(...found)
     index = text.indexOf(TAG_START, found.at(0)?.end ?? index + 1)
   }
@@ -60,20 +72,28 @@ export const jsxTags = (text: string, grammar: TagGrammar): JsxTag[] => {
   return tags
 }
 
-export const replaceJsxTags = (text: string, grammar: TagGrammar, replace: (tag: string) => string): string => {
+export const replaceJsxTags = ({
+  grammar,
+  replace,
+  text,
+}: {
+  readonly grammar: TagGrammar
+  readonly replace: (tag: string) => string
+  readonly text: string
+}): string => {
   let replaced = text
 
-  for (const { end, index } of jsxTags(text, grammar).toReversed()) {
+  for (const { end, index } of jsxTags({ grammar, text }).toReversed()) {
     replaced = `${replaced.slice(0, index)}${replace(text.slice(index, end))}${replaced.slice(end)}`
   }
 
   return replaced
 }
 
-const looseTagEnd = (text: string, index: number): number => {
+const looseTagEnd = ({ index, text }: { readonly index: number; readonly text: string }): number => {
   let depth = 0
 
-  for (let position = endAt(LOOSE_OPENING, text, index); position !== NOT_FOUND && position < text.length; position += 1) {
+  for (let position = endAt({ index, pattern: LOOSE_OPENING, text }); position !== NOT_FOUND && position < text.length; position += 1) {
     const character = text.charAt(position)
 
     if (depth === 0 && character === TAG_END) {
@@ -105,7 +125,7 @@ export const textOutsideJsxTags = (text: string): string[] => {
   let index = text.indexOf(TAG_START)
 
   while (index !== NOT_FOUND) {
-    const end = looseTagEnd(text, index)
+    const end = looseTagEnd({ index, text })
 
     if (end === NOT_FOUND) {
       index = text.indexOf(TAG_START, index + 1)

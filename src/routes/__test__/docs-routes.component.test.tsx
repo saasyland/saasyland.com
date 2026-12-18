@@ -188,7 +188,8 @@ it.each([
   expect(screen.getByRole("link", { name: navigationMessages.skipToContent })).toHaveAttribute("href", `#${DOCS_CONTENT_ID}`)
   expect(screen.getByTestId("sidebar-collapsible")).toHaveTextContent("false")
   expect(screen.getByRole("contentinfo")).toBeInTheDocument()
-  expect(docsContent.useContent).toHaveBeenCalledWith(expect.objectContaining({ path, title }))
+  const page: unknown = expect.objectContaining({ path, title })
+  expect(docsContent.useContent).toHaveBeenCalledWith({ page })
   expect(loadDocsPage).toHaveBeenCalledWith(...pageArguments)
   expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
     description: "Documentation description",
@@ -286,7 +287,7 @@ it("shows an older page of the changelog in the docs layout, with its breadcrumb
 
   expect(screen.getByText("Older changes")).toBeVisible()
   expect(loadChangelogPage).toHaveBeenCalledWith("2")
-  expect(changelogPage.useContent).toHaveBeenCalledWith(page.path, { ...page, tocTitle: changelogPageMessages.allDays })
+  expect(changelogPage.useContent).toHaveBeenCalledWith({ ...page, tocTitle: changelogPageMessages.allDays })
   expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('"@type":"BreadcrumbList"')
   router.options.context.queryClient.clear()
 })
@@ -299,9 +300,13 @@ it("shows the first page of the changelog with the list of every day beside it",
   expect(screen.getByText("Documentation content")).toBeVisible()
   expect(loadChangelog).toHaveBeenCalledOnce()
   expect(loadDocsPage).not.toHaveBeenCalled()
-  expect(docsContent.useContent).toHaveBeenCalledWith(expect.objectContaining({ path: "project/changelog.en-US.mdx" }), {
-    toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
-    tocTitle: changelogPageMessages.allDays,
+  const page: unknown = expect.objectContaining({ path: "project/changelog.en-US.mdx" })
+  expect(docsContent.useContent).toHaveBeenCalledWith({
+    article: {
+      toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
+      tocTitle: changelogPageMessages.allDays,
+    },
+    page,
   })
   router.options.context.queryClient.clear()
 })

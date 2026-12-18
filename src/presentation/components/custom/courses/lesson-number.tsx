@@ -15,7 +15,7 @@ export const LessonNumber = ({ lessons, slug }: LessonNumberProps): JSX.Element 
 
   return (
     <span aria-hidden className="text-muted-foreground tabular-nums" data-slot="lesson-number">
-      {format.number(lessonNumber(lessons, slug), "position")}
+      {format.number(lessonNumber({ lessons, slug }), "position")}
     </span>
   )
 }

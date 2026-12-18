@@ -10,8 +10,13 @@ const DELETED = new Set([CHECK, CONFIG])
 const manifest = (scripts: Readonly<Record<string, string>>): string =>
   `${JSON.stringify({ name: "site", scripts, type: "module" }, undefined, 2)}\n`
 
-const prunedScripts = (scripts: Readonly<Record<string, string>>, directory = "."): Record<string, string> =>
-  scriptsOf(pruneScripts({ deleted: DELETED, directory, source: manifest(scripts) }).source)
+const prunedScripts = ({
+  directory = ".",
+  scripts,
+}: {
+  readonly directory?: string
+  readonly scripts: Readonly<Record<string, string>>
+}): Record<string, string> => scriptsOf(pruneScripts({ deleted: DELETED, directory, source: manifest(scripts) }).source)
 
 const prunedProject = (sources: Readonly<Record<string, string>>): ReturnType<typeof pruneProject> =>
   pruneProject({
@@ -25,8 +30,12 @@ const prunedProject = (sources: Readonly<Record<string, string>>): ReturnType<ty
 
 describe("referencesOf", () => {
   it("names every word as a file of the package's directory, reading the value of an option or an assignment", () => {
-    expect(referencesOf(`fumadocs-mdx ./${CONFIG} --out=.source`, ".").files).toStrictEqual(["fumadocs-mdx", CONFIG, ".source"])
-    expect(referencesOf("remotion bundle src/index.ts", "remotion").files).toStrictEqual([
+    expect(referencesOf({ directory: ".", step: `fumadocs-mdx ./${CONFIG} --out=.source` }).files).toStrictEqual([
+      "fumadocs-mdx",
+      CONFIG,
+      ".source",
+    ])
+    expect(referencesOf({ directory: "remotion", step: "remotion bundle src/index.ts" }).files).toStrictEqual([
       "remotion/remotion",
       "remotion/bundle",
       "remotion/src/index.ts",
@@ -34,17 +43,19 @@ describe("referencesOf", () => {
   })
 
   it("names the script that bun runs, past its flags, and no script for another tool's run", () => {
-    expect(referencesOf("bun run content", ".").runs).toStrictEqual(["content"])
-    expect(referencesOf("bun --env-file=.env.preview run --bun drizzle-kit studio", ".").runs).toStrictEqual(["drizzle-kit"])
-    expect(referencesOf("vp test run --project node", ".").runs).toStrictEqual([])
-    expect(referencesOf("bun run", ".").runs).toStrictEqual([])
-    expect(referencesOf(`bun ${CHECK}`, ".").runs).toStrictEqual([])
+    expect(referencesOf({ directory: ".", step: "bun run content" }).runs).toStrictEqual(["content"])
+    expect(referencesOf({ directory: ".", step: "bun --env-file=.env.preview run --bun drizzle-kit studio" }).runs).toStrictEqual([
+      "drizzle-kit",
+    ])
+    expect(referencesOf({ directory: ".", step: "vp test run --project node" }).runs).toStrictEqual([])
+    expect(referencesOf({ directory: ".", step: "bun run" }).runs).toStrictEqual([])
+    expect(referencesOf({ directory: ".", step: `bun ${CHECK}` }).runs).toStrictEqual([])
   })
 })
 
 describe("pruneScripts", () => {
   it("deletes the steps that name a deleted file and keeps the others in their order", () => {
-    expect(prunedScripts({ check: `bun run lint && bun ${CHECK} && vp check`, lint: "vp lint" })).toStrictEqual({
+    expect(prunedScripts({ scripts: { check: `bun run lint && bun ${CHECK} && vp check`, lint: "vp lint" } })).toStrictEqual({
       check: "bun run lint && vp check",
       lint: "vp lint",
     })
@@ -53,16 +64,18 @@ describe("pruneScripts", () => {
   it("deletes a script whose every step goes, then every step that runs it, until nothing changes", () => {
     expect(
       prunedScripts({
-        build: "rm -rf dist && bun run prepare:content && vp build",
-        content: `fumadocs-mdx ./${CONFIG} .source`,
-        dev: "bun run content && vp dev",
-        "prepare:content": "bun run content",
+        scripts: {
+          build: "rm -rf dist && bun run prepare:content && vp build",
+          content: `fumadocs-mdx ./${CONFIG} .source`,
+          dev: "bun run content && vp dev",
+          "prepare:content": "bun run content",
+        },
       }),
     ).toStrictEqual({ build: "rm -rf dist && vp build", dev: "vp dev" })
   })
 
   it("resolves the files a nested package names from its own directory", () => {
-    expect(prunedScripts({ check: "tsc && bun scripts/check-content.ts" }, "remotion")).toStrictEqual({
+    expect(prunedScripts({ directory: "remotion", scripts: { check: "tsc && bun scripts/check-content.ts" } })).toStrictEqual({
       check: "tsc && bun scripts/check-content.ts",
     })
   })

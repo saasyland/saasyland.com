@@ -72,7 +72,13 @@ interface Pinning {
   readonly style: CSSProperties
 }
 
-const pinningOf = <TData extends DataGridRow>(column: Column<DataGridFeatures, TData>, pins: boolean): Pinning => {
+const pinningOf = <TData extends DataGridRow>({
+  column,
+  pins,
+}: {
+  readonly column: Column<DataGridFeatures, TData>
+  readonly pins: boolean
+}): Pinning => {
   const pinned = pins && column.getIsPinned()
 
   const isEndEdge = pinned === DATA_GRID_PIN.END && column.getIsFirstColumn(DATA_GRID_PIN.END)
@@ -200,7 +206,7 @@ const DataGridHead = <TData extends DataGridRow>({
   const [isDropTarget, setIsDropTarget] = useState(false)
   const { column } = header
   const label = columnLabel(column)
-  const pinning = pinningOf(column, pins)
+  const pinning = pinningOf({ column, pins })
   const sorted = column.getIsSorted()
   const isMovable = isDataColumn(column.id)
   const isEnd = column.columnDef.meta?.align === DATA_GRID_ALIGN.END
@@ -251,7 +257,7 @@ const DataGridHead = <TData extends DataGridRow>({
           return
         }
 
-        announce(t(reorderColumn(table, draggedColumn, column), { column: columnLabel(draggedColumn), target: label }))
+        announce(t(reorderColumn({ column: draggedColumn, table, target: column }), { column: columnLabel(draggedColumn), target: label }))
       }}
       style={pinning.style}
     >
@@ -379,7 +385,7 @@ const DataGridBodyRow = <TData extends DataGridRow>({
     }}
   >
     {row.getVisibleCells().map((cell) => {
-      const pinning = pinningOf(cell.column, pins)
+      const pinning = pinningOf({ column: cell.column, pins })
 
       return (
         <TableCell
@@ -414,7 +420,7 @@ const SkeletonRows = <TData extends DataGridRow>({
   SKELETON_ROWS.map((row) => (
     <TableRow className="hover:bg-transparent" key={row}>
       {columns.map((column) => {
-        const pinning = pinningOf(column, pins)
+        const pinning = pinningOf({ column, pins })
 
         return (
           <TableCell

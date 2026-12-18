@@ -21,22 +21,31 @@ vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
 
 const revokedKey = (productId: string = env.POLAR_PRODUCT_ID_CORE) => {
   const order = createPolarOrder({ externalCustomerId: USER_ID, productId })
-  const grant = revokePolarLicenseKey(grantPolarLicenseKey(order))
+  const grant = revokePolarLicenseKey(grantPolarLicenseKey({ order }))
 
   return { grant, licenseKeyId: polarLicenseKeyOf(grant).id, orderId: order.id }
 }
 
-const upgradeOf = (orderId: string, status: models.OrderStatus = POLAR_ORDER_STATUS.PAID) =>
-  createPolarOrder(
-    { externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_COMPLETE },
-    { metadata: upgradeMetadata({ order: orderId, tier: LICENSE_TIER.CORE }), status },
-  )
+const upgradeOf = ({ orderId, status = POLAR_ORDER_STATUS.PAID }: { readonly orderId: string; readonly status?: models.OrderStatus }) =>
+  createPolarOrder({
+    externalCustomerId: USER_ID,
+    overrides: { metadata: upgradeMetadata({ order: orderId, tier: LICENSE_TIER.CORE }), status },
+    productId: env.POLAR_PRODUCT_ID_COMPLETE,
+  })
 
 const forgetRevocation = async (polarOrderId: string): Promise<void> => {
   await db.insert(revokedLicenseOrder).values({ polarOrderId, userId: USER_ID })
 }
 
-const holdLicense = async (polarOrderId: string, polarLicenseKeyId: string | null, status: LicenseStatus): Promise<void> => {
+const holdLicense = async ({
+  polarLicenseKeyId,
+  polarOrderId,
+  status,
+}: {
+  readonly polarLicenseKeyId: string | null
+  readonly polarOrderId: string
+  readonly status: LicenseStatus
+}): Promise<void> => {
   await db.insert(license).values({
     id: crypto.randomUUID(),
     polarCustomerId: "cus_1",
@@ -61,7 +70,7 @@ it.each([LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REVOKED] as const)(
   "makes a %s licence's key work again in Polar and the licence active, and forgets the revoked order",
   async (status) => {
     const { grant, licenseKeyId, orderId } = revokedKey()
-    await holdLicense(orderId, licenseKeyId, status)
+    await holdLicense({ polarLicenseKeyId: licenseKeyId, polarOrderId: orderId, status })
     await db.insert(revokedLicenseOrder).values({ polarOrderId: orderId, userId: USER_ID })
 
     await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
@@ -74,7 +83,7 @@ it.each([LICENSE_STATUS.ACTIVE, LICENSE_STATUS.REVOKED] as const)(
 
 it("leaves a refunded licence and its revoked key alone", async () => {
   const { grant, licenseKeyId, orderId } = revokedKey()
-  await holdLicense(orderId, licenseKeyId, LICENSE_STATUS.REFUNDED)
+  await holdLicense({ polarLicenseKeyId: licenseKeyId, polarOrderId: orderId, status: LICENSE_STATUS.REFUNDED })
 
   await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
 
@@ -87,7 +96,7 @@ it("leaves the licence alone when the order is not the licence's or the account 
   const other = revokedKey()
 
   await restoreLicense({ polarOrderId: held.orderId, userId: USER_ID })
-  await holdLicense(held.orderId, held.licenseKeyId, LICENSE_STATUS.REVOKED)
+  await holdLicense({ polarLicenseKeyId: held.licenseKeyId, polarOrderId: held.orderId, status: LICENSE_STATUS.REVOKED })
   await restoreLicense({ polarOrderId: other.orderId, userId: USER_ID })
 
   expect(polarLicenseKeyOf(held.grant).status).toBe(POLAR_LICENSE_KEY_STATUS.REVOKED)
@@ -97,7 +106,7 @@ it("leaves the licence alone when the order is not the licence's or the account 
 
 it("leaves a licence alone whose key Polar has not issued yet", async () => {
   const { orderId } = revokedKey()
-  await holdLicense(orderId, null, LICENSE_STATUS.REVOKED)
+  await holdLicense({ polarLicenseKeyId: null, polarOrderId: orderId, status: LICENSE_STATUS.REVOKED })
 
   await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
 
@@ -106,7 +115,7 @@ it("leaves a licence alone whose key Polar has not issued yet", async () => {
 
 it("gives the key back the machine limit of the licence's tier", async () => {
   const { grant, licenseKeyId, orderId } = revokedKey(env.POLAR_PRODUCT_ID_COMPLETE)
-  await holdLicense(orderId, licenseKeyId, LICENSE_STATUS.REVOKED)
+  await holdLicense({ polarLicenseKeyId: licenseKeyId, polarOrderId: orderId, status: LICENSE_STATUS.REVOKED })
 
   await restoreLicense({ polarOrderId: orderId, userId: USER_ID })
 
@@ -118,9 +127,9 @@ it("gives the key back the machine limit of the licence's tier", async () => {
 
 it("applies an upgrade again whose order the seller won back, with the higher tier's machine limit", async () => {
   const order = createPolarOrder({ externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
-  const grant = grantPolarLicenseKey(order)
-  await holdLicense(order.id, polarLicenseKeyOf(grant).id, LICENSE_STATUS.ACTIVE)
-  const upgrade = upgradeOf(order.id)
+  const grant = grantPolarLicenseKey({ order })
+  await holdLicense({ polarLicenseKeyId: polarLicenseKeyOf(grant).id, polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE })
+  const upgrade = upgradeOf({ orderId: order.id })
   await forgetRevocation(upgrade.id)
 
   await restoreLicense({ polarOrderId: upgrade.id, userId: USER_ID })
@@ -131,11 +140,15 @@ it("applies an upgrade again whose order the seller won back, with the higher ti
 })
 
 it.each([
-  { order: "a refunded upgrade", upgrade: (orderId: string) => upgradeOf(orderId, POLAR_ORDER_STATUS.REFUNDED) },
-  { order: "an upgrade of another licence", upgrade: () => upgradeOf("another-order") },
+  { order: "a refunded upgrade", upgrade: (orderId: string) => upgradeOf({ orderId, status: POLAR_ORDER_STATUS.REFUNDED }) },
+  { order: "an upgrade of another licence", upgrade: () => upgradeOf({ orderId: "another-order" }) },
 ])("leaves the licence on its tier for $order", async ({ upgrade }) => {
   const order = createPolarOrder({ externalCustomerId: USER_ID, productId: env.POLAR_PRODUCT_ID_CORE })
-  await holdLicense(order.id, polarLicenseKeyOf(grantPolarLicenseKey(order)).id, LICENSE_STATUS.ACTIVE)
+  await holdLicense({
+    polarLicenseKeyId: polarLicenseKeyOf(grantPolarLicenseKey({ order })).id,
+    polarOrderId: order.id,
+    status: LICENSE_STATUS.ACTIVE,
+  })
   const { id } = upgrade(order.id)
   await forgetRevocation(id)
 

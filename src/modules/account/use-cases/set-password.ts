@@ -12,7 +12,7 @@ import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-p
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 
 export const setPassword = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("set-password", RATE_LIMITS.SENSITIVE), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "set-password" }), authorized()])
   .validator((input: Account["setPassword"]) => accountZodSchemas.setPassword.parse(input))
   .handler(async ({ context, data }) => {
     await auth.api.setPassword({ body: data, headers: context.requestHeaders })

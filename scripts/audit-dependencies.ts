@@ -50,25 +50,40 @@ export const readAdvisories = (json: string): Advisory[] =>
     advisories.map(({ severity, title, url }) => ({ id: basename(new URL(url).pathname), package: name, severity, title, url })),
   )
 
-const covers = (exception: AuditException, advisory: Advisory): boolean =>
+const covers = ({ advisory, exception }: { readonly advisory: Advisory; readonly exception: AuditException }): boolean =>
   exception.advisory === advisory.id && exception.package === advisory.package
 
-const isExpired = (exception: AuditException, now: Date): boolean => Date.parse(exception.expiresOn) <= now.getTime()
+const isExpired = ({ exception, now }: { readonly exception: AuditException; readonly now: Date }): boolean =>
+  Date.parse(exception.expiresOn) <= now.getTime()
 
-const isOverlong = ({ expiresOn, reviewedOn }: AuditException, now: Date): boolean =>
+const isOverlong = ({
+  auditException: { expiresOn, reviewedOn },
+  now,
+}: {
+  readonly auditException: AuditException
+  readonly now: Date
+}): boolean =>
   Date.parse(reviewedOn) > now.getTime() || Date.parse(expiresOn) - Date.parse(reviewedOn) > AUDIT_EXCEPTION_MAX_DAYS * MILLISECONDS_PER_DAY
 
-export const evaluateAudit = (advisories: readonly Advisory[], exceptions: readonly AuditException[], now: Date): AuditReport => {
+export const evaluateAudit = ({
+  advisories,
+  exceptions,
+  now,
+}: {
+  readonly advisories: readonly Advisory[]
+  readonly exceptions: readonly AuditException[]
+  readonly now: Date
+}): AuditReport => {
   const blockingSeverity = advisories.filter(({ severity }) => BLOCKING_SEVERITIES.includes(severity))
-  const current = exceptions.filter((exception) => !isExpired(exception, now))
+  const current = exceptions.filter((exception) => !isExpired({ exception, now }))
 
   return {
-    allowed: blockingSeverity.filter((advisory) => current.some((exception) => covers(exception, advisory))),
+    allowed: blockingSeverity.filter((advisory) => current.some((exception) => covers({ advisory, exception }))),
     below: advisories.filter(({ severity }) => !BLOCKING_SEVERITIES.includes(severity)),
-    blocking: blockingSeverity.filter((advisory) => !current.some((exception) => covers(exception, advisory))),
-    expired: exceptions.filter((exception) => isExpired(exception, now)),
-    overlong: exceptions.filter((exception) => isOverlong(exception, now)),
-    unused: current.filter((exception) => !blockingSeverity.some((advisory) => covers(exception, advisory))),
+    blocking: blockingSeverity.filter((advisory) => !current.some((exception) => covers({ advisory, exception }))),
+    expired: exceptions.filter((exception) => isExpired({ exception, now })),
+    overlong: exceptions.filter((exception) => isOverlong({ auditException: exception, now })),
+    unused: current.filter((exception) => !blockingSeverity.some((advisory) => covers({ advisory, exception }))),
   }
 }
 
@@ -105,13 +120,13 @@ export const reportLines = (report: AuditReport): string[] => [
 ]
 
 if (import.meta.main) {
-  const { status, stdout } = runCommand(process.execPath, AUDIT_ARGUMENTS, { capture: true })
+  const { status, stdout } = runCommand({ args: AUDIT_ARGUMENTS, capture: true, command: process.execPath })
 
   if (!AUDIT_EXIT_CODES.includes(status)) {
     throw new Error(`bun ${AUDIT_ARGUMENTS.join(" ")} exited with ${String(status)}`)
   }
 
-  const report = evaluateAudit(readAdvisories(stdout), AUDIT_EXCEPTIONS, new Date())
+  const report = evaluateAudit({ advisories: readAdvisories(stdout), exceptions: AUDIT_EXCEPTIONS, now: new Date() })
 
   for (const line of reportLines(report)) {
     console.log(line)

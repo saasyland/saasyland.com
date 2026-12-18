@@ -58,19 +58,21 @@ const reportBrowserTimezone = (timeZone: string): void => {
 const renderCard = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture())
-  const result = renderWithRouter(
-    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <PreferencesCard />
-    </IntlProvider>,
-    { queryClient },
-  )
+  const result = renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <PreferencesCard />
+      </IntlProvider>
+    ),
+  })
 
   return { ...result, user: userEvent.setup({ delay: null }) }
 }
 
 const timezoneField = () => screen.getByRole("combobox", { name: labels.timezone.label })
 
-const search = async (user: ReturnType<typeof userEvent.setup>, text: string): Promise<void> => {
+const search = async ({ text, user }: { readonly text: string; readonly user: ReturnType<typeof userEvent.setup> }): Promise<void> => {
   await user.click(timezoneField())
   fireEvent.change(timezoneField(), { target: { value: text } })
 }
@@ -96,7 +98,7 @@ describe("preferences card", () => {
     expect(timezoneField()).toHaveValue(timezonesMessages[SAVED_TIMEZONE])
     expect(timezoneField()).toHaveAccessibleDescription(labels.timezone.description)
 
-    await search(user, "Tokyo")
+    await search({ text: "Tokyo", user })
     await user.click(await screen.findByRole("option", { name: timezonesMessages[BROWSER_TIMEZONE] }))
     await user.click(saveButton())
 
@@ -111,7 +113,7 @@ describe("preferences card", () => {
   it("says so when no time zone matches the search", async () => {
     const { user } = renderCard()
 
-    await search(user, "Atlantis")
+    await search({ text: "Atlantis", user })
 
     expect(await screen.findByText(labels.timezone.empty)).toBeVisible()
   })

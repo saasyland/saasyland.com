@@ -54,11 +54,14 @@ export const seedAuthQueries = (queryClient: QueryClient): void => {
   queryClient.setQueryData(listAccountsQuery.queryKey, [
     { createdAt: fixtureDate, id: "ada-credential", providerId: AUTH_PROVIDER.CREDENTIAL },
   ])
-  const series = timeSeries(DEFAULT_PERIOD, fixtureDate)
+  const series = timeSeries({ now: fixtureDate, range: DEFAULT_PERIOD })
   queryClient.setQueryData(userSignupsQuery().queryKey, {
     bucket: series.bucket,
-    points: pointsOf(series, new Map()),
-    previous: { points: pointsOf(previousTimeSeries(DEFAULT_PERIOD, fixtureDate), new Map()), total: 0 },
+    points: pointsOf({ series, values: new Map() }),
+    previous: {
+      points: pointsOf({ series: previousTimeSeries({ now: fixtureDate, range: DEFAULT_PERIOD }), values: new Map() }),
+      total: 0,
+    },
     total: 0,
   })
   queryClient.setQueryData(getAuditLogPageQuery({ pageSize: PREVIEW_PAGE_SIZE }).queryKey, { rows: [], total: 0 })

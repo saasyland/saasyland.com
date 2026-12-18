@@ -10,7 +10,7 @@ import type { TwoFactor } from "~/src/modules/two-factor/two-factor.types"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 
 export const verifyBackupCode = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("verify-backup-code", RATE_LIMITS.SENSITIVE)])
+  .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "verify-backup-code" })])
   .validator((input: TwoFactor["verifyBackupCode"]) => twoFactorZodSchemas.verifyBackupCode.parse(input))
   .handler(({ context, data }) =>
     auth.api.verifyBackupCode({

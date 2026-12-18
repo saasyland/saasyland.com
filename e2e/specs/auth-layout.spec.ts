@@ -44,7 +44,7 @@ const headline = (page: Page): Locator => page.getByRole("complementary").getByR
 
 const heading = (page: Page): Locator => page.getByRole("main").getByRole("heading", { level: 1 })
 
-const open = async (page: Page, appPage: BasePage, path: string): Promise<void> => {
+const open = async ({ appPage, page, path }: { readonly appPage: BasePage; readonly page: Page; readonly path: string }): Promise<void> => {
   await page.goto(path)
   await appPage.waitForAppReady()
   await expect(heading(page)).toBeVisible()
@@ -57,7 +57,7 @@ for (const window of SPLIT_WINDOWS) {
     test("lines the headline up under the wordmark and starts every form on the headline's line", async ({ appPage, page }) => {
       const headingTops = new Set<number>()
       for (const path of AUTH_PAGES) {
-        await open(page, appPage, path)
+        await open({ page, appPage, path })
         const [mark, header, gate, title] = await Promise.all([
           boxOf(wordmark(page)),
           boxOf(banner(page)),
@@ -74,7 +74,7 @@ for (const window of SPLIT_WINDOWS) {
 
     test("fits every page but sign-up in the window", async ({ appPage, page }) => {
       for (const path of FITTING_PAGES) {
-        await open(page, appPage, path)
+        await open({ page, appPage, path })
         expect(await hiddenHeight(page), `${path} does not scroll`).toBe(0)
       }
     })
@@ -87,7 +87,7 @@ for (const window of STACKED_WINDOWS) {
 
     test("puts the wordmark, the back link and the form in one column", async ({ appPage, page }) => {
       for (const path of AUTH_PAGES) {
-        await open(page, appPage, path)
+        await open({ page, appPage, path })
         await expect(page.getByRole("complementary")).toBeHidden()
         const [mark, back, title] = await Promise.all([boxOf(wordmark(page)), boxOf(backLink(page)), boxOf(heading(page))])
         expect(title.left, `${path}: the form starts at the wordmark's left edge`).toBe(mark.left)

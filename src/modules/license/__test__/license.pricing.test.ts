@@ -27,7 +27,7 @@ describe("the regional bands the licence checkout charges", () => {
   })
 
   it("rounds a regional price down to whole dollars and keeps the full price whole", () => {
-    expect([100, 80, 70, 60, 50].map((key) => regionalPrice(249, key))).toStrictEqual([249, 199, 174, 149, 124])
+    expect([100, 80, 70, 60, 50].map((key) => regionalPrice({ amount: 249, multiplierKey: key }))).toStrictEqual([249, 199, 174, 149, 124])
   })
 })
 
@@ -68,6 +68,6 @@ describe("the tier prices a page carries", () => {
     { expected: "Poland", locale: "en-US" },
     { expected: "Polen", locale: "de-DE" },
   ])("names the region in $locale", ({ expected, locale }) => {
-    expect(regionName(locale, "PL")).toBe(expected)
+    expect(regionName({ country: "PL", locale })).toBe(expected)
   })
 })

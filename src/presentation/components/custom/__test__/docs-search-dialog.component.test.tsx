@@ -31,8 +31,14 @@ vi.mock("virtual:docs-search", () => ({ SEARCH_INDEXES }))
 const CONTENT = {
   [`${DOCS_DIRECTORY}/meta.en-US.json`]: JSON.stringify({ pages: ["install"], title: "Documentation" }),
   [`${DOCS_DIRECTORY}/meta.pl-PL.json`]: JSON.stringify({ pages: ["install"], title: "Dokumentacja" }),
-  [`${DOCS_DIRECTORY}/install.en-US.mdx`]: mdx({ title: "Install" }, "## Clone\n\nClone the starter and install dependencies.\n"),
-  [`${DOCS_DIRECTORY}/install.pl-PL.mdx`]: mdx({ title: "Instalacja" }, "## Klonowanie\n\nSklonuj starter i zainstaluj zależności.\n"),
+  [`${DOCS_DIRECTORY}/install.en-US.mdx`]: mdx({
+    body: "## Clone\n\nClone the starter and install dependencies.\n",
+    frontmatter: { title: "Install" },
+  }),
+  [`${DOCS_DIRECTORY}/install.pl-PL.mdx`]: mdx({
+    body: "## Klonowanie\n\nSklonuj starter i zainstaluj zależności.\n",
+    frontmatter: { title: "Instalacja" },
+  }),
 }
 
 class Observer {
@@ -52,19 +58,21 @@ const FumadocsRoot = ({ children }: Readonly<{ children: ReactNode }>) => {
 }
 
 const renderSearch = async (locale: SupportedLocale) => {
-  const { search } = await createContentIndexes(createContentDirectory(CONTENT))
+  const { search } = await createContentIndexes({ root: createContentDirectory(CONTENT) })
   const exported = await search(locale)
   const fetchIndex = vi.fn((_url: string) => Promise.resolve(Response.json(exported)))
   vi.stubGlobal("fetch", fetchIndex)
   vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000/${locale}/docs/install`))
-  renderWithRouter(
-    <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
-      <FumadocsRoot>
-        <p>Documentation content</p>
-      </FumadocsRoot>
-    </IntlProvider>,
-    { router: createTestRouter(`/${locale}/docs/install`) },
-  )
+  renderWithRouter({
+    router: createTestRouter({ path: `/${locale}/docs/install` }),
+    ui: (
+      <IntlProvider locale={locale} messages={getTestMessages(locale)} timeZone="UTC">
+        <FumadocsRoot>
+          <p>Documentation content</p>
+        </FumadocsRoot>
+      </IntlProvider>
+    ),
+  })
 
   return fetchIndex
 }
@@ -85,7 +93,7 @@ it("downloads the page locale's index only when someone searches, and lists the 
   const dialog = within(await screen.findByRole("dialog"))
   expect(fetchIndex).not.toHaveBeenCalled()
 
-  await fill(user, dialog.getByRole("combobox", { name: englishFumadocs.search.label }), "dependencies")
+  await fill({ field: dialog.getByRole("combobox", { name: englishFumadocs.search.label }), text: "dependencies", user })
 
   expect(await dialog.findByRole("option", { name: /Install/u })).toBeInTheDocument()
   expect(dialog.getByRole("option", { name: /Clone the starter and install dependencies/u })).toBeInTheDocument()
@@ -98,7 +106,7 @@ it("searches the Polish index on a Polish page", async () => {
 
   await user.keyboard("{Control>}k{/Control}")
   const dialog = within(await screen.findByRole("dialog"))
-  await fill(user, dialog.getByRole("combobox", { name: polishFumadocs.search.label }), "zależności")
+  await fill({ field: dialog.getByRole("combobox", { name: polishFumadocs.search.label }), text: "zależności", user })
 
   expect(await dialog.findByRole("option", { name: /Instalacja/u })).toBeInTheDocument()
   expect(fetchIndex).toHaveBeenCalledExactlyOnceWith(SEARCH_INDEXES["pl-PL"])

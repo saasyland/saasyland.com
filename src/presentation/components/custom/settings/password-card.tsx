@@ -106,7 +106,7 @@ const ChangePasswordForm = (): JSX.Element => {
       changePassword.mutate(value, {
         onError: (error) => {
           if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-            showFieldError(formApi, { controlId: "newPassword", field: "newPassword", message: error.message })
+            showFieldError({ fieldError: { controlId: "newPassword", field: "newPassword", message: error.message }, form: formApi })
 
             return
           }
@@ -129,7 +129,7 @@ const ChangePasswordForm = (): JSX.Element => {
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="currentPassword">
@@ -165,7 +165,7 @@ const SetPasswordForm = (): JSX.Element => {
       setPassword.mutate(value, {
         onError: (error) => {
           if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-            showFieldError(formApi, { controlId: "newPassword", field: "newPassword", message: error.message })
+            showFieldError({ fieldError: { controlId: "newPassword", field: "newPassword", message: error.message }, form: formApi })
 
             return
           }
@@ -188,7 +188,7 @@ const SetPasswordForm = (): JSX.Element => {
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <form.Field name="newPassword">{(field) => <PasswordField autoComplete="new-password" field={field} label={t("new")} />}</form.Field>

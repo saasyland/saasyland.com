@@ -17,10 +17,12 @@ const { scripts } = zod.object({ scripts: zod.record(zod.string(), zod.string())
 
 describe("commentsOf", () => {
   it("reads every comment of a TypeScript file with its line and column", () => {
-    expect(commentsOf(SPEC, "const first = 1\n  // A capitalised line\nconst second = 2 /* trailing */\n")).toStrictEqual([
-      { column: 3, endLine: 2, line: 2, text: " A capitalised line" },
-      { column: 18, endLine: 3, line: 3, text: " trailing " },
-    ])
+    expect(commentsOf({ path: SPEC, source: "const first = 1\n  // A capitalised line\nconst second = 2 /* trailing */\n" })).toStrictEqual(
+      [
+        { column: 3, endLine: 2, line: 2, text: " A capitalised line" },
+        { column: 18, endLine: 3, line: 3, text: " trailing " },
+      ],
+    )
   })
 
   it("reads JSX and JSDoc comments, and nothing that only looks like one", () => {
@@ -32,7 +34,7 @@ describe("commentsOf", () => {
       "const Link = () => <a href={url}>https://saasyland.com {/* A comment in JSX */}</a>",
     ].join("\n")
 
-    expect(commentsOf(COMPONENT, source)).toStrictEqual([
+    expect(commentsOf({ path: COMPONENT, source })).toStrictEqual([
       { column: 1, endLine: 2, line: 2, text: "* A JSDoc block " },
       { column: 57, endLine: 5, line: 5, text: " A comment in JSX " },
     ])
@@ -41,14 +43,14 @@ describe("commentsOf", () => {
   it("reads stylesheet comments, but not a glob in a string or a path in url()", () => {
     const source = '@source not "../../**/*.{test,spec}.{ts,tsx}";\n.cover { background: url(a/*b*/c); }\n/* A style comment */\n'
 
-    expect(commentsOf(STYLES, source)).toStrictEqual([{ column: 1, endLine: 3, line: 3, text: "A style comment" }])
+    expect(commentsOf({ path: STYLES, source })).toStrictEqual([{ column: 1, endLine: 3, line: 3, text: "A style comment" }])
   })
 
   it("reads the last line of a comment that spans lines, in code and in styles", () => {
-    expect(commentsOf(SPEC, "/*\n https://saasyland.com/docs\n*/\nconst first = 1\n")).toStrictEqual([
+    expect(commentsOf({ path: SPEC, source: "/*\n https://saasyland.com/docs\n*/\nconst first = 1\n" })).toStrictEqual([
       { column: 1, endLine: 3, line: 1, text: "\n https://saasyland.com/docs\n" },
     ])
-    expect(commentsOf(STYLES, "/*\n https://saasyland.com/docs\n*/\n")).toStrictEqual([
+    expect(commentsOf({ path: STYLES, source: "/*\n https://saasyland.com/docs\n*/\n" })).toStrictEqual([
       { column: 1, endLine: 3, line: 1, text: "https://saasyland.com/docs" },
     ])
   })
@@ -65,30 +67,30 @@ describe("commentsOf", () => {
       `          echo "#hash" \${{ github.sha }}#tail`,
     ].join("\n")
 
-    expect(commentsOf(WORKFLOW, source)).toStrictEqual([
+    expect(commentsOf({ path: WORKFLOW, source })).toStrictEqual([
       { column: 1, endLine: 1, line: 1, text: "# A heading" },
       { column: 73, endLine: 5, line: 5, text: "# v4" },
     ])
   })
 
   it("refuses a file it cannot parse, rather than pass comments it never read", () => {
-    expect(() => commentsOf(SPEC, "const = 1")).toThrow(`${SPEC} does not parse`)
+    expect(() => commentsOf({ path: SPEC, source: "const = 1" })).toThrow(`${SPEC} does not parse`)
   })
 })
 
 describe("commentProblems", () => {
   it("names the file, the line and the fix of each comment", () => {
-    expect(commentProblems(SPEC, "const first = 1 // Why\n")).toStrictEqual([`${SPEC}:1:17: ${COMMENT_MESSAGES.comment}`])
+    expect(commentProblems({ path: SPEC, source: "const first = 1 // Why\n" })).toStrictEqual([`${SPEC}:1:17: ${COMMENT_MESSAGES.comment}`])
   })
 
   it("reports the directive that the linter honours before any rule sees it", () => {
-    expect(commentProblems(COMPONENT, "/* oxlint-disable code-style/no-comments */\nconst first = 1\n")).toStrictEqual([
+    expect(commentProblems({ path: COMPONENT, source: "/* oxlint-disable code-style/no-comments */\nconst first = 1\n" })).toStrictEqual([
       `${COMPONENT}:1:1: ${COMMENT_MESSAGES.directive}`,
     ])
   })
 
   it("accepts a file without comments", () => {
-    expect(commentProblems(STYLES, ".cover { color: red; }\n")).toStrictEqual([])
+    expect(commentProblems({ path: STYLES, source: ".cover { color: red; }\n" })).toStrictEqual([])
   })
 
   it("accepts a one-line comment that links to an https:// page or a docs path after a few words", () => {
@@ -103,8 +105,10 @@ describe("commentProblems", () => {
       "const Link = () => <a>{/* https://saasyland.com/docs/conventions */}</a>",
     ].join("\n")
 
-    expect(commentProblems(COMPONENT, source)).toStrictEqual([])
-    expect(commentProblems(STYLES, "/* See /docs/conventions/design-system */\n.cover { color: red; }\n")).toStrictEqual([])
+    expect(commentProblems({ path: COMPONENT, source })).toStrictEqual([])
+    expect(commentProblems({ path: STYLES, source: "/* See /docs/conventions/design-system */\n.cover { color: red; }\n" })).toStrictEqual(
+      [],
+    )
   })
 
   it.each([
@@ -123,19 +127,19 @@ describe("commentProblems", () => {
     ["commented-out code with a link", '// fetch("https://saasyland.com/docs")\nconst first = 1\n', [1]],
     ["a TODO with a link", "// TODO: https://github.com/saasyland/saasyland.com/issues/1\nconst first = 1\n", [1]],
   ])("reports %s", (_case, source, lines) => {
-    expect(commentProblems(SPEC, source)).toStrictEqual(lines.map((line) => `${SPEC}:${line}:1: ${COMMENT_MESSAGES.comment}`))
+    expect(commentProblems({ path: SPEC, source })).toStrictEqual(lines.map((line) => `${SPEC}:${line}:1: ${COMMENT_MESSAGES.comment}`))
   })
 
   it("reports a coverage ignore hint, which takes code out of the coverage report, even when it ends in a link", () => {
-    expect(commentProblems(SPEC, "// v8 ignore next https://vitest.dev/guide/coverage\nconst first = 1\n")).toStrictEqual([
-      `${SPEC}:1:1: ${COMMENT_MESSAGES.directive}`,
-    ])
+    expect(commentProblems({ path: SPEC, source: "// v8 ignore next https://vitest.dev/guide/coverage\nconst first = 1\n" })).toStrictEqual(
+      [`${SPEC}:1:1: ${COMMENT_MESSAGES.directive}`],
+    )
   })
 
   it("reports a directive even when it ends in a link", () => {
-    expect(commentProblems(SPEC, "// oxlint-disable-next-line https://saasyland.com/docs\nconst first = 1\n")).toStrictEqual([
-      `${SPEC}:1:1: ${COMMENT_MESSAGES.directive}`,
-    ])
+    expect(
+      commentProblems({ path: SPEC, source: "// oxlint-disable-next-line https://saasyland.com/docs\nconst first = 1\n" }),
+    ).toStrictEqual([`${SPEC}:1:1: ${COMMENT_MESSAGES.directive}`])
   })
 
   it("accepts the version tag after an action pinned to a commit", () => {
@@ -149,7 +153,7 @@ describe("commentProblems", () => {
       `          uses: oven-sh/setup-bun@${SHA}`,
     ].join("\n")
 
-    expect(commentProblems(WORKFLOW, source)).toStrictEqual([])
+    expect(commentProblems({ path: WORKFLOW, source })).toStrictEqual([])
   })
 
   it.each([
@@ -159,7 +163,7 @@ describe("commentProblems", () => {
     ["a link on a YAML line", `steps:\n  - run: bun run check # https://saasyland.com/docs\n`, "2:24"],
     ["a comment on a line of its own", "# Runs on every pull request\non: pull_request\n", "1:1"],
   ])("reports %s in YAML", (_case, source, position) => {
-    expect(commentProblems(WORKFLOW, source)).toStrictEqual([`${WORKFLOW}:${position}: ${YAML_COMMENT_MESSAGE}`])
+    expect(commentProblems({ path: WORKFLOW, source })).toStrictEqual([`${WORKFLOW}:${position}: ${YAML_COMMENT_MESSAGE}`])
   })
 })
 

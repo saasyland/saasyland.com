@@ -19,7 +19,7 @@ import { user } from "~/src/modules/user/user.schema"
 import { sha256Hex } from "~/src/lib/hex"
 
 export const claimInvitation = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("claim-invitation", RATE_LIMITS.TOKEN), authorized()])
+  .middleware([withRateLimit({ ...RATE_LIMITS.TOKEN, kind: "claim-invitation" }), authorized()])
   .validator((input: Invitation["claimInvitation"]) => invitationZodSchemas.claimInvitation.parse(input))
   .handler(async ({ context, data }) => {
     const acceptedAt = new Date()
@@ -29,7 +29,7 @@ export const claimInvitation = createServerFn({ method: "POST" })
     const [claimed] = await db
       .update(invitation)
       .set({ acceptedAt, acceptedBy: context.auth.user.id })
-      .where(and(openInvitation(tokenHash, acceptedAt), eq(invitation.email, email)))
+      .where(and(openInvitation({ now: acceptedAt, tokenHash }), eq(invitation.email, email)))
       .returning({ role: invitation.role })
     if (claimed === undefined) {
       throw new AppError(ERROR_CODES.NOT_FOUND)

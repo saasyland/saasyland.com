@@ -38,21 +38,27 @@ const TRANSLATION_MARKER_PATTERN = /ZXQ\d+QXZ|<ph\d+|▁|\{"translation":/u
 const PATH_PATTERN = /(?<![\w./-])\.?[a-z0-9][\w.@-]*\/[\w.@/-]*/gu
 const COMMAND_PATTERN = /\b(?:bun run|bunx|npx|vp) [\w@][\w:@./-]*[\w/]/gu
 
-const flatten = (node: unknown, prefix = ""): [string, string][] => {
+const flatten = ({ node, prefix = "" }: { readonly node: unknown; readonly prefix?: string }): [string, string][] => {
   if (typeof node === "string") {
     return [[prefix, node]]
   }
 
-  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten(value, prefix === "" ? key : `${prefix}.${key}`))
+  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten({ node: value, prefix: prefix === "" ? key : `${prefix}.${key}` }))
 }
 
-const readMessages = (locale: string, file: string): [string, string][] => {
+const readMessages = ({ file, locale }: { readonly file: string; readonly locale: string }): [string, string][] => {
   const path = join(MESSAGES_DIR, locale, file)
 
-  return flatten(JSON.parse(readFileSync(path, "utf8")))
+  return flatten({ node: JSON.parse(readFileSync(path, "utf8")) })
 }
 
-const argumentsOf = (nodes: MessageFormatElement[], result = new Set<string>()): string[] => {
+const argumentsOf = ({
+  nodes,
+  result = new Set<string>(),
+}: {
+  readonly nodes: MessageFormatElement[]
+  readonly result?: Set<string>
+}): string[] => {
   for (const node of nodes) {
     if (!isLiteralElement(node) && !isPoundElement(node)) {
       result.add(`${node.type}:${node.value}`)
@@ -60,12 +66,12 @@ const argumentsOf = (nodes: MessageFormatElement[], result = new Set<string>()):
 
     if (isSelectElement(node) || isPluralElement(node)) {
       for (const option of Object.values(node.options)) {
-        argumentsOf(option.value, result)
+        argumentsOf({ nodes: option.value, result })
       }
     }
 
     if (isTagElement(node)) {
-      argumentsOf(node.children, result)
+      argumentsOf({ nodes: node.children, result })
     }
   }
 
@@ -89,7 +95,7 @@ const literalsOf = (nodes: readonly MessageFormatElement[]): string[] =>
     return []
   })
 
-const numberProbe = (nodes: readonly MessageFormatElement[], probes: string[]): string =>
+const numberProbe = ({ nodes, probes }: { readonly nodes: readonly MessageFormatElement[]; readonly probes: string[] }): string =>
   nodes
     .map((node) => {
       if (isLiteralElement(node)) {
@@ -101,11 +107,11 @@ const numberProbe = (nodes: readonly MessageFormatElement[], probes: string[]): 
       }
 
       if (isTagElement(node)) {
-        return numberProbe(node.children, probes)
+        return numberProbe({ nodes: node.children, probes })
       }
 
       if (isSelectElement(node) || isPluralElement(node)) {
-        probes.push(...Object.values(node.options).map((option) => numberProbe(option.value, probes)))
+        probes.push(...Object.values(node.options).map((option) => numberProbe({ nodes: option.value, probes })))
       }
 
       return ARGUMENT_PROBE
@@ -115,7 +121,7 @@ const numberProbe = (nodes: readonly MessageFormatElement[], probes: string[]): 
 const numberProbesOf = (nodes: readonly MessageFormatElement[]): string[] => {
   const probes: string[] = []
 
-  return [numberProbe(nodes, probes), ...probes]
+  return [numberProbe({ nodes, probes }), ...probes]
 }
 
 const codeOf = (text: string): string[] => [...(text.match(PATH_PATTERN) ?? []), ...(text.match(COMMAND_PATTERN) ?? [])]
@@ -127,7 +133,7 @@ export const messageProblems = ({ locale, original, value }: { locale: Supported
     const parsed = parse(value)
 
     const parsedOriginal = parse(original)
-    if (JSON.stringify(argumentsOf(parsedOriginal)) !== JSON.stringify(argumentsOf(parsed))) {
+    if (JSON.stringify(argumentsOf({ nodes: parsedOriginal })) !== JSON.stringify(argumentsOf({ nodes: parsed }))) {
       problems.push("changed ICU arguments or tags")
     }
 
@@ -170,10 +176,10 @@ export const messageFormatProblems = (): string[] =>
   readdirSync(join(MESSAGES_DIR, I18N.DEFAULT_LOCALE))
     .filter((name) => name.endsWith(".json"))
     .flatMap((file) => {
-      const source = new Map(readMessages(I18N.DEFAULT_LOCALE, file))
+      const source = new Map(readMessages({ file, locale: I18N.DEFAULT_LOCALE }))
 
       return I18N.SUPPORTED_LOCALES.flatMap((locale) =>
-        readMessages(locale, file).flatMap(([key, value]) =>
+        readMessages({ file, locale }).flatMap(([key, value]) =>
           messageProblems({ locale, original: source.get(key) ?? "", value }).map((problem) => `${locale}/${file}:${key}: ${problem}`),
         ),
       )

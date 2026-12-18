@@ -7,20 +7,14 @@ import { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 const CHECKOUT_URL = "https://sandbox.polar.sh/checkout/polar_c_overlay"
 const TITLE = "Polar checkout"
 
-class FakeCheckout {
+class FakeCheckout extends EventTarget {
   readonly close = vi.fn(() => {
     document.body.querySelector(`iframe[src^="${CHECKOUT_URL}?"]`)?.remove()
   })
 
-  private readonly events = new EventTarget()
-
-  addEventListener(type: string, listener: (event: Event) => void): void {
-    this.events.addEventListener(type, listener)
-  }
-
   emit(type: string): Event {
     const event = new CustomEvent(type, { cancelable: true, detail: { event: type } })
-    this.events.dispatchEvent(event)
+    this.dispatchEvent(event)
 
     return event
   }

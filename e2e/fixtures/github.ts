@@ -8,8 +8,8 @@ import type { AuthPage } from "~/e2e/pages"
 const AUTHORIZE_URL = "https://github.com/login/oauth/authorize**"
 const GITHUB_ID_RANGE = 1e9
 
-export const approveGitHub = async (page: Page, identity: GitHubIdentity): Promise<void> => {
-  await serveAuthorization(page, {
+export const approveGitHub = async ({ identity, page }: { readonly identity: GitHubIdentity; readonly page: Page }): Promise<void> => {
+  await serveAuthorization({
     approve: (authorize) => {
       const approval = new URL(GITHUB_AUTHORIZE_TEST_PATH, authorize.searchParams.get("redirect_uri") ?? "")
       approval.search = authorize.search
@@ -17,12 +17,21 @@ export const approveGitHub = async (page: Page, identity: GitHubIdentity): Promi
       return approval
     },
     authorizeUrl: AUTHORIZE_URL,
+    page,
     provider: "GitHub",
   })
 }
 
-export const signInWithUnconfirmedGitHub = async ({ authPage, page }: { authPage: AuthPage; page: Page }, email: string): Promise<void> => {
-  await approveGitHub(page, { email, id: Math.floor(Math.random() * GITHUB_ID_RANGE) + 1, name: "Test User", verified: false })
+export const signInWithUnconfirmedGitHub = async ({
+  authPage,
+  email,
+  page,
+}: {
+  readonly authPage: AuthPage
+  readonly email: string
+  readonly page: Page
+}): Promise<void> => {
+  await approveGitHub({ page, identity: { email, id: Math.floor(Math.random() * GITHUB_ID_RANGE) + 1, name: "Test User", verified: false } })
   await authPage.gotoSignIn()
   await authPage.oauthGitHubButton().click()
   await expect(page).toHaveURL(/\/app\/?$/u)

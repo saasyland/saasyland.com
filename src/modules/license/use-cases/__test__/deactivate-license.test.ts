@@ -20,7 +20,7 @@ const USER_ID = "01900000-0000-7000-8000-00000000000a"
 
 const seedLicenseKey = async () => {
   const order = createPolarOrder({ externalCustomerId: USER_ID, productId: POLAR_PRODUCT_IDS[LICENSE_TIER.CORE] })
-  const grant = grantPolarLicenseKey(order)
+  const grant = grantPolarLicenseKey({ order })
   const { id, key } = polarLicenseKeyOf(grant)
   await db.insert(license).values({
     id: "owned",
@@ -31,7 +31,7 @@ const seedLicenseKey = async () => {
     userId: USER_ID,
   })
 
-  return { activation: activatePolarLicenseKey(grant, "Laptop"), grant }
+  return { activation: activatePolarLicenseKey({ grant, label: "Laptop" }), grant }
 }
 
 beforeEach(async () => {
@@ -46,7 +46,9 @@ describe("deactivate-license", () => {
   it("frees the slot using the caller's own key", async () => {
     const { activation, grant } = await seedLicenseKey()
 
-    await expect(executeMutation(deactivateLicenseMutation, { activationId: activation.id })).resolves.toMatchObject({ deactivated: true })
+    await expect(
+      executeMutation({ options: deactivateLicenseMutation, variables: { activationId: activation.id } }),
+    ).resolves.toMatchObject({ deactivated: true })
 
     expect(polarLicenseKeyOf(grant).activations).toStrictEqual([])
   })
@@ -54,7 +56,9 @@ describe("deactivate-license", () => {
   it("answers NOT_FOUND when Polar holds no such activation for the caller's key", async () => {
     const { grant } = await seedLicenseKey()
 
-    await expect(executeMutation(deactivateLicenseMutation, { activationId: crypto.randomUUID() })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: crypto.randomUUID() } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
     expect(polarLicenseKeyOf(grant).activations).toHaveLength(1)
   })
 
@@ -63,7 +67,9 @@ describe("deactivate-license", () => {
     vi.stubGlobal("fetch", () => Promise.resolve(new Response("upstream failed", { status: HTTP_STATUS.INTERNAL_SERVER_ERROR })))
     const consoleError = vi.spyOn(console, "error").mockImplementation(() => {})
 
-    await expect(executeMutation(deactivateLicenseMutation, { activationId: activation.id })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: activation.id } })).rejects.toThrow(
+      ERROR_CODES.INTERNAL_ERROR,
+    )
     expect(consoleError).toHaveBeenCalledOnce()
     expect(polarLicenseKeyOf(grant).activations).toStrictEqual([activation])
   })
@@ -73,12 +79,16 @@ describe("deactivate-license", () => {
     await db.update(license).set({ key: null })
     const polarRequests = vi.spyOn(globalThis, "fetch")
 
-    await expect(executeMutation(deactivateLicenseMutation, { activationId: activation.id })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: activation.id } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
     expect(polarRequests).not.toHaveBeenCalled()
   })
 
   it("refuses a caller who owns no license", async () => {
-    await expect(executeMutation(deactivateLicenseMutation, { activationId: crypto.randomUUID() })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: crypto.randomUUID() } })).rejects.toThrow(
+      ERROR_CODES.NOT_FOUND,
+    )
   })
 
   it("refuses a caller with no session", async () => {
@@ -86,7 +96,9 @@ describe("deactivate-license", () => {
     vi.mocked(auth.api.getSession).mockResolvedValue(null)
     const polarRequests = vi.spyOn(globalThis, "fetch")
 
-    await expect(executeMutation(deactivateLicenseMutation, { activationId: activation.id })).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
+    await expect(executeMutation({ options: deactivateLicenseMutation, variables: { activationId: activation.id } })).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
+    )
     expect(polarRequests).not.toHaveBeenCalled()
   })
 })

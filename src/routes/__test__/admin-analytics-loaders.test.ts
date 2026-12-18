@@ -16,23 +16,23 @@ afterEach(() => vi.restoreAllMocks())
 
 describe("admin analytics route loaders", () => {
   it("loads localized metadata for an authorized administrator at /admin/analytics", async () => {
-    expectLocalizedAdminPage(await loadAsAdmin("/admin/analytics"))
+    expectLocalizedAdminPage(await loadAsAdmin({ path: "/admin/analytics" }))
   })
 
   it("starts the queries of every section for the period in the address", async () => {
     const traffic = trafficQuery({ range: TIME_RANGE.LAST_7_DAYS })
     vi.spyOn(buyerRetentionQuery, "queryFn").mockResolvedValue({ rows: [] })
-    const router = await loadAsAdmin("/admin/analytics?range=7d")
+    const router = await loadAsAdmin({ path: "/admin/analytics?range=7d" })
 
     await vi.waitFor(() => {
-      expectPrefetched(router, buyerRetentionQuery, { rows: [] })
+      expectPrefetched({ data: { rows: [] }, query: buyerRetentionQuery, router })
     })
     expect(router.options.context.queryClient.getQueryState(traffic.queryKey)).toBeDefined()
   })
 
   it("stops an editor at /admin/analytics before the page or its data loads", async () => {
     vi.spyOn(buyerRetentionQuery, "queryFn")
-    const router = await loadAsAdmin(ROUTES.ADMIN.ANALYTICS, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
+    const router = await loadAsAdmin({ path: ROUTES.ADMIN.ANALYTICS, session: createAuthSessionFixture({ role: ROLE_CODES.EDITOR }) })
 
     expect(router.state.matches).toStrictEqual([])
     expect(buyerRetentionQuery.queryFn).not.toHaveBeenCalled()

@@ -2,7 +2,7 @@ import { CONTENT_SECURITY_POLICY, NONCE_LENGTH } from "~/src/modules/_core/const
 
 import { randomHex } from "~/src/lib/hex"
 
-export const documentPolicy = (nonce: string, frameSources: readonly string[]): string =>
+export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
   [
     `script-src 'nonce-${nonce}' ${CONTENT_SECURITY_POLICY.SCRIPT_FALLBACKS}`,
     `frame-src ${frameSources.join(" ")}`,

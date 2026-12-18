@@ -25,15 +25,21 @@ export interface CommentSpan {
 
 export const commentMessageId = (text: string): keyof typeof COMMENT_MESSAGES => (DIRECTIVE.test(text) ? "directive" : "comment")
 
-const standsAlone = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
+const standsAlone = ({ comment, comments }: { readonly comment: CommentSpan; readonly comments: readonly CommentSpan[] }): boolean =>
   comments.every((other) => other === comment || other.endLine < comment.line - 1 || other.line > comment.endLine + 1)
 
-export const isLinkComment = (comment: CommentSpan, comments: readonly CommentSpan[]): boolean =>
+export const isLinkComment = ({
+  comment,
+  comments,
+}: {
+  readonly comment: CommentSpan
+  readonly comments: readonly CommentSpan[]
+}): boolean =>
   comment.line === comment.endLine &&
   commentMessageId(comment.text) === "comment" &&
   !TASK_MARKER.test(comment.text) &&
   LINK_COMMENT.test(comment.text.trim()) &&
-  standsAlone(comment, comments)
+  standsAlone({ comment, comments })
 
 export const noComments = defineRule({
   create: (context) => ({
@@ -44,7 +50,7 @@ export const noComments = defineRule({
         .map(({ loc, value }) => ({ endLine: loc.end.line, line: loc.start.line, loc, text: value }))
 
       for (const comment of comments) {
-        if (!isLinkComment(comment, comments)) {
+        if (!isLinkComment({ comment, comments })) {
           context.report({ loc: comment.loc, messageId: commentMessageId(comment.text) })
         }
       }
@@ -359,9 +365,159 @@ export const statementSpacing = defineRule({
   },
 })
 
+const POSITIONAL_PARAMETERS = 1
+
+const SETS_SIGNATURE = new Set([
+  "AssignmentExpression",
+  "CallExpression",
+  "ExportDefaultDeclaration",
+  "JSXExpressionContainer",
+  "NewExpression",
+  "TSAsExpression",
+  "TSSatisfiesExpression",
+])
+
+const PASSES_CONTEXT = new Set(["ArrayExpression", "ObjectExpression", "Property", "SpreadElement"])
+
+const FUNCTION_NODES = new Set(["ArrowFunctionExpression", "FunctionDeclaration", "FunctionExpression"])
+
+type FunctionNode = ESTree.ArrowFunctionExpression | ESTree.Function
+
+const isFunctionValue = (node: ESTree.Node): node is FunctionNode => FUNCTION_VALUES.has(node.type)
+
+const takesPositionalArguments = (fn: FunctionNode): boolean =>
+  fn.params.filter((param) => param.type !== "Identifier" || param.name !== "this").length > POSITIONAL_PARAMETERS
+
+const isTypeGuard = (fn: FunctionNode): boolean => fn.returnType?.typeAnnotation.type === "TSTypePredicate"
+
+type ContextNode = ESTree.ArrayExpression | ESTree.ObjectExpression | ESTree.ObjectPropertyKind
+
+const passesContext = (node: ESTree.Node): node is ContextNode => PASSES_CONTEXT.has(node.type)
+
+const isFunctionNode = (node: ESTree.Node): node is FunctionNode => FUNCTION_NODES.has(node.type)
+
+const enclosingFunction = (node: ESTree.Node): FunctionNode | null => {
+  const { parent } = node
+  if (parent === null || isFunctionNode(parent)) {
+    return parent
+  }
+
+  return enclosingFunction(parent)
+}
+
+const returnsContextually = (fn: FunctionNode | null): boolean => fn !== null && (Boolean(fn.returnType) || isContextual(fn))
+
+const isContextual = ({ parent }: ContextNode | FunctionNode): boolean => {
+  if (SETS_SIGNATURE.has(parent.type)) {
+    return true
+  }
+
+  if (parent.type === "VariableDeclarator") {
+    return parent.id.type === "Identifier" && Boolean(parent.id.typeAnnotation)
+  }
+
+  if (parent.type === "PropertyDefinition") {
+    return Boolean(parent.typeAnnotation)
+  }
+
+  if (parent.type === "ReturnStatement") {
+    return returnsContextually(enclosingFunction(parent))
+  }
+
+  if (parent.type === "ArrowFunctionExpression") {
+    return returnsContextually(parent)
+  }
+
+  return passesContext(parent) && isContextual(parent)
+}
+
+const isPlainClass = ({ implements: interfaces = [], superClass }: ESTree.Class): boolean => superClass === null && interfaces.length === 0
+
+const keepsSignature = (identifier: ESTree.Node): boolean => {
+  const { parent } = identifier
+
+  return (
+    (parent?.type === "CallExpression" && parent.callee === identifier) ||
+    parent?.type === "ExportSpecifier" ||
+    parent?.type === "TSTypeQuery"
+  )
+}
+
+export const namedArguments = defineRule({
+  create: (context) => {
+    const { sourceCode } = context
+
+    const isPassedAround = ({ declaration, name }: { readonly declaration: ESTree.Node; readonly name: ESTree.Node }): boolean =>
+      sourceCode
+        .getDeclaredVariables(declaration)
+        .filter(({ identifiers }) => identifiers.some((identifier) => identifier === name))
+        .some(({ references }) => references.some(({ identifier }) => identifier !== name && !keepsSignature(identifier)))
+
+    const check = ({ fn, name }: { readonly fn: FunctionNode; readonly name: ESTree.Node }): void => {
+      if (takesPositionalArguments(fn) && !isTypeGuard(fn)) {
+        context.report({ messageId: "named", node: name })
+      }
+    }
+
+    return {
+      FunctionDeclaration: (node) => {
+        if (node.id && node.body && !isPassedAround({ declaration: node, name: node.id })) {
+          check({ fn: node, name: node.id })
+        }
+      },
+
+      MethodDefinition: (node) => {
+        const owner = node.parent.parent
+
+        const isOwnMethod = (owner?.type === "ClassDeclaration" || owner?.type === "ClassExpression") && isPlainClass(owner)
+        if (node.kind === "method" && node.override !== true && isOwnMethod) {
+          check({ fn: node.value, name: node.key })
+        }
+      },
+
+      ObjectExpression: (node) => {
+        if (isContextual(node)) {
+          return
+        }
+
+        for (const property of node.properties) {
+          if (property.type === "Property" && isFunctionValue(property.value)) {
+            check({ fn: property.value, name: property.key })
+          }
+        }
+      },
+
+      VariableDeclarator: (node) => {
+        const { id, init } = node
+        if (
+          id.type === "Identifier" &&
+          !id.typeAnnotation &&
+          init !== null &&
+          isFunctionValue(init) &&
+          !isPassedAround({ declaration: node, name: id })
+        ) {
+          check({ fn: init, name: id })
+        }
+      },
+    }
+  },
+
+  meta: {
+    docs: {
+      description: "A function with two or more parameters takes one object, so every call names its arguments.",
+    },
+    messages: {
+      named:
+        "Take one object and destructure it, so every call names its arguments: serveImmutableFile({ env, request }). A callback, a function passed by reference, a typed declaration and an override keep the signature their caller sets, and a type guard keeps the parameter it narrows.",
+    },
+    type: "suggestion",
+  },
+})
+
 export default definePlugin({
   meta: { name: "code-style" },
   rules: {
+    "named-arguments": namedArguments,
     "no-comments": noComments,
     "no-multiline-ternary": noMultilineTernary,
     "no-undefined-branch": noUndefinedBranch,

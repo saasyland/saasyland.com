@@ -41,14 +41,15 @@ vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
   getRequest: () => current.request,
 }))
 
-const requestWith = (headers: Headers, init: RequestInit = {}): Request => browserRequest(ROUTES.APP.INDEX, { headers, ...init })
+const requestWith = ({ headers, init = {} }: { readonly headers: Headers; readonly init?: RequestInit }): Request =>
+  browserRequest({ init: { headers, ...init }, pathname: ROUTES.APP.INDEX })
 
 const asRead = (headers: Headers): void => {
-  current.request = requestWith(headers)
+  current.request = requestWith({ headers })
 }
 
 const asWrite = (headers: Headers): void => {
-  current.request = requestWith(headers, { method: "POST" })
+  current.request = requestWith({ headers, init: { method: "POST" } })
 }
 
 const authPath = (path: string): string => `${ROUTES.API.AUTH.BASE}${path}`
@@ -57,21 +58,21 @@ const signUpWithCookieCache = async () => {
   const account = await signUp()
   const { headers } = await auth.api.verifyEmail({
     headers: browserHeaders(),
-    query: { token: emailToken(account.email, ROUTES.AUTH.VERIFY_EMAIL) },
+    query: { token: emailToken({ path: ROUTES.AUTH.VERIFY_EMAIL, recipient: account.email }) },
     returnHeaders: true,
   })
   await flushWaitUntil()
   const { id } = await findUser(account.email)
 
-  return { headers: browserHeaders({ cookie: sessionCookie(headers, { cookieCache: true }) }), userId: id }
+  return { headers: browserHeaders({ cookie: sessionCookie({ cookieCache: true, response: headers }) }), userId: id }
 }
 
 const signInAsCachedAdmin = async () => {
   const { headers, userId } = await signUpAndVerify()
-  await promoteToAdmin(userId)
+  await promoteToAdmin({ userId })
   const { headers: cached } = await auth.api.getSession({ headers, returnHeaders: true })
 
-  return { cookie: [headers.get("cookie"), sessionCookie(cached, { cookieCache: true })].join("; "), userId }
+  return { cookie: [headers.get("cookie"), sessionCookie({ cookieCache: true, response: cached })].join("; "), userId }
 }
 
 afterEach(() => {
@@ -85,7 +86,7 @@ describe("session cookie cache", () => {
     const context = await auth.$context
     const findSession = vi.spyOn(context.internalAdapter, "findSession")
 
-    await expect(getRequestSession(requestWith(headers))).resolves.toMatchObject({ user: { id: userId } })
+    await expect(getRequestSession(requestWith({ headers }))).resolves.toMatchObject({ user: { id: userId } })
     expect(findSession).not.toHaveBeenCalled()
   })
 
@@ -93,8 +94,8 @@ describe("session cookie cache", () => {
     const { headers, userId } = await signUpWithCookieCache()
     await db.delete(session)
 
-    await expect(getRequestSession(requestWith(headers))).resolves.toMatchObject({ user: { id: userId } })
-    const expired = requestWith(withoutCookieCache(headers))
+    await expect(getRequestSession(requestWith({ headers }))).resolves.toMatchObject({ user: { id: userId } })
+    const expired = requestWith({ headers: withoutCookieCache(headers) })
     await expect(getRequestSession(expired)).resolves.toBeNull()
   })
 
@@ -103,7 +104,7 @@ describe("session cookie cache", () => {
     await db.delete(session)
     vi.useFakeTimers({ now: Date.now() + (SESSION_COOKIE_CACHE_SECONDS + 1) * MILLISECONDS_PER_SECOND, toFake: ["Date"] })
 
-    await expect(getRequestSession(requestWith(headers))).resolves.toBeNull()
+    await expect(getRequestSession(requestWith({ headers }))).resolves.toBeNull()
   })
 })
 
@@ -137,9 +138,13 @@ describe("session cookie cache for writes", () => {
     const cookie = headers.get("cookie") ?? ""
     await db.delete(session)
 
-    const read = await auth.handler(browserRequest(authPath(ROUTES.API.AUTH.GET_SESSION), { headers: browserHeaders({ cookie }) }))
+    const read = await auth.handler(
+      browserRequest({ init: { headers: browserHeaders({ cookie }) }, pathname: authPath(ROUTES.API.AUTH.GET_SESSION) }),
+    )
     await expect(read.json()).resolves.toMatchObject({ session: { userId } })
-    const write = await auth.handler(postJson(authPath(ROUTES.API.AUTH.UPDATE_USER), { name: "Revoked Writer" }, { cookie }))
+    const write = await auth.handler(
+      postJson({ body: { name: "Revoked Writer" }, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.UPDATE_USER) }),
+    )
     expect(write.status).toBe(HTTP_STATUS.UNAUTHORIZED)
   })
 
@@ -148,7 +153,7 @@ describe("session cookie cache for writes", () => {
     const cookie = headers.get("cookie") ?? ""
     await db.delete(session)
 
-    const write = await auth.handler(postJson(authPath(ROUTES.API.AUTH.POLAR.CUSTOMER_PORTAL), {}, { cookie }))
+    const write = await auth.handler(postJson({ body: {}, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.POLAR.CUSTOMER_PORTAL) }))
     expect(write.status).toBe(HTTP_STATUS.UNAUTHORIZED)
   })
 
@@ -158,7 +163,9 @@ describe("session cookie cache for writes", () => {
     const target = await findUser(email)
     await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
 
-    const write = await auth.handler(postJson(authPath(ROUTES.API.AUTH.ADMIN_BAN_USER), { userId: target.id }, { cookie }))
+    const write = await auth.handler(
+      postJson({ body: { userId: target.id }, browser: { cookie }, pathname: authPath(ROUTES.API.AUTH.ADMIN_BAN_USER) }),
+    )
     expect(write.status).toBe(HTTP_STATUS.FORBIDDEN)
     await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
   })

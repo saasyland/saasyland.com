@@ -20,7 +20,7 @@ import { RATE_LIMIT_WINDOW_SECONDS } from "~/src/modules/rate-limit/rate-limit.c
 const UPLOAD_RATE_LIMIT = { max: BUSINESS_LOGO_UPLOADS_PER_MINUTE, window: RATE_LIMIT_WINDOW_SECONDS } as const
 
 export const uploadBusinessLogo = createServerFn({ method: "POST" })
-  .middleware([withRateLimit("upload-business-logo", UPLOAD_RATE_LIMIT), authorized({ settings: ["manage"] })])
+  .middleware([withRateLimit({ ...UPLOAD_RATE_LIMIT, kind: "upload-business-logo" }), authorized({ settings: ["manage"] })])
   .validator((input: BusinessProfile["uploadBusinessLogo"]) => businessProfileZodSchemas.uploadBusinessLogo.parse(input))
   .handler(async ({ data: { extension, image } }) => {
     const [profile] = await db

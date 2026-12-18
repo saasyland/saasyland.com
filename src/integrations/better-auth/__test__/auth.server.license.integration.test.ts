@@ -72,7 +72,10 @@ describe("licence records of a deleted account", () => {
 
     await auth.api.deleteUser({ body: { callbackURL: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, password: account.password }, headers })
     await flushWaitUntil()
-    await auth.api.deleteUser({ body: { token: emailToken(account.email, ROUTES.APP.SETTINGS.DELETE_ACCOUNT) }, headers })
+    await auth.api.deleteUser({
+      body: { token: emailToken({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT, recipient: account.email }) },
+      headers,
+    })
 
     expect(await db.select().from(user).where(eq(user.id, userId))).toStrictEqual([])
     expect(await keptLicense(licenseId)).toMatchObject({
@@ -91,7 +94,7 @@ describe("licence records of a deleted account", () => {
   it("keeps a refunded licence refunded, with no account, when an admin deletes the account", async () => {
     const { licenseId, userId } = await licensedAccount(LICENSE_STATUS.REFUNDED)
     const admin = await signUpAndVerify()
-    await promoteToAdmin(admin.userId)
+    await promoteToAdmin({ userId: admin.userId })
 
     await auth.api.removeUser({ body: { userId }, headers: admin.headers })
 

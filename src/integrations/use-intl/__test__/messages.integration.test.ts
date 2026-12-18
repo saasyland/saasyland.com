@@ -8,7 +8,7 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 const isNestedRecord = (value: unknown): value is Record<string, unknown> =>
   value !== null && typeof value === "object" && !Array.isArray(value)
 
-const flattenMessageKeys = (value: unknown, prefix = ""): string[] => {
+const flattenMessageKeys = ({ prefix = "", value }: { readonly prefix?: string; readonly value: unknown }): string[] => {
   if (!isNestedRecord(value)) {
     return prefix.length > 0 ? [prefix] : []
   }
@@ -17,7 +17,7 @@ const flattenMessageKeys = (value: unknown, prefix = ""): string[] => {
     const path = prefix.length > 0 ? `${prefix}.${key}` : key
 
     if (isNestedRecord(nested)) {
-      return flattenMessageKeys(nested, path)
+      return flattenMessageKeys({ prefix: path, value: nested })
     }
 
     return [path]
@@ -41,10 +41,10 @@ describe("load locale messages from dir component", () => {
 
   it("keeps translation keys in sync across locales", () => {
     expect.hasAssertions()
-    const sourceKeys = flattenMessageKeys(getTestMessages(I18N.DEFAULT_LOCALE))
+    const sourceKeys = flattenMessageKeys({ value: getTestMessages(I18N.DEFAULT_LOCALE) })
     const nonDefaultLocales = I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE)
     for (const locale of nonDefaultLocales) {
-      const localeKeys = flattenMessageKeys(getTestMessages(locale))
+      const localeKeys = flattenMessageKeys({ value: getTestMessages(locale) })
       expect(localeKeys.toSorted(codeUnitOrder)).toStrictEqual(sourceKeys.toSorted(codeUnitOrder))
     }
   })

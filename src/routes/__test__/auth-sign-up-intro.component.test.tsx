@@ -32,9 +32,16 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
 
 const signUpWith = (redirect: string): string => `?${new URLSearchParams({ redirect }).toString()}`
 
-const tierRedirect = (path: string, tier: string): string => `${path}?${new URLSearchParams({ tier }).toString()}`
+const tierRedirect = ({ path, tier }: { readonly path: string; readonly tier: string }): string =>
+  `${path}?${new URLSearchParams({ tier }).toString()}`
 
-const renderSignUp = async (search: string, title = pagesAuthSignUpMessages.form.title) => {
+const renderSignUp = async ({
+  search,
+  title = pagesAuthSignUpMessages.form.title,
+}: {
+  readonly search: string
+  readonly title?: string
+}) => {
   Reflect.deleteProperty(RootRoute.options, "shellComponent")
   Object.assign(AuthRoute.options, { getParentRoute: () => RootRoute, id: ROUTES.AUTH.BASE, path: ROUTES.AUTH.BASE })
   Object.assign(SignUpRoute.options, { getParentRoute: () => AuthRoute, id: SIGN_UP_SEGMENT, path: SIGN_UP_SEGMENT })
@@ -73,7 +80,7 @@ beforeEach(() => {
 
 describe("sign-up intro", () => {
   it("sums up the order in place of the description when the redirect carries a tier", async () => {
-    await renderSignUp(signUpWith(tierRedirect(ROUTES.APP.INDEX, LICENSE_TIER.COMPLETE)))
+    await renderSignUp({ search: signUpWith(tierRedirect({ path: ROUTES.APP.INDEX, tier: LICENSE_TIER.COMPLETE })) })
 
     expect(screen.getByRole("heading", { level: 2, name: new RegExp(`^${pricingMessages.tiers.complete.name}`, "u") })).toBeVisible()
     expect(screen.queryByText(pagesAuthSignUpMessages.form.description)).not.toBeInTheDocument()
@@ -82,14 +89,17 @@ describe("sign-up intro", () => {
   it.each([
     { label: "no redirect", search: "" },
     { label: "a redirect without a tier", search: signUpWith(ROUTES.APP.INDEX) },
-    { label: "a redirect with an unknown tier", search: signUpWith(tierRedirect(ROUTES.APP.INDEX, "enterprise")) },
+    { label: "a redirect with an unknown tier", search: signUpWith(tierRedirect({ path: ROUTES.APP.INDEX, tier: "enterprise" })) },
     {
       label: "a redirect to a page that sells no tier",
-      search: signUpWith(tierRedirect(ROUTES.APP.SETTINGS.INDEX, LICENSE_TIER.COMPLETE)),
+      search: signUpWith(tierRedirect({ path: ROUTES.APP.SETTINGS.INDEX, tier: LICENSE_TIER.COMPLETE })),
     },
-    { label: "an external redirect", search: signUpWith(tierRedirect(`https://evil.example${ROUTES.APP.INDEX}`, LICENSE_TIER.COMPLETE)) },
+    {
+      label: "an external redirect",
+      search: signUpWith(tierRedirect({ path: `https://evil.example${ROUTES.APP.INDEX}`, tier: LICENSE_TIER.COMPLETE })),
+    },
   ])("keeps the description with $label", async ({ search }) => {
-    await renderSignUp(search)
+    await renderSignUp({ search })
 
     expect(screen.getByText(pagesAuthSignUpMessages.form.description)).toBeVisible()
     expect(screen.queryByRole("heading", { level: 2 })).not.toBeInTheDocument()
@@ -97,7 +107,10 @@ describe("sign-up intro", () => {
 
   it("sums up the order in the visitor's locale for a locale-prefixed redirect", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000/pl-PL${ROUTES.AUTH.SIGN_UP}`))
-    await renderSignUp(signUpWith(tierRedirect(`/pl-PL${ROUTES.APP.INDEX}`, LICENSE_TIER.AGENCY)), plPagesAuthSignUpMessages.form.title)
+    await renderSignUp({
+      search: signUpWith(tierRedirect({ path: `/pl-PL${ROUTES.APP.INDEX}`, tier: LICENSE_TIER.AGENCY })),
+      title: plPagesAuthSignUpMessages.form.title,
+    })
 
     expect(screen.getByRole("heading", { level: 2, name: new RegExp(`^${plPricingMessages.tiers.agency.name}`, "u") })).toBeVisible()
     expect(screen.queryByText(plPagesAuthSignUpMessages.form.description)).not.toBeInTheDocument()

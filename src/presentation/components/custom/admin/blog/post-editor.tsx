@@ -76,7 +76,10 @@ const postFormSchema = zod.object({
   metaTitle: localizedField,
   revision: zod.boolean(),
   tags: zod.array(zod.enum(BLOG_TAGS)),
-  title: localizedField.refine((title) => isFilled(title, I18N.DEFAULT_LOCALE), { error: "titleRequired", path: [I18N.DEFAULT_LOCALE] }),
+  title: localizedField.refine((title) => isFilled({ locale: I18N.DEFAULT_LOCALE, value: title }), {
+    error: "titleRequired",
+    path: [I18N.DEFAULT_LOCALE],
+  }),
 })
 
 type PostValues = zod.input<typeof postFormSchema>
@@ -99,25 +102,30 @@ const parseFiles = (files: LocalizedText): readonly ParsedFile[] =>
     return [{ body, frontmatter: frontmatterSchema.safeParse(parse(frontmatter)).data ?? {}, locale }]
   })
 
-const localizedValues = (parsed: readonly ParsedFile[], read: (file: ParsedFile) => string | undefined): LocalizedText =>
-  Object.fromEntries(parsed.map((file) => [file.locale, read(file) ?? ""]))
+const localizedValues = ({
+  parsed,
+  read,
+}: {
+  readonly parsed: readonly ParsedFile[]
+  readonly read: (file: ParsedFile) => string | undefined
+}): LocalizedText => Object.fromEntries(parsed.map((file) => [file.locale, read(file) ?? ""]))
 
-const toValues = (files: LocalizedText, today: string): PostValues => {
+const toValues = ({ files, today }: { readonly files: LocalizedText; readonly today: string }): PostValues => {
   const parsed = parseFiles(files)
   const [shared] = parsed
 
   return {
-    body: localizedValues(parsed, ({ body }) => body),
+    body: localizedValues({ parsed, read: ({ body }) => body }),
     date: shared?.frontmatter.date ?? today,
-    description: localizedValues(parsed, ({ frontmatter }) => frontmatter.description),
-    excerpt: localizedValues(parsed, ({ frontmatter }) => frontmatter.excerpt),
+    description: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.description }),
+    excerpt: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.excerpt }),
     image: shared?.frontmatter.image ?? "",
-    imageAlt: localizedValues(parsed, ({ frontmatter }) => frontmatter.imageAlt),
-    metaDescription: localizedValues(parsed, ({ frontmatter }) => frontmatter.metaDescription),
-    metaTitle: localizedValues(parsed, ({ frontmatter }) => frontmatter.metaTitle),
+    imageAlt: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.imageAlt }),
+    metaDescription: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.metaDescription }),
+    metaTitle: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.metaTitle }),
     revision: false,
     tags: shared?.frontmatter.tags ?? [],
-    title: localizedValues(parsed, ({ frontmatter }) => frontmatter.title),
+    title: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.title }),
   }
 }
 
@@ -129,9 +137,15 @@ interface SourceInput {
   readonly values: PostValues
 }
 
-const localeSource = async (locale: SupportedLocale, { baselines, edited, files, today, values }: SourceInput) => {
+const localeSource = async ({
+  locale,
+  sourceInput: { baselines, edited, files, today, values },
+}: {
+  readonly locale: SupportedLocale
+  readonly sourceInput: SourceInput
+}) => {
   const original = files[locale]
-  if (original === undefined && !isFilled(values.title, locale)) {
+  if (original === undefined && !isFilled({ locale, value: values.title })) {
     return []
   }
 
@@ -139,7 +153,7 @@ const localeSource = async (locale: SupportedLocale, { baselines, edited, files,
   const draft = values.body[locale] ?? ""
   const merged = mergeEditedBody({ edited: draft, normalized: baselines[locale] ?? parts.body, original: parts.body })
   const body = edited.has(locale) ? merged : parts.body
-  const frontmatter = writeFrontmatter(parts.frontmatter, {
+  const frontmatter = writeFrontmatter({
     fields: {
       ...Object.fromEntries(LOCALIZED_FIELDS.map((field: LocalizedField) => [field, values[field][locale]])),
       ...(original === undefined && { author: BLOG_AUTHOR.PIOTR_BOROWIECKI }),
@@ -148,6 +162,7 @@ const localeSource = async (locale: SupportedLocale, { baselines, edited, files,
       tags: values.tags,
       ...(values.revision && { updated: today }),
     },
+    frontmatter: parts.frontmatter,
     quoted: LOCALIZED_FIELDS,
   })
   const source = await formatPost(joinPost({ body: original === undefined ? draft : body, frontmatter }))
@@ -156,7 +171,7 @@ const localeSource = async (locale: SupportedLocale, { baselines, edited, files,
 }
 
 const changedSources = async (input: SourceInput): Promise<LocalizedText> => {
-  const entries = await Promise.all(I18N.SUPPORTED_LOCALES.map((locale) => localeSource(locale, input)))
+  const entries = await Promise.all(I18N.SUPPORTED_LOCALES.map((locale) => localeSource({ locale, sourceInput: input })))
 
   return Object.fromEntries(entries.flat())
 }
@@ -235,7 +250,7 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
   })
 
   const form = useForm({
-    defaultValues: toValues(data.files, today),
+    defaultValues: toValues({ files: data.files, today }),
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: async ({ value }) => {
@@ -252,9 +267,13 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
     validators: { onChange: postFormSchema },
   })
 
-  const languages = useFormLocale(form, ({ description, excerpt, metaDescription, metaTitle, title }) => ({
-    texts: { description, excerpt, metaDescription, metaTitle, title },
-  }))
+  const languages = useFormLocale({
+    form,
+
+    localized: ({ description, excerpt, metaDescription, metaTitle, title }) => ({
+      texts: { description, excerpt, metaDescription, metaTitle, title },
+    }),
+  })
 
   return { baselines, edited, form, isSaving: save.isPending, languages, publish }
 }
@@ -444,6 +463,7 @@ export const PostEditor = ({ data, slug, today }: PostEditorProps): JSX.Element 
 
   const { form, isSaving, languages } = editor
   const { head } = data
+  const hasTitle = isFilled({ locale: I18N.DEFAULT_LOCALE, value: languages.texts.title })
 
   return (
     <form
@@ -451,7 +471,7 @@ export const PostEditor = ({ data, slug, today }: PostEditorProps): JSX.Element 
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form, languages.showFirstInvalid)
+        void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
       }}
     >
       <PageHeader
@@ -471,7 +491,7 @@ export const PostEditor = ({ data, slug, today }: PostEditorProps): JSX.Element 
         }
         back={{ label: t("back"), to: ROUTES.ADMIN.BLOG }}
         description={`${ROUTES.BLOG.INDEX}/${slug}`}
-        title={isFilled(languages.texts.title, I18N.DEFAULT_LOCALE) ? languages.texts.title[I18N.DEFAULT_LOCALE] : t("newTitle")}
+        title={hasTitle ? languages.texts.title[I18N.DEFAULT_LOCALE] : t("newTitle")}
       />
       <div className="grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_22rem]">
         <PostContent data={data} editor={editor} />

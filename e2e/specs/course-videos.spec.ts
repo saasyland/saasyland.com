@@ -33,7 +33,7 @@ const isServerFunction = (url: URL): boolean => url.pathname.startsWith(SERVER_F
 const partNumberOf = (request: PlaywrightRequest): number =>
   Number(PART_NUMBER_FIELD.exec(request.postDataBuffer()?.subarray(0, MULTIPART_HEAD_BYTES).toString("latin1") ?? "")?.groups?.["part"] ?? 0)
 
-const signIn = async (page: Page, authPage: AuthPage, account: (typeof TEST_ACCOUNTS)[number]): Promise<void> => {
+const signIn = async ({ account, authPage, page }: { readonly account: (typeof TEST_ACCOUNTS)[number]; readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   await authPage.gotoSignIn()
   await authPage.emailField().fill(account.email)
@@ -45,23 +45,29 @@ const signIn = async (page: Page, authPage: AuthPage, account: (typeof TEST_ACCO
   await expect(page).toHaveURL(account.role === ROLE_CODES.ADMIN ? /\/admin\/?$/u : /\/app\/?$/u)
 }
 
-const choose = async (scope: Locator, label: string, option: string): Promise<void> => {
+const choose = async ({ label, option, scope }: { readonly label: string; readonly option: string; readonly scope: Locator }): Promise<void> => {
   await scope.getByRole("button", { name: new RegExp(label, "u") }).click()
   await scope.page().getByRole("option", { name: option, exact: true }).click()
   await expect(scope.page().getByRole("listbox")).toHaveCount(0)
 }
 
-const createCourse = async (
-  page: Page,
-  appPage: BasePage,
-  { lessonType, slug }: { readonly lessonType: string; readonly slug: string },
-): Promise<void> => {
+const createCourse = async ({
+  appPage,
+  lessonType,
+  page,
+  slug,
+}: {
+  readonly appPage: BasePage
+  readonly lessonType: string
+  readonly page: Page
+  readonly slug: string
+}): Promise<void> => {
   await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await page.getByLabel("Title", { exact: true }).fill("Recorded in the browser")
   await page.getByLabel("Summary", { exact: true }).fill("A course whose lesson gets its video in the lesson editor.")
   await page.getByLabel("URL slug").fill(slug)
-  await choose(page.locator("form"), "Status", "Published")
+  await choose({ scope: page.locator("form"), label: "Status", option: "Published" })
   await page.getByRole("button", { name: "Create course" }).click()
   await expect(page).toHaveURL(/\/admin\/courses\/[\da-f-]{36}$/u)
 
@@ -76,16 +82,16 @@ const createCourse = async (
   await lessonDialog.getByLabel("Lesson title").fill("A first look")
   await lessonDialog.getByLabel("Summary", { exact: true }).fill("What you are about to build.")
   await lessonDialog.getByLabel("URL slug").fill("first-look")
-  await choose(lessonDialog, "Who can watch", "Everyone (free preview)")
-  await choose(lessonDialog, "Status", "Published")
-  await choose(lessonDialog, "Lesson type", lessonType)
+  await choose({ scope: lessonDialog, label: "Who can watch", option: "Everyone (free preview)" })
+  await choose({ scope: lessonDialog, label: "Status", option: "Published" })
+  await choose({ scope: lessonDialog, label: "Lesson type", option: lessonType })
   await lessonDialog.getByRole("button", { name: "Save lesson" }).click()
   await expect(lessonDialog).toBeHidden()
 }
 
 const DRAG_COPY = 1
 
-const dropRecording = async (zone: Locator, browserName: string): Promise<void> => {
+const dropRecording = async ({ browserName, zone }: { readonly browserName: string; readonly zone: Locator }): Promise<void> => {
   const recording = test.info().outputPath(RECORDING.name)
   await writeFile(recording, RECORDING.text)
   if (browserName !== "chromium") {
@@ -117,15 +123,15 @@ test.describe("lesson videos", () => {
   }) => {
     test.setTimeout(test.info().timeout + ENCODER_WAIT_MS)
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
-    await signIn(page, authPage, admin)
+    await signIn({ page, authPage, account: admin })
     try {
-      await createCourse(page, appPage, { lessonType: "Video lesson", slug })
+      await createCourse({ appPage, lessonType: "Video lesson", page, slug })
       await expect(page.getByText("No video yet")).toBeVisible()
 
-      await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
+      await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
       await appPage.waitForAppReady()
       const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Video" }) })
-      await dropRecording(card.locator("[data-slot=video-drop-zone]"), browserName)
+      await dropRecording({ zone: card.locator("[data-slot=video-drop-zone]"), browserName })
       await expect(card.getByText("Waiting for the encoder")).toBeVisible()
       await expect(card.getByText("bun run video:encode:test")).toBeVisible()
       await expect(card.getByRole("switch", { name: "This lesson has no video" })).toBeDisabled()
@@ -161,16 +167,16 @@ test.describe("lesson videos", () => {
       await expect(visitor.getByText("The recording for this lesson is on its way.")).toBeVisible()
       await visitor.close()
     } finally {
-      await deleteLeftoverCourse(page, appPage, { slug })
+      await deleteLeftoverCourse({ page, appPage, pick: { slug } })
     }
   })
 
   test("an administrator puts a video from the library on a lesson and visitors watch it", async ({ appPage, authPage, browser, page }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
-    await signIn(page, authPage, admin)
+    await signIn({ page, authPage, account: admin })
     try {
-      await createCourse(page, appPage, { lessonType: "Video lesson", slug })
-      await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
+      await createCourse({ appPage, lessonType: "Video lesson", page, slug })
+      await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
       await appPage.waitForAppReady()
 
       await page.getByRole("button", { name: "Use an existing video" }).click()
@@ -186,15 +192,15 @@ test.describe("lesson videos", () => {
       expect((await playlist).status()).toBe(HTTP_STATUS.OK)
       await visitor.close()
     } finally {
-      await deleteLeftoverCourse(page, appPage, { slug })
+      await deleteLeftoverCourse({ page, appPage, pick: { slug } })
     }
   })
 
   test("an administrator makes a text lesson that visitors read without a player or a recording notice", async ({ appPage, authPage, browser, page }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
-    await signIn(page, authPage, admin)
+    await signIn({ page, authPage, account: admin })
     try {
-      await createCourse(page, appPage, { lessonType: "Text lesson, no video", slug })
+      await createCourse({ appPage, lessonType: "Text lesson, no video", page, slug })
       await expect(page.getByText("Text lesson", { exact: true })).toBeVisible()
 
       const visitor = await browser.newPage()
@@ -208,7 +214,7 @@ test.describe("lesson videos", () => {
       await expect(visitor.getByText("Recording now")).toHaveCount(0)
       await visitor.close()
     } finally {
-      await deleteLeftoverCourse(page, appPage, { slug })
+      await deleteLeftoverCourse({ page, appPage, pick: { slug } })
     }
   })
 
@@ -221,10 +227,10 @@ test.describe("lesson videos", () => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
     const recording = test.info().outputPath("long-take.mp4")
     await writeFile(recording, Buffer.alloc(VIDEO_UPLOAD_PART_BYTES * PARTS_IN_RECORDING - 1))
-    await signIn(page, authPage, admin)
+    await signIn({ page, authPage, account: admin })
     try {
-      await createCourse(page, appPage, { lessonType: "Video lesson", slug })
-      await chooseRowAction(page.getByRole("row", { name: "A first look" }), "Actions for A first look", "Edit")
+      await createCourse({ appPage, lessonType: "Video lesson", page, slug })
+      await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
       await appPage.waitForAppReady()
 
       const sent: number[] = []
@@ -264,12 +270,12 @@ test.describe("lesson videos", () => {
       await expect(card.getByText("Waiting for the encoder")).toBeVisible({ timeout: ENCODER_WAIT_MS })
       expect(sent.toSorted()).toStrictEqual(Array.from({ length: PARTS_IN_RECORDING - FIRST_PART }, (_, index) => index + FIRST_PART + 1))
     } finally {
-      await deleteLeftoverCourse(page, appPage, { slug })
+      await deleteLeftoverCourse({ page, appPage, pick: { slug } })
     }
   })
 
   test("a customer cannot open the course admin or stream a video without a signed path", async ({ authPage, page }) => {
-    await signIn(page, authPage, customer)
+    await signIn({ page, authPage, account: customer })
     await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/?$/u)
 

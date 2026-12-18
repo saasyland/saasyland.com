@@ -63,20 +63,28 @@ const renderPanel = (role: string = ROLE_CODES.ADMIN) => {
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(unlicensedOrdersQuery.queryKey, { rows: [ORDER] })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdmin(<UnlicensedOrders />, { queryClient })
+  renderAdmin({ queryClient, ui: <UnlicensedOrders /> })
 
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
 
 const openAssign = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
-  await user.click(await screen.findByRole("button", { name: formattedText(copy.menu, { order: ORDER.id }) }))
+  await user.click(await screen.findByRole("button", { name: formattedText({ message: copy.menu, values: { order: ORDER.id } }) }))
   await user.click(await screen.findByRole("menuitem", { name: copy.open }))
 
   return screen.findByRole("dialog", { name: copy.title })
 }
 
-const chooseAccount = async (user: ReturnType<typeof userEvent.setup>, dialog: HTMLElement, name: string): Promise<void> => {
-  await fill(user, within(dialog).getByRole("combobox", { name: copy.account }), name.slice(0, 3))
+const chooseAccount = async ({
+  dialog,
+  name,
+  user,
+}: {
+  readonly dialog: HTMLElement
+  readonly name: string
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<void> => {
+  await fill({ field: within(dialog).getByRole("combobox", { name: copy.account }), text: name.slice(0, 3), user })
   await user.click(await screen.findByRole("option", { name: new RegExp(name, "u") }))
 }
 
@@ -95,13 +103,13 @@ describe("assigning a paid order without a licence", () => {
     const { invalidateQueries, user } = renderPanel()
 
     const dialog = await openAssign(user)
-    expect(within(dialog).getByText(formattedText(copy.description, { order: ORDER.id }))).toBeVisible()
-    await chooseAccount(user, dialog, "Ada Lovelace")
+    expect(within(dialog).getByText(formattedText({ message: copy.description, values: { order: ORDER.id } }))).toBeVisible()
+    await chooseAccount({ dialog, name: "Ada Lovelace", user })
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledExactlyOnceWith(
-        formattedText(copy.success, { email: "ada@example.test", name: "Ada Lovelace" }),
+        formattedText({ message: copy.success, values: { email: "ada@example.test", name: "Ada Lovelace" } }),
       )
     })
     expect(assignMock).toHaveBeenCalledExactlyOnceWith({ orderId: ORDER.id, userId: "user-ada" }, expect.anything())
@@ -115,10 +123,10 @@ describe("assigning a paid order without a licence", () => {
     const { user } = renderPanel()
 
     const dialog = await openAssign(user)
-    await fill(user, within(dialog).getByRole("combobox", { name: copy.account }), "Grace")
+    await fill({ field: within(dialog).getByRole("combobox", { name: copy.account }), text: "Grace", user })
     expect(await screen.findByRole("option", { name: /Grace Hopper/u })).toHaveTextContent("grace@example.test")
     await user.clear(within(dialog).getByRole("combobox", { name: copy.account }))
-    await fill(user, within(dialog).getByRole("combobox", { name: copy.account }), "Nobody")
+    await fill({ field: within(dialog).getByRole("combobox", { name: copy.account }), text: "Nobody", user })
 
     expect(await screen.findByText(copy.empty)).toBeVisible()
   })
@@ -137,7 +145,7 @@ describe("assigning a paid order without a licence", () => {
     const { user } = renderPanel()
 
     const dialog = await openAssign(user)
-    await chooseAccount(user, dialog, "Ada Lovelace")
+    await chooseAccount({ dialog, name: "Ada Lovelace", user })
     await user.clear(within(dialog).getByRole("combobox", { name: copy.account }))
     await user.tab()
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
@@ -153,7 +161,7 @@ describe("assigning a paid order without a licence", () => {
       const { invalidateQueries, user } = renderPanel()
 
       const dialog = await openAssign(user)
-      await chooseAccount(user, dialog, "Grace Hopper")
+      await chooseAccount({ dialog, name: "Grace Hopper", user })
       await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
       await waitFor(() => {
@@ -169,7 +177,7 @@ describe("assigning a paid order without a licence", () => {
     const { user } = renderPanel()
 
     const dialog = await openAssign(user)
-    await chooseAccount(user, dialog, "Ada Lovelace")
+    await chooseAccount({ dialog, name: "Ada Lovelace", user })
     await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
 
     await waitFor(() => {
@@ -181,6 +189,6 @@ describe("assigning a paid order without a licence", () => {
     renderPanel(ROLE_CODES.EDITOR)
 
     expect(await screen.findByRole("link", { name: `Open order ${ORDER.id} in Polar` })).toBeVisible()
-    expect(screen.queryByRole("button", { name: formattedText(copy.menu, { order: ORDER.id }) })).toBeNull()
+    expect(screen.queryByRole("button", { name: formattedText({ message: copy.menu, values: { order: ORDER.id } }) })).toBeNull()
   })
 })

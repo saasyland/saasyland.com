@@ -96,8 +96,8 @@ const PAGE_SOURCES: readonly PageSources[] = [
   { pathname: ROUTES.WITHDRAWAL, sources: [`messages/${LOCALE}/pages.withdrawal.json`, "src/data/refunds.ts"] },
 ]
 
-const git = (cwd: string, args: readonly string[]): string =>
-  execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), args, {
+const git = ({ args, cwd }: { readonly args: readonly string[]; readonly cwd: string }): string =>
+  execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), args, {
     cwd,
     encoding: "utf8",
     env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
@@ -105,11 +105,11 @@ const git = (cwd: string, args: readonly string[]): string =>
   }).trim()
 
 const assertHistory = (cwd: string): void => {
-  if (git(cwd, ["rev-parse", "--is-shallow-repository"]) === SHALLOW_REPOSITORY) {
+  if (git({ args: ["rev-parse", "--is-shallow-repository"], cwd }) === SHALLOW_REPOSITORY) {
     throw new Error(`${HISTORY_RULE}, and ${cwd} is a shallow clone: run git fetch --unshallow`)
   }
 
-  if (PARTIAL_CLONE_FILTER.test(git(cwd, ["config", "--list"]))) {
+  if (PARTIAL_CLONE_FILTER.test(git({ args: ["config", "--list"], cwd }))) {
     throw new Error(
       `${HISTORY_RULE}, and ${cwd} is a partial clone without the files of its history: clone the whole history without --filter`,
     )
@@ -118,7 +118,7 @@ const assertHistory = (cwd: string): void => {
 
 const readHistory = (cwd: string): ReadonlyMap<string, readonly Commit[]> => {
   const history = new Map<string, Commit[]>()
-  const log = git(cwd, ["-c", "core.quotePath=false", "log", "--no-renames", "--name-only", "--format=%x00%ct%n%H"])
+  const log = git({ args: ["-c", "core.quotePath=false", "log", "--no-renames", "--name-only", "--format=%x00%ct%n%H"], cwd })
 
   for (const entry of log.split(COMMIT_SEPARATOR).slice(1)) {
     const [seconds, revision, ...files] = entry.split(NEWLINE)
@@ -142,7 +142,7 @@ const shownMessages = (source: string): string => {
   }
 }
 
-const shownContent = (file: string, source: string): string => {
+const shownContent = ({ file, source }: { readonly file: string; readonly source: string }): string => {
   if (file.endsWith(MDX_FILE)) {
     return source.replace(FRONTMATTER, (frontmatter) => frontmatter.replaceAll(HEAD_ONLY_FRONTMATTER, ""))
   }
@@ -158,8 +158,14 @@ const committedVersion = ({ commit, file }: Candidate): string => `${commit.revi
 
 const previousVersion = ({ commit, file }: Candidate): string => `${commit.revision}^:${file}`
 
-const readShownVersions = (cwd: string, versions: readonly { file: string; version: string }[]): ReadonlyMap<string, string> => {
-  const output = execFileSync(systemExecutable(SYSTEM_EXECUTABLE.GIT), ["cat-file", "--batch"], {
+const readShownVersions = ({
+  cwd,
+  versions,
+}: {
+  readonly cwd: string
+  readonly versions: readonly { file: string; version: string }[]
+}): ReadonlyMap<string, string> => {
+  const output = execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["cat-file", "--batch"], {
     cwd,
     env: { ...process.env, GIT_NO_LAZY_FETCH: "1" },
     input: versions.map(({ version }) => version).join(NEWLINE),
@@ -175,7 +181,7 @@ const readShownVersions = (cwd: string, versions: readonly { file: string; versi
 
     if (!header.endsWith(MISSING_OBJECT)) {
       const size = Number(header.slice(header.lastIndexOf(" ") + 1))
-      shown.set(version, shownContent(file, output.subarray(offset, offset + size).toString("utf8")))
+      shown.set(version, shownContent({ file, source: output.subarray(offset, offset + size).toString("utf8") }))
       offset += size + NEWLINE.length
     }
   }
@@ -183,51 +189,55 @@ const readShownVersions = (cwd: string, versions: readonly { file: string; versi
   return shown
 }
 
-const toCandidates = (file: string, [commit, ...older]: readonly Commit[]): Candidate[] =>
+const toCandidates = ({ file, options: [commit, ...older] }: { readonly file: string; readonly options: readonly Commit[] }): Candidate[] =>
   commit === undefined ? [] : [{ commit, file, older }]
 
-const dateCandidates = (cwd: string, candidates: readonly Candidate[]): [string, string][] => {
+const dateCandidates = ({ candidates, cwd }: { readonly candidates: readonly Candidate[]; readonly cwd: string }): [string, string][] => {
   if (candidates.length === 0) {
     return []
   }
 
   const compared = candidates.filter(({ older }) => older.length > 0)
-  const shown = readShownVersions(
+  const shown = readShownVersions({
     cwd,
-    compared.flatMap((candidate) => [
+    versions: compared.flatMap((candidate) => [
       { file: candidate.file, version: committedVersion(candidate) },
       { file: candidate.file, version: previousVersion(candidate) },
     ]),
-  )
+  })
   const changesWhatIsShown = (candidate: Candidate): boolean =>
     candidate.older.length === 0 || shown.get(committedVersion(candidate)) !== shown.get(previousVersion(candidate))
 
   return [
     ...candidates.filter((candidate) => changesWhatIsShown(candidate)).map(({ commit, file }): [string, string] => [file, commit.date]),
-    ...dateCandidates(
+    ...dateCandidates({
+      candidates: candidates
+        .filter((candidate) => !changesWhatIsShown(candidate))
+        .flatMap(({ file, older }) => toCandidates({ file, options: older })),
       cwd,
-      candidates.filter((candidate) => !changesWhatIsShown(candidate)).flatMap(({ file, older }) => toCandidates(file, older)),
-    ),
+    }),
   ]
 }
 
-export const readCommitDates = (cwd: string, files: readonly string[]): ReadonlyMap<string, string> => {
+export const readCommitDates = ({
+  cwd,
+  files,
+}: {
+  readonly cwd: string
+  readonly files: readonly string[]
+}): ReadonlyMap<string, string> => {
   assertHistory(cwd)
 
   const history = readHistory(cwd)
 
-  return new Map(
-    dateCandidates(
-      cwd,
-      files.flatMap((file) => toCandidates(file, history.get(file) ?? [])),
-    ),
-  )
+  return new Map(dateCandidates({ candidates: files.flatMap((file) => toCandidates({ file, options: history.get(file) ?? [] })), cwd }))
 }
 
-const covers = (route: string, pathname: string): boolean => pathname === route || pathname.startsWith(`${route}/`)
+const covers = ({ pathname, route }: { readonly pathname: string; readonly route: string }): boolean =>
+  pathname === route || pathname.startsWith(`${route}/`)
 
 export const sourcesOf = ({ cwd, locale, pathname }: { cwd: string; locale: SupportedLocale; pathname: string }): string[] =>
-  PAGE_SOURCES.filter((page) => covers(page.pathname, pathname))
+  PAGE_SOURCES.filter((page) => covers({ pathname, route: page.pathname }))
     .flatMap(({ pathname: route, sources }) =>
       sources.flatMap((source) => globSync(source.replaceAll(LOCALE, locale).replace(PATH, pathname.slice(route.length)), { cwd })),
     )
@@ -263,7 +273,7 @@ export interface PageLocation {
 
 export const pageDates = ({ cwd, pages }: { cwd: string; pages: readonly PageLocation[] }): ((page: PageLocation) => string) => {
   const sourcesOfPage = ({ locale, pathname }: PageLocation): string[] => sourcesOf({ cwd, locale, pathname })
-  const dates = readCommitDates(cwd, [...new Set(pages.flatMap((page) => sourcesOfPage(page)))])
+  const dates = readCommitDates({ cwd, files: [...new Set(pages.flatMap((page) => sourcesOfPage(page)))] })
 
   return (page) => sourceDate({ dates, page: page.label, sources: sourcesOfPage(page) })
 }

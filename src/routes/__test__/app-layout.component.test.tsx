@@ -109,7 +109,7 @@ vi.mock(import("~/src/modules/account/use-cases/sign-out-user"), () => ({
   signOutUserMutation: { mutationFn: signOutMock, mutationKey: ACCOUNT_MUTATION_KEYS.SIGN_OUT },
 }))
 
-const renderApp = async (path: string, locale: SupportedLocale = "en-US") => {
+const renderApp = async ({ locale = "en-US", path }: { readonly locale?: SupportedLocale; readonly path: string }) => {
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
   const root = createRootRouteWithContext<RouterContext>()({
     component: () => (
@@ -189,14 +189,14 @@ afterEach(() => {
 describe("customer workspace routes", () => {
   it("redirects guests before loading account or overview data", async () => {
     sessionRequest.mockResolvedValue(JSON_NULL)
-    const { router } = await renderApp(ROUTES.APP.INDEX)
+    const { router } = await renderApp({ path: ROUTES.APP.INDEX })
     expect(await screen.findByRole("heading", { name: "Sign in required" })).toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)
     expect(summaryRequest).not.toHaveBeenCalled()
   })
 
   it("loads the overview with active navigation, metadata, and each overview section loaded once", async () => {
-    const { queryClient, router } = await renderApp(ROUTES.APP.INDEX)
+    const { queryClient, router } = await renderApp({ path: ROUTES.APP.INDEX })
     expect(await screen.findByRole("heading", { level: 1, name: pagesAppMessages.metadata.title })).toBeVisible()
     const nav = screen.getByRole("navigation", { name: navigation.label })
     expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.overview })).toHaveAttribute("aria-current", "page")
@@ -221,7 +221,7 @@ describe("customer workspace routes", () => {
   })
 
   it("lists the keyboard shortcuts from the sidebar and keeps the phone navigation beside the page", async () => {
-    await renderApp(ROUTES.APP.INDEX)
+    await renderApp({ path: ROUTES.APP.INDEX })
 
     await userEvent.click(
       within(await screen.findByRole("navigation", { name: navigation.resources })).getByRole("button", {
@@ -234,7 +234,7 @@ describe("customer workspace routes", () => {
   })
 
   it("loads the settings page with its navigation, metadata and the saved time zone, without the overview's data", async () => {
-    const { queryClient, router } = await renderApp(`${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}`)
+    const { queryClient, router } = await renderApp({ path: `${ROUTES.APP.SETTINGS.INDEX}?tab=${SETTINGS_TAB.PREFERENCES}` })
 
     expect(await screen.findByRole("heading", { level: 1, name: pagesAppSettingsMessages.metadata.title })).toBeVisible()
     const nav = screen.getByRole("navigation", { name: navigation.label })
@@ -254,7 +254,7 @@ describe("customer workspace routes", () => {
   })
 
   it("opens Profile at /app/settings, lists no Business section, and ends the Account section with the account's deletion", async () => {
-    const { router, user } = await renderApp(ROUTES.APP.SETTINGS.INDEX)
+    const { router, user } = await renderApp({ path: ROUTES.APP.SETTINGS.INDEX })
 
     expect(await screen.findByRole("heading", { level: 2, name: settingsMessages.sections.profile.title })).toBeVisible()
     expect(screen.queryByRole("tab", { name: settingsMessages.sections.business.title })).toBeNull()
@@ -267,7 +267,7 @@ describe("customer workspace routes", () => {
   })
 
   it("keeps the settings navigation active for nested pages and falls back to the overview header", async () => {
-    await renderApp(`${ROUTES.APP.SETTINGS.INDEX}/details`)
+    await renderApp({ path: `${ROUTES.APP.SETTINGS.INDEX}/details` })
     expect(await screen.findByText("Session details")).toBeVisible()
     const nav = screen.getByRole("navigation", { name: navigation.label })
     expect(within(nav).getByRole("link", { name: navigationAuthMessages.app.settings })).toHaveAttribute("aria-current", "page")
@@ -277,7 +277,7 @@ describe("customer workspace routes", () => {
 
   it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("shows a %s the admin console in the sidebar", async (role) => {
     sessionRequest.mockResolvedValue(createAuthSessionFixture({ role }))
-    await renderApp(ROUTES.APP.INDEX)
+    await renderApp({ path: ROUTES.APP.INDEX })
 
     const nav = await screen.findByRole("navigation", { name: navigation.label })
     expect(within(nav).getByRole("link", { name: pagesAppSidebarMessages.navigation.adminConsole })).toHaveAttribute(
@@ -287,7 +287,7 @@ describe("customer workspace routes", () => {
   })
 
   it("leaves the admin console out of a customer's sidebar", async () => {
-    await renderApp(ROUTES.APP.INDEX)
+    await renderApp({ path: ROUTES.APP.INDEX })
 
     const nav = await screen.findByRole("navigation", { name: navigation.label })
     expect(within(nav).queryByRole("link", { name: pagesAppSidebarMessages.navigation.adminConsole })).not.toBeInTheDocument()
@@ -296,13 +296,13 @@ describe("customer workspace routes", () => {
   it("uses the email as the account name when the profile has no name", async () => {
     const session = createAuthSessionFixture()
     sessionRequest.mockResolvedValue({ ...session, user: { ...session.user, name: "" } })
-    await renderApp(ROUTES.APP.INDEX)
+    await renderApp({ path: ROUTES.APP.INDEX })
     const region = await screen.findByRole("region", { name: account.label })
     expect(within(region).getAllByText(session.user.email)).toHaveLength(2)
   })
 
   it("allows sidebar navigation and documentation links", async () => {
-    const { router, user } = await renderApp(ROUTES.APP.INDEX)
+    const { router, user } = await renderApp({ path: ROUTES.APP.INDEX })
     await screen.findByRole("heading", { name: pagesAppMessages.metadata.title })
     const nav = screen.getByRole("navigation", { name: navigation.label })
     await user.click(within(nav).getByRole("link", { name: navigationAuthMessages.app.settings }))
@@ -313,7 +313,7 @@ describe("customer workspace routes", () => {
   })
 
   it("takes the wordmark to the home page", async () => {
-    const { router, user } = await renderApp(ROUTES.APP.SETTINGS.INDEX)
+    const { router, user } = await renderApp({ path: ROUTES.APP.SETTINGS.INDEX })
     await screen.findByRole("heading", { level: 1, name: pagesAppSettingsMessages.metadata.title })
     const brand = screen.getByRole("link", { name: APP_NAME })
 
@@ -328,7 +328,7 @@ describe("account deletion page", () => {
   const { confirm, missing } = pagesAppDeleteAccountMessages
 
   it("repeats what deletion does and deletes the account only when the button is pressed", async () => {
-    const { router, user } = await renderApp(`${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}?token=deletion-token`)
+    const { router, user } = await renderApp({ path: `${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}?token=deletion-token` })
 
     expect(await screen.findByRole("heading", { level: 2, name: confirm.title })).toBeVisible()
     for (const { key, load } of ACCOUNT_DELETION_NOTICES) {
@@ -350,7 +350,7 @@ describe("account deletion page", () => {
 
   it("keeps the account and says why when the deletion fails", async () => {
     confirmDeletionMock.mockRejectedValue(new Error("Connection failed"))
-    const { router, user } = await renderApp(`${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}?token=deletion-token`)
+    const { router, user } = await renderApp({ path: `${ROUTES.APP.SETTINGS.DELETE_ACCOUNT}?token=deletion-token` })
 
     await user.click(await screen.findByRole("button", { name: confirm.delete }))
 
@@ -361,7 +361,7 @@ describe("account deletion page", () => {
   })
 
   it("leads back to Settings from a link without its token", async () => {
-    await renderApp(ROUTES.APP.SETTINGS.DELETE_ACCOUNT)
+    await renderApp({ path: ROUTES.APP.SETTINGS.DELETE_ACCOUNT })
 
     expect(await screen.findByRole("heading", { level: 2, name: missing.title })).toBeVisible()
     expect(screen.getByRole("link", { name: missing.back })).toHaveAttribute("href", ROUTES.APP.SETTINGS.INDEX)
@@ -372,7 +372,7 @@ describe("account deletion page", () => {
 describe("customer workspace account", () => {
   it("shows the signed-in customer's name and email in the account region", async () => {
     const session = createAuthSessionFixture()
-    await renderApp(ROUTES.APP.INDEX)
+    await renderApp({ path: ROUTES.APP.INDEX })
     const region = await screen.findByRole("region", { name: account.label })
     expect(within(region).getByText(session.user.name)).toBeVisible()
     expect(within(region).getByText(session.user.email)).toBeVisible()
@@ -381,7 +381,7 @@ describe("customer workspace account", () => {
   })
 
   it("removes the cached session and account data, keeps the translations, and opens sign in after successful sign-out", async () => {
-    const { queryClient, router, user } = await renderApp(ROUTES.APP.INDEX)
+    const { queryClient, router, user } = await renderApp({ path: ROUTES.APP.INDEX })
     await user.click(await screen.findByRole("button", { name: authSessionMessages.signOut }))
 
     expect(await screen.findByRole("heading", { name: "Sign in required" })).toBeVisible()
@@ -398,7 +398,7 @@ describe("customer workspace account", () => {
   it("keeps the cached session and account data when sign-out fails and shows the localized error", async () => {
     signOutMock.mockRejectedValue(new Error("Connection failed"))
     const session = createAuthSessionFixture()
-    const { queryClient, router, user } = await renderApp(ROUTES.APP.INDEX, "pl-PL")
+    const { queryClient, router, user } = await renderApp({ locale: "pl-PL", path: ROUTES.APP.INDEX })
     await user.click(await screen.findByRole("button", { name: plAuthSessionMessages.signOut }))
 
     await waitFor(() => {
@@ -415,7 +415,7 @@ describe("customer workspace account", () => {
     const pending = Promise.withResolvers<SignOutResult>()
     signOutMock.mockReturnValue(pending.promise)
     const session = createAuthSessionFixture()
-    const { queryClient, router, user } = await renderApp(ROUTES.APP.INDEX)
+    const { queryClient, router, user } = await renderApp({ path: ROUTES.APP.INDEX })
 
     await user.click(await screen.findByRole("button", { name: authSessionMessages.signOut }))
     const pendingButton = await screen.findByRole("button", { name: authSessionMessages.signingOut })

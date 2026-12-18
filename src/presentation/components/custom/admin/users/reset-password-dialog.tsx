@@ -74,7 +74,7 @@ export const ResetPasswordDialog = ({ isOpen, onOpenChange, user }: ResetPasswor
         method="post"
         noValidate
         onSubmit={(event) => {
-          void submitForm(event, form)
+          void submitForm({ event, form })
         }}
       >
         <FieldGroup>

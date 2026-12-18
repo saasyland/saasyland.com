@@ -50,10 +50,15 @@ export const readPriceSnapshot = async (): Promise<PriceSnapshot | undefined> =>
   return cached ?? refreshPriceSnapshot().catch(reportUnreadSnapshot)
 }
 
-export const regionalDiscountFor = (
-  snapshot: PriceSnapshot,
-  { country, productId }: { readonly country: string | undefined; readonly productId: string },
-): RegionalDiscount | undefined =>
+export const regionalDiscountFor = ({
+  country,
+  productId,
+  snapshot,
+}: {
+  readonly country: string | undefined
+  readonly productId: string
+  readonly snapshot: PriceSnapshot
+}): RegionalDiscount | undefined =>
   snapshot.regionalDiscounts.find(
     ({ countries, productIds }) =>
       countries.some((code) => code === country) && (productIds.length === 0 || productIds.includes(productId)),

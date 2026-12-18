@@ -70,7 +70,7 @@ interface CoverKeyParts {
 export const coverObjectKey = ({ courseId, coverId, extension }: CoverKeyParts): string =>
   `${COURSE_COVER_KEY_PREFIX}/${courseId}/${coverId}${EXTENSION_SEPARATOR}${extension}`
 
-export const coverVariantKey = (cover: string, width: CoverWidth): string => {
+export const coverVariantKey = ({ cover, width }: { readonly cover: string; readonly width: CoverWidth }): string => {
   if (width === COURSE_COVER_SIZE.width) {
     return cover
   }
@@ -80,7 +80,7 @@ export const coverVariantKey = (cover: string, width: CoverWidth): string => {
   return `${cover.slice(0, separator)}-${String(width)}${cover.slice(separator)}`
 }
 
-export const coverObjectKeys = (cover: string): string[] => COURSE_COVER_WIDTHS.map((width) => coverVariantKey(cover, width))
+export const coverObjectKeys = (cover: string): string[] => COURSE_COVER_WIDTHS.map((width) => coverVariantKey({ cover, width }))
 
 const coverPath = (key: string): string => `${MEDIA_PATH_PREFIX}/${key}`
 
@@ -91,7 +91,7 @@ interface CoverImage {
 
 export const courseCoverImage = (cover: string): CoverImage => ({
   src: coverPath(cover),
-  srcSet: COURSE_COVER_WIDTHS.map((width) => `${coverPath(coverVariantKey(cover, width))} ${String(width)}w`).join(", "),
+  srcSet: COURSE_COVER_WIDTHS.map((width) => `${coverPath(coverVariantKey({ cover, width }))} ${String(width)}w`).join(", "),
 })
 
 export const COVER_SIZES = COURSE_COVER_WIDTHS.map((width) => ({

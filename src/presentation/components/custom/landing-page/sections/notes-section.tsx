@@ -28,7 +28,7 @@ interface LandingNotes {
 export const loadLandingNotes = async (locale: SupportedLocale): Promise<LandingNotes> => {
   const { latest, lead } = blogNotes(await loadBlogIndex(locale))
 
-  return { latest: latest.map((post) => toBlogPostSummary(post, locale)), lead: lead && toBlogPostSummary(lead, locale) }
+  return { latest: latest.map((post) => toBlogPostSummary({ locale, post })), lead: lead && toBlogPostSummary({ locale, post: lead }) }
 }
 
 export const landingNotesQuery = (locale: SupportedLocale) =>

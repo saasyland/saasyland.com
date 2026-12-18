@@ -49,11 +49,15 @@ interface ServerFunctionCall {
   readonly origin: string
 }
 
-export const callServerFunction = async (
-  request: APIRequestContext,
-  { id, method }: ServerFunction,
-  { address = ownAddress(), origin }: ServerFunctionCall,
-): Promise<string> => {
+export const callServerFunction = async ({
+  request,
+  serverFunction: { id, method },
+  serverFunctionCall: { address = ownAddress(), origin },
+}: {
+  readonly request: APIRequestContext
+  readonly serverFunction: ServerFunction
+  readonly serverFunctionCall: ServerFunctionCall
+}): Promise<string> => {
   const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { "CF-Connecting-IP": address, Origin: origin }, method })
   return response.text()
 }

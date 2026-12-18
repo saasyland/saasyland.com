@@ -69,7 +69,7 @@ beforeEach(() => {
 
 describe("delete account card", () => {
   it("lists what deletion removes, then what each notice says about it", () => {
-    renderSettings(<DeleteAccountCard />)
+    renderSettings({ ui: <DeleteAccountCard /> })
 
     expect(screen.getByRole("heading", { name: labels.title })).toBeVisible()
     expect(screen.getAllByRole("listitem").map((item) => item.textContent)).toStrictEqual([
@@ -81,7 +81,7 @@ describe("delete account card", () => {
 
   it("asks for the password of an account that has one and emails the confirmation link", async () => {
     const session = settingsSession()
-    const { user } = renderSettings(<DeleteAccountCard />, { session })
+    const { user } = renderSettings({ session, ui: <DeleteAccountCard /> })
     const dialog = await openDialog(user)
 
     expect(within(dialog).getByRole("heading", { name: labels.dialogTitle })).toBeVisible()
@@ -103,7 +103,7 @@ describe("delete account card", () => {
   })
 
   it("asks an account that signs in only with a provider for no password", async () => {
-    const { user } = renderSettings(<DeleteAccountCard />, { accounts: [GITHUB_ACCOUNT] })
+    const { user } = renderSettings({ accounts: [GITHUB_ACCOUNT], ui: <DeleteAccountCard /> })
     const dialog = await openDialog(user)
 
     expect(within(dialog).queryByLabelText(labels.password)).not.toBeInTheDocument()
@@ -116,7 +116,7 @@ describe("delete account card", () => {
   it("shows the request as under way until it settles", async () => {
     const pending = Promise.withResolvers<Requested>()
     requestDeletionMock.mockReturnValueOnce(pending.promise)
-    const { user } = renderSettings(<DeleteAccountCard />)
+    const { user } = renderSettings({ ui: <DeleteAccountCard /> })
     const dialog = await sendWithPassword(user)
 
     await waitFor(() => {
@@ -131,7 +131,7 @@ describe("delete account card", () => {
 
   it("reports a failed request and keeps the dialog open", async () => {
     requestDeletionMock.mockRejectedValueOnce(new Error("Network unavailable"))
-    const { user } = renderSettings(<DeleteAccountCard />)
+    const { user } = renderSettings({ ui: <DeleteAccountCard /> })
     const dialog = await sendWithPassword(user)
 
     await waitFor(() => {
@@ -143,7 +143,7 @@ describe("delete account card", () => {
   })
 
   it("closes on cancel without sending anything", async () => {
-    const { user } = renderSettings(<DeleteAccountCard />)
+    const { user } = renderSettings({ ui: <DeleteAccountCard /> })
     const dialog = await openDialog(user)
     await user.click(within(dialog).getByRole("button", { name: labels.cancel }))
 
@@ -154,7 +154,7 @@ describe("delete account card", () => {
   })
 
   it("names no address when the session is gone", async () => {
-    const { user } = renderSettings(<DeleteAccountCard />, { session: null })
+    const { user } = renderSettings({ session: null, ui: <DeleteAccountCard /> })
     await sendWithPassword(user)
 
     expect(await screen.findByRole("status")).toHaveTextContent(sentMessage(""))

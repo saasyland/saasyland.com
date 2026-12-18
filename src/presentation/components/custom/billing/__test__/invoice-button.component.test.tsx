@@ -39,12 +39,15 @@ vi.mock(import("~/src/modules/order/use-cases/request-current-order-invoice"), a
 
 const renderButton = () => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-      <InvoiceButton order={ORDER} />
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(ROUTES.APP.BILLING) },
-  )
+  renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path: ROUTES.APP.BILLING }),
+    ui: (
+      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+        <InvoiceButton order={ORDER} />
+      </IntlProvider>
+    ),
+  })
 }
 
 const advance = async (milliseconds: number): Promise<void> => {

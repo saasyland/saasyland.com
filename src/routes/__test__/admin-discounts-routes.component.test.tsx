@@ -103,7 +103,7 @@ const renderDiscounts = (codes: PolarDiscountCodes = LISTED) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(polarDiscountsQuery.queryKey, codes)
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdminPage(DiscountsRoute.options.component, { path: "/admin/discounts", queryClient })
+  renderAdminPage({ Page: DiscountsRoute.options.component, path: "/admin/discounts", queryClient })
 
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
@@ -123,7 +123,15 @@ const openCreator = async (user: User): Promise<HTMLElement> => {
   return screen.findByRole("dialog", { name: form.title })
 }
 
-const choose = async (user: User, dialog: HTMLElement, [label, option]: readonly [string, string]): Promise<void> => {
+const choose = async ({
+  dialog,
+  options: [label, option],
+  user,
+}: {
+  readonly dialog: HTMLElement
+  readonly options: readonly [string, string]
+  readonly user: User
+}): Promise<void> => {
   await user.click(within(dialog).getByRole("button", { name: new RegExp(label, "u") }))
   await user.click(await screen.findByRole("option", { name: option }))
 }
@@ -152,7 +160,7 @@ describe("admin discount codes", () => {
         "TEAM",
         "Team plan",
         "$10.00",
-        matchableText(table.durations.repeating, { count: 3 }),
+        matchableText({ message: table.durations.repeating, values: { count: 3 } }),
         "5 of 5",
         "Dec 31, 2026",
         table.statusLabels.usedUp,
@@ -188,8 +196,8 @@ describe("admin discount codes", () => {
       [
         "TEAM",
         "$10.00",
-        formattedText(table.durations.repeating, { count: 3 }),
-        formattedText(table.redemptions.limited, { count: 5, max: 5 }),
+        formattedText({ message: table.durations.repeating, values: { count: 3 } }),
+        formattedText({ message: table.redemptions.limited, values: { count: 5, max: 5 } }),
         '"Dec 31, 2026"',
         table.statusLabels.usedUp,
       ].join(","),
@@ -202,15 +210,15 @@ describe("creating a discount code", () => {
     const { invalidateQueries, user } = renderDiscounts()
 
     const dialog = await openCreator(user)
-    await fill(user, within(dialog).getByLabelText(form.name), "Launch week")
-    await fill(user, within(dialog).getByLabelText(form.code), "LAUNCH20")
-    await fill(user, within(dialog).getByLabelText(form.amounts.percentage), "20")
-    await fill(user, within(dialog).getByLabelText(form.maxRedemptions), "100")
-    await fill(user, within(dialog).getByLabelText(form.endsOn), "2026-12-31")
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Launch week", user })
+    await fill({ field: within(dialog).getByLabelText(form.code), text: "LAUNCH20", user })
+    await fill({ field: within(dialog).getByLabelText(form.amounts.percentage), text: "20", user })
+    await fill({ field: within(dialog).getByLabelText(form.maxRedemptions), text: "100", user })
+    await fill({ field: within(dialog).getByLabelText(form.endsOn), text: "2026-12-31", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(form.created, { code: "LAUNCH20" }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: form.created, values: { code: "LAUNCH20" } }))
     })
     expect(mutations.create).toHaveBeenCalledExactlyOnceWith(
       {
@@ -234,13 +242,13 @@ describe("creating a discount code", () => {
     const { user } = renderDiscounts()
 
     const dialog = await openCreator(user)
-    await fill(user, within(dialog).getByLabelText(form.name), "Team offer")
-    await fill(user, within(dialog).getByLabelText(form.code), "TEAM6")
-    await choose(user, dialog, [form.type, form.types.fixed])
-    await fill(user, within(dialog).getByLabelText(form.amounts.fixed), "12.50")
-    expect(within(dialog).getByText(formattedText(form.amountHints.fixed, { currency: "USD" }))).toBeVisible()
-    await choose(user, dialog, [form.duration, form.durations.repeating])
-    await fill(user, within(dialog).getByLabelText(form.months), "6")
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Team offer", user })
+    await fill({ field: within(dialog).getByLabelText(form.code), text: "TEAM6", user })
+    await choose({ dialog, options: [form.type, form.types.fixed], user })
+    await fill({ field: within(dialog).getByLabelText(form.amounts.fixed), text: "12.50", user })
+    expect(within(dialog).getByText(formattedText({ message: form.amountHints.fixed, values: { currency: "USD" } }))).toBeVisible()
+    await choose({ dialog, options: [form.duration, form.durations.repeating], user })
+    await fill({ field: within(dialog).getByLabelText(form.months), text: "6", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
     await waitFor(() => {
@@ -262,22 +270,24 @@ describe("creating a discount code", () => {
     const { user } = renderDiscounts()
 
     const dialog = await openCreator(user)
-    await fill(user, within(dialog).getByLabelText(form.code), "spring")
+    await fill({ field: within(dialog).getByLabelText(form.code), text: "spring", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
     expect(await within(dialog).findByText(form.validations.nameRequired)).toBeVisible()
     expect(within(dialog).getByText(form.validations.codeTaken)).toBeVisible()
-    expect(within(dialog).getByText(matchableText(form.validations.percentRange, { max: 100, min: 1 }))).toBeVisible()
+    expect(within(dialog).getByText(matchableText({ message: form.validations.percentRange, values: { max: 100, min: 1 } }))).toBeVisible()
 
     await user.clear(within(dialog).getByLabelText(form.code))
-    await fill(user, within(dialog).getByLabelText(form.code), "S P")
-    await choose(user, dialog, [form.type, form.types.fixed])
-    await choose(user, dialog, [form.duration, form.durations.repeating])
-    await fill(user, within(dialog).getByLabelText(form.maxRedemptions), "0")
+    await fill({ field: within(dialog).getByLabelText(form.code), text: "S P", user })
+    await choose({ dialog, options: [form.type, form.types.fixed], user })
+    await choose({ dialog, options: [form.duration, form.durations.repeating], user })
+    await fill({ field: within(dialog).getByLabelText(form.maxRedemptions), text: "0", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
-    expect(await within(dialog).findByText(matchableText(form.validations.codeFormat, { max: 256, min: 3 }))).toBeVisible()
-    expect(within(dialog).getByText(formattedText(form.validations.amountTooLow, { min: "$0.01" }))).toBeVisible()
+    expect(
+      await within(dialog).findByText(matchableText({ message: form.validations.codeFormat, values: { max: 256, min: 3 } })),
+    ).toBeVisible()
+    expect(within(dialog).getByText(formattedText({ message: form.validations.amountTooLow, values: { min: "$0.01" } }))).toBeVisible()
     expect(within(dialog).getAllByText(form.validations.countInvalid)).toHaveLength(2)
     expect(mutations.create).not.toHaveBeenCalled()
   })
@@ -287,9 +297,9 @@ describe("creating a discount code", () => {
     const { user } = renderDiscounts()
 
     const dialog = await openCreator(user)
-    await fill(user, within(dialog).getByLabelText(form.name), "Launch week")
-    await fill(user, within(dialog).getByLabelText(form.code), "LAUNCH20")
-    await fill(user, within(dialog).getByLabelText(form.amounts.percentage), "20")
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Launch week", user })
+    await fill({ field: within(dialog).getByLabelText(form.code), text: "LAUNCH20", user })
+    await fill({ field: within(dialog).getByLabelText(form.amounts.percentage), text: "20", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
     await waitFor(() => {
@@ -303,15 +313,17 @@ describe("deleting a discount code", () => {
   it("deletes a code after confirmation and refreshes the list", async () => {
     const { invalidateQueries, user } = renderDiscounts()
 
-    await user.click(screen.getByRole("button", { name: formattedText(actions.menu, { code: SPRING.code }) }))
+    await user.click(screen.getByRole("button", { name: formattedText({ message: actions.menu, values: { code: SPRING.code } }) }))
     await user.click(within(await screen.findByRole("menu")).getByRole("menuitem", { name: actions.delete }))
     const confirm = await screen.findByRole("alertdialog")
-    expect(within(confirm).getByRole("heading", { name: formattedText(removal.title, { code: SPRING.code }) })).toBeVisible()
+    expect(
+      within(confirm).getByRole("heading", { name: formattedText({ message: removal.title, values: { code: SPRING.code } }) }),
+    ).toBeVisible()
     expect(within(confirm).getByText(removal.body)).toBeVisible()
     await user.click(within(confirm).getByRole("button", { name: removal.confirm }))
 
     await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText(removal.success, { code: SPRING.code }))
+      expect(toast.success).toHaveBeenCalledExactlyOnceWith(formattedText({ message: removal.success, values: { code: SPRING.code } }))
     })
     expect(mutations.delete).toHaveBeenCalledExactlyOnceWith({ discountId: SPRING.id }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: POLAR_DISCOUNTS_QUERY_KEY })
@@ -321,7 +333,7 @@ describe("deleting a discount code", () => {
     mutations.delete.mockRejectedValueOnce(new AppError(ERROR_CODES.NOT_FOUND))
     const { user } = renderDiscounts()
 
-    await user.click(screen.getByRole("button", { name: formattedText(actions.menu, { code: SPRING.code }) }))
+    await user.click(screen.getByRole("button", { name: formattedText({ message: actions.menu, values: { code: SPRING.code } }) }))
     await user.click(within(await screen.findByRole("menu")).getByRole("menuitem", { name: actions.delete }))
     await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: removal.confirm }))
 
@@ -336,19 +348,21 @@ describe("a discount code's last day", () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(polarDiscountsQuery.queryKey, LISTED)
     vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-    renderWithRouter(
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")}>
-        <NewPolarDiscountButton />
-      </IntlProvider>,
-      { queryClient },
-    )
+    renderWithRouter({
+      queryClient,
+      ui: (
+        <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")}>
+          <NewPolarDiscountButton />
+        </IntlProvider>
+      ),
+    })
     const user = userEvent.setup({ delay: null })
 
     const dialog = await openCreator(user)
-    await fill(user, within(dialog).getByLabelText(form.name), "Launch week")
-    await fill(user, within(dialog).getByLabelText(form.code), "LAUNCH20")
-    await fill(user, within(dialog).getByLabelText(form.amounts.percentage), "20")
-    await fill(user, within(dialog).getByLabelText(form.endsOn), "2026-12-31")
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Launch week", user })
+    await fill({ field: within(dialog).getByLabelText(form.code), text: "LAUNCH20", user })
+    await fill({ field: within(dialog).getByLabelText(form.amounts.percentage), text: "20", user })
+    await fill({ field: within(dialog).getByLabelText(form.endsOn), text: "2026-12-31", user })
     await user.click(within(dialog).getByRole("button", { name: form.create }))
 
     await waitFor(() => {
@@ -360,7 +374,7 @@ describe("a discount code's last day", () => {
 describe("admin discount codes skeleton", () => {
   it("renders the skeleton of the discount codes page", () => {
     const page = markupOf(<AdminDiscountsPending />)
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/discounts", routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/discounts", routeTree }), ui: <AdminPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)

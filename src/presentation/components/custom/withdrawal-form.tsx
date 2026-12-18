@@ -152,7 +152,7 @@ export const WithdrawalForm = ({ defaultValues = EMPTY_STATEMENT, onSubmitted }:
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <p className="rounded-lg border border-border bg-muted/40 p-4 text-sm text-foreground">{t("statement")}</p>

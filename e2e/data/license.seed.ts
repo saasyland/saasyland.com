@@ -35,7 +35,7 @@ const machinesLessonStatement = (): string => {
   return `UPDATE license SET lesson_opened_at = ${String(Date.parse(lessonOpenedAt))}, opened_lesson_id = ${literal(paidLesson.id)} WHERE id = ${literal(id)};`
 }
 
-const tierProduct = (tier: LicenseTier) => licensePolarProduct(tier, TEST_PRODUCT_IDS[tier])
+const tierProduct = (tier: LicenseTier) => licensePolarProduct({ id: TEST_PRODUCT_IDS[tier], tier })
 
 const unlicensedOrderStatement = (): string => {
   const { customerId, id, placedAt, tier } = TEST_UNLICENSED_ORDER

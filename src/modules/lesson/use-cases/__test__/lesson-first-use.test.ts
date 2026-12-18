@@ -39,7 +39,7 @@ const OPENINGS = [
   { name: "the lesson's video", open: (lessonSlug: string) => executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug })) },
 ] as const
 
-const signIn = (userId: string, role: string = ROLE_CODES.CUSTOMER): void => {
+const signIn = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
 }
 
@@ -54,7 +54,7 @@ afterEach(() => {
 
 describe.each(OPENINGS)("opening $name", ({ open }) => {
   it("records a paid lesson as a use of the course access that unlocked it", async () => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
 
     await open("billing")
 
@@ -65,7 +65,7 @@ describe.each(OPENINGS)("opening $name", ({ open }) => {
     { name: "a free preview", slug: "boundaries" },
     { name: "a lesson for any account", slug: "sessions" },
   ])("records no use for $name, even for a holder of course access", async ({ slug }) => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
 
     await open(slug)
 
@@ -73,7 +73,7 @@ describe.each(OPENINGS)("opening $name", ({ open }) => {
   })
 
   it("records no use when staff open a paid lesson without course access", async () => {
-    signIn(USERS.VISITOR, ROLE_CODES.ADMIN)
+    signIn({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await open("billing")
 
@@ -90,7 +90,7 @@ describe.each(OPENINGS)("opening $name", ({ open }) => {
 })
 
 it("records no use when a paid lesson stays locked", async () => {
-  signIn(USERS.VISITOR)
+  signIn({ userId: USERS.VISITOR })
 
   const { lesson } = await executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing", locale: "en-US" }))
 
@@ -111,17 +111,23 @@ const routerAt = async (path: string) => {
   return router
 }
 
-const open = async (router: ReturnType<typeof getRouter>, lessonSlug: string): Promise<void> => {
+const open = async ({
+  lessonSlug,
+  router,
+}: {
+  readonly lessonSlug: string
+  readonly router: ReturnType<typeof getRouter>
+}): Promise<void> => {
   router.history.push(`${ROUTES.COURSES}/${COURSE_SLUG}/${lessonSlug}`)
   await router.load()
 }
 
-const cachedPage = (router: ReturnType<typeof getRouter>, lessonSlug: string) =>
+const cachedPage = ({ lessonSlug, router }: { readonly lessonSlug: string; readonly router: ReturnType<typeof getRouter> }) =>
   router.options.context.queryClient.getQueryState(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug, locale: "en-US" }).queryKey)
 
 describe("a preload, which runs while a pointer rests on a link to a lesson", () => {
   it("withholds a paid lesson's stream and materials from a holder of course access and records no use", async () => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
     await db.insert(lessonAttachment).values({
       id: "01960000-0000-7000-8000-00000000d103",
       kind: LESSON_ATTACHMENT_KIND.LINK,
@@ -143,7 +149,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
     { name: "a free preview to a holder of course access", role: ROLE_CODES.CUSTOMER, slug: "boundaries", userId: USERS.ENTITLED },
     { name: "a paid lesson to staff without course access", role: ROLE_CODES.ADMIN, slug: "billing", userId: USERS.VISITOR },
   ])("hands over $name whole, because opening it records nothing", async ({ role, slug, userId }) => {
-    signIn(userId, role)
+    signIn({ role, userId })
 
     const page = await preloadOf(slug)
 
@@ -152,44 +158,44 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
   })
 
   it("keeps a withheld paid lesson out of the cache, and the click that follows records the opening", async () => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
     const router = await routerAt("/courses/the-walkthrough/boundaries")
 
     await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "billing" }, to: LESSON_ROUTE })
 
-    expect(cachedPage(router, "billing")).toBeUndefined()
+    expect(cachedPage({ lessonSlug: "billing", router })).toBeUndefined()
     expect(grant.recordUse).not.toHaveBeenCalled()
 
-    await open(router, "billing")
+    await open({ lessonSlug: "billing", router })
 
     await vi.waitFor(() => {
       expect(grant.recordUse).toHaveBeenCalledExactlyOnceWith({ lessonId: LESSON_IDS.PAID, userId: USERS.ENTITLED })
     })
-    expect(cachedPage(router, "billing")).toMatchObject({ data: { withheld: false }, status: "success" })
+    expect(cachedPage({ lessonSlug: "billing", router })).toMatchObject({ data: { withheld: false }, status: "success" })
   })
 
   it("caches a free lesson whole, so the click opens it without asking again", async () => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
     const router = await routerAt("/courses/the-walkthrough/billing")
     grant.recordUse.mockClear()
 
     await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "boundaries" }, to: LESSON_ROUTE })
-    await open(router, "boundaries")
+    await open({ lessonSlug: "boundaries", router })
 
     expect(router.state.location.pathname).toBe(`${ROUTES.COURSES}/${COURSE_SLUG}/boundaries`)
 
-    expect(cachedPage(router, "boundaries")).toMatchObject({ dataUpdateCount: 1, status: "success" })
+    expect(cachedPage({ lessonSlug: "boundaries", router })).toMatchObject({ dataUpdateCount: 1, status: "success" })
     expect(grant.recordUse).not.toHaveBeenCalled()
   })
 
   it("reuses a lesson the viewer already opened instead of asking for it again", async () => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
     const router = await routerAt("/courses/the-walkthrough/billing")
-    await open(router, "boundaries")
+    await open({ lessonSlug: "boundaries", router })
 
     await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "billing" }, to: LESSON_ROUTE })
 
-    expect(cachedPage(router, "billing")).toMatchObject({ dataUpdateCount: 1, status: "success" })
+    expect(cachedPage({ lessonSlug: "billing", router })).toMatchObject({ dataUpdateCount: 1, status: "success" })
     expect(grant.recordUse).toHaveBeenCalledOnce()
   })
 })

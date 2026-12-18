@@ -71,7 +71,7 @@ export const EditUserDialog = ({ isOpen, onOpenChange, user }: EditUserDialogPro
         method="post"
         noValidate
         onSubmit={(event) => {
-          void submitForm(event, form)
+          void submitForm({ event, form })
         }}
       >
         <FieldGroup>

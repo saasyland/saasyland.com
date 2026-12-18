@@ -23,10 +23,11 @@ import { ROUTES } from "~/src/routes"
 
 const ORIGIN = "https://saasyland.test"
 const COVER = "covers/0195a2b4-6c8d-7e9f-8a0b-00000000c0c0/0195a2b4-6c8d-7e9f-8a0b-00000000c0e1.webp"
-const SMALL = coverVariantKey(COVER, 480)
+const SMALL = coverVariantKey({ cover: COVER, width: 480 })
 const BYTES = "RIFF-cover"
 
-const request = (key: string, init?: RequestInit): Promise<Response> => serveCover(new Request(`${ORIGIN}/media/${key}`, init))
+const request = ({ init, key }: { readonly init?: RequestInit; readonly key: string }): Promise<Response> =>
+  serveCover(new Request(`${ORIGIN}/media/${key}`, init))
 
 let edge = createEdgeCache()
 
@@ -43,7 +44,7 @@ afterEach(() => {
 describe("serveCover", () => {
   it("serves each size of a cover with its type and a public, immutable cache policy", async () => {
     for (const key of [COVER, SMALL]) {
-      const response = await request(key)
+      const response = await request({ key })
 
       expect(response.status).toBe(200)
       expect(await response.text()).toBe(BYTES)
@@ -56,19 +57,19 @@ describe("serveCover", () => {
   })
 
   it("keeps a copy at the edge and serves repeats from it without reading R2", async () => {
-    await request(COVER)
+    await request({ key: COVER })
     await flushWaitUntil()
     expect(edge.entries.has(`${ORIGIN}/media/${COVER}`)).toBe(true)
 
     const get = vi.spyOn(env.MEDIA, "get")
-    const repeat = await request(COVER)
+    const repeat = await request({ key: COVER })
 
     expect(await repeat.text()).toBe(BYTES)
     expect(get).not.toHaveBeenCalled()
   })
 
   it("answers HEAD with the headers alone", async () => {
-    const response = await request(COVER, { method: "HEAD" })
+    const response = await request({ init: { method: "HEAD" }, key: COVER })
 
     expect(response.status).toBe(200)
     expect(response.headers.get("content-length")).toBe(String(BYTES.length))
@@ -76,7 +77,7 @@ describe("serveCover", () => {
   })
 
   it.each(["GET", "HEAD"])("reports a cover that is not stored as not found on %s", async (method) => {
-    const response = await request(COVER.replace("c0e1", "c0e2"), { method })
+    const response = await request({ init: { method }, key: COVER.replace("c0e1", "c0e2") })
 
     expect(response.status).toBe(404)
   })
@@ -88,14 +89,14 @@ describe("serveCover", () => {
   ])("refuses a path that is no cover: %s", async (key) => {
     const get = vi.spyOn(env.MEDIA, "get")
 
-    const response = await request(key)
+    const response = await request({ key })
 
     expect(response.status).toBe(404)
     expect(get).not.toHaveBeenCalled()
   })
 
   it("allows only GET and HEAD", async () => {
-    const response = await request(COVER, { method: "POST" })
+    const response = await request({ init: { method: "POST" }, key: COVER })
 
     expect(response.status).toBe(405)
     expect(response.headers.get("allow")).toBe("GET, HEAD")
@@ -105,7 +106,10 @@ describe("serveCover", () => {
 const SITEMAP_ENTRY = /<url>\s*<loc>(?<url>[^<]+)<\/loc>\s*<lastmod>(?<lastmod>[^<]+)<\/lastmod>/gu
 const BASE_TIME = new Date("2026-01-01T00:00:00.000Z")
 
-const requestSitemap = (init?: RequestInit, path: string = ROUTES.SITEMAPS.COURSES): Promise<Response> =>
+const requestSitemap = ({
+  init,
+  path = ROUTES.SITEMAPS.COURSES,
+}: { readonly init?: RequestInit; readonly path?: string } = {}): Promise<Response> =>
   serveCourseSitemap(new Request(`${ORIGIN}${path}`, init))
 
 const readSitemap = async (): Promise<Record<string, string>> => {
@@ -116,7 +120,7 @@ const readSitemap = async (): Promise<Record<string, string>> => {
   return Object.fromEntries(Array.from(xml.matchAll(SITEMAP_ENTRY), ({ groups }) => [groups?.["url"] ?? "", groups?.["lastmod"] ?? ""]))
 }
 
-const inEveryLocale = (pathname: string, lastmod: string): [string, string][] =>
+const inEveryLocale = ({ lastmod, pathname }: { readonly lastmod: string; readonly pathname: string }): [string, string][] =>
   I18N.SUPPORTED_LOCALES.map((locale) => [
     locale === I18N.DEFAULT_LOCALE ? `${APP_URL}${pathname}` : `${APP_URL}/${locale}${pathname}`,
     lastmod,
@@ -159,10 +163,10 @@ describe("serveCourseSitemap", () => {
 
     expect(await readSitemap()).toStrictEqual(
       Object.fromEntries([
-        ...inEveryLocale(ROUTES.COURSES, "2026-04-01"),
-        ...inEveryLocale(`${ROUTES.COURSES}/one-off`, "2026-01-15"),
-        ...inEveryLocale(`${ROUTES.COURSES}/the-walkthrough`, "2026-04-01"),
-        ...inEveryLocale(`${ROUTES.COURSES}/the-walkthrough/boundaries`, "2026-03-01"),
+        ...inEveryLocale({ lastmod: "2026-04-01", pathname: ROUTES.COURSES }),
+        ...inEveryLocale({ lastmod: "2026-01-15", pathname: `${ROUTES.COURSES}/one-off` }),
+        ...inEveryLocale({ lastmod: "2026-04-01", pathname: `${ROUTES.COURSES}/the-walkthrough` }),
+        ...inEveryLocale({ lastmod: "2026-03-01", pathname: `${ROUTES.COURSES}/the-walkthrough/boundaries` }),
       ]),
     )
   })
@@ -175,7 +179,7 @@ describe("serveCourseSitemap", () => {
       .where(eq(lesson.id, LESSON_IDS.PREVIEW))
 
     expect(await readSitemap()).toMatchObject(
-      Object.fromEntries(inEveryLocale(`${ROUTES.COURSES}/the-walkthrough/boundaries`, "2026-05-01")),
+      Object.fromEntries(inEveryLocale({ lastmod: "2026-05-01", pathname: `${ROUTES.COURSES}/the-walkthrough/boundaries` })),
     )
   })
 
@@ -196,7 +200,7 @@ describe("serveCourseSitemap", () => {
   })
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {
-    const [get, head] = await Promise.all([requestSitemap(), requestSitemap({ method: "HEAD" })])
+    const [get, head] = await Promise.all([requestSitemap(), requestSitemap({ init: { method: "HEAD" } })])
 
     for (const response of [get, head]) {
       expect(response.status).toBe(200)
@@ -209,8 +213,8 @@ describe("serveCourseSitemap", () => {
 
   it("allows only GET and HEAD and knows no other path", async () => {
     const [post, other] = await Promise.all([
-      requestSitemap({ method: "POST" }),
-      requestSitemap(undefined, `${ROUTES.SITEMAPS.COURSES}/more`),
+      requestSitemap({ init: { method: "POST" } }),
+      requestSitemap({ path: `${ROUTES.SITEMAPS.COURSES}/more` }),
     ])
 
     expect(post.status).toBe(405)

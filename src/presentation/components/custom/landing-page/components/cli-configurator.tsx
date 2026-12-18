@@ -61,10 +61,15 @@ const ROW_SETTLED = { opacity: 1, x: 0 }
 const OPTION_CLASSNAME =
   "h-auto cursor-pointer gap-0.5 rounded-md border border-border px-1.5 py-1 text-spec font-normal text-muted-foreground transition-colors duration-200 ease-exp hover:border-muted-foreground/30 hover:bg-transparent hover:text-foreground data-pressed:bg-muted data-selected:border-transparent data-selected:bg-muted data-selected:text-foreground disabled:border-dashed disabled:opacity-100"
 
-const keepExtras = (extras: readonly StackExtra[], answers: Stack["partialAnswers"]): readonly StackExtra[] =>
-  extras.filter((extra) => CLI_TEMPLATE_SUPPORT.extras.includes(extra.id) && isOptionAvailable(extra, answers))
+const keepExtras = ({
+  answers,
+  extras,
+}: {
+  readonly answers: Stack["partialAnswers"]
+  readonly extras: readonly StackExtra[]
+}): readonly StackExtra[] => extras.filter((extra) => CLI_TEMPLATE_SUPPORT.extras.includes(extra.id) && isOptionAvailable(extra, answers))
 
-const DEFAULT_STACK = resolveCliAnswers({}, CLI_TEMPLATE_SUPPORT.choices)
+const DEFAULT_STACK = resolveCliAnswers({ selection: {}, supported: CLI_TEMPLATE_SUPPORT.choices })
 
 const COMING_MARK_CLASSNAME = "size-2.5 shrink-0"
 
@@ -72,18 +77,31 @@ const comingMarkId = (comingId: string): string => `${comingId}-mark`
 
 const isRuled = (option: Stack["option"]): boolean => option.unavailableWhen !== undefined || option.visibleWhen !== undefined
 
-const isListedUnder = (option: Stack["option"], parent: Stack["choice"], parentOptionIds: readonly string[]): boolean =>
-  parentOptionIds.some((id) => isOptionVisible(option, { [parent.id]: id }))
+const isListedUnder = ({
+  option,
+  parent,
+  parentOptionIds,
+}: {
+  readonly option: Stack["option"]
+  readonly parent: Stack["choice"]
+  readonly parentOptionIds: readonly string[]
+}): boolean => parentOptionIds.some((id) => isOptionVisible(option, { [parent.id]: id }))
 
-const groupsOf = (options: readonly Stack["option"][], parent: Stack["choice"]): readonly OptionGroup[] =>
+const groupsOf = ({
+  options,
+  parent,
+}: {
+  readonly options: readonly Stack["option"][]
+  readonly parent: Stack["choice"]
+}): readonly OptionGroup[] =>
   parent.options.map(({ id }, index) => {
     const earlier = parent.options.slice(0, index).map((option) => option.id)
-    const members = options.filter((option) => isListedUnder(option, parent, [id]))
+    const members = options.filter((option) => isListedUnder({ option, parent, parentOptionIds: [id] }))
 
     return {
       id,
-      options: members.filter((option) => !isListedUnder(option, parent, earlier)),
-      shared: members.filter((option) => isListedUnder(option, parent, earlier)),
+      options: members.filter((option) => !isListedUnder({ option, parent, parentOptionIds: earlier })),
+      shared: members.filter((option) => isListedUnder({ option, parent, parentOptionIds: earlier })),
     }
   })
 
@@ -179,7 +197,7 @@ const ChoiceRow = ({ answers, choiceId, comingId, options, picked, supported, ..
         >
           {parent === undefined && options.map((option) => optionItem(option))}
           {parent !== undefined &&
-            groupsOf(options, parent).map((group) => (
+            groupsOf({ options, parent }).map((group) => (
               <OptionGroupRow
                 key={group.id}
                 label={t(`${parent.id}.options.${group.id}`)}
@@ -334,10 +352,10 @@ export const CliConfigurator = (): JSX.Element => {
     ...extras.map((extra) => extra.module),
   ]
 
-  const select = (choiceId: string, optionId: string): void => {
-    const next = resolveCliAnswers({ ...answers, [choiceId]: optionId }, CLI_TEMPLATE_SUPPORT.choices)
+  const select = ({ choiceId, optionId }: { readonly choiceId: string; readonly optionId: string }): void => {
+    const next = resolveCliAnswers({ selection: { ...answers, [choiceId]: optionId }, supported: CLI_TEMPLATE_SUPPORT.choices })
     setAnswers(next)
-    setExtras(keepExtras(extras, next))
+    setExtras(keepExtras({ answers: next, extras }))
   }
 
   return (
@@ -370,7 +388,7 @@ export const CliConfigurator = (): JSX.Element => {
                       onSelectionChange={(keys) => {
                         for (const option of choice.options) {
                           if (keys.has(option.id)) {
-                            select(choice.id, option.id)
+                            select({ choiceId: choice.id, optionId: option.id })
                           }
                         }
                       }}
@@ -386,12 +404,7 @@ export const CliConfigurator = (): JSX.Element => {
                     choiceId={CHOICE_GROUP.EXTRAS}
                     comingId={comingId}
                     onSelectionChange={(keys) => {
-                      setExtras(
-                        keepExtras(
-                          STACK_EXTRAS.filter((extra) => keys.has(extra.id)),
-                          answers,
-                        ),
-                      )
+                      setExtras(keepExtras({ answers, extras: STACK_EXTRAS.filter((extra) => keys.has(extra.id)) }))
                     }}
                     options={STACK_EXTRAS}
                     picked={extras}

@@ -25,7 +25,10 @@ export const TEST_REGIONAL_TIER_PRICES: TierPrices = {
   tiers: Object.fromEntries(
     LICENSE_TIERS.map((tier) => [
       tier,
-      { regional: testRegionalPrice(LICENSE_TEST_PRICES[tier], TEST_REGIONAL_COUNTRY), regular: LICENSE_TEST_PRICES[tier] },
+      {
+        regional: testRegionalPrice({ country: TEST_REGIONAL_COUNTRY, price: LICENSE_TEST_PRICES[tier] }),
+        regular: LICENSE_TEST_PRICES[tier],
+      },
     ]),
   ),
 }

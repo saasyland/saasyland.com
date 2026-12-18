@@ -20,16 +20,27 @@ const sortColumns = {
   status: newsletterIssue.status,
 }
 
-const searched = (search: string): SQL[] => (search.length === 0 ? [] : [anyTranslationContains(newsletterIssue.subject, search)])
+const searched = (search: string): SQL[] =>
+  search.length === 0 ? [] : [anyTranslationContains({ column: newsletterIssue.subject, text: search })]
 
-const matching = (search: string, { createdAt, status }: NewsletterIssue["issueFilters"]): SQL | undefined =>
-  and(...searched(search), ...withinDates(newsletterIssue.createdAt, createdAt), ...oneOf(newsletterIssue.status, status))
+const matching = ({
+  options: { createdAt, status },
+  search,
+}: {
+  readonly options: NewsletterIssue["issueFilters"]
+  readonly search: string
+}): SQL | undefined =>
+  and(
+    ...searched(search),
+    ...withinDates({ expression: newsletterIssue.createdAt, range: createdAt }),
+    ...oneOf({ column: newsletterIssue.status, values: status }),
+  )
 
 export const getNewsletterIssues = createServerFn({ method: "GET" })
   .middleware([authorized({ newsletter: ["read"] })])
   .validator((input: NewsletterIssue["getNewsletterIssues"]) => newsletterIssueZodSchemas.getNewsletterIssues.parse(input))
   .handler(async ({ data }) => {
-    const where = matching(data.search, data.filters)
+    const where = matching({ options: data.filters, search: data.search })
     const [rows, totals] = await db.batch([
       db
         .select({
@@ -54,12 +65,12 @@ export const getNewsletterIssues = createServerFn({ method: "GET" })
       rows: rows.map(({ body, createdAt, id, recipientCount, sentAt, sentCount, status, subject }) => ({
         createdAt,
         id,
-        locales: I18N.SUPPORTED_LOCALES.filter((locale) => issueLocale({ body, subject }, locale) === locale),
+        locales: I18N.SUPPORTED_LOCALES.filter((locale) => issueLocale({ locale, texts: { body, subject } }) === locale),
         recipientCount,
         sentAt,
         sentCount,
         status,
-        subject: issueContent({ body, subject }, I18N.DEFAULT_LOCALE).subject,
+        subject: issueContent({ locale: I18N.DEFAULT_LOCALE, texts: { body, subject } }).subject,
       })),
       total: totals.reduce((sum, { total }) => sum + total, 0),
     }

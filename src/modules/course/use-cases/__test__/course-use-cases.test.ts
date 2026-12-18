@@ -34,7 +34,7 @@ vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => 
   return withTestCourseAccess(importOriginal)
 })
 
-const signIn = (userId: string, role: string = ROLE_CODES.CUSTOMER): void => {
+const signIn = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
 }
 
@@ -123,7 +123,7 @@ describe("getCatalogue", () => {
   })
 
   it("counts the lessons the viewer has completed and says that course access opens the paid ones", async () => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
     await recordProgress({ completedAt: new Date(), lessonId: LESSON_IDS.PREVIEW, positionMs: 0, userId: USERS.ENTITLED })
     await recordProgress({ lessonId: LESSON_IDS.ACCOUNT, positionMs: 1000, userId: USERS.ENTITLED })
 
@@ -232,20 +232,20 @@ describe("getCourse", () => {
     if (user === undefined) {
       signOut()
     } else {
-      signIn(user)
+      signIn({ userId: user })
     }
 
     expect(await lockedBySlug()).toStrictEqual(expected)
   })
 
   it("unlocks everything for staff", async () => {
-    signIn(USERS.VISITOR, ROLE_CODES.ADMIN)
+    signIn({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     expect(Object.values(await lockedBySlug())).toStrictEqual([false, false, false, false])
   })
 
   it("returns the viewer's own progress", async () => {
-    signIn(USERS.ENTITLED)
+    signIn({ userId: USERS.ENTITLED })
     await recordProgress({ completedAt: new Date(), lessonId: LESSON_IDS.PREVIEW, positionMs: 0, userId: USERS.ENTITLED })
     await recordProgress({ lessonId: LESSON_IDS.ACCOUNT, positionMs: 42_000, userId: USERS.ENTITLED })
     await recordProgress({ completedAt: new Date(), lessonId: LESSON_IDS.PAID, positionMs: 0, userId: USERS.VISITOR })

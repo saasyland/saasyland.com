@@ -14,7 +14,15 @@ interface FlowCheck {
   readonly tests: readonly BrowserTest[]
 }
 
-const testProblems = (id: string, references: readonly FlowTest[], listed: ReadonlyMap<string, BrowserTest>): string[] =>
+const testProblems = ({
+  id,
+  listed,
+  references,
+}: {
+  readonly id: string
+  readonly listed: ReadonlyMap<string, BrowserTest>
+  readonly references: readonly FlowTest[]
+}): string[] =>
   references.flatMap((reference) => {
     const test = listed.get(testLabel(reference))
 
@@ -35,7 +43,7 @@ const reasonProblems = (flow: Flow): string[] => {
   return [`${flow.id}: a ${flow.status} flow says why in its reason`]
 }
 
-const journeyProblems = (flow: Flow, journey: string): string[] => {
+const journeyProblems = ({ flow, journey }: { readonly flow: Flow; readonly journey: string }): string[] => {
   if (!("journey" in flow) || journey.includes(`test.step(${JSON.stringify(flow.journey)}`)) {
     return []
   }
@@ -51,9 +59,9 @@ export const flowProblems = ({ flows, journey, tests }: FlowCheck): string[] => 
   return [
     ...[...repeated].map((id) => `${id}: more than one flow has this id`),
     ...flows.flatMap((flow) => [
-      ...testProblems(flow.id, referencesOf(flow), listed),
+      ...testProblems({ id: flow.id, listed, references: referencesOf(flow) }),
       ...reasonProblems(flow),
-      ...journeyProblems(flow, journey),
+      ...journeyProblems({ flow, journey }),
     ]),
   ]
 }

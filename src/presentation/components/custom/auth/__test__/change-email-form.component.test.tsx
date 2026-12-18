@@ -48,16 +48,19 @@ const sessionWith = ({ email = createAuthSessionFixture().user.email, emailVerif
   return { ...session, user: { ...session.user, email, emailVerified } }
 }
 
-const renderForm = (session: Session | null, path = SETTINGS_PAGE) => {
+const renderForm = ({ path = SETTINGS_PAGE, session }: { readonly path?: string; readonly session: Session | null }) => {
   const onDone = vi.fn<() => void>()
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
-      <ChangeEmailForm onDone={onDone} />
-    </IntlProvider>,
-    { queryClient, router: createTestRouter(path) },
-  )
+  renderWithRouter({
+    queryClient,
+    router: createTestRouter({ path }),
+    ui: (
+      <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
+        <ChangeEmailForm onDone={onDone} />
+      </IntlProvider>
+    ),
+  })
 
   return { onDone, user: userEvent.setup({ delay: null }) }
 }
@@ -78,7 +81,7 @@ beforeEach(() => {
 describe("changing a verified address", () => {
   it("asks the current address to confirm, returning to the current page", async () => {
     const session = sessionWith()
-    const { onDone, user } = renderForm(session)
+    const { onDone, user } = renderForm({ session })
     await submit(user)
 
     await waitFor(() => {
@@ -97,7 +100,7 @@ describe("changing a verified address", () => {
   it("shows the request as under way until it settles", async () => {
     const pending = Promise.withResolvers<Changed>()
     changeEmailMock.mockReturnValueOnce(pending.promise)
-    const { onDone, user } = renderForm(sessionWith())
+    const { onDone, user } = renderForm({ session: sessionWith() })
     await submit(user)
 
     const submitting = await screen.findByRole("button", { name: changeEmailMessages.submitting })
@@ -112,7 +115,7 @@ describe("changing a verified address", () => {
 
   it("keeps the form open when the request fails", async () => {
     changeEmailMock.mockRejectedValueOnce(new Error("Unavailable"))
-    const { onDone, user } = renderForm(sessionWith())
+    const { onDone, user } = renderForm({ session: sessionWith() })
     await submit(user)
 
     await waitFor(() => {
@@ -125,7 +128,10 @@ describe("changing a verified address", () => {
 
 describe("changing an unverified address", () => {
   it("moves the account at once and keeps the page's own redirect in the link", async () => {
-    const { onDone, user } = renderForm(sessionWith({ emailVerified: false }), `${ROUTES.AUTH.VERIFY_EMAIL}?redirect=${ROUTES.APP.INDEX}`)
+    const { onDone, user } = renderForm({
+      path: `${ROUTES.AUTH.VERIFY_EMAIL}?redirect=${ROUTES.APP.INDEX}`,
+      session: sessionWith({ emailVerified: false }),
+    })
     await submit(user)
 
     await waitFor(() => {
@@ -140,7 +146,7 @@ describe("changing an unverified address", () => {
 
   it("says the move failed when the session is gone afterwards", async () => {
     sessionRequest.mockResolvedValueOnce(null)
-    const { onDone, user } = renderForm(null)
+    const { onDone, user } = renderForm({ session: null })
     await submit(user)
 
     await waitFor(() => {

@@ -65,9 +65,9 @@ test("a press on Refund while the reason list is still closing reaches Refund an
   request,
 }) => {
   const { userId } = await signUpBuyer(baseURL)
-  const { orderId } = await buyLicense(request, { tier: LICENSE_TIER.CORE, userId })
+  const { orderId } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
   const refundPath = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(REFUND_FUNCTION)).id}`
-  await signInAsAdmin(page, authPage)
+  await signInAsAdmin({ page, authPage })
   await page.goto(`${ROUTES.ADMIN.ORDERS}/${orderId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   await page.getByRole("button", { exact: true, name: copy.open }).click()

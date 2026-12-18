@@ -30,17 +30,17 @@ import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
 import { ROUTES } from "~/src/routes"
 
 const NAVIGATION = "navigation"
-const NAVIGATION_MESSAGES = loadLocaleMessages(I18N.DEFAULT_LOCALE)[NAVIGATION]
+const NAVIGATION_MESSAGES = loadLocaleMessages({ locale: I18N.DEFAULT_LOCALE })[NAVIGATION]
 
-const leafKeys = (value: unknown, prefix: string): string[] => {
+const leafKeys = ({ prefix, value }: { readonly prefix: string; readonly value: unknown }): string[] => {
   if (typeof value !== "object" || value === null) {
     return [prefix]
   }
 
-  return Object.entries(value).flatMap(([key, nested]) => leafKeys(nested, prefix.length > 0 ? `${prefix}.${key}` : key))
+  return Object.entries(value).flatMap(([key, nested]) => leafKeys({ prefix: prefix.length > 0 ? `${prefix}.${key}` : key, value: nested }))
 }
 
-const LABELS = leafKeys(NAVIGATION_MESSAGES, NAVIGATION)
+const LABELS = leafKeys({ prefix: NAVIGATION, value: NAVIGATION_MESSAGES })
 
 const PATHS = new Set(ROUTE_PATHS.values())
 

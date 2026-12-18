@@ -18,11 +18,14 @@ const LESSON = {
   title: { "en-US": "Tour" },
 }
 
-const moment = (at: string, label = "Moment") => ({ at, label: { "en-US": label } })
+const moment = ({ at, label = "Moment" }: { readonly at: string; readonly label?: string }) => ({ at, label: { "en-US": label } })
 
 describe("updateLesson", () => {
   it("reads key moment times as seconds and sorts the moments by time", () => {
-    const parsed = lessonZodSchemas.updateLesson.parse({ ...LESSON, keyMoments: [moment("1:02:03", "Late"), moment("0:05", "Early")] })
+    const parsed = lessonZodSchemas.updateLesson.parse({
+      ...LESSON,
+      keyMoments: [moment({ at: "1:02:03", label: "Late" }), moment({ at: "0:05", label: "Early" })],
+    })
 
     expect(parsed.keyMoments).toStrictEqual([
       { label: { "en-US": "Early" }, seconds: 5 },
@@ -31,7 +34,9 @@ describe("updateLesson", () => {
   })
 
   it.each(["", "2", "2:75", "25:00:00"])("refuses the time %j", (at) => {
-    expect(lessonZodSchemas.updateLesson.safeParse({ ...LESSON, keyMoments: [moment(at)] }).error?.issues[0]?.message).toBe("timeInvalid")
+    expect(lessonZodSchemas.updateLesson.safeParse({ ...LESSON, keyMoments: [moment({ at })] }).error?.issues[0]?.message).toBe(
+      "timeInvalid",
+    )
   })
 
   it("requires an English label and limits the number of moments and the description", () => {
@@ -42,7 +47,7 @@ describe("updateLesson", () => {
     expect(
       lessonZodSchemas.updateLesson.safeParse({
         ...LESSON,
-        keyMoments: Array.from({ length: LESSON_KEY_MOMENTS_MAX_ITEMS + 1 }, () => moment("0:10")),
+        keyMoments: Array.from({ length: LESSON_KEY_MOMENTS_MAX_ITEMS + 1 }, () => moment({ at: "0:10" })),
       }).error?.issues[0]?.message,
     ).toBe("tooManyKeyMoments")
     expect(

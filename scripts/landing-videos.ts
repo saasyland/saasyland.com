@@ -45,7 +45,7 @@ import viteConfig from "~/vite.config"
 
 const REMOTION = "remotion"
 
-const remotion = (): string => packageExecutable(PACKAGE_EXECUTABLE.REMOTION, resolve(REMOTION))
+const remotion = (): string => packageExecutable({ name: PACKAGE_EXECUTABLE.REMOTION, root: resolve(REMOTION) })
 const BUNDLE_DIRECTORY = "bundle"
 const WORK_PREFIX = "saasyland-landing-videos-"
 const FULL_POSTER_QUALITY = "90"
@@ -92,8 +92,16 @@ const isComposition = (id: string): id is LandingVideoId => id in RENDERS
 
 const compositionSchema = zod.string().refine(isComposition, { error: `Expected one of ${Object.keys(RENDERS).join(", ")}` })
 
-const run = (command: string, args: readonly string[], cwd = process.cwd()): void => {
-  if (runCommand(command, args, { cwd }).status !== 0) {
+const run = ({
+  args,
+  command,
+  cwd = process.cwd(),
+}: {
+  readonly args: readonly string[]
+  readonly command: string
+  readonly cwd?: string
+}): void => {
+  if (runCommand({ args, command, cwd }).status !== 0) {
     throw new Error(`${command} ${args.join(" ")} failed`)
   }
 }
@@ -108,19 +116,19 @@ const tourCourse = (locale: SupportedLocale): LandingVideoProps["course"] => {
 
   return {
     chapters: course.chapters.map((chapter) => ({
-      lessons: chapter.lessons.map((lesson) => ({ access: lesson.access, title: localize(lesson.title, locale) })),
-      title: localize(chapter.title, locale),
+      lessons: chapter.lessons.map((lesson) => ({ access: lesson.access, title: localize({ locale, text: lesson.title }) })),
+      title: localize({ locale, text: chapter.title }),
     })),
     kind: course.kind,
-    summary: localize(course.summary, locale),
-    title: localize(course.title, locale),
+    summary: localize({ locale, text: course.summary }),
+    title: localize({ locale, text: course.title }),
   }
 }
 
-const videoProps = (locale: SupportedLocale, facts: RepositoryFacts): LandingVideoProps => ({
+const videoProps = ({ facts, locale }: { readonly facts: RepositoryFacts; readonly locale: SupportedLocale }): LandingVideoProps => ({
   course: tourCourse(locale),
   locale,
-  messages: loadLocaleMessages(locale),
+  messages: loadLocaleMessages({ locale }),
   values: {
     authCost: createFormatter({ locale }).number(AUTH_COST_PER_USER, CURRENCY_FORMAT),
     ciWorkflowPath: facts.ciWorkflowPath,
@@ -135,7 +143,7 @@ const videoProps = (locale: SupportedLocale, facts: RepositoryFacts): LandingVid
 const repositoryFacts = async (): Promise<RepositoryFacts> =>
   collectRepositoryFacts(viteConfig({ command: "build", mode: "production" }))(await listBrowserTests())
 
-const writeProps = (directory: string, props: LandingVideoProps): string => {
+const writeProps = ({ directory, props }: { readonly directory: string; readonly props: LandingVideoProps }): string => {
   const path = join(directory, `${props.locale}.json`)
   writeFileSync(path, JSON.stringify(props))
 
@@ -143,39 +151,35 @@ const writeProps = (directory: string, props: LandingVideoProps): string => {
 }
 
 const writePosters = ({ destination, id, still }: RenderFiles): void => {
-  run(systemExecutable(SYSTEM_EXECUTABLE.CWEBP), ["-quiet", "-q", FULL_POSTER_QUALITY, still, "-o", join(destination, `${id}.webp`)])
+  run({
+    args: ["-quiet", "-q", FULL_POSTER_QUALITY, still, "-o", join(destination, `${id}.webp`)],
+    command: systemExecutable({ name: SYSTEM_EXECUTABLE.CWEBP }),
+  })
 
   for (const width of LANDING_VIDEO_POSTER_WIDTHS[id]) {
     const resized = join(destination, `${id}-${String(width)}.webp`)
-    run(systemExecutable(SYSTEM_EXECUTABLE.CWEBP), [
-      "-quiet",
-      "-q",
-      RESPONSIVE_POSTER_QUALITY,
-      "-m",
-      "6",
-      "-sharp_yuv",
-      "-resize",
-      String(width),
-      "0",
-      still,
-      "-o",
-      resized,
-    ])
+    run({
+      args: ["-quiet", "-q", RESPONSIVE_POSTER_QUALITY, "-m", "6", "-sharp_yuv", "-resize", String(width), "0", still, "-o", resized],
+      command: systemExecutable({ name: SYSTEM_EXECUTABLE.CWEBP }),
+    })
   }
 }
 
-const renderFallbacks = async (
-  { bundle, concurrency, options, work }: RenderJob,
-  { destination, id, still }: RenderFiles,
-): Promise<void> => {
+const renderFallbacks = async ({
+  renderFiles: { destination, id, still },
+  renderJob: { bundle, concurrency, options, work },
+}: {
+  readonly renderFiles: RenderFiles
+  readonly renderJob: RenderJob
+}): Promise<void> => {
   const [width] = LANDING_VIDEO_POSTER_WIDTHS[PLAYED_ON_REQUEST.id]
   const video = join(work, `${id}.mp4`)
 
-  run(
-    remotion(),
-    ["render", bundle, id, video, "--codec=h264", `--crf=${String(PLAYED_ON_REQUEST.crf)}`, "--muted", ...concurrency, ...options],
-    REMOTION,
-  )
+  run({
+    args: ["render", bundle, id, video, "--codec=h264", `--crf=${String(PLAYED_ON_REQUEST.crf)}`, "--muted", ...concurrency, ...options],
+    command: remotion(),
+    cwd: REMOTION,
+  })
   copyFileSync(video, join(destination, `${id}.mp4`))
   await sharp(still)
     .avif(AVIF)
@@ -192,15 +196,19 @@ const renderComposition = async (job: RenderJob): Promise<void> => {
   const files: RenderFiles = { destination: join(LANDING_VIDEO_DIRECTORY, locale), id, still: join(work, `${id}.png`) }
   const video = join(work, `${id}.webm`)
 
-  run(remotion(), ["render", bundle, id, video, "--codec=vp9", `--crf=${String(crf)}`, "--muted", ...concurrency, ...options], REMOTION)
-  run(remotion(), ["still", bundle, id, files.still, `--frame=${String(posterFrame)}`, ...options], REMOTION)
+  run({
+    args: ["render", bundle, id, video, "--codec=vp9", `--crf=${String(crf)}`, "--muted", ...concurrency, ...options],
+    command: remotion(),
+    cwd: REMOTION,
+  })
+  run({ args: ["still", bundle, id, files.still, `--frame=${String(posterFrame)}`, ...options], command: remotion(), cwd: REMOTION })
 
   mkdirSync(files.destination, { recursive: true })
   copyFileSync(video, join(files.destination, `${id}.webm`))
   writePosters(files)
 
   if (id === PLAYED_ON_REQUEST.id) {
-    await renderFallbacks(job, files)
+    await renderFallbacks({ renderFiles: files, renderJob: job })
   }
 
   console.log(`Rendered ${locale}/${id}`)
@@ -222,15 +230,15 @@ const render = async (args: readonly string[]): Promise<void> => {
   const bundle = join(work, BUNDLE_DIRECTORY)
 
   try {
-    run(remotion(), ["bundle", `--out-dir=${bundle}`], REMOTION)
+    run({ args: ["bundle", `--out-dir=${bundle}`], command: remotion(), cwd: REMOTION })
 
     const jobs = locales.flatMap((locale) => {
-      const options = [`--props=${writeProps(work, videoProps(locale, facts))}`, ...port]
+      const options = [`--props=${writeProps({ directory: work, props: videoProps({ facts, locale }) })}`, ...port]
 
       return ids.map((id) => ({ bundle, concurrency, id, locale, options, work }))
     })
 
-    await mapInSequence(jobs, (job) => renderComposition(job))
+    await mapInSequence({ items: jobs, run: (job) => renderComposition(job) })
   } finally {
     rmSync(work, { force: true, recursive: true })
   }
@@ -239,9 +247,9 @@ const render = async (args: readonly string[]): Promise<void> => {
 const studio = async (args: readonly string[]): Promise<void> => {
   const locale = localeField.parse(args[0] ?? I18N.DEFAULT_LOCALE)
   const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
-  const props = writeProps(work, videoProps(locale, await repositoryFacts()))
+  const props = writeProps({ directory: work, props: videoProps({ facts: await repositoryFacts(), locale }) })
 
-  run(process.execPath, ["run", "dev", `--props=${props}`], REMOTION)
+  run({ args: ["run", "dev", `--props=${props}`], command: process.execPath, cwd: REMOTION })
 }
 
 const [command, ...rest] = scriptArguments()

@@ -48,16 +48,26 @@ const setsBanned =
 
 const setsRole = (context: HookEndpointContext): boolean => Object.hasOwn(updatedFields(context), "role")
 
-const banDetails = (banReason: string | undefined, { banExpires }: zod.output<typeof userSchema>): AuditDetails => ({
+const banDetails = ({
+  banReason,
+  user: { banExpires },
+}: {
+  readonly banReason: string | undefined
+  readonly user: zod.output<typeof userSchema>
+}): AuditDetails => ({
   banExpiresAt: banExpires,
   banReason,
 })
 
-const adminAction = (
-  action: AuditLogAction,
-  matches: (context: HookEndpointContext) => boolean,
-  details: (call: AuditedCall) => AuditDetails = () => ({}),
-) => ({
+const adminAction = ({
+  action,
+  details = () => ({}),
+  matches,
+}: {
+  readonly action: AuditLogAction
+  readonly details?: (call: AuditedCall) => AuditDetails
+  readonly matches: (context: HookEndpointContext) => boolean
+}) => ({
   handler: createAuthMiddleware(async (ctx) => {
     await recordAuditEvent({
       ...details(ctx),
@@ -103,21 +113,41 @@ export const auditLogPlugin = () =>
   ({
     hooks: {
       after: [
-        adminAction(AUDIT_LOG_ACTION.BAN, calls(ROUTES.API.AUTH.ADMIN_BAN_USER), ({ body, context }) =>
-          banDetails(banSchema.parse(body).banReason, userResultSchema.parse(context.returned).user),
-        ),
-        adminAction(AUDIT_LOG_ACTION.BAN, setsBanned(true), ({ body, context }) =>
-          banDetails(updatedBanSchema.parse(body).data.banReason, userSchema.parse(context.returned)),
-        ),
-        adminAction(AUDIT_LOG_ACTION.UNBAN, calls(ROUTES.API.AUTH.ADMIN_UNBAN_USER)),
-        adminAction(AUDIT_LOG_ACTION.UNBAN, setsBanned(false)),
-        adminAction(AUDIT_LOG_ACTION.SET_ROLE, calls(ROUTES.API.AUTH.ADMIN_SET_ROLE), ({ context }) => ({
-          role: userResultSchema.parse(context.returned).user.role,
-        })),
-        adminAction(AUDIT_LOG_ACTION.SET_ROLE, setsRole, ({ context }) => ({ role: userSchema.parse(context.returned).role })),
-        adminAction(AUDIT_LOG_ACTION.IMPERSONATE, calls(ROUTES.API.AUTH.ADMIN_IMPERSONATE_USER)),
+        adminAction({
+          action: AUDIT_LOG_ACTION.BAN,
+
+          details: ({ body, context }) =>
+            banDetails({ banReason: banSchema.parse(body).banReason, user: userResultSchema.parse(context.returned).user }),
+
+          matches: calls(ROUTES.API.AUTH.ADMIN_BAN_USER),
+        }),
+        adminAction({
+          action: AUDIT_LOG_ACTION.BAN,
+
+          details: ({ body, context }) =>
+            banDetails({ banReason: updatedBanSchema.parse(body).data.banReason, user: userSchema.parse(context.returned) }),
+
+          matches: setsBanned(true),
+        }),
+        adminAction({ action: AUDIT_LOG_ACTION.UNBAN, matches: calls(ROUTES.API.AUTH.ADMIN_UNBAN_USER) }),
+        adminAction({ action: AUDIT_LOG_ACTION.UNBAN, matches: setsBanned(false) }),
+        adminAction({
+          action: AUDIT_LOG_ACTION.SET_ROLE,
+
+          details: ({ context }) => ({
+            role: userResultSchema.parse(context.returned).user.role,
+          }),
+
+          matches: calls(ROUTES.API.AUTH.ADMIN_SET_ROLE),
+        }),
+        adminAction({
+          action: AUDIT_LOG_ACTION.SET_ROLE,
+          details: ({ context }) => ({ role: userSchema.parse(context.returned).role }),
+          matches: setsRole,
+        }),
+        adminAction({ action: AUDIT_LOG_ACTION.IMPERSONATE, matches: calls(ROUTES.API.AUTH.ADMIN_IMPERSONATE_USER) }),
         stopImpersonating,
-        adminAction(AUDIT_LOG_ACTION.DELETE, calls(ROUTES.API.AUTH.ADMIN_REMOVE_USER)),
+        adminAction({ action: AUDIT_LOG_ACTION.DELETE, matches: calls(ROUTES.API.AUTH.ADMIN_REMOVE_USER) }),
         selfDeletion,
       ],
     },

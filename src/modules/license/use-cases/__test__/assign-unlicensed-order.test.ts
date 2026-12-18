@@ -48,7 +48,8 @@ const KIT: PolarProduct = {
   recurringInterval: null,
 }
 
-const assign = (orderId: string, userId = BUYER_ID) => executeMutation(assignUnlicensedOrderMutation, { orderId, userId })
+const assign = ({ orderId, userId = BUYER_ID }: { readonly orderId: string; readonly userId?: string }) =>
+  executeMutation({ options: assignUnlicensedOrderMutation, variables: { orderId, userId } })
 
 const guestOrder = (productId: string = env.POLAR_PRODUCT_ID_CORE) => createGuestPolarOrder({ ...GUEST, productId })
 
@@ -105,9 +106,9 @@ afterEach(() => {
 describe("assignUnlicensedOrder", () => {
   it("links the order's Polar customer to the account, grants the licence with the key Polar issued and confirms the purchase", async () => {
     const order = guestOrder()
-    const { key, id: licenseKeyId } = polarLicenseKeyOf(grantPolarLicenseKey(order))
+    const { key, id: licenseKeyId } = polarLicenseKeyOf(grantPolarLicenseKey({ order }))
 
-    expect(await assign(order.id)).toStrictEqual({ account: BUYER })
+    expect(await assign({ orderId: order.id })).toStrictEqual({ account: BUYER })
 
     expect(await linkedAccount(order.id)).toBe(BUYER_ID)
     expect(await heldLicense()).toMatchObject({
@@ -128,18 +129,18 @@ describe("assignUnlicensedOrder", () => {
   it("grants the licence without a key while Polar has not issued one, so the later benefit grant can attach it", async () => {
     const order = guestOrder()
 
-    await assign(order.id)
+    await assign({ orderId: order.id })
 
     expect(await heldLicense()).toMatchObject({ key: null, polarLicenseKeyId: null, polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE })
   })
 
   it("keeps a customer that already names the account, and picks the key of this order among the customer's grants", async () => {
     const earlier = createPolarOrder({ externalCustomerId: BUYER_ID, productId: env.POLAR_PRODUCT_ID_AGENCY })
-    grantPolarLicenseKey(earlier)
+    grantPolarLicenseKey({ order: earlier })
     const order = createPolarOrder({ externalCustomerId: BUYER_ID, productId: env.POLAR_PRODUCT_ID_COMPLETE })
-    const { key } = polarLicenseKeyOf(grantPolarLicenseKey(order))
+    const { key } = polarLicenseKeyOf(grantPolarLicenseKey({ order }))
 
-    await assign(order.id)
+    await assign({ orderId: order.id })
 
     expect(await heldLicense()).toMatchObject({ key, polarOrderId: order.id, tier: LICENSE_TIER.COMPLETE })
   })
@@ -148,17 +149,17 @@ describe("assignUnlicensedOrder", () => {
     await holdLicense({ status: LICENSE_STATUS.REFUNDED })
     const order = guestOrder()
 
-    await assign(order.id)
+    await assign({ orderId: order.id })
 
     expect(await heldLicense()).toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE, tier: LICENSE_TIER.CORE })
   })
 
   it("finishes an assignment that stopped half way, without a second confirmation", async () => {
     const order = guestOrder()
-    grantPolarLicenseKey(order)
-    await assign(order.id)
+    grantPolarLicenseKey({ order })
+    await assign({ orderId: order.id })
 
-    await assign(order.id)
+    await assign({ orderId: order.id })
 
     expect(confirmations(BUYER.email)).toHaveLength(1)
     expect(await heldLicense()).toMatchObject({ polarOrderId: order.id, status: LICENSE_STATUS.ACTIVE })
@@ -171,7 +172,7 @@ describe("assignUnlicensedOrder", () => {
     await holdLicense(held)
     const order = guestOrder()
 
-    expect(await assign(order.id)).toStrictEqual({ refused: LICENSE_ASSIGNMENT_REFUSAL.ACCOUNT_LICENSED })
+    expect(await assign({ orderId: order.id })).toStrictEqual({ refused: LICENSE_ASSIGNMENT_REFUSAL.ACCOUNT_LICENSED })
 
     expect(await linkedAccount(order.id)).toBeNull()
     expect(await heldLicense()).toMatchObject({ polarOrderId: "ord_held" })
@@ -180,9 +181,9 @@ describe("assignUnlicensedOrder", () => {
 
   it("refuses when Polar keeps the order's customer linked to another account", async () => {
     const order = guestOrder()
-    setPolarCustomerExternalId(order.customer_id, OTHER_ID)
+    setPolarCustomerExternalId({ customerId: order.customer_id, externalId: OTHER_ID })
 
-    expect(await assign(order.id)).toStrictEqual({ refused: LICENSE_ASSIGNMENT_REFUSAL.CUSTOMER_LINKED })
+    expect(await assign({ orderId: order.id })).toStrictEqual({ refused: LICENSE_ASSIGNMENT_REFUSAL.CUSTOMER_LINKED })
 
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining("Customer external ID cannot be updated.")])
     expect(await heldLicense()).toBeUndefined()
@@ -192,7 +193,7 @@ describe("assignUnlicensedOrder", () => {
     createPolarOrder({ externalCustomerId: BUYER_ID, productId: env.POLAR_PRODUCT_ID_AGENCY })
     const order = guestOrder()
 
-    expect(await assign(order.id)).toStrictEqual({ refused: LICENSE_ASSIGNMENT_REFUSAL.CUSTOMER_LINKED })
+    expect(await assign({ orderId: order.id })).toStrictEqual({ refused: LICENSE_ASSIGNMENT_REFUSAL.CUSTOMER_LINKED })
 
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining("A customer with this external ID already exists.")])
     expect(confirmations(BUYER.email)).toStrictEqual([])
@@ -200,16 +201,16 @@ describe("assignUnlicensedOrder", () => {
 
   it("answers CONFLICT for an order that has been refunded", async () => {
     const order = guestOrder()
-    refundPolarOrder(order.id, order.net_amount)
+    refundPolarOrder({ amount: order.net_amount, orderId: order.id })
 
-    await expect(assign(order.id)).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CONFLICT)
   })
 
   it("answers CONFLICT for an order whose licence was revoked, which grants nothing", async () => {
     const order = guestOrder()
     await db.insert(revokedLicenseOrder).values({ polarOrderId: order.id, userId: OTHER_ID })
 
-    await expect(assign(order.id)).rejects.toThrow(ERROR_CODES.CONFLICT)
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.CONFLICT)
     expect(confirmations(BUYER.email)).toStrictEqual([])
   })
 
@@ -220,7 +221,7 @@ describe("assignUnlicensedOrder", () => {
   ])("answers NOT_FOUND for $what", async ({ order, userId }) => {
     seedPolarCatalogue({ licenseKeyBenefits: [], products: [KIT] })
 
-    await expect(assign(order(), userId)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
+    await expect(assign({ orderId: order(), userId })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
     expect(await auditEntries()).toStrictEqual([])
   })
 
@@ -232,13 +233,13 @@ describe("assignUnlicensedOrder", () => {
     const order = guestOrder()
     revokePolarScope(scope)
 
-    await expect(assign(order.id)).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
+    await expect(assign({ orderId: order.id })).rejects.toThrow(ERROR_CODES.INTERNAL_ERROR)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${scope} scope`)])
   })
 
   it("refuses an editor, who may not assign licences", async () => {
     signIn(ROLE_CODES.EDITOR)
 
-    await expect(assign(guestOrder().id)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+    await expect(assign({ orderId: guestOrder().id })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })

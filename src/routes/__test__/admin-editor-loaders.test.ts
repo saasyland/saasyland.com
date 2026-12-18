@@ -58,27 +58,27 @@ describe("the admin pages an editor loads", () => {
   it.each([ROUTES.ADMIN.USERS.ALL, ROUTES.ADMIN.USERS.AUDIT_LOG, ROUTES.ADMIN.USERS.INVITATIONS, `${ROUTES.ADMIN.USERS.INDEX}/someone`])(
     "stops an editor at %s before the page or its data loads",
     async (path) => {
-      const router = await loadAsAdmin(path, EDITOR)
+      const router = await loadAsAdmin({ path, session: EDITOR })
 
       expect(router.state.matches).toStrictEqual([])
     },
   )
 
   it.each([ROUTES.ADMIN.INDEX, ROUTES.ADMIN.SETTINGS])("opens %s for an editor", async (path) => {
-    const router = await loadAsAdmin(path, EDITOR)
+    const router = await loadAsAdmin({ path, session: EDITOR })
 
     expect(router.state.matches.at(-1)?.status).toBe("success")
   })
 
   it.each([ROUTES.ADMIN.INDEX, ROUTES.ADMIN.SETTINGS])("stops a customer at %s", async (path) => {
-    const router = await loadAsAdmin(path, createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
+    const router = await loadAsAdmin({ path, session: createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }) })
 
     expect(router.state.matches).toStrictEqual([])
   })
 
   it("prefetches only the dashboard data an editor may read", async () => {
     vi.spyOn(courseProgressQuery, "queryFn")
-    const router = await loadAsAdmin(ROUTES.ADMIN.INDEX, EDITOR)
+    const router = await loadAsAdmin({ path: ROUTES.ADMIN.INDEX, session: EDITOR })
     const cached = router.options.context.queryClient
     await vi.waitFor(() => {
       expect(cached.isFetching()).toBe(0)
@@ -90,7 +90,7 @@ describe("the admin pages an editor loads", () => {
   })
 
   it("loads an editor's settings without the business profile", async () => {
-    const router = await loadAsAdmin(ROUTES.ADMIN.SETTINGS, EDITOR)
+    const router = await loadAsAdmin({ path: ROUTES.ADMIN.SETTINGS, session: EDITOR })
 
     expect(router.state.matches.at(-1)?.status).toBe("success")
     expect(router.options.context.queryClient.getQueryState(businessProfileQuery.queryKey)).toBeUndefined()

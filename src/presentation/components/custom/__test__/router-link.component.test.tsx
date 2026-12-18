@@ -19,7 +19,7 @@ const docsRouter = () => {
     createRoute({ getParentRoute: () => rootRoute, path: START }),
     createRoute({ getParentRoute: () => rootRoute, path: PAGE }),
   ])
-  const router = createTestRouter(START, routeTree)
+  const router = createTestRouter({ path: START, routeTree })
   router.update({ ...router.options, defaultPreload: "intent", defaultPreloadDelay: 0 })
 
   return router
@@ -28,12 +28,14 @@ const docsRouter = () => {
 const renderLink = async () => {
   const router = docsRouter()
   await act(() => router.load())
-  renderWithRouter(
-    <RouterLink className="rounded-sm data-focus-visible:outline-2" to={PAGE}>
-      {NAME}
-    </RouterLink>,
-    { router },
-  )
+  renderWithRouter({
+    router,
+    ui: (
+      <RouterLink className="rounded-sm data-focus-visible:outline-2" to={PAGE}>
+        {NAME}
+      </RouterLink>
+    ),
+  })
 
   return router
 }

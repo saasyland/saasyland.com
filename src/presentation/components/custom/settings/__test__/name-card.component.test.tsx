@@ -34,7 +34,7 @@ afterEach(() => {
 describe("name card", () => {
   it("saves a new name and refreshes the session", async () => {
     const session = settingsSession()
-    const { invalidate, user } = renderSettings(<NameCard />, { session })
+    const { invalidate, user } = renderSettings({ session, ui: <NameCard /> })
     const field = screen.getByRole("textbox", { name: labels.label })
 
     expect(screen.getByRole("heading", { name: labels.title })).toBeVisible()
@@ -51,7 +51,7 @@ describe("name card", () => {
   })
 
   it("asks for a name before saving an empty one", async () => {
-    const { user } = renderSettings(<NameCard />, { session: null })
+    const { user } = renderSettings({ session: null, ui: <NameCard /> })
     const field = screen.getByRole("textbox", { name: labels.label })
 
     expect(field).toHaveValue("")
@@ -63,7 +63,7 @@ describe("name card", () => {
 
   it("reports a name that could not be saved", async () => {
     changeNameMock.mockRejectedValueOnce(new Error("Network unavailable"))
-    const { invalidate, user } = renderSettings(<NameCard />)
+    const { invalidate, user } = renderSettings({ ui: <NameCard /> })
     await user.click(screen.getByRole("button", { name: labels.save }))
 
     await waitFor(() => {

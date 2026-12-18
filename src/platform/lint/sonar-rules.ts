@@ -29,26 +29,33 @@ export const recommendedRules = (plugin: unknown): SonarRuleSets => {
   }
 }
 
-const missingFrom = (rules: readonly string[], list: readonly string[]): string[] => rules.filter((rule) => !list.includes(rule))
+const missingFrom = ({ list, rules }: { readonly list: readonly string[]; readonly rules: readonly string[] }): string[] =>
+  rules.filter((rule) => !list.includes(rule))
 
-export const sonarRuleDrift = (recommended: SonarRuleSets, listed: SonarRuleSets = LISTED): string[] => [
-  ...missingFrom(recommended.plain, listed.plain).map(
+export const sonarRuleDrift = ({
+  listed = LISTED,
+  recommended,
+}: {
+  readonly listed?: SonarRuleSets
+  readonly recommended: SonarRuleSets
+}): string[] => [
+  ...missingFrom({ list: listed.plain, rules: recommended.plain }).map(
     (rule) => `${SONAR_PLUGIN}/${rule} is recommended and runs without types: add it to SONAR_RULES in ${DATA_FILE}`,
   ),
-  ...missingFrom(listed.plain, recommended.plain).map(
+  ...missingFrom({ list: recommended.plain, rules: listed.plain }).map(
     (rule) => `${SONAR_PLUGIN}/${rule} is in SONAR_RULES but is no longer a recommended rule that runs without types: remove it`,
   ),
-  ...missingFrom(recommended.typeAware, listed.typeAware).map(
+  ...missingFrom({ list: listed.typeAware, rules: recommended.typeAware }).map(
     (rule) =>
       `${SONAR_PLUGIN}/${rule} is recommended and needs types: add it to SONAR_TYPE_AWARE_RULES in ${DATA_FILE} with what covers it`,
   ),
-  ...missingFrom(listed.typeAware, recommended.typeAware).map(
+  ...missingFrom({ list: recommended.typeAware, rules: listed.typeAware }).map(
     (rule) => `${SONAR_PLUGIN}/${rule} is in SONAR_TYPE_AWARE_RULES but is no longer a recommended rule that needs types: remove it`,
   ),
 ]
 
 export const checkedSonarPlugin = (plugin: unknown): unknown => {
-  const drift = sonarRuleDrift(recommendedRules(plugin))
+  const drift = sonarRuleDrift({ recommended: recommendedRules(plugin) })
 
   if (drift.length > 0) {
     throw new Error(`The recommended rules of eslint-plugin-sonarjs differ from ${DATA_FILE}:\n  ${drift.join("\n  ")}`)

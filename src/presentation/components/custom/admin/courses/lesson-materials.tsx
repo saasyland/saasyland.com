@@ -98,7 +98,7 @@ const AttachmentRow = ({ attachment }: { readonly attachment: Attachment }): JSX
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const [dialog, setDialog] = useState<AttachmentDialogKind>()
-  const title = localize(attachment.title, getCurrentLocale())
+  const title = localize({ locale: getCurrentLocale(), text: attachment.title })
   const Icon = attachment.kind === LESSON_ATTACHMENT_KIND.LINK ? Link2 : FileText
 
   const remove = useMutation({
@@ -193,7 +193,7 @@ const MaterialList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): 
     getItems: (keys) =>
       attachments
         .filter((attachment) => keys.has(attachment.id))
-        .map((attachment) => ({ [CONTENT_TYPE.PLAIN_TEXT]: localize(attachment.title, getCurrentLocale()) })),
+        .map((attachment) => ({ [CONTENT_TYPE.PLAIN_TEXT]: localize({ locale: getCurrentLocale(), text: attachment.title }) })),
 
     onReorder: ({ keys, target }) => {
       const moved = attachments.filter((attachment) => keys.has(attachment.id))
@@ -214,7 +214,11 @@ const MaterialList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): 
   return (
     <GridList aria-label={t("title")} disallowTypeAhead dragAndDropHooks={dragAndDropHooks} items={attachments}>
       {(attachment) => (
-        <GridListItem className={ROW_CLASSNAME} id={attachment.id} textValue={localize(attachment.title, getCurrentLocale())}>
+        <GridListItem
+          className={ROW_CLASSNAME}
+          id={attachment.id}
+          textValue={localize({ locale: getCurrentLocale(), text: attachment.title })}
+        >
           <AttachmentRow attachment={attachment} />
         </GridListItem>
       )}

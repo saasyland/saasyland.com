@@ -88,7 +88,7 @@ const byEntry = (first: { entry: string }, second: { entry: string }): number =>
 
 const bulletsOf = (key: string): number => entryItems(readFileSync(`${CHANGELOG_DIRECTORY}/${key}${ENGLISH_ENTRY}`, "utf8")).length
 
-const perBullet = <Item>(key: string, item: Item): Item[] => Array.from({ length: bulletsOf(key) }, () => item)
+const perBullet = <Item>({ item, key }: { readonly item: Item; readonly key: string }): Item[] => Array.from({ length: bulletsOf(key) }, () => item)
 
 test("documentation loads MDX and follows a sidebar link through the router before the page's MDX has loaded", async ({ appPage, page }) => {
   const errors: string[] = []
@@ -262,7 +262,7 @@ test("the changelog lists its newest days under their dates, newest first, a fix
   page,
 }) => {
   const { days, unreleased } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
-  const newest = changelogPageDays(days, CHANGELOG_FIRST_PAGE)
+  const newest = changelogPageDays({ days, page: CHANGELOG_FIRST_PAGE })
   const shown = [...unreleased, ...newest.flatMap(({ entries }) => entries)]
   const headings = [...(unreleased.length === 0 ? [] : [UNRELEASED_ID]), ...newest.map(({ date }) => date)]
   await page.goto(CHANGELOG_PATH)
@@ -271,7 +271,7 @@ test("the changelog lists its newest days under their dates, newest first, a fix
     .locator(ENTRY_LINKS)
     .evaluateAll((anchors) => anchors.map((anchor) => ({ href: anchor.getAttribute("href") ?? "", name: anchor.getAttribute("aria-label") ?? "" })))
   expect(newest).toHaveLength(Math.min(days.length, CHANGELOG_DAYS_PER_PAGE))
-  expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet(key, entryLinkOf(key))).toSorted(byHref))
+  expect(found.toSorted(byHref)).toStrictEqual(shown.flatMap(({ key }) => perBullet({ key, item: entryLinkOf(key) })).toSorted(byHref))
   expect(await page.locator(SECTION_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(headings)
   const allDays = allDaysLinks(days.map(({ date }) => date))
   await expect(page.getByRole("navigation", { exact: true, name: englishChangelogPage.allDays })).toBeVisible()
@@ -322,14 +322,14 @@ test("every page of the changelog lists its own days, links every bullet to its 
   for (const number of Array.from({ length: pages }, (_, index) => CHANGELOG_FIRST_PAGE + index)) {
     await page.goto(changelogPagePath(number))
     await appPage.waitForAppReady()
-    const shown = changelogPageDays(days, number)
+    const shown = changelogPageDays({ days, page: number })
     expect(await page.locator(DAY_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(shown.map(({ date }) => date))
     for (const { date, entries } of shown) {
       const links = await page.locator(dayEntryLinks(date)).evaluateAll((anchors) =>
         anchors.map((anchor) => ({ entry: anchor.getAttribute("href") ?? "", release: anchor.nextElementSibling?.getAttribute("href") ?? "" })),
       )
       const expected = entries.flatMap(({ key, release }) =>
-        perBullet(key, { entry: entryLinkOf(key).href, release: release === undefined ? "" : releaseHrefOf(release) }),
+        perBullet({ key, item: { entry: entryLinkOf(key).href, release: release === undefined ? "" : releaseHrefOf(release) } }),
       )
       expect(links.toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
     }

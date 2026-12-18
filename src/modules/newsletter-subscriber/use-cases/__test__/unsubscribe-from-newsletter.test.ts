@@ -38,7 +38,9 @@ describe("unsubscribe-from-newsletter", () => {
     expect.hasAssertions()
     dbMocks.updateMock.mockClear()
 
-    await expect(executeMutation(unsubscribeFromNewsletterMutation, { token: TOKEN })).resolves.toMatchObject({ unsubscribed: true })
+    await expect(executeMutation({ options: unsubscribeFromNewsletterMutation, variables: { token: TOKEN } })).resolves.toMatchObject({
+      unsubscribed: true,
+    })
 
     expect(dbMocks.updateMock).toHaveBeenCalledOnce()
     expect(dbMocks.set).toHaveBeenCalledWith(expect.objectContaining({ status: NEWSLETTER_STATUS.UNSUBSCRIBED }))

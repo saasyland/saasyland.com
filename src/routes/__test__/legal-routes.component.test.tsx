@@ -128,11 +128,13 @@ it.each(I18N.SUPPORTED_LOCALES)("renders every legal document completely in %s",
       throw new Error(`The ${document} route has no page component`)
     }
 
-    const view = renderWithRouter(
-      <IntlProvider locale={locale} messages={messages}>
-        <Page />
-      </IntlProvider>,
-    )
+    const view = renderWithRouter({
+      ui: (
+        <IntlProvider locale={locale} messages={messages}>
+          <Page />
+        </IntlProvider>
+      ),
+    })
     const title = screen.getByRole("heading", { level: 1 })
     expect(messages).toHaveProperty(["pages", "legal", document, "title"], title.textContent)
     expect(messages).toHaveProperty(["pages", "legal", document, "lastUpdated"], title.nextElementSibling?.nextElementSibling?.textContent)

@@ -61,7 +61,13 @@ interface RefundRequest {
   readonly orderId: string
 }
 
-const refundTerms = ({ amount, comment, reason }: RefundForm, { idempotencyKey, orderId }: RefundRequest): Order["refundOrder"] => ({
+const refundTerms = ({
+  refundForm: { amount, comment, reason },
+  refundRequest: { idempotencyKey, orderId },
+}: {
+  readonly refundForm: RefundForm
+  readonly refundRequest: RefundRequest
+}): Order["refundOrder"] => ({
   amount,
   ...(comment.trim() !== "" && { comment }),
   idempotencyKey,
@@ -74,8 +80,18 @@ const REFUND_ERROR_MESSAGES: Readonly<Record<string, "inProgress" | "refused">> 
   [ERROR_CODES.VALIDATION]: "refused",
 }
 
-const refundErrors = (value: RefundForm, { orderId, refundable }: RefundTarget, idempotencyKey: string): Record<string, string> => {
-  const issues = orderZodSchemas.refundOrder.safeParse(refundTerms(value, { idempotencyKey, orderId })).error?.issues ?? []
+const refundErrors = ({
+  idempotencyKey,
+  refundTarget: { orderId, refundable },
+  value,
+}: {
+  readonly idempotencyKey: string
+  readonly refundTarget: RefundTarget
+  readonly value: RefundForm
+}): Record<string, string> => {
+  const issues =
+    orderZodSchemas.refundOrder.safeParse(refundTerms({ refundForm: value, refundRequest: { idempotencyKey, orderId } })).error?.issues ??
+    []
   const errors = Object.fromEntries(issues.map(({ message, path: [field] }) => [String(field), message]))
 
   if (errors["amount"] === undefined && value.amount > refundable.amount) {
@@ -226,10 +242,10 @@ const RefundOrderForm = ({
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      refund.mutate(refundTerms(value, { idempotencyKey, orderId }))
+      refund.mutate(refundTerms({ refundForm: value, refundRequest: { idempotencyKey, orderId } }))
     },
 
-    validators: { onChange: ({ value }) => ({ fields: refundErrors(value, { orderId, refundable }, idempotencyKey) }) },
+    validators: { onChange: ({ value }) => ({ fields: refundErrors({ idempotencyKey, refundTarget: { orderId, refundable }, value }) }) },
   })
 
   return (
@@ -238,7 +254,7 @@ const RefundOrderForm = ({
       method="post"
       noValidate
       onSubmit={(event) => {
-        void submitForm(event, form)
+        void submitForm({ event, form })
       }}
     >
       <DialogHeader>

@@ -5,7 +5,15 @@ interface Positioned {
   readonly position: number
 }
 
-export const reorder = (items: readonly Positioned[], id: string, position: number): Positioned[] => {
+export const reorder = ({
+  id,
+  items,
+  position,
+}: {
+  readonly id: string
+  readonly items: readonly Positioned[]
+  readonly position: number
+}): Positioned[] => {
   const item = items.find((entry) => entry.id === id)
 
   if (item === undefined) {

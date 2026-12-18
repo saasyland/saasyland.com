@@ -74,7 +74,7 @@ const movedProperty = (utility: string): string => MOVEMENT_UTILITY.exec(utility
 
 const isStarting = ({ variants }: ClassToken): boolean => variants.includes(STARTING_VARIANT)
 
-const endsOn = (entry: ClassToken, tokens: readonly ClassToken[]): boolean => {
+const endsOn = ({ entry, tokens }: { readonly entry: ClassToken; readonly tokens: readonly ClassToken[] }): boolean => {
   const outer = new Set(entry.variants.filter((variant) => variant !== STARTING_VARIANT))
 
   return tokens.some(
@@ -113,7 +113,7 @@ export const startingEndValue = defineRule({
   create: (context) =>
     classTokenVisitor((node, tokens) => {
       for (const token of tokens.filter((candidate) => isStarting(candidate) && movedProperty(candidate.utility) !== "")) {
-        if (!endsOn(token, tokens)) {
+        if (!endsOn({ entry: token, tokens })) {
           context.report({ data: { property: movedProperty(token.utility), utility: token.utility }, messageId: "end", node })
         }
       }

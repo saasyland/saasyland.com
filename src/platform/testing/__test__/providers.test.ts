@@ -59,7 +59,7 @@ const checkoutBody = (productId: string) => ({
 
 const adHocPrice = (amount: number) => ({ amount_type: POLAR_FIXED_PRICE, price_amount: amount, price_currency: POLAR_PRICE_CURRENCY })
 
-const post = (url: string, body: unknown, token: string): Promise<Response> =>
+const post = ({ body, token, url }: { readonly body: unknown; readonly token: string; readonly url: string }): Promise<Response> =>
   fetch(url, {
     body: JSON.stringify(body),
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -89,7 +89,7 @@ describe("Resend test double", () => {
       { from: env.RESEND_EMAIL_FROM, html: "<p>Hi</p>", subject: "Hi", to: "ada@example.test", tracking: true },
     ],
   ])("answers 422 to %s, delivers nothing and records the refusal", async (_case, body) => {
-    const response = await post(RESEND_EMAILS, body, env.RESEND_API_KEY)
+    const response = await post({ body, token: env.RESEND_API_KEY, url: RESEND_EMAILS })
 
     expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
     await expect(response.json()).resolves.toMatchObject({ name: "validation_error" })
@@ -98,7 +98,7 @@ describe("Resend test double", () => {
   })
 
   it("answers 401 to a request without the configured API key", async () => {
-    const response = await post(RESEND_EMAILS, {}, "re_wrong")
+    const response = await post({ body: {}, token: "re_wrong", url: RESEND_EMAILS })
 
     expect(response.status).toBe(HTTP_STATUS.UNAUTHORIZED)
     expect(takeProviderRefusals()).toHaveLength(1)
@@ -134,7 +134,11 @@ describe("Polar test double", () => {
   it("opens a customer session on Polar's portal for a customer it holds, as the Better Auth portal asks", async () => {
     const order = createPolarOrder({ externalCustomerId: "portal-customer", productId: STARTER_KIT.id })
 
-    const response = await post(POLAR_CUSTOMER_SESSIONS, { external_customer_id: "portal-customer" }, env.POLAR_ACCESS_TOKEN)
+    const response = await post({
+      body: { external_customer_id: "portal-customer" },
+      token: env.POLAR_ACCESS_TOKEN,
+      url: POLAR_CUSTOMER_SESSIONS,
+    })
 
     expect(response.status).toBe(HTTP_STATUS.CREATED)
     const session = customerSessionSchema.parse(await response.json())
@@ -145,7 +149,11 @@ describe("Polar test double", () => {
   })
 
   it("refuses a customer session for a customer it does not hold, as Polar does", async () => {
-    const response = await post(POLAR_CUSTOMER_SESSIONS, { external_customer_id: "unknown-customer" }, env.POLAR_ACCESS_TOKEN)
+    const response = await post({
+      body: { external_customer_id: "unknown-customer" },
+      token: env.POLAR_ACCESS_TOKEN,
+      url: POLAR_CUSTOMER_SESSIONS,
+    })
 
     expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
     expect(takeProviderRefusals()).toStrictEqual([`POST ${POLAR_CUSTOMER_SESSIONS}: body.external_customer_id: Customer does not exist.`])
@@ -172,7 +180,7 @@ describe("Polar test double", () => {
   it("answers 422 to a checkout for a product the organization does not sell and records why", async () => {
     const productId = crypto.randomUUID()
 
-    const response = await post(POLAR_CHECKOUTS, checkoutBody(productId), env.POLAR_ACCESS_TOKEN)
+    const response = await post({ body: checkoutBody(productId), token: env.POLAR_ACCESS_TOKEN, url: POLAR_CHECKOUTS })
 
     expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
     expect(takeProviderRefusals()).toStrictEqual([
@@ -184,7 +192,7 @@ describe("Polar test double", () => {
   it("forgets the products a test seeded when it is reset", async () => {
     polarApi.reset()
 
-    const response = await post(POLAR_CHECKOUTS, checkoutBody(MONTHLY_PLAN.id), env.POLAR_ACCESS_TOKEN)
+    const response = await post({ body: checkoutBody(MONTHLY_PLAN.id), token: env.POLAR_ACCESS_TOKEN, url: POLAR_CHECKOUTS })
 
     expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
     expect(takeProviderRefusals()).toHaveLength(1)
@@ -196,7 +204,11 @@ describe("Polar test double", () => {
     ["a checkout priced for a product it does not sell", { prices: { [MONTHLY_PLAN.id]: [adHocPrice(STARTER_KIT.price.amount)] } }, "body"],
     ["a checkout priced under Polar's minimum", { prices: { [STARTER_KIT.id]: [adHocPrice(POLAR_MINIMUM_PRICE_AMOUNT - 1)] } }, "body"],
   ])("answers 422 to %s and records the refusal", async (_case, change, location) => {
-    const response = await post(POLAR_CHECKOUTS, { ...checkoutBody(STARTER_KIT.id), ...change }, env.POLAR_ACCESS_TOKEN)
+    const response = await post({
+      body: { ...checkoutBody(STARTER_KIT.id), ...change },
+      token: env.POLAR_ACCESS_TOKEN,
+      url: POLAR_CHECKOUTS,
+    })
 
     expect(response.status).toBe(HTTP_STATUS.UNPROCESSABLE_CONTENT)
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`: ${location}: `)])

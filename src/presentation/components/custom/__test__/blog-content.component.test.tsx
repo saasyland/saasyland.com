@@ -11,11 +11,13 @@ const BlogContent = () => blogContent.useContent("post.mdx")
 
 it("renders blog MDX through the shared component map", async () => {
   await blogContent.preload("post.mdx")
-  renderWithRouter(
-    <Suspense>
-      <BlogContent />
-    </Suspense>,
-  )
+  renderWithRouter({
+    ui: (
+      <Suspense>
+        <BlogContent />
+      </Suspense>
+    ),
+  })
   expect(await screen.findByText("Compiled MDX body")).toBeInTheDocument()
 })
 

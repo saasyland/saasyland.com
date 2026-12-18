@@ -50,10 +50,14 @@ const transformPage = vi.hoisted(() => vi.fn<(page: Response) => Response>())
 const starCountRewrite = vi.hoisted(() => vi.fn((page: Response, _context: { locale: string }) => page))
 const starCountRefresh = vi.hoisted(() => vi.fn<() => Promise<void>>())
 
-class TestHTMLRewriter {
+class TestHTMLRewriter implements HTMLRewriter {
   on(selector: string, handlers: HTMLRewriterElementContentHandlers): this {
     rewriteHandlers(selector, handlers)
 
+    return this
+  }
+
+  onDocument(): this {
     return this
   }
 
@@ -85,8 +89,13 @@ afterEach(() => {
   vi.unstubAllEnvs()
   vi.unstubAllGlobals()
 })
-const headersNamed = (response: Response, names: readonly string[]): Record<string, string | null> =>
-  Object.fromEntries(names.map((name) => [name, response.headers.get(name)]))
+const headersNamed = ({
+  names,
+  response,
+}: {
+  readonly names: readonly string[]
+  readonly response: Response
+}): Record<string, string | null> => Object.fromEntries(names.map((name) => [name, response.headers.get(name)]))
 
 const POLICY_HEADER = SECURITY_HEADER.CONTENT_SECURITY_POLICY
 
@@ -101,7 +110,7 @@ it.each([
 ])("sends the security headers with a $kind response", async ({ url }) => {
   const response = await worker.fetch(new Request(url), env)
 
-  expect(headersNamed(response, Object.keys(OTHER_SECURITY_HEADERS))).toStrictEqual(OTHER_SECURITY_HEADERS)
+  expect(headersNamed({ names: Object.keys(OTHER_SECURITY_HEADERS), response })).toStrictEqual(OTHER_SECURITY_HEADERS)
   expect(response.headers.get(POLICY_HEADER)?.split("; ")).toEqual(expect.arrayContaining(BASE_POLICY.split("; ")))
 })
 
@@ -111,8 +120,12 @@ it("gives every page the Worker renders a script policy with a nonce of its own,
 
   expect(renderedNonce(0)).toMatch(/^[\da-f]{32}$/u)
   expect(renderedNonce(1)).not.toBe(renderedNonce(0))
-  expect(first.headers.get(POLICY_HEADER)).toBe(documentPolicy(renderedNonce(0), [polarCheckoutOrigin(env.POLAR_SERVER)]))
-  expect(second.headers.get(POLICY_HEADER)).toBe(documentPolicy(renderedNonce(1), [polarCheckoutOrigin(env.POLAR_SERVER)]))
+  expect(first.headers.get(POLICY_HEADER)).toBe(
+    documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce: renderedNonce(0) }),
+  )
+  expect(second.headers.get(POLICY_HEADER)).toBe(
+    documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce: renderedNonce(1) }),
+  )
   expect(first.headers.get(POLICY_HEADER)).toContain("frame-ancestors 'none'")
 })
 
@@ -125,7 +138,7 @@ it.each([ROUTES.PREVIEW.LANDING, `/pl-PL${ROUTES.PREVIEW.LANDING}`])(
     const page = await worker.fetch(new Request("http://localhost/auth/sign-in"), env)
 
     expect(preview.headers.get(POLICY_HEADER)).toBe(
-      documentPolicy(renderedNonce(0), [polarCheckoutOrigin(env.POLAR_SERVER)]).replace(
+      documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce: renderedNonce(0) }).replace(
         CONTENT_SECURITY_POLICY.FRAME_ANCESTORS,
         SELF_FRAMING.FRAME_ANCESTORS,
       ),
@@ -183,7 +196,9 @@ it("gives every prerendered page a nonce of its own in the header, and on the sc
   rewriteHandlers.mockClear()
   const second = await worker.fetch(new Request("http://localhost/docs"), env)
 
-  expect(first.headers.get(POLICY_HEADER)).toBe(documentPolicy(policyNonce(first), [polarCheckoutOrigin(env.POLAR_SERVER)]))
+  expect(first.headers.get(POLICY_HEADER)).toBe(
+    documentPolicy({ frameSources: [polarCheckoutOrigin(env.POLAR_SERVER)], nonce: policyNonce(first) }),
+  )
   expect(policyNonce(second)).not.toBe(policyNonce(first))
   expect(firstScripts).toStrictEqual([["nonce", policyNonce(first)]])
   expect(await nonceOnScripts()).toStrictEqual([["nonce", policyNonce(second)]])
@@ -201,7 +216,7 @@ it.each(["prerendered", "rendered"])(
 
     const response = await worker.fetch(new Request("http://localhost/docs"), env)
 
-    expect(headersNamed(response, ["cache-control", "content-length", "etag", "last-modified"])).toStrictEqual({
+    expect(headersNamed({ names: ["cache-control", "content-length", "etag", "last-modified"], response })).toStrictEqual({
       "cache-control": "private, no-cache",
       "content-length": null,
       etag: null,
@@ -228,14 +243,14 @@ it("replaces a security header that an asset rule or the response already set, s
 
   const response = await worker.fetch(new Request("http://localhost/fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2"), env)
 
-  expect(headersNamed(response, Object.keys(SECURITY_HEADERS))).toStrictEqual(SECURITY_HEADERS)
+  expect(headersNamed({ names: Object.keys(SECURITY_HEADERS), response })).toStrictEqual(SECURITY_HEADERS)
 })
 
 it("asks browsers to keep using HTTPS only on HTTPS responses", async () => {
   const secure = await worker.fetch(new Request("https://example.com/"), env)
   const local = await worker.fetch(new Request("http://localhost/"), env)
 
-  expect(headersNamed(secure, Object.keys(HTTPS_SECURITY_HEADERS))).toStrictEqual(HTTPS_SECURITY_HEADERS)
+  expect(headersNamed({ names: Object.keys(HTTPS_SECURITY_HEADERS), response: secure })).toStrictEqual(HTTPS_SECURITY_HEADERS)
   expect(local.headers.get("strict-transport-security")).toBeNull()
 })
 
@@ -256,7 +271,7 @@ it("sends a request for a page that moved to its successor before locale handlin
   const response = await worker.fetch(new Request("http://localhost/pl/signup?ref=old"), env)
   expect(response.status).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
   expect(response.headers.get("location")).toBe(`http://localhost/pl-PL${ROUTES.AUTH.SIGN_UP}?ref=old`)
-  expect(headersNamed(response, Object.keys(OTHER_SECURITY_HEADERS))).toStrictEqual(OTHER_SECURITY_HEADERS)
+  expect(headersNamed({ names: Object.keys(OTHER_SECURITY_HEADERS), response })).toStrictEqual(OTHER_SECURITY_HEADERS)
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 it("renders a page without a prerendered asset through TanStack Start", async () => {
@@ -325,7 +340,7 @@ it.each(MISSING_FILES)(
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
     expect(response.headers.get("cache-control")).toBe(MISSING_FILE_CACHE_CONTROL)
     expect(await response.text()).toBe("")
-    expect(headersNamed(response, Object.keys({ ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS }))).toStrictEqual({
+    expect(headersNamed({ names: Object.keys({ ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS }), response })).toStrictEqual({
       ...SECURITY_HEADERS,
       ...HTTPS_SECURITY_HEADERS,
     })
@@ -356,7 +371,7 @@ it.each(MISSING_FILES)(
 
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.body).toBe(file.body)
-    expect(headersNamed(response, ["cache-control", "content-type"])).toStrictEqual({
+    expect(headersNamed({ names: ["cache-control", "content-type"], response })).toStrictEqual({
       "cache-control": IMMUTABLE_CACHE_CONTROL,
       "content-type": "text/javascript",
     })
@@ -511,7 +526,7 @@ it.each([
   expect(fetchHandler).toHaveBeenCalledExactlyOnceWith(request, { context: { nonce: renderedNonce(0) } })
 })
 
-const runElementHandler = async (selector: string, element: object): Promise<void> => {
+const runElementHandler = async ({ element, selector }: { readonly element: object; readonly selector: string }): Promise<void> => {
   const handlers = new Map(rewriteHandlers.mock.calls).get(selector)
   if (!handlers?.element) {
     throw new Error(`The Worker registered no ${selector} element handler`)
@@ -537,9 +552,12 @@ it.each([
 
   const response = await worker.fetch(new Request(`http://localhost${pathname}`, { headers: { [COUNTRY_HEADER]: "PL" } }), env)
   const setAttribute = vi.fn<(name: string, value: string) => void>()
-  await runElementHandler("body", { setAttribute })
+  await runElementHandler({ element: { setAttribute }, selector: "body" })
   const setInnerContent = vi.fn<(text: string) => void>()
-  await runElementHandler(`[${TIER_PRICE_SLOT.REGIONAL_PRICE}]`, { getAttribute: () => LICENSE_TIER.CORE, setInnerContent })
+  await runElementHandler({
+    element: { getAttribute: () => LICENSE_TIER.CORE, setInnerContent },
+    selector: `[${TIER_PRICE_SLOT.REGIONAL_PRICE}]`,
+  })
 
   expect(await response.text()).toBe("regional page")
   expect(transformPage.mock.calls.at(-1)?.[0].headers.get("link")).toContain(
@@ -547,7 +565,7 @@ it.each([
   )
   expect(setAttribute.mock.calls.map(([name]) => name)).toStrictEqual([TIER_PRICE_SLOT.STAMP, PPP_ATTRIBUTE])
   expect(setInnerContent.mock.calls.map(([text]) => text.replaceAll(/\s/gu, " "))).toStrictEqual([price])
-  expect(headersNamed(response, Object.keys(OTHER_SECURITY_HEADERS))).toStrictEqual(OTHER_SECURITY_HEADERS)
+  expect(headersNamed({ names: Object.keys(OTHER_SECURITY_HEADERS), response })).toStrictEqual(OTHER_SECURITY_HEADERS)
 })
 
 it("writes the star count into every document in the locale of the page", async () => {
@@ -575,11 +593,11 @@ it.each(["prerendered", "rendered"])(
 
     const response = await worker.fetch(new Request("http://localhost/docs", { headers: { Cookie: `${sessionCookie}=token` } }), env)
     const setAttribute = vi.fn()
-    await runElementHandler("html", { setAttribute })
+    await runElementHandler({ element: { setAttribute }, selector: "html" })
 
     expect(await response.text()).toBe("marked page")
     expect(setAttribute).toHaveBeenCalledExactlyOnceWith(SESSION_ATTRIBUTE, "")
-    expect(headersNamed(response, ["Cache-Control", "Vary"])).toStrictEqual({
+    expect(headersNamed({ names: ["Cache-Control", "Vary"], response })).toStrictEqual({
       "Cache-Control": "private, no-cache",
       Vary: "Accept-Encoding, Cookie",
     })
@@ -593,7 +611,10 @@ it("leaves the HTML of a request without the session cookie unmarked, and still 
 
   expect(await response.text()).toBe("<html>Page</html>")
   expect(rewriteHandlers).not.toHaveBeenCalledWith("html", expect.anything())
-  expect(headersNamed(response, ["Cache-Control", "Vary"])).toStrictEqual({ "Cache-Control": "private, no-cache", Vary: "Cookie" })
+  expect(headersNamed({ names: ["Cache-Control", "Vary"], response })).toStrictEqual({
+    "Cache-Control": "private, no-cache",
+    Vary: "Cookie",
+  })
 })
 
 it("serves a course cover itself, without the locale middleware or TanStack Start", async () => {
@@ -611,7 +632,7 @@ it("serves a course cover itself, without the locale middleware or TanStack Star
   expect(await response.text()).toBe("RIFF")
   expect(response.headers.get("content-type")).toBe("image/webp")
   expect(response.headers.get("set-cookie")).toBeNull()
-  expect(headersNamed(response, Object.keys(HTTPS_SECURITY_HEADERS))).toStrictEqual(HTTPS_SECURITY_HEADERS)
+  expect(headersNamed({ names: Object.keys(HTTPS_SECURITY_HEADERS), response })).toStrictEqual(HTTPS_SECURITY_HEADERS)
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 
@@ -638,7 +659,7 @@ it("serves the business logo itself, before the courses' media handler", async (
   expect(response.status).toBe(HTTP_STATUS.OK)
   expect(await response.text()).toBe("PNG")
   expect(response.headers.get("content-type")).toBe("image/png")
-  expect(headersNamed(response, Object.keys(HTTPS_SECURITY_HEADERS))).toStrictEqual(HTTPS_SECURITY_HEADERS)
+  expect(headersNamed({ names: Object.keys(HTTPS_SECURITY_HEADERS), response })).toStrictEqual(HTTPS_SECURITY_HEADERS)
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 

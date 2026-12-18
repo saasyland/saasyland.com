@@ -31,7 +31,7 @@ const COVER_PATH = new URLPattern({
 })
 
 export const serveCover = (request: Request): Promise<Response> =>
-  serveStoredImage(request, { cacheName: EDGE_CACHE_NAME, contentType: coverContentType, pattern: COVER_PATH })
+  serveStoredImage({ request, storedImageRoute: { cacheName: EDGE_CACHE_NAME, contentType: coverContentType, pattern: COVER_PATH } })
 
 const publishedCourse = eq(course.status, COURSE_STATUS.PUBLISHED)
 
@@ -116,12 +116,12 @@ export const serveCourseSitemap = async (request: Request): Promise<Response> =>
   }
 
   if (new URL(request.url).pathname !== ROUTES.SITEMAPS.COURSES) {
-    return emptyResponse(HTTP_STATUS.NOT_FOUND)
+    return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   const headers = { "Cache-Control": SITEMAP_CACHE_CONTROL, "Content-Type": SITEMAP_CONTENT_TYPE }
   if (request.method === HTTP_METHOD.HEAD) {
-    return emptyResponse(HTTP_STATUS.OK, headers)
+    return emptyResponse({ headers, status: HTTP_STATUS.OK })
   }
 
   return new Response(buildSitemap(await listCoursePages()), { headers })

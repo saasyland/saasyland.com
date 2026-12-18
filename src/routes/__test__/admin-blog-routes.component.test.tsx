@@ -48,7 +48,7 @@ const renderBlog = (posts: readonly BlogPostRow[] = [PRICING, LAUNCH]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(blogPostsQuery.queryKey, [...posts])
 
-  return renderAdminPage(BlogRoute.options.component, { path: "/admin/blog", queryClient })
+  return renderAdminPage({ Page: BlogRoute.options.component, path: "/admin/blog", queryClient })
 }
 
 const rowOf = (title: string): HTMLElement => {
@@ -60,7 +60,13 @@ const rowOf = (title: string): HTMLElement => {
   return row
 }
 
-const openMenu = async (user: ReturnType<typeof userEvent.setup>, title: string): Promise<HTMLElement> => {
+const openMenu = async ({
+  title,
+  user,
+}: {
+  readonly title: string
+  readonly user: ReturnType<typeof userEvent.setup>
+}): Promise<HTMLElement> => {
   await user.click(screen.getByRole("button", { name: labels.actions.menu.replace("{title}", title) }))
 
   return screen.findByRole("menu")
@@ -121,7 +127,7 @@ describe("admin blog", () => {
     const user = controlTimers()
     renderBlog()
 
-    await fill(user, screen.getByRole("searchbox", { name: labels.table.search }), "launch")
+    await fill({ field: screen.getByRole("searchbox", { name: labels.table.search }), text: "launch", user })
     await passTime(DATA_GRID_TYPING_DELAY_MS)
 
     expect(screen.getAllByRole("row")).toHaveLength(2)
@@ -132,7 +138,7 @@ describe("admin blog", () => {
     const user = userEvent.setup()
     renderBlog()
 
-    const menu = await openMenu(user, "Pricing")
+    const menu = await openMenu({ title: "Pricing", user })
     expect(
       within(menu)
         .getAllByRole("menuitem")
@@ -149,13 +155,13 @@ describe("admin blog", () => {
     renderBlog()
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } })
 
-    await user.click(within(await openMenu(user, "Launch notes")).getByRole("menuitem", { name: labels.actions.copyLink }))
+    await user.click(within(await openMenu({ title: "Launch notes", user })).getByRole("menuitem", { name: labels.actions.copyLink }))
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(labels.actions.copied)
     })
     expect(writeText).toHaveBeenCalledWith(new URL("/blog/launch", globalThis.location.origin).href)
 
-    await user.click(within(await openMenu(user, "Launch notes")).getByRole("menuitem", { name: labels.actions.copyLink }))
+    await user.click(within(await openMenu({ title: "Launch notes", user })).getByRole("menuitem", { name: labels.actions.copyLink }))
     await waitFor(() => {
       expect(toast.error).toHaveBeenCalledWith(labels.actions.copyFailed)
     })
@@ -183,7 +189,7 @@ describe("admin blog export", () => {
 describe("admin blog skeleton", () => {
   it("renders the skeleton of the blog page", () => {
     const page = markupOf(<AdminBlogPending />)
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/blog", routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/blog", routeTree }), ui: <AdminPending /> })
 
     expect(container.querySelectorAll('[aria-busy="true"]')).toHaveLength(1)
     expect(busyMarkup(container)).toBe(page)
@@ -191,7 +197,7 @@ describe("admin blog skeleton", () => {
 
   it("renders the skeleton of the post editor", () => {
     const page = markupOf(<AdminPostEditorPending />)
-    const { container } = renderWithRouter(<AdminPending />, { router: createTestRouter("/admin/blog/notes", routeTree) })
+    const { container } = renderWithRouter({ router: createTestRouter({ path: "/admin/blog/notes", routeTree }), ui: <AdminPending /> })
 
     expect(busyMarkup(container)).toBe(page)
   })

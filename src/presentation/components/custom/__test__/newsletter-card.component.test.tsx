@@ -43,12 +43,14 @@ const renderCard = ({ isSubscribed = false, session = createAuthSessionFixture()
   queryClient.setQueryData(getNewsletterSubscriptionQuery.queryKey, { isSubscribed })
   vi.spyOn(getCurrentSessionQuery, "queryFn").mockResolvedValue(session)
   const subscriptionRequest = vi.spyOn(getNewsletterSubscriptionQuery, "queryFn").mockResolvedValue({ isSubscribed })
-  renderWithRouter(
-    <IntlProvider locale="en-US" messages={messages}>
-      <NewsletterCard />
-    </IntlProvider>,
-    { queryClient },
-  )
+  renderWithRouter({
+    queryClient,
+    ui: (
+      <IntlProvider locale="en-US" messages={messages}>
+        <NewsletterCard />
+      </IntlProvider>
+    ),
+  })
 
   return { queryClient, subscriptionRequest, user: userEvent.setup({ delay: null }) }
 }

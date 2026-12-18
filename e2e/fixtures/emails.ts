@@ -25,33 +25,38 @@ const sentEmailsSchema = zod.array(
 
 type SentEmail = zod.infer<typeof sentEmailsSchema>[number]
 
-export const getSentEmails = async (request: APIRequestContext, recipient: string): Promise<zod.infer<typeof sentEmailsSchema>> => {
+export const getSentEmails = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }): Promise<zod.infer<typeof sentEmailsSchema>> => {
   const response = await request.get("/__test/emails", { params: { to: recipient } })
   expect(response.ok()).toBe(true)
   return sentEmailsSchema.parse(await response.json())
 }
 
-const emailsFor = async (request: APIRequestContext, recipient: string, purpose: string): Promise<zod.infer<typeof sentEmailsSchema>> =>
-  (await getSentEmails(request, recipient)).filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`))
+const emailsFor = async ({ purpose, recipient, request }: { readonly purpose: string; readonly recipient: string; readonly request: APIRequestContext }): Promise<zod.infer<typeof sentEmailsSchema>> =>
+  (await getSentEmails({ request, recipient })).filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`))
 
 const subjectSchema = zod.object({ subject: zod.string() })
 
 const verificationSubject = (locale: SupportedLocale): string =>
   subjectSchema.parse(JSON.parse(readFileSync(new URL(`../../messages/${locale}/emails.verify-email.json`, import.meta.url), "utf8"))).subject
 
-export const expectNoEmail = async (request: APIRequestContext, recipient: string): Promise<void> => {
-  expect(await getSentEmails(request, recipient)).toEqual([])
+export const expectNoEmail = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }): Promise<void> => {
+  expect(await getSentEmails({ request, recipient })).toEqual([])
 }
 
-export const expectVerificationEmail = async (
-  request: APIRequestContext,
-  recipient: string,
+export const expectVerificationEmail = async ({
   expectedCount = 1,
-  locale: SupportedLocale = I18N.DEFAULT_LOCALE,
-): Promise<URL> => {
-  await expect.poll(async () => (await emailsFor(request, recipient, VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL)).length).toBe(expectedCount)
+  locale = I18N.DEFAULT_LOCALE,
+  recipient,
+  request,
+}: {
+  readonly expectedCount?: number
+  readonly locale?: SupportedLocale
+  readonly recipient: string
+  readonly request: APIRequestContext
+}): Promise<URL> => {
+  await expect.poll(async () => (await emailsFor({ request, recipient, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL })).length).toBe(expectedCount)
 
-  const emails = await emailsFor(request, recipient, VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL)
+  const emails = await emailsFor({ request, recipient, purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL })
   const email = emails.at(-1)
   if (!email) throw new Error(`No verification email was sent to ${recipient}`)
 
@@ -67,66 +72,75 @@ export const expectVerificationEmail = async (
   return verificationUrl
 }
 
-export const latestEmail = async (
-  request: APIRequestContext,
-  recipient: string,
-  purpose: string,
-  expectedCount: number,
-): Promise<SentEmail> => {
-  await expect.poll(async () => (await emailsFor(request, recipient, purpose)).length).toBe(expectedCount)
+export const latestEmail = async ({
+  expectedCount,
+  purpose,
+  recipient,
+  request,
+}: {
+  readonly expectedCount: number
+  readonly purpose: string
+  readonly recipient: string
+  readonly request: APIRequestContext
+}): Promise<SentEmail> => {
+  await expect.poll(async () => (await emailsFor({ request, recipient, purpose })).length).toBe(expectedCount)
 
-  const email = (await emailsFor(request, recipient, purpose)).at(-1)
+  const email = (await emailsFor({ request, recipient, purpose })).at(-1)
   if (!email) throw new Error(`No ${purpose} email was sent to ${recipient}`)
 
   expect(email.to).toEqual([recipient])
   return email
 }
 
-export const linkTo = (html: string, path: string): URL => {
+export const linkTo = ({ html, path }: { readonly html: string; readonly path: string }): URL => {
   const link = [...html.matchAll(/href="([^"]+)"/gu)].map(([, href]) => href ?? "").find((href) => new URL(href.replaceAll("&amp;", "&")).pathname.includes(path))
   if (link === undefined) throw new Error(`The email has no link to ${path}`)
 
   return new URL(link.replaceAll("&amp;", "&"))
 }
 
-export const expectExistingAccountEmail = async (
-  request: APIRequestContext,
-  recipient: string,
+export const expectExistingAccountEmail = async ({
   expectedCount = 1,
-): Promise<{ resetPasswordUrl: URL; signInUrl: URL }> => {
-  const email = await latestEmail(request, recipient, ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT, expectedCount)
+  recipient,
+  request,
+}: {
+  readonly expectedCount?: number
+  readonly recipient: string
+  readonly request: APIRequestContext
+}): Promise<{ resetPasswordUrl: URL; signInUrl: URL }> => {
+  const email = await latestEmail({ request, recipient, purpose: ACCOUNT_EMAIL_PURPOSE.EXISTING_ACCOUNT, expectedCount })
 
   expect(email.subject).toBe(`You already have a ${APP_NAME} account`)
   expect(email.html).toContain('lang="en-US"')
   expect(email.html).not.toContain("/auth/verify-email")
-  return { resetPasswordUrl: linkTo(email.html, "/auth/forgot-password"), signInUrl: linkTo(email.html, "/auth/sign-in") }
+  return { resetPasswordUrl: linkTo({ html: email.html, path: "/auth/forgot-password" }), signInUrl: linkTo({ html: email.html, path: "/auth/sign-in" }) }
 }
 
-export const expectResetPasswordEmail = async (request: APIRequestContext, recipient: string, expectedCount = 1): Promise<URL> => {
-  const email = await latestEmail(request, recipient, VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, expectedCount)
+export const expectResetPasswordEmail = async ({ expectedCount = 1, recipient, request }: { readonly expectedCount?: number; readonly recipient: string; readonly request: APIRequestContext }): Promise<URL> => {
+  const email = await latestEmail({ request, recipient, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD, expectedCount })
 
   expect(email.subject).toBe("Reset your password")
-  return linkTo(email.html, "/auth/reset-password")
+  return linkTo({ html: email.html, path: "/auth/reset-password" })
 }
 
-export const expectPasswordChangedEmail = async (request: APIRequestContext, recipient: string): Promise<void> => {
-  const email = await latestEmail(request, recipient, ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED, 1)
+export const expectPasswordChangedEmail = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }): Promise<void> => {
+  const email = await latestEmail({ request, recipient, purpose: ACCOUNT_EMAIL_PURPOSE.PASSWORD_CHANGED, expectedCount: 1 })
 
   expect(email.subject).toBe(`Your ${APP_NAME} password was changed`)
   expect(email.html).toContain("/auth/forgot-password")
 }
 
-export const expectChangeEmailConfirmation = async (request: APIRequestContext, recipient: string): Promise<URL> => {
-  const email = await latestEmail(request, recipient, ACCOUNT_EMAIL_PURPOSE.CHANGE_EMAIL_CONFIRMATION, 1)
+export const expectChangeEmailConfirmation = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }): Promise<URL> => {
+  const email = await latestEmail({ request, recipient, purpose: ACCOUNT_EMAIL_PURPOSE.CHANGE_EMAIL_CONFIRMATION, expectedCount: 1 })
 
   expect(email.subject).toBe("Confirm your new email address")
-  return linkTo(email.html, "/api/auth/verify-email")
+  return linkTo({ html: email.html, path: "/api/auth/verify-email" })
 }
 
-export const expectDeleteAccountEmail = async (request: APIRequestContext, recipient: string): Promise<URL> => {
-  const email = await latestEmail(request, recipient, USER_EMAIL_PURPOSE.DELETE_ACCOUNT, 1)
+export const expectDeleteAccountEmail = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }): Promise<URL> => {
+  const email = await latestEmail({ request, recipient, purpose: USER_EMAIL_PURPOSE.DELETE_ACCOUNT, expectedCount: 1 })
 
   expect(email.subject).toBe("Confirm that you want to delete your account")
-  return linkTo(email.html, "/app/settings/delete-account")
+  return linkTo({ html: email.html, path: "/app/settings/delete-account" })
 }
 

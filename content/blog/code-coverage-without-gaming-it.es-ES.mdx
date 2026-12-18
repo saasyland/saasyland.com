@@ -223,7 +223,7 @@ export const canUpgrade = (license: License["select"] | undefined, tier: License
   license?.status === LICENSE_STATUS.ACTIVE &&
   license.polarOrderId !== null &&
   license.polarLicenseKeyId !== null &&
-  isUpgrade(license.tier, tier)
+  isUpgrade({ from: license.tier, to: tier })
 ```
 
 **Un filtro que la biblioteca ya elimina.** Tres filtros de la cuadrícula de datos de la administración se limpiaban a mano, con `x.length === 0 ? undefined : x`. La #353 descubrió que la cuadrícula ya da a cada columna filtrable una función de filtro cuyo `autoRemove` descarta un valor vacío, eliminó las tres comprobaciones y dejó que la biblioteca hiciera aquello para lo que estaba configurada. Cada rama que duplica el comportamiento de una biblioteca es una rama más que cubrir y un sitio más donde las dos pueden discrepar.

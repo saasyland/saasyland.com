@@ -37,26 +37,29 @@ const discounted = (discount: string | undefined): SQL[] => {
   return [DISCOUNT_PRESENCE[discount] ?? eq(order.discountId, discount)]
 }
 
-const matching = (
-  search: string,
-  { country, customer, discount, placedAt, product, status, totalAmount }: Order["orderFilters"],
-): SQL | undefined =>
+const matching = ({
+  options: { country, customer, discount, placedAt, product, status, totalAmount },
+  search,
+}: {
+  readonly options: Order["orderFilters"]
+  readonly search: string
+}): SQL | undefined =>
   and(
-    ...anyContains(SEARCHED, search),
-    ...anyContains(CUSTOMER_TEXT, customer),
+    ...anyContains({ columns: SEARCHED, text: search }),
+    ...anyContains({ columns: CUSTOMER_TEXT, text: customer }),
     ...discounted(discount),
-    ...oneOf(order.billingCountry, country),
-    ...withinDates(order.placedAt, placedAt),
-    ...oneOf(order.productId, product),
-    ...oneOf(order.status, status),
-    ...withinAmounts(order.totalAmount, order.currency, totalAmount),
+    ...oneOf({ column: order.billingCountry, values: country }),
+    ...withinDates({ expression: order.placedAt, range: placedAt }),
+    ...oneOf({ column: order.productId, values: product }),
+    ...oneOf({ column: order.status, values: status }),
+    ...withinAmounts({ currency: order.currency, minorUnits: order.totalAmount, range: totalAmount }),
   )
 
 export const getOrders = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
   .validator((input: Order["getOrders"]) => orderZodSchemas.getOrders.parse(input))
   .handler(async ({ data }) => {
-    const where = matching(data.search, data.filters)
+    const where = matching({ options: data.filters, search: data.search })
     const [rows, totals] = await db.batch([
       db
         .select({
@@ -105,9 +108,9 @@ export const getOrders = createServerFn({ method: "GET" })
           discount: orderDiscountOf({ ...discount, currency }),
           id,
           placedAt,
-          refunded: moneyOf(refundedAmount, currency),
+          refunded: moneyOf({ code: currency, minorUnits: refundedAmount }),
           status,
-          total: moneyOf(totalAmount, currency),
+          total: moneyOf({ code: currency, minorUnits: totalAmount }),
           user: buyer,
         }),
       ),

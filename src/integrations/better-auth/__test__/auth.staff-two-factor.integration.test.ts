@@ -24,7 +24,7 @@ const makeEditor = async (userId: string): Promise<void> => {
 describe("two-factor authentication for Better Auth's admin endpoints", () => {
   it("refuses an admin without two-factor authentication and changes nothing", async () => {
     const admin = await signUpAndVerify()
-    await promoteToAdmin(admin.userId, { twoFactorEnabled: false })
+    await promoteToAdmin({ twoFactorEnabled: false, userId: admin.userId })
     const target = await signUpAndVerify()
 
     await expect(auth.api.banUser({ body: { userId: target.userId }, headers: admin.headers })).rejects.toMatchObject({
@@ -35,7 +35,7 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
 
   it("lets an admin with two-factor authentication through", async () => {
     const admin = await signUpAndVerify()
-    await promoteToAdmin(admin.userId)
+    await promoteToAdmin({ userId: admin.userId })
     const target = await signUpAndVerify()
 
     await auth.api.banUser({ body: { userId: target.userId }, headers: admin.headers })
@@ -62,7 +62,7 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
 
   it("lets an admin stop impersonating an editor who has not turned two-factor authentication on", async () => {
     const admin = await signUpAndVerify()
-    await promoteToAdmin(admin.userId)
+    await promoteToAdmin({ userId: admin.userId })
     const editor = await signUpAndVerify()
     await makeEditor(editor.userId)
 

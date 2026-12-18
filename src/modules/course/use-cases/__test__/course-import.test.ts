@@ -49,10 +49,15 @@ const required = <Value>(value: Value | undefined): Value => {
   return value
 }
 
-const exported = (): Promise<Document> => executeMutation(exportCoursesMutation, {})
+const exported = (): Promise<Document> => executeMutation({ options: exportCoursesMutation, variables: {} })
 
-const importText = async (document: string, { dryRun = false, removeMissing = false } = {}) => {
-  const result = await executeMutation(importCoursesMutation, { document, dryRun, removeMissing })
+interface ImportOptions {
+  readonly dryRun?: boolean
+  readonly removeMissing?: boolean
+}
+
+const importText = async ({ document, dryRun = false, removeMissing = false }: ImportOptions & { readonly document: string }) => {
+  const result = await executeMutation({ options: importCoursesMutation, variables: { document, dryRun, removeMissing } })
   if ("problems" in result) {
     throw new Error(`The file has problems: ${JSON.stringify(result.problems)}`)
   }
@@ -60,12 +65,12 @@ const importText = async (document: string, { dryRun = false, removeMissing = fa
   return result
 }
 
-const importDocument = (document: Document, options: { dryRun?: boolean; removeMissing?: boolean } = {}) =>
-  importText(JSON.stringify(document), options)
+const importDocument = ({ document, ...options }: ImportOptions & { readonly document: Document }) =>
+  importText({ ...options, document: JSON.stringify(document) })
 
 const walkthroughOf = (document: Document) => required(document.courses.find(({ slug }) => slug === "the-walkthrough"))
 
-const lessonOf = (document: Document, slug: string) =>
+const lessonOf = ({ document, slug }: { readonly document: Document; readonly slug: string }) =>
   required(
     walkthroughOf(document)
       .chapters.flatMap(({ lessons }) => lessons)
@@ -125,7 +130,7 @@ describe("importing the approved curriculum", () => {
   it("shows what an import creates without writing anything", async () => {
     await db.delete(course)
 
-    const plan = await importText(CURRICULUM, { dryRun: true })
+    const plan = await importText({ document: CURRICULUM, dryRun: true })
 
     expect(plan.tallies).toStrictEqual({
       chapters: tally({ create: 16 }),
@@ -140,8 +145,8 @@ describe("importing the approved curriculum", () => {
   it("publishes every course with its lessons being recorded, and changes nothing the second time", async () => {
     await db.delete(course)
 
-    await importText(CURRICULUM)
-    const again = await importText(CURRICULUM)
+    await importText({ document: CURRICULUM })
+    const again = await importText({ document: CURRICULUM })
 
     expect(again.changes).toBe(0)
     expect(again.tallies.lessons).toStrictEqual(tally({ unchanged: 74 }))
@@ -154,14 +159,14 @@ describe("importing the approved curriculum", () => {
 
   it("exports the same document it imported, key for key and in order", async () => {
     await db.delete(course)
-    await importText(CURRICULUM)
+    await importText({ document: CURRICULUM })
 
     const document = await exported()
     expect(JSON.stringify(document)).toBe(JSON.stringify(JSON.parse(CURRICULUM)))
   })
 
   it("adds new courses after the ones already there", async () => {
-    await importText(CURRICULUM)
+    await importText({ document: CURRICULUM })
 
     const positions = await db.select({ position: course.position, slug: course.slug }).from(course).orderBy(asc(course.position))
     expect(positions.at(-1)).toStrictEqual({ position: 7, slug: "selling-software-in-the-eu" })
@@ -172,7 +177,7 @@ describe("importing an edited export", () => {
   it("changes nothing when the export is imported unchanged", async () => {
     await addAttachments()
 
-    const plan = await importDocument(await exported())
+    const plan = await importDocument({ document: await exported() })
 
     expect(plan.changes).toBe(0)
     expect(plan.tallies).toStrictEqual({
@@ -187,18 +192,18 @@ describe("importing an edited export", () => {
     const document = await exported()
     const walkthrough = walkthroughOf(document)
     walkthrough.title = { "en-US": "The walkthrough, revised" }
-    const fresh = { ...lessonOf(document, "sessions"), slug: "fresh", videoId: IDS.VIDEO }
-    const boundaries = { ...lessonOf(document, "boundaries"), links: [{ title: { "en-US": "Docs" }, url: "/docs" }] }
+    const fresh = { ...lessonOf({ document, slug: "sessions" }), slug: "fresh", videoId: IDS.VIDEO }
+    const boundaries = { ...lessonOf({ document, slug: "boundaries" }), links: [{ title: { "en-US": "Docs" }, url: "/docs" }] }
     walkthrough.chapters = [
       {
         ...required(walkthrough.chapters[0]),
-        lessons: [lessonOf(document, "billing"), lessonOf(document, "sessions"), boundaries, fresh],
+        lessons: [lessonOf({ document, slug: "billing" }), lessonOf({ document, slug: "sessions" }), boundaries, fresh],
         title: { "en-US": "First steps" },
       },
     ]
     document.courses = document.courses.filter(({ slug }) => slug !== "unreleased")
 
-    const plan = await importDocument(document)
+    const plan = await importDocument({ document })
 
     expect(plan.tallies).toStrictEqual({
       chapters: tally({ keep: 1, update: 1 }),
@@ -209,7 +214,7 @@ describe("importing an edited export", () => {
     expect(await chapterLessons(IDS.CHAPTER_ONE)).toStrictEqual(["1:billing", "2:sessions", "3:boundaries", "4:fresh"])
     expect(await chapterLessons(IDS.CHAPTER_TWO)).toStrictEqual(["2:coverage", "3:unfinished"])
     expect(await db.select({ id: course.id }).from(course).where(eq(course.id, IDS.DRAFT_COURSE))).toHaveLength(1)
-    const again = await importDocument(document)
+    const again = await importDocument({ document })
     expect(again.changes).toBe(0)
   })
 
@@ -218,12 +223,12 @@ describe("importing an edited export", () => {
     const document = await exported()
     const walkthrough = walkthroughOf(document)
     const second = required(walkthrough.chapters[1])
-    const boundaries = lessonOf(document, "boundaries")
+    const boundaries = lessonOf({ document, slug: "boundaries" })
     boundaries.links = [{ title: { "en-US": "Read the docs" }, url: "/docs" }]
-    second.lessons = [lessonOf(document, "unfinished"), lessonOf(document, "billing")]
+    second.lessons = [lessonOf({ document, slug: "unfinished" }), lessonOf({ document, slug: "billing" })]
     walkthrough.chapters.push({ lessons: [{ ...boundaries, links: [], slug: "extra" }], summary: {}, title: { "en-US": "Third" } })
 
-    const plan = await importDocument(document)
+    const plan = await importDocument({ document })
 
     expect(plan.tallies).toMatchObject({
       chapters: tally({ create: 1, unchanged: 2 }),
@@ -236,7 +241,7 @@ describe("importing an edited export", () => {
       .from(chapter)
       .where(eq(chapter.courseId, IDS.COURSE))
     expect(chapters).toContainEqual({ position: 3, title: { "en-US": "Third" } })
-    const again = await importDocument(document)
+    const again = await importDocument({ document })
     expect(again.changes).toBe(0)
   })
 })
@@ -248,12 +253,12 @@ describe("removing what the file does not contain", () => {
     const document = await exported()
     const walkthrough = walkthroughOf(document)
     walkthrough.chapters = walkthrough.chapters.slice(0, 1)
-    lessonOf(document, "boundaries").links.splice(1)
+    lessonOf({ document, slug: "boundaries" }).links.splice(1)
     document.courses = document.courses.filter(({ slug }) => slug !== "unreleased")
 
-    const preview = await importDocument(document, { dryRun: true, removeMissing: true })
-    const kept = await importDocument(document, { dryRun: true })
-    const plan = await importDocument(document, { removeMissing: true })
+    const preview = await importDocument({ document, dryRun: true, removeMissing: true })
+    const kept = await importDocument({ document, dryRun: true })
+    const plan = await importDocument({ document, removeMissing: true })
 
     expect(kept.tallies.lessons).toStrictEqual(tally({ keep: 3, unchanged: 2 }))
     expect(preview).toStrictEqual(plan)
@@ -287,7 +292,7 @@ describe("removing what the file does not contain", () => {
     const document = await exported()
     document.courses = document.courses.filter(({ slug }) => slug !== "the-walkthrough")
 
-    const plan = await importDocument(document, { removeMissing: true })
+    const plan = await importDocument({ document, removeMissing: true })
 
     expect(plan.tallies).toStrictEqual({
       chapters: tally({ remove: 2 }),
@@ -307,16 +312,16 @@ describe("lesson formats", () => {
     await db.update(lesson).set({ format: LESSON_FORMAT.TEXT, videoId: null }).where(eq(lesson.id, LESSON_IDS.PAID_WITHOUT_VIDEO))
     const document = await exported()
 
-    expect(lessonOf(document, "coverage")).toMatchObject({ format: LESSON_FORMAT.TEXT })
-    expect(lessonOf(document, "billing")).not.toHaveProperty("format")
-    await expect(importDocument(document)).resolves.toMatchObject({ changes: 0 })
+    expect(lessonOf({ document, slug: "coverage" })).toMatchObject({ format: LESSON_FORMAT.TEXT })
+    expect(lessonOf({ document, slug: "billing" })).not.toHaveProperty("format")
+    await expect(importDocument({ document })).resolves.toMatchObject({ changes: 0 })
   })
 
   it("turns a lesson into a text lesson when the file says so", async () => {
     const document = await exported()
-    lessonOf(document, "coverage").format = LESSON_FORMAT.TEXT
+    lessonOf({ document, slug: "coverage" }).format = LESSON_FORMAT.TEXT
 
-    await importDocument(document)
+    await importDocument({ document })
 
     const [row] = await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, LESSON_IDS.PAID_WITHOUT_VIDEO))
     expect(row).toStrictEqual({ format: LESSON_FORMAT.TEXT })
@@ -326,10 +331,10 @@ describe("lesson formats", () => {
 describe("lesson videos", () => {
   it("puts a lesson on the video the file names and keeps its video when this library lacks the one named", async () => {
     const document = await exported()
-    lessonOf(document, "coverage").videoId = IDS.SPARE_VIDEO
-    lessonOf(document, "billing").videoId = MISSING_ID
+    lessonOf({ document, slug: "coverage" }).videoId = IDS.SPARE_VIDEO
+    lessonOf({ document, slug: "billing" }).videoId = MISSING_ID
 
-    const plan = await importDocument(document)
+    const plan = await importDocument({ document })
 
     expect(plan.warnings).toStrictEqual([{ course: "the-walkthrough", lesson: "billing", videoId: MISSING_ID }])
     const rows = await db
@@ -358,7 +363,7 @@ describe("lesson videos", () => {
       title,
     }))
 
-    const plan = await importDocument(document)
+    const plan = await importDocument({ document })
 
     expect(plan.changes).toBe(0)
   })

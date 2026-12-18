@@ -90,7 +90,7 @@ const applyStatements = async (statements: readonly string[]): Promise<void> => 
   await execute(statements)
 }
 
-const reportDryRun = (pending: readonly string[], statements: readonly string[]): void => {
+const reportDryRun = ({ pending, statements }: { readonly pending: readonly string[]; readonly statements: readonly string[] }): void => {
   process.stdout.write(
     `Dry run: ${String(statements.length)} of ${String(pending.length)} orders would be copied. Run it again with ${APPLY_FLAG} to write them.\n`,
   )
@@ -99,7 +99,13 @@ const reportDryRun = (pending: readonly string[], statements: readonly string[])
   }
 }
 
-const writeAndReport = async (pending: readonly string[], statements: readonly string[]): Promise<void> => {
+const writeAndReport = async ({
+  pending,
+  statements,
+}: {
+  readonly pending: readonly string[]
+  readonly statements: readonly string[]
+}): Promise<void> => {
   if (statements.length > 0) {
     await applyStatements(statements)
   }
@@ -128,12 +134,12 @@ const backfill = async (): Promise<void> => {
   const statementsPerOrder = await Array.fromAsync(pending, amountsStatements)
   const statements = statementsPerOrder.flat()
   if (!apply) {
-    reportDryRun(pending, statements)
+    reportDryRun({ pending, statements })
 
     return
   }
 
-  await writeAndReport(pending, statements)
+  await writeAndReport({ pending, statements })
 }
 
 await backfill()

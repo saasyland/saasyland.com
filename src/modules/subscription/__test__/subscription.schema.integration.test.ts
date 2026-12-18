@@ -21,13 +21,15 @@ const storedSubscriptions = (id: string) => db.select().from(subscription).where
 describe("subscription table in D1", () => {
   it("keeps a subscription, without its account, when an admin deletes the account", async () => {
     const admin = await signUpAndVerify()
-    await promoteToAdmin(admin.userId)
+    await promoteToAdmin({ userId: admin.userId })
     const subscriber = await signUpAndVerify()
     const row = subscriptionRow({ userId: subscriber.userId })
     const [started] = await db.insert(subscription).values(row).returning()
     vi.mocked(getRequest).mockReturnValue(new Request(TEST_APP_URL, { headers: admin.headers }))
 
-    await expect(executeMutation(deleteUserMutation, { userId: subscriber.userId })).resolves.toStrictEqual({ success: true })
+    await expect(executeMutation({ options: deleteUserMutation, variables: { userId: subscriber.userId } })).resolves.toStrictEqual({
+      success: true,
+    })
 
     await expect(db.select().from(user).where(eq(user.id, subscriber.userId))).resolves.toStrictEqual([])
     await expect(storedSubscriptions(row.id)).resolves.toStrictEqual([{ ...started, userId: JSON_NULL }])

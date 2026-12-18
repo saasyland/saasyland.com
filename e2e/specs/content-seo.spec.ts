@@ -50,7 +50,7 @@ const postFileSchema = zod.object({ locale: zod.enum(I18N.SUPPORTED_LOCALES), sl
 const postDatesSchema = zod.object({ date: zod.string(), published: zod.boolean().default(true), updated: zod.string().optional() })
 const postFaqSchema = zod.object({ faq: zod.array(zod.object({ answer: zod.string(), question: zod.string() })) })
 
-const faqEntries = async (page: Page, html: string): Promise<string[][]> =>
+const faqEntries = async ({ html, page }: { readonly html: string; readonly page: Page }): Promise<string[][]> =>
   page.evaluate((source) => {
     const parsed = new DOMParser().parseFromString(source, "text/html")
     return Array.from(parsed.querySelectorAll("details[data-accordion-value]"), (item) => [
@@ -126,8 +126,8 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
 
   test(`${post} carries every FAQ question and answer in its prerendered text and no FAQPage in its structured data`, async ({ page, request }) => {
     const html = await (await request.get(post)).text()
-    const text = await readerText(page, html)
-    const entries = await faqEntries(page, html)
+    const text = await readerText({ page, html })
+    const entries = await faqEntries({ page, html })
     const types = Array.from(html.matchAll(STRUCTURED_DATA_TYPE), ({ groups }) => groups?.["type"])
 
     expect(types).toContain("BlogPosting")
@@ -177,7 +177,7 @@ for (const locale of BREADCRUMB_LOCALES) {
       ],
     ])
     expect(
-      nodesOf(nodes, techArticleSchema).map(({ dateModified, ...article }) => ({ ...article, dateModified: dateModified.slice(0, "YYYY-MM-DD".length) })),
+      nodesOf({ nodes, schema: techArticleSchema }).map(({ dateModified, ...article }) => ({ ...article, dateModified: dateModified.slice(0, "YYYY-MM-DD".length) })),
     ).toStrictEqual([{ "@type": "TechArticle", dateModified: lastmod, headline: page.title, inLanguage: locale, url: url(BREADCRUMB_PAGE) }])
   })
 }
@@ -282,7 +282,7 @@ test("a docs page shows the day it last changed, the date its structured data gi
     return {
       edits: html.includes(`href="${APP_GITHUB_URL}/edit/main/content${DOCS_PAGE}.${locale}.mdx"`),
       shown: DOCS_PAGE_DATE.exec(html)?.groups?.["date"],
-      structured: nodesOf(structuredDataNodes(html), techArticleSchema).at(0)?.dateModified,
+      structured: nodesOf({ nodes: structuredDataNodes(html), schema: techArticleSchema }).at(0)?.dateModified,
     }
   })
 

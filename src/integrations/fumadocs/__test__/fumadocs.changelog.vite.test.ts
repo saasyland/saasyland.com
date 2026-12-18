@@ -32,7 +32,7 @@ const dayOf = (day: number): string => new Date(FIRST_DAY + day * MILLISECONDS_P
 
 const dateOf = (day: number): string => dayOf(day).slice(0, ISO_DATE_LENGTH)
 
-const addDay = (repository: GitRepository, day: number): void => {
+const addDay = ({ day, repository }: { readonly day: number; readonly repository: GitRepository }): void => {
   const pullRequest = String(FIRST_PULL_REQUEST + day)
 
   repository.writeFile(`${CHANGELOG_DIRECTORY}/${pullRequest}.${I18N.DEFAULT_LOCALE}.mdx`, `- Change of day ${String(day)}.\n`)
@@ -46,13 +46,13 @@ const repositoryWithDays = (count: number): GitRepository => {
   repository.writeFile(pageOf(SECOND_LOCALE), CHANGELOG_PAGE)
   repository.writeFile("content/docs/project/changelog.no locale.mdx", CHANGELOG_PAGE)
   for (const day of Array.from({ length: count }, (_, index) => index)) {
-    addDay(repository, day)
+    addDay({ day, repository })
   }
 
   return repository
 }
 
-const serve = async (repository: GitRepository, plugins: readonly Plugin[] = []) => {
+const serve = async ({ plugins = [], repository }: { readonly plugins?: readonly Plugin[]; readonly repository: GitRepository }) => {
   const server = await createServer({
     configFile: false,
     logLevel: "silent",
@@ -66,7 +66,7 @@ const serve = async (repository: GitRepository, plugins: readonly Plugin[] = [])
 }
 
 const containerOf = async (repository: GitRepository) => {
-  const server = await serve(repository)
+  const server = await serve({ repository })
 
   return server.environments.ssr.pluginContainer
 }
@@ -121,21 +121,24 @@ describe("the changelog page", () => {
   it("is filled with the days of its locale's changelog before the MDX compiler reads it", async () => {
     const pages: string[] = []
     const repository = repositoryWithDays(1)
-    const server = await serve(repository, [
-      {
-        enforce: "pre",
-        name: "capture",
-        transform: {
-          filter: { id: /changelog\.[\w-]+\.mdx$/u },
+    const server = await serve({
+      plugins: [
+        {
+          enforce: "pre",
+          name: "capture",
+          transform: {
+            filter: { id: /changelog\.[\w-]+\.mdx$/u },
 
-          handler: (code) => {
-            pages.push(code)
+            handler: (code) => {
+              pages.push(code)
 
-            return CAPTURED
+              return CAPTURED
+            },
           },
         },
-      },
-    ])
+      ],
+      repository,
+    })
 
     await server.environments.ssr.transformRequest(`/${pageOf(I18N.DEFAULT_LOCALE)}`)
 
@@ -148,7 +151,7 @@ describe("the changelog page", () => {
 describe("the dev server", () => {
   it("watches every changelog entry, and builds the pages again only when one of them changes", async () => {
     const repository = repositoryWithDays(1)
-    const server = await serve(repository)
+    const server = await serve({ repository })
     const { pluginContainer } = server.environments.ssr
     const root = realpathSync(repository.path)
 
@@ -157,7 +160,7 @@ describe("the dev server", () => {
       join(root, CHANGELOG_DIRECTORY, `${String(FIRST_PULL_REQUEST)}.${I18N.DEFAULT_LOCALE}.mdx`),
     )
 
-    addDay(repository, 1)
+    addDay({ day: 1, repository })
     await server.pluginContainer.watchChange(join(root, "README.md"), { event: "update" })
 
     expect(await pluginContainer.load(RESOLVED)).not.toContain(dateOf(1))

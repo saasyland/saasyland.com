@@ -9,7 +9,7 @@ import {
   settingsSections,
 } from "~/src/presentation/components/custom/settings/settings-pending"
 
-const skeletonsIn = (container: HTMLElement, slot: string): number =>
+const skeletonsIn = ({ container, slot }: { readonly container: HTMLElement; readonly slot: string }): number =>
   container.querySelectorAll(`[data-slot=${slot}] [data-slot=skeleton]`).length
 
 describe("settings sections", () => {
@@ -32,15 +32,15 @@ describe("settings skeletons", () => {
     const { container } = render(<SettingsSectionsPending hasBusiness={false} />)
     const rows = container.querySelectorAll("[data-slot=card] > :last-child > div")
 
-    expect(skeletonsIn(container, "card-header")).toBe(2)
+    expect(skeletonsIn({ container, slot: "card-header" })).toBe(2)
     expect([...rows].map((row) => row.querySelectorAll("[data-slot=skeleton]").length)).toStrictEqual([4, 5])
   })
 
   it("draws the delete account card's title without a badge, its notices and its button", () => {
     const { container } = render(<DeleteAccountCardPending />)
 
-    expect(skeletonsIn(container, "card-header")).toBe(2)
-    expect(skeletonsIn(container, "card-content")).toBe(2)
-    expect(skeletonsIn(container, "card-footer")).toBe(1)
+    expect(skeletonsIn({ container, slot: "card-header" })).toBe(2)
+    expect(skeletonsIn({ container, slot: "card-content" })).toBe(2)
+    expect(skeletonsIn({ container, slot: "card-footer" })).toBe(1)
   })
 })

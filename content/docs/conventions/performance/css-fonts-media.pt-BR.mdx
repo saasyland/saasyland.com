@@ -9,7 +9,13 @@ metaTitle: "Desempenho: CSS, fontes e mídia"
 Nenhuma página precisa de JavaScript para a primeira pintura: as páginas públicas são pré-renderizadas, e o Worker faz streaming do HTML das páginas que renderiza a cada requisição. O TanStack Start emite um hint `modulepreload` para cada chunk de que uma página pode precisar, mais de cem na landing page e 200 em `/courses`, e, em uma rede móvel simulada, eles competem com a folha de estilo e as fontes. A rota raiz renderiza o seu head com `DocumentHead` (`src/presentation/components/custom/document-head.tsx`) em vez do `HeadContent` do TanStack Router: o componente lê as mesmas tags com `useTags` e as passa por `stripDependencyPreloads`, que remove todos os hints, menos o do script de entrada da própria página, o script de módulo que o manifesto do TanStack Start aponta, e dá a esse `fetchpriority="low"`:
 
 ```ts title="src/lib/module-preloads.ts"
-export const stripDependencyPreloads = (tags: readonly RouterManagedTag[], manifest: Manifest | undefined): RouterManagedTag[] => {
+export const stripDependencyPreloads = ({
+  manifest,
+  tags,
+}: {
+  readonly manifest: Manifest | undefined
+  readonly tags: readonly RouterManagedTag[]
+}): RouterManagedTag[] => {
   const entryScripts = entryScriptsOf(manifest)
 
   return tags.flatMap((tag) => {

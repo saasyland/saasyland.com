@@ -1,3 +1,5 @@
+import { PROGRAM_FOLDERS } from "../programs.ts"
+
 export const LINT_CRITERION = {
   CONTRADICTS: "contradicts",
   FALSE_POSITIVES: "false-positives",
@@ -22,9 +24,9 @@ export const LINT_SCOPE = {
   CLASS_TOOLING: "class-tooling",
   COMPONENTS_AND_HOOKS: "components-and-hooks",
   NODE: "node",
+  PROGRAMS: "programs",
   RELATIVE_IMPORTS: "relative-imports",
   ROUTE_FILES: "route-files",
-  SCRIPTS: "scripts",
   SOCIAL_CARD: "social-card",
   TABLE_FEATURES: "table-features",
   TESTS: "tests",
@@ -37,6 +39,8 @@ export type ScopedLint = Exclude<LintScope, typeof LINT_SCOPE.ALL>
 
 const TEST_FILES = ["src/**/*.test.{ts,tsx}", "src/**/__test__/**", "src/platform/testing/**"] as const
 
+const PROGRAM_FILES = PROGRAM_FOLDERS.map((folder) => `${folder}/**`)
+
 export const LINT_SCOPE_FILES = {
   [LINT_SCOPE.CLASS_TOOLING]: [
     "src/platform/lint/radius-plugin.ts",
@@ -47,7 +51,8 @@ export const LINT_SCOPE_FILES = {
     "src/lib/__test__/cn.test.ts",
   ],
   [LINT_SCOPE.COMPONENTS_AND_HOOKS]: ["src/presentation/**", "src/hooks/**"],
-  [LINT_SCOPE.NODE]: ["src/platform/lint/**", "scripts/**", "*.config.ts", "src/**/*.vite.ts", ...TEST_FILES],
+  [LINT_SCOPE.NODE]: ["src/platform/lint/**", ...PROGRAM_FILES, "*.config.ts", "src/**/*.vite.ts", ...TEST_FILES],
+  [LINT_SCOPE.PROGRAMS]: PROGRAM_FILES,
   [LINT_SCOPE.RELATIVE_IMPORTS]: [
     "src/data/repository-stars.ts",
     "src/integrations/fumadocs/fumadocs.changelog.ts",
@@ -65,9 +70,9 @@ export const LINT_SCOPE_FILES = {
     "src/platform/deployed-worker.vite.ts",
     "src/platform/dev-site-icons.vite.ts",
     "src/platform/dev-warmup.vite.ts",
+    "src/platform/lint/exceptions.ts",
   ],
   [LINT_SCOPE.ROUTE_FILES]: ["src/routes/*.{ts,tsx}"],
-  [LINT_SCOPE.SCRIPTS]: ["scripts/**"],
   [LINT_SCOPE.SOCIAL_CARD]: ["src/presentation/social-card.tsx"],
   [LINT_SCOPE.TABLE_FEATURES]: ["src/integrations/tanstack-table/table.features.ts"],
   [LINT_SCOPE.TESTS]: TEST_FILES,
@@ -234,7 +239,7 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     rule: "type/no-off-scale",
     scope: LINT_SCOPE.CLASS_TOOLING,
   },
-  { criterion: LINT_CRITERION.FALSE_POSITIVES, reason: "script-output", rule: "no-console", scope: LINT_SCOPE.SCRIPTS },
+  { criterion: LINT_CRITERION.FALSE_POSITIVES, reason: "program-output", rule: "no-console", scope: LINT_SCOPE.PROGRAMS },
   { criterion: LINT_CRITERION.FALSE_POSITIVES, reason: "ordered-requests", rule: "no-await-in-loop", scope: LINT_SCOPE.TESTS },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,

@@ -6,7 +6,7 @@ metaDescription: "Jak utrzymać pokrycie kodu testami na maksimum bez oszukiwani
 excerpt: "Próg pokrycia, który nie dopuszcza ani jednej nieprzetestowanej linii, łatwo spełnić i łatwo oszukać, a agenci AI znajdują każdy sposób, żeby go obejść. Ten przewodnik pokazuje, jak zamiast tego zamienić każdą nieprzetestowaną linię w decyzję: usunąć gałąź, która nie może się wykonać, przetestować tę, która może, zamknąć furtki i sprawdzić, czy testy cokolwiek sprawdzają, na przykładach z saasyland.com: przebiegach zatrzymanych przez próg, incydentach i próbnych testach mutacyjnych."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Rzędy szarych kwadratów przekraczają turkusową linię i stają się białe; w jednym rzędzie przekreślony kwadrat zatrzymuje się przed linią, a ten rząd biegnie dalej o jeden kwadrat krótszy, bez luki."
 tags:
@@ -364,7 +364,6 @@ Większość zespołów nie zacznie od maksimum i nie powinna próbować dojść
 W duchu całej serii: oto miejsca, w których nasza własna praktyka jest słaba.
 
 - **Brak testów mutacyjnych w CI.** Opisana wyżej próba to tylko próba. Dopóki narzędzie nie działa na kodzie, który ma znaczenie, to, czy „testy coś sprawdzają”, zależy od przeglądu.
-- **Brak pokrycia samych kontroli.** Wzorzec plików objętych pomiarem to `src/**`, więc `scripts/`, gdzie mieszkają kontrole treści, kontrola komentarzy i skrypt usuwający funkcje, jest testowany, ale nie mierzony.
 - **Brak kontroli martwych eksportów.** Pokrycie traktuje test jak kod wywołujący, więc kod, którego używa tylko jego własny test, pozostaje zielony, dopóki ktoś tego nie zauważy.
 - **Brak pokrycia w przeglądarce.** Zestaw testów przeglądarkowych uruchamia zbudowanego Workera i nie zbiera tam pokrycia, więc nie widzimy, do którego kodu nie dociera żaden test przeglądarkowy.
 - **Pominięte funkcje są sprawdzane typami, a nie pokryciem.** `bun run check:features` usuwa każdą opcjonalną funkcję i sprawdza typy tego, co zostaje; nie uruchamia na tym progu pokrycia, więc linia rdzenia, którą uruchamiała tylko usunięta funkcja, czyli przypadek w rodzaju #155, nie zatrzymałaby CI.

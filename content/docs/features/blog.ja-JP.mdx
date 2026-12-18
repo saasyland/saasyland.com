@@ -23,7 +23,7 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 - `BlogPosting` の JSON-LD は、`date` を `datePublished` に、`updated`（ない場合は `date`）を `dateModified` にします。
 - `buildPageHead` は同じ 2 つを `article:published_time` と `article:modified_time` として書き出し、`sitemap-pages.xml` はすべての言語で記事の URL に、その `article:modified_time` を `<lastmod>` として付けます。[検索エンジンとソーシャルプレビュー](/docs/features/seo)を参照してください。
 
-フロントマターのスキーマは、ほかの形式の日付と、`date` より前の `updated` を拒否します。そのため、そうした記事では `bun run dev` もビルドも止まります。また、翻訳の `date` または `updated` が英語の記事と異なると、`scripts/check-content.ts` が失敗します。
+フロントマターのスキーマは、ほかの形式の日付と、`date` より前の `updated` を拒否します。そのため、そうした記事では `bun run dev` もビルドも止まります。また、翻訳の `date` または `updated` が英語の記事と異なると、`src/platform/checks/check-content.ts` が失敗します。
 
 ## コードから取る値
 
@@ -101,7 +101,7 @@ metaTitle: "ブログ：多言語の MDX 記事と RSS フィード"
 
 ## フィード [#feed]
 
-各言語には、そのブログの RSS 2.0 フィードが `ROUTES.BLOG.FEED` にあり、ページと同じようにローカライズされます（`/blog/rss.xml`、`/de-DE/blog/rss.xml` など）。`scripts/generate-seo-files.ts` はビルドの後に `buildBlogFeeds` で、プリレンダリングされたページの head からフィードを書き出します。そのため、フィードは Worker に負荷をかけず、内容もページと一致します。
+各言語には、そのブログの RSS 2.0 フィードが `ROUTES.BLOG.FEED` にあり、ページと同じようにローカライズされます（`/blog/rss.xml`、`/de-DE/blog/rss.xml` など）。`src/platform/build/generate-seo-files.ts` はビルドの後に `buildBlogFeeds` で、プリレンダリングされたページの head からフィードを書き出します。そのため、フィードは Worker に負荷をかけず、内容もページと一致します。
 
 - チャンネルはタイトル、リンク、説明をその言語のブログのインデックスから取り、自身の URL を `atom:link rel="self"` で示します。
 - 各記事は 1 つの項目になり、タイトル、`link` と `guid` としての正規 URL、`pubDate` としての `article:published_time`、`dc:creator` としての執筆者、`category` としてのページの言語での各タグ、そして説明を持ちます。項目は新しい順に並び、`lastBuildDate` は記事の公開日または更新日のうち最も新しいものです。

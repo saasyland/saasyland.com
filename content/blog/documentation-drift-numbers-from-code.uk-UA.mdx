@@ -142,7 +142,7 @@ Dave Thomas і Andy Hunt сформулювали цей принцип у _The 
 
 Кількість, що стосується вашого репозиторію, має обчислювати збірка, яка публікує сторінку, з тих самих файлів, яких стосується ця кількість. Більшість бандлерів мають для цього місце. API плагінів Vite називає його віртуальним модулем: «Віртуальні модулі дають змогу передавати у вихідні файли інформацію, доступну під час збірки, за допомогою звичайного синтаксису імпорту ESM». Плагін обчислює значення, коли починається збірка, і будь-яка сторінка імпортує їх, як звичайний модуль.
 
-Ми робимо те саме на крок раніше: `scripts/generate-repository-facts.ts` запускається перед `bun run dev`, кожною збіркою, перевіркою й тестами, записує факти в `.source/repository-facts/`, а сторінки імпортують їх, як будь-який інший модуль. Його функції збирання в `src/platform/repository-facts-collector.ts` рахують тестові файли, специфікації Playwright і UI-компоненти за glob-шаблонами, отримують список браузерних тестів, запитуючи його в Playwright, і читають налаштування із самих файлів інструментів: поріг покриття, ліміти лінтера й ширину рядків форматера з `vite.config.ts`, версію Node з `.nvmrc`, версію Bun з `package.json`, кількість шардів CI з файлів workflow. Кілька їхніх рядків показують, наскільки прямі ці вимірювання:
+Ми робимо те саме на крок раніше: `src/platform/build/generate-repository-facts.ts` запускається перед `bun run dev`, кожною збіркою, перевіркою й тестами, записує факти в `.source/repository-facts/`, а сторінки імпортують їх, як будь-який інший модуль. Його функції збирання в `src/platform/repository-facts-collector.ts` рахують тестові файли, специфікації Playwright і UI-компоненти за glob-шаблонами, отримують список браузерних тестів, запитуючи його в Playwright, і читають налаштування із самих файлів інструментів: поріг покриття, ліміти лінтера й ширину рядків форматера з `vite.config.ts`, версію Node з `.nvmrc`, версію Bun з `package.json`, кількість шардів CI з файлів workflow. Кілька їхніх рядків показують, наскільки прямі ці вимірювання:
 
 ```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -153,7 +153,7 @@ Dave Thomas і Andy Hunt сформулювали цей принцип у _The 
 
 Сам генератор має приблизно шістдесят рядків. Він записує кожну групу, факти й таблиці, які виводить лише документація, як модуль, тип якого — це точне значення, яке він містить, тож сторінка, що читає факт, який генератор більше не записує, не проходить перевірку типів, а відсутній модуль зупиняє збірку замість того, щоб вивести значення за замовчуванням:
 
-```ts title="scripts/generate-repository-facts.ts"
+```ts title="src/platform/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
@@ -226,13 +226,12 @@ const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
 
 **Запускайте приклади або порівнюйте їх із вихідним кодом.** Rust вбудовує це у свій інструмент документації: «rustdoc підтримує виконання прикладів із вашої документації як тестів. Це гарантує, що приклади у вашій документації актуальні й працюють». Для сайту на TypeScript виконати кожен фрагмент складніше, тож ми натомість порівнюємо. Блок коду, заголовком якого є шлях у репозиторії, має бути точним фрагментом цього файлу:
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
     const path = groups?.["path"] ?? ""
-    const file = join(REPOSITORY_DIR, path)
 
-    if (existsSync(file) && readFileSync(file, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(groups?.["code"] ?? "")) {
       return []
     }
 

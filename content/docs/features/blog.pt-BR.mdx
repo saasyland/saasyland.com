@@ -23,7 +23,7 @@ Os posts em destaque não ficam no frontmatter: `FEATURED_BLOG_POSTS`, em `src/d
 - O JSON-LD `BlogPosting` traz `date` como `datePublished`, e `updated`, ou `date` quando não houver, como `dateModified`.
 - `buildPageHead` grava as mesmas duas como `article:published_time` e `article:modified_time`, e o `sitemap-pages.xml` dá à URL do post em cada idioma o seu `article:modified_time` como `<lastmod>`; veja [Busca e prévias em redes sociais](/docs/features/seo).
 
-O schema do frontmatter recusa uma data em qualquer outro formato e um `updated` anterior a `date`, então `bun run dev` e o build param nesse post, e `scripts/check-content.ts` falha quando o `date` ou o `updated` de uma tradução difere do post em inglês.
+O schema do frontmatter recusa uma data em qualquer outro formato e um `updated` anterior a `date`, então `bun run dev` e o build param nesse post, e `src/platform/checks/check-content.ts` falha quando o `date` ou o `updated` de uma tradução difere do post em inglês.
 
 ## Valores do código
 
@@ -101,7 +101,7 @@ Cada autor é descrito uma única vez, em `src/data/blog.ts`: `BLOG_AUTHOR` nome
 
 ## Feed RSS [#feed]
 
-Cada idioma tem um feed RSS 2.0 do seu blog em `ROUTES.BLOG.FEED`, localizado como uma página: `/blog/rss.xml`, `/de-DE/blog/rss.xml` e assim por diante. `scripts/generate-seo-files.ts` grava os feeds depois do build com `buildBlogFeeds`, a partir dos heads das páginas pré-renderizadas, então eles não custam nada ao Worker e dizem o que as páginas dizem:
+Cada idioma tem um feed RSS 2.0 do seu blog em `ROUTES.BLOG.FEED`, localizado como uma página: `/blog/rss.xml`, `/de-DE/blog/rss.xml` e assim por diante. `src/platform/build/generate-seo-files.ts` grava os feeds depois do build com `buildBlogFeeds`, a partir dos heads das páginas pré-renderizadas, então eles não custam nada ao Worker e dizem o que as páginas dizem:
 
 - O canal usa o título, o link e a descrição do índice do blog do idioma e indica a própria URL em um `atom:link rel="self"`.
 - Cada post é um item com o título, a URL canônica como `link` e `guid`, `article:published_time` como `pubDate`, o autor como `dc:creator`, cada tag no idioma da página como uma `category` e a descrição. Os itens vão dos mais recentes para os mais antigos, e `lastBuildDate` é a data mais recente de publicação ou de atualização dos posts.

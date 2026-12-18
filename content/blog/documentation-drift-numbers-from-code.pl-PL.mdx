@@ -142,7 +142,7 @@ Z tabeli wynikają dwie zasady. Po pierwsze, każdy rodzaj poza ostatnim można 
 
 Liczbę opisującą Twoje repozytorium powinien obliczać build, który publikuje stronę, z tych samych plików, których ta liczba dotyczy. Większość bundlerów ma na to miejsce. API wtyczek Vite nazywa je modułem wirtualnym: „Moduły wirtualne pozwalają przekazywać do plików źródłowych informacje z czasu budowania przy użyciu zwykłej składni importu ESM”. Wtyczka oblicza wartości, gdy startuje build, a każda strona importuje je jak zwykły moduł.
 
-Robimy to samo o krok wcześniej: `scripts/generate-repository-facts.ts` działa przed `bun run dev`, każdym buildem, sprawdzeniem i testami, zapisuje fakty w `.source/repository-facts/`, a strony importują je jak każdy inny moduł. Jego funkcje zbierające w `src/platform/repository-facts-collector.ts` liczą globami pliki testowe, specyfikacje Playwrighta i komponenty interfejsu, wypisują testy przeglądarkowe, pytając o nie Playwrighta, i odczytują ustawienia z samych plików narzędzi: próg pokrycia, limity lintera i szerokości formatera z `vite.config.ts`, wersję Node z `.nvmrc`, wersję Buna z `package.json`, liczbę shardów CI z plików workflowów. Kilka ich wierszy pokazuje, jak bezpośrednio działają te pomiary:
+Robimy to samo o krok wcześniej: `src/platform/build/generate-repository-facts.ts` działa przed `bun run dev`, każdym buildem, sprawdzeniem i testami, zapisuje fakty w `.source/repository-facts/`, a strony importują je jak każdy inny moduł. Jego funkcje zbierające w `src/platform/repository-facts-collector.ts` liczą globami pliki testowe, specyfikacje Playwrighta i komponenty interfejsu, wypisują testy przeglądarkowe, pytając o nie Playwrighta, i odczytują ustawienia z samych plików narzędzi: próg pokrycia, limity lintera i szerokości formatera z `vite.config.ts`, wersję Node z `.nvmrc`, wersję Buna z `package.json`, liczbę shardów CI z plików workflowów. Kilka ich wierszy pokazuje, jak bezpośrednio działają te pomiary:
 
 ```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -153,7 +153,7 @@ Robimy to samo o krok wcześniej: `scripts/generate-repository-facts.ts` działa
 
 Sam generator ma około sześćdziesięciu wierszy. Każdą grupę, fakty i tabele, które wyświetla tylko dokumentacja, zapisuje jako moduł, którego typem jest dokładna wartość, jaką zawiera, więc strona, która czyta fakt, którego generator już nie zapisuje, nie przechodzi sprawdzania typów, a brakujący moduł przerywa build, zamiast wyświetlić wartość domyślną:
 
-```ts title="scripts/generate-repository-facts.ts"
+```ts title="src/platform/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
@@ -226,13 +226,12 @@ Niektóre teksty muszą zawierać samą wartość: fragment kodu, tabela tras, l
 
 **Uruchamiaj przykłady albo porównuj je ze źródłem.** Rust wbudował to w swoje narzędzie do dokumentacji: „rustdoc obsługuje wykonywanie przykładów z dokumentacji jako testów. Dzięki temu przykłady w dokumentacji są aktualne i działają”. W serwisie w TypeScripcie wykonanie każdego fragmentu jest trudniejsze, więc zamiast tego porównujemy. Blok kodu, którego tytuł jest ścieżką w repozytorium, musi być dokładnym fragmentem tego pliku:
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
     const path = groups?.["path"] ?? ""
-    const file = join(REPOSITORY_DIR, path)
 
-    if (existsSync(file) && readFileSync(file, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(groups?.["code"] ?? "")) {
       return []
     }
 

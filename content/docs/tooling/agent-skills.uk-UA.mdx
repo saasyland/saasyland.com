@@ -33,7 +33,7 @@ TanStack Start, Router і Table також постачають навички �
 
 ## Перевірки розбіжностей [#drift-checks]
 
-`bun run check` запускає `bun run check:skills` (`scripts/check-skills.ts`). Перевірка завершується помилкою, коли:
+`bun run check` запускає `bun run check:skills` (`src/platform/checks/check-skills.ts`). Перевірка завершується помилкою, коли:
 
 - джерела з `skills-lock.json` немає в `SKILL_SOURCES` або джерело з `SKILL_SOURCES` не має жодної зафіксованої навички;
 - пакет із `SKILL_SOURCES` не відповідає жодній залежності в `package.json`;

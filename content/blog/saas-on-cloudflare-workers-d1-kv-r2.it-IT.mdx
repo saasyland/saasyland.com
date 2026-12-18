@@ -228,7 +228,7 @@ Con `htmlHandling` impostato su `none`, l’archivio dei file statici serve un f
 6. L’handler dei documenti della funzionalità di autenticazione, `markSession`, imposta `data-session` sulla pagina quando la richiesta porta il cookie di sessione, così l’header mostra il link all’account fin dal primo rendering.
 7. Un ultimo passaggio sul documento conteggia la visualizzazione di pagina in Analytics Engine tramite `waitUntil`, così la risposta non deve aspettarlo.
 
-Il motivo sono i passaggi da 4 a 7: una pagina statica non può portare un nonce nuovo, né conoscere i prezzi di oggi o il paese del visitatore, né sapere se ha effettuato l’accesso, né contare una visita senza uno script nel browser. [Content Security Policy con nonce su Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) spiega in dettaglio la parte dei nonce. I file che saltano il Worker ricevono gli stessi header di sicurezza da `_headers`, che `scripts/generate-seo-files.ts` scrive durante la build a partire dalle costanti che legge il Worker. Il prezzo è una richiesta fatturata per ogni visualizzazione di pagina e per ogni file che il Worker serve da sé, come un video, un download o la copertina di un corso, e la sezione sui costi lo traduce in numeri.
+Il motivo sono i passaggi da 4 a 7: una pagina statica non può portare un nonce nuovo, né conoscere i prezzi di oggi o il paese del visitatore, né sapere se ha effettuato l’accesso, né contare una visita senza uno script nel browser. [Content Security Policy con nonce su Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers) spiega in dettaglio la parte dei nonce. I file che saltano il Worker ricevono gli stessi header di sicurezza da `_headers`, che `src/platform/build/generate-seo-files.ts` scrive durante la build a partire dalle costanti che legge il Worker. Il prezzo è una richiesta fatturata per ogni visualizzazione di pagina e per ogni file che il Worker serve da sé, come un video, un download o la copertina di un corso, e la sezione sui costi lo traduce in numeri.
 
 ## Mantieni breve il percorso a freddo
 
@@ -284,16 +284,16 @@ export const REQUEST_HANDLERS: readonly RequestHandler[] = [
 ]
 ```
 
-L’handler di TanStack Start stesso viene importato allo stesso modo, quindi una pagina prerenderizzata non carica mai il renderer del server. La build impone il budget. `scripts/verify-build.ts` segue gli import statici dell’entry point del Worker che va online e fallisce quando raggiungono l’SDK di Polar, Drizzle o Resend, o quando nel complesso superano il suo limite:
+L’handler di TanStack Start stesso viene importato allo stesso modo, quindi una pagina prerenderizzata non carica mai il renderer del server. La build impone il budget. `src/platform/build/verify-build.ts` segue gli import statici dell’entry point del Worker che va online e fallisce quando raggiungono l’SDK di Polar, Drizzle o Resend, o quando nel complesso superano il suo limite:
 
-```ts title="scripts/verify-build.ts"
+```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Il controllo esiste a causa di un errore. Un solo import statico del nome di un header da un modulo che importava anche il client di Polar una volta ha trascinato circa 1,4 MB di SDK in ogni avvio a freddo, e il primo byte della landing page arrivava fino a 1,4 secondi dopo, come riporta la [convenzione sulle prestazioni](/docs/conventions/performance) dalla [#122](https://github.com/saasyland/saasyland.com/pull/122), integrata il 13 novembre 2026. I nomi degli header ora stanno in un file che non importa nulla di pesante.
 
-Dalla [#600](https://github.com/saasyland/saasyland.com/pull/600), integrata il 10 dicembre 2026, `scripts/verify-build.ts` fa fallire la build anche quando il Worker deployato ha più di <RepositoryFact name="workerMaxFiles" /> file o più di <RepositoryFact name="workerMaxMebibytes" /> MiB di codice. Quel limite protegge la memoria, non il tempo di avvio: un nuovo isolate carica il sorgente di ogni modulo del Worker, che lo esegua o no.
+Dalla [#600](https://github.com/saasyland/saasyland.com/pull/600), integrata il 10 dicembre 2026, `src/platform/build/verify-build.ts` fa fallire la build anche quando il Worker deployato ha più di <RepositoryFact name="workerMaxFiles" /> file o più di <RepositoryFact name="workerMaxMebibytes" /> MiB di codice. Quel limite protegge la memoria, non il tempo di avvio: un nuovo isolate carica il sorgente di ogni modulo del Worker, che lo esegua o no.
 
 ### Esempio concreto: due pull request che hanno dimezzato il percorso a freddo
 

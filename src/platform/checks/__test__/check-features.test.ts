@@ -2,10 +2,6 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
-import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type FeatureScenario } from "~/src/platform/features/features"
-import { pruneProject } from "~/src/platform/features/prune-references"
-import { PACKAGE_FILE } from "~/src/platform/features/prune-scripts"
-
 import {
   type ScriptTargets,
   danglingScripts,
@@ -15,7 +11,10 @@ import {
   removedFeatures,
   removedNames,
   removedNamespaces,
-} from "~/scripts/check-features"
+} from "~/src/platform/checks/check-features"
+import { FEATURE, FEATURES, FEATURE_SCENARIO, FEATURE_SCENARIOS, type FeatureScenario } from "~/src/platform/features/features"
+import { pruneProject } from "~/src/platform/features/prune-references"
+import { PACKAGE_FILE } from "~/src/platform/features/prune-scripts"
 
 const ACCESS_FILE = "src/integrations/better-auth/auth.access.ts"
 const ROUTES_FILE = "src/routes.ts"
@@ -209,7 +208,7 @@ describe("the feature footprints in src/platform/features/features.ts", () => {
 })
 
 describe("danglingScripts", () => {
-  const CHECK = "scripts/check-content.ts"
+  const CHECK = "src/platform/checks/check-content.ts"
   const targets = { isBinary: (name: string) => name === "cn", isGone: (file: string) => file === CHECK }
 
   it("names each script that runs a deleted file, or runs with bun what is neither a script nor an installed binary", () => {
@@ -256,7 +255,7 @@ describe("the scripts of package.json in each scenario", () => {
     const deleted = deletedIn(FEATURE_SCENARIO.WITHOUT_CONTENT)
 
     expect(danglingScripts({ scriptTargets: targetsIn(deleted), source: read(PACKAGE_FILE) })).toContain(
-      `${PACKAGE_FILE}: \`check:content\` names scripts/check-content.ts, which the removed features delete`,
+      `${PACKAGE_FILE}: \`check:content\` names src/platform/checks/check-content.ts, which the removed features delete`,
     )
   })
 })

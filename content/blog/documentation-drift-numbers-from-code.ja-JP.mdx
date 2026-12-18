@@ -112,7 +112,7 @@ saasyland.com のランディングページは、かつて、そこにあるす
 
 リポジトリについての件数は、ページを公開するビルドが、その件数の対象となるのと同じファイルから計算すべきです。たいていのバンドラーには、そのための場所があります。Vite のプラグイン API はそれを仮想モジュールと呼んでいます。「仮想モジュールを使うと、通常の ESM の import 構文で、ビルド時の情報をソースファイルに渡せる」。プラグインはビルドの開始時に値を計算し、どのページも通常のモジュールのようにそれをインポートします。
 
-私たちは同じことを一段階早く行います。`scripts/generate-repository-facts.ts` が `bun run dev`、毎回のビルド、チェック、テストの前に実行されてファクトを `.source/repository-facts/` に書き出し、ページはほかのモジュールと同じようにそれをインポートします。`src/platform/repository-facts-collector.ts` にある収集関数は、テストファイル、Playwright のスペック、UI コンポーネントを glob で数え、Playwright に問い合わせてブラウザーテストを一覧にし、ツールの設定ファイルそのものから設定を読み取ります。`vite.config.ts` からはカバレッジのしきい値、リントの上限、フォーマッターの幅を、`.nvmrc` からは Node のバージョンを、`package.json` からは Bun のバージョンを、ワークフローのファイルからは CI のシャードの数を読みます。数行を見るだけでも、計測がいかに直接的かがわかります。
+私たちは同じことを一段階早く行います。`src/platform/build/generate-repository-facts.ts` が `bun run dev`、毎回のビルド、チェック、テストの前に実行されてファクトを `.source/repository-facts/` に書き出し、ページはほかのモジュールと同じようにそれをインポートします。`src/platform/repository-facts-collector.ts` にある収集関数は、テストファイル、Playwright のスペック、UI コンポーネントを glob で数え、Playwright に問い合わせてブラウザーテストを一覧にし、ツールの設定ファイルそのものから設定を読み取ります。`vite.config.ts` からはカバレッジのしきい値、リントの上限、フォーマッターの幅を、`.nvmrc` からは Node のバージョンを、`package.json` からは Bun のバージョンを、ワークフローのファイルからは CI のシャードの数を読みます。数行を見るだけでも、計測がいかに直接的かがわかります。
 
 ```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -123,7 +123,7 @@ saasyland.com のランディングページは、かつて、そこにあるす
 
 生成スクリプト自体は 60 行ほどです。ファクトと、ドキュメントだけが表示する表のグループごとに、保持する値そのものを型に持つモジュールを書き出します。そのため、生成スクリプトがもう書き出さないファクトを読むページは型チェックで失敗し、モジュールがなければ既定値を表示するのではなくビルドが失敗します。
 
-```ts title="scripts/generate-repository-facts.ts"
+```ts title="src/platform/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
@@ -196,13 +196,12 @@ const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
 
 **例を実行するか、ソースと比較する。** Rust はこれをドキュメントのツールに組み込んでいます。「rustdoc は、ドキュメントの例をテストとして実行することをサポートしている。これにより、ドキュメント内の例が最新で、動作することが確かめられる」。TypeScript のサイトでは、すべてのスニペットを実行するのは難しいので、代わりに比較します。リポジトリのパスをタイトルに付けたコードブロックは、そのファイルの正確な抜粋でなければなりません。
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
     const path = groups?.["path"] ?? ""
-    const file = join(REPOSITORY_DIR, path)
 
-    if (existsSync(file) && readFileSync(file, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(groups?.["code"] ?? "")) {
       return []
     }
 

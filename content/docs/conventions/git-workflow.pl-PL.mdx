@@ -14,7 +14,7 @@ Temat commita ma postać `<type>(<scope>): <description>`. Zakres jest opcjonaln
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
-Hook `prepare-commit-msg` w `.vite-hooks/` uruchamia `bun scripts/commit-msg.ts`, który sprawdza temat i dopisuje na jego początku emoji przypisane do typu, więc powyższy commit dostaje temat `🐛 fix(auth): keep the locale in verification links`.
+Hook `prepare-commit-msg` w `.vite-hooks/` uruchamia `bun src/platform/git-hooks/prepare-commit-msg.ts`, który sprawdza temat i dopisuje na jego początku emoji przypisane do typu, więc powyższy commit dostaje temat `🐛 fix(auth): keep the locale in verification links`.
 
 <RepositoryTable name="commitTypes" columns={["Typ", "Emoji"]} />
 
@@ -57,7 +57,7 @@ bun install --frozen-lockfile
 Git odczytuje `core.hooksPath` z konfiguracji, którą współdzielą wszystkie worktree repozytorium, a Vite+ ustawia w niej ścieżkę względną `.vite-hooks/_`, więc Git uruchamia dyspozytor hooków tego worktree, w którym tworzysz commit. Dyspozytor jest generowany i nigdy nie trafia do commita, dlatego każdy worktree potrzebuje własnego, a tam, gdzie go brakuje, Git bez ostrzeżenia pomija hooki. Instalują go dwa kroki:
 
 - `git worktree add` uruchamia hook `post-checkout` kopii roboczej, w której wywołujesz polecenie, a `.vite-hooks/post-checkout` instaluje dyspozytor nowego worktree poleceniem `vp hooks enable`. Commit utworzony przed `bun install` kończy się wtedy błędem w hooku `pre-commit`, zamiast go pominąć.
-- `bun install` uruchamia `prepare`, który odświeża dyspozytor poleceniem `vp config --no-agent`, a potem uruchamia `scripts/verify-git-hooks.ts`. Instalacja kończy się błędem, gdy `core.hooksPath` ma inną wartość niż `.vite-hooks/_` albo gdy w dyspozytorze brakuje hooka z `.vite-hooks/`, a komunikat błędu podaje polecenie, które to naprawia.
+- `bun install` uruchamia `prepare`, który odświeża dyspozytor poleceniem `vp config --no-agent`, a potem uruchamia `src/platform/git-hooks/verify-git-hooks.ts`. Instalacja kończy się błędem, gdy `core.hooksPath` ma inną wartość niż `.vite-hooks/_` albo gdy w dyspozytorze brakuje hooka z `.vite-hooks/`, a komunikat błędu podaje polecenie, które to naprawia.
 
 Nigdy nie ustawiaj `core.hooksPath` na inną wartość i nigdy nie przekazuj Gitowi `-c core.hooksPath`. Dopóki to ustawienie zawierało bezwzględną ścieżkę do dyspozytora głównej kopii roboczej, `vp config` nie instalował dyspozytora w pozostałych worktree, a gdy następne `bun install` w głównej kopii roboczej przywróciło ścieżkę względną, commity w tych worktree powstawały bez hooków. `vp hooks status` pokazuje, czy hooki są aktywne w danym worktree.
 

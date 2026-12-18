@@ -6,7 +6,7 @@ metaDescription: "Mantén la cobertura de código al máximo sin hacer trampas: 
 excerpt: "Un control de cobertura que no admite ninguna línea sin probar es fácil de cumplir y fácil de falsear, y los agentes de IA encuentran todos los caminos para rodearlo. Esta guía muestra cómo convertir cada línea sin probar en una decisión: eliminar la rama que no puede ejecutarse, probar la que sí puede, cerrar las vías de escape y verificar que las pruebas comprueban algo, con los rechazos, los incidentes y un sondeo de mutaciones de saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Filas de cuadrados grises cruzan una línea cian y salen de ella en blanco; en una fila, un cuadrado tachado se detiene antes de la línea, y esa fila continúa con un cuadrado menos, sin ningún hueco."
 tags:
@@ -365,7 +365,6 @@ La mayoría de los equipos no empezarán en el máximo, y no deberían intentar 
 Fieles al espíritu del resto de la serie, estos son los puntos débiles de nuestra propia práctica.
 
 - **Sin pruebas de mutación en la CI.** El sondeo de arriba es solo un sondeo. Hasta que una herramienta se ejecute sobre el código que importa, que «las pruebas comprueban algo» depende de la revisión.
-- **Sin cobertura de las propias comprobaciones.** El patrón de inclusión es `src/**`, así que `scripts/`, donde viven las comprobaciones de contenido, la comprobación de comentarios y el podador de funcionalidades, está probado pero no medido.
 - **Sin comprobación de exportaciones muertas.** La cobertura cuenta una prueba como llamador, así que el código que solo usa su propia prueba sigue en verde hasta que alguien se da cuenta.
 - **Sin cobertura en el navegador.** La suite del navegador ejecuta el Worker compilado, y allí no se recoge cobertura, así que no podemos ver qué código no alcanza ninguna prueba en el navegador.
 - **De las funcionalidades que se dejan fuera se comprueban los tipos, no la cobertura.** `bun run check:features` elimina cada funcionalidad opcional y comprueba los tipos de lo que queda; no ejecuta sobre ello el control de cobertura, así que una línea del núcleo que solo ejercitaba una funcionalidad eliminada, el caso de la #155, no haría fallar la CI.

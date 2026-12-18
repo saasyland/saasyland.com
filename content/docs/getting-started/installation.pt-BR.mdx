@@ -22,7 +22,7 @@ bun install --frozen-lockfile
 Com os pacotes no lugar, o script de ciclo de vida `prepare`:
 
 1. Executa `vp config --no-agent`, que instala o dispatcher de hooks do Git para `.vite-hooks/` (verificações de pre-commit, o hook de mensagem de commit e o hook `post-checkout`, que instala o dispatcher nas worktrees novas).
-2. Executa `scripts/verify-git-hooks.ts`, que faz a instalação falhar quando o Git não executaria esse dispatcher e mostra o comando que corrige o problema.
+2. Executa `src/platform/git-hooks/verify-git-hooks.ts`, que faz a instalação falhar quando o Git não executaria esse dispatcher e mostra o comando que corrige o problema.
 3. Executa `bun run typegen`: `cf workers types --mode development` gera os tipos do Worker em `.cloudflare/types/index.d.ts` a partir de `cloudflare.config.ts`, `generate:cn` gera as tabelas de mesclagem de classes em `.source/cn-tables.ts` e `generate:repository-facts` grava em `.source/repository-facts/` os números e as tabelas que a documentação mostra. `bun run check` checa os tipos do código com os tipos do Worker, então passa logo depois da instalação. `cf workers types` lê os tipos do runtime de um `workerd` local, então este passo não precisa de rede.
 
 Cada worktree do Git é uma cópia de trabalho própria, com o seu `node_modules` e o seu dispatcher. `git worktree add` executa o hook `post-checkout`, que instala os dois na worktree nova; [Git e pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explica por quê.
@@ -55,7 +55,7 @@ Os hooks `post-merge`, `post-checkout` e `post-rewrite` executam `bun install --
 
 ## Problemas comuns [#common-problems]
 
-**`Git does not run the commit hooks of …`.** `scripts/verify-git-hooks.ts` interrompeu a instalação porque `core.hooksPath` tem outro valor ou falta um hook no dispatcher em `.vite-hooks/_`. Execute o comando que o erro mostra e instale de novo:
+**`Git does not run the commit hooks of …`.** `src/platform/git-hooks/verify-git-hooks.ts` interrompeu a instalação porque `core.hooksPath` tem outro valor ou falta um hook no dispatcher em `.vite-hooks/_`. Execute o comando que o erro mostra e instale de novo:
 
 ```sh
 git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable

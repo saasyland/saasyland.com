@@ -36,7 +36,7 @@ Parcourez la liste pour chaque changement qui ajoute une page, une opération, u
 
 ## Secrets et code réservé au serveur
 
-- [ ] Les secrets sont lus depuis `env` dans `cloudflare:workers` uniquement par du code serveur : modules exclusivement serveur, handlers de fonctions serveur et utilitaires importés uniquement par eux. `scripts/verify-build.ts` fait échouer le build lorsqu’une ressource client importe `cloudflare:workers`.
+- [ ] Les secrets sont lus depuis `env` dans `cloudflare:workers` uniquement par du code serveur : modules exclusivement serveur, handlers de fonctions serveur et utilitaires importés uniquement par eux. `src/platform/build/verify-build.ts` fait échouer le build lorsqu’une ressource client importe `cloudflare:workers`.
 - [ ] Aucune valeur privée n’a de préfixe `VITE_`, qui l’exposerait au navigateur.
 - [ ] Les données de session envoyées au client proviennent de `getCurrentSession`, qui retire le jeton de session.
 

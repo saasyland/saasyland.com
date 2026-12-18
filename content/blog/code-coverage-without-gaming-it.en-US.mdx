@@ -6,7 +6,7 @@ metaDescription: "Hold code coverage at its maximum without gaming it: delete un
 excerpt: "A coverage gate that allows no untested line is easy to satisfy and easy to fake, and AI agents find every route around it. This guide shows how to make each untested line a decision instead: delete the branch that cannot run, test the one that can, close the escape hatches and check that the tests assert something, with the refusals, incidents and a mutation probe from saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Rows of grey squares cross a cyan line and come out white; in one row a crossed-out square stops before the line, and that row continues one square shorter, with no gap."
 tags:
@@ -359,7 +359,6 @@ Most teams will not start at the maximum, and should not try to get there in one
 In the spirit of the rest of the series, here is where our own practice is weak.
 
 - **No mutation testing in CI.** The probe above is a probe. Until a tool runs on the code that matters, "the tests assert something" depends on review.
-- **No coverage of the checks themselves.** The include pattern is `src/**`, so `scripts/`, where the content checks, the comment check and the feature pruner live, is tested but not measured.
 - **No dead-export check.** Coverage counts a test as a caller, so code that only its own test uses stays green until someone notices it.
 - **No browser coverage.** The browser suite runs the built Worker, and no coverage is collected there, so we cannot see which code no browser test reaches.
 - **Features left out are type-checked, not covered.** `bun run check:features` deletes each optional feature and type-checks what is left; it does not run the coverage gate on it, so a core line that only a removed feature exercised, the #155 kind, would not fail CI.

@@ -23,7 +23,7 @@ Les articles mis en avant ne relèvent pas du frontmatter : `FEATURED_BLOG_POST
 - Le JSON-LD `BlogPosting` donne `date` comme `datePublished`, et `updated`, ou `date` s’il n’y en a pas, comme `dateModified`.
 - `buildPageHead` écrit les deux mêmes comme `article:published_time` et `article:modified_time`, et `sitemap-pages.xml` donne à l’URL de l’article dans chaque langue son `article:modified_time` comme `<lastmod>` ; voir [Référencement et aperçus sociaux](/docs/features/seo).
 
-Le schéma du frontmatter refuse une date dans tout autre format et un `updated` antérieur à `date`, si bien que `bun run dev` et le build s’arrêtent sur un tel article, et `scripts/check-content.ts` échoue quand le `date` ou le `updated` d’une traduction diffère de celui de l’article anglais.
+Le schéma du frontmatter refuse une date dans tout autre format et un `updated` antérieur à `date`, si bien que `bun run dev` et le build s’arrêtent sur un tel article, et `src/platform/checks/check-content.ts` échoue quand le `date` ou le `updated` d’une traduction diffère de celui de l’article anglais.
 
 ## Valeurs issues du code
 
@@ -101,7 +101,7 @@ Chaque auteur est décrit une seule fois, dans `src/data/blog.ts` : `BLOG_AUTHO
 
 ## Flux RSS [#feed]
 
-Chaque langue a un flux RSS 2.0 de son blog à `ROUTES.BLOG.FEED`, localisé comme une page : `/blog/rss.xml`, `/de-DE/blog/rss.xml` et ainsi de suite. `scripts/generate-seo-files.ts` écrit les flux après le build avec `buildBlogFeeds`, à partir des heads des pages prérendues : ils ne coûtent donc rien au Worker et disent la même chose que les pages :
+Chaque langue a un flux RSS 2.0 de son blog à `ROUTES.BLOG.FEED`, localisé comme une page : `/blog/rss.xml`, `/de-DE/blog/rss.xml` et ainsi de suite. `src/platform/build/generate-seo-files.ts` écrit les flux après le build avec `buildBlogFeeds`, à partir des heads des pages prérendues : ils ne coûtent donc rien au Worker et disent la même chose que les pages :
 
 - Le canal reprend son titre, son lien et sa description de l’index du blog de la langue, et indique sa propre URL dans un `atom:link rel="self"`.
 - Chaque article est un item avec son titre, son URL canonique comme `link` et `guid`, `article:published_time` comme `pubDate`, l’auteur comme `dc:creator`, chaque étiquette dans la langue de la page comme `category`, et sa description. Les items vont du plus récent au plus ancien, et `lastBuildDate` est la date de publication ou de mise à jour la plus récente des articles.

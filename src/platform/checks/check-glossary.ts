@@ -16,15 +16,14 @@ import { GLOSSARIES, type Glossary } from "~/src/platform/translations/glossary-
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-const REPOSITORY_DIR = join(import.meta.dirname, "..")
 const CONTENT_DIR = "content"
 const COURSES_DIR = join(CONTENT_DIR, "courses")
 const JSON_EXTENSION = ".json"
 
 const filesIn = (directory: string): string[] =>
-  readdirSync(join(REPOSITORY_DIR, directory), { recursive: true, withFileTypes: true })
+  readdirSync(directory, { recursive: true, withFileTypes: true })
     .filter((entry) => entry.isFile())
-    .map((entry) => join(entry.parentPath, entry.name).slice(REPOSITORY_DIR.length + 1))
+    .map((entry) => join(entry.parentPath, entry.name))
 
 const CONTENT_FILES = filesIn(CONTENT_DIR)
 
@@ -42,7 +41,7 @@ const problems = GLOSSARIES.flatMap((glossary) =>
     files
       .toSorted(codeUnitOrder)
       .flatMap((file) =>
-        problemsOf({ glossary, source: readFileSync(join(REPOSITORY_DIR, file), "utf8") }).map((problem) =>
+        problemsOf({ glossary, source: readFileSync(file, "utf8") }).map((problem) =>
           formatCopyProblem({ copyProblem: problem, file, glossary }),
         ),
       ),

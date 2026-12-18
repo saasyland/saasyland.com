@@ -33,7 +33,7 @@ TanStack Start, Router et Table livrent aussi des skills dans leurs paquets npm,
 
 ## Contrôles de dérive [#drift-checks]
 
-`bun run check` exécute `bun run check:skills` (`scripts/check-skills.ts`). Il échoue lorsque :
+`bun run check` exécute `bun run check:skills` (`src/platform/checks/check-skills.ts`). Il échoue lorsque :
 
 - une source de `skills-lock.json` manque dans `SKILL_SOURCES`, ou une source de `SKILL_SOURCES` n’a aucune skill verrouillée ;
 - un paquet de `SKILL_SOURCES` ne correspond à aucune dépendance de `package.json` ;

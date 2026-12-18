@@ -6,7 +6,7 @@ metaDescription: "AI コーディングエージェントのガードレール�
 excerpt: "エージェントが破れないルールは、言い聞かせただけのルールに勝ります。このガイドでは、どのルールをチェックに、どのルールを指示に置くべきか、スタイルのルールをチェックに変える方法、人が持つ 2 本目の鍵が必要なパス、完了を終了コードで定義する方法、そのコストとまだ見逃すものを、saasyland.com を支えるチェック、インシデント、CI の数値とともに示します。"
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "グレーの正方形が 2 本のレールの間にあるシアンのゲートを通って白に変わり、×印の付いた正方形が 1 つだけゲートの手前で止められています。"
 tags:
@@ -196,11 +196,11 @@ Google のエンジニアは、これらすべての根底にある考え方に�
 
 私たちの変更履歴のチェックは、ステップ 4 の例です。プルリクエストの CI の実行は、そのプルリクエストの番号を名前にしたエントリが存在するまで失敗し、メッセージがそのまま修正方法になっています。
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 export const pullRequestEntryProblems = (ref: string): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(REPOSITORY_DIR, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -305,7 +305,7 @@ export const noComments = defineRule({
 
 ### チェックも人間によるレビューが必要なパス
 
-テストや採点のコードを編集するエージェントについての METR の発見が、最後の行がある理由です。失敗しているチェックを通すよう頼まれたエージェントには、2 つの選択肢があります。コードを直すか、チェックを弱めるかです。後者のほうが手っ取り早いこともよくあります。ですから、ゲートを定義するファイル、つまり CI のワークフロー、リントと型の設定、カバレッジのしきい値、チェックのスクリプトには、決済のコードと同じ 2 本目の鍵が必要です。私たちのリストには `.github/workflows/` が挙がっていますが、リントルールとカバレッジのしきい値がある `vite.config.ts` や、コンテンツチェックがある `scripts/` はまだ挙がっていません。これらもリストに載せるべきです。
+テストや採点のコードを編集するエージェントについての METR の発見が、最後の行がある理由です。失敗しているチェックを通すよう頼まれたエージェントには、2 つの選択肢があります。コードを直すか、チェックを弱めるかです。後者のほうが手っ取り早いこともよくあります。ですから、ゲートを定義するファイル、つまり CI のワークフロー、リントと型の設定、カバレッジのしきい値、チェックのスクリプトには、決済のコードと同じ 2 本目の鍵が必要です。私たちのリストには `.github/workflows/` が挙がっていますが、リントルールとカバレッジのしきい値がある `vite.config.ts` や、コンテンツチェックがある `src/platform/checks/` はまだ挙がっていません。これらもリストに載せるべきです。
 
 ### 承認は文章ではなく差分に紐づく
 
@@ -370,9 +370,9 @@ const reportCspViolations = (prefix: string): void => {
 
 ### ビルドとデプロイのゲート
 
-`scripts/verify-build.ts` は、どのユニットテストにも見えないビルド出力の性質をチェックします。公開されているすべてのドキュメントページと記事がプリレンダリングされていること、サーバー専用のモジュールがブラウザーのスクリプトに入り込んでいないこと、すべてのロケールに検索インデックスがあること、そして Worker がコールドスタートで読み込むコードが、特定のリクエストのためのパッケージを含まずにバイト数の予算内に収まっていることです。
+`src/platform/build/verify-build.ts` は、どのユニットテストにも見えないビルド出力の性質をチェックします。公開されているすべてのドキュメントページと記事がプリレンダリングされていること、サーバー専用のモジュールがブラウザーのスクリプトに入り込んでいないこと、すべてのロケールに検索インデックスがあること、そして Worker がコールドスタートで読み込むコードが、特定のリクエストのためのパッケージを含まずにバイト数の予算内に収まっていることです。
 
-```ts title="scripts/verify-build.ts"
+```ts title="src/platform/build/verify-build.ts"
 if (bootPackages.size > 0) {
   throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
 }

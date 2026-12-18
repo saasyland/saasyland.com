@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { describe, expect, it, onTestFinished } from "vite-plus/test"
 import * as zod from "zod"
 
-import { DISPATCHER_DIRECTORY, HOOKS_DIRECTORY, gitHookProblems } from "~/scripts/verify-git-hooks"
+import { DISPATCHER_DIRECTORY, HOOKS_DIRECTORY, gitHookProblems } from "~/src/platform/git-hooks/verify-git-hooks"
 
 const PRE_COMMIT = "pre-commit"
 const PROJECT_HOOKS = ["post-checkout", PRE_COMMIT, "prepare-commit-msg"]
@@ -61,7 +61,7 @@ describe("verify-git-hooks", () => {
   })
 
   it("installs the dispatcher and verifies it before anything else when dependencies are installed", () => {
-    expect(scripts["prepare"]).toMatch(/^vp config --no-agent && bun scripts\/verify-git-hooks\.ts && /u)
+    expect(scripts["prepare"]).toMatch(/^vp config --no-agent && bun src\/platform\/git-hooks\/verify-git-hooks\.ts && /u)
   })
 
   it("installs the dispatcher of a new worktree before anything else the checkout hook does", () => {

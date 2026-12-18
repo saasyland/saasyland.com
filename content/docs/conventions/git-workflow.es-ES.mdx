@@ -14,7 +14,7 @@ Los asuntos de los commits siguen el formato `<type>(<scope>): <description>`. E
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
-El hook `prepare-commit-msg` de `.vite-hooks/` ejecuta `bun scripts/commit-msg.ts`, que valida el asunto y le antepone el emoji correspondiente a su tipo, de modo que el commit anterior pasa a ser `🐛 fix(auth): keep the locale in verification links`.
+El hook `prepare-commit-msg` de `.vite-hooks/` ejecuta `bun src/platform/git-hooks/prepare-commit-msg.ts`, que valida el asunto y le antepone el emoji correspondiente a su tipo, de modo que el commit anterior pasa a ser `🐛 fix(auth): keep the locale in verification links`.
 
 <RepositoryTable name="commitTypes" columns={["Tipo", "Emoji"]} />
 
@@ -57,7 +57,7 @@ bun install --frozen-lockfile
 Git lee `core.hooksPath` de la configuración que comparten todos los worktrees de un repositorio, y Vite+ le asigna la ruta relativa `.vite-hooks/_`, así que Git ejecuta el despachador de hooks del worktree en el que haces commit. El despachador se genera y nunca se incluye en un commit, de modo que cada worktree necesita el suyo, y donde falta, Git se salta los hooks sin avisar. Dos pasos lo instalan:
 
 - `git worktree add` ejecuta el hook `post-checkout` del checkout desde el que lanzas el comando, y `.vite-hooks/post-checkout` instala el despachador del nuevo worktree con `vp hooks enable`. Así, un commit hecho antes de `bun install` falla en el hook `pre-commit` en lugar de saltárselo.
-- `bun install` ejecuta `prepare`, que renueva el despachador con `vp config --no-agent` y después ejecuta `scripts/verify-git-hooks.ts`. La instalación falla cuando `core.hooksPath` no es `.vite-hooks/_` o cuando al despachador le falta un hook de `.vite-hooks/`, y el error muestra el comando que lo repara.
+- `bun install` ejecuta `prepare`, que renueva el despachador con `vp config --no-agent` y después ejecuta `src/platform/git-hooks/verify-git-hooks.ts`. La instalación falla cuando `core.hooksPath` no es `.vite-hooks/_` o cuando al despachador le falta un hook de `.vite-hooks/`, y el error muestra el comando que lo repara.
 
 No asignes nunca otro valor a `core.hooksPath` ni pases `-c core.hooksPath` a Git. Mientras contenía la ruta absoluta del despachador del checkout principal, `vp config` no instaló ningún despachador en los demás worktrees, y cuando el siguiente `bun install` del checkout principal restableció la ruta relativa, los commits de esos worktrees se hicieron sin hooks. `vp hooks status` muestra si los hooks están activos en un worktree.
 

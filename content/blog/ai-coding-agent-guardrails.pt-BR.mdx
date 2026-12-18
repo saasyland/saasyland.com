@@ -6,7 +6,7 @@ metaDescription: "Guardrails para agentes de IA: que regras vão na CI ou no AGE
 excerpt: "Uma regra que um agente não consegue quebrar vale mais do que uma regra que só foi dita a ele. Este guia mostra quais regras pertencem às verificações e quais às instruções, como transformar uma regra de estilo em uma verificação, quais caminhos precisam da segunda chave de uma pessoa, como definir pronto como códigos de saída, quanto isso custa e o que ainda escapa, com as verificações, os incidentes e os números de CI por trás do saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Quadrados cinza passam por um portão ciano entre dois trilhos e saem brancos, enquanto um quadrado riscado fica retido antes do portão."
 tags:
@@ -245,11 +245,11 @@ Fechamos todas as lacunas da tabela no dia seguinte, no #274. `code-style/no-com
 
 A nossa verificação do changelog mostra o passo 4. A execução de CI de um pull request falha até que exista a entrada com o número dele, e a mensagem é a correção:
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 export const pullRequestEntryProblems = (ref: string): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(REPOSITORY_DIR, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -354,7 +354,7 @@ O nosso `AGENTS.md` declara a lista e dá a cada entrada o seu motivo, o que aju
 
 ### As verificações também são um caminho de revisão humana
 
-A constatação da METR sobre agentes que editam os testes e o código de pontuação é o motivo de a última linha existir. Um agente a quem se pede para fazer passar uma verificação que falha tem duas opções: corrigir o código ou enfraquecer a verificação. A segunda costuma ser mais curta. Por isso, os arquivos que definem os seus gates, os workflows de CI, a configuração de lint e de tipos, os limites de cobertura e os scripts de verificação, precisam da mesma segunda chave que o seu código de pagamentos. A nossa lista cita `.github/workflows/`; ela ainda não cita `vite.config.ts`, onde ficam as regras de lint e os limites de cobertura, nem `scripts/`, onde ficam as verificações de conteúdo. Eles deveriam estar nela.
+A constatação da METR sobre agentes que editam os testes e o código de pontuação é o motivo de a última linha existir. Um agente a quem se pede para fazer passar uma verificação que falha tem duas opções: corrigir o código ou enfraquecer a verificação. A segunda costuma ser mais curta. Por isso, os arquivos que definem os seus gates, os workflows de CI, a configuração de lint e de tipos, os limites de cobertura e os scripts de verificação, precisam da mesma segunda chave que o seu código de pagamentos. A nossa lista cita `.github/workflows/`; ela ainda não cita `vite.config.ts`, onde ficam as regras de lint e os limites de cobertura, nem `src/platform/checks/`, onde ficam as verificações de conteúdo. Eles deveriam estar nela.
 
 ### Uma aprovação pertence a um diff, e não à prosa
 
@@ -419,9 +419,9 @@ A mesma suíte roda varreduras de acessibilidade do axe nos dois temas de cores.
 
 ### Gates no build e no deploy
 
-`scripts/verify-build.ts` verifica propriedades da saída do build que nenhum teste unitário consegue ver: toda página da documentação e todo post publicados foram pré-renderizados, nenhum módulo exclusivo do servidor chegou a um script do navegador, todo locale tem o seu índice de busca, e o código que o Worker carrega em um cold start fica abaixo de um orçamento de bytes, sem pacotes que pertencem a requisições específicas:
+`src/platform/build/verify-build.ts` verifica propriedades da saída do build que nenhum teste unitário consegue ver: toda página da documentação e todo post publicados foram pré-renderizados, nenhum módulo exclusivo do servidor chegou a um script do navegador, todo locale tem o seu índice de busca, e o código que o Worker carrega em um cold start fica abaixo de um orçamento de bytes, sem pacotes que pertencem a requisições específicas:
 
-```ts title="scripts/verify-build.ts"
+```ts title="src/platform/build/verify-build.ts"
 if (bootPackages.size > 0) {
   throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
 }

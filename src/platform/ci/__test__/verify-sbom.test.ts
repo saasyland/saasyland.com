@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
-import { SBOM_FORMAT, missingDependencies, packageOf } from "~/scripts/verify-sbom"
+import { SBOM_FORMAT, missingDependencies, packageOf } from "~/src/platform/ci/verify-sbom"
 
 const REACT = "react"
 const ROUTER = "@tanstack/react-router"

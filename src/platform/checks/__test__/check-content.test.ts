@@ -1,8 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-
 import {
   duplicateSnippetProblems,
   mdxProblems,
@@ -11,7 +9,9 @@ import {
   postCodeProblems,
   pullRequestEntryProblems,
   sourcePages,
-} from "~/scripts/check-content"
+} from "~/src/platform/checks/check-content"
+
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 const API_LAYER = "content/docs/architecture/api-layer"
 const API_LAYER_LABEL = "docs/architecture/api-layer.pl-PL.mdx"

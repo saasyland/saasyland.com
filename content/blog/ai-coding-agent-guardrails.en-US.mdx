@@ -6,7 +6,7 @@ metaDescription: "Guardrails for AI coding agents: which rules belong in CI and 
 excerpt: "A rule an agent cannot break beats a rule it is told. This guide shows which rules belong in checks and which in instructions, how to turn a style rule into a check, which paths need a person’s second key, how to define done as exit codes, what it costs and what it still misses, with the checks, incidents and CI numbers behind saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Grey squares pass a cyan gate between two rails and come out white, while one crossed-out square is stopped before the gate."
 tags:
@@ -238,11 +238,11 @@ We closed every gap in the table the next day, in #274. `code-style/no-comments`
 
 Our changelog check shows step 4. A pull request’s CI run fails until the entry named after it exists, and the message is the fix:
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 export const pullRequestEntryProblems = (ref: string): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(REPOSITORY_DIR, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -347,7 +347,7 @@ Our `AGENTS.md` states the list and gives each entry its reason, which helps the
 
 ### The checks are a human-review path too
 
-METR’s finding about agents editing tests and scoring code is the reason the last row exists. An agent asked to make a failing check pass has two options: fix the code, or weaken the check. The second is often shorter. So the files that define your gates, the CI workflows, the lint and type configuration, the coverage thresholds and the check scripts, need the same second key as your payment code. Our list names `.github/workflows/`; it does not yet name `vite.config.ts`, where the lint rules and the coverage thresholds live, or `scripts/`, where the content checks live. They belong on it.
+METR’s finding about agents editing tests and scoring code is the reason the last row exists. An agent asked to make a failing check pass has two options: fix the code, or weaken the check. The second is often shorter. So the files that define your gates, the CI workflows, the lint and type configuration, the coverage thresholds and the check scripts, need the same second key as your payment code. Our list names `.github/workflows/`; it does not yet name `vite.config.ts`, where the lint rules and the coverage thresholds live, or `src/platform/checks/`, where the content checks live. They belong on it.
 
 ### An approval belongs to a diff, not to prose
 
@@ -412,9 +412,9 @@ The same suite runs axe accessibility scans in both colour themes. Those scans f
 
 ### Gates on the build and the deploy
 
-`scripts/verify-build.ts` checks properties of the build output that no unit test can see: every published docs page and post was prerendered, no server-only module reached a browser script, every locale has its search index, and the code the Worker loads on a cold start stays under a byte budget, without packages that belong to specific requests:
+`src/platform/build/verify-build.ts` checks properties of the build output that no unit test can see: every published docs page and post was prerendered, no server-only module reached a browser script, every locale has its search index, and the code the Worker loads on a cold start stays under a byte budget, without packages that belong to specific requests:
 
-```ts title="scripts/verify-build.ts"
+```ts title="src/platform/build/verify-build.ts"
 if (bootPackages.size > 0) {
   throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
 }

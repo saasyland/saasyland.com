@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { GITHUB_CHECK_CONCLUSION } from "~/src/integrations/github/github.constants"
+import { RULE_TYPE, isTested, requiredChecksOf, testedReport, untestedChecks } from "~/src/platform/ci/output-commit-tested"
 
-import { RULE_TYPE, isTested, requiredChecksOf, testedReport, untestedChecks } from "~/scripts/tested-commit"
+import { GITHUB_CHECK_CONCLUSION } from "~/src/integrations/github/github.constants"
 
 const VERIFY = "Format, lint, types, i18n, tests"
 const E2E = "Build and E2E / Build and E2E (chromium)"

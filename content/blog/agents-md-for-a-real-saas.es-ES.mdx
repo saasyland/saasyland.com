@@ -6,7 +6,7 @@ metaDescription: "Qué archivos leen Claude Code, Codex, Copilot y Cursor, qué 
 excerpt: "Un archivo de instrucciones es el único texto que lee cada sesión de un agente. Esta guía empieza por qué archivo lee cada agente de programación y explica después qué poner en él y qué trasladar a comprobaciones, cómo escribir reglas que un agente cumpla, la definición de terminado, las rutas que necesitan a una persona y cómo mantener el archivo corto y exacto, con la historia de nuestro propio AGENTS.md y una plantilla para copiar."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-13
+updated: 2026-12-18
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinco filas de cuadrados grises de distinta longitud, como las líneas de un archivo corto, cruzan una línea cian y terminan cada una en dos cuadrados blancos; una fila está tachada antes de la línea, y el último cuadrado blanco lleva un marco cian."
 tags:
@@ -253,7 +253,7 @@ Escribir bien la lista requiere cuatro prácticas.
 
 **No la parafrasees nunca.** En nuestra configuración, un agente principal redacta un encargo para cada agente trabajador, y los encargos solían resumir la lista. Un encargo describía `src/integrations/polar/` como el código de Polar que lee secretos, un conjunto más reducido que la carpeta entera que nombra el archivo. El agente trabajador cambió de buena fe un archivo de build de esa carpeta (#378) y lo dijo en su pull request; ese archivo no lee ningún secreto, y aun así quedaba fuera de lo que cubría el visto bueno dado para esa tarea. Ahora cada encargo pega la sección palabra por palabra, con los archivos exactos que una tarea tiene aprobado cambiar, y el resumen de un límite se trata como un límite distinto.
 
-**Incluye las propias comprobaciones.** Un agente al que se le pide que haga pasar una comprobación que falla puede corregir el código o debilitar la comprobación, y lo segundo suele ser más corto. Nuestra lista nombra `.github/workflows/`. Todavía no nombra `vite.config.ts`, donde viven las reglas de lint y los umbrales de cobertura, ni `scripts/`, donde viven las comprobaciones de contenido, aunque [el primer artículo](/blog/ai-coding-agent-guardrails) dijo que deberían estar en ella. Es el siguiente hueco que cerraremos.
+**Incluye las propias comprobaciones.** Un agente al que se le pide que haga pasar una comprobación que falla puede corregir el código o debilitar la comprobación, y lo segundo suele ser más corto. Nuestra lista nombra `.github/workflows/`. Todavía no nombra `vite.config.ts`, donde viven las reglas de lint y los umbrales de cobertura, ni `src/platform/checks/`, donde viven las comprobaciones de contenido, aunque [el primer artículo](/blog/ai-coding-agent-guardrails) dijo que deberían estar en ella. Es el siguiente hueco que cerraremos.
 
 ## Dónde va el código
 

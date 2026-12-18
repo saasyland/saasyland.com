@@ -72,7 +72,7 @@ const UNPACK_BUILD = `tar --zstd --extract --file ${TEST_WORKER_ARCHIVE}`
 const AFTER_BUILD = "\n    needs: build\n"
 const AFTER_IMAGE_AND_BUILD = "\n    needs: [image, build]\n"
 const SETUP_STEP = "- uses: ./.github/actions/setup"
-const NAME_IMAGE = `run: bun scripts/playwright-image.ts >> "$GITHUB_OUTPUT"`
+const NAME_IMAGE = `run: bun src/platform/ci/output-playwright-image.ts >> "$GITHUB_OUTPUT"`
 const IMAGE_OUTPUT = `${PLAYWRIGHT_IMAGE_OUTPUT}: ${contextExpression({ context: "steps.image.outputs", property: PLAYWRIGHT_IMAGE_OUTPUT })}`
 const IMAGE_CONTAINER = `container:\n      image: ${contextExpression({ context: "needs.image.outputs", property: PLAYWRIGHT_IMAGE_OUTPUT })}\n      options: --init --ipc=host --user 1001\n    defaults:\n      run:\n        shell: bash\n`
 const BUN_FROM_NPM = `run: npm install --global --prefix "$HOME/.bun" "$(node --print 'require("./package.json").packageManager')"`
@@ -100,7 +100,7 @@ const UPDATES_FILE = '"$RUNNER_TEMP/updates.json"'
 const ISSUE_PERMISSIONS = "\npermissions:\n  contents: read\n  issues: write\n\n"
 const UPGRADE_JOURNEY = "upgrade"
 const JOURNEY_FILTER = 'filter=(--grep "@$JOURNEY")'
-const JOURNEY_SUMMARY = 'run: bun scripts/journey-summary.ts playwright-report/journey.json >> "$GITHUB_STEP_SUMMARY"'
+const JOURNEY_SUMMARY = 'run: bun src/platform/ci/write-journey-summary.ts playwright-report/journey.json >> "$GITHUB_STEP_SUMMARY"'
 const SETTINGS_SCHEMA = /const settingsSchema = zod\.object\(\{\n(?<keys>(?: {2}.+\n)+)\}\)/u
 const SETTING_KEY = /^ {2}(?<name>[A-Z_]+):/gmu
 const JOURNEY_TAG = /const journeyTag = \(journey: Journey\): string => `@\$\{journey\}`/u
@@ -109,17 +109,17 @@ const TRIGGER_PATHS = /paths:\n(?<entries>(?: +- "[^"]+"\n)+)/gu
 const TRIGGER_PATH = /"(?<path>[^"]+)"/gu
 const CHECKOUT_OPTIONS = /uses: actions\/checkout@[\da-f]{40} # v[\d.]+\n +with:\n(?<options>(?: {10}[\w-]+: .+\n)+)/gu
 const CHOOSE_RELEASE_TAG =
-  /- name: Choose the release tag\n +id: release-tag\n +if: inputs\.target == 'production'\n +run: bun scripts\/choose-release-tag\.ts "\$GITHUB_SHA" >> "\$GITHUB_OUTPUT"\n/u
+  /- name: Choose the release tag\n +id: release-tag\n +if: inputs\.target == 'production'\n +run: bun src\/platform\/ci\/choose-release-tag\.ts "\$GITHUB_SHA" >> "\$GITHUB_OUTPUT"\n/u
 const BUILD_WITH_RELEASE_TAG =
   /- name: Build Worker and verify artifacts\n +env:\n +RELEASE_TAG: \$\{\{ steps\.release-tag\.outputs\.tag \}\}\n/u
 const DEPLOY_JOB_RELEASE_TAG = /\n {4}outputs:\n {6}release-tag: \$\{\{ steps\.release-tag\.outputs\.tag \}\}\n/u
 const WORKFLOW_RELEASE_TAG =
   /\n {4}outputs:\n {6}release-tag:\n {8}description: .+\n {8}value: \$\{\{ jobs\.deploy\.outputs\.release-tag \}\}\n/u
 const PUBLISH_RELEASE_TAG =
-  /RELEASE_TAG: \$\{\{ needs\.deploy-production\.outputs\.release-tag \}\}\n +run: bun scripts\/publish-release\.ts "\$GITHUB_SHA" "\$RELEASE_TAG"\n/u
+  /RELEASE_TAG: \$\{\{ needs\.deploy-production\.outputs\.release-tag \}\}\n +run: bun src\/platform\/ci\/publish-release\.ts "\$GITHUB_SHA" "\$RELEASE_TAG"\n/u
 const JOB_HEADER = /^ {2}(?<id>[\w-]+):\n/gmu
 const CLI_JOURNEY_STEP = "Check the paid CLI journey"
-const CLI_JOURNEY_COMMAND = 'bun scripts/verify-cli-journey.ts "$DEPLOY_TARGET"'
+const CLI_JOURNEY_COMMAND = 'bun src/platform/ci/verify-cli-journey.ts "$DEPLOY_TARGET"'
 const MISSING_KEY_WARNING = `if [[ -z "$${CLI_VARIABLE.LICENSE_KEY}" ]]; then\n  echo "::warning::`
 const LIVE_SITE_STEP = "Check the live site"
 const deployStepSchema = zod.object({
@@ -353,7 +353,7 @@ describe("the jobs that drive a browser", () => {
     expect(image).toContain(NAME_IMAGE)
     expect(image).toContain(IMAGE_OUTPUT)
     expect(image).toContain(
-      "sparse-checkout: |\n            package.json\n            scripts/playwright-image.ts\n            src/platform/toolchain/playwright-image.ts\n            tsconfig.json\n",
+      "sparse-checkout: |\n            package.json\n            src/platform/ci/output-playwright-image.ts\n            src/platform/toolchain/playwright-image.ts\n            tsconfig.json\n",
     )
     expect(job).toContain(needs)
     expect(job).toContain(IMAGE_CONTAINER)
@@ -505,13 +505,13 @@ describe(DEPLOY_WORKFLOW, () => {
     expect(DEPLOY).toContain("if: inputs.upload && github.event.pull_request.number")
     expect(DEPLOY).toContain(`GH_TOKEN: ${expression("github.token")}`)
     expect(DEPLOY.split("github.token")).toHaveLength(2)
-    expect(DEPLOY).toContain('run: bun scripts/pr-preview-link.ts "$PULL_REQUEST"')
+    expect(DEPLOY).toContain('run: bun src/platform/ci/link-pr-preview.ts "$PULL_REQUEST"')
   })
 })
 
 describe(MAIN_WORKFLOW, () => {
   it(`runs the checks of ${CI_WORKFLOW} only for a commit that did not pass them before the merge`, () => {
-    expect(jobOf({ id: "tested", workflow: MAIN })).toContain('run: bun scripts/tested-commit.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"')
+    expect(jobOf({ id: "tested", workflow: MAIN })).toContain('run: bun src/platform/ci/output-commit-tested.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"')
     expect(jobOf({ id: "checks", workflow: MAIN })).toContain("needs: tested")
     expect(jobOf({ id: "checks", workflow: MAIN })).toContain(UNTESTED)
     expect(jobOf({ id: "checks", workflow: MAIN })).toContain(`uses: ./${CI_WORKFLOW}`)
@@ -529,7 +529,7 @@ describe(PREVIEW_WORKFLOW, () => {
   it("deploys a branch to the shared preview only by hand, and only after its commit passed the checks main requires", () => {
     expect(triggersOf(PREVIEW)).toStrictEqual(["workflow_dispatch:"])
     expect(jobOf({ id: "tested", workflow: PREVIEW })).toContain(
-      'run: bun scripts/tested-commit.ts "$GITHUB_SHA" | grep --quiet --line-regexp "tested=true"',
+      'run: bun src/platform/ci/output-commit-tested.ts "$GITHUB_SHA" | grep --quiet --line-regexp "tested=true"',
     )
     expect(jobOf({ id: "deploy-preview", workflow: PREVIEW })).toContain("needs: tested")
     expect(jobOf({ id: "deploy-preview", workflow: PREVIEW })).toContain("target: preview")
@@ -614,8 +614,8 @@ describe(UPDATES_WORKFLOW, () => {
 
   it("finds the updates in a step without a token and hands the token only to the step that writes the issue", () => {
     const job = jobOf({ id: "report", workflow: UPDATES })
-    const find = job.indexOf(`run: bun scripts/report-updates.ts ${UPDATES_REPORT_MODE.FIND} ${UPDATES_FILE}`)
-    const issue = job.indexOf(`run: bun scripts/report-updates.ts ${UPDATES_REPORT_MODE.ISSUE} ${UPDATES_FILE}`)
+    const find = job.indexOf(`run: bun src/platform/ci/report-updates.ts ${UPDATES_REPORT_MODE.FIND} ${UPDATES_FILE}`)
+    const issue = job.indexOf(`run: bun src/platform/ci/report-updates.ts ${UPDATES_REPORT_MODE.ISSUE} ${UPDATES_FILE}`)
 
     expect(find).toBeGreaterThan(0)
     expect(issue).toBeGreaterThan(find)

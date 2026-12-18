@@ -3,6 +3,14 @@ import { mkdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:
 import { join } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
 
+import {
+  descriptionProblems,
+  installProblems,
+  packageProblems,
+  skillFolderHash,
+  skillProblems,
+  sourceProblems,
+} from "~/src/platform/checks/check-skills"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 import { BUN_LOCK, type Dependency, PACKAGE_JSON } from "~/src/platform/toolchain/dependencies"
@@ -17,14 +25,6 @@ import {
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import {
-  descriptionProblems,
-  installProblems,
-  packageProblems,
-  skillFolderHash,
-  skillProblems,
-  sourceProblems,
-} from "~/scripts/check-skills"
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND_SOURCE = "resend/resend-skills"

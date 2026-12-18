@@ -6,7 +6,7 @@ metaDescription: "Codeabdeckung am Maximum halten, ohne zu tricksen: unerreichba
 excerpt: "Ein Coverage-Gate, das keine ungetestete Zeile zulässt, ist leicht zu erfüllen und leicht zu fälschen, und KI-Agenten finden jeden Weg darum herum. Dieser Leitfaden zeigt, wie jede ungetestete Zeile stattdessen zu einer Entscheidung wird: die Verzweigung löschen, die nicht laufen kann, die testen, die laufen kann, die Hintertüren schließen und sicherstellen, dass die Tests etwas prüfen, mit den Zurückweisungen, Vorfällen und einer Mutationsprobe von saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Reihen grauer Quadrate überqueren eine cyanfarbene Linie und kommen weiß heraus; in einer Reihe bleibt ein durchgestrichenes Quadrat vor der Linie stehen, und diese Reihe geht ein Quadrat kürzer weiter, ohne Lücke."
 tags:
@@ -368,7 +368,6 @@ Die meisten Teams werden nicht beim Maximum anfangen und sollten auch nicht vers
 Im Geist des Rests der Serie: Hier ist unsere eigene Praxis schwach.
 
 - **Keine Mutationstests in der CI.** Die Probe oben ist eine Probe. Bis ein Werkzeug auf dem Code läuft, auf den es ankommt, hängt „die Tests prüfen etwas“ vom Review ab.
-- **Keine Coverage der Prüfungen selbst.** Das Include-Muster ist `src/**`, also ist `scripts/`, wo die Inhaltsprüfungen, die Kommentarprüfung und das Skript liegen, das Features entfernt, zwar getestet, aber nicht gemessen.
 - **Keine Prüfung auf tote Exporte.** Coverage zählt einen Test als Aufrufer, also bleibt Code, den nur sein eigener Test verwendet, grün, bis es jemand bemerkt.
 - **Keine Browser-Coverage.** Die Browser-Suite führt den gebauten Worker aus, und dort wird keine Coverage erfasst, also sehen wir nicht, welchen Code kein Browsertest erreicht.
 - **Weggelassene Features werden typgeprüft, nicht abgedeckt.** `bun run check:features` löscht jedes optionale Feature und prüft die Typen dessen, was übrig bleibt; das Coverage-Gate lässt es darauf nicht laufen, also würde eine Kernzeile, die nur ein entferntes Feature ausgeführt hat, wie bei #155, die CI nicht scheitern lassen.

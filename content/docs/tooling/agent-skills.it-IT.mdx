@@ -33,7 +33,7 @@ TanStack Start, Router e Table distribuiscono anche skill dentro i loro pacchett
 
 ## Controlli di deriva [#drift-checks]
 
-`bun run check` esegue `bun run check:skills` (`scripts/check-skills.ts`). Fallisce quando:
+`bun run check` esegue `bun run check:skills` (`src/platform/checks/check-skills.ts`). Fallisce quando:
 
 - una sorgente di `skills-lock.json` manca in `SKILL_SOURCES`, o una sorgente di `SKILL_SOURCES` non ha nessuna skill bloccata;
 - un pacchetto di `SKILL_SOURCES` non corrisponde a nessuna dipendenza di `package.json`;

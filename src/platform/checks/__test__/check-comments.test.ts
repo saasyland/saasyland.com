@@ -2,11 +2,10 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import { SOURCE_PATTERNS, YAML_COMMENT_MESSAGE, commentProblems, commentsOf, sourceFiles } from "~/src/platform/checks/check-comments"
 import { COMMENT_MESSAGES } from "~/src/platform/lint/code-style-plugin"
 
-import { SOURCE_PATTERNS, YAML_COMMENT_MESSAGE, commentProblems, commentsOf, sourceFiles } from "~/scripts/check-comments"
-
-const SCRIPT = "scripts/check-comments.ts"
+const SCRIPT = "src/platform/checks/check-comments.ts"
 const SPEC = "e2e/specs/probe.spec.ts"
 const STYLES = "src/presentation/styles/probe.css"
 const COMPONENT = "src/presentation/components/custom/probe.tsx"

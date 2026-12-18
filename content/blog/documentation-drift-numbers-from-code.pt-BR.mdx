@@ -142,7 +142,7 @@ Duas regras decorrem da tabela. Primeiro, todos os tipos, exceto o último, pode
 
 Uma contagem sobre o seu repositório deve ser calculada pelo build que publica a página, a partir dos mesmos arquivos de que a contagem fala. A maioria dos bundlers tem um lugar para isso. A API de plugins do Vite o chama de módulo virtual: “Os módulos virtuais permitem passar informações do momento do build para os arquivos-fonte usando a sintaxe normal de import do ESM.” Um plugin calcula os valores quando o build começa, e qualquer página os importa como um módulo normal.
 
-Fazemos o mesmo um passo antes: `scripts/generate-repository-facts.ts` roda antes de `bun run dev`, de cada build, da verificação e dos testes, grava os fatos em `.source/repository-facts/`, e as páginas os importam como qualquer outro módulo. As suas funções de coleta, em `src/platform/repository-facts-collector.ts`, contam arquivos de teste, specs do Playwright e componentes de UI com globs, listam os testes de navegador perguntando ao próprio Playwright e leem configurações dos próprios arquivos das ferramentas: o limite de cobertura, os limites de lint e as larguras do formatador em `vite.config.ts`, a versão do Node em `.nvmrc`, a versão do Bun em `package.json`, o número de shards da CI nos arquivos de workflow. Algumas das suas linhas mostram como as medições são diretas:
+Fazemos o mesmo um passo antes: `src/platform/build/generate-repository-facts.ts` roda antes de `bun run dev`, de cada build, da verificação e dos testes, grava os fatos em `.source/repository-facts/`, e as páginas os importam como qualquer outro módulo. As suas funções de coleta, em `src/platform/repository-facts-collector.ts`, contam arquivos de teste, specs do Playwright e componentes de UI com globs, listam os testes de navegador perguntando ao próprio Playwright e leem configurações dos próprios arquivos das ferramentas: o limite de cobertura, os limites de lint e as larguras do formatador em `vite.config.ts`, a versão do Node em `.nvmrc`, a versão do Bun em `package.json`, o número de shards da CI nos arquivos de workflow. Algumas das suas linhas mostram como as medições são diretas:
 
 ```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -153,7 +153,7 @@ Fazemos o mesmo um passo antes: `scripts/generate-repository-facts.ts` roda ante
 
 O gerador em si tem umas sessenta linhas. Ele grava cada grupo, os fatos e as tabelas que só a documentação mostra, como um módulo cujo tipo é o valor exato que ele contém, então uma página que lê um fato que o gerador não grava mais falha na verificação de tipos, e um módulo ausente faz o build falhar em vez de mostrar um valor padrão:
 
-```ts title="scripts/generate-repository-facts.ts"
+```ts title="src/platform/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
@@ -226,13 +226,12 @@ Alguns textos precisam conter o próprio valor: um trecho de código, uma tabela
 
 **Execute os exemplos, ou compare-os com o código-fonte.** O Rust incorpora isso à sua ferramenta de documentação: “o rustdoc permite executar os exemplos da sua documentação como testes. Isso garante que os exemplos da sua documentação estejam atualizados e funcionando.” Em um site TypeScript, executar cada trecho é mais difícil, então comparamos. Um bloco de código cujo título é um caminho do repositório precisa ser um trecho exato desse arquivo:
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
     const path = groups?.["path"] ?? ""
-    const file = join(REPOSITORY_DIR, path)
 
-    if (existsSync(file) && readFileSync(file, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(groups?.["code"] ?? "")) {
       return []
     }
 

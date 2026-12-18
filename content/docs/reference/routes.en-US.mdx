@@ -53,7 +53,7 @@ These pages sit in the `_site` layout, which renders the site header. All but th
 
 `/*` is every path no other route matches: `_site._marketing.$.tsx` throws `notFound()`, so the server answers 404 with the not-found page, rendered on each request (see [Not-found page](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` has no route file: `scripts/generate-seo-files.ts` writes the feed of each locale after the build (see [Feed](/docs/features/blog#feed)).
+`/blog/rss.xml` has no route file: `src/platform/build/generate-seo-files.ts` writes the feed of each locale after the build (see [Feed](/docs/features/blog#feed)).
 
 `/.well-known/security.txt` has no route file either: the same script writes it from `src/modules/_core/constants/security-txt.ts` (see [Security policy](/docs/project/security-policy#report)).
 

@@ -49,7 +49,7 @@ const isBrowserTest = (file: string): boolean =>
 describe("the type check", () => {
   it("reads the TypeScript files that Git tracks, the browser suite and the scripts among them", () => {
     expect(FILES).toStrictEqual(
-      expect.arrayContaining(["e2e/global-setup.ts", "scripts/check-features.ts", "vite.config.ts", "remotion/src/index.ts"]),
+      expect.arrayContaining(["e2e/global-setup.ts", "src/platform/checks/check-features.ts", "vite.config.ts", "remotion/src/index.ts"]),
     )
   })
 

@@ -7,7 +7,7 @@ import type { Plugin } from "vite-plus"
 import { CONTENT_TYPE } from "../modules/_core/constants/api.ts"
 import { packageManagerExecutable } from "./executables.ts"
 
-const DEV_SITE_ICONS = { DIRECTORY: ".source/site-icons", SCRIPT: "scripts/site-icon-files.ts" } as const
+const DEV_SITE_ICONS = { DIRECTORY: ".source/site-icons", SCRIPT: "src/platform/build/write-site-icons.ts" } as const
 const SITE_ICON_TYPES: Readonly<Record<string, string>> = {
   ".ico": CONTENT_TYPE.ICO,
   ".png": CONTENT_TYPE.PNG,

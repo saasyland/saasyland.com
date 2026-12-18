@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { messageFormatProblems, messageProblems } from "~/scripts/check-message-formats"
+import { messageFormatProblems, messageProblems } from "~/src/platform/checks/check-message-formats"
 
 const NO_BREAK_SPACE = "\u00A0"
 const TRANSLATIONS_CHECK = "Every string lives in messages/en-US, checked by bun run check:i18n"

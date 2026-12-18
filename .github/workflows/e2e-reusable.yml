@@ -50,7 +50,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             package.json
-            scripts/playwright-image.ts
+            src/platform/ci/output-playwright-image.ts
             src/platform/toolchain/playwright-image.ts
             tsconfig.json
           sparse-checkout-cone-mode: false
@@ -59,7 +59,7 @@ jobs:
           bun-version-file: package.json
       - name: Name the image of the Playwright version in package.json
         id: image
-        run: bun scripts/playwright-image.ts >> "$GITHUB_OUTPUT"
+        run: bun src/platform/ci/output-playwright-image.ts >> "$GITHUB_OUTPUT"
 
   shard:
     name: E2E shard ${{ matrix.shard }} of ${{ strategy.job-total }} (${{ inputs.browser }})

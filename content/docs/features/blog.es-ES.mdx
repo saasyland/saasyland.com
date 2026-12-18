@@ -23,7 +23,7 @@ Las entradas destacadas no están en el frontmatter: `FEATURED_BLOG_POSTS` en `s
 - El JSON-LD `BlogPosting` da `date` como `datePublished`, y `updated`, o `date` si no lo hay, como `dateModified`.
 - `buildPageHead` escribe las mismas dos como `article:published_time` y `article:modified_time`, y `sitemap-pages.xml` da a la URL de la entrada en cada idioma su `article:modified_time` como `<lastmod>`; consulta [Búsqueda y vistas previas en redes sociales](/docs/features/seo).
 
-El esquema del frontmatter rechaza una fecha en cualquier otro formato y un `updated` anterior a `date`, así que `bun run dev` y el build se detienen ante una entrada así, y `scripts/check-content.ts` falla cuando el `date` o el `updated` de una traducción difiere del de la entrada en inglés.
+El esquema del frontmatter rechaza una fecha en cualquier otro formato y un `updated` anterior a `date`, así que `bun run dev` y el build se detienen ante una entrada así, y `src/platform/checks/check-content.ts` falla cuando el `date` o el `updated` de una traducción difiere del de la entrada en inglés.
 
 ## Valores del código
 
@@ -101,7 +101,7 @@ Cada autor se describe una sola vez, en `src/data/blog.ts`: `BLOG_AUTHOR` nombra
 
 ## Feed RSS [#feed]
 
-Cada idioma tiene un feed RSS 2.0 de su blog en `ROUTES.BLOG.FEED`, localizado como una página: `/blog/rss.xml`, `/de-DE/blog/rss.xml` y así sucesivamente. `scripts/generate-seo-files.ts` escribe los feeds después del build con `buildBlogFeeds`, a partir de los heads de las páginas prerenderizadas, así que no le cuestan nada al Worker y dicen lo mismo que las páginas:
+Cada idioma tiene un feed RSS 2.0 de su blog en `ROUTES.BLOG.FEED`, localizado como una página: `/blog/rss.xml`, `/de-DE/blog/rss.xml` y así sucesivamente. `src/platform/build/generate-seo-files.ts` escribe los feeds después del build con `buildBlogFeeds`, a partir de los heads de las páginas prerenderizadas, así que no le cuestan nada al Worker y dicen lo mismo que las páginas:
 
 - El canal toma el título, el enlace y la descripción del índice del blog del idioma, e indica su propia URL en un `atom:link rel="self"`.
 - Cada entrada es un elemento con su título, su URL canónica como `link` y `guid`, `article:published_time` como `pubDate`, el autor como `dc:creator`, cada etiqueta en el idioma de la página como una `category` y su descripción. Los elementos van de más reciente a más antiguo, y `lastBuildDate` es la última fecha de publicación o de actualización de las entradas.

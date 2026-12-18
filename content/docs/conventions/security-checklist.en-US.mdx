@@ -36,7 +36,7 @@ Go through the list for every change that adds a page, an operation, an endpoint
 
 ## Secrets and server-only code
 
-- [ ] Secrets are read from `env` in `cloudflare:workers` only by server code: server-only modules, server function handlers and helpers that only they import. `scripts/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.
+- [ ] Secrets are read from `env` in `cloudflare:workers` only by server code: server-only modules, server function handlers and helpers that only they import. `src/platform/build/verify-build.ts` fails the build when a client asset imports `cloudflare:workers`.
 - [ ] No private value has a `VITE_` prefix, which would expose it to the browser.
 - [ ] Session data sent to the client comes from `getCurrentSession`, which removes the session token.
 

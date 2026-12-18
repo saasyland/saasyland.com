@@ -6,7 +6,7 @@ metaDescription: "Mantenha a cobertura de código no máximo sem burlar a métri
 excerpt: "Um gate de cobertura que não permite nenhuma linha sem teste é fácil de satisfazer e fácil de falsificar, e os agentes de IA encontram todos os caminhos para contorná-lo. Este guia mostra como fazer de cada linha sem teste uma decisão: apagar a ramificação que não pode rodar, testar a que pode, fechar as válvulas de escape e conferir se os testes de fato verificam alguma coisa, com as recusas, os incidentes e uma sondagem de mutação do saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Fileiras de quadrados cinza cruzam uma linha ciano e saem brancos; em uma fileira, um quadrado riscado para antes da linha, e essa fileira continua com um quadrado a menos, sem nenhuma lacuna."
 tags:
@@ -364,7 +364,6 @@ A maioria das equipes não vai começar no máximo, e não deve tentar chegar l�
 No espírito do restante da série, aqui está onde a nossa própria prática é fraca.
 
 - **Nenhum teste de mutação na CI.** A sondagem acima é só uma sondagem. Até que uma ferramenta rode no código que importa, “os testes verificam alguma coisa” depende da revisão.
-- **Nenhuma cobertura das próprias verificações.** O padrão de include é `src/**`, então `scripts/`, onde ficam as verificações de conteúdo, a verificação de comentários e o podador de funcionalidades, é testado, mas não medido.
 - **Nenhuma verificação de exports mortos.** A cobertura conta um teste como chamador, então o código que só o próprio teste usa continua verde até alguém perceber.
 - **Nenhuma cobertura no navegador.** A suíte de navegador roda o Worker gerado pelo build, e nenhuma cobertura é coletada ali, então não conseguimos ver qual código nenhum teste de navegador alcança.
 - **As funcionalidades retiradas têm os tipos checados, mas não são cobertas.** `bun run check:features` apaga cada funcionalidade opcional e checa os tipos do que sobra; ele não roda o gate de cobertura sobre isso, então uma linha do núcleo que só uma funcionalidade removida exercitava, o caso do #155, não faria a CI falhar.

@@ -36,7 +36,7 @@ Percorra a lista em toda mudança que adicione uma página, uma operação, um e
 
 ## Segredos e código exclusivo do servidor
 
-- [ ] Os segredos são lidos de `env` em `cloudflare:workers` apenas por código de servidor: módulos exclusivos do servidor, handlers de funções de servidor e helpers que só eles importam. `scripts/verify-build.ts` faz o build falhar quando um asset do cliente importa `cloudflare:workers`.
+- [ ] Os segredos são lidos de `env` em `cloudflare:workers` apenas por código de servidor: módulos exclusivos do servidor, handlers de funções de servidor e helpers que só eles importam. `src/platform/build/verify-build.ts` faz o build falhar quando um asset do cliente importa `cloudflare:workers`.
 - [ ] Nenhum valor privado tem o prefixo `VITE_`, que o exporia ao navegador.
 - [ ] Os dados de sessão enviados ao cliente vêm de `getCurrentSession`, que remove o token de sessão.
 

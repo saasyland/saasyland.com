@@ -3,13 +3,20 @@ import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
+import {
+  anchorLinksOf,
+  anchorProblems,
+  docsAnchorProblems,
+  docsPageOf,
+  headingIdsOf,
+  isAnchorSource,
+} from "~/src/platform/checks/check-docs-anchors"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 
-import { anchorLinksOf, anchorProblems, docsAnchorProblems, docsPageOf, headingIdsOf, isAnchorSource } from "~/scripts/check-docs-anchors"
 import { APP_URL } from "~/src/presentation/branding"
 
-const SCRIPT = "scripts/check-docs-anchors.ts"
+const SCRIPT = "src/platform/checks/check-docs-anchors.ts"
 const ROUTES_PAGE = "content/docs/conventions/routes.en-US.mdx"
 const GERMAN_ROUTES_PAGE = "content/docs/conventions/routes.de-DE.mdx"
 const DOCS_INDEX = "content/docs/index.en-US.mdx"

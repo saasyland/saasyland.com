@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { SUMMARY_TITLE, TEST_OUTCOME, journeySummary, missingReport } from "~/scripts/journey-summary"
+import { SUMMARY_TITLE, TEST_OUTCOME, journeySummary, missingReport } from "~/src/platform/ci/write-journey-summary"
 
 const CORE = "Core: pays in the Polar sandbox"
 const UPGRADE = "Core to Complete: pays the difference in the Polar sandbox"

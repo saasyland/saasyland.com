@@ -14,7 +14,7 @@ metaDescription: "Conventional commits з хуком емодзі, окреме 
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
-Хук `prepare-commit-msg` у `.vite-hooks/` запускає `bun scripts/commit-msg.ts`, який перевіряє заголовок і додає на початок емодзі відповідного типу, тож наведений вище коміт стає `🐛 fix(auth): keep the locale in verification links`.
+Хук `prepare-commit-msg` у `.vite-hooks/` запускає `bun src/platform/git-hooks/prepare-commit-msg.ts`, який перевіряє заголовок і додає на початок емодзі відповідного типу, тож наведений вище коміт стає `🐛 fix(auth): keep the locale in verification links`.
 
 <RepositoryTable name="commitTypes" columns={["Тип", "Емодзі"]} />
 
@@ -57,7 +57,7 @@ bun install --frozen-lockfile
 Git читає `core.hooksPath` зі спільної конфігурації всіх робочих дерев репозиторію, а Vite+ записує туди відносний шлях `.vite-hooks/_`, тож Git запускає диспетчер хуків того робочого дерева, у якому ви робите коміт. Диспетчер генерується й ніколи не потрапляє в коміт, тому кожному робочому дереву потрібен власний, а там, де його немає, Git без попередження пропускає хуки. Його встановлюють два кроки:
 
 - `git worktree add` запускає хук `post-checkout` того checkout, з якого ви викликаєте команду, а `.vite-hooks/post-checkout` встановлює диспетчер нового робочого дерева командою `vp hooks enable`. Тоді коміт, зроблений до `bun install`, завершується помилкою в хуку `pre-commit`, а не пропускає його.
-- `bun install` запускає `prepare`, який оновлює диспетчер командою `vp config --no-agent`, а потім запускає `scripts/verify-git-hooks.ts`. Встановлення завершується помилкою, коли `core.hooksPath` не дорівнює `.vite-hooks/_` або коли в диспетчері бракує хука з `.vite-hooks/`, а повідомлення про помилку показує команду, яка це виправляє.
+- `bun install` запускає `prepare`, який оновлює диспетчер командою `vp config --no-agent`, а потім запускає `src/platform/git-hooks/verify-git-hooks.ts`. Встановлення завершується помилкою, коли `core.hooksPath` не дорівнює `.vite-hooks/_` або коли в диспетчері бракує хука з `.vite-hooks/`, а повідомлення про помилку показує команду, яка це виправляє.
 
 Ніколи не задавайте `core.hooksPath` інше значення й ніколи не передавайте Git `-c core.hooksPath`. Поки там був абсолютний шлях до диспетчера основного checkout, `vp config` не встановлював диспетчер в інших робочих деревах, а коли наступний `bun install` в основному checkout повернув відносний шлях, коміти в цих робочих деревах створювалися без хуків. `vp hooks status` показує, чи активні хуки в робочому дереві.
 

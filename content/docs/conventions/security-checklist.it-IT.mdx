@@ -36,7 +36,7 @@ Segui l’elenco per ogni modifica che aggiunge una pagina, un’operazione, un 
 
 ## Segreti e codice solo server
 
-- [ ] I segreti vengono letti da `env` in `cloudflare:workers` solo dal codice server: moduli solo server, handler delle funzioni server e helper importati solo da questi. `scripts/verify-build.ts` fa fallire la build quando un asset client importa `cloudflare:workers`.
+- [ ] I segreti vengono letti da `env` in `cloudflare:workers` solo dal codice server: moduli solo server, handler delle funzioni server e helper importati solo da questi. `src/platform/build/verify-build.ts` fa fallire la build quando un asset client importa `cloudflare:workers`.
 - [ ] Nessun valore privato ha il prefisso `VITE_`, che lo esporrebbe al browser.
 - [ ] I dati di sessione inviati al client provengono da `getCurrentSession`, che rimuove il token di sessione.
 

@@ -140,7 +140,7 @@ describe("scriptArguments", () => {
     onTestFinished(() => {
       process.argv = argv
     })
-    process.argv = ["/usr/local/bin/bun", "scripts/check-flows.ts", "--list", "admin"]
+    process.argv = ["/usr/local/bin/bun", "src/platform/checks/check-flows.ts", "--list", "admin"]
 
     expect(scriptArguments()).toStrictEqual(["--list", "admin"])
   })

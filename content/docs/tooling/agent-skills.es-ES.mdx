@@ -33,7 +33,7 @@ TanStack Start, Router y Table también incluyen skills dentro de sus paquetes d
 
 ## Comprobaciones de desviación [#drift-checks]
 
-`bun run check` ejecuta `bun run check:skills` (`scripts/check-skills.ts`). Falla cuando:
+`bun run check` ejecuta `bun run check:skills` (`src/platform/checks/check-skills.ts`). Falla cuando:
 
 - un origen de `skills-lock.json` falta en `SKILL_SOURCES`, o un origen de `SKILL_SOURCES` no tiene ninguna skill fijada;
 - un paquete de `SKILL_SOURCES` no coincide con ninguna dependencia de `package.json`;

@@ -4,7 +4,7 @@ import * as STACK from "@saasyland/stack"
 import * as STACK_API from "@saasyland/stack/api"
 import * as STACK_CLI from "@saasyland/stack/cli"
 import { readFileSync, readdirSync } from "node:fs"
-import { join, posix } from "node:path"
+import { posix } from "node:path"
 import process from "node:process"
 import type { AbstractIntlMessages } from "use-intl"
 
@@ -23,7 +23,6 @@ import {
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 const SOURCE_LOCALE = I18N.DEFAULT_LOCALE
-const ROOT = join(import.meta.dirname, "..")
 const SOURCE_DIRECTORIES = ["src", "remotion/src"] as const
 const SOURCE_EXTENSIONS = [".ts", ".tsx"] as const
 const TEST_DIRECTORY = "/__test__/"
@@ -90,7 +89,7 @@ const checkLocaleParity = (): boolean => {
 }
 
 const collectSourceFiles = ({ dir, found = [] }: { readonly dir: string; readonly found?: string[] }): string[] => {
-  for (const entry of readdirSync(join(ROOT, dir), { withFileTypes: true })) {
+  for (const entry of readdirSync(dir, { withFileTypes: true })) {
     const path = posix.join(dir, entry.name)
 
     if (entry.isDirectory()) {
@@ -105,7 +104,7 @@ const collectSourceFiles = ({ dir, found = [] }: { readonly dir: string; readonl
 
 const isApplicationSource = (file: string): boolean => !file.includes(TEST_DIRECTORY) && !file.endsWith(DECLARATION_EXTENSION)
 
-const readSource = (file: string): string => readFileSync(join(ROOT, file), "utf8")
+const readSource = (file: string): string => readFileSync(file, "utf8")
 
 const hasMessage = ({ key, messages }: { readonly key: string; readonly messages: AbstractIntlMessages }): boolean => {
   let node: AbstractIntlMessages | string | undefined = messages

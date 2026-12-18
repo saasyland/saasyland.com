@@ -7,7 +7,7 @@ import { readTags, releaseTag } from "~/src/lib/release"
 const [commit] = scriptArguments()
 
 if (commit === undefined) {
-  throw new Error("Usage: bun scripts/choose-release-tag.ts <commit to deploy>")
+  throw new Error("Usage: bun src/platform/ci/choose-release-tag.ts <commit to deploy>")
 }
 
 const tags = readTags(process.cwd())

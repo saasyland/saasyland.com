@@ -6,7 +6,7 @@ metaDescription: "Guardrail per agenti AI: quali regole vanno nella CI e quali i
 excerpt: "Una regola che un agente non può infrangere vale più di una regola che gli viene detta. Questa guida mostra quali regole vanno nei controlli e quali nelle istruzioni, come trasformare una regola di stile in un controllo, quali percorsi richiedono la seconda chiave di una persona, come definire «fatto» con i codici di uscita, quanto costa e cosa sfugge ancora, con i controlli, gli incidenti e i numeri della CI che stanno dietro saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Quadrati grigi attraversano un varco ciano tra due binari e ne escono bianchi, mentre un quadrato barrato viene fermato prima del varco."
 tags:
@@ -247,11 +247,11 @@ Abbiamo chiuso tutte le lacune della tabella il giorno dopo, nella #274. `code-s
 
 Il nostro controllo del changelog mostra il passo 4. L’esecuzione della CI di una pull request fallisce finché non esiste la voce che porta il suo numero, e il messaggio è la correzione:
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 export const pullRequestEntryProblems = (ref: string): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(REPOSITORY_DIR, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -356,7 +356,7 @@ Il nostro `AGENTS.md` riporta l’elenco e dà a ogni voce il suo motivo, il che
 
 ### Anche i controlli sono un percorso riservato alla revisione umana
 
-Il risultato di METR sugli agenti che modificano i test e il codice di valutazione è il motivo per cui esiste l’ultima riga. Un agente a cui si chiede di far passare un controllo che fallisce ha due opzioni: correggere il codice o indebolire il controllo. La seconda è spesso più breve. Quindi i file che definiscono i tuoi controlli bloccanti, cioè i workflow della CI, la configurazione del lint e dei tipi, le soglie di copertura e gli script dei controlli, hanno bisogno della stessa seconda chiave del tuo codice dei pagamenti. Il nostro elenco nomina `.github/workflows/`; non nomina ancora `vite.config.ts`, dove stanno le regole di lint e le soglie di copertura, né `scripts/`, dove stanno i controlli dei contenuti. Dovrebbero esserci anche loro.
+Il risultato di METR sugli agenti che modificano i test e il codice di valutazione è il motivo per cui esiste l’ultima riga. Un agente a cui si chiede di far passare un controllo che fallisce ha due opzioni: correggere il codice o indebolire il controllo. La seconda è spesso più breve. Quindi i file che definiscono i tuoi controlli bloccanti, cioè i workflow della CI, la configurazione del lint e dei tipi, le soglie di copertura e gli script dei controlli, hanno bisogno della stessa seconda chiave del tuo codice dei pagamenti. Il nostro elenco nomina `.github/workflows/`; non nomina ancora `vite.config.ts`, dove stanno le regole di lint e le soglie di copertura, né `src/platform/checks/`, dove stanno i controlli dei contenuti. Dovrebbero esserci anche loro.
 
 ### Un’approvazione appartiene a un diff, non alla prosa
 
@@ -421,9 +421,9 @@ La stessa suite esegue scansioni di accessibilità con axe in entrambi i temi di
 
 ### Controlli bloccanti sulla build e sul deploy
 
-`scripts/verify-build.ts` verifica proprietà dell’output della build che nessun test unitario può vedere: ogni pagina della documentazione e ogni articolo pubblicati sono stati prerenderizzati, nessun modulo solo server è arrivato in uno script del browser, ogni locale ha il proprio indice di ricerca, e il codice che il Worker carica a un avvio a freddo resta sotto un budget di byte, senza pacchetti che appartengono a richieste specifiche:
+`src/platform/build/verify-build.ts` verifica proprietà dell’output della build che nessun test unitario può vedere: ogni pagina della documentazione e ogni articolo pubblicati sono stati prerenderizzati, nessun modulo solo server è arrivato in uno script del browser, ogni locale ha il proprio indice di ricerca, e il codice che il Worker carica a un avvio a freddo resta sotto un budget di byte, senza pacchetti che appartengono a richieste specifiche:
 
-```ts title="scripts/verify-build.ts"
+```ts title="src/platform/build/verify-build.ts"
 if (bootPackages.size > 0) {
   throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
 }

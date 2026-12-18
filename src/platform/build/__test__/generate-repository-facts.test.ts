@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { REPOSITORY_FACTS_DIRECTORY, literalType, repositoryFactsSources } from "~/scripts/generate-repository-facts"
+import { REPOSITORY_FACTS_DIRECTORY, literalType, repositoryFactsSources } from "~/src/platform/build/generate-repository-facts"
 
 describe("literalType", () => {
   it("prints a value as its exact readonly type, so a table row keeps its columns and a list its entries", () => {

@@ -6,7 +6,7 @@ metaDescription: "Garde-fous pour agents IA : règles en CI ou dans AGENTS.md, 
 excerpt: "Une règle qu’un agent ne peut pas enfreindre vaut mieux qu’une règle qu’on lui dicte. Ce guide montre quelles règles relèvent des vérifications et lesquelles des instructions, comment transformer une règle de style en vérification, quels chemins exigent la seconde clé d’une personne, comment définir « terminé » par des codes de sortie, ce que cela coûte et ce qui échappe encore, avec les vérifications, les incidents et les chiffres de CI qui se trouvent derrière saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Des carrés gris franchissent une barrière cyan entre deux rails et en ressortent blancs, tandis qu’un carré barré est arrêté avant la barrière."
 tags:
@@ -250,11 +250,11 @@ Nous avons comblé toutes les lacunes du tableau le lendemain, dans #274. `code-
 
 Notre vérification du journal des modifications illustre l’étape 4. L’exécution de CI d’une pull request échoue tant que l’entrée nommée d’après elle n’existe pas, et le message indique la correction :
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 export const pullRequestEntryProblems = (ref: string): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(REPOSITORY_DIR, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -359,7 +359,7 @@ Notre `AGENTS.md` énonce la liste et donne la raison de chaque entrée, ce qui 
 
 ### Les vérifications sont elles aussi un chemin soumis à la revue humaine
 
-Le constat de METR sur les agents qui modifient les tests et le code de notation est la raison d’être de la dernière ligne. Un agent à qui l’on demande de faire passer une vérification qui échoue a deux options : corriger le code, ou affaiblir la vérification. La seconde est souvent plus courte. Les fichiers qui définissent vos contrôles, les workflows de CI, la configuration du lint et des types, les seuils de couverture et les scripts de vérification, ont donc besoin de la même seconde clé que votre code de paiement. Notre liste nomme `.github/workflows/` ; elle ne nomme pas encore `vite.config.ts`, où se trouvent les règles de lint et les seuils de couverture, ni `scripts/`, où se trouvent les vérifications du contenu. Ils devraient y figurer.
+Le constat de METR sur les agents qui modifient les tests et le code de notation est la raison d’être de la dernière ligne. Un agent à qui l’on demande de faire passer une vérification qui échoue a deux options : corriger le code, ou affaiblir la vérification. La seconde est souvent plus courte. Les fichiers qui définissent vos contrôles, les workflows de CI, la configuration du lint et des types, les seuils de couverture et les scripts de vérification, ont donc besoin de la même seconde clé que votre code de paiement. Notre liste nomme `.github/workflows/` ; elle ne nomme pas encore `vite.config.ts`, où se trouvent les règles de lint et les seuils de couverture, ni `src/platform/checks/`, où se trouvent les vérifications du contenu. Ils devraient y figurer.
 
 ### Une approbation se rattache à un diff, pas à de la prose
 
@@ -424,9 +424,9 @@ La même suite exécute des analyses d’accessibilité axe dans les deux thème
 
 ### Des contrôles sur le build et le déploiement
 
-`scripts/verify-build.ts` vérifie des propriétés du résultat du build qu’aucun test unitaire ne peut voir : chaque page de documentation et chaque article publiés ont été prérendus, aucun module réservé au serveur n’a atteint un script du navigateur, chaque locale a son index de recherche, et le code que le Worker charge lors d’un démarrage à froid reste sous un budget en octets, sans paquets propres à certaines requêtes :
+`src/platform/build/verify-build.ts` vérifie des propriétés du résultat du build qu’aucun test unitaire ne peut voir : chaque page de documentation et chaque article publiés ont été prérendus, aucun module réservé au serveur n’a atteint un script du navigateur, chaque locale a son index de recherche, et le code que le Worker charge lors d’un démarrage à froid reste sous un budget en octets, sans paquets propres à certaines requêtes :
 
-```ts title="scripts/verify-build.ts"
+```ts title="src/platform/build/verify-build.ts"
 if (bootPackages.size > 0) {
   throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
 }

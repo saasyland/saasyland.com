@@ -33,7 +33,7 @@ TanStack Start, Router i Table dostarczają też umiejętności w swoich pakieta
 
 ## Kontrola rozbieżności [#drift-checks]
 
-`bun run check` uruchamia `bun run check:skills` (`scripts/check-skills.ts`). Kontrola kończy się błędem, gdy:
+`bun run check` uruchamia `bun run check:skills` (`src/platform/checks/check-skills.ts`). Kontrola kończy się błędem, gdy:
 
 - źródła z `skills-lock.json` brakuje w `SKILL_SOURCES` albo źródło z `SKILL_SOURCES` nie ma żadnej przypiętej umiejętności;
 - pakiet z `SKILL_SOURCES` nie pasuje do żadnej zależności w `package.json`;

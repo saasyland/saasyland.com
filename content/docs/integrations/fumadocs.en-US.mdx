@@ -38,7 +38,7 @@ The plugin writes every value into the code of these modules with `toScriptJson`
 
 ## Content rules
 
-Every page exists once per locale as `<slug>.<locale>.mdx`, and each folder has a `meta.<locale>.json` with the same `pages` array in every locale. `icon` in a meta file takes the name of an icon in `DOCS_ICONS`; import a new icon there, and `fumadocs.icons.test.ts` fails when a meta file names one that is not imported or an imported one is no longer named. `scripts/check-content.ts`, part of `bun run check:content`, fails when a translation is missing, when its code blocks, inline code, components, links, tables or navigation differ from English, or when an English paragraph remains in another locale. For a blog post it also fails MDX that would run code ([Blog](/docs/features/blog#checks)).
+Every page exists once per locale as `<slug>.<locale>.mdx`, and each folder has a `meta.<locale>.json` with the same `pages` array in every locale. `icon` in a meta file takes the name of an icon in `DOCS_ICONS`; import a new icon there, and `fumadocs.icons.test.ts` fails when a meta file names one that is not imported or an imported one is no longer named. `src/platform/checks/check-content.ts`, part of `bun run check:content`, fails when a translation is missing, when its code blocks, inline code, components, links, tables or navigation differ from English, or when an English paragraph remains in another locale. For a blog post it also fails MDX that would run code ([Blog](/docs/features/blog#checks)).
 
 ## Related guides
 

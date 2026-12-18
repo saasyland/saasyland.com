@@ -225,7 +225,7 @@ Następnie `src/server.ts` obsługuje żądanie w tej kolejności:
 6. Handler dokumentów funkcji uwierzytelniania, `markSession`, oznacza stronę atrybutem `data-session`, gdy żądanie niesie plik cookie sesji, więc nagłówek od pierwszego renderowania pokazuje link do konta.
 7. Ostatni krok dla dokumentów liczy odsłonę w Analytics Engine przez `waitUntil`, więc odpowiedź na to nie czeka.
 
-Powodem są kroki od 4 do 7: statyczna strona nie może nieść świeżego nonce, znać dzisiejszych cen ani kraju odwiedzającego, wiedzieć, czy jest on zalogowany, ani policzyć wizyty bez skryptu w przeglądarce. Część dotyczącą nonce szczegółowo wyjaśnia wpis [Content Security Policy z nonce na Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers). Pliki, które omijają Workera, dostają te same nagłówki bezpieczeństwa z `_headers`, który `scripts/generate-seo-files.ts` zapisuje podczas buildu na podstawie stałych, które czyta Worker. Ceną jest płatne żądanie przy każdym wyświetleniu strony i każdym pliku, który Worker wysyła sam, takim jak wideo, plik do pobrania czy okładka kursu, co sekcja o kosztach przelicza na liczby.
+Powodem są kroki od 4 do 7: statyczna strona nie może nieść świeżego nonce, znać dzisiejszych cen ani kraju odwiedzającego, wiedzieć, czy jest on zalogowany, ani policzyć wizyty bez skryptu w przeglądarce. Część dotyczącą nonce szczegółowo wyjaśnia wpis [Content Security Policy z nonce na Cloudflare Workers](/blog/content-security-policy-nonces-cloudflare-workers). Pliki, które omijają Workera, dostają te same nagłówki bezpieczeństwa z `_headers`, który `src/platform/build/generate-seo-files.ts` zapisuje podczas buildu na podstawie stałych, które czyta Worker. Ceną jest płatne żądanie przy każdym wyświetleniu strony i każdym pliku, który Worker wysyła sam, takim jak wideo, plik do pobrania czy okładka kursu, co sekcja o kosztach przelicza na liczby.
 
 ## Skróć ścieżkę zimnego startu
 
@@ -281,16 +281,16 @@ export const REQUEST_HANDLERS: readonly RequestHandler[] = [
 ]
 ```
 
-Własny handler TanStack Start jest importowany w ten sam sposób, więc prerenderowana strona nigdy nie ładuje renderera serwerowego. Build pilnuje budżetu. `scripts/verify-build.ts` śledzi statyczne importy punktu wejścia wdrażanego Workera i kończy się błędem, gdy docierają one do SDK Polara, Drizzle albo Resend lub gdy razem przekraczają jego limit:
+Własny handler TanStack Start jest importowany w ten sam sposób, więc prerenderowana strona nigdy nie ładuje renderera serwerowego. Build pilnuje budżetu. `src/platform/build/verify-build.ts` śledzi statyczne importy punktu wejścia wdrażanego Workera i kończy się błędem, gdy docierają one do SDK Polara, Drizzle albo Resend lub gdy razem przekraczają jego limit:
 
-```ts title="scripts/verify-build.ts"
+```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Ta kontrola istnieje z powodu błędu. Jeden statyczny import nazwy nagłówka z modułu, który importował też klienta Polara, wciągał kiedyś około 1,4 MB SDK do każdego zimnego startu, a pierwszy bajt strony głównej przychodził nawet po 1,4 sekundy, co od [#122](https://github.com/saasyland/saasyland.com/pull/122), scalonego 13 listopada 2026, odnotowuje [konwencja wydajności](/docs/conventions/performance). Nazwy nagłówków są teraz w pliku, który nie importuje niczego ciężkiego.
 
-Od [#600](https://github.com/saasyland/saasyland.com/pull/600), scalonego 10 grudnia 2026, `scripts/verify-build.ts` przerywa build także wtedy, gdy wdrażany Worker ma więcej niż <RepositoryFact name="workerMaxFiles" /> plików lub więcej niż <RepositoryFact name="workerMaxMebibytes" /> MiB kodu. Ten limit chroni pamięć, a nie czas startu: nowy izolat wczytuje kod źródłowy każdego modułu Workera, niezależnie od tego, czy go uruchamia.
+Od [#600](https://github.com/saasyland/saasyland.com/pull/600), scalonego 10 grudnia 2026, `src/platform/build/verify-build.ts` przerywa build także wtedy, gdy wdrażany Worker ma więcej niż <RepositoryFact name="workerMaxFiles" /> plików lub więcej niż <RepositoryFact name="workerMaxMebibytes" /> MiB kodu. Ten limit chroni pamięć, a nie czas startu: nowy izolat wczytuje kod źródłowy każdego modułu Workera, niezależnie od tego, czy go uruchamia.
 
 ### Przykład z praktyki: dwa pull requesty, które o połowę skróciły zimny start
 

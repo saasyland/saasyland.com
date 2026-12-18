@@ -1,11 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { isUsedKey, missingKeys, recordContractNames, renderedMessageKeys } from "~/src/platform/checks/check-i18n"
 import { PAGE_KIND } from "~/src/platform/translations/rendered-headings"
 import { analyzeTranslations } from "~/src/platform/translations/translation-usage"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { isUsedKey, missingKeys, recordContractNames, renderedMessageKeys } from "~/scripts/check-i18n"
 
 const usageOf = ({
   contract = [],

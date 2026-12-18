@@ -2,12 +2,6 @@ import { writeFileSync } from "node:fs"
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-import { type OutdatedDependency, UPDATES_ISSUE_TITLE } from "~/src/platform/toolchain/dependencies"
-import type { LatestRelease } from "~/src/platform/toolchain/github-actions"
-import { SKILLS_UPDATE_SCRIPT } from "~/src/platform/toolchain/skills"
-import { type LockedSkill, SKILLS_LOCK } from "~/src/platform/toolchain/skills-lock"
-
 import {
   type Gh,
   ISSUE_ACTION,
@@ -20,7 +14,13 @@ import {
   readUpdates,
   syncIssue,
   writeUpdates,
-} from "~/scripts/report-updates"
+} from "~/src/platform/ci/report-updates"
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+import { type OutdatedDependency, UPDATES_ISSUE_TITLE } from "~/src/platform/toolchain/dependencies"
+import type { LatestRelease } from "~/src/platform/toolchain/github-actions"
+import { SKILLS_UPDATE_SCRIPT } from "~/src/platform/toolchain/skills"
+import { type LockedSkill, SKILLS_LOCK } from "~/src/platform/toolchain/skills-lock"
+
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const RESEND_SOURCE = "resend/resend-skills"

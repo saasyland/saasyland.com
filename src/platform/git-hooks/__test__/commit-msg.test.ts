@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { attributionProblems } from "~/scripts/verify-commit-msg"
+import { attributionProblems } from "~/src/platform/git-hooks/commit-msg"
 
 const SUBJECT = "fix(auth): keep the locale in verification links"
 const BODY = "The verification link now carries the locale the user signed up in."
@@ -49,6 +49,6 @@ describe("attributionProblems", () => {
   })
 
   it("runs as the commit-msg hook on the message Git is about to record", () => {
-    expect(readFileSync(".vite-hooks/commit-msg", "utf8")).toBe('bun scripts/verify-commit-msg.ts "$1"\n')
+    expect(readFileSync(".vite-hooks/commit-msg", "utf8")).toBe('bun src/platform/git-hooks/commit-msg.ts "$1"\n')
   })
 })

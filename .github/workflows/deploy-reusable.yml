@@ -62,7 +62,7 @@ jobs:
       - name: Choose the release tag
         id: release-tag
         if: inputs.target == 'production'
-        run: bun scripts/choose-release-tag.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+        run: bun src/platform/ci/choose-release-tag.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
       - name: Build Worker and verify artifacts
         env:
@@ -79,7 +79,7 @@ jobs:
       - name: Record the live sitemap
         if: inputs.target == 'production' && !inputs.upload
         continue-on-error: true
-        run: bun scripts/indexnow.ts record "$RUNNER_TEMP/sitemap-before.json"
+        run: bun src/platform/ci/submit-indexnow.ts record "$RUNNER_TEMP/sitemap-before.json"
 
       - name: Deploy Worker
         if: ${{ !inputs.upload }}
@@ -101,7 +101,7 @@ jobs:
       - name: Submit the changed pages to IndexNow
         if: inputs.target == 'production' && !inputs.upload
         continue-on-error: true
-        run: bun scripts/indexnow.ts submit "$RUNNER_TEMP/sitemap-before.json"
+        run: bun src/platform/ci/submit-indexnow.ts submit "$RUNNER_TEMP/sitemap-before.json"
 
       - name: Check the paid CLI journey
         if: inputs.target == 'production' && !inputs.upload
@@ -112,7 +112,7 @@ jobs:
             echo "::warning::Add the key of a test licence as CLI_TEST_LICENSE_KEY to the GitHub Production environment to check the paid CLI journey after each production deploy."
             exit 0
           fi
-          bun scripts/verify-cli-journey.ts "$DEPLOY_TARGET"
+          bun src/platform/ci/verify-cli-journey.ts "$DEPLOY_TARGET"
 
       - name: Upload Worker version
         if: inputs.upload
@@ -132,4 +132,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PULL_REQUEST: ${{ github.event.pull_request.number }}
-        run: bun scripts/pr-preview-link.ts "$PULL_REQUEST" >> "$GITHUB_STEP_SUMMARY"
+        run: bun src/platform/ci/link-pr-preview.ts "$PULL_REQUEST" >> "$GITHUB_STEP_SUMMARY"

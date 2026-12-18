@@ -6,7 +6,7 @@ metaDescription: "Quali file leggono Claude Code, Codex, Copilot e Cursor, cosa 
 excerpt: "Il file di istruzioni è l’unico testo che ogni sessione di un agente legge. Questa guida parte da quale file legge ogni agente di programmazione, poi spiega cosa metterci e cosa spostare nei controlli, come scrivere regole che un agente segue, i criteri di completamento, i percorsi che richiedono una persona e come mantenere il file breve e veritiero, con la storia del nostro AGENTS.md e un template da copiare."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-13
+updated: 2026-12-18
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinque file di quadrati grigi di lunghezze diverse, come le righe di un file breve, attraversano una linea ciano e diventano ciascuna due quadrati bianchi; una fila è barrata prima della linea, e l’ultimo quadrato bianco è incorniciato in ciano."
 tags:
@@ -255,7 +255,7 @@ Scrivere bene l’elenco richiede quattro pratiche.
 
 **Non parafrasarlo mai.** Nella nostra configurazione un agente principale scrive un brief per ogni agente esecutore, e un tempo i brief riassumevano l’elenco. Un brief descriveva `src/integrations/polar/` come il codice di Polar che legge i secret, un insieme più ristretto dell’intera cartella indicata dal file. L’agente esecutore ha modificato in buona fede un file di build in quella cartella (#378) e l’ha scritto nella sua pull request; quel file non legge alcun secret, eppure era fuori da ciò che copriva il via libera dato per quel compito. Ora ogni brief incolla la sezione parola per parola, con i file esatti che un compito è autorizzato a modificare, e il riassunto di un confine viene trattato come un confine diverso.
 
-**Includi i controlli stessi.** Un agente a cui si chiede di far passare un controllo che fallisce può correggere il codice o indebolire il controllo, e la seconda strada è spesso più breve. Il nostro elenco nomina `.github/workflows/`. Non nomina ancora `vite.config.ts`, dove stanno le regole di lint e le soglie di copertura, né `scripts/`, dove stanno i controlli dei contenuti, anche se [il primo articolo](/blog/ai-coding-agent-guardrails) diceva che dovrebbero esserci. È la prossima lacuna che chiudiamo.
+**Includi i controlli stessi.** Un agente a cui si chiede di far passare un controllo che fallisce può correggere il codice o indebolire il controllo, e la seconda strada è spesso più breve. Il nostro elenco nomina `.github/workflows/`. Non nomina ancora `vite.config.ts`, dove stanno le regole di lint e le soglie di copertura, né `src/platform/checks/`, dove stanno i controlli dei contenuti, anche se [il primo articolo](/blog/ai-coding-agent-guardrails) diceva che dovrebbero esserci. È la prossima lacuna che chiudiamo.
 
 ## Dove va il codice
 

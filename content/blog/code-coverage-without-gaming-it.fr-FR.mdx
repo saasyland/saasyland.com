@@ -6,7 +6,7 @@ metaDescription: "Couverture de code maximale sans tricher : supprimer les bran
 excerpt: "Un seuil de couverture qui ne tolère aucune ligne non testée est facile à satisfaire et facile à truquer, et les agents IA trouvent tous les moyens de le contourner. Ce guide montre comment faire de chaque ligne non testée une décision : supprimer la branche qui ne peut pas s’exécuter, tester celle qui le peut, fermer les échappatoires et s’assurer que les tests vérifient réellement quelque chose, avec les refus, les incidents et une sonde de mutation tirés de saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "Des rangées de carrés gris franchissent une ligne cyan et en ressortent blancs ; dans une rangée, un carré barré s’arrête avant la ligne, et cette rangée continue avec un carré de moins, sans trou."
 tags:
@@ -366,7 +366,6 @@ La plupart des équipes ne partiront pas du maximum, et ne devraient pas essayer
 Dans l’esprit du reste de la série, voici les points faibles de notre propre pratique.
 
 - **Pas de tests de mutation dans la CI.** La sonde ci-dessus n’est qu’une sonde. Tant qu’aucun outil ne s’exécute sur le code qui compte, « les tests vérifient quelque chose » dépend de la revue.
-- **Pas de couverture des vérifications elles-mêmes.** Le motif d’inclusion est `src/**` : `scripts/`, où se trouvent les vérifications du contenu, la vérification des commentaires et l’élagage des fonctionnalités, est donc testé mais pas mesuré.
 - **Pas de vérification des exports morts.** La couverture compte un test comme un appelant : le code que seul son propre test utilise reste donc au vert jusqu’à ce que quelqu’un le remarque.
 - **Pas de couverture dans le navigateur.** La suite de tests du navigateur exécute le Worker construit, et aucune couverture n’y est collectée : nous ne pouvons donc pas voir quel code aucun test dans le navigateur n’atteint.
 - **Les fonctionnalités retirées sont vérifiées par les types, pas couvertes.** `bun run check:features` supprime chaque fonctionnalité optionnelle et vérifie les types de ce qui reste ; il n’y exécute pas le contrôle de couverture : une ligne du cœur que seule une fonctionnalité retirée exerçait, le cas de #155, ne ferait donc pas échouer la CI.

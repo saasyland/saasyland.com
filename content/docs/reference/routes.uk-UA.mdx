@@ -53,7 +53,7 @@ metaTitle: "Довідник маршрутів: сторінки, шляхи AP
 
 `/*` — будь-яка адреса, якій не відповідає жоден інший маршрут: `_site._marketing.$.tsx` кидає `notFound()`, тож сервер відповідає 404 сторінкою «не знайдено», яку рендерить на кожен запит (див. [Сторінка не знайдена](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` не має файлу маршруту: `scripts/generate-seo-files.ts` записує стрічку кожної мови після збірки (див. [Стрічка](/docs/features/blog#feed)).
+`/blog/rss.xml` не має файлу маршруту: `src/platform/build/generate-seo-files.ts` записує стрічку кожної мови після збірки (див. [Стрічка](/docs/features/blog#feed)).
 
 `/.well-known/security.txt` теж не має файлу маршруту: той самий скрипт записує його з `src/modules/_core/constants/security-txt.ts` (див. [Політика безпеки](/docs/project/security-policy#report)).
 

@@ -1,10 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { PREVIEW_LINK_END, PREVIEW_LINK_START, previewAliasUrl, previewLink, withPreviewLink } from "~/src/platform/ci/link-pr-preview"
 import { isRequestHost } from "~/src/platform/hosts"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-
-import { PREVIEW_LINK_END, PREVIEW_LINK_START, previewAliasUrl, previewLink, withPreviewLink } from "~/scripts/pr-preview-link"
 
 const URL = "https://pr-577-saasyland-preview.example.workers.dev"
 const OTHER_URL = "https://pr-578-saasyland-preview.example.workers.dev"

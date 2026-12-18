@@ -35,7 +35,7 @@ jobs:
         id: tested
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/tested-commit.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+        run: bun src/platform/ci/output-commit-tested.ts "$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
   checks:
     name: Checks
@@ -92,4 +92,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ needs.deploy-production.outputs.release-tag }}
-        run: bun scripts/publish-release.ts "$GITHUB_SHA" "$RELEASE_TAG"
+        run: bun src/platform/ci/publish-release.ts "$GITHUB_SHA" "$RELEASE_TAG"

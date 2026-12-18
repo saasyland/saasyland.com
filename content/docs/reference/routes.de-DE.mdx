@@ -53,7 +53,7 @@ Diese Seiten liegen im Layout `_site`, das den Website-Header rendert. Alle auß
 
 `/*` steht für jeden Pfad, zu dem keine andere Route passt: `_site._marketing.$.tsx` wirft `notFound()`, sodass der Server mit 404 und der Seite für nicht gefundene Adressen antwortet, die bei jeder Anfrage gerendert wird (siehe [Nicht gefundene Seiten](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` hat keine Routendatei: `scripts/generate-seo-files.ts` schreibt den Feed jeder Locale nach dem Build (siehe [Feed](/docs/features/blog#feed)).
+`/blog/rss.xml` hat keine Routendatei: `src/platform/build/generate-seo-files.ts` schreibt den Feed jeder Locale nach dem Build (siehe [Feed](/docs/features/blog#feed)).
 
 Auch `/.well-known/security.txt` hat keine Routendatei: dasselbe Skript schreibt die Datei aus `src/modules/_core/constants/security-txt.ts` (siehe [Sicherheitsrichtlinie](/docs/project/security-policy#report)).
 

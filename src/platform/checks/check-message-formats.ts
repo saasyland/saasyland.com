@@ -32,7 +32,7 @@ const MIN_UNTRANSLATED_WORDS = 5
 const NUMBER_PROBE = "0"
 const ARGUMENT_PROBE = "\uFFFC"
 
-const MESSAGES_DIR = join(import.meta.dirname, "../messages")
+const MESSAGES_DIR = "messages"
 const TRANSLATION_INSTRUCTIONS_PATTERN = /please provide the (?:english |source )?text|I am ready when you are|here is the translation/iu
 const TRANSLATION_MARKER_PATTERN = /ZXQ\d+QXZ|<ph\d+|▁|\{"translation":/u
 const PATH_PATTERN = /(?<![\w./-])\.?[a-z0-9][\w.@-]*\/[\w.@/-]*/gu

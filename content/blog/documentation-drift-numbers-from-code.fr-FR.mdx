@@ -146,7 +146,7 @@ Deux règles découlent du tableau. D’abord, chaque type sauf le dernier peut 
 
 Un décompte qui porte sur votre dépôt devrait être calculé par le build qui publie la page, à partir des fichiers mêmes dont il parle. La plupart des bundlers ont un endroit prévu pour cela. L’API des plugins de Vite l’appelle un module virtuel : « Les modules virtuels permettent de transmettre aux fichiers source des informations connues au moment du build, avec la syntaxe d’import ESM habituelle. » Un plugin calcule les valeurs au démarrage du build, et n’importe quelle page les importe comme un module normal.
 
-Nous faisons la même chose une étape plus tôt : `scripts/generate-repository-facts.ts` s’exécute avant `bun run dev`, chaque build, la vérification et les tests, écrit les faits dans `.source/repository-facts/`, et les pages les importent comme n’importe quel autre module. Ses fonctions de collecte, dans `src/platform/repository-facts-collector.ts`, comptent les fichiers de test, les specs Playwright et les composants d’interface avec des globs, listent les tests dans le navigateur en interrogeant Playwright, et lisent des réglages dans les fichiers des outils eux-mêmes : le seuil de couverture, les limites de lint et les largeurs du formateur dans `vite.config.ts`, la version de Node dans `.nvmrc`, la version de Bun dans `package.json`, le nombre de shards de CI dans les fichiers de workflow. Quelques-unes de leurs lignes montrent à quel point les mesures sont directes :
+Nous faisons la même chose une étape plus tôt : `src/platform/build/generate-repository-facts.ts` s’exécute avant `bun run dev`, chaque build, la vérification et les tests, écrit les faits dans `.source/repository-facts/`, et les pages les importent comme n’importe quel autre module. Ses fonctions de collecte, dans `src/platform/repository-facts-collector.ts`, comptent les fichiers de test, les specs Playwright et les composants d’interface avec des globs, listent les tests dans le navigateur en interrogeant Playwright, et lisent des réglages dans les fichiers des outils eux-mêmes : le seuil de couverture, les limites de lint et les largeurs du formateur dans `vite.config.ts`, la version de Node dans `.nvmrc`, la version de Bun dans `package.json`, le nombre de shards de CI dans les fichiers de workflow. Quelques-unes de leurs lignes montrent à quel point les mesures sont directes :
 
 ```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -157,7 +157,7 @@ Nous faisons la même chose une étape plus tôt : `scripts/generate-repository
 
 Le générateur lui-même fait une soixantaine de lignes. Il écrit chaque groupe, les faits et les tableaux que seule la documentation affiche, sous la forme d’un module dont le type est la valeur exacte qu’il contient. Une page qui lit un fait que le générateur n’écrit plus échoue donc à la vérification des types, et un module manquant fait échouer le build au lieu d’afficher une valeur par défaut :
 
-```ts title="scripts/generate-repository-facts.ts"
+```ts title="src/platform/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
@@ -230,13 +230,12 @@ Certains textes doivent contenir la valeur elle-même : un extrait de code, un 
 
 **Exécutez les exemples, ou comparez-les à la source.** Rust l’intègre à son outil de documentation : « rustdoc permet d’exécuter les exemples de votre documentation comme des tests. Cela garantit que les exemples de votre documentation sont à jour et fonctionnent. » Pour un site TypeScript, exécuter chaque extrait est plus difficile : nous comparons donc à la place. Un bloc de code dont le titre est un chemin du dépôt doit être un extrait exact de ce fichier :
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
     const path = groups?.["path"] ?? ""
-    const file = join(REPOSITORY_DIR, path)
 
-    if (existsSync(file) && readFileSync(file, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(groups?.["code"] ?? "")) {
       return []
     }
 

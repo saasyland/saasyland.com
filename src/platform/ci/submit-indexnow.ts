@@ -9,7 +9,7 @@ import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 const COMMAND = { RECORD: "record", SUBMIT: "submit" } as const
 
-const USAGE = `Usage: bun scripts/indexnow.ts ${COMMAND.RECORD}|${COMMAND.SUBMIT} <file of the sitemap before the deploy>`
+const USAGE = `Usage: bun src/platform/ci/submit-indexnow.ts ${COMMAND.RECORD}|${COMMAND.SUBMIT} <file of the sitemap before the deploy>`
 
 const [command, file] = scriptArguments()
 const host = DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]

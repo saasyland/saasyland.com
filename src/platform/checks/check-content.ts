@@ -29,14 +29,13 @@ import { APP_DOMAIN } from "~/src/presentation/branding"
 
 const MIN_ENGLISH_PROSE_WORDS = 7
 
-const REPOSITORY_DIR = join(import.meta.dirname, "..")
-const CONTENT_DIR = join(REPOSITORY_DIR, "content")
+const CONTENT_DIR = "content"
 const SOURCE_MDX_SUFFIX = `.${I18N.DEFAULT_LOCALE}.mdx`
 const SOURCE_META_SUFFIX = `.${I18N.DEFAULT_LOCALE}.json`
 const TRANSLATED_FIELDS = ["title", "description", "excerpt", "metaTitle", "metaDescription", "imageAlt", "unreleased"]
 const TITLE_FIELDS = ["title", "metaTitle"]
 const DATE_FIELDS = ["date", "updated"] as const
-const CHANGELOG_PREFIX = `${relative(CONTENT_DIR, join(REPOSITORY_DIR, CHANGELOG_DIRECTORY))}/`
+const CHANGELOG_PREFIX = `${relative(CONTENT_DIR, CHANGELOG_DIRECTORY)}/`
 
 const CODE_BLOCK_PATTERN = /^(?<fence>`{3,}(?!`)|~{3,}(?!~))[^\n]*\n[\s\S]*?^\k<fence>[^\S\n]*$/gmu
 const TRANSLATION_MARKER_PATTERN = /ZXQ\d+QXZ|<ph\d+|▁|\{"translation":/u
@@ -113,7 +112,7 @@ const proseParagraphs = (source: string): string[] =>
     .map((paragraph) => paragraph.trim().replaceAll(/\s+/gu, " "))
     .filter((paragraph) => !/^(?:import |export |<)/u.test(paragraph) && isEnglishProse(paragraph))
 
-const packageManifest: unknown = JSON.parse(readFileSync(join(REPOSITORY_DIR, "package.json"), "utf8"))
+const packageManifest: unknown = JSON.parse(readFileSync("package.json", "utf8"))
 const packageScripts = new Set(Object.keys(packageSchema.parse(packageManifest).scripts))
 const appHosts = new Set(Object.values(ENVIRONMENT).flatMap((mode) => appHostsForMode(mode)))
 const inlineCode = (text: string): string[] => [...text.matchAll(INLINE_CODE_PATTERN)].flatMap(({ groups }) => groups?.["code"] ?? [])
@@ -169,9 +168,8 @@ const undocumented = ({ documented, expected, label }: { documented: Set<string>
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
     const path = groups?.["path"] ?? ""
-    const file = join(REPOSITORY_DIR, path)
 
-    if (existsSync(file) && readFileSync(file, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(groups?.["code"] ?? "")) {
       return []
     }
 
@@ -485,7 +483,7 @@ const docsTranslations = (): Translation[] =>
 export const pullRequestEntryProblems = (ref: string): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(REPOSITORY_DIR, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 

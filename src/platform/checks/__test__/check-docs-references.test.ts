@@ -4,10 +4,6 @@ import process from "node:process"
 import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { codeBlocksOf, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-
 import {
   LINKS_ONLY_PREFIXES,
   PASSED,
@@ -29,11 +25,15 @@ import {
   repositoryOf,
   topFoldersOf,
   wordsOf,
-} from "~/scripts/check-docs-references"
+} from "~/src/platform/checks/check-docs-references"
+import { codeBlocksOf, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
+
 import { APP_GITHUB_OWNER, APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const ROOT = process.cwd()
-const SCRIPT = "scripts/check-docs-references.ts"
+const SCRIPT = "src/platform/checks/check-docs-references.ts"
 const PAGE = "content/docs/guides/probe.en-US.mdx"
 const POST = `${LINKS_ONLY_PREFIXES[0] ?? ""}probe.en-US.mdx`
 const NESTED_README = "remotion/README.md"
@@ -48,7 +48,7 @@ const REPOSITORY: Repository = repositoryOf({
     "messages/en-US/pages.landing.json",
     "package.json",
     "remotion/src/theme.ts",
-    "scripts/check-content.ts",
+    "src/platform/checks/check-content.ts",
     "src/integrations/use-intl/i18n.config.ts",
     "src/lib/seo.ts",
     "src/presentation/components/custom/admin/admin-users-pending.tsx",
@@ -120,9 +120,9 @@ describe("referencesOf", () => {
   it("reads the title of a code block, also of an output block", () => {
     expect(
       namesOf({
-        source: `${FENCE}ts title="src/lib/seo.ts"\nexport const seo = 1\n${FENCE}\n${FENCE}text title="scripts/check-content.ts"\nok\n${FENCE}`,
+        source: `${FENCE}ts title="src/lib/seo.ts"\nexport const seo = 1\n${FENCE}\n${FENCE}text title="src/platform/checks/check-content.ts"\nok\n${FENCE}`,
       }),
-    ).toStrictEqual(["path src/lib/seo.ts", "path scripts/check-content.ts"])
+    ).toStrictEqual(["path src/lib/seo.ts", "path src/platform/checks/check-content.ts"])
   })
 
   it("closes a block only on its own fence, so a shorter fence inside a longer one stays code", () => {

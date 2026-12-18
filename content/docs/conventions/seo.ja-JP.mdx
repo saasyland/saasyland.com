@@ -8,7 +8,7 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 ## 1 ページに 1 つのアドレス [#one-address]
 
-- どのページも 1 つのアドレスで応答します。`src/integrations/use-intl/i18n.middleware.ts` の `resolveLocale` は、末尾にスラッシュがあるアドレス、デフォルトロケールのプレフィックスが付いたアドレス、`/pl/` のような言語エイリアスが付いたアドレスへの `GET` または `HEAD` リクエストに、何かを描画するより前に、クエリ文字列を保ったまま正規アドレスへの `308` で応答します（`src/integrations/use-intl/i18n.paths.ts` の `canonicalizePathname`）。`i18n.middleware.test.ts` と `e2e/specs/seo.spec.ts` がこのリダイレクトを確認し、言語エイリアスのアドレスがプリレンダリングされていると `scripts/verify-build.ts` がビルドを失敗させます。
+- どのページも 1 つのアドレスで応答します。`src/integrations/use-intl/i18n.middleware.ts` の `resolveLocale` は、末尾にスラッシュがあるアドレス、デフォルトロケールのプレフィックスが付いたアドレス、`/pl/` のような言語エイリアスが付いたアドレスへの `GET` または `HEAD` リクエストに、何かを描画するより前に、クエリ文字列を保ったまま正規アドレスへの `308` で応答します（`src/integrations/use-intl/i18n.paths.ts` の `canonicalizePathname`）。`i18n.middleware.test.ts` と `e2e/specs/seo.spec.ts` がこのリダイレクトを確認し、言語エイリアスのアドレスがプリレンダリングされていると `src/platform/build/verify-build.ts` がビルドを失敗させます。
 - プリレンダリングされたページのファイルが 2 つ目のアドレスになることはありません。`cloudflare.config.ts` は Cloudflare の HTML 処理を無効にし、すべての `.html` のパスでまず Worker を実行するため、`/docs/index.html` は `404` を返します。設定は `src/platform/__test__/cloudflare-config.test.ts` が、レスポンスは `e2e/specs/missing-files.spec.ts` が確認します。
 - すべてのリンクは、パスを `src/routes.ts` の `ROUTES` から取ります。ルーターはすべての `to` の型をルートツリーと照合するため、どのルートも宣言していないパスへのリンクは `bun run check` で失敗し、どのページにもつながらないメニューの項目は `src/data/__test__/navigation.test.ts` で失敗します（[ルートファイル](/docs/conventions/routes#paths-and-navigation)）。
 
@@ -16,14 +16,14 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 - どのページにもタイトルと説明があります。ページルートの名前空間は `metadata.title` と `metadata.description` で始まり、これらのない名前空間には `src/integrations/use-intl/i18n.messages.ts` の `loadPageMetadata` が例外を投げます。ドキュメントページとブログ記事はフロントマターの `title` と `description` を使い、`metaTitle` と `metaDescription` があればそちらを使います。そのため、長い見出しが、検索結果で途中から切られるタイトルになることはありません。
 - 言語ごとの区切り文字と `APP_NAME` を含めたタイトル全体は <RepositoryFact name="searchTitleMinColumns" /> から <RepositoryFact name="searchTitleColumns" /> 桁、説明は <RepositoryFact name="searchDescriptionMinColumns" /> から <RepositoryFact name="searchDescriptionColumns" /> 桁に収めます（`src/lib/seo.ts` の `SEARCH_SNIPPET_COLUMNS`）。検索結果は幅で切り詰めるため、`snippetColumns` は日本語のテキストで使う全角文字を `WIDE_CHARACTER_COLUMNS` 桁として数えます。`buildTitle` は、全体が収まる間だけ区切り文字と `APP_NAME` を付け、それより長いタイトルには付けません。
-- すべてのビルドスクリプトが実行する `scripts/generate-seo-files.ts` は、サイトマップに載るすべてのページの `<title>` と説明を読み取り、欠けているもの、長すぎるもの、短すぎるものがあるとビルドを失敗させます（`snippetLengthProblems`）。`bun run check` の一部である `scripts/check-content.ts` は、ビルドより前に、すべてのロケールのすべてのドキュメントページと、`comparison` タグの付いたすべてのブログ記事に同じ制限を適用します。
+- すべてのビルドスクリプトが実行する `src/platform/build/generate-seo-files.ts` は、サイトマップに載るすべてのページの `<title>` と説明を読み取り、欠けているもの、長すぎるもの、短すぎるものがあるとビルドを失敗させます（`snippetLengthProblems`）。`bun run check` の一部である `src/platform/checks/check-content.ts` は、ビルドより前に、すべてのロケールのすべてのドキュメントページと、`comparison` タグの付いたすべてのブログ記事に同じ制限を適用します。
 - 同じロケールの 2 つのページがタイトルや説明を共有することはなく（`sharedSnippetProblems`）、翻訳ページが同じパスの英語ページのタイトルや説明を繰り返すこともありません（`untranslatedSnippetProblems`）。ビルドはサイトマップに載るすべてのページを、`check-content.ts` はすべてのドキュメントページを確認します（`duplicateSnippetProblems`）。そのため、**Better Auth** のような製品名や、**Newsletter** のようにどの言語にも共通する語がタイトルのページは、すべてのロケールで、ページの内容を表す `metaTitle` を指定します。
 - コースとレッスンのタイトルは管理者が編集する D1 の行なので、ビルドからも `check-content.ts` からも見えません。`src/modules/course/course.utils.ts` の `lessonPageTitle` は、両方が収まる間だけレッスン名の後にコース名を続け（`fittingTitle`）、`src/modules/course/__test__/course-curriculum.test.ts` は、`content/courses/saasy-land-courses.json` にあるカタログ、各コース、各レッスンのタイトルが、すべてのロケールで `BING_TITLE_LIMIT` 文字以内に収まることを確認します。この上限は `SEARCH_SNIPPET_COLUMNS` の桁ではなく文字数を数えるもので、管理者が後から変更したタイトルを読むチェックはありません。
 
 ## 正規 URL と hreflang のリンク [#canonical-and-hreflang]
 
 - どのページも、末尾にスラッシュのない絶対 URL で自分自身を正規 URL として示し、すべてのロケールと `x-default` に対する `hreflang` 付きの `alternate` を挙げます（`src/integrations/use-intl/i18n.paths.ts` の `localeLinks`）。ページルートは `head: pageHead(ROUTES.X)` から、ドキュメントページは `src/integrations/fumadocs/fumadocs.docs.ts` の `docsHead` から、タイトルがレコードから決まるページは `src/lib/not-found.ts` の `recordHead` からこれらのリンクを得て、いずれも `src/lib/seo.ts` の `buildPageHead` を呼び出します。これらのリンクを手で書くルートはありません。
-- `src/lib/sitemap.ts` の `buildSitemap` は、サイトマップに載るページが自分自身や `x-default` を指定していない場合、サイトマップに載っていない代替ページを指定している場合、同じ言語グループのページと異なる代替ページを指定している場合、末尾がスラッシュのアドレスを指定している場合に、ビルドを失敗させます。`scripts/verify-build.ts` は、`LOCALIZED_PAGES` の各ページが、すべてのロケールで、自分の `lang`、自分のパスへの 1 つの正規リンク、すべての代替リンクを持つことを確認します。言語グループのチェックは `src/lib/__test__/sitemap.test.ts` がテストし、`seo.spec.ts` は配信されたサイトマップと、翻訳されたドキュメントページがハイドレーション後もリンクを保つことを確認します。
+- `src/lib/sitemap.ts` の `buildSitemap` は、サイトマップに載るページが自分自身や `x-default` を指定していない場合、サイトマップに載っていない代替ページを指定している場合、同じ言語グループのページと異なる代替ページを指定している場合、末尾がスラッシュのアドレスを指定している場合に、ビルドを失敗させます。`src/platform/build/verify-build.ts` は、`LOCALIZED_PAGES` の各ページが、すべてのロケールで、自分の `lang`、自分のパスへの 1 つの正規リンク、すべての代替リンクを持つことを確認します。言語グループのチェックは `src/lib/__test__/sitemap.test.ts` がテストし、`seo.spec.ts` は配信されたサイトマップと、翻訳されたドキュメントページがハイドレーション後もリンクを保つことを確認します。
 - どのページも、`buildPageHead` が書き出す `og:locale` で自分のロケールを示し、ルートルート `src/routes/__root.tsx` がほかのすべてのロケールの `og:locale:alternate` を加えます。`seo.spec.ts` は、プリレンダリングされたすべてのページで両方を確認します。
 
 ## インデックスされるページ [#indexing]
@@ -37,7 +37,7 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 ## サイトマップと lastmod [#sitemaps]
 
-- `sitemap-pages.xml` は、`robots` ディレクティブがインデックスを許可し、かつ `PRODUCTION_ROBOTS_TXT` がパスを許可しているプリレンダリング済みのページを過不足なく、それぞれの代替ページとともに載せます（`src/lib/sitemap.ts` の `listedPages`）。`scripts/generate-seo-files.ts` がビルドのたびにこれを書き出します。`seo.spec.ts` はこれをプリレンダリング済みのページと比較し、すべてのサイトマップのすべての URL をリクエストして、リダイレクトも `noindex` もなしで `200` が返ることを確認します。
+- `sitemap-pages.xml` は、`robots` ディレクティブがインデックスを許可し、かつ `PRODUCTION_ROBOTS_TXT` がパスを許可しているプリレンダリング済みのページを過不足なく、それぞれの代替ページとともに載せます（`src/lib/sitemap.ts` の `listedPages`）。`src/platform/build/generate-seo-files.ts` がビルドのたびにこれを書き出します。`seo.spec.ts` はこれをプリレンダリング済みのページと比較し、すべてのサイトマップのすべての URL をリクエストして、リダイレクトも `noindex` もなしで `200` が返ることを確認します。
 - Worker がリクエストごとに描画するページはビルドの出力に含まれないため、そのうちインデックスしてよいページには、Worker が書き出すサイトマップが必要です。`src/server.ts` の `REQUEST_HANDLERS` のハンドラーと、`src/lib/sitemap-index.ts` の `SITEMAPS` のエントリーで、後者は `ROUTES.SITEMAPS.INDEX` にあるサイトマップインデックスが指定します。コースのページにはこれがあり、`src/modules/course/course.delivery.ts` の `serveCourseSitemap` が D1 からそれらを列挙します（[コースのサイトマップ](/docs/features/seo#course-sitemap)）。コースのサイトマップは `course-seo.spec.ts` が、インデックスは `seo.spec.ts` が確認します。
 - すべての `<lastmod>` はページの内容が最後に変わった日で、ビルドの時刻になることはありません。`src/lib/page-dates.ts` の `datePages` は、ブログ記事にはその `updated`（ない場合は `date`）を、それ以外のすべてのページには、そのページ自身のロケールのソースを変更した最新のコミットの日付を付けます。ソースは `PAGE_SOURCES` がパスごとに挙げています。ビルドは Git の履歴全体を読むため、サイトマップに載るページが `PAGE_SOURCES` のどのエントリーにも当てはまらない場合、どのコミットも変更していないソースがある場合、シャロークローンやパーシャルクローンの場合に失敗します（[最終更新日](/docs/features/seo#last-modification-dates)）。日付の付け方は `src/lib/__test__/page-dates.test.ts` がテストし、配信された日付は `seo.spec.ts` と `e2e/specs/content-seo.spec.ts` が確認します。
 
@@ -49,7 +49,7 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 ## 静的なテキストファイル [#text-files]
 
-- `robots.txt`、`llms.txt`、`llms-full.txt` の各ファイル、ドキュメントの Markdown 版、`/.well-known/security.txt` は静的ファイルで、Cloudflare が Worker を実行せずに配信します。`scripts/generate-seo-files.ts` はビルドモードに応じた `robots.txt`（`PRODUCTION_ROBOTS_TXT` または `NON_PRODUCTION_ROBOTS_TXT`）と、`SECURITY_TXT_CONTENT` から作る `security.txt` を書き出し、`src/lib/docs-markdown.ts` の `writeDocsMarkdown` は、すべてのドキュメントページの Markdown、`llms-full.txt` の各ファイル、そして `public/llms.txt` の手書き部分に続く英語のドキュメントページの一覧を書き出します。
+- `robots.txt`、`llms.txt`、`llms-full.txt` の各ファイル、ドキュメントの Markdown 版、`/.well-known/security.txt` は静的ファイルで、Cloudflare が Worker を実行せずに配信します。`src/platform/build/generate-seo-files.ts` はビルドモードに応じた `robots.txt`（`PRODUCTION_ROBOTS_TXT` または `NON_PRODUCTION_ROBOTS_TXT`）と、`SECURITY_TXT_CONTENT` から作る `security.txt` を書き出し、`src/lib/docs-markdown.ts` の `writeDocsMarkdown` は、すべてのドキュメントページの Markdown、`llms-full.txt` の各ファイル、そして `public/llms.txt` の手書き部分に続く英語のドキュメントページの一覧を書き出します。
 - `src/lib/static-headers.ts` の `STATIC_HEADER_RULES` は、`robots.txt`、`llms.txt`、`security.txt` を UTF-8 のプレーンテキストとして配信し、Markdown 版と `llms-full.txt` の各ファイルには `X-Robots-Tag: noindex` を付けます。そのため、検索結果には HTML のページが表示されます。ルールは `src/lib/__test__/static-headers.test.ts` が、配信された `security.txt` は `seo.spec.ts` が、配信された Markdown と `llms-full.txt` は `content-seo.spec.ts` が確認し、デプロイ後には `scripts/verify-deployment.ts` が稼働中のサイトで `robots.txt` と `security.txt` の Content-Type を確認します（`src/platform/deployment.ts` の `LIVE_SITE_CHECKS`）。
 - `public/llms.txt` にドキュメントのセクション、公開済みの比較記事、CLI が生成するオプションのいずれかが抜けている場合や、サイトが配信しないページにリンクしている場合は、`src/__test__/llms-txt.test.ts` が失敗します。
 
@@ -63,19 +63,19 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 ## ソーシャルカード [#social-cards]
 
-- プリレンダリングされた各ページには、`/images/og/<canonical path>.png` に <RepositoryFact name="socialImageWidth" /> × <RepositoryFact name="socialImageHeight" /> ピクセルの専用のカードがあり（`src/lib/seo.ts` の `socialImagePath`）、その代替テキストは、ページのロケールでのタイトル、セクション、`APP_NAME` です。`scripts/generate-seo-files.ts` がカードを描画し、プリレンダリングされた 2 つのページが同じ画像を指定していると失敗します。`seo.spec.ts` は、プリレンダリングされたすべてのページが自分の画像を指定していること、そしてホームページ、ドキュメントページ、ブログ記事がそれぞれの言語の画像を指定していることを確認し、`takumi.render.test.ts` はカードのサイズを確認します。
+- プリレンダリングされた各ページには、`/images/og/<canonical path>.png` に <RepositoryFact name="socialImageWidth" /> × <RepositoryFact name="socialImageHeight" /> ピクセルの専用のカードがあり（`src/lib/seo.ts` の `socialImagePath`）、その代替テキストは、ページのロケールでのタイトル、セクション、`APP_NAME` です。`src/platform/build/generate-seo-files.ts` がカードを描画し、プリレンダリングされた 2 つのページが同じ画像を指定していると失敗します。`seo.spec.ts` は、プリレンダリングされたすべてのページが自分の画像を指定していること、そしてホームページ、ドキュメントページ、ブログ記事がそれぞれの言語の画像を指定していることを確認し、`takumi.render.test.ts` はカードのサイズを確認します。
 - `REQUEST_RENDERED_ROUTES` 配下の、Worker がリクエストごとに描画するページは、ルートが `buildPageHead` に `image` を渡さない限り、`SOCIAL_IMAGE.SITE_PATH` のサイトカードを共有します。コースのページは、コースのカバー画像を渡します（`src/modules/course/course.utils.ts` の `courseShareImage`）。`seo.test.ts` が両方をテストします。
 
 ## 内部リンク [#internal-links]
 
-- リンクには、ロケールを含まない正規のパスを書きます。ルーターのリンクは `ROUTES` の定数を受け取り、ルーターがロケールを加えます。MDX のリンクは `/docs/...` と書き、`MdxLink` が `localizeHref` でロケールを加えます（[リンク](/docs/conventions/routes#links)）。末尾がスラッシュ、`/index`、`.html` の内部リンクや、ロケールまたは言語エイリアスで始まる内部リンクがある MDX ファイルは、`scripts/check-content.ts` で失敗します。サイトはそうしたパスをリダイレクトするからです。
+- リンクには、ロケールを含まない正規のパスを書きます。ルーターのリンクは `ROUTES` の定数を受け取り、ルーターがロケールを加えます。MDX のリンクは `/docs/...` と書き、`MdxLink` が `localizeHref` でロケールを加えます（[リンク](/docs/conventions/routes#links)）。末尾がスラッシュ、`/index`、`.html` の内部リンクや、ロケールまたは言語エイリアスで始まる内部リンクがある MDX ファイルは、`src/platform/checks/check-content.ts` で失敗します。サイトはそうしたパスをリダイレクトするからです。
 - プリレンダラーは、描画するすべてのページのすべてのリンクをたどり（`vite.config.ts` の `crawlLinks`）、たどり着いたプリレンダリング対象のパスがエラーを返すとビルドを失敗させます。`REQUEST_RENDERED_ROUTES` 配下のページのように、`shouldPrerender` が対象外とするパスへのリンクはたどりません。
 - すべてのドキュメントページと比較記事には、インデックスページからのリンクがあります。`content-seo.spec.ts` は、ドキュメントのホームがそのロケールのすべてのドキュメントページに、各セクションのインデックスページがそのセクションのすべてのページに、ランディングページがすべての比較記事にリンクしていることを確認します。比較記事がランディングページの FAQ、ドキュメントのトップページ、または関連記事のすべての一覧から漏れていると、`src/presentation/components/custom/blog/__test__/comparisons.component.test.tsx` が失敗します。
 - 見出しへのリンクは、リンク先のページが宣言している ID を指定します。リンクのロケールで、そのドキュメントページが見出しとして宣言していないアンカーへのリンクは、`bun run check:docs-anchors` で失敗します（[見出しへのリンク](/docs/conventions/translations#links-to-headings)）。
 
 ## HTML の予算と増え続けるリスト [#html-budget]
 
-- プリレンダリングされたどのページも、HTML は <RepositoryFact name="pageHtmlMaxKilobytes" /> KB 以下です（`src/modules/_core/constants/performance.ts` の `PAGE_HTML_MAX_KILOBYTES`）。これを超えると `scripts/verify-build.ts` がビルドを失敗させ、超えたページをそれぞれ挙げます。計測結果は[パフォーマンス](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)にあります。
+- プリレンダリングされたどのページも、HTML は <RepositoryFact name="pageHtmlMaxKilobytes" /> KB 以下です（`src/modules/_core/constants/performance.ts` の `PAGE_HTML_MAX_KILOBYTES`）。これを超えると `src/platform/build/verify-build.ts` がビルドを失敗させ、超えたページをそれぞれ挙げます。計測結果は[パフォーマンス](/docs/conventions/performance/page-size#every-page-stays-within-an-html-budget)にあります。
 - 変更履歴やブログのアーカイブのように増え続けるリストは、決まった数の項目ごとにページに分けます（`src/data/changelog.ts` の `CHANGELOG_DAYS_PER_PAGE`、`src/data/blog.ts` の `BLOG_ARCHIVE`）。2 ページ目以降の各ページは、ページネーションのリンクからプリレンダリングされ、自分自身を正規 URL として示し、すべての代替リンクを持ち、ページのサイトマップに含まれ、独自のタイトルと説明を持ちます。これらは上のルールが強制します。範囲外のページ番号は `404` を返し、リストが以前使っていたアドレスは、その項目を現在含むページへの `301` で応答します。
 - ブログのアーカイブのページは、`rel="prev"` と `rel="next"` でも前後のページにリンクします（`src/lib/blog-archive.ts` の `blogArchiveSequence`）。変更履歴のページが前後のページにリンクするのは、ページネーションの中だけです。`content.spec.ts` は変更履歴のページ、ある日の古いアドレスからのリダイレクト、`404` を、`blog-index.spec.ts` はアーカイブの正規アドレス、前のページ、`404` を確認し、`e2e/data/content.pages.ts` は各リストの 2 ページ目を、ほかのスペックが確認するページに加えます（[パフォーマンス](/docs/conventions/performance/page-size#a-list-that-keeps-growing-is-paginated)）。
 
@@ -86,7 +86,7 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 ## IndexNow [#indexnow]
 
-- CI が実行する本番へのデプロイはどれも、そのデプロイで追加、変更、削除されたページを送信します。`.github/workflows/deploy-reusable.yml` は、デプロイの前に `bun scripts/indexnow.ts record` で稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に `bun scripts/indexnow.ts submit` を実行します。このコマンドは、`INDEXNOW_KEY` を名前に持つキーのファイルをサイトが返すようになってから差分を送信します（`src/integrations/indexnow/indexnow.ts` の `submitToIndexNow`、`src/integrations/indexnow/indexnow.constants.ts`）。どちらのステップも、失敗してもデプロイを失敗にはしません。差分、バッチ、キーの確認は `src/integrations/indexnow/__test__/indexnow.test.ts` がテストします（[IndexNow](/docs/features/seo#indexnow)）。
+- CI が実行する本番へのデプロイはどれも、そのデプロイで追加、変更、削除されたページを送信します。`.github/workflows/deploy-reusable.yml` は、デプロイの前に `bun src/platform/ci/submit-indexnow.ts record` で稼働中のサイトのサイトマップを記録し、稼働中のサイトの確認の後に `bun src/platform/ci/submit-indexnow.ts submit` を実行します。このコマンドは、`INDEXNOW_KEY` を名前に持つキーのファイルをサイトが返すようになってから差分を送信します（`src/integrations/indexnow/indexnow.ts` の `submitToIndexNow`、`src/integrations/indexnow/indexnow.constants.ts`）。どちらのステップも、失敗してもデプロイを失敗にはしません。差分、バッチ、キーの確認は `src/integrations/indexnow/__test__/indexnow.test.ts` がテストします（[IndexNow](/docs/features/seo#indexnow)）。
 
 ## 新しい公開ページのチェックリスト [#new-page-checklist]
 

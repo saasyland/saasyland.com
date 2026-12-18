@@ -1,9 +1,9 @@
 import { describe, expect, it } from "vite-plus/test"
 
+import { flowProblems, readJourney } from "~/src/platform/checks/check-flows"
 import { EXPECTED_STATUS, FLOWS, parseBrowserTests } from "~/src/platform/flow-inventory"
 
 import { FLOW_FEATURE, FLOW_STATUS, type Flow } from "~/e2e/data/flows"
-import { flowProblems, readJourney } from "~/scripts/check-flows"
 
 const SPEC = "account.spec.ts"
 const SIGN_UP = "account › signs up"

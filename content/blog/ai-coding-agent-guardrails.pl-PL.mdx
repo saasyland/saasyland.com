@@ -6,7 +6,7 @@ metaDescription: "Bariery ochronne dla agentów AI: co należy do CI, a co do AG
 excerpt: "Reguła, której agent nie może złamać, jest lepsza od reguły, którą mu tylko przekazano. Ten przewodnik pokazuje, które reguły należą do kontroli, a które do instrukcji, jak zamienić regułę stylu w kontrolę, które ścieżki potrzebują drugiego klucza w rękach człowieka, jak zdefiniować ukończenie jako kody wyjścia, ile to kosztuje i czego nadal nie wyłapuje. Wszystko na przykładzie kontroli, incydentów i liczb z CI serwisu saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Szare kwadraty przechodzą przez turkusową bramę między dwiema barierami i wychodzą z niej białe, a jeden przekreślony kwadrat zatrzymuje się przed bramą."
 tags:
@@ -242,11 +242,11 @@ Wszystkie luki z tabeli zamknęliśmy następnego dnia, w #274. `code-style/no-c
 
 Nasza kontrola wpisów na liście zmian pokazuje krok 4. Przebieg CI pull requesta kończy się błędem, dopóki nie istnieje wpis nazwany jego numerem, a komunikat jest zarazem poprawką:
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 export const pullRequestEntryProblems = (ref: string): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(REPOSITORY_DIR, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -351,7 +351,7 @@ Nasz `AGENTS.md` podaje tę listę i każdemu wpisowi daje uzasadnienie, co poma
 
 ### Kontrole też są ścieżką wymagającą przeglądu przez człowieka
 
-Odkrycie METR o agentach, które edytują testy i kod punktujący, to powód, dla którego istnieje ostatni wiersz tabeli. Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, ma dwie możliwości: naprawić kod albo osłabić kontrolę. Druga jest często krótsza. Pliki, które definiują Twoje kontrole blokujące, czyli workflowy CI, konfiguracja lintera i typów, progi pokrycia i skrypty kontroli, potrzebują więc tego samego drugiego klucza co kod płatności. Nasza lista wymienia `.github/workflows/`; nie wymienia jeszcze `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, ani `scripts/`, gdzie są kontrole treści. Powinny się na niej znaleźć.
+Odkrycie METR o agentach, które edytują testy i kod punktujący, to powód, dla którego istnieje ostatni wiersz tabeli. Agent poproszony o to, żeby nieprzechodząca kontrola przeszła, ma dwie możliwości: naprawić kod albo osłabić kontrolę. Druga jest często krótsza. Pliki, które definiują Twoje kontrole blokujące, czyli workflowy CI, konfiguracja lintera i typów, progi pokrycia i skrypty kontroli, potrzebują więc tego samego drugiego klucza co kod płatności. Nasza lista wymienia `.github/workflows/`; nie wymienia jeszcze `vite.config.ts`, gdzie są reguły lintera i progi pokrycia, ani `src/platform/checks/`, gdzie są kontrole treści. Powinny się na niej znaleźć.
 
 ### Zgoda należy do diffu, a nie do prozy
 
@@ -416,9 +416,9 @@ Ten sam zestaw uruchamia skany dostępności axe w obu motywach kolorystycznych.
 
 ### Kontrole builda i wdrożenia
 
-`scripts/verify-build.ts` sprawdza właściwości wyniku builda, których nie widzi żaden test jednostkowy: każda opublikowana strona dokumentacji i każdy wpis zostały prerenderowane, żaden moduł przeznaczony tylko dla serwera nie trafił do skryptu przeglądarki, każdy język ma swój indeks wyszukiwania, a kod, który Worker ładuje przy zimnym starcie, mieści się w budżecie bajtów, bez pakietów, które należą do konkretnych żądań:
+`src/platform/build/verify-build.ts` sprawdza właściwości wyniku builda, których nie widzi żaden test jednostkowy: każda opublikowana strona dokumentacji i każdy wpis zostały prerenderowane, żaden moduł przeznaczony tylko dla serwera nie trafił do skryptu przeglądarki, każdy język ma swój indeks wyszukiwania, a kod, który Worker ładuje przy zimnym starcie, mieści się w budżecie bajtów, bez pakietów, które należą do konkretnych żądań:
 
-```ts title="scripts/verify-build.ts"
+```ts title="src/platform/build/verify-build.ts"
 if (bootPackages.size > 0) {
   throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
 }

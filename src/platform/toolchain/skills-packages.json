@@ -1,6 +1,6 @@
 {
   "@cloudflare/vite-plugin": "2.0.3",
-  "@polar-sh/better-auth": "3.0.1",
+  "@polar-sh/better-auth": "3.0.2",
   "@polar-sh/checkout": "0.6.1",
   "@polar-sh/sdk": "1.6.0",
   "@tanstack/react-router": "1.171.0",

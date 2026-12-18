@@ -15,15 +15,15 @@
       "sourceType": "github"
     },
     "cf-cli": {
-      "commit": "47dfc2ce969bf62acf8bc231198ade4bb02712e0",
-      "computedHash": "b06da96c11553c2ff3a8c51d7eebc07afb334726ffae7ab3d92bf987b23ef596",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "8e98793542b60a7c4a12496e90915ef4cf6d55fe8707061429cb4b0d6c6b0f3c",
       "skillPath": "skills/cf-cli/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
     "cloudflare": {
-      "commit": "a1a43d22585ad23bc4e51dc45dd70be030315939",
-      "computedHash": "7c4edc8f7e4896325dc5ef8556c22b69003de5ab841d240988365159f75c8007",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "1e54d54781758d966774f5f81df52a614fe2bd4fd6e8880aa5e5c493fc9b22e2",
       "skillPath": "skills/cloudflare/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
@@ -95,15 +95,15 @@
       "sourceType": "github"
     },
     "remotion-best-practices": {
-      "commit": "95b307d6c8b2de01548b5c8f8a1e396c18c83bbd",
-      "computedHash": "f4dfae9c1b7d3ae4af86983b706fbbeb539e9b771927d86daf0541d55186135e",
+      "commit": "5aa7ec5dea3e3f8dcb97345393b05a4f43648e1a",
+      "computedHash": "c19ef36c4ed94874ad98d846e01c9a16a996601e73f37ac473fd0e2e0f293b01",
       "skillPath": "skills/remotion-best-practices/SKILL.md",
       "source": "remotion-dev/skills",
       "sourceType": "github"
     },
     "resend": {
-      "commit": "5ac4f42e1b50a6f507c77195c36c1cbde0484725",
-      "computedHash": "ee35dbcef6360f260ed46d15d1a105de966b256d687bdb024b0e168d94fa0532",
+      "commit": "65076ed4dbfc3c3d1635f0e112538b0e4effabfc",
+      "computedHash": "52be4c28d29f33432077e01bac3bc60a0f06bf50a41031c784b1f6e9359d211f",
       "skillPath": "skills/resend/SKILL.md",
       "source": "resend/resend-skills",
       "sourceType": "github"
@@ -146,22 +146,22 @@
       "sourceType": "github"
     },
     "workers-best-practices": {
-      "commit": "5108325ecceabc899c761e07aa617b09c02445ee",
-      "computedHash": "7f941bbc549454872a4c7c261bf75a1ef7aaa69666bc85cec91e97cf40c11cc6",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "c08ae4848ec2879deb708a7102c011b4303fd4355f9f7e312df96de89cc4639f",
       "skillPath": "skills/workers-best-practices/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
     "workers-development": {
-      "commit": "5108325ecceabc899c761e07aa617b09c02445ee",
-      "computedHash": "a5b7dd748116d8b83db7d198867badcdde53c9eb13bf884c7557d40d0c965e38",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "b9e3dc0c830eb0b91147c47a378dd9827ee2899454b585879d33719f50687068",
       "skillPath": "skills/workers-development/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"
     },
     "workers-profiling": {
-      "commit": "5108325ecceabc899c761e07aa617b09c02445ee",
-      "computedHash": "3a7b8b1c2cfa19b293a8f55967dab217481cc04eb0dffe4b99e90df879529850",
+      "commit": "632f781b4a1f889050af7dbf70e83375135ba1ad",
+      "computedHash": "9a3c11f56a1f90fc15fcd13eb629d24f7888f1fb742052ff5f546cad66952d10",
       "skillPath": "skills/workers-profiling/SKILL.md",
       "source": "cloudflare/skills",
       "sourceType": "github"

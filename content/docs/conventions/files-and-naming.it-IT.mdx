@@ -48,7 +48,7 @@ Il codice di Cloudflare sta in due cartelle secondo il suo scopo: `src/platform/
 `src/presentation/components/custom` contiene solo componenti `.tsx`, in cartelle piatte:
 
 - Un componente condiviso tra più parti del sito sta al primo livello: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` e `custom/pricing.tsx`, che rende le schede dei piani sia della landing page sia di `/app/license`.
-- Un componente di una sola parte del sito sta nella sua cartella: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`.
+- Un componente di una sola parte del sito sta nella sua cartella: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Le sezioni e le righe delle impostazioni condivise da `/app/settings` e `/admin/settings` stanno in `custom/settings/`.
 - Una pagina di amministrazione con più widget ha una cartella propria: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` mantiene due cartelle, `components/` e `sections/`.
 
@@ -56,7 +56,7 @@ Un widget, una finestra di dialogo, un form o un insieme di colonne per file. Le
 
 Non sono ammessi:
 
-- Sottocartelle `components/`, `constants/`, `hooks/`, `lib/` o `types/` dentro una cartella di componenti.
+- Sottocartelle `components/`, `constants/`, `hooks/`, `lib/` o `types/` dentro una cartella di componenti. L’unica eccezione è `landing-page/components/`, con i pezzi che le sue sezioni condividono.
 - Un file `.ts` accanto ai componenti `.tsx`. I token di animazione si trovano in `src/integrations/motion/motion.constants.ts`, gli helper dei campi in `src/integrations/tanstack-form/form.fields.ts`.
 - Dividere un componente in `x.tsx` e `x-content.tsx` per caricarne metà in modo lazy, oppure una facciata come un helper `toast` sopra l’API di un fornitore. Importa direttamente il fornitore.
 

@@ -16,10 +16,7 @@ metaTitle: "Warstwa prezentacji: komponenty, e-maile, style"
 
 ## Organizacja komponentów
 
-- Współdzielone komponenty to pliki leżące bezpośrednio w `custom/`, na przykład `footer.tsx`, `navigation.tsx`, `data-grid.tsx` i `locale-switcher.tsx`.
-- Komponenty jednej części serwisu znajdują się w jej folderze: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` lub `settings/`. Strony panelu administracyjnego mają własne foldery, np. `admin/payments/revenue-chart.tsx` lub `admin/users/reset-password-dialog.tsx`.
-- Każdy plik zawiera jeden widżet, dialog, formularz lub definicję kolumn. Kolumny tabel znajdują się w `<entity>-columns.tsx` obok pozostałych komponentów strony.
-- Pliki tras tylko składają strony z tych komponentów. Dane współdzielone przez kilka plików znajdują się w `src/data`; stała używana przez jeden komponent zostaje w jego pliku.
+Strona [Pliki i nazewnictwo](/docs/conventions/files-and-naming) mówi, do którego folderu trafia komponent, co może zawierać folder komponentów i jak nazywać jego pliki. Pliki tras tylko składają te komponenty.
 
 Każdy komponent trzyma się zasad ze strony [Komponenty i stylowanie](/docs/conventions/components). Tokeny kolorów i skalę typograficzną opisuje strona [Motyw](/docs/ui/theme), a czcionki strona [Czcionki i branding](/docs/ui/fonts-and-branding).
 

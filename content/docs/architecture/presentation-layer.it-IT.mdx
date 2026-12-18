@@ -16,10 +16,7 @@ metaTitle: "Livello di presentazione: componenti, email e stili"
 
 ## Organizzazione dei componenti
 
-- I componenti condivisi sono file piatti in `custom/`, ad esempio `footer.tsx`, `navigation.tsx`, `data-grid.tsx` e `locale-switcher.tsx`.
-- I componenti di una sola parte del sito si trovano nella sua cartella: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` o `settings/`. Le pagine admin hanno una propria cartella, come `admin/payments/revenue-chart.tsx` o `admin/users/reset-password-dialog.tsx`.
-- Ogni file contiene un widget, un dialog, un form o una definizione di colonne. Le colonne delle tabelle si trovano in `<entity>-columns.tsx` accanto agli altri componenti della pagina.
-- I file di route si limitano a comporre questi componenti. I dati condivisi da più file si trovano in `src/data`; una costante usata da un solo componente resta nel suo file.
+[File e nomi](/docs/conventions/files-and-naming) indica in quale cartella va un componente, che cosa può contenere una cartella di componenti e come si chiamano i suoi file. I file di route si limitano a comporre questi componenti.
 
 Ogni componente segue le regole di [Componenti e stili](/docs/conventions/components). I token di colore e la scala tipografica sono in [Tema](/docs/ui/theme), e i font in [Font e branding](/docs/ui/fonts-and-branding).
 

@@ -48,7 +48,7 @@ Le code Cloudflare se répartit en deux dossiers selon son rôle : `src/platfor
 `src/presentation/components/custom` ne contient que des composants `.tsx`, dans des dossiers à plat :
 
 - Un composant partagé entre plusieurs parties du site se trouve à la racine : `custom/data-grid.tsx`, `custom/newsletter-form.tsx` et `custom/pricing.tsx`, qui rend les cartes d’offres de la page d’accueil comme de `/app/license`.
-- Un composant propre à une partie du site se trouve dans son dossier : `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`.
+- Un composant propre à une partie du site se trouve dans son dossier : `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Les sections et les lignes de paramètres que partagent `/app/settings` et `/admin/settings` se trouvent dans `custom/settings/`.
 - Une page d’administration comportant plusieurs widgets reçoit un dossier pour cette page : `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` conserve deux dossiers, `components/` et `sections/`.
 
@@ -56,7 +56,7 @@ Un widget, une boîte de dialogue, un formulaire ou un jeu de colonnes par fichi
 
 Non autorisé :
 
-- Des sous-dossiers `components/`, `constants/`, `hooks/`, `lib/` ou `types/` dans un dossier de composants.
+- Des sous-dossiers `components/`, `constants/`, `hooks/`, `lib/` ou `types/` dans un dossier de composants. La seule exception est `landing-page/components/`, qui contient les éléments que ses sections partagent.
 - Un fichier `.ts` à côté de composants `.tsx`. Les jetons d’animation se trouvent dans `src/integrations/motion/motion.constants.ts`, les utilitaires de champs dans `src/integrations/tanstack-form/form.fields.ts`.
 - Découper un composant en `x.tsx` et `x-content.tsx` pour en charger la moitié à la demande, ou créer une façade comme un utilitaire `toast` par-dessus l’API d’un fournisseur. Importez directement le fournisseur.
 

@@ -48,7 +48,7 @@ O código da Cloudflare fica em duas pastas, conforme a finalidade: `src/platfor
 `src/presentation/components/custom` contém apenas componentes `.tsx`, em pastas planas:
 
 - Um componente compartilhado por várias partes do site fica no nível superior: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` e `custom/pricing.tsx`, que renderiza os cards de planos tanto da landing page quanto de `/app/license`.
-- Um componente de uma única parte do site fica na pasta dela: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`.
+- Um componente de uma única parte do site fica na pasta dela: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. As seções e linhas de configurações que `/app/settings` e `/admin/settings` compartilham ficam em `custom/settings/`.
 - Uma página de administração com vários widgets ganha uma pasta própria: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` mantém duas pastas, `components/` e `sections/`.
 
@@ -56,7 +56,7 @@ Um widget, diálogo, formulário ou conjunto de colunas por arquivo. As colunas 
 
 Não é permitido:
 
-- Subpastas `components/`, `constants/`, `hooks/`, `lib/` ou `types/` dentro de uma pasta de componentes.
+- Subpastas `components/`, `constants/`, `hooks/`, `lib/` ou `types/` dentro de uma pasta de componentes. A única exceção é `landing-page/components/`, com as peças que as suas seções compartilham.
 - Um arquivo `.ts` ao lado de componentes `.tsx`. Os tokens de animação ficam em `src/integrations/motion/motion.constants.ts`, e os helpers de campos em `src/integrations/tanstack-form/form.fields.ts`.
 - Dividir um componente em `x.tsx` e `x-content.tsx` para carregar metade dele de forma lazy, ou criar uma fachada, como um helper `toast` sobre a API de um fornecedor. Importe o fornecedor diretamente.
 

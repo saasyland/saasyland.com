@@ -48,7 +48,7 @@ Cloudflare-Code liegt je nach Zweck in zwei Ordnern: `src/platform/` ist, wie di
 `src/presentation/components/custom` enthält nur `.tsx`-Komponenten, in flachen Ordnern:
 
 - Eine Komponente, die an mehreren Stellen der Website genutzt wird, liegt auf oberster Ebene: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` und `custom/pricing.tsx`, das die Paketkarten sowohl der Landingpage als auch von `/app/license` rendert.
-- Eine Komponente eines einzigen Teils der Website liegt in dessen Ordner: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`.
+- Eine Komponente eines einzigen Teils der Website liegt in dessen Ordner: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Die Bereiche und Zeilen der Einstellungen, die sich `/app/settings` und `/admin/settings` teilen, liegen in `custom/settings/`.
 - Eine Admin-Seite mit mehreren Widgets bekommt einen Ordner für diese Seite: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` behält zwei Ordner, `components/` und `sections/`.
 
@@ -56,7 +56,7 @@ Ein Widget, ein Dialog, ein Formular oder ein Spaltensatz pro Datei. Tabellenspa
 
 Nicht erlaubt:
 
-- Unterordner `components/`, `constants/`, `hooks/`, `lib/` oder `types/` innerhalb eines Komponentenordners.
+- Unterordner `components/`, `constants/`, `hooks/`, `lib/` oder `types/` innerhalb eines Komponentenordners. Die eine Ausnahme ist `landing-page/components/` mit den Teilen, die seine Abschnitte gemeinsam nutzen.
 - Eine `.ts`-Datei neben `.tsx`-Komponenten. Motion-Tokens liegen in `src/integrations/motion/motion.constants.ts`, Feld-Helfer in `src/integrations/tanstack-form/form.fields.ts`.
 - Eine Komponente in `x.tsx` und `x-content.tsx` aufzuteilen, um die Hälfte davon lazy zu laden, oder eine Fassade wie einen `toast`-Helfer über einer Anbieter-API. Importiere den Anbieter direkt.
 

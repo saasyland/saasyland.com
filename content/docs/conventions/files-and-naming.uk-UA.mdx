@@ -48,7 +48,7 @@ metaTitle: "Конвенції іменування файлів і папок"
 `src/presentation/components/custom` містить лише компоненти `.tsx` у пласких папках:
 
 - Компонент, спільний для різних частин сайту, лежить на верхньому рівні: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` і `custom/pricing.tsx`, який рендерить картки планів і на лендингу, і на `/app/license`.
-- Компонент однієї частини сайту лежить у її папці: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`.
+- Компонент однієї частини сайту лежить у її папці: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Розділи й рядки налаштувань, спільні для `/app/settings` і `/admin/settings`, лежать у `custom/settings/`.
 - Сторінка адмінки з кількома віджетами отримує власну папку: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` має дві папки: `components/` і `sections/`.
 
@@ -56,7 +56,7 @@ metaTitle: "Конвенції іменування файлів і папок"
 
 Заборонено:
 
-- Підпапки `components/`, `constants/`, `hooks/`, `lib/` або `types/` всередині папки компонентів.
+- Підпапки `components/`, `constants/`, `hooks/`, `lib/` або `types/` всередині папки компонентів. Єдиний виняток — `landing-page/components/` зі спільними частинами її розділів.
 - Файл `.ts` поруч із компонентами `.tsx`. Токени анімації лежать у `src/integrations/motion/motion.constants.ts`, допоміжні функції полів — у `src/integrations/tanstack-form/form.fields.ts`.
 - Поділ компонента на `x.tsx` і `x-content.tsx`, щоб ліниво завантажувати його половину, або фасад, як-от допоміжна функція `toast` над API постачальника. Імпортуйте постачальника напряму.
 

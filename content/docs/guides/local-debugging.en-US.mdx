@@ -38,7 +38,7 @@ bun run dev
 
 - Drizzle Studio: `bun run db:studio:local` for the local database; `:preview` and `:production` need the `CLOUDFLARE_*` variables in the matching environment file.
 - Local Explorer: while `bun run dev` runs, `/cdn-cgi/local/explorer` on <RepositoryFact name="devServerOrigin" /> shows the D1 tables, KV keys and R2 objects of the development server.
-- Local test database: `vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`, with the `test` ID of `DB` from [Environment files and variables](/docs/reference/environment).
+- Local test database: `vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`, with the `test` ID of `DB` from [Environment and bindings](/docs/reference/environment).
 
 ## Fix generated files
 

@@ -516,7 +516,7 @@ describe("check-content docs search snippets", () => {
 const DESCRIPTION = 'description: "What the page covers, in one line that tells a searcher what they will find."\n'
 const BLOG_LABEL = "blog/example.en-US.mdx"
 const ROUTES_LABEL = "docs/reference/routes.en-US.mdx"
-const SCRIPTS_LABEL = "docs/tooling/scripts.en-US.mdx"
+const SCRIPTS_LABEL = "docs/reference/package-scripts.en-US.mdx"
 const QUOTED_FILE = "src/platform/checks/check-content.ts"
 
 const englishProblems = ({ body, label }: { body: string; label: string }): string[] => {

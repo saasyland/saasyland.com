@@ -35,7 +35,8 @@ metaDescription: "ロールごとの権限ステートメントと、それら�
 
 `authorized` を使わないサーバー関数は `withRequest` または `withRateLimit` を実行し、セッションを必要としません: <RepositoryFact name="publicUseCases" />。サーバー関数の外では、`/admin` レイアウトの `requireAdmin` とサインイン後のリダイレクトが `hasPermission` で `admin: ["access"]` を確認し、`resolveViewer`（`lesson.viewer.ts`）は `course: ["read"]` を持つユーザーに、レッスンのアクセスレベルにかかわらずすべてのレッスンの視聴と教材のダウンロードを許可します。
 
-<RepositoryFact name="uncheckedStatements" /> は宣言されていますが、まだどのサーバー関数でもチェックされていません。
+<RepositoryFact name="uncheckedStatements" /> をチェックするサーバー関数はありません。`/preview/landing` のルートは `requirePermission` で
+`page: ["update"]` をチェックします。
 
 ## 権限をチェックする
 
@@ -49,6 +50,11 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
   if (!isAdmin(result.session.user.role)) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
+
+  if (lacksStaffTwoFactor(result.session.user)) {
+    throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
+  }
+
   return result
 }
 ```

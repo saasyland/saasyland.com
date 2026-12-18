@@ -1,9 +1,21 @@
 ---
-title: "Pliki i zmienne środowiskowe"
-description: "Pliki środowiskowe, sekrety i bindingi Cloudflare dla każdego trybu z cloudflare.config.ts."
+title: "Środowisko i bindingi"
+description: "Tryby, bindingi, sekrety i pliki środowiskowe Workera."
+metaDescription: "Cztery tryby cloudflare.config.ts, bindingi każdego z nich, potrzebne sekrety i pliki środowiskowe, które odczytują narzędzia."
 ---
 
-## Pliki środowiskowe
+## Tryby [#modes]
+
+`cloudflare.config.ts` opisuje Workera w czterech trybach. Jego `defineWorker(({ mode }) => …)` zwraca dla każdego trybu pełną konfigurację Workera, zapisaną builderami `bindings` z `cf/config`, i odrzuca każdy inny tryb. Opcja `--mode` Vite wybiera jeden z nich dla serwera deweloperskiego i buildów (`vp dev --mode development`, `vp build --mode preview`), Build Output go zapisuje, a `cf deploy --prebuilt` wdraża Workera tego trybu:
+
+| Tryb          | Wybierany przez                             | Bindingi                                       | Sekrety z          |
+| ------------- | ------------------------------------------- | ---------------------------------------------- | ------------------ |
+| `development` | `bun run dev`                               | Lokalne D1, KV i R2 w `.cloudflare/state`      | `.env.development` |
+| `preview`     | `build:preview`, `deploy:preview`           | D1, KV i R2 środowiska podglądowego            | `.env.preview`     |
+| `production`  | `build:production`, `deploy:production`     | Produkcyjne D1, KV i R2                        | `.env.production`  |
+| `test`        | `build:test`, `start:test`, `db:reset:test` | Lokalne D1, KV i R2 w `.cloudflare/test-state` | `.env.test`        |
+
+## Pliki środowiskowe [#environment-files]
 
 | Plik               | W repozytorium | Używany przez                                                                                                                                        |
 | ------------------ | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,7 +27,7 @@ description: "Pliki środowiskowe, sekrety i bindingi Cloudflare dla każdego tr
 
 Serwer deweloperski i `start:test` odczytują sekrety deklarowane przez ich tryb z `.env`, `.env.local`, `.env.<mode>` i `.env.<mode>.local`. Skrypty wdrożeniowe czytają tylko `.env.preview` albo `.env.production`.
 
-## Zmienne
+## Zmienne [#variables]
 
 `cloudflare.config.ts` deklaruje sekrety Workera przez `bindings.secret()`, a jego zwykłe zmienne przez `bindings.text()`, w każdym trybie, który je ma:
 
@@ -42,7 +54,16 @@ Inne zmienne są odczytywane poza Workerem:
 
 `VITE_GITHUB_TEST_STAR_COUNT` to jedyna zmienna `VITE_`, zadeklarowana w `src/types/vite-env.d.ts` w katalogu głównym repozytorium; publiczny adres URL i domena to stałe w `src/presentation/branding`.
 
-## Bindingi
+## Bindingi [#bindings]
+
+| Binding     | Typ                | Zastosowanie                                                                                                                                                                     |
+| ----------- | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DB`        | Baza danych D1     | Wszystkie tabele, w tym sesje i liczniki limitów żądań                                                                                                                           |
+| `CACHE`     | Przestrzeń nazw KV | Liczba gwiazdek na GitHubie, migawka cen z Polara i token instalacji GitHub App                                                                                                  |
+| `MEDIA`     | Bucket R2          | Wideo, materiały lekcji i okładki kursów, serwowane pod `/media/` przez `serveMedia`, `serveAttachment` i `serveCover`; logo firmy pod `/media/logos/` przez `serveBusinessLogo` |
+| `BUNDLES`   | Bucket R2          | Paczki szablonów CLI serwowane przez `serveBundle` pod `/bundles/`                                                                                                               |
+| `ANALYTICS` | Analytics Engine   | Odsłony i rozpoczęte płatności, liczone bez plików cookie ([Analityka](/docs/features/analytics))                                                                                |
+| `ASSETS`    | Zasoby statyczne   | Prerenderowane strony i pliki z `public`                                                                                                                                         |
 
 Każdy tryb wiąże D1 jako `DB`, KV jako `CACHE`, a R2 jako `MEDIA` i `BUNDLES`, z tymi identyfikatorami baz danych, identyfikatorami przestrzeni nazw i nazwami bucketów:
 
@@ -50,8 +71,15 @@ Każdy tryb wiąże D1 jako `DB`, KV jako `CACHE`, a R2 jako `MEDIA` i `BUNDLES`
 
 Każdy tryb wiąże też `ASSETS` z plikami statycznymi buildu, a `ANALYTICS` z zestawem danych Analytics Engine, który w `development` i `test` odrzuca zapisy. `src/platform/__test__/cloudflare-config.test.ts`, część każdego uruchomienia testów, kończy się błędem, gdy tryb wiąże inne nazwy D1, KV lub R2 niż `development`, gdy `preview` albo `production` zostawia zasób bez identyfikatora lub nazwy, żeby `cf deploy --no-provision` nigdy żadnego nie tworzył, gdy oba współdzielą zasób ze sobą albo z `development` i `test` oraz gdy `development` albo `test` sięga do zdalnego zasobu. Buckety R2 są wiązane po nazwie i muszą istnieć przed wdrożeniem; buckety `development` i `test` są lokalne i nie wymagają konfiguracji.
 
+Tryb deweloperski używa wyłącznie lokalnych bindingów, więc `bun run dev` nigdy nie dotyka danych na preview ani produkcji; [Baza danych](/docs/tooling/database#three-databases) wyjaśnia, dlaczego każdy binding jest lokalny. Gdy działa serwer deweloperski, Local Explorer pod `/cdn-cgi/local/explorer` na <RepositoryFact name="devServerOrigin" /> pokazuje lokalne dane w D1, KV i R2. Kursy są takie same w każdym środowisku: `bun run db:seed:local` importuje program kursów lokalnie, a `bun run courses:sync:preview` kopiuje opublikowane kursy produkcji na preview ([Dane kursów w każdym środowisku](/docs/tooling/database#course-data-in-each-environment)).
+
+## Testy [#tests]
+
+Vitest ładuje `.env.test` przez `test.env` i w miejsce `cloudflare:workers` podstawia `src/platform/testing/mocks/cloudflare.ts`, który daje D1 i KV w pamięci oraz osobny bucket w pamięci dla każdego bindingu R2; `src/platform/testing/mocks/cache.ts` zastępuje cache Workers zaślepką. Playwright używa trybu `test` i jego punktu wejścia `src/platform/testing/worker.ts`. Żadne z tych narzędzi nie potrzebuje prawdziwych danych dostępowych.
+
 ## Powiązane strony
 
 - [Zmienne środowiskowe](/docs/getting-started/environment-variables)
 - [Warstwa platformy](/docs/architecture/platform-layer)
 - [Wdrożenie środowiska podglądowego](/docs/getting-started/deploy-preview)
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)

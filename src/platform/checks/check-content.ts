@@ -253,8 +253,8 @@ const structureProblems = (translation: Translation): string[] => [
 ]
 
 const DOCS_PAGE_CHECKS: Readonly<Record<string, (translation: Translation) => string[]>> = {
+  "docs/reference/package-scripts": scriptProblems,
   "docs/reference/routes": routeProblems,
-  "docs/tooling/scripts": scriptProblems,
 }
 
 const codeValueProblems = (translation: Translation): string[] => {

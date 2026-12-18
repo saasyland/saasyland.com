@@ -5,7 +5,7 @@ metaTitle: "Cloudflare R2: buckets de mídia e de templates"
 metaDescription: "Os buckets MEDIA e BUNDLES: vídeos, materiais das aulas e capas dos cursos em armazenamento privado e os pacotes de templates da CLI, servidos pelo Worker."
 ---
 
-Todo modo vincula um bucket do R2 como `MEDIA` em `cloudflare.config.ts`, e [Arquivos e variáveis de ambiente](/docs/reference/environment) mostra o bucket de cada modo. Os buckets são privados: o acesso público e a URL `r2.dev` ficam desativados, e toda leitura passa pelo Worker. A funcionalidade de licenças vincula um segundo bucket, `BUNDLES`, para os pacotes de templates da CLI (veja [Pacotes de templates](#template-bundles)).
+Todo modo vincula um bucket do R2 como `MEDIA` em `cloudflare.config.ts`, e [Ambiente e bindings](/docs/reference/environment) mostra o bucket de cada modo. Os buckets são privados: o acesso público e a URL `r2.dev` ficam desativados, e toda leitura passa pelo Worker. A funcionalidade de licenças vincula um segundo bucket, `BUNDLES`, para os pacotes de templates da CLI (veja [Pacotes de templates](#template-bundles)).
 
 ## Organização dos objetos
 

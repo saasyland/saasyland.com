@@ -4,7 +4,7 @@ description: "Buckety MEDIA i BUNDLES: prywatny magazyn na wideo, materiały lek
 metaTitle: "Cloudflare R2: buckety na media i szablony"
 ---
 
-Każdy tryb wiąże bucket R2 jako `MEDIA` w `cloudflare.config.ts`, a strona [Pliki i zmienne środowiskowe](/docs/reference/environment) podaje bucket każdego trybu. Buckety są prywatne: publiczny dostęp i adres URL `r2.dev` pozostają wyłączone, a każdy odczyt przechodzi przez Workera. Funkcja licencji wiąże drugi bucket, `BUNDLES`, na paczki szablonów CLI (zobacz [Paczki szablonów](#template-bundles)).
+Każdy tryb wiąże bucket R2 jako `MEDIA` w `cloudflare.config.ts`, a strona [Środowisko i bindingi](/docs/reference/environment) podaje bucket każdego trybu. Buckety są prywatne: publiczny dostęp i adres URL `r2.dev` pozostają wyłączone, a każdy odczyt przechodzi przez Workera. Funkcja licencji wiąże drugi bucket, `BUNDLES`, na paczki szablonów CLI (zobacz [Paczki szablonów](#template-bundles)).
 
 ## Układ obiektów
 

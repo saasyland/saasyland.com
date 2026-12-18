@@ -6,16 +6,7 @@ description: "Cloudflare のランタイム：Worker のエントリーとそれ
 
 ## Worker とバインディング
 
-`cloudflare.config.ts` は、`src/server.ts` を Worker のエントリーとして設定します。Worker は次のバインディングを受け取ります。
-
-| バインディング | 種類             | 用途                                                                                                                                                                              |
-| -------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `DB`           | D1 データベース  | セッションとレート制限のカウンターを含む、すべてのテーブル                                                                                                                        |
-| `CACHE`        | KV 名前空間      | GitHub のスター数、Polar の価格スナップショット、GitHub App のインストールトークン                                                                                                |
-| `MEDIA`        | R2 バケット      | 動画、レッスンの資料、コースのカバー画像。`serveMedia`、`serveAttachment`、`serveCover` が `/media/` 配下で配信。事業者のロゴは `serveBusinessLogo` が `/media/logos/` 配下で配信 |
-| `BUNDLES`      | R2 バケット      | CLI のテンプレートバンドル。`serveBundle` が `/bundles/` 配下で配信                                                                                                               |
-| `ANALYTICS`    | Analytics Engine | Cookie を使わずに数えるページビューと開始されたチェックアウト（[アナリティクス](/docs/features/analytics)）                                                                       |
-| `ASSETS`       | 静的アセット     | プリレンダリング済みのページと `public` のファイル                                                                                                                                |
+`cloudflare.config.ts` は、`src/server.ts` を Worker のエントリーとして設定します。Worker が受け取るバインディングの一覧は[環境とバインディング](/docs/reference/environment#bindings)にあります。
 
 `/_build/`、`/fonts/`、`/images/` 配下のファイルや `robots.txt`、`llms.txt` など、静的ファイルを指すリクエストは、Worker を実行せずに静的アセットから返されます。ページや存在しないファイルへのリクエストでは Worker が実行されます。サーバーコードは、バインディング、シークレット、`waitUntil` を `cloudflare:workers` から読み取ります。`src/server.ts` は、返すすべてのレスポンスにセキュリティヘッダーを追加します。Worker を経由せずに配信されるファイルには、`_headers` のサブセットが付きます（[セキュリティと堅牢化](/docs/features/security)）。
 
@@ -40,7 +31,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 
 デプロイ前チェックは `<name>:verify:<environment>` という名前のパッケージスクリプトで、機能が自身のスクリプトの 1 つとして `package.json` に追加します。`bun scripts/run-deploy-checks.ts preview` は、名前が `:verify:preview` で終わるスクリプトをすべて実行します。現在は認証機能の `auth:verify:preview` と Polar の機能の `polar:verify:preview` です。そのため、これらの機能のいずれかがないプロジェクトには、その機能のスクリプトもチェックもありません。空のシークレットやプレースホルダーのシークレットに対するチェックは、どの機能も宣言しません。デプロイ前チェックの前に `scripts/prepare-deploy-secrets.ts` が実行され、`cloudflare.config.ts` が宣言するすべてのシークレットの中からそうした値を拒否するからです。
 
-公開サイトのチェックは、デプロイ後にリクエストするパスと、そのパスが返すべきコンテンツタイプを指定します。ステータスは、別の値を指定しない限り `200` です。チェックは `src/platform/deployment.ts` の `LIVE_SITE_CHECKS` に並び、デプロイ後に `scripts/verify-deployment.ts` がリクエストします。対象は <RepositoryFact name="liveSiteCheckPaths" /> で、その中にはセッションのエンドポイント、各プロバイダーでのサインイン、リクエストごとに D1 から描画される `/courses` とコースのサイトマップがあります。イミュータブルなプレフィックスごとに 1 つのチェックが、どのビルドも書き出さないファイル <RepositoryFact name="liveSiteMissingFilePaths" /> をリクエストし、`404` が返ることを確かめます（[package.json のスクリプト](/docs/tooling/scripts)）。`post` を持つチェックは、代わりにサイト自身のオリジンから JSON の本文を送り、JSON の応答を `findProblems` に渡します。`src/lib/auth.ts` の `signInPost` はこの方法で `OAUTH_PROVIDERS` の各プロバイダーのサインインを開始し、認可 URL がプロバイダーのホスト上にない場合、`client_id` が別の形式の場合、`redirect_uri` がデプロイ先のドメインに戻らない場合に拒否します（[GitHub と Google でのサインイン](/docs/features/oauth)）。チェックは自分の機能のパスまたはヘルパーを名指しするため、その機能がないプロジェクトにはそのチェックもありません。
+公開サイトのチェックは、デプロイ後にリクエストするパスと、そのパスが返すべきコンテンツタイプを指定します。ステータスは、別の値を指定しない限り `200` です。チェックは `src/platform/deployment.ts` の `LIVE_SITE_CHECKS` に並び、デプロイ後に `scripts/verify-deployment.ts` がリクエストします。対象は <RepositoryFact name="liveSiteCheckPaths" /> で、その中にはセッションのエンドポイント、各プロバイダーでのサインイン、リクエストごとに D1 から描画される `/courses` とコースのサイトマップがあります。イミュータブルなプレフィックスごとに 1 つのチェックが、どのビルドも書き出さないファイル <RepositoryFact name="liveSiteMissingFilePaths" /> をリクエストし、`404` が返ることを確かめます（[package.json のスクリプト](/docs/reference/package-scripts)）。`post` を持つチェックは、代わりにサイト自身のオリジンから JSON の本文を送り、JSON の応答を `findProblems` に渡します。`src/lib/auth.ts` の `signInPost` はこの方法で `OAUTH_PROVIDERS` の各プロバイダーのサインインを開始し、認可 URL がプロバイダーのホスト上にない場合、`client_id` が別の形式の場合、`redirect_uri` がデプロイ先のドメインに戻らない場合に拒否します（[GitHub と Google でのサインイン](/docs/features/oauth)）。チェックは自分の機能のパスまたはヘルパーを名指しするため、その機能がないプロジェクトにはそのチェックもありません。
 
 複数の機能が項目を追加する 3 つのリストは、それを実行するファイルの中にあり、どのリストの変更も人がレビューします。コースアクセスは `src/modules/lesson/lesson.access.ts` の `COURSE_ACCESS_GRANTS` で、唯一の要素はライセンスの付与です（[コース](/docs/features/courses)）。Better Auth のプラグインは `src/integrations/better-auth/auth.server.ts` の `plugins` で、`haveIBeenPwned` による漏洩チェック、ライセンスの `license-retention` フック、Polar プラグインが含まれます（[Better Auth](/docs/integrations/better-auth)）。Polar の各 Webhook イベントが届くコードは `src/integrations/polar/polar.webhooks.ts` の `POLAR_EVENT_HANDLERS` で、注文のコピー、サブスクリプションのコピー、ライセンスにそれぞれ 1 つずつ要素があり、さらに Polar の製品と割引のイベントで価格スナップショットを更新する要素があります（[決済](/docs/features/payments)、[価格と地域別価格](/docs/features/pricing-models)）。各要素はその機能のファイルを指すので、その機能がないプロジェクトではその要素が外れ、どの機能も、依存していない別の機能をインポートしません。ライセンスの機能はこのサイトにしかなく、常にコースの機能と一緒に含まれるので、自分のページのうちコースの機能が受け持つ部分は、リストを定義せずに直接インポートします。購入案内の最後に表示するロックされたコース（[顧客ワークスペース](/docs/features/customer-app)）、ライセンスが開いた最初の有料レッスンのタイトル（[ユーザー（管理）](/docs/features/users-admin#profile)）、購入確認に載せるコースへのリンク（[ライセンス](/docs/features/licences#purchase-confirmation)）です。
 
@@ -50,14 +41,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 
 ## モード
 
-`cloudflare.config.ts` は `defineWorker(({ mode }) => …)` を 1 つだけエクスポートします。これは Vite の 4 つのモードそれぞれについて、`cf/config` のビルダーで書いた完全な Worker 設定を返し、それ以外のモードは拒否します。`vp dev` と `vp build` で使うモードは `--mode` で選びます（`vp dev --mode development`、`vp build --mode preview`）。Build Output にはそのモードが記録され、`cf deploy --prebuilt` はそのモード用にビルドされた Worker をデプロイします。
-
-| モード        | バインディング                                     | 使用箇所                                        |
-| ------------- | -------------------------------------------------- | ----------------------------------------------- |
-| `development` | `.cloudflare/state` 内のローカルの D1、KV、R2      | `bun run dev`                                   |
-| `preview`     | プレビューの D1、KV、R2                            | `bun run build:preview`、`deploy:preview`       |
-| `production`  | 本番の D1、KV、R2                                  | `bun run build:production`、`deploy:production` |
-| `test`        | `.cloudflare/test-state` 内のローカルの D1、KV、R2 | `bun run build:test`、Playwright                |
+`cloudflare.config.ts` は `defineWorker(({ mode }) => …)` を 1 つエクスポートし、[環境とバインディング](/docs/reference/environment#modes)に挙げた 4 つのモードそれぞれに完全な Worker 設定を返し、それ以外のモードは拒否します。
 
 各モードは自身の `env` でシークレットを宣言し、名前ごとに `bindings.secret()` を 1 つ置きます。値は対応する `.env.<mode>` ファイルから読み込まれます。デプロイスクリプトは空の値やプレースホルダーを拒否し、宣言された名前を `.cloudflare/secrets.<mode>.json` に書き出して、そのファイルを `--secrets-file` で `cf deploy` に渡します。`test` モードは `src/platform/testing/worker.ts` をエントリーとして使い、コミット済みの `.env.test` のダミー値を使います。`AFFONSO_PROGRAM_ID` は公開情報なので、シークレットではなく通常の変数 `bindings.text(…)` です。`production` は SaaSy Land 自身のプログラム ID を、`test` はダミーの ID を設定します。`src/platform/__test__/cloudflare-config.test.ts` は名前を比較します。`development`、`preview`、`production` それぞれのシークレットに、Drizzle Kit の D1 HTTP ドライバーだけが読む `D1_HTTP_VARIABLES` の名前を加えたものが `.env.example` の名前と完全に一致し、`test` のシークレットが `.env.test` の名前と完全に一致しなければなりません。
 

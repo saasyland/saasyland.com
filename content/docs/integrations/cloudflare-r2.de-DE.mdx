@@ -5,7 +5,7 @@ metaTitle: "Cloudflare R2: Buckets für Medien und Vorlagen"
 metaDescription: "Die Buckets MEDIA und BUNDLES: privater Speicher für Videos, Lektionsmaterialien und Kursbilder und die Vorlagen-Bundles der CLI, ausgeliefert vom Worker."
 ---
 
-Jeder Modus bindet in `cloudflare.config.ts` einen R2-Bucket als `MEDIA`, und [Umgebungsdateien und Variablen](/docs/reference/environment) nennt den Bucket jedes Modus. Die Buckets sind privat: Öffentlicher Zugriff und die `r2.dev`-URL bleiben deaktiviert, und jeder Lesezugriff läuft über den Worker. Das Lizenz-Feature bindet einen zweiten Bucket, `BUNDLES`, für die Vorlagen-Bundles der CLI (siehe [Vorlagen-Bundles](#template-bundles)).
+Jeder Modus bindet in `cloudflare.config.ts` einen R2-Bucket als `MEDIA`, und [Umgebung und Bindings](/docs/reference/environment) nennt den Bucket jedes Modus. Die Buckets sind privat: Öffentlicher Zugriff und die `r2.dev`-URL bleiben deaktiviert, und jeder Lesezugriff läuft über den Worker. Das Lizenz-Feature bindet einen zweiten Bucket, `BUNDLES`, für die Vorlagen-Bundles der CLI (siehe [Vorlagen-Bundles](#template-bundles)).
 
 ## Objektstruktur
 

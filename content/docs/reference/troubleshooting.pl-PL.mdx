@@ -42,7 +42,7 @@ metaTitle: "Rozwiązywanie typowych problemów i błędów"
 
 **`cloudflare-config.test.ts` kończy się błędem na bindingu.** Trybowi w `cloudflare.config.ts` brakuje bindingu, który deklaruje `development` (`DB`, `CACHE`, `MEDIA` lub `BUNDLES`), zostawia on zasób `preview` albo `production` bez identyfikatora lub nazwy albo, w przypadku produkcji, współdzieli zasób z preview. Utwórz zasoby w Cloudflare i wpisz ich identyfikatory i nazwy do Workera danego trybu.
 
-**Wdrożenie zatrzymuje się na `prepare-deploy-secrets.ts`.** Sekretu, który `cloudflare.config.ts` deklaruje dla danego trybu, brakuje w `.env.<environment>`, jest on pusty albo zawiera wartość zastępczą. `Set …` podaje klucze, których brakuje lub które są puste, a `Replace the placeholders …` klucze z wartością w nawiasach, taką jak `[UPDATE]`, albo ze słowem takim jak `TODO` lub `changeme`; żaden z tych komunikatów nie wypisuje wartości. [Skrypty w package.json](/docs/tooling/scripts) wymieniają każdą wartość zastępczą, którą skrypt odrzuca. Wpisz do pliku prawdziwe wartości i uruchom wdrożenie ponownie.
+**Wdrożenie zatrzymuje się na `prepare-deploy-secrets.ts`.** Sekretu, który `cloudflare.config.ts` deklaruje dla danego trybu, brakuje w `.env.<environment>`, jest on pusty albo zawiera wartość zastępczą. `Set …` podaje klucze, których brakuje lub które są puste, a `Replace the placeholders …` klucze z wartością w nawiasach, taką jak `[UPDATE]`, albo ze słowem takim jak `TODO` lub `changeme`; żaden z tych komunikatów nie wypisuje wartości. [Skrypty w package.json](/docs/reference/package-scripts) wymieniają każdą wartość zastępczą, którą skrypt odrzuca. Wpisz do pliku prawdziwe wartości i uruchom wdrożenie ponownie.
 
 **Wdrożenie zatrzymuje się na `auth:verify`.** Identyfikator klienta OAuth w `.env.<environment>` nie ma formatu swojego dostawcy, więc dostawca odrzuciłby logowanie. Komunikat błędu podaje zmienną, plik i dostawcę, ale nie wypisuje wartości, na przykład `AUTH_GOOGLE_CLIENT_ID in .env.production is not a Google OAuth client ID.` Skopiuj identyfikator klienta z konsoli dostawcy (w przypadku Google zobacz punkt o `invalid_client` poniżej) i uruchom `bun run auth:verify:<environment>`, aby sprawdzić go ponownie.
 
@@ -62,5 +62,4 @@ metaTitle: "Rozwiązywanie typowych problemów i błędów"
 ## Powiązane strony
 
 - [Lokalne debugowanie](/docs/guides/local-debugging)
-- [Najczęściej zadawane pytania](/docs/reference/faq)
 - [Środowisko i bindingi](/docs/reference/environment)

@@ -5,7 +5,7 @@ metaTitle: "Comandos do dia a dia: servidor, testes e verificações"
 metaDescription: "Os comandos de cada etapa do trabalho no SaaSy Land: servidor de desenvolvimento, um arquivo de teste, verificações antes do commit e banco de dados."
 ---
 
-Execute cada comando a partir da raiz do repositório. Cada `bun run <script>` chama um script do `package.json`, e [Scripts do package.json](/docs/tooling/scripts) lista todos eles com o que executam. Esta página agrupa os que você mais usa pelo momento em que precisa deles.
+Execute cada comando a partir da raiz do repositório. Cada `bun run <script>` chama um script do `package.json`, e [Scripts do package.json](/docs/reference/package-scripts) lista todos eles com o que executam. Esta página agrupa os que você mais usa pelo momento em que precisa deles.
 
 ## Começar a trabalhar
 
@@ -52,7 +52,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-Execute-os nesta ordem; cada um precisa terminar com o código 0. [Scripts do package.json](/docs/tooling/scripts) diz o que cada um executa. Localmente, o Playwright faz o build do Worker de testes e o inicia na porta que `PLAYWRIGHT_BASE_URL` indica, e cada worktree usa a sua: veja [Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
+Execute-os nesta ordem; cada um precisa terminar com o código 0. [Scripts do package.json](/docs/reference/package-scripts) diz o que cada um executa. Localmente, o Playwright faz o build do Worker de testes e o inicia na porta que `PLAYWRIGHT_BASE_URL` indica, e cada worktree usa a sua: veja [Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 O pull request também adiciona a sua entrada do changelog em cada idioma; [Git e pull requests](/docs/conventions/git-workflow#changelog-entries) explica o formato.
 
@@ -92,6 +92,6 @@ bun run deploy:preview
 
 ## Páginas relacionadas
 
-- [Scripts do package.json](/docs/tooling/scripts)
+- [Scripts do package.json](/docs/reference/package-scripts)
 - [Banco de dados](/docs/tooling/database)
 - [Depuração local](/docs/guides/local-debugging)

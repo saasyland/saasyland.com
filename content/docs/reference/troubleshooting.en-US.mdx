@@ -42,7 +42,7 @@ metaTitle: "Troubleshooting common errors and fixes"
 
 **`cloudflare-config.test.ts` fails on a binding.** A mode in `cloudflare.config.ts` lacks a binding that `development` declares (`DB`, `CACHE`, `MEDIA` or `BUNDLES`), leaves a resource of `preview` or `production` without its ID or name, or, for production, shares a resource with preview. Create the resources in Cloudflare and put their IDs and names into the mode's Worker.
 
-**Deploy stops at `prepare-deploy-secrets.ts`.** A secret that `cloudflare.config.ts` declares for the mode is missing, empty or a placeholder in `.env.<environment>`. `Set …` names the keys that are missing or empty, and `Replace the placeholders …` the keys that hold a value between brackets, such as `[UPDATE]`, or a word such as `TODO` or `changeme`; neither prints a value. [Package scripts](/docs/tooling/scripts) lists every placeholder it refuses. Put the real values in the file and run the deploy again.
+**Deploy stops at `prepare-deploy-secrets.ts`.** A secret that `cloudflare.config.ts` declares for the mode is missing, empty or a placeholder in `.env.<environment>`. `Set …` names the keys that are missing or empty, and `Replace the placeholders …` the keys that hold a value between brackets, such as `[UPDATE]`, or a word such as `TODO` or `changeme`; neither prints a value. [Package scripts](/docs/reference/package-scripts) lists every placeholder it refuses. Put the real values in the file and run the deploy again.
 
 **Deploy stops at `auth:verify`.** An OAuth client ID in `.env.<environment>` does not have the format of its provider, so the provider would refuse the sign-in. The error names the variable, the file and the provider without printing the value, such as `AUTH_GOOGLE_CLIENT_ID in .env.production is not a Google OAuth client ID.` Copy the client ID from the provider's console (for Google, see the `invalid_client` entry below) and run `bun run auth:verify:<environment>` to check it again.
 
@@ -62,5 +62,4 @@ metaTitle: "Troubleshooting common errors and fixes"
 ## Related pages
 
 - [Local debugging](/docs/guides/local-debugging)
-- [Frequently asked questions](/docs/reference/faq)
 - [Environment and bindings](/docs/reference/environment)

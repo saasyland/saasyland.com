@@ -4,7 +4,7 @@ description: "The MEDIA and BUNDLES buckets: private storage for videos, lesson 
 metaTitle: "Cloudflare R2: media and template buckets"
 ---
 
-Every mode binds an R2 bucket as `MEDIA` in `cloudflare.config.ts`, and [Environment files and variables](/docs/reference/environment) lists the bucket of each mode. The buckets are private: public access and the `r2.dev` URL stay off, and every read goes through the Worker. The licence feature binds a second bucket, `BUNDLES`, for the CLI's template bundles (see [Template bundles](#template-bundles)).
+Every mode binds an R2 bucket as `MEDIA` in `cloudflare.config.ts`, and [Environment and bindings](/docs/reference/environment) lists the bucket of each mode. The buckets are private: public access and the `r2.dev` URL stay off, and every read goes through the Worker. The licence feature binds a second bucket, `BUNDLES`, for the CLI's template bundles (see [Template bundles](#template-bundles)).
 
 ## Object layout
 

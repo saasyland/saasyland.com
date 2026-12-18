@@ -13,23 +13,11 @@ openssl rand -base64 48
 
 Utilisez la valeur générée comme `AUTH_SECRET`, avec un secret différent pour chaque environnement déployé.
 
-`cloudflare.config.ts` déclare chaque secret du Worker avec `bindings.secret()` et chaque variable simple avec `bindings.text()`, dans chaque mode qui la possède :
-
-<RepositoryTable columns={["Variable", "Type", "Modes"]} name="workerVariables" />
-
-- `AUTH_SECRET` est le secret de signature et de chiffrement de Better Auth. Les paires `AUTH_GITHUB_` et `AUTH_GOOGLE_` sont les applications OAuth GitHub et Google, et l’application GitHub authentifie aussi la requête du nombre d’étoiles GitHub.
-- `RESEND_API_KEY` est la clé d’API Resend, et `RESEND_EMAIL_FROM` l’adresse d’expéditeur par défaut.
-- `POLAR_SERVER` vaut `sandbox` pour le développement et la preview, et `production` pour la production. `POLAR_ACCESS_TOKEN` et `POLAR_ORGANIZATION_ID` donnent accès à l’API Polar et à l’organisation des clés de licence et des commandes, `POLAR_WEBHOOK_SECRET` vérifie les webhooks Polar sur `/api/auth/polar/webhooks`, et les trois valeurs `POLAR_PRODUCT_ID_` sont les produits Polar des trois forfaits en vente.
-- `CLOUDFLARE_ACCOUNT_ID` et le jeton facultatif `CLOUDFLARE_ANALYTICS_TOKEN` permettent à l’écran d’analytique de la console d’administration de lire le nombre de pages vues dans Analytics Engine.
-- Les trois clés `GITHUB_APP_` sont la GitHub App par laquelle l’éditeur du blog crée ses commits ; voir [GitHub App](/docs/integrations/github-app).
-
-`development`, `preview` et `production` déclarent tous les secrets ci-dessus sauf `CLOUDFLARE_ANALYTICS_TOKEN` et les trois clés `GITHUB_APP_`. `bun run dev` les lit dans `.env.development`, et `deploy:preview` et `deploy:production` les envoient depuis `.env.preview` et `.env.production`. Le code serveur les lit avec `import { env } from "cloudflare:workers"`. Aucun n’a de préfixe `VITE_`, car Vite expose ces valeurs au navigateur. `.env.example` liste les mêmes clés par blocs, un par module, avec `CLOUDFLARE_DATABASE_ID` et `CLOUDFLARE_ACCESS_TOKEN`, qui ne sont pas des secrets du Worker : seul le pilote HTTP D1 de Drizzle Kit les lit, avec `CLOUDFLARE_ACCOUNT_ID`, dans `.env.preview` ou `.env.production` pour Drizzle Studio et l’introspection, tandis que l’application utilise le binding `DB`. `src/platform/__test__/cloudflare-config.test.ts` échoue quand `.env.example` et les secrets déclarés diffèrent.
+Renseignez chaque clé de votre copie. [Environnement et bindings](/docs/reference/environment#variables) indique à quoi sert chaque clé et quels modes la déclarent ; `src/platform/__test__/cloudflare-config.test.ts` échoue quand `.env.example` et les secrets déclarés diffèrent.
 
 Seul `test` déclare `CLOUDFLARE_ANALYTICS_TOKEN` et les trois clés `GITHUB_APP_`, avec des valeurs factices et une clé réservée aux tests dans `.env.test`. Un Worker déployé fonctionne sans eux : sans le jeton, l’écran d’analytique indique que le nombre de pages vues n’est pas configuré (voir [Analytique](/docs/features/analytics#setting-it-up)), et sans les clés de la GitHub App, l’éditeur du blog affiche son avis de configuration au lieu d’échouer. Ajoutez-les à un Worker déployé avec `vp exec cf workers secrets update` ; les déploiements suivants les conservent.
 
 `.env.development` peut aussi définir `LOCAL_ADMIN_PASSWORD`, le mot de passe que `bun run db:seed:local` donne à l’administrateur local ; ce n’est pas un secret du Worker et il ne quitte jamais votre machine. Voir [Le seed local](/docs/tooling/database#the-local-seed).
-
-`AFFONSO_PROGRAM_ID` n’est pas un secret et ne figure pas dans `.env.example`. C’est l’identifiant public du programme Affonso dont a besoin le suivi des recommandations d’affiliation ; c’est donc une variable simple, définie avec `bindings.text()` uniquement dans le mode qui reçoit de vrais paiements. `production` définit l’identifiant de programme de SaaSy Land, et `test` un identifiant factice pour les tests dans le navigateur. Le suivi ne fonctionne que si le Worker a cet identifiant et que le programme est ouvert : `AFFILIATE_PROGRAM` vaut aujourd’hui <RepositoryFact name="affiliateProgram" />. Voir [Ouvrir le programme](/docs/features/affiliates#opening-the-programme).
 
 ## Valeurs dans le code
 
@@ -46,5 +34,4 @@ Certains réglages relèvent du code et non des variables d’environnement :
 
 ## Guides associés
 
-- [Environnement et bindings](/docs/tooling/environment)
-- [Référence de l’environnement](/docs/reference/environment)
+- [Environnement et bindings](/docs/reference/environment)

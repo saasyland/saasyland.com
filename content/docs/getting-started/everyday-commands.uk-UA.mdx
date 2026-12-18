@@ -5,7 +5,7 @@ metaTitle: "Щоденні команди: dev-сервер, тести й пе�
 metaDescription: "Команди для кожного етапу роботи над SaaSy Land: dev-сервер, один файл тестів, перевірки перед комітом і pull request, база даних і збірки."
 ---
 
-Запускайте кожну команду з кореня репозиторію. Кожна `bun run <script>` викликає скрипт із `package.json`, а [Скрипти в package.json](/docs/tooling/scripts) перелічують їх усі разом із тим, що вони запускають. Ця сторінка групує найпотрібніші з них за моментом, коли вони знадобляться.
+Запускайте кожну команду з кореня репозиторію. Кожна `bun run <script>` викликає скрипт із `package.json`, а [Скрипти в package.json](/docs/reference/package-scripts) перелічують їх усі разом із тим, що вони запускають. Ця сторінка групує найпотрібніші з них за моментом, коли вони знадобляться.
 
 ## Початок роботи
 
@@ -52,7 +52,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-Запускайте їх у цьому порядку; кожна має завершитися з кодом 0. Що запускає кожна з них, пояснюють [Скрипти в package.json](/docs/tooling/scripts). Локально Playwright збирає тестовий Worker і запускає його на порту, який задає `PLAYWRIGHT_BASE_URL`, а кожне робоче дерево бере власний порт: див. [Запуск поряд з іншими worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
+Запускайте їх у цьому порядку; кожна має завершитися з кодом 0. Що запускає кожна з них, пояснюють [Скрипти в package.json](/docs/reference/package-scripts). Локально Playwright збирає тестовий Worker і запускає його на порту, який задає `PLAYWRIGHT_BASE_URL`, а кожне робоче дерево бере власний порт: див. [Запуск поряд з іншими worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 Pull request також додає свій запис журналу змін кожною мовою; [Git і pull request](/docs/conventions/git-workflow#changelog-entries) пояснює формат.
 
@@ -92,6 +92,6 @@ bun run deploy:preview
 
 ## Пов'язані сторінки
 
-- [Скрипти в package.json](/docs/tooling/scripts)
+- [Скрипти в package.json](/docs/reference/package-scripts)
 - [База даних](/docs/tooling/database)
 - [Локальне налагодження](/docs/guides/local-debugging)

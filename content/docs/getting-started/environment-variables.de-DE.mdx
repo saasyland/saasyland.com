@@ -13,23 +13,11 @@ openssl rand -base64 48
 
 Verwende den erzeugten Wert als `AUTH_SECRET`, mit einem eigenen Secret für jede deployte Umgebung.
 
-`cloudflare.config.ts` deklariert jedes Secret des Workers mit `bindings.secret()` und jede einfache Variable mit `bindings.text()`, jeweils in den Modi, die sie haben:
-
-<RepositoryTable columns={["Variable", "Typ", "Modi"]} name="workerVariables" />
-
-- `AUTH_SECRET` ist das Secret von Better Auth für Signierung und Verschlüsselung. Die Paare `AUTH_GITHUB_` und `AUTH_GOOGLE_` sind die OAuth-Apps von GitHub und Google, und die GitHub-App authentifiziert auch die Anfrage für die Anzahl der GitHub-Sterne.
-- `RESEND_API_KEY` ist der Resend-API-Schlüssel und `RESEND_EMAIL_FROM` die Standard-Absenderadresse.
-- `POLAR_SERVER` ist `sandbox` für Entwicklung und Preview und `production` für die Produktion. `POLAR_ACCESS_TOKEN` und `POLAR_ORGANIZATION_ID` geben Zugriff auf die Polar-API und die Organisation für Lizenzschlüssel und Bestellungen, `POLAR_WEBHOOK_SECRET` verifiziert Polar-Webhooks unter `/api/auth/polar/webhooks`, und die drei `POLAR_PRODUCT_ID_`-Werte sind die Polar-Produkte für die drei Pakete im Checkout.
-- `CLOUDFLARE_ACCOUNT_ID` und das optionale `CLOUDFLARE_ANALYTICS_TOKEN` lassen die Analytics-Ansicht des Adminbereichs die Zugriffszahlen aus Analytics Engine lesen.
-- Die drei `GITHUB_APP_`-Schlüssel sind die GitHub-App, über die der Blog-Editor committet; siehe [GitHub-App](/docs/integrations/github-app).
-
-`development`, `preview` und `production` deklarieren jedes der obigen Secrets außer `CLOUDFLARE_ANALYTICS_TOKEN` und den drei `GITHUB_APP_`-Schlüsseln. `bun run dev` liest sie aus `.env.development`, und `deploy:preview` und `deploy:production` laden sie aus `.env.preview` und `.env.production` hoch. Servercode liest sie mit `import { env } from "cloudflare:workers"`. Keiner hat ein `VITE_`-Präfix, weil Vite solche Werte im Browser verfügbar macht. `.env.example` führt dieselben Schlüssel in Blöcken auf, einem pro Modul, zusammen mit `CLOUDFLARE_DATABASE_ID` und `CLOUDFLARE_ACCESS_TOKEN`, die keine Worker-Secrets sind: Nur der D1-HTTP-Treiber von Drizzle Kit liest sie, zusammen mit `CLOUDFLARE_ACCOUNT_ID`, aus `.env.preview` oder `.env.production` für Drizzle Studio und Introspektion, während die Anwendung das `DB`-Binding verwendet. `src/platform/__test__/cloudflare-config.test.ts` schlägt fehl, wenn `.env.example` und die deklarierten Secrets voneinander abweichen.
+Fülle jeden Schlüssel deiner Kopie aus. [Umgebung und Bindings](/docs/reference/environment#variables) erklärt, wofür jeder Schlüssel da ist und welche Modi ihn deklarieren; `src/platform/__test__/cloudflare-config.test.ts` schlägt fehl, wenn `.env.example` und die deklarierten Secrets voneinander abweichen.
 
 Nur `test` deklariert `CLOUDFLARE_ANALYTICS_TOKEN` und die drei `GITHUB_APP_`-Schlüssel, mit Dummy-Werten und einem reinen Testschlüssel in `.env.test`. Ein deployter Worker funktioniert auch ohne sie: Ohne das Token meldet die Analytics-Ansicht, dass die Zugriffszahlen nicht eingerichtet sind (siehe [Analytik](/docs/features/analytics#setting-it-up)), und ohne die Schlüssel der GitHub-App zeigt der Blog-Editor seinen Einrichtungshinweis, statt fehlzuschlagen. Füge sie einem deployten Worker mit `vp exec cf workers secrets update` hinzu; spätere Deployments behalten sie.
 
 `.env.development` darf außerdem `LOCAL_ADMIN_PASSWORD` setzen, das Passwort, das `bun run db:seed:local` dem lokalen Admin gibt; es ist kein Worker-Secret und verlässt nie deinen Rechner. Siehe [Der lokale Seed](/docs/tooling/database#the-local-seed).
-
-`AFFONSO_PROGRAM_ID` ist kein Secret und steht nicht in `.env.example`. Es ist die öffentliche Programm-ID von Affonso für das Tracking von Partnerempfehlungen und deshalb eine einfache Variable, die mit `bindings.text()` nur in dem Modus gesetzt wird, der echte Zahlungen annimmt; `production` setzt die Programm-ID von SaaSy Land und `test` eine Dummy-ID für die Browsertests. Das Tracking läuft nur, wenn der Worker die ID hat und das Programm offen ist: `AFFILIATE_PROGRAM` ist heute <RepositoryFact name="affiliateProgram" />. Siehe [Das Programm öffnen](/docs/features/affiliates#opening-the-programme).
 
 ## Werte im Code
 
@@ -46,5 +34,4 @@ Einige Einstellungen sind Code und keine Umgebungsvariablen:
 
 ## Verwandte Anleitungen
 
-- [Umgebung und Bindings](/docs/tooling/environment)
-- [Referenz der Umgebung](/docs/reference/environment)
+- [Umgebung und Bindings](/docs/reference/environment)

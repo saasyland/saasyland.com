@@ -5,7 +5,7 @@ metaTitle: "Comandi di uso quotidiano: server, test e controlli"
 metaDescription: "I comandi per ogni momento del lavoro su SaaSy Land: server di sviluppo, un singolo file di test, i controlli prima di un commit, database e build."
 ---
 
-Esegui ogni comando dalla radice del repository. Ogni `bun run <script>` richiama uno script di `package.json`, e [Script di package.json](/docs/tooling/scripts) li elenca tutti con ciò che eseguono. Questa pagina raggruppa quelli che ti servono più spesso secondo il momento in cui ti servono.
+Esegui ogni comando dalla radice del repository. Ogni `bun run <script>` richiama uno script di `package.json`, e [Script di package.json](/docs/reference/package-scripts) li elenca tutti con ciò che eseguono. Questa pagina raggruppa quelli che ti servono più spesso secondo il momento in cui ti servono.
 
 ## Iniziare a lavorare
 
@@ -52,7 +52,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-Eseguili in quest’ordine; ognuno deve terminare con il codice 0. [Script di package.json](/docs/tooling/scripts) spiega cosa esegue ciascuno. In locale Playwright compila e avvia il Worker di test sulla porta indicata da `PLAYWRIGHT_BASE_URL`, e ogni worktree prende la propria: vedi [Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
+Eseguili in quest’ordine; ognuno deve terminare con il codice 0. [Script di package.json](/docs/reference/package-scripts) spiega cosa esegue ciascuno. In locale Playwright compila e avvia il Worker di test sulla porta indicata da `PLAYWRIGHT_BASE_URL`, e ogni worktree prende la propria: vedi [Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 La pull request aggiunge anche la propria voce del changelog in ogni lingua; [Git e pull request](/docs/conventions/git-workflow#changelog-entries) ne spiega il formato.
 
@@ -92,6 +92,6 @@ bun run deploy:preview
 
 ## Pagine correlate
 
-- [Script di package.json](/docs/tooling/scripts)
+- [Script di package.json](/docs/reference/package-scripts)
 - [Database](/docs/tooling/database)
 - [Debug in locale](/docs/guides/local-debugging)

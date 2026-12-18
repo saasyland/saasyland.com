@@ -5,7 +5,7 @@ metaTitle: "Commandes du quotidien : serveur, tests et contrôles"
 metaDescription: "Les commandes de chaque moment du travail sur SaaSy Land : serveur de développement, un fichier de test, contrôles avant un commit et base de données."
 ---
 
-Lancez chaque commande depuis la racine du dépôt. Chaque `bun run <script>` appelle un script de `package.json`, et [Scripts de package.json](/docs/tooling/scripts) les liste tous avec ce qu’ils exécutent. Cette page regroupe ceux dont vous avez le plus besoin selon le moment où ils servent.
+Lancez chaque commande depuis la racine du dépôt. Chaque `bun run <script>` appelle un script de `package.json`, et [Scripts de package.json](/docs/reference/package-scripts) les liste tous avec ce qu’ils exécutent. Cette page regroupe ceux dont vous avez le plus besoin selon le moment où ils servent.
 
 ## Commencer à travailler
 
@@ -52,7 +52,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-Lancez-les dans cet ordre ; chacune doit se terminer avec le code 0. [Scripts de package.json](/docs/tooling/scripts) indique ce que lance chacune d’elles. En local, Playwright construit et démarre le Worker de test sur le port que donne `PLAYWRIGHT_BASE_URL`, et chaque worktree prend le sien : voir [Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
+Lancez-les dans cet ordre ; chacune doit se terminer avec le code 0. [Scripts de package.json](/docs/reference/package-scripts) indique ce que lance chacune d’elles. En local, Playwright construit et démarre le Worker de test sur le port que donne `PLAYWRIGHT_BASE_URL`, et chaque worktree prend le sien : voir [Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 La pull request ajoute aussi son entrée au journal des modifications dans chaque langue ; [Git et pull requests](/docs/conventions/git-workflow#changelog-entries) en explique le format.
 
@@ -92,6 +92,6 @@ bun run deploy:preview
 
 ## Pages liées
 
-- [Scripts de package.json](/docs/tooling/scripts)
+- [Scripts de package.json](/docs/reference/package-scripts)
 - [Base de données](/docs/tooling/database)
 - [Débogage local](/docs/guides/local-debugging)

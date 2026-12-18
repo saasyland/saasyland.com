@@ -1,5 +1,5 @@
 {
   "title": "Довідник",
-  "pages": ["routes", "environment", "glossary", "faq", "troubleshooting", "modules", "permissions"],
+  "pages": ["routes", "modules", "permissions", "environment", "package-scripts", "troubleshooting", "glossary"],
   "icon": "Library"
 }

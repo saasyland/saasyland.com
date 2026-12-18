@@ -1,9 +1,21 @@
 ---
-title: "Fichiers et variables d’environnement"
-description: "Fichiers d’environnement, secrets et bindings Cloudflare pour chaque mode de cloudflare.config.ts."
+title: "Environnement et bindings"
+description: "Modes, bindings, secrets et fichiers d’environnement du Worker."
+metaDescription: "Les quatre modes de cloudflare.config.ts, les bindings de chacun, les secrets dont il a besoin et les fichiers d’environnement que lisent les outils."
 ---
 
-## Fichiers d’environnement
+## Modes [#modes]
+
+`cloudflare.config.ts` décrit le Worker dans quatre modes. Son `defineWorker(({ mode }) => …)` renvoie une configuration complète du Worker pour chaque mode, écrite avec les constructeurs `bindings` de `cf/config`, et refuse tout autre mode. Le `--mode` de Vite en sélectionne un pour le serveur de développement et les builds (`vp dev --mode development`, `vp build --mode preview`), le Build Output l’enregistre et `cf deploy --prebuilt` déploie le Worker de ce mode :
+
+| Mode          | Sélectionné par                             | Bindings                                          | Secrets issus de   |
+| ------------- | ------------------------------------------- | ------------------------------------------------- | ------------------ |
+| `development` | `bun run dev`                               | D1, KV et R2 locaux dans `.cloudflare/state`      | `.env.development` |
+| `preview`     | `build:preview`, `deploy:preview`           | D1, KV et R2 de préversion                        | `.env.preview`     |
+| `production`  | `build:production`, `deploy:production`     | D1, KV et R2 de production                        | `.env.production`  |
+| `test`        | `build:test`, `start:test`, `db:reset:test` | D1, KV et R2 locaux dans `.cloudflare/test-state` | `.env.test`        |
+
+## Fichiers d’environnement [#environment-files]
 
 | Fichier            | Versionné | Utilisé par                                                                                                                                         |
 | ------------------ | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -15,7 +27,7 @@ description: "Fichiers d’environnement, secrets et bindings Cloudflare pour ch
 
 Le serveur de développement et `start:test` lisent les secrets que déclare leur mode dans `.env`, `.env.local`, `.env.<mode>` et `.env.<mode>.local`. Les scripts de déploiement ne lisent que `.env.preview` ou `.env.production`.
 
-## Variables
+## Variables [#variables]
 
 `cloudflare.config.ts` déclare les secrets du Worker avec `bindings.secret()` et ses variables simples avec `bindings.text()`, dans chaque mode qui les possède :
 
@@ -42,7 +54,16 @@ D’autres variables sont lues hors du Worker :
 
 `VITE_GITHUB_TEST_STAR_COUNT` est la seule variable `VITE_`, déclarée dans `src/types/vite-env.d.ts` à la racine du dépôt ; l’URL publique et le domaine sont des constantes dans `src/presentation/branding`.
 
-## Bindings
+## Bindings [#bindings]
+
+| Binding     | Type                 | Utilisé pour                                                                                                                                                                                                           |
+| ----------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DB`        | Base de données D1   | Toutes les tables, y compris les sessions et les compteurs de limitation de débit                                                                                                                                      |
+| `CACHE`     | Namespace KV         | Le nombre d’étoiles GitHub, l’instantané des prix Polar et le jeton d’installation de la GitHub App                                                                                                                    |
+| `MEDIA`     | Bucket R2            | Les vidéos, les ressources des leçons et les couvertures des cours, servies sous `/media/` par `serveMedia`, `serveAttachment` et `serveCover` ; le logo de l’entreprise, sous `/media/logos/` par `serveBusinessLogo` |
+| `BUNDLES`   | Bucket R2            | Les bundles de modèles de la CLI, servis par `serveBundle` sous `/bundles/`                                                                                                                                            |
+| `ANALYTICS` | Analytics Engine     | Les pages vues et les paiements commencés, comptés sans cookies ([Analytique](/docs/features/analytics))                                                                                                               |
+| `ASSETS`    | Ressources statiques | Les pages prérendues et les fichiers de `public`                                                                                                                                                                       |
 
 Chaque mode lie D1 sous le nom `DB`, KV sous `CACHE` et R2 sous `MEDIA` et `BUNDLES`, à ces identifiants de base de données, identifiants de namespace et noms de bucket :
 
@@ -50,8 +71,15 @@ Chaque mode lie D1 sous le nom `DB`, KV sous `CACHE` et R2 sous `MEDIA` et `BUND
 
 Chaque mode lie aussi `ASSETS` aux fichiers statiques du build et `ANALYTICS` à un dataset Analytics Engine, qui ignore ses écritures en `development` et en `test`. `src/platform/__test__/cloudflare-config.test.ts`, qui fait partie de chaque exécution des tests, échoue quand un mode lie d’autres noms D1, KV ou R2 que `development`, quand `preview` ou `production` laisse une ressource sans son identifiant ou son nom, afin que `cf deploy --no-provision` n’en crée jamais, quand les deux partagent une ressource entre eux ou avec `development` et `test`, et quand `development` ou `test` atteint une ressource distante. Les buckets R2 sont liés par leur nom et doivent exister avant un déploiement ; les buckets de `development` et de `test` sont locaux et ne demandent aucune configuration.
 
+Le développement n’utilise que des bindings locaux : `bun run dev` ne touche donc jamais les données de préversion ou de production, et [Base de données](/docs/tooling/database#three-databases) explique pourquoi chaque binding est local. Tant que le serveur de développement tourne, le Local Explorer, à `/cdn-cgi/local/explorer` sur <RepositoryFact name="devServerOrigin" />, montre les données locales de D1, KV et R2. Les cours sont les mêmes dans chaque environnement : `bun run db:seed:local` importe le programme en local et `bun run courses:sync:preview` copie les cours publiés de la production en préversion ([Données des cours dans chaque environnement](/docs/tooling/database#course-data-in-each-environment)).
+
+## Tests [#tests]
+
+Vitest charge `.env.test` via `test.env` et résout `cloudflare:workers` vers `src/platform/testing/mocks/cloudflare.ts`, qui fournit en mémoire un D1, un KV et un bucket pour chaque binding R2 ; `src/platform/testing/mocks/cache.ts` simule le cache des Workers. Playwright utilise le mode `test` et son point d’entrée `src/platform/testing/worker.ts`. Aucun des deux n’a besoin de vrais identifiants.
+
 ## Pages associées
 
 - [Variables d’environnement](/docs/getting-started/environment-variables)
 - [Couche plateforme](/docs/architecture/platform-layer)
 - [Déployer une preview](/docs/getting-started/deploy-preview)
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)

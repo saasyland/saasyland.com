@@ -28,7 +28,7 @@ const PAGES = [
   `${ROUTES.AUTHORS}/piotr-borowiecki`,
   ROUTES.DOCS.INDEX,
   `${ROUTES.DOCS.INDEX}/conventions/performance/navigation`,
-  `${ROUTES.DOCS.INDEX}/tooling/scripts`,
+  `${ROUTES.DOCS.INDEX}/reference/package-scripts`,
   `${ROUTES.DOCS.INDEX}/features/authentication`,
   ROUTES.DOCS.PROJECT.CHANGELOG.INDEX,
   ROUTES.COURSES,

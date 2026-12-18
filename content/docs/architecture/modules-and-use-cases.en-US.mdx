@@ -55,7 +55,7 @@ export const createCourseMutation = mutationOptions({
 })
 ```
 
-- **Middleware** comes from `src/integrations/better-auth/auth.middleware.ts`. `authorized()` requires a session, `authorized({ course: ["create"] })` also checks a permission, and `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` limits public operations.
+- **Middleware** comes from `src/integrations/better-auth/auth.middleware.ts`. `authorized()` requires a session, `authorized({ course: ["create"] })` also checks a permission, and `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` limits public operations.
 - **Validation** parses the input with the module's Zod schema before the handler runs.
 - **Ownership** comes from the session. Operations on the caller's own data filter by `context.auth.user.id` and never trust a user ID from the input.
 - **Errors** are thrown as `new AppError(ERROR_CODES.X)`. `rethrowAsConflict` turns a unique-constraint error, such as a course slug that is already taken, into `CONFLICT`. `authorized` and `withRateLimit` turn a Better Auth API error into `AUTH_API_ERROR` with the error's message key, and `withRequest` turns a Zod error into `VALIDATION`; any other error is logged and reaches the client as `INTERNAL_ERROR`.

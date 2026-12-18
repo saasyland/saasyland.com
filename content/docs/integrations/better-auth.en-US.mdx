@@ -39,7 +39,7 @@ The guards load the session through the query cache and, when the signed-in user
 Page guards only protect navigation, so every protected server function checks the caller again with middleware from `auth.middleware.ts`:
 
 - `authorized(permission?)` requires a session, optionally checks a permission, and adds the session to the context as `context.auth`. Operations on the caller's own data use `context.auth.user.id`, never a user ID from the input.
-- `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` (<RepositoryFact name="sensitiveRateLimit" /> requests per <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) or `RATE_LIMITS.TOKEN` (<RepositoryFact name="tokenRateLimit" /> per <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) limits a public operation per client IP from `cf-connecting-ip`.
+- `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` (<RepositoryFact name="sensitiveRateLimit" /> requests per <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) or `RATE_LIMITS.TOKEN` (<RepositoryFact name="tokenRateLimit" /> per <RepositoryFact name="rateLimitWindowSeconds" unit="second" />) limits a public operation per client IP from `cf-connecting-ip`.
 - `withAuthErrors`, which both run first, turns a Better Auth API error into `AUTH_API_ERROR` with its error key and runs `withRequest` (`src/lib/with-request.ts`), which turns Zod errors into `VALIDATION` and logs unexpected errors before returning `INTERNAL_ERROR`. Behind `withRequest` alone, a Better Auth API error is logged and answered with `INTERNAL_ERROR`.
 
 ## Roles and permissions

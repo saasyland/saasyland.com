@@ -9,7 +9,7 @@ Os parâmetros de busca guardam o estado que precisa sobreviver a um recarregame
 
 ## Declare os parâmetros
 
-`validateSearch` recebe um objeto do zod, então os parâmetros de busca da rota são tipados e validados em um só lugar. Os campos vêm de `src/lib/search-params.ts`: `searchText()` e `searchFlag()` são `undefined` quando o valor está ausente, vazio ou malformado, então valores ausentes nunca aparecem na URL; `searchChoice(choices, fallback)` volta a uma das opções. `searchParam(schema)` aplica a mesma regra a qualquer schema do zod; as rotas da newsletter leem `token` com o schema de token do próprio módulo. Um valor malformado nunca leva a uma página de erro. De `src/integrations/better-auth/auth.zod.ts`:
+`validateSearch` recebe um objeto do zod, então os parâmetros de busca da rota são tipados e validados em um só lugar. Os campos vêm de `src/lib/search-params.ts`: `searchText()` e `searchFlag()` são `undefined` quando o valor está ausente, vazio ou malformado, então valores ausentes nunca aparecem na URL; `searchChoice({ choices, fallback })` volta a uma das opções. `searchParam(schema)` aplica a mesma regra a qualquer schema do zod; as rotas da newsletter leem `token` com o schema de token do próprio módulo. Um valor malformado nunca leva a uma página de erro. De `src/integrations/better-auth/auth.zod.ts`:
 
 ```tsx
 export const settingsSearchSchema = zod.object({

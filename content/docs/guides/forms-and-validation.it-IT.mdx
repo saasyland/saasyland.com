@@ -114,11 +114,11 @@ export const NewsletterForm = (): JSX.Element => {
 
 ## Invio
 
-- L'`onSubmit` del modulo chiama `submitForm(event, form)` da `src/integrations/tanstack-form/form.submit.ts`. Impedisce l’invio del browser e chiama `form.handleSubmit()`; quando il modulo non è valido, segna ogni campo come lasciato, così compaiono tutti gli errori, e sposta il focus sul primo controllo con `aria-invalid="true"`.
+- L'`onSubmit` del modulo chiama `submitForm({ event, form })` da `src/integrations/tanstack-form/form.submit.ts`. Impedisce l’invio del browser e chiama `form.handleSubmit()`; quando il modulo non è valido, segna ogni campo come lasciato, così compaiono tutti gli errori, e sposta il focus sul primo controllo con `aria-invalid="true"`.
 - Invia tramite le opzioni di mutation del caso d’uso espanse in `useMutation`. `SignInForm` è l’eccezione: chiama `signIn.email` del client Better Auth in un proprio `useMutation`, e il plugin a due fattori del client gestisce `twoFactorRedirect`.
 - `<Button isPending={mutation.isPending} type="submit">` disattiva il pulsante e annuncia lo stato di attesa mentre la richiesta è in corso.
 - Il pulsante di invio resta attivo mentre il modulo è incompleto; solo `isPending` lo disattiva. Premerlo con degli errori mostra tutti gli errori e sposta il focus sul primo campo non valido.
-- Un errore del server che riguarda un solo campo, come `passwordCompromised` per una password trovata in una violazione di dati nota, va sotto quel campo con `showFieldError(formApi, { controlId, field, message })` da `form.submit.ts` invece che in un toast; scompare quando il campo cambia.
+- Un errore del server che riguarda un solo campo, come `passwordCompromised` per una password trovata in una violazione di dati nota, va sotto quel campo con `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` da `form.submit.ts` invece che in un toast; scompare quando il campo cambia.
 - Reimposta il modulo o naviga nell'`onSuccess` della mutation e invalida le query del modulo che la mutation modifica.
 
 Altri esempi: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` e `two-factor-form.tsx` in `src/presentation/components/custom/auth/`.

@@ -190,7 +190,7 @@ export const CONTENT_SECURITY_POLICY = {
 } as const
 ```
 
-Toda resposta HTML recebe `documentPolicy(nonce, frameSources)`, montada a partir desses valores e da origem do checkout da Polar para o servidor da Polar que o deploy usa:
+Toda resposta HTML recebe `documentPolicy({ frameSources, nonce })`, montada a partir desses valores e da origem do checkout da Polar para o servidor da Polar que o deploy usa:
 
 ```ts title="src/lib/content-security-policy.ts"
 export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
@@ -470,7 +470,7 @@ Uma política é configuração que pode regredir em qualquer commit, então tes
   ],
 ```
 
-**Uma spec dedicada verifica o nonce.** `e2e/specs/content-security-policy.spec.ts` requisita três páginas pré-renderizadas e duas renderizadas, duas vezes cada. Ela verifica se o cabeçalho é igual a `documentPolicy(nonce, [polarCheckoutOrigin(POLAR_SERVER)])`, se a segunda resposta tem um nonce diferente, se todo script e todo preload de módulo levam o nonce do cabeçalho, exceto o JSON-LD, se a tag `csp-nonce` corresponde, se não há política meta e se a resposta é `private, no-cache` sem um `ETag`. Em seguida, ela entra no painel administrativo e faz um cliente pagar no checkout da Polar sobreposto à área do cliente, um dublê de teste cujo frame o `frame-src` da política precisa permitir.
+**Uma spec dedicada verifica o nonce.** `e2e/specs/content-security-policy.spec.ts` requisita três páginas pré-renderizadas e duas renderizadas, duas vezes cada. Ela verifica se o cabeçalho é igual a `documentPolicy({ frameSources: [polarCheckoutOrigin(POLAR_SERVER)], nonce })`, se a segunda resposta tem um nonce diferente, se todo script e todo preload de módulo levam o nonce do cabeçalho, exceto o JSON-LD, se a tag `csp-nonce` corresponde, se não há política meta e se a resposta é `private, no-cache` sem um `ETag`. Em seguida, ela entra no painel administrativo e faz um cliente pagar no checkout da Polar sobreposto à área do cliente, um dublê de teste cujo frame o `frame-src` da política precisa permitir.
 
 **Uma spec faz o papel da borda.** `e2e/specs/edge-scripts.spec.ts` reescreve uma página servida do jeito que a Cloudflare faria, adicionando um script com o nonce do cabeçalho e um sem:
 

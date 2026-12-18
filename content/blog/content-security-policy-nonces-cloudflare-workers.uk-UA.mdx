@@ -188,7 +188,7 @@ export const CONTENT_SECURITY_POLICY = {
 } as const
 ```
 
-Кожна HTML-відповідь отримує `documentPolicy(nonce, frameSources)`, побудовану з цих значень і origin сторінки оплати Polar для сервера Polar, який використовує розгортання:
+Кожна HTML-відповідь отримує `documentPolicy({ frameSources, nonce })`, побудовану з цих значень і origin сторінки оплати Polar для сервера Polar, який використовує розгортання:
 
 ```ts title="src/lib/content-security-policy.ts"
 export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
@@ -468,7 +468,7 @@ saasyland.com пропустив кроки 2 і 3, і описаний вище
   ],
 ```
 
-**Окрема специфікація перевіряє nonce.** `e2e/specs/content-security-policy.spec.ts` двічі запитує кожну з трьох попередньо відрендерених сторінок і двох відрендерених на запит. Вона перевіряє, що заголовок дорівнює `documentPolicy(nonce, [polarCheckoutOrigin(POLAR_SERVER)])`, що друга відповідь має інший nonce, що кожен скрипт і кожна підказка попереднього завантаження модуля, крім JSON-LD, мають nonce із заголовка, що тег `csp-nonce` збігається, що політики в meta немає і що відповідь має `private, no-cache` без `ETag`. Потім вона входить в адмінпанель, а клієнт платить у вікні оплати Polar поверх кабінету клієнта — тестовому дублері, фрейм якого має дозволяти `frame-src` політики.
+**Окрема специфікація перевіряє nonce.** `e2e/specs/content-security-policy.spec.ts` двічі запитує кожну з трьох попередньо відрендерених сторінок і двох відрендерених на запит. Вона перевіряє, що заголовок дорівнює `documentPolicy({ frameSources: [polarCheckoutOrigin(POLAR_SERVER)], nonce })`, що друга відповідь має інший nonce, що кожен скрипт і кожна підказка попереднього завантаження модуля, крім JSON-LD, мають nonce із заголовка, що тег `csp-nonce` збігається, що політики в meta немає і що відповідь має `private, no-cache` без `ETag`. Потім вона входить в адмінпанель, а клієнт платить у вікні оплати Polar поверх кабінету клієнта — тестовому дублері, фрейм якого має дозволяти `frame-src` політики.
 
 **Ще одна специфікація грає роль периферії мережі.** `e2e/specs/edge-scripts.spec.ts` переписує віддану сторінку так, як це зробив би Cloudflare, додаючи один скрипт із nonce із заголовка й один без нього:
 

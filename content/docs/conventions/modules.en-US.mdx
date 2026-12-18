@@ -57,7 +57,7 @@ export const course = sqliteTable(
 - `createdAt` and `updatedAt` come from `timestamps()` in `src/integrations/drizzle-orm/drizzle.columns.ts`: milliseconds, filled by SQLite on insert, with `updatedAt` refreshed on every update. Never write them by hand. `lesson_progress` needs only the second, so it takes `updatedAt: timestamps().updatedAt`. Two tables have no timestamps: `rate_limit` holds short-lived counters that carry their own `expiresAt` and change on every request, and `revoked_license_order` records each refunded Polar order once, by its ID.
 - Primary keys are text. A use case that inserts a row fills the key with a UUID v7 (`v7()` from `uuid`); a [table that mirrors a provider](#tables-that-mirror-a-provider) takes the provider's ID instead.
 - Enum columns take a tuple built from the module's constant object, never a list of literals. The tuple sits beside the object in `<table>.constants.ts`, because the Zod schemas and the browser read it too, and that file imports nothing from Drizzle.
-- Text a visitor reads in several languages is a `LocalizedText` JSON column, validated by `localizedTextSchema` and read with `localize(text, locale)` from `src/modules/_core/utils/localized-text.ts`.
+- Text a visitor reads in several languages is a `LocalizedText` JSON column, validated by `localizedTextSchema` and read with `localize({ locale, text })` from `src/modules/_core/utils/localized-text.ts`.
 - A new table is re-exported from `src/integrations/drizzle-orm/drizzle.schemas.ts`, and its migration is generated with `bun run db:generate`. See [Change the database schema](/docs/guides/database-migrations).
 
 ## Tables that mirror a provider

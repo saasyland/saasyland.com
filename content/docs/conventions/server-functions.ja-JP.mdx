@@ -51,15 +51,15 @@ export const updateCourseMutation = mutationOptions({
 
 `authorized` と `withRateLimit` は `src/integrations/better-auth/auth.middleware.ts` で、`withRequest` は `src/lib/with-request.ts` で提供されています。そのため、GitHub のスター数のように認証機能の外にあるコードも `withRequest` を実行できます。`RATE_LIMITS` は `src/modules/rate-limit/rate-limit.constants.ts` にあります。
 
-| ミドルウェア                                 | 用途                                                             | `context` に追加されるもの |
-| -------------------------------------------- | ---------------------------------------------------------------- | -------------------------- |
-| `withRequest`                                | `getCatalogue` や `getCourse` などの公開の読み取り               | `requestHeaders`           |
-| `authorized()`                               | サインイン済みのユーザーが必要なもの                             | `requestHeaders` と `auth` |
-| `authorized({ course: ["update"] })`         | 権限が必要なもの                                                 | `requestHeaders` と `auth` |
-| `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` | サインアップなど、メールを送信したり認証情報を変更したりする操作 | `requestHeaders`           |
-| `withRateLimit(kind, RATE_LIMITS.TOKEN)`     | リンクに含まれるトークンを使う公開の操作                         | `requestHeaders`           |
+| ミドルウェア                                        | 用途                                                             | `context` に追加されるもの |
+| --------------------------------------------------- | ---------------------------------------------------------------- | -------------------------- |
+| `withRequest`                                       | `getCatalogue` や `getCourse` などの公開の読み取り               | `requestHeaders`           |
+| `authorized()`                                      | サインイン済みのユーザーが必要なもの                             | `requestHeaders` と `auth` |
+| `authorized({ course: ["update"] })`                | 権限が必要なもの                                                 | `requestHeaders` と `auth` |
+| `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` | サインアップなど、メールを送信したり認証情報を変更したりする操作 | `requestHeaders`           |
+| `withRateLimit({ ...RATE_LIMITS.TOKEN, kind })`     | リンクに含まれるトークンを使う公開の操作                         | `requestHeaders`           |
 
-サインイン済みユーザーの機密性の高い操作では、両方を組み合わせます。`change-password.ts` は `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]` を使います。`kind` は操作をケバブケースで表した名前で、そのカウンターのキーになります。
+サインイン済みユーザーの機密性の高い操作では、両方を組み合わせます。`change-password.ts` は `[withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()]` を使います。`kind` は操作をケバブケースで表した名前で、そのカウンターのキーになります。
 
 `authorized` と `withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。`src/__test__/server-function-middleware.test.ts` は、`.handler(` の前に 3 つのどれも実行しない `src` 内の `createServerFn` チェーンがあると失敗します。
 
@@ -121,7 +121,7 @@ export const ROLES = {
 
 - 呼び出し側が使うものを返します。ミューテーションは操作した ID を返し（`returning({ id: course.id })`）、ページ分割された読み取りは `{ rows, total }` を返します。存在しない可能性のあるレコードは `{ license }` のようにオブジェクトで包み、クエリのデータが決して `undefined` にならないようにします。
 - 複数のステートメントは `db.batch([...])` で 1 回のラウンドトリップにまとめて送ります。D1 はバッチを 1 つのトランザクションとして実行します。これにより、`moveCourse` はすべての位置を一度に番号付けし直し、`getCourses` はページとその合計件数を一緒に読み取ります。
-- データの形がローカライズされる場合は、表示言語をサーバーで解決します。`getCourse` は、すでに `localize(text, locale)` を通したタイトルを返します。
+- データの形がローカライズされる場合は、表示言語をサーバーで解決します。`getCourse` は、すでに `localize({ locale, text })` を通したタイトルを返します。
 
 ## サーバー専用のコード
 

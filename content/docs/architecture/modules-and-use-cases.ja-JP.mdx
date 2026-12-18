@@ -55,7 +55,7 @@ export const createCourseMutation = mutationOptions({
 })
 ```
 
-- **ミドルウェア**は `src/integrations/better-auth/auth.middleware.ts` で提供されています。`authorized()` はセッションを必須とし、`authorized({ course: ["create"] })` はさらに権限もチェックします。`withRateLimit(kind, RATE_LIMITS.SENSITIVE)` は公開された操作の実行回数を制限します。
+- **ミドルウェア**は `src/integrations/better-auth/auth.middleware.ts` で提供されています。`authorized()` はセッションを必須とし、`authorized({ course: ["create"] })` はさらに権限もチェックします。`withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` は公開された操作の実行回数を制限します。
 - **バリデーション**では、ハンドラーの実行前に、モジュールの Zod スキーマで入力をパースします。
 - **所有権**はセッションから判断します。呼び出し元自身のデータに対する操作は `context.auth.user.id` で絞り込み、入力に含まれるユーザー ID を信用することはありません。
 - **エラー**は `new AppError(ERROR_CODES.X)` としてスローします。`rethrowAsConflict` は、すでに使われているコースのスラッグのような一意制約違反を `CONFLICT` に変換します。`authorized` と `withRateLimit` は Better Auth の API エラーをそのエラーのメッセージキー付きの `AUTH_API_ERROR` に、`withRequest` は Zod のエラーを `VALIDATION` に変換します。それ以外のエラーはログに記録され、クライアントには `INTERNAL_ERROR` として届きます。

@@ -52,15 +52,15 @@ Le même fichier exporte les options qu’utilisent les appelants : `<name>Muta
 
 `authorized` et `withRateLimit` proviennent de `src/integrations/better-auth/auth.middleware.ts`, et `withRequest` de `src/lib/with-request.ts`, afin que le code extérieur à la fonctionnalité d’authentification, comme le nombre d’étoiles GitHub, l’exécute aussi. `RATE_LIMITS` provient de `src/modules/rate-limit/rate-limit.constants.ts`.
 
-| Middleware                                   | À utiliser pour                                                                          | Ajoute à `context`         |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------- |
-| `withRequest`                                | Les lectures publiques, comme `getCatalogue` et `getCourse`                              | `requestHeaders`           |
-| `authorized()`                               | Tout ce qui nécessite un utilisateur connecté                                            | `requestHeaders` et `auth` |
-| `authorized({ course: ["update"] })`         | Tout ce qui nécessite une permission                                                     | `requestHeaders` et `auth` |
-| `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` | Les opérations qui envoient un e-mail ou modifient des identifiants, comme l’inscription | `requestHeaders`           |
-| `withRateLimit(kind, RATE_LIMITS.TOKEN)`     | Les opérations publiques qui utilisent un jeton issu d’un lien                           | `requestHeaders`           |
+| Middleware                                          | À utiliser pour                                                                          | Ajoute à `context`         |
+| --------------------------------------------------- | ---------------------------------------------------------------------------------------- | -------------------------- |
+| `withRequest`                                       | Les lectures publiques, comme `getCatalogue` et `getCourse`                              | `requestHeaders`           |
+| `authorized()`                                      | Tout ce qui nécessite un utilisateur connecté                                            | `requestHeaders` et `auth` |
+| `authorized({ course: ["update"] })`                | Tout ce qui nécessite une permission                                                     | `requestHeaders` et `auth` |
+| `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` | Les opérations qui envoient un e-mail ou modifient des identifiants, comme l’inscription | `requestHeaders`           |
+| `withRateLimit({ ...RATE_LIMITS.TOKEN, kind })`     | Les opérations publiques qui utilisent un jeton issu d’un lien                           | `requestHeaders`           |
 
-Une opération sensible d’un utilisateur connecté combine les deux : `change-password.ts` utilise `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. Le `kind` nomme l’opération en kebab-case et sert de clé à son compteur.
+Une opération sensible d’un utilisateur connecté combine les deux : `change-password.ts` utilise `[withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()]`. Le `kind` nomme l’opération en kebab-case et sert de clé à son compteur.
 
 `authorized` et `withRateLimit` exécutent d’abord `withRequest` : chaque fonction serveur bénéficie donc de la même gestion des erreurs. `src/__test__/server-function-middleware.test.ts` échoue sur une chaîne `createServerFn` de `src` qui n’exécute aucun des trois avant `.handler(`.
 
@@ -122,7 +122,7 @@ Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans
 
 - Renvoyez ce que l’appelant utilise. Une mutation renvoie l’identifiant qu’elle a touché (`returning({ id: course.id })`), une lecture paginée renvoie `{ rows, total }`, et un enregistrement facultatif est enveloppé dans un objet, comme `{ license }`, pour que les données de la query ne soient jamais `undefined`.
 - Envoyez plusieurs instructions en un seul aller-retour avec `db.batch([...])`. D1 exécute un batch comme une seule transaction : c’est ainsi que `moveCourse` renumérote toutes les positions d’un coup et que `getCourses` lit une page et son total ensemble.
-- Résolvez la langue d’affichage sur le serveur lorsque la forme est localisée : `getCourse` renvoie des titres déjà passés par `localize(text, locale)`.
+- Résolvez la langue d’affichage sur le serveur lorsque la forme est localisée : `getCourse` renvoie des titres déjà passés par `localize({ locale, text })`.
 
 ## Code réservé au serveur
 

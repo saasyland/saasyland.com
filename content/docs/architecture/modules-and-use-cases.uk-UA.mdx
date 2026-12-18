@@ -55,7 +55,7 @@ export const createCourseMutation = mutationOptions({
 })
 ```
 
-- **Middleware** надходять із `src/integrations/better-auth/auth.middleware.ts`. `authorized()` вимагає сесію, `authorized({ course: ["create"] })` додатково перевіряє дозвіл, а `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` обмежує публічні операції.
+- **Middleware** надходять із `src/integrations/better-auth/auth.middleware.ts`. `authorized()` вимагає сесію, `authorized({ course: ["create"] })` додатково перевіряє дозвіл, а `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` обмежує публічні операції.
 - **Валідація** розбирає вхідні дані Zod-схемою модуля ще до запуску обробника.
 - **Належність даних** визначається сесією. Операції з власними даними того, хто викликає, фільтрують за `context.auth.user.id` і ніколи не довіряють ідентифікатору користувача з вхідних даних.
 - **Помилки** викидаються як `new AppError(ERROR_CODES.X)`. `rethrowAsConflict` перетворює порушення обмеження унікальності, як-от уже зайнятий slug курсу, на `CONFLICT`. `authorized` і `withRateLimit` перетворюють помилку API Better Auth на `AUTH_API_ERROR` з ключем повідомлення помилки, а `withRequest` перетворює помилку Zod на `VALIDATION`; будь-яка інша помилка логується й доходить до клієнта як `INTERNAL_ERROR`.

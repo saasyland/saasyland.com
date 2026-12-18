@@ -52,15 +52,15 @@ Dieselbe Datei exportiert die Optionen, die Aufrufer verwenden: `<name>Mutation`
 
 `authorized` und `withRateLimit` stammen aus `src/integrations/better-auth/auth.middleware.ts`, `withRequest` aus `src/lib/with-request.ts`, damit auch Code außerhalb des Auth-Features es ausführt, etwa die Sternzahl von GitHub. `RATE_LIMITS` stammt aus `src/modules/rate-limit/rate-limit.constants.ts`.
 
-| Middleware                                   | Verwenden für                                                                    | Ergänzt in `context`        |
-| -------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------- |
-| `withRequest`                                | Öffentliche Lesezugriffe wie `getCatalogue` und `getCourse`                      | `requestHeaders`            |
-| `authorized()`                               | Alles, was einen angemeldeten Nutzer braucht                                     | `requestHeaders` und `auth` |
-| `authorized({ course: ["update"] })`         | Alles, was eine Berechtigung braucht                                             | `requestHeaders` und `auth` |
-| `withRateLimit(kind, RATE_LIMITS.SENSITIVE)` | Operationen, die E-Mails senden oder Zugangsdaten ändern, etwa die Registrierung | `requestHeaders`            |
-| `withRateLimit(kind, RATE_LIMITS.TOKEN)`     | Öffentliche Operationen, die ein Token aus einem Link einlösen                   | `requestHeaders`            |
+| Middleware                                          | Verwenden für                                                                    | Ergänzt in `context`        |
+| --------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------- |
+| `withRequest`                                       | Öffentliche Lesezugriffe wie `getCatalogue` und `getCourse`                      | `requestHeaders`            |
+| `authorized()`                                      | Alles, was einen angemeldeten Nutzer braucht                                     | `requestHeaders` und `auth` |
+| `authorized({ course: ["update"] })`                | Alles, was eine Berechtigung braucht                                             | `requestHeaders` und `auth` |
+| `withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind })` | Operationen, die E-Mails senden oder Zugangsdaten ändern, etwa die Registrierung | `requestHeaders`            |
+| `withRateLimit({ ...RATE_LIMITS.TOKEN, kind })`     | Öffentliche Operationen, die ein Token aus einem Link einlösen                   | `requestHeaders`            |
 
-Eine sensible Operation eines angemeldeten Nutzers kombiniert beides: `change-password.ts` verwendet `[withRateLimit("change-password", RATE_LIMITS.SENSITIVE), authorized()]`. `kind` benennt die Operation in kebab-case und dient als Schlüssel ihres Zählers.
+Eine sensible Operation eines angemeldeten Nutzers kombiniert beides: `change-password.ts` verwendet `[withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()]`. `kind` benennt die Operation in kebab-case und dient als Schlüssel ihres Zählers.
 
 `authorized` und `withRateLimit` führen zuerst `withRequest` aus, sodass jede Serverfunktion dieselbe Fehlerbehandlung erhält. `src/__test__/server-function-middleware.test.ts` schlägt bei einer `createServerFn`-Kette in `src` fehl, die vor `.handler(` keine der drei ausführt.
 
@@ -122,7 +122,7 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 
 - Gib zurück, was der Aufrufer verwendet. Eine Mutation gibt die ID zurück, die sie berührt hat (`returning({ id: course.id })`), ein paginierter Lesezugriff gibt `{ rows, total }` zurück, und ein optionaler Datensatz wird in ein Objekt gepackt, etwa `{ license }`, damit die Query-Daten nie `undefined` sind.
 - Sende mehrere Anweisungen mit `db.batch([...])` in einem Roundtrip. D1 führt einen Batch als eine Transaktion aus; so nummeriert `moveCourse` alle Positionen auf einmal neu, und `getCourses` liest eine Seite zusammen mit ihrer Gesamtzahl.
-- Löse die Anzeigesprache auf dem Server auf, wenn die Daten lokalisiert sind: `getCourse` gibt Titel zurück, die bereits durch `localize(text, locale)` gelaufen sind.
+- Löse die Anzeigesprache auf dem Server auf, wenn die Daten lokalisiert sind: `getCourse` gibt Titel zurück, die bereits durch `localize({ locale, text })` gelaufen sind.
 
 ## Reiner Servercode
 

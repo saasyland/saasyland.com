@@ -193,7 +193,7 @@ export const CONTENT_SECURITY_POLICY = {
 } as const
 ```
 
-Chaque réponse HTML reçoit `documentPolicy(nonce, frameSources)`, construite à partir de ces valeurs et de l’origine de la page de paiement de Polar pour le serveur Polar qu’utilise le déploiement :
+Chaque réponse HTML reçoit `documentPolicy({ frameSources, nonce })`, construite à partir de ces valeurs et de l’origine de la page de paiement de Polar pour le serveur Polar qu’utilise le déploiement :
 
 ```ts title="src/lib/content-security-policy.ts"
 export const documentPolicy = ({ frameSources, nonce }: { readonly frameSources: readonly string[]; readonly nonce: string }): string =>
@@ -473,7 +473,7 @@ Une politique est une configuration qui peut régresser à chaque commit : test
   ],
 ```
 
-**Une spec dédiée vérifie le nonce.** `e2e/specs/content-security-policy.spec.ts` demande deux fois chacune trois pages prérendues et deux pages rendues. Elle vérifie que l’en-tête est égal à `documentPolicy(nonce, [polarCheckoutOrigin(POLAR_SERVER)])`, que la seconde réponse a un nonce différent, que chaque script et chaque préchargement de module porte le nonce de l’en-tête, JSON-LD excepté, que la balise `csp-nonce` correspond, qu’il n’y a pas de politique meta, et que la réponse est `private, no-cache` sans `ETag`. Elle se connecte ensuite à la console d’administration, et fait payer un client dans la page de paiement de Polar affichée par-dessus l’espace client, un double de test dont la directive `frame-src` de la politique doit autoriser le cadre.
+**Une spec dédiée vérifie le nonce.** `e2e/specs/content-security-policy.spec.ts` demande deux fois chacune trois pages prérendues et deux pages rendues. Elle vérifie que l’en-tête est égal à `documentPolicy({ frameSources: [polarCheckoutOrigin(POLAR_SERVER)], nonce })`, que la seconde réponse a un nonce différent, que chaque script et chaque préchargement de module porte le nonce de l’en-tête, JSON-LD excepté, que la balise `csp-nonce` correspond, qu’il n’y a pas de politique meta, et que la réponse est `private, no-cache` sans `ETag`. Elle se connecte ensuite à la console d’administration, et fait payer un client dans la page de paiement de Polar affichée par-dessus l’espace client, un double de test dont la directive `frame-src` de la politique doit autoriser le cadre.
 
 **Une spec joue le rôle de la périphérie.** `e2e/specs/edge-scripts.spec.ts` réécrit une page servie comme le ferait Cloudflare, en ajoutant un script avec le nonce de l’en-tête et un autre sans :
 

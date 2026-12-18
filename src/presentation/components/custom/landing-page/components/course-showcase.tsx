@@ -274,7 +274,7 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
         </p>
         <h4 className={COURSE_TITLE}>
           <Link
-            className={cn(LINK_CLASSNAME, "line-clamp-(--title-lines) w-fit text-foreground hover:text-ring")}
+            className={cn(LINK_CLASSNAME, "line-clamp-(--title-lines) text-foreground hover:text-ring")}
             params={{ course: course.slug }}
             to="/courses/$course"
           >

@@ -4,11 +4,13 @@ description: "Бакети MEDIA і BUNDLES: приватне сховище в�
 metaTitle: "Cloudflare R2: бакети медіа та шаблонів"
 ---
 
-Кожен режим прив'язує бакет R2 як `MEDIA` у `cloudflare.config.ts`: `saasyland` у production, `saasyland-preview` для preview, локальний бакет `saasyland-local` для `bun run dev` і локальний бакет `saasyland-test` для тестової збірки. Бакети приватні: публічний доступ і URL-адреса `r2.dev` залишаються вимкненими, а кожне читання проходить через Worker. Можливість ліцензій прив'язує другий бакет, `BUNDLES`, для бандлів шаблонів CLI (див. [Бандли шаблонів](#template-bundles)).
+Кожен режим прив'язує бакет R2 як `MEDIA` у `cloudflare.config.ts`, а [Файли та змінні середовища](/docs/reference/environment) показує бакет кожного режиму. Бакети приватні: публічний доступ і URL-адреса `r2.dev` залишаються вимкненими, а кожне читання проходить через Worker. Можливість ліцензій прив'язує другий бакет, `BUNDLES`, для бандлів шаблонів CLI (див. [Бандли шаблонів](#template-bundles)).
 
 ## Структура об'єктів
 
 Файли кожного відео лежать у `videos/<videoId>/`, де `videoId` — ідентифікатор рядка `video`. `videoObjectKey` і `videoDirectory` у `src/modules/video/video.files.ts` будують ключі, а `mediaContentType` перелічує єдині назви файлів, які можна завантажувати чи віддавати, разом із їхніми медіатипами. Усе інше відхиляється.
+
+Запис уроку чекає під `uploads/<uploadId>/source.<extension>`, ключем, який будує `videoUploadObjectKey` у `src/modules/video-upload/video-upload.files.ts`, доки кодувальник не перетворить його на відео й не видалить.
 
 Кожен завантажений матеріал уроку лежить у `attachments/<attachmentId>/<fileName>`, де `attachmentId` — ідентифікатор рядка `lesson_attachment`, а `fileName` — назва завантаженого файлу, у якій залишено лише літери, цифри, крапки, дефіси й підкреслення. `attachmentObjectKey` і `attachmentContentType` у `src/modules/lesson-attachment/lesson-attachment.files.ts` будують ключ і дають медіатип розширень <RepositoryFact name="attachmentFileTypes" />, які можна завантажувати чи віддавати.
 
@@ -26,18 +28,18 @@ metaTitle: "Cloudflare R2: бакети медіа та шаблонів"
 - `signature` — це HMAC-SHA-256 від `<videoId>.<expiry>` із ключем, виведеним з `AUTH_SECRET` за допомогою HKDF, тож додатковий секрет не потрібен, а цей ключ більше ні для чого не використовується.
 - Плейлисти посилаються на варіанти якості, сегменти й субтитри відносними шляхами, тож один підписаний префікс охоплює весь потік.
 
-`src/server.ts` передає кожен запит `/media/` до одного із записів курсів у `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) ще до middleware локалі й TanStack Start і додає звичайні заголовки безпеки. Вони завантажують `serveCover` для `/media/covers/`, `serveAttachment` для `/media/downloads/` і `serveMedia` (`src/modules/video/video.delivery.ts`) для будь-якого іншого шляху, кожен через динамічний `import()`. `serveMedia`:
+`src/server.ts` передає кожен запит `/media/` до його запису в `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) ще до middleware локалі й TanStack Start і додає звичайні заголовки безпеки. Кожен запис завантажує свій обробник через динамічний `import()`: `serveBusinessLogo` для `/media/logos/`, `serveCover` для `/media/covers/`, `serveAttachment` для `/media/downloads/` і `serveMedia` (`src/modules/video/video.delivery.ts`) для будь-якого іншого шляху. `serveMedia`:
 
 - приймає лише `GET` і `HEAD` (інакше `405`);
 - повертає `404` для шляху, який не є дозволеним медіафайлом, і `403` для простроченого або неправильного підпису;
 - відповідає на запити `Range` статусом `206` із `Content-Range`, а на діапазон поза межами файлу — `416`;
-- коли може, віддає цілі файли з кешу Workers. Там вони зберігаються під `/media/_/<videoId>/<file>`, без підпису, тож усі глядачі спільно використовують одну кешовану копію на кожному периферійному вузлі. Відповіді браузеру мають `private, max-age=86400, immutable`.
+- коли може, віддає цілі файли з кешу Workers. Там вони зберігаються під `/media/_/<videoId>/<file>`, без підпису, тож усі глядачі спільно використовують одну кешовану копію на кожному периферійному вузлі. Відповіді браузеру мають `CLIENT_CACHE_CONTROL`, тож зберігати їх може лише браузер глядача.
 
 Підписані шляхи працюють як посилання на пред'явника, доки не спливе їхній термін дії: будь-хто, у кого є такий шлях, може відтворити це відео. Право на перегляд перевіряється під час видачі шляху.
 
-Матеріали уроків використовують ту саму схему за шляхами `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>`, із власним ключем і терміном дії щонайменше <RepositoryFact name="signedDownloadHours" unit="hour" />. `getLesson` підписує їх лише для глядача, який може відкрити урок. `serveAttachment` (`src/modules/lesson-attachment/lesson-attachment.delivery.ts`) отримує від обробника `/media/` запити за шляхом `/media/downloads/` замість `serveMedia`, приймає лише `GET` і `HEAD`, відповідає `403` на прострочений або неправильний підпис і `404` на файл, якого немає, і віддає файл із `Content-Disposition: attachment` і `Cache-Control: private, no-store`.
+Матеріали уроків використовують ту саму схему за шляхами `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>`, із власним ключем і терміном дії щонайменше <RepositoryFact name="signedDownloadHours" unit="hour" />. `getLesson` підписує їх лише для глядача, який може відкрити урок. `serveAttachment` (`src/modules/lesson-attachment/lesson-attachment.delivery.ts`) отримує запити за шляхом `/media/downloads/`, приймає лише `GET` і `HEAD`, відповідає `403` на прострочений або неправильний підпис і `404` на файл, якого немає, і віддає файл із `Content-Disposition: attachment` і `Cache-Control: private, no-store`.
 
-Обкладинки курсів публічні й без підпису, під `/media/covers/<courseId>/<file>`, бо каталог, сторінки курсів і головна сторінка показують їх кожному відвідувачу. `serveCover` (`src/modules/course/course.delivery.ts`) приймає лише `GET` і `HEAD` (інакше `405`), відповідає `404` на шлях, що не вказує на обкладинку, і на файл, якого немає, віддає обкладинку з `Cache-Control: public, max-age=31536000, immutable` і тримає копію в кеші Workers `covers`. Кожна нова обкладинка отримує новий ідентифікатор, тож жодна кешована копія не застаріває; див. [Обкладинки курсів](/docs/features/courses#course-covers).
+Обкладинки курсів публічні й без підпису, під `/media/covers/<courseId>/<file>`, бо каталог, сторінки курсів і головна сторінка показують їх кожному відвідувачу. `serveCover` (`src/modules/course/course.delivery.ts`) приймає лише `GET` і `HEAD` (інакше `405`), відповідає `404` на шлях, що не вказує на обкладинку, і на файл, якого немає, віддає обкладинку з `IMMUTABLE_CACHE_CONTROL` (<RepositoryFact name="assetCacheDays" unit="day" />) і тримає копію в кеші Workers `covers`. Кожна нова обкладинка отримує новий ідентифікатор, тож жодна кешована копія не застаріває; див. [Обкладинки курсів](/docs/features/courses#course-covers).
 
 Логотип компанії теж публічний і без підпису, під `/media/logos/<file>`: ключ R2 — `logos/<logoId>.<extension>`, його будує `logoObjectKey` у `src/modules/business-profile/business-profile.logo.ts`, а `logoContentType` дає його медіатип, WebP або PNG. `serveBusinessLogo` віддає його за тими самими правилами й тримає копію в кеші Workers `logos`; `REQUEST_HANDLERS` ставить його обробник перед обробниками курсів, тож `/media/logos/` до них ніколи не доходить. Див. [Налаштування облікового запису](/docs/features/settings#business-profile).
 
@@ -45,9 +47,9 @@ metaTitle: "Cloudflare R2: бакети медіа та шаблонів"
 
 ## Завантаження
 
-Worker не приймає завантажень відео. `scripts/publish-video.ts` записує кожен файл у бакет командою `cf r2 objects put`, використовуючи ваш вхід через `vp exec cf auth login`; див. [Відео](/docs/features/videos). Видалення відео в адмінці отримує перелік об'єктів під його префіксом і видаляє їх сторінку за сторінкою через прив'язку.
+Запис уроку потрапляє в бакет через Worker частинами: `startVideoUpload` відкриває багаточастинне завантаження R2 через прив'язку `MEDIA`, `uploadVideoPart` зберігає кожну частину через `uploadPart`, а `completeVideoUpload` його завершує ([Завантаження частинами](/docs/features/videos#upload-in-parts)). `bun run video:encode:<environment>` і `video:publish:<environment>` записують закодовані потоки під `videos/<videoId>/` командою `cf r2 objects put`, використовуючи ваш вхід через `vp exec cf auth login`. Видалення уроку, розділу чи курсу прибирає його завантаження через `removeUploadObjects` (`src/modules/video-upload/video-upload.objects.ts`), який перериває ще незавершене багаточастинне завантаження, а вилучення відео отримує перелік об'єктів під його префіксом і видаляє їх сторінку за сторінкою через прив'язку.
 
-Матеріали уроків і обкладинки курсів — два завантаження, які приймає Worker. `uploadLessonAttachment` отримує від адміністратора файл розміром до <RepositoryFact name="attachmentMaxMegabytes" /> МБ і записує його через прив'язку. Видалення матеріалу або уроку, розділу чи курсу, до якого він належить, видаляє його об'єкт; див. [Курси](/docs/features/courses#materials). `uploadCourseCover` отримує від адміністратора розміри обкладинки, кожен до <RepositoryFact name="courseCoverMaxMegabytes" /> МБ, а заміна чи видалення обкладинки або видалення курсу видаляє її файли.
+Worker також приймає матеріали уроків, обкладинки курсів і логотип компанії. `uploadLessonAttachment` отримує від адміністратора файл розміром до <RepositoryFact name="attachmentMaxMegabytes" /> МБ і записує його через прив'язку. Видалення матеріалу або уроку, розділу чи курсу, до якого він належить, видаляє його об'єкт; див. [Курси](/docs/features/courses#materials). `uploadCourseCover` отримує від адміністратора розміри обкладинки, кожен до <RepositoryFact name="courseCoverMaxMegabytes" /> МБ, а заміна чи видалення обкладинки або видалення курсу видаляє її файли.
 
 ## Бандли шаблонів [#template-bundles]
 
@@ -59,7 +61,7 @@ Worker не приймає завантажень відео. `scripts/publish-v
 
 ## Тести
 
-У Vitest `cloudflare:workers` розв'язується в `src/platform/testing/mocks/cloudflare.ts`, який надає бакет у пам'яті для кожної прив'язки R2 середовища `test`, тобто `MEDIA` і `BUNDLES`, з `get` (зокрема з діапазонами), `head`, `put` для тексту, байтів або файлу з користувацькими метаданими, `delete` і посторінковим `list`. `src/platform/testing/mocks/cache.ts` підміняє кеш Workers. Тестова збірка використовує локальні бакети `saasyland-test` і `saasyland-bundles-test` у `.cloudflare/test-state`.
+У Vitest `cloudflare:workers` розв'язується в `src/platform/testing/mocks/cloudflare.ts`, який надає бакет у пам'яті для кожної прив'язки R2 середовища `test`, тобто `MEDIA` і `BUNDLES`, з `get` (зокрема з діапазонами), `head`, `put` для тексту, байтів або файлу з користувацькими метаданими, `delete` і посторінковим `list`. `src/platform/testing/mocks/cache.ts` підміняє кеш Workers. Тестова збірка використовує локальні бакети режиму `test` у `.cloudflare/test-state`.
 
 ## Пов'язані сторінки
 

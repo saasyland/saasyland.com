@@ -13,7 +13,7 @@ metaDescription: "このアプリでの TanStack Start。ファイルルート�
 
 `src/routes/` にはフラットなファイルルートがあります。`admin.users.all.tsx` は `/admin/users/all` を提供し、`_site.tsx` はパスを持たないレイアウト、`_site.docs.$.tsx` はスプラットルートです。`createFileRoute("…")` の ID は文字列リテラルで、`src/routeTree.gen.ts` のルータージェネレーターが管理します。`__test__` フォルダーはルートとして扱われません。
 
-ルートファイルはページを組み立てるだけです。定義するのは `<Name>Page` または `<Name>Layout` コンポーネント、`NAMESPACE` または `NAMESPACES`、メタデータ・メッセージ・レスポンスの最初の送信に必要なデータを 1 つの `Promise.all` で await し、残りをページのスケルトンへストリーミングするローダー、`head: pageHead(ROUTES.X)`、そして保護されたエリアでは `beforeLoad` のガードです。ウィジェット、ダイアログ、フォーム、テーブルのカラムは `src/presentation/components/custom/` に置き、それぞれが自身の翻訳とデータを読み込みます。ローダーについては [国際化のアーキテクチャ](/docs/architecture/i18n-architecture) を、ガードについては [Better Auth](/docs/integrations/better-auth) を参照してください。
+ルートファイルに何を置き、loader、head、ガードをどう書くかは[ルートファイル](/docs/conventions/routes)にあります。
 
 ## サーバー関数
 
@@ -21,23 +21,7 @@ metaDescription: "このアプリでの TanStack Start。ファイルルート�
 
 ## HTTP ハンドラー
 
-`src/routes/api/` で `server.handlers` を宣言しているルートは次のとおりです。
-
-| ルート                                       | ハンドラー                                                                                |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `/api`                                       | ランタイム情報を JSON で返します                                                          |
-| `/api/auth/$`                                | Better Auth。OAuth コールバックと、`/api/auth/polar/webhooks` の Polar Webhook を含みます |
-| <RepositoryFact name="cliApiBasePath" />`/*` | CLI ライセンス API。`src/modules/license/license.api.ts` の `licenseApiHandlers`          |
-
-```ts
-import { createFileRoute } from "@tanstack/react-router"
-
-import { auth } from "~/src/integrations/better-auth/auth.server"
-
-export const Route = createFileRoute("/api/auth/$")({
-  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
-})
-```
+`src/routes/api/` で `server.handlers` を宣言するルートと、それぞれの応答内容は[TanStack Start の HTTP ハンドラー](/docs/architecture/api-layer)にあります。
 
 ## プリレンダリング
 

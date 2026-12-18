@@ -20,31 +20,25 @@ Cloudflare D1 (SQLite) is the application database, bound as `DB`. `src/integrat
 
 ## Tables
 
-Each table belongs to a module in `src/modules/<table>/` with `<table>.schema.ts` (`drizzle-orm/sqlite-core`), plus `.zod.ts`, `.constants.ts`, `.types.ts` and `use-cases/` when the table has operations and `.utils.ts` when it needs helpers. The [Module catalog](/docs/reference/modules) lists every module with the tables and use cases it holds, read from the code. Code that does not own a table does not get a module.
-
-Schemas follow the same conventions:
-
-- Generated IDs are UUID v7 strings. `order` and `subscription` copy Polar's records under Polar's IDs (see [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)), `revoked_license_order` is keyed by the Polar order ID, `business_profile` keeps its one row under `BUSINESS_PROFILE_ID`, `rate_limit` is keyed by its counter's `key`, and `lesson_progress` by the user and the lesson together.
-- Dates are `integer` columns in `timestamp_ms` mode, defaulting to `unixepoch() * 1000`. `...timestamps()` adds `createdAt` and `updatedAt` in this form, and `updatedAt` is restamped on every update.
-- Booleans are `integer` columns in `boolean` mode.
-- Relations, indexes, unique constraints and foreign keys are declared in the schema.
+Each table belongs to a module in `src/modules/<table>/`. [Modules](/docs/conventions/modules) gives the rules a schema follows, and the [Module catalog](/docs/reference/modules) lists every module with its tables and use cases, read from the code.
 
 ## Atomic writes
 
 D1 has no interactive transactions. Keep an operation atomic with a single statement, such as an upsert with `onConflictDoUpdate`, or group statements with `db.batch`. The paged list use cases fetch a page and its total in one batch (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts
-const filter = data.kind && eq(category.kind, data.kind)
+const filter = matching(data)
 const [rows, totals] = await db.batch([
   db
     .select()
     .from(category)
     .where(filter)
-    .orderBy(desc(category.createdAt), desc(category.id))
+    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
     .limit(data.pageSize)
     .offset(data.pageIndex * data.pageSize),
   db.select({ total: count() }).from(category).where(filter),
 ])
+
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 

@@ -20,31 +20,25 @@ Cloudflare D1 (SQLite) est la base de données de l’application, liée sous le
 
 ## Tables
 
-Chaque table appartient à un module dans `src/modules/<table>/` avec `<table>.schema.ts` (`drizzle-orm/sqlite-core`), plus `.zod.ts`, `.constants.ts`, `.types.ts` et `use-cases/` lorsque la table a des opérations, et `.utils.ts` lorsqu’elle a besoin d’utilitaires. Le [catalogue des modules](/docs/reference/modules) liste chaque module avec ses tables et ses cas d’usage, lus dans le code. Le code qui ne possède pas de table n’a pas de module.
-
-Les schémas suivent les mêmes conventions :
-
-- Les identifiants générés sont des chaînes UUID v7. `order` et `subscription` copient les enregistrements de Polar sous les identifiants de Polar (voir [Modules](/docs/conventions/modules#tables-that-mirror-a-provider)), la clé de `revoked_license_order` est l’identifiant de la commande Polar, `business_profile` garde son unique ligne sous `BUSINESS_PROFILE_ID`, la clé de `rate_limit` est la `key` de son compteur et celle de `lesson_progress`, l’utilisateur et la leçon ensemble.
-- Les dates sont des colonnes `integer` en mode `timestamp_ms`, avec `unixepoch() * 1000` comme valeur par défaut. `...timestamps()` ajoute ainsi `createdAt` et `updatedAt`, et `updatedAt` est réhorodaté à chaque mise à jour.
-- Les booléens sont des colonnes `integer` en mode `boolean`.
-- Les relations, les index, les contraintes d’unicité et les clés étrangères sont déclarés dans le schéma.
+Chaque table appartient à un module de `src/modules/<table>/`. [Modules](/docs/conventions/modules) donne les règles que suit un schéma, et le [catalogue des modules](/docs/reference/modules) liste chaque module avec ses tables et ses cas d’usage, lus dans le code.
 
 ## Écritures atomiques
 
 D1 ne propose pas de transactions interactives. Gardez une opération atomique avec une seule instruction, comme un upsert avec `onConflictDoUpdate`, ou regroupez les instructions avec `db.batch`. Les cas d’usage de liste paginée récupèrent une page et son total dans un seul batch (`src/modules/category/use-cases/get-categories.ts`) :
 
 ```ts
-const filter = data.kind && eq(category.kind, data.kind)
+const filter = matching(data)
 const [rows, totals] = await db.batch([
   db
     .select()
     .from(category)
     .where(filter)
-    .orderBy(desc(category.createdAt), desc(category.id))
+    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
     .limit(data.pageSize)
     .offset(data.pageIndex * data.pageSize),
   db.select({ total: count() }).from(category).where(filter),
 ])
+
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 

@@ -20,31 +20,25 @@ Cloudflare D1 (SQLite) es la base de datos de la aplicación, vinculada como `DB
 
 ## Tablas
 
-Cada tabla pertenece a un módulo en `src/modules/<table>/` con `<table>.schema.ts` (`drizzle-orm/sqlite-core`), más `.zod.ts`, `.constants.ts`, `.types.ts` y `use-cases/` cuando la tabla tiene operaciones y `.utils.ts` cuando necesita funciones auxiliares. El [catálogo de módulos](/docs/reference/modules) enumera cada módulo con sus tablas y casos de uso, leídos del código. El código que no es propietario de una tabla no tiene módulo.
-
-Los esquemas siguen las mismas convenciones:
-
-- Los ID generados son cadenas UUID v7. `order` y `subscription` copian los registros de Polar con los ID de Polar (consulta [Módulos](/docs/conventions/modules#tables-that-mirror-a-provider)), la clave de `revoked_license_order` es el ID del pedido en Polar, `business_profile` guarda su única fila con `BUSINESS_PROFILE_ID`, la clave de `rate_limit` es la `key` de su contador y la de `lesson_progress`, el usuario y la lección juntos.
-- Las fechas son columnas `integer` en modo `timestamp_ms`, con `unixepoch() * 1000` como valor predeterminado. `...timestamps()` añade así `createdAt` y `updatedAt`, y `updatedAt` se vuelve a sellar en cada actualización.
-- Los booleanos son columnas `integer` en modo `boolean`.
-- Las relaciones, los índices, las restricciones de unicidad y las claves foráneas se declaran en el esquema.
+Cada tabla pertenece a un módulo de `src/modules/<table>/`. [Módulos](/docs/conventions/modules) da las reglas que sigue un esquema, y el [catálogo de módulos](/docs/reference/modules) enumera cada módulo con sus tablas y casos de uso, leídos del código.
 
 ## Escrituras atómicas
 
 D1 no tiene transacciones interactivas. Mantén una operación atómica con una única sentencia, como un upsert con `onConflictDoUpdate`, o agrupa sentencias con `db.batch`. Los casos de uso de listas paginadas obtienen una página y su total en un único batch (`src/modules/category/use-cases/get-categories.ts`):
 
 ```ts
-const filter = data.kind && eq(category.kind, data.kind)
+const filter = matching(data)
 const [rows, totals] = await db.batch([
   db
     .select()
     .from(category)
     .where(filter)
-    .orderBy(desc(category.createdAt), desc(category.id))
+    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
     .limit(data.pageSize)
     .offset(data.pageIndex * data.pageSize),
   db.select({ total: count() }).from(category).where(filter),
 ])
+
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 

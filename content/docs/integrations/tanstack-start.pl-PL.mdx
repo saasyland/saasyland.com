@@ -13,7 +13,7 @@ Repozytorium zawiera łatki Bun dla `@tanstack/router-core`, `@tanstack/react-ro
 
 `src/routes/` zawiera płaskie trasy plikowe: `admin.users.all.tsx` obsługuje `/admin/users/all`, `_site.tsx` to layout bez własnej ścieżki, a `_site.docs.$.tsx` to trasa typu splat. ID w `createFileRoute("…")` to literał tekstowy utrzymywany przez generator routera w `src/routeTree.gen.ts`; foldery `__test__` nie są traktowane jako trasy.
 
-Plik trasy tylko składa swoją stronę. Definiuje komponent `<Name>Page` lub `<Name>Layout`, `NAMESPACE` lub `NAMESPACES`, loader, który w jednym `Promise.all` czeka na metadane, komunikaty i dane pierwszej części odpowiedzi, a resztę przesyła strumieniowo do szkieletów strony, `head: pageHead(ROUTES.X)` oraz, w przypadku chronionych obszarów, guard w `beforeLoad`. Widżety, okna dialogowe, formularze i kolumny tabel znajdują się w `src/presentation/components/custom/` i same odczytują swoje tłumaczenia oraz dane. Loader opisuje strona [Architektura internacjonalizacji](/docs/architecture/i18n-architecture), a guardy – strona [Better Auth](/docs/integrations/better-auth).
+Co zawiera plik trasy i jak pisze się jego loader, head i guard, opisuje strona [Pliki tras](/docs/conventions/routes).
 
 ## Funkcje serwerowe
 
@@ -21,23 +21,7 @@ Operacje to natywne funkcje `createServerFn` eksportowane z przypadków użycia 
 
 ## Handlery HTTP
 
-Te trasy w `src/routes/api/` deklarują `server.handlers`:
-
-| Trasa                                        | Handler                                                                                  |
-| -------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| `/api`                                       | Zwraca informacje o środowisku uruchomieniowym w formacie JSON                           |
-| `/api/auth/$`                                | Better Auth, w tym adresy zwrotne OAuth i webhooki Polara pod `/api/auth/polar/webhooks` |
-| <RepositoryFact name="cliApiBasePath" />`/*` | API licencji CLI, `licenseApiHandlers` w `src/modules/license/license.api.ts`            |
-
-```ts
-import { createFileRoute } from "@tanstack/react-router"
-
-import { auth } from "~/src/integrations/better-auth/auth.server"
-
-export const Route = createFileRoute("/api/auth/$")({
-  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
-})
-```
+Strona [Handlery HTTP w TanStack Start](/docs/architecture/api-layer) wymienia każdą trasę w `src/routes/api/`, która deklaruje `server.handlers`, i to, na co odpowiada.
 
 ## Prerendering
 

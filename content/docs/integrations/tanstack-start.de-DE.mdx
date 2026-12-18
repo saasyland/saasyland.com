@@ -13,7 +13,7 @@ Das Repository führt Bun-Patches für `@tanstack/router-core`, `@tanstack/react
 
 `src/routes/` enthält flache Dateirouten: `admin.users.all.tsx` bedient `/admin/users/all`, `_site.tsx` ist ein pfadloses Layout und `_site.docs.$.tsx` eine Splat-Route. Die ID in `createFileRoute("…")` ist ein String-Literal, das der Routengenerator in `src/routeTree.gen.ts` pflegt; `__test__`-Ordner werden nicht als Routen behandelt.
 
-Eine Routendatei setzt nur ihre Seite zusammen. Sie definiert die Komponente `<Name>Page` oder `<Name>Layout`, `NAMESPACE` oder `NAMESPACES`, einen Loader, der in einem `Promise.all` auf Metadaten, Nachrichten und die Daten des ersten Teils seiner Antwort wartet und den Rest in die Skeletons der Seite streamt, `head: pageHead(ROUTES.X)` und für geschützte Bereiche einen Guard in `beforeLoad`. Widgets, Dialoge, Formulare und Tabellenspalten liegen in `src/presentation/components/custom/` und lesen ihre eigenen Übersetzungen und Daten. Den Loader beschreibt die Seite [Architektur der Internationalisierung](/docs/architecture/i18n-architecture), die Guards die Seite [Better Auth](/docs/integrations/better-auth).
+Was eine Routendatei enthält und wie ihr Loader, ihr Head und ihr Guard geschrieben werden, steht unter [Routendateien](/docs/conventions/routes).
 
 ## Serverfunktionen
 
@@ -21,23 +21,7 @@ Operationen sind native `createServerFn`-Funktionen, die aus den Anwendungsfäll
 
 ## HTTP-Handler
 
-Diese Routen in `src/routes/api/` deklarieren `server.handlers`:
-
-| Route                                        | Handler                                                                                         |
-| -------------------------------------------- | ----------------------------------------------------------------------------------------------- |
-| `/api`                                       | Gibt die Laufzeitumgebung als JSON zurück                                                       |
-| `/api/auth/$`                                | Better Auth, einschließlich OAuth-Callbacks und Polar-Webhooks unter `/api/auth/polar/webhooks` |
-| <RepositoryFact name="cliApiBasePath" />`/*` | Die CLI-Lizenz-API, `licenseApiHandlers` in `src/modules/license/license.api.ts`                |
-
-```ts
-import { createFileRoute } from "@tanstack/react-router"
-
-import { auth } from "~/src/integrations/better-auth/auth.server"
-
-export const Route = createFileRoute("/api/auth/$")({
-  server: { handlers: { GET: ({ request }) => auth.handler(request), POST: ({ request }) => auth.handler(request) } },
-})
-```
+[HTTP-Handler in TanStack Start](/docs/architecture/api-layer) nennt jede Route unter `src/routes/api/`, die `server.handlers` deklariert, und was sie beantwortet.
 
 ## Prerendering
 

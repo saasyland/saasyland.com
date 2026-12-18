@@ -4,11 +4,13 @@ description: "The MEDIA and BUNDLES buckets: private storage for videos, lesson 
 metaTitle: "Cloudflare R2: media and template buckets"
 ---
 
-Every mode binds an R2 bucket as `MEDIA` in `cloudflare.config.ts`: `saasyland` in production, `saasyland-preview` for preview, a local `saasyland-local` bucket for `bun run dev` and a local `saasyland-test` bucket for the test build. The buckets are private: public access and the `r2.dev` URL stay off, and every read goes through the Worker. The licence feature binds a second bucket, `BUNDLES`, for the CLI's template bundles (see [Template bundles](#template-bundles)).
+Every mode binds an R2 bucket as `MEDIA` in `cloudflare.config.ts`, and [Environment files and variables](/docs/reference/environment) lists the bucket of each mode. The buckets are private: public access and the `r2.dev` URL stay off, and every read goes through the Worker. The licence feature binds a second bucket, `BUNDLES`, for the CLI's template bundles (see [Template bundles](#template-bundles)).
 
 ## Object layout
 
 Each video's files sit under `videos/<videoId>/`, where `videoId` is the `video` row's id. `videoObjectKey` and `videoDirectory` in `src/modules/video/video.files.ts` build the keys, and `mediaContentType` lists the only file names that may be uploaded or served, with their media types. Anything else is refused.
+
+A lesson's recording waits under `uploads/<uploadId>/source.<extension>`, built by `videoUploadObjectKey` in `src/modules/video-upload/video-upload.files.ts`, until the encoder has turned it into a video and deleted it.
 
 Each uploaded lesson material sits under `attachments/<attachmentId>/<fileName>`, where `attachmentId` is the `lesson_attachment` row's id and `fileName` is the uploaded name reduced to letters, digits, dots, hyphens and underscores. `attachmentObjectKey` and `attachmentContentType` in `src/modules/lesson-attachment/lesson-attachment.files.ts` build the key and give the media type of the <RepositoryFact name="attachmentFileTypes" /> extensions that may be uploaded or served.
 
@@ -26,18 +28,18 @@ The player never sees a bucket key. A server function calls `createPlayback` (`s
 - `signature` is an HMAC-SHA-256 of `<videoId>.<expiry>` with a key derived from `AUTH_SECRET` by HKDF, so no extra secret is needed and the key is used for nothing else.
 - Playlists refer to renditions, segments and captions by relative paths, so one signed prefix covers the whole stream.
 
-`src/server.ts` sends every `/media/` request to one of the courses' entries of `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) before the locale middleware and TanStack Start, and adds the usual security headers. They load `serveCover` for `/media/covers/`, `serveAttachment` for `/media/downloads/` and `serveMedia` (`src/modules/video/video.delivery.ts`) for every other path, each with a dynamic `import()`. `serveMedia`:
+`src/server.ts` hands each `/media/` request to its entry of `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) before the locale middleware and TanStack Start, and adds the usual security headers. Each entry loads its handler with a dynamic `import()`: `serveBusinessLogo` for `/media/logos/`, `serveCover` for `/media/covers/`, `serveAttachment` for `/media/downloads/` and `serveMedia` (`src/modules/video/video.delivery.ts`) for every other path. `serveMedia`:
 
 - accepts only `GET` and `HEAD` (`405` otherwise);
 - returns `404` for a path that is not a listed media file and `403` for an expired or wrong signature;
 - answers `Range` requests with `206` and `Content-Range`, and `416` for a range outside the file;
-- serves whole files from the Workers cache when it can. Files are stored there under `/media/_/<videoId>/<file>`, without the signature, so every viewer shares one cached copy per edge location. Responses to the browser are `private, max-age=86400, immutable`.
+- serves whole files from the Workers cache when it can. Files are stored there under `/media/_/<videoId>/<file>`, without the signature, so every viewer shares one cached copy per edge location. Responses to the browser carry `CLIENT_CACHE_CONTROL`, which only the viewer's browser may keep.
 
 Signed paths work as bearer links until they expire: anyone holding one can play that video. Checking who may watch happens when the path is issued.
 
-Lesson materials use the same scheme under `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>`, with a key of their own and a lifetime of at least <RepositoryFact name="signedDownloadHours" unit="hour" />. `getLesson` signs them only for a viewer who may open the lesson. `serveAttachment` (`src/modules/lesson-attachment/lesson-attachment.delivery.ts`) receives the requests under `/media/downloads/` from the `/media/` handler in place of `serveMedia`, accepts only `GET` and `HEAD`, answers `403` for an expired or wrong signature and `404` for a file that is not there, and serves the file with `Content-Disposition: attachment` and `Cache-Control: private, no-store`.
+Lesson materials use the same scheme under `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>`, with a key of their own and a lifetime of at least <RepositoryFact name="signedDownloadHours" unit="hour" />. `getLesson` signs them only for a viewer who may open the lesson. `serveAttachment` (`src/modules/lesson-attachment/lesson-attachment.delivery.ts`) receives the requests under `/media/downloads/`, accepts only `GET` and `HEAD`, answers `403` for an expired or wrong signature and `404` for a file that is not there, and serves the file with `Content-Disposition: attachment` and `Cache-Control: private, no-store`.
 
-Course covers are public and unsigned, under `/media/covers/<courseId>/<file>`, because the catalogue, the course pages and the landing page show them to every visitor. `serveCover` (`src/modules/course/course.delivery.ts`) accepts only `GET` and `HEAD` (`405` otherwise), answers `404` for a path that names no cover and for a file that is not there, serves the cover with `Cache-Control: public, max-age=31536000, immutable` and keeps a copy in the Workers cache `covers`. Every new cover gets a new id, so no cached copy goes stale; see [Course covers](/docs/features/courses#course-covers).
+Course covers are public and unsigned, under `/media/covers/<courseId>/<file>`, because the catalogue, the course pages and the landing page show them to every visitor. `serveCover` (`src/modules/course/course.delivery.ts`) accepts only `GET` and `HEAD` (`405` otherwise), answers `404` for a path that names no cover and for a file that is not there, serves the cover with `IMMUTABLE_CACHE_CONTROL` (<RepositoryFact name="assetCacheDays" unit="day" />) and keeps a copy in the Workers cache `covers`. Every new cover gets a new id, so no cached copy goes stale; see [Course covers](/docs/features/courses#course-covers).
 
 The business logo is public and unsigned too, under `/media/logos/<file>`: the R2 key is `logos/<logoId>.<extension>`, built by `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, and `logoContentType` gives its media type, WebP or PNG. `serveBusinessLogo` serves it with the same rules and keeps a copy in the Workers cache `logos`; `REQUEST_HANDLERS` lists its handler before the courses' ones, so `/media/logos/` never reaches them. See [Account settings](/docs/features/settings#business-profile).
 
@@ -45,9 +47,9 @@ Every handler, the template bundles' `serveBundle` included, reads its object wi
 
 ## Uploads
 
-The Worker does not accept video uploads. `scripts/publish-video.ts` writes each file to the bucket with `cf r2 objects put`, using your `vp exec cf auth login`; see [Videos](/docs/features/videos). Deleting a video from the admin lists the prefix and deletes the objects page by page through the binding.
+A lesson's recording reaches the bucket through the Worker, in parts: `startVideoUpload` opens an R2 multipart upload with the `MEDIA` binding, `uploadVideoPart` stores each part with `uploadPart`, and `completeVideoUpload` completes it ([Upload in parts](/docs/features/videos#upload-in-parts)). `bun run video:encode:<environment>` and `video:publish:<environment>` write the encoded streams under `videos/<videoId>/` with `cf r2 objects put`, using your `vp exec cf auth login`. Deleting a lesson, a chapter or a course removes its uploads with `removeUploadObjects` (`src/modules/video-upload/video-upload.objects.ts`), which aborts a multipart upload still in progress, and removing a video lists the objects under its prefix and deletes them page by page through the binding.
 
-Lesson materials and course covers are the two uploads the Worker accepts. `uploadLessonAttachment` takes a file of up to <RepositoryFact name="attachmentMaxMegabytes" /> MB from an admin and writes it through the binding. Deleting a material, or the lesson, chapter or course it belongs to, deletes its object; see [Courses](/docs/features/courses#materials). `uploadCourseCover` takes the sizes of a cover from an admin, each of up to <RepositoryFact name="courseCoverMaxMegabytes" /> MB, and replacing or removing the cover, or deleting the course, deletes its files.
+The Worker also accepts lesson materials, course covers and the business logo. `uploadLessonAttachment` takes a file of up to <RepositoryFact name="attachmentMaxMegabytes" /> MB from an admin and writes it through the binding. Deleting a material, or the lesson, chapter or course it belongs to, deletes its object; see [Courses](/docs/features/courses#materials). `uploadCourseCover` takes the sizes of a cover from an admin, each of up to <RepositoryFact name="courseCoverMaxMegabytes" /> MB, and replacing or removing the cover, or deleting the course, deletes its files.
 
 ## Template bundles
 
@@ -59,7 +61,7 @@ It holds one object per release of the CLI, the release's template bundle under 
 
 ## Tests
 
-In Vitest, `cloudflare:workers` resolves to `src/platform/testing/mocks/cloudflare.ts`, which provides an in-memory bucket for each R2 binding of the `test` environment, `MEDIA` and `BUNDLES`, with `get` (including ranges), `head`, `put` of text, bytes or a file with custom metadata, `delete` and paged `list`. `src/platform/testing/mocks/cache.ts` stubs the Workers cache. The test build uses the local `saasyland-test` and `saasyland-bundles-test` buckets under `.cloudflare/test-state`.
+In Vitest, `cloudflare:workers` resolves to `src/platform/testing/mocks/cloudflare.ts`, which provides an in-memory bucket for each R2 binding of the `test` environment, `MEDIA` and `BUNDLES`, with `get` (including ranges), `head`, `put` of text, bytes or a file with custom metadata, `delete` and paged `list`. `src/platform/testing/mocks/cache.ts` stubs the Workers cache. The test build uses the local buckets of the `test` mode under `.cloudflare/test-state`.
 
 ## Related pages
 

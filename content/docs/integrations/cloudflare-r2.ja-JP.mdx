@@ -5,11 +5,13 @@ metaTitle: "Cloudflare R2：メディアとテンプレートのバケット"
 metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの資料、コースのカバー画像の非公開ストレージと CLI のテンプレートバンドル。いずれも Worker が配信します。"
 ---
 
-どのモードも、`cloudflare.config.ts` で R2 バケットを `MEDIA` としてバインドします。本番では `saasyland`、プレビューでは `saasyland-preview`、`bun run dev` ではローカルの `saasyland-local` バケット、テストビルドではローカルの `saasyland-test` バケットです。バケットは非公開です。パブリックアクセスと `r2.dev` の URL は無効のままで、すべての読み取りは Worker を経由します。ライセンス機能は、CLI のテンプレートバンドル用に 2 つ目のバケット `BUNDLES` をバインドします（[テンプレートバンドル](#template-bundles)を参照）。
+どのモードも、`cloudflare.config.ts` で R2 バケットを `MEDIA` としてバインドします。各モードのバケットは[環境ファイルと環境変数](/docs/reference/environment)にあります。バケットは非公開です。パブリックアクセスと `r2.dev` の URL は無効のままで、すべての読み取りは Worker を経由します。ライセンス機能は、CLI のテンプレートバンドル用に 2 つ目のバケット `BUNDLES` をバインドします（[テンプレートバンドル](#template-bundles)を参照）。
 
 ## オブジェクトの配置
 
 各動画のファイルは `videos/<videoId>/` 配下に置かれます。`videoId` は `video` の行の ID です。キーは `src/modules/video/video.files.ts` の `videoObjectKey` と `videoDirectory` が組み立てます。`mediaContentType` は、アップロードまたは配信できるファイル名だけを、そのメディアタイプとともに列挙します。それ以外のファイルは拒否されます。
+
+レッスンの録画は、エンコーダーが動画に変換して削除するまで `uploads/<uploadId>/source.<extension>` に置かれます。このキーは `src/modules/video-upload/video-upload.files.ts` の `videoUploadObjectKey` が作ります。
 
 アップロードされたレッスンの資料は、それぞれ `attachments/<attachmentId>/<fileName>` 配下に置かれます。`attachmentId` は `lesson_attachment` の行の ID で、`fileName` はアップロードされた名前を英字、数字、ドット、ハイフン、アンダースコアだけに絞ったものです。`src/modules/lesson-attachment/lesson-attachment.files.ts` の `attachmentObjectKey` と `attachmentContentType` がキーを組み立て、アップロードまたは配信できる <RepositoryFact name="attachmentFileTypes" /> の拡張子のメディアタイプを返します。
 
@@ -27,18 +29,18 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 - `signature` は、`AUTH_SECRET` から HKDF で導出した鍵による `<videoId>.<expiry>` の HMAC-SHA-256 です。そのため追加のシークレットは不要で、この鍵はほかの用途には使われません。
 - プレイリストはレンディション、セグメント、字幕を相対パスで参照するため、署名済みの 1 つのプレフィックスでストリーム全体をカバーできます。
 
-`src/server.ts` は、すべての `/media/` リクエストを、ロケールミドルウェアと TanStack Start より前に `REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）にあるコースのエントリーのいずれかへ渡し、通常のセキュリティヘッダーを付けます。これらのエントリーは `/media/covers/` には `serveCover` を、`/media/downloads/` には `serveAttachment` を、それ以外のパスには `serveMedia`（`src/modules/video/video.delivery.ts`）を、それぞれ動的な `import()` で読み込みます。`serveMedia` の動作は次のとおりです。
+`src/server.ts` は、ロケールのミドルウェアと TanStack Start より前に、各 `/media/` リクエストを `REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）の対応するエントリーに渡し、通常のセキュリティヘッダーを付けます。各エントリーは動的な `import()` でハンドラーを読み込みます。`/media/logos/` には `serveBusinessLogo`、`/media/covers/` には `serveCover`、`/media/downloads/` には `serveAttachment`、それ以外のパスには `serveMedia`（`src/modules/video/video.delivery.ts`）です。`serveMedia` の動作は次のとおりです。
 
 - `GET` と `HEAD` だけを受け付けます（それ以外は `405`）。
 - 一覧にあるメディアファイル以外のパスには `404` を、期限切れまたは不正な署名には `403` を返します。
 - `Range` リクエストには `206` と `Content-Range` で応答し、ファイルの範囲外を指定された場合は `416` を返します。
-- 可能な場合は、ファイル全体を Workers のキャッシュから配信します。キャッシュには署名を除いた `/media/_/<videoId>/<file>` の下にファイルを保存するため、すべての視聴者がエッジロケーションごとに 1 つのキャッシュ済みコピーを共有します。ブラウザーへのレスポンスは `private, max-age=86400, immutable` です。
+- 可能な場合は、ファイル全体を Workers のキャッシュから配信します。キャッシュには署名を除いた `/media/_/<videoId>/<file>` の下にファイルを保存するため、すべての視聴者がエッジロケーションごとに 1 つのキャッシュ済みコピーを共有します。ブラウザーへのレスポンスには `CLIENT_CACHE_CONTROL` が付き、視聴者のブラウザーだけが保持できます。
 
 署名済みパスは、期限が切れるまでベアラーリンクとして機能します。パスを持っていれば誰でもその動画を再生できます。誰が視聴できるかのチェックは、パスを発行する時点で行われます。
 
-レッスンの資料も、`/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` の下で同じ方式を使います。鍵は専用で、有効期間は少なくとも <RepositoryFact name="signedDownloadHours" unit="hour" />です。`getLesson` は、レッスンを開ける視聴者に対してだけ署名します。`serveAttachment`（`src/modules/lesson-attachment/lesson-attachment.delivery.ts`）は `/media/` のハンドラーから `serveMedia` の代わりに `/media/downloads/` 以下のリクエストを受け取り、`GET` と `HEAD` だけを受け付け、期限切れまたは不正な署名には `403` を、存在しないファイルには `404` を返し、`Content-Disposition: attachment` と `Cache-Control: private, no-store` を付けてファイルを配信します。
+レッスンの資料も、`/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>` の下で同じ方式を使います。鍵は専用で、有効期間は少なくとも <RepositoryFact name="signedDownloadHours" unit="hour" />です。`getLesson` は、レッスンを開ける視聴者に対してだけ署名します。`serveAttachment`（`src/modules/lesson-attachment/lesson-attachment.delivery.ts`）は `/media/downloads/` 以下のリクエストを受け取り、`GET` と `HEAD` だけを受け付け、期限切れまたは不正な署名には `403` を、存在しないファイルには `404` を返し、`Content-Disposition: attachment` と `Cache-Control: private, no-store` を付けてファイルを配信します。
 
-コースのカバー画像は公開されており、署名なしで `/media/covers/<courseId>/<file>` に置かれます。カタログ、コースのページ、ランディングページがすべての訪問者に表示するためです。`serveCover`（`src/modules/course/course.delivery.ts`）は `GET` と `HEAD` だけを受け付け（それ以外は `405`）、カバー画像を指さないパスと存在しないファイルには `404` を返し、カバー画像を `Cache-Control: public, max-age=31536000, immutable` で配信して、Workers キャッシュ `covers` にコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。
+コースのカバー画像は公開されており、署名なしで `/media/covers/<courseId>/<file>` に置かれます。カタログ、コースのページ、ランディングページがすべての訪問者に表示するためです。`serveCover`（`src/modules/course/course.delivery.ts`）は `GET` と `HEAD` だけを受け付け（それ以外は `405`）、カバー画像を指さないパスと存在しないファイルには `404` を返し、カバー画像を `IMMUTABLE_CACHE_CONTROL` (<RepositoryFact name="assetCacheDays" unit="day" />) で配信して、Workers キャッシュ `covers` にコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。
 
 事業者のロゴも公開で署名なしです。パスは `/media/logos/<file>`、R2 キーは `logos/<logoId>.<extension>` で、`src/modules/business-profile/business-profile.logo.ts` の `logoObjectKey` が組み立て、`logoContentType` がメディアタイプ（WebP または PNG）を返します。`serveBusinessLogo` は同じルールで配信し、Workers キャッシュ `logos` にコピーを保持します。`REQUEST_HANDLERS` はこのハンドラーをコースのハンドラーより前に並べるため、`/media/logos/` がコース側に届くことはありません。[アカウント設定](/docs/features/settings#business-profile)を参照してください。
 
@@ -46,9 +48,9 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 
 ## アップロード
 
-Worker は動画のアップロードを受け付けません。`scripts/publish-video.ts` が、`vp exec cf auth login` でのログインを使い、`cf r2 objects put` でファイルを 1 つずつバケットに書き込みます。[動画](/docs/features/videos)を参照してください。管理画面から動画を削除すると、バインディングを通じてプレフィックス配下を一覧し、オブジェクトをページ単位で削除します。
+レッスンの録画は、Worker を通って分割でバケットに届きます。`startVideoUpload` が `MEDIA` バインディングで R2 のマルチパートアップロードを開き、`uploadVideoPart` が各パートを `uploadPart` で保存し、`completeVideoUpload` が完了させます（[分割アップロード](/docs/features/videos#upload-in-parts)）。`bun run video:encode:<environment>` と `video:publish:<environment>` は、`vp exec cf auth login` のログインを使い、エンコードしたストリームを `cf r2 objects put` で `videos/<videoId>/` に書き込みます。レッスン、チャプター、コースを削除すると、`removeUploadObjects`（`src/modules/video-upload/video-upload.objects.ts`）がそのアップロードを削除し、進行中のマルチパートアップロードは中止します。動画を外すと、そのプレフィックスのオブジェクトを一覧し、バインディング経由でページごとに削除します。
 
-Worker が受け付けるアップロードは、レッスンの資料とコースのカバー画像の 2 つです。`uploadLessonAttachment` は管理者から最大 <RepositoryFact name="attachmentMaxMegabytes" /> MB のファイルを受け取り、バインディングを通じて書き込みます。資料、またはそれが属するレッスン、チャプター、コースを削除すると、そのオブジェクトも削除されます。[コース](/docs/features/courses#materials)を参照してください。`uploadCourseCover` は管理者からカバー画像の各サイズをそれぞれ最大 <RepositoryFact name="courseCoverMaxMegabytes" /> MB で受け取り、カバー画像を差し替えるか外すか、コースを削除すると、そのファイルが削除されます。
+Worker はほかに、レッスンの資料、コースのカバー画像、事業者のロゴも受け付けます。`uploadLessonAttachment` は管理者から最大 <RepositoryFact name="attachmentMaxMegabytes" /> MB のファイルを受け取り、バインディングを通じて書き込みます。資料、またはそれが属するレッスン、チャプター、コースを削除すると、そのオブジェクトも削除されます。[コース](/docs/features/courses#materials)を参照してください。`uploadCourseCover` は管理者からカバー画像の各サイズをそれぞれ最大 <RepositoryFact name="courseCoverMaxMegabytes" /> MB で受け取り、カバー画像を差し替えるか外すか、コースを削除すると、そのファイルが削除されます。
 
 ## テンプレートバンドル [#template-bundles]
 
@@ -60,7 +62,7 @@ Worker が受け付けるアップロードは、レッスンの資料とコー�
 
 ## テスト
 
-Vitest では、`cloudflare:workers` が `src/platform/testing/mocks/cloudflare.ts` に解決され、`test` 環境の R2 バインディング（`MEDIA` と `BUNDLES`）ごとに、`get`（範囲指定を含む）、`head`、カスタムメタデータ付きのテキスト、バイト列、ファイルの `put`、`delete`、ページ単位の `list` を備えたインメモリのバケットが提供されます。`src/platform/testing/mocks/cache.ts` は Workers のキャッシュをスタブします。テストビルドは `.cloudflare/test-state` 配下のローカルの `saasyland-test` バケットと `saasyland-bundles-test` バケットを使います。
+Vitest では、`cloudflare:workers` が `src/platform/testing/mocks/cloudflare.ts` に解決され、`test` 環境の R2 バインディング（`MEDIA` と `BUNDLES`）ごとに、`get`（範囲指定を含む）、`head`、カスタムメタデータ付きのテキスト、バイト列、ファイルの `put`、`delete`、ページ単位の `list` を備えたインメモリのバケットが提供されます。`src/platform/testing/mocks/cache.ts` は Workers のキャッシュをスタブします。テストビルドは `.cloudflare/test-state` 配下にある `test` モードのローカルバケットを使います。
 
 ## 関連ページ
 

@@ -20,31 +20,25 @@ Cloudflare D1（SQLite）はアプリケーションのデータベースで、`
 
 ## テーブル
 
-各テーブルは `src/modules/<table>/` のモジュールに属し、モジュールは `<table>.schema.ts`（`drizzle-orm/sqlite-core`）に加えて、テーブルに操作がある場合は `.zod.ts`、`.constants.ts`、`.types.ts`、`use-cases/` を、ヘルパーが必要な場合は `.utils.ts` を持ちます。[モジュールカタログ](/docs/reference/modules)は、すべてのモジュールを、それぞれが持つテーブルとユースケースとともに、コードから読み取って一覧表示します。テーブルを所有しないコードにはモジュールを作りません。
-
-スキーマは共通の規約に従います。
-
-- 生成する ID は UUID v7 の文字列です。`order` と `subscription` は Polar のレコードを Polar の ID のままコピーします（[モジュール](/docs/conventions/modules#tables-that-mirror-a-provider)を参照）。`revoked_license_order` のキーは Polar の注文 ID、`business_profile` は唯一の行を `BUSINESS_PROFILE_ID` で保持し、`rate_limit` のキーはカウンターの `key`、`lesson_progress` のキーはユーザーとレッスンの組み合わせです。
-- 日付は `timestamp_ms` モードの `integer` カラムで、デフォルト値は `unixepoch() * 1000` です。`...timestamps()` はこの形で `createdAt` と `updatedAt` を追加し、`updatedAt` は更新のたびに現在時刻で書き換えられます。
-- 真偽値は `boolean` モードの `integer` カラムです。
-- リレーション、インデックス、一意制約、外部キーはスキーマ内で宣言します。
+各テーブルは `src/modules/<table>/` のモジュールに属します。スキーマが従うルールは[モジュール](/docs/conventions/modules)に、各モジュールのテーブルとユースケースをコードから読み取った一覧は[モジュールカタログ](/docs/reference/modules)にあります。
 
 ## アトミックな書き込み
 
 D1 にはインタラクティブなトランザクションがありません。`onConflictDoUpdate` を使ったアップサートのような 1 つのステートメントで操作をアトミックに保つか、`db.batch` で複数のステートメントをまとめてください。ページング付きの一覧を返すユースケースは、1 回のバッチでページとその合計件数を取得します（`src/modules/category/use-cases/get-categories.ts`）。
 
 ```ts
-const filter = data.kind && eq(category.kind, data.kind)
+const filter = matching(data)
 const [rows, totals] = await db.batch([
   db
     .select()
     .from(category)
     .where(filter)
-    .orderBy(desc(category.createdAt), desc(category.id))
+    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
     .limit(data.pageSize)
     .offset(data.pageIndex * data.pageSize),
   db.select({ total: count() }).from(category).where(filter),
 ])
+
 return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
 ```
 

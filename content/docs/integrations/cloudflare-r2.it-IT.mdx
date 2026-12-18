@@ -5,11 +5,13 @@ metaTitle: "Cloudflare R2: bucket per media e template"
 metaDescription: "I bucket MEDIA e BUNDLES: video, materiali delle lezioni e copertine dei corsi in archivio privato, e i bundle di template della CLI, serviti dal Worker."
 ---
 
-Ogni modalità collega un bucket R2 come `MEDIA` in `cloudflare.config.ts`: `saasyland` in produzione, `saasyland-preview` per la preview, un bucket locale `saasyland-local` per `bun run dev` e un bucket locale `saasyland-test` per la build di test. I bucket sono privati: l’accesso pubblico e l’URL `r2.dev` restano disattivati, e ogni lettura passa dal Worker. La funzionalità delle licenze collega un secondo bucket, `BUNDLES`, per i bundle di template della CLI (vedi [Bundle di template](#template-bundles)).
+Ogni modalità collega un bucket R2 come `MEDIA` in `cloudflare.config.ts`, e [File e variabili d’ambiente](/docs/reference/environment) indica il bucket di ogni modalità. I bucket sono privati: l’accesso pubblico e l’URL `r2.dev` restano disattivati, e ogni lettura passa dal Worker. La funzionalità delle licenze collega un secondo bucket, `BUNDLES`, per i bundle di template della CLI (vedi [Bundle di template](#template-bundles)).
 
 ## Struttura degli oggetti
 
 I file di ogni video si trovano sotto `videos/<videoId>/`, dove `videoId` è l’id della riga `video`. `videoObjectKey` e `videoDirectory` in `src/modules/video/video.files.ts` costruiscono le chiavi, e `mediaContentType` elenca gli unici nomi di file che possono essere caricati o serviti, con i relativi media type. Tutto il resto viene rifiutato.
+
+La registrazione di una lezione resta in `uploads/<uploadId>/source.<extension>`, chiave costruita da `videoUploadObjectKey` in `src/modules/video-upload/video-upload.files.ts`, finché l’encoder non l’ha trasformata in un video e cancellata.
 
 Ogni materiale di una lezione caricato si trova sotto `attachments/<attachmentId>/<fileName>`, dove `attachmentId` è l’id della riga `lesson_attachment` e `fileName` è il nome caricato ridotto a lettere, cifre, punti, trattini e trattini bassi. `attachmentObjectKey` e `attachmentContentType` in `src/modules/lesson-attachment/lesson-attachment.files.ts` costruiscono la chiave e danno il media type delle estensioni <RepositoryFact name="attachmentFileTypes" /> che possono essere caricate o servite.
 
@@ -27,18 +29,18 @@ Il player non vede mai una chiave del bucket. Una server function chiama `create
 - `signature` è un HMAC-SHA-256 di `<videoId>.<expiry>` con una chiave derivata da `AUTH_SECRET` tramite HKDF, quindi non serve alcun secret aggiuntivo e la chiave non viene usata per nient’altro.
 - Le playlist fanno riferimento a rendition, segmenti e sottotitoli con percorsi relativi, così un solo prefisso firmato copre l’intero stream.
 
-`src/server.ts` passa ogni richiesta `/media/` a uno degli elementi dei corsi di `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) prima del middleware del locale e di TanStack Start, e aggiunge i consueti header di sicurezza. Questi caricano `serveCover` per `/media/covers/`, `serveAttachment` per `/media/downloads/` e `serveMedia` (`src/modules/video/video.delivery.ts`) per ogni altro percorso, ciascuno con un `import()` dinamico. `serveMedia`:
+`src/server.ts` passa ogni richiesta `/media/` alla sua voce di `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) prima del middleware della lingua e di TanStack Start, e aggiunge i consueti header di sicurezza. Ogni voce carica il suo handler con un `import()` dinamico: `serveBusinessLogo` per `/media/logos/`, `serveCover` per `/media/covers/`, `serveAttachment` per `/media/downloads/` e `serveMedia` (`src/modules/video/video.delivery.ts`) per ogni altro percorso. `serveMedia`:
 
 - accetta solo `GET` e `HEAD` (altrimenti `405`);
 - restituisce `404` per un percorso che non è un file media elencato e `403` per una firma scaduta o errata;
 - risponde alle richieste `Range` con `206` e `Content-Range`, e con `416` a un intervallo al di fuori del file;
-- serve i file interi dalla cache di Workers quando può. Lì i file sono memorizzati sotto `/media/_/<videoId>/<file>`, senza la firma, così tutti gli spettatori condividono una sola copia in cache per località edge. Le risposte al browser sono `private, max-age=86400, immutable`.
+- serve i file interi dalla cache di Workers quando può. Lì i file sono memorizzati sotto `/media/_/<videoId>/<file>`, senza la firma, così tutti gli spettatori condividono una sola copia in cache per località edge. Le risposte al browser portano `CLIENT_CACHE_CONTROL`, che solo il browser di chi guarda può conservare.
 
 I percorsi firmati funzionano come link al portatore finché non scadono: chiunque ne possieda uno può riprodurre quel video. Il controllo su chi può guardarlo avviene quando il percorso viene emesso.
 
-I materiali delle lezioni usano lo stesso schema sotto `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>`, con una chiave propria e una durata di almeno <RepositoryFact name="signedDownloadHours" unit="hour" />. `getLesson` li firma solo per uno spettatore che può aprire la lezione. `serveAttachment` (`src/modules/lesson-attachment/lesson-attachment.delivery.ts`) riceve dal gestore di `/media/` le richieste sotto `/media/downloads/` al posto di `serveMedia`, accetta solo `GET` e `HEAD`, risponde `403` a una firma scaduta o errata e `404` per un file che non c’è, e serve il file con `Content-Disposition: attachment` e `Cache-Control: private, no-store`.
+I materiali delle lezioni usano lo stesso schema sotto `/media/downloads/<expiry>.<signature>/<attachmentId>/<fileName>`, con una chiave propria e una durata di almeno <RepositoryFact name="signedDownloadHours" unit="hour" />. `getLesson` li firma solo per uno spettatore che può aprire la lezione. `serveAttachment` (`src/modules/lesson-attachment/lesson-attachment.delivery.ts`) riceve le richieste sotto `/media/downloads/`, accetta solo `GET` e `HEAD`, risponde `403` a una firma scaduta o errata e `404` per un file che non c’è, e serve il file con `Content-Disposition: attachment` e `Cache-Control: private, no-store`.
 
-Le copertine dei corsi sono pubbliche e non firmate, in `/media/covers/<courseId>/<file>`, perché il catalogo, le pagine dei corsi e la landing page le mostrano a ogni visitatore. `serveCover` (`src/modules/course/course.delivery.ts`) accetta solo `GET` e `HEAD` (`405` altrimenti), risponde `404` a un percorso che non indica una copertina e a un file che non c’è, serve la copertina con `Cache-Control: public, max-age=31536000, immutable` e ne tiene una copia nella cache dei Workers `covers`. Ogni nuova copertina riceve un nuovo id, quindi nessuna copia in cache diventa obsoleta; vedi [Copertine dei corsi](/docs/features/courses#course-covers).
+Le copertine dei corsi sono pubbliche e non firmate, in `/media/covers/<courseId>/<file>`, perché il catalogo, le pagine dei corsi e la landing page le mostrano a ogni visitatore. `serveCover` (`src/modules/course/course.delivery.ts`) accetta solo `GET` e `HEAD` (`405` altrimenti), risponde `404` a un percorso che non indica una copertina e a un file che non c’è, serve la copertina con `IMMUTABLE_CACHE_CONTROL` (<RepositoryFact name="assetCacheDays" unit="day" />) e ne tiene una copia nella cache dei Workers `covers`. Ogni nuova copertina riceve un nuovo id, quindi nessuna copia in cache diventa obsoleta; vedi [Copertine dei corsi](/docs/features/courses#course-covers).
 
 Anche il logo dell’azienda è pubblico e non firmato, in `/media/logos/<file>`: la chiave R2 è `logos/<logoId>.<extension>`, costruita da `logoObjectKey` in `src/modules/business-profile/business-profile.logo.ts`, e `logoContentType` ne dà il tipo di media, WebP o PNG. `serveBusinessLogo` lo serve con le stesse regole e ne tiene una copia nella cache Workers `logos`; `REQUEST_HANDLERS` mette il suo handler prima di quelli dei corsi, quindi `/media/logos/` non li raggiunge mai. Vedi [Impostazioni dell’account](/docs/features/settings#business-profile).
 
@@ -46,9 +48,9 @@ Ogni handler, compreso `serveBundle` dei pacchetti di template, legge il suo ogg
 
 ## Caricamenti
 
-Il Worker non accetta caricamenti di video. `scripts/publish-video.ts` scrive ogni file nel bucket con `cf r2 objects put`, usando il tuo `vp exec cf auth login`; vedi [Video](/docs/features/videos). Quando si elimina un video dall’amministrazione, il prefisso viene elencato e gli oggetti vengono eliminati pagina per pagina tramite il binding.
+La registrazione di una lezione arriva nel bucket attraverso il Worker, a parti: `startVideoUpload` apre un caricamento multipart di R2 con il binding `MEDIA`, `uploadVideoPart` salva ogni parte con `uploadPart` e `completeVideoUpload` lo completa ([Caricamento a parti](/docs/features/videos#upload-in-parts)). `bun run video:encode:<environment>` e `video:publish:<environment>` scrivono gli stream codificati sotto `videos/<videoId>/` con `cf r2 objects put`, usando il tuo `vp exec cf auth login`. Eliminare una lezione, un capitolo o un corso rimuove i suoi caricamenti con `removeUploadObjects` (`src/modules/video-upload/video-upload.objects.ts`), che interrompe un caricamento multipart ancora in corso, e rimuovere un video elenca gli oggetti sotto il suo prefisso e li cancella pagina per pagina attraverso il binding.
 
-I materiali delle lezioni e le copertine dei corsi sono i due caricamenti che il Worker accetta. `uploadLessonAttachment` riceve da un amministratore un file fino a <RepositoryFact name="attachmentMaxMegabytes" /> MB e lo scrive tramite il binding. Eliminare un materiale, o la lezione, il capitolo o il corso a cui appartiene, ne elimina l’oggetto; vedi [Corsi](/docs/features/courses#materials). `uploadCourseCover` riceve da un amministratore le dimensioni di una copertina, ciascuna fino a <RepositoryFact name="courseCoverMaxMegabytes" /> MB, e sostituire o rimuovere la copertina, o eliminare il corso, ne elimina i file.
+Il Worker accetta anche i materiali delle lezioni, le copertine dei corsi e il logo dell’azienda. `uploadLessonAttachment` riceve da un amministratore un file fino a <RepositoryFact name="attachmentMaxMegabytes" /> MB e lo scrive tramite il binding. Eliminare un materiale, o la lezione, il capitolo o il corso a cui appartiene, ne elimina l’oggetto; vedi [Corsi](/docs/features/courses#materials). `uploadCourseCover` riceve da un amministratore le dimensioni di una copertina, ciascuna fino a <RepositoryFact name="courseCoverMaxMegabytes" /> MB, e sostituire o rimuovere la copertina, o eliminare il corso, ne elimina i file.
 
 ## Bundle di template [#template-bundles]
 
@@ -60,7 +62,7 @@ Contiene un oggetto per ogni release della CLI, il bundle di template della rele
 
 ## Test
 
-In Vitest, `cloudflare:workers` si risolve in `src/platform/testing/mocks/cloudflare.ts`, che fornisce un bucket in memoria per ogni binding R2 dell’ambiente `test`, `MEDIA` e `BUNDLES`, con `get` (compresi gli intervalli), `head`, `put` di testo, di byte o di un file con metadati personalizzati, `delete` e `list` paginato. `src/platform/testing/mocks/cache.ts` fa da stub della cache di Workers. La build di test usa i bucket locali `saasyland-test` e `saasyland-bundles-test` in `.cloudflare/test-state`.
+In Vitest, `cloudflare:workers` si risolve in `src/platform/testing/mocks/cloudflare.ts`, che fornisce un bucket in memoria per ogni binding R2 dell’ambiente `test`, `MEDIA` e `BUNDLES`, con `get` (compresi gli intervalli), `head`, `put` di testo, di byte o di un file con metadati personalizzati, `delete` e `list` paginato. `src/platform/testing/mocks/cache.ts` fa da stub della cache di Workers. La build di test usa i bucket locali della modalità `test` in `.cloudflare/test-state`.
 
 ## Pagine correlate
 

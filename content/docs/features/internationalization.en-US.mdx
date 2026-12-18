@@ -1,46 +1,9 @@
 ---
 title: "Internationalization and locales"
-description: "Supported locales, URL prefixes, the locale cookie and namespaced use-intl messages."
+description: "The locales a reader can choose, how dates, numbers and time zones are shown, and how switching language works."
 ---
 
-## Locales
-
-`I18N` in `src/integrations/use-intl/i18n.config.ts` defines the <RepositoryFact name="languages" /> locales <RepositoryFact name="supportedLocales" /> with `en-US` as the default, the cookie `saasyland.com_locale`, the default time zone `UTC` and the named date formats `FORMATS`.
-
-## URLs
-
-The default locale has no prefix; every other locale is a path prefix, for example `/docs` and `/pl-PL/docs`. For every `GET` and `HEAD` request the Worker (`resolveLocale` in `i18n.middleware.ts`) redirects non-canonical paths with a 308, keeping the query string: `/en-US/docs` becomes `/docs`, `/pl/docs` becomes `/pl-PL/docs` and `/docs/` becomes `/docs`. `/api` and `/_serverFn` paths never carry a prefix.
-
-The router `rewrite` in `src/router.tsx` removes the prefix from incoming URLs and adds it to outgoing ones, so routes and links use plain paths: `<Link to={ROUTES.AUTH.SIGN_IN}>`. Raw URLs in the current locale, such as Better Auth `callbackURL` and `errorCallbackURL`, come from `router.buildLocation(...).publicHref`; `localizePathname({ locale, pathname })` builds a URL for a given locale, such as the locale switcher's links and links in emails. `AriaProvider` localizes the `href` of React Aria components.
-
-## Locale cookie
-
-When the locale in a document URL differs from the cookie, the Worker sets the cookie on the response; no code chooses a locale from it. `getCurrentLocale()` works on both sides and reads the URL path, falling back to `en-US`. `/api` and server-function URLs have no prefix, so on the server it returns `en-US` for them. Emails get their locale from the flow instead: auth emails from its `callbackURL`, the newsletter confirmation from the `locale` the form sends.
-
-## Messages
-
-Messages are `messages/<locale>/<namespace>.json`; the file name is the namespace, for example `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` or `common`. Every page namespace has `metadata.title` and `metadata.description`.
-
-- Root namespaces (`common`, `components.*`, `errors*`, and the features' `navigation.*` and `dashboard.*` labels) are preloaded in the root `beforeLoad`.
-- A layout declares `NAMESPACES`, a page declares `NAMESPACE`. Both go into `staticData.namespaces` and are preloaded by the loader:
-
-```ts
-loader: async ({ context }) => {
-  const locale = getCurrentLocale()
-  const [metadata] = await Promise.all([
-    loadPageMetadata({ locale, namespace: NAMESPACE }),
-    preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-  ])
-  return { locale, metadata }
-},
-```
-
-- `TranslationsProvider` wraps the document body and merges the root namespaces with the namespaces of the matched routes into one `IntlProvider`, so error screens are translated too.
-- Emails load their namespace on the server with `loadNamespace`.
-
-## Components
-
-Each component calls `useTranslations` once and names the translator `t`. A component that needs two namespaces uses their common parent or `useTranslations()` with full keys.
+SaaSy Land serves every page in <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, with `en-US` as the default: `/docs` in English, `/pl-PL/docs` in Polish. This page covers what appears in the browser: dates, numbers and time zones, and switching language. How a locale reaches the URL, the cookie and the messages is in [Internationalization architecture](/docs/architecture/i18n-architecture), and how to add a message is in [Add translated messages](/docs/guides/i18n-messages).
 
 ## Dates, numbers and time zones
 
@@ -48,7 +11,7 @@ Dates and numbers are formatted with use-intl's `useFormatter` (`format.dateTime
 
 `TranslationsProvider` gives `IntlProvider` two more values:
 
-- `timeZone`: the `timezone` of the signed-in user from the current session query, or `I18N.DEFAULT_TIMEZONE` (`UTC`) without a session. `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) supplies it as the one hook of `TIME_ZONE_HOOKS` in `translations-provider.tsx` (see [Platform and testing](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)), and reads the session that the `/app`, `/admin` and auth route guards load and never fetches it itself, so prerendered public pages are the same for every visitor and hydrate unchanged. When the session query changes, for example after the user saves a new zone in [Account settings](/docs/features/settings), every date re-renders.
+- `timeZone`: the `timezone` of the signed-in user from the current session query, or `I18N.DEFAULT_TIMEZONE` (`UTC`) without a session. `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) supplies it as the one hook of `TIME_ZONE_HOOKS` in `translations-provider.tsx` (see [Platform layer](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)), and reads the session that the `/app`, `/admin` and auth route guards load and never fetches it itself, so prerendered public pages are the same for every visitor and hydrate unchanged. When the session query changes, for example after the user saves a new zone in [Account settings](/docs/features/settings), every date re-renders.
 - `formats`: `I18N.FORMATS`, the named date formats. `src/types/use-intl.d.ts` registers their names with use-intl, so an unknown name fails the type check.
 
 | Name            | English example | Use                                                                                                         |
@@ -70,13 +33,8 @@ A call can override one option of a named format: `format.dateTime(new Date(post
 
 A visitor whose browser prefers another of the site's languages is offered the same page in it, in a thin bar above the site header. The pages are prerendered and cached at the edge, the same for every visitor, so the server cannot choose the offer. Instead, an inline script in the document head (`localeSuggestionScript` in `src/lib/locale-suggestion.ts`, which TanStack Router's `ScriptOnce` writes with the page's nonce) runs before the body is painted: it takes the first language in `navigator.languages` that maps to a supported locale (`de-AT` maps to `de-DE` and `pt-PT` to `pt-BR`) and, when it differs from the page's `lang`, sets `data-locale-suggestion` on `<html>` to that locale. `LocaleSuggestion`, which `Navigation` renders between the **Skip to content** link and the header, renders the offer of every other locale on the server from the statically imported `locale-suggestion` messages, so each one speaks the language it offers, and CSS shows only the one the attribute names: the Languages icon, the message, which phones leave out, a link to the same page in that language and a close button. The bar carries `data-nosnippet`, so Google leaves its offers out of the snippets it shows for the page. While the attribute is set, the `--spacing-locale-banner` theme token takes the bar's height, and `--spacing-header` grows by it, so the header, the top padding of the pages, the sticky docs sidebar and table of contents, the mobile menu, the loading skeletons and `scroll-padding-top` all make room for the bar before the first paint, and nothing on the page moves ([Theme](/docs/ui/theme#tokens)). It never redirects, as [Google advises](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites), and a browser that prefers the page's own language never sees it. Following the offer, closing the bar, pressing Escape inside it or choosing a language in any of the three controls stores `locale-suggestion` in `localStorage`, and the offer does not come back; closing the bar and Escape also remove the attribute, so the bar goes and the header moves up at once. A browser that blocks storage is offered nothing, since it could not remember a dismissal. The admin console and the customer workspace do not show it. Browser tests turn it off with the `localeSuggestionEnabled` option of `e2e/fixtures/test.ts`, and `locale-suggestion.spec.ts` turns it back on and checks that the bar is in place from the first paint and that nothing on the page moves down while it loads.
 
-## Checks
-
-`bun run check:i18n` checks the messages: key parity across locales, static keys resolved in their `useTranslations` scope, keys that no source file renders, ICU message syntax, forms of address that the locale does not use and the closing punctuation of headings and labels. `bun run check:content` checks the docs, the blog and the changelog: content parity, identical code blocks and the form of address.
-
 ## Related guides
 
-- [i18n architecture](/docs/architecture/i18n-architecture)
+- [Internationalization architecture](/docs/architecture/i18n-architecture)
 - [i18n messages](/docs/guides/i18n-messages)
-- [use-intl](/docs/integrations/use-intl)
 - [TanStack Start i18n: Routes, use-intl and SEO](/blog/tanstack-start-i18n)

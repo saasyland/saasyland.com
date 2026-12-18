@@ -93,7 +93,7 @@ export const ROLES = {
 
 An operation on the caller's own data reads the user from the session, never from the input. `save-lesson-progress.ts` writes `userId: context.auth.user.id`, and `get-current-license.ts` reads `getLicense(context.auth.user.id)`. An input that carries a user ID is an admin operation and checks a permission.
 
-## Errors
+## Errors [#errors]
 
 Server code throws `AppError` with a code from `ERROR_CODES` in `src/modules/_core/constants/errors.ts`:
 

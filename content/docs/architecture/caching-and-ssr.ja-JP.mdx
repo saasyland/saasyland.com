@@ -6,18 +6,16 @@ metaTitle: "キャッシュと SSR：クエリ、プリレンダリング、KV"
 
 ## クエリキャッシュ
 
-`getRouter` はリクエストごとに新しい `QueryClient` を作成するため、サーバー上でユーザー間にデータが漏れることはありません。デフォルト値は次のとおりです。
+`getRouter` はリクエストごとに新しい `QueryClient` を作成するため、サーバー上でユーザー間にデータが漏れることはありません。`setupRouterSsrQueryIntegration` はサーバーのキャッシュを HTML にシリアライズし、ブラウザでハイドレートします。デフォルト値は次のとおりです。
 
-| 設定                                 | 値                                                                                                                                                                     |
-| ------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| クエリの `staleTime`                 | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                                          |
-| クエリの `gcTime`                    | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                                             |
-| ルーターの `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                                  |
-| プリロード                           | インテント時。ページがアイドルになると[ヘッダーのページ](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)も（クローラーは操作の後のみ） |
+| 設定                                 | 値                                                                                                                                                                               |
+| ------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| クエリの `staleTime`                 | <RepositoryFact name="queryStaleTimeMinutes" unit="minute" />                                                                                                                    |
+| クエリの `gcTime`                    | <RepositoryFact name="queryGcTimeMinutes" unit="minute" />                                                                                                                       |
+| ルーターの `defaultPreloadStaleTime` | <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />                                                                                                            |
+| プリロード                           | インテント時。[ヘッダーのページ](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click)は最初の操作の後、ページの読み込みが終わってアイドルになったとき |
 
-何が新しいかを決めるのは TanStack Query だけです。`defaultPreloadStaleTime` は TanStack Router の TanStack Query との併用ガイドが求めるとおり <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> で、`defaultStaleTime` はルーターの既定値のままです。そのためルーターはプリロードとナビゲーションのたびにルートの loader を実行し、loader はクエリキャッシュを読み、キャッシュは欠けているか古くなったものだけを取得します。
-
-ローダーは `queryClient.query({ ...options, staleTime: "static" })` でキャッシュを埋め、コンポーネントは `useSuspenseQuery` で同じキーを読み取ります。例外はコースのページと管理画面のコースエディターです。`invalidateQueries` は `static` のクエリを再取得しないため、レッスンの完了後やエディターで変更を保存した後にカリキュラムを更新できるよう、これらのクエリは `staleTime: COURSE_STALE_MS`（<RepositoryFact name="courseStaleMinutes" unit="minute" />）を使います。`setupRouterSsrQueryIntegration` はサーバーのキャッシュを HTML にシリアライズし、ブラウザでハイドレートします。
+これらの既定値の背後にあるルール、つまり何が新しいかを TanStack Query だけが決める理由、ローダーがコンポーネントの読むキャッシュをどう埋めるか、コースのページが独自の `staleTime` を保つ理由は、[データの取得とキャッシュ](/docs/conventions/data-fetching)で説明しています。
 
 - **翻訳メッセージ**は、ロケールと名前空間ごとに、`staleTime` と `gcTime` を無限に設定してキャッシュされます。
 - **セッションクエリ**（`getCurrentSessionQuery`）の `staleTime` は <RepositoryFact name="sessionStaleTimeMinutes" unit="minute" /> です。ルートガードは、キャッシュ済みのセッションが新しいうちはそれでナビゲーションを通し、古くなったら再取得します。サーバー関数が `UNAUTHORIZED` または `FORBIDDEN` を返すと、`auth.routes.ts` の `recheckRefusedSession` がセッションを確認し直し、変わっていればガードがもう一度実行されます。サインイン中のユーザーが変わると、ガードは `meta: { public: true }` が付いていないすべてのクエリを削除します。翻訳や、プリレンダリングされたページのレンダリングに使われたスター数などの公開クエリは、キャッシュに残ります。[公開クエリ](/docs/conventions/data-fetching#public-queries) を参照してください。
@@ -35,7 +33,7 @@ Worker は、アプリケーションを読み込む前に、`ASSETS` バイン�
 
 - **KV（`CACHE`）** には、`src/integrations/github/github.stars.ts` 用の GitHub スター数、各ページの価格の元になる Polar の価格スナップショット、ブログエディターの GitHub App トークンを保存します（[Cloudflare KV](/docs/integrations/cloudflare-kv)）。スター数は Cron Trigger が<RepositoryFact name="starCountRefreshHours" unit="hour" />ごとに更新するため、リクエストは読み取るだけです。
 - **D1（`DB`）** にはセッションとレート制限のカウンターを保存します。書き込みは呼び出しのたびに D1 でセッションを確認し、Better Auth の署名付きクッキーキャッシュ（最大 <RepositoryFact name="sessionCookieCacheSeconds" unit="second" /> 前のもの）を受け入れるのは `GET` の読み取りだけです。セッションチェックはリクエストの残りの処理の間メモ化されます（[セキュリティと堅牢化](/docs/features/security)）。
-- **Workers のキャッシュ** には、`serveMedia` が R2 から読み取った動画ファイルを、署名を除いた `/media/_/<videoId>/<file>` の下に保持します。そのため、同じエッジロケーションの視聴者は、キャッシュされた 1 つのコピーを共有します。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。 `serveCover` は、コースのカバー画像を専用の Workers キャッシュ `covers` に公開パスのまま保持し、新しいカバー画像には毎回新しい ID が付くため、`public, max-age=31536000, immutable` で送ります。
+- **Workers のキャッシュ** には、`serveMedia` が R2 から読み取った動画ファイルを、署名を除いた `/media/_/<videoId>/<file>` の下に保持します。そのため、同じエッジロケーションの視聴者は、キャッシュされた 1 つのコピーを共有します。[Cloudflare R2](/docs/integrations/cloudflare-r2) を参照してください。 `serveCover` は、コースのカバー画像を専用の Workers キャッシュ `covers` に公開パスのまま保持し、新しいカバー画像には毎回新しい ID が付くため、`IMMUTABLE_CACHE_CONTROL`（<RepositoryFact name="assetCacheDays" unit="day" />） で送ります。
 - サーバー関数が、キャッシュされたデータをもとに権限を判断することはありません。
 
 ## 関連ページ

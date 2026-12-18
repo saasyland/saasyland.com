@@ -14,12 +14,15 @@ messages/<locale>/<namespace>.json   One file per translation namespace
 e2e/                                 Playwright specs, page objects, fixtures
 scripts/                             Programs (checks, generators, build, deploy, seed, video, Git hooks), each imported only by its own test
 public/                              Fonts and other static files
+remotion/                            The landing videos, a project with its own packages
 src/
 ├── routes/                          Flat TanStack file routes
 │   └── api/                         HTTP handlers
 ├── routes.ts                        ROUTES: every path and the unlisted ones, with no import
+├── routeTree.gen.ts                 Route tree that the router plugin writes
 ├── router.tsx                       Router, QueryClient, locale rewrite
 ├── server.ts                        Worker entry
+├── start.ts                         TanStack Start instance: same-origin check for server functions
 ├── modules/
 │   ├── _core/
 │   │   ├── constants/               Hand-written values and their types, one file per topic
@@ -36,6 +39,7 @@ src/
 ├── presentation/
 │   ├── components/
 │   │   ├── shadcn/                  Generated primitives
+│   │   │   └── _lib/                buttonVariants, outside the component file
 │   │   └── custom/
 │   │       ├── footer.tsx           Shared components, flat
 │   │       ├── data-grid.tsx
@@ -76,7 +80,7 @@ src/
 - **Shared components are flat.** A component used across the site is a single file directly in `presentation/components/custom`.
 - **A folder for each part of the site.** Components used by one part of the site live in `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` or `settings/`, which holds the settings sections and rows that `/app/settings` and `/admin/settings` share. Admin pages get their own folder, such as `admin/users/`. The landing page splits into `sections/` (one file per page section) and `components/` (pieces the sections share).
 - **One widget, dialog, form or column set per file.** Do not split a component into a wrapper and a `-content` file.
-- **No nested helper folders.** Component folders never contain `components/`, `constants/`, `hooks/`, `lib/` or `types/` subfolders, and no `.ts` helper file sits next to a component. A constant used by one component stays in that component's file.
+- **No nested helper folders.** Component folders never contain `components/`, `constants/`, `hooks/`, `lib/` or `types/` subfolders, and no `.ts` helper file sits next to a component. A constant used by one component stays in that component's file. The one exception is `landing-page/components/`, the pieces its sections share.
 - **Values and functions live apart.** A hand-written constant goes in a constants file (`<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/`), and a function in the matching `utils` file or in `src/lib`, which exports no constant. Everything about one vendor sits in its folder of `src/integrations`; see [Files and naming](/docs/conventions/files-and-naming).
 - **Programs go in `scripts/`, lint configuration in `src/platform/lint/`.** `scripts/` holds only what `package.json`, the Git hooks and the workflows run. No program imports another and only a program's own test, `<program>.test.ts`, imports it, as `src/__test__/scripts-imports.test.ts` checks; the code that programs share lives in `src/platform/`. `src/platform/lint/` holds the oxlint plugins, the lint exceptions and the Sonar rules that `vite.config.ts` loads.
 - **Cloudflare code sits in two folders.** `src/platform/` is how the app runs on the Worker: its bindings, build output, deployment and local and dev servers. `src/integrations/cloudflare/` holds the Cloudflare products the app uses as features, Analytics Engine today.
@@ -85,7 +89,7 @@ src/
 - **Every menu goes in `src/data/navigation.ts`.** The menus are literal lists there, and the file imports only `lucide-react`, `~/src/routes` and `~/src/data/navigation.constants`, because the Remotion project reads the admin menu with only Remotion's own packages installed.
 - **Live site checks go in `src/platform/deployment.ts`**, as `LIVE_SITE_CHECKS`, beside `verifyDeployment`, which requests them.
 - **Permission statements go in `APP_STATEMENTS` in `src/integrations/better-auth/auth.access.ts`**, so that a person reviews every change to them, as they review who may open paid lessons in `src/modules/lesson/lesson.access.ts` and which code each Polar webhook event reaches in `src/integrations/polar/polar.webhooks.ts`.
-- **Generated files are not edited by hand.** The router plugin writes `src/routeTree.gen.ts`, `bun run typegen` and every `vp dev` and `vp build` write `.cloudflare/types/index.d.ts`, which Git ignores, and `bun run generate:cn` and `bun run generate:repository-facts` write `.source/`.
+- **Generated files are not edited by hand.** The router plugin writes `src/routeTree.gen.ts`, `bun run typegen` and every `vp dev` and `vp build` write `.cloudflare/types/index.d.ts`, which Git ignores, and Fumadocs MDX, `bun run generate:cn`, `bun run generate:repository-facts` and the Tailwind CSS and dev site icon plugins write `.source/`.
 
 ## Root files [#root-files]
 

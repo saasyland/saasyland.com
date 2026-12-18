@@ -1,6 +1,6 @@
 ---
-title: "Routes et livraison"
-description: "Comment les fichiers de route sont nommés et structurés, et comment le routeur est configuré."
+title: "Routeur et fichiers de route"
+description: "Comment les fichiers de route correspondent aux URL, comment le routeur est configuré et comment un onglet ouvert se rétablit après un déploiement."
 ---
 
 ## Fichiers de route
@@ -21,94 +21,13 @@ Les routes sont des fichiers à plat dans `src/routes`. Les points deviennent de
 
 Les identifiants passés à `createFileRoute("…")` sont des littéraux de chaîne maintenus par le générateur du routeur, qui écrit aussi `src/routeTree.gen.ts`. Les fichiers des dossiers `__test__` sont ignorés. Chaque URL a une constante dans `ROUTES` (`src/routes.ts`), et les liens utilisent `<Link to={ROUTES.X}>`.
 
-## Routes de page
-
-Une route de page définit un composant `<Name>Page`, une constante `NAMESPACE` juste au-dessus de `export const Route`, et un loader qui charge les métadonnées de la page et le namespace dans un seul `Promise.all` :
-
-```tsx
-const NAMESPACE = "pages.legal.terms"
-
-export const Route = createFileRoute("/_site/_marketing/terms")({
-  component: TermsPage,
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-    return { locale, metadata }
-  },
-  head: pageHead(ROUTES.TERMS),
-  pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
-})
-```
-
-Les données dont la première partie de la réponse a besoin vont dans le même `Promise.all`, par exemple `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` dans `admin.users.all.tsx`, et les sections secondaires arrivent en streaming dans leurs squelettes ([Sections en streaming](/docs/conventions/routes#streamed-sections)). `pageHead` de `src/lib/seo.ts` construit les balises de titre, de description, d’URL canonique, `hreflang`, Open Graph et d’image de partage à partir des `metadata` renvoyées par le loader ; voir [Référencement et aperçus sociaux](/docs/features/seo).
-
-## Routes de layout
-
-Une route de layout définit un composant `<Name>Layout`, un tableau `NAMESPACES` et, pour les zones protégées, un guard dans `beforeLoad`. Ses `NAMESPACES` nomment chaque namespace dont ses pages ont besoin, y compris ceux d’autres fonctionnalités, et un paramètre de recherche est validé par les pages qui le lisent, comme le font les pages de licence `/app` et `/app/license` avec `tier` :
-
-```tsx title="src/routes/app.tsx"
-const NAMESPACES = [
-  "auth.dates",
-  "auth.errors",
-  "auth.form",
-  "auth.layout",
-  "auth.security",
-  "auth.session",
-  "auth.validations",
-  "components.custom.command-palette",
-  "components.custom.continue-learning",
-  "components.custom.course-commands",
-  "components.custom.keyboard-shortcuts",
-  "components.custom.license-key-command",
-  "components.custom.recent-orders",
-  "countries",
-  "pages.app.sidebar",
-  "pages.billing",
-  "pages.license",
-  "pages.withdrawal",
-  "timezones",
-  "withdrawal.validations",
-] as const
-
-export const Route = createFileRoute("/app")({
-  beforeLoad: requireSignedIn,
-  component: AppLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
-  pendingComponent: AppPending,
-  staticData: { namespaces: NAMESPACES },
-})
-```
-
-Les guards `requireSignedIn`, `requireAdmin`, `requirePermission`, `redirectIfSignedIn`, `redirectIfVerified` et `redirectAfterAuth` proviennent de `src/integrations/better-auth/auth.routes.ts`.
-
-## Squelettes de chargement
-
-La plupart des navigations se terminent avant qu’une interface d’attente n’apparaisse : les liens préchargent leur route au survol et au toucher, et les pages publiques sont prérendues. Lorsqu’une navigation n’est pas terminée après `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, le routeur affiche le squelette de la route et, comme `defaultPendingMinMs` vaut <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, le retire dès que la page est prête. Cela arrive avec une connexion lente ou lors de la première requête adressée à un nouvel isolat du Worker (voir [Performances](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)).
-
-Il n’y a pas de composant de chargement par défaut. Chaque route de layout et de page définit son propre `pendingComponent`. Les pages de la documentation sont dessinées dans le layout de la documentation : `_site.docs.index.tsx` et `_site.docs.$.tsx` affichent `DocsIndexPending` et `DocsPagePending`, l’article et sa table des matières à côté de la barre latérale, et le layout `docs` affiche `DocsPending` lorsque quelqu’un arrive dans la documentation depuis une autre page. Les routes du journal des modifications, `_site.docs.project.changelog.index.tsx` et `_site.docs.project.changelog.page.$page.tsx`, affichent aussi `DocsPagePending`. Chaque squelette reproduit la page qu’il remplace :
-
-- **Les squelettes de page**, comme `SignInPending` et `LegalPending`, se trouvent dans le fichier de squelettes de la fonctionnalité et marquent leur élément racine avec `aria-busy="true"`. Ces fichiers sont `custom/auth/auth-pending.tsx`, les fichiers d’administration dans `custom/admin/` (`admin-pending.tsx` pour le layout, un fichier `<feature>-pending.tsx` par fonctionnalité, comme `products-pending.tsx`, et des blocs partagés dans `pending-blocks.tsx`), les fichiers de l’espace client dans `custom/app/` (`app-pending.tsx` pour le layout, `auth-pending.tsx`, `courses-pending.tsx` et `license-pending.tsx`), l’en-tête de page que partagent la console d’administration et l’espace client, `PageHeaderPending` dans `page-header.tsx`, les fichiers du layout public à la racine de `custom/` (`marketing-pending.tsx` pour le layout, `home-pending.tsx`, `features-pending.tsx`, `legal-pending.tsx`, `newsletter-pending.tsx` et `withdrawal-pending.tsx`), `custom/product-pages/product-page-pending.tsx`, `custom/billing/billing-pending.tsx`, `custom/blog/blog-pending.tsx`, `custom/courses/courses-pending.tsx` et `custom/docs-pending.tsx`.
-- **Les squelettes de layout**, comme `AuthPending` et `MarketingPending`, affichent le cadre du layout et, à l’intérieur, le `pendingComponent` de la première route sous le layout qui correspond au chemin courant et en définit un, que `usePendingRoute` de `src/hooks/use-pending-route.ts` lit dans l’arbre des routes. Quand on arrive dans une zone depuis une autre partie du site, c’est donc la bonne page qui s’affiche, et un squelette de layout situé un niveau plus bas, comme `AdminUsersPending`, fait de même pour ses propres pages. Les éléments du cadre qui n’ont pas besoin de données, comme `Wordmark` et `PageFrame`, sont réellement rendus, et l’en-tête du site reste à l’écran, car le layout `_site` qui l’affiche n’a pas de loader à attendre.
-- **Les espaces réservés de texte** sont des barres `Skeleton` qui portent le jeton typographique de l’élément réel plus `h-lh scale-y-70`, de sorte que chaque barre remplit exactement une boîte de ligne. Les blocs reprennent les hauteurs et les rayons réels. Les listes tirent leur longueur des mêmes constantes que l’interface, comme `OAUTH_PROVIDERS` dans `src/data/auth.ts` et `AUTH_ASSURANCES` dans `auth-pending.tsx`.
-
-Quand vous ajoutez une page, ajoutez son squelette au fichier de squelettes de la fonctionnalité et définissez-le comme `pendingComponent` de la route ; les squelettes de layout l’y trouvent.
-
-## Autres aspects des routes
-
-- **Les paramètres de recherche** sont analysés par `validateSearch` dans la route, par exemple le paramètre `tab` de `/app/settings`. Le schéma est un `zod.object` construit à partir des utilitaires de `src/lib/search-params.ts` : `searchText()` et `searchFlag()` donnent `undefined` pour une valeur absente, vide ou mal formée, et `searchChoice({ choices, fallback })` donne la valeur de repli. `searchParam(schema)` donne `undefined` sauf si la valeur respecte un autre schéma zod, comme le jeton de la newsletter.
-- **Les fonctions serveur propres à une seule route** peuvent être définies dans le fichier de route avec `createServerFn`.
-- **Le contenu produit au build** : les loaders de la documentation, du blog et de la landing page lisent les index de contenu depuis `virtual:content-indexes`, des fichiers sous `/_build/` ; ils n’ont donc besoin d’aucune fonction serveur et s’exécutent dans le navigateur lors d’une navigation côté client (voir [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
-- **Les endpoints HTTP** se trouvent dans `src/routes/api`. Voir [Handlers HTTP de TanStack Start](/docs/architecture/api-layer).
+[Fichiers de route](/docs/conventions/routes) décrit comment écrire une route de page et une route de layout : le loader, le guard, les paramètres de recherche et le squelette. Les fichiers sous `src/routes/api` répondent à des requêtes HTTP et n’affichent rien ([Handlers HTTP de TanStack Start](/docs/architecture/api-layer)). Les loaders de la documentation, du blog et de la landing page lisent les index de contenu depuis `virtual:content-indexes`, des fichiers sous `/_build/` ; ils n’ont donc besoin d’aucune fonction serveur et s’exécutent dans le navigateur lors d’une navigation côté client (voir [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
 
 ## Routeur
 
 `src/router.tsx` exporte `getRouter`, qui crée un nouveau `QueryClient` et un nouveau routeur pour chaque requête. Il définit :
 
-- les composants par défaut d’erreur et de page introuvable, issus de `presentation/components/custom`, et aucun composant de chargement par défaut (voir [Squelettes de chargement](#squelettes-de-chargement))
+- les composants par défaut d’erreur et de page introuvable, issus de `presentation/components/custom`, et aucun composant de chargement par défaut (voir [Squelettes](/docs/conventions/routes#skeletons))
 - le préchargement à l’intention et un `defaultPreloadStaleTime` de <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, si bien que c’est TanStack Query, et non le routeur, qui décide si une page préchargée ou revisitée récupère encore quelque chose (voir [Cache et SSR](/docs/architecture/caching-and-ssr) et [Performances](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - un `rewrite` qui retire le préfixe de locale des URL entrantes et le rajoute aux liens générés
 - l’intégration SSR des queries via `setupRouterSsrQueryIntegration`
@@ -128,12 +47,13 @@ Pour une telle erreur, `DefaultError` charge comme une nouvelle page l’adresse
 
 Safari annule les fichiers qu’une page charge encore dès que le visiteur commence à la quitter : un chunk ou une feuille de style en cours de chargement échoue alors comme si un déploiement l’avait supprimé. Un script en ligne placé en premier dans le head de chaque page note donc, avant que le moindre code de la page ne s’exécute, le moment où la page reçoit `beforeunload`, et l’oublie quand un `pointerdown` ou un `keydown` montre que le visiteur est resté, ou qu’un `pageshow` venu du cache de navigation (`persisted`) montre qu’il est revenu (`trackPageLeaving` dans `src/platform/page-leaving.ts`). Le code de l’application ne lit cette note qu’au travers de `isPageLeaving`, et `DefaultError` attend avec `whenPageStays` qu’elle ait disparu avant de recharger la page. Le premier `pageshow` de la page elle-même ne montre ni l’un ni l’autre : Safari déclenche l’événement `load` de la page, et ce `pageshow` avec lui, après `beforeunload` quand les derniers fichiers de la page arrivent au moment même où le visiteur part. Un visiteur qui s’en va arrive sur la page qu’il a demandée au lieu d’être renvoyé sur celle qu’il quittait, et celui qui revient sur la page ou y reste obtient alors le rechargement. `stale-build.spec.ts` retient le code de la route d’une leçon, part vers la politique de confidentialité, annule le code et vérifie que la politique de confidentialité s’ouvre et que la leçon n’est pas redemandée, y compris quand le premier `pageshow` de la leçon arrive pendant que le visiteur part. Il commence aussi à quitter la politique de confidentialité avant que son script d’entrée ne se soit exécuté, et vérifie que la page se recharge dès que le visiteur reste, et qu’un visiteur qui suit plutôt un lien arrive sur la page que ce lien ouvre.
 
-Un préchargement échoué ne consomme rien. Le survol d’un lien précharge sa route, comme le fait l’en-tête pour ses propres liens dès qu’une page est inactive ; si cela échoue, aucun composant d’erreur ne s’affiche, et le routeur redemande le chunk lors du clic. `e2e/specs/stale-build.spec.ts` active l’économiseur de données, pour que l’en-tête ne charge pas le blog avant, retire les chunks du blog d’une page ouverte et vérifie qu’un clic, y compris après un survol dont le préchargement a échoué, arrive sur le blog après un rechargement, et qu’une page dont les chunks manquent toujours affiche la page d’erreur après un rechargement par `DefaultError`.
+Un préchargement échoué ne consomme rien. Le survol d’un lien précharge sa route, comme le fait l’en-tête pour ses propres liens après la première interaction, dès que la page est inactive ; si cela échoue, aucun composant d’erreur ne s’affiche, et le routeur redemande le chunk lors du clic. `e2e/specs/stale-build.spec.ts` active l’économiseur de données, pour que l’en-tête ne charge pas le blog avant, retire les chunks du blog d’une page ouverte et vérifie qu’un clic, y compris après un survol dont le préchargement a échoué, arrive sur le blog après un rechargement, et qu’une page dont les chunks manquent toujours affiche la page d’erreur après un rechargement par `DefaultError`.
 
 Une page qui se charge alors qu’un déploiement se propage encore peut demander son propre script d’entrée ou sa feuille de style à un point de présence qui n’a pas encore la nouvelle version. Aucun code de l’application ne s’exécute sur une telle page : un script en ligne dans le head de la page, `recoverMissingFiles`, redemande donc le fichier et charge la page une nouvelle fois ; voir [Fichiers statiques et déploiements](/docs/integrations/cloudflare-workers#static-files-and-deploys).
 
 ## Pages associées
 
 - [Cycle de vie d’une requête](/docs/architecture/request-lifecycle)
+- [Fichiers de route](/docs/conventions/routes)
 - [Routes](/docs/reference/routes)
 - [Ajouter une page d’administration](/docs/guides/add-an-admin-page)

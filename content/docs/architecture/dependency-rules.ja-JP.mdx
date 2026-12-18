@@ -16,7 +16,7 @@ metaTitle: "依存関係のルール：import とサーバーコード"
 | `src/routes.ts`                                                         | なし                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | すべて（あらゆる実行環境が読み込むため）                     |
 | `src/data/navigation.ts`                                                | `lucide-react`、`~/src/routes`、`~/src/data/navigation.constants`                                                                                                                                                                                                                                                                                                                                                                                                     | それ以外のすべて（Remotion プロジェクトが読み込むため）      |
 
-ブラウザで安全に使えるインテグレーションには、`i18n.paths.ts`、`i18n.utils.ts`、`auth.client.ts`、`auth.access.ts`、`auth.roles.ts`、`form.fields.ts` があります。`auth.access.ts` は権限ステートメントを自分で宣言し、`auth.roles.ts` からはロールコードと `isRole` だけをインポートします。`src/routes.ts` が何かをインポートしたとき、または `src/data/navigation.ts` が 3 つのモジュール以外をインポートしたときは、`src/__test__/source-layout.test.ts` が失敗します。
+ブラウザで安全に使えるインテグレーションには、`i18n.paths.ts`、`i18n.utils.ts`、`auth.client.ts`、`auth.access.ts`、`auth.roles.ts`、`form.fields.ts` があります。`auth.access.ts` は権限ステートメントを自分で宣言し、`auth.roles.ts` からはロールコードと `isRole` だけをインポートします。`src/routes.ts` が何かをインポートしたとき、または `src/data/navigation.ts` が 3 つのモジュール以外をインポートしたときは、`src/__test__/source-layout.test.ts` が失敗します。コンポーネントをインポートする唯一のインテグレーションは `fumadocs.docs.ts` です。Fumadocs のローダーは、描画するページコンポーネントの `docs-content.tsx` と `changelog-page.tsx` を動的な `import()` で読み込みます。
 
 ## サーバー専用の境界
 
@@ -24,7 +24,7 @@ metaTitle: "依存関係のルール：import とサーバーコード"
 - **サーバー専用モジュール。** シークレットやバインディングを読み取るファイルは `import "@tanstack/react-start/server-only"` で始まり、これによってクライアントビルドから除外されます。例：`drizzle.database.ts`、`auth.server.ts`、`polar.config.ts`、`resend.utils.ts`、`src/modules/rate-limit/rate-limit.limiter.ts`、`i18n.middleware.ts`。例外は、`src/integrations/github/github.star-query.ts` や `deactivate-license.ts` のようにサーバー関数をエクスポートするファイルです。コンポーネントが RPC 呼び出しのためにインポートするため、`env` はハンドラーとそこから呼ばれるヘルパーの中でだけ読み取ります。ビルドはこれらをクライアントバンドルから除外します。
 - **環境ごとの関数。** `createServerOnlyFn` は、サーバーでのみ実行されるコード（`getRequestSession`）をラップします。`createIsomorphicFn` は、サーバーとブラウザで別々の実装を提供します（`getCurrentLocale`）。
 - **バインディングとシークレット**は `cloudflare:workers` の `env` から取得し、サーバーコード、つまりサーバー専用モジュール、サーバー関数のハンドラー、およびそれらだけがインポートするヘルパーでのみ読み取ります。クライアントアセットが `cloudflare:workers` をインポートしている場合、`scripts/verify-build.ts` がビルドを失敗させます。
-- **Worker のエントリー。** `src/server.ts` は、静的ファイルが応答しないすべてのリクエストで実行されます。`/_build/`、`/fonts/`、`/images/` 配下のファイル、`robots.txt`、`llms.txt`、そのほかのすべての静的ファイルは、Worker を実行せずに Cloudflare が配信し、`cloudflare.config.ts` の `htmlHandling: "none"` によって、すべてのページは Worker に任されます。そのため静的インポートを最小限に抑えています。`src/platform/worker/request-handlers.ts` で宣言する `REQUEST_HANDLERS` の各エントリーは、自分のパスの場合にだけハンドラーを動的 `import()` で読み込みます。`/media/` パスでは `serveBusinessLogo`、`serveCover`、`serveAttachment`、`serveMedia` のいずれか、`/sitemap.xml` では `serveSitemapIndex`、`/sitemap-courses.xml` では `serveCourseSitemap`、`/bundles/` パスでは `serveBundle` です。`src/server.ts` も同じように、ハンドラーにもビルドのファイルにも応答されなかったリクエストの場合にだけ、移動したアドレスの表とともに `findMovedPage`（`src/lib/moved-pages.ts`）を読み込みます。また、`src/platform/app-response.ts` はプリレンダリング済みのファイルがないページの場合にだけ TanStack Start のハンドラーを読み込みます。
+- **Worker のエントリー。** `src/server.ts` は、静的ファイルが応答しないすべてのリクエストで実行されます。`/_build/`、`/fonts/`、`/images/` 配下のファイル、`robots.txt`、`llms.txt`、そのほかのすべての静的ファイルは、Worker を実行せずに Cloudflare が配信し、`cloudflare.config.ts` の `htmlHandling: "none"` によって、すべてのページは Worker に任されます。そのため静的インポートを最小限に抑えています。`src/platform/worker/request-handlers.ts` で宣言する `REQUEST_HANDLERS` の各エントリーは、自分のパスの場合にだけハンドラーを動的 `import()` で読み込みます（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)）。`src/server.ts` も同じように、ハンドラーにもビルドのファイルにも応答されなかったリクエストの場合にだけ、移動したアドレスの表とともに `findMovedPage`（`src/lib/moved-pages.ts`）を読み込みます。また、`src/platform/app-response.ts` はプリレンダリング済みのファイルがないページの場合にだけ TanStack Start のハンドラーを読み込みます。
 
 ```ts
 import "@tanstack/react-start/server-only"
@@ -41,5 +41,5 @@ export const db = drizzle(env.DB, { schema })
 ## 関連ページ
 
 - [ディレクトリ構成](/docs/architecture/directory-structure)
-- [サーバー関数とユースケース](/docs/architecture/modules-and-use-cases)
+- [モジュールとユースケース](/docs/architecture/modules-and-use-cases)
 - [リクエストのライフサイクル](/docs/architecture/request-lifecycle)

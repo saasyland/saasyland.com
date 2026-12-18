@@ -75,7 +75,7 @@ export const Route = createFileRoute("/admin/analytics")({
 
 Las queries que necesita la primera parte de la respuesta de la página van en el mismo `Promise.all`, por ejemplo `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` en `src/routes/admin.users.all.tsx`; una sección que puede esperar, como una estadística o un panel, llega en cambio en streaming a su esqueleto ([Secciones en streaming](/docs/conventions/routes#streamed-sections)). `pageHead` construye el título, la descripción, la URL canónica y los enlaces a los demás idiomas a partir de `metadata` del loader. `AdminAnalyticsPending` es el esqueleto propio de la página, que solo se muestra cuando una navegación tarda más de <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Escríbelo en el archivo de esqueletos de su parte del sitio, aquí `custom/admin/analytics-pending.tsx`, a partir de `PageHeaderPending` de `page-header.tsx` para la cabecera y los bloques de `pending-blocks.tsx`, de modo que reproduzca la estructura de la página. El esqueleto del layout de administración lo lee de la ruta, así que también se muestra cuando alguien entra en `/admin/analytics` desde fuera del área de administración.
 
-Consulta [Esqueletos de carga](/docs/architecture/delivery-layer#esqueletos-de-carga).
+Consulta [Esqueletos](/docs/conventions/routes#skeletons).
 
 ## 3. Añade la entrada de la barra lateral
 

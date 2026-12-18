@@ -5,14 +5,14 @@ description: "Кроки, які проходять запит сторінки 
 
 ## Запит сторінки
 
-1. **Канонікалізація локалі.** Спершу запит адреси, що змінилася (`MOVED_PAGES` у `src/data/moved-pages.ts`), будь-якою мовою отримує перенаправлення `301` на сторінку, що її замінила; див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo). `src/server.ts` викликає `resolveLocale` для запитів `GET` і `HEAD` поза `/api` і `/_serverFn`. Префікс, що містить лише мову, префікс типової локалі або скісна риска в кінці (`/pl/docs`, `/en-US/docs`, `/docs/`) перенаправляється з кодом `308` на канонічну форму (`/pl-PL/docs`, `/docs`). Коли локаль в URL запиту документа відрізняється від cookie локалі, cookie оновлюється у відповіді.
-2. **Спершу статичні ресурси.** Worker запитує шлях у прив'язки `ASSETS`. Статичні файли повертаються як є, а попередньо відрендерена сторінка потоково проходить через `withNonce`, який додає до її скриптів nonce, створений для цієї відповіді. Лише у разі `404` Worker завантажує обробник TanStack Start динамічним `import()`.
+1. **Розподіл.** Cloudflare віддає статичні файли ще до запуску Worker, тож `src/server.ts` бачить лише те, для чого статичного файлу немає, і кожну адресу, що закінчується на `.html`, яку `runWorkerFirst` у `cloudflare.config.ts` спершу надсилає до Worker. Шлях, який обслуговує запис `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`), як-от завантаження під `/media/` або мапа сайту, отримує обробник цього запису. Шлях під `/_build/` або `/fonts/` іде до `serveImmutableFile`, який на відсутній файл відповідає кодом `404`, що його не зберігає жоден кеш. Адреса, що змінилася (`MOVED_PAGES` у `src/data/moved-pages.ts`), будь-якою мовою отримує перенаправлення `301` на сторінку, що її замінила; див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo). Будь-який інший запит іде до `appResponse` у `src/platform/app-response.ts`.
+2. **Спершу локаль, потім попередньо відрендерена сторінка.** Для запиту `GET` або `HEAD` поза `/api`, `/_serverFn` і `/media` (`shouldIgnorePath`) `resolveLocale` перенаправляє з кодом `308` префікс, що містить лише мову, префікс типової локалі або скісну риску в кінці (`/pl/docs`, `/en-US/docs`, `/docs/`) на канонічну форму (`/pl-PL/docs`, `/docs`), а коли локаль в URL запиту документа відрізняється від cookie локалі, відповідь оновлює cookie. Потім `appResponse` запитує в прив'язки `ASSETS` попередньо відрендерений `index.html` сторінки й потоково пропускає знайдений через `withNonce`, який додає до її скриптів nonce, створений для цієї відповіді. Лише коли такого немає, він завантажує обробник TanStack Start динамічним `import()`.
 3. **Маршрутизація.** `getRouter` створює новий роутер і `QueryClient`. `rewrite` роутера прибирає префікс локалі, тож `/pl-PL/docs` зіставляється з маршрутами `/docs`.
 4. **Кореневий `beforeLoad`** попередньо завантажує кореневі простори імен перекладів (`common`, `components.*`, `errors*`, а також підписи можливостей у `navigation.*` і `dashboard.*`).
 5. **Guard-функції.** Функції `beforeLoad` макетів, як-от `requireAdmin`, завантажують запит сесії та перенаправляють, коли доступ заборонено.
 6. **Loader-функції** виконуються паралельно. Кожна з них попередньо завантажує свої простори імен, метадані сторінки й запити в `QueryClient` поточного запиту.
 7. **Рендеринг.** Коренева оболонка рендерить `<html lang dir>` і обгортає body в `TranslationsProvider`. Кеш запитів серіалізується в HTML, тож браузер не завантажує ті самі дані повторно.
-8. **Заголовки відповіді.** Для HTML-відповідей Worker додає заголовок `Link` для попереднього завантаження шрифтів локалі, за потреби встановлює cookie локалі, записує на сторінку поточні ціни пакетів зі знімка цін Polar, разом із регіональними цінами, коли країна з `cf-ipcountry` дає право на знижку, і встановлює `data-session` на `<html>`, коли запит містить cookie сесії. Потім кожна відповідь, яку повертає Worker, отримує заголовки безпеки (`SECURITY_HEADERS`, а через HTTPS ще й `HTTPS_SECURITY_HEADERS`, з `src/modules/_core/constants/api.ts`), які замінюють будь-яке вже задане значення. HTML-відповідь натомість отримує як Content Security Policy `documentPolicy` з nonce, який `src/server.ts` створив для неї, і позначається як `private, no-cache`, з `Vary: Cookie` і без `ETag` чи `Last-Modified`, тож браузер ніколи не використовує її повторно з nonce іншої відповіді.
+8. **Заголовки відповіді.** Для HTML-відповідей Worker додає заголовок `Link` для попереднього завантаження шрифтів локалі, за потреби встановлює cookie локалі, записує на сторінку поточні ціни пакетів зі знімка цін Polar, разом із регіональними цінами, коли країна з `cf-ipcountry` дає право на знижку, і встановлює `data-session` на `<html>`, коли запит містить cookie сесії. Сторінку переписують у порядку `DOCUMENT_REWRITES` із `src/platform/worker/document-rewrites.ts`: ціни рівнів, кількість зірок на GitHub, `data-session` і перегляд сторінки, який рахується після надсилання відповіді. Потім кожна відповідь, яку повертає Worker, отримує заголовки безпеки (`SECURITY_HEADERS`, а через HTTPS ще й `HTTPS_SECURITY_HEADERS`, з `src/modules/_core/constants/api.ts`), які замінюють будь-яке вже задане значення. HTML-відповідь натомість отримує як Content Security Policy `documentPolicy` з nonce, який `src/server.ts` створив для неї, і позначається як `private, no-cache`, з `Vary: Cookie` і без `ETag` чи `Last-Modified`, тож браузер ніколи не використовує її повторно з nonce іншої відповіді.
 9. **Гідратація.** Браузер гідратує сторінку із серіалізованим кешем. Подальші переходи виконують guard- і loader-функції в браузері та отримують дані через серверні функції.
 
 ## Виклик серверної функції
@@ -25,13 +25,14 @@ description: "Кроки, які проходять запит сторінки 
 
 ```text
 GET /pl-PL/admin/users/all
+  src/server.ts        REQUEST_HANDLERS, immutable files, MOVED_PAGES
   app-response.ts      resolveLocale, ASSETS lookup, TanStack Start handler
   router rewrite       /admin/users/all
   __root beforeLoad    root namespaces
   /admin beforeLoad    requireAdmin
   loaders              metadata, namespaces, queries
   SSR                  HTML with serialized query cache
-  app-response.ts      Link header, locale cookie, tier prices
+  app-response.ts      Link header, locale cookie, DOCUMENT_REWRITES
   src/server.ts        security headers
 
 POST /_serverFn/…
@@ -45,6 +46,6 @@ POST /_serverFn/…
 
 ## Пов'язані сторінки
 
-- [Маршрути та доставка](/docs/architecture/delivery-layer)
+- [Роутер і файли маршрутів](/docs/architecture/delivery-layer)
 - [Кешування та SSR](/docs/architecture/caching-and-ssr)
 - [Безпека та посилення захисту](/docs/features/security)

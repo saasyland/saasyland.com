@@ -11,24 +11,8 @@ El repositorio de saasyland.com es una única aplicación TanStack Start que se 
 - Los **módulos** (`src/modules/<table>`) existen solo para tablas reales de la base de datos. Un módulo contiene el esquema Drizzle de su tabla, los esquemas Zod, las constantes, los tipos y los casos de uso que la leen o la modifican.
 - Las **integraciones** (`src/integrations/<vendor>`) configuran librerías y servicios de terceros.
 - La **presentación** (`src/presentation`) reúne las primitivas de shadcn, los componentes de la aplicación, las plantillas de React Email, los estilos, el tema y la marca.
-- El **código compartido** vive en `src/data` (constantes y listas literales que usan varios archivos), `src/lib` (utilidades pequeñas), `src/hooks` y `src/providers`.
-
-```text
-src/
-├── routes/          Flat file routes that compose pages
-├── modules/         One folder per database table, plus _core
-├── integrations/    One folder per vendor
-├── presentation/    Components, emails, styles, theme, branding
-├── data/            Data shared by several files
-├── lib/             Small shared utilities
-├── hooks/           Shared React hooks
-├── providers/       Application providers
-├── platform/        Test runtime wiring
-├── types/           Global type declarations
-├── router.tsx       Router and per-request QueryClient
-├── routes.ts        ROUTES path constants
-└── server.ts        Cloudflare Worker entry
-```
+- La **plataforma** (`src/platform`) es aquello sobre lo que la aplicación se construye, se comprueba y se ejecuta: el flujo de peticiones del Worker, los plugins de build y de desarrollo, el entorno de ejecución de las pruebas y los plugins de lint.
+- El **código compartido** vive en `src/lib` (funciones), `src/hooks` y `src/providers`, y el **contenido del producto**, como los menús, los niveles de licencia y las condiciones, en `src/data`.
 
 ## Reglas que dan forma al código
 
@@ -36,7 +20,7 @@ src/
 - Los componentes leen sus propias traducciones y datos con `useTranslations`, `useSuspenseQuery` o los datos del loader de la ruta. Las rutas no pasan etiquetas ni datos hacia abajo como props.
 - Una función de servidor que trabaja sobre una tabla es un caso de uso del módulo de esa tabla. Una función de servidor que usa una sola ruta puede definirse en el propio archivo de ruta. Todo lo demás va en `src/lib`.
 - No hay contenedor de inyección de dependencias ni capa de wrappers. Importa la función concreta desde la carpeta a la que pertenece.
-- Una constante que usa un solo archivo se queda en ese archivo. Solo las constantes y las listas literales que comparten varios archivos pasan a `src/data`.
+- Una constante que usa un solo archivo se queda en ese archivo. Una constante compartida va en un archivo de constantes, y el contenido del producto en `src/data` (consulta [Estructura de directorios](/docs/architecture/directory-structure)).
 
 ## En esta sección
 

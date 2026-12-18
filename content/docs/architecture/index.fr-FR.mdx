@@ -11,24 +11,8 @@ Le dépôt de saasyland.com est une seule application TanStack Start qui s’ex�
 - Les **modules** (`src/modules/<table>`) n’existent que pour de vraies tables de la base de données. Un module possède le schéma Drizzle de la table, ses schémas Zod, ses constantes, ses types et les cas d’usage qui la lisent ou la modifient.
 - Les **intégrations** (`src/integrations/<vendor>`) configurent les bibliothèques et services tiers.
 - La **présentation** (`src/presentation`) regroupe les primitives shadcn, les composants de l’application, les modèles React Email, les styles, le thème et l’identité visuelle.
-- Le **code partagé** se trouve dans `src/data` (constantes et listes littérales utilisées par plusieurs fichiers), `src/lib` (petits utilitaires), `src/hooks` et `src/providers`.
-
-```text
-src/
-├── routes/          Flat file routes that compose pages
-├── modules/         One folder per database table, plus _core
-├── integrations/    One folder per vendor
-├── presentation/    Components, emails, styles, theme, branding
-├── data/            Data shared by several files
-├── lib/             Small shared utilities
-├── hooks/           Shared React hooks
-├── providers/       Application providers
-├── platform/        Test runtime wiring
-├── types/           Global type declarations
-├── router.tsx       Router and per-request QueryClient
-├── routes.ts        ROUTES path constants
-└── server.ts        Cloudflare Worker entry
-```
+- La **plateforme** (`src/platform`) est ce sur quoi l’application est construite, vérifiée et exécutée : le traitement des requêtes du Worker, les plugins de build et de développement, l’environnement d’exécution des tests et les plugins de lint.
+- Le **code partagé** se trouve dans `src/lib` (fonctions), `src/hooks` et `src/providers`, et le **contenu du produit**, comme les menus, les niveaux de licence et les conditions, dans `src/data`.
 
 ## Règles qui façonnent le code
 
@@ -36,7 +20,7 @@ src/
 - Les composants lisent eux-mêmes leurs traductions et leurs données avec `useTranslations`, `useSuspenseQuery` ou les données du loader de la route. Les routes ne leur transmettent ni libellés ni données sous forme de props.
 - Une fonction serveur qui travaille sur une table est un cas d’usage dans le module de cette table. Une fonction serveur utilisée par une seule route peut être définie dans le fichier de route. Tout le reste va dans `src/lib`.
 - Il n’y a ni conteneur d’injection de dépendances ni couche de wrappers. Importez la fonction concrète depuis le dossier qui la possède.
-- Une constante utilisée par un seul fichier reste dans ce fichier. Seules les constantes et les listes littérales partagées par plusieurs fichiers vont dans `src/data`.
+- Une constante utilisée par un seul fichier reste dans ce fichier. Une constante partagée va dans un fichier de constantes, et le contenu du produit dans `src/data` (voir [Structure des dossiers](/docs/architecture/directory-structure)).
 
 ## Dans cette section
 

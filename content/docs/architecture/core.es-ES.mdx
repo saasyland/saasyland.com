@@ -60,40 +60,9 @@ Los catálogos viven aquí porque la base se construye sobre ellos: `countryCode
 
 ## Errores
 
-Hay una sola clase de error y una sola lista de códigos:
-
-```ts
-export const ERROR_CODES = {
-  AUTH_API_ERROR: "AUTH_API_ERROR",
-  CONFLICT: "CONFLICT",
-  FORBIDDEN: "FORBIDDEN",
-  INTERNAL_ERROR: "INTERNAL_ERROR",
-  NOT_FOUND: "NOT_FOUND",
-  TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
-  UNAUTHORIZED: "UNAUTHORIZED",
-  VALIDATION: "VALIDATION",
-} as const
-
-export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
-```
-
-```ts
-import type { ErrorCode } from "~/src/modules/_core/constants/errors"
-
-export class AppError extends Error {
-  readonly code: ErrorCode
-
-  constructor(code: ErrorCode, message: string = code) {
-    super(message)
-    this.name = "AppError"
-    this.code = code
-  }
-}
-```
-
-Las funciones de servidor lanzan `AppError`. El middleware `withRequest` (`src/lib/with-request.ts`) normaliza todo lo demás: los errores de Zod se convierten en `VALIDATION`, y los errores desconocidos se registran en el log y se convierten en `INTERNAL_ERROR`. Antes, `authorized` y `withRateLimit` convierten los errores de la API de Better Auth en `AUTH_API_ERROR` con la clave de error de Better Auth como mensaje, que `withRequest` conserva. En el navegador, `useErrorMessage()` de `src/hooks/use-error-message.ts` asocia el mensaje a las traducciones `auth.errors.*` o `errors.codes.*`.
+`ERROR_CODES` en `constants/errors.ts` es la única lista de códigos, y `AppError` en `utils/errors.ts`, la única clase de error, que recibe un código y un mensaje que, si falta, es el propio código. [Funciones de servidor y errores](/docs/conventions/server-functions#errors) explica cuándo se lanza cada código, cómo `withRequest` convierte cualquier otro error en uno de ellos y cómo lo traduce el navegador.
 
 ## Páginas relacionadas
 
-- [Funciones de servidor y casos de uso](/docs/architecture/modules-and-use-cases)
+- [Módulos y casos de uso](/docs/architecture/modules-and-use-cases)
 - [Seguridad y bastionado](/docs/features/security)

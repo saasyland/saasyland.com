@@ -1,46 +1,9 @@
 ---
 title: "Internationalisierung und Locales"
-description: "Unterstützte Locales, URL-Präfixe, das Locale-Cookie und use-intl-Meldungen in Namespaces."
+description: "Die Locales, die zur Wahl stehen, wie Datumsangaben, Zahlen und Zeitzonen erscheinen und wie der Sprachwechsel funktioniert."
 ---
 
-## Locales
-
-`I18N` in `src/integrations/use-intl/i18n.config.ts` definiert die <RepositoryFact name="languages" /> Locales <RepositoryFact name="supportedLocales" /> mit `en-US` als Standard, das Cookie `saasyland.com_locale`, die Standardzeitzone `UTC` und die benannten Datumsformate `FORMATS`.
-
-## URLs
-
-Die Standard-Locale hat kein Präfix; jede andere Locale ist ein Pfadpräfix, zum Beispiel `/docs` und `/pl-PL/docs`. Bei jedem `GET`- und `HEAD`-Request leitet der Worker (`resolveLocale` in `i18n.middleware.ts`) nicht kanonische Pfade mit einem 308 weiter und behält dabei den Query-String: Aus `/en-US/docs` wird `/docs`, aus `/pl/docs` wird `/pl-PL/docs` und aus `/docs/` wird `/docs`. Pfade unter `/api` und `/_serverFn` tragen nie ein Präfix.
-
-Das Router-`rewrite` in `src/router.tsx` entfernt das Präfix aus eingehenden URLs und fügt es ausgehenden hinzu, sodass Routen und Links einfache Pfade verwenden: `<Link to={ROUTES.AUTH.SIGN_IN}>`. Rohe URLs in der aktuellen Locale, etwa `callbackURL` und `errorCallbackURL` von Better Auth, kommen aus `router.buildLocation(...).publicHref`; `localizePathname({ locale, pathname })` baut eine URL für eine bestimmte Locale, etwa die Links der Sprachauswahl und Links in E-Mails. `AriaProvider` lokalisiert das `href` von React-Aria-Komponenten.
-
-## Locale-Cookie
-
-Weicht die Locale in einer Dokument-URL vom Cookie ab, setzt der Worker das Cookie in der Antwort; kein Code wählt eine Locale anhand des Cookies. `getCurrentLocale()` funktioniert auf beiden Seiten und liest den URL-Pfad, mit `en-US` als Fallback. `/api`- und Serverfunktions-URLs haben kein Präfix, daher gibt die Funktion für sie auf dem Server `en-US` zurück. E-Mails erhalten ihre Locale stattdessen aus dem Ablauf: Auth-E-Mails aus dessen `callbackURL`, die Newsletter-Bestätigung aus der `locale`, die das Formular sendet.
-
-## Meldungen
-
-Meldungen liegen in `messages/<locale>/<namespace>.json`; der Dateiname ist der Namespace, zum Beispiel `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` oder `common`. Jeder Seiten-Namespace enthält `metadata.title` und `metadata.description`.
-
-- Die Root-Namespaces (`common`, `components.*`, `errors*` sowie die Beschriftungen `navigation.*` und `dashboard.*` der Features) werden im Root-`beforeLoad` vorab geladen.
-- Ein Layout deklariert `NAMESPACES`, eine Seite `NAMESPACE`. Beide landen in `staticData.namespaces` und werden vom Loader vorab geladen:
-
-```ts
-loader: async ({ context }) => {
-  const locale = getCurrentLocale()
-  const [metadata] = await Promise.all([
-    loadPageMetadata({ locale, namespace: NAMESPACE }),
-    preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-  ])
-  return { locale, metadata }
-},
-```
-
-- `TranslationsProvider` umschließt den Body des Dokuments und führt die Root-Namespaces mit den Namespaces der passenden Routen in einem `IntlProvider` zusammen, sodass auch Fehleransichten übersetzt sind.
-- E-Mails laden ihren Namespace auf dem Server mit `loadNamespace`.
-
-## Komponenten
-
-Jede Komponente ruft `useTranslations` einmal auf und nennt den Übersetzer `t`. Eine Komponente, die zwei Namespaces benötigt, verwendet deren gemeinsamen übergeordneten Namespace oder `useTranslations()` mit vollständigen Schlüsseln.
+SaaSy Land liefert jede Seite in <RepositoryFact name="languages" /> Locales aus, <RepositoryFact name="supportedLocales" />, mit `en-US` als Standard: `/docs` auf Englisch, `/pl-PL/docs` auf Polnisch. Diese Seite beschreibt, was im Browser erscheint: Datumsangaben, Zahlen und Zeitzonen sowie den Sprachwechsel. Wie eine Locale in die URL, das Cookie und die Nachrichten gelangt, steht in [Architektur der Internationalisierung](/docs/architecture/i18n-architecture), wie man eine Nachricht hinzufügt, in [Übersetzte Nachrichten hinzufügen](/docs/guides/i18n-messages).
 
 ## Datumsangaben, Zahlen und Zeitzonen
 
@@ -48,7 +11,7 @@ Datumsangaben und Zahlen werden mit `useFormatter` von use-intl formatiert (`for
 
 `TranslationsProvider` übergibt `IntlProvider` zwei weitere Werte:
 
-- `timeZone`: die `timezone` des angemeldeten Benutzers aus der aktuellen Session-Query oder ohne Session `I18N.DEFAULT_TIMEZONE` (`UTC`). `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) liefert sie als einzigen Hook von `TIME_ZONE_HOOKS` in `translations-provider.tsx` (siehe [Plattform und Tests](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)), liest die Session, die die Route-Guards von `/app`, `/admin` und den Auth-Routen laden, und ruft sie nie selbst ab, sodass vorgerenderte öffentliche Seiten für jeden Besucher gleich sind und unverändert hydrieren. Ändert sich die Session-Query, etwa nachdem der Benutzer in den [Kontoeinstellungen](/docs/features/settings) eine neue Zeitzone gespeichert hat, wird jedes Datum neu gerendert.
+- `timeZone`: die `timezone` des angemeldeten Benutzers aus der aktuellen Session-Query oder ohne Session `I18N.DEFAULT_TIMEZONE` (`UTC`). `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) liefert sie als einzigen Hook von `TIME_ZONE_HOOKS` in `translations-provider.tsx` (siehe [Plattformschicht](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)), liest die Session, die die Route-Guards von `/app`, `/admin` und den Auth-Routen laden, und ruft sie nie selbst ab, sodass vorgerenderte öffentliche Seiten für jeden Besucher gleich sind und unverändert hydrieren. Ändert sich die Session-Query, etwa nachdem der Benutzer in den [Kontoeinstellungen](/docs/features/settings) eine neue Zeitzone gespeichert hat, wird jedes Datum neu gerendert.
 - `formats`: `I18N.FORMATS`, die benannten Datumsformate. `src/types/use-intl.d.ts` registriert ihre Namen bei use-intl, sodass ein unbekannter Name die Typprüfung nicht besteht.
 
 | Name            | Beispiel (Englisch) | Verwendung                                                                                                                               |
@@ -70,13 +33,8 @@ Ein Aufruf kann eine Option eines benannten Formats überschreiben: `format.date
 
 Wer einen Browser nutzt, der eine andere Sprache der Website bevorzugt, bekommt dieselbe Seite in dieser Sprache angeboten, in einer schmalen Leiste über dem Header der Website. Die Seiten sind vorgerendert und für alle Besucher gleich am Edge zwischengespeichert, deshalb kann der Server das Angebot nicht auswählen. Stattdessen läuft, bevor der Body gezeichnet wird, ein Inline-Skript im Head des Dokuments (`localeSuggestionScript` in `src/lib/locale-suggestion.ts`, das `ScriptOnce` von TanStack Router mit der Nonce der Seite schreibt): Es nimmt die erste Sprache aus `navigator.languages`, die einer unterstützten Locale entspricht (aus `de-AT` wird `de-DE`, aus `pt-PT` wird `pt-BR`), und setzt, wenn sie vom `lang` der Seite abweicht, `data-locale-suggestion` auf `<html>` auf diese Locale. `LocaleSuggestion`, das `Navigation` zwischen dem Link **Zum Inhalt springen** und dem Header rendert, rendert das Angebot jeder anderen Locale schon auf dem Server aus den statisch importierten Meldungen `locale-suggestion`, sodass jedes in der Sprache spricht, die es anbietet, und CSS zeigt nur das Angebot der Locale, die das Attribut nennt: das Languages-Icon, die Meldung, die auf Smartphones wegfällt, einen Link auf dieselbe Seite in dieser Sprache und eine Schließen-Schaltfläche. Die Leiste trägt `data-nosnippet`, sodass Google ihre Angebote nicht in die Snippets aufnimmt, die es zur Seite zeigt. Solange das Attribut gesetzt ist, nimmt das Theme-Token `--spacing-locale-banner` die Höhe der Leiste an, und `--spacing-header` wächst um diesen Wert, sodass Header, oberer Innenabstand der Seiten, angeheftete Seitenleiste und Inhaltsverzeichnis der Dokumentation, mobiles Menü, Lade-Skelette und `scroll-padding-top` schon vor dem ersten Paint Platz für die Leiste lassen und sich auf der Seite nichts verschiebt ([Theme](/docs/ui/theme#tokens)). Es gibt nie eine Weiterleitung, wie [Google empfiehlt](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites), und ein Browser, der die Sprache der Seite selbst bevorzugt, bekommt die Leiste nie zu sehen. Wer dem Angebot folgt, die Leiste schließt, darin Escape drückt oder in einer der drei Sprachauswahlen eine Sprache wählt, speichert `locale-suggestion` in `localStorage`, und das Angebot kommt nicht wieder; Schließen und Escape entfernen außerdem das Attribut, sodass die Leiste sofort verschwindet und der Header nach oben rückt. Ein Browser, der den lokalen Speicher sperrt, bekommt nichts angeboten, weil er sich das Schließen nicht merken könnte. Der Adminbereich und der Kundenbereich zeigen das Angebot nicht. Browsertests schalten es mit der Option `localeSuggestionEnabled` in `e2e/fixtures/test.ts` ab, und `locale-suggestion.spec.ts` schaltet es wieder ein und prüft, dass die Leiste ab dem ersten Paint an ihrem Platz steht und beim Laden der Seite nichts nach unten rückt.
 
-## Prüfungen
-
-`bun run check:i18n` prüft die Meldungen: die Schlüsselparität zwischen den Locales, statische Schlüssel in ihrem `useTranslations`-Scope, Schlüssel, die keine Quelldatei rendert, die ICU-Syntax, Anreden, die die Locale nicht verwendet, und die Satzzeichen am Ende von Überschriften und Labels. `bun run check:content` prüft Dokumentation, Blog und Changelog: die Parität der Inhalte, identische Codeblöcke und die Anrede.
-
 ## Verwandte Anleitungen
 
-- [i18n-Architektur](/docs/architecture/i18n-architecture)
+- [Architektur der Internationalisierung](/docs/architecture/i18n-architecture)
 - [i18n-Meldungen](/docs/guides/i18n-messages)
-- [use-intl](/docs/integrations/use-intl)
 - [TanStack Start i18n: Routen, use-intl und SEO](/blog/tanstack-start-i18n)

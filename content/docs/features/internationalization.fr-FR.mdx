@@ -1,46 +1,9 @@
 ---
 title: "Internationalisation et langues"
-description: "Langues prises en charge, préfixes d’URL, cookie de langue et messages use-intl organisés par espaces de noms."
+description: "Les langues proposées, l’affichage des dates, des nombres et des fuseaux horaires, et le fonctionnement du changement de langue."
 ---
 
-## Langues
-
-`I18N` dans `src/integrations/use-intl/i18n.config.ts` définit les <RepositoryFact name="languages" /> langues <RepositoryFact name="supportedLocales" />, avec `en-US` par défaut, ainsi que le cookie `saasyland.com_locale`, le fuseau horaire par défaut `UTC` et les formats de date nommés `FORMATS`.
-
-## URL
-
-La langue par défaut n’a pas de préfixe ; toute autre langue est un préfixe de chemin, par exemple `/docs` et `/pl-PL/docs`. Pour chaque requête `GET` et `HEAD`, le Worker (`resolveLocale` dans `i18n.middleware.ts`) redirige les chemins non canoniques avec un 308, en gardant la query string : `/en-US/docs` devient `/docs`, `/pl/docs` devient `/pl-PL/docs` et `/docs/` devient `/docs`. Les chemins `/api` et `/_serverFn` n’ont jamais de préfixe.
-
-Le `rewrite` du routeur dans `src/router.tsx` retire le préfixe des URL entrantes et l’ajoute aux URL sortantes : les routes et les liens utilisent donc des chemins simples, comme `<Link to={ROUTES.AUTH.SIGN_IN}>`. Les URL brutes dans la langue courante, comme `callbackURL` et `errorCallbackURL` de Better Auth, proviennent de `router.buildLocation(...).publicHref` ; `localizePathname({ locale, pathname })` construit une URL pour une langue donnée, comme les liens du sélecteur de langue et les liens dans les e-mails. `AriaProvider` localise le `href` des composants React Aria.
-
-## Cookie de langue
-
-Lorsque la langue de l’URL d’un document diffère du cookie, le Worker définit le cookie dans la réponse ; aucun code ne choisit une langue à partir de celui-ci. `getCurrentLocale()` fonctionne des deux côtés et lit le chemin de l’URL, avec `en-US` comme repli. Les URL de `/api` et des fonctions serveur n’ont pas de préfixe : côté serveur, la fonction renvoie donc `en-US` pour ces URL. Les e-mails obtiennent plutôt leur langue du parcours : les e-mails d’authentification depuis son `callbackURL`, la confirmation de newsletter depuis la `locale` envoyée par le formulaire.
-
-## Messages
-
-Les messages sont des fichiers `messages/<locale>/<namespace>.json` ; le nom du fichier est l’espace de noms, par exemple `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` ou `common`. Chaque espace de noms de page contient `metadata.title` et `metadata.description`.
-
-- Les espaces de noms racine (`common`, `components.*`, `errors*`, ainsi que les libellés `navigation.*` et `dashboard.*` des fonctionnalités) sont préchargés dans le `beforeLoad` racine.
-- Un layout déclare `NAMESPACES`, une page déclare `NAMESPACE`. Les deux vont dans `staticData.namespaces` et sont préchargés par le loader :
-
-```ts
-loader: async ({ context }) => {
-  const locale = getCurrentLocale()
-  const [metadata] = await Promise.all([
-    loadPageMetadata({ locale, namespace: NAMESPACE }),
-    preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-  ])
-  return { locale, metadata }
-},
-```
-
-- `TranslationsProvider` enveloppe le corps du document et fusionne les espaces de noms racine avec ceux des routes correspondantes dans un seul `IntlProvider` : les écrans d’erreur sont donc traduits eux aussi.
-- Les e-mails chargent leur espace de noms côté serveur avec `loadNamespace`.
-
-## Composants
-
-Chaque composant appelle `useTranslations` une seule fois et nomme le traducteur `t`. Un composant qui a besoin de deux espaces de noms utilise leur parent commun ou `useTranslations()` avec des clés complètes.
+SaaSy Land sert chaque page en <RepositoryFact name="languages" /> langues, <RepositoryFact name="supportedLocales" />, avec `en-US` par défaut : `/docs` en anglais, `/pl-PL/docs` en polonais. Cette page décrit ce qui s’affiche dans le navigateur : les dates, les nombres et les fuseaux horaires, et le changement de langue. La façon dont une langue arrive dans l’URL, le cookie et les messages est décrite dans [Architecture de l’internationalisation](/docs/architecture/i18n-architecture), et l’ajout d’un message dans [Ajouter des messages traduits](/docs/guides/i18n-messages).
 
 ## Dates, nombres et fuseaux horaires
 
@@ -48,7 +11,7 @@ Les dates et les nombres sont formatés avec `useFormatter` de use-intl (`format
 
 `TranslationsProvider` transmet deux valeurs supplémentaires à `IntlProvider` :
 
-- `timeZone` : le champ `timezone` de l’utilisateur connecté, issu de la requête de session courante, ou `I18N.DEFAULT_TIMEZONE` (`UTC`) sans session. `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) le fournit en tant qu’unique hook de `TIME_ZONE_HOOKS` dans `translations-provider.tsx` (voir [Plateforme et tests](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) ; il lit la session que chargent les gardes des routes `/app`, `/admin` et d’authentification, et ne la récupère jamais lui-même : les pages publiques prérendues sont donc identiques pour chaque visiteur et s’hydratent sans changement. Lorsque la requête de session change, par exemple après que l’utilisateur a enregistré un nouveau fuseau dans les [Paramètres du compte](/docs/features/settings), chaque date est de nouveau rendue.
+- `timeZone` : le champ `timezone` de l’utilisateur connecté, issu de la requête de session courante, ou `I18N.DEFAULT_TIMEZONE` (`UTC`) sans session. `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) le fournit en tant qu’unique hook de `TIME_ZONE_HOOKS` dans `translations-provider.tsx` (voir [Couche plateforme](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) ; il lit la session que chargent les gardes des routes `/app`, `/admin` et d’authentification, et ne la récupère jamais lui-même : les pages publiques prérendues sont donc identiques pour chaque visiteur et s’hydratent sans changement. Lorsque la requête de session change, par exemple après que l’utilisateur a enregistré un nouveau fuseau dans les [Paramètres du compte](/docs/features/settings), chaque date est de nouveau rendue.
 - `formats` : `I18N.FORMATS`, les formats de date nommés. `src/types/use-intl.d.ts` déclare leurs noms auprès de use-intl, si bien qu’un nom inconnu fait échouer la vérification des types.
 
 | Nom             | Exemple (anglais) | Usage                                                                                                                     |
@@ -70,13 +33,8 @@ Un appel peut remplacer une option d’un format nommé : `format.dateTime(new 
 
 Quand le navigateur d’un visiteur préfère une autre des langues du site, la même page lui est proposée dans cette langue, dans une fine barre au-dessus de l’en-tête du site. Les pages sont prérendues et mises en cache sur l’edge, identiques pour tous les visiteurs : le serveur ne peut donc pas choisir la proposition. C’est un script en ligne dans le head du document (`localeSuggestionScript`, dans `src/lib/locale-suggestion.ts`, que `ScriptOnce` de TanStack Router écrit avec le nonce de la page) qui s’en charge, avant l’affichage du body : il prend la première langue de `navigator.languages` qui correspond à une langue prise en charge (`de-AT` correspond à `de-DE` et `pt-PT` à `pt-BR`) et, si elle diffère du `lang` de la page, donne cette langue pour valeur à `data-locale-suggestion` sur `<html>`. `LocaleSuggestion`, que `Navigation` rend entre le lien **Aller au contenu** et l’en-tête, rend côté serveur la proposition de chacune des autres langues à partir des messages `locale-suggestion` importés statiquement, si bien que chacune parle la langue qu’elle propose, et le CSS n’affiche que celle que nomme l’attribut : l’icône Languages, le message, que les téléphones omettent, un lien vers la même page dans cette langue et un bouton de fermeture. La barre porte `data-nosnippet`, si bien que Google laisse ses offres hors des extraits qu’il affiche pour la page. Tant que l’attribut est présent, le token de thème `--spacing-locale-banner` prend la hauteur de la barre, et `--spacing-header` augmente d’autant : l’en-tête, la marge intérieure en haut des pages, la barre latérale et la table des matières collantes de la documentation, le menu mobile, les squelettes de chargement et `scroll-padding-top` font tous place à la barre avant le premier affichage, et rien ne bouge sur la page ([Thème](/docs/ui/theme#tokens)). Le site ne redirige jamais, comme [le recommande Google](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites), et un navigateur qui préfère la langue de la page elle-même ne voit jamais la barre. Suivre la proposition, fermer la barre, y appuyer sur Échap ou choisir une langue dans l’un des trois sélecteurs enregistre `locale-suggestion` dans `localStorage`, et la proposition ne revient pas ; fermer la barre et Échap retirent aussi l’attribut, si bien que la barre disparaît et que l’en-tête remonte aussitôt. Un navigateur qui bloque le stockage ne se voit rien proposer, puisqu’il ne pourrait pas retenir un refus. L’administration et l’espace client ne l’affichent pas. Les tests de navigateur la désactivent avec l’option `localeSuggestionEnabled` de `e2e/fixtures/test.ts`, et `locale-suggestion.spec.ts` la réactive et vérifie que la barre est en place dès le premier affichage et que rien ne se décale vers le bas pendant le chargement de la page.
 
-## Vérifications
-
-`bun run check:i18n` vérifie les messages : la parité des clés entre les langues, les clés statiques dans la portée de leur `useTranslations`, les clés qu’aucun fichier source n’affiche, la syntaxe des messages ICU, les formes d’adresse que la langue n’utilise pas et la ponctuation finale des titres et des libellés. `bun run check:content` vérifie la documentation, le blog et le journal des modifications : la parité du contenu, des blocs de code identiques et la forme d’adresse.
-
 ## Guides associés
 
-- [Architecture i18n](/docs/architecture/i18n-architecture)
+- [Architecture de l’internationalisation](/docs/architecture/i18n-architecture)
 - [Messages i18n](/docs/guides/i18n-messages)
-- [use-intl](/docs/integrations/use-intl)
 - [TanStack Start i18n : routes, use-intl et SEO](/blog/tanstack-start-i18n)

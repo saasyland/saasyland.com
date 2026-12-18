@@ -1,7 +1,6 @@
 ---
-title: "Trasy i warstwa dostarczania"
-description: "Jak nazywać i budować pliki tras i jak jest skonfigurowany router."
-metaDescription: "Jak nazywać i budować pliki tras stron i layoutów w src/routes oraz jak jest skonfigurowany router aplikacji."
+title: "Router i pliki tras"
+description: "Jak pliki tras odpowiadają adresom URL, jak jest skonfigurowany router i jak otwarta karta wraca do działania po wdrożeniu."
 ---
 
 ## Pliki tras
@@ -22,94 +21,13 @@ Trasy to płaskie pliki w `src/routes`. Kropki stają się segmentami ścieżki:
 
 Identyfikatory w `createFileRoute("…")` to literały tekstowe utrzymywane przez generator routera, który zapisuje też `src/routeTree.gen.ts`. Pliki w folderach `__test__` są ignorowane. Każdy URL ma stałą w `ROUTES` (`src/routes.ts`), a linki używają `<Link to={ROUTES.X}>`.
 
-## Trasy stron
-
-Trasa strony definiuje komponent `<Name>Page`, stałą `NAMESPACE` bezpośrednio nad `export const Route` oraz loader, który ładuje metadane strony i przestrzeń nazw w jednym `Promise.all`:
-
-```tsx
-const NAMESPACE = "pages.legal.terms"
-
-export const Route = createFileRoute("/_site/_marketing/terms")({
-  component: TermsPage,
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-    return { locale, metadata }
-  },
-  head: pageHead(ROUTES.TERMS),
-  pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
-})
-```
-
-Dane, których potrzebuje pierwsza część odpowiedzi, trafiają do tego samego `Promise.all`, na przykład `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` w `admin.users.all.tsx`, a drugorzędne sekcje docierają strumieniowo do swoich szkieletów ([Sekcje przesyłane strumieniowo](/docs/conventions/routes#streamed-sections)). `pageHead` z `src/lib/seo.ts` buduje na podstawie `metadata` z loadera znaczniki tytułu, opisu, adresu kanonicznego, `hreflang`, Open Graph i obrazu podglądu; zobacz [Podglądy w wyszukiwarkach i mediach społecznościowych](/docs/features/seo).
-
-## Trasy layoutów
-
-Trasa layoutu definiuje komponent `<Name>Layout`, tablicę `NAMESPACES`, a w przypadku obszarów chronionych także guard w `beforeLoad`. Jej `NAMESPACES` wymieniają każdą przestrzeń nazw, której potrzebują jej strony, także przestrzenie nazw innych funkcji, a parametr adresu URL walidują strony, które go odczytują, tak jak strony licencji `/app` i `/app/license` robią to z `tier`:
-
-```tsx title="src/routes/app.tsx"
-const NAMESPACES = [
-  "auth.dates",
-  "auth.errors",
-  "auth.form",
-  "auth.layout",
-  "auth.security",
-  "auth.session",
-  "auth.validations",
-  "components.custom.command-palette",
-  "components.custom.continue-learning",
-  "components.custom.course-commands",
-  "components.custom.keyboard-shortcuts",
-  "components.custom.license-key-command",
-  "components.custom.recent-orders",
-  "countries",
-  "pages.app.sidebar",
-  "pages.billing",
-  "pages.license",
-  "pages.withdrawal",
-  "timezones",
-  "withdrawal.validations",
-] as const
-
-export const Route = createFileRoute("/app")({
-  beforeLoad: requireSignedIn,
-  component: AppLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
-  pendingComponent: AppPending,
-  staticData: { namespaces: NAMESPACES },
-})
-```
-
-Guardy `requireSignedIn`, `requireAdmin`, `requirePermission`, `redirectIfSignedIn`, `redirectIfVerified` i `redirectAfterAuth` pochodzą z `src/integrations/better-auth/auth.routes.ts`.
-
-## Szkielety ładowania [#loading-skeletons]
-
-Większość nawigacji kończy się, zanim pojawi się jakikolwiek stan ładowania: linki wstępnie ładują swoją trasę po najechaniu kursorem i dotknięciu, a strony publiczne są prerenderowane. Gdy nawigacja nie skończy się po `defaultPendingMs`, czyli <RepositoryFact name="navigationPendingMs" unit="millisecond" />, router pokazuje szkielet trasy, a ponieważ `defaultPendingMinMs` wynosi <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, usuwa go w chwili, gdy strona jest gotowa. Dzieje się tak przy wolnym połączeniu albo przy pierwszym żądaniu do nowego izolatu Workera (zobacz [Wydajność](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)).
-
-Nie ma domyślnego komponentu ładowania. Każda trasa layoutu i strony ustawia własny `pendingComponent`. Strony dokumentacji są rysowane wewnątrz layoutu dokumentacji: `_site.docs.index.tsx` i `_site.docs.$.tsx` pokazują `DocsIndexPending` i `DocsPagePending`, czyli artykuł i jego spis treści obok paska bocznego, a layout `docs` pokazuje `DocsPending`, gdy ktoś wchodzi do dokumentacji z innego miejsca. Trasy listy zmian, `_site.docs.project.changelog.index.tsx` i `_site.docs.project.changelog.page.$page.tsx`, również pokazują `DocsPagePending`. Każdy szkielet odwzorowuje stronę, którą zastępuje:
-
-- **Szkielety stron**, takie jak `SignInPending` i `LegalPending`, znajdują się w pliku szkieletów danej funkcji i oznaczają swój element główny atrybutem `aria-busy="true"`. Są to pliki `custom/auth/auth-pending.tsx`, pliki panelu administracyjnego w `custom/admin/` (`admin-pending.tsx` dla layoutu, po jednym pliku `<feature>-pending.tsx` na każdą funkcję, np. `products-pending.tsx`, i wspólne bloki w `pending-blocks.tsx`), pliki aplikacji klienta w `custom/app/` (`app-pending.tsx` dla layoutu, `auth-pending.tsx`, `courses-pending.tsx` i `license-pending.tsx`), nagłówek strony wspólny dla panelu administracyjnego i panelu klienta, czyli `PageHeaderPending` w `page-header.tsx`, pliki layoutu publicznego bezpośrednio w `custom/` (`marketing-pending.tsx` dla layoutu, `home-pending.tsx`, `features-pending.tsx`, `legal-pending.tsx`, `newsletter-pending.tsx` i `withdrawal-pending.tsx`), `custom/product-pages/product-page-pending.tsx`, `custom/billing/billing-pending.tsx`, `custom/blog/blog-pending.tsx`, `custom/courses/courses-pending.tsx` i `custom/docs-pending.tsx`.
-- **Szkielety layoutów**, takie jak `AuthPending` i `MarketingPending`, renderują ramę layoutu, a w niej `pendingComponent` pierwszej trasy poniżej layoutu, która pasuje do bieżącej ścieżki i go ustawia; `usePendingRoute` w `src/hooks/use-pending-route.ts` odczytuje go z drzewa tras. Dzięki temu po wejściu do obszaru z innego miejsca widać właściwą stronę, a szkielet layoutu o poziom niżej, taki jak `AdminUsersPending`, robi to samo dla swoich stron. Elementy ramy, które nie potrzebują danych, takie jak `Wordmark` i `PageFrame`, renderują się naprawdę, a nagłówek witryny zostaje na ekranie, bo renderujący go layout `_site` nie ma loadera, na który musiałby czekać.
-- **Miejsca na tekst** to paski `Skeleton` z tokenem typograficznym prawdziwego elementu oraz `h-lh scale-y-70`, dzięki czemu każdy pasek wypełnia dokładnie jedną linię tekstu (line box). Bloki mają prawdziwe wysokości i promienie zaokrągleń. Listy biorą swoją długość z tych samych stałych co UI, np. `OAUTH_PROVIDERS` w `src/data/auth.ts` i `AUTH_ASSURANCES` w `auth-pending.tsx`.
-
-Gdy dodajesz stronę, dodaj jej szkielet do pliku szkieletów funkcji i ustaw go jako `pendingComponent` trasy; tam znajdą go szkielety layoutów.
-
-## Inne aspekty tras
-
-- **Parametry adresu URL** są parsowane przez `validateSearch` w trasie, na przykład parametr `tab` w `/app/settings`. Schemat to `zod.object` zbudowany z funkcji pomocniczych z `src/lib/search-params.ts`: `searchText()` i `searchFlag()` zwracają `undefined` dla brakującej, pustej lub nieprawidłowej wartości, a `searchChoice({ choices, fallback })` zwraca wartość zapasową. `searchParam(schema)` zwraca `undefined`, chyba że wartość pasuje do innego schematu zod, np. tokenu newslettera.
-- **Funkcje serwerowe używane przez jedną trasę** można zdefiniować w pliku trasy za pomocą `createServerFn`.
-- **Treść generowana podczas budowania**: loadery dokumentacji, bloga i strony głównej czytają indeksy treści z `virtual:content-indexes`, czyli z plików pod `/_build/`, więc nie potrzebują funkcji serwerowej i przy nawigacji po stronie klienta działają w przeglądarce (zobacz [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
-- **Endpointy HTTP** znajdują się w `src/routes/api`. Zobacz [Handlery HTTP w TanStack Start](/docs/architecture/api-layer).
+Jak napisać trasę strony i trasę layoutu, czyli loader, guard, parametry adresu URL i szkielet, opisuje strona [Pliki tras](/docs/conventions/routes). Pliki pod `src/routes/api` odpowiadają na żądania HTTP i niczego nie renderują ([Handlery HTTP w TanStack Start](/docs/architecture/api-layer)). Loadery dokumentacji, bloga i strony głównej czytają indeksy treści z `virtual:content-indexes`, czyli z plików pod `/_build/`, więc nie potrzebują funkcji serwerowej i przy nawigacji po stronie klienta działają w przeglądarce (zobacz [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
 
 ## Router
 
 `src/router.tsx` eksportuje `getRouter`, który dla każdego żądania tworzy nowy `QueryClient` i router. Konfiguruje:
 
-- domyślne komponenty błędu i nieznalezionej strony z `presentation/components/custom`, bez domyślnego komponentu ładowania (zobacz [Szkielety ładowania](#loading-skeletons))
+- domyślne komponenty błędu i nieznalezionej strony z `presentation/components/custom`, bez domyślnego komponentu ładowania (zobacz [Szkielety](/docs/conventions/routes#skeletons))
 - wstępne ładowanie po wskazaniu linku i `defaultPreloadStaleTime` równe <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, więc to TanStack Query, a nie router, decyduje, czy wstępnie załadowana albo ponownie odwiedzona strona pobiera coś jeszcze raz (zobacz [Cache i SSR](/docs/architecture/caching-and-ssr) oraz [Wydajność](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - `rewrite`, który usuwa prefiks języka z przychodzących adresów URL i dodaje go z powrotem do generowanych linków
 - integrację zapytań z SSR przez `setupRouterSsrQueryIntegration`
@@ -129,12 +47,13 @@ Przy takim błędzie `DefaultError` ładuje adres, do którego przeszedł odwied
 
 Safari anuluje pliki, które strona jeszcze wczytuje, gdy tylko odwiedzający zaczyna ją opuszczać, więc chunk lub arkusz stylów w drodze kończy się błędem, jakby usunęło go wdrożenie. Dlatego skrypt wbudowany w stronę, pierwszy w jej sekcji head, odnotowuje, zanim uruchomi się jakikolwiek kod strony, kiedy strona otrzymuje `beforeunload`, i zapomina o tym, gdy `pointerdown` lub `keydown` pokaże, że odwiedzający został, albo `pageshow` z pamięci podręcznej wstecz/dalej (`persisted`) pokaże, że wrócił (`trackPageLeaving` w `src/platform/page-leaving.ts`). Kod aplikacji odczytuje ten zapis tylko przez `isPageLeaving`, a `DefaultError` czeka przez `whenPageStays`, aż zniknie, zanim ponownie załaduje stronę. Pierwsze `pageshow` samej strony nie pokazuje żadnej z tych rzeczy: Safari wywołuje zdarzenie `load` strony, a wraz z nim to `pageshow`, po `beforeunload`, gdy ostatnie pliki strony docierają akurat w chwili, gdy odwiedzający wychodzi. Odwiedzający, który wychodzi, trafia na stronę, o którą prosił, zamiast wracać na tę, którą opuszczał, a ten, kto wraca na stronę lub na niej zostaje, dostaje wtedy przeładowanie. `stale-build.spec.ts` wstrzymuje kod trasy lekcji, przechodzi do polityki prywatności, anuluje ten kod i sprawdza, że polityka prywatności się otwiera, a lekcja nie jest pobierana ponownie, także wtedy, gdy pierwsze `pageshow` lekcji dociera w trakcie wychodzenia. Zaczyna też opuszczać politykę prywatności, zanim uruchomi się jej skrypt wejściowy, i sprawdza, że strona ładuje się ponownie, gdy tylko odwiedzający zostanie, a odwiedzający, który zamiast tego kliknie link, trafia na stronę, którą ten link otwiera.
 
-Nieudane wstępne ładowanie nie wykorzystuje przeładowania. Najechanie kursorem na link wstępnie ładuje jego trasę, tak jak nagłówek robi to ze swoimi linkami, gdy strona jest bezczynna; gdy to się nie uda, nie renderuje się żaden komponent błędu, a router pobiera chunk ponownie, gdy odwiedzający kliknie. `e2e/specs/stale-build.spec.ts` włącza oszczędzanie danych, żeby nagłówek nie załadował wcześniej bloga, usuwa chunki bloga z otwartej strony i sprawdza, że kliknięcie, także po nieudanym wstępnym ładowaniu przy najechaniu, trafia na bloga po jednym przeładowaniu, a strona, której chunków nadal brakuje, pokazuje stronę błędu po jednym przeładowaniu przez `DefaultError`.
+Nieudane wstępne ładowanie nie wykorzystuje przeładowania. Najechanie kursorem na link wstępnie ładuje jego trasę, tak jak nagłówek robi to ze swoimi linkami po pierwszej interakcji, gdy strona jest bezczynna; gdy to się nie uda, nie renderuje się żaden komponent błędu, a router pobiera chunk ponownie, gdy odwiedzający kliknie. `e2e/specs/stale-build.spec.ts` włącza oszczędzanie danych, żeby nagłówek nie załadował wcześniej bloga, usuwa chunki bloga z otwartej strony i sprawdza, że kliknięcie, także po nieudanym wstępnym ładowaniu przy najechaniu, trafia na bloga po jednym przeładowaniu, a strona, której chunków nadal brakuje, pokazuje stronę błędu po jednym przeładowaniu przez `DefaultError`.
 
 Strona, która ładuje się, gdy wdrożenie nie dotarło jeszcze do wszystkich lokalizacji, może poprosić lokalizację, która nie ma jeszcze nowej wersji, o własny skrypt wejściowy albo arkusz stylów. Na takiej stronie nie działa żaden kod aplikacji, więc skrypt inline w sekcji head strony, `recoverMissingFiles`, pobiera plik ponownie i jeszcze raz ładuje stronę: zobacz [Pliki statyczne i wdrożenia](/docs/integrations/cloudflare-workers#static-files-and-deploys).
 
 ## Powiązane strony
 
 - [Cykl życia żądania](/docs/architecture/request-lifecycle)
+- [Pliki tras](/docs/conventions/routes)
 - [Trasy](/docs/reference/routes)
 - [Dodaj stronę panelu administracyjnego](/docs/guides/add-an-admin-page)

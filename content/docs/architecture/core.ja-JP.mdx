@@ -60,40 +60,9 @@ metaTitle: "Core 共有カーネル：エラーコード、カタログ、Zod"
 
 ## エラー
 
-エラークラスは 1 つ、エラーコードの一覧も 1 つだけです。
-
-```ts
-export const ERROR_CODES = {
-  AUTH_API_ERROR: "AUTH_API_ERROR",
-  CONFLICT: "CONFLICT",
-  FORBIDDEN: "FORBIDDEN",
-  INTERNAL_ERROR: "INTERNAL_ERROR",
-  NOT_FOUND: "NOT_FOUND",
-  TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
-  UNAUTHORIZED: "UNAUTHORIZED",
-  VALIDATION: "VALIDATION",
-} as const
-
-export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
-```
-
-```ts
-import type { ErrorCode } from "~/src/modules/_core/constants/errors"
-
-export class AppError extends Error {
-  readonly code: ErrorCode
-
-  constructor(code: ErrorCode, message: string = code) {
-    super(message)
-    this.name = "AppError"
-    this.code = code
-  }
-}
-```
-
-サーバー関数は `AppError` をスローします。それ以外のエラーは `withRequest` ミドルウェア（`src/lib/with-request.ts`）が正規化します。Zod のエラーは `VALIDATION` になり、未知のエラーはログに記録されたうえで `INTERNAL_ERROR` になります。Better Auth の API エラーは、その前に `authorized` と `withRateLimit` が Better Auth のエラーキーをメッセージとする `AUTH_API_ERROR` に変換し、`withRequest` はそのメッセージを保ちます。ブラウザでは、`src/hooks/use-error-message.ts` の `useErrorMessage()` がメッセージを `auth.errors.*` または `errors.codes.*` の翻訳に対応付けます。
+コードの一覧は `constants/errors.ts` の `ERROR_CODES` だけで、エラークラスは `utils/errors.ts` の `AppError` だけです。このクラスはコードとメッセージを受け取り、メッセージを省略するとコードがそのままメッセージになります。どのコードをいつスローするか、`withRequest` がほかのエラーをどのコードに変えるか、ブラウザーがそれをどう翻訳するかは、[サーバー関数とエラー](/docs/conventions/server-functions#errors)で説明しています。
 
 ## 関連ページ
 
-- [サーバー関数とユースケース](/docs/architecture/modules-and-use-cases)
+- [モジュールとユースケース](/docs/architecture/modules-and-use-cases)
 - [セキュリティと堅牢化](/docs/features/security)

@@ -10,24 +10,8 @@ The saasyland.com repository is one TanStack Start application that runs as a Cl
 - **Modules** (`src/modules/<table>`) exist only for real database tables. A module owns the table's Drizzle schema, Zod schemas, constants, types and the use cases that read or change it.
 - **Integrations** (`src/integrations/<vendor>`) configure third-party libraries and services.
 - **Presentation** (`src/presentation`) holds shadcn primitives, application components, React Email templates, styles, theme and branding.
-- **Shared code** lives in `src/data` (constants and literal lists used by several files), `src/lib` (small utilities), `src/hooks` and `src/providers`.
-
-```text
-src/
-├── routes/          Flat file routes that compose pages
-├── modules/         One folder per database table, plus _core
-├── integrations/    One folder per vendor
-├── presentation/    Components, emails, styles, theme, branding
-├── data/            Data shared by several files
-├── lib/             Small shared utilities
-├── hooks/           Shared React hooks
-├── providers/       Application providers
-├── platform/        Test runtime wiring
-├── types/           Global type declarations
-├── router.tsx       Router and per-request QueryClient
-├── routes.ts        ROUTES path constants
-└── server.ts        Cloudflare Worker entry
-```
+- **Platform** (`src/platform`) is what the app is built, checked and run on: the Worker's request flow, the build and dev plugins, the test runtime and the lint plugins.
+- **Shared code** lives in `src/lib` (functions), `src/hooks` and `src/providers`, and **product content**, such as the menus, the licence tiers and the terms, in `src/data`.
 
 ## Rules that shape the code
 
@@ -35,7 +19,7 @@ src/
 - Components read their own translations and data with `useTranslations`, `useSuspenseQuery` or the route's loader data. Routes do not pass labels or data down as props.
 - A server function that works on a table is a use case in that table's module. A server function used by a single route can be defined in the route file. Everything else belongs in `src/lib`.
 - There is no dependency injection container and no wrapper layer. Import the concrete function from the folder that owns it.
-- A constant used by one file stays in that file. Only constants and literal lists shared by several files move to `src/data`.
+- A constant used by one file stays in that file. A shared constant goes in a constants file, and product content in `src/data` (see [Directory structure](/docs/architecture/directory-structure)).
 
 ## In this section
 

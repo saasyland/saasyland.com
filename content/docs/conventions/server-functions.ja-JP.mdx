@@ -93,7 +93,7 @@ export const ROLES = {
 
 呼び出し元自身のデータに対する操作は、ユーザーを入力からではなくセッションから読み取ります。`save-lesson-progress.ts` は `userId: context.auth.user.id` を書き込み、`get-current-license.ts` は `getLicense(context.auth.user.id)` を読み取ります。入力にユーザー ID を含む操作は管理者向けの操作であり、権限をチェックします。
 
-## エラー
+## エラー [#errors]
 
 サーバーのコードは、`src/modules/_core/constants/errors.ts` の `ERROR_CODES` のコードを付けて `AppError` をスローします。
 

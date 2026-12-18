@@ -15,12 +15,15 @@ messages/<locale>/<namespace>.json   One file per translation namespace
 e2e/                                 Playwright specs, page objects, fixtures
 scripts/                             Programs (checks, generators, build, deploy, seed, video, Git hooks), each imported only by its own test
 public/                              Fonts and other static files
+remotion/                            The landing videos, a project with its own packages
 src/
 ├── routes/                          Flat TanStack file routes
 │   └── api/                         HTTP handlers
 ├── routes.ts                        ROUTES: every path and the unlisted ones, with no import
+├── routeTree.gen.ts                 Route tree that the router plugin writes
 ├── router.tsx                       Router, QueryClient, locale rewrite
 ├── server.ts                        Worker entry
+├── start.ts                         TanStack Start instance: same-origin check for server functions
 ├── modules/
 │   ├── _core/
 │   │   ├── constants/               Hand-written values and their types, one file per topic
@@ -37,6 +40,7 @@ src/
 ├── presentation/
 │   ├── components/
 │   │   ├── shadcn/                  Generated primitives
+│   │   │   └── _lib/                buttonVariants, outside the component file
 │   │   └── custom/
 │   │       ├── footer.tsx           Shared components, flat
 │   │       ├── data-grid.tsx
@@ -77,7 +81,7 @@ src/
 - **共有コンポーネントはフラットに。** サイトの複数の部分で使うコンポーネントは、`presentation/components/custom` 直下の単一ファイルにします。
 - **サイトの部分ごとのフォルダー。** サイトの 1 つの部分だけで使うコンポーネントは、`admin/`、`app/`、`auth/`、`billing/`、`blog/`、`courses/`、`landing-page/`、`product-pages/`、`settings/` のいずれかに置きます。`settings/` には、`/app/settings` と `/admin/settings` が共有する設定のセクションと行を置きます。管理画面のページには、`admin/users/` のように専用のフォルダーを設けます。ランディングページは、`sections/`（ページのセクションごとに 1 ファイル）と `components/`（セクション間で共有する部品）に分かれます。
 - **1 ファイルにつきウィジェット、ダイアログ、フォーム、カラムセットは 1 つ。** コンポーネントをラッパーと `-content` ファイルに分割しないでください。
-- **ヘルパー用のフォルダーを入れ子にしない。** コンポーネントのフォルダーには `components/`、`constants/`、`hooks/`、`lib/`、`types/` のサブフォルダーを作らず、コンポーネントの隣に `.ts` のヘルパーファイルも置きません。1 つのコンポーネントだけが使う定数は、そのコンポーネントのファイル内に置きます。
+- **ヘルパー用のフォルダーを入れ子にしない。** コンポーネントのフォルダーには `components/`、`constants/`、`hooks/`、`lib/`、`types/` のサブフォルダーを作らず、コンポーネントの隣に `.ts` のヘルパーファイルも置きません。1 つのコンポーネントだけが使う定数は、そのコンポーネントのファイル内に置きます。唯一の例外は `landing-page/components/` で、セクション同士が共有する部品を置きます。
 - **値と関数は分けて置く。** 手書きの定数は定数ファイル（`<table>.constants.ts`、`<vendor>.constants.ts`、または `src/modules/_core/constants/`）に、関数は対応する `utils` ファイルか、定数をエクスポートしない `src/lib` に置きます。1 つのベンダーに関するものはすべて `src/integrations` のそのベンダーのフォルダーに置きます。[ファイルと命名](/docs/conventions/files-and-naming) を参照してください。
 - **プログラムは `scripts/`、lint の設定は `src/platform/lint/` に置く。** `scripts/` には `package.json`、Git フック、ワークフローが実行するものだけを置きます。プログラムは別のプログラムをインポートせず、プログラムをインポートできるのはそれ自身のテスト `<program>.test.ts` だけで、`src/__test__/scripts-imports.test.ts` がこれを確認します。プログラム同士が共有するコードは `src/platform/` に置きます。`src/platform/lint/` には `vite.config.ts` が読み込む oxlint のプラグイン、lint の例外、Sonar のルールを置きます。
 - **Cloudflare のコードは 2 つのフォルダーに分ける。** `src/platform/` はアプリが Worker 上でどう動くか（バインディング、ビルド出力、デプロイ、ローカルと開発のサーバー）を扱います。`src/integrations/cloudflare/` はアプリが機能として使う Cloudflare の製品（現在は Analytics Engine）を扱います。
@@ -86,7 +90,7 @@ src/
 - **すべてのメニューは `src/data/navigation.ts` に置く。** メニューはここにリテラルのリストとして並び、このファイルがインポートするのは `lucide-react`、`~/src/routes`、`~/src/data/navigation.constants` だけです。Remotion プロジェクトは、Remotion 自身のパッケージだけがインストールされた状態で管理画面のメニューを読み込むからです。
 - **公開サイトのチェックは `src/platform/deployment.ts` に置く。** `LIVE_SITE_CHECKS` として、それをリクエストする `verifyDeployment` の隣に置きます。
 - **権限ステートメントは `src/integrations/better-auth/auth.access.ts` の `APP_STATEMENTS` に置く。** 有料レッスンを開けるユーザーを決める `src/modules/lesson/lesson.access.ts` や、Polar の各 Webhook イベントが届くコードを決める `src/integrations/polar/polar.webhooks.ts` と同じく、変更のたびに人がレビューします。
-- **生成ファイルは手で編集しない。** ルータープラグインが `src/routeTree.gen.ts` を、`bun run typegen` と毎回の `vp dev`・`vp build` が Git の管理対象外の `.cloudflare/types/index.d.ts` を、`bun run generate:cn` と `bun run generate:repository-facts` が `.source/` を書き出します。
+- **生成ファイルは手で編集しない。** ルータープラグインが `src/routeTree.gen.ts` を、`bun run typegen` と毎回の `vp dev`・`vp build` が Git の管理対象外の `.cloudflare/types/index.d.ts` を、Fumadocs MDX、`bun run generate:cn`、`bun run generate:repository-facts`、Tailwind CSS と開発環境のサイトアイコンのプラグインが `.source/` を書き出します。
 
 ## ルートのファイル [#root-files]
 

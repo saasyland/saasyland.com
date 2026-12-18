@@ -60,40 +60,9 @@ Os catálogos ficam aqui porque a base é construída sobre eles: `countryCodeFi
 
 ## Erros
 
-Existe uma única classe de erro e uma única lista de códigos:
-
-```ts
-export const ERROR_CODES = {
-  AUTH_API_ERROR: "AUTH_API_ERROR",
-  CONFLICT: "CONFLICT",
-  FORBIDDEN: "FORBIDDEN",
-  INTERNAL_ERROR: "INTERNAL_ERROR",
-  NOT_FOUND: "NOT_FOUND",
-  TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
-  UNAUTHORIZED: "UNAUTHORIZED",
-  VALIDATION: "VALIDATION",
-} as const
-
-export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
-```
-
-```ts
-import type { ErrorCode } from "~/src/modules/_core/constants/errors"
-
-export class AppError extends Error {
-  readonly code: ErrorCode
-
-  constructor(code: ErrorCode, message: string = code) {
-    super(message)
-    this.name = "AppError"
-    this.code = code
-  }
-}
-```
-
-As funções de servidor lançam `AppError`. O middleware `withRequest` (`src/lib/with-request.ts`) normaliza todo o resto: erros do Zod viram `VALIDATION`, e erros desconhecidos são registrados em log e viram `INTERNAL_ERROR`. Antes, `authorized` e `withRateLimit` transformam erros da API do Better Auth em `AUTH_API_ERROR`, com a chave de erro do Better Auth como mensagem, que `withRequest` mantém. No navegador, `useErrorMessage()`, de `src/hooks/use-error-message.ts`, mapeia a mensagem para as traduções `auth.errors.*` ou `errors.codes.*`.
+`ERROR_CODES` em `constants/errors.ts` é a única lista de códigos, e `AppError` em `utils/errors.ts`, a única classe de erro, que recebe um código e uma mensagem que, se omitida, é o próprio código. [Funções de servidor e erros](/docs/conventions/server-functions#errors) diz quando cada código é lançado, como `withRequest` converte qualquer outro erro em um deles e como o navegador o traduz.
 
 ## Páginas relacionadas
 
-- [Funções de servidor e casos de uso](/docs/architecture/modules-and-use-cases)
+- [Módulos e casos de uso](/docs/architecture/modules-and-use-cases)
 - [Segurança e hardening](/docs/features/security)

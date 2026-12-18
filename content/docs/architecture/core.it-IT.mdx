@@ -59,40 +59,9 @@ I cataloghi stanno qui perché le fondamenta si costruiscono su di essi: `countr
 
 ## Errori
 
-Esistono una sola classe di errore e un solo elenco di codici:
-
-```ts
-export const ERROR_CODES = {
-  AUTH_API_ERROR: "AUTH_API_ERROR",
-  CONFLICT: "CONFLICT",
-  FORBIDDEN: "FORBIDDEN",
-  INTERNAL_ERROR: "INTERNAL_ERROR",
-  NOT_FOUND: "NOT_FOUND",
-  TOO_MANY_REQUESTS: "TOO_MANY_REQUESTS",
-  UNAUTHORIZED: "UNAUTHORIZED",
-  VALIDATION: "VALIDATION",
-} as const
-
-export type ErrorCode = (typeof ERROR_CODES)[keyof typeof ERROR_CODES]
-```
-
-```ts
-import type { ErrorCode } from "~/src/modules/_core/constants/errors"
-
-export class AppError extends Error {
-  readonly code: ErrorCode
-
-  constructor(code: ErrorCode, message: string = code) {
-    super(message)
-    this.name = "AppError"
-    this.code = code
-  }
-}
-```
-
-Le server function lanciano `AppError`. Il middleware `withRequest` (`src/lib/with-request.ts`) normalizza tutto il resto: gli errori Zod diventano `VALIDATION` e gli errori sconosciuti vengono registrati nei log e diventano `INTERNAL_ERROR`. Prima, `authorized` e `withRateLimit` trasformano gli errori delle API di Better Auth in `AUTH_API_ERROR` con la chiave di errore di Better Auth come messaggio, che `withRequest` conserva. Nel browser, `useErrorMessage()` di `src/hooks/use-error-message.ts` associa il messaggio alle traduzioni `auth.errors.*` o `errors.codes.*`.
+`ERROR_CODES` in `constants/errors.ts` è l’unico elenco dei codici e `AppError` in `utils/errors.ts` l’unica classe di errore, che riceve un codice e un messaggio che, se manca, è il codice stesso. [Server function ed errori](/docs/conventions/server-functions#errors) spiega quando viene lanciato ciascun codice, come `withRequest` converte qualsiasi altro errore in uno di essi e come il browser lo traduce.
 
 ## Pagine correlate
 
-- [Server function e casi d’uso](/docs/architecture/modules-and-use-cases)
+- [Moduli e casi d’uso](/docs/architecture/modules-and-use-cases)
 - [Sicurezza e hardening](/docs/features/security)

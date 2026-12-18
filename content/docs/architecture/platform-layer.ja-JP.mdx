@@ -1,6 +1,7 @@
 ---
-title: "プラットフォームとテスト"
-description: "Cloudflare のランタイム：Worker のエントリー、バインディング、モード、生成される型、テストランタイムの配線。"
+title: "プラットフォーム層"
+metaTitle: "プラットフォーム層：Worker、バインディング、モード"
+description: "Cloudflare のランタイム：Worker のエントリーとそれが実行するリスト、バインディング、モード、生成される型、src/platform フォルダー。"
 ---
 
 ## Worker とバインディング
@@ -33,7 +34,7 @@ Worker と Vite のビルドは、それぞれ自分のリストを持ちます�
 
 `serveBusinessLogo`（`src/modules/business-profile/business-profile.delivery.ts`）は `/media/logos/` 配下の事業者のロゴに応答し、コースの `/media/` ハンドラーより前に置かれます。
 
-Vite プラグインのエントリーには、プラグインのパッケージをインポートしてそのプラグインを返す `load` と、Vitest でも読み込むかどうかを示す `vitest` があります。エントリーはリストの順に実行されます。Cloudflare、Fumadocs、コンテンツのインデックス、変更履歴のページ、開発サーバーのウォームアップ、リポジトリの情報、Tailwind CSS、TanStack Start、React、zod のチャンク、デプロイする Worker、Polar SDK の任意のピア依存関係の順です。ベンダーのプラグインはベンダーと一緒に `src/integrations/<vendor>/<vendor>.vite.ts` に置きます。`fumadocsVitePlugins`、`zodVitePlugins`、`polarVitePlugins` がそれです。Vite は `~` エイリアスを解決する前に設定を読み込むため、`vite.config.ts` と、`src/lib/prerender.ts` の `shouldPrerender` をはじめとする、それがインポートするファイルは、`.ts` 拡張子付きの相対パスでインポートします。また、`vp lint` と `vp fmt` がプラグインのパッケージを読み込まないように、各エントリーはそのパッケージを `load` の中でインポートします。
+Vite プラグインのエントリーには、プラグインのパッケージをインポートしてそのプラグインを返す `load` と、Vitest でも読み込むかどうかを示す `vitest` があります。エントリーはリストの順に実行されます。Cloudflare、Fumadocs、コンテンツのインデックス、変更履歴のページ、開発サーバーのウォームアップ、開発環境のサイトアイコン、Tailwind CSS、TanStack Start、React、zod のチャンク、Worker 用のロケールごとのメッセージ、デプロイする Worker、Polar SDK の任意のピア依存関係の順です。ベンダーのプラグインはベンダーと一緒に `src/integrations/<vendor>/` に置きます。`fumadocsVitePlugins`、`tailwindcssVitePlugins`、`zodVitePlugins`、`i18nVitePlugins`、`polarVitePlugins` がそれです。Vite は `~` エイリアスを解決する前に設定を読み込むため、`vite.config.ts` と、`src/lib/prerender.ts` の `shouldPrerender` をはじめとする、それがインポートするファイルは、`.ts` 拡張子付きの相対パスでインポートします。また、`vp lint` と `vp fmt` がプラグインのパッケージを読み込まないように、各エントリーはそのパッケージを `load` の中でインポートします。
 
 `src/routes/__root.tsx` はアウトレットの隣に `AffiliateReferral` を描画します。これは、アフィリエイトプログラムが開いていて、訪問に紹介パラメーターが付いているときだけ Affonso のスクリプトを読み込みます（[アフィリエイトプログラム](/docs/features/affiliates)）。`TranslationsProvider` は、`TIME_ZONE_HOOKS` の最初のフックである `useSessionTimeZone`（`src/hooks/use-session-time-zone.ts`）のタイムゾーンで日付をフォーマットします。このフックは、ルートガードが読み込んだセッションからサインイン中のユーザーのタイムゾーンを返し、セッションがなければ `UTC` を返します。サインインのないプロジェクトにはフックがなく、その場合もプロバイダーは `UTC` を使います。`useSiteNavigation` は、ヘッダーとフッター用の訪問者のワークスペースを、`WORKSPACE_HOOKS` にある唯一のフック `useVisitorWorkspace` から受け取ります。`getRouter` は失敗したクエリとミューテーションをすべて `QUERY_ERROR_HANDLERS` の各ハンドラー、つまり認証機能の `recheckRefusedSession` に渡します。`useErrorMessage` は、エラーのメッセージを翻訳する名前空間を `ERROR_NAMESPACES` で引きます。この Map は、認証機能の `AUTH_ERRORS` をコアの `ERROR_CODES` と並べて展開したものです。サインインがなければ、メニューは並べたとおりのままで、失敗したリクエストは何も確認し直さず、メッセージは `ERROR_CODES` だけから引かれます。フッターの著作権表示は `APP_FOUNDED_YEAR` から `REPOSITORY_FACTS.buildYear` までで、同じ年は一度だけ表示するため、`REPOSITORY_FACTS` のないプロジェクトは創業年だけを表示します。いずれも、機能自身のファイルを名指しする 1 つの要素または 1 つの JSX 要素なので、その機能を外すとファイルと一緒に消えます。
 
@@ -80,22 +81,7 @@ Vite プラグインのエントリーには、プラグインのパッケージ
 - `local-server.ts`：ローカルサーバーのホストとポート、テストサーバーのポート、ローカル状態のフォルダーとバージョン、ローカルサーバーとテストサーバーが応答するホスト
 - `static-files.ts`：ビルドファイル、フォント、画像、メディアのパス、ブラウザーが 1 年間保持してよいファイル、ページが欠けたビルドファイルを再試行する回数と間隔
 - `worker/`：`src/server.ts` が実行するリスト。`request-handlers.ts` の `REQUEST_HANDLERS`、`document-rewrites.ts` の `DOCUMENT_REWRITES`、`scheduled-tasks.ts` の `SCHEDULED_TASKS` です（[Worker とビルドが実行するもの](#what-the-worker-and-the-build-run)を参照）
-- `testing/`：後述するテストランタイム
-
-## テストランタイムの配線
-
-`src/platform/testing` には、特定の機能に属させることができないものだけを置きます。
-
-- `setup.ts`：jest-dom のマッチャー、各テスト前のバインディングのリセット、サーバー関数をプロセス内で実行するための `createServerFn` の置き換え
-- `mocks/cloudflare.ts`：チェックイン済みのマイグレーションを実行するインメモリ SQLite の D1、インメモリの KV、`cloudflare.config.ts` の `test` モードにある R2 バインディングごとのインメモリのバケット、テストからフラッシュできる `waitUntil`
-- `mocks/cache.ts`：`createEdgeCache`。メディア配信のテストで使う Workers のキャッシュのスタブ
-- `mocks/resend.ts`、`mocks/polar.ts`、`mocks/auth.providers.ts`: Resend と Polar の API、Have I Been Pwned の範囲 API の厳密なテストダブル。それぞれプロバイダーのダブルのリスト（`RESEND_PROVIDER_DOUBLES`、`POLAR_PROVIDER_DOUBLES`、`AUTH_PROVIDER_DOUBLES`）に入っています。`mocks/providers.ts` の `DOUBLES` が各リストをインポートし、すべてのテストとブラウザーテスト用の Worker で `fetch` をそれらに振り向け、リセットします
-- `mocks/github.ts`：ブログエディターが呼び出す GitHub REST API の厳密なダブルで、`GITHUB_PROVIDER_DOUBLES` に含まれます。テスト用の鍵で署名された JWT に対してだけインストールトークンを発行し、ブランチ、コミット、プルリクエスト、チェックの実行をメモリに保持します。`lib/github-app.ts` はその鍵を生成し、必要なテストでアプリのシークレットを設定します。インストールトークンを持たないリクエストは `mocks/auth.providers.ts` の `githubApi` に渡り、スター数と GitHub でのサインインに応答します。
-- `mocks/wrksz-themes.ts`：テーマライブラリの代替実装
-- `lib/`：サーバー関数の RPC ブリッジ、レンダリング用ヘルパー、リクエスト URL 用ヘルパー、クエリランナー、Polar のモデルと署名付きの Webhook
-- `worker.ts`: ブラウザーテスト用の Worker のエントリー。プロバイダーのダブルをインストールし、各機能が `e2e/data/<feature>.worker.ts` で宣言するセットアップとテスト用エンドポイントを実行します。各リストは `ENTRIES` がインポートします。ライセンス機能は Polar のダブルにテスト用のライセンスキーを登録し、Resend は配信したメールを、ニュースレターは購読者の状態を公開します
-
-各スイートでの使われ方は、[テストと CI](/docs/testing)を参照してください。
+- `testing/`：テストプラットフォーム（[ユニットテスト、統合テスト、コンポーネントテスト](/docs/testing/unit-tests#test-platform)）
 
 ## 関連ページ
 

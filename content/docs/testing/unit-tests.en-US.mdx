@@ -24,17 +24,19 @@ bun run test:coverage
 
 Use `bun run test`, not `bun test`: Bun's own test runner ignores the Vitest projects, environments and setup file.
 
-## Test platform
+## Test platform [#test-platform]
 
 `src/platform/testing/` holds the shared wiring; everything else is colocated with its owner.
 
-- `setup.ts` registers jest-dom matchers and shared hooks.
+- `setup.ts` registers the jest-dom matchers, resets the bindings before each test and replaces `createServerFn` with a version that runs server functions in-process.
 - `mocks/cloudflare.ts` replaces `cloudflare:workers`: D1 is an in-memory `node:sqlite` database that applies every checked-in migration, KV is an in-memory map, and each R2 bucket, `MEDIA` and `BUNDLES`, is an in-memory store with ranges and paged listing.
 - `mocks/cache.ts` exports `createEdgeCache`, which stubs the Workers cache for the media delivery tests.
 - `lib/server-function.ts` calls server functions through TanStack's real middleware and validation pipeline. That holds in the `node` and `integration` projects. In the `component` project a server function rejects, because jsdom is the browser.
 - `lib/render.tsx` renders components with a real QueryClient and router.
 - Each provider the code calls has strict doubles, one list per provider: Analytics Engine's SQL API in `mocks/analytics-engine.ts`, GitHub, Google and Have I Been Pwned in `mocks/auth.providers.ts`, the GitHub App API in `mocks/github.ts`, Polar in `mocks/polar.ts` and Resend in `mocks/resend.ts`. `DOUBLES` in `mocks/providers.ts` imports each list and routes `fetch` to them. `setup.ts` installs them for every test and fails a test that sent a request the provider would refuse; the Playwright test Worker (`worker.ts`) installs them too.
 - `lib/polar.ts` builds Polar models and signs webhooks for the integration suites and the browser suite.
+- `mocks/github.ts` is a strict double of the GitHub REST API that the blog editor calls, in `GITHUB_PROVIDER_DOUBLES`. It issues an installation token only for a JWT signed with the test key and keeps branches, commits, pull requests and check runs in memory; `lib/github-app.ts` generates that key and installs the app's secrets in the tests that need them. A request without one of its installation tokens goes on to `githubApi` in `mocks/auth.providers.ts`, which answers the star count and GitHub sign-in.
+- `mocks/wrksz-themes.ts` is a replacement for the theme library.
 
 External email, OAuth and payment calls never leave the test process.
 

@@ -1,7 +1,6 @@
 ---
-title: "Rutas y entrega"
-description: "Cómo se nombran y estructuran los archivos de ruta y cómo se configura el router."
-metaTitle: "Rutas y entrega: archivos de ruta y router"
+title: "Router y archivos de ruta"
+description: "Cómo se corresponden los archivos de ruta con las URL, cómo se configura el router y cómo se recupera una pestaña abierta tras un despliegue."
 ---
 
 ## Archivos de ruta
@@ -22,94 +21,13 @@ Las rutas son archivos planos en `src/routes`. Los puntos se convierten en segme
 
 Los IDs de `createFileRoute("…")` son literales de cadena que mantiene el generador del router, que también escribe `src/routeTree.gen.ts`. Los archivos de las carpetas `__test__` se ignoran. Cada URL tiene una constante en `ROUTES` (`src/routes.ts`) y los enlaces usan `<Link to={ROUTES.X}>`.
 
-## Rutas de página
-
-Una ruta de página define un componente `<Name>Page`, una constante `NAMESPACE` justo encima de `export const Route` y un loader que carga los metadatos de la página y el namespace en un único `Promise.all`:
-
-```tsx
-const NAMESPACE = "pages.legal.terms"
-
-export const Route = createFileRoute("/_site/_marketing/terms")({
-  component: TermsPage,
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-    return { locale, metadata }
-  },
-  head: pageHead(ROUTES.TERMS),
-  pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
-})
-```
-
-Los datos que necesita la primera parte de la respuesta van en el mismo `Promise.all`, por ejemplo `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` en `admin.users.all.tsx`, y las secciones secundarias llegan en streaming a sus esqueletos ([Secciones en streaming](/docs/conventions/routes#streamed-sections)). `pageHead`, de `src/lib/seo.ts`, construye las etiquetas de título, descripción, URL canónica, `hreflang`, Open Graph e imagen social a partir de los `metadata` del loader; consulta [Búsqueda y vistas previas en redes sociales](/docs/features/seo).
-
-## Rutas de layout
-
-Una ruta de layout define un componente `<Name>Layout`, un array `NAMESPACES` y, en las áreas protegidas, un guard en `beforeLoad`. Sus `NAMESPACES` nombran todos los namespaces que necesitan sus páginas, incluidos los de otras funcionalidades, y un parámetro de búsqueda lo validan las páginas que lo leen, como hacen con `tier` las páginas de licencia `/app` y `/app/license`:
-
-```tsx title="src/routes/app.tsx"
-const NAMESPACES = [
-  "auth.dates",
-  "auth.errors",
-  "auth.form",
-  "auth.layout",
-  "auth.security",
-  "auth.session",
-  "auth.validations",
-  "components.custom.command-palette",
-  "components.custom.continue-learning",
-  "components.custom.course-commands",
-  "components.custom.keyboard-shortcuts",
-  "components.custom.license-key-command",
-  "components.custom.recent-orders",
-  "countries",
-  "pages.app.sidebar",
-  "pages.billing",
-  "pages.license",
-  "pages.withdrawal",
-  "timezones",
-  "withdrawal.validations",
-] as const
-
-export const Route = createFileRoute("/app")({
-  beforeLoad: requireSignedIn,
-  component: AppLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
-  pendingComponent: AppPending,
-  staticData: { namespaces: NAMESPACES },
-})
-```
-
-Los guards `requireSignedIn`, `requireAdmin`, `requirePermission`, `redirectIfSignedIn`, `redirectIfVerified` y `redirectAfterAuth` vienen de `src/integrations/better-auth/auth.routes.ts`.
-
-## Esqueletos de carga
-
-La mayoría de las navegaciones terminan antes de que aparezca cualquier interfaz de carga: los enlaces precargan su ruta al pasar el cursor y al tocarlos, y las páginas públicas están prerenderizadas. Cuando una navegación no ha terminado pasado `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, el router muestra el esqueleto de la ruta y, como `defaultPendingMinMs` es <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, lo quita en cuanto la página está lista. Eso ocurre con una conexión lenta o en la primera petición a un isolate nuevo del Worker (consulta [Rendimiento](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)).
-
-No hay ningún componente de carga por defecto. Cada ruta de layout y de página define su propio `pendingComponent`. Las páginas de la documentación se dibujan dentro del layout de la documentación: `_site.docs.index.tsx` y `_site.docs.$.tsx` muestran `DocsIndexPending` y `DocsPagePending`, el artículo y su tabla de contenidos junto a la barra lateral, y el layout `docs` muestra `DocsPending` cuando alguien entra en la documentación desde otra parte. Las rutas del registro de cambios, `_site.docs.project.changelog.index.tsx` y `_site.docs.project.changelog.page.$page.tsx`, también muestran `DocsPagePending`. Cada esqueleto reproduce la página a la que sustituye:
-
-- **Los esqueletos de página**, como `SignInPending` y `LegalPending`, están en el archivo de esqueletos de la funcionalidad y marcan su elemento raíz con `aria-busy="true"`. Los archivos son `custom/auth/auth-pending.tsx`, los archivos de administración en `custom/admin/` (`admin-pending.tsx` para el layout, un archivo `<feature>-pending.tsx` por funcionalidad, como `products-pending.tsx`, y bloques compartidos en `pending-blocks.tsx`), los archivos de la app de clientes en `custom/app/` (`app-pending.tsx` para el layout, `auth-pending.tsx`, `courses-pending.tsx` y `license-pending.tsx`), la cabecera de página que comparten la consola de administración y el área de clientes, `PageHeaderPending` en `page-header.tsx`, los archivos del layout público en la raíz de `custom/` (`marketing-pending.tsx` para el layout, `home-pending.tsx`, `features-pending.tsx`, `legal-pending.tsx`, `newsletter-pending.tsx` y `withdrawal-pending.tsx`), `custom/product-pages/product-page-pending.tsx`, `custom/billing/billing-pending.tsx`, `custom/blog/blog-pending.tsx`, `custom/courses/courses-pending.tsx` y `custom/docs-pending.tsx`.
-- **Los esqueletos de layout**, como `AuthPending` y `MarketingPending`, renderizan el marco del layout y, dentro de él, el `pendingComponent` de la primera ruta coincidente por debajo del layout que define uno, que `usePendingRoute` de `src/hooks/use-pending-route.ts` lee del árbol de rutas. Por eso, al entrar en un área desde otra parte se muestra la página correcta, y un esqueleto de layout un nivel más abajo, como `AdminUsersPending`, hace lo mismo con sus propias páginas. Los elementos del marco que no necesitan datos, como `Wordmark` y `PageFrame`, se renderizan de verdad, y la cabecera del sitio permanece en pantalla, porque el layout `_site` que la renderiza no tiene ningún loader al que esperar.
-- **Los marcadores de posición de texto** son barras `Skeleton` con el token tipográfico del elemento real más `h-lh scale-y-70`, de modo que cada barra ocupa exactamente una caja de línea. Las cajas usan las alturas y los radios reales. Las listas toman su longitud de las mismas constantes que la interfaz, como `OAUTH_PROVIDERS` en `src/data/auth.ts` y `AUTH_ASSURANCES` en `auth-pending.tsx`.
-
-Cuando añadas una página, añade su esqueleto al archivo de esqueletos de la funcionalidad y asígnalo como `pendingComponent` de la ruta; los esqueletos de layout lo encuentran ahí.
-
-## Otros aspectos de las rutas
-
-- **Los parámetros de búsqueda** se parsean con `validateSearch` en la propia ruta, por ejemplo el parámetro `tab` de `/app/settings`. El esquema es un `zod.object` construido con las funciones auxiliares de `src/lib/search-params.ts`: `searchText()` y `searchFlag()` devuelven `undefined` para un valor ausente, vacío o mal formado, y `searchChoice({ choices, fallback })` devuelve el valor de respaldo. `searchParam(schema)` devuelve `undefined` salvo que el valor cumpla otro esquema de zod, como el token del boletín.
-- **Las funciones de servidor de una sola ruta** pueden definirse en el archivo de ruta con `createServerFn`.
-- **Contenido generado en el build**: los loaders de la documentación, del blog y de la landing leen los índices de contenido de `virtual:content-indexes`, archivos bajo `/_build/`, así que no necesitan ninguna función de servidor y se ejecutan en el navegador en una navegación en el cliente (consulta [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
-- **Los endpoints HTTP** viven en `src/routes/api`. Consulta [Handlers HTTP de TanStack Start](/docs/architecture/api-layer).
+[Archivos de ruta](/docs/conventions/routes) explica cómo se escriben una ruta de página y una ruta de layout: el loader, la guarda, los parámetros de búsqueda y el esqueleto. Los archivos de `src/routes/api` responden a peticiones HTTP y no renderizan nada ([Handlers HTTP de TanStack Start](/docs/architecture/api-layer)). Los loaders de la documentación, del blog y de la landing leen los índices de contenido de `virtual:content-indexes`, archivos bajo `/_build/`, así que no necesitan ninguna función de servidor y se ejecutan en el navegador en una navegación en el cliente (consulta [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
 
 ## Router
 
 `src/router.tsx` exporta `getRouter`, que crea un `QueryClient` y un router nuevos en cada petición. Configura:
 
-- los componentes por defecto de error y página no encontrada, desde `presentation/components/custom`, y ningún componente de carga por defecto (consulta [Esqueletos de carga](#esqueletos-de-carga))
+- los componentes por defecto de error y página no encontrada, desde `presentation/components/custom`, y ningún componente de carga por defecto (consulta [Esqueletos](/docs/conventions/routes#skeletons))
 - la precarga por intención y un `defaultPreloadStaleTime` de <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, de modo que TanStack Query, y no el router, decide si una página precargada o visitada de nuevo vuelve a pedir algo (consulta [Caché y SSR](/docs/architecture/caching-and-ssr) y [Rendimiento](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - un `rewrite` que quita el prefijo de locale de las URL entrantes y lo vuelve a añadir a los enlaces generados
 - la integración de las consultas con SSR mediante `setupRouterSsrQueryIntegration`
@@ -129,12 +47,13 @@ Ante un error así, `DefaultError` carga como página nueva la dirección a la q
 
 Safari cancela los archivos que una página aún está cargando en cuanto el visitante empieza a salir de ella, así que un chunk o una hoja de estilos que venía de camino falla como si un despliegue lo hubiera eliminado. Por eso un script en línea, el primero del head de cada página, anota, antes de que se ejecute ningún código de la página, cuándo la página recibe `beforeunload`, y lo olvida cuando un `pointerdown` o `keydown` muestra que el visitante se quedó, o un `pageshow` desde la caché de páginas anteriores (`persisted`) muestra que volvió (`trackPageLeaving` en `src/platform/page-leaving.ts`). El código de la aplicación lee esa nota solo a través de `isPageLeaving`, y `DefaultError` espera con `whenPageStays` a que desaparezca antes de volver a cargar la página. El primer `pageshow` de la propia página no muestra ninguna de las dos cosas: Safari lanza el evento `load` de la página, y con él ese `pageshow`, después de `beforeunload` cuando los últimos archivos de la página llegan justo cuando el visitante se va. Un visitante que se va llega a la página que pidió en lugar de volver a la que dejaba, y quien vuelve a la página o se queda en ella recibe entonces la recarga. `stale-build.spec.ts` retiene el código de la ruta de una lección, sale hacia la política de privacidad, cancela el código y comprueba que se abre la política de privacidad y que la lección no se vuelve a pedir, también cuando el primer `pageshow` de la lección llega mientras el visitante se va. También empieza a salir de la política de privacidad antes de que se ejecute su script de entrada y comprueba que la página se vuelve a cargar en cuanto el visitante se queda, y que un visitante que sigue un enlace llega a la página que abre el enlace.
 
-Una precarga fallida no consume nada. Al pasar el puntero sobre un enlace, el router precarga su ruta, como hace la cabecera con sus propios enlaces en cuanto una página queda inactiva; si eso falla, no se muestra ningún componente de error, y el router vuelve a pedir el chunk cuando el visitante hace clic. `e2e/specs/stale-build.spec.ts` activa el ahorro de datos, para que la cabecera no cargue antes el blog, quita los chunks del blog a una página abierta y comprueba que un clic, también tras una precarga fallida al pasar el puntero, llega al blog tras una recarga, y que una página cuyos chunks siguen faltando muestra la página de error tras una recarga de `DefaultError`.
+Una precarga fallida no consume nada. Al pasar el puntero sobre un enlace, el router precarga su ruta, como hace la cabecera con sus propios enlaces después de la primera interacción, en cuanto la página queda inactiva; si eso falla, no se muestra ningún componente de error, y el router vuelve a pedir el chunk cuando el visitante hace clic. `e2e/specs/stale-build.spec.ts` activa el ahorro de datos, para que la cabecera no cargue antes el blog, quita los chunks del blog a una página abierta y comprueba que un clic, también tras una precarga fallida al pasar el puntero, llega al blog tras una recarga, y que una página cuyos chunks siguen faltando muestra la página de error tras una recarga de `DefaultError`.
 
 Una página que se carga mientras un despliegue aún se está propagando puede pedir su propio script de entrada o su hoja de estilos a una ubicación que todavía no tiene la versión nueva. En una página así no se ejecuta ningún código de la aplicación, así que un script en línea en el head de la página, `recoverMissingFiles`, vuelve a pedir el archivo y carga la página una vez más: consulta [Archivos estáticos y despliegues](/docs/integrations/cloudflare-workers#static-files-and-deploys).
 
 ## Páginas relacionadas
 
 - [Ciclo de vida de una petición](/docs/architecture/request-lifecycle)
+- [Archivos de ruta](/docs/conventions/routes)
 - [Rutas](/docs/reference/routes)
 - [Añadir una página de administración](/docs/guides/add-an-admin-page)

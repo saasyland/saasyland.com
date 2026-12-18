@@ -10,24 +10,8 @@ Repozytorium saasyland.com to jedna aplikacja TanStack Start działająca jako C
 - **Moduły** (`src/modules/<table>`) istnieją tylko dla prawdziwych tabel bazy danych. Do modułu należą schemat Drizzle tabeli, schematy Zod, stałe, typy oraz przypadki użycia, które ją odczytują lub modyfikują.
 - **Integracje** (`src/integrations/<vendor>`) konfigurują zewnętrzne biblioteki i usługi.
 - **Warstwa prezentacji** (`src/presentation`) zawiera komponenty bazowe shadcn, komponenty aplikacji, szablony React Email, style, motyw i branding.
-- **Kod współdzielony** znajduje się w `src/data` (stałe i listy literałów używane przez kilka plików), `src/lib` (drobne funkcje pomocnicze), `src/hooks` i `src/providers`.
-
-```text
-src/
-├── routes/          Flat file routes that compose pages
-├── modules/         One folder per database table, plus _core
-├── integrations/    One folder per vendor
-├── presentation/    Components, emails, styles, theme, branding
-├── data/            Data shared by several files
-├── lib/             Small shared utilities
-├── hooks/           Shared React hooks
-├── providers/       Application providers
-├── platform/        Test runtime wiring
-├── types/           Global type declarations
-├── router.tsx       Router and per-request QueryClient
-├── routes.ts        ROUTES path constants
-└── server.ts        Cloudflare Worker entry
-```
+- **Platforma** (`src/platform`) to to, na czym aplikacja jest budowana, sprawdzana i uruchamiana: obsługa żądań w Workerze, wtyczki budowania i serwera deweloperskiego, środowisko uruchomieniowe testów i wtyczki lintera.
+- **Kod współdzielony** znajduje się w `src/lib` (funkcje), `src/hooks` i `src/providers`, a **treści produktu**, takie jak menu, warianty licencji i warunki, w `src/data`.
 
 ## Zasady kształtujące kod
 
@@ -35,7 +19,7 @@ src/
 - Komponenty same odczytują swoje tłumaczenia i dane przez `useTranslations`, `useSuspenseQuery` lub dane loadera trasy. Trasy nie przekazują im etykiet ani danych w propsach.
 - Funkcja serwerowa operująca na tabeli jest przypadkiem użycia w module tej tabeli. Funkcję serwerową używaną przez jedną trasę można zdefiniować w pliku tej trasy. Wszystko inne należy do `src/lib`.
 - Nie ma kontenera wstrzykiwania zależności ani warstwy opakowującej. Importuj konkretną funkcję z folderu, do którego należy.
-- Stała używana w jednym pliku zostaje w tym pliku. Do `src/data` trafiają tylko stałe i listy literałów współdzielone przez kilka plików.
+- Stała używana w jednym pliku zostaje w tym pliku. Stała współdzielona trafia do pliku stałych, a treści produktu do `src/data` (zobacz [Struktura katalogów](/docs/architecture/directory-structure)).
 
 ## W tej sekcji
 

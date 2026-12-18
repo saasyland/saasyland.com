@@ -3,14 +3,14 @@
   "pages": [
     "directory-structure",
     "dependency-rules",
+    "request-lifecycle",
+    "delivery-layer",
     "modules-and-use-cases",
     "core",
-    "delivery-layer",
     "presentation-layer",
     "integrations-layer",
     "platform-layer",
     "providers",
-    "request-lifecycle",
     "caching-and-ssr",
     "api-layer",
     "i18n-architecture"

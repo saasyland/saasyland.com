@@ -24,17 +24,19 @@ bun run test:coverage
 
 Usa `bun run test`, non `bun test`: il test runner integrato di Bun ignora i progetti, gli ambienti e il file di setup di Vitest.
 
-## Piattaforma di test
+## Piattaforma di test [#test-platform]
 
 `src/platform/testing/` contiene il cablaggio condiviso; tutto il resto si trova accanto al codice a cui appartiene.
 
-- `setup.ts` registra i matcher di jest-dom e gli hook condivisi.
+- `setup.ts` registra i matcher di jest-dom, azzera i binding prima di ogni test e sostituisce `createServerFn` con una versione che esegue le server function nello stesso processo.
 - `mocks/cloudflare.ts` sostituisce `cloudflare:workers`: D1 è un database `node:sqlite` in memoria che applica ogni migrazione versionata, KV è una mappa in memoria e ogni bucket R2, `MEDIA` e `BUNDLES`, è uno store in memoria con range e listing paginato.
 - `mocks/cache.ts` esporta `createEdgeCache`, che fa da stub della cache di Workers per i test della distribuzione dei media.
 - `lib/server-function.ts` chiama le funzioni server attraverso la vera pipeline di middleware e validazione di TanStack. Questo vale per i progetti `node` e `integration`. Nel progetto `component` una funzione server fallisce, perché jsdom è il browser.
 - `lib/render.tsx` renderizza i componenti con un QueryClient e un router reali.
 - Ogni provider chiamato dal codice ha test double rigorosi, in una lista per provider: l’API SQL di Analytics Engine in `mocks/analytics-engine.ts`, GitHub, Google e Have I Been Pwned in `mocks/auth.providers.ts`, l’API della GitHub App in `mocks/github.ts`, Polar in `mocks/polar.ts` e Resend in `mocks/resend.ts`. `DOUBLES` in `mocks/providers.ts` importa ogni lista e instrada `fetch` verso di loro. `setup.ts` li installa per ogni test e fa fallire un test che ha inviato una richiesta che il provider rifiuterebbe; li installa anche il Worker di test di Playwright (`worker.ts`).
 - `lib/polar.ts` costruisce i modelli Polar e firma i webhook per le suite di integrazione e la suite nel browser.
+- `mocks/github.ts` è un double rigoroso dell’API REST di GitHub che l’editor del blog chiama, in `GITHUB_PROVIDER_DOUBLES`. Rilascia un token di installazione solo per un JWT firmato con la chiave di test e tiene in memoria branch, commit, pull request ed esecuzioni dei controlli; `lib/github-app.ts` genera quella chiave e installa i secret dell’app nei test che ne hanno bisogno. Una richiesta senza uno dei suoi token di installazione passa a `githubApi` in `mocks/auth.providers.ts`, che risponde per il numero di stelle e l’accesso con GitHub.
+- `mocks/wrksz-themes.ts` è un sostituto della libreria dei temi.
 
 Le chiamate esterne per email, OAuth e pagamenti non escono mai dal processo di test.
 

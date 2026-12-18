@@ -1,6 +1,7 @@
 ---
-title: "Plattform und Tests"
-description: "Die Cloudflare-Laufzeitumgebung: Worker-Einstiegspunkt, Bindings, Modi, generierte Typen und die Verdrahtung der Testlaufzeit."
+title: "Plattformschicht"
+metaTitle: "Plattformschicht: Worker, Bindings und Modi"
+description: "Die Cloudflare-Laufzeitumgebung: Worker-Einstiegspunkt und die Listen, die er ausführt, Bindings, Modi, generierte Typen und der Ordner src/platform."
 ---
 
 ## Worker und Bindings
@@ -33,7 +34,7 @@ Ein Request-Handler beansprucht ein `pathPrefix` und beantwortet jeden Request d
 
 `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) beantwortet das Logo des Unternehmens unter `/media/logos/` und steht als Erster in der Liste, vor den `/media/`-Handlern der Kurse.
 
-Ein Eintrag für Vite-Plugins hat `load`, das sein Plugin-Paket importiert und seine Plugins zurückgibt, und `vitest`, das angibt, ob sie auch unter Vitest geladen werden. Die Einträge laufen in der Reihenfolge der Liste: Cloudflare, Fumadocs, die Content-Indizes, die Seiten des Changelogs, das Aufwärmen des Dev-Servers, die Repository-Fakten, Tailwind CSS, TanStack Start, React, der zod-Chunk, der deployte Worker und die optionalen Peers des Polar SDK. Die Plugins eines Anbieters liegen beim Anbieter, in `src/integrations/<vendor>/<vendor>.vite.ts`: `fumadocsVitePlugins`, `zodVitePlugins` und `polarVitePlugins`. Vite lädt seine Konfiguration, bevor der Alias `~` aufgelöst wird, deshalb importieren `vite.config.ts` und die Dateien, die es importiert, darunter `shouldPrerender` in `src/lib/prerender.ts`, über relative Pfade mit der Endung `.ts`, und jeder Eintrag importiert sein Plugin-Paket erst in `load`, damit `vp lint` und `vp fmt` es nie laden.
+Ein Eintrag für Vite-Plugins hat `load`, das sein Plugin-Paket importiert und seine Plugins zurückgibt, und `vitest`, das angibt, ob sie auch unter Vitest geladen werden. Die Einträge laufen in der Reihenfolge der Liste: Cloudflare, Fumadocs, die Content-Indizes, die Seiten des Changelogs, das Aufwärmen des Dev-Servers, die Website-Icons des Dev-Servers, Tailwind CSS, TanStack Start, React, der zod-Chunk, die Nachrichten je Locale für den Worker, der deployte Worker und die optionalen Peers des Polar SDK. Die Plugins eines Anbieters liegen beim Anbieter, in `src/integrations/<vendor>/`: `fumadocsVitePlugins`, `tailwindcssVitePlugins`, `zodVitePlugins`, `i18nVitePlugins` und `polarVitePlugins`. Vite lädt seine Konfiguration, bevor der Alias `~` aufgelöst wird, deshalb importieren `vite.config.ts` und die Dateien, die es importiert, darunter `shouldPrerender` in `src/lib/prerender.ts`, über relative Pfade mit der Endung `.ts`, und jeder Eintrag importiert sein Plugin-Paket erst in `load`, damit `vp lint` und `vp fmt` es nie laden.
 
 `src/routes/__root.tsx` rendert neben dem Outlet `AffiliateReferral`, das Affonsos Skript nur lädt, solange das Partnerprogramm offen ist und der Besuch einen Empfehlungsparameter trägt ([Partnerprogramm](/docs/features/affiliates)). `TranslationsProvider` formatiert Datumsangaben in der Zone des ersten Hooks in seinen `TIME_ZONE_HOOKS`, `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`), der die Zeitzone des angemeldeten Benutzers aus der Session zurückgibt, die die Route-Guards geladen haben, oder `UTC`; ein Projekt ohne Anmeldung hat keinen Hook, und der Provider verwendet ebenfalls `UTC`. `useSiteNavigation` nimmt den Bereich des Besuchers für Header und Footer vom einzigen Hook in seinen `WORKSPACE_HOOKS`, `useVisitorWorkspace`; `getRouter` gibt jede fehlgeschlagene Query und Mutation an jeden Handler in `QUERY_ERROR_HANDLERS` weiter, `recheckRefusedSession` aus dem Auth-Feature; und `useErrorMessage` sucht den Namespace, der die Nachricht eines Fehlers übersetzt, in `ERROR_NAMESPACES`, das die `AUTH_ERRORS` des Auth-Features neben die `ERROR_CODES` des Kerns stellt. Ohne Anmeldung bleiben die Menüs, wie sie aufgelistet sind, eine fehlgeschlagene Anfrage prüft nichts nach, und eine Nachricht wird nur unter den `ERROR_CODES` gesucht. Das Copyright im Footer reicht von `APP_FOUNDED_YEAR` bis `REPOSITORY_FACTS.buildYear` und nennt ein Jahr, das beide teilen, nur einmal, sodass ein Projekt ohne `REPOSITORY_FACTS` nur das Gründungsjahr ausgibt. Jedes davon ist ein einzelnes Element oder JSX-Element, das die eigene Datei des Features nennt, sodass es mit der Datei verschwindet, wenn das Feature wegfällt.
 
@@ -80,22 +81,7 @@ Auch die Bindings eines Features sind eigene Einträge. Die R2-Buckets gehören 
 - `local-server.ts`: Host und Port des lokalen Servers, die Ports der Test-Server, Ordner und Version des lokalen Zustands und die Hosts, auf die der lokale Server und die Test-Server antworten
 - `static-files.ts`: die Pfade der Build-Dateien, Schriften, Bilder und Medien, welche davon ein Browser ein Jahr lang behalten darf, und wie oft und in welchem Abstand eine Seite eine fehlende Build-Datei erneut anfordert
 - `worker/`: die Listen, die `src/server.ts` ausführt, `REQUEST_HANDLERS` in `request-handlers.ts`, `DOCUMENT_REWRITES` in `document-rewrites.ts` und `SCHEDULED_TASKS` in `scheduled-tasks.ts` (siehe [Was der Worker und der Build ausführen](#what-the-worker-and-the-build-run))
-- `testing/`: die unten beschriebene Testlaufzeit
-
-## Verdrahtung der Testlaufzeit
-
-`src/platform/testing` enthält nur, was zu keinem einzelnen Feature gehören kann:
-
-- `setup.ts`: jest-dom-Matcher, ein Zurücksetzen der Bindings vor jedem Test und der Ersatz für `createServerFn`, der Serverfunktionen im selben Prozess ausführt
-- `mocks/cloudflare.ts`: eine D1 auf Basis von SQLite im Arbeitsspeicher, die die eingecheckten Migrationen ausführt, ein KV im Arbeitsspeicher, ein Bucket im Arbeitsspeicher für jedes R2-Binding des Modus `test` in `cloudflare.config.ts` und ein `waitUntil`, das Tests flushen können
-- `mocks/cache.ts`: `createEdgeCache`, ein Stub des Workers-Cache für die Tests der Medienauslieferung
-- `mocks/resend.ts`, `mocks/polar.ts` und `mocks/auth.providers.ts`: strikte Test-Doubles der APIs von Resend und Polar und der Range-API von Have I Been Pwned, jedes in einer Liste der Doubles seines Anbieters (`RESEND_PROVIDER_DOUBLES`, `POLAR_PROVIDER_DOUBLES`, `AUTH_PROVIDER_DOUBLES`), und `mocks/providers.ts`, dessen `DOUBLES` jede dieser Listen importiert und das `fetch` an sie weiterleitet und sie zurücksetzt, in jedem Test und im Test-Worker für Browsertests
-- `mocks/github.ts`: ein strenges Double der GitHub-REST-API, die der Blog-Editor aufruft, in `GITHUB_PROVIDER_DOUBLES`. Es stellt ein Installationstoken nur für ein mit dem Testschlüssel signiertes JWT aus und hält Branches, Commits, Pull-Requests und Prüfläufe im Speicher; `lib/github-app.ts` erzeugt diesen Schlüssel und setzt die Secrets der App in den Tests, die sie brauchen. Eine Anfrage ohne eines seiner Installationstokens geht weiter an `githubApi` in `mocks/auth.providers.ts`, das die Sternzahl und die Anmeldung mit GitHub beantwortet.
-- `mocks/wrksz-themes.ts`: ein Ersatz für die Theme-Bibliothek
-- `lib/`: die RPC-Brücke für Serverfunktionen, Render-Helfer, Helfer für Request-URLs, Query-Runner sowie Polar-Modelle mit signierten Webhooks
-- `worker.ts`: der Worker-Einstiegspunkt für Browsertests, der die Test-Doubles der Anbieter installiert und die Set-ups und Testendpunkte ausführt, die die Features in `e2e/data/<feature>.worker.ts` deklarieren, jede Liste von seinem `ENTRIES` importiert: Das Lizenz-Feature legt den Testlizenzschlüssel im Polar-Double an, Resend stellt die zugestellte E-Mail bereit und der Newsletter den Status eines Abonnenten
-
-Wie die Testsuiten diese Bausteine nutzen, beschreibt [Tests und CI](/docs/testing).
+- `testing/`: die Testplattform ([Unit-, Integrations- und Komponententests](/docs/testing/unit-tests#test-platform))
 
 ## Verwandte Seiten
 

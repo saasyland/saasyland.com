@@ -5,9 +5,9 @@ description: "ロケールが URL にどう現れるか（デフォルトの en-
 
 ## ロケールと URL
 
-SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<RepositoryFact name="supportedLocales" />）を提供し、`en-US` がデフォルトです。デフォルトロケールにはプレフィックスがなく（`/docs`）、それ以外のロケールは完全なタグを使います（`/pl-PL/docs`）。Worker は、`/pl/docs` や `/en-US/docs` のような言語コードのみのプレフィックスやデフォルトロケールのプレフィックス、そして末尾のスラッシュを、`308` で正規の URL にリダイレクトします。
+SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<RepositoryFact name="supportedLocales" />）を提供し、`en-US` がデフォルトです。デフォルトロケールにはプレフィックスがなく（`/docs`）、それ以外のロケールは完全なタグを使います（`/pl-PL/docs`）。Worker は、`/pl/docs` や `/en-US/docs` のような言語コードのみのプレフィックスやデフォルトロケールのプレフィックス、そして末尾のスラッシュを、`308` で正規の URL にリダイレクトします。リダイレクトはクエリ文字列を保ちます。
 
-`getCurrentLocale()` はアイソモーフィックで、サーバーとブラウザのどちらでも URL パスからロケールを読み取り、パスにロケールのプレフィックスがない場合は `en-US` にフォールバックします。`/api` とサーバー関数の URL には決してプレフィックスが付かないため、サーバーではこれらのリクエストに対して `en-US` を返します。Worker はロケールクッキーをページの URL と同期させますが、クッキーからロケールを選ぶコードはありません。ローカライズされたコンテンツを返すサーバー関数はロケールを入力として受け取り、認証メールはフローの `callbackURL` からロケールを読み取ります。
+`getCurrentLocale()` はアイソモーフィックで、サーバーとブラウザのどちらでも URL パスからロケールを読み取り、パスにロケールのプレフィックスがない場合は `en-US` にフォールバックします。`/api` とサーバー関数の URL には決してプレフィックスが付かないため、サーバーではこれらのリクエストに対して `en-US` を返します。Worker はロケールクッキーをページの URL と同期させますが、クッキーからロケールを選ぶコードはありません。ローカライズされたコンテンツを返すサーバー関数はロケールを入力として受け取り、認証メールはフローの `callbackURL` からロケールを読み取ります。ニュースレターの確認メールは、フォームが送る `locale` から取得します。
 
 ## メッセージ
 
@@ -25,16 +25,16 @@ SaaSy Land は <RepositoryFact name="languages" /> 個のロケール（<Reposit
 
 ## `src/integrations/use-intl`
 
-| ファイル             | エクスポート                                                                                        |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| `i18n.config.ts`     | `I18N`：`SUPPORTED_LOCALES`、`DEFAULT_LOCALE`、`COOKIE_NAME`、`DEFAULT_TIMEZONE`、`FORMATS`         |
-| `i18n.loaders.ts`    | `loadNamespace` が最初に名前空間を読み込むときにインポートする `MESSAGE_LOADERS`                    |
-| `i18n.messages.ts`   | `loadNamespace`、`loadPageMetadata`、`messagesQueryOptions`、`preloadNamespaces`、`ROOT_NAMESPACES` |
-| `i18n.middleware.ts` | `resolveLocale`、`parseLocaleCookie`（Worker がリダイレクトとクッキーに使用）                       |
-| `i18n.paths.ts`      | `localizePathname`、`localizeHref`、`deLocalizePathname`、`canonicalizePathname`、`localeLinks`     |
-| `i18n.tree.ts`       | `toNamespace`、`buildMessageTree`、`overlayMessages`                                                |
-| `i18n.utils.ts`      | `getCurrentLocale`、`localizeUrl`、`deLocalizeUrl`                                                  |
-| `i18n.vite.ts`       | Worker のビルドが各ロケールのメッセージを 1 つのモジュールから読み込むようにする `i18nVitePlugins`  |
+| ファイル             | エクスポート                                                                                                        |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `i18n.config.ts`     | `I18N`：`SUPPORTED_LOCALES`、`DEFAULT_LOCALE`、`COOKIE_NAME`、`DEFAULT_TIMEZONE`、`FORMATS`                         |
+| `i18n.loaders.ts`    | `loadNamespace` が最初に名前空間を読み込むときにインポートする `MESSAGE_LOADERS`                                    |
+| `i18n.messages.ts`   | `loadNamespace`、`loadPageMetadata`、`messagesQueryOptions`、`preloadNamespaces`、`ROOT_NAMESPACES`                 |
+| `i18n.middleware.ts` | `resolveLocale`、`parseLocaleCookie`（Worker がリダイレクトとクッキーに使用）                                       |
+| `i18n.paths.ts`      | `localizePathname`、`localizeHref`、`deLocalizePathname`、`canonicalizePathname`、`localeLinks`、`shouldIgnorePath` |
+| `i18n.tree.ts`       | `toNamespace`、`buildMessageTree`、`overlayMessages`                                                                |
+| `i18n.utils.ts`      | `getCurrentLocale`、`localizeUrl`、`deLocalizeUrl`、`LOCALE_REWRITE`                                                |
+| `i18n.vite.ts`       | Worker のビルドが各ロケールのメッセージを 1 つのモジュールから読み込むようにする `i18nVitePlugins`                  |
 
 ## リンク
 
@@ -52,10 +52,9 @@ const { publicHref: callbackURL } = router.buildLocation({ search: { redirect },
 
 コンポーネントは `useTranslations` をちょうど 1 回だけ呼び出し、翻訳関数を `t` と名付けます。i18n-ally は、後から `useTranslations` が呼ばれると、それ以降のすべての `t()` 呼び出しのスコープを付け替えます。また、`bun run check:i18n` は、スコープ内で解決できないキーがあると失敗します。関連のない 2 つの名前空間が必要なコンポーネントは、それらに共通する親の名前空間を使うか、完全なキーを指定して `useTranslations()` を使います。
 
-3 つのスクリプトのうち、最初の 2 つを `bun run check:i18n` が、3 つ目を `bun run check:content` が実行します。`check-i18n.ts`（ロケール間のキーの一致、スコープ付きキーの解決、どのソースファイルもレンダリングしないキーの検出、見出しとラベルの末尾の句読点）、`check-message-formats.ts`（ICU メッセージの構文）、`check-content.ts`（ロケール間でのドキュメント、ブログ、変更履歴の一致）です。後の 2 つは、ロケールが使わない文体があれば失敗します（[翻訳とコンテンツ](/docs/conventions/translations#one-form-of-address)を参照）。`check-i18n.ts` は `remotion/src` にあるランディングページの動画もソースとして読むため、動画だけが表示するメッセージもレンダリング済みとして数えられ、そのキーは解決できなければなりません。
+3 つのスクリプトのうち、最初の 2 つを `bun run check:i18n` が、3 つ目を `bun run check:content` が実行します。`check-i18n.ts`（ロケール間のキーの一致、スコープ付きキーの解決、どのソースファイルもレンダリングしないキーの検出、見出しとラベルの末尾の句読点）、`check-message-formats.ts`（すべてのメッセージが ICU として解析でき、引数、リッチテキストのタグ、ファイルパス、コマンドが保たれ、Markdown のバッククォートがないこと）、`check-content.ts`（ロケール間でのドキュメント、ブログ、変更履歴の一致）です。後の 2 つは、ロケールが使わない文体があれば失敗します（[翻訳とコンテンツ](/docs/conventions/translations#one-form-of-address)を参照）。`check-i18n.ts` は `remotion/src` にあるランディングページの動画もソースとして読むため、動画だけが表示するメッセージもレンダリング済みとして数えられ、そのキーは解決できなければなりません。
 
 ## 関連ページ
 
-- [use-intl](/docs/integrations/use-intl)
 - [翻訳メッセージ](/docs/guides/i18n-messages)
 - [国際化](/docs/features/internationalization)

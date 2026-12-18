@@ -1,8 +1,7 @@
 ---
-title: "ルートと配信"
-description: "ルートファイルの命名と構成、およびルーターの設定方法。"
-metaTitle: "ルートと配信：ルートファイルとルーターの設定"
-metaDescription: "ルートファイルの命名規則とファイルの構成、そしてアプリケーションのルーターをどのように設定しているかを説明します。"
+title: "ルーターとルートファイル"
+description: "ルートファイルと URL の対応、ルーターの設定、デプロイの後に開いたままのタブが復旧する仕組み。"
+metaDescription: "ルートファイルがどの URL に対応するか、ルーターをどう設定しているか、デプロイの後に開いたままのタブがどう復旧するかを説明します。"
 ---
 
 ## ルートファイル
@@ -23,94 +22,13 @@ metaDescription: "ルートファイルの命名規則とファイルの構成�
 
 `createFileRoute("…")` の ID は、ルータージェネレーターが管理する文字列リテラルです。ジェネレーターは `src/routeTree.gen.ts` も書き出します。`__test__` フォルダー内のファイルは無視されます。すべての URL には `ROUTES`（`src/routes.ts`）に定数があり、リンクには `<Link to={ROUTES.X}>` を使います。
 
-## ページルート
-
-ページルートは、`<Name>Page` コンポーネント、`export const Route` の直上に置く `NAMESPACE` 定数、そしてページのメタデータと名前空間を 1 つの `Promise.all` で読み込むローダーを定義します。
-
-```tsx
-const NAMESPACE = "pages.legal.terms"
-
-export const Route = createFileRoute("/_site/_marketing/terms")({
-  component: TermsPage,
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-    return { locale, metadata }
-  },
-  head: pageHead(ROUTES.TERMS),
-  pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
-})
-```
-
-レスポンスの最初の送信に必要なデータも同じ `Promise.all` に入れます。たとえば `admin.users.all.tsx` では `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` を追加しています。副次的なセクションはスケルトンへストリーミングされます（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。`src/lib/seo.ts` の `pageHead` は、ローダーの `metadata` からタイトル、説明、canonical、`hreflang`、Open Graph、ソーシャル画像の各タグを生成します。[検索エンジンとソーシャルプレビュー](/docs/features/seo)を参照してください。
-
-## レイアウトルート
-
-レイアウトルートは、`<Name>Layout` コンポーネント、`NAMESPACES` 配列、そして保護されたエリアでは `beforeLoad` 内のガードを定義します。その `NAMESPACES` には、ほかの機能のものも含め、配下のページが必要とするすべての名前空間を挙げます。検索パラメーターは、ライセンスのページ `/app` と `/app/license` が `tier` で行っているように、それを読むページで検証します。
-
-```tsx title="src/routes/app.tsx"
-const NAMESPACES = [
-  "auth.dates",
-  "auth.errors",
-  "auth.form",
-  "auth.layout",
-  "auth.security",
-  "auth.session",
-  "auth.validations",
-  "components.custom.command-palette",
-  "components.custom.continue-learning",
-  "components.custom.course-commands",
-  "components.custom.keyboard-shortcuts",
-  "components.custom.license-key-command",
-  "components.custom.recent-orders",
-  "countries",
-  "pages.app.sidebar",
-  "pages.billing",
-  "pages.license",
-  "pages.withdrawal",
-  "timezones",
-  "withdrawal.validations",
-] as const
-
-export const Route = createFileRoute("/app")({
-  beforeLoad: requireSignedIn,
-  component: AppLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
-  pendingComponent: AppPending,
-  staticData: { namespaces: NAMESPACES },
-})
-```
-
-ガードの `requireSignedIn`、`requireAdmin`、`requirePermission`、`redirectIfSignedIn`、`redirectIfVerified`、`redirectAfterAuth` は `src/integrations/better-auth/auth.routes.ts` で提供されています。
-
-## 読み込み中のスケルトン [#loading-skeletons]
-
-ほとんどのナビゲーションは、ペンディング UI が表示される前に完了します。リンクはホバー時とタッチ時にルートをプリロードし、公開ページはプリレンダリング済みです。ナビゲーションが `defaultPendingMs` の <RepositoryFact name="navigationPendingMs" unit="millisecond" /> を過ぎても完了しない場合、ルーターはルートのスケルトンを表示します。`defaultPendingMinMs` は <RepositoryFact name="navigationPendingMinMs" unit="millisecond" /> なので、ページの準備ができた時点でスケルトンを取り除きます。これが起こるのは、低速な回線のときや、新しい Worker アイソレートへの最初のリクエストのときです（[パフォーマンス](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once) を参照）。
-
-デフォルトのペンディングコンポーネントはありません。すべてのレイアウトルートとページルートが独自の `pendingComponent` を設定します。docs のページは docs レイアウトの内側に描画されます。`_site.docs.index.tsx` と `_site.docs.$.tsx` は、サイドバーの横に記事とその目次を描く `DocsIndexPending` と `DocsPagePending` を表示し、`docs` レイアウトは、別の場所から docs に入ったときに `DocsPending` を表示します。変更履歴のルート `_site.docs.project.changelog.index.tsx` と `_site.docs.project.changelog.page.$page.tsx` も `DocsPagePending` を表示します。各スケルトンは自分が代わりに表示されるページの見た目をそのまま再現します。
-
-- **ページスケルトン**（`SignInPending` や `LegalPending` など）は、機能のペンディングファイルに置かれ、最上位の要素に `aria-busy="true"` を付けます。対象のファイルは `custom/auth/auth-pending.tsx`、`custom/admin/` 内の管理画面用ファイル（レイアウト用の `admin-pending.tsx`、機能ごとに 1 つずつの `<feature>-pending.tsx`（`products-pending.tsx` など）、共有ブロックをまとめた `pending-blocks.tsx`）、`custom/app/` 内の顧客アプリ用ファイル（レイアウト用の `app-pending.tsx`、`auth-pending.tsx`、`courses-pending.tsx`、`license-pending.tsx`）、管理コンソールと顧客アプリが共有するページヘッダーである `page-header.tsx` の `PageHeaderPending`、`custom/` 直下の公開レイアウト用ファイル（レイアウト用の `marketing-pending.tsx`、`home-pending.tsx`、`features-pending.tsx`、`legal-pending.tsx`、`newsletter-pending.tsx`、`withdrawal-pending.tsx`）、`custom/product-pages/product-page-pending.tsx`、`custom/billing/billing-pending.tsx`、`custom/blog/blog-pending.tsx`、`custom/courses/courses-pending.tsx`、`custom/docs-pending.tsx` です。
-- **レイアウトスケルトン**（`AuthPending` や `MarketingPending` など）は、レイアウトの外枠を描画し、その中に `pendingComponent` を描画します。描画するのは、現在のパスでレイアウトより下にあるルートのうち、`pendingComponent` を持つ最初のルートのもので、`src/hooks/use-pending-route.ts` の `usePendingRoute` がルートツリーから読み取ります。そのため、別の場所からエリアに入ったときも正しいページが表示されます。`AdminUsersPending` のように 1 階層下にあるレイアウトスケルトンも、自分のページに対して同じことをします。`Wordmark` や `PageFrame` など、データを必要としない外枠の要素は本物がそのまま描画されます。サイトヘッダーも画面に表示されたままです。ヘッダーを描画する `_site` レイアウトには、待つべきローダーがないためです。
-- **テキストのプレースホルダー**は、実際の要素のタイプトークンに `h-lh scale-y-70` を加えた `Skeleton` バーです。これにより、各バーがちょうど 1 つのラインボックスを埋めます。ボックスには実際の高さと角丸の半径を使います。リストの長さは、`src/data/auth.ts` の `OAUTH_PROVIDERS` や `auth-pending.tsx` の `AUTH_ASSURANCES` など、UI と同じ定数から取ります。
-
-ページを追加するときは、そのスケルトンを機能のペンディングファイルに追加し、ルートの `pendingComponent` に設定します。レイアウトスケルトンはそこからスケルトンを見つけます。
-
-## ルートに関するほかの事項
-
-- **検索パラメーター**は、ルート内の `validateSearch` でパースします。例として、`/app/settings` の `tab` パラメーターがあります。スキーマは `src/lib/search-params.ts` のヘルパーで組み立てた `zod.object` です。`searchText()` と `searchFlag()` は値が欠けている、空である、または不正な形式である場合に `undefined` を返し、`searchChoice({ choices, fallback })` はその場合にフォールバック値を返します。`searchParam(schema)` は、値がニュースレターのトークンなど任意の zod スキーマに一致しない限り `undefined` を返します。
-- **単一ルート用のサーバー関数**は、ルートファイル内で `createServerFn` を使って定義できます。
-- **ビルド時に作るコンテンツ**: ドキュメント、ブログ、ランディングのローダーは、`virtual:content-indexes` からコンテンツのインデックスを読みます。これは `/_build/` 配下のファイルなので、サーバー関数は要らず、クライアント側のナビゲーションではブラウザーで実行されます（[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照）。
-- **HTTP エンドポイント**は `src/routes/api` に置きます。詳しくは [TanStack Start の HTTP ハンドラー](/docs/architecture/api-layer)を参照してください。
+ページルートとレイアウトルートの書き方（ローダー、ガード、検索パラメーター、スケルトン）は [ルートファイル](/docs/conventions/routes) で説明しています。`src/routes/api` 配下のファイルは HTTP リクエストに応答し、何も描画しません（[TanStack Start の HTTP ハンドラー](/docs/architecture/api-layer)）。ドキュメント、ブログ、ランディングのローダーは、`virtual:content-indexes` からコンテンツのインデックスを読みます。これは `/_build/` 配下のファイルなので、サーバー関数は要らず、クライアント側のナビゲーションではブラウザーで実行されます（[Fumadocs](/docs/integrations/fumadocs#content-indexes) を参照）。
 
 ## ルーター
 
 `src/router.tsx` がエクスポートする `getRouter` は、リクエストごとに新しい `QueryClient` とルーターを作成し、次の設定を行います。
 
-- `presentation/components/custom` のデフォルトのエラーと not-found の各コンポーネント。デフォルトのペンディングコンポーネントは設定しません（[読み込み中のスケルトン](#loading-skeletons)を参照）
+- `presentation/components/custom` のデフォルトのエラーと not-found の各コンポーネント。デフォルトのペンディングコンポーネントは設定しません（[スケルトン](/docs/conventions/routes#skeletons)を参照）
 - インテントによるプリロードと <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" /> の `defaultPreloadStaleTime`。プリロード済みのページや再訪したページが何かを取得し直すかどうかは、ルーターではなく TanStack Query が決めます（[キャッシュと SSR](/docs/architecture/caching-and-ssr) と [パフォーマンス](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click) を参照）
 - 受信した URL からロケールプレフィックスを取り除き、生成するリンクには付け直す `rewrite`
 - `setupRouterSsrQueryIntegration` による SSR クエリ統合
@@ -130,12 +48,13 @@ export const Route = createFileRoute("/app")({
 
 Safari は、訪問者がページを離れ始めた時点で、そのページがまだ読み込んでいるファイルを取り消します。そのため、読み込み途中のチャンクやスタイルシートは、デプロイで削除されたときと同じように失敗します。そこで、すべてのページの head の先頭にあるインラインスクリプトが、ページのコードが動き出す前から、ページが `beforeunload` を受け取ったことを記録し、`pointerdown` か `keydown` で訪問者がとどまったと分かるか、バック・フォワード キャッシュからの `pageshow` (`persisted`) で戻ってきたと分かると、その記録を消します（`src/platform/page-leaving.ts` の `trackPageLeaving`）。アプリケーションのコードはこの記録を `isPageLeaving` からだけ読み、`DefaultError` はページを読み込み直す前に、記録が消えるまで `whenPageStays` で待ちます。ページ自身の最初の `pageshow` はどちらも示しません。ページの最後のファイルが訪問者の離れるまさにそのときに届くと、Safari は `beforeunload` の後にページの `load` イベントを発火し、それとともにこの `pageshow` も発火するからです。離れる訪問者は、離れようとしたページに戻されることなく求めたページに着き、ページに戻ってきた訪問者やとどまった訪問者はその時点で読み込み直しを受けます。`stale-build.spec.ts` はレッスンのルートのコードを止めたままプライバシーポリシーへ移動し、そのコードを取り消して、プライバシーポリシーが開き、レッスンが再び要求されないことを、訪問者が離れる間にレッスンの最初の `pageshow` が届いた場合も含めて確かめます。さらに、エントリースクリプトが動く前にプライバシーポリシーから離れ始め、訪問者がとどまるとページが読み込み直されること、代わりにリンクをたどった訪問者はそのリンクが開くページに着くことも確かめます。
 
-失敗したプリロードは何も消費しません。リンクにポインターを重ねるとルーターはそのルートをプリロードし、ヘッダーもページがアイドルになると自分のリンクについて同じことをしますが、それが失敗してもエラーコンポーネントは表示されず、訪問者がクリックしたときにルーターがチャンクをもう一度取得します。`e2e/specs/stale-build.spec.ts` は、ヘッダーが先にブログを読み込まないようにデータセーバーを有効にしてから、開いているページからブログのチャンクを取り除き、クリックが、ポインターを重ねたときのプリロードが失敗した後でも、1 回の再読み込みでブログにたどり着くこと、そしてチャンクが欠けたままのページは `DefaultError` による 1 回の再読み込みの後にエラーページを表示することを確認します。
+失敗したプリロードは何も消費しません。リンクにポインターを重ねるとルーターはそのルートをプリロードし、ヘッダーも最初の操作の後、ページがアイドルになると自分のリンクについて同じことをしますが、それが失敗してもエラーコンポーネントは表示されず、訪問者がクリックしたときにルーターがチャンクをもう一度取得します。`e2e/specs/stale-build.spec.ts` は、ヘッダーが先にブログを読み込まないようにデータセーバーを有効にしてから、開いているページからブログのチャンクを取り除き、クリックが、ポインターを重ねたときのプリロードが失敗した後でも、1 回の再読み込みでブログにたどり着くこと、そしてチャンクが欠けたままのページは `DefaultError` による 1 回の再読み込みの後にエラーページを表示することを確認します。
 
 デプロイがまだ行き渡っていない間に読み込まれたページは、新しいバージョンがまだないロケーションに、自分のエントリースクリプトやスタイルシートを要求することがあります。そのようなページではアプリケーションのコードが一切実行されないため、ページの head にあるインラインスクリプト `recoverMissingFiles` がファイルを取得し直し、ページをもう一度読み込みます。詳しくは[静的ファイルとデプロイ](/docs/integrations/cloudflare-workers#static-files-and-deploys)を参照してください。
 
 ## 関連ページ
 
 - [リクエストのライフサイクル](/docs/architecture/request-lifecycle)
+- [ルートファイル](/docs/conventions/routes)
 - [ルート](/docs/reference/routes)
 - [管理画面ページを追加する](/docs/guides/add-an-admin-page)

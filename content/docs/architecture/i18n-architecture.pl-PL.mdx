@@ -5,9 +5,9 @@ description: "Jak wersje językowe pojawiają się w adresach URL, jak ładowane
 
 ## Języki i adresy URL
 
-SaaSy Land obsługuje te języki (łącznie <RepositoryFact name="languages" />): <RepositoryFact name="supportedLocales" />; domyślny to `en-US`. Domyślny język nie ma prefiksu (`/docs`); każdy inny ma pełny tag (`/pl-PL/docs`). Prefiksy z samym kodem języka albo z językiem domyślnym, takie jak `/pl/docs` czy `/en-US/docs`, oraz końcowy ukośnik Worker przekierowuje kodem `308` na kanoniczny adres URL.
+SaaSy Land obsługuje te języki (łącznie <RepositoryFact name="languages" />): <RepositoryFact name="supportedLocales" />; domyślny to `en-US`. Domyślny język nie ma prefiksu (`/docs`); każdy inny ma pełny tag (`/pl-PL/docs`). Prefiksy z samym kodem języka albo z językiem domyślnym, takie jak `/pl/docs` czy `/en-US/docs`, oraz końcowy ukośnik Worker przekierowuje kodem `308` na kanoniczny adres URL. Przekierowanie zachowuje parametry zapytania.
 
-`getCurrentLocale()` jest izomorficzna: po obu stronach odczytuje język ze ścieżki adresu, a gdy ścieżka nie ma prefiksu języka, zwraca `en-US`. Adresy `/api` i funkcji serwerowych nigdy go nie mają, więc dla tych żądań zwraca na serwerze `en-US`. Worker utrzymuje cookie z językiem zgodne z adresem strony, ale żaden kod nie wybiera języka na podstawie tego cookie. Funkcje serwerowe zwracające zlokalizowaną treść przyjmują język jako dane wejściowe, a e-maile uwierzytelniania odczytują go z `callbackURL` danego procesu.
+`getCurrentLocale()` jest izomorficzna: po obu stronach odczytuje język ze ścieżki adresu, a gdy ścieżka nie ma prefiksu języka, zwraca `en-US`. Adresy `/api` i funkcji serwerowych nigdy go nie mają, więc dla tych żądań zwraca na serwerze `en-US`. Worker utrzymuje cookie z językiem zgodne z adresem strony, ale żaden kod nie wybiera języka na podstawie tego cookie. Funkcje serwerowe zwracające zlokalizowaną treść przyjmują język jako dane wejściowe, a e-maile uwierzytelniania odczytują go z `callbackURL` danego procesu. Potwierdzenie zapisu do newslettera bierze go z `locale`, które wysyła formularz.
 
 ## Komunikaty
 
@@ -25,16 +25,16 @@ Tłumaczenia znajdują się w `messages/<locale>/<namespace>.json`. Nazwa pliku 
 
 ## `src/integrations/use-intl`
 
-| Plik                 | Eksporty                                                                                            |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| `i18n.config.ts`     | `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`         |
-| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, które `loadNamespace` importuje, gdy pierwszy raz ładuje przestrzeń nazw         |
-| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `preloadNamespaces`, `ROOT_NAMESPACES` |
-| `i18n.middleware.ts` | `resolveLocale` i `parseLocaleCookie`, używane przez Workera do przekierowań i obsługi cookie       |
-| `i18n.paths.ts`      | `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`     |
-| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                |
-| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`                                                  |
-| `i18n.vite.ts`       | `i18nVitePlugins`, dzięki któremu buildy Workera ładują komunikaty każdego języka z jednego modułu  |
+| Plik                 | Eksporty                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `i18n.config.ts`     | `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                         |
+| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, które `loadNamespace` importuje, gdy pierwszy raz ładuje przestrzeń nazw                         |
+| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `preloadNamespaces`, `ROOT_NAMESPACES`                 |
+| `i18n.middleware.ts` | `resolveLocale` i `parseLocaleCookie`, używane przez Workera do przekierowań i obsługi cookie                       |
+| `i18n.paths.ts`      | `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath` |
+| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                |
+| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                |
+| `i18n.vite.ts`       | `i18nVitePlugins`, dzięki któremu buildy Workera ładują komunikaty każdego języka z jednego modułu                  |
 
 ## Linki
 
@@ -52,10 +52,9 @@ Przełącznik języka renderuje zwykły link do tej samej ścieżki w każdym j�
 
 Komponent wywołuje `useTranslations` dokładnie raz i nazywa funkcję tłumaczącą `t`. i18n-ally zmienia zakres każdego wywołania `t()` po kolejnym wywołaniu `useTranslations`, a `bun run check:i18n` zgłasza błąd dla kluczy, których nie da się rozwiązać w ich zakresie. Komponent potrzebujący dwóch niepowiązanych przestrzeni nazw używa ich wspólnego rodzica albo `useTranslations()` z pełnymi kluczami.
 
-`bun run check:i18n` uruchamia pierwsze dwa z trzech skryptów, a `bun run check:content` trzeci: `check-i18n.ts` (kompletność kluczy we wszystkich językach, rozwiązywanie kluczy w zakresie, klucze, których nie renderuje żaden plik źródłowy, oraz znaki interpunkcyjne na końcu nagłówków i etykiet), `check-message-formats.ts` (składnia komunikatów ICU) oraz `check-content.ts` (kompletność dokumentacji, bloga i listy zmian we wszystkich językach); dwa ostatnie kończą się błędem przy formie zwracania się, której dany język nie używa (zobacz [Tłumaczenia i treści](/docs/conventions/translations#one-form-of-address)). `check-i18n.ts` czyta jako źródło także filmy strony głównej w `remotion/src`, więc tekst, który pokazuje tylko film, liczy się jako renderowany, a jego klucz musi się rozwiązywać.
+`bun run check:i18n` uruchamia pierwsze dwa z trzech skryptów, a `bun run check:content` trzeci: `check-i18n.ts` (kompletność kluczy we wszystkich językach, rozwiązywanie kluczy w zakresie, klucze, których nie renderuje żaden plik źródłowy, oraz znaki interpunkcyjne na końcu nagłówków i etykiet), `check-message-formats.ts` (każdy komunikat daje się sparsować jako ICU i zachowuje swoje argumenty, znaczniki formatowania, ścieżki plików i polecenia, bez grawisów Markdown) oraz `check-content.ts` (kompletność dokumentacji, bloga i listy zmian we wszystkich językach); dwa ostatnie kończą się błędem przy formie zwracania się, której dany język nie używa (zobacz [Tłumaczenia i treści](/docs/conventions/translations#one-form-of-address)). `check-i18n.ts` czyta jako źródło także filmy strony głównej w `remotion/src`, więc tekst, który pokazuje tylko film, liczy się jako renderowany, a jego klucz musi się rozwiązywać.
 
 ## Powiązane strony
 
-- [use-intl](/docs/integrations/use-intl)
 - [Komunikaty tłumaczeń](/docs/guides/i18n-messages)
 - [Internacjonalizacja](/docs/features/internationalization)

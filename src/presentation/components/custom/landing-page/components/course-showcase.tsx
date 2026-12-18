@@ -54,7 +54,7 @@ const COURSE_GRID =
   "relative grid snap-x snap-mandatory auto-cols-[minmax(88%,1fr)] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:-mx-7 max-md:scroll-px-4 max-md:px-4 md:grid-flow-row md:grid-cols-2 md:gap-4 md:overflow-visible"
 
 const COURSE_TILE =
-  "group/tile grid min-w-0 snap-start rounded-lg border border-border bg-background md:row-span-3 md:grid-rows-subgrid md:first:col-span-2 md:first:[--lesson-lines:7] md:first:[--title-lines:1] lg:first:[--lesson-lines:4] xl:first:[--lesson-lines:3]"
+  "group/tile grid min-w-0 snap-start rounded-lg border border-border bg-background md:row-span-3 md:grid-rows-subgrid md:first:col-span-2 md:first:[--lesson-lines:7] md:first:[--lesson-title-lines:3] md:first:[--title-lines:1] lg:first:[--lesson-lines:4] lg:first:[--lesson-title-lines:2] xl:first:[--lesson-lines:3] xl:first:[--lesson-title-lines:1]"
 
 const COURSE_TILE_CONTENT = "flex flex-col p-4 max-md:min-h-(--phone-tile) md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0 md:p-6"
 
@@ -88,20 +88,20 @@ const COURSE_TITLE =
   "col-span-2 row-start-2 mt-3 text-title wrap-break-word md:min-h-[calc(var(--title-lines)*1lh)] lg:col-span-1 lg:col-start-2 lg:mt-1 lg:self-start lg:text-title-lg"
 
 const COURSE_FACTS =
-  "col-span-2 row-start-3 mt-3 content-start gap-x-4 gap-y-2 text-spec md:min-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] lg:col-span-1 lg:col-start-2 lg:mt-0"
+  "col-span-2 row-start-3 mt-3 content-start gap-x-4 gap-y-2 text-spec max-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] overflow-y-clip md:min-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] lg:col-span-1 lg:col-start-2 lg:mt-0"
 
 const COMING_COLLAPSE = "@container @max-[19rem]:**:data-[slot=lesson-coming]:sr-only"
 
 const COURSE_MORE = "mt-auto pt-2 text-body-sm md:mt-2 md:h-lh md:pt-0"
 
 const TILE_PART_LINES = [
-  "[--badge-wraps:1] [--fact-rows:1] [--kicker-lines:3] [--lesson-lines:11] [--title-lines:2]",
-  "md:[--fact-rows:2] md:[--lesson-lines:16] md:[--title-lines:2]",
-  "lg:[--kicker-lines:2] lg:[--lesson-lines:10] lg:[--title-lines:3]",
+  "[--badge-wraps:1] [--fact-rows:2] [--kicker-lines:3] [--lesson-lines:11] [--lesson-title-lines:5] [--title-lines:3]",
+  "md:[--fact-rows:2] md:[--lesson-lines:16] md:[--lesson-title-lines:4] md:[--title-lines:2]",
+  "lg:[--kicker-lines:2] lg:[--lesson-lines:10] lg:[--lesson-title-lines:2] lg:[--title-lines:3]",
   "xl:[--fact-rows:1] xl:[--kicker-lines:1] xl:[--lesson-lines:7] xl:[--title-lines:2]",
 ].join(" ")
 
-const TALLEST_PHONE_TILE = {
+const PHONE_TILE_HEIGHT = {
   facts:
     "var(--spacing) * 3 + var(--fact-rows) * var(--text-spec) * var(--text-spec--line-height) + (var(--fact-rows) - 1) * var(--spacing) * 2",
   kicker: "max(var(--spacing) * 16 / (var(--aspect-video)), var(--kicker-lines) * var(--text-label) * var(--text-label--line-height))",
@@ -112,7 +112,7 @@ const TALLEST_PHONE_TILE = {
 }
 
 const PHONE_TILE_ROOM: CSSProperties & Record<`--${string}`, string> = {
-  "--phone-tile": `calc(${Object.values(TALLEST_PHONE_TILE).join(" + ")})`,
+  "--phone-tile": `calc(${Object.values(PHONE_TILE_HEIGHT).join(" + ")})`,
 }
 
 const lessonItem = (index: number): string => cn(COURSE_LESSON_ITEM, { "max-md:hidden": index >= COURSE_SHOWCASE.PHONE_LESSONS })
@@ -227,7 +227,7 @@ const LessonState = ({ lesson, lessons }: LessonStateProps): JSX.Element => (
       <LessonIcon lesson={lesson} />
     </span>
     <LessonNumber lessons={lessons} slug={lesson.slug} />
-    <span className="font-medium text-pretty wrap-break-word text-foreground" data-slot="lesson-title">
+    <span className="line-clamp-(--lesson-title-lines) font-medium text-pretty wrap-break-word text-foreground" data-slot="lesson-title">
       {lesson.title}
     </span>{" "}
     <LessonMeta className={cn(COMING_COLLAPSE, LESSON_BADGE_WRAP, LESSON_META, "flex-nowrap overflow-hidden")} lesson={lesson} />
@@ -266,12 +266,18 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           <CourseCover className="size-full" course={course} isDecorative sizes={THUMBNAIL_SIZES} />
         </div>
         <p className={cn(COURSE_KICKER, "text-muted-foreground uppercase")}>
-          {t(`kinds.${course.kind}`)}
-          {TEXT_SEPARATOR}
-          {t(`levels.${course.level}`)}
+          <span className="line-clamp-(--kicker-lines)">
+            {t(`kinds.${course.kind}`)}
+            {TEXT_SEPARATOR}
+            {t(`levels.${course.level}`)}
+          </span>
         </p>
         <h4 className={COURSE_TITLE}>
-          <Link className={cn(LINK_CLASSNAME, "text-foreground hover:text-ring")} params={{ course: course.slug }} to="/courses/$course">
+          <Link
+            className={cn(LINK_CLASSNAME, "line-clamp-(--title-lines) w-fit text-foreground hover:text-ring")}
+            params={{ course: course.slug }}
+            to="/courses/$course"
+          >
             {course.title}
           </Link>
         </h4>

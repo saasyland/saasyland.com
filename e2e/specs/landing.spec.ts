@@ -10,9 +10,14 @@ import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
 import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
 import { expect, test } from "~/e2e/fixtures/test"
+import type { LandingPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [freeLesson, accountLesson, paidLesson, recordingLesson] = TEST_LESSONS
+const OVERLONG_TITLE_REPEATS = 12
+const overlong = (title: string): string => Array.from({ length: OVERLONG_TITLE_REPEATS }, () => title).join(" ")
+const OVERLONG_COURSE_TITLE = overlong(TEST_COURSE.title["en-US"])
+const OVERLONG_LESSON_TITLE = overlong(freeLesson.title["en-US"])
 const MOTION_FEATURES_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}motion\.features-[\w-]+\.js$`, "u")
 const BROWSER_TIMEZONE = "Pacific/Kiritimati"
 const BROWSER_TIME = new Date("2099-01-01T00:05:00+14:00")
@@ -463,6 +468,18 @@ test.describe("landing page", () => {
   })
 })
 
+const answerOverlongTitles = async (request: Route): Promise<void> => {
+  const response = await request.fetch()
+  const body = (await response.text())
+    .replaceAll(TEST_COURSE.title["en-US"], OVERLONG_COURSE_TITLE)
+    .replaceAll(freeLesson.title["en-US"], OVERLONG_LESSON_TITLE)
+  await request.fulfill({ body, response })
+}
+
+const centreBlockEnd = (article: Element): void => {
+  window.scrollTo({ behavior: "instant", top: window.scrollY + article.getBoundingClientRect().bottom - window.innerHeight / 2 })
+}
+
 const holdCourses = async ({ page, settle }: { readonly page: Page; readonly settle: (request: Route) => Promise<void> }) => {
   const requested = Promise.withResolvers<void>()
   const released = Promise.withResolvers<void>()
@@ -473,6 +490,29 @@ const holdCourses = async ({ page, settle }: { readonly page: Page; readonly set
   })
 
   return { release: released.resolve, requested: requested.promise }
+}
+
+interface PlaceholderAndCourse {
+  readonly landingPage: LandingPage
+  readonly page: Page
+  readonly settle: (request: Route) => Promise<void>
+  readonly title: string
+}
+
+const placeholderAndCourseHeights = async ({ landingPage, page, settle, title }: PlaceholderAndCourse) => {
+  const showcase = landingPage.courseShowcase()
+  const courses = await holdCourses({ page, settle })
+
+  await showcase.evaluate(centreBlockEnd)
+  await courses.requested
+  await afterTwoFrames(page)
+  const placeholders = await showcase.evaluate(tileHeights)
+
+  courses.release()
+  await expect(showcase.getByRole("link", { exact: true, name: title })).toBeVisible()
+  await afterTwoFrames(page)
+
+  return { placeholders, tiles: await showcase.evaluate(tileHeights) }
 }
 
 test.describe("the course block", () => {
@@ -486,23 +526,39 @@ test.describe("the course block", () => {
     test(`gives the seeded course the height of its placeholder tile on a ${width} window`, async ({ landingPage, page }) => {
       await page.setViewportSize(viewport)
       await landingPage.goto()
-      const showcase = landingPage.courseShowcase()
-      const courses = await holdCourses({ page, settle: async (request) => request.continue() })
-
-      await showcase.evaluate((article) => {
-        window.scrollTo({ behavior: "instant", top: window.scrollY + article.getBoundingClientRect().bottom - window.innerHeight / 2 })
+      const { placeholders, tiles } = await placeholderAndCourseHeights({
+        landingPage,
+        page,
+        settle: async (request) => request.continue(),
+        title: TEST_COURSE.title["en-US"],
       })
-      await courses.requested
-      await afterTwoFrames(page)
-      const placeholders = await showcase.evaluate(tileHeights)
-
-      courses.release()
-      await expect(showcase.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] })).toBeVisible()
-      await afterTwoFrames(page)
-      const tiles = await showcase.evaluate(tileHeights)
 
       expect(tiles).toHaveLength(1)
       expect(tiles[0]).toBeCloseTo(placeholders[0] ?? 0, 1)
+    })
+
+    test(`clamps a course title and a lesson title longer than their room on a ${width} window, keeps them whole in their links' names and gives the tile its placeholder's height`, async ({
+      landingPage,
+      page,
+    }) => {
+      await page.setViewportSize(viewport)
+      await landingPage.goto()
+      const { placeholders, tiles } = await placeholderAndCourseHeights({ landingPage, page, settle: answerOverlongTitles, title: OVERLONG_COURSE_TITLE })
+      const showcase = landingPage.courseShowcase()
+      const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: OVERLONG_COURSE_TITLE }) })
+
+      expect(tiles).toHaveLength(1)
+      expect(tiles[0]).toBeCloseTo(placeholders[0] ?? 0, 1)
+      await expect(tile.getByRole("link", { name: OVERLONG_LESSON_TITLE })).toBeVisible()
+      expect(
+        await tile.evaluate(
+          (element, rounding) =>
+            [element.querySelector("h4 a"), element.querySelector("[data-slot=lesson-title]")].map(
+              (title) => title !== null && title.scrollHeight > title.clientHeight + rounding,
+            ),
+          SUBPIXEL_ROUNDING_PX,
+        ),
+      ).toStrictEqual([true, true])
     })
 
     test(`counts every lesson of the seeded course that a ${width} window leaves out of its tile`, async ({ landingPage, page }) => {
@@ -531,9 +587,7 @@ test.describe("the course block", () => {
         const showcase = landingPage.courseShowcase()
         const courses = await holdCourses({ page, settle: outcome.settle })
 
-        await showcase.evaluate((article) => {
-          window.scrollTo({ behavior: "instant", top: window.scrollY + article.getBoundingClientRect().bottom - window.innerHeight / 2 })
-        })
+        await showcase.evaluate(centreBlockEnd)
         await courses.requested
         await expect(showcase).toHaveAttribute("aria-busy", "true")
 

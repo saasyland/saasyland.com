@@ -15,7 +15,7 @@ import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { QUERY_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.cache"
+import { QUERY_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
 import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 

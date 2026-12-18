@@ -15,7 +15,7 @@ import { DOCS_CONTENT_ID, SITE_HEADER_ID, SITE_MENU_BUTTON_ID, SITE_MENU_ID } fr
 import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
 import { ENTRY_PRELOAD_PRIORITY, IDLE_FALLBACK_DELAY_MS, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
-import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.styles"
+import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/test"

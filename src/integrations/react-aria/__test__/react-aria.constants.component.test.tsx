@@ -4,7 +4,7 @@ import { join } from "node:path"
 import { Button } from "react-aria-components"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.styles"
+import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.constants"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 

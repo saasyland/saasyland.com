@@ -53,7 +53,7 @@ Tłumaczenia (`messagesQueryOptions`), liczba gwiazdek na GitHubie (`starCountQu
 
 ## Świeżość
 
-`getRouter()` w `src/router.tsx` tworzy jeden `QueryClient` na żądanie z czasami cache z `src/integrations/tanstack-query/query.cache.ts`. Router ustawia `defaultPreloadStaleTime` na `ROUTER_PRELOAD_STALE_TIME_MS` i zostawia domyślne `defaultStaleTime`, więc o świeżości danych decydują wyłącznie te czasy cache:
+`getRouter()` w `src/router.tsx` tworzy jeden `QueryClient` na żądanie z czasami cache z `src/integrations/tanstack-query/query.constants.ts`. Router ustawia `defaultPreloadStaleTime` na `ROUTER_PRELOAD_STALE_TIME_MS` i zostawia domyślne `defaultStaleTime`, więc o świeżości danych decydują wyłącznie te czasy cache:
 
 ```ts
 const queryClient = new QueryClient({

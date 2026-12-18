@@ -57,7 +57,7 @@ Un widget, diálogo, formulario o conjunto de columnas por archivo. Las columnas
 No se permite:
 
 - Subcarpetas `components/`, `constants/`, `hooks/`, `lib/` o `types/` dentro de una carpeta de componentes.
-- Un archivo `.ts` junto a componentes `.tsx`. Los tokens de Motion viven en `src/integrations/motion/motion.tokens.ts`, y los helpers de campos en `src/integrations/tanstack-form/form.fields.ts`.
+- Un archivo `.ts` junto a componentes `.tsx`. Los tokens de Motion viven en `src/integrations/motion/motion.constants.ts`, y los helpers de campos en `src/integrations/tanstack-form/form.fields.ts`.
 - Dividir un componente en `x.tsx` y `x-content.tsx` para cargar la mitad de forma diferida, ni una fachada como un helper `toast` sobre la API de un proveedor. Importa directamente la biblioteca del proveedor.
 
 `src/presentation/components/shadcn/` contiene las primitivas de shadcn (consulta [Componentes y estilos](/docs/conventions/components)), `src/presentation/emails/` las plantillas de React Email, `src/presentation/styles/` las hojas de estilo, y `src/presentation/branding` y `src/presentation/theme` las constantes de identidad y de tema.
@@ -73,7 +73,7 @@ Una carpeta de proveedor lleva el nombre del paquete o del servicio, y sus archi
 | `.utils.ts`     | Funciones que trabajan con los valores del proveedor                                                                 | `polar/polar.utils.ts`, `cloudflare/analytics-engine.utils.ts`                                  |
 | `.boot.ts`      | Lo que el arranque en frío del Worker necesita del proveedor, aparte para que sus importaciones no superen su límite | `polar/polar.boot.ts`                                                                           |
 | `.server.ts`    | Configuración solo de servidor                                                                                       | `better-auth/auth.server.ts`                                                                    |
-| `.<concern>.ts` | Una responsabilidad de la integración                                                                                | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
+| `.<concern>.ts` | Una responsabilidad de la integración; sus constantes fijas van en `.constants.ts`                                   | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
 
 El prefijo es el nombre corto y no el nombre de la carpeta; por eso `better-auth` contiene archivos `auth.*`, `use-intl` contiene `i18n.*` y `tanstack-form` contiene `form.*`.
 

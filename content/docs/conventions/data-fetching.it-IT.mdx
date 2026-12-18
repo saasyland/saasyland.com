@@ -53,7 +53,7 @@ Le traduzioni (`messagesQueryOptions`), il numero di stelle su GitHub (`starCoun
 
 ## Freschezza
 
-`getRouter()` in `src/router.tsx` crea un `QueryClient` per richiesta con i tempi di cache di `src/integrations/tanstack-query/query.cache.ts`. Il router imposta `defaultPreloadStaleTime` a `ROUTER_PRELOAD_STALE_TIME_MS` e lascia `defaultStaleTime` al valore predefinito, quindi solo questi tempi di cache decidono che cosa è fresco:
+`getRouter()` in `src/router.tsx` crea un `QueryClient` per richiesta con i tempi di cache di `src/integrations/tanstack-query/query.constants.ts`. Il router imposta `defaultPreloadStaleTime` a `ROUTER_PRELOAD_STALE_TIME_MS` e lascia `defaultStaleTime` al valore predefinito, quindi solo questi tempi di cache decidono che cosa è fresco:
 
 ```ts
 const queryClient = new QueryClient({

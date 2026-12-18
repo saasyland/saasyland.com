@@ -57,7 +57,7 @@ metaTitle: "Конвенції іменування файлів і папок"
 Заборонено:
 
 - Підпапки `components/`, `constants/`, `hooks/`, `lib/` або `types/` всередині папки компонентів.
-- Файл `.ts` поруч із компонентами `.tsx`. Токени анімації лежать у `src/integrations/motion/motion.tokens.ts`, допоміжні функції полів — у `src/integrations/tanstack-form/form.fields.ts`.
+- Файл `.ts` поруч із компонентами `.tsx`. Токени анімації лежать у `src/integrations/motion/motion.constants.ts`, допоміжні функції полів — у `src/integrations/tanstack-form/form.fields.ts`.
 - Поділ компонента на `x.tsx` і `x-content.tsx`, щоб ліниво завантажувати його половину, або фасад, як-от допоміжна функція `toast` над API постачальника. Імпортуйте постачальника напряму.
 
 `src/presentation/components/shadcn/` містить примітиви shadcn (див. [Компоненти та стилізація](/docs/conventions/components)), `src/presentation/emails/` — шаблони React Email, `src/presentation/styles/` — таблиці стилів, а `src/presentation/branding` і `src/presentation/theme` — константи айдентики й теми.
@@ -73,7 +73,7 @@ metaTitle: "Конвенції іменування файлів і папок"
 | `.utils.ts`     | Функції, що працюють зі значеннями постачальника                                                            | `polar/polar.utils.ts`, `cloudflare/analytics-engine.utils.ts`                                  |
 | `.boot.ts`      | Те, що холодному старту Worker потрібно від постачальника, окремо, щоб імпорти старту не перевищували ліміт | `polar/polar.boot.ts`                                                                           |
 | `.server.ts`    | Суто серверне налаштування                                                                                  | `better-auth/auth.server.ts`                                                                    |
-| `.<concern>.ts` | Один аспект інтеграції                                                                                      | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
+| `.<concern>.ts` | Один аспект інтеграції; її сталі значення лежать у `.constants.ts`                                          | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
 
 Префікс — це коротке ім’я, а не назва папки, тому `better-auth` містить файли `auth.*`, `use-intl` — `i18n.*`, а `tanstack-form` — `form.*`.
 

@@ -10,12 +10,14 @@ import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data
 import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { totpCode } from "~/e2e/fixtures/totp"
-import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
+import { signInThroughTheApi, turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
 import { ownAddress } from "~/e2e/fixtures/address"
+import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
+import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 
 const [admin] = TEST_ACCOUNTS
 const { business, logo } = settingsMessages
@@ -77,21 +79,16 @@ const openDevice = async ({ browsers: { baseURL, browser }, email, userAgent }: 
   return { context, page }
 }
 
-const addAdmin = async (browsers: Browsers): Promise<string> => {
+const addAdmin = async ({ baseURL, browser }: Browsers): Promise<string> => {
   const email = `settings-admin.${crypto.randomUUID()}@example.test`
-  const { context, page } = await openDevice({ browsers, email: admin.email })
-  await expect(page).toHaveURL(ADMIN_HOME)
-  await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await new AuthPage(page).waitForAppReady()
-  await page.getByRole("button", { exact: true, name: "Add user" }).click()
-  const dialog = page.getByRole("dialog", { name: "Add user" })
-  await dialog.getByRole("textbox", { name: "Name" }).fill("Settings Admin")
-  await dialog.getByRole("textbox", { name: "Email" }).fill(email)
-  await dialog.getByLabel("Password").fill(TEST_PASSWORD)
-  await dialog.getByRole("button", { name: /Role/u }).click()
-  await page.getByRole("option", { exact: true, name: "Admin" }).click()
-  await dialog.getByRole("button", { exact: true, name: "Add user" }).click()
-  await expect(page).toHaveURL(/\/admin\/users\/(?!all$)[^/]+$/u)
+  const origin = baseURL ?? LOCAL_SERVER_ORIGIN
+  const context = await browser.newContext({ baseURL: origin })
+  await signInThroughTheApi({ request: context.request, origin, email: admin.email })
+  const created = await context.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.ADMIN_CREATE_USER}`, {
+    data: { email, name: "Settings Admin", password: TEST_PASSWORD, role: ROLE_CODES.ADMIN },
+    headers: { ...clientHeaders(), Origin: origin },
+  })
+  expect(created.ok()).toBe(true)
   await context.close()
   return email
 }

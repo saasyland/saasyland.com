@@ -38,6 +38,7 @@ vi.mock(import("~/src/modules/video-upload/use-cases/cancel-video-upload"), () =
 }))
 
 const PART_BYTES = 4
+const FIRST_PART = 1
 const UPLOAD_ID = "upload"
 const LESSON_ID = "lesson"
 
@@ -130,56 +131,6 @@ describe("useVideoUpload", () => {
     expect(leaveEvent().defaultPrevented).toBe(false)
   })
 
-  it("tries a failed part again after a pause", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    server.part.mockRejectedValueOnce(new Error(ERROR_CODES.INTERNAL_ERROR))
-    const { result } = renderUpload()
-
-    let upload = Promise.resolve()
-    act(() => {
-      upload = result.current.start(recording())
-    })
-    await act(async () => {
-      await vi.advanceTimersByTimeAsync(VIDEO_UPLOAD_RETRY_DELAY_MS)
-      await upload
-    })
-
-    expect(server.part).toHaveBeenCalledTimes(4)
-    expect(server.complete).toHaveBeenCalledOnce()
-  })
-
-  it("stops after the last attempt and keeps the file so the upload can continue", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
-    server.part.mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
-    const { result } = renderUpload()
-    const file = recording()
-
-    let upload = Promise.resolve()
-    act(() => {
-      upload = result.current.start(file)
-    })
-    await act(async () => {
-      await vi.runAllTimersAsync()
-      await upload
-    })
-
-    expect(result.current.upload).toMatchObject({ error: new Error(ERROR_CODES.INTERNAL_ERROR), file, phase: LOCAL_UPLOAD_PHASE.FAILED })
-    expect(server.complete).not.toHaveBeenCalled()
-    expect(leaveEvent().defaultPrevented).toBe(false)
-
-    await act(() => result.current.cancel(undefined))
-  })
-
-  it("keeps a failure that is not an error readable", async () => {
-    server.start.mockRejectedValueOnce("offline")
-    const { result } = renderUpload()
-
-    await act(() => result.current.start(recording()))
-
-    expect(result.current.upload).toMatchObject({ error: new Error("offline"), phase: LOCAL_UPLOAD_PHASE.FAILED, uploadedBytes: 0 })
-    await act(() => result.current.cancel(undefined))
-  })
-
   it("cancels an upload under way on the server and forgets it", async () => {
     const pending = Promise.withResolvers<{ partNumber: number }>()
     server.part.mockReturnValue(pending.promise)
@@ -233,5 +184,95 @@ describe("useVideoUpload", () => {
 
     expect(server.start).toHaveBeenCalledTimes(2)
     expect(result.current.upload).toBeUndefined()
+  })
+})
+
+describe("useVideoUpload when a part fails", () => {
+  it("tries a failed part again after a pause", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    server.part.mockRejectedValueOnce(new Error(ERROR_CODES.INTERNAL_ERROR))
+    const { result } = renderUpload()
+
+    let upload = Promise.resolve()
+    act(() => {
+      upload = result.current.start(recording())
+    })
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(VIDEO_UPLOAD_RETRY_DELAY_MS)
+      await upload
+    })
+
+    expect(server.part).toHaveBeenCalledTimes(4)
+    expect(server.complete).toHaveBeenCalledOnce()
+  })
+
+  it("stops after the last attempt and keeps the file so the upload can continue", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    server.part.mockRejectedValue(new Error(ERROR_CODES.INTERNAL_ERROR))
+    const { result } = renderUpload()
+    const file = recording()
+
+    let upload = Promise.resolve()
+    act(() => {
+      upload = result.current.start(file)
+    })
+    await act(async () => {
+      await vi.runAllTimersAsync()
+      await upload
+    })
+
+    expect(result.current.upload).toMatchObject({ error: new Error(ERROR_CODES.INTERNAL_ERROR), file, phase: LOCAL_UPLOAD_PHASE.FAILED })
+    expect(server.complete).not.toHaveBeenCalled()
+    expect(leaveEvent().defaultPrevented).toBe(false)
+
+    await act(() => result.current.cancel(undefined))
+  })
+
+  it("reports a stopped upload only once the parts still being sent are stored, so they count when it continues", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const firstPart = Promise.withResolvers<{ partNumber: number }>()
+    server.part.mockImplementation((form) => {
+      if (form.get(PART_FIELDS.PART_NUMBER) === String(FIRST_PART)) {
+        return firstPart.promise
+      }
+
+      return Promise.reject(new Error(ERROR_CODES.INTERNAL_ERROR))
+    })
+    const { result } = renderUpload()
+
+    let upload = Promise.resolve()
+    act(() => {
+      upload = result.current.start(recording())
+    })
+    await act(async () => {
+      await vi.runAllTimersAsync()
+    })
+
+    expect(result.current.upload).toMatchObject({ phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadedBytes: 0 })
+    expect(leaveEvent().defaultPrevented).toBe(true)
+
+    await act(async () => {
+      firstPart.resolve({ partNumber: FIRST_PART })
+      await upload
+    })
+
+    expect(result.current.upload).toMatchObject({
+      error: new Error(ERROR_CODES.INTERNAL_ERROR),
+      phase: LOCAL_UPLOAD_PHASE.FAILED,
+      uploadedBytes: PART_BYTES,
+    })
+    expect(leaveEvent().defaultPrevented).toBe(false)
+
+    await act(() => result.current.cancel(undefined))
+  })
+
+  it("keeps a failure that is not an error readable", async () => {
+    server.start.mockRejectedValueOnce("offline")
+    const { result } = renderUpload()
+
+    await act(() => result.current.start(recording()))
+
+    expect(result.current.upload).toMatchObject({ error: new Error("offline"), phase: LOCAL_UPLOAD_PHASE.FAILED, uploadedBytes: 0 })
+    await act(() => result.current.cancel(undefined))
   })
 })

@@ -4,8 +4,9 @@ import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constant
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_CATALOGUE, TEST_CATALOGUE_SEARCH, TEST_CATALOGUE_SHOWN } from "~/e2e/data/products"
+import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { chooseRowAction, filterByOption, gridOf, hideColumn, removeFilter, resetLayout, sortBy } from "~/e2e/fixtures/data-grid"
+import { chooseRowAction, filterByOption, gridOf, hideColumn, removeFilter, resetLayout, showLargestPage, sortBy } from "~/e2e/fixtures/data-grid"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
@@ -14,6 +15,9 @@ import productsMessages from "~/messages/en-US/pages.admin.products.json" with {
 const [admin] = TEST_ACCOUNTS
 const { headers, statusLabels } = productsMessages.table
 const { actions, archive, form } = productsMessages
+
+const NOTIFICATION_REST = { x: 8, y: 8 } as const
+const ROW_ACTIONS = new RegExp(`^${actions.menu.replace("{product}", ".+")}$`, "u")
 
 const named = ({ message, product }: { readonly message: string; readonly product: string }): string => message.replace("{product}", product)
 
@@ -27,12 +31,36 @@ const openProducts = async ({ appPage, authPage, page }: { appPage: BasePage; au
 
 const rowOf = ({ grid, name }: { readonly grid: Locator; readonly name: string }): Locator => grid.locator("tbody tr").filter({ hasText: name })
 
+const isAboveTheNotifications = (element: Element): boolean => {
+  const box = element.getBoundingClientRect()
+  const covered = [...document.querySelectorAll("[data-sonner-toast]")]
+    .map((toast) => toast.getBoundingClientRect())
+    .map((toast) => ({
+      bottom: Math.min(box.bottom, toast.bottom),
+      left: Math.max(box.left, toast.left),
+      right: Math.min(box.right, toast.right),
+      top: Math.max(box.top, toast.top),
+    }))
+    .filter((area) => area.right > area.left && area.bottom > area.top)
+  if (covered.length === 0) {
+    throw new Error(`${String(element.textContent)} overlaps no notification`)
+  }
+
+  return covered.every((area) => element.contains(document.elementFromPoint((area.left + area.right) / 2, (area.top + area.bottom) / 2)))
+}
+
+const isUncovered = (element: Element): boolean => {
+  const box = element.getBoundingClientRect()
+  return element.contains(document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2))
+}
+
 test("the product list shows the Polar catalogue with each product's prices, licence key and status, and its sales and what buyers paid from the copies of the orders", async ({
   appPage,
   authPage,
   page,
 }) => {
   const grid = await openProducts({ appPage, authPage, page })
+  await showLargestPage(grid)
   const { ARCHIVE, KIT, PLAN } = TEST_CATALOGUE
 
   const kit = rowOf({ grid, name: KIT.name })
@@ -115,6 +143,7 @@ test("the admin creates a product in Polar, edits its name, description and stat
   page,
 }) => {
   const grid = await openProducts({ appPage, authPage, page })
+  await showLargestPage(grid)
   const name = `Course add-on ${crypto.randomUUID().slice(0, 8)}`
   const renamed = `${name}, renamed`
 
@@ -156,4 +185,41 @@ test("the admin creates a product in Polar, edits its name, description and stat
     .getByRole("button", { exact: true, name: archive.restore.confirm })
     .click()
   await expect(edited).toContainText(statusLabels.private)
+})
+
+test("on a phone, a product's actions open above the notifications, and a notification shows above the dialog an action opens", async ({
+  appPage,
+  authPage,
+  page,
+}) => {
+  await page.setViewportSize(SMALL_PHONE_VIEWPORT)
+  const grid = await openProducts({ appPage, authPage, page })
+  await showLargestPage(grid)
+  const { KIT } = TEST_CATALOGUE
+
+  await chooseRowAction({ row: rowOf({ grid, name: KIT.name }), menu: named({ message: actions.menu, product: KIT.name }), item: actions.edit })
+  const editor = page.getByRole("dialog", { name: named({ message: form.editTitle, product: KIT.name }) })
+  await editor.getByRole("button", { exact: true, name: form.save }).click()
+  await expect(editor).toBeHidden()
+  const notification = page.getByRole("listitem").filter({ hasText: named({ message: form.saved, product: KIT.name }) })
+  await notification.hover({ position: NOTIFICATION_REST })
+  const actionsMenu = grid.locator("tbody tr").last().getByRole("button", { name: ROW_ACTIONS })
+  await actionsMenu.evaluate((button) => {
+    button.scrollIntoView({ block: "end" })
+  })
+  await actionsMenu.focus()
+  await page.keyboard.press("Enter")
+  await page.keyboard.press("End")
+  const action = page.getByRole("menu").getByRole("menuitem").last()
+  await expect(action).toBeFocused()
+
+  expect(await action.evaluate(isAboveTheNotifications)).toBe(true)
+
+  await page.keyboard.press("Enter")
+  await expect(page.getByRole("alertdialog")).toBeVisible()
+
+  expect(await notification.evaluate(isUncovered)).toBe(true)
+
+  await page.getByRole("alertdialog").getByRole("button", { exact: true, name: archive.cancel }).click()
+  await expect(page.getByRole("alertdialog")).toBeHidden()
 })

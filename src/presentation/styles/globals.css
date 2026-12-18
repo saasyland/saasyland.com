@@ -258,6 +258,8 @@
   --radius-lg: var(--radius);
   --radius-xl: var(--radius-lg);
   --radius-2xl: var(--radius-lg);
+  --z-index-toast: 60;
+  --z-index-popover: 70;
 }
 
 @theme {

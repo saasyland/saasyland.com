@@ -19,6 +19,8 @@ const TOAST_OPTIONS = {
   },
 } as const
 
+const TOASTER_LAYER = { zIndex: "var(--z-index-toast)" } as const
+
 const Toaster = (props: Readonly<ToasterProps>) => {
   const { theme = THEME.DEFAULT_THEME } = useTheme()
   const t = useTranslations("components.shadcn.sonner")
@@ -28,6 +30,7 @@ const Toaster = (props: Readonly<ToasterProps>) => {
       className="toaster group [--border-radius:var(--radius)] [--normal-bg:var(--popover)] [--normal-border:var(--border)] [--normal-text:var(--popover-foreground)]"
       containerAriaLabel={t("label")}
       icons={TOASTER_ICONS}
+      style={TOASTER_LAYER}
       theme={theme}
       toastOptions={TOAST_OPTIONS}
       {...props}

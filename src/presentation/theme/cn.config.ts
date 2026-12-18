@@ -24,6 +24,7 @@ export default {
           ],
         },
       ],
+      z: [{ z: ["popover"] }],
     },
   },
 } satisfies ConfigExtension

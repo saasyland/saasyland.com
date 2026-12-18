@@ -53,6 +53,11 @@ describe("cn helper", () => {
     expect(cn("text-muted-foreground", `text-${size}`)).toBe(`text-muted-foreground text-${size}`)
   })
 
+  it.each(config.extend.classGroups.z.flatMap(({ z }) => z))("lets z-%s replace another stacking layer", (layer) => {
+    expect(cn("z-50", `z-${layer}`)).toBe(`z-${layer}`)
+    expect(cn(`z-${layer}`, "z-10")).toBe("z-10")
+  })
+
   it.each([
     "hover:text-body hover:text-title hover:text-foreground",
     "!text-body !text-title text-muted-foreground",

@@ -11,7 +11,7 @@ This policy covers saasyland.com, including the customer panel and the admin con
 Never report a vulnerability in a public issue, pull request or comment. Report it privately, in either of two ways:
 
 - with GitHub's [private vulnerability reporting](https://github.com/saasyland/saasyland.com/security/advisories/new);
-- by email to hello@saasyland.com.
+- by email to <RepositoryFact name="contactEmail" />.
 
 Include what is affected (a URL, route, server function, file or CLI command), the steps to reproduce it or a proof of concept, the impact (what an attacker can read, change or do), and the commit or release you tested. Write in English or Polish.
 
@@ -37,7 +37,7 @@ Please give us reasonable time to fix a confirmed issue before you disclose it.
 | The newest release of `saasyland`, `create-saasyland` and `@saasyland/stack` on npm's <RepositoryFact name="cliReleaseChannel" /> tag | Yes       |
 | Earlier releases and commits                                                                                                          | No        |
 
-Merges to `main` deploy to saasyland.com once CI passes, so a fix reaches the site first ([CI/CD](/docs/testing/ci)). The CLI and its packages are released together under one version, and a fix ships as a new release on npm; the [release notes](/docs/cli/releases) name it. On an earlier release, update to the newest one to get the fix.
+Merges to `main` deploy to saasyland.com once CI passes, so a fix reaches the site first ([CI and the merge queue](/docs/testing/ci)). The CLI and its packages are released together under one version, and a fix ships as a new release on npm; the [release notes](/docs/cli/releases) name it. On an earlier release, update to the newest one to get the fix.
 
 ## Scope [#scope]
 

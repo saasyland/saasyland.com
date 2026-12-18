@@ -9,7 +9,7 @@ Gli agenti di programmazione lavorano in questo repository come farebbe una pers
 
 ## Cosa legge un agente
 
-- **`AGENTS.md`** nella radice del repository: i comandi, i criteri di completamento, un indice delle attività che indica la skill e la pagina della documentazione per ogni tipo di attività, dove va il codice, le regole senza eccezioni e i percorsi sotto revisione umana. Codex, Cursor, GitHub Copilot e Claude Code lo leggono in ogni sessione, quindi `bun run check:agent-files` lo tiene entro <RepositoryFact name="agentsFileMaxWords" /> parole.
+- **`AGENTS.md`** nella radice del repository: i comandi, i criteri di completamento, un indice delle attività che indica la skill e la pagina della documentazione per ogni tipo di attività, dove va il codice, le regole senza eccezioni e i percorsi sotto revisione umana. Codex, Cursor e GitHub Copilot lo leggono in ogni sessione, quindi `bun run check:agent-files` lo tiene entro <RepositoryFact name="agentsFileMaxWords" /> parole.
 - **`CLAUDE.md`**, che contiene solo `@AGENTS.md`, così Claude Code carica lo stesso file.
 - **[Skill](/docs/agents/skills)**: quelle proprie del repository, versionate in `.agents/skills`, e le skill dei fornitori che `skills-lock.json` blocca.
 
@@ -18,7 +18,7 @@ Gli agenti di programmazione lavorano in questo repository come farebbe una pers
 - I controlli obbligatori della CI e della coda di merge: formattazione, lint, tipi, traduzioni e contenuti, copertura al <RepositoryFact name="coverageThreshold" unit="percent" />, la build, il caricamento del Worker e ogni spec del browser. Vedi [Git e pull request](/docs/conventions/git-workflow#checks).
 - Le [impostazioni degli agenti](/docs/conventions/git-workflow#agent-settings) in `.claude/settings.json`, che rifiutano i comandi vietati da una regola di `AGENTS.md` e chiedono conferma prima di modificare un percorso sotto revisione umana.
 
-La CI e la coda di merge rieseguono ogni controllo, e nessun agente può saltarli. Su una modifica a un percorso sotto revisione umana, il controllo di [revisione umana](/docs/conventions/git-workflow#human-review) segnala inoltre un errore finché una persona non aggiunge l’etichetta `human-review-approved`.
+La CI e la coda di merge rieseguono ogni controllo, e nessun agente può saltarli.
 
 ## In questa sezione
 

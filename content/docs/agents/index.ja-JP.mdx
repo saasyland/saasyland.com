@@ -9,7 +9,7 @@ metaDescription: "SaaSy Land でコーディングエージェントが読むも
 
 ## エージェントが読むもの
 
-- **`AGENTS.md`**：リポジトリのルートにあり、コマンド、完了の定義、作業の種類ごとにスキルとドキュメントのページを示すタスク索引、コードの置き場所、例外のないルール、人間によるレビューの対象パスを記しています。Codex、Cursor、GitHub Copilot、Claude Code がセッションごとに読むため、`bun run check:agent-files` はこれを <RepositoryFact name="agentsFileMaxWords" /> 語以内に保ちます。
+- **`AGENTS.md`**：リポジトリのルートにあり、コマンド、完了の定義、作業の種類ごとにスキルとドキュメントのページを示すタスク索引、コードの置き場所、例外のないルール、人間によるレビューの対象パスを記しています。Codex、Cursor、GitHub Copilot がセッションごとに読むため、`bun run check:agent-files` はこれを <RepositoryFact name="agentsFileMaxWords" /> 語以内に保ちます。
 - **`CLAUDE.md`**：`@AGENTS.md` だけを書いたファイルで、Claude Code も同じファイルを読み込みます。
 - **[スキル](/docs/agents/skills)**：`.agents/skills` にコミットされたリポジトリ独自のスキルと、`skills-lock.json` が固定するベンダーのスキルです。
 
@@ -18,7 +18,7 @@ metaDescription: "SaaSy Land でコーディングエージェントが読むも
 - CI とマージキューの必須チェック：フォーマット、リント、型、翻訳とコンテンツ、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジ、ビルド、Worker のアップロード、すべてのブラウザースペックです。[Git とプルリクエスト](/docs/conventions/git-workflow#checks)を参照してください。
 - `.claude/settings.json` の[エージェントの設定](/docs/conventions/git-workflow#agent-settings)：`AGENTS.md` のルールが禁じるコマンドを拒否し、人間によるレビューの対象パスを編集する前に確認を求めます。
 
-CI とマージキューがすべてのチェックをもう一度実行し、エージェントがそれを飛ばすことはできません。 人間によるレビューの対象パスを変更すると、[人間によるレビュー](/docs/conventions/git-workflow#human-review)のチェックは、人が `human-review-approved` ラベルを付けるまで失敗を報告します。
+CI とマージキューがすべてのチェックをもう一度実行し、エージェントがそれを飛ばすことはできません。
 
 ## このセクションの内容
 

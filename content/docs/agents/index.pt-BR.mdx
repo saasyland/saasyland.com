@@ -9,7 +9,7 @@ Os agentes de código trabalham neste repositório como uma pessoa: leem as conv
 
 ## O que um agente lê
 
-- **`AGENTS.md`** na raiz do repositório: os comandos, a definição de pronto, um índice de tarefas que indica a skill e a página da documentação de cada tipo de tarefa, onde fica cada tipo de código, as regras sem exceção e os caminhos sob revisão humana. O Codex, o Cursor, o GitHub Copilot e o Claude Code o leem em toda sessão, então `bun run check:agent-files` o mantém em até <RepositoryFact name="agentsFileMaxWords" /> palavras.
+- **`AGENTS.md`** na raiz do repositório: os comandos, a definição de pronto, um índice de tarefas que indica a skill e a página da documentação de cada tipo de tarefa, onde fica cada tipo de código, as regras sem exceção e os caminhos sob revisão humana. O Codex, o Cursor e o GitHub Copilot o leem em toda sessão, então `bun run check:agent-files` o mantém em até <RepositoryFact name="agentsFileMaxWords" /> palavras.
 - **`CLAUDE.md`**, que contém só `@AGENTS.md`, para que o Claude Code carregue o mesmo arquivo.
 - **[Skills](/docs/agents/skills)**: as próprias do repositório, versionadas em `.agents/skills`, e as skills de fornecedores que `skills-lock.json` fixa.
 
@@ -18,7 +18,7 @@ Os agentes de código trabalham neste repositório como uma pessoa: leem as conv
 - As verificações obrigatórias da CI e da fila de mesclagem: formatação, lint, tipos, traduções e conteúdo, cobertura de <RepositoryFact name="coverageThreshold" unit="percent" />, o build, o upload do Worker e cada spec de navegador. Veja [Git e pull requests](/docs/conventions/git-workflow#checks).
 - As [configurações dos agentes](/docs/conventions/git-workflow#agent-settings) em `.claude/settings.json`, que recusam os comandos que uma regra do `AGENTS.md` proíbe e perguntam antes de editar um caminho sob revisão humana.
 
-A CI e a fila de mesclagem executam cada verificação de novo, e nenhum agente pode pulá-las. Em uma mudança num caminho sob revisão humana, a verificação de [revisão humana](/docs/conventions/git-workflow#human-review) também informa uma falha até que uma pessoa adicione o rótulo `human-review-approved`.
+A CI e a fila de mesclagem executam cada verificação de novo, e nenhum agente pode pulá-las.
 
 ## Nesta seção
 

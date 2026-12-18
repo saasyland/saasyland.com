@@ -9,7 +9,7 @@ Agenci AI do programowania pracują w tym repozytorium tak jak człowiek: czytaj
 
 ## Co czyta agent
 
-- **`AGENTS.md`** w katalogu głównym repozytorium: polecenia, definicja ukończenia, indeks zadań, który dla każdego rodzaju zadania wskazuje umiejętność i stronę dokumentacji, miejsce na każdy rodzaj kodu, zasady bez wyjątków i ścieżki objęte przeglądem przez człowieka. Codex, Cursor, GitHub Copilot i Claude Code czytają go w każdej sesji, więc `bun run check:agent-files` utrzymuje go w limicie <RepositoryFact name="agentsFileMaxWords" /> słów.
+- **`AGENTS.md`** w katalogu głównym repozytorium: polecenia, definicja ukończenia, indeks zadań, który dla każdego rodzaju zadania wskazuje umiejętność i stronę dokumentacji, miejsce na każdy rodzaj kodu, zasady bez wyjątków i ścieżki objęte przeglądem przez człowieka. Codex, Cursor i GitHub Copilot czytają go w każdej sesji, więc `bun run check:agent-files` utrzymuje go w limicie <RepositoryFact name="agentsFileMaxWords" /> słów.
 - **`CLAUDE.md`**, który zawiera tylko `@AGENTS.md`, więc Claude Code wczytuje ten sam plik.
 - **[Umiejętności](/docs/agents/skills)**: własne umiejętności repozytorium, które trafiają do niego w `.agents/skills`, i umiejętności dostawców, które przypina `skills-lock.json`.
 
@@ -18,7 +18,7 @@ Agenci AI do programowania pracują w tym repozytorium tak jak człowiek: czytaj
 - Wymagane kontrole CI i kolejki scalania: formatowanie, linter, typy, tłumaczenia i treści, pokrycie kodu testami równe <RepositoryFact name="coverageThreshold" unit="percent" />, build, przesłanie Workera i każda specyfikacja testów w przeglądarce. Zobacz [Git i pull requesty](/docs/conventions/git-workflow#checks).
 - [Ustawienia agentów](/docs/conventions/git-workflow#agent-settings) w `.claude/settings.json`, które odrzucają polecenia zakazane przez regułę z `AGENTS.md` i pytają o zgodę przed edycją ścieżki objętej przeglądem przez człowieka.
 
-CI i kolejka scalania uruchamiają każdą kontrolę ponownie i żaden agent nie może jej pominąć. Przy zmianie ścieżki objętej przeglądem przez człowieka kontrola [przeglądu przez człowieka](/docs/conventions/git-workflow#human-review) zgłasza ponadto błąd, dopóki człowiek nie doda etykiety `human-review-approved`.
+CI i kolejka scalania uruchamiają każdą kontrolę ponownie i żaden agent nie może jej pominąć.
 
 ## W tej sekcji
 

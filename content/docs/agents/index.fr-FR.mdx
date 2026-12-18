@@ -9,7 +9,7 @@ Les agents de code travaillent dans ce dépôt comme une personne : ils lisent 
 
 ## Ce qu’un agent lit
 
-- **`AGENTS.md`** à la racine du dépôt : les commandes, la définition de « terminé », un index des tâches qui nomme la skill et la page de documentation de chaque type de tâche, l’endroit où va le code, les règles sans exception et les chemins sous revue humaine. Codex, Cursor, GitHub Copilot et Claude Code le lisent à chaque session : `bun run check:agent-files` le limite donc à <RepositoryFact name="agentsFileMaxWords" /> mots.
+- **`AGENTS.md`** à la racine du dépôt : les commandes, la définition de « terminé », un index des tâches qui nomme la skill et la page de documentation de chaque type de tâche, l’endroit où va le code, les règles sans exception et les chemins sous revue humaine. Codex, Cursor et GitHub Copilot le lisent à chaque session : `bun run check:agent-files` le limite donc à <RepositoryFact name="agentsFileMaxWords" /> mots.
 - **`CLAUDE.md`**, qui ne contient que `@AGENTS.md`, pour que Claude Code charge le même fichier.
 - **[Skills](/docs/agents/skills)** : celles du dépôt, versionnées dans `.agents/skills`, et les skills des fournisseurs que `skills-lock.json` verrouille.
 
@@ -18,7 +18,7 @@ Les agents de code travaillent dans ce dépôt comme une personne : ils lisent 
 - Les vérifications requises de la CI et de la file de fusion : formatage, lint, types, traductions et contenu, couverture à <RepositoryFact name="coverageThreshold" unit="percent" />, le build, l’envoi du Worker et chaque spec de navigateur. Voir [Git et pull requests](/docs/conventions/git-workflow#checks).
 - Les [réglages des agents](/docs/conventions/git-workflow#agent-settings) dans `.claude/settings.json`, qui refusent les commandes qu’une règle d’`AGENTS.md` interdit et demandent avant de modifier un chemin sous revue humaine.
 
-La CI et la file de fusion relancent chaque vérification, et aucun agent ne peut les contourner. Sur une modification d’un chemin sous revue humaine, la vérification de [revue humaine](/docs/conventions/git-workflow#human-review) signale en outre un échec jusqu’à ce qu’une personne ajoute le label `human-review-approved`.
+La CI et la file de fusion relancent chaque vérification, et aucun agent ne peut les contourner.
 
 ## Dans cette section
 

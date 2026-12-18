@@ -9,7 +9,7 @@ Coding-Agenten arbeiten in diesem Repository wie ein Mensch: Sie lesen die Konve
 
 ## Was ein Agent liest
 
-- **`AGENTS.md`** im Stammverzeichnis des Repositorys: die Befehle, die Definition of Done, ein Aufgabenindex, der für jede Art von Aufgabe den Skill und die Docs-Seite nennt, wohin Code gehört, die Regeln ohne Ausnahmen und die Pfade unter menschlichem Review. Codex, Cursor, GitHub Copilot und Claude Code lesen die Datei in jeder Sitzung, deshalb hält `bun run check:agent-files` sie bei höchstens <RepositoryFact name="agentsFileMaxWords" /> Wörtern.
+- **`AGENTS.md`** im Stammverzeichnis des Repositorys: die Befehle, die Definition of Done, ein Aufgabenindex, der für jede Art von Aufgabe den Skill und die Docs-Seite nennt, wohin Code gehört, die Regeln ohne Ausnahmen und die Pfade unter menschlichem Review. Codex, Cursor und GitHub Copilot lesen die Datei in jeder Sitzung, deshalb hält `bun run check:agent-files` sie bei höchstens <RepositoryFact name="agentsFileMaxWords" /> Wörtern.
 - **`CLAUDE.md`**, das nur `@AGENTS.md` enthält, damit Claude Code dieselbe Datei lädt.
 - **[Skills](/docs/agents/skills)**: die eigenen des Repositorys, eingecheckt in `.agents/skills`, und die Skills der Anbieter, die `skills-lock.json` fixiert.
 
@@ -18,7 +18,7 @@ Coding-Agenten arbeiten in diesem Repository wie ein Mensch: Sie lesen die Konve
 - Die erforderlichen Prüfungen von CI und Merge-Queue: Formatierung, Lint, Typen, Übersetzungen und Inhalte, eine Testabdeckung von <RepositoryFact name="coverageThreshold" unit="percent" />, der Build, der Upload des Workers und jede Browser-Spec. Siehe [Git und Pull-Requests](/docs/conventions/git-workflow#checks).
 - Die [Agent-Einstellungen](/docs/conventions/git-workflow#agent-settings) in `.claude/settings.json`, die die Befehle verweigern, die eine Regel aus `AGENTS.md` verbietet, und nachfragen, bevor ein Pfad unter menschlichem Review geändert wird.
 
-CI und die Merge-Queue führen jede Prüfung erneut aus, und kein Agent kann sie überspringen. Bei einer Änderung an einem Pfad unter menschlichem Review meldet die Prüfung für [menschliches Review](/docs/conventions/git-workflow#human-review) außerdem einen Fehlschlag, bis eine Person das Label `human-review-approved` setzt.
+CI und die Merge-Queue führen jede Prüfung erneut aus, und kein Agent kann sie überspringen.
 
 ## In diesem Abschnitt
 

@@ -9,7 +9,7 @@ Coding agents work in this repository as a person does: they read the convention
 
 ## What an agent reads
 
-- **`AGENTS.md`** at the repository root: the commands, the definition of done, a task index that names the skill and the docs page for each kind of task, where code goes, the rules without exceptions and the paths under human review. Codex, Cursor, GitHub Copilot and Claude Code read it in every session, so `bun run check:agent-files` keeps it within <RepositoryFact name="agentsFileMaxWords" /> words.
+- **`AGENTS.md`** at the repository root: the commands, the definition of done, a task index that names the skill and the docs page for each kind of task, where code goes, the rules without exceptions and the paths under human review. Codex, Cursor and GitHub Copilot read it in every session, so `bun run check:agent-files` keeps it within <RepositoryFact name="agentsFileMaxWords" /> words.
 - **`CLAUDE.md`**, which holds only `@AGENTS.md`, so Claude Code loads the same file.
 - **[Skills](/docs/agents/skills)**: the repository's own, committed in `.agents/skills`, and the vendors' skills that `skills-lock.json` pins.
 
@@ -18,7 +18,7 @@ Coding agents work in this repository as a person does: they read the convention
 - The required checks of CI and the merge queue: formatting, lint, types, translations and content, coverage at <RepositoryFact name="coverageThreshold" unit="percent" />, the build, the Worker upload and every browser spec. See [Git and pull requests](/docs/conventions/git-workflow#checks).
 - The [agent settings](/docs/conventions/git-workflow#agent-settings) in `.claude/settings.json`, which refuse the commands that a rule of `AGENTS.md` forbids and ask before an edit to a path under human review.
 
-CI and the merge queue run every check again, and no agent can skip them. On a change to a path under human review, the [human review](/docs/conventions/git-workflow#human-review) check also reports a failure until a person adds the `human-review-approved` label.
+CI and the merge queue run every check again, and no agent can skip them.
 
 ## In this section
 

@@ -1,4 +1,6 @@
-import { readFileSync } from "node:fs"
+import { spawnSync } from "node:child_process"
+import { mkdirSync, readFileSync, symlinkSync } from "node:fs"
+import { dirname, join } from "node:path"
 import process from "node:process"
 import { describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
@@ -27,7 +29,7 @@ import {
   wordsOf,
 } from "~/src/platform/checks/check-docs-references"
 import { codeBlocksOf, reportedStatus, trackedFiles } from "~/src/platform/docs-checks"
-import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { createTrackedDirectory } from "~/src/platform/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 
@@ -302,6 +304,20 @@ describe("docsReferenceProblems", () => {
       `${PAGE}:1 names the script lint, which package.json does not define`,
       `${PAGE}:1 names the constant GONE_CONSTANT, which the code does not define`,
     ])
+  })
+
+  it("reads a tracked link to a folder, such as a skill's link in .claude/skills, as no code", () => {
+    const link = ".claude/skills/fix-bug"
+    const root = createTrackedDirectory({
+      ".agents/skills/fix-bug/SKILL.md": "Run `bun run check`.\n",
+      "package.json": JSON.stringify({ scripts: { check: "bun run lint" } }),
+    })
+    mkdirSync(dirname(join(root, link)), { recursive: true })
+    symlinkSync("../../.agents/skills/fix-bug", join(root, link))
+    spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["add", "--all"], { cwd: root })
+
+    expect(trackedFiles(root)).toContain(link)
+    expect(docsReferenceProblems(root)).toStrictEqual([])
   })
 
   it("prints the problems and fails, or prints that it passed, as the check of a repository", () => {

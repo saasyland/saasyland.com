@@ -4,7 +4,8 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
-import { SKILLS_LOCK, readSkillsLock } from "~/src/platform/toolchain/skills-lock"
+import { AGENTS_SKILLS } from "~/src/platform/toolchain/skills"
+import { SKILLS_LOCK, ownSkills, readSkillsLock } from "~/src/platform/toolchain/skills-lock"
 
 import {
   AGENTS_FILE,
@@ -22,7 +23,7 @@ const CODE_SPAN = /`(?<name>[\w-]+)`/gu
 const NEXT_SECTION = /\n## /u
 const HUMAN_REVIEW_FILE = "src/modules/_core/constants/human-review.ts"
 
-export const PASSED = `✅ ${AGENTS_FILE} stays within its word budget, names only locked skills, lists every path under human review, and ${CLAUDE_FILE} imports it.`
+export const PASSED = `✅ ${AGENTS_FILE} stays within its word budget, names only skills it has, lists every path under human review, and ${CLAUDE_FILE} imports it.`
 
 const skillNamesSchema = zod.object({ names: zod.string() })
 const skillNameSchema = zod.object({ name: zod.string() })
@@ -47,7 +48,7 @@ export const budgetProblems = (source: string): string[] => {
 export const skillProblems = ({ skills, source }: { readonly skills: ReadonlySet<string>; readonly source: string }): string[] =>
   [...new Set(namedSkills(source))]
     .filter((name) => !skills.has(name))
-    .map((name) => `${AGENTS_FILE} names the skill ${name}, which ${SKILLS_LOCK} does not lock`)
+    .map((name) => `${AGENTS_FILE} names the skill ${name}, which neither ${SKILLS_LOCK} nor ${AGENTS_SKILLS} holds`)
 
 export const humanReviewProblems = (source: string): string[] => {
   const [section = ""] = source.slice(source.indexOf(AGENTS_FILE_REVIEW_HEADING)).split(NEXT_SECTION)
@@ -69,7 +70,7 @@ export const claudeFileProblems = (root: string): string[] => {
 
 export const agentFileProblems = (root: string): string[] => {
   const source = readFileSync(join(root, AGENTS_FILE), "utf8")
-  const skills = new Set(Object.keys(readSkillsLock(root)))
+  const skills = new Set([...Object.keys(readSkillsLock(root)), ...ownSkills(root)])
 
   return [...budgetProblems(source), ...skillProblems({ skills, source }), ...humanReviewProblems(source), ...claudeFileProblems(root)]
 }

@@ -1,0 +1,25 @@
+---
+title: "Praca z agentami AI"
+description: "Co czyta agent AI do programowania w tym repozytorium, jakich umiejętności używa, czego nigdy nie wolno mu zrobić samodzielnie i które kontrole decydują, czy jego praca jest skończona."
+metaTitle: "Praca z agentami AI do programowania w SaaSy Land"
+metaDescription: "Co czyta agent AI do programowania w SaaSy Land, jakich umiejętności używa, czego nie wolno mu zrobić samodzielnie i które kontrole oceniają jego pracę."
+---
+
+Agenci AI do programowania pracują w tym repozytorium tak jak człowiek: czytają konwencje, piszą zmianę razem z testami, uruchamiają te same kontrole i otwierają pull request, który kolejka scalania testuje ponownie. To, co ich prowadzi, jest krótkie i samo podlega kontroli; o wyniku decyduje przebieg CI, którego żaden agent nie może pominąć.
+
+## Co czyta agent
+
+- **`AGENTS.md`** w katalogu głównym repozytorium: polecenia, definicja ukończenia, indeks zadań, który dla każdego rodzaju zadania wskazuje umiejętność i stronę dokumentacji, miejsce na każdy rodzaj kodu, zasady bez wyjątków i ścieżki objęte przeglądem przez człowieka. Codex, Cursor i GitHub Copilot czytają go w każdej sesji, więc `bun run check:agent-files` utrzymuje go w limicie <RepositoryFact name="agentsFileMaxWords" /> słów.
+- **`CLAUDE.md`**, który zawiera tylko `@AGENTS.md`, więc Claude Code wczytuje ten sam plik.
+- **[Umiejętności](/docs/agents/skills)**: własne umiejętności repozytorium, które trafiają do niego w `.agents/skills`, i umiejętności dostawców, które przypina `skills-lock.json`.
+
+## Co decyduje
+
+- Wymagane kontrole CI i kolejki scalania: formatowanie, linter, typy, tłumaczenia i treści, pokrycie kodu testami równe <RepositoryFact name="coverageThreshold" unit="percent" />, build, przesłanie Workera i każda specyfikacja testów w przeglądarce. Zobacz [Git i pull requesty](/docs/conventions/git-workflow#checks).
+- [Ustawienia agentów](/docs/conventions/git-workflow#agent-settings) w `.claude/settings.json`, które odrzucają polecenia zakazane przez regułę z `AGENTS.md` i pytają o zgodę przed edycją ścieżki objętej przeglądem przez człowieka.
+
+CI i kolejka scalania uruchamiają każdą kontrolę ponownie i żaden agent nie może jej pominąć.
+
+## W tej sekcji
+
+<SectionPages />

@@ -1,18 +1,24 @@
-import { existsSync, mkdirSync, rmSync, symlinkSync } from "node:fs"
+import { existsSync, lstatSync, mkdirSync, readdirSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs"
 import { delimiter, join } from "node:path"
 import process from "node:process"
 
 import { FAILURE_EXIT_CODE, SYSTEM_DIRECTORIES, runCommand } from "~/src/platform/executables"
 import { readDependencies } from "~/src/platform/toolchain/dependencies"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, UPDATE_ARGUMENT, linkTarget } from "~/src/platform/toolchain/skills"
-import { type SkillsLock, readSkillsLock, skillPackageVersions, writeRecordedVersions } from "~/src/platform/toolchain/skills-lock"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, SKILL_FILE, UPDATE_ARGUMENT, linkTarget } from "~/src/platform/toolchain/skills"
+import {
+  type SkillsLock,
+  ownSkills,
+  readSkillsLock,
+  skillPackageVersions,
+  vendorIgnore,
+  writeRecordedVersions,
+} from "~/src/platform/toolchain/skills-lock"
 
 export const SKILLS_INSTALL: readonly string[] = ["install"]
 export const SKILLS_UPDATE: readonly string[] = ["update", "--project", "--yes"]
 
 const SUCCESS_EXIT_CODE = 0
 const LEGACY_AGENT_DIRECTORY = "agent"
-const SKILL_FILE = "SKILL.md"
 const FIXED_PATH = SYSTEM_DIRECTORIES.join(delimiter)
 
 export type RunSkills = (args: readonly string[]) => number
@@ -23,19 +29,58 @@ export interface SyncResult {
   readonly warnings: readonly string[]
 }
 
-const linkSkills = ({ names, root }: { readonly names: readonly string[]; readonly root: string }): void => {
-  const directory = join(root, CLAUDE_SKILLS)
-  rmSync(directory, { force: true, recursive: true })
+const removeEntry = (path: string): void => {
+  if (lstatSync(path).isSymbolicLink()) {
+    unlinkSync(path)
+
+    return
+  }
+
+  rmSync(path, { force: true, recursive: true })
+}
+
+const clearVendorEntries = ({ directory, own }: { readonly directory: string; readonly own: readonly string[] }): void => {
   mkdirSync(directory, { recursive: true })
+  for (const name of readdirSync(directory).filter((entry) => entry !== IGNORE_FILE && !own.includes(entry))) {
+    removeEntry(join(directory, name))
+  }
+}
+
+const linkSkills = ({
+  names,
+  own,
+  root,
+}: {
+  readonly names: readonly string[]
+  readonly own: readonly string[]
+  readonly root: string
+}): void => {
+  const directory = join(root, CLAUDE_SKILLS)
+  clearVendorEntries({ directory, own })
   for (const name of names) {
     symlinkSync(linkTarget(name), join(directory, name))
   }
 }
 
-export const linkSkillsByName = ({ root, skills }: { readonly root: string; readonly skills: SkillsLock }): SyncResult => {
+const writeVendorIgnores = ({ root, skills }: { readonly root: string; readonly skills: SkillsLock }): void => {
+  for (const directory of [AGENTS_SKILLS, CLAUDE_SKILLS]) {
+    writeFileSync(join(root, directory, IGNORE_FILE), vendorIgnore(skills))
+  }
+}
+
+export const linkSkillsByName = ({
+  own,
+  root,
+  skills,
+}: {
+  readonly own: readonly string[]
+  readonly root: string
+  readonly skills: SkillsLock
+}): SyncResult => {
   const names = Object.keys(skills).toSorted((left, right) => left.localeCompare(right))
   const restored = names.filter((name) => existsSync(join(root, AGENTS_SKILLS, name, SKILL_FILE)))
-  linkSkills({ names: restored, root })
+  linkSkills({ names: restored, own, root })
+  writeVendorIgnores({ root, skills })
 
   return {
     failures: [],
@@ -46,8 +91,18 @@ export const linkSkillsByName = ({ root, skills }: { readonly root: string; read
   }
 }
 
-export const syncSkills = ({ root, run, update }: { root: string; run: RunSkills; update: boolean }): SyncResult => {
-  rmSync(join(root, AGENTS_SKILLS), { force: true, recursive: true })
+export const syncSkills = ({
+  own,
+  root,
+  run,
+  update,
+}: {
+  own: readonly string[]
+  root: string
+  run: RunSkills
+  update: boolean
+}): SyncResult => {
+  clearVendorEntries({ directory: join(root, AGENTS_SKILLS), own })
   rmSync(join(root, LEGACY_AGENT_DIRECTORY), { force: true, recursive: true })
 
   const commands = update ? [SKILLS_INSTALL, SKILLS_UPDATE] : [SKILLS_INSTALL]
@@ -57,7 +112,7 @@ export const syncSkills = ({ root, run, update }: { root: string; run: RunSkills
     return { failures: [`skills ${failed.join(" ")} failed`], summary: "", warnings: [] }
   }
 
-  const result = linkSkillsByName({ root, skills: readSkillsLock(root) })
+  const result = linkSkillsByName({ own, root, skills: readSkillsLock(root) })
 
   if (update) {
     writeRecordedVersions({ root, versions: skillPackageVersions(readDependencies(root)) })
@@ -69,7 +124,12 @@ export const syncSkills = ({ root, run, update }: { root: string; run: RunSkills
 if (import.meta.main) {
   const run: RunSkills = (args) =>
     runCommand({ args: ["x", "--bun", "skills", ...args], command: process.execPath, env: { ...process.env, PATH: FIXED_PATH } }).status
-  const { failures, summary, warnings } = syncSkills({ root: process.cwd(), run, update: process.argv.includes(UPDATE_ARGUMENT) })
+  const { failures, summary, warnings } = syncSkills({
+    own: ownSkills(process.cwd()),
+    root: process.cwd(),
+    run,
+    update: process.argv.includes(UPDATE_ARGUMENT),
+  })
 
   for (const warning of warnings) {
     console.warn(`! ${warning}`)

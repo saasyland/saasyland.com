@@ -1,4 +1,4 @@
-import { existsSync, readFileSync, readdirSync } from "node:fs"
+import { existsSync, lstatSync, readFileSync, readdirSync } from "node:fs"
 import { join, posix } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
@@ -425,7 +425,9 @@ export const docsReferenceProblems = (root: string): string[] => {
   const files = trackedFiles(root)
   const prose = proseFiles({ files, root }).map((file) => ({ file: file.file, references: referencesOf(file) }))
   const probes = ignoreProbes({ folders: topFoldersOf(files), references: prose.flatMap(({ references }) => references) })
-  const code = files.filter((file) => isCodeFile(file)).map((file) => textOf(join(root, file)))
+  const code = files
+    .filter((file) => isCodeFile(file) && !lstatSync(join(root, file)).isSymbolicLink())
+    .map((file) => textOf(join(root, file)))
   const repository = repositoryOf({
     files,
     ignored: gitIgnored({ probes, root }),

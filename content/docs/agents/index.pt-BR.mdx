@@ -1,0 +1,25 @@
+---
+title: "Trabalhando com agentes de IA"
+description: "O que um agente de código lê neste repositório, as skills que usa, o que nunca pode fazer sozinho e as verificações que decidem se o trabalho dele está pronto."
+metaTitle: "Trabalhando com agentes de IA no SaaSy Land"
+metaDescription: "O que um agente de código lê no SaaSy Land, as skills que usa, o que nunca pode fazer sozinho e as verificações que decidem se o trabalho está pronto."
+---
+
+Os agentes de código trabalham neste repositório como uma pessoa: leem as convenções, escrevem a mudança com os testes dela, rodam as mesmas verificações e abrem um pull request que a fila de mesclagem testa de novo. O que os orienta é curto e também verificado; o que decide é a execução da CI, que nenhum agente pode pular.
+
+## O que um agente lê
+
+- **`AGENTS.md`** na raiz do repositório: os comandos, a definição de pronto, um índice de tarefas que indica a skill e a página da documentação de cada tipo de tarefa, onde fica cada tipo de código, as regras sem exceção e os caminhos sob revisão humana. O Codex, o Cursor e o GitHub Copilot o leem em toda sessão, então `bun run check:agent-files` o mantém em até <RepositoryFact name="agentsFileMaxWords" /> palavras.
+- **`CLAUDE.md`**, que contém só `@AGENTS.md`, para que o Claude Code carregue o mesmo arquivo.
+- **[Skills](/docs/agents/skills)**: as próprias do repositório, versionadas em `.agents/skills`, e as skills de fornecedores que `skills-lock.json` fixa.
+
+## O que decide
+
+- As verificações obrigatórias da CI e da fila de mesclagem: formatação, lint, tipos, traduções e conteúdo, cobertura de <RepositoryFact name="coverageThreshold" unit="percent" />, o build, o upload do Worker e cada spec de navegador. Veja [Git e pull requests](/docs/conventions/git-workflow#checks).
+- As [configurações dos agentes](/docs/conventions/git-workflow#agent-settings) em `.claude/settings.json`, que recusam os comandos que uma regra do `AGENTS.md` proíbe e perguntam antes de editar um caminho sob revisão humana.
+
+A CI e a fila de mesclagem executam cada verificação de novo, e nenhum agente pode pulá-las.
+
+## Nesta seção
+
+<SectionPages />

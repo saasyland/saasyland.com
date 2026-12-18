@@ -1,0 +1,25 @@
+---
+title: "AI エージェントとの開発"
+description: "このリポジトリでコーディングエージェントが読むもの、使うスキル、単独では決して行えないこと、作業の完了を判断するチェックについて説明します。"
+metaTitle: "SaaSy Land で AI コーディングエージェントと開発する"
+metaDescription: "SaaSy Land でコーディングエージェントが読むもの、使うスキル、単独では行えないこと、作業の完了を判断するチェックをまとめています。"
+---
+
+コーディングエージェントは、このリポジトリで人と同じように作業します。規約を読み、テストを含めて変更を書き、同じチェックを実行し、マージキューがもう一度テストするプルリクエストを開きます。エージェントを導くものは短く、それ自体もチェックされています。最終的に判断するのは、どのエージェントも飛ばせない CI の実行です。
+
+## エージェントが読むもの
+
+- **`AGENTS.md`**：リポジトリのルートにあり、コマンド、完了の定義、作業の種類ごとにスキルとドキュメントのページを示すタスク索引、コードの置き場所、例外のないルール、人間によるレビューの対象パスを記しています。Codex、Cursor、GitHub Copilot がセッションごとに読むため、`bun run check:agent-files` はこれを <RepositoryFact name="agentsFileMaxWords" /> 語以内に保ちます。
+- **`CLAUDE.md`**：`@AGENTS.md` だけを書いたファイルで、Claude Code も同じファイルを読み込みます。
+- **[スキル](/docs/agents/skills)**：`.agents/skills` にコミットされたリポジトリ独自のスキルと、`skills-lock.json` が固定するベンダーのスキルです。
+
+## 判断するもの
+
+- CI とマージキューの必須チェック：フォーマット、リント、型、翻訳とコンテンツ、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジ、ビルド、Worker のアップロード、すべてのブラウザースペックです。[Git とプルリクエスト](/docs/conventions/git-workflow#checks)を参照してください。
+- `.claude/settings.json` の[エージェントの設定](/docs/conventions/git-workflow#agent-settings)：`AGENTS.md` のルールが禁じるコマンドを拒否し、人間によるレビューの対象パスを編集する前に確認を求めます。
+
+CI とマージキューがすべてのチェックをもう一度実行し、エージェントがそれを飛ばすことはできません。
+
+## このセクションの内容
+
+<SectionPages />

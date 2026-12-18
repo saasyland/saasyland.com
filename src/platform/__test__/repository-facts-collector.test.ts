@@ -14,6 +14,7 @@ import {
   collectGlossaryTables,
   collectRepositoryFacts,
   collectSeededAccounts,
+  collectSkillFiles,
   collectSonarTypeAwareRules,
   collectTestViewports,
   collectToolingTables,
@@ -22,7 +23,8 @@ import {
   readPublishedCourses,
 } from "~/src/platform/repository-facts-collector"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
-import { SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import { AGENTS_SKILLS, SKILL_FILE, SKILL_SOURCES } from "~/src/platform/toolchain/skills"
+import { SKILLS_LOCK } from "~/src/platform/toolchain/skills-lock"
 import { POLISH_GLOSSARY, neverTermText } from "~/src/platform/translations/glossary-terms"
 import { POLISH_TERMS } from "~/src/platform/translations/polish-glossary"
 
@@ -453,6 +455,20 @@ describe("collectToolingTables", () => {
       ["ja-JP"],
     ])
     expect(skillSources).toStrictEqual(Object.entries(SKILL_SOURCES).map(([source, { packages }]) => [source, packages]))
+  })
+})
+
+describe("collectSkillFiles", () => {
+  it("reads the file of each skill of the repository's own, by name, without the vendor skills the lock holds", () => {
+    const vendor = { computedHash: "a1", skillPath: `skills/resend/${SKILL_FILE}`, source: "resend/resend-skills" }
+    const root = createContentDirectory({
+      [`${AGENTS_SKILLS}/fix-bug/${SKILL_FILE}`]: "# Fix a bug\n",
+      [`${AGENTS_SKILLS}/resend/${SKILL_FILE}`]: "# Resend\n",
+      [`${AGENTS_SKILLS}/add-route/${SKILL_FILE}`]: "# Add a route\n",
+      [SKILLS_LOCK]: JSON.stringify({ skills: { resend: vendor } }),
+    })
+
+    expect(collectSkillFiles(root)).toStrictEqual({ "add-route": "# Add a route\n", "fix-bug": "# Fix a bug\n" })
   })
 })
 

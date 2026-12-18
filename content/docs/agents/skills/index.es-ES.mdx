@@ -1,0 +1,26 @@
+---
+title: "Skills"
+description: "Las skills para agentes propias del repositorio, la forma que mantiene cada una y las comprobaciones que las ciñen al código que describen."
+metaTitle: "Skills propias para agentes y sus comprobaciones"
+metaDescription: "Las skills para agentes propias de SaaSy Land, la forma que mantiene cada una y las comprobaciones que las ciñen al código que describen."
+---
+
+Una skill es una carpeta con un `SKILL.md`, una lista de comprobación para un tipo de tarea; un agente la carga cuando la tarea coincide con su descripción. Las skills propias del repositorio están versionadas en `.agents/skills/<name>/SKILL.md` y enlazadas en `.claude/skills/<name>`, a una carpeta de profundidad, donde las encuentran Claude Code, Codex, Cursor, GitHub Copilot y Gemini CLI. A su lado están las skills de proveedores: las instala `bun run skills:sync` y Git las ignora mediante el archivo `.gitignore` que ese comando escribe en ambas carpetas; [Skills para agentes](/docs/tooling/agent-skills) las describe.
+
+## La forma de una skill [#shape]
+
+- **Frontmatter.** `name` coincide con la carpeta: palabras en minúsculas y guiones, y no el nombre de una skill de un proveedor. `description` dice, en tercera persona y en <RepositoryFact name="skillDescriptionMaxLength" /> caracteres como máximo, qué hace la skill y cuándo usarla. `disable-model-invocation: true` marca una skill que solo inicia una persona y saca su descripción de la lista que carga un agente.
+- **Cuerpo.** <RepositoryFact name="skillMaxLines" /> líneas como máximo. Empieza con una línea que dice que las instrucciones explícitas de la tarea tienen prioridad. Después vienen las secciones «Read first» (opcional), «Steps», «Done when», «Not covered by checks» y «References» (opcional), en ese orden. «Steps» es una lista de comprobación en el orden en que avanza el trabajo; «Done when» enumera los comandos que deben terminar con el código 0; «Not covered by checks» dice lo que solo detecta quien revisa.
+- **Referencias.** El detalle de cada tipo de trabajo está en la carpeta `references` de la propia skill, a un nivel de profundidad, y `SKILL.md` nombra cada archivo en «References».
+
+## Qué garantizan las comprobaciones [#checks]
+
+`bun run check:own-skills` falla cuando una skill propia se aparta de la forma anterior, nombra una regla de lint que la configuración de lint no tiene o una comprobación que ningún workflow ejecuta, enlaza una referencia que no contiene, le falta su enlace en `.claude/skills` o su página de documentación en algún idioma, o no aparece en `AGENTS.md` aunque un agente pueda iniciarla; `bun run check:agent-files` falla cuando `AGENTS.md` nombra una skill que no está ni en `skills-lock.json` ni en `.agents/skills`. Cada página de la documentación que una skill lee primero enlaza de vuelta a la página de la skill. `bun run check:docs-references` falla ante una ruta, un script o una constante que el repositorio no tiene, tanto en una skill como en cualquier archivo Markdown. `bun run check:skills` mantiene las descripciones de las skills propias y de las skills de proveedores instaladas en <RepositoryFact name="skillDescriptionBudget" /> caracteres en total como máximo.
+
+## Escribir una skill [#writing]
+
+La skill [write-skill](/docs/agents/skills/write-skill) es la lista de comprobación para una skill nueva o para un cambio en una existente. Una skill se gana su sitio si cambia el resultado de una tarea: antes de añadirla, ejecútala en dos o tres tareas pasadas, con la skill y sin ella.
+
+## En esta sección
+
+<SectionPages />

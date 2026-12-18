@@ -2,6 +2,7 @@ import { type ReactNode, createElement } from "react"
 
 import {
   BookOpen,
+  Bot,
   FlaskConical,
   Info,
   Library,
@@ -18,6 +19,7 @@ import {
 
 export const DOCS_ICONS: Readonly<Record<string, LucideIcon>> = {
   BookOpen,
+  Bot,
   FlaskConical,
   Info,
   Library,

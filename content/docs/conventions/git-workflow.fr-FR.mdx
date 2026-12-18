@@ -14,7 +14,7 @@ Les sujets de commit suivent le format `<type>(<scope>): <description>`. La port
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
-Le hook `prepare-commit-msg` de `.vite-hooks/` exécute `bun scripts/commit-msg.ts`, qui valide le sujet et le préfixe de l’emoji correspondant à son type ; le commit ci-dessus devient ainsi `🐛 fix(auth): keep the locale in verification links`.
+Le hook `prepare-commit-msg` de `.vite-hooks/` exécute `bun src/platform/git-hooks/prepare-commit-msg.ts`, qui valide le sujet et le préfixe de l’emoji correspondant à son type ; le commit ci-dessus devient ainsi `🐛 fix(auth): keep the locale in verification links`.
 
 <RepositoryTable name="commitTypes" columns={["Type", "Emoji"]} />
 
@@ -57,7 +57,7 @@ bun install --frozen-lockfile
 Git lit `core.hooksPath` dans la configuration que partagent tous les worktrees d’un dépôt, et Vite+ lui donne le chemin relatif `.vite-hooks/_` : Git exécute donc le répartiteur de hooks du worktree dans lequel vous committez. Le répartiteur est généré et n’est jamais committé, si bien que chaque worktree a besoin du sien, et là où il manque, Git saute les hooks sans prévenir. Deux étapes l’installent :
 
 - `git worktree add` exécute le hook `post-checkout` du checkout depuis lequel vous lancez la commande, et `.vite-hooks/post-checkout` installe le répartiteur du nouveau worktree avec `vp hooks enable`. Un commit fait avant `bun install` échoue alors dans le hook `pre-commit` au lieu de le sauter.
-- `bun install` exécute `prepare`, qui renouvelle le répartiteur avec `vp config --no-agent` puis exécute `scripts/verify-git-hooks.ts`. L’installation échoue quand `core.hooksPath` ne vaut pas `.vite-hooks/_` ou quand il manque au répartiteur un hook de `.vite-hooks/`, et l’erreur affiche la commande qui le répare.
+- `bun install` exécute `prepare`, qui renouvelle le répartiteur avec `vp config --no-agent` puis exécute `src/platform/git-hooks/verify-git-hooks.ts`. L’installation échoue quand `core.hooksPath` ne vaut pas `.vite-hooks/_` ou quand il manque au répartiteur un hook de `.vite-hooks/`, et l’erreur affiche la commande qui le répare.
 
 Ne donnez jamais une autre valeur à `core.hooksPath` et ne passez jamais `-c core.hooksPath` à Git. Tant que ce réglage contenait le chemin absolu du répartiteur du checkout principal, `vp config` n’a installé aucun répartiteur dans les autres worktrees, et quand le `bun install` suivant dans le checkout principal a rétabli le chemin relatif, les commits de ces worktrees se sont faits sans hooks. `vp hooks status` indique si les hooks sont actifs dans un worktree.
 

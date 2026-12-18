@@ -22,7 +22,7 @@ bun install --frozen-lockfile
 Une fois les paquets en place, le script de cycle de vie `prepare` :
 
 1. Exécute `vp config --no-agent`, qui installe le répartiteur de hooks Git pour `.vite-hooks/` (les vérifications de pre-commit, le hook du message de commit et le hook `post-checkout`, qui installe le répartiteur dans les nouveaux worktrees).
-2. Exécute `scripts/verify-git-hooks.ts`, qui fait échouer l’installation quand Git n’exécuterait pas ce répartiteur et affiche la commande qui le répare.
+2. Exécute `src/platform/git-hooks/verify-git-hooks.ts`, qui fait échouer l’installation quand Git n’exécuterait pas ce répartiteur et affiche la commande qui le répare.
 3. Exécute `bun run typegen` : `cf workers types --mode development` génère les types du Worker dans `.cloudflare/types/index.d.ts` à partir de `cloudflare.config.ts`, `generate:cn` construit les tables de fusion des classes dans `.source/cn-tables.ts`, et `generate:repository-facts` écrit dans `.source/repository-facts/` les nombres et les tableaux qu’affiche la documentation. `bun run check` vérifie les types du code avec ceux du Worker : il passe donc dès la fin de l’installation. `cf workers types` lit les types du runtime dans un `workerd` local, si bien que cette étape n’a pas besoin du réseau.
 
 Chaque worktree Git est une copie de travail à part, avec son propre `node_modules` et son propre répartiteur. `git worktree add` lance le hook `post-checkout`, qui installe les deux dans le nouveau worktree ; [Git et pull requests](/docs/conventions/git-workflow#hooks-in-every-worktree) explique pourquoi.
@@ -55,7 +55,7 @@ Les hooks `post-merge`, `post-checkout` et `post-rewrite` lancent `bun install -
 
 ## Problèmes courants [#common-problems]
 
-**`Git does not run the commit hooks of …`.** `scripts/verify-git-hooks.ts` a arrêté l’installation parce que `core.hooksPath` contient une autre valeur ou qu’il manque un hook au répartiteur de `.vite-hooks/_`. Lancez la commande qu’affiche l’erreur, puis réinstallez :
+**`Git does not run the commit hooks of …`.** `src/platform/git-hooks/verify-git-hooks.ts` a arrêté l’installation parce que `core.hooksPath` contient une autre valeur ou qu’il manque un hook au répartiteur de `.vite-hooks/_`. Lancez la commande qu’affiche l’erreur, puis réinstallez :
 
 ```sh
 git config --local core.hooksPath .vite-hooks/_ && bunx vp hooks enable

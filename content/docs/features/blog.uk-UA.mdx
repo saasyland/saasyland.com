@@ -23,7 +23,7 @@ metaTitle: "Блог: локалізовані дописи MDX і RSS-стрі�
 - JSON-LD `BlogPosting` подає `date` як `datePublished`, а `updated`, або `date`, якщо його немає, як `dateModified`.
 - `buildPageHead` записує ці самі дві дати як `article:published_time` і `article:modified_time`, а `sitemap-pages.xml` дає URL-адресі допису в кожній мові її `article:modified_time` як `<lastmod>`; див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo).
 
-Схема frontmatter відхиляє дату в будь-якому іншому форматі та `updated`, раніший за `date`, тож `bun run dev` і збірка зупиняються на такому дописі, а `scripts/check-content.ts` завершується з помилкою, коли `date` чи `updated` перекладу відрізняється від англійського допису.
+Схема frontmatter відхиляє дату в будь-якому іншому форматі та `updated`, раніший за `date`, тож `bun run dev` і збірка зупиняються на такому дописі, а `src/platform/checks/check-content.ts` завершується з помилкою, коли `date` чи `updated` перекладу відрізняється від англійського допису.
 
 ## Значення з коду
 
@@ -101,7 +101,7 @@ metaTitle: "Блог: локалізовані дописи MDX і RSS-стрі�
 
 ## Стрічка [#feed]
 
-Кожна мова має RSS 2.0-стрічку свого блогу за адресою `ROUTES.BLOG.FEED`, локалізованою так само, як сторінка: `/blog/rss.xml`, `/de-DE/blog/rss.xml` і так далі. `scripts/generate-seo-files.ts` записує стрічки після збірки через `buildBlogFeeds` з head попередньо відрендерених сторінок, тож вони нічого не коштують Worker і кажуть те саме, що й сторінки:
+Кожна мова має RSS 2.0-стрічку свого блогу за адресою `ROUTES.BLOG.FEED`, локалізованою так само, як сторінка: `/blog/rss.xml`, `/de-DE/blog/rss.xml` і так далі. `src/platform/build/generate-seo-files.ts` записує стрічки після збірки через `buildBlogFeeds` з head попередньо відрендерених сторінок, тож вони нічого не коштують Worker і кажуть те саме, що й сторінки:
 
 - Канал бере заголовок, посилання й опис з індексу блогу цієї мови та вказує власну URL-адресу в `atom:link rel="self"`.
 - Кожен допис — це елемент із заголовком, канонічною URL-адресою як `link` і `guid`, `article:published_time` як `pubDate`, автором як `dc:creator`, кожним тегом мовою сторінки як `category` та описом. Елементи йдуть від найновішого, а `lastBuildDate` — це найпізніша дата публікації або оновлення дописів.

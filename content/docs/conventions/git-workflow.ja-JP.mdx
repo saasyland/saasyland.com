@@ -14,7 +14,7 @@ metaDescription: "絵文字フック付きの Conventional Commits、ブラン�
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
-`.vite-hooks/` の `prepare-commit-msg` フックは `bun scripts/commit-msg.ts` を実行します。このスクリプトは件名を検証し、タイプに対応する絵文字を先頭に付けます。そのため、上のコミットは `🐛 fix(auth): keep the locale in verification links` になります。
+`.vite-hooks/` の `prepare-commit-msg` フックは `bun src/platform/git-hooks/prepare-commit-msg.ts` を実行します。このスクリプトは件名を検証し、タイプに対応する絵文字を先頭に付けます。そのため、上のコミットは `🐛 fix(auth): keep the locale in verification links` になります。
 
 <RepositoryTable name="commitTypes" columns={["タイプ", "絵文字"]} />
 
@@ -57,7 +57,7 @@ bun install --frozen-lockfile
 Git は `core.hooksPath` を、リポジトリのすべてのワークツリーが共有する設定から読み取ります。Vite+ はこの値を相対パス `.vite-hooks/_` に設定するため、Git はコミットしたワークツリーのフックディスパッチャーを実行します。ディスパッチャーは生成されるファイルでコミットされないため、ワークツリーごとに専用のものが必要で、存在しないワークツリーでは Git が警告なしにフックを飛ばします。次の 2 つの仕組みでインストールします。
 
 - `git worktree add` は、コマンドを実行したチェックアウトの `post-checkout` フックを実行し、`.vite-hooks/post-checkout` が `vp hooks enable` で新しいワークツリーのディスパッチャーをインストールします。そのため、`bun install` の前にコミットすると、フックが飛ばされるのではなく `pre-commit` フックで失敗します。
-- `bun install` は `prepare` を実行し、`prepare` は `vp config --no-agent` でディスパッチャーを更新してから `scripts/verify-git-hooks.ts` を実行します。`core.hooksPath` が `.vite-hooks/_` でない場合や、`.vite-hooks/` のフックがディスパッチャーに欠けている場合はインストールが失敗し、エラーに修復するコマンドが表示されます。
+- `bun install` は `prepare` を実行し、`prepare` は `vp config --no-agent` でディスパッチャーを更新してから `src/platform/git-hooks/verify-git-hooks.ts` を実行します。`core.hooksPath` が `.vite-hooks/_` でない場合や、`.vite-hooks/` のフックがディスパッチャーに欠けている場合はインストールが失敗し、エラーに修復するコマンドが表示されます。
 
 `core.hooksPath` をほかの値に設定したり、Git に `-c core.hooksPath` を渡したりしてはいけません。この値がメインのチェックアウトのディスパッチャーを指す絶対パスだった間、`vp config` はほかのワークツリーにディスパッチャーをインストールせず、メインのチェックアウトで次に実行した `bun install` が相対パスに戻したとき、それらのワークツリーのコミットはフックなしで作成されました。ワークツリーでフックが有効かどうかは `vp hooks status` で確認できます。
 

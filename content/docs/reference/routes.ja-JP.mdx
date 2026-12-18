@@ -53,7 +53,7 @@ metaTitle: "ルート一覧：ページ、API パス、ガード"
 
 `/*` はほかのどのルートにも一致しないパスです。`_site._marketing.$.tsx` が `notFound()` を投げるため、サーバーはリクエストごとにレンダリングする「ページが見つからない場合」のページを 404 で返します（[ページが見つからない場合](/docs/features/landing-page#not-found-page)を参照）。
 
-`/blog/rss.xml` にはルートファイルがありません。`scripts/generate-seo-files.ts` がビルドの後に各言語のフィードを書き出します（[フィード](/docs/features/blog#feed)を参照）。
+`/blog/rss.xml` にはルートファイルがありません。`src/platform/build/generate-seo-files.ts` がビルドの後に各言語のフィードを書き出します（[フィード](/docs/features/blog#feed)を参照）。
 
 `/.well-known/security.txt` にもルートファイルはありません。同じスクリプトが `src/modules/_core/constants/security-txt.ts` から書き出します（[セキュリティポリシー](/docs/project/security-policy#report)を参照）。
 

@@ -19,7 +19,7 @@ vi.mock("node:child_process", async (importOriginal) => {
 })
 
 const ICONS = ".source/site-icons"
-const SCRIPT = "scripts/site-icon-files.ts"
+const SCRIPT = "src/platform/build/write-site-icons.ts"
 const FAVICON = "favicon.ico"
 const MANIFEST = "site.webmanifest"
 const ICON_BYTES = "icon"

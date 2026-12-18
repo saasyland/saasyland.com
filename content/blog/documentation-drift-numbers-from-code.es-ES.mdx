@@ -143,7 +143,7 @@ De la tabla se desprenden dos reglas. Primera: todos los tipos salvo el último 
 
 Un recuento sobre tu repositorio debería calcularlo el build que publica la página, a partir de los mismos archivos de los que trata el recuento. La mayoría de los bundlers tienen un sitio para esto. La API de plugins de Vite lo llama módulo virtual: «Los módulos virtuales te permiten pasar información del momento del build a los archivos fuente con la sintaxis normal de importación de ESM». Un plugin calcula los valores cuando empieza el build, y cualquier página los importa como un módulo normal.
 
-Nosotros hacemos lo mismo un paso antes: `scripts/generate-repository-facts.ts` se ejecuta antes de `bun run dev`, de cada build, de la comprobación y de las pruebas, escribe los datos en `.source/repository-facts/`, y las páginas los importan como cualquier otro módulo. Sus funciones de recopilación, en `src/platform/repository-facts-collector.ts`, cuentan los archivos de prueba, las specs de Playwright y los componentes de interfaz con globs, enumeran las pruebas del navegador preguntándole a Playwright, y leen ajustes de los propios archivos de las herramientas: el umbral de cobertura, los límites del lint y los anchos del formateador de `vite.config.ts`, la versión de Node de `.nvmrc`, la versión de Bun de `package.json` y el número de shards de CI de los archivos de flujo de trabajo. Unas pocas de sus líneas muestran lo directas que son las mediciones:
+Nosotros hacemos lo mismo un paso antes: `src/platform/build/generate-repository-facts.ts` se ejecuta antes de `bun run dev`, de cada build, de la comprobación y de las pruebas, escribe los datos en `.source/repository-facts/`, y las páginas los importan como cualquier otro módulo. Sus funciones de recopilación, en `src/platform/repository-facts-collector.ts`, cuentan los archivos de prueba, las specs de Playwright y los componentes de interfaz con globs, enumeran las pruebas del navegador preguntándole a Playwright, y leen ajustes de los propios archivos de las herramientas: el umbral de cobertura, los límites del lint y los anchos del formateador de `vite.config.ts`, la versión de Node de `.nvmrc`, la versión de Bun de `package.json` y el número de shards de CI de los archivos de flujo de trabajo. Unas pocas de sus líneas muestran lo directas que son las mediciones:
 
 ```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -154,7 +154,7 @@ Nosotros hacemos lo mismo un paso antes: `scripts/generate-repository-facts.ts` 
 
 El generador en sí tiene unas sesenta líneas. Escribe cada grupo, los datos y las tablas que solo muestra la documentación, como un módulo cuyo tipo es el valor exacto que contiene, así que una página que lee un dato que el generador ya no escribe no pasa la comprobación de tipos, y un módulo que falta hace fallar el build en lugar de mostrar un valor por defecto:
 
-```ts title="scripts/generate-repository-facts.ts"
+```ts title="src/platform/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
@@ -227,13 +227,12 @@ Algunos textos tienen que contener el propio valor: un extracto de código, una 
 
 **Ejecuta los ejemplos, o compáralos con el código fuente.** Rust lo integra en su herramienta de documentación: «rustdoc permite ejecutar los ejemplos de tu documentación como pruebas. Así se asegura de que los ejemplos de tu documentación están actualizados y funcionan». En un sitio de TypeScript es más difícil ejecutar cada fragmento, así que comparamos. Un bloque de código cuyo título es una ruta del repositorio tiene que ser un extracto exacto de ese archivo:
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const path = groups?.["path"] ?? ""
-    const file = join(REPOSITORY_DIR, path)
+    const { code, path } = quotedSourceGroupsSchema.parse(groups)
 
-    if (existsSync(file) && readFileSync(file, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
       return []
     }
 

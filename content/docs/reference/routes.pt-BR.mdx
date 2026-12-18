@@ -53,7 +53,7 @@ Estas páginas ficam dentro do layout `_site`, que renderiza o cabeçalho do sit
 
 `/*` é qualquer endereço que nenhuma outra rota reconhece: `_site._marketing.$.tsx` lança `notFound()`, então o servidor responde 404 com a página não encontrada, renderizada a cada requisição (veja [Página não encontrada](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` não tem arquivo de rota: `scripts/generate-seo-files.ts` grava o feed de cada idioma depois do build (veja [Feed RSS](/docs/features/blog#feed)).
+`/blog/rss.xml` não tem arquivo de rota: `src/platform/build/generate-seo-files.ts` grava o feed de cada idioma depois do build (veja [Feed RSS](/docs/features/blog#feed)).
 
 `/.well-known/security.txt` também não tem arquivo de rota: o mesmo script o grava a partir de `src/modules/_core/constants/security-txt.ts` (veja [Política de segurança](/docs/project/security-policy#report)).
 

@@ -36,7 +36,7 @@ Przejdź przez tę listę przy każdej zmianie, która dodaje stronę, operację
 
 ## Sekrety i kod wyłącznie serwerowy
 
-- [ ] Sekrety z `env` w `cloudflare:workers` odczytuje wyłącznie kod serwerowy: moduły wyłącznie serwerowe, handlery funkcji serwerowych i funkcje pomocnicze importowane tylko przez nie. `scripts/verify-build.ts` przerywa build, gdy plik wysyłany do przeglądarki importuje `cloudflare:workers`.
+- [ ] Sekrety z `env` w `cloudflare:workers` odczytuje wyłącznie kod serwerowy: moduły wyłącznie serwerowe, handlery funkcji serwerowych i funkcje pomocnicze importowane tylko przez nie. `src/platform/build/verify-build.ts` przerywa build, gdy plik wysyłany do przeglądarki importuje `cloudflare:workers`.
 - [ ] Żadna prywatna wartość nie ma prefiksu `VITE_`, który udostępniłby ją przeglądarce.
 - [ ] Dane sesji wysyłane do klienta pochodzą z `getCurrentSession`, które usuwa token sesji.
 

@@ -33,7 +33,7 @@ TanStack Start, Router und Table liefern außerdem Skills in ihren npm-Paketen m
 
 ## Drift-Prüfungen [#drift-checks]
 
-`bun run check` führt `bun run check:skills` (`scripts/check-skills.ts`) aus. Die Prüfung schlägt fehl, wenn:
+`bun run check` führt `bun run check:skills` (`src/platform/checks/check-skills.ts`) aus. Die Prüfung schlägt fehl, wenn:
 
 - eine Quelle aus `skills-lock.json` in `SKILL_SOURCES` fehlt oder eine Quelle in `SKILL_SOURCES` keinen fixierten Skill hat;
 - ein Paket in `SKILL_SOURCES` zu keiner Abhängigkeit in `package.json` passt;

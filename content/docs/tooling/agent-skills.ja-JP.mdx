@@ -32,7 +32,7 @@ TanStack Start、Router、Table は npm パッケージの中にもスキルを�
 
 ## ずれの検査 [#drift-checks]
 
-`bun run check` は `bun run check:skills`（`scripts/check-skills.ts`）を実行します。次の場合に失敗します。
+`bun run check` は `bun run check:skills`（`src/platform/checks/check-skills.ts`）を実行します。次の場合に失敗します。
 
 - `skills-lock.json` のソースが `SKILL_SOURCES` にない、または `SKILL_SOURCES` のソースにロックされたスキルがない。
 - `SKILL_SOURCES` のパッケージが `package.json` のどの依存関係とも一致しない。

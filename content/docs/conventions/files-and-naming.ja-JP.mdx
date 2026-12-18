@@ -31,16 +31,17 @@ metaTitle: "ファイルとフォルダーの命名規約"
 | ほかに適切な所有者がない小さなユーティリティ                                                                                                                                                                                                                                                      | `src/lib/<name>.ts`                                                                                                                    | `src/lib/search-params.ts`、`src/lib/cn.ts`                                                                                                                                                            |
 | モジュール間で共有するエラーコード、HTTP 定数、カタログ、Zod フィールド、ユースケースの入力                                                                                                                                                                                                       | `src/modules/_core/`                                                                                                                   | `src/modules/_core/constants/errors.ts`                                                                                                                                                                |
 | テストのランタイムを組み立てる                                                                                                                                                                                                                                                                    | `src/platform/testing/`                                                                                                                | `src/platform/testing/mocks/cloudflare.ts`                                                                                                                                                             |
-| `package.json`、Git フック、ワークフローが実行するプログラム                                                                                                                                                                                                                                      | `scripts/`                                                                                                                             | `scripts/check-content.ts`、`scripts/seed-test.ts`                                                                                                                                                     |
+| 人が実行し、CI も実行することがあるコマンド                                                                                                                                                                                                                                                       | `scripts/`                                                                                                                             | `scripts/seed-test.ts`、`scripts/enqueue-pr.ts`                                                                                                                                                        |
+| ツールだけが実行するプログラム（チェック、ビルドの手順、ワークフローの手順、Git フック）                                                                                                                                                                                                          | `src/platform/checks/`、`src/platform/build/`、`src/platform/ci/`、`src/platform/git-hooks/`                                           | `src/platform/checks/check-content.ts`、`src/platform/ci/submit-indexnow.ts`                                                                                                                           |
 | lint の設定（lint プラグイン、lint の例外、Sonar のルール）                                                                                                                                                                                                                                       | `src/platform/lint/`                                                                                                                   | `src/platform/lint/code-style-plugin.ts`、`src/platform/lint/exceptions.ts`                                                                                                                            |
 
 1 つのファイルだけで使う定数やヘルパーは、そのファイルに置きます。外に出すのは、2 つ目のファイルが必要としたときだけです。
 
-`scripts/` のプログラムは同じフォルダーの他のファイルをインポートせず、プログラムをインポートできるのはそれ自身のテスト `<program>.test.ts` だけです。ルートの設定ファイル、`src/`、`e2e/`、`remotion/`、`scripts/` 自体にそれ以外の `scripts/` のインポートがあると、`src/__test__/scripts-imports.test.ts` が失敗します。2 つのプログラムが同じコードを必要とするとき、または別のもののテストがプログラムのコードを必要とするときは、そのコードを `src/platform/` に移します。
+プログラムは別のプログラムをインポートせず、プログラムをインポートできるのはそれ自身のテスト `<program>.test.ts` だけです。ルートの設定ファイル、`src/`、`e2e/`、`remotion/`、`scripts/` に `PROGRAM_FOLDERS`（`src/platform/programs.ts`）のフォルダーにあるプログラムのインポートがそれ以外にあると、`src/__test__/program-imports.test.ts` が失敗します。2 つのプログラムが同じコードを必要とするとき、または別のもののテストがプログラムのコードを必要とするときは、そのコードを `src/platform/` に移します。
 
 Cloudflare のコードは目的によって 2 つのフォルダーに分かれます。`src/platform/` はアプリが Worker 上でどう動くか（バインディング、ビルド出力、デプロイ、ローカルと開発のサーバー）を扱い、`src/integrations/cloudflare/` はアプリが機能として使う Cloudflare の製品（現在は Analytics Engine）を扱います。
 
-`src/lib` または `src/modules/_core/utils` のファイルが手書きの定数をエクスポートしたとき、定数ファイルが関数をエクスポートしたとき、`src/lib` か `src/data` に `src/integrations` のベンダー名を持つファイルがあるとき、そして `src/data` のファイルがクラスリストを持つとき、`src/presentation` か `lucide-react` からインポートしたとき（アイコンのために許されるのは `navigation.ts` だけ）、それを読むファイルが 2 つ未満か、`src/presentation` のファイルだけか、`e2e` と `scripts` のファイルだけのとき、`src/__test__/source-layout.test.ts` は失敗します。
+`src/lib` または `src/modules/_core/utils` のファイルが手書きの定数をエクスポートしたとき、定数ファイルが関数をエクスポートしたとき、`src/lib` か `src/data` に `src/integrations` のベンダー名を持つファイルがあるとき、そして `src/data` のファイルがクラスリストを持つとき、`src/presentation` か `lucide-react` からインポートしたとき（アイコンのために許されるのは `navigation.ts` だけ）、それを読むファイルが 2 つ未満か、`src/presentation` のファイルだけか、`e2e` のファイルとプログラムだけのとき、`src/__test__/source-layout.test.ts` は失敗します。
 
 ## コンポーネントのフォルダー
 
@@ -123,16 +124,17 @@ Cloudflare のコードは目的によって 2 つのフォルダーに分かれ
 
 ## コンテンツ、メッセージ、データベース
 
-| パターン                                                         | 意味                                                                                   |
-| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `messages/<locale>/<namespace>.json`                             | 1 つの翻訳の名前空間（例：`pages.admin.courses.json`）                                 |
-| `content/docs/<path>/<page>.<locale>.mdx`                        | 1 つのロケールの 1 つのドキュメントページ                                              |
-| `content/docs/<path>/meta.<locale>.json`                         | そのフォルダーのナビゲーションの順序とタイトル                                         |
-| `content/blog/<slug>.<locale>.mdx`                               | 1 つのロケールの 1 つのブログ記事                                                      |
-| `content/changelog/<number>.<locale>.mdx`                        | 1 つのロケールの 1 つの変更履歴エントリ。名前はプルリクエストの番号                    |
-| `src/integrations/drizzle-orm/migrations/<timestamp>_<name>.sql` | `bun run db:generate` で生成される 1 つのマイグレーション                              |
-| `scripts/<name>.ts`                                              | Bun で実行するプログラム（例：`check-content.ts`、`seed-test.ts`）                     |
-| `src/platform/lint/<name>.ts`                                    | `vite.config.ts` が読み込む lint の設定（例：`code-style-plugin.ts`、`exceptions.ts`） |
+| パターン                                                         | 意味                                                                                                                        |
+| ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `messages/<locale>/<namespace>.json`                             | 1 つの翻訳の名前空間（例：`pages.admin.courses.json`）                                                                      |
+| `content/docs/<path>/<page>.<locale>.mdx`                        | 1 つのロケールの 1 つのドキュメントページ                                                                                   |
+| `content/docs/<path>/meta.<locale>.json`                         | そのフォルダーのナビゲーションの順序とタイトル                                                                              |
+| `content/blog/<slug>.<locale>.mdx`                               | 1 つのロケールの 1 つのブログ記事                                                                                           |
+| `content/changelog/<number>.<locale>.mdx`                        | 1 つのロケールの 1 つの変更履歴エントリ。名前はプルリクエストの番号                                                         |
+| `src/integrations/drizzle-orm/migrations/<timestamp>_<name>.sql` | `bun run db:generate` で生成される 1 つのマイグレーション                                                                   |
+| `scripts/<name>.ts`                                              | 人が Bun で実行するコマンド（例：`seed-test.ts`、`enqueue-pr.ts`）                                                          |
+| `src/platform/<folder>/<name>.ts`                                | ツールだけが実行するプログラム。`checks`、`build`、`ci`、`git-hooks` に置く（例：`check-content.ts`、`submit-indexnow.ts`） |
+| `src/platform/lint/<name>.ts`                                    | `vite.config.ts` が読み込む lint の設定（例：`code-style-plugin.ts`、`exceptions.ts`）                                      |
 
 ## 関連ページ
 

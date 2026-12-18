@@ -24,9 +24,9 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - name: Find dependency and skills updates
-        run: bun scripts/report-updates.ts find "$RUNNER_TEMP/updates.json"
+        run: bun src/platform/ci/report-updates.ts find "$RUNNER_TEMP/updates.json"
       - name: Open, update or close the updates issue
-        run: bun scripts/report-updates.ts issue "$RUNNER_TEMP/updates.json"
+        run: bun src/platform/ci/report-updates.ts issue "$RUNNER_TEMP/updates.json"
         env:
           GH_REPO: ${{ github.repository }}
           GH_TOKEN: ${{ github.token }}

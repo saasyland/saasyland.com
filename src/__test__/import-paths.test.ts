@@ -9,7 +9,7 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 const RELATIVE_IMPORT_ROOTS = [
   "vite.config.ts",
   "cloudflare.config.ts",
-  "scripts/generate-routes.ts",
+  "src/platform/build/generate-routes.ts",
   ...globSync("src/platform/lint/*-plugin.ts"),
 ]
 const SOURCE_FILES = globSync(["**/*.{ts,tsx,mts}"], {

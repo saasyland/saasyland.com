@@ -36,7 +36,7 @@ Recorre la lista en cada cambio que añada una página, una operación, un endpo
 
 ## Secretos y código solo de servidor
 
-- [ ] Los secretos se leen de `env` en `cloudflare:workers` solo desde código de servidor: módulos solo de servidor, handlers de funciones de servidor y funciones auxiliares que solo importan ellos. `scripts/verify-build.ts` hace fallar la compilación cuando un recurso del cliente importa `cloudflare:workers`.
+- [ ] Los secretos se leen de `env` en `cloudflare:workers` solo desde código de servidor: módulos solo de servidor, handlers de funciones de servidor y funciones auxiliares que solo importan ellos. `src/platform/build/verify-build.ts` hace fallar la compilación cuando un recurso del cliente importa `cloudflare:workers`.
 - [ ] Ningún valor privado lleva el prefijo `VITE_`, que lo expondría al navegador.
 - [ ] Los datos de sesión que se envían al cliente vienen de `getCurrentSession`, que elimina el token de sesión.
 

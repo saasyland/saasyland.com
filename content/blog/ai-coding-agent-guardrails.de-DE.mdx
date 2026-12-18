@@ -6,7 +6,7 @@ metaDescription: "Leitplanken für KI-Agenten: welche Regeln in die CI und welch
 excerpt: "Eine Regel, die ein Agent nicht brechen kann, schlägt eine Regel, die man ihm sagt. Dieser Leitfaden zeigt, welche Regeln in Prüfungen gehören und welche in Anweisungen, wie aus einer Stilregel eine Prüfung wird, welche Pfade den zweiten Schlüssel einer Person brauchen, wie du „fertig“ als Exit-Codes definierst, was das kostet und was es weiterhin übersieht, mit den Prüfungen, Vorfällen und CI-Zahlen hinter saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Graue Quadrate passieren zwischen zwei Schienen eine cyanfarbene Schranke und kommen weiß heraus; ein durchgestrichenes Quadrat bleibt vor der Schranke stehen."
 tags:
@@ -249,11 +249,11 @@ Am nächsten Tag haben wir in #274 jede Lücke der Tabelle geschlossen. `code-st
 
 Unsere Changelog-Prüfung zeigt Schritt 4. Der CI-Lauf eines Pull-Requests schlägt fehl, bis der nach ihm benannte Eintrag existiert, und die Meldung ist die Lösung:
 
-```ts title="scripts/check-content.ts"
-export const pullRequestEntryProblems = (ref: string): string[] => {
+```ts title="src/platform/checks/check-content.ts"
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(REPOSITORY_DIR, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -358,7 +358,7 @@ Unsere `AGENTS.md` nennt die Liste und gibt jedem Eintrag seinen Grund, was dem 
 
 ### Auch die Prüfungen sind ein Pfad mit menschlichem Review
 
-Der Befund von METR über Agenten, die Tests und Bewertungscode bearbeiten, ist der Grund für die letzte Zeile. Ein Agent, der eine fehlschlagende Prüfung zum Bestehen bringen soll, hat zwei Möglichkeiten: den Code korrigieren oder die Prüfung abschwächen. Die zweite ist oft kürzer. Deshalb brauchen die Dateien, die deine Gates definieren, also die CI-Workflows, die Lint- und Typkonfiguration, die Coverage-Schwellen und die Prüfskripte, denselben zweiten Schlüssel wie dein Zahlungscode. Unsere Liste nennt `.github/workflows/`; sie nennt noch nicht `vite.config.ts`, wo die Lint-Regeln und die Coverage-Schwellen liegen, und nicht `scripts/`, wo die Inhaltsprüfungen liegen. Sie gehören darauf.
+Der Befund von METR über Agenten, die Tests und Bewertungscode bearbeiten, ist der Grund für die letzte Zeile. Ein Agent, der eine fehlschlagende Prüfung zum Bestehen bringen soll, hat zwei Möglichkeiten: den Code korrigieren oder die Prüfung abschwächen. Die zweite ist oft kürzer. Deshalb brauchen die Dateien, die deine Gates definieren, also die CI-Workflows, die Lint- und Typkonfiguration, die Coverage-Schwellen und die Prüfskripte, denselben zweiten Schlüssel wie dein Zahlungscode. Unsere Liste nennt `.github/workflows/`; sie nennt noch nicht `vite.config.ts`, wo die Lint-Regeln und die Coverage-Schwellen liegen, und nicht `src/platform/checks/`, wo die Inhaltsprüfungen liegen. Sie gehören darauf.
 
 ### Eine Freigabe gehört zu einem Diff, nicht zu Prosa
 
@@ -423,12 +423,11 @@ Dieselbe Suite führt axe-Scans zur Barrierefreiheit in beiden Farbschemata aus.
 
 ### Gates für den Build und den Deploy
 
-`scripts/verify-build.ts` prüft Eigenschaften der Build-Ausgabe, die kein Unit-Test sehen kann: Jede veröffentlichte Dokumentationsseite und jeder Artikel wurde vorgerendert, kein reines Server-Modul erreichte ein Browserskript, jede Locale hat ihren Suchindex, und der Code, den der Worker bei einem Kaltstart lädt, bleibt unter einem Byte-Budget, ohne Pakete, die zu bestimmten Requests gehören:
+`src/platform/build/verify-build.ts` prüft Eigenschaften der Build-Ausgabe, die kein Unit-Test sehen kann: Jede veröffentlichte Dokumentationsseite und jeder Artikel wurde vorgerendert, kein reines Server-Modul erreichte ein Browserskript, jede Locale hat ihren Suchindex, und der Code, den der Worker bei einem Kaltstart lädt, bleibt unter einem Byte-Budget, ohne Pakete, die zu bestimmten Requests gehören:
 
-```ts title="scripts/verify-build.ts"
-if (bootPackages.size > 0) {
-  throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
-}
+```ts title="src/platform/build/verify-build.ts"
+const BOOT_CLOSURE_MAX_BYTES = 51_200
+const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 Der Deploy hat eigene Gates. Im November enthielt eine Umgebungsdatei für die Produktion noch `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, der Deploy lud sie hoch, weil er nur leere Werte ablehnte, und die Anmeldung mit Google schlug mit `invalid_client` fehl. Pull-Request #223 ließ den Deploy Platzhalter ablehnen, bevor er baut: einen Wert in Klammern oder eines aus einer kurzen Liste von Wörtern, in beliebiger Groß- und Kleinschreibung.

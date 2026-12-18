@@ -53,7 +53,7 @@ Ces pages se trouvent dans le layout `_site`, qui affiche l’en-tête du site. 
 
 `/*` désigne toute adresse qu’aucune autre route ne reconnaît : `_site._marketing.$.tsx` lève `notFound()`, si bien que le serveur répond 404 avec la page introuvable, rendue à chaque requête (voir [Page introuvable](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` n’a pas de fichier de route : `scripts/generate-seo-files.ts` écrit le flux de chaque langue après le build (voir [Flux RSS](/docs/features/blog#feed)).
+`/blog/rss.xml` n’a pas de fichier de route : `src/platform/build/generate-seo-files.ts` écrit le flux de chaque langue après le build (voir [Flux RSS](/docs/features/blog#feed)).
 
 `/.well-known/security.txt` n’a pas non plus de fichier de route : le même script l’écrit à partir de `src/modules/_core/constants/security-txt.ts` (voir [Politique de sécurité](/docs/project/security-policy#report)).
 

@@ -32,7 +32,7 @@ TanStack Start, Router and Table also ship skills inside their npm packages, in 
 
 ## Drift checks [#drift-checks]
 
-`bun run check` runs `bun run check:skills` (`scripts/check-skills.ts`). It fails when:
+`bun run check` runs `bun run check:skills` (`src/platform/checks/check-skills.ts`). It fails when:
 
 - a source in `skills-lock.json` is missing from `SKILL_SOURCES`, or a source in `SKILL_SOURCES` has no locked skill;
 - a package in `SKILL_SOURCES` matches no dependency in `package.json`;

@@ -6,7 +6,7 @@ metaDescription: "Copertura del codice al massimo senza barare: elimina i rami i
 excerpt: "Una soglia di copertura che non ammette nessuna riga non testata è facile da rispettare e facile da falsare, e gli agenti AI trovano ogni strada per aggirarla. Questa guida mostra come fare invece di ogni riga non testata una decisione: eliminare il ramo che non può essere eseguito, testare quello che può esserlo, chiudere le scappatoie e controllare che i test verifichino qualcosa, con i rifiuti, gli incidenti e una prova di mutation testing di saasyland.com."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/code-coverage-without-gaming-it.webp
 imageAlt: "File di quadrati grigi attraversano una linea ciano e ne escono bianchi; in una fila un quadrato barrato si ferma prima della linea, e quella fila prosegue con un quadrato in meno, senza vuoti."
 tags:
@@ -363,7 +363,6 @@ La maggior parte dei team non partirà dal massimo, e non dovrebbe provare ad ar
 Nello spirito del resto della serie, ecco dove la nostra pratica è debole.
 
 - **Nessun mutation testing nella CI.** La prova qui sopra è una prova. Finché uno strumento non gira sul codice che conta, «i test verificano qualcosa» dipende dalla revisione.
-- **Nessuna copertura dei controlli stessi.** Il pattern di inclusione è `src/**`, quindi `scripts/`, dove vivono i controlli dei contenuti, il controllo dei commenti e lo script che rimuove le funzionalità, è testato ma non misurato.
 - **Nessun controllo degli export morti.** La copertura conta un test come un chiamante, quindi il codice che usa solo il suo test resta verde finché qualcuno non se ne accorge.
 - **Nessuna copertura nel browser.** La suite nel browser esegue il Worker compilato, e lì non viene raccolta alcuna copertura, quindi non possiamo vedere quale codice nessun test nel browser raggiunge.
 - **Le funzionalità tolte passano il controllo dei tipi, non la copertura.** `bun run check:features` elimina ogni funzionalità opzionale e controlla i tipi di ciò che resta; non vi esegue la soglia di copertura, quindi una riga di base che solo una funzionalità rimossa esercitava, il caso della #155, non farebbe fallire la CI.

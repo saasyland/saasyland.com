@@ -30,7 +30,7 @@ jobs:
       - name: Require the checks that main requires to have passed on this commit
         env:
           GH_TOKEN: ${{ github.token }}
-        run: bun scripts/tested-commit.ts "$GITHUB_SHA" | grep --quiet --line-regexp "tested=true"
+        run: bun src/platform/ci/output-commit-tested.ts "$GITHUB_SHA" | grep --quiet --line-regexp "tested=true"
 
   deploy-preview:
     name: Deploy preview

@@ -14,7 +14,7 @@ L’oggetto dei commit segue il formato `<type>(<scope>): <description>`. Lo sco
 git commit -m "fix(auth): keep the locale in verification links"
 ```
 
-L’hook `prepare-commit-msg` in `.vite-hooks/` esegue `bun scripts/commit-msg.ts`, che valida l’oggetto e antepone l’emoji corrispondente al tipo, quindi il commit qui sopra diventa `🐛 fix(auth): keep the locale in verification links`.
+L’hook `prepare-commit-msg` in `.vite-hooks/` esegue `bun src/platform/git-hooks/prepare-commit-msg.ts`, che valida l’oggetto e antepone l’emoji corrispondente al tipo, quindi il commit qui sopra diventa `🐛 fix(auth): keep the locale in verification links`.
 
 <RepositoryTable name="commitTypes" columns={["Tipo", "Emoji"]} />
 
@@ -57,7 +57,7 @@ bun install --frozen-lockfile
 Git legge `core.hooksPath` dalla configurazione condivisa da tutti i worktree di un repository, e Vite+ lo imposta sul percorso relativo `.vite-hooks/_`, quindi Git esegue il dispatcher degli hook del worktree in cui fai il commit. Il dispatcher è generato e non entra mai in un commit, perciò ogni worktree ha bisogno del proprio, e dove manca Git salta gli hook senza alcun avviso. Due passaggi lo installano:
 
 - `git worktree add` esegue l’hook `post-checkout` del checkout da cui lanci il comando, e `.vite-hooks/post-checkout` installa il dispatcher del nuovo worktree con `vp hooks enable`. Un commit fatto prima di `bun install` fallisce quindi nell’hook `pre-commit` invece di saltarlo.
-- `bun install` esegue `prepare`, che aggiorna il dispatcher con `vp config --no-agent` e poi esegue `scripts/verify-git-hooks.ts`. L’installazione fallisce quando `core.hooksPath` non è `.vite-hooks/_` o quando al dispatcher manca un hook di `.vite-hooks/`, e l’errore mostra il comando che lo ripara.
+- `bun install` esegue `prepare`, che aggiorna il dispatcher con `vp config --no-agent` e poi esegue `src/platform/git-hooks/verify-git-hooks.ts`. L’installazione fallisce quando `core.hooksPath` non è `.vite-hooks/_` o quando al dispatcher manca un hook di `.vite-hooks/`, e l’errore mostra il comando che lo ripara.
 
 Non impostare mai `core.hooksPath` su un altro valore e non passare mai `-c core.hooksPath` a Git. Finché conteneva il percorso assoluto del dispatcher del checkout principale, `vp config` non ha installato alcun dispatcher negli altri worktree, e quando il successivo `bun install` nel checkout principale ha ripristinato il percorso relativo, i commit in quei worktree sono stati creati senza hook. `vp hooks status` indica se gli hook sono attivi in un worktree.
 

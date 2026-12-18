@@ -4,7 +4,7 @@ import { pruneProject } from "~/src/platform/features/prune-references"
 import { PACKAGE_FILE, pruneScripts, referencesOf, scriptsOf } from "~/src/platform/features/prune-scripts"
 
 const CONFIG = "src/integrations/fumadocs/fumadocs.config.ts"
-const CHECK = "scripts/check-content.ts"
+const CHECK = "src/platform/checks/check-content.ts"
 const DELETED = new Set([CHECK, CONFIG])
 
 const manifest = (scripts: Readonly<Record<string, string>>): string =>
@@ -75,8 +75,8 @@ describe("pruneScripts", () => {
   })
 
   it("resolves the files a nested package names from its own directory", () => {
-    expect(prunedScripts({ directory: "remotion", scripts: { check: "tsc && bun scripts/check-content.ts" } })).toStrictEqual({
-      check: "tsc && bun scripts/check-content.ts",
+    expect(prunedScripts({ directory: "remotion", scripts: { check: "tsc && bun src/platform/checks/check-content.ts" } })).toStrictEqual({
+      check: "tsc && bun src/platform/checks/check-content.ts",
     })
   })
 

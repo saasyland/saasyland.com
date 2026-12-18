@@ -40,7 +40,7 @@ O plugin grava cada valor no código desses módulos com `toScriptJson`, de `src
 
 ## Regras de conteúdo
 
-Toda página existe uma vez por locale como `<slug>.<locale>.mdx`, e cada pasta tem um `meta.<locale>.json` com o mesmo array `pages` em todos os locales. `icon` em um arquivo meta recebe o nome de um ícone de `DOCS_ICONS`; importe um ícone novo ali, e `fumadocs.icons.test.ts` falha quando um arquivo meta nomeia um ícone que não foi importado ou quando um ícone importado não é mais nomeado por nenhum arquivo meta. `scripts/check-content.ts`, parte de `bun run check:content`, falha quando falta uma tradução, quando seus blocos de código, código inline, componentes, links, tabelas ou navegação diferem do inglês, ou quando um parágrafo em inglês permanece em outro locale. Para um post do blog, também falha com MDX que executaria código ([Blog](/docs/features/blog#checks)).
+Toda página existe uma vez por locale como `<slug>.<locale>.mdx`, e cada pasta tem um `meta.<locale>.json` com o mesmo array `pages` em todos os locales. `icon` em um arquivo meta recebe o nome de um ícone de `DOCS_ICONS`; importe um ícone novo ali, e `fumadocs.icons.test.ts` falha quando um arquivo meta nomeia um ícone que não foi importado ou quando um ícone importado não é mais nomeado por nenhum arquivo meta. `src/platform/checks/check-content.ts`, parte de `bun run check:content`, falha quando falta uma tradução, quando seus blocos de código, código inline, componentes, links, tabelas ou navegação diferem do inglês, ou quando um parágrafo em inglês permanece em outro locale. Para um post do blog, também falha com MDX que executaria código ([Blog](/docs/features/blog#checks)).
 
 ## Guias relacionados
 

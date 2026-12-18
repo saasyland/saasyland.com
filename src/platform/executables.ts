@@ -78,6 +78,17 @@ export const FAILURE_EXIT_CODE = 1
 
 export const scriptArguments = (): string[] => process.argv.slice(SCRIPT_ARGUMENTS_START)
 
+export interface Program {
+  readonly main: () => Promise<void> | void
+  readonly meta: Pick<ImportMeta, "main">
+}
+
+export const runProgram = async ({ main, meta }: Program): Promise<void> => {
+  if (meta.main) {
+    await main()
+  }
+}
+
 export interface CommandResult {
   readonly status: number
   readonly stdout: string

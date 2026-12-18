@@ -53,7 +53,7 @@ Queste pagine si trovano nel layout `_site`, che mostra l’intestazione del sit
 
 `/*` è ogni indirizzo che nessun’altra route riconosce: `_site._marketing.$.tsx` lancia `notFound()`, quindi il server risponde 404 con la pagina non trovata, renderizzata a ogni richiesta (vedi [Pagina non trovata](/docs/features/landing-page#not-found-page)).
 
-`/blog/rss.xml` non ha un file di route: `scripts/generate-seo-files.ts` scrive il feed di ogni lingua dopo la build (vedi [Feed RSS](/docs/features/blog#feed)).
+`/blog/rss.xml` non ha un file di route: `src/platform/build/generate-seo-files.ts` scrive il feed di ogni lingua dopo la build (vedi [Feed RSS](/docs/features/blog#feed)).
 
 Nemmeno `/.well-known/security.txt` ha un file di route: lo stesso script lo scrive a partire da `src/modules/_core/constants/security-txt.ts` (vedi [Politica di sicurezza](/docs/project/security-policy#report)).
 

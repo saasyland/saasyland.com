@@ -6,7 +6,7 @@ metaDescription: "Les fichiers que lisent Claude Code, Codex, Copilot et Cursor,
 excerpt: "Un fichier d’instructions est le seul texte que lit chaque session d’agent, sans exception. Ce guide commence par le fichier que lit chaque agent de codage, puis montre ce qu’il faut y mettre et ce qu’il faut confier à des vérifications, comment écrire des règles qu’un agent suit, la définition de « terminé », les chemins qui exigent une personne et comment garder le fichier court et exact, avec l’histoire de notre propre AGENTS.md et un modèle à copier."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-13
+updated: 2026-12-18
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinq rangées de carrés gris de longueurs inégales, comme les lignes d’un fichier court, franchissent une ligne cyan et deviennent chacune deux carrés blancs ; une rangée est barrée avant la ligne, et le dernier carré blanc est encadré de cyan."
 tags:
@@ -256,7 +256,7 @@ Bien écrire la liste demande quatre pratiques.
 
 **Ne la paraphrasez jamais.** Chez nous, un agent principal rédige un brief pour chaque exécutant, et les briefs résumaient autrefois la liste. L’un d’eux décrivait `src/integrations/polar/` comme le code Polar qui lit des secrets, un ensemble plus étroit que le dossier entier que nomme le fichier. L’exécutant a modifié de bonne foi un fichier de build de ce dossier (#378) et l’a signalé dans sa pull request ; ce fichier ne lit aucun secret, mais il sortait tout de même de ce que couvrait le feu vert donné pour cette tâche. Chaque brief colle désormais la section mot pour mot, avec les fichiers exacts qu’une tâche est autorisée à modifier, et le résumé d’une limite est traité comme une autre limite.
 
-**Incluez les vérifications elles-mêmes.** Un agent à qui l’on demande de faire passer une vérification qui échoue peut corriger le code ou affaiblir la vérification, et la seconde option est souvent la plus courte. Notre liste nomme `.github/workflows/`. Elle ne nomme toujours pas `vite.config.ts`, où se trouvent les règles de lint et les seuils de couverture, ni `scripts/`, où se trouvent les vérifications du contenu, alors que [le premier article](/blog/ai-coding-agent-guardrails) disait qu’ils devraient y figurer. C’est la prochaine lacune que nous comblerons.
+**Incluez les vérifications elles-mêmes.** Un agent à qui l’on demande de faire passer une vérification qui échoue peut corriger le code ou affaiblir la vérification, et la seconde option est souvent la plus courte. Notre liste nomme `.github/workflows/`. Elle ne nomme toujours pas `vite.config.ts`, où se trouvent les règles de lint et les seuils de couverture, ni `src/platform/checks/`, où se trouvent les vérifications du contenu, alors que [le premier article](/blog/ai-coding-agent-guardrails) disait qu’ils devraient y figurer. C’est la prochaine lacune que nous comblerons.
 
 ## Où va le code
 

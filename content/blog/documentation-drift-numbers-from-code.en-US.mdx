@@ -141,7 +141,7 @@ Two rules follow from the table. First, every kind except the last can be made t
 
 A count about your repository should be computed by the build that publishes the page, from the same files the count is about. Most bundlers have a place for this. Vite’s plugin API calls it a virtual module: "Virtual modules allow you to pass build time information to the source files using normal ESM import syntax." A plugin computes the values when the build starts, and any page imports them like a normal module.
 
-Ours does the same one step earlier: `scripts/generate-repository-facts.ts` runs before `bun run dev`, every build, the check and the tests, writes the facts to `.source/repository-facts/`, and pages import them like any other module. Its collectors in `src/platform/repository-facts-collector.ts` count test files, Playwright specs and UI components with globs, list the browser tests by asking Playwright, and read settings out of the tooling files themselves: the coverage threshold, the lint limits and the formatter widths from `vite.config.ts`, the Node version from `.nvmrc`, the Bun version from `package.json`, the number of CI shards from the workflow files. A few of their lines show how direct the measurements are:
+Ours does the same one step earlier: `src/platform/build/generate-repository-facts.ts` runs before `bun run dev`, every build, the check and the tests, writes the facts to `.source/repository-facts/`, and pages import them like any other module. Its collectors in `src/platform/repository-facts-collector.ts` count test files, Playwright specs and UI components with globs, list the browser tests by asking Playwright, and read settings out of the tooling files themselves: the coverage threshold, the lint limits and the formatter widths from `vite.config.ts`, the Node version from `.nvmrc`, the Bun version from `package.json`, the number of CI shards from the workflow files. A few of their lines show how direct the measurements are:
 
 ```ts title="src/platform/repository-facts-collector.ts"
     e2eShards: readShards(E2E_WORKFLOW),
@@ -152,7 +152,7 @@ Ours does the same one step earlier: `scripts/generate-repository-facts.ts` runs
 
 The generator itself is about sixty lines. It writes each group, the facts and the tables that only the docs print, as a module whose type is the exact value it holds, so a page that reads a fact the generator no longer writes fails the type check, and a missing module fails the build rather than printing a default:
 
-```ts title="scripts/generate-repository-facts.ts"
+```ts title="src/platform/build/generate-repository-facts.ts"
 export const literalType = (value: unknown): string => {
   if (Array.isArray(value)) {
     return `readonly [${value.map((item) => literalType(item)).join(", ")}]`
@@ -225,13 +225,12 @@ Some text has to contain the value itself: a code excerpt, a table of routes, a 
 
 **Run the examples, or compare them with the source.** Rust builds this into its documentation tool: "rustdoc supports executing your documentation examples as tests. This makes sure that examples within your documentation are up to date and working." For a TypeScript site, executing every snippet is harder, so we compare instead. A code block whose title is a repository path must be an exact excerpt of that file:
 
-```ts title="scripts/check-content.ts"
+```ts title="src/platform/checks/check-content.ts"
 const quotedSourceProblems = ({ label, target }: Translation): string[] =>
   [...target.matchAll(QUOTED_SOURCE_PATTERN)].flatMap(({ groups }) => {
-    const path = groups?.["path"] ?? ""
-    const file = join(REPOSITORY_DIR, path)
+    const { code, path } = quotedSourceGroupsSchema.parse(groups)
 
-    if (existsSync(file) && readFileSync(file, "utf8").includes(groups?.["code"] ?? "")) {
+    if (existsSync(path) && readFileSync(path, "utf8").includes(code)) {
       return []
     }
 

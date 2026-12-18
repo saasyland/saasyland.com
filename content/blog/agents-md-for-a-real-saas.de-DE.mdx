@@ -6,7 +6,7 @@ metaDescription: "Welche Dateien Claude Code, Codex, Copilot und Cursor lesen, w
 excerpt: "Eine Anweisungsdatei ist der eine Text, den jede Sitzung eines Agenten liest. Dieser Leitfaden beginnt damit, welche Datei jeder Coding-Agent liest, und zeigt dann, was hineingehört und was besser in Prüfungen wandert, wie du Regeln schreibst, denen ein Agent folgt, die Definition of Done, die Pfade, die eine Person brauchen, und wie die Datei kurz und wahr bleibt, mit der Geschichte unserer eigenen AGENTS.md und einer Vorlage zum Kopieren."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-13
+updated: 2026-12-18
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Fünf unterschiedlich lange Reihen grauer Quadrate, wie die Zeilen einer kurzen Datei, überqueren eine cyanfarbene Linie und werden dahinter zu je zwei weißen Quadraten; eine Reihe ist vor der Linie durchgestrichen, und das letzte weiße Quadrat ist cyanfarben umrahmt."
 tags:
@@ -255,7 +255,7 @@ Damit die Liste gut wird, braucht es vier Praktiken.
 
 **Paraphrasiere sie nie.** In unserem Setup schreibt ein leitender Agent für jeden ausführenden Agenten ein Briefing, und früher fassten Briefings die Liste zusammen. Ein Briefing beschrieb `src/integrations/polar/` als Polar-Code, der Secrets liest, und fasste den Pfad damit enger als die Datei, die den ganzen Ordner nennt. Der ausführende Agent änderte in gutem Glauben eine Build-Datei in diesem Ordner (#378) und schrieb das in seinen Pull-Request; sie liest kein Secret und lag trotzdem außerhalb dessen, was die Freigabe für diese Aufgabe abdeckte. Jedes Briefing fügt den Abschnitt jetzt Wort für Wort ein, mit genau den Dateien, die eine Aufgabe ändern darf, und die Zusammenfassung einer Grenze gilt als eine andere Grenze.
 
-**Nimm die Prüfungen selbst auf.** Ein Agent, der eine fehlschlagende Prüfung zum Bestehen bringen soll, kann den Code korrigieren oder die Prüfung abschwächen, und das Zweite ist oft kürzer. Unsere Liste nennt `.github/workflows/`. Sie nennt noch immer nicht `vite.config.ts`, wo die Lint-Regeln und die Coverage-Schwellen liegen, und nicht `scripts/`, wo die Inhaltsprüfungen liegen, obwohl [der erste Beitrag](/blog/ai-coding-agent-guardrails) gesagt hat, dass sie darauf gehören. Diese Lücke schließen wir als Nächstes.
+**Nimm die Prüfungen selbst auf.** Ein Agent, der eine fehlschlagende Prüfung zum Bestehen bringen soll, kann den Code korrigieren oder die Prüfung abschwächen, und das Zweite ist oft kürzer. Unsere Liste nennt `.github/workflows/`. Sie nennt noch immer nicht `vite.config.ts`, wo die Lint-Regeln und die Coverage-Schwellen liegen, und nicht `src/platform/checks/`, wo die Inhaltsprüfungen liegen, obwohl [der erste Beitrag](/blog/ai-coding-agent-guardrails) gesagt hat, dass sie darauf gehören. Diese Lücke schließen wir als Nächstes.
 
 ## Wohin Code gehört
 

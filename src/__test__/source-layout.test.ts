@@ -4,6 +4,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { BINDING_KIND, type ModuleBinding, analyzeModule } from "~/src/platform/features/module-bindings"
+import { PROGRAM_FOLDERS } from "~/src/platform/programs"
 import { importClosure, importSpecifiers, resolveImport } from "~/src/platform/testing/lib/import-closure"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
@@ -52,7 +53,7 @@ const PRESENTATION_FOLDER = "src/presentation/"
 
 const PRESENTATION_IMPORT = /^(?:~\/|(?:\.\.\/)+)src\/presentation\/|^lucide-react$/u
 
-const TOOLING_FOLDERS = ["e2e/", "scripts/"] as const
+const TOOLING_FOLDERS = ["e2e/", ...PROGRAM_FOLDERS.map((folder) => `${folder}/`)]
 
 const UNIT_TEST_FOLDER = "/__test__/"
 

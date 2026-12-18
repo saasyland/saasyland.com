@@ -6,7 +6,7 @@ metaDescription: "Barreras para agentes de IA: qué reglas van en la CI y cuále
 excerpt: "Una regla que un agente no puede incumplir vale más que una que solo se le pide. Esta guía muestra qué reglas van en comprobaciones y cuáles en instrucciones, cómo convertir una regla de estilo en una comprobación, qué rutas necesitan la segunda llave de una persona, cómo definir terminado como códigos de salida, lo que cuesta y lo que todavía se le escapa, con las comprobaciones, los incidentes y las cifras de CI que hay detrás de saasyland.com."
 author: piotr-borowiecki
 date: 2026-11-20
-updated: 2026-12-15
+updated: 2026-12-18
 image: /images/blog/ai-coding-agent-guardrails.webp
 imageAlt: "Cuadrados grises atraviesan una barrera cian entre dos raíles y salen blancos, mientras un cuadrado tachado se queda detenido antes de la barrera."
 tags:
@@ -247,11 +247,11 @@ Cerramos todos los huecos de la tabla al día siguiente, en la #274. `code-style
 
 Nuestra comprobación del registro de cambios muestra el paso 4. La ejecución de CI de una pull request falla hasta que existe la entrada con su nombre, y el mensaje es la solución:
 
-```ts title="scripts/check-content.ts"
-export const pullRequestEntryProblems = (ref: string): string[] => {
+```ts title="src/platform/checks/check-content.ts"
+export const pullRequestEntryProblems = ({ ref, root = process.cwd() }: { ref: string; root?: string }): string[] => {
   const pullRequest = pullRequestOf(ref)
 
-  if (pullRequest === undefined || existsSync(join(REPOSITORY_DIR, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
+  if (pullRequest === undefined || existsSync(join(root, CHANGELOG_DIRECTORY, `${pullRequest}${SOURCE_MDX_SUFFIX}`))) {
     return []
   }
 
@@ -356,7 +356,7 @@ Nuestro `AGENTS.md` enuncia la lista y da a cada entrada su motivo, lo que ayuda
 
 ### Las comprobaciones también son una ruta de revisión humana
 
-El hallazgo de METR sobre agentes que editan las pruebas y el código de puntuación es el motivo de que exista la última fila. Un agente al que se le pide que haga pasar una comprobación que falla tiene dos opciones: corregir el código o debilitar la comprobación. La segunda suele ser más corta. Por eso, los archivos que definen tus controles, los flujos de trabajo de CI, la configuración del lint y de los tipos, los umbrales de cobertura y los scripts de comprobación, necesitan la misma segunda llave que tu código de pagos. Nuestra lista nombra `.github/workflows/`; todavía no nombra `vite.config.ts`, donde viven las reglas de lint y los umbrales de cobertura, ni `scripts/`, donde viven las comprobaciones de contenido. Deberían estar en ella.
+El hallazgo de METR sobre agentes que editan las pruebas y el código de puntuación es el motivo de que exista la última fila. Un agente al que se le pide que haga pasar una comprobación que falla tiene dos opciones: corregir el código o debilitar la comprobación. La segunda suele ser más corta. Por eso, los archivos que definen tus controles, los flujos de trabajo de CI, la configuración del lint y de los tipos, los umbrales de cobertura y los scripts de comprobación, necesitan la misma segunda llave que tu código de pagos. Nuestra lista nombra `.github/workflows/`; todavía no nombra `vite.config.ts`, donde viven las reglas de lint y los umbrales de cobertura, ni `src/platform/checks/`, donde viven las comprobaciones de contenido. Deberían estar en ella.
 
 ### Una aprobación pertenece a un diff, no a la prosa
 
@@ -421,12 +421,11 @@ La misma suite ejecuta análisis de accesibilidad con axe en los dos temas de co
 
 ### Controles en el build y en el despliegue
 
-`scripts/verify-build.ts` comprueba propiedades de la salida del build que ninguna prueba unitaria puede ver: que cada página de la documentación y cada artículo publicados se prerenderizaron, que ningún módulo exclusivo del servidor llegó a un script del navegador, que cada idioma tiene su índice de búsqueda, y que el código que carga el Worker en un arranque en frío se mantiene por debajo de un presupuesto de bytes, sin paquetes que pertenezcan a peticiones concretas:
+`src/platform/build/verify-build.ts` comprueba propiedades de la salida del build que ninguna prueba unitaria puede ver: que cada página de la documentación y cada artículo publicados se prerenderizaron, que ningún módulo exclusivo del servidor llegó a un script del navegador, que cada idioma tiene su índice de búsqueda, y que el código que carga el Worker en un arranque en frío se mantiene por debajo de un presupuesto de bytes, sin paquetes que pertenezcan a peticiones concretas:
 
-```ts title="scripts/verify-build.ts"
-if (bootPackages.size > 0) {
-  throw new Error(`The Worker loads ${[...bootPackages].join(", ")} on every cold start; import it where a request needs it`)
-}
+```ts title="src/platform/build/verify-build.ts"
+const BOOT_CLOSURE_MAX_BYTES = 51_200
+const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 El despliegue tiene sus propios controles. En noviembre, un archivo de entorno de producción todavía contenía `AUTH_GOOGLE_CLIENT_ID="[UPDATE]"`, el despliegue lo subió porque solo rechazaba los valores vacíos, y el inicio de sesión con Google falló con `invalid_client`. La pull request #223 hizo que el despliegue rechazara los marcadores de posición antes de compilar: un valor entre corchetes, o una palabra de una lista corta, en mayúsculas o en minúsculas.

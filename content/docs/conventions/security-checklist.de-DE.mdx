@@ -36,7 +36,7 @@ Die Liste bei jeder Änderung durchgehen, die eine Seite, eine Operation, einen 
 
 ## Secrets und reiner Servercode
 
-- [ ] Secrets werden aus `env` in `cloudflare:workers` nur von Servercode gelesen: von Server-only-Modulen, Handlern von Server-Funktionen und Hilfsfunktionen, die nur diese importieren. `scripts/verify-build.ts` lässt den Build fehlschlagen, wenn ein Client-Asset `cloudflare:workers` importiert.
+- [ ] Secrets werden aus `env` in `cloudflare:workers` nur von Servercode gelesen: von Server-only-Modulen, Handlern von Server-Funktionen und Hilfsfunktionen, die nur diese importieren. `src/platform/build/verify-build.ts` lässt den Build fehlschlagen, wenn ein Client-Asset `cloudflare:workers` importiert.
 - [ ] Kein privater Wert hat ein `VITE_`-Präfix, das ihn dem Browser preisgeben würde.
 - [ ] Session-Daten, die an den Client gehen, stammen aus `getCurrentSession`, das das Session-Token entfernt.
 

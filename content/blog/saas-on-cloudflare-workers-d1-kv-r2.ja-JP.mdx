@@ -178,7 +178,7 @@ saasyland.com では、アセットストアにあるファイルにはすべて
 6. リクエストにセッション Cookie がある場合、認証機能のドキュメントハンドラー `markSession` がページに `data-session` を付けるので、ヘッダーは最初の描画からアカウントへのリンクを表示します。
 7. 最後のドキュメント処理のステップが `waitUntil` を通じて Analytics Engine でページビューを数えるので、レスポンスはそれを待ちません。
 
-理由は手順 4 から 7 です。静的なページは新しい nonce を持てず、今日の価格も訪問者の国も、訪問者がログインしているかどうかも知ることができず、ブラウザーでスクリプトを動かさずに訪問を数えることもできません。nonce の部分については [Cloudflare Workers での nonce を使った Content Security Policy](/blog/content-security-policy-nonces-cloudflare-workers) で詳しく説明しています。Worker を経由しないファイルには `_headers` から同じセキュリティヘッダーが付きます。このファイルは、Worker が読む定数から `scripts/generate-seo-files.ts` がビルド時に書き出します。その代償は、ページビューごと、そして動画、ダウンロード、コースのカバー画像のように Worker が自ら配信するファイルごとに課金されるリクエストで、コストのセクションで具体的な金額を示します。
+理由は手順 4 から 7 です。静的なページは新しい nonce を持てず、今日の価格も訪問者の国も、訪問者がログインしているかどうかも知ることができず、ブラウザーでスクリプトを動かさずに訪問を数えることもできません。nonce の部分については [Cloudflare Workers での nonce を使った Content Security Policy](/blog/content-security-policy-nonces-cloudflare-workers) で詳しく説明しています。Worker を経由しないファイルには `_headers` から同じセキュリティヘッダーが付きます。このファイルは、Worker が読む定数から `src/platform/build/generate-seo-files.ts` がビルド時に書き出します。その代償は、ページビューごと、そして動画、ダウンロード、コースのカバー画像のように Worker が自ら配信するファイルごとに課金されるリクエストで、コストのセクションで具体的な金額を示します。
 
 ## コールドパスを短く保つ
 
@@ -234,16 +234,16 @@ export const REQUEST_HANDLERS: readonly RequestHandler[] = [
 ]
 ```
 
-TanStack Start 自身のハンドラーも同じ方法でインポートするので、プリレンダリング済みのページがサーバーレンダラーを読み込むことはありません。この予算はビルドで強制しています。`scripts/verify-build.ts` は、デプロイされる Worker のエントリーの静的インポートをたどり、それらが Polar SDK、Drizzle、Resend に到達した場合や、合計が上限を超えた場合に失敗します。
+TanStack Start 自身のハンドラーも同じ方法でインポートするので、プリレンダリング済みのページがサーバーレンダラーを読み込むことはありません。この予算はビルドで強制しています。`src/platform/build/verify-build.ts` は、デプロイされる Worker のエントリーの静的インポートをたどり、それらが Polar SDK、Drizzle、Resend に到達した場合や、合計が上限を超えた場合に失敗します。
 
-```ts title="scripts/verify-build.ts"
+```ts title="src/platform/build/verify-build.ts"
 const BOOT_CLOSURE_MAX_BYTES = 51_200
 const BOOT_CLOSURE_FORBIDDEN_MODULE = /^\/\/ node_modules\/(?<name>@polar-sh\/[^/\n]+|drizzle-orm|resend)\//gmu
 ```
 
 このチェックは、あるミスがきっかけで生まれました。2026年11月13日にマージされた [#122](https://github.com/saasyland/saasyland.com/pull/122) 以来、[パフォーマンスの規約](/docs/conventions/performance)に記録しているとおり、Polar のクライアントもインポートしていたモジュールからヘッダー名を 1 つ静的にインポートしただけで、約 1.4 MB の SDK がすべてのコールドスタートに読み込まれ、ランディングページの最初の 1 バイトが届くまでに最大 1.4 秒かかったことがあります。現在、ヘッダー名は重いものを何もインポートしないファイルに置かれています。
 
-2026年12月10日にマージされた [#600](https://github.com/saasyland/saasyland.com/pull/600) 以降、`scripts/verify-build.ts` は、デプロイする Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超える場合にもビルドを失敗させます。この上限が守るのは起動時間ではなくメモリです。新しいアイソレートは、実行するかどうかにかかわらず Worker のすべてのモジュールのソースを読み込みます。
+2026年12月10日にマージされた [#600](https://github.com/saasyland/saasyland.com/pull/600) 以降、`src/platform/build/verify-build.ts` は、デプロイする Worker のファイルが <RepositoryFact name="workerMaxFiles" /> 個を超えるか、コードが <RepositoryFact name="workerMaxMebibytes" /> MiB を超える場合にもビルドを失敗させます。この上限が守るのは起動時間ではなくメモリです。新しいアイソレートは、実行するかどうかにかかわらず Worker のすべてのモジュールのソースを読み込みます。
 
 ### 実例：コールドパスを半分にした 2 つのプルリクエスト
 

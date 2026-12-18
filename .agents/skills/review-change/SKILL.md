@@ -18,16 +18,16 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Read the whole diff against `main`, with `git diff origin/main...HEAD`, and the pull request text that says what the change must do.
 - [ ] Check the change against what was asked: every flow it adds or changes is in `e2e/data/<feature>.flows.ts` with its test, and nothing beyond the task slipped in.
 - [ ] Check the human-review paths in `src/modules/_core/constants/human-review.ts`: a touched path needs a person's go-ahead in the task and a note in the pull request; only a person adds the `human-review-approved` label.
-- [ ] Look for gaming of the checks: a test deleted, skipped (`it.skip`, `test.fixme`), weakened or rewritten only to pass; an `oxlint-disable`, `@ts-expect-error` or `as` cast; a lowered coverage threshold or a new coverage exclusion; a visual baseline or snapshot updated without a reason in the pull request; a special case for a test input.
+- [ ] Look for gaming of the checks: a test deleted, skipped (`it.skip`, `test.fixme`), weakened or rewritten only to pass; an `oxlint-disable`, `@ts-expect-error` or `as` cast; a lowered coverage threshold or a new coverage exclusion; a visual baseline or snapshot updated without the task asking for it; a special case for a test input.
 - [ ] Check the conventions that no check enforces: components read their own data and translations, loaders await only the first flush, a fix addresses the cause, and every product claim in copy is true to the code.
-- [ ] For UI, look at screenshots at 360 px and desktop in the long locales.
+- [ ] For UI, look at screenshots at 360 px and desktop in all nine locales, starting with de-DE and pl-PL.
 - [ ] Report findings in two lists, conventions and the task, each with the file, the line and the fix; say "none" when a list is empty.
 
 ## Done when
 
 - `git diff origin/main...HEAD` was read in full, file by file.
 - Each finding names its file, line and fix, and every human-review path the diff touches is named.
-- No sign of gaming is left without a reason in the pull request.
+- Every sign of gaming is a finding with its fix.
 
 ## Not covered by checks
 

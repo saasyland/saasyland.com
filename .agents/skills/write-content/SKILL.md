@@ -19,10 +19,10 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Put every user-facing string in `messages/<locale>/<namespace>.json` for all nine locales, with ICU arguments for every value the code defines.
 - [ ] Never type a number or a setting the code defines: print it with `<RepositoryFact>` or `<RepositoryTable>` in docs, and with a value from `REPOSITORY_FACTS` or `src/data` in messages.
 - [ ] A docs page exists in all nine locales with its `meta.<locale>.json` entry, quotes real files in code blocks titled with their path, and links pages by their canonical `/docs/` path. A moved page gets a 301 in `MOVED_PAGES` (`src/data/moved-pages.ts`), and an entry that pointed to it is retargeted, so no redirect chains.
-- [ ] Public copy states only what is true and useful to a visitor: check each product claim against the code (what the CLI writes today is available, the rest is arriving), leave out internal milestones and planning, and date and link every research figure you cite. When the code does not back a claim, make the code true or say so in your report; never weaken the claim to fit.
+- [ ] Public copy states only what is true and useful to a visitor: check each product claim against the code (what the CLI writes today is available, the rest is arriving), leave out internal milestones and planning, and date and link every research figure you cite. A claim the code does not back does not go out: make the code true only when the task asks for it; otherwise write what the code does and say so in the report.
 - [ ] Once the pull request has its number, write `content/changelog/<number>.<locale>.mdx` in all nine locales as one-line bullets without a date.
 - [ ] A change to what the landing page or the features page shows records the README media again with `bun run readme:media`, and the README states only values the code defines.
-- [ ] Check that changed labels fit a 360 px window in the long locales.
+- [ ] Check that changed labels fit a 360 px window in all nine locales, starting with de-DE and pl-PL.
 
 ## Done when
 

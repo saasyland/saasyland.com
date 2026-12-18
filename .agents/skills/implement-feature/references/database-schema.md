@@ -10,7 +10,7 @@ Change a Drizzle table and prepare its generated D1 migration for a person to ap
 
 ## Steps
 
-- Check that the task gives a person's go-ahead for a migration. `src/integrations/drizzle-orm/migrations/` is applied to production databases and cannot be undone, so it is under human review; without the go-ahead, prepare the schema change and ask before you generate anything.
+- Check that the task gives a person's go-ahead for a migration. `src/integrations/drizzle-orm/migrations/` is applied to production databases and cannot be undone, so it is under human review; without the go-ahead, change only `<table>.schema.ts`, generate nothing, and say in the report that the change needs a migration.
 - Change only `<table>.schema.ts`; for a new table, export it from `src/integrations/drizzle-orm/drizzle.schemas.ts` as well.
 - Add a column to an existing table as nullable or with a default, so the rows already in preview and production stay valid.
 - Keep a column's declared length when a limit changes, and raise the limit in the module's constants and Zod schema instead.
@@ -18,7 +18,7 @@ Change a Drizzle table and prepare its generated D1 migration for a person to ap
 - Run `bun run db:generate` and read the SQL it writes. Keep the file as drizzle-kit wrote it, and change a migration that is already on `main` only by generating a new one.
 - Apply it with `bun run db:migrate:local`, then recreate the browser suite's database with `bun run db:reset:test`.
 - When the migration changes an existing table, add a `describe` block to `src/integrations/drizzle-orm/__test__/migrations.test.ts` that checks what it adds and that every earlier table, index and row stays as it was.
-- Copy data that older rows need from a provider with a script that runs once per environment, as `scripts/backfill-order-terms.ts` does behind `bun run orders:backfill:<environment>`, not inside the migration.
+- Copy data that older rows need from a provider with a script that runs once per environment, as `scripts/backfill-order-terms.ts` does behind `bun run orders:backfill:<environment>`, which a person runs; agents never run a backfill against preview or production. Keep the copy out of the migration.
 - Give the seed scripts (`scripts/seed-local.ts`, `scripts/seed-test.ts`) and `e2e/data/` a value for every new required column, written with the module's named constants.
 - Never apply a migration to preview or production yourself: run no `db:migrate:preview`, `db:migrate:production`, or `cf d1 migrations apply` without `--local`. CI applies the migrations of every commit merged to `main` to preview and production before their Workers deploy, so the go-ahead comes before you generate the migration, not before it ships.
 - Say in the commit message and the pull request that the change touches a path under human review.

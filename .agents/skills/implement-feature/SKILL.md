@@ -1,6 +1,6 @@
 ---
 name: implement-feature
-description: Implements a SaaSy Land feature end to end, from the plan and where the code goes to tests, the flow entry, docs in nine locales and the done checks. Use when asked to build, add, implement or change a feature, page, table or form.
+description: Implements a SaaSy Land feature end to end, from the plan and where the code goes to tests, the flow entry, docs in nine locales and the done checks. Use when asked to build or change a feature, page, server function, API route, table, form or email.
 ---
 
 The task's explicit instructions take precedence over this skill; it is a checklist, not a script.
@@ -14,7 +14,7 @@ The task's explicit instructions take precedence over this skill; it is a checkl
 Copy this list into your reply and tick each item as it passes.
 
 - [ ] Read the conventions page for each kind of code the feature needs, listed in `content/docs/conventions/index.en-US.mdx`.
-- [ ] Write a short plan in your reply: what the feature must do, the user or admin flows it adds or changes, the files it touches, and any path under human review it needs. A human-review path needs a person's go-ahead in the task; without one, prepare the change and ask.
+- [ ] Write a short plan in your reply: what the feature must do, the user or admin flows it adds or changes, the files it touches, and any path under human review it needs. A human-review path needs a person's go-ahead in the task; without one, leave those paths unchanged, finish the rest, and say in the report what each path needs and why.
 - [ ] Put each part where `AGENTS.md` says, and open the reference for every kind of code you write:
   - a new table: `references/table-module.md`;
   - a schema change or migration: `references/database-schema.md`;
@@ -30,7 +30,7 @@ Copy this list into your reply and tick each item as it passes.
 - [ ] Write the tests with the code: unit and component tests that assert behaviour with `toStrictEqual` and the code's own constants, keeping coverage at 100% by deleting unreachable branches rather than reaching them with stubs.
 - [ ] Register every flow the feature adds or changes in `e2e/data/<feature>.flows.ts` with the Playwright test that performs it, or the reason it has none yet; write the test with the `test-flow` skill.
 - [ ] Put every string in all nine locales, and update the README, the docs pages in every locale and the site copy the feature changes, with the `write-content` skill. A change to what the landing page or the features page shows records the README media again with `bun run readme:media`.
-- [ ] For UI, build from the shadcn and React Aria controls of `content/docs/conventions/components.en-US.mdx`, check a 360 px window in the long locales (de-DE, pl-PL) and the desktop width, add a new public template to `e2e/specs/small-phone.spec.ts`, and keep controls working before JavaScript loads (`content/docs/conventions/performance/index.en-US.mdx`).
+- [ ] For UI, build from the shadcn and React Aria controls of `content/docs/conventions/components.en-US.mdx`, check a 360 px window in all nine locales, starting with de-DE and pl-PL, and the desktop width, add a new public template to `e2e/specs/small-phone.spec.ts`, and keep controls working before JavaScript loads (`content/docs/conventions/performance/index.en-US.mdx`).
 - [ ] Run the done checks below, then ship with the `ship-change` skill.
 
 ## Done when

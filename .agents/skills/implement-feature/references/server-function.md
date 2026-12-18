@@ -21,7 +21,7 @@ Write a use case, a server function validated through the module interface and a
 - Signal a missing row or a refusal with `AppError` and a code from `ERROR_CODES`, and let the loader that awaits it decide what the page does; `redirect()` and `notFound()` stay out of server functions. Detect a missing row from `.returning(...)`, and turn a unique violation into `CONFLICT` with `.catch(rethrowAsConflict)`.
 - Return what the caller uses: the ID a mutation touched, `{ rows, total }` for a page, and an object around an optional record. Send several statements as one `db.batch([...])`.
 - Export `<name>Mutation` built with `mutationOptions`, or a query built with `queryOptions` whose key starts with the module's key and holds the parsed input. Components, loaders and tests import these options instead of the bare server function.
-- Add a new statement to `APP_STATEMENTS` only with a person's go-ahead: `src/integrations/better-auth/` is under human review, so prepare the change and ask.
+- Add a new statement to `APP_STATEMENTS` only with a person's go-ahead in the task, because `src/integrations/better-auth/` is under human review. Without it, write nothing there and list in the report the lines the statement and its grants need.
 - For an API route, add the handler under `src/routes/api/`; the CLI licence API (`src/routes/api/cli.v1.*`) is under human review as well.
 - Test it in `use-cases/__test__/<verb>-<noun>.test.ts` with `executeMutation` or `executeQuery` from `src/platform/testing/lib/query.ts`: success, each error code and a caller without the permission.
 

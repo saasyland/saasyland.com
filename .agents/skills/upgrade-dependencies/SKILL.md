@@ -14,11 +14,11 @@ The task's explicit instructions take precedence over this skill; it is a checkl
 
 Copy this list into your reply and tick each item as it passes.
 
-- [ ] Work on a branch of its own and run `bun run deps:update`, which moves Vite+ through `vp migrate`, every dependency with a range to its latest release that is at least `minimumReleaseAge` old (in `bunfig.toml`), the agent skills through `bun run skills:update`, and each GitHub Action to the commit of its latest release.
+- [ ] Check that the task gives a person's go-ahead for the Action pins: `bun run deps:update` rewrites them in `.github/workflows/`, which is under human review.
+- [ ] Work on a branch of its own and run `bun run deps:update`, which moves Vite+ through `vp migrate`, every dependency with a range to its latest release that is at least `minimumReleaseAge` old (in `bunfig.toml`), the agent skills through `bun run skills:update`, and each GitHub Action to the commit of its latest release. Without the go-ahead, run `git checkout -- .github/workflows` after it and list in the report the Actions that moved.
 - [ ] Read the changelog and migration guide of every package that moved, preferably the copy in `node_modules/<package>`, and adapt the code to the documented usage.
 - [ ] When the code already follows the documented usage and the new version is wrong, keep the new version: prove the bug outside the repository, carry the fix with `bun patch`, report it upstream with a pull request, and never pin the package back.
 - [ ] Delete every patch whose fix a new release contains; check with `npm view <package> version`.
-- [ ] Workflows under `.github/workflows/` are under human review: an Action pin change needs a person's go-ahead in the task and the `human-review-approved` label, which only a person adds.
 - [ ] Run the done checks below, including the build and the browser suite: the checks and the unit tests can pass while the build is broken.
 - [ ] Ship with the `ship-change` skill, listing every package that moved a major version.
 

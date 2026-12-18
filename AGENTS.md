@@ -28,7 +28,7 @@ Never special-case a test, weaken an assertion, skip a check or edit a test only
 
 Skills are in `.claude/skills/`, the vendors' after `bun run skills:sync`; read `node_modules/vite-plus/docs` before changing the toolchain.
 
-- Feature, page, table, form or email: skill `implement-feature`, whose references name the docs page and the vendor skill for each part.
+- Feature, page, server function, API route, table, form or email: skill `implement-feature`, whose references name the docs page for each part.
 - Sign-in, sessions or permissions: skill `better-auth-best-practices`; [roles and permissions](content/docs/guides/roles-and-permissions.en-US.mdx).
 - Payments or licences: skill `polar-integration`.
 - Worker, bindings or speed: skills `workers-best-practices` and `cf-cli`; [performance](content/docs/conventions/performance/index.en-US.mdx).

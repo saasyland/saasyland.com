@@ -13,7 +13,7 @@ metaDescription: "Give your copy its own name, domains, logo and profiles, and s
 
 ## The domains
 
-`APP_DOMAIN` is the production host. `APP_URL`, the canonical address of every page, is built from it, `CONTACT_EMAIL` and `NOTIFICATIONS_EMAIL` are addresses on it, and the theme and locale cookies are named after it. `APP_PREVIEW_DOMAIN` is the preview host, `preview.<APP_DOMAIN>`; change it only if your preview host has another name.
+`APP_DOMAIN` is the production host. `APP_URL`, the canonical address of every page, is built from it, `CONTACT_EMAIL` and `NOTIFICATIONS_EMAIL` are addresses on it, and the theme and locale cookies are named after it. `cloudflare.config.ts` names each mode's D1 database after it, with underscores for its dots and the mode at the end. `APP_PREVIEW_DOMAIN` is the preview host, `preview.<APP_DOMAIN>`; change it only if your preview host has another name.
 
 `DEPLOYED_HOSTS` in `src/modules/_core/constants/api.ts` takes both domains and is the one place the code names the deployed hosts: `cloudflare.config.ts` gives them to the preview and production Workers as custom domains, `appHostsForMode` reads it for the hosts Better Auth and the site's forms accept, and `scripts/verify-deployment.ts` requests it after a deploy. Locally `appHostsForMode` accepts <RepositoryFact name="localHosts" /> in development, and in test those plus `localhost` and `127.0.0.1` on ports <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />. The environment URLs in `.github/workflows/deploy-reusable.yml` name the same hosts, so keep them in step.
 
@@ -26,7 +26,7 @@ The label of the consent checkbox, `WITHDRAWAL_CONSENT_FIELD.label`, names `APP_
 `APP_SLUG` is the short name of your copy:
 
 - It prefixes the auth cookies, the session cookie among them, so changing it on a live site signs everyone out.
-- It names the Worker and the R2 buckets of each mode in `cloudflare.config.ts`, among them the production Worker and `PREVIEW_WORKER`, and the local D1 databases.
+- It names the Worker and the R2 buckets of each mode in `cloudflare.config.ts`, among them the production Worker and `PREVIEW_WORKER`.
 - It names the file of backup codes that an account downloads.
 - It names the domain of the local admin's address, <RepositoryFact name="localAdminEmail" />, whose account `bun run db:seed:local` creates.
 

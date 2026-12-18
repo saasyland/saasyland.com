@@ -10,12 +10,12 @@ Schematy leżą w modułach tabel, a zbiera je `src/integrations/drizzle-orm/dri
 
 Każdy tryb ma własną bazę D1, a żaden skrypt ani serwer nie sięga do danych innego środowiska:
 
-| Tryb          | Baza danych                                         | Używana przez                                     | Jej dane                           |
-| ------------- | --------------------------------------------------- | ------------------------------------------------- | ---------------------------------- |
-| `development` | Lokalna `saasyland_local` w `.cloudflare/state`     | `bun run dev` i skrypty `:local`                  | Twoje; wypełnia ją `db:seed:local` |
-| `preview`     | Zdalna `saasyland_com_preview`                      | `preview.saasyland.com` i skrypty `:preview`      | Testowe zakupy w sandboksie Polara |
-| `production`  | Zdalna `saasyland_com_production`                   | `saasyland.com` i skrypty `:production`           | Klienci                            |
-| `test`        | Lokalna `saasyland_test` w `.cloudflare/test-state` | Playwright, odizolowany podgląd i `db:reset:test` | Wypełnia ją `db:seed:test`         |
+| Tryb          | Baza danych                                               | Używana przez                                     | Jej dane                           |
+| ------------- | --------------------------------------------------------- | ------------------------------------------------- | ---------------------------------- |
+| `development` | Lokalna `saasyland_com_development` w `.cloudflare/state` | `bun run dev` i skrypty `:local`                  | Twoje; wypełnia ją `db:seed:local` |
+| `preview`     | Zdalna `saasyland_com_preview`                            | `preview.saasyland.com` i skrypty `:preview`      | Testowe zakupy w sandboksie Polara |
+| `production`  | Zdalna `saasyland_com_production`                         | `saasyland.com` i skrypty `:production`           | Klienci                            |
+| `test`        | Lokalna `saasyland_com_test` w `.cloudflare/test-state`   | Playwright, odizolowany podgląd i `db:reset:test` | Wypełnia ją `db:seed:test`         |
 
 `bun run dev` nigdy nie odczytuje ani nie zapisuje zdalnej bazy danych. Żaden binding trybu `development` w `cloudflare.config.ts` nie ma opcji `dev`, przez którą mógłby sięgnąć do zdalnego zasobu, wtyczka Cloudflare dla Vite działa z `remoteBindings: false` (`vite.config.ts`), a `src/platform/__test__/cloudflare-config.test.ts` nie przechodzi, gdy binding trybu `development` albo `test` dostaje taką opcję albo dzieli bazę danych, przestrzeń nazw lub bucket z `preview` albo `production`. Pozostałe bindingi są lokalne z tego samego powodu:
 

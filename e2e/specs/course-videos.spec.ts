@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-import { VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
+import { VIDEO_UPLOAD_PART_ATTEMPTS, VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
 import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
 import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { TEST_VIDEO } from "~/e2e/data/videos"
@@ -24,6 +24,9 @@ const ENCODER_WAIT_MS = 30_000
 const RECORDING = { name: "first-look.mp4", text: "a small recording for the encoder double" } as const
 const PARTS_IN_RECORDING = 3
 const FIRST_PART = 1
+const LAST_PART = PARTS_IN_RECORDING
+const LAST_PART_BYTES = 1
+const STORED_PARTS = Array.from({ length: LAST_PART - FIRST_PART }, (_, index) => index + FIRST_PART)
 const SERVER_FUNCTION_PATH = "/_serverFn/"
 const PART_NUMBER_FIELD = new RegExp(`name="${PART_FIELDS.PART_NUMBER}"\\r\\n\\r\\n(?<part>\\d+)\\r\\n`, "u")
 const MULTIPART_HEAD_BYTES = 1024
@@ -225,7 +228,7 @@ test.describe("lesson videos", () => {
   }) => {
     const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
     const recording = test.info().outputPath("long-take.mp4")
-    await writeFile(recording, Buffer.alloc(VIDEO_UPLOAD_PART_BYTES * PARTS_IN_RECORDING - 1))
+    await writeFile(recording, Buffer.alloc(VIDEO_UPLOAD_PART_BYTES * STORED_PARTS.length + LAST_PART_BYTES))
     await signIn({ page, authPage, account: admin })
     try {
       await createCourse({ appPage, lessonType: "Video lesson", page, slug })
@@ -239,7 +242,7 @@ test.describe("lesson videos", () => {
         if (part > 0) {
           sent.push(part)
         }
-        if (cutOff && part > FIRST_PART) {
+        if (cutOff && part === LAST_PART) {
           await route.abort("connectionreset")
           return
         }
@@ -248,7 +251,10 @@ test.describe("lesson videos", () => {
       const card = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { level: 2, name: "Video" }) })
       await card.locator("[data-slot=video-drop-zone] input[type=file]").setInputFiles(recording)
       await expect(card.getByRole("alert")).toContainText("The upload stopped")
-      expect(sent).toContain(FIRST_PART)
+      expect(sent.toSorted((left, right) => left - right)).toStrictEqual([
+        ...STORED_PARTS,
+        ...Array.from({ length: VIDEO_UPLOAD_PART_ATTEMPTS }, () => LAST_PART),
+      ])
 
       await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       cutOff = false
@@ -260,7 +266,7 @@ test.describe("lesson videos", () => {
       await (await chooser).setFiles(recording)
 
       await expect(card.getByText("Waiting for the encoder")).toBeVisible({ timeout: ENCODER_WAIT_MS })
-      expect(sent.toSorted()).toStrictEqual(Array.from({ length: PARTS_IN_RECORDING - FIRST_PART }, (_, index) => index + FIRST_PART + 1))
+      expect(sent).toStrictEqual([LAST_PART])
     } finally {
       await deleteLeftoverCourse({ page, appPage, pick: { slug } })
     }

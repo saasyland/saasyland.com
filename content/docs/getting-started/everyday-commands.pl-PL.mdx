@@ -80,15 +80,7 @@ bun run deploy:preview
 
 ## Typowe problemy [#common-problems]
 
-**Serwer deweloperski zatrzymuje się zaraz po starcie.** Nasłuchuje tylko na porcie z <RepositoryFact name="localServerOrigin" /> i zatrzymuje się, gdy ten port zajmuje inny proces. Zatrzymaj ten proces; `lsof -nP -iTCP -sTCP:LISTEN` wymienia procesy, które nasłuchują.
-
-**`no such table` w `bun run dev`.** Migracja pojawiła się, gdy serwer deweloperski działał. Uruchom go ponownie albo wywołaj `bun run db:migrate:local`.
-
-**Playwright zatrzymuje się przed pierwszym testem, bo port obsługuje inny worktree.** Zostaw ten serwer w spokoju i uruchom zestaw testów na wolnym porcie od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />, jak pokazuje strona [Testy w przeglądarce](/docs/testing/browser-tests#running-beside-other-worktrees).
-
-**`test:coverage` nie osiąga progu.** Raport w `coverage/` wymienia linie i gałęzie kodu, do których nie dociera żaden test. Dodaj test albo usuń gałąź, która nie może się wykonać ([Testy](/docs/conventions/testing)).
-
-**`check` kończy się błędem w `check:content` albo `check:i18n`.** Tłumaczenie różni się od angielskiej strony lub komunikatu. [Rozwiązywanie problemów](/docs/reference/troubleshooting) wyjaśnia każdy komunikat.
+Strona [Rozwiązywanie problemów](/docs/reference/troubleshooting) objaśnia błędy tych poleceń według tematu: [Serwer deweloperski](/docs/reference/troubleshooting#development-server), [Baza danych](/docs/reference/troubleshooting#database), [Tłumaczenia](/docs/reference/troubleshooting#translations), [Dokumentacja](/docs/reference/troubleshooting#documentation), [Kontrole i CI](/docs/reference/troubleshooting#checks-and-ci) oraz [Testy i wdrożenie](/docs/reference/troubleshooting#tests-and-deployment).
 
 ## Powiązane strony
 

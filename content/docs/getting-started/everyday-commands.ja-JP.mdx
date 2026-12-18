@@ -80,15 +80,7 @@ bun run deploy:preview
 
 ## よくある問題 [#common-problems]
 
-**開発サーバーが起動直後に止まる。** 開発サーバーは <RepositoryFact name="localServerOrigin" /> のポートだけで待ち受け、別のプロセスがそのポートを使っていると停止します。そのプロセスを止めてください。待ち受け中のプロセスは `lsof -nP -iTCP -sTCP:LISTEN` で一覧できます。
-
-**`bun run dev` で `no such table` が出る。** 開発サーバーの実行中にマイグレーションが追加されました。サーバーを再起動するか、`bun run db:migrate:local` を実行してください。
-
-**別のワークツリーがポートを使っていて、Playwright が最初のテストの前に止まる。** そのサーバーには手を触れず、<RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの空いているポートでスイートを実行します。手順は[ブラウザーテスト](/docs/testing/browser-tests#running-beside-other-worktrees)にあります。
-
-**`test:coverage` がしきい値で失敗する。** `coverage/` のレポートに、どのテストも到達しない行と分岐が一覧されます。テストを追加するか、実行されることのない分岐を削除してください（[テスト](/docs/conventions/testing)）。
-
-**`check` が `check:content` か `check:i18n` で失敗する。** 翻訳が英語のページやメッセージと食い違っています。各メッセージの意味は[トラブルシューティング](/docs/reference/troubleshooting)で説明しています。
+これらのコマンドのエラーは、[トラブルシューティング](/docs/reference/troubleshooting)でトピックごとに説明しています。[開発サーバー](/docs/reference/troubleshooting#development-server)、[データベース](/docs/reference/troubleshooting#database)、[翻訳](/docs/reference/troubleshooting#translations)、[ドキュメント](/docs/reference/troubleshooting#documentation)、[チェックと CI](/docs/reference/troubleshooting#checks-and-ci)、[テストとデプロイ](/docs/reference/troubleshooting#tests-and-deployment)を参照してください。
 
 ## 関連ページ
 

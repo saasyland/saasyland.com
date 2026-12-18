@@ -1,0 +1,1 @@
+- 修正: チェックのページのオプションの機能の節は、刈り込み後も残る値の例に、コードにもう存在しない関数 `signedInDestination` を挙げていました。刈り込みのテストが検証するケース `const mixed = gone + kept` を引用するようにしました。削除されたファイルから来るのは `gone` だけです。[各チェックが強制すること](/docs/testing/checks#optional-features)を参照してください。

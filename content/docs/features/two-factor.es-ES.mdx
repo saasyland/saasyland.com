@@ -29,7 +29,7 @@ Para una cuenta con 2FA, Better Auth responde al inicio de sesión con `twoFacto
 
 Un inicio de sesión con GitHub o Google también pide el segundo factor. El plugin de Better Auth solo responde así a su propio inicio de sesión con correo, por eso el plugin `social-two-factor` (`challengeSocialSignIn` en `auth.hooks.ts`) se ejecuta después del callback de OAuth: cuando el callback abrió una sesión para una cuenta con 2FA, borra esa sesión y sus cookies, crea el mismo desafío que el inicio de sesión con correo, la cookie firmada `two_factor` con sus registros en la tabla `verification` (`TWO_FACTOR_CHALLENGE` en `auth.constants.ts`, cuya duración también usa `twoFactor`), y lleva el navegador a `/auth/two-factor` en el idioma del callback, conservando `redirect`. Un dispositivo de confianza se salta el código solo en el inicio de sesión con correo, donde Better Auth lo comprueba. El inicio de sesión con un token de ID de Google está desactivado (`disableIdTokenSignIn`), así que todo inicio de sesión con Google pasa por el callback.
 
-Las longitudes de los códigos están en `auth.constraints.ts`: `TWO_FACTOR_CODE_LENGTH` es <RepositoryFact name="twoFactorCodeLength" /> y los códigos de respaldo tienen de <RepositoryFact name="backupCodeMinLength" /> a <RepositoryFact name="backupCodeMaxLength" /> caracteres.
+Las longitudes de los códigos están en `auth.constants.ts`: `TWO_FACTOR_CODE_LENGTH` es <RepositoryFact name="twoFactorCodeLength" /> y los códigos de respaldo tienen de <RepositoryFact name="backupCodeMinLength" /> a <RepositoryFact name="backupCodeMaxLength" /> caracteres.
 
 ## Obligatoria para el personal [#staff]
 

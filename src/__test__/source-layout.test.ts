@@ -21,6 +21,12 @@ const CONSTANTS_FILES = globSync(["src/modules/_core/constants/*.ts", "src/**/*.
 
 const INTEGRATIONS_FOLDER = "src/integrations"
 
+const FOLDER_FILES = globSync(["src/integrations/*/*.{ts,tsx}", "src/modules/*/*.{ts,tsx}"]).filter(
+  (file) => !file.endsWith(".constants.ts") && !file.endsWith(".config.ts"),
+)
+
+const COMPUTED_NODES: ReadonlySet<string> = new Set(["CallExpression", "NewExpression"])
+
 const VENDOR_FOLDERS = readdirSync(INTEGRATIONS_FOLDER, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
   .map(({ name }) => name)
@@ -260,6 +266,19 @@ describe("the source layout", () => {
           .filter((value) => isCodeExport(value))
           .map(({ name }) => `${file}: ${name}`),
       ),
+    ).toStrictEqual([])
+  })
+
+  it("keeps the written constants of an integration or a module in its .constants.ts file, never in a concern file of their own", () => {
+    expect(
+      FOLDER_FILES.filter((file) => {
+        const values = exportedValuesOf(file)
+
+        return (
+          values.length > 0 &&
+          values.every((value) => UPPER_SNAKE.test(value.name) && !isCodeExport(value) && !COMPUTED_NODES.has(value.kind))
+        )
+      }),
     ).toStrictEqual([])
   })
 

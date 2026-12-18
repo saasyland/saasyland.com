@@ -14,21 +14,23 @@ import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } f
 
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS, ROLES } from "~/src/integrations/better-auth/auth.access"
-import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS, SESSION_COOKIE_CACHE_SECONDS } from "~/src/integrations/better-auth/auth.constants"
 import {
+  AUTH_PROVIDER,
   BACKUP_CODE_MAX_LENGTH,
   BACKUP_CODE_MIN_LENGTH,
   DECLARED_COLUMN_LENGTH,
+  EMAIL_LINK_LIFETIME_HOURS,
   EMAIL_MAX_LENGTH,
   NAME_MAX_LENGTH,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
+  SESSION_COOKIE_CACHE_SECONDS,
   TWO_FACTOR_CODE_LENGTH,
-} from "~/src/integrations/better-auth/auth.constraints"
+} from "~/src/integrations/better-auth/auth.constants"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { ANALYTICS_TEXT_MAX_LENGTH } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { RESEND_BATCH_LIMIT } from "~/src/integrations/resend/resend.constants"
-import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.cache"
+import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
 import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 

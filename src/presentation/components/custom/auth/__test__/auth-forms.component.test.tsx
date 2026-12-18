@@ -15,8 +15,7 @@ import { createTestRouter, renderWithRouter as render } from "~/src/platform/tes
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type * as AuthClient from "~/src/integrations/better-auth/auth.client"
-import { AUTH_PROVIDER, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
-import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { AUTH_PROVIDER, LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 

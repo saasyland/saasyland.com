@@ -7,7 +7,7 @@ import { Loader2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constraints"
+import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"

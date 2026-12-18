@@ -57,7 +57,7 @@ Cloudflare のコードは目的によって 2 つのフォルダーに分かれ
 次のものは許可されません。
 
 - コンポーネントのフォルダー内の `components/`、`constants/`、`hooks/`、`lib/`、`types/` サブフォルダー。
-- `.tsx` コンポーネントの隣に置く `.ts` ファイル。モーションのトークンは `src/integrations/motion/motion.tokens.ts` に、フィールドのヘルパーは `src/integrations/tanstack-form/form.fields.ts` にあります。
+- `.tsx` コンポーネントの隣に置く `.ts` ファイル。モーションのトークンは `src/integrations/motion/motion.constants.ts` に、フィールドのヘルパーは `src/integrations/tanstack-form/form.fields.ts` にあります。
 - 半分を遅延読み込みするためにコンポーネントを `x.tsx` と `x-content.tsx` に分割すること、またはベンダーの API にかぶせる `toast` ヘルパーのようなファサード。ベンダーを直接インポートしてください。
 
 `src/presentation/components/shadcn/` には shadcn のプリミティブ（[コンポーネントとスタイリング](/docs/conventions/components)を参照）、`src/presentation/emails/` には React Email のテンプレート、`src/presentation/styles/` にはスタイルシート、`src/presentation/branding` と `src/presentation/theme` にはブランドとテーマの定数を置きます。
@@ -73,7 +73,7 @@ Cloudflare のコードは目的によって 2 つのフォルダーに分かれ
 | `.utils.ts`     | ベンダーの値を扱う関数                                                                                      | `polar/polar.utils.ts`、`cloudflare/analytics-engine.utils.ts`                                  |
 | `.boot.ts`      | Worker のコールドスタートがベンダーから必要とするもの。起動時のインポートを上限内に収めるために分けています | `polar/polar.boot.ts`                                                                           |
 | `.server.ts`    | サーバー専用のセットアップ                                                                                  | `better-auth/auth.server.ts`                                                                    |
-| `.<concern>.ts` | 連携の 1 つの関心事                                                                                         | `better-auth/auth.middleware.ts`、`use-intl/i18n.messages.ts`、`drizzle-orm/drizzle.columns.ts` |
+| `.<concern>.ts` | 連携の 1 つの関心事。直接書いた定数は `.constants.ts` に置く                                                | `better-auth/auth.middleware.ts`、`use-intl/i18n.messages.ts`、`drizzle-orm/drizzle.columns.ts` |
 
 プレフィックスはフォルダー名ではなく短い名前です。そのため、`better-auth` には `auth.*` ファイルが、`use-intl` には `i18n.*` が、`tanstack-form` には `form.*` が入っています。
 

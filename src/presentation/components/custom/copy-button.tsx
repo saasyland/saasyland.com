@@ -4,7 +4,7 @@ import { Copy } from "lucide-react"
 import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
 
-import { DRAW, PRESS, SWAP } from "~/src/integrations/motion/motion.tokens"
+import { DRAW, PRESS, SWAP } from "~/src/integrations/motion/motion.constants"
 
 import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 

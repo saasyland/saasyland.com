@@ -13,7 +13,7 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { POLAR_ORDER_STATUS, POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
-import { QUERY_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.cache"
+import { QUERY_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 

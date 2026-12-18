@@ -10,7 +10,7 @@ import { AriaProvider } from "~/src/providers/aria-provider"
 import { ThemeProvider } from "~/src/providers/theme-provider"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
-import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.styles"
+import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"

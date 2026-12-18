@@ -4,8 +4,7 @@ import { useForm } from "@tanstack/react-form"
 import { Loader2, MailCheck } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constraints"
+import { AUTH_VALIDATION_PARAMS, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 

@@ -53,7 +53,7 @@ export const starCountQuery = queryOptions({
 
 ## データの鮮度
 
-`src/router.tsx` の `getRouter()` は、リクエストごとに `src/integrations/tanstack-query/query.cache.ts` のキャッシュ時間で `QueryClient` を 1 つ作成します。ルーターは `defaultPreloadStaleTime` を `ROUTER_PRELOAD_STALE_TIME_MS` に設定し、`defaultStaleTime` は既定値のままにするため、データが新しいかどうかはこのキャッシュ時間だけで決まります。
+`src/router.tsx` の `getRouter()` は、リクエストごとに `src/integrations/tanstack-query/query.constants.ts` のキャッシュ時間で `QueryClient` を 1 つ作成します。ルーターは `defaultPreloadStaleTime` を `ROUTER_PRELOAD_STALE_TIME_MS` に設定し、`defaultStaleTime` は既定値のままにするため、データが新しいかどうかはこのキャッシュ時間だけで決まります。
 
 ```ts
 const queryClient = new QueryClient({

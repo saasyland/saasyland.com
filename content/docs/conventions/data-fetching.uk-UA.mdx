@@ -53,7 +53,7 @@ export const starCountQuery = queryOptions({
 
 ## Актуальність
 
-`getRouter()` у `src/router.tsx` створює один `QueryClient` на запит із часом кешування з `src/integrations/tanstack-query/query.cache.ts`. Роутер задає `defaultPreloadStaleTime` значення `ROUTER_PRELOAD_STALE_TIME_MS` і лишає `defaultStaleTime` за замовчуванням, тож лише ці часи кешування визначають, що є свіжим:
+`getRouter()` у `src/router.tsx` створює один `QueryClient` на запит із часом кешування з `src/integrations/tanstack-query/query.constants.ts`. Роутер задає `defaultPreloadStaleTime` значення `ROUTER_PRELOAD_STALE_TIME_MS` і лишає `defaultStaleTime` за замовчуванням, тож лише ці часи кешування визначають, що є свіжим:
 
 ```ts
 const queryClient = new QueryClient({

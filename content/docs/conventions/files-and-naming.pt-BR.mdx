@@ -57,7 +57,7 @@ Um widget, diálogo, formulário ou conjunto de colunas por arquivo. As colunas 
 Não é permitido:
 
 - Subpastas `components/`, `constants/`, `hooks/`, `lib/` ou `types/` dentro de uma pasta de componentes.
-- Um arquivo `.ts` ao lado de componentes `.tsx`. Os tokens de animação ficam em `src/integrations/motion/motion.tokens.ts`, e os helpers de campos em `src/integrations/tanstack-form/form.fields.ts`.
+- Um arquivo `.ts` ao lado de componentes `.tsx`. Os tokens de animação ficam em `src/integrations/motion/motion.constants.ts`, e os helpers de campos em `src/integrations/tanstack-form/form.fields.ts`.
 - Dividir um componente em `x.tsx` e `x-content.tsx` para carregar metade dele de forma lazy, ou criar uma fachada, como um helper `toast` sobre a API de um fornecedor. Importe o fornecedor diretamente.
 
 `src/presentation/components/shadcn/` contém os primitivos do shadcn (veja [Componentes e estilização](/docs/conventions/components)), `src/presentation/emails/` os templates do React Email, `src/presentation/styles/` as folhas de estilo, e `src/presentation/branding` e `src/presentation/theme` as constantes de identidade visual e de tema.
@@ -73,7 +73,7 @@ Uma pasta de fornecedor leva o nome do pacote ou do serviço, e seus arquivos le
 | `.utils.ts`     | Funções que trabalham com os valores do provedor                                                                      | `polar/polar.utils.ts`, `cloudflare/analytics-engine.utils.ts`                                  |
 | `.boot.ts`      | O que a inicialização a frio do Worker precisa do provedor, separado para que os imports dela fiquem abaixo do limite | `polar/polar.boot.ts`                                                                           |
 | `.server.ts`    | Configuração exclusiva do servidor                                                                                    | `better-auth/auth.server.ts`                                                                    |
-| `.<concern>.ts` | Um aspecto da integração                                                                                              | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
+| `.<concern>.ts` | Um aspecto da integração; suas constantes fixas ficam em `.constants.ts`                                              | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
 
 O prefixo é o nome curto, e não o nome da pasta, e é por isso que `better-auth` contém arquivos `auth.*`, `use-intl` contém `i18n.*` e `tanstack-form` contém `form.*`.
 

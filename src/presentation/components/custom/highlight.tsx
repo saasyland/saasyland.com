@@ -4,7 +4,7 @@ import { noop } from "@tanstack/react-query"
 import { AnimatePresence } from "motion/react"
 import * as m from "motion/react-m"
 
-import { PRESS } from "~/src/integrations/motion/motion.tokens"
+import { PRESS } from "~/src/integrations/motion/motion.constants"
 
 import { cn } from "~/src/lib/cn"
 

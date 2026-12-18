@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { createOtpSlotIndices } from "~/src/modules/two-factor/two-factor.utils"
 

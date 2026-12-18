@@ -4,7 +4,7 @@ import { render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"

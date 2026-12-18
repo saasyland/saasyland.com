@@ -1,6 +1,6 @@
 import { sqliteTable, text } from "drizzle-orm/sqlite-core"
 
-import { EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
 import {

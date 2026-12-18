@@ -57,7 +57,7 @@ Un widget, une boîte de dialogue, un formulaire ou un jeu de colonnes par fichi
 Non autorisé :
 
 - Des sous-dossiers `components/`, `constants/`, `hooks/`, `lib/` ou `types/` dans un dossier de composants.
-- Un fichier `.ts` à côté de composants `.tsx`. Les jetons d’animation se trouvent dans `src/integrations/motion/motion.tokens.ts`, les utilitaires de champs dans `src/integrations/tanstack-form/form.fields.ts`.
+- Un fichier `.ts` à côté de composants `.tsx`. Les jetons d’animation se trouvent dans `src/integrations/motion/motion.constants.ts`, les utilitaires de champs dans `src/integrations/tanstack-form/form.fields.ts`.
 - Découper un composant en `x.tsx` et `x-content.tsx` pour en charger la moitié à la demande, ou créer une façade comme un utilitaire `toast` par-dessus l’API d’un fournisseur. Importez directement le fournisseur.
 
 `src/presentation/components/shadcn/` contient les primitives shadcn (voir [Composants et styles](/docs/conventions/components)), `src/presentation/emails/` les modèles React Email, `src/presentation/styles/` les feuilles de style, et `src/presentation/branding` et `src/presentation/theme` les constantes d’identité visuelle et de thème.
@@ -73,7 +73,7 @@ Un dossier de fournisseur porte le nom du paquet ou du service, et ses fichiers 
 | `.utils.ts`     | Les fonctions qui travaillent sur les valeurs du fournisseur                                                         | `polar/polar.utils.ts`, `cloudflare/analytics-engine.utils.ts`                                  |
 | `.boot.ts`      | Ce dont le démarrage à froid du Worker a besoin du fournisseur, à part pour que ses imports restent sous leur limite | `polar/polar.boot.ts`                                                                           |
 | `.server.ts`    | La configuration exclusivement serveur                                                                               | `better-auth/auth.server.ts`                                                                    |
-| `.<concern>.ts` | Une préoccupation de l’intégration                                                                                   | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
+| `.<concern>.ts` | Une préoccupation de l’intégration ; ses constantes écrites vont dans `.constants.ts`                                | `better-auth/auth.middleware.ts`, `use-intl/i18n.messages.ts`, `drizzle-orm/drizzle.columns.ts` |
 
 Le préfixe est le nom court plutôt que le nom du dossier : c’est pourquoi `better-auth` contient des fichiers `auth.*`, `use-intl` des fichiers `i18n.*` et `tanstack-form` des fichiers `form.*`.
 

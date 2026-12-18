@@ -19,7 +19,7 @@ import * as m from "motion/react-m"
 import type { ToggleButtonGroupProps } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { EXP, EXP_FAST } from "~/src/integrations/motion/motion.tokens"
+import { EXP, EXP_FAST } from "~/src/integrations/motion/motion.constants"
 
 import { useStackNames } from "~/src/hooks/use-stack-names"
 

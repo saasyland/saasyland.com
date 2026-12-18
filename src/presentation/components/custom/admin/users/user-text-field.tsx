@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constraints"
+import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
 import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"

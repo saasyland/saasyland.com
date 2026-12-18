@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 

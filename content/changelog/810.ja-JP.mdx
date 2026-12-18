@@ -1,0 +1,1 @@
+- 変更: 直接書いた定数だけを持つファイルは、常に `.constants.ts` という名前になりました。`auth.constraints.ts` の入力上限は `auth.constants.ts` に移り、`query.cache.ts`、`motion.tokens.ts`、`react-aria.styles.ts` は `query.constants.ts`、`motion.constants.ts`、`react-aria.constants.ts` になりました。値は変わっていません。このルールに反するファイルがあると、構成のテストが失敗するようになりました。[ファイルと命名](/docs/conventions/files-and-naming)を参照してください。

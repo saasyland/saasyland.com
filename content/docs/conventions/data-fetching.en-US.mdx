@@ -53,7 +53,7 @@ The translations (`messagesQueryOptions`), the GitHub star count (`starCountQuer
 
 ## Freshness
 
-`getRouter()` in `src/router.tsx` creates one `QueryClient` per request with the cache times of `src/integrations/tanstack-query/query.cache.ts`. The router sets `defaultPreloadStaleTime` to `ROUTER_PRELOAD_STALE_TIME_MS` and leaves `defaultStaleTime` at its default, so these cache times alone decide what is fresh:
+`getRouter()` in `src/router.tsx` creates one `QueryClient` per request with the cache times of `src/integrations/tanstack-query/query.constants.ts`. The router sets `defaultPreloadStaleTime` to `ROUTER_PRELOAD_STALE_TIME_MS` and leaves `defaultStaleTime` at its default, so these cache times alone decide what is fresh:
 
 ```ts
 const queryClient = new QueryClient({

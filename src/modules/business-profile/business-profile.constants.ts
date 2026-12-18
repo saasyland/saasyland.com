@@ -1,5 +1,5 @@
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
-import { EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constraints"
+import { EMAIL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 
 import { BUSINESS_LOGO_MAX_MEGABYTES } from "~/src/modules/business-profile/business-profile.logo"
 

@@ -3,6 +3,8 @@ import type { JSX } from "react"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { useSectionLink } from "~/src/hooks/use-section-link"
+
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
@@ -10,10 +12,14 @@ import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
+import { ROUTES } from "~/src/routes"
+
 const CTA_DELAY_MS = 100
 
 export const RallySection = (): JSX.Element => {
   const t = useTranslations("pages.landing.rally")
+  const cli = useSectionLink({ hash: MARKETING_SECTION_IDS.CLI, to: ROUTES.HOME })
+  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
 
   return (
     <section className="relative overflow-hidden border-t border-border">
@@ -27,10 +33,10 @@ export const RallySection = (): JSX.Element => {
         </Reveal>
 
         <Reveal className="flex flex-wrap items-center gap-x-3 gap-y-4 md:pb-1" delay={CTA_DELAY_MS} variant="quiet">
-          <a className={ctaVariants({ variant: "primary" })} href={`#${MARKETING_SECTION_IDS.CLI}`}>
+          <a {...cli} className={ctaVariants({ variant: "primary" })}>
             {t("ctaPrimary")}
           </a>
-          <a className={ctaVariants({ variant: "secondary" })} href={`#${MARKETING_SECTION_IDS.PRICING}`}>
+          <a {...pricing} className={ctaVariants({ variant: "secondary" })}>
             {t("ctaSecondary")}
             <ArrowRight
               aria-hidden

@@ -60,13 +60,7 @@ const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
   const { ssr } = useRouter().options
 
   return (
-    <html
-      lang={locale}
-      dir={getLocaleDirection(locale)}
-      className="h-full bg-background text-foreground"
-      data-scroll-behavior="smooth"
-      suppressHydrationWarning
-    >
+    <html lang={locale} dir={getLocaleDirection(locale)} className="h-full bg-background text-foreground" suppressHydrationWarning>
       <head>
         <meta charSet="utf-8" />
         <ScriptOnce>{import.meta.env.SSR ? pageLeavingScript() : ""}</ScriptOnce>

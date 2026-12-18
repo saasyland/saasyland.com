@@ -2,13 +2,15 @@ import type { ReactNode } from "react"
 
 import { act, cleanup, render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { readFileSync } from "node:fs"
-import { resolve } from "node:path"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
+
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+
+import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
 
 import { BackToTop } from "~/src/presentation/components/custom/back-to-top"
 
@@ -22,7 +24,6 @@ interface TestObserver {
 }
 
 const HALF_SCREEN = "50% 0px 0px 0px"
-const REDUCED_MOTION_SCROLL = /@media \(prefers-reduced-motion: reduce\) \{\s*html \{\s*scroll-behavior: auto;/u
 const HIDDEN_CLASSES = ["invisible", "translate-y-2", "opacity-0"]
 const TUCKED_CLASSES = ["pointer-events-none", "translate-y-2", "opacity-0"]
 const SHOWN_ON_FOCUS_CLASSES = [
@@ -37,6 +38,13 @@ const JITTER_PX = 10
 const browserWindow: Window = globalThis.window
 const observers: TestObserver[] = []
 const scrollToTop = vi.fn<(options: ScrollToOptions) => void>()
+
+const prefersReducedMotion = (matches: boolean) => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({ matches: matches && query === REDUCED_MOTION_QUERY })),
+  )
+}
 
 const TestIntersectionObserver = vi.fn(function intersectionObserver(
   this: Pick<IntersectionObserver, "disconnect" | "observe">,
@@ -99,9 +107,11 @@ beforeEach(() => {
   vi.stubGlobal("IntersectionObserver", TestIntersectionObserver)
   vi.stubGlobal("scrollTo", scrollToTop)
   vi.stubGlobal("scrollY", 0)
+  prefersReducedMotion(false)
 })
 
 afterEach(() => {
+  endScroll()
   cleanup()
   vi.clearAllMocks()
   vi.restoreAllMocks()
@@ -195,7 +205,7 @@ describe("back to top label", () => {
 })
 
 describe("back to top press", () => {
-  it("scrolls to the top and moves focus to the page heading", async () => {
+  it("travels smoothly to the top with scroll anchoring held off until it arrives, and moves focus to the page heading", async () => {
     const user = userEvent.setup({ delay: null })
     renderBackToTop({ children: <h1>Ship it</h1> })
     scrollPastHalfScreen(true)
@@ -205,21 +215,22 @@ describe("back to top press", () => {
     await user.click(backToTop())
 
     const heading = screen.getByRole("heading", { level: 1, name: "Ship it" })
-    expect(scrollToTop).toHaveBeenCalledExactlyOnceWith({ top: 0 })
+    expect(scrollToTop).toHaveBeenCalledExactlyOnceWith({ behavior: "smooth", top: 0 })
+    expect(scrollAnchoring()).toBe("none")
     expect(heading).toHaveFocus()
     expect(heading).toHaveAttribute("tabindex", "-1")
   })
 
-  it("leaves the scroll behaviour to the stylesheet, which is instant under reduced motion", async () => {
+  it("jumps straight to the top from the keyboard when the visitor prefers reduced motion", async () => {
     const user = userEvent.setup({ delay: null })
+    prefersReducedMotion(true)
     renderBackToTop()
     scrollPastHalfScreen(true)
 
     backToTop().focus()
     await user.keyboard("{Enter}")
 
-    expect(scrollToTop).toHaveBeenCalledExactlyOnceWith({ top: 0 })
-    expect(readFileSync(resolve("src/presentation/styles/globals.css"), "utf8")).toMatch(REDUCED_MOTION_SCROLL)
+    expect(scrollToTop).toHaveBeenCalledExactlyOnceWith({ behavior: "instant", top: 0 })
   })
 
   it("keeps focus on the button when the page has no heading", async () => {

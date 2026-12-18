@@ -258,7 +258,7 @@ export const prepareBlogTestEnvironment = (): void => {
     vi.stubGlobal("ResizeObserver", TestObserver)
     vi.stubGlobal(
       "matchMedia",
-      vi.fn(() => ({ addEventListener: vi.fn(), matches: false })),
+      vi.fn(() => ({ addEventListener: vi.fn(), matches: false, removeEventListener: vi.fn() })),
     )
     vi.stubGlobal("CSS", { supports: () => true })
     vi.stubGlobal("scrollTo", vi.fn())

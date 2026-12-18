@@ -5,10 +5,14 @@ import { useTranslations } from "use-intl/react"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
+import { useSectionLink } from "~/src/hooks/use-section-link"
+
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { Accent } from "~/src/presentation/components/custom/landing-page/components/accent"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+
+import { ROUTES } from "~/src/routes"
 
 const CALL_TO_ACTION_TAGS = {
   accent: (chunks: ReactNode) => <Accent id="manifesto" text={chunks} />,
@@ -19,6 +23,7 @@ const SECOND_LINE_DELAY_MS = 240
 
 export const ManifestoSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.manifesto")
+  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
 
   return (
     <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.MANIFESTO}>
@@ -33,10 +38,7 @@ export const ManifestoSection = (): JSX.Element => {
         </Reveal>
         <Reveal variant="block" delay={SECOND_LINE_DELAY_MS}>
           <p className="mt-12 text-display-gate text-balance text-foreground">
-            <a
-              className="group focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-ring"
-              href={`#${MARKETING_SECTION_IDS.PRICING}`}
-            >
+            <a {...pricing} className="group focus-visible:outline-2 focus-visible:outline-offset-6 focus-visible:outline-ring">
               {t.rich("p3", CALL_TO_ACTION_TAGS)}
               <ArrowRight
                 aria-hidden

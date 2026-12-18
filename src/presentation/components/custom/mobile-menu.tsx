@@ -1,12 +1,14 @@
 import { type JSX, type ReactNode, useEffect, useRef, useState } from "react"
 
 import { noop } from "@tanstack/react-query"
-import { Link, useLinkProps } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { ArrowUpRight, Globe, Menu, X } from "lucide-react"
 import { FocusScope } from "react-aria/FocusScope"
 import { UNSAFE_PortalProvider as PortalProvider } from "react-aria/PortalProvider"
 import { useTranslations } from "use-intl/react"
 
+import { useHashScroll } from "~/src/hooks/use-hash-scroll"
+import { useSectionLink } from "~/src/hooks/use-section-link"
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
@@ -114,7 +116,8 @@ const MenuPanel = ({ children }: { readonly children: ReactNode }): JSX.Element 
 const MenuContent = (): JSX.Element => {
   const t = useTranslations("components.custom.navigation")
   const { header } = useSiteNavigation()
-  const startBuilding = useLinkProps({ hash: MARKETING_SECTION_IDS.PRICING, onClick: closeMenu, to: ROUTES.HOME })
+  const hashScroll = useHashScroll()
+  const startBuilding = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, onClick: closeMenu, to: ROUTES.HOME })
 
   return (
     <>
@@ -142,6 +145,7 @@ const MenuContent = (): JSX.Element => {
                   <Link
                     {...(entry.hash === undefined ? {} : { activeOptions: { includeHash: true }, hash: entry.hash })}
                     {...followAttributes(entry.to)}
+                    {...hashScroll(entry.to)}
                     className="group flex items-center justify-between gap-6 py-4 text-lead font-medium tracking-tight text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground"
                     onClick={closeMenu}
                     to={entry.to}
@@ -157,7 +161,7 @@ const MenuContent = (): JSX.Element => {
               ))}
             </ul>
           </nav>
-          <a {...startBuilding} aria-current={undefined} className={cn("mt-6 w-full", ctaVariants({ variant: "primary" }))}>
+          <a {...startBuilding} className={cn("mt-6 w-full", ctaVariants({ variant: "primary" }))}>
             {t("getStarted")}
           </a>
           <div className="mt-6 flex items-center gap-3">

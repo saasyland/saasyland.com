@@ -145,6 +145,11 @@ const EVIDENCE_CODE: readonly string[] = [
 
 const glowOf = (item: Element): Element | null => item.querySelector(":scope > [aria-hidden]")
 
+const SECTION_HREF = `${ROUTES.HOME}#`
+const PRICING_HREF = `${SECTION_HREF}${MARKETING_SECTION_IDS.PRICING}`
+const CLI_HREF = `${SECTION_HREF}${MARKETING_SECTION_IDS.CLI}`
+const FOUNDATION_HREF = `${SECTION_HREF}${MARKETING_SECTION_IDS.FOUNDATION}`
+
 const renderSection = ({ locale = I18N.DEFAULT_LOCALE, ui }: { readonly locale?: SupportedLocale; readonly ui: ReactElement }) =>
   renderWithRouter({
     ui: (
@@ -220,8 +225,8 @@ describe("regional pricing", () => {
       ),
     ).toBe(true)
     expect(line.querySelector(`.pv-regular [${TIER_PRICE_SLOT.PRICE}]`)).toHaveTextContent("$249")
-    expect(screen.getByRole("link", { name: english.hero.ctaPrimary })).toHaveAttribute("href", "#pricing")
-    expect(screen.getByRole("link", { name: english.rally.ctaPrimary })).toHaveAttribute("href", "#cli")
+    expect(screen.getByRole("link", { name: english.hero.ctaPrimary })).toHaveAttribute("href", PRICING_HREF)
+    expect(screen.getByRole("link", { name: english.rally.ctaPrimary })).toHaveAttribute("href", CLI_HREF)
     expect(english.rally.ctaPrimary).not.toBe(english.hero.ctaPrimary)
     expect(screen.getByText(`${PACKAGE_MANAGER.BUN.exec} ${SCAFFOLD_TARGET}`, { selector: ".truncate" })).toBeVisible()
     expect(screen.queryByText(`${PACKAGE_MANAGER.NPM.exec} ${SCAFFOLD_TARGET}`, { selector: "p code" })).not.toBeInTheDocument()
@@ -447,8 +452,8 @@ describe("marketing content and purchase links", () => {
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(
       createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: english.hero }).markup("title", { accent: (chunks: string) => chunks }),
     )
-    expect(screen.getByRole("link", { name: english.hero.ctaPrimary })).toHaveAttribute("href", "#pricing")
-    expect(screen.getByRole("link", { name: english.hero.ctaSecondary })).toHaveAttribute("href", "#foundation")
+    expect(screen.getByRole("link", { name: english.hero.ctaPrimary })).toHaveAttribute("href", PRICING_HREF)
+    expect(screen.getByRole("link", { name: english.hero.ctaSecondary })).toHaveAttribute("href", FOUNDATION_HREF)
     for (const [runner, command] of [
       ["bun", "bunx"],
       ["npm", "npx"],
@@ -547,7 +552,7 @@ describe("claims, comparisons and the foundation cards", () => {
       screen.getByText(`Test Files ${String(REPOSITORY_FACTS.testFiles)} passed (${String(REPOSITORY_FACTS.testFiles)})`),
     ).toBeInTheDocument()
     expect(screen.getByText(/% Branch\s+100/u)).toBeInTheDocument()
-    expect(screen.getByRole("link", { name: english.quality.cta })).toHaveAttribute("href", "#pricing")
+    expect(screen.getByRole("link", { name: english.quality.cta })).toHaveAttribute("href", PRICING_HREF)
     expect(screen.getByRole("link", { name: qualityContent.coverageLink })).toHaveAttribute("href", ROUTES.DOCS.TESTING.COVERAGE)
   })
 
@@ -562,7 +567,7 @@ describe("claims, comparisons and the foundation cards", () => {
       expect(screen.getByText(item.label)).toBeVisible()
     }
 
-    expect(screen.getByRole("link", { name: english.compare.cta })).toHaveAttribute("href", "#pricing")
+    expect(screen.getByRole("link", { name: english.compare.cta })).toHaveAttribute("href", PRICING_HREF)
   })
 
   it("pairs the page designer with the course showcase", () => {
@@ -614,8 +619,8 @@ describe("closing call to action", () => {
         </>
       ),
     })
-    expect(screen.getByRole("link", { name: withoutMarkup(english.manifesto.p3) })).toHaveAttribute("href", "#pricing")
-    expect(screen.getAllByRole("link", { name: english.rally.ctaPrimary }).some((link) => link.getAttribute("href") === "#cli")).toBe(true)
+    expect(screen.getByRole("link", { name: withoutMarkup(english.manifesto.p3) })).toHaveAttribute("href", PRICING_HREF)
+    expect(screen.getAllByRole("link", { name: english.rally.ctaPrimary }).map((link) => link.getAttribute("href"))).toContain(CLI_HREF)
     expect(screen.getByRole("link", { name: gateContent.ctaSecondary })).toHaveAttribute("href", "/docs")
     const assurance = factText(english.gate.assurance)
     const closing = screen.getByText((_, element) => element?.tagName === "P" && matchedText(element.textContent) === assurance)
@@ -626,6 +631,27 @@ describe("closing call to action", () => {
     expect(stack).not.toBeNull()
     expect(within(stack ?? document.body).getAllByText("Cloudflare")).toHaveLength(2)
     expect(container.querySelector('linearGradient[id="accent-stroke-manifesto"]')).toBeInTheDocument()
+  })
+
+  it("never marks a call to action to a section of the home page as the current page", () => {
+    const { container } = renderSection({
+      ui: (
+        <>
+          <HeroSection />
+          <QualitySection />
+          <CompareSection />
+          <ManifestoSection />
+          <RallySection />
+          <GateSection />
+        </>
+      ),
+    })
+    const sectionLinks = container.querySelectorAll(`a[href^="${SECTION_HREF}"]`)
+
+    expect(sectionLinks).toHaveLength(8)
+    for (const link of sectionLinks) {
+      expect(link).not.toHaveAttribute("aria-current")
+    }
   })
 })
 

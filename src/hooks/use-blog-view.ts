@@ -84,8 +84,9 @@ export const useBlogView = ({ locale, posts, query }: BlogViewOptions): BlogView
       return
     }
 
-    revealArchive()
-    void navigate({ replace: true, resetScroll: false, search: { ...search, page: undefined, ...next }, to: ROUTES.BLOG.INDEX })
+    void navigate({ replace: true, resetScroll: false, search: { ...search, page: undefined, ...next }, to: ROUTES.BLOG.INDEX }).then(
+      revealArchive,
+    )
   }
 
   return {

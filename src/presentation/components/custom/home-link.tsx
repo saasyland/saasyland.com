@@ -2,6 +2,8 @@ import type { JSX, MouseEvent } from "react"
 
 import { Link, useLocation, useNavigate } from "@tanstack/react-router"
 
+import { holdScrollAnchoring, travelScroll } from "~/src/lib/travel-scroll"
+
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
 import { ROUTES } from "~/src/routes"
@@ -20,7 +22,8 @@ export const HomeLink = ({ onClick }: { readonly onClick?: () => void }): JSX.El
     }
 
     event.preventDefault()
-    globalThis.scrollTo({ top: 0 })
+    holdScrollAnchoring()
+    globalThis.scrollTo({ behavior: travelScroll().behavior, top: 0 })
 
     if (hash.length > 0) {
       void navigate({ replace: true, resetScroll: false, to: ROUTES.HOME })

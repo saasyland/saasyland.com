@@ -99,8 +99,7 @@ test("searches every post as the reader types and keeps the search in the addres
 
   await page.getByRole("searchbox", { name: archive.search }).fill(title)
 
-  await expect.poll(() => archiveTitles(page)).toContain(title)
-  expect((await archiveTitles(page)).length).toBeLessThan(POSTS)
+  await expect.poll(() => archiveTitles(page)).toEqual([title])
   await expect(page).toHaveURL((url) => url.searchParams.get("q") === title)
 
   await page.getByRole("button", { name: archive.clearSearch }).click()

@@ -17,7 +17,7 @@ const { headers, statusLabels } = productsMessages.table
 const { actions, archive, form } = productsMessages
 
 const NOTIFICATION_REST = { x: 8, y: 8 } as const
-const ROW_ACTIONS = new RegExp(`^${actions.menu.replace("{product}", ".+")}$`, "u")
+const ROW_ACTIONS = new RegExp(`^${actions.menu.replace("{product}", "(?<product>.+)")}$`, "u")
 
 const named = ({ message, product }: { readonly message: string; readonly product: string }): string => message.replace("{product}", product)
 
@@ -204,6 +204,8 @@ test("on a phone, a product's actions open above the notifications, and a notifi
   const notification = page.getByRole("listitem").filter({ hasText: named({ message: form.saved, product: KIT.name }) })
   await notification.hover({ position: NOTIFICATION_REST })
   const actionsMenu = grid.locator("tbody tr").last().getByRole("button", { name: ROW_ACTIONS })
+  const product = ROW_ACTIONS.exec((await actionsMenu.getAttribute("aria-label")) ?? "")?.groups?.["product"] ?? ""
+  const confirmation = page.getByRole("alertdialog", { name: product })
   await actionsMenu.evaluate((button) => {
     button.scrollIntoView({ block: "end" })
   })
@@ -216,10 +218,10 @@ test("on a phone, a product's actions open above the notifications, and a notifi
   expect(await action.evaluate(isAboveTheNotifications)).toBe(true)
 
   await page.keyboard.press("Enter")
-  await expect(page.getByRole("alertdialog")).toBeVisible()
+  await expect(confirmation).toBeVisible()
 
   expect(await notification.evaluate(isUncovered)).toBe(true)
 
-  await page.getByRole("alertdialog").getByRole("button", { exact: true, name: archive.cancel }).click()
-  await expect(page.getByRole("alertdialog")).toBeHidden()
+  await confirmation.getByRole("button", { exact: true, name: archive.cancel }).click()
+  await expect(confirmation).toBeHidden()
 })

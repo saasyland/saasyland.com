@@ -63,7 +63,7 @@ const SIDEBAR = {
   className: "border-s [&_.rounded-lg]:rounded-md [&_kbd]:rounded-sm",
   collapsible: false,
   footer: (
-    <div className="flex flex-col gap-2">
+    <div className="grid grid-rows-[repeat(2,--spacing(9))] gap-2">
       <LocaleSelect />
       <ThemeProvider>
         <ThemeSwitch />

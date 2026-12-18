@@ -28,6 +28,10 @@ Su questa macchina Lighthouse non ha mai disegnato l’intestazione analizzata a
 
 `navigation.spec.ts` controlla che la pagina iniziale, il blog e la documentazione portino il link e che il loro banner abbia quell’id, che la pagina di accesso non porti un link del genere e che nulla nell’intestazione o nell’articolo si muova mentre una pagina della documentazione si carica.
 
+## La parte inferiore della barra laterale della documentazione mantiene l’altezza durante il caricamento [#the-docs-sidebar-footer-keeps-its-height-while-it-loads]
+
+La barra laterale della documentazione termina con `LocaleSelect` e `ThemeSwitch` nella sua parte inferiore, quindi quella parte cresce verso l’alto. Quando Chromium disegnava un fotogramma dopo il campo della lingua e prima del campo del tema, il fotogramma successivo spostava in alto il campo della lingua dell’altezza del campo del tema, e il test sugli spostamenti del layout di `locale-suggestion.spec.ts` su una pagina della documentazione falliva ogni tanto in CI. `_site.docs.tsx` dispone quella parte come una griglia di due righe alte quanto i campi, `grid-rows-[repeat(2,--spacing(9))]`, quindi ha tutta la sua altezza appena il suo tag di apertura viene analizzato. `navigation.spec.ts` serve una pagina della documentazione tagliata dopo il campo della lingua e controlla che il campo stia dove sta nella pagina intera.
+
 ## I controlli funzionano prima che la pagina si idrati [#controls-work-before-the-page-hydrates]
 
 Una pagina prerenderizzata mostra i suoi controlli molto prima che i suoi script siano eseguiti. Su saasyland.com, con il 4G lento di Lighthouse e la CPU rallentata 4 volte, la pagina iniziale mostrava il pulsante del menu 1,3 s dopo l’inizio della navigazione e lo idratava 6,3 s dopo. Un controllo il cui comportamento sta in React nel frattempo non fa nulla, e la pressione va persa: prima della modifica descritta nella sezione successiva, 8 pressioni su 8 in quell’intervallo non aprivano nulla.

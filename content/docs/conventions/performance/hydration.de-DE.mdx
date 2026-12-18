@@ -28,6 +28,10 @@ Lighthouse zeichnete den Header auf diesem Rechner nie halb geparst, daher ist d
 
 `navigation.spec.ts` prüft, dass die Startseite, der Blog und die Docs den Link tragen und ihr Banner diese ID hat, dass die Anmeldeseite keinen solchen Link trägt und dass sich im Header und im Artikel nichts bewegt, während eine Docs-Seite lädt.
 
+## Der Fußbereich der Docs-Seitenleiste behält beim Laden seine Höhe [#the-docs-sidebar-footer-keeps-its-height-while-it-loads]
+
+Die Seitenleiste der Docs endet mit `LocaleSelect` und `ThemeSwitch` in ihrem Fußbereich am unteren Rand, deshalb wächst der Fußbereich nach oben. Zeichnete Chromium ein Bild nach dem Sprachfeld und vor dem Feld für das Farbschema, schob das nächste Bild das Sprachfeld um die Höhe des Farbschema-Felds nach oben, und der Layout-Shift-Test von `locale-suggestion.spec.ts` auf einer Docs-Seite schlug in CI ab und zu fehl. `_site.docs.tsx` legt den Fußbereich als Raster aus zwei Zeilen in der Höhe der Felder an, `grid-rows-[repeat(2,--spacing(9))]`, sodass er seine volle Höhe hat, sobald sein öffnendes Tag geparst ist. `navigation.spec.ts` liefert eine Docs-Seite aus, die nach dem Sprachfeld abgeschnitten ist, und prüft, dass das Feld an derselben Stelle steht wie auf der ganzen Seite.
+
 ## Bedienelemente funktionieren, bevor die Seite hydriert [#controls-work-before-the-page-hydrates]
 
 Eine vorgerenderte Seite zeigt ihre Bedienelemente lange, bevor ihre Skripte gelaufen sind. Auf saasyland.com zeigte die Landingpage mit dem langsamen 4G von Lighthouse und 4-fach verlangsamter CPU ihre Menü-Schaltfläche 1,3 s nach dem Start der Navigation und hydrierte sie 6,3 s danach. Ein Bedienelement, dessen Verhalten in React liegt, tut dazwischen nichts, und der Druck geht verloren: Vor der Änderung im nächsten Abschnitt öffneten 8 von 8 Drücken in diesem Zeitfenster nichts.

@@ -1,0 +1,47 @@
+---
+title: "Garder la documentation et les articles à jour"
+description: "Quels textes la modification d’un agent met à jour, comment la documentation affiche des nombres tirés du code, ce que trouvent les vérifications et ce que seul un lecteur trouve."
+metaDescription: "Quels textes la modification d’un agent met à jour, comment la documentation affiche les nombres du code, ce que trouvent les vérifications et le reste."
+metaTitle: "Une documentation, un README et des articles fidèles au code"
+---
+
+Une modification qui rend une phrase fausse n’est pas terminée. `AGENTS.md` demande à chaque modification de mettre à jour le README, la documentation dans chaque langue et les textes du site qu’elle touche, et à une modification de la page d’accueil d’enregistrer de nouveau les images du README. Cette page montre comment les textes restent vrais : les nombres viennent du code, les vérifications trouvent la plupart des écarts, et un lecteur trouve le reste.
+
+## Ce qu’une modification met à jour [#what-a-change-updates]
+
+- **Les pages de la documentation** qui décrivent ce qui a changé, dans les <RepositoryFact name="languages" /> langues, écrites comme le décrit [Traductions et contenu](/docs/conventions/translations).
+- **Le README**, quand il énonce ce qui a changé.
+- **Les textes du site** : la page d’accueil, les pages des fonctionnalités et les messages de `messages/<locale>/`. Une modification de ce que montrent la page d’accueil ou la page des fonctionnalités enregistre aussi de nouveau la visite et les images du README avec `bun run readme:media`.
+- **L’entrée du journal des modifications** de la pull request ([Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Une inexactitude trouvée dans du code que la modification ne touche pas reçoit sa propre pull request.
+
+## Les nombres viennent du code [#numbers-come-from-the-code]
+
+La documentation ne tape jamais un nombre, une limite ou une liste que le code définit. `<RepositoryFact>` affiche une valeur et `<RepositoryTable>` un tableau, tous deux à partir de `REPOSITORY_FACTS`, que `bun run generate:repository-facts` recueille dans le code, ou des constantes qu’ils importent. Une page qui donne le seuil de couverture affiche ainsi <RepositoryFact name="coverageThreshold" unit="percent" />, et changer le seuil dans le code change la page. Les textes du site prennent leurs nombres dans les mêmes faits ou dans `src/data`, par des arguments de messages.
+
+## Ce que trouvent les vérifications [#what-the-checks-catch]
+
+| Vérification            | Trouve                                                                                                                                       |
+| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check:content`         | Une page, un article ou une entrée du journal dont les traductions diffèrent par les liens, le code en ligne, les composants ou les tableaux |
+| `check:docs-references` | Un chemin, un script ou une constante du texte que la branche n’a pas                                                                        |
+| `check:docs-anchors`    | Un lien vers un titre que sa page n’a pas                                                                                                    |
+| `check:glossary`        | Des textes allemands ou polonais qui emploient un terme que leur glossaire n’autorise pas                                                    |
+| `check:i18n`            | Un message absent d’une langue, ou un message qui casse son format                                                                           |
+| `check:agent-files`     | `AGENTS.md` au-delà de son budget de mots, nommant une skill non verrouillée ou omettant un chemin soumis à relecture humaine                |
+| `readme.test.ts`        | Une valeur, un script, un fichier ou une route du README que le code n’a pas                                                                 |
+| `llms-txt.test.ts`      | Un lien de `public/llms.txt` vers une page que le site ne sert pas, ou une section de la documentation absente                               |
+
+[Ce qu’impose chaque vérification](/docs/testing/checks) donne la liste complète.
+
+## Ce que seul un lecteur trouve [#what-only-a-reader-catches]
+
+Une vérification compare le texte aux noms et aux valeurs du code ; elle ne peut pas dire si une phrase est vraie. Une affirmation sur ce que fait une fonctionnalité, la vitesse d’une page ou la comparaison entre deux produits est vérifiée par une personne qui la lit face au code, à la mesure ou à la source qu’elle cite, avant la fusion de la modification. C’est surtout vrai du blog et de la page d’accueil, qui font le plus d’affirmations et auxquels les lecteurs font le plus confiance. Une traduction est relue par quelqu’un qui connaît la langue, avec les guides de style de l’[allemand](/docs/conventions/german-style) et du [polonais](/docs/conventions/polish-style) sous la main quand ils s’appliquent.
+
+## Pages associées
+
+- [Traductions et contenu](/docs/conventions/translations)
+- [Ce qu’impose chaque vérification](/docs/testing/checks)
+- [Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge)
+- [Dérive de la documentation](/blog/documentation-drift-numbers-from-code)

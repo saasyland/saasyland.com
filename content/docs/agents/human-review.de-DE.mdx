@@ -1,0 +1,67 @@
+---
+title: "Berechtigungen und menschliche Prüfung"
+description: "Die Pfade, die ein Agent nur mit dem Okay eines Menschen ändert, die Label-Prüfung, die Befehle, die Claude Code verweigert, seine Hooks und was ein Merge von selbst tut."
+metaDescription: "Die Pfade, die ein Agent nur mit dem Okay eines Menschen ändert, die Label-Prüfung, die verweigerten Befehle, die Hooks und was ein Merge auslöst."
+metaTitle: "Agent-Berechtigungen und Pfade unter menschlicher Prüfung"
+---
+
+Manche Dateien entscheiden, wer zahlt, wer was öffnen darf, wohin Secrets gehen und woran jede spätere Änderung geprüft wird. Ein Agent ändert sie nur mit dem ausdrücklichen Okay eines Menschen in der Aufgabe, und manche Befehle führt er überhaupt nie aus. Diese Seite listet beides auf und zeigt, wie das Repository es durchsetzt.
+
+## Pfade unter menschlicher Prüfung [#paths-under-human-review]
+
+`src/modules/_core/constants/human-review.ts` enthält die Liste: <RepositoryFact name="humanReviewPaths" />.
+
+Sie fallen in einige Gruppen, und `AGENTS.md` nennt für jede ihren Grund:
+
+- **Die Datenbankmigrationen**, die auf die Produktionsdatenbanken angewendet werden und sich nicht rückgängig machen lassen.
+- **Zahlungen, Lizenzen und Affiliate-Empfehlungen**: die Webhooks und Use-Cases der Lizenzen, `src/integrations/polar/` mit `polar.webhooks.ts`, dem Code, den jedes Webhook-Ereignis von Polar erreicht, und `src/integrations/affonso/`.
+- **Die Anmeldung**: `src/integrations/better-auth/` enthält die Sitzungen, die Tokens, die Berechtigungen und die Plugins.
+- **Bezahlte Inhalte**: `src/modules/lesson/lesson.access.ts` entscheidet, wer eine bezahlte Lektion öffnen darf.
+- **Die Lizenz-API der CLI**, die Lizenzschlüssel aktiviert, prüft und freigibt.
+- **Die Deploy-Konfiguration und die Secrets**: `cloudflare.config.ts`, die Dateien `.env*` und die Workflows.
+- **Die Prüfungen und diese Liste**: die Dateien, die eine Prüfung, Lint-Regel, einen Hook oder ein Budget festlegen, die Agent-Einstellungen und `src/modules/_core/constants/human-review.ts` selbst, damit keine Änderung lockert, was über sie urteilt.
+
+`AGENTS.md` listet dieselben Pfade auf, und `bun run check:agent-files` schlägt fehl, wenn sie einen auslässt. Claude Code fragt nach, bevor es einen davon bearbeitet: Die Ask-Regeln von `.claude/settings.json` sind genau diese Pfade und nichts anderes, wie `src/__test__/agent-settings.test.ts` prüft.
+
+## Was der Agent stattdessen tut [#what-the-agent-does-instead]
+
+Ohne das Okay lässt der Agent diese Pfade in Ruhe, erledigt den Rest der Aufgabe und sagt in seinem Bericht, was die Pfade bräuchten und warum. Mit dem Okay ändert er sie und nennt sie in seinen Commit-Nachrichten und im Pull-Request, damit der Reviewer sie mit diesem Wissen liest ([Git und Pull-Requests](/docs/conventions/git-workflow)). Das Okay kommt, bevor der Code geschrieben wird, nicht erst, bevor er ausgeliefert wird, wegen dessen, [was ein Merge von selbst tut](#what-a-merge-does-by-itself).
+
+## Die Label-Prüfung [#the-label-check]
+
+`.github/workflows/human-review.yml` führt den Job `Human review label` auf einem Pull-Request aus, wenn er geöffnet, wieder geöffnet oder als bereit zum Review markiert wird, wenn neue Commits ihn erreichen und wenn ein Label hinzugefügt oder entfernt wird. Der Workflow läuft auf `pull_request_target`, also nimmt GitHub ihn vom Standardbranch. Er checkt den Standardbranch aus, listet die Dateien, die der Pull-Request ändert, umbenannte Dateien unter beiden Namen, und führt das `src/platform/ci/verify-human-review.ts` dieses Branches auf der Liste aus. Die Liste, das Skript und der Workflow, die über einen Pull-Request urteilen, kommen alle von `main`, und kein Code des Pull-Requests läuft.
+
+- Ein Pull-Request, der keinen Pfad unter menschlicher Prüfung ändert, besteht.
+- Einer, der einen solchen Pfad ändert, schlägt fehl, und die Meldung listet die Pfade auf, bis ein Mensch, der die Änderung gelesen hat, das Label `human-review-approved` hinzufügt. Das Hinzufügen führt die Prüfung erneut aus, und sie besteht. `AGENTS.md` sagt jedem Agenten, das Label nie hinzuzufügen.
+- Erreichen neue Commits einen Pull-Request mit dem Label, entfernt die Prüfung es und schlägt fehl, bis ein Mensch die neuen Commits gelesen hat und es wieder hinzufügt, so wie GitHub ein veraltetes Review verwirft. Für diesen einen Aufruf darf der Job in Pull-Requests schreiben.
+- In der Merge-Queue meldet der Job sofort ein Bestehen und führt kein Skript aus.
+
+## Befehle, die ein Agent nie ausführt [#commands-an-agent-never-runs]
+
+`AGENTS.md` sagt jedem Agenten, nie zu deployen, keine Worker-Version hochzuladen, keine Remote-Migration anzuwenden und kein Secret zu ändern: Das tut CI. Für Claude Code verweigert `.claude/settings.json`:
+
+- einen Force-Push außer `git push --force-with-lease`;
+- das Überspringen der Git-Hooks mit `--no-verify`, `git commit -n` oder `-c core.hooksPath`;
+- das Mergen von Hand mit `gh pr merge`; es merged die Merge-Queue ([Review, Merge-Queue und Changelog](/docs/agents/review-and-merge));
+- `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, jeden Befehl mit `--remote` oder `--secrets-file` und die Deploy-Skripte;
+- die Skripte, die die Datenbanken von Preview und Produktion migrieren, untersuchen oder ändern, und die Skripte, die Admin-Rollen vergeben, Bestellungen nachtragen, Kurse synchronisieren oder Videos veröffentlichen;
+- `bun run check:fix` und `vp check --fix`, die Dateien umschreiben, die die Änderung nicht berührt hat;
+- `bun test`, das den Test-Runner von Bun statt Vitest ausführt;
+- das Lesen von `.env*` außer `.env.example` und `.env.test`, von `.dev.vars*` und von `.cloudflare/secrets.*`.
+
+`src/__test__/agent-settings.test.ts` prüft den Kern dieser Regeln: die Force-Pushes, die übersprungenen Hooks, `gh pr merge`, die Deployments, Versions-Uploads, Remote-Migrationen und Secret-Befehle, `bun run check:fix`, `bun test` und das Lesen von `.env*` und `.cloudflare/secrets.*`, wobei nur `.env.example` und `.env.test` erlaubt sind.
+
+## Hooks [#hooks]
+
+Nach jeder Datei, die Claude Code bearbeitet oder schreibt, führt `src/platform/agent-hooks/format-edited-file.ts` darauf `vp fmt` aus und bei einer JavaScript- oder TypeScript-Datei auch `vp lint --fix`. Eine Datei außerhalb des Repositorys bleibt unberührt. Meldet der Linter danach noch ein Problem, gibt der Hook seine Ausgabe an den Agenten zurück, der es behebt, bevor er weitermacht. Beim Start einer Sitzung nennt `src/platform/agent-hooks/output-free-test-port.ts` einen freien Port für die Browsertests ([Deinen Agenten einrichten](/docs/agents/set-up#worktree-and-port)).
+
+## Was ein Merge von selbst tut [#what-a-merge-does-by-itself]
+
+Jeder Commit, der `main` erreicht, startet `.github/workflows/deploy.yml`. Der Workflow deployt den Commit erst auf Preview und dann in die Produktion, wendet dabei seine Datenbankmigrationen an und veröffentlicht danach ein Release; die Prüfungen führt er vorher nur für einen Commit erneut aus, den die Merge-Queue nicht getestet hat ([Deployments und Releases](/docs/testing/deployments)). Eine gemergte Änderung erreicht die Produktion von selbst, also muss das Okay eines Menschen für einen Pfad unter menschlicher Prüfung kommen, bevor die Änderung geschrieben wird.
+
+## Verwandte Seiten
+
+- [Deinen Agenten einrichten](/docs/agents/set-up)
+- [Review, Merge-Queue und Changelog](/docs/agents/review-and-merge)
+- [Git und Pull-Requests](/docs/conventions/git-workflow)
+- [Deployments und Releases](/docs/testing/deployments)

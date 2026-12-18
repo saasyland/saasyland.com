@@ -1,0 +1,52 @@
+---
+title: "Configurer votre agent"
+description: "Le fichier d’instructions que charge chaque agent, les skills et la documentation des paquets qu’il lit, les réglages de Claude Code, un worktree et un port par agent."
+metaDescription: "Le fichier d’instructions que charge chaque agent, les skills et la documentation qu’il lit, les réglages de Claude Code, un worktree et un port par agent."
+metaTitle: "Configurer un agent de code : instructions, skills, réglages"
+---
+
+Un agent de code travaille sur ce dépôt avec les mêmes fichiers et les mêmes commandes qu’une personne, et lit en plus quelques fichiers que seuls les agents lisent. Cette page les présente dans l’ordre où un agent les rencontre. Une fois votre agent configuré, [Planifier et confier une modification](/docs/agents/plan-and-prompt) explique comment lui confier une tâche.
+
+## Fichiers d’instructions [#instruction-files]
+
+`AGENTS.md`, à la racine du dépôt, est le seul fichier d’instructions. Codex, Cursor, GitHub Copilot et les autres agents qui suivent la convention `AGENTS.md` le lisent directement. Claude Code lit `CLAUDE.md`, qui ne contient que la ligne `@AGENTS.md` et l’importe ainsi. Aucun dossier sous la racine n’a de fichier d’instructions à lui.
+
+`AGENTS.md` contient, dans cet ordre : les commandes, la définition de terminé, les pages de la documentation et les skills des fournisseurs à lire d’abord pour chaque type de tâche, l’emplacement du code, les règles sans exception et les chemins soumis à relecture humaine. Tout le reste se trouve dans les pages de la documentation qu’il lie, car chaque agent charge le fichier entier à chaque session. Son premier paragraphe se termine par « The task's instructions override this file » : la tâche que vous écrivez est donc l’endroit où vous l’élargissez ou le restreignez pour une modification.
+
+`bun run check:agent-files` garde le fichier court et en accord avec le code. Il échoue quand :
+
+- `AGENTS.md` dépasse <RepositoryFact name="agentsFileMaxWords" /> mots ; il en compte aujourd’hui <RepositoryFact name="agentsFileWords" /> ;
+- il nomme une skill que `skills-lock.json` ne verrouille pas ;
+- sa liste des chemins soumis à relecture humaine omet un chemin de `src/modules/_core/constants/human-review.ts` ;
+- `CLAUDE.md` contient autre chose que `@AGENTS.md`.
+
+## Skills et documentation des paquets [#skills-and-package-docs]
+
+`bun run skills:sync` installe les skills des fournisseurs que verrouille `skills-lock.json`, uniquement pour les bibliothèques que le code utilise, et lie chacune dans `.claude/skills/`. [Skills pour agents](/docs/tooling/agent-skills) explique le verrouillage, les mises à jour et les vérifications qui gardent les skills en accord avec les paquets. `AGENTS.md` nomme la skill à lire pour chaque type de tâche, comme `start-core` pour une fonction serveur.
+
+Certains paquets livrent leur propre documentation, toujours conforme à la version installée : TanStack Start, Router et Table placent des skills dans `node_modules/@tanstack/<package>/skills`, et Vite+ place sa documentation dans `node_modules/vite-plus/docs`, qu’`AGENTS.md` demande à un agent de lire avant de modifier la chaîne d’outils.
+
+## Réglages des agents [#agent-settings]
+
+`.claude/settings.json` est versionné, donc chaque session de Claude Code dans le dépôt démarre avec les mêmes règles. Il refuse les commandes qui réécrivent l’historique partagé, sautent un hook Git, fusionnent à la main, déploient ou modifient la préproduction, la production ou un secret, et il refuse la lecture des fichiers qui contiennent des secrets. Il demande avant de modifier un chemin soumis à relecture humaine. Ses deux hooks formatent et passent au linter chaque fichier que l’agent modifie, et indiquent un port libre pour les tests navigateur au démarrage d’une session. [Permissions et relecture humaine](/docs/agents/human-review) liste chaque règle. Les autres agents ont leurs propres formats de réglages ; pour eux, `AGENTS.md` énonce les mêmes règles en toutes lettres.
+
+## Secrets [#secrets]
+
+Les réglages refusent la lecture de `.env*` hors des `.env.example` et `.env.test` versionnés, de `.dev.vars*` et de `.cloudflare/secrets.*`. Un agent travaille avec les valeurs d’exemple et de test : les projets Vitest et le build de test lisent `.env.test` ([Environnement et bindings](/docs/reference/environment)). Gardez aussi les secrets hors de la tâche. Si votre agent peut exécuter ses commandes dans un sandbox, activez-le.
+
+## Recherche dans le code [#code-search]
+
+Les agents trouvent le code par recherche de texte, avec `grep` ou `rg`, et en lisant les fichiers que nomment `AGENTS.md` et la documentation. Le dépôt ne versionne aucune configuration de serveur MCP ni aucun index du code : chaque agent lit les mêmes fichiers que tout le monde, et rien de ce sur quoi il s’appuie ne peut devenir obsolète entre une modification et la prochaine indexation.
+
+## Un worktree et un port à lui [#worktree-and-port]
+
+Chaque agent travaille dans son propre worktree Git, sur sa propre branche, comme le décrit [Git et pull requests](/docs/conventions/git-workflow). `git worktree add` lance le hook `post-checkout`, qui installe le répartiteur des hooks Git et les dépendances du nouveau worktree, et `vp hooks status` indique si les hooks y sont actifs.
+
+Au démarrage d’une session de Claude Code, `src/platform/agent-hooks/output-free-test-port.ts` affiche le premier port de <RepositoryFact name="testServerFirstPort" /> à <RepositoryFact name="testServerLastPort" /> sur lequel rien n’écoute, avec la `PLAYWRIGHT_BASE_URL` à utiliser pour les tests navigateur, ou indique que tous les ports sont pris. [Plusieurs agents à la fois](/docs/agents/parallel-agents) explique pourquoi chaque agent a besoin de son propre port.
+
+## Pages associées
+
+- [Planifier et confier une modification](/docs/agents/plan-and-prompt)
+- [Permissions et relecture humaine](/docs/agents/human-review)
+- [Skills pour agents](/docs/tooling/agent-skills)
+- [Un modèle d’AGENTS.md pour un SaaS](/blog/agents-md-for-a-real-saas)

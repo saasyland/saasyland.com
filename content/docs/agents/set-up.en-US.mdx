@@ -1,0 +1,51 @@
+---
+title: "Set up your agent"
+description: "The instruction file every agent loads, the skills and package docs it reads, the Claude Code settings, and a worktree and port per agent."
+metaTitle: "Set up a coding agent: instructions, skills, settings"
+---
+
+A coding agent works on this repository with the same files and commands as a person, and reads a few files that only agents read. This page lists them in the order an agent meets them. Once your agent is set up, [Plan and prompt a change](/docs/agents/plan-and-prompt) explains how to hand it a task.
+
+## Instruction files [#instruction-files]
+
+`AGENTS.md` at the repository root is the one instruction file. Codex, Cursor, GitHub Copilot and the other agents that follow the `AGENTS.md` convention read it directly. Claude Code reads `CLAUDE.md`, which holds only the line `@AGENTS.md` and so imports it. No folder below the root has an instruction file of its own.
+
+`AGENTS.md` holds, in this order: the commands, the definition of done, the docs pages and vendor skills to read first for each kind of task, where code goes, the rules without exceptions and the paths under human review. Everything else lives in the docs pages it links, because every agent loads the whole file in every session. Its first paragraph ends with "The task's instructions override this file", so the task you write is where you widen or narrow it for one change.
+
+`bun run check:agent-files` keeps the file short and in step with the code. It fails when:
+
+- `AGENTS.md` has more than <RepositoryFact name="agentsFileMaxWords" /> words; today it has <RepositoryFact name="agentsFileWords" />;
+- it names a skill that `skills-lock.json` does not lock;
+- its list of paths under human review leaves out a path of `src/modules/_core/constants/human-review.ts`;
+- `CLAUDE.md` holds anything but `@AGENTS.md`.
+
+## Skills and package docs [#skills-and-package-docs]
+
+`bun run skills:sync` installs the vendor skills that `skills-lock.json` pins, only for the libraries the code uses, and links each one into `.claude/skills/`. [Agent skills](/docs/tooling/agent-skills) explains the pins, the updates and the checks that keep the skills in step with the packages. `AGENTS.md` names the skill to read for each kind of task, such as `start-core` for a server function.
+
+Some packages ship their own docs, which always match the installed version: TanStack Start, Router and Table keep skills in `node_modules/@tanstack/<package>/skills`, and Vite+ keeps its documentation in `node_modules/vite-plus/docs`, which `AGENTS.md` asks an agent to read before it changes the toolchain.
+
+## Agent settings [#agent-settings]
+
+`.claude/settings.json` is committed, so every Claude Code session in the repository starts with the same rules. It refuses the commands that rewrite shared history, skip a Git hook, merge by hand, deploy or change preview, production or a secret, and it refuses reads of the files that hold secrets. It asks before an edit to a path under human review. Its two hooks format and lint each file the agent edits and name a free browser test port when a session starts. [Permissions and human review](/docs/agents/human-review) lists each rule. Other agents have settings formats of their own; for them, `AGENTS.md` states the same rules in words.
+
+## Secrets [#secrets]
+
+The settings refuse reads of `.env*` other than the committed `.env.example` and `.env.test`, of `.dev.vars*` and of `.cloudflare/secrets.*`. An agent works with the example and test values: the Vitest projects and the test build read `.env.test` ([Environment variables](/docs/reference/environment)). Keep secrets out of the task too. If your agent can run its commands in a sandbox, turn it on.
+
+## Code search [#code-search]
+
+Agents find code with text search, such as `grep` or `rg`, and by reading the files that `AGENTS.md` and the docs name. The repository commits no MCP server configuration and no code index, so every agent reads the same files as everyone else, and nothing it relies on can go stale between a change and the next index run.
+
+## A worktree and a port of its own [#worktree-and-port]
+
+Each agent works in its own Git worktree, on its own branch, as [Git and pull requests](/docs/conventions/git-workflow) describes. `git worktree add` runs the `post-checkout` hook, which installs the Git hook dispatcher and the dependencies of the new worktree, and `vp hooks status` shows whether the hooks are active there.
+
+When a Claude Code session starts, `src/platform/agent-hooks/output-free-test-port.ts` prints the first port from <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" /> that nothing listens on, with the `PLAYWRIGHT_BASE_URL` to run the browser tests with, or says that every port is taken. [Several agents at once](/docs/agents/parallel-agents) explains why each agent needs its own port.
+
+## Related pages
+
+- [Plan and prompt a change](/docs/agents/plan-and-prompt)
+- [Permissions and human review](/docs/agents/human-review)
+- [Agent skills](/docs/tooling/agent-skills)
+- [An AGENTS.md template for a SaaS](/blog/agents-md-for-a-real-saas)

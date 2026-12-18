@@ -1,0 +1,46 @@
+---
+title: "Dokumentacja i wpisy zgodne z kodem"
+description: "Które teksty aktualizuje zmiana agenta, jak dokumentacja wyświetla liczby z kodu, co wyłapują kontrole, a co wyłapie tylko czytelnik."
+metaTitle: "Dokumentacja, README i wpisy zgodne z kodem"
+---
+
+Zmiana, przez którą zdanie przestaje być prawdą, nie jest ukończona. `AGENTS.md` wymaga, żeby każda zmiana aktualizowała README, dokumentację we wszystkich językach i teksty serwisu, których dotyczy, a zmiana strony głównej nagrywała od nowa obrazy w README. Ta strona pokazuje, jak teksty pozostają prawdziwe: liczby pochodzą z kodu, kontrole wyłapują większość rozbieżności, a resztę wyłapuje czytelnik.
+
+## Co aktualizuje zmiana [#what-a-change-updates]
+
+- **Strony dokumentacji**, które opisują to, co się zmieniło, we wszystkich <RepositoryFact name="languages" /> językach, napisane tak, jak opisują [Tłumaczenia i treści](/docs/conventions/translations).
+- **README**, gdy opisuje to, co się zmieniło.
+- **Teksty serwisu**: stronę główną, strony funkcji i komunikaty w `messages/<locale>/`. Zmiana tego, co pokazuje strona główna lub strona funkcji, nagrywa też od nowa prezentację i obrazy w README poleceniem `bun run readme:media`.
+- **Wpis na liście zmian** pull requesta ([Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Nieścisłość znaleziona w kodzie, którego zmiana nie dotyczy, dostaje własny pull request.
+
+## Liczby pochodzą z kodu [#numbers-come-from-the-code]
+
+Dokumentacja nigdy nie wpisuje ręcznie liczby, limitu ani listy, które definiuje kod. `<RepositoryFact>` wyświetla jedną wartość, a `<RepositoryTable>` tabelę, obie z `REPOSITORY_FACTS`, które `bun run generate:repository-facts` zbiera z kodu, albo ze stałych, które importują. Strona, która podaje próg pokrycia, wyświetla w ten sposób <RepositoryFact name="coverageThreshold" unit="percent" />, więc zmiana progu w kodzie zmienia stronę. Teksty serwisu biorą liczby z tych samych faktów albo z `src/data`, przez argumenty komunikatów.
+
+## Co wyłapują kontrole [#what-the-checks-catch]
+
+| Kontrola                | Wyłapuje                                                                                                                                   |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| `check:content`         | Stronę dokumentacji, wpis na blogu lub na liście zmian, którego tłumaczenia różnią się linkami, kodem w tekście, komponentami lub tabelami |
+| `check:docs-references` | Ścieżkę, skrypt lub stałą w tekście, których nie ma w gałęzi                                                                               |
+| `check:docs-anchors`    | Link do nagłówka, którego nie ma na stronie docelowej                                                                                      |
+| `check:glossary`        | Tekst po niemiecku lub po polsku z terminem, na który nie pozwala jego słownik                                                             |
+| `check:i18n`            | Komunikat, którego brakuje w którymś języku, albo komunikat, który psuje swój format                                                       |
+| `check:agent-files`     | `AGENTS.md` ponad limitem słów, z nieprzypiętą umiejętnością albo bez którejś ścieżki wymagającej przeglądu przez człowieka                |
+| `readme.test.ts`        | Wartość, skrypt, plik lub trasę w README, których nie ma w kodzie                                                                          |
+| `llms-txt.test.ts`      | Link w `public/llms.txt` do strony, której serwis nie udostępnia, albo pominiętą sekcję dokumentacji                                       |
+
+[Czego pilnuje każda kontrola](/docs/testing/checks) zawiera pełną listę.
+
+## Co wyłapie tylko czytelnik [#what-only-a-reader-catches]
+
+Kontrola porównuje tekst z nazwami i wartościami w kodzie; nie oceni, czy zdanie jest prawdziwe. Twierdzenie o tym, co robi funkcja, jak szybka jest strona albo jak jeden produkt wypada na tle innego, sprawdza człowiek, który porównuje je z kodem, pomiarem lub cytowanym źródłem, zanim zmiana zostanie scalona. Dotyczy to przede wszystkim bloga i strony głównej, które zawierają najwięcej twierdzeń i którym czytelnicy ufają najbardziej. Tłumaczenie czyta ktoś, kto zna dany język, mając pod ręką przewodniki po stylu [niemieckim](/docs/conventions/german-style) i [polskim](/docs/conventions/polish-style), tam gdzie mają zastosowanie.
+
+## Powiązane strony
+
+- [Tłumaczenia i treści](/docs/conventions/translations)
+- [Czego pilnuje każda kontrola](/docs/testing/checks)
+- [Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge)
+- [Dryf dokumentacji](/blog/documentation-drift-numbers-from-code)

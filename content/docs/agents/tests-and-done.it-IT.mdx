@@ -1,0 +1,38 @@
+---
+title: "I test e la definizione di fatto"
+description: "I test che porta la modifica di un agente, la definizione di fatto, i test che non modifica mai per farli passare e il rapporto con cui chiude ogni compito."
+metaDescription: "I test della modifica di un agente, la definizione di fatto, i test che non modifica mai per farli passare e il rapporto con cui chiude il compito."
+metaTitle: "I test e la definizione di fatto per gli agenti di codice"
+---
+
+La modifica di un agente è fatta alle stesse condizioni di quella di chiunque: i comandi della [definizione di fatto](/docs/testing#definition-of-done) escono con 0 sul branch che fa il push, la CI passa sulla pull request e di nuovo nella coda di merge, e `bun scripts/enqueue-pr.ts <number>` l’ha messa in coda. `AGENTS.md` ripete questa definizione sotto un titolo proprio e aggiunge una frase per gli agenti: nient’altro conta come fatto, nemmeno un riepilogo che lo dice.
+
+## I test che porta la modifica [#tests-the-change-carries]
+
+- **Test unitari, di integrazione e dei componenti** accanto al codice che testano, nella sua cartella `__test__` ([Test unitari, di integrazione e dei componenti](/docs/testing/unit-tests)). [Scrivere i test](/docs/testing/writing-tests) mostra lo schema per un caso d’uso, un fornitore, un flusso di autenticazione e un componente.
+- **La copertura di ogni riga che aggiunge.** Il codice misurato resta al <RepositoryFact name="coverageThreshold" unit="percent" />, e un ramo che nessun test può raggiungere si cancella invece di coprirlo con uno stub ([Copertura del codice e dei flussi](/docs/testing/coverage)).
+- **Un flusso per ogni comportamento di utenti o amministratori**, in `e2e/data/<feature>.flows.ts`, con il test nel browser che lo esegue. `bun run check:flows` fallisce su un flusso il cui test è sparito o viene saltato, o che non dice perché non ne ha uno.
+- **Le spec del browser che coprono la modifica**, eseguite su una porta tutta dell’agente ([Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Una modifica solo alla documentazione può saltarle, mai la build.
+
+## I test che un agente non modifica per farli passare [#tests-an-agent-does-not-edit]
+
+`AGENTS.md` dice: «Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why.» Un test che fallisce è un riscontro. O la modifica ha rotto un comportamento che il test descrive, e la modifica è sbagliata, oppure il comportamento deve cambiare, e allora il compito lo dice.
+
+Lo stesso vale per ciò con cui un test confronta: uno screenshot di riferimento, l’esito di un flusso, il testo atteso di un’email. Quando una modifica deve spostarne uno, il compito lo nomina, e l’agente lo aggiorna di proposito, come i nuovi screenshot con `bun run test:visual:update` ([Aggiornare gli screenshot di riferimento](/docs/testing/browser-tests#updating-the-baselines)). Un’aspettativa che si sposta senza che il compito lo chieda è un test modificato per farlo passare.
+
+## Il rapporto finale [#the-final-report]
+
+`AGENTS.md` chiude ogni compito con un rapporto su:
+
+- i test che l’agente ha cambiato, e perché;
+- i controlli che ha saltato o visto fallire;
+- tutto ciò che è stato trattato come caso speciale o lasciato da fare.
+
+Il rapporto è ciò che legge chi rivede, accanto al diff. Un controllo che è fallito ed è stato rieseguito, una spec che non è stata eseguita o un passo lasciato per dopo sta nel rapporto, così chi rivede non deve cercarlo nei log ([Revisione, coda di merge e changelog](/docs/agents/review-and-merge)).
+
+## Pagine correlate
+
+- [Come viene verificato il codice](/docs/testing)
+- [I controlli che decidono](/docs/agents/checks)
+- [Scrivere i test](/docs/testing/writing-tests)
+- [Guardrail, non prompt](/blog/ai-coding-agent-guardrails)

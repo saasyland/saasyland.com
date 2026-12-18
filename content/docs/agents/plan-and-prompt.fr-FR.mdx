@@ -1,0 +1,54 @@
+---
+title: "Planifier et confier une modification"
+description: "Ce que nomme une tâche pour un agent de code, pourquoi l’agent écrit un plan avant le code et comment garder une tâche dans une session, avec son état dans des fichiers."
+metaDescription: "Ce que nomme une tâche pour un agent de code, pourquoi l’agent écrit un plan avant le code et comment garder une tâche dans une seule session."
+metaTitle: "Planifier et confier une modification à un agent de code"
+---
+
+Un agent termine la tâche qu’on lui donne, pas celle que vous aviez en tête. Une tâche qui nomme son résultat, ses vérifications et ses limites donne une modification que vous pouvez relire en une fois ; une tâche qui ne nomme que des fichiers donne ces fichiers modifiés. Cette page montre quoi écrire, et quel plan demander avant tout code.
+
+## Écrire la tâche [#write-the-task]
+
+Une tâche qu’un agent peut mener à bout nomme :
+
+- **Le résultat**, tel qu’une visiteuse, un client ou un administrateur le voit, plutôt que les fichiers à modifier.
+- **Les parcours** qu’elle ajoute ou modifie, par leur `id` dans `e2e/data/<feature>.flows.ts`. Chaque parcours des utilisateurs et des administrateurs y figure avec le test navigateur qui le réalise ; un nouveau comportement reçoit donc un nouveau parcours, et `bun run check:flows` échoue tant que son test manque.
+- **Les vérifications qui l’acceptent** : la [définition de terminé](/docs/testing#definition-of-done) et les specs navigateur qui couvrent la modification.
+- **Les chemins soumis à relecture humaine** qu’elle touche, et si une personne a donné son accord pour eux. Sans cet accord, l’agent laisse ces chemins de côté et dit ce dont ils auraient besoin ([Permissions et relecture humaine](/docs/agents/human-review)).
+- **Ce qui ne bouge pas** : les fichiers qui appartiennent à une autre tâche, le comportement qui ne doit pas changer et tout ce que vous déciderez plus tard.
+
+Le premier paragraphe d’`AGENTS.md` se termine par « The task's instructions override this file » : la tâche est donc l’endroit où vous donnez un accord ou restreignez la portée pour une modification. N’écrivez que ce qui est propre à la tâche : `AGENTS.md` est déjà chargé, et ses règles s’appliquent sans être répétées.
+
+Un exemple de tâche qui nomme les cinq :
+
+- Ajoutez à chaque page de leçon un bouton « Copier le lien » qui copie l’adresse de la leçon.
+- Ajoutez le parcours `lesson-copy-link` à `e2e/data/courses.flows.ts`, avec son test navigateur.
+- Terminé quand la définition de terminé passe, avec les specs des leçons.
+- Aucun chemin soumis à relecture humaine.
+- Laissez le lecteur des leçons tel quel.
+
+## Planifier avant le code [#plan-before-code]
+
+Demandez d’abord un plan, et lisez-le avant que l’agent n’écrive du code. Le plan liste les fichiers qu’il modifiera, les parcours et les tests qu’il ajoutera, les pages de la documentation et les langues qu’il mettra à jour, les chemins soumis à relecture humaine qu’il toucherait et les commandes qu’il lancera pour vérifier la modification. Corriger un plan coûte un message ; corriger une modification terminée coûte une relecture et une deuxième modification. Un plan révèle aussi un accord manquant avant que le moindre code n’existe.
+
+## Indiquer les bonnes pages [#point-it-at-the-right-pages]
+
+`AGENTS.md` associe à chaque type de tâche la page de la documentation et la skill de fournisseur à lire d’abord, comme [Ajouter un module](/docs/guides/add-a-module) pour une table ou la skill `polar-integration` pour les paiements. Nommer cette page dans la tâche garantit que l’agent la lit. Les conventions nomment une référence à copier pour chaque type de code, comme `src/modules/course` pour un module et `src/routes/admin.courses.index.tsx` pour une route, et une modification qui en copie une s’accorde avec le code qui l’entoure ([Conventions](/docs/conventions)).
+
+## Une tâche, une session, l’état dans des fichiers [#one-task-one-session]
+
+Commencez chaque tâche dans une nouvelle session, dans son propre worktree. Gardez ce dont la tâche aura besoin plus tard, comme le plan, les étapes faites et les questions ouvertes, dans un fichier ou dans la pull request plutôt que dans la conversation : une longue session condense ses messages précédents, et un détail qui n’existe que là peut disparaître. Une deuxième tâche reçoit une deuxième session, pour partir des fichiers et non des suppositions de la première.
+
+## Les instructions qui n’aident pas [#instructions-that-do-not-help]
+
+- **Répéter une règle que tient une vérification.** La vérification échoue que la tâche la répète ou non. Nommez plutôt la vérification ([Les vérifications qui décident](/docs/agents/checks)).
+- **Les majuscules et l’insistance.** Elles ne rendent pas une règle contraignante ; une vérification, si.
+- **Un objectif de couverture seul.** La couverture reste de toute façon à <RepositoryFact name="coverageThreshold" unit="percent" />. Demandez le comportement et son test, et la couverture suit.
+- **Un règlement collé dans la tâche.** Les longues instructions disputent l’attention de l’agent à `AGENTS.md` et à la documentation. Liez plutôt la page.
+
+## Pages associées
+
+- [Configurer votre agent](/docs/agents/set-up)
+- [Fonctionnalités, bugs et investigations](/docs/agents/features-bugs-investigations)
+- [Conventions](/docs/conventions)
+- [Agents de codage IA pour le SaaS en 2026](/blog/ai-coding-agents-repository-readiness)

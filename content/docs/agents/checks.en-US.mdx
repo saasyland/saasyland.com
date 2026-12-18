@@ -1,0 +1,49 @@
+---
+title: "The checks that decide"
+description: "Which check holds each rule of AGENTS.md, where it runs, and what no check can judge, so an agent knows which failures stop its change and why."
+metaTitle: "The checks that hold the rules of AGENTS.md"
+---
+
+`AGENTS.md` states the rules, and the checks hold them. An agent that breaks a rule a check holds finds out at the latest in CI, which runs the checks on the pull request and again in the merge queue. The table names what holds each of the <RepositoryFact name="agentsFileRules" /> rules without exceptions; [What each check enforces](/docs/testing/checks) describes each command, and [How the code is checked](/docs/testing#where-each-check-runs) shows where each one runs, from the commit hook to production.
+
+## Rule by rule [#rule-by-rule]
+
+| Rule in `AGENTS.md`                        | What holds it                                                                                                                                  |
+| ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. No comment but a one-line link          | `check:comments` and `code-style/no-comments`                                                                                                  |
+| 2. No disable comments, casts or `any`     | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` and `typescript/no-explicit-any` |
+| 3. No multi-line ternaries; one object     | `code-style/no-multiline-ternary` and `code-style/named-arguments`                                                                             |
+| 4. No `?? undefined`                       | `code-style/no-undefined-fallback` and `code-style/no-undefined-branch`                                                                        |
+| 5. Named constants                         | `no-magic-numbers` outside the tests; review in the tests                                                                                      |
+| 6. Server functions validate and authorize | `server-function-middleware.test.ts`                                                                                                           |
+| 7. One form pattern, one `DataGrid`        | Review                                                                                                                                         |
+| 8. Every string in every locale            | `check:i18n` and `check:content`                                                                                                               |
+| 9. Coverage and flows                      | `test:coverage` and `check:flows`                                                                                                              |
+| 10. Docs, README and changelog             | `check:content`, `check:docs-references`, `check:docs-anchors` and `readme.test.ts`                                                            |
+| 11. Conventional commits, linear history   | `prepare-commit-msg`, `commit-msg`, `scripts/enqueue-pr.ts` and the ruleset of `main`                                                          |
+| 12. Current dependencies                   | `minimumReleaseAge` in `bunfig.toml`, `check:skills` and `deps:audit`                                                                          |
+
+The checks of `AGENTS.md` itself run in `bun run check` too: `check:agent-files` keeps the file within its word budget, its skills locked, its list of paths under human review complete and `CLAUDE.md` importing it ([Set up your agent](/docs/agents/set-up#instruction-files)).
+
+## When a check fails [#when-a-check-fails]
+
+A failing check is the change's problem to fix at its cause. The messages name the file, the rule and usually the fix; [Troubleshooting](/docs/reference/troubleshooting) explains the ones that need more. An agent never skips a check, passes `--no-verify`, or edits a test or a check to pass, and when a check itself looks wrong, it stops and says why in its report. The checks under `src/platform/checks/` and the lint plugins under `src/platform/lint/` are under human review for the same reason: a change to a check changes what every later change is held to.
+
+## What no check judges [#what-no-check-judges]
+
+A green run says that the code follows the rules, not that it does what the task asked. Review still reads:
+
+- whether the change does what the task asked, and nothing else;
+- whether its tests check the behaviour, not only run the lines;
+- whether the copy reads well in each locale and its claims are true;
+- whether a change to a path under human review is right;
+- the rows above that say review.
+
+[Review, merge queue and changelog](/docs/agents/review-and-merge) describes that review.
+
+## Related pages
+
+- [What each check enforces](/docs/testing/checks)
+- [Lint and format](/docs/testing/lint-and-format)
+- [CI and the merge queue](/docs/testing/ci)
+- [Tests and the definition of done](/docs/agents/tests-and-done)

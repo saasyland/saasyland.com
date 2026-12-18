@@ -1,0 +1,37 @@
+---
+title: "Testy i definicja ukończenia"
+description: "Testy, które niesie zmiana agenta, definicja ukończenia, testy, których agent nigdy nie zmienia, żeby przeszły, i raport, którym kończy każde zadanie."
+metaTitle: "Testy i definicja ukończenia dla agentów AI"
+---
+
+Zmiana agenta jest ukończona na tych samych warunkach co zmiana każdej innej osoby: polecenia z [definicji ukończenia](/docs/testing#definition-of-done) kończą się kodem 0 na gałęzi, którą agent wypycha, CI przechodzi w pull requeście i ponownie w kolejce scalania, a `bun scripts/enqueue-pr.ts <number>` umieścił go w kolejce. `AGENTS.md` powtarza tę definicję pod własnym nagłówkiem i dodaje jedno zdanie dla agentów: nic innego nie liczy się jako ukończone, także podsumowanie, które tak twierdzi.
+
+## Testy, które niesie zmiana [#tests-the-change-carries]
+
+- **Testy jednostkowe, integracyjne i komponentów** obok testowanego kodu, w jego katalogu `__test__` ([Testy jednostkowe, integracyjne i komponentów](/docs/testing/unit-tests)). [Pisanie testów](/docs/testing/writing-tests) pokazuje wzorzec dla przypadku użycia, dostawcy, przepływu uwierzytelniania i komponentu.
+- **Pokrycie każdego dodanego wiersza.** Mierzony kod zostaje na poziomie <RepositoryFact name="coverageThreshold" unit="percent" />, a gałąź kodu, do której nie dociera żaden test, jest usuwana, a nie przykrywana atrapą ([Pokrycie kodu i przepływów](/docs/testing/coverage)).
+- **Przepływ dla każdego zachowania użytkownika lub administratora** w `e2e/data/<feature>.flows.ts`, razem z testem w przeglądarce, który go wykonuje. `bun run check:flows` kończy się błędem przy przepływie, którego test zniknął lub jest pomijany albo który nie podaje, dlaczego testu nie ma.
+- **Testy w przeglądarce, które obejmują zmianę**, uruchomione na własnym porcie agenta ([Uruchamianie obok innych worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Zmiana samej dokumentacji może je pominąć, ale nigdy buildu.
+
+## Testy, których agent nie zmienia, żeby przeszły [#tests-an-agent-does-not-edit]
+
+`AGENTS.md` mówi: „Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why.” Nieprzechodzący test to znalezisko. Albo zmiana zepsuła zachowanie, które opisuje test, i wtedy zmiana jest błędna, albo zachowanie ma się zmienić, i wtedy mówi o tym zadanie.
+
+To samo dotyczy tego, z czym test porównuje: wzorca wizualnego, wyniku przepływu, oczekiwanej treści e-maila. Gdy zmiana ma przesunąć któryś z nich, zadanie go wymienia, a agent aktualizuje go celowo, na przykład tworzy nowe wzorce poleceniem `bun run test:visual:update` ([Aktualizacja wzorców](/docs/testing/browser-tests#updating-the-baselines)). Oczekiwanie, które się zmienia, choć zadanie o to nie prosi, to test zmieniony po to, żeby przeszedł.
+
+## Raport końcowy [#the-final-report]
+
+`AGENTS.md` każe kończyć każde zadanie raportem, który podaje:
+
+- testy, które agent zmienił, i powód;
+- kontrole, które pominął albo które widział z błędem;
+- wszystko, co potraktował specjalnie lub zostawił niedokończone.
+
+Raport czyta recenzent obok diffu. Kontrola, która nie przeszła i została uruchomiona ponownie, test, którego nie uruchomiono, i krok odłożony na później są w raporcie, więc recenzent nie musi ich szukać w logach ([Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge)).
+
+## Powiązane strony
+
+- [Jak sprawdzany jest kod](/docs/testing)
+- [Kontrole, które rozstrzygają](/docs/agents/checks)
+- [Pisanie testów](/docs/testing/writing-tests)
+- [Bariery ochronne, nie prompty](/blog/ai-coding-agent-guardrails)

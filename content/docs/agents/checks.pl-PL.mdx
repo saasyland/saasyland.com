@@ -1,0 +1,49 @@
+---
+title: "Kontrole, które rozstrzygają"
+description: "Która kontrola pilnuje każdej reguły z AGENTS.md, gdzie działa i czego nie oceni żadna kontrola, żeby agent wiedział, które błędy zatrzymują jego zmianę."
+metaTitle: "Kontrole, które pilnują reguł z AGENTS.md"
+---
+
+`AGENTS.md` podaje reguły, a kontrole ich pilnują. Agent, który łamie regułę pilnowaną przez kontrolę, dowiaduje się o tym najpóźniej w CI, które uruchamia kontrole w pull requeście i ponownie w kolejce scalania. Tabela podaje, co pilnuje każdej z <RepositoryFact name="agentsFileRules" /> reguł bez wyjątków; [Czego pilnuje każda kontrola](/docs/testing/checks) opisuje każde polecenie, a [Jak sprawdzany jest kod](/docs/testing#where-each-check-runs) pokazuje, gdzie działa każda z nich, od hooka przy commicie po produkcję.
+
+## Reguła po regule [#rule-by-rule]
+
+| Reguła z `AGENTS.md`                                               | Co jej pilnuje                                                                                                                               |
+| ------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Bez komentarzy poza jednowierszowym linkiem                     | `check:comments` i `code-style/no-comments`                                                                                                  |
+| 2. Bez komentarzy wyłączających, rzutowań i `any`                  | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` i `typescript/no-explicit-any` |
+| 3. Bez wielowierszowych operatorów trójargumentowych; jeden obiekt | `code-style/no-multiline-ternary` i `code-style/named-arguments`                                                                             |
+| 4. Bez `?? undefined`                                              | `code-style/no-undefined-fallback` i `code-style/no-undefined-branch`                                                                        |
+| 5. Nazwane stałe                                                   | `no-magic-numbers` poza testami; przegląd w testach                                                                                          |
+| 6. Funkcje serwerowe walidują i autoryzują                         | `server-function-middleware.test.ts`                                                                                                         |
+| 7. Jeden wzorzec formularza, jeden `DataGrid`                      | Przegląd                                                                                                                                     |
+| 8. Każdy tekst w każdym języku                                     | `check:i18n` i `check:content`                                                                                                               |
+| 9. Pokrycie i przepływy                                            | `test:coverage` i `check:flows`                                                                                                              |
+| 10. Dokumentacja, README i lista zmian                             | `check:content`, `check:docs-references`, `check:docs-anchors` i `readme.test.ts`                                                            |
+| 11. Konwencjonalne commity, liniowa historia                       | `prepare-commit-msg`, `commit-msg`, `scripts/enqueue-pr.ts` i ruleset gałęzi `main`                                                          |
+| 12. Aktualne zależności                                            | `minimumReleaseAge` w `bunfig.toml`, `check:skills` i `deps:audit`                                                                           |
+
+Kontrole samego `AGENTS.md` też działają w `bun run check`: `check:agent-files` pilnuje, żeby plik mieścił się w limicie słów, jego umiejętności były przypięte, lista ścieżek wymagających przeglądu przez człowieka była pełna, a `CLAUDE.md` go importował ([Konfiguracja agenta](/docs/agents/set-up#instruction-files)).
+
+## Gdy kontrola nie przechodzi [#when-a-check-fails]
+
+Nieprzechodząca kontrola to problem zmiany, który trzeba usunąć u przyczyny. Komunikaty podają plik, regułę i zwykle poprawkę; [Rozwiązywanie problemów](/docs/reference/troubleshooting) wyjaśnia te, które wymagają więcej. Agent nigdy nie pomija kontroli, nie przekazuje `--no-verify` i nie zmienia testu ani kontroli, żeby przeszły, a gdy sama kontrola wygląda na błędną, przerywa pracę i podaje powód w raporcie. Kontrole w `src/platform/checks/` i wtyczki lintera w `src/platform/lint/` wymagają przeglądu przez człowieka z tego samego powodu: zmiana kontroli zmienia to, czemu podlega każda późniejsza zmiana.
+
+## Czego nie ocenia żadna kontrola [#what-no-check-judges]
+
+Zielony przebieg mówi, że kod przestrzega reguł, a nie że robi to, o co prosiło zadanie. Przegląd nadal sprawdza:
+
+- czy zmiana robi to, o co prosiło zadanie, i nic poza tym;
+- czy jej testy sprawdzają zachowanie, a nie tylko wykonują wiersze;
+- czy teksty dobrze się czyta w każdym języku i czy ich twierdzenia są prawdziwe;
+- czy zmiana ścieżki wymagającej przeglądu przez człowieka jest poprawna;
+- wiersze tabeli powyżej, w których jest przegląd.
+
+[Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge) opisuje ten przegląd.
+
+## Powiązane strony
+
+- [Czego pilnuje każda kontrola](/docs/testing/checks)
+- [Lint i formatowanie](/docs/testing/lint-and-format)
+- [CI i kolejka scalania](/docs/testing/ci)
+- [Testy i definicja ukończenia](/docs/agents/tests-and-done)

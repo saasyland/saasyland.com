@@ -1,0 +1,52 @@
+---
+title: "Revisione, coda di merge e changelog"
+description: "Come il branch verde di un agente arriva su main: la lettura del diff, una seconda lettura, la pull request, la voce del changelog e la coda di merge."
+metaTitle: "Rivedere la modifica di un agente e metterla in coda"
+---
+
+Un branch i cui controlli passano è pronto per la revisione, non per `main`. Questa pagina lo segue dalla lettura del proprio diff da parte dell’agente fino alla coda di merge, e dice che cosa legge una persona prima che ci entri.
+
+## L’agente legge il proprio diff [#the-agent-reads-its-own-diff]
+
+Prima del push, l’agente legge tutto il suo diff rispetto a `main` con `git diff origin/main...HEAD`, come farà chi rivede. Cerca ciò che nessun controllo trova: un valore scritto a mano dove esiste una costante, un commento che spiega invece di collegare, testi che sanno di traduzione, un file di un altro compito, resti del debug e ogni percorso soggetto a revisione umana. Ciò che trova va nella modifica, non nel rapporto.
+
+## Una seconda lettura con un contesto nuovo [#a-second-read-in-a-fresh-context]
+
+Un secondo agente, avviato in una sessione nuova con solo il compito e il diff, legge la modifica senza le ipotesi del primo. Trova ciò che il contesto dell’autore nasconde: un requisito che la modifica ha mancato, un test che esegue una riga senza verificare che cosa fa, un’affermazione della documentazione che il codice non sostiene. I suoi riscontri sono consigli. Non approva nulla e non blocca nulla: decidono i controlli e la persona che legge la modifica. Nemmeno GitHub esegue una revisione automatica sulle pull request ([Git e pull request](/docs/conventions/git-workflow)).
+
+## La pull request [#the-pull-request]
+
+- **Il titolo è il commit dello squash**, nel formato convenzionale senza emoji, come `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` aggiunge l’emoji quando mette la pull request in coda.
+- **La descrizione segue `.github/pull_request_template.md`**: un riepilogo di che cosa è cambiato e perché, il piano di test con i comandi che l’agente ha eseguito e i loro risultati, e la documentazione che ha aggiornato.
+- **Il testo dà solo motivi tecnici.** Non racconta mai una conversazione e non dice mai chi ha chiesto o approvato la modifica, e nomina ogni percorso soggetto a revisione umana che la modifica tocca.
+- **Nessuna attribuzione all’IA.** Nessun trailer `Co-Authored-By` per uno strumento di IA e nessuna riga «Generated with», né nei commit né nella descrizione; l’hook `commit-msg` rifiuta un messaggio di commit che ne contiene uno ([Hook Git](/docs/testing/checks#git-hooks)).
+
+## La voce del changelog [#the-changelog-entry]
+
+Quando la pull request ha il suo numero, l’agente aggiunge `content/changelog/<number>.<locale>.mdx` in ogni lingua: un elenco puntato di che cosa è cambiato per chi usa il codice, con i link alle pagine della documentazione coinvolte, senza data. Nell’esecuzione di CI della pull request, `bun run check` fallisce finché manca la voce in inglese, e `check:content` confronta con essa ogni traduzione ([Git e pull request](/docs/conventions/git-workflow)).
+
+## Che cosa legge una persona [#what-a-person-reads]
+
+La persona che rivede la modifica di un agente legge, in quest’ordine:
+
+1. il compito e il piano che l’agente ha scritto per esso;
+2. il rapporto finale dell’agente: i test che ha cambiato e perché, i controlli che ha saltato o visto fallire, e che cosa ha lasciato da fare ([I test e la definizione di fatto](/docs/agents/tests-and-done#the-final-report));
+3. il diff, con i percorsi soggetti a revisione umana per primi;
+4. il preview della pull request, all’indirizzo `pr-<number>` che la CI collega in cima alla descrizione, per ogni modifica che un visitatore può vedere.
+
+## Nella coda di merge [#into-the-merge-queue]
+
+Quando la CI è verde sulla pull request e la sua voce del changelog è pronta, la modifica entra nella coda di merge:
+
+```sh
+bun scripts/enqueue-pr.ts 280
+```
+
+Lo script fallisce con un titolo che non segue il formato dei commit, imposta come titolo l’oggetto che scriverebbe l’hook del commit e chiede a GitHub di fare il merge della pull request tramite la coda appena i suoi controlli passano. La coda la testa di nuovo sopra `main` e sopra le pull request che la precedono, poi la condensa in un solo commit su `main`. Una pull request che fallisce nella coda ne esce: l’agente corregge la causa, fa il push ed esegue di nuovo lo script. Nessuno fa il merge a mano, e le impostazioni degli agenti rifiutano `gh pr merge` ([Merge](/docs/conventions/git-workflow#merging), [Coda di merge](/docs/testing/ci#merge-queue)).
+
+## Pagine correlate
+
+- [Git e pull request](/docs/conventions/git-workflow)
+- [La CI e la coda di merge](/docs/testing/ci)
+- [Permessi e revisione umana](/docs/agents/human-review)
+- [Revisionare il codice generato dall’AI](/blog/reviewing-ai-generated-code)

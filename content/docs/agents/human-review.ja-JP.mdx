@@ -1,0 +1,66 @@
+---
+title: "権限と人によるレビュー"
+description: "人の了承がなければエージェントが変更しないパス、ラベルのチェック、Claude Code が拒否するコマンド、そのフック、そしてマージがひとりでに行うこと。"
+metaTitle: "エージェントの権限と人によるレビューが必要なパス"
+---
+
+誰が支払うか、誰が何を開けるか、シークレットがどこへ行くか、その後のすべての変更が何と照らし合わされるかを決めるファイルがあります。エージェントがそれらを変更するのは、タスクの中で人が明示的に了承したときだけです。また、エージェントが決して実行しないコマンドもあります。このページでは両方と、リポジトリがそれをどう適用しているかを示します。
+
+## 人によるレビューが必要なパス [#paths-under-human-review]
+
+一覧は `src/modules/_core/constants/human-review.ts` にあります。<RepositoryFact name="humanReviewPaths" />。
+
+これらはいくつかのグループに分かれ、`AGENTS.md` がそれぞれの理由を示しています。
+
+- **データベースのマイグレーション**。本番のデータベースに適用され、元に戻せません。
+- **支払い、ライセンス、アフィリエイトの紹介**。ライセンスの Webhook とユースケース、Polar の各 Webhook イベントが到達するコードである `polar.webhooks.ts` を含む `src/integrations/polar/`、そして `src/integrations/affonso/` です。
+- **サインイン**。`src/integrations/better-auth/` には、セッション、トークン、権限、プラグインがあります。
+- **有料コンテンツ**。`src/modules/lesson/lesson.access.ts` は、誰が有料のレッスンを開けるかを決めます。
+- **CLI のライセンス API**。ライセンスキーを有効化し、確認し、解放します。
+- **デプロイの設定とシークレット**。`cloudflare.config.ts`、`.env*` のファイル、ワークフローです。
+- **チェックとこの一覧**。チェック、リントのルール、フック、上限を定めるファイル、エージェントの設定、そして `src/modules/_core/constants/human-review.ts` 自体です。どの変更も、自分を判定するものを緩められないようにするためです。
+
+`AGENTS.md` も同じパスを挙げており、1 つでも欠けると `bun run check:agent-files` が失敗します。Claude Code は、これらのどれかを編集する前に確認を求めます。`.claude/settings.json` の確認ルールはこれらのパスだけで構成されており、`src/__test__/agent-settings.test.ts` がそれを確かめています。
+
+## エージェントが代わりにすること [#what-the-agent-does-instead]
+
+了承がなければ、エージェントはそのパスに手を付けずにタスクの残りを終え、そのパスに何が必要でなぜなのかを報告に書きます。了承があれば、エージェントはそのパスを変更し、コミットメッセージとプルリクエストでそのパスを挙げます。レビューする人がそれを踏まえて読めるようにするためです（[Git とプルリクエスト](/docs/conventions/git-workflow)）。了承は、変更を出荷する前ではなく、コードを書く前に必要です。理由は [マージがひとりでに行うこと](#what-a-merge-does-by-itself) にあります。
+
+## ラベルのチェック [#the-label-check]
+
+`.github/workflows/human-review.yml` は、プルリクエストが開かれたとき、再び開かれたとき、レビューの準備ができたとマークされたとき、新しいコミットが届いたとき、ラベルが追加または削除されたときに、`Human review label` ジョブを実行します。ワークフローは `pull_request_target` で実行されるため、GitHub はデフォルトブランチのワークフローを使います。ワークフローはデフォルトブランチをチェックアウトし、プルリクエストが変更するファイルを、名前が変わったファイルは両方の名前で一覧にして、そのブランチの `src/platform/ci/verify-human-review.ts` を一覧に対して実行します。プルリクエストを判定する一覧、スクリプト、ワークフローはすべて `main` から来ており、プルリクエストのコードは一切実行されません。
+
+- 人によるレビューが必要なパスを変更しないプルリクエストは通ります。
+- そうしたパスを変更するプルリクエストは失敗し、メッセージにパスが並びます。変更を読んだ人が `human-review-approved` ラベルを追加するまでこの状態が続きます。ラベルを追加するとチェックが再実行され、通ります。`AGENTS.md` は、すべてのエージェントにこのラベルを決して追加しないよう伝えています。
+- ラベルの付いたプルリクエストに新しいコミットが届くと、チェックはラベルを外して失敗します。人が新しいコミットを読み、ラベルを付け直すまでこの状態が続きます。GitHub が古くなったレビューを取り消すのと同じ考え方です。ジョブがプルリクエストに書き込めるのは、この 1 つの呼び出しのためです。
+- マージキューでは、ジョブはすぐに成功を報告し、スクリプトは実行しません。
+
+## エージェントが決して実行しないコマンド [#commands-an-agent-never-runs]
+
+`AGENTS.md` は、すべてのエージェントに、デプロイ、Worker のバージョンのアップロード、リモートのマイグレーションの適用、シークレットの変更を決してしないよう伝えています。それらは CI が行います。Claude Code に対しては、`.claude/settings.json` が次のものを拒否します。
+
+- `git push --force-with-lease` 以外の強制プッシュ。
+- `--no-verify`、`git commit -n`、`-c core.hooksPath` による Git フックの省略。
+- `gh pr merge` による手作業のマージ。マージはマージキューが行います（[レビュー、マージキュー、変更履歴](/docs/agents/review-and-merge)）。
+- `cf deploy`、`cf workers versions create`、`cf workers versions deploy`、`cf workers secrets`、`cf d1 migrations apply`、`--remote` や `--secrets-file` を付けたすべてのコマンド、そしてデプロイのスクリプト。
+- プレビューと本番のデータベースをマイグレーション、調査、変更するスクリプトと、管理者ロールの付与、注文の補完、コースの同期、動画の公開を行うスクリプト。
+- `bun run check:fix` と `vp check --fix`。変更が触れていないファイルまで書き換えるためです。
+- `bun test`。Vitest ではなく Bun のテストランナーを実行するためです。
+- `.env.example` と `.env.test` を除く `.env*`、`.dev.vars*`、`.cloudflare/secrets.*` の読み取り。
+
+`src/__test__/agent-settings.test.ts` は、これらのルールの中核を確かめています。強制プッシュ、フックの省略、`gh pr merge`、デプロイ、バージョンのアップロード、リモートのマイグレーション、シークレットのコマンド、`bun run check:fix`、`bun test`、そして `.env*` と `.cloudflare/secrets.*` の読み取りで、許可されるのは `.env.example` と `.env.test` だけです。
+
+## フック [#hooks]
+
+Claude Code がファイルを編集または作成するたびに、`src/platform/agent-hooks/format-edited-file.ts` がそのファイルに `vp fmt` を実行し、JavaScript や TypeScript のファイルには `vp lint --fix` も実行します。リポジトリの外のファイルには手を付けません。それでもリンターが問題を報告する場合、フックはその出力をエージェントに返し、エージェントは先に進む前にそれを直します。セッションが始まると、`src/platform/agent-hooks/output-free-test-port.ts` がブラウザーテスト用の空きポートを示します（[エージェントを設定する](/docs/agents/set-up#worktree-and-port)）。
+
+## マージがひとりでに行うこと [#what-a-merge-does-by-itself]
+
+`main` に届いたすべてのコミットは `.github/workflows/deploy.yml` を実行します。このワークフローはコミットをプレビューに、続いて本番環境にデプロイし、その途中でデータベースのマイグレーションを適用し、最後にリリースを公開します。先にチェックを再実行するのは、マージキューがテストしていないコミットの場合だけです（[デプロイとリリース](/docs/testing/deployments)）。マージされた変更はひとりでに本番環境に届くため、人によるレビューが必要なパスについての人の了承は、変更を書く前に必要です。
+
+## 関連ページ
+
+- [エージェントを設定する](/docs/agents/set-up)
+- [レビュー、マージキュー、変更履歴](/docs/agents/review-and-merge)
+- [Git とプルリクエスト](/docs/conventions/git-workflow)
+- [デプロイとリリース](/docs/testing/deployments)

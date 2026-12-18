@@ -1,0 +1,37 @@
+---
+title: "テストと完了の定義"
+description: "エージェントの変更に含めるテスト、完了の定義、通すために決して書き換えないテスト、そして各タスクを締めくくる報告。"
+metaTitle: "コーディングエージェントのテストと完了の定義"
+---
+
+エージェントの変更が完了する条件は、ほかの誰の変更とも同じです。[完了の定義](/docs/testing#definition-of-done) のコマンドが、プッシュするブランチで終了コード 0 で終わり、CI がプルリクエストで通り、マージキューでももう一度通り、`bun scripts/enqueue-pr.ts <number>` でキューに入っていることです。`AGENTS.md` はこの定義を独自の見出しのもとで繰り返し、エージェント向けに 1 文を加えています。ほかのものは完了とみなさず、完了したと述べる要約も含みません。
+
+## 変更に含めるテスト [#tests-the-change-carries]
+
+- **ユニットテスト、統合テスト、コンポーネントテスト**。テスト対象のコードの隣の `__test__` フォルダーに置きます（[ユニットテスト、統合テスト、コンポーネントテスト](/docs/testing/unit-tests)）。ユースケース、プロバイダー、認証フロー、コンポーネントのそれぞれの書き方は [テストを書く](/docs/testing/writing-tests) で示しています。
+- **追加したすべての行のカバレッジ**。計測対象のコードは <RepositoryFact name="coverageThreshold" unit="percent" /> に保たれ、どのテストも到達できない分岐はスタブで覆わずに削除します（[コードカバレッジとフローカバレッジ](/docs/testing/coverage)）。
+- **ユーザーや管理者のすべての振る舞いに対するフロー**。`e2e/data/<feature>.flows.ts` に、それを実行するブラウザーテストとともに置きます。テストがなくなった、またはスキップされたフローや、テストがない理由を述べていないフローがあると、`bun run check:flows` が失敗します。
+- **変更をカバーするブラウザーのスペック**。エージェント専用のポートで実行します（[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)）。ドキュメントだけの変更ではスペックを省けますが、ビルドは省けません。
+
+## 通すために書き換えないテスト [#tests-an-agent-does-not-edit]
+
+`AGENTS.md` にはこうあります。「Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why.」失敗するテストは発見です。変更がテストの記述する振る舞いを壊したのなら変更が誤りであり、振る舞いを変えるべきなら、タスクがそう書いています。
+
+テストが比較する対象についても同じです。ビジュアルテストの基準画像、フローの結果、メールの期待する文面などです。変更でそのどれかを動かすべきときはタスクがそれを挙げ、エージェントは意図して更新します。たとえば新しい基準画像は `bun run test:visual:update` で作ります（[基準画像を更新する](/docs/testing/browser-tests#updating-the-baselines)）。タスクが求めていないのに期待値が動いたなら、それは通すために書き換えたテストです。
+
+## 最終報告 [#the-final-report]
+
+`AGENTS.md` は、各タスクを次の内容の報告で締めくくるよう求めています。
+
+- エージェントが変更したテストとその理由。
+- 飛ばしたチェック、または失敗を見たチェック。
+- 特別扱いしたこと、またはやり残したこと。
+
+レビューする人は、この報告を差分と並べて読みます。失敗して再実行したチェック、実行しなかったスペック、あとに回した手順は報告に書かれているので、レビューする人がログから探す必要はありません（[レビュー、マージキュー、変更履歴](/docs/agents/review-and-merge)）。
+
+## 関連ページ
+
+- [コードをチェックする仕組み](/docs/testing)
+- [判断を下すチェック](/docs/agents/checks)
+- [テストを書く](/docs/testing/writing-tests)
+- [プロンプトではなくガードレール](/blog/ai-coding-agent-guardrails)

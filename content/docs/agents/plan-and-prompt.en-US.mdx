@@ -1,0 +1,53 @@
+---
+title: "Plan and prompt a change"
+description: "What a task for a coding agent names, why the agent writes a plan before any code, and how to keep one task in one session with its state in files."
+metaTitle: "Plan and prompt a change for a coding agent"
+---
+
+An agent finishes the task it is given, not the one you meant. A task that names its outcome, its checks and its limits gets a change you can review in one pass; a task that names only files gets those files changed. This page shows what to write, and the plan to ask for before any code.
+
+## Write the task [#write-the-task]
+
+A task that an agent can finish names:
+
+- **The outcome**, as a visitor, a customer or an admin sees it, rather than the files to edit.
+- **The flows** it adds or changes, by their `id` in `e2e/data/<feature>.flows.ts`. Every user and admin flow is listed there with the browser test that performs it, so a new behaviour gets a new flow, and `bun run check:flows` fails while its test is missing.
+- **The checks that accept it**: the [definition of done](/docs/testing#definition-of-done) and the browser specs that cover the change.
+- **The paths under human review** it touches, and whether a person has given the go-ahead for them. Without the go-ahead, the agent leaves those paths alone and says what they would need ([Permissions and human review](/docs/agents/human-review)).
+- **What to leave alone**: files that another task owns, behaviour that must not change, and anything you will decide later.
+
+The first paragraph of `AGENTS.md` ends with "The task's instructions override this file", so the task is where you give a go-ahead or narrow the scope for one change. Write only what is specific to the task: `AGENTS.md` is already loaded, and the rules it states hold without being repeated.
+
+An example of a task that names all five:
+
+- Add a "Copy link" button to each lesson page that copies the lesson's address.
+- Add the flow `lesson-copy-link` to `e2e/data/courses.flows.ts`, with its browser test.
+- Done when the definition of done passes, with the lesson specs.
+- No path under human review.
+- Leave the lesson player as it is.
+
+## Plan before code [#plan-before-code]
+
+Ask for a plan first, and read it before the agent writes code. The plan lists the files it will change, the flows and tests it will add, the docs pages and locales it will update, the paths under human review it would touch, and the commands it will run to check the change. Correcting a plan costs one message; correcting a finished change costs a review and a second change. A plan also shows a missing go-ahead before any code exists.
+
+## Point it at the right pages [#point-it-at-the-right-pages]
+
+`AGENTS.md` maps each kind of task to the docs page and the vendor skill to read first, such as [Add a module](/docs/guides/add-a-module) for a table or the skill `polar-integration` for payments. Naming that page in the task makes sure the agent reads it. The conventions name a reference to copy for each kind of code, such as `src/modules/course` for a module and `src/routes/admin.courses.index.tsx` for a route, and a change that copies one fits the code around it ([Conventions](/docs/conventions)).
+
+## One task, one session, state in files [#one-task-one-session]
+
+Start each task in a fresh session, in its own worktree. Keep what the task needs later, such as the plan, the steps done and the open questions, in a file or in the pull request rather than in the conversation: a long session condenses its earlier messages, and a detail that lives only there can drop out. A second task gets a second session, so it starts from the files and not from the first task's assumptions.
+
+## Instructions that do not help [#instructions-that-do-not-help]
+
+- **Repeating a rule that a check holds.** The check fails whether or not the task repeats it. Name the check instead ([The checks that decide](/docs/agents/checks)).
+- **Capitals and emphasis.** They do not make a rule binding; a check does.
+- **A coverage target on its own.** Coverage stays at <RepositoryFact name="coverageThreshold" unit="percent" /> anyway. Ask for the behaviour and its test, and the coverage follows.
+- **A pasted rulebook.** Long instructions compete with `AGENTS.md` and the docs for the agent's attention. Link the page instead.
+
+## Related pages
+
+- [Set up your agent](/docs/agents/set-up)
+- [Features, bugs and investigations](/docs/agents/features-bugs-investigations)
+- [Conventions](/docs/conventions)
+- [AI coding agents for SaaS in 2026](/blog/ai-coding-agents-repository-readiness)

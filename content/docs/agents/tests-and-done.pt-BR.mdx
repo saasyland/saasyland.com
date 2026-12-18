@@ -1,0 +1,37 @@
+---
+title: "Testes e a definição de pronto"
+description: "Os testes que a mudança de um agente traz, a definição de pronto, os testes que ele nunca edita para passar e o relatório com que termina cada tarefa."
+metaTitle: "Testes e a definição de pronto para agentes de programação"
+---
+
+A mudança de um agente está pronta nas mesmas condições que a de qualquer pessoa: os comandos da [definição de pronto](/docs/testing#definition-of-done) terminam com código 0 na branch que ele envia, a CI passa no pull request e de novo na fila de mesclagem, e `bun scripts/enqueue-pr.ts <number>` o colocou na fila. O `AGENTS.md` repete essa definição sob um título próprio e acrescenta uma frase para os agentes: nada mais conta como pronto, nem um resumo que diga que está.
+
+## Testes que a mudança traz [#tests-the-change-carries]
+
+- **Testes unitários, de integração e de componente** ao lado do código que testam, na pasta `__test__` dele ([Testes unitários, de integração e de componente](/docs/testing/unit-tests)). [Escrever testes](/docs/testing/writing-tests) mostra o padrão para um caso de uso, um provider, um fluxo de autenticação e um componente.
+- **Cobertura de cada linha que ela adiciona.** O código medido fica em <RepositoryFact name="coverageThreshold" unit="percent" />, e um ramo que nenhum teste alcança é apagado, e não coberto com um stub ([Cobertura de código e de fluxos](/docs/testing/coverage)).
+- **Um fluxo para cada comportamento de usuário ou de administrador**, em `e2e/data/<feature>.flows.ts`, com o teste de navegador que o executa. `bun run check:flows` falha em um fluxo cujo teste sumiu ou está pulado, ou que não diz por que não tem teste.
+- **As specs de navegador que cobrem a mudança**, rodadas em uma porta própria do agente ([Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Uma mudança só de documentação pode pulá-las, nunca o build.
+
+## Testes que um agente não edita para passar [#tests-an-agent-does-not-edit]
+
+O `AGENTS.md` diz: "Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why." Um teste que falha é uma descoberta. Ou a mudança quebrou um comportamento que o teste descreve, e a mudança está errada, ou o comportamento deve mudar, e então a tarefa diz isso.
+
+O mesmo vale para aquilo com que um teste compara: uma captura de referência visual, o resultado de um fluxo, o texto esperado de um e-mail. Quando uma mudança deve alterar um deles, a tarefa o cita, e o agente o atualiza de propósito, como novas capturas de referência com `bun run test:visual:update` ([Atualizar as capturas de referência](/docs/testing/browser-tests#updating-the-baselines)). Uma expectativa que muda sem que a tarefa peça é um teste editado para passar.
+
+## O relatório final [#the-final-report]
+
+O `AGENTS.md` termina toda tarefa com um relatório de:
+
+- os testes que o agente mudou, e por quê;
+- as verificações que ele pulou ou viu falhar;
+- tudo o que foi tratado como caso especial ou ficou por fazer.
+
+O relatório é o que quem revisa lê ao lado do diff. Uma verificação que falhou e foi rodada de novo, uma spec que não foi rodada ou um passo deixado para depois está no relatório, então quem revisa não precisa procurá-los nos logs ([Revisão, fila de mesclagem e changelog](/docs/agents/review-and-merge)).
+
+## Páginas relacionadas
+
+- [Como o código é verificado](/docs/testing)
+- [As verificações que decidem](/docs/agents/checks)
+- [Escrever testes](/docs/testing/writing-tests)
+- [Guardrails, não prompts](/blog/ai-coding-agent-guardrails)

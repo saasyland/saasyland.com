@@ -1,0 +1,45 @@
+---
+title: "Vários agentes ao mesmo tempo"
+description: "Quando agentes lado a lado valem a pena e como dividem a máquina: uma worktree, uma branch e uma porta de teste cada um, e a fila ordena os merges."
+metaTitle: "Vários agentes de programação ao mesmo tempo, sem colisões"
+---
+
+Vários agentes podem trabalhar no repositório ao mesmo tempo, cada um na própria tarefa. Eles dividem a máquina, o remoto e a `main`, então cada um precisa da própria cópia de trabalho e da própria porta de teste, e as branches deles só se encontram na fila de mesclagem.
+
+## Quando vale a pena [#when-it-pays-off]
+
+Agentes lado a lado valem a pena para tarefas que não tocam os mesmos arquivos: uma seção da documentação e a correção de um bug em um módulo, por exemplo. Duas tarefas nos mesmos arquivos colidem na revisão e nos rebases, e terminam mais rápido uma depois da outra. Dê a cada tipo de trabalho um único dono, como um agente para textos e traduções ou um para dependências, para que a mudança de um agente não desfaça a de outro, e leia as mudanças juntas antes que elas entrem na fila.
+
+## Uma worktree e uma branch para cada um [#a-worktree-and-a-branch-each]
+
+Cada agente ganha a própria worktree do Git na própria branch, para que nenhum agente mude os arquivos que outro, ou o seu editor, tem abertos:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+```
+
+O hook `post-checkout` instala os hooks do Git e as dependências da nova worktree ([Git e pull requests](/docs/conventions/git-workflow)). Depois que o pull request for mesclado, remova a worktree e a branch dela, porque cada worktree guarda o próprio `node_modules` e a própria saída de build:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -D fix/locale-links
+```
+
+## Uma porta para cada um, e só os seus servidores [#a-port-each]
+
+Os testes de navegador rodam o Worker de teste em uma porta de <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, e duas suítes na mesma porta testariam o build uma da outra. Cada agente roda a sua suíte em uma porta livre própria por meio de `PLAYWRIGHT_BASE_URL`; no Claude Code, o hook de início de sessão indica uma. O `e2e/global-setup.ts` interrompe a execução quando o servidor na porta dele pertence a outra worktree, e nenhum agente para ou reaproveita um servidor que não iniciou ([Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)).
+
+## Um trabalho pesado por vez [#one-heavy-job-at-a-time]
+
+`bun run build:test`, `bun run test:coverage` e uma suíte de navegador ocupam todos os núcleos da máquina. Dois ao mesmo tempo demoram mais do que um depois do outro, e os limites de tempo dos testes contam tempo de relógio, então um teste pode falhar em uma máquina ocupada mesmo sem nada quebrado ([Escrever testes](/docs/testing/writing-tests)). Rode um trabalho pesado por vez em uma máquina compartilhada e deixe o resto para a CI: ela roda todas as verificações no pull request de qualquer forma.
+
+## Rebases e a fila [#rebases-and-the-queue]
+
+Cada pull request adiciona o próprio arquivo de changelog, então pull requests abertos lado a lado nunca editam a mesma entrada. Quando a `main` avança, uma branch sem conflitos não precisa de nada: a fila de mesclagem a testa sobre a `main` mais recente e sobre os pull requests à frente dela. Uma branch com conflitos passa por rebase sobre a `main`, nunca por merge com ela, e é enviada com `git push --force-with-lease`, que se recusa a sobrescrever commits enviados desde o último fetch. A fila decide a ordem em que as branches entram ([Histórico linear](/docs/conventions/git-workflow#linear-history)).
+
+## Páginas relacionadas
+
+- [Configurar seu agente](/docs/agents/set-up)
+- [Git e pull requests](/docs/conventions/git-workflow)
+- [Testes de navegador](/docs/testing/browser-tests)
+- [Lições aprendidas ao rodar uma equipe de agentes de programação com IA](/blog/running-ai-coding-agents-in-parallel)

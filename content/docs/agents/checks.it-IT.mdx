@@ -1,0 +1,50 @@
+---
+title: "I controlli che decidono"
+description: "Quale controllo tiene ogni regola di AGENTS.md, dove viene eseguito e che cosa nessun controllo può giudicare, così un agente sa quali errori fermano la sua modifica."
+metaDescription: "Quale controllo tiene ogni regola di AGENTS.md, dove viene eseguito e che cosa nessuno giudica, così un agente sa che cosa ferma la sua modifica."
+metaTitle: "I controlli che tengono le regole di AGENTS.md"
+---
+
+`AGENTS.md` dice le regole, e i controlli le tengono. Un agente che viola una regola tenuta da un controllo lo scopre al più tardi nella CI, che esegue i controlli sulla pull request e di nuovo nella coda di merge. La tabella nomina che cosa tiene ciascuna delle <RepositoryFact name="agentsFileRules" /> regole senza eccezioni; [Cosa impone ogni controllo](/docs/testing/checks) descrive ogni comando, e [Come viene verificato il codice](/docs/testing#where-each-check-runs) mostra dove gira ciascuno, dall’hook del commit alla produzione.
+
+## Regola per regola [#rule-by-rule]
+
+| Regola in `AGENTS.md`                              | Che cosa la tiene                                                                                                                            |
+| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Nessun commento tranne un link di una riga      | `check:comments` e `code-style/no-comments`                                                                                                  |
+| 2. Niente commenti di disattivazione, cast o `any` | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` e `typescript/no-explicit-any` |
+| 3. Niente ternari su più righe; un oggetto         | `code-style/no-multiline-ternary` e `code-style/named-arguments`                                                                             |
+| 4. Nessun `?? undefined`                           | `code-style/no-undefined-fallback` e `code-style/no-undefined-branch`                                                                        |
+| 5. Costanti con un nome                            | `no-magic-numbers` fuori dai test; revisione nei test                                                                                        |
+| 6. Le funzioni server validano e autorizzano       | `server-function-middleware.test.ts`                                                                                                         |
+| 7. Un solo schema di form, un solo `DataGrid`      | Revisione                                                                                                                                    |
+| 8. Ogni testo in ogni lingua                       | `check:i18n` e `check:content`                                                                                                               |
+| 9. Copertura e flussi                              | `test:coverage` e `check:flows`                                                                                                              |
+| 10. Documentazione, README e changelog             | `check:content`, `check:docs-references`, `check:docs-anchors` e `readme.test.ts`                                                            |
+| 11. Conventional commit, cronologia lineare        | `prepare-commit-msg`, `commit-msg`, `scripts/enqueue-pr.ts` e il ruleset di `main`                                                           |
+| 12. Dipendenze aggiornate                          | `minimumReleaseAge` in `bunfig.toml`, `check:skills` e `deps:audit`                                                                          |
+
+Anche i controlli di `AGENTS.md` stesso girano in `bun run check`: `check:agent-files` tiene il file entro il suo budget di parole, le sue skill bloccate, il suo elenco dei percorsi soggetti a revisione umana completo e `CLAUDE.md` che lo importa ([Configurare il tuo agente](/docs/agents/set-up#instruction-files)).
+
+## Quando un controllo fallisce [#when-a-check-fails]
+
+Un controllo che fallisce è un problema della modifica, da correggere alla sua causa. I messaggi nominano il file, la regola e di solito la soluzione; [Risoluzione dei problemi](/docs/reference/troubleshooting) spiega quelli che chiedono di più. Un agente non salta mai un controllo, non passa mai `--no-verify` e non modifica mai un test o un controllo per farli passare, e quando un controllo stesso sembra sbagliato, si ferma e dice perché nel suo rapporto. I controlli in `src/platform/checks/` e i plugin di lint in `src/platform/lint/` sono soggetti a revisione umana per lo stesso motivo: cambiare un controllo cambia il metro di ogni modifica successiva.
+
+## Che cosa nessun controllo giudica [#what-no-check-judges]
+
+Un’esecuzione verde dice che il codice segue le regole, non che fa ciò che il compito chiedeva. La revisione legge ancora:
+
+- se la modifica fa ciò che il compito chiedeva, e nient’altro;
+- se i suoi test verificano il comportamento e non si limitano a eseguire le righe;
+- se i testi si leggono bene in ogni lingua e le loro affermazioni sono vere;
+- se una modifica a un percorso soggetto a revisione umana è giusta;
+- le righe qui sopra che dicono revisione.
+
+[Revisione, coda di merge e changelog](/docs/agents/review-and-merge) descrive questa revisione.
+
+## Pagine correlate
+
+- [Cosa impone ogni controllo](/docs/testing/checks)
+- [Lint e formattazione](/docs/testing/lint-and-format)
+- [La CI e la coda di merge](/docs/testing/ci)
+- [I test e la definizione di fatto](/docs/agents/tests-and-done)

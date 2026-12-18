@@ -1,0 +1,49 @@
+---
+title: "Funkcje, błędy i analiza problemów"
+description: "Gdzie agent zaczyna i kończy przy każdym rodzaju zadania: funkcję od jej poradnika, błąd od nieprzechodzącego testu, analizę problemu na raporcie."
+metaTitle: "Funkcje, błędy i analiza problemów z agentem AI"
+---
+
+Większość zadań należy do jednego z trzech rodzajów. Każdy zaczyna się od innych stron i kończy w innym miejscu: funkcja i poprawka błędu kończą się pull requestem, który przechodzi [definicję ukończenia](/docs/testing#definition-of-done), a analiza problemu kończy się raportem, który człowiek czyta, zanim ktokolwiek zmieni kod.
+
+## Dodawanie funkcji [#add-a-feature]
+
+Funkcja zaczyna się od poradnika dla rodzaju kodu, który dodaje, a agent kopiuje implementację wzorcową, którą wskazuje poradnik:
+
+| Funkcja dodaje                                 | Poradnik                                                                    |
+| ---------------------------------------------- | --------------------------------------------------------------------------- |
+| Tabelę i jej moduł                             | [Dodawanie modułu](/docs/guides/add-a-module)                               |
+| Kolumnę lub indeks                             | [Zmiana schematu bazy danych](/docs/guides/database-migrations)             |
+| Operację na module                             | [Dodawanie przypadku użycia](/docs/guides/add-a-use-case)                   |
+| Stronę panelu administracyjnego                | [Dodawanie strony panelu administracyjnego](/docs/guides/add-an-admin-page) |
+| Listę z sortowaniem, filtrami i stronicowaniem | [Dodawanie siatki danych](/docs/guides/add-a-data-table)                    |
+| Formularz                                      | [Dodawanie formularza](/docs/guides/forms-and-validation)                   |
+| Teksty we wszystkich językach                  | [Dodawanie przetłumaczonych komunikatów](/docs/guides/i18n-messages)        |
+| E-mail                                         | [Wysyłanie e-maila](/docs/guides/email-templates)                           |
+| Punkt końcowy dla innego programu              | [Dodawanie trasy API](/docs/guides/add-an-api-route)                        |
+| Część produktu, którą kupujący może usunąć     | [Dodawanie funkcji](/docs/guides/add-a-feature)                             |
+
+Niezależnie od poradnika zmiana dodaje też przepływ do `e2e/data/<feature>.flows.ts` razem z jego testem w przeglądarce, umieszcza każdy nowy tekst we wszystkich językach i aktualizuje dokumentację, README oraz teksty serwisu, które przez nią przestają być prawdą. Nowa tabela wymaga migracji, a `src/integrations/drizzle-orm/migrations/` wymaga przeglądu przez człowieka, więc zadanie daje zgodę, zanim agent ją napisze ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)).
+
+## Naprawianie błędu [#fix-a-bug]
+
+Poprawka błędu zaczyna się od odtworzenia go w stanie, który opisuje zgłoszenie: w tym samym środowisku, języku, na tym samym koncie i tych samych danych. [Debugowanie lokalne](/docs/guides/local-debugging) pokazuje, jak wybrać środowisko, odczytać błędy serwera i sprawdzić dane. Potem agent pisze test, który nie przechodzi z powodu błędu, usuwa przyczynę i uruchamia test ponownie; test zostaje w zmianie, więc błąd nie wróci niezauważony.
+
+Poprawka zmienia kod, nigdy test, żeby do niego pasował: `AGENTS.md` zabrania specjalnego traktowania testu, osłabiania asercji i pomijania kontroli, a gdy test wygląda na błędny, każe agentowi przerwać i powiedzieć dlaczego. Gdy przyczyna leży w zależności, poprawką jest łatka tego pakietu przez `bun patch` ze zgłoszeniem do jego opiekunów, nigdy przypięcie starszego wydania ([Zależności](/docs/conventions/dependencies)).
+
+## Analiza problemu [#investigate-an-issue]
+
+Analiza odpowiada na pytanie, na przykład dlaczego strona jest wolna albo dlaczego płatność nie aktywowała licencji, i nie zmienia kodu. Kończy się raportem, który podaje:
+
+- co agent uruchomił i co wypisało każde polecenie;
+- przyczynę albo możliwe przyczyny, których nie udało się wykluczyć, i to, co pozwoliłoby wybrać między nimi;
+- proponowaną zmianę, która staje się osobnym zadaniem, gdy człowiek się na nią zgodzi.
+
+Gdy człowiek zgłasza problem w działającym serwisie, agent odtwarza stan, który ta osoba widzi, zanim go wyjaśni: tę samą stronę, język i konto, a także te same pliki w pamięci podręcznej, jeśli zgłoszenie od nich zależy. W sprawie szybkości [Wydajność](/docs/conventions/performance) mówi, co i jak mierzyć.
+
+## Powiązane strony
+
+- [Planowanie i zlecanie zmiany](/docs/agents/plan-and-prompt)
+- [Testy i definicja ukończenia](/docs/agents/tests-and-done)
+- [Poradniki](/docs/guides)
+- [Debugowanie lokalne](/docs/guides/local-debugging)

@@ -1,0 +1,53 @@
+---
+title: "Planejar e pedir uma mudança"
+description: "O que uma tarefa para um agente informa, por que o agente escreve um plano antes do código e como manter uma tarefa em uma sessão, com estado em arquivos."
+metaTitle: "Planejar e pedir uma mudança a um agente de programação"
+---
+
+Um agente termina a tarefa que recebeu, não a que você tinha em mente. Uma tarefa que informa o resultado, as verificações e os limites gera uma mudança que você revisa de uma vez; uma tarefa que informa só arquivos gera esses arquivos alterados. Esta página mostra o que escrever e qual plano pedir antes de qualquer código.
+
+## Escrever a tarefa [#write-the-task]
+
+Uma tarefa que um agente consegue terminar informa:
+
+- **O resultado**, como um visitante, um cliente ou um administrador o vê, e não os arquivos a editar.
+- **Os fluxos** que ela adiciona ou muda, pelo `id` deles em `e2e/data/<feature>.flows.ts`. Todo fluxo de usuário e de administrador está listado ali com o teste de navegador que o executa, então um comportamento novo ganha um fluxo novo, e `bun run check:flows` falha enquanto o teste dele não existir.
+- **As verificações que a aceitam**: a [definição de pronto](/docs/testing#definition-of-done) e as specs de navegador que cobrem a mudança.
+- **Os caminhos sob revisão humana** que ela toca, e se uma pessoa deu o aval para eles. Sem o aval, o agente deixa esses caminhos de lado e diz do que eles precisariam ([Permissões e revisão humana](/docs/agents/human-review)).
+- **O que não mexer**: arquivos de outra tarefa, comportamentos que não podem mudar e tudo o que você vai decidir depois.
+
+O primeiro parágrafo do `AGENTS.md` termina com "The task's instructions override this file", então é na tarefa que você dá um aval ou restringe o escopo de uma mudança. Escreva só o que é específico da tarefa: o `AGENTS.md` já está carregado, e as regras dele valem sem precisar repeti-las.
+
+Um exemplo de tarefa que informa os cinco itens:
+
+- Adicionar a cada página de aula um botão "Copiar link" que copia o endereço da aula.
+- Adicionar o fluxo `lesson-copy-link` a `e2e/data/courses.flows.ts`, com o teste de navegador dele.
+- Pronto quando a definição de pronto passar, com as specs das aulas.
+- Nenhum caminho sob revisão humana.
+- Deixar o player das aulas como está.
+
+## Plano antes do código [#plan-before-code]
+
+Peça primeiro um plano e leia-o antes que o agente escreva código. O plano lista os arquivos que ele vai mudar, os fluxos e testes que vai adicionar, as páginas da documentação e os idiomas que vai atualizar, os caminhos sob revisão humana que tocaria e os comandos que vai rodar para verificar a mudança. Corrigir um plano custa uma mensagem; corrigir uma mudança pronta custa uma revisão e uma segunda mudança. O plano também mostra um aval faltando antes que exista qualquer código.
+
+## Apontar para as páginas certas [#point-it-at-the-right-pages]
+
+O `AGENTS.md` associa cada tipo de tarefa à página da documentação e à skill de fornecedor a ler primeiro, como [Adicionar um módulo](/docs/guides/add-a-module) para uma tabela ou a skill `polar-integration` para pagamentos. Citar essa página na tarefa garante que o agente a leia. As convenções indicam uma referência a copiar para cada tipo de código, como `src/modules/course` para um módulo e `src/routes/admin.courses.index.tsx` para uma rota, e uma mudança que copia uma delas se encaixa no código ao redor ([Convenções](/docs/conventions)).
+
+## Uma tarefa, uma sessão, o estado em arquivos [#one-task-one-session]
+
+Comece cada tarefa em uma sessão nova, na própria worktree. Guarde o que a tarefa vai precisar depois, como o plano, os passos feitos e as perguntas em aberto, em um arquivo ou no pull request, e não na conversa: uma sessão longa resume as mensagens anteriores, e um detalhe que só existe ali pode se perder. Uma segunda tarefa ganha uma segunda sessão, para começar pelos arquivos e não pelas suposições da primeira tarefa.
+
+## Instruções que não ajudam [#instructions-that-do-not-help]
+
+- **Repetir uma regra que uma verificação garante.** A verificação falha quer a tarefa a repita, quer não. Cite a verificação ([As verificações que decidem](/docs/agents/checks)).
+- **Maiúsculas e ênfase.** Elas não tornam uma regra obrigatória; uma verificação torna.
+- **Uma meta de cobertura sozinha.** A cobertura fica em <RepositoryFact name="coverageThreshold" unit="percent" /> de qualquer jeito. Peça o comportamento e o teste dele, e a cobertura vem junto.
+- **Um manual de regras colado.** Instruções longas disputam a atenção do agente com o `AGENTS.md` e a documentação. Coloque um link para a página.
+
+## Páginas relacionadas
+
+- [Configurar seu agente](/docs/agents/set-up)
+- [Funcionalidades, bugs e investigações](/docs/agents/features-bugs-investigations)
+- [Convenções](/docs/conventions)
+- [Agentes de programação com IA para SaaS em 2026](/blog/ai-coding-agents-repository-readiness)

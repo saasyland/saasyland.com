@@ -1,0 +1,49 @@
+---
+title: "Features, bugs and investigations"
+description: "Where an agent starts and stops for each kind of task: a feature from its guide, a bug from a failing test, an investigation in a report."
+metaTitle: "Features, bugs and investigations with a coding agent"
+---
+
+Most tasks are one of three kinds. Each starts from different pages and ends at a different point: a feature and a bug end in a pull request that passes the [definition of done](/docs/testing#definition-of-done), and an investigation ends in a report that a person reads before anyone changes code.
+
+## Add a feature [#add-a-feature]
+
+A feature starts from the guide for the kind of code it adds, and the agent copies the reference implementation that the guide names:
+
+| The feature adds                              | Guide                                                          |
+| --------------------------------------------- | -------------------------------------------------------------- |
+| A table and its module                        | [Add a module](/docs/guides/add-a-module)                      |
+| A column or an index                          | [Change the database schema](/docs/guides/database-migrations) |
+| An operation on a module                      | [Add a use case](/docs/guides/add-a-use-case)                  |
+| A page of the admin console                   | [Add an admin page](/docs/guides/add-an-admin-page)            |
+| A list with sorting, filters and paging       | [Add a data grid](/docs/guides/add-a-data-table)               |
+| A form                                        | [Add a form](/docs/guides/forms-and-validation)                |
+| Copy in every locale                          | [Add translated messages](/docs/guides/i18n-messages)          |
+| An email                                      | [Send an email](/docs/guides/email-templates)                  |
+| An endpoint for another program               | [Add an API route](/docs/guides/add-an-api-route)              |
+| A part of the product that a buyer can remove | [Add a feature](/docs/guides/add-a-feature)                    |
+
+Whatever the guide, the change also adds the flow to `e2e/data/<feature>.flows.ts` with its browser test, puts every new string in every locale and updates the docs, the README and the site copy it makes inaccurate. A new table needs a migration, and `src/integrations/drizzle-orm/migrations/` is under human review, so the task gives the go-ahead before the agent writes one ([Permissions and human review](/docs/agents/human-review)).
+
+## Fix a bug [#fix-a-bug]
+
+A bug fix starts by reproducing the bug in the state the report describes: the same environment, locale, account and data. [Local debugging](/docs/guides/local-debugging) shows how to pick the environment, read the server's errors and inspect the data. The agent then writes a test that fails because of the bug, fixes the cause and runs the test again; the test stays in the change, so the bug cannot return unnoticed.
+
+The fix changes the code, never the test to fit it: `AGENTS.md` forbids special-casing a test, weakening an assertion or skipping a check, and asks the agent to stop and say why when a test looks wrong. When the cause is in a dependency, the fix is a `bun patch` of that package with a report to its maintainers, never a pin to an older release ([Dependencies](/docs/conventions/dependencies)).
+
+## Investigate an issue [#investigate-an-issue]
+
+An investigation answers a question, such as why a page is slow or why a payment did not activate a licence, and changes no code. It ends in a report:
+
+- what the agent ran and what each command printed;
+- the cause, or the candidates it could not rule out and what would decide between them;
+- the change it proposes, which becomes a task of its own once a person agrees.
+
+When a person reports a problem on the live site, the agent reproduces the state that person sees before it explains it: the same page, locale and account, and the same cached files where the report depends on them. For speed, [Performance](/docs/conventions/performance) says what to measure and how.
+
+## Related pages
+
+- [Plan and prompt a change](/docs/agents/plan-and-prompt)
+- [Tests and the definition of done](/docs/agents/tests-and-done)
+- [Guides](/docs/guides)
+- [Local debugging](/docs/guides/local-debugging)

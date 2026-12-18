@@ -1,0 +1,46 @@
+---
+title: "Manter a documentação e os posts em dia"
+description: "Quais textos a mudança de um agente atualiza, como a documentação imprime números do código, o que as verificações pegam e o que só um leitor pega."
+metaTitle: "Manter a documentação, o README e os posts fiéis ao código"
+---
+
+Uma mudança que torna uma frase falsa não está pronta. O `AGENTS.md` pede que toda mudança atualize o README, a documentação em todos os idiomas e os textos do site que ela afeta, e que uma mudança na landing page grave de novo as imagens do README. Esta página mostra como os textos continuam verdadeiros: os números vêm do código, as verificações pegam a maior parte das divergências, e um leitor pega o resto.
+
+## O que uma mudança atualiza [#what-a-change-updates]
+
+- **As páginas da documentação** que descrevem o que mudou, em todos os <RepositoryFact name="languages" /> idiomas, escritas como descreve [Traduções e conteúdo](/docs/conventions/translations).
+- **O README**, quando ele afirma o que mudou.
+- **Os textos do site**: a landing page, as páginas de funcionalidades e as mensagens em `messages/<locale>/`. Uma mudança no que a landing page ou a página de funcionalidades mostra também grava de novo o tour e as imagens do README com `bun run readme:media`.
+- **A entrada do changelog** do pull request ([Revisão, fila de mesclagem e changelog](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Uma imprecisão encontrada em código que a mudança não toca ganha um pull request próprio.
+
+## Os números vêm do código [#numbers-come-from-the-code]
+
+A documentação nunca digita um número, um limite ou uma lista que o código define. `<RepositoryFact>` imprime um valor e `<RepositoryTable>` uma tabela, ambos a partir de `REPOSITORY_FACTS`, que `bun run generate:repository-facts` coleta do código, ou das constantes que eles importam. Uma página que cita o limite de cobertura imprime <RepositoryFact name="coverageThreshold" unit="percent" /> dessa forma, então mudar o limite no código muda a página. Os textos do site tiram os números dos mesmos fatos ou de `src/data`, por meio de argumentos das mensagens.
+
+## O que as verificações pegam [#what-the-checks-catch]
+
+| Verificação             | Pega                                                                                                                                    |
+| ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| `check:content`         | Uma página da documentação, um post ou uma entrada do changelog cujas traduções diferem em links, código inline, componentes ou tabelas |
+| `check:docs-references` | Um caminho, um script ou uma constante no texto que a branch não tem                                                                    |
+| `check:docs-anchors`    | Um link para um título que a página não tem                                                                                             |
+| `check:glossary`        | Textos em alemão ou polonês que usam um termo que o glossário não permite                                                               |
+| `check:i18n`            | Uma mensagem que falta em um idioma, ou uma mensagem que quebra o próprio formato                                                       |
+| `check:agent-files`     | Um `AGENTS.md` acima do limite de palavras, que cita uma skill não fixada ou deixa de fora um caminho sob revisão humana                |
+| `readme.test.ts`        | Um valor, script, arquivo ou rota no README que o código não tem                                                                        |
+| `llms-txt.test.ts`      | Um link em `public/llms.txt` para uma página que o site não serve, ou uma seção da documentação que ele omite                           |
+
+[O que cada verificação garante](/docs/testing/checks) tem a lista completa.
+
+## O que só um leitor pega [#what-only-a-reader-catches]
+
+Uma verificação compara o texto com os nomes e valores do código; ela não sabe dizer se uma frase é verdadeira. Uma afirmação sobre o que uma funcionalidade faz, quão rápida é uma página ou como um produto se compara a outro é conferida por uma pessoa que a lê contra o código, a medição ou a fonte citada, antes que a mudança seja mesclada. Isso vale sobretudo para o blog e para a landing page, que fazem mais afirmações e em que os leitores mais confiam. Uma tradução é lida por alguém que conhece o idioma, com os guias de estilo do [alemão](/docs/conventions/german-style) e do [polonês](/docs/conventions/polish-style) à mão quando se aplicam.
+
+## Páginas relacionadas
+
+- [Traduções e conteúdo](/docs/conventions/translations)
+- [O que cada verificação garante](/docs/testing/checks)
+- [Revisão, fila de mesclagem e changelog](/docs/agents/review-and-merge)
+- [Documentação desatualizada](/blog/documentation-drift-numbers-from-code)

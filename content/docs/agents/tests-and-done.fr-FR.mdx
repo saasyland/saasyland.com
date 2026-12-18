@@ -1,0 +1,38 @@
+---
+title: "Les tests et la définition de terminé"
+description: "Les tests que porte la modification d’un agent, la définition de terminé, les tests qu’il ne modifie jamais pour les faire passer et le rapport qui clôt chaque tâche."
+metaDescription: "Les tests d’une modification d’un agent, la définition de terminé, les tests qu’il ne modifie jamais pour les faire passer et son rapport final."
+metaTitle: "Les tests et la définition de terminé pour les agents"
+---
+
+La modification d’un agent est terminée aux mêmes conditions que celle de n’importe qui : les commandes de la [définition de terminé](/docs/testing#definition-of-done) sortent avec 0 sur la branche qu’il pousse, la CI passe sur la pull request puis à nouveau dans la file de fusion, et `bun scripts/enqueue-pr.ts <number>` l’a mise dans la file. `AGENTS.md` reprend cette définition sous son propre titre et ajoute une phrase pour les agents : rien d’autre ne compte comme terminé, pas même un résumé qui l’affirme.
+
+## Les tests que porte la modification [#tests-the-change-carries]
+
+- **Des tests unitaires, d’intégration et de composants** à côté du code qu’ils testent, dans son dossier `__test__` ([Tests unitaires, d’intégration et de composants](/docs/testing/unit-tests)). [Écrire des tests](/docs/testing/writing-tests) montre le modèle pour un cas d’usage, un fournisseur, un parcours d’authentification et un composant.
+- **La couverture de chaque ligne qu’elle ajoute.** Le code mesuré reste à <RepositoryFact name="coverageThreshold" unit="percent" />, et une branche qu’aucun test ne peut atteindre est supprimée plutôt que couverte par un stub ([Couverture du code et des parcours](/docs/testing/coverage)).
+- **Un parcours pour chaque comportement des utilisateurs ou des administrateurs**, dans `e2e/data/<feature>.flows.ts`, avec le test navigateur qui le réalise. `bun run check:flows` échoue sur un parcours dont le test a disparu ou est sauté, ou qui ne dit pas pourquoi il n’en a pas.
+- **Les specs navigateur qui couvrent la modification**, lancées sur un port propre à l’agent ([Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Une modification de la seule documentation peut s’en passer, jamais du build.
+
+## Les tests qu’un agent ne modifie pas pour les faire passer [#tests-an-agent-does-not-edit]
+
+`AGENTS.md` dit : « Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why. » Un test qui échoue est un constat. Soit la modification a cassé un comportement que le test décrit, et la modification est fausse, soit le comportement doit changer, et la tâche le dit.
+
+Il en va de même pour ce à quoi un test se compare : une capture de référence, le résultat d’un parcours, le texte attendu d’un e-mail. Quand une modification doit en déplacer un, la tâche le nomme, et l’agent le met à jour délibérément, comme de nouvelles captures avec `bun run test:visual:update` ([Mettre à jour les captures de référence](/docs/testing/browser-tests#updating-the-baselines)). Une attente qui bouge sans que la tâche le demande est un test modifié pour passer.
+
+## Le rapport final [#the-final-report]
+
+`AGENTS.md` clôt chaque tâche par un rapport sur :
+
+- les tests que l’agent a modifiés, et pourquoi ;
+- les vérifications qu’il a sautées ou vues échouer ;
+- tout ce qui a été traité comme un cas particulier ou laissé en suspens.
+
+C’est ce rapport que lit la personne qui relit, à côté du diff. Une vérification qui a échoué puis a été relancée, une spec qui n’a pas tourné ou une étape laissée pour plus tard figure dans le rapport, pour que la personne qui relit n’ait pas à la chercher dans les logs ([Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge)).
+
+## Pages associées
+
+- [Comment le code est vérifié](/docs/testing)
+- [Les vérifications qui décident](/docs/agents/checks)
+- [Écrire des tests](/docs/testing/writing-tests)
+- [Des garde-fous, pas des prompts](/blog/ai-coding-agent-guardrails)

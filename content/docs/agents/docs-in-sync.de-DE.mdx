@@ -1,0 +1,47 @@
+---
+title: "Doku und Beiträge aktuell halten"
+description: "Welche Texte die Änderung eines Agenten mitändert, wie die Doku Zahlen aus dem Code ausgibt, was die Prüfungen finden und was nur ein Mensch beim Lesen findet."
+metaDescription: "Welche Texte die Änderung eines Agenten mitändert, wie die Doku Zahlen aus dem Code ausgibt, was Prüfungen finden und was nur Lesende finden."
+metaTitle: "Doku, README und Beiträge im Einklang mit dem Code"
+---
+
+Eine Änderung, die einen Satz unwahr macht, ist nicht fertig. `AGENTS.md` verlangt von jeder Änderung, das README, die Doku in jeder Locale und die Texte der Website zu aktualisieren, die sie betrifft, und von einer Änderung an der Landingpage, die Bilder des README neu aufzunehmen. Diese Seite zeigt, wie die Texte wahr bleiben: Zahlen kommen aus dem Code, Prüfungen finden den Großteil der Abweichungen, und ein Mensch beim Lesen findet den Rest.
+
+## Was eine Änderung aktualisiert [#what-a-change-updates]
+
+- **Die Doku-Seiten**, die beschreiben, was sich geändert hat, in allen <RepositoryFact name="languages" /> Locales, geschrieben wie in [Übersetzungen und Inhalte](/docs/conventions/translations) beschrieben.
+- **Das README**, wenn es nennt, was sich geändert hat.
+- **Die Texte der Website**: die Landingpage, die Feature-Seiten und die Nachrichten in `messages/<locale>/`. Eine Änderung an dem, was die Landingpage oder die Feature-Seite zeigt, nimmt auch die Tour und die Bilder des README mit `bun run readme:media` neu auf.
+- **Der Changelog-Eintrag** des Pull-Requests ([Review, Merge-Queue und Changelog](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Eine Ungenauigkeit in Code, den die Änderung nicht berührt, bekommt einen eigenen Pull-Request.
+
+## Zahlen kommen aus dem Code [#numbers-come-from-the-code]
+
+Die Doku tippt nie eine Zahl, ein Limit oder eine Liste, die der Code festlegt. `<RepositoryFact>` gibt einen Wert aus und `<RepositoryTable>` eine Tabelle, beide aus `REPOSITORY_FACTS`, das `bun run generate:repository-facts` aus dem Code sammelt, oder aus den Konstanten, die sie importieren. Eine Seite, die die Abdeckungsschwelle nennt, gibt <RepositoryFact name="coverageThreshold" unit="percent" /> auf diese Weise aus, sodass eine Änderung der Schwelle im Code die Seite ändert. Die Texte der Website nehmen ihre Zahlen aus denselben Fakten oder aus `src/data`, über Argumente der Nachrichten.
+
+## Was die Prüfungen finden [#what-the-checks-catch]
+
+| Prüfung                 | Findet                                                                                                                                          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check:content`         | Eine Doku-Seite, einen Beitrag oder Changelog-Eintrag, dessen Übersetzungen sich in Links, Inline-Code, Komponenten oder Tabellen unterscheiden |
+| `check:docs-references` | Einen Pfad, ein Skript oder eine Konstante im Text, die der Branch nicht hat                                                                    |
+| `check:docs-anchors`    | Einen Link auf eine Überschrift, die seine Seite nicht hat                                                                                      |
+| `check:glossary`        | Deutsche oder polnische Texte, die einen Begriff verwenden, den ihr Glossar nicht erlaubt                                                       |
+| `check:i18n`            | Eine Nachricht, die in einer Locale fehlt, oder eine Nachricht, die ihr Format bricht                                                           |
+| `check:agent-files`     | `AGENTS.md` über ihrem Wortbudget, mit einem nicht festgeschriebenen Skill oder ohne einen Pfad unter menschlicher Prüfung                      |
+| `readme.test.ts`        | Einen Wert, ein Skript, eine Datei oder Route im README, die der Code nicht hat                                                                 |
+| `llms-txt.test.ts`      | Einen Link in `public/llms.txt` auf eine Seite, die die Website nicht ausliefert, oder einen fehlenden Doku-Abschnitt                           |
+
+[Was jede Prüfung erzwingt](/docs/testing/checks) hat die vollständige Liste.
+
+## Was nur ein Mensch beim Lesen findet [#what-only-a-reader-catches]
+
+Eine Prüfung vergleicht den Text mit den Namen und Werten des Codes; ob ein Satz wahr ist, kann sie nicht sagen. Eine Aussage darüber, was ein Feature tut, wie schnell eine Seite ist oder wie sich ein Produkt mit einem anderen vergleicht, prüft ein Mensch, der sie vor dem Merge gegen den Code, die Messung oder die zitierte Quelle liest. Das gilt am meisten für den Blog und die Landingpage, die die meisten Aussagen machen und denen Lesende am meisten vertrauen. Eine Übersetzung liest jemand, der die Sprache kann, mit dem [deutschen](/docs/conventions/german-style) und dem [polnischen](/docs/conventions/polish-style) Styleguide zur Hand, wo sie gelten.
+
+## Verwandte Seiten
+
+- [Übersetzungen und Inhalte](/docs/conventions/translations)
+- [Was jede Prüfung erzwingt](/docs/testing/checks)
+- [Review, Merge-Queue und Changelog](/docs/agents/review-and-merge)
+- [Dokumentation ohne Drift](/blog/documentation-drift-numbers-from-code)

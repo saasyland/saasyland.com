@@ -1,0 +1,50 @@
+---
+title: "Les vérifications qui décident"
+description: "Quelle vérification tient chaque règle d’AGENTS.md, où elle tourne et ce qu’aucune vérification ne peut juger, pour qu’un agent sache quels échecs arrêtent sa modification."
+metaDescription: "Quelle vérification tient chaque règle d’AGENTS.md, où elle tourne et ce qu’aucune ne juge, pour qu’un agent sache ce qui arrête sa modification."
+metaTitle: "Les vérifications qui tiennent les règles d’AGENTS.md"
+---
+
+`AGENTS.md` énonce les règles, et les vérifications les tiennent. Un agent qui enfreint une règle que tient une vérification l’apprend au plus tard dans la CI, qui lance les vérifications sur la pull request puis à nouveau dans la file de fusion. Le tableau nomme ce qui tient chacune des <RepositoryFact name="agentsFileRules" /> règles sans exception ; [Ce qu’impose chaque vérification](/docs/testing/checks) décrit chaque commande, et [Comment le code est vérifié](/docs/testing#where-each-check-runs) montre où chacune tourne, du hook de commit à la production.
+
+## Règle par règle [#rule-by-rule]
+
+| Règle d’`AGENTS.md`                                    | Ce qui la tient                                                                                                                               |
+| ------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Aucun commentaire hors d’un lien d’une ligne        | `check:comments` et `code-style/no-comments`                                                                                                  |
+| 2. Ni commentaire de désactivation, ni cast, ni `any`  | `respectEslintDisableDirectives: false`, `typescript/ban-ts-comment`, `typescript/consistent-type-assertions` et `typescript/no-explicit-any` |
+| 3. Aucun ternaire sur plusieurs lignes ; un objet      | `code-style/no-multiline-ternary` et `code-style/named-arguments`                                                                             |
+| 4. Aucun `?? undefined`                                | `code-style/no-undefined-fallback` et `code-style/no-undefined-branch`                                                                        |
+| 5. Des constantes nommées                              | `no-magic-numbers` hors des tests ; relecture dans les tests                                                                                  |
+| 6. Les fonctions serveur valident et autorisent        | `server-function-middleware.test.ts`                                                                                                          |
+| 7. Un modèle de formulaire, un `DataGrid`              | Relecture                                                                                                                                     |
+| 8. Chaque texte dans chaque langue                     | `check:i18n` et `check:content`                                                                                                               |
+| 9. Couverture et parcours                              | `test:coverage` et `check:flows`                                                                                                              |
+| 10. Documentation, README et journal des modifications | `check:content`, `check:docs-references`, `check:docs-anchors` et `readme.test.ts`                                                            |
+| 11. Conventional commits, historique linéaire          | `prepare-commit-msg`, `commit-msg`, `scripts/enqueue-pr.ts` et le ruleset de `main`                                                           |
+| 12. Des dépendances à jour                             | `minimumReleaseAge` dans `bunfig.toml`, `check:skills` et `deps:audit`                                                                        |
+
+Les vérifications d’`AGENTS.md` lui-même tournent aussi dans `bun run check` : `check:agent-files` garde le fichier dans son budget de mots, ses skills verrouillées, sa liste des chemins soumis à relecture humaine complète et `CLAUDE.md` en train de l’importer ([Configurer votre agent](/docs/agents/set-up#instruction-files)).
+
+## Quand une vérification échoue [#when-a-check-fails]
+
+Une vérification qui échoue est un problème de la modification, à corriger à sa cause. Les messages nomment le fichier, la règle et le plus souvent la correction ; [Dépannage](/docs/reference/troubleshooting) explique ceux qui demandent plus. Un agent ne saute jamais une vérification, ne passe jamais `--no-verify` et ne modifie jamais un test ou une vérification pour les faire passer, et quand une vérification semble elle-même fausse, il s’arrête et dit pourquoi dans son rapport. Les vérifications de `src/platform/checks/` et les plugins de lint de `src/platform/lint/` sont soumis à relecture humaine pour la même raison : modifier une vérification change ce à quoi chaque modification suivante est tenue.
+
+## Ce qu’aucune vérification ne juge [#what-no-check-judges]
+
+Une exécution au vert dit que le code suit les règles, pas qu’il fait ce que la tâche demandait. La relecture lit encore :
+
+- si la modification fait ce que la tâche demandait, et rien d’autre ;
+- si ses tests vérifient le comportement, et pas seulement l’exécution des lignes ;
+- si les textes se lisent bien dans chaque langue et si leurs affirmations sont vraies ;
+- si une modification d’un chemin soumis à relecture humaine est juste ;
+- les lignes ci-dessus qui indiquent la relecture.
+
+[Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge) décrit cette relecture.
+
+## Pages associées
+
+- [Ce qu’impose chaque vérification](/docs/testing/checks)
+- [Lint et formatage](/docs/testing/lint-and-format)
+- [La CI et la file de fusion](/docs/testing/ci)
+- [Les tests et la définition de terminé](/docs/agents/tests-and-done)

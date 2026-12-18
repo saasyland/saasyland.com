@@ -1,0 +1,50 @@
+---
+title: "Features, Bugs und Untersuchungen"
+description: "Wo ein Agent bei jeder Art von Aufgabe beginnt und endet: ein Feature mit seiner Anleitung, ein Bug mit einem fehlschlagenden Test, eine Untersuchung mit einem Bericht."
+metaDescription: "Wo ein Agent bei jeder Art von Aufgabe beginnt und endet: ein Feature mit seiner Anleitung, ein Bug mit einem Test, eine Untersuchung mit einem Bericht."
+metaTitle: "Features, Bugs und Untersuchungen mit einem Coding-Agenten"
+---
+
+Die meisten Aufgaben gehören zu einer von drei Arten. Jede beginnt auf anderen Seiten und endet an einem anderen Punkt: Ein Feature und ein Bug enden in einem Pull-Request, der die [Definition of Done](/docs/testing#definition-of-done) besteht, und eine Untersuchung endet in einem Bericht, den ein Mensch liest, bevor jemand Code ändert.
+
+## Ein Feature hinzufügen [#add-a-feature]
+
+Ein Feature beginnt mit der Anleitung für die Art von Code, die es hinzufügt, und der Agent kopiert die Referenzimplementierung, die die Anleitung nennt:
+
+| Das Feature fügt hinzu                               | Anleitung                                                       |
+| ---------------------------------------------------- | --------------------------------------------------------------- |
+| Eine Tabelle und ihr Modul                           | [Modul hinzufügen](/docs/guides/add-a-module)                   |
+| Eine Spalte oder einen Index                         | [Datenbankschema ändern](/docs/guides/database-migrations)      |
+| Eine Operation auf einem Modul                       | [Use-Case hinzufügen](/docs/guides/add-a-use-case)              |
+| Eine Seite im Adminbereich                           | [Admin-Seite hinzufügen](/docs/guides/add-an-admin-page)        |
+| Eine Liste mit Sortierung, Filtern und Seiten        | [Datenraster hinzufügen](/docs/guides/add-a-data-table)         |
+| Ein Formular                                         | [Formular hinzufügen](/docs/guides/forms-and-validation)        |
+| Texte in jeder Locale                                | [Übersetzte Nachrichten hinzufügen](/docs/guides/i18n-messages) |
+| Eine E-Mail                                          | [E-Mail senden](/docs/guides/email-templates)                   |
+| Einen Endpunkt für ein anderes Programm              | [API-Route hinzufügen](/docs/guides/add-an-api-route)           |
+| Einen Teil des Produkts, den Käufer entfernen können | [Feature hinzufügen](/docs/guides/add-a-feature)                |
+
+Unabhängig von der Anleitung fügt die Änderung auch den Ablauf mit seinem Browsertest zu `e2e/data/<feature>.flows.ts` hinzu, legt jeden neuen Text in jeder Locale an und aktualisiert die Doku, das README und die Texte der Website, die sie ungenau macht. Eine neue Tabelle braucht eine Migration, und `src/integrations/drizzle-orm/migrations/` steht unter menschlicher Prüfung. Die Aufgabe gibt also das Okay, bevor der Agent eine schreibt ([Berechtigungen und menschliche Prüfung](/docs/agents/human-review)).
+
+## Einen Bug beheben [#fix-a-bug]
+
+Eine Bugbehebung beginnt damit, den Bug in dem Zustand nachzustellen, den die Meldung beschreibt: dieselbe Umgebung, Locale, dasselbe Konto und dieselben Daten. [Lokales Debugging](/docs/guides/local-debugging) zeigt, wie du die Umgebung wählst, die Fehler des Servers liest und die Daten untersuchst. Dann schreibt der Agent einen Test, der wegen des Bugs fehlschlägt, behebt die Ursache und führt den Test erneut aus; der Test bleibt in der Änderung, damit der Bug nicht unbemerkt zurückkommt.
+
+Die Behebung ändert den Code, nie den Test, damit er passt: `AGENTS.md` verbietet, einen Test als Sonderfall zu behandeln, eine Assertion abzuschwächen oder eine Prüfung zu überspringen, und verlangt, dass der Agent anhält und sagt, warum, wenn ein Test falsch aussieht. Liegt die Ursache in einer Abhängigkeit, ist die Behebung ein `bun patch` dieses Pakets mit einer Meldung an seine Maintainer, nie ein Festhalten an einem älteren Release ([Abhängigkeiten](/docs/conventions/dependencies)).
+
+## Ein Problem untersuchen [#investigate-an-issue]
+
+Eine Untersuchung beantwortet eine Frage, etwa warum eine Seite langsam ist oder warum eine Zahlung keine Lizenz aktiviert hat, und ändert keinen Code. Sie endet in einem Bericht:
+
+- was der Agent ausgeführt hat und was jeder Befehl ausgegeben hat;
+- die Ursache oder die Kandidaten, die er nicht ausschließen konnte, und was zwischen ihnen entscheiden würde;
+- die Änderung, die er vorschlägt und die zu einer eigenen Aufgabe wird, sobald ein Mensch zustimmt.
+
+Meldet ein Mensch ein Problem auf der Live-Website, stellt der Agent den Zustand nach, den dieser Mensch sieht, bevor er ihn erklärt: dieselbe Seite, Locale und dasselbe Konto, und dieselben zwischengespeicherten Dateien, wo die Meldung von ihnen abhängt. Für Geschwindigkeit sagt [Performance](/docs/conventions/performance), was zu messen ist und wie.
+
+## Verwandte Seiten
+
+- [Eine Änderung planen und beauftragen](/docs/agents/plan-and-prompt)
+- [Tests und die Definition of Done](/docs/agents/tests-and-done)
+- [Anleitungen](/docs/guides)
+- [Lokales Debugging](/docs/guides/local-debugging)

@@ -1,0 +1,45 @@
+---
+title: "Kilku agentów naraz"
+description: "Kiedy opłaca się kilku agentów obok siebie i jak dzielą maszynę: każdy ma worktree, gałąź i port testowy, a kolejność scaleń ustala kolejka."
+metaTitle: "Kilku agentów AI naraz bez kolizji"
+---
+
+Kilku agentów może pracować w repozytorium jednocześnie, każdy nad własnym zadaniem. Dzielą maszynę, zdalne repozytorium i `main`, więc każdy potrzebuje własnej kopii roboczej i własnego portu testowego, a ich gałęzie spotykają się dopiero w kolejce scalania.
+
+## Kiedy to się opłaca [#when-it-pays-off]
+
+Praca kilku agentów obok siebie opłaca się przy zadaniach, które nie dotykają tych samych plików, na przykład przy sekcji dokumentacji i poprawce błędu w module. Dwa zadania na tych samych plikach zderzają się w przeglądzie i przy rebase’ach, a jedno po drugim idą szybciej. Każdemu rodzajowi pracy daj jednego właściciela, na przykład jednego agenta do tekstów i tłumaczeń albo jednego do zależności, żeby zmiana jednego agenta nie cofała zmiany innego, i przeczytaj zmiany razem, zanim trafią do kolejki.
+
+## Każdy ma worktree i gałąź [#a-worktree-and-a-branch-each]
+
+Każdy agent dostaje własny worktree Gita na własnej gałęzi, więc żaden agent nie zmienia plików, które ma otwarte inny agent albo Twój edytor:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+```
+
+Hook `post-checkout` instaluje hooki Gita i zależności nowego worktree ([Git i pull requesty](/docs/conventions/git-workflow)). Gdy pull request zostanie scalony, usuń worktree i jego gałąź, bo każdy worktree ma własne `node_modules` i wyniki buildu:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -D fix/locale-links
+```
+
+## Każdy ma port i tylko własne serwery [#a-port-each]
+
+Testy w przeglądarce uruchamiają testowego Workera na porcie od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />, a dwa zestawy testów na jednym porcie testowałyby nawzajem swoje buildy. Każdy agent uruchamia swój zestaw testów na własnym wolnym porcie przez `PLAYWRIGHT_BASE_URL`; w Claude Code jeden z nich podaje hook uruchamiany na początku sesji. `e2e/global-setup.ts` przerywa przebieg, gdy serwer na jego porcie należy do innego worktree, a żaden agent nie zatrzymuje ani nie używa ponownie serwera, którego sam nie uruchomił ([Uruchamianie obok innych worktree](/docs/testing/browser-tests#running-beside-other-worktrees)).
+
+## Jedno ciężkie zadanie naraz [#one-heavy-job-at-a-time]
+
+`bun run build:test`, `bun run test:coverage` i zestaw testów w przeglądarce zajmują wszystkie rdzenie maszyny. Dwa naraz trwają dłużej niż jedno po drugim, a limity czasu testów liczą czas rzeczywisty, więc test może nie przejść na obciążonej maszynie, choć nic nie jest zepsute ([Pisanie testów](/docs/testing/writing-tests)). Na wspólnej maszynie uruchamiaj jedno ciężkie zadanie naraz, a resztę zostaw CI: i tak uruchamia każdą kontrolę w pull requeście.
+
+## Rebase i kolejka [#rebases-and-the-queue]
+
+Każdy pull request dodaje własny plik listy zmian, więc pull requesty otwarte równolegle nigdy nie edytują tego samego wpisu. Gdy `main` się przesuwa, gałąź bez konfliktów nie potrzebuje niczego: kolejka scalania testuje ją na najnowszym `main` razem z pull requestami, które są przed nią. Gałąź z konfliktami przechodzi rebase na `main`, nigdy scalenie z nim, i jest wypychana poleceniem `git push --force-with-lease`, które nie nadpisze commitów wypchniętych od ostatniego fetcha. Kolejność, w jakiej gałęzie trafiają do `main`, ustala kolejka ([Liniowa historia](/docs/conventions/git-workflow#linear-history)).
+
+## Powiązane strony
+
+- [Konfiguracja agenta](/docs/agents/set-up)
+- [Git i pull requesty](/docs/conventions/git-workflow)
+- [Testy w przeglądarce](/docs/testing/browser-tests)
+- [Wnioski z pracy zespołu agentów AI nad jedną bazą kodu](/blog/running-ai-coding-agents-in-parallel)

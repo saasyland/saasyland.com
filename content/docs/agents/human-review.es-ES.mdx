@@ -1,0 +1,67 @@
+---
+title: "Permisos y revisión humana"
+description: "Las rutas que un agente cambia solo con el visto bueno de una persona, la comprobación de la etiqueta, los comandos que rechaza Claude Code, sus hooks y qué hace una fusión por sí sola."
+metaDescription: "Las rutas que un agente cambia solo con el visto bueno de una persona, la comprobación de la etiqueta, los comandos rechazados y qué hace una fusión."
+metaTitle: "Permisos de los agentes y rutas bajo revisión humana"
+---
+
+Algunos archivos deciden quién paga, quién puede abrir qué, adónde van los secretos y con qué se comprueba cada cambio posterior. Un agente solo los cambia con el visto bueno explícito de una persona en la tarea, y algunos comandos no los ejecuta nunca. Esta página enumera ambos y cómo los aplica el repositorio.
+
+## Rutas bajo revisión humana [#paths-under-human-review]
+
+`src/modules/_core/constants/human-review.ts` guarda la lista: <RepositoryFact name="humanReviewPaths" />.
+
+Se reparten en unos pocos grupos, y `AGENTS.md` da el motivo de cada uno:
+
+- **Las migraciones de la base de datos**, que se aplican a las bases de datos de producción y no se pueden deshacer.
+- **Pagos, licencias y referidos de afiliados**: los webhooks y casos de uso de las licencias, `src/integrations/polar/`, que contiene `polar.webhooks.ts`, el código al que llega cada evento de webhook de Polar, y `src/integrations/affonso/`.
+- **El inicio de sesión**: `src/integrations/better-auth/` contiene las sesiones, los tokens, los permisos y los plugins.
+- **El contenido de pago**: `src/modules/lesson/lesson.access.ts` decide quién puede abrir una lección de pago.
+- **La API de licencias de la CLI**, que activa, comprueba y libera claves de licencia.
+- **La configuración de despliegue y los secretos**: `cloudflare.config.ts`, los archivos `.env*` y los workflows.
+- **Las comprobaciones y esta lista**: los archivos que definen una comprobación, una regla de lint, un hook o un presupuesto, los ajustes de los agentes y el propio `src/modules/_core/constants/human-review.ts`, para que ningún cambio afloje lo que lo juzga.
+
+`AGENTS.md` enumera las mismas rutas, y `bun run check:agent-files` falla cuando omite una. Claude Code pregunta antes de editar cualquiera de ellas: las reglas de pregunta de `.claude/settings.json` son estas rutas y nada más, como comprueba `src/__test__/agent-settings.test.ts`.
+
+## Lo que hace el agente en su lugar [#what-the-agent-does-instead]
+
+Sin el visto bueno, el agente no toca esas rutas, termina el resto de la tarea y dice en su informe qué necesitarían las rutas y por qué. Con él, las cambia y las nombra en sus mensajes de commit y en la pull request, para que quien revisa las lea con eso en mente ([Git y pull requests](/docs/conventions/git-workflow)). El visto bueno llega antes de escribir el código, no antes de publicarlo, por [lo que hace una fusión por sí sola](#what-a-merge-does-by-itself).
+
+## La comprobación de la etiqueta [#the-label-check]
+
+`.github/workflows/human-review.yml` ejecuta el job `Human review label` en una pull request cuando se abre, se reabre o se marca como lista para revisión, cuando le llegan commits nuevos y cuando se añade o se quita una etiqueta. El workflow se ejecuta en `pull_request_target`, así que GitHub lo toma de la rama por defecto. Hace checkout de la rama por defecto, enumera los archivos que cambia la pull request, los renombrados con sus dos nombres, y ejecuta sobre la lista el `src/platform/ci/verify-human-review.ts` de esa rama. La lista, el script y el workflow que juzgan una pull request vienen todos de `main`, y no se ejecuta ningún código de la pull request.
+
+- Una pull request que no cambia ninguna ruta bajo revisión humana pasa.
+- Una que cambia una de esas rutas falla, y el mensaje enumera las rutas, hasta que una persona que ha leído el cambio añade la etiqueta `human-review-approved`. Añadirla vuelve a ejecutar la comprobación, y pasa. `AGENTS.md` dice a cada agente que nunca añada la etiqueta.
+- Cuando llegan commits nuevos a una pull request que lleva la etiqueta, la comprobación la quita y falla hasta que una persona ha leído los commits nuevos y la vuelve a añadir, igual que GitHub descarta una revisión obsoleta. Esa única llamada es el motivo por el que el job puede escribir en las pull requests.
+- En la cola de fusión, el job informa de que pasa enseguida y no ejecuta ningún script.
+
+## Comandos que un agente nunca ejecuta [#commands-an-agent-never-runs]
+
+`AGENTS.md` dice a cada agente que nunca despliegue, suba una versión del Worker, aplique una migración remota ni cambie un secreto: de eso se encarga la CI. Para Claude Code, `.claude/settings.json` rechaza:
+
+- un push forzado que no sea `git push --force-with-lease`;
+- saltarse los hooks de Git, con `--no-verify`, `git commit -n` o `-c core.hooksPath`;
+- fusionar a mano con `gh pr merge`; fusiona la cola de fusión ([Revisión, cola de fusión y registro de cambios](/docs/agents/review-and-merge));
+- `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, cualquier comando con `--remote` o `--secrets-file`, y los scripts de despliegue;
+- los scripts que migran, inspeccionan o cambian las bases de datos de preview y producción, y los scripts que conceden roles de administrador, completan pedidos, sincronizan cursos o publican vídeos;
+- `bun run check:fix` y `vp check --fix`, que reescriben archivos que el cambio no tocó;
+- `bun test`, que ejecuta el ejecutor de pruebas de Bun en lugar de Vitest;
+- leer `.env*` salvo `.env.example` y `.env.test`, `.dev.vars*` y `.cloudflare/secrets.*`.
+
+`src/__test__/agent-settings.test.ts` comprueba el núcleo de estas reglas: los push forzados, los hooks saltados, `gh pr merge`, los despliegues, las subidas de versiones, las migraciones remotas y los comandos de secretos, `bun run check:fix`, `bun test` y la lectura de `.env*` y `.cloudflare/secrets.*`, con solo `.env.example` y `.env.test` permitidos.
+
+## Hooks [#hooks]
+
+Tras cada archivo que Claude Code edita o escribe, `src/platform/agent-hooks/format-edited-file.ts` ejecuta `vp fmt` sobre él, y también `vp lint --fix` si es un archivo JavaScript o TypeScript. Un archivo fuera del repositorio queda intacto. Cuando el linter aún informa de un problema, el hook devuelve su salida al agente, que lo corrige antes de seguir. Cuando empieza una sesión, `src/platform/agent-hooks/output-free-test-port.ts` nombra un puerto libre para las pruebas en el navegador ([Configurar tu agente](/docs/agents/set-up#worktree-and-port)).
+
+## Qué hace una fusión por sí sola [#what-a-merge-does-by-itself]
+
+Cada commit que llega a `main` ejecuta `.github/workflows/deploy.yml`. Despliega el commit en preview y después en producción, aplicando sus migraciones de base de datos por el camino, y luego publica una versión; antes vuelve a ejecutar las comprobaciones solo para un commit que la cola de fusión no probó ([Despliegues y versiones](/docs/testing/deployments)). Un cambio fusionado llega a producción por sí solo, así que el visto bueno de una persona para una ruta bajo revisión humana tiene que llegar antes de escribir el cambio.
+
+## Páginas relacionadas
+
+- [Configurar tu agente](/docs/agents/set-up)
+- [Revisión, cola de fusión y registro de cambios](/docs/agents/review-and-merge)
+- [Git y pull requests](/docs/conventions/git-workflow)
+- [Despliegues y versiones](/docs/testing/deployments)

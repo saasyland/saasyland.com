@@ -1,0 +1,66 @@
+---
+title: "Uprawnienia i przegląd przez człowieka"
+description: "Ścieżki, które agent zmienia tylko za zgodą człowieka, kontrola etykiety, polecenia odrzucane przez Claude Code, jego hooki i to, co robi scalenie."
+metaTitle: "Uprawnienia agentów i ścieżki wymagające przeglądu"
+---
+
+Niektóre pliki decydują o tym, kto płaci, kto może co otworzyć, dokąd trafiają sekrety i z czym porównywana jest każda późniejsza zmiana. Agent zmienia je tylko za wyraźną zgodą człowieka w zadaniu, a niektórych poleceń nie uruchamia nigdy. Ta strona wymienia jedno i drugie oraz pokazuje, jak repozytorium to egzekwuje.
+
+## Ścieżki wymagające przeglądu przez człowieka [#paths-under-human-review]
+
+Listę zawiera `src/modules/_core/constants/human-review.ts`: <RepositoryFact name="humanReviewPaths" />.
+
+Dzielą się na kilka grup, a `AGENTS.md` podaje powód dla każdej z nich:
+
+- **Migracje bazy danych**, które są stosowane do produkcyjnych baz danych i nie da się ich cofnąć.
+- **Płatności, licencje i polecenia partnerskie**: webhooki i przypadki użycia licencji, `src/integrations/polar/`, gdzie jest `polar.webhooks.ts`, czyli kod, do którego trafia każde zdarzenie webhooka Polara, oraz `src/integrations/affonso/`.
+- **Logowanie**: `src/integrations/better-auth/` zawiera sesje, tokeny, uprawnienia i wtyczki.
+- **Płatne treści**: `src/modules/lesson/lesson.access.ts` decyduje, kto może otworzyć płatną lekcję.
+- **API licencji dla CLI**, które aktywuje, sprawdza i zwalnia klucze licencyjne.
+- **Konfiguracja wdrożeń i sekrety**: `cloudflare.config.ts`, pliki `.env*` i workflowy.
+- **Kontrole i ta lista**: pliki, które definiują kontrolę, regułę lintera, hook albo limit, ustawienia agentów i sam `src/modules/_core/constants/human-review.ts`, aby żadna zmiana nie poluzowała tego, co ją ocenia.
+
+`AGENTS.md` wymienia te same ścieżki, a `bun run check:agent-files` kończy się błędem, gdy pominie którąkolwiek z nich. Claude Code pyta o zgodę przed edycją każdej z nich: reguły pytania w `.claude/settings.json` to te ścieżki i nic więcej, co sprawdza `src/__test__/agent-settings.test.ts`.
+
+## Co agent robi zamiast tego [#what-the-agent-does-instead]
+
+Bez zgody agent zostawia te ścieżki w spokoju, kończy resztę zadania i podaje w raporcie, czego te ścieżki by wymagały i dlaczego. Ze zgodą agent je zmienia i wymienia je w komunikatach commitów i w pull requeście, żeby recenzent czytał je z tą świadomością ([Git i pull requesty](/docs/conventions/git-workflow)). Zgoda przychodzi, zanim powstanie kod, a nie przed wydaniem zmiany, z powodu tego, [co scalenie robi samo](#what-a-merge-does-by-itself).
+
+## Kontrola etykiety [#the-label-check]
+
+`.github/workflows/human-review.yml` uruchamia zadanie `Human review label` w pull requeście, gdy zostaje otwarty, ponownie otwarty albo oznaczony jako gotowy do przeglądu, gdy trafiają do niego nowe commity i gdy ktoś dodaje lub usuwa etykietę. Workflow działa na `pull_request_target`, więc GitHub bierze go z gałęzi domyślnej. Workflow pobiera gałąź domyślną, wypisuje pliki, które zmienia pull request, pliki o zmienionej nazwie pod obiema nazwami, i uruchamia na tej liście `src/platform/ci/verify-human-review.ts` z tej gałęzi. Lista, skrypt i workflow, które oceniają pull request, pochodzą z `main`, a żaden kod pull requesta nie jest uruchamiany.
+
+- Pull request, który nie zmienia żadnej ścieżki wymagającej przeglądu przez człowieka, przechodzi.
+- Pull request, który zmienia taką ścieżkę, nie przechodzi, a komunikat wymienia ścieżki, dopóki człowiek, który przeczytał zmianę, nie doda etykiety `human-review-approved`. Dodanie etykiety uruchamia kontrolę ponownie i kontrola przechodzi. `AGENTS.md` mówi każdemu agentowi, żeby nigdy nie dodawał tej etykiety.
+- Gdy do pull requesta z etykietą trafiają nowe commity, kontrola usuwa etykietę i nie przechodzi, dopóki człowiek nie przeczyta nowych commitów i nie doda jej ponownie, tak jak GitHub odrzuca nieaktualny przegląd. To jedno wywołanie jest powodem, dla którego zadanie może zapisywać w pull requestach.
+- W kolejce scalania zadanie od razu zgłasza sukces i nie uruchamia żadnego skryptu.
+
+## Polecenia, których agent nigdy nie uruchamia [#commands-an-agent-never-runs]
+
+`AGENTS.md` mówi każdemu agentowi, żeby nigdy nie wdrażał, nie przesyłał wersji Workera, nie stosował zdalnej migracji i nie zmieniał sekretu: robi to CI. Dla Claude Code `.claude/settings.json` odrzuca:
+
+- force-push inny niż `git push --force-with-lease`;
+- pomijanie hooków Gita przez `--no-verify`, `git commit -n` albo `-c core.hooksPath`;
+- ręczne scalanie przez `gh pr merge`; scala kolejka scalania ([Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge));
+- `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, każde polecenie z `--remote` lub `--secrets-file` oraz skrypty wdrożeń;
+- skrypty, które migrują, przeglądają albo zmieniają bazy danych środowiska podglądowego i produkcji, oraz skrypty, które nadają role administratora, uzupełniają zamówienia, synchronizują kursy albo publikują nagrania;
+- `bun run check:fix` i `vp check --fix`, które przepisują pliki, których zmiana nie dotyczy;
+- `bun test`, które uruchamia moduł testów Buna zamiast Vitest;
+- odczyt `.env*` poza `.env.example` i `.env.test`, a także `.dev.vars*` i `.cloudflare/secrets.*`.
+
+`src/__test__/agent-settings.test.ts` sprawdza rdzeń tych reguł: force-pushe, pomijanie hooków, `gh pr merge`, wdrożenia, przesyłanie wersji, zdalne migracje i polecenia sekretów, `bun run check:fix`, `bun test` oraz odczyt `.env*` i `.cloudflare/secrets.*`, przy czym dozwolone są tylko `.env.example` i `.env.test`.
+
+## Hooki [#hooks]
+
+Po każdym pliku, który Claude Code edytuje lub zapisuje, `src/platform/agent-hooks/format-edited-file.ts` uruchamia na nim `vp fmt`, a w przypadku pliku JavaScript lub TypeScript także `vp lint --fix`. Pliku spoza repozytorium nie rusza. Gdy linter nadal zgłasza problem, hook przekazuje jego wynik agentowi, który poprawia błąd, zanim przejdzie dalej. Na początku sesji `src/platform/agent-hooks/output-free-test-port.ts` podaje wolny port do testów w przeglądarce ([Konfiguracja agenta](/docs/agents/set-up#worktree-and-port)).
+
+## Co scalenie robi samo [#what-a-merge-does-by-itself]
+
+Każdy commit, który trafia do `main`, uruchamia `.github/workflows/deploy.yml`. Workflow wdraża commit do środowiska podglądowego, a potem na produkcję, po drodze stosuje jego migracje bazy danych, a na końcu publikuje wydanie; kontrole uruchamia najpierw ponownie tylko dla commita, którego kolejka scalania nie przetestowała ([Wdrożenia i wydania](/docs/testing/deployments)). Scalona zmiana sama trafia na produkcję, więc zgoda człowieka na ścieżkę wymagającą przeglądu musi przyjść, zanim zmiana powstanie.
+
+## Powiązane strony
+
+- [Konfiguracja agenta](/docs/agents/set-up)
+- [Przegląd, kolejka scalania i lista zmian](/docs/agents/review-and-merge)
+- [Git i pull requesty](/docs/conventions/git-workflow)
+- [Wdrożenia i wydania](/docs/testing/deployments)

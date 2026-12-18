@@ -1,0 +1,53 @@
+---
+title: "Planowanie i zlecanie zmiany"
+description: "Co zawiera zadanie dla agenta AI, dlaczego agent pisze plan przed kodem i jak zmieścić jedno zadanie w jednej sesji, ze stanem zapisanym w plikach."
+metaTitle: "Jak zaplanować i zlecić zmianę agentowi AI"
+---
+
+Agent kończy zadanie, które dostał, a nie to, o które Ci chodziło. Zadanie, które podaje wynik, kontrole i granice, daje zmianę do przejrzenia za jednym razem; zadanie, które podaje tylko pliki, daje zmienione pliki. Ta strona pokazuje, co napisać i o jaki plan poprosić przed pierwszym wierszem kodu.
+
+## Pisanie zadania [#write-the-task]
+
+Zadanie, które agent może ukończyć, podaje:
+
+- **Wynik** taki, jak zobaczy go odwiedzający, klient lub administrator, a nie pliki do edycji.
+- **Przepływy**, które dodaje lub zmienia, przez ich `id` w `e2e/data/<feature>.flows.ts`. Każdy przepływ użytkownika i administratora jest tam wymieniony razem z testem w przeglądarce, który go wykonuje, więc nowe zachowanie dostaje nowy przepływ, a `bun run check:flows` kończy się błędem, dopóki brakuje jego testu.
+- **Kontrole, które je odbierają**: [definicję ukończenia](/docs/testing#definition-of-done) i testy w przeglądarce, które obejmują zmianę.
+- **Ścieżki wymagające przeglądu przez człowieka**, których dotyka, i to, czy człowiek dał na nie zgodę. Bez zgody agent zostawia te ścieżki w spokoju i mówi, czego by wymagały ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)).
+- **Czego nie ruszać**: pliki, które należą do innego zadania, zachowanie, które nie może się zmienić, i wszystko, o czym zdecydujesz później.
+
+Pierwszy akapit `AGENTS.md` kończy się zdaniem „The task's instructions override this file”, więc to w zadaniu dajesz zgodę albo zawężasz zakres jednej zmiany. Pisz tylko to, co dotyczy tego zadania: `AGENTS.md` jest już wczytany, a jego reguły obowiązują bez powtarzania.
+
+Przykład zadania, które podaje wszystkie pięć:
+
+- Dodaj na każdej stronie lekcji przycisk „Kopiuj link”, który kopiuje adres lekcji.
+- Dodaj przepływ `lesson-copy-link` do `e2e/data/courses.flows.ts` razem z jego testem w przeglądarce.
+- Gotowe, gdy przechodzi definicja ukończenia razem z testami lekcji.
+- Żadnej ścieżki wymagającej przeglądu przez człowieka.
+- Odtwarzacz lekcji zostaw bez zmian.
+
+## Plan przed kodem [#plan-before-code]
+
+Najpierw poproś o plan i przeczytaj go, zanim agent napisze kod. Plan wymienia pliki, które zmieni, przepływy i testy, które doda, strony dokumentacji i języki, które zaktualizuje, ścieżki wymagające przeglądu przez człowieka, których by dotknął, oraz polecenia, którymi sprawdzi zmianę. Poprawka planu kosztuje jedną wiadomość; poprawka gotowej zmiany kosztuje przegląd i drugą zmianę. Plan pokazuje też brakującą zgodę, zanim powstanie jakikolwiek kod.
+
+## Właściwe strony [#point-it-at-the-right-pages]
+
+`AGENTS.md` przypisuje każdemu rodzajowi zadania stronę dokumentacji i umiejętność dostawcy, które trzeba przeczytać najpierw, na przykład [Dodawanie modułu](/docs/guides/add-a-module) przy tabeli albo umiejętność `polar-integration` przy płatnościach. Gdy podasz tę stronę w zadaniu, masz pewność, że agent ją przeczyta. Konwencje wskazują wzorzec do skopiowania dla każdego rodzaju kodu, na przykład `src/modules/course` dla modułu i `src/routes/admin.courses.index.tsx` dla trasy, a zmiana, która kopiuje wzorzec, pasuje do otaczającego ją kodu ([Konwencje](/docs/conventions)).
+
+## Jedno zadanie, jedna sesja, stan w plikach [#one-task-one-session]
+
+Każde zadanie zaczynaj w nowej sesji, we własnym worktree. To, czego zadanie będzie potrzebować później, czyli plan, wykonane kroki i otwarte pytania, zapisuj w pliku albo w pull requeście, a nie w rozmowie: długa sesja streszcza wcześniejsze wiadomości, a szczegół, który istnieje tylko tam, może zniknąć. Drugie zadanie dostaje drugą sesję, więc zaczyna od plików, a nie od założeń pierwszego zadania.
+
+## Instrukcje, które nie pomagają [#instructions-that-do-not-help]
+
+- **Powtarzanie reguły, której pilnuje kontrola.** Kontrola kończy się błędem niezależnie od tego, czy zadanie ją powtarza. Zamiast tego podaj nazwę kontroli ([Kontrole, które rozstrzygają](/docs/agents/checks)).
+- **Wielkie litery i wyróżnienia.** Nie czynią reguły wiążącą; robi to kontrola.
+- **Sam cel pokrycia.** Pokrycie i tak zostaje na poziomie <RepositoryFact name="coverageThreshold" unit="percent" />. Poproś o zachowanie i jego test, a pokrycie przyjdzie samo.
+- **Wklejony regulamin.** Długie instrukcje konkurują z `AGENTS.md` i dokumentacją o uwagę agenta. Zamiast tego podaj link do strony.
+
+## Powiązane strony
+
+- [Konfiguracja agenta](/docs/agents/set-up)
+- [Funkcje, błędy i analiza problemów](/docs/agents/features-bugs-investigations)
+- [Konwencje](/docs/conventions)
+- [Agenci AI do programowania w 2026 roku](/blog/ai-coding-agents-repository-readiness)

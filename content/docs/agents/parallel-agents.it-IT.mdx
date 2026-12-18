@@ -1,0 +1,45 @@
+---
+title: "Più agenti insieme"
+description: "Quando conviene avere agenti in parallelo, e come condividono una macchina: un worktree, un branch e una porta di test ciascuno, e la coda ordina i merge."
+metaTitle: "Più agenti di codice insieme, senza collisioni"
+---
+
+Più agenti possono lavorare sul repository nello stesso momento, ognuno sul proprio compito. Condividono la macchina, il remoto e `main`, quindi ognuno ha bisogno della propria copia di lavoro e della propria porta di test, e i loro branch si incontrano solo nella coda di merge.
+
+## Quando conviene [#when-it-pays-off]
+
+Agenti in parallelo convengono per compiti che non toccano gli stessi file: una sezione della documentazione e la correzione di un bug in un modulo, per esempio. Due compiti sugli stessi file si scontrano nella revisione e nei rebase, e vanno più veloci uno dopo l’altro. Dai a ogni tipo di lavoro un solo responsabile, come un agente per i testi e le traduzioni o uno per le dipendenze, così la modifica di un agente non annulla quella di un altro, e leggi le modifiche insieme prima che entrino in coda.
+
+## Un worktree e un branch ciascuno [#a-worktree-and-a-branch-each]
+
+Ogni agente ha il proprio worktree Git sul proprio branch, così nessun agente cambia i file che un altro, o il tuo editor, ha aperti:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+```
+
+L’hook `post-checkout` installa gli hook Git e le dipendenze del nuovo worktree ([Git e pull request](/docs/conventions/git-workflow)). Quando la pull request è stata unita, rimuovi il worktree e il suo branch, perché ogni worktree tiene il proprio `node_modules` e l’output della build:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -D fix/locale-links
+```
+
+## Una porta ciascuno, e solo i propri server [#a-port-each]
+
+I test nel browser eseguono il Worker di test su una porta da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, e due suite sulla stessa porta testerebbero l’una la build dell’altra. Ogni agente esegue la sua suite su una porta libera tutta sua tramite `PLAYWRIGHT_BASE_URL`; in Claude Code, l’hook di avvio della sessione ne indica una. `e2e/global-setup.ts` ferma un’esecuzione quando il server sulla sua porta appartiene a un altro worktree, e nessun agente ferma o riusa un server che non ha avviato ([Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees)).
+
+## Un lavoro pesante alla volta [#one-heavy-job-at-a-time]
+
+`bun run build:test`, `bun run test:coverage` e una suite del browser tengono occupati i core della macchina. Due insieme richiedono più tempo che uno dopo l’altro, e i limiti di tempo dei test contano il tempo reale, quindi un test può fallire su una macchina carica anche se niente è rotto ([Scrivere i test](/docs/testing/writing-tests)). Esegui un lavoro pesante alla volta su una macchina condivisa, e lascia il resto alla CI: esegue comunque ogni controllo sulla pull request.
+
+## Rebase e la coda [#rebases-and-the-queue]
+
+Ogni pull request aggiunge il proprio file di changelog, quindi le pull request aperte in parallelo non modificano mai la stessa voce. Quando `main` va avanti, un branch senza conflitti non ha bisogno di nulla: la coda di merge lo testa sopra l’ultimo `main` e sopra le pull request che lo precedono. Un branch con conflitti si fa il rebase su `main`, mai il merge con esso, e si fa il push con `git push --force-with-lease`, che si rifiuta di sovrascrivere commit spinti dopo l’ultimo fetch. La coda decide l’ordine in cui arrivano i branch ([Cronologia lineare](/docs/conventions/git-workflow#linear-history)).
+
+## Pagine correlate
+
+- [Configurare il tuo agente](/docs/agents/set-up)
+- [Git e pull request](/docs/conventions/git-workflow)
+- [Test nel browser](/docs/testing/browser-tests)
+- [Lezioni da un team di agenti di programmazione AI](/blog/running-ai-coding-agents-in-parallel)

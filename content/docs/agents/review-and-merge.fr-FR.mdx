@@ -1,0 +1,53 @@
+---
+title: "Relecture, file de fusion et journal des modifications"
+description: "Comment la branche au vert d’un agent arrive sur main : la lecture du diff, une deuxième lecture, la pull request, l’entrée du journal des modifications et la file de fusion."
+metaDescription: "Comment la branche au vert d’un agent arrive sur main : la lecture du diff, une deuxième lecture, la pull request, le journal et la file de fusion."
+metaTitle: "Relire la modification d’un agent et la mettre en file"
+---
+
+Une branche dont les vérifications passent est prête pour la relecture, pas pour `main`. Cette page la suit depuis la lecture de son propre diff par l’agent jusqu’à la file de fusion, et dit ce qu’une personne lit avant qu’elle n’y entre.
+
+## L’agent lit son propre diff [#the-agent-reads-its-own-diff]
+
+Avant de pousser, l’agent lit tout son diff par rapport à `main` avec `git diff origin/main...HEAD`, comme le fera la personne qui relit. Il cherche ce qu’aucune vérification ne détecte : une valeur tapée là où une constante existe, un commentaire qui explique au lieu de lier, des textes qui sentent la traduction, un fichier d’une autre tâche, des restes de débogage et chaque chemin soumis à relecture humaine. Ce qu’il trouve va dans la modification, pas dans le rapport.
+
+## Une deuxième lecture dans un contexte neuf [#a-second-read-in-a-fresh-context]
+
+Un deuxième agent, lancé dans une nouvelle session avec seulement la tâche et le diff, lit la modification sans les suppositions du premier. Il trouve ce que le contexte de l’auteur cache : une exigence que la modification a manquée, un test qui exécute une ligne sans vérifier ce qu’elle fait, une affirmation de la documentation que le code ne soutient pas. Ses constats sont des conseils. Il n’approuve rien et ne bloque rien : ce sont les vérifications et la personne qui lit la modification qui décident. GitHub ne lance pas non plus de relecture automatique sur les pull requests ([Git et pull requests](/docs/conventions/git-workflow)).
+
+## La pull request [#the-pull-request]
+
+- **Le titre est le commit du squash**, au format conventionnel sans l’emoji, comme `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` ajoute l’emoji quand il met la pull request en file.
+- **La description suit `.github/pull_request_template.md`** : un résumé de ce qui a changé et pourquoi, le plan de test avec les commandes que l’agent a lancées et leurs résultats, et la documentation qu’il a mise à jour.
+- **Le texte ne donne que des raisons techniques.** Il ne raconte jamais une conversation et ne dit jamais qui a demandé ou approuvé la modification, et il nomme chaque chemin soumis à relecture humaine que la modification touche.
+- **Aucune attribution à une IA.** Aucun trailer `Co-Authored-By` pour un outil d’IA et aucune ligne « Generated with », ni dans les commits ni dans la description ; le hook `commit-msg` refuse un message de commit qui en contient un ([Hooks Git](/docs/testing/checks#git-hooks)).
+
+## L’entrée du journal des modifications [#the-changelog-entry]
+
+Une fois que la pull request a son numéro, l’agent ajoute `content/changelog/<number>.<locale>.mdx` dans chaque langue : une liste à puces de ce qui a changé pour les personnes qui utilisent le code, avec des liens vers les pages de la documentation concernées, sans date. Dans l’exécution de CI de la pull request, `bun run check` échoue tant que l’entrée en anglais manque, et `check:content` compare chaque traduction avec elle ([Git et pull requests](/docs/conventions/git-workflow)).
+
+## Ce que lit une personne [#what-a-person-reads]
+
+La personne qui relit la modification d’un agent lit, dans cet ordre :
+
+1. la tâche et le plan que l’agent a écrit pour elle ;
+2. le rapport final de l’agent : les tests qu’il a modifiés et pourquoi, les vérifications qu’il a sautées ou vues échouer, et ce qu’il a laissé en suspens ([Les tests et la définition de terminé](/docs/agents/tests-and-done#the-final-report)) ;
+3. le diff, en commençant par les chemins soumis à relecture humaine ;
+4. la préproduction de la pull request, à l’adresse `pr-<number>` que la CI lie en haut de la description, pour toute modification qu’un visiteur peut voir.
+
+## Dans la file de fusion [#into-the-merge-queue]
+
+Quand la CI est au vert sur la pull request et que son entrée du journal des modifications est en place, la modification entre dans la file de fusion :
+
+```sh
+bun scripts/enqueue-pr.ts 280
+```
+
+Le script échoue sur un titre qui ne suit pas le format des commits, remplace le titre par le sujet qu’écrirait le hook de commit et demande à GitHub de fusionner la pull request par la file dès que ses vérifications passent. La file la teste de nouveau sur `main` et sur les pull requests qui la précèdent, puis l’écrase en un seul commit sur `main`. Une pull request qui échoue dans la file en sort : l’agent corrige la cause, pousse et relance le script. Personne ne fusionne à la main, et les réglages des agents refusent `gh pr merge` ([Fusion](/docs/conventions/git-workflow#merging), [File de fusion](/docs/testing/ci#merge-queue)).
+
+## Pages associées
+
+- [Git et pull requests](/docs/conventions/git-workflow)
+- [La CI et la file de fusion](/docs/testing/ci)
+- [Permissions et relecture humaine](/docs/agents/human-review)
+- [Relire du code généré par l’IA](/blog/reviewing-ai-generated-code)

@@ -1,0 +1,45 @@
+---
+title: "Several agents at once"
+description: "When agents side by side pay off, and how they share a machine: a worktree, a branch and a test port each, and the queue to order merges."
+metaTitle: "Run several coding agents at once without collisions"
+---
+
+Several agents can work on the repository at the same time, each on its own task. They share the machine, the remote and `main`, so each needs its own working copy and its own test port, and their branches meet only in the merge queue.
+
+## When it pays off [#when-it-pays-off]
+
+Agents side by side pay off for tasks that do not touch the same files: a docs section and a bug fix in a module, say. Two tasks on the same files collide in review and in rebases, and are faster one after the other. Give each kind of work one owner, such as one agent for copy and translations or one for dependencies, so that one agent's change does not undo another's, and read the changes together before they go into the queue.
+
+## A worktree and a branch each [#a-worktree-and-a-branch-each]
+
+Each agent gets its own Git worktree on its own branch, so no agent changes the files another one, or your editor, has open:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+```
+
+The `post-checkout` hook installs the Git hooks and the dependencies of the new worktree ([Git and pull requests](/docs/conventions/git-workflow)). Once the pull request has merged, remove the worktree and its branch, because every worktree holds its own `node_modules` and build output:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -D fix/locale-links
+```
+
+## A port each, and only your own servers [#a-port-each]
+
+The browser tests run the test Worker on a port from <RepositoryFact name="testServerFirstPort" /> to <RepositoryFact name="testServerLastPort" />, and two suites on one port would test each other's build. Each agent runs its suite on a free port of its own through `PLAYWRIGHT_BASE_URL`; in Claude Code, the session start hook names one. `e2e/global-setup.ts` stops a run when the server on its port belongs to another worktree, and no agent stops or reuses a server it did not start ([Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)).
+
+## One heavy job at a time [#one-heavy-job-at-a-time]
+
+`bun run build:test`, `bun run test:coverage` and a browser suite each keep the machine's cores busy. Two at once take longer than one after the other, and the time limits of the tests count wall-clock time, so a test can fail on a busy machine although nothing is broken ([Tests on a busy machine](/docs/testing/writing-tests)). Run one heavy job at a time on a shared machine, and let CI run the rest: it runs every check on the pull request anyway.
+
+## Rebases and the queue [#rebases-and-the-queue]
+
+Each pull request adds its own changelog file, so pull requests open side by side never edit the same entry. When `main` moves, a branch without conflicts needs nothing: the merge queue tests it on top of the latest `main` and of the pull requests ahead of it. A branch with conflicts is rebased onto `main`, never merged with it, and pushed with `git push --force-with-lease`, which refuses to overwrite commits pushed since the last fetch. The queue decides the order in which the branches land ([Linear history](/docs/conventions/git-workflow#linear-history)).
+
+## Related pages
+
+- [Set up your agent](/docs/agents/set-up)
+- [Git and pull requests](/docs/conventions/git-workflow)
+- [Browser tests](/docs/testing/browser-tests)
+- [Lessons from running a team of AI coding agents](/blog/running-ai-coding-agents-in-parallel)

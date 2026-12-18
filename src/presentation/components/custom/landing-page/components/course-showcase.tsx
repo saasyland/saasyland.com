@@ -85,7 +85,7 @@ const COURSE_KICKER =
   "col-start-2 row-start-1 text-label wrap-break-word lg:min-h-[calc(var(--kicker-lines)*1lh)] lg:content-end lg:self-end"
 
 const COURSE_TITLE =
-  "col-span-2 row-start-2 mt-3 text-title md:min-h-[calc(var(--title-lines)*1lh)] lg:col-span-1 lg:col-start-2 lg:mt-1 lg:self-start lg:text-title-lg"
+  "col-span-2 row-start-2 mt-3 text-title wrap-break-word md:min-h-[calc(var(--title-lines)*1lh)] lg:col-span-1 lg:col-start-2 lg:mt-1 lg:self-start lg:text-title-lg"
 
 const COURSE_FACTS =
   "col-span-2 row-start-3 mt-3 content-start gap-x-4 gap-y-2 text-spec md:min-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] lg:col-span-1 lg:col-start-2 lg:mt-0"
@@ -94,14 +94,14 @@ const COMING_COLLAPSE = "@container @max-[19rem]:**:data-[slot=lesson-coming]:sr
 
 const COURSE_MORE = "mt-auto pt-2 text-body-sm md:mt-2 md:h-lh md:pt-0"
 
-const TILE_LINE_BUDGETS = [
-  "[--badge-wraps:3] [--fact-rows:3] [--kicker-lines:3] [--lesson-lines:12] [--title-lines:3]",
-  "md:[--fact-rows:2] md:[--lesson-lines:17] md:[--title-lines:2]",
+const TILE_PART_LINES = [
+  "[--badge-wraps:1] [--fact-rows:1] [--kicker-lines:3] [--lesson-lines:11] [--title-lines:2]",
+  "md:[--fact-rows:2] md:[--lesson-lines:16] md:[--title-lines:2]",
   "lg:[--kicker-lines:2] lg:[--lesson-lines:10] lg:[--title-lines:3]",
-  "xl:[--kicker-lines:1] xl:[--lesson-lines:7] xl:[--title-lines:2]",
+  "xl:[--fact-rows:1] xl:[--kicker-lines:1] xl:[--lesson-lines:7] xl:[--title-lines:2]",
 ].join(" ")
 
-const PHONE_TILE_HEIGHT = {
+const TALLEST_PHONE_TILE = {
   facts:
     "var(--spacing) * 3 + var(--fact-rows) * var(--text-spec) * var(--text-spec--line-height) + (var(--fact-rows) - 1) * var(--spacing) * 2",
   kicker: "max(var(--spacing) * 16 / (var(--aspect-video)), var(--kicker-lines) * var(--text-label) * var(--text-label--line-height))",
@@ -112,7 +112,7 @@ const PHONE_TILE_HEIGHT = {
 }
 
 const PHONE_TILE_ROOM: CSSProperties & Record<`--${string}`, string> = {
-  "--phone-tile": `calc(${Object.values(PHONE_TILE_HEIGHT).join(" + ")})`,
+  "--phone-tile": `calc(${Object.values(TALLEST_PHONE_TILE).join(" + ")})`,
 }
 
 const lessonItem = (index: number): string => cn(COURSE_LESSON_ITEM, { "max-md:hidden": index >= COURSE_SHOWCASE.PHONE_LESSONS })
@@ -227,7 +227,7 @@ const LessonState = ({ lesson, lessons }: LessonStateProps): JSX.Element => (
       <LessonIcon lesson={lesson} />
     </span>
     <LessonNumber lessons={lessons} slug={lesson.slug} />
-    <span className="font-medium text-pretty text-foreground" data-slot="lesson-title">
+    <span className="font-medium text-pretty wrap-break-word text-foreground" data-slot="lesson-title">
       {lesson.title}
     </span>{" "}
     <LessonMeta className={cn(COMING_COLLAPSE, LESSON_BADGE_WRAP, LESSON_META, "flex-nowrap overflow-hidden")} lesson={lesson} />
@@ -316,7 +316,7 @@ const ShowcaseCoursePending = (): JSX.Element => (
         </div>
         <div className={cn(COURSE_TITLE, "flex flex-col")}>
           <Skeleton className="h-lh w-2/3 scale-y-70" />
-          <Skeleton className="h-lh w-1/3 scale-y-70 lg:hidden" />
+          <Skeleton className="h-lh w-1/3 scale-y-70 md:group-first/tile:hidden lg:hidden" />
         </div>
         <div className={COURSE_FACTS}>
           <Skeleton className="h-lh w-1/2 scale-y-70" />
@@ -393,7 +393,7 @@ export const CourseShowcase = (): JSX.Element => {
           </div>
         </div>
 
-        <div className={cn(TILE_LINE_BUDGETS, "px-7 py-8 md:px-9 md:py-10")} style={PHONE_TILE_ROOM}>
+        <div className={cn(TILE_PART_LINES, "px-7 py-8 md:px-9 md:py-10")} style={PHONE_TILE_ROOM}>
           {isPending && (
             <div aria-hidden>
               <ShowcasePending />

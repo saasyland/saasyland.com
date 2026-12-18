@@ -6,8 +6,10 @@ import { useTranslations } from "use-intl/react"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { getUsersPageQuery, getUsersQuery } from "~/src/modules/user/use-cases/get-users"
+import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
+
+import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 
 import { pageHead } from "~/src/lib/seo"
 
@@ -50,10 +52,11 @@ export const Route = createFileRoute("/admin/users/all")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
+    const pageSize = dataGridPageSize(USER_GRID_ID)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getUsersQuery, staleTime: "static" }),
+      context.queryClient.query({ ...getUsersPageQuery({ pageSize }), staleTime: "static" }),
     ])
 
     return { locale, metadata }

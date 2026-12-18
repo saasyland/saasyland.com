@@ -105,7 +105,7 @@ const getOrders = paginationSchema.extend({
 
 `paginationSchema`, `searchTextField`, `choiceOf` y `sortingOf` vienen de `src/modules/_core/utils/pagination.ts`; los límites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` y `MAX_FILTER_VALUES`, de `src/modules/_core/constants/pagination.ts`, y `idField`, `countryCodeField`, `numberRangeField` y `dateRangeField`, de `src/modules/_core/utils/zod-fields.ts`. La cuadrícula usa los mismos límites, de modo que el cuadro de búsqueda admite <RepositoryFact name="dataGridSearchMaxLength" /> caracteres y la cuadrícula ordena por hasta <RepositoryFact name="dataGridMaxSortedColumns" /> columnas. `getOrders` convierte cada filtro en SQL; un rango de importes compara cada pedido en su propia moneda con `inMinorUnits`.
 
-Precarga la primera página en el loader de la ruta con `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; la primera petición de la cuadrícula se convierte en la misma clave de query.
+Precarga la primera página en el loader de la ruta con `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; la primera petición de la cuadrícula se convierte en la misma clave de query.
 
 ## 4. Refléjalo en el esqueleto
 

@@ -21,10 +21,12 @@ import {
   type Person,
   SEARCH,
   bodyRows,
+  clearStoredLayouts,
   columnTexts,
   gridMessages,
   headerNames,
   renderGrid,
+  storedLayout,
 } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import type { DataGridProps } from "~/src/presentation/components/custom/data-grid"
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
@@ -69,7 +71,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  localStorage.clear()
+  clearStoredLayouts()
   vi.restoreAllMocks()
 })
 
@@ -220,7 +222,7 @@ describe("data grid paging, density and export", () => {
     await user.click(screen.getByRole("option", { name: "25" }))
     expect(screen.getByText("1–23 of 23")).toBeVisible()
     expect(bodyRows()).toHaveLength(MANY_PEOPLE.length)
-    expect(JSON.parse(localStorage.getItem("saasyland.com:data-grid:v1:paged") ?? "")).toStrictEqual({ pageSize: 25 })
+    expect(JSON.parse(storedLayout("paged") ?? "")).toStrictEqual({ pageSize: 25 })
   })
 
   it("switches the row density and keeps it", async () => {

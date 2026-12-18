@@ -3,6 +3,7 @@ import type { Locator, Page } from "@playwright/test"
 import labels from "~/messages/en-US/pages.admin.json" with { type: "json" }
 import locales from "~/messages/en-US/locales.json" with { type: "json" }
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { ROUTES } from "~/src/routes"
 import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
 import { TEST_COURSE, TEST_MATERIALS } from "~/e2e/data/courses"
@@ -17,13 +18,18 @@ import {
   hideColumn,
   removeFilter,
   resetLayout,
+  rowsPerPage,
+  showLargestPage,
 } from "~/e2e/fixtures/data-grid"
 import { deleteLeftoverCourse, findCourse, saveLesson, saveMaterialMove } from "~/e2e/fixtures/course-admin"
 import { dragOnto } from "~/e2e/fixtures/drag"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const [admin] = TEST_ACCOUNTS
+
+const GET_COURSES_FUNCTION = "getCourses"
 
 const signInAsAdmin = async (page: Page, authPage: AuthPage): Promise<void> => {
   await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
@@ -263,9 +269,10 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
   }
 })
 
-test("an administrator finds a course by its slug, filters the catalogue by status, hides a column and keeps the layout after a reload", async ({
+test("an administrator finds a course by its slug, filters the catalogue by status, hides a column, shows the largest page and gets that layout from the server after a reload", async ({
   appPage,
   authPage,
+  browser,
   page,
 }) => {
   await signInAsAdmin(page, authPage)
@@ -285,12 +292,36 @@ test("an administrator finds a course by its slug, filters the catalogue by stat
 
   const headerNames = grid.getByRole("columnheader")
   await hideColumn(grid, headers.kind)
+  await showLargestPage(grid)
   const fixedHeaders = ["", gridMessages.rows.header, headers.position]
   const arranged = [...fixedHeaders, headers.course, headers.status, headers.lessons, headers.updated, gridMessages.actions.header]
   await expect(headerNames).toHaveText(arranged)
+
+  const firstPaint = await browser.newPage({ javaScriptEnabled: false, storageState: await page.context().storageState() })
+  await firstPaint.goto(ROUTES.ADMIN.COURSES.INDEX)
+  const served = gridOf(firstPaint, coursesMessages.title)
+  await expect(served.getByRole("columnheader")).toHaveText(arranged)
+  await expect(rowsPerPage(served)).toContainText(String(MAX_PAGE_SIZE))
+  await firstPaint.close()
+
+  const listing = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(GET_COURSES_FUNCTION)).id}`
+  const isListing = (url: string): boolean => new URL(url).pathname === listing
+  const listed: string[] = []
+  page.on("request", (request) => {
+    if (isListing(request.url())) {
+      listed.push(decodeURIComponent(request.url()))
+    }
+  })
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
+  await appPage.waitForHydration(grid)
   await expect(headerNames).toHaveText(arranged)
+  await expect(rowsPerPage(grid)).toContainText(String(MAX_PAGE_SIZE))
+  const searched = page.waitForResponse((response) => isListing(response.url()))
+  await page.getByRole("searchbox", { name: coursesMessages.table.search }).fill(TEST_COURSE.slug)
+  await searched
+  expect(listed).toHaveLength(1)
+  expect(listed[0]).toContain(TEST_COURSE.slug)
   await resetLayout(grid)
   await expect(headerNames).toHaveText([
     ...fixedHeaders,

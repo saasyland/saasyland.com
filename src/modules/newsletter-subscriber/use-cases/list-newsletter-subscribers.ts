@@ -71,5 +71,3 @@ export const listNewsletterSubscribersPageQuery = (input: NewsletterSubscriber["
     queryFn: () => listNewsletterSubscribers({ data: input }),
     queryKey: [...NEWSLETTER_SUBSCRIBER_QUERY_KEYS.LIST, newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input)],
   })
-
-export const listNewsletterSubscribersQuery = listNewsletterSubscribersPageQuery()

@@ -24,7 +24,7 @@ metaDescription: "La tabla de administración: búsqueda, filtros por columna, o
 | Prop               | Propósito                                                                                                                              |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------- |
 | `columns`          | El conjunto de columnas del `<entity>-columns.tsx` de la página. Cada fila necesita un `id` de tipo cadena, que sirve de ID de fila    |
-| `id`               | Da nombre a la cuadrícula: la clave de su diseño guardado en el navegador y el comienzo del nombre de su archivo CSV                   |
+| `id`               | Nombra la cuadrícula: el final del nombre de su cookie de disposición y el comienzo del nombre de su archivo CSV                       |
 | `label`            | El nombre accesible de la tabla, normalmente el título de la página                                                                    |
 | `data`             | Filas en memoria, para una cuadrícula que busca, filtra, ordena y pagina en el cliente                                                 |
 | `query`            | Modo servidor: una función de la petición de la cuadrícula que devuelve opciones de query que se resuelven en `{ rows, total }`        |
@@ -101,7 +101,7 @@ interface DataGridRequest {
 
 ## Diseño
 
-El administrador reorganiza la cuadrícula, y el navegador lo guarda bajo el `id` de la cuadrícula en `localStorage` (`src/hooks/use-data-grid-preferences.ts`): qué columnas se muestran, su orden, cuáles están fijadas, sus anchos, la densidad de filas y el tamaño de página. La búsqueda, los filtros, la ordenación y la selección no se guardan. Restablecer diseño vuelve a los valores por defecto. Cuando el navegador rechaza el almacenamiento, el diseño dura lo que dura la visita.
+El administrador reorganiza la cuadrícula, y el navegador la guarda en una cookie por cuadrícula, con el nombre del `id` de la cuadrícula (`src/hooks/use-data-grid-preferences.ts`): qué columnas se muestran, su orden, cuáles están fijadas, sus anchos, la densidad de las filas y el tamaño de página. El servidor lee esa cookie, así que el primer renderizado ya muestra la disposición guardada y la hidratación no cambia nada. Una ruta cuya cuadrícula pagina en el servidor precarga la primera página con `dataGridPageSize(id)`, como hace `/admin/courses`, así que el navegador no vuelve a pedir las filas después de cargar la página. La búsqueda, los filtros, la ordenación y la selección no se guardan. Restablecer disposición vuelve a los valores por defecto y borra la cookie. Una disposición cuyo valor de cookie pasaría de `DATA_GRID_COOKIE.MAX_VALUE_LENGTH` caracteres, o que el navegador se niega a guardar, dura lo que dura la visita.
 
 - **Menú Columnas.** Muestra y oculta cada columna que se puede ocultar.
 - **Menú de columna.** El botón ⋮ de cada cabecera ordena de forma ascendente o descendente, quita la ordenación, fija la columna a la izquierda o a la derecha, la desfija, la mueve un puesto a la izquierda o a la derecha dentro de su lado y la oculta.

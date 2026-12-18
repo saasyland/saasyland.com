@@ -70,5 +70,3 @@ export const getNewsletterIssuesPageQuery = (input: NewsletterIssue["getNewslett
     queryFn: () => getNewsletterIssues({ data: input }),
     queryKey: [...NEWSLETTER_ISSUE_QUERY_KEYS.LIST, newsletterIssueZodSchemas.getNewsletterIssues.parse(input)],
   })
-
-export const getNewsletterIssuesQuery = getNewsletterIssuesPageQuery()

@@ -104,7 +104,7 @@ const getOrders = paginationSchema.extend({
 
 `paginationSchema`, `searchTextField`, `choiceOf` and `sortingOf` come from `src/modules/_core/utils/pagination.ts`, the limits `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` and `MAX_FILTER_VALUES` from `src/modules/_core/constants/pagination.ts`, and `idField`, `countryCodeField`, `numberRangeField` and `dateRangeField` from `src/modules/_core/utils/zod-fields.ts`. The grid uses the same limits, so the search box allows <RepositoryFact name="dataGridSearchMaxLength" /> characters and the grid sorts by up to <RepositoryFact name="dataGridMaxSortedColumns" /> columns. `getOrders` turns each filter into SQL; a range in money compares each order in its own currency with `inMinorUnits`.
 
-Prefetch the first page in the route loader with `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; the grid's first request parses to the same query key.
+Prefetch the first page in the route loader with `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; the grid's first request parses to the same query key.
 
 ## 4. Mirror it in the skeleton
 

@@ -4,12 +4,13 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { COURSE_KIND, COURSE_STATUS } from "~/src/modules/course/course.constants"
-import { getCoursesPageQuery, getCoursesQuery } from "~/src/modules/course/use-cases/get-courses"
+import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 
 import { Route as CoursesRoute } from "~/src/routes/admin.courses.index"
 
 import * as download from "~/src/lib/download"
 
+import { clearStoredLayouts } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
@@ -41,7 +42,7 @@ const ROWS = [
 ]
 
 afterEach(() => {
-  localStorage.clear()
+  clearStoredLayouts()
   vi.restoreAllMocks()
 })
 
@@ -49,7 +50,7 @@ describe("admin course grid", () => {
   it("exports the courses with their place, path, type, status, lessons and the moment they changed", async () => {
     vi.spyOn(download, "downloadFile").mockImplementation(() => {})
     const queryClient = adminQueryClient()
-    queryClient.setQueryData(getCoursesQuery.queryKey, { rows: ROWS, total: ROWS.length })
+    queryClient.setQueryData(getCoursesPageQuery().queryKey, { rows: ROWS, total: ROWS.length })
     queryClient.setQueryData(getCoursesPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: ROWS, total: ROWS.length })
     renderAdminPage(CoursesRoute.options.component, { path: "/admin/courses", queryClient })
 

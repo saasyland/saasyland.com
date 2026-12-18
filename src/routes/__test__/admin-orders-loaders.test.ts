@@ -7,14 +7,20 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
-import { getCustomersQuery } from "~/src/modules/order/use-cases/get-customers"
+import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
-import { getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
+import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 
-import { EMPTY_PAGE, expectLocalizedAdminPage, expectPrefetched, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
+import {
+  EMPTY_PAGE,
+  expectLocalizedAdminPage,
+  expectPrefetched,
+  expectPrefetchedPage,
+  loadAsAdmin,
+} from "~/src/routes/__test__/fixtures/admin-router"
 
 import { ROUTES } from "~/src/routes"
 
@@ -28,12 +34,11 @@ afterEach(() => vi.restoreAllMocks())
 
 describe("admin order route loaders", () => {
   it("loads the orders and the products, discounts and countries to filter them by at /admin/orders", async () => {
-    vi.spyOn(getOrdersQuery, "queryFn")
     vi.spyOn(orderFiltersQuery, "queryFn")
     const router = await loadAsAdmin("/admin/orders")
 
     expectLocalizedAdminPage(router)
-    expectPrefetched(router, getOrdersQuery, EMPTY_PAGE)
+    expectPrefetchedPage({ data: EMPTY_PAGE, queryKey: getOrdersPageQuery().queryKey, router })
     expectPrefetched(router, orderFiltersQuery, { countries: [], discounts: [], products: [] })
   })
 
@@ -62,11 +67,10 @@ describe("admin order route loaders", () => {
   })
 
   it("loads the customers tab of user management", async () => {
-    vi.spyOn(getCustomersQuery, "queryFn")
     const router = await loadAsAdmin("/admin/users/customers")
 
     expectLocalizedAdminPage(router)
-    expectPrefetched(router, getCustomersQuery, EMPTY_PAGE)
+    expectPrefetchedPage({ data: EMPTY_PAGE, queryKey: getCustomersPageQuery().queryKey, router })
   })
 
   it("loads the orders of a profile with the profile", async () => {
@@ -79,13 +83,11 @@ describe("admin order route loaders", () => {
   it.each([ROUTES.ADMIN.ORDERS, `${ROUTES.ADMIN.ORDERS}/ord_missing`, ROUTES.ADMIN.USERS.CUSTOMERS])(
     "stops an editor at %s before the page or its data loads",
     async (path) => {
-      vi.spyOn(getOrdersQuery, "queryFn")
-      vi.spyOn(getCustomersQuery, "queryFn")
       const router = await loadAsAdmin(path, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
 
       expect(router.state.matches).toStrictEqual([])
-      expect(getOrdersQuery.queryFn).not.toHaveBeenCalled()
-      expect(getCustomersQuery.queryFn).not.toHaveBeenCalled()
+      expect(router.options.context.queryClient.getQueryState(getOrdersPageQuery().queryKey)).toBeUndefined()
+      expect(router.options.context.queryClient.getQueryState(getCustomersPageQuery().queryKey)).toBeUndefined()
     },
   )
 })

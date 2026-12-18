@@ -31,7 +31,7 @@ Każdy rodzaj filtra odpowiada jednej zarejestrowanej funkcji w `DATA_GRID_FILTE
 
 ## Stan
 
-Siatka kontroluje każdą część stanu, której używa. Paginacja, sortowanie, filtry kolumn, wyszukiwanie i zaznaczenie są przechowywane w stanie komponentu i wracają do pierwszej strony i pustego zaznaczenia, gdy zmienia się wyszukiwanie, filtr, sortowanie lub strona. Widoczność, kolejność, przypięcie i rozmiary kolumn, razem z gęstością i rozmiarem strony, pochodzą z `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), który odczytuje je i zapisuje w `localStorage` przez `useSyncExternalStore` i na serwerze renderuje wartości domyślne.
+Siatka kontroluje każdą część stanu, której używa. Paginacja, sortowanie, filtry kolumn, wyszukiwanie i zaznaczenie są przechowywane w stanie komponentu i wracają do pierwszej strony i pustego zaznaczenia, gdy zmienia się wyszukiwanie, filtr, sortowanie lub strona. Widoczność, kolejność, przypięcie i rozmiary kolumn, razem z gęstością i rozmiarem strony, pochodzą z `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), który przechowuje je w jednym pliku cookie na siatkę i odczytuje go przez `useSyncExternalStore`: na serwerze z żądania, w przeglądarce z `document.cookie`, więc serwer renderuje zapisany układ, a hydratacja go zachowuje.
 
 ## Powiązane strony
 

@@ -32,7 +32,7 @@ import type { Course } from "~/src/modules/course/course.types"
 import type { createCourseMutation } from "~/src/modules/course/use-cases/create-course"
 import type { deleteCoursesMutation } from "~/src/modules/course/use-cases/delete-courses"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
-import { getCoursesQuery } from "~/src/modules/course/use-cases/get-courses"
+import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 import type { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
 import type { updateCourseMutation } from "~/src/modules/course/use-cases/update-course"
 import { LESSON_ACCESS, LESSON_FORMAT, LESSON_MUTATION_KEYS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
@@ -188,7 +188,7 @@ const LISTED = {
   updatedAt: UPDATED_AT,
 } as const
 
-const LIST: Awaited<ReturnType<NonNullable<typeof getCoursesQuery.queryFn>>> = {
+const LIST: Awaited<ReturnType<NonNullable<ReturnType<typeof getCoursesPageQuery>["queryFn"]>>> = {
   rows: [
     { ...LISTED, id: COURSE_ID, kind: COURSE_KIND.COURSE, lessons: 2, position: 1, slug: COURSE.slug, title: COURSE.title },
     {
@@ -206,7 +206,7 @@ const LIST: Awaited<ReturnType<NonNullable<typeof getCoursesQuery.queryFn>>> = {
 const createAdminCourseRouter = (path: string, editor: Course["editor"]) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
-  queryClient.setQueryData(getCoursesQuery.queryKey, LIST)
+  queryClient.setQueryData(getCoursesPageQuery().queryKey, LIST)
   queryClient.setQueryData(courseEditorQuery({ courseId: editor.course.id }).queryKey, editor)
   queryClient.setQueryData(courseEditorQuery({ courseId: CREATED_ID }).queryKey, { ...EDITOR, course: { ...COURSE, id: CREATED_ID } })
 

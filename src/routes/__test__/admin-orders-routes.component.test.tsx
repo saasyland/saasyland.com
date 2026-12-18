@@ -16,11 +16,11 @@ import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
-import { getCustomersPageQuery, getCustomersQuery } from "~/src/modules/order/use-cases/get-customers"
+import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderFiltersQuery } from "~/src/modules/order/use-cases/get-order-filters"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
-import { getOrdersPageQuery, getOrdersQuery } from "~/src/modules/order/use-cases/get-orders"
+import { getOrdersPageQuery } from "~/src/modules/order/use-cases/get-orders"
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 
 import { Route as OrderRoute } from "~/src/routes/admin.orders.$orderId"
@@ -29,6 +29,7 @@ import { Route as CustomersRoute } from "~/src/routes/admin.users.customers"
 
 import * as download from "~/src/lib/download"
 
+import { clearStoredLayouts } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminMessages, adminQueryClient, renderAdmin, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
@@ -83,7 +84,7 @@ const polarValue = (term: string): Element | null => valueIn(polarLabels.title, 
 
 const renderOrders = (rows: readonly Order["listRow"][]) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getOrdersQuery.queryKey, { rows: [...rows], total: rows.length })
+  queryClient.setQueryData(getOrdersPageQuery().queryKey, { rows: [...rows], total: rows.length })
   queryClient.setQueryData(getOrdersPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: [...rows], total: rows.length })
   queryClient.setQueryData(orderFiltersQuery.queryKey, {
     countries: ["DE", "PL"],
@@ -142,7 +143,7 @@ describe("orders page", () => {
   })
 
   afterEach(() => {
-    localStorage.clear()
+    clearStoredLayouts()
   })
 
   it("lists each order with its date, account, product, total, refund and status, and links it to its page", () => {
@@ -214,7 +215,7 @@ describe("orders page filters and export", () => {
   })
 
   afterEach(() => {
-    localStorage.clear()
+    clearStoredLayouts()
   })
 
   it("filters by the customer, product, total, discount, billing country, status and the day the order was placed", async () => {
@@ -392,7 +393,7 @@ describe("order page", () => {
 
 const renderCustomers = (rows: Order["customerRow"][]) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getCustomersQuery.queryKey, { rows, total: rows.length })
+  queryClient.setQueryData(getCustomersPageQuery().queryKey, { rows, total: rows.length })
   queryClient.setQueryData(getCustomersPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows, total: rows.length })
   renderAdminPage(CustomersRoute.options.component, { queryClient })
 
@@ -407,7 +408,7 @@ const showVerification = async (user: ReturnType<typeof userEvent.setup>): Promi
 
 describe("customers tab", () => {
   afterEach(() => {
-    localStorage.clear()
+    clearStoredLayouts()
   })
 
   const GUEST = adminCustomerRow({ customerId: "cus_guest", id: "cus_guest", orders: 1, revenue: [], user: null })

@@ -189,6 +189,7 @@ export const findCourse = async (page: Page, appPage: BasePage, slug: string): P
 export const openCatalogueOrder = async (page: Page, appPage: BasePage): Promise<void> => {
   await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
+  await appPage.waitForHydration(courseGrid(page))
   await showLargestPage(courseGrid(page))
 }
 

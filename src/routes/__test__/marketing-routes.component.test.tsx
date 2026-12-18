@@ -32,6 +32,7 @@ import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
+import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
 import { toStructuredDataHtml } from "~/src/lib/seo"
@@ -65,6 +66,7 @@ const TERMS_VALUES: Record<string, number | string> = {
   cookieDays: AFFILIATE_TERMS.COOKIE_DAYS,
   days: REFUND_TERMS.WITHDRAWAL_DAYS,
   email: CONTACT_EMAIL,
+  gridDays: DATA_GRID_COOKIE.DAYS,
   holdDays: AFFILIATE_TERMS.HOLD_DAYS,
   minimumPayout: new Intl.NumberFormat("en-US", {
     currency: AFFILIATE_TERMS.PAYOUT_CURRENCY,

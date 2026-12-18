@@ -3,16 +3,17 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, assert, describe, expect, it } from "vite-plus/test"
 
 import {
+  clearStoredLayouts,
   closePopover,
   columnTexts,
   gridMessages,
   headerNames,
   renderGrid,
+  storeLayout,
+  storedLayout,
 } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 
 const { column, toolbar } = gridMessages
-
-const STORED = "saasyland.com:data-grid:v1:"
 
 const COLUMN_DRAG_TYPE = "application/x-data-grid-column"
 
@@ -42,7 +43,7 @@ const dataTransfer = () => {
 }
 
 afterEach(() => {
-  localStorage.clear()
+  clearStoredLayouts()
 })
 
 describe("data grid layout", () => {
@@ -64,17 +65,17 @@ describe("data grid layout", () => {
     await closePopover(user)
 
     expect(headerNames()).toStrictEqual(["Name", "Role", "Age", "Joined", "Profile"])
-    expect(JSON.parse(localStorage.getItem(`${STORED}visible`) ?? "")).toStrictEqual({
+    expect(JSON.parse(storedLayout("visible") ?? "")).toStrictEqual({
       columnVisibility: { age: true, joined: true, name: true, profile: true, role: true, team: false },
     })
   })
 
   it("opens with the layout saved in this browser and resets it to the defaults", async () => {
     const user = userEvent.setup()
-    localStorage.setItem(
-      `${STORED}saved`,
-      JSON.stringify({ columnOrder: ["age", "name"], columnVisibility: { joined: true, team: false }, density: "compact" }),
-    )
+    storeLayout({
+      id: "saved",
+      layout: { columnOrder: ["age", "name"], columnVisibility: { joined: true, team: false }, density: "compact" },
+    })
     const { container } = renderGrid({ id: "saved" })
 
     expect(headerNames()).toStrictEqual(["Name", "Age", "Role", "Joined", "Profile"])
@@ -85,7 +86,7 @@ describe("data grid layout", () => {
     expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Age", "Profile"])
     expect(container.querySelector("[data-density]")).toHaveAttribute("data-density", "comfortable")
     expect(screen.getByRole("button", { name: toolbar.reset })).toBeDisabled()
-    expect(localStorage.getItem(`${STORED}saved`)).toBeNull()
+    expect(storedLayout("saved")).toBeUndefined()
     expect(announced()).toBe(toolbar.resetDone)
   })
 
@@ -221,7 +222,7 @@ describe("data grid column dragging and resizing", () => {
     await user.keyboard("{ArrowRight}{ArrowRight}{ArrowLeft}{Enter}")
 
     expect(resizer).toHaveValue("192")
-    expect(JSON.parse(localStorage.getItem(`${STORED}sized`) ?? "")).toStrictEqual({ columnSizing: { team: 192 } })
+    expect(JSON.parse(storedLayout("sized") ?? "")).toStrictEqual({ columnSizing: { team: 192 } })
   })
 
   it("resizes a column by dragging its edge and resets it with a double click", async () => {

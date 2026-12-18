@@ -9,7 +9,9 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
-import { getCustomersPageQuery, getCustomersQuery } from "~/src/modules/order/use-cases/get-customers"
+import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
+
+import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 
 import { pageHead } from "~/src/lib/seo"
 
@@ -50,10 +52,11 @@ export const Route = createFileRoute("/admin/users/customers")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
+    const pageSize = dataGridPageSize(CUSTOMER_GRID_ID)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getCustomersQuery, staleTime: "static" }),
+      context.queryClient.query({ ...getCustomersPageQuery({ pageSize }), staleTime: "static" }),
     ])
 
     return { locale, metadata }

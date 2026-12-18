@@ -11,9 +11,10 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { getCoursesPageQuery, getCoursesQuery } from "~/src/modules/course/use-cases/get-courses"
+import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 import { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
 
+import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
@@ -92,10 +93,11 @@ export const Route = createFileRoute("/admin/courses/")({
 
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
+    const pageSize = dataGridPageSize(COURSE_GRID_ID)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      context.queryClient.query({ ...getCoursesQuery, staleTime: "static" }),
+      context.queryClient.query({ ...getCoursesPageQuery({ pageSize }), staleTime: "static" }),
     ])
 
     return { locale, metadata }

@@ -13,9 +13,27 @@ import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/in
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
+
+import { readCookie } from "~/src/lib/cookie"
+
 import { DataGrid, type DataGridProps } from "~/src/presentation/components/custom/data-grid"
 
 export { default as gridMessages } from "~/messages/en-US/components.custom.data-grid.json"
+
+export const storedLayout = (id: string): string | undefined =>
+  readCookie({ header: document.cookie, name: `${DATA_GRID_COOKIE.PREFIX}${id}` })
+
+export const storeLayout = ({ id, layout }: { readonly id: string; readonly layout: object }): void => {
+  document.cookie = `${DATA_GRID_COOKIE.PREFIX}${id}=${encodeURIComponent(JSON.stringify(layout))}; Path=/`
+}
+
+export const clearStoredLayouts = (): void => {
+  for (const entry of document.cookie.split(";")) {
+    const [name = ""] = entry.split("=")
+    document.cookie = `${name.trim()}=; Max-Age=0; Path=/`
+  }
+}
 
 export interface Person {
   readonly age: number

@@ -28,7 +28,7 @@ import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { session } from "~/src/modules/session/session.schema"
 import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
 import { banUser } from "~/src/modules/user/use-cases/ban-user"
-import { getUsersQuery } from "~/src/modules/user/use-cases/get-users"
+import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { updatePreferences } from "~/src/modules/user/use-cases/update-preferences"
 import { user } from "~/src/modules/user/user.schema"
 
@@ -115,7 +115,7 @@ describe("session cookie cache for writes", () => {
     await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
 
     asRead(browserHeaders({ cookie }))
-    const { rows } = await executeQuery(getUsersQuery)
+    const { rows } = await executeQuery(getUsersPageQuery())
     expect(rows.map(({ id }) => id)).toContain(userId)
     asWrite(browserHeaders({ cookie }))
     await expect(banUser({ data: { userId: target.id } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)

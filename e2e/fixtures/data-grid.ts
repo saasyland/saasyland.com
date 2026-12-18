@@ -53,8 +53,10 @@ export const resetLayout = async (grid: Locator): Promise<void> => {
 
 export const filteredEmpty = (grid: Locator): Locator => grid.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })
 
+export const rowsPerPage = (grid: Locator): Locator => grid.getByRole("button", { name: new RegExp(gridMessages.pagination.rowsPerPage, "u") })
+
 export const showLargestPage = async (grid: Locator): Promise<void> => {
-  await grid.getByRole("button", { name: new RegExp(gridMessages.pagination.rowsPerPage, "u") }).click()
+  await rowsPerPage(grid).click()
   await grid.page().getByRole("option", { exact: true, name: String(MAX_PAGE_SIZE) }).click()
   await expect(grid.getByRole("table")).toHaveAttribute("aria-busy", "false")
 }

@@ -17,11 +17,11 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   })
 ```
 
-| Rodzaj odczytu                   | Eksport                                                                    | Przykład                                         |
-| -------------------------------- | -------------------------------------------------------------------------- | ------------------------------------------------ |
-| Przyjmuje dane wejściowe         | Funkcja zwracająca opcje, nazwana `<noun>Query`                            | `courseEditorQuery(input)`, `courseQuery(input)` |
-| Nie przyjmuje danych wejściowych | Stała nazwana `<noun>Query`                                                | `currentLicenseQuery`                            |
-| Lista stronicowana dla tabeli    | `get<Things>PageQuery(input)` oraz pierwsza strona jako `get<Things>Query` | `getOrdersPageQuery`, `getOrdersQuery`           |
+| Rodzaj odczytu                   | Eksport                                                                                                                               | Przykład                                                |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Przyjmuje dane wejściowe         | Funkcja zwracająca opcje, nazwana `<noun>Query`                                                                                       | `courseEditorQuery(input)`, `courseQuery(input)`        |
+| Nie przyjmuje danych wejściowych | Stała nazwana `<noun>Query`                                                                                                           | `currentLicenseQuery`                                   |
+| Lista stronicowana dla tabeli    | `get<Things>PageQuery(input)`, które loader wywołuje z rozmiarem strony odczytanym przez `dataGridPageSize(id)` z pliku cookie tabeli | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
 ## Klucze zapytań
 

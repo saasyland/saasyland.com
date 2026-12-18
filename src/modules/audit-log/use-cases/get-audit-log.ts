@@ -107,5 +107,3 @@ export const getAuditLogPageQuery = (input: AuditLog["getAuditLog"] = {}) =>
     queryFn: () => getAuditLog({ data: input }),
     queryKey: [...AUDIT_LOG_QUERY_KEYS.LIST, auditLogZodSchemas.getAuditLog.parse(input)],
   })
-
-export const getAuditLogQuery = getAuditLogPageQuery()

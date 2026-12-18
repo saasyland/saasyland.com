@@ -18,6 +18,7 @@ import {
   type Person,
   SEARCH,
   bodyRows,
+  clearStoredLayouts,
   closePopover,
   columnTexts,
   gridMessages,
@@ -46,7 +47,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
-  localStorage.clear()
+  clearStoredLayouts()
   vi.restoreAllMocks()
 })
 

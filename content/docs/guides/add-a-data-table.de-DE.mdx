@@ -105,7 +105,7 @@ const getOrders = paginationSchema.extend({
 
 `paginationSchema`, `searchTextField`, `choiceOf` und `sortingOf` stammen aus `src/modules/_core/utils/pagination.ts`, die Grenzen `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` und `MAX_FILTER_VALUES` aus `src/modules/_core/constants/pagination.ts`, `idField`, `countryCodeField`, `numberRangeField` und `dateRangeField` aus `src/modules/_core/utils/zod-fields.ts`. Das Raster verwendet dieselben Grenzen, sodass das Suchfeld <RepositoryFact name="dataGridSearchMaxLength" /> Zeichen zulässt und das Raster nach bis zu <RepositoryFact name="dataGridMaxSortedColumns" /> Spalten sortiert. `getOrders` übersetzt jeden Filter in SQL; ein Bereich von Geldbeträgen vergleicht jede Bestellung mit `inMinorUnits` in ihrer eigenen Währung.
 
-Die erste Seite im Route-Loader mit `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })` vorab laden; die erste Anfrage des Rasters wird zum selben Query-Key geparst.
+Die erste Seite im Route-Loader mit `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })` vorab laden; die erste Anfrage des Rasters wird zum selben Query-Key geparst.
 
 ## 4. Im Skeleton spiegeln
 

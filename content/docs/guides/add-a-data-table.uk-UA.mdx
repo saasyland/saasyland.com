@@ -105,7 +105,7 @@ const getOrders = paginationSchema.extend({
 
 `paginationSchema`, `searchTextField`, `choiceOf` і `sortingOf` беруться з `src/modules/_core/utils/pagination.ts`, обмеження `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` та `MAX_FILTER_VALUES` — з `src/modules/_core/constants/pagination.ts`, а `idField`, `countryCodeField`, `numberRangeField` і `dateRangeField` — з `src/modules/_core/utils/zod-fields.ts`. Сітка використовує ті самі обмеження, тож поле пошуку приймає <RepositoryFact name="dataGridSearchMaxLength" /> символів, а сітка сортує щонайбільше за <RepositoryFact name="dataGridMaxSortedColumns" /> колонками. `getOrders` перетворює кожен фільтр на SQL; діапазон грошових сум порівнює кожне замовлення в його власній валюті через `inMinorUnits`.
 
-Завантажте першу сторінку заздалегідь у loader маршруту через `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; перший запит сітки після парсингу дає той самий ключ запиту.
+Завантажте першу сторінку заздалегідь у loader маршруту через `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; перший запит сітки після парсингу дає той самий ключ запиту.
 
 ## 4. Відобразіть її у скелетоні
 

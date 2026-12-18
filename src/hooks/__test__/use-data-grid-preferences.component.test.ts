@@ -1,6 +1,3 @@
-import { createElement } from "react"
-import { renderToString } from "react-dom/server"
-
 import { act, renderHook } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
@@ -8,18 +5,34 @@ import { DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.featu
 
 import { useDataGridPreferences } from "~/src/hooks/use-data-grid-preferences"
 
-const STORAGE_PREFIX = "saasyland.com:data-grid:v1:"
+import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 
-const Probe = (): string => JSON.stringify(useDataGridPreferences("server").preferences)
+import { readCookie } from "~/src/lib/cookie"
+
+const cookieOf = (id: string): string | undefined => readCookie({ header: document.cookie, name: `${DATA_GRID_COOKIE.PREFIX}${id}` })
+
+const storeCookie = (id: string, value: string): void => {
+  document.cookie = `${DATA_GRID_COOKIE.PREFIX}${id}=${encodeURIComponent(value)}; Path=/`
+}
+
+const COLUMN_ORDER_ONLY = encodeURIComponent(JSON.stringify({ columnOrder: [""] })).length
+
+const columnOrderOfLength = (length: number): { readonly columnOrder: string[] } => ({
+  columnOrder: ["a".repeat(length - COLUMN_ORDER_ONLY)],
+})
 
 afterEach(() => {
-  localStorage.clear()
+  for (const entry of document.cookie.split(";")) {
+    const [name = ""] = entry.split("=")
+    document.cookie = `${name.trim()}=; Max-Age=0; Path=/`
+  }
+
   vi.restoreAllMocks()
 })
 
-describe("data grid preferences", () => {
-  it("reads the layout a grid saved earlier in this browser", () => {
-    localStorage.setItem(`${STORAGE_PREFIX}saved`, JSON.stringify({ density: DATA_GRID_DENSITY.COMPACT, pageSize: 25 }))
+describe("data grid preferences in the browser", () => {
+  it("reads the layout a grid saved earlier in this browser's cookie", () => {
+    storeCookie("saved", JSON.stringify({ density: DATA_GRID_DENSITY.COMPACT, pageSize: 25 }))
 
     const { result } = renderHook(() => useDataGridPreferences("saved"))
 
@@ -27,14 +40,14 @@ describe("data grid preferences", () => {
   })
 
   it("starts from nothing when the saved layout is not JSON or not a layout", () => {
-    localStorage.setItem(`${STORAGE_PREFIX}broken`, "{")
-    localStorage.setItem(`${STORAGE_PREFIX}foreign`, JSON.stringify({ pageSize: 7 }))
+    storeCookie("broken", "{")
+    storeCookie("foreign", JSON.stringify({ pageSize: 7 }))
 
     expect(renderHook(() => useDataGridPreferences("broken")).result.current.preferences).toStrictEqual({})
     expect(renderHook(() => useDataGridPreferences("foreign")).result.current.preferences).toStrictEqual({})
   })
 
-  it("saves each change on top of the earlier ones and forgets them all on reset", () => {
+  it("saves each change on top of the earlier ones in the grid's cookie and deletes the cookie on reset", () => {
     const { result } = renderHook(() => useDataGridPreferences("changes"))
 
     act(() => {
@@ -45,23 +58,44 @@ describe("data grid preferences", () => {
     })
 
     expect(result.current.preferences).toStrictEqual({ columnVisibility: { email: false }, density: DATA_GRID_DENSITY.COMPACT })
-    expect(JSON.parse(localStorage.getItem(`${STORAGE_PREFIX}changes`) ?? "")).toStrictEqual(result.current.preferences)
+    expect(JSON.parse(cookieOf("changes") ?? "")).toStrictEqual(result.current.preferences)
 
     act(() => {
       result.current.reset()
     })
 
     expect(result.current.preferences).toStrictEqual({})
-    expect(localStorage.getItem(`${STORAGE_PREFIX}changes`)).toBeNull()
+    expect(cookieOf("changes")).toBeUndefined()
   })
 
-  it("keeps the layout for the visit when the browser refuses storage", () => {
-    vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
-      throw new DOMException("denied", "SecurityError")
+  it(`stores a layout of up to ${String(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)} encoded characters and keeps a longer one for the visit only`, () => {
+    const { result } = renderHook(() => useDataGridPreferences("bounded"))
+    const fits = columnOrderOfLength(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)
+    const tooLong = columnOrderOfLength(DATA_GRID_COOKIE.MAX_VALUE_LENGTH + 1)
+
+    act(() => {
+      result.current.update(fits)
     })
-    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
-      throw new DOMException("full", "QuotaExceededError")
+
+    expect(encodeURIComponent(cookieOf("bounded") ?? "")).toHaveLength(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)
+
+    act(() => {
+      result.current.update(tooLong)
     })
+
+    expect(result.current.preferences).toStrictEqual(tooLong)
+    expect(JSON.parse(cookieOf("bounded") ?? "")).toStrictEqual(fits)
+
+    act(() => {
+      result.current.reset()
+    })
+
+    expect(result.current.preferences).toStrictEqual({})
+    expect(cookieOf("bounded")).toBeUndefined()
+  })
+
+  it("keeps the layout for the visit when the browser refuses the cookie", () => {
+    vi.spyOn(Document.prototype, "cookie", "set").mockImplementation(() => {})
     const { result } = renderHook(() => useDataGridPreferences("refused"))
 
     act(() => {
@@ -69,10 +103,6 @@ describe("data grid preferences", () => {
     })
 
     expect(result.current.preferences).toStrictEqual({ pageSize: 50 })
-  })
-
-  it("renders the default layout on the server", () => {
-    localStorage.setItem(`${STORAGE_PREFIX}server`, JSON.stringify({ pageSize: 25 }))
-    expect(renderToString(createElement(Probe))).toBe("{}")
+    expect(cookieOf("refused")).toBeUndefined()
   })
 })

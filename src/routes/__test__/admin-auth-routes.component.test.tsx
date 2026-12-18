@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
-import { getUsersQuery } from "~/src/modules/user/use-cases/get-users"
+import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
 import { Route as UsersLayoutRoute } from "~/src/routes/admin.users"
 import { Route as UsersRoute } from "~/src/routes/admin.users.all"
@@ -35,7 +35,7 @@ describe("admin users", () => {
   it("displays an unrecognized role without inventing a translated label", () => {
     const user = Object.assign(adminUser(), { role: "external-role" })
     const queryClient = adminQueryClient()
-    queryClient.setQueryData(getUsersQuery.queryKey, { pendingVerification: 0, rows: [user], total: 1 })
+    queryClient.setQueryData(getUsersPageQuery().queryKey, { pendingVerification: 0, rows: [user], total: 1 })
     renderAdminPage(UsersRoute.options.component, { queryClient })
     expect(screen.getByText("external-role")).toBeVisible()
   })

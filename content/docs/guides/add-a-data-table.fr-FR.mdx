@@ -105,7 +105,7 @@ const getOrders = paginationSchema.extend({
 
 `paginationSchema`, `searchTextField`, `choiceOf` et `sortingOf` viennent de `src/modules/_core/utils/pagination.ts`, les limites `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` et `MAX_FILTER_VALUES` de `src/modules/_core/constants/pagination.ts`, et `idField`, `countryCodeField`, `numberRangeField` et `dateRangeField` de `src/modules/_core/utils/zod-fields.ts`. La grille utilise les mêmes limites, si bien que le champ de recherche accepte <RepositoryFact name="dataGridSearchMaxLength" /> caractères et que la grille trie selon <RepositoryFact name="dataGridMaxSortedColumns" /> colonnes au plus. `getOrders` transforme chaque filtre en SQL ; une plage de montants compare chaque commande dans sa propre devise avec `inMinorUnits`.
 
-Préchargez la première page dans le loader de la route avec `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })` ; la première demande de la grille se ramène à la même clé de query.
+Préchargez la première page dans le loader de la route avec `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })` ; la première demande de la grille se ramène à la même clé de query.
 
 ## 4. Le reproduire dans le squelette
 

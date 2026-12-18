@@ -91,5 +91,3 @@ export const getCoursesPageQuery = (input: Course["getCourses"] = {}) =>
     queryFn: () => getCourses({ data: input }),
     queryKey: [...COURSE_QUERY_KEYS.LIST, courseZodSchemas.getCourses.parse(input)],
   })
-
-export const getCoursesQuery = getCoursesPageQuery()

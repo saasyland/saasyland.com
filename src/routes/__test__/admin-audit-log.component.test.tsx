@@ -12,13 +12,14 @@ import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messa
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
-import { getAuditLogPageQuery, getAuditLogQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
+import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
 import { Route as UsersLayoutRoute } from "~/src/routes/admin.users"
 import { Route as AuditLogRoute } from "~/src/routes/admin.users.audit-log"
 
 import * as download from "~/src/lib/download"
 
+import { clearStoredLayouts } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
@@ -78,7 +79,7 @@ const cellsOf = (row: HTMLElement): string[] =>
 
 const renderAuditLog = (rows: readonly AuditLog["listRow"][]) => {
   const queryClient = adminQueryClient()
-  queryClient.setQueryData(getAuditLogQuery.queryKey, { rows: [...rows], total: rows.length })
+  queryClient.setQueryData(getAuditLogPageQuery().queryKey, { rows: [...rows], total: rows.length })
   queryClient.setQueryData(getAuditLogPageQuery({ pageSize: MAX_PAGE_SIZE }).queryKey, { rows: [...rows], total: rows.length })
 
   return renderAdminPage(AuditLogRoute.options.component, { path: "/admin/users/audit-log", queryClient })
@@ -86,7 +87,7 @@ const renderAuditLog = (rows: readonly AuditLog["listRow"][]) => {
 
 afterEach(() => {
   vi.restoreAllMocks()
-  localStorage.clear()
+  clearStoredLayouts()
 })
 
 describe("audit log page", () => {

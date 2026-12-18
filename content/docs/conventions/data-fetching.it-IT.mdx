@@ -17,11 +17,11 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   })
 ```
 
-| Tipo di lettura                 | Export                                                                  | Esempio                                          |
-| ------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
-| Riceve un input                 | Una funzione che restituisce le opzioni, chiamata `<noun>Query`         | `courseEditorQuery(input)`, `courseQuery(input)` |
-| Non riceve input                | Una costante chiamata `<noun>Query`                                     | `currentLicenseQuery`                            |
-| Elenco paginato per una tabella | `get<Things>PageQuery(input)` e la prima pagina come `get<Things>Query` | `getOrdersPageQuery`, `getOrdersQuery`           |
+| Tipo di lettura                 | Export                                                                                                                                    | Esempio                                                 |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- |
+| Riceve un input                 | Una funzione che restituisce le opzioni, chiamata `<noun>Query`                                                                           | `courseEditorQuery(input)`, `courseQuery(input)`        |
+| Non riceve input                | Una costante chiamata `<noun>Query`                                                                                                       | `currentLicenseQuery`                                   |
+| Elenco paginato per una tabella | `get<Things>PageQuery(input)`, che il loader chiama con la dimensione di pagina che `dataGridPageSize(id)` legge dal cookie della tabella | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
 ## Chiavi di query
 

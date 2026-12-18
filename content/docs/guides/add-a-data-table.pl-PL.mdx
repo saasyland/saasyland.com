@@ -105,7 +105,7 @@ const getOrders = paginationSchema.extend({
 
 `paginationSchema`, `searchTextField`, `choiceOf` i `sortingOf` pochodzą z `src/modules/_core/utils/pagination.ts`, limity `SEARCH_MAX_LENGTH`, `MAX_SORTED_COLUMNS` i `MAX_FILTER_VALUES` z `src/modules/_core/constants/pagination.ts`, a `idField`, `countryCodeField`, `numberRangeField` i `dateRangeField` z `src/modules/_core/utils/zod-fields.ts`. Siatka używa tych samych limitów, więc pole wyszukiwania przyjmuje <RepositoryFact name="dataGridSearchMaxLength" /> znaków, a siatka sortuje według maksymalnie <RepositoryFact name="dataGridMaxSortedColumns" /> kolumn. `getOrders` zamienia każdy filtr na SQL; zakres kwot porównuje każde zamówienie w jego własnej walucie przez `inMinorUnits`.
 
-Pierwszą stronę wczytaj z wyprzedzeniem w loaderze trasy przez `context.queryClient.query({ ...getOrdersQuery, staleTime: "static" })`; pierwsze żądanie siatki po sparsowaniu daje ten sam klucz zapytania.
+Pierwszą stronę wczytaj z wyprzedzeniem w loaderze trasy przez `context.queryClient.query({ ...getOrdersPageQuery({ pageSize: dataGridPageSize(ORDER_GRID_ID) }), staleTime: "static" })`; pierwsze żądanie siatki po sparsowaniu daje ten sam klucz zapytania.
 
 ## 4. Odwzoruj ją w szkielecie
 

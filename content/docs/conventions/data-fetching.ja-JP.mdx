@@ -17,11 +17,11 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   })
 ```
 
-| 読み取りの種類                   | エクスポートするもの                                                    | 例                                               |
-| -------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------ |
-| 入力を受け取る                   | オプションを返す関数。`<noun>Query` と命名する                          | `courseEditorQuery(input)`、`courseQuery(input)` |
-| 入力を受け取らない               | `<noun>Query` という名前の定数                                          | `currentLicenseQuery`                            |
-| テーブル用のページ分割された一覧 | `get<Things>PageQuery(input)` と、最初のページを返す `get<Things>Query` | `getOrdersPageQuery`、`getOrdersQuery`           |
+| 読み取りの種類                   | エクスポートするもの                                                                                                     | 例                                                      |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------- |
+| 入力を受け取る                   | オプションを返す関数。`<noun>Query` と命名する                                                                           | `courseEditorQuery(input)`、`courseQuery(input)`        |
+| 入力を受け取らない               | `<noun>Query` という名前の定数                                                                                           | `currentLicenseQuery`                                   |
+| テーブル用のページ分割された一覧 | `get<Things>PageQuery(input)`（loader は `dataGridPageSize(id)` がテーブルの Cookie から読み取るページサイズで呼び出す） | `getOrdersPageQuery`、`dataGridPageSize(ORDER_GRID_ID)` |
 
 ## クエリキー
 

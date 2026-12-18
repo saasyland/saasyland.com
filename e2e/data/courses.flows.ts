@@ -395,7 +395,7 @@ export const COURSES_FLOWS = [
     outcome:
       "The landing page's course block lists each published course with its first lessons by number and title, in full rows: open lessons link to their pages, locked ones say what unlocks them, and lessons coming soon say so and are not links",
     status: FLOW_STATUS.COVERED,
-    tests: [{ spec: "landing.spec.ts", title: "landing page › course showcase lists real courses with their open and locked lessons" }],
+    tests: [{ spec: "course-showcase.spec.ts", title: "landing page › course showcase lists real courses with their open and locked lessons" }],
   },
   {
     feature: FLOW_FEATURE.COURSES,

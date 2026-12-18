@@ -36,7 +36,7 @@ const SHOWCASE_TILE_VIEWPORTS = [
   { shownLessons: COURSE_SHOWCASE.LESSONS, viewport: { height: 720, width: 1280 } },
 ] as const
 
-const MORE_LESSONS = /^\+ (\d+) more lessons?$/u
+const MORE_LESSONS = /^\+ (\d+)\smore lessons?$/u
 
 const COURSE_BLOCK_VIEWPORTS = [
   { maxEmptyLines: 1, name: "desktop", viewport: { height: 720, width: 1280 } },
@@ -377,6 +377,7 @@ test.describe("landing page", () => {
               .filter((facts) => facts.scrollHeight > facts.clientHeight + rounding)
               .map((facts) => `more rows than its box: ${String(facts.textContent)}`),
             ...[...article.querySelectorAll("[data-slot=lesson-meta]")]
+              .filter((meta) => meta.checkVisibility())
               .filter((meta) => {
                 const lesson = meta.parentElement
                 if (!lesson) {

@@ -558,7 +558,7 @@ The development server supports hot reload at <http://localhost:3000>. Its `DB`,
    bun run dev
    ```
 
-4. Sign in as `hello@saasyland.com` and open `/admin/courses`. `bun run db:studio:local` opens the same data in Drizzle Studio.
+4. Sign in as `admin@saasyland.test` and open `/admin/courses`. `bun run db:studio:local` opens the same data in Drizzle Studio.
 
 The seed creates that admin, imports the course curriculum from `content/courses/saasy-land-courses.json` with the same code as the admin's **Import**, uploads the covers in `content/courses/covers/` to the local bucket, and adds the licences, the order without a licence, and the CLI template bundle of the test seed. Run it again at any time; it changes only what differs.
 

@@ -1,0 +1,1 @@
+- Changed: the browser tests of the admin's security settings now create their new admin through Better Auth's API instead of clicking through the add-user dialog in a second browser. That setup took about a third of the two-factor test's time, which pushed the test past its 60-second limit on a slow CI runner; the dialog keeps its own tests.

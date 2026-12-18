@@ -5,9 +5,9 @@ description: "Як локалі відображаються в URL-адреса
 
 ## Локалі та URL-адреси
 
-Кількість локалей, які обслуговує SaaSy Land: <RepositoryFact name="languages" />. Це <RepositoryFact name="supportedLocales" />, а типова з них — `en-US`. Типова локаль не має префікса (`/docs`); кожна інша локаль використовує свій повний тег (`/pl-PL/docs`). Worker перенаправляє префікси, що містять лише мову, і префікси типової локалі, як-от `/pl/docs` чи `/en-US/docs`, а також скісну риску в кінці на канонічну URL-адресу з кодом `308`.
+Кількість локалей, які обслуговує SaaSy Land: <RepositoryFact name="languages" />. Це <RepositoryFact name="supportedLocales" />, а типова з них — `en-US`. Типова локаль не має префікса (`/docs`); кожна інша локаль використовує свій повний тег (`/pl-PL/docs`). Worker перенаправляє префікси, що містять лише мову, і префікси типової локалі, як-от `/pl/docs` чи `/en-US/docs`, а також скісну риску в кінці на канонічну URL-адресу з кодом `308`. Перенаправлення зберігає рядок запиту.
 
-`getCurrentLocale()` — ізоморфна функція, яка з обох боків читає локаль зі шляху URL і повертає `en-US`, коли шлях не має префікса локалі. URL-адреси `/api` і серверних функцій ніколи його не мають, тож на сервері для таких запитів вона повертає `en-US`. Worker синхронізує cookie локалі з URL-адресою сторінки, але жоден код не вибирає локаль за cookie. Серверні функції, які повертають локалізований вміст, отримують локаль як вхідний параметр, а листи автентифікації читають її з `callbackURL` сценарію.
+`getCurrentLocale()` — ізоморфна функція, яка з обох боків читає локаль зі шляху URL і повертає `en-US`, коли шлях не має префікса локалі. URL-адреси `/api` і серверних функцій ніколи його не мають, тож на сервері для таких запитів вона повертає `en-US`. Worker синхронізує cookie локалі з URL-адресою сторінки, але жоден код не вибирає локаль за cookie. Серверні функції, які повертають локалізований вміст, отримують локаль як вхідний параметр, а листи автентифікації читають її з `callbackURL` сценарію. Підтвердження розсилки бере її з `locale`, яку надсилає форма.
 
 ## Повідомлення
 
@@ -25,16 +25,16 @@ description: "Як локалі відображаються в URL-адреса
 
 ## `src/integrations/use-intl`
 
-| Файл                 | Експорти                                                                                            |
-| -------------------- | --------------------------------------------------------------------------------------------------- |
-| `i18n.config.ts`     | `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`         |
-| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, які `loadNamespace` імпортує, коли вперше завантажує простір імен                |
-| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `preloadNamespaces`, `ROOT_NAMESPACES` |
-| `i18n.middleware.ts` | `resolveLocale` і `parseLocaleCookie`, які Worker використовує для перенаправлень і cookie          |
-| `i18n.paths.ts`      | `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`     |
-| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                |
-| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`                                                  |
-| `i18n.vite.ts`       | `i18nVitePlugins`, з яким збірки Worker завантажують повідомлення кожної локалі з одного модуля     |
+| Файл                 | Експорти                                                                                                            |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `i18n.config.ts`     | `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                         |
+| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, які `loadNamespace` імпортує, коли вперше завантажує простір імен                                |
+| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `preloadNamespaces`, `ROOT_NAMESPACES`                 |
+| `i18n.middleware.ts` | `resolveLocale` і `parseLocaleCookie`, які Worker використовує для перенаправлень і cookie                          |
+| `i18n.paths.ts`      | `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath` |
+| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                |
+| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                |
+| `i18n.vite.ts`       | `i18nVitePlugins`, з яким збірки Worker завантажують повідомлення кожної локалі з одного модуля                     |
 
 ## Посилання
 
@@ -52,10 +52,9 @@ const { publicHref: callbackURL } = router.buildLocation({ search: { redirect },
 
 Компонент викликає `useTranslations` рівно один раз і називає функцію перекладу `t`. Після кожного наступного виклику `useTranslations` i18n-ally змінює область усіх подальших викликів `t()`, а `bun run check:i18n` завершується помилкою на ключах, які не розв'язуються у своїй області. Компонент, якому потрібні два непов'язані простори імен, використовує їхній спільний батьківський простір імен або `useTranslations()` з повними ключами.
 
-`bun run check:i18n` запускає перші два з трьох скриптів, а `bun run check:content` — третій: `check-i18n.ts` (паритет ключів між локалями, розв'язання ключів у їхній області, ключі, які не рендерить жоден файл вихідного коду, і розділові знаки в кінці заголовків і міток), `check-message-formats.ts` (синтаксис повідомлень ICU) і `check-content.ts` (паритет документації, блогу та журналу змін між локалями); два останні завершуються помилкою на формі звертання, якої локаль не використовує (див. [Переклади та контент](/docs/conventions/translations#one-form-of-address)). `check-i18n.ts` також читає як джерело відео лендингу в `remotion/src`, тож повідомлення, яке показує лише відео, вважається відрендереним, і його ключ має розв'язуватися.
+`bun run check:i18n` запускає перші два з трьох скриптів, а `bun run check:content` — третій: `check-i18n.ts` (паритет ключів між локалями, розв'язання ключів у їхній області, ключі, які не рендерить жоден файл вихідного коду, і розділові знаки в кінці заголовків і міток), `check-message-formats.ts` (кожне повідомлення розбирається як ICU і зберігає свої аргументи, теги форматованого тексту, шляхи до файлів і команди, без зворотних апострофів Markdown) і `check-content.ts` (паритет документації, блогу та журналу змін між локалями); два останні завершуються помилкою на формі звертання, якої локаль не використовує (див. [Переклади та контент](/docs/conventions/translations#one-form-of-address)). `check-i18n.ts` також читає як джерело відео лендингу в `remotion/src`, тож повідомлення, яке показує лише відео, вважається відрендереним, і його ключ має розв'язуватися.
 
 ## Пов'язані сторінки
 
-- [use-intl](/docs/integrations/use-intl)
 - [Повідомлення перекладів](/docs/guides/i18n-messages)
 - [Інтернаціоналізація](/docs/features/internationalization)

@@ -14,8 +14,6 @@ Les messages utilisent `use-intl` avec la syntaxe ICU. Chaque espace de noms est
 | Espaces de layout, comme `auth.validations`                        | La route de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), qui liste aussi ceux d’autres fonctionnalités |
 | `emails.*`                                                         | Le cas d’usage qui envoie l’e-mail, uniquement sur le serveur                                                        |
 
-`TranslationsProvider` enveloppe le corps du document et fusionne les espaces de noms racine avec ceux de toutes les routes correspondantes : chaque écran, y compris les écrans d’erreur, est donc traduit.
-
 ## Ajouter une clé
 
 Ajoutez la clé au même fichier dans toutes les langues, avec la même structure. `bun run check:i18n` échoue lorsqu’une langue a une clé manquante ou en trop.
@@ -62,6 +60,7 @@ bun run check:i18n
 
 La commande vérifie la parité des clés entre les langues, les clés statiques par rapport à leur portée `useTranslations` et les formats de messages ICU. `bun run check` l’exécute aussi. La documentation et le blog ont leur propre vérification entre les langues : `bun run check:content`.
 
-## Langues dans les URL
+## Pages associées
 
-Les pages en anglais n’ont pas de préfixe (`/docs`) ; les autres langues en utilisent un (`/pl-PL/docs`). Le Worker redirige les préfixes courts comme `/pl` vers `/pl-PL` et synchronise le cookie de langue avec l’URL de la page. Les URL des fonctions serveur et de `/api` ne contiennent pas de langue : les fonctions serveur qui renvoient du contenu localisé reçoivent donc la langue en entrée.
+- [Architecture de l’internationalisation](/docs/architecture/i18n-architecture)
+- [Internationalisation et langues](/docs/features/internationalization)

@@ -14,8 +14,6 @@ As mensagens usam `use-intl` com sintaxe ICU. Cada namespace é um arquivo JSON 
 | Namespaces de layout, como `auth.validations`                      | A rota de layout (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), que também lista os de outras funcionalidades |
 | `emails.*`                                                         | O caso de uso que envia o e-mail, apenas no servidor                                                               |
 
-`TranslationsProvider` envolve o corpo do documento e combina os namespaces raiz com os de todas as rotas correspondentes, então todas as telas, inclusive as de erro, ficam traduzidas.
-
 ## Adicione uma chave
 
 Adicione a chave ao mesmo arquivo em todos os idiomas, com a mesma estrutura. `bun run check:i18n` falha quando falta ou sobra uma chave em algum idioma.
@@ -62,6 +60,7 @@ bun run check:i18n
 
 O comando verifica a paridade de chaves entre os idiomas, as chaves estáticas em relação ao escopo de `useTranslations` e os formatos de mensagem ICU. `bun run check` também o executa. A documentação e o blog têm uma verificação própria entre os idiomas: `bun run check:content`.
 
-## Idiomas nas URLs
+## Páginas relacionadas
 
-Páginas em inglês não têm prefixo (`/docs`); os outros idiomas usam um (`/pl-PL/docs`). O Worker redireciona prefixos curtos como `/pl` para `/pl-PL` e mantém o cookie de idioma sincronizado com a URL da página. As URLs de funções de servidor e de `/api` não trazem idioma, então funções de servidor que retornam conteúdo localizado recebem o idioma como entrada.
+- [Arquitetura de internacionalização](/docs/architecture/i18n-architecture)
+- [Internacionalização e idiomas](/docs/features/internationalization)

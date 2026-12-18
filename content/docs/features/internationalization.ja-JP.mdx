@@ -1,47 +1,10 @@
 ---
 title: "国際化とロケール"
-description: "対応する言語、URL プレフィックス、言語 Cookie、名前空間ごとの use-intl メッセージ。"
+description: "選べる言語、日付・数値・タイムゾーンの表示、言語の切り替えのしくみを説明します。"
 metaTitle: "国際化とロケール：URL とメッセージ"
 ---
 
-## 言語
-
-`src/integrations/use-intl/i18n.config.ts` の `I18N` は、<RepositoryFact name="languages" /> 個の言語（<RepositoryFact name="supportedLocales" />）と既定の言語 `en-US`、Cookie `saasyland.com_locale`、既定のタイムゾーン `UTC`、名前付きの日付フォーマット `FORMATS` を定義します。
-
-## URL
-
-既定言語にはプレフィックスがなく、それ以外の言語はパスのプレフィックスになります。たとえば `/docs` と `/pl-PL/docs` です。すべての `GET` と `HEAD` のリクエストで、Worker（`i18n.middleware.ts` の `resolveLocale`）が正規でないパスをクエリ文字列を保ったまま 308 でリダイレクトします。`/en-US/docs` は `/docs` に、`/pl/docs` は `/pl-PL/docs` に、`/docs/` は `/docs` になります。`/api` と `/_serverFn` のパスにはプレフィックスが付きません。
-
-`src/router.tsx` のルーター `rewrite` は、受信した URL からプレフィックスを取り除き、送出する URL に付け加えます。そのためルートとリンクはプレフィックスなしのパスを使います（例: `<Link to={ROUTES.AUTH.SIGN_IN}>`）。Better Auth の `callbackURL` や `errorCallbackURL` など、現在の言語の生の URL は `router.buildLocation(...).publicHref` から作ります。`localizePathname({ locale, pathname })` は、言語切り替えのリンクやメール内のリンクなど、指定した言語の URL を組み立てます。`AriaProvider` は React Aria コンポーネントの `href` をローカライズします。
-
-## 言語 Cookie
-
-ドキュメントの URL の言語が Cookie と異なる場合、Worker はレスポンスで Cookie を設定します。Cookie から言語を選ぶコードはありません。`getCurrentLocale()` はサーバーとブラウザーの両方で動き、URL のパスを読み取って、`en-US` にフォールバックします。`/api` とサーバー関数の URL にはプレフィックスがないため、サーバーではこれらに対して `en-US` を返します。メールは代わりにフローから言語を取得します。認証メールはフローの `callbackURL` から、ニュースレターの確認メールはフォームが送る `locale` から取得します。
-
-## メッセージ
-
-メッセージは `messages/<locale>/<namespace>.json` で、ファイル名が名前空間です。例: `pages.admin.users`、`components.custom.footer`、`emails.verify-email`、`auth.validations`、`common`。ページの名前空間にはすべて `metadata.title` と `metadata.description` があります。
-
-- ルート名前空間（`common`、`components.*`、`errors*`、および機能の `navigation.*` と `dashboard.*` のラベル）はルートの `beforeLoad` でプリロードされます。
-- レイアウトは `NAMESPACES` を、ページは `NAMESPACE` を宣言します。どちらも `staticData.namespaces` に入り、ローダーがプリロードします。
-
-```ts
-loader: async ({ context }) => {
-  const locale = getCurrentLocale()
-  const [metadata] = await Promise.all([
-    loadPageMetadata({ locale, namespace: NAMESPACE }),
-    preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-  ])
-  return { locale, metadata }
-},
-```
-
-- `TranslationsProvider` はドキュメントの body を包み、ルート名前空間と一致したルートの名前空間を 1 つの `IntlProvider` にまとめます。そのためエラー画面も翻訳されます。
-- メールはサーバー側で `loadNamespace` を使って名前空間を読み込みます。
-
-## コンポーネント
-
-各コンポーネントは `useTranslations` を 1 回だけ呼び出し、翻訳関数を `t` と名付けます。2 つの名前空間が必要なコンポーネントは、共通の親名前空間か、完全なキーを使う `useTranslations()` を使います。
+SaaSy Land はすべてのページを <RepositoryFact name="languages" /> 個のロケール（<RepositoryFact name="supportedLocales" />）で提供し、`en-US` がデフォルトです。英語は `/docs`、ポーランド語は `/pl-PL/docs` です。このページでは、ブラウザーに表示される日付、数値、タイムゾーンと、言語の変更を説明します。ロケールが URL、Cookie、メッセージに届くしくみは[国際化のアーキテクチャ](/docs/architecture/i18n-architecture)に、メッセージの追加方法は[翻訳メッセージを追加する](/docs/guides/i18n-messages)にあります。
 
 ## 日付、数値、タイムゾーン
 
@@ -71,13 +34,8 @@ loader: async ({ context }) => {
 
 ブラウザーがサイトの別の言語を優先している訪問者には、サイトヘッダーの上の細いバーで、同じページをその言語で提案します。ページはプリレンダリングされてエッジにキャッシュされ、どの訪問者にも同じものが返るため、サーバーは提案を選べません。代わりに、ドキュメントの head にあるインラインスクリプト（`src/lib/locale-suggestion.ts` の `localeSuggestionScript`。TanStack Router の `ScriptOnce` がページの nonce を付けて書き出します）が body の描画前に実行されます。このスクリプトは `navigator.languages` のうち対応言語に当てはまる最初の言語を選び（`de-AT` は `de-DE` に、`pt-PT` は `pt-BR` に対応します）、それがページの `lang` と異なる場合は `<html>` の `data-locale-suggestion` にその言語を設定します。`Navigation` が **本文へスキップ** リンクとヘッダーの間に描画する `LocaleSuggestion` は、ほかのすべての言語の提案を、静的にインポートした `locale-suggestion` メッセージからサーバーで描画するので、それぞれの提案は提案する言語そのもので表示されます。CSS は属性が示す言語の提案だけを表示します。その内容は Languages アイコン、メッセージ（スマートフォンでは省略）、同じページのその言語版へのリンク、閉じるボタンです。バーには `data-nosnippet` を付けているため、Google がページのスニペットに提案を載せることはありません。属性が設定されている間、テーマトークン `--spacing-locale-banner` はバーの高さになり、`--spacing-header` もその分だけ大きくなります。そのため、ヘッダー、ページ上部の余白、ドキュメントの固定表示のサイドバーと目次、モバイルメニュー、読み込み中のスケルトン、`scroll-padding-top` のすべてが最初の描画の前にバーの場所を空け、ページ上の要素は何も動きません（[テーマ](/docs/ui/theme#tokens)）。[Google の推奨](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites)どおりリダイレクトはせず、ページ自体の言語を優先するブラウザーにはバーは表示されません。提案に従う、バーを閉じる、バー内で Escape を押す、または 3 つのコントロールのいずれかで言語を選ぶと、`localStorage` に `locale-suggestion` が保存され、提案は二度と表示されません。バーを閉じたときと Escape を押したときは属性も削除されるので、バーはすぐに消え、ヘッダーが上に詰まります。ストレージをブロックしているブラウザーには、提案を閉じたことを記憶できないため、何も提案しません。管理画面と顧客アプリには表示されません。ブラウザーテストでは `e2e/fixtures/test.ts` の `localeSuggestionEnabled` オプションで無効にし、`locale-suggestion.spec.ts` で再び有効にして、最初の描画からバーが所定の位置にあり、ページの読み込み中に何も下にずれないことを確認します。
 
-## チェック
-
-`bun run check:i18n` はメッセージを確認します。対象は、言語間のキーの一致、`useTranslations` のスコープ内での静的キーの解決、どのソースファイルもレンダリングしないキー、ICU メッセージ構文、その言語が使わない文体、見出しとラベルの末尾の句読点です。`bun run check:content` はドキュメント、ブログ、変更履歴を確認します。対象は、コンテンツの一致、コードブロックが同一であること、文体です。
-
 ## 関連ガイド
 
 - [i18n アーキテクチャ](/docs/architecture/i18n-architecture)
 - [i18n メッセージ](/docs/guides/i18n-messages)
-- [use-intl](/docs/integrations/use-intl)
 - [TanStack Startのi18n：ルート、use-intl、SEO](/blog/tanstack-start-i18n)

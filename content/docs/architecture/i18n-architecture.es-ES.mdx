@@ -5,9 +5,9 @@ description: "Cómo aparecen los locales en las URL, cómo se cargan los namespa
 
 ## Locales y URL
 
-SaaSy Land sirve <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, con `en-US` como predeterminado. El locale por defecto no lleva prefijo (`/docs`); todos los demás usan su etiqueta completa (`/pl-PL/docs`). El Worker redirige con un `308` a la URL canónica los prefijos que solo indican el idioma o que corresponden al locale por defecto, como `/pl/docs` o `/en-US/docs`, y la barra final.
+SaaSy Land sirve <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, con `en-US` como predeterminado. El locale por defecto no lleva prefijo (`/docs`); todos los demás usan su etiqueta completa (`/pl-PL/docs`). El Worker redirige con un `308` a la URL canónica los prefijos que solo indican el idioma o que corresponden al locale por defecto, como `/pl/docs` o `/en-US/docs`, y la barra final. La redirección conserva la cadena de consulta.
 
-`getCurrentLocale()` es isomórfica y lee el locale de la ruta de la URL en ambos lados, con `en-US` como respaldo cuando la ruta no tiene prefijo de locale. Las URL de `/api` y de las funciones de servidor nunca lo tienen, así que en el servidor devuelve `en-US` en esas peticiones. El Worker mantiene la cookie de locale sincronizada con la URL de la página, pero ningún código elige el locale a partir de la cookie. Las funciones de servidor que devuelven contenido localizado reciben el locale como entrada, y los correos de autenticación lo leen del `callbackURL` del flujo.
+`getCurrentLocale()` es isomórfica y lee el locale de la ruta de la URL en ambos lados, con `en-US` como respaldo cuando la ruta no tiene prefijo de locale. Las URL de `/api` y de las funciones de servidor nunca lo tienen, así que en el servidor devuelve `en-US` en esas peticiones. El Worker mantiene la cookie de locale sincronizada con la URL de la página, pero ningún código elige el locale a partir de la cookie. Las funciones de servidor que devuelven contenido localizado reciben el locale como entrada, y los correos de autenticación lo leen del `callbackURL` del flujo. La confirmación de la newsletter lo toma del `locale` que envía el formulario.
 
 ## Mensajes
 
@@ -25,16 +25,16 @@ Las traducciones viven en `messages/<locale>/<namespace>.json`. El nombre del ar
 
 ## `src/integrations/use-intl`
 
-| Archivo              | Exporta                                                                                                |
-| -------------------- | ------------------------------------------------------------------------------------------------------ |
-| `i18n.config.ts`     | `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`            |
-| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, que `loadNamespace` importa la primera vez que carga un namespace                   |
-| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `preloadNamespaces`, `ROOT_NAMESPACES`    |
-| `i18n.middleware.ts` | `resolveLocale` y `parseLocaleCookie`, que el Worker usa para las redirecciones y la cookie            |
-| `i18n.paths.ts`      | `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`        |
-| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                   |
-| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`                                                     |
-| `i18n.vite.ts`       | `i18nVitePlugins`, con el que los builds del Worker cargan los mensajes de cada locale desde un módulo |
+| Archivo              | Exporta                                                                                                             |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| `i18n.config.ts`     | `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                         |
+| `i18n.loaders.ts`    | `MESSAGE_LOADERS`, que `loadNamespace` importa la primera vez que carga un namespace                                |
+| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `preloadNamespaces`, `ROOT_NAMESPACES`                 |
+| `i18n.middleware.ts` | `resolveLocale` y `parseLocaleCookie`, que el Worker usa para las redirecciones y la cookie                         |
+| `i18n.paths.ts`      | `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath` |
+| `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                |
+| `i18n.utils.ts`      | `getCurrentLocale`, `localizeUrl`, `deLocalizeUrl`, `LOCALE_REWRITE`                                                |
+| `i18n.vite.ts`       | `i18nVitePlugins`, con el que los builds del Worker cargan los mensajes de cada locale desde un módulo              |
 
 ## Enlaces
 
@@ -52,10 +52,9 @@ El selector de idioma renderiza un enlace normal a la misma ruta en cada locale,
 
 Un componente invoca `useTranslations` exactamente una vez y llama `t` a la función de traducción. i18n-ally reasigna el ámbito de todas las llamadas a `t()` que siguen a una llamada posterior a `useTranslations`, y `bun run check:i18n` falla con las claves que no se resuelven en su ámbito. Un componente que necesita dos namespaces sin relación entre sí usa su padre común o `useTranslations()` con las claves completas.
 
-`bun run check:i18n` ejecuta los dos primeros de tres scripts y `bun run check:content`, el tercero: `check-i18n.ts` (paridad de claves entre locales, resolución de claves por ámbito, claves que ningún archivo fuente renderiza y puntuación final de títulos y etiquetas), `check-message-formats.ts` (sintaxis de mensajes ICU) y `check-content.ts` (paridad de la documentación, el blog y el registro de cambios entre locales); los dos últimos fallan ante un tratamiento que el locale no usa (consulta [Traducciones y contenido](/docs/conventions/translations#one-form-of-address)). `check-i18n.ts` también lee como fuente los vídeos de la landing page en `remotion/src`, así que un mensaje que solo muestra un vídeo cuenta como renderizado y su clave tiene que resolverse.
+`bun run check:i18n` ejecuta los dos primeros de tres scripts y `bun run check:content`, el tercero: `check-i18n.ts` (paridad de claves entre locales, resolución de claves por ámbito, claves que ningún archivo fuente renderiza y puntuación final de títulos y etiquetas), `check-message-formats.ts` (cada mensaje se analiza como ICU y conserva sus argumentos, etiquetas de texto enriquecido, rutas de archivo y comandos, sin comillas invertidas de Markdown) y `check-content.ts` (paridad de la documentación, el blog y el registro de cambios entre locales); los dos últimos fallan ante un tratamiento que el locale no usa (consulta [Traducciones y contenido](/docs/conventions/translations#one-form-of-address)). `check-i18n.ts` también lee como fuente los vídeos de la landing page en `remotion/src`, así que un mensaje que solo muestra un vídeo cuenta como renderizado y su clave tiene que resolverse.
 
 ## Páginas relacionadas
 
-- [use-intl](/docs/integrations/use-intl)
 - [Mensajes de traducción](/docs/guides/i18n-messages)
 - [Internacionalización](/docs/features/internationalization)

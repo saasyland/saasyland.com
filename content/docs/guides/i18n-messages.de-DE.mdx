@@ -14,8 +14,6 @@ Messages verwenden `use-intl` mit ICU-Syntax. Jeder Namespace ist eine JSON-Date
 | Layout-Namespaces, etwa `auth.validations`                         | Der Layout-Route (`src/routes/auth.tsx`, `admin.tsx`, `app.tsx`, …), die auch die Namespaces anderer Features aufführt |
 | `emails.*`                                                         | Dem Use-Case, der die E-Mail versendet, nur auf dem Server                                                             |
 
-`TranslationsProvider` umschließt den Dokument-Body und führt die Root-Namespaces mit den Namespaces jeder passenden Route zusammen, sodass jeder Bildschirm, einschließlich der Fehlerbildschirme, übersetzt ist.
-
 ## Schlüssel hinzufügen
 
 Den Schlüssel in jeder Locale mit derselben Struktur zur selben Datei hinzufügen. `bun run check:i18n` schlägt fehl, wenn in einer Locale ein Schlüssel fehlt oder überzählig ist.
@@ -62,6 +60,7 @@ bun run check:i18n
 
 Der Befehl prüft die Schlüsselparität zwischen den Locales, statische Schlüssel gegen ihren `useTranslations`-Scope und ICU-Nachrichtenformate. `bun run check` führt ihn ebenfalls aus. Docs und Blog prüft ein eigener Befehl über alle Locales hinweg: `bun run check:content`.
 
-## Locales in URLs
+## Verwandte Seiten
 
-Englische Seiten haben kein Präfix (`/docs`); die anderen Locales verwenden eines (`/pl-PL/docs`). Der Worker leitet kurze Präfixe wie `/pl` auf `/pl-PL` weiter und hält das Locale-Cookie mit der Seiten-URL synchron. URLs von Server-Funktionen und `/api` enthalten keine Locale, daher nehmen Server-Funktionen, die lokalisierte Inhalte zurückgeben, die Locale als Eingabe entgegen.
+- [Architektur der Internationalisierung](/docs/architecture/i18n-architecture)
+- [Internationalisierung und Locales](/docs/features/internationalization)

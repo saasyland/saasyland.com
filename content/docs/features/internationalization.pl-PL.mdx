@@ -1,46 +1,9 @@
 ---
 title: "Internacjonalizacja i języki"
-description: "Obsługiwane języki, prefiksy w adresach URL, plik cookie z językiem i komunikaty use-intl podzielone na przestrzenie nazw."
+description: "Języki do wyboru, sposób wyświetlania dat, liczb i stref czasowych oraz działanie zmiany języka."
 ---
 
-## Języki
-
-`I18N` w `src/integrations/use-intl/i18n.config.ts` definiuje obsługiwane języki (łącznie <RepositoryFact name="languages" />): <RepositoryFact name="supportedLocales" />, z `en-US` jako językiem domyślnym, a także plik cookie `saasyland.com_locale`, domyślną strefę czasową `UTC` oraz nazwane formaty dat `FORMATS`.
-
-## Adresy URL
-
-Język domyślny nie ma prefiksu; każdy inny język jest prefiksem ścieżki, na przykład `/docs` i `/pl-PL/docs`. Przy każdym żądaniu `GET` i `HEAD` Worker (`resolveLocale` w `i18n.middleware.ts`) przekierowuje niekanoniczne ścieżki kodem 308 z zachowaniem query stringa: `/en-US/docs` zmienia się w `/docs`, `/pl/docs` w `/pl-PL/docs`, a `/docs/` w `/docs`. Ścieżki `/api` i `/_serverFn` nigdy nie mają prefiksu.
-
-`rewrite` routera w `src/router.tsx` usuwa prefiks z przychodzących adresów URL i dodaje go do wychodzących, więc trasy i linki używają zwykłych ścieżek: `<Link to={ROUTES.AUTH.SIGN_IN}>`. Surowe adresy URL w bieżącym języku, takie jak `callbackURL` i `errorCallbackURL` w Better Auth, pochodzą z `router.buildLocation(...).publicHref`; `localizePathname({ locale, pathname })` buduje adres URL dla wskazanego języka, na przykład linki przełącznika języka i linki w e-mailach. `AriaProvider` lokalizuje `href` komponentów React Aria.
-
-## Plik cookie z językiem
-
-Gdy język w adresie URL dokumentu różni się od zapisanego w pliku cookie, Worker ustawia ten plik cookie w odpowiedzi; żaden kod nie wybiera na jego podstawie języka. `getCurrentLocale()` działa po obu stronach i odczytuje ścieżkę adresu URL, a w razie braku prefiksu zwraca `en-US`. Adresy URL `/api` i funkcji serwerowych nie mają prefiksu, więc na serwerze zwraca dla nich `en-US`. E-maile biorą język z samego procesu: e-maile uwierzytelniania z jego `callbackURL`, a potwierdzenie zapisu do newslettera z `locale`, które wysyła formularz.
-
-## Komunikaty
-
-Komunikaty to pliki `messages/<locale>/<namespace>.json`; nazwa pliku jest przestrzenią nazw, na przykład `pages.admin.users`, `components.custom.footer`, `emails.verify-email`, `auth.validations` lub `common`. Każda przestrzeń nazw strony zawiera `metadata.title` i `metadata.description`.
-
-- Główne przestrzenie nazw (`common`, `components.*`, `errors*` oraz etykiety funkcji `navigation.*` i `dashboard.*`) są wczytywane z wyprzedzeniem w `beforeLoad` głównej trasy.
-- Layout deklaruje `NAMESPACES`, a strona `NAMESPACE`. Obie stałe trafiają do `staticData.namespaces`, a loader wczytuje je z wyprzedzeniem:
-
-```ts
-loader: async ({ context }) => {
-  const locale = getCurrentLocale()
-  const [metadata] = await Promise.all([
-    loadPageMetadata({ locale, namespace: NAMESPACE }),
-    preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-  ])
-  return { locale, metadata }
-},
-```
-
-- `TranslationsProvider` otacza treść dokumentu i łączy główne przestrzenie nazw z przestrzeniami dopasowanych tras w jeden `IntlProvider`, więc ekrany błędów także są przetłumaczone.
-- E-maile ładują swoją przestrzeń nazw na serwerze przez `loadNamespace`.
-
-## Komponenty
-
-Każdy komponent wywołuje `useTranslations` tylko raz i nazywa tłumacza `t`. Komponent, który potrzebuje dwóch przestrzeni nazw, używa ich wspólnego rodzica albo `useTranslations()` z pełnymi kluczami.
+SaaSy Land udostępnia każdą stronę w <RepositoryFact name="languages" /> językach, <RepositoryFact name="supportedLocales" />, z `en-US` jako domyślnym: `/docs` po angielsku, `/pl-PL/docs` po polsku. Ta strona opisuje to, co widać w przeglądarce: daty, liczby i strefy czasowe oraz zmianę języka. To, jak język trafia do adresu URL, pliku cookie i komunikatów, opisuje strona [Architektura internacjonalizacji](/docs/architecture/i18n-architecture), a dodawanie komunikatu – strona [Dodawanie przetłumaczonych komunikatów](/docs/guides/i18n-messages).
 
 ## Daty, liczby i strefy czasowe
 
@@ -70,13 +33,8 @@ Wywołanie może nadpisać jedną opcję nazwanego formatu: `format.dateTime(new
 
 Odwiedzający, którego przeglądarka woli inny z języków strony, dostaje propozycję tej samej strony w tym języku, w wąskim pasku nad nagłówkiem witryny. Strony są prerenderowane i trzymane w cache na brzegu sieci, takie same dla każdego odwiedzającego, więc serwer nie może wybrać propozycji. Robi to skrypt osadzony bezpośrednio w sekcji head dokumentu (`localeSuggestionScript` w `src/lib/locale-suggestion.ts`, który `ScriptOnce` z TanStack Router zapisuje z nonce strony), uruchamiany, zanim przeglądarka narysuje treść strony: bierze pierwszy język z `navigator.languages`, który odpowiada jednemu z obsługiwanych języków (`de-AT` odpowiada `de-DE`, a `pt-PT` – `pt-BR`), i jeśli różni się on od `lang` strony, nadaje atrybutowi `data-locale-suggestion` elementu `<html>` wartość tego języka. `LocaleSuggestion`, który `Navigation` renderuje między linkiem **Przejdź do treści** a nagłówkiem, renderuje na serwerze propozycje wszystkich pozostałych języków z importowanych statycznie komunikatów `locale-suggestion`, więc każda mówi językiem, który proponuje, a CSS pokazuje tylko tę, którą wskazuje atrybut. Propozycja składa się z ikony Languages, komunikatu, którego telefony nie pokazują, linku do tej samej strony w tym języku i przycisku zamykania. Pasek ma atrybut `data-nosnippet`, więc Google pomija jego propozycje we fragmentach, które pokazuje dla strony. Dopóki atrybut jest ustawiony, token motywu `--spacing-locale-banner` przyjmuje wysokość paska i o tyle samo rośnie `--spacing-header`, więc nagłówek, górny odstęp stron, przyklejony pasek boczny i spis treści dokumentacji, menu mobilne, szkielety ładowania i `scroll-padding-top` robią miejsce na pasek jeszcze przed pierwszym wyrenderowaniem strony i nic na stronie się nie przesuwa ([Motyw](/docs/ui/theme#tokens)). Witryna nigdy nie przekierowuje, [zgodnie z zaleceniem Google](https://developers.google.com/search/docs/specialty/international/managing-multi-regional-sites), a przeglądarka, która woli język samej strony, w ogóle nie widzi paska. Przejście pod proponowany adres, zamknięcie paska, naciśnięcie w nim Escape albo wybór języka w którymkolwiek z trzech przełączników zapisuje `locale-suggestion` w `localStorage` i propozycja już nie wraca; zamknięcie paska i Escape usuwają też atrybut, więc pasek od razu znika, a nagłówek przesuwa się w górę. Przeglądarka, która blokuje zapis danych, nie dostaje żadnej propozycji, bo nie zapamiętałaby jej odrzucenia. Panel administracyjny i panel klienta jej nie pokazują. Testy przeglądarkowe wyłączają ją opcją `localeSuggestionEnabled` w `e2e/fixtures/test.ts`, a `locale-suggestion.spec.ts` włącza ją z powrotem i sprawdza, że pasek stoi na swoim miejscu od pierwszego wyrenderowania i że nic nie przesuwa się w dół podczas ładowania strony.
 
-## Kontrole
-
-`bun run check:i18n` sprawdza komunikaty: kompletność kluczy we wszystkich językach, rozwiązywanie statycznych kluczy w zakresie ich `useTranslations`, klucze, których nie renderuje żaden plik źródłowy, składnię komunikatów ICU, formy zwracania się, których dany język nie używa, oraz znaki interpunkcyjne na końcu nagłówków i etykiet. `bun run check:content` sprawdza dokumentację, bloga i listę zmian: kompletność treści, identyczność bloków kodu i formę zwracania się.
-
 ## Powiązane przewodniki
 
 - [Architektura i18n](/docs/architecture/i18n-architecture)
 - [Komunikaty i18n](/docs/guides/i18n-messages)
-- [use-intl](/docs/integrations/use-intl)
 - [i18n w TanStack Start: trasy, use-intl i SEO](/blog/tanstack-start-i18n)

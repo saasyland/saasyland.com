@@ -17,9 +17,8 @@ Os agentes de código trabalham neste repositório como uma pessoa: leem as conv
 
 - As verificações obrigatórias da CI e da fila de mesclagem: formatação, lint, tipos, traduções e conteúdo, cobertura de <RepositoryFact name="coverageThreshold" unit="percent" />, o build, o upload do Worker e cada spec de navegador. Veja [Git e pull requests](/docs/conventions/git-workflow#checks).
 - As [configurações dos agentes](/docs/conventions/git-workflow#agent-settings) em `.claude/settings.json`, que recusam os comandos que uma regra do `AGENTS.md` proíbe e perguntam antes de editar um caminho sob revisão humana.
-- A verificação de [revisão humana](/docs/conventions/git-workflow#human-review), que faz falhar uma mudança em um desses caminhos até que uma pessoa adicione o rótulo `human-review-approved`.
 
-A CI e a fila de mesclagem executam cada verificação de novo, e nenhum agente pode pulá-las.
+A CI e a fila de mesclagem executam cada verificação de novo, e nenhum agente pode pulá-las. Em uma mudança num caminho sob revisão humana, a verificação de [revisão humana](/docs/conventions/git-workflow#human-review) também informa uma falha até que uma pessoa adicione o rótulo `human-review-approved`.
 
 ## Nesta seção
 

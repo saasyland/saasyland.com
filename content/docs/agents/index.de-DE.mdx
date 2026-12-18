@@ -17,9 +17,8 @@ Coding-Agenten arbeiten in diesem Repository wie ein Mensch: Sie lesen die Konve
 
 - Die erforderlichen Prüfungen von CI und Merge-Queue: Formatierung, Lint, Typen, Übersetzungen und Inhalte, eine Testabdeckung von <RepositoryFact name="coverageThreshold" unit="percent" />, der Build, der Upload des Workers und jede Browser-Spec. Siehe [Git und Pull-Requests](/docs/conventions/git-workflow#checks).
 - Die [Agent-Einstellungen](/docs/conventions/git-workflow#agent-settings) in `.claude/settings.json`, die die Befehle verweigern, die eine Regel aus `AGENTS.md` verbietet, und nachfragen, bevor ein Pfad unter menschlichem Review geändert wird.
-- Die Prüfung für [menschliches Review](/docs/conventions/git-workflow#human-review), die eine Änderung an einem solchen Pfad fehlschlagen lässt, bis eine Person das Label `human-review-approved` setzt.
 
-CI und die Merge-Queue führen jede Prüfung erneut aus, und kein Agent kann sie überspringen.
+CI und die Merge-Queue führen jede Prüfung erneut aus, und kein Agent kann sie überspringen. Bei einer Änderung an einem Pfad unter menschlichem Review meldet die Prüfung für [menschliches Review](/docs/conventions/git-workflow#human-review) außerdem einen Fehlschlag, bis eine Person das Label `human-review-approved` setzt.
 
 ## In diesem Abschnitt
 

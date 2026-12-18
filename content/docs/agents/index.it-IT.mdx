@@ -17,9 +17,8 @@ Gli agenti di programmazione lavorano in questo repository come farebbe una pers
 
 - I controlli obbligatori della CI e della coda di merge: formattazione, lint, tipi, traduzioni e contenuti, copertura al <RepositoryFact name="coverageThreshold" unit="percent" />, la build, il caricamento del Worker e ogni spec del browser. Vedi [Git e pull request](/docs/conventions/git-workflow#checks).
 - Le [impostazioni degli agenti](/docs/conventions/git-workflow#agent-settings) in `.claude/settings.json`, che rifiutano i comandi vietati da una regola di `AGENTS.md` e chiedono conferma prima di modificare un percorso sotto revisione umana.
-- Il controllo di [revisione umana](/docs/conventions/git-workflow#human-review), che fa fallire una modifica a uno di quei percorsi finché una persona non aggiunge l’etichetta `human-review-approved`.
 
-La CI e la coda di merge rieseguono ogni controllo, e nessun agente può saltarli.
+La CI e la coda di merge rieseguono ogni controllo, e nessun agente può saltarli. Su una modifica a un percorso sotto revisione umana, il controllo di [revisione umana](/docs/conventions/git-workflow#human-review) segnala inoltre un errore finché una persona non aggiunge l’etichetta `human-review-approved`.
 
 ## In questa sezione
 

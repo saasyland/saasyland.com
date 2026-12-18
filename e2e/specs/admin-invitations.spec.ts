@@ -1,16 +1,19 @@
-import type { Browser, Page } from "@playwright/test"
+import type { Browser, Locator, Page } from "@playwright/test"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
+import { ownAddress } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
 import { expectInvitationEmail } from "~/e2e/fixtures/invitation-emails"
 import { approveGitHub } from "~/e2e/fixtures/github"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
+import sonnerMessages from "~/messages/en-US/components.shadcn.sonner.json" with { type: "json" }
 import invitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 
 const [admin] = TEST_ACCOUNTS
 
@@ -42,6 +45,8 @@ const invite = async (page: Page, email: string, role: "Admin" | "Customer"): Pr
 
 const rowOf = (page: Page, email: string) => page.getByRole("row").filter({ hasText: email })
 
+const toast = ({ page, text }: { readonly page: Page; readonly text: string }): Locator => page.getByRole("region", { name: sonnerMessages.label }).getByRole("listitem").filter({ hasText: text })
+
 const settle = async (page: Page): Promise<void> => {
   const base = new BasePage(page)
   await base.waitForAppReady()
@@ -59,7 +64,7 @@ const continueWithGitHub = async (page: Page): Promise<void> => {
 const githubId = (): number => Math.floor(Math.random() * GITHUB_ID_RANGE) + 1
 
 const openLink = async (browser: Browser, baseURL: string | undefined, link: URL, github?: string): Promise<Page> => {
-  const context = await browser.newContext(baseURL === undefined ? {} : { baseURL })
+  const context = await browser.newContext({ ...(baseURL === undefined ? {} : { baseURL }), extraHTTPHeaders: { [IP_ADDRESS_HEADER]: ownAddress() } })
   await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
   const page = await context.newPage()
   if (github !== undefined) {
@@ -81,12 +86,15 @@ test("an admin invites a person as an admin, who chooses a name and password and
   await openInvitations({ appPage, authPage, page })
   const email = inviteeEmail()
   await invite(page, email, "Admin")
+  const sent = toast({ page, text: invitationsMessages.feedback.sent.replace("{email}", email) })
+  await sent.hover()
   await expect(rowOf(page, email)).toContainText("Pending")
   await expect(rowOf(page, email)).toContainText("Admin")
   for (const colorScheme of COLOR_SCHEMES) {
     await page.emulateMedia({ colorScheme })
     expect(await accessibilityViolations(page)).toEqual([])
   }
+  await expect(sent).toBeVisible()
 
   const invitee = await openLink(browser, baseURL, await expectInvitationEmail(request, email))
   await expect(invitee.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()

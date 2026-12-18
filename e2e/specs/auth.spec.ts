@@ -29,6 +29,7 @@ import { AuthPage } from "~/e2e/pages"
 import { RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const SIGN_UP_PASSWORD = "StrongPassword123!"
 const NEW_PASSWORD = "RenewedPassword456!"
@@ -52,7 +53,7 @@ const completeSignUp = async (authPage: AuthPage, email: string, password = SIGN
 }
 
 const fromNewAddress = (target: Page): Promise<void> =>
-  target.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+  target.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
 
 const signedOutAccount = async ({ authPage, page, request }: { authPage: AuthPage; page: Page; request: APIRequestContext }, label: string): Promise<string> => {
   const email = `${label}.${crypto.randomUUID()}@example.test`
@@ -205,7 +206,7 @@ test.describe("auth", () => {
   }) => {
     const id = crypto.randomUUID()
     const email = `signup.${id}@example.test`
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
+    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
     await completeSignUp(authPage, email)
 
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
@@ -272,7 +273,7 @@ test.describe("auth", () => {
   }) => {
     const id = crypto.randomUUID()
     const email = `repeat-signup.${id}@example.test`
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
+    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
     await completeSignUp(authPage, email)
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expectVerificationEmail(request, email)
@@ -542,7 +543,7 @@ test.describe("auth", () => {
   test("verification redirects a new account to its localized app", async ({ authPage, page, request }) => {
     const id = crypto.randomUUID()
     const email = `localized.${id}@example.test`
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
+    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
     await completeSignUp(authPage, email)
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     const verificationUrl = await expectVerificationEmail(request, email)

@@ -108,7 +108,7 @@ const openSettings = async (appPage: BasePage, page: Page) => {
 test("localized newsletter signup, confirmation and unsubscribe survive hydration and refresh", async ({ appPage, landingPage, page, request }) => {
   const id = crypto.randomUUID()
   const email = `newsletter.${id}@example.test`
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
+  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   await landingPage.goto("/pl-PL")
 
   const footer = page.getByRole("contentinfo")

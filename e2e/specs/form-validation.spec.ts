@@ -84,7 +84,7 @@ test.describe("form validation timing", () => {
 
   test("a password that is too short or found in a known data breach is refused under the password field", async ({ authPage, page }) => {
     const id = crypto.randomUUID()
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
+    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
     await authPage.gotoSignUp()
     await authPage.nameField().fill("Test User")
     await authPage.emailField().fill(`breached.${id}@example.test`)

@@ -16,6 +16,7 @@ import { expect, test } from "~/e2e/fixtures/auth"
 import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
 import type { BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin] = TEST_ACCOUNTS
 
@@ -24,7 +25,7 @@ const SERVER_FUNCTION = "**/_serverFn/**"
 const signInThroughTheApi = async (page: Page, baseURL: string | undefined): Promise<void> => {
   const signedIn = await page.request.post("/api/auth/sign-in/email", {
     data: { email: admin.email, password: TEST_PASSWORD },
-    headers: { "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`, Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+    headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
   })
   expect(signedIn.ok()).toBe(true)
   await completeTwoFactorThroughTheApi(page.request, baseURL ?? LOCAL_SERVER_ORIGIN)

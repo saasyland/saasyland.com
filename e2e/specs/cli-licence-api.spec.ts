@@ -29,7 +29,8 @@ import {
   LICENSE_TIER,
 } from "~/src/modules/license/license.constants"
 import { TEST_BUNDLE, TEST_CLI_LICENSES } from "~/e2e/data/licenses"
-import { ownAddress, signUpBuyer } from "~/e2e/fixtures/buyer"
+import { ownAddress } from "~/e2e/fixtures/address"
+import { signUpBuyer } from "~/e2e/fixtures/buyer"
 import { CLI_ACTIVATION, fromAddress, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
 import { buyLicense, cutOffPolar } from "~/e2e/fixtures/license"
 import { EVERY_STACK_ANSWER } from "~/e2e/fixtures/stack-answers"

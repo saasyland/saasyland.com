@@ -8,6 +8,7 @@ import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [, customer] = TEST_ACCOUNTS
 const [preview, , paid, recording] = TEST_LESSONS
@@ -32,7 +33,7 @@ const downloadOf = async (page: Page, title: string): Promise<string> => {
 
 test.describe("lesson materials", () => {
   test.beforeEach(async ({ page }) => {
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   })
 
   test("a visitor downloads the materials of a free lesson through a signed, expiring path", async ({ appPage, page }) => {

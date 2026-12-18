@@ -2,7 +2,7 @@ import { ACTIVATION_KIND, type Api, PLATFORM, apiRequest, deriveMachineId, readA
 import type * as zod from "zod"
 
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/buyer"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 interface Endpoint<Input extends zod.ZodType, Output extends zod.ZodType> {
   readonly errors: readonly Api["errorCode"][]

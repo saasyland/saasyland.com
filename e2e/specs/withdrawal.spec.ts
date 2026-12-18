@@ -21,6 +21,7 @@ import { WITHDRAWAL_EMAIL_PURPOSE } from "~/src/modules/withdrawal/withdrawal.co
 import notificationMessages from "~/messages/en-US/emails.withdrawal-notification-email.json" with { type: "json" }
 import polishAcknowledgementMessages from "~/messages/pl-PL/emails.withdrawal-acknowledgement-email.json" with { type: "json" }
 import polishWithdrawalMessages from "~/messages/pl-PL/pages.withdrawal.json" with { type: "json" }
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin] = TEST_ACCOUNTS
 const BUYER_NAME = "Withdrawing Buyer"
@@ -46,7 +47,7 @@ const printedAs = (value: Date): string => DATE_TIME.format(value).replaceAll(AN
 
 const useOwnRateLimit = async (page: Page): Promise<string> => {
   const id = crypto.randomUUID()
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": `2001:db8:${id.slice(0, 4)}::` })
+  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
   return id
 }
 

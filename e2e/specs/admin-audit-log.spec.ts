@@ -10,6 +10,7 @@ import { filterDialog } from "~/e2e/fixtures/data-grid"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
 const { actions, table } = auditLogMessages
@@ -23,7 +24,7 @@ const serverErrorSchema = zod.object({
 })
 
 const clientHeaders = (origin: string): Record<string, string> => ({
-  "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::`,
+  "CF-Connecting-IP": ownAddress(),
   Origin: origin,
 })
 

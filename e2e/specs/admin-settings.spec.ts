@@ -15,6 +15,7 @@ import { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin] = TEST_ACCOUNTS
 const { business, logo } = settingsMessages
@@ -49,7 +50,7 @@ interface Device {
   readonly page: Page
 }
 
-const clientHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+const clientHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": ownAddress() })
 
 const section = (page: Page, title: string): Locator =>
   page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })

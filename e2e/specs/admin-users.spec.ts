@@ -32,6 +32,7 @@ import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import notFoundMessages from "~/messages/en-US/errors.not-found.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
+import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
 const { headers } = usersMessages.table
@@ -77,7 +78,7 @@ interface Browsers {
   readonly browser: Browser
 }
 
-const clientHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": `2001:db8:${crypto.randomUUID().slice(0, 4)}::` })
+const clientHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": ownAddress() })
 
 const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 

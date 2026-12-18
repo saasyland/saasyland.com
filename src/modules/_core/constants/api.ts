@@ -26,6 +26,7 @@ export const HTTP_STATUS = {
 } as const
 
 export const HTTP_METHOD = {
+  DELETE: "DELETE",
   GET: "GET",
   HEAD: "HEAD",
   PATCH: "PATCH",

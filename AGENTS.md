@@ -26,7 +26,7 @@ Never special-case a test, weaken an assertion, skip a check or edit a test only
 
 ## Read first, by task
 
-Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_modules/vite-plus/docs` before you change the toolchain.
+Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_modules/vite-plus/docs` before changing the toolchain.
 
 - Table, schema or migration: [add a module](content/docs/guides/add-a-module.en-US.mdx), [migrations](content/docs/guides/database-migrations.en-US.mdx).
 - Server function or API route: skill `start-core`; [server functions](content/docs/conventions/server-functions.en-US.mdx), [API routes](content/docs/guides/add-an-api-route.en-US.mdx).
@@ -45,14 +45,14 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 
 ## Where code goes
 
-[Files and naming](content/docs/conventions/files-and-naming.en-US.mdx) has the full table.
+[Files and naming](content/docs/conventions/files-and-naming.en-US.mdx) has the rest.
 
-- `src/modules/<table>/`: one folder per real database table, with its schema, Zod schemas, types and `use-cases/`; copy `src/modules/course`. `src/modules/_core/` holds only what modules are built from.
+- `src/modules/<table>/`: one folder per real database table, with its schema, Zod schemas, types and `use-cases/`; copy `src/modules/course`. `src/modules/_core/` holds only what modules build on.
 - `src/routes/`: route files whose loader awaits only what the first flush needs and streams the rest; copy `src/routes/admin.courses.index.tsx`, or `src/routes/admin.index.tsx` to stream.
-- `src/presentation/components/custom/`: one component per file in flat folders, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in all nine locales, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx), [performance](content/docs/conventions/performance/index.en-US.mdx)).
+- `src/presentation/components/custom/`: one component per file in flat folders, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in every locale, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx), [performance](content/docs/conventions/performance/index.en-US.mdx)).
 - A hand-written constant lives in `<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/<topic>.ts`, and a function over it in the matching `utils` file or in `src/lib/`, which exports no constant. A vendor's code is in `src/integrations/<vendor>/`, the platform the app is built, checked and run on (the Worker request flow, `*.vite.ts` plugins, `testing/`, `lint/`, `checks/`, `build/`, `ci/`, `git-hooks/` and `agent-hooks/`) in `src/platform/`, hand-run commands in `scripts/`, each imported only by its own test, product content (menus, tiers, terms) and message protocols such as `LANDING_PREVIEW_MESSAGE` in `src/data/`, how a value looks beside the component that renders it or in `src/presentation/theme/`, and every path in `src/routes.ts`.
 - A list lives once, in the file that renders or runs it, or for the Worker in `src/platform/worker/`; no barrels. `src/platform/features/features.ts` names each optional feature's files: when `bun run check:features` cannot prune a reference, move the code, never add a pruner exception.
-- Import from `~/`, except in the files that `vite.config.ts`, `cloudflare.config.ts`, `src/platform/build/generate-routes.ts` and the lint plugins load.
+- Import from `~/`, except in files that `vite.config.ts`, `cloudflare.config.ts`, `src/platform/build/generate-routes.ts` and the lint plugins load.
 
 ## Rules without exceptions
 
@@ -71,7 +71,7 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 
 ## Human review required
 
-Change these only with a person's explicit go-ahead in the task:
+Change these only with a person's explicit go-ahead in the task; never add the `human-review-approved` label:
 
 - `src/integrations/drizzle-orm/migrations/`: applied to production databases and irreversible.
 - `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/` and `src/integrations/affonso/`: payments, licences and affiliate referrals, and `polar.webhooks.ts`, which code each Polar webhook event reaches.

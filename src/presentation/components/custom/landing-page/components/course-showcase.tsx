@@ -82,10 +82,10 @@ const COURSE_HEADER = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 
 const COURSE_COVER = "row-start-1 md:row-start-2 lg:row-span-3 lg:row-start-1"
 
 const COURSE_KICKER =
-  "col-start-2 row-start-1 text-label wrap-break-word md:col-span-2 md:col-start-1 md:mb-3 lg:col-span-1 lg:col-start-2 lg:mb-0 lg:self-end"
+  "col-start-2 row-start-1 text-label max-md:wrap-break-word md:col-span-2 md:col-start-1 md:mb-3 lg:col-span-1 lg:col-start-2 lg:mb-0 lg:self-end"
 
 const COURSE_TITLE =
-  "col-span-2 row-start-2 mt-3 text-title wrap-break-word md:col-span-1 md:col-start-2 md:mt-0 lg:mt-1 lg:self-start lg:text-title-lg"
+  "col-span-2 row-start-2 mt-3 text-title max-md:wrap-break-word md:col-span-1 md:col-start-2 md:mt-0 lg:mt-1 lg:self-start lg:text-title-lg"
 
 const COURSE_FACTS =
   "col-span-2 row-start-3 mt-3 gap-x-4 text-spec max-md:max-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] max-md:overflow-y-clip lg:col-span-1 lg:col-start-2 lg:mt-0"
@@ -223,7 +223,7 @@ const LessonState = ({ lesson, lessons }: LessonStateProps): JSX.Element => (
     </span>
     <LessonNumber lessons={lessons} slug={lesson.slug} />
     <span
-      className="font-medium text-pretty wrap-break-word text-foreground max-md:line-clamp-(--lesson-title-lines)"
+      className="font-medium text-pretty text-foreground max-md:line-clamp-(--lesson-title-lines) max-md:wrap-break-word"
       data-slot="lesson-title"
     >
       {lesson.title}

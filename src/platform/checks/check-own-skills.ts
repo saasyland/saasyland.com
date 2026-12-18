@@ -1,6 +1,6 @@
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { existsSync, globSync, lstatSync, readFileSync, readdirSync, readlinkSync, statSync } from "node:fs"
-import { join } from "node:path"
+import { join, posix } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
@@ -8,6 +8,7 @@ import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, SKILL_FILE, SKILL_REFERENCES, linkTarget } from "~/src/platform/toolchain/skills"
 import { ownSkills } from "~/src/platform/toolchain/skills-lock"
 
+import { DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import {
@@ -16,18 +17,16 @@ import {
   SKILL_DESCRIPTION_MAX_LENGTH,
   SKILL_DOCS_PATH,
   SKILL_MAX_LINES,
+  SKILL_SECTION,
   SKILL_SECTIONS,
 } from "~/src/modules/_core/constants/agent-files"
 
-export const SKILL_DOCS_DIRECTORY = `content${SKILL_DOCS_PATH}`
+export const SKILL_DOCS_DIRECTORY = posix.join(posix.dirname(DOCS_DIRECTORY), SKILL_DOCS_PATH)
 
 export const PASSED = `✅ Every skill in ${AGENTS_SKILLS} keeps its shape, its references, its link, its docs pages and its entry in ${AGENTS_FILE}.`
 
 const INDEX_PAGE = "index"
-const DOCS_DIRECTORY = "content/docs/"
-const AGENTS_DOCS = "content/docs/agents/"
-const READ_FIRST = "Read first"
-const DONE_WHEN = "Done when"
+const AGENTS_DOCS = posix.dirname(SKILL_DOCS_DIRECTORY)
 const SKILL_NAME = /^[a-z\d]+(?:-[a-z\d]+)*$/u
 const SECTION = /^## (?<title>.+)$/gmu
 const LISTED_CODE = /^- `(?<code>[^`]+)`/gmu
@@ -149,8 +148,8 @@ const formatProblems = (skill: OwnSkill): string[] => {
       problem: `${file} must have the sections ${required.join(", ")}, and only the sections ${SKILL_SECTIONS.join(", ")}, in that order`,
     }),
     ...unless({
-      passes: listedCode(sectionOf({ skill, title: DONE_WHEN })).length > 0,
-      problem: `${file} names no command or file under ${DONE_WHEN}`,
+      passes: listedCode(sectionOf({ skill, title: SKILL_SECTION.DONE_WHEN })).length > 0,
+      problem: `${file} names no command or file under ${SKILL_SECTION.DONE_WHEN}`,
     }),
   ]
 }
@@ -195,8 +194,8 @@ const nameProblems = ({ repository, skill }: { readonly repository: SkillReposit
 
 const pageProblems = ({ repository, skill }: { readonly repository: SkillRepository; readonly skill: OwnSkill }): string[] => {
   const docsLink = `(${SKILL_DOCS_PATH}/${skill.folder})`
-  const readFirst = listedCode(sectionOf({ skill, title: READ_FIRST })).filter(
-    (path) => path.startsWith(DOCS_DIRECTORY) && !path.startsWith(AGENTS_DOCS),
+  const readFirst = listedCode(sectionOf({ skill, title: SKILL_SECTION.READ_FIRST })).filter(
+    (path) => path.startsWith(`${DOCS_DIRECTORY}/`) && !path.startsWith(`${AGENTS_DOCS}/`),
   )
 
   return [

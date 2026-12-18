@@ -5,6 +5,7 @@ import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
+import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
 import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
@@ -21,11 +22,21 @@ const COURSES_FAILED_TIMEOUT_MS = 20_000
 const NO_COURSES = /^No course is published yet/u
 const SHOWCASE_FIELD = '"lessonCount"'
 const META_GAP_PX = 8
+const SUBPIXEL_ROUNDING_PX = 1
 const BADGE_VIEWPORTS = [
   { height: 900, width: 1280 },
   { height: 1024, width: 768 },
   { height: 844, width: 390 },
 ] as const
+
+const SHOWCASE_TILE_VIEWPORTS = [
+  { shownLessons: COURSE_SHOWCASE.PHONE_LESSONS, viewport: SMALL_PHONE_VIEWPORT },
+  { shownLessons: COURSE_SHOWCASE.PHONE_LESSONS, viewport: PHONE_VIEWPORT },
+  { shownLessons: COURSE_SHOWCASE.LESSONS, viewport: { height: 1024, width: 768 } },
+  { shownLessons: COURSE_SHOWCASE.LESSONS, viewport: { height: 720, width: 1280 } },
+] as const
+
+const MORE_LESSONS = /^\+ (\d+) more lessons?$/u
 
 const COURSE_BLOCK_VIEWPORTS = [
   { maxEmptyLines: 1, name: "desktop", viewport: { height: 720, width: 1280 } },
@@ -85,6 +96,15 @@ const measureCourses = (article: Element) => {
     inner: section.getBoundingClientRect().height - Number.parseFloat(style.paddingTop) - Number.parseFloat(style.paddingBottom),
     line: Number.parseFloat(getComputedStyle(content).lineHeight),
   }
+}
+
+const tileHeights = (article: Element): number[] => {
+  const grid = article.children.item(2)?.firstElementChild?.firstElementChild
+  if (!grid) {
+    throw new Error("The course showcase has no tiles to measure")
+  }
+
+  return [...grid.children].flatMap((tile) => (tile instanceof HTMLElement && tile.offsetHeight > 0 ? [tile.getBoundingClientRect().height] : []))
 }
 
 const recordLayoutShifts = (key: string): void => {
@@ -256,7 +276,7 @@ test.describe("landing page", () => {
   })
 
   test("each lesson in the course showcase shows its whole title, wrapping it rather than cutting it short", async ({ landingPage, page }) => {
-    for (const viewport of BADGE_VIEWPORTS) {
+    for (const { viewport } of SHOWCASE_TILE_VIEWPORTS) {
       await page.setViewportSize(viewport)
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
@@ -266,9 +286,13 @@ test.describe("landing page", () => {
         await document.fonts.ready
       })
 
-      const cut = await showcase
-        .locator("[data-slot=lesson-title]")
-        .evaluateAll((titles) => titles.filter((title) => title.scrollWidth > title.clientWidth).map((title) => title.textContent))
+      const cut = await showcase.locator("[data-slot=lesson-title]").evaluateAll(
+        (titles, rounding) =>
+          titles
+            .filter((title) => title.scrollWidth > title.clientWidth || title.scrollHeight > title.clientHeight + rounding)
+            .map((title) => title.textContent),
+        SUBPIXEL_ROUNDING_PX,
+      )
       expect(cut, `${String(viewport.width)}px`).toStrictEqual([])
     }
   })
@@ -277,7 +301,7 @@ test.describe("landing page", () => {
     landingPage,
     page,
   }) => {
-    for (const viewport of BADGE_VIEWPORTS) {
+    for (const { viewport } of SHOWCASE_TILE_VIEWPORTS) {
       await page.setViewportSize(viewport)
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
@@ -325,6 +349,50 @@ test.describe("landing page", () => {
     expect(escaping).toStrictEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0)
   })
+
+  for (const locale of I18N.SUPPORTED_LOCALES) {
+    test(`${locale}: on a 360 or 390 px phone, the course showcase cuts no kind and level, course or lesson title, fact or lesson badge and keeps the figures and badges in their rows`, async ({
+      landingPage,
+      page,
+    }) => {
+      for (const viewport of [SMALL_PHONE_VIEWPORT, PHONE_VIEWPORT]) {
+        await page.setViewportSize(viewport)
+        await landingPage.goto(locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`)
+        const showcase = page.locator("#toolkit article[aria-busy]")
+        await showcase.scrollIntoViewIfNeeded()
+        await expect(showcase.getByRole("heading", { level: 4 }).first()).toBeVisible()
+        await page.evaluate(async () => {
+          await document.fonts.ready
+        })
+
+        const cut = await showcase.evaluate(
+          (article, rounding) => [
+            ...[...article.querySelectorAll("li p, li h4, li h4 + span, [data-slot=badge], [data-slot=lesson-title]")]
+              .filter((element) => element.scrollWidth > element.clientWidth)
+              .map((element) => `cut: ${String(element.textContent)}`),
+            ...[...article.querySelectorAll("li h4, [data-slot=lesson-title]")]
+              .filter((title) => title.scrollHeight > title.clientHeight + rounding)
+              .map((title) => `cut short: ${String(title.textContent)}`),
+            ...[...article.querySelectorAll("li h4 + span")]
+              .filter((facts) => facts.scrollHeight > facts.clientHeight + rounding)
+              .map((facts) => `more rows than its box: ${String(facts.textContent)}`),
+            ...[...article.querySelectorAll("[data-slot=lesson-meta]")]
+              .filter((meta) => {
+                const lesson = meta.parentElement
+                if (!lesson) {
+                  return true
+                }
+                const end = lesson.getBoundingClientRect().bottom - Number.parseFloat(getComputedStyle(lesson).paddingBottom)
+                return meta.getBoundingClientRect().bottom > end + rounding
+              })
+              .map((meta) => `taller than its row: ${String(meta.textContent)}`),
+          ],
+          SUBPIXEL_ROUNDING_PX,
+        )
+        expect(cut, `${String(viewport.width)}px`).toStrictEqual([])
+      }
+    })
+  }
 
   test("on a 360 px phone, every pricing option fits its column in every locale, so the page never scrolls sideways", async ({ landingPage, page }) => {
     await page.setViewportSize(SMALL_PHONE_VIEWPORT)
@@ -410,6 +478,49 @@ test.describe("the course block", () => {
   test.afterEach(async ({ page }) => {
     await page.unrouteAll({ behavior: "wait" })
   })
+
+  for (const { shownLessons, viewport } of SHOWCASE_TILE_VIEWPORTS) {
+    const width = `${String(viewport.width)} px`
+
+    test(`gives the seeded course the height of its placeholder tile on a ${width} window`, async ({ landingPage, page }) => {
+      await page.setViewportSize(viewport)
+      await landingPage.goto()
+      const showcase = landingPage.courseShowcase()
+      const courses = await holdCourses({ page, settle: async (request) => request.continue() })
+
+      await showcase.evaluate((article) => {
+        window.scrollTo({ behavior: "instant", top: window.scrollY + article.getBoundingClientRect().bottom - window.innerHeight / 2 })
+      })
+      await courses.requested
+      await afterTwoFrames(page)
+      const placeholders = await showcase.evaluate(tileHeights)
+
+      courses.release()
+      await expect(showcase.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] })).toBeVisible()
+      await afterTwoFrames(page)
+      const tiles = await showcase.evaluate(tileHeights)
+
+      expect(tiles).toHaveLength(1)
+      expect(tiles[0]).toBeCloseTo(placeholders[0] ?? 0, 1)
+    })
+
+    test(`counts every lesson of the seeded course that a ${width} window leaves out of its tile`, async ({ landingPage, page }) => {
+      await page.setViewportSize(viewport)
+      await landingPage.goto()
+      const showcase = landingPage.courseShowcase()
+      await showcase.scrollIntoViewIfNeeded()
+      const tile = showcase
+        .getByRole("listitem")
+        .filter({ has: page.getByRole("link", { exact: true, name: TEST_COURSE.title["en-US"] }) })
+      const shown = Math.min(shownLessons, TEST_LESSONS.length)
+
+      await expect(tile.getByRole("listitem")).toHaveCount(shown)
+      const counted = await tile.getByRole("link", { name: MORE_LESSONS }).allTextContents()
+
+      expect(counted.length).toBeLessThanOrEqual(1)
+      expect(shown + counted.reduce((total, text) => total + Number(MORE_LESSONS.exec(text)?.[1]), 0)).toBe(TEST_LESSONS.length)
+    })
+  }
 
   for (const { maxEmptyLines, name, viewport } of COURSE_BLOCK_VIEWPORTS) {
     for (const outcome of COURSE_BLOCK_OUTCOMES) {

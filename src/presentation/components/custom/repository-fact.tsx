@@ -338,6 +338,7 @@ const FACTS = {
   courseLevels: COURSE_LEVELS,
   courseShowcaseCourses: COURSE_SHOWCASE.COURSES,
   courseShowcaseLessons: COURSE_SHOWCASE.LESSONS,
+  courseShowcasePhoneLessons: COURSE_SHOWCASE.PHONE_LESSONS,
   courseStaleMinutes: COURSE_STALE_MS / MILLISECONDS_PER_MINUTE,
   coverageExclude: coverageScope.exclude,
   coverageExclusions: coverageScope.exclude.length,

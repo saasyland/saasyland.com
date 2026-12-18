@@ -80,15 +80,7 @@ bun run deploy:preview
 
 ## Problemi comuni [#common-problems]
 
-**Il server di sviluppo si ferma subito dopo l’avvio.** Ascolta solo sulla porta di <RepositoryFact name="localServerOrigin" /> e si ferma quando un altro processo la occupa. Ferma l’altro processo; `lsof -nP -iTCP -sTCP:LISTEN` elenca i processi in ascolto.
-
-**`no such table` in `bun run dev`.** È arrivata una migrazione mentre il server di sviluppo era in esecuzione. Riavvialo, oppure esegui `bun run db:migrate:local`.
-
-**Playwright si ferma prima del primo test perché la porta è servita da un altro worktree.** Lascia stare quel server ed esegui la suite su una porta libera da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, come mostra [Test nel browser](/docs/testing/browser-tests#running-beside-other-worktrees).
-
-**`test:coverage` fallisce sulla soglia.** Il report in `coverage/` elenca le righe e i rami che nessun test raggiunge. Aggiungi un test, oppure elimina un ramo che non può essere eseguito ([Test](/docs/conventions/testing)).
-
-**`check` fallisce in `check:content` o `check:i18n`.** Una traduzione differisce dalla pagina o dal messaggio in inglese. [Risoluzione dei problemi](/docs/reference/troubleshooting) spiega ogni messaggio.
+[Risoluzione dei problemi](/docs/reference/troubleshooting) spiega gli errori di questi comandi per argomento: [Server di sviluppo](/docs/reference/troubleshooting#development-server), [Database](/docs/reference/troubleshooting#database), [Traduzioni](/docs/reference/troubleshooting#translations), [Documentazione](/docs/reference/troubleshooting#documentation), [Controlli e CI](/docs/reference/troubleshooting#checks-and-ci) e [Test e deploy](/docs/reference/troubleshooting#tests-and-deployment).
 
 ## Pagine correlate
 

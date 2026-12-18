@@ -4,7 +4,7 @@ description: "Typowe błędy podczas pracy nad kodem, testowania i wdrażania or
 metaTitle: "Rozwiązywanie typowych problemów i błędów"
 ---
 
-## Baza danych
+## Baza danych [#database]
 
 **`no such table` w `bun run dev`.** Migracja pojawiła się, gdy serwer deweloperski już działał: z `bun run db:generate` albo z pobranych zmian. `bun run dev` stosuje jeszcze niezastosowane migracje do lokalnej bazy danych tylko przy starcie: uruchom go ponownie albo wykonaj `bun run db:migrate:local`.
 
@@ -12,9 +12,9 @@ metaTitle: "Rozwiązywanie typowych problemów i błędów"
 
 **Tabele w Vitest są nieaktualne.** Mock D1 przy starcie stosuje każdy plik SQL z `src/integrations/drizzle-orm/migrations`. Po zmianie schematu wygeneruj migrację poleceniem `bun run db:generate`.
 
-## Serwer deweloperski
+## Serwer deweloperski [#development-server]
 
-**Serwer deweloperski się nie uruchamia.** Nasłuchuje pod adresem <RepositoryFact name="devServerHost" /> z opcją `strictPort`, więc kończy się błędem, gdy port jest zajęty. Zatrzymaj drugi proces.
+**Serwer deweloperski się nie uruchamia.** Nasłuchuje pod adresem <RepositoryFact name="devServerHost" /> z opcją `strictPort`, więc kończy się błędem, gdy port jest zajęty. Zatrzymaj drugi proces; `lsof -nP -iTCP -sTCP:LISTEN` wymienia procesy, które nasłuchują.
 
 **Logowanie lub OAuth nie działa.** Sprawdź `AUTH_SECRET` i dane uwierzytelniające klienta OAuth w pliku środowiskowym oraz to, czy adres zwrotny dostawcy wskazuje na <RepositoryFact name="oauthCallbackPath" /> na używanym hoście. Better Auth akceptuje tylko hosty skonfigurowane dla danego trybu builda: <RepositoryFact name="localHosts" /> w trybie deweloperskim.
 
@@ -22,13 +22,13 @@ metaTitle: "Rozwiązywanie typowych problemów i błędów"
 
 **Własne klasy `text-*` znikają po scaleniu.** `cn` zależy od tabel generowanych z `src/presentation/theme/cn.config.ts`. `bun run dev`, `bun run check` i buildy generują je ponownie; jeśli brakuje `.source/cn-tables.ts`, uruchom `bun run generate:cn`.
 
-## Tłumaczenia
+## Tłumaczenia [#translations]
 
 **`No messages/<locale>/<namespace>.json`.** Trasa deklaruje przestrzeń nazw, która nie ma pliku w danym języku. Utwórz ten plik we wszystkich językach.
 
 **Klucz renderuje się jako ścieżka albo `check:i18n` zgłasza brakujący klucz.** Klucza brakuje w jednym z języków albo komponent odczytuje go poza zakresem swojego wywołania `useTranslations`. Używaj jednego `useTranslations` na komponent i uruchom `bun run check:i18n`.
 
-## Dokumentacja
+## Dokumentacja [#documentation]
 
 **Strona dokumentacji zwraca 404.** Plik musi mieć nazwę `<page>.<locale>.mdx` i być wymieniony w `pages` w pliku `meta.<locale>.json` danego folderu.
 
@@ -36,9 +36,39 @@ metaTitle: "Rozwiązywanie typowych problemów i błędów"
 
 **`check-message-formats.ts` kończy się błędem.** `changed the path or command …` oznacza, że tłumaczenie zmieniło ścieżkę pliku lub polecenie z angielskiego komunikatu; zostaw je bez zmian albo przekaż jako argument ICU z `REPOSITORY_FACTS`. `unexpected Markdown code` oznacza, że tłumaczenie dodało grawisy, które komunikat wyświetla dosłownie. `uses “Sie” where de-DE addresses the reader as “du”` oznacza, że tłumaczenie zwraca się do czytelnika w formie, której jego język nie używa; przepisz zdanie w [formie zwracania się](/docs/conventions/translations#one-form-of-address) przyjętej dla języka. `check-content.ts` zgłasza to samo dla strony dokumentacji, wpisu na blogu lub pozycji listy zmian.
 
-## Testy i wdrożenie
+## Kontrole i CI [#checks-and-ci]
 
-**`test:coverage` kończy się błędem.** Pokrycie linii, instrukcji, funkcji i gałęzi musi wynosić <RepositoryFact name="coverageThreshold" unit="percent" />. Raport w `coverage/` wymienia niepokryte linie.
+**`Port … is served from …, not from this worktree`.** Playwright wykrył, że jego port obsługuje inny worktree, więc zestaw testowałby build i bazę danych tamtego worktree. Zostaw ten serwer i uruchom zestaw na wolnym porcie od <RepositoryFact name="testServerFirstPort" /> do <RepositoryFact name="testServerLastPort" />, jak pokazuje [Uruchamianie obok innych worktree](/docs/testing/browser-tests#running-beside-other-worktrees).
+
+**`The test build does not trust …`.** `PLAYWRIGHT_BASE_URL` wskazuje host lub port, którego build testowy nie akceptuje. Ustaw w niej adres, który wypisuje komunikat, z jednym z wymienionych w nim portów.
+
+**Test przeglądarkowy przechodzi przy ponownej próbie, a CI i tak kończy się błędem.** CI powtarza nieudany test jeszcze do <RepositoryFact name="playwrightCiRetries" /> razy, a `failOnFlakyTests` w `e2e/playwright.config.ts` oznacza przebieg jako nieudany, gdy test przechodzi dopiero przy powtórzeniu, bo jego pierwsza porażka wskazuje na wyścig. Uruchamiaj spec lokalnie, aż się nie powiedzie, i popraw oczekiwanie albo dane, na których test polega ([Testy](/docs/conventions/testing)). `forbidOnly` w ten sam sposób zatrzymuje CI na `test.only` zapisanym w commicie.
+
+**Test wizualny nie przechodzi na zrzucie ekranu.** Strona nie zgadza się już ze swoim wzorcem w `e2e/specs/__screenshots__/`. Jeśli zmiana jest zamierzona, wygeneruj nowe wzorce poleceniem `bun run test:visual:update` albo weź obrazy `-actual` z artefaktu `visual-differences` przebiegu CI i obejrzyj każdy przed commitem ([Aktualizacja wzorców](/docs/testing/browser-tests#updating-the-baselines)). Jeśli nie jest, popraw układ.
+
+**`A server already answers at …`.** `bun run test:visual` porównuje początkowe dane testowe, więc nie działa z serwerem, którego sam nie uruchomił. Zatrzymaj ten serwer i uruchom polecenie ponownie: Playwright wtedy resetuje bazę danych, buduje aplikację i uruchamia własny serwer.
+
+**`check:flows` kończy się błędem.** Każdy wiersz zaczyna się od ID przepływu z `e2e/data/<feature>.flows.ts` ([Pokrycie przepływów](/docs/testing/coverage#flow-coverage)):
+
+- `has no test "…"`: spec nie ma testu o tytule, który podaje przepływ; nadaj obu taki sam tytuł.
+- `is skipped`: test, który podaje przepływ, jest pominięty; włącz go ponownie albo zapisz przepływ jako `missing` z uzasadnieniem.
+- `flow says why in its reason`: przepływ `missing` lub `to-build` potrzebuje uzasadnienia.
+- `has no step "…"`: `e2e/deployed/journey.spec.ts` nie ma `test.step` o tej nazwie.
+- `more than one flow has this id`: nadaj każdemu przepływowi własne ID.
+
+**`check:features` zgłasza odwołania, których nie da się usunąć.** Bez funkcji danego scenariusza plik, który zostaje, nadal używa nazwy deklarowanej tylko w usuniętych plikach, w miejscu, którego mechanizm przycinania nie potrafi wyciąć, na przykład w ciele funkcji lub w warunku. Każdy wiersz podaje plik, wiersz i kolumnę, a wiersz dotyczący `package.json` krok skryptu, który uruchamia to, co zabierają funkcje. Przenieś ten kod do plików funkcji albo odczytaj nazwę z pliku, który zostaje, i nigdy nie dodawaj wyjątku dla mechanizmu przycinania ([Funkcje opcjonalne](/docs/testing/checks#optional-features)). Ostatni wiersz, `the site does not check in …`, wymienia scenariusze, w których zawiodły te odwołania, pliki generowane, formatowanie, sprawdzanie typów lub sprawdzanie tłumaczeń.
+
+**`check:skills` kończy się błędem.** Zainstalowane umiejętności agentów, `skills-lock.json`, `SKILL_SOURCES` w `src/platform/toolchain/skills.ts` lub wersje w `src/platform/toolchain/skills-packages.json` są ze sobą niezgodne. Każdy komunikat kończy się poprawką: `bun run skills:sync` przywraca umiejętności z `skills-lock.json` i ich linki w `.claude/skills`, `bun run skills:update` nadąża za zależnością, która się zmieniła, a komunikat o `SKILL_SOURCES` podaje źródło do dodania lub usunięcia ([Kontrola rozbieżności](/docs/tooling/agent-skills#drift-checks)).
+
+**`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** Aktualizacja `eslint-plugin-sonarjs` dodała lub usunęła zalecaną regułę, więc linter nie wczytuje wtyczki. Każdy kolejny wiersz podaje regułę i mówi, czy dodać ją do `SONAR_RULES` lub `SONAR_TYPE_AWARE_RULES`, czy z nich usunąć ([Reguły SonarSource](/docs/testing/lint-and-format#sonarsource-rules)).
+
+**`deps:audit` kończy się błędem.** `bun audit` znalazł w zależności produkcyjnej ostrzeżenie o podatności o wadze, przy której skan kończy się błędem. Zaktualizuj pakiet, który je wnosi. Dopiero gdy poprawki jeszcze nie ma, dodaj sprawdzony wyjątek do `AUDIT_EXCEPTIONS` w `src/platform/toolchain/dependency-audit.ts`. Komunikat o wyjątku oznacza, że wygasł, trwa za długo albo nie pasuje już do żadnego ostrzeżenia: sprawdź go ponownie albo usuń ([Wyjątki](/docs/conventions/dependencies#audit-exceptions)).
+
+**`check:comments` kończy się błędem.** Każdy wiersz podaje plik, wiersz i kolumnę. Komentarz to jeden wiersz, który po najwyżej <RepositoryFact name="linkCommentWords" /> słowach linkuje do miejsca z jego uzasadnieniem, adresu `https://` albo ścieżki `/docs/`. Dyrektywa wyłączająca kontrolę nigdy nie jest dozwolona, a workflow przyjmuje tylko tag wersji po akcji przypiętej do commita ([Komentarze](/docs/conventions/code-style#comments)).
+
+## Testy i wdrożenie [#tests-and-deployment]
+
+**`test:coverage` kończy się błędem.** Pokrycie linii, instrukcji, funkcji i gałęzi musi wynosić <RepositoryFact name="coverageThreshold" unit="percent" />. Raport w `coverage/` wymienia niepokryte linie. Dodaj test albo usuń gałąź, która nie może się wykonać ([Testy](/docs/conventions/testing)).
 
 **`cloudflare-config.test.ts` kończy się błędem na bindingu.** Trybowi w `cloudflare.config.ts` brakuje bindingu, który deklaruje `development` (`DB`, `CACHE`, `MEDIA` lub `BUNDLES`), zostawia on zasób `preview` albo `production` bez identyfikatora lub nazwy albo, w przypadku produkcji, współdzieli zasób z preview. Utwórz zasoby w Cloudflare i wpisz ich identyfikatory i nazwy do Workera danego trybu.
 

@@ -5,7 +5,7 @@ metaTitle: "よくあるエラーのトラブルシューティング"
 metaDescription: "データベース、開発サーバー、翻訳、ドキュメント、テストとデプロイでよく起きるエラーと、その原因と対処法。no such table や起動しない開発サーバーも扱います。"
 ---
 
-## データベース
+## データベース [#database]
 
 **`bun run dev` で `no such table` が発生する。** 開発サーバーの実行中に、`bun run db:generate` や pull でマイグレーションが追加されました。`bun run dev` がまだ適用されていないマイグレーションをローカルのデータベースに適用するのは起動時だけです。再起動するか、`bun run db:migrate:local` を実行してください。
 
@@ -13,9 +13,9 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **Vitest のテーブルが古い。** D1 のモックは、起動時に `src/integrations/drizzle-orm/migrations` 内のすべての SQL ファイルを適用します。スキーマを変更したら、`bun run db:generate` でマイグレーションを生成してください。
 
-## 開発サーバー
+## 開発サーバー [#development-server]
 
-**開発サーバーが起動しない。** 開発サーバーは `strictPort` を指定して <RepositoryFact name="devServerHost" /> で待ち受けるため、ポートが使用中だと起動に失敗します。そのポートを使っている他のプロセスを停止してください。
+**開発サーバーが起動しない。** 開発サーバーは `strictPort` を指定して <RepositoryFact name="devServerHost" /> で待ち受けるため、ポートが使用中だと起動に失敗します。そのポートを使っている他のプロセスを停止してください。待ち受け中のプロセスは `lsof -nP -iTCP -sTCP:LISTEN` で一覧できます。
 
 **サインインや OAuth が失敗する。** 環境ファイルの `AUTH_SECRET` と OAuth クライアントの認証情報を確認してください。また、プロバイダーのコールバック URL が、使用しているホストの <RepositoryFact name="oauthCallbackPath" /> を指していることも確認します。Better Auth は、ビルドモードごとに設定されたホストだけを受け付けます。development では <RepositoryFact name="localHosts" /> です。
 
@@ -23,13 +23,13 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **カスタムの `text-*` クラスがマージ時に消える。** `cn` は、`src/presentation/theme/cn.config.ts` から生成されたテーブルに依存しています。このテーブルは `bun run dev`、`bun run check`、各ビルドで再生成されます。`.source/cn-tables.ts` が存在しない場合は、`bun run generate:cn` を実行してください。
 
-## 翻訳
+## 翻訳 [#translations]
 
 **`No messages/<locale>/<namespace>.json` と表示される。** ルートが、そのロケールにファイルが存在しない名前空間を宣言しています。すべてのロケールでファイルを作成してください。
 
 **キーがパスのまま表示される、または `check:i18n` がキーの欠落を報告する。** そのキーがいずれかのロケールで欠けているか、コンポーネントが `useTranslations` 呼び出しのスコープ外でキーを読み取っています。コンポーネントごとに `useTranslations` を 1 回だけ使い、`bun run check:i18n` を実行してください。
 
-## ドキュメント
+## ドキュメント [#documentation]
 
 **ドキュメントページが 404 を返す。** ファイル名を `<page>.<locale>.mdx` にし、フォルダーの `meta.<locale>.json` の `pages` に列挙する必要があります。
 
@@ -37,9 +37,39 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **`check-message-formats.ts` が失敗する。** `changed the path or command …` は、翻訳が英語のメッセージのファイルパスやコマンドを変えたことを意味します。そのまま残すか、`REPOSITORY_FACTS` から ICU 引数として渡してください。`unexpected Markdown code` は、翻訳がバッククォートを加えたことを意味します。メッセージはバッククォートをそのまま表示します。`uses “Sie” where de-DE addresses the reader as “du”` は、翻訳がロケールの使わない形で読み手に呼びかけていることを意味します。ロケールの[文体](/docs/conventions/translations#one-form-of-address)で文を書き直してください。`check-content.ts` は、ドキュメントのページ、ブログ記事、変更履歴のエントリーについて同じことを報告します。
 
-## テストとデプロイ
+## チェックと CI [#checks-and-ci]
 
-**`test:coverage` が失敗する。** カバレッジは、行、ステートメント、関数、分岐のすべてで <RepositoryFact name="coverageThreshold" unit="percent" /> である必要があります。カバーされていない行は、`coverage/` のレポートで確認できます。
+**`Port … is served from …, not from this worktree`.** Playwright のポートを別のワークツリーが配信しているため、スイートはそのワークツリーのビルドとデータベースをテストすることになります。そのサーバーには触れず、<RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの空いているポートでスイートを実行してください。手順は[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)で説明しています。
+
+**`The test build does not trust …`.** `PLAYWRIGHT_BASE_URL` が、テストビルドの受け付けないホストまたはポートを指しています。メッセージが表示するアドレスと、メッセージに並ぶポートのいずれかを設定してください。
+
+**ブラウザテストが再試行で成功しても CI が失敗する。** CI は失敗したテストを最大 <RepositoryFact name="playwrightCiRetries" /> 回まで再実行し、テストが再試行でしか成功しない場合は `e2e/playwright.config.ts` の `failOnFlakyTests` が実行全体を失敗させます。最初の失敗は競合状態を示しているからです。失敗するまでローカルでその spec を実行し、テストが依存している待機またはデータを修正してください（[テスト](/docs/conventions/testing)）。コミットされた `test.only` も、`forbidOnly` によって同じように CI を失敗させます。
+
+**ビジュアルテストがスクリーンショットで失敗する。** ページが `e2e/specs/__screenshots__/` の基準画像と一致しなくなっています。意図した変更なら、`bun run test:visual:update` で新しい基準画像を作るか、CI の実行の `visual-differences` アーティファクトから `-actual` の画像を取り出し、コミットする前に 1 枚ずつ確認してください（[基準画像を更新する](/docs/testing/browser-tests#updating-the-baselines)）。意図しない変更なら、レイアウトを修正してください。
+
+**`A server already answers at …`.** `bun run test:visual` はシードされたテストデータを比較するため、自分で起動していないサーバーに対しては実行しません。そのサーバーを止めて、もう一度実行してください。Playwright がデータベースをリセットし、ビルドして自分のサーバーを起動します。
+
+**`check:flows` が失敗する。** 各行は `e2e/data/<feature>.flows.ts` にあるフローの ID で始まります（[フローカバレッジ](/docs/testing/coverage#flow-coverage)）。
+
+- `has no test "…"`: フローが指定するタイトルのテストが spec にありません。2 つのタイトルを一致させてください。
+- `is skipped`: フローが指定するテストがスキップされています。再び実行するか、理由を添えてフローを `missing` として記録してください。
+- `flow says why in its reason`: `missing` または `to-build` のフローには理由が必要です。
+- `has no step "…"`: `e2e/deployed/journey.spec.ts` にその名前の `test.step` がありません。
+- `more than one flow has this id`: フローごとに別の ID を付けてください。
+
+**`check:features` が刈り込めない参照を報告する。** あるシナリオの機能を除くと、残るファイルが、削除されたファイルだけが宣言する名前を、関数の本体や条件のように刈り込みで切り取れない場所でまだ使っています。各行はファイル、行、列を示し、`package.json` についての行は、機能とともに消えるものを実行するスクリプトのステップを示します。そのコードを機能のファイルへ移すか、残るファイルから名前を読むようにしてください。刈り込みの例外は決して追加しないでください（[オプションの機能](/docs/testing/checks#optional-features)）。最後の行 `the site does not check in …` は、これらの参照、生成ファイル、フォーマット、型チェック、翻訳チェックのいずれかが失敗したシナリオを示します。
+
+**`check:skills` が失敗する。** インストール済みのエージェントスキル、`skills-lock.json`、`src/platform/toolchain/skills.ts` の `SKILL_SOURCES`、`src/platform/toolchain/skills-packages.json` のバージョンが一致していません。各メッセージの最後に直し方が書かれています。`bun run skills:sync` は `skills-lock.json` のスキルと `.claude/skills` のリンクを元に戻し、`bun run skills:update` は変わった依存関係に追従します。`SKILL_SOURCES` についてのメッセージは、追加または削除するソースを示します（[ずれの検査](/docs/tooling/agent-skills#drift-checks)）。
+
+**`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** `eslint-plugin-sonarjs` のアップグレードで推奨ルールが追加または削除されたため、リンターがプラグインを読み込みません。続く各行は、そのルールと、`SONAR_RULES` または `SONAR_TYPE_AWARE_RULES` に追加するのか、そこから削除するのかを示します（[SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)）。
+
+**`deps:audit` が失敗する。** `bun audit` が本番の依存関係に、スキャンを失敗させる深刻度のセキュリティアドバイザリーを見つけました。それを持ち込むパッケージを更新してください。まだ修正がない場合に限り、`src/platform/toolchain/dependency-audit.ts` の `AUDIT_EXCEPTIONS` にレビュー済みの例外を追加します。例外についてのメッセージは、その例外が期限切れである、期間が長すぎる、またはどのアドバイザリーにも一致しなくなったことを意味します。もう一度レビューするか、削除してください（[例外](/docs/conventions/dependencies#audit-exceptions)）。
+
+**`check:comments` が失敗する。** 各行はファイル、行、列を示します。コメントは 1 行で、最大 <RepositoryFact name="linkCommentWords" /> 語の後に、理由がある場所へのリンク（`https://` の URL または `/docs/` のパス）を置きます。チェックを無効にするディレクティブは決して許されず、ワークフローに書けるのは、コミットに固定したアクションの後ろのバージョンタグだけです（[コメント](/docs/conventions/code-style#comments)）。
+
+## テストとデプロイ [#tests-and-deployment]
+
+**`test:coverage` が失敗する。** カバレッジは、行、ステートメント、関数、分岐のすべてで <RepositoryFact name="coverageThreshold" unit="percent" /> である必要があります。カバーされていない行は、`coverage/` のレポートで確認できます。テストを追加するか、実行されることのない分岐を削除してください（[テスト](/docs/conventions/testing)）。
 
 **`cloudflare-config.test.ts` がバインディングで失敗する。** `cloudflare.config.ts` のあるモードに `development` が宣言しているバインディング（`DB`、`CACHE`、`MEDIA`、`BUNDLES`）のいずれかがないか、`preview` か `production` のリソースに ID や名前がないか、本番の場合はプレビューとリソースを共有しています。Cloudflare でリソースを作成し、その ID と名前をそのモードの Worker に書き込んでください。
 

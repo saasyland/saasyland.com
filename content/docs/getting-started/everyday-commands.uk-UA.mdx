@@ -80,15 +80,7 @@ bun run deploy:preview
 
 ## Типові проблеми [#common-problems]
 
-**Dev-сервер зупиняється одразу після запуску.** Він слухає лише порт із <RepositoryFact name="localServerOrigin" /> і зупиняється, коли цей порт зайнятий іншим процесом. Зупиніть інший процес; `lsof -nP -iTCP -sTCP:LISTEN` перелічує процеси, які слухають порти.
-
-**`no such table` у `bun run dev`.** Міграція з'явилася, поки dev-сервер працював. Перезапустіть його або виконайте `bun run db:migrate:local`.
-
-**Playwright зупиняється перед першим тестом, бо порт обслуговує інше робоче дерево.** Не чіпайте той сервер і запустіть набір тестів на вільному порту від <RepositoryFact name="testServerFirstPort" /> до <RepositoryFact name="testServerLastPort" />, як показують [Браузерні тести](/docs/testing/browser-tests#running-beside-other-worktrees).
-
-**`test:coverage` не проходить поріг.** Звіт у `coverage/` перелічує рядки й гілки, до яких не доходить жоден тест. Додайте тест або видаліть гілку, яка не може виконатися ([Тестування](/docs/conventions/testing)).
-
-**`check` не проходить у `check:content` або `check:i18n`.** Переклад відрізняється від англійської сторінки чи повідомлення. [Розв'язання проблем](/docs/reference/troubleshooting) пояснює кожне повідомлення.
+Сторінка [Розв'язання проблем](/docs/reference/troubleshooting) пояснює помилки цих команд за темами: [Сервер розробки](/docs/reference/troubleshooting#development-server), [База даних](/docs/reference/troubleshooting#database), [Переклади](/docs/reference/troubleshooting#translations), [Документація](/docs/reference/troubleshooting#documentation), [Перевірки й CI](/docs/reference/troubleshooting#checks-and-ci) і [Тести й розгортання](/docs/reference/troubleshooting#tests-and-deployment).
 
 ## Пов'язані сторінки
 

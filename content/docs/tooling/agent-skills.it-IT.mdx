@@ -5,7 +5,7 @@ metaTitle: "Skill per agenti: documentazione dei fornitori"
 metaDescription: "Skill dei fornitori per agenti di programmazione, bloccate in skills-lock.json, aggiornate con i pacchetti che documentano e verificate da bun run check."
 ---
 
-`skills-lock.json` fissa le versioni delle skill per agenti usate con questo repository, solo per le librerie che il suo codice usa. Le skill installate non vengono versionate: `.agents/` e `.claude/` sono ignorate da Git. La CLI `skills` che le installa è una dipendenza di sviluppo, quindi `bun.lock` ne fissa la versione.
+`skills-lock.json` fissa le versioni delle skill per agenti usate con questo repository, solo per le librerie che il suo codice usa. Le skill installate non vengono versionate: Git ignora `.agents/` e tutto `.claude/` tranne le [impostazioni degli agenti](/docs/conventions/git-workflow#agent-settings), `.claude/settings.json`. La CLI `skills` che le installa è una dipendenza di sviluppo, quindi `bun.lock` ne fissa la versione.
 
 ```sh
 bun run skills:sync

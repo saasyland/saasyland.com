@@ -1,6 +1,6 @@
 # AGENTS.md
 
-SaaSy Land is the saasyland.com website, customer workspace and admin console: one TanStack Start (React 19) app on a Cloudflare Worker with D1 (Drizzle), KV, R2, Better Auth, Polar, Resend, use-intl and Fumadocs. Bun runs the scripts, Vite+ (`vp`) the dev server, build, tests, lint and format from `vite.config.ts`, and the `cf` CLI Cloudflare from `cloudflare.config.ts`. The coding standard is [Conventions](content/docs/conventions/index.en-US.mdx): read the page for the code you are about to write and copy the example it names. The task's own instructions take precedence over this file.
+SaaSy Land is the saasyland.com website, customer workspace and admin console: one TanStack Start (React 19) app on a Cloudflare Worker with D1 (Drizzle), KV, R2, Better Auth, Polar, Resend, use-intl and Fumadocs. Bun runs the scripts, Vite+ (`vp`) the dev server, build, tests, lint and format from `vite.config.ts`, and the `cf` CLI Cloudflare from `cloudflare.config.ts`. The coding standard is [Conventions](content/docs/conventions/index.en-US.mdx): read the page for the code you write and copy the example it names. The task's instructions override this file.
 
 ## Commands
 
@@ -48,7 +48,7 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 [Files and naming](content/docs/conventions/files-and-naming.en-US.mdx) has the full table.
 
 - `src/modules/<table>/`: one folder per real database table, with its schema, Zod schemas, types and `use-cases/`; copy `src/modules/course`. `src/modules/_core/` holds only what modules are built from.
-- `src/routes/`: route files whose loader awaits only what the first flush needs and streams the rest; copy `src/routes/admin.courses.index.tsx`, and `src/routes/admin.index.tsx` for a page that streams.
+- `src/routes/`: route files whose loader awaits only what the first flush needs and streams the rest; copy `src/routes/admin.courses.index.tsx`, or `src/routes/admin.index.tsx` to stream.
 - `src/presentation/components/custom/`: one component per file in flat folders, reading its own translations and data, built from shadcn or React Aria controls. It fits a 360 px window in all nine locales, and its controls work before hydration ([components](content/docs/conventions/components.en-US.mdx), [performance](content/docs/conventions/performance/index.en-US.mdx)).
 - A hand-written constant lives in `<table>.constants.ts`, `<vendor>.constants.ts` or `src/modules/_core/constants/<topic>.ts`, and a function over it in the matching `utils` file or in `src/lib/`, which exports no constant. A vendor's code is in `src/integrations/<vendor>/`, the platform the app is built, checked and run on (the Worker request flow, `*.vite.ts` build and dev plugins, `testing/`, `lint/`, `checks/`, `build/`, `ci/` and `git-hooks/`) in `src/platform/`, hand-run commands in `scripts/`, each imported only by its own test, product content (menus, tiers, terms) and message protocols such as `LANDING_PREVIEW_MESSAGE` in `src/data/`, how a value looks beside the component that renders it or in `src/presentation/theme/`, and every path in `src/routes.ts`.
 - A list lives once, in the file that renders or runs it, or for the Worker in `src/platform/worker/`; no barrels. `src/platform/features/features.ts` names each optional feature's files: when `bun run check:features` cannot prune a reference, move the code, never add a pruner exception.
@@ -67,17 +67,18 @@ Vendor skills are in `.claude/skills/` after `bun run skills:sync`; read `node_m
 9. Coverage stays at 100%; delete unreachable branches. Every user and admin flow is in `e2e/data/<feature>.flows.ts` with its test or the reason it has none (`bun run check:flows`).
 10. Update the README, the docs in every locale and the site copy you affect (`bun run readme:media` after a landing change); add `content/changelog/<number>.<locale>.mdx` in every locale once the pull request has a number.
 11. Conventional commits without a typed emoji, `--no-verify` or AI attribution; their text gives technical reasons, never a conversation or who approved it, and names a human-review path it touches. Rebase, never merge; push with `--force-with-lease` ([git workflow](content/docs/conventions/git-workflow.en-US.mdx)).
-12. Stay on the latest releases that are three days old with `bun run deps:update`, which also moves the skills and Actions; carry an upstream bug as a `bun patch` and report it, never pin back.
+12. Stay on the latest releases at least three days old with `bun run deps:update`, which also moves skills and Actions; carry an upstream bug as a `bun patch` and report it, never pin back.
 
 ## Human review required
 
-Do not change these without a person's explicit go-ahead in the task:
+Change these only with a person's explicit go-ahead in the task:
 
 - `src/integrations/drizzle-orm/migrations/`: applied to production databases and irreversible.
 - `src/modules/license/license.webhooks.ts`, `src/modules/license/use-cases/`, `src/integrations/polar/` and `src/integrations/affonso/`: payments, licences and affiliate referrals, and `polar.webhooks.ts`, which code each Polar webhook event reaches.
 - `src/integrations/better-auth/`: sessions, tokens, permissions (`auth.access.ts`) and plugins (`auth.server.ts`).
 - `src/modules/lesson/lesson.access.ts`: who may open paid lessons.
-- `src/modules/license/license.api.ts` and `src/routes/api/cli.v1.*`: the CLI licence API, which activates, checks and releases licence keys.
+- `src/modules/license/license.api.ts` and `src/routes/api/cli.v1.*`: the CLI licence API, which activates, checks and releases keys.
 - `cloudflare.config.ts`, `.env*`, `.github/workflows/` and anything that reads a secret.
+- `vite.config.ts`, `e2e/playwright.config.ts`, `scripts/check-*.ts`, `scripts/verify-*.ts`, `src/platform/lint/`, `src/modules/_core/constants/performance.ts`, `.vite-hooks/`, `.claude/settings.json`, `scripts/agent-*.ts` and `src/modules/_core/constants/human-review.ts`: the checks and this list.
 
 Never run a deploy, a version upload, a remote migration or a secret change yourself (`cf deploy`, `cf workers versions create`, `cf d1 migrations apply` without `--local`, `cf workers secrets`, `--secrets-file`). CI deploys every commit merged to `main` to preview and production and applies its migrations, so a change to a path above needs the go-ahead before it is written, not before it ships.

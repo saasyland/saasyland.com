@@ -6,6 +6,7 @@ import {
   budgetProblems,
   checkAgentFiles,
   claudeFileProblems,
+  humanReviewProblems,
   namedSkills,
   skillProblems,
 } from "~/src/platform/checks/check-agent-files"
@@ -13,7 +14,14 @@ import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
 import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 import { type LockedSkill, SKILLS_LOCK } from "~/src/platform/toolchain/skills-lock"
 
-import { AGENTS_FILE, AGENTS_FILE_MAX_WORDS, CLAUDE_FILE, CLAUDE_FILE_SOURCE } from "~/src/modules/_core/constants/agent-files"
+import {
+  AGENTS_FILE,
+  AGENTS_FILE_MAX_WORDS,
+  AGENTS_FILE_REVIEW_HEADING,
+  CLAUDE_FILE,
+  CLAUDE_FILE_SOURCE,
+} from "~/src/modules/_core/constants/agent-files"
+import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
 
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
@@ -51,6 +59,25 @@ describe("skillProblems", () => {
   })
 })
 
+const reviewItem = (path: string): string => `- \`${path}\`: why.`
+
+const reviewSection = (paths: readonly string[]): string =>
+  `${AGENTS_FILE_REVIEW_HEADING}\n\n${paths.map((path) => reviewItem(path)).join("\n")}\n`
+
+describe("humanReviewProblems", () => {
+  it("accepts a human-review section that lists every path under human review", () => {
+    expect(humanReviewProblems(`# Title\n\n${reviewSection(HUMAN_REVIEW_PATHS)}\n## Next\n`)).toStrictEqual([])
+  })
+
+  it("names each path the section leaves out, even when another section names it", () => {
+    const [first, ...rest] = HUMAN_REVIEW_PATHS
+
+    expect(humanReviewProblems(`${reviewSection(rest)}\n## Next\n\n\`${first}\`\n`)).toStrictEqual([
+      `${AGENTS_FILE} does not list ${first} under ${AGENTS_FILE_REVIEW_HEADING}, which src/modules/_core/constants/human-review.ts lists`,
+    ])
+  })
+})
+
 describe("claudeFileProblems", () => {
   const problem = `${CLAUDE_FILE} must hold only the line ${CLAUDE_FILE_SOURCE.trim()}, so Claude Code loads ${AGENTS_FILE} and nothing else`
 
@@ -67,9 +94,9 @@ describe("claudeFileProblems", () => {
 })
 
 describe("agentFileProblems", () => {
-  it("checks the budget, the skills and CLAUDE.md of a repository", () => {
+  it("checks the budget, the skills, the human-review list and CLAUDE.md of a repository", () => {
     const root = createSkillsRepository({
-      files: { [AGENTS_FILE]: `Read skill \`${MISSING}\`.\n` },
+      files: { [AGENTS_FILE]: `Read skill \`${MISSING}\`.\n\n${reviewSection(HUMAN_REVIEW_PATHS)}` },
       skills: { [RESEND]: locked(RESEND) },
     })
 

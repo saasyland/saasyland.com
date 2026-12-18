@@ -11,7 +11,7 @@ Dates and numbers are formatted with use-intl's `useFormatter` (`format.dateTime
 
 `TranslationsProvider` gives `IntlProvider` two more values:
 
-- `timeZone`: the `timezone` of the signed-in user from the current session query, or `I18N.DEFAULT_TIMEZONE` (`UTC`) without a session. `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) supplies it as the one hook of `TIME_ZONE_HOOKS` in `translations-provider.tsx` (see [Platform and testing](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)), and reads the session that the `/app`, `/admin` and auth route guards load and never fetches it itself, so prerendered public pages are the same for every visitor and hydrate unchanged. When the session query changes, for example after the user saves a new zone in [Account settings](/docs/features/settings), every date re-renders.
+- `timeZone`: the `timezone` of the signed-in user from the current session query, or `I18N.DEFAULT_TIMEZONE` (`UTC`) without a session. `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) supplies it as the one hook of `TIME_ZONE_HOOKS` in `translations-provider.tsx` (see [Platform layer](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)), and reads the session that the `/app`, `/admin` and auth route guards load and never fetches it itself, so prerendered public pages are the same for every visitor and hydrate unchanged. When the session query changes, for example after the user saves a new zone in [Account settings](/docs/features/settings), every date re-renders.
 - `formats`: `I18N.FORMATS`, the named date formats. `src/types/use-intl.d.ts` registers their names with use-intl, so an unknown name fails the type check.
 
 | Name            | English example | Use                                                                                                         |
@@ -35,6 +35,6 @@ A visitor whose browser prefers another of the site's languages is offered the s
 
 ## Related guides
 
-- [i18n architecture](/docs/architecture/i18n-architecture)
+- [Internationalization architecture](/docs/architecture/i18n-architecture)
 - [i18n messages](/docs/guides/i18n-messages)
 - [TanStack Start i18n: Routes, use-intl and SEO](/blog/tanstack-start-i18n)

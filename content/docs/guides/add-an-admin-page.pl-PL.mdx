@@ -75,7 +75,7 @@ export const Route = createFileRoute("/admin/analytics")({
 
 Zapytania potrzebne pierwszej części odpowiedzi strony trafiają do tego samego `Promise.all`, np. `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` w `src/routes/admin.users.all.tsx`; sekcja, która może poczekać, taka jak statystyka czy panel, dociera zamiast tego strumieniowo do swojego szkieletu ([Sekcje przesyłane strumieniowo](/docs/conventions/routes#streamed-sections)). `pageHead` buduje tytuł, opis, kanoniczny URL i odnośniki do innych wersji językowych na podstawie `metadata` z loadera. `AdminAnalyticsPending` to własny szkielet strony, wyświetlany tylko wtedy, gdy nawigacja trwa dłużej niż <RepositoryFact name="navigationPendingMs" unit="millisecond" />. Zbuduj go w pliku szkieletów jej części serwisu, tutaj w `custom/admin/analytics-pending.tsx`, z `PageHeaderPending` z `page-header.tsx` dla nagłówka i z bloków z `pending-blocks.tsx`, tak aby odwzorowywał układ strony. Szkielet layoutu panelu administracyjnego odczytuje go z trasy, więc pojawia się on także wtedy, gdy ktoś wchodzi na `/admin/analytics` spoza panelu administracyjnego.
 
-Zobacz [Szkielety ładowania](/docs/architecture/delivery-layer#loading-skeletons).
+Zobacz [Szkielety](/docs/conventions/routes#skeletons).
 
 ## 3. Dodaj pozycję w pasku bocznym
 

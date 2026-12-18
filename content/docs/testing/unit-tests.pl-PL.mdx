@@ -24,17 +24,19 @@ bun run test:coverage
 
 Używaj `bun run test`, a nie `bun test`: wbudowany w Buna runner testów pomija projekty, środowiska i plik inicjalizujący Vitest.
 
-## Platforma testowa
+## Platforma testowa [#test-platform]
 
 `src/platform/testing/` zawiera wspólną infrastrukturę testów; wszystko inne leży obok kodu, do którego należy.
 
-- `setup.ts` rejestruje matchery jest-dom i wspólne hooki.
+- `setup.ts` rejestruje matchery jest-dom, resetuje bindingi przed każdym testem i zastępuje `createServerFn` wersją, która uruchamia funkcje serwerowe w tym samym procesie.
 - `mocks/cloudflare.ts` zastępuje `cloudflare:workers`: D1 to baza `node:sqlite` w pamięci, która stosuje każdą migrację z repozytorium, KV to mapa w pamięci, a każdy bucket R2, `MEDIA` i `BUNDLES`, to magazyn w pamięci, który obsługuje zakresy i listowanie ze stronicowaniem.
 - `mocks/cache.ts` eksportuje `createEdgeCache`, który w testach serwowania mediów zastępuje cache Workers zaślepką.
 - `lib/server-function.ts` wywołuje funkcje serwerowe przez prawdziwy potok middleware i walidacji TanStack. Tak jest w projektach `node` i `integration`. W projekcie `component` wywołanie funkcji serwerowej jest odrzucane, ponieważ jsdom pełni tam rolę przeglądarki.
 - `lib/render.tsx` renderuje komponenty z prawdziwym QueryClientem i routerem.
 - Każdy dostawca, którego wywołuje kod, ma ścisłe atrapy, po jednej liście na dostawcę: SQL API Analytics Engine w `mocks/analytics-engine.ts`, GitHub, Google i Have I Been Pwned w `mocks/auth.providers.ts`, API GitHub App w `mocks/github.ts`, Polar w `mocks/polar.ts` i Resend w `mocks/resend.ts`. `DOUBLES` w `mocks/providers.ts` importuje każdą z tych list i kieruje do nich `fetch`. `setup.ts` instaluje je w każdym teście i oznacza jako nieudany test, który wysłał żądanie, jakiego dostawca by nie przyjął; instaluje je też testowy Worker dla Playwrighta (`worker.ts`).
 - `lib/polar.ts` buduje modele Polara i podpisuje webhooki dla testów integracyjnych i testów w przeglądarce.
+- `mocks/github.ts` to ścisła atrapa REST API GitHuba, które wywołuje edytor bloga, w `GITHUB_PROVIDER_DOUBLES`. Wydaje token instalacji tylko dla JWT podpisanego kluczem testowym i trzyma w pamięci gałęzie, commity, pull requesty i przebiegi kontroli; `lib/github-app.ts` generuje ten klucz i ustawia sekrety aplikacji w testach, które ich potrzebują. Żądanie bez jednego z jej tokenów instalacji trafia do `githubApi` w `mocks/auth.providers.ts`, które obsługuje liczbę gwiazdek i logowanie przez GitHuba.
+- `mocks/wrksz-themes.ts` to zamiennik biblioteki motywów.
 
 Wywołania zewnętrznych usług e-mail, OAuth i płatności nigdy nie wychodzą poza proces testów.
 

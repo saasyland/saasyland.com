@@ -24,17 +24,19 @@ bun run test:coverage
 
 Utilisez `bun run test`, et non `bun test` : le lanceur de tests propre à Bun ignore les projets, les environnements et le fichier de configuration de Vitest.
 
-## Plateforme de test
+## Plateforme de test [#test-platform]
 
 `src/platform/testing/` contient le câblage partagé ; tout le reste est placé à côté de son propriétaire.
 
-- `setup.ts` enregistre les matchers jest-dom et les hooks partagés.
+- `setup.ts` enregistre les matchers jest-dom, réinitialise les bindings avant chaque test et remplace `createServerFn` par une version qui exécute les fonctions serveur dans le processus.
 - `mocks/cloudflare.ts` remplace `cloudflare:workers` : D1 est une base de données `node:sqlite` en mémoire qui applique chaque migration versionnée, KV est une map en mémoire, et chaque bucket R2, `MEDIA` et `BUNDLES`, est un stockage en mémoire qui gère les plages et le listage paginé.
 - `mocks/cache.ts` exporte `createEdgeCache`, qui simule le cache des Workers pour les tests de diffusion des médias.
 - `lib/server-function.ts` appelle les fonctions serveur via le véritable pipeline de middleware et de validation de TanStack. Cela vaut pour les projets `node` et `integration`. Dans le projet `component`, une fonction serveur échoue, car jsdom est le navigateur.
 - `lib/render.tsx` rend les composants avec un vrai QueryClient et un vrai routeur.
 - Chaque fournisseur que le code appelle a des doublures strictes, dans une liste par fournisseur : l’API SQL d’Analytics Engine dans `mocks/analytics-engine.ts`, GitHub, Google et Have I Been Pwned dans `mocks/auth.providers.ts`, l’API de la GitHub App dans `mocks/github.ts`, Polar dans `mocks/polar.ts` et Resend dans `mocks/resend.ts`. `DOUBLES` dans `mocks/providers.ts` importe chaque liste et redirige `fetch` vers elles. `setup.ts` les installe pour chaque test et fait échouer un test qui a envoyé une requête que le fournisseur refuserait ; le Worker de test Playwright (`worker.ts`) les installe aussi.
 - `lib/polar.ts` construit des modèles Polar et signe des webhooks pour les suites d’intégration et la suite de tests du navigateur.
+- `mocks/github.ts` est un double strict de l’API REST de GitHub qu’appelle l’éditeur du blog, dans `GITHUB_PROVIDER_DOUBLES`. Il ne délivre un jeton d’installation que pour un JWT signé avec la clé de test et garde en mémoire branches, commits, pull requests et exécutions de vérifications ; `lib/github-app.ts` génère cette clé et installe les secrets de l’app dans les tests qui en ont besoin. Une requête sans l’un de ses jetons d’installation passe à `githubApi` dans `mocks/auth.providers.ts`, qui répond pour le nombre d’étoiles et la connexion avec GitHub.
+- `mocks/wrksz-themes.ts` est un remplaçant de la bibliothèque de thèmes.
 
 Les appels externes d’e-mail, d’OAuth et de paiement ne quittent jamais le processus de test.
 

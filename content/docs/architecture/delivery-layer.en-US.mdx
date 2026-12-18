@@ -1,6 +1,6 @@
 ---
-title: "Routes and delivery"
-description: "How route files are named and structured, and how the router is configured."
+title: "Router and route files"
+description: "How route files map to URLs, how the router is configured and how an open tab recovers after a deploy."
 ---
 
 ## Route files
@@ -21,94 +21,13 @@ Routes are flat files in `src/routes`. Dots become path segments:
 
 The `createFileRoute("…")` IDs are string literals maintained by the router generator, which also writes `src/routeTree.gen.ts`. Files in `__test__` folders are ignored. Every URL has a constant in `ROUTES` (`src/routes.ts`), and links use `<Link to={ROUTES.X}>`.
 
-## Page routes
-
-A page route defines a `<Name>Page` component, a `NAMESPACE` constant directly above `export const Route`, and a loader that loads the page metadata and namespace in one `Promise.all`:
-
-```tsx
-const NAMESPACE = "pages.legal.terms"
-
-export const Route = createFileRoute("/_site/_marketing/terms")({
-  component: TermsPage,
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-    return { locale, metadata }
-  },
-  head: pageHead(ROUTES.TERMS),
-  pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
-})
-```
-
-Data the first flush needs goes into the same `Promise.all`, for example `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` in `admin.users.all.tsx`, and secondary sections stream into their skeletons ([Streamed sections](/docs/conventions/routes#streamed-sections)). `pageHead` from `src/lib/seo.ts` builds the title, description, canonical, `hreflang`, Open Graph and social image tags from the loader's `metadata`; see [Search and social previews](/docs/features/seo).
-
-## Layout routes
-
-A layout route defines a `<Name>Layout` component, a `NAMESPACES` array and, for protected areas, a guard in `beforeLoad`. Its `NAMESPACES` name every namespace its pages need, those of other features included, and a search parameter is validated by the pages that read it, as the licence pages `/app` and `/app/license` do with `tier`:
-
-```tsx title="src/routes/app.tsx"
-const NAMESPACES = [
-  "auth.dates",
-  "auth.errors",
-  "auth.form",
-  "auth.layout",
-  "auth.security",
-  "auth.session",
-  "auth.validations",
-  "components.custom.command-palette",
-  "components.custom.continue-learning",
-  "components.custom.course-commands",
-  "components.custom.keyboard-shortcuts",
-  "components.custom.license-key-command",
-  "components.custom.recent-orders",
-  "countries",
-  "pages.app.sidebar",
-  "pages.billing",
-  "pages.license",
-  "pages.withdrawal",
-  "timezones",
-  "withdrawal.validations",
-] as const
-
-export const Route = createFileRoute("/app")({
-  beforeLoad: requireSignedIn,
-  component: AppLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
-  pendingComponent: AppPending,
-  staticData: { namespaces: NAMESPACES },
-})
-```
-
-The guards `requireSignedIn`, `requireAdmin`, `requirePermission`, `redirectIfSignedIn`, `redirectIfVerified` and `redirectAfterAuth` come from `src/integrations/better-auth/auth.routes.ts`.
-
-## Loading skeletons
-
-Most navigations finish before any pending UI appears: links preload their route on hover and touch, and public pages are prerendered. When a navigation has not finished after `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, the router shows the route's skeleton, and since `defaultPendingMinMs` is <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, it removes the skeleton the moment the page is ready. That happens on a slow connection or on the first request to a new Worker isolate (see [Performance](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)).
-
-There is no default pending component. Every layout and page route sets its own `pendingComponent`. The docs pages are drawn inside the docs layout: `_site.docs.index.tsx` and `_site.docs.$.tsx` show `DocsIndexPending` and `DocsPagePending`, the article and its table of contents beside the sidebar, and the `docs` layout shows `DocsPending` when someone enters the docs from elsewhere. The changelog's routes, `_site.docs.project.changelog.index.tsx` and `_site.docs.project.changelog.page.$page.tsx`, show `DocsPagePending` too. Every skeleton mirrors the page it stands in for:
-
-- **Page skeletons** such as `SignInPending` and `LegalPending` live in the feature's pending file and mark their root with `aria-busy="true"`. The files are `custom/auth/auth-pending.tsx`, the admin files in `custom/admin/` (`admin-pending.tsx` for the layout, one `<feature>-pending.tsx` per feature, such as `products-pending.tsx`, and shared blocks in `pending-blocks.tsx`), the customer app files in `custom/app/` (`app-pending.tsx` for the layout, `auth-pending.tsx`, `courses-pending.tsx` and `license-pending.tsx`), the page header that the admin console and the workspace share, `PageHeaderPending` in `page-header.tsx`, the public layout files at the top of `custom/` (`marketing-pending.tsx` for the layout, `home-pending.tsx`, `features-pending.tsx`, `legal-pending.tsx`, `newsletter-pending.tsx` and `withdrawal-pending.tsx`), `custom/product-pages/product-page-pending.tsx`, `custom/billing/billing-pending.tsx`, `custom/blog/blog-pending.tsx`, `custom/courses/courses-pending.tsx` and `custom/docs-pending.tsx`.
-- **Layout skeletons** such as `AuthPending` and `MarketingPending` render the layout's chrome and, inside it, the `pendingComponent` of the first route below the layout that has one for the current path, which `usePendingRoute` in `src/hooks/use-pending-route.ts` reads from the route tree. Entering an area from elsewhere therefore shows the right page, and a layout skeleton one level down, such as `AdminUsersPending`, does the same for its own pages. Chrome that needs no data, such as `Wordmark` and `PageFrame`, renders for real, and the site header stays on screen, because the `_site` layout that renders it has no loader to wait for.
-- **Text placeholders** are `Skeleton` bars with the real element's type token plus `h-lh scale-y-70`, so each bar fills exactly one line box. Boxes use the real heights and radii. Lists take their length from the same constants as the UI, such as `OAUTH_PROVIDERS` in `src/data/auth.ts` and `AUTH_ASSURANCES` in `auth-pending.tsx`.
-
-When you add a page, add its skeleton to the feature's pending file and set it as the route's `pendingComponent`; the layout skeletons find it there.
-
-## Other route concerns
-
-- **Search params** are parsed by `validateSearch` in the route, for example the `tab` parameter of `/app/settings`. The schema is a `zod.object` built from the helpers in `src/lib/search-params.ts`: `searchText()` and `searchFlag()` give `undefined` for a missing, empty or malformed value, and `searchChoice({ choices, fallback })` gives the fallback. `searchParam(schema)` gives `undefined` unless the value matches any other zod schema, such as the newsletter token.
-- **Single-route server functions** may be defined in the route file with `createServerFn`.
-- **Build-time content**: the docs, blog and landing loaders read the content indexes from `virtual:content-indexes`, files under `/_build/`, so they need no server function and run in the browser on a client navigation (see [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
-- **HTTP endpoints** live in `src/routes/api`. See [TanStack Start HTTP handlers](/docs/architecture/api-layer).
+[Route files](/docs/conventions/routes) describes how to write a page route and a layout route: the loader, the guard, the search params and the skeleton. The files under `src/routes/api` answer HTTP requests and render nothing ([TanStack Start HTTP handlers](/docs/architecture/api-layer)). The docs, blog and landing loaders read the content indexes from `virtual:content-indexes`, files under `/_build/`, so they need no server function and run in the browser on a client navigation (see [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
 
 ## Router
 
 `src/router.tsx` exports `getRouter`, which creates a new `QueryClient` and router for every request. It sets:
 
-- default error and not-found components from `presentation/components/custom`, and no default pending component (see [Loading skeletons](#loading-skeletons))
+- default error and not-found components from `presentation/components/custom`, and no default pending component (see [Skeletons](/docs/conventions/routes#skeletons))
 - preloading on intent, and a `defaultPreloadStaleTime` of <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, so TanStack Query, not the router, decides whether a preloaded or revisited page fetches anything again (see [Caching and SSR](/docs/architecture/caching-and-ssr) and [Performance](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - a `rewrite` that removes the locale prefix from incoming URLs and adds it back to generated links
 - SSR query integration through `setupRouterSsrQueryIntegration`
@@ -128,12 +47,13 @@ For such an error, `DefaultError` loads the address the visitor navigated to as 
 
 Safari cancels the files a page is still loading as soon as the visitor starts to leave it, so a chunk or stylesheet that was on its way fails as if a deploy had removed it. An inline script that comes first in the head of every page therefore notes, before any of the page's code has run, when the page receives `beforeunload`, and forgets it when a `pointerdown` or `keydown` shows that the visitor stayed, or a `pageshow` from the back-forward cache (`persisted`) shows that they came back (`trackPageLeaving` in `src/platform/page-leaving.ts`). Application code reads the note only through `isPageLeaving`, and `DefaultError` waits with `whenPageStays` until it is gone before it loads the page again. The page's own first `pageshow` shows neither: Safari fires the page's `load` event, and that `pageshow` with it, after `beforeunload` when the page's last files arrive just as the visitor leaves. A visitor who leaves reaches the page they asked for instead of being sent back to the one they left, and one who comes back to the page or stays on it gets the reload then. `stale-build.spec.ts` holds the code of a lesson's route, leaves for the privacy policy, cancels the code and checks that the privacy policy opens and the lesson is not requested again, also when the lesson's first `pageshow` arrives while the visitor leaves. It also begins to leave the privacy policy before the page's entry script has run, and checks that the page loads again once the visitor stays, and that a visitor who follows a link instead reaches the page the link opens.
 
-A failed preload claims nothing. Hovering a link preloads its route, as the header does for its own links once a page is idle, and when that fails, no error component renders; the router fetches the chunk again when the visitor clicks. `e2e/specs/stale-build.spec.ts` turns on data saver, so the header does not load the blog first, removes the blog's chunks from an open page and checks that a click, also after a failed hover, lands on the blog after one reload, and that a page whose chunks stay missing shows the error page after one reload, by `DefaultError`.
+A failed preload claims nothing. Hovering a link preloads its route, as the header does for its own links after the first interaction, once the page is idle, and when that fails, no error component renders; the router fetches the chunk again when the visitor clicks. `e2e/specs/stale-build.spec.ts` turns on data saver, so the header does not load the blog first, removes the blog's chunks from an open page and checks that a click, also after a failed hover, lands on the blog after one reload, and that a page whose chunks stay missing shows the error page after one reload, by `DefaultError`.
 
 A page that loads while a deploy is still spreading can ask for its own entry script or stylesheet at a location that does not have the new version yet. No application code runs on such a page, so an inline script in the page's head, `recoverMissingFiles`, fetches the file again and loads the page once more: see [Static files and deploys](/docs/integrations/cloudflare-workers#static-files-and-deploys).
 
 ## Related pages
 
 - [Request lifecycle](/docs/architecture/request-lifecycle)
+- [Route files](/docs/conventions/routes)
 - [Routes](/docs/reference/routes)
 - [Add an admin page](/docs/guides/add-an-admin-page)

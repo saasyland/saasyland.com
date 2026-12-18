@@ -1,6 +1,6 @@
 ---
-title: "Маршрути та доставка"
-description: "Як називаються та структуруються файли маршрутів і як налаштовано роутер."
+title: "Роутер і файли маршрутів"
+description: "Як файли маршрутів відповідають URL-адресам, як налаштовано роутер і як відкрита вкладка відновлюється після розгортання."
 ---
 
 ## Файли маршрутів
@@ -21,94 +21,13 @@ description: "Як називаються та структуруються фа
 
 Ідентифікатори `createFileRoute("…")` — це рядкові літерали, які підтримує генератор роутера; він також записує `src/routeTree.gen.ts`. Файли в папках `__test__` ігноруються. Кожна URL-адреса має константу в `ROUTES` (`src/routes.ts`), а посилання використовують `<Link to={ROUTES.X}>`.
 
-## Маршрути сторінок
-
-Маршрут сторінки визначає компонент `<Name>Page`, константу `NAMESPACE` безпосередньо над `export const Route` і loader-функцію, яка завантажує метадані сторінки та простір імен в одному `Promise.all`:
-
-```tsx
-const NAMESPACE = "pages.legal.terms"
-
-export const Route = createFileRoute("/_site/_marketing/terms")({
-  component: TermsPage,
-  loader: async ({ context }) => {
-    const locale = getCurrentLocale()
-    const [metadata] = await Promise.all([
-      loadPageMetadata({ locale, namespace: NAMESPACE }),
-      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-    ])
-    return { locale, metadata }
-  },
-  head: pageHead(ROUTES.TERMS),
-  pendingComponent: LegalPending,
-  staticData: { namespaces: [NAMESPACE] },
-})
-```
-
-Дані, потрібні першій частині відповіді, потрапляють у той самий `Promise.all`, наприклад `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` в `admin.users.all.tsx`, а другорядні секції надходять потоково у свої скелетони ([Потокові секції](/docs/conventions/routes#streamed-sections)). `pageHead` із `src/lib/seo.ts` будує теги title, description, canonical, `hreflang`, Open Graph і зображення для соцмереж з `metadata`, яку повертає loader-функція; див. [Пошук і попередній перегляд у соцмережах](/docs/features/seo).
-
-## Маршрути макетів
-
-Маршрут макета визначає компонент `<Name>Layout`, масив `NAMESPACES` і, для захищених розділів, guard-функцію в `beforeLoad`. Його `NAMESPACES` перелічують кожен простір імен, потрібний його сторінкам, зокрема простори імен інших можливостей, а параметр пошуку валідують сторінки, що його читають, як це роблять сторінки ліцензії `/app` і `/app/license` з `tier`:
-
-```tsx title="src/routes/app.tsx"
-const NAMESPACES = [
-  "auth.dates",
-  "auth.errors",
-  "auth.form",
-  "auth.layout",
-  "auth.security",
-  "auth.session",
-  "auth.validations",
-  "components.custom.command-palette",
-  "components.custom.continue-learning",
-  "components.custom.course-commands",
-  "components.custom.keyboard-shortcuts",
-  "components.custom.license-key-command",
-  "components.custom.recent-orders",
-  "countries",
-  "pages.app.sidebar",
-  "pages.billing",
-  "pages.license",
-  "pages.withdrawal",
-  "timezones",
-  "withdrawal.validations",
-] as const
-
-export const Route = createFileRoute("/app")({
-  beforeLoad: requireSignedIn,
-  component: AppLayout,
-  loader: ({ context }) => preloadNamespaces({ locale: getCurrentLocale(), namespaces: NAMESPACES, queryClient: context.queryClient }),
-  pendingComponent: AppPending,
-  staticData: { namespaces: NAMESPACES },
-})
-```
-
-Guard-функції `requireSignedIn`, `requireAdmin`, `requirePermission`, `redirectIfSignedIn`, `redirectIfVerified` і `redirectAfterAuth` надходять із `src/integrations/better-auth/auth.routes.ts`.
-
-## Скелетони завантаження [#loading-skeletons]
-
-Більшість переходів завершується ще до появи будь-якого інтерфейсу очікування: посилання попередньо завантажують свій маршрут під час наведення й дотику, а публічні сторінки попередньо відрендерені. Коли перехід не завершився за `defaultPendingMs`, <RepositoryFact name="navigationPendingMs" unit="millisecond" />, роутер показує скелетон маршруту, а оскільки `defaultPendingMinMs` дорівнює <RepositoryFact name="navigationPendingMinMs" unit="millisecond" />, прибирає його, щойно сторінка готова. Так буває на повільному з'єднанні або під час першого запиту до нового ізолята Worker (див. [Продуктивність](/docs/conventions/performance/navigation#a-slow-navigation-shows-its-skeleton-at-once)).
-
-Типового компонента очікування немає. Кожен маршрут макета й сторінки задає власний `pendingComponent`. Сторінки документації малюються всередині макета документації: `_site.docs.index.tsx` і `_site.docs.$.tsx` показують `DocsIndexPending` і `DocsPagePending` — статтю та її зміст поруч із бічною панеллю, а макет `docs` показує `DocsPending`, коли хтось заходить у документацію з іншого місця. Маршрути журналу змін, `_site.docs.project.changelog.index.tsx` і `_site.docs.project.changelog.page.$page.tsx`, теж показують `DocsPagePending`. Кожен скелетон відтворює сторінку, яку заміщує:
-
-- **Скелетони сторінок**, як-от `SignInPending` і `LegalPending`, розміщено у файлі скелетонів можливості; вони позначають свій кореневий елемент атрибутом `aria-busy="true"`. Це файли `custom/auth/auth-pending.tsx`, файли адмін-панелі в `custom/admin/` (`admin-pending.tsx` для макета, по одному файлу `<feature>-pending.tsx` на кожну зону, як-от `products-pending.tsx`, та спільні блоки в `pending-blocks.tsx`), файли застосунку клієнта в `custom/app/` (`app-pending.tsx` для макета, `auth-pending.tsx`, `courses-pending.tsx` і `license-pending.tsx`), спільний для адмінпанелі й кабінету клієнта заголовок сторінки `PageHeaderPending` у `page-header.tsx`, файли публічного макета на верхньому рівні `custom/` (`marketing-pending.tsx` для макета, `home-pending.tsx`, `features-pending.tsx`, `legal-pending.tsx`, `newsletter-pending.tsx` і `withdrawal-pending.tsx`), `custom/product-pages/product-page-pending.tsx`, `custom/billing/billing-pending.tsx`, `custom/blog/blog-pending.tsx`, `custom/courses/courses-pending.tsx` і `custom/docs-pending.tsx`.
-- **Скелетони макетів**, як-от `AuthPending` і `MarketingPending`, рендерять каркас макета, а всередині нього — `pendingComponent` першого маршруту під макетом, який відповідає поточному шляху й задає його; `usePendingRoute` у `src/hooks/use-pending-route.ts` читає його з дерева маршрутів. Тому під час переходу в зону з іншого місця показується правильна сторінка, а скелетон макета на рівень нижче, як-от `AdminUsersPending`, робить те саме для своїх сторінок. Елементи каркаса, яким не потрібні дані, як-от `Wordmark` і `PageFrame`, рендеряться по-справжньому, а заголовок сайту залишається на екрані, бо макет `_site`, який його рендерить, не має loader-функції, на яку треба чекати.
-- **Текстові заповнювачі** — це смуги `Skeleton` з типографічним токеном справжнього елемента плюс `h-lh scale-y-70`, тож кожна смуга заповнює рівно один рядковий блок (line box). Блоки мають справжні висоти й радіуси заокруглення. Списки беруть свою довжину з тих самих констант, що й UI, як-от `OAUTH_PROVIDERS` у `src/data/auth.ts` і `AUTH_ASSURANCES` у `auth-pending.tsx`.
-
-Коли додаєте сторінку, додайте її скелетон до файлу скелетонів можливості та задайте як `pendingComponent` маршруту; скелетони макетів знаходять його там.
-
-## Інші аспекти маршрутів
-
-- **Параметри рядка запиту** розбирає `validateSearch` у маршруті, наприклад параметр `tab` для `/app/settings`. Схема — це `zod.object`, побудований з допоміжних функцій у `src/lib/search-params.ts`: `searchText()` і `searchFlag()` дають `undefined`, коли значення немає, воно порожнє чи некоректне, а `searchChoice({ choices, fallback })` дає резервне значення. `searchParam(schema)` дає `undefined`, якщо значення не відповідає іншій zod-схемі, наприклад токену розсилки.
-- **Серверні функції одного маршруту** можна визначити у файлі маршруту через `createServerFn`.
-- **Вміст, зібраний під час збірки**: loader-и документації, блогу й лендингу читають індекси вмісту з `virtual:content-indexes`, тобто файли в `/_build/`, тож їм не потрібна серверна функція і під час навігації на клієнті вони виконуються в браузері (див. [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
-- **HTTP-ендпоінти** лежать у `src/routes/api`. Див. [HTTP-обробники TanStack Start](/docs/architecture/api-layer).
+Як написати маршрут сторінки та маршрут макета, тобто loader, guard, параметри пошуку й скелетон, описано на сторінці [Файли маршрутів](/docs/conventions/routes). Файли в `src/routes/api` відповідають на HTTP-запити й нічого не рендерять ([HTTP-обробники TanStack Start](/docs/architecture/api-layer)). Loader-и документації, блогу й лендингу читають індекси вмісту з `virtual:content-indexes`, тобто файли в `/_build/`, тож їм не потрібна серверна функція і під час навігації на клієнті вони виконуються в браузері (див. [Fumadocs](/docs/integrations/fumadocs#content-indexes)).
 
 ## Роутер
 
 `src/router.tsx` експортує `getRouter`, який для кожного запиту створює новий `QueryClient` і роутер. Він налаштовує:
 
-- типові компоненти помилки та «не знайдено» з `presentation/components/custom`, але без типового компонента очікування (див. [Скелетони завантаження](#loading-skeletons))
+- типові компоненти помилки та «не знайдено» з `presentation/components/custom`, але без типового компонента очікування (див. [Скелетони](/docs/conventions/routes#skeletons))
 - попереднє завантаження за наміром і `defaultPreloadStaleTime`, що дорівнює <RepositoryFact name="routerPreloadStaleTimeMs" unit="millisecond" />, тож саме TanStack Query, а не роутер, вирішує, чи попередньо завантажена або знову відвідана сторінка щось завантажує ще раз (див. [Кешування та SSR](/docs/architecture/caching-and-ssr) і [Продуктивність](/docs/conventions/performance/navigation#the-headers-pages-load-before-a-click))
 - `rewrite`, який прибирає префікс локалі з вхідних URL-адрес і додає його назад до згенерованих посилань
 - інтеграцію запитів із SSR через `setupRouterSsrQueryIntegration`
@@ -128,12 +47,13 @@ Guard-функції `requireSignedIn`, `requireAdmin`, `requirePermission`, `re
 
 Safari скасовує файли, які сторінка ще завантажує, щойно відвідувач починає її залишати, тож чанк або таблиця стилів, що були в дорозі, завершуються помилкою, ніби їх видалило розгортання. Тому вбудований скрипт, перший у head кожної сторінки, ще до запуску будь-якого коду сторінки зазначає, коли сторінка отримує `beforeunload`, і забуває про це, коли `pointerdown` або `keydown` показує, що відвідувач залишився, або `pageshow` із кешу переходів назад і вперед (`persisted`) показує, що він повернувся (`trackPageLeaving` у `src/platform/page-leaving.ts`). Код застосунку читає цю позначку лише через `isPageLeaving`, а `DefaultError` чекає через `whenPageStays`, доки вона не зникне, перш ніж завантажити сторінку знову. Перший `pageshow` самої сторінки не показує ні того, ні іншого: Safari запускає подію `load` сторінки, а з нею й цей `pageshow`, після `beforeunload`, коли останні файли сторінки надходять саме тоді, коли відвідувач іде. Відвідувач, який іде, потрапляє на сторінку, яку запросив, замість того щоб повернутися на ту, яку залишав, а той, хто повертається на сторінку або залишається на ній, отримує перезавантаження тоді. `stale-build.spec.ts` затримує код маршруту уроку, переходить до політики конфіденційності, скасовує цей код і перевіряє, що політика конфіденційності відкривається, а урок не запитується знову, також коли перший `pageshow` уроку надходить, поки відвідувач іде. Він також починає залишати політику конфіденційності ще до запуску її вхідного скрипту й перевіряє, що сторінка завантажується знову, щойно відвідувач залишається, а відвідувач, який натомість переходить за посиланням, потрапляє на сторінку, яку це посилання відкриває.
 
-Невдале попереднє завантаження нічого не витрачає. Наведення вказівника на посилання попередньо завантажує його маршрут, як це робить заголовок для своїх посилань, щойно сторінка простоює; якщо це не вдається, жоден компонент помилки не з'являється, а роутер знову запитує чанк, коли відвідувач натискає. `e2e/specs/stale-build.spec.ts` вмикає заощадження даних, щоб заголовок не завантажив блог заздалегідь, прибирає чанки блогу з відкритої сторінки й перевіряє, що клік, зокрема після невдалого попереднього завантаження під час наведення, потрапляє на блог після одного перезавантаження, а сторінка, чиїх чанків і далі бракує, показує сторінку помилки після одного перезавантаження від `DefaultError`.
+Невдале попереднє завантаження нічого не витрачає. Наведення вказівника на посилання попередньо завантажує його маршрут, як це робить заголовок для своїх посилань після першої взаємодії, щойно сторінка простоює; якщо це не вдається, жоден компонент помилки не з'являється, а роутер знову запитує чанк, коли відвідувач натискає. `e2e/specs/stale-build.spec.ts` вмикає заощадження даних, щоб заголовок не завантажив блог заздалегідь, прибирає чанки блогу з відкритої сторінки й перевіряє, що клік, зокрема після невдалого попереднього завантаження під час наведення, потрапляє на блог після одного перезавантаження, а сторінка, чиїх чанків і далі бракує, показує сторінку помилки після одного перезавантаження від `DefaultError`.
 
 Сторінка, яка завантажується, поки розгортання ще поширюється, може запитати власний вхідний скрипт або таблицю стилів у локації, яка ще не має нової версії. На такій сторінці не виконується жоден код застосунку, тому вбудований скрипт у head сторінки, `recoverMissingFiles`, запитує файл знову й завантажує сторінку ще раз: див. [Статичні файли й розгортання](/docs/integrations/cloudflare-workers#static-files-and-deploys).
 
 ## Пов'язані сторінки
 
 - [Життєвий цикл запиту](/docs/architecture/request-lifecycle)
+- [Файли маршрутів](/docs/conventions/routes)
 - [Маршрути](/docs/reference/routes)
 - [Додавання сторінки адмін-панелі](/docs/guides/add-an-admin-page)

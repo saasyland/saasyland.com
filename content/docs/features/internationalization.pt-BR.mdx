@@ -11,7 +11,7 @@ Datas e números são formatados com o `useFormatter` do use-intl (`format.dateT
 
 `TranslationsProvider` passa mais dois valores ao `IntlProvider`:
 
-- `timeZone`: o `timezone` do usuário com sessão iniciada, vindo da query da sessão atual, ou `I18N.DEFAULT_TIMEZONE` (`UTC`) quando não há sessão. `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) o fornece como o único hook de `TIME_ZONE_HOOKS` em `translations-provider.tsx` (veja [Plataforma e testes](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) e lê a sessão que os guards de rota de `/app`, de `/admin` e da autenticação carregam e nunca a busca por conta própria, então as páginas públicas pré-renderizadas são iguais para todos os visitantes e se hidratam sem mudanças. Quando a query da sessão muda, por exemplo depois que o usuário salva um novo fuso em [Configurações da conta](/docs/features/settings), todas as datas são renderizadas de novo.
+- `timeZone`: o `timezone` do usuário com sessão iniciada, vindo da query da sessão atual, ou `I18N.DEFAULT_TIMEZONE` (`UTC`) quando não há sessão. `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`) o fornece como o único hook de `TIME_ZONE_HOOKS` em `translations-provider.tsx` (veja [Camada de plataforma](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)) e lê a sessão que os guards de rota de `/app`, de `/admin` e da autenticação carregam e nunca a busca por conta própria, então as páginas públicas pré-renderizadas são iguais para todos os visitantes e se hidratam sem mudanças. Quando a query da sessão muda, por exemplo depois que o usuário salva um novo fuso em [Configurações da conta](/docs/features/settings), todas as datas são renderizadas de novo.
 - `formats`: `I18N.FORMATS`, os formatos de data nomeados. `src/types/use-intl.d.ts` registra os nomes deles no use-intl, então um nome desconhecido não passa na verificação de tipos.
 
 | Nome            | Exemplo (inglês) | Uso                                                                                                        |
@@ -35,6 +35,6 @@ Quem usa um navegador que prefere outro dos idiomas do site recebe a oferta da m
 
 ## Guias relacionados
 
-- [Arquitetura de i18n](/docs/architecture/i18n-architecture)
+- [Arquitetura de internacionalização](/docs/architecture/i18n-architecture)
 - [Mensagens de i18n](/docs/guides/i18n-messages)
 - [i18n no TanStack Start: rotas, use-intl e SEO](/blog/tanstack-start-i18n)

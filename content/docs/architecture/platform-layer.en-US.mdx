@@ -1,6 +1,7 @@
 ---
-title: "Platform and testing"
-description: "The Cloudflare runtime: Worker entry, bindings, modes, generated types and the test runtime wiring."
+title: "Platform layer"
+metaTitle: "Platform layer: Worker, bindings and modes"
+description: "The Cloudflare runtime: the Worker entry and the lists it runs, bindings, modes, generated types and the src/platform folder."
 ---
 
 ## Worker and bindings
@@ -33,7 +34,7 @@ A request handler claims a `pathPrefix` and answers every request under it: `ser
 
 `serveBusinessLogo` (`src/modules/business-profile/business-profile.delivery.ts`) answers the business logo under `/media/logos/` and comes first, ahead of the courses' `/media/` handlers.
 
-A Vite plugin entry has `load`, which imports its plugin package and returns its plugins, and `vitest`, which says whether they also load under Vitest. The entries run in the order of the list: Cloudflare, Fumadocs, the content indexes, the changelog pages, the dev server's warm-up, the repository facts, Tailwind CSS, TanStack Start, React, the zod chunk, the deployed Worker and the optional peers of the Polar SDK. A vendor's plugins live with the vendor, in `src/integrations/<vendor>/<vendor>.vite.ts`: `fumadocsVitePlugins`, `zodVitePlugins` and `polarVitePlugins`. Vite loads its configuration before the `~` alias resolves, so `vite.config.ts` and the files it imports, among them `shouldPrerender` in `src/lib/prerender.ts`, import by relative path with the `.ts` extension, and each entry imports its plugin package inside `load`, so that `vp lint` and `vp fmt` never load it.
+A Vite plugin entry has `load`, which imports its plugin package and returns its plugins, and `vitest`, which says whether they also load under Vitest. The entries run in the order of the list: Cloudflare, Fumadocs, the content indexes, the changelog pages, the dev server's warm-up, the dev site icons, Tailwind CSS, TanStack Start, React, the zod chunk, the Worker's locale messages, the deployed Worker and the optional peers of the Polar SDK. A vendor's plugins live with the vendor, in `src/integrations/<vendor>/`: `fumadocsVitePlugins`, `tailwindcssVitePlugins`, `zodVitePlugins`, `i18nVitePlugins` and `polarVitePlugins`. Vite loads its configuration before the `~` alias resolves, so `vite.config.ts` and the files it imports, among them `shouldPrerender` in `src/lib/prerender.ts`, import by relative path with the `.ts` extension, and each entry imports its plugin package inside `load`, so that `vp lint` and `vp fmt` never load it.
 
 `src/routes/__root.tsx` renders `AffiliateReferral` beside the outlet, which loads Affonso's script only while the affiliate programme is open and the visit carries a referral parameter ([Affiliate programme](/docs/features/affiliates)). `TranslationsProvider` formats dates in the zone of the first hook in its `TIME_ZONE_HOOKS`, `useSessionTimeZone` (`src/hooks/use-session-time-zone.ts`), which returns the signed-in user's zone from the session that the route guards loaded, or `UTC`; a project without sign-in has no hook, and the provider uses `UTC` as well. `useSiteNavigation` takes the visitor's workspace for the header and the footer from the one hook in its `WORKSPACE_HOOKS`, `useVisitorWorkspace`; `getRouter` passes every failed query and mutation to each handler in `QUERY_ERROR_HANDLERS`, the auth feature's `recheckRefusedSession`; and `useErrorMessage` finds the namespace that translates an error's message in `ERROR_NAMESPACES`, which spreads the auth feature's `AUTH_ERRORS` in beside the core's `ERROR_CODES`. Without sign-in, the menus stay as listed, a failed request rechecks nothing and a message is looked up among `ERROR_CODES` alone. The footer's copyright runs from `APP_FOUNDED_YEAR` to `REPOSITORY_FACTS.buildYear` and names a year they share once, so a project without `REPOSITORY_FACTS` prints the founding year alone. Each is one element or one JSX element that names the feature's own file, so leaving the feature out deletes it with the file.
 
@@ -80,22 +81,7 @@ A feature's bindings are entries of their own as well. The R2 buckets belong to 
 - `local-server.ts`: the host and port of the local server, the ports of the test servers, the folder and version of the local state, and the hosts that the local and test servers answer
 - `static-files.ts`: the paths of the build files, fonts, images and media, which of them a browser may keep for a year, and how many times and how far apart a page retries a missing build file
 - `worker/`: the lists `src/server.ts` runs, `REQUEST_HANDLERS` in `request-handlers.ts`, `DOCUMENT_REWRITES` in `document-rewrites.ts` and `SCHEDULED_TASKS` in `scheduled-tasks.ts` (see [What the Worker and the build run](#what-the-worker-and-the-build-run))
-- `testing/`: the test runtime described below
-
-## Test runtime wiring
-
-`src/platform/testing` holds only what cannot belong to one feature:
-
-- `setup.ts`: jest-dom matchers, a binding reset before each test, and the `createServerFn` replacement that runs server functions in-process
-- `mocks/cloudflare.ts`: an in-memory SQLite D1 that runs the checked-in migrations, an in-memory KV, an in-memory bucket for each R2 binding of the `test` mode in `cloudflare.config.ts` and a `waitUntil` that tests can flush
-- `mocks/cache.ts`: `createEdgeCache`, a stub of the Workers cache for the media delivery tests
-- `mocks/resend.ts`, `mocks/polar.ts` and `mocks/auth.providers.ts`: strict doubles of the Resend and Polar APIs and of the Have I Been Pwned range API, each in a list of its provider's doubles (`RESEND_PROVIDER_DOUBLES`, `POLAR_PROVIDER_DOUBLES`, `AUTH_PROVIDER_DOUBLES`), and `mocks/providers.ts`, whose `DOUBLES` imports each list and which routes `fetch` to them and resets them in every test and in the browser test Worker
-- `mocks/github.ts`: a strict double of the GitHub REST API that the blog editor calls, in `GITHUB_PROVIDER_DOUBLES`. It issues an installation token only for a JWT signed with the test key and keeps branches, commits, pull requests and check runs in memory; `lib/github-app.ts` generates that key and installs the app's secrets in the tests that need them. A request without one of its installation tokens goes on to `githubApi` in `mocks/auth.providers.ts`, which answers the star count and GitHub sign-in.
-- `mocks/wrksz-themes.ts`: a replacement for the theme library
-- `lib/`: the server-function RPC bridge, render helpers, request URL helpers, query runners, and Polar models with signed webhooks
-- `worker.ts`: the Worker entry for browser tests, which installs the provider doubles and runs the set-up and test endpoints the features declare in `e2e/data/<feature>.worker.ts`, each list imported by its `ENTRIES`: the licence feature seeds the test licence key in the Polar double, Resend exposes the delivered email and the newsletter a subscriber's state
-
-See [Testing and CI](/docs/testing) for how the suites use them.
+- `testing/`: the test platform ([Unit, integration and component tests](/docs/testing/unit-tests#test-platform))
 
 ## Related pages
 

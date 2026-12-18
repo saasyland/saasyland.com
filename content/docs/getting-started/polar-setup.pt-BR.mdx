@@ -101,13 +101,13 @@ Os cards de preços dizem que os preços estão em dólares americanos, que o IV
 
 Os botões de compra abrem o checkout da Polar sobreposto ao site em um iframe ([Licenças](/docs/features/licences#the-checkout-over-the-page)), e a Polar só deixa os hosts que a organização dela lista exibirem o checkout em um frame. Em **Settings > Embedding**, liste os hosts que `appHostsForMode` atende em cada ambiente, sem o esquema e com a porta quando houver uma:
 
-| Ambiente      | Organização | Hosts                                |
-| ------------- | ----------- | ------------------------------------ |
-| `development` | Sandbox     | <RepositoryFact name="localHosts" /> |
-| `preview`     | Sandbox     | `preview.saasyland.com`              |
-| `production`  | Produção    | `saasyland.com`                      |
+| Ambiente      | Organização | Hosts                                    |
+| ------------- | ----------- | ---------------------------------------- |
+| `development` | Sandbox     | <RepositoryFact name="localHosts" />     |
+| `preview`     | Sandbox     | <RepositoryFact name="previewHost" />    |
+| `production`  | Produção    | <RepositoryFact name="productionHost" /> |
 
-Uma entrada `*.saasyland.com` cobre `preview.saasyland.com`, mas não `saasyland.com`. A própria Polar adiciona à lista os domínios verificados da organização. A API retorna a lista como `embed_hosts` na organização, e `polar:verify` falha enquanto faltar um host do ambiente. Enquanto ele não estiver na lista, o frame da Polar fica em branco nesse host e, depois de <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" />, o botão leva o comprador à página de checkout da Polar, então os compradores ainda conseguem pagar, só um pouco mais tarde.
+Uma entrada `*.example.com` cobre `preview.example.com`, mas não `example.com`. A própria Polar adiciona à lista os domínios verificados da organização. A API retorna a lista como `embed_hosts` na organização, e `polar:verify` falha enquanto faltar um host do ambiente. Enquanto ele não estiver na lista, o frame da Polar fica em branco nesse host e, depois de <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" />, o botão leva o comprador à página de checkout da Polar, então os compradores ainda conseguem pagar, só um pouco mais tarde.
 
 ## Preços regionais [#regional-prices]
 
@@ -119,10 +119,10 @@ O site lê as faixas junto com os preços: um comprador em um país de uma faixa
 
 Crie um endpoint de webhook para cada ambiente implantado, na organização que esse ambiente usa.
 
-| Ambiente     | Organização | URL                                                     |
-| ------------ | ----------- | ------------------------------------------------------- |
-| `preview`    | Sandbox     | `https://preview.saasyland.com/api/auth/polar/webhooks` |
-| `production` | Produção    | `https://saasyland.com/api/auth/polar/webhooks`         |
+| Ambiente     | Organização | URL                                                 |
+| ------------ | ----------- | --------------------------------------------------- |
+| `preview`    | Sandbox     | <RepositoryFact name="previewPolarWebhookUrl" />    |
+| `production` | Produção    | <RepositoryFact name="productionPolarWebhookUrl" /> |
 
 O host vem de `DEPLOYED_HOSTS` e o caminho, de `ROUTES`. Escolha o formato raw, mantenha o endpoint ativado e inscreva-o exatamente nos eventos de `POLAR_EVENTS` (`src/integrations/polar/polar.webhooks.ts`), que reúne os eventos de todos os handlers de `POLAR_EVENT_HANDLERS` (veja [Pagamentos](/docs/features/payments#webhooks)). Hoje a licença trata os eventos de `LICENSE_WEBHOOK_EVENTS` (`src/modules/license/license.constants.ts`); as cópias dos pedidos e das assinaturas, os de `ORDER_WEBHOOK_EVENTS` e `SUBSCRIPTION_WEBHOOK_EVENTS`; e o snapshot de preços, os eventos de produtos e de descontos, que mudam um preço:
 

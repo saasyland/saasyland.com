@@ -23,14 +23,14 @@ Solo `test` dichiara `CLOUDFLARE_ANALYTICS_TOKEN` e le tre chiavi `GITHUB_APP_`,
 
 Alcune impostazioni sono codice, non variabili d’ambiente:
 
-- `src/presentation/branding/index.ts`: il nome dell’applicazione, `APP_DOMAIN` (l’URL canonico è `https://` seguito da quel dominio), l’host di preview `APP_PREVIEW_DOMAIN`, gli indirizzi di contatto e il repository GitHub.
+- `src/presentation/branding/index.ts`: il nome dell’applicazione, `APP_DOMAIN` (l’URL canonico è `https://` seguito da quel dominio), l’host di preview `APP_PREVIEW_DOMAIN`, il sottodominio `workers.dev` (`APP_WORKERS_DEV_DOMAIN`), lo slug `APP_SLUG`, gli indirizzi di contatto e il repository GitHub. [Applicare il tuo marchio](/docs/getting-started/rebrand) spiega a cosa dà il nome ciascuno.
 - `src/modules/_core/constants/api.ts`: gli host di preview e di produzione (`DEPLOYED_HOSTS`, letti da `APP_PREVIEW_DOMAIN` e `APP_DOMAIN`), che Better Auth e i link della newsletter accettano (`appHostsForMode`, `src/platform/hosts.ts`) e che gli script di deploy controllano dopo un deploy.
 - `cloudflare.config.ts`: il Worker di ogni modalità con il suo nome, i suoi domini personalizzati, che `src/platform/__test__/cloudflare-config.test.ts` mantiene uguali a `DEPLOYED_HOSTS`, gli ID di D1 e KV e i nomi dei bucket R2.
 
 ## Callback dei provider
 
 - GitHub e Google: <RepositoryFact name="oauthCallbackUrls" />.
-- Webhook di Polar: `https://<host>/api/auth/polar/webhooks`, firmati con `POLAR_WEBHOOK_SECRET`. [Configurazione di Polar](/docs/getting-started/polar-setup) elenca gli eventi, i prodotti, la casella del consenso e gli scope del token, e `bun run polar:verify:<environment>` li controlla.
+- Webhook di Polar: <RepositoryFact name="polarWebhookUrl" />, firmati con `POLAR_WEBHOOK_SECRET`. [Configurazione di Polar](/docs/getting-started/polar-setup) elenca gli eventi, i prodotti, la casella del consenso e gli scope del token, e `bun run polar:verify:<environment>` li controlla.
 
 ## Guide correlate
 

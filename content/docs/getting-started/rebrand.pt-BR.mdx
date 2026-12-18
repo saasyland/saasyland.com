@@ -9,7 +9,7 @@ metaDescription: "Dê à sua cópia nome, domínios, logotipo e perfis próprios
 
 ## O nome
 
-`APP_NAME` é o nome do produto. Os títulos de página, o nome da aplicação no Better Auth e o emissor da autenticação em dois fatores derivam dele. As mensagens que citam o produto o recebem como argumento, nunca como texto: os metadados de página via `loadPageMetadata`, as páginas de autenticação e as prévias dos e-mails recebem `{appName}`, e os e-mails da newsletter, `{appDomain}`, então renomear a aplicação muda todas as mensagens.
+`APP_NAME` é o nome do produto. Os títulos de página, o nome da aplicação no Better Auth e o emissor da autenticação em dois fatores derivam dele. Algumas mensagens o recebem como argumento, então renomear a aplicação as muda: as páginas de autenticação, as configurações da autenticação em dois fatores, os metadados de página do changelog e os e-mails da conta (verificação do e-mail, redefinição de senha, senha alterada, troca de e-mail, exclusão da conta, conta existente e convite) recebem `{appName}`, os metadados de página via `loadPageMetadata`, e os e-mails da newsletter recebem `{appDomain}`. Qualquer outra mensagem que cita SaaSy Land descreve o próprio produto SaaSy Land e escreve o nome como texto, como fazem a página inicial, os e-mails de licença e as [páginas legais](/docs/features/legal-pages). Um espaço não separável une as duas palavras, ou um hífen num composto alemão, então procure `SaaSy` em `messages/<locale>/` para encontrar cada uma e reescreva-a para o seu produto.
 
 ## Os domínios
 
@@ -19,6 +19,8 @@ metaDescription: "Dê à sua cópia nome, domínios, logotipo e perfis próprios
 
 Defina `APP_WORKERS_DEV_DOMAIN` como o subdomínio `workers.dev` da sua conta, para que o build de preview confie no endereço de preview de cada pull request ([A CI e a fila de mesclagem](/docs/testing/ci)).
 
+O rótulo da caixa de consentimento, `WITHDRAWAL_CONSENT_FIELD.label`, cita `APP_NAME` e aponta para a Política de Reembolso em `APP_DOMAIN`, e `polar:verify` o compara com o rótulo na Polar. Depois de alterar qualquer uma das duas constantes, dê à caixa na Polar o novo rótulo ([Caixa de consentimento](/docs/getting-started/polar-setup#consent-checkbox)); até lá, `deploy:preview` e `deploy:production` param em `polar:verify`.
+
 ## O slug [#the-slug]
 
 `APP_SLUG` é o nome curto da sua cópia:
@@ -26,6 +28,7 @@ Defina `APP_WORKERS_DEV_DOMAIN` como o subdomínio `workers.dev` da sua conta, p
 - Ele prefixa os cookies de autenticação, entre eles o cookie de sessão, então alterá-lo em um site no ar desconecta todo mundo.
 - Ele dá nome ao Worker e aos buckets R2 de cada modo em `cloudflare.config.ts`, entre eles o Worker de produção e `PREVIEW_WORKER`, e aos bancos de dados D1 locais.
 - Ele dá nome ao arquivo de códigos de backup que uma conta baixa.
+- Ele dá nome ao domínio do endereço do administrador local, <RepositoryFact name="localAdminEmail" />, cuja conta `bun run db:seed:local` cria.
 
 Defina-o antes do primeiro deploy. O deploy não cria nenhum recurso, então, depois de uma mudança, ele falha até que os buckets com o novo nome existam: crie-os antes, como mostra [Deploy de um preview](/docs/getting-started/deploy-preview).
 

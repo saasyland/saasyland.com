@@ -9,7 +9,7 @@ metaDescription: "Nadaj kopii własną nazwę, domeny, logo i profile, a przed p
 
 ## Nazwa
 
-`APP_NAME` to nazwa produktu. Wynikają z niej tytuły stron, nazwa aplikacji w Better Auth i wystawca uwierzytelniania dwuskładnikowego. Komunikaty, które nazywają produkt, dostają go jako argument, nigdy jako tekst: metadane stron przez `loadPageMetadata`, strony logowania i rejestracji oraz podglądy e-maili dostają `{appName}`, a e-maile newslettera `{appDomain}`, więc zmiana nazwy aplikacji zmienia każdy komunikat.
+`APP_NAME` to nazwa produktu. Wynikają z niej tytuły stron, nazwa aplikacji w Better Auth i wystawca uwierzytelniania dwuskładnikowego. Niektóre komunikaty dostają ją jako argument, więc zmiana nazwy aplikacji je zmienia: strony logowania i rejestracji, ustawienia uwierzytelniania dwuskładnikowego, metadane strony z listą zmian i e-maile konta (weryfikacja adresu e-mail, reset hasła, zmienione hasło, zmiana adresu e-mail, usunięcie konta, istniejące konto i zaproszenie) dostają `{appName}`, metadane stron przez `loadPageMetadata`, a e-maile newslettera dostają `{appDomain}`. Każdy inny komunikat, który podaje nazwę SaaSy Land, opisuje sam produkt SaaSy Land i zapisuje jego nazwę jako tekst, tak jak strona główna, e-maile o licencji i [strony prawne](/docs/features/legal-pages). Oba słowa nazwy łączy twarda spacja, a w niemieckim złożeniu łącznik, więc wyszukaj `SaaSy` w `messages/<locale>/`, aby znaleźć każdy z tych komunikatów, i napisz go od nowa dla swojego produktu.
 
 ## Domeny
 
@@ -19,6 +19,8 @@ metaDescription: "Nadaj kopii własną nazwę, domeny, logo i profile, a przed p
 
 Ustaw `APP_WORKERS_DEV_DOMAIN` na subdomenę `workers.dev` swojego konta, aby build preview ufał adresowi podglądu każdego pull requesta ([CI i kolejka scalania](/docs/testing/ci)).
 
+Etykieta pola wyboru zgody, `WITHDRAWAL_CONSENT_FIELD.label`, zawiera `APP_NAME` i link do Zasad zwrotów w domenie `APP_DOMAIN`, a `polar:verify` porównuje ją z etykietą w Polarze. Po zmianie którejkolwiek z tych stałych ustaw w Polarze nową etykietę pola ([Pole wyboru zgody](/docs/getting-started/polar-setup#consent-checkbox)) – do tego czasu `deploy:preview` i `deploy:production` zatrzymują się na `polar:verify`.
+
 ## Slug [#the-slug]
 
 `APP_SLUG` to krótka nazwa Twojej kopii:
@@ -26,6 +28,7 @@ Ustaw `APP_WORKERS_DEV_DOMAIN` na subdomenę `workers.dev` swojego konta, aby bu
 - Jest prefiksem plików cookie uwierzytelniania, w tym pliku cookie sesji, więc jego zmiana na działającej stronie wylogowuje wszystkich.
 - Od niego pochodzą nazwy Workera i bucketów R2 każdego trybu w `cloudflare.config.ts`, w tym Workera produkcyjnego i `PREVIEW_WORKER`, oraz lokalnych baz D1.
 - Od niego pochodzi nazwa pliku z kodami zapasowymi, który pobiera konto.
+- Od niego pochodzi domena adresu <RepositoryFact name="localAdminEmail" /> lokalnego administratora, którego konto tworzy `bun run db:seed:local`.
 
 Ustaw go przed pierwszym wdrożeniem. Wdrożenie nie tworzy żadnych zasobów, więc po zmianie slugu kończy się błędem, dopóki nie istnieją buckety o nowych nazwach: najpierw je utwórz, jak pokazuje strona [Wdrożenie środowiska podglądowego](/docs/getting-started/deploy-preview).
 

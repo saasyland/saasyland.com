@@ -21,7 +21,7 @@ bun install --frozen-lockfile
 
 Sobald die Pakete installiert sind, führt das Lifecycle-Skript `prepare` Folgendes aus:
 
-1. `vp config --no-agent`, das den Git-Hook-Dispatcher für `.vite-hooks/` installiert (Pre-Commit-Prüfungen, den Hook für Commit-Nachrichten und den Hook `post-checkout`, der den Dispatcher in neuen Worktrees installiert).
+1. `vp config --no-agent`, das den Git-Hook-Dispatcher für `.vite-hooks/` installiert (`pre-commit` führt die Prüfungen aus, `prepare-commit-msg` und `commit-msg` prüfen die Commit-Nachricht, `post-checkout` installiert den Dispatcher in neuen Worktrees, und `post-checkout`, `post-merge` und `post-rewrite` installieren die Abhängigkeiten neu, wenn ein Branch-Wechsel, ein Pull oder ein Rebase `bun.lock` geändert hat).
 2. `src/platform/git-hooks/verify-git-hooks.ts`, das die Installation scheitern lässt, wenn Git diesen Dispatcher nicht ausführen würde, und den Befehl ausgibt, der das behebt.
 3. `bun run typegen`: `cf workers types --mode development` erzeugt die Worker-Typen in `.cloudflare/types/index.d.ts` aus `cloudflare.config.ts`, `generate:cn` erzeugt die Tabellen für das Zusammenführen von Klassen in `.source/cn-tables.ts`, und `generate:repository-facts` schreibt die Zahlen und Tabellen, die die Dokumentation ausgibt, nach `.source/repository-facts/`. `bun run check` prüft die Typen des Codes gegen die Worker-Typen und läuft daher direkt nach der Installation durch. `cf workers types` liest die Typen der Laufzeit aus einem lokalen `workerd`, dieser Schritt braucht also kein Netzwerk.
 

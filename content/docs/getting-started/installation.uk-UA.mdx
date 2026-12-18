@@ -21,7 +21,7 @@ bun install --frozen-lockfile
 
 Коли пакети на місці, скрипт життєвого циклу `prepare`:
 
-1. Запускає `vp config --no-agent`, що встановлює диспетчер Git-хуків для `.vite-hooks/` (перевірки pre-commit, хук повідомлення коміту і хук `post-checkout`, який встановлює диспетчер у нових робочих деревах).
+1. Запускає `vp config --no-agent`, що встановлює диспетчер Git-хуків для `.vite-hooks/` (`pre-commit` запускає перевірки, `prepare-commit-msg` і `commit-msg` перевіряють повідомлення коміту, `post-checkout` встановлює диспетчер у нових робочих деревах, а `post-checkout`, `post-merge` і `post-rewrite` перевстановлюють залежності, коли перемикання гілки, pull чи rebase змінили `bun.lock`).
 2. Запускає `src/platform/git-hooks/verify-git-hooks.ts`, що перериває встановлення з помилкою, якщо Git не запускатиме цей диспетчер, і виводить команду, яка це виправляє.
 3. Запускає `bun run typegen`: `cf workers types --mode development` генерує типи Worker у `.cloudflare/types/index.d.ts` з `cloudflare.config.ts`, `generate:cn` будує таблиці злиття класів у `.source/cn-tables.ts`, а `generate:repository-facts` записує в `.source/repository-facts/` числа й таблиці, які показує документація. `bun run check` перевіряє типи коду за типами Worker, тож проходить одразу після встановлення. `cf workers types` читає типи середовища виконання з локального `workerd`, тож цей крок не потребує мережі.
 

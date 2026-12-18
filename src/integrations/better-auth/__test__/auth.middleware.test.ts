@@ -90,7 +90,7 @@ describe("server function request middleware", () => {
   })
 })
 describe("authorization middleware", () => {
-  it("shares one session read across the route and multiple permission checks in the same request", async () => {
+  it("reads the route's session from the cookie and shares one read from session storage across a request's permission checks", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin"))
     const session = createAuthSessionFixture({ role: ROLE_CODES.ADMIN })
     const getSession = vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
@@ -99,7 +99,9 @@ describe("authorization middleware", () => {
       .middleware([authorized({ user: ["list"] }), authorized({ session: ["list"] })])
       .handler(({ context }) => context.auth.user.id)
     await expect(action()).resolves.toBe(session.user.id)
-    expect(getSession).toHaveBeenCalledOnce()
+    expect(getSession).toHaveBeenCalledTimes(2)
+    expect(getSession).toHaveBeenNthCalledWith(1, expect.objectContaining({ query: { disableCookieCache: false } }))
+    expect(getSession).toHaveBeenNthCalledWith(2, expect.objectContaining({ query: { disableCookieCache: true } }))
   })
 
   it("rejects signed-out callers", async () => {

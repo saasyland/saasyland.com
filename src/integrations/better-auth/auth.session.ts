@@ -13,19 +13,26 @@ declare module "@tanstack/react-query" {
   }
 }
 
-const requestSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
+const cachedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
+const storedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
 
-export const getRequestSession = createServerOnlyFn((request: Request) => {
-  const cached = requestSessions.get(request)
-  if (cached) {
-    return cached
+const readSession = ({ fromStorage, request }: { readonly fromStorage: boolean; readonly request: Request }) => {
+  const sessions = fromStorage ? storedSessions : cachedSessions
+
+  const read = sessions.get(request)
+  if (read) {
+    return read
   }
 
-  const session = auth.api.getSession({ headers: request.headers, query: { disableCookieCache: request.method !== "GET" } })
-  requestSessions.set(request, session)
+  const session = auth.api.getSession({ headers: request.headers, query: { disableCookieCache: fromStorage } })
+  sessions.set(request, session)
 
   return session
-})
+}
+
+export const getRequestSession = createServerOnlyFn((request: Request) => readSession({ fromStorage: request.method !== "GET", request }))
+
+export const getStoredRequestSession = createServerOnlyFn((request: Request) => readSession({ fromStorage: true, request }))
 
 export const hasSessionCookie = createIsomorphicFn()
   .server(() => getSessionCookie(getRequest(), { cookiePrefix: APP_SLUG }) !== null)

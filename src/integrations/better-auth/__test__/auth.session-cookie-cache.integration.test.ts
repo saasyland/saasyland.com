@@ -109,18 +109,25 @@ describe("session cookie cache", () => {
 })
 
 describe("session cookie cache for writes", () => {
-  it("refuses a demoted admin's server function that writes at once, while a read may still use the cached role", async () => {
+  it("refuses a demoted admin's server functions that need a permission at once, the reads as well as the writes", async () => {
     const { cookie, userId } = await signInAsCachedAdmin()
     const { email } = await signUp()
     const target = await findUser(email)
     await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
 
     asRead(browserHeaders({ cookie }))
-    const { rows } = await executeQuery(getUsersPageQuery())
-    expect(rows.map(({ id }) => id)).toContain(userId)
+    await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     asWrite(browserHeaders({ cookie }))
     await expect(banUser({ data: { userId: target.id } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
+  })
+
+  it("refuses a revoked admin session's read that needs a permission at once", async () => {
+    const { cookie } = await signInAsCachedAdmin()
+    await db.delete(session)
+
+    asRead(browserHeaders({ cookie }))
+    await expect(executeQuery(getUsersPageQuery())).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
 
   it("refuses a revoked session's server function that writes at once, while a read may still use the cookie", async () => {
@@ -168,5 +175,15 @@ describe("session cookie cache for writes", () => {
     )
     expect(write.status).toBe(HTTP_STATUS.FORBIDDEN)
     await expect(findUser(target.email)).resolves.toMatchObject({ banned: false })
+  })
+
+  it("refuses a demoted admin's read of Better Auth's admin endpoints at once", async () => {
+    const { cookie, userId } = await signInAsCachedAdmin()
+    await db.update(user).set({ role: DEFAULT_ROLE_CODE }).where(eq(user.id, userId))
+
+    const read = await auth.handler(
+      browserRequest({ init: { headers: browserHeaders({ cookie }) }, pathname: authPath(ROUTES.API.AUTH.ADMIN_LIST_USERS) }),
+    )
+    expect(read.status).toBe(HTTP_STATUS.FORBIDDEN)
   })
 })

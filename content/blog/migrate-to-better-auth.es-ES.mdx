@@ -285,7 +285,9 @@ export const authorized = (permission?: Permission) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ next }) => {
-      const session = await getRequestSession(getRequest())
+      const readSession = permission ? getStoredRequestSession : getRequestSession
+
+      const session = await readSession(getRequest())
       if (!session) {
         throw new AppError(ERROR_CODES.UNAUTHORIZED)
       }

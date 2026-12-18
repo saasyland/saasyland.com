@@ -5,14 +5,14 @@ description: "I passaggi di una richiesta di pagina e di una chiamata a una serv
 
 ## Richiesta di pagina
 
-1. **Canonicalizzazione del locale.** Per prima cosa, la richiesta di un indirizzo che è stato spostato (`MOVED_PAGES` in `src/data/moved-pages.ts`) riceve, in qualsiasi lingua, un `301` verso la pagina che lo sostituisce; vedi [Motori di ricerca e anteprime social](/docs/features/seo). `src/server.ts` chiama `resolveLocale` per le richieste `GET` e `HEAD` al di fuori di `/api` e `/_serverFn`. Un prefisso composto dalla sola lingua o dal locale predefinito, o una barra finale (`/pl/docs`, `/en-US/docs`, `/docs/`), viene reindirizzato con `308` alla sua forma canonica (`/pl-PL/docs`, `/docs`). Quando il locale dell’URL di una richiesta di documento differisce dal cookie del locale, il cookie viene aggiornato nella risposta.
-2. **Prima gli asset statici.** Il Worker chiede il percorso al binding `ASSETS`. I file statici vengono restituiti così come sono, e una pagina prerenderizzata viene trasmessa in streaming attraverso `withNonce`, che mette sui suoi script un nonce creato per questa risposta. Solo in caso di `404` il Worker carica l’handler di TanStack Start con un `import()` dinamico.
+1. **Smistamento.** Cloudflare serve i file statici prima che il Worker venga eseguito, quindi `src/server.ts` vede solo ciò che non ha un file statico. Un percorso rivendicato da una voce di `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`), come un caricamento sotto `/media/` o una sitemap, passa all’handler di quella voce. Un percorso sotto `/_build/` o `/fonts/` va a `serveImmutableFile`, che risponde a un file mancante con un `404` che nessuna cache conserva. Un indirizzo che è stato spostato (`MOVED_PAGES` in `src/data/moved-pages.ts`) riceve, in qualsiasi lingua, un `301` verso la pagina che lo sostituisce; vedi [Motori di ricerca e anteprime social](/docs/features/seo). Ogni altra richiesta va a `appResponse`, in `src/platform/app-response.ts`.
+2. **Prima il locale, poi la pagina prerenderizzata.** Per una richiesta `GET` o `HEAD` al di fuori di `/api`, `/_serverFn` e `/media` (`shouldIgnorePath`), `resolveLocale` reindirizza con `308` un prefisso composto dalla sola lingua o dal locale predefinito, o una barra finale (`/pl/docs`, `/en-US/docs`, `/docs/`), alla sua forma canonica (`/pl-PL/docs`, `/docs`), e quando il locale dell’URL di una richiesta di documento differisce dal cookie del locale, il cookie viene aggiornato nella risposta. Poi `appResponse` chiede al binding `ASSETS` l’`index.html` prerenderizzato della pagina e trasmette in streaming quello che trova attraverso `withNonce`, che mette sui suoi script un nonce creato per questa risposta. Solo se non ce n’è nessuno carica l’handler di TanStack Start con un `import()` dinamico.
 3. **Routing.** `getRouter` crea un nuovo router e un nuovo `QueryClient`. Il `rewrite` del router rimuove il prefisso del locale, così `/pl-PL/docs` corrisponde alle route `/docs`.
 4. **Il `beforeLoad` della radice** precarica i namespace di traduzione radice (`common`, `components.*`, `errors*` e le etichette `navigation.*` e `dashboard.*` delle funzionalità).
 5. **Guard.** Le funzioni `beforeLoad` dei layout, come `requireAdmin`, caricano la query della sessione e reindirizzano quando l’accesso non è consentito.
 6. **I loader** vengono eseguiti in parallelo. Ciascuno precarica i propri namespace, i metadati della pagina e le query nel `QueryClient` della richiesta.
 7. **Rendering.** La shell radice renderizza `<html lang dir>` e avvolge il body in `TranslationsProvider`. La cache delle query viene serializzata nell’HTML, così il browser non recupera di nuovo gli stessi dati.
-8. **Header della risposta.** Per le risposte HTML il Worker aggiunge un header `Link` di preload per i font del locale, imposta il cookie del locale se necessario, scrive nella pagina i prezzi attuali dei piani presi dallo snapshot dei prezzi di Polar, con i prezzi regionali quando il paese di `cf-ipcountry` dà diritto a uno sconto, e aggiunge `data-session` a `<html>` quando la richiesta porta il cookie di sessione. Ogni risposta restituita dal Worker riceve poi gli header di sicurezza (`SECURITY_HEADERS`, più `HTTPS_SECURITY_HEADERS` su HTTPS, da `src/modules/_core/constants/api.ts`), che sostituiscono qualsiasi valore già impostato. Una risposta HTML riceve invece `documentPolicy` come Content Security Policy, con il nonce che `src/server.ts` ha creato per essa, ed è `private, no-cache`, con `Vary: Cookie` e senza `ETag` né `Last-Modified`, così un browser non la riutilizza mai con il nonce di un’altra risposta.
+8. **Header della risposta.** Per le risposte HTML il Worker aggiunge un header `Link` di preload per i font del locale, imposta il cookie del locale se necessario, scrive nella pagina i prezzi attuali dei piani presi dallo snapshot dei prezzi di Polar, con i prezzi regionali quando il paese di `cf-ipcountry` dà diritto a uno sconto, e aggiunge `data-session` a `<html>` quando la richiesta porta il cookie di sessione. Le riscritture della pagina seguono l’ordine di `DOCUMENT_REWRITES` in `src/platform/worker/document-rewrites.ts`: i prezzi dei piani, il numero di stelle su GitHub, `data-session` e la visualizzazione della pagina, contata una volta inviata la risposta. Ogni risposta restituita dal Worker riceve poi gli header di sicurezza (`SECURITY_HEADERS`, più `HTTPS_SECURITY_HEADERS` su HTTPS, da `src/modules/_core/constants/api.ts`), che sostituiscono qualsiasi valore già impostato. Una risposta HTML riceve invece `documentPolicy` come Content Security Policy, con il nonce che `src/server.ts` ha creato per essa, ed è `private, no-cache`, con `Vary: Cookie` e senza `ETag` né `Last-Modified`, così un browser non la riutilizza mai con il nonce di un’altra risposta.
 9. **Idratazione.** Il browser esegue l’idratazione con la cache serializzata. Le navigazioni successive eseguono guard e loader nel browser e recuperano i dati tramite server function.
 
 ## Chiamata a una server function
@@ -25,13 +25,14 @@ description: "I passaggi di una richiesta di pagina e di una chiamata a una serv
 
 ```text
 GET /pl-PL/admin/users/all
+  src/server.ts        REQUEST_HANDLERS, immutable files, MOVED_PAGES
   app-response.ts      resolveLocale, ASSETS lookup, TanStack Start handler
   router rewrite       /admin/users/all
   __root beforeLoad    root namespaces
   /admin beforeLoad    requireAdmin
   loaders              metadata, namespaces, queries
   SSR                  HTML with serialized query cache
-  app-response.ts      Link header, locale cookie, tier prices
+  app-response.ts      Link header, locale cookie, DOCUMENT_REWRITES
   src/server.ts        security headers
 
 POST /_serverFn/…

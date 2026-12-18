@@ -5,14 +5,14 @@ description: "ページのリクエストとサーバー関数の呼び出しが
 
 ## ページのリクエスト
 
-1. **ロケールの正規化。** まず、移動したアドレス（`src/data/moved-pages.ts` の `MOVED_PAGES`）へのリクエストには、どの言語でも後継ページへの `301` で応答します。[検索エンジンとソーシャルプレビュー](/docs/features/seo) を参照してください。`src/server.ts` は、`/api` と `/_serverFn` 以外への `GET` と `HEAD` のリクエストに対して `resolveLocale` を呼び出します。言語コードのみのプレフィックス、デフォルトロケールのプレフィックス、末尾のスラッシュ（`/pl/docs`、`/en-US/docs`、`/docs/`）は、`308` で正規の形式（`/pl-PL/docs`、`/docs`）にリダイレクトされます。ドキュメントリクエストの URL のロケールがロケールクッキーと異なる場合は、レスポンスでクッキーを更新します。
-2. **静的アセットを優先。** Worker は、そのパスを `ASSETS` バインディングに問い合わせます。静的ファイルはそのまま返され、プリレンダリング済みのページは `withNonce` を通してストリーミングされます。これにより、このレスポンス用に作成された nonce がページのスクリプトに付きます。`404` だった場合にのみ、TanStack Start のハンドラーを動的 `import()` で読み込みます。
+1. **振り分け。** Cloudflare は Worker が動く前に静的ファイルを配信するため、`src/server.ts` に届くのは静的ファイルのないリクエストだけです。`REQUEST_HANDLERS`（`src/platform/worker/request-handlers.ts`）のエントリーが受け持つパス、たとえば `/media/` 以下のアップロードやサイトマップは、そのエントリーのハンドラーに渡します。`/_build/` と `/fonts/` 以下のパスは `serveImmutableFile` が扱い、存在しないファイルにはどのキャッシュにも残らない `404` で応答します。移動したアドレス（`src/data/moved-pages.ts` の `MOVED_PAGES`）には、どの言語でも後継ページへの `301` で応答します。[検索エンジンとソーシャルプレビュー](/docs/features/seo) を参照してください。それ以外のリクエストは `src/platform/app-response.ts` の `appResponse` に渡ります。
+2. **ロケール、次にプリレンダリング済みのページ。** `/api`、`/_serverFn`、`/media`（`shouldIgnorePath`）以外への `GET` と `HEAD` のリクエストでは、`resolveLocale` が言語コードのみのプレフィックス、デフォルトロケールのプレフィックス、末尾のスラッシュ（`/pl/docs`、`/en-US/docs`、`/docs/`）を `308` で正規の形式（`/pl-PL/docs`、`/docs`）にリダイレクトし、ドキュメントリクエストの URL のロケールがロケールクッキーと異なる場合は、レスポンスでクッキーを更新します。続いて `appResponse` がページのプリレンダリング済み `index.html` を `ASSETS` バインディングに問い合わせ、見つかったものを `withNonce` を通してストリーミングします。これにより、このレスポンス用に作成された nonce がページのスクリプトに付きます。見つからなかった場合にのみ、TanStack Start のハンドラーを動的 `import()` で読み込みます。
 3. **ルーティング。** `getRouter` が新しいルーターと `QueryClient` を作成します。ルーターの `rewrite` がロケールプレフィックスを取り除くため、`/pl-PL/docs` は `/docs` のルートにマッチします。
 4. **root の `beforeLoad`。** root の翻訳名前空間（`common`、`components.*`、`errors*`、および機能の `navigation.*` と `dashboard.*` のラベル）をプリロードします。
 5. **ガード。** `requireAdmin` などのレイアウトの `beforeLoad` 関数がセッションクエリを読み込み、アクセスが許可されていない場合はリダイレクトします。
 6. **ローダー**は並列に実行されます。各ローダーは、名前空間、ページのメタデータ、クエリを、そのリクエストの `QueryClient` にプリロードします。
 7. **レンダリング。** root シェルが `<html lang dir>` を描画し、body を `TranslationsProvider` でラップします。クエリキャッシュは HTML にシリアライズされるため、ブラウザが同じデータを再取得することはありません。
-8. **レスポンスヘッダー。** HTML レスポンスに対して、Worker はロケールのフォント用の `Link` プリロードヘッダーを追加し、必要に応じてロケールクッキーを設定します。さらに、Polar の価格スナップショットから現在の各プランの価格をページに書き込み、`cf-ipcountry` の国が割引の対象となる場合は地域別価格も書き込みます。そして、リクエストにセッションクッキーがある場合は `<html>` に `data-session` を設定します。その後、Worker が返すすべてのレスポンスにセキュリティヘッダー（`src/modules/_core/constants/api.ts` の `SECURITY_HEADERS`、および HTTPS では `HTTPS_SECURITY_HEADERS`）が付き、すでに設定されている値は置き換えられます。HTML レスポンスには、代わりに `documentPolicy` が Content Security Policy として付き、`src/server.ts` がそのレスポンス用に作成した nonce が使われます。さらに、HTML レスポンスは `private, no-cache` になり、`Vary: Cookie` が付き、`ETag` も `Last-Modified` も持たないため、ブラウザーがそのレスポンスを別のレスポンスの nonce とともに再利用することはありません。
+8. **レスポンスヘッダー。** HTML レスポンスに対して、Worker はロケールのフォント用の `Link` プリロードヘッダーを追加し、必要に応じてロケールクッキーを設定します。さらに、Polar の価格スナップショットから現在の各プランの価格をページに書き込み、`cf-ipcountry` の国が割引の対象となる場合は地域別価格も書き込みます。そして、リクエストにセッションクッキーがある場合は `<html>` に `data-session` を設定します。ページの書き換えは `src/platform/worker/document-rewrites.ts` の `DOCUMENT_REWRITES` の順に実行されます。ティアの価格、GitHub のスター数、`data-session`、ページビューの順で、ページビューはレスポンスを送ったあとに数えます。その後、Worker が返すすべてのレスポンスにセキュリティヘッダー（`src/modules/_core/constants/api.ts` の `SECURITY_HEADERS`、および HTTPS では `HTTPS_SECURITY_HEADERS`）が付き、すでに設定されている値は置き換えられます。HTML レスポンスには、代わりに `documentPolicy` が Content Security Policy として付き、`src/server.ts` がそのレスポンス用に作成した nonce が使われます。さらに、HTML レスポンスは `private, no-cache` になり、`Vary: Cookie` が付き、`ETag` も `Last-Modified` も持たないため、ブラウザーがそのレスポンスを別のレスポンスの nonce とともに再利用することはありません。
 9. **ハイドレーション。** ブラウザは、シリアライズされたキャッシュを使ってハイドレートします。以降のナビゲーションでは、ガードとローダーがブラウザで実行され、データはサーバー関数を通じて取得されます。
 
 ## サーバー関数の呼び出し
@@ -25,13 +25,14 @@ description: "ページのリクエストとサーバー関数の呼び出しが
 
 ```text
 GET /pl-PL/admin/users/all
+  src/server.ts        REQUEST_HANDLERS, immutable files, MOVED_PAGES
   app-response.ts      resolveLocale, ASSETS lookup, TanStack Start handler
   router rewrite       /admin/users/all
   __root beforeLoad    root namespaces
   /admin beforeLoad    requireAdmin
   loaders              metadata, namespaces, queries
   SSR                  HTML with serialized query cache
-  app-response.ts      Link header, locale cookie, tier prices
+  app-response.ts      Link header, locale cookie, DOCUMENT_REWRITES
   src/server.ts        security headers
 
 POST /_serverFn/…

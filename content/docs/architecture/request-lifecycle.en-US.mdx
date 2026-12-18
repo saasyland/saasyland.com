@@ -5,14 +5,14 @@ description: "The steps a page request and a server function call go through, fr
 
 ## Page request
 
-1. **Locale canonicalization.** A request for an address that moved (`MOVED_PAGES` in `src/data/moved-pages.ts`) is answered first, in any locale, with a `301` to its successor; see [Search and social previews](/docs/features/seo). `src/server.ts` calls `resolveLocale` for `GET` and `HEAD` requests outside `/api` and `/_serverFn`. A language-only or default-locale prefix or a trailing slash (`/pl/docs`, `/en-US/docs`, `/docs/`) is redirected with `308` to its canonical form (`/pl-PL/docs`, `/docs`). When the URL locale of a document request differs from the locale cookie, the cookie is updated on the response.
-2. **Static assets first.** The Worker asks the `ASSETS` binding for the path. Static files are returned as they are, and a prerendered page is streamed through `withNonce`, which puts a nonce created for this response on its scripts. Only on a `404` does it load the TanStack Start handler with a dynamic `import()`.
+1. **Dispatch.** Cloudflare serves static files before the Worker runs, so `src/server.ts` sees only what has no static file. It hands a path that an entry of `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`) claims, such as an upload under `/media/` or a sitemap, to that entry's handler. A path under `/_build/` or `/fonts/` goes to `serveImmutableFile`, which answers a missing file with a `404` that no cache keeps. An address that moved (`MOVED_PAGES` in `src/data/moved-pages.ts`) gets a `301` to its successor in any locale; see [Search and social previews](/docs/features/seo). Every other request goes to `appResponse` in `src/platform/app-response.ts`.
+2. **Locale, then the prerendered page.** For a `GET` or `HEAD` request outside `/api`, `/_serverFn` and `/media` (`shouldIgnorePath`), `resolveLocale` redirects a language-only or default-locale prefix or a trailing slash (`/pl/docs`, `/en-US/docs`, `/docs/`) with `308` to its canonical form (`/pl-PL/docs`, `/docs`), and when the URL locale of a document request differs from the locale cookie, the cookie is updated on the response. `appResponse` then asks the `ASSETS` binding for the page's prerendered `index.html` and streams one it finds through `withNonce`, which puts a nonce created for this response on its scripts. Only when there is none does it load the TanStack Start handler with a dynamic `import()`.
 3. **Routing.** `getRouter` creates a new router and `QueryClient`. The router's `rewrite` removes the locale prefix, so `/pl-PL/docs` matches the `/docs` routes.
 4. **Root `beforeLoad`** preloads the root translation namespaces (`common`, `components.*`, `errors*`, and the features' `navigation.*` and `dashboard.*` labels).
 5. **Guards.** Layout `beforeLoad` functions such as `requireAdmin` load the session query and redirect when access is not allowed.
 6. **Loaders** run in parallel. Each preloads its namespaces, page metadata and queries into the request's `QueryClient`.
 7. **Rendering.** The root shell renders `<html lang dir>` and wraps the body in `TranslationsProvider`. The query cache is serialized into the HTML so the browser does not fetch the same data again.
-8. **Response headers.** For HTML responses the Worker adds a `Link` preload header for the locale's fonts, sets the locale cookie if needed, writes the current tier prices from the Polar price snapshot into the page, with the regional prices when the `cf-ipcountry` country qualifies for a discount, and sets `data-session` on `<html>` when the request carries the session cookie. Every response the Worker returns then gets the security headers (`SECURITY_HEADERS`, plus `HTTPS_SECURITY_HEADERS` over HTTPS, from `src/modules/_core/constants/api.ts`), replacing any value already set. An HTML response gets `documentPolicy` as its Content Security Policy instead, with the nonce `src/server.ts` created for it, and is `private, no-cache`, with `Vary: Cookie` and without `ETag` or `Last-Modified`, so a browser never reuses it with another response's nonce.
+8. **Response headers.** For HTML responses the Worker adds a `Link` preload header for the locale's fonts, sets the locale cookie if needed, writes the current tier prices from the Polar price snapshot into the page, with the regional prices when the `cf-ipcountry` country qualifies for a discount, and sets `data-session` on `<html>` when the request carries the session cookie. The page rewrites run in the order of `DOCUMENT_REWRITES` in `src/platform/worker/document-rewrites.ts`: the tier prices, the GitHub star count, `data-session` and the page view, which is counted once the response is sent. Every response the Worker returns then gets the security headers (`SECURITY_HEADERS`, plus `HTTPS_SECURITY_HEADERS` over HTTPS, from `src/modules/_core/constants/api.ts`), replacing any value already set. An HTML response gets `documentPolicy` as its Content Security Policy instead, with the nonce `src/server.ts` created for it, and is `private, no-cache`, with `Vary: Cookie` and without `ETag` or `Last-Modified`, so a browser never reuses it with another response's nonce.
 9. **Hydration.** The browser hydrates with the serialized cache. Later navigations run guards and loaders in the browser and fetch data through server functions.
 
 ## Server function call
@@ -25,13 +25,14 @@ description: "The steps a page request and a server function call go through, fr
 
 ```text
 GET /pl-PL/admin/users/all
+  src/server.ts        REQUEST_HANDLERS, immutable files, MOVED_PAGES
   app-response.ts      resolveLocale, ASSETS lookup, TanStack Start handler
   router rewrite       /admin/users/all
   __root beforeLoad    root namespaces
   /admin beforeLoad    requireAdmin
   loaders              metadata, namespaces, queries
   SSR                  HTML with serialized query cache
-  app-response.ts      Link header, locale cookie, tier prices
+  app-response.ts      Link header, locale cookie, DOCUMENT_REWRITES
   src/server.ts        security headers
 
 POST /_serverFn/…

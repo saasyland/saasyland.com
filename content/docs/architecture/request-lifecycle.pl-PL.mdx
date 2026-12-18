@@ -5,14 +5,14 @@ description: "Etapy, przez które przechodzi żądanie strony i wywołanie funkc
 
 ## Żądanie strony
 
-1. **Kanoniczny prefiks języka.** Najpierw żądanie adresu, który się zmienił (`MOVED_PAGES` w `src/data/moved-pages.ts`), dostaje w każdym języku przekierowanie `301` do strony, która go zastąpiła; zobacz [SEO i podglądy w mediach społecznościowych](/docs/features/seo). `src/server.ts` wywołuje `resolveLocale` dla żądań `GET` i `HEAD` poza `/api` i `/_serverFn`. Prefiks z samym kodem języka albo z językiem domyślnym lub końcowy ukośnik (`/pl/docs`, `/en-US/docs`, `/docs/`) jest przekierowywany kodem `308` do postaci kanonicznej (`/pl-PL/docs`, `/docs`). Gdy język w adresie żądania dokumentu różni się od języka zapisanego w cookie, odpowiedź aktualizuje cookie.
-2. **Najpierw zasoby statyczne.** Worker pyta binding `ASSETS` o ścieżkę. Pliki statyczne są zwracane bez zmian, a prerenderowana strona przechodzi strumieniowo przez `withNonce`, który umieszcza w jej skryptach nonce utworzony dla tej odpowiedzi. Dopiero przy `404` Worker ładuje handler TanStack Start dynamicznym `import()`.
+1. **Rozdział żądań.** Cloudflare serwuje pliki statyczne, zanim uruchomi Workera, więc do `src/server.ts` trafia tylko to, co nie ma pliku statycznego. Ścieżkę, którą obsługuje wpis z `REQUEST_HANDLERS` (`src/platform/worker/request-handlers.ts`), na przykład przesłany plik pod `/media/` albo mapę witryny, dostaje handler tego wpisu. Ścieżka pod `/_build/` lub `/fonts/` trafia do `serveImmutableFile`, który na brakujący plik odpowiada kodem `404`, którego żadna pamięć podręczna nie zachowuje. Adres, który się zmienił (`MOVED_PAGES` w `src/data/moved-pages.ts`), dostaje w każdym języku przekierowanie `301` do strony, która go zastąpiła; zobacz [SEO i podglądy w mediach społecznościowych](/docs/features/seo). Każde inne żądanie trafia do `appResponse` w `src/platform/app-response.ts`.
+2. **Najpierw język, potem prerenderowana strona.** Dla żądania `GET` lub `HEAD` poza `/api`, `/_serverFn` i `/media` (`shouldIgnorePath`) `resolveLocale` przekierowuje kodem `308` prefiks z samym kodem języka albo z językiem domyślnym lub końcowy ukośnik (`/pl/docs`, `/en-US/docs`, `/docs/`) do postaci kanonicznej (`/pl-PL/docs`, `/docs`), a gdy język w adresie żądania dokumentu różni się od języka zapisanego w cookie, odpowiedź aktualizuje cookie. Następnie `appResponse` pyta binding `ASSETS` o prerenderowany plik `index.html` strony i przepuszcza znaleziony strumieniowo przez `withNonce`, który umieszcza w jego skryptach nonce utworzony dla tej odpowiedzi. Dopiero gdy takiego pliku nie ma, ładuje handler TanStack Start dynamicznym `import()`.
 3. **Routing.** `getRouter` tworzy nowy router i `QueryClient`. `rewrite` routera usuwa prefiks języka, więc `/pl-PL/docs` pasuje do tras `/docs`.
 4. **`beforeLoad` trasy głównej** wstępnie ładuje główne przestrzenie nazw tłumaczeń (`common`, `components.*`, `errors*` oraz etykiety funkcji `navigation.*` i `dashboard.*`).
 5. **Guardy.** Funkcje `beforeLoad` layoutów, takie jak `requireAdmin`, ładują zapytanie o sesję i przekierowują, gdy dostęp jest niedozwolony.
 6. **Loadery** działają równolegle. Każdy wstępnie ładuje swoje przestrzenie nazw, metadane strony i zapytania do `QueryClient` danego żądania.
 7. **Renderowanie.** Rama dokumentu w trasie głównej renderuje `<html lang dir>` i opakowuje body w `TranslationsProvider`. Cache zapytań jest serializowany do HTML, więc przeglądarka nie pobiera tych samych danych ponownie.
-8. **Nagłówki odpowiedzi.** Dla odpowiedzi HTML Worker dodaje nagłówek `Link`, który wstępnie ładuje fonty danego języka, w razie potrzeby ustawia cookie z językiem, wpisuje w stronę aktualne ceny pakietów z migawki cen z Polara, a do tego ceny regionalne, gdy kraj z nagłówka `cf-ipcountry` uprawnia do rabatu, i ustawia `data-session` na `<html>`, gdy żądanie zawiera plik cookie sesji. Następnie każda odpowiedź zwracana przez Workera dostaje nagłówki bezpieczeństwa (`SECURITY_HEADERS` oraz przez HTTPS `HTTPS_SECURITY_HEADERS`, z `src/modules/_core/constants/api.ts`), które zastępują każdą już ustawioną wartość. Odpowiedź HTML dostaje natomiast jako Content Security Policy `documentPolicy` z nonce, który `src/server.ts` dla niej utworzył, i jest `private, no-cache`, z `Vary: Cookie` i bez `ETag` ani `Last-Modified`, więc przeglądarka nigdy nie użyje jej ponownie z nonce innej odpowiedzi.
+8. **Nagłówki odpowiedzi.** Dla odpowiedzi HTML Worker dodaje nagłówek `Link`, który wstępnie ładuje fonty danego języka, w razie potrzeby ustawia cookie z językiem, wpisuje w stronę aktualne ceny pakietów z migawki cen z Polara, a do tego ceny regionalne, gdy kraj z nagłówka `cf-ipcountry` uprawnia do rabatu, i ustawia `data-session` na `<html>`, gdy żądanie zawiera plik cookie sesji. Strona jest przepisywana w kolejności `DOCUMENT_REWRITES` z `src/platform/worker/document-rewrites.ts`: ceny wariantów, liczba gwiazdek na GitHubie, `data-session` i odsłona strony, liczona po wysłaniu odpowiedzi. Następnie każda odpowiedź zwracana przez Workera dostaje nagłówki bezpieczeństwa (`SECURITY_HEADERS` oraz przez HTTPS `HTTPS_SECURITY_HEADERS`, z `src/modules/_core/constants/api.ts`), które zastępują każdą już ustawioną wartość. Odpowiedź HTML dostaje natomiast jako Content Security Policy `documentPolicy` z nonce, który `src/server.ts` dla niej utworzył, i jest `private, no-cache`, z `Vary: Cookie` i bez `ETag` ani `Last-Modified`, więc przeglądarka nigdy nie użyje jej ponownie z nonce innej odpowiedzi.
 9. **Hydratacja.** Przeglądarka hydratuje stronę z zserializowanym cache. Kolejne nawigacje uruchamiają guardy i loadery w przeglądarce i pobierają dane przez funkcje serwerowe.
 
 ## Wywołanie funkcji serwerowej
@@ -25,13 +25,14 @@ description: "Etapy, przez które przechodzi żądanie strony i wywołanie funkc
 
 ```text
 GET /pl-PL/admin/users/all
+  src/server.ts        REQUEST_HANDLERS, immutable files, MOVED_PAGES
   app-response.ts      resolveLocale, ASSETS lookup, TanStack Start handler
   router rewrite       /admin/users/all
   __root beforeLoad    root namespaces
   /admin beforeLoad    requireAdmin
   loaders              metadata, namespaces, queries
   SSR                  HTML with serialized query cache
-  app-response.ts      Link header, locale cookie, tier prices
+  app-response.ts      Link header, locale cookie, DOCUMENT_REWRITES
   src/server.ts        security headers
 
 POST /_serverFn/…

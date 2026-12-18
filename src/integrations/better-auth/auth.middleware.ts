@@ -5,7 +5,7 @@ import { getIP, isAPIError } from "better-auth/api"
 import { type Permission, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
+import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
@@ -33,7 +33,9 @@ export const authorized = (permission?: Permission) =>
   createMiddleware({ type: "function" })
     .middleware([withAuthErrors])
     .server(async ({ next }) => {
-      const session = await getRequestSession(getRequest())
+      const readSession = permission ? getStoredRequestSession : getRequestSession
+
+      const session = await readSession(getRequest())
       if (!session) {
         throw new AppError(ERROR_CODES.UNAUTHORIZED)
       }

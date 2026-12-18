@@ -1,9 +1,13 @@
 ---
 title: "Composants shadcn"
-description: "Les primitives shadcn basées sur React Aria et les conventions que suivent les écrans pour les utiliser."
+description: "Les primitives shadcn basées sur React Aria, le components.json qui les configure et les conventions que suivent les écrans pour les utiliser."
 ---
 
-Les primitives de `src/presentation/components/shadcn/` sont des composants shadcn/ui construits sur React Aria Components. `input-otp`, `carousel`, `resizable`, `chart`, `message-scroller` et `sonner` encapsulent d’autres bibliothèques, `drawer` utilise Base UI, et les autres suivent React Aria. `components.json` fait pointer l’alias `ui` vers ce dossier et `utils` vers `~/src/lib/cn`. Les écrans importent directement les primitives ; aucun composant d’enrobage ne les entoure.
+Les primitives de `src/presentation/components/shadcn/` sont des composants shadcn/ui construits sur React Aria Components. Quelques-unes encapsulent d’autres bibliothèques : `carousel` encapsule `embla-carousel-react`, `resizable` encapsule `react-resizable-panels`, `chart` encapsule `recharts`, `message-scroller` encapsule `@shadcn/react`, et `input-otp` et `sonner` encapsulent les bibliothèques du même nom. `drawer` utilise `@base-ui/react`, comme le drawer du registre `aria-lyra` de shadcn. Les autres suivent React Aria. Les écrans importent directement les primitives ; aucun composant d’enrobage ne les entoure. Les composants de l’application se trouvent dans `src/presentation/components/custom/`, et le dossier shadcn est exclu de la couverture de tests.
+
+## components.json
+
+`components.json` configure la CLI shadcn : style `aria-lyra`, couleur de base `neutral`, variables CSS dans `src/presentation/styles/globals.css`, icônes Lucide, `rsc: false`, et les alias `ui` (`~/src/presentation/components/shadcn`), `components` (`~/src/presentation/components`), `utils` (`~/src/lib/cn`) et `hooks` (`~/src/hooks`). Une nouvelle primitive suit le modèle de ses voisines : React Aria Components, variantes `class-variance-authority` et `cn`.
 
 ## Props React Aria
 
@@ -22,33 +26,7 @@ Les primitives de `src/presentation/components/shadcn/` sont des composants shad
 
 - **Boutons en attente** : passez l’état de la mutation à `Button` : `<Button isPending={mutation.isPending} type="submit">`.
 - **Liens** : `LinkButton` et `SidebarMenuLink` sont des liens de TanStack Router, créés avec `createLink` à partir du `Link` de React Aria : ils acceptent `to`, avec `params` et `search`, que l’arbre des routes vérifie par les types, et préchargent leur page sur intention comme `<Link>`. `RouterLink`, dans `custom/router-link.tsx`, est le `Link` de React Aria créé de la même façon, pour un lien texte vers une page du site. `AnchorButton`, `TabsTrigger` et `SidebarMenuButton` acceptent un `href` pour les adresses hors de l’arbre des routes, comme les téléchargements, `mailto:` et les autres sites, et `AriaProvider` fait passer un `href` du même site par TanStack Router avec le préfixe de langue. `TabsLink` est un `TabsTrigger` qui précharge sa page dès l’intention de l’ouvrir et qui, lorsqu’il est l’onglet sélectionné, se fait défiler jusqu’à être visible : une liste d’onglets qui défile horizontalement sur un écran étroit montre ainsi l’onglet de la page ouverte. Pour donner l’apparence d’un bouton à d’autres éléments, utilisez `buttonVariants`.
-- **Formulaires** : `Field`, `FieldGroup`, `FieldLabel`, `Input` et `ValidationFieldError` avec TanStack Form, comme dans ce champ de `ResetPasswordDialog` :
-
-```tsx
-<Field data-invalid={isInvalid}>
-  <FieldLabel htmlFor={passwordId}>{t("resetPasswordDialog.password")}</FieldLabel>
-  <Input
-    aria-invalid={isInvalid}
-    autoComplete="new-password"
-    id={passwordId}
-    name={field.name}
-    onBlur={field.handleBlur}
-    onChange={(event) => {
-      field.handleChange(event.target.value)
-    }}
-    type="password"
-    value={field.state.value}
-  />
-  {isInvalid && (
-    <ValidationFieldError
-      message={fieldErrorMessage(field.state.meta.errors)}
-      namespace="auth.validations"
-      params={AUTH_VALIDATION_PARAMS}
-    />
-  )}
-</Field>
-```
-
+- **Formulaires** : `Field`, `FieldGroup`, `FieldLabel`, `Input` et `ValidationFieldError` avec TanStack Form ; [Formulaires et tableaux](/docs/conventions/forms-and-tables#fields) montre comment un champ les assemble.
 - **Boîtes de dialogue** : `Dialog` et `AlertDialog` sont contrôlées avec `isOpen` et `onOpenChange` ; chaque boîte de dialogue a son propre fichier, comme `admin/users/delete-user-dialog.tsx`.
 - **Menus** : `DropdownMenuTrigger` enveloppe le `Button` déclencheur et le `DropdownMenu` ; les éléments exécutent `onAction` et prennent `variant="destructive"` pour les actions dangereuses.
 - **Notifications** : appelez `toast.success` ou `toast.error` de `sonner` ; la route racine affiche le `Toaster` dans `ThemeProvider`. Sa région de notifications prend son nom dans `components.shadcn.sonner`, suivi du raccourci de Sonner. Les notifications qui disent la même chose sur le même type d’enregistrement partagent un `id`, si bien que la seconde remplace la première au lieu d’en empiler une copie : la boîte de dialogue d’une nouvelle leçon et l’éditeur de leçon passent tous deux `LESSON_SAVED_TOAST_ID` de `lesson.constants.ts`.
@@ -59,7 +37,8 @@ Les primitives de `src/presentation/components/shadcn/` sont des composants shad
 
 `globals.css` ne contient aucune liste de primitives. Le plugin Vite `unused-primitives` de `src/integrations/tailwindcss/tailwindcss.vite.ts` s’exécute avant Tailwind : il écrit dans `.source/unused-primitives.css` une ligne `@source not` pour chaque primitive qu’aucun fichier source de l’application n’importe, ni directement ni par une autre primitive (les tests et `src/platform/testing` ne comptent pas), et importe ce fichier dans la feuille de styles qu’il transmet à Tailwind. Le CSS d’un projet contient les classes des primitives qu’utilise son propre code et aucune autre. Tailwind suit le fichier importé, et le plugin ne le réécrit que lorsque la liste change ; dès qu’un écran commence à importer une primitive, le serveur de développement reconstruit donc le CSS avec ses classes, sans redémarrage.
 
-## Guides associés
+## Pages associées
 
-- [shadcn/ui et React Aria](/docs/integrations/shadcn)
+- [Formulaires et tableaux](/docs/conventions/forms-and-tables)
+- [Composants et styles](/docs/conventions/components)
 - [Ajouter un formulaire](/docs/guides/forms-and-validation)

@@ -21,41 +21,7 @@ metaTitle: "Presentazione: componenti, email e stili"
 - Ogni file contiene un widget, un dialog, un form o una definizione di colonne. Le colonne delle tabelle si trovano in `<entity>-columns.tsx` accanto agli altri componenti della pagina.
 - I file di route si limitano a comporre questi componenti. I dati condivisi da più file si trovano in `src/data`; una costante usata da un solo componente resta nel suo file.
 
-## Regole dei componenti
-
-- Un componente legge le proprie traduzioni e i propri dati con `useTranslations`, `useSuspenseQuery` o `getRouteApi(…).useLoaderData()`. Non riceve props di testo, etichette o dati che un componente genitore avrebbe potuto leggere da sé.
-- Un componente chiama `useTranslations` esattamente una volta e assegna al traduttore il nome `t`. Per le chiavi di due namespace usa il loro namespace genitore comune oppure `useTranslations()` con le chiavi complete.
-- Non esistono wrapper pass-through né prop drilling.
-- Le mappe dei tag rich-text sono costanti a livello di modulo. Le classi condizionali usano la sintassi a oggetto di `cn`, ad esempio `cn("base", { "text-foreground": isActive })`.
-- I componenti non importano mai client del database o dei provider. Usano le opzioni di query e di mutazione esportate dai casi d’uso.
-
-```tsx
-export const SignOutButton = (): JSX.Element => {
-  const t = useTranslations("auth.session")
-
-  const { isPending, mutate } = useSignOut()
-
-  return (
-    <Button
-      aria-label={isPending ? t("signingOut") : t("signOut")}
-      className="shrink-0 text-muted-foreground"
-      isDisabled={isPending}
-      onPress={() => {
-        mutate()
-      }}
-      size="icon-sm"
-      variant="ghost"
-    >
-      {isPending && <Spinner />}
-      {!isPending && <LogOut aria-hidden strokeWidth={1.5} />}
-    </Button>
-  )
-}
-```
-
-## Stili
-
-`cn` di `src/lib/cn.ts` unisce le classi Tailwind usando tabelle generate da `src/presentation/theme/cn.config.ts`, che registra la scala tipografica personalizzata `text-*` in modo che l’unione conservi quelle classi. I file del font Geist vengono serviti da `public/fonts`; ogni locale precarica i file Latin e mono, il polacco aggiunge Latin Extended e l’ucraino aggiunge il cirillico.
+Ogni componente segue le regole di [Componenti e stili](/docs/conventions/components). I token di colore e la scala tipografica sono in [Tema](/docs/ui/theme), e i font in [Font e branding](/docs/ui/fonts-and-branding).
 
 ## Email
 
@@ -64,5 +30,5 @@ Un template email in `presentation/emails` contiene solo markup ed esporta il pr
 ## Pagine correlate
 
 - [Componenti shadcn](/docs/ui/shadcn-components)
-- [Pattern di composizione](/docs/conventions/components)
+- [Componenti e stili](/docs/conventions/components)
 - [Inviare un’email](/docs/guides/email-templates)

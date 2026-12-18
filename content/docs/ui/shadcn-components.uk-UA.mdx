@@ -1,9 +1,13 @@
 ---
 title: "Компоненти shadcn"
-description: "Примітиви shadcn на основі React Aria та правила, яких дотримуються екрани під час їх використання."
+description: "Примітиви shadcn на основі React Aria, файл components.json, що їх налаштовує, і правила, яких дотримуються екрани під час їх використання."
 ---
 
-Примітиви в `src/presentation/components/shadcn/` — це компоненти shadcn/ui, побудовані на React Aria Components. `input-otp`, `carousel`, `resizable`, `chart`, `message-scroller` і `sonner` обгортають інші бібліотеки, `drawer` використовує Base UI, а решта працює за правилами React Aria. `components.json` спрямовує псевдонім `ui` на цю теку, а `utils` — на `~/src/lib/cn`. Екрани імпортують примітиви напряму; обгорток навколо них немає.
+Примітиви в `src/presentation/components/shadcn/` — це компоненти shadcn/ui, побудовані на React Aria Components. Кілька з них обгортають інші бібліотеки: `carousel` обгортає `embla-carousel-react`, `resizable` обгортає `react-resizable-panels`, `chart` обгортає `recharts`, `message-scroller` обгортає `@shadcn/react`, а `input-otp` і `sonner` обгортають однойменні бібліотеки. `drawer` використовує `@base-ui/react`, як і drawer у реєстрі `aria-lyra` від shadcn. Решта працює за правилами React Aria. Екрани імпортують примітиви напряму; обгорток навколо них немає. Компоненти застосунку розміщено в `src/presentation/components/custom/`, а теку shadcn виключено з покриття тестами.
+
+## components.json
+
+`components.json` налаштовує shadcn CLI: стиль `aria-lyra`, базовий колір `neutral`, CSS-змінні в `src/presentation/styles/globals.css`, іконки Lucide, `rsc: false` і псевдоніми `ui` (`~/src/presentation/components/shadcn`), `components` (`~/src/presentation/components`), `utils` (`~/src/lib/cn`) та `hooks` (`~/src/hooks`). Новий примітив наслідує сусідні: React Aria Components, варіанти `class-variance-authority` і `cn`.
 
 ## Властивості React Aria
 
@@ -22,33 +26,7 @@ description: "Примітиви shadcn на основі React Aria та пра
 
 - **Кнопки в очікуванні**: передавайте стан мутації в `Button`: `<Button isPending={mutation.isPending} type="submit">`.
 - **Посилання**: `LinkButton` і `SidebarMenuLink` — це посилання TanStack Router, створені через `createLink` із `Link` з React Aria: вони приймають `to` з `params` і `search`, які дерево маршрутів перевіряє типами, і попередньо завантажують свою сторінку за наміром, як `<Link>`. `RouterLink` у `custom/router-link.tsx` — це `Link` з React Aria, створений так само, для текстового посилання на сторінку сайту. `AnchorButton`, `TabsTrigger` і `SidebarMenuButton` приймають `href` для адрес поза деревом маршрутів, як-от завантаження, `mailto:` та інші сайти, а `AriaProvider` спрямовує `href` того самого сайту через TanStack Router із префіксом мови. `TabsLink` — це `TabsTrigger`, який заздалегідь завантажує свою сторінку, щойно її збираються відкрити, а коли це вибрана вкладка, сам прокручується в поле зору, тож список вкладок, що прокручується вбік на вузькому екрані, показує вкладку відкритої сторінки. Щоб надати іншим елементам вигляду кнопки, використовуйте `buttonVariants`.
-- **Форми**: `Field`, `FieldGroup`, `FieldLabel`, `Input` і `ValidationFieldError` з TanStack Form, як у цьому полі з `ResetPasswordDialog`:
-
-```tsx
-<Field data-invalid={isInvalid}>
-  <FieldLabel htmlFor={passwordId}>{t("resetPasswordDialog.password")}</FieldLabel>
-  <Input
-    aria-invalid={isInvalid}
-    autoComplete="new-password"
-    id={passwordId}
-    name={field.name}
-    onBlur={field.handleBlur}
-    onChange={(event) => {
-      field.handleChange(event.target.value)
-    }}
-    type="password"
-    value={field.state.value}
-  />
-  {isInvalid && (
-    <ValidationFieldError
-      message={fieldErrorMessage(field.state.meta.errors)}
-      namespace="auth.validations"
-      params={AUTH_VALIDATION_PARAMS}
-    />
-  )}
-</Field>
-```
-
+- **Форми**: `Field`, `FieldGroup`, `FieldLabel`, `Input` і `ValidationFieldError` з TanStack Form; як поле поєднує їх, показано на сторінці [Форми та таблиці](/docs/conventions/forms-and-tables#fields).
 - **Діалоги**: `Dialog` і `AlertDialog` керуються через `isOpen` і `onOpenChange`; кожен діалог має власний файл, наприклад `admin/users/delete-user-dialog.tsx`.
 - **Меню**: `DropdownMenuTrigger` обгортає `Button`, що його відкриває, і `DropdownMenu`; пункти виконують `onAction`, а для небезпечних дій використовують `variant="destructive"`.
 - **Сповіщення**: викликайте `toast.success` або `toast.error` з `sonner`; кореневий маршрут рендерить `Toaster` усередині `ThemeProvider`. Його область сповіщень має назву з `components.shadcn.sonner`, за якою йде клавіатурне скорочення Sonner. Сповіщення, що кажуть те саме про той самий вид збереження, мають спільний `id`, тож друге замінює перше, а не додає його копію: діалог нового уроку й редактор уроку обидва передають `LESSON_SAVED_TOAST_ID` з `lesson.constants.ts`.
@@ -59,7 +37,8 @@ description: "Примітиви shadcn на основі React Aria та пра
 
 `globals.css` не містить жодного списку примітивів. Vite-плагін `unused-primitives` у `src/integrations/tailwindcss/tailwindcss.vite.ts` працює перед Tailwind: записує в `.source/unused-primitives.css` рядок `@source not` для кожного примітива, якого не імпортує жодне джерело застосунку ні напряму, ні через інший примітив (тести й `src/platform/testing` не враховуються), та імпортує цей файл у таблицю стилів, яку передає Tailwind. CSS проєкту містить класи тих примітивів, які використовує його власний код, і жодних інших. Tailwind стежить за імпортованим файлом, а плагін переписує його лише тоді, коли список змінюється, тож коли екран починає імпортувати примітив, сервер розробки перебудовує CSS з його класами без перезапуску.
 
-## Пов’язані посібники
+## Пов’язані сторінки
 
-- [shadcn/ui і React Aria](/docs/integrations/shadcn)
+- [Форми та таблиці](/docs/conventions/forms-and-tables)
+- [Компоненти та стилізація](/docs/conventions/components)
 - [Додавання форми](/docs/guides/forms-and-validation)

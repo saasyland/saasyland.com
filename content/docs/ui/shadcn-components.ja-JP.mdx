@@ -1,10 +1,14 @@
 ---
 title: "shadcn コンポーネント"
-description: "React Aria ベースの shadcn プリミティブと、画面で使うときの規約。"
-metaDescription: "React Aria をベースにした shadcn のプリミティブと、画面でそれらを使うときに従う規約をまとめています。"
+description: "React Aria ベースの shadcn プリミティブ、それを設定する components.json、画面で使うときの規約。"
+metaDescription: "React Aria をベースにした shadcn のプリミティブ、shadcn CLI を設定する components.json、画面でそれらを使うときに従う規約をまとめています。"
 ---
 
-`src/presentation/components/shadcn/` のプリミティブは、React Aria Components の上に構築された shadcn/ui コンポーネントです。`input-otp`、`carousel`、`resizable`、`chart`、`message-scroller`、`sonner` は他のライブラリをラップし、`drawer` は Base UI を使い、それ以外は React Aria に従います。`components.json` は `ui` エイリアスをこのフォルダーに、`utils` を `~/src/lib/cn` に向けています。画面はプリミティブを直接インポートし、周囲にラッパーコンポーネントはありません。
+`src/presentation/components/shadcn/` のプリミティブは、React Aria Components の上に構築された shadcn/ui コンポーネントです。一部は他のライブラリをラップしています。`carousel` は `embla-carousel-react`、`resizable` は `react-resizable-panels`、`chart` は `recharts`、`message-scroller` は `@shadcn/react` をラップし、`input-otp` と `sonner` は同名のライブラリをラップします。`drawer` は shadcn の `aria-lyra` レジストリのドロワーと同じく `@base-ui/react` を使います。それ以外は React Aria に従います。画面はプリミティブを直接インポートし、周囲にラッパーコンポーネントはありません。アプリケーションのコンポーネントは `src/presentation/components/custom/` に置かれ、shadcn フォルダーはテストカバレッジの対象外です。
+
+## components.json
+
+`components.json` は shadcn CLI を設定します。スタイルは `aria-lyra`、ベースカラーは `neutral`、CSS 変数は `src/presentation/styles/globals.css`、アイコンは Lucide、`rsc: false` で、エイリアスは `ui`（`~/src/presentation/components/shadcn`）、`components`（`~/src/presentation/components`）、`utils`（`~/src/lib/cn`）、`hooks`（`~/src/hooks`）です。新しいプリミティブは既存のものにならい、React Aria Components、`class-variance-authority` のバリアント、`cn` を使います。
 
 ## React Aria の props
 
@@ -23,33 +27,7 @@ metaDescription: "React Aria をベースにした shadcn のプリミティブ�
 
 - **処理中のボタン**: ミューテーションの状態を `Button` に渡します: `<Button isPending={mutation.isPending} type="submit">`。
 - **リンク**: `LinkButton` と `SidebarMenuLink` は、React Aria の `Link` から `createLink` で作った TanStack Router のリンクです。ルートツリーが型チェックする `to` と `params`、`search` を受け取り、`<Link>` と同じように意図を検知してページをプリロードします。`custom/router-link.tsx` の `RouterLink` は同じ方法で作った React Aria の `Link` で、サイト内のページへのテキストリンクに使います。`AnchorButton`、`TabsTrigger`、`SidebarMenuButton` は、ダウンロード、`mailto:`、他のサイトなど、ルートツリーの外のアドレスに `href` を受け取ります。同じサイトの `href` は `AriaProvider` が言語プレフィックスを付けて TanStack Router 経由で遷移させます。`TabsLink` は操作の意図でページを先読みする `TabsTrigger` で、選択中のタブであれば自身を表示範囲までスクロールします。そのため、狭い画面で横にスクロールするタブ一覧でも、開いているページのタブが見えます。他の要素をボタンの見た目にするには `buttonVariants` を使います。
-- **フォーム**: TanStack Form とともに `Field`、`FieldGroup`、`FieldLabel`、`Input`、`ValidationFieldError` を使います。`ResetPasswordDialog` のフィールドの例です。
-
-```tsx
-<Field data-invalid={isInvalid}>
-  <FieldLabel htmlFor={passwordId}>{t("resetPasswordDialog.password")}</FieldLabel>
-  <Input
-    aria-invalid={isInvalid}
-    autoComplete="new-password"
-    id={passwordId}
-    name={field.name}
-    onBlur={field.handleBlur}
-    onChange={(event) => {
-      field.handleChange(event.target.value)
-    }}
-    type="password"
-    value={field.state.value}
-  />
-  {isInvalid && (
-    <ValidationFieldError
-      message={fieldErrorMessage(field.state.meta.errors)}
-      namespace="auth.validations"
-      params={AUTH_VALIDATION_PARAMS}
-    />
-  )}
-</Field>
-```
-
+- **フォーム**: TanStack Form とともに `Field`、`FieldGroup`、`FieldLabel`、`Input`、`ValidationFieldError` を使います。1 つのフィールドでの組み合わせ方は[フォームとテーブル](/docs/conventions/forms-and-tables#fields)にあります。
 - **ダイアログ**: `Dialog` と `AlertDialog` は `isOpen` と `onOpenChange` で制御し、`admin/users/delete-user-dialog.tsx` のように 1 ダイアログ 1 ファイルにします。
 - **メニュー**: `DropdownMenuTrigger` がトリガーの `Button` と `DropdownMenu` を包みます。項目は `onAction` を実行し、危険な操作には `variant="destructive"` を使います。
 - **トースト**: `sonner` の `toast.success` または `toast.error` を呼び出します。ルートルートは `ThemeProvider` の中に `Toaster` を描画します。通知の領域には `components.shadcn.sonner` の名前と、その後に Sonner のショートカットが付きます。 同じ種類の保存について同じことを伝えるトーストは同じ `id` を使うので、2つ目は複製を重ねずに1つ目を置き換えます。新しいレッスンのダイアログとレッスンエディターは、どちらも `lesson.constants.ts` の `LESSON_SAVED_TOAST_ID` を渡します。
@@ -60,7 +38,8 @@ metaDescription: "React Aria をベースにした shadcn のプリミティブ�
 
 `globals.css` はプリミティブのリストを持ちません。`src/integrations/tailwindcss/tailwindcss.vite.ts` の Vite プラグイン `unused-primitives` が Tailwind の前に動き、アプリケーションのどのソースからも、直接にも別のプリミティブ経由でもインポートされていないプリミティブごとに `@source not` の行を `.source/unused-primitives.css` に書き出し（テストと `src/platform/testing` は数えません）、そのファイルを Tailwind に渡すスタイルシートへインポートします。そのため、プロジェクトの CSS には、そのプロジェクトのコードが使うプリミティブのクラスだけが含まれます。Tailwind はインポートされたファイルを追跡し、プラグインはリストが変わったときだけそれを書き直すので、画面がプリミティブをインポートし始めると、開発サーバーは再起動なしでそのクラスを含む CSS を作り直します。
 
-## 関連ガイド
+## 関連ページ
 
-- [shadcn/ui と React Aria](/docs/integrations/shadcn)
+- [フォームとテーブル](/docs/conventions/forms-and-tables)
+- [コンポーネントとスタイリング](/docs/conventions/components)
 - [フォームを追加する](/docs/guides/forms-and-validation)

@@ -11,8 +11,7 @@
     "cloudflare-kv",
     "cloudflare-r2",
     "cloudflare-workers",
-    "tanstack-table",
-    "shadcn"
+    "tanstack-table"
   ],
   "icon": "Plug"
 }

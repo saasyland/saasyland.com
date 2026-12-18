@@ -1,9 +1,13 @@
 ---
-title: "Shadcn components"
-description: "The React Aria shadcn primitives and the conventions screens follow when using them."
+title: "shadcn components"
+description: "The React Aria shadcn primitives, the components.json that configures them, and the conventions screens follow when using them."
 ---
 
-The primitives in `src/presentation/components/shadcn/` are shadcn/ui components built on React Aria Components. `input-otp`, `carousel`, `resizable`, `chart`, `message-scroller` and `sonner` wrap other libraries, `drawer` uses Base UI, and the rest follow React Aria. `components.json` points the `ui` alias at this folder and `utils` at `~/src/lib/cn`. Screens import primitives directly; there are no wrapper components around them.
+The primitives in `src/presentation/components/shadcn/` are shadcn/ui components built on React Aria Components. A few wrap other libraries: `carousel` wraps `embla-carousel-react`, `resizable` wraps `react-resizable-panels`, `chart` wraps `recharts`, `message-scroller` wraps `@shadcn/react`, and `input-otp` and `sonner` wrap the libraries of the same name. `drawer` uses `@base-ui/react`, as the drawer in shadcn's `aria-lyra` registry does. The rest follow React Aria. Screens import primitives directly; there are no wrapper components around them. Application components live in `src/presentation/components/custom/`, and the shadcn folder is excluded from test coverage.
+
+## components.json
+
+`components.json` configures the shadcn CLI: style `aria-lyra`, base colour `neutral`, CSS variables in `src/presentation/styles/globals.css`, Lucide icons, `rsc: false`, and the aliases `ui` (`~/src/presentation/components/shadcn`), `components` (`~/src/presentation/components`), `utils` (`~/src/lib/cn`) and `hooks` (`~/src/hooks`). A new primitive follows its neighbours: React Aria Components, `class-variance-authority` variants and `cn`.
 
 ## React Aria props
 
@@ -22,33 +26,7 @@ The primitives in `src/presentation/components/shadcn/` are shadcn/ui components
 
 - **Pending buttons**: pass the mutation state to `Button`: `<Button isPending={mutation.isPending} type="submit">`.
 - **Links**: `LinkButton` and `SidebarMenuLink` are TanStack Router links, made with `createLink` from React Aria's `Link`: they take `to`, with `params` and `search`, which the route tree type-checks, and they preload their page on intent like `<Link>`. `RouterLink`, in `custom/router-link.tsx`, is React Aria's `Link` made the same way, for a text link to a page of the site. `AnchorButton`, `TabsTrigger` and `SidebarMenuButton` take an `href` for addresses outside the route tree, such as downloads, `mailto:` and other sites, and `AriaProvider` sends a same-site `href` through TanStack Router with the locale prefix. `TabsLink` is a `TabsTrigger` that preloads its page on intent and, while it is the selected tab, scrolls itself into view, so a tab list that scrolls sideways on a narrow screen shows the open page's tab. Style other elements as buttons with `buttonVariants`.
-- **Forms**: `Field`, `FieldGroup`, `FieldLabel`, `Input` and `ValidationFieldError` with TanStack Form, as in this field from `ResetPasswordDialog`:
-
-```tsx
-<Field data-invalid={isInvalid}>
-  <FieldLabel htmlFor={passwordId}>{t("resetPasswordDialog.password")}</FieldLabel>
-  <Input
-    aria-invalid={isInvalid}
-    autoComplete="new-password"
-    id={passwordId}
-    name={field.name}
-    onBlur={field.handleBlur}
-    onChange={(event) => {
-      field.handleChange(event.target.value)
-    }}
-    type="password"
-    value={field.state.value}
-  />
-  {isInvalid && (
-    <ValidationFieldError
-      message={fieldErrorMessage(field.state.meta.errors)}
-      namespace="auth.validations"
-      params={AUTH_VALIDATION_PARAMS}
-    />
-  )}
-</Field>
-```
-
+- **Forms**: `Field`, `FieldGroup`, `FieldLabel`, `Input` and `ValidationFieldError` with TanStack Form; [Forms and tables](/docs/conventions/forms-and-tables#fields) shows how a field puts them together.
 - **Dialogs**: `Dialog` and `AlertDialog` are controlled with `isOpen` and `onOpenChange`; each dialog is its own file, such as `admin/users/delete-user-dialog.tsx`.
 - **Menus**: `DropdownMenuTrigger` wraps the trigger `Button` and the `DropdownMenu`; items run `onAction` and take `variant="destructive"` for dangerous actions.
 - **Toasts**: call `toast.success` or `toast.error` from `sonner`; the root route renders the `Toaster` inside `ThemeProvider`. Its notifications region is named from `components.shadcn.sonner`, followed by Sonner's shortcut. Toasts that say the same thing about the same kind of save share an `id`, so the second replaces the first instead of stacking a copy: the new-lesson dialog and the lesson editor both pass `LESSON_SAVED_TOAST_ID` from `lesson.constants.ts`.
@@ -59,7 +37,8 @@ The primitives in `src/presentation/components/shadcn/` are shadcn/ui components
 
 `globals.css` holds no list of primitives. The `unused-primitives` Vite plugin in `src/integrations/tailwindcss/tailwindcss.vite.ts` runs before Tailwind: it writes an `@source not` line for every primitive that no application source imports, directly or through another primitive (tests and `src/platform/testing` do not count), to `.source/unused-primitives.css`, and imports that file into the stylesheet it hands to Tailwind. A project's CSS carries the classes of the primitives its own code uses and no others. Tailwind tracks the imported file, and the plugin rewrites it only when the list changes, so when a screen starts importing a primitive, the dev server rebuilds the CSS with its classes without a restart.
 
-## Related guides
+## Related pages
 
-- [shadcn/ui and React Aria](/docs/integrations/shadcn)
+- [Forms and tables](/docs/conventions/forms-and-tables)
+- [Components and styling](/docs/conventions/components)
 - [Add a form](/docs/guides/forms-and-validation)

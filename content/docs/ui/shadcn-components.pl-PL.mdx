@@ -1,9 +1,13 @@
 ---
 title: "Komponenty shadcn"
-description: "Komponenty bazowe shadcn oparte na React Aria i konwencje, których ekrany trzymają się, gdy z nich korzystają."
+description: "Komponenty bazowe shadcn oparte na React Aria, plik components.json, który je konfiguruje, i konwencje, których trzymają się ekrany, gdy z nich korzystają."
 ---
 
-Komponenty bazowe w `src/presentation/components/shadcn/` to komponenty shadcn/ui zbudowane na React Aria Components. `input-otp`, `carousel`, `resizable`, `chart`, `message-scroller` i `sonner` opakowują inne biblioteki, `drawer` korzysta z Base UI, a pozostałe opierają się na React Aria. `components.json` kieruje alias `ui` do tego folderu, a `utils` do `~/src/lib/cn`. Ekrany importują komponenty bazowe bezpośrednio; nie ma wokół nich komponentów opakowujących.
+Komponenty bazowe w `src/presentation/components/shadcn/` to komponenty shadcn/ui zbudowane na React Aria Components. Kilka z nich opakowuje inne biblioteki: `carousel` opakowuje `embla-carousel-react`, `resizable` opakowuje `react-resizable-panels`, `chart` opakowuje `recharts`, `message-scroller` opakowuje `@shadcn/react`, a `input-otp` i `sonner` opakowują biblioteki o tej samej nazwie. `drawer` korzysta z `@base-ui/react`, tak jak drawer w rejestrze `aria-lyra` shadcn. Pozostałe opierają się na React Aria. Ekrany importują komponenty bazowe bezpośrednio; nie ma wokół nich komponentów opakowujących. Komponenty aplikacji znajdują się w `src/presentation/components/custom/`, a folder shadcn jest wyłączony z pomiaru pokrycia testami.
+
+## components.json
+
+`components.json` konfiguruje CLI shadcn: styl `aria-lyra`, kolor bazowy `neutral`, zmienne CSS w `src/presentation/styles/globals.css`, ikony Lucide, `rsc: false` oraz aliasy `ui` (`~/src/presentation/components/shadcn`), `components` (`~/src/presentation/components`), `utils` (`~/src/lib/cn`) i `hooks` (`~/src/hooks`). Nowy komponent bazowy wzoruje się na sąsiednich: React Aria Components, warianty `class-variance-authority` i `cn`.
 
 ## Propsy React Aria
 
@@ -22,33 +26,7 @@ Komponenty bazowe w `src/presentation/components/shadcn/` to komponenty shadcn/u
 
 - **Przyciski w stanie oczekiwania**: przekaż stan mutacji do `Button`: `<Button isPending={mutation.isPending} type="submit">`.
 - **Linki**: `LinkButton` i `SidebarMenuLink` to linki TanStack Router, utworzone przez `createLink` z `Link` z React Aria: przyjmują `to` razem z `params` i `search`, które drzewo tras sprawdza na poziomie typów, i wstępnie ładują swoją stronę, gdy kursor na nich spocznie, tak jak `<Link>`. `RouterLink` w `custom/router-link.tsx` to `Link` z React Aria utworzony w ten sam sposób, do linku tekstowego prowadzącego do strony serwisu. `AnchorButton`, `TabsTrigger` i `SidebarMenuButton` przyjmują `href` dla adresów spoza drzewa tras, takich jak pliki do pobrania, `mailto:` i inne witryny, a `AriaProvider` kieruje `href` prowadzący do tej samej witryny przez TanStack Router, z prefiksem języka. `TabsLink` to `TabsTrigger`, który wczytuje swoją stronę z wyprzedzeniem, gdy użytkownik zamierza ją otworzyć, a jako wybrana zakładka sam przewija się do widoku, więc lista zakładek przewijana w poziomie na wąskim ekranie pokazuje zakładkę otwartej strony. Aby nadać innym elementom wygląd przycisku, użyj `buttonVariants`.
-- **Formularze**: `Field`, `FieldGroup`, `FieldLabel`, `Input` i `ValidationFieldError` z TanStack Form, jak w tym polu z `ResetPasswordDialog`:
-
-```tsx
-<Field data-invalid={isInvalid}>
-  <FieldLabel htmlFor={passwordId}>{t("resetPasswordDialog.password")}</FieldLabel>
-  <Input
-    aria-invalid={isInvalid}
-    autoComplete="new-password"
-    id={passwordId}
-    name={field.name}
-    onBlur={field.handleBlur}
-    onChange={(event) => {
-      field.handleChange(event.target.value)
-    }}
-    type="password"
-    value={field.state.value}
-  />
-  {isInvalid && (
-    <ValidationFieldError
-      message={fieldErrorMessage(field.state.meta.errors)}
-      namespace="auth.validations"
-      params={AUTH_VALIDATION_PARAMS}
-    />
-  )}
-</Field>
-```
-
+- **Formularze**: `Field`, `FieldGroup`, `FieldLabel`, `Input` i `ValidationFieldError` z TanStack Form; jak pole je łączy, pokazuje strona [Formularze i tabele](/docs/conventions/forms-and-tables#fields).
 - **Okna dialogowe**: `Dialog` i `AlertDialog` są sterowane przez `isOpen` i `onOpenChange`; każde okno ma własny plik, na przykład `admin/users/delete-user-dialog.tsx`.
 - **Menu**: `DropdownMenuTrigger` otacza wyzwalający je `Button` i `DropdownMenu`; pozycje wykonują `onAction`, a dla niebezpiecznych akcji używają `variant="destructive"`.
 - **Powiadomienia**: wywołuj `toast.success` lub `toast.error` z `sonner`; trasa główna renderuje `Toaster` wewnątrz `ThemeProvider`. Jego region powiadomień ma nazwę z `components.shadcn.sonner`, a po niej skrót klawiszowy Sonnera. Powiadomienia, które mówią to samo o tym samym rodzaju zapisu, mają wspólne `id`, więc drugie zastępuje pierwsze, zamiast dokładać jego kopię: okno nowej lekcji i edytor lekcji przekazują `LESSON_SAVED_TOAST_ID` z `lesson.constants.ts`.
@@ -59,7 +37,8 @@ Komponenty bazowe w `src/presentation/components/shadcn/` to komponenty shadcn/u
 
 `globals.css` nie zawiera żadnej listy komponentów bazowych. Wtyczka Vite `unused-primitives` z `src/integrations/tailwindcss/tailwindcss.vite.ts` działa przed Tailwindem: zapisuje w `.source/unused-primitives.css` wiersz `@source not` dla każdego komponentu bazowego, którego żaden plik źródłowy aplikacji nie importuje, ani bezpośrednio, ani przez inny komponent bazowy (testy i `src/platform/testing` się nie liczą), i importuje ten plik do arkusza stylów, który przekazuje Tailwindowi. CSS projektu zawiera klasy komponentów bazowych używanych przez jego własny kod i żadnych innych. Tailwind śledzi importowany plik, a wtyczka zapisuje go ponownie tylko wtedy, gdy lista się zmienia, więc gdy ekran zaczyna importować komponent bazowy, serwer deweloperski przebudowuje CSS z jego klasami bez restartu.
 
-## Powiązane przewodniki
+## Powiązane strony
 
-- [shadcn/ui i React Aria](/docs/integrations/shadcn)
+- [Formularze i tabele](/docs/conventions/forms-and-tables)
+- [Komponenty i stylowanie](/docs/conventions/components)
 - [Dodawanie formularza](/docs/guides/forms-and-validation)

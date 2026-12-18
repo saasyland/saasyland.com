@@ -4,14 +4,7 @@ description: "How the UI is organized: shadcn primitives, app components, styles
 metaTitle: "UI system: components, styles and theme"
 ---
 
-| Path                                                    | Contents                                                                                                                                                                                                                                                            |
-| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/presentation/components/shadcn/`                   | Generated shadcn primitives, React Aria variant                                                                                                                                                                                                                     |
-| `src/presentation/components/custom/`                   | App components: flat shared files (`footer.tsx`, `navigation.tsx`, `data-grid.tsx`, `locale-switcher.tsx`, …) and a folder for each part of the site, `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` and `settings/` |
-| `src/presentation/styles/`                              | `globals.css` (Tailwind, tokens, type scale), `fonts.css`, `docs.css`, `typeset.css`, `post-body-editor.css`                                                                                                                                                        |
-| `src/presentation/theme/`, `src/presentation/branding/` | Theme constants, the classes, ids and timings several components share, and brand constants                                                                                                                                                                         |
-| `src/presentation/document-assets.ts`                   | Global stylesheet and font preloads                                                                                                                                                                                                                                 |
-| `src/providers/`                                        | `AriaProvider`, `ThemeProvider`, `TranslationsProvider`, `MotionProvider`                                                                                                                                                                                           |
+This section is the reference for what every screen is built from: the theme's colour tokens and type scale, the fonts and brand constants, the shadcn primitives and the one data grid. [Presentation layer](/docs/architecture/presentation-layer) shows where each folder sits, and [Components and styling](/docs/conventions/components) gives the rules every component follows.
 
 ## In this chapter
 

@@ -10,6 +10,8 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { ORGANIZATION_ID } from "~/src/modules/_core/constants/seo"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
+import { useSectionLink } from "~/src/hooks/use-section-link"
+
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
@@ -85,6 +87,7 @@ const OpenSourcePage = (): JSX.Element => {
   const locale = getCurrentLocale()
   const format = useFormatter()
   const tNavigation = useTranslations()
+  const cli = useSectionLink({ hash: CLI_SECTION_ID, to: ROUTES.OPEN_SOURCE })
   const sections = format.list(ADMIN_NAVIGATION.flatMap(({ items }) => items).map(({ label }) => tNavigation(label)))
 
   const values = { ...REPOSITORY_FACTS, sections }
@@ -114,7 +117,7 @@ const OpenSourcePage = (): JSX.Element => {
               {t("ctaPrimary")}
             </AnchorButton>
           </RepositoryButtonGroup>
-          <a className={ctaVariants({ variant: "secondary" })} href={`#${CLI_SECTION_ID}`}>
+          <a {...cli} className={ctaVariants({ variant: "secondary" })}>
             {t("ctaSecondary")}
             <ArrowGlyph />
           </a>

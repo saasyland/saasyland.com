@@ -12,6 +12,7 @@ import {
   LANDING_VIDEO_SIZES,
   type LandingVideoId,
 } from "~/src/data/landing-videos"
+import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
 
 import { cn } from "~/src/lib/cn"
 
@@ -78,7 +79,7 @@ export const ConceptLoop = ({
 
   const observeVideo = useCallback(
     (video: HTMLVideoElement | null): (() => void) | undefined => {
-      if (!video || globalThis.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      if (!video || globalThis.matchMedia(REDUCED_MOTION_QUERY).matches) {
         return
       }
 

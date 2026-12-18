@@ -1,5 +1,7 @@
 import { type JSX, type ReactNode, useCallback, useState } from "react"
 
+import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
+
 import { cn } from "~/src/lib/cn"
 import { type ReadingLayout, type Span, readingFrame } from "~/src/lib/table-of-contents"
 
@@ -7,7 +9,6 @@ const TOP_DEPTH = 2
 const READING_LINE_RATIO = 0.25
 const CENTER = 0.5
 const NO_SECTION = -1
-const REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 const THUMB_TOP = "--thumb-top"
 const THUMB_HEIGHT = "--thumb-height"
 const CURRENT_ENTRY = { "aria-current": "location" } as const
@@ -90,7 +91,7 @@ const trackReading = ({
   readonly list: HTMLDivElement
   readonly onSection: (link: number) => void
 }): (() => void) => {
-  const motion = globalThis.matchMedia(REDUCED_MOTION)
+  const motion = globalThis.matchMedia(REDUCED_MOTION_QUERY)
   const controller = new AbortController()
   const { signal } = controller
   let layout = UNMEASURED

@@ -1,9 +1,11 @@
 import { type JSX, useEffect } from "react"
 
 import { noop } from "@tanstack/react-query"
-import { Link, useLinkProps, useMatches, useRouter, useRouterState } from "@tanstack/react-router"
+import { Link, useMatches, useRouter, useRouterState } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { useHashScroll } from "~/src/hooks/use-hash-scroll"
+import { useSectionLink } from "~/src/hooks/use-section-link"
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
 import { HEADER_NAVIGATION } from "~/src/data/navigation"
@@ -75,26 +77,31 @@ const preloadEntry = ({
   )
 }
 
-const HeaderLink = ({ entry }: { readonly entry: SiteEntry }): JSX.Element => (
-  <Link
-    {...(entry.hash === undefined ? {} : { activeOptions: { includeHash: true }, hash: entry.hash })}
-    {...followAttributes(entry.to)}
-    className="relative rounded-md px-2 py-1.5 text-body-sm whitespace-nowrap text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[status=active]:text-foreground"
-    to={entry.to}
-  >
-    {({ isActive }) => (
-      <>
-        <SiteEntryLabel entry={entry} />
-        {isActive && <span aria-hidden className="absolute inset-x-0 -bottom-0.5 mx-auto size-0.75 rounded-full bg-ring" />}
-      </>
-    )}
-  </Link>
-)
+const HeaderLink = ({ entry }: { readonly entry: SiteEntry }): JSX.Element => {
+  const hashScroll = useHashScroll()
+
+  return (
+    <Link
+      {...(entry.hash === undefined ? {} : { activeOptions: { includeHash: true }, hash: entry.hash })}
+      {...followAttributes(entry.to)}
+      {...hashScroll(entry.to)}
+      className="relative rounded-md px-2 py-1.5 text-body-sm whitespace-nowrap text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring data-[status=active]:text-foreground"
+      to={entry.to}
+    >
+      {({ isActive }) => (
+        <>
+          <SiteEntryLabel entry={entry} />
+          {isActive && <span aria-hidden className="absolute inset-x-0 -bottom-0.5 mx-auto size-0.75 rounded-full bg-ring" />}
+        </>
+      )}
+    </Link>
+  )
+}
 
 export const Navigation = (): JSX.Element => {
   const t = useTranslations()
   const { header } = useSiteNavigation()
-  const startBuilding = useLinkProps({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
+  const startBuilding = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
   const contentId = useMatches({
     select: (matches) => matches.map(({ staticData }) => staticData.contentId).findLast((id) => id !== undefined) ?? SITE_CONTENT_ID,
   })
@@ -148,7 +155,6 @@ export const Navigation = (): JSX.Element => {
             </div>
             <a
               {...startBuilding}
-              aria-current={undefined}
               className="hidden h-9 shrink-0 items-center rounded-md border border-border bg-card/60 px-3.5 text-body-sm font-medium whitespace-nowrap text-foreground transition-[color,border-color,background-color] duration-200 ease-exp hover:border-border hover:bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring active:translate-y-px sm:inline-flex"
             >
               {t("components.custom.navigation.getStarted")}

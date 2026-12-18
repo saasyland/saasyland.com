@@ -6,6 +6,8 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
+import { useSectionLink } from "~/src/hooks/use-section-link"
+
 import { AUTH_COST_PER_USER, FIRST_REVENUE_MILESTONE } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
@@ -13,6 +15,8 @@ import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing"
+
+import { ROUTES } from "~/src/routes"
 
 const OPTIONS = ["free", "weekend", "heavyweights"] as const
 
@@ -23,6 +27,7 @@ const TABLE_DELAY_MS = 100
 export const CompareSection = ({ children }: { readonly children?: ReactNode }): JSX.Element => {
   const t = useTranslations("pages.landing.compare")
   const format = useFormatter()
+  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
 
   return (
     <section className="relative border-t border-border">
@@ -88,8 +93,8 @@ export const CompareSection = ({ children }: { readonly children?: ReactNode }):
           {children}
 
           <a
+            {...pricing}
             className="group mt-12 inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            href={`#${MARKETING_SECTION_IDS.PRICING}`}
           >
             {t("cta")}
             <ArrowRight

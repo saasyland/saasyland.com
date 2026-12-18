@@ -5,13 +5,15 @@ import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
+import { holdScrollAnchoring, travelScroll } from "~/src/lib/travel-scroll"
 
 const HALF_SCREEN = "50% 0px 0px 0px"
 
 const SCROLL_DIRECTION_THRESHOLD_PX = 24
 
 const returnToTop = (): void => {
-  globalThis.scrollTo({ top: 0 })
+  holdScrollAnchoring()
+  globalThis.scrollTo({ behavior: travelScroll().behavior, top: 0 })
 
   const heading = document.querySelector("h1")
   if (heading) {

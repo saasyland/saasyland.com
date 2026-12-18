@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
+import { useHashScroll } from "~/src/hooks/use-hash-scroll"
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
 import { FOOTER_SECTIONS } from "~/src/data/navigation"
@@ -35,6 +36,7 @@ const PROFILE_LINKS = [
 export const Footer = (): JSX.Element => {
   const t = useTranslations()
   const { footer } = useSiteNavigation()
+  const hashScroll = useHashScroll()
 
   const years = [...new Set([APP_FOUNDED_YEAR, REPOSITORY_FACTS.buildYear])].join("–")
 
@@ -70,7 +72,13 @@ export const Footer = (): JSX.Element => {
                 {column.key === FOOTER_COLUMN.PRODUCT &&
                   FOOTER_SECTIONS.map((section) => (
                     <li key={section}>
-                      <Link activeOptions={{ includeHash: true }} className={LINK_CLASSNAME} hash={section} to={ROUTES.HOME}>
+                      <Link
+                        {...hashScroll(ROUTES.HOME)}
+                        activeOptions={{ includeHash: true }}
+                        className={LINK_CLASSNAME}
+                        hash={section}
+                        to={ROUTES.HOME}
+                      >
                         {t(`components.custom.footer.links.${section}`)}
                       </Link>
                     </li>

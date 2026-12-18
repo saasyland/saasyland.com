@@ -83,13 +83,22 @@ const indexTitles = (): string[] =>
 const archiveSection = (): HTMLElement =>
   section({ element: screen.getByRole("heading", { level: 2, name: archive.title }), selector: "section" })
 
+const archiveTitles = (): string[] =>
+  within(archiveSection())
+    .queryAllByRole("heading", { level: 3 })
+    .map((heading) => heading.textContent)
+
 const placeArchive = (top: number) => {
   const element = archiveSection()
-  const scrollIntoView = vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>()
+  const titlesAtScroll: string[][] = []
+  const scrollIntoView = vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>(() => {
+    titlesAtScroll.push(archiveTitles())
+  })
+  const measured = vi.fn<() => DOMRect>(() => new DOMRect(0, top, 0, 0))
   element.scrollIntoView = scrollIntoView
-  element.getBoundingClientRect = () => new DOMRect(0, top, 0, 0)
+  element.getBoundingClientRect = measured
 
-  return scrollIntoView
+  return { measured, scrollIntoView, titlesAtScroll }
 }
 
 describe("the post finder beside the blog", () => {
@@ -199,23 +208,29 @@ describe("bringing the reader to the results", () => {
   it.each([
     { position: "below the reading zone", top: 2000 },
     { position: "scrolled past", top: -40 },
-  ])("scrolls the archive into view when it is $position", async ({ top }) => {
+  ])("scrolls the archive into view in one step, once it shows only the matches, when it is $position", async ({ top }) => {
     const user = userEvent.setup({ delay: null })
     await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
-    const scrollIntoView = placeArchive(top)
+    const { scrollIntoView, titlesAtScroll } = placeArchive(top)
 
     await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
 
-    expect(scrollIntoView).toHaveBeenCalledWith({ block: "start" })
+    await waitFor(() => {
+      expect(scrollIntoView).toHaveBeenCalledExactlyOnceWith({ block: "start" })
+    })
+    expect(titlesAtScroll).toStrictEqual([["Polar payments"]])
   })
 
   it("leaves the page where it is while the archive is in view", async () => {
     const user = userEvent.setup({ delay: null })
     await renderBlog({ locale: "en-US", path: ROUTES.BLOG.INDEX, posts: POSTS })
-    const scrollIntoView = placeArchive(120)
+    const { measured, scrollIntoView } = placeArchive(120)
 
     await user.click(finder().getByRole("radio", { name: nameMatching(`${tags[BLOG_TAG.PAYMENTS]}, 1 post`) }))
 
+    await waitFor(() => {
+      expect(measured).toHaveBeenCalledWith()
+    })
     expect(scrollIntoView).not.toHaveBeenCalled()
   })
 

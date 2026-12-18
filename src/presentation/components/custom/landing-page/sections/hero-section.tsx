@@ -5,6 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
+import { useSectionLink } from "~/src/hooks/use-section-link"
+
 import { CLI_GENERATION_VALUES, PACKAGE_MANAGERS, SCAFFOLD_TARGET } from "~/src/data/cli"
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
@@ -17,6 +19,8 @@ import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/c
 import { OpenSourceLink } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
 import { RunnerTabs } from "~/src/presentation/components/custom/landing-page/components/runner-tabs"
 import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing"
+
+import { ROUTES } from "~/src/routes"
 
 const HERO_TAGS = {
   accent: (chunks: ReactNode) => (
@@ -58,6 +62,8 @@ const InstallCommand = (): JSX.Element => {
 
 export const HeroSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.hero")
+  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
+  const foundation = useSectionLink({ hash: MARKETING_SECTION_IDS.FOUNDATION, to: ROUTES.HOME })
 
   return (
     <section className="relative overflow-hidden" id={MARKETING_SECTION_IDS.FLOOR}>
@@ -76,10 +82,10 @@ export const HeroSection = (): JSX.Element => {
         </p>
 
         <div className="mt-9 flex flex-wrap items-center gap-x-3 gap-y-4 sm:[--rise-delay:200ms] sm:motion-safe:animate-rise">
-          <a className={ctaVariants({ variant: "primary" })} href={`#${MARKETING_SECTION_IDS.PRICING}`}>
+          <a {...pricing} className={ctaVariants({ variant: "primary" })}>
             {t("ctaPrimary")}
           </a>
-          <a className={ctaVariants({ variant: "secondary" })} href={`#${MARKETING_SECTION_IDS.FOUNDATION}`}>
+          <a {...foundation} className={ctaVariants({ variant: "secondary" })}>
             {t("ctaSecondary")}
             <ArrowRight
               aria-hidden

@@ -5,6 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
+import { useSectionLink } from "~/src/hooks/use-section-link"
+
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { docsPageLink } from "~/src/lib/docs-link"
@@ -75,6 +77,7 @@ const TerminalRow = ({ line }: Readonly<{ line: TerminalLine }>): JSX.Element =>
 
 export const QualitySection = (): JSX.Element => {
   const t = useTranslations("pages.landing.quality")
+  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
 
   return (
     <section className="relative border-t border-border" id={MARKETING_SECTION_IDS.QUALITY}>
@@ -102,8 +105,8 @@ export const QualitySection = (): JSX.Element => {
           </RouterLink>
 
           <a
+            {...pricing}
             className="group mt-10 inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            href={`#${MARKETING_SECTION_IDS.PRICING}`}
           >
             {t("cta")}
             <ArrowRight

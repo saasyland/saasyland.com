@@ -5,6 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
+import { useSectionLink } from "~/src/hooks/use-section-link"
+
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
@@ -24,6 +26,7 @@ const TITLE_TAGS = { line: (chunks: ReactNode) => <span className="block">{chunk
 
 export const GateSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.gate")
+  const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })
 
   return (
     <section className="relative overflow-hidden border-t border-border" id={MARKETING_SECTION_IDS.GATE}>
@@ -37,7 +40,7 @@ export const GateSection = (): JSX.Element => {
         </Reveal>
 
         <Reveal className="mt-10 flex flex-wrap items-center justify-center gap-x-3 gap-y-4" delay={DETAIL_DELAY_MS}>
-          <a className={ctaVariants({ variant: "primary" })} href={`#${MARKETING_SECTION_IDS.PRICING}`}>
+          <a {...pricing} className={ctaVariants({ variant: "primary" })}>
             {t("ctaPrimary")}
           </a>
           <CtaLink variant="secondary" to={ROUTES.DOCS.INDEX}>

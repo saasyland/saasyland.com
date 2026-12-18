@@ -3,6 +3,9 @@ import userEvent from "@testing-library/user-event"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-anchoring"
+
+import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
 
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
 
@@ -12,6 +15,13 @@ import { ROUTES } from "~/src/routes"
 const MODIFIERS = ["altKey", "ctrlKey", "metaKey", "shiftKey"] as const
 
 const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
+
+const prefersReducedMotion = (matches: boolean) => {
+  vi.stubGlobal(
+    "matchMedia",
+    vi.fn((query: string) => ({ matches: matches && query === REDUCED_MOTION_QUERY })),
+  )
+}
 
 const renderHomeLink = (path: string) => renderWithRouter({ router: createTestRouter({ path }), ui: <HomeLink /> })
 
@@ -31,16 +41,18 @@ const clickPrevented = (init: MouseEventInit = {}): boolean => {
 
 beforeEach(() => {
   vi.stubGlobal("scrollTo", scrollTo)
+  prefersReducedMotion(false)
 })
 
 afterEach(() => {
+  endScroll()
   cleanup()
   vi.clearAllMocks()
   vi.unstubAllGlobals()
 })
 
 describe("logo on the landing page", () => {
-  it("scrolls back to the top instead of reloading the page it is already on", async () => {
+  it("scrolls back to the top, with scroll anchoring held off until it arrives, instead of reloading the page it is already on", async () => {
     const user = userEvent.setup({ delay: null })
     const { router } = renderHomeLink(ROUTES.HOME)
     const load = vi.spyOn(router, "load")
@@ -48,9 +60,20 @@ describe("logo on the landing page", () => {
     await user.click(logo())
 
     expect(logo()).toHaveAttribute("href", ROUTES.HOME)
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0 })
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: "smooth", top: 0 })
+    expect(scrollAnchoring()).toBe("none")
     expect(load).not.toHaveBeenCalled()
     expect(router.history.location.pathname).toBe(ROUTES.HOME)
+  })
+
+  it("jumps straight back to the top when the visitor prefers reduced motion", async () => {
+    const user = userEvent.setup({ delay: null })
+    prefersReducedMotion(true)
+    renderHomeLink(ROUTES.HOME)
+
+    await user.click(logo())
+
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: "instant", top: 0 })
   })
 
   it("clears the section hash without adding a history entry or resetting the smooth scroll", async () => {
@@ -60,7 +83,7 @@ describe("logo on the landing page", () => {
 
     await user.click(logo())
 
-    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ top: 0 })
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: "smooth", top: 0 })
     await waitFor(() => {
       expect(router.state.location.hash).toBe("")
     })
@@ -89,6 +112,7 @@ describe("logo on another page", () => {
       expect(router.state.location.pathname).toBe(ROUTES.HOME)
     })
     expect(scrollTo).not.toHaveBeenCalled()
+    expect(scrollAnchoring()).toBe("")
   })
 })
 

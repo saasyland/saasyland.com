@@ -1,13 +1,17 @@
-import { type Ref, type RefObject, useEffect } from "react"
+import { type Ref, type RefObject, useEffect, useLayoutEffect } from "react"
 
 import { useObjectRef } from "react-aria"
 
-import { keepValueTypedBeforeHydration } from "~/src/lib/typed-before-hydration"
+import { holdTypingUntilKept, keepValueTypedBeforeHydration } from "~/src/lib/typed-before-hydration"
 
 export const useValueTypedBeforeHydration = <Control extends HTMLInputElement | HTMLTextAreaElement>(
   ref: Ref<Control> | undefined,
 ): RefObject<Control | null> => {
   const control = useObjectRef(ref)
+
+  useLayoutEffect(() => {
+    holdTypingUntilKept(control.current)
+  }, [control])
 
   useEffect(() => {
     keepValueTypedBeforeHydration(control.current)

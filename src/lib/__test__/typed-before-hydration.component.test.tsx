@@ -4,6 +4,7 @@ import { renderToString } from "react-dom/server"
 
 import { useForm } from "@tanstack/react-form"
 import { act, screen } from "@testing-library/react"
+import { userEvent } from "@testing-library/user-event"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
@@ -76,7 +77,23 @@ const CommittedValue = ({ onCommit }: { readonly onCommit: (value: string) => vo
   }, [onCommit])
 }
 
-const EmailForm = ({ onCommit }: { readonly onCommit: (value: string) => void }): JSX.Element => {
+const TypistAfterHydration = ({ text }: { readonly text: string }): undefined => {
+  useLayoutEffect(() => {
+    const field = screen.getByRole<HTMLInputElement>("textbox", { name: "Email" })
+    for (const key of text) {
+      Reflect.set(HTMLInputElement.prototype, "value", `${field.value}${key}`, field)
+      field.dispatchEvent(new Event("input", { bubbles: true }))
+    }
+  }, [text])
+}
+
+const EmailForm = ({
+  onCommit,
+  typedAfterHydration = "",
+}: {
+  readonly onCommit: (value: string) => void
+  readonly typedAfterHydration?: string
+}): JSX.Element => {
   const form = useForm({
     defaultValues: { email: "" },
     listeners: { onBlur: validateOnBlur },
@@ -96,6 +113,7 @@ const EmailForm = ({ onCommit }: { readonly onCommit: (value: string) => void })
             value={field.state.value}
           />
           <CommittedValue onCommit={onCommit} />
+          <TypistAfterHydration text={typedAfterHydration} />
           <output aria-label="Form value">{field.state.value}</output>
           {isFieldInvalid(field) && <p role="alert">{INVALID_EMAIL}</p>}
         </>
@@ -217,4 +235,27 @@ it("leaves an email typed before the page hydrated in the field while React comm
 
   expect(committed).toHaveBeenNthCalledWith(1, "ad")
   expect(screen.getByRole("status", { name: "Form value" })).toHaveTextContent("ad")
+})
+
+it("keeps every key pressed after React hydrated the field and before the form subscribed to its state, and gives the form the whole text", () => {
+  const committed = vi.fn<(value: string) => void>()
+  const container = prerender(<EmailForm onCommit={committed} />)
+
+  hydrate({ container, element: <EmailForm onCommit={committed} typedAfterHydration={TYPED} /> })
+
+  expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue(TYPED)
+  expect(screen.getByRole("status", { name: "Form value" })).toHaveTextContent(TYPED)
+})
+
+it("hands a key pressed once the form took the field straight to the form", async () => {
+  const committed = vi.fn<(value: string) => void>()
+  const container = prerender(<EmailForm onCommit={committed} />)
+  hydrate({ container, element: <EmailForm onCommit={committed} /> })
+  const field = screen.getByRole("textbox", { name: "Email" })
+  const user = userEvent.setup()
+
+  await user.type(field, TYPED)
+
+  expect(field).toHaveValue(TYPED)
+  expect(screen.getByRole("status", { name: "Form value" })).toHaveTextContent(TYPED)
 })

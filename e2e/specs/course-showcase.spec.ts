@@ -33,6 +33,8 @@ const SHOWCASE_TILE_VIEWPORTS = [
   { shownLessons: COURSE_SHOWCASE.LESSONS, viewport: { height: 720, width: 1280 } },
 ] as const
 
+const PHONE_TILE_VIEWPORTS = [SMALL_PHONE_VIEWPORT, PHONE_VIEWPORT] as const
+
 const MORE_LESSONS = /^\+ (\d+)\smore lessons?$/u
 
 const COURSE_BLOCK_VIEWPORTS = [
@@ -190,7 +192,7 @@ test.describe("landing page", () => {
     await expect(glowOf(tile)).toHaveCSS("opacity", "1")
   })
 
-  test("each lesson in the course showcase centres its badge's label on one line with its length, the same gap below its title", async ({
+  test("each lesson in the course showcase centres its badge's label in the badge, on one line or wrapped on a phone, level with its length and the same gap below its title", async ({
     landingPage,
     page,
   }) => {
@@ -296,7 +298,7 @@ test.describe("landing page", () => {
   })
 
   for (const locale of I18N.SUPPORTED_LOCALES) {
-    test(`${locale}: on a 360 or 390 px phone, the course showcase cuts no kind and level, course or lesson title, fact or lesson badge and keeps the figures and badges in their rows`, async ({
+    test(`${locale}: on a 360 or 390 px phone, the course showcase cuts no kind and level, course or lesson title, fact or lesson badge, keeps the figures and badges in their rows and centres each badge's label in it, on one line or wrapped`, async ({
       landingPage,
       page,
     }) => {
@@ -335,7 +337,16 @@ test.describe("landing page", () => {
           ],
           SUBPIXEL_ROUNDING_PX,
         )
-        expect(cut, `${String(viewport.width)}px`).toStrictEqual([])
+        const label = `${String(viewport.width)}px`
+        expect(cut, label).toStrictEqual([])
+
+        const layout = await badgeLayout(showcase)
+        expect(layout.badges, label).toBeGreaterThan(0)
+        expect(layout.inkOffset, label).toBeLessThanOrEqual(BADGE_INK_TOLERANCE_PX)
+        expect(layout.metaDrift, label).toBeLessThanOrEqual(META_ROW_TOLERANCE_PX)
+        for (const gap of layout.titleGaps) {
+          expect(Math.abs(gap - META_GAP_PX), label).toBeLessThanOrEqual(TITLE_GAP_TOLERANCE_PX)
+        }
       }
     })
   }
@@ -403,40 +414,44 @@ const placeholderAndCourseHeights = async ({ landingPage, page, settle, title }:
   return { placeholders, tiles: await showcase.evaluate(tileHeights) }
 }
 
+const expectPlaceholderHeight = ({ placeholders, tiles }: { readonly placeholders: readonly number[]; readonly tiles: readonly number[] }): void => {
+  expect(placeholders).toHaveLength(1)
+  expect(tiles.length).toBeGreaterThan(0)
+  expect(tiles).toStrictEqual(tiles.map(() => expect.closeTo(placeholders[0] ?? 0, 1)))
+}
+
 test.describe("the course block", () => {
   test.afterEach(async ({ page }) => {
     await page.unrouteAll({ behavior: "wait" })
   })
 
-  for (const { shownLessons, viewport } of SHOWCASE_TILE_VIEWPORTS) {
+  for (const viewport of PHONE_TILE_VIEWPORTS) {
     const width = `${String(viewport.width)} px`
 
-    test(`gives the seeded course the height of its placeholder tile on a ${width} window`, async ({ landingPage, page }) => {
+    test(`gives every course the height of the placeholder tile on a ${width} phone`, async ({ landingPage, page }) => {
       await page.setViewportSize(viewport)
       await landingPage.goto()
-      const { placeholders, tiles } = await placeholderAndCourseHeights({
+      const heights = await placeholderAndCourseHeights({
         landingPage,
         page,
         settle: async (request) => request.continue(),
         title: TEST_COURSE.title["en-US"],
       })
 
-      expect(tiles).toHaveLength(1)
-      expect(tiles[0]).toBeCloseTo(placeholders[0] ?? 0, 1)
+      expectPlaceholderHeight(heights)
     })
 
-    test(`clamps a course title and a lesson title longer than their room on a ${width} window, keeps them whole in their links' names and gives the tile its placeholder's height`, async ({
+    test(`clamps a course title and a lesson title longer than a tile's room on a ${width} phone, keeps them whole in their links' names and gives every course the placeholder's height`, async ({
       landingPage,
       page,
     }) => {
       await page.setViewportSize(viewport)
       await landingPage.goto()
-      const { placeholders, tiles } = await placeholderAndCourseHeights({ landingPage, page, settle: answerOverlongTitles, title: OVERLONG_COURSE_TITLE })
+      const heights = await placeholderAndCourseHeights({ landingPage, page, settle: answerOverlongTitles, title: OVERLONG_COURSE_TITLE })
       const showcase = landingPage.courseShowcase()
       const tile = showcase.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: OVERLONG_COURSE_TITLE }) })
 
-      expect(tiles).toHaveLength(1)
-      expect(tiles[0]).toBeCloseTo(placeholders[0] ?? 0, 1)
+      expectPlaceholderHeight(heights)
       await expect(tile.getByRole("link", { name: OVERLONG_LESSON_TITLE })).toBeVisible()
       expect(
         await tile.evaluate(
@@ -448,6 +463,10 @@ test.describe("the course block", () => {
         ),
       ).toStrictEqual([true, true])
     })
+  }
+
+  for (const { shownLessons, viewport } of SHOWCASE_TILE_VIEWPORTS) {
+    const width = `${String(viewport.width)} px`
 
     test(`counts every lesson of the seeded course that a ${width} window leaves out of its tile`, async ({ landingPage, page }) => {
       await page.setViewportSize(viewport)

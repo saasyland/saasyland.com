@@ -13,23 +13,11 @@ openssl rand -base64 48
 
 Użyj wygenerowanej wartości jako `AUTH_SECRET`, z osobnym sekretem dla każdego wdrożonego środowiska.
 
-`cloudflare.config.ts` deklaruje każdy sekret Workera przez `bindings.secret()`, a każdą zwykłą zmienną przez `bindings.text()`, w każdym trybie, który ją ma:
-
-<RepositoryTable columns={["Zmienna", "Typ", "Tryby"]} name="workerVariables" />
-
-- `AUTH_SECRET` to sekret Better Auth do podpisywania i szyfrowania. Pary `AUTH_GITHUB_` i `AUTH_GOOGLE_` to aplikacje OAuth GitHuba i Google, a aplikacja GitHuba uwierzytelnia też żądanie o liczbę gwiazdek na GitHubie.
-- `RESEND_API_KEY` to klucz API Resend, a `RESEND_EMAIL_FROM` domyślny adres nadawcy.
-- `POLAR_SERVER` ma wartość `sandbox` w trybie deweloperskim i w preview oraz `production` na produkcji. `POLAR_ACCESS_TOKEN` i `POLAR_ORGANIZATION_ID` dają dostęp do API Polara i organizacji dla kluczy licencyjnych i zamówień, `POLAR_WEBHOOK_SECRET` weryfikuje webhooki Polara pod `/api/auth/polar/webhooks`, a trzy wartości `POLAR_PRODUCT_ID_` to produkty w Polarze dla trzech pakietów dostępnych przy zakupie.
-- `CLOUDFLARE_ACCOUNT_ID` i opcjonalny `CLOUDFLARE_ANALYTICS_TOKEN` pozwalają ekranowi analityki w panelu administracyjnym odczytywać liczbę odsłon z Analytics Engine.
-- Trzy klucze `GITHUB_APP_` to GitHub App, przez którą edytor bloga tworzy commity; zobacz [GitHub App](/docs/integrations/github-app).
-
-`development`, `preview` i `production` deklarują wszystkie powyższe sekrety oprócz `CLOUDFLARE_ANALYTICS_TOKEN` i trzech kluczy `GITHUB_APP_`. `bun run dev` odczytuje je z `.env.development`, a `deploy:preview` i `deploy:production` wysyłają je z `.env.preview` i `.env.production`. Kod serwerowy odczytuje je przez `import { env } from "cloudflare:workers"`. Żaden z nich nie ma prefiksu `VITE_`, ponieważ Vite udostępnia takie wartości przeglądarce. `.env.example` wymienia te same klucze w blokach, po jednym na moduł, razem z `CLOUDFLARE_DATABASE_ID` i `CLOUDFLARE_ACCESS_TOKEN`, które nie są sekretami Workera: czyta je tylko sterownik HTTP D1 w Drizzle Kit, razem z `CLOUDFLARE_ACCOUNT_ID`, z `.env.preview` albo `.env.production` na potrzeby Drizzle Studio i introspekcji, a aplikacja używa bindingu `DB`. `src/platform/__test__/cloudflare-config.test.ts` kończy się błędem, gdy `.env.example` i zadeklarowane sekrety się różnią.
+Uzupełnij każdy klucz w swojej kopii. Strona [Środowisko i bindingi](/docs/reference/environment#variables) opisuje, do czego służy każdy klucz i które tryby go deklarują; `src/platform/__test__/cloudflare-config.test.ts` kończy się błędem, gdy `.env.example` i zadeklarowane sekrety się różnią.
 
 Tylko `test` deklaruje `CLOUDFLARE_ANALYTICS_TOKEN` i trzy klucze `GITHUB_APP_`, z wartościami zastępczymi i kluczem tylko do testów w `.env.test`. Wdrożony Worker działa także bez nich: bez tokena ekran analityki informuje, że liczba odsłon nie jest skonfigurowana (zobacz [Analityka](/docs/features/analytics#setting-it-up)), a bez kluczy GitHub App edytor bloga pokazuje komunikat o konfiguracji, zamiast zgłosić błąd. Dodaj je do wdrożonego Workera przez `vp exec cf workers secrets update`; kolejne wdrożenia je zachowują.
 
 `.env.development` może też ustawiać `LOCAL_ADMIN_PASSWORD`, hasło, które `bun run db:seed:local` nadaje lokalnemu administratorowi; nie jest sekretem Workera i nigdy nie opuszcza Twojego komputera. Zobacz [Lokalne dane początkowe](/docs/tooling/database#the-local-seed).
-
-`AFFONSO_PROGRAM_ID` nie jest sekretem i nie występuje w `.env.example`. To publiczne ID programu Affonso, którego potrzebuje śledzenie poleceń partnerskich, więc jest zwykłą zmienną, ustawianą przez `bindings.text()` tylko w trybie, który przyjmuje prawdziwe płatności; `production` ustawia ID programu SaaSy Land, a `test` fikcyjne ID dla testów przeglądarkowych. Śledzenie działa tylko wtedy, gdy Worker ma to ID i program jest otwarty: dziś `AFFILIATE_PROGRAM` ma wartość <RepositoryFact name="affiliateProgram" />. Zobacz [Otwarcie programu](/docs/features/affiliates#opening-the-programme).
 
 ## Wartości w kodzie
 
@@ -46,5 +34,4 @@ Niektóre ustawienia są częścią kodu, a nie zmiennymi środowiskowymi:
 
 ## Powiązane przewodniki
 
-- [Środowisko i bindingi](/docs/tooling/environment)
-- [Środowisko — informacje referencyjne](/docs/reference/environment)
+- [Środowisko i bindingi](/docs/reference/environment)

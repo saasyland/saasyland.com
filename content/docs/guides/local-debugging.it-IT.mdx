@@ -38,7 +38,7 @@ bun run dev
 
 - Drizzle Studio: `bun run db:studio:local` per il database locale; `:preview` e `:production` richiedono le variabili `CLOUDFLARE_*` nel file di ambiente corrispondente.
 - Local Explorer: mentre `bun run dev` è in esecuzione, `/cdn-cgi/local/explorer` su <RepositoryFact name="devServerOrigin" /> mostra le tabelle D1, le chiavi KV e gli oggetti R2 del server di sviluppo.
-- Database di test locale: `vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`, con l’ID `test` di `DB` indicato in [File e variabili d’ambiente](/docs/reference/environment).
+- Database di test locale: `vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`, con l’ID `test` di `DB` indicato in [Ambiente e binding](/docs/reference/environment).
 
 ## Correggi i file generati
 

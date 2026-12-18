@@ -13,23 +13,11 @@ openssl rand -base64 48
 
 Use the generated value as `AUTH_SECRET`, with a different secret for each deployed environment.
 
-`cloudflare.config.ts` declares every secret of the Worker with `bindings.secret()` and every plain variable with `bindings.text()`, in each mode that has it:
-
-<RepositoryTable columns={["Variable", "Type", "Modes"]} name="workerVariables" />
-
-- `AUTH_SECRET` is Better Auth's signing and encryption secret. The `AUTH_GITHUB_` and `AUTH_GOOGLE_` pairs are the GitHub and Google OAuth apps, and the GitHub app also authenticates the GitHub star count request.
-- `RESEND_API_KEY` is the Resend API key and `RESEND_EMAIL_FROM` the default sender address.
-- `POLAR_SERVER` is `sandbox` for development and preview and `production` for production. `POLAR_ACCESS_TOKEN` and `POLAR_ORGANIZATION_ID` give access to the Polar API and the organization for licence keys and orders, `POLAR_WEBHOOK_SECRET` verifies Polar webhooks at `/api/auth/polar/webhooks`, and the three `POLAR_PRODUCT_ID_` values are the Polar products for the three checkout tiers.
-- `CLOUDFLARE_ACCOUNT_ID` and the optional `CLOUDFLARE_ANALYTICS_TOKEN` let the admin's analytics screen read page counts from Analytics Engine.
-- The three `GITHUB_APP_` keys are the GitHub App the blog editor commits through; see [GitHub App](/docs/integrations/github-app).
-
-`development`, `preview` and `production` declare every secret above but `CLOUDFLARE_ANALYTICS_TOKEN` and the three `GITHUB_APP_` keys. `bun run dev` reads them from `.env.development`, and `deploy:preview` and `deploy:production` upload them from `.env.preview` and `.env.production`. Server code reads them with `import { env } from "cloudflare:workers"`. None has a `VITE_` prefix, because Vite exposes those values to the browser. `.env.example` lists the same keys in blocks, one per module, together with `CLOUDFLARE_DATABASE_ID` and `CLOUDFLARE_ACCESS_TOKEN`, which are not Worker secrets: only Drizzle Kit's D1 HTTP driver reads them, with `CLOUDFLARE_ACCOUNT_ID`, from `.env.preview` or `.env.production` for Drizzle Studio and introspection, while the application uses the `DB` binding. `src/platform/__test__/cloudflare-config.test.ts` fails when `.env.example` and the declared secrets differ.
+Fill in every key of your copy. [Environment and bindings](/docs/reference/environment#variables) says what each key is for and which modes declare it; `src/platform/__test__/cloudflare-config.test.ts` fails when `.env.example` and the declared secrets differ.
 
 Only `test` declares `CLOUDFLARE_ANALYTICS_TOKEN` and the three `GITHUB_APP_` keys, with dummy values and a test-only key in `.env.test`. A deployed Worker without them still works: without the token the analytics screen says that page counts are not configured (see [Analytics](/docs/features/analytics#setting-it-up)), and without the GitHub App keys the blog editor shows its setup notice instead of failing. Add them to a deployed Worker with `vp exec cf workers secrets update`; later deploys keep them.
 
 `.env.development` may also set `LOCAL_ADMIN_PASSWORD`, the password `bun run db:seed:local` gives the local admin; it is not a Worker secret and never leaves your machine. See [The local seed](/docs/tooling/database#the-local-seed).
-
-`AFFONSO_PROGRAM_ID` is not a secret and is not in `.env.example`. It is the public Affonso program ID that affiliate referral tracking needs, so it is a plain variable, set with `bindings.text()` only in the mode that takes real payments: `production` sets SaaSy Land's programme ID, and `test` a dummy ID for the browser tests. Tracking runs only when the Worker has the ID and the programme is open: `AFFILIATE_PROGRAM` is <RepositoryFact name="affiliateProgram" /> today. See [Opening the programme](/docs/features/affiliates#opening-the-programme).
 
 ## Values in code
 
@@ -46,5 +34,4 @@ Some settings are code, not environment variables:
 
 ## Related guides
 
-- [Environment and bindings](/docs/tooling/environment)
-- [Environment reference](/docs/reference/environment)
+- [Environment and bindings](/docs/reference/environment)

@@ -33,7 +33,7 @@ Every use case in `src/modules/*/use-cases/`, by its file name, and every other 
 
 The server functions without `authorized` run `withRequest` or `withRateLimit` and need no session: <RepositoryFact name="publicUseCases" />. Outside the server functions, `requireAdmin` on the `/admin` layout and the redirect after sign-in check `admin: ["access"]` with `hasPermission`, and `resolveViewer` (`lesson.viewer.ts`) lets the holders of `course: ["read"]` watch every lesson and download its materials, whatever the lesson's access level.
 
-<RepositoryFact name="uncheckedStatements" /> are declared but not yet checked by any server function.
+No server function checks <RepositoryFact name="uncheckedStatements" />; the `/preview/landing` route checks `page: ["update"]` with `requirePermission`.
 
 ## Checking a permission
 
@@ -47,6 +47,11 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
   if (!isAdmin(result.session.user.role)) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
+
+  if (lacksStaffTwoFactor(result.session.user)) {
+    throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
+  }
+
   return result
 }
 ```

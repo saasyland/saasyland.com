@@ -38,7 +38,7 @@ bun run dev
 
 - Drizzle Studio：ローカルのデータベースには `bun run db:studio:local`。`:preview` と `:production` には、対応する環境ファイルに `CLOUDFLARE_*` 変数が必要です。
 - Local Explorer：`bun run dev` の実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` で開発サーバーの D1 のテーブル、KV のキー、R2 のオブジェクトを確認できます。
-- ローカルのテスト用データベース：`vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`。`DB` の `test` の ID は [環境ファイルと環境変数](/docs/reference/environment)にあります。
+- ローカルのテスト用データベース：`vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`。`DB` の `test` の ID は [環境とバインディング](/docs/reference/environment)にあります。
 
 ## 生成されたファイルを修正する
 

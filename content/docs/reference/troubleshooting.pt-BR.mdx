@@ -42,7 +42,7 @@ metaTitle: "Erros comuns e como corrigi-los"
 
 **`cloudflare-config.test.ts` falha em um binding.** Um modo em `cloudflare.config.ts` não tem um binding que `development` declara (`DB`, `CACHE`, `MEDIA` ou `BUNDLES`), deixa um recurso de `preview` ou `production` sem o seu ID ou nome ou, no caso da produção, compartilha um recurso com o preview. Crie os recursos no Cloudflare e coloque os IDs e nomes deles no Worker do modo.
 
-**O deploy para em `prepare-deploy-secrets.ts`.** Um secret que o `cloudflare.config.ts` declara para o modo está ausente, vazio ou é um placeholder em `.env.<environment>`. `Set …` informa as chaves ausentes ou vazias, e `Replace the placeholders …` as chaves que trazem um valor entre colchetes, como `[UPDATE]`, ou uma palavra como `TODO` ou `changeme`; nenhuma das duas mensagens mostra um valor. [Scripts do package.json](/docs/tooling/scripts) lista todos os placeholders que ele rejeita. Coloque os valores reais no arquivo e execute o deploy de novo.
+**O deploy para em `prepare-deploy-secrets.ts`.** Um secret que o `cloudflare.config.ts` declara para o modo está ausente, vazio ou é um placeholder em `.env.<environment>`. `Set …` informa as chaves ausentes ou vazias, e `Replace the placeholders …` as chaves que trazem um valor entre colchetes, como `[UPDATE]`, ou uma palavra como `TODO` ou `changeme`; nenhuma das duas mensagens mostra um valor. [Scripts do package.json](/docs/reference/package-scripts) lista todos os placeholders que ele rejeita. Coloque os valores reais no arquivo e execute o deploy de novo.
 
 **O deploy para em `auth:verify`.** Um client ID OAuth em `.env.<environment>` não está no formato do seu provedor, então o provedor recusaria o login. O erro informa a variável, o arquivo e o provedor sem mostrar o valor, por exemplo `AUTH_GOOGLE_CLIENT_ID in .env.production is not a Google OAuth client ID.` Copie o client ID do console do provedor (para o Google, veja a entrada sobre `invalid_client` mais abaixo) e execute `bun run auth:verify:<environment>` para verificá-lo de novo.
 
@@ -62,5 +62,4 @@ metaTitle: "Erros comuns e como corrigi-los"
 ## Páginas relacionadas
 
 - [Depuração local](/docs/guides/local-debugging)
-- [Perguntas frequentes](/docs/reference/faq)
 - [Ambiente e bindings](/docs/reference/environment)

@@ -1,5 +1,5 @@
 {
   "title": "Ferramentas",
-  "pages": ["environment", "database", "vite-plus", "agent-skills", "scripts"],
+  "pages": ["database", "vite-plus", "agent-skills"],
   "icon": "Wrench"
 }

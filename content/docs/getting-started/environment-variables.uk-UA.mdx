@@ -13,23 +13,11 @@ openssl rand -base64 48
 
 Використайте згенероване значення як `AUTH_SECRET`, з окремим секретом для кожного розгорнутого середовища.
 
-`cloudflare.config.ts` оголошує кожен секрет Worker через `bindings.secret()`, а кожну звичайну змінну через `bindings.text()`, у кожному режимі, який її має:
-
-<RepositoryTable columns={["Змінна", "Тип", "Режими"]} name="workerVariables" />
-
-- `AUTH_SECRET` — секрет Better Auth для підписування й шифрування. Пари `AUTH_GITHUB_` і `AUTH_GOOGLE_` — це OAuth-застосунки GitHub і Google, а застосунок GitHub ще й автентифікує запит кількості зірок на GitHub.
-- `RESEND_API_KEY` — API-ключ Resend, а `RESEND_EMAIL_FROM` — типова адреса відправника.
-- `POLAR_SERVER` має значення `sandbox` для розробки й preview та `production` для production. `POLAR_ACCESS_TOKEN` і `POLAR_ORGANIZATION_ID` дають доступ до API Polar і до організації з ліцензійними ключами та замовленнями, `POLAR_WEBHOOK_SECRET` перевіряє вебхуки Polar на `/api/auth/polar/webhooks`, а три значення `POLAR_PRODUCT_ID_` — це продукти Polar для трьох тарифів оформлення замовлення.
-- `CLOUDFLARE_ACCOUNT_ID` і необов'язковий `CLOUDFLARE_ANALYTICS_TOKEN` дають екрану аналітики в адмін-панелі змогу читати кількість переглядів з Analytics Engine.
-- Три ключі `GITHUB_APP_` — це GitHub App, через яку редактор блогу робить коміти; див. [GitHub App](/docs/integrations/github-app).
-
-`development`, `preview` і `production` оголошують усі секрети вище, крім `CLOUDFLARE_ANALYTICS_TOKEN` і трьох ключів `GITHUB_APP_`. `bun run dev` читає їх з `.env.development`, а `deploy:preview` і `deploy:production` вивантажують їх з `.env.preview` і `.env.production`. Серверний код читає їх через `import { env } from "cloudflare:workers"`. Жоден не має префікса `VITE_`, бо Vite відкриває такі значення браузеру. `.env.example` перелічує ті самі ключі блоками, по одному на модуль, разом із `CLOUDFLARE_DATABASE_ID` і `CLOUDFLARE_ACCESS_TOKEN`, які не є секретами Worker: їх читає лише драйвер D1 HTTP у Drizzle Kit, разом із `CLOUDFLARE_ACCOUNT_ID`, з `.env.preview` або `.env.production` для Drizzle Studio та інтроспекції, тоді як застосунок використовує прив'язку `DB`. `src/platform/__test__/cloudflare-config.test.ts` завершується помилкою, коли `.env.example` і оголошені секрети розходяться.
+Заповніть кожен ключ у своїй копії. На сторінці [Середовище та прив'язки](/docs/reference/environment#variables) пояснено, для чого кожен ключ і які режими його оголошують; `src/platform/__test__/cloudflare-config.test.ts` завершується помилкою, коли `.env.example` і оголошені секрети різняться.
 
 Лише `test` оголошує `CLOUDFLARE_ANALYTICS_TOKEN` і три ключі `GITHUB_APP_`, з фіктивними значеннями й ключем лише для тестів у `.env.test`. Розгорнутий Worker працює й без них: без токена екран аналітики повідомляє, що кількість переглядів не налаштовано (див. [Аналітика](/docs/features/analytics#setting-it-up)), а без ключів GitHub App редактор блогу показує підказку з налаштування замість помилки. Додайте їх до розгорнутого Worker через `vp exec cf workers secrets update`; наступні розгортання їх зберігають.
 
 `.env.development` також може задавати `LOCAL_ADMIN_PASSWORD` — пароль, який `bun run db:seed:local` призначає локальному адміністраторові; це не секрет Worker, і він ніколи не залишає вашого комп’ютера. Див. [Локальні початкові дані](/docs/tooling/database#the-local-seed).
-
-`AFFONSO_PROGRAM_ID` не є секретом і відсутній у `.env.example`. Це публічний ID програми Affonso, потрібний для відстеження партнерських рекомендацій, тому це звичайна змінна, яку задають через `bindings.text()` лише в режимі, що приймає справжні платежі: `production` задає ID програми SaaSy Land, а `test` — фіктивний ID для браузерних тестів. Відстеження працює лише тоді, коли Worker має цей ID і програма відкрита: сьогодні `AFFILIATE_PROGRAM` дорівнює <RepositoryFact name="affiliateProgram" />. Див. [Відкриття програми](/docs/features/affiliates#opening-the-programme).
 
 ## Значення в коді
 
@@ -46,5 +34,4 @@ openssl rand -base64 48
 
 ## Пов’язані посібники
 
-- [Середовища та прив’язки](/docs/tooling/environment)
-- [Довідник із середовища](/docs/reference/environment)
+- [Середовище та прив'язки](/docs/reference/environment)

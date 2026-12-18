@@ -1,8 +1,8 @@
 ---
 title: "Strumenti"
-description: "La toolchain: ambienti, database, Vite+, skill per agenti e script di package.json."
-metaTitle: "Strumenti: ambienti, database e Vite+"
-metaDescription: "La toolchain: variabili d’ambiente e secret, i database locali e remoti, Vite+, le skill per agenti e ogni script di package.json."
+description: "La toolchain: database, Vite+ e skill per agenti."
+metaTitle: "Strumenti: database, Vite+ e skill per agenti"
+metaDescription: "La toolchain: i database locali e remoti, Vite+ per il server di sviluppo, le build e i controlli, e le skill per agenti."
 ---
 
 Il repository usa Bun come gestore di pacchetti ed esecutore di script e Vite+ (`vp`) per il server di sviluppo, le build, i test, il linting e la formattazione. La CLI `cf` di Cloudflare, eseguita su Node tramite `vp exec cf`, distribuisce il Worker che `cloudflare.config.ts` dichiara per ogni modalità e applica le migrazioni D1, e Playwright esegue i test nel browser.

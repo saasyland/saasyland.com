@@ -5,7 +5,7 @@ metaTitle: "Cloudflare R2 : buckets des médias et modèles"
 metaDescription: "Les buckets MEDIA et BUNDLES : stockage privé des vidéos, ressources et couvertures des cours, et bundles de modèles de la CLI, servis par le Worker."
 ---
 
-Chaque mode lie un bucket R2 sous le nom `MEDIA` dans `cloudflare.config.ts`, et [Fichiers et variables d’environnement](/docs/reference/environment) donne le bucket de chaque mode. Les buckets sont privés : l’accès public et l’URL `r2.dev` restent désactivés, et chaque lecture passe par le Worker. La fonctionnalité des licences lie un second bucket, `BUNDLES`, pour les bundles de modèles de la CLI (voir [Bundles de modèles](#template-bundles)).
+Chaque mode lie un bucket R2 sous le nom `MEDIA` dans `cloudflare.config.ts`, et [Environnement et bindings](/docs/reference/environment) donne le bucket de chaque mode. Les buckets sont privés : l’accès public et l’URL `r2.dev` restent désactivés, et chaque lecture passe par le Worker. La fonctionnalité des licences lie un second bucket, `BUNDLES`, pour les bundles de modèles de la CLI (voir [Bundles de modèles](#template-bundles)).
 
 ## Organisation des objets
 

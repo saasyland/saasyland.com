@@ -5,7 +5,7 @@ metaTitle: "よく使うコマンド：開発、テスト、チェック"
 metaDescription: "SaaSy Land の作業の各場面で使うコマンド。開発サーバー、1 つのテストファイル、コミット前とプルリクエスト前のチェック、データベース、ビルド。"
 ---
 
-コマンドはすべてリポジトリのルートで実行します。`bun run <script>` は `package.json` のスクリプトを呼び出します。すべてのスクリプトとその実行内容は [package.json のスクリプト](/docs/tooling/scripts)にあります。このページでは、よく使うものを使う場面ごとにまとめます。
+コマンドはすべてリポジトリのルートで実行します。`bun run <script>` は `package.json` のスクリプトを呼び出します。すべてのスクリプトとその実行内容は [package.json のスクリプト](/docs/reference/package-scripts)にあります。このページでは、よく使うものを使う場面ごとにまとめます。
 
 ## 作業を始める
 
@@ -52,7 +52,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-この順番で実行し、どれも終了コード 0 で終わる必要があります。それぞれが何を実行するかは [package.json のスクリプト](/docs/tooling/scripts)で説明しています。ローカルでは、Playwright が `PLAYWRIGHT_BASE_URL` で指定したポートでテスト用 Worker をビルドして起動し、ワークツリーごとに専用のポートを使います。[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)を参照してください。
+この順番で実行し、どれも終了コード 0 で終わる必要があります。それぞれが何を実行するかは [package.json のスクリプト](/docs/reference/package-scripts)で説明しています。ローカルでは、Playwright が `PLAYWRIGHT_BASE_URL` で指定したポートでテスト用 Worker をビルドして起動し、ワークツリーごとに専用のポートを使います。[他のワークツリーと並行して実行する](/docs/testing/browser-tests#running-beside-other-worktrees)を参照してください。
 
 プルリクエストには、すべてのロケールの変更履歴のエントリも追加します。形式は [Git とプルリクエスト](/docs/conventions/git-workflow#changelog-entries)で説明しています。
 
@@ -92,6 +92,6 @@ bun run deploy:preview
 
 ## 関連ページ
 
-- [package.json のスクリプト](/docs/tooling/scripts)
+- [package.json のスクリプト](/docs/reference/package-scripts)
 - [データベース](/docs/tooling/database)
 - [ローカルでのデバッグ](/docs/guides/local-debugging)

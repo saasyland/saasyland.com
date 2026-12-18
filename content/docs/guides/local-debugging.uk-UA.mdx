@@ -38,7 +38,7 @@ bun run dev
 
 - Drizzle Studio: `bun run db:studio:local` для локальної бази; `:preview` і `:production` потребують змінних `CLOUDFLARE_*` у відповідному файлі середовища.
 - Local Explorer: поки працює `bun run dev`, `/cdn-cgi/local/explorer` на <RepositoryFact name="devServerOrigin" /> показує таблиці D1, ключі KV та об'єкти R2 dev-сервера.
-- Локальна тестова база: `vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`, з ідентифікатором `test` для `DB` зі сторінки [Файли та змінні середовища](/docs/reference/environment).
+- Локальна тестова база: `vp exec cf d1 raw <database ID> --local --persist-to .cloudflare/test-state --sql "SELECT email, role FROM user"`, з ідентифікатором `test` для `DB` зі сторінки [Середовище та прив'язки](/docs/reference/environment).
 
 ## Виправляйте згенеровані файли
 

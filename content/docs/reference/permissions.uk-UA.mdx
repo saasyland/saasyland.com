@@ -35,7 +35,7 @@ metaDescription: "Ролі, декларації дозволів, які їм �
 
 Серверні функції без `authorized` виконують `withRequest` або `withRateLimit` і не потребують сесії: <RepositoryFact name="publicUseCases" />. Поза серверними функціями `requireAdmin` у layout-і `/admin` і перенаправлення після входу перевіряють `admin: ["access"]` через `hasPermission`, а `resolveViewer` (`lesson.viewer.ts`) дозволяє власникам `course: ["read"]` дивитися кожен урок і завантажувати його матеріали незалежно від рівня доступу уроку.
 
-<RepositoryFact name="uncheckedStatements" /> оголошено, але поки що жодна серверна функція їх не перевіряє.
+Жодна серверна функція не перевіряє <RepositoryFact name="uncheckedStatements" />; маршрут `/preview/landing` перевіряє `page: ["update"]` через `requirePermission`.
 
 ## Перевірка дозволу
 
@@ -49,6 +49,11 @@ export const requireAdmin = async (context: ProtectedRouteContext) => {
   if (!isAdmin(result.session.user.role)) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
+
+  if (lacksStaffTwoFactor(result.session.user)) {
+    throw redirect({ replace: true, search: { redirect: context.location.publicHref }, to: ROUTES.AUTH.TWO_FACTOR_SETUP })
+  }
+
   return result
 }
 ```

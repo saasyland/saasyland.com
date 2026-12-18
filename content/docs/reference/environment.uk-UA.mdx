@@ -1,9 +1,21 @@
 ---
-title: "Файли та змінні середовища"
-description: "Файли середовища, секрети й прив'язки Cloudflare для кожного режиму з cloudflare.config.ts."
+title: "Середовище та прив'язки"
+description: "Режими, прив'язки, секрети та файли середовища Worker."
+metaDescription: "Чотири режими cloudflare.config.ts, прив’язки кожного з них, потрібні їм секрети й файли середовища, які читають інструменти."
 ---
 
-## Файли середовища
+## Режими [#modes]
+
+`cloudflare.config.ts` описує Worker у чотирьох режимах. Його `defineWorker(({ mode }) => …)` повертає повну конфігурацію Worker для кожного режиму, записану білдерами `bindings` з `cf/config`, і відхиляє будь-який інший режим. Параметр Vite `--mode` вибирає один із них для dev-сервера та збірок (`vp dev --mode development`, `vp build --mode preview`), Build Output його записує, а `cf deploy --prebuilt` розгортає Worker цього режиму:
+
+| Режим         | Вибирається через                           | Прив'язки                                       | Секрети з          |
+| ------------- | ------------------------------------------- | ----------------------------------------------- | ------------------ |
+| `development` | `bun run dev`                               | Локальні D1, KV і R2 у `.cloudflare/state`      | `.env.development` |
+| `preview`     | `build:preview`, `deploy:preview`           | D1, KV і R2 preview                             | `.env.preview`     |
+| `production`  | `build:production`, `deploy:production`     | Продакшн D1, KV і R2                            | `.env.production`  |
+| `test`        | `build:test`, `start:test`, `db:reset:test` | Локальні D1, KV і R2 у `.cloudflare/test-state` | `.env.test`        |
+
+## Файли середовища [#environment-files]
 
 | Файл               | У репозиторії | Хто використовує                                                                                                                                 |
 | ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -15,7 +27,7 @@ description: "Файли середовища, секрети й прив'язк
 
 Dev-сервер і `start:test` читають секрети, які оголошує їхній режим, з `.env`, `.env.local`, `.env.<mode>` і `.env.<mode>.local`. Скрипти розгортання читають лише `.env.preview` або `.env.production`.
 
-## Змінні
+## Змінні [#variables]
 
 `cloudflare.config.ts` оголошує секрети Worker через `bindings.secret()`, а його звичайні змінні через `bindings.text()`, у кожному режимі, який їх має:
 
@@ -42,7 +54,16 @@ Dev-сервер і `start:test` читають секрети, які огол�
 
 `VITE_GITHUB_TEST_STAR_COUNT` — єдина змінна `VITE_`, оголошена у `src/types/vite-env.d.ts` у корені репозиторію; публічна URL-адреса та домен — це константи в `src/presentation/branding`.
 
-## Прив'язки
+## Прив'язки [#bindings]
+
+| Прив'язка   | Тип              | Для чого                                                                                                                                                                                |
+| ----------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DB`        | База даних D1    | Усі таблиці, зокрема сесії та лічильники обмеження частоти запитів                                                                                                                      |
+| `CACHE`     | Простір імен KV  | Кількість зірок на GitHub, знімок цін Polar і токен встановлення GitHub App                                                                                                             |
+| `MEDIA`     | Бакет R2         | Відео, матеріали уроків і обкладинки курсів, які `serveMedia`, `serveAttachment` і `serveCover` віддають під `/media/`; логотип компанії під `/media/logos/` віддає `serveBusinessLogo` |
+| `BUNDLES`   | Бакет R2         | Бандли шаблонів CLI, які `serveBundle` віддає під `/bundles/`                                                                                                                           |
+| `ANALYTICS` | Analytics Engine | Перегляди сторінок і розпочаті оформлення замовлень, підраховані без cookie ([Аналітика](/docs/features/analytics))                                                                     |
+| `ASSETS`    | Статичні ресурси | Попередньо відрендерені сторінки та файли з `public`                                                                                                                                    |
 
 Кожен режим прив'язує D1 як `DB`, KV як `CACHE`, а R2 як `MEDIA` і `BUNDLES`, до цих ідентифікаторів баз даних, ідентифікаторів просторів імен і назв бакетів:
 
@@ -50,8 +71,15 @@ Dev-сервер і `start:test` читають секрети, які огол�
 
 Кожен режим також прив'язує `ASSETS` до статичних файлів збірки, а `ANALYTICS` — до набору даних Analytics Engine, який у `development` і `test` відкидає записи. `src/platform/__test__/cloudflare-config.test.ts`, частина кожного запуску тестів, завершується помилкою, коли режим прив'язує інші назви D1, KV чи R2, ніж `development`, коли `preview` або `production` залишає ресурс без ідентифікатора чи назви, щоб `cf deploy --no-provision` ніколи його не створював, коли ці два режими мають спільний ресурс між собою або з `development` і `test`, і коли `development` або `test` звертається до віддаленого ресурсу. Бакети R2 прив'язуються за назвою і мають існувати до розгортання; бакети `development` і `test` локальні й налаштування не потребують.
 
+Під час розробки використовуються лише локальні прив'язки, тож `bun run dev` ніколи не торкається даних preview чи продакшну; [База даних](/docs/tooling/database#three-databases) пояснює, чому кожна прив'язка локальна. Поки працює dev-сервер, Local Explorer за адресою `/cdn-cgi/local/explorer` на <RepositoryFact name="devServerOrigin" /> показує локальні дані D1, KV і R2. Курси однакові в кожному середовищі: `bun run db:seed:local` імпортує програму курсів локально, а `bun run courses:sync:preview` копіює опубліковані курси production на preview ([Дані курсів у кожному середовищі](/docs/tooling/database#course-data-in-each-environment)).
+
+## Тести [#tests]
+
+Vitest завантажує `.env.test` через `test.env` і розв'язує `cloudflare:workers` у `src/platform/testing/mocks/cloudflare.ts`, який надає в пам'яті D1, KV і бакет для кожної прив'язки R2; `src/platform/testing/mocks/cache.ts` підміняє кеш Workers. Playwright використовує режим `test` і його точку входу `src/platform/testing/worker.ts`. Жодному з них не потрібні справжні облікові дані.
+
 ## Пов'язані сторінки
 
 - [Змінні середовища](/docs/getting-started/environment-variables)
 - [Шар платформи](/docs/architecture/platform-layer)
 - [Розгортання preview-версії](/docs/getting-started/deploy-preview)
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)

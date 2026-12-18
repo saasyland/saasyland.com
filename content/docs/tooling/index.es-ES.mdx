@@ -1,8 +1,8 @@
 ---
 title: "Herramientas"
-description: "La cadena de herramientas: entornos, la base de datos, Vite+, las skills para agentes y los scripts de package.json."
-metaDescription: "Variables de entorno y secretos, bases de datos locales y remotas, Vite+, skills para agentes y cada script de package.json."
-metaTitle: "Herramientas: entornos, base de datos y Vite+"
+description: "La cadena de herramientas: la base de datos, Vite+ y las skills para agentes."
+metaDescription: "Bases de datos locales y remotas, Vite+ para el servidor de desarrollo, las builds y las comprobaciones, y skills para agentes."
+metaTitle: "Herramientas: base de datos, Vite+ y skills"
 ---
 
 El repositorio usa Bun como gestor de paquetes y ejecutor de scripts, y Vite+ (`vp`) para el servidor de desarrollo, las compilaciones, las pruebas, el linting y el formateo. La CLI `cf` de Cloudflare, que se ejecuta en Node a través de `vp exec cf`, despliega el Worker que `cloudflare.config.ts` declara para cada modo y aplica las migraciones de D1, y Playwright ejecuta las pruebas en el navegador.

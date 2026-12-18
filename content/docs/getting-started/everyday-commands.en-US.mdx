@@ -5,7 +5,7 @@ metaTitle: "Everyday commands: dev server, tests and checks"
 metaDescription: "The commands for each moment of work on SaaSy Land: the dev server, one test file, the checks before a commit and a pull request, the database and builds."
 ---
 
-Run every command from the repository root. Each `bun run <script>` calls a script from `package.json`, and [Package scripts](/docs/tooling/scripts) lists every one of them with what it runs. This page groups the ones you need most by the moment you need them.
+Run every command from the repository root. Each `bun run <script>` calls a script from `package.json`, and [Package scripts](/docs/reference/package-scripts) lists every one of them with what it runs. This page groups the ones you need most by the moment you need them.
 
 ## Start working
 
@@ -52,7 +52,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-Run them in this order; each one must exit with code 0. [Package scripts](/docs/tooling/scripts) says what each one runs. Locally, Playwright builds and starts the test Worker on the port that `PLAYWRIGHT_BASE_URL` names, and each worktree takes its own: see [Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
+Run them in this order; each one must exit with code 0. [Package scripts](/docs/reference/package-scripts) says what each one runs. Locally, Playwright builds and starts the test Worker on the port that `PLAYWRIGHT_BASE_URL` names, and each worktree takes its own: see [Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 The pull request also adds its changelog entry in every locale; [Git and pull requests](/docs/conventions/git-workflow#changelog-entries) explains the format.
 
@@ -92,6 +92,6 @@ bun run deploy:preview
 
 ## Related pages
 
-- [Package scripts](/docs/tooling/scripts)
+- [Package scripts](/docs/reference/package-scripts)
 - [Database](/docs/tooling/database)
 - [Local debugging](/docs/guides/local-debugging)

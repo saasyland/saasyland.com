@@ -5,7 +5,7 @@ metaTitle: "Cloudflare R2：メディアとテンプレートのバケット"
 metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの資料、コースのカバー画像の非公開ストレージと CLI のテンプレートバンドル。いずれも Worker が配信します。"
 ---
 
-どのモードも、`cloudflare.config.ts` で R2 バケットを `MEDIA` としてバインドします。各モードのバケットは[環境ファイルと環境変数](/docs/reference/environment)にあります。バケットは非公開です。パブリックアクセスと `r2.dev` の URL は無効のままで、すべての読み取りは Worker を経由します。ライセンス機能は、CLI のテンプレートバンドル用に 2 つ目のバケット `BUNDLES` をバインドします（[テンプレートバンドル](#template-bundles)を参照）。
+どのモードも、`cloudflare.config.ts` で R2 バケットを `MEDIA` としてバインドします。各モードのバケットは[環境とバインディング](/docs/reference/environment)にあります。バケットは非公開です。パブリックアクセスと `r2.dev` の URL は無効のままで、すべての読み取りは Worker を経由します。ライセンス機能は、CLI のテンプレートバンドル用に 2 つ目のバケット `BUNDLES` をバインドします（[テンプレートバンドル](#template-bundles)を参照）。
 
 ## オブジェクトの配置
 

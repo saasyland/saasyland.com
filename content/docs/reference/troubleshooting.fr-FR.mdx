@@ -42,7 +42,7 @@ metaTitle: "Dépannage : erreurs courantes et solutions"
 
 **`cloudflare-config.test.ts` échoue sur un binding.** Un mode de `cloudflare.config.ts` n’a pas un binding que `development` déclare (`DB`, `CACHE`, `MEDIA` ou `BUNDLES`), laisse une ressource de `preview` ou de `production` sans son identifiant ou son nom ou, pour la production, partage une ressource avec la preview. Créez les ressources dans Cloudflare et inscrivez leurs identifiants et leurs noms dans le Worker du mode.
 
-**Le déploiement s’arrête à `prepare-deploy-secrets.ts`.** Un secret que `cloudflare.config.ts` déclare pour le mode est absent, vide ou un espace réservé dans `.env.<environment>`. `Set …` nomme les clés absentes ou vides, et `Replace the placeholders …` celles qui contiennent une valeur entre crochets, comme `[UPDATE]`, ou un mot comme `TODO` ou `changeme` ; aucun des deux n’affiche de valeur. [Scripts de package.json](/docs/tooling/scripts) liste tous les espaces réservés qu’il refuse. Placez les vraies valeurs dans le fichier et relancez le déploiement.
+**Le déploiement s’arrête à `prepare-deploy-secrets.ts`.** Un secret que `cloudflare.config.ts` déclare pour le mode est absent, vide ou un espace réservé dans `.env.<environment>`. `Set …` nomme les clés absentes ou vides, et `Replace the placeholders …` celles qui contiennent une valeur entre crochets, comme `[UPDATE]`, ou un mot comme `TODO` ou `changeme` ; aucun des deux n’affiche de valeur. [Scripts de package.json](/docs/reference/package-scripts) liste tous les espaces réservés qu’il refuse. Placez les vraies valeurs dans le fichier et relancez le déploiement.
 
 **Le déploiement s’arrête à `auth:verify`.** Un identifiant client OAuth de `.env.<environment>` n’a pas le format de son fournisseur, qui refuserait donc la connexion. L’erreur nomme la variable, le fichier et le fournisseur sans afficher la valeur, par exemple `AUTH_GOOGLE_CLIENT_ID in .env.production is not a Google OAuth client ID.` Copiez l’identifiant client depuis la console du fournisseur (pour Google, voir l’entrée `invalid_client` ci-dessous) et lancez `bun run auth:verify:<environment>` pour le vérifier de nouveau.
 
@@ -62,5 +62,4 @@ metaTitle: "Dépannage : erreurs courantes et solutions"
 ## Pages associées
 
 - [Débogage en local](/docs/guides/local-debugging)
-- [Questions fréquentes](/docs/reference/faq)
 - [Environnement et bindings](/docs/reference/environment)

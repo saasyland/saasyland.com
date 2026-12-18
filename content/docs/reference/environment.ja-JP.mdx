@@ -1,9 +1,21 @@
 ---
-title: "環境ファイルと環境変数"
-description: "cloudflare.config.ts の development、test、preview、production の各モードが使う環境ファイル、シークレットと変数、Cloudflare バインディングの一覧です。"
+title: "環境とバインディング"
+description: "Worker のモード、バインディング、シークレット、環境ファイルです。"
+metaDescription: "cloudflare.config.ts の 4 つのモード、各モードのバインディング、必要なシークレット、ツールが読み込む環境ファイル。"
 ---
 
-## 環境ファイル
+## モード [#modes]
+
+`cloudflare.config.ts` は 4 つのモードで Worker を記述します。その `defineWorker(({ mode }) => …)` は、`cf/config` の `bindings` ビルダーで書かれた完全な Worker の設定をモードごとに 1 つ返し、それ以外のモードは拒否します。開発サーバーとビルドでは Vite の `--mode` でモードを選び（`vp dev --mode development`、`vp build --mode preview`）、Build Output がそのモードを記録して、`cf deploy --prebuilt` がそのモードの Worker をデプロイします。
+
+| モード        | 選択元                                      | バインディング                                   | シークレットの読み込み元 |
+| ------------- | ------------------------------------------- | ------------------------------------------------ | ------------------------ |
+| `development` | `bun run dev`                               | `.cloudflare/state` 内のローカル D1、KV、R2      | `.env.development`       |
+| `preview`     | `build:preview`, `deploy:preview`           | プレビュー用 D1、KV、R2                          | `.env.preview`           |
+| `production`  | `build:production`, `deploy:production`     | 本番用 D1、KV、R2                                | `.env.production`        |
+| `test`        | `build:test`, `start:test`, `db:reset:test` | `.cloudflare/test-state` 内のローカル D1、KV、R2 | `.env.test`              |
+
+## 環境ファイル [#environment-files]
 
 | ファイル           | コミット対象 | 使用箇所                                                                                                                                               |
 | ------------------ | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -15,7 +27,7 @@ description: "cloudflare.config.ts の development、test、preview、production
 
 開発サーバーと `start:test` は、自分のモードが宣言するシークレットを `.env`、`.env.local`、`.env.<mode>`、`.env.<mode>.local` から読み取ります。デプロイスクリプトが読むのは `.env.preview` か `.env.production` だけです。
 
-## 変数
+## 変数 [#variables]
 
 `cloudflare.config.ts` は、Worker のシークレットを `bindings.secret()` で、プレーンな変数を `bindings.text()` で、それぞれを持つモードごとに宣言します。
 
@@ -42,7 +54,16 @@ description: "cloudflare.config.ts の development、test、preview、production
 
 `VITE_` 変数は `VITE_GITHUB_TEST_STAR_COUNT` だけで、リポジトリのルートにある `src/types/vite-env.d.ts` で宣言しています。公開 URL とドメインは `src/presentation/branding` の定数です。
 
-## バインディング
+## バインディング [#bindings]
+
+| バインディング | 種類             | 用途                                                                                                                                                                              |
+| -------------- | ---------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `DB`           | D1 データベース  | セッションとレート制限のカウンターを含む、すべてのテーブル                                                                                                                        |
+| `CACHE`        | KV 名前空間      | GitHub のスター数、Polar の価格スナップショット、GitHub App のインストールトークン                                                                                                |
+| `MEDIA`        | R2 バケット      | 動画、レッスンの資料、コースのカバー画像。`serveMedia`、`serveAttachment`、`serveCover` が `/media/` 配下で配信。事業者のロゴは `serveBusinessLogo` が `/media/logos/` 配下で配信 |
+| `BUNDLES`      | R2 バケット      | CLI のテンプレートバンドル。`serveBundle` が `/bundles/` 配下で配信                                                                                                               |
+| `ANALYTICS`    | Analytics Engine | Cookie を使わずに数えるページビューと開始されたチェックアウト（[アナリティクス](/docs/features/analytics)）                                                                       |
+| `ASSETS`       | 静的アセット     | プリレンダリング済みのページと `public` のファイル                                                                                                                                |
 
 どのモードも D1 を `DB`、KV を `CACHE`、R2 を `MEDIA` と `BUNDLES` としてバインドし、次のデータベース ID、名前空間 ID、バケット名に結び付けます。
 
@@ -50,8 +71,15 @@ description: "cloudflare.config.ts の development、test、preview、production
 
 どのモードも、さらに `ASSETS` をビルドの静的ファイルに、`ANALYTICS` を Analytics Engine のデータセットにバインドします。このデータセットは `development` と `test` では書き込みを破棄します。すべてのテスト実行に含まれる `src/platform/__test__/cloudflare-config.test.ts` は、あるモードが `development` と異なる D1、KV、R2 の名前をバインドしている場合、`cf deploy --no-provision` が決してリソースを作成しないよう `preview` か `production` が ID や名前のないリソースを残している場合、この 2 つが互いに、または `development` や `test` とリソースを共有している場合、そして `development` か `test` がリモートのリソースに接続する場合に失敗します。R2 バケットは名前でバインドされ、デプロイの前に存在している必要があります。`development` と `test` のバケットはローカルにあり、準備は必要ありません。
 
+開発環境ではローカルのバインディングだけを使うため、`bun run dev` がプレビューや本番のデータに触れることはありません。各バインディングがローカルである理由は[データベース](/docs/tooling/database#three-databases)で説明しています。開発サーバーの実行中は、<RepositoryFact name="devServerOrigin" /> の `/cdn-cgi/local/explorer` にある Local Explorer で、ローカルの D1、KV、R2 のデータを確認できます。どの環境でもコースは同じです。ローカルでは `bun run db:seed:local` がカリキュラムをインポートし、プレビューには `bun run courses:sync:preview` が本番の公開済みコースをコピーします（[各環境のコースデータ](/docs/tooling/database#course-data-in-each-environment)）。
+
+## テスト [#tests]
+
+Vitest は `test.env` を通じて `.env.test` を読み込み、`cloudflare:workers` を `src/platform/testing/mocks/cloudflare.ts` に解決します。これによりインメモリの D1、KV、R2 バインディングごとのバケットが提供されます。`src/platform/testing/mocks/cache.ts` は Workers のキャッシュをスタブします。Playwright は `test` モードと、そのエントリーである `src/platform/testing/worker.ts` を使います。どちらも本物の認証情報を必要としません。
+
 ## 関連ページ
 
 - [環境変数](/docs/getting-started/environment-variables)
 - [プラットフォーム層](/docs/architecture/platform-layer)
 - [プレビューをデプロイする](/docs/getting-started/deploy-preview)
+- [Cloudflare Workers](/docs/integrations/cloudflare-workers)

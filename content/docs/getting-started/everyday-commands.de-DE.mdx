@@ -5,7 +5,7 @@ metaTitle: "Befehle für den Alltag: Dev-Server, Tests, Prüfungen"
 metaDescription: "Die Befehle für jeden Arbeitsschritt an SaaSy Land: Dev-Server, eine Testdatei, die Prüfungen vor Commit und Pull-Request, Datenbank und Builds."
 ---
 
-Führe jeden Befehl im Stammverzeichnis des Repositorys aus. Jedes `bun run <script>` ruft ein Skript aus `package.json` auf, und [Skripte in package.json](/docs/tooling/scripts) listet sie alle mit dem, was sie ausführen. Diese Seite ordnet die wichtigsten nach dem Moment, in dem du sie brauchst.
+Führe jeden Befehl im Stammverzeichnis des Repositorys aus. Jedes `bun run <script>` ruft ein Skript aus `package.json` auf, und [Skripte in package.json](/docs/reference/package-scripts) listet sie alle mit dem, was sie ausführen. Diese Seite ordnet die wichtigsten nach dem Moment, in dem du sie brauchst.
 
 ## Mit der Arbeit beginnen
 
@@ -52,7 +52,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-Führe sie in dieser Reihenfolge aus; jeder Befehl muss mit dem Exit-Code 0 enden. Was jeder davon ausführt, steht unter [Skripte in package.json](/docs/tooling/scripts). Lokal baut Playwright den Test-Worker und startet ihn auf dem Port, den `PLAYWRIGHT_BASE_URL` nennt, und jeder Worktree nimmt einen eigenen: siehe [Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees).
+Führe sie in dieser Reihenfolge aus; jeder Befehl muss mit dem Exit-Code 0 enden. Was jeder davon ausführt, steht unter [Skripte in package.json](/docs/reference/package-scripts). Lokal baut Playwright den Test-Worker und startet ihn auf dem Port, den `PLAYWRIGHT_BASE_URL` nennt, und jeder Worktree nimmt einen eigenen: siehe [Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees).
 
 Der Pull-Request fügt außerdem seinen Changelog-Eintrag in jeder Sprache hinzu; [Git und Pull-Requests](/docs/conventions/git-workflow#changelog-entries) erklärt das Format.
 
@@ -92,6 +92,6 @@ bun run deploy:preview
 
 ## Verwandte Seiten
 
-- [Skripte in package.json](/docs/tooling/scripts)
+- [Skripte in package.json](/docs/reference/package-scripts)
 - [Datenbank](/docs/tooling/database)
 - [Lokales Debugging](/docs/guides/local-debugging)

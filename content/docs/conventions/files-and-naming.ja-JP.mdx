@@ -48,7 +48,7 @@ Cloudflare のコードは目的によって 2 つのフォルダーに分かれ
 `src/presentation/components/custom` には `.tsx` のコンポーネントだけを、フラットなフォルダーに置きます。
 
 - サイトの複数の部分で共有するコンポーネントは最上位に置きます（`custom/data-grid.tsx`、`custom/newsletter-form.tsx`、そしてランディングページと `/app/license` の両方でティアのカードを描画する `custom/pricing.tsx`）。
-- サイトの 1 つの部分のコンポーネントは、その部分のフォルダーに置きます（`custom/courses/curriculum.tsx`、`custom/auth/sign-in-form.tsx`）。
+- サイトの 1 つの部分のコンポーネントは、その部分のフォルダーに置きます（`custom/courses/curriculum.tsx`、`custom/auth/sign-in-form.tsx`）。`/app/settings` と `/admin/settings` が共有する設定のセクションと行は `custom/settings/` に置きます。
 - 複数のウィジェットを持つ管理画面のページには、そのページ用のフォルダーを作ります（`custom/admin/courses/course-form.tsx`、`custom/admin/users/delete-user-dialog.tsx`）。
 - `custom/landing-page/` には、`components/` と `sections/` の 2 つのフォルダーがあります。
 
@@ -56,7 +56,7 @@ Cloudflare のコードは目的によって 2 つのフォルダーに分かれ
 
 次のものは許可されません。
 
-- コンポーネントのフォルダー内の `components/`、`constants/`、`hooks/`、`lib/`、`types/` サブフォルダー。
+- コンポーネントのフォルダー内の `components/`、`constants/`、`hooks/`、`lib/`、`types/` サブフォルダー。唯一の例外は `landing-page/components/` で、セクション同士が共有する部品を置きます。
 - `.tsx` コンポーネントの隣に置く `.ts` ファイル。モーションのトークンは `src/integrations/motion/motion.constants.ts` に、フィールドのヘルパーは `src/integrations/tanstack-form/form.fields.ts` にあります。
 - 半分を遅延読み込みするためにコンポーネントを `x.tsx` と `x-content.tsx` に分割すること、またはベンダーの API にかぶせる `toast` ヘルパーのようなファサード。ベンダーを直接インポートしてください。
 

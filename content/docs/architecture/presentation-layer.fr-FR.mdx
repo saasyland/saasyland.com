@@ -16,10 +16,7 @@ metaTitle: "Couche de présentation : composants, e-mails et styles"
 
 ## Organisation des composants
 
-- Les composants partagés sont des fichiers à plat dans `custom/`, par exemple `footer.tsx`, `navigation.tsx`, `data-grid.tsx` et `locale-switcher.tsx`.
-- Les composants propres à une partie du site se trouvent dans son dossier : `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` ou `settings/`. Les pages d’administration ont leur propre dossier, comme `admin/payments/revenue-chart.tsx` ou `admin/users/reset-password-dialog.tsx`.
-- Chaque fichier contient un seul élément : widget, boîte de dialogue, formulaire ou définition de colonnes. Les colonnes de tableau se trouvent dans `<entity>-columns.tsx`, à côté des autres composants de la page.
-- Les fichiers de route ne font que composer ces composants. Les données partagées par plusieurs fichiers se trouvent dans `src/data` ; une constante utilisée par un seul composant reste dans son fichier.
+[Fichiers et nommage](/docs/conventions/files-and-naming) indique dans quel dossier va un composant, ce qu’un dossier de composants peut contenir et comment ses fichiers sont nommés. Les fichiers de route ne font qu’assembler ces composants.
 
 Chaque composant suit les règles de [Composants et styles](/docs/conventions/components). Les tokens de couleur et l’échelle typographique se trouvent dans [Thème](/docs/ui/theme), et les polices dans [Polices et identité visuelle](/docs/ui/fonts-and-branding).
 

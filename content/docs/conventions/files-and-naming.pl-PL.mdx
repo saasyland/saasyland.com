@@ -48,7 +48,7 @@ Kod Cloudflare leży w dwóch folderach według przeznaczenia: `src/platform/` t
 `src/presentation/components/custom` zawiera wyłącznie komponenty `.tsx`, w płaskich folderach:
 
 - Komponent współdzielony przez różne części serwisu leży na najwyższym poziomie: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` oraz `custom/pricing.tsx`, który renderuje karty pakietów zarówno na stronie głównej, jak i w `/app/license`.
-- Komponent jednej części serwisu leży w jej folderze: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`.
+- Komponent jednej części serwisu leży w jej folderze: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Sekcje i wiersze ustawień współdzielone przez `/app/settings` i `/admin/settings` leżą w `custom/settings/`.
 - Strona administracyjna z kilkoma widżetami dostaje własny folder: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
 - `custom/landing-page/` ma dwa foldery: `components/` i `sections/`.
 
@@ -56,7 +56,7 @@ Jeden widżet, okno dialogowe, formularz lub zestaw kolumn na plik. Kolumny tabe
 
 Niedozwolone:
 
-- Podfoldery `components/`, `constants/`, `hooks/`, `lib/` lub `types/` w folderze komponentów.
+- Podfoldery `components/`, `constants/`, `hooks/`, `lib/` lub `types/` w folderze komponentów. Jedynym wyjątkiem jest `landing-page/components/` z elementami wspólnymi dla jej sekcji.
 - Plik `.ts` obok komponentów `.tsx`. Tokeny animacji znajdują się w `src/integrations/motion/motion.constants.ts`, a funkcje pomocnicze pól w `src/integrations/tanstack-form/form.fields.ts`.
 - Dzielenie komponentu na `x.tsx` i `x-content.tsx`, aby leniwie ładować jego połowę, albo fasada nad API dostawcy, taka jak funkcja pomocnicza `toast`. Importuj bibliotekę dostawcy bezpośrednio.
 

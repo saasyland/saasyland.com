@@ -16,10 +16,7 @@ metaTitle: "Präsentationsschicht: Komponenten, E-Mails und Styles"
 
 ## Komponenten organisieren
 
-- Gemeinsame Komponenten sind flache Dateien in `custom/`, zum Beispiel `footer.tsx`, `navigation.tsx`, `data-grid.tsx` und `locale-switcher.tsx`.
-- Komponenten für einen einzelnen Teil der Website liegen in dessen Ordner: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` oder `settings/`. Admin-Seiten haben einen eigenen Ordner, etwa `admin/payments/revenue-chart.tsx` oder `admin/users/reset-password-dialog.tsx`.
-- Jede Datei enthält ein Widget, einen Dialog, ein Formular oder eine Spaltendefinition. Tabellenspalten liegen in `<entity>-columns.tsx` neben den übrigen Komponenten der Seite.
-- Routendateien setzen diese Komponenten nur zusammen. Daten, die mehrere Dateien teilen, liegen in `src/data`; eine Konstante, die nur eine Komponente nutzt, bleibt in deren Datei.
+[Dateien und Benennung](/docs/conventions/files-and-naming) legt fest, in welchen Ordner eine Komponente gehört, was ein Komponentenordner enthalten darf und wie seine Dateien heißen. Routendateien setzen diese Komponenten nur zusammen.
 
 Jede Komponente folgt den Regeln unter [Komponenten und Styling](/docs/conventions/components). Die Farb-Tokens und die Typografie-Skala stehen unter [Theme](/docs/ui/theme), die Schriften unter [Schriften und Branding](/docs/ui/fonts-and-branding).
 

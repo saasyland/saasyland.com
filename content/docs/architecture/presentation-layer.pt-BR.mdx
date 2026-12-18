@@ -16,10 +16,7 @@ metaTitle: "Camada de apresentação: componentes, e-mails e estilos"
 
 ## Organização dos componentes
 
-- Componentes compartilhados são arquivos planos em `custom/`, por exemplo `footer.tsx`, `navigation.tsx`, `data-grid.tsx` e `locale-switcher.tsx`.
-- Componentes de uma única parte do site ficam na pasta dela: `admin/`, `app/`, `auth/`, `billing/`, `blog/`, `courses/`, `landing-page/`, `product-pages/` ou `settings/`. As páginas do admin têm pasta própria, como em `admin/payments/revenue-chart.tsx` ou `admin/users/reset-password-dialog.tsx`.
-- Cada arquivo contém um widget, diálogo, formulário ou definição de colunas. As colunas de tabela ficam em `<entity>-columns.tsx`, ao lado dos outros componentes da página.
-- Os arquivos de rota apenas compõem esses componentes. Dados compartilhados por vários arquivos ficam em `src/data`; uma constante usada por um único componente permanece no arquivo dele.
+[Arquivos e nomenclatura](/docs/conventions/files-and-naming) diz em que pasta fica um componente, o que uma pasta de componentes pode conter e como seus arquivos são nomeados. Os arquivos de rota apenas compõem esses componentes.
 
 Todo componente segue as regras de [Componentes e estilização](/docs/conventions/components). Os tokens de cor e a escala tipográfica estão em [Tema](/docs/ui/theme), e as fontes em [Fontes e marca](/docs/ui/fonts-and-branding).
 

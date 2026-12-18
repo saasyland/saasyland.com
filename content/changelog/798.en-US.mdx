@@ -1,0 +1,1 @@
+- Changed: the unit test that checks that every public query answers without reading the session now gives the compared-posts and landing-notes queries an empty blog index. A cold load of the whole index could run past the test's time limit on a busy machine, and the test checks the session, not the posts.

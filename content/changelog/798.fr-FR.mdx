@@ -1,0 +1,1 @@
+- Modifié : le test unitaire qui vérifie que chaque requête publique répond sans lire la session donne désormais un index du blog vide aux requêtes des articles comparés et des notes de la page d’accueil. Un chargement à froid de tout l’index pouvait dépasser la limite de temps du test sur une machine chargée, et le test vérifie la session, pas les articles.

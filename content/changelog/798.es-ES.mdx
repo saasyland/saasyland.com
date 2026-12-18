@@ -1,0 +1,1 @@
+- Cambiado: la prueba unitaria que comprueba que cada consulta pública responde sin leer la sesión ahora da un índice del blog vacío a las consultas de entradas comparadas y de notas de la página de inicio. Cargar en frío el índice entero podía superar el límite de tiempo de la prueba en una máquina ocupada, y la prueba comprueba la sesión, no las entradas.

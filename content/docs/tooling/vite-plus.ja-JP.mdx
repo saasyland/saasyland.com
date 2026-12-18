@@ -7,18 +7,18 @@ metaDescription: "Vite+ は Vite、Vitest、oxlint、oxfmt を 1 つの vp コ�
 
 Vite+（`vite-plus`、コマンドは `vp`）は、Vite、Vitest、oxlint、oxfmt を 1 つの CLI にまとめたもので、`vite.config.ts` でそのすべてを設定します。`package.json` は `vite` を `@voidzero-dev/vite-plus-core` で上書きし、`vitest` を正確なバージョンに固定しています。`vite-plus` も正確なバージョンに固定しています。この 3 つは `bun update` ではなく `vp migrate` でまとめて更新します。パッケージのスクリプトは `vp` を呼び出します。スクリプト以外からは、グローバルの Vite+ CLI または `bunx vp` を使います。
 
-| コマンド          | 使用元                                                                                               |
-| ----------------- | ---------------------------------------------------------------------------------------------------- |
-| `vp dev`          | `dev`                                                                                                |
-| `vp build --mode` | `build:preview`, `build:production`, `build:test`                                                    |
-| `vp preview`      | `start`, `start:test`                                                                                |
-| `vp test`         | `test` と `test:*` の各 Vitest スクリプト                                                            |
-| `vp lint`         | `lint`                                                                                               |
-| `vp fmt`          | `format`, `format:check`                                                                             |
-| `vp check`        | `check`, `check:fix`                                                                                 |
-| `vp staged`       | `check:pre-commit`                                                                                   |
-| `vp config`       | Git フックをインストールする `prepare`                                                               |
-| `vp exec`         | `typegen`, `db:generate`, `deploy:preview`, `deploy:production` と `cf` を実行するすべてのスクリプト |
+| コマンド          | 使用元                                                                                                                  |
+| ----------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| `vp dev`          | `dev`                                                                                                                   |
+| `vp build --mode` | `build:preview`, `build:production`, `build:test`                                                                       |
+| `vp preview`      | `start`, `start:test`                                                                                                   |
+| `vp test`         | `test` と `test:*` の各 Vitest スクリプト                                                                               |
+| `vp lint`         | `lint`                                                                                                                  |
+| `vp fmt`          | `format`, `format:check`                                                                                                |
+| `vp check`        | `check`, `check:fix`                                                                                                    |
+| `vp staged`       | `check:pre-commit`                                                                                                      |
+| `vp config`       | Git フックをインストールする `prepare`                                                                                  |
+| `vp exec`         | `typegen`, `db:generate`, `generate:routes`, `deploy:preview`, `deploy:production` と `cf` を実行するすべてのスクリプト |
 
 Vite+ が開発サーバーを動かしてサイトをビルドし、Cloudflare の `cf` CLI がそれをデプロイします。これは Cloudflare が Vite+ on Workers について説明している役割分担です。`vite.config.ts` は `vite-plus` から `defineConfig` を取り込み、パッケージのスクリプトは引き続き `vp dev` と `vp build` で TanStack Start を実行します。`vp build` は Build Output を `.cloudflare/output/v1/` に書き出し、`cf deploy --prebuilt` はその出力を再ビルドせずにアップロードします。`cf` は実行ファイルの shebang が指定する Node 上で動くため、スクリプトは `bun.lock` で固定したバージョンを `vp exec cf` として呼び出します。
 
@@ -38,16 +38,15 @@ Vite+ が開発サーバーを動かしてサイトをビルドし、Cloudflare 
 - `tanstackStart`: ルーティング、コード分割、公開ページのプリレンダリング。プリレンダリングするページは `shouldPrerender`（`src/lib/prerender.ts`）が絞り込みます。
 - `@vitejs/plugin-react`。
 - `saasyland:zod-config-chunk`（`src/integrations/zod/zod.vite.ts`）: クライアントのビルドで `src/integrations/zod/zod.config.ts` を zod 自身のチャンクに入れます。これにより、どのチャンクがスキーマを作るよりも前に zod が `jitless` モードになり、Content Security Policy の下で `eval` の有無を確かめることがありません。[セキュリティと堅牢化](/docs/features/security)を参照してください。
-- `deployedWorker`（`src/platform/deployed-worker.vite.ts`）: プリレンダリングの後、コンパイル済みのドキュメント、changelog、ブログのページと、ランディングと法務の各ページの翻訳を除いて Worker を再ビルドします。[Cloudflare Workers](/docs/integrations/cloudflare-workers) を参照してください。
-- `saasyland:polar-sdk-optional-peers`: インストールされていない `@polar-sh/sdk` の任意のピア依存関係を外部扱いにします（`build.rolldownOptions.external`）。[依存関係](/docs/conventions/dependencies)を参照してください。
+- `saasyland:worker-locale-messages`（`i18nVitePlugins`、`src/integrations/use-intl/i18n.vite.ts`）: Worker の 2 つのビルドで、メッセージのローダーをロケールごとに 1 つのモジュールに置き換えます。そのため Worker のメッセージファイルは名前空間ごとではなくロケールごとに 1 つです。[パフォーマンス](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module)を参照してください。
+- `deployedWorker`（`src/platform/deployed-worker.vite.ts`）: プリレンダリングの後、コンパイル済みのドキュメント、changelog、ブログのページと、`pages.landing` と `pages.legal.*` のメッセージを除いて Worker を再ビルドします。[Cloudflare Workers](/docs/integrations/cloudflare-workers) を参照してください。
+- `saasyland:polar-sdk-optional-peers`（`polarVitePlugins`、`src/integrations/polar/polar.vite.ts`）: インストールされていない `@polar-sh/sdk` の任意のピア依存関係（OpenTelemetry と `ioredis`）を `build.rolldownOptions.external` に指定します。それらをインポートするモジュールはツリーシェイキングによって Worker から取り除かれます。[依存関係](/docs/conventions/dependencies)を参照してください。
 
 ランディングページとドキュメントが表示する数値、バージョン、ツールの設定、表は、プラグインが提供するものではありません。`vp dev`、`vp build`、テストが始まる前に、`src/platform/build/generate-repository-facts.ts` が `.source/repository-facts/` に書き出します。[翻訳とコンテンツ](/docs/conventions/translations)と[パフォーマンス](/docs/conventions/performance/entry-script#repository-tables-load-with-the-docs)を参照してください。
 
 開発サーバーは <RepositoryFact name="devServerHost" /> で待ち受け、そのポートが使用中の場合は起動に失敗します。`resolve.tsconfigPaths` が `~/` のインポートエイリアスを提供します。同じファイルに `fmt`、`lint`、`staged`、`test` のセクションもあり、`lint` セクションはプラグイン、例外、Sonar のルールを `src/platform/lint/` から読み込みます。[リントとフォーマット](/docs/testing/lint-and-format)と[テスト](/docs/testing/unit-tests)を参照してください。
 
 `start`、`start:test`、プリレンダリングが実行する `vp preview` は、`src/platform/local-server.ts` の `LOCAL_SERVER` のアドレスである <RepositoryFact name="localServerHost" /> で待ち受け、Playwright もこのアドレスを開きます。プリレンダリングは同じアドレスの空いているポートを使います。`localhost` にすると、サーバーは Node がこの名前を解決した最初のアドレスである `::1` だけで待ち受け、クライアントはまず `::1`、次に `127.0.0.1` を試し、それぞれに短い応答時間しか与えません。負荷の高いマシンではクライアントが接続を確認する前にその時間が切れ、クライアントは `::1` をあきらめ、`127.0.0.1` では何も見つけられず、プリレンダリングは `ETIMEDOUT ::1` と `ECONNREFUSED 127.0.0.1` で止まります。
-
-`src/integrations/polar/polar.vite.ts` の `polarVitePlugins` は、`config` フックで `build.rolldownOptions.external` に `@polar-sh/sdk` のオプションの peer 依存関係（OpenTelemetry と `ioredis`）を指定するプラグインを返します。これらはインストールしておらず、それらをインポートするモジュールはツリーシェイキングによって Worker から取り除かれます。
 
 ## Git フック
 

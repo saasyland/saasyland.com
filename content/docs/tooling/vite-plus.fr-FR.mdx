@@ -7,18 +7,18 @@ metaDescription: "Vite+ regroupe Vite, Vitest, oxlint et oxfmt sous une commande
 
 Vite+ (`vite-plus`, commande `vp`) regroupe Vite, Vitest, oxlint et oxfmt derrière une seule CLI, et `vite.config.ts` les configure tous. `package.json` remplace `vite` par `@voidzero-dev/vite-plus-core` et fixe `vitest` à une version exacte. `vite-plus` est lui aussi épinglé à une version exacte ; mettez les trois à jour ensemble avec `vp migrate`, et non avec `bun update`. Les scripts du paquet appellent `vp` ; en dehors de ceux-ci, utilisez la CLI Vite+ globale ou `bunx vp`.
 
-| Commande          | Utilisée par                                                                                    |
-| ----------------- | ----------------------------------------------------------------------------------------------- |
-| `vp dev`          | `dev`                                                                                           |
-| `vp build --mode` | `build:preview`, `build:production`, `build:test`                                               |
-| `vp preview`      | `start`, `start:test`                                                                           |
-| `vp test`         | `test` et les scripts Vitest `test:*`                                                           |
-| `vp lint`         | `lint`                                                                                          |
-| `vp fmt`          | `format`, `format:check`                                                                        |
-| `vp check`        | `check`, `check:fix`                                                                            |
-| `vp staged`       | `check:pre-commit`                                                                              |
-| `vp config`       | `prepare`, qui installe les hooks Git                                                           |
-| `vp exec`         | `typegen`, `db:generate`, `deploy:preview`, `deploy:production` et chaque script qui lance `cf` |
+| Commande          | Utilisée par                                                                                                       |
+| ----------------- | ------------------------------------------------------------------------------------------------------------------ |
+| `vp dev`          | `dev`                                                                                                              |
+| `vp build --mode` | `build:preview`, `build:production`, `build:test`                                                                  |
+| `vp preview`      | `start`, `start:test`                                                                                              |
+| `vp test`         | `test` et les scripts Vitest `test:*`                                                                              |
+| `vp lint`         | `lint`                                                                                                             |
+| `vp fmt`          | `format`, `format:check`                                                                                           |
+| `vp check`        | `check`, `check:fix`                                                                                               |
+| `vp staged`       | `check:pre-commit`                                                                                                 |
+| `vp config`       | `prepare`, qui installe les hooks Git                                                                              |
+| `vp exec`         | `typegen`, `db:generate`, `generate:routes`, `deploy:preview`, `deploy:production` et chaque script qui lance `cf` |
 
 Vite+ fait tourner le serveur de développement et construit le site, et la CLI `cf` de Cloudflare le déploie, la répartition que Cloudflare décrit pour Vite+ sur Workers : `vite.config.ts` prend `defineConfig` de `vite-plus`, les scripts du paquet continuent de lancer TanStack Start par `vp dev` et `vp build`, `vp build` écrit la Build Output dans `.cloudflare/output/v1/`, et `cf deploy --prebuilt` envoie cette sortie sans reconstruire. `cf` tourne sous Node, que désigne le shebang de son binaire : les scripts l’appellent donc par `vp exec cf`, dans la version verrouillée par `bun.lock`.
 
@@ -38,16 +38,15 @@ Vite+ fait tourner le serveur de développement et construit le site, et la CLI 
 - `tanstackStart` : routage, découpage du code et prérendu des pages publiques, filtré par `shouldPrerender` (`src/lib/prerender.ts`).
 - `@vitejs/plugin-react`.
 - `saasyland:zod-config-chunk` (`src/integrations/zod/zod.vite.ts`) : dans le build client, place `src/integrations/zod/zod.config.ts` dans le chunk propre à zod, pour que zod s’exécute en mode `jitless` avant qu’un chunk ne construise un schéma et ne teste jamais la disponibilité d'`eval` sous la Content Security Policy ; voir [Sécurité et durcissement](/docs/features/security).
-- `deployedWorker` (`src/platform/deployed-worker.vite.ts`) : recompile le Worker après le prérendu sans les pages compilées de la documentation, du changelog et du blog ni les traductions de la landing page et des pages légales ; voir [Cloudflare Workers](/docs/integrations/cloudflare-workers).
-- `saasyland:polar-sdk-optional-peers` : marque comme externes les dépendances pairs optionnelles de `@polar-sh/sdk` qui ne sont pas installées (`build.rolldownOptions.external`) ; voir [Dépendances](/docs/conventions/dependencies).
+- `saasyland:worker-locale-messages` (`i18nVitePlugins`, `src/integrations/use-intl/i18n.vite.ts`) : dans les deux builds du Worker, remplace les loaders de messages par un module par locale, si bien que le Worker contient un fichier de messages par locale au lieu d’un par namespace ; voir [Performances](/docs/conventions/performance/worker#the-worker-loads-a-locales-messages-as-one-module).
+- `deployedWorker` (`src/platform/deployed-worker.vite.ts`) : recompile le Worker après le prérendu sans les pages compilées de la documentation, du changelog et du blog ni les messages de `pages.landing` et `pages.legal.*` ; voir [Cloudflare Workers](/docs/integrations/cloudflare-workers).
+- `saasyland:polar-sdk-optional-peers` (`polarVitePlugins`, `src/integrations/polar/polar.vite.ts`) : liste dans `build.rolldownOptions.external` les dépendances pairs optionnelles de `@polar-sh/sdk` qui ne sont pas installées, OpenTelemetry et `ioredis`, et le module qui les importe est éliminé du Worker par tree-shaking ; voir [Dépendances](/docs/conventions/dependencies).
 
 Les nombres, les versions, les réglages d’outils et les tableaux qu’affichent la page d’accueil et la documentation ne viennent d’aucun plugin : `src/platform/build/generate-repository-facts.ts` les écrit dans `.source/repository-facts/` avant que `vp dev`, `vp build` et les tests ne démarrent ; voir [Traductions et contenu](/docs/conventions/translations) et [Performances](/docs/conventions/performance/entry-script#repository-tables-load-with-the-docs).
 
 Le serveur de développement écoute sur <RepositoryFact name="devServerHost" /> et échoue si le port est occupé. `resolve.tsconfigPaths` fournit l’alias d’import `~/`. Le même fichier contient les sections `fmt`, `lint`, `staged` et `test`, et la section `lint` tire ses plugins, ses exceptions et ses règles Sonar de `src/platform/lint/` ; voir [Lint et formatage](/docs/testing/lint-and-format) et [Tests](/docs/testing/unit-tests).
 
 `vp preview`, que lancent `start`, `start:test` et le prérendu, écoute sur <RepositoryFact name="localServerHost" />, l’adresse `LOCAL_SERVER` de `src/platform/local-server.ts`, et Playwright ouvre cette adresse ; le prérendu utilise la même adresse avec un port libre. Avec `localhost`, le serveur n’écouterait que sur la première adresse que Node obtient pour ce nom, `::1`, et chaque client essaierait `::1` puis `127.0.0.1` en laissant peu de temps à chacune pour répondre : sur une machine chargée, ce délai expire avant que le client voie la connexion, il abandonne `::1`, ne trouve rien sur `127.0.0.1` et le prérendu s’arrête sur `ETIMEDOUT ::1` et `ECONNREFUSED 127.0.0.1`.
-
-`polarVitePlugins`, dans `src/integrations/polar/polar.vite.ts`, renvoie un plugin dont le hook `config` liste dans `build.rolldownOptions.external` les dépendances peer optionnelles de `@polar-sh/sdk` (OpenTelemetry et `ioredis`). Elles ne sont pas installées, et le module qui les importe est éliminé du Worker par tree-shaking.
 
 ## Hooks Git
 

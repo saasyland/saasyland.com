@@ -25,41 +25,35 @@ metaTitle: "データベース：D1、マイグレーション、シード"
 
 ## マイグレーション [#migrations]
 
-1. `src/modules/<table>/<table>.schema.ts` を変更します。
-2. `bun run db:generate` を実行し、生成された SQL を確認します。
-3. ローカルに適用します。`bun run dev` は起動時にまだ適用されていないマイグレーションを適用するので再起動するか、`bun run db:migrate:local` を実行します。テストを実行します。Vitest はすべてのマイグレーションをインメモリのデータベースに適用します。
-4. デプロイします。新しい Worker が稼働を始める前に、デプロイスクリプトと CI がプレビューまたは本番のデータベースにマイグレーションを適用します。
+スキーマの変更からマイグレーションのコミットまでの手順は、[データベーススキーマを変更する](/docs/guides/database-migrations)で説明しています。ローカルのデータベースには、次のように適用されます。
 
-```sh
-bun run db:generate
-bun run db:migrate:local
-bun run db:migrate:test
-```
+- `bun run dev` と `bun run db:seed:local` は、起動する前にまだ適用されていないマイグレーションをローカルの `development` データベースに適用します。`bun run db:migrate:local` は何も起動せずに適用します。
+- `bun run db:migrate:test` はローカルの `test` データベースに適用し、Vitest はすべてのマイグレーションをインメモリのデータベースに適用します。
 
-`bun run dev` と `bun run db:seed:local` は、起動する前にまだ適用されていないマイグレーションをローカルの `development` データベースに適用します。依存関係のインストールやビルドで、データベースがマイグレーションされることはありません。
+プレビューと本番は、下のコマンドのとおりデプロイがマイグレーションします。依存関係のインストールやビルドで、データベースがマイグレーションされることはありません。
 
 SQLite は `text(<length>)` のような列の型に含まれる長さを強制せず、drizzle-kit はテーブルを作り直すことで長さを変更します。新しいテーブルを作り、すべての行をコピーし、古いテーブルを削除します。そのため上限はフォームとサーバー関数が検証するものであり、列は作成時の長さを保ちます。`user.email` と `newsletter_subscriber.email` は `auth.constraints.ts` の `DECLARED_COLUMN_LENGTH` によって `text(<RepositoryFact name="declaredEmailColumnLength" />)`、`user.name` は `text(<RepositoryFact name="declaredNameColumnLength" />)` のままですが、アドレスは <RepositoryFact name="emailMaxLength" /> 文字（`EMAIL_MAX_LENGTH`、RFC 5321 のパスの上限）、名前は <RepositoryFact name="nameMaxLength" /> 文字（`NAME_MAX_LENGTH`）まで使えます。`withdrawal` のように後から作成するテーブルは、最初から `EMAIL_MAX_LENGTH` と `NAME_MAX_LENGTH` を宣言するので、作り直す必要はありません。``CREATE TABLE `__new_`` を含む生成されたマイグレーションはテーブルを作り直すので、コミットする前に確認してください。
 
 ## コマンド
 
-| コマンド                                                            | データベース                                   | 内容                                                                                                                                 |
-| ------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
-| `bun run db:generate`                                               | なし                                           | スキーマの差分から新しいマイグレーションを作成（drizzle-kit）                                                                        |
-| `bun run db:migrate:local`                                          | ローカルの `development`                       | まだ適用されていないマイグレーションを確認なしで適用。`dev` と `db:seed:local` が最初に実行します                                    |
-| `bun run db:migrations:local`                                       | ローカルの `development`                       | まだ適用されていないマイグレーションを一覧表示。何も変更しません                                                                     |
-| `bun run db:reset:local`                                            | ローカルの `development`                       | `.cloudflare/state/v3/d1` を削除してから、すべてのマイグレーションを適用。空のデータベースになります                                 |
-| `bun run db:seed:local`                                             | ローカルの `development`                       | `db:migrate:local` を実行してから、ローカルの管理者、カリキュラム、ライセンス、注文を投入。[ローカルのシード](#the-local-seed)を参照 |
-| `bun run db:studio:local`                                           | ローカルの `development`                       | ローカルの SQLite ファイルに対する Drizzle Studio                                                                                    |
-| `bun run admin:grant:local`                                         | ローカルの `development`                       | メールアドレスを確認済みのアカウントを管理者にする。[最初の管理者](#the-first-admin)を参照                                           |
-| `bun run db:migrate:test`                                           | `.cloudflare/test-state` 内のローカルの `test` | マイグレーションを適用                                                                                                               |
-| `bun run db:seed:test`                                              | ローカルの `test`                              | テストアカウント、ライセンス、注文、ニュースレターの購読者、動画、チャプターとレッスンを持つコース、CLI のテンプレートバンドルを投入 |
-| `bun run db:reset:test`                                             | ローカルの `test`                              | `.cloudflare/test-state` を削除してから、`db:migrate:test` と `db:seed:test` を実行                                                  |
-| `bun run db:migrate:preview`、`bun run db:migrate:production`       | リモート                                       | マイグレーションを適用                                                                                                               |
-| `bun run db:migrations:preview`、`bun run db:migrations:production` | リモート                                       | まだ適用されていないマイグレーションを一覧表示。何も変更しません                                                                     |
-| `bun run db:studio:preview`、`bun run db:studio:production`         | リモート                                       | D1 HTTP API 経由の Drizzle Studio                                                                                                    |
-| `bun run db:introspect:preview`、`bun run db:introspect:production` | リモート                                       | D1 HTTP API 経由の drizzle-kit のイントロスペクション                                                                                |
-| `bun run admin:grant:preview`、`bun run admin:grant:production`     | リモート                                       | メールアドレスを確認済みのアカウントを管理者にする。[最初の管理者](#the-first-admin)を参照                                           |
-| `bun run courses:sync:preview`                                      | リモートの `preview`                           | 本番の公開済みコースをコピーします。[プレビューへのコースのコピー](#copying-the-courses-to-preview)を参照                            |
+| コマンド                                                            | データベース                                   | 内容                                                                                                                                                                                                               |
+| ------------------------------------------------------------------- | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `bun run db:generate`                                               | なし                                           | スキーマの差分から新しいマイグレーションを作成（drizzle-kit）                                                                                                                                                      |
+| `bun run db:migrate:local`                                          | ローカルの `development`                       | まだ適用されていないマイグレーションを確認なしで適用。`dev` と `db:seed:local` が最初に実行します                                                                                                                  |
+| `bun run db:migrations:local`                                       | ローカルの `development`                       | まだ適用されていないマイグレーションを一覧表示。何も変更しません                                                                                                                                                   |
+| `bun run db:reset:local`                                            | ローカルの `development`                       | `.cloudflare/state/v3/d1` を削除してから、すべてのマイグレーションを適用。空のデータベースになります                                                                                                               |
+| `bun run db:seed:local`                                             | ローカルの `development`                       | `db:migrate:local` を実行してから、ローカルの管理者、カリキュラムとカバー画像、ライセンスとその支払い済みの注文、ライセンスのない注文、CLI のテンプレートバンドルを投入。[ローカルのシード](#the-local-seed)を参照 |
+| `bun run db:studio:local`                                           | ローカルの `development`                       | ローカルの SQLite ファイルに対する Drizzle Studio                                                                                                                                                                  |
+| `bun run admin:grant:local`                                         | ローカルの `development`                       | メールアドレスを確認済みのアカウントを管理者にする。[最初の管理者](#the-first-admin)を参照                                                                                                                         |
+| `bun run db:migrate:test`                                           | `.cloudflare/test-state` 内のローカルの `test` | マイグレーションを適用                                                                                                                                                                                             |
+| `bun run db:seed:test`                                              | ローカルの `test`                              | テストアカウント、ライセンス、注文、ニュースレターの購読者、テスト用の動画、チャプター、レッスン、添付ファイルを持つコース、CLI のテンプレートバンドルを投入                                                       |
+| `bun run db:reset:test`                                             | ローカルの `test`                              | `.cloudflare/test-state` を削除してから、`db:migrate:test` と `db:seed:test` を実行                                                                                                                                |
+| `bun run db:migrate:preview`、`bun run db:migrate:production`       | リモート                                       | マイグレーションを適用                                                                                                                                                                                             |
+| `bun run db:migrations:preview`、`bun run db:migrations:production` | リモート                                       | まだ適用されていないマイグレーションを一覧表示。何も変更しません                                                                                                                                                   |
+| `bun run db:studio:preview`、`bun run db:studio:production`         | リモート                                       | D1 HTTP API 経由の Drizzle Studio                                                                                                                                                                                  |
+| `bun run db:introspect:preview`、`bun run db:introspect:production` | リモート                                       | D1 HTTP API 経由の drizzle-kit のイントロスペクション                                                                                                                                                              |
+| `bun run admin:grant:preview`、`bun run admin:grant:production`     | リモート                                       | メールアドレスを確認済みのアカウントを管理者にする。[最初の管理者](#the-first-admin)を参照                                                                                                                         |
+| `bun run courses:sync:preview`                                      | リモートの `preview`                           | 本番の公開済みコースをコピーします。[プレビューへのコースのコピー](#copying-the-courses-to-preview)を参照                                                                                                          |
 
 `deploy:preview`、`deploy:production`、CI のデプロイは、`cf deploy` の前に `db:migrate:preview` または `db:migrate:production` を実行します。リモートのデータベースにシードを投入するデプロイはありません。
 

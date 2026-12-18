@@ -423,6 +423,19 @@ describe("course showcase lessons", () => {
       "/courses/empty-folder-to-production",
     )
   })
+
+  it("shows a phone only the first lessons of a course and counts the rest at that width", async () => {
+    loadShowcase.mockResolvedValue([FULL])
+    renderShowcase()
+    await showcaseLoaded()
+
+    const hidden = [...(lessonList(FULL.title)?.children ?? [])].map((lesson) => lesson.classList.contains("max-md:hidden"))
+    const shown = `+ ${String(FULL.lessonCount - COURSE_SHOWCASE.LESSONS)} more lessons`
+    const shownOnPhone = `+ ${String(FULL.lessonCount - COURSE_SHOWCASE.PHONE_LESSONS)} more lessons`
+    expect(hidden).toStrictEqual(Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, index) => index >= COURSE_SHOWCASE.PHONE_LESSONS))
+    expect(screen.getByRole("link", { name: nameMatching(shown) })).toHaveClass("max-md:hidden")
+    expect(screen.getByRole("link", { name: nameMatching(shownOnPhone) })).toHaveClass("md:hidden")
+  })
 })
 
 describe("course tour", () => {

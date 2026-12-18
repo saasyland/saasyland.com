@@ -54,37 +54,64 @@ const COURSE_GRID =
   "relative grid snap-x snap-mandatory auto-cols-[minmax(88%,1fr)] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:-mx-7 max-md:scroll-px-4 max-md:px-4 md:grid-flow-row md:grid-cols-2 md:gap-4 md:overflow-visible"
 
 const COURSE_TILE =
-  "group/tile row-span-3 grid min-w-0 snap-start grid-rows-subgrid rounded-lg border border-border bg-background md:first:col-span-2"
+  "group/tile grid min-w-0 snap-start rounded-lg border border-border bg-background md:row-span-3 md:grid-rows-subgrid md:first:col-span-2"
 
-const COURSE_TILE_CONTENT = "row-span-3 grid grid-rows-subgrid gap-y-0 p-4 md:p-6"
+const COURSE_TILE_CONTENT = "flex flex-col p-4 max-md:min-h-(--phone-tile) md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0 md:p-6"
 
-const COURSE_THUMBNAIL = "aspect-video w-24 shrink-0 overflow-hidden rounded-md border border-border md:w-28"
+const COURSE_THUMBNAIL = "aspect-video w-16 shrink-0 overflow-hidden rounded-md border border-border md:w-28"
 
 const THUMBNAIL_SIZES = "7rem"
 
 const COURSE_LESSONS =
-  "mt-4 border-t border-border pt-2 md:group-first/tile:grid md:group-first/tile:auto-cols-fr md:group-first/tile:grid-flow-col md:group-first/tile:gap-x-8"
+  "mt-4 border-t border-border pt-2 max-md:mb-auto md:group-first/tile:grid md:group-first/tile:auto-cols-fr md:group-first/tile:grid-flow-col md:group-first/tile:gap-x-8"
 
 const COURSE_LESSON_ITEM = "-mx-2 rounded-md"
 
 const COURSE_LESSON = "grid grid-cols-[1rem_1.25rem_minmax(0,1fr)] items-start gap-x-3 rounded-md px-2 py-2 text-body-sm"
 
+const LESSON_META = "col-span-2 col-start-2 mt-2 md:col-span-1 md:col-start-3"
+
+const LESSON_BADGE_WRAP =
+  "max-md:**:data-[slot=badge]:h-auto max-md:**:data-[slot=badge]:shrink max-md:**:data-[slot=badge]:py-[calc((--spacing(5)-1cap)/2)] max-md:**:data-[slot=badge]:leading-tight max-md:**:data-[slot=badge]:whitespace-normal"
+
 const COURSE_LESSON_LINK =
   "transition-colors duration-200 ease-exp hover:bg-muted/40 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
 
-const COURSE_HEADER = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4"
+const COURSE_HEADER = "grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-3 md:gap-x-4"
 
-const COURSE_COVER = "row-start-2 lg:row-span-3 lg:row-start-1"
+const COURSE_COVER = "row-start-1 md:row-start-2 lg:row-span-3 lg:row-start-1"
 
-const COURSE_KICKER = "col-span-2 mb-3 text-label lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:mb-0 lg:self-end"
+const COURSE_KICKER =
+  "col-start-2 row-start-1 text-label max-md:wrap-break-word md:col-span-2 md:col-start-1 md:mb-3 lg:col-span-1 lg:col-start-2 lg:mb-0 lg:self-end"
 
-const COURSE_TITLE = "col-start-2 row-start-2 text-title lg:mt-1 lg:self-start lg:text-title-lg"
+const COURSE_TITLE =
+  "col-span-2 row-start-2 mt-3 text-title max-md:wrap-break-word md:col-span-1 md:col-start-2 md:mt-0 lg:mt-1 lg:self-start lg:text-title-lg"
 
-const COURSE_FACTS = "col-span-2 mt-3 lg:col-span-1 lg:col-start-2 lg:row-start-3 lg:mt-0"
+const COURSE_FACTS =
+  "col-span-2 row-start-3 mt-3 gap-x-4 text-spec max-md:max-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] max-md:overflow-y-clip lg:col-span-1 lg:col-start-2 lg:mt-0"
 
 const COMING_COLLAPSE = "@container @max-[19rem]:**:data-[slot=lesson-coming]:sr-only"
 
 const COURSE_MORE = "mt-2 h-lh place-self-start text-body-sm font-medium"
+
+const PHONE_TILE_LINES =
+  "[--badge-wraps:1] [--fact-rows:2] [--kicker-lines:3] [--lesson-lines:11] [--lesson-title-lines:5] [--title-lines:3]"
+
+const PHONE_TILE_HEIGHT = {
+  facts:
+    "var(--spacing) * 3 + var(--fact-rows) * var(--text-spec) * var(--text-spec--line-height) + (var(--fact-rows) - 1) * var(--spacing) * 2",
+  kicker: "max(var(--spacing) * 16 / (var(--aspect-video)), var(--kicker-lines) * var(--text-label) * var(--text-label--line-height))",
+  lessons: `var(--spacing) * 6 + 1px + ${String(COURSE_SHOWCASE.PHONE_LESSONS)} * var(--spacing) * 11.5 + var(--lesson-lines) * var(--text-body-sm) * var(--text-body-sm--line-height) + var(--badge-wraps) * var(--text-label) * var(--leading-tight)`,
+  more: "var(--spacing) * 2 + var(--text-body-sm) * var(--text-body-sm--line-height)",
+  padding: "var(--spacing) * 8",
+  title: "var(--spacing) * 3 + var(--title-lines) * var(--text-title) * var(--text-title--line-height)",
+}
+
+const PHONE_TILE_ROOM: CSSProperties & Record<`--${string}`, string> = {
+  "--phone-tile": `calc(${Object.values(PHONE_TILE_HEIGHT).join(" + ")})`,
+}
+
+const lessonItem = (index: number): string => cn(COURSE_LESSON_ITEM, { "max-md:hidden": index >= COURSE_SHOWCASE.PHONE_LESSONS })
 
 const lessonRows = (lessons: number): CSSProperties => ({
   gridTemplateRows: `repeat(${String(Math.ceil(lessons / COURSE_SHOWCASE.LESSON_COLUMNS))}, auto)`,
@@ -195,16 +222,40 @@ const LessonState = ({ lesson, lessons }: LessonStateProps): JSX.Element => (
       <LessonIcon lesson={lesson} />
     </span>
     <LessonNumber lessons={lessons} slug={lesson.slug} />
-    <span className="font-medium text-pretty text-foreground" data-slot="lesson-title">
+    <span
+      className="font-medium text-pretty text-foreground max-md:line-clamp-(--lesson-title-lines) max-md:wrap-break-word"
+      data-slot="lesson-title"
+    >
       {lesson.title}
     </span>{" "}
-    <LessonMeta className={cn(COMING_COLLAPSE, "col-start-3 mt-2 flex-nowrap overflow-hidden")} lesson={lesson} />
+    <LessonMeta className={cn(COMING_COLLAPSE, LESSON_BADGE_WRAP, LESSON_META, "flex-nowrap overflow-hidden")} lesson={lesson} />
   </>
 )
+
+interface MoreLessonsProps {
+  readonly className: string
+  readonly count: number
+  readonly slug: string
+}
+
+const MoreLessons = ({ className, count, slug }: MoreLessonsProps): JSX.Element => {
+  const t = useTranslations("pages.landing.studio.masterclass")
+
+  return (
+    <Link
+      className={cn(LINK_CLASSNAME, COURSE_MORE, "text-muted-foreground hover:text-foreground", className)}
+      params={{ course: slug }}
+      to="/courses/$course"
+    >
+      {t("more", { count })}
+    </Link>
+  )
+}
 
 const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number] }): JSX.Element => {
   const t = useTranslations("pages.landing.studio.masterclass")
   const more = course.lessonCount - course.lessons.length
+  const phoneMore = course.lessonCount - Math.min(course.lessons.length, COURSE_SHOWCASE.PHONE_LESSONS)
 
   return (
     <HighlightItem className={COURSE_TILE} contentClassName={COURSE_TILE_CONTENT} id={course.id}>
@@ -213,17 +264,23 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           <CourseCover className="size-full" course={course} isDecorative sizes={THUMBNAIL_SIZES} />
         </div>
         <p className={cn(COURSE_KICKER, "text-muted-foreground uppercase")}>
-          {t(`kinds.${course.kind}`)}
-          {TEXT_SEPARATOR}
-          {t(`levels.${course.level}`)}
+          <span className="max-md:line-clamp-(--kicker-lines)">
+            {t(`kinds.${course.kind}`)}
+            {TEXT_SEPARATOR}
+            {t(`levels.${course.level}`)}
+          </span>
         </p>
         <h4 className={COURSE_TITLE}>
-          <Link className={cn(LINK_CLASSNAME, "text-foreground hover:text-ring")} params={{ course: course.slug }} to="/courses/$course">
+          <Link
+            className={cn(LINK_CLASSNAME, "text-foreground hover:text-ring max-md:line-clamp-(--title-lines)")}
+            params={{ course: course.slug }}
+            to="/courses/$course"
+          >
             {course.title}
           </Link>
         </h4>
         <CourseFacts
-          className={cn(COURSE_FACTS, "gap-x-4")}
+          className={COURSE_FACTS}
           course={{
             durationMs: course.durationMs,
             lessons: course.lessonCount,
@@ -233,8 +290,8 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
         />
       </div>
       <ol className={COURSE_LESSONS} style={lessonRows(course.lessons.length)}>
-        {course.lessons.map((lesson) => (
-          <li className={COURSE_LESSON_ITEM} key={lesson.slug}>
+        {course.lessons.map((lesson, index) => (
+          <li className={lessonItem(index)} key={lesson.slug}>
             <Link
               className={cn(COURSE_LESSON, COURSE_LESSON_LINK)}
               params={{ course: course.slug, lesson: lesson.slug }}
@@ -245,43 +302,40 @@ const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"][number
           </li>
         ))}
       </ol>
-      {more > 0 && (
-        <Link
-          className={cn(LINK_CLASSNAME, COURSE_MORE, "text-muted-foreground hover:text-foreground")}
-          params={{ course: course.slug }}
-          to="/courses/$course"
-        >
-          {t("more", { count: more })}
-        </Link>
-      )}
+      {more > 0 && <MoreLessons className={cn({ "max-md:hidden": phoneMore > more })} count={more} slug={course.slug} />}
+      {phoneMore > more && <MoreLessons className="md:hidden" count={phoneMore} slug={course.slug} />}
     </HighlightItem>
   )
 }
 
 const ShowcaseCoursePending = (): JSX.Element => (
-  <div className={cn(COURSE_TILE, COURSE_TILE_CONTENT)}>
-    <div className={COURSE_HEADER}>
-      <Skeleton className={cn(COURSE_THUMBNAIL, COURSE_COVER)} />
-      <Skeleton className={cn(COURSE_KICKER, "h-lh w-32 scale-y-70")} />
-      <div className={cn(COURSE_TITLE, "flex flex-col")}>
-        <Skeleton className="h-lh w-2/3 scale-y-70" />
-        <Skeleton className="h-lh w-1/3 scale-y-70 lg:hidden" />
-      </div>
-      <Skeleton className={cn(COURSE_FACTS, "h-lh w-1/2 scale-y-70 text-spec")} />
-    </div>
-    <div className={COURSE_LESSONS} style={lessonRows(COURSE_SHOWCASE.LESSONS)}>
-      {Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, lesson) => (
-        <div className={cn(COURSE_LESSON_ITEM, COURSE_LESSON)} key={lesson}>
-          <Skeleton className="h-lh w-3 scale-y-30 justify-self-center" />
-          <Skeleton className="h-lh w-4 scale-y-70" />
-          <div className="flex min-w-0 flex-col">
-            <Skeleton className="h-lh w-4/5 scale-y-70" />
-            <Skeleton className="mt-2 h-5.5 w-28 rounded-md" />
-          </div>
+  <div className={COURSE_TILE}>
+    <div className={COURSE_TILE_CONTENT}>
+      <div className={COURSE_HEADER}>
+        <Skeleton className={cn(COURSE_THUMBNAIL, COURSE_COVER)} />
+        <div className={COURSE_KICKER}>
+          <Skeleton className="h-lh w-3/4 scale-y-70" />
         </div>
-      ))}
+        <div className={cn(COURSE_TITLE, "flex flex-col")}>
+          <Skeleton className="h-lh w-2/3 scale-y-70" />
+          <Skeleton className="h-lh w-1/3 scale-y-70 lg:hidden" />
+        </div>
+        <div className={COURSE_FACTS}>
+          <Skeleton className="h-lh w-1/2 scale-y-70" />
+        </div>
+      </div>
+      <div className={COURSE_LESSONS} style={lessonRows(COURSE_SHOWCASE.LESSONS)}>
+        {Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, lesson) => (
+          <div className={cn(lessonItem(lesson), COURSE_LESSON)} key={lesson}>
+            <Skeleton className="h-lh w-3 scale-y-30 justify-self-center" />
+            <Skeleton className="h-lh w-4 scale-y-70" />
+            <Skeleton className="h-lh w-4/5 scale-y-70" />
+            <Skeleton className={cn(LESSON_META, "h-5.5 w-28 rounded-md")} />
+          </div>
+        ))}
+      </div>
+      <Skeleton className={cn(COURSE_MORE, "w-28 scale-y-70")} />
     </div>
-    <Skeleton className={cn(COURSE_MORE, "w-28 scale-y-70")} />
   </div>
 )
 
@@ -339,7 +393,7 @@ export const CourseShowcase = (): JSX.Element => {
           </div>
         </div>
 
-        <div className="px-7 py-8 md:px-9 md:py-10">
+        <div className={cn(PHONE_TILE_LINES, "px-7 py-8 md:px-9 md:py-10")} style={PHONE_TILE_ROOM}>
           {isPending && (
             <div aria-hidden>
               <ShowcasePending />

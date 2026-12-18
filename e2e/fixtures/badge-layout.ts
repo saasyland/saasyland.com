@@ -37,19 +37,25 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
       return element.getClientRects().length > 0
     }
 
+    const baselineAt = ({ before, parent }: { readonly before: ChildNode | null; readonly parent: Element }): number => {
+      const probe = document.createElement("span")
+      probe.style.display = "inline-block"
+      parent.insertBefore(probe, before)
+      const baseline = probe.getBoundingClientRect().bottom
+      probe.remove()
+      return baseline
+    }
+
     const capCentre = (element: Element): number => {
       const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
       for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
         const parent = node.parentElement
         if (parent !== null && isShown(parent) && (node.textContent ?? "").trim().length > 0) {
-          const probe = document.createElement("span")
-          probe.style.display = "inline-block"
-          parent.insertBefore(probe, parent.firstChild)
-          const baseline = probe.getBoundingClientRect().bottom
-          probe.remove()
+          const firstBaseline = baselineAt({ parent, before: parent.firstChild })
+          const lastBaseline = baselineAt({ parent, before: null })
           const style = getComputedStyle(parent)
           context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`
-          return baseline - context.measureText("H").actualBoundingBoxAscent / 2
+          return (firstBaseline - context.measureText("H").actualBoundingBoxAscent + lastBaseline) / 2
         }
       }
       return Number.NaN

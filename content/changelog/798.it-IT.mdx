@@ -1,0 +1,1 @@
+- Modificato: il test unitario che verifica che ogni query pubblica risponda senza leggere la sessione ora dà un indice del blog vuoto alle query degli articoli confrontati e delle note della home page. Un caricamento a freddo dell’intero indice poteva superare il limite di tempo del test su una macchina carica, e il test verifica la sessione, non gli articoli.

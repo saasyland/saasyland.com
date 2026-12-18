@@ -1,0 +1,1 @@
+- Alterado: o teste unitário que verifica que cada consulta pública responde sem ler a sessão agora dá um índice do blog vazio às consultas de posts comparados e de notas da página inicial. Carregar a frio o índice inteiro podia passar do limite de tempo do teste em uma máquina ocupada, e o teste verifica a sessão, não os posts.

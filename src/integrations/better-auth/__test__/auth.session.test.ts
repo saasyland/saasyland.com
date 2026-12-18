@@ -29,6 +29,8 @@ const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
   "src/presentation/components/custom/landing-page/sections/notes-section.tsx": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
 }
 
+vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: () => Promise.resolve([]) }))
+
 afterEach(() => vi.restoreAllMocks())
 
 describe("request session lookup", () => {

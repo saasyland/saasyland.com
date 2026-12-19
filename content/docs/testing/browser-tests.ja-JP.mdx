@@ -74,7 +74,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
 
 テスト用 Worker は、各機能が `e2e/data/<feature>.worker.ts` で宣言し、`src/platform/testing/worker.ts` の `ENTRIES` がインポートしたものを実行します。ライセンス機能は Polar のモックにテスト用のライセンスキーを登録し、Resend はキャプチャしたメールを読み取る `/__test/emails` を、ニュースレター機能は購読者の状態を読み取る `/__test/newsletter` を公開します。`src/platform/testing/worker.ts` から起動するのは `test` ビルドの Worker だけです。`src/platform/build/verify-build.ts` は、Worker に `e2e/` か `src/platform/testing/` のモジュールを含む `preview` または `production` のビルドを失敗させるので、モックも `/__test/` のエンドポイントもデプロイされる Worker には入りません。また、それらを一つも含まない `test` ビルドも失敗させます。そのときはチェックがそれらを見分けられなくなっているからです。
 
-アプリケーションがリクエストへの応答に `SLOW_REQUEST_MS` より長くかかると、テスト用 Worker はリクエストのメソッド、パス、ステータス、所要時間を含む `[slow request]` の行を `stderr` に書き出します。Playwright の `webServer` は `stderr` をテスト実行の出力に表示するので、タイムアウトしたテストの CI のログで、どのリクエストが遅かったかがわかります。所要時間はレスポンスのヘッダーが用意できた時点で終わり、Worker の時計は D1 へのクエリのような I/O をまたぐときにしか進まないため、測っているのはコードの実行ではなく待ち時間です。
+アプリケーションがリクエストへの応答に `SLOW_REQUEST_MS` より長くかかると、テスト用 Worker は `[slow request]` の行を `stderr` に書き出します。この行には、リクエストのメソッド、パス、ステータス、所要時間に加えて、D1 と各ホストへの `fetch` 呼び出しを待った時間とそれぞれの呼び出し回数、それらの待ち時間以外の時間、最も長かった一回の待ちとその SQL 文またはパス、そして Worker が同時に処理していたリクエストが含まれます。この記録は `src/platform/testing/request-timing.ts` の `timeRequest` と `timeWait` が取り、`timeD1` が D1 バインディングのすべての呼び出しを計測します。Playwright の `webServer` は `stderr` をテスト実行の出力に表示するので、タイムアウトしたテストの CI のログで、どのリクエストが遅く、何を待っていたかがわかります。時間はすべて実際の経過時間で、所要時間はレスポンスのヘッダーが用意できた時点で終わります。Worker は一度に一つのリクエストのコードしか実行しないため、待ち時間には、このリクエストに戻るまでに同時に処理していたリクエストに費やした時間も含まれ、待ち時間以外の時間は、このリクエストか他のリクエストのコードが実行されていた時間です。
 
 ## アクセシビリティ
 

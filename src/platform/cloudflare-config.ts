@@ -57,7 +57,7 @@ export const bucketName = ({ binding, mode }: { readonly binding: string; readon
 
 export const databaseId = (mode: string): string => resourceOf({ binding: DATABASE_BINDING, mode })
 
-export const databaseName = (mode: string): string => zod.string().parse(readWorker(mode).env.DB.name)
+export const databaseName = (mode: string): string => zod.string().parse(readWorker(mode).env[DATABASE_BINDING].name)
 
 export const bucketNames = (binding: string): (readonly [mode: string, bucket: string])[] =>
   Object.values(ENVIRONMENT).map((mode) => [mode, bucketName({ binding, mode })] as const)

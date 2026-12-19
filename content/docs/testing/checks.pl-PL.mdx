@@ -66,7 +66,8 @@ Niektóre zasady są testami w `src/__test__/`, które `bun run test` uruchamia 
 - `workflows.test.ts` kończy się błędem, gdy akcja nie jest przypięta do commita wydania razem z jego tagiem, kopia robocza, z której datowana jest lista zmian, klonuje mniej niż całą historię albo wywoływany workflow żąda więcej uprawnień, niż przyznaje mu wywołujący.
 - `readme.test.ts` kończy się błędem, gdy README podaje wartość, skrypt albo listę, których kod nie definiuje.
 - `unit-fact-cases.test.ts` kończy się błędem, gdy strona po niemiecku, polsku albo ukraińsku stawia `<RepositoryFact>` z jednostką po przyimku, którego przypadku formater nie potrafi wypisać.
-- `tsconfig.test.ts` kończy się błędem, gdy plik TypeScript śledzony przez Gita nie jest objęty sprawdzaniem typów.
+- `tsconfig.test.ts` kończy się błędem, gdy plik TypeScript śledzony przez Gita nie jest objęty sprawdzaniem typów albo gdy `tsconfig.json` ustawia opcję kompilatora, którą schemat tsconfig ze SchemaStore, według którego edytory sprawdzają ten plik, oznacza jako przestarzałą (listę zapisuje `bun run deps:update` w `src/platform/toolchain/tsconfig-deprecations.json`).
+- `tailwind-classes.test.ts` kończy się błędem, gdy reguła `@apply` w arkuszu stylów albo `className` na stronie MDX zapisuje klasę Tailwind w innej postaci niż kanoniczna, czego `tailwind/canonical-classes` tam nie widzi.
 - `playwright-config.test.ts` kończy się błędem, gdy test w przeglądarce, który przechodzi dopiero przy ponownej próbie, nie oblewa przebiegu w CI.
 
 ## Jak skrypty uruchamiają programy [#how-scripts-start-programs]

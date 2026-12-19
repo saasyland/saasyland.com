@@ -66,7 +66,8 @@ Some rules are tests in `src/__test__/`, which `bun run test` runs with the othe
 - `workflows.test.ts` fails when an action is not pinned to a release commit with its tag, a checkout that dates the changelog clones less than the whole history, or a called workflow asks for more permissions than its caller grants.
 - `readme.test.ts` fails when the README states a value, a script or a list that the code does not define.
 - `unit-fact-cases.test.ts` fails when a German, Polish or Ukrainian page puts a `<RepositoryFact>` with a unit after a preposition whose case the formatter cannot print.
-- `tsconfig.test.ts` fails when a TypeScript file that Git tracks is left out of the type check.
+- `tsconfig.test.ts` fails when a TypeScript file that Git tracks is left out of the type check, or a `tsconfig.json` sets a compiler option that SchemaStore's tsconfig schema, which editors check the file with, marks deprecated (the list `bun run deps:update` records in `src/platform/toolchain/tsconfig-deprecations.json`).
+- `tailwind-classes.test.ts` fails when an `@apply` rule in a stylesheet or a `className` in an MDX page writes a Tailwind class in another form than its canonical one, where `tailwind/canonical-classes` cannot see it.
 - `playwright-config.test.ts` fails when a browser test that passes only on a retry does not fail the run in CI.
 
 ## How scripts start programs [#how-scripts-start-programs]

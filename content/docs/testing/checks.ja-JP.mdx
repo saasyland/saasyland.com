@@ -66,7 +66,8 @@ metaTitle: "チェック：bun run check とビルドが強制すること"
 - `workflows.test.ts` は、アクションがリリースのコミットにタグ付きで固定されていない、変更履歴の日付を決めるチェックアウトが履歴の一部しかクローンしない、または呼び出されたワークフローが呼び出し元の与える以上の権限を求めている場合に失敗します。
 - `readme.test.ts` は、README が、コードの定義していない値、スクリプト、リストを記載している場合に失敗します。
 - `unit-fact-cases.test.ts` は、ドイツ語、ポーランド語、ウクライナ語のいずれかのページで、単位付きの `<RepositoryFact>` が、フォーマッターが出力できない格を取る前置詞の後にある場合に失敗します。
-- `tsconfig.test.ts` は、Git が追跡している TypeScript ファイルが型チェックの対象から漏れている場合に失敗します。
+- `tsconfig.test.ts` は、Git が追跡している TypeScript ファイルが型チェックの対象から漏れている場合と、エディターがファイルの検証に使う SchemaStore の tsconfig スキーマで非推奨とされたコンパイラーオプションを `tsconfig.json` が設定している場合に失敗します（その一覧は `bun run deps:update` が `src/platform/toolchain/tsconfig-deprecations.json` に記録します）。
+- `tailwind-classes.test.ts` は、スタイルシートの `@apply` ルールや MDX ページの `className` が Tailwind のクラスを正規形以外で書いている場合に失敗します。これらは `tailwind/canonical-classes` からは見えません。
 - `playwright-config.test.ts` は、リトライでのみ成功したブラウザーテストが、CI で実行を失敗させない場合に失敗します。
 
 ## スクリプトがプログラムを起動する方法 [#how-scripts-start-programs]

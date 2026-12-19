@@ -1,0 +1,17 @@
+[
+  "allowSyntheticDefaultImports",
+  "alwaysStrict",
+  "baseUrl",
+  "charset",
+  "downlevelIteration",
+  "esModuleInterop",
+  "importsNotUsedAsValues",
+  "keyofStringsOnly",
+  "noImplicitUseStrict",
+  "noStrictGenericChecks",
+  "out",
+  "outFile",
+  "preserveValueImports",
+  "suppressExcessPropertyErrors",
+  "suppressImplicitAnyIndexErrors"
+]

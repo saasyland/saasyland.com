@@ -16,7 +16,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-const ImpersonatedUser = ({ user }: { readonly user: Pick<User["select"], "email" | "id" | "name"> }): JSX.Element => {
+const ImpersonatedUser = ({ user }: { readonly user: Pick<User["select"], "email" | "name"> }): JSX.Element => {
   const t = useTranslations("components.custom.impersonation-banner")
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -29,11 +29,11 @@ const ImpersonatedUser = ({ user }: { readonly user: Pick<User["select"], "email
       toast.error(errorMessage(error))
     },
 
-    onSuccess: async () => {
+    onSuccess: async ({ id, name }) => {
       removeUserData(queryClient)
       router.clearCache()
-      await router.navigate({ params: { userId: user.id }, replace: true, to: "/admin/users/$userId" })
-      toast.success(t("stopped", { name: user.name }))
+      await router.navigate({ params: { userId: id }, replace: true, to: "/admin/users/$userId" })
+      toast.success(t("stopped", { name }))
     },
   })
 

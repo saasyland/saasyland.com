@@ -10,7 +10,13 @@ import { settleQueries } from "~/src/lib/settle-queries"
 
 export const stopImpersonatingUser = createServerFn({ method: "POST" })
   .middleware([authorized()])
-  .handler(({ context }) => auth.api.stopImpersonating({ headers: context.requestHeaders }))
+  .handler(async ({ context }) => {
+    await auth.api.stopImpersonating({ headers: context.requestHeaders })
+
+    const { id, name } = context.auth.user
+
+    return { id, name }
+  })
 
 export const stopImpersonatingUserMutation = mutationOptions({
   mutationFn: async (_variables: void, { client }) => {

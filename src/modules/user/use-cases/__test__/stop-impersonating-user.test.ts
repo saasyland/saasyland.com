@@ -16,6 +16,7 @@ import { stopImpersonatingUserMutation } from "~/src/modules/user/use-cases/stop
 
 const HEADERS = new Headers()
 const ADMIN_USER_ID = "01900000-0000-7000-8000-000000000001"
+const CUSTOMER_ID = "01900000-0000-7000-8000-000000000005"
 const FIXTURE_DATE = new Date("2024-01-01T00:00:00.000Z")
 
 type AuthApi = typeof auth.api
@@ -30,14 +31,15 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 }))
 
 describe("stop-impersonating-user", () => {
-  it("stops impersonating when the caller is an admin", async () => {
+  it("stops the impersonation and answers with the id and name of the impersonated user", async () => {
     expect.hasAssertions()
     getSessionMock.mockReset()
     stopImpersonatingMock.mockReset()
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
     vi.spyOn(authServer.auth.api, "stopImpersonating").mockImplementation(stopImpersonatingMock)
-    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID }))
-    const stopResult = {
+    const impersonated = createAuthSessionFixture({ userId: CUSTOMER_ID })
+    getSessionMock.mockResolvedValue(impersonated)
+    stopImpersonatingMock.mockResolvedValue({
       session: {
         createdAt: FIXTURE_DATE,
         expiresAt: FIXTURE_DATE,
@@ -47,10 +49,12 @@ describe("stop-impersonating-user", () => {
         userId: ADMIN_USER_ID,
       },
       user: createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID }).user,
-    }
-    stopImpersonatingMock.mockResolvedValue(stopResult)
+    })
 
-    await expect(executeMutation({ options: stopImpersonatingUserMutation, variables: undefined })).resolves.toMatchObject(stopResult)
+    await expect(executeMutation({ options: stopImpersonatingUserMutation, variables: undefined })).resolves.toStrictEqual({
+      id: CUSTOMER_ID,
+      name: impersonated.user.name,
+    })
     expect(stopImpersonatingMock).toHaveBeenCalledWith({ headers: HEADERS })
   })
 

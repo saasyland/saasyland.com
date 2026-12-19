@@ -4,7 +4,7 @@ description: "React Aria ベースの shadcn プリミティブ、それを設�
 metaDescription: "React Aria をベースにした shadcn のプリミティブ、shadcn CLI を設定する components.json、画面でそれらを使うときに従う規約をまとめています。"
 ---
 
-`src/presentation/components/shadcn/` のプリミティブは、React Aria Components の上に構築された shadcn/ui コンポーネントです。一部は他のライブラリをラップしています。`carousel` は `embla-carousel-react`、`resizable` は `react-resizable-panels`、`chart` は `recharts`、`message-scroller` は `@shadcn/react` をラップし、`input-otp` と `sonner` は同名のライブラリをラップします。`drawer` は shadcn の `aria-lyra` レジストリのドロワーと同じく `@base-ui/react` を使います。それ以外は React Aria に従います。画面はプリミティブを直接インポートし、周囲にラッパーコンポーネントはありません。アプリケーションのコンポーネントは `src/presentation/components/custom/` に置かれ、shadcn フォルダーはテストカバレッジの対象外です。
+`src/presentation/components/shadcn/` のプリミティブは、React Aria Components の上に構築された shadcn/ui コンポーネントです。一部は他のライブラリをラップしています。`chart` は `recharts` をラップし、`input-otp` と `sonner` は同名のライブラリをラップします。それ以外は React Aria に従います。このフォルダーに置くのは、アプリが描画するプリミティブだけです。画面で別のプリミティブが必要になったら、shadcn CLI で追加します。画面はプリミティブを直接インポートし、周囲にラッパーコンポーネントはありません。アプリケーションのコンポーネントは `src/presentation/components/custom/` に置かれ、shadcn フォルダーはテストカバレッジの対象外です。
 
 ## components.json
 
@@ -31,7 +31,7 @@ metaDescription: "React Aria をベースにした shadcn のプリミティブ�
 - **ダイアログ**: `Dialog` と `AlertDialog` は `isOpen` と `onOpenChange` で制御し、`admin/users/delete-user-dialog.tsx` のように 1 ダイアログ 1 ファイルにします。
 - **メニュー**: `DropdownMenuTrigger` がトリガーの `Button` と `DropdownMenu` を包みます。項目は `onAction` を実行し、危険な操作には `variant="destructive"` を使います。
 - **トースト**: `sonner` の `toast.success` または `toast.error` を呼び出します。ルートルートは `ThemeProvider` の中に `Toaster` を描画します。通知の領域には `components.shadcn.sonner` の名前と、その後に Sonner のショートカットが付きます。 同じ種類の保存について同じことを伝えるトーストは同じ `id` を使うので、2つ目は複製を重ねずに1つ目を置き換えます。新しいレッスンのダイアログとレッスンエディターは、どちらも `lesson.constants.ts` の `LESSON_SAVED_TOAST_ID` を渡します。`Toaster` は `globals.css` が定める `--z-index-toast` のレイヤーにあり、ダイアログとそのオーバーレイ（`z-50`）より上にあります。メニュー、セレクト、コンボボックス、ポップオーバー、ツールチップはすべて、その上の `z-popover` のレイヤーにあるので、開いたばかりの操作部品をトーストが覆うことはありません。Sonner 独自の `z-index` ではトーストがすべての上に重なり、ポインターが載っている間 Sonner はトーストを残すため、その下のメニュー項目は押せず、トーストも消えませんでした。`admin-products.spec.ts` はスマートフォンで両方のレイヤーを確かめます。ハイドレーション前から開くサイト独自のメニュー（`locale-menu-list.tsx` の言語メニューなど）はネイティブのポップオーバーで、ブラウザーがトップレイヤーにどの `z-index` よりも上に描画します。`footer.spec.ts` は、ニュースレターの登録に失敗したときに表示されるトーストより上にフッターのメニューが開くことを確かめます。
-- **フォーカスリング**: `checkbox`、`select`、`switch`、`radio-group` と同じように、React Aria のトリガーには `data-focus-visible:` バリアントでスタイルを当てます。
+- **フォーカスリング**: `checkbox`、`select`、`switch` と同じように、React Aria のトリガーには `data-focus-visible:` バリアントでスタイルを当てます。
 - **クラス名**: 条件付きクラスには、オブジェクト構文で `~/src/lib/cn` の `cn` を使います。
 
 ## CSS のサイズ

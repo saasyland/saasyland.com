@@ -3,7 +3,7 @@ title: "shadcn components"
 description: "The React Aria shadcn primitives, the components.json that configures them, and the conventions screens follow when using them."
 ---
 
-The primitives in `src/presentation/components/shadcn/` are shadcn/ui components built on React Aria Components. A few wrap other libraries: `carousel` wraps `embla-carousel-react`, `resizable` wraps `react-resizable-panels`, `chart` wraps `recharts`, `message-scroller` wraps `@shadcn/react`, and `input-otp` and `sonner` wrap the libraries of the same name. `drawer` uses `@base-ui/react`, as the drawer in shadcn's `aria-lyra` registry does. The rest follow React Aria. Screens import primitives directly; there are no wrapper components around them. Application components live in `src/presentation/components/custom/`, and the shadcn folder is excluded from test coverage.
+The primitives in `src/presentation/components/shadcn/` are shadcn/ui components built on React Aria Components. A few wrap other libraries: `chart` wraps `recharts`, and `input-otp` and `sonner` wrap the libraries of the same name. The rest follow React Aria. The folder holds only the primitives that the app renders: add another with the shadcn CLI when a screen needs it. Screens import primitives directly; there are no wrapper components around them. Application components live in `src/presentation/components/custom/`, and the shadcn folder is excluded from test coverage.
 
 ## components.json
 
@@ -30,7 +30,7 @@ The primitives in `src/presentation/components/shadcn/` are shadcn/ui components
 - **Dialogs**: `Dialog` and `AlertDialog` are controlled with `isOpen` and `onOpenChange`; each dialog is its own file, such as `admin/users/delete-user-dialog.tsx`.
 - **Menus**: `DropdownMenuTrigger` wraps the trigger `Button` and the `DropdownMenu`; items run `onAction` and take `variant="destructive"` for dangerous actions.
 - **Toasts**: call `toast.success` or `toast.error` from `sonner`; the root route renders the `Toaster` inside `ThemeProvider`. Its notifications region is named from `components.shadcn.sonner`, followed by Sonner's shortcut. Toasts that say the same thing about the same kind of save share an `id`, so the second replaces the first instead of stacking a copy: the new-lesson dialog and the lesson editor both pass `LESSON_SAVED_TOAST_ID` from `lesson.constants.ts`. The `Toaster` sits on the `--z-index-toast` layer that `globals.css` defines, above dialogs and their overlays (`z-50`), and every menu, select, combobox, popover and tooltip sits above it on the `z-popover` layer, so a notification never covers a control the visitor has just opened: Sonner's own `z-index` put notifications above everything, and since Sonner holds a notification while the pointer rests on it, a menu item under one could not be pressed and the notification never left. `admin-products.spec.ts` checks both layers on a phone. The site's own menus that open before hydration, such as the language menus in `locale-menu-list.tsx`, are native popovers, which the browser draws in its top layer above every `z-index`; `footer.spec.ts` checks that the footer's opens above the notification a failed newsletter sign-up shows.
-- **Focus rings**: style React Aria triggers with `data-focus-visible:` variants, as `checkbox`, `select`, `switch` and `radio-group` do.
+- **Focus rings**: style React Aria triggers with `data-focus-visible:` variants, as `checkbox`, `select` and `switch` do.
 - **Class names**: use `cn` from `~/src/lib/cn` with the object syntax for conditional classes.
 
 ## CSS size

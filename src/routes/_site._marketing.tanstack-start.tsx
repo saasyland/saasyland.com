@@ -11,29 +11,28 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { CLI_COMMAND, CLI_DRY_RUN_FLAG, CLI_INIT_COMMAND, SCAFFOLD_DIR } from "~/src/data/cli"
+import { KITS_CHECKED_DATE_FORMAT, KITS_CHECKED_ON } from "~/src/data/compared-kits"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
+import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/theme/typography"
 
 import { docsPageLink } from "~/src/lib/docs-link"
 import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { CliRoadmapLater, CliRoadmapNotes, CliRoadmapToday } from "~/src/presentation/components/custom/cli-roadmap"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
+import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/arrow-glyph"
+import { CommandCard } from "~/src/presentation/components/custom/product-pages/command-card"
 import { GeneratedTree } from "~/src/presentation/components/custom/product-pages/generated-tree"
-import { CHECKED_DATE_FORMAT, KITS_CHECKED_ON, KitComparison } from "~/src/presentation/components/custom/product-pages/kit-comparison"
-import {
-  ArrowGlyph,
-  CODE_TAGS,
-  CommandCard,
-  FaqList,
-  ProductActions,
-  ProductCallToAction,
-  ProductItems,
-  ProductSection,
-  TEXT_LINK_CLASSNAME,
-} from "~/src/presentation/components/custom/product-pages/product-page"
+import { KitComparison } from "~/src/presentation/components/custom/product-pages/kit-comparison"
+import { ProductActions } from "~/src/presentation/components/custom/product-pages/product-actions"
+import { ProductCallToAction } from "~/src/presentation/components/custom/product-pages/product-call-to-action"
+import { ProductFaqList } from "~/src/presentation/components/custom/product-pages/product-faq-list"
+import { ProductItems } from "~/src/presentation/components/custom/product-pages/product-items"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
+import { ProductSection } from "~/src/presentation/components/custom/product-pages/product-section"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
@@ -58,11 +57,15 @@ const VALUES = {
 
 const METADATA_VALUES = { coverageThreshold: REPOSITORY_FACTS.coverageThreshold, languages: REPOSITORY_FACTS.languages }
 
+const CODE_TAGS = {
+  code: (chunks: ReactNode) => <code className="font-mono text-code whitespace-nowrap text-foreground">{chunks}</code>,
+}
+
 const TAGS = {
   ...CODE_TAGS,
 
   link: (chunks: ReactNode) => (
-    <Link className={TEXT_LINK_CLASSNAME} to={ROUTES.OPEN_SOURCE}>
+    <Link className={PRODUCT_PAGE_LINK_CLASS} to={ROUTES.OPEN_SOURCE}>
       {chunks}
     </Link>
   ),
@@ -70,7 +73,7 @@ const TAGS = {
   price: () => <TierPrice tier={LICENSE_TIER.CORE} />,
 
   roadmap: (chunks: ReactNode) => (
-    <RouterLink className={TEXT_LINK_CLASSNAME} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
+    <RouterLink className={PRODUCT_PAGE_LINK_CLASS} {...docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)}>
       {chunks}
     </RouterLink>
   ),
@@ -105,13 +108,9 @@ const TanstackStartPage = (): JSX.Element => {
             <ArrowGlyph />
           </RouterLink>
         </ProductActions>
-        <CommandCard
-          command={CLI_INIT_COMMAND}
-          copiedLabel={t("command.copied")}
-          copyLabel={t("command.copy")}
-          label={t("command.label")}
-          note={t.rich("command.note", { ...VALUES, ...CODE_TAGS })}
-        />
+        <CommandCard command={CLI_INIT_COMMAND} label={t("command.label")} note={t.rich("command.note", { ...VALUES, ...CODE_TAGS })}>
+          <CopyButton copiedLabel={t("command.copied")} copyLabel={t("command.copy")} value={CLI_INIT_COMMAND} />
+        </CommandCard>
       </ContentPage>
 
       <ProductSection lead={t.rich("tree.lead", { ...VALUES, ...CODE_TAGS })} title={t("tree.title")}>
@@ -141,14 +140,14 @@ const TanstackStartPage = (): JSX.Element => {
       </ProductSection>
 
       <ProductSection
-        lead={t("compare.lead", { date: format.dateTime(new Date(KITS_CHECKED_ON), CHECKED_DATE_FORMAT) })}
+        lead={t("compare.lead", { date: format.dateTime(KITS_CHECKED_ON, KITS_CHECKED_DATE_FORMAT) })}
         title={t("compare.title")}
       >
         <KitComparison />
       </ProductSection>
 
       <ProductSection title={t("faq.title")}>
-        <FaqList
+        <ProductFaqList
           entries={QUESTIONS.map((id) => ({
             answer: t.rich(`faq.items.${id}.answer`, { ...VALUES, ...TAGS }),
             id,

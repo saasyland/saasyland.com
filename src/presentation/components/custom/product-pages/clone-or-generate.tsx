@@ -5,9 +5,10 @@ import { useTranslations } from "use-intl/react"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
+import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/theme/typography"
+
 import { cn } from "~/src/lib/cn"
 
-import { TEXT_LINK_CLASSNAME } from "~/src/presentation/components/custom/product-pages/product-page"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { ROUTES } from "~/src/routes"
@@ -20,7 +21,7 @@ const GENERATE_TAGS = {
   price: () => <TierPrice tier={LICENSE_TIER.CORE} />,
 
   today: (chunks: ReactNode) => (
-    <Link className={TEXT_LINK_CLASSNAME} to={ROUTES.TANSTACK_START}>
+    <Link className={PRODUCT_PAGE_LINK_CLASS} to={ROUTES.TANSTACK_START}>
       {chunks}
     </Link>
   ),

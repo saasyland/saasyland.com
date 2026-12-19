@@ -6,40 +6,19 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
+import { COMPARED_KITS, KIT, KITS_CHECKED_DATE_FORMAT, KITS_CHECKED_ON, KIT_LIST_PRICES } from "~/src/data/compared-kits"
+
 import { blogPostLink } from "~/src/lib/blog-link"
 import { cn } from "~/src/lib/cn"
 
 import { COMPARISON_FAQ_POSTS } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
-import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/product-page"
+import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/arrow-glyph"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-export const KITS_CHECKED_ON = "2026-12-07T00:00:00Z"
-
-export const CHECKED_DATE_FORMAT = { dateStyle: "long", timeZone: "UTC" } as const
-
 const LIST_PRICE_FORMAT = { currency: "USD", maximumFractionDigits: 0, style: "currency" } as const
-
-const KIT = {
-  MAKERKIT: "makerkit",
-  SAASYLAND: "saasyland",
-  SUPASTARTER: "supastarter",
-  TANSTARTER: "tanstarter",
-} as const
-
-export const LIST_PRICES = {
-  [KIT.MAKERKIT]: { pro: 349, teams: 649 },
-  [KIT.SUPASTARTER]: { agency: 1499, solo: 349, startup: 799 },
-  [KIT.TANSTARTER]: { lifetime: 199 },
-} as const
-
-const COMPARED_KITS = [
-  { id: KIT.SUPASTARTER, name: "supastarter", url: "https://supastarter.dev/tanstack-start-saas-boilerplate" },
-  { id: KIT.MAKERKIT, name: "MakerKit", url: "https://makerkit.dev/tanstack-start" },
-  { id: KIT.TANSTARTER, name: "TanStarter", url: "https://tanstarter.dev" },
-] as const
 
 const ROWS = ["price", "delivery", "data", "hosting", "billing", "teams", "languages", "tests", "source"] as const
 
@@ -59,7 +38,7 @@ export const KitComparison = (): JSX.Element => {
   const format = useFormatter()
 
   const prices = Object.fromEntries(
-    Object.values(LIST_PRICES).flatMap((tiers) =>
+    Object.values(KIT_LIST_PRICES).flatMap((tiers) =>
       Object.entries(tiers).map(([tier, amount]) => [tier, format.number(amount, LIST_PRICE_FORMAT)]),
     ),
   )
@@ -108,7 +87,7 @@ export const KitComparison = (): JSX.Element => {
       </div>
 
       <p className="mt-4 text-spec text-pretty text-muted-foreground">
-        {t("note", { date: format.dateTime(new Date(KITS_CHECKED_ON), CHECKED_DATE_FORMAT) })}
+        {t("note", { date: format.dateTime(KITS_CHECKED_ON, KITS_CHECKED_DATE_FORMAT) })}
       </p>
       <p className="mt-10 max-w-2xl text-body text-pretty text-foreground">{t("verdict")}</p>
       <Link

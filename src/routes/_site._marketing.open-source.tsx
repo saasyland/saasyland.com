@@ -14,6 +14,7 @@ import { useSectionLink } from "~/src/hooks/use-section-link"
 
 import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
+import { PRODUCT_PAGE_LINK_CLASS } from "~/src/presentation/theme/typography"
 
 import { docsPageLink } from "~/src/lib/docs-link"
 import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
@@ -22,21 +23,19 @@ import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup, ButtonGroupSeparator } from "~/src/presentation/components/shadcn/button-group"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { Github } from "~/src/presentation/components/custom/icons"
 import { RepositoryStarsButton } from "~/src/presentation/components/custom/landing-page/components/repository-stars-button"
+import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/arrow-glyph"
 import { CloneOrGenerate } from "~/src/presentation/components/custom/product-pages/clone-or-generate"
-import {
-  ArrowGlyph,
-  CommandCard,
-  FaqList,
-  ProductActions,
-  ProductCallToAction,
-  ProductItems,
-  ProductSection,
-  TEXT_LINK_CLASSNAME,
-} from "~/src/presentation/components/custom/product-pages/product-page"
+import { CommandCard } from "~/src/presentation/components/custom/product-pages/command-card"
+import { ProductActions } from "~/src/presentation/components/custom/product-pages/product-actions"
+import { ProductCallToAction } from "~/src/presentation/components/custom/product-pages/product-call-to-action"
+import { ProductFaqList } from "~/src/presentation/components/custom/product-pages/product-faq-list"
+import { ProductItems } from "~/src/presentation/components/custom/product-pages/product-items"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
+import { ProductSection } from "~/src/presentation/components/custom/product-pages/product-section"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
@@ -70,13 +69,13 @@ const SOURCE_CODE = {
 
 const TAGS = {
   docs: (chunks: ReactNode) => (
-    <RouterLink className={TEXT_LINK_CLASSNAME} {...docsPageLink(ROUTES.DOCS.GETTING_STARTED)}>
+    <RouterLink className={PRODUCT_PAGE_LINK_CLASS} {...docsPageLink(ROUTES.DOCS.GETTING_STARTED)}>
       {chunks}
     </RouterLink>
   ),
 
   licensing: (chunks: ReactNode) => (
-    <a className={TEXT_LINK_CLASSNAME} href={LICENSING_URL} rel="noopener noreferrer" target="_blank">
+    <a className={PRODUCT_PAGE_LINK_CLASS} href={LICENSING_URL} rel="noopener noreferrer" target="_blank">
       {chunks}
     </a>
   ),
@@ -126,13 +125,9 @@ const OpenSourcePage = (): JSX.Element => {
             <ArrowGlyph />
           </a>
         </ProductActions>
-        <CommandCard
-          command={CLONE_COMMAND}
-          copiedLabel={t("command.copied")}
-          copyLabel={t("command.copy")}
-          label={t("command.label")}
-          note={t.rich("command.note", TAGS)}
-        />
+        <CommandCard command={CLONE_COMMAND} label={t("command.label")} note={t.rich("command.note", TAGS)}>
+          <CopyButton copiedLabel={t("command.copied")} copyLabel={t("command.copy")} value={CLONE_COMMAND} />
+        </CommandCard>
       </ContentPage>
 
       <ProductSection lead={t("includes.lead")} title={t("includes.title")}>
@@ -148,7 +143,7 @@ const OpenSourcePage = (): JSX.Element => {
       <ProductSection lead={t.rich("licence.body", TAGS)} title={t("licence.title")} />
 
       <ProductSection title={t("faq.title")}>
-        <FaqList
+        <ProductFaqList
           entries={QUESTIONS.map((id) => ({ answer: t.rich(`faq.items.${id}.answer`, TAGS), id, question: t(`faq.items.${id}.question`) }))}
         />
       </ProductSection>

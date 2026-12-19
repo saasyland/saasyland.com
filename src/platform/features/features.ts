@@ -283,7 +283,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   [FEATURE.LICENSE]: {
     files: [
       "e2e/data/license.{flows,pages,seed,worker,demo.seed}.ts",
-      "src/data/license.ts",
+      "src/data/{compared-kits,license}.ts",
       "src/data/__test__/license.test.ts",
       "messages/*/{dashboard,navigation,pages,pages.admin.users}.license.json",
       "src/modules/{license,withdrawal}/**",

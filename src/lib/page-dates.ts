@@ -89,6 +89,7 @@ const PAGE_SOURCES: readonly PageSources[] = [
       `messages/${LOCALE}/pages.tanstack-start.json`,
       `messages/${LOCALE}/stack.repository-facts.json`,
       "src/data/cli.ts",
+      "src/data/compared-kits.ts",
       "src/presentation/components/custom/product-pages/{generated-tree,kit-comparison}.tsx",
     ],
   },

@@ -1,44 +1,31 @@
 import type { JSX, MouseEvent } from "react"
 
 import { getRouteApi } from "@tanstack/react-router"
-import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { useBlogMatches } from "~/src/hooks/use-blog-matches"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_ARCHIVE, BLOG_SORT } from "~/src/data/blog"
 
-import { cn } from "~/src/lib/cn"
+import { opensElsewhere } from "~/src/lib/opens-elsewhere"
 
+import { PostArchiveEmpty } from "~/src/presentation/components/custom/blog/post-archive-empty"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
-import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
+import { CtaLink } from "~/src/presentation/components/custom/cta-link"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
 
 const route = getRouteApi("/_site/_marketing/blog/")
 
 const TITLE_ID = `${BLOG_ARCHIVE.SECTION_ID}-title`
 
-const opensElsewhere = (event: MouseEvent<HTMLAnchorElement>): boolean => event.altKey || event.ctrlKey || event.metaKey || event.shiftKey
-
-const NoMatches = ({ onShowAll }: { readonly onShowAll: () => void }): JSX.Element => {
-  const t = useTranslations("pages.blog.archive")
-
-  return (
-    <div className="mt-10 flex flex-col items-start gap-5 border-y border-border py-12">
-      <p className="max-w-[52ch] text-body text-pretty text-muted-foreground">{t("empty")}</p>
-      <Button className={cn(ctaVariants({ variant: "secondary" }), "cursor-pointer")} onPress={onShowAll}>
-        {t("showAll")}
-      </Button>
-    </div>
-  )
-}
-
 export const PostArchive = (): JSX.Element => {
   const t = useTranslations("pages.blog")
 
-  const { locale, posts } = route.useLoaderData()
+  const { posts } = route.useLoaderData()
   const navigate = route.useNavigate()
-  const { isFiltered, matches, update, view } = useBlogView({ locale, posts })
+  const { view } = useBlogView()
+  const { isFiltered, matches } = useBlogMatches({ posts, query: view.q ?? "" })
 
   const loadedPages = view.page ?? BLOG_ARCHIVE.FIRST_PAGE
   const shown = matches.slice(0, loadedPages * BLOG_ARCHIVE.PAGE_SIZE)
@@ -68,13 +55,7 @@ export const PostArchive = (): JSX.Element => {
         </p>
       </div>
 
-      {matches.length === 0 && (
-        <NoMatches
-          onShowAll={() => {
-            update({ q: undefined, tag: undefined })
-          }}
-        />
-      )}
+      {matches.length === 0 && <PostArchiveEmpty />}
 
       {shown.length > 0 && (
         <HighlightGroup className="-mx-4 mt-10 divide-y divide-border border-y border-border md:-mx-6" name="blog-highlight">

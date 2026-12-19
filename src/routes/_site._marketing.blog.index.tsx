@@ -23,10 +23,10 @@ import { blogFeedPath } from "~/src/lib/feed"
 import { searchChoice, searchParam, searchText } from "~/src/lib/search-params"
 import { buildPageHead } from "~/src/lib/seo"
 
-import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog-pending"
+import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog-index-pending"
 import { FeaturedPosts } from "~/src/presentation/components/custom/blog/featured-posts"
 import { PostArchive } from "~/src/presentation/components/custom/blog/post-archive"
-import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder"
+import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder-layout"
 import { RecentPosts } from "~/src/presentation/components/custom/blog/recent-posts"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
@@ -66,7 +66,7 @@ const BlogIndexPage = (): JSX.Element => {
       )}
 
       {posts.length > 0 && (
-        <PostFinderLayout locale={locale} posts={posts}>
+        <PostFinderLayout posts={posts}>
           <div className="flex flex-col gap-20 md:gap-28">
             <FeaturedPosts />
             <RecentPosts />

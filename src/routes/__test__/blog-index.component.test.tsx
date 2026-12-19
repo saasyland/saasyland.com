@@ -27,7 +27,7 @@ import {
 import { BLOG_ARCHIVE, BLOG_SORT, BLOG_TAG } from "~/src/data/blog"
 
 import { PostArchive } from "~/src/presentation/components/custom/blog/post-archive"
-import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder"
+import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder-layout"
 
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
 import plPagesBlogMessages from "~/messages/pl-PL/pages.blog.json"
@@ -348,7 +348,7 @@ describe("the server-rendered blog index", () => {
     const html = renderToString(
       <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
         <RouterContextProvider router={router}>
-          <PostFinderLayout locale="en-US" posts={ARCHIVE}>
+          <PostFinderLayout posts={ARCHIVE}>
             <PostArchive />
           </PostFinderLayout>
         </RouterContextProvider>

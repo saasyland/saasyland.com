@@ -9,13 +9,11 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 
 import { AUTHOR_PROFILE } from "~/src/data/blog"
 
-import {
-  AuthorPending,
-  BlogArchivePending,
-  BlogIndexPending,
-  BlogPending,
-  BlogPostPending,
-} from "~/src/presentation/components/custom/blog/blog-pending"
+import { AuthorPending } from "~/src/presentation/components/custom/blog/author-pending"
+import { BlogArchivePending } from "~/src/presentation/components/custom/blog/blog-archive-pending"
+import { BlogIndexPending } from "~/src/presentation/components/custom/blog/blog-index-pending"
+import { BlogPending } from "~/src/presentation/components/custom/blog/blog-pending"
+import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-post-pending"
 
 afterEach(cleanup)
 

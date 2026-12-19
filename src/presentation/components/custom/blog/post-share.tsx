@@ -1,4 +1,4 @@
-import { type ComponentProps, type JSX, useId } from "react"
+import { type JSX, useId } from "react"
 
 import { getRouteApi, useHydrated } from "@tanstack/react-router"
 import { Check, Link2, Mail, Share } from "lucide-react"
@@ -9,6 +9,7 @@ import { useTranslations } from "use-intl/react"
 import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
 import { cn } from "~/src/lib/cn"
+import { isShareCancelled, postShareLinks } from "~/src/lib/post-share"
 
 import { Bluesky, HackerNews, LinkedIn, Reddit, XLogo } from "~/src/presentation/components/custom/icons"
 
@@ -30,48 +31,13 @@ const BUTTON_CLASSNAME = cn(
   "data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-ring",
 )
 
-interface SharedPost {
-  readonly title: string
-  readonly url: string
-}
-
-const shareText = ({ title, url }: SharedPost): string => `${title} ${url}`
-
-const SHARE_TARGETS: readonly {
-  readonly href: (post: SharedPost) => string
-  readonly icon: (props: ComponentProps<"svg">) => JSX.Element
-  readonly key: string
-}[] = [
-  {
-    href: ({ title, url }) => `https://x.com/intent/post?text=${encodeURIComponent(title)}&url=${encodeURIComponent(url)}`,
-    icon: XLogo,
-    key: "x",
-  },
-  {
-    href: ({ url }) => `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(url)}`,
-    icon: LinkedIn,
-    key: "linkedin",
-  },
-  {
-    href: (post) => `https://bsky.app/intent/compose?text=${encodeURIComponent(shareText(post))}`,
-    icon: Bluesky,
-    key: "bluesky",
-  },
-  {
-    href: ({ title, url }) => `https://news.ycombinator.com/submitlink?u=${encodeURIComponent(url)}&t=${encodeURIComponent(title)}`,
-    icon: HackerNews,
-    key: "hackerNews",
-  },
-  {
-    href: ({ title, url }) => `https://www.reddit.com/submit?url=${encodeURIComponent(url)}&title=${encodeURIComponent(title)}`,
-    icon: Reddit,
-    key: "reddit",
-  },
-]
-
-const ABORT_ERROR = "AbortError"
-
-const isCancelled = (error: unknown): boolean => error instanceof DOMException && error.name === ABORT_ERROR
+const SHARE_TARGETS = [
+  { icon: XLogo, key: "x" },
+  { icon: LinkedIn, key: "linkedin" },
+  { icon: Bluesky, key: "bluesky" },
+  { icon: HackerNews, key: "hackerNews" },
+  { icon: Reddit, key: "reddit" },
+] as const
 
 export const PostShare = (): JSX.Element => {
   const t = useTranslations("pages.blog.post.share")
@@ -84,6 +50,7 @@ export const PostShare = (): JSX.Element => {
   const canShare = hydrated && "share" in navigator
   const url = new URL(post.url, APP_URL).toString()
   const shared = { title: post.title, url }
+  const links = postShareLinks(shared)
 
   const copyLink = async (): Promise<void> => {
     try {
@@ -98,12 +65,14 @@ export const PostShare = (): JSX.Element => {
     toast.success(t("copied"))
   }
 
-  const shareNatively = (): void => {
-    navigator.share(shared).catch((error: unknown) => {
-      if (!isCancelled(error)) {
-        void copyLink()
+  const shareNatively = async (): Promise<void> => {
+    try {
+      await navigator.share(shared)
+    } catch (error) {
+      if (!isShareCancelled(error)) {
+        await copyLink()
       }
-    })
+    }
   }
 
   return (
@@ -124,24 +93,26 @@ export const PostShare = (): JSX.Element => {
             {!hasCopied && <Link2 aria-hidden className="size-4" strokeWidth={ICON_STROKE} />}
           </Button>
         </li>
-        {SHARE_TARGETS.map(({ href, icon: Icon, key }) => (
+        {SHARE_TARGETS.map(({ icon: Icon, key }) => (
           <li key={key}>
-            <a aria-label={t(`targets.${key}`)} className={LINK_CLASSNAME} href={href(shared)} rel="noopener noreferrer" target="_blank">
+            <a aria-label={t(`targets.${key}`)} className={LINK_CLASSNAME} href={links[key]} rel="noopener noreferrer" target="_blank">
               <Icon className="size-3.5" />
             </a>
           </li>
         ))}
         <li>
-          <a
-            aria-label={t("targets.email")}
-            className={LINK_CLASSNAME}
-            href={`mailto:?subject=${encodeURIComponent(post.title)}&body=${encodeURIComponent(url)}`}
-          >
+          <a aria-label={t("targets.email")} className={LINK_CLASSNAME} href={links.email}>
             <Mail aria-hidden className="size-4" strokeWidth={ICON_STROKE} />
           </a>
         </li>
         <li className={cn({ invisible: !canShare })}>
-          <Button aria-label={t("native")} className={BUTTON_CLASSNAME} onPress={shareNatively}>
+          <Button
+            aria-label={t("native")}
+            className={BUTTON_CLASSNAME}
+            onPress={() => {
+              void shareNatively()
+            }}
+          >
             <Share aria-hidden className="size-4" strokeWidth={ICON_STROKE} />
           </Button>
         </li>

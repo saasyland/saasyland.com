@@ -1,12 +1,10 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { BLOG_COVER } from "~/src/data/blog"
 
 import { cn } from "~/src/lib/cn"
 
-interface PostCoverProps {
-  readonly alt: string
-  readonly className?: string
+interface PostCoverProps extends Pick<ComponentProps<"img">, "alt" | "className"> {
   readonly image: string | undefined
   readonly isPriority?: boolean
 }

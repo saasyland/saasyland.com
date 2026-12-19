@@ -7,7 +7,8 @@ import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fum
 
 import { blogPostLink } from "~/src/lib/blog-link"
 
-import { PostDate, PostTags } from "~/src/presentation/components/custom/blog/post-facts"
+import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
+import { PostTags } from "~/src/presentation/components/custom/blog/post-tags"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight"
 
 interface PostRowProps {

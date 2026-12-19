@@ -19,8 +19,8 @@ import { buildBlogArchiveStructuredData } from "~/src/lib/blog-seo"
 import { notFoundHead } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
 
-import { BlogArchivePending } from "~/src/presentation/components/custom/blog/blog-pending"
-import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder"
+import { BlogArchivePending } from "~/src/presentation/components/custom/blog/blog-archive-pending"
+import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder-layout"
 import { PostPagination } from "~/src/presentation/components/custom/blog/post-pagination"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
@@ -46,7 +46,7 @@ const BlogArchivePage = (): JSX.Element => {
   return (
     <ContentPage lead={t("archive.pageLead", { page, pages, total })} title={t("archive.pageHeading", { page })}>
       <StructuredData data={structuredData} />
-      <PostFinderLayout locale={locale} posts={posts}>
+      <PostFinderLayout posts={posts}>
         <section aria-labelledby="archive-posts">
           <h2 className="sr-only" id="archive-posts">
             {t("archive.title")}

@@ -1,4 +1,6 @@
-import { type ESTree, definePlugin, defineRule } from "vite-plus/lint/plugins"
+import { type ESTree, type SourceCode, definePlugin, defineRule } from "vite-plus/lint/plugins"
+
+import { noPassThroughProps } from "./pass-through-props.ts"
 
 const SHEBANG = "Shebang"
 
@@ -367,21 +369,21 @@ export const statementSpacing = defineRule({
 
 const POSITIONAL_PARAMETERS = 1
 
-const SETS_SIGNATURE = new Set([
-  "AssignmentExpression",
-  "CallExpression",
-  "ExportDefaultDeclaration",
-  "JSXExpressionContainer",
-  "NewExpression",
-  "TSAsExpression",
-  "TSSatisfiesExpression",
-])
+const OWN_SOURCE = /^(?:~\/|\.{1,2}\/|\/)/u
+
+const VENDORED_SOURCE = "~/src/presentation/components/shadcn/"
 
 const PASSES_CONTEXT = new Set(["ArrayExpression", "ObjectExpression", "Property", "SpreadElement"])
 
 const FUNCTION_NODES = new Set(["ArrowFunctionExpression", "FunctionDeclaration", "FunctionExpression"])
 
+const TYPES_WRITTEN_HERE = new Set(["TSConstructorType", "TSFunctionType"])
+
+const FUNCTION_MEMBERS = new Set(["TSCallSignatureDeclaration", "TSConstructSignatureDeclaration", "TSMethodSignature"])
+
 type FunctionNode = ESTree.ArrowFunctionExpression | ESTree.Function
+
+type ContextNode = ESTree.ArrayExpression | ESTree.ObjectExpression | ESTree.ObjectPropertyKind
 
 const isFunctionValue = (node: ESTree.Node): node is FunctionNode => FUNCTION_VALUES.has(node.type)
 
@@ -390,11 +392,11 @@ const takesPositionalArguments = (fn: FunctionNode): boolean =>
 
 const isTypeGuard = (fn: FunctionNode): boolean => fn.returnType?.typeAnnotation.type === "TSTypePredicate"
 
-type ContextNode = ESTree.ArrayExpression | ESTree.ObjectExpression | ESTree.ObjectPropertyKind
-
 const passesContext = (node: ESTree.Node): node is ContextNode => PASSES_CONTEXT.has(node.type)
 
 const isFunctionNode = (node: ESTree.Node): node is FunctionNode => FUNCTION_NODES.has(node.type)
+
+const isOwnSource = (source: string): boolean => OWN_SOURCE.test(source) && !source.startsWith(VENDORED_SOURCE)
 
 const enclosingFunction = (node: ESTree.Node): FunctionNode | null => {
   const { parent } = node
@@ -405,33 +407,29 @@ const enclosingFunction = (node: ESTree.Node): FunctionNode | null => {
   return enclosingFunction(parent)
 }
 
-const returnsContextually = (fn: FunctionNode | null): boolean => fn !== null && (Boolean(fn.returnType) || isContextual(fn))
-
-const isContextual = ({ parent }: ContextNode | FunctionNode): boolean => {
-  if (SETS_SIGNATURE.has(parent.type)) {
-    return true
+const rootName = (node: ESTree.Node): ESTree.Node => {
+  if (node.type === "MemberExpression") {
+    return rootName(node.object)
   }
 
-  if (parent.type === "VariableDeclarator") {
-    return parent.id.type === "Identifier" && Boolean(parent.id.typeAnnotation)
+  if (node.type === "TSQualifiedName") {
+    return rootName(node.left)
   }
 
-  if (parent.type === "PropertyDefinition") {
-    return Boolean(parent.typeAnnotation)
+  if (node.type === "JSXMemberExpression") {
+    return rootName(node.object)
   }
 
-  if (parent.type === "ReturnStatement") {
-    return returnsContextually(enclosingFunction(parent))
-  }
-
-  if (parent.type === "ArrowFunctionExpression") {
-    return returnsContextually(parent)
-  }
-
-  return passesContext(parent) && isContextual(parent)
+  return node
 }
 
-const isPlainClass = ({ implements: interfaces = [], superClass }: ESTree.Class): boolean => superClass === null && interfaces.length === 0
+const topLevelDeclaration = (statement: ESTree.Node): ESTree.Node => {
+  if ((statement.type === "ExportNamedDeclaration" || statement.type === "ExportDefaultDeclaration") && statement.declaration) {
+    return statement.declaration
+  }
+
+  return statement
+}
 
 const keepsSignature = (identifier: ESTree.Node): boolean => {
   const { parent } = identifier
@@ -443,15 +441,262 @@ const keepsSignature = (identifier: ESTree.Node): boolean => {
   )
 }
 
+interface FileNames {
+  readonly allowsOwnSignatures: boolean
+  readonly imports: ReadonlyMap<string, string>
+  readonly ownTypes: ReadonlySet<string>
+  readonly ownValues: ReadonlySet<string>
+  readonly sourceCode: SourceCode
+  readonly typeAliases: ReadonlyMap<string, ESTree.TSType>
+}
+
+const OWN_TYPE_DECLARATIONS = new Set(["ClassDeclaration", "TSEnumDeclaration", "TSInterfaceDeclaration"])
+
+const OWN_VALUE_DECLARATIONS = new Set(["ClassDeclaration", "FunctionDeclaration"])
+
+const declaredName = (declaration: ESTree.Node): string => {
+  if ("id" in declaration && declaration.id?.type === "Identifier") {
+    return declaration.id.name
+  }
+
+  return ""
+}
+
+const fileNames = ({
+  allowsOwnSignatures,
+  sourceCode,
+}: {
+  readonly allowsOwnSignatures: boolean
+  readonly sourceCode: SourceCode
+}): FileNames => {
+  const declarations = sourceCode.ast.body.map((statement) => topLevelDeclaration(statement))
+  const imports = declarations
+    .filter((declaration) => declaration.type === "ImportDeclaration")
+    .flatMap(({ source, specifiers }) => specifiers.map(({ local }) => [local.name, source.value] as const))
+  const variables = declarations
+    .filter((declaration) => declaration.type === "VariableDeclaration")
+    .flatMap(({ declarations: declarators }) => declarators.map((declarator) => declaredName(declarator)))
+
+  return {
+    allowsOwnSignatures,
+    imports: new Map(imports),
+    ownTypes: new Set(declarations.filter(({ type }) => OWN_TYPE_DECLARATIONS.has(type)).map((declaration) => declaredName(declaration))),
+    ownValues: new Set([
+      ...variables,
+      ...declarations.filter(({ type }) => OWN_VALUE_DECLARATIONS.has(type)).map((declaration) => declaredName(declaration)),
+    ]),
+    sourceCode,
+    typeAliases: new Map(
+      declarations
+        .filter((declaration) => declaration.type === "TSTypeAliasDeclaration")
+        .map(({ id, typeAnnotation }) => [id.name, typeAnnotation] as const),
+    ),
+  }
+}
+
+const isOwnImport = ({ name, names }: { readonly name: string; readonly names: FileNames }): boolean =>
+  !names.allowsOwnSignatures && isOwnSource(names.imports.get(name) ?? "")
+
+const isExternalValue = ({ names, node }: { readonly names: FileNames; readonly node: ESTree.Node }): boolean => {
+  const root = rootName(node)
+  if (root.type !== "Identifier" && root.type !== "JSXIdentifier") {
+    return root.type !== "ThisExpression"
+  }
+
+  const source = names.imports.get(root.name)
+  if (names.allowsOwnSignatures) {
+    return true
+  }
+
+  if (source !== undefined) {
+    return !isOwnSource(source)
+  }
+
+  const reference = names.sourceCode.getScope(root).references.find(({ identifier }) => identifier === root)
+
+  return !names.ownValues.has(root.name) && reference?.resolved?.defs.at(0) === undefined
+}
+
+const isExternalCallee = ({ callee, names }: { readonly callee: ESTree.Node; readonly names: FileNames }): boolean => {
+  if (callee.type !== "MemberExpression") {
+    return isExternalValue({ names, node: callee })
+  }
+
+  const root = rootName(callee)
+
+  return root.type !== "Identifier" || !isOwnImport({ name: root.name, names })
+}
+
+const isExternalTypeName = ({ name, names }: { readonly name: string; readonly names: FileNames }): boolean => {
+  const alias = names.typeAliases.get(name)
+  if (alias) {
+    return isExternalType({ names, type: alias })
+  }
+
+  return !names.ownTypes.has(name) && !isOwnImport({ name, names })
+}
+
+const isExternalReference = ({ names, type }: { readonly names: FileNames; readonly type: ESTree.TSTypeReference }): boolean => {
+  const name = names.sourceCode.getText(rootName(type.typeName))
+  const typeArguments = type.typeArguments?.params ?? []
+  if (isExternalTypeName({ name, names })) {
+    return typeArguments.every((argument) => isExternalType({ names, type: argument }))
+  }
+
+  return typeArguments.some((argument) => argument.type === "TSTypeReference" && isExternalType({ names, type: argument }))
+}
+
+const isExternalType = ({ names, type }: { readonly names: FileNames; readonly type: ESTree.Node }): boolean => {
+  if (names.allowsOwnSignatures) {
+    return true
+  }
+
+  if (type.type === "TSTypeLiteral") {
+    return !type.members.some((member) => definesFunction(member))
+  }
+
+  if (TYPES_WRITTEN_HERE.has(type.type)) {
+    return false
+  }
+
+  if (type.type === "TSTypeReference") {
+    return isExternalReference({ names, type })
+  }
+
+  return innerTypes(type).every((inner) => isExternalType({ names, type: inner }))
+}
+
+const definesFunction = (member: ESTree.Node): boolean =>
+  FUNCTION_MEMBERS.has(member.type) ||
+  (member.type === "TSPropertySignature" && TYPES_WRITTEN_HERE.has(member.typeAnnotation?.typeAnnotation.type ?? ""))
+
+const innerTypes = (type: ESTree.Node): readonly ESTree.Node[] => {
+  if (type.type === "TSArrayType") {
+    return [type.elementType]
+  }
+
+  if (type.type === "TSTypeOperator") {
+    return [type.typeAnnotation]
+  }
+
+  if (type.type === "TSIndexedAccessType") {
+    return [type.objectType]
+  }
+
+  if (type.type === "TSUnionType" || type.type === "TSIntersectionType") {
+    return type.types
+  }
+
+  return []
+}
+
+const isExternalElement = ({ attribute, names }: { readonly attribute: ESTree.Node | null; readonly names: FileNames }): boolean => {
+  if (attribute?.type !== "JSXAttribute" || attribute.parent.type !== "JSXOpeningElement") {
+    return false
+  }
+
+  const { name } = attribute.parent
+  if (name.type === "JSXIdentifier" && name.name.at(0) === name.name.at(0)?.toLowerCase()) {
+    return true
+  }
+
+  return isExternalValue({ names, node: name })
+}
+
+const returnsExternally = ({ fn, names }: { readonly fn: FunctionNode; readonly names: FileNames }): boolean => {
+  if (fn.returnType) {
+    return isExternalType({ names, type: fn.returnType.typeAnnotation })
+  }
+
+  return isContextual({ names, node: fn })
+}
+
+const isAnnotatedExternally = ({ names, parent }: { readonly names: FileNames; readonly parent: ESTree.Node }): boolean => {
+  if (parent.type === "VariableDeclarator") {
+    return (
+      parent.id.typeAnnotation !== undefined &&
+      parent.id.typeAnnotation !== null &&
+      isExternalType({ names, type: parent.id.typeAnnotation.typeAnnotation })
+    )
+  }
+
+  if (parent.type !== "PropertyDefinition" || !parent.typeAnnotation) {
+    return false
+  }
+
+  return isExternalType({ names, type: parent.typeAnnotation.typeAnnotation })
+}
+
+const isContextual = ({ names, node }: { readonly names: FileNames; readonly node: Exclude<ESTree.Node, ESTree.Program> }): boolean => {
+  const { parent } = node
+  if (parent.type === "CallExpression" || parent.type === "NewExpression") {
+    return parent.callee !== node && isExternalCallee({ callee: parent.callee, names })
+  }
+
+  if (parent.type === "AssignmentExpression") {
+    return parent.right === node && parent.left.type === "MemberExpression" && isExternalValue({ names, node: parent.left })
+  }
+
+  if (parent.type === "JSXExpressionContainer") {
+    return isExternalElement({ attribute: parent.parent, names })
+  }
+
+  if (parent.type === "TSAsExpression") {
+    return names.allowsOwnSignatures
+  }
+
+  if (parent.type === "TSSatisfiesExpression") {
+    return isExternalType({ names, type: parent.typeAnnotation })
+  }
+
+  if (parent.type === "ReturnStatement") {
+    const fn = enclosingFunction(parent)
+
+    return fn !== null && returnsExternally({ fn, names })
+  }
+
+  if (parent.type === "ArrowFunctionExpression") {
+    return returnsExternally({ fn: parent, names })
+  }
+
+  return (
+    parent.type === "ExportDefaultDeclaration" ||
+    isAnnotatedExternally({ names, parent }) ||
+    (passesContext(parent) && isContextual({ names, node: parent }))
+  )
+}
+
+const keepsExternalContract = ({ names, owner }: { readonly names: FileNames; readonly owner: ESTree.Class }): boolean => {
+  const { implements: implemented = [], superClass } = owner
+
+  return (
+    (superClass !== null && isExternalValue({ names, node: superClass })) ||
+    implemented.some(({ expression }) => isExternalValue({ names, node: expression }))
+  )
+}
+
+const allowsOwnSignatures = (option: unknown): boolean =>
+  typeof option === "object" && option !== null && "allowOwnSignatures" in option && option.allowOwnSignatures === true
+
 export const namedArguments = defineRule({
   create: (context) => {
-    const { sourceCode } = context
+    const names = fileNames({
+      allowsOwnSignatures: context.options.some((option) => allowsOwnSignatures(option)),
+      sourceCode: context.sourceCode,
+    })
 
-    const isPassedAround = ({ declaration, name }: { readonly declaration: ESTree.Node; readonly name: ESTree.Node }): boolean =>
-      sourceCode
+    const isPassedToExternal = ({ declaration, name }: { readonly declaration: ESTree.Node; readonly name: ESTree.Node }): boolean =>
+      context.sourceCode
         .getDeclaredVariables(declaration)
         .filter(({ identifiers }) => identifiers.some((identifier) => identifier === name))
-        .some(({ references }) => references.some(({ identifier }) => identifier !== name && !keepsSignature(identifier)))
+        .some(({ references }) =>
+          references.some(
+            ({ identifier }) =>
+              identifier !== name &&
+              !keepsSignature(identifier) &&
+              (names.allowsOwnSignatures || isContextual({ names, node: identifier })),
+          ),
+        )
 
     const check = ({ fn, name }: { readonly fn: FunctionNode; readonly name: ESTree.Node }): void => {
       if (takesPositionalArguments(fn) && !isTypeGuard(fn)) {
@@ -461,7 +706,7 @@ export const namedArguments = defineRule({
 
     return {
       FunctionDeclaration: (node) => {
-        if (node.id && node.body && !isPassedAround({ declaration: node, name: node.id })) {
+        if (node.id && node.body && !isPassedToExternal({ declaration: node, name: node.id })) {
           check({ fn: node, name: node.id })
         }
       },
@@ -469,14 +714,14 @@ export const namedArguments = defineRule({
       MethodDefinition: (node) => {
         const owner = node.parent.parent
 
-        const isOwnMethod = (owner?.type === "ClassDeclaration" || owner?.type === "ClassExpression") && isPlainClass(owner)
-        if (node.kind === "method" && node.override !== true && isOwnMethod) {
+        const isClass = owner?.type === "ClassDeclaration" || owner?.type === "ClassExpression"
+        if (isClass && node.kind === "method" && !keepsExternalContract({ names, owner })) {
           check({ fn: node.value, name: node.key })
         }
       },
 
       ObjectExpression: (node) => {
-        if (isContextual(node)) {
+        if (isContextual({ names, node })) {
           return
         }
 
@@ -491,10 +736,10 @@ export const namedArguments = defineRule({
         const { id, init } = node
         if (
           id.type === "Identifier" &&
-          !id.typeAnnotation &&
           init !== null &&
           isFunctionValue(init) &&
-          !isPassedAround({ declaration: node, name: id })
+          !isContextual({ names, node: init }) &&
+          !isPassedToExternal({ declaration: node, name: id })
         ) {
           check({ fn: init, name: id })
         }
@@ -508,8 +753,9 @@ export const namedArguments = defineRule({
     },
     messages: {
       named:
-        "Take one object and destructure it, so every call names its arguments: serveImmutableFile({ env, request }). A callback, a function passed by reference, a typed declaration and an override keep the signature their caller sets, and a type guard keeps the parameter it narrows.",
+        "Take one object and destructure it, so every call names its arguments: serveImmutableFile({ env, request }). Only a signature that a library, the platform or the language sets stays positional: a function passed to it, a declaration typed with its type, or a method of a class that extends or implements it. A type guard keeps the parameter it narrows.",
     },
+    schema: [{ additionalProperties: false, properties: { allowOwnSignatures: { type: "boolean" } }, type: "object" }],
     type: "suggestion",
   },
 })
@@ -520,6 +766,7 @@ export default definePlugin({
     "named-arguments": namedArguments,
     "no-comments": noComments,
     "no-multiline-ternary": noMultilineTernary,
+    "no-pass-through-props": noPassThroughProps,
     "no-undefined-branch": noUndefinedBranch,
     "no-undefined-fallback": noUndefinedFallback,
     "route-option-order": routeOptionOrder,

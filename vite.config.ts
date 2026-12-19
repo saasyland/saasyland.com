@@ -336,6 +336,7 @@ const lint = {
     "code-style/named-arguments": "error",
     "code-style/no-comments": "error",
     "code-style/no-multiline-ternary": "error",
+    "code-style/no-pass-through-props": "error",
     "code-style/no-undefined-branch": "error",
     "code-style/no-undefined-fallback": "error",
     "code-style/statement-spacing": "error",

@@ -1,0 +1,1 @@
+- Changed: `no-restricted-imports` refuses `useEffect`, `useLayoutEffect` and `useInsertionEffect` outside `src/hooks/`, so a new effect lives in a hook named after the external system it keeps in sync, and refuses `forwardRef` everywhere. The components that still call an effect are listed until each one moves. See [Components and styling](/docs/conventions/components).

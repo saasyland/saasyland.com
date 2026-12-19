@@ -20,7 +20,7 @@ export const impersonateUser = createServerFn({ method: "POST" })
 
 **Suplantar** en el menú de acciones de un usuario ([Usuarios (admin)](/docs/features/users-admin)), en `/admin/users/all` o en el perfil del usuario, llama a `impersonateUser`. Better Auth crea para el usuario una sesión marcada con `impersonatedBy`, guarda el token de sesión del administrador en una cookie firmada `admin_session` y cambia la cookie de sesión a la nueva sesión; `tanstackStartCookies()` lleva ambas cookies en la respuesta de la función de servidor. Después, el menú elimina de la caché de consultas los datos del administrador con `removeUserData`, vacía la caché del router y abre `/app`.
 
-La opción solo aparece para un usuario que no es administrador ni está bloqueado. Better Auth se niega a suplantar a un usuario con rol de administrador salvo que quien llama tenga `user: ["impersonate-admins"]`, que ningún rol de `auth.access.ts` concede, y su hook de sesión niega la sesión a un usuario bloqueado. `auth.server.ts` no define `impersonationSessionDuration`, así que la sesión dura lo que permita el valor predeterminado de Better Auth.
+La opción solo aparece para un usuario que no forma parte del personal ni está bloqueado. `auth.server.ts` pasa a Better Auth como `adminRoles` cada rol que tiene `admin: ["access"]`, `admin` y `editor`, y Better Auth se niega a suplantar a un usuario con uno de esos roles salvo que quien llama tenga `user: ["impersonate-admins"]`, que ningún rol de `auth.access.ts` concede; su hook de sesión niega la sesión a un usuario bloqueado. `auth.server.ts` no define `impersonationSessionDuration`, así que la sesión dura lo que permita el valor predeterminado de Better Auth.
 
 ## Banner y fin de la suplantación
 

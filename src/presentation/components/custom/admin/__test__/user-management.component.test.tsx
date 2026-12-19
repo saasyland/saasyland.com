@@ -261,6 +261,7 @@ describe("admin user management", () => {
 
   it.each([
     ["an admin", adminUser({ role: ROLE_CODES.ADMIN })],
+    ["an editor", adminUser({ role: ROLE_CODES.EDITOR })],
     ["a banned user", adminUser({ banned: true })],
   ])("does not offer to impersonate %s", async (_kind, target) => {
     const { user } = renderUsers({ users: [target] })

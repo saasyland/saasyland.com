@@ -10,7 +10,7 @@ import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
+import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import {
   LESSON_ACCESS,
   LESSON_ACCESS_LEVELS,
@@ -108,9 +108,7 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
     setIsOpen(open)
     setRecording(undefined)
   }
-  const onSuccess = async ({ id }: { id: string }, { format }: Lesson["createLesson"]): Promise<void> => {
-    await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-
+  const onSuccess = ({ id }: { id: string }, { format }: Lesson["createLesson"]): void => {
     const uploading = format === LESSON_FORMAT.VIDEO && recording !== undefined
     if (uploading) {
       void uploadLessonVideo({ file: recording, lessonId: id, queryClient })
@@ -119,7 +117,7 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
     toast.success(t(uploading ? "savedUploading" : "saved"), { id: LESSON_SAVED_TOAST_ID })
     changeOpen(false)
   }
-  const create = useMutation({ ...createLessonMutation, onSuccess })
+  const create = useMutation(courseEditorMutation({ ...createLessonMutation, onSuccess, queryClient }))
 
   const form = useForm({
     defaultValues: NEW_LESSON,

@@ -1,6 +1,6 @@
 import { type JSX, useState } from "react"
 
-import { type UseMutationOptions, useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { linkOptions } from "@tanstack/react-router"
 import { Pencil, Plus, Trash2 } from "lucide-react"
 import { type DragTypes, DropIndicator, type DropTarget, GridList, GridListItem, useDragAndDrop } from "react-aria-components"
@@ -12,7 +12,6 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { deleteChapterMutation } from "~/src/modules/chapter/use-cases/delete-chapter"
-import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import {
   CURRICULUM_DRAG_TYPES,
   CURRICULUM_ROW,
@@ -24,6 +23,7 @@ import {
   moveInCurriculum,
 } from "~/src/modules/course/course.curriculum"
 import type { Course } from "~/src/modules/course/course.types"
+import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 import { reorderCurriculumMutation } from "~/src/modules/course/use-cases/reorder-curriculum"
 import { LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
@@ -81,34 +81,14 @@ type ChapterDialogKind = (typeof CHAPTER_DIALOG)[keyof typeof CHAPTER_DIALOG]
 const DROP_MOVE = "move"
 const DROP_CANCEL = "cancel"
 
-const useCurriculumMutation = <TData, TVariables>(options: UseMutationOptions<TData, Error, TVariables>) => {
-  const queryClient = useQueryClient()
-  const errorMessage = useErrorMessage()
-
-  return useMutation({
-    ...options,
-    onError: (error) => toast.error(errorMessage(error)),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
-  })
-}
-
 const useCurriculumOrder = (editor: Course["editor"]) => {
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const { queryKey } = courseEditorQuery({ courseId: editor.course.id })
 
-  const save = useMutation({
-    ...reorderCurriculumMutation,
-    onError: (error) => toast.error(errorMessage(error)),
-
-    onSettled: async () => {
-      if (queryClient.isMutating({ mutationKey: reorderCurriculumMutation.mutationKey }) === 1) {
-        await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-      }
-    },
-
-    scope: { id: queryKey.join(" ") },
-  })
+  const save = useMutation(
+    courseEditorMutation({ ...reorderCurriculumMutation, onError: (error) => toast.error(errorMessage(error)), queryClient }),
+  )
 
   return (chapters: EditorChapter[]): void => {
     if (curriculumOrdersMatch({ first: chapters, second: editor.chapters })) {
@@ -235,8 +215,13 @@ const LessonRow = ({ courseId, lesson, number }: LessonRowProps): JSX.Element =>
 
   const [isDeleting, setIsDeleting] = useState(false)
 
+  const queryClient = useQueryClient()
+  const errorMessage = useErrorMessage()
+
   const { holders } = useCourseAccessNames()
-  const remove = useCurriculumMutation(deleteLessonMutation)
+  const remove = useMutation(
+    courseEditorMutation({ ...deleteLessonMutation, onError: (error) => toast.error(errorMessage(error)), queryClient }),
+  )
 
   return (
     <div className="ml-4 grid grid-cols-[2rem_1.5rem_minmax(0,1fr)] items-baseline gap-x-2 gap-y-2 border-b border-l border-border py-3 pr-1 pl-2 sm:ml-6">
@@ -301,8 +286,12 @@ const ChapterRow = ({ chapter, courseId, isFirst }: ChapterRowProps): JSX.Elemen
   const title = localize({ locale: getCurrentLocale(), text: chapter.title })
   const summary = localize({ locale: getCurrentLocale(), text: chapter.summary })
   const [dialog, setDialog] = useState<ChapterDialogKind>()
+  const queryClient = useQueryClient()
+  const errorMessage = useErrorMessage()
 
-  const remove = useCurriculumMutation(deleteChapterMutation)
+  const remove = useMutation(
+    courseEditorMutation({ ...deleteChapterMutation, onError: (error) => toast.error(errorMessage(error)), queryClient }),
+  )
 
   const closeDialog = (): void => {
     setDialog(undefined)

@@ -2,11 +2,13 @@ import type { JSX } from "react"
 
 import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
+
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
-import { DATA_GRID_ACTIONS_SIZE, DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 export const COURSE_COLUMN_SIZES = {

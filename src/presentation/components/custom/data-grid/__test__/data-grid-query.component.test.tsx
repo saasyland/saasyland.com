@@ -7,6 +7,7 @@ import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { fill } from "~/src/platform/testing/lib/fill"
 
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridPage, DataGridRequest } from "~/src/integrations/tanstack-table/table.types"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
@@ -24,8 +25,8 @@ import {
   gridMessages,
   gridQueryClient,
   renderGrid,
-} from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
-import type { DataGridPage, DataGridProps, DataGridRequest } from "~/src/presentation/components/custom/data-grid"
+} from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
+import type { DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 const { filters, pagination, toolbar } = gridMessages
 

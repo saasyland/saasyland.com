@@ -4,7 +4,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
-import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
 const COLUMNS = [
   { cell: <span>name</span>, id: "name", width: 200 },

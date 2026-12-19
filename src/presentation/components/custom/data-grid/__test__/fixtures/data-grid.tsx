@@ -17,7 +17,7 @@ import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 
 import { readCookie } from "~/src/lib/cookie"
 
-import { DataGrid, type DataGridProps } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid, type DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 export { default as gridMessages } from "~/messages/en-US/components.custom.data-grid.json"
 

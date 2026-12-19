@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { isRole } from "~/src/integrations/better-auth/auth.roles"
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import {
   AUDIT_LOG_ACTION,
@@ -20,7 +21,6 @@ import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 
 import { AUDIT_LOG_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/auth-pending"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 
 export const AUDIT_LOG_ACTION_BADGES: Record<AuditLogAction, BadgeVariant> = {
   [AUDIT_LOG_ACTION.ASSIGN_LICENSE]: "accent",

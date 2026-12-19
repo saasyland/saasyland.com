@@ -32,7 +32,7 @@ import { BanUserDialog } from "~/src/presentation/components/custom/admin/users/
 import { DeleteUserDialog } from "~/src/presentation/components/custom/admin/users/delete-user-dialog"
 import { EditUserDialog } from "~/src/presentation/components/custom/admin/users/edit-user-dialog"
 import { ResetPasswordDialog } from "~/src/presentation/components/custom/admin/users/reset-password-dialog"
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 import { ROUTES } from "~/src/routes"
 

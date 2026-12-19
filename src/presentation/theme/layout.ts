@@ -23,3 +23,5 @@ export const WORKSPACE_SCROLL_RESTORATION_ID = "workspace"
 export const ADMIN_PAGE_CLASS = "flex w-full animate-in flex-col space-y-8 duration-500 fade-in-50"
 
 export const DATA_GRID_MIN_SCROLL_WIDTH = 240
+
+export const DATA_GRID_ACTIONS_SIZE = 56

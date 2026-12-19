@@ -10,8 +10,8 @@ import { Route as CoursesRoute } from "~/src/routes/admin.courses.index"
 
 import * as download from "~/src/lib/download"
 
-import { clearStoredLayouts } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { clearStoredLayouts } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import coursesMessages from "~/messages/en-US/pages.admin.courses.json"

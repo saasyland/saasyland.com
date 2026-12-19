@@ -5,6 +5,7 @@ import { BUSINESS_PROFILE_PERMISSION } from "~/src/modules/business-profile/busi
 import { useCanOpen, usePermits } from "~/src/hooks/use-permissions"
 
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
 
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -14,7 +15,7 @@ import { DashboardPanelsPending } from "~/src/presentation/components/custom/adm
 import { DashboardStatsPending } from "~/src/presentation/components/custom/admin/dashboard/stats"
 import { RowActionPending } from "~/src/presentation/components/custom/admin/pending-blocks"
 import { UserProfileSectionsPending } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
-import { DATA_GRID_ACTIONS_SIZE, DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 import { SettingsSectionsPending } from "~/src/presentation/components/custom/settings/settings-pending"
 

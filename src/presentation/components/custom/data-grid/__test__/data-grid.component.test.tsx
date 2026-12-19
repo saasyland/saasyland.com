@@ -11,7 +11,7 @@ import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__
 
 import { CSV_MEDIA_TYPE } from "~/src/modules/_core/constants/csv"
 
-import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
+import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
 
 import * as download from "~/src/lib/download"
 
@@ -26,9 +26,8 @@ import {
   headerNames,
   renderGrid,
   storedLayout,
-} from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
-import type { DataGridProps } from "~/src/presentation/components/custom/data-grid"
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
+} from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
+import type { DataGridProps } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 const { empty, pagination, rows: rowMessages, selection, toolbar } = gridMessages
 

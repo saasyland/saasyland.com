@@ -17,7 +17,7 @@ import { pageHead } from "~/src/lib/seo"
 
 import { AdminCustomersPending } from "~/src/presentation/components/custom/admin/payments-pending"
 import { CUSTOMER_GRID_ID, useCustomerColumns } from "~/src/presentation/components/custom/admin/payments/customer-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 import { ROUTES } from "~/src/routes"
 

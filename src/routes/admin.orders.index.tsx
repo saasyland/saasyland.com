@@ -20,7 +20,7 @@ import { pageHead } from "~/src/lib/seo"
 
 import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments-pending"
 import { ORDER_GRID_ID, useOrderColumns } from "~/src/presentation/components/custom/admin/payments/order-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"

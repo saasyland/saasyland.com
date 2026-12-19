@@ -14,7 +14,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { GridPanelPending } from "~/src/presentation/components/custom/admin/dashboard/grid-panel-pending"
 import { TimeSeriesChartPending } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart-pending"
-import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 export const DASHBOARD_COLUMN_SIZES = {

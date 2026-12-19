@@ -1,8 +1,10 @@
 import type { JSX } from "react"
 
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
+
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { DATA_GRID_ACTIONS_SIZE, DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 export const POLAR_PRODUCT_COLUMN_SIZES = {

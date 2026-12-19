@@ -4,11 +4,11 @@ import { type CellContext, type RowData, createColumnHelper } from "@tanstack/re
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import type { TrafficPage } from "~/src/lib/analytics"
 
 import { DASHBOARD_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics-pending"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 
 export const PAGE_GRID_ID = "analytics-pages"
 

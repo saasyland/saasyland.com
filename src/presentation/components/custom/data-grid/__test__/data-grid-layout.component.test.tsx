@@ -11,7 +11,7 @@ import {
   renderGrid,
   storeLayout,
   storedLayout,
-} from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
+} from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 const { column, toolbar } = gridMessages
 

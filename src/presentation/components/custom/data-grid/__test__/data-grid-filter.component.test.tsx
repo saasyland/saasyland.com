@@ -19,7 +19,7 @@ import {
   columnTexts,
   gridMessages,
   renderGrid,
-} from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
+} from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 const { filters } = gridMessages
 

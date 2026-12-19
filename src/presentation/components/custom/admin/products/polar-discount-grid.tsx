@@ -12,7 +12,7 @@ import {
   PolarDiscountActions,
   usePolarDiscountColumns,
 } from "~/src/presentation/components/custom/admin/products/polar-discount-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 const PolarDiscountsUnavailable = (): JSX.Element => {
   const t = useTranslations("pages.admin.discounts.unavailable")

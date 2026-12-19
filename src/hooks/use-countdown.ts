@@ -1,6 +1,4 @@
-import { useCallback, useState, useSyncExternalStore } from "react"
-
-import { noop } from "@tanstack/react-query"
+import { useCallback, useEffect, useState } from "react"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
@@ -9,41 +7,31 @@ export interface Countdown {
   readonly start: (seconds: number) => void
 }
 
-const clock = { now: 0 }
-
-const readClock = (): number => clock.now
-
-const readServerClock = (): number => 0
-
 export const useCountdown = (): Countdown => {
-  const [endsAt, setEndsAt] = useState(0)
+  const [clock, setClock] = useState({ endsAt: 0, now: 0 })
+  const { endsAt, now } = clock
 
-  const subscribe = useCallback(
-    (onTick: () => void) => {
-      if (endsAt <= clock.now) {
-        return noop
-      }
+  useEffect(() => {
+    if (endsAt <= Date.now()) {
+      return
+    }
 
-      const interval = globalThis.setInterval(() => {
-        clock.now = Date.now()
-        onTick()
-        if (clock.now >= endsAt) {
-          globalThis.clearInterval(interval)
-        }
-      }, MILLISECONDS_PER_SECOND)
-
-      return () => {
+    const interval = globalThis.setInterval(() => {
+      const tick = Date.now()
+      setClock((earlier) => ({ ...earlier, now: tick }))
+      if (tick >= endsAt) {
         globalThis.clearInterval(interval)
       }
-    },
-    [endsAt],
-  )
+    }, MILLISECONDS_PER_SECOND)
 
-  const now = useSyncExternalStore(subscribe, readClock, readServerClock)
+    return () => {
+      globalThis.clearInterval(interval)
+    }
+  }, [endsAt])
 
   const start = useCallback((seconds: number) => {
-    clock.now = Date.now()
-    setEndsAt(clock.now + seconds * MILLISECONDS_PER_SECOND)
+    const startedAt = Date.now()
+    setClock({ endsAt: startedAt + seconds * MILLISECONDS_PER_SECOND, now: startedAt })
   }, [])
 
   return { remainingSeconds: Math.max(0, Math.ceil((endsAt - now) / MILLISECONDS_PER_SECOND)), start }

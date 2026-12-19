@@ -72,4 +72,13 @@ export const POST_PUBLISH = {
   UNCONFIGURED: "unconfigured",
 } as const
 
+export const POST_PUBLISH_STEP = {
+  DONE: "done",
+  FAILED: "failed",
+  RUNNING: "running",
+  WAITING: "waiting",
+} as const
+
+export type PostPublishStep = (typeof POST_PUBLISH_STEP)[keyof typeof POST_PUBLISH_STEP]
+
 export const RELEASE_TAG = /^(?<firstTag>v(?<year>\d{4})\.(?<month>\d{2})\.(?<day>\d{2}))(?:\.(?<sequence>\d+))?$/u

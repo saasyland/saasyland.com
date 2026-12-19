@@ -17,7 +17,8 @@ import * as download from "~/src/lib/download"
 
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminBlogPending, AdminPostEditorPending } from "~/src/presentation/components/custom/admin/blog-pending"
+import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog/admin-blog-pending"
+import { AdminPostEditorPending } from "~/src/presentation/components/custom/admin/blog/admin-post-editor-pending"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import locales from "~/messages/en-US/locales.json"

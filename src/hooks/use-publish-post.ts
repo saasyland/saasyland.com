@@ -1,0 +1,53 @@
+import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
+import { toast } from "sonner"
+import { useTranslations } from "use-intl/react"
+
+import { POST_PUBLISH } from "~/src/integrations/github/github.constants"
+
+import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useLocaleList } from "~/src/hooks/use-locale-list"
+
+import { publishPostMutation, refreshPost } from "~/src/lib/post-editor"
+
+const route = getRouteApi("/admin/blog/$slug")
+
+export const usePublishPost = () => {
+  const t = useTranslations("pages.admin.blog.editor")
+  const queryClient = useQueryClient()
+  const errorMessage = useErrorMessage()
+  const localeList = useLocaleList()
+
+  const { slug } = route.useParams()
+
+  const { isPending, mutate } = useMutation({
+    ...publishPostMutation,
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+
+    onSuccess: async (result) => {
+      if (result.outcome === POST_PUBLISH.PUBLISHED) {
+        toast.success(t("published", { number: result.pullRequest.number }))
+        await refreshPost({ queryClient, slug })
+
+        return
+      }
+
+      if (result.outcome === POST_PUBLISH.INCOMPLETE) {
+        toast.error(t("incomplete", { languages: localeList(result.locales) }))
+
+        return
+      }
+
+      toast.error(t(result.outcome === POST_PUBLISH.CONFLICT ? "conflict" : "unconfigured.title"))
+    },
+  })
+
+  const publish = (head: string): void => {
+    mutate({ head, slug })
+  }
+
+  return { isPending, publish }
+}

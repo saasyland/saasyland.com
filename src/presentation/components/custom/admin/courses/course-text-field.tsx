@@ -4,14 +4,14 @@ import { type StringField, isFieldInvalid } from "~/src/integrations/tanstack-fo
 
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 
-import { courseFieldDescribedBy } from "~/src/lib/course-field"
+import { localizedFieldDescribedBy } from "~/src/lib/localized-field"
 
 import { Field } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
-import { CourseFieldHeading } from "~/src/presentation/components/custom/admin/courses/course-field-heading"
 import { CourseFieldSource } from "~/src/presentation/components/custom/admin/courses/course-field-source"
+import { LocalizedFieldHeading } from "~/src/presentation/components/custom/admin/localized-field-heading"
 
 interface CourseTextFieldProps extends Readonly<ComponentProps<typeof Input>> {
   readonly field: StringField
@@ -22,11 +22,11 @@ interface CourseTextFieldProps extends Readonly<ComponentProps<typeof Input>> {
 
 export const CourseTextField = ({ field, id, label, lang, source, ...props }: CourseTextFieldProps): JSX.Element => (
   <Field data-invalid={isFieldInvalid(field)}>
-    <CourseFieldHeading fieldId={id} lang={lang}>
+    <LocalizedFieldHeading fieldId={id} lang={lang}>
       {label}
-    </CourseFieldHeading>
+    </LocalizedFieldHeading>
     <Input
-      aria-describedby={courseFieldDescribedBy(id)}
+      aria-describedby={localizedFieldDescribedBy(id)}
       aria-invalid={isFieldInvalid(field)}
       id={id}
       lang={lang}

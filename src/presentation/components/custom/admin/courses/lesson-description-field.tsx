@@ -8,14 +8,14 @@ import { RICH_TEXT_CODE_MARK } from "~/src/modules/_core/constants/text"
 
 import type { FormLocale } from "~/src/hooks/use-form-locale"
 
-import { courseFieldDescribedBy } from "~/src/lib/course-field"
+import { localizedFieldDescribedBy } from "~/src/lib/localized-field"
 
 import { Field, FieldDescription } from "~/src/presentation/components/shadcn/field"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
 import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
-import { CourseFieldHeading } from "~/src/presentation/components/custom/admin/courses/course-field-heading"
 import { CourseFieldSource } from "~/src/presentation/components/custom/admin/courses/course-field-source"
+import { LocalizedFieldHeading } from "~/src/presentation/components/custom/admin/localized-field-heading"
 import { RichText } from "~/src/presentation/components/custom/rich-text"
 
 const DESCRIPTION_HINT = { example: `${RICH_TEXT_CODE_MARK}bun run dev${RICH_TEXT_CODE_MARK}`, mark: RICH_TEXT_CODE_MARK }
@@ -35,11 +35,11 @@ export const LessonDescriptionField = ({ field, languages }: LessonDescriptionFi
   return (
     <div className="flex flex-col gap-3">
       <Field data-invalid={isFieldInvalid(field)}>
-        <CourseFieldHeading fieldId={id} lang={locale}>
+        <LocalizedFieldHeading fieldId={id} lang={locale}>
           {t("description")}
-        </CourseFieldHeading>
+        </LocalizedFieldHeading>
         <Textarea
-          aria-describedby={`${id}-hint ${courseFieldDescribedBy(id)}`}
+          aria-describedby={`${id}-hint ${localizedFieldDescribedBy(id)}`}
           aria-invalid={isFieldInvalid(field)}
           className="min-h-40 font-mono text-spec"
           id={id}

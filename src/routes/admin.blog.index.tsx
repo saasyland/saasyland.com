@@ -13,7 +13,7 @@ import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 import { blogPostsQuery } from "~/src/lib/blog-posts"
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog-pending"
+import { AdminBlogPending } from "~/src/presentation/components/custom/admin/blog/admin-blog-pending"
 import { BlogPostGrid } from "~/src/presentation/components/custom/admin/blog/blog-post-grid"
 import { NewPostDialog } from "~/src/presentation/components/custom/admin/blog/new-post-dialog"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"

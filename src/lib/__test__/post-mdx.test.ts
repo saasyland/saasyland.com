@@ -8,7 +8,6 @@ import {
   joinPost,
   mergeEditedBody,
   postFilePath,
-  postUrl,
   splitPost,
   writeFrontmatter,
 } from "~/src/lib/post-mdx"
@@ -24,10 +23,9 @@ const NORMALIZED =
   "Intro with an autolink [hello@example.com](mailto:hello@example.com).\n\n<Callout>\n  * a list inside\n</Callout>\n\nClosing paragraph.\n"
 
 describe("post paths", () => {
-  it("names the files and the public address of a post and a changelog entry", () => {
+  it("names the files of a post and a changelog entry", () => {
     expect(postFilePath({ locale: "pl-PL", slug: "notes" })).toBe("content/blog/notes.pl-PL.mdx")
     expect(changelogFilePath({ locale: "en-US", number: 42 })).toBe("content/changelog/42.en-US.mdx")
-    expect(postUrl("notes")).toBe("/blog/notes")
     expect(isoDate(new Date("2026-12-05T23:30:00.000Z"))).toBe("2026-12-05")
   })
 })

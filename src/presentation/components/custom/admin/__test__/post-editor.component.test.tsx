@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
-import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
@@ -11,17 +11,18 @@ import { formattedText, matchableText } from "~/src/integrations/use-intl/__test
 import { BLOG_AUTHOR, BLOG_TAG } from "~/src/data/blog"
 
 import {
-  type PostEditorData,
+  type EditablePost,
+  type PublishPullRequest,
   type PublishStatus,
   type publishPostMutation,
   publishStatusQuery,
   type savePostDraftMutation,
 } from "~/src/lib/post-editor"
 
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminQueryClient, renderAdmin, renderAdminRoute } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { NewPostDialog } from "~/src/presentation/components/custom/admin/blog/new-post-dialog"
 import type { PostBodyEditorProps } from "~/src/presentation/components/custom/admin/blog/post-body-editor"
-import { PostBodyEditor, PostEditor } from "~/src/presentation/components/custom/admin/blog/post-editor"
+import { PostEditor } from "~/src/presentation/components/custom/admin/blog/post-editor"
 import { PostEditorUnconfigured } from "~/src/presentation/components/custom/admin/blog/post-editor-unconfigured"
 
 import locales from "~/messages/en-US/locales.json"
@@ -37,7 +38,7 @@ const { save, publish } = vi.hoisted(() => ({
 }))
 
 vi.mock(import("~/src/presentation/components/custom/admin/blog/post-body-editor"), () => ({
-  PostBodyEditor: ({ label, markdown, onChange, onNormalize }: PostBodyEditorProps) => (
+  PostBodyEditor: ({ "aria-label": label, markdown, onChange, onNormalize }: PostBodyEditorProps) => (
     <div>
       <textarea
         aria-label={label}
@@ -64,6 +65,7 @@ vi.mock(import("~/src/lib/post-editor"), async (importOriginal) => {
   return {
     ...actual,
     publishPostMutation: { ...actual.publishPostMutation, mutationFn: publish },
+    publishStatusQuery: (input) => ({ ...actual.publishStatusQuery(input), queryFn: () => Promise.withResolvers<PublishStatus>().promise }),
     savePostDraftMutation: { ...actual.savePostDraftMutation, mutationFn: save },
   }
 })
@@ -73,12 +75,10 @@ const SLUG = "notes"
 const TODAY = "2026-12-05"
 const HEAD = "a".repeat(40)
 
-type EditorData = Extract<PostEditorData, { configured: true }>
-
 const source = ({ body, extra = "", title }: { readonly body: string; readonly extra?: string; readonly title: string }): string =>
   `---\ntitle: "${title}"\nauthor: ${BLOG_AUTHOR.PIOTR_BOROWIECKI}\ndate: 2026-11-01\ntags:\n  - ${BLOG_TAG.RELEASE}\n${extra}---\n\n${body}`
 
-const EXISTING: EditorData = {
+const EXISTING: EditablePost = {
   configured: true,
   files: {
     "de-DE": "---\n- not a mapping\n---\n\nText.\n",
@@ -89,36 +89,35 @@ const EXISTING: EditorData = {
   pullRequest: undefined,
 }
 
-const NEW_POST: EditorData = { configured: true, files: {}, head: undefined, published: {}, pullRequest: undefined }
+const NEW_POST: EditablePost = { configured: true, files: {}, head: undefined, published: {}, pullRequest: undefined }
 
-const OPEN_STATUS: PublishStatus = {
-  pullRequest: {
-    checks: { failed: [{ name: "e2e", url: `${APP_GITHUB_URL}/runs/e2e` }], passed: 3, pending: 2 },
-    head: HEAD,
-    isMerged: false,
-    number: 7,
-    state: GITHUB_PULL_REQUEST_STATE.OPEN,
-    url: `${APP_GITHUB_URL}/pull/7`,
-  },
+const PULL_REQUEST: PublishPullRequest = {
+  checks: { failed: [{ name: "e2e", url: `${APP_GITHUB_URL}/runs/e2e` }], passed: 3, pending: 2 },
+  head: HEAD,
+  isMerged: false,
+  number: 7,
+  state: GITHUB_PULL_REQUEST_STATE.OPEN,
+  url: `${APP_GITHUB_URL}/pull/7`,
 }
 
-const renderEditor = ({ data, status }: { readonly data: EditorData; readonly status?: PublishStatus }) => {
+const renderEditor = async ({ post, status }: { readonly post: EditablePost; readonly status?: PublishStatus }) => {
   const queryClient = adminQueryClient()
-  if (status !== undefined) {
+  if (status) {
     queryClient.setQueryData(publishStatusQuery({ slug: SLUG }).queryKey, status)
   }
 
   const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdmin({ path: `/admin/blog/${SLUG}`, queryClient, ui: <PostEditor data={data} slug={SLUG} today={TODAY} /> })
+  await renderAdminRoute({
+    Page: () => <PostEditor post={post} today={TODAY} />,
+    path: "/admin/blog/$slug",
+    queryClient,
+    url: `/admin/blog/${SLUG}`,
+  })
 
   return { invalidate, user: userEvent.setup() }
 }
 
 const bodyEditor = (): Promise<HTMLElement> => screen.findByRole("textbox", { name: editor.fields.body })
-
-beforeAll(async () => {
-  await PostBodyEditor.preload?.()
-})
 
 beforeEach(() => {
   Object.defineProperty(Range.prototype, "getBoundingClientRect", { configurable: true, value: () => new DOMRect() })
@@ -138,7 +137,7 @@ afterEach(() => {
 
 describe("the post editor", () => {
   it("starts a new post in English with no draft, no pull request and publishing off", async () => {
-    renderEditor({ data: NEW_POST, status: { pullRequest: undefined } })
+    await renderEditor({ post: NEW_POST, status: { pullRequest: undefined } })
 
     expect(screen.getByRole("heading", { level: 1, name: editor.newTitle })).toBeVisible()
     expect(screen.getByText(`/blog/${SLUG}`)).toBeVisible()
@@ -150,7 +149,7 @@ describe("the post editor", () => {
   })
 
   it("asks for an English title before it saves anything", async () => {
-    const { user } = renderEditor({ data: NEW_POST })
+    const { user } = await renderEditor({ post: NEW_POST })
 
     await user.click(screen.getByRole("button", { name: editor.save }))
 
@@ -160,7 +159,7 @@ describe("the post editor", () => {
 
   it("saves a new post as one formatted file per language that has a title", async () => {
     save.mockResolvedValue({ head: HEAD, outcome: POST_SAVE.SAVED })
-    const { invalidate, user } = renderEditor({ data: NEW_POST })
+    const { invalidate, user } = await renderEditor({ post: NEW_POST })
 
     await fill({ field: screen.getByRole("textbox", { name: editor.fields.title }), text: "Editor notes", user })
     await user.type(await bodyEditor(), "Written here.")
@@ -185,7 +184,7 @@ describe("the post editor", () => {
 
   it("says when nothing changed, and names the languages the server refused", async () => {
     save.mockResolvedValue({ locales: ["de-DE"], outcome: POST_SAVE.INVALID })
-    const { user } = renderEditor({ data: EXISTING })
+    const { user } = await renderEditor({ post: EXISTING })
 
     await user.click(screen.getByRole("button", { name: editor.save }))
     await waitFor(() => {
@@ -201,7 +200,7 @@ describe("the post editor", () => {
 
   it("tells the admin when the GitHub App went away between loading and saving", async () => {
     save.mockResolvedValue({ outcome: POST_SAVE.UNCONFIGURED })
-    const { user } = renderEditor({ data: EXISTING })
+    const { user } = await renderEditor({ post: EXISTING })
 
     await fill({ field: screen.getByRole("textbox", { name: editor.fields.image }), text: "/images/blog/notes.webp", user })
     await user.click(screen.getByRole("button", { name: editor.save }))
@@ -211,21 +210,21 @@ describe("the post editor", () => {
     })
   })
 
-  it("shows the English text under each field of another language, and nothing where English has none", async () => {
-    const { user } = renderEditor({ data: EXISTING })
+  it("describes each field of another language with its locale and the English text, and only with its locale where English has none", async () => {
+    const { user } = await renderEditor({ post: EXISTING })
 
     await user.click(screen.getByRole("button", { name: new RegExp(adminLabels.components.formLanguages.label, "u") }))
     await user.click(await screen.findByRole("option", { name: /de-DE/u }))
 
     const english = editor.fields.source.replace("{language}", locales["en-US"])
-    expect(await screen.findByRole("textbox", { name: editor.fields.title })).toHaveAccessibleDescription(`${english} Release notes`)
-    expect(screen.getByRole("textbox", { name: editor.fields.excerpt })).toHaveAccessibleDescription(`${english} Short`)
-    expect(screen.getByRole("textbox", { name: editor.fields.description })).toHaveAccessibleDescription("")
+    expect(await screen.findByRole("textbox", { name: editor.fields.title })).toHaveAccessibleDescription(`de-DE ${english} Release notes`)
+    expect(screen.getByRole("textbox", { name: editor.fields.excerpt })).toHaveAccessibleDescription(`de-DE ${english} Short`)
+    expect(screen.getByRole("textbox", { name: editor.fields.description })).toHaveAccessibleDescription("de-DE")
   })
 
   it("fills the title of another language in the all-languages panel", async () => {
     save.mockResolvedValue({ head: HEAD, outcome: POST_SAVE.SAVED })
-    const { user } = renderEditor({ data: EXISTING })
+    const { user } = await renderEditor({ post: EXISTING })
 
     await user.click(screen.getByRole("button", { name: adminLabels.components.formLanguages.panel.open }))
     const sheet = await screen.findByRole("dialog", { name: adminLabels.components.formLanguages.panel.title })
@@ -243,9 +242,9 @@ describe("the post editor", () => {
 describe("saving the body of a post", () => {
   it("changes only the blocks the admin edits, marks a revision with today's date and leaves untouched languages alone", async () => {
     save.mockResolvedValue({ outcome: POST_SAVE.CONFLICT })
-    const { user } = renderEditor({ data: EXISTING })
+    const { user } = await renderEditor({ post: EXISTING })
 
-    await user.click(screen.getByRole("button", { name: "normalize" }))
+    await user.click(await screen.findByRole("button", { name: "normalize" }))
     await user.type(await bodyEditor(), "{End}{Backspace} More.\n")
     await user.click(screen.getByRole("checkbox", { name: editor.fields.revision }))
     await user.click(screen.getByRole("button", { name: editor.save }))
@@ -271,14 +270,14 @@ describe("saving the body of a post", () => {
 
   it("keeps the body as the editor first normalized it without marking the post edited, so normalizing again never undoes an edit", async () => {
     save.mockResolvedValue({ outcome: POST_SAVE.CONFLICT })
-    const { user } = renderEditor({ data: EXISTING })
+    const { user } = await renderEditor({ post: EXISTING })
     const body = await bodyEditor()
 
-    await user.click(screen.getByRole("button", { name: "normalize" }))
+    await user.click(await screen.findByRole("button", { name: "normalize" }))
     expect(screen.getByRole("button", { name: editor.publish })).toBeEnabled()
     await user.clear(body)
     await fill({ field: body, text: "* first\n* second\n\nClosing words. More.\n", user })
-    await user.click(screen.getByRole("button", { name: "normalize" }))
+    await user.click(await screen.findByRole("button", { name: "normalize" }))
     await user.click(screen.getByRole("button", { name: editor.save }))
 
     await waitFor(() => {
@@ -293,11 +292,11 @@ describe("saving the body of a post", () => {
 describe("publishing from the post editor", () => {
   it("publishes the saved draft and reports every outcome", async () => {
     publish
-      .mockResolvedValueOnce({ outcome: POST_PUBLISH.PUBLISHED, pullRequest: OPEN_STATUS.pullRequest })
+      .mockResolvedValueOnce({ outcome: POST_PUBLISH.PUBLISHED, pullRequest: PULL_REQUEST })
       .mockResolvedValueOnce({ locales: ["de-DE", "pl-PL"], outcome: POST_PUBLISH.INCOMPLETE })
       .mockResolvedValueOnce({ outcome: POST_PUBLISH.CONFLICT })
       .mockResolvedValueOnce({ outcome: POST_PUBLISH.UNCONFIGURED })
-    const { user } = renderEditor({ data: EXISTING })
+    const { user } = await renderEditor({ post: EXISTING })
     const button = screen.getByRole("button", { name: editor.publish })
 
     await user.click(button)
@@ -320,7 +319,7 @@ describe("publishing from the post editor", () => {
   })
 
   it("keeps publishing off while the form has unsaved changes", async () => {
-    const { user } = renderEditor({ data: EXISTING })
+    const { user } = await renderEditor({ post: EXISTING })
 
     await fill({ field: screen.getByRole("textbox", { name: editor.fields.title }), text: " again", user })
 
@@ -330,7 +329,7 @@ describe("publishing from the post editor", () => {
   it("reports an error from the server for saving and publishing", async () => {
     save.mockRejectedValue(new Error("INTERNAL_ERROR"))
     publish.mockRejectedValue(new Error("INTERNAL_ERROR"))
-    const { user } = renderEditor({ data: EXISTING })
+    const { user } = await renderEditor({ post: EXISTING })
 
     await user.click(screen.getByRole("button", { name: editor.publish }))
     await fill({ field: screen.getByRole("textbox", { name: editor.fields.metaTitle }), text: "Search title", user })
@@ -343,8 +342,8 @@ describe("publishing from the post editor", () => {
 })
 
 describe("the publishing timeline", () => {
-  it("shows the draft, the pull request, its checks and the merge while polling", () => {
-    renderEditor({ data: EXISTING, status: OPEN_STATUS })
+  it("shows the draft, the pull request, its checks and the merge while polling", async () => {
+    await renderEditor({ post: EXISTING, status: { pullRequest: PULL_REQUEST } })
 
     expect(screen.getByText(editor.status.draftSaved)).toBeVisible()
     expect(screen.getByRole("link", { name: editor.status.openBranch })).toHaveAttribute("href", `${APP_GITHUB_URL}/tree/blog/${SLUG}`)
@@ -357,24 +356,24 @@ describe("the publishing timeline", () => {
     expect(screen.getByText(editor.status.notMerged)).toBeVisible()
   })
 
-  it("says when the pull request is merged, or closed without merging, and when checks are still running or all passed", () => {
-    const pullRequest = { ...OPEN_STATUS.pullRequest, checks: { failed: [], passed: 0, pending: 1 } }
-    renderEditor({ data: EXISTING, status: { pullRequest: { ...pullRequest, isMerged: true } } })
+  it("says when the pull request is merged, or closed without merging, and when checks are still running or all passed", async () => {
+    const pullRequest = { ...PULL_REQUEST, checks: { failed: [], passed: 0, pending: 1 } }
+    await renderEditor({ post: EXISTING, status: { pullRequest: { ...pullRequest, isMerged: true } } })
     expect(screen.getByText(editor.status.merged)).toBeVisible()
   })
 
-  it("shows a closed pull request and checks that all passed", () => {
-    renderEditor({
-      data: EXISTING,
+  it("shows a closed pull request and checks that all passed", async () => {
+    await renderEditor({
+      post: EXISTING,
       status: {
-        pullRequest: { ...OPEN_STATUS.pullRequest, checks: { failed: [], passed: 2, pending: 0 }, state: GITHUB_PULL_REQUEST_STATE.CLOSED },
+        pullRequest: { ...PULL_REQUEST, checks: { failed: [], passed: 2, pending: 0 }, state: GITHUB_PULL_REQUEST_STATE.CLOSED },
       },
     })
     expect(screen.getByText(formattedText({ message: editor.status.pullRequestClosed, values: { number: 7 } }))).toBeVisible()
   })
 
-  it("says it is reading the pull request until GitHub answers", () => {
-    renderEditor({ data: EXISTING })
+  it("says it is reading the pull request until GitHub answers", async () => {
+    await renderEditor({ post: EXISTING })
     expect(screen.getByText(editor.status.loading)).toBeVisible()
   })
 })

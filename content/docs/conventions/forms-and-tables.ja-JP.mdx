@@ -64,11 +64,11 @@ return (
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
-  <CourseFieldHeading fieldId={id} lang={lang}>
+  <LocalizedFieldHeading fieldId={id} lang={lang}>
     {label}
-  </CourseFieldHeading>
+  </LocalizedFieldHeading>
   <Input
-    aria-describedby={courseFieldDescribedBy(id)}
+    aria-describedby={localizedFieldDescribedBy(id)}
     aria-invalid={isFieldInvalid(field)}
     id={id}
     lang={lang}

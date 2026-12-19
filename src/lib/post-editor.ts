@@ -1,4 +1,4 @@
-import { mutationOptions, queryOptions } from "@tanstack/react-query"
+import { type QueryClient, mutationOptions, queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { frontmatter } from "fumadocs-core/content/md/frontmatter"
 import { createTranslator } from "use-intl"
@@ -25,7 +25,9 @@ import {
   GITHUB_PASSING_CONCLUSIONS,
   GITHUB_PULL_REQUEST_STATE,
   POST_PUBLISH,
+  POST_PUBLISH_STEP,
   POST_SAVE,
+  type PostPublishStep,
 } from "~/src/integrations/github/github.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
@@ -34,8 +36,9 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { localeField, slugField } from "~/src/modules/_core/utils/zod-fields"
 
+import { postUrl } from "~/src/lib/blog-link"
 import { postMdxProblems } from "~/src/lib/blog-mdx"
-import { changelogFilePath, postFilePath, postUrl } from "~/src/lib/post-mdx"
+import { changelogFilePath, postFilePath } from "~/src/lib/post-mdx"
 import { formatPostText } from "~/src/lib/post-text"
 
 import type changelogMessages from "~/messages/en-US/post-editor.changelog.json"
@@ -81,17 +84,24 @@ const readPostFiles = async ({
   readonly credentials: GitHubAppCredentials
   readonly ref: string
   readonly slug: string
-}) => {
+}): Promise<LocalizedText> => {
   const entries = await Promise.all(
-    I18N.SUPPORTED_LOCALES.map(
-      async (locale) => [locale, await readRepositoryFile({ credentials, path: postFilePath({ locale, slug }), ref })] as const,
-    ),
+    I18N.SUPPORTED_LOCALES.map(async (locale) => {
+      const source = await readRepositoryFile({ credentials, path: postFilePath({ locale, slug }), ref })
+
+      return typeof source === "string" ? [[locale, source] as const] : []
+    }),
   )
 
-  return Object.fromEntries(
-    entries.filter((entry): entry is readonly [SupportedLocale, string] => entry[1] !== undefined),
-  ) satisfies LocalizedText
+  return Object.fromEntries(entries.flat())
 }
+
+const sourcesOf = (files: LocalizedText) =>
+  I18N.SUPPORTED_LOCALES.flatMap((locale) => {
+    const source = files[locale] ?? ""
+
+    return source === "" ? [] : [{ locale, source }]
+  })
 
 export const isValidPostSource = (source: string): boolean => {
   try {
@@ -115,7 +125,7 @@ const readPostEditor = async (slug: string) => {
     findPullRequest({ branch, credentials }),
     readPostFiles({ credentials, ref: GITHUB_MAIN_BRANCH, slug }),
   ])
-  const files = head === undefined ? published : await readPostFiles({ credentials, ref: head, slug })
+  const files = typeof head === "string" ? await readPostFiles({ credentials, ref: head, slug }) : published
 
   return { configured: true, files, head, published, pullRequest } as const
 }
@@ -139,11 +149,7 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
     return { outcome: POST_SAVE.UNCONFIGURED } as const
   }
 
-  const entries = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
-    const source = files[locale]
-
-    return source === undefined ? [] : [{ locale, source }]
-  })
+  const entries = sourcesOf(files)
 
   const invalid = entries.filter(({ source }) => !isValidPostSource(source)).map(({ locale }) => locale)
   if (invalid.length > 0) {
@@ -163,7 +169,7 @@ const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema
     message: `docs(blog): save the draft of ${slug}`,
     parent: current ?? (await mainHead(credentials)),
   })
-  const placeBranch = current === undefined ? createBranch : moveBranch
+  const placeBranch = typeof current === "string" ? moveBranch : createBranch
   try {
     await placeBranch({ branch, credentials, sha })
   } catch (error) {
@@ -212,24 +218,17 @@ const changelogEntry = async ({
 
 const openPullRequest = ({
   credentials,
-  existing,
   slug,
 }: {
   readonly credentials: GitHubAppCredentials
-  readonly existing: GitHubPullRequest | undefined
   readonly slug: string
-}): Promise<GitHubPullRequest> => {
-  if (existing?.state === GITHUB_PULL_REQUEST_STATE.OPEN) {
-    return Promise.resolve(existing)
-  }
-
-  return createPullRequest({
+}): Promise<GitHubPullRequest> =>
+  createPullRequest({
     body: `Publishes the blog post ${postUrl(slug)} from the admin editor, with its changelog entry in every language.`,
     branch: draftBranch(slug),
     credentials,
     title: `docs(blog): publish ${slug}`,
   })
-}
 
 const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) => {
   const credentials = githubAppCredentials()
@@ -244,29 +243,27 @@ const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) =>
 
   const files = await readPostFiles({ credentials, ref: head, slug })
 
-  const sources = I18N.SUPPORTED_LOCALES.flatMap((locale) => {
-    const source = files[locale]
-
-    return source === undefined ? [] : [{ locale, source }]
-  })
-  if (sources.length < I18N.SUPPORTED_LOCALES.length) {
-    return { locales: I18N.SUPPORTED_LOCALES.filter((locale) => files[locale] === undefined), outcome: POST_PUBLISH.INCOMPLETE } as const
+  const missing = I18N.SUPPORTED_LOCALES.filter((locale) => (files[locale] ?? "") === "")
+  if (missing.length > 0) {
+    return { locales: missing, outcome: POST_PUBLISH.INCOMPLETE } as const
   }
 
   const [existing, published] = await Promise.all([
     findPullRequest({ branch, credentials }),
     readRepositoryFile({ credentials, path: postFilePath({ locale: I18N.DEFAULT_LOCALE, slug }), ref: GITHUB_MAIN_BRANCH }),
   ])
-  const pullRequest = await openPullRequest({ credentials, existing, slug })
+  const pullRequest = existing?.state === GITHUB_PULL_REQUEST_STATE.OPEN ? existing : await openPullRequest({ credentials, slug })
 
   const changelogPath = changelogFilePath({ locale: I18N.DEFAULT_LOCALE, number: pullRequest.number })
-  if ((await readRepositoryFile({ credentials, path: changelogPath, ref: head })) !== undefined) {
+
+  const written = await readRepositoryFile({ credentials, path: changelogPath, ref: head })
+  if (typeof written === "string") {
     return { outcome: POST_PUBLISH.PUBLISHED, pullRequest } as const
   }
 
   const changelog = await Promise.all(
-    sources.map(async ({ locale, source }) => ({
-      content: await changelogEntry({ isNew: published === undefined, locale, slug, source }),
+    sourcesOf(files).map(async ({ locale, source }) => ({
+      content: await changelogEntry({ isNew: typeof published !== "string", locale, slug, source }),
       path: changelogFilePath({ locale, number: pullRequest.number }),
     })),
   )
@@ -291,30 +288,29 @@ export const publishPostMutation = mutationOptions({
   mutationKey: ["post-editor", "publishPost"],
 })
 
-const readPublishStatus = async (slug: string) => {
-  const credentials = githubAppCredentials()
-  if (!credentials) {
-    return { pullRequest: credentials }
-  }
-
+const readPublishPullRequest = async ({ credentials, slug }: PostEditorInput & { readonly credentials: GitHubAppCredentials }) => {
   const pullRequest = await findPullRequest({ branch: draftBranch(slug), credentials })
   if (!pullRequest) {
-    return { pullRequest }
+    return pullRequest
   }
 
   const runs = await checkRuns({ credentials, sha: pullRequest.head })
   const failed = runs.filter(({ conclusion }) => conclusion !== null && !GITHUB_PASSING_CONCLUSIONS.includes(conclusion))
 
   return {
-    pullRequest: {
-      ...pullRequest,
-      checks: {
-        failed: failed.map(({ html_url: url, name }) => ({ name, url })),
-        passed: runs.filter(({ conclusion }) => conclusion !== null && GITHUB_PASSING_CONCLUSIONS.includes(conclusion)).length,
-        pending: runs.filter(({ conclusion }) => conclusion === null).length,
-      },
+    ...pullRequest,
+    checks: {
+      failed: failed.map(({ html_url: url, name }) => ({ name, url })),
+      passed: runs.filter(({ conclusion }) => conclusion !== null && GITHUB_PASSING_CONCLUSIONS.includes(conclusion)).length,
+      pending: runs.filter(({ conclusion }) => conclusion === null).length,
     },
   }
+}
+
+const readPublishStatus = async (slug: string) => {
+  const credentials = githubAppCredentials()
+
+  return { pullRequest: credentials && (await readPublishPullRequest({ credentials, slug })) }
 }
 
 export const getPublishStatus = createServerFn({ method: "GET" })
@@ -328,6 +324,24 @@ export const publishStatusQuery = (input: PostEditorInput) =>
     queryKey: ["post-editor", "getPublishStatus", input.slug],
   })
 
+export const refreshPost = ({ queryClient, slug }: PostEditorInput & { readonly queryClient: QueryClient }) =>
+  Promise.all([
+    queryClient.invalidateQueries({ queryKey: postEditorQuery({ slug }).queryKey }),
+    queryClient.invalidateQueries({ queryKey: publishStatusQuery({ slug }).queryKey }),
+  ])
+
 export type PostEditorData = Awaited<ReturnType<typeof readPostEditor>>
 
+export type EditablePost = Extract<PostEditorData, { configured: true }>
+
 export type PublishStatus = Awaited<ReturnType<typeof readPublishStatus>>
+
+export type PublishPullRequest = NonNullable<PublishStatus["pullRequest"]>
+
+export const publishChecksStep = ({ failed, pending }: PublishPullRequest["checks"]): PostPublishStep => {
+  if (failed.length > 0) {
+    return POST_PUBLISH_STEP.FAILED
+  }
+
+  return pending > 0 ? POST_PUBLISH_STEP.RUNNING : POST_PUBLISH_STEP.DONE
+}

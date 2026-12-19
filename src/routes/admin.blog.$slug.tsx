@@ -9,11 +9,12 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { postUrl } from "~/src/lib/blog-link"
 import { recordHead } from "~/src/lib/not-found"
 import { postEditorQuery } from "~/src/lib/post-editor"
 import { isoDate } from "~/src/lib/post-mdx"
 
-import { AdminPostEditorPending } from "~/src/presentation/components/custom/admin/blog-pending"
+import { AdminPostEditorPending } from "~/src/presentation/components/custom/admin/blog/admin-post-editor-pending"
 import { PostEditor } from "~/src/presentation/components/custom/admin/blog/post-editor"
 import { PostEditorUnconfigured } from "~/src/presentation/components/custom/admin/blog/post-editor-unconfigured"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
@@ -32,17 +33,13 @@ const PostEditorPage = (): JSX.Element => {
   if (!data.configured) {
     return (
       <div className="flex w-full flex-col space-y-8">
-        <PageHeader
-          back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG }) }}
-          description={`${ROUTES.BLOG.INDEX}/${slug}`}
-          title={slug}
-        />
+        <PageHeader back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG }) }} description={postUrl(slug)} title={slug} />
         <PostEditorUnconfigured />
       </div>
     )
   }
 
-  return <PostEditor data={data} key={data.head ?? NEW_DRAFT} slug={slug} today={isoDate(new Date(dataUpdatedAt))} />
+  return <PostEditor key={data.head ?? NEW_DRAFT} post={data} today={isoDate(new Date(dataUpdatedAt))} />
 }
 
 const NAMESPACES = ["pages.admin.blog", "pages.blog"] as const

@@ -99,3 +99,5 @@ export const BLOG_SORT = {
 export const BLOG_SORTS = [BLOG_SORT.NEWEST, BLOG_SORT.UPDATED, BLOG_SORT.READING_TIME] as const
 
 export type BlogSort = (typeof BLOG_SORTS)[number]
+
+export const POST_CODE_LANGUAGES = ["http", "js", "json", "jsonc", "markdown", "md", "sh", "sql", "text", "ts", "tsx", "yaml"] as const

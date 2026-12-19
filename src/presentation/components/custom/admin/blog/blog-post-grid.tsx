@@ -5,7 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { blogPostsQuery } from "~/src/lib/blog-posts"
 
-import { BLOG_POST_GRID_ID, BlogPostActions, useBlogPostColumns } from "~/src/presentation/components/custom/admin/blog/blog-post-columns"
+import { BlogPostActions } from "~/src/presentation/components/custom/admin/blog/blog-post-actions"
+import { BLOG_POST_GRID_ID, useBlogPostColumns } from "~/src/presentation/components/custom/admin/blog/blog-post-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid"
 
 export const BlogPostGrid = (): JSX.Element => {

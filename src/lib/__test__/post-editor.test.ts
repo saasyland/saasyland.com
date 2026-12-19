@@ -19,7 +19,13 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { GITHUB_CHECK_CONCLUSION, GITHUB_MAIN_BRANCH, POST_PUBLISH, POST_SAVE } from "~/src/integrations/github/github.constants"
+import {
+  GITHUB_CHECK_CONCLUSION,
+  GITHUB_MAIN_BRANCH,
+  POST_PUBLISH,
+  POST_PUBLISH_STEP,
+  POST_SAVE,
+} from "~/src/integrations/github/github.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -31,6 +37,7 @@ import {
   draftBranch,
   isValidPostSource,
   postEditorQuery,
+  publishChecksStep,
   publishPostMutation,
   publishStatusQuery,
   savePostDraftMutation,
@@ -291,5 +298,17 @@ describe("getPublishStatus", () => {
         number: 1,
       },
     })
+  })
+})
+
+describe("publishChecksStep", () => {
+  const FAILED_CHECK = { name: "e2e", url: `${APP_GITHUB_URL}/runs/e2e` }
+
+  it.each([
+    [POST_PUBLISH_STEP.FAILED, { failed: [FAILED_CHECK], passed: 3, pending: 2 }],
+    [POST_PUBLISH_STEP.RUNNING, { failed: [], passed: 3, pending: 2 }],
+    [POST_PUBLISH_STEP.DONE, { failed: [], passed: 3, pending: 0 }],
+  ])("shows the checks as %s", (step, checks) => {
+    expect(publishChecksStep(checks)).toBe(step)
   })
 })

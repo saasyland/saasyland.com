@@ -8,7 +8,7 @@ import { readCookie } from "~/src/lib/cookie"
 export const carriesSessionCookie = (request: Request): boolean =>
   SESSION_COOKIE_NAMES.some((name) => Boolean(readCookie({ header: request.headers.get("Cookie"), name })))
 
-export const markSession = ((page: Response, { request }: { readonly request: Request }): Response => {
+export const markSession = (({ page, request }: { readonly page: Response; readonly request: Request }): Response => {
   if (!carriesSessionCookie(request)) {
     return page
   }

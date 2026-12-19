@@ -7,7 +7,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 
-export const rewriteStarCount = ((page: Response, { locale }: { readonly locale: SupportedLocale }): Response => {
+export const rewriteStarCount = (({ locale, page }: { readonly locale: SupportedLocale; readonly page: Response }): Response => {
   const loading = readStarCount().catch((error: unknown) => {
     console.error("[github] the star count could not be read", error)
   })

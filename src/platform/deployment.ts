@@ -20,7 +20,7 @@ import { ROUTES } from "~/src/routes"
 
 export interface LiveSitePost {
   readonly body: Readonly<Record<string, string>>
-  readonly findProblems: (answer: unknown, origin: string) => readonly string[]
+  readonly findProblems: (answered: { readonly answer: unknown; readonly origin: string }) => readonly string[]
   readonly name: string
 }
 
@@ -163,7 +163,7 @@ const findAnswerProblems = async ({
   readonly url: URL
 }): Promise<readonly string[]> => {
   if (post !== undefined) {
-    return post.findProblems(await response.json(), url.origin)
+    return post.findProblems({ answer: await response.json(), origin: url.origin })
   }
 
   return file === undefined ? [] : findFileProblems({ liveSiteFile: file, page: response, url })

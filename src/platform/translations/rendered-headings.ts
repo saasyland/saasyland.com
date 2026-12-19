@@ -125,8 +125,8 @@ const isRenderedBy = ({
 }: {
   readonly key: string
   readonly read: KeyRead
-  readonly readsKey: (read: KeyRead, key: string) => boolean
-}): boolean => key.startsWith(prefixOf(read)) && (read.parts.length === 1 || !PAGE_METADATA.test(key)) && readsKey(read, key)
+  readonly readsKey: (reading: { readonly key: string; readonly read: KeyRead }) => boolean
+}): boolean => key.startsWith(prefixOf(read)) && (read.parts.length === 1 || !PAGE_METADATA.test(key)) && readsKey({ key, read })
 
 export const renderedKeys = ({
   keys,
@@ -134,7 +134,7 @@ export const renderedKeys = ({
   usage,
 }: {
   keys: readonly string[]
-  readsKey: (read: KeyRead, key: string) => boolean
+  readsKey: (reading: { readonly key: string; readonly read: KeyRead }) => boolean
   usage: TranslationUsage
 }): RenderedKey[] => {
   const kindOf = pageKindOf(usage.components)

@@ -4,6 +4,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { BLOG_ARCHIVE, BLOG_SORT, BLOG_TAGS, type BlogAuthor, type BlogSort, type BlogTag } from "~/src/data/blog"
 
 import type { PageSequence } from "~/src/lib/seo"
+import { firstDifference } from "~/src/lib/sort-order"
 
 import { ROUTES } from "~/src/routes"
 
@@ -24,23 +25,23 @@ export const blogArchiveSequence = ({ page, pages }: { page: number; pages: numb
 
 type ArchivePost = Pick<BlogPostSummary, "date" | "readingTimeMinutes" | "summary" | "tags" | "title" | "updated">
 
-type Comparator = (first: ArchivePost, second: ArchivePost) => number
+type SortKey = (post: ArchivePost) => number
 
 const LATIN_DIACRITICS = /[̀-ͯ]/gu
 const WHITESPACE = /\s+/u
 
 const time = (date: string): number => new Date(date).getTime()
 
-const byNewest: Comparator = (first, second) => time(second.date) - time(first.date)
+const newest: SortKey = (post) => -time(post.date)
 
-const byLastChange: Comparator = (first, second) => time(second.updated ?? second.date) - time(first.updated ?? first.date)
+const lastChange: SortKey = (post) => -time(post.updated ?? post.date)
 
-const byReadingTime: Comparator = (first, second) => first.readingTimeMinutes - second.readingTimeMinutes
+const readingTime: SortKey = (post) => post.readingTimeMinutes
 
-const COMPARATORS: Record<BlogSort, readonly Comparator[]> = {
-  [BLOG_SORT.NEWEST]: [byNewest],
-  [BLOG_SORT.READING_TIME]: [byReadingTime, byNewest],
-  [BLOG_SORT.UPDATED]: [byLastChange, byNewest],
+const SORT_KEYS: Record<BlogSort, readonly SortKey[]> = {
+  [BLOG_SORT.NEWEST]: [newest],
+  [BLOG_SORT.READING_TIME]: [readingTime, newest],
+  [BLOG_SORT.UPDATED]: [lastChange, newest],
 }
 
 export const normalizeSearchText = ({ locale, text }: { locale: SupportedLocale; text: string }): string =>
@@ -57,8 +58,7 @@ export const sortBlogPosts = <TPost extends ArchivePost>({
 }: {
   readonly posts: readonly TPost[]
   readonly sort: BlogSort
-}): TPost[] =>
-  posts.toSorted((first, second) => COMPARATORS[sort].map((compare) => compare(first, second)).find((order) => order !== 0) ?? 0)
+}): TPost[] => posts.toSorted((first, second) => firstDifference(...SORT_KEYS[sort].map((key) => key(first) - key(second))))
 
 export const filterBlogPosts = <TPost extends ArchivePost>({
   label,

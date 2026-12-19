@@ -28,7 +28,7 @@ const merged = ({ key, release }: { readonly key: string; readonly release?: str
 
 const writeEntries = ({ keys, repository }: { readonly keys: readonly string[]; readonly repository: GitRepository }): void => {
   for (const key of keys) {
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, entry(key).source)
+    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: entry(key).source })
   }
 }
 
@@ -43,14 +43,14 @@ const readEnglish = ({ repository, upcomingRelease }: { readonly repository: Git
 const repositoryWithReleases = (): GitRepository => {
   const repository = createGitRepository()
 
-  repository.commit("✨ feat(courses): add courses (#10)", "2026-11-13T10:00:00Z")
-  repository.commit("⚙️ ci(release): tag each production deploy (#11)", "2026-11-14T10:00:00Z")
+  repository.commit({ committedAt: "2026-11-13T10:00:00Z", subject: "✨ feat(courses): add courses (#10)" })
+  repository.commit({ committedAt: "2026-11-14T10:00:00Z", subject: "⚙️ ci(release): tag each production deploy (#11)" })
   repository.tag("v2026.11.14")
-  repository.commit("🐛 fix(auth): keep the locale (#12)", "2026-11-14T11:00:00Z")
-  repository.commit("🚀 perf(worker): load less (#13)", "2026-11-14T12:00:00Z")
+  repository.commit({ committedAt: "2026-11-14T11:00:00Z", subject: "🐛 fix(auth): keep the locale (#12)" })
+  repository.commit({ committedAt: "2026-11-14T12:00:00Z", subject: "🚀 perf(worker): load less (#13)" })
   repository.tag("v2026.11.14.2")
   repository.tag("v2.0.0")
-  repository.commit("📚 docs(blog): add a post (#14)", "2026-11-15T09:00:00Z")
+  repository.commit({ committedAt: "2026-11-15T09:00:00Z", subject: "📚 docs(blog): add a post (#14)" })
   writeEntries({ keys: ["10", "11", "12", "13", "14", "15"], repository })
 
   return repository
@@ -60,10 +60,10 @@ describe("readChangelog", () => {
   it("dates each entry by the UTC day its pull request's squash commit or its own commit reached main, newest first", async () => {
     const repository = createGitRepository()
 
-    repository.commit("✨ feat(courses): add courses (#10)", "2026-11-14T22:00:00+01:00")
-    repository.commit("🐛 fix(auth): keep the locale (#11)", "2026-11-15T00:20:00+01:00")
-    const pushed = repository.commit("♻️ chore(deps): update packages", "2026-11-16T09:00:00Z")
-    repository.commit("🚀 perf(worker): load less (#12)", "2026-11-16T10:00:00Z")
+    repository.commit({ committedAt: "2026-11-14T22:00:00+01:00", subject: "✨ feat(courses): add courses (#10)" })
+    repository.commit({ committedAt: "2026-11-15T00:20:00+01:00", subject: "🐛 fix(auth): keep the locale (#11)" })
+    const pushed = repository.commit({ committedAt: "2026-11-16T09:00:00Z", subject: "♻️ chore(deps): update packages" })
+    repository.commit({ committedAt: "2026-11-16T10:00:00Z", subject: "🚀 perf(worker): load less (#12)" })
     writeEntries({ keys: ["10", "11", "12", "13", "14", pushed], repository })
 
     await expect(readEnglish({ repository })).resolves.toStrictEqual({
@@ -78,8 +78,8 @@ describe("readChangelog", () => {
   it("orders entries that reached main in the same second by their key", async () => {
     const repository = createGitRepository()
 
-    repository.commit("✨ feat(app): first (#9)", "2026-09-24T22:22:46Z")
-    repository.commit("✨ feat(app): second (#20)", "2026-09-24T22:22:46Z")
+    repository.commit({ committedAt: "2026-09-24T22:22:46Z", subject: "✨ feat(app): first (#9)" })
+    repository.commit({ committedAt: "2026-09-24T22:22:46Z", subject: "✨ feat(app): second (#20)" })
     writeEntries({ keys: ["9", "20"], repository })
 
     await expect(readEnglish({ repository })).resolves.toMatchObject({
@@ -90,9 +90,9 @@ describe("readChangelog", () => {
   it("reads the entries of the locale it is asked for", async () => {
     const repository = createGitRepository()
 
-    repository.commit("✨ feat(courses): add courses (#10)", "2026-11-13T15:19:27Z")
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/10.${I18N.DEFAULT_LOCALE}.mdx`, "- Courses.\n")
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/10.${TRANSLATED_LOCALE}.mdx`, "- Kurse.\n")
+    repository.commit({ committedAt: "2026-11-13T15:19:27Z", subject: "✨ feat(courses): add courses (#10)" })
+    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/10.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Courses.\n" })
+    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/10.${TRANSLATED_LOCALE}.mdx`, source: "- Kurse.\n" })
 
     await expect(readChangelog({ cwd: repository.path, locale: TRANSLATED_LOCALE })).resolves.toStrictEqual({
       days: [{ date: "2026-11-13", entries: [{ key: "10", release: undefined, source: "- Kurse.\n" }] }],
@@ -146,8 +146,8 @@ describe("readChangelog", () => {
   it("names the first release of a repository that has no release tag yet only for the deployed commit", async () => {
     const repository = createGitRepository()
 
-    repository.commit("✨ feat(courses): add courses (#10)", "2026-11-13T10:00:00Z")
-    repository.commit("🐛 fix(auth): keep the locale (#11)", "2026-11-14T11:00:00Z")
+    repository.commit({ committedAt: "2026-11-13T10:00:00Z", subject: "✨ feat(courses): add courses (#10)" })
+    repository.commit({ committedAt: "2026-11-14T11:00:00Z", subject: "🐛 fix(auth): keep the locale (#11)" })
     writeEntries({ keys: ["10", "11"], repository })
 
     await expect(readEnglish({ repository, upcomingRelease: "v2026.11.14" })).resolves.toMatchObject({
@@ -162,8 +162,8 @@ describe("readChangelog", () => {
     const repository = createGitRepository()
 
     writeEntries({ keys: ["1", "2"], repository })
-    repository.commit("✨ feat(app): first (#1)", "2026-11-01T12:00:00Z")
-    repository.commit("✨ feat(app): second (#2)", "2026-11-02T12:00:00Z")
+    repository.commit({ committedAt: "2026-11-01T12:00:00Z", subject: "✨ feat(app): first (#1)" })
+    repository.commit({ committedAt: "2026-11-02T12:00:00Z", subject: "✨ feat(app): second (#2)" })
     const clone = repository.cloneShallow()
 
     await expect(readChangelog({ cwd: clone, locale: I18N.DEFAULT_LOCALE })).rejects.toThrow(
@@ -221,9 +221,9 @@ describe("unreleasedEntryProblems", () => {
   it("passes a merge group whose pull requests' squash commits date every entry, those of the group included", async () => {
     const repository = createGitRepository()
 
-    repository.commit("✨ feat(courses): add courses (#218)", "2026-11-20T10:00:00Z")
-    repository.commit("🐛 fix(auth): keep the locale (#220)", "2026-11-21T10:00:00Z")
-    repository.commit("⚙️ ci(queue): test pull requests together (#221)", "2026-11-21T10:00:01Z")
+    repository.commit({ committedAt: "2026-11-20T10:00:00Z", subject: "✨ feat(courses): add courses (#218)" })
+    repository.commit({ committedAt: "2026-11-21T10:00:00Z", subject: "🐛 fix(auth): keep the locale (#220)" })
+    repository.commit({ committedAt: "2026-11-21T10:00:01Z", subject: "⚙️ ci(queue): test pull requests together (#221)" })
     writeEntries({ keys: ["218", "220", "221"], repository })
 
     expect(
@@ -325,13 +325,13 @@ describe("releaseNotes", () => {
   it("gives the release a production deploy publishes the entries that reached main since the previous release tag", async () => {
     const repository = createGitRepository()
 
-    repository.commit("✨ feat(courses): add courses (#10)", "2026-11-14T09:00:00Z")
+    repository.commit({ committedAt: "2026-11-14T09:00:00Z", subject: "✨ feat(courses): add courses (#10)" })
     repository.tag("v2026.11.14")
-    repository.commit("🐛 fix(auth): keep the locale (#11)", "2026-11-14T10:00:00Z")
-    repository.commit("🚀 perf(worker): load less (#12)", "2026-11-14T11:00:00Z")
+    repository.commit({ committedAt: "2026-11-14T10:00:00Z", subject: "🐛 fix(auth): keep the locale (#11)" })
+    repository.commit({ committedAt: "2026-11-14T11:00:00Z", subject: "🚀 perf(worker): load less (#12)" })
 
     for (const key of ["10", "11", "12"]) {
-      repository.writeFile(`${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, `- Change ${key}.\n`)
+      repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: `- Change ${key}.\n` })
     }
 
     const changelog = await readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, upcomingRelease: "v2026.11.14.2" })
@@ -343,14 +343,14 @@ describe("releaseNotes", () => {
   it("gives the release of one push every pull request of the merge group that push brought to main", async () => {
     const repository = createGitRepository()
 
-    repository.commit("✨ feat(courses): add courses (#10)", "2026-11-21T09:00:00Z")
+    repository.commit({ committedAt: "2026-11-21T09:00:00Z", subject: "✨ feat(courses): add courses (#10)" })
     repository.tag("v2026.11.21")
-    repository.commit("🐛 fix(auth): keep the locale (#11)", "2026-11-21T10:00:00Z")
-    repository.commit("🚀 perf(worker): load less (#12)", "2026-11-21T10:00:01Z")
-    repository.commit("📚 docs(ci): describe the merge queue (#13)", "2026-11-21T10:00:02Z")
+    repository.commit({ committedAt: "2026-11-21T10:00:00Z", subject: "🐛 fix(auth): keep the locale (#11)" })
+    repository.commit({ committedAt: "2026-11-21T10:00:01Z", subject: "🚀 perf(worker): load less (#12)" })
+    repository.commit({ committedAt: "2026-11-21T10:00:02Z", subject: "📚 docs(ci): describe the merge queue (#13)" })
 
     for (const key of ["10", "11", "12", "13"]) {
-      repository.writeFile(`${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, `- Change ${key}.\n`)
+      repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: `- Change ${key}.\n` })
     }
 
     const changelog = await readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, upcomingRelease: "v2026.11.21.2" })

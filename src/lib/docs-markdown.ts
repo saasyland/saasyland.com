@@ -27,6 +27,11 @@ interface Context {
   readonly pageUrl: string
 }
 
+interface Rendered {
+  readonly context: Context
+  readonly element: Element
+}
+
 export interface DocsMarkdownPage {
   readonly description: string
   readonly markdown: string
@@ -100,14 +105,14 @@ const textOf = (node: Node): string => {
 
 interface SlotText {
   readonly name: string
-  readonly text: (value: string, locale: SupportedLocale) => readonly string[]
+  readonly text: (slot: { readonly locale: SupportedLocale; readonly value: string }) => readonly string[]
 }
 
 const SLOT_TEXTS: readonly SlotText[] = [
   {
     name: TIER_PRICE_SLOT.PRICE,
 
-    text: (value, locale) =>
+    text: ({ locale, value }) =>
       LICENSE_TIERS.filter((tier) => tier === value).map((tier) =>
         new Intl.NumberFormat(locale, tierPriceFormat(DEFAULT_CURRENCY_CODE)).format(TIER_PRICES[tier]),
       ),
@@ -115,18 +120,18 @@ const SLOT_TEXTS: readonly SlotText[] = [
   {
     name: TIER_PRICE_SLOT.HOURS,
 
-    text: (value, locale) =>
+    text: ({ locale, value }) =>
       LICENSE_TIERS.filter((tier) => tier === value).map((tier) =>
         new Intl.NumberFormat(locale, TIER_HOURS_FORMAT).format(priceInHours(TIER_PRICES[tier])),
       ),
   },
 ]
 
-const slotText = ({ context: { locale }, element }: { readonly context: Context; readonly element: Element }): string | undefined =>
+const slotText = ({ context: { locale }, element }: Rendered): string | undefined =>
   SLOT_TEXTS.flatMap(({ name, text }) => {
     const value = attribute({ element, name })
 
-    return value === undefined ? [] : text(value, locale)
+    return value === undefined ? [] : text({ locale, value })
   }).at(0)
 
 const absoluteUrl = ({ context: { pageUrl }, href }: { readonly context: Context; readonly href: string }): string =>
@@ -160,16 +165,16 @@ const inline = ({ context, node }: { readonly context: Context; readonly node: N
     return ""
   }
 
-  return (INLINE[node.tagName] ?? inlineDefault)(node, context)
+  return (INLINE[node.tagName] ?? inlineDefault)({ context, element: node })
 }
 
-const content = ({ context, element }: { readonly context: Context; readonly element: Element }): string =>
+const content = ({ context, element }: Rendered): string =>
   element.childNodes
     .map((child) => inline({ context, node: child }))
     .join("")
     .replaceAll(SPACES, " ")
 
-const inlineDefault = (element: Element, context: Context): string => {
+const inlineDefault = ({ context, element }: Rendered): string => {
   const children = content({ context, element })
 
   return slotText({ context, element }) ?? (BLOCKS.has(element.tagName) ? ` ${children} ` : children)
@@ -177,11 +182,11 @@ const inlineDefault = (element: Element, context: Context): string => {
 
 const emphasis =
   (marker: string) =>
-  (element: Element, context: Context): string =>
+  ({ context, element }: Rendered): string =>
     `${marker}${content({ context, element }).trim()}${marker}`
 
-const INLINE: Partial<Record<string, (element: Element, context: Context) => string>> = {
-  a: (element, context) => {
+const INLINE: Partial<Record<string, (rendered: Rendered) => string>> = {
+  a: ({ context, element }) => {
     const text = content({ context, element }).trim()
     const href = attribute({ element, name: "href" })
 
@@ -190,17 +195,17 @@ const INLINE: Partial<Record<string, (element: Element, context: Context) => str
 
   b: emphasis("**"),
   br: () => LINE_SEPARATOR,
-  code: (element) => inlineCode(textOf(element).replaceAll(WHITESPACE, " ")),
+  code: ({ element }) => inlineCode(textOf(element).replaceAll(WHITESPACE, " ")),
   em: emphasis("*"),
   i: emphasis("*"),
 
-  img: (element, context) => {
+  img: ({ context, element }) => {
     const source = attribute({ element, name: "src" })
 
     return source === undefined ? "" : `![${attribute({ element, name: "alt" }) ?? ""}](${absoluteUrl({ context, href: source })})`
   },
 
-  input: (element) => (attribute({ element, name: "checked" }) === undefined ? "[ ] " : "[x] "),
+  input: ({ element }) => (attribute({ element, name: "checked" }) === undefined ? "[ ] " : "[x] "),
   strong: emphasis("**"),
 }
 
@@ -221,7 +226,7 @@ const cellText = ({ cell, context }: { readonly cell: Element; readonly context:
 
 const tableLine = (cells: readonly string[]): string => `| ${cells.join(" | ")} |`
 
-const table = ({ context, element }: { readonly context: Context; readonly element: Element }): string => {
+const table = ({ context, element }: Rendered): string => {
   const captions = descendants({ element, matches: (child) => child.tagName === "caption" }).map(
     (caption) => `**${blocksOf({ context, nodes: caption.childNodes }).join(" ").trim()}**`,
   )
@@ -237,7 +242,7 @@ const table = ({ context, element }: { readonly context: Context; readonly eleme
   ].join(BLOCK_SEPARATOR)
 }
 
-const list = ({ context, element }: { readonly context: Context; readonly element: Element }): string =>
+const list = ({ context, element }: Rendered): string =>
   elementsOf(element.childNodes)
     .filter((item) => item.tagName === "li")
     .map((item, index) => {
@@ -248,29 +253,29 @@ const list = ({ context, element }: { readonly context: Context; readonly elemen
     })
     .join(LINE_SEPARATOR)
 
-const BLOCK: Partial<Record<string, (element: Element, context: Context) => string[]>> = {
-  blockquote: (element, context) => [
+const BLOCK: Partial<Record<string, (rendered: Rendered) => string[]>> = {
+  blockquote: ({ context, element }) => [
     indent({ prefix: QUOTE_PREFIX, text: blocksOf({ context, nodes: element.childNodes }).join(BLOCK_SEPARATOR) }),
   ],
 
-  figure: (element) => [codeBlock(element)],
+  figure: ({ element }) => [codeBlock(element)],
   hr: () => [RULE],
-  ol: (element, context) => [list({ context, element })],
-  p: (element, context) => [inline({ context, node: element }).trim()],
-  pre: (element) => [codeBlock(element)],
-  summary: (element, context) => [`**${inline({ context, node: element }).trim()}**`],
-  table: (element, context) => [table({ context, element })],
-  ul: (element, context) => [list({ context, element })],
+  ol: ({ context, element }) => [list({ context, element })],
+  p: ({ context, element }) => [inline({ context, node: element }).trim()],
+  pre: ({ element }) => [codeBlock(element)],
+  summary: ({ context, element }) => [`**${inline({ context, node: element }).trim()}**`],
+  table: ({ context, element }) => [table({ context, element })],
+  ul: ({ context, element }) => [list({ context, element })],
 }
 
-const block = ({ context, element }: { readonly context: Context; readonly element: Element }): string[] => {
+const block = ({ context, element }: Rendered): string[] => {
   const level = HEADING.exec(element.tagName)?.groups?.["level"]
 
   if (level !== undefined) {
     return [`${"#".repeat(Number(level))} ${inline({ context: { ...context, heading: true }, node: element }).trim()}`]
   }
 
-  return (BLOCK[element.tagName] ?? ((container) => blocksOf({ context, nodes: container.childNodes })))(element, context)
+  return (BLOCK[element.tagName] ?? (({ element: container }) => blocksOf({ context, nodes: container.childNodes })))({ context, element })
 }
 
 const isCard = (node: Node): boolean =>

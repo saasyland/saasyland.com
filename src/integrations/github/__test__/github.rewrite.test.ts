@@ -70,7 +70,7 @@ const rewritten = async (locale: "de-DE" | "en-US" = "en-US") => {
   const page = new Response("<html><body></body></html>")
   transformPage.mockImplementation((response) => response)
 
-  expect(rewriteStarCount(page, { locale })).toBe(page)
+  expect(rewriteStarCount({ locale, page })).toBe(page)
 
   const body = fakeElement()
   const slot = fakeElement()

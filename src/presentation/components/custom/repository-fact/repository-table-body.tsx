@@ -1,19 +1,15 @@
 import type { JSX } from "react"
 
-import { type Cell, CellValue } from "~/src/presentation/components/custom/repository-fact/cell-value"
+import type { Cell } from "~/src/lib/repository-tables"
 
-export const RepositoryTableBody = ({
-  columns,
-  rows,
-}: {
-  readonly columns: readonly string[]
-  readonly rows: readonly (readonly Cell[])[]
-}): JSX.Element => (
+import { CellValue } from "~/src/presentation/components/custom/repository-fact/cell-value"
+
+export const RepositoryTableBody = ({ rows }: { readonly rows: readonly (readonly Cell[])[] }): JSX.Element => (
   <tbody>
     {rows.map((row) => (
       <tr key={JSON.stringify(row)}>
-        {row.map((value, index) => (
-          <td key={columns[index]}>
+        {Object.entries(row).map(([position, value]) => (
+          <td key={position}>
             <CellValue value={value} />
           </td>
         ))}

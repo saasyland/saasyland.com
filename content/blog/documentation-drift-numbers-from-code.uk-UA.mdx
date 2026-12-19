@@ -192,19 +192,20 @@ const thresholdsSchema = zod
 
 Щойно значення існує в коді, виводьте його через один компонент і ніколи не вписуйте вручну його результат. У нашій документації й блозі цей компонент — `<RepositoryFact>`. У MDX `<RepositoryFact name="testFiles" />` виводить <RepositoryFact name="testFiles" />, `<RepositoryFact name="e2eTests" />` — <RepositoryFact name="e2eTests" />, а `<RepositoryFact name="coverageThreshold" unit="percent" />` — <RepositoryFact name="coverageThreshold" unit="percent" />, відформатовані для мови сторінки, яку ви читаєте. Усе правило форматування вміщується в десяток рядків:
 
-```tsx title="src/presentation/components/custom/repository-fact/fact-value.tsx"
-const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
+```tsx title="src/presentation/components/custom/repository-fact/repository-fact.tsx"
+export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): JSX.Element => {
   const format = useFormatter()
+  const fact = useLoadedEntry<Fact>({ cache: loadedFacts, entry: FACTS[name], name })
 
-  if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
+  if (typeof fact === "number") {
+    return <span className="whitespace-nowrap">{format.number(fact, UNIT_FORMATS[unit])}</span>
   }
 
-  if (typeof value === "string") {
-    return <InlineCode>{value}</InlineCode>
+  if (typeof fact === "string") {
+    return <InlineCode>{fact}</InlineCode>
   }
 
-  return <>{format.list(value.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
+  return <>{format.list(fact.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
 }
 ```
 

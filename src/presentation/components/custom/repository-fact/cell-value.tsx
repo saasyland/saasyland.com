@@ -2,17 +2,10 @@ import type { JSX } from "react"
 
 import { useFormatter } from "use-intl/react"
 
+import type { Cell } from "~/src/lib/repository-tables"
+
 import { CellCode } from "~/src/presentation/components/custom/repository-fact/cell-code"
-import { type CellLabel, CellValueLabel } from "~/src/presentation/components/custom/repository-fact/cell-value-label"
-import { type Fact, FactValue } from "~/src/presentation/components/custom/repository-fact/fact-value"
-
-interface CellText {
-  readonly text: string
-}
-
-export type Cell = CellLabel | CellText | Fact
-
-export type Row = readonly [Cell, ...Cell[]]
+import { CellValueLabel } from "~/src/presentation/components/custom/repository-fact/cell-value-label"
 
 export const CellValue = ({ value }: { readonly value: Cell }): JSX.Element => {
   const format = useFormatter()
@@ -26,7 +19,7 @@ export const CellValue = ({ value }: { readonly value: Cell }): JSX.Element => {
   }
 
   if (typeof value === "number") {
-    return <FactValue value={value} />
+    return <span className="whitespace-nowrap">{format.number(value)}</span>
   }
 
   if (typeof value === "string") {

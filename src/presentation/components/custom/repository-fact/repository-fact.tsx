@@ -1,7 +1,8 @@
-import { type JSX, use } from "react"
+import type { JSX } from "react"
 
 import { CI_PROVIDER, CI_PROVIDERS, CI_REPOSITORY_VARIABLE } from "@saasyland/stack/api"
 import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE, TESTED_STACKS } from "@saasyland/stack/cli"
+import { useFormatter } from "use-intl/react"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/platform/deployment"
 import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/platform/local-server"
@@ -29,7 +30,7 @@ import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } f
 import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CACHE_CONTROL, CACHE_CONTROL_HEADER, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
 import {
   LOCALIZED_LIST_ITEM_MAX_LENGTH,
@@ -45,6 +46,7 @@ import {
   SEARCH_MAX_LENGTH,
 } from "~/src/modules/_core/constants/pagination"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
+import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/modules/_core/constants/security-txt"
 import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
@@ -136,6 +138,8 @@ import {
 } from "~/src/modules/video/video.encoding"
 import { PLAYBACK_TTL_SECONDS } from "~/src/modules/video/video.playback"
 
+import { useLoadedEntry } from "~/src/hooks/use-loaded-entry"
+
 import { ANALYTICS_RANGES, ANALYTICS_TOP_ROWS } from "~/src/data/admin-analytics"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { OAUTH_CLIENTS, OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
@@ -172,11 +176,18 @@ import {
 
 import { oauthCallbackPath } from "~/src/lib/auth"
 import { cliCommand } from "~/src/lib/cli"
-import { loadOnce } from "~/src/lib/load-once"
+import {
+  type Fact,
+  cacheControlLine,
+  lintExceptionCount,
+  polarWebhookUrl,
+  renditionName,
+  uncheckedStatements,
+} from "~/src/lib/repository-facts"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
-import { type Fact, type FactUnit, FactValue } from "~/src/presentation/components/custom/repository-fact/fact-value"
+import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 
 import { checkSteps, coverageScope, moduleTables, testViewports, toolingTables } from "~/.source/repository-facts/tables"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -184,12 +195,6 @@ import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
 const OCTAL_RADIX = 8
 const FILE_MODE_DIGITS = 4
-
-const renditionName = (height: number): string => `${String(height)}p`
-
-const cacheControlLine = (policy: string): string => `${CACHE_CONTROL_HEADER}: ${policy}`
-
-const polarWebhookUrl = (host: string): string => `https://${host}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`
 
 const FACTS = {
   ...REPOSITORY_FACTS,
@@ -329,13 +334,13 @@ const FACTS = {
   licenseKeyWaitSeconds: LICENSE_KEY_WAIT_MS / MILLISECONDS_PER_SECOND,
   licenseSetupPollSeconds: LICENSE_POLL_MS.SETUP / MILLISECONDS_PER_SECOND,
   licenseWithdrawalConsentField: LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT,
-  lintExceptionCount: toolingTables.lintExceptions.filter(({ criterion }) =>
-    toolingTables.lintExceptionCriteria.some((included) => included === criterion),
-  ).length,
-  liveSiteCheckPaths: [...new Set(LIVE_SITE_CHECKS.filter(({ status }) => status === undefined).map(({ path }) => path))],
+  lintExceptionCount: lintExceptionCount({ criteria: toolingTables.lintExceptionCriteria, exceptions: toolingTables.lintExceptions }),
+  liveSiteCheckPaths: [
+    ...new Set(LIVE_SITE_CHECKS.filter(({ status = HTTP_STATUS.OK }) => status === HTTP_STATUS.OK).map(({ path }) => path)),
+  ],
   liveSiteCheckRetries: LIVE_SITE_CHECK_RETRY_DELAYS_MS.length,
   liveSiteCheckRetrySeconds: LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND,
-  liveSiteMissingFilePaths: LIVE_SITE_CHECKS.filter(({ status }) => status !== undefined).map(({ path }) => path),
+  liveSiteMissingFilePaths: LIVE_SITE_CHECKS.filter(({ status }) => status === HTTP_STATUS.NOT_FOUND).map(({ path }) => path),
   localHosts: LOCAL_HOSTS,
   localServerHost: new URL(LOCAL_SERVER_ORIGIN).host,
   localServerOrigin: LOCAL_SERVER_ORIGIN,
@@ -369,6 +374,13 @@ const FACTS = {
   passwordMinLength: PASSWORD_MIN_LENGTH,
   plainUseCases: moduleTables.plainUseCases,
   polarWebhookUrl: polarWebhookUrl("<host>"),
+
+  polishContextTerms: async () => {
+    const { polishContextTerms } = await import("~/.source/repository-facts/glossary")
+
+    return polishContextTerms
+  },
+
   posterSmallWidth: POSTER_SMALL_WIDTH,
   posterWidth: POSTER_WIDTH,
   preloadInteractionEvents: PRELOAD_INTERACTION_EVENTS,
@@ -423,11 +435,7 @@ const FACTS = {
   testServerLastPort: String(TEST_SERVER_PORTS.LAST),
   tokenRateLimit: RATE_LIMITS.TOKEN.max,
   twoFactorCodeLength: TWO_FACTOR_CODE_LENGTH,
-  uncheckedStatements: Object.entries(APP_STATEMENTS).flatMap(([resource, actions]) =>
-    actions
-      .filter((action) => !moduleTables.checkedPermissions.some((permission) => permission === `${resource}.${action}`))
-      .map((action) => `${resource}: ["${action}"]`),
-  ),
+  uncheckedStatements: uncheckedStatements({ checked: moduleTables.checkedPermissions, statements: APP_STATEMENTS }),
   valueElement: toolingTables.valueElement,
   verificationPollSeconds: VERIFICATION_POLL_MS / MILLISECONDS_PER_SECOND,
   videoKeyframeSeconds: KEYFRAME_SECONDS,
@@ -444,25 +452,38 @@ const FACTS = {
   videoUploadPollSeconds: VIDEO_UPLOAD_POLL_MS / MILLISECONDS_PER_SECOND,
   videoUploadsPerMinute: VIDEO_UPLOADS_PER_MINUTE,
   vitestProjects: coverageScope.projects,
-} satisfies Record<string, Fact>
+} satisfies Record<string, Fact | (() => Promise<Fact>)>
 
-const LAZY_FACTS = {
-  polishContextTerms: async (): Promise<Fact> => {
-    const { polishContextTerms } = await import("~/.source/repository-facts/glossary")
-
-    return polishContextTerms
-  },
-} satisfies Record<string, () => Promise<Fact>>
-
-type FactName = keyof typeof FACTS | keyof typeof LAZY_FACTS
+const UNIT_FORMATS = {
+  count: {},
+  currency: CURRENCY_FORMAT,
+  day: { style: "unit", unit: "day", unitDisplay: "long" },
+  hour: { style: "unit", unit: "hour", unitDisplay: "long" },
+  millisecond: { style: "unit", unit: "millisecond", unitDisplay: "short" },
+  minute: { style: "unit", unit: "minute", unitDisplay: "long" },
+  payout: { currency: AFFILIATE_TERMS.PAYOUT_CURRENCY, style: "currency", trailingZeroDisplay: "stripIfInteger" },
+  percent: { style: "unit", unit: "percent" },
+  second: { style: "unit", unit: "second", unitDisplay: "long" },
+} as const satisfies Record<string, Intl.NumberFormatOptions>
 
 const loadedFacts = new Map<string, Promise<Fact>>()
 
-const isLazyFact = (name: FactName): name is keyof typeof LAZY_FACTS => Object.hasOwn(LAZY_FACTS, name)
+interface RepositoryFactProps {
+  readonly name: keyof typeof FACTS
+  readonly unit?: keyof typeof UNIT_FORMATS
+}
 
-const useFact = (name: FactName): Fact =>
-  isLazyFact(name) ? use(loadOnce({ cache: loadedFacts, load: LAZY_FACTS[name], name })) : FACTS[name]
+export const RepositoryFact = ({ name, unit = "count" }: RepositoryFactProps): JSX.Element => {
+  const format = useFormatter()
+  const fact = useLoadedEntry<Fact>({ cache: loadedFacts, entry: FACTS[name], name })
 
-export const RepositoryFact = ({ name, unit }: { readonly name: FactName; readonly unit?: FactUnit }): JSX.Element => (
-  <FactValue unit={unit} value={useFact(name)} />
-)
+  if (typeof fact === "number") {
+    return <span className="whitespace-nowrap">{format.number(fact, UNIT_FORMATS[unit])}</span>
+  }
+
+  if (typeof fact === "string") {
+    return <InlineCode>{fact}</InlineCode>
+  }
+
+  return <>{format.list(fact.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
+}

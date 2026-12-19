@@ -5,6 +5,7 @@ import { AUTH_TEST_WORKER } from "~/e2e/data/auth.worker"
 import { BILLING_ORDERS_TEST_WORKER } from "~/e2e/data/billing.orders.worker"
 import { BILLING_TEST_WORKER } from "~/e2e/data/billing.worker"
 import { COURSES_TEST_WORKER } from "~/e2e/data/courses.worker"
+import { DEMO_TEST_WORKER } from "~/e2e/data/demo.worker"
 import { LICENSE_TEST_WORKER } from "~/e2e/data/license.worker"
 import { NEWSLETTER_TEST_WORKER } from "~/e2e/data/newsletter.worker"
 import { PAYMENTS_TEST_WORKER } from "~/e2e/data/payments.worker"
@@ -19,6 +20,7 @@ const ENTRIES: readonly TestWorkerEntry[] = [
   ...BILLING_TEST_WORKER,
   ...BILLING_ORDERS_TEST_WORKER,
   ...COURSES_TEST_WORKER,
+  ...DEMO_TEST_WORKER,
   ...LICENSE_TEST_WORKER,
   ...NEWSLETTER_TEST_WORKER,
   ...PAYMENTS_TEST_WORKER,

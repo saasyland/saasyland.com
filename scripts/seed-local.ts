@@ -10,6 +10,7 @@ import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { mapInSequence } from "~/src/lib/sequence"
 
+import { DEMO_LOCAL_SEED } from "~/e2e/data/demo.seed"
 import { licenseSeed } from "~/e2e/data/license.seed"
 import type { TestSeed } from "~/e2e/data/seed"
 
@@ -42,12 +43,15 @@ const writeSeed = async ({
   return statements.length
 }
 
+const now = Date.now()
+
 const LOCAL_SEEDS: readonly LocalSeed[] = [
   seedLocalAdmin,
   () => seedLocalCurriculum(),
   seedLocalCovers,
   async (env) =>
     `Licences, their paid orders, an order without a licence and a CLI template bundle: ${String(await writeSeed({ env, testSeed: await licenseSeed() }))} statements`,
+  ...DEMO_LOCAL_SEED.map((seed) => () => seed(now)),
 ]
 
 try {

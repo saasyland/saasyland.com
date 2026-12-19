@@ -35,7 +35,7 @@ bun run dev
 ```
 
 1. [環境変数](/docs/getting-started/environment-variables)の説明に従って `.env.development` に値を記入し、`POLAR_SERVER=sandbox` を設定します。
-2. `db:seed:local` でローカルのデータベースにシードを投入します。管理者、コースのカリキュラムとカバー画像、ライセンスとその支払い済みの注文、ライセンスのない注文、CLI のテンプレートバンドルが入ります。先にまだ適用されていないマイグレーションを適用するため、初回の実行でデータベースが作成されます。
+2. `db:seed:local` でローカルのデータベースにシードを投入します。管理者、コースのカリキュラムとカバー画像、ライセンスとその支払い済みの注文、ライセンスのない注文、CLI のテンプレートバンドル、レッスンの進捗とニュースレターの購読を持つデモ用のユーザーが入ります。先にまだ適用されていないマイグレーションを適用するため、初回の実行でデータベースが作成されます。
 3. サーバーを起動し、<RepositoryFact name="localAdminEmail" /> と、`.env.development` の `LOCAL_ADMIN_PASSWORD`（設定されていない場合は <RepositoryFact name="localAdminPassword" />）でログインします。その後、管理画面はまず二段階認証を有効にするよう管理者に求めます（[二段階認証](/docs/features/two-factor#staff)）。
 
 `bun run db:studio:local` は、ローカルのデータを Drizzle Studio で開きます。メールアドレスでの新規登録には、動作する Resend の設定が必要です。新しいアカウントは、確認メールのリンクからしかログインできないためです。3 つのデータベースとシードは[データベース](/docs/tooling/database)で説明しています。プレビューと本番の最初の管理者は、[最初の管理者を作成する](/docs/getting-started/deploy-preview#create-the-first-admin)の手順で作成します。

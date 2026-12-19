@@ -78,7 +78,8 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   },
   [FEATURE.AUTH]: {
     files: [
-      "e2e/data/auth.{flows,pages,seed,worker}.ts",
+      "e2e/data/auth.{flows,pages,seed,worker,demo.seed}.ts",
+      "e2e/data/demo.{seed,worker}.ts",
       "src/data/auth.ts",
       "messages/*/{dashboard,navigation}.auth.json",
       "src/modules/_core/constants/email-domains.ts",
@@ -107,7 +108,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/integrations/drizzle-orm/__test__/auth.rows.ts",
       "src/integrations/use-intl/__test__/auth.labels.ts",
       "src/platform/testing/mocks/auth.providers.ts",
-      "e2e/data/{accounts,google,two-factor}.ts",
+      "e2e/data/{accounts,demo,google,two-factor}.ts",
       "e2e/fixtures/{auth,emails,github,google,oauth,sign-up,totp,two-factor}.ts",
       "e2e/pages/auth-page.ts",
       "e2e/specs/{account-security,admin-audit-log,admin-command-palette,admin-editor,admin-dashboard,admin-navigation,admin-settings,admin-users,auth,auth-journeys,auth-layout,auth-limits,auth-redirect,auth-routing,form-validation,header-session,settings-sections,visual-auth,workspace-navigation,workspaces}.spec.ts",
@@ -206,7 +207,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   },
   [FEATURE.COURSES]: {
     files: [
-      "e2e/data/courses.{flows,pages,seed,worker}.ts",
+      "e2e/data/courses.{flows,pages,seed,worker,demo.seed}.ts",
       "e2e/data/courses.ts",
       "messages/*/{dashboard,navigation,pages,pages.admin,purchase-email}.courses.json",
       "src/data/__test__/course-platform-access.test.ts",
@@ -274,7 +275,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   },
   [FEATURE.LICENSE]: {
     files: [
-      "e2e/data/license.{flows,pages,seed,worker}.ts",
+      "e2e/data/license.{flows,pages,seed,worker,demo.seed}.ts",
       "src/data/license.ts",
       "src/data/__test__/license.test.ts",
       "messages/*/{dashboard,navigation,pages,pages.admin.users}.license.json",
@@ -330,7 +331,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   [FEATURE.NEWSLETTER]: {
     files: [
       "e2e/data/newsletter.ts",
-      "e2e/data/newsletter.{flows,pages,seed,worker}.ts",
+      "e2e/data/newsletter.{flows,pages,seed,worker,demo.seed}.ts",
       "messages/*/{dashboard,navigation,pages.admin}.newsletter.json",
       "src/modules/{newsletter-issue,newsletter-subscriber}/**",
       "src/integrations/better-auth/__test__/auth.access.newsletter.test.ts",

@@ -161,6 +161,16 @@ const customerFor = (externalId: string): models.CustomerIndividual =>
 
 export const seedPolarCustomer = (externalId: string): models.CustomerIndividual => customerFor(externalId)
 
+export const namePolarCustomer = ({
+  email,
+  externalId,
+  name,
+}: {
+  readonly email: string
+  readonly externalId: string
+  readonly name: string
+}): models.CustomerIndividual => saveCustomer({ ...customerFor(externalId), email, name })
+
 const customerOf = (order: models.Order): models.CustomerIndividual =>
   found({ id: order.id, kind: "customer of order", value: customers.get(order.customer_id) })
 
@@ -202,10 +212,12 @@ export const createPolarOrder = ({
 export const createGuestPolarOrder = ({
   email,
   name,
+  overrides = {},
   productId,
 }: {
   readonly email: string
   readonly name: string
+  readonly overrides?: Partial<models.Order>
   readonly productId: string
 }): models.Order => {
   const customer = saveCustomer({
@@ -215,15 +227,16 @@ export const createGuestPolarOrder = ({
     name,
   })
 
-  return saveOrder(
-    polarOrder({
+  return saveOrder({
+    ...polarOrder({
       checkoutId: null,
       customer,
       metadata: {},
       product: polarProductOf(productId),
       status: POLAR_ORDER_STATUS.PAID,
     }),
-  )
+    ...overrides,
+  })
 }
 
 export const setPolarCustomerExternalId = ({

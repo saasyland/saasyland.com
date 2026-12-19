@@ -18,7 +18,7 @@ import { ROUTES } from "~/src/routes"
 export const RevenueChart = ({ period }: { readonly period: Period }): JSX.Element => {
   const t = useTranslations("dashboard.payments.revenue")
 
-  const { bucket, currencies } = useSuspenseQuery(revenueQuery({ period })).data
+  const { currencies } = useSuspenseQuery(revenueQuery({ period })).data
 
   return (
     <Card>
@@ -44,7 +44,7 @@ export const RevenueChart = ({ period }: { readonly period: Period }): JSX.Eleme
             </TabsList>
             {currencies.map((revenue) => (
               <TabsContent className="mt-3" id={revenue.currency} key={revenue.currency}>
-                <RevenueChartCurrency bucket={bucket} period={period} revenue={revenue} />
+                <RevenueChartCurrency period={period} revenue={revenue} />
               </TabsContent>
             ))}
           </Tabs>

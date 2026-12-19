@@ -65,7 +65,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           size: ORDER_COLUMN_SIZES.product,
         }),
         columnHelper.accessor("total", {
-          cell: ({ getValue, row }) => <OrderTotalCell refunded={row.original.refunded} total={getValue()} />,
+          cell: ({ getValue, row }) => <OrderTotalCell money={getValue()} refunded={row.original.refunded} />,
           header: t("pages.admin.orders.table.headers.totalAmount"),
           id: "totalAmount",
           meta: {

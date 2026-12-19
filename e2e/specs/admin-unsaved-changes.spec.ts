@@ -36,11 +36,11 @@ const backLink = ({ label, page }: { readonly label: string; readonly page: Page
 const unsavedDialog = (page: Page): Locator => page.getByRole("alertdialog", { name: unsaved.title })
 
 const keepEditing = async ({ leave, page }: { readonly leave: Locator; readonly page: Page }): Promise<void> => {
-  const path = new URL(page.url()).pathname
+  const address = page.url()
   await leave.click()
   await unsavedDialog(page).getByRole("button", { name: unsaved.stay }).click()
   await expect(unsavedDialog(page)).toBeHidden()
-  await expect(page).toHaveURL(pathOf(path))
+  await expect(page).toHaveURL(address)
 }
 
 const discardChanges = async ({ leave, page }: { readonly leave: Locator; readonly page: Page }): Promise<void> => {

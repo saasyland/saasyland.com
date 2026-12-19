@@ -81,6 +81,8 @@ const DEMO_MACHINES = [
 
 const orderId = ({ buyer, daysAgo }: DemoOrder): string => demoId(`order:${buyer}:${String(daysAgo)}`)
 
+export const DEMO_LEARNER_ORDER_ID = orderId(LEARNER_ORDER)
+
 const licenseKey = (id: string): string => {
   const letters = demoId(`key:${id}`).replaceAll("-", "").toUpperCase()
   const groups = Array.from({ length: KEY_GROUPS }, (_, group) => letters.slice(group * KEY_GROUP_LENGTH, (group + 1) * KEY_GROUP_LENGTH))
@@ -204,7 +206,6 @@ const writeGuestOrder = async ({ now, order: demoOrder }: { readonly now: number
 export const seedDemoLicenses: DemoSeed = async (now) => {
   const { POLAR_PRODUCT_IDS } = await import("~/src/modules/license/license.utils")
   const polar = await import("~/src/platform/testing/mocks/polar")
-  const learnerOrderId = orderId(LEARNER_ORDER)
 
   await Promise.all([
     ...DEMO_ORDERS.map((demoOrder) => writeLicense({ now, order: demoOrder })),
@@ -218,8 +219,8 @@ export const seedDemoLicenses: DemoSeed = async (now) => {
       meta: { platform },
     })),
     externalCustomerId: DEMO_LEARNER.id,
-    key: licenseKey(learnerOrderId),
-    licenseKeyId: demoId(`license-key:${learnerOrderId}`),
+    key: licenseKey(DEMO_LEARNER_ORDER_ID),
+    licenseKeyId: demoId(`license-key:${DEMO_LEARNER_ORDER_ID}`),
     productId: POLAR_PRODUCT_IDS[LEARNER_ORDER.tier],
   })
 

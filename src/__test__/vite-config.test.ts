@@ -188,10 +188,10 @@ const FILES_SEPARATOR = "\n"
 
 const OXLINT_CATEGORIES = ["correctness", "nursery", "pedantic", "perf", "restriction", "style", "suspicious"]
 
-const scopeOf = (files: readonly string[]): LintScope | undefined =>
+const scopeOf = (files: readonly string[]): LintScope | readonly string[] =>
   Object.values(LINT_SCOPE).find(
     (scope) => scope !== LINT_SCOPE.ALL && LINT_SCOPE_FILES[scope].join(FILES_SEPARATOR) === files.join(FILES_SEPARATOR),
-  )
+  ) ?? files
 
 describe("the lint exceptions", () => {
   const { lint } = lintExceptionsSchema.parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
@@ -219,7 +219,7 @@ describe("the lint exceptions", () => {
   })
 
   it("lists each rule once in each scope", () => {
-    const keys = LINT_EXCEPTIONS.map(({ rule, scope }) => `${scope} ${rule}`)
+    const keys = LINT_EXCEPTIONS.map(({ rule, scope }) => JSON.stringify({ rule, scope }))
 
     expect(new Set(keys).size).toBe(keys.length)
   })

@@ -1,0 +1,1 @@
+- 変更: 法務ページ、撤回フォーム、ニュースレター、MDX の見出しは、`src/presentation/components/custom/` の下にそれぞれ専用のフォルダーを持ち、1 つのファイルに 1 つのコンポーネントを置いています。目次のために読んでいるセクションを追うのは `src/lib/reading-tracker.ts` の `trackReading` で、撤回の受領確認は、エフェクトではなく ref コールバックでフォーカスを受け取ります（[コンポーネント](/docs/conventions/components)）。ページの見た目と動作は変わりません。

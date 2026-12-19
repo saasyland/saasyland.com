@@ -4,8 +4,8 @@ import { useTranslations } from "use-intl/react"
 
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
-import { BLOG_SORT, BLOG_TAGS } from "~/src/data/blog"
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
+import { BLOG_SORT } from "~/src/data/blog"
+import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
 
 import { cn } from "~/src/lib/cn"
 import { omit } from "~/src/lib/omit"
@@ -23,18 +23,19 @@ export const PostFinderActiveFilters = (): JSX.Element | undefined => {
     return
   }
 
+  const { tag = "" } = filters
+
   return (
     <fieldset aria-label={t("archive.activeFilters")} className="mt-3 min-w-0" data-active-filters>
       <div className="-mx-6 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-6 md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
-        {BLOG_TAGS.filter((tag) => tag === filters.tag).map((tag) => (
+        {tag !== "" && (
           <PostFinderChip
-            key={tag}
             name={t(`tags.${tag}`)}
             onRemove={() => {
               show(omit({ keys: ["tag"], object: filters }))
             }}
           />
-        ))}
+        )}
         {filters.sort !== BLOG_SORT.NEWEST && (
           <PostFinderChip
             name={t(`archive.sorts.${filters.sort}`)}

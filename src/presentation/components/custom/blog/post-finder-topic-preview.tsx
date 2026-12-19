@@ -8,7 +8,7 @@ import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_FINDER_TOPICS } from "~/src/data/blog"
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
+import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
 
 import { countBlogTags } from "~/src/lib/blog-archive"
 

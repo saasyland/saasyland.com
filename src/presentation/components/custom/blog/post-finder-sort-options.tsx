@@ -23,20 +23,18 @@ export const PostFinderSortOptions = (): JSX.Element => {
       <ToggleGroup
         aria-labelledby={labelId}
         className="mt-3 w-full gap-0"
-        disallowEmptySelection
-        onSelectionChange={(keys) => {
-          for (const sort of BLOG_SORTS) {
-            if (keys.has(sort)) {
-              show({ ...filters, sort })
-            }
-          }
-        }}
         orientation="vertical"
         selectedKeys={[filters.sort]}
         selectionMode="single"
       >
         {BLOG_SORTS.map((sort) => (
-          <PostFinderOption id={sort} key={sort}>
+          <PostFinderOption
+            id={sort}
+            key={sort}
+            onPress={() => {
+              show({ ...filters, sort })
+            }}
+          >
             {t(`sorts.${sort}`)}
           </PostFinderOption>
         ))}

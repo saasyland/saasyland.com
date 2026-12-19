@@ -184,7 +184,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/routes/_site._marketing.blog.tsx",
       "src/routes/__test__/{blog,docs}-*",
       "src/routes/__test__/fixtures/blog-{notes.ts,router.tsx}",
-      "src/presentation/theme/blog.ts",
+      "src/presentation/theme/{blog,post-finder}.ts",
       "src/presentation/components/custom/blog/**",
       "src/presentation/components/custom/landing-page/sections/notes-section.tsx",
       "src/presentation/components/custom/{blog-content,changelog-links,changelog-page,changelog-pager,docs-content,docs-framework,docs-map,docs-page-actions,docs-page-source,docs-pending,docs-search-dialog,docs-search-trigger,docs-toc,docs-toolbar,mdx-heading}.tsx",

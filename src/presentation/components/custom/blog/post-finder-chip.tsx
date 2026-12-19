@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { X } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
+import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
 
 import { cn } from "~/src/lib/cn"
 

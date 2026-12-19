@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { useBlogMatches } from "~/src/hooks/use-blog-matches"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
+import { POST_FINDER_CLASSES } from "~/src/presentation/theme/post-finder"
 
 import { cn } from "~/src/lib/cn"
 

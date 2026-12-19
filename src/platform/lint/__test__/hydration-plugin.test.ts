@@ -22,6 +22,15 @@ tester.run("no-clock-or-locale-in-render", noClockOrLocaleInRender, {
     { code: "const label = (date) => date.toLocaleDateString()", errors: [locale] },
     { code: "const Time = ({ at }) => <time>{at.toLocaleTimeString()}</time>", errors: [locale] },
     { code: "const Wrapped = () => { const onTick = () => Date.now(); return render(() => new Date()) }", errors: [clock] },
+    { code: "const useResend = () => { const send = () => mutate(Date.now()); send(); return { send } }", errors: [clock] },
+    { code: "const Clock = () => { function read() { return new Date() } return <p>{read()}</p> }", errors: [clock] },
+    { code: "const Clock = () => { const read = () => Date.now(); return <ul>{[1].map(() => read())}</ul> }", errors: [clock] },
+    { code: "const Clock = () => { const read = () => Date.now(); const label = () => String(read()); return label() }", errors: [clock] },
+    { code: "const Panel = () => { const now = () => Date.now(); const [at] = useState(now); return at }", errors: [clock] },
+    {
+      code: "const Dates = ({ dates }) => { const label = (date) => date.toLocaleDateString(); return dates.map(label) }",
+      errors: [locale],
+    },
   ],
   valid: [
     "const Published = ({ date }) => <p>{format.dateTime(new Date(date), 'calendarDate')}</p>",
@@ -42,5 +51,11 @@ tester.run("no-clock-or-locale-in-render", noClockOrLocaleInRender, {
     "const Options = () => useMutation({ 'onError': () => log(Date.now()) })",
     "const Form = () => { const onSubmit = () => submit(Date.now()); return onSubmit }",
     "const Nested = () => <button onPress={() => [1].map(() => Date.now())} />",
+    "const useResend = () => { const send = () => { if (Date.now() > 0) { mutate() } }; return { send } }",
+    "const Resend = () => { const send = () => mutate(Date.now()); return <button onPress={send} /> }",
+    "const Resend = () => { function send() { mutate(new Date()) } return <form action={send} /> }",
+    "const Resend = () => { const send = () => mutate(Date.now()); const onPress = () => send(); return <button onPress={onPress} /> }",
+    "const Save = () => { const save = () => Date.now(); return useCallback(save, []) }",
+    "const Poll = () => { const tick = () => { log(Date.now()); tick() }; return <button onPress={tick} /> }",
   ],
 })

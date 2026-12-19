@@ -1,0 +1,1 @@
+- Corrigé : `hydration/no-clock-or-locale-in-render` considère qu’une fonction déclarée dans un composant ou un hook s’exécute plus tard, sauf si le rendu l’appelle, donc une action qui lit l’horloge n’a plus besoin de `useCallback` pour passer. Voir [Style de code](/docs/conventions/code-style).

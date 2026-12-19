@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -164,7 +164,9 @@ describe("lesson dialog", () => {
     await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "checkout", user })
     await user.upload(fileInput(dialog), new File(["take one"], "first.mp4", { type: "video/mp4" }))
     await user.click(within(dialog).getByRole("button", { name: labels.lesson.removeRecording.replace("{name}", "first.mp4") }))
-    fireEvent.change(fileInput(dialog), { target: { files: [new File(["notes"], "notes.txt", { type: "text/plain" })] } })
+    await userEvent
+      .setup({ applyAccept: false, delay: null })
+      .upload(fileInput(dialog), new File(["notes"], "notes.txt", { type: "text/plain" }))
     expect(within(dialog).getByText(matchableText({ message: validations.videoTypeUnsupported, values: { types } }))).toBeVisible()
     await user.upload(fileInput(dialog), second)
     expect(within(dialog).getByText(/^second\.mp4/u)).toBeVisible()

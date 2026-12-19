@@ -76,6 +76,7 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
 - Файл названо за компонентом, який він експортує й оголошує як `export const Name = (...): JSX.Element =>`. Компонент, який може нічого не рендерити, повертає `JSX.Element | undefined`. Файл також експортує супутні частини, які мають сенс лише поруч із ним, і нічого більше: частини складеного компонента (`HighlightGroup` і `HighlightItem`), поля, спільні для кількох форм (`course-fields.tsx`), скелетони сторінки (`docs-pending.tsx`) або фрагмент, який рендерить інший екран тієї самої функції (`UnlockLink` у `locked-lesson.tsx`, `Price` у `pricing.tsx`).
 - Властивості мають модифікатор `readonly` і оголошуються в інтерфейсі `<Name>Props` над компонентом або вбудовано, коли властивість одна.
 - Спершу йдуть хуки в порядку й з відступами, описаними на сторінці [Стиль коду](/docs/conventions/code-style), потім локальні колбеки, потім JSX.
+- Компонент сам не викликає жодного ефекту. Ефект живе в хуку `src/hooks/use-*.ts`, названому за зовнішньою системою, з якою він синхронізує, як радить react.dev у [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), а компонент викликає цей хук. `ref` — це проп, ніколи не `forwardRef`. `no-restricted-imports` відхиляє `useEffect`, `useLayoutEffect` і `useInsertionEffect` поза `src/hooks/`, а `forwardRef` — всюди.
 - Вибір між двома фрагментами JSX робиться парами `&&` або раннім поверненням, а не багаторядковим тернарним оператором.
 
 ## Імена класів

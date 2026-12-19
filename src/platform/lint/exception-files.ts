@@ -27,6 +27,33 @@ export const BUILD_TIME_NODE_MODULES = [
   "src/platform/video-pipeline.ts",
 ] as const
 
+export const EFFECT_FILES = [
+  "src/presentation/components/custom/admin/admin-command-palette.tsx",
+  "src/presentation/components/custom/admin/form-languages.tsx",
+  "src/presentation/components/custom/affiliate-referral.tsx",
+  "src/presentation/components/custom/app/checkout-activation.tsx",
+  "src/presentation/components/custom/app/email-verification-banner.tsx",
+  "src/presentation/components/custom/auth/verify-email-form.tsx",
+  "src/presentation/components/custom/back-to-top.tsx",
+  "src/presentation/components/custom/blog/post-rail.tsx",
+  "src/presentation/components/custom/command-palette.tsx",
+  "src/presentation/components/custom/courses/lesson-transcript.tsx",
+  "src/presentation/components/custom/courses/locked-lesson.tsx",
+  "src/presentation/components/custom/data-grid-table.tsx",
+  "src/presentation/components/custom/default-error.tsx",
+  "src/presentation/components/custom/document-head.tsx",
+  "src/presentation/components/custom/keyboard-shortcuts.tsx",
+  "src/presentation/components/custom/landing-page/components/cli-configurator.tsx",
+  "src/presentation/components/custom/mobile-menu.tsx",
+  "src/presentation/components/custom/navigation.tsx",
+  "src/presentation/components/custom/settings/settings-tabs.tsx",
+  "src/presentation/components/custom/withdrawal-form.tsx",
+  "src/presentation/components/shadcn/carousel.tsx",
+  "src/presentation/components/shadcn/sidebar.tsx",
+  "src/routes/__root.tsx",
+  "src/routes/_site._marketing.preview.landing.tsx",
+] as const
+
 export const HOOK_REGISTERING_TESTS = [
   "src/hooks/__test__/use-workspace-preload.component.test.tsx",
   "src/integrations/better-auth/__test__/auth.hooks.integration.test.ts",

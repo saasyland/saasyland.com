@@ -1,6 +1,7 @@
 import { PROGRAM_FOLDERS } from "../programs.ts"
 import {
   BUILD_TIME_NODE_MODULES,
+  EFFECT_FILES,
   HOOK_REGISTERING_TESTS,
   OWN_SIGNATURE_FILES,
   PASS_THROUGH_FILES,
@@ -99,6 +100,18 @@ export interface LintException {
 export const isLintScope = (scope: LintException["scope"]): scope is LintScope => typeof scope === "string"
 
 const HTTP_METHOD_HANDLERS = ["DELETE", "GET", "HEAD", "OPTIONS", "PATCH", "POST", "PUT"]
+
+const FORWARD_REF_IMPORT = {
+  importNames: ["forwardRef"],
+  message: "React 19 passes ref to a component as a prop, so take ref from the props instead of wrapping the component in forwardRef.",
+  name: "react",
+}
+
+const EFFECT_IMPORTS = {
+  importNames: ["useEffect", "useInsertionEffect", "useLayoutEffect"],
+  message: "Keep an effect in a src/hooks/use-*.ts hook named after the external system it keeps in sync, and call that hook here.",
+  name: "react",
+}
 
 export const LINT_EXCEPTIONS: readonly LintException[] = [
   { criterion: LINT_CRITERION.NOT_IN_TOOLCHAIN, reason: "automatic-jsx-runtime", rule: "react/react-in-jsx-scope", scope: LINT_SCOPE.ALL },
@@ -593,6 +606,20 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "import/max-dependencies", scope: LINT_SCOPE.ALL },
   {
     criterion: LINT_CRITERION.PENDING,
+    options: [{ paths: [FORWARD_REF_IMPORT] }],
+    reason: "effects-pending",
+    rule: "no-restricted-imports",
+    scope: EFFECT_FILES,
+  },
+  {
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    options: [{ paths: [FORWARD_REF_IMPORT] }],
+    reason: "commit-probes",
+    rule: "no-restricted-imports",
+    scope: ["src/lib/__test__/typed-before-hydration.component.test.tsx"],
+  },
+  {
+    criterion: LINT_CRITERION.PENDING,
     options: [{ allowOwnSignatures: true }],
     reason: "own-signatures-pending",
     rule: "code-style/named-arguments",
@@ -657,6 +684,20 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     reason: "no-assertions",
     rule: "typescript/consistent-type-assertions",
     scope: LINT_SCOPE.ALL,
+  },
+  {
+    criterion: LINT_CRITERION.STRICTER,
+    options: [{ paths: [EFFECT_IMPORTS, FORWARD_REF_IMPORT] }],
+    reason: "effects-in-hooks",
+    rule: "no-restricted-imports",
+    scope: LINT_SCOPE.ALL,
+  },
+  {
+    criterion: LINT_CRITERION.STRICTER,
+    options: [{ paths: [FORWARD_REF_IMPORT] }],
+    reason: "hooks-hold-effects",
+    rule: "no-restricted-imports",
+    scope: ["src/hooks/**"],
   },
   {
     criterion: LINT_CRITERION.STRICTER,

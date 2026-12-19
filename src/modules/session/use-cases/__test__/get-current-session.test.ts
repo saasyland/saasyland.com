@@ -2,6 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signOut } from "~/src/platform/testing/lib/session"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -28,14 +29,14 @@ describe("current session query", () => {
 
   it("returns null for a signed-out visitor", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app"))
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
+    signOut()
 
     await expect(executeQuery(getCurrentSessionQuery)).resolves.toBeNull()
   })
 
   it("rechecks through the same server function into an entry of its own that it keeps for no one", async () => {
     vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/app"))
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
+    signOut()
 
     await expect(executeQuery(recheckSessionQuery)).resolves.toBeNull()
     expect(recheckSessionQuery.queryKey).not.toStrictEqual(getCurrentSessionQuery.queryKey)

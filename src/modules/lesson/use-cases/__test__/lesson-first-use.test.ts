@@ -2,6 +2,7 @@ import { createMemoryHistory } from "@tanstack/react-router"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
 import {
   createAuthSessionFixture,
@@ -40,10 +41,6 @@ const OPENINGS = [
   { name: "the lesson's video", open: (lessonSlug: string) => executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug })) },
 ] as const
 
-const signIn = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
-}
-
 const signInOnlyInTheCookie = (userId: string): void => {
   const session = createAuthSessionFixture({ userId })
 
@@ -63,7 +60,7 @@ afterEach(() => {
 
 describe.each(OPENINGS)("opening $name", ({ open }) => {
   it("records a paid lesson as a use of the course access that unlocked it", async () => {
-    signIn({ userId: USERS.ENTITLED })
+    signInAs({ userId: USERS.ENTITLED })
 
     await open("billing")
 
@@ -74,7 +71,7 @@ describe.each(OPENINGS)("opening $name", ({ open }) => {
     { name: "a free preview", slug: "boundaries" },
     { name: "a lesson for any account", slug: "sessions" },
   ])("records no use for $name, even for a holder of course access", async ({ slug }) => {
-    signIn({ userId: USERS.ENTITLED })
+    signInAs({ userId: USERS.ENTITLED })
 
     await open(slug)
 
@@ -82,7 +79,7 @@ describe.each(OPENINGS)("opening $name", ({ open }) => {
   })
 
   it("records no use when staff open a paid lesson without course access", async () => {
-    signIn({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await open("billing")
 
@@ -90,7 +87,7 @@ describe.each(OPENINGS)("opening $name", ({ open }) => {
   })
 
   it("records no use when a visitor opens a free preview", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
+    signOut()
 
     await open("boundaries")
 
@@ -119,7 +116,7 @@ describe("a session that has ended in D1 while the cookie's signed copy still ca
 })
 
 it("records no use when a paid lesson stays locked", async () => {
-  signIn({ userId: USERS.VISITOR })
+  signInAs({ userId: USERS.VISITOR })
 
   const { lesson } = await executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing", locale: "en-US" }))
 
@@ -156,7 +153,7 @@ const cachedPage = ({ lessonSlug, router }: { readonly lessonSlug: string; reado
 
 describe("a preload, which runs while a pointer rests on a link to a lesson", () => {
   it("withholds a paid lesson's stream and materials from a holder of course access and records no use", async () => {
-    signIn({ userId: USERS.ENTITLED })
+    signInAs({ userId: USERS.ENTITLED })
     await db.insert(lessonAttachment).values({
       id: "01960000-0000-7000-8000-00000000d103",
       kind: LESSON_ATTACHMENT_KIND.LINK,
@@ -178,7 +175,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
     { name: "a free preview to a holder of course access", role: ROLE_CODES.CUSTOMER, slug: "boundaries", userId: USERS.ENTITLED },
     { name: "a paid lesson to staff without course access", role: ROLE_CODES.ADMIN, slug: "billing", userId: USERS.VISITOR },
   ])("hands over $name whole, because opening it records nothing", async ({ role, slug, userId }) => {
-    signIn({ role, userId })
+    signInAs({ role, userId })
 
     const page = await preloadOf(slug)
 
@@ -187,7 +184,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
   })
 
   it("keeps a withheld paid lesson out of the cache, and the click that follows records the opening", async () => {
-    signIn({ userId: USERS.ENTITLED })
+    signInAs({ userId: USERS.ENTITLED })
     const router = await routerAt("/courses/the-walkthrough/boundaries")
 
     await router.preloadRoute({ params: { course: COURSE_SLUG, lesson: "billing" }, to: LESSON_ROUTE })
@@ -204,7 +201,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
   })
 
   it("caches a free lesson whole, so the click opens it without asking again", async () => {
-    signIn({ userId: USERS.ENTITLED })
+    signInAs({ userId: USERS.ENTITLED })
     const router = await routerAt("/courses/the-walkthrough/billing")
     grant.recordUse.mockClear()
 
@@ -218,7 +215,7 @@ describe("a preload, which runs while a pointer rests on a link to a lesson", ()
   })
 
   it("reuses a lesson the viewer already opened instead of asking for it again", async () => {
-    signIn({ userId: USERS.ENTITLED })
+    signInAs({ userId: USERS.ENTITLED })
     const router = await routerAt("/courses/the-walkthrough/billing")
     await open({ lessonSlug: "boundaries", router })
 

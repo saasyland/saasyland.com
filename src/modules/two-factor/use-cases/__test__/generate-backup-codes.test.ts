@@ -1,11 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -19,7 +16,7 @@ afterEach(() => {
 
 describe("generateBackupCodes", () => {
   it("replaces the backup codes after the password is confirmed", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture())
+    signInAs()
     const generate = vi.spyOn(auth.api, "generateBackupCodes").mockResolvedValue(CODES)
 
     await expect(executeMutation({ options: generateBackupCodesMutation, variables: { password: "SecretPass1!" } })).resolves.toStrictEqual(
@@ -29,7 +26,7 @@ describe("generateBackupCodes", () => {
   })
 
   it("is for signed-in users only", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
+    signOut()
 
     await expect(executeMutation({ options: generateBackupCodesMutation, variables: { password: "SecretPass1!" } })).rejects.toThrow(
       ERROR_CODES.UNAUTHORIZED,

@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -55,7 +54,7 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values([ADMIN, CUSTOMER])
   await db.insert(auditLog).values([BANNED, PROMOTED, DELETED])
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN.id }))
+  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN.id })
 })
 
 afterEach(() => {
@@ -129,11 +128,11 @@ describe("get-audit-log", () => {
   })
 
   it("refuses an account without the audit log permission", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: CUSTOMER.id }))
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: CUSTOMER.id })
 
     await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
 
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: CUSTOMER.id }))
+    signInAs({ role: ROLE_CODES.EDITOR, userId: CUSTOMER.id })
 
     await expect(executeQuery(getAuditLogPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

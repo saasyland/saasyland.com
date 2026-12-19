@@ -8,14 +8,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { failNextResendDelivery } from "~/src/platform/testing/lib/resend"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 import { getSentEmails, resendApi } from "~/src/platform/testing/mocks/resend"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -58,11 +54,11 @@ const statement = (
 })
 
 const signedOut = (): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
+  signOut()
 }
 
 const signedInAs = (userId: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId }))
+  signInAs({ role: ROLE_CODES.CUSTOMER, userId })
 }
 
 const storedWithdrawals = () => db.select().from(withdrawal)

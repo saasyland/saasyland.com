@@ -4,10 +4,9 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -29,10 +28,6 @@ import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload
 
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const COVER_KEY = /^covers\/01960000-0000-7000-8000-00000000c001\/[\da-f-]{36}\.webp$/u
-
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
 
 const image = ({ type = COURSE_COVER_STORED_TYPES.webp, width }: { readonly type?: string | undefined; readonly width: number }): File =>
   new File([`cover-${String(width)}`], "blob", { type })
@@ -77,7 +72,7 @@ afterEach(() => {
 
 describe("uploadCourseCover", () => {
   it("stores every size of the cover in R2 under the covers prefix and records its key on the course", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const put = vi.spyOn(env.MEDIA, "put")
 
     const { cover } = await upload()
@@ -91,7 +86,7 @@ describe("uploadCourseCover", () => {
   })
 
   it("stores a JPEG cover under a jpg key", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const { cover } = await upload({ courseId: IDS.COURSE, entries: variants(COURSE_COVER_STORED_TYPES.jpg) })
 
@@ -99,7 +94,7 @@ describe("uploadCourseCover", () => {
   })
 
   it("replaces the cover and deletes the files of the one it replaces", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const first = await upload()
 
     const second = await upload()
@@ -122,7 +117,7 @@ describe("uploadCourseCover", () => {
       name: "a file over the limit",
     },
   ])("refuses $name and stores nothing", async ({ entries }) => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const put = vi.spyOn(env.MEDIA, "put")
 
     await expect(upload({ courseId: IDS.COURSE, entries })).rejects.toThrow(ERROR_CODES.VALIDATION)
@@ -130,7 +125,7 @@ describe("uploadCourseCover", () => {
   })
 
   it("reports a missing course as not found and stores nothing", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const put = vi.spyOn(env.MEDIA, "put")
 
     await expect(upload({ courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
@@ -138,7 +133,7 @@ describe("uploadCourseCover", () => {
   })
 
   it("deletes what it stored when a size cannot be stored, and keeps the course's cover", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { cover } = await upload()
     vi.spyOn(console, "error").mockImplementation(() => {})
     const remove = vi.spyOn(env.MEDIA, "delete")
@@ -151,7 +146,7 @@ describe("uploadCourseCover", () => {
   })
 
   it("deletes the stored files of a course deleted while they upload", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const put = env.MEDIA.put.bind(env.MEDIA)
     const keys: string[] = []
     vi.spyOn(env.MEDIA, "put").mockImplementation(async (key, value, options) => {
@@ -167,7 +162,7 @@ describe("uploadCourseCover", () => {
   })
 
   it("limits how often one address uploads", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     for (let count = 0; count < COURSE_COVER_UPLOADS_PER_MINUTE; count++) {
       await upload()
     }
@@ -176,7 +171,7 @@ describe("uploadCourseCover", () => {
   })
 
   it("requires the course update permission", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(upload()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -184,7 +179,7 @@ describe("uploadCourseCover", () => {
 
 describe("removeCourseCover", () => {
   it("clears the cover and deletes its files", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { cover } = await upload()
 
     await expect(executeMutation({ options: removeCourseCoverMutation, variables: { courseId: IDS.COURSE } })).resolves.toStrictEqual({
@@ -196,7 +191,7 @@ describe("removeCourseCover", () => {
   })
 
   it("leaves a course without a cover as it is", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const remove = vi.spyOn(env.MEDIA, "delete")
 
     await executeMutation({ options: removeCourseCoverMutation, variables: { courseId: IDS.COURSE } })
@@ -206,7 +201,7 @@ describe("removeCourseCover", () => {
   })
 
   it("reports a missing course as not found", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: removeCourseCoverMutation, variables: { courseId: MISSING_ID } })).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
@@ -214,7 +209,7 @@ describe("removeCourseCover", () => {
   })
 
   it("requires the course update permission", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: removeCourseCoverMutation, variables: { courseId: IDS.COURSE } })).rejects.toThrow(
       ERROR_CODES.FORBIDDEN,
@@ -224,7 +219,7 @@ describe("removeCourseCover", () => {
 
 describe("cover files of removed courses", () => {
   it("deletes the cover of a deleted course", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { cover } = await upload()
 
     await executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } })
@@ -233,7 +228,7 @@ describe("cover files of removed courses", () => {
   })
 
   it("deletes the cover of a course an import removes, keeps a kept course's cover and leaves covers out of the file", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { cover } = await upload()
     const exported = await executeMutation({ options: exportCoursesMutation, variables: { courseId: IDS.TUTORIAL } })
 

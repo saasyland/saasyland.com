@@ -110,6 +110,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/lib/__test__/keyboard-shortcuts.component.test.ts",
       "src/integrations/drizzle-orm/__test__/auth.rows.ts",
       "src/integrations/use-intl/__test__/auth.labels.ts",
+      "src/platform/testing/lib/session.ts",
       "src/platform/testing/mocks/auth.providers.ts",
       "e2e/data/{accounts,demo,google,two-factor}.ts",
       "e2e/fixtures/{auth,emails,github,google,oauth,sign-up,totp,two-factor}.ts",

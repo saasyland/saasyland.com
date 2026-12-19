@@ -3,10 +3,9 @@ import { asc, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -63,10 +62,6 @@ const courseOrder = async (): Promise<string[]> => {
   return rows.map(({ id }) => id)
 }
 
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
-
 beforeEach(async () => {
   await seedCatalogue()
 })
@@ -77,7 +72,7 @@ afterEach(() => {
 
 describe("getCourses", () => {
   it("lists every course with its lesson count, drafts included", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const page = await executeQuery(getCoursesPageQuery())
 
@@ -90,7 +85,7 @@ describe("getCourses", () => {
   })
 
   it("pages the list", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const page = await executeQuery(getCoursesPageQuery({ pageIndex: 1, pageSize: 2 }))
 
@@ -98,7 +93,7 @@ describe("getCourses", () => {
   })
 
   it("numbers each course by its place in the catalogue, whatever the list shows", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const page = await executeQuery(getCoursesPageQuery({ sorting: [{ desc: true, id: "lessons" }] }))
 
@@ -110,7 +105,7 @@ describe("getCourses", () => {
   })
 
   it("searches the titles in every language and the slugs, and filters by kind, status, lessons and the day it changed", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     await db
       .update(course)
       .set({ updatedAt: new Date("2026-11-01T12:00:00Z") })
@@ -133,13 +128,13 @@ describe("getCourses", () => {
   })
 
   it("is for staff only", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(executeQuery(getCoursesPageQuery())).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 
   it("lists the courses for an editor", async () => {
-    signInAs(ROLE_CODES.EDITOR)
+    signInAs({ role: ROLE_CODES.EDITOR, userId: USERS.VISITOR })
 
     await expect(executeQuery(getCoursesPageQuery())).resolves.toHaveProperty("total", 3)
   })
@@ -147,7 +142,7 @@ describe("getCourses", () => {
 
 describe("getCourseEditor", () => {
   it("returns the course with every chapter and lesson in order and each lesson's video", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const editor = await executeQuery(courseEditorQuery({ courseId: IDS.COURSE }))
 
@@ -171,7 +166,7 @@ describe("getCourseEditor", () => {
   })
 
   it("returns a lesson's upload with the bytes received so far", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     await db.insert(videoUpload).values({
       contentType: "video/mp4",
       fileName: "take.mp4",
@@ -199,7 +194,7 @@ describe("getCourseEditor", () => {
   })
 
   it("returns each lesson's text, key moments and materials for editing", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const description = { "en-US": "Read the code.", "pl-PL": "Przeczytaj kod." }
     const keyMoments = [{ label: { "en-US": "Start" }, seconds: 3 }]
     const fileId = "01960000-0000-7000-8000-00000000d001"
@@ -239,13 +234,13 @@ describe("getCourseEditor", () => {
   })
 
   it("returns an empty curriculum for a course without chapters", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeQuery(courseEditorQuery({ courseId: IDS.TUTORIAL }))).resolves.toMatchObject({ chapters: [] })
   })
 
   it("keeps a chapter that has no lessons yet", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     await db
       .insert(chapter)
       .values({ courseId: IDS.TUTORIAL, id: MISSING_ID, position: 1, summary: { "en-US": "Soon." }, title: { "en-US": "Empty" } })
@@ -258,13 +253,13 @@ describe("getCourseEditor", () => {
   })
 
   it("rejects a missing course", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeQuery(courseEditorQuery({ courseId: MISSING_ID }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("is for staff only", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(executeQuery(courseEditorQuery({ courseId: IDS.COURSE }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -272,7 +267,7 @@ describe("getCourseEditor", () => {
 
 describe("createCourse", () => {
   it("creates the course after the last one", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const { id } = await executeMutation({ options: createCourseMutation, variables: NEW_COURSE })
 
@@ -281,7 +276,7 @@ describe("createCourse", () => {
   })
 
   it("refuses a slug another course uses", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: createCourseMutation, variables: { ...NEW_COURSE, slug: "the-walkthrough" } })).rejects.toThrow(
       ERROR_CODES.CONFLICT,
@@ -293,14 +288,14 @@ describe("createCourse", () => {
     { input: { ...NEW_COURSE, outcomes: { "en-US": [" "] } }, name: "an empty outcome" },
     { input: { ...NEW_COURSE, title: { "pl-PL": "Tylko po polsku" } }, name: "a title without English" },
   ])("rejects $name", async ({ input }) => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: createCourseMutation, variables: input })).rejects.toThrow(ERROR_CODES.VALIDATION)
     await expect(db.select().from(course)).resolves.toHaveLength(3)
   })
 
   it("is for staff only", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: createCourseMutation, variables: NEW_COURSE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -308,7 +303,7 @@ describe("createCourse", () => {
 
 describe("updateCourse", () => {
   it("saves the details and returns the saved course", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const saved = await executeMutation({ options: updateCourseMutation, variables: { ...NEW_COURSE, courseId: IDS.TUTORIAL } })
 
@@ -318,7 +313,7 @@ describe("updateCourse", () => {
   })
 
   it("refuses a slug another course uses and a missing course", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(
       executeMutation({ options: updateCourseMutation, variables: { ...NEW_COURSE, courseId: IDS.TUTORIAL, slug: "the-walkthrough" } }),
@@ -331,7 +326,7 @@ describe("updateCourse", () => {
 
 describe("deleteCourses", () => {
   it("removes each course, its curriculum and its progress but keeps the videos", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     await recordProgress({ lessonId: LESSON_IDS.PAID, positionMs: 1000, userId: USERS.ENTITLED })
 
     await expect(
@@ -348,7 +343,7 @@ describe("deleteCourses", () => {
   })
 
   it("rejects a list without a course it can find, and an empty list", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [MISSING_ID] } })).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
@@ -357,7 +352,7 @@ describe("deleteCourses", () => {
   })
 
   it("is for staff only", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } })).rejects.toThrow(
       ERROR_CODES.FORBIDDEN,
@@ -367,7 +362,7 @@ describe("deleteCourses", () => {
 
 describe("moveCourse", () => {
   it("moves the course up or down by any number of places in the catalogue order", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: -2 } })
     await expect(courseOrder()).resolves.toStrictEqual([IDS.TUTORIAL, IDS.DRAFT_COURSE, IDS.COURSE])
@@ -377,7 +372,7 @@ describe("moveCourse", () => {
   })
 
   it("keeps a move past either end at that end, and leaves a course that moves by nothing alone", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.DRAFT_COURSE, offset: 40 } })
     await expect(courseOrder()).resolves.toStrictEqual([IDS.COURSE, IDS.TUTORIAL, IDS.DRAFT_COURSE])
@@ -390,7 +385,7 @@ describe("moveCourse", () => {
   })
 
   it("moves the course from where it is now, whatever was deleted since the admin loaded the list", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.DRAFT_COURSE] } })
     await executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.TUTORIAL, offset: -1 } })
@@ -399,7 +394,7 @@ describe("moveCourse", () => {
   })
 
   it("rejects a missing course and an offset that is not a whole number", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: moveCourseMutation, variables: { courseId: MISSING_ID, offset: -1 } })).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
@@ -410,7 +405,7 @@ describe("moveCourse", () => {
   })
 
   it("is for staff only", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: moveCourseMutation, variables: { courseId: IDS.COURSE, offset: 1 } })).rejects.toThrow(
       ERROR_CODES.FORBIDDEN,
@@ -450,7 +445,7 @@ const pollingOf = async (status: (typeof VIDEO_UPLOAD_STATUSES)[number] | undefi
 
 describe("courseEditorQuery", () => {
   it("polls the editor while an upload waits for the encoder or is being encoded, and only then", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(pollingOf(VIDEO_UPLOAD_STATUS.QUEUED)).resolves.toBe(VIDEO_UPLOAD_POLL_MS)
     await expect(pollingOf(VIDEO_UPLOAD_STATUS.ENCODING)).resolves.toBe(VIDEO_UPLOAD_POLL_MS)

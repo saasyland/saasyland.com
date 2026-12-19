@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 import { createPolarOrder, polarOrderOf, revokePolarScope, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
@@ -66,7 +67,7 @@ const auditEntries = () =>
 beforeEach(async () => {
   await db.delete(auditLog)
   seedPolarCatalogue({ licenseKeyBenefits: [], products: [KIT] })
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
+  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
 })
 
 afterEach(() => {

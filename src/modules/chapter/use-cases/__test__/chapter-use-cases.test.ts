@@ -2,10 +2,9 @@ import { asc, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -19,10 +18,6 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 const SUMMARY = { "en-US": "Ship the first release.", "pl-PL": "Wydaj pierwszą wersję." }
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const TITLE = { "en-US": "Third", "pl-PL": "Trzeci" }
-
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
 
 const chapterOrder = async (courseId: string): Promise<string[]> => {
   const rows = await db.select({ id: chapter.id }).from(chapter).where(eq(chapter.courseId, courseId)).orderBy(asc(chapter.position))
@@ -40,7 +35,7 @@ afterEach(() => {
 
 describe("createChapter", () => {
   it("adds the chapter after the course's last one", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const { id } = await executeMutation({ options: createChapterMutation, variables: { courseId: IDS.COURSE, summary: {}, title: TITLE } })
 
@@ -48,7 +43,7 @@ describe("createChapter", () => {
   })
 
   it("starts a course's curriculum at the first position", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const { id } = await executeMutation({
       options: createChapterMutation,
@@ -61,7 +56,7 @@ describe("createChapter", () => {
   })
 
   it("rejects a missing course", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(
       executeMutation({ options: createChapterMutation, variables: { courseId: MISSING_ID, summary: {}, title: TITLE } }),
@@ -69,7 +64,7 @@ describe("createChapter", () => {
   })
 
   it("is for staff only", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(
       executeMutation({ options: createChapterMutation, variables: { courseId: IDS.COURSE, summary: {}, title: TITLE } }),
@@ -79,7 +74,7 @@ describe("createChapter", () => {
 
 describe("updateChapter", () => {
   it("renames the chapter and changes its summary", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await executeMutation({ options: updateChapterMutation, variables: { chapterId: IDS.CHAPTER_TWO, summary: SUMMARY, title: TITLE } })
 
@@ -89,7 +84,7 @@ describe("updateChapter", () => {
   })
 
   it("keeps a summary optional and trims it", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const { id } = await executeMutation({
       options: createChapterMutation,
@@ -102,7 +97,7 @@ describe("updateChapter", () => {
   })
 
   it("rejects a missing chapter", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(
       executeMutation({ options: updateChapterMutation, variables: { chapterId: MISSING_ID, summary: {}, title: TITLE } }),
@@ -112,7 +107,7 @@ describe("updateChapter", () => {
 
 describe("deleteChapter", () => {
   it("removes the chapter with its lessons", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await executeMutation({ options: deleteChapterMutation, variables: { chapterId: IDS.CHAPTER_ONE } })
 
@@ -121,7 +116,7 @@ describe("deleteChapter", () => {
   })
 
   it("rejects a missing chapter", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: deleteChapterMutation, variables: { chapterId: MISSING_ID } })).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,

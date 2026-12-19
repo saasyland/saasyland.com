@@ -2,12 +2,10 @@ import type * as StartServerModule from "@tanstack/react-start/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -54,7 +52,7 @@ const linkedAccount = ({
 
 beforeEach(() => {
   request.headers = new Headers({ referer: `${ORIGIN}/pl-PL/app/settings?tab=security` })
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture())
+  signInAs()
 })
 
 afterEach(() => {
@@ -124,7 +122,7 @@ describe("listAccounts", () => {
   })
 
   it("is for signed-in users only", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
+    signOut()
 
     await expect(executeQuery(listAccountsQuery)).rejects.toThrow(ERROR_CODES.UNAUTHORIZED)
   })
@@ -141,7 +139,7 @@ describe("unlinkAccount", () => {
   })
 
   it("is for signed-in users only", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
+    signOut()
 
     await expect(executeMutation({ options: unlinkAccountMutation, variables: { accountId: ACCOUNT_ID } })).rejects.toThrow(
       ERROR_CODES.UNAUTHORIZED,

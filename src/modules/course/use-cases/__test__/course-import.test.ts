@@ -5,10 +5,9 @@ import { readFileSync } from "node:fs"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { chapter } from "~/src/modules/chapter/chapter.schema"
@@ -34,10 +33,6 @@ const UPLOAD_KEY = `uploads/${UPLOAD_ID}/source.mp4`
 type Document = Course["courseDocument"]
 
 type Tally = Extract<Course["importResult"], { tallies: unknown }>["tallies"]["courses"]
-
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
 
 const tally = (counts: Partial<Tally>): Tally => ({ create: 0, keep: 0, remove: 0, unchanged: 0, update: 0, ...counts })
 
@@ -119,7 +114,7 @@ const addAttachments = () =>
 
 beforeEach(async () => {
   await seedCatalogue()
-  signInAs(ROLE_CODES.ADMIN)
+  signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 })
 
 afterEach(() => {

@@ -3,8 +3,8 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
@@ -30,7 +30,7 @@ beforeEach(async () => {
   ])
   request = new Request("http://127.0.0.1:3000/")
   vi.mocked(getRequest).mockReturnValue(request)
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ userId: USER_ID }))
+  signInAs({ userId: USER_ID })
 })
 afterEach(() => vi.restoreAllMocks())
 

@@ -4,13 +4,9 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -49,14 +45,6 @@ const COURSE_SLUG = "the-walkthrough"
 const FILE_CONTENT = "%PDF-1.7"
 const LESSON_SLUGS = { ACCOUNT: "sessions", PAID: "billing", PREVIEW: "boundaries" } as const
 const SIGNED_PLAYLIST = new RegExp(`^/media/[\\da-z]+\\.[\\da-f]{64}/${IDS.VIDEO}/master\\.m3u8$`, "u")
-
-const signIn = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
-}
-
-const signOut = (): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
-}
 
 const page = ({ lessonSlug, locale = "en-US" }: { readonly lessonSlug: string; readonly locale?: "en-US" | "pl-PL" }) =>
   executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug, locale }))
@@ -174,7 +162,7 @@ describe("getLesson", () => {
     if (user === undefined) {
       signOut()
     } else {
-      signIn({ userId: user })
+      signInAs({ userId: user })
     }
 
     for (const slug of Object.values(LESSON_SLUGS)) {
@@ -185,13 +173,13 @@ describe("getLesson", () => {
   })
 
   it("gives staff the materials of every lesson", async () => {
-    signIn({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     expect(await hrefsOf(LESSON_SLUGS.PAID)).not.toContain(undefined)
   })
 
   it("signs a download that the Worker serves", async () => {
-    signIn({ userId: USERS.ENTITLED })
+    signInAs({ userId: USERS.ENTITLED })
     const { lesson: detail } = await page({ lessonSlug: LESSON_SLUGS.PAID })
     const [file] = detail.attachments
 
@@ -235,7 +223,7 @@ describe("getLesson", () => {
   })
 
   it("shows a lesson without a video as being recorded", async () => {
-    signIn({ userId: USERS.ENTITLED })
+    signInAs({ userId: USERS.ENTITLED })
 
     const coverage = await page({ lessonSlug: "coverage" })
 
@@ -248,7 +236,7 @@ describe("getLesson", () => {
     { courseSlug: "unreleased", lessonSlug: "boundaries", name: "a lesson of an unpublished course" },
     { courseSlug: "missing", lessonSlug: "boundaries", name: "a missing course" },
   ])("reports $name as not found", async ({ courseSlug, lessonSlug }) => {
-    signIn({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeQuery(lessonQuery({ courseSlug, lessonSlug, locale: "en-US" }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
@@ -269,7 +257,7 @@ describe("getLesson's stream", () => {
     if (user === undefined) {
       signOut()
     } else {
-      signIn({ role, userId: user })
+      signInAs({ role, userId: user })
     }
 
     const signed: { readonly playback: NonNullable<Awaited<ReturnType<typeof page>>["playback"]>; readonly slug: string }[] = []
@@ -288,7 +276,7 @@ describe("getLesson's stream", () => {
   })
 
   it("signs no stream for a lesson being recorded or a text lesson", async () => {
-    signIn({ userId: USERS.ENTITLED })
+    signInAs({ userId: USERS.ENTITLED })
     await makeTextLesson(LESSON_IDS.PREVIEW)
 
     const [coverage, text] = await Promise.all([page({ lessonSlug: "coverage" }), page({ lessonSlug: LESSON_SLUGS.PREVIEW })])

@@ -2,13 +2,9 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { IDS, LESSON_IDS, USERS, makeTextLesson, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
@@ -29,14 +25,10 @@ vi.mock(import("~/src/modules/lesson/lesson.access"), async (importOriginal) => 
   return withTestCourseAccess(importOriginal)
 })
 
-const signIn = (userId: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId }))
-}
-
 const showcase = (locale: "en-US" | "pl-PL" = "en-US") => executeQuery(courseShowcaseQuery({ locale }))
 
 beforeEach(async () => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
+  signOut()
   await seedCatalogue()
 })
 
@@ -162,7 +154,7 @@ describe("getCourseShowcase", () => {
   })
 
   it("opens the account lessons for a signed-in customer", async () => {
-    signIn(USERS.VISITOR)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     const [walkthrough] = await showcase()
 
@@ -175,7 +167,7 @@ describe("getCourseShowcase", () => {
   })
 
   it("opens every lesson for a learner with course access", async () => {
-    signIn(USERS.ENTITLED)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.ENTITLED })
 
     const [walkthrough] = await showcase()
 

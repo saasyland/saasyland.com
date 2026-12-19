@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_RECURRING_INTERVAL, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -34,10 +33,6 @@ const YEARLY_ENDED = subscriptionRow({
 
 const OTHER = subscriptionRow({ id: "sub_other", userId: OTHER_BUYER_ID })
 
-const signInAs = (userId: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId }))
-}
-
 beforeEach(async () => {
   await db.delete(subscription)
   await db.delete(user)
@@ -54,7 +49,7 @@ afterEach(() => {
 
 describe("get-current-subscriptions", () => {
   it("lists the signed-in account's own subscriptions, the latest period first, with their price per interval", async () => {
-    signInAs(BUYER_ID)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: BUYER_ID })
 
     await expect(executeQuery(currentSubscriptionsQuery)).resolves.toStrictEqual({
       subscriptions: [
@@ -85,7 +80,7 @@ describe("get-current-subscriptions", () => {
   })
 
   it("refuses a visitor who is not signed in", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
+    signOut()
 
     await expect(executeQuery(currentSubscriptionsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
   })

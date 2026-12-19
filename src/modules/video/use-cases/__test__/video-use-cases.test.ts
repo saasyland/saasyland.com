@@ -3,10 +3,9 @@ import { env } from "cloudflare:workers"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -42,10 +41,6 @@ const row = ({
   ...overrides,
 })
 
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role }))
-}
-
 beforeEach(async () => {
   await db.delete(video)
   await db
@@ -69,7 +64,7 @@ describe("getVideos", () => {
   })
 
   it("lists the newest videos first with the total", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN })
 
     const page = await executeQuery(getVideosQuery)
 
@@ -79,7 +74,7 @@ describe("getVideos", () => {
   })
 
   it("pages through the library", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN })
 
     const page = await executeQuery(getVideosPageQuery({ pageIndex: 1, pageSize: 1 }))
 
@@ -87,7 +82,7 @@ describe("getVideos", () => {
   })
 
   it("is closed to customers", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeQuery(getVideosQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -95,7 +90,7 @@ describe("getVideos", () => {
 
 describe("getVideoPlayback", () => {
   it("signs the stream, poster, storyboard and captions of a video", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN })
 
     const playback = await executeQuery(videoPlaybackQuery({ videoId: SECOND_ID }))
 
@@ -104,13 +99,13 @@ describe("getVideoPlayback", () => {
   })
 
   it("reports a video that does not exist", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN })
 
     await expect(executeQuery(videoPlaybackQuery({ videoId: MISSING_ID }))).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("is closed to customers", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeQuery(videoPlaybackQuery({ videoId: FIRST_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -127,7 +122,7 @@ describe("deleteVideo", () => {
   })
 
   it("removes the row and every file of that video only", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN })
 
     await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: FIRST_ID } })).resolves.toStrictEqual({
       id: FIRST_ID,
@@ -143,7 +138,7 @@ describe("deleteVideo", () => {
   })
 
   it("follows the listing cursor until every page is deleted", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN })
     const list = env.MEDIA.list.bind(env.MEDIA)
     const pages = vi.spyOn(env.MEDIA, "list").mockImplementation((options) => list({ ...options, limit: 1 }))
 
@@ -155,7 +150,7 @@ describe("deleteVideo", () => {
   })
 
   it("removes a row whose files are already gone", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN })
     await db.insert(video).values(row({ createdAt: "2026-11-03T00:00:00Z", id: MISSING_ID }))
     const remove = vi.spyOn(env.MEDIA, "delete")
 
@@ -166,7 +161,7 @@ describe("deleteVideo", () => {
   })
 
   it("reports a video that does not exist without touching storage", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN })
     const remove = vi.spyOn(env.MEDIA, "delete")
 
     await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: MISSING_ID } })).rejects.toThrow(
@@ -176,7 +171,7 @@ describe("deleteVideo", () => {
   })
 
   it("is closed to customers", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeMutation({ options: deleteVideoMutation, variables: { videoId: FIRST_ID } })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
     expect(await db.select({ id: video.id }).from(video)).toHaveLength(2)

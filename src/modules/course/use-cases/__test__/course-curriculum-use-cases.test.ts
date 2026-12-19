@@ -2,10 +2,9 @@ import { asc, eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -22,10 +21,6 @@ const FIRST = { chapterId: IDS.CHAPTER_ONE, lessonIds: [LESSON_IDS.PREVIEW, LESS
 const SECOND = { chapterId: IDS.CHAPTER_TWO, lessonIds: [LESSON_IDS.PAID, LESSON_IDS.PAID_WITHOUT_VIDEO, LESSON_IDS.DRAFT] }
 
 const CURRENT = [FIRST, SECOND]
-
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
 
 const reorder = ({
   chapters,
@@ -61,7 +56,7 @@ afterEach(() => {
 
 describe("reorderCurriculum", () => {
   it("moves a lesson into another chapter and renumbers both chapters", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const order = [
       { chapterId: IDS.CHAPTER_ONE, lessonIds: [LESSON_IDS.PREVIEW, LESSON_IDS.PAID, LESSON_IDS.ACCOUNT] },
       { chapterId: IDS.CHAPTER_TWO, lessonIds: [LESSON_IDS.PAID_WITHOUT_VIDEO, LESSON_IDS.DRAFT] },
@@ -73,7 +68,7 @@ describe("reorderCurriculum", () => {
   })
 
   it("moves a chapter with its lessons and writes only what changed", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const order = [SECOND, FIRST]
 
     await expect(reorder({ chapters: order })).resolves.toStrictEqual({ courseId: IDS.COURSE, moved: 2 })
@@ -90,20 +85,20 @@ describe("reorderCurriculum", () => {
       name: "a lesson of another course",
     },
   ])("refuses an order with $name, which means the curriculum changed elsewhere", async ({ chapters }) => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(reorder({ chapters })).rejects.toThrow(ERROR_CODES.CONFLICT)
     await expect(storedOrder()).resolves.toStrictEqual(CURRENT)
   })
 
   it("rejects a course without a curriculum", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(reorder({ chapters: CURRENT, courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("is for staff only", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(reorder({ chapters: CURRENT })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

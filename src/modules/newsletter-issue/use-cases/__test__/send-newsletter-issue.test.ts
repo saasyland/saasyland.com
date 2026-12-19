@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { failNextResendDelivery } from "~/src/platform/testing/lib/resend"
+import { signInAs } from "~/src/platform/testing/lib/session"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -109,7 +110,7 @@ beforeEach(async () => {
   await db.delete(newsletterSubscriber)
   await db.delete(rateLimit)
   await db.delete(auditLog)
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
+  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
 })
 
 afterEach(() => {

@@ -24,10 +24,6 @@ metaDescription: "До якого проєкту Vitest належить тес�
 Викликайте її через експортовані опції, щоб тест перевіряв справжні middleware, валідацію й обробник. `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts`:
 
 ```ts
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
-
 beforeEach(async () => {
   await seedCatalogue()
 })
@@ -38,7 +34,7 @@ afterEach(() => {
 
 describe("getCourses", () => {
   it("lists every course with its lesson count, drafts included", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const page = await executeQuery(getCoursesPageQuery())
 
@@ -52,7 +48,7 @@ describe("getCourses", () => {
 ```
 
 - `executeQuery(options)` і `executeMutation({ options, variables })` з `src/platform/testing/lib/query.ts` виконують опції в новому `QueryClient`.
-- Сесія береться з `createAuthSessionFixture` у `src/integrations/better-auth/__test__/fixtures/auth.session.fixture.ts`; кожен дозвіл тестується й з боку, якому має бути відмовлено (`it("is for staff only")`).
+- `signInAs({ role, userId })` і `signOut()` з `src/platform/testing/lib/session.ts` задають сесію тесту; кожен дозвіл тестується й з боку, якому має бути відмовлено (`it("is for staff only")`).
 - Початкові дані лежать у `__test__/fixtures/` модуля, а їхні ідентифікатори — в іменованих об’єктах (`IDS`, `LESSON_IDS`, `USERS`). `seedCatalogue()` видаляє рядки, якими володіє, і вставляє їх знову через Drizzle, тож кожен тест починається з того самого стану.
 - У проєкті `component` серверна функція завершується відмовою, бо jsdom представляє браузер. Тести компонентів передають маршруту дані loader або мокають `queryFn` і `mutationFn` опцій, які читає компонент.
 

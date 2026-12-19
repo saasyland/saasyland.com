@@ -1,16 +1,11 @@
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import type { auth } from "~/src/integrations/better-auth/auth.server"
-import * as authServer from "~/src/integrations/better-auth/auth.server"
+import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -18,19 +13,6 @@ import { CATEGORY_KIND, CATEGORY_QUERY_KEYS, CATEGORY_VISIBILITY } from "~/src/m
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { getCategoriesPageQuery, getCategoriesQuery } from "~/src/modules/category/use-cases/get-categories"
-
-const HEADERS = new Headers()
-const USER_ID = "01900000-0000-7000-8000-000000000001"
-
-type AuthApi = typeof auth.api
-
-const getSessionMock = vi.hoisted(() => vi.fn<AuthApi["getSession"]>())
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
-}))
 
 const idsOf = async (input: Category["getCategories"]): Promise<string[]> => {
   const { rows } = await executeQuery(getCategoriesPageQuery(input))
@@ -48,9 +30,11 @@ beforeEach(async () => {
       name: `Member ${String(index).padStart(2, "0")}`,
     })),
   )
-  vi.spyOn(authServer.auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
+  signInAs({ role: ROLE_CODES.ADMIN })
 })
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe("list-categories", () => {
   it("starts its query key with the module's prefix and keeps the type of each part", () => {
@@ -62,9 +46,7 @@ describe("list-categories", () => {
 
   it("lists categories for admins", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
+    signInAs({ role: ROLE_CODES.ADMIN })
 
     const result = await executeQuery(getCategoriesQuery)
     expect(result.rows.map((row) => row.id)).toEqual([
@@ -81,23 +63,19 @@ describe("list-categories", () => {
     ])
     expect(result.total).toBe(12)
 
-    expect(getSessionMock).toHaveBeenCalledOnce()
+    expect(auth.api.getSession).toHaveBeenCalledOnce()
   })
 
   it("rejects when the caller is not an admin", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
+    signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeQuery(getCategoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects when the caller is signed out", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
+    signOut()
 
     await expect(executeQuery(getCategoriesQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
   })

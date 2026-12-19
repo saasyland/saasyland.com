@@ -1,11 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -18,7 +15,7 @@ const SENT = { message: "Verification email sent", success: true }
 const DELETED = { message: "User deleted", success: true }
 
 beforeEach(() => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture())
+  signInAs()
 })
 
 afterEach(() => {
@@ -57,7 +54,7 @@ describe("confirmAccountDeletion", () => {
   })
 
   it("is for signed-in users only", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createMissingAuthSessionResult())
+    signOut()
 
     await expect(executeMutation({ options: confirmAccountDeletionMutation, variables: { token: "emailed-token" } })).rejects.toThrow(
       ERROR_CODES.UNAUTHORIZED,

@@ -54,7 +54,19 @@ Komponent sam pobiera swoje teksty i dane:
 - dane zapytań przez `useSuspenseQuery(options)`, wcześniej pobrane przez loader trasy;
 - dane trasy przez `Route.useParams()` w pliku trasy lub `getRouteApi("/_site/_marketing/blog/$")` w pliku komponentu, tak jak w `post-rail.tsx`.
 
-Właściwości przenoszą tylko to, co zna wyłącznie rodzic: rekord edytowany przez okno dialogowe (`chapter`), ID, do którego należy formularz (`courseId`), element wyzwalający, `isOpen` i `onOpenChange`. Komponent, który może sam odczytać etykietę, listę lub wynik zapytania, nie otrzymuje ich przez właściwość, a wartość nigdy nie przechodzi przez komponent, który jej nie używa. Mapy znaczników tekstu sformatowanego dla `t.rich` są stałymi na poziomie modułu obok używającego ich komponentu, nigdy obiektami tworzonymi podczas renderowania.
+Właściwości przenoszą tylko to, co zna wyłącznie rodzic: rekord edytowany przez okno dialogowe (`chapter`), element wyzwalający, `isOpen` i `onOpenChange`. Komponent, który może sam odczytać etykietę, listę lub wynik zapytania, nie otrzymuje ich przez właściwość, a wartość nigdy nie przechodzi przez komponent, który jej nie używa. Mapy znaczników tekstu sformatowanego dla `t.rich` są stałymi na poziomie modułu obok używającego ich komponentu, nigdy obiektami tworzonymi podczas renderowania.
+
+### Co przyjmuje komponent [#what-a-component-takes]
+
+Komponent przyjmuje tylko te właściwości, których używa, i tylko to, co wie wyłącznie jego rodzic:
+
+- Język odczytuje przez `getCurrentLocale()`, a tłumaczenia, dane loadera, parametry trasy i parametry adresu URL, router, sesję, zapytania i stałe przez ich hooki lub importy (`useTranslations`, `getRouteApi(...)` z `useLoaderData`, `useParams` lub `useSearch`, `useRouter`, `useSuspenseQuery` z opcjami zapytania z modułu, import z `src/data`), nigdy przez właściwości.
+- Nie przyjmuje właściwości, którą tylko przekazuje dalej innemu własnemu komponentowi: ten komponent odczytuje wartość u źródła. Przekazanie pozostałych właściwości operatorem spread do elementu DOM lub prymitywu shadcn nie jest takim przekazywaniem.
+- Nie deklaruje właściwości, której nic nie odczytuje albo której nie przekazuje żaden wywołujący.
+- Dane elementu pozostają właściwością, na przykład rekord edytowany przez okno dialogowe, albo stają się identyfikatorem, gdy resztę ma już cache zapytań.
+- Funkcja z co najmniej dwoma parametrami przyjmuje jeden obiekt, czego wymaga `code-style/named-arguments` ([Styl kodu](/docs/conventions/code-style)).
+
+Layout, który dostaje `locale` tylko po to, żeby przekazać je polu wyszukiwania, traci więc tę właściwość, a pole wyszukiwania samo wywołuje `getCurrentLocale()` z `src/integrations/use-intl/i18n.utils.ts`.
 
 ## Budowa pliku komponentu
 

@@ -53,7 +53,19 @@ A component gets its text and data itself:
 - query data with `useSuspenseQuery(options)`, which the route loader prefetched;
 - route data with `Route.useParams()` in the route file, or `getRouteApi("/_site/_marketing/blog/$")` in a component file, as `post-rail.tsx` does.
 
-Props carry only what the parent alone knows: the record a dialog edits (`chapter`), the ID a form belongs to (`courseId`), a trigger element, `isOpen` and `onOpenChange`. A component that can read a label, a list or a query result itself does not receive it as a prop, and a value never travels through a component that does not use it. Rich-text tag maps for `t.rich` are module-level constants next to the component that uses them, never objects created during render.
+Props carry only what the parent alone knows: the record a dialog edits (`chapter`), a trigger element, `isOpen` and `onOpenChange`. A component that can read a label, a list or a query result itself does not receive it as a prop, and a value never travels through a component that does not use it. Rich-text tag maps for `t.rich` are module-level constants next to the component that uses them, never objects created during render.
+
+### What a component takes
+
+A component takes only the props it uses, and only what its parent alone knows:
+
+- It reads the locale with `getCurrentLocale()`, and translations, loader data, route params and search, the router, the session, queries and constants through their hooks or imports (`useTranslations`, `getRouteApi(...)` with `useLoaderData`, `useParams` or `useSearch`, `useRouter`, `useSuspenseQuery` with the module's query options, an import from `src/data`), never as props.
+- It takes no prop that it only passes on to another custom component: that component reads the value at its source. Spreading the rest of its props onto a DOM element or a shadcn primitive is not passing on.
+- It declares no prop that nothing reads or that no caller passes.
+- Item data stays a prop, such as the record a dialog edits, or becomes an id when the query cache already holds the rest.
+- A function with two or more parameters takes one object, as `code-style/named-arguments` requires ([Code style](/docs/conventions/code-style)).
+
+So a layout that receives `locale` only to hand it to a search box loses the prop, and the search box calls `getCurrentLocale()` from `src/integrations/use-intl/i18n.utils.ts` itself.
 
 ## Shape of a component file
 

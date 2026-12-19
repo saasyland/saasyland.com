@@ -54,7 +54,19 @@ Eine Komponente holt sich ihren Text und ihre Daten selbst:
 - Query-Daten mit `useSuspenseQuery(options)`, die der Routen-Loader vorgeladen hat;
 - Routendaten mit `Route.useParams()` in der Routendatei oder `getRouteApi("/_site/_marketing/blog/$")` in einer Komponentendatei, wie es `post-rail.tsx` tut.
 
-Props transportieren nur, was allein die übergeordnete Komponente weiß: den Datensatz, den ein Dialog bearbeitet (`chapter`), die ID, zu der ein Formular gehört (`courseId`), ein Trigger-Element, `isOpen` und `onOpenChange`. Eine Komponente, die ein Label, eine Liste oder ein Query-Ergebnis selbst lesen kann, erhält es nicht als Prop, und ein Wert wandert nie durch eine Komponente, die ihn nicht verwendet. Tag-Maps für `t.rich` sind Konstanten auf Modulebene neben der Komponente, die sie verwendet, niemals Objekte, die während des Renderns erzeugt werden.
+Props transportieren nur, was allein die übergeordnete Komponente weiß: den Datensatz, den ein Dialog bearbeitet (`chapter`), ein Trigger-Element, `isOpen` und `onOpenChange`. Eine Komponente, die ein Label, eine Liste oder ein Query-Ergebnis selbst lesen kann, erhält es nicht als Prop, und ein Wert wandert nie durch eine Komponente, die ihn nicht verwendet. Tag-Maps für `t.rich` sind Konstanten auf Modulebene neben der Komponente, die sie verwendet, niemals Objekte, die während des Renderns erzeugt werden.
+
+### Was eine Komponente entgegennimmt [#what-a-component-takes]
+
+Eine Komponente nimmt nur die Props entgegen, die sie verwendet, und nur, was allein ihre übergeordnete Komponente weiß:
+
+- Sie liest die Sprache mit `getCurrentLocale()` und Übersetzungen, Loader-Daten, Routen- und Suchparameter, den Router, die Session, Queries und Konstanten über ihre Hooks oder Importe (`useTranslations`, `getRouteApi(...)` mit `useLoaderData`, `useParams` oder `useSearch`, `useRouter`, `useSuspenseQuery` mit den Query-Optionen des Moduls, ein Import aus `src/data`), nie als Props.
+- Sie nimmt kein Prop entgegen, das sie nur an eine andere eigene Komponente weiterreicht: Diese liest den Wert an seiner Quelle. Die übrigen Props per Spread an ein DOM-Element oder ein shadcn-Primitiv zu geben, ist kein Weiterreichen.
+- Sie deklariert kein Prop, das nichts liest oder das kein Aufrufer übergibt.
+- Die Daten eines Eintrags bleiben ein Prop, etwa der Datensatz, den ein Dialog bearbeitet, oder werden zu einer ID, wenn der Query-Cache den Rest schon enthält.
+- Eine Funktion mit zwei oder mehr Parametern nimmt ein einziges Objekt, wie es `code-style/named-arguments` verlangt ([Codestil](/docs/conventions/code-style)).
+
+Ein Layout, das `locale` nur erhält, um es an ein Suchfeld weiterzugeben, verliert also das Prop, und das Suchfeld ruft `getCurrentLocale()` aus `src/integrations/use-intl/i18n.utils.ts` selbst auf.
 
 ## Aufbau einer Komponentendatei
 

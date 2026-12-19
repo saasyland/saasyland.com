@@ -54,7 +54,19 @@ Un componente obtiene por sí mismo sus textos y sus datos:
 - los datos de consultas, con `useSuspenseQuery(options)`, que el loader de la ruta ya ha precargado;
 - los datos de la ruta, con `Route.useParams()` en el archivo de ruta o con `getRouteApi("/_site/_marketing/blog/$")` en un archivo de componente, como hace `post-rail.tsx`.
 
-Las props solo transportan lo que únicamente conoce el padre: el registro que edita un diálogo (`chapter`), el ID al que pertenece un formulario (`courseId`), un elemento disparador, `isOpen` y `onOpenChange`. Un componente que puede leer por sí mismo una etiqueta, una lista o el resultado de una consulta no lo recibe como prop, y un valor nunca atraviesa un componente que no lo usa. Los mapas de etiquetas de texto enriquecido para `t.rich` son constantes de módulo junto al componente que los usa, nunca objetos creados durante el renderizado.
+Las props solo transportan lo que únicamente conoce el padre: el registro que edita un diálogo (`chapter`), un elemento disparador, `isOpen` y `onOpenChange`. Un componente que puede leer por sí mismo una etiqueta, una lista o el resultado de una consulta no lo recibe como prop, y un valor nunca atraviesa un componente que no lo usa. Los mapas de etiquetas de texto enriquecido para `t.rich` son constantes de módulo junto al componente que los usa, nunca objetos creados durante el renderizado.
+
+### Qué recibe un componente [#what-a-component-takes]
+
+Un componente recibe solo las props que usa, y solo lo que únicamente sabe su componente padre:
+
+- Lee el idioma con `getCurrentLocale()`, y las traducciones, los datos del loader, los parámetros de ruta y de búsqueda, el router, la sesión, las consultas y las constantes con sus hooks o importaciones (`useTranslations`, `getRouteApi(...)` con `useLoaderData`, `useParams` o `useSearch`, `useRouter`, `useSuspenseQuery` con las opciones de consulta del módulo, una importación de `src/data`), nunca como props.
+- No recibe ninguna prop que solo pase a otro componente propio: ese componente lee el valor en su origen. Pasar el resto de sus props con el operador spread a un elemento del DOM o a una primitiva de shadcn no cuenta como pasarla.
+- No declara ninguna prop que nada lea o que ningún llamador pase.
+- Los datos de un elemento siguen siendo una prop, como el registro que edita un diálogo, o pasan a ser un id cuando la caché de consultas ya tiene el resto.
+- Una función con dos o más parámetros recibe un solo objeto, como exige `code-style/named-arguments` ([Estilo de código](/docs/conventions/code-style)).
+
+Así, un layout que recibe `locale` solo para pasárselo a un buscador pierde la prop, y el buscador llama él mismo a `getCurrentLocale()` de `src/integrations/use-intl/i18n.utils.ts`.
 
 ## Forma de un archivo de componente
 

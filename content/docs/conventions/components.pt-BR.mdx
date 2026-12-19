@@ -54,7 +54,19 @@ Um componente obtém sozinho o seu texto e os seus dados:
 - dados de query com `useSuspenseQuery(options)`, que o loader da rota pré-carregou;
 - dados da rota com `Route.useParams()` no arquivo de rota, ou `getRouteApi("/_site/_marketing/blog/$")` em um arquivo de componente, como faz `post-rail.tsx`.
 
-As props carregam apenas o que só o pai sabe: o registro que um diálogo edita (`chapter`), o ID a que um formulário pertence (`courseId`), um elemento de gatilho, `isOpen` e `onOpenChange`. Um componente que consegue ler sozinho um rótulo, uma lista ou o resultado de uma query não o recebe como prop, e um valor nunca atravessa um componente que não o usa. Os mapas de tags de texto rico para `t.rich` são constantes no nível do módulo, ao lado do componente que os usa, nunca objetos criados durante a renderização.
+As props carregam apenas o que só o pai sabe: o registro que um diálogo edita (`chapter`), um elemento de gatilho, `isOpen` e `onOpenChange`. Um componente que consegue ler sozinho um rótulo, uma lista ou o resultado de uma query não o recebe como prop, e um valor nunca atravessa um componente que não o usa. Os mapas de tags de texto rico para `t.rich` são constantes no nível do módulo, ao lado do componente que os usa, nunca objetos criados durante a renderização.
+
+### O que um componente recebe [#what-a-component-takes]
+
+Um componente recebe só as props que usa, e só o que apenas o componente pai sabe:
+
+- Ele lê o idioma com `getCurrentLocale()`, e as traduções, os dados do loader, os parâmetros de rota e de busca, o router, a sessão, as queries e as constantes pelos hooks ou imports deles (`useTranslations`, `getRouteApi(...)` com `useLoaderData`, `useParams` ou `useSearch`, `useRouter`, `useSuspenseQuery` com as options de query do módulo, um import de `src/data`), nunca por props.
+- Ele não recebe nenhuma prop que só repassa a outro componente próprio: esse componente lê o valor na origem. Repassar o resto das props com spread a um elemento do DOM ou a um primitivo do shadcn não conta como repassar.
+- Ele não declara nenhuma prop que nada lê ou que nenhum chamador passa.
+- Os dados de um item continuam sendo uma prop, como o registro que um diálogo edita, ou viram um id quando o cache de queries já tem o resto.
+- Uma função com dois ou mais parâmetros recebe um único objeto, como exige `code-style/named-arguments` ([Estilo de código](/docs/conventions/code-style)).
+
+Assim, um layout que recebe `locale` só para repassá-lo a uma caixa de busca perde a prop, e a caixa de busca chama ela mesma `getCurrentLocale()` de `src/integrations/use-intl/i18n.utils.ts`.
 
 ## Forma de um arquivo de componente
 

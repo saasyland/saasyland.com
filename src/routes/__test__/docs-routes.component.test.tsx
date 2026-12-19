@@ -65,7 +65,7 @@ vi.mock(import("@fumadocs/base-ui/layouts/docs"), async (original) => ({
         {typeof nav?.title !== "function" && <a href={nav?.url}>{nav?.title}</a>}
         <div>{links?.find((link) => link.type === "custom")?.children}</div>
       </nav>
-      {typeof sidebar === "object" && sidebar.footer}
+      <aside aria-label="Documentation sidebar">{typeof sidebar === "object" && sidebar.footer}</aside>
       <main>{children}</main>
       <span data-testid="builtin-theme-switch">{String(themeSwitch?.enabled)}</span>
       <span data-testid="sidebar-collapsible">{typeof sidebar === "object" && String(sidebar.collapsible)}</span>
@@ -183,7 +183,11 @@ it.each([
     }),
   ).toHaveAttribute("href", ROUTES.DOCS.INDEX)
   expect(screen.getByRole("link", { name: `${APP_GITHUB_OWNER}/${APP_GITHUB_REPO}` })).toHaveAttribute("href", APP_GITHUB_URL)
-  expect(screen.getByRole("button", { name: selectTriggerNamed(localeSwitcherMessages.label) })).toHaveTextContent("English")
+  expect(
+    within(screen.getByRole("complementary", { name: "Documentation sidebar" })).getByRole("button", {
+      name: selectTriggerNamed(localeSwitcherMessages.label),
+    }),
+  ).toHaveTextContent("English")
   expect(screen.getByTestId("builtin-theme-switch")).toHaveTextContent("false")
   expect(screen.getByRole("link", { name: navigationMessages.skipToContent })).toHaveAttribute("href", `#${DOCS_CONTENT_ID}`)
   expect(screen.getByTestId("sidebar-collapsible")).toHaveTextContent("false")

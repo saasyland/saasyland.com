@@ -25,11 +25,11 @@ const expectRing = async (target: Locator): Promise<void> => {
 test("the footer language switcher, a plain element, draws its ring for the keyboard", async ({ appPage, page }) => {
   await page.goto(ROUTES.LICENCE)
   await appPage.waitForAppReady()
-  const summary = page.getByRole("contentinfo").locator("summary")
+  const trigger = page.getByRole("contentinfo").locator("button[popovertarget]")
 
-  await focusWithKeyboard({ page, target: summary })
+  await focusWithKeyboard({ page, target: trigger })
 
-  await expectRing(summary)
+  await expectRing(trigger)
 })
 
 test("the admin command palette trigger, a React Aria button, draws its ring for the keyboard", async ({ appPage, authPage, page }) => {

@@ -8,6 +8,7 @@ import { TEST_CATALOGUE, TEST_CATALOGUE_SEARCH, TEST_CATALOGUE_SHOWN } from "~/e
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { chooseRowAction, filterByOption, gridOf, hideColumn, removeFilter, resetLayout, showLargestPage, sortBy } from "~/e2e/fixtures/data-grid"
+import { NOTIFICATION_REST, isAboveTheNotifications } from "~/e2e/fixtures/notifications"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
@@ -17,7 +18,6 @@ const [admin] = TEST_ACCOUNTS
 const { headers, statusLabels } = productsMessages.table
 const { actions, archive, form } = productsMessages
 
-const NOTIFICATION_REST = { x: 8, y: 8 } as const
 const ROW_ACTIONS = new RegExp(`^${actions.menu.replace("{product}", "(?<product>.+)")}$`, "u")
 
 const named = ({ message, product }: { readonly message: string; readonly product: string }): string => message.replace("{product}", product)
@@ -31,24 +31,6 @@ const openProducts = async ({ appPage, authPage, page }: { appPage: BasePage; au
 }
 
 const rowOf = ({ grid, name }: { readonly grid: Locator; readonly name: string }): Locator => grid.locator("tbody tr").filter({ hasText: name })
-
-const isAboveTheNotifications = (element: Element): boolean => {
-  const box = element.getBoundingClientRect()
-  const covered = [...document.querySelectorAll("[data-sonner-toast]")]
-    .map((toast) => toast.getBoundingClientRect())
-    .map((toast) => ({
-      bottom: Math.min(box.bottom, toast.bottom),
-      left: Math.max(box.left, toast.left),
-      right: Math.min(box.right, toast.right),
-      top: Math.max(box.top, toast.top),
-    }))
-    .filter((area) => area.right > area.left && area.bottom > area.top)
-  if (covered.length === 0) {
-    throw new Error(`${String(element.textContent)} overlaps no notification`)
-  }
-
-  return covered.every((area) => element.contains(document.elementFromPoint((area.left + area.right) / 2, (area.top + area.bottom) / 2)))
-}
 
 const isUncovered = (element: Element): boolean => {
   const box = element.getBoundingClientRect()

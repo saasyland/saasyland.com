@@ -1,11 +1,17 @@
 import type { Locator, Page } from "@playwright/test"
 
+import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json" with { type: "json" }
+import formMessages from "~/messages/en-US/components.custom.newsletter-form.json" with { type: "json" }
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { FOOTER_PHONE_WIDTHS } from "~/e2e/data/viewports"
+import { ownAddress } from "~/e2e/fixtures/address"
+import { NOTIFICATION_REST, isAboveTheNotifications } from "~/e2e/fixtures/notifications"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 
@@ -40,7 +46,7 @@ const layoutOf = async (page: Page): Promise<Layout> =>
     const bounds = content.getBoundingClientRect()
     const left = bounds.left + Number.parseFloat(paddingLeft)
     const right = bounds.right - Number.parseFloat(paddingRight)
-    const links = [...element.querySelectorAll("a, summary")]
+    const links = [...element.querySelectorAll("a, button[popovertarget]")]
       .filter((link) => link.checkVisibility())
       .map((link) => ({ box: link.getBoundingClientRect(), text: link.textContent.trim() }))
 
@@ -98,4 +104,20 @@ test("gives the contact address a tap target of at least 24 by 24 pixels", async
 
   expect(email?.width).toBeGreaterThanOrEqual(MINIMUM_TARGET)
   expect(email?.height).toBeGreaterThanOrEqual(MINIMUM_TARGET)
+})
+
+test("the language menu opens above the notification the newsletter form shows after a sign-up", async ({ page }) => {
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+  await visit({ page, path: ROUTES.LICENCE })
+  await new BasePage(page).waitForHydration(footer(page).locator("form"))
+  await footer(page).getByRole("textbox", { exact: true, name: formMessages.label }).fill(`footer.${crypto.randomUUID()}@example.test`)
+  await footer(page).getByRole("button", { exact: true, name: formMessages.button }).click()
+  await page.getByRole("listitem").filter({ hasText: formMessages.confirmationSent }).hover({ position: NOTIFICATION_REST })
+
+  await footer(page).getByText(`${localeSwitcherMessages.label}: ${getLocaleName(I18N.DEFAULT_LOCALE)}`, { exact: true }).focus()
+  await page.keyboard.press("Enter")
+  const menu = footer(page).getByRole("list").filter({ has: page.locator("a[hreflang]") })
+  await expect(menu).toBeVisible()
+
+  expect(await menu.evaluate(isAboveTheNotifications)).toBe(true)
 })

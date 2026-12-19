@@ -58,7 +58,7 @@ const signedOutAccount = async ({
 }): Promise<string> => {
   const email = `${label}.${crypto.randomUUID()}@example.test`
   await page.setExtraHTTPHeaders(clientHeaders())
-  await authPage.signUp(email, SIGN_UP_PASSWORD)
+  await authPage.signUp({ email, password: SIGN_UP_PASSWORD })
   await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
   await page.goto((await expectVerificationEmail({ request, recipient: email })).toString())
   await expect(page).toHaveURL(/\/app\/?$/u)
@@ -199,7 +199,7 @@ test.describe("auth", () => {
     const id = crypto.randomUUID()
     const email = `signup.${id}@example.test`
     await page.setExtraHTTPHeaders(clientHeaders())
-    await authPage.signUp(email, SIGN_UP_PASSWORD)
+    await authPage.signUp({ email, password: SIGN_UP_PASSWORD })
 
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expect(page.getByRole("heading", { level: 1, name: verifyEmailMessages.pending.title })).toBeVisible()
@@ -229,13 +229,13 @@ test.describe("auth", () => {
   }) => {
     const email = `pre-registered.${crypto.randomUUID()}@example.test`
     await page.setExtraHTTPHeaders(clientHeaders())
-    await authPage.signUp(email, EARLIER_PASSWORD)
+    await authPage.signUp({ email, password: EARLIER_PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expectVerificationEmail({ request, recipient: email })
 
     const { authPage: owner, context: ownerContext, page: ownerPage } = await openDevice({ browser })
     await ownerPage.setExtraHTTPHeaders(clientHeaders())
-    await owner.signUp(email, SIGN_UP_PASSWORD)
+    await owner.signUp({ email, password: SIGN_UP_PASSWORD })
     await expect(ownerPage).toHaveURL(/\/auth\/verify-email\?email=/u)
     await ownerPage.goto((await expectRepeatedSignUpEmail({ request, recipient: email })).toString())
     await expect(ownerPage).toHaveURL(/\/app\/?$/u)
@@ -259,12 +259,12 @@ test.describe("auth", () => {
     const id = crypto.randomUUID()
     const email = `repeat-signup.${id}@example.test`
     await page.setExtraHTTPHeaders(clientHeaders())
-    await authPage.signUp(email, SIGN_UP_PASSWORD)
+    await authPage.signUp({ email, password: SIGN_UP_PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expectVerificationEmail({ request, recipient: email })
     const firstEmailDeliveredBy = Date.now()
 
-    await authPage.signUp(email, SIGN_UP_PASSWORD)
+    await authPage.signUp({ email, password: SIGN_UP_PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expectRepeatedSignUpEmail({ request, recipient: email })
 
@@ -292,7 +292,7 @@ test.describe("auth", () => {
     const unconfirmedNotice = verifyEmailMessages.pending.unverified.slice(0, verifyEmailMessages.pending.unverified.indexOf("<address>"))
 
     await page.setExtraHTTPHeaders(clientHeaders())
-    await authPage.signUp(existing, SIGN_UP_PASSWORD)
+    await authPage.signUp({ email: existing, password: SIGN_UP_PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     expect(await readSession(page.request)).toBeNull()
     await page.goto((await expectVerificationEmail({ request, recipient: existing })).toString())
@@ -303,20 +303,20 @@ test.describe("auth", () => {
     const nextScreen = visitorPage.getByRole("heading", { level: 1, name: verifyEmailMessages.pending.title })
 
     await visitorPage.setExtraHTTPHeaders(clientHeaders())
-    await visitor.signUp(existing, SIGN_UP_PASSWORD)
+    await visitor.signUp({ email: existing, password: SIGN_UP_PASSWORD })
     await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expect(nextScreen).toBeVisible()
     const { resetPasswordUrl, signInUrl } = await expectExistingAccountEmail({ request, recipient: existing })
     expect(signInUrl.origin).toBe(new URL(visitorPage.url()).origin)
 
     await visitorPage.setExtraHTTPHeaders(clientHeaders())
-    await visitor.signUp(pending, SIGN_UP_PASSWORD)
+    await visitor.signUp({ email: pending, password: SIGN_UP_PASSWORD })
     await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expect(nextScreen).toBeVisible()
     expect(await readSession(visitorPage.request)).toBeNull()
     await expectVerificationEmail({ request, recipient: pending })
     await visitorPage.setExtraHTTPHeaders(clientHeaders())
-    await visitor.signUp(pending, SIGN_UP_PASSWORD)
+    await visitor.signUp({ email: pending, password: SIGN_UP_PASSWORD })
     await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expect(nextScreen).toBeVisible()
     await expectRepeatedSignUpEmail({ request, recipient: pending })
@@ -522,7 +522,7 @@ test.describe("auth", () => {
     const id = crypto.randomUUID()
     const email = `localized.${id}@example.test`
     await page.setExtraHTTPHeaders(clientHeaders())
-    await authPage.signUp(email, SIGN_UP_PASSWORD)
+    await authPage.signUp({ email, password: SIGN_UP_PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     const verificationUrl = await expectVerificationEmail({ request, recipient: email })
     verificationUrl.pathname = "/pl-PL/auth/verify-email"

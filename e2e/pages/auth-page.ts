@@ -38,7 +38,7 @@ export class AuthPage extends BasePage {
     await this.page.getByRole("textbox", { name: /code/iu }).first().fill(code)
   }
 
-  async signUp(email: string, password: string, path: string = ROUTES.AUTH.SIGN_UP): Promise<void> {
+  async signUp({ email, password, path = ROUTES.AUTH.SIGN_UP }: { readonly email: string; readonly password: string; readonly path?: string }): Promise<void> {
     await this.open(path)
     await this.nameField().fill("Test User")
     await this.emailField().fill(email)

@@ -17,9 +17,9 @@ import { Github, Google } from "~/src/presentation/components/custom/icons"
 
 const ICONS = { [AUTH_PROVIDER.GITHUB]: Github, [AUTH_PROVIDER.GOOGLE]: Google } as const
 
-export const OAuthButtons = ({ redirect }: { readonly redirect?: string }): JSX.Element => {
+export const OAuthButtons = ({ returnsToPage = false }: { readonly returnsToPage?: boolean }): JSX.Element => {
   const t = useTranslations("auth")
-  const signInWithProvider = useSocialSignIn(redirect)
+  const signInWithProvider = useSocialSignIn({ returnsToPage })
 
   const { isLastUsed } = useLastLoginMethod()
 

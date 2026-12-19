@@ -8,12 +8,13 @@ import { ROUTES } from "~/src/routes"
 
 type AuthPage = typeof ROUTES.AUTH.CALLBACK | typeof ROUTES.AUTH.RESET_PASSWORD | typeof ROUTES.AUTH.SIGN_IN
 
-export const useAuthRedirect = (target?: string) => {
+export const useAuthRedirect = ({ returnsToPage = false }: { readonly returnsToPage?: boolean } = {}) => {
   const queryClient = useQueryClient()
   const router = useRouter()
 
-  const searchRedirect = useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })
-  const redirect = target ?? searchRedirect
+  const redirect = useLocation({
+    select: (location) => (returnsToPage ? location.href : authSearchSchema.parse(location.search).redirect),
+  })
 
   const hrefWithRedirect = (page: AuthPage): string => router.buildLocation({ search: { redirect }, to: page }).publicHref
 

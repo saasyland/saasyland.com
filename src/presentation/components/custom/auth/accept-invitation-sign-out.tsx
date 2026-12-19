@@ -12,14 +12,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { AcceptInvitationHeading } from "~/src/presentation/components/custom/auth/accept-invitation-heading"
-
-interface AcceptInvitationMismatchProps {
-  readonly current: string
-  readonly invited: string
-}
-
-export const AcceptInvitationMismatch = ({ current, invited }: AcceptInvitationMismatchProps): JSX.Element => {
+export const AcceptInvitationSignOut = (): JSX.Element => {
   const t = useTranslations("pages.auth.invite")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -35,18 +28,15 @@ export const AcceptInvitationMismatch = ({ current, invited }: AcceptInvitationM
   })
 
   return (
-    <>
-      <AcceptInvitationHeading description={t("mismatch.description", { current, invited })}>{t("mismatch.title")}</AcceptInvitationHeading>
-      <Button
-        className="mt-10 h-11 w-full text-body-sm font-semibold"
-        isPending={signOut.isPending}
-        onPress={() => {
-          signOut.mutate()
-        }}
-        variant="outline"
-      >
-        {t("mismatch.signOut")}
-      </Button>
-    </>
+    <Button
+      className="mt-10 h-11 w-full text-body-sm font-semibold"
+      isPending={signOut.isPending}
+      onPress={() => {
+        signOut.mutate()
+      }}
+      variant="outline"
+    >
+      {t("mismatch.signOut")}
+    </Button>
   )
 }

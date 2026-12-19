@@ -22,13 +22,13 @@ import { ROUTES } from "~/src/routes"
 const inviteSearchSchema = zod.object({ token: searchText() })
 
 const InvitePage = (): JSX.Element => {
-  const request = invitationZodSchemas.getInvitation.safeParse(Route.useSearch())
+  const { success } = invitationZodSchemas.getInvitation.safeParse(Route.useSearch())
 
-  if (!request.success) {
+  if (!success) {
     return <AcceptInvitationUnavailable />
   }
 
-  return <AcceptInvitation token={request.data.token} />
+  return <AcceptInvitation />
 }
 
 const NAMESPACE = "pages.auth.invite"

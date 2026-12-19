@@ -9,6 +9,7 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
+import { RESEND_STATUS } from "~/src/modules/verification/verification.constants"
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
@@ -52,7 +53,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
     validators: { onChange: verificationZodSchemas.forgotPassword },
   })
 
-  if (!isChangingEmail && resetLink.outcome !== undefined) {
+  if (!isChangingEmail && resetLink.outcome.status !== RESEND_STATUS.IDLE) {
     return (
       <form
         className="flex flex-col gap-4"

@@ -1,7 +1,7 @@
 import { redirectTierSchema } from "~/src/modules/license/license.zod"
 
 interface SignUpIntroOption {
-  readonly appliesTo: (redirect: string | undefined) => boolean
+  readonly appliesTo: (redirect: string) => boolean
   readonly key: string
 }
 
@@ -18,5 +18,5 @@ interface SignUpIntro extends SignUpIntroOption {
   readonly key: SignUpIntroKey
 }
 
-export const signUpIntroFor = (redirect: string | undefined): SignUpIntro | undefined =>
+export const signUpIntroFor = (redirect = ""): SignUpIntro | undefined =>
   SIGN_UP_INTROS.find((intro: SignUpIntro) => intro.appliesTo(redirect))

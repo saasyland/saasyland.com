@@ -1,12 +1,14 @@
-import { QueryClient } from "@tanstack/react-query"
-import { act, screen, waitFor } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter } from "@tanstack/react-router"
+import { getRequest } from "@tanstack/react-start/server"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import type * as AuthClient from "~/src/integrations/better-auth/auth.client"
@@ -14,6 +16,7 @@ import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
@@ -38,6 +41,7 @@ import authValidationMessages from "~/messages/en-US/auth.validations.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import pagesAuthInviteMessages from "~/messages/en-US/pages.auth.invite.json"
 import { APP_NAME } from "~/src/presentation/branding"
+import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
 type Session = ReturnType<typeof createAuthSessionFixture> | null
@@ -103,30 +107,32 @@ interface InviteOptions {
   readonly session?: Session
 }
 
-const renderInvite = ({ link = PENDING, search = { token: TOKEN }, session = null }: InviteOptions = {}) => {
-  vi.spyOn(InviteRoute, "useSearch").mockReturnValue(search)
+const renderInvite = async ({ link = PENDING, search = { token: TOKEN }, session = null }: InviteOptions = {}) => {
+  vi.mocked(getRequest).mockReturnValue(new Request(`http://127.0.0.1:3000${ROUTES.AUTH.INVITE}`))
+  const root = createRootRouteWithContext<RouterContext>()()
+  Object.assign(InviteRoute.options, { getParentRoute: () => root, id: ROUTES.AUTH.INVITE, path: ROUTES.AUTH.INVITE })
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false, staleTime: Infinity } } })
   queryClient.setQueryData(invitationQuery({ token: TOKEN }).queryKey, link)
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, session)
   invitationRequest.mockResolvedValue(link)
   sessionRequest.mockResolvedValue(session)
-  const router = createTestRouter({ path: INVITE_PAGE })
-  const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
-
-  const Page = InviteRoute.options.component
-  if (!Page) {
-    throw new Error("The invite route must provide a page")
-  }
-
-  renderWithRouter({
-    queryClient,
-    router,
-    ui: (
-      <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
-        <Page />
-      </IntlProvider>
-    ),
+  const router = createRouter({
+    context: { queryClient },
+    history: createMemoryHistory({ initialEntries: [`${ROUTES.AUTH.INVITE}?${new URLSearchParams({ ...search }).toString()}`] }),
+    rewrite: LOCALE_REWRITE,
+    routeTree: root.addChildren([InviteRoute]),
   })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <AriaProvider>
+        <IntlProvider locale="en-US" messages={messages} timeZone="UTC">
+          <RouterProvider router={router} />
+        </IntlProvider>
+      </AriaProvider>
+    </QueryClientProvider>,
+  )
+  await act(() => router.load())
+  const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
 
   return { navigate, user: userEvent.setup({ delay: null }) }
 }
@@ -169,23 +175,23 @@ describe("invitation links that do not work", () => {
   it.each([
     ["no token", {}],
     ["a malformed token", { token: "not-a-token" }],
-  ])("says a link with %s does not work, without looking it up", (_kind, search) => {
-    renderInvite({ search })
+  ])("says a link with %s does not work, without looking it up", async (_kind, search) => {
+    await renderInvite({ search })
 
     expectUnavailable({ description: labels.invalid.description, title: labels.invalid.title })
     expect(invitationRequest).not.toHaveBeenCalled()
   })
 
-  it("says a link nobody issued does not work", () => {
-    renderInvite({ link: { invitation: undefined } })
+  it("says a link nobody issued does not work", async () => {
+    await renderInvite({ link: { invitation: undefined } })
 
     expectUnavailable({ description: labels.invalid.description, title: labels.invalid.title })
   })
 
   it.each([INVITATION_STATUS.EXPIRED, INVITATION_STATUS.REVOKED, INVITATION_STATUS.ACCEPTED] as const)(
     "explains an invitation that is %s and offers to sign in",
-    (status) => {
-      renderInvite({ link: linkTo({ status }) })
+    async (status) => {
+      await renderInvite({ link: linkTo({ status }) })
 
       expectUnavailable({ description: labels[status].description, title: labels[status].title })
     },
@@ -193,8 +199,8 @@ describe("invitation links that do not work", () => {
 })
 
 describe("a signed-out invitee", () => {
-  it("names the invited address and role and keeps every way in on the invitation", () => {
-    renderInvite()
+  it("names the invited address and role and keeps every way in on the invitation", async () => {
+    await renderInvite()
 
     expect(screen.getByRole("heading", { level: 1, name: t("form.title", { appName: APP_NAME }) })).toBeVisible()
     expect(screen.getByText(t("form.description", { email: INVITED, role: labels.roles.customer }))).toBeVisible()
@@ -204,7 +210,7 @@ describe("a signed-out invitee", () => {
   })
 
   it("returns to the invitation after signing in with a provider", async () => {
-    const { user } = renderInvite()
+    const { user } = await renderInvite()
     await user.click(screen.getByRole("button", { name: authOauthMessages.continueWith.replace("{provider}", "GitHub") }))
 
     await waitFor(() => {
@@ -219,7 +225,7 @@ describe("a signed-out invitee", () => {
   })
 
   it("explains a missing name and password and creates nothing", async () => {
-    const { user } = renderInvite()
+    const { user } = await renderInvite()
     await user.click(screen.getByRole("button", { name: labels.form.submit }))
 
     expect(screen.getByLabelText(labels.form.name)).toHaveFocus()
@@ -230,7 +236,7 @@ describe("a signed-out invitee", () => {
   })
 
   it("creates the account with the invitation's token, then finishes signing in and welcomes the new user", async () => {
-    const { navigate, user } = renderInvite()
+    const { navigate, user } = await renderInvite()
     await user.click(await fillForm(user))
 
     await waitFor(() => {
@@ -243,7 +249,7 @@ describe("a signed-out invitee", () => {
   it("shows progress and ignores repeat submits until the account is created", async () => {
     const pending = Promise.withResolvers<Awaited<ReturnType<typeof accept>>>()
     accept.mockReturnValueOnce(pending.promise)
-    const { user } = renderInvite()
+    const { user } = await renderInvite()
     const submit = await fillForm(user)
     await user.click(submit)
 
@@ -264,7 +270,7 @@ describe("a signed-out invitee", () => {
 
   it("shows a password found in a known data breach on the password field", async () => {
     accept.mockRejectedValueOnce(new Error(AUTH_ERRORS.PASSWORD_COMPROMISED))
-    const { navigate, user } = renderInvite()
+    const { navigate, user } = await renderInvite()
     await user.click(await fillForm(user))
 
     await waitFor(() => {
@@ -281,7 +287,7 @@ describe("a signed-out invitee", () => {
     ["too many attempts", new AppError(ERROR_CODES.TOO_MANY_REQUESTS), errorsMessages.codes.TOO_MANY_REQUESTS],
   ])("reports %s and looks the invitation up again", async (_kind, error, message) => {
     accept.mockRejectedValueOnce(error)
-    const { navigate, user } = renderInvite()
+    const { navigate, user } = await renderInvite()
     await user.click(await fillForm(user))
 
     await waitFor(() => {
@@ -293,7 +299,7 @@ describe("a signed-out invitee", () => {
 
   it("tells the invitee when the invitation closed while they filled in the form", async () => {
     accept.mockRejectedValueOnce(new AppError(ERROR_CODES.NOT_FOUND))
-    const { user } = renderInvite()
+    const { user } = await renderInvite()
     invitationRequest.mockResolvedValue(linkTo({ status: INVITATION_STATUS.REVOKED }))
     await user.click(await fillForm(user))
 
@@ -304,7 +310,7 @@ describe("a signed-out invitee", () => {
 
 describe("a signed-in invitee", () => {
   it("accepts the invitation for the invited address in any letter case, then finishes signing in", async () => {
-    const { navigate, user } = renderInvite({ session: { ...signedIn, user: { ...signedIn.user, email: INVITED.toUpperCase() } } })
+    const { navigate, user } = await renderInvite({ session: { ...signedIn, user: { ...signedIn.user, email: INVITED.toUpperCase() } } })
     expect(screen.getByRole("heading", { level: 1, name: labels.claim.title })).toBeVisible()
     expect(screen.getByText(t("claim.description", { email: INVITED, role: labels.roles.customer }))).toBeVisible()
     await user.click(screen.getByRole("button", { name: labels.claim.submit }))
@@ -318,7 +324,7 @@ describe("a signed-in invitee", () => {
 
   it("reports a failed acceptance and shows what became of the invitation", async () => {
     claim.mockRejectedValueOnce(new AppError(ERROR_CODES.NOT_FOUND))
-    const { navigate, user } = renderInvite({ session: signedIn })
+    const { navigate, user } = await renderInvite({ session: signedIn })
     invitationRequest.mockResolvedValue(linkTo({ status: INVITATION_STATUS.EXPIRED }))
     await user.click(screen.getByRole("button", { name: labels.claim.submit }))
 
@@ -332,7 +338,7 @@ describe("an invitee signed in with another address", () => {
   const OTHER = "someone-else@example.com"
 
   it("names both addresses and signs out so the invitation can be accepted with the invited one", async () => {
-    const { user } = renderInvite({ link: linkTo({ email: OTHER, status: INVITATION_STATUS.PENDING }), session: signedIn })
+    const { user } = await renderInvite({ link: linkTo({ email: OTHER, status: INVITATION_STATUS.PENDING }), session: signedIn })
     expect(screen.getByRole("heading", { level: 1, name: labels.mismatch.title })).toBeVisible()
     expect(screen.getByText(t("mismatch.description", { current: INVITED, invited: OTHER }))).toBeVisible()
     sessionRequest.mockResolvedValue(null)
@@ -345,7 +351,7 @@ describe("an invitee signed in with another address", () => {
 
   it("reports a failed sign-out and stays signed in", async () => {
     signOut.mockRejectedValueOnce(new Error("Unavailable"))
-    const { user } = renderInvite({ link: linkTo({ email: OTHER, status: INVITATION_STATUS.PENDING }), session: signedIn })
+    const { user } = await renderInvite({ link: linkTo({ email: OTHER, status: INVITATION_STATUS.PENDING }), session: signedIn })
     await user.click(screen.getByRole("button", { name: labels.mismatch.signOut }))
 
     await waitFor(() => {

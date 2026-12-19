@@ -23,7 +23,7 @@ export const VerifyEmailDescription = (): JSX.Element => {
     return <p className={DESCRIPTION_CLASS}>{t("confirmed.description")}</p>
   }
 
-  if (address === undefined) {
+  if (address.length === 0) {
     return <p className={DESCRIPTION_CLASS}>{t(`${status}.askEmail`, { hours })}</p>
   }
 

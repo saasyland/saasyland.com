@@ -1,5 +1,6 @@
 import type { ComponentProps, JSX, ReactNode } from "react"
 
+import { ButtonContext } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
@@ -7,7 +8,18 @@ import { suggestEmail } from "~/src/lib/email-suggestion"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-type EmailSuggestionProps = Omit<ComponentProps<"output">, "children"> & {
+const SUGGESTION_TAGS = {
+  suggestion: (chunks: ReactNode) => (
+    <Button
+      className="inline h-auto rounded-sm p-0 align-baseline text-body-sm font-medium wrap-anywhere whitespace-normal text-foreground"
+      variant="link"
+    >
+      {chunks}
+    </Button>
+  ),
+}
+
+interface EmailSuggestionProps extends Omit<ComponentProps<"output">, "children"> {
   readonly email: string
   readonly isShown: boolean
   readonly onAccept: (email: string) => void
@@ -18,25 +30,17 @@ export const EmailSuggestion = ({ className, email, isShown, onAccept, ...props 
 
   const suggestion = suggestEmail(email)
 
+  const button = {
+    onPress: () => {
+      onAccept(suggestion)
+    },
+  }
+
   return (
     <output className={cn("block text-body-sm text-pretty text-muted-foreground empty:sr-only", className)} {...props}>
-      {isShown &&
-        suggestion !== undefined &&
-        t.rich("emailSuggestion", {
-          email: suggestion,
-
-          suggestion: (chunks: ReactNode) => (
-            <Button
-              className="inline h-auto rounded-sm p-0 align-baseline text-body-sm font-medium wrap-anywhere whitespace-normal text-foreground"
-              onPress={() => {
-                onAccept(suggestion)
-              }}
-              variant="link"
-            >
-              {chunks}
-            </Button>
-          ),
-        })}
+      <ButtonContext value={button}>
+        {isShown && suggestion.length > 0 && t.rich("emailSuggestion", { ...SUGGESTION_TAGS, email: suggestion })}
+      </ButtonContext>
     </output>
   )
 }

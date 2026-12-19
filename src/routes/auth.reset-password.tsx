@@ -24,9 +24,9 @@ import { ROUTES } from "~/src/routes"
 const ResetPasswordPage = (): JSX.Element => {
   const t = useTranslations("pages.auth.reset-password")
 
-  const { error, redirect, token } = Route.useSearch()
+  const { error = "", redirect, token = "" } = Route.useSearch()
 
-  const hasValidToken = error === undefined && token !== undefined
+  const hasValidToken = error.length === 0 && token.length > 0
 
   return (
     <>

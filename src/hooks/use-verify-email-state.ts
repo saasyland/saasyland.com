@@ -10,24 +10,26 @@ import { useEmailVerification } from "~/src/hooks/use-email-verification"
 const routeApi = getRouteApi("/auth/verify-email")
 
 interface VerifyEmailState {
-  readonly address: string | undefined
+  readonly address: string
   readonly resentOnSignIn: boolean
   readonly signedIn: boolean
   readonly status: VerifyEmailStatus
-  readonly unconfirmedEmail: string | undefined
+  readonly unconfirmedEmail: string
 }
 
 export const useVerifyEmailState = (): VerifyEmailState => {
-  const search = routeApi.useSearch()
+  const { email, error = "", unverified = false, verified = false } = routeApi.useSearch()
 
-  const { confirmed, unconfirmedEmail } = useEmailVerification({ awaitsSignIn: true })
+  const { confirmed, unconfirmedEmail = "" } = useEmailVerification({ awaitsSignIn: true })
+  const { data: linkedEmail = "" } = emailSchema.safeParse(email?.trim())
 
-  const signedIn = confirmed || unconfirmedEmail !== undefined
-  const status = verifyEmailStatus({ failed: search.error !== undefined, signedIn, verified: search.verified === true })
+  const awaitsConfirmation = unconfirmedEmail.length > 0
+  const signedIn = confirmed || awaitsConfirmation
+  const status = verifyEmailStatus({ failed: error.length > 0, signedIn, verified })
 
   return {
-    address: unconfirmedEmail ?? emailSchema.safeParse(search.email?.trim()).data,
-    resentOnSignIn: status === VERIFY_EMAIL_STATUS.PENDING && search.unverified === true,
+    address: awaitsConfirmation ? unconfirmedEmail : linkedEmail,
+    resentOnSignIn: status === VERIFY_EMAIL_STATUS.PENDING && unverified,
     signedIn,
     status,
     unconfirmedEmail,

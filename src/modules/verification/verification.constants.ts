@@ -6,6 +6,12 @@ export const VERIFICATION_MUTATION_KEYS = {
 
 export const RESEND_COOLDOWN_SECONDS = 60
 
+export const RESEND_STATUS = {
+  IDLE: "idle",
+  LIMITED: "limited",
+  SENT: "sent",
+} as const
+
 export const VERIFICATION_POLL_MS = 5000
 
 export const VERIFICATION_EMAIL_PURPOSE = {

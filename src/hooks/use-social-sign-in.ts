@@ -16,10 +16,10 @@ type Provider = (typeof OAUTH_PROVIDERS)[number]["id"]
 
 const signInSocial = createClientOnlyFn((data: Parameters<typeof authClient.signIn.social>[0]) => authClient.signIn.social(data))
 
-export const useSocialSignIn = (redirect?: string) => {
+export const useSocialSignIn = ({ returnsToPage }: { readonly returnsToPage: boolean }) => {
   const t = useTranslations("auth")
 
-  const { hrefWithRedirect } = useAuthRedirect(redirect)
+  const { hrefWithRedirect } = useAuthRedirect({ returnsToPage })
 
   return useMutation({
     mutationFn: (provider: Provider) =>

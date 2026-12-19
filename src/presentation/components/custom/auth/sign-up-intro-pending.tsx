@@ -21,7 +21,7 @@ export const SignUpIntroPending = (): JSX.Element => {
 
   const intro = signUpIntroFor(redirect)
 
-  if (intro === undefined) {
+  if (!intro) {
     return <Skeleton className="mt-3 h-lh w-4/5 scale-y-70 text-body" />
   }
 

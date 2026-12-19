@@ -53,14 +53,19 @@ export const VerifyEmailForm = (): JSX.Element => {
     },
   })
 
-  const asksForEmail = !signedIn && (address === undefined || isChanging)
+  const hasAddress = address.length > 0
+  const asksForEmail = !signedIn && (!hasAddress || isChanging)
+  const signInSearch = { ...(hasAddress && { email: address }), redirect }
 
   const form = useForm({
-    defaultValues: { email: address ?? "" },
+    defaultValues: { email: address },
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      resend.send({ callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK), email: unconfirmedEmail ?? value.email })
+      resend.send({
+        callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK),
+        email: unconfirmedEmail.length > 0 ? unconfirmedEmail : value.email,
+      })
     },
 
     validators: { onChange: fieldSchema },
@@ -69,7 +74,7 @@ export const VerifyEmailForm = (): JSX.Element => {
   if (status === VERIFY_EMAIL_STATUS.CONFIRMED) {
     return (
       <div className="mt-10 flex flex-col gap-6">
-        <Link className={cn(buttonVariants(), AUTH_FIELD_CLASSES.SUBMIT)} search={{ email: address, redirect }} to={ROUTES.AUTH.SIGN_IN}>
+        <Link className={cn(buttonVariants(), AUTH_FIELD_CLASSES.SUBMIT)} search={signInSearch} to={ROUTES.AUTH.SIGN_IN}>
           {t("confirmed.signIn")}
         </Link>
       </div>
@@ -138,7 +143,7 @@ export const VerifyEmailForm = (): JSX.Element => {
           <ResendLinkStatus accountKnown={signedIn} outcome={resend.outcome} />
         </form>
       )}
-      {!isChanging && address !== undefined && (
+      {!isChanging && hasAddress && (
         <Button
           className="h-11 px-5 text-body-sm"
           onPress={() => {
@@ -151,7 +156,7 @@ export const VerifyEmailForm = (): JSX.Element => {
         </Button>
       )}
       {!signedIn && (
-        <Link className={SECONDARY_LINK_CLASS} search={{ email: address, redirect }} to={ROUTES.AUTH.SIGN_IN}>
+        <Link className={SECONDARY_LINK_CLASS} search={signInSearch} to={ROUTES.AUTH.SIGN_IN}>
           {t("form.backToSignIn")}
         </Link>
       )}

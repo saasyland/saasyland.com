@@ -1,5 +1,3 @@
-import type { ReactElement } from "react"
-
 import { BetterFetchError, type ErrorContext } from "@better-fetch/fetch"
 import { getRequest } from "@tanstack/react-start/server"
 import { act, screen, waitFor } from "@testing-library/react"
@@ -8,7 +6,7 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
+import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { createTestRequestUrl } from "~/src/platform/testing/lib/test-request"
 
 import type * as AuthClient from "~/src/integrations/better-auth/auth.client"
@@ -48,11 +46,15 @@ const createErrorContext = (error: BetterFetchError): ErrorContext => ({
   response: new Response(null, { status: error.status }),
 })
 
-const clickSignIn = async (buttons: ReactElement = <OAuthButtons />): Promise<void> => {
+const clickSignIn = async ({
+  path = "/",
+  returnsToPage = false,
+}: { readonly path?: string; readonly returnsToPage?: boolean } = {}): Promise<void> => {
   renderWithRouter({
+    router: createTestRouter({ path }),
     ui: (
       <IntlProvider locale="en-US" messages={{ auth: { errors: authErrorsMessages, oauth: authOauthMessages } }}>
-        {buttons}
+        <OAuthButtons returnsToPage={returnsToPage} />
       </IntlProvider>
     ),
   })
@@ -80,11 +82,11 @@ describe("OAuth buttons", () => {
     })
   })
 
-  it("returns to the page it is given after the provider, or after a failed callback, in the visitor's locale", async () => {
+  it("returns to the page it is on after the provider, or after a failed callback, in the visitor's locale", async () => {
     const page = `${ROUTES.AUTH.INVITE}?${new URLSearchParams({ token: "invitation-token" }).toString()}`
     const withPage = new URLSearchParams({ redirect: page }).toString()
 
-    await clickSignIn(<OAuthButtons redirect={page} />)
+    await clickSignIn({ path: page, returnsToPage: true })
 
     await waitFor(() => {
       expect(signInSocialMock).toHaveBeenCalledWith(

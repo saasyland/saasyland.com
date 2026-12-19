@@ -62,7 +62,7 @@ const ENTRY_LABELS = [
     ...COMMAND_SEARCHES,
     ...KEYBOARD_SHORTCUTS,
   ].map(({ label }) => label),
-  ...SITE_ENTRIES.flatMap(({ signedIn }) => (signedIn === undefined ? [] : [signedIn.label])),
+  ...SITE_ENTRIES.flatMap(({ signedIn }) => (signedIn ? [signedIn.label] : [])),
   ...ADMIN_ITEMS.flatMap(({ breadcrumbs = {} }) => Object.values(breadcrumbs)),
 ]
 

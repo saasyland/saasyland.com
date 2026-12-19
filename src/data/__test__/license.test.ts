@@ -14,7 +14,10 @@ import pricing from "~/messages/en-US/components.custom.pricing.json"
 const coreStatuses = async ({
   billingProviders,
   generation,
-}: Readonly<{ billingProviders: boolean; generation: FeatureStatus }>): Promise<Record<string, FeatureStatus>> => {
+}: {
+  readonly billingProviders: boolean
+  readonly generation: FeatureStatus
+}): Promise<Record<string, FeatureStatus>> => {
   vi.resetModules()
   vi.doMock(import("~/src/data/cli"), async (importOriginal) => {
     const actual = await importOriginal()
@@ -36,7 +39,10 @@ const coreStatuses = async ({
 const generatedBy = ({
   billing,
   generation,
-}: Readonly<{ billing: FeatureStatus; generation: FeatureStatus }>): Record<string, FeatureStatus> => ({
+}: {
+  readonly billing: FeatureStatus
+  readonly generation: FeatureStatus
+}): Record<string, FeatureStatus> => ({
   billing,
   cli: FEATURE_STATUS.AVAILABLE,
   projects: generation,

@@ -2,13 +2,9 @@ import {
   type MessageFormatElement,
   type SelectElement,
   isLiteralElement,
-  isPluralElement,
   isSelectElement,
   isTagElement,
-  parse,
 } from "@formatjs/icu-messageformat-parser"
-import { readFileSync, readdirSync } from "node:fs"
-import { join } from "node:path"
 import { createTranslator } from "use-intl"
 import { describe, expect, it } from "vite-plus/test"
 
@@ -16,6 +12,14 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
+import {
+  type Message,
+  STATUS_VARIANTS,
+  childrenOf,
+  optionNames,
+  readMessages,
+  selectsOn,
+} from "~/src/data/__test__/fixtures/status-messages"
 import { AFFILIATE_PORTAL_URL } from "~/src/data/affiliates"
 import { CLI_GENERATION_VALUES, CLI_INIT_COMMAND } from "~/src/data/cli"
 import { BILLING_GENERATION } from "~/src/data/marketing"
@@ -25,9 +29,7 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 
-const MESSAGES_DIRECTORY = join(import.meta.dirname, "../../../messages")
 const GENERATION_ARGUMENT = "generation"
-const OTHER_OPTION = "other"
 const MESSAGE_KEY = "message"
 const ARRIVING_AFFILIATE_PROGRAM_VALUES = {
   email: CONTACT_EMAIL,
@@ -62,46 +64,10 @@ const ARRIVING_WORDING: Record<SupportedLocale, RegExp> = {
   "uk-UA": /наступних випуск(?:ів|ах)|генераці(?:я|єю|ї) проєктів|генеруванн(?:я|ям) проєктів|генерація стане доступною/iu,
 }
 
-interface Message {
-  readonly id: string
-  readonly nodes: MessageFormatElement[]
-  readonly value: string
-}
-
-const flatten = ({ node, prefix = "" }: { readonly node: unknown; readonly prefix?: string }): [string, string][] => {
-  if (typeof node === "string") {
-    return [[prefix, node]]
-  }
-
-  return Object.entries(node ?? {}).flatMap(([key, value]) => flatten({ node: value, prefix: prefix === "" ? key : `${prefix}.${key}` }))
-}
-
-const readJson = ({ file, locale }: { readonly file: string; readonly locale: SupportedLocale }): unknown =>
-  JSON.parse(readFileSync(join(MESSAGES_DIRECTORY, locale, file), "utf8"))
-
-const readMessages = (locale: SupportedLocale): Message[] =>
-  readdirSync(join(MESSAGES_DIRECTORY, locale))
-    .filter((file) => file.endsWith(".json"))
-    .flatMap((file) =>
-      flatten({ node: readJson({ file, locale }) }).map(([key, value]) => ({ id: `${file}:${key}`, nodes: parse(value), value })),
-    )
-
 const isGenerationSelect = (node: MessageFormatElement): node is SelectElement =>
   isSelectElement(node) && node.value === GENERATION_ARGUMENT
 
-const childrenOf = (node: MessageFormatElement): MessageFormatElement[][] => {
-  if (isSelectElement(node) || isPluralElement(node)) {
-    return Object.values(node.options).map((option) => option.value)
-  }
-
-  return isTagElement(node) ? [node.children] : []
-}
-
-const generationSelects = (nodes: MessageFormatElement[]): SelectElement[] =>
-  nodes.flatMap((node) => [
-    ...(isGenerationSelect(node) ? [node] : []),
-    ...childrenOf(node).flatMap((children) => generationSelects(children)),
-  ])
+const generationSelects = (nodes: readonly MessageFormatElement[]): SelectElement[] => selectsOn({ names: [GENERATION_ARGUMENT], nodes })
 
 const nodeText = ({
   node,
@@ -130,7 +96,15 @@ const literalText = (nodes: MessageFormatElement[]): string => nodes.map((node) 
 const tagNames = (nodes: MessageFormatElement[]): string[] =>
   nodes.flatMap((node) => [...(isTagElement(node) ? [node.value] : []), ...childrenOf(node).flatMap((children) => tagNames(children))])
 
-const render = ({ generation, locale, message }: { generation: string; locale: SupportedLocale; message: Message }): string =>
+const render = ({
+  generation,
+  locale,
+  message,
+}: {
+  readonly generation: string
+  readonly locale: SupportedLocale
+  readonly message: Message
+}): string =>
   createTranslator({ locale, messages: { [MESSAGE_KEY]: message.value } }).markup(MESSAGE_KEY, {
     ...REPOSITORY_FACTS,
     ...CLI_GENERATION_VALUES,
@@ -160,10 +134,7 @@ describe("project generation status in the copy", () => {
     for (const locale of I18N.SUPPORTED_LOCALES) {
       for (const message of generationMessages(locale)) {
         for (const select of generationSelects(message.nodes)) {
-          expect(Object.keys(select.options).toSorted(codeUnitOrder), `${locale} ${message.id}`).toStrictEqual([
-            FEATURE_STATUS.AVAILABLE,
-            OTHER_OPTION,
-          ])
+          expect(optionNames(select), `${locale} ${message.id}`).toStrictEqual(STATUS_VARIANTS)
         }
       }
     }

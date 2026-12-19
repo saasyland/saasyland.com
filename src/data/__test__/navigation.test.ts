@@ -45,7 +45,7 @@ const ENTRIES = MENUS.flatMap(({ entries }) => entries)
 
 const LABELS = [
   ...ENTRIES.map(({ label }) => label),
-  ...[...HEADER_NAVIGATION, ...FOOTER_LINKS].flatMap(({ signedIn }) => (signedIn === undefined ? [] : [signedIn.label])),
+  ...[...HEADER_NAVIGATION, ...FOOTER_LINKS].flatMap(({ signedIn }) => (signedIn ? [signedIn.label] : [])),
   ...ADMIN_ITEMS.flatMap(({ breadcrumbs = {} }) => Object.values(breadcrumbs)),
   ...COMMAND_SEARCHES.map(({ label }) => label),
   ...KEYBOARD_SHORTCUTS.map(({ label }) => label),

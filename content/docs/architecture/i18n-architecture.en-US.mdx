@@ -29,7 +29,7 @@ Translations live in `messages/<locale>/<namespace>.json`. The file name is the 
 | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `i18n.config.ts`     | `I18N`: `SUPPORTED_LOCALES`, `DEFAULT_LOCALE`, `COOKIE_NAME`, `DEFAULT_TIMEZONE`, `FORMATS`                                                                |
 | `i18n.loaders.ts`    | `MESSAGE_LOADERS`, which `loadNamespace` imports when it first loads a namespace                                                                           |
-| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `preloadNamespaces`, `ROOT_NAMESPACES`                                                        |
+| `i18n.messages.ts`   | `loadNamespace`, `loadPageMetadata`, `messagesQueryOptions`, `combineMessages`, `preloadNamespaces`, `ROOT_NAMESPACES`                                     |
 | `i18n.middleware.ts` | `resolveLocale` and `parseLocaleCookie`, used by the Worker for redirects and the cookie                                                                   |
 | `i18n.paths.ts`      | `localeOfPath`, `localeOfCallbackURL`, `localizePathname`, `localizeHref`, `deLocalizePathname`, `canonicalizePathname`, `localeLinks`, `shouldIgnorePath` |
 | `i18n.tree.ts`       | `toNamespace`, `buildMessageTree`, `overlayMessages`                                                                                                       |

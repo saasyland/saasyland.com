@@ -65,8 +65,8 @@ describe("message namespace loading", () => {
 
 describe("combineMessages", () => {
   it("nests the namespaces of the loaded message queries into one tree", () => {
-    const results = [{ data: ["common", { title: "Title" }] as const }, { data: ["pages.admin.users", { heading: "Users" }] as const }]
+    const results = [{ data: ["common", { title: "Title" }] as const }, { data: ["components.shadcn.dialog", { close: "Close" }] as const }]
 
-    expect(combineMessages(results)).toStrictEqual({ common: { title: "Title" }, pages: { admin: { users: { heading: "Users" } } } })
+    expect(combineMessages(results)).toStrictEqual({ common: { title: "Title" }, components: { shadcn: { dialog: { close: "Close" } } } })
   })
 })

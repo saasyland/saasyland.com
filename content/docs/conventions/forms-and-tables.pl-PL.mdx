@@ -54,7 +54,7 @@ Błędy pojawiają się według zasady „nagradzaj wcześnie, karz późno”:
 - Od tej chwili pole jest walidowane ponownie przy każdej zmianie, więc błąd znika przy tym naciśnięciu klawisza, które poprawia wartość.
 - Tekst, który odwiedzający wpisze albo który przeglądarka wypełni, zanim strona się zhydratuje, liczy się jak każdy inny: formularz przejmuje go podczas hydratacji, a pole, które odwiedzający już opuścił, pokazuje swój błąd tak, jakby właśnie je opuścił ([Wydajność](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Informacja zwrotna nagradzająca postęp, taka jak lista wymagań hasła, aktualizuje się od pierwszego naciśnięcia klawisza: to nie jest błąd.
-- Błędy serwera, takie jak adres e-mail, który jest już zarejestrowany, pokazuje toast.
+- Błędy serwera, takie jak adres e-mail, który jest już zarejestrowany, pokazuje toast. Formularze rejestracji, resetowania hasła i uwierzytelniania dwuskładnikowego pokazują swoje w komponencie `Alert` nad przyciskiem wysyłania, na podstawie `error` mutacji.
 
 `isFieldInvalid(field)` z `src/integrations/tanstack-form/form.fields.ts` to jedyne miejsce, które o tym decyduje: `field.state.meta.isBlurred && !field.state.meta.isValid`. Nie kopiuj sprawdzenia `isTouched` z przewodnika shadcn: TanStack Form ustawia `isTouched` przy pierwszym naciśnięciu klawisza, przez co wpisane do połowy hasło robiło się czerwone.
 
@@ -114,15 +114,13 @@ Gdy serwer odrzuca jedno pole, błąd należy pokazać pod tym polem, a nie w to
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError` z `src/integrations/tanstack-form/form.submit.ts` zapisuje klucz komunikatu jako błąd wysyłki pola, oznacza pole jako opuszczone, aby `isFieldInvalid` pokazało błąd, i przenosi fokus na kontrolkę.
 - Klucz jest wyszukiwany jak każdy inny komunikat walidacji, więc potrzebuje wpisu w przestrzeni nazw walidacji pola, tutaj `auth.validations.passwordCompromised`.
-- Błąd znika przy następnej zmianie tego pola, a wszystkie pozostałe błędy serwera nadal są toastami.
+- Błąd znika przy następnej zmianie tego pola. Każdy inny błąd serwera pojawia się tam, gdzie formularz pokazuje pozostałe: w toaście albo w komponencie `Alert` nad przyciskiem formularzy rejestracji i resetowania hasła.
 
 ### Listy pól [#lists-of-fields]
 

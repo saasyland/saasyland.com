@@ -110,7 +110,7 @@ export const NewsletterForm = (): JSX.Element => {
 - O input sempre aponta `aria-describedby` para o id do seu erro, `<input id>-error`. Um campo passa esse id para `ValidationFieldError`, que só renderiza enquanto o campo é inválido, como faz `UserTextField` em `src/presentation/components/custom/admin/users/user-text-field.tsx`. Os navegadores ignoram uma referência a um elemento inexistente, então o campo não tem descrição enquanto é válido. O formulário de newsletter acima, em vez disso, mantém um elemento vazio com esse id sob o seu campo de uma linha, para que a linha mantenha a altura quando um erro aparece.
 - As mensagens do Zod são chaves de tradução, como `emailInvalid`. `fieldErrorMessage` pega a primeira, e `ValidationFieldError` renderiza `<namespace>.<key>` com a entrada correspondente de `params`, por exemplo `max` (<RepositoryFact name="emailMaxLength" />) para `emailMaxLength`. Uma chave inexistente recorre a `errors.codes.VALIDATION`.
 - Um formulário passa para `ValidationFieldError` o namespace que guarda as mensagens do seu schema, como `course.validations` para os schemas de curso ou `auth.validations` para os de `auth.zod.ts`. O layout ou a rota que renderiza o formulário lista esse namespace em `NAMESPACES`, então as mensagens já estão carregadas antes de o primeiro erro aparecer.
-- Erros do servidor passam por `useErrorMessage()` no `onError` da mutation.
+- Erros do servidor passam por `useErrorMessage()`: no `onError` da mutation para um toast, ou na renderização para o `error` da mutation, que um formulário mostra acima do seu botão sem copiá-lo para um estado.
 
 ## Envio
 
@@ -121,4 +121,4 @@ export const NewsletterForm = (): JSX.Element => {
 - Um erro do servidor que pertence a um campo, como `passwordCompromised` para uma senha encontrada em um vazamento de dados conhecido, vai abaixo desse campo com `showFieldError({ fieldError: { controlId, field, message }, form: formApi })`, de `form.submit.ts`, em vez de um toast; ele some quando o campo muda.
 - Redefina o formulário ou navegue no `onSuccess` da mutation e invalide as queries do módulo que a mutation altera.
 
-Mais exemplos: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` e `two-factor-form.tsx` em `src/presentation/components/custom/auth/`.
+Mais exemplos: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` e `two-factor-totp-form.tsx` em `src/presentation/components/custom/auth/`.

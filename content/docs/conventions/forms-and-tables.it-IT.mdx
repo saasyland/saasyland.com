@@ -53,7 +53,7 @@ Gli errori seguono la regola di premiare presto e punire tardi:
 - Da quel momento il campo viene validato di nuovo a ogni modifica, quindi l’errore scompare al tasto che corregge il valore.
 - Il testo che il visitatore scrive, o che il browser compila, prima che la pagina si idrati conta come qualsiasi altro: il form lo prende mentre la pagina si idrata, e un campo che il visitatore ha già lasciato mostra il suo errore come se fosse appena stato lasciato ([Prestazioni](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Il feedback che premia i progressi, come l’elenco dei requisiti della password, si aggiorna fin dal primo tasto premuto: non è un errore.
-- Gli errori del server, come un’email già registrata, compaiono come notifica.
+- Gli errori del server, come un’email già registrata, compaiono come notifica. I form di registrazione, di reimpostazione della password e di autenticazione a due fattori mostrano i loro in un `Alert` sopra il pulsante di invio, a partire dall’`error` della mutation.
 
 `isFieldInvalid(field)` da `src/integrations/tanstack-form/form.fields.ts` è l’unico punto che lo decide: `field.state.meta.isBlurred && !field.state.meta.isValid`. Non copiare il controllo su `isTouched` dalla guida di shadcn: TanStack Form imposta `isTouched` al primo tasto premuto, e questo rendeva rossa una password scritta a metà.
 
@@ -113,15 +113,13 @@ Quando il server rifiuta un campo, l’errore va sotto quel campo e non in un to
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError` da `src/integrations/tanstack-form/form.submit.ts` salva la chiave del messaggio come errore di invio del campo, segna il campo come lasciato così che `isFieldInvalid` lo mostri, e sposta il focus sul controllo.
 - La chiave viene cercata come qualsiasi altro messaggio di validazione, quindi richiede una voce nel namespace di validazione del campo, qui `auth.validations.passwordCompromised`.
-- L’errore scompare alla modifica successiva di quel campo, e ogni altro errore del server resta un toast.
+- L’errore scompare alla modifica successiva di quel campo. Ogni altro errore del server compare dove il form mostra gli altri: un toast, o l’`Alert` sopra il pulsante dei form di registrazione e di reimpostazione della password.
 
 ### Elenchi di campi [#lists-of-fields]
 

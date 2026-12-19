@@ -110,7 +110,7 @@ export const NewsletterForm = (): JSX.Element => {
 - 入力は常に `aria-describedby` に自身のエラーの id（`<input id>-error`）を設定します。フィールドはその id を `ValidationFieldError` に渡し、これはフィールドが無効な間だけ描画されます。`src/presentation/components/custom/admin/users/user-text-field.tsx` の `UserTextField` がこの形です。ブラウザーは存在しない要素への参照を無視するため、有効なフィールドには説明がありません。上のニュースレターのフォームは代わりに、1 行のフィールドの下にその id を持つ空の要素を置き、エラーが表示されても行の高さが変わらないようにしています。
 - Zod のメッセージは、`emailInvalid` のような翻訳キーです。`fieldErrorMessage` は最初のキーを取り出し、`ValidationFieldError` は `<namespace>.<key>` を `params` の対応するエントリとともにレンダリングします。例えば `emailMaxLength` には `max`（<RepositoryFact name="emailMaxLength" />） を使います。存在しないキーは `errors.codes.VALIDATION` にフォールバックします。
 - フォームは、スキーマのメッセージを持つ名前空間を `ValidationFieldError` に渡します。たとえばコースのスキーマなら `course.validations`、`auth.zod.ts` のスキーマなら `auth.validations` です。フォームを描画するレイアウトまたはルートはその名前空間を `NAMESPACES` に列挙するため、最初のエラーが表示される前にメッセージが読み込まれます。
-- サーバーのエラーは、ミューテーションの `onError` で `useErrorMessage()` を通して処理します。
+- サーバーのエラーは `useErrorMessage()` を通します。トーストならミューテーションの `onError` で、フォームがボタンの上に表示するミューテーションの `error` ならレンダー時に使い、state にはコピーしません。
 
 ## 送信
 
@@ -121,4 +121,4 @@ export const NewsletterForm = (): JSX.Element => {
 - 既知のデータ漏洩に含まれるパスワードに対する `passwordCompromised` のように、1 つのフィールドに属するサーバーのエラーは、トーストではなく `form.submit.ts` の `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` でそのフィールドの下に表示します。このエラーはフィールドが変更されると消えます。
 - ミューテーションの `onSuccess` でフォームをリセットするかページを遷移し、ミューテーションが変更したモジュールのクエリを無効化します。
 
-その他の例は、`src/presentation/components/custom/auth/` の `sign-in-form.tsx`、`sign-up-form.tsx`、`reset-password-form.tsx`、`two-factor-form.tsx` です。
+その他の例は、`src/presentation/components/custom/auth/` の `sign-in-form.tsx`、`sign-up-form.tsx`、`reset-password-form.tsx`、`two-factor-totp-form.tsx` です。

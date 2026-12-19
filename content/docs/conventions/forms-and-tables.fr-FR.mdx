@@ -54,7 +54,7 @@ Les erreurs suivent la règle « récompenser tôt, sanctionner tard » :
 - À partir de là, le champ est revalidé à chaque modification, si bien que l’erreur disparaît à la frappe qui corrige la valeur.
 - Le texte que le visiteur tape, ou que le navigateur remplit, avant l’hydratation de la page compte comme tout autre : le formulaire le prend pendant l’hydratation, et un champ que le visiteur a déjà quitté affiche son erreur comme s’il venait d’être quitté ([Performances](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Les retours qui récompensent la progression, comme la liste des exigences du mot de passe, se mettent à jour dès la première frappe : ce ne sont pas des erreurs.
-- Les erreurs serveur, comme une adresse e-mail déjà enregistrée, s’affichent dans un toast.
+- Les erreurs serveur, comme une adresse e-mail déjà enregistrée, s’affichent dans un toast. Les formulaires d’inscription, de réinitialisation du mot de passe et d’authentification à deux facteurs affichent les leurs dans une `Alert` au-dessus du bouton d’envoi, à partir de l’`error` de la mutation.
 
 `isFieldInvalid(field)` de `src/integrations/tanstack-form/form.fields.ts` est le seul endroit qui en décide : `field.state.meta.isBlurred && !field.state.meta.isValid`. Ne reprenez pas la vérification `isTouched` du guide de shadcn : TanStack Form définit `isTouched` dès la première frappe, ce qui faisait passer au rouge un mot de passe à moitié saisi.
 
@@ -114,15 +114,13 @@ Quand le serveur rejette un seul champ, l’erreur va sous ce champ plutôt que 
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError` de `src/integrations/tanstack-form/form.submit.ts` enregistre la clé du message comme erreur d’envoi du champ, marque le champ comme quitté pour que `isFieldInvalid` affiche l’erreur, et place le focus sur le contrôle.
 - La clé est recherchée comme tout autre message de validation : elle a donc besoin d’une entrée dans l’espace de noms de validation du champ, ici `auth.validations.passwordCompromised`.
-- L’erreur disparaît à la prochaine modification de ce champ, et toute autre erreur serveur reste un toast.
+- L’erreur disparaît à la prochaine modification de ce champ. Toute autre erreur serveur s’affiche là où le formulaire montre les autres : un toast, ou l’`Alert` au-dessus du bouton des formulaires d’inscription et de réinitialisation du mot de passe.
 
 ### Listes de champs [#lists-of-fields]
 

@@ -110,7 +110,7 @@ export const NewsletterForm = (): JSX.Element => {
 - The input always sets `aria-describedby` to its error's id, `<input id>-error`. A field passes that id to `ValidationFieldError`, which renders only while the field is invalid, as `UserTextField` in `src/presentation/components/custom/admin/users/user-text-field.tsx` does. Browsers ignore a reference to a missing element, so the field has no description while it is valid. The newsletter form above keeps an empty element with that id under its one-line field instead, so that the row keeps its height when an error appears.
 - Zod messages are translation keys, such as `emailInvalid`. `fieldErrorMessage` takes the first one, and `ValidationFieldError` renders `<namespace>.<key>` with the matching entry from `params`, for example `max` (<RepositoryFact name="emailMaxLength" />) for `emailMaxLength`. A key that does not exist falls back to `errors.codes.VALIDATION`.
 - A form passes the namespace that holds its schema's messages to `ValidationFieldError`, such as `course.validations` for the course schemas or `auth.validations` for those in `auth.zod.ts`. The layout or route that renders the form lists that namespace in `NAMESPACES`, so the messages are loaded before the first error shows.
-- Server errors go through `useErrorMessage()` in the mutation's `onError`.
+- Server errors go through `useErrorMessage()`: in the mutation's `onError` for a toast, or in render for the mutation's `error`, which a form shows above its button without copying it into state.
 
 ## Submission
 
@@ -121,4 +121,4 @@ export const NewsletterForm = (): JSX.Element => {
 - A server error that belongs to one field, such as `passwordCompromised` for a password found in a known data breach, goes under that field with `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` from `form.submit.ts` instead of a toast; it clears when the field changes.
 - Reset the form or navigate in the mutation's `onSuccess`, and invalidate the module queries the mutation changes.
 
-More examples: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` and `two-factor-form.tsx` in `src/presentation/components/custom/auth/`.
+More examples: `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` and `two-factor-totp-form.tsx` in `src/presentation/components/custom/auth/`.

@@ -192,7 +192,7 @@ O build falha com essa mensagem, e a pessoa ou o agente que mudou o limite preci
 
 Assim que um valor existe no código, imprima-o por meio de um único componente, e nunca digite o resultado. Na nossa documentação e no nosso blog, esse componente é o `<RepositoryFact>`. Em MDX, `<RepositoryFact name="testFiles" />` renderiza <RepositoryFact name="testFiles" />, `<RepositoryFact name="e2eTests" />` renderiza <RepositoryFact name="e2eTests" /> e `<RepositoryFact name="coverageThreshold" unit="percent" />` renderiza <RepositoryFact name="coverageThreshold" unit="percent" />, formatados para o idioma da página que você está lendo. Toda a regra de formatação cabe em uma dúzia de linhas:
 
-```tsx title="src/presentation/components/custom/repository-fact.tsx"
+```tsx title="src/presentation/components/custom/repository-fact/fact-value.tsx"
 const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
   const format = useFormatter()
 

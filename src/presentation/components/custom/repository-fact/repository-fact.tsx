@@ -1,14 +1,9 @@
 import { type JSX, use } from "react"
 
-import defaultMdxComponents from "@fumadocs/base-ui/mdx"
-import { CI_PROVIDER, CI_PROVIDERS, CI_REPOSITORY_VARIABLE, PLATFORM } from "@saasyland/stack/api"
+import { CI_PROVIDER, CI_PROVIDERS, CI_REPOSITORY_VARIABLE } from "@saasyland/stack/api"
 import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE, TESTED_STACKS } from "@saasyland/stack/cli"
-import { adminAc } from "better-auth/plugins/admin/access"
-import type { TranslationValues } from "use-intl"
-import { useFormatter, useTranslations } from "use-intl/react"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/platform/deployment"
-import type { LintException } from "~/src/platform/lint/exceptions"
 import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
 
@@ -50,7 +45,6 @@ import {
   SEARCH_MAX_LENGTH,
 } from "~/src/modules/_core/constants/pagination"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
-import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { SECURITY_RESPONSE_WORKING_DAYS, SECURITY_TXT_LANGUAGES } from "~/src/modules/_core/constants/security-txt"
 import { SEARCH_SNIPPET_COLUMNS, SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
@@ -105,8 +99,6 @@ import {
   LICENSE_CHECKOUT_FIELD,
   LICENSE_KEY_WAIT_MS,
   LICENSE_POLL_MS,
-  LICENSE_TIERS,
-  type LicenseTier,
 } from "~/src/modules/license/license.constants"
 import {
   NEWSLETTER_ISSUE_BATCHES_PER_STEP,
@@ -154,7 +146,6 @@ import {
   CLI_PACKAGE_SPEC,
   CLI_RELEASE_CHANNEL,
   CLI_SETUP_LINES,
-  PACKAGE_MANAGERS,
   SCAFFOLD_TARGET,
 } from "~/src/data/cli"
 import { HEAD_START_CLAIM_MAX_HOURS } from "~/src/data/head-start"
@@ -167,8 +158,6 @@ import {
   REACTPROJECTS_ACCESS,
   TEAM_SEATS_ACCESS,
 } from "~/src/data/marketing"
-import { MOVED_PAGES } from "~/src/data/moved-pages"
-import { FEATURE_STATUSES, type FeatureStatus } from "~/src/data/navigation.constants"
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
@@ -182,49 +171,17 @@ import {
 
 import { oauthCallbackPath } from "~/src/lib/auth"
 import { cliCommand } from "~/src/lib/cli"
-import { cn } from "~/src/lib/cn"
-import { tierFeaturesWith } from "~/src/lib/tier-features"
+import { loadOnce } from "~/src/lib/load-once"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
 import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
-import { InlineCode } from "~/src/presentation/components/custom/inline-code"
-import { TIER_FEATURE_VALUES } from "~/src/presentation/components/custom/pricing"
+import { type Fact, type FactUnit, FactValue } from "~/src/presentation/components/custom/repository-fact/fact-value"
 
-import type { FlowTables } from "~/.source/repository-facts/flows"
-import type { GlossaryTables } from "~/.source/repository-facts/glossary"
-import {
-  checkSteps,
-  cliApiTables,
-  commitEmojis,
-  coverageScope,
-  moduleTables,
-  seededAccounts,
-  sonarTypeAwareRules,
-  testViewports,
-  toolingTables,
-  workerTables,
-} from "~/.source/repository-facts/tables"
+import { checkSteps, coverageScope, moduleTables, testViewports, toolingTables } from "~/.source/repository-facts/tables"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { REQUEST_RENDERED_ROUTES, ROUTES } from "~/src/routes"
 
-type Value = number | string | readonly string[]
-
-interface Label {
-  readonly label: string
-  readonly values?: TranslationValues
-}
-
-interface Text {
-  readonly text: string
-}
-
-type Cell = Label | Text | Value
-
-type Row = readonly [Cell, ...Cell[]]
-
 const OCTAL_RADIX = 8
-const WORD_SEPARATOR = " "
-const LINE_SEPARATOR = "\n"
 const FILE_MODE_DIGITS = 4
 
 const renditionName = (height: number): string => `${String(height)}p`
@@ -232,37 +189,6 @@ const renditionName = (height: number): string => `${String(height)}p`
 const cacheControlLine = (policy: string): string => `${CACHE_CONTROL_HEADER}: ${policy}`
 
 const polarWebhookUrl = (host: string): string => `https://${host}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`
-
-const statusLabel = (status: FeatureStatus): Label => ({
-  label: `components.custom.pricing.status.${status}`,
-})
-
-const flowFeature = (feature: string): Label => ({ label: `flow-features.${feature}` })
-
-const tierFeatureRows = (tier: LicenseTier) =>
-  FEATURE_STATUSES.flatMap((status) =>
-    tierFeaturesWith({ status, tier }).map(
-      ({ id }) =>
-        [
-          { label: `components.custom.pricing.tiers.${tier}.name` },
-          { label: `components.custom.pricing.tiers.${tier}.features.${id}`, values: TIER_FEATURE_VALUES },
-          statusLabel(status),
-        ] as const,
-    ),
-  )
-
-const lintExceptionRow = ({ criterion, options, reason, rule, scope }: LintException) =>
-  [
-    { label: `lint-exceptions.criteria.${criterion}` },
-    rule,
-    { label: `lint-exceptions.scopes.${scope}` },
-    options?.map((option) => JSON.stringify(option)).join(", ") ?? "off",
-    { label: `lint-exceptions.reasons.${reason}` },
-  ] as const
-
-const lintExceptionRows = toolingTables.lintPrintedCriteria.flatMap((criterion) =>
-  toolingTables.lintExceptions.filter((exception) => exception.criterion === criterion).map((exception) => lintExceptionRow(exception)),
-)
 
 const FACTS = {
   ...REPOSITORY_FACTS,
@@ -513,282 +439,25 @@ const FACTS = {
   videoUploadPollSeconds: VIDEO_UPLOAD_POLL_MS / MILLISECONDS_PER_SECOND,
   videoUploadsPerMinute: VIDEO_UPLOADS_PER_MINUTE,
   vitestProjects: coverageScope.projects,
-} satisfies Record<string, Value>
-
-const TABLES = {
-  adminStatements: Object.entries(adminAc.statements),
-  appStatements: Object.entries(APP_STATEMENTS),
-  cliApiEndpoints: cliApiTables.endpoints,
-  cliApiErrors: cliApiTables.errors,
-  cliBundleBuckets: cliApiTables.bundleBuckets,
-  cliCredentialDirectories: [
-    [PLATFORM.LINUX, CREDENTIALS_STORE.DIRECTORY.LINUX],
-    [PLATFORM.MACOS, CREDENTIALS_STORE.DIRECTORY.MACOS],
-    [PLATFORM.WINDOWS, CREDENTIALS_STORE.DIRECTORY.WINDOWS],
-  ],
-  cliRunners: PACKAGE_MANAGERS.map(({ exec, id }) => [id, `${exec} ${CLI_PACKAGE_SPEC} ${CLI_COMMAND.ACTIVATE}`] as const),
-  commitTypes: Object.entries(commitEmojis),
-  formsOfAddress: I18N.SUPPORTED_LOCALES.filter((locale) => locale !== I18N.DEFAULT_LOCALE).map((locale) => {
-    const { clauseOpeners, form, never, neverEndingSentence, neverInsideSentence, neverStartingClause } =
-      toolingTables.formsOfAddress[locale]
-
-    return [locale, form, never, neverInsideSentence, neverEndingSentence, neverStartingClause, clauseOpeners] as const
-  }),
-  lintExceptions: lintExceptionRows,
-  moduleUseCases: moduleTables.modules,
-  movedPages: MOVED_PAGES.map(({ from, hash, to }) => [from, hash === undefined ? to : `${to}#${hash}`] as const),
-  noBreakSpaces: I18N.SUPPORTED_LOCALES.map((locale) => {
-    const { after, before } = toolingTables.noBreakSpaces[locale]
-
-    return [locale, before, after] as const
-  }),
-  permissionChecks: moduleTables.permissions,
-  seededAccounts,
-  sentenceEndings: toolingTables.sentenceEndings.map(
-    ({ endings, locales }) =>
-      [
-        I18N.SUPPORTED_LOCALES.filter((locale) => locales.some((included) => included === locale)),
-        endings.statement,
-        endings.question,
-        endings.exclamation,
-      ] as const,
-  ),
-  skillSources: toolingTables.skillSources,
-  sonarTypeAwareRules,
-  tierFeatures: LICENSE_TIERS.flatMap((tier) => tierFeatureRows(tier)),
-  versionConnectors: I18N.SUPPORTED_LOCALES.map((locale) => [locale, toolingTables.versionConnectors[locale]] as const),
-  workerBindings: workerTables.bindings,
-  workerVariables: workerTables.variables,
-} satisfies Record<string, readonly Row[]>
-
-const flowRows =
-  <TRow extends Row>(rows: (tables: FlowTables) => readonly TRow[]) =>
-  async (): Promise<readonly TRow[]> => {
-    const { flowTables } = await import("~/.source/repository-facts/flows")
-
-    return rows(flowTables)
-  }
-
-const glossaryRows = (table: keyof GlossaryTables) => async (): Promise<readonly Row[]> => {
-  const { glossaryTables } = await import("~/.source/repository-facts/glossary")
-
-  return glossaryTables[table]
-}
-
-const LAZY_TABLES = {
-  coveredFlowTable: flowRows(({ covered }) =>
-    covered.map(
-      ([id, feature, outcome, tests]) => [flowFeature(feature), id, { text: outcome }, { text: tests.join(LINE_SEPARATOR) }] as const,
-    ),
-  ),
-  flowFeatureTable: flowRows(({ features }) =>
-    features.map(([feature, flows, covered, missing, toBuild]) => [flowFeature(feature), flows, covered, missing, toBuild] as const),
-  ),
-  germanNames: glossaryRows("germanNames"),
-  germanPhrases: glossaryRows("germanPhrases"),
-  germanTerms: glossaryRows("germanTerms"),
-  missingFlowGaps: flowRows(({ missing }) =>
-    missing.map(([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const),
-  ),
-  missingFlowTable: flowRows(({ missing }) =>
-    missing.map(
-      ([id, feature, outcome, reason, tests]) =>
-        [flowFeature(feature), id, { text: outcome }, { text: reason }, { text: tests.join(LINE_SEPARATOR) }] as const,
-    ),
-  ),
-  polishNames: glossaryRows("polishNames"),
-  polishPhrases: glossaryRows("polishPhrases"),
-  polishTerms: glossaryRows("polishTerms"),
-  toBuildFlowGaps: flowRows(({ toBuild }) =>
-    toBuild.map(([, feature, outcome, reason]) => [flowFeature(feature), { text: outcome }, { text: reason }] as const),
-  ),
-  toBuildFlowTable: flowRows(({ toBuild }) =>
-    toBuild.map(([id, feature, outcome, reason]) => [flowFeature(feature), id, { text: outcome }, { text: reason }] as const),
-  ),
-} satisfies Record<string, () => Promise<readonly Row[]>>
+} satisfies Record<string, Fact>
 
 const LAZY_FACTS = {
-  polishContextTerms: async (): Promise<Value> => {
+  polishContextTerms: async (): Promise<Fact> => {
     const { polishContextTerms } = await import("~/.source/repository-facts/glossary")
 
     return polishContextTerms
   },
-} satisfies Record<string, () => Promise<Value>>
-
-type TableName = keyof typeof TABLES | keyof typeof LAZY_TABLES
+} satisfies Record<string, () => Promise<Fact>>
 
 type FactName = keyof typeof FACTS | keyof typeof LAZY_FACTS
 
-const loadedFacts = new Map<string, Promise<Value>>()
-
-const loadedTables = new Map<string, Promise<readonly Row[]>>()
-
-const loadOnce = <TValue,>({
-  cache,
-  load,
-  name,
-}: {
-  cache: Map<string, Promise<TValue>>
-  load: () => Promise<TValue>
-  name: string
-}): Promise<TValue> => {
-  const pending = cache.get(name) ?? load()
-  cache.set(name, pending)
-
-  return pending
-}
+const loadedFacts = new Map<string, Promise<Fact>>()
 
 const isLazyFact = (name: FactName): name is keyof typeof LAZY_FACTS => Object.hasOwn(LAZY_FACTS, name)
 
-const isLazyTable = (name: TableName): name is keyof typeof LAZY_TABLES => Object.hasOwn(LAZY_TABLES, name)
-
-const useFact = (name: FactName): Value =>
+const useFact = (name: FactName): Fact =>
   isLazyFact(name) ? use(loadOnce({ cache: loadedFacts, load: LAZY_FACTS[name], name })) : FACTS[name]
 
-const useTableRows = (name: TableName): readonly Row[] =>
-  isLazyTable(name) ? use(loadOnce({ cache: loadedTables, load: LAZY_TABLES[name], name })) : TABLES[name]
-
-const UNIT_FORMATS = {
-  count: {},
-  currency: CURRENCY_FORMAT,
-  day: { style: "unit", unit: "day", unitDisplay: "long" },
-  hour: { style: "unit", unit: "hour", unitDisplay: "long" },
-  millisecond: { style: "unit", unit: "millisecond", unitDisplay: "short" },
-  minute: { style: "unit", unit: "minute", unitDisplay: "long" },
-  payout: { currency: AFFILIATE_TERMS.PAYOUT_CURRENCY, style: "currency", trailingZeroDisplay: "stripIfInteger" },
-  percent: { style: "unit", unit: "percent" },
-  second: { style: "unit", unit: "second", unitDisplay: "long" },
-} as const satisfies Record<string, Intl.NumberFormatOptions>
-
-interface FactValueProps {
-  readonly unit?: keyof typeof UNIT_FORMATS | undefined
-  readonly value: Value
-}
-
-const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
-  const format = useFormatter()
-
-  if (typeof value === "number") {
-    return <span className="whitespace-nowrap">{format.number(value, UNIT_FORMATS[unit])}</span>
-  }
-
-  if (typeof value === "string") {
-    return <InlineCode>{value}</InlineCode>
-  }
-
-  return <>{format.list(value.map((item) => <InlineCode key={item}>{item}</InlineCode>))}</>
-}
-
-const CellCode = ({ value }: { readonly value: string }): JSX.Element => (
-  <InlineCode className={cn({ "whitespace-nowrap": !value.includes(WORD_SEPARATOR) })}>{value}</InlineCode>
-)
-
-const LabelValue = ({ label, values }: Label): JSX.Element => {
-  const t = useTranslations()
-
-  return <>{t.rich(label, { ...values, code: (chunks) => <code>{chunks}</code> })}</>
-}
-
-const CellValue = ({ value }: { readonly value: Cell }): JSX.Element => {
-  const format = useFormatter()
-
-  if (typeof value === "object" && "label" in value) {
-    return <LabelValue {...value} />
-  }
-
-  if (typeof value === "object" && "text" in value) {
-    return <span className="whitespace-pre-line">{value.text}</span>
-  }
-
-  if (typeof value === "number") {
-    return <FactValue value={value} />
-  }
-
-  if (typeof value === "string") {
-    return <CellCode value={value} />
-  }
-
-  return <>{format.list(value.map((item) => <CellCode key={item} value={item} />))}</>
-}
-
-const groupRows = (rows: readonly Row[]): readonly { readonly heading: Cell; readonly rows: readonly (readonly Cell[])[] }[] => {
-  const groups = new Map<string, { readonly heading: Cell; readonly rows: (readonly Cell[])[] }>()
-
-  for (const [heading, ...cells] of rows) {
-    const key = JSON.stringify(heading)
-    const group = groups.get(key) ?? { heading, rows: [] }
-    group.rows.push(cells)
-    groups.set(key, group)
-  }
-
-  return [...groups.values()]
-}
-
-const TableHead = ({ columns }: { readonly columns: readonly string[] }): JSX.Element => (
-  <thead>
-    <tr>
-      {columns.map((column) => (
-        <th key={column}>{column}</th>
-      ))}
-    </tr>
-  </thead>
-)
-
-const TableBody = ({
-  columns,
-  rows,
-}: {
-  readonly columns: readonly string[]
-  readonly rows: readonly (readonly Cell[])[]
-}): JSX.Element => (
-  <tbody>
-    {rows.map((row) => (
-      <tr key={JSON.stringify(row)}>
-        {row.map((value, index) => (
-          <td key={columns[index]}>
-            <CellValue value={value} />
-          </td>
-        ))}
-      </tr>
-    ))}
-  </tbody>
-)
-
-export const RepositoryFact = ({ name, unit }: { readonly name: FactName; readonly unit?: keyof typeof UNIT_FORMATS }): JSX.Element => (
+export const RepositoryFact = ({ name, unit }: { readonly name: FactName; readonly unit?: FactUnit }): JSX.Element => (
   <FactValue unit={unit} value={useFact(name)} />
 )
-
-export const RepositoryTable = ({
-  columns,
-  grouped = false,
-  name,
-}: {
-  readonly columns: readonly string[]
-  readonly grouped?: boolean
-  readonly name: TableName
-}): JSX.Element => {
-  const rows = useTableRows(name)
-
-  if (grouped) {
-    return (
-      <>
-        {groupRows(rows).map(({ heading, rows: groupedRows }) => (
-          <defaultMdxComponents.table key={JSON.stringify(heading)}>
-            <caption className="caption-top pb-2 text-left font-medium text-fd-foreground">
-              <CellValue value={heading} />
-            </caption>
-            <TableHead columns={columns} />
-            <TableBody columns={columns} rows={groupedRows} />
-          </defaultMdxComponents.table>
-        ))}
-      </>
-    )
-  }
-
-  return (
-    <defaultMdxComponents.table>
-      <TableHead columns={columns} />
-      <TableBody columns={columns} rows={rows} />
-    </defaultMdxComponents.table>
-  )
-}

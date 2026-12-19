@@ -55,8 +55,9 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/presentation/theme/timing"
 
-import { tableRows } from "~/src/presentation/components/custom/__test__/fixtures/repository-table"
-import { RepositoryFact, RepositoryTable } from "~/src/presentation/components/custom/repository-fact"
+import { tableRows } from "~/src/presentation/components/custom/repository-fact/__test__/fixtures/repository-table"
+import { RepositoryFact } from "~/src/presentation/components/custom/repository-fact/repository-fact"
+import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact/repository-table"
 
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_COURSE_LICENSE, TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"

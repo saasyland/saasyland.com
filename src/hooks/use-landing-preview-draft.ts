@@ -21,8 +21,12 @@ const draftMessageSchema = zod.object({ draft: draftSchema, type: zod.literal(LA
 
 type LandingDraft = zod.infer<typeof draftSchema>
 
-export const useLandingPreviewDraft = (): LandingDraft | undefined => {
-  const [draft, setDraft] = useState<LandingDraft>()
+type LandingPreviewDraft = Pick<LandingDraft, "messages"> & Partial<Pick<LandingDraft, "sections">>
+
+const NO_DRAFT: LandingPreviewDraft = { messages: [] }
+
+export const useLandingPreviewDraft = (): LandingPreviewDraft => {
+  const [draft, setDraft] = useState(NO_DRAFT)
 
   useEffect(() => {
     const listening = new AbortController()

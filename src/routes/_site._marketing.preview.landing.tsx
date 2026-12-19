@@ -23,18 +23,19 @@ import { LandingSections, preloadLandingSections } from "~/src/presentation/comp
 const LandingPreviewPage = (): JSX.Element => {
   const locale = getCurrentLocale()
   const messages = useMessages()
-  const draft = useLandingPreviewDraft()
   const landingMessages = useSuspenseQueries({
     combine: (results) => results.map((result) => result.data),
     queries: LANDING_NAMESPACES.map((namespace) => messagesQueryOptions({ locale, namespace })),
   })
 
-  const previewMessages = overlayMessages({ base: messages, entries: [...landingMessages, ...(draft?.messages ?? [])] })
+  const { messages: draftMessages, ...draft } = useLandingPreviewDraft()
+
+  const previewMessages = overlayMessages({ base: messages, entries: [...landingMessages, ...draftMessages] })
 
   return (
     <IntlProvider formats={I18N.FORMATS} locale={locale} messages={previewMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
       <MotionProvider>
-        <LandingSections sections={draft?.sections} />
+        <LandingSections {...draft} />
       </MotionProvider>
     </IntlProvider>
   )

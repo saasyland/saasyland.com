@@ -59,7 +59,7 @@ Die meisten Module enthalten nur `<table>.schema.ts`, `.zod.ts`, `.constants.ts`
 - `session/session.rewrite.ts`: `markSession`, der Dokument-Rewrite, der `data-session` (`SESSION_ATTRIBUTE`) auf `<html>` setzt, wenn ein Request das Sitzungs-Cookie mitbringt, `carriesSessionCookie`, das nach dem Cookie sucht, ohne die Datenbank zu lesen; `SESSION_ATTRIBUTE` und die Namen des Cookies, wie Better Auth sie setzt (`SESSION_COOKIE_NAMES`), stehen in `session.constants.ts`, damit Browser-Code und die Browsertests sie ohne die Typen des Workers importieren
 - `audit-log/audit-log.plugin.ts`: `auditLogPlugin`, die nur serverseitigen After-Hooks von Better Auth, die Sperren, Entsperrungen, Rollenänderungen, Beginn und Ende eines Identitätswechsels und Kontolöschungen aufzeichnen
 - `invitation/invitation.plugin.ts`: `invitationPlugin`, der nur serverseitige Better-Auth-Endpunkt, der das eingeladene Konto anlegt, die Einladung verbraucht und die Sitzung startet
-- `rate-limit/rate-limit.limiter.ts`: das Rate-Limiting in D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` und `rateLimitBatch` zählen Requests gegen `RATE_LIMITS`, `releaseRateLimit` gibt einen Schlüssel frei, und `withinRecipientRateLimit` und `recipientAllowance` begrenzen die E-Mails, die eine Adresse pro Stunde erhält
+- `rate-limit/rate-limit.limiter.ts`: das Rate-Limiting in D1: `withinRateLimit`, `consumeRateLimit`, `countRequest` und `rateLimitBatch` zählen Requests gegen `RATE_LIMITS`, `releaseRateLimit` gibt einen Schlüssel frei, und `withinRecipientRateLimit` begrenzt die E-Mails, die eine Adresse pro Stunde erhält
 
 ## Reine Server-Use-Cases
 

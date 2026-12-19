@@ -24,7 +24,7 @@ Go through the list for every change that adds a page, an operation, an endpoint
 ## Abuse
 
 - [ ] Operations that send email, check a code or consume a token use `withRateLimit` with a named limit: `RATE_LIMITS.SENSITIVE`, `RATE_LIMITS.TOKEN`, or the module's own constant for an operation with a limit of its own, such as `INVITATION_RATE_LIMIT`.
-- [ ] Every email the site sends to an address on request, such as a verification link, a password reset, a newsletter confirmation or an invitation, passes the recipient limit in `rate-limit.limiter.ts` first: at most <RepositoryFact name="recipientEmailsPerHour" /> of a kind per address per hour, counted under a hash of the address. The resend and reset forms read the allowance with `recipientAllowance` and say when to try again; every other sender checks `withinRecipientRateLimit` and, over the limit, gives its normal answer and sends nothing.
+- [ ] Every email the site sends to an address on request, such as a verification link, a password reset, a newsletter confirmation or an invitation, passes the recipient limit in `rate-limit.limiter.ts` first: at most <RepositoryFact name="recipientEmailsPerHour" /> of a kind per address per hour, counted under a hash of the address. Every sender checks `withinRecipientRateLimit` and, over the limit, gives its normal answer and sends nothing, so the answer never shows whether an address has an account; the resend and reset forms say when to try again only from the requests they made themselves.
 - [ ] The rate limiter stores counters in D1 per operation and client IP (`cf-connecting-ip`) and rejects the request when its storage is unavailable. Better Auth's own endpoints use the same storage.
 - [ ] Emails are sent with an idempotency key.
 

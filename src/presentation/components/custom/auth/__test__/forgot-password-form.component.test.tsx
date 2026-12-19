@@ -13,6 +13,7 @@ import { getTestMessages, matchableText, matchedText } from "~/src/integrations/
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import type * as RequestPasswordResetUseCase from "~/src/modules/verification/use-cases/request-password-reset"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
 
@@ -24,6 +25,8 @@ import pagesAuthForgotPasswordMessages from "~/messages/en-US/pages.auth.forgot-
 import { ROUTES } from "~/src/routes"
 
 const TEST_EMAIL = "user@example.com"
+const FIRST_REQUEST = new Date("2026-12-19T10:00:00.000Z")
+const RETRY_TIME = "11:00 AM"
 
 const enMessages = getTestMessages("en-US")
 
@@ -142,8 +145,8 @@ describe("forgot password form", () => {
     })
   })
 
-  it("resends from the confirmation after a countdown, and says so when the hourly limit stops it", async () => {
-    vi.useFakeTimers({ shouldAdvanceTime: true })
+  it("resends from the confirmation after a countdown, and says so once the form has asked for the hourly number of links", async () => {
+    vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
     setupForgotPasswordFormMocks()
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime, delay: null })
     renderWithAuthMessages({ ui: <ForgotPasswordForm /> })
@@ -156,33 +159,26 @@ describe("forgot password form", () => {
     expect(resend).toBeDisabled()
     expect(resend).toHaveTextContent("1:00")
 
-    requestPasswordResetMock.mockResolvedValueOnce({ retryAfterSeconds: 600, sent: false })
-    act(() => {
-      vi.advanceTimersByTime(RESEND_COOLDOWN_SECONDS * MILLISECONDS_PER_SECOND)
-    })
-    expect(resend).toBeEnabled()
-    await user.click(resend)
+    for (let request = 1; request <= RECIPIENT_EMAILS_PER_HOUR; request++) {
+      act(() => {
+        vi.advanceTimersByTime(RESEND_COOLDOWN_SECONDS * MILLISECONDS_PER_SECOND)
+      })
+      expect(resend).toBeEnabled()
+      await user.click(resend)
+      await waitFor(() => {
+        expect(resend).toBeDisabled()
+      })
+    }
 
-    await waitFor(() => {
-      expect(screen.getByRole("status")).toHaveTextContent("We've sent 3 links to this address in the last hour")
-    })
-    expect(requestPasswordResetMock).toHaveBeenCalledTimes(2)
+    expect(screen.getByRole("status")).toHaveTextContent(
+      `You've asked for ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour`,
+    )
+    expect(screen.getByRole("status")).toHaveTextContent(RETRY_TIME)
+    expect(requestPasswordResetMock).toHaveBeenCalledTimes(RECIPIENT_EMAILS_PER_HOUR)
     expect(requestPasswordResetMock).toHaveBeenLastCalledWith(
       { email: TEST_EMAIL, redirectTo: ROUTES.AUTH.RESET_PASSWORD },
       expect.anything(),
     )
-  })
-
-  it("shows the limit instead of a confirmation when no link could be sent", async () => {
-    setupForgotPasswordFormMocks()
-    requestPasswordResetMock.mockResolvedValueOnce({ retryAfterSeconds: 600, sent: false })
-    const user = userEvent.setup({ delay: null })
-    renderWithAuthMessages({ ui: <ForgotPasswordForm /> })
-
-    await fill({ field: screen.getByLabelText(/email/iu), text: TEST_EMAIL, user })
-    await user.click(screen.getByTestId("forgot-password-form-submit-button"))
-
-    expect(await screen.findByRole("status")).toHaveTextContent("We've sent 3 links to this address in the last hour")
   })
 
   it("goes back to an empty form to use a different email", async () => {

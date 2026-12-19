@@ -57,7 +57,7 @@ const signUpAndConfirm = async ({
 }
 
 test.describe("the verify page", () => {
-  test("resends to the address of a new sign-up after a countdown, and says so honestly when the hourly limit stops a send", async ({
+  test("resends to the address of a new sign-up after a countdown, and says so honestly once the page has asked for the hourly number of links", async ({
     authPage,
     page,
     request,
@@ -85,9 +85,16 @@ test.describe("the verify page", () => {
       await expect(resend).toBeEnabled()
     }
 
+    await nextSecond()
+    await resend.click()
+    await expect(status).toHaveText(`If ${email} belongs to an account, a new link is on its way.`)
+    await expect(resend).toContainText(`${String(RESEND_COOLDOWN_SECONDS / 60)}:00`)
+    await page.clock.fastForward(PAST_THE_COOLDOWN_MS)
+    await expect(resend).toBeEnabled()
+
     await resend.click()
 
-    await expect(status).toContainText(`We've sent ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour, so we won't send another yet.`)
+    await expect(status).toContainText(`You've asked for ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour, so we won't send another yet.`)
     await expect(resend).toBeDisabled()
     await expectVerificationEmail({ request, recipient: email, expectedCount: RECIPIENT_EMAILS_PER_HOUR })
   })

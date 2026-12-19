@@ -1,0 +1,1 @@
+- Fixed: a page view reads the GitHub star count from KV alone and never asks GitHub or writes KV, and the hourly scheduled task is the one place that refreshes it, so a page view after the count leaves KV can no longer send many requests to GitHub and many writes to one KV key ([Landing page](/docs/features/landing-page)).

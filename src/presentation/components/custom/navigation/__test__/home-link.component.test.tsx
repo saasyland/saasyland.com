@@ -7,7 +7,7 @@ import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-an
 
 import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
 
-import { HomeLink } from "~/src/presentation/components/custom/home-link"
+import { HomeLink } from "~/src/presentation/components/custom/navigation/home-link"
 
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

@@ -1,0 +1,37 @@
+import { type JSX, type PropsWithChildren, useState } from "react"
+
+import { FocusScope } from "react-aria/FocusScope"
+import { UNSAFE_PortalProvider as PortalProvider } from "react-aria/PortalProvider"
+import { useTranslations } from "use-intl/react"
+
+import { SITE_MENU_ID } from "~/src/presentation/theme/layout"
+
+import { hideOutsideWhileOpen, mobileMenuPanel, returnFocusToMenuButton } from "~/src/lib/mobile-menu"
+
+export const MobileMenuPanel = ({ children }: Readonly<PropsWithChildren>): JSX.Element => {
+  const [isOpen, setIsOpen] = useState(false)
+
+  const t = useTranslations("components.custom.navigation")
+
+  return (
+    <dialog
+      aria-label={t("menu")}
+      aria-modal
+      className="fixed inset-x-0 top-locale-banner bottom-0 m-0 hidden size-auto flex-col overflow-visible border-0 bg-transparent p-0 text-foreground open:flex"
+      id={SITE_MENU_ID}
+      onToggle={(event) => {
+        const isOpening = event.newState === "open"
+        setIsOpen(isOpening)
+        if (!isOpening) {
+          returnFocusToMenuButton(event.currentTarget)
+        }
+      }}
+      popover="auto"
+      ref={hideOutsideWhileOpen}
+    >
+      <FocusScope contain={isOpen}>
+        <PortalProvider getContainer={mobileMenuPanel}>{children}</PortalProvider>
+      </FocusScope>
+    </dialog>
+  )
+}

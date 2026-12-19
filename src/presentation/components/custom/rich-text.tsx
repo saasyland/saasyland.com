@@ -1,16 +1,14 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { cn } from "~/src/lib/cn"
 import { parseRichText } from "~/src/lib/rich-text"
 
-interface RichTextProps {
-  readonly className?: string
-  readonly lang?: string | undefined
+interface RichTextProps extends Omit<ComponentProps<"div">, "children"> {
   readonly text: string
 }
 
-export const RichText = ({ className, lang, text }: RichTextProps): JSX.Element => (
-  <div className={cn("flex flex-col gap-3", className)} lang={lang}>
+export const RichText = ({ className, text, ...props }: RichTextProps): JSX.Element => (
+  <div className={cn("flex flex-col gap-3", className)} {...props}>
     {parseRichText(text).map(({ offset, segments }) => (
       <p className="whitespace-pre-line" key={offset}>
         {segments.map((segment) => {

@@ -61,3 +61,9 @@ export const dismissLocaleSuggestion = (): void => {
   settleLocaleSuggestion()
   document.documentElement.removeAttribute(LOCALE_SUGGESTION_ATTRIBUTE)
 }
+
+export const dismissOnEscape = ({ key }: Pick<KeyboardEvent, "key">): void => {
+  if (key === "Escape") {
+    dismissLocaleSuggestion()
+  }
+}

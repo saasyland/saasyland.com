@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { sessionDevice } from "~/src/modules/session/session.utils"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
+import { capSessionExpiry, sessionDevice } from "~/src/modules/session/session.utils"
 
 describe("session device", () => {
   it.each([
@@ -44,5 +46,29 @@ describe("session device", () => {
 
   it.each([null, undefined])("knows nothing about a session without a user agent (%s)", (userAgent) => {
     expect(sessionDevice({ userAgent })).toStrictEqual({ browser: undefined, isMobile: false, os: undefined })
+  })
+})
+
+describe("capSessionExpiry", () => {
+  const CREATED_AT = new Date("2026-11-01T00:00:00.000Z")
+  const ABSOLUTE_END = new Date(CREATED_AT.getTime() + SESSION_LIFETIME.ABSOLUTE_SECONDS * MILLISECONDS_PER_SECOND)
+
+  it("keeps a refresh that ends before the session's absolute lifetime", () => {
+    const data = { expiresAt: new Date(ABSOLUTE_END.getTime() - MILLISECONDS_PER_SECOND) }
+
+    expect(capSessionExpiry({ data, session: { createdAt: CREATED_AT } })).toBe(data)
+  })
+
+  it("ends a refresh at the session's absolute lifetime", () => {
+    const data = { expiresAt: new Date(ABSOLUTE_END.getTime() + MILLISECONDS_PER_SECOND), updatedAt: CREATED_AT }
+
+    expect(capSessionExpiry({ data, session: { createdAt: CREATED_AT } })).toStrictEqual({ expiresAt: ABSOLUTE_END, updatedAt: CREATED_AT })
+  })
+
+  it.each([
+    { data: { country: "PL" }, session: { createdAt: CREATED_AT }, when: "an update that sets no expiry" },
+    { data: { expiresAt: ABSOLUTE_END }, session: undefined, when: "an update outside a request that holds the session" },
+  ])("leaves $when unchanged", ({ data, session }) => {
+    expect(capSessionExpiry({ data, session })).toBe(data)
   })
 })

@@ -58,6 +58,7 @@ import {
   MILLISECONDS_PER_HOUR,
   MILLISECONDS_PER_MINUTE,
   MILLISECONDS_PER_SECOND,
+  SECONDS_PER_DAY,
   SECONDS_PER_HOUR,
 } from "~/src/modules/_core/constants/time"
 import { DEFAULT_PERIOD, MONTHS_IN_RANGE, PERIODS, TIME_RANGES } from "~/src/modules/_core/constants/time-series"
@@ -118,7 +119,7 @@ import {
 import { CONFIRMATION_WINDOW_IN_HOURS } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { CHECKOUT_OVERLAY_GRACE_MS, CHECKOUT_RATE_LIMIT, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { RATE_LIMITS, RATE_LIMIT_WINDOW_SECONDS, RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
-import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
+import { SESSION_LIFETIME, SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { RESEND_COOLDOWN_SECONDS, VERIFICATION_POLL_MS } from "~/src/modules/verification/verification.constants"
 import {
   VIDEO_UPLOADS_PER_MINUTE,
@@ -473,7 +474,11 @@ const FACTS = {
   securityTxtLanguages: SECURITY_TXT_LANGUAGES,
   securityTxtPath: ROUTES.WELL_KNOWN.SECURITY_TXT,
   sensitiveRateLimit: RATE_LIMITS.SENSITIVE.max,
+  sessionAbsoluteDays: SESSION_LIFETIME.ABSOLUTE_SECONDS / SECONDS_PER_DAY,
   sessionCookieCacheSeconds: SESSION_COOKIE_CACHE_SECONDS,
+  sessionFreshHours: SESSION_LIFETIME.FRESH_SECONDS / SECONDS_PER_HOUR,
+  sessionIdleDays: SESSION_LIFETIME.IDLE_SECONDS / SECONDS_PER_DAY,
+  sessionRefreshHours: SESSION_LIFETIME.REFRESH_SECONDS / SECONDS_PER_HOUR,
   sessionStaleTimeMinutes: SESSION_STALE_TIME_MS / MILLISECONDS_PER_MINUTE,
   signedDownloadHours: LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS / SECONDS_PER_HOUR,
   signedMediaHours: PLAYBACK_TTL_SECONDS / SECONDS_PER_HOUR,

@@ -1,3 +1,8 @@
+import * as zod from "zod"
+
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
+
 interface SessionDevice {
   readonly browser: string | undefined
   readonly isMobile: boolean
@@ -42,4 +47,21 @@ export const sessionDevice = ({ userAgent }: { readonly userAgent?: string | nul
     isMobile: MOBILE_USER_AGENT_PATTERN.test(agent),
     os: firstMatch({ patterns: SYSTEMS, userAgent: agent }),
   }
+}
+
+const sessionRefreshSchema = zod.object({
+  data: zod.object({ expiresAt: zod.date() }),
+  session: zod.object({ createdAt: zod.date() }),
+})
+
+export const capSessionExpiry = <Data extends object>({ data, session }: { readonly data: Data; readonly session: unknown }): Data => {
+  const refresh = sessionRefreshSchema.safeParse({ data, session })
+
+  if (!refresh.success) {
+    return data
+  }
+
+  const end = new Date(refresh.data.session.createdAt.getTime() + SESSION_LIFETIME.ABSOLUTE_SECONDS * MILLISECONDS_PER_SECOND)
+
+  return refresh.data.data.expiresAt > end ? { ...data, expiresAt: end } : data
 }

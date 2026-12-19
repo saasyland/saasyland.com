@@ -6,7 +6,7 @@ import { CircleAlert } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { authErrorKeyFromSearch } from "~/src/integrations/better-auth/auth.errors"
+import { authErrorKey } from "~/src/integrations/better-auth/auth.errors"
 import { settingsSearchSchema } from "~/src/integrations/better-auth/auth.zod"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
@@ -21,18 +21,17 @@ export const ConnectedAccountsCard = (): JSX.Element => {
   const t = useTranslations("auth")
 
   const accounts = useSuspenseQuery(listAccountsQuery).data
-  const linkError = useLocation({ select: (location) => settingsSearchSchema.parse(location.search).error })
+  const linkError = useLocation({ select: (location) => settingsSearchSchema.parse(location.search).error ?? "" })
 
-  const errorKey = authErrorKeyFromSearch(linkError)
   const isLastMethod = accounts.length === 1
 
   return (
     <>
-      {errorKey !== undefined && (
+      {linkError.length > 0 && (
         <div className="px-(--card-spacing) py-4">
           <Alert variant="destructive">
             <CircleAlert aria-hidden />
-            <AlertDescription>{t(`errors.${errorKey}`)}</AlertDescription>
+            <AlertDescription>{t(`errors.${authErrorKey({ code: linkError })}`)}</AlertDescription>
           </Alert>
         </div>
       )}

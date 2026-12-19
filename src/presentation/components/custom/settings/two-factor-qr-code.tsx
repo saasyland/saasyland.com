@@ -7,11 +7,12 @@ interface TwoFactorQrCodeProps extends Omit<ComponentProps<"svg">, "children" | 
   readonly value: string
 }
 
-export const TwoFactorQrCode = ({ className, value, ...props }: TwoFactorQrCodeProps): JSX.Element => {
+export const TwoFactorQrCode = ({ "aria-label": label, className, value, ...props }: TwoFactorQrCodeProps): JSX.Element => {
   const { path, size } = useMemo(() => qrCodePath(value), [value])
 
   return (
     <svg
+      aria-label={label}
       className={cn("size-44 rounded-md bg-white p-3 text-black", className)}
       role="img"
       viewBox={`0 0 ${String(size)} ${String(size)}`}

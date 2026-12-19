@@ -19,6 +19,7 @@ import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/g
 import { useBusinessLogoForm } from "~/src/hooks/use-business-logo-form"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
 import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import {
@@ -35,7 +36,6 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
 import { BusinessFieldError } from "~/src/presentation/components/custom/admin/business-field-error"
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 
 const SOURCE_EXTENSIONS = Object.keys(BUSINESS_LOGO_SOURCE_TYPES)
 const SOURCE_NAMES = SOURCE_EXTENSIONS.map((extension) => extension.toUpperCase())

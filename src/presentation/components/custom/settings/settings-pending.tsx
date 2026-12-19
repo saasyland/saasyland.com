@@ -1,13 +1,13 @@
 import type { JSX } from "react"
 
+import { SETTINGS_LAYOUT_CLASS } from "~/src/presentation/theme/settings"
+
 import { settingsSections } from "~/src/lib/settings-sections"
 
 import { Card, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { SettingsRowTitlePending } from "~/src/presentation/components/custom/settings/settings-row-title-pending"
-
-export const SETTINGS_LAYOUT_CLASS = "grid w-full gap-6 lg:grid-cols-[13rem_minmax(0,48rem)] lg:items-start lg:gap-10"
 
 const ROW_PENDING_CLASS =
   "flex flex-col gap-3 px-(--card-spacing) py-4 @md/field-group:flex-row @md/field-group:items-start @md/field-group:gap-8"

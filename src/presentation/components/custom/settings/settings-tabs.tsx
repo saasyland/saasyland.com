@@ -9,12 +9,11 @@ import { useMediaQuery } from "~/src/hooks/use-media-query"
 import { usePermits } from "~/src/hooks/use-permissions"
 
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
+import { SETTINGS_LAYOUT_CLASS } from "~/src/presentation/theme/settings"
 
 import { settingsSections } from "~/src/lib/settings-sections"
 
 import { Tabs, TabsLink, TabsList } from "~/src/presentation/components/shadcn/tabs"
-
-import { SETTINGS_LAYOUT_CLASS } from "~/src/presentation/components/custom/settings/settings-pending"
 
 import { ROUTES } from "~/src/routes"
 

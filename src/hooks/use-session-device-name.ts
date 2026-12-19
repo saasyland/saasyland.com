@@ -6,11 +6,19 @@ export const useSessionDeviceName = () => {
   const t = useTranslations("auth.security.sessions")
 
   return (session: Parameters<typeof sessionDevice>[0]): string => {
-    const { browser, os } = sessionDevice(session)
-    if (browser !== undefined && os !== undefined) {
-      return t("device", { browser, os })
+    const { browser = "", os = "" } = sessionDevice(session)
+    if (browser.length === 0 && os.length === 0) {
+      return t("unknownDevice")
     }
 
-    return browser ?? os ?? t("unknownDevice")
+    if (browser.length === 0) {
+      return os
+    }
+
+    if (os.length === 0) {
+      return browser
+    }
+
+    return t("device", { browser, os })
   }
 }

@@ -1,0 +1,1 @@
+- Changed: `code-style/dom-only-refs` fails a `useRef` in a component whose type is not a DOM element, so a value that only event handlers read lives in a hook in `src/hooks/`. The components that still keep such a value in a ref are listed until each one moves. See [Components and styling](/docs/conventions/components).

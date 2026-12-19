@@ -1,0 +1,1 @@
+- 変更: すべてのファイル、すべてのテスト、またはすべてのプログラムに適用していた 26 個のリントの例外を、そのルールが報告するファイルだけに絞りました。これで `node/no-sync`、`react/no-danger`、`jsx-a11y/no-autofocus`、`vitest/require-hook` などは、それ以外のすべての場所で新しいコードを検出します。Workers Logs はコンソールのメソッドをイベントのレベルとして記録するので、`no-console` は `console.info` も許可するようになりました。`console.log` は引き続き報告されます。[リントとフォーマット](/docs/testing/lint-and-format#lint-exceptions)には各例外のファイルが載ります。

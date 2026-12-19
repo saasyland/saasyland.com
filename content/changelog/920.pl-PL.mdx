@@ -1,0 +1,1 @@
+- Zmieniono: `code-style/dom-only-refs` odrzuca `useRef` w komponencie, którego typ nie jest elementem DOM, więc wartość czytana tylko przez funkcje obsługi zdarzeń mieszka w hooku w `src/hooks/`. Komponenty, które wciąż trzymają taką wartość w refie, są na liście, dopóki każdy nie zostanie przeniesiony. Zobacz [Komponenty i stylowanie](/docs/conventions/components).

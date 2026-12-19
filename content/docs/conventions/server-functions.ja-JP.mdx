@@ -32,7 +32,7 @@ export const updateCourseMutation = mutationOptions({
 
 チェーンは常に次の順序です。
 
-1. 読み取りには `createServerFn({ method: "GET" })` を、書き込みを伴うものには `{ method: "POST" }` を使います。
+1. 読み取りには `createServerFn({ method: "GET" })` を、書き込みを伴うものには `{ method: "POST" }` を使います。`getLesson` と `getLessonPlayback` が有料レッスンを初めて開いたことを記録するように、渡すものを記録する読み取りは `GET` のままにし、視聴者を D1 のセッションから組み立てます（[セキュリティ](/docs/features/security#sessions)）。
 2. `.middleware([...])` には、操作に必要なミドルウェアを指定します（後述）。
 3. 関数が入力を受け取る場合は `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))` を指定します。引数は[モジュールのインターフェース](/docs/conventions/modules)を通して型付けし、スキーマはフォームの検証に使うものと同じです。
 4. `.handler(async ({ context, data }) => ...)`。

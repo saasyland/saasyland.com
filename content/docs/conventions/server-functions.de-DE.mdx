@@ -33,7 +33,7 @@ export const updateCourseMutation = mutationOptions({
 
 Die Kette steht immer in dieser Reihenfolge:
 
-1. `createServerFn({ method: "GET" })` für Lesezugriffe, `{ method: "POST" }` für alles, was schreibt.
+1. `createServerFn({ method: "GET" })` für Lesezugriffe, `{ method: "POST" }` für alles, was schreibt. Ein Lesezugriff, der festhält, was er herausgibt, so wie `getLesson` und `getLessonPlayback` das erste Öffnen einer kostenpflichtigen Lektion erfassen, bleibt ein `GET` und stellt seinen Betrachter aus der Sitzung in D1 zusammen ([Sicherheit](/docs/features/security#sessions)).
 2. `.middleware([...])` mit der Middleware, die die Operation braucht, wie unten beschrieben.
 3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))`, wenn die Funktion eine Eingabe erhält. Der Parameter ist über das [Modul-Interface](/docs/conventions/modules) typisiert, und das Schema ist dasselbe, mit dem das Formular validiert.
 4. `.handler(async ({ context, data }) => ...)`.

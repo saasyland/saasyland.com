@@ -11,6 +11,7 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
 import { TEST_COURSE_ACCESS } from "~/src/modules/course/__test__/fixtures/course-access"
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
@@ -41,6 +42,14 @@ const OPENINGS = [
 
 const signIn = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
+}
+
+const signInOnlyInTheCookie = (userId: string): void => {
+  const session = createAuthSessionFixture({ userId })
+
+  vi.spyOn(auth.api, "getSession").mockImplementation((context) =>
+    Promise.resolve(context?.query?.disableCookieCache === true ? createMissingAuthSessionResult() : session),
+  )
 }
 
 beforeEach(async () => {
@@ -85,6 +94,26 @@ describe.each(OPENINGS)("opening $name", ({ open }) => {
 
     await open("boundaries")
 
+    expect(grant.recordUse).not.toHaveBeenCalled()
+  })
+})
+
+describe("a session that has ended in D1 while the cookie's signed copy still carries it", () => {
+  it("opens a paid lesson locked and records no use", async () => {
+    signInOnlyInTheCookie(USERS.ENTITLED)
+
+    const { lesson } = await executeQuery(lessonQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing", locale: "en-US" }))
+
+    expect(lesson.locked).toBe(true)
+    expect(grant.recordUse).not.toHaveBeenCalled()
+  })
+
+  it("gets no stream for a paid lesson and records no use", async () => {
+    signInOnlyInTheCookie(USERS.ENTITLED)
+
+    await expect(executeQuery(lessonPlaybackQuery({ courseSlug: COURSE_SLUG, lessonSlug: "billing" }))).rejects.toThrow(
+      ERROR_CODES.UNAUTHORIZED,
+    )
     expect(grant.recordUse).not.toHaveBeenCalled()
   })
 })

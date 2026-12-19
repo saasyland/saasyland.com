@@ -32,7 +32,7 @@ export const updateCourseMutation = mutationOptions({
 
 Łańcuch ma zawsze tę kolejność:
 
-1. `createServerFn({ method: "GET" })` dla odczytów, `{ method: "POST" }` dla wszystkiego, co zapisuje.
+1. `createServerFn({ method: "GET" })` dla odczytów, `{ method: "POST" }` dla wszystkiego, co zapisuje. Odczyt, który odnotowuje to, co wydaje, tak jak `getLesson` i `getLessonPlayback` odnotowują pierwsze otwarcie płatnej lekcji, pozostaje `GET` i buduje widza z sesji w D1 ([Bezpieczeństwo](/docs/features/security#sessions)).
 2. `.middleware([...])` z middleware, którego potrzebuje operacja, opisanym poniżej.
 3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))`, gdy funkcja przyjmuje dane wejściowe. Parametr jest typowany przez [interfejs modułu](/docs/conventions/modules), a schemat jest tym samym, którym formularz waliduje dane.
 4. `.handler(async ({ context, data }) => ...)`.

@@ -3,14 +3,15 @@ import "@tanstack/react-start/server-only"
 import { getRequest } from "@tanstack/react-start/server"
 
 import { hasPermission } from "~/src/integrations/better-auth/auth.access"
-import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
+import { getRequestSession, getStoredRequestSession } from "~/src/integrations/better-auth/auth.session"
 
 import { GUEST, type Viewer, holdsCourseAccess, recordCourseAccessUse } from "~/src/modules/lesson/lesson.access"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
 
-export const resolveViewer = async (): Promise<Viewer> => {
-  const session = await getRequestSession(getRequest())
+type RequestSession = Awaited<ReturnType<typeof getRequestSession>>
+
+const viewerOf = async (session: RequestSession): Promise<Viewer> => {
   if (!session) {
     return GUEST
   }
@@ -24,6 +25,10 @@ export const resolveViewer = async (): Promise<Viewer> => {
     userId: session.user.id,
   }
 }
+
+export const resolveViewer = async (): Promise<Viewer> => viewerOf(await getRequestSession(getRequest()))
+
+export const resolveStoredViewer = async (): Promise<Viewer> => viewerOf(await getStoredRequestSession(getRequest()))
 
 type RecordedViewer = Extract<Viewer, { readonly userId: string }> & { readonly entitled: true }
 

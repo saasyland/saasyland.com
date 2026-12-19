@@ -23,7 +23,7 @@ A maioria dos módulos contém apenas `<table>.schema.ts`, `.zod.ts`, `.constant
 - `lesson-attachment/lesson-attachment.download.ts`: os caminhos de download assinados (`signDownload`, `verifyDownload`)
 - `lesson-attachment/lesson-attachment.delivery.ts`: `serveAttachment`, que responde às requisições `/media/downloads/` a partir do R2
 - `lesson-attachment/lesson-attachment.objects.ts`: os arquivos enviados das aulas que estão sendo excluídas e a remoção deles do R2
-- `lesson/lesson.viewer.ts`: `resolveViewer`, que monta o espectador a partir da sessão, do papel e do acesso aos cursos de `COURSE_ACCESS_GRANTS`, e `recordPaidLessonOpened`, que registra uma aula paga que o acesso aos cursos abriu
+- `lesson/lesson.viewer.ts`: `resolveViewer`, que monta o espectador a partir da sessão, do papel e do acesso aos cursos de `COURSE_ACCESS_GRANTS`, `resolveStoredViewer`, que o monta a partir da sessão no D1 para `getLesson` e `getLessonPlayback`, e `recordPaidLessonOpened`, que registra uma aula paga que o acesso aos cursos abriu
 - `license/license.webhooks.ts`: os handlers de eventos da Polar da licença, acionados por `POLAR_EVENT_HANDLERS` (`src/integrations/polar/polar.webhooks.ts`)
 - `license/license.api.ts`: `licenseApiHandlers`, a API de licenças da CLI que `src/routes/api/cli.v1.*.ts` servem
 - `license/license.bundles.ts`: a chave do R2 e a URL assinada do pacote de templates de uma versão (`bundleObjectKey`, `signBundle`, `verifyBundle`)

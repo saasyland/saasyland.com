@@ -1,13 +1,12 @@
 import { useMemo } from "react"
 
 import { type QueryClient, useQueryClient } from "@tanstack/react-query"
-import { useTable } from "@tanstack/react-table"
 
 import { narrowGridVisibility } from "~/src/integrations/tanstack-table/table.columns"
-import { dataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import { useAppTable } from "~/src/integrations/tanstack-table/table.hook"
 import type { DataGridOptions, DataGridQuery, DataGridRequest, DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
-import { MAX_PAGE_SIZE, MAX_SORTED_COLUMNS } from "~/src/modules/_core/constants/pagination"
+import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
 import { useDataGridLayout } from "~/src/hooks/use-data-grid-layout"
 import { useDataGridPage } from "~/src/hooks/use-data-grid-page"
@@ -18,8 +17,6 @@ import { type DataGridQueryState, useDataGridState } from "~/src/hooks/use-data-
 import { useDataGridColumns } from "~/src/presentation/components/custom/data-grid/data-grid-columns"
 
 const NO_ROWS: never[] = []
-
-const DEFAULT_COLUMN = { maxSize: 640, minSize: 96, size: 176 }
 
 const requestOf = ({
   pageSize,
@@ -63,7 +60,7 @@ const fetchEveryPage = async <TData extends DataGridRow>({
 
 export const useDataGrid = <TData extends DataGridRow>({
   announce,
-  options: { columns, data = NO_ROWS, id, onReorder, query, rowActions, selectable = false },
+  options: { bulkActions, columns, data = NO_ROWS, id, label, onReorder, query, rowActions, search, selectable = false },
   width,
 }: {
   readonly announce: (message: string) => void
@@ -82,22 +79,50 @@ export const useDataGrid = <TData extends DataGridRow>({
   const isServer = query !== undefined
   const isStoredOrder = grid.state.sorting.length === 0 && grid.state.columnFilters.length === 0 && grid.state.globalFilter.length === 0
   const tableColumns = useDataGridColumns({ columns, fixed, rowActions })
-  const table = useTable({
-    autoResetPageIndex: false,
-    columnResizeMode: "onChange",
+  const drag = useDataGridRowDrag({
+    announce,
+    isEnabled: isStoredOrder,
+    isServer,
+    onPaginationChange: grid.onPaginationChange,
+    onReorder,
+    order,
+    pagination: grid.pagination,
+    total: page.total ?? order.rows.length,
+  })
+  const table = useAppTable({
     columns: tableColumns,
     data: order.rows,
-    defaultColumn: DEFAULT_COLUMN,
-    enableMultiSort: true,
     enableRowSelection: selectable,
-    features: dataGridFeatures,
     getRowId: (row) => row.id,
-    globalFilterFn: "includesString",
     manualFiltering: isServer,
     manualPagination: isServer,
     manualSorting: isServer,
-    maxMultiSortColCount: MAX_SORTED_COLUMNS,
-    meta: { commitSizing: layout.commitSizing },
+    meta: {
+      announce,
+      bulkActions,
+
+      collectRows: (instance) => {
+        if (query) {
+          return fetchEveryPage({ pagesRequest: { collected: [], query, request: { ...request, pageIndex: 0 } }, queryClient })
+        }
+
+        return Promise.resolve(instance.getPrePaginatedRowModel().rows.map((row) => row.original))
+      },
+
+      commitSizing: layout.commitSizing,
+      density: layout.density,
+      drag,
+      id,
+      isChanged: layout.isChanged,
+      isLoading: page.isLoading,
+      isRefreshing: page.isRefreshing,
+      label,
+      onDensityChange: layout.setDensity,
+      onSearch: grid.onSearch,
+      reset: layout.reset,
+      search: grid.search,
+      searchLabel: search,
+    },
     onColumnFiltersChange: grid.onColumnFiltersChange,
     onColumnOrderChange: layout.onColumnOrderChange,
     onColumnPinningChange: layout.onColumnPinningChange,
@@ -115,21 +140,6 @@ export const useDataGrid = <TData extends DataGridRow>({
       pagination: grid.pagination,
     },
   })
-  const drag = useDataGridRowDrag({ announce, isEnabled: isStoredOrder, isServer, onReorder, order, table })
 
-  return {
-    collectRows: (): Promise<readonly TData[]> => {
-      if (query === undefined) {
-        return Promise.resolve(table.getPrePaginatedRowModel().rows.map((row) => row.original))
-      }
-
-      return fetchEveryPage({ pagesRequest: { collected: [], query, request: { ...request, pageIndex: 0 } }, queryClient })
-    },
-
-    drag,
-    grid,
-    layout,
-    page,
-    table,
-  }
+  return { grid, table }
 }

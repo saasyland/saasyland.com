@@ -3,18 +3,17 @@ import type { JSX } from "react"
 import { Rows3, Rows4 } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { DATA_GRID_DENSITIES, DATA_GRID_DENSITY, type DataGridDensity } from "~/src/integrations/tanstack-table/table.features"
+import { DATA_GRID_DENSITIES, DATA_GRID_DENSITY } from "~/src/integrations/tanstack-table/table.features"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
 
-export const DataGridToolbarDensityToggle = ({
-  density,
-  onDensityChange,
-}: {
-  readonly density: DataGridDensity
-  readonly onDensityChange: (density: DataGridDensity) => void
-}): JSX.Element => {
+export const DataGridToolbarDensityToggle = (): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.toolbar")
+  const {
+    meta: { density, onDensityChange },
+  } = useDataGridTable()
 
   return (
     <ToggleGroup

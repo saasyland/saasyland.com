@@ -8,6 +8,8 @@ import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
 const SORT_ACTION = {
@@ -16,14 +18,11 @@ const SORT_ACTION = {
   DESCENDING: "sort-descending",
 } as const
 
-export const DataGridColumnMenuSortItems = <TData extends DataGridRow>({
-  announce,
-  column,
-}: {
-  readonly announce: (message: string) => void
-  readonly column: Column<DataGridFeatures, TData>
-}): JSX.Element => {
+export const DataGridColumnMenuSortItems = ({ column }: { readonly column: Column<DataGridFeatures, DataGridRow> }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
+  const {
+    meta: { announce },
+  } = useDataGridTable()
   const label = columnLabel(column)
 
   return (

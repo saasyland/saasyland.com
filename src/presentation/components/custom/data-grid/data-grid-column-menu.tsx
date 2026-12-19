@@ -6,7 +6,9 @@ import { useTranslations } from "use-intl/react"
 
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow, DataGridTableInstance } from "~/src/integrations/tanstack-table/table.types"
+import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import {
@@ -22,16 +24,11 @@ import { DataGridColumnMenuSortItems } from "~/src/presentation/components/custo
 
 const HIDE_ACTION = "hide"
 
-export const DataGridColumnMenu = <TData extends DataGridRow>({
-  announce,
-  column,
-  table,
-}: {
-  readonly announce: (message: string) => void
-  readonly column: Column<DataGridFeatures, TData>
-  readonly table: DataGridTableInstance<TData>
-}): JSX.Element => {
+export const DataGridColumnMenu = ({ column }: { readonly column: Column<DataGridFeatures, DataGridRow> }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
+  const {
+    meta: { announce },
+  } = useDataGridTable()
   const label = columnLabel(column)
 
   return (
@@ -45,9 +42,9 @@ export const DataGridColumnMenu = <TData extends DataGridRow>({
         <EllipsisVertical aria-hidden />
       </Button>
       <DropdownMenu className="min-w-48" placement="bottom end">
-        {column.getCanSort() && <DataGridColumnMenuSortItems announce={announce} column={column} />}
-        <DataGridColumnMenuPinItems announce={announce} column={column} />
-        <DataGridColumnMenuMoveItems announce={announce} column={column} table={table} />
+        {column.getCanSort() && <DataGridColumnMenuSortItems column={column} />}
+        <DataGridColumnMenuPinItems column={column} />
+        <DataGridColumnMenuMoveItems column={column} />
         {column.getCanHide() && (
           <>
             <DropdownMenuSeparator />

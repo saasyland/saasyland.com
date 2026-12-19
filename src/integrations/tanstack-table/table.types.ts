@@ -1,9 +1,9 @@
-import type { ComponentType } from "react"
+import type { ComponentType, ReactNode } from "react"
 
 import type { UseQueryOptions } from "@tanstack/react-query"
-import type { ColumnDef, ReactTable, SortingState } from "@tanstack/react-table"
+import type { ColumnDef, ReactTable, RowData, SortingState, TableFeatures } from "@tanstack/react-table"
 
-import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridDensity, DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 
 export interface DataGridRow {
   readonly id: string
@@ -36,12 +36,15 @@ export interface DataGridMove<TData> {
 }
 
 export interface DataGridOptions<TData extends DataGridRow> {
+  readonly bulkActions?: (rows: readonly TData[]) => ReactNode
   readonly columns: readonly DataGridColumn<TData>[]
   readonly data?: readonly TData[]
   readonly id: string
+  readonly label: string
   readonly onReorder?: (move: DataGridMove<TData>) => Promise<unknown>
   readonly query?: DataGridQuery<TData>
   readonly rowActions?: ComponentType<{ readonly row: TData }>
+  readonly search?: string
   readonly selectable?: boolean
 }
 
@@ -53,4 +56,25 @@ export interface DataGridRowDrag<TData> {
   readonly onDragOver: (row: TData) => void
   readonly onDragStart: (row: TData) => void
   readonly onStep: (row: TData, step: number) => void
+}
+
+declare module "@tanstack/react-table" {
+  interface TableMeta<in out TFeatures extends TableFeatures, in out TData extends RowData> {
+    readonly announce: (message: string) => void
+    readonly bulkActions: ((rows: readonly TData[]) => ReactNode) | undefined
+    readonly collectRows: (table: ReactTable<TFeatures, TData>) => Promise<readonly TData[]>
+    readonly commitSizing: () => void
+    readonly density: DataGridDensity
+    readonly drag: DataGridRowDrag<TData>
+    readonly id: string
+    readonly isChanged: boolean
+    readonly isLoading: boolean
+    readonly isRefreshing: boolean
+    readonly label: string
+    readonly onDensityChange: (density: DataGridDensity) => void
+    readonly onSearch: (text: string) => void
+    readonly reset: () => void
+    readonly search: string
+    readonly searchLabel: string | undefined
+  }
 }

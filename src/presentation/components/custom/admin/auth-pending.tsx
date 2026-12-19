@@ -5,7 +5,6 @@ import { BUSINESS_PROFILE_PERMISSION } from "~/src/modules/business-profile/busi
 import { useCanOpen, usePermits } from "~/src/hooks/use-permissions"
 
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
 
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -97,7 +96,7 @@ export const AdminUsersAllPending = (): JSX.Element => (
     <div className="flex justify-end">
       <Skeleton className="h-10 w-25 rounded-md" />
     </div>
-    <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={USER_PENDING_COLUMNS} isSelectable />
+    <DataGridPending columns={USER_PENDING_COLUMNS} hasActions isSelectable />
   </div>
 )
 
@@ -171,7 +170,7 @@ export const AdminUsersInvitationsPending = (): JSX.Element => (
         <Skeleton className="mt-0.5 h-lh w-96 max-w-full scale-y-70 text-body-sm" />
       </div>
     </div>
-    <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={INVITATION_PENDING_COLUMNS} isSelectable />
+    <DataGridPending columns={INVITATION_PENDING_COLUMNS} hasActions isSelectable />
   </div>
 )
 

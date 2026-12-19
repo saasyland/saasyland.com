@@ -39,6 +39,8 @@ export interface DataGridOptions<TData extends DataGridRow> {
   readonly bulkActions?: (rows: readonly TData[]) => ReactNode
   readonly columns: readonly DataGridColumn<TData>[]
   readonly data?: readonly TData[]
+  readonly empty?: string
+  readonly emptyDescription?: string
   readonly id: string
   readonly label: string
   readonly onReorder?: (move: DataGridMove<TData>) => Promise<unknown>
@@ -50,24 +52,27 @@ export interface DataGridOptions<TData extends DataGridRow> {
 
 export interface DataGridRowDrag<TData> {
   readonly dragged: TData | undefined
-  readonly isDragging: () => boolean
   readonly isEnabled: boolean
-  readonly onDragEnd: (row: TData, from: number, isDropped: boolean) => void
+  readonly onDragEnd: (end: { readonly isDropped: boolean; readonly row: TData }) => void
   readonly onDragOver: (row: TData) => void
   readonly onDragStart: (row: TData) => void
-  readonly onStep: (row: TData, step: number) => void
+  readonly onStep: (move: DataGridMove<TData>) => void
 }
 
 declare module "@tanstack/react-table" {
   interface TableMeta<in out TFeatures extends TableFeatures, in out TData extends RowData> {
     readonly announce: (message: string) => void
     readonly bulkActions: ((rows: readonly TData[]) => ReactNode) | undefined
+    readonly clear: () => void
     readonly collectRows: (table: ReactTable<TFeatures, TData>) => Promise<readonly TData[]>
     readonly commitSizing: () => void
     readonly density: DataGridDensity
     readonly drag: DataGridRowDrag<TData>
+    readonly empty: string | undefined
+    readonly emptyDescription: string | undefined
     readonly id: string
     readonly isChanged: boolean
+    readonly isFiltered: boolean
     readonly isLoading: boolean
     readonly isRefreshing: boolean
     readonly label: string

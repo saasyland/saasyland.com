@@ -1,6 +1,5 @@
 import type { JSX } from "react"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
 import { NEWSLETTER_ISSUE_COLUMN_SIZES } from "~/src/presentation/theme/newsletter-columns"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
@@ -20,6 +19,6 @@ const COLUMNS: readonly DataGridPendingColumn[] = [
 
 export const AdminNewsletterIssuesPending = (): JSX.Element => (
   <div aria-busy="true" className="flex min-h-0 w-full flex-1 flex-col">
-    <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={COLUMNS} />
+    <DataGridPending columns={COLUMNS} hasActions />
   </div>
 )

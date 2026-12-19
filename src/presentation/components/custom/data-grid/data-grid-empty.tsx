@@ -3,21 +3,16 @@ import type { JSX } from "react"
 import { Inbox, SearchX } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
-export const DataGridEmpty = ({
-  description,
-  empty,
-  isFiltered,
-  onClear,
-}: {
-  readonly description: string | undefined
-  readonly empty: string | undefined
-  readonly isFiltered: boolean
-  readonly onClear: () => void
-}): JSX.Element => {
+export const DataGridEmpty = (): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.empty")
+  const {
+    meta: { clear, empty, emptyDescription, isFiltered },
+  } = useDataGridTable()
 
   if (!isFiltered) {
     return (
@@ -29,7 +24,7 @@ export const DataGridEmpty = ({
           <EmptyTitle>
             <output>{empty ?? t("title")}</output>
           </EmptyTitle>
-          {description !== undefined && <EmptyDescription>{description}</EmptyDescription>}
+          {typeof emptyDescription === "string" && <EmptyDescription>{emptyDescription}</EmptyDescription>}
         </EmptyHeader>
       </Empty>
     )
@@ -47,7 +42,7 @@ export const DataGridEmpty = ({
         <EmptyDescription>{t("filteredDescription")}</EmptyDescription>
       </EmptyHeader>
       <EmptyContent>
-        <Button onPress={onClear} size="sm" variant="outline">
+        <Button onPress={clear} size="sm" variant="outline">
           {t("clear")}
         </Button>
       </EmptyContent>

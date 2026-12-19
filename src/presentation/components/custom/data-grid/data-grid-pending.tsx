@@ -2,6 +2,8 @@ import type { JSX, ReactNode } from "react"
 
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
+
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
 
@@ -15,21 +17,23 @@ export interface DataGridPendingColumn {
   readonly width: number
 }
 
-export const DataGridPending = ({
-  actionsWidth,
-  columns,
-  hasSearch = true,
-  isReorderable = false,
-  isSelectable = false,
-  rows = DEFAULT_PAGE_SIZE,
-}: {
-  readonly actionsWidth?: number
+export interface DataGridPendingProps {
   readonly columns: readonly DataGridPendingColumn[]
+  readonly hasActions?: boolean
   readonly hasSearch?: boolean
   readonly isReorderable?: boolean
   readonly isSelectable?: boolean
   readonly rows?: number
-}): JSX.Element => (
+}
+
+export const DataGridPending = ({
+  columns,
+  hasActions = false,
+  hasSearch = true,
+  isReorderable = false,
+  isSelectable = false,
+  rows = DEFAULT_PAGE_SIZE,
+}: DataGridPendingProps): JSX.Element => (
   <div className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border bg-card">
     <div className="flex flex-col border-b border-border/70">
       <div className="flex flex-wrap items-center gap-2 px-3 py-2.5">
@@ -53,7 +57,7 @@ export const DataGridPending = ({
           {columns.map((column) => (
             <col key={column.id} style={{ width: column.width }} />
           ))}
-          {actionsWidth !== undefined && <col style={{ width: actionsWidth }} />}
+          {hasActions && <col style={{ width: DATA_GRID_ACTIONS_SIZE }} />}
         </colgroup>
         <TableHeader>
           <TableRow className="hover:bg-transparent">
@@ -68,7 +72,7 @@ export const DataGridPending = ({
                 <Skeleton className="h-lh w-16 scale-y-70" />
               </TableHead>
             ))}
-            {actionsWidth !== undefined && <TableHead className="h-10 border-b border-b-border/70 bg-(--grid-head)" />}
+            {hasActions && <TableHead className="h-10 border-b border-b-border/70 bg-(--grid-head)" />}
           </TableRow>
         </TableHeader>
         <TableBody>
@@ -89,7 +93,7 @@ export const DataGridPending = ({
                   {column.cell}
                 </TableCell>
               ))}
-              {actionsWidth !== undefined && (
+              {hasActions && (
                 <TableCell className="border-b border-b-border/70">
                   <Skeleton className="ml-auto size-7 rounded-md" />
                 </TableCell>

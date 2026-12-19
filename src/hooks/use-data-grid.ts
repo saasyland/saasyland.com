@@ -60,7 +60,20 @@ const fetchEveryPage = async <TData extends DataGridRow>({
 
 export const useDataGrid = <TData extends DataGridRow>({
   announce,
-  options: { bulkActions, columns, data = NO_ROWS, id, label, onReorder, query, rowActions, search, selectable = false },
+  options: {
+    bulkActions,
+    columns,
+    data = NO_ROWS,
+    empty,
+    emptyDescription,
+    id,
+    label,
+    onReorder,
+    query,
+    rowActions,
+    search,
+    selectable = false,
+  },
   width,
 }: {
   readonly announce: (message: string) => void
@@ -68,20 +81,20 @@ export const useDataGrid = <TData extends DataGridRow>({
   readonly width: number
 }) => {
   const queryClient = useQueryClient()
-  const hasActions = rowActions !== undefined
-  const reorderable = onReorder !== undefined
+  const hasActions = Boolean(rowActions)
+  const reorderable = Boolean(onReorder)
   const fixed = useMemo(() => ({ actions: hasActions, reorderable, selectable }), [hasActions, reorderable, selectable])
   const layout = useDataGridLayout({ columns, fixed, id })
   const grid = useDataGridState({ pageSize: layout.pageSize, setPageSize: layout.setPageSize })
   const request = requestOf({ pageSize: layout.pageSize, queryState: grid.state })
   const page = useDataGridPage({ data, query, request })
   const order = useDataGridRowOrder({ pageIndex: grid.state.pageIndex, rows: page.rows })
-  const isServer = query !== undefined
-  const isStoredOrder = grid.state.sorting.length === 0 && grid.state.columnFilters.length === 0 && grid.state.globalFilter.length === 0
+  const isServer = Boolean(query)
+  const isFiltered = grid.state.globalFilter.length > 0 || grid.state.columnFilters.length > 0
   const tableColumns = useDataGridColumns({ columns, fixed, rowActions })
   const drag = useDataGridRowDrag({
     announce,
-    isEnabled: isStoredOrder,
+    isEnabled: !isFiltered && grid.state.sorting.length === 0,
     isServer,
     onPaginationChange: grid.onPaginationChange,
     onReorder,
@@ -89,7 +102,8 @@ export const useDataGrid = <TData extends DataGridRow>({
     pagination: grid.pagination,
     total: page.total ?? order.rows.length,
   })
-  const table = useAppTable({
+
+  return useAppTable({
     columns: tableColumns,
     data: order.rows,
     enableRowSelection: selectable,
@@ -100,6 +114,7 @@ export const useDataGrid = <TData extends DataGridRow>({
     meta: {
       announce,
       bulkActions,
+      clear: grid.clear,
 
       collectRows: (instance) => {
         if (query) {
@@ -112,8 +127,11 @@ export const useDataGrid = <TData extends DataGridRow>({
       commitSizing: layout.commitSizing,
       density: layout.density,
       drag,
+      empty,
+      emptyDescription,
       id,
       isChanged: layout.isChanged,
+      isFiltered,
       isLoading: page.isLoading,
       isRefreshing: page.isRefreshing,
       label,
@@ -140,6 +158,4 @@ export const useDataGrid = <TData extends DataGridRow>({
       pagination: grid.pagination,
     },
   })
-
-  return { grid, table }
 }

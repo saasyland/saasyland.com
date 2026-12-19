@@ -4,6 +4,8 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
+
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
 const COLUMNS = [
@@ -21,9 +23,14 @@ describe("data grid skeleton", () => {
   })
 
   it("adds the selection and actions columns when the grid has them", () => {
-    const { container } = renderWithRouter({ ui: <DataGridPending actionsWidth={96} columns={COLUMNS} isSelectable /> })
+    const { container } = renderWithRouter({ ui: <DataGridPending columns={COLUMNS} hasActions isSelectable /> })
 
-    expect([...container.querySelectorAll("col")].map((col) => col.style.width)).toStrictEqual(["", "200px", "120px", "96px"])
+    expect([...container.querySelectorAll("col")].map((col) => col.style.width)).toStrictEqual([
+      "",
+      "200px",
+      "120px",
+      `${String(DATA_GRID_ACTIONS_SIZE)}px`,
+    ])
     expect(container.querySelectorAll("tbody tr:first-child td")).toHaveLength(COLUMNS.length + 2)
   })
 })

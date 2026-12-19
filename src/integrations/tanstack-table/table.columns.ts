@@ -22,11 +22,15 @@ const NESTED_KEY_SEPARATOR = "."
 const NESTED_ID_SEPARATOR = "_"
 
 export const columnIdOf = <TData extends RowData>(column: ColumnDef<DataGridFeatures, TData>): string => {
-  if (column.id === undefined && "accessorKey" in column) {
+  if (typeof column.id === "string") {
+    return column.id
+  }
+
+  if ("accessorKey" in column) {
     return String(column.accessorKey).replaceAll(NESTED_KEY_SEPARATOR, NESTED_ID_SEPARATOR)
   }
 
-  return String(column.id ?? column.header)
+  return String(column.header)
 }
 
 export const columnLabel = <TData extends RowData>(column: Column<DataGridFeatures, TData>): string => {
@@ -208,7 +212,7 @@ export const exportValueOf = <TData extends RowData>({
 }): string => {
   const exported = column.columnDef.meta?.export
 
-  if (exported !== undefined) {
+  if (exported) {
     return exported(row)
   }
 

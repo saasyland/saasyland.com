@@ -36,7 +36,7 @@ export const DataGridColumnMenuMoveItems = ({
   const previous = region[position + PREVIOUS]
   const next = region[position + NEXT]
 
-  if (previous === undefined && next === undefined) {
+  if (!previous && !next) {
     return
   }
 
@@ -48,7 +48,7 @@ export const DataGridColumnMenuMoveItems = ({
     <>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        {previous !== undefined && (
+        {previous && (
           <DropdownMenuItem
             id={MOVE_ACTION.START}
             onAction={() => {
@@ -60,7 +60,7 @@ export const DataGridColumnMenuMoveItems = ({
             {t("moveStart")}
           </DropdownMenuItem>
         )}
-        {next !== undefined && (
+        {next && (
           <DropdownMenuItem
             id={MOVE_ACTION.END}
             onAction={() => {

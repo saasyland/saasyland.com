@@ -46,7 +46,7 @@ export const DataGridTableColumnResizer = ({
         }}
         onKeyDown={(event: KeyboardEvent<HTMLInputElement>) => {
           const step = RESIZE_STEPS[event.key]
-          if (step === undefined) {
+          if (typeof step !== "number") {
             return
           }
 

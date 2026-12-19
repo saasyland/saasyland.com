@@ -18,10 +18,12 @@ import { Popover, PopoverTrigger } from "~/src/presentation/components/shadcn/po
 import { DataGridFilterColumnChooser } from "~/src/presentation/components/custom/data-grid/data-grid-filter-column-chooser"
 import { DataGridFilterEditor } from "~/src/presentation/components/custom/data-grid/data-grid-filter-editor"
 
+const NO_COLUMN = ""
+
 export const DataGridFilterMenu = (): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters")
   const { table } = useDataGridTable()
-  const [columnId, setColumnId] = useState<string>()
+  const [columnId, setColumnId] = useState(NO_COLUMN)
   const filterable = filterableColumns(table)
   const editing = filterable.find(({ column }) => column.id === columnId)
   const active = table.state.columnFilters.length
@@ -30,7 +32,7 @@ export const DataGridFilterMenu = (): JSX.Element => {
     <PopoverTrigger
       onOpenChange={(isOpen) => {
         if (!isOpen) {
-          setColumnId(undefined)
+          setColumnId(NO_COLUMN)
         }
       }}
     >
@@ -45,13 +47,13 @@ export const DataGridFilterMenu = (): JSX.Element => {
       </Button>
       <Popover className={cn("w-72 p-2", { "sm:w-auto": editing?.filter.kind === DATA_GRID_FILTER.DATE_RANGE })} placement="bottom start">
         <Dialog aria-label={t("filter")} className="outline-hidden">
-          {editing === undefined && <DataGridFilterColumnChooser filterable={filterable} onChoose={setColumnId} />}
-          {editing !== undefined && (
+          {!editing && <DataGridFilterColumnChooser filterable={filterable} onChoose={setColumnId} />}
+          {editing && (
             <DataGridFilterEditor
               column={editing.column}
               filter={editing.filter}
               onBack={() => {
-                setColumnId(undefined)
+                setColumnId(NO_COLUMN)
               }}
             />
           )}

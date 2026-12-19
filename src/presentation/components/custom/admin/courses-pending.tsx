@@ -2,8 +2,6 @@ import type { JSX } from "react"
 
 import { usePendingRoute } from "~/src/hooks/use-pending-route"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
-
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
@@ -45,7 +43,7 @@ const COURSE_PENDING_COLUMNS = [
 export const AdminCoursesPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
     <PageHeaderPending actions={COURSE_LIST_ACTIONS} />
-    <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={COURSE_PENDING_COLUMNS} isReorderable isSelectable />
+    <DataGridPending columns={COURSE_PENDING_COLUMNS} hasActions isReorderable isSelectable />
   </div>
 )
 

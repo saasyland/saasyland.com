@@ -4,6 +4,7 @@ import { type DateDuration, type DateValue, today } from "@internationalized/dat
 import type { RangeValue } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
 import { type DataGridFilterColumn, dateRangeOf, dayOf, dayRange } from "~/src/integrations/tanstack-table/table.filters"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
@@ -21,16 +22,14 @@ const PRESET_SPANS = {
 
 export const DataGridFilterDateRangeFilter = <TData extends DataGridRow>({
   column,
-  label,
 }: {
   readonly column: DataGridFilterColumn<TData>
-  readonly label: string
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters.date")
   const timeZone = useTimeZoneName()
   const { from, to } = dateRangeOf(column)
-  const days = from !== undefined &&
-    to !== undefined && { defaultValue: { end: dayOf({ moment: to, timeZone }), start: dayOf({ moment: from, timeZone }) } }
+  const days = typeof from === "number" &&
+    typeof to === "number" && { defaultValue: { end: dayOf({ moment: to, timeZone }), start: dayOf({ moment: from, timeZone }) } }
 
   return (
     <div className="flex flex-col gap-3 sm:flex-row">
@@ -56,7 +55,7 @@ export const DataGridFilterDateRangeFilter = <TData extends DataGridRow>({
         })}
       </div>
       <RangeCalendar
-        aria-label={label}
+        aria-label={columnLabel(column)}
         className="mx-auto sm:mx-0"
         key={`${String(from)}-${String(to)}`}
         onChange={(value: RangeValue<DateValue>) => {

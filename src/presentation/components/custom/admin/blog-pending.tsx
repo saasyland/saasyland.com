@@ -1,7 +1,5 @@
 import type { JSX } from "react"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
@@ -35,7 +33,7 @@ const BLOG_POST_PENDING_COLUMNS = [
 export const AdminBlogPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">
     <PageHeaderPending actions={1} />
-    <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={BLOG_POST_PENDING_COLUMNS} />
+    <DataGridPending columns={BLOG_POST_PENDING_COLUMNS} hasActions />
   </div>
 )
 

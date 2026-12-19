@@ -43,7 +43,7 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
   readonly total: number
 }): DataGridRowDrag<TData> => {
   const t = useTranslations("components.custom.data-grid.rows")
-  const draggedRow = useRef<TData>(undefined)
+  const draggedFrom = useRef(0)
   const draggedRows = useRef<readonly TData[]>([])
   const start = pageIndex * pageSize
   const firstRow = isServer ? 0 : start
@@ -62,28 +62,27 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
 
   return {
     dragged: order.dragged,
-    isDragging: () => draggedRow.current !== undefined,
     isEnabled,
 
-    onDragEnd: (row, from, isDropped) => {
+    onDragEnd: ({ isDropped, row }) => {
+      const from = draggedFrom.current
       const rows = draggedRows.current
-      draggedRow.current = undefined
       order.setDragged(undefined)
       if (!isDropped) {
-        order.place(moveRow({ index: from + firstRow, row, rows }))
+        order.place(moveRow({ index: from, row, rows }))
 
         return
       }
 
-      const index = rows.indexOf(row) - firstRow
+      const index = rows.indexOf(row)
       if (index !== from) {
-        persist({ offset: index - from, position: start + index + FIRST_POSITION, row })
+        persist({ offset: index - from, position: start + index - firstRow + FIRST_POSITION, row })
       }
     },
 
     onDragOver: (row) => {
-      const dragged = draggedRow.current
-      if (dragged === undefined || dragged === row) {
+      const { dragged } = order
+      if (!dragged || dragged === row) {
         return
       }
 
@@ -92,13 +91,13 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
     },
 
     onDragStart: (row) => {
-      draggedRow.current = row
+      draggedFrom.current = order.rows.indexOf(row)
       draggedRows.current = order.rows
       order.setDragged(row)
     },
 
-    onStep: (row, step) => {
-      const index = order.rows.indexOf(row) + step
+    onStep: ({ offset, row }) => {
+      const index = order.rows.indexOf(row) + offset
 
       const position = start + index - firstRow + FIRST_POSITION
       if (position < FIRST_POSITION || position > total) {
@@ -111,7 +110,7 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
         onPaginationChange({ pageIndex: target, pageSize })
       }
 
-      persist({ offset: step, position, row })
+      persist({ offset, position, row })
     },
   }
 }

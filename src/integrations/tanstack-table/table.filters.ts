@@ -74,7 +74,7 @@ export const dayRange = ({
   to: toCalendarDate(end).add({ days: 1 }).toDate(timeZone).getTime() - LAST_MOMENT_OF_DAY_MS,
 })
 
-const isBound = (value: number | undefined): value is number => value !== undefined && !Number.isNaN(value)
+const isBound = (value: number | undefined): value is number => Number.isFinite(value)
 
 export const withBound = ({
   bound,
@@ -95,5 +95,5 @@ export const filterableColumns = <TData extends DataGridRow>(table: Table<DataGr
   table.getAllLeafColumns().flatMap((column) => {
     const filter = column.columnDef.meta?.filter
 
-    return filter === undefined ? [] : [{ column, filter }]
+    return filter ? [{ column, filter }] : []
   })

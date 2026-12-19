@@ -14,27 +14,25 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 
 const ROW_DRAG_TYPE = "application/x-data-grid-row"
 
-const ROW_STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 }
+const ROW_OFFSETS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 }
 
-export const DataGridRowHandle = ({ index, row }: { readonly index: number; readonly row: DataGridRow }): JSX.Element => {
+export const DataGridRowHandle = ({ row }: { readonly row: DataGridRow }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.rows")
   const {
     meta: { drag },
   } = useDataGridTable()
   const button = useRef<HTMLButtonElement>(null)
-  const from = useRef(index)
 
   return (
     <div
       className="flex justify-center"
       draggable={drag.isEnabled}
       onDragEnd={(event: DragEvent<HTMLDivElement>) => {
-        drag.onDragEnd(row, from.current, event.dataTransfer.dropEffect !== DROP_EFFECT.NONE)
+        drag.onDragEnd({ isDropped: event.dataTransfer.dropEffect !== DROP_EFFECT.NONE, row })
       }}
       onDragStart={(event: DragEvent<HTMLDivElement>) => {
         event.dataTransfer.effectAllowed = DROP_EFFECT.MOVE
         event.dataTransfer.setData(ROW_DRAG_TYPE, row.id)
-        from.current = index
         drag.onDragStart(row)
       }}
     >
@@ -43,14 +41,14 @@ export const DataGridRowHandle = ({ index, row }: { readonly index: number; read
         className="size-7 cursor-grab text-muted-foreground/60 hover:bg-transparent hover:text-foreground active:cursor-grabbing data-disabled:cursor-not-allowed"
         isDisabled={!drag.isEnabled}
         onKeyDown={(event) => {
-          const step = ROW_STEPS[event.key]
-          if (step === undefined) {
+          const offset = ROW_OFFSETS[event.key]
+          if (typeof offset !== "number") {
             return
           }
 
           event.preventDefault()
           flushSync(() => {
-            drag.onStep(row, step)
+            drag.onStep({ offset, row })
           })
           button.current?.focus()
         }}

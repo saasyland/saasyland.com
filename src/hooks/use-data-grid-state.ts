@@ -59,8 +59,8 @@ export const useDataGridState = ({
     onPaginationChange: (updater: Updater<PaginationState>) => {
       const next = functionalUpdate(updater, pagination)
 
-      const size = PAGE_SIZES.find((option) => option === next.pageSize)
-      if (size !== undefined && size !== pageSize) {
+      const size = PAGE_SIZES.find((option) => option === next.pageSize && option !== pageSize)
+      if (typeof size === "number") {
         setPageSize(size)
         setState((previous) => ({ ...previous, ...FIRST_PAGE }))
 

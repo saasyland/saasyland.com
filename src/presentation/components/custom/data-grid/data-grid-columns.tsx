@@ -31,9 +31,9 @@ export const useDataGridColumns = <TData extends DataGridRow>({
   useMemo(() => {
     const helper = createColumnHelper<DataGridFeatures, TData>()
     const filterable = columns.map((column): DataGridColumn<TData> => {
-      const kind = column.meta?.filter?.kind
+      const filter = column.meta?.filter
 
-      return kind === undefined ? column : { ...column, filterFn: DATA_GRID_FILTER_FNS[kind] }
+      return { ...column, ...(filter && { filterFn: DATA_GRID_FILTER_FNS[filter.kind] }) }
     })
     const select = helper.display({
       ...FIXED_COLUMN,
@@ -55,7 +55,7 @@ export const useDataGridColumns = <TData extends DataGridRow>({
 
     const leading = [...(fixed.selectable ? [select] : []), ...(fixed.reorderable ? [reorder] : []), ...filterable]
 
-    if (RowActions === undefined) {
+    if (!RowActions) {
       return leading
     }
 

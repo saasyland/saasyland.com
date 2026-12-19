@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX, PropsWithChildren } from "react"
 
 import { MoreHorizontal } from "lucide-react"
 
@@ -9,11 +9,7 @@ export const RowMenu = ({
   children,
   isPending = false,
   label,
-}: {
-  readonly children: ReactNode
-  readonly isPending?: boolean
-  readonly label: string
-}): JSX.Element => (
+}: PropsWithChildren<{ readonly isPending?: boolean; readonly label: string }>): JSX.Element => (
   <DropdownMenuTrigger>
     <Button aria-label={label} className="size-8 text-muted-foreground" isPending={isPending} size="icon" variant="ghost">
       <MoreHorizontal aria-hidden className="size-4" />

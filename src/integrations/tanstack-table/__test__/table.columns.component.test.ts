@@ -57,7 +57,7 @@ describe("data grid columns in a table", () => {
     const regionOf = (id: string): string[] => {
       const column = table.getColumn(id)
 
-      return column === undefined ? [] : columnRegion({ column, table }).map(({ id: regionId }) => regionId)
+      return column ? columnRegion({ column, table }).map(({ id: regionId }) => regionId) : []
     }
 
     expect(regionOf("name")).toStrictEqual(["name", "address_city"])

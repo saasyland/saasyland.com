@@ -1,7 +1,5 @@
 import type { JSX } from "react"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
@@ -46,7 +44,7 @@ const POLAR_PRODUCT_PENDING_COLUMNS = [
 ] as const
 
 export const PolarProductGridPending = (): JSX.Element => (
-  <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={POLAR_PRODUCT_PENDING_COLUMNS} isSelectable />
+  <DataGridPending columns={POLAR_PRODUCT_PENDING_COLUMNS} hasActions isSelectable />
 )
 
 export const AdminProductsPending = (): JSX.Element => (
@@ -74,9 +72,7 @@ const POLAR_DISCOUNT_PENDING_COLUMNS = [
   { cell: <Skeleton className="h-5.5 w-16 rounded-md" />, id: "status", width: POLAR_DISCOUNT_COLUMN_SIZES.status },
 ] as const
 
-export const PolarDiscountGridPending = (): JSX.Element => (
-  <DataGridPending actionsWidth={DATA_GRID_ACTIONS_SIZE} columns={POLAR_DISCOUNT_PENDING_COLUMNS} />
-)
+export const PolarDiscountGridPending = (): JSX.Element => <DataGridPending columns={POLAR_DISCOUNT_PENDING_COLUMNS} hasActions />
 
 export const AdminDiscountsPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col space-y-8">

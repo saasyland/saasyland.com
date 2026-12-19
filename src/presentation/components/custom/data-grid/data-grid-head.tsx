@@ -28,9 +28,11 @@ const COLUMN_DRAG_TYPE = "application/x-data-grid-column"
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const
 
 interface ColumnDragging {
-  readonly dragged: string | undefined
-  readonly setDragged: (columnId: string | undefined) => void
+  readonly dragged: string
+  readonly setDragged: (columnId: string) => void
 }
+
+const NO_COLUMN = ""
 
 export const DataGridHead = ({
   dragging,
@@ -52,11 +54,9 @@ export const DataGridHead = ({
   const isMovable = isDataColumn(column.id)
   const isEnd = column.columnDef.meta?.align === DATA_GRID_ALIGN.END
   const draggedColumn = table.getAllLeafColumns().find(({ id }) => id === dragging.dragged)
-  const accepts =
-    isMovable && draggedColumn !== undefined && draggedColumn.id !== column.id && draggedColumn.getIsPinned() === column.getIsPinned()
 
   const acceptColumn = (event: DragEvent<HTMLTableCellElement>): void => {
-    if (accepts) {
+    if (isMovable && draggedColumn && draggedColumn.id !== column.id && draggedColumn.getIsPinned() === column.getIsPinned()) {
       acceptMove(event)
       setIsDropTarget(true)
     }
@@ -78,7 +78,7 @@ export const DataGridHead = ({
       )}
       draggable={isMovable}
       onDragEnd={() => {
-        dragging.setDragged(undefined)
+        dragging.setDragged(NO_COLUMN)
       }}
       onDragEnter={acceptColumn}
       onDragLeave={() => {
@@ -93,12 +93,12 @@ export const DataGridHead = ({
       onDrop={(event: DragEvent<HTMLTableCellElement>) => {
         event.preventDefault()
         setIsDropTarget(false)
-        dragging.setDragged(undefined)
-        if (draggedColumn === undefined) {
-          return
+        dragging.setDragged(NO_COLUMN)
+        if (draggedColumn) {
+          announce(
+            t(reorderColumn({ column: draggedColumn, table, target: column }), { column: columnLabel(draggedColumn), target: label }),
+          )
         }
-
-        announce(t(reorderColumn({ column: draggedColumn, table, target: column }), { column: columnLabel(draggedColumn), target: label }))
       }}
       {...(pinning.isPinned && DATA_GRID_PINNED_CELL)}
       style={pinning.style}

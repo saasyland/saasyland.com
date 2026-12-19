@@ -4,6 +4,7 @@ import type { Selection } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { FOCUS_STRATEGY } from "~/src/integrations/react-aria/react-aria.constants"
+import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
 import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.features"
 import { type DataGridFilterColumn, type DataGridOptionsFilter, valuesOf } from "~/src/integrations/tanstack-table/table.filters"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
@@ -15,18 +16,16 @@ import { SelectItem, SelectList } from "~/src/presentation/components/shadcn/sel
 export const DataGridFilterOptionsList = <TData extends DataGridRow>({
   column,
   filter,
-  label,
 }: {
   readonly column: DataGridFilterColumn<TData>
   readonly filter: DataGridOptionsFilter
-  readonly label: string
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters.options")
   const isMultiple = filter.kind === DATA_GRID_FILTER.MULTI_SELECT
 
   return (
     <SelectList
-      aria-label={label}
+      aria-label={columnLabel(column)}
       autoFocus={filter.options.length < DATA_GRID_OPTION_SEARCH_MIN && FOCUS_STRATEGY.FIRST}
       className="max-h-64"
       escapeKeyBehavior="none"

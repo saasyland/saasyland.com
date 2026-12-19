@@ -23,7 +23,7 @@ export const useDataGridPage = <TData extends DataGridRow>({
   })
 
   return {
-    isLoading: query !== undefined && page.isPending,
+    isLoading: Boolean(query) && page.isPending,
     isRefreshing: page.isPlaceholderData,
     rows: page.data?.rows ?? data,
     total: page.data?.total,

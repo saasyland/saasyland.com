@@ -20,11 +20,9 @@ import { DataGridRowHandle } from "~/src/presentation/components/custom/data-gri
 const SELECTED_ROW = { "data-state": "selected" } as const
 
 export const DataGridBodyRow = ({
-  index,
   row,
   rowIndex,
 }: {
-  readonly index: number
   readonly row: Row<DataGridFeatures, DataGridRow>
   readonly rowIndex: number
 }): JSX.Element => {
@@ -39,14 +37,14 @@ export const DataGridBodyRow = ({
       className={cn("group/row", { "opacity-40": drag.dragged === row.original })}
       {...(row.getIsSelected() && SELECTED_ROW)}
       onDragEnter={(event: DragEvent<HTMLTableRowElement>) => {
-        if (drag.isDragging()) {
+        if (drag.dragged) {
           acceptMove(event)
         }
 
         drag.onDragOver(row.original)
       }}
       onDragOver={(event: DragEvent<HTMLTableRowElement>) => {
-        if (drag.isDragging()) {
+        if (drag.dragged) {
           acceptMove(event)
         }
       }}
@@ -73,7 +71,7 @@ export const DataGridBodyRow = ({
             {...(pinning.isPinned && DATA_GRID_PINNED_CELL)}
             style={pinning.style}
           >
-            {cell.column.id === REORDER_COLUMN_ID && <DataGridRowHandle index={index} row={row.original} />}
+            {cell.column.id === REORDER_COLUMN_ID && <DataGridRowHandle row={row.original} />}
             {cell.column.id !== REORDER_COLUMN_ID && <table.FlexRender cell={cell} />}
           </TableCell>
         )

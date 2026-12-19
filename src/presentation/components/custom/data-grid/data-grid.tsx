@@ -11,18 +11,14 @@ import { DataGridTable } from "~/src/presentation/components/custom/data-grid/da
 import { DataGridToolbar } from "~/src/presentation/components/custom/data-grid/data-grid-toolbar"
 
 export interface DataGridProps<TData extends DataGridRow> extends DataGridOptions<TData> {
-  readonly empty?: string
-  readonly emptyDescription?: string
   readonly isCompact?: boolean
 }
 
 export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>): JSX.Element => {
-  const { empty, emptyDescription, isCompact = false } = props
+  const { isCompact = false } = props
   const [announcement, setAnnouncement] = useState("")
   const [width, setWidth] = useState(0)
-  const { grid, table } = useDataGrid({ announce: setAnnouncement, options: props, width })
-  const { clear, state } = grid
-  const isFiltered = state.globalFilter.length > 0 || state.columnFilters.length > 0
+  const table = useDataGrid({ announce: setAnnouncement, options: props, width })
 
   return (
     <table.AppTable>
@@ -30,7 +26,7 @@ export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>)
         {!isCompact && <DataGridToolbar />}
         <DataGridSelection />
         <DataGridTable onWidth={setWidth}>
-          <DataGridEmpty description={emptyDescription} empty={empty} isFiltered={isFiltered} onClear={clear} />
+          <DataGridEmpty />
         </DataGridTable>
         {(!isCompact || table.getPageCount() > 1) && <DataGridPagination />}
         <div aria-live="polite" className="sr-only">

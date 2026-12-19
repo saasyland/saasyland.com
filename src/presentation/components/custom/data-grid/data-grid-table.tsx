@@ -22,7 +22,7 @@ export const DataGridTable = ({ children, onWidth }: PropsWithChildren<{ readonl
     meta: { density, isLoading, isRefreshing, label },
     table,
   } = useDataGridTable()
-  const [dragged, setDragged] = useState<string>()
+  const [dragged, setDragged] = useState("")
   const columns = table.getVisibleLeafColumns()
   const { rows } = table.getRowModel()
   const { pageIndex, pageSize } = table.state.pagination
@@ -79,7 +79,7 @@ export const DataGridTable = ({ children, onWidth }: PropsWithChildren<{ readonl
           {isLoading && <DataGridTableSkeletonRows columns={columns} />}
           {!isLoading &&
             rows.map((row, index) => (
-              <DataGridBodyRow index={index} key={row.id} row={row} rowIndex={pageIndex * pageSize + index + FIRST_BODY_ROW_INDEX} />
+              <DataGridBodyRow key={row.id} row={row} rowIndex={pageIndex * pageSize + index + FIRST_BODY_ROW_INDEX} />
             ))}
         </TableBody>
       </Table>

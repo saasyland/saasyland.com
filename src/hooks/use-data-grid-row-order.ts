@@ -18,7 +18,7 @@ export const useDataGridRowOrder = <TData extends DataGridRow>({
   const [order, setOrder] = useState<RowOrder<TData>>()
   const [moving, setMoving] = useState(0)
   const [dragged, setDragged] = useState<TData>()
-  const isMoved = order !== undefined && (order.source === rows || (moving > 0 && order.pageIndex === pageIndex))
+  const isMoved = order?.source === rows || (moving > 0 && order?.pageIndex === pageIndex)
 
   return {
     dragged,

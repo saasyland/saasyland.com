@@ -3,6 +3,7 @@ import { type JSX, useState } from "react"
 import { TextField } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { type DataGridFilterColumn, textOf } from "~/src/integrations/tanstack-table/table.filters"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
@@ -15,10 +16,8 @@ import { Input } from "~/src/presentation/components/shadcn/input"
 
 export const DataGridFilterTextFilter = <TData extends DataGridRow>({
   column,
-  label,
 }: {
   readonly column: DataGridFilterColumn<TData>
-  readonly label: string
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters.text")
   const [text, setText] = useState(() => textOf(column))
@@ -32,7 +31,7 @@ export const DataGridFilterTextFilter = <TData extends DataGridRow>({
 
   return (
     <TextField
-      aria-label={label}
+      aria-label={columnLabel(column)}
       autoFocus
       onChange={(value) => {
         setText(value)

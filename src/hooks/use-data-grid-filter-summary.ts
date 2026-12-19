@@ -9,14 +9,20 @@ const SUMMARY_LABELS_MAX = 2
 const BOUNDS = { AT_LEAST: "atLeast", AT_MOST: "atMost", BETWEEN: "between" } as const
 
 const shown = ({ show, value }: { readonly show: (value: number) => string; readonly value: number | undefined }): string =>
-  value === undefined ? "" : show(value)
+  typeof value === "number" ? show(value) : ""
 
-const boundsOf = ({ high, low }: { readonly high: unknown; readonly low: unknown }): (typeof BOUNDS)[keyof typeof BOUNDS] => {
-  if (low === undefined) {
+const boundsOf = ({
+  high,
+  low,
+}: {
+  readonly high: number | undefined
+  readonly low: number | undefined
+}): (typeof BOUNDS)[keyof typeof BOUNDS] => {
+  if (typeof low !== "number") {
     return BOUNDS.AT_MOST
   }
 
-  return high === undefined ? BOUNDS.AT_LEAST : BOUNDS.BETWEEN
+  return typeof high === "number" ? BOUNDS.BETWEEN : BOUNDS.AT_LEAST
 }
 
 export const useDataGridFilterSummary = (): (<TData extends DataGridRow>(

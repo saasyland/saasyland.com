@@ -117,7 +117,7 @@ const { licenseWebhookHandlers } = await import("~/src/modules/license/license.w
 
 Усі чотири серверні функції запускають `authorized()` і читають лише власний обліковий запис сесії, тож адміністратор бачить тут власні покупки, а покупки всіх клієнтів — в адмінпанелі ([Замовлення і клієнти](/docs/features/orders)). На запит рахунку замовлення, яке належить іншому обліковому запису або жодному, функція відповідає `NOT_FOUND`, не звертаючись до Polar. `requestCurrentOrderInvoice` додатково запускає `withRateLimit({ ...INVOICE_RATE_LIMIT, kind: INVOICE_RATE_LIMIT_KIND })` перед `authorized()`, бо кожен запит іде до API Polar з токеном організації.
 
-`AppBillingPending` (`custom/billing/billing-pending.tsx`) — скелетон сторінки: він читає кешовані замовлення й підписки та малює рядок для кожного вже завантаженого замовлення й підписки і кнопку порталу.
+`AppBillingPending` (`custom/billing/app-billing-pending.tsx`) — скелетон сторінки: він читає кешовані замовлення й підписки та малює рядок для кожного вже завантаженого замовлення й підписки і кнопку порталу.
 
 ## Клієнтський портал [#customer-portal]
 

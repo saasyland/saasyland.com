@@ -117,7 +117,7 @@ Die ersten beiden Elemente von `POLAR_EVENT_HANDLERS` (siehe [Webhooks](#webhook
 
 Die vier Server-Funktionen führen `authorized()` aus und lesen nur das eigene Konto der Sitzung, sodass ein Administrator hier seine eigenen Käufe sieht und die aller Kunden im Adminbereich ([Bestellungen und Kunden](/docs/features/orders)). Die Rechnung einer Bestellung, die einem anderen Konto oder keinem Konto gehört, wird mit `NOT_FOUND` beantwortet, ohne Polar zu fragen. `requestCurrentOrderInvoice` führt vor `authorized()` zusätzlich `withRateLimit({ ...INVOICE_RATE_LIMIT, kind: INVOICE_RATE_LIMIT_KIND })` aus, weil jede Anfrage mit dem Token der Organisation an die API von Polar geht.
 
-`AppBillingPending` (`custom/billing/billing-pending.tsx`) ist das Skeleton der Seite: Es liest die gecachten Bestellungen und Abonnements und zeichnet eine Zeile für jede bereits geladene Bestellung und jedes bereits geladene Abonnement sowie die Portal-Schaltfläche.
+`AppBillingPending` (`custom/billing/app-billing-pending.tsx`) ist das Skeleton der Seite: Es liest die gecachten Bestellungen und Abonnements und zeichnet eine Zeile für jede bereits geladene Bestellung und jedes bereits geladene Abonnement sowie die Portal-Schaltfläche.
 
 ## Kundenportal [#customer-portal]
 

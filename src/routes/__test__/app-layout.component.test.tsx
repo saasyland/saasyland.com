@@ -99,8 +99,8 @@ vi.mock("~/src/presentation/components/custom/courses/continue-learning", () => 
 }))
 vi.mock("~/src/presentation/components/custom/billing/recent-orders", () => ({
   RecentOrders: () => <section aria-label={ORDERS_SECTION} />,
-  loadRecentOrders: loadSectionMock,
 }))
+vi.mock("~/src/lib/recent-orders", () => ({ loadRecentOrders: loadSectionMock }))
 vi.mock(import("~/src/modules/user/use-cases/confirm-account-deletion"), () => ({
   confirmAccountDeletionMutation: { mutationFn: confirmDeletionMock, mutationKey: USER_MUTATION_KEYS.CONFIRM_ACCOUNT_DELETION },
 }))

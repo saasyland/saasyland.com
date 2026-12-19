@@ -15,7 +15,7 @@ import type { Subscription } from "~/src/modules/subscription/subscription.types
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
-import { AppBillingPending } from "~/src/presentation/components/custom/billing/billing-pending"
+import { AppBillingPending } from "~/src/presentation/components/custom/billing/app-billing-pending"
 
 import { routeTree } from "~/src/routeTree.gen"
 

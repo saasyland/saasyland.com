@@ -11,6 +11,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 
 import { loadLicenseOverview } from "~/src/lib/license-overview"
+import { loadRecentOrders } from "~/src/lib/recent-orders"
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
@@ -19,7 +20,7 @@ import { LicenseOverview } from "~/src/presentation/components/custom/app/licens
 import { LicenseSummary } from "~/src/presentation/components/custom/app/license-summary"
 import { QuickStart } from "~/src/presentation/components/custom/app/quick-start"
 import { SupportPerks } from "~/src/presentation/components/custom/app/support-perks"
-import { RecentOrders, loadRecentOrders } from "~/src/presentation/components/custom/billing/recent-orders"
+import { RecentOrders } from "~/src/presentation/components/custom/billing/recent-orders"
 import { ContinueLearning, loadContinueLearning } from "~/src/presentation/components/custom/courses/continue-learning"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 

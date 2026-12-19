@@ -117,7 +117,7 @@ const { licenseWebhookHandlers } = await import("~/src/modules/license/license.w
 
 4 つのサーバー関数はいずれも `authorized()` を実行し、セッション自身のアカウントだけを読み取ります。そのため管理者は、ここでは自分の購入を、管理画面ではすべての顧客の購入を確認します（[注文と顧客](/docs/features/orders)）。別のアカウントの注文や、どのアカウントにも属さない注文の請求書を求めると、Polar に問い合わせることなく `NOT_FOUND` を返します。 `requestCurrentOrderInvoice` は、リクエストごとに組織のトークンで Polar API を呼ぶため、`authorized()` の前に `withRateLimit({ ...INVOICE_RATE_LIMIT, kind: INVOICE_RATE_LIMIT_KIND })` も実行します。
 
-`AppBillingPending`（`custom/billing/billing-pending.tsx`）はこのページのスケルトンです。キャッシュ済みの注文とサブスクリプションを読み取り、読み込み済みの注文とサブスクリプションごとの行とポータルのボタンを描画します。
+`AppBillingPending`（`custom/billing/app-billing-pending.tsx`）はこのページのスケルトンです。キャッシュ済みの注文とサブスクリプションを読み取り、読み込み済みの注文とサブスクリプションごとの行とポータルのボタンを描画します。
 
 ## カスタマーポータル [#customer-portal]
 

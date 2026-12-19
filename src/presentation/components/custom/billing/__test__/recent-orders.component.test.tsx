@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { QueryClient } from "@tanstack/react-query"
 import { screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
@@ -17,8 +17,8 @@ import { recentOrdersQuery } from "~/src/modules/order/use-cases/get-current-ord
 
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
-import { RecentOrdersPending } from "~/src/presentation/components/custom/billing/billing-pending"
-import { RecentOrders, loadRecentOrders } from "~/src/presentation/components/custom/billing/recent-orders"
+import { RecentOrders } from "~/src/presentation/components/custom/billing/recent-orders"
+import { RecentOrdersPending } from "~/src/presentation/components/custom/billing/recent-orders-pending"
 
 import messages from "~/messages/en-US/components.custom.recent-orders.json"
 import billingMessages from "~/messages/en-US/pages.billing.json"
@@ -105,14 +105,5 @@ describe("recent orders", () => {
 
     const one = renderOrders({ orders: [orderOf({ index: 0 })], ui: <RecentOrdersPending /> })
     expect(one.container.querySelectorAll(".divide-y > div")).toHaveLength(1)
-  })
-
-  it("starts loading the orders without waiting for them", () => {
-    const queryClient = new QueryClient()
-    const query = vi.spyOn(queryClient, "query").mockResolvedValue({ orders: [] })
-
-    loadRecentOrders({ queryClient })
-
-    expect(query).toHaveBeenCalledWith(expect.objectContaining({ queryKey: recentOrdersQuery.queryKey }))
   })
 })

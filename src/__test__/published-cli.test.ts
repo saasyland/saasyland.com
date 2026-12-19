@@ -1,17 +1,16 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { CLI_PACKAGE, CLI_PACKAGE_SPEC, CLI_RELEASE_CHANNEL } from "~/src/data/cli"
+import { CLI_CONTRACT_PACKAGE, CLI_PACKAGE, CLI_PACKAGE_SPEC, CLI_RELEASE_CHANNEL } from "~/src/data/cli"
 
 import { PINNED_CLI_SPEC, publishedCliSpec } from "~/e2e/deployed/cli"
 import playwrightConfig, { DEPLOYED_PROJECT } from "~/e2e/playwright.config"
 import manifest from "~/package.json" with { type: "json" }
 
-const CONTRACT_PACKAGE = "@saasyland/stack"
 const EXACT_VERSION = /^\d+\.\d+\.\d+(?:-[a-z]+\.\d+)?$/u
 
 describe("the published CLI the browser suite runs", () => {
   it("is the exact release of the contract package the site is built against in every project a pull request runs", () => {
-    const version = manifest.dependencies[CONTRACT_PACKAGE]
+    const version = manifest.dependencies[CLI_CONTRACT_PACKAGE]
     const projects = (playwrightConfig.projects ?? []).map(({ name = "" }) => name)
 
     expect(version).toMatch(EXACT_VERSION)

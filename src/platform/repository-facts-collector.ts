@@ -47,6 +47,8 @@ import { COURSE_CURRICULUM_FILE } from "~/src/modules/course/course.constants"
 import { BUNDLE_BINDING, LICENSE_API_ENDPOINTS } from "~/src/modules/license/license.constants"
 import { LOCAL_ADMIN } from "~/src/modules/user/user.constants"
 
+import { CLI_CONTRACT_PACKAGE } from "~/src/data/cli"
+
 import { countWords } from "~/src/lib/word-count"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
@@ -68,7 +70,6 @@ const FLOW_CHECK_COMMAND = "bun run check:flows"
 const I18N_CHECK_COMMAND = "bun run check:i18n"
 const COVERAGE_SUMMARY_REPORTER = "json-summary"
 const COVERAGE_SUMMARY_FILE = "coverage-summary.json"
-const CLI_CONTRACT_PACKAGE = "@saasyland/stack"
 const JOURNEY_SPEC = "journey.spec.ts"
 const GLOBAL_STYLESHEET = "src/presentation/styles/globals.css"
 const PIXELS_PER_REM = 16

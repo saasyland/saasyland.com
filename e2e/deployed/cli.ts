@@ -10,7 +10,7 @@ import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CLI_PACKAGE, CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
+import { CLI_CONTRACT_PACKAGE, CLI_PACKAGE, CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
 import { DEPLOYED_PROJECT } from "~/e2e/playwright.config"
@@ -35,9 +35,7 @@ const CLI_STATUS = {
   SUCCESS: "success",
 } as const
 
-const CONTRACT_PACKAGE = "@saasyland/stack"
-
-export const PINNED_CLI_SPEC = `${CLI_PACKAGE}@${manifest.dependencies[CONTRACT_PACKAGE]}`
+export const PINNED_CLI_SPEC = `${CLI_PACKAGE}@${manifest.dependencies[CLI_CONTRACT_PACKAGE]}`
 
 export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
 

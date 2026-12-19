@@ -20,7 +20,7 @@ import {
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { REGIONAL_DISCOUNT_FORMAT, TIER_PRICE_SLOT, regionName } from "~/src/modules/license/license.pricing"
 
-import { chooseRegionalPricing, useRegionalPricingDeclined } from "~/src/hooks/use-regional-pricing"
+import { useRegionalPricingDeclined } from "~/src/hooks/use-regional-pricing"
 import { useTierPriceText, useTierPrices } from "~/src/hooks/use-tier-prices"
 
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
@@ -30,6 +30,7 @@ import { FEATURE_STATUS, type FeatureStatus, MARKETING_SECTION_IDS } from "~/src
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { cn } from "~/src/lib/cn"
+import { chooseRegionalPricing } from "~/src/lib/regional-pricing"
 import { absoluteUrl, localizedUrl } from "~/src/lib/seo"
 import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 

@@ -1,13 +1,9 @@
 import { useSyncExternalStore } from "react"
 
-import { noop } from "@tanstack/react-query"
-
-import { readBodyStamp } from "~/src/lib/body-stamp"
-
-const subscribeToStamp = (): (() => void) => noop
+import { readBodyStamp, subscribeToBodyStamps } from "~/src/lib/body-stamp"
 
 export const useBodyStamp = (attribute: string): string => {
   const readStamp = (): string => readBodyStamp(attribute)
 
-  return useSyncExternalStore(subscribeToStamp, readStamp, readStamp)
+  return useSyncExternalStore(subscribeToBodyStamps, readStamp, readStamp)
 }

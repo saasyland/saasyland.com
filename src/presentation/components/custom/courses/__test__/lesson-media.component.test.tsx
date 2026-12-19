@@ -1,7 +1,7 @@
-import type { ReactNode } from "react"
+import { type ReactNode, useSyncExternalStore } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
-import { cleanup, screen } from "@testing-library/react"
+import { act, cleanup, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import type { MediaTextCue } from "@videojs/react"
 import { IntlProvider } from "use-intl"
@@ -27,6 +27,8 @@ const player = vi.hoisted(() => ({ play: vi.fn<() => Promise<void>>(), seek: vi.
 const playerProps = vi.hoisted(() => new Map<"props", { readonly poster: unknown; readonly title: unknown }>())
 const container = vi.hoisted(() => new Map<"element", HTMLElement>())
 const cues = vi.hoisted(() => new Map<"active" | "all", MediaTextCue[]>())
+const cueListeners = vi.hoisted(() => new Set<() => void>())
+const NO_CUES = vi.hoisted((): MediaTextCue[] => [])
 const scrollIntoView = vi.hoisted(() => vi.fn<(options?: boolean | ScrollIntoViewOptions) => void>())
 const createTrack = vi.hoisted(() => vi.fn<(init: unknown) => undefined>())
 
@@ -41,7 +43,18 @@ vi.mock("@videojs/react/video", () => ({
 }))
 
 vi.mock("@videojs/react", () => ({
-  useActiveTextCues: () => cues.get("active") ?? [],
+  useActiveTextCues: () =>
+    useSyncExternalStore(
+      (listener) => {
+        cueListeners.add(listener)
+
+        return () => {
+          cueListeners.delete(listener)
+        }
+      },
+      () => cues.get("active") ?? NO_CUES,
+    ),
+
   useContainer: () => container.get("element"),
   useCreateTextTrack: createTrack,
   useTextCues: () => cues.get("all") ?? [],
@@ -86,6 +99,18 @@ const MOMENTS = [
 const FIRST_CUE: MediaTextCue = { endTime: 1, id: "first", startTime: 0, text: "Every feature starts at a module." }
 const SECOND_CUE: MediaTextCue = { endTime: 62, id: "second", startTime: 61, text: "Open the modules folder." }
 const CUES = [FIRST_CUE, SECOND_CUE]
+const CUE_TOP = 240
+const TRANSCRIPT_HEIGHT = 384
+const CUE_SCROLL_TOP = 112
+
+const playCues = (active: MediaTextCue[]): void => {
+  cues.set("active", active)
+  act(() => {
+    for (const listener of cueListeners) {
+      listener()
+    }
+  })
+}
 
 const render = ({
   locale = "en-US",
@@ -220,6 +245,23 @@ describe("LessonTranscript", () => {
     await user.click(screen.getByRole("button", { name: "0:00 Every feature starts at a module." }))
 
     expect(player.seek).toHaveBeenCalledWith(0)
+  })
+
+  it("keeps the line playing now a third of the way down the transcript as the video plays", () => {
+    vi.spyOn(HTMLElement.prototype, "offsetTop", "get").mockReturnValue(CUE_TOP)
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(TRANSCRIPT_HEIGHT)
+    const scrollTop = vi.spyOn(Element.prototype, "scrollTop", "set")
+    cues.set("all", CUES)
+    cues.set("active", [FIRST_CUE])
+    render({ ui: <LessonTranscript courseSlug={COURSE_SLUG} lessonSlug={LESSON_SLUG} /> })
+
+    expect(scrollTop).toHaveBeenCalledExactlyOnceWith(CUE_SCROLL_TOP)
+    expect(scrollTop.mock.contexts).toStrictEqual([screen.getByRole("list")])
+
+    playCues([SECOND_CUE])
+    expect(scrollTop).toHaveBeenCalledTimes(2)
+    playCues([])
+    expect(scrollTop).toHaveBeenCalledTimes(2)
   })
 
   it("falls back to the English captions, then to the first ones", () => {

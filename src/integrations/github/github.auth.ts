@@ -81,7 +81,7 @@ const requestInstallationToken = async (credentials: GitHubAppCredentials): Prom
 export const installationToken = async (credentials: GitHubAppCredentials): Promise<string> => {
   const cached = cachedTokenSchema.safeParse(await env.CACHE.get(GITHUB_TOKEN_CACHE_KEY, "json")).data
 
-  if (!cached || cached.expiresAt - Date.now() < GITHUB_TOKEN_REFRESH_MARGIN_MS) {
+  if (cached === undefined || cached.expiresAt - Date.now() < GITHUB_TOKEN_REFRESH_MARGIN_MS) {
     return requestInstallationToken(credentials)
   }
 

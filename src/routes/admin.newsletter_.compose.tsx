@@ -14,7 +14,7 @@ import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminNewsletterComposePending } from "~/src/presentation/components/custom/admin/newsletter-pending"
+import { AdminNewsletterComposePending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-compose-pending"
 import { NewsletterIssueForm } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-form"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 

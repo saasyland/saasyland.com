@@ -1,73 +1,26 @@
-import { type JSX, useMemo } from "react"
+import { useMemo } from "react"
 
-import { type CellContext, createColumnHelper } from "@tanstack/react-table"
-import { useFormatter, useTranslations } from "use-intl/react"
+import { createColumnHelper } from "@tanstack/react-table"
+import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import {
-  NEWSLETTER_SOURCES,
-  NEWSLETTER_STATUS,
-  NEWSLETTER_STATUSES,
-} from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_SOURCES, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.types"
 
-import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
+import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/theme/newsletter-columns"
 
-import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/newsletter-pending"
+import { NewsletterSubscriberEmailCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-email-cell"
+import { NewsletterSubscriberLocaleCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-locale-cell"
+import { NewsletterSubscriberSourceCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-source-cell"
+import { NewsletterSubscriberStatusCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-status-cell"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
-
-const NEWSLETTER_SUBSCRIBER_STATUS_BADGES: Record<(typeof NEWSLETTER_STATUSES)[number], BadgeVariant> = {
-  [NEWSLETTER_STATUS.PENDING]: "warning",
-  [NEWSLETTER_STATUS.SUBSCRIBED]: "accent",
-  [NEWSLETTER_STATUS.UNSUBSCRIBED]: "neutral",
-}
+import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
 
 type SubscriberRow = NewsletterSubscriber["listRow"]
 
 export const NEWSLETTER_SUBSCRIBER_GRID_ID = "newsletter-subscribers"
-
-const EmailCell = ({ getValue }: CellContext<DataGridFeatures, SubscriberRow, string>): JSX.Element => (
-  <span className="block truncate font-medium text-foreground" title={getValue()}>
-    {getValue()}
-  </span>
-)
-
-const StatusCell = ({ getValue }: CellContext<DataGridFeatures, SubscriberRow, SubscriberRow["status"]>): JSX.Element => {
-  const t = useTranslations("pages.admin.newsletter.subscribers.status")
-
-  return <Badge variant={NEWSLETTER_SUBSCRIBER_STATUS_BADGES[getValue()]}>{t(getValue())}</Badge>
-}
-
-const DateCell = <TValue extends Date | null>({ getValue }: CellContext<DataGridFeatures, SubscriberRow, TValue>): JSX.Element => {
-  const t = useTranslations()
-  const format = useFormatter()
-
-  const value = getValue()
-
-  if (value === null) {
-    return <span className="text-sm text-muted-foreground">{t("pages.admin.newsletter.subscribers.notConfirmed")}</span>
-  }
-
-  return (
-    <time className="text-sm text-muted-foreground" dateTime={value.toISOString()} title={t("auth.dates.dateTime", { value })}>
-      {format.dateTime(value, "date")}
-    </time>
-  )
-}
-
-const LocaleCell = ({ getValue }: CellContext<DataGridFeatures, SubscriberRow, SubscriberRow["locale"]>): JSX.Element => {
-  const t = useTranslations("locales")
-
-  return <span className="text-sm text-muted-foreground">{t(getValue())}</span>
-}
-
-const SourceCell = ({ getValue }: CellContext<DataGridFeatures, SubscriberRow, SubscriberRow["source"]>): JSX.Element => {
-  const t = useTranslations("pages.admin.newsletter.subscribers.source")
-
-  return <span className="text-sm text-muted-foreground">{t(getValue())}</span>
-}
 
 const columnHelper = createColumnHelper<DataGridFeatures, SubscriberRow>()
 
@@ -78,13 +31,13 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
     () =>
       columnHelper.columns([
         columnHelper.accessor("email", {
-          cell: EmailCell,
+          cell: ({ getValue }) => <NewsletterSubscriberEmailCell email={getValue()} />,
           header: t("pages.admin.newsletter.subscribers.table.email"),
           meta: { pinned: DATA_GRID_PIN.START },
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.email,
         }),
         columnHelper.accessor("status", {
-          cell: StatusCell,
+          cell: ({ getValue }) => <NewsletterSubscriberStatusCell status={getValue()} />,
           header: t("pages.admin.newsletter.subscribers.table.status"),
           meta: {
             export: ({ status }) => t(`pages.admin.newsletter.subscribers.status.${status}`),
@@ -97,19 +50,19 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.status,
         }),
         columnHelper.accessor("createdAt", {
-          cell: DateCell,
+          cell: ({ getValue }) => <DataGridDateCell date={getValue()} />,
           header: t("pages.admin.newsletter.subscribers.table.createdAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.createdAt,
         }),
         columnHelper.accessor("subscribedAt", {
-          cell: DateCell,
+          cell: ({ getValue }) => <DataGridDateCell date={getValue()} fallback={t("pages.admin.newsletter.subscribers.notConfirmed")} />,
           header: t("pages.admin.newsletter.subscribers.table.subscribedAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.subscribedAt,
         }),
         columnHelper.accessor("locale", {
-          cell: LocaleCell,
+          cell: ({ getValue }) => <NewsletterSubscriberLocaleCell locale={getValue()} />,
           header: t("pages.admin.newsletter.subscribers.table.locale"),
           meta: {
             filter: {
@@ -120,7 +73,7 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.locale,
         }),
         columnHelper.accessor("source", {
-          cell: SourceCell,
+          cell: ({ getValue }) => <NewsletterSubscriberSourceCell source={getValue()} />,
           enableSorting: false,
           header: t("pages.admin.newsletter.subscribers.table.source"),
           meta: {

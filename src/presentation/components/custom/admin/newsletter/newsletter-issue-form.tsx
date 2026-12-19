@@ -7,16 +7,11 @@ import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 import { v7 } from "uuid"
 
-import { type StringField, fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import {
-  NEWSLETTER_ISSUE_STATUS,
-  NEWSLETTER_ISSUE_TEXT,
-  NEWSLETTER_ISSUE_VALIDATION_PARAMS,
-  type NewsletterIssueText,
-} from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE_STATUS, NEWSLETTER_ISSUE_TEXT } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
 import { createNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/create-newsletter-issue"
@@ -37,77 +32,20 @@ import {
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
-import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
-import { Input } from "~/src/presentation/components/shadcn/input"
-import { Textarea } from "~/src/presentation/components/shadcn/textarea"
+import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
 import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { NewsletterIssueField } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-field"
 import { NewsletterIssuePreview } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-preview"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 import { ROUTES } from "~/src/routes"
 
 const NEW_ISSUE: NewsletterIssue["issueTexts"] = { body: { [I18N.DEFAULT_LOCALE]: "" }, subject: { [I18N.DEFAULT_LOCALE]: "" } }
 
-interface IssueFieldProps {
-  readonly field: StringField
-  readonly label: string
-  readonly locale: SupportedLocale
-  readonly text: NewsletterIssueText
-}
-
-const IssueField = ({ field, label, locale, text }: IssueFieldProps): JSX.Element => {
-  const id = `newsletter-issue-${text}-${locale}`
-  const control = {
-    "aria-describedby": `${id}-error`,
-    "aria-invalid": isFieldInvalid(field),
-    id,
-    lang: locale,
-    name: field.name,
-    onBlur: field.handleBlur,
-    value: field.state.value ?? "",
-  }
-
-  return (
-    <Field data-invalid={isFieldInvalid(field)}>
-      <div className="flex items-center justify-between gap-3">
-        <FieldLabel htmlFor={id}>{label}</FieldLabel>
-        <span className="font-mono text-spec text-muted-foreground">{locale}</span>
-      </div>
-      {text === NEWSLETTER_ISSUE_TEXT.SUBJECT && (
-        <Input
-          {...control}
-          onChange={(event) => {
-            field.handleChange(event.target.value)
-          }}
-        />
-      )}
-      {text === NEWSLETTER_ISSUE_TEXT.BODY && (
-        <Textarea
-          {...control}
-          className="min-h-80"
-          onChange={(event) => {
-            field.handleChange(event.target.value)
-          }}
-        />
-      )}
-      {isFieldInvalid(field) && (
-        <ValidationFieldError
-          id={`${id}-error`}
-          message={fieldErrorMessage(field.state.meta.errors)}
-          namespace="newsletter-issue.validations"
-          params={NEWSLETTER_ISSUE_VALIDATION_PARAMS}
-        />
-      )}
-    </Field>
-  )
-}
-
 const useIssueSending = () => {
   const router = useRouter()
   const errorMessage = useErrorMessage()
-  const [startedIssueId, setStartedIssueId] = useState<string>()
 
   const create = useMutation({
     ...createNewsletterIssueMutation,
@@ -122,8 +60,7 @@ const useIssueSending = () => {
     isPending: create.isPending || sending.isPending,
 
     send: (texts: NewsletterIssue["issueTexts"]) => {
-      const issueId = startedIssueId ?? v7()
-      setStartedIssueId(issueId)
+      const issueId = create.variables?.issueId ?? v7()
       create.mutate(
         { ...texts, issueId },
         {
@@ -187,10 +124,10 @@ export const NewsletterIssueForm = (): JSX.Element => {
             <FieldGroup>
               <FormLanguages languages={languages} />
               <form.Field key={`subject-${locale}`} name={`subject.${locale}`}>
-                {(field) => <IssueField field={field} label={t("form.subject")} locale={locale} text={NEWSLETTER_ISSUE_TEXT.SUBJECT} />}
+                {(field) => <NewsletterIssueField field={field} locale={locale} text={NEWSLETTER_ISSUE_TEXT.SUBJECT} />}
               </form.Field>
               <form.Field key={`body-${locale}`} name={`body.${locale}`}>
-                {(field) => <IssueField field={field} label={t("form.body")} locale={locale} text={NEWSLETTER_ISSUE_TEXT.BODY} />}
+                {(field) => <NewsletterIssueField field={field} locale={locale} text={NEWSLETTER_ISSUE_TEXT.BODY} />}
               </form.Field>
               <p className="text-spec text-muted-foreground">{t("form.hint")}</p>
             </FieldGroup>

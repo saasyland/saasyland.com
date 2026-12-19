@@ -5,7 +5,7 @@ metaTitle: "ニュースレター：購読者の管理と各号の配信"
 metaDescription: "管理画面の購読者一覧と CSV エクスポート、プレビュー付きで各言語の号を作成する方法、二重送信しないバッチで Resend から配信する仕組み。"
 ---
 
-訪問者はフッターから開発日誌に登録し、メールでアドレスを確認します（[ランディングページ](/docs/features/landing-page#newsletter)）。管理者は `/admin/newsletter` で登録を確認し、号を配信します。ニュースレターの[機能](/docs/conventions/testing#tests-follow-the-features)は `src/data/navigation.ts` でこのページをサイドバーのコンテンツグループに追加し、`NEWSLETTER_TABS`（`newsletter-pending.tsx`）の「購読者」と「配信履歴」のタブを並べます。ダッシュボードのニュースレター購読者タイルからもこのページへ移動できます（[管理ダッシュボード](/docs/features/admin-dashboard#new-subscribers)）。以下のサーバー関数は、管理者と編集者が持つ `newsletter` ステートメントを指定して `authorized(...)` を実行します。一覧と件数には `read`、新しい号の作成には `create`、その配信には `send` が必要です。顧客ワークスペースのスイッチが呼び出す 2 つのサーバー関数だけは、セッションがあれば呼び出せます（[顧客ワークスペース](#in-the-workspace)）。
+訪問者はフッターから開発日誌に登録し、メールでアドレスを確認します（[ランディングページ](/docs/features/landing-page#newsletter)）。管理者は `/admin/newsletter` で登録を確認し、号を配信します。ニュースレターの[機能](/docs/conventions/testing#tests-follow-the-features)は `src/data/navigation.ts` でこのページをサイドバーのコンテンツグループに追加し、`NEWSLETTER_TABS`（`src/data/newsletter.ts`）の「購読者」と「配信履歴」のタブを並べます。ダッシュボードのニュースレター購読者タイルからもこのページへ移動できます（[管理ダッシュボード](/docs/features/admin-dashboard#new-subscribers)）。以下のサーバー関数は、管理者と編集者が持つ `newsletter` ステートメントを指定して `authorized(...)` を実行します。一覧と件数には `read`、新しい号の作成には `create`、その配信には `send` が必要です。顧客ワークスペースのスイッチが呼び出す 2 つのサーバー関数だけは、セッションがあれば呼び出せます（[顧客ワークスペース](#in-the-workspace)）。
 
 ## 購読者 [#subscribers]
 
@@ -30,7 +30,7 @@ metaDescription: "管理画面の購読者一覧と CSV エクスポート、プ
 
 配信は `src/modules/newsletter-issue/use-cases/` の 2 つのサーバー関数で行います。
 
-1. `createNewsletterIssue` は、フォームを開いたときに一度だけ生成される ID で号を `newsletter_issue` に保存し、受信者を数えます。受信者は、ステータスが `subscribed` で、その時点より前に確認した購読者です。同じ ID でもう一度実行しても何も書き込みません。
+1. `createNewsletterIssue` は、フォームが最初の送信時に生成し、再試行のたびに使い回す ID で号を `newsletter_issue` に保存し、受信者を数えます。受信者は、ステータスが `subscribed` で、その時点より前に確認した購読者です。同じ ID でもう一度実行しても何も書き込みません。
 2. `sendNewsletterIssue` は号を <RepositoryFact name="newsletterLeaseSeconds" unit="second" /> 確保し、`sendBatchEmails`（`src/integrations/resend/resend.utils.ts`）で <RepositoryFact name="newsletterBatchSize" /> 通のバッチを最大 <RepositoryFact name="newsletterBatchesPerStep" /> 個、Resend へのリクエストを 1 つずつ順に送ります。バッチごとに、最後に届けた購読者と送ったメールの数を記録します。進行状況を返し、号の配信が終わるまで `sendNewsletterIssueMutation` が繰り返し呼び出します。
 
 1 回のリクエストで送るメールは最大 <RepositoryFact name="newsletterStepRecipients" /> 通なので、リストがどれほど長くても各リクエストは Worker の制限内に収まり、リクエストを 1 つずつ送ることで Resend のレート制限も守れます。どちらの関数も、1 つのクライアントアドレスから 1 分あたり <RepositoryFact name="newsletterRateLimit" /> 回まで受け付けます。

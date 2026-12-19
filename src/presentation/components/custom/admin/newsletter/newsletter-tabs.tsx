@@ -2,9 +2,9 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { TabsLink, TabsList } from "~/src/presentation/components/shadcn/tabs"
+import { NEWSLETTER_TABS } from "~/src/data/newsletter"
 
-import { NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter-pending"
+import { TabsLink, TabsList } from "~/src/presentation/components/shadcn/tabs"
 
 export const NewsletterTabs = (): JSX.Element => {
   const t = useTranslations()

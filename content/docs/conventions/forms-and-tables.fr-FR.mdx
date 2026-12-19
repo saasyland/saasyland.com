@@ -173,8 +173,8 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 
 - `header` est le libellé traduit, sous forme de chaîne ; la grille en a besoin comme texte pour ses menus, ses puces, ses annonces et le CSV.
 - `meta.filter` déclare le type de filtre et, pour un choix, ses options ; `meta.hidden` et `meta.pinned` définissent la disposition par défaut ; `meta.export` écrit le texte CSV.
-- Chaque cellule est un petit composant du même fichier qui lit ses propres traductions (`StatusCell`, `CountryCell`) et, pour les actions, ses propres mutations.
-- Les largeurs de départ se trouvent dans une constante du squelette de la route (`ORDER_COLUMN_SIZES` dans `payments-pending.tsx`), que les colonnes importent, si bien que le squelette les dessine sans charger les colonnes.
+- Chaque cellule est un composant dans son propre fichier à côté des colonnes, `<entity>-<column>-cell.tsx`, qui reçoit en prop la valeur qu’elle affiche et lit ses propres traductions et, pour les actions, ses propres mutations. La colonne l’affiche depuis une fonction fléchée : `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` dans `newsletter-issue-columns.tsx`. Une cellule que plusieurs tableaux dessinent de la même façon est un seul composant dans `custom/data-grid/`, comme `DataGridDateCell`, qui reçoit la date et ce qui s’affiche quand il n’y en a pas (`fallback`).
+- Les largeurs de départ se trouvent dans une constante de `src/presentation/theme/<feature>-columns.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` dans `newsletter-columns.ts`), que les colonnes et le squelette importent, si bien que le squelette les dessine sans charger les colonnes.
 
 ## Pages associées
 

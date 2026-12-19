@@ -27,7 +27,7 @@ import {
 import { SignOutButton } from "~/src/presentation/components/custom/app/sign-out-button"
 import { CourseProgressBadge } from "~/src/presentation/components/custom/courses/course-progress-badge"
 import { KeyboardShortcutsDialog } from "~/src/presentation/components/custom/keyboard-shortcuts"
-import { LocaleSelect } from "~/src/presentation/components/custom/locale-switcher"
+import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"

@@ -230,7 +230,7 @@ export const PasswordCard = (): JSX.Element => {
           {hasPassword && t("description")}
           {!hasPassword && t("setDescription", { providers: format.list(providers) })}
         </FieldDescription>
-        <FormConfirmation confirmation={confirmation} />
+        <FormConfirmation ref={confirmation.ref}>{confirmation.message}</FormConfirmation>
       </FieldContent>
       {hasPassword && <ChangePasswordForm confirmation={confirmation} />}
       {!hasPassword && <SetPasswordForm confirmation={confirmation} />}

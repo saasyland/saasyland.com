@@ -139,7 +139,7 @@ export const NewsletterForm = (): JSX.Element => {
                     params={AUTH_VALIDATION_PARAMS}
                   />
                 )}
-                <FormConfirmation confirmation={confirmation} />
+                <FormConfirmation ref={confirmation.ref}>{confirmation.message}</FormConfirmation>
               </div>
             </Field>
           )

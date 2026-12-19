@@ -49,7 +49,7 @@ metaTitle: "Продуктивність: навігація та поперед
 
 `defaultPreload: "intent"` завантажує код і дані посилання лише тоді, коли вказівник затримався на ньому `defaultPreloadDelay`, тобто <RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" /> (`NAVIGATION_PRELOAD_DELAY_MS` у `src/presentation/theme/timing.ts`), а цього часу йому ніколи не дають ні швидкий клік, ні дотик на телефоні, ні клавіатура. Після того як дерево маршрутів стало легшим, клієнтська навігація з `/` до заголовка `/docs` на saasyland.com тривала від 255 до 283 мс на розігрітому isolate Worker і від 1,3 до 2,0 секунди на новому, бо дві серверні функції документації чекали від 1,1 до 2,0 секунди на запуск isolate.
 
-Тому `Navigation` через TanStack Router попередньо завантажує сторінку кожного пункту `HEADER_NAVIGATION`, щойно відвідувач взаємодіє з показаною сторінкою і вона простоює. Новий isolate запускається ще до кліку, а клік знаходить код і дані сторінки в кеші роутера. В ефекті він викликає `router.preloadRoute` для кожного пункту й планує ці виклики через `preloadAfterInteraction`:
+Тому `Navigation` через TanStack Router попередньо завантажує сторінку кожного пункту `HEADER_NAVIGATION`, щойно відвідувач взаємодіє з показаною сторінкою і вона простоює. Новий isolate запускається ще до кліку, а клік знаходить код і дані сторінки в кеші роутера. Ефект у `useHeaderPreload` (`src/hooks/use-header-preload.ts`) викликає `router.preloadRoute` для кожного пункту й планує ці виклики через `preloadAfterInteraction`:
 
 ```ts title="src/lib/interaction-preload.ts"
 const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {

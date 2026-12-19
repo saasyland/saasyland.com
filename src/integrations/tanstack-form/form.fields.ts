@@ -27,4 +27,4 @@ export const validateOnBlur = ({ fieldApi }: BlurredField): void => {
 
 const fieldErrorSchema = zod.union([zod.string(), zod.object({ message: zod.string() }).transform(({ message }) => message)])
 
-export const fieldErrorMessage = ([error]: readonly unknown[]): string | undefined => fieldErrorSchema.safeParse(error).data
+export const fieldErrorMessage = ([error]: readonly unknown[]): string => fieldErrorSchema.safeParse(error).data ?? ""

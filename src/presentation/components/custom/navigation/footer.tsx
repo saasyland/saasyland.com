@@ -16,8 +16,8 @@ import { cn } from "~/src/lib/cn"
 import { followAttributes } from "~/src/lib/seo"
 
 import { LocaleSwitcher } from "~/src/presentation/components/custom/locale/locale-switcher"
+import { SiteEntryLabel } from "~/src/presentation/components/custom/navigation/site-entry-label"
 import { NewsletterForm } from "~/src/presentation/components/custom/newsletter-form"
-import { SiteEntryLabel } from "~/src/presentation/components/custom/site-entry-label"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
 import { APP_FOUNDED_YEAR, APP_GITHUB_URL, APP_INSTAGRAM_URL, APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -25,8 +25,6 @@ import { ROUTES } from "~/src/routes"
 
 const LINK_CLASSNAME =
   "inline-block rounded-sm py-1.5 text-body-sm text-balance text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-
-const HEADING_CLASSNAME = "text-label text-muted-foreground uppercase"
 
 const PROFILE_LINKS = [
   { href: APP_GITHUB_URL, key: "github" },
@@ -67,7 +65,7 @@ export const Footer = (): JSX.Element => {
 
           {footer.map((column) => (
             <div className={cn("flex-1", { "md:flex-[1.3]": column.key === FOOTER_COLUMN.PRODUCT })} key={column.key}>
-              <h3 className={HEADING_CLASSNAME}>{t(`components.custom.footer.columns.${column.key}`)}</h3>
+              <h3 className="text-label text-muted-foreground uppercase">{t(`components.custom.footer.columns.${column.key}`)}</h3>
               <ul className={cn("mt-4", { "md:grid md:grid-cols-[1fr_1fr] md:gap-x-8": column.key === FOOTER_COLUMN.PRODUCT })}>
                 {column.key === FOOTER_COLUMN.PRODUCT &&
                   FOOTER_SECTIONS.map((section) => (

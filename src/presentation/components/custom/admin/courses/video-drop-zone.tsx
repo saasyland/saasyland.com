@@ -4,6 +4,8 @@ import { FileVideo } from "lucide-react"
 import { DropZone, FileTrigger, isFileDropItem } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
+import { fieldErrorMessage } from "~/src/integrations/tanstack-form/form.fields"
+
 import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
 import {
   VIDEO_UPLOAD_ACCEPTED_TYPES,
@@ -22,22 +24,21 @@ const fileSchema = videoUploadZodSchemas.startVideoUpload.pick({ fileName: true,
 
 interface VideoDropZoneProps {
   readonly isCompact?: boolean
-  readonly isDisabled?: boolean
   readonly label: string
   readonly onFile: (file: File) => void
 }
 
-export const VideoDropZone = ({ isCompact = false, isDisabled = false, label, onFile }: VideoDropZoneProps): JSX.Element => {
+export const VideoDropZone = ({ isCompact = false, label, onFile }: VideoDropZoneProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video.drop")
   const format = useFormatter()
   const errorId = useId()
-  const [error, setError] = useState<string>()
+  const [error, setError] = useState("")
 
   const types = format.list(VIDEO_UPLOAD_FORMAT_NAMES, { type: "disjunction" })
 
   const choose = (file: File): void => {
     const parsed = fileSchema.safeParse({ fileName: file.name, sizeBytes: file.size })
-    setError(parsed.error?.issues[0]?.message)
+    setError(fieldErrorMessage(parsed.error?.issues ?? []))
     if (parsed.success) {
       onFile(file)
     }
@@ -47,17 +48,15 @@ export const VideoDropZone = ({ isCompact = false, isDisabled = false, label, on
     <div className="flex flex-col gap-2">
       <DropZone
         aria-label={label}
-        {...(error === undefined ? {} : { "aria-describedby": errorId })}
+        aria-describedby={errorId}
         className={cn(
           "flex items-center justify-center gap-3 rounded-lg border border-dashed border-border bg-muted/30 transition-colors duration-200 ease-exp",
           { "flex-col px-6 py-8 text-center": !isCompact, "flex-wrap px-4 py-3": isCompact },
           "data-drop-target:border-ring data-drop-target:bg-ring/8 data-focus-visible:outline-2 data-focus-visible:outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid",
-          "data-disabled:opacity-60",
-          { "border-destructive": error !== undefined },
+          { "border-destructive": Boolean(error) },
         )}
         data-slot="video-drop-zone"
         getDropOperation={() => "copy"}
-        isDisabled={isDisabled}
         onDrop={(event) => {
           const item = event.items.find((entry) => isFileDropItem(entry))
           void item?.getFile().then(choose)
@@ -83,12 +82,12 @@ export const VideoDropZone = ({ isCompact = false, isDisabled = false, label, on
               acceptedFileTypes={VIDEO_UPLOAD_ACCEPTED_TYPES}
               onSelect={(files) => {
                 const file = files?.[0]
-                if (file !== undefined) {
+                if (file) {
                   choose(file)
                 }
               }}
             >
-              <Button isDisabled={isDisabled} size="sm" variant="outline">
+              <Button size="sm" variant="outline">
                 {t("choose")}
               </Button>
             </FileTrigger>

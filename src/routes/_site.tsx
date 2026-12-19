@@ -7,7 +7,7 @@ import { SITE_HEADER_ID } from "~/src/presentation/theme/layout"
 import { cn } from "~/src/lib/cn"
 
 import { BackToTop } from "~/src/presentation/components/custom/back-to-top"
-import { Navigation } from "~/src/presentation/components/custom/navigation"
+import { Navigation } from "~/src/presentation/components/custom/navigation/navigation"
 
 const PAINT_AFTER_HEADER = { blocking: "render", href: `#${SITE_HEADER_ID}`, rel: "expect" } as const
 

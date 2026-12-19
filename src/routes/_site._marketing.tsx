@@ -9,8 +9,8 @@ import { SITE_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 
-import { Footer } from "~/src/presentation/components/custom/footer"
 import { MarketingPending } from "~/src/presentation/components/custom/marketing-pending"
+import { Footer } from "~/src/presentation/components/custom/navigation/footer"
 import { PageFrame } from "~/src/presentation/components/custom/page-frame"
 
 const MarketingLayout = (): JSX.Element => {

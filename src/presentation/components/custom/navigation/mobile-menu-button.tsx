@@ -1,0 +1,16 @@
+import type { ComponentProps, JSX } from "react"
+
+import { SITE_MENU_ID } from "~/src/presentation/theme/layout"
+
+import { cn } from "~/src/lib/cn"
+
+import { buttonVariants } from "~/src/presentation/components/shadcn/button"
+
+export const MobileMenuButton = ({ className, ...props }: Readonly<ComponentProps<"button">>): JSX.Element => (
+  <button
+    className={cn(buttonVariants({ size: "icon-lg", variant: "ghost" }), "size-11 touch-manipulation", className)}
+    popoverTarget={SITE_MENU_ID}
+    type="button"
+    {...props}
+  />
+)

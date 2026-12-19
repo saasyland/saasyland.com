@@ -1,24 +1,12 @@
-import { type JSX, useSyncExternalStore } from "react"
+import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-const subscribeToConnection = (onChange: () => void): (() => void) => {
-  globalThis.addEventListener("offline", onChange)
-  globalThis.addEventListener("online", onChange)
-
-  return () => {
-    globalThis.removeEventListener("offline", onChange)
-    globalThis.removeEventListener("online", onChange)
-  }
-}
-
-const isBrowserOffline = (): boolean => !navigator.onLine
-
-const isServerOffline = (): boolean => false
+import { useIsOffline } from "~/src/hooks/use-is-offline"
 
 export const OfflineBanner = (): JSX.Element | undefined => {
   const t = useTranslations("components.custom.offline-banner")
-  const isOffline = useSyncExternalStore(subscribeToConnection, isBrowserOffline, isServerOffline)
+  const isOffline = useIsOffline()
 
   if (!isOffline) {
     return

@@ -20,7 +20,7 @@ import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { SITE_CONTENT_ID, SITE_MENU_ID } from "~/src/presentation/theme/layout"
 
-import { Navigation } from "~/src/presentation/components/custom/navigation"
+import { Navigation } from "~/src/presentation/components/custom/navigation/navigation"
 
 import navigationMessages from "~/messages/en-US/components.custom.navigation.json"
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
@@ -28,7 +28,7 @@ import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 interface ResizeEntry {
-  contentRect: Pick<DOMRectReadOnly, "height">
+  readonly contentRect: Pick<DOMRectReadOnly, "height">
 }
 
 const pageLabel = getNavigationLabel("en-US")
@@ -56,9 +56,9 @@ const TestResizeObserver = vi.fn(function resizeObserver(
   this.observe = observeSize
 })
 
-const resizeBody = (height?: number) => {
+const resizeBody = (...heights: readonly number[]) => {
   act(() => {
-    resizeCallbacks[0]?.(height === undefined ? [] : [{ contentRect: { height } }])
+    resizeCallbacks[0]?.(heights.map((height) => ({ contentRect: { height } })))
   })
 }
 
@@ -148,7 +148,7 @@ describe("public navigation links", () => {
   })
 
   it.each(HEADER_NAVIGATION)("marks $key as the current page with a dot only where the visitor is", (entry) => {
-    const { container } = renderNavigation({ router: createTestRouter({ path: hrefOf(entry) }), ui: <Navigation /> })
+    const { container } = renderNavigation({ router: createTestRouter({ path: hrefOf(entry) }) })
     const current = within(screen.getByRole("navigation", { name: navigationMessages.ariaLabel })).getByRole("link", {
       current: "page",
       name: pageLabel(entry),
@@ -161,16 +161,16 @@ describe("public navigation links", () => {
   })
 
   it("marks only the logo current on the rest of the home page, and nothing on a page the header does not list", () => {
-    renderNavigation({ router: createTestRouter({ path: ROUTES.HOME }), ui: <Navigation /> })
+    renderNavigation({ router: createTestRouter({ path: ROUTES.HOME }) })
     expect(currentLinks()).toStrictEqual([APP_NAME])
     cleanup()
 
-    renderNavigation({ router: createTestRouter({ path: ROUTES.LICENCE }), ui: <Navigation /> })
+    renderNavigation({ router: createTestRouter({ path: ROUTES.LICENCE }) })
     expect(currentLinks()).toStrictEqual([])
   })
 
   it("marks Pricing on the pricing section and never the call to action that leads there", () => {
-    renderNavigation({ router: createTestRouter({ path: PRICING_PATH }), ui: <Navigation /> })
+    renderNavigation({ router: createTestRouter({ path: PRICING_PATH }) })
 
     expect(currentLinks()).toStrictEqual([APP_NAME, ...PRICING_LABELS])
     expect(callToAction(screen.getByRole("navigation", { name: navigationMessages.ariaLabel }))).not.toHaveAttribute("aria-current")
@@ -253,7 +253,7 @@ describe("mobile menu", () => {
   })
 
   it("lists the logo, the header entries in their order and the call to action, and closes after any of them", () => {
-    renderNavigation({ router: createTestRouter({ path: ROUTES.LICENCE }), ui: <Navigation /> })
+    renderNavigation({ router: createTestRouter({ path: ROUTES.LICENCE }) })
     toggleMenu("open")
 
     expect(entryLinks(menu())).toStrictEqual(HEADER_NAVIGATION.map((entry) => [pageLabel(entry), hrefOf(entry)]))
@@ -272,7 +272,7 @@ describe("mobile menu", () => {
   })
 
   it("marks Pricing on the pricing section and never the call to action", () => {
-    renderNavigation({ router: createTestRouter({ path: PRICING_PATH }), ui: <Navigation /> })
+    renderNavigation({ router: createTestRouter({ path: PRICING_PATH }) })
 
     expect(
       within(menu())
@@ -385,7 +385,7 @@ describe("navigation scroll progress", () => {
   })
 
   it("disconnects and reattaches the progress fallback safely in Strict Mode", () => {
-    const { unmount } = renderNavigation({ ui: <Navigation />, wrapper: StrictMode })
+    const { unmount } = renderNavigation({ wrapper: StrictMode })
     expect(observeSize).toHaveBeenCalledTimes(2)
     expect(disconnectSize).toHaveBeenCalledOnce()
     expect(screen.getByRole("banner")).toBeInTheDocument()
@@ -396,7 +396,7 @@ describe("navigation scroll progress", () => {
 
 const preloadedPaths = (preloadRoute: { mock: { calls: unknown[][] } }) => preloadRoute.mock.calls.map(([options]) => options)
 
-const PAGE_ENTRIES = HEADER_NAVIGATION.filter(({ signedIn }) => signedIn === undefined)
+const PAGE_ENTRIES = HEADER_NAVIGATION.filter(({ signedIn }) => !signedIn)
 
 const interact = () => {
   fireEvent.pointerMove(document.body)
@@ -434,7 +434,7 @@ describe("header preloading", () => {
   it("loads the page of every header entry through the router once a visitor has interacted and the browser is idle, and not before", () => {
     const router = createTestRouter({ path: ROUTES.LICENCE })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    renderNavigation({ router, ui: <Navigation /> })
+    renderNavigation({ router })
 
     becomeIdle()
     expect(preloadRoute).not.toHaveBeenCalled()
@@ -450,7 +450,7 @@ describe("header preloading", () => {
     const router = createTestRouter({ path: ROUTES.LICENCE })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
     const loadRouteChunk = vi.spyOn(router, "loadRouteChunk").mockResolvedValue(undefined)
-    renderNavigation({ router, ui: <Navigation /> })
+    renderNavigation({ router })
     await waitFor(() => {
       expect(
         accountLink({ href: ROUTES.ADMIN.INDEX, scope: screen.getByRole("navigation", { name: navigationMessages.ariaLabel }) }),
@@ -468,7 +468,7 @@ describe("header preloading", () => {
   it("loads them again, all but the page on screen, once a visitor interacts with the next page", async () => {
     const router = createTestRouter({ path: ROUTES.LICENCE })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    renderNavigation({ router, ui: <Navigation /> })
+    renderNavigation({ router })
     interact()
     becomeIdle()
 
@@ -484,7 +484,7 @@ describe("header preloading", () => {
   it("loads nothing when the header goes away before the browser is idle", () => {
     const router = createTestRouter({ path: ROUTES.LICENCE })
     const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
-    const { unmount } = renderNavigation({ router, ui: <Navigation /> })
+    const { unmount } = renderNavigation({ router })
     interact()
 
     unmount()

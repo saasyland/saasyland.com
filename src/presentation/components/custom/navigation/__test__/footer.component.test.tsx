@@ -13,7 +13,7 @@ import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 import { FOOTER_NAVIGATION, FOOTER_SECTIONS } from "~/src/data/navigation"
 import { FOOTER_COLUMN } from "~/src/data/navigation.constants"
 
-import { Footer } from "~/src/presentation/components/custom/footer"
+import { Footer } from "~/src/presentation/components/custom/navigation/footer"
 
 import footerMessages from "~/messages/en-US/components.custom.footer.json"
 import newsletterFormMessages from "~/messages/en-US/components.custom.newsletter-form.json"

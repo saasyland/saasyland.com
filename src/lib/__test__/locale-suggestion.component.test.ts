@@ -5,7 +5,13 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
 
-import { dismissLocaleSuggestion, localeSuggestionScript, settleLocaleSuggestion, suggestLocale } from "~/src/lib/locale-suggestion"
+import {
+  dismissLocaleSuggestion,
+  dismissOnEscape,
+  localeSuggestionScript,
+  settleLocaleSuggestion,
+  suggestLocale,
+} from "~/src/lib/locale-suggestion"
 
 const OPTIONS = { attribute: LOCALE_SUGGESTION_ATTRIBUTE, key: LOCALE_SUGGESTION_STORAGE.KEY, locales: I18N.SUPPORTED_LOCALES }
 
@@ -72,6 +78,16 @@ describe("the language suggestion decided before the first paint", () => {
 
     expect(root.hasAttribute(LOCALE_SUGGESTION_ATTRIBUTE)).toBe(false)
     expect(localStorage.getItem(LOCALE_SUGGESTION_STORAGE.KEY)).toBe(LOCALE_SUGGESTION_STORAGE.SETTLED)
+  })
+
+  it("dismisses the offer on Escape and on no other key", () => {
+    suggestFor({ languages: [GERMAN] })
+
+    dismissOnEscape({ key: "Enter" })
+    expect(root).toHaveAttribute(LOCALE_SUGGESTION_ATTRIBUTE, GERMAN)
+
+    dismissOnEscape({ key: "Escape" })
+    expect(root).not.toHaveAttribute(LOCALE_SUGGESTION_ATTRIBUTE)
   })
 
   it("makes room for the bar in the stylesheet only while the page is marked, under the header and every offset that clears it", () => {

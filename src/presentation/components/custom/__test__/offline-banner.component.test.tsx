@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX, PropsWithChildren } from "react"
 import { renderToString } from "react-dom/server"
 
 import { act, render, screen } from "@testing-library/react"
@@ -16,7 +16,7 @@ const setNavigatorOnline = (value: boolean): void => {
 const renderBanner = (): void => {
   const messages = getTestMessages("en-US")
 
-  const Wrapper = ({ children }: { children: ReactNode }): JSX.Element => (
+  const Wrapper = ({ children }: Readonly<PropsWithChildren>): JSX.Element => (
     <IntlProvider locale="en-US" messages={messages}>
       {children}
     </IntlProvider>

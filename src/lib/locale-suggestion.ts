@@ -50,14 +50,22 @@ export const settleLocaleSuggestion = (): void => {
   withWebStorage({
     read: (area) => {
       area.setItem(LOCALE_SUGGESTION_STORAGE.KEY, LOCALE_SUGGESTION_STORAGE.SETTLED)
+
+      return true
     },
 
     storage: WEB_STORAGE.LOCAL,
-    unavailable: undefined,
+    unavailable: false,
   })
 }
 
 export const dismissLocaleSuggestion = (): void => {
   settleLocaleSuggestion()
   document.documentElement.removeAttribute(LOCALE_SUGGESTION_ATTRIBUTE)
+}
+
+export const dismissOnEscape = ({ key }: Pick<KeyboardEvent, "key">): void => {
+  if (key === "Escape") {
+    dismissLocaleSuggestion()
+  }
 }

@@ -1,6 +1,10 @@
+import type { ReactNode } from "react"
+
 import { render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
+
+import { fieldErrorMessage } from "~/src/integrations/tanstack-form/form.fields"
 
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
@@ -15,7 +19,7 @@ const messages = {
   sample: { validations: { required: "This field is required.", tooShort: "Use at least {min} characters." } },
 }
 
-const renderWithMessages = (node: React.ReactNode): ReturnType<typeof render> =>
+const renderWithMessages = (node: ReactNode): ReturnType<typeof render> =>
   render(
     <IntlProvider locale="en-US" messages={messages}>
       {node}
@@ -25,13 +29,7 @@ const renderWithMessages = (node: React.ReactNode): ReturnType<typeof render> =>
 describe("validationFieldError", () => {
   it("renders nothing when there is no message", () => {
     expect.hasAssertions()
-    const { container } = renderWithMessages(<ValidationFieldError namespace={NAMESPACE} />)
-    expect(container).toBeEmptyDOMElement()
-  })
-
-  it("renders nothing for an empty message", () => {
-    expect.hasAssertions()
-    const { container } = renderWithMessages(<ValidationFieldError message="" namespace={NAMESPACE} />)
+    const { container } = renderWithMessages(<ValidationFieldError message={fieldErrorMessage([])} namespace={NAMESPACE} />)
     expect(container).toBeEmptyDOMElement()
   })
 

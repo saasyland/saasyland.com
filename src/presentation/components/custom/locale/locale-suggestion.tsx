@@ -1,4 +1,4 @@
-import type { JSX, KeyboardEvent } from "react"
+import type { JSX } from "react"
 
 import { useLocation } from "@tanstack/react-router"
 import { ArrowRight, Languages, X } from "lucide-react"
@@ -9,7 +9,7 @@ import { deLocalizePathname, localizePathname } from "~/src/integrations/use-int
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { cn } from "~/src/lib/cn"
-import { dismissLocaleSuggestion, settleLocaleSuggestion } from "~/src/lib/locale-suggestion"
+import { dismissLocaleSuggestion, dismissOnEscape, settleLocaleSuggestion } from "~/src/lib/locale-suggestion"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -54,12 +54,6 @@ const SUGGESTIONS = I18N.SUPPORTED_LOCALES.map((locale) => {
 
   return { close: t("close"), label: t("label"), locale, message: t("message"), switch: t("switch") }
 })
-
-const dismissOnEscape = ({ key }: Pick<KeyboardEvent, "key">): void => {
-  if (key === "Escape") {
-    dismissLocaleSuggestion()
-  }
-}
 
 export const LocaleSuggestion = (): JSX.Element => {
   const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })

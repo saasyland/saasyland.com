@@ -1,6 +1,6 @@
 ---
 title: "Components and styling"
-description: "Minimal abstractions, components that read their own data and translations, cn object syntax, shadcn primitives, focus rings and provider placement."
+description: "Minimal abstractions, props from React's types, effects only for outside systems, components that read their own data and the cn object syntax."
 ---
 
 Components are where code most easily grows layers nobody asked for. The rules below keep each screen readable from one file: you open the component and see the data it reads, the text it shows and the classes it applies.
@@ -53,7 +53,19 @@ A component gets its text and data itself:
 - query data with `useSuspenseQuery(options)`, which the route loader prefetched;
 - route data with `Route.useParams()` in the route file, or `getRouteApi("/_site/_marketing/blog/$")` in a component file, as `post-rail.tsx` does.
 
-Props carry only what the parent alone knows: the record a dialog edits (`chapter`), the ID a form belongs to (`courseId`), a trigger element, `isOpen` and `onOpenChange`. A component that can read a label, a list or a query result itself does not receive it as a prop, and a value never travels through a component that does not use it. Rich-text tag maps for `t.rich` are module-level constants next to the component that uses them, never objects created during render.
+Props carry only what the parent alone knows: the record a dialog edits (`chapter`), a trigger element, `isOpen` and `onOpenChange`. A component that can read a label, a list or a query result itself does not receive it as a prop, and a value never travels through a component that does not use it. Rich-text tag maps for `t.rich` are module-level constants next to the component that uses them, never objects created during render.
+
+### What a component takes
+
+A component takes only the props it uses, and only what its parent alone knows:
+
+- It reads the locale with `getCurrentLocale()`, and translations, loader data, route params and search, the router, the session, queries and constants through their hooks or imports (`useTranslations`, `getRouteApi(...)` with `useLoaderData`, `useParams` or `useSearch`, `useRouter`, `useSuspenseQuery` with the module's query options, an import from `src/data`), never as props.
+- It takes no prop that it only passes on to another custom component: that component reads the value at its source. Spreading the rest of its props onto a DOM element or a shadcn primitive is not passing on.
+- It declares no prop that nothing reads or that no caller passes.
+- Item data stays a prop, such as the record a dialog edits, or becomes an id when the query cache already holds the rest.
+- A function with two or more parameters takes one object, as `code-style/named-arguments` requires ([Code style](/docs/conventions/code-style)).
+
+So a layout that receives `locale` only to hand it to a search box loses the prop, and the search box calls `getCurrentLocale()` from `src/integrations/use-intl/i18n.utils.ts` itself.
 
 ## Shape of a component file
 
@@ -73,10 +85,38 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
   const errorMessage = useErrorMessage()
 ```
 
-- A file is named after the component it exports, declared as `export const Name = (...): JSX.Element =>`. A component that can render nothing returns `JSX.Element | undefined`. The file also exports the companions that only make sense beside it, and nothing else: the parts of a compound component (`HighlightGroup` and `HighlightItem`), the fields that several forms share (`course-fields.tsx`), a page's skeletons (`docs-pending.tsx`), or a piece another screen of the same feature renders (`UnlockLink` in `locked-lesson.tsx`, `Price` in `pricing.tsx`).
-- Props are `readonly`, in a `<Name>Props` interface above the component, or inline when there is a single prop.
+- A file holds one component, named after the file and declared as `export const Name = (...): JSX.Element =>`. A component that can render nothing returns `JSX.Element | undefined`. A helper component is a file of its own beside the one that renders it, even when nothing else renders it, and components that belong together share a folder, as [Files and naming](/docs/conventions/files-and-naming) says. A route file holds its one page or layout component, and the shadcn primitives keep the shape the shadcn CLI writes.
+- Props are `readonly`, in a `<Name>Props` interface above the component, or inline when there is a single prop, and their types start from React's, as the next section says.
 - Hooks come first, in the order and spacing described in [Code style](/docs/conventions/code-style), then local callbacks, then the JSX.
 - Choices between two pieces of JSX use `&&` pairs or an early return, never a multi-line ternary.
+
+## Props come from React's types
+
+A component's props start from React's own types, as [React's TypeScript guide](https://react.dev/learn/typescript) and the shadcn primitives do, so a component accepts what the element it renders accepts and no attribute is typed twice:
+
+- A component that renders one element takes `ComponentProps<"tag">` of that element, merges the caller's `className` into its own classes with `cn`, and spreads the other props onto the element, as `Wordmark` does:
+
+```tsx title="src/presentation/components/custom/wordmark.tsx"
+export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span">>): JSX.Element => (
+  <span className={cn("flex items-center gap-2.5 text-foreground", className)} {...props}>
+```
+
+- A component that wraps another one takes `ComponentProps<typeof Other>` and passes it on, as `PasswordInput` in `custom/auth/password-input.tsx` takes the props of the shadcn `InputGroupInput`.
+- Any other component declares only its own props, and takes the content it wraps through `PropsWithChildren<Own>`.
+
+No component types `children`, `className` or a DOM attribute such as `id`, `onClick` or `aria-label` by hand, and none takes a second class prop, such as `menuClassName`, to pass to an element inside it. The caller composes instead: it renders that inner element itself, with its own `className`, and passes it in.
+
+## Effects, state and refs
+
+React's guides draw the lines this section holds: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects), [Separating Events from Effects](https://react.dev/learn/separating-events-from-effects), [Referencing Values with Refs](https://react.dev/learn/referencing-values-with-refs), [Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs) and [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks).
+
+- **An effect keeps React in step with a system outside it, and lives in a hook.** A timer, a browser API that React does not own, a third-party library or a subscription is the only reason for `useEffect`. The effect sits in a hook in `src/hooks/use-*.ts` whose name says what it synchronises, and returns the cleanup that undoes it: `useDebouncedCallback` in `src/hooks/use-debounced-callback.ts` clears its timer when its component unmounts.
+- **Everything else has a better place than an effect.** A value derived from props or state is computed during render. What an event causes happens in its handler, which also tells a parent through the parent's callback. State that must start over when a prop changes gets a `key` instead. No update triggers another through an effect, data comes from a query, as [Data fetching](/docs/conventions/data-fetching) says, and work that runs once when the app starts runs where the router is created.
+- **A browser value that React does not own is read with `useSyncExternalStore`**, whose server snapshot makes the first render in the browser match the server's. `OfflineBanner` in `offline-banner.tsx` subscribes to the `online` and `offline` events and reads `navigator.onLine`, and on the server the connection is always up.
+- **State holds only what the user changes on the screen**, such as an open dialog, the text of a search box or the option chosen in a control. `useState` never holds a copy of a prop, a search parameter, a value of the form, a mutation's status, error or variables, or data from the query cache: the component renders from the source, which already changes when it should.
+- **A ref holds a DOM node that an imperative browser API needs, or a value that only event handlers read**, such as a timer's id. Render never reads a ref, and a ref is never a flag that makes an effect run once. Before reaching for one, use what React and the browser offer: a ref callback runs when its node attaches, `flushSync` in a handler commits an update so the next line can focus or scroll to the new node, and a native element or attribute, such as `<dialog>` or `popover`, often needs no ref at all. A ref callback is a module-level function, or comes from `useCallback` when it reads the component's values: an inline function is new on every render, so React detaches it and attaches it again on every commit.
+
+No check finds all of these, so review holds them, and the `review-change` skill checks each one.
 
 ## Class names
 

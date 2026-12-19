@@ -1,7 +1,7 @@
 ---
 title: "Komponenten und Styling"
-description: "Minimale Abstraktionen, Komponenten, die ihre eigenen Daten und Übersetzungen lesen, die Objektsyntax von cn, shadcn-Primitive, Fokusringe und die Platzierung von Providern."
-metaDescription: "Minimale Abstraktionen, Komponenten, die Daten und Übersetzungen selbst lesen, cn mit Objektsyntax, shadcn-Primitive, Fokusringe und wo Provider sitzen."
+description: "Minimale Abstraktionen, Props aus den Typen von React, Effects nur für externe Systeme, Komponenten, die ihre Daten selbst lesen, cn mit Objektsyntax und shadcn-Primitive."
+metaDescription: "Props aus den Typen von React, Effects nur für externe Systeme, Komponenten, die ihre Daten selbst lesen, cn mit Objektsyntax und shadcn-Primitive."
 ---
 
 In Komponenten wachsen am leichtesten Schichten, um die niemand gebeten hat. Die folgenden Regeln halten jeden Bildschirm aus einer Datei heraus lesbar: Du öffnest die Komponente und siehst die Daten, die sie liest, den Text, den sie zeigt, und die Klassen, die sie anwendet.
@@ -54,7 +54,19 @@ Eine Komponente holt sich ihren Text und ihre Daten selbst:
 - Query-Daten mit `useSuspenseQuery(options)`, die der Routen-Loader vorgeladen hat;
 - Routendaten mit `Route.useParams()` in der Routendatei oder `getRouteApi("/_site/_marketing/blog/$")` in einer Komponentendatei, wie es `post-rail.tsx` tut.
 
-Props transportieren nur, was allein die übergeordnete Komponente weiß: den Datensatz, den ein Dialog bearbeitet (`chapter`), die ID, zu der ein Formular gehört (`courseId`), ein Trigger-Element, `isOpen` und `onOpenChange`. Eine Komponente, die ein Label, eine Liste oder ein Query-Ergebnis selbst lesen kann, erhält es nicht als Prop, und ein Wert wandert nie durch eine Komponente, die ihn nicht verwendet. Tag-Maps für `t.rich` sind Konstanten auf Modulebene neben der Komponente, die sie verwendet, niemals Objekte, die während des Renderns erzeugt werden.
+Props transportieren nur, was allein die übergeordnete Komponente weiß: den Datensatz, den ein Dialog bearbeitet (`chapter`), ein Trigger-Element, `isOpen` und `onOpenChange`. Eine Komponente, die ein Label, eine Liste oder ein Query-Ergebnis selbst lesen kann, erhält es nicht als Prop, und ein Wert wandert nie durch eine Komponente, die ihn nicht verwendet. Tag-Maps für `t.rich` sind Konstanten auf Modulebene neben der Komponente, die sie verwendet, niemals Objekte, die während des Renderns erzeugt werden.
+
+### Was eine Komponente entgegennimmt [#what-a-component-takes]
+
+Eine Komponente nimmt nur die Props entgegen, die sie verwendet, und nur, was allein ihre übergeordnete Komponente weiß:
+
+- Sie liest die Sprache mit `getCurrentLocale()` und Übersetzungen, Loader-Daten, Routen- und Suchparameter, den Router, die Session, Queries und Konstanten über ihre Hooks oder Importe (`useTranslations`, `getRouteApi(...)` mit `useLoaderData`, `useParams` oder `useSearch`, `useRouter`, `useSuspenseQuery` mit den Query-Optionen des Moduls, ein Import aus `src/data`), nie als Props.
+- Sie nimmt kein Prop entgegen, das sie nur an eine andere eigene Komponente weiterreicht: Diese liest den Wert an seiner Quelle. Die übrigen Props per Spread an ein DOM-Element oder ein shadcn-Primitiv zu geben, ist kein Weiterreichen.
+- Sie deklariert kein Prop, das nichts liest oder das kein Aufrufer übergibt.
+- Die Daten eines Eintrags bleiben ein Prop, etwa der Datensatz, den ein Dialog bearbeitet, oder werden zu einer ID, wenn der Query-Cache den Rest schon enthält.
+- Eine Funktion mit zwei oder mehr Parametern nimmt ein einziges Objekt, wie es `code-style/named-arguments` verlangt ([Codestil](/docs/conventions/code-style)).
+
+Ein Layout, das `locale` nur erhält, um es an ein Suchfeld weiterzugeben, verliert also das Prop, und das Suchfeld ruft `getCurrentLocale()` aus `src/integrations/use-intl/i18n.utils.ts` selbst auf.
 
 ## Aufbau einer Komponentendatei
 
@@ -74,10 +86,38 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
   const errorMessage = useErrorMessage()
 ```
 
-- Eine Datei ist nach der Komponente benannt, die sie exportiert, deklariert als `export const Name = (...): JSX.Element =>`. Eine Komponente, die nichts rendern kann, gibt `JSX.Element | undefined` zurück. Die Datei exportiert außerdem die Begleiter, die nur neben ihr Sinn ergeben, und sonst nichts: die Teile einer zusammengesetzten Komponente (`HighlightGroup` und `HighlightItem`), die Felder, die sich mehrere Formulare teilen (`course-fields.tsx`), die Skeletons einer Seite (`docs-pending.tsx`) oder ein Stück, das ein anderer Bildschirm derselben Funktion rendert (`UnlockLink` in `locked-lesson.tsx`, `Price` in `pricing.tsx`).
-- Props sind `readonly`, in einem Interface `<Name>Props` über der Komponente oder inline, wenn es nur ein Prop gibt.
+- Eine Datei enthält eine Komponente, die wie die Datei heißt und als `export const Name = (...): JSX.Element =>` deklariert ist. Eine Komponente, die nichts rendern kann, gibt `JSX.Element | undefined` zurück. Eine Hilfskomponente ist eine eigene Datei neben der Komponente, die sie rendert, auch wenn sonst keine sie rendert, und Komponenten, die zusammengehören, teilen sich einen Ordner, wie [Dateien und Benennung](/docs/conventions/files-and-naming) beschreibt. Eine Routendatei enthält ihre eine Seiten- oder Layoutkomponente, und die shadcn-Primitive behalten die Form, die die shadcn-CLI schreibt.
+- Props sind `readonly`, in einem Interface `<Name>Props` über der Komponente oder inline, wenn es nur ein Prop gibt, und ihre Typen bauen auf denen von React auf, wie der nächste Abschnitt beschreibt.
 - Hooks kommen zuerst, in der Reihenfolge und mit den Abständen, die unter [Codestil](/docs/conventions/code-style) beschrieben sind, dann lokale Callbacks, dann das JSX.
 - Die Wahl zwischen zwei JSX-Teilen erfolgt mit `&&`-Paaren oder einem frühen Return, niemals mit einem mehrzeiligen ternären Ausdruck.
+
+## Props kommen aus den Typen von React [#props-come-from-reacts-types]
+
+Die Props einer Komponente bauen auf den Typen von React selbst auf, wie es der [TypeScript-Leitfaden von React](https://react.dev/learn/typescript) und die shadcn-Primitive tun. So nimmt eine Komponente alles an, was das Element annimmt, das sie rendert, und kein Attribut wird zweimal typisiert:
+
+- Eine Komponente, die ein einziges Element rendert, nimmt `ComponentProps<"tag">` dieses Elements, führt das `className` des Aufrufers mit `cn` mit ihren eigenen Klassen zusammen und gibt die übrigen Props per Spread an das Element weiter, wie `Wordmark`:
+
+```tsx title="src/presentation/components/custom/wordmark.tsx"
+export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span">>): JSX.Element => (
+  <span className={cn("flex items-center gap-2.5 text-foreground", className)} {...props}>
+```
+
+- Eine Komponente, die eine andere umhüllt, nimmt `ComponentProps<typeof Other>` und reicht die Props weiter, so wie `PasswordInput` in `custom/auth/password-input.tsx` die Props von `InputGroupInput` aus shadcn übernimmt.
+- Jede andere Komponente deklariert nur ihre eigenen Props und nimmt den Inhalt, den sie umschließt, über `PropsWithChildren<Own>` entgegen.
+
+Keine Komponente typisiert `children`, `className` oder ein DOM-Attribut wie `id`, `onClick` oder `aria-label` von Hand, und keine nimmt ein zweites Klassen-Prop wie `menuClassName` entgegen, um es an ein Element in ihrem Inneren weiterzugeben. Stattdessen setzt der Aufrufer die Teile zusammen: Er rendert das innere Element selbst, mit seinem eigenen `className`, und übergibt es.
+
+## Effects, State und Refs [#effects-state-and-refs]
+
+Die Leitfäden von React ziehen die Grenzen, die dieser Abschnitt einhält: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects), [Separating Events from Effects](https://react.dev/learn/separating-events-from-effects), [Referencing Values with Refs](https://react.dev/learn/referencing-values-with-refs), [Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs) und [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks).
+
+- **Ein Effect hält React im Gleichtakt mit einem System außerhalb von React und steht in einem Hook.** Ein Timer, eine Browser-API, die React nicht verwaltet, eine Bibliothek eines Drittanbieters oder eine Subscription ist der einzige Grund für `useEffect`. Der Effect steht in einem Hook in `src/hooks/use-*.ts`, dessen Name sagt, was er synchronisiert, und gibt das Cleanup zurück, das ihn rückgängig macht: `useDebouncedCallback` in `src/hooks/use-debounced-callback.ts` löscht seinen Timer, wenn seine Komponente unmountet.
+- **Alles andere hat einen besseren Ort als einen Effect.** Ein Wert, der sich aus Props oder State ableitet, wird beim Rendern berechnet. Was ein Ereignis auslöst, geschieht in seinem Handler, der auch die übergeordnete Komponente über deren Callback benachrichtigt. State, der bei einem neuen Prop von vorn beginnen muss, bekommt stattdessen einen `key`. Kein Update löst über einen Effect ein weiteres aus, Daten kommen aus einer Query, wie [Datenabruf und Caching](/docs/conventions/data-fetching) beschreibt, und Arbeit, die einmal beim Start der App läuft, läuft dort, wo der Router erzeugt wird.
+- **Einen Wert des Browsers, den React nicht verwaltet, liest `useSyncExternalStore`**, dessen Server-Snapshot dafür sorgt, dass das erste Rendering im Browser dem des Servers gleicht. `OfflineBanner` in `offline-banner.tsx` abonniert die Ereignisse `online` und `offline` und liest `navigator.onLine`, und auf dem Server gilt die Verbindung immer als online.
+- **State hält nur, was der Nutzer auf dem Bildschirm ändert**, etwa einen offenen Dialog, den Text eines Suchfelds oder die gewählte Option eines Steuerelements. `useState` hält nie eine Kopie eines Props, eines Suchparameters, eines Werts des Formulars, des Status, des Fehlers oder der Variablen einer Mutation oder von Daten aus dem Query-Cache: Die Komponente rendert direkt aus dieser Quelle, die sich ohnehin ändert, wenn sie soll.
+- **Ein Ref hält einen DOM-Knoten, den eine imperative Browser-API braucht, oder einen Wert, den nur Event-Handler lesen**, etwa die ID eines Timers. Das Rendering liest nie einen Ref, und ein Ref ist nie ein Flag, das einen Effect nur einmal laufen lässt. Bevor du zu einem Ref greifst, nutze, was React und der Browser mitbringen: Ein Ref-Callback läuft, sobald sein Knoten eingehängt ist, `flushSync` in einem Handler committet ein Update, damit die nächste Zeile den neuen Knoten fokussieren oder zu ihm scrollen kann, und ein natives Element oder Attribut wie `<dialog>` oder `popover` braucht oft gar keinen Ref. Ein Ref-Callback ist eine Funktion auf Modulebene oder kommt aus `useCallback`, wenn er Werte der Komponente liest: Eine Inline-Funktion ist bei jedem Rendering neu, also hängt React sie bei jedem Commit ab und wieder an.
+
+Keine Prüfung findet all das, deshalb achtet das Code-Review darauf, und der Skill `review-change` prüft jeden Punkt.
 
 ## Klassennamen
 

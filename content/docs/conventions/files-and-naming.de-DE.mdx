@@ -45,17 +45,18 @@ Cloudflare-Code liegt je nach Zweck in zwei Ordnern: `src/platform/` ist, wie di
 
 ## Komponentenordner
 
-`src/presentation/components/custom` enthält nur `.tsx`-Komponenten, in flachen Ordnern:
+`src/presentation/components/custom` enthält nur `.tsx`-Komponenten, eine pro Datei, in einem Ordner für jeden Bereich der Website:
 
-- Eine Komponente, die an mehreren Stellen der Website genutzt wird, liegt auf oberster Ebene: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` und `custom/pricing.tsx`, das die Paketkarten sowohl der Landingpage als auch von `/app/license` rendert.
 - Eine Komponente eines einzigen Teils der Website liegt in dessen Ordner: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Die Bereiche und Zeilen der Einstellungen, die sich `/app/settings` und `/admin/settings` teilen, liegen in `custom/settings/`.
-- Eine Admin-Seite mit mehreren Widgets bekommt einen Ordner für diese Seite: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
-- `custom/landing-page/` behält zwei Ordner, `components/` und `sections/`.
+- Komponenten, die zusammengehören, teilen sich einen Ordner, der nach ihrem Bereich benannt ist, statt auf oberster Ebene ein gemeinsames Präfix zu tragen: Die Teile eines Steuerelements oder einer Art von Seite bilden einen Bereich, so wie sich die Formulare zum Anmelden, Registrieren und Zurücksetzen des Passworts `custom/auth/` teilen.
+- Nur ein Baustein, den drei oder mehr Bereiche nutzen, liegt auf oberster Ebene: `custom/cta-link.tsx`, `custom/page-header.tsx` und `custom/structured-data.tsx`.
+- Ein Bereichsordner enthält Komponenten, keine weiteren Ordner. Die Ausnahme ist der Adminbereich mit einem Ordner für jede Seite mit mehreren Widgets, etwa `custom/admin/courses/course-form.tsx` und `custom/admin/users/delete-user-dialog.tsx`, und `custom/landing-page/` behält zwei Ordner, `components/` und `sections/`.
 
-Ein Widget, ein Dialog, ein Formular oder ein Spaltensatz pro Datei. Tabellenspalten heißen `<entity>-columns.tsx` (`course-columns.tsx`). Skeletons liegen im Ordner des Layouts, das sie anzeigt, in einer Datei, die nach dem benannt ist, was sie zeichnen: das Layout selbst (`admin/admin-pending.tsx`), die Seiten eines Features aus `src/platform/features/features.ts` (`admin/products-pending.tsx`, dazu `admin/auth-pending.tsx` und `app/auth-pending.tsx` für die Konsolen- und Workspace-Seiten des Features `auth`), eine Seite oder ein Bereich (`home-pending.tsx`, `admin/blog-pending.tsx`) oder ein Block, direkt daneben (`data-grid-pending.tsx`).
+Eine Komponente pro Datei, benannt nach der Datei. Ein Teil, den nur eine Komponente rendert, ist eine eigene Datei neben ihr namens `<owner>-<part>.tsx`, es sei denn, er besteht aus wenigen Zeilen JSX ohne Hooks und kann inline in seiner Komponente bleiben ([Komponenten und Styling](/docs/conventions/components)). Tabellenspalten heißen `<entity>-columns.tsx` (`course-columns.tsx`). Skeletons liegen im Ordner des Layouts, das sie anzeigt, eines pro Datei, benannt nach dem, was es zeichnet: das Layout selbst (`admin/admin-pending.tsx`), die Seiten eines Features aus `src/platform/features/features.ts` (`admin/products-pending.tsx`, dazu `admin/auth-pending.tsx` und `app/auth-pending.tsx` für die Konsolen- und Workspace-Seiten des Features `auth`), eine Seite oder ein Bereich (`home-pending.tsx`, `admin/blog-pending.tsx`) oder ein Block, direkt daneben (`data-grid-pending.tsx`).
 
 Nicht erlaubt:
 
+- Eine zweite Komponente in einer Datei, auch eine private Hilfskomponente.
 - Unterordner `components/`, `constants/`, `hooks/`, `lib/` oder `types/` innerhalb eines Komponentenordners. Die eine Ausnahme ist `landing-page/components/` mit den Teilen, die seine Abschnitte gemeinsam nutzen.
 - Eine `.ts`-Datei neben `.tsx`-Komponenten. Motion-Tokens liegen in `src/integrations/motion/motion.constants.ts`, Feld-Helfer in `src/integrations/tanstack-form/form.fields.ts`.
 - Eine Komponente in `x.tsx` und `x-content.tsx` aufzuteilen, um die Hälfte davon lazy zu laden, oder eine Fassade wie einen `toast`-Helfer über einer Anbieter-API. Importiere den Anbieter direkt.

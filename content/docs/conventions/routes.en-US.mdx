@@ -86,7 +86,7 @@ export const Route = createFileRoute("/admin/courses/")({
 })
 ```
 
-- **The component** is a local `const` named `<Name>Page`, defined first. Small markup used only by this page may sit above it as local components, as `CourseProgress` and `CourseList` do in `_site._marketing.courses.$course.index.tsx`; anything with its own data, mutation or state goes to a component file.
+- **The component** is a local `const` named `<Name>Page`, defined first, and the only component in the file: everything else the page renders, small markup included, is a component file in `src/presentation/components/custom`.
 - **One namespace.** `const NAMESPACE = "pages.<feature>.<page>"` sits directly above `export const Route` and is used in `loadPageMetadata`, `preloadNamespaces` and `staticData`. Anything else the page needs is declared by its layout.
 - **One `Promise.all` for the first flush.** The loader starts every piece of work at once. It awaits, in one `Promise.all`, what the server needs before it sends the first byte: the page metadata, the namespace, the data the loader itself reads and the data a component reads with `useQuery`, such as the first page of a `DataGrid`. Every other query starts without being awaited and streams into its section's skeleton (see [Streamed sections](#streamed-sections)). The loader returns `{ locale, metadata }` for `head`. Never await one piece of work before starting the next.
 - **`head: pageHead(ROUTES.X)`** builds the title, description, canonical URL and alternates from the metadata in the namespace file.

@@ -1,6 +1,6 @@
 ---
 title: "Componenti e stili"
-description: "Astrazioni minime, componenti che leggono da sé dati e traduzioni, sintassi a oggetto di cn, primitive shadcn, anelli di focus e posizione dei provider."
+description: "Astrazioni minime, props dai tipi di React, effetti solo per sistemi esterni, componenti che leggono i propri dati, sintassi a oggetto di cn e shadcn."
 ---
 
 I componenti sono il punto in cui il codice accumula più facilmente livelli che nessuno ha chiesto. Le regole seguenti mantengono ogni schermata leggibile da un solo file: apri il componente e vedi i dati che legge, il testo che mostra e le classi che applica.
@@ -53,7 +53,19 @@ Un componente ottiene da sé testi e dati:
 - i dati delle query con `useSuspenseQuery(options)`, già precaricati dal loader della route;
 - i dati della route con `Route.useParams()` nel file di route, oppure con `getRouteApi("/_site/_marketing/blog/$")` in un file di componente, come fa `post-rail.tsx`.
 
-Le props trasportano solo ciò che conosce soltanto il genitore: il record che una finestra di dialogo modifica (`chapter`), l’ID a cui appartiene un form (`courseId`), un elemento trigger, `isOpen` e `onOpenChange`. Un componente che può leggere da sé un’etichetta, un elenco o il risultato di una query non lo riceve come prop, e un valore non attraversa mai un componente che non lo usa. Le mappe dei tag del rich text per `t.rich` sono costanti di modulo accanto al componente che le usa, mai oggetti creati durante il rendering.
+Le props trasportano solo ciò che conosce soltanto il genitore: il record che una finestra di dialogo modifica (`chapter`), un elemento trigger, `isOpen` e `onOpenChange`. Un componente che può leggere da sé un’etichetta, un elenco o il risultato di una query non lo riceve come prop, e un valore non attraversa mai un componente che non lo usa. Le mappe dei tag del rich text per `t.rich` sono costanti di modulo accanto al componente che le usa, mai oggetti creati durante il rendering.
+
+### Che cosa riceve un componente [#what-a-component-takes]
+
+Un componente riceve solo le props che usa, e solo ciò che sa soltanto il suo componente genitore:
+
+- Legge la lingua con `getCurrentLocale()`, e le traduzioni, i dati del loader, i parametri di route e di ricerca, il router, la sessione, le query e le costanti tramite i loro hook o import (`useTranslations`, `getRouteApi(...)` con `useLoaderData`, `useParams` o `useSearch`, `useRouter`, `useSuspenseQuery` con le opzioni di query del modulo, un import da `src/data`), mai come props.
+- Non riceve nessuna prop che si limita a passare a un altro componente custom: quel componente legge il valore alla fonte. Passare le altre props con lo spread a un elemento del DOM o a una primitiva shadcn non conta come passarle.
+- Non dichiara nessuna prop che niente legge o che nessun chiamante passa.
+- I dati di un elemento restano una prop, come il record che una finestra di dialogo modifica, oppure diventano un id quando la cache delle query contiene già il resto.
+- Una funzione con due o più parametri riceve un solo oggetto, come richiede `code-style/named-arguments` ([Stile del codice](/docs/conventions/code-style)).
+
+Così un layout che riceve `locale` solo per passarlo a un campo di ricerca perde la prop, e il campo di ricerca chiama da sé `getCurrentLocale()` da `src/integrations/use-intl/i18n.utils.ts`.
 
 ## Forma di un file di componente
 
@@ -73,10 +85,38 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
   const errorMessage = useErrorMessage()
 ```
 
-- Un file prende il nome del componente che esporta, dichiarato come `export const Name = (...): JSX.Element =>`. Un componente che può non rendere nulla restituisce `JSX.Element | undefined`. Il file esporta anche i componenti di contorno che hanno senso solo accanto a esso, e nient’altro: le parti di un componente composto (`HighlightGroup` e `HighlightItem`), i campi che condividono più form (`course-fields.tsx`), gli skeleton di una pagina (`docs-pending.tsx`) o un elemento che rende un’altra schermata della stessa funzionalità (`UnlockLink` in `locked-lesson.tsx`, `Price` in `pricing.tsx`).
-- Le props sono `readonly`, in un’interfaccia `<Name>Props` sopra il componente, oppure inline quando c’è una sola prop.
+- Un file contiene un solo componente, che prende il nome del file ed è dichiarato come `export const Name = (...): JSX.Element =>`. Un componente che può non rendere nulla restituisce `JSX.Element | undefined`. Un componente di supporto è un file a sé accanto a quello che lo rende, anche quando nient’altro lo rende, e i componenti che vanno insieme condividono una cartella, come spiega [File e nomi](/docs/conventions/files-and-naming). Un file di route contiene il suo unico componente di pagina o di layout, e le primitive shadcn mantengono la forma che scrive la CLI di shadcn.
+- Le props sono `readonly`, in un’interfaccia `<Name>Props` sopra il componente, oppure inline quando c’è una sola prop, e i loro tipi partono da quelli di React, come spiega la sezione successiva.
 - Prima vengono gli hook, nell’ordine e con la spaziatura descritti in [Stile del codice](/docs/conventions/code-style), poi i callback locali, poi il JSX.
 - Le scelte tra due blocchi di JSX usano coppie di `&&` o un return anticipato, mai un ternario su più righe.
+
+## Le props partono dai tipi di React [#props-come-from-reacts-types]
+
+Le props di un componente partono dai tipi di React stesso, come fanno la [guida TypeScript di React](https://react.dev/learn/typescript) e le primitive shadcn, così un componente accetta ciò che accetta l’elemento che rende e nessun attributo viene tipizzato due volte:
+
+- Un componente che rende un solo elemento prende `ComponentProps<"tag">` di quell’elemento, unisce il `className` del chiamante alle proprie classi con `cn` e passa le altre props all’elemento con lo spread, come fa `Wordmark`:
+
+```tsx title="src/presentation/components/custom/wordmark.tsx"
+export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span">>): JSX.Element => (
+  <span className={cn("flex items-center gap-2.5 text-foreground", className)} {...props}>
+```
+
+- Un componente che ne avvolge un altro prende `ComponentProps<typeof Other>` e le inoltra, come `PasswordInput` in `custom/auth/password-input.tsx` prende le props di `InputGroupInput` di shadcn.
+- Ogni altro componente dichiara solo le proprie props, e riceve il contenuto che avvolge tramite `PropsWithChildren<Own>`.
+
+Nessun componente tipizza a mano `children`, `className` o un attributo del DOM come `id`, `onClick` o `aria-label`, e nessuno riceve una seconda prop di classi, come `menuClassName`, da passare a un elemento interno. Il chiamante invece compone: rende lui stesso quell’elemento interno, con il proprio `className`, e lo passa al componente.
+
+## Effetti, stato e ref [#effects-state-and-refs]
+
+Le guide di React tracciano i confini che questa sezione mantiene: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects), [Separating Events from Effects](https://react.dev/learn/separating-events-from-effects), [Referencing Values with Refs](https://react.dev/learn/referencing-values-with-refs), [Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs) e [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks).
+
+- **Un effetto tiene React sincronizzato con un sistema esterno, e sta in un hook.** Un timer, un’API del browser che React non gestisce, una libreria di terze parti o una sottoscrizione è l’unico motivo per usare `useEffect`. L’effetto sta in un hook in `src/hooks/use-*.ts` il cui nome dice che cosa sincronizza, e restituisce la pulizia che lo annulla: `useDebouncedCallback` in `src/hooks/use-debounced-callback.ts` cancella il suo timer quando il suo componente viene smontato.
+- **Tutto il resto ha un posto migliore di un effetto.** Un valore derivato da props o stato si calcola durante il rendering. Ciò che un evento provoca avviene nel suo handler, che avvisa anche il componente genitore tramite la sua callback. Uno stato che deve ripartire da zero quando cambia una prop riceve invece una `key`. Nessun aggiornamento ne innesca un altro tramite un effetto, i dati arrivano da una query, come spiega [Recupero dei dati e caching](/docs/conventions/data-fetching), e il lavoro che gira una volta all’avvio dell’app gira dove viene creato il router.
+- **Un valore del browser che React non gestisce si legge con `useSyncExternalStore`**, il cui snapshot del server fa coincidere il primo rendering nel browser con quello del server. `OfflineBanner` in `offline-banner.tsx` si iscrive agli eventi `online` e `offline` e legge `navigator.onLine`, e sul server la connessione è sempre attiva.
+- **Lo stato contiene solo ciò che l’utente cambia sullo schermo**, come una finestra di dialogo aperta, il testo di un campo di ricerca o l’opzione scelta in un controllo. `useState` non contiene mai una copia di una prop, di un parametro di ricerca, di un valore del form, dello stato, dell’errore o delle variabili di una mutation, né di dati della cache delle query: il componente rende dalla fonte, che cambia già quando deve.
+- **Un ref contiene un nodo del DOM che serve a un’API imperativa del browser, o un valore che leggono solo gli handler degli eventi**, come l’id di un timer. Il rendering non legge mai un ref, e un ref non è mai un flag che fa girare un effetto una sola volta. Prima di ricorrere a un ref, usa ciò che offrono React e il browser: una callback ref gira quando il suo nodo viene collegato, `flushSync` in un handler applica un aggiornamento così che la riga successiva possa dare il focus al nuovo nodo o scorrere fino a esso, e un elemento o attributo nativo, come `<dialog>` o `popover`, spesso non ha bisogno di alcun ref. Una callback ref è una funzione a livello di modulo, oppure viene da `useCallback` quando legge valori del componente: una funzione inline è nuova a ogni rendering, quindi React la scollega e la ricollega a ogni commit.
+
+Nessun controllo automatico rileva tutto questo, quindi ci pensa la code review, e la skill `review-change` verifica ogni punto.
 
 ## Nomi delle classi
 

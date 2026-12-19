@@ -45,17 +45,18 @@ Cloudflare code sits in two folders by what it is for: `src/platform/` is how th
 
 ## Component folders
 
-`src/presentation/components/custom` holds only `.tsx` components, in flat folders:
+`src/presentation/components/custom` holds only `.tsx` components, one per file, in a folder for each area of the site:
 
-- A component shared across the site sits at the top: `custom/data-grid.tsx`, `custom/newsletter-form.tsx`, and `custom/pricing.tsx`, which renders the tier cards of both the landing page and `/app/license`.
 - A component of one part of the site sits in its folder: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. The settings sections and rows that `/app/settings` and `/admin/settings` share sit in `custom/settings/`.
-- An admin page with several widgets gets a folder for that page: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
-- `custom/landing-page/` keeps two folders, `components/` and `sections/`.
+- Components that belong together share a folder named after their area, never a common prefix at the top: the parts of one control or of one kind of page form an area, as the sign-in, sign-up and password reset forms share `custom/auth/`.
+- Only a primitive that three or more areas use sits at the top: `custom/cta-link.tsx`, `custom/page-header.tsx` and `custom/structured-data.tsx`.
+- An area folder holds components, not further folders. The admin console is the exception, with a folder for each page that has several widgets, such as `custom/admin/courses/course-form.tsx` and `custom/admin/users/delete-user-dialog.tsx`, and `custom/landing-page/` keeps two folders, `components/` and `sections/`.
 
-One widget, dialog, form or column set per file. Table columns are `<entity>-columns.tsx` (`course-columns.tsx`). Skeletons live in the folder of the layout that shows them, in a file named after what they draw: the layout itself (`admin/admin-pending.tsx`), the pages of one feature from `src/platform/features/features.ts` (`admin/products-pending.tsx`, and `admin/auth-pending.tsx` and `app/auth-pending.tsx` for the `auth` feature's console and workspace pages), one page or section (`home-pending.tsx`, `admin/blog-pending.tsx`) or one block, beside it (`data-grid-pending.tsx`).
+One component per file, named after the file. A part that only one component renders is a file of its own beside it, named `<owner>-<part>.tsx`, unless it is a few lines of JSX without hooks that can stay inline in its owner ([Components and styling](/docs/conventions/components)). Table columns are `<entity>-columns.tsx` (`course-columns.tsx`). Skeletons live in the folder of the layout that shows them, one per file, named after what it draws: the layout itself (`admin/admin-pending.tsx`), the pages of one feature from `src/platform/features/features.ts` (`admin/products-pending.tsx`, and `admin/auth-pending.tsx` and `app/auth-pending.tsx` for the `auth` feature's console and workspace pages), one page or section (`home-pending.tsx`, `admin/blog-pending.tsx`) or one block, beside it (`data-grid-pending.tsx`).
 
 Not allowed:
 
+- A second component in a file, a private helper included.
 - `components/`, `constants/`, `hooks/`, `lib/` or `types/` subfolders inside a component folder. The one exception is `landing-page/components/`, the pieces its sections share.
 - A `.ts` file next to `.tsx` components. Motion tokens live in `src/integrations/motion/motion.constants.ts`, field helpers in `src/integrations/tanstack-form/form.fields.ts`.
 - Splitting a component into `x.tsx` and `x-content.tsx` to lazy-load half of it, or a facade such as a `toast` helper over a vendor API. Import the vendor directly.

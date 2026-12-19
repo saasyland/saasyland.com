@@ -86,7 +86,7 @@ export const Route = createFileRoute("/admin/courses/")({
 })
 ```
 
-- **Komponent** to lokalna stała `const` nazwana `<Name>Page`, zdefiniowana na początku. Drobne fragmenty znaczników używane tylko przez tę stronę mogą znajdować się nad nią jako komponenty lokalne, tak jak `CourseProgress` i `CourseList` w `_site._marketing.courses.$course.index.tsx`; wszystko, co ma własne dane, mutację lub stan, trafia do pliku komponentu.
+- **Komponent** to lokalna stała `const` nazwana `<Name>Page`, zdefiniowana na początku, i jedyny komponent w pliku: wszystko inne, co renderuje strona, również drobne fragmenty znaczników, to plik komponentu w `src/presentation/components/custom`.
 - **Jedna przestrzeń nazw.** `const NAMESPACE = "pages.<feature>.<page>"` stoi bezpośrednio nad `export const Route` i jest używana w `loadPageMetadata`, `preloadNamespaces` i `staticData`. Wszystko inne, czego potrzebuje strona, deklaruje jej layout.
 - **Jedno `Promise.all` na pierwszą część odpowiedzi.** Loader rozpoczyna całą pracę naraz. W jednym `Promise.all` czeka na to, czego serwer potrzebuje, zanim wyśle pierwszy bajt: metadane strony, przestrzeń nazw, dane, które odczytuje sam loader, i dane, które komponent odczytuje przez `useQuery`, np. pierwszą stronę `DataGrid`. Każde inne zapytanie rusza bez czekania na wynik i trafia strumieniowo do szkieletu swojej sekcji (zobacz [Sekcje przesyłane strumieniowo](#streamed-sections)). Loader zwraca `{ locale, metadata }` dla `head`. Nigdy nie czekaj na jedno zadanie przed rozpoczęciem następnego.
 - **`head: pageHead(ROUTES.X)`** buduje tytuł, opis, kanoniczny URL i wersje alternatywne z metadanych w pliku przestrzeni nazw.

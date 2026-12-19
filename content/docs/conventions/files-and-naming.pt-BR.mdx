@@ -45,17 +45,18 @@ O código da Cloudflare fica em duas pastas, conforme a finalidade: `src/platfor
 
 ## Pastas de componentes
 
-`src/presentation/components/custom` contém apenas componentes `.tsx`, em pastas planas:
+`src/presentation/components/custom` contém apenas componentes `.tsx`, um por arquivo, em uma pasta para cada área do site:
 
-- Um componente compartilhado por várias partes do site fica no nível superior: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` e `custom/pricing.tsx`, que renderiza os cards de planos tanto da landing page quanto de `/app/license`.
 - Um componente de uma única parte do site fica na pasta dela: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. As seções e linhas de configurações que `/app/settings` e `/admin/settings` compartilham ficam em `custom/settings/`.
-- Uma página de administração com vários widgets ganha uma pasta própria: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
-- `custom/landing-page/` mantém duas pastas, `components/` e `sections/`.
+- Componentes que andam juntos compartilham uma pasta com o nome da sua área, nunca um prefixo comum no nível superior: as partes de um controle ou de um tipo de página formam uma área, como os formulários de login, cadastro e redefinição de senha compartilham `custom/auth/`.
+- Só um primitivo usado por três ou mais áreas fica no nível superior: `custom/cta-link.tsx`, `custom/page-header.tsx` e `custom/structured-data.tsx`.
+- Uma pasta de área contém componentes, não outras pastas. A exceção é o console de administração, com uma pasta para cada página com vários widgets, como `custom/admin/courses/course-form.tsx` e `custom/admin/users/delete-user-dialog.tsx`, e `custom/landing-page/` mantém duas pastas, `components/` e `sections/`.
 
-Um widget, diálogo, formulário ou conjunto de colunas por arquivo. As colunas de tabela ficam em `<entity>-columns.tsx` (`course-columns.tsx`). Os esqueletos ficam na pasta do layout que os exibe, num arquivo com o nome do que desenham: o próprio layout (`admin/admin-pending.tsx`), as páginas de uma funcionalidade de `src/platform/features/features.ts` (`admin/products-pending.tsx`, e `admin/auth-pending.tsx` e `app/auth-pending.tsx` para as páginas do console e do workspace da funcionalidade `auth`), uma página ou seção (`home-pending.tsx`, `admin/blog-pending.tsx`) ou um bloco, ao lado dele (`data-grid-pending.tsx`).
+Um componente por arquivo, com o nome do arquivo. Uma parte que só um componente renderiza é um arquivo próprio ao lado dele, chamado `<owner>-<part>.tsx`, a não ser que seja um punhado de linhas de JSX sem hooks que pode ficar inline no componente dono ([Componentes e estilização](/docs/conventions/components)). As colunas de tabela ficam em `<entity>-columns.tsx` (`course-columns.tsx`). Os esqueletos ficam na pasta do layout que os exibe, um por arquivo, com o nome do que desenha: o próprio layout (`admin/admin-pending.tsx`), as páginas de uma funcionalidade de `src/platform/features/features.ts` (`admin/products-pending.tsx`, e `admin/auth-pending.tsx` e `app/auth-pending.tsx` para as páginas do console e do workspace da funcionalidade `auth`), uma página ou seção (`home-pending.tsx`, `admin/blog-pending.tsx`) ou um bloco, ao lado dele (`data-grid-pending.tsx`).
 
 Não é permitido:
 
+- Um segundo componente em um arquivo, mesmo um auxiliar privado.
 - Subpastas `components/`, `constants/`, `hooks/`, `lib/` ou `types/` dentro de uma pasta de componentes. A única exceção é `landing-page/components/`, com as peças que as suas seções compartilham.
 - Um arquivo `.ts` ao lado de componentes `.tsx`. Os tokens de animação ficam em `src/integrations/motion/motion.constants.ts`, e os helpers de campos em `src/integrations/tanstack-form/form.fields.ts`.
 - Dividir um componente em `x.tsx` e `x-content.tsx` para carregar metade dele de forma lazy, ou criar uma fachada, como um helper `toast` sobre a API de um fornecedor. Importe o fornecedor diretamente.

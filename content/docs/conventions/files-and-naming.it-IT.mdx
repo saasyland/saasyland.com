@@ -45,17 +45,18 @@ Il codice di Cloudflare sta in due cartelle secondo il suo scopo: `src/platform/
 
 ## Cartelle dei componenti
 
-`src/presentation/components/custom` contiene solo componenti `.tsx`, in cartelle piatte:
+`src/presentation/components/custom` contiene solo componenti `.tsx`, uno per file, in una cartella per ogni area del sito:
 
-- Un componente condiviso tra più parti del sito sta al primo livello: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` e `custom/pricing.tsx`, che rende le schede dei piani sia della landing page sia di `/app/license`.
 - Un componente di una sola parte del sito sta nella sua cartella: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Le sezioni e le righe delle impostazioni condivise da `/app/settings` e `/admin/settings` stanno in `custom/settings/`.
-- Una pagina di amministrazione con più widget ha una cartella propria: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
-- `custom/landing-page/` mantiene due cartelle, `components/` e `sections/`.
+- I componenti che vanno insieme condividono una cartella che prende il nome della loro area, mai un prefisso comune al primo livello: le parti di un controllo o di un tipo di pagina formano un’area, come i form di accesso, registrazione e reimpostazione della password condividono `custom/auth/`.
+- Al primo livello sta solo una primitiva usata da tre o più aree: `custom/cta-link.tsx`, `custom/page-header.tsx` e `custom/structured-data.tsx`.
+- Una cartella di area contiene componenti, non altre cartelle. Fa eccezione la console di amministrazione, con una cartella per ogni pagina con più widget, come `custom/admin/courses/course-form.tsx` e `custom/admin/users/delete-user-dialog.tsx`, e `custom/landing-page/` mantiene due cartelle, `components/` e `sections/`.
 
-Un widget, una finestra di dialogo, un form o un insieme di colonne per file. Le colonne delle tabelle sono `<entity>-columns.tsx` (`course-columns.tsx`). Gli scheletri stanno nella cartella del layout che li mostra, in un file che prende il nome da ciò che disegnano: il layout stesso (`admin/admin-pending.tsx`), le pagine di una funzionalità di `src/platform/features/features.ts` (`admin/products-pending.tsx`, e `admin/auth-pending.tsx` e `app/auth-pending.tsx` per le pagine della console e dell’area di lavoro della funzionalità `auth`), una pagina o una sezione (`home-pending.tsx`, `admin/blog-pending.tsx`) o un blocco, accanto a esso (`data-grid-pending.tsx`).
+Un componente per file, che prende il nome del file. Una parte che un solo componente rende è un file a sé accanto a esso, chiamato `<owner>-<part>.tsx`, a meno che non sia qualche riga di JSX senza hook che può restare inline nel suo componente ([Componenti e stili](/docs/conventions/components)). Le colonne delle tabelle sono `<entity>-columns.tsx` (`course-columns.tsx`). Gli scheletri stanno nella cartella del layout che li mostra, uno per file, che prende il nome da ciò che disegna: il layout stesso (`admin/admin-pending.tsx`), le pagine di una funzionalità di `src/platform/features/features.ts` (`admin/products-pending.tsx`, e `admin/auth-pending.tsx` e `app/auth-pending.tsx` per le pagine della console e dell’area di lavoro della funzionalità `auth`), una pagina o una sezione (`home-pending.tsx`, `admin/blog-pending.tsx`) o un blocco, accanto a esso (`data-grid-pending.tsx`).
 
 Non sono ammessi:
 
+- Un secondo componente in un file, anche se è un componente di supporto privato.
 - Sottocartelle `components/`, `constants/`, `hooks/`, `lib/` o `types/` dentro una cartella di componenti. L’unica eccezione è `landing-page/components/`, con i pezzi che le sue sezioni condividono.
 - Un file `.ts` accanto ai componenti `.tsx`. I token di animazione si trovano in `src/integrations/motion/motion.constants.ts`, gli helper dei campi in `src/integrations/tanstack-form/form.fields.ts`.
 - Dividere un componente in `x.tsx` e `x-content.tsx` per caricarne metà in modo lazy, oppure una facciata come un helper `toast` sopra l’API di un fornitore. Importa direttamente il fornitore.

@@ -45,17 +45,18 @@ Le code Cloudflare se répartit en deux dossiers selon son rôle : `src/platfor
 
 ## Dossiers de composants
 
-`src/presentation/components/custom` ne contient que des composants `.tsx`, dans des dossiers à plat :
+`src/presentation/components/custom` ne contient que des composants `.tsx`, un par fichier, dans un dossier pour chaque domaine du site :
 
-- Un composant partagé entre plusieurs parties du site se trouve à la racine : `custom/data-grid.tsx`, `custom/newsletter-form.tsx` et `custom/pricing.tsx`, qui rend les cartes d’offres de la page d’accueil comme de `/app/license`.
 - Un composant propre à une partie du site se trouve dans son dossier : `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Les sections et les lignes de paramètres que partagent `/app/settings` et `/admin/settings` se trouvent dans `custom/settings/`.
-- Une page d’administration comportant plusieurs widgets reçoit un dossier pour cette page : `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
-- `custom/landing-page/` conserve deux dossiers, `components/` et `sections/`.
+- Les composants qui vont ensemble partagent un dossier nommé d’après leur domaine, jamais un préfixe commun à la racine : les parties d’un contrôle ou d’un type de page forment un domaine, comme les formulaires de connexion, d’inscription et de réinitialisation du mot de passe partagent `custom/auth/`.
+- Seule une primitive qu’utilisent au moins trois domaines se trouve à la racine : `custom/cta-link.tsx`, `custom/page-header.tsx` et `custom/structured-data.tsx`.
+- Un dossier de domaine contient des composants, pas d’autres dossiers. La console d’administration fait exception, avec un dossier pour chaque page comportant plusieurs widgets, comme `custom/admin/courses/course-form.tsx` et `custom/admin/users/delete-user-dialog.tsx`, et `custom/landing-page/` conserve deux dossiers, `components/` et `sections/`.
 
-Un widget, une boîte de dialogue, un formulaire ou un jeu de colonnes par fichier. Les colonnes de tableau sont dans `<entity>-columns.tsx` (`course-columns.tsx`). Les squelettes se trouvent dans le dossier du layout qui les affiche, dans un fichier nommé d’après ce qu’ils dessinent : le layout lui-même (`admin/admin-pending.tsx`), les pages d’une fonctionnalité de `src/platform/features/features.ts` (`admin/products-pending.tsx`, ainsi que `admin/auth-pending.tsx` et `app/auth-pending.tsx` pour les pages de la console et de l’espace de travail de la fonctionnalité `auth`), une page ou une section (`home-pending.tsx`, `admin/blog-pending.tsx`) ou un bloc, à côté de celui-ci (`data-grid-pending.tsx`).
+Un composant par fichier, qui porte le nom du fichier. Une partie qu’un seul composant affiche est un fichier à part, à côté de lui, nommé `<owner>-<part>.tsx`, sauf s’il s’agit de quelques lignes de JSX sans hook qui peuvent rester en ligne dans leur composant ([Composants et styles](/docs/conventions/components)). Les colonnes de tableau sont dans `<entity>-columns.tsx` (`course-columns.tsx`). Les squelettes se trouvent dans le dossier du layout qui les affiche, un par fichier, nommé d’après ce qu’il dessine : le layout lui-même (`admin/admin-pending.tsx`), les pages d’une fonctionnalité de `src/platform/features/features.ts` (`admin/products-pending.tsx`, ainsi que `admin/auth-pending.tsx` et `app/auth-pending.tsx` pour les pages de la console et de l’espace de travail de la fonctionnalité `auth`), une page ou une section (`home-pending.tsx`, `admin/blog-pending.tsx`) ou un bloc, à côté de celui-ci (`data-grid-pending.tsx`).
 
 Non autorisé :
 
+- Un second composant dans un fichier, même un auxiliaire privé.
 - Des sous-dossiers `components/`, `constants/`, `hooks/`, `lib/` ou `types/` dans un dossier de composants. La seule exception est `landing-page/components/`, qui contient les éléments que ses sections partagent.
 - Un fichier `.ts` à côté de composants `.tsx`. Les jetons d’animation se trouvent dans `src/integrations/motion/motion.constants.ts`, les utilitaires de champs dans `src/integrations/tanstack-form/form.fields.ts`.
 - Découper un composant en `x.tsx` et `x-content.tsx` pour en charger la moitié à la demande, ou créer une façade comme un utilitaire `toast` par-dessus l’API d’un fournisseur. Importez directement le fournisseur.

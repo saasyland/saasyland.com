@@ -1,4 +1,4 @@
-import { type JSX, Suspense, useRef } from "react"
+import { type JSX, Suspense } from "react"
 
 import { useForm, useSelector } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -75,6 +75,7 @@ const postFormSchema = zod.object({
   imageAlt: localizedField,
   metaDescription: localizedField,
   metaTitle: localizedField,
+  normalizedBody: zod.partialRecord(localeField, zod.string()),
   revision: zod.boolean(),
   tags: zod.array(zod.enum(BLOG_TAGS)),
   title: localizedField.refine((title) => isFilled({ locale: I18N.DEFAULT_LOCALE, value: title }), {
@@ -124,6 +125,7 @@ const toValues = ({ files, today }: { readonly files: LocalizedText; readonly to
     imageAlt: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.imageAlt }),
     metaDescription: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.metaDescription }),
     metaTitle: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.metaTitle }),
+    normalizedBody: {},
     revision: false,
     tags: shared?.frontmatter.tags ?? [],
     title: localizedValues({ parsed, read: ({ frontmatter }) => frontmatter.title }),
@@ -131,7 +133,6 @@ const toValues = ({ files, today }: { readonly files: LocalizedText; readonly to
 }
 
 interface SourceInput {
-  readonly baselines: Partial<Record<SupportedLocale, string>>
   readonly edited: ReadonlySet<SupportedLocale>
   readonly files: LocalizedText
   readonly today: string
@@ -140,7 +141,7 @@ interface SourceInput {
 
 const localeSource = async ({
   locale,
-  sourceInput: { baselines, edited, files, today, values },
+  sourceInput: { edited, files, today, values },
 }: {
   readonly locale: SupportedLocale
   readonly sourceInput: SourceInput
@@ -152,7 +153,7 @@ const localeSource = async ({
 
   const parts = splitPost(original ?? "")
   const draft = values.body[locale] ?? ""
-  const merged = mergeEditedBody({ edited: draft, normalized: baselines[locale] ?? parts.body, original: parts.body })
+  const merged = mergeEditedBody({ edited: draft, normalized: values.normalizedBody[locale] ?? parts.body, original: parts.body })
   const body = edited.has(locale) ? merged : parts.body
   const frontmatter = writeFrontmatter({
     fields: {
@@ -189,8 +190,6 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
   const format = useFormatter()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const baselines = useRef<Partial<Record<SupportedLocale, string>>>({})
-  const edited = useRef(new Set<SupportedLocale>())
 
   const languageList = (locales: readonly SupportedLocale[]): string => format.list(locales.map((locale) => tLocales(locale)))
 
@@ -254,8 +253,10 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
     defaultValues: toValues({ files: data.files, today }),
     listeners: { onBlur: validateOnBlur },
 
-    onSubmit: async ({ value }) => {
-      const files = await changedSources({ baselines: baselines.current, edited: edited.current, files: data.files, today, values: value })
+    onSubmit: async ({ formApi, value }) => {
+      const edited = new Set(I18N.SUPPORTED_LOCALES.filter((locale) => formApi.getFieldMeta(`body.${locale}`)?.isDirty === true))
+
+      const files = await changedSources({ edited, files: data.files, today, values: value })
       if (Object.keys(files).length === 0) {
         toast.info(t("unchanged"))
 
@@ -276,7 +277,7 @@ const usePostEditorForm = ({ data, slug, today }: PostEditorProps) => {
     }),
   })
 
-  return { baselines, edited, form, isSaving: save.isPending, languages, publish }
+  return { form, isSaving: save.isPending, languages, publish }
 }
 
 const BodyPending = (): JSX.Element => <Skeleton className="h-96 w-full rounded-md" />
@@ -286,7 +287,7 @@ type PostEditorForm = ReturnType<typeof usePostEditorForm>
 const PostContent = ({ data, editor }: { readonly data: EditorData; readonly editor: PostEditorForm }): JSX.Element => {
   const t = useTranslations("pages.admin.blog.editor")
 
-  const { baselines, edited, form, languages } = editor
+  const { form, languages } = editor
   const { locale, texts } = languages
   const published = splitPost(data.published[locale] ?? "").body
 
@@ -348,12 +349,13 @@ const PostContent = ({ data, editor }: { readonly data: EditorData; readonly edi
                     label={t("fields.body")}
                     lang={locale}
                     markdown={control.state.value ?? ""}
-                    onChange={(markdown) => {
-                      edited.current.add(locale)
-                      control.handleChange(markdown)
-                    }}
+                    onChange={control.handleChange}
                     onNormalize={(markdown) => {
-                      baselines.current[locale] ??= markdown
+                      form.setFieldValue(`normalizedBody.${locale}`, (normalized) => normalized ?? markdown, {
+                        dontRunListeners: true,
+                        dontUpdateMeta: true,
+                        dontValidate: true,
+                      })
                     }}
                   />
                 </Suspense>

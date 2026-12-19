@@ -96,6 +96,7 @@ Each field is a shadcn `Field` whose invalid state comes from `isFieldInvalid`. 
 
 - No hand-written `<input>`, `<label>` or `<button>` elements, and no wrapper component around one field for one form. A field component shared by several forms of one part of the site lives in one file, as `CourseTextField`, `CourseTextAreaField` and `CourseOptionField` do for the course, chapter and lesson forms.
 - Server errors are shown with `toast.error(errorMessage(error))`, success with a translated `toast.success`. A success that the next page shows, such as the reset password form's on the sign-in page, passes `position: "top-center"`, so the toast never covers that page's submit button.
+- A form that stays on the page and empties itself after a success confirms in the form instead of with a toast, as the footer's newsletter sign-up and the settings password forms do. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) writes the message into `FormConfirmation`, an `output` element, and moves focus to it from the mutation's `onSuccess`, before `formApi.reset()` empties the fields. The field is left while its value is still valid, so once empty it shows no error, and screen readers read the message where the visitor is. The next submit clears it.
 
 ### Submit buttons stay enabled
 

@@ -16,6 +16,7 @@ import { newsletterSubscriberZodSchemas } from "~/src/modules/newsletter-subscri
 import { subscribeToNewsletterMutation } from "~/src/modules/newsletter-subscriber/use-cases/subscribe-to-newsletter"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useFormConfirmation } from "~/src/hooks/use-form-confirmation"
 
 import { cn } from "~/src/lib/cn"
 
@@ -24,6 +25,7 @@ import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
+import { FormConfirmation } from "~/src/presentation/components/custom/form-confirmation"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const emailSchema = newsletterSubscriberZodSchemas.subscribeToNewsletter.pick({ email: true })
@@ -33,6 +35,7 @@ export const NewsletterForm = (): JSX.Element => {
   const inputId = useId()
   const errorMessage = useErrorMessage()
   const queryClient = useQueryClient()
+  const confirmation = useFormConfirmation()
 
   const subscribe = useMutation({
     ...subscribeToNewsletterMutation,
@@ -41,8 +44,12 @@ export const NewsletterForm = (): JSX.Element => {
       toast.error(errorMessage(error))
     },
 
+    onMutate: () => {
+      confirmation.clear()
+    },
+
     onSuccess: ({ status }) => {
-      toast.success(t(status))
+      confirmation.confirm(t(status))
 
       return queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.ALL })
     },
@@ -123,14 +130,16 @@ export const NewsletterForm = (): JSX.Element => {
                   )}
                 </Button>
               </div>
-              <div className="min-h-5 text-spec" id={`${inputId}-error`}>
+              <div className="min-h-5 text-spec">
                 {isInvalid && (
                   <ValidationFieldError
+                    id={`${inputId}-error`}
                     message={fieldErrorMessage(field.state.meta.errors)}
                     namespace="auth.validations"
                     params={AUTH_VALIDATION_PARAMS}
                   />
                 )}
+                <FormConfirmation confirmation={confirmation} />
               </div>
             </Field>
           )

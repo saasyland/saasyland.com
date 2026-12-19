@@ -97,6 +97,7 @@ Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvali
 
 - Żadnych ręcznie pisanych elementów `<input>`, `<label>` ani `<button>` i żadnego komponentu opakowującego jedno pole dla jednego formularza. Komponent pola współdzielony przez kilka formularzy jednej części serwisu znajduje się w jednym pliku, tak jak `CourseTextField`, `CourseTextAreaField` i `CourseOptionField` dla formularzy kursu, rozdziału i lekcji.
 - Błędy serwera pokazuje `toast.error(errorMessage(error))`, a sukces przetłumaczony `toast.success`. Sukces, który pokazuje dopiero następna strona, np. sukces formularza resetu hasła na stronie logowania, przekazuje `position: "top-center"`, aby toast nigdy nie zasłaniał przycisku wysyłania tej strony.
+- Formularz, który zostaje na stronie i po sukcesie się czyści, potwierdza sukces w samym formularzu zamiast toastem, jak zapis do newslettera w stopce i formularze hasła w ustawieniach. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) wpisuje komunikat do `FormConfirmation`, elementu `output`, i przenosi na niego fokus w `onSuccess` mutacji, zanim `formApi.reset()` wyczyści pola. Pole traci fokus, gdy jego wartość jest jeszcze poprawna, więc puste nie pokazuje błędu, a czytniki ekranu odczytują komunikat tam, gdzie jest użytkownik. Kolejne wysłanie go usuwa.
 
 ### Przyciski wysyłki pozostają aktywne
 

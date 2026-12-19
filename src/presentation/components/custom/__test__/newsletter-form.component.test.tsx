@@ -1,6 +1,6 @@
 import { QueryClient } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
-import userEvent from "@testing-library/user-event"
+import userEvent, { type UserEvent } from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -56,7 +56,6 @@ const renderForm = () => {
 beforeEach(() => {
   subscribeMock.mockReset()
   subscribeMock.mockResolvedValue({ status: SUBSCRIPTION_RESULT.CONFIRMATION_SENT })
-  vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
 
@@ -70,9 +69,7 @@ describe("newsletter form", () => {
     await fill({ field: screen.getByRole("textbox", { name: formMessages.label }), text: TEST_EMAIL, user })
     await user.click(screen.getByRole("button", { name: formMessages.button }))
 
-    await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(formMessages.confirmationSent)
-    })
+    expect(await screen.findByText(formMessages.confirmationSent, { exact: true })).toHaveRole("status")
     expect(subscribeMock).toHaveBeenCalledExactlyOnceWith({ email: TEST_EMAIL, locale: "en-US" }, expect.anything())
     expect(queryClient.getQueryState(getNewsletterSubscriptionQuery.queryKey)?.isInvalidated).toBe(true)
     expect(queryClient.getQueryState(getCurrentSessionQuery.queryKey)?.isInvalidated).toBe(false)
@@ -119,7 +116,45 @@ describe("newsletter form", () => {
     expect(submit).not.toHaveAttribute("aria-disabled")
     expect(within(submit).queryByRole("status")).not.toBeInTheDocument()
     expect(field).toBeEnabled()
-    expect(toast.success).toHaveBeenCalledWith(formMessages.confirmationSent)
+    expect(screen.getByText(formMessages.confirmationSent, { exact: true })).toBeVisible()
+  })
+
+  it.each([
+    { submit: (user: UserEvent): Promise<void> => user.keyboard("{Enter}"), way: "Enter" },
+    {
+      submit: (user: UserEvent): Promise<void> => user.click(screen.getByRole("button", { name: formMessages.button })),
+      way: "the button",
+    },
+  ])("moves focus to the confirmation of a sign-up sent with $way, so leaving the emptied field shows no error", async ({ submit }) => {
+    const { user } = renderForm()
+    const field = screen.getByRole("textbox", { name: formMessages.label })
+    await fill({ field, text: TEST_EMAIL, user })
+    await submit(user)
+
+    const confirmation = await screen.findByText(formMessages.confirmationSent, { exact: true })
+    await waitFor(() => {
+      expect(field).toHaveValue("")
+    })
+    expect(confirmation).toHaveFocus()
+    await user.click(document.body)
+    expect(field).toHaveAttribute("aria-invalid", "false")
+    expect(screen.queryByText(authValidationMessages.emailInvalid)).not.toBeInTheDocument()
+  })
+
+  it("withdraws a confirmation when the next sign-up fails", async () => {
+    const { user } = renderForm()
+    const field = screen.getByRole("textbox", { name: formMessages.label })
+    await fill({ field, text: TEST_EMAIL, user })
+    await user.keyboard("{Enter}")
+    expect(await screen.findByText(formMessages.confirmationSent, { exact: true })).toBeVisible()
+    subscribeMock.mockRejectedValueOnce(new Error("Email delivery failed"))
+    await fill({ field, text: TEST_EMAIL, user })
+    await user.keyboard("{Enter}")
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(errorsMessages.codes.INTERNAL_ERROR)
+    })
+    expect(screen.queryByText(formMessages.confirmationSent, { exact: true })).not.toBeInTheDocument()
   })
 
   it("shows the localized validation error without subscribing when the email is invalid", async () => {

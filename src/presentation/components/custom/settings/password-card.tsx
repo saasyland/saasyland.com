@@ -18,6 +18,7 @@ import { setPasswordMutation } from "~/src/modules/account/use-cases/set-passwor
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useFormConfirmation } from "~/src/hooks/use-form-confirmation"
 
 import { OAUTH_PROVIDERS } from "~/src/data/auth"
 
@@ -26,6 +27,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~
 
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
 import { PasswordRequirements } from "~/src/presentation/components/custom/auth/password-requirements"
+import { FormConfirmation } from "~/src/presentation/components/custom/form-confirmation"
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
@@ -83,7 +85,9 @@ const useRefreshAfterPasswordSaved = () => {
   }
 }
 
-const ChangePasswordForm = (): JSX.Element => {
+type PasswordConfirmation = ReturnType<typeof useFormConfirmation>
+
+const ChangePasswordForm = ({ confirmation }: { readonly confirmation: PasswordConfirmation }): JSX.Element => {
   const t = useTranslations("auth.security.password")
   const errorMessage = useErrorMessage()
   const refreshAfterPasswordSaved = useRefreshAfterPasswordSaved()
@@ -91,9 +95,13 @@ const ChangePasswordForm = (): JSX.Element => {
   const changePassword = useMutation({
     ...changePasswordMutation,
 
+    onMutate: () => {
+      confirmation.clear()
+    },
+
     onSuccess: async () => {
       await refreshAfterPasswordSaved()
-      toast.success(t("updated"))
+      confirmation.confirm(t("updated"))
     },
   })
 
@@ -142,7 +150,7 @@ const ChangePasswordForm = (): JSX.Element => {
   )
 }
 
-const SetPasswordForm = (): JSX.Element => {
+const SetPasswordForm = ({ confirmation }: { readonly confirmation: PasswordConfirmation }): JSX.Element => {
   const t = useTranslations("auth.security.password")
   const errorMessage = useErrorMessage()
   const refreshAfterPasswordSaved = useRefreshAfterPasswordSaved()
@@ -150,9 +158,13 @@ const SetPasswordForm = (): JSX.Element => {
   const setPassword = useMutation({
     ...setPasswordMutation,
 
+    onMutate: () => {
+      confirmation.clear()
+    },
+
     onSuccess: async () => {
       await refreshAfterPasswordSaved()
-      toast.success(t("added"))
+      confirmation.confirm(t("added"))
     },
   })
 
@@ -201,6 +213,7 @@ const SetPasswordForm = (): JSX.Element => {
 export const PasswordCard = (): JSX.Element => {
   const t = useTranslations("auth.security.password")
   const format = useFormatter()
+  const confirmation = useFormConfirmation()
 
   const accounts = useSuspenseQuery(listAccountsQuery).data
 
@@ -217,9 +230,10 @@ export const PasswordCard = (): JSX.Element => {
           {hasPassword && t("description")}
           {!hasPassword && t("setDescription", { providers: format.list(providers) })}
         </FieldDescription>
+        <FormConfirmation confirmation={confirmation} />
       </FieldContent>
-      {hasPassword && <ChangePasswordForm />}
-      {!hasPassword && <SetPasswordForm />}
+      {hasPassword && <ChangePasswordForm confirmation={confirmation} />}
+      {!hasPassword && <SetPasswordForm confirmation={confirmation} />}
     </Field>
   )
 }

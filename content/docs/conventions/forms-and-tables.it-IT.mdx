@@ -96,6 +96,7 @@ Ogni campo è un `Field` di shadcn il cui stato non valido proviene da `isFieldI
 
 - Nessun elemento `<input>`, `<label>` o `<button>` scritto a mano, e nessun componente wrapper attorno a un campo per un solo form. Un componente di campo condiviso da più form di una stessa parte del sito si trova in un unico file, come `CourseTextField`, `CourseTextAreaField` e `CourseOptionField` per i form di corsi, capitoli e lezioni.
 - Gli errori del server si mostrano con `toast.error(errorMessage(error))`, il successo con un `toast.success` tradotto. Un successo che mostra la pagina successiva, come quello del modulo di reimpostazione della password nella pagina di accesso, passa `position: "top-center"`, così il toast non copre mai il pulsante di invio di quella pagina.
+- Un modulo che resta nella pagina e si svuota dopo un successo conferma nel modulo stesso invece che con un toast, come l’iscrizione alla newsletter nel footer e i moduli della password nelle impostazioni. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) scrive il messaggio in `FormConfirmation`, un elemento `output`, e vi sposta il focus dall’`onSuccess` della mutation, prima che `formApi.reset()` svuoti i campi. Il campo viene lasciato mentre il suo valore è ancora valido, quindi da vuoto non mostra errori, e gli screen reader leggono il messaggio dove si trova il visitatore. L’invio successivo lo cancella.
 
 ### I pulsanti di invio restano attivi
 

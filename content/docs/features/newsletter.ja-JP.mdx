@@ -55,7 +55,7 @@ Resend がバッチ全体を拒否すると、確保が解除され、管理者�
 
 ## 顧客ワークスペース [#in-the-workspace]
 
-ログインした顧客は、`/app/settings` の環境設定セクションで開発日誌の配信をオン・オフします。そこではタイムゾーンの次に `NewsletterCard`（`src/presentation/components/custom/newsletter-card.tsx`）があります（[アカウント設定](/docs/features/settings#newsletter)）。ページのローダーは、アカウントのアドレスが購読中かどうかを返す `getNewsletterSubscriptionQuery` をプリロードし、スイッチはページの言語を添えて `setNewsletterSubscription` を呼び出します。どちらも `authorized()` を実行し、アドレスをセッションから取るため、アカウントが変えられるのは自分の購読だけです。
+ログインした顧客は、`/app/settings` の環境設定セクションで開発日誌の配信をオン・オフします。そこではタイムゾーンの次に `NewsletterCard`（`src/presentation/components/custom/newsletter/newsletter-card.tsx`）があります（[アカウント設定](/docs/features/settings#newsletter)）。ページのローダーは、アカウントのアドレスが購読中かどうかを返す `getNewsletterSubscriptionQuery` をプリロードし、スイッチはページの言語を添えて `setNewsletterSubscription` を呼び出します。どちらも `authorized()` を実行し、アドレスをセッションから取るため、アカウントが変えられるのは自分の購読だけです。
 
 - スイッチをオンにすると、アドレスはソース `app` ですぐに購読されます。アカウントがすでにアドレスを確認しているため、確認メールは送りません。アドレスが未確認のあいだ、スイッチはオンにできず、先にアドレスを確認するよう案内し、`setNewsletterSubscription` も `FORBIDDEN` で拒否します。
 - オフにすると、配信停止リンクと同じように、アドレスの購読を停止して日時を記録します。アドレスが確認済みかどうかは問いません。

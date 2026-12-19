@@ -5,7 +5,7 @@ import {
   renderMarketingPending,
   stubMarketingObservers,
 } from "~/src/presentation/components/custom/__test__/fixtures/marketing-pending"
-import { NewsletterPending } from "~/src/presentation/components/custom/newsletter-pending"
+import { NewsletterPending } from "~/src/presentation/components/custom/newsletter/newsletter-pending"
 
 import { ROUTES } from "~/src/routes"
 

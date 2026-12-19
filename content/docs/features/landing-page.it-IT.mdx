@@ -104,7 +104,7 @@ La fascia Stack sotto la sezione Hero ha una seconda riga, `CliStack` (`landing-
 
 ## Newsletter
 
-`Footer` mostra `NewsletterForm` (`src/presentation/components/custom/newsletter-form.tsx`):
+`Footer` mostra `NewsletterForm` (`src/presentation/components/custom/newsletter/newsletter-form.tsx`):
 
 1. `subscribeToNewsletter` (soggetta a rate limit) salva una riga `newsletter_subscriber` in attesa e invia `NewsletterConfirmationEmail`. Un indirizzo già iscritto riceve `alreadySubscribed` e non viene scritto nulla. Dopo <RepositoryFact name="recipientEmailsPerHour" /> email di conferma allo stesso indirizzo entro un’ora, restituisce `confirmationSent` senza scrivere né inviare nulla.
 2. `/newsletter/confirm?token=` chiede al visitatore di confermare. Il pulsante chiama `confirmNewsletterSubscription`, che conferma l’iscrizione e invia `NewsletterNotificationEmail` a `CONTACT_EMAIL`.

@@ -1,3 +1,5 @@
+import type { ComponentProps } from "react"
+
 import { QueryClient } from "@tanstack/react-query"
 import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
@@ -13,12 +15,16 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import type { submitWithdrawalMutation } from "~/src/modules/withdrawal/use-cases/submit-withdrawal"
-import { WITHDRAWAL_MUTATION_KEYS, WITHDRAWAL_REFERENCE_MAX_LENGTH } from "~/src/modules/withdrawal/withdrawal.constants"
+import {
+  WITHDRAWAL_MUTATION_KEYS,
+  WITHDRAWAL_QUERY_KEYS,
+  WITHDRAWAL_REFERENCE_MAX_LENGTH,
+} from "~/src/modules/withdrawal/withdrawal.constants"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { WithdrawalForm, type WithdrawalStatementFields } from "~/src/presentation/components/custom/withdrawal-form"
+import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal/withdrawal-form"
 
 import datesMessages from "~/messages/en-US/dates.json"
 import errorsMessages from "~/messages/en-US/errors.json"
@@ -41,8 +47,9 @@ const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", message
 
 const receiptOf = (acknowledged: boolean): Withdrawal["receipt"] => ({ ...STATEMENT, acknowledged, submittedAt: SUBMITTED_AT })
 
-const renderForm = (props: { defaultValues?: WithdrawalStatementFields; onSubmitted?: () => Promise<undefined> } = {}) => {
+const renderForm = (props: ComponentProps<typeof WithdrawalForm> = {}) => {
   const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false }, queries: { retry: false } } })
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries")
   renderWithRouter({
     queryClient,
     ui: (
@@ -52,7 +59,7 @@ const renderForm = (props: { defaultValues?: WithdrawalStatementFields; onSubmit
     ),
   })
 
-  return userEvent.setup({ delay: null })
+  return { invalidate, user: userEvent.setup({ delay: null }) }
 }
 
 const field = (label: string): HTMLElement => screen.getByRole("textbox", { name: label })
@@ -97,7 +104,7 @@ describe("withdrawal form", () => {
   })
 
   it("sends the statement in the page's language and shows the receipt with its content, time and acknowledgement", async () => {
-    const user = renderForm()
+    const { user } = renderForm()
     await fill({ user, values: STATEMENT })
     await user.click(confirm())
 
@@ -117,16 +124,16 @@ describe("withdrawal form", () => {
 
   it("says that the acknowledgement is still to come when it could not be emailed", async () => {
     submitMock.mockResolvedValue(receiptOf(false))
-    const user = renderForm({ defaultValues: STATEMENT })
+    const { user } = renderForm({ defaultValues: STATEMENT })
     await user.click(confirm())
 
     expect(await screen.findByText(t("receipt.unacknowledged", { email: STATEMENT.email }))).toBeInTheDocument()
   })
 
-  it("starts from the account's details and tells the caller once the statement is in", async () => {
-    const submitted = Promise.withResolvers<undefined>()
-    const onSubmitted = vi.fn(() => submitted.promise)
-    const user = renderForm({ defaultValues: STATEMENT, onSubmitted })
+  it("starts from the account's details and refreshes the withdrawals of the account before it shows the receipt", async () => {
+    const refreshed = Promise.withResolvers<undefined>()
+    const { invalidate, user } = renderForm({ defaultValues: STATEMENT })
+    invalidate.mockReturnValue(refreshed.promise)
 
     expect(field(form.name)).toHaveValue(STATEMENT.name)
     expect(field(form.email)).toHaveValue(STATEMENT.email)
@@ -134,17 +141,18 @@ describe("withdrawal form", () => {
     await user.click(confirm())
 
     await waitFor(() => {
-      expect(onSubmitted).toHaveBeenCalledOnce()
+      expect(invalidate).toHaveBeenCalledExactlyOnceWith({ queryKey: WITHDRAWAL_QUERY_KEYS.ALL })
     })
+    expect(screen.queryByRole("heading", { level: 3, name: receipt.title })).toBeNull()
     await act(async () => {
-      submitted.resolve(undefined)
-      await submitted.promise
+      refreshed.resolve(undefined)
+      await refreshed.promise
     })
     expect(await screen.findByRole("heading", { level: 3, name: receipt.title })).toBeInTheDocument()
   })
 
   it("names every missing or invalid detail and sends nothing", async () => {
-    const user = renderForm()
+    const { user } = renderForm()
     await user.click(field(form.email))
     await user.paste("ada")
     await user.click(confirm())
@@ -157,7 +165,7 @@ describe("withdrawal form", () => {
   })
 
   it("names an order number that is too long", async () => {
-    const user = renderForm({ defaultValues: { ...STATEMENT, reference: "x".repeat(WITHDRAWAL_REFERENCE_MAX_LENGTH + 1) } })
+    const { user } = renderForm({ defaultValues: { ...STATEMENT, reference: "x".repeat(WITHDRAWAL_REFERENCE_MAX_LENGTH + 1) } })
     await user.click(confirm())
 
     expect(
@@ -169,7 +177,7 @@ describe("withdrawal form", () => {
 
   it("keeps the statement on screen and says why when sending fails", async () => {
     submitMock.mockRejectedValue(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
-    const user = renderForm({ defaultValues: STATEMENT })
+    const { user } = renderForm({ defaultValues: STATEMENT })
     await user.click(confirm())
 
     await waitFor(() => {

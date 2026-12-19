@@ -7,7 +7,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
+import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal/withdrawal-link"
 
 import { ROUTES } from "~/src/routes"
 

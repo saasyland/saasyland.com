@@ -104,7 +104,7 @@ Pasek Stack pod hero ma drugi wiersz, `CliStack` (`landing-page/components/cli-s
 
 ## Newsletter
 
-`Footer` wyświetla `NewsletterForm` (`src/presentation/components/custom/newsletter-form.tsx`):
+`Footer` wyświetla `NewsletterForm` (`src/presentation/components/custom/newsletter/newsletter-form.tsx`):
 
 1. `subscribeToNewsletter` (z limitem) zapisuje oczekujący wiersz `newsletter_subscriber` i wysyła `NewsletterConfirmationEmail`. Adres, który ma już subskrypcję, dostaje `alreadySubscribed` i nic nie jest zapisywane. Po <RepositoryFact name="recipientEmailsPerHour" /> e-mailach potwierdzających na jeden adres w ciągu godziny zwraca `confirmationSent`, niczego nie zapisując ani nie wysyłając.
 2. `/newsletter/confirm?token=` prosi o potwierdzenie. Przycisk wywołuje `confirmNewsletterSubscription`, który potwierdza subskrypcję i wysyła `NewsletterNotificationEmail` na `CONTACT_EMAIL`.

@@ -6,7 +6,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { SignUpConsent } from "~/src/presentation/components/custom/sign-up-consent"
+import { SignUpConsent } from "~/src/presentation/components/custom/auth/sign-up-consent"
 
 import { ROUTES } from "~/src/routes"
 

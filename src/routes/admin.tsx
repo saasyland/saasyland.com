@@ -20,7 +20,7 @@ import { AdminPending } from "~/src/presentation/components/custom/admin/admin-p
 import { AdminSidebar } from "~/src/presentation/components/custom/admin/admin-sidebar"
 import { Background } from "~/src/presentation/components/custom/background"
 import { KeyboardShortcutsListener } from "~/src/presentation/components/custom/keyboard-shortcuts"
-import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
+import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal/withdrawal-link"
 
 import { ROUTES } from "~/src/routes"
 

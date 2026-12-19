@@ -6,7 +6,7 @@ import * as zod from "zod"
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
+import { LegalNotice } from "~/src/presentation/components/custom/mdx/legal-notice"
 
 import englishNotice from "~/messages/en-US/components.custom.legal-notice.json"
 

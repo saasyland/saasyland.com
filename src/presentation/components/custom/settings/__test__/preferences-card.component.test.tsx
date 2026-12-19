@@ -18,7 +18,7 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import type { updatePreferencesMutation } from "~/src/modules/user/use-cases/update-preferences"
 import { USER_MUTATION_KEYS } from "~/src/modules/user/user.constants"
 
-import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"
+import { PreferencesCard } from "~/src/presentation/components/custom/settings/preferences-card"
 
 import preferencesCardMessages from "~/messages/en-US/components.custom.preferences-card.json"
 import errorsMessages from "~/messages/en-US/errors.json"

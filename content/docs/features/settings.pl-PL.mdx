@@ -35,7 +35,7 @@ Sekcja **Firma** w `/admin/settings` dotyczy firmy, która prowadzi witrynę, a 
 
 ## Preferencje
 
-`PreferencesCard` (`src/presentation/components/custom/preferences-card.tsx`) edytuje strefę czasową zalogowanego użytkownika, jedyną preferencję wyświetlania zapisywaną razem z kontem. Zapisaną strefę odczytuje z bieżącego zapytania o sesję.
+`PreferencesCard` (`src/presentation/components/custom/settings/preferences-card.tsx`) edytuje strefę czasową zalogowanego użytkownika, jedyną preferencję wyświetlania zapisywaną razem z kontem. Zapisaną strefę odczytuje z bieżącego zapytania o sesję.
 
 - Combobox z wyszukiwaniem wyświetla każdą strefę z `TIMEZONE_CODES` (`src/modules/user/user.constants.ts`, tworzone z `TIMEZONES`) pod jej nazwą z przestrzeni nazw `timezones`, którą wczytują layouty `/admin` i `/app`.
 - Przycisk **Wykryj z tej przeglądarki** wybiera strefę zgłaszaną przez przeglądarkę. Porównuje strefy w postaci, do której rozwiązuje je `Intl.DateTimeFormat`, więc alias taki jak `Asia/Calcutta` odnajduje `Asia/Kolkata`; gdy strefy nie ma na liście, wyświetla komunikat i zachowuje bieżący wybór.

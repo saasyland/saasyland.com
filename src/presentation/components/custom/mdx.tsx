@@ -30,17 +30,18 @@ import { CliRoadmapToday } from "~/src/presentation/components/custom/cli-roadma
 import { CliRoadmapWorkingOn } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-working-on"
 import { DocsMap } from "~/src/presentation/components/custom/docs/docs-map"
 import { SectionPages } from "~/src/presentation/components/custom/docs/section-pages"
-import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
-import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx-heading"
+import { LegalNotice } from "~/src/presentation/components/custom/mdx/legal-notice"
 import { MdxCard } from "~/src/presentation/components/custom/mdx/mdx-card"
 import { MdxCode } from "~/src/presentation/components/custom/mdx/mdx-code"
+import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx/mdx-headings"
 import { MdxLink } from "~/src/presentation/components/custom/mdx/mdx-link"
 import { MdxListItem } from "~/src/presentation/components/custom/mdx/mdx-list-item"
+import { SkillFile } from "~/src/presentation/components/custom/mdx/skill-file"
 import { RepositoryFact } from "~/src/presentation/components/custom/repository-fact/repository-fact"
 import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact/repository-table"
 import { ScaffoldCommand } from "~/src/presentation/components/custom/scaffold-command"
-import { SkillFile } from "~/src/presentation/components/custom/skill-file"
-import { TierPrice, TierPriceInHours } from "~/src/presentation/components/custom/tier-price"
+import { TierPrice } from "~/src/presentation/components/custom/tier-price"
+import { TierPriceInHours } from "~/src/presentation/components/custom/tier-price-in-hours"
 
 export const mdxComponents = {
   ...defaultMdxComponents,

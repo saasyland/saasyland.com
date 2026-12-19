@@ -10,8 +10,8 @@ import { OAUTH_PROVIDERS } from "~/src/data/auth"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
+import { SignUpConsentPending } from "~/src/presentation/components/custom/auth/sign-up-consent-pending"
 import { SignUpIntroPending } from "~/src/presentation/components/custom/auth/sign-up-intro-pending"
-import { SignUpConsentPending } from "~/src/presentation/components/custom/sign-up-consent"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 
 export const AUTH_ASSURANCES = ["coverage", "pricing", "ownership"] as const

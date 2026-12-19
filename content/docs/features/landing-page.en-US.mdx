@@ -104,7 +104,7 @@ The Stack strip under the hero has a second row, `CliStack` (`landing-page/compo
 
 ## Newsletter
 
-`Footer` renders `NewsletterForm` (`src/presentation/components/custom/newsletter-form.tsx`):
+`Footer` renders `NewsletterForm` (`src/presentation/components/custom/newsletter/newsletter-form.tsx`):
 
 1. `subscribeToNewsletter` (rate limited) stores a pending `newsletter_subscriber` row and sends `NewsletterConfirmationEmail`. An address that is already subscribed gets `alreadySubscribed` and nothing is written. After <RepositoryFact name="recipientEmailsPerHour" /> confirmation emails to one address within an hour, it returns `confirmationSent` without writing or sending anything.
 2. `/newsletter/confirm?token=` asks the visitor to confirm. Pressing the button calls `confirmNewsletterSubscription`, which confirms the subscription and sends `NewsletterNotificationEmail` to `CONTACT_EMAIL`.

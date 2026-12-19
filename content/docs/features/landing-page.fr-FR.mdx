@@ -104,7 +104,7 @@ Le bandeau Stack, sous le hero, a une deuxième ligne, `CliStack` (`landing-page
 
 ## Newsletter
 
-`Footer` affiche `NewsletterForm` (`src/presentation/components/custom/newsletter-form.tsx`) :
+`Footer` affiche `NewsletterForm` (`src/presentation/components/custom/newsletter/newsletter-form.tsx`) :
 
 1. `subscribeToNewsletter` (soumise à la limitation de débit) enregistre une ligne `newsletter_subscriber` en attente et envoie `NewsletterConfirmationEmail`. Une adresse déjà abonnée reçoit `alreadySubscribed` et rien n’est écrit. Après <RepositoryFact name="recipientEmailsPerHour" /> e-mails de confirmation à une même adresse en une heure, elle renvoie `confirmationSent` sans rien écrire ni envoyer.
 2. `/newsletter/confirm?token=` demande au visiteur de confirmer. Le bouton appelle `confirmNewsletterSubscription`, qui confirme l’abonnement et envoie `NewsletterNotificationEmail` à `CONTACT_EMAIL`.

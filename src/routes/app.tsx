@@ -21,7 +21,7 @@ import { EmailVerificationBanner } from "~/src/presentation/components/custom/ap
 import { AppHeader } from "~/src/presentation/components/custom/app/header"
 import { ImpersonationBanner } from "~/src/presentation/components/custom/app/impersonation-banner"
 import { Background } from "~/src/presentation/components/custom/background"
-import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal-link"
+import { WithdrawalLink } from "~/src/presentation/components/custom/withdrawal/withdrawal-link"
 
 import { ROUTES } from "~/src/routes"
 

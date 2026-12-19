@@ -104,7 +104,7 @@ Hero の下の Stack の帯には、2 行目の `CliStack`（`landing-page/compo
 
 ## ニュースレター [#newsletter]
 
-`Footer` は `NewsletterForm`（`src/presentation/components/custom/newsletter-form.tsx`）を表示します。
+`Footer` は `NewsletterForm`（`src/presentation/components/custom/newsletter/newsletter-form.tsx`）を表示します。
 
 1. `subscribeToNewsletter`（レート制限あり）が保留中の `newsletter_subscriber` 行を保存し、`NewsletterConfirmationEmail` を送信します。すでに購読済みのアドレスには `alreadySubscribed` を返し、何も書き込みません。1 つのアドレスに 1 時間以内に <RepositoryFact name="recipientEmailsPerHour" /> 通の確認メールを送った後は、何も書き込まず何も送信せずに `confirmationSent` を返します。
 2. `/newsletter/confirm?token=` は訪問者に確認を求めます。ボタンを押すと `confirmNewsletterSubscription` が呼ばれ、購読を確定して `CONTACT_EMAIL` へ `NewsletterNotificationEmail` を送信します。

@@ -13,13 +13,11 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { cn } from "~/src/lib/cn"
 
-interface VideoPlayerProps {
-  readonly className?: string
+interface VideoPlayerProps extends Pick<ComponentProps<typeof VideoSkin>, "className">, Pick<ComponentProps<"img">, "sizes"> {
   readonly onEnded?: () => void
   readonly onPause?: (seconds: number) => void
   readonly onProgress?: (seconds: number) => void
   readonly playback: Video["playback"]
-  readonly sizes: string
   readonly startAt?: number
   readonly title: string
 }

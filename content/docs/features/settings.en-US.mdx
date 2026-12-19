@@ -35,7 +35,7 @@ The **Business** section of `/admin/settings` is about the business that runs th
 
 ## Preferences
 
-`PreferencesCard` (`src/presentation/components/custom/preferences-card.tsx`) edits the signed-in user's time zone, the one display preference stored with the account. It reads the saved zone from the current session query.
+`PreferencesCard` (`src/presentation/components/custom/settings/preferences-card.tsx`) edits the signed-in user's time zone, the one display preference stored with the account. It reads the saved zone from the current session query.
 
 - A searchable combobox lists every zone in `TIMEZONE_CODES` (`src/modules/user/user.constants.ts`, derived from `TIMEZONES`) by its name in the `timezones` namespace, which the `/admin` and `/app` layouts load.
 - **Detect from this browser** selects the zone the browser reports. It compares zones as `Intl.DateTimeFormat` resolves them, so an alias such as `Asia/Calcutta` finds `Asia/Kolkata`; a zone that is not in the list shows a message and keeps the current choice.

@@ -19,7 +19,7 @@ import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscri
 import type { subscribeToNewsletterMutation } from "~/src/modules/newsletter-subscriber/use-cases/subscribe-to-newsletter"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { NewsletterForm } from "~/src/presentation/components/custom/newsletter-form"
+import { NewsletterForm } from "~/src/presentation/components/custom/newsletter/newsletter-form"
 
 import authValidationMessages from "~/messages/en-US/auth.validations.json"
 import formMessages from "~/messages/en-US/components.custom.newsletter-form.json"

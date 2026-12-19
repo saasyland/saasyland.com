@@ -35,7 +35,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## 環境設定
 
-`PreferencesCard`（`src/presentation/components/custom/preferences-card.tsx`）は、ログイン中のユーザーのタイムゾーンを編集します。これはアカウントに保存される唯一の表示設定です。保存済みのタイムゾーンは現在のセッションクエリから読み取ります。
+`PreferencesCard`（`src/presentation/components/custom/settings/preferences-card.tsx`）は、ログイン中のユーザーのタイムゾーンを編集します。これはアカウントに保存される唯一の表示設定です。保存済みのタイムゾーンは現在のセッションクエリから読み取ります。
 
 - 検索可能なコンボボックスが、`TIMEZONE_CODES`（`src/modules/user/user.constants.ts`、`TIMEZONES` から派生）のすべてのタイムゾーンを、`timezones` 名前空間での名前で一覧表示します。この名前空間は `/admin` と `/app` のレイアウトが読み込みます。
 - **このブラウザから検出** は、ブラウザーが報告するタイムゾーンを選択します。タイムゾーンは `Intl.DateTimeFormat` が解決した形で比較するため、`Asia/Calcutta` のようなエイリアスからでも `Asia/Kolkata` が見つかります。一覧にないタイムゾーンの場合はメッセージを表示し、現在の選択を維持します。

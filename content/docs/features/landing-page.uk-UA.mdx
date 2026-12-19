@@ -104,7 +104,7 @@ UI-бібліотека — перше питання, як і в `@saasyland/s
 
 ## Розсилка [#newsletter]
 
-`Footer` показує `NewsletterForm` (`src/presentation/components/custom/newsletter-form.tsx`):
+`Footer` показує `NewsletterForm` (`src/presentation/components/custom/newsletter/newsletter-form.tsx`):
 
 1. `subscribeToNewsletter` (з обмеженням частоти) зберігає рядок `newsletter_subscriber` у статусі очікування і надсилає `NewsletterConfirmationEmail`. Адреса, яка вже підписана, отримує `alreadySubscribed`, і нічого не записується. Після <RepositoryFact name="recipientEmailsPerHour" /> листів підтвердження на одну адресу протягом години функція повертає `confirmationSent`, нічого не записуючи й не надсилаючи.
 2. `/newsletter/confirm?token=` просить відвідувача підтвердити. Кнопка викликає `confirmNewsletterSubscription`, що підтверджує підписку й надсилає `NewsletterNotificationEmail` на `CONTACT_EMAIL`.

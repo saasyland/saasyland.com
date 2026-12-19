@@ -4,7 +4,7 @@ import { act, render, screen } from "@testing-library/react"
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
 
-import { SkillFile } from "~/src/presentation/components/custom/skill-file"
+import { SkillFile } from "~/src/presentation/components/custom/mdx/skill-file"
 
 const SKILL = "write-skill"
 const SKILL_PATH = `.agents/skills/${SKILL}/SKILL.md`

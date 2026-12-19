@@ -17,7 +17,7 @@ import { getNewsletterSubscriptionQuery } from "~/src/modules/newsletter-subscri
 import type { setNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subscriber/use-cases/set-newsletter-subscription"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { NewsletterCard } from "~/src/presentation/components/custom/newsletter-card"
+import { NewsletterCard } from "~/src/presentation/components/custom/newsletter/newsletter-card"
 
 import labels from "~/messages/en-US/components.custom.newsletter-card.json"
 import errorsMessages from "~/messages/en-US/errors.json"

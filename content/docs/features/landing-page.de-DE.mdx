@@ -104,7 +104,7 @@ Der Stack-Streifen unter dem Hero hat eine zweite Zeile, `CliStack` (`landing-pa
 
 ## Newsletter
 
-`Footer` rendert `NewsletterForm` (`src/presentation/components/custom/newsletter-form.tsx`):
+`Footer` rendert `NewsletterForm` (`src/presentation/components/custom/newsletter/newsletter-form.tsx`):
 
 1. `subscribeToNewsletter` (mit Rate-Limit) speichert eine ausstehende Zeile in `newsletter_subscriber` und sendet `NewsletterConfirmationEmail`. Eine bereits angemeldete Adresse erhält `alreadySubscribed`, und es wird nichts geschrieben. Nach <RepositoryFact name="recipientEmailsPerHour" /> Bestätigungs-E-Mails an dieselbe Adresse innerhalb einer Stunde gibt die Funktion `confirmationSent` zurück, ohne etwas zu schreiben oder zu senden.
 2. `/newsletter/confirm?token=` bittet um Bestätigung. Die Schaltfläche ruft `confirmNewsletterSubscription` auf, das das Abonnement bestätigt und `NewsletterNotificationEmail` an `CONTACT_EMAIL` sendet.

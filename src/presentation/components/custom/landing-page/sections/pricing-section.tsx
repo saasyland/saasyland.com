@@ -16,11 +16,16 @@ import { OtherOptions } from "~/src/presentation/components/custom/landing-page/
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { TierSignUpLink } from "~/src/presentation/components/custom/landing-page/components/tier-sign-up-link"
 import { PRICE_TAGS, PricingTiers, TierStructuredData } from "~/src/presentation/components/custom/pricing"
-import { TierPriceInHours } from "~/src/presentation/components/custom/tier-price"
+import { TierPriceInHours } from "~/src/presentation/components/custom/tier-price-in-hours"
 
 import { ROUTES } from "~/src/routes"
 
 const GRID_DELAY_MS = 100
+
+const LEDGER_TAGS = {
+  ...PRICE_TAGS,
+  hours: () => <TierPriceInHours tier={LICENSE_TIER.CORE} />,
+}
 
 export const PricingSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.pricing")
@@ -68,10 +73,9 @@ export const PricingSection = (): JSX.Element => {
             <p className="text-display-blast text-balance text-foreground">{t("ledger.lead")}</p>
             <p className="text-body text-pretty text-muted-foreground">
               {t.rich("ledger.body", {
-                ...PRICE_TAGS,
+                ...LEDGER_TAGS,
                 ...REPOSITORY_FACTS,
                 hourlyRate: format.number(ILLUSTRATIVE_HOURLY_RATE, CURRENCY_FORMAT),
-                hours: () => <TierPriceInHours tier={LICENSE_TIER.CORE} />,
               })}
             </p>
           </div>

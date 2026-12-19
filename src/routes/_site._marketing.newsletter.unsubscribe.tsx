@@ -28,7 +28,7 @@ import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
-import { NewsletterPending } from "~/src/presentation/components/custom/newsletter-pending"
+import { NewsletterPending } from "~/src/presentation/components/custom/newsletter/newsletter-pending"
 
 import { ROUTES } from "~/src/routes"
 

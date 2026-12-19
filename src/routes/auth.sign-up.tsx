@@ -13,9 +13,9 @@ import { pageHead } from "~/src/lib/seo"
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
 import { SignUpPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { OAuthButtons, OAuthDivider } from "~/src/presentation/components/custom/auth/oauth-buttons"
+import { SignUpConsent } from "~/src/presentation/components/custom/auth/sign-up-consent"
 import { SignUpForm } from "~/src/presentation/components/custom/auth/sign-up-form"
 import { SignUpIntro } from "~/src/presentation/components/custom/auth/sign-up-intro"
-import { SignUpConsent } from "~/src/presentation/components/custom/sign-up-consent"
 
 import { ROUTES } from "~/src/routes"
 

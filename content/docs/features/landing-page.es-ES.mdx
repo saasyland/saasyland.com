@@ -104,7 +104,7 @@ La franja Stack, bajo la sección Hero, tiene una segunda fila, `CliStack` (`lan
 
 ## Boletín [#newsletter]
 
-`Footer` muestra `NewsletterForm` (`src/presentation/components/custom/newsletter-form.tsx`):
+`Footer` muestra `NewsletterForm` (`src/presentation/components/custom/newsletter/newsletter-form.tsx`):
 
 1. `subscribeToNewsletter` (con límite de peticiones) guarda una fila pendiente en `newsletter_subscriber` y envía `NewsletterConfirmationEmail`. Una dirección que ya está suscrita recibe `alreadySubscribed` y no se escribe nada. Tras <RepositoryFact name="recipientEmailsPerHour" /> correos de confirmación a una misma dirección en una hora, devuelve `confirmationSent` sin escribir ni enviar nada.
 2. `/newsletter/confirm?token=` pide al visitante que confirme. El botón llama a `confirmNewsletterSubscription`, que confirma la suscripción y envía `NewsletterNotificationEmail` a `CONTACT_EMAIL`.

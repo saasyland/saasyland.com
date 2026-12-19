@@ -18,6 +18,8 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { resolveTimezone } from "~/src/lib/timezone"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import {
   Combobox,
@@ -32,8 +34,6 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 
 const preferencesSchema = userZodSchemas.updatePreferences
-
-const resolveTimezone = (timeZone?: string): string => new Intl.DateTimeFormat(I18N.DEFAULT_LOCALE, { timeZone }).resolvedOptions().timeZone
 
 export const PreferencesCard = (): JSX.Element => {
   const t = useTranslations()
@@ -116,16 +116,16 @@ export const PreferencesCard = (): JSX.Element => {
               <div className="flex flex-wrap justify-end gap-2">
                 <Button
                   onPress={() => {
-                    const detected = resolveTimezone()
+                    const browserTimezone = resolveTimezone()
 
-                    const supported = TIMEZONE_CODES.find((code) => resolveTimezone(code) === detected)
-                    if (supported === undefined) {
-                      toast.error(t("components.custom.preferences-card.timezone.unsupported", { timezone: detected }))
+                    const option = timezoneOptions.find(({ id }) => resolveTimezone(id) === browserTimezone)
+                    if (option) {
+                      field.handleChange(option.id)
 
                       return
                     }
 
-                    field.handleChange(supported)
+                    toast.error(t("components.custom.preferences-card.timezone.unsupported", { timezone: browserTimezone }))
                   }}
                   size="sm"
                   variant="outline"

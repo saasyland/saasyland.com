@@ -5,7 +5,7 @@ import { afterEach, expect, it, vi } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx-heading"
+import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx/mdx-headings"
 
 import fumadocsMessages from "~/messages/en-US/fumadocs.json"
 

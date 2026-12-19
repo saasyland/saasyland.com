@@ -35,7 +35,7 @@ La sezione **Azienda** di `/admin/settings` riguarda l’azienda che gestisce il
 
 ## Preferenze
 
-`PreferencesCard` (`src/presentation/components/custom/preferences-card.tsx`) modifica il fuso orario dell’utente autenticato, l’unica preferenza di visualizzazione salvata con l’account. Legge il fuso salvato dalla query della sessione corrente.
+`PreferencesCard` (`src/presentation/components/custom/settings/preferences-card.tsx`) modifica il fuso orario dell’utente autenticato, l’unica preferenza di visualizzazione salvata con l’account. Legge il fuso salvato dalla query della sessione corrente.
 
 - Una casella combinata con ricerca elenca tutti i fusi di `TIMEZONE_CODES` (`src/modules/user/user.constants.ts`, derivato da `TIMEZONES`) con il loro nome nel namespace `timezones`, caricato dai layout di `/admin` e `/app`.
 - **Rileva da questo browser** seleziona il fuso indicato dal browser. Confronta i fusi così come li risolve `Intl.DateTimeFormat`, quindi un alias come `Asia/Calcutta` trova `Asia/Kolkata`; un fuso che non è nell’elenco mostra un messaggio e mantiene la scelta attuale.

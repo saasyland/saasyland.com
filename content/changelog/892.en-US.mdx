@@ -1,0 +1,1 @@
+- Changed: a page's messages hydrate without starting and clearing a removal timer for each namespace, which took about 20 ms of the main thread in the hydration tasks that Lighthouse and PageSpeed Insights measure ([Rendering and hydration](/docs/conventions/performance/hydration#messages-hydrate-without-a-timer-each)).

@@ -1,7 +1,5 @@
 import { useCallback, useSyncExternalStore } from "react"
 
-const matchesOnTheServer = (): boolean => false
-
 export const useMediaQuery = (query: string): boolean => {
   const subscribe = useCallback(
     (onChange: () => void) => {
@@ -15,5 +13,9 @@ export const useMediaQuery = (query: string): boolean => {
     [query],
   )
 
-  return useSyncExternalStore(subscribe, () => globalThis.matchMedia(query).matches, matchesOnTheServer)
+  return useSyncExternalStore(
+    subscribe,
+    () => globalThis.matchMedia(query).matches,
+    () => false,
+  )
 }

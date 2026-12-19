@@ -49,7 +49,7 @@ metaTitle: "パフォーマンス：ナビゲーションとプリロード"
 
 `defaultPreload: "intent"` は、ポインターがリンクの上に `defaultPreloadDelay`（<RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" />、`src/presentation/theme/timing.ts` の `NAVIGATION_PRELOAD_DELAY_MS`）のあいだ留まって初めて、そのリンクのコードとデータを読み込みます。素早いクリック、スマートフォンでのタップ、キーボード操作では、その時間は決して得られません。ルートツリーを軽くした後、saasyland.com で `/` から `/docs` の見出しまでのクライアントナビゲーションは、温まった Worker の isolate では 255〜283 ms、新しい isolate では 1.3〜2.0 秒かかっていました。ドキュメントの 2 つのサーバー関数が、isolate の起動を 1.1〜2.0 秒待っていたためです。
 
-そこで `Navigation` は、訪問者が表示中のページを操作し、そのページがアイドルになると、`HEADER_NAVIGATION` の各項目のページを TanStack Router を通じてプリロードします。新しい isolate はクリックの前に起動し、クリック時にはページのコードとデータがルーターのキャッシュにあります。エフェクトの中で各項目について `router.preloadRoute` を呼び出し、その呼び出しを `preloadAfterInteraction` でスケジュールします。
+そこで `Navigation` は、訪問者が表示中のページを操作し、そのページがアイドルになると、`HEADER_NAVIGATION` の各項目のページを TanStack Router を通じてプリロードします。新しい isolate はクリックの前に起動し、クリック時にはページのコードとデータがルーターのキャッシュにあります。`useHeaderPreload`（`src/hooks/use-header-preload.ts`）のエフェクトが各項目について `router.preloadRoute` を呼び出し、その呼び出しを `preloadAfterInteraction` でスケジュールします。
 
 ```ts title="src/lib/interaction-preload.ts"
 const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {

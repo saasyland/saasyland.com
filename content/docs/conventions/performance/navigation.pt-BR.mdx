@@ -49,7 +49,7 @@ Medido em `bun run build:test` atrás de um proxy HTTP/2 com Brotli, no Chromium
 
 `defaultPreload: "intent"` só carrega o código e os dados de um link depois que o ponteiro fica sobre ele por `defaultPreloadDelay`, <RepositoryFact name="navigationPreloadDelayMs" unit="millisecond" /> (`NAVIGATION_PRELOAD_DELAY_MS` em `src/presentation/theme/timing.ts`), tempo que um clique rápido, um toque no celular ou o teclado nunca lhe dão. Depois que a árvore de rotas ficou mais leve, uma navegação no cliente de `/` até o título de `/docs` em saasyland.com levava de 255 a 283 ms num isolate do Worker já aquecido e de 1,3 a 2,0 segundos num novo, porque as duas funções de servidor da documentação esperavam de 1,1 a 2,0 segundos o isolate iniciar.
 
-Por isso `Navigation` pré-carrega pelo TanStack Router a página de cada item de `HEADER_NAVIGATION` assim que um visitante interage com a página na tela e ela fica ociosa: um isolate novo inicia antes do clique, e o clique encontra o código e os dados da página no cache do roteador. Ele chama `router.preloadRoute` para cada item num efeito e agenda as chamadas com `preloadAfterInteraction`:
+Por isso `Navigation` pré-carrega pelo TanStack Router a página de cada item de `HEADER_NAVIGATION` assim que um visitante interage com a página na tela e ela fica ociosa: um isolate novo inicia antes do clique, e o clique encontra o código e os dados da página no cache do roteador. O efeito em `useHeaderPreload` (`src/hooks/use-header-preload.ts`) chama `router.preloadRoute` para cada item e agenda as chamadas com `preloadAfterInteraction`:
 
 ```ts title="src/lib/interaction-preload.ts"
 const schedule = ({ preload, signal }: { readonly preload: () => void; readonly signal: AbortSignal }): void => {

@@ -5,7 +5,7 @@ import { Outlet, createFileRoute } from "@tanstack/react-router"
 import { SessionTimeZoneProvider } from "~/src/providers/session-time-zone-provider"
 
 import { requireAdmin } from "~/src/integrations/better-auth/auth.routes"
-import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { SIGNED_IN_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { useWorkspacePreload } from "~/src/hooks/use-workspace-preload"
@@ -65,8 +65,7 @@ const NAMESPACES = [
   "auth.session",
   "auth.validations",
   "business-profile.validations",
-  "components.custom.command-palette",
-  "components.custom.keyboard-shortcuts",
+  ...SIGNED_IN_NAMESPACES,
   "countries",
   "locales",
   "pages.admin",

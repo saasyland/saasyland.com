@@ -17,13 +17,40 @@ const rootMessagePaths = Object.keys(
   import.meta.glob([
     "../../../messages/*/common.json",
     "../../../messages/*/components.*.json",
-    "../../../messages/*/dashboard.*.json",
     "../../../messages/*/errors*.json",
     "../../../messages/*/navigation.*.json",
   ]),
 )
 
-export const ROOT_NAMESPACES = [...new Set(rootMessagePaths.map((path) => toNamespace(path)))]
+const dashboardMessagePaths = Object.keys(import.meta.glob("../../../messages/*/dashboard.*.json"))
+
+const namespacesOf = (paths: readonly string[]): string[] => [...new Set(paths.map((path) => toNamespace(path)))]
+
+export const SIGNED_IN_NAMESPACES: readonly string[] = [
+  "components.custom.account-deletion-records",
+  "components.custom.checkout-button",
+  "components.custom.command-palette",
+  "components.custom.continue-learning",
+  "components.custom.course-commands",
+  "components.custom.course-progress-badge",
+  "components.custom.course-unlocks",
+  "components.custom.data-grid",
+  "components.custom.email-verification-banner",
+  "components.custom.impersonation-banner",
+  "components.custom.keyboard-shortcuts",
+  "components.custom.license-key-command",
+  "components.custom.newsletter-card",
+  "components.custom.preferences-card",
+  "components.custom.range-picker",
+  "components.custom.recent-orders",
+  "components.custom.settings",
+  "components.custom.support-address",
+  "components.shadcn.command",
+  "components.shadcn.sidebar",
+  ...namespacesOf(dashboardMessagePaths),
+]
+
+export const ROOT_NAMESPACES = namespacesOf(rootMessagePaths).filter((namespace) => !SIGNED_IN_NAMESPACES.includes(namespace))
 
 const modulePath = ({ locale, namespace }: { locale: SupportedLocale; namespace: string }): string =>
   `../../../messages/${locale}/${namespace}.json`

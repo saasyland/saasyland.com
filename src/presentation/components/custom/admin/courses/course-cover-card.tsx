@@ -1,5 +1,7 @@
 import type { JSX } from "react"
 
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { ImageUp, Trash2 } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
@@ -10,7 +12,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_COVER_MAX_MEGABYTES, COURSE_COVER_SIZE, COURSE_COVER_SOURCE_TYPES } from "~/src/modules/course/course.cover"
-import type { Course } from "~/src/modules/course/course.types"
+import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
 import { useCourseCoverForm } from "~/src/hooks/use-course-cover-form"
 import { useFileSize } from "~/src/hooks/use-file-size"
@@ -40,12 +42,18 @@ const SOURCE_NAMES = SOURCE_EXTENSIONS.map((extension) => extension.toUpperCase(
 const ACCEPTED_TYPES = [...SOURCE_EXTENSIONS.map((extension) => `.${extension}`), ...Object.values(COURSE_COVER_SOURCE_TYPES)]
 const FILE_ID = "course-cover-file"
 
-export const CourseCoverCard = ({ course }: { readonly course: Course["select"] }): JSX.Element => {
+const route = getRouteApi("/admin/courses/$courseId")
+
+export const CourseCoverCard = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.cover")
   const format = useFormatter()
   const fileSize = useFileSize()
 
-  const { form, isUploading, remove } = useCourseCoverForm(course)
+  const { courseId } = route.useParams()
+
+  const { course } = useSuspenseQuery(courseEditorQuery({ courseId })).data
+
+  const { form, isUploading, remove } = useCourseCoverForm(courseId)
 
   return (
     <form
@@ -122,7 +130,7 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
                   <AlertDialogCancel>{t("removeDialog.cancel")}</AlertDialogCancel>
                   <AlertDialogAction
                     onPress={() => {
-                      remove.mutate({ courseId: course.id })
+                      remove.mutate({ courseId })
                     }}
                     variant="destructive"
                   >

@@ -4,20 +4,21 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 import { setLessonFormatMutation } from "~/src/modules/lesson/use-cases/set-lesson-format"
 
+import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
 import { Switch } from "~/src/presentation/components/shadcn/switch"
 
-export const LessonVideoFormatSwitch = ({ lesson }: { readonly lesson: Course["editorLesson"] }): JSX.Element => {
+export const LessonVideoFormatSwitch = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video.noVideo")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const lesson = useEditorLesson()
 
   const { upload } = useVideoUpload(lesson.id)
   const setFormat = useMutation(

@@ -72,17 +72,20 @@ So a layout that receives `locale` only to hand it to a search box loses the pro
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` is a typical file:
 
 ```tsx
+const route = getRouteApi("/admin/courses/$courseId")
+
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
-  readonly courseId: string
+  readonly chapter?: Course["editorChapter"]
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { courseId } = route.useParams()
 ```
 
 - A file holds one component, named after the file and declared as `export const Name = (...): JSX.Element =>`. A component that can render nothing returns `JSX.Element | undefined`. A helper component is a file of its own beside the one that renders it, even when nothing else renders it, and components that belong together share a folder, as [Files and naming](/docs/conventions/files-and-naming) says. A route file holds its one page or layout component, and the shadcn primitives keep the shape the shadcn CLI writes.

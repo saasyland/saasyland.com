@@ -1,5 +1,6 @@
 import type { JSX, PropsWithChildren } from "react"
 
+import { getRouteApi } from "@tanstack/react-router"
 import { Upload } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
 
@@ -9,7 +10,11 @@ import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-export const LessonVideoFileButton = ({ children, lessonId }: PropsWithChildren<{ readonly lessonId: string }>): JSX.Element => {
+const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+
+export const LessonVideoFileButton = ({ children }: Readonly<PropsWithChildren>): JSX.Element => {
+  const { lessonId } = route.useParams()
+
   const { start } = useVideoUpload(lessonId)
 
   return (

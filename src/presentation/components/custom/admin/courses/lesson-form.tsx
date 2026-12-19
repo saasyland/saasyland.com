@@ -4,10 +4,10 @@ import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_ACCESS_LEVELS, LESSON_FORMAT, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
+import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useLessonForm } from "~/src/hooks/use-lesson-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -20,8 +20,10 @@ import { LessonFormKeyMoments } from "~/src/presentation/components/custom/admin
 import { LessonFormTexts } from "~/src/presentation/components/custom/admin/courses/lesson-form-texts"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 
-export const LessonForm = ({ lesson }: { readonly lesson: Course["editorLesson"] }): JSX.Element => {
+export const LessonForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses")
+
+  const lesson = useEditorLesson()
 
   const { holders } = useCourseAccessNames()
   const { form, isPending, languages } = useLessonForm(lesson)

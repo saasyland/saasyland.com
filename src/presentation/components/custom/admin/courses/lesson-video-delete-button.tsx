@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
@@ -23,15 +24,19 @@ import {
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
+const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+
 interface LessonVideoDeleteButtonProps {
-  readonly lessonId: string
   readonly video: NonNullable<Course["editorLesson"]["video"]>
 }
 
-export const LessonVideoDeleteButton = ({ lessonId, video }: LessonVideoDeleteButtonProps): JSX.Element => {
+export const LessonVideoDeleteButton = ({ video }: LessonVideoDeleteButtonProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { lessonId } = route.useParams()
+
   const others = video.lessonCount - 1
   const action = others > 0 ? "detach" : "remove"
 

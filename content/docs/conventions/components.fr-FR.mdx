@@ -73,17 +73,20 @@ Ainsi, un layout qui reçoit `locale` uniquement pour le transmettre à un champ
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` est un fichier typique :
 
 ```tsx
+const route = getRouteApi("/admin/courses/$courseId")
+
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
-  readonly courseId: string
+  readonly chapter?: Course["editorChapter"]
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { courseId } = route.useParams()
 ```
 
 - Un fichier contient un seul composant, qui porte le nom du fichier et est déclaré sous la forme `export const Name = (...): JSX.Element =>`. Un composant qui peut ne rien afficher renvoie `JSX.Element | undefined`. Un composant auxiliaire est un fichier à part, à côté de celui qui l’affiche, même quand rien d’autre ne l’affiche, et les composants qui vont ensemble partagent un dossier, comme l’explique [Fichiers et nommage](/docs/conventions/files-and-naming). Un fichier de route contient son unique composant de page ou de layout, et les primitives shadcn gardent la forme qu’écrit la CLI de shadcn.

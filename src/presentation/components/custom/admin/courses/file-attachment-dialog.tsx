@@ -1,5 +1,6 @@
-import { type JSX, type ReactNode, useState } from "react"
+import { type JSX, useState } from "react"
 
+import { getRouteApi } from "@tanstack/react-router"
 import { Upload } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
@@ -32,16 +33,15 @@ const ACCEPTED_TYPES = [
   ...new Set(Object.values(LESSON_ATTACHMENT_FILE_TYPES)),
 ]
 
-interface FileAttachmentDialogProps {
-  readonly lessonId: string
-  readonly trigger: ReactNode
-}
+const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
 
-export const FileAttachmentDialog = ({ lessonId, trigger }: FileAttachmentDialogProps): JSX.Element => {
+export const FileAttachmentDialog = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")
   const format = useFormatter()
   const fileSize = useFileSize()
   const [isOpen, setIsOpen] = useState(false)
+
+  const { lessonId } = route.useParams()
 
   const { form, isPending, languages } = useFileAttachmentForm({
     lessonId,
@@ -53,7 +53,10 @@ export const FileAttachmentDialog = ({ lessonId, trigger }: FileAttachmentDialog
 
   return (
     <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
-      {trigger}
+      <Button size="sm" variant="outline">
+        <Upload aria-hidden className="size-4" />
+        {t("uploadFile")}
+      </Button>
       <Dialog className="sm:max-w-lg">
         <form
           className="flex flex-col gap-4"

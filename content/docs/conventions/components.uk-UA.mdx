@@ -72,17 +72,20 @@ const AppLayout = (): JSX.Element => {
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` — типовий файл:
 
 ```tsx
+const route = getRouteApi("/admin/courses/$courseId")
+
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
-  readonly courseId: string
+  readonly chapter?: Course["editorChapter"]
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { courseId } = route.useParams()
 ```
 
 - Файл містить один компонент, названий так само, як файл, і оголошений як `export const Name = (...): JSX.Element =>`. Компонент, який може нічого не рендерити, повертає `JSX.Element | undefined`. Допоміжний компонент — це окремий файл поруч із компонентом, який його рендерить, навіть коли більше ніщо його не рендерить, а пов’язані компоненти мають спільну папку, як описує сторінка [Файли та іменування](/docs/conventions/files-and-naming). Файл маршруту містить свій єдиний компонент сторінки чи макета, а примітиви shadcn зберігають форму, яку записує CLI shadcn.

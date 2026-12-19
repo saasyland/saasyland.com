@@ -1,9 +1,9 @@
 import { type JSX, useState } from "react"
 
-import { Plus, Upload } from "lucide-react"
+import { Plus } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { Course } from "~/src/modules/course/course.types"
+import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -12,8 +12,9 @@ import { FileAttachmentDialog } from "~/src/presentation/components/custom/admin
 import { LessonMaterialsList } from "~/src/presentation/components/custom/admin/courses/lesson-materials-list"
 import { LinkAttachmentDialog } from "~/src/presentation/components/custom/admin/courses/link-attachment-dialog"
 
-export const LessonMaterials = ({ lesson }: { readonly lesson: Course["editorLesson"] }): JSX.Element => {
+export const LessonMaterials = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")
+  const lesson = useEditorLesson()
   const [isAddingLink, setIsAddingLink] = useState(false)
 
   return (
@@ -27,17 +28,9 @@ export const LessonMaterials = ({ lesson }: { readonly lesson: Course["editorLes
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
         {lesson.attachments.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
-        {lesson.attachments.length > 0 && <LessonMaterialsList lesson={lesson} />}
+        {lesson.attachments.length > 0 && <LessonMaterialsList />}
         <div className="flex flex-wrap gap-2">
-          <FileAttachmentDialog
-            lessonId={lesson.id}
-            trigger={
-              <Button size="sm" variant="outline">
-                <Upload aria-hidden className="size-4" />
-                {t("uploadFile")}
-              </Button>
-            }
-          />
+          <FileAttachmentDialog />
           <Button
             onPress={() => {
               setIsAddingLink(true)
@@ -48,7 +41,7 @@ export const LessonMaterials = ({ lesson }: { readonly lesson: Course["editorLes
             <Plus aria-hidden className="size-4" />
             {t("addLink")}
           </Button>
-          <LinkAttachmentDialog isOpen={isAddingLink} lessonId={lesson.id} onOpenChange={setIsAddingLink} />
+          <LinkAttachmentDialog isOpen={isAddingLink} onOpenChange={setIsAddingLink} />
         </div>
       </CardContent>
     </Card>

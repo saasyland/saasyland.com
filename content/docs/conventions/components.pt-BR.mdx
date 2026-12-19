@@ -73,17 +73,20 @@ Assim, um layout que recebe `locale` só para repassá-lo a uma caixa de busca p
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` é um arquivo típico:
 
 ```tsx
+const route = getRouteApi("/admin/courses/$courseId")
+
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
-  readonly courseId: string
+  readonly chapter?: Course["editorChapter"]
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { courseId } = route.useParams()
 ```
 
 - Um arquivo contém um único componente, com o nome do arquivo e declarado como `export const Name = (...): JSX.Element =>`. Um componente que pode não renderizar nada retorna `JSX.Element | undefined`. Um componente auxiliar é um arquivo próprio ao lado do componente que o renderiza, mesmo quando nada mais o renderiza, e componentes que andam juntos compartilham uma pasta, como explica [Arquivos e nomenclatura](/docs/conventions/files-and-naming). Um arquivo de rota contém seu único componente de página ou de layout, e os primitivos do shadcn mantêm a forma que a CLI do shadcn escreve.

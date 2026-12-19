@@ -6,7 +6,6 @@ import { useTranslations } from "use-intl/react"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 
 import { COURSE_COVER_QUALITY, COURSE_COVER_STORED_TYPES, COVER_SIZES, coverFormData } from "~/src/modules/course/course.cover"
-import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
@@ -31,7 +30,7 @@ const encodeCover = (file: File) =>
     sizes: COVER_SIZES,
   })
 
-export const useCourseCoverForm = (course: Course["select"]) => {
+export const useCourseCoverForm = (courseId: string) => {
   const t = useTranslations("pages.admin.courses.cover")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -79,7 +78,7 @@ export const useCourseCoverForm = (course: Course["select"]) => {
       }
 
       try {
-        await upload.mutateAsync(coverFormData({ courseId: course.id, variants }))
+        await upload.mutateAsync(coverFormData({ courseId, variants }))
       } catch {
         return
       }

@@ -73,17 +73,20 @@ Ein Layout, das `locale` nur erhält, um es an ein Suchfeld weiterzugeben, verli
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` ist eine typische Datei:
 
 ```tsx
+const route = getRouteApi("/admin/courses/$courseId")
+
 interface ChapterDialogProps {
-  readonly chapter?: { readonly id: string; readonly summary: LocalizedText; readonly title: LocalizedText }
-  readonly courseId: string
+  readonly chapter?: Course["editorChapter"]
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { courseId } = route.useParams()
 ```
 
 - Eine Datei enthält eine Komponente, die wie die Datei heißt und als `export const Name = (...): JSX.Element =>` deklariert ist. Eine Komponente, die nichts rendern kann, gibt `JSX.Element | undefined` zurück. Eine Hilfskomponente ist eine eigene Datei neben der Komponente, die sie rendert, auch wenn sonst keine sie rendert, und Komponenten, die zusammengehören, teilen sich einen Ordner, wie [Dateien und Benennung](/docs/conventions/files-and-naming) beschreibt. Eine Routendatei enthält ihre eine Seiten- oder Layoutkomponente, und die shadcn-Primitive behalten die Form, die die shadcn-CLI schreibt.

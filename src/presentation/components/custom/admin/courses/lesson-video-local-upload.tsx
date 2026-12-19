@@ -1,5 +1,6 @@
 import type { JSX } from "react"
 
+import { getRouteApi } from "@tanstack/react-router"
 import { RotateCcw } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -11,14 +12,17 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { LessonVideoCancelButton } from "~/src/presentation/components/custom/admin/courses/lesson-video-cancel-button"
 import { LessonVideoProgress } from "~/src/presentation/components/custom/admin/courses/lesson-video-progress"
 
+const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+
 interface LessonVideoLocalUploadProps {
-  readonly lessonId: string
   readonly upload: LocalVideoUpload
 }
 
-export const LessonVideoLocalUpload = ({ lessonId, upload }: LessonVideoLocalUploadProps): JSX.Element => {
+export const LessonVideoLocalUpload = ({ upload }: LessonVideoLocalUploadProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video")
   const errorMessage = useErrorMessage()
+
+  const { lessonId } = route.useParams()
 
   const { start } = useVideoUpload(lessonId)
 
@@ -48,7 +52,7 @@ export const LessonVideoLocalUpload = ({ lessonId, upload }: LessonVideoLocalUpl
             {t("resumeUpload")}
           </Button>
         )}
-        <LessonVideoCancelButton lessonId={lessonId} uploadId={upload.uploadId} />
+        <LessonVideoCancelButton uploadId={upload.uploadId} />
       </div>
     </div>
   )

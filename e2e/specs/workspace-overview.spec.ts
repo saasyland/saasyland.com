@@ -37,9 +37,9 @@ test.describe("workspace overview", () => {
     await expect(navigation.getByRole("link")).toHaveText(["Overview", "Courses", "Licence", "Billing", "Settings"])
   })
 
-  test("an account without a licence sees empty states that lead to the pricing and the courses", async ({ appPage, authPage, page }) => {
-    await authPage.signIn(customer.email)
-    await expect(page).toHaveURL(/\/app\/?$/u)
+  test("an account without a licence sees empty states that lead to the pricing and the courses", async ({ appPage, baseURL, page, request }) => {
+    await signUpVerifiedBuyer({ page, request, baseURL })
+    await page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
     await expect(page.getByRole("heading", { exact: true, level: 2, name: licenseMessages.summary.none.title })).toBeVisible()

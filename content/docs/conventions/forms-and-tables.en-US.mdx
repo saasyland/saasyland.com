@@ -166,13 +166,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 
   const { countries, discounts, products } = useSuspenseQuery(orderFiltersQuery).data
 
-  return useMemo(() => columnHelper.columns([...]), [countries, discountLabel, discounts, products, t])
+  return useMemo(() => columnHelper.columns([...]), [countries, discounts, products, t])
 }
 ```
 
 - `header` is the translated label as a string; the grid needs it as text for its menus, chips, announcements and the CSV.
 - `meta.filter` declares the filter kind and, for a choice, its options; `meta.hidden` and `meta.pinned` set the default layout; `meta.export` writes the CSV text.
-- Each cell is a component in its own file beside the columns, `<entity>-<column>-cell.tsx`, that takes the value it shows as a prop and reads its own translations and, for actions, its own mutations. The column renders it from an arrow function: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` in `newsletter-issue-columns.tsx`. A cell that several grids draw alike is one component in `custom/data-grid/`, such as `DataGridDateCell`, which takes the date and what to show when there is none (`fallback`).
+- Each cell is a component in its own file beside the columns, `<entity>-<column>-cell.tsx`, that takes the value it shows as a prop and reads its own translations and, for actions, its own mutations. The column renders it from an arrow function: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` in `newsletter-issue-columns.tsx`. A cell that several grids draw alike is one component in `custom/data-grid/`, such as `DataGridDateCell`, which takes the date and what to show when there is none (`fallback`), and `DataGridDateTimeCell`, which prints the date with its time, and `DataGridCountryCell`, which names the country or shows its `fallback`. `DataGridTextPending` is the skeleton of one line of text.
 - Starting widths live in one constant in `src/presentation/theme/<feature>-columns.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` in `newsletter-columns.ts`), which the columns and the skeleton both import, so the skeleton draws them without loading the columns.
 
 ## Related pages

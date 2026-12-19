@@ -39,11 +39,11 @@ metaDescription: "Tabela panelu administracyjnego: wyszukiwanie, filtry kolumn, 
 
 ## Kolumny
 
-Zestaw kolumn to hook w `custom/<feature>/<entity>-columns.tsx`, na przykład `useOrderColumns`. Kolumna, którą dodaje inna funkcja, to jeden element kolumn hooka wskazujący komórkę tej funkcji, tak jak kolumna **Urządzenia** z funkcji licencji w `useCustomerColumns`, a lista kolumn szkieletu w ten sam sposób wskazuje komórkę szkieletu tej funkcji, więc pominięcie funkcji usuwa obie. Hook odczytuje swoje tłumaczenia i dane, które oferują jego filtry, i zwraca zmemoizowane kolumny, dzięki czemu każda etykieta jest zwykłym tekstem, którego siatka może użyć w swoich menu, komunikatach dla czytników ekranu i nagłówku CSV. Każda komórka to mały komponent w tym samym pliku, który sam odczytuje swoje tłumaczenia.
+Zestaw kolumn to hook w `custom/<feature>/<entity>-columns.tsx`, na przykład `useOrderColumns`. Kolumna, którą dodaje inna funkcja, to jeden element kolumn hooka wskazujący komórkę tej funkcji, tak jak kolumna **Urządzenia** z funkcji licencji w `useCustomerColumns`, a lista kolumn szkieletu w ten sam sposób wskazuje komórkę szkieletu tej funkcji, więc pominięcie funkcji usuwa obie. Hook odczytuje swoje tłumaczenia i dane, które oferują jego filtry, i zwraca zmemoizowane kolumny, dzięki czemu każda etykieta jest zwykłym tekstem, którego siatka może użyć w swoich menu, komunikatach dla czytników ekranu i nagłówku CSV. Każda komórka to komponent we własnym pliku obok kolumn, który dostaje wyświetlaną wartość i sam odczytuje swoje tłumaczenia; kolumna renderuje go z funkcji strzałkowej, a kilka linii znaczników bez hooków zostaje w tej funkcji strzałkowej.
 
 ```tsx
 columnHelper.accessor("status", {
-  cell: StatusCell,
+  cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
   header: t("pages.admin.orders.table.headers.status"),
   meta: {
     export: ({ status }) => t(`pages.admin.orders.status.${status}`),

@@ -9,7 +9,7 @@ import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-user-withdrawals"
 
 import { UserLicensePending, UserWithdrawalsPending } from "~/src/presentation/components/custom/admin/license-pending"
-import { UserOrdersPending } from "~/src/presentation/components/custom/admin/payments-pending"
+import { UserOrdersPending } from "~/src/presentation/components/custom/admin/payments/user-orders-pending"
 
 interface UserProfileSectionOption {
   readonly key: string

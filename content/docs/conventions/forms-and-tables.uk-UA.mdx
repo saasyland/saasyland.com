@@ -166,13 +166,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 
   const { countries, discounts, products } = useSuspenseQuery(orderFiltersQuery).data
 
-  return useMemo(() => columnHelper.columns([...]), [countries, discountLabel, discounts, products, t])
+  return useMemo(() => columnHelper.columns([...]), [countries, discounts, products, t])
 }
 ```
 
 - `header` — перекладена мітка у вигляді рядка; сітці вона потрібна як текст для меню, чипів, оголошень і CSV.
 - `meta.filter` оголошує вид фільтра, а для вибору — його варіанти; `meta.hidden` і `meta.pinned` задають типовий макет; `meta.export` записує текст для CSV.
-- Кожна комірка — це компонент в окремому файлі поруч зі стовпцями, `<entity>-<column>-cell.tsx`, який отримує показуване значення як prop і сам читає свої переклади, а для дій — свої мутації. Стовпець рендерить її зі стрілкової функції: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` у `newsletter-issue-columns.tsx`. Комірка, яку кілька таблиць малюють однаково, є одним компонентом у `custom/data-grid/`, як-от `DataGridDateCell`, що отримує дату й те, що показати, коли її немає (`fallback`).
+- Кожна комірка — це компонент в окремому файлі поруч зі стовпцями, `<entity>-<column>-cell.tsx`, який отримує показуване значення як prop і сам читає свої переклади, а для дій — свої мутації. Стовпець рендерить її зі стрілкової функції: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` у `newsletter-issue-columns.tsx`. Комірка, яку кілька таблиць малюють однаково, є одним компонентом у `custom/data-grid/`, як-от `DataGridDateCell`, що отримує дату й те, що показати, коли її немає (`fallback`), і `DataGridDateTimeCell`, що показує дату з часом, і `DataGridCountryCell`, що називає країну або показує свій `fallback`. `DataGridTextPending` — скелетон одного рядка тексту.
 - Початкові ширини лежать в одній константі в `src/presentation/theme/<feature>-columns.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` у `newsletter-columns.ts`), яку імпортують і стовпці, і скелетон, тож скелетон малює їх, не завантажуючи стовпців.
 
 ## Пов’язані сторінки

@@ -167,13 +167,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 
   const { countries, discounts, products } = useSuspenseQuery(orderFiltersQuery).data
 
-  return useMemo(() => columnHelper.columns([...]), [countries, discountLabel, discounts, products, t])
+  return useMemo(() => columnHelper.columns([...]), [countries, discounts, products, t])
 }
 ```
 
 - `header` é o rótulo traduzido como string; a grade precisa dele como texto para os seus menus, chips, anúncios e o CSV.
 - `meta.filter` declara o tipo de filtro e, para uma escolha, as suas opções; `meta.hidden` e `meta.pinned` definem o layout padrão; `meta.export` escreve o texto do CSV.
-- Cada célula é um componente em um arquivo próprio ao lado das colunas, `<entity>-<column>-cell.tsx`, que recebe como prop o valor que mostra e lê as suas próprias traduções e, no caso das ações, as suas próprias mutations. A coluna a renderiza a partir de uma arrow function: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` em `newsletter-issue-columns.tsx`. Uma célula que várias tabelas desenham do mesmo jeito é um único componente em `custom/data-grid/`, como `DataGridDateCell`, que recebe a data e o que mostrar quando ela falta (`fallback`).
+- Cada célula é um componente em um arquivo próprio ao lado das colunas, `<entity>-<column>-cell.tsx`, que recebe como prop o valor que mostra e lê as suas próprias traduções e, no caso das ações, as suas próprias mutations. A coluna a renderiza a partir de uma arrow function: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` em `newsletter-issue-columns.tsx`. Uma célula que várias tabelas desenham do mesmo jeito é um único componente em `custom/data-grid/`, como `DataGridDateCell`, que recebe a data e o que mostrar quando ela falta (`fallback`), e `DataGridDateTimeCell`, que mostra a data com o horário, e `DataGridCountryCell`, que mostra o nome do país ou o seu `fallback`. `DataGridTextPending` é o esqueleto de uma linha de texto.
 - As larguras iniciais ficam em uma constante de `src/presentation/theme/<feature>-columns.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` em `newsletter-columns.ts`), que as colunas e o esqueleto importam, então o esqueleto as desenha sem carregar as colunas.
 
 ## Páginas relacionadas

@@ -42,7 +42,9 @@ import {
 } from "~/src/presentation/components/custom/admin/__test__/orders.fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminUsersPending } from "~/src/presentation/components/custom/admin/admin-users-pending"
-import { AdminCustomersPending, AdminOrderPending, AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments-pending"
+import { AdminCustomersPending } from "~/src/presentation/components/custom/admin/payments/admin-customers-pending"
+import { AdminOrderPending } from "~/src/presentation/components/custom/admin/payments/admin-order-pending"
+import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments/admin-orders-pending"
 import { UserOrders } from "~/src/presentation/components/custom/admin/payments/user-orders"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"

@@ -17,7 +17,7 @@ import { user } from "~/src/modules/user/user.schema"
 const customers = db
   .select({
     customerId: order.customerId,
-    lastOrderAt: max(order.placedAt).as("last_order_at"),
+    lastOrderAt: sql<Date>`max(${order.placedAt})`.mapWith(order.placedAt).as("last_order_at"),
     orders: count().as("orders"),
     userId: max(order.userId).as("user_id"),
   })

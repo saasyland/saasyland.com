@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { Heading, Link, Section, Text } from "react-email"
+import { Heading, Section, Text } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -15,6 +15,7 @@ import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailLink } from "~/src/presentation/emails/email-link"
 import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE = "emails.withdrawal-acknowledgement-email"
@@ -26,11 +27,7 @@ type Content = (typeof CONTENT)[number]
 const MAIL_TAGS = {
   email: CONTACT_EMAIL,
 
-  mail: (chunks: ReactNode): JSX.Element => (
-    <Link className="text-neutral-900 underline" href={`mailto:${CONTACT_EMAIL}`}>
-      {chunks}
-    </Link>
-  ),
+  mail: (chunks: ReactNode): JSX.Element => <EmailLink href={`mailto:${CONTACT_EMAIL}`}>{chunks}</EmailLink>,
 }
 
 interface WithdrawalAcknowledgementEmailProps {
@@ -48,7 +45,7 @@ export const WithdrawalAcknowledgementEmail = ({
   const t = createTranslator({
     locale,
     messages: { emails: { "withdrawal-acknowledgement-email": messages } },
-    namespace: "emails.withdrawal-acknowledgement-email",
+    namespace: WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE,
   })
 
   const submittedAt = format.dateTime(statement.createdAt, EMAIL_DATE_TIME_FORMAT)

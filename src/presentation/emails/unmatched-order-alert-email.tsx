@@ -48,7 +48,7 @@ export const UnmatchedOrderAlertEmail = ({
   const t = createTranslator({
     locale,
     messages: { emails: { "unmatched-order-alert-email": messages } },
-    namespace: "emails.unmatched-order-alert-email",
+    namespace: UNMATCHED_ORDER_ALERT_EMAIL_NAMESPACE,
   })
 
   const values: Record<Detail, string> = {

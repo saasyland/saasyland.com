@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Text } from "react-email"
+import { Link, Text } from "react-email"
 import { createTranslator } from "use-intl"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -28,7 +28,7 @@ export const NewsletterConfirmationEmail = ({ messages, confirmUrl, locale }: Re
   const t = createTranslator({
     locale,
     messages: { emails: { "newsletter-confirmation-email": messages } },
-    namespace: "emails.newsletter-confirmation-email",
+    namespace: NEWSLETTER_CONFIRMATION_NAMESPACE,
   })
 
   return (
@@ -38,9 +38,9 @@ export const NewsletterConfirmationEmail = ({ messages, confirmUrl, locale }: Re
       <EmailButton href={confirmUrl}>{t("button")}</EmailButton>
       <EmailText variant="footer">{t("footer", { hours: CONFIRMATION_WINDOW_IN_HOURS })}</EmailText>
       <Text className="m-0 text-sm text-neutral-500">
-        <a className="text-neutral-500 underline" href={`mailto:${CONTACT_EMAIL}`}>
+        <Link className="text-neutral-500 underline" href={`mailto:${CONTACT_EMAIL}`}>
           {CONTACT_EMAIL}
-        </a>
+        </Link>
       </Text>
     </EmailLayout>
   )

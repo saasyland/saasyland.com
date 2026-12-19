@@ -29,7 +29,7 @@ description: "Шаблони React Email у src/presentation/emails, які на
 Шаблон отримує `locale` і `messages` та перекладає через `createTranslator` з use-intl:
 
 ```tsx
-const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: "emails.verify-email" })
+const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
 Листи на `CONTACT_EMAIL` призначені власникові сайту, тому їхні сценарії використання передають як `locale` значення `I18N.DEFAULT_LOCALE`, хоч би на якій сторінці був відвідувач. Сповіщення про розсилку отримує мову підписника окремо, як `subscriberLocale`, і називає її в тексті.

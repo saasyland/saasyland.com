@@ -27,7 +27,7 @@ export const NewsletterNotificationEmail = ({
   const t = createTranslator({
     locale,
     messages: { emails: { "newsletter-notification-email": messages } },
-    namespace: "emails.newsletter-notification-email",
+    namespace: NEWSLETTER_NOTIFICATION_NAMESPACE,
   })
 
   return (

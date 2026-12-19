@@ -48,7 +48,7 @@ export const WithdrawalNotificationEmail = ({
   const t = createTranslator({
     locale,
     messages: { emails: { "withdrawal-notification-email": messages } },
-    namespace: "emails.withdrawal-notification-email",
+    namespace: WITHDRAWAL_NOTIFICATION_EMAIL_NAMESPACE,
   })
 
   const acknowledgement = (sentAt: Date | null): string => {

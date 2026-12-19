@@ -29,7 +29,7 @@ Templates live in `src/presentation/emails`. Each file holds markup only and exp
 A template receives `locale` and `messages` and translates with use-intl `createTranslator`:
 
 ```tsx
-const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: "emails.verify-email" })
+const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
 The emails to `CONTACT_EMAIL` are written for the site owner, so their use cases pass `I18N.DEFAULT_LOCALE` as `locale`, whatever page the visitor was on. The newsletter notification receives the subscriber's language apart from it, as `subscriberLocale`, and names it in its body.

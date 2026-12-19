@@ -13,7 +13,6 @@ Una plantilla contiene solo marcado y exporta su espacio de nombres. Traduce con
 ```tsx title="src/presentation/emails/verify-email.tsx"
 import type { JSX } from "react"
 
-import { Section } from "react-email"
 import { createTranslator } from "use-intl"
 
 import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
@@ -21,11 +20,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.verify-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
-import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
-import { EmailButton } from "~/src/presentation/emails/email-button"
-import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
-import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailActionLayout } from "~/src/presentation/emails/email-action-layout"
 import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
@@ -38,25 +33,28 @@ interface VerifyEmailProps {
 }
 
 export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<VerifyEmailProps>): JSX.Element => {
-  const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: "emails.verify-email" })
+  const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 
   return (
-    <EmailLayout lang={locale} preview={t("preview", { appName: APP_NAME })}>
-      <EmailBrandHeader />
-      <Section>
-        <EmailHeading>{t("heading")}</EmailHeading>
-        <EmailText variant="lead">{t("body", { name })}</EmailText>
-        <EmailButton href={verifyUrl}>{t("button")}</EmailButton>
-        <EmailText variant="note">{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailText>
-        <EmailFallbackLink label={t("fallback")} url={verifyUrl} />
-        <EmailText variant="footer">{t("footer")}</EmailText>
-      </Section>
-    </EmailLayout>
+    <EmailActionLayout
+      action={t("button")}
+      expiry={t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}
+      fallback={t("fallback")}
+      footer={t("footer")}
+      heading={t("heading")}
+      lang={locale}
+      preview={t("preview", { appName: APP_NAME })}
+      url={verifyUrl}
+    >
+      <EmailText variant="lead">{t("body", { name })}</EmailText>
+    </EmailActionLayout>
   )
 }
 ```
 
-El encabezado, los párrafos y el botón vienen de `email-heading.tsx`, `email-text.tsx` (`EmailText`, cuya `variant` es `lead` antes de un botón, `paragraph` por defecto, `note` después y `footer`) y `email-button.tsx`, así que todos los correos comparten un mismo conjunto de estilos.
+`EmailActionLayout` (`email-action-layout.tsx`) es un correo con un solo enlace que caduca: el nombre de la aplicación, el encabezado, el texto propio de la plantilla, el botón, cuánto tiempo funciona el enlace, el enlace como texto y el pie. Un correo con otra forma pone las mismas partes dentro de `EmailLayout`.
+
+El encabezado, los párrafos, los enlaces y el botón vienen de `email-heading.tsx`, `email-text.tsx` (`EmailText`, cuya `variant` es `lead` antes de un botón, `paragraph` por defecto, `note` después y `footer`), `email-link.tsx` y `email-button.tsx`, así que todos los correos comparten un mismo conjunto de estilos.
 
 ## Mensajes
 

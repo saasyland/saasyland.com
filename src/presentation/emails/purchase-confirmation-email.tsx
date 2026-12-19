@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { CodeInline, Heading, Hr, Link, Section, Text } from "react-email"
+import { CodeInline, Heading, Hr, Section, Text } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -18,21 +18,12 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailLink } from "~/src/presentation/emails/email-link"
 import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const PURCHASE_CONFIRMATION_EMAIL_NAMESPACE = "emails.purchase-confirmation-email"
 
-const linkTo = (href: string): ((chunks: ReactNode) => JSX.Element) => {
-  const link = (chunks: ReactNode): JSX.Element => (
-    <Link className="text-neutral-900 underline" href={href}>
-      {chunks}
-    </Link>
-  )
-
-  return link
-}
-
-const MAIL_TAGS = { mail: linkTo(`mailto:${CONTACT_EMAIL}`) }
+const MAIL_TAGS = { mail: (chunks: ReactNode) => <EmailLink href={`mailto:${CONTACT_EMAIL}`}>{chunks}</EmailLink> }
 
 export interface PurchaseConfirmationLinks {
   readonly account: string
@@ -80,7 +71,7 @@ export const PurchaseConfirmationEmail = ({
   const t = createTranslator({
     locale,
     messages: { emails: { "purchase-confirmation-email": messages } },
-    namespace: "emails.purchase-confirmation-email",
+    namespace: PURCHASE_CONFIRMATION_EMAIL_NAMESPACE,
   })
 
   const date = format.dateTime(orderedAt, "calendarDate")
@@ -102,7 +93,7 @@ export const PurchaseConfirmationEmail = ({
         </Heading>
         <EmailText>{t("getStarted.key")}</EmailText>
         <EmailButton href={links.account}>{t("getStarted.button")}</EmailButton>
-        <EmailFallbackLink label={t("getStarted.fallback")} url={links.account} />
+        <EmailFallbackLink url={links.account}>{t("getStarted.fallback")}</EmailFallbackLink>
         {CLI_SETUP_LINES.map(({ command, id }) => (
           <Text className="m-0 mt-4 text-base text-neutral-600" key={id}>
             {t(`getStarted.${id}`, { days })}
@@ -110,13 +101,12 @@ export const PurchaseConfirmationEmail = ({
             <CodeInline className="rounded-sm bg-neutral-100 px-1.5 py-0.5 font-mono text-sm text-neutral-900">{command}</CodeInline>
           </Text>
         ))}
-        <Text className="m-0 mt-4 text-base text-neutral-600">{t.rich("getStarted.docs", { docs: linkTo(links.docs) })}</Text>
+        <Text className="m-0 mt-4 text-base text-neutral-600">
+          {t.rich("getStarted.docs", { docs: (chunks) => <EmailLink href={links.docs}>{chunks}</EmailLink> })}
+        </Text>
         {steps.map(({ link, text, url }) => (
           <Text className="m-0 mt-4 text-base text-neutral-600" key={url}>
-            {text}{" "}
-            <Link className="text-neutral-900 underline" href={url}>
-              {link}
-            </Link>
+            {text} <EmailLink href={url}>{link}</EmailLink>
           </Text>
         ))}
       </Section>
@@ -124,7 +114,12 @@ export const PurchaseConfirmationEmail = ({
         {withdrawalConsent && <EmailText>{t("withdrawal.waived", { days })}</EmailText>}
         {!withdrawalConsent && (
           <EmailText>
-            {t.rich("withdrawal.open", { ...MAIL_TAGS, days, email: CONTACT_EMAIL, withdrawal: linkTo(links.withdrawal) })}
+            {t.rich("withdrawal.open", {
+              ...MAIL_TAGS,
+              days,
+              email: CONTACT_EMAIL,
+              withdrawal: (chunks) => <EmailLink href={links.withdrawal}>{chunks}</EmailLink>,
+            })}
           </EmailText>
         )}
         <EmailText>
@@ -132,12 +127,17 @@ export const PurchaseConfirmationEmail = ({
             ...MAIL_TAGS,
             deadline: format.dateTime(refundDeadline, EMAIL_DATE_TIME_FORMAT),
             email: CONTACT_EMAIL,
-            withdrawal: linkTo(links.withdrawal),
+            withdrawal: (chunks) => <EmailLink href={links.withdrawal}>{chunks}</EmailLink>,
           })}
         </EmailText>
         <Hr className="my-6 border-neutral-200" />
         <Text className="m-0 text-sm text-neutral-500">
-          {t.rich("terms", { date, licence: linkTo(links.licence), refunds: linkTo(links.refunds), terms: linkTo(links.terms) })}
+          {t.rich("terms", {
+            date,
+            licence: (chunks) => <EmailLink href={links.licence}>{chunks}</EmailLink>,
+            refunds: (chunks) => <EmailLink href={links.refunds}>{chunks}</EmailLink>,
+            terms: (chunks) => <EmailLink href={links.terms}>{chunks}</EmailLink>,
+          })}
         </Text>
       </Section>
     </EmailLayout>

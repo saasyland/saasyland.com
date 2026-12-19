@@ -13,6 +13,7 @@ import { revokeUserSessionsMutation } from "~/src/modules/session/use-cases/revo
 import type { User } from "~/src/modules/user/user.types"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useSessionDeviceName } from "~/src/hooks/use-session-device-name"
 
 import {
   AlertDialog,
@@ -26,8 +27,6 @@ import {
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
-
-import { useSessionDeviceName } from "~/src/presentation/components/custom/settings/session-row"
 
 export const UserSessions = ({ user }: { readonly user: User["select"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users.profile.sessions")

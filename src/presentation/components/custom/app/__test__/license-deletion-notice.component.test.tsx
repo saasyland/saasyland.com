@@ -13,7 +13,7 @@ import type { License } from "~/src/modules/license/license.types"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 
 import { LicenseDeletionNotice } from "~/src/presentation/components/custom/app/license-deletion-notice"
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/delete-account-card"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import pagesLicenseMessages from "~/messages/en-US/pages.license.json"

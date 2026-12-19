@@ -12,7 +12,7 @@ import { pageHead } from "~/src/lib/seo"
 
 import { AppDeleteAccountPending } from "~/src/presentation/components/custom/app/app-delete-account-pending"
 import { AccountDeletionConfirmation } from "~/src/presentation/components/custom/settings/account-deletion-confirmation"
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/delete-account-card"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 
 import { ROUTES } from "~/src/routes"
 

@@ -8,6 +8,8 @@ import { useTranslations } from "use-intl/react"
 import type { SettingsTab } from "~/src/data/auth"
 import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
 
+import { settingsSections } from "~/src/lib/settings-sections"
+
 import { CommandGroup } from "~/src/presentation/components/shadcn/command"
 
 import { LicenseKeyCommand } from "~/src/presentation/components/custom/app/license-key-command"
@@ -19,7 +21,6 @@ import {
   usePaletteNavigation,
 } from "~/src/presentation/components/custom/command-palette"
 import { CourseCommands } from "~/src/presentation/components/custom/courses/course-commands"
-import { settingsSections } from "~/src/presentation/components/custom/settings/settings-pending"
 
 import { ROUTES } from "~/src/routes"
 

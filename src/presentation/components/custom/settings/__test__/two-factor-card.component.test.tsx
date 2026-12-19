@@ -520,7 +520,7 @@ describe("two-factor requests that outlive their dialog", () => {
 
 describe("the authenticator QR code", () => {
   it("draws the setup URI as a square image named for the authenticator app", () => {
-    render(<TwoFactorQrCode label={labels.qrCode} value={TOTP_URI} />)
+    render(<TwoFactorQrCode aria-label={labels.qrCode} value={TOTP_URI} />)
     const size = String(encode(TOTP_URI, { border: 0 }).size)
     const image = screen.getByRole("img", { name: labels.qrCode })
 

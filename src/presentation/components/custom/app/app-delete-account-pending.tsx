@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
-import { DeleteAccountCardPending } from "~/src/presentation/components/custom/settings/settings-pending"
+import { DeleteAccountCardPending } from "~/src/presentation/components/custom/settings/delete-account-card-pending"
 
 export const AppDeleteAccountPending = (): JSX.Element => (
   <div aria-busy="true" className="flex w-full flex-col gap-8 pb-8">

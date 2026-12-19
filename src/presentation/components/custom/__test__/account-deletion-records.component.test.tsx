@@ -6,7 +6,7 @@ import { expect, it } from "vite-plus/test"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { AccountDeletionRecords } from "~/src/presentation/components/custom/account-deletion-records"
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/delete-account-card"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 
 import recordsMessages from "~/messages/en-US/components.custom.account-deletion-records.json"
 import { ROUTES } from "~/src/routes"

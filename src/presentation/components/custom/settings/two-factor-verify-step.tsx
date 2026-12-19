@@ -1,8 +1,7 @@
-import { type JSX, useId, useState } from "react"
+import { type JSX, useId } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH_VALIDATION_PARAMS, TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
@@ -10,7 +9,7 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
-import { createOtpSlotIndices, extractTotpSecret } from "~/src/modules/two-factor/two-factor.utils"
+import { createOtpSlotIndices, extractTotpSecret, totpKeyBlocks } from "~/src/modules/two-factor/two-factor.utils"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 import { verifyTotpMutation } from "~/src/modules/two-factor/use-cases/verify-totp"
 
@@ -23,6 +22,7 @@ import { InputOTP, InputOTPGroup, InputOTPSlot } from "~/src/presentation/compon
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 import { TwoFactorQrCode } from "~/src/presentation/components/custom/settings/two-factor-qr-code"
+import { TwoFactorStepNumber } from "~/src/presentation/components/custom/settings/two-factor-step-number"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const codeSchema = twoFactorZodSchemas.verifyTotp.pick({ code: true })
@@ -31,26 +31,12 @@ const SCAN_STEP = 1
 
 const CODE_STEP = 2
 
-const KEY_BLOCK = /(?<block>.{4})(?!$)/gu
-
-const keyBlocks = (key: string): string => key.replaceAll(KEY_BLOCK, "$<block> ")
-
-const StepNumber = ({ number }: { readonly number: number }): JSX.Element => (
-  <span
-    aria-hidden
-    className="flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-label text-muted-foreground tabular-nums"
-  >
-    {number}
-  </span>
-)
-
 interface TwoFactorVerifyStepProps {
-  readonly announcesEnabled: boolean
   readonly onVerified: () => void
   readonly totpUri: string
 }
 
-export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: TwoFactorVerifyStepProps): JSX.Element => {
+export const TwoFactorVerifyStep = ({ onVerified, totpUri }: TwoFactorVerifyStepProps): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
   const codeId = useId()
   const keyId = useId()
@@ -58,18 +44,8 @@ export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: T
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
-  const [failure, setFailure] = useState<string>()
-
   const verifyTotp = useMutation({
     ...verifyTotpMutation,
-
-    onError: (error) => {
-      setFailure(errorMessage(error))
-    },
-
-    onMutate: () => {
-      setFailure(undefined)
-    },
 
     onSuccess: () => queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL }),
   })
@@ -80,13 +56,7 @@ export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: T
 
     onSubmit: ({ value }) => {
       verifyTotp.mutate(value, {
-        onSuccess: () => {
-          if (announcesEnabled) {
-            toast.success(t("enabled"))
-          }
-
-          onVerified()
-        },
+        onSuccess: onVerified,
       })
     },
 
@@ -105,10 +75,10 @@ export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: T
     >
       <ol className="flex flex-col gap-6">
         <li className="flex gap-3">
-          <StepNumber number={SCAN_STEP} />
+          <TwoFactorStepNumber>{SCAN_STEP}</TwoFactorStepNumber>
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <p className="text-sm text-pretty text-foreground">{t("scan")}</p>
-            <TwoFactorQrCode label={t("qrCode")} value={totpUri} />
+            <TwoFactorQrCode aria-label={t("qrCode")} value={totpUri} />
             <div className="flex flex-col gap-1.5">
               <p className="text-sm text-muted-foreground" id={keyId}>
                 {t("manualKey")}
@@ -118,7 +88,7 @@ export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: T
                   aria-labelledby={keyId}
                   className="min-w-0 flex-1 py-1 font-mono text-sm leading-relaxed tracking-wide text-foreground"
                 >
-                  {keyBlocks(setupKey)}
+                  {totpKeyBlocks(setupKey)}
                 </code>
                 <CopyButton copiedLabel={t("keyCopied")} copyLabel={t("copyKey")} value={setupKey} />
               </div>
@@ -126,7 +96,7 @@ export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: T
           </div>
         </li>
         <li className="flex gap-3">
-          <StepNumber number={CODE_STEP} />
+          <TwoFactorStepNumber>{CODE_STEP}</TwoFactorStepNumber>
           <div className="flex min-w-0 flex-1 flex-col gap-3">
             <form.Field name="code">
               {(field) => {
@@ -168,7 +138,7 @@ export const TwoFactorVerifyStep = ({ announcesEnabled, onVerified, totpUri }: T
                 )
               }}
             </form.Field>
-            {failure !== undefined && <AuthError message={failure} />}
+            {verifyTotp.error !== null && <AuthError message={errorMessage(verifyTotp.error)} />}
             <Button className="h-10 w-full" isPending={verifyTotp.isPending} type="submit">
               {t("verify")}
             </Button>

@@ -14,9 +14,8 @@ import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
-import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
-import { SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
+import { AccountSummaryRow } from "~/src/presentation/components/custom/settings/account-summary-row"
 
 import type { ROUTES } from "~/src/routes"
 
@@ -24,26 +23,6 @@ const VALUE_CLASS =
   "flex min-w-0 flex-col items-start gap-1 text-sm text-foreground @md/field-group:basis-64 @md/field-group:items-end @md/field-group:text-right"
 
 const TOKEN_CLASS = "rounded-sm bg-muted px-1.5 py-0.5 font-mono text-spec text-foreground"
-
-interface SummaryRowProps {
-  readonly children?: JSX.Element
-  readonly description: string
-  readonly title: string
-  readonly value?: JSX.Element
-}
-
-const SummaryRow = ({ children, description, title, value }: SummaryRowProps): JSX.Element => (
-  <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
-    <FieldContent>
-      <FieldTitle>
-        <h3>{title}</h3>
-      </FieldTitle>
-      <FieldDescription>{description}</FieldDescription>
-      {children}
-    </FieldContent>
-    {value}
-  </Field>
-)
 
 export const AccountSummary = ({
   to,
@@ -68,7 +47,7 @@ export const AccountSummary = ({
 
   return (
     <>
-      <SummaryRow
+      <AccountSummaryRow
         description={t("components.custom.settings.account.holder.description")}
         title={t("components.custom.settings.account.holder.title")}
         value={
@@ -84,7 +63,7 @@ export const AccountSummary = ({
           </div>
         }
       />
-      <SummaryRow
+      <AccountSummaryRow
         description={t("components.custom.settings.account.role.description")}
         title={t("components.custom.settings.account.role.title")}
         value={
@@ -94,33 +73,31 @@ export const AccountSummary = ({
           </div>
         }
       />
-      <SummaryRow
+      <AccountSummaryRow
         description={t("components.custom.settings.account.permissions.description")}
         title={t("components.custom.settings.account.permissions.title")}
       >
-        <>
-          {permissions.length === 0 && (
-            <p className="mt-2 text-sm text-pretty text-foreground">{t("components.custom.settings.account.permissions.none")}</p>
-          )}
-          {permissions.length > 0 && (
-            <ul className="mt-2 flex flex-col gap-2">
-              {permissions.map(([resource, actions]) => (
-                <li className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-1.5" key={resource}>
-                  <code className="py-0.5 font-mono text-spec font-medium text-foreground">{resource}</code>
-                  <div className="flex flex-wrap gap-1.5">
-                    {actions.map((action) => (
-                      <code className={TOKEN_CLASS} key={action}>
-                        {action}
-                      </code>
-                    ))}
-                  </div>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
-      </SummaryRow>
-      <SummaryRow
+        {permissions.length === 0 && (
+          <p className="mt-2 text-sm text-pretty text-foreground">{t("components.custom.settings.account.permissions.none")}</p>
+        )}
+        {permissions.length > 0 && (
+          <ul className="mt-2 flex flex-col gap-2">
+            {permissions.map(([resource, actions]) => (
+              <li className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-1.5" key={resource}>
+                <code className="py-0.5 font-mono text-spec font-medium text-foreground">{resource}</code>
+                <div className="flex flex-wrap gap-1.5">
+                  {actions.map((action) => (
+                    <code className={TOKEN_CLASS} key={action}>
+                      {action}
+                    </code>
+                  ))}
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </AccountSummaryRow>
+      <AccountSummaryRow
         description={t("components.custom.settings.account.methods.description")}
         title={t("components.custom.settings.account.methods.title")}
         value={
@@ -132,7 +109,7 @@ export const AccountSummary = ({
           </div>
         }
       />
-      <SummaryRow
+      <AccountSummaryRow
         description={t("components.custom.settings.account.created.description")}
         title={t("components.custom.settings.account.created.title")}
         value={

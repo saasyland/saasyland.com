@@ -30,7 +30,7 @@ import { Route as DeleteAccountRoute } from "~/src/routes/app.settings_.delete-a
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
-import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/delete-account-card"
+import { ACCOUNT_DELETION_NOTICES } from "~/src/presentation/components/custom/settings/account-deletion-consequences"
 
 import authLayoutMessages from "~/messages/en-US/auth.layout.json"
 import authSecurityMessages from "~/messages/en-US/auth.security.json"

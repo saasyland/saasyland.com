@@ -44,11 +44,11 @@ describe("the staff two-factor step", () => {
       STAFF_TWO_FACTOR_NEEDS.map((need) => messages.needs[need]),
     )
     expect(screen.getByRole("link", { name: messages.workspace })).toHaveAttribute("href", ROUTES.APP.INDEX)
-    expect(lastDialog().intent).toBeUndefined()
+    expect(lastDialog().isOpen).toBe(false)
 
     await user.click(screen.getByRole("button", { name: messages.start }))
 
-    expect(lastDialog().intent).toBe(TWO_FACTOR_INTENT.ENABLE)
+    expect(lastDialog()).toMatchObject({ intent: TWO_FACTOR_INTENT.ENABLE, isOpen: true })
   })
 
   it("closes the two-factor dialog when it asks to", async () => {
@@ -59,7 +59,7 @@ describe("the staff two-factor step", () => {
       lastDialog().onClose()
     })
 
-    expect(lastDialog().intent).toBeUndefined()
+    expect(lastDialog().isOpen).toBe(false)
   })
 
   it("asks an account without a password to set one in its security settings first", () => {

@@ -11,22 +11,29 @@ import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { TWO_FACTOR_INTENT, TWO_FACTOR_MUTATION_KEYS, type TwoFactorIntent } from "~/src/modules/two-factor/two-factor.constants"
 
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
+
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
-import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 
 export const TwoFactorCard = (): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
 
-  const [intent, setIntent] = useState<TwoFactorIntent>()
+  const [intent, setIntent] = useState<TwoFactorIntent>(TWO_FACTOR_INTENT.ENABLE)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
   const hasPassword = useSuspenseQuery(listAccountsQuery).data.some(({ providerId }) => providerId === AUTH_PROVIDER.CREDENTIAL)
   const isPending = useIsMutating({ mutationKey: TWO_FACTOR_MUTATION_KEYS.ALL }) > 0
+
+  const openDialog = (nextIntent: TwoFactorIntent): void => {
+    setIntent(nextIntent)
+    setIsDialogOpen(true)
+  }
 
   const isEnabled = user?.twoFactorEnabled === true
   const consoleNeedsTwoFactor = lacksStaffTwoFactor({ role: user?.role, twoFactorEnabled: user?.twoFactorEnabled })
@@ -53,7 +60,7 @@ export const TwoFactorCard = (): JSX.Element => {
             <Button
               isDisabled={isPending}
               onPress={() => {
-                setIntent(TWO_FACTOR_INTENT.REGENERATE)
+                openDialog(TWO_FACTOR_INTENT.REGENERATE)
               }}
               size="sm"
               variant="outline"
@@ -65,7 +72,7 @@ export const TwoFactorCard = (): JSX.Element => {
             <Button
               isDisabled={isPending}
               onPress={() => {
-                setIntent(TWO_FACTOR_INTENT.DISABLE)
+                openDialog(TWO_FACTOR_INTENT.DISABLE)
               }}
               size="sm"
               variant="outline"
@@ -77,7 +84,7 @@ export const TwoFactorCard = (): JSX.Element => {
             <Button
               isDisabled={isPending}
               onPress={() => {
-                setIntent(TWO_FACTOR_INTENT.ENABLE)
+                openDialog(TWO_FACTOR_INTENT.ENABLE)
               }}
               size="sm"
             >
@@ -88,8 +95,9 @@ export const TwoFactorCard = (): JSX.Element => {
       )}
       <TwoFactorDialog
         intent={intent}
+        isOpen={isDialogOpen}
         onClose={() => {
-          setIntent(undefined)
+          setIsDialogOpen(false)
         }}
       />
     </Field>

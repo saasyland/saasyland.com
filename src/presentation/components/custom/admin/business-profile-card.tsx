@@ -16,6 +16,21 @@ import { updateBusinessProfileMutation } from "~/src/modules/business-profile/us
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
+import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
+
+import { encodeContainedImage } from "~/src/lib/image-encoding"
+
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
@@ -23,7 +38,66 @@ import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 import { BusinessFieldError } from "~/src/presentation/components/custom/admin/business-field-error"
 import { BusinessTextField } from "~/src/presentation/components/custom/admin/business-text-field"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
-import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
+import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
+
+const VALIDATION_NAMESPACE = "business-profile.validations"
+const SOURCE_EXTENSIONS = Object.keys(BUSINESS_LOGO_SOURCE_TYPES)
+const SOURCE_NAMES = SOURCE_EXTENSIONS.map((extension) => extension.toUpperCase())
+const ACCEPTED_TYPES = [...SOURCE_EXTENSIONS.map((extension) => `.${extension}`), ...Object.values(BUSINESS_LOGO_SOURCE_TYPES)]
+const LOGO_FILE_ERROR_ID = "business-logo-file-error"
+
+interface LogoValues {
+  readonly file: File | undefined
+}
+
+const NO_FILE: LogoValues = { file: undefined }
+
+const FieldMessage = ({ field, id }: { readonly field: StringField; readonly id: string }): JSX.Element | undefined => {
+  if (!isFieldInvalid(field)) {
+    return
+  }
+
+  return (
+    <ValidationFieldError
+      id={`${id}-error`}
+      message={fieldErrorMessage(field.state.meta.errors)}
+      namespace={VALIDATION_NAMESPACE}
+      params={BUSINESS_PROFILE_VALIDATION_PARAMS}
+    />
+  )
+}
+
+interface TextFieldProps {
+  readonly autoComplete: "email" | "organization"
+  readonly field: StringField
+  readonly id: string
+  readonly label: string
+  readonly type?: "email" | "text"
+}
+
+const BusinessTextField = ({ autoComplete, field, id, label, type = "text" }: TextFieldProps): JSX.Element => (
+  <Field className={SETTINGS_ROW_CLASS} data-invalid={isFieldInvalid(field)} orientation="responsive">
+    <FieldContent>
+      <FieldLabel htmlFor={id}>{label}</FieldLabel>
+    </FieldContent>
+    <div className={SETTINGS_CONTROL_CLASS}>
+      <Input
+        aria-describedby={`${id}-error`}
+        aria-invalid={isFieldInvalid(field)}
+        autoComplete={autoComplete}
+        id={id}
+        name={field.name}
+        onBlur={field.handleBlur}
+        onChange={(event) => {
+          field.handleChange(event.target.value)
+        }}
+        type={type}
+        value={field.state.value}
+      />
+      <FieldMessage field={field} id={id} />
+    </div>
+  </Field>
+)
 
 export const BusinessProfileCard = (): JSX.Element => {
   const t = useTranslations("pages.admin.settings.business")

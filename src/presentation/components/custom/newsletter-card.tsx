@@ -13,10 +13,10 @@ import { setNewsletterSubscriptionMutation } from "~/src/modules/newsletter-subs
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
+import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
+
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 import { Switch } from "~/src/presentation/components/shadcn/switch"
-
-import { SETTINGS_ACTIONS_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 
 export const NewsletterCard = (): JSX.Element => {
   const t = useTranslations("components.custom.newsletter-card")

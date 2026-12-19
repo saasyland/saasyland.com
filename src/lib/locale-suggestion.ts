@@ -32,8 +32,7 @@ export const suggestLocale = ({ attribute, key, locales }: LocaleSuggestionOptio
     const [language] = lowered.split("-")
 
     return (
-      locales.find((locale) => locale.toLowerCase() === lowered) ??
-      locales.find((locale) => locale.toLowerCase().split("-")[0] === language)
+      locales.find((locale) => locale.toLowerCase() === lowered) ?? locales.find((locale) => new Intl.Locale(locale).language === language)
     )
   }
   const root = document.documentElement

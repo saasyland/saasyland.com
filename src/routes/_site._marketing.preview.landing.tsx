@@ -72,9 +72,7 @@ const LandingPreviewPage = (): JSX.Element => {
 
   return (
     <IntlProvider formats={I18N.FORMATS} locale={locale} messages={previewMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
-      <MotionProvider>
-        <LandingSections sections={draft?.sections} />
-      </MotionProvider>
+      <MotionProvider>{draft ? <LandingSections sections={draft.sections} /> : <LandingSections />}</MotionProvider>
     </IntlProvider>
   )
 }

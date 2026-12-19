@@ -56,11 +56,7 @@ interface LandingSection {
   readonly kind: string
 }
 
-export const LandingSections = ({
-  sections = LANDING_PAGE.sections,
-}: {
-  readonly sections?: readonly LandingSection[] | undefined
-}): JSX.Element => (
+export const LandingSections = ({ sections = LANDING_PAGE.sections }: { readonly sections?: readonly LandingSection[] }): JSX.Element => (
   <>
     {sections
       .flatMap(({ kind }) => Object.entries(LANDING_SECTIONS).filter(([key]) => key === kind))

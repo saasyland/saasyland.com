@@ -49,7 +49,13 @@ const NextLessonButton = ({ course }: { readonly course: Course["currentCourse"]
   )
 }
 
-const ResumeCourse = ({ course, openedAt }: { readonly course: Course["currentCourse"]; readonly openedAt: Date }): JSX.Element => {
+interface ResumeCourseProps {
+  readonly course: Course["currentCourse"]
+  readonly now: number
+  readonly openedAt: Date
+}
+
+const ResumeCourse = ({ course, now, openedAt }: ResumeCourseProps): JSX.Element => {
   const t = useTranslations("components.custom.continue-learning")
   const format = useFormatter()
 
@@ -71,7 +77,7 @@ const ResumeCourse = ({ course, openedAt }: { readonly course: Course["currentCo
         </div>
         <Progress className="gap-2 **:data-[slot=progress-indicator]:bg-ring" maxValue={course.lessons} value={course.completed}>
           <ProgressLabel className="text-spec font-normal text-muted-foreground">
-            {t("progress", { completed: course.completed, opened: format.relativeTime(openedAt), total: course.lessons })}
+            {t("progress", { completed: course.completed, opened: format.relativeTime(openedAt, now), total: course.lessons })}
           </ProgressLabel>
         </Progress>
       </div>
@@ -104,8 +110,8 @@ const NoCourseStarted = (): JSX.Element => {
 const ContinueLearningCard = (): JSX.Element => {
   const t = useTranslations("components.custom.continue-learning")
 
-  const { courses } = useSuspenseQuery(currentCoursesQuery({ locale: getCurrentLocale() })).data
-  const course = lastOpenedCourse(courses)
+  const { data, dataUpdatedAt } = useSuspenseQuery(currentCoursesQuery({ locale: getCurrentLocale() }))
+  const course = lastOpenedCourse(data.courses)
 
   return (
     <Card className="lg:col-span-2">
@@ -124,7 +130,7 @@ const ContinueLearningCard = (): JSX.Element => {
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-center">
         {course === undefined && <NoCourseStarted />}
-        {course !== undefined && <ResumeCourse course={course.course} openedAt={course.openedAt} />}
+        {course !== undefined && <ResumeCourse course={course.course} now={dataUpdatedAt} openedAt={course.openedAt} />}
       </CardContent>
     </Card>
   )

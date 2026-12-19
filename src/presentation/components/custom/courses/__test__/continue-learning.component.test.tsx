@@ -2,8 +2,9 @@ import type { JSX } from "react"
 
 import { QueryClient } from "@tanstack/react-query"
 import { screen } from "@testing-library/react"
+import type { IntlError } from "use-intl"
 import { IntlProvider } from "use-intl/react"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
@@ -22,7 +23,9 @@ import messages from "~/messages/en-US/components.custom.continue-learning.json"
 import { ROUTES } from "~/src/routes"
 
 const CREATED = new Date("2026-10-01T09:00:00.000Z")
-const NOW = new Date("2026-12-13T09:00:00.000Z")
+const READ_AT = new Date("2026-12-13T09:00:00.000Z")
+
+const onIntlError = vi.fn<(error: IntlError) => void>()
 
 const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["currentCourse"] => ({
   completed: 0,
@@ -51,19 +54,29 @@ const renderCard = ({
 }) => {
   const queryClient = new QueryClient()
   if (courses !== undefined) {
-    queryClient.setQueryData(currentCoursesQuery({ locale: "en-US" }).queryKey, { courses: [...courses] })
+    queryClient.setQueryData(currentCoursesQuery({ locale: "en-US" }).queryKey, { courses: [...courses] }, { updatedAt: READ_AT.getTime() })
   }
 
   return renderWithRouter({
     queryClient,
     router: createTestRouter({ path: ROUTES.APP.INDEX }),
     ui: (
-      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} now={NOW} timeZone={I18N.DEFAULT_TIMEZONE}>
+      <IntlProvider
+        formats={I18N.FORMATS}
+        locale="en-US"
+        messages={getTestMessages("en-US")}
+        onError={onIntlError}
+        timeZone={I18N.DEFAULT_TIMEZONE}
+      >
         {ui}
       </IntlProvider>
     ),
   })
 }
+
+afterEach(() => {
+  onIntlError.mockReset()
+})
 
 describe("continue learning", () => {
   it("resumes the course opened last at its first unfinished lesson, with its progress", () => {
@@ -80,6 +93,7 @@ describe("continue learning", () => {
     expect(screen.getByText("Next: First lesson")).toBeVisible()
     expect(screen.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "2")
     expect(screen.getByText("2 of 6 lessons · opened 2 days ago")).toBeVisible()
+    expect(onIntlError).not.toHaveBeenCalled()
     expect(screen.getByRole("link", { name: messages.resume })).toHaveAttribute("href", "/courses/the-walkthrough/first-lesson")
     expect(screen.getByRole("link", { name: messages.all })).toHaveAttribute("href", ROUTES.COURSES)
   })

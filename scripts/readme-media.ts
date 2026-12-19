@@ -138,6 +138,11 @@ const onPage =
   (page) =>
     page.locator(`${PAGE_SCROLLER} [href="${path}"]`)
 
+const firstOnPage =
+  (parent: string): ((page: Page) => Locator) =>
+  (page) =>
+    page.locator(`${PAGE_SCROLLER} [href^="${parent}/"]`).first()
+
 const LEARNER_SIGN_IN: SignIn = {
   email: DEMO_LEARNER.email,
   from: ROUTES.AUTH.SIGN_IN,
@@ -244,7 +249,7 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
         ],
       },
       { open: inSidebar(ROUTES.ADMIN.ORDERS), views: [{ hold: 2, top: 0 }] },
-      { open: onPage(`${ROUTES.ADMIN.ORDERS}/${DEMO_LEARNER_ORDER_ID}`), views: [{ hold: 2.4, top: 0 }] },
+      { open: firstOnPage(ROUTES.ADMIN.ORDERS), views: [{ hold: 2.4, top: 0 }] },
       { open: inSidebar(ROUTES.ADMIN.USERS.INDEX), views: [{ hold: 2, top: 0 }] },
       { open: inSidebar(ROUTES.ADMIN.COURSES.INDEX), views: [{ hold: 2, top: 0 }] },
     ],

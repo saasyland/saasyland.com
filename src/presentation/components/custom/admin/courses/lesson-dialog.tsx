@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { FileVideo, X } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
+import * as zod from "zod"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
@@ -20,7 +21,6 @@ import {
   LESSON_STATUS,
   LESSON_STATUSES,
 } from "~/src/modules/lesson/lesson.constants"
-import type { Lesson } from "~/src/modules/lesson/lesson.types"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { createLessonMutation } from "~/src/modules/lesson/use-cases/create-lesson"
 
@@ -40,11 +40,12 @@ import { CourseOptionField, CourseTextAreaField, CourseTextField } from "~/src/p
 import { VideoDropZone } from "~/src/presentation/components/custom/admin/courses/video-drop-zone"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
 
-const lessonFormSchema = lessonZodSchemas.createLesson.omit({ chapterId: true })
+const lessonFormSchema = lessonZodSchemas.createLesson.omit({ chapterId: true }).extend({ recording: zod.file().optional() })
 
-const NEW_LESSON: Omit<Lesson["createLesson"], "chapterId"> = {
+const NEW_LESSON: zod.input<typeof lessonFormSchema> = {
   access: LESSON_ACCESS.PAID,
   format: LESSON_FORMAT.VIDEO,
+  recording: undefined,
   slug: "",
   status: LESSON_STATUS.DRAFT,
   summary: { [I18N.DEFAULT_LOCALE]: "" },
@@ -95,36 +96,34 @@ interface LessonDialogProps {
   readonly trigger: ReactNode
 }
 
-export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Element => {
+const useLessonForm = ({ chapterId, onSaved }: { readonly chapterId: string; readonly onSaved: () => void }) => {
   const t = useTranslations("pages.admin.courses.lesson")
   const queryClient = useQueryClient()
   const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
-  const [isOpen, setIsOpen] = useState(false)
-  const [recording, setRecording] = useState<File>()
-
-  const { holders } = useCourseAccessNames()
-
-  const changeOpen = (open: boolean): void => {
-    setIsOpen(open)
-    setRecording(undefined)
-  }
-  const onSuccess = ({ id }: { id: string }, { format }: Lesson["createLesson"]): void => {
-    const uploading = format === LESSON_FORMAT.VIDEO && recording !== undefined
-    if (uploading) {
-      void uploadLessonVideo({ file: recording, lessonId: id, queryClient })
-    }
-
-    toast.success(t(uploading ? "savedUploading" : "saved"), { id: LESSON_SAVED_TOAST_ID })
-    changeOpen(false)
-  }
-  const create = useMutation(courseEditorMutation({ ...createLessonMutation, onSuccess, queryClient }))
+  const create = useMutation(courseEditorMutation({ ...createLessonMutation, queryClient }))
 
   const form = useForm({
     defaultValues: NEW_LESSON,
     listeners: { onBlur: validateOnBlur },
 
-    onSubmit: ({ formApi, value }) => {
-      create.mutate({ ...value, chapterId }, { onError: refuseTakenSlug(formApi) })
+    onSubmit: ({ formApi, value: { recording, ...lesson } }) => {
+      create.mutate(
+        { ...lesson, chapterId },
+        {
+          onError: refuseTakenSlug(formApi),
+
+          onSuccess: ({ id }) => {
+            const isUploading = lesson.format === LESSON_FORMAT.VIDEO && recording !== undefined
+            if (isUploading) {
+              void uploadLessonVideo({ file: recording, lessonId: id, queryClient })
+            }
+
+            toast.success(t(isUploading ? "savedUploading" : "saved"), { id: LESSON_SAVED_TOAST_ID })
+            formApi.reset()
+            onSaved()
+          },
+        },
+      )
     },
 
     validators: { onChange: lessonFormSchema },
@@ -132,8 +131,24 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
 
   const languages = useFormLocale({ form, localized: ({ summary, title }) => ({ texts: { summary, title } }) })
 
+  return { form, isPending: create.isPending, languages }
+}
+
+export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Element => {
+  const t = useTranslations("pages.admin.courses.lesson")
+  const [isOpen, setIsOpen] = useState(false)
+
+  const { holders } = useCourseAccessNames()
+  const { form, isPending, languages } = useLessonForm({
+    chapterId,
+
+    onSaved: () => {
+      setIsOpen(false)
+    },
+  })
+
   return (
-    <DialogTrigger isOpen={isOpen} onOpenChange={changeOpen}>
+    <DialogTrigger isOpen={isOpen} onOpenChange={setIsOpen}>
       {trigger}
       <Dialog className="sm:max-w-2xl">
         <form
@@ -226,11 +241,17 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
               </form.Field>
             </div>
             <form.Subscribe selector={(state) => state.values.format}>
-              {(format) => format === LESSON_FORMAT.VIDEO && <RecordingField onChange={setRecording} recording={recording} />}
+              {(format) =>
+                format === LESSON_FORMAT.VIDEO && (
+                  <form.Field name="recording">
+                    {(field) => <RecordingField onChange={field.handleChange} recording={field.state.value} />}
+                  </form.Field>
+                )
+              }
             </form.Subscribe>
           </FieldGroup>
           <DialogFooter>
-            <Button isPending={create.isPending} type="submit">
+            <Button isPending={isPending} type="submit">
               {t("save")}
             </Button>
           </DialogFooter>

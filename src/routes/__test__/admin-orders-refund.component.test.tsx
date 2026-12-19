@@ -134,6 +134,22 @@ describe("refunding an order", () => {
     })
   })
 
+  it("names the order's currency in the amount hint and takes an amount typed with its currency sign", async () => {
+    const { user } = await renderOrder({ polar: adminPolarOrder() })
+
+    const dialog = await openRefund(user)
+    const amount = within(dialog).getByLabelText(copy.amount)
+    expect(amount).toHaveAccessibleDescription(formattedText({ message: copy.amountHint, values: { currency: "USD" } }))
+    expect(amount).toHaveAttribute("spellcheck", "false")
+    await user.clear(amount)
+    await fill({ field: amount, text: "$20.50", user })
+    await user.click(within(dialog).getByRole("button", { name: copy.confirm }))
+
+    await waitFor(() => {
+      expect(refundMock).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ amount: 20.5 }), expect.anything())
+    })
+  })
+
   it("refunds part of the order without a note", async () => {
     const { user } = await renderOrder({ polar: adminPolarOrder() })
 

@@ -241,3 +241,33 @@ describe("course cover card", () => {
     })
   })
 })
+
+describe("course cover upload", () => {
+  it("keeps the upload pending from the press while the image is encoded and sent, until the cover is stored", async () => {
+    const decoding = Promise.withResolvers()
+    const sending = Promise.withResolvers<{ cover: string }>()
+    stubImageEncoding({ decoding: decoding.promise })
+    mocks.upload.mockReturnValueOnce(sending.promise)
+    const { user } = renderCard()
+    const upload = () => screen.getByRole("button", { name: messages.upload })
+
+    await user.upload(fileInput(), PHOTO)
+    await user.click(upload())
+    await waitFor(() => {
+      expect(upload()).toHaveAttribute("data-pending", "true")
+    })
+    expect(mocks.upload).not.toHaveBeenCalled()
+
+    decoding.resolve(null)
+    await waitFor(() => {
+      expect(mocks.upload).toHaveBeenCalledOnce()
+    })
+    expect(upload()).toHaveAttribute("data-pending", "true")
+
+    sending.resolve({ cover: COVER })
+    await waitFor(() => {
+      expect(upload()).not.toHaveAttribute("data-pending")
+    })
+    expect(toast.success).toHaveBeenCalledWith(messages.uploaded)
+  })
+})

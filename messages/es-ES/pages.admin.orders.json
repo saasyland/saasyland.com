@@ -103,7 +103,7 @@
       "title": "Reembolsar este pedido",
       "description": "Polar devuelve el importe al medio de pago del comprador, junto con los impuestos que le corresponden. Aún se pueden reembolsar {refundable}. Cuando un pedido de licencia se reembolsa por completo, su licencia queda marcada como reembolsada.",
       "amount": "Importe",
-      "amountHint": "Sin impuestos; Polar añade los impuestos que le corresponden.",
+      "amountHint": "En {currency}, sin impuestos; Polar añade los impuestos que le corresponden.",
       "reason": "Motivo",
       "reasons": {
         "customer_request": "Lo pidió el cliente",

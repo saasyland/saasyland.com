@@ -1,6 +1,6 @@
-import { type JSX, useId, useState } from "react"
+import { type JSX, useId } from "react"
 
-import { useForm } from "@tanstack/react-form"
+import { useForm, useSelector } from "@tanstack/react-form"
 import { noop, useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { Building2, ImageUp, Trash2 } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
@@ -211,7 +211,6 @@ const useLogoActions = () => {
   const t = useTranslations("pages.admin.settings.logo")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isEncoding, setIsEncoding] = useState(false)
 
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
@@ -229,26 +228,29 @@ const useLogoActions = () => {
 
     onSubmit: async ({ formApi, value }) => {
       const { file } = businessProfileZodSchemas.businessLogoSource.parse(value)
-      setIsEncoding(true)
+
       const image = await encodeLogo(file).catch(noop)
-      setIsEncoding(false)
-      if (!image) {
+      if (image === undefined) {
         toast.error(t("unreadable"))
 
         return
       }
 
-      upload.mutate(logoFormData(image), {
-        onSuccess: () => {
-          formApi.reset()
-        },
-      })
+      try {
+        await upload.mutateAsync(logoFormData(image))
+      } catch {
+        return
+      }
+
+      formApi.reset()
     },
 
     validators: { onChange: businessProfileZodSchemas.businessLogoSource },
   })
 
-  return { form, isUploading: isEncoding || upload.isPending, remove }
+  const isUploading = useSelector(form.store, (state) => state.isSubmitting)
+
+  return { form, isUploading, remove }
 }
 
 export const BusinessLogoCard = (): JSX.Element => {

@@ -103,7 +103,7 @@
       "title": "Bestellung erstatten",
       "description": "Polar zahlt den Betrag samt zugehöriger Steuer auf das Zahlungsmittel des Käufers zurück. Noch erstattbar: {refundable}. Ist eine Lizenzbestellung vollständig erstattet, wird ihre Lizenz als erstattet markiert.",
       "amount": "Betrag",
-      "amountHint": "Ohne Steuer; Polar erstattet die zugehörige Steuer dazu.",
+      "amountHint": "In {currency}, ohne Steuer; Polar erstattet die zugehörige Steuer dazu.",
       "reason": "Grund",
       "reasons": {
         "customer_request": "Auf Wunsch des Kunden",

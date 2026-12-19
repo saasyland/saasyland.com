@@ -11,11 +11,17 @@ interface Drawing {
 
 interface CanvasOptions {
   readonly decodes?: boolean
+  readonly decoding?: Promise<unknown>
   readonly draws?: boolean
   readonly encodes?: readonly string[]
 }
 
-export const stubImageEncoding = ({ decodes = true, draws = true, encodes = ["image/webp", "image/jpeg"] }: CanvasOptions = {}) => {
+export const stubImageEncoding = ({
+  decodes = true,
+  decoding = Promise.resolve(),
+  draws = true,
+  encodes = ["image/webp", "image/jpeg"],
+}: CanvasOptions = {}) => {
   const bitmap = { close: vi.fn(), height: 1000, width: 2000 }
   const drawings: Drawing[] = []
 
@@ -52,7 +58,14 @@ export const stubImageEncoding = ({ decodes = true, draws = true, encodes = ["im
   vi.stubGlobal("OffscreenCanvas", Canvas)
   vi.stubGlobal(
     "createImageBitmap",
-    vi.fn(() => (decodes ? Promise.resolve(bitmap) : Promise.reject(new DOMException("The source image cannot be decoded.")))),
+    vi.fn(async () => {
+      await decoding
+      if (!decodes) {
+        throw new DOMException("The source image cannot be decoded.")
+      }
+
+      return bitmap
+    }),
   )
 
   return { bitmap, drawings }

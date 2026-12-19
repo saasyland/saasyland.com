@@ -6,6 +6,7 @@ import { FileUp, Upload } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
+import * as zod from "zod"
 
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
@@ -38,6 +39,8 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/valid
 
 const importSchema = courseZodSchemas.importCourses.pick({ document: true, removeMissing: true })
 
+const importFormSchema = importSchema.extend({ file: zod.file().optional() })
+
 const ACCEPTED_TYPES = [".json", COURSE_DOCUMENT_MEDIA_TYPE]
 
 interface DocumentField {
@@ -50,12 +53,7 @@ const readDocument = async ({ field, file }: { readonly field: DocumentField; re
   field.handleBlur()
 }
 
-interface ImportValues {
-  readonly document: string
-  readonly removeMissing: boolean
-}
-
-const NEW_IMPORT: ImportValues = { document: "", removeMissing: false }
+const NEW_IMPORT: zod.input<typeof importFormSchema> = { document: "", file: undefined, removeMissing: false }
 
 type ImportResult = Course["importResult"]
 
@@ -165,10 +163,10 @@ const useImportCourses = ({ onImported }: { readonly onImported: () => void }) =
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      check.mutate({ ...value, dryRun: true })
+      check.mutate({ ...importSchema.parse(value), dryRun: true })
     },
 
-    validators: { onChange: importSchema },
+    validators: { onChange: importFormSchema },
   })
 
   return { apply, check, form }
@@ -177,7 +175,6 @@ const useImportCourses = ({ onImported }: { readonly onImported: () => void }) =
 export const ImportCoursesDialog = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.transfer")
   const [isOpen, setIsOpen] = useState(false)
-  const [fileName, setFileName] = useState("")
 
   const { apply, check, form } = useImportCourses({
     onImported: () => {
@@ -187,7 +184,6 @@ export const ImportCoursesDialog = (): JSX.Element => {
 
   const onOpenChange = (open: boolean): void => {
     setIsOpen(open)
-    setFileName("")
     check.reset()
     form.reset()
   }
@@ -224,7 +220,7 @@ export const ImportCoursesDialog = (): JSX.Element => {
                         const file = files?.[0]
                         if (file !== undefined) {
                           check.reset()
-                          setFileName(file.name)
+                          form.setFieldValue("file", file)
                           void readDocument({ field, file })
                         }
                       }}
@@ -239,7 +235,9 @@ export const ImportCoursesDialog = (): JSX.Element => {
                         {t("dialog.chooseFile")}
                       </Button>
                     </FileTrigger>
-                    {fileName !== "" && <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">{fileName}</span>}
+                    <form.Subscribe selector={(state) => state.values.file}>
+                      {(file) => file && <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">{file.name}</span>}
+                    </form.Subscribe>
                   </div>
                   <FieldDescription>{t("dialog.fileHint")}</FieldDescription>
                   {isFieldInvalid(field) && (
@@ -282,7 +280,7 @@ export const ImportCoursesDialog = (): JSX.Element => {
               isDisabled={!canImport(check.data)}
               isPending={apply.isPending}
               onPress={() => {
-                apply.mutate({ ...form.state.values, dryRun: false })
+                apply.mutate({ ...importSchema.parse(form.state.values), dryRun: false })
               }}
             >
               {t("dialog.confirm")}

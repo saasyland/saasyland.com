@@ -81,9 +81,10 @@ const blank = (text: string): string => text.replaceAll(NOT_LINE_BREAK, " ")
 const proseProps = (tag: string): string => {
   let kept = blank(tag)
 
-  for (const { 0: prop, index } of tag.matchAll(PROSE_PROP)) {
-    const start = index + prop.indexOf('"') + 1
-    const end = index + prop.length - 1
+  for (const match of tag.matchAll(PROSE_PROP)) {
+    const [prop] = match
+    const start = match.index + prop.indexOf('"') + 1
+    const end = match.index + prop.length - 1
 
     kept = `${kept.slice(0, start)}${tag.slice(start, end)}${kept.slice(end)}`
   }
@@ -161,13 +162,14 @@ const jsonStrings = (source: string): JsonString[] => {
   const strings: JsonString[] = []
   let key = ""
 
-  for (const { 0: token, index } of source.matchAll(JSON_STRING)) {
+  for (const match of source.matchAll(JSON_STRING)) {
+    const [token] = match
     const text = zod.string().parse(JSON.parse(token.replace(JSON_KEY_END, "")))
 
     if (JSON_KEY_END.test(token)) {
       key = text
     } else {
-      strings.push({ index, key, value: text })
+      strings.push({ index: match.index, key, value: text })
     }
   }
 

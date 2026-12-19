@@ -118,6 +118,4 @@ export const withinAmounts = ({
 ]
 
 export const flagIs = ({ column, flag }: { readonly column: SQLWrapper; readonly flag: FlagFilter | undefined }): SQL[] =>
-  Object.values(FLAG_FILTER)
-    .filter((answer) => answer === flag)
-    .map((answer) => eq(column, answer === FLAG_FILTER.YES))
+  typeof flag === "string" ? [eq(column, flag === FLAG_FILTER.YES)] : []

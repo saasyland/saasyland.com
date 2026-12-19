@@ -469,6 +469,17 @@ describe("upload stored on the server", () => {
     expect(mocks.retry).toHaveBeenCalledWith({ uploadId: UPLOAD.id }, expect.anything())
   })
 
+  it("explains a refused retry of a failed encoding", async () => {
+    mocks.retry.mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT))
+    const { user } = await renderVideo({ lesson: lessonWith({ upload: { ...UPLOAD, status: VIDEO_UPLOAD_STATUS.FAILED } }) })
+
+    await user.click(screen.getByRole("button", { name: copy.retry }))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(errors.codes.CONFLICT)
+    })
+  })
+
   it("starts over with another recording after a failed encoding", async () => {
     const { user } = await renderVideo({ lesson: lessonWith({ upload: { ...UPLOAD, status: VIDEO_UPLOAD_STATUS.FAILED } }) })
     const file = recording("take-3.mp4")

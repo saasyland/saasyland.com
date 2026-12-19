@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { Section, Text } from "react-email"
+import { Section } from "react-email"
 import { createTranslator } from "use-intl"
 
 import { EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
@@ -13,7 +13,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const DELETE_ACCOUNT_EMAIL_NAMESPACE = "emails.delete-account-email"
 
@@ -28,7 +28,7 @@ export const DeleteAccountEmail = ({ confirmUrl, locale, messages, name }: Reado
   const t = createTranslator({
     locale,
     messages: { emails: { "delete-account-email": messages } },
-    namespace: "emails.delete-account-email",
+    namespace: DELETE_ACCOUNT_EMAIL_NAMESPACE,
   })
 
   return (
@@ -36,12 +36,12 @@ export const DeleteAccountEmail = ({ confirmUrl, locale, messages, name }: Reado
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
-        <Text className="m-0 mb-4 text-base text-neutral-600">{t("body", { appName: APP_NAME, name })}</Text>
-        <EmailLead>{t("consequences")}</EmailLead>
+        <EmailText>{t("body", { appName: APP_NAME, name })}</EmailText>
+        <EmailText variant="lead">{t("consequences")}</EmailText>
         <EmailButton href={confirmUrl}>{t("button")}</EmailButton>
-        <EmailNote>{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailNote>
-        <EmailFallbackLink label={t("fallback")} url={confirmUrl} />
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailText variant="note">{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailText>
+        <EmailFallbackLink url={confirmUrl}>{t("fallback")}</EmailFallbackLink>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

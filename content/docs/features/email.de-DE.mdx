@@ -29,7 +29,7 @@ Die Vorlagen liegen in `src/presentation/emails`. Jede Datei enthält nur Markup
 Eine Vorlage erhält `locale` und `messages` und übersetzt mit `createTranslator` von use-intl:
 
 ```tsx
-const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: "emails.verify-email" })
+const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
 Die E-Mails an `CONTACT_EMAIL` richten sich an den Betreiber der Website, deshalb übergeben ihre Anwendungsfälle `I18N.DEFAULT_LOCALE` als `locale`, ganz gleich, auf welcher Seite der Besucher war. Die Newsletter-Benachrichtigung erhält die Sprache des Abonnenten getrennt davon als `subscriberLocale` und nennt sie im Text.

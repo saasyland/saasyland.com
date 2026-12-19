@@ -15,7 +15,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const INVITATION_EMAIL_NAMESPACE = "emails.invitation-email"
 
@@ -28,18 +28,18 @@ interface InvitationEmailProps {
 }
 
 export const InvitationEmail = ({ acceptUrl, inviter, locale, messages, role }: Readonly<InvitationEmailProps>): JSX.Element => {
-  const t = createTranslator({ locale, messages: { emails: { "invitation-email": messages } }, namespace: "emails.invitation-email" })
+  const t = createTranslator({ locale, messages: { emails: { "invitation-email": messages } }, namespace: INVITATION_EMAIL_NAMESPACE })
 
   return (
     <EmailLayout lang={locale} preview={t("preview", { appName: APP_NAME, inviter })}>
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading", { appName: APP_NAME })}</EmailHeading>
-        <EmailLead>{t("body", { appName: APP_NAME, inviter, role: t(`roles.${role}`) })}</EmailLead>
+        <EmailText variant="lead">{t("body", { appName: APP_NAME, inviter, role: t(`roles.${role}`) })}</EmailText>
         <EmailButton href={acceptUrl}>{t("button")}</EmailButton>
-        <EmailNote>{t("expiry", { days: INVITATION_LIFETIME_DAYS })}</EmailNote>
-        <EmailFallbackLink label={t("fallback")} url={acceptUrl} />
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailText variant="note">{t("expiry", { days: INVITATION_LIFETIME_DAYS })}</EmailText>
+        <EmailFallbackLink url={acceptUrl}>{t("fallback")}</EmailFallbackLink>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

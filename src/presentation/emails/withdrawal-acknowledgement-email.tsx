@@ -1,10 +1,11 @@
 import type { JSX, ReactNode } from "react"
 
-import { Heading, Link, Section, Text } from "react-email"
+import { Heading, Section, Text } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { EMAIL_DATE_TIME_FORMAT } from "~/src/modules/_core/constants/email"
 import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
@@ -13,8 +14,9 @@ import type emailMessages from "~/messages/en-US/emails.withdrawal-acknowledgeme
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EMAIL_DATE_TIME_FORMAT, EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailParagraph } from "~/src/presentation/emails/email-paragraph"
+import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailLink } from "~/src/presentation/emails/email-link"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE = "emails.withdrawal-acknowledgement-email"
 
@@ -25,11 +27,7 @@ type Content = (typeof CONTENT)[number]
 const MAIL_TAGS = {
   email: CONTACT_EMAIL,
 
-  mail: (chunks: ReactNode): JSX.Element => (
-    <Link className="text-neutral-900 underline" href={`mailto:${CONTACT_EMAIL}`}>
-      {chunks}
-    </Link>
-  ),
+  mail: (chunks: ReactNode): JSX.Element => <EmailLink href={`mailto:${CONTACT_EMAIL}`}>{chunks}</EmailLink>,
 }
 
 interface WithdrawalAcknowledgementEmailProps {
@@ -47,7 +45,7 @@ export const WithdrawalAcknowledgementEmail = ({
   const t = createTranslator({
     locale,
     messages: { emails: { "withdrawal-acknowledgement-email": messages } },
-    namespace: "emails.withdrawal-acknowledgement-email",
+    namespace: WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE,
   })
 
   const submittedAt = format.dateTime(statement.createdAt, EMAIL_DATE_TIME_FORMAT)
@@ -63,7 +61,7 @@ export const WithdrawalAcknowledgementEmail = ({
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
-        <EmailParagraph>{t("intro")}</EmailParagraph>
+        <EmailText>{t("intro")}</EmailText>
       </Section>
       <Section className="my-6 rounded-lg border border-solid border-neutral-200 px-5 py-4">
         <Heading as="h2" className="m-0 mb-3 text-lg font-bold text-neutral-900">
@@ -78,8 +76,8 @@ export const WithdrawalAcknowledgementEmail = ({
         ))}
       </Section>
       <Section>
-        <EmailParagraph>{t("next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS })}</EmailParagraph>
-        <EmailParagraph>{t.rich("questions", MAIL_TAGS)}</EmailParagraph>
+        <EmailText>{t("next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS })}</EmailText>
+        <EmailText>{t.rich("questions", MAIL_TAGS)}</EmailText>
       </Section>
     </EmailLayout>
   )

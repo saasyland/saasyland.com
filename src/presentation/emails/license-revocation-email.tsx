@@ -1,6 +1,6 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 
-import { Link, Section } from "react-email"
+import { Section } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -15,19 +15,10 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailLead, EmailNote, EmailParagraph } from "~/src/presentation/emails/email-paragraph"
+import { EmailLink } from "~/src/presentation/emails/email-link"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const LICENSE_REVOCATION_EMAIL_NAMESPACE = "emails.license-revocation-email"
-
-const linkTo = (href: string): ((chunks: ReactNode) => JSX.Element) => {
-  const link = (chunks: ReactNode): JSX.Element => (
-    <Link className="text-neutral-900 underline" href={href}>
-      {chunks}
-    </Link>
-  )
-
-  return link
-}
 
 export interface LicenseRevocationLinks {
   readonly account: string
@@ -52,9 +43,6 @@ type LicenseRevocationEmailProps = LicenseNotice & {
   readonly tierName: string
 }
 
-const keptValues = (notice: LicenseNotice): Readonly<Record<string, number | string>> =>
-  "kept" in notice ? { fromTier: notice.kept.tierName, machines: notice.kept.machines } : {}
-
 export const LicenseRevocationEmail = ({
   links,
   locale,
@@ -70,7 +58,7 @@ export const LicenseRevocationEmail = ({
   const t = createTranslator({
     locale,
     messages: { emails: { "license-revocation-email": messages } },
-    namespace: "emails.license-revocation-email",
+    namespace: LICENSE_REVOCATION_EMAIL_NAMESPACE,
   })
 
   const heading = t(`${status}.heading`, { tier: tierName })
@@ -81,13 +69,19 @@ export const LicenseRevocationEmail = ({
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{heading}</EmailHeading>
-        <EmailParagraph>{t(`${status}.details`, { amount, date: format.dateTime(orderedAt, "calendarDate"), reference })}</EmailParagraph>
-        <EmailLead>
-          {t.rich(`${status}.effect`, { ...keptValues(notice), licence: linkTo(links.licence), refunds: linkTo(links.refunds) })}
-        </EmailLead>
+        <EmailText>{t(`${status}.details`, { amount, date: format.dateTime(orderedAt, "calendarDate"), reference })}</EmailText>
+        <EmailText variant="lead">
+          {t.rich(`${status}.effect`, {
+            ...("kept" in notice && { fromTier: notice.kept.tierName, machines: notice.kept.machines }),
+            licence: (chunks) => <EmailLink href={links.licence}>{chunks}</EmailLink>,
+            refunds: (chunks) => <EmailLink href={links.refunds}>{chunks}</EmailLink>,
+          })}
+        </EmailText>
         <EmailButton href={links.account}>{t("button")}</EmailButton>
-        <EmailFallbackLink label={t("fallback")} url={links.account} />
-        <EmailNote>{t.rich("contact", { email: CONTACT_EMAIL, mail: linkTo(`mailto:${CONTACT_EMAIL}`) })}</EmailNote>
+        <EmailFallbackLink url={links.account}>{t("fallback")}</EmailFallbackLink>
+        <EmailText variant="note">
+          {t.rich("contact", { email: CONTACT_EMAIL, mail: (chunks) => <EmailLink href={`mailto:${CONTACT_EMAIL}`}>{chunks}</EmailLink> })}
+        </EmailText>
       </Section>
     </EmailLayout>
   )

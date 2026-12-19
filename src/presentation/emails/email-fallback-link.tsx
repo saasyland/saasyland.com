@@ -1,18 +1,21 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
-import { Link, Text } from "react-email"
+import { Text } from "react-email"
 
-interface EmailFallbackLinkProps {
-  readonly label: string
+import { cn } from "~/src/lib/cn"
+
+import { EmailLink } from "~/src/presentation/emails/email-link"
+
+interface EmailFallbackLinkProps extends ComponentProps<typeof Text> {
   readonly url: string
 }
 
-export const EmailFallbackLink = ({ label, url }: Readonly<EmailFallbackLinkProps>): JSX.Element => (
-  <Text className="mt-6 mb-0 text-sm text-neutral-500">
-    {label}
+export const EmailFallbackLink = ({ children, className, url, ...props }: EmailFallbackLinkProps): JSX.Element => (
+  <Text className={cn("mt-6 mb-0 text-sm text-neutral-500", className)} {...props}>
+    {children}
     <br />
-    <Link className="break-all text-neutral-900 underline" href={url}>
+    <EmailLink className="break-all" href={url}>
       {url}
-    </Link>
+    </EmailLink>
   </Text>
 )

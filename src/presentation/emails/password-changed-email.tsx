@@ -1,6 +1,6 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 
-import { Link, Section } from "react-email"
+import { Section } from "react-email"
 import { createTranslator } from "use-intl"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -12,19 +12,10 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailLink } from "~/src/presentation/emails/email-link"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const PASSWORD_CHANGED_EMAIL_NAMESPACE = "emails.password-changed-email"
-
-const linkTo = (href: string): ((chunks: ReactNode) => JSX.Element) => {
-  const link = (chunks: ReactNode): JSX.Element => (
-    <Link className="text-neutral-900 underline" href={href}>
-      {chunks}
-    </Link>
-  )
-
-  return link
-}
 
 interface PasswordChangedEmailProps {
   readonly locale: SupportedLocale
@@ -44,7 +35,7 @@ export const PasswordChangedEmail = ({
   const t = createTranslator({
     locale,
     messages: { emails: { "password-changed-email": messages } },
-    namespace: "emails.password-changed-email",
+    namespace: PASSWORD_CHANGED_EMAIL_NAMESPACE,
   })
 
   return (
@@ -52,12 +43,16 @@ export const PasswordChangedEmail = ({
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
-        <EmailLead>{t("body", { appName: APP_NAME, name })}</EmailLead>
+        <EmailText variant="lead">{t("body", { appName: APP_NAME, name })}</EmailText>
         <EmailButton href={signInUrl}>{t("button")}</EmailButton>
-        <EmailFallbackLink label={t("fallback")} url={signInUrl} />
-        <EmailNote>
-          {t.rich("warning", { email: CONTACT_EMAIL, mail: linkTo(`mailto:${CONTACT_EMAIL}`), reset: linkTo(resetPasswordUrl) })}
-        </EmailNote>
+        <EmailFallbackLink url={signInUrl}>{t("fallback")}</EmailFallbackLink>
+        <EmailText variant="note">
+          {t.rich("warning", {
+            email: CONTACT_EMAIL,
+            mail: (chunks) => <EmailLink href={`mailto:${CONTACT_EMAIL}`}>{chunks}</EmailLink>,
+            reset: (chunks) => <EmailLink href={resetPasswordUrl}>{chunks}</EmailLink>,
+          })}
+        </EmailText>
       </Section>
     </EmailLayout>
   )

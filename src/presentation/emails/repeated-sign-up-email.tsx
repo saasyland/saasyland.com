@@ -13,7 +13,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const REPEATED_SIGN_UP_EMAIL_NAMESPACE = "emails.repeated-sign-up-email"
 
@@ -27,7 +27,7 @@ export const RepeatedSignUpEmail = ({ locale, messages, verifyUrl }: Readonly<Re
   const t = createTranslator({
     locale,
     messages: { emails: { "repeated-sign-up-email": messages } },
-    namespace: "emails.repeated-sign-up-email",
+    namespace: REPEATED_SIGN_UP_EMAIL_NAMESPACE,
   })
 
   return (
@@ -35,11 +35,11 @@ export const RepeatedSignUpEmail = ({ locale, messages, verifyUrl }: Readonly<Re
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
-        <EmailLead>{t("body", { appName: APP_NAME })}</EmailLead>
+        <EmailText variant="lead">{t("body", { appName: APP_NAME })}</EmailText>
         <EmailButton href={verifyUrl}>{t("button")}</EmailButton>
-        <EmailNote>{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailNote>
-        <EmailFallbackLink label={t("fallback")} url={verifyUrl} />
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailText variant="note">{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailText>
+        <EmailFallbackLink url={verifyUrl}>{t("fallback")}</EmailFallbackLink>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

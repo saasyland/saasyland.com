@@ -1,6 +1,6 @@
 import type * as StartServerModule from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
@@ -15,7 +15,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { PRODUCT_STATUS, PRODUCT_TYPE } from "~/src/modules/product/product.constants"
+import { PRODUCT_QUERY_KEYS, PRODUCT_STATUS, PRODUCT_TYPE } from "~/src/modules/product/product.constants"
 import { product } from "~/src/modules/product/product.schema"
 import type { Product } from "~/src/modules/product/product.types"
 import { getProductsPageQuery, getProductsQuery } from "~/src/modules/product/use-cases/get-products"
@@ -55,6 +55,13 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks())
 
 describe("list-products", () => {
+  it("starts its query key with the module's prefix and keeps the type of each part", () => {
+    const { queryKey } = getProductsPageQuery()
+
+    expectTypeOf(queryKey).items.not.toBeUnknown()
+    expect(queryKey.slice(0, PRODUCT_QUERY_KEYS.LIST.length)).toStrictEqual(PRODUCT_QUERY_KEYS.LIST)
+  })
+
   it("lists products for admins", async () => {
     expect.hasAssertions()
     getSessionMock.mockReset()

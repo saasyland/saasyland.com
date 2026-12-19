@@ -1,5 +1,5 @@
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
@@ -11,6 +11,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { LESSON_IDS, USERS, seedCatalogue } from "~/src/modules/course/__test__/fixtures/catalogue"
+import { LESSON_PROGRESS_QUERY_KEYS } from "~/src/modules/lesson-progress/lesson-progress.constants"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
 import { newLearnersQuery } from "~/src/modules/lesson-progress/use-cases/get-new-learners"
 import { user } from "~/src/modules/user/user.schema"
@@ -66,6 +67,13 @@ afterEach(() => {
 })
 
 describe("get-new-learners", () => {
+  it("starts its query key with the module's prefix and keeps the type of each part", () => {
+    const { queryKey } = newLearnersQuery()
+
+    expectTypeOf(queryKey).items.not.toBeUnknown()
+    expect(queryKey.slice(0, LESSON_PROGRESS_QUERY_KEYS.NEW_LEARNERS.length)).toStrictEqual(LESSON_PROGRESS_QUERY_KEYS.NEW_LEARNERS)
+  })
+
   it("counts the accounts created in the period, and in the one before, that saved progress in a published lesson, whenever they saved it", async () => {
     await expect(executeQuery(newLearnersQuery({ period: TIME_RANGE.LAST_30_DAYS }))).resolves.toStrictEqual({ current: 1, previous: 1 })
   })

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
@@ -9,7 +9,11 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
-import { NEWSLETTER_STATUS, NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import {
+  NEWSLETTER_STATUS,
+  NEWSLETTER_SUBSCRIBER_QUERY_KEYS,
+  NEWSLETTER_TOKEN_LENGTH,
+} from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { newSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-new-subscribers"
 
@@ -45,6 +49,15 @@ afterEach(() => {
 })
 
 describe("get-new-subscribers", () => {
+  it("starts its query key with the module's prefix and keeps the type of each part", () => {
+    const { queryKey } = newSubscribersQuery()
+
+    expectTypeOf(queryKey).items.not.toBeUnknown()
+    expect(queryKey.slice(0, NEWSLETTER_SUBSCRIBER_QUERY_KEYS.NEW_SUBSCRIBERS.length)).toStrictEqual(
+      NEWSLETTER_SUBSCRIBER_QUERY_KEYS.NEW_SUBSCRIBERS,
+    )
+  })
+
   it("counts the readers who confirmed in the period and in the one before it and are still subscribed", async () => {
     await expect(executeQuery(newSubscribersQuery({ period: TIME_RANGE.LAST_30_DAYS }))).resolves.toStrictEqual({ current: 2, previous: 1 })
     await expect(executeQuery(newSubscribersQuery({ period: TIME_RANGE.LAST_7_DAYS }))).resolves.toStrictEqual({ current: 1, previous: 0 })

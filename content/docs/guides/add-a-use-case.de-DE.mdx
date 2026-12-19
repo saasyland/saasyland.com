@@ -58,7 +58,7 @@ Queries exportieren Query-Optionen, deren Key die geparste Eingabe enthält, sod
 
 ```ts
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
-  queryOptions<Awaited<ReturnType<typeof getCategories>>>({
+  queryOptions({
     queryFn: () => getCategories({ data: input }),
     queryKey: [...CATEGORY_QUERY_KEYS.LIST, categoryZodSchemas.getCategories.parse(input)],
   })

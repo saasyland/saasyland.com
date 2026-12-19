@@ -23,6 +23,8 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
 | Ne prend aucune entrée        | Une constante nommée `<noun>Query`                                                                                                   | `currentLicenseQuery`                                   |
 | Liste paginée pour un tableau | `get<Things>PageQuery(input)`, appelée par le loader avec la taille de page que `dataGridPageSize(id)` lit dans le cookie du tableau | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
+Les options ne prennent pas d’arguments de type : TypeScript les infère de `queryFn` et `queryKey`. Seules les options qu’un `DataGrid` reçoit comme `query` nomment leur type de données, car `DataGridQuery`, dans `src/presentation/components/custom/data-grid.tsx`, attend une `queryFn` qui accepte n’importe quelle `QueryKey`, ce que ne fait pas une fonction pour une clé inférée plus étroite (les paramètres de fonction sont contravariants) ; `useGridPage` y passe en outre à `useQuery` la clé union `options?.queryKey ?? CLIENT_QUERY_KEY`.
+
 ## Clés de query
 
 Une clé commence par le préfixe du module issu de `<table>.constants.ts`, puis l’opération, puis chaque entrée qui modifie le résultat :

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
@@ -10,6 +10,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
+import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 
 const NOW = new Date("2026-11-20T15:00:00.000Z")
@@ -51,6 +52,13 @@ afterEach(() => {
 })
 
 describe("get-user-signups", () => {
+  it("starts its query key with the module's prefix and keeps the type of each part", () => {
+    const { queryKey } = userSignupsQuery()
+
+    expectTypeOf(queryKey).items.not.toBeUnknown()
+    expect(queryKey.slice(0, USER_QUERY_KEYS.SIGNUPS.length)).toStrictEqual(USER_QUERY_KEYS.SIGNUPS)
+  })
+
   it("counts the accounts created on each of the last 7 UTC days and on the 7 before them", async () => {
     const { bucket, points, previous, total } = await executeQuery(userSignupsQuery({ period: TIME_RANGE.LAST_7_DAYS }))
 

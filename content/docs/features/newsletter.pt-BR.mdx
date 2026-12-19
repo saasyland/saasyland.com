@@ -30,7 +30,7 @@ Cada assinante recebe a edição no idioma salvo com a inscrição, ou em inglê
 
 O envio são duas funções de servidor em `src/modules/newsletter-issue/use-cases/`:
 
-1. `createNewsletterIssue` grava a edição em `newsletter_issue` com um ID que o formulário gera no primeiro envio e reutiliza em cada nova tentativa e conta os destinatários: os assinantes com status `subscribed` que confirmaram antes desse momento. Executá-la de novo com o mesmo ID não grava nada.
+1. `createNewsletterIssue` grava a edição em `newsletter_issue` com um ID que `useNewIssueSending` (`src/hooks/use-new-issue-sending.ts`) gera no formulário no primeiro envio e reutiliza em cada nova tentativa e conta os destinatários: os assinantes com status `subscribed` que confirmaram antes desse momento. Executá-la de novo com o mesmo ID não grava nada.
 2. `sendNewsletterIssue` reserva a edição por <RepositoryFact name="newsletterLeaseSeconds" unit="second" />, envia até <RepositoryFact name="newsletterBatchesPerStep" /> lotes de <RepositoryFact name="newsletterBatchSize" /> e-mails com `sendBatchEmails` (`src/integrations/resend/resend.utils.ts`), uma requisição ao Resend depois da outra, e registra depois de cada lote o último assinante alcançado e quantos e-mails saíram. Ela responde com o andamento, e `sendNewsletterIssueMutation` a chama de novo até a edição ser enviada.
 
 Uma requisição envia no máximo <RepositoryFact name="newsletterStepRecipients" /> e-mails, então cada uma fica dentro dos limites do Worker, por maior que seja a lista, e uma requisição por vez mantém o envio dentro do limite de requisições do Resend. As duas funções aceitam <RepositoryFact name="newsletterRateLimit" /> chamadas por minuto de um mesmo endereço de cliente.

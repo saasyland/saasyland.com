@@ -191,7 +191,7 @@ Polar відкликає бенефіти разового замовлення,
 1. Знайдіть обліковий запис покупця в керуванні користувачами адмінпанелі або створіть його кнопкою **Додати користувача** з адресою ел. пошти зі сповіщення (див. [Користувачі (адмін)](/docs/features/users-admin)).
 2. На панелі керування адмінпанелі відкрийте меню ⋯ замовлення в розділі **Оплачені замовлення без ліцензії**, виберіть **Призначити обліковому запису**, знайдіть обліковий запис за ім’ям або ел. поштою й виберіть **Призначити ліцензію**.
 
-Меню — це `UnlicensedOrderActions` (`custom/admin/license/assign-order-dialog.tsx`), яке бачить роль із `license: ["assign"]` і `user: ["list"]`; його поле облікового запису шукає через `searchUsersQuery`. Воно викликає `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` з `RATE_LIMITS.SENSITIVE`), яке:
+Меню — це `UnlicensedOrderActions` (`custom/admin/license/unlicensed-order-actions.tsx`), яке бачить роль із `license: ["assign"]` і `user: ["list"]`; поле облікового запису в його `AssignOrderForm` (`assign-order-form.tsx`) шукає через `searchUsersQuery`. Воно викликає `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` з `RATE_LIMITS.SENSITIVE`), яке:
 
 1. читає замовлення через `polar.orders.get` і відповідає `NOT_FOUND` на невідоме замовлення чи замовлення іншого продукту, а `CONFLICT` на замовлення, яке вже не `paid`;
 2. відмовляє з `accountLicensed` (`LICENSE_ASSIGNMENT_REFUSAL`), коли обліковий запис має активну ліцензію з іншого замовлення або ліцензію з новішого замовлення;

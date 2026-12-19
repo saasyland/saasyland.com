@@ -30,7 +30,7 @@ Each subscriber gets the issue in the language stored with their subscription, o
 
 Sending is two server functions in `src/modules/newsletter-issue/use-cases/`:
 
-1. `createNewsletterIssue` stores the issue in `newsletter_issue` under an ID the form generates for its first send and reuses on every retry, and counts its recipients: the subscribers whose status is `subscribed` and who confirmed before that moment. Running it again with the same ID writes nothing.
+1. `createNewsletterIssue` stores the issue in `newsletter_issue` under an ID the form's `useNewIssueSending` (`src/hooks/use-new-issue-sending.ts`) generates for its first send and reuses on every retry, and counts its recipients: the subscribers whose status is `subscribed` and who confirmed before that moment. Running it again with the same ID writes nothing.
 2. `sendNewsletterIssue` takes a lease on the issue for <RepositoryFact name="newsletterLeaseSeconds" unit="second" />, sends up to <RepositoryFact name="newsletterBatchesPerStep" /> batches of <RepositoryFact name="newsletterBatchSize" /> emails with `sendBatchEmails` (`src/integrations/resend/resend.utils.ts`), one Resend request after the other, and records after each batch the last subscriber it reached and how many emails went out. It answers with the progress, and `sendNewsletterIssueMutation` calls it again until the issue is sent.
 
 One request sends at most <RepositoryFact name="newsletterStepRecipients" /> emails, so each stays within the Worker's limits however long the list is, and one request at a time keeps the sending within Resend's rate limit. Both functions accept <RepositoryFact name="newsletterRateLimit" /> calls a minute from one client address.

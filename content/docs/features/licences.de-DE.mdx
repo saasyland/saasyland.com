@@ -191,7 +191,7 @@ Das Panel listet jede solche Bestellung auf: ihre ID, die die Bestellung in eine
 1. Suche das Konto der Käuferin oder des Käufers in der Benutzerverwaltung des Adminbereichs, oder lege es mit **Benutzer hinzufügen** und der E-Mail-Adresse aus der Warnung an (siehe [Benutzer (Admin)](/docs/features/users-admin)).
 2. Öffne im Dashboard des Adminbereichs unter **Bezahlte Bestellungen ohne Lizenz** das ⋯-Menü der Bestellung, wähle **Einem Konto zuordnen**, suche das Konto nach Name oder E-Mail-Adresse und wähle **Lizenz zuordnen**.
 
-Das Menü ist `UnlicensedOrderActions` (`custom/admin/license/assign-order-dialog.tsx`) und erscheint für eine Rolle mit `license: ["assign"]` und `user: ["list"]`; sein Kontofeld sucht mit `searchUsersQuery`. Es ruft `assignUnlicensedOrder` auf (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` mit `RATE_LIMITS.SENSITIVE`), das:
+Das Menü ist `UnlicensedOrderActions` (`custom/admin/license/unlicensed-order-actions.tsx`) und erscheint für eine Rolle mit `license: ["assign"]` und `user: ["list"]`; das Kontofeld seines `AssignOrderForm` (`assign-order-form.tsx`) sucht mit `searchUsersQuery`. Es ruft `assignUnlicensedOrder` auf (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` mit `RATE_LIMITS.SENSITIVE`), das:
 
 1. die Bestellung mit `polar.orders.get` liest und für eine unbekannte Bestellung oder eine für ein anderes Produkt `NOT_FOUND` antwortet, für eine Bestellung, die nicht mehr `paid` ist, `CONFLICT`;
 2. mit `accountLicensed` (`LICENSE_ASSIGNMENT_REFUSAL`) ablehnt, wenn das Konto eine aktive Lizenz aus einer anderen Bestellung hat oder eine aus einer neueren Bestellung;

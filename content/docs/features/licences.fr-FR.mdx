@@ -191,7 +191,7 @@ Le panneau liste chacune de ces commandes : son identifiant, qui ouvre la comma
 1. Trouvez le compte de l’acheteur dans la gestion des utilisateurs de l’administration, ou créez-le avec **Ajouter un utilisateur** et l’e-mail de l’alerte (voir [Utilisateurs (admin)](/docs/features/users-admin)).
 2. Dans le tableau de bord d’administration, ouvrez le menu ⋯ de la commande dans **Commandes payées sans licence**, choisissez **Attribuer à un compte**, trouvez le compte par nom ou e-mail et choisissez **Attribuer la licence**.
 
-Le menu est `UnlicensedOrderActions` (`custom/admin/license/assign-order-dialog.tsx`), affiché pour un rôle qui détient `license: ["assign"]` et `user: ["list"]` ; son champ de compte cherche avec `searchUsersQuery`. Il appelle `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` avec `RATE_LIMITS.SENSITIVE`), qui :
+Le menu est `UnlicensedOrderActions` (`custom/admin/license/unlicensed-order-actions.tsx`), affiché pour un rôle qui détient `license: ["assign"]` et `user: ["list"]` ; le champ de compte de son `AssignOrderForm` (`assign-order-form.tsx`) cherche avec `searchUsersQuery`. Il appelle `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` avec `RATE_LIMITS.SENSITIVE`), qui :
 
 1. lit la commande avec `polar.orders.get` et répond `NOT_FOUND` pour une commande inconnue ou d’un autre produit, et `CONFLICT` pour une commande qui n’est plus `paid` ;
 2. refuse avec `accountLicensed` (`LICENSE_ASSIGNMENT_REFUSAL`) quand le compte détient une licence active d’une autre commande, ou une licence d’une commande plus récente ;

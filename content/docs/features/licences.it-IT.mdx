@@ -191,7 +191,7 @@ Il pannello elenca ognuno di questi ordini: il suo ID, che apre l’ordine in Po
 1. Trova l’account dell’acquirente nella gestione degli utenti della console di amministrazione, oppure crealo con **Aggiungi utente** e l’email dell’avviso (vedi [Utenti (admin)](/docs/features/users-admin)).
 2. Nella dashboard della console di amministrazione, apri il menu ⋯ dell’ordine in **Ordini pagati senza licenza**, scegli **Assegna a un account**, trova l’account per nome o email e scegli **Assegna licenza**.
 
-Il menu è `UnlicensedOrderActions` (`custom/admin/license/assign-order-dialog.tsx`) e compare per un ruolo con `license: ["assign"]` e `user: ["list"]`; il suo campo dell’account cerca con `searchUsersQuery`. Chiama `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` con `RATE_LIMITS.SENSITIVE`), che:
+Il menu è `UnlicensedOrderActions` (`custom/admin/license/unlicensed-order-actions.tsx`) e compare per un ruolo con `license: ["assign"]` e `user: ["list"]`; il campo dell’account del suo `AssignOrderForm` (`assign-order-form.tsx`) cerca con `searchUsersQuery`. Chiama `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` con `RATE_LIMITS.SENSITIVE`), che:
 
 1. legge l’ordine con `polar.orders.get` e risponde `NOT_FOUND` a un ordine sconosciuto o di un altro prodotto, e `CONFLICT` a un ordine che non è più `paid`;
 2. rifiuta con `accountLicensed` (`LICENSE_ASSIGNMENT_REFUSAL`) quando l’account ha una licenza attiva di un altro ordine, o una di un ordine più recente;

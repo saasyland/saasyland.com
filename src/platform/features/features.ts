@@ -183,6 +183,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/routes/__test__/fixtures/blog-{notes.ts,router.tsx}",
       "src/presentation/components/custom/blog/**",
       "src/presentation/components/custom/landing-page/sections/notes-section.tsx",
+      "src/presentation/components/custom/landing-page/components/{lead-note,note-facts,note-title-link}.tsx",
       "src/presentation/components/custom/{blog-content,changelog-links,changelog-page,changelog-pager,docs-content,docs-framework,docs-map,docs-page-actions,docs-page-source,docs-pending,docs-search-dialog,docs-search-trigger,docs-toc,docs-toolbar,mdx-heading}.tsx",
       "src/presentation/components/custom/__test__/{blog-content,changelog-links,changelog-page,changelog-pager,docs-content,docs-framework,docs-map,docs-page-actions,docs-page-source,docs-pending,docs-search-dialog,docs-search-trigger,docs-toolbar,mdx-heading}.component.test.tsx",
       "src/hooks/use-{blog-view,fumadocs-i18n}.ts",

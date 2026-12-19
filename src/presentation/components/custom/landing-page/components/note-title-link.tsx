@@ -1,0 +1,16 @@
+import type { JSX } from "react"
+
+import { Link } from "@tanstack/react-router"
+
+import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+
+import { blogPostLink } from "~/src/lib/blog-link"
+
+export const NoteTitleLink = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => (
+  <Link
+    className="after:absolute after:inset-0 after:z-10 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
+    {...blogPostLink(post.url)}
+  >
+    {post.title}
+  </Link>
+)

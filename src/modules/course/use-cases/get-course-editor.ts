@@ -100,7 +100,7 @@ export const getCourseEditor = createServerFn({ method: "GET" })
   .handler(async ({ data: { courseId } }) => {
     const [row] = await db.select().from(course).where(eq(course.id, courseId)).limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

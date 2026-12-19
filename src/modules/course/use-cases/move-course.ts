@@ -21,14 +21,14 @@ export const moveCourse = createServerFn({ method: "POST" })
     const courses = await db.select({ id: course.id, position: course.position }).from(course).orderBy(asc(course.position), asc(course.id))
     const moving = courses.find(({ id }) => id === courseId)
 
-    if (moving === undefined) {
+    if (!moving) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
     const [first, ...rest] = reorder({ id: courseId, items: courses, position: courses.indexOf(moving) + FIRST_POSITION + offset }).map(
       (entry) => db.update(course).set({ position: entry.position }).where(eq(course.id, entry.id)),
     )
-    if (first !== undefined) {
+    if (first) {
       await db.batch([first, ...rest])
     }
 

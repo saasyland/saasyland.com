@@ -19,7 +19,7 @@ export const removeCourseCover = createServerFn({ method: "POST" })
   .handler(async ({ data: { courseId } }) => {
     const [row] = await db.select({ cover: course.cover }).from(course).where(eq(course.id, courseId)).limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

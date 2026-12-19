@@ -25,7 +25,7 @@ export const getCourse = createServerFn({ method: "GET" })
       .where(and(eq(course.slug, slug), eq(course.status, COURSE_STATUS.PUBLISHED)))
       .limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

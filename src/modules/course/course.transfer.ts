@@ -167,7 +167,7 @@ interface Plan {
   readonly removeMissing: boolean
   readonly tallies: Record<CourseDocumentEntity, Tally>
   readonly uploads: VideoUpload["select"][]
-  readonly warnings: { course: string; lesson: string; videoId: string }[]
+  readonly warnings: { readonly course: string; readonly lesson: string; readonly videoId: string }[]
   readonly writes: BatchItem<"sqlite">[]
 }
 
@@ -263,7 +263,7 @@ const dropLessonFiles = ({ lessonId, plan, state }: { readonly lessonId: string;
   }
 
   const upload = state.uploadsByLesson.get(lessonId)
-  if (upload !== undefined) {
+  if (upload) {
     plan.uploads.push(upload)
   }
 }
@@ -285,14 +285,7 @@ const planLinks = ({
 
   for (const [index, fields] of links.entries()) {
     const row = rows[index]
-    if (row === undefined) {
-      plan.writes.push(
-        db
-          .insert(lessonAttachment)
-          .values({ ...fields, id: v7(), kind: LESSON_ATTACHMENT_KIND.LINK, lessonId, position: firstPosition + index }),
-      )
-      count({ entity: "links", outcome: "create", plan })
-    } else {
+    if (row) {
       planUpdate({
         entity: "links",
         plan,
@@ -301,6 +294,13 @@ const planLinks = ({
           unchanged: matches({ current: row, desired: fields }),
         },
       })
+    } else {
+      plan.writes.push(
+        db
+          .insert(lessonAttachment)
+          .values({ ...fields, id: v7(), kind: LESSON_ATTACHMENT_KIND.LINK, lessonId, position: firstPosition + index }),
+      )
+      count({ entity: "links", outcome: "create", plan })
     }
   }
 
@@ -352,7 +352,7 @@ const planLesson = ({ plan, state, target }: { readonly plan: Plan; readonly sta
   const videoId = resolveVideo({ lessonTarget: target, plan, state })
   const fields = { ...content, chapterId, position, ...(videoId === undefined ? {} : { videoId }) }
 
-  if (row === undefined) {
+  if (!row) {
     const id = v7()
     plan.writes.push(db.insert(lesson).values({ ...fields, courseId, id }))
     count({ entity: "lessons", outcome: "create", plan })
@@ -394,9 +394,9 @@ const planChapterLessons = ({
   readonly plan: Plan
   readonly state: State
   readonly target: CourseTarget & {
-    chapterId: string
-    kept: Lesson["select"][]
-    placed: { entry: DocumentLesson; row: Lesson["select"] | undefined }[]
+    readonly chapterId: string
+    readonly kept: readonly Lesson["select"][]
+    readonly placed: readonly Pick<LessonTarget, "entry" | "row">[]
   }
 }): void => {
   const current = [...placed.map(({ row }) => row), ...kept]
@@ -404,7 +404,7 @@ const planChapterLessons = ({
   const inPlace = positions.length === current.length && isIncreasing(positions)
 
   for (const [index, { entry, row }] of placed.entries()) {
-    const position = inPlace && row !== undefined ? row.position : index + 1
+    const position = inPlace && row ? row.position : index + 1
     planLesson({ plan, state, target: { ...owner, chapterId, entry, position, row } })
   }
 
@@ -427,7 +427,7 @@ const planLessons = ({
 }: {
   readonly plan: Plan
   readonly state: State
-  readonly target: CourseTarget & { chapters: ChapterTarget[] }
+  readonly target: CourseTarget & { readonly chapters: readonly ChapterTarget[] }
 }): void => {
   const rows = rowsOf({ groups: state.lessonsByCourse, key: owner.courseId })
   const bySlug = new Map(rows.map((row) => [row.slug, row]))
@@ -454,14 +454,14 @@ const planChapters = ({
 }: {
   readonly plan: Plan
   readonly state: State
-  readonly target: CourseTarget & { chapters: DocumentCourse["chapters"] }
+  readonly target: CourseTarget & { readonly chapters: DocumentCourse["chapters"] }
 }): void => {
   const rows = rowsOf({ groups: state.chaptersByCourse, key: owner.courseId })
   const firstPosition = nextPosition(rows) - rows.length
 
   const targets = chapters.map(({ lessons, ...fields }, index): ChapterTarget => {
     const row = rows[index]
-    if (row === undefined) {
+    if (!row) {
       const id = v7()
       plan.writes.push(db.insert(chapter).values({ ...fields, courseId: owner.courseId, id, position: firstPosition + index }))
       count({ entity: "chapters", outcome: "create", plan })
@@ -524,12 +524,7 @@ const planCourses = ({
 
   for (const { chapters, ...fields } of document.courses) {
     const row = bySlug.get(fields.slug)
-    if (row === undefined) {
-      const id = v7()
-      plan.writes.push(db.insert(course).values({ ...fields, id, position: firstPosition + plan.tallies.courses.create }))
-      count({ entity: "courses", outcome: "create", plan })
-      planChapters({ plan, state, target: { chapters, courseId: id, courseSlug: fields.slug } })
-    } else {
+    if (row) {
       planUpdate({
         entity: "courses",
         plan,
@@ -539,6 +534,11 @@ const planCourses = ({
         },
       })
       planChapters({ plan, state, target: { chapters, courseId: row.id, courseSlug: fields.slug } })
+    } else {
+      const id = v7()
+      plan.writes.push(db.insert(course).values({ ...fields, id, position: firstPosition + plan.tallies.courses.create }))
+      count({ entity: "courses", outcome: "create", plan })
+      planChapters({ plan, state, target: { chapters, courseId: id, courseSlug: fields.slug } })
     }
   }
 
@@ -550,7 +550,13 @@ const planCourses = ({
   }
 }
 
-export const planCourseImport = async ({ document, removeMissing }: { document: Course["document"]; removeMissing: boolean }) => {
+export const planCourseImport = async ({
+  document,
+  removeMissing,
+}: {
+  readonly document: Course["document"]
+  readonly removeMissing: boolean
+}) => {
   const state = await readState()
   const plan: Plan = {
     objectKeys: [],
@@ -570,7 +576,7 @@ export const planCourseImport = async ({ document, removeMissing }: { document: 
 export const applyCourseImport = async (plan: Plan): Promise<void> => {
   const [first, ...rest] = [...plan.writes, ...plan.removals]
 
-  if (first !== undefined) {
+  if (first) {
     await db.batch([first, ...rest])
     await Promise.all([removeAttachmentObjects(plan.objectKeys), removeUploadObjects(plan.uploads)])
   }

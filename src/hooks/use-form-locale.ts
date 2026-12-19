@@ -55,10 +55,8 @@ export const useFormLocale = <TValues, TText extends string>({
   }
 
   const showFirstInvalid = (): void => {
-    const [first] = invalidLocales(form.store.get())
-    if (first !== undefined) {
-      setLocale(first)
-    }
+    const [first = shownLocale] = invalidLocales(form.store.get())
+    setLocale(first)
   }
 
   return {

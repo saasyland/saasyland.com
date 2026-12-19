@@ -2,7 +2,7 @@ import { afterEach, expect, it } from "vite-plus/test"
 
 import { type NavigationEvents, moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
 
-type Resolved = Readonly<{ fromLocation?: unknown; pathChanged: boolean }>
+type Resolved = Readonly<{ fromLocation?: object; pathChanged: boolean }>
 
 const routerReporting = () => {
   const listeners: ((event: Resolved) => void)[] = []

@@ -11,8 +11,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { auditLogZodSchemas } from "~/src/modules/audit-log/audit-log.zod"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
-import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
-
+import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 import { pageHead } from "~/src/lib/seo"
 
 import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/auth-pending"

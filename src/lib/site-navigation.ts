@@ -6,10 +6,11 @@ export interface SiteNavigation {
   readonly header: readonly SiteEntry[]
 }
 
-const signedInEntry = ({ entry, workspace }: { readonly entry: SiteEntry; readonly workspace: string }): SiteEntry =>
-  entry.signedIn === undefined ? entry : { ...entry, to: workspace }
+export const siteNavigation = (workspace?: string): SiteNavigation => {
+  const toWorkspace = (entry: SiteEntry): SiteEntry => ("signedIn" in entry ? { ...entry, to: workspace ?? entry.to } : entry)
 
-export const signedInNavigation = (workspace: string): SiteNavigation => ({
-  footer: FOOTER_NAVIGATION.map(({ key, links }) => ({ key, links: links.map((entry) => signedInEntry({ entry, workspace })) })),
-  header: HEADER_NAVIGATION.map((entry) => signedInEntry({ entry, workspace })),
-})
+  return {
+    footer: FOOTER_NAVIGATION.map(({ key, links }) => ({ key, links: links.map((entry) => toWorkspace(entry)) })),
+    header: HEADER_NAVIGATION.map((entry) => toWorkspace(entry)),
+  }
+}

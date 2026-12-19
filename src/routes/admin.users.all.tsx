@@ -9,8 +9,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
-
+import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 import { pageHead } from "~/src/lib/seo"
 
 import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/auth-pending"

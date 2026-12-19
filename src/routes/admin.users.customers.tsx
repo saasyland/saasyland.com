@@ -11,8 +11,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { getCustomersPageQuery } from "~/src/modules/order/use-cases/get-customers"
 
-import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
-
+import { dataGridPageSize } from "~/src/lib/data-grid-preferences"
 import { pageHead } from "~/src/lib/seo"
 
 import { AdminCustomersPending } from "~/src/presentation/components/custom/admin/payments-pending"

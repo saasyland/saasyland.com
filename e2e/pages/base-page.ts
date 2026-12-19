@@ -9,6 +9,7 @@ const REACT_KEY_PREFIX = { FIBER: "__reactFiber$", PROPS: "__reactProps$" } as c
 
 const APP_READY_TIMEOUT_MS = 30_000
 
+// React's queue of boundaries to reveal: https://github.com/facebook/react/blob/v19.3.1/packages/react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteBoundary.js#L8
 const REACT_REVEAL_QUEUE = "$RB"
 
 export const recordRenderedLocations = (key: string): void => {
@@ -118,7 +119,7 @@ export class BasePage {
     await this.page.waitForFunction(
       ({ key, revealQueue }) => {
         const pending: unknown = Reflect.get(window, revealQueue)
-        const streamEnded = document.readyState !== "loading" && (!Array.isArray(pending) || pending.length === 0)
+        const streamEnded = document.readyState !== "loading" && Array.isArray(pending) && pending.length === 0
 
         return (
           Reflect.get(window, key) === `${location.pathname}${location.search}${location.hash}` &&

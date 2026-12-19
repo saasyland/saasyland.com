@@ -124,16 +124,14 @@ onError: (error) => {
 
 ### Niezapisane zmiany [#unsaved-changes]
 
-Edytor, który zapisuje dopiero po naciśnięciu przycisku, pyta, zanim zmiany przepadną, tak jak formularze wpisu, kursu, lekcji, numeru newslettera i profilu firmy. Każdy renderuje `UnsavedChangesDialog` z `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` z wynikiem `selectUnsavedChanges`, odczytanym przez `form.Subscribe`, więc gdy się zmienia, ponownie renderuje się tylko okno dialogowe:
+Edytor, który zapisuje dopiero po naciśnięciu przycisku, pyta, zanim zmiany przepadną, tak jak formularze wpisu, kursu, lekcji, numeru newslettera i profilu firmy. Każdy renderuje `UnsavedChangesDialog` z `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` ze swoim formularzem:
 
 ```tsx
-<form.Subscribe selector={selectUnsavedChanges}>
-  {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
-</form.Subscribe>
+<UnsavedChangesDialog form={form} />
 ```
 
-- `selectUnsavedChanges` zwraca `isDirty && !isDefaultValue`. `isDirty` zostaje `true`, gdy tylko pole się zmieni, nawet jeśli jego tekst zostanie potem wpisany z powrotem, a `isDefaultValue` po zapisie ma wartość `false`, dopóki zapisane wartości nie wrócą jako domyślne, więc każda z tych flag osobno pytałaby, choć nie ma czego stracić.
-- Okno dialogowe to [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) z TanStack Router z opcją `withResolver`: otwiera je link albo przycisk Wstecz przeglądarki, **Edytuj dalej** zostaje na stronie, a **Odrzuć zmiany** przechodzi dalej. Dzięki `enableBeforeUnload` przeglądarka pyta też przed zamknięciem lub odświeżeniem karty.
+- Okno dialogowe pyta, gdy spełniony jest warunek `isDirty && !isDefaultValue`. `isDirty` zostaje `true`, gdy tylko pole się zmieni, nawet jeśli jego tekst zostanie potem wpisany z powrotem, a `isDefaultValue` po zapisie ma wartość `false`, dopóki zapisane wartości nie wrócą jako domyślne, więc każda z tych flag osobno pytałaby, choć nie ma czego stracić.
+- Okno dialogowe to [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) z TanStack Router z opcją `withResolver`: otwiera je link albo przycisk Wstecz przeglądarki, **Edytuj dalej** zostaje na stronie, a **Odrzuć zmiany** przechodzi dalej. Dzięki `enableBeforeUnload` przeglądarka pyta też przed zamknięciem lub odświeżeniem karty. Obie opcje dostają tę samą funkcję, która odczytuje `form.state`, gdy pyta router albo przeglądarka, więc podczas pisania nic nie renderuje się ponownie, a zmiana liczy się, gdy tylko trafi do formularza. Łatka strony na `@tanstack/react-router` sprawia, że `useBlocker` ustawia blokadę w fazie commit, w której React wstawia edytor ([Gdy błąd leży w projekcie źródłowym](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - Udany zapis zeruje `isDirty`: formularz wraca do zapisanych wartości przez `formApi.reset(saved, { keepDefaultValues: true })` albo montuje się od nowa z nowym `key`, jak edytor wpisu.
 - Nawigacja następująca po zapisie, na przykład do właśnie utworzonego kursu albo po wysłaniu do listy numerów, przekazuje `ignoreBlocker: true`.
 

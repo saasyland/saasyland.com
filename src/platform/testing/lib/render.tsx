@@ -1,7 +1,14 @@
 import type { ReactElement, ReactNode } from "react"
 
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import { type AnyRoute, RouterContextProvider, createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router"
+import {
+  type AnyRoute,
+  RouterContextProvider,
+  type RouterHistory,
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from "@tanstack/react-router"
 import { type RenderOptions, render } from "@testing-library/react"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
@@ -10,9 +17,10 @@ import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
 export const createTestRouter = ({
   path = "/",
+  history = createMemoryHistory({ initialEntries: [path] }),
   routeTree = createRootRoute(),
-}: { readonly path?: string; readonly routeTree?: AnyRoute } = {}) =>
-  createRouter({ history: createMemoryHistory({ initialEntries: [path] }), rewrite: LOCALE_REWRITE, routeTree })
+}: { readonly history?: RouterHistory; readonly path?: string; readonly routeTree?: AnyRoute } = {}) =>
+  createRouter({ history, rewrite: LOCALE_REWRITE, routeTree })
 
 export const TestProviders = ({
   children,

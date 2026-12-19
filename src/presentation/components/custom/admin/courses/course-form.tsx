@@ -43,7 +43,7 @@ import {
   RemoveItemButton,
 } from "~/src/presentation/components/custom/admin/courses/course-fields"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
-import { UnsavedChangesDialog, selectUnsavedChanges } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
+import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { COURSE_ICON_COMPONENTS } from "~/src/presentation/components/custom/courses/course-cover"
 
 const LIST_NUMBER_BASE = 1
@@ -252,9 +252,7 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
         void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
       }}
     >
-      <form.Subscribe selector={selectUnsavedChanges}>
-        {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
-      </form.Subscribe>
+      <UnsavedChangesDialog form={form} />
       <Card>
         <CardHeader>
           <CardTitle>

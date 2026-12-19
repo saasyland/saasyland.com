@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import { type JSX, useCallback } from "react"
 
 import { useBlocker } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
@@ -13,20 +13,20 @@ import {
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-export const selectUnsavedChanges = ({
-  isDefaultValue,
-  isDirty,
-}: {
-  readonly isDefaultValue: boolean
-  readonly isDirty: boolean
-}): boolean => isDirty && !isDefaultValue
+interface UnsavedChangesForm {
+  readonly state: {
+    readonly isDefaultValue: boolean
+    readonly isDirty: boolean
+  }
+}
 
-export const UnsavedChangesDialog = ({ hasUnsavedChanges }: { readonly hasUnsavedChanges: boolean }): JSX.Element => {
+export const UnsavedChangesDialog = ({ form }: { readonly form: UnsavedChangesForm }): JSX.Element => {
   const t = useTranslations("pages.admin.components.unsavedChanges")
 
+  const hasUnsavedChanges = useCallback(() => form.state.isDirty && !form.state.isDefaultValue, [form])
   const { proceed, reset, status } = useBlocker({
     enableBeforeUnload: hasUnsavedChanges,
-    shouldBlockFn: () => hasUnsavedChanges,
+    shouldBlockFn: hasUnsavedChanges,
     withResolver: true,
   })
 

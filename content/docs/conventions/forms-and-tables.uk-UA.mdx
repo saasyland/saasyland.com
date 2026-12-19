@@ -123,16 +123,14 @@ onError: (error) => {
 
 ### Незбережені зміни [#unsaved-changes]
 
-Редактор, який зберігає лише після натискання своєї кнопки, перепитує, перш ніж зміни буде втрачено, як це роблять форми допису, курсу, уроку, випуску розсилки та профілю компанії. Кожен рендерить `UnsavedChangesDialog` з `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` з результатом `selectUnsavedChanges`, прочитаним через `form.Subscribe`, тож коли він змінюється, повторно рендериться лише діалог:
+Редактор, який зберігає лише після натискання своєї кнопки, перепитує, перш ніж зміни буде втрачено, як це роблять форми допису, курсу, уроку, випуску розсилки та профілю компанії. Кожен рендерить `UnsavedChangesDialog` з `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` зі своєю формою:
 
 ```tsx
-<form.Subscribe selector={selectUnsavedChanges}>
-  {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
-</form.Subscribe>
+<UnsavedChangesDialog form={form} />
 ```
 
-- `selectUnsavedChanges` повертає `isDirty && !isDefaultValue`. `isDirty` лишається `true`, щойно поле змінилося, навіть якщо його текст потім набрано назад, а `isDefaultValue` після збереження дорівнює `false`, доки збережені значення не повернуться як типові, тож кожен прапорець окремо питав би, хоча втрачати нічого.
-- Діалог — це [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) з TanStack Router з опцією `withResolver`: його відкриває посилання або кнопка «Назад» браузера, **Продовжити редагування** залишає на сторінці, а **Відкинути зміни** переходить далі. Завдяки `enableBeforeUnload` браузер також перепитує перед закриттям або перезавантаженням вкладки.
+- Діалог перепитує, коли виконується `isDirty && !isDefaultValue`. `isDirty` лишається `true`, щойно поле змінилося, навіть якщо його текст потім набрано назад, а `isDefaultValue` після збереження дорівнює `false`, доки збережені значення не повернуться як типові, тож кожен прапорець окремо питав би, хоча втрачати нічого.
+- Діалог — це [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) з TanStack Router з опцією `withResolver`: його відкриває посилання або кнопка «Назад» браузера, **Продовжити редагування** залишає на сторінці, а **Відкинути зміни** переходить далі. Завдяки `enableBeforeUnload` браузер також перепитує перед закриттям або перезавантаженням вкладки. Обидві опції отримують ту саму функцію, яка читає `form.state`, коли питає роутер або браузер, тож під час набору нічого не рендериться повторно, а зміна враховується, щойно потрапляє у форму. Патч сайту для `@tanstack/react-router` змушує `useBlocker` встановлювати блокування, поки React комітить редактор ([Коли помилка в upstream](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - Успішне збереження скидає `isDirty`: форма повертається до збережених значень через `formApi.reset(saved, { keepDefaultValues: true })` або монтується заново з новим `key`, як редактор дописів.
 - Навігація, що йде після збереження, як-от відкриття щойно створеного курсу чи списку випусків після надсилання, передає `ignoreBlocker: true`.
 

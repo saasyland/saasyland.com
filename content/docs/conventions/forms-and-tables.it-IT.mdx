@@ -123,16 +123,14 @@ onError: (error) => {
 
 ### Modifiche non salvate [#unsaved-changes]
 
-Un editor che salva solo quando si preme il suo pulsante chiede conferma prima che le modifiche vadano perse, come fanno i form dell’articolo, del corso, della lezione, del numero della newsletter e del profilo aziendale. Ognuno renderizza `UnsavedChangesDialog` da `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` con il risultato di `selectUnsavedChanges`, letto tramite `form.Subscribe`, così quando cambia si renderizza di nuovo solo la finestra di dialogo:
+Un editor che salva solo quando si preme il suo pulsante chiede conferma prima che le modifiche vadano perse, come fanno i form dell’articolo, del corso, della lezione, del numero della newsletter e del profilo aziendale. Ognuno renderizza `UnsavedChangesDialog` da `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` con il proprio form:
 
 ```tsx
-<form.Subscribe selector={selectUnsavedChanges}>
-  {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
-</form.Subscribe>
+<UnsavedChangesDialog form={form} />
 ```
 
-- `selectUnsavedChanges` restituisce `isDirty && !isDefaultValue`. `isDirty` resta `true` appena un campo cambia, anche dopo che il suo testo è stato riscritto, e `isDefaultValue` è `false` dopo un salvataggio finché i valori salvati non tornano come valori predefiniti, quindi ciascuno da solo chiederebbe conferma senza nulla da perdere.
-- La finestra di dialogo è [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) di TanStack Router con `withResolver`: un link o il pulsante Indietro del browser la apre, **Continua a modificare** resta sulla pagina e **Scarta le modifiche** prosegue. Con `enableBeforeUnload`, anche il browser chiede conferma prima che la scheda venga chiusa o ricaricata.
+- La finestra di dialogo chiede conferma quando vale `isDirty && !isDefaultValue`. `isDirty` resta `true` appena un campo cambia, anche dopo che il suo testo è stato riscritto, e `isDefaultValue` è `false` dopo un salvataggio finché i valori salvati non tornano come valori predefiniti, quindi ciascuno da solo chiederebbe conferma senza nulla da perdere.
+- La finestra di dialogo è [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) di TanStack Router con `withResolver`: un link o il pulsante Indietro del browser la apre, **Continua a modificare** resta sulla pagina e **Scarta le modifiche** prosegue. Con `enableBeforeUnload`, anche il browser chiede conferma prima che la scheda venga chiusa o ricaricata. Entrambe le opzioni ricevono la stessa funzione, che legge `form.state` quando lo chiede il router o il browser, così durante la digitazione non si renderizza di nuovo nulla e una modifica conta appena arriva al form. La patch del sito per `@tanstack/react-router` fa impostare a `useBlocker` il blocco mentre React esegue il commit dell’editor ([Quando il bug è upstream](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - Un salvataggio riuscito azzera `isDirty`: il form torna ai valori salvati con `formApi.reset(saved, { keepDefaultValues: true })`, oppure si monta di nuovo con una nuova `key`, come fa l’editor degli articoli.
 - Una navigazione che segue un salvataggio, come l’apertura del corso appena creato o dell’elenco dei numeri dopo l’invio, passa `ignoreBlocker: true`.
 

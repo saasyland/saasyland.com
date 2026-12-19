@@ -124,16 +124,14 @@ onError: (error) => {
 
 ### Alterações não salvas [#unsaved-changes]
 
-Um editor que só salva quando seu botão é pressionado pergunta antes que as alterações se percam, como fazem os formulários do post, do curso, da aula, da edição da newsletter e do perfil da empresa. Cada um renderiza `UnsavedChangesDialog`, de `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx`, com o resultado de `selectUnsavedChanges`, lido por `form.Subscribe`, de modo que, quando ele muda, só o diálogo é renderizado de novo:
+Um editor que só salva quando seu botão é pressionado pergunta antes que as alterações se percam, como fazem os formulários do post, do curso, da aula, da edição da newsletter e do perfil da empresa. Cada um renderiza `UnsavedChangesDialog`, de `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx`, com o próprio formulário:
 
 ```tsx
-<form.Subscribe selector={selectUnsavedChanges}>
-  {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
-</form.Subscribe>
+<UnsavedChangesDialog form={form} />
 ```
 
-- `selectUnsavedChanges` retorna `isDirty && !isDefaultValue`. `isDirty` continua `true` assim que um campo muda, mesmo depois que o texto é digitado de volta, e `isDefaultValue` fica `false` depois de salvar até os valores salvos voltarem como padrão, então cada um sozinho perguntaria sem haver nada a perder.
-- O diálogo é o [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) do TanStack Router com `withResolver`: um link ou o botão Voltar do navegador o abre, **Continuar editando** fica na página e **Descartar as alterações** segue em frente. Com `enableBeforeUnload`, o navegador também pergunta antes de a aba ser fechada ou recarregada.
+- O diálogo pergunta quando `isDirty && !isDefaultValue` é verdadeiro. `isDirty` continua `true` assim que um campo muda, mesmo depois que o texto é digitado de volta, e `isDefaultValue` fica `false` depois de salvar até os valores salvos voltarem como padrão, então cada um sozinho perguntaria sem haver nada a perder.
+- O diálogo é o [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) do TanStack Router com `withResolver`: um link ou o botão Voltar do navegador o abre, **Continuar editando** fica na página e **Descartar as alterações** segue em frente. Com `enableBeforeUnload`, o navegador também pergunta antes de a aba ser fechada ou recarregada. As duas opções recebem a mesma função, que lê `form.state` quando o roteador ou o navegador pergunta, então nada é renderizado de novo enquanto se digita e uma alteração conta assim que chega ao formulário. O patch do site para `@tanstack/react-router` faz o `useBlocker` montar o bloqueio enquanto o React faz o commit do editor ([Quando o bug é upstream](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - Um salvamento bem-sucedido limpa `isDirty`: o formulário volta aos valores salvos com `formApi.reset(saved, { keepDefaultValues: true })` ou é montado de novo com uma nova `key`, como faz o editor de posts.
 - Uma navegação que vem depois de um salvamento, como abrir o curso recém-criado ou a lista de edições após o envio, passa `ignoreBlocker: true`.
 

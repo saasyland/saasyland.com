@@ -1,7 +1,10 @@
+import { Profiler, type ProfilerOnRenderCallback } from "react"
+
 import { QueryClient, queryOptions, useSuspenseQuery } from "@tanstack/react-query"
 import {
   Link,
   Outlet,
+  RouterContextProvider,
   RouterProvider,
   createMemoryHistory,
   createRootRoute,
@@ -150,6 +153,24 @@ it.each([
   expect(await screen.findByText("Recovered data")).toBeVisible()
   expect(screen.queryByRole("alert")).not.toBeInTheDocument()
   expect(load).toHaveBeenCalledTimes(2)
+})
+
+it("renders the error page once for an error that no deploy caused", () => {
+  const onRender = vi.fn<ProfilerOnRenderCallback>()
+  vi.spyOn(console, "error").mockImplementation(() => {})
+  const router = createRouter({ history: createMemoryHistory({ initialEntries: ["/"] }), routeTree: createRootRoute() })
+  render(
+    <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+      <RouterContextProvider router={router}>
+        <Profiler id="default-error" onRender={onRender}>
+          <DefaultError error={new Error("private database details")} reset={vi.fn<() => void>()} />
+        </Profiler>
+      </RouterContextProvider>
+    </IntlProvider>,
+  )
+
+  expect(screen.getByRole("alert")).toBeVisible()
+  expect(onRender).toHaveBeenCalledOnce()
 })
 
 it("retries a failed query when returning through navigation without pressing reload", async () => {

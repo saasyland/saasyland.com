@@ -1,4 +1,4 @@
-import type { Environment, models } from "@polar-sh/sdk/2026-10"
+import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
@@ -10,7 +10,7 @@ import {
 } from "~/src/integrations/polar/polar.constants"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-export const polarDashboardUrl = ({ path = [], server }: { readonly path?: readonly string[]; readonly server: Environment }): string =>
+export const polarDashboardUrl = ({ path = [], server }: { readonly path?: readonly string[]; readonly server: string }): string =>
   new URL(
     ["", "dashboard", POLAR_ORGANIZATION_SLUG, ...path].map((segment) => encodeURIComponent(segment)).join("/"),
     polarCheckoutOrigin(server),

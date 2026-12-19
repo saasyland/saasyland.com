@@ -13,7 +13,9 @@ import { createOrdersService } from "@polar-sh/sdk/2026-10/services/orders"
 import { createProductsService } from "@polar-sh/sdk/2026-10/services/products"
 import { createRefundsService } from "@polar-sh/sdk/2026-10/services/refunds"
 
-export const polarCore = createPolarCore({ accessToken: env.POLAR_ACCESS_TOKEN, environment: env.POLAR_SERVER })
+import { polarServerOf } from "~/src/integrations/polar/polar.boot"
+
+export const polarCore = createPolarCore({ accessToken: env.POLAR_ACCESS_TOKEN, environment: polarServerOf(env.POLAR_SERVER) })
 
 export const polar = {
   benefitGrants: createBenefitGrantsService(polarCore),

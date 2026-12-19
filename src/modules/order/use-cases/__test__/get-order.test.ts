@@ -12,7 +12,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
+import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/polar.boot"
 import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_ORGANIZATION_SLUG, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -37,7 +37,7 @@ import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import { user } from "~/src/modules/user/user.schema"
 
 const dashboardUrl = (orderId: string): string =>
-  `https://${POLAR_DASHBOARD_HOSTS[env.POLAR_SERVER]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${orderId}`
+  `https://${POLAR_DASHBOARD_HOSTS[polarServerOf(env.POLAR_SERVER)]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${orderId}`
 
 beforeEach(async () => {
   await db.delete(order)

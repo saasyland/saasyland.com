@@ -402,7 +402,6 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/integrations/polar/**",
       "src/integrations/better-auth/__test__/auth.server.polar.integration.test.ts",
       "src/integrations/drizzle-orm/__test__/polar.rows.ts",
-      "src/types/polar-env.d.ts",
       "src/platform/testing/lib/polar.ts",
       "src/platform/testing/mocks/polar.ts",
       "src/platform/testing/mocks/polar-{checkouts,discounts,invoices,products}.ts",

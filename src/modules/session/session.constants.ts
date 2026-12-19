@@ -2,7 +2,7 @@ import { APP_SLUG } from "~/src/presentation/branding"
 
 const SESSION_TOKEN_COOKIE = `${APP_SLUG}.session_token`
 
-export const SESSION_COOKIE_NAMES = [SESSION_TOKEN_COOKIE, `__Secure-${SESSION_TOKEN_COOKIE}`] as const
+export const SESSION_COOKIE_NAMES = [SESSION_TOKEN_COOKIE, `__Host-${SESSION_TOKEN_COOKIE}`] as const
 
 export const SESSION_ATTRIBUTE = "data-session"
 

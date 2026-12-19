@@ -7,7 +7,6 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import {
   LESSON_ATTACHMENT_EXTENSIONS,
@@ -78,7 +77,7 @@ export const FileAttachmentDialog = (): JSX.Element => {
                   id={`file-title-${languages.locale}`}
                   label={t("titleLabel")}
                   lang={languages.locale}
-                  source={languages.texts.title[I18N.DEFAULT_LOCALE]}
+                  source={languages.texts.title}
                 />
               )}
             </form.Field>

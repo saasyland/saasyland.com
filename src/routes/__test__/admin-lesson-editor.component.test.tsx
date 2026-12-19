@@ -460,7 +460,7 @@ describe("new lesson materials", () => {
     expect(await dialog.findByText(validations.fileRequired)).toBeVisible()
 
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
-    if (input === null) {
+    if (!input) {
       throw new Error("Missing file input")
     }
 
@@ -488,7 +488,7 @@ describe("new lesson materials", () => {
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Workbook", user })
 
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
-    if (input === null) {
+    if (!input) {
       throw new Error("Missing file input")
     }
 
@@ -511,7 +511,7 @@ describe("new lesson materials", () => {
     await fill({ field: dialog.getByLabelText(labels.materials.titleLabel), text: "Huge", user })
 
     const input = screen.getByRole("dialog").querySelector<HTMLInputElement>("input[type=file]")
-    if (input === null) {
+    if (!input) {
       throw new Error("Missing file input")
     }
 

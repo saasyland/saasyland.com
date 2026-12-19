@@ -18,11 +18,11 @@ import { useFormLocale } from "~/src/hooks/use-form-locale"
 const uploadSchema = lessonAttachmentZodSchemas.uploadLessonAttachment.out.pick({ file: true, title: true })
 
 interface FileAttachmentValues {
-  readonly file: File | undefined
+  readonly file?: File
   readonly title: LocalizedText
 }
 
-const NEW_FILE: FileAttachmentValues = { file: undefined, title: { [I18N.DEFAULT_LOCALE]: "" } }
+const NEW_FILE: FileAttachmentValues = { title: { [I18N.DEFAULT_LOCALE]: "" } }
 
 export const useFileAttachmentForm = ({ lessonId, onSaved }: { readonly lessonId: string; readonly onSaved: () => void }) => {
   const t = useTranslations("pages.admin.courses.materials")

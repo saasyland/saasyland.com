@@ -58,7 +58,7 @@ const renderCard = async (course: Course["select"] = COURSE) => {
 
 const fileInput = (): HTMLInputElement => {
   const input = document.querySelector<HTMLInputElement>("input[type=file]")
-  if (input === null) {
+  if (!input) {
     throw new Error("Missing file input")
   }
 

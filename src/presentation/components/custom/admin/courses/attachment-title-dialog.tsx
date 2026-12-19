@@ -7,7 +7,6 @@ import { useTranslations } from "use-intl/react"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
@@ -81,7 +80,7 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
               id={`attachment-title-${languages.locale}`}
               label={t("titleLabel")}
               lang={languages.locale}
-              source={languages.texts.title[I18N.DEFAULT_LOCALE]}
+              source={languages.texts.title}
             />
           )}
         </form.Field>

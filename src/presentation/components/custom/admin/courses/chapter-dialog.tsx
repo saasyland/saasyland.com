@@ -102,7 +102,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
                 id={`chapter-title-${languages.locale}`}
                 label={t("title")}
                 lang={languages.locale}
-                source={languages.texts.title[I18N.DEFAULT_LOCALE]}
+                source={languages.texts.title}
               />
             )}
           </form.Field>
@@ -113,7 +113,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
                 id={`chapter-summary-${languages.locale}`}
                 label={t("summary")}
                 lang={languages.locale}
-                source={languages.texts.summary[I18N.DEFAULT_LOCALE]}
+                source={languages.texts.summary}
               />
             )}
           </form.Field>

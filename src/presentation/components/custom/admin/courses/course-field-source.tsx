@@ -1,21 +1,23 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
+
 import { FieldDescription } from "~/src/presentation/components/shadcn/field"
 
-interface CourseFieldSourceProps {
+interface CourseFieldSourceProps extends Readonly<Pick<ComponentProps<"input">, "lang">> {
   readonly fieldId: string
-  readonly lang: string | undefined
-  readonly source: string | undefined
+  readonly source: LocalizedText
 }
 
-export const CourseFieldSource = ({ fieldId, lang, source = "" }: CourseFieldSourceProps): JSX.Element | undefined => {
+export const CourseFieldSource = ({ fieldId, lang, source }: CourseFieldSourceProps): JSX.Element | undefined => {
   const t = useTranslations()
+  const text = source[I18N.DEFAULT_LOCALE] ?? ""
 
-  if (lang === I18N.DEFAULT_LOCALE || source.trim() === "") {
+  if (lang === I18N.DEFAULT_LOCALE || text.trim() === "") {
     return
   }
 
@@ -24,7 +26,7 @@ export const CourseFieldSource = ({ fieldId, lang, source = "" }: CourseFieldSou
       <span className="font-medium text-foreground/80">
         {t("pages.admin.courses.fields.source", { language: t(`locales.${I18N.DEFAULT_LOCALE}`) })}
       </span>{" "}
-      <span lang={I18N.DEFAULT_LOCALE}>{source}</span>
+      <span lang={I18N.DEFAULT_LOCALE}>{text}</span>
     </FieldDescription>
   )
 }

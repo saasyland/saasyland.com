@@ -2,8 +2,6 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-
 import type { useLessonForm } from "~/src/hooks/use-lesson-form"
 
 import { CourseFormLanguages } from "~/src/presentation/components/custom/admin/courses/course-form-languages"
@@ -31,13 +29,7 @@ export const LessonFormTexts = ({ form, languages }: LessonFormTextsProps): JSX.
       />
       <form.Field key={`title-${locale}`} name={`title.${locale}`}>
         {(field) => (
-          <CourseTextField
-            field={field}
-            id={`lesson-title-${locale}`}
-            label={t("lesson.title")}
-            lang={locale}
-            source={texts.title[I18N.DEFAULT_LOCALE]}
-          />
+          <CourseTextField field={field} id={`lesson-title-${locale}`} label={t("lesson.title")} lang={locale} source={texts.title} />
         )}
       </form.Field>
       <form.Field key={`summary-${locale}`} name={`summary.${locale}`}>
@@ -47,12 +39,12 @@ export const LessonFormTexts = ({ form, languages }: LessonFormTextsProps): JSX.
             id={`lesson-summary-${locale}`}
             label={t("lesson.summary")}
             lang={locale}
-            source={texts.summary[I18N.DEFAULT_LOCALE]}
+            source={texts.summary}
           />
         )}
       </form.Field>
       <form.Field key={`description-${locale}`} name={`description.${locale}`}>
-        {(field) => <LessonDescriptionField field={field} lang={locale} source={texts.description[I18N.DEFAULT_LOCALE]} />}
+        {(field) => <LessonDescriptionField field={field} lang={locale} source={texts.description} />}
       </form.Field>
     </>
   )

@@ -21,7 +21,6 @@ const lessonFormSchema = lessonZodSchemas.createLesson.omit({ chapterId: true })
 const NEW_LESSON: zod.input<typeof lessonFormSchema> = {
   access: LESSON_ACCESS.PAID,
   format: LESSON_FORMAT.VIDEO,
-  recording: undefined,
   slug: "",
   status: LESSON_STATUS.DRAFT,
   summary: { [I18N.DEFAULT_LOCALE]: "" },

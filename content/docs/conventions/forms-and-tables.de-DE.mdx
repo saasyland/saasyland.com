@@ -97,6 +97,7 @@ Jedes Feld ist ein shadcn-`Field`, dessen ungültiger Zustand von `isFieldInvali
 
 - Keine handgeschriebenen `<input>`-, `<label>`- oder `<button>`-Elemente und keine Wrapper-Komponente um ein Feld für ein einzelnes Formular. Eine Feldkomponente, die mehrere Formulare eines Teils der Website teilen, liegt in einer Datei, so wie `CourseTextField`, `CourseTextAreaField` und `CourseOptionField` für die Kurs-, Kapitel- und Lektionsformulare.
 - Serverfehler werden mit `toast.error(errorMessage(error))` angezeigt, Erfolg mit einem übersetzten `toast.success`. Ein Erfolg, den erst die nächste Seite zeigt, etwa der des Formulars zum Zurücksetzen des Passworts auf der Anmeldeseite, übergibt `position: "top-center"`, damit der Toast nie die Schaltfläche zum Absenden dieser Seite verdeckt.
+- Ein Formular, das auf der Seite bleibt und sich nach einem Erfolg leert, bestätigt im Formular statt mit einem Toast, wie die Newsletter-Anmeldung im Footer und die Passwortformulare der Einstellungen. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) schreibt die Meldung in `FormConfirmation`, ein `output`-Element, und setzt den Fokus im `onSuccess` der Mutation darauf, bevor `formApi.reset()` die Felder leert. Das Feld wird verlassen, solange sein Wert noch gültig ist, und zeigt daher leer keinen Fehler; Screenreader lesen die Meldung dort vor, wo der Besucher ist. Das nächste Absenden entfernt sie.
 
 ### Absende-Buttons bleiben aktiv
 

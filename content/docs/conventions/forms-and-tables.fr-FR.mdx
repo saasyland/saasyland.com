@@ -97,6 +97,7 @@ Chaque champ est un `Field` de shadcn dont l’état invalide vient de `isFieldI
 
 - Pas d’éléments `<input>`, `<label>` ou `<button>` écrits à la main, ni de composant enveloppe autour d’un champ pour un seul formulaire. Un composant de champ partagé par plusieurs formulaires d’une même partie du site se trouve dans un seul fichier, comme `CourseTextField`, `CourseTextAreaField` et `CourseOptionField` pour les formulaires de cours, de chapitre et de leçon.
 - Les erreurs serveur s’affichent avec `toast.error(errorMessage(error))`, les succès avec un `toast.success` traduit. Un succès qu’affiche la page suivante, comme celui du formulaire de réinitialisation du mot de passe sur la page de connexion, passe `position: "top-center"`, pour que le toast ne recouvre jamais le bouton d’envoi de cette page.
+- Un formulaire qui reste sur la page et se vide après un succès confirme dans le formulaire plutôt que par un toast, comme l’inscription à la newsletter du pied de page et les formulaires de mot de passe des paramètres. `useFormConfirmation` (`src/hooks/use-form-confirmation.ts`) écrit le message dans `FormConfirmation`, un élément `output`, et y place le focus depuis le `onSuccess` de la mutation, avant que `formApi.reset()` ne vide les champs. Le champ est quitté tant que sa valeur est encore valide, si bien qu’une fois vide il n’affiche aucune erreur, et les lecteurs d’écran lisent le message là où se trouve le visiteur. L’envoi suivant l’efface.
 
 ### Les boutons d’envoi restent actifs
 

@@ -1,7 +1,9 @@
 import type { Locator, Page } from "@playwright/test"
 
+import validations from "~/messages/en-US/auth.validations.json" with { type: "json" }
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json" with { type: "json" }
 import formMessages from "~/messages/en-US/components.custom.newsletter-form.json" with { type: "json" }
+import errors from "~/messages/en-US/errors.json" with { type: "json" }
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
@@ -17,6 +19,8 @@ import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 
 const PHONE_HEIGHT = 844
 const MINIMUM_TARGET = 24
+const SERVER_FUNCTION = "**/_serverFn/**"
+const STACKED_FAILURES = 2
 
 const SECTION_LINKS = [
   { name: "Foundation", section: MARKETING_SECTION_IDS.FOUNDATION },
@@ -106,13 +110,40 @@ test("gives the contact address a tap target of at least 24 by 24 pixels", async
   expect(email?.height).toBeGreaterThanOrEqual(MINIMUM_TARGET)
 })
 
-test("the language menu opens above the notification the newsletter form shows after a sign-up", async ({ page }) => {
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+const SEND_SIGN_UP = [
+  { send: async (form: Locator): Promise<void> => form.getByRole("button", { exact: true, name: formMessages.button }).click(), way: "the button" },
+  { send: async (form: Locator): Promise<void> => form.getByRole("textbox", { exact: true, name: formMessages.label }).press("Enter"), way: "Enter" },
+] as const
+
+for (const { send, way } of SEND_SIGN_UP) {
+  test(`a sign-up sent with ${way} is confirmed in the form, which takes the focus, so leaving the emptied field shows no error`, async ({ page }) => {
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+    await visit({ page, path: ROUTES.LICENCE })
+    const form = footer(page).locator("form")
+    await new BasePage(page).waitForHydration(form)
+    const field = form.getByRole("textbox", { exact: true, name: formMessages.label })
+    await field.fill(`footer.${crypto.randomUUID()}@example.test`)
+    await send(form)
+
+    await expect(form.getByRole("status").filter({ hasText: formMessages.confirmationSent })).toBeFocused()
+    await expect(field).toHaveValue("")
+    await page.getByRole("heading", { level: 1 }).click()
+    await expect(field).toHaveAttribute("aria-invalid", "false")
+    await expect(form.getByText(validations.emailInvalid, { exact: true })).toHaveCount(0)
+  })
+}
+
+test("the language menu opens above the notifications the newsletter form shows when sign-ups fail", async ({ page }) => {
   await visit({ page, path: ROUTES.LICENCE })
   await new BasePage(page).waitForHydration(footer(page).locator("form"))
+  await page.route(SERVER_FUNCTION, async (route) => route.abort())
   await footer(page).getByRole("textbox", { exact: true, name: formMessages.label }).fill(`footer.${crypto.randomUUID()}@example.test`)
-  await footer(page).getByRole("button", { exact: true, name: formMessages.button }).click()
-  await page.getByRole("listitem").filter({ hasText: formMessages.confirmationSent }).hover({ position: NOTIFICATION_REST })
+  const failures = page.getByRole("listitem").filter({ hasText: errors.codes.INTERNAL_ERROR })
+  for (const count of Array.from({ length: STACKED_FAILURES }, (_, index) => index + 1)) {
+    await footer(page).getByRole("button", { exact: true, name: formMessages.button }).click()
+    await expect(failures).toHaveCount(count)
+  }
+  await failures.first().hover({ position: NOTIFICATION_REST })
 
   await footer(page).getByText(`${localeSwitcherMessages.label}: ${getLocaleName(I18N.DEFAULT_LOCALE)}`, { exact: true }).focus()
   await page.keyboard.press("Enter")

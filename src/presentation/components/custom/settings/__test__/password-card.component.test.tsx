@@ -62,7 +62,6 @@ const expectPasswordsRefreshed = (invalidate: ReturnType<typeof renderSettings>[
 beforeEach(() => {
   changePasswordMock.mockReset()
   setPasswordMock.mockReset().mockResolvedValue(PASSWORD_SAVED)
-  vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
 
@@ -86,12 +85,26 @@ describe("changing the password of an account that has one", () => {
       pending.resolve(PASSWORD_CHANGED)
       await pending.promise
     })
-    await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(labels.updated)
-    })
+    expect(await screen.findByText(labels.updated, { exact: true })).toHaveRole("status")
     expectPasswordsRefreshed(invalidate)
     expect(screen.getByLabelText(labels.current)).toHaveValue("")
     expect(screen.getByLabelText(labels.new)).toHaveValue("")
+  })
+
+  it("moves focus to the confirmation of a changed password, so leaving the emptied fields shows no error", async () => {
+    changePasswordMock.mockResolvedValueOnce(PASSWORD_CHANGED)
+    const { user } = renderSettings({ ui: <PasswordCard /> })
+    await user.type(screen.getByLabelText(labels.current), CURRENT_PASSWORD)
+    await user.type(screen.getByLabelText(labels.new), `${NEW_PASSWORD}{Enter}`)
+
+    const confirmation = await screen.findByText(labels.updated, { exact: true })
+    await waitFor(() => {
+      expect(screen.getByLabelText(labels.new)).toHaveValue("")
+    })
+    expect(confirmation).toHaveFocus()
+    await user.click(document.body)
+    expect(screen.getByLabelText(labels.current)).toHaveAttribute("aria-invalid", "false")
+    expect(screen.getByLabelText(labels.new)).toHaveAttribute("aria-invalid", "false")
   })
 
   it("keeps the passwords to retry when the request fails", async () => {
@@ -173,9 +186,7 @@ describe("setting a password on an account that signs in with a provider", () =>
       pending.resolve(PASSWORD_SAVED)
       await pending.promise
     })
-    await waitFor(() => {
-      expect(toast.success).toHaveBeenCalledWith(labels.added)
-    })
+    expect(await screen.findByText(labels.added, { exact: true })).toHaveFocus()
     expectPasswordsRefreshed(invalidate)
     expect(screen.getByLabelText(labels.new)).toHaveValue("")
   })

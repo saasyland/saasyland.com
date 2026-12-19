@@ -3,6 +3,7 @@ import { type JSX, type Ref, useEffect, useRef } from "react"
 import { Link, getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { blogPostLink } from "~/src/lib/blog-link"
 import { cn } from "~/src/lib/cn"
 
 const route = getRouteApi("/_site/_marketing/blog/$")
@@ -21,7 +22,7 @@ export const PostRailList = ({ className, posts, ref }: PostRailListProps): JSX.
       <li key={item.url}>
         <Link
           className="block border-l border-border py-1.5 pl-4 text-body-sm text-pretty text-muted-foreground transition-colors duration-200 ease-exp hover:border-ring hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring data-[status=active]:border-ring data-[status=active]:text-ring"
-          to={item.url}
+          {...blogPostLink(item.url)}
         >
           {item.title}
         </Link>

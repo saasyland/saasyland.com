@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
+import { blogPostLink } from "~/src/lib/blog-link"
 import { cn } from "~/src/lib/cn"
 
 import { COMPARISON_FAQ_POSTS } from "~/src/presentation/components/custom/blog/comparisons-faq-item"
@@ -13,6 +14,7 @@ import { ArrowGlyph } from "~/src/presentation/components/custom/product-pages/p
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_NAME } from "~/src/presentation/branding"
+import { ROUTES } from "~/src/routes"
 
 export const KITS_CHECKED_ON = "2026-12-07T00:00:00Z"
 
@@ -111,8 +113,7 @@ export const KitComparison = (): JSX.Element => {
       <p className="mt-10 max-w-2xl text-body text-pretty text-foreground">{t("verdict")}</p>
       <Link
         className="group mt-6 inline-flex items-center gap-2 rounded-sm text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-        params={{ _splat: COMPARISON_FAQ_POSTS.kits }}
-        to="/blog/$"
+        {...blogPostLink(`${ROUTES.BLOG.INDEX}/${COMPARISON_FAQ_POSTS.kits}`)}
       >
         {t("more")}
         <ArrowGlyph />

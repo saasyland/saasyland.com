@@ -3,8 +3,7 @@ import type { JSX, ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
+import { blogPostLink } from "~/src/lib/blog-link"
 
 import { FaqItem } from "~/src/presentation/components/custom/landing-page/components/faq-item"
 
@@ -31,13 +30,12 @@ const LINK_CLASSES =
 
 export const ComparisonsFaqItem = (): JSX.Element => {
   const t = useTranslations("pages.landing.faq.content.items.compare")
-  const locale = getCurrentLocale()
 
   const links = Object.fromEntries(
     Object.entries(COMPARISON_FAQ_POSTS).map(([tag, slug]) => [
       tag,
       (chunks: ReactNode) => (
-        <Link className={LINK_CLASSES} to={localizePathname({ locale, pathname: `${ROUTES.BLOG.INDEX}/${slug}` })}>
+        <Link className={LINK_CLASSES} {...blogPostLink(`${ROUTES.BLOG.INDEX}/${slug}`)}>
           {chunks}
         </Link>
       ),

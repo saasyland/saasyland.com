@@ -5,6 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 
+import { blogPostLink } from "~/src/lib/blog-link"
+
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 
 const route = getRouteApi("/_site/_marketing/blog/")
@@ -33,7 +35,7 @@ const PostList = ({ id, isUpdated = false, posts, title }: PostListProps): JSX.E
             <h3 className="mt-2 text-title text-balance text-foreground decoration-border underline-offset-4 group-hover:underline">
               <Link
                 className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-                to={post.url}
+                {...blogPostLink(post.url)}
               >
                 {post.title}
               </Link>

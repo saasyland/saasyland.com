@@ -14,6 +14,8 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
+import { blogPostLink } from "~/src/lib/blog-link"
+
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
@@ -74,7 +76,7 @@ const LeadNote = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => 
       <div className="flex flex-1 flex-col p-7 md:p-9">
         <NoteFacts post={post} />
         <h3 className="mt-4 text-headline-support text-balance text-foreground">
-          <Link className={TITLE_LINK_CLASSNAME} to={post.url}>
+          <Link className={TITLE_LINK_CLASSNAME} {...blogPostLink(post.url)}>
             {post.title}
           </Link>
         </h3>
@@ -113,7 +115,7 @@ export const NotesSection = (): JSX.Element => {
                 <HighlightItem className="group" contentClassName="px-4 py-6 lg:px-5" id={post.url} key={post.url}>
                   <NoteFacts post={post} />
                   <h4 className="mt-2 text-title text-balance text-foreground">
-                    <Link className={TITLE_LINK_CLASSNAME} to={post.url}>
+                    <Link className={TITLE_LINK_CLASSNAME} {...blogPostLink(post.url)}>
                       {post.title}
                     </Link>
                   </h4>

@@ -5,6 +5,8 @@ import { useTranslations } from "use-intl/react"
 
 import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
 
+import { blogPostLink } from "~/src/lib/blog-link"
+
 import { PostDate, PostTags } from "~/src/presentation/components/custom/blog/post-facts"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight"
 
@@ -37,7 +39,7 @@ export const PostRow = ({ isUpdated = false, post }: PostRowProps): JSX.Element 
         <h3 className="text-title text-balance text-foreground">
           <Link
             className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
-            to={post.url}
+            {...blogPostLink(post.url)}
           >
             {post.title}
           </Link>

@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fumadocs.blog"
 
+import { blogPostLink } from "~/src/lib/blog-link"
 import { cn } from "~/src/lib/cn"
 
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
@@ -41,7 +42,7 @@ const LeadPost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => 
     <div className="flex flex-col p-7 md:p-10">
       <PostFacts isUpdated={isRevised(post)} post={post} />
       <h3 className="mt-5 text-headline-support text-balance text-foreground">
-        <Link className={TITLE_LINK_CLASSNAME} to={post.url}>
+        <Link className={TITLE_LINK_CLASSNAME} {...blogPostLink(post.url)}>
           {post.title}
         </Link>
       </h3>
@@ -64,7 +65,7 @@ const SidePost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => 
     <div className="flex flex-1 flex-col p-6 md:p-8">
       <PostFacts isUpdated={isRevised(post)} post={post} />
       <h3 className="mt-4 text-title text-balance text-foreground md:text-lead md:font-semibold">
-        <Link className={TITLE_LINK_CLASSNAME} to={post.url}>
+        <Link className={TITLE_LINK_CLASSNAME} {...blogPostLink(post.url)}>
           {post.title}
         </Link>
       </h3>

@@ -1,5 +1,7 @@
 import { readFileSync } from "node:fs"
 
+import type { Page } from "@playwright/test"
+
 import englishChangelogLinks from "~/messages/en-US/components.custom.changelog-links.json" with { type: "json" }
 import englishChangelogPage from "~/messages/en-US/components.custom.changelog-page.json" with { type: "json" }
 import englishChangelogPager from "~/messages/en-US/components.custom.changelog-pager.json" with { type: "json" }
@@ -89,6 +91,51 @@ const byEntry = (first: { entry: string }, second: { entry: string }): number =>
 const bulletsOf = (key: string): number => entryItems(readFileSync(`${CHANGELOG_DIRECTORY}/${key}${ENGLISH_ENTRY}`, "utf8")).length
 
 const perBullet = <Item>({ item, key }: { readonly item: Item; readonly key: string }): Item[] => Array.from({ length: bulletsOf(key) }, () => item)
+
+const changelogPageNumbers = (pages: number): number[] => Array.from({ length: pages }, (_, index) => CHANGELOG_FIRST_PAGE + index)
+
+interface ServedChangelogPage {
+  readonly days: string[]
+  readonly links: Readonly<Record<string, { entry: string; release: string }[]>>
+  readonly pager: { current: string[]; newer: number; older: number }
+}
+
+const servedChangelogPage = async ({
+  dates,
+  html,
+  page,
+}: {
+  readonly dates: readonly string[]
+  readonly html: string
+  readonly page: Page
+}): Promise<ServedChangelogPage> =>
+  page.evaluate(
+    ({ dayHeadings, entryLinks, pager, source }) => {
+      const parsed = new DOMParser().parseFromString(source, "text/html")
+      const links = (selector: string) =>
+        Array.from(parsed.querySelectorAll(selector), (anchor) => ({
+          entry: anchor.getAttribute("href") ?? "",
+          release: anchor.nextElementSibling?.getAttribute("href") ?? "",
+        }))
+      const pagerLinks = (selector: string) => parsed.querySelectorAll(`nav[aria-label="${pager.label}"] a[href]${selector}`)
+
+      return {
+        days: Array.from(parsed.querySelectorAll(dayHeadings), ({ id }) => id),
+        links: Object.fromEntries(entryLinks.map(({ date, selector }) => [date, links(selector)])),
+        pager: {
+          current: Array.from(pagerLinks('[aria-current="page"]'), (link) => link.getAttribute("aria-label") ?? ""),
+          newer: pagerLinks(`[aria-label="${pager.newer}"]`).length,
+          older: pagerLinks(`[aria-label="${pager.older}"]`).length,
+        },
+      }
+    },
+    {
+      dayHeadings: DAY_HEADINGS,
+      entryLinks: dates.map((date) => ({ date, selector: dayEntryLinks(date) })),
+      pager: englishChangelogPager,
+      source: html,
+    },
+  )
 
 test("documentation loads MDX and follows a sidebar link through the router before the page's MDX has loaded", async ({ appPage, page }) => {
   const errors: string[] = []
@@ -311,7 +358,6 @@ test("on a phone, every page of the changelog lists every day in the dropdown at
 })
 
 test("every page of the changelog lists its own days, links every bullet to its pull request or commit and to the first release that shipped it, and leads to the pages around it", async ({
-  appPage,
   page,
 }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
@@ -319,20 +365,37 @@ test("every page of the changelog lists its own days, links every bullet to its 
   expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
   expect(days.at(-1)?.entries.every(({ release }) => release === undefined)).toBe(true)
   expect(days.some(({ entries }) => entries.some(({ key }) => originOf(key) === ENTRY_ORIGIN.COMMIT))).toBe(true)
-  for (const number of Array.from({ length: pages }, (_, index) => CHANGELOG_FIRST_PAGE + index)) {
-    await page.goto(changelogPagePath(number))
-    await appPage.waitForAppReady()
+  for (const number of changelogPageNumbers(pages)) {
+    const path = changelogPagePath(number)
+    const response = await page.request.get(path)
+    expect(response.status(), path).toBe(HTTP_STATUS.OK)
     const shown = changelogPageDays({ days, page: number })
-    expect(await page.locator(DAY_HEADINGS).evaluateAll((sections) => sections.map(({ id }) => id))).toStrictEqual(shown.map(({ date }) => date))
+    const served = await servedChangelogPage({ dates: shown.map(({ date }) => date), html: await response.text(), page })
+    expect(served.days, path).toStrictEqual(shown.map(({ date }) => date))
     for (const { date, entries } of shown) {
-      const links = await page.locator(dayEntryLinks(date)).evaluateAll((anchors) =>
-        anchors.map((anchor) => ({ entry: anchor.getAttribute("href") ?? "", release: anchor.nextElementSibling?.getAttribute("href") ?? "" })),
-      )
       const expected = entries.flatMap(({ key, release }) =>
         perBullet({ key, item: { entry: entryLinkOf(key).href, release: release === undefined ? "" : releaseHrefOf(release) } }),
       )
-      expect(links.toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
+      expect((served.links[date] ?? []).toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
     }
+    expect(served.pager, path).toStrictEqual({
+      current: [englishChangelogPager.page.replace("{page, number}", String(number))],
+      newer: number > CHANGELOG_FIRST_PAGE ? 1 : 0,
+      older: number < pages ? 1 : 0,
+    })
+  }
+})
+
+test("the changelog pager marks the page it is on and leads to the newer and older pages, on the first, a middle and the last page", async ({
+  appPage,
+  page,
+}) => {
+  const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
+  const pages = changelogPageCount(days.length)
+  expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
+  for (const number of new Set([CHANGELOG_FIRST_PAGE, Math.ceil((CHANGELOG_FIRST_PAGE + pages) / 2), pages])) {
+    await page.goto(changelogPagePath(number))
+    await appPage.waitForAppReady()
     const pager = page.getByRole("navigation", { name: englishChangelogPager.label })
     await expect(pager.getByRole("link", { exact: true, name: englishChangelogPager.page.replace("{page, number}", String(number)) })).toHaveAttribute(
       "aria-current",

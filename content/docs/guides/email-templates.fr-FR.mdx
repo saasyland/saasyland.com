@@ -114,7 +114,7 @@ export const sendVerifyEmail = async ({
 }
 ```
 
-`sendEmail` (`src/integrations/resend/resend.utils.ts`) envoie via Resend depuis `RESEND_EMAIL_FROM` sauf si `from` est fourni, transmet la clé d’idempotence pour qu’une nouvelle tentative n’envoie jamais deux fois, et lève une erreur lorsque Resend en renvoie une.
+`sendEmail` (`src/integrations/resend/resend.utils.ts`) envoie via Resend depuis `RESEND_EMAIL_FROM` sauf si `from` est fourni, transmet la clé d’idempotence pour qu’une nouvelle tentative n’envoie jamais deux fois, et lève une erreur lorsque Resend en renvoie une. L’erreur indique l’objet, l’usage et la raison donnée par Resend, avec `RECIPIENT_PLACEHOLDER` à la place de l’adresse du destinataire partout où cette raison la répète, si bien qu’un échec journalisé ne nomme aucun client.
 
 L’e-mail de vérification prend une clé neuve à chaque envoi, `crypto.randomUUID()`, comme les e-mails de compte existant et de mot de passe modifié : Better Auth signe ses jetons de vérification avec des horodatages à la seconde, donc une inscription et une connexion dans la même seconde portent le même jeton, et Resend traiterait le second e-mail comme une nouvelle tentative du premier.
 

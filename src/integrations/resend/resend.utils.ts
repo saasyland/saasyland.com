@@ -5,6 +5,7 @@ import { env } from "cloudflare:workers"
 import type { JSX } from "react"
 
 import { resendClient } from "~/src/integrations/resend/resend.config"
+import { RECIPIENT_PLACEHOLDER } from "~/src/integrations/resend/resend.constants"
 
 import { getSupportEmail } from "~/src/modules/business-profile/use-cases/get-support-email"
 
@@ -63,7 +64,7 @@ export const sendEmail = async ({
   )
 
   if (error) {
-    throw new Error(`Failed to send "${subject}" to ${to}: ${error.message}`)
+    throw new Error(`Failed to send "${subject}" for ${idempotency.purpose}: ${error.message.replaceAll(to, RECIPIENT_PLACEHOLDER)}`)
   }
 
   return data.id

@@ -114,7 +114,7 @@ export const sendVerifyEmail = async ({
 }
 ```
 
-`sendEmail`（`src/integrations/resend/resend.utils.ts`）は、`from` が指定されていなければ `RESEND_EMAIL_FROM` を送信元として Resend 経由で送信します。べき等性キーを渡すため、リトライしても二重に送信されることはありません。Resend がエラーを返した場合は例外をスローします。
+`sendEmail`（`src/integrations/resend/resend.utils.ts`）は、`from` が指定されていなければ `RESEND_EMAIL_FROM` を送信元として Resend 経由で送信します。べき等性キーを渡すため、リトライしても二重に送信されることはありません。Resend がエラーを返した場合は例外をスローします。このエラーには件名、用途、Resend が示した理由が含まれ、理由に受信者のアドレスが含まれる箇所は `RECIPIENT_PLACEHOLDER` に置き換えられるため、記録された失敗から顧客がわかることはありません。
 
 確認メールは、既存アカウントのメールやパスワード変更のメールと同じく、送信ごとに `crypto.randomUUID()` で新しいキーを使います。Better Auth は確認トークンに秒単位のタイムスタンプで署名するため、同じ秒に行われた登録とログインは同じトークンになり、Resend は 2 通目を 1 通目の再試行として扱ってしまいます。
 

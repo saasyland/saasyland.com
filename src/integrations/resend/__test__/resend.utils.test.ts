@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
+import { RECIPIENT_PLACEHOLDER } from "~/src/integrations/resend/resend.constants"
 import { sendBatchEmails, sendEmail } from "~/src/integrations/resend/resend.utils"
 
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
@@ -72,14 +73,27 @@ describe("sendEmail", () => {
     expect(getSentEmails(RECIPIENT).map(({ replyTo }) => replyTo)).toStrictEqual([[CONTACT_EMAIL]])
   })
 
-  it("throws with the subject, recipient and Resend's reason when Resend rejects the email", async () => {
+  it("throws with the subject, the purpose and Resend's reason when Resend rejects the email", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
       Response.json({ message: "The domain is not verified.", name: "validation_error", statusCode: 403 }, { status: 403 }),
     )
 
     await expect(sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-4" } })).rejects.toThrow(
-      `Failed to send "Hello" to ${RECIPIENT}: The domain is not verified.`,
+      new Error(`Failed to send "Hello" for ${PURPOSE}: The domain is not verified.`),
     )
+  })
+
+  it("leaves the recipient's address out of the error, even where Resend's reason repeats it, so a logged failure names no customer", async () => {
+    vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      Response.json({ message: `${RECIPIENT} is on the suppression list.`, name: "validation_error", statusCode: 422 }, { status: 422 }),
+    )
+
+    const failure = sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-9" } })
+
+    await expect(failure).rejects.toThrow(
+      new Error(`Failed to send "Hello" for ${PURPOSE}: ${RECIPIENT_PLACEHOLDER} is on the suppression list.`),
+    )
+    await expect(failure).rejects.not.toThrow(RECIPIENT)
   })
 })
 

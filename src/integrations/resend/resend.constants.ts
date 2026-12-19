@@ -1,5 +1,7 @@
 export const RESEND_BATCH_LIMIT = 100
 
+export const RECIPIENT_PLACEHOLDER = "<recipient>"
+
 export const EMAIL_HEADER = {
   LIST_UNSUBSCRIBE: "List-Unsubscribe",
   LIST_UNSUBSCRIBE_POST: "List-Unsubscribe-Post",

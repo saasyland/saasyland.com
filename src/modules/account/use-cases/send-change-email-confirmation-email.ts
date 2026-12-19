@@ -5,9 +5,8 @@ import { createElement } from "react"
 import { createTranslator } from "use-intl"
 
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
-import { extractLocaleFromCallbackURL } from "~/src/integrations/use-intl/i18n.paths"
+import { localeOfCallbackURL } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 
@@ -28,7 +27,7 @@ export const sendChangeEmailConfirmationEmail = async ({
   url: string
   user: { email: string; name: string }
 }): Promise<void> => {
-  const locale = extractLocaleFromCallbackURL(url) ?? I18N.DEFAULT_LOCALE
+  const locale = localeOfCallbackURL(url)
   const messages = await loadNamespace<typeof changeEmailMessages>({ locale, namespace: CHANGE_EMAIL_CONFIRMATION_NAMESPACE })
 
   await sendEmail({

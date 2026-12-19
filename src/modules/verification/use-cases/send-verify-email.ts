@@ -6,9 +6,8 @@ import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
 
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
-import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
@@ -33,7 +32,7 @@ export const sendVerifyEmail = async ({
   }
 
   const callback = new URL(callbackURL, getRequest().url)
-  const locale = extractLocaleFromPath(callback.pathname) ?? I18N.DEFAULT_LOCALE
+  const locale = localeOfPath(callback.pathname)
   const verifyUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL }), getRequest().url)
   verifyUrl.search = callback.search
   verifyUrl.searchParams.set("token", token)

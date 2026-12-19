@@ -5,9 +5,8 @@ import { createElement } from "react"
 import { createTranslator } from "use-intl"
 
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
-import { extractLocaleFromCallbackURL } from "~/src/integrations/use-intl/i18n.paths"
+import { localeOfCallbackURL } from "~/src/integrations/use-intl/i18n.paths"
 
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
@@ -30,7 +29,7 @@ export const sendResetPasswordEmail = async ({
     return
   }
 
-  const locale = extractLocaleFromCallbackURL(url) ?? I18N.DEFAULT_LOCALE
+  const locale = localeOfCallbackURL(url)
   const messages = await loadNamespace<typeof resetPasswordMessages>({ locale, namespace: RESET_PASSWORD_NAMESPACE })
 
   await sendEmail({

@@ -35,11 +35,13 @@ export const extractLocaleFromPath = (pathname: string): SupportedLocale | undef
   return PREFIXED_LOCALES.find((locale) => locale === segment)
 }
 
-export const extractLocaleFromCallbackURL = (url: string): SupportedLocale | undefined => {
+export const localeOfPath = (pathname: string): SupportedLocale => extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
+
+export const localeOfCallbackURL = (url: string): SupportedLocale => {
   const link = new URL(url)
   const callback = URL.parse(link.searchParams.get(CALLBACK_URL_PARAM) ?? ROUTES.HOME, link)
 
-  return extractLocaleFromPath(callback?.pathname ?? ROUTES.HOME)
+  return localeOfPath(callback?.pathname ?? ROUTES.HOME)
 }
 
 export const deLocalizePathname = (pathname: string): string => {

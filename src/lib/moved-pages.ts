@@ -1,5 +1,4 @@
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { canonicalizePathname, deLocalizePathname, extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { canonicalizePathname, deLocalizePathname, localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
@@ -18,7 +17,7 @@ export const redirectToMovedPage = ({
   readonly movedPage: MovedPage
   readonly url: URL
 }): Response => {
-  const locale = extractLocaleFromPath(canonicalizePathname(url.pathname)) ?? I18N.DEFAULT_LOCALE
+  const locale = localeOfPath(canonicalizePathname(url.pathname))
   const location = new URL(localizePathname({ locale, pathname: to }), url)
 
   location.search = url.search

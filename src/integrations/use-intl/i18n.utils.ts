@@ -2,8 +2,8 @@ import type { LocationRewrite } from "@tanstack/react-router"
 import { createIsomorphicFn } from "@tanstack/react-start"
 import { getRequest } from "@tanstack/react-start/server"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { deLocalizePathname, extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { deLocalizePathname, localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 const withPathname = ({ pathname, url }: { pathname: string; url: URL }): URL => {
   const rewritten = new URL(url)
@@ -13,8 +13,8 @@ const withPathname = ({ pathname, url }: { pathname: string; url: URL }): URL =>
 }
 
 export const getCurrentLocale = createIsomorphicFn()
-  .server((): SupportedLocale => extractLocaleFromPath(new URL(getRequest().url).pathname) ?? I18N.DEFAULT_LOCALE)
-  .client((): SupportedLocale => extractLocaleFromPath(globalThis.location.pathname) ?? I18N.DEFAULT_LOCALE)
+  .server((): SupportedLocale => localeOfPath(new URL(getRequest().url).pathname))
+  .client((): SupportedLocale => localeOfPath(globalThis.location.pathname))
 
 export const localizeUrl = (url: URL): URL =>
   withPathname({ pathname: localizePathname({ locale: getCurrentLocale(), pathname: url.pathname }), url })

@@ -475,6 +475,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/presentation/components/custom/__test__/skill-file.component.test.tsx",
       "src/data/repository-stars.ts",
       "src/lib/load-once.ts",
+      "src/lib/__test__/load-once.test.ts",
       "src/hooks/use-star-count.ts",
       "src/integrations/github/github.{rewrite,star-query,stars}.ts",
       "src/integrations/github/__test__/github.{rewrite,stars}.test.ts",

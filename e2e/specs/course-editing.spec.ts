@@ -4,7 +4,7 @@ import type { Browser, Locator, Page, Request } from "@playwright/test"
 
 import validations from "~/messages/en-US/course.validations.json" with { type: "json" }
 import errors from "~/messages/en-US/errors.json" with { type: "json" }
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import {
   LESSON_ATTACHMENT_EXTENSIONS,
@@ -85,7 +85,7 @@ const customerPage = async ({ browser, origin }: { readonly browser: Browser; re
   const context = await browser.newContext()
   const signedIn = await context.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, {
     data: { email: customer.email, password: TEST_PASSWORD },
-    headers: { "CF-Connecting-IP": ownAddress(), Origin: origin },
+    headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: origin },
   })
   expect(signedIn.ok()).toBe(true)
   return context.newPage()

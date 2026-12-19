@@ -13,6 +13,7 @@ import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data
 import { expect, test } from "~/e2e/fixtures/auth"
 import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
@@ -30,7 +31,7 @@ const LOCALES = [
 const signInThroughTheApi = async ({ baseURL, email, page }: { readonly baseURL: string | undefined; readonly email: string; readonly page: Page }): Promise<void> => {
   const signedIn = await page.request.post("/api/auth/sign-in/email", {
     data: { email, password: TEST_PASSWORD },
-    headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+    headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
   })
   expect(signedIn.ok()).toBe(true)
   if (TWO_FACTOR_TEST_EMAILS.includes(email)) {

@@ -3,7 +3,7 @@ import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from "
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
 import authSecurityMessages from "~/messages/en-US/auth.security.json" with { type: "json" }
 import settingsMessages from "~/messages/en-US/pages.admin.settings.json" with { type: "json" }
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { BUSINESS_LOGO_PATH_PREFIX, BUSINESS_LOGO_STORED_TYPES } from "~/src/modules/business-profile/business-profile.logo"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
@@ -52,7 +52,7 @@ interface Device {
   readonly page: Page
 }
 
-const clientHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": ownAddress() })
+const clientHeaders = (): Record<string, string> => ({ [IP_ADDRESS_HEADER]: ownAddress() })
 
 const section = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
   page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })

@@ -26,6 +26,7 @@ import { dragOnto } from "~/e2e/fixtures/drag"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin] = TEST_ACCOUNTS
@@ -33,7 +34,7 @@ const [admin] = TEST_ACCOUNTS
 const GET_COURSES_FUNCTION = "getCourses"
 
 const signInAsAdmin = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   await authPage.gotoSignIn()
   await authPage.emailField().fill(admin.email)
   await authPage.passwordField().fill(TEST_PASSWORD)

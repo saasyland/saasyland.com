@@ -1,7 +1,7 @@
 import type { Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
@@ -33,7 +33,7 @@ const downloadOf = async ({ page, title }: { readonly page: Page; readonly title
 
 test.describe("lesson materials", () => {
   test.beforeEach(async ({ page }) => {
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   })
 
   test("a visitor downloads the materials of a free lesson through a signed, expiring path", async ({ appPage, page }) => {

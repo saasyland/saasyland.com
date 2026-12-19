@@ -4,7 +4,7 @@ import * as zod from "zod"
 import { POLAR_CUSTOMER_SESSION_TOKEN_PARAM } from "~/src/integrations/polar/polar.constants"
 import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { POLAR_CUSTOMER_PORTAL_PATH } from "~/src/platform/testing/lib/polar"
 import { ROUTES } from "~/src/routes"
 import { TEST_PASSWORD } from "~/e2e/data/accounts"
@@ -83,7 +83,7 @@ const signUp = async ({
 }): Promise<string> => {
   const id = crypto.randomUUID()
   const email = `billing.${id}@example.test`
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   if (confirms) {
     await authPage.signUp(email, TEST_PASSWORD)
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)

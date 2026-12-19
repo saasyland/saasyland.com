@@ -7,7 +7,7 @@ import * as zod from "zod"
 
 import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -86,7 +86,7 @@ interface Browsers {
   readonly browser: Browser
 }
 
-const clientHeaders = (): Record<string, string> => ({ "CF-Connecting-IP": ownAddress() })
+const clientHeaders = (): Record<string, string> => ({ [IP_ADDRESS_HEADER]: ownAddress() })
 
 const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 

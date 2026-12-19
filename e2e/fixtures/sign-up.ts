@@ -3,6 +3,7 @@ import * as zod from "zod"
 
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 import { expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { expect } from "~/e2e/fixtures/test"
@@ -18,7 +19,7 @@ interface SignUpScope {
 }
 
 export const signUpAndVerify = async ({ authPage, page, request }: SignUpScope): Promise<{ email: string; userId: string }> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   const email = `learner.${crypto.randomUUID()}@example.test`
   await authPage.signUp(email, SIGN_UP_PASSWORD)
   await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)

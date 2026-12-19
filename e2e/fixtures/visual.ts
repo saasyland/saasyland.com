@@ -123,6 +123,7 @@ const placeOnWholePixel = async (region: Locator): Promise<number> =>
   })
 
 export const expectRegion = async ({ mask = [], name, page, region }: { readonly mask?: readonly Locator[]; readonly name: string; readonly page: Page; readonly region: Locator }): Promise<void> => {
+  await expect(region).toBeVisible()
   const top = await placeOnWholePixel(region)
   if (!Number.isInteger(top)) {
     throw new Error(`${name} starts at ${String(top)} px, and its margin cannot move it onto a whole pixel`)

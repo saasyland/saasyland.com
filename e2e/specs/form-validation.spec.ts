@@ -4,6 +4,7 @@ import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constan
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { ROUTES } from "~/src/routes"
 import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { expect, test } from "~/e2e/fixtures/auth"
@@ -84,7 +85,7 @@ test.describe("form validation timing", () => {
 
   test("a password that is too short or found in a known data breach is refused under the password field", async ({ authPage, page }) => {
     const id = crypto.randomUUID()
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
     await authPage.gotoSignUp()
     await authPage.nameField().fill("Test User")
     await authPage.emailField().fill(`breached.${id}@example.test`)
@@ -126,7 +127,7 @@ test.describe("form validation timing", () => {
     authPage,
     page,
   }) => {
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
     const form = Promise.withResolvers<void>()
     await page.route(SIGN_UP_CHUNK, async (route) => {
       await form.promise

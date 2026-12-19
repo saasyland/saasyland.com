@@ -15,6 +15,7 @@ import { approveGitHub } from "~/e2e/fixtures/github"
 import { totpCode } from "~/e2e/fixtures/totp"
 import { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const DISCONNECT_SETTLE_MS = 3000
@@ -27,7 +28,7 @@ const SAFARI_ON_IPHONE =
 const uniqueEmail = (label: string): string => `${label}.${crypto.randomUUID()}@example.test`
 
 const clientHeaders = (): Record<string, string> => ({
-  "CF-Connecting-IP": ownAddress(),
+  [IP_ADDRESS_HEADER]: ownAddress(),
   "CF-IPCountry": COUNTRY,
 })
 

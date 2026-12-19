@@ -4,6 +4,7 @@ import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const [, customer] = TEST_ACCOUNTS
@@ -15,7 +16,7 @@ const signInAsCustomer = async ({ authPage, page }: { readonly authPage: AuthPag
 }
 
 const useOwnRateLimit = async (page: Page): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
 }
 
 test.describe("returning after sign-in", () => {

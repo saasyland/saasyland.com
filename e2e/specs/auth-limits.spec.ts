@@ -4,7 +4,7 @@ import * as zod from "zod"
 import errors from "~/messages/en-US/errors.json" with { type: "json" }
 import resendMessages from "~/messages/en-US/components.custom.email-link-resend.json" with { type: "json" }
 import newsletterMessages from "~/messages/en-US/components.custom.newsletter-form.json" with { type: "json" }
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { NEWSLETTER_EMAIL_PURPOSE } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
@@ -30,14 +30,14 @@ const emailsOf = async ({ page, purpose, recipient }: { readonly page: Page; rea
   (await getSentEmails({ request: page.request, recipient })).filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`)).length
 
 const askForResetLink = async ({ address, authPage, email, page }: { readonly address: string; readonly authPage: AuthPage; readonly email: string; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": address })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: address })
   await authPage.gotoForgotPassword()
   await authPage.emailField().fill(email)
   await page.getByRole("button", { exact: true, name: "Send reset link" }).click()
 }
 
 const subscribe = async ({ appPage, email, page }: { readonly appPage: BasePage; readonly email: string; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   await page.goto(ROUTES.BLOG.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
   const footer = page.getByRole("contentinfo")
@@ -103,7 +103,7 @@ test.describe("auth limits", () => {
   test("a sign-in or a sign-out from another origin is refused", async ({ authPage, baseURL, page }) => {
     const signIn = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`
     const credentials = { email: customer.email, password: TEST_PASSWORD }
-    const refused = await page.request.post(signIn, { data: credentials, headers: { "CF-Connecting-IP": ownAddress(), Origin: OTHER_ORIGIN } })
+    const refused = await page.request.post(signIn, { data: credentials, headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: OTHER_ORIGIN } })
     expect(refused.status()).toBe(HTTP_STATUS.FORBIDDEN)
     expect(sessionSchema.parse(await (await page.request.get(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}`)).json())).toBeNull()
 

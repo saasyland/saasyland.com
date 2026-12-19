@@ -13,6 +13,7 @@ import { BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const LANDING_CPU_SLOWDOWN = 4
@@ -24,7 +25,7 @@ const SESSION_FUNCTION = "getCurrentSession"
 const signInAsCustomer = async ({ origin, page }: { readonly origin: string; readonly page: Page }): Promise<void> => {
   const signedIn = await page.request.post("/api/auth/sign-in/email", {
     data: { email: TEST_ACCOUNTS[1].email, password: TEST_PASSWORD },
-    headers: { "CF-Connecting-IP": ownAddress(), Origin: origin },
+    headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: origin },
   })
   expect(signedIn.ok()).toBe(true)
 }
@@ -83,7 +84,7 @@ for (const account of TEST_ACCOUNTS) {
     context.on("weberror", (webError) => errors.push(webError.error().message))
     const signedIn = await context.request.post("/api/auth/sign-in/email", {
       data: { email: account.email, password: TEST_PASSWORD },
-      headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+      headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(signedIn.ok()).toBe(true)
     if (TWO_FACTOR_TEST_EMAILS.includes(account.email)) {

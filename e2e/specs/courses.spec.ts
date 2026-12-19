@@ -6,6 +6,7 @@ import { expect, test } from "~/e2e/fixtures/auth"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
@@ -14,7 +15,7 @@ const [preview, account, paid] = TEST_LESSONS
 const lessonPath = (slug: string): string => `/courses/${TEST_COURSE.slug}/${slug}`
 
 const useOwnRateLimit = async (page: Page): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
 }
 
 const signIn = async ({ authPage, email }: { readonly authPage: AuthPage; readonly email: string }): Promise<void> => {
@@ -158,7 +159,7 @@ test.describe("courses", () => {
   })
 
   test("an administrator can watch every lesson", async ({ authPage, page }) => {
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
     await authPage.gotoSignIn()
     await signIn({ authPage, email: admin.email })
     await authPage.completeTwoFactor()

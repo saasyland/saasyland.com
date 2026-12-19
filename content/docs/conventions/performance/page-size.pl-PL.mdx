@@ -57,7 +57,7 @@ Mierz stronę w wersji ukraińskiej, która ma najdłuższe teksty, i w angielsk
 
 ## Każdy rodzaj strony mieści się w swoich budżetach [#each-kind-of-page-stays-within-its-budgets]
 
-Strona zwalnia na telefonie na długo przed tym, zanim zbliży się do tej granicy, a czasy mierzone w Lighthouse różnią się między uruchomieniami. `src/platform/build/verify-page-budgets.ts` liczy na każdej prerenderowanej stronie to, od czego te czasy rosną, i na każdym komputerze dostaje ten sam wynik:
+Strona zwalnia na telefonie na długo przed tym, zanim zbliży się do tej granicy, a czasy mierzone w Lighthouse różnią się między uruchomieniami. `src/platform/page-budgets.ts` liczy na każdej prerenderowanej stronie to, od czego te czasy rosną, i na każdym komputerze dostaje ten sam wynik:
 
 - `brotliKilobytes`: HTML skompresowany Brotli, bliski temu, co pobiera odwiedzający;
 - `elements`: elementy, które przeglądarka buduje, analizując stronę (liczone za pomocą parse5), poza skryptami, stylami i zawartością szablonów, a potem rozmieszcza;

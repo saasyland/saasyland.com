@@ -9,9 +9,9 @@ import { parse as parseYaml } from "yaml"
 import * as zod from "zod"
 
 import { listPrerenderedPages } from "~/src/platform/build-output"
-import { type PageBudgetReport, describeBudgets, verifyPageBudgets } from "~/src/platform/build/verify-page-budgets"
 import { readWorker } from "~/src/platform/cloudflare-config"
 import { runProgram, scriptArguments } from "~/src/platform/executables"
+import { type PageBudgetReport, describeBudgets, verifyPageBudgets } from "~/src/platform/page-budgets"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 
 import { listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"

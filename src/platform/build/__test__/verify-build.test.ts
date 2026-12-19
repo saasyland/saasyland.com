@@ -9,9 +9,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-
 
 import { CLIENT_DIR, SERVER_DIR } from "~/src/platform/build-output"
 import { BOOT_CLOSURE_MAX_BYTES, IMPORT_KIND, LOCALIZED_PAGES, scanImports, verifyBuild } from "~/src/platform/build/verify-build"
-import { type PageBudgetReport, describeBudgets, verifyPageBudgets } from "~/src/platform/build/verify-page-budgets"
 import { readWorker } from "~/src/platform/cloudflare-config"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { type PageBudgetReport, describeBudgets, verifyPageBudgets } from "~/src/platform/page-budgets"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 import { CHANGELOG_DAYS, changelogFiles } from "~/src/platform/testing/lib/changelog-days"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"

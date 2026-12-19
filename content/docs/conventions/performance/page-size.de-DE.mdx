@@ -57,7 +57,7 @@ Miss eine Seite nicht nur auf Englisch, sondern auch auf Ukrainisch, wo die Text
 
 ## Jede Art von Seite bleibt innerhalb ihrer Budgets [#each-kind-of-page-stays-within-its-budgets]
 
-Eine Seite wird auf einem Smartphone langsam, lange bevor sie diese Grenze erreicht, und die Zeiten von Lighthouse schwanken von Lauf zu Lauf. `src/platform/build/verify-page-budgets.ts` zählt auf jeder vorgerenderten Seite, womit diese Zeiten wachsen, und kommt auf jedem Rechner zum selben Ergebnis:
+Eine Seite wird auf einem Smartphone langsam, lange bevor sie diese Grenze erreicht, und die Zeiten von Lighthouse schwanken von Lauf zu Lauf. `src/platform/page-budgets.ts` zählt auf jeder vorgerenderten Seite, womit diese Zeiten wachsen, und kommt auf jedem Rechner zum selben Ergebnis:
 
 - `brotliKilobytes`: das mit Brotli komprimierte HTML, ungefähr das, was ein Besucher herunterlädt;
 - `elements`: die Elemente, die der Browser beim Parsen der Seite aufbaut (mit parse5 gezählt), außerhalb von Skripten, Styles und Template-Inhalten, und die er anschließend anordnet;

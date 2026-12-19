@@ -57,7 +57,7 @@ Meça uma página em ucraniano, cujo texto é o mais longo, além de em inglês,
 
 ## Cada tipo de página fica dentro dos seus orçamentos [#each-kind-of-page-stays-within-its-budgets]
 
-Uma página fica lenta num celular muito antes de chegar perto desse limite, e os tempos do Lighthouse variam de uma execução para outra. `src/platform/build/verify-page-budgets.ts` conta, em cada página pré-renderizada, aquilo com que esses tempos crescem, e chega ao mesmo resultado em qualquer máquina:
+Uma página fica lenta num celular muito antes de chegar perto desse limite, e os tempos do Lighthouse variam de uma execução para outra. `src/platform/page-budgets.ts` conta, em cada página pré-renderizada, aquilo com que esses tempos crescem, e chega ao mesmo resultado em qualquer máquina:
 
 - `brotliKilobytes`: o HTML comprimido com Brotli, próximo do que um visitante baixa;
 - `elements`: os elementos que o navegador constrói ao analisar a página (contados com parse5), fora dos scripts, dos estilos e do conteúdo dos templates, e que depois posiciona;

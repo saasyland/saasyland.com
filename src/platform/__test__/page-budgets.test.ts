@@ -3,7 +3,7 @@ import { tmpdir } from "node:os"
 import { dirname, join } from "node:path"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { describeBudgets, measurePage, pageKindOf, verifyPageBudgets } from "~/src/platform/build/verify-page-budgets"
+import { describeBudgets, measurePage, pageKindOf, verifyPageBudgets } from "~/src/platform/page-budgets"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
 import { MESSAGES_QUERY_KEY } from "~/src/integrations/use-intl/i18n.constants"
@@ -31,7 +31,7 @@ const scriptBytes = (path: string): number => SCRIPT_BYTES[path] ?? 0
 const clients: string[] = []
 
 const clientWith = (pages: Readonly<Record<string, string>>): string => {
-  const client = mkdtempSync(join(tmpdir(), "verify-page-budgets-"))
+  const client = mkdtempSync(join(tmpdir(), "page-budgets-"))
   clients.push(client)
 
   for (const [file, content] of Object.entries({

@@ -57,7 +57,7 @@ Measure a page in Ukrainian, whose copy runs longest, as well as in English, and
 
 ## Each kind of page stays within its budgets
 
-A page grows slow on a phone long before it nears that limit, and Lighthouse's timings vary from one run to the next. `src/platform/build/verify-page-budgets.ts` counts, on every prerendered page, what those timings grow with, and gets the same result on every machine:
+A page grows slow on a phone long before it nears that limit, and Lighthouse's timings vary from one run to the next. `src/platform/page-budgets.ts` counts, on every prerendered page, what those timings grow with, and gets the same result on every machine:
 
 - `brotliKilobytes`: the HTML compressed with Brotli, close to what a visitor downloads;
 - `elements`: the elements the browser builds when it parses the page (counted with parse5), outside scripts, styles and template content, which it then lays out;

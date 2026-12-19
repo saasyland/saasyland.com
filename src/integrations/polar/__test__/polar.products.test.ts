@@ -14,6 +14,7 @@ import { auth } from "~/src/integrations/better-auth/auth.server"
 import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
 import {
   POLAR_BENEFIT_TYPE,
+  POLAR_LOG_EVENT,
   POLAR_ORGANIZATION_SLUG,
   POLAR_PAGE_SIZE,
   POLAR_PRICE_TYPE,
@@ -256,7 +257,7 @@ describe("polar-catalogue", () => {
 
     await expect(executeQuery(polarProductsQuery)).resolves.toStrictEqual({ products: [], read: POLAR_READ.UNAVAILABLE })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.PRODUCTS} scope`)])
-    expect(log).toHaveBeenCalledWith("[polar] the product catalogue could not be read", expect.any(Error))
+    expect(log).toHaveBeenCalledWith({ event: POLAR_LOG_EVENT.PRODUCTS_UNREAD }, expect.any(Error))
   })
 
   it("rejects a caller without the permission to read products", async () => {

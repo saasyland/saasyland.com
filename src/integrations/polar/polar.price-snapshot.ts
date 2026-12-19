@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers"
 
 import * as zod from "zod"
 
-import { POLAR_BASIS_POINTS_PER_WHOLE } from "~/src/integrations/polar/polar.constants"
+import { POLAR_BASIS_POINTS_PER_WHOLE, POLAR_LOG_EVENT } from "~/src/integrations/polar/polar.constants"
 
 import { countryCodeField, currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 
@@ -39,7 +39,7 @@ export const refreshPriceSnapshot = async (): Promise<PriceSnapshot> => {
 }
 
 const reportUnreadSnapshot = (error: unknown): undefined => {
-  console.error("[polar] the price snapshot could not be read", error)
+  console.error({ event: POLAR_LOG_EVENT.PRICE_SNAPSHOT_UNREAD }, error)
 }
 
 export const readPriceSnapshot = async (): Promise<PriceSnapshot | undefined> => {

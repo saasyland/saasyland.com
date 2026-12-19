@@ -14,7 +14,7 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.harness"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR_LOG_EVENT, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
 import { ROUTES } from "~/src/routes"
 
@@ -98,7 +98,7 @@ describe("email change sent to Polar", () => {
 
     await expect(findUser(newEmail)).resolves.toMatchObject({ id: userId })
     expect(polarCustomerOf(userId)?.email).toBe(previous)
-    expect(failure).toHaveBeenCalledWith(`[polar] the customer record of account ${userId} keeps its old email`, expect.any(Error))
+    expect(failure).toHaveBeenCalledWith({ event: POLAR_LOG_EVENT.CUSTOMER_EMAIL_KEPT, userId }, expect.any(Error))
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.CUSTOMERS_WRITE} scope`)])
   })
 

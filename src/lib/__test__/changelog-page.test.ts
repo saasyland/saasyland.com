@@ -11,6 +11,7 @@ import {
   changelogPageDays,
   changelogPageOf,
   changelogPagePath,
+  changelogPagerPages,
   startsChangelogMonth,
 } from "~/src/lib/changelog-page"
 
@@ -37,6 +38,12 @@ describe("changelog pages", () => {
     expect(changelogPageOf(0)).toBe(CHANGELOG_FIRST_PAGE)
     expect(changelogPageOf(CHANGELOG_DAYS_PER_PAGE - 1)).toBe(CHANGELOG_FIRST_PAGE)
     expect(changelogPageOf(CHANGELOG_DAYS_PER_PAGE)).toBe(SECOND_PAGE)
+  })
+
+  it("links the first page, the last and the pages beside the current one, and leaves out the rest", () => {
+    expect(changelogPagerPages({ page: CHANGELOG_FIRST_PAGE, pages: 1 })).toStrictEqual([1])
+    expect(changelogPagerPages({ page: CHANGELOG_FIRST_PAGE, pages: 9 })).toStrictEqual([1, 2, 9])
+    expect(changelogPagerPages({ page: 5, pages: 9 })).toStrictEqual([1, 4, 5, 6, 9])
   })
 
   it("names a day and a month in the reader's locale, capitalised, by the UTC date", () => {

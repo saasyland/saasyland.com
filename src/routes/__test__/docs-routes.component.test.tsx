@@ -30,8 +30,8 @@ import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 
-import { changelogPage } from "~/src/presentation/components/custom/changelog/changelog-page-content"
-import { docsContent } from "~/src/presentation/components/custom/docs/docs-content"
+import { ChangelogPageContent } from "~/src/presentation/components/custom/changelog/changelog-page-content"
+import { DocsContent } from "~/src/presentation/components/custom/docs/docs-content"
 
 import changelogPageMessages from "~/messages/en-US/components.custom.changelog-page.json"
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json"
@@ -53,10 +53,10 @@ vi.mock("~/src/integrations/fumadocs/fumadocs.docs", async (original) => ({
   loadDocsPage: vi.fn(),
 }))
 vi.mock("~/src/presentation/components/custom/changelog/changelog-page-content", () => ({
-  changelogPage: { useContent: vi.fn(() => <p>Older changes</p>) },
+  ChangelogPageContent: vi.fn(() => <p>Older changes</p>),
 }))
 vi.mock("~/src/presentation/components/custom/docs/docs-content", () => ({
-  docsContent: { useContent: vi.fn(() => <p>Documentation content</p>) },
+  DocsContent: vi.fn(() => <p>Documentation content</p>),
 }))
 vi.mock(import("@fumadocs/base-ui/layouts/docs"), async (original) => ({
   ...(await original()),
@@ -195,7 +195,7 @@ it.each([
   expect(screen.getByTestId("sidebar-collapsible")).toHaveTextContent("false")
   expect(screen.getByRole("contentinfo")).toBeInTheDocument()
   const page: unknown = expect.objectContaining({ path, title })
-  expect(docsContent.useContent).toHaveBeenCalledWith({ page })
+  expect(vi.mocked(DocsContent).mock.calls[0]?.[0]).toStrictEqual({ page })
   expect(loadDocsPage).toHaveBeenCalledWith(...pageArguments)
   expect(router.state.matches.at(-1)?.loaderData).toMatchObject({
     description: "Documentation description",
@@ -293,7 +293,12 @@ it("shows an older page of the changelog in the docs layout, with its breadcrumb
 
   expect(screen.getByText("Older changes")).toBeVisible()
   expect(loadChangelogPage).toHaveBeenCalledWith("2")
-  expect(changelogPage.useContent).toHaveBeenCalledWith({ ...page, tocTitle: changelogPageMessages.allDays })
+  expect(vi.mocked(ChangelogPageContent).mock.calls[0]?.[0]).toStrictEqual({
+    description: page.description,
+    path: page.path,
+    title: page.title,
+    toc: page.toc,
+  })
   expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent).toContain('"@type":"BreadcrumbList"')
   router.options.context.queryClient.clear()
 })
@@ -307,12 +312,10 @@ it("shows the first page of the changelog with the list of every day beside it",
   expect(loadChangelog).toHaveBeenCalledOnce()
   expect(loadDocsPage).not.toHaveBeenCalled()
   const page: unknown = expect.objectContaining({ path: "project/changelog.en-US.mdx" })
-  expect(docsContent.useContent).toHaveBeenCalledWith({
-    article: {
-      toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
-      tocTitle: changelogPageMessages.allDays,
-    },
+  expect(vi.mocked(DocsContent).mock.calls[0]?.[0]).toStrictEqual({
     page,
+    toc: [{ depth: 3, title: "Monday, November 30", url: "#2026-11-30" }],
+    tocTitle: changelogPageMessages.allDays,
   })
   router.options.context.queryClient.clear()
 })

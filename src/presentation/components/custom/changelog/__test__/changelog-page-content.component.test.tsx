@@ -12,7 +12,11 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 
 import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
-import { changelogPage } from "~/src/presentation/components/custom/changelog/changelog-page-content"
+import { preloadChangelogContent } from "~/src/lib/changelog-content"
+
+import { ChangelogPageContent } from "~/src/presentation/components/custom/changelog/changelog-page-content"
+
+import changelogPageMessages from "~/messages/en-US/components.custom.changelog-page.json"
 
 const PATH = "en-US/2.mdx"
 const PAGE = {
@@ -23,7 +27,6 @@ const PAGE = {
     { depth: 3, title: "Monday, November 30", url: "/docs/project/changelog#2026-11-30" },
     { depth: 3, title: "Friday, November 27", url: "#2026-11-27" },
   ],
-  tocTitle: "All days",
 }
 
 class Observer {
@@ -47,8 +50,6 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "getAnimations")
 })
 
-const ChangelogPage = ({ path }: Readonly<{ path: string }>) => changelogPage.useContent({ ...PAGE, path })
-
 const renderPage = (path: string) =>
   renderWithRouter({
     ui: (
@@ -56,7 +57,7 @@ const renderPage = (path: string) =>
         <RootProvider theme={{ enabled: false }}>
           <DocsLayout tree={{ children: [], name: "Docs" }}>
             <Suspense>
-              <ChangelogPage path={path} />
+              <ChangelogPageContent {...PAGE} path={path} />
             </Suspense>
           </DocsLayout>
         </RootProvider>
@@ -65,14 +66,14 @@ const renderPage = (path: string) =>
   })
 
 it("renders an older page of the changelog in the docs article with its title, its description, its days and the list of every day", async () => {
-  await changelogPage.preload(PATH)
+  await preloadChangelogContent(PATH)
   renderPage(PATH)
 
   expect(await screen.findByRole("heading", { level: 1, name: PAGE.title })).toBeInTheDocument()
   expect(screen.getByRole("article")).toHaveAttribute("id", DOCS_CONTENT_ID)
   expect(screen.getByText(PAGE.description)).toBeInTheDocument()
   expect(screen.getByText("Changes of page 2")).toBeInTheDocument()
-  expect(screen.getAllByText(PAGE.tocTitle).length).toBeGreaterThan(0)
+  expect(screen.getAllByText(changelogPageMessages.allDays).length).toBeGreaterThan(0)
   expect(screen.getAllByRole("link", { name: "Monday, November 30" }).at(0)).toHaveAttribute("href", "/docs/project/changelog#2026-11-30")
   expect(screen.getAllByRole("link", { name: "Friday, November 27" }).at(0)).toHaveAttribute("href", "#2026-11-27")
   expect(screen.queryByRole("link", { name: "Days of page 2" })).not.toBeInTheDocument()
@@ -82,8 +83,4 @@ it("loads a page that its route did not preload while its section waits", async 
   await act(() => renderPage("en-US/3.mdx"))
 
   expect(screen.getByText("Changes of page 3")).toBeInTheDocument()
-})
-
-it("refuses a page the changelog does not have", async () => {
-  await expect(changelogPage.preload("en-US/99.mdx")).rejects.toThrow("No changelog page at en-US/99.mdx")
 })

@@ -1,25 +1,22 @@
 import { Suspense } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
-import { useTranslations } from "use-intl/react"
 
 import { docsHead, docsStructuredData, loadChangelogPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 
-import { changelogPage } from "~/src/presentation/components/custom/changelog/changelog-page-content"
-import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
-import { DocsPagePending } from "~/src/presentation/components/custom/docs/docs-pending"
+import { ChangelogPageContent } from "~/src/presentation/components/custom/changelog/changelog-page-content"
+import { DocsNotFound } from "~/src/presentation/components/custom/docs/docs-not-found"
+import { DocsPagePending } from "~/src/presentation/components/custom/docs/docs-page-pending"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const ChangelogPage = () => {
   const page = Route.useLoaderData()
-  const t = useTranslations("components.custom.changelog-page")
-  const content = changelogPage.useContent({ ...page, tocTitle: t("allDays") })
 
   return (
     <>
       <StructuredData data={docsStructuredData(page)} />
       <Suspense fallback={<DocsPagePending />} key={page.path}>
-        {content}
+        <ChangelogPageContent description={page.description} path={page.path} title={page.title} toc={page.toc} />
       </Suspense>
     </>
   )

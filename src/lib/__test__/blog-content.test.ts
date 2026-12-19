@@ -1,0 +1,7 @@
+import { expect, it } from "vite-plus/test"
+
+import { preloadBlogContent } from "~/src/lib/blog-content"
+
+it("refuses a post that no compiled blog file has", () => {
+  expect(() => preloadBlogContent("missing.mdx")).toThrow("No compiled blog post at missing.mdx")
+})

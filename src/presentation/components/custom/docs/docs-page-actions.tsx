@@ -7,6 +7,8 @@ import { useTranslations } from "use-intl/react"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { DOCS_PAGE_ASSISTANTS_ID } from "~/src/presentation/theme/layout"
+
 import { cn } from "~/src/lib/cn"
 import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
 
@@ -14,26 +16,19 @@ import { buttonVariants } from "~/src/presentation/components/shadcn/button"
 
 import { APP_URL } from "~/src/presentation/branding"
 
-export const DOCS_PAGE_ASSISTANTS_ID = "docs-page-assistants"
-
 const ASSISTANTS = [
   { label: "page.openInChatGpt", url: "https://chatgpt.com/" },
   { label: "page.openInClaude", url: "https://claude.ai/new" },
 ] as const
 
-const OUTBOUND = { rel: "noopener nofollow", target: "_blank" } as const
-
 const ACTION_CLASS = cn(buttonVariants({ size: "sm", variant: "secondary" }), "[&_svg]:text-muted-foreground")
-
-const assistantUrl = ({ prompt, url }: { readonly prompt: string; readonly url: string }): string =>
-  `${url}?${new URLSearchParams({ q: prompt }).toString()}`
 
 export const DocsPageActions = (): JSX.Element => {
   const t = useTranslations("fumadocs")
   const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
 
   const markdown = docsMarkdownPath({ locale: getCurrentLocale(), pathname })
-  const prompt = t("page.prompt", { url: `${APP_URL}${markdown}` })
+  const question = new URLSearchParams({ q: t("page.prompt", { url: `${APP_URL}${markdown}` }) }).toString()
 
   return (
     <div className="not-prose flex flex-wrap items-center gap-2 border-b border-border pt-2 pb-6">
@@ -53,9 +48,10 @@ export const DocsPageActions = (): JSX.Element => {
         {ASSISTANTS.map(({ label, url }) => (
           <a
             className="flex items-center justify-between gap-4 rounded-sm px-2 py-1.5 text-sm whitespace-nowrap outline-hidden hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground [&_svg]:size-3.5 [&_svg]:text-muted-foreground"
-            href={assistantUrl({ prompt, url })}
+            href={`${url}?${question}`}
             key={url}
-            {...OUTBOUND}
+            rel="noopener nofollow"
+            target="_blank"
           >
             {t(label)}
             <ExternalLink aria-hidden />

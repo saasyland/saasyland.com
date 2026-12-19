@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+import { type ComponentProps, Suspense } from "react"
 
 import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
 import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
@@ -13,7 +13,9 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
-import { type DocsArticleToc, docsContent } from "~/src/presentation/components/custom/docs/docs-content"
+import { preloadDocsContent } from "~/src/lib/docs-content"
+
+import { DocsContent } from "~/src/presentation/components/custom/docs/docs-content"
 
 import fumadocsMessages from "~/messages/en-US/fumadocs.json"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
@@ -47,22 +49,18 @@ afterEach(() => {
 
 const MODIFIED = "2026-12-09T10:00:00.000Z"
 
-const DocsContent = ({ path, toc }: Readonly<{ path: string; toc: DocsArticleToc | undefined }>) =>
-  docsContent.useContent({ article: toc, page: { description: "Start your project", modified: MODIFIED, path, title: "Getting started" } })
-
-interface RenderedPage {
+interface RenderedPage extends Omit<ComponentProps<typeof DocsContent>, "page"> {
   readonly path: string
-  readonly toc?: DocsArticleToc
 }
 
-const renderPage = ({ path, toc }: RenderedPage) =>
+const renderPage = ({ path, ...contents }: RenderedPage) =>
   renderWithRouter({
     ui: (
       <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
         <RootProvider theme={{ enabled: false }}>
           <DocsLayout tree={{ children: [], name: "Docs" }}>
             <Suspense>
-              <DocsContent path={path} toc={toc} />
+              <DocsContent page={{ description: "Start your project", modified: MODIFIED, path, title: "Getting started" }} {...contents} />
             </Suspense>
           </DocsLayout>
         </RootProvider>
@@ -71,7 +69,7 @@ const renderPage = ({ path, toc }: RenderedPage) =>
   })
 
 const renderContent = async (page: RenderedPage) => {
-  await docsContent.preload(page.path)
+  await preloadDocsContent(page.path)
   renderPage(page)
 }
 
@@ -133,14 +131,18 @@ it("keeps the table of contents column, and renders no table of contents, for a 
 })
 
 it("lists the table of contents a page passes in place of its own headings, under the title it passes, beside the article and at its top", async () => {
-  const toc = { toc: [{ depth: 3, title: "Monday, November 30", url: "/docs/project/changelog/page/2#2026-11-30" }], tocTitle: "All days" }
-  await renderContent({ path: "guide.mdx", toc })
-  const column = within(await screen.findByRole("navigation", { name: toc.tocTitle }))
+  const tocTitle = "All days"
+  await renderContent({
+    path: "guide.mdx",
+    toc: [{ depth: 3, title: "Monday, November 30", url: "/docs/project/changelog/page/2#2026-11-30" }],
+    tocTitle,
+  })
+  const column = within(await screen.findByRole("navigation", { name: tocTitle }))
 
   expect(column.getByRole("link", { name: "Monday, November 30" })).toHaveAttribute("href", "/docs/project/changelog/page/2#2026-11-30")
   expect(column.queryByRole("link", { name: "Install" })).not.toBeInTheDocument()
   const contents = screen
-    .getAllByText(toc.tocTitle)
+    .getAllByText(tocTitle)
     .find((title) => title.closest("summary") !== null)
     ?.closest("details")
 
@@ -152,10 +154,6 @@ it("loads a page that its route did not preload while its section waits", async 
   await act(() => renderPage({ path: "reference.mdx" }))
 
   expect(screen.getByText("Compiled MDX body")).toBeInTheDocument()
-})
-
-it("refuses a page that no compiled docs file has", async () => {
-  await expect(docsContent.preload("missing.mdx")).rejects.toThrow("No compiled docs page at missing.mdx")
 })
 
 it("ends the article with the date its page last changed and a link that edits its file on GitHub, ahead of the links to the next page", async () => {

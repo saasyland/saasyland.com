@@ -2,7 +2,7 @@ import type { JSX } from "react"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { ContentPagePending } from "~/src/presentation/components/custom/content-page"
+import { ContentPagePending } from "~/src/presentation/components/custom/content-page-pending"
 
 const GROUPS = ["first", "second", "third"] as const
 

@@ -67,6 +67,17 @@ export const cliGeneratedAnswers = (choiceId: string): readonly Stack["answer"][
 export const cliArrivingPairs = (): readonly (readonly Stack["answer"][])[] =>
   CLI_TEMPLATE_SUPPORT.arriving.map((rule) => ruleAnswers(rule))
 
+export interface CliNextStep {
+  readonly answers: readonly Stack["answer"][]
+  readonly withoutChoices: readonly string[]
+}
+
+export const cliNextSteps = (): readonly CliNextStep[] =>
+  CLI_NEXT.map((step) => ({
+    answers: step.filter(([, optionId]) => optionId !== NONE),
+    withoutChoices: step.filter(([, optionId]) => optionId === NONE).map(([choiceId]) => choiceId),
+  }))
+
 export interface CliDependency {
   readonly answers: readonly Stack["answer"][]
   readonly needs: string

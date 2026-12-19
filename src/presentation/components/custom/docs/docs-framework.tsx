@@ -1,27 +1,18 @@
-import type { ComponentProps, JSX, ReactNode } from "react"
+import type { JSX, PropsWithChildren } from "react"
 
-import { FrameworkProvider, Link, useParams, usePathname, useRouter } from "fumadocs-core/framework"
-import { TanstackProvider } from "fumadocs-core/framework/tanstack"
+import { FrameworkProvider, useParams, usePathname, useRouter } from "fumadocs-core/framework"
 
-import { ROUTES } from "~/src/routes"
+import { docsPathname } from "~/src/lib/docs-link"
 
-const CHANGELOG_PAGE = new RegExp(String.raw`${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/\d+$`, "u")
+import { DocsFrameworkLink } from "~/src/presentation/components/custom/docs/docs-framework-link"
 
-const RouterLink = (props: ComponentProps<typeof Link>): JSX.Element => (
-  <TanstackProvider>
-    <Link {...props} />
-  </TanstackProvider>
-)
-
-export const docsPathname = (pathname: string): string => pathname.replace(CHANGELOG_PAGE, ROUTES.DOCS.PROJECT.CHANGELOG.INDEX)
-
-export const DocsFramework = ({ children }: { readonly children: ReactNode }): JSX.Element => {
+export const DocsFramework = ({ children }: PropsWithChildren): JSX.Element => {
   const pathname = docsPathname(usePathname())
   const params = useParams()
   const router = useRouter()
 
   return (
-    <FrameworkProvider Link={RouterLink} useParams={() => params} usePathname={() => pathname} useRouter={() => router}>
+    <FrameworkProvider Link={DocsFrameworkLink} useParams={() => params} usePathname={() => pathname} useRouter={() => router}>
       {children}
     </FrameworkProvider>
   )

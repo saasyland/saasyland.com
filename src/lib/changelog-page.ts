@@ -1,6 +1,8 @@
 import { CHANGELOG_DAYS_PER_PAGE, CHANGELOG_FIRST_PAGE } from "../data/changelog"
 import { ROUTES } from "../routes.ts"
 
+const NEIGHBOUR_PAGES = 1
+
 export const changelogPagePath = (page: number): string =>
   page > CHANGELOG_FIRST_PAGE ? `${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/${String(page)}` : ROUTES.DOCS.PROJECT.CHANGELOG.INDEX
 
@@ -8,6 +10,11 @@ export const changelogPageCount = (days: number): number => Math.max(CHANGELOG_F
 
 export const changelogPageDays = <Day>({ days, page }: { readonly days: readonly Day[]; readonly page: number }): Day[] =>
   days.slice((page - CHANGELOG_FIRST_PAGE) * CHANGELOG_DAYS_PER_PAGE, page * CHANGELOG_DAYS_PER_PAGE)
+
+export const changelogPagerPages = ({ page, pages }: { readonly page: number; readonly pages: number }): number[] =>
+  Array.from({ length: pages }, (_, index) => CHANGELOG_FIRST_PAGE + index).filter(
+    (shown) => shown === CHANGELOG_FIRST_PAGE || shown === pages || Math.abs(shown - page) <= NEIGHBOUR_PAGES,
+  )
 
 export const changelogPageOf = (dayIndex: number): number => CHANGELOG_FIRST_PAGE + Math.floor(dayIndex / CHANGELOG_DAYS_PER_PAGE)
 

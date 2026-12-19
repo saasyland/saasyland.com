@@ -7,7 +7,7 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 
-import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
+import { DocsNotFound } from "~/src/presentation/components/custom/docs/docs-not-found"
 
 import { ROUTES } from "~/src/routes"
 

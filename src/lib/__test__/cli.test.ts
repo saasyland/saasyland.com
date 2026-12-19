@@ -18,7 +18,15 @@ import {
 } from "@saasyland/stack"
 import { expect, it } from "vite-plus/test"
 
-import { CLI_COMMAND, CLI_LATER_GROUP, CLI_NEXT, CLI_PACKAGE_SPEC, CLI_TEMPLATE_SUPPORT, PACKAGE_MANAGER } from "~/src/data/cli"
+import {
+  CLI_COMMAND,
+  CLI_LATER_GROUP,
+  CLI_NEXT,
+  CLI_PACKAGE_SPEC,
+  CLI_TEMPLATE_SUPPORT,
+  CLI_UPCOMING_OPTION,
+  PACKAGE_MANAGER,
+} from "~/src/data/cli"
 
 import {
   cliArrivingPairs,
@@ -27,6 +35,7 @@ import {
   cliDependencies,
   cliGeneratedAnswers,
   cliLaterGroups,
+  cliNextSteps,
   resolveCliAnswers,
 } from "~/src/lib/cli"
 
@@ -110,4 +119,12 @@ it("leaves for later every option that is neither generated nor next, grouped by
   expect(
     later.filter((answer) => CLI_NEXT.flat().some(([choiceId, optionId]) => answer[0] === choiceId && answer[1] === optionId)),
   ).toStrictEqual([])
+})
+
+it("splits each coming step into the answers it adds and the questions it leaves unanswered", () => {
+  expect(cliNextSteps()).toStrictEqual([
+    { answers: [[CHOICE.DATABASE, CLI_UPCOMING_OPTION.MONGODB]], withoutChoices: [] },
+    { answers: [[CHOICE_GROUP.EXTRAS, EXTRA.COURSES]], withoutChoices: [] },
+    { answers: [], withoutChoices: [CHOICE.EMAIL, CHOICE.CONTENT] },
+  ])
 })

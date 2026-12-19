@@ -30,7 +30,7 @@ Ogni iscritto riceve il numero nella lingua salvata con la sua iscrizione, oppur
 
 L’invio è affidato a due funzioni server in `src/modules/newsletter-issue/use-cases/`:
 
-1. `createNewsletterIssue` salva il numero in `newsletter_issue` con un ID che il modulo genera al primo invio e riusa a ogni nuovo tentativo e conta i destinatari: gli iscritti con stato `subscribed` che hanno confermato prima di quel momento. Eseguirla di nuovo con lo stesso ID non scrive nulla.
+1. `createNewsletterIssue` salva il numero in `newsletter_issue` con un ID che `useNewIssueSending` (`src/hooks/use-new-issue-sending.ts`) genera nel modulo al primo invio e riusa a ogni nuovo tentativo e conta i destinatari: gli iscritti con stato `subscribed` che hanno confermato prima di quel momento. Eseguirla di nuovo con lo stesso ID non scrive nulla.
 2. `sendNewsletterIssue` prenota il numero per <RepositoryFact name="newsletterLeaseSeconds" unit="second" />, invia fino a <RepositoryFact name="newsletterBatchesPerStep" /> lotti da <RepositoryFact name="newsletterBatchSize" /> email con `sendBatchEmails` (`src/integrations/resend/resend.utils.ts`), una richiesta a Resend dopo l’altra, e dopo ogni lotto registra l’ultimo iscritto raggiunto e quante email sono partite. Risponde con l’avanzamento, e `sendNewsletterIssueMutation` la richiama finché il numero non è inviato.
 
 Una richiesta invia al massimo <RepositoryFact name="newsletterStepRecipients" /> email, così ognuna resta nei limiti del Worker per quanto lunga sia la lista, e una richiesta alla volta mantiene l’invio entro il rate limit di Resend. Entrambe le funzioni accettano <RepositoryFact name="newsletterRateLimit" /> chiamate al minuto da uno stesso indirizzo client.

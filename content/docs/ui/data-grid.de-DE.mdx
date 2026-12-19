@@ -39,11 +39,11 @@ metaDescription: "Die Tabellenkomponente im Adminbereich: Suche, Spaltenfilter, 
 
 ## Spalten
 
-Ein Spaltensatz ist ein Hook in `custom/<feature>/<entity>-columns.tsx`, etwa `useOrderColumns`. Eine Spalte, die ein anderes Feature beiträgt, ist ein Element der Spalten des Hooks, das die Zelle dieses Features nennt, so wie die Spalte **Geräte** der Lizenz in `useCustomerColumns`, und die Spaltenliste des Skeletons nennt die Skeleton-Zelle dieses Features auf dieselbe Weise, sodass beide wegfallen, wenn das Feature wegfällt. Der Hook liest seine Übersetzungen und die Daten, die seine Filter anbieten, und gibt die Spalten memoisiert zurück, sodass jede Beschriftung ein einfacher String ist, den das Raster in seinen Menüs, seinen Ansagen und der CSV-Kopfzeile verwenden kann. Jede Zelle ist eine kleine Komponente in derselben Datei, die ihre eigenen Übersetzungen liest.
+Ein Spaltensatz ist ein Hook in `custom/<feature>/<entity>-columns.tsx`, etwa `useOrderColumns`. Eine Spalte, die ein anderes Feature beiträgt, ist ein Element der Spalten des Hooks, das die Zelle dieses Features nennt, so wie die Spalte **Geräte** der Lizenz in `useCustomerColumns`, und die Spaltenliste des Skeletons nennt die Skeleton-Zelle dieses Features auf dieselbe Weise, sodass beide wegfallen, wenn das Feature wegfällt. Der Hook liest seine Übersetzungen und die Daten, die seine Filter anbieten, und gibt die Spalten memoisiert zurück, sodass jede Beschriftung ein einfacher String ist, den das Raster in seinen Menüs, seinen Ansagen und der CSV-Kopfzeile verwenden kann. Jede Zelle ist eine Komponente in einer eigenen Datei neben den Spalten, die den angezeigten Wert erhält und ihre eigenen Übersetzungen liest; die Spalte rendert sie aus einer Pfeilfunktion, und wenige Zeilen Markup ohne Hooks bleiben direkt in dieser Pfeilfunktion.
 
 ```tsx
 columnHelper.accessor("status", {
-  cell: StatusCell,
+  cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
   header: t("pages.admin.orders.table.headers.status"),
   meta: {
     export: ({ status }) => t(`pages.admin.orders.status.${status}`),

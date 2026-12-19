@@ -7,3 +7,6 @@ export const toMinorUnits = ({ amount, currency }: { readonly amount: number; re
 
 export const fromMinorUnits = ({ currency, minorUnits }: { readonly currency: CurrencyCode; readonly minorUnits: number }): number =>
   minorUnits / MINOR_UNIT_BASE ** CURRENCIES[currency].exponent
+
+export const amountWithCode = ({ amount, currency }: { readonly amount: number; readonly currency: CurrencyCode }): string =>
+  `${amount.toFixed(CURRENCIES[currency].exponent)} ${currency}`

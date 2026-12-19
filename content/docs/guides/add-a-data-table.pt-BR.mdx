@@ -9,7 +9,7 @@ Toda tabela nova é renderizada pelo `DataGrid` em `src/presentation/components/
 
 ## 1. Escreva o hook de colunas
 
-Crie `<entity>-columns.tsx` ao lado dos outros widgets da página. Exporte um hook que lê as traduções e os dados que os filtros oferecem e retorna as colunas memoizadas. As células são pequenos componentes no mesmo arquivo, que leem as suas próprias traduções. Versão resumida de `order-columns.tsx`:
+Crie `<entity>-columns.tsx` ao lado dos outros widgets da página. Exporte um hook que lê as traduções e os dados que os filtros oferecem e retorna as colunas memoizadas. Cada célula é um componente em um arquivo próprio ao lado das colunas, `<entity>-<column>-cell.tsx`, que recebe o valor que mostra e lê as suas próprias traduções; a coluna o renderiza a partir de uma arrow function, e poucas linhas de marcação sem hooks ficam dentro dessa arrow function. Versão resumida de `order-columns.tsx`:
 
 ```tsx
 const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
@@ -23,13 +23,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
     () =>
       columnHelper.columns([
         columnHelper.accessor("placedAt", {
-          cell: PlacedCell,
+          cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("description", {
-          cell: ProductCell,
+          cell: ({ getValue }) => <span className="text-sm text-foreground">{getValue()}</span>,
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
@@ -37,7 +37,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           size: ORDER_COLUMN_SIZES.product,
         }),
         columnHelper.accessor("refunded", {
-          cell: RefundedCell,
+          cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
           meta: { export: ({ refunded }) => exportedMoney(refunded), hidden: true },
@@ -53,7 +53,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` é o rótulo traduzido como string. A grade o usa no cabeçalho, nos menus, nos chips de filtro, nos seus anúncios e no CSV.
 - `meta.filter` dá à coluna um filtro de um tipo: <RepositoryFact name="dataGridFilterKinds" />. Uma escolha lista as suas `options` como `{ label, value }`.
 - `meta.hidden` oculta a coluna até o administrador mostrá-la, `meta.pinned` a fixa no `start` ou no `end`, e `meta.export` escreve o texto da coluna no CSV para uma linha.
-- `size` é a largura inicial em pixels. Mantenha os tamanhos em uma constante do esqueleto da rota, como `ORDER_COLUMN_SIZES` em `payments-pending.tsx`, e importe-a no arquivo de colunas, para que o esqueleto desenhe as mesmas larguras sem carregar as colunas.
+- `size` é a largura inicial em pixels. Mantenha os tamanhos em uma constante de `src/presentation/theme/<feature>-columns.ts`, como `ORDER_COLUMN_SIZES` em `payments-columns.ts`, e importe-a no arquivo de colunas e no esqueleto, para que o esqueleto desenhe as mesmas larguras sem carregar as colunas.
 - Uma coluna pela qual o servidor não consegue ordenar define `enableSorting: false`.
 
 ## 2. Renderize
@@ -109,7 +109,7 @@ Pré-carregue a primeira página no loader da rota com `context.queryClient.quer
 
 ## 4. Espelhe no esqueleto
 
-O `pendingComponent` da rota renderiza `DataGridPending` de `data-grid-pending.tsx` com um esqueleto de célula e uma largura por coluna visível, como `AdminOrdersPending` faz em `payments-pending.tsx`.
+O `pendingComponent` da rota renderiza `DataGridPending` de `data-grid-pending.tsx` com um esqueleto de célula e uma largura por coluna visível, como `AdminOrdersPending` faz em `admin-orders-pending.tsx`.
 
 ## 5. Mensagens
 

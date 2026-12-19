@@ -39,11 +39,11 @@ metaDescription: "A tabela do admin: busca, filtros por coluna, ordenação, lay
 
 ## Colunas
 
-Um conjunto de colunas é um hook em `custom/<feature>/<entity>-columns.tsx`, como `useOrderColumns`. Uma coluna que outra funcionalidade adiciona é um elemento das colunas do hook que nomeia a célula dessa funcionalidade, como a coluna **Máquinas** da licença em `useCustomerColumns`, e a lista de colunas do esqueleto nomeia do mesmo jeito a célula de esqueleto dessa funcionalidade, então deixar a funcionalidade de fora remove as duas. O hook lê as suas traduções e os dados que os seus filtros oferecem e retorna as colunas memoizadas, de modo que cada rótulo é uma string simples que a grade pode usar nos seus menus, nos seus anúncios e no cabeçalho do CSV. Cada célula é um componente pequeno no mesmo arquivo, que lê as suas próprias traduções.
+Um conjunto de colunas é um hook em `custom/<feature>/<entity>-columns.tsx`, como `useOrderColumns`. Uma coluna que outra funcionalidade adiciona é um elemento das colunas do hook que nomeia a célula dessa funcionalidade, como a coluna **Máquinas** da licença em `useCustomerColumns`, e a lista de colunas do esqueleto nomeia do mesmo jeito a célula de esqueleto dessa funcionalidade, então deixar a funcionalidade de fora remove as duas. O hook lê as suas traduções e os dados que os seus filtros oferecem e retorna as colunas memoizadas, de modo que cada rótulo é uma string simples que a grade pode usar nos seus menus, nos seus anúncios e no cabeçalho do CSV. Cada célula é um componente em um arquivo próprio ao lado das colunas, que recebe o valor que mostra e lê as suas próprias traduções; a coluna o renderiza a partir de uma arrow function, e poucas linhas de marcação sem hooks ficam dentro dessa arrow function.
 
 ```tsx
 columnHelper.accessor("status", {
-  cell: StatusCell,
+  cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
   header: t("pages.admin.orders.table.headers.status"),
   meta: {
     export: ({ status }) => t(`pages.admin.orders.status.${status}`),

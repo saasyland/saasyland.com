@@ -1,6 +1,11 @@
-import { screen, within } from "@testing-library/react"
+import { QueryClientProvider } from "@tanstack/react-query"
+import { RouterProvider, createRootRoute, createRoute } from "@tanstack/react-router"
+import { act, render, screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
+import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
+
+import { createTestRouter } from "~/src/platform/testing/lib/render"
 
 import { POLAR_DISPUTE_STATUS } from "~/src/integrations/polar/polar.constants"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -10,11 +15,12 @@ import { POLAR_READ } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminMessages, adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { OrderDisputes } from "~/src/presentation/components/custom/admin/payments/order-disputes"
 
 import datesMessages from "~/messages/en-US/dates.json"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json"
+import { ROUTES } from "~/src/routes"
 
 const labels = ordersMessages.detail.disputes
 const OPENED_AT = new Date("2026-11-20T10:00:00.000Z")
@@ -36,11 +42,20 @@ const dispute = (overrides: Partial<Order["dispute"]> = {}): Order["dispute"] =>
 
 const ORDER_ID = "ord_disputed"
 
-const renderDisputes = (disputes: Order["polarDetail"]["disputes"]) => {
+const renderDisputes = async (disputes: Order["polarDetail"]["disputes"]) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(orderPolarQuery({ orderId: ORDER_ID }).queryKey, { disputes, polar: { read: POLAR_READ.UNAVAILABLE } })
-
-  return renderAdmin({ queryClient, ui: <OrderDisputes orderId={ORDER_ID} /> })
+  const root = createRootRoute()
+  const order = createRoute({ component: OrderDisputes, getParentRoute: () => root, path: `${ROUTES.ADMIN.ORDERS}/$orderId` })
+  const router = createTestRouter({ path: `${ROUTES.ADMIN.ORDERS}/${ORDER_ID}`, routeTree: root.addChildren([order]) })
+  render(
+    <QueryClientProvider client={queryClient}>
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <RouterProvider router={router} />
+      </IntlProvider>
+    </QueryClientProvider>,
+  )
+  await act(() => router.load())
 }
 
 const card = async (): Promise<HTMLElement> => {
@@ -63,7 +78,7 @@ const detailsOf = (item: HTMLElement): Record<string, string> =>
 
 describe("payment disputes on the order page", () => {
   it("lists each dispute with its status, amount, opening time, reason in words and evidence deadline, and what it means for a licence", async () => {
-    renderDisputes({
+    await renderDisputes({
       disputes: [
         dispute({ evidenceDueBy: EVIDENCE_DUE_BY, id: "dsp_open", reason: null, status: POLAR_DISPUTE_STATUS.NEEDS_RESPONSE }),
         dispute(),
@@ -72,7 +87,7 @@ describe("payment disputes on the order page", () => {
     })
 
     const [open, lost] = within(await card()).getAllByRole("listitem")
-    if (open === undefined || lost === undefined) {
+    if (!open || !lost) {
       throw new Error("Both disputes must be listed")
     }
 
@@ -93,14 +108,14 @@ describe("payment disputes on the order page", () => {
   })
 
   it("says when no dispute was opened on the payment", async () => {
-    renderDisputes({ disputes: [], read: POLAR_READ.AVAILABLE })
+    await renderDisputes({ disputes: [], read: POLAR_READ.AVAILABLE })
 
     expect(within(await card()).getByText(labels.none)).toBeVisible()
     expect(screen.queryByText(labels.licence)).toBeNull()
   })
 
   it("explains, without an error, that Polar did not share the disputes", async () => {
-    renderDisputes({ read: POLAR_READ.UNAVAILABLE })
+    await renderDisputes({ read: POLAR_READ.UNAVAILABLE })
 
     const status = within(await card()).getByRole("status")
     expect(status).toHaveTextContent(labels.unavailable.title)

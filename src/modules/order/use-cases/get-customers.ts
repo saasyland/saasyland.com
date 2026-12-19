@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { type SQL, and, asc, count, desc, eq, inArray, max, sql } from "drizzle-orm"
+import { and, asc, count, desc, eq, inArray, max, sql } from "drizzle-orm"
 import type { SQLiteSelect } from "drizzle-orm/sqlite-core"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
@@ -17,7 +17,7 @@ import { user } from "~/src/modules/user/user.schema"
 const customers = db
   .select({
     customerId: order.customerId,
-    lastOrderAt: max(order.placedAt).as("last_order_at"),
+    lastOrderAt: sql<Date>`max(${order.placedAt})`.mapWith(order.placedAt).as("last_order_at"),
     orders: count().as("orders"),
     userId: max(order.userId).as("user_id"),
   })
@@ -40,7 +40,7 @@ const matching = ({
 }: {
   readonly options: Order["customerFilters"]
   readonly search: string
-}): SQL | undefined =>
+}) =>
   and(
     ...anyContains({ columns: CUSTOMER_TEXT, text: search }),
     ...anyContains({ columns: CUSTOMER_TEXT, text: customer }),

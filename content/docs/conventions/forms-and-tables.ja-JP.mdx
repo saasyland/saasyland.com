@@ -177,13 +177,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 
   const { countries, discounts, products } = useSuspenseQuery(orderFiltersQuery).data
 
-  return useMemo(() => columnHelper.columns([...]), [countries, discountLabel, discounts, products, t])
+  return useMemo(() => columnHelper.columns([...]), [countries, discounts, products, t])
 }
 ```
 
 - `header` は翻訳済みのラベルの文字列です。グリッドはメニュー、チップ、読み上げ、CSV のために、これをテキストとして必要とします。
 - `meta.filter` は絞り込みの種類と、選択式の場合はその選択肢を宣言します。`meta.hidden` と `meta.pinned` は既定のレイアウトを決めます。`meta.export` は CSV のテキストを書きます。
-- 各セルはカラムの隣にある専用ファイル `<entity>-<column>-cell.tsx` のコンポーネントで、表示する値を prop で受け取り、自分の翻訳を読み込み、アクションの場合は自分のミューテーションも持ちます。カラムはアロー関数からセルを描画します（`newsletter-issue-columns.tsx` の `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />`）。複数のテーブルで同じように描くセルは `custom/data-grid/` の 1 つのコンポーネントにまとめます。たとえば `DataGridDateCell` は、日付と、日付がないときに表示する内容（`fallback`）を受け取ります。
+- 各セルはカラムの隣にある専用ファイル `<entity>-<column>-cell.tsx` のコンポーネントで、表示する値を prop で受け取り、自分の翻訳を読み込み、アクションの場合は自分のミューテーションも持ちます。カラムはアロー関数からセルを描画します（`newsletter-issue-columns.tsx` の `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />`）。複数のテーブルで同じように描くセルは `custom/data-grid/` の 1 つのコンポーネントにまとめます。たとえば `DataGridDateCell` は、日付と、日付がないときに表示する内容（`fallback`）を受け取り、`DataGridDateTimeCell` は日付を時刻付きで表示し、`DataGridCountryCell` は国名か `fallback` を表示します。`DataGridTextPending` は 1 行のテキストのスケルトンです。
 - 初期幅は `src/presentation/theme/<feature>-columns.ts` の 1 つの定数（`newsletter-columns.ts` の `NEWSLETTER_ISSUE_COLUMN_SIZES`）にあり、カラムとスケルトンの両方がこれをインポートします。そのため、スケルトンはカラムを読み込まずに同じ幅を描きます。
 
 ## 関連ページ

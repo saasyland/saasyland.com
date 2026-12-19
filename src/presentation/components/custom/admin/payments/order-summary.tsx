@@ -1,79 +1,52 @@
 import type { JSX, ReactNode } from "react"
 
-import { Link } from "@tanstack/react-router"
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import type { Order } from "~/src/modules/order/order.types"
+import { isCountryCode } from "~/src/modules/_core/utils/country"
+import { ORDER_MIRROR_DETAILS } from "~/src/modules/order/order.constants"
+import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
+
+import { useDiscountLabel } from "~/src/hooks/use-discount-label"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
-import { ORDER_MIRROR_DETAILS } from "~/src/presentation/components/custom/admin/payments-pending"
-import { useDiscountLabel } from "~/src/presentation/components/custom/admin/payments/order-columns"
+import { DetailRow } from "~/src/presentation/components/custom/admin/detail-row"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 
 type MirrorDetail = (typeof ORDER_MIRROR_DETAILS)[number]
 
-export const OrderSummary = ({ order }: { readonly order: Order["detail"]["order"] }): JSX.Element => {
+const route = getRouteApi("/admin/orders/$orderId")
+
+export const OrderSummary = (): JSX.Element => {
   const t = useTranslations()
   const discountLabel = useDiscountLabel()
+  const { orderId } = route.useParams()
 
-  const optional = (value: string | null): string => {
-    if (value === null) {
-      return t("pages.admin.orders.detail.none")
+  const { order } = useSuspenseQuery(getOrderQuery({ orderId })).data
+
+  const none = t("pages.admin.orders.detail.none")
+
+  const copied = (term?: ReactNode): ReactNode => {
+    if (order.termsCopied) {
+      return term ?? none
     }
 
-    return value
-  }
-
-  const notCopied = t("pages.admin.orders.detail.mirror.notCopied")
-
-  const discount = (): ReactNode => {
-    if (!order.termsCopied) {
-      return notCopied
-    }
-
-    if (order.discount === undefined) {
-      return t("pages.admin.orders.detail.none")
-    }
-
-    return discountLabel(order.discount)
-  }
-
-  const discountAmount = (): ReactNode => {
-    if (!order.termsCopied) {
-      return notCopied
-    }
-
-    if (order.discount === undefined) {
-      return t("pages.admin.orders.detail.none")
-    }
-
-    return <MoneyAmount money={order.discount.amount} />
-  }
-
-  const country = (): ReactNode => {
-    if (!order.termsCopied) {
-      return notCopied
-    }
-
-    if (order.billingCountry === undefined) {
-      return t("pages.admin.orders.detail.none")
-    }
-
-    return t(`countries.${order.billingCountry}`)
+    return t("pages.admin.orders.detail.mirror.notCopied")
   }
 
   const values: Record<MirrorDetail, ReactNode> = {
-    billingCountry: country(),
+    billingCountry: copied(isCountryCode(order.billingCountry) ? t(`countries.${order.billingCountry}`) : none),
     changedAt: t("dates.dateTime", { value: order.changedAt }),
     customerId: <span className="font-mono text-spec">{order.customerId}</span>,
-    discount: discount(),
-    discountAmount: discountAmount(),
-    invoiceNumber: optional(order.invoiceNumber),
+    discount: copied(order.discount && discountLabel(order.discount)),
+    discountAmount: copied(order.discount && <MoneyAmount money={order.discount.amount} />),
+    invoiceNumber: order.invoiceNumber ?? none,
     placedAt: t("dates.dateTime", { value: order.placedAt }),
     product: order.description,
     refunded: <MoneyAmount money={order.refunded} />,
-    subscription: optional(order.subscriptionId),
+    subscription: order.subscriptionId ?? none,
     total: <MoneyAmount money={order.total} />,
   }
 
@@ -88,42 +61,11 @@ export const OrderSummary = ({ order }: { readonly order: Order["detail"]["order
       <CardContent>
         <dl className="divide-y divide-border text-sm">
           {ORDER_MIRROR_DETAILS.map((detail) => (
-            <div className="flex items-center justify-between gap-4 py-2.5" key={detail}>
-              <dt className="text-muted-foreground">{t(`pages.admin.orders.detail.mirror.fields.${detail}`)}</dt>
-              <dd className="min-w-0 text-right wrap-anywhere text-foreground">{values[detail]}</dd>
-            </div>
+            <DetailRow className="min-w-0 wrap-anywhere" key={detail} term={t(`pages.admin.orders.detail.mirror.fields.${detail}`)}>
+              {values[detail]}
+            </DetailRow>
           ))}
         </dl>
-      </CardContent>
-    </Card>
-  )
-}
-
-export const OrderAccount = ({ order }: { readonly order: Order["detail"]["order"] }): JSX.Element => {
-  const t = useTranslations("pages.admin.orders.detail.account")
-
-  return (
-    <Card>
-      <CardHeader className="border-b">
-        <CardTitle>
-          <h2>{t("title")}</h2>
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="text-sm">
-        {order.user === null && <p className="text-muted-foreground">{t("none")}</p>}
-        {order.user !== null && (
-          <div className="flex flex-col gap-1">
-            <Link
-              className="w-fit rounded-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-              params={{ userId: order.user.id }}
-              to="/admin/users/$userId"
-            >
-              {order.user.name}
-            </Link>
-            <span className="text-muted-foreground">{order.user.email}</span>
-            <p className="mt-2 text-muted-foreground">{t("profile")}</p>
-          </div>
-        )}
       </CardContent>
     </Card>
   )

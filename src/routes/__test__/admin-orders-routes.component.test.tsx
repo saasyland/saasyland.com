@@ -42,7 +42,9 @@ import {
 } from "~/src/presentation/components/custom/admin/__test__/orders.fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
 import { AdminUsersPending } from "~/src/presentation/components/custom/admin/admin-users-pending"
-import { AdminCustomersPending, AdminOrderPending, AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments-pending"
+import { AdminCustomersPending } from "~/src/presentation/components/custom/admin/payments/admin-customers-pending"
+import { AdminOrderPending } from "~/src/presentation/components/custom/admin/payments/admin-order-pending"
+import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments/admin-orders-pending"
 import { UserOrders } from "~/src/presentation/components/custom/admin/payments/user-orders"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
@@ -382,6 +384,19 @@ describe("order page", () => {
     await renderOrder({ polar: { ...adminPolarOrder(), discountCode: undefined, discountName: undefined } })
 
     expect(polarValue(polarLabels.fields.discountName)).toHaveTextContent(detail.none)
+  })
+
+  it("says that Polar has no name for the customer", async () => {
+    await renderOrder({ polar: adminPolarOrder({ customerName: null }) })
+
+    expect(polarValue(polarLabels.fields.customerName)).toHaveTextContent(detail.none)
+  })
+
+  it("says no discount applied when Polar gives a code without a discount's name", async () => {
+    await renderOrder({ polar: adminPolarOrder({ discountName: undefined }) })
+
+    expect(polarValue(polarLabels.fields.discountName)).toHaveTextContent(detail.none)
+    expect(polarValue(polarLabels.fields.discountName)).not.toHaveTextContent("LAUNCH")
   })
 
   it("keeps the saved copy and says so when Polar cannot be read, and says when no account matches", async () => {

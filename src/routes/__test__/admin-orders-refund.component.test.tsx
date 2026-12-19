@@ -1,6 +1,6 @@
 import { QueryClientProvider } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRouteWithContext, createRouter } from "@tanstack/react-router"
-import { act, render, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
@@ -35,7 +35,10 @@ import type { RouterContext } from "~/src/router"
 import { ROUTES } from "~/src/routes"
 
 const UUID = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/u
-const refundMock = vi.hoisted(() => vi.fn<NonNullable<typeof refundOrderMutation.mutationFn>>())
+type RefundFunction = NonNullable<typeof refundOrderMutation.mutationFn>
+type RefundAnswer = Awaited<ReturnType<RefundFunction>>
+
+const refundMock = vi.hoisted(() => vi.fn<RefundFunction>())
 
 vi.mock(import("~/src/modules/order/use-cases/refund-order"), () => ({
   refundOrderMutation: { mutationFn: refundMock, mutationKey: ORDER_MUTATION_KEYS.REFUND },
@@ -92,6 +95,8 @@ const openRefund = async (user: ReturnType<typeof userEvent.setup>): Promise<HTM
   return screen.findByRole("dialog", { name: copy.title })
 }
 
+const requestKeys = () => refundMock.mock.calls.map(([{ idempotencyKey }]) => idempotencyKey)
+
 beforeEach(() => {
   refundMock.mockReset().mockResolvedValue({ amount: { amount: 189, currency: "USD" }, id: "re_1", status: POLAR_REFUND_STATUS.SUCCEEDED })
   vi.spyOn(toast, "success").mockReturnValue(0)
@@ -99,6 +104,7 @@ beforeEach(() => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
@@ -210,7 +216,7 @@ describe("refunding an order", () => {
     await waitFor(() => {
       expect(refundMock).toHaveBeenCalledTimes(2)
     })
-    expect(new Set(refundMock.mock.calls.map(([variables]) => variables.idempotencyKey)).size).toBe(1)
+    expect(new Set(requestKeys()).size).toBe(1)
   })
 
   it.each([
@@ -226,5 +232,48 @@ describe("refunding an order", () => {
     await renderOrder({ polar: adminPolarOrder(), role: ROLE_CODES.EDITOR })
 
     expect(screen.queryByRole("button", { name: copy.open })).toBeNull()
+  })
+})
+
+describe("the request key of a refund", () => {
+  it("sends one request key when the form is submitted twice before it renders again", async () => {
+    refundMock.mockReturnValue(Promise.withResolvers<RefundAnswer>().promise)
+    const { user } = await renderOrder({ polar: adminPolarOrder() })
+
+    const amount = within(await openRefund(user)).getByLabelText(copy.amount)
+    const submit = async () => {
+      await act(async () => {
+        fireEvent.submit(amount)
+        await Promise.resolve()
+      })
+    }
+    vi.useFakeTimers({ toFake: ["setTimeout"] })
+    await submit()
+    await submit()
+
+    expect(requestKeys()).toHaveLength(2)
+    expect(new Set(requestKeys()).size).toBe(1)
+  })
+
+  it("sends a new request key after the dialog was closed and opened again", async () => {
+    refundMock.mockRejectedValueOnce(new AppError(ERROR_CODES.INTERNAL_ERROR))
+    const { user } = await renderOrder({ polar: adminPolarOrder() })
+
+    const refused = await openRefund(user)
+    await user.click(within(refused).getByRole("button", { name: copy.confirm }))
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledOnce()
+    })
+    await user.click(within(refused).getByRole("button", { name: copy.cancel }))
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull()
+    })
+    const reopened = await openRefund(user)
+    await user.click(within(reopened).getByRole("button", { name: copy.confirm }))
+    await waitFor(() => {
+      expect(requestKeys()).toHaveLength(2)
+    })
+
+    expect(new Set(requestKeys()).size).toBe(2)
   })
 })

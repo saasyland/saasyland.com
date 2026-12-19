@@ -9,7 +9,7 @@ import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-user-withdrawals"
 
 import { UserLicensePending, UserWithdrawalsPending } from "~/src/presentation/components/custom/admin/license-pending"
-import { UserOrdersPending } from "~/src/presentation/components/custom/admin/payments-pending"
+import { UserOrdersPending } from "~/src/presentation/components/custom/admin/payments/user-orders-pending"
 
 interface UserProfileSectionOption {
   readonly key: string
@@ -54,8 +54,8 @@ export interface UserProfileSection extends UserProfileSectionOption {
 
 export const UserProfileSectionsPending = (): JSX.Element => (
   <>
-    {USER_PROFILE_SECTIONS.map(({ key, Pending }: UserProfileSection) => (
-      <Pending key={key} />
+    {USER_PROFILE_SECTIONS.map((section: UserProfileSection) => (
+      <section.Pending key={section.key} />
     ))}
   </>
 )

@@ -9,7 +9,7 @@ Każda nowa tabela renderuje się przez `DataGrid` w `src/presentation/component
 
 ## 1. Napisz hook kolumn
 
-Utwórz `<entity>-columns.tsx` obok pozostałych widżetów strony. Wyeksportuj hook, który odczytuje tłumaczenia i dane oferowane przez filtry oraz zwraca zmemoizowane kolumny. Komórki to małe komponenty w tym samym pliku, które same odczytują swoje tłumaczenia. Skrócona wersja `order-columns.tsx`:
+Utwórz `<entity>-columns.tsx` obok pozostałych widżetów strony. Wyeksportuj hook, który odczytuje tłumaczenia i dane oferowane przez filtry oraz zwraca zmemoizowane kolumny. Każda komórka to komponent we własnym pliku obok kolumn, `<entity>-<column>-cell.tsx`, który dostaje wyświetlaną wartość i sam odczytuje swoje tłumaczenia; kolumna renderuje go z funkcji strzałkowej, a kilka linii znaczników bez hooków zostaje w tej funkcji strzałkowej. Skrócona wersja `order-columns.tsx`:
 
 ```tsx
 const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
@@ -23,13 +23,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
     () =>
       columnHelper.columns([
         columnHelper.accessor("placedAt", {
-          cell: PlacedCell,
+          cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("description", {
-          cell: ProductCell,
+          cell: ({ getValue }) => <span className="text-sm text-foreground">{getValue()}</span>,
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
@@ -37,7 +37,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           size: ORDER_COLUMN_SIZES.product,
         }),
         columnHelper.accessor("refunded", {
-          cell: RefundedCell,
+          cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
           meta: { export: ({ refunded }) => exportedMoney(refunded), hidden: true },
@@ -53,7 +53,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` to przetłumaczona etykieta jako tekst. Siatka używa jej w nagłówku, menu, chipach filtrów, komunikatach dla czytników ekranu i w CSV.
 - `meta.filter` daje kolumnie filtr jednego rodzaju: <RepositoryFact name="dataGridFilterKinds" />. Filtr wyboru wymienia swoje `options` jako `{ label, value }`.
 - `meta.hidden` ukrywa kolumnę, dopóki administrator jej nie pokaże, `meta.pinned` przypina ją do `start` albo do `end`, a `meta.export` zapisuje tekst CSV kolumny dla wiersza.
-- `size` to początkowa szerokość w pikselach. Trzymaj rozmiary w jednej stałej w szkielecie trasy, np. `ORDER_COLUMN_SIZES` w `payments-pending.tsx`, i importuj ją w pliku kolumn, żeby szkielet rysował te same szerokości bez ładowania kolumn.
+- `size` to początkowa szerokość w pikselach. Trzymaj rozmiary w jednej stałej w `src/presentation/theme/<feature>-columns.ts`, np. `ORDER_COLUMN_SIZES` w `payments-columns.ts`, i importuj ją w pliku kolumn i w szkielecie, żeby szkielet rysował te same szerokości bez ładowania kolumn.
 - Kolumna, po której serwer nie umie sortować, ustawia `enableSorting: false`.
 
 ## 2. Wyrenderuj ją
@@ -109,7 +109,7 @@ Pierwszą stronę wczytaj z wyprzedzeniem w loaderze trasy przez `context.queryC
 
 ## 4. Odwzoruj ją w szkielecie
 
-`pendingComponent` trasy renderuje `DataGridPending` z `data-grid-pending.tsx` z jednym szkieletem komórki i szerokością dla każdej widocznej kolumny, tak jak `AdminOrdersPending` w `payments-pending.tsx`.
+`pendingComponent` trasy renderuje `DataGridPending` z `data-grid-pending.tsx` z jednym szkieletem komórki i szerokością dla każdej widocznej kolumny, tak jak `AdminOrdersPending` w `admin-orders-pending.tsx`.
 
 ## 5. Komunikaty
 

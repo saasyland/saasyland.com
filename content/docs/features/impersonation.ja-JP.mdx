@@ -19,7 +19,7 @@ export const impersonateUser = createServerFn({ method: "POST" })
 
 ユーザーのアクションメニュー（[ユーザー（管理）](/docs/features/users-admin)）にある **代理ログイン** は、`/admin/users/all` でもユーザーのプロフィールでも `impersonateUser` を呼び出します。Better Auth は `impersonatedBy` を記録したそのユーザーのセッションを作成し、管理者のセッショントークンを署名付きの `admin_session` Cookie に保存して、セッション Cookie を新しいセッションに切り替えます。`tanstackStartCookies()` が両方の Cookie をサーバー関数のレスポンスに載せます。その後、メニューは `removeUserData` で管理者のデータをクエリキャッシュから削除し、ルーターキャッシュをクリアして `/app` を開きます。
 
-この項目は、管理者でも利用停止中でもないユーザーにだけ表示されます。Better Auth は、呼び出し元が `user: ["impersonate-admins"]` を持たない限り、管理者ロールを持つユーザーとしての代理ログインを拒否します。この権限は `auth.access.ts` のどのロールにも付与されていません。また、Better Auth のセッションフックは利用停止中のユーザーにセッションを与えません。`auth.server.ts` は `impersonationSessionDuration` を設定していないため、セッションは Better Auth のデフォルトが許す限り続きます。
+この項目は、スタッフでも利用停止中でもないユーザーにだけ表示されます。`auth.server.ts` は `admin: ["access"]` を持つすべてのロール（`admin` と `editor`）を `adminRoles` として Better Auth に渡します。Better Auth は、呼び出し元が `user: ["impersonate-admins"]` を持たない限り、これらのロールを持つユーザーとしての代理ログインを拒否します。この権限は `auth.access.ts` のどのロールにも付与されていません。また、Better Auth のセッションフックは利用停止中のユーザーにセッションを与えません。`auth.server.ts` は `impersonationSessionDuration` を設定していないため、セッションは Better Auth のデフォルトが許す限り続きます。
 
 ## バナーと終了
 

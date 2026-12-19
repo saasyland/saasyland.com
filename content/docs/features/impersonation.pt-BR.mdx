@@ -19,7 +19,7 @@ export const impersonateUser = createServerFn({ method: "POST" })
 
 **Acessar como usuário** no menu de ações de um usuário ([Usuários (admin)](/docs/features/users-admin)), em `/admin/users/all` ou no perfil do usuário, chama `impersonateUser`. O Better Auth cria para o usuário uma sessão marcada com `impersonatedBy`, guarda o token de sessão do administrador em um cookie assinado `admin_session` e troca o cookie de sessão para a nova sessão; `tanstackStartCookies()` leva os dois cookies na resposta da função de servidor. Em seguida, o menu remove os dados do administrador do cache de queries com `removeUserData`, limpa o cache do roteador e abre `/app`.
 
-O item aparece apenas para um usuário que não é administrador nem está bloqueado. O Better Auth não permite acessar como usuário uma conta com a função de administrador, a menos que quem chama tenha `user: ["impersonate-admins"]`, que nenhuma função em `auth.access.ts` concede, e o hook de sessão dele nega a sessão a um usuário bloqueado. `auth.server.ts` não define `impersonationSessionDuration`, então a sessão dura o quanto o padrão do Better Auth permitir.
+O item aparece apenas para um usuário que não faz parte da equipe nem está bloqueado. `auth.server.ts` passa ao Better Auth como `adminRoles` toda função que tem `admin: ["access"]`, `admin` e `editor`, e o Better Auth não permite acessar como usuário uma conta com uma dessas funções, a menos que quem chama tenha `user: ["impersonate-admins"]`, que nenhuma função em `auth.access.ts` concede; o hook de sessão dele nega a sessão a um usuário bloqueado. `auth.server.ts` não define `impersonationSessionDuration`, então a sessão dura o quanto o padrão do Better Auth permitir.
 
 ## Banner e encerramento
 

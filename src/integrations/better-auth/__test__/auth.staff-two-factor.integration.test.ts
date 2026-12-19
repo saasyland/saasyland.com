@@ -60,17 +60,17 @@ describe("two-factor authentication for Better Auth's admin endpoints", () => {
     })
   })
 
-  it("lets an admin stop impersonating an editor who has not turned two-factor authentication on", async () => {
+  it("lets an admin stop impersonating a user who became an editor without two-factor authentication meanwhile", async () => {
     const admin = await signUpAndVerify()
     await promoteToAdmin({ userId: admin.userId })
     const editor = await signUpAndVerify()
-    await makeEditor(editor.userId)
 
     const { headers: impersonation } = await auth.api.impersonateUser({
       body: { userId: editor.userId },
       headers: admin.headers,
       returnHeaders: true,
     })
+    await makeEditor(editor.userId)
     const asEditor = browserHeaders({ cookie: setCookies(impersonation) })
 
     await expect(auth.api.getSession({ headers: asEditor })).resolves.toMatchObject({ user: { id: editor.userId } })

@@ -137,7 +137,7 @@ export const PRODUCTION_ROBOTS_TXT = [
   "",
 ].join("\n")
 
-export const NON_PRODUCTION_ROBOTS_TXT = "User-agent: *\nDisallow: /*\n"
+export const NON_PRODUCTION_ROBOTS_TXT = `User-agent: ${ROBOTS_ANY_AGENT}\nDisallow: /*\n`
 
 export const SITEMAP_CONTENT_TYPE = withUtf8Charset(CONTENT_TYPE.XML)
 

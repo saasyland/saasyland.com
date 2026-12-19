@@ -3,7 +3,7 @@ import { existsSync, globSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { BINDING_TYPE, bucketName, bucketNames } from "~/src/platform/cloudflare-config"
+import { BINDING_TYPE, bucketName, bucketNames, type resourceIds } from "~/src/platform/cloudflare-config"
 import { FLOWS, TITLE_SEPARATOR } from "~/src/platform/flow-inventory"
 import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
@@ -361,12 +361,12 @@ const FIXTURE_ENV = { AUTH_SECRET: { type: BINDING_TYPE.SECRET }, DB: { type: BI
 
 const FIXTURE_TEST_ENV = { ...FIXTURE_ENV, PROGRAM_ID: { type: BINDING_TYPE.TEXT } }
 
-const FIXTURE_RESOURCES: Readonly<Record<string, readonly { binding: string; resource?: string }[]>> = {
+const FIXTURE_RESOURCES: Readonly<Record<string, ReturnType<typeof resourceIds>>> = {
   [ENVIRONMENT.DEVELOPMENT]: [
     { binding: "MEDIA", resource: "development-media" },
     { binding: "DB", resource: "development-db" },
   ],
-  [ENVIRONMENT.PRODUCTION]: [{ binding: "DB" }],
+  [ENVIRONMENT.PRODUCTION]: [{ binding: "DB", resource: undefined }],
   [ENVIRONMENT.TEST]: [{ binding: "DB", resource: "test-db" }],
 }
 

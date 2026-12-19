@@ -43,7 +43,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
       if (!element.checkVisibility({ contentVisibilityAuto: true, opacityProperty: true, visibilityProperty: true })) {
         return false
       }
-      for (let node: Element | null = element; node !== null; node = node.parentElement) {
+      for (let node: Element | null = element; node; node = node.parentElement) {
         if (node.classList.contains("sr-only") || isHiddenByClip(getComputedStyle(node))) {
           return false
         }
@@ -59,7 +59,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
       let reachable = false
       left = Math.max(left, 0)
       right = Math.min(right, document.documentElement.clientWidth)
-      for (let node: Element | null = element; node !== null && node !== document.documentElement; node = node.parentElement) {
+      for (let node: Element | null = element; node && node !== document.documentElement; node = node.parentElement) {
         const style = getComputedStyle(node)
         if (style.overflowX !== "visible" || style.overflowY !== "visible") {
           const frame = node.getBoundingClientRect()
@@ -79,10 +79,10 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
     const texts: Box[] = []
     const clipped: string[] = []
     const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const text = node.textContent ?? ""
       const element = node.parentElement
-      if (text.trim().length > 0 && element !== null && isShown(element)) {
+      if (text.trim().length > 0 && element && isShown(element)) {
         const range = document.createRange()
         range.selectNodeContents(node)
         for (const line of range.getClientRects()) {
@@ -99,7 +99,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
 
     const isOverlayControl = (icon: Element): boolean => {
       const control = icon.closest("a, button")
-      for (let node: Element | null = control; node !== null && node !== root; node = node.parentElement) {
+      for (let node: Element | null = control; node && node !== root; node = node.parentElement) {
         if (OVERLAY.has(getComputedStyle(node).position)) {
           return true
         }
@@ -113,7 +113,7 @@ export const textLayoutProblems = async (scope: Locator): Promise<TextLayoutProb
       .filter(({ rect }) => rect.width > MIN_BOX_PX && rect.height > MIN_BOX_PX)
 
     const isStuck = (element: Element): boolean => {
-      for (let node: Element | null = element; node !== null && node !== root; node = node.parentElement) {
+      for (let node: Element | null = element; node && node !== root; node = node.parentElement) {
         if (getComputedStyle(node).position === "sticky") {
           return true
         }

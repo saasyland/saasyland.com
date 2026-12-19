@@ -9,8 +9,8 @@ import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON_ACCESS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import type { AuthPage, BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import type { BasePage } from "~/e2e/pages/base-page"
+import type { AuthPage } from "~/e2e/pages/auth-page"
 import { chooseRowAction, gridMessages, gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { expect } from "~/e2e/fixtures/test"
@@ -62,8 +62,7 @@ export const fillCourse = async ({ draftCourse: { slug, status = "Published", ti
 }
 
 export const createCourse = async ({ appPage, course, page }: { readonly appPage: BasePage; readonly course: DraftCourse; readonly page: Page }): Promise<string> => {
-  await page.goto(ROUTES.ADMIN.COURSES.CREATE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.COURSES.CREATE)
   await fillCourse({ page, draftCourse: course })
   await page.getByRole("button", { name: "Create course" }).click()
   await expect(page).toHaveURL(COURSE_EDITOR_PATH)
@@ -156,8 +155,7 @@ const courseDocument = async ({ chapters, slug, title }: ImportedCourse) => {
 
 export const importCourse = async ({ appPage, course, file, page }: { readonly appPage: BasePage; readonly course: ImportedCourse; readonly file: string; readonly page: Page }): Promise<void> => {
   await writeFile(file, JSON.stringify(await courseDocument(course)))
-  await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.COURSES.INDEX)
   await page.getByRole("button", { exact: true, name: coursesMessages.transfer.import }).click()
   const dialog = page.getByRole("dialog", { name: coursesMessages.transfer.dialog.title })
   await dialog.locator("input[type=file]").setInputFiles(file)
@@ -173,8 +171,7 @@ export const courseGrid = (page: Page): Locator => gridOf({ page, label: courses
 export const courseRow = ({ page, slug }: { readonly page: Page; readonly slug: string }): Locator => courseGrid(page).getByRole("row").filter({ hasText: slug })
 
 const searchCourses = async ({ appPage, page, slug }: { readonly appPage: BasePage; readonly page: Page; readonly slug: string }): Promise<Locator> => {
-  await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.COURSES.INDEX)
   const grid = courseGrid(page)
   await grid.getByRole("searchbox", { name: coursesMessages.table.search }).fill(slug)
 
@@ -191,8 +188,7 @@ export const findCourse = async ({ appPage, page, slug }: { readonly appPage: Ba
 }
 
 export const openCatalogueOrder = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
-  await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.COURSES.INDEX)
   await appPage.waitForHydration(courseGrid(page))
   await showLargestPage(courseGrid(page))
 }

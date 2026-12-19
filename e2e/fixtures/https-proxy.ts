@@ -9,6 +9,7 @@ import { promisify } from "node:util"
 import * as zod from "zod"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
 const run = promisify(execFile)
 
@@ -33,7 +34,7 @@ const selfSignedCertificate = async (host: string): Promise<{ readonly cert: Buf
   const cert = join(directory, CERTIFICATE_FILE)
   const key = join(directory, KEY_FILE)
   try {
-    await run("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", `/CN=${host}`, "-days", CERTIFICATE_DAYS, "-keyout", key, "-out", cert])
+    await run(systemExecutable({ name: SYSTEM_EXECUTABLE.OPENSSL }), ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-subj", `/CN=${host}`, "-days", CERTIFICATE_DAYS, "-keyout", key, "-out", cert])
     return { cert: await readFile(cert), key: await readFile(key) }
   } finally {
     await rm(directory, { force: true, recursive: true })

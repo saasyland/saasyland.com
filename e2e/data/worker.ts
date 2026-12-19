@@ -3,10 +3,15 @@ export const TEST_WORKER_KIND = {
   SETUP: "setup",
 } as const
 
+interface TestRequest {
+  readonly env: Cloudflare.Env
+  readonly url: URL
+}
+
 interface TestEndpoint {
   readonly kind: typeof TEST_WORKER_KIND.ENDPOINT
   readonly path: string
-  readonly respond: (url: URL, env: Cloudflare.Env) => Promise<Response>
+  readonly respond: (request: TestRequest) => Promise<Response>
 }
 
 interface TestSetup {

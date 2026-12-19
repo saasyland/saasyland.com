@@ -96,16 +96,31 @@ const checkoutPage = ({
 </html>`
 }
 
-const applyDiscount = async ({ code, context, secret }: { readonly code: string; readonly context: BrowserContext; readonly secret: string }): Promise<CheckoutDouble | undefined> => {
+const applyDiscount = async ({
+  checkout,
+  code,
+  context,
+  secret,
+}: {
+  readonly checkout: CheckoutDouble
+  readonly code: string
+  readonly context: BrowserContext
+  readonly secret: string
+}): Promise<{ readonly checkout: CheckoutDouble; readonly refused: boolean }> => {
   const response = await context.request.get("/__test/polar/checkout-discount", { params: { code, secret } })
 
-  return response.ok() ? checkoutSchema.parse(await response.json()) : undefined
+  if (!response.ok()) {
+    return { checkout, refused: true }
+  }
+
+  return { checkout: checkoutSchema.parse(await response.json()), refused: false }
 }
 
 const serveCheckout = async ({ context, headers, route }: { readonly context: BrowserContext; readonly headers: Record<string, string>; readonly route: Route }): Promise<void> => {
   const url = new URL(route.request().url())
   const secret = CHECKOUT_PATH.exec(url.pathname)?.groups?.["secret"] ?? ""
-  const code = url.searchParams.get(DISCOUNT_PARAM)
+  const applying = url.searchParams.has(DISCOUNT_PARAM)
+  const code = url.searchParams.get(DISCOUNT_PARAM) ?? ""
   const response = await context.request.get("/__test/polar/checkout", { params: { secret } })
 
   if (!response.ok()) {
@@ -114,8 +129,8 @@ const serveCheckout = async ({ context, headers, route }: { readonly context: Br
   }
 
   const checkout = checkoutSchema.parse(await response.json())
-  const discounted = code === null ? checkout : await applyDiscount({ context, secret, code })
-  const page = checkoutPage({ applying: code !== null, checkout: discounted ?? checkout, refused: discounted === undefined })
+  const shown = applying ? await applyDiscount({ checkout, code, context, secret }) : { checkout, refused: false }
+  const page = checkoutPage({ ...shown, applying })
 
   await route.fulfill({ body: page, contentType: "text/html", headers })
 }

@@ -1,11 +1,9 @@
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { signUpBuyer } from "~/e2e/fixtures/buyer"
-import { signInAsAdmin } from "~/e2e/fixtures/course-admin"
 import { buyLicense } from "~/e2e/fixtures/license"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
 
 const { refund: copy } = ordersMessages.detail
@@ -43,7 +41,7 @@ const holdTheNextClosingOverlayAtItsFirstFrame = (closingAttribute: string): voi
 
 const measureBoxes = (target: Element, closingSelector: string): Record<"list" | "target", Box> => {
   const list = document.querySelector(closingSelector)
-  if (list === null) throw new Error("The closing list is gone")
+  if (!list) throw new Error("The closing list is gone")
   const box = (element: Element): Box => {
     const { height, width, x, y } = element.getBoundingClientRect()
     return { height, width, x, y }
@@ -59,17 +57,15 @@ const releaseAnimations = (): void => {
 
 test("a press on Refund while the reason list is still closing reaches Refund and keeps the chosen reason", async ({
   appPage,
-  authPage,
-  baseURL,
+  origin,
   page,
   request,
 }) => {
-  const { userId } = await signUpBuyer(baseURL)
+  const { userId } = await signUpBuyer(origin)
   const { orderId } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
   const refundPath = `${SERVER_FUNCTION_PATH}${(await builtServerFunction(REFUND_FUNCTION)).id}`
-  await signInAsAdmin({ page, authPage })
-  await page.goto(`${ROUTES.ADMIN.ORDERS}/${orderId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
+  await appPage.open(`${ROUTES.ADMIN.ORDERS}/${orderId}`)
   await page.getByRole("button", { exact: true, name: copy.open }).click()
   const dialog = page.getByRole("dialog", { name: copy.title })
   const reason = dialog.getByRole("button", { name: new RegExp(copy.reason, "u") })

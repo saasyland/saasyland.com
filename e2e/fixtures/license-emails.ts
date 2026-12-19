@@ -6,7 +6,7 @@ import { getSentEmails, latestEmail } from "~/e2e/fixtures/emails"
 import { expect } from "~/e2e/fixtures/test"
 
 export const expectPurchaseConfirmation = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }): Promise<string> => {
-  const isConfirmation = ({ idempotencyKey }: { idempotencyKey: string }): boolean =>
+  const isConfirmation = ({ idempotencyKey }: { readonly idempotencyKey: string }): boolean =>
     idempotencyKey.startsWith(`${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}/`)
 
   await expect.poll(async () => (await getSentEmails({ request, recipient })).filter(isConfirmation).length).toBe(1)
@@ -26,7 +26,7 @@ export const expectWithdrawalAcknowledgement = async ({ recipient, request }: { 
 }
 
 export const expectWithdrawalNotification = async ({ recipient, reference, request }: { readonly recipient: string; readonly reference: string; readonly request: APIRequestContext }): Promise<string> => {
-  const isNotification = ({ html, idempotencyKey }: { html: string; idempotencyKey: string }): boolean =>
+  const isNotification = ({ html, idempotencyKey }: { readonly html: string; readonly idempotencyKey: string }): boolean =>
     idempotencyKey.startsWith(`${WITHDRAWAL_EMAIL_PURPOSE.WITHDRAWAL_NOTIFICATION}/`) && html.includes(reference)
 
   await expect.poll(async () => (await getSentEmails({ request, recipient })).filter(isNotification).length).toBe(1)

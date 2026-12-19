@@ -33,7 +33,7 @@ const copyFixture = async ({ bucket, videoId }: { readonly bucket: R2Bucket; rea
   const { objects } = await bucket.list({ prefix: source })
   const copies = objects.map(async ({ key }) => {
     const object = await bucket.get(key)
-    if (object !== null) {
+    if (object) {
       const httpMetadata = new Headers()
       object.writeHttpMetadata(httpMetadata)
       await bucket.put(`${videoDirectory(videoId)}${key.slice(source.length)}`, object.body, { httpMetadata })
@@ -48,7 +48,7 @@ export const COURSES_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/media/signed-paths",
-    respond: async (_url, env) => {
+    respond: async ({ env }) => {
       const now = Date.now()
       const secret = env.AUTH_SECRET
 
@@ -65,7 +65,7 @@ export const COURSES_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/videos/encode",
-    respond: async (_url, env) => {
+    respond: async ({ env }) => {
       const database = drizzle(env.DB)
       const uploads = await queuedUploadsQuery(database)
       const encoded = await Promise.all(

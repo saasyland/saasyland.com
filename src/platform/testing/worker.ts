@@ -81,7 +81,7 @@ export default {
     if (request.method === HTTP_METHOD.GET) {
       for (const entry of ENTRIES) {
         if (entry.kind === TEST_WORKER_KIND.ENDPOINT && entry.path === url.pathname) {
-          return entry.respond(url, env)
+          return entry.respond({ env, url })
         }
       }
     }

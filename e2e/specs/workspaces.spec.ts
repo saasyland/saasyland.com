@@ -1,26 +1,17 @@
-import type { Page } from "@playwright/test"
-
-import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { APP_NAME } from "~/src/presentation/branding"
 import { THEME } from "~/src/presentation/theme"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { signInThroughTheApi } from "~/e2e/fixtures/two-factor"
 import { workspacePages } from "~/e2e/data/pages"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
-import { expect, test } from "~/e2e/fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, openInNewTab } from "~/e2e/pages/base-page"
+import { expect, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
+import { APP_NAVIGATION_WAIT_UNTIL, openInNewTab } from "~/e2e/pages/base-page"
 
 const PAGE_AUDIT_TIMEOUT_MS = 10_000
 
 const POLISH_PREFIX = "/pl-PL"
-
-const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
-  const response = await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  expect(response?.ok()).toBe(true)
-  await new BasePage(page).waitForAppReady()
-}
 
 const PREFERENCES = [
   { expected: "dark", stored: "dark", system: "light" },
@@ -31,12 +22,12 @@ const PREFERENCES = [
 
 for (const preference of PREFERENCES) {
   test(`workspace applies ${preference.stored ?? "default"} theme before hydration with ${preference.system} system preference`, async ({
-    baseURL,
+    origin,
     page,
   }) => {
     await page.emulateMedia({ colorScheme: preference.system })
     if (preference.stored !== null) {
-      await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: baseURL ?? LOCAL_SERVER_ORIGIN, value: preference.stored }])
+      await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: origin, value: preference.stored }])
     }
     await page.addInitScript(() => {
       const observer = new MutationObserver(() => {
@@ -50,7 +41,7 @@ for (const preference of PREFERENCES) {
     await page.route("**/*", (route) =>
       route.request().resourceType() === "script" ? route.fulfill({ body: "", contentType: "text/javascript" }) : route.continue(),
     )
-    await signInThroughTheApi({ request: page.request, origin: baseURL ?? LOCAL_SERVER_ORIGIN, email: TEST_ACCOUNTS[0].email })
+    await signInThroughTheApi({ request: page.request, origin, email: TEST_ACCOUNTS[0].email })
     for (const path of ["/app", "/admin"]) {
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
       await expect(page).toHaveURL(new RegExp(`${path}/?$`, "u"))
@@ -127,18 +118,17 @@ for (const account of TEST_ACCOUNTS) {
     expect(errors).toEqual([])
   })
 
-  for (const { heading, path } of workspacePages(account.role)) {
-    test(`${account.role} opens ${path} without an error`, async ({ appPage, baseURL, context, page }) => {
+  for (const { heading = "", path } of workspacePages(account.role)) {
+    test(`${account.role} opens ${path} without an error`, async ({ appPage, context, origin, page }) => {
       const errors: string[] = []
       context.on("weberror", (webError) => errors.push(webError.error().message))
-      await signInThroughTheApi({ request: page.request, origin: baseURL ?? LOCAL_SERVER_ORIGIN, email: account.email })
+      await signInThroughTheApi({ request: page.request, origin, email: account.email })
 
-      await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
+      await appPage.open(path)
       await expect(page.getByRole("heading").first()).toBeVisible()
       await expect(page.getByRole("alert").filter({ hasText: "Something went wrong" })).toHaveCount(0)
       await expect(page.getByText("Page not found", { exact: true })).toHaveCount(0)
-      if (heading) await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
+      if (heading.length > 0) await expect(page.getByRole("heading", { level: 1 })).toHaveText(heading)
       expect(errors).toEqual([])
     })
   }
@@ -156,7 +146,7 @@ for (const account of TEST_ACCOUNTS) {
     await appPage.waitForAppReady()
 
     for (const prefix of ["", POLISH_PREFIX]) {
-      await visit({ page, path: `${prefix}${workspace}` })
+      expect((await appPage.open(`${prefix}${workspace}`))?.ok()).toBe(true)
       const wordmark = page.getByRole("link", { exact: true, name: APP_NAME })
       await expect(wordmark).toHaveAttribute("href", prefix.length > 0 ? prefix : ROUTES.HOME)
       await wordmark.click()
@@ -171,7 +161,7 @@ test("customer can use the mobile app sidebar and signing out protects both app 
   const customer = TEST_ACCOUNTS[1]
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  await page.setViewportSize({ height: 844, width: 390 })
+  await page.setViewportSize(PHONE_VIEWPORT)
   await authPage.signIn(customer.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
   await appPage.waitForAppReady()
@@ -227,7 +217,7 @@ for (const account of TEST_ACCOUNTS) {
 
       const violations: Record<string, string[]> = {}
       for (const path of paths) {
-        await visit({ page, path })
+        expect((await authPage.open(path))?.ok()).toBe(true)
         violations[path] = await accessibilityViolations(page)
       }
 

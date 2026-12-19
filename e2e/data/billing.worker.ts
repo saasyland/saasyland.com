@@ -53,7 +53,7 @@ export const BILLING_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/billing-purchase",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const purchase = purchaseSchema.safeParse(Object.fromEntries(url.searchParams))
       if (!purchase.success) {
         return Response.json({ error: "A customer external ID and a billing test product are required" }, { status: HTTP_STATUS.BAD_REQUEST })

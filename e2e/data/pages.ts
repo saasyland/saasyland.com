@@ -34,6 +34,6 @@ const ENTRIES: readonly PageEntry[] = [
   ...PRODUCTS_PAGES,
 ]
 
-export const PUBLIC_PAGES = ENTRIES.filter(({ role }) => role === undefined).map(({ path }) => path)
+export const PUBLIC_PAGES = ENTRIES.filter(({ role = "" }) => role.length === 0).map(({ path }) => path)
 
 export const workspacePages = (role: string): readonly PageEntry[] => ENTRIES.filter((entry) => entry.role === role)

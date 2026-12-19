@@ -1,6 +1,7 @@
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { ROUTES } from "~/src/routes"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 
 const FOUNDATIONS = {
@@ -27,6 +28,8 @@ export const TEST_COURSE = {
   summary: { "en-US": "How the code you receive works, subsystem by subsystem.", "pl-PL": "Jak działa kod, który otrzymujesz, moduł po module." },
   title: { "en-US": "The walkthrough", "ja-JP": "コードのウォークスルー", "pl-PL": "Przewodnik po kodzie" },
 } as const
+
+export const testLessonPath = (slug: string): string => `${ROUTES.COURSES}/${TEST_COURSE.slug}/${slug}`
 
 export const TEST_LESSONS = [
   {

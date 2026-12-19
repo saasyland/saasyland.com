@@ -12,7 +12,7 @@ export const BILLING_ORDERS_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/orders/drop-amounts",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const copy = copySchema.safeParse(Object.fromEntries(url.searchParams))
       if (!copy.success) {
         return Response.json({ error: "An order ID is required" }, { status: HTTP_STATUS.BAD_REQUEST })

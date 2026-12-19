@@ -1,6 +1,6 @@
 import * as zod from "zod"
 
-const STRUCTURED_DATA = /<script type="application\/ld\+json">(?<json>[^<]+)<\/script>/gu
+const STRUCTURED_DATA = /<script type="application\/ld\+json"[^>]*>(?<json>[^<]+)<\/script>/gu
 
 const graphSchema = zod.object({ "@graph": zod.array(zod.unknown()) })
 
@@ -21,7 +21,7 @@ export const nodesOf = <TNode>({ nodes, schema }: { readonly nodes: readonly unk
   nodes.flatMap((node) => {
     const { data } = schema.safeParse(node)
 
-    return data === undefined ? [] : [data]
+    return data ? [data] : []
   })
 
 export const breadcrumbTrails = (nodes: readonly unknown[]): BreadcrumbItem[][] =>

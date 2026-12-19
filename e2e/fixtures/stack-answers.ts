@@ -19,11 +19,11 @@ const defaultFirst = <Option extends { readonly id: string }>({ choiceId, option
 function* completions({ index, selection, wanted }: { readonly index: number; readonly selection: Selection; readonly wanted: Wanted }): Generator<Answers> {
   const choice = STACK_CHOICES[index]
 
-  if (choice === undefined) {
+  if (!choice) {
     const extras = STACK_EXTRAS.filter(({ id }) => id === wanted.extra).filter((extra) => isOptionAvailable(extra, selection))
     const answers = stackZodSchemas.answers.safeParse({ ...selection, [CHOICE_GROUP.EXTRAS]: extras.map(({ id }) => id) })
 
-    if (answers.success && extras.length === Number(wanted.extra !== undefined)) {
+    if (answers.success && extras.length === Number((wanted.extra ?? "").length > 0)) {
       yield answers.data
     }
     return
@@ -46,7 +46,7 @@ function* completions({ index, selection, wanted }: { readonly index: number; re
 const answersWith = (wanted: Wanted): Answers => {
   const [answers] = completions({ selection: {}, index: 0, wanted })
 
-  if (answers === undefined) {
+  if (!answers) {
     throw new Error(`No legal answers choose ${JSON.stringify(wanted)}`)
   }
 

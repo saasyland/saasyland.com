@@ -3,7 +3,7 @@ import { globSync, readFileSync } from "node:fs"
 
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { VISUAL_COUNTS, VISUAL_COUNT_PLACEHOLDER, type VisualLocale, type VisualViewport } from "~/e2e/data/visual"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import { BasePage } from "~/e2e/pages/base-page"
 import { expect } from "~/e2e/fixtures/test"
 
 interface Visit {
@@ -26,8 +26,7 @@ const loadEveryImage = async (page: Page): Promise<void> => {
 export const openForScreenshots = async ({ page, visit: { locale, path, viewport } }: { readonly page: Page; readonly visit: Visit }): Promise<void> => {
   const app = new BasePage(page)
   await page.setViewportSize(viewport)
-  await page.goto(localizePathname({ locale, pathname: path }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await app.waitForAppReady()
+  await app.open(localizePathname({ locale, pathname: path }))
   await app.waitForHydration(page.getByRole("main"))
   await loadEveryImage(page)
 }
@@ -72,7 +71,7 @@ const messagesOf = (value: unknown): string[] => {
   if (typeof value === "string") {
     return [value]
   }
-  if (typeof value === "object" && value !== null) {
+  if (value && typeof value === "object") {
     return Object.values(value).flatMap((child) => messagesOf(child))
   }
   return []
@@ -129,7 +128,7 @@ export const expectRegion = async ({ mask = [], name, page, region }: { readonly
     throw new Error(`${name} starts at ${String(top)} px, and its margin cannot move it onto a whole pixel`)
   }
   const clip = await region.boundingBox()
-  if (clip === null) {
+  if (!clip) {
     throw new Error(`${name} has no box on the page`)
   }
   await expect.soft(page).toHaveScreenshot(name, { clip, fullPage: true, mask: [...mask] })

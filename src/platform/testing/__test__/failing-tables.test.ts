@@ -1,0 +1,144 @@
+import { describe, expect, it } from "vite-plus/test"
+
+import {
+  FAILED_TABLE_HEADER,
+  FAILING_TABLE_HEADER,
+  failTables,
+  failingTableMessage,
+  withFailingTable,
+} from "~/src/platform/testing/failing-tables"
+
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+
+import { APP_URL } from "~/src/presentation/branding"
+
+const FAILING_TABLE = "newsletter_subscriber"
+const SUBSCRIBER_SQL = `select count(*) from "${FAILING_TABLE}" where "created_at" >= ?`
+const SIMILAR_TABLE_SQL = `select "id" from "${FAILING_TABLE}_archive"`
+const USER_SQL = 'select "id" from "user" where "email" = ?'
+
+const createDatabase = () => {
+  class FakeD1 {
+    readonly statement: string
+
+    constructor(statement: string) {
+      this.statement = statement
+    }
+
+    all(): Promise<{ readonly results: readonly string[] }> {
+      return Promise.resolve({ results: [this.statement] })
+    }
+
+    batch(statements: readonly FakeD1[]): Promise<readonly string[]> {
+      return Promise.resolve(statements.map(({ statement }) => statement))
+    }
+
+    exec(query: string): Promise<{ readonly count: number }> {
+      return Promise.resolve({ count: query.length })
+    }
+
+    first(): Promise<string> {
+      return Promise.resolve(this.statement)
+    }
+
+    prepare(query: string): FakeD1 {
+      return new FakeD1(query)
+    }
+
+    raw(): Promise<readonly (readonly string[])[]> {
+      return Promise.resolve([[this.statement]])
+    }
+
+    run(): Promise<{ readonly success: boolean }> {
+      return Promise.resolve({ success: true })
+    }
+  }
+
+  const database = new FakeD1("")
+  failTables(database)
+
+  return database
+}
+
+const ANSWER = "answer"
+
+const ANSWER_HEADER = { name: "x-answer", value: "kept" } as const
+
+const requestFailing = (table: string): Request => new Request(APP_URL, { headers: { [FAILING_TABLE_HEADER]: table } })
+
+const answer = (): Response => new Response(ANSWER, { headers: { [ANSWER_HEADER.name]: ANSWER_HEADER.value }, status: HTTP_STATUS.CREATED })
+
+describe("failTables", () => {
+  it("fails every D1 call on the table that the request's header names and marks the answer with that table", async () => {
+    const database = createDatabase()
+    const statement = database.prepare(SUBSCRIBER_SQL)
+    const calls = [
+      (): Promise<unknown> => statement.all(),
+      (): Promise<unknown> => statement.first(),
+      (): Promise<unknown> => statement.raw(),
+      (): Promise<unknown> => statement.run(),
+      (): Promise<unknown> => database.batch([database.prepare(USER_SQL), statement]),
+      (): Promise<unknown> => database.exec(SUBSCRIBER_SQL),
+    ]
+    const settled: PromiseSettledResult<unknown>[] = []
+
+    const response = await withFailingTable({
+      handle: async () => {
+        settled.push(...(await Promise.allSettled(calls.map((call) => call()))))
+
+        return answer()
+      },
+
+      request: requestFailing(FAILING_TABLE),
+    })
+
+    expect(settled).toStrictEqual(calls.map(() => ({ reason: new Error(failingTableMessage(FAILING_TABLE)), status: "rejected" })))
+    expect(response.status).toBe(HTTP_STATUS.CREATED)
+    expect(response.headers.get(ANSWER_HEADER.name)).toBe(ANSWER_HEADER.value)
+    expect(response.headers.get(FAILED_TABLE_HEADER)).toBe(FAILING_TABLE)
+    await expect(response.text()).resolves.toBe(ANSWER)
+  })
+
+  it("runs the calls on other tables, including one whose name starts with the failing table's, and leaves the answer unmarked", async () => {
+    const database = createDatabase()
+    const unmarked = answer()
+    const results: unknown[] = []
+
+    const response = await withFailingTable({
+      handle: async () => {
+        results.push(
+          await database.prepare(USER_SQL).first(),
+          await database.prepare(SIMILAR_TABLE_SQL).all(),
+          await database.batch([database.prepare(USER_SQL)]),
+        )
+
+        return unmarked
+      },
+
+      request: requestFailing(FAILING_TABLE),
+    })
+
+    expect(results).toStrictEqual([USER_SQL, { results: [SIMILAR_TABLE_SQL] }, [USER_SQL]])
+    expect(response).toBe(unmarked)
+    expect(response.headers.has(FAILED_TABLE_HEADER)).toBe(false)
+  })
+
+  it("runs every call in a request without the header, in one whose header is empty and outside any request", async () => {
+    const database = createDatabase()
+    const results: unknown[] = []
+    const read = async (): Promise<Response> => {
+      results.push(await database.prepare(SUBSCRIBER_SQL).first())
+
+      return answer()
+    }
+
+    const responses = [
+      await withFailingTable({ handle: read, request: new Request(APP_URL) }),
+      await withFailingTable({ handle: read, request: requestFailing("") }),
+    ]
+    results.push(await database.prepare(SUBSCRIBER_SQL).first())
+
+    expect(results).toStrictEqual([SUBSCRIBER_SQL, SUBSCRIBER_SQL, SUBSCRIBER_SQL])
+    expect(responses.map(({ headers }) => headers.has(FAILED_TABLE_HEADER))).toStrictEqual([false, false])
+  })
+})

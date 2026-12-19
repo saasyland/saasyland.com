@@ -1,3 +1,4 @@
+import { failTables, withFailingTable } from "~/src/platform/testing/failing-tables"
 import { timeD1, timeRequest, timeWait } from "~/src/platform/testing/request-timing"
 
 import { AUTH_TEST_WORKER } from "~/e2e/data/auth.worker"
@@ -31,6 +32,7 @@ let applicationModule: Promise<typeof applicationModuleType> | null = null
 
 const install = async (env: Cloudflare.Env): Promise<void> => {
   timeD1(env.DB)
+  failTables(env.DB)
   const providers = await import("~/src/platform/testing/mocks/providers")
   providers.resetProviderDoubles()
   for (const entry of ENTRIES) {
@@ -81,7 +83,7 @@ export default {
     const { default: application } = await applicationModule
 
     return timeRequest({
-      handle: () => application.fetch(request, env),
+      handle: () => withFailingTable({ handle: () => application.fetch(request, env), request }),
       label: `${request.method} ${url.pathname}`,
 
       report: (line) => {

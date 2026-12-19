@@ -1,12 +1,15 @@
 import { setTimeout as delay } from "node:timers/promises"
 
-import type { Locator, Page } from "@playwright/test"
+import type { Locator, Page, Response } from "@playwright/test"
+import { getTableName } from "drizzle-orm"
 import * as zod from "zod"
 
 import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
+import { FAILED_TABLE_HEADER, FAILING_TABLE_HEADER } from "~/src/platform/testing/failing-tables"
 
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -32,6 +35,7 @@ import authDashboardMessages from "~/messages/en-US/dashboard.auth.json" with { 
 import paletteMessages from "~/messages/en-US/components.custom.command-palette.json" with { type: "json" }
 import coursesDashboardMessages from "~/messages/en-US/dashboard.courses.json" with { type: "json" }
 import licenseDashboardMessages from "~/messages/en-US/dashboard.license.json" with { type: "json" }
+import newsletterDashboardMessages from "~/messages/en-US/dashboard.newsletter.json" with { type: "json" }
 import paymentsDashboardMessages from "~/messages/en-US/dashboard.payments.json" with { type: "json" }
 import notFoundMessages from "~/messages/en-US/errors.not-found.json" with { type: "json" }
 import pagesAdminDashboardMessages from "~/messages/en-US/pages.admin.dashboard.json" with { type: "json" }
@@ -41,6 +45,7 @@ import navigationPaymentsMessages from "~/messages/en-US/navigation.payments.jso
 import navigationProductsMessages from "~/messages/en-US/navigation.products.json" with { type: "json" }
 import sidebarMessages from "~/messages/en-US/components.shadcn.sidebar.json" with { type: "json" }
 import { ownAddress } from "~/e2e/fixtures/address"
+import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 
 const [admin, customer] = TEST_ACCOUNTS
 
@@ -109,6 +114,9 @@ const seeded = ({ status, tier }: { readonly status: LicenseStatus; readonly tie
   SEEDED_LICENSES.filter((license) => license.tier === tier && license.status === status).length
 
 const countIn = async (cell: Locator): Promise<number> => Number((await cell.innerText()).replaceAll(/\D/gu, ""))
+
+const failedAnswer = ({ page, path }: { readonly page: Page; readonly path: string }): Promise<Response> =>
+  page.waitForResponse((response) => response.url().includes(path) && FAILED_TABLE_HEADER in response.headers())
 
 const signInAsAdmin = async (page: Page): Promise<void> => {
   await new AuthPage(page).signIn(admin.email)
@@ -245,6 +253,39 @@ test("the figures of the period sit in one row and line up however their labels 
   const tops = await figures.evaluateAll((elements) => elements.map((element) => Math.round(element.getBoundingClientRect().top)))
   expect(tops.length).toBeGreaterThan(1)
   expect(new Set(tops).size).toBe(1)
+})
+
+test("a dashboard figure whose source fails says it is unavailable, and the other figures and the panels still show, on a load and a change of period", async ({
+  appPage,
+  page,
+}) => {
+  const { id } = await builtServerFunction("getNewSubscribers")
+  const failing = statOf({ page, label: newsletterDashboardMessages.newSubscribers })
+  const working = [paymentsDashboardMessages.netRevenue, paymentsDashboardMessages.paidOrders, authDashboardMessages.signups.title, coursesDashboardMessages.newLearners]
+  await signInAsAdmin(page)
+  await page.setExtraHTTPHeaders({ [FAILING_TABLE_HEADER]: getTableName(newsletterSubscriber), [IP_ADDRESS_HEADER]: ownAddress() })
+
+  await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+  for (const label of working) {
+    await expect(statOf({ page, label })).toContainText("30 days")
+  }
+  const activity = panel({ page, title: pagesAdminDashboardMessages.activity.title })
+  await expect(activity.getByRole("listitem").or(activity.getByText(auditLogMessages.empty, { exact: true })).first()).toBeVisible()
+  await expect(panel({ page, title: pagesAdminDashboardMessages.users.title }).getByRole("list").getByRole("link")).not.toHaveCount(0)
+  await failing.waitFor()
+  await expect(failing).toHaveText(pagesAdminDashboardMessages.unavailable.stat)
+  await expect(page.getByText(pagesAdminDashboardMessages.unavailable.panel)).toHaveCount(0)
+
+  const periodFailed = failedAnswer({ page, path: `${SERVER_FUNCTION_PATH}${id}` })
+  await page.getByRole("radio", { name: rangeLabel(TIME_RANGE.LAST_90_DAYS) }).click()
+  await expect(page).toHaveURL(new RegExp(`\\?period=${TIME_RANGE.LAST_90_DAYS}$`, "u"))
+  for (const label of working) {
+    await expect(statOf({ page, label })).toContainText("90 days")
+  }
+  await periodFailed
+  await failing.waitFor()
+  await expect(failing).toHaveText(pagesAdminDashboardMessages.unavailable.stat)
 })
 
 test.describe("on a 360 px phone", () => {

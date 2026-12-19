@@ -113,7 +113,7 @@ describe("the flow inventory", () => {
     expect(rows).toContainEqual([
       "cli-init-project",
       expect.any(String),
-      expect.stringMatching(/^The published CLI asks for the bundle of its own release/u),
+      expect.stringMatching(/^The published CLI writes a project only from a bundle whose digest equals the one its release pinned/u),
       "",
     ])
     expect(captionOf("cli-init-project")).toBe(translator("en-US")(`flow-features.${FLOW_FEATURE.CLI_API}`))

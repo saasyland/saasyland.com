@@ -1026,7 +1026,7 @@ export const LICENSE_FLOWS = [
     id: "cli-init-project",
     outcome: "The published CLI's init, with an activated licence, downloads the bundle for the chosen answers and writes the project",
     reason:
-      "The published CLI asks for the bundle of its own release, downloads it from the https address the API contract requires and accepts it only when its digest matches the one the release pinned, while the browser suite's Worker serves plain http and holds only a fixture bundle; the journey stops at the licence commands. After each production deploy, src/platform/ci/verify-cli-journey.ts runs the published CLI's init --dry-run with a test licence against saasyland.com, which downloads and checks that bundle and plans the project without writing it.",
+      "The published CLI writes a project only from a bundle whose digest equals the one its release pinned in its bundle-digests.json, so the one bundle it accepts is its release's own, built from the private, unlicensed @saasyland/templates; this repository is public and cannot hold that bundle, the browser suite's Worker holds only a fixture bundle, and it serves plain http where the API contract requires an https bundle URL. The CLI repository's init.smoke.test.ts runs the built CLI's init against a bundle built from the release's templates and served over https from a local storage, cli-licence-api.spec.ts checks the URL, digest and size the Worker signs for a bundle, and after each production deploy src/platform/ci/verify-cli-journey.ts runs the published CLI's init --dry-run with a test licence against saasyland.com, which downloads and checks that bundle and plans the project without writing it.",
     status: FLOW_STATUS.MISSING,
   },
   {

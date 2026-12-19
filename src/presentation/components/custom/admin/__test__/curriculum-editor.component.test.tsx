@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_MUTATION_KEYS, COURSE_STATUS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
@@ -22,11 +23,22 @@ import errors from "~/messages/en-US/errors.json"
 import labels from "~/messages/en-US/pages.admin.courses.json"
 
 const reorder = vi.hoisted(() => vi.fn<NonNullable<typeof reorderCurriculumMutation.mutationFn>>())
+const storedEditor = vi.hoisted(() => vi.fn<() => Course["editor"]>())
 const localUpload = vi.hoisted(() => vi.fn<(lessonId: string) => LocalVideoUpload | undefined>())
 
 vi.mock(import("~/src/modules/course/use-cases/reorder-curriculum"), () => ({
   reorderCurriculumMutation: { mutationFn: reorder, mutationKey: COURSE_MUTATION_KEYS.REORDER_CURRICULUM },
 }))
+vi.mock(import("~/src/modules/course/use-cases/get-course-editor"), async (importOriginal) => {
+  const original = await importOriginal()
+
+  return {
+    courseEditorQuery: (input: Course["getCourseEditor"]) => ({
+      ...original.courseEditorQuery(input),
+      queryFn: () => storedEditor(),
+    }),
+  }
+})
 vi.mock(import("~/src/hooks/use-video-upload"), async (importOriginal) => ({
   ...(await importOriginal()),
   useVideoUpload: (lessonId: string) => ({ cancel: vi.fn(), start: vi.fn(), upload: localUpload(lessonId) }),
@@ -98,6 +110,43 @@ const EDITOR: Course["editor"] = {
   },
 }
 
+const LESSONS = EDITOR.chapters.flatMap((chapter) => chapter.lessons)
+
+const editorInOrder = ({ chapters }: Course["reorderCurriculum"]): Course["editor"] => ({
+  ...EDITOR,
+  chapters: chapters.flatMap(({ chapterId, lessonIds }, chapterIndex) =>
+    EDITOR.chapters
+      .filter(({ id }) => id === chapterId)
+      .map((stored) =>
+        Object.assign(structuredClone(stored), {
+          lessons: lessonIds
+            .flatMap((lessonId) => LESSONS.filter(({ id }) => id === lessonId))
+            .map((item, lessonIndex) => Object.assign(structuredClone(item), { chapterId, position: lessonIndex + FIRST_POSITION })),
+          position: chapterIndex + FIRST_POSITION,
+        }),
+      ),
+  ),
+})
+
+const holdSaves = (): (() => void) => {
+  const pending: (() => void)[] = []
+  reorder.mockImplementation((input) => {
+    const { promise, resolve } = Promise.withResolvers<Awaited<ReturnType<typeof reorder>>>()
+    pending.push(() => {
+      storedEditor.mockReturnValue(editorInOrder(input))
+      resolve({ courseId: input.courseId, moved: 1 })
+    })
+
+    return promise
+  })
+
+  return () => {
+    act(() => {
+      pending.shift()?.()
+    })
+  }
+}
+
 const Harness = (): JSX.Element => {
   const { data } = useSuspenseQuery(courseEditorQuery({ courseId: COURSE_ID }))
 
@@ -107,7 +156,6 @@ const Harness = (): JSX.Element => {
 const renderCurriculum = () => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(courseEditorQuery({ courseId: COURSE_ID }).queryKey, EDITOR)
-  vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   renderAdmin({ path: `/admin/courses/${COURSE_ID}`, queryClient, ui: <Harness /> })
 
   return { queryClient, user: userEvent.setup({ delay: null }) }
@@ -150,7 +198,12 @@ const dragWithKeyboard = async ({
 }
 
 beforeEach(() => {
-  reorder.mockResolvedValue({ courseId: COURSE_ID, moved: 2 })
+  storedEditor.mockReturnValue(EDITOR)
+  reorder.mockImplementation((input) => {
+    storedEditor.mockReturnValue(editorInOrder(input))
+
+    return Promise.resolve({ courseId: input.courseId, moved: 2 })
+  })
   localUpload.mockReset()
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
@@ -222,6 +275,56 @@ describe("curriculum order", () => {
     await waitFor(() => {
       expect(rowTitles()).toStrictEqual(["Foundations", "Boundaries", "Sessions", "Product", "Billing"])
     })
+  })
+})
+
+describe("curriculum moves while a save is pending", () => {
+  it("keeps a move made before the save ahead of it lands, and saves the order with every move", async () => {
+    const releaseSave = holdSaves()
+    const { queryClient, user } = renderCurriculum()
+
+    await dragWithKeyboard({
+      name: "Sessions",
+      start: "Insert between Sessions and Product",
+      steps: [["{ArrowDown}", "Insert between Product and Billing"]],
+      user,
+    })
+    await dragWithKeyboard({
+      name: "Boundaries",
+      start: "Insert between Boundaries and Product",
+      steps: [["{ArrowDown}", "Insert between Product and Sessions"]],
+      user,
+    })
+    releaseSave()
+    await waitFor(() => {
+      expect(reorder).toHaveBeenCalledTimes(2)
+    })
+    await dragWithKeyboard({
+      name: "Sessions",
+      start: "Insert between Sessions and Billing",
+      steps: [["{ArrowDown}", "Insert after Billing"]],
+      user,
+    })
+    releaseSave()
+    await waitFor(() => {
+      expect(reorder).toHaveBeenCalledTimes(3)
+    })
+    releaseSave()
+    await waitFor(() => {
+      expect(queryClient.isMutating()).toBe(0)
+    })
+
+    expect(reorder).toHaveBeenLastCalledWith(
+      {
+        chapters: [
+          { chapterId: "foundations", lessonIds: [] },
+          { chapterId: "product", lessonIds: ["boundaries", "billing", "sessions"] },
+        ],
+        courseId: COURSE_ID,
+      },
+      expect.anything(),
+    )
+    expect(rowTitles()).toStrictEqual(["Foundations", "Product", "Boundaries", "Billing", "Sessions"])
   })
 })
 

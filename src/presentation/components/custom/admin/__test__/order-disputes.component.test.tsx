@@ -87,7 +87,7 @@ describe("payment disputes on the order page", () => {
     })
 
     const [open, lost] = within(await card()).getAllByRole("listitem")
-    if (open === undefined || lost === undefined) {
+    if (!open || !lost) {
       throw new Error("Both disputes must be listed")
     }
 

@@ -1,6 +1,6 @@
 import { queryOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { type SQL, and, asc, count, desc, eq, inArray, max, sql } from "drizzle-orm"
+import { and, asc, count, desc, eq, inArray, max, sql } from "drizzle-orm"
 import type { SQLiteSelect } from "drizzle-orm/sqlite-core"
 
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
@@ -40,7 +40,7 @@ const matching = ({
 }: {
   readonly options: Order["customerFilters"]
   readonly search: string
-}): SQL | undefined =>
+}) =>
   and(
     ...anyContains({ columns: CUSTOMER_TEXT, text: search }),
     ...anyContains({ columns: CUSTOMER_TEXT, text: customer }),

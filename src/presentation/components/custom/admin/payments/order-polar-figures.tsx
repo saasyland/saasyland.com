@@ -2,12 +2,12 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
+import { isCountryCode } from "~/src/modules/_core/utils/country"
 import { ORDER_POLAR_AMOUNTS, ORDER_POLAR_DETAILS } from "~/src/modules/order/order.constants"
 import type { Order } from "~/src/modules/order/order.types"
 
-import { AnchorButton } from "~/src/presentation/components/shadcn/button"
-
 import { DetailRow } from "~/src/presentation/components/custom/admin/detail-row"
+import { OrderInvoice } from "~/src/presentation/components/custom/admin/payments/order-invoice"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 
@@ -16,40 +16,20 @@ type PolarDetail = (typeof ORDER_POLAR_DETAILS)[number]
 export const OrderPolarFigures = ({ live }: { readonly live: Order["polarOrder"] }): JSX.Element => {
   const t = useTranslations()
 
-  const given = (value: string | null | undefined): string => {
-    if (value === null || value === undefined || value.length === 0) {
-      return t("pages.admin.orders.detail.none")
-    }
+  const none = t("pages.admin.orders.detail.none")
 
-    return value
-  }
+  const given = (text: string): string => (text.length > 0 ? text : none)
 
-  const country = (code: Order["polarOrder"]["billingCountry"]): string => {
-    if (code === undefined) {
-      return t("pages.admin.orders.detail.none")
-    }
-
-    return t(`countries.${code}`)
-  }
-
-  const discount = (): string => {
-    if (live.discountName === undefined) {
-      return t("pages.admin.orders.detail.none")
-    }
-
-    if (live.discountCode === undefined || live.discountCode === null) {
-      return live.discountName
-    }
-
-    return t("pages.admin.orders.discount.withCode", { code: live.discountCode, name: live.discountName })
-  }
+  const discountCode = live.discountCode ?? ""
+  const discountName = given(live.discountName ?? "")
 
   const values: Record<PolarDetail, JSX.Element | string> = {
-    billingCountry: country(live.billingCountry),
-    billingName: given(live.billingName),
-    customerEmail: given(live.customerEmail),
-    customerName: given(live.customerName),
-    discountName: discount(),
+    billingCountry: isCountryCode(live.billingCountry) ? t(`countries.${live.billingCountry}`) : none,
+    billingName: given(live.billingName ?? ""),
+    customerEmail: given(live.customerEmail ?? ""),
+    customerName: given(live.customerName ?? ""),
+    discountName:
+      discountCode.length > 0 ? t("pages.admin.orders.discount.withCode", { code: discountCode, name: discountName }) : discountName,
     status: <OrderStatusBadge status={live.orderStatus} />,
   }
 
@@ -69,12 +49,7 @@ export const OrderPolarFigures = ({ live }: { readonly live: Order["polarOrder"]
           </DetailRow>
         ))}
       </dl>
-      {live.invoiceUrl !== undefined && (
-        <AnchorButton className="w-fit" href={live.invoiceUrl} rel="noreferrer" size="sm" target="_blank" variant="outline">
-          {t("pages.admin.orders.detail.polar.invoice")}
-        </AnchorButton>
-      )}
-      {live.invoiceUrl === undefined && <p className="text-sm text-muted-foreground">{t("pages.admin.orders.detail.polar.noInvoice")}</p>}
+      <OrderInvoice invoiceUrl={live.invoiceUrl} />
     </div>
   )
 }

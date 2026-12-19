@@ -4,6 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { isCountryCode } from "~/src/modules/_core/utils/country"
 import { ORDER_MIRROR_DETAILS } from "~/src/modules/order/order.constants"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 
@@ -25,63 +26,27 @@ export const OrderSummary = (): JSX.Element => {
 
   const { order } = useSuspenseQuery(getOrderQuery({ orderId })).data
 
-  const optional = (value: string | null): string => {
-    if (value === null) {
-      return t("pages.admin.orders.detail.none")
+  const none = t("pages.admin.orders.detail.none")
+
+  const copied = (term?: ReactNode): ReactNode => {
+    if (order.termsCopied) {
+      return term ?? none
     }
 
-    return value
-  }
-
-  const notCopied = t("pages.admin.orders.detail.mirror.notCopied")
-
-  const discount = (): ReactNode => {
-    if (!order.termsCopied) {
-      return notCopied
-    }
-
-    if (order.discount === undefined) {
-      return t("pages.admin.orders.detail.none")
-    }
-
-    return discountLabel(order.discount)
-  }
-
-  const discountAmount = (): ReactNode => {
-    if (!order.termsCopied) {
-      return notCopied
-    }
-
-    if (order.discount === undefined) {
-      return t("pages.admin.orders.detail.none")
-    }
-
-    return <MoneyAmount money={order.discount.amount} />
-  }
-
-  const country = (): ReactNode => {
-    if (!order.termsCopied) {
-      return notCopied
-    }
-
-    if (order.billingCountry === undefined) {
-      return t("pages.admin.orders.detail.none")
-    }
-
-    return t(`countries.${order.billingCountry}`)
+    return t("pages.admin.orders.detail.mirror.notCopied")
   }
 
   const values: Record<MirrorDetail, ReactNode> = {
-    billingCountry: country(),
+    billingCountry: copied(isCountryCode(order.billingCountry) ? t(`countries.${order.billingCountry}`) : none),
     changedAt: t("dates.dateTime", { value: order.changedAt }),
     customerId: <span className="font-mono text-spec">{order.customerId}</span>,
-    discount: discount(),
-    discountAmount: discountAmount(),
-    invoiceNumber: optional(order.invoiceNumber),
+    discount: copied(order.discount && discountLabel(order.discount)),
+    discountAmount: copied(order.discount && <MoneyAmount money={order.discount.amount} />),
+    invoiceNumber: order.invoiceNumber ?? none,
     placedAt: t("dates.dateTime", { value: order.placedAt }),
     product: order.description,
     refunded: <MoneyAmount money={order.refunded} />,
-    subscription: optional(order.subscriptionId),
+    subscription: order.subscriptionId ?? none,
     total: <MoneyAmount money={order.total} />,
   }
 

@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
 import { COUNTRIES, type CountryCode } from "~/src/modules/_core/constants/country"
 import { CURRENCIES } from "~/src/modules/_core/constants/currency"
-import { requestCountry } from "~/src/modules/_core/utils/country"
+import { isCountryCode, requestCountry } from "~/src/modules/_core/utils/country"
 
 describe("country catalog", () => {
   it("keeps alpha-2 codes unique and uppercase", () => {
@@ -27,6 +27,16 @@ describe("country catalog", () => {
     const us: CountryCode = "US"
     const entry = COUNTRIES.find((country) => country.alpha2 === us)
     expect(entry).toMatchObject({ alpha3: "USA", currency: "USD", numeric: "840" })
+  })
+})
+
+describe("isCountryCode", () => {
+  it("accepts a code of the catalogue as it is written there", () => {
+    expect(isCountryCode("PL")).toBe(true)
+  })
+
+  it.each(["XX", "pl", "", undefined])("refuses %j, which is no code of the catalogue", (value) => {
+    expect(isCountryCode(value)).toBe(false)
   })
 })
 

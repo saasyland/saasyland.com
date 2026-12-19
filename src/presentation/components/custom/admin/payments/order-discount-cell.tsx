@@ -12,16 +12,16 @@ export const OrderDiscountCell = ({ discount }: Readonly<Pick<Order["listRow"], 
   const t = useTranslations()
   const discountLabel = useDiscountLabel()
 
-  if (discount === undefined) {
-    return <span className="text-sm text-muted-foreground">{t("pages.admin.orders.table.noDiscount")}</span>
+  if (discount) {
+    return (
+      <div className="flex max-w-48 min-w-0 flex-col text-sm">
+        <span className="truncate text-foreground">{discountLabel(discount)}</span>
+        <span className="text-spec text-muted-foreground">
+          <MoneyAmount money={discount.amount} />
+        </span>
+      </div>
+    )
   }
 
-  return (
-    <div className="flex max-w-48 min-w-0 flex-col text-sm">
-      <span className="truncate text-foreground">{discountLabel(discount)}</span>
-      <span className="text-spec text-muted-foreground">
-        <MoneyAmount money={discount.amount} />
-      </span>
-    </div>
-  )
+  return <span className="text-sm text-muted-foreground">{t("pages.admin.orders.table.noDiscount")}</span>
 }

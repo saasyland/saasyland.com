@@ -87,7 +87,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.discount"),
           meta: {
-            export: ({ discount }) => (discount === undefined ? "" : discountLabel(discount)),
+            export: ({ discount }) => (discount ? discountLabel(discount) : ""),
 
             filter: {
               kind: DATA_GRID_FILTER.SELECT,

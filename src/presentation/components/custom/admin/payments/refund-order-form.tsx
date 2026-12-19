@@ -25,11 +25,6 @@ import { RefundAmountField } from "~/src/presentation/components/custom/admin/pa
 import { RefundCommentField } from "~/src/presentation/components/custom/admin/payments/refund-comment-field"
 import { RefundReasonField } from "~/src/presentation/components/custom/admin/payments/refund-reason-field"
 
-const REFUND_ERROR_MESSAGES: Readonly<Record<string, "inProgress" | "refused">> = {
-  [ERROR_CODES.CONFLICT]: "inProgress",
-  [ERROR_CODES.VALIDATION]: "refused",
-}
-
 interface RefundOrderFormProps {
   readonly onRefunded: () => void
   readonly orderId: string
@@ -43,12 +38,16 @@ export const RefundOrderForm = ({ onRefunded, orderId, refundable }: RefundOrder
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
+  const refusals: Readonly<Record<string, string>> = {
+    [ERROR_CODES.CONFLICT]: t("inProgress"),
+    [ERROR_CODES.VALIDATION]: t("refused"),
+  }
+
   const refund = useMutation({
     ...refundOrderMutation,
 
     onError: (error) => {
-      const refusal = REFUND_ERROR_MESSAGES[error.message]
-      toast.error(refusal === undefined ? errorMessage(error) : t(refusal))
+      toast.error(refusals[error.message] ?? errorMessage(error))
     },
 
     onSuccess: async ({ amount }) => {

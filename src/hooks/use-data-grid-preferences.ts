@@ -96,6 +96,12 @@ const valueOf = (preferences: DataGridPreferences): string => {
   return JSON.stringify(preferences)
 }
 
+const notify = (): void => {
+  for (const listener of listeners) {
+    listener()
+  }
+}
+
 const save = ({ id, preferences }: { readonly id: string; readonly preferences: DataGridPreferences }): void => {
   const value = valueOf(preferences)
   if (encodeURIComponent(value).length <= DATA_GRID_COOKIE.MAX_VALUE_LENGTH) {
@@ -113,9 +119,7 @@ const save = ({ id, preferences }: { readonly id: string; readonly preferences: 
     keptForTheVisit.set(id, preferences)
   }
 
-  for (const listener of listeners) {
-    listener()
-  }
+  notify()
 }
 
 const subscribe = (listener: () => void): (() => void) => {
@@ -129,7 +133,9 @@ const subscribe = (listener: () => void): (() => void) => {
 export const dataGridPageSize = (id: string): PageSize => requestPreferences(id).pageSize ?? DEFAULT_PAGE_SIZE
 
 export interface DataGridPreferencesState {
+  readonly commit: () => void
   readonly preferences: DataGridPreferences
+  readonly preview: (change: DataGridPreferences) => void
   readonly reset: () => void
   readonly update: (change: DataGridPreferences) => void
 }
@@ -142,7 +148,16 @@ export const useDataGridPreferences = (id: string): DataGridPreferencesState => 
   )
 
   return {
+    commit: () => {
+      save({ id, preferences: browserPreferences(id) })
+    },
+
     preferences,
+
+    preview: (change) => {
+      keptForTheVisit.set(id, { ...browserPreferences(id), ...change })
+      notify()
+    },
 
     reset: () => {
       save({ id, preferences: NO_PREFERENCES })

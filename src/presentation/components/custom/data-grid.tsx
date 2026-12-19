@@ -256,7 +256,7 @@ const useGridLayout = <TData extends DataGridRow>({
   readonly fixed: FixedColumns
   readonly id: string
 }) => {
-  const { preferences, reset, update } = useDataGridPreferences(id)
+  const { commit, preferences, preview, reset, update } = useDataGridPreferences(id)
   const defaults = useMemo(() => ({ columnPinning: defaultPinning(columns), columnVisibility: defaultVisibility(columns) }), [columns])
   const columnPinning = useMemo(
     () => withFixedColumnsPinned({ fixedColumns: fixed, pinning: preferences.columnPinning ?? defaults.columnPinning }),
@@ -270,6 +270,7 @@ const useGridLayout = <TData extends DataGridRow>({
   const columnSizing = preferences.columnSizing ?? NO_SIZING
 
   return {
+    commitSizing: commit,
     density: preferences.density ?? DATA_GRID_DENSITY.COMFORTABLE,
     isChanged: Object.keys(preferences).length > 0,
 
@@ -284,7 +285,7 @@ const useGridLayout = <TData extends DataGridRow>({
     },
 
     onColumnSizingChange: (updater: Updater<ColumnSizingState>) => {
-      update({ columnSizing: functionalUpdate(updater, columnSizing) })
+      preview({ columnSizing: functionalUpdate(updater, columnSizing) })
     },
 
     onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) => {
@@ -604,6 +605,7 @@ const useDataGrid = <TData extends DataGridRow>({
     manualPagination: isServer,
     manualSorting: isServer,
     maxMultiSortColCount: MAX_SORTED_COLUMNS,
+    meta: { commitSizing: layout.commitSizing },
     onColumnFiltersChange: grid.onColumnFiltersChange,
     onColumnOrderChange: layout.onColumnOrderChange,
     onColumnPinningChange: layout.onColumnPinningChange,

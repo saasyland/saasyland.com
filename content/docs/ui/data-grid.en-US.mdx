@@ -106,7 +106,7 @@ The admin rearranges the grid, and the browser keeps it in one cookie per grid, 
 - **Columns menu.** Shows and hides every column that may hide.
 - **Column menu.** Each header's ⋮ button sorts ascending or descending, clears the sorting, pins the column to the left or the right, unpins it, moves it one place left or right within its side, and hides it.
 - **Dragging.** A header dragged onto another header of the same side takes its place.
-- **Resizing.** The edge of a header drags to resize; it is also a separator that the arrow keys widen or narrow, and a double click puts the starting width back.
+- **Resizing.** The edge of a header drags to resize; it is also a separator that the arrow keys widen or narrow, and a double click puts the starting width back. The column follows the pointer while it drags, and the cookie is written once, when the drag ends.
 - **Sorting.** Pressing a header sorts by it; with Shift it adds the column to the sorting, up to <RepositoryFact name="dataGridMaxSortedColumns" /> columns, numbered in the header.
 - **Density.** Comfortable or compact rows.
 - **Page size.** <RepositoryFact name="dataGridPageSizes" /> rows per page. A grid starts at `DEFAULT_PAGE_SIZE`, <RepositoryFact name="defaultPageSize" />, until the admin picks a size, which the grid remembers.

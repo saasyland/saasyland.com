@@ -8,11 +8,10 @@ import { claimReload, isStaleBuildError, whenPageStays } from "~/src/lib/stale-b
 export const useStaleBuildReload = (error: unknown): boolean => {
   const router = useRouter()
   const queryErrorResetBoundary = useQueryErrorResetBoundary()
-  const [reportedError, setReportedError] = useState<unknown>()
+  const [errorAfterReload, setErrorAfterReload] = useState<unknown>()
 
   useEffect(() => {
     const report = (): void => {
-      setReportedError(error)
       console.error(error)
       queryErrorResetBoundary.reset()
     }
@@ -31,9 +30,10 @@ export const useStaleBuildReload = (error: unknown): boolean => {
         return
       }
 
+      setErrorAfterReload(error)
       report()
     })
   }, [error, queryErrorResetBoundary, router])
 
-  return isStaleBuildError(error) && reportedError !== error
+  return isStaleBuildError(error) && errorAfterReload !== error
 }

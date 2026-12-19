@@ -1,7 +1,4 @@
 import {
-  type CellData,
-  type RowData,
-  type TableFeatures,
   columnFilteringFeature,
   columnOrderingFeature,
   columnPinningFeature,
@@ -44,12 +41,12 @@ export const isDateInRange = (
 ): boolean => value instanceof Date && value.getTime() >= from && value.getTime() <= to
 
 const filterFn_numberInRange = constructFilterFn({
-  autoRemove: (range: DataGridNumberRange) => range.min === undefined && range.max === undefined,
+  autoRemove: ({ max, min }: DataGridNumberRange) => !Number.isFinite(min) && !Number.isFinite(max),
   filter: isNumberInRange,
 })
 
 const filterFn_dateInRange = constructFilterFn({
-  autoRemove: (range: DataGridDateRange) => range.from === undefined && range.to === undefined,
+  autoRemove: ({ from, to }: DataGridDateRange) => !Number.isFinite(from) && !Number.isFinite(to),
   filter: isDateInRange,
 })
 
@@ -125,25 +122,10 @@ export const DATA_GRID_PIN = {
   START: "start",
 } as const
 
-type DataGridPin = (typeof DATA_GRID_PIN)[keyof typeof DATA_GRID_PIN]
+export type DataGridPin = (typeof DATA_GRID_PIN)[keyof typeof DATA_GRID_PIN]
 
 export const DATA_GRID_ALIGN = {
   END: "end",
 } as const
 
 export type DataGridAlign = (typeof DATA_GRID_ALIGN)[keyof typeof DATA_GRID_ALIGN]
-
-declare module "@tanstack/react-table" {
-  interface TableMeta<in out TFeatures extends TableFeatures, in out TData extends RowData> {
-    readonly commitSizing: () => void
-  }
-
-  interface ColumnMeta<in out TFeatures extends TableFeatures, in out TData extends RowData, TValue extends CellData = CellData> {
-    readonly align?: DataGridAlign
-    readonly export?: (row: TData) => string
-    readonly filter?: DataGridFilter
-    readonly hidden?: boolean
-    readonly minGridWidth?: number
-    readonly pinned?: DataGridPin
-  }
-}

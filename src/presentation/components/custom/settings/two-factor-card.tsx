@@ -22,11 +22,17 @@ import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/t
 export const TwoFactorCard = (): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
 
-  const [intent, setIntent] = useState<TwoFactorIntent>()
+  const [intent, setIntent] = useState<TwoFactorIntent>(TWO_FACTOR_INTENT.ENABLE)
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   const user = useSuspenseQuery(getCurrentSessionQuery).data?.user
   const hasPassword = useSuspenseQuery(listAccountsQuery).data.some(({ providerId }) => providerId === AUTH_PROVIDER.CREDENTIAL)
   const isPending = useIsMutating({ mutationKey: TWO_FACTOR_MUTATION_KEYS.ALL }) > 0
+
+  const openDialog = (nextIntent: TwoFactorIntent): void => {
+    setIntent(nextIntent)
+    setIsDialogOpen(true)
+  }
 
   const isEnabled = user?.twoFactorEnabled === true
   const consoleNeedsTwoFactor = lacksStaffTwoFactor({ role: user?.role, twoFactorEnabled: user?.twoFactorEnabled })
@@ -53,7 +59,7 @@ export const TwoFactorCard = (): JSX.Element => {
             <Button
               isDisabled={isPending}
               onPress={() => {
-                setIntent(TWO_FACTOR_INTENT.REGENERATE)
+                openDialog(TWO_FACTOR_INTENT.REGENERATE)
               }}
               size="sm"
               variant="outline"
@@ -65,7 +71,7 @@ export const TwoFactorCard = (): JSX.Element => {
             <Button
               isDisabled={isPending}
               onPress={() => {
-                setIntent(TWO_FACTOR_INTENT.DISABLE)
+                openDialog(TWO_FACTOR_INTENT.DISABLE)
               }}
               size="sm"
               variant="outline"
@@ -77,7 +83,7 @@ export const TwoFactorCard = (): JSX.Element => {
             <Button
               isDisabled={isPending}
               onPress={() => {
-                setIntent(TWO_FACTOR_INTENT.ENABLE)
+                openDialog(TWO_FACTOR_INTENT.ENABLE)
               }}
               size="sm"
             >
@@ -88,8 +94,9 @@ export const TwoFactorCard = (): JSX.Element => {
       )}
       <TwoFactorDialog
         intent={intent}
+        isOpen={isDialogOpen}
         onClose={() => {
-          setIntent(undefined)
+          setIsDialogOpen(false)
         }}
       />
     </Field>

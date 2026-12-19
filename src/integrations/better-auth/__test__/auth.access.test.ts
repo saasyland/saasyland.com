@@ -1,7 +1,7 @@
 import { adminAc, defaultStatements } from "better-auth/plugins/admin/access"
 import { describe, expect, it } from "vite-plus/test"
 
-import { APP_STATEMENTS, ROLES, ac, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
+import { APP_STATEMENTS, ROLES, ac, hasPermission, isStaff, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
 describe("role permission config", () => {
@@ -64,6 +64,19 @@ describe("has permission", () => {
     expect(hasPermission({ permission: { admin: ["access"] }, role: "unknown-role" })).toBe(false)
     expect(hasPermission({ permission: { admin: ["access"] }, role: `customer,${ROLE_CODES.ADMIN}` })).toBe(false)
   })
+})
+
+describe("staff", () => {
+  it.each([ROLE_CODES.ADMIN, ROLE_CODES.EDITOR])("counts a %s as staff, who opens the admin console", (role) => {
+    expect(isStaff(role)).toBe(true)
+  })
+
+  it.each([ROLE_CODES.CUSTOMER, "", "unknown-role", `${ROLE_CODES.CUSTOMER},${ROLE_CODES.ADMIN}`, null, undefined])(
+    "does not count %j as staff",
+    (role) => {
+      expect(isStaff(role)).toBe(false)
+    },
+  )
 })
 
 describe("staff two-factor requirement", () => {

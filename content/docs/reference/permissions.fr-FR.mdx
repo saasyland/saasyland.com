@@ -31,7 +31,7 @@ Chaque cas d’usage de `src/modules/*/use-cases/`, sous le nom de son fichier, 
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Cas d'usage"]} />
 
-Les server functions sans `authorized` exécutent `withRequest` ou `withRateLimit` et n’ont besoin d’aucune session : <RepositoryFact name="publicUseCases" />. Hors des fonctions serveur, `requireAdmin` sur le layout `/admin` et la redirection après la connexion vérifient `admin: ["access"]` avec `hasPermission`, et `resolveViewer` (`lesson.viewer.ts`) permet aux détenteurs de `course: ["read"]` de regarder chaque leçon et de télécharger ses ressources, quel que soit son niveau d’accès.
+Les server functions sans `authorized` exécutent `withRequest` ou `withRateLimit` et n’ont besoin d’aucune session : <RepositoryFact name="publicUseCases" />. Hors des fonctions serveur, `requireAdmin` sur le layout `/admin` et la redirection après la connexion vérifient `admin: ["access"]` avec `isStaff`, et `resolveViewer` (`lesson.viewer.ts`) permet aux détenteurs de `course: ["read"]` de regarder chaque leçon et de télécharger ses ressources, quel que soit son niveau d’accès.
 
 Aucune fonction serveur ne vérifie <RepositoryFact name="uncheckedStatements" /> ; la route `/preview/landing` vérifie `page: ["update"]` avec `requirePermission`.
 
@@ -40,11 +40,11 @@ Aucune fonction serveur ne vérifie <RepositoryFact name="uncheckedStatements" /
 Les fonctions serveur utilisent le middleware, par exemple `authorized({ category: ["read"] })`. Le reste du code appelle `hasPermission`, comme le font les guards de route :
 
 ```ts
-const isAdmin = (role: string | null | undefined): boolean => hasPermission({ permission: { admin: ["access"] }, role })
+export const isStaff = (role: string | null | undefined): boolean => hasPermission({ permission: STAFF_PERMISSION, role })
 
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
-  if (!isAdmin(result.session.user.role)) {
+  if (!isStaff(result.session.user.role)) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 

@@ -33,7 +33,7 @@ metaDescription: "ロールごとの権限ステートメントと、それら�
 
 <RepositoryTable name="permissionChecks" columns={["ミドルウェア", "ユースケース"]} />
 
-`authorized` を使わないサーバー関数は `withRequest` または `withRateLimit` を実行し、セッションを必要としません: <RepositoryFact name="publicUseCases" />。サーバー関数の外では、`/admin` レイアウトの `requireAdmin` とサインイン後のリダイレクトが `hasPermission` で `admin: ["access"]` を確認し、`resolveViewer`（`lesson.viewer.ts`）は `course: ["read"]` を持つユーザーに、レッスンのアクセスレベルにかかわらずすべてのレッスンの視聴と教材のダウンロードを許可します。
+`authorized` を使わないサーバー関数は `withRequest` または `withRateLimit` を実行し、セッションを必要としません: <RepositoryFact name="publicUseCases" />。サーバー関数の外では、`/admin` レイアウトの `requireAdmin` とサインイン後のリダイレクトが `isStaff` で `admin: ["access"]` を確認し、`resolveViewer`（`lesson.viewer.ts`）は `course: ["read"]` を持つユーザーに、レッスンのアクセスレベルにかかわらずすべてのレッスンの視聴と教材のダウンロードを許可します。
 
 <RepositoryFact name="uncheckedStatements" /> をチェックするサーバー関数はありません。`/preview/landing` のルートは `requirePermission` で
 `page: ["update"]` をチェックします。
@@ -43,11 +43,11 @@ metaDescription: "ロールごとの権限ステートメントと、それら�
 サーバー関数では、`authorized({ category: ["read"] })` のようにミドルウェアを使います。それ以外のコードでは、ルートガードと同じように `hasPermission` を呼び出します。
 
 ```ts
-const isAdmin = (role: string | null | undefined): boolean => hasPermission({ permission: { admin: ["access"] }, role })
+export const isStaff = (role: string | null | undefined): boolean => hasPermission({ permission: STAFF_PERMISSION, role })
 
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
-  if (!isAdmin(result.session.user.role)) {
+  if (!isStaff(result.session.user.role)) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 

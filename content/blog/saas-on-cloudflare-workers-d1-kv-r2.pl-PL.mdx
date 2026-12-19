@@ -210,7 +210,7 @@ Pozwól magazynowi zasobów odpowiadać bezpośrednio, gdy odpowiedź jest taka 
 saasyland.com pozwala magazynowi zasobów serwować każdy plik, który w nim jest, a dla całej reszty, w tym dla każdej strony, uruchamia swojego Workera:
 
 ```ts title="cloudflare.config.ts"
-    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
+  assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
 Gdy `htmlHandling` ma wartość `none`, magazyn zasobów serwuje plik tylko pod jego własną nazwą. Prerenderowana strona jest zapisana jako `<path>/index.html`, więc adres strony nie pasuje do żadnego pliku i trafia do Workera, tak samo jak żądanie pliku, którego brakuje. Nie wykluczaj ścieżki regułą negującą, taką jak `!/assets/*`, gdy jej pliki trafiają do cache na długo: na żądanie objęte regułą negującą Cloudflare odpowiada sam, także wtedy, gdy pliku brakuje, z nagłówkami, które `_headers` nadaje tej ścieżce, a przeglądarka, która prosi o nowy skrypt, gdy wdrożenie nie dotarło jeszcze do wszystkich lokalizacji, przechowuje odpowiedź `404` tak długo, jak przechowywałaby skrypt.

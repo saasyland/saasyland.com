@@ -214,7 +214,7 @@ Lass den Asset-Speicher direkt antworten, wenn die Antwort für alle gleich ist:
 saasyland.com lässt den Asset-Speicher für jede Datei antworten, die er hat, und führt für alles andere seinen Worker aus, also auch für jede Seite:
 
 ```ts title="cloudflare.config.ts"
-    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
+  assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
 Steht `htmlHandling` auf `none`, liefert der Asset-Speicher eine Datei nur unter ihrem eigenen Namen aus. Eine vorgerenderte Seite ist als `<path>/index.html` gespeichert, also passt die Adresse einer Seite zu keiner Datei und erreicht den Worker, ebenso wie ein Request nach einer Datei, die fehlt. Schließ keinen Pfad mit einer negativen Regel wie `!/assets/*` aus, wenn seine Dateien lange gecacht werden: Cloudflare beantwortet einen Request unter einer negativen Regel selbst, auch wenn die Datei fehlt, mit den Headern, die `_headers` dem Pfad gibt, und ein Browser, der nach einem neuen Skript fragt, solange sich ein Deployment noch verteilt, behält die `404`-Antwort so lange, wie er das Skript behalten würde.

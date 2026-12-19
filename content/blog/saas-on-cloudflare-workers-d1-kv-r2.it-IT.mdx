@@ -213,7 +213,7 @@ Lascia rispondere direttamente l’archivio dei file statici quando la risposta 
 saasyland.com lascia che l’archivio dei file statici serva ogni file che contiene ed esegue il suo Worker per tutto il resto, comprese tutte le pagine:
 
 ```ts title="cloudflare.config.ts"
-    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
+  assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
 Con `htmlHandling` impostato su `none`, l’archivio dei file statici serve un file solo con il proprio nome. Una pagina prerenderizzata è salvata come `<path>/index.html`, quindi l’indirizzo di una pagina non corrisponde ad alcun file e raggiunge il Worker, e lo stesso vale per la richiesta di un file mancante. Non escludere un percorso con una regola negativa come `!/assets/*` quando i suoi file restano in cache a lungo: a una richiesta che ricade sotto una regola negativa risponde Cloudflare stesso, anche quando il file manca, con gli header che `_headers` assegna al percorso, e un browser che chiede un nuovo script mentre un deploy si sta ancora propagando conserva il `404` per tutto il tempo per cui conserverebbe lo script.

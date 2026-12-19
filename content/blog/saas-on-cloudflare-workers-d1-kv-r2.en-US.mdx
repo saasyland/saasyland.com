@@ -206,7 +206,7 @@ Let the asset store answer directly when the response is the same for everyone: 
 saasyland.com lets the asset store answer every file it has and runs its Worker for everything else, which includes every page:
 
 ```ts title="cloudflare.config.ts"
-    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
+  assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
 With `htmlHandling` set to `none`, the asset store serves a file only under its own name. A prerendered page is stored as `<path>/index.html`, so the address of a page matches no file and reaches the Worker, and so does a request for a file that is missing. Do not exclude a path with a negative rule such as `!/assets/*` when its files are cached for a long time: Cloudflare answers a request under a negative rule itself, also when the file is missing, with the headers that `_headers` gives the path, and a browser that asks for a new script while a deploy is still spreading keeps the `404` for as long as it would keep the script.

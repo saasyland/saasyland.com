@@ -10,6 +10,7 @@ import { invitationExpiry } from "~/src/modules/invitation/invitation.utils"
 import { invitationQuery } from "~/src/modules/invitation/use-cases/get-invitation"
 
 import { expectLocalizedAdminPage, loadAsAdmin } from "~/src/routes/__test__/fixtures/admin-router"
+import { Route as InviteRoute } from "~/src/routes/auth.invite"
 
 import { sha256Hex } from "~/src/lib/hex"
 
@@ -17,6 +18,7 @@ import { ROUTES } from "~/src/routes"
 
 const TOKEN = "b".repeat(INVITATION_TOKEN_LENGTH)
 const INVITED = "invitee@example.test"
+const CAMPAIGN = "newsletter"
 
 afterEach(() => vi.restoreAllMocks())
 
@@ -40,6 +42,12 @@ describe("invitation page loader", () => {
     expect(router.options.context.queryClient.getQueryData(invitationQuery({ token: TOKEN }).queryKey)).toStrictEqual({
       invitation: { email: INVITED, role: ROLE_CODES.CUSTOMER, status: INVITATION_STATUS.PENDING },
     })
+  })
+
+  it("keys its data by the token alone, whatever else the page's search holds", () => {
+    const search = { token: TOKEN, utm_source: CAMPAIGN }
+
+    expect(InviteRoute.options.loaderDeps?.({ search })).toStrictEqual({ token: TOKEN })
   })
 
   it.each(["", "?token=too-short"])("loads the session but looks up no invitation for the link %j", async (search) => {

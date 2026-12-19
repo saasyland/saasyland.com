@@ -8,7 +8,7 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 import { AUTH_COST_PER_USER } from "~/src/data/marketing"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
-import { StarCount } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
+import { StarCount } from "~/src/presentation/components/custom/landing-page/components/star-count"
 
 const FACT_KEYS = ["coverage", "tests", "languages", "components", "mau", "stars", "upkeep", "types", "tables", "admin"] as const
 

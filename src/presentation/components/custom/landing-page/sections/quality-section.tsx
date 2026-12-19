@@ -7,12 +7,14 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 
 import { useSectionLink } from "~/src/hooks/use-section-link"
 
+import { TERMINAL_LINE_KIND, type TerminalLine } from "~/src/data/landing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { docsPageLink } from "~/src/lib/docs-link"
 
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
+import { TerminalRow } from "~/src/presentation/components/custom/landing-page/components/terminal-row"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
@@ -20,18 +22,6 @@ import { ROUTES } from "~/src/routes"
 const SPEC_KEYS = ["vitest", "playwright", "typescript"] as const
 
 const TERMINAL_DELAY_MS = 120
-
-const TERMINAL_LINE_KIND = {
-  BLANK: "blank",
-  COMMAND: "command",
-  OUTPUT: "output",
-  PASS: "pass",
-} as const
-
-interface TerminalLine {
-  readonly kind: (typeof TERMINAL_LINE_KIND)[keyof typeof TERMINAL_LINE_KIND]
-  readonly text: string
-}
 
 const TERMINAL_LINES: readonly TerminalLine[] = [
   { kind: TERMINAL_LINE_KIND.COMMAND, text: REPOSITORY_FACTS.coverageCommand },
@@ -48,32 +38,6 @@ const TERMINAL_LINES: readonly TerminalLine[] = [
 
 const TERMINAL_IMAGE_SIZES =
   "(min-width: 80rem) calc((80rem - 9rem) * 1.05 / 2.05 - 2px), (min-width: 64rem) calc((100vw - 9rem) * 1.05 / 2.05 - 2px), (min-width: 48rem) calc(100vw - 5rem - 2px), calc(100vw - 3rem - 2px)"
-
-const TerminalRow = ({ line }: Readonly<{ line: TerminalLine }>): JSX.Element => {
-  if (line.kind === TERMINAL_LINE_KIND.COMMAND) {
-    return (
-      <div className="whitespace-pre">
-        <span className="text-muted-foreground/50 select-none">$ </span>
-        <span className="text-foreground">{line.text}</span>
-      </div>
-    )
-  }
-
-  if (line.kind === TERMINAL_LINE_KIND.PASS) {
-    return (
-      <div className="whitespace-pre">
-        <span className="text-ring select-none">{"✓ "}</span>
-        <span className="text-foreground">{line.text}</span>
-      </div>
-    )
-  }
-
-  if (line.kind === TERMINAL_LINE_KIND.BLANK) {
-    return <div className="whitespace-pre"> </div>
-  }
-
-  return <div className="whitespace-pre text-muted-foreground">{line.text}</div>
-}
 
 export const QualitySection = (): JSX.Element => {
   const t = useTranslations("pages.landing.quality")
@@ -135,7 +99,7 @@ export const QualitySection = (): JSX.Element => {
             <div className="sr-only motion-reduce:not-sr-only max-sm:not-sr-only">
               <pre className="p-5 font-mono text-spec leading-[1.9] break-words whitespace-pre-wrap md:p-7">
                 {TERMINAL_LINES.map((line) => (
-                  <TerminalRow key={line.text === "" ? line.kind : line.text} line={line} />
+                  <TerminalRow {...line} key={line.text === "" ? line.kind : line.text} />
                 ))}
               </pre>
             </div>

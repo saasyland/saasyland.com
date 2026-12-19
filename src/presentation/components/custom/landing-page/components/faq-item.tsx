@@ -1,15 +1,14 @@
-import type { JSX, ReactNode } from "react"
+import type { ComponentProps, JSX, ReactNode } from "react"
 
 import { AccordionContent, AccordionItem, AccordionTrigger } from "~/src/presentation/components/shadcn/accordion"
 
-interface FaqItemProps {
+interface FaqItemProps extends Omit<ComponentProps<typeof AccordionItem>, "children"> {
   readonly answer: ReactNode
-  readonly id: string
   readonly question: ReactNode
 }
 
-export const FaqItem = ({ answer, id, question }: FaqItemProps): JSX.Element => (
-  <AccordionItem id={id}>
+export const FaqItem = ({ answer, question, ...props }: FaqItemProps): JSX.Element => (
+  <AccordionItem {...props}>
     <AccordionTrigger className="gap-8 rounded-none py-5 text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground hover:no-underline **:data-[slot=accordion-trigger-icon]:hidden">
       <span className="min-w-0 text-pretty">{question}</span>
       <span aria-hidden className="relative mt-1.5 size-3 shrink-0">

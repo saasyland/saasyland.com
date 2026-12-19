@@ -1,0 +1,1 @@
+- 変更: ランディングページの各コンポーネントは専用のファイルを持ち、描画する要素の props を受け取ります。スター数は 1 つのボタン `RepositoryStarsButton` になり、呼び出し側がそれぞれ shadcn の `ButtonGroup` に入れます。`Reveal` は `src/lib/reveal.ts` の `observeReveal` で表示範囲を監視します（[props は React の型から作る](/docs/conventions/components#props-come-from-reacts-types)）。

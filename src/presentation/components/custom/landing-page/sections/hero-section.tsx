@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useState } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
@@ -7,17 +7,16 @@ import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts
 
 import { useSectionLink } from "~/src/hooks/use-section-link"
 
-import { CLI_GENERATION_VALUES, PACKAGE_MANAGERS, SCAFFOLD_TARGET } from "~/src/data/cli"
+import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 import { BILLING_GENERATION } from "~/src/data/marketing"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { Accent } from "~/src/presentation/components/custom/landing-page/components/accent"
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
-import { OpenSourceLink } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
-import { RunnerTabs } from "~/src/presentation/components/custom/landing-page/components/runner-tabs"
+import { InstallCommand } from "~/src/presentation/components/custom/landing-page/components/install-command"
+import { OpenSourceLink } from "~/src/presentation/components/custom/landing-page/components/open-source-link"
 import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing"
 
 import { ROUTES } from "~/src/routes"
@@ -25,7 +24,7 @@ import { ROUTES } from "~/src/routes"
 const HERO_TAGS = {
   accent: (chunks: ReactNode) => (
     <span className="md:inline-block md:[--draw-delay:400ms] md:motion-safe:[&_svg]:animate-draw">
-      <Accent id="hero" text={chunks} />
+      <Accent>{chunks}</Accent>
     </span>
   ),
 
@@ -37,28 +36,6 @@ const ANCHOR_TAGS = { ...PRICE_TAGS, days: REFUND_TERMS.WITHDRAWAL_DAYS }
 
 const HERO_IMAGE_SIZES =
   "(min-width: 80rem) calc(80rem - 5rem - 2px), (min-width: 48rem) calc(100vw - 5rem - 2px), (min-width: 40rem) calc((100vw - 3rem - 2px) * 1.35), calc((100vw - 3rem - 2px) * 1.9)"
-
-const InstallCommand = (): JSX.Element => {
-  const t = useTranslations("pages.landing.hero")
-  const [runner, setRunner] = useState<(typeof PACKAGE_MANAGERS)[number]>(PACKAGE_MANAGERS[0])
-
-  const command = `${runner.exec} ${SCAFFOLD_TARGET}`
-
-  return (
-    <div>
-      <RunnerTabs className="bg-background/40 px-2 py-1.5" onSelect={setRunner} taken={runner.id} />
-      <div className="flex items-center justify-between gap-4 border-b border-border bg-background/40 py-2 pr-2 pl-4">
-        <code className="truncate font-mono text-spec text-muted-foreground">
-          <span aria-hidden className="mr-2 text-muted-foreground/50 select-none">
-            $
-          </span>
-          {command}
-        </code>
-        <CopyButton copiedLabel={t("surface.copied")} copyLabel={t("surface.copy")} value={command} />
-      </div>
-    </div>
-  )
-}
 
 export const HeroSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.hero")

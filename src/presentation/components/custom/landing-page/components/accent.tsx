@@ -1,16 +1,13 @@
-import type { JSX, ReactNode } from "react"
+import { type ComponentProps, type JSX, useId } from "react"
 
-interface AccentProps {
-  readonly id: string
-  readonly text: ReactNode
-}
+import { cn } from "~/src/lib/cn"
 
-export const Accent = ({ id, text }: AccentProps): JSX.Element => {
-  const gradientId = `accent-stroke-${id}`
+export const Accent = ({ children, className, ...props }: ComponentProps<"span">): JSX.Element => {
+  const gradientId = useId()
 
   return (
-    <span className="relative">
-      <span className="bg-gradient-to-r from-ring via-ring to-chart-2 bg-clip-text text-transparent">{text}</span>
+    <span className={cn("relative", className)} {...props}>
+      <span className="bg-gradient-to-r from-ring via-ring to-chart-2 bg-clip-text text-transparent">{children}</span>
       <svg
         aria-hidden
         className="pointer-events-none absolute inset-x-0 -bottom-[0.17em] hidden h-[0.2em] w-full overflow-visible md:block"

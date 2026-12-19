@@ -37,8 +37,6 @@ export const CliStack = (): JSX.Element => {
   const t = useTranslations("pages.landing.features.stack")
   const stack = useTranslations("stack")
 
-  const label = ([choiceId, optionId]: Stack["answer"]): string => stack(`${choiceId}.options.${optionId}`)
-
   return (
     <div className="mx-auto flex w-full max-w-site flex-col overflow-hidden border-t border-border md:flex-row md:items-stretch">
       <div className="flex items-center justify-between gap-4 px-6 pt-4 md:contents">
@@ -61,10 +59,10 @@ export const CliStack = (): JSX.Element => {
       <div className="relative min-w-0 flex-1 overflow-hidden py-5">
         <div className="flex w-max animate-marquee items-center [animation-direction:reverse] [animation-duration:48s] focus-within:paused hover:paused motion-reduce:paused">
           {MARQUEE_DUPLICATES.map((set) => (
-            <div aria-hidden={set === "second" || undefined} className="flex items-center" key={set}>
-              {GENERATED.map((answer) => (
-                <span className={ITEM_CLASSNAME} key={`${set}-${answer.join("-")}`}>
-                  {label(answer)}
+            <div {...(set === "second" && { "aria-hidden": true })} className="flex items-center" key={set}>
+              {GENERATED.map(([choiceId, optionId]) => (
+                <span className={ITEM_CLASSNAME} key={`${set}-${choiceId}-${optionId}`}>
+                  {stack(`${choiceId}.options.${optionId}`)}
                 </span>
               ))}
             </div>

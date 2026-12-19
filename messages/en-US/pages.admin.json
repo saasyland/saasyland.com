@@ -35,6 +35,12 @@
         "missingOnly": "Missing only",
         "done": "Done"
       }
+    },
+    "unsavedChanges": {
+      "title": "Discard unsaved changes?",
+      "description": "This page has changes that are not saved. If you leave it now, they are lost.",
+      "stay": "Keep editing",
+      "leave": "Discard changes"
     }
   }
 }

@@ -44,6 +44,7 @@ import {
   RemoveItemButton,
 } from "~/src/presentation/components/custom/admin/courses/course-fields"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { UnsavedChangesDialog, selectUnsavedChanges } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 
 const MOMENT_NUMBER_BASE = 1
 const DESCRIPTION_HINT = { example: `${RICH_TEXT_CODE_MARK}bun run dev${RICH_TEXT_CODE_MARK}`, mark: RICH_TEXT_CODE_MARK }
@@ -81,7 +82,16 @@ const useLessonForm = (lesson: Course["editorLesson"]) => {
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ formApi, value }) => {
-      update.mutate({ ...value, lessonId: lesson.id }, { onError: refuseTakenSlug(formApi) })
+      update.mutate(
+        { ...value, lessonId: lesson.id },
+        {
+          onError: refuseTakenSlug(formApi),
+
+          onSuccess: () => {
+            formApi.reset(value, { keepDefaultValues: true })
+          },
+        },
+      )
     },
 
     validators: { onChange: lessonFormSchema },
@@ -263,6 +273,9 @@ export const LessonForm = ({ lesson }: { readonly lesson: Course["editorLesson"]
         void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
       }}
     >
+      <form.Subscribe selector={selectUnsavedChanges}>
+        {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
+      </form.Subscribe>
       <Card>
         <CardHeader>
           <CardTitle>

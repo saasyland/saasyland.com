@@ -22,6 +22,7 @@ Los visitantes se suscriben al diario de desarrollo desde el pie de página y co
 - El asunto y el cuerpo se escriben por idioma con el selector de idioma de `FormLanguages`. El inglés es obligatorio; cualquier otro idioma está completo, con su propio asunto y cuerpo, o se deja vacío. El asunto admite hasta <RepositoryFact name="newsletterSubjectMaxLength" /> caracteres y el cuerpo hasta <RepositoryFact name="newsletterBodyMaxLength" />. Una línea en blanco empieza un párrafo nuevo.
 - `NewsletterIssuePreview` muestra el número tal como lo reciben los lectores del idioma elegido. Si ese idioma está incompleto, muestra el número en inglés y avisa de que esos lectores lo reciben en inglés.
 - El formulario indica a cuántos suscriptores confirmados llegará el número, según `newsletterSubscribersQuery`, y no se puede enviar mientras no haya ninguno. Enviar pide confirmación antes.
+- Salir del formulario antes de enviar el número, por un enlace, con el botón Atrás del navegador o cerrando la pestaña, pregunta primero si se descarta lo escrito ([Cambios sin guardar](/docs/conventions/forms-and-tables#unsaved-changes)).
 
 Cada suscriptor recibe el número en el idioma guardado con su suscripción, o en inglés si el número no tiene una versión completa en ese idioma (`issueContent` en `newsletter-issue.utils.ts`). Todo el correo, pie incluido, está en el idioma de su texto.
 

@@ -35,6 +35,12 @@
         "missingOnly": "Solo los que faltan",
         "done": "Listo"
       }
+    },
+    "unsavedChanges": {
+      "title": "¿Descartar los cambios sin guardar?",
+      "description": "Esta página tiene cambios sin guardar. Si sales de ella ahora, se perderán.",
+      "stay": "Seguir editando",
+      "leave": "Descartar los cambios"
     }
   }
 }

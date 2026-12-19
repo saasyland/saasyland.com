@@ -22,6 +22,7 @@ Besucher melden sich im Footer für das Entwicklungsjournal an und bestätigen i
 - Betreff und Text werden pro Sprache geschrieben, mit der Sprachauswahl von `FormLanguages`. Englisch ist Pflicht; jede andere Sprache ist entweder vollständig, mit eigenem Betreff und Text, oder bleibt leer. Der Betreff fasst bis zu <RepositoryFact name="newsletterSubjectMaxLength" /> Zeichen, der Text bis zu <RepositoryFact name="newsletterBodyMaxLength" />. Eine Leerzeile beginnt einen neuen Absatz.
 - `NewsletterIssuePreview` zeigt die Ausgabe so, wie Leser der gewählten Sprache sie erhalten. Ist diese Sprache unvollständig, zeigt sie die englische Ausgabe und sagt, dass diese Leser Englisch bekommen.
 - Das Formular nennt, an wie viele bestätigte Abonnenten die Ausgabe geht, aus `newsletterSubscribersQuery`, und lässt sich nicht verschicken, solange es keine gibt. Verschicken fragt vorher nach.
+- Wer das Formular verlässt, bevor die Ausgabe gesendet ist, über einen Link, die Zurück-Schaltfläche des Browsers oder durch Schließen des Tabs, wird zuerst gefragt, ob das Geschriebene verworfen werden soll ([Ungespeicherte Änderungen](/docs/conventions/forms-and-tables#unsaved-changes)).
 
 Jeder Abonnent erhält die Ausgabe in der Sprache, die mit seinem Abonnement gespeichert ist, oder auf Englisch, wenn die Ausgabe in dieser Sprache keine vollständige Fassung hat (`issueContent` in `newsletter-issue.utils.ts`). Die ganze E-Mail, Fußzeile eingeschlossen, ist in der Sprache ihres Textes.
 

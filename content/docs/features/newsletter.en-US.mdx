@@ -22,6 +22,7 @@ Visitors sign up for the build log from the footer and confirm their address by 
 - The subject and the body are written per language with the language picker of `FormLanguages`. English is required; another language is either complete, with its own subject and body, or left empty. The subject takes up to <RepositoryFact name="newsletterSubjectMaxLength" /> characters and the body up to <RepositoryFact name="newsletterBodyMaxLength" />. An empty line starts a new paragraph.
 - `NewsletterIssuePreview` shows the issue as readers of the chosen language get it. When that language is incomplete, it shows the English issue and says that those readers get English.
 - The form says how many confirmed subscribers the issue goes to, from `newsletterSubscribersQuery`, and cannot be sent while there are none. Send asks for confirmation first.
+- Leaving the form before the issue is sent, by a link, the browser's back button or closing the tab, asks first whether to discard what is written ([Unsaved changes](/docs/conventions/forms-and-tables#unsaved-changes)).
 
 Each subscriber gets the issue in the language stored with their subscription, or in English when the issue has no complete version in that language (`issueContent` in `newsletter-issue.utils.ts`). The whole email, footer included, is in the language its text is in.
 

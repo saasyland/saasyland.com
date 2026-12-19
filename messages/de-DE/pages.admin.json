@@ -35,6 +35,12 @@
         "missingOnly": "Nur fehlende",
         "done": "Fertig"
       }
+    },
+    "unsavedChanges": {
+      "title": "Ungespeicherte Änderungen verwerfen?",
+      "description": "Diese Seite hat Änderungen, die noch nicht gespeichert sind. Wenn du sie jetzt verlässt, gehen sie verloren.",
+      "stay": "Weiter bearbeiten",
+      "leave": "Änderungen verwerfen"
     }
   }
 }

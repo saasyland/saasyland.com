@@ -43,6 +43,7 @@ import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
 import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
 import { NewsletterIssuePreview } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-preview"
+import { UnsavedChangesDialog, selectUnsavedChanges } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 import { ROUTES } from "~/src/routes"
@@ -132,7 +133,7 @@ const useIssueSending = () => {
               {
                 onSuccess: ({ status }) => {
                   if (status === NEWSLETTER_ISSUE_STATUS.SENT) {
-                    void router.navigate({ to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
+                    void router.navigate({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
                   }
                 },
               },
@@ -174,6 +175,9 @@ export const NewsletterIssueForm = (): JSX.Element => {
           void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
         }}
       >
+        <form.Subscribe selector={selectUnsavedChanges}>
+          {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
+        </form.Subscribe>
         <Card>
           <CardHeader>
             <CardTitle>

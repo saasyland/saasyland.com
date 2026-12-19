@@ -1228,4 +1228,17 @@ export const AUTH_FLOWS = [
       { spec: "settings-sections.spec.ts", title: "settings sections › every settings section at /admin/settings and its whole menu fit a 360 px phone in pl-PL" },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_SETTINGS,
+    id: "admin-business-profile-unsaved-changes",
+    outcome:
+      "Leaving the business profile with changes that are not saved asks first: Keep editing stays with the changes, Discard changes leaves them",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-unsaved-changes.spec.ts",
+        title: "the business profile asks before unsaved changes are lost, and leaves when the admin discards them",
+      },
+    ],
+  },
 ] as const satisfies readonly Flow[]

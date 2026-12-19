@@ -35,6 +35,12 @@
         "missingOnly": "Solo mancanti",
         "done": "Fatto"
       }
+    },
+    "unsavedChanges": {
+      "title": "Vuoi scartare le modifiche non salvate?",
+      "description": "Questa pagina ha modifiche non salvate. Se la lasci ora, andranno perse.",
+      "stay": "Continua a modificare",
+      "leave": "Scarta le modifiche"
     }
   }
 }

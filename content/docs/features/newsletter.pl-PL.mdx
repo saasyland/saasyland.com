@@ -22,6 +22,7 @@ Odwiedzający zapisują się do dziennika prac w stopce i potwierdzają adres e-
 - Temat i treść pisze się osobno dla każdego języka, wybierając go w `FormLanguages`. Wersja angielska jest wymagana; każda inna jest kompletna, z własnym tematem i treścią, albo zostaje pusta. Temat może mieć do <RepositoryFact name="newsletterSubjectMaxLength" /> znaków, a treść do <RepositoryFact name="newsletterBodyMaxLength" />. Pusty wiersz zaczyna nowy akapit.
 - `NewsletterIssuePreview` pokazuje numer tak, jak dostaną go czytelnicy wybranego języka. Gdy ta wersja jest niepełna, pokazuje numer po angielsku i informuje, że ci czytelnicy dostaną wersję angielską.
 - Formularz podaje, do ilu potwierdzonych subskrybentów trafi numer, na podstawie `newsletterSubscribersQuery`, i nie pozwala go wysłać, dopóki nie ma żadnego. Przed wysyłką prosi o potwierdzenie.
+- Opuszczenie formularza przed wysłaniem numeru, przez link, przycisk Wstecz przeglądarki albo zamknięcie karty, najpierw pyta, czy odrzucić to, co napisano ([Niezapisane zmiany](/docs/conventions/forms-and-tables#unsaved-changes)).
 
 Każdy subskrybent dostaje numer w języku zapisanym przy subskrypcji albo po angielsku, gdy numer nie ma w tym języku kompletnej wersji (`issueContent` w `newsletter-issue.utils.ts`). Cały e-mail, razem ze stopką, jest w języku swojej treści.
 

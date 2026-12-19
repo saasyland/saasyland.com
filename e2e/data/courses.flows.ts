@@ -761,4 +761,30 @@ export const COURSES_FLOWS = [
       { spec: "workspace-overview.spec.ts", title: "workspace overview › an account without a licence sees empty states that lead to the pricing and the courses" },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_COURSES,
+    id: "admin-course-unsaved-changes",
+    outcome:
+      "Leaving a course's editor with details that are not saved asks first and Keep editing stays with them; once they are saved, the admin leaves without being asked",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-unsaved-changes.spec.ts",
+        title: "the course editor asks before unsaved details are lost, and lets the admin leave once they are saved",
+      },
+    ],
+  },
+  {
+    feature: FLOW_FEATURE.ADMIN_COURSES,
+    id: "admin-lesson-unsaved-changes",
+    outcome:
+      "Leaving a lesson's editor with changes that are not saved asks first and Keep editing stays with them; once the lesson is saved, the admin leaves without being asked",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-unsaved-changes.spec.ts",
+        title: "the lesson editor asks before unsaved changes are lost, and lets the admin leave once the lesson is saved",
+      },
+    ],
+  },
 ] as const satisfies readonly Flow[]

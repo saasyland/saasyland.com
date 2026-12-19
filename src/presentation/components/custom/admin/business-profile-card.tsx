@@ -49,6 +49,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
+import { UnsavedChangesDialog, selectUnsavedChanges } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
@@ -136,8 +137,12 @@ export const BusinessProfileCard = (): JSX.Element => {
     defaultValues: { address, name, supportEmail } satisfies BusinessProfile["updateBusinessProfile"],
     listeners: { onBlur: validateOnBlur },
 
-    onSubmit: ({ value }) => {
-      update.mutate(value)
+    onSubmit: ({ formApi, value }) => {
+      update.mutate(value, {
+        onSuccess: (saved) => {
+          formApi.reset(saved, { keepDefaultValues: true })
+        },
+      })
     },
 
     validators: { onChange: businessProfileZodSchemas.updateBusinessProfile },
@@ -152,6 +157,9 @@ export const BusinessProfileCard = (): JSX.Element => {
         void submitForm({ event, form })
       }}
     >
+      <form.Subscribe selector={selectUnsavedChanges}>
+        {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
+      </form.Subscribe>
       <form.Field name="name">
         {(field) => <BusinessTextField autoComplete="organization" field={field} id={`${id}-name`} label={t("name")} />}
       </form.Field>

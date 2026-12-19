@@ -156,6 +156,16 @@ it.each([
   expect(response.headers.get(POLICY_HEADER)).toContain(`; frame-src ${origin};`)
 })
 
+it("answers a server error and logs it when POLAR_SERVER names no Polar server, instead of letting a page frame an unknown origin", async () => {
+  const failure = vi.spyOn(console, "error").mockReturnValue()
+
+  const response = await worker.fetch(new Request("http://localhost/app/license"), { ...env, POLAR_SERVER: "staging" })
+
+  expect(response.status).toBe(HTTP_STATUS.INTERNAL_SERVER_ERROR)
+  expect(response.headers.get(POLICY_HEADER)).not.toContain("frame-src")
+  expect(failure).toHaveBeenCalledOnce()
+})
+
 it("renders pages on the dev server under the base policy, because Vite's own inline scripts carry no nonce", async () => {
   vi.stubEnv("DEV", true)
   const request = new Request("http://localhost/auth/sign-in")

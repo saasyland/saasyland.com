@@ -11,7 +11,7 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
+import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/polar.boot"
 import {
   POLAR_BENEFIT_TYPE,
   POLAR_ORGANIZATION_SLUG,
@@ -147,7 +147,7 @@ const SEEDED = [KIT, PLAN, TIP, SEATS]
 const MISSING_PRODUCT_ID = "00000000-0000-4000-8000-0000000000ff"
 
 const dashboardUrl = (productId: string): string =>
-  `https://${POLAR_DASHBOARD_HOSTS[env.POLAR_SERVER]}/dashboard/${POLAR_ORGANIZATION_SLUG}/products/${productId}`
+  `https://${POLAR_DASHBOARD_HOSTS[polarServerOf(env.POLAR_SERVER)]}/dashboard/${POLAR_ORGANIZATION_SLUG}/products/${productId}`
 
 const catalogueProduct = async (name: string) => {
   const { products } = await executeQuery(polarProductsQuery)

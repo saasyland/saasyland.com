@@ -10,7 +10,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
-import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
+import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORDER_STATUS, POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -57,7 +57,7 @@ const PENDING = orderRow({ id: "ord_pending", productId: POLAR_PRODUCT_IDS[LICEN
 const OTHER_PRODUCT = orderRow({ id: "ord_other_product", productId: OTHER_PRODUCT_ID })
 
 const dashboardUrl = (orderId: string): string =>
-  `https://${POLAR_DASHBOARD_HOSTS[env.POLAR_SERVER]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${orderId}`
+  `https://${POLAR_DASHBOARD_HOSTS[polarServerOf(env.POLAR_SERVER)]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${orderId}`
 
 beforeEach(async () => {
   await db.delete(order)

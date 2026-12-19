@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
-import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
+import { POLAR_DASHBOARD_HOSTS, polarServerOf } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -69,7 +69,7 @@ describe("the unmatched order alert", () => {
     }
 
     expect(alert.html).toContain(
-      `href="https://${POLAR_DASHBOARD_HOSTS[env.POLAR_SERVER]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${ORDER_ID}"`,
+      `href="https://${POLAR_DASHBOARD_HOSTS[polarServerOf(env.POLAR_SERVER)]}/dashboard/${POLAR_ORGANIZATION_SLUG}/sales/${ORDER_ID}"`,
     )
     expect(alert.text).toContain(
       "open the order’s menu under Paid orders without a licence on the admin dashboard and choose Assign to account",

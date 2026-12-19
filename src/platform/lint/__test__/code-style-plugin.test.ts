@@ -296,6 +296,26 @@ tester.run("named-arguments", namedArguments, {
     { code: "class Base {}\nclass Store extends Base {\n  save(key, value) {\n    return write(key, value)\n  }\n}", errors: [named] },
     { code: "interface Repository {}\nconst store = { save: (key, value) => write(key, value) } satisfies Repository", errors: [named] },
     { code: "const serve = (request, env) => respond(request, env)", errors: [named], options: [{ allowOwnSignatures: true }] },
+    {
+      code: 'import type * as Sorting from "~/src/lib/sort-order"\nconst byValue: Sorting.Comparator = (first, second) => first - second',
+      errors: [named],
+    },
+    {
+      code: 'import { Grid } from "~/src/presentation/components/custom/grid"\nconst onMove = (from, to) => move({ from, to })\nconst Table = () => <Grid.Body onMove={onMove} />',
+      errors: [named],
+    },
+    {
+      code: 'import { List } from "~/src/presentation/components/custom/list"\nconst render = (item, index) => item.at(index)\nconst Items = () => <List>{render}</List>',
+      errors: [named],
+    },
+    { code: "class Store {\n  constructor() {\n    this.handlers = { save: (key, value) => write(key, value) }\n  }\n}", errors: [named] },
+    { code: "interface Wrapped<T> {}\nconst run: Wrapped<string> = { inner: (first, second) => first }", errors: [named] },
+    { code: "const handlers: { save(key: string, value: string): void } = { save: (key, value) => write(key, value) }", errors: [named] },
+    {
+      code: "const handlers: { readonly save: (key: string, value: string) => void } = { save: (key, value) => write(key, value) }",
+      errors: [named],
+    },
+    { code: "interface Steps {}\nconst steps: readonly Steps[] = [{ add: (total, item) => total + item }]", errors: [named] },
   ],
   valid: [
     "class Store {\n  handlers: Handlers = { save: (key, value) => write(key, value) }\n}",
@@ -331,5 +351,13 @@ tester.run("named-arguments", namedArguments, {
     },
     { code: "const stats = [{ prefetch: (client, range) => client.fetch(range) }] as const", options: [{ allowOwnSignatures: true }] },
     'import type { QueryOptions } from "@tanstack/react-query"\ntype ShouldRetry = Exclude<QueryOptions["retry"], boolean | number>\nconst retry: ShouldRetry = (count, error) => count < 3',
+    'import type { ExportedHandler } from "@cloudflare/workers-types"\ninterface Wrapped<T> {}\nconst worker: Wrapped<ExportedHandler> = { fetch: (request, env) => respond({ env, request }) }',
+    "const options: { readonly retries: number; readonly label } = { compare: (first, second) => first - second }",
+    "const onMove = (from, to) => move({ from, to })\nconst Table = () => <div onPointerMove={onMove} />",
+    "const { compare } = options\nconst byName = (first, second) => compare(first, second)\nitems.toSorted(byName)",
+    {
+      code: "type Comparator = (first: number, second: number) => number\nconst byValue: Comparator = (first, second) => first - second",
+      options: [{ allowOwnSignatures: true }],
+    },
   ],
 })

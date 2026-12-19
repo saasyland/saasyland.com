@@ -498,7 +498,7 @@ const isOwnImport = ({ name, names }: { readonly name: string; readonly names: F
 const isExternalValue = ({ names, node }: { readonly names: FileNames; readonly node: ESTree.Node }): boolean => {
   const root = rootName(node)
   if (root.type !== "Identifier" && root.type !== "JSXIdentifier") {
-    return root.type !== "ThisExpression" && root.type !== "Super"
+    return root.type !== "ThisExpression"
   }
 
   const source = names.imports.get(root.name)
@@ -535,13 +535,9 @@ const isExternalTypeName = ({ name, names }: { readonly name: string; readonly n
 }
 
 const isExternalReference = ({ names, type }: { readonly names: FileNames; readonly type: ESTree.TSTypeReference }): boolean => {
-  const root = rootName(type.typeName)
+  const name = names.sourceCode.getText(rootName(type.typeName))
   const typeArguments = type.typeArguments?.params ?? []
-  if (root.type !== "Identifier") {
-    return true
-  }
-
-  if (isExternalTypeName({ name: root.name, names })) {
+  if (isExternalTypeName({ name, names })) {
     return typeArguments.every((argument) => isExternalType({ names, type: argument }))
   }
 
@@ -605,11 +601,7 @@ const isExternalElement = ({ attribute, names }: { readonly attribute: ESTree.No
   return isExternalValue({ names, node: name })
 }
 
-const returnsExternally = ({ fn, names }: { readonly fn: FunctionNode | null; readonly names: FileNames }): boolean => {
-  if (!fn) {
-    return false
-  }
-
+const returnsExternally = ({ fn, names }: { readonly fn: FunctionNode; readonly names: FileNames }): boolean => {
   if (fn.returnType) {
     return isExternalType({ names, type: fn.returnType.typeAnnotation })
   }
@@ -626,19 +618,15 @@ const isAnnotatedExternally = ({ names, parent }: { readonly names: FileNames; r
     )
   }
 
-  return (
-    parent.type === "PropertyDefinition" &&
-    Boolean(parent.typeAnnotation) &&
-    isExternalType({ names, type: parent.typeAnnotation?.typeAnnotation ?? parent })
-  )
-}
-
-const isContextual = ({ names, node }: { readonly names: FileNames; readonly node: ESTree.Node }): boolean => {
-  const { parent } = node
-  if (!parent) {
+  if (parent.type !== "PropertyDefinition" || !parent.typeAnnotation) {
     return false
   }
 
+  return isExternalType({ names, type: parent.typeAnnotation.typeAnnotation })
+}
+
+const isContextual = ({ names, node }: { readonly names: FileNames; readonly node: Exclude<ESTree.Node, ESTree.Program> }): boolean => {
+  const { parent } = node
   if (parent.type === "CallExpression" || parent.type === "NewExpression") {
     return parent.callee !== node && isExternalCallee({ callee: parent.callee, names })
   }
@@ -660,7 +648,9 @@ const isContextual = ({ names, node }: { readonly names: FileNames; readonly nod
   }
 
   if (parent.type === "ReturnStatement") {
-    return returnsExternally({ fn: enclosingFunction(parent), names })
+    const fn = enclosingFunction(parent)
+
+    return fn !== null && returnsExternally({ fn, names })
   }
 
   if (parent.type === "ArrowFunctionExpression") {
@@ -674,9 +664,14 @@ const isContextual = ({ names, node }: { readonly names: FileNames; readonly nod
   )
 }
 
-const keepsExternalContract = ({ names, owner }: { readonly names: FileNames; readonly owner: ESTree.Class }): boolean =>
-  (owner.superClass !== null && isExternalValue({ names, node: owner.superClass })) ||
-  (owner.implements ?? []).some(({ expression }) => isExternalValue({ names, node: expression }))
+const keepsExternalContract = ({ names, owner }: { readonly names: FileNames; readonly owner: ESTree.Class }): boolean => {
+  const { implements: implemented = [], superClass } = owner
+
+  return (
+    (superClass !== null && isExternalValue({ names, node: superClass })) ||
+    implemented.some(({ expression }) => isExternalValue({ names, node: expression }))
+  )
+}
 
 const allowsOwnSignatures = (option: unknown): boolean =>
   typeof option === "object" && option !== null && "allowOwnSignatures" in option && option.allowOwnSignatures === true

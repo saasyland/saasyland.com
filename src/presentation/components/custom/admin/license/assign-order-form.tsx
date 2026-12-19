@@ -2,7 +2,6 @@ import { type JSX, useId, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
-import { UserCheck } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -26,27 +25,21 @@ import {
   ComboboxItem,
   ComboboxList,
 } from "~/src/presentation/components/shadcn/combobox"
-import {
-  Dialog,
-  DialogClose,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-} from "~/src/presentation/components/shadcn/dialog"
-import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
+import { DialogClose, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
-
-type UnlicensedOrder = License["unlicensedOrder"]
 
 const NAMESPACE = "dashboard.license.unlicensedOrders.assign"
 
 const accountSchema = licenseZodSchemas.assignUnlicensedOrder.shape.userId
 
-const AssignOrderForm = ({ onAssigned, order }: { readonly onAssigned: () => void; readonly order: UnlicensedOrder }): JSX.Element => {
+interface AssignOrderFormProps {
+  readonly onAssigned: () => void
+  readonly order: License["unlicensedOrder"]
+}
+
+export const AssignOrderForm = ({ onAssigned, order }: AssignOrderFormProps): JSX.Element => {
   const t = useTranslations(NAMESPACE)
   const id = useId()
   const queryClient = useQueryClient()
@@ -157,34 +150,5 @@ const AssignOrderForm = ({ onAssigned, order }: { readonly onAssigned: () => voi
         </Button>
       </DialogFooter>
     </form>
-  )
-}
-
-export const UnlicensedOrderActions = ({ row }: { readonly row: UnlicensedOrder }): JSX.Element => {
-  const t = useTranslations(NAMESPACE)
-  const [isOpen, setIsOpen] = useState(false)
-
-  return (
-    <div className="flex justify-end">
-      <RowMenu label={t("menu", { order: row.id })}>
-        <DropdownMenuItem
-          onAction={() => {
-            setIsOpen(true)
-          }}
-          textValue={t("open")}
-        >
-          <UserCheck aria-hidden />
-          {t("open")}
-        </DropdownMenuItem>
-      </RowMenu>
-      <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setIsOpen}>
-        <AssignOrderForm
-          onAssigned={() => {
-            setIsOpen(false)
-          }}
-          order={row}
-        />
-      </Dialog>
-    </div>
   )
 }

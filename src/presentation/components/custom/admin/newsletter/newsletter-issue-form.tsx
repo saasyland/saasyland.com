@@ -1,25 +1,20 @@
 import { type JSX, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { useMutation, useSuspenseQuery } from "@tanstack/react-query"
-import { useRouter } from "@tanstack/react-router"
-import { toast } from "sonner"
+import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
-import { v7 } from "uuid"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { NEWSLETTER_ISSUE_STATUS, NEWSLETTER_ISSUE_TEXT } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { NEWSLETTER_ISSUE_TEXT } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
-import { createNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/create-newsletter-issue"
 import { newsletterSubscribersQuery } from "~/src/modules/newsletter-subscriber/use-cases/get-newsletter-subscribers"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFormLocale } from "~/src/hooks/use-form-locale"
-import { useNewsletterSending } from "~/src/hooks/use-newsletter-sending"
+import { useNewIssueSending } from "~/src/hooks/use-new-issue-sending"
 
 import {
   AlertDialog,
@@ -39,55 +34,14 @@ import { NewsletterIssueField } from "~/src/presentation/components/custom/admin
 import { NewsletterIssuePreview } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-preview"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 
-import { ROUTES } from "~/src/routes"
-
 const NEW_ISSUE: NewsletterIssue["issueTexts"] = { body: { [I18N.DEFAULT_LOCALE]: "" }, subject: { [I18N.DEFAULT_LOCALE]: "" } }
-
-const useIssueSending = () => {
-  const router = useRouter()
-  const errorMessage = useErrorMessage()
-
-  const create = useMutation({
-    ...createNewsletterIssueMutation,
-
-    onError: (error) => {
-      toast.error(errorMessage(error))
-    },
-  })
-  const sending = useNewsletterSending()
-
-  return {
-    isPending: create.isPending || sending.isPending,
-
-    send: (texts: NewsletterIssue["issueTexts"]) => {
-      const issueId = create.variables?.issueId ?? v7()
-      create.mutate(
-        { ...texts, issueId },
-        {
-          onSuccess: () => {
-            sending.mutate(
-              { issueId },
-              {
-                onSuccess: ({ status }) => {
-                  if (status === NEWSLETTER_ISSUE_STATUS.SENT) {
-                    void router.navigate({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
-                  }
-                },
-              },
-            )
-          },
-        },
-      )
-    },
-  }
-}
 
 export const NewsletterIssueForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.newsletter.compose")
   const [isConfirming, setIsConfirming] = useState(false)
 
   const recipients = useSuspenseQuery(newsletterSubscribersQuery).data.total
-  const { isPending, send } = useIssueSending()
+  const { isPending, send } = useNewIssueSending()
 
   const form = useForm({
     defaultValues: NEW_ISSUE,

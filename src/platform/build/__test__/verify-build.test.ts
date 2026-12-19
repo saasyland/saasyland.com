@@ -9,6 +9,7 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-
 
 import { CLIENT_DIR, SERVER_DIR } from "~/src/platform/build-output"
 import { BOOT_CLOSURE_MAX_BYTES, IMPORT_KIND, LOCALIZED_PAGES, scanImports, verifyBuild } from "~/src/platform/build/verify-build"
+import { type PageBudgetReport, describeBudgets, verifyPageBudgets } from "~/src/platform/build/verify-page-budgets"
 import { readWorker } from "~/src/platform/cloudflare-config"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
@@ -225,16 +226,18 @@ const sizeOf = (sources: readonly string[]): number => sources.reduce((total, so
 
 const verifiedMessage = ({
   boot,
+  budgets,
   environment,
   server,
   testChunks,
 }: {
   boot: readonly string[]
+  budgets: PageBudgetReport
   environment: Environment
   server: readonly string[]
   testChunks: number
 }): string =>
-  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(sizeOf(boot))} bytes the Worker loads on a cold start, the ${String(bytes(ROUTE_TREE))} bytes of the route tree, a heaviest prerendered page of ${String(bytes(document({ body: DOCS_BODY })))} bytes in docs/index.html, a Worker of ${String(server.length)} files and ${String(sizeOf(server))} bytes without any docs or blog content or docs page records, ${String(testChunks)} of them with test doubles or /__test/ endpoints, and one docs search index per locale with every docs page of that locale.\n`
+  `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(sizeOf(boot))} bytes the Worker loads on a cold start, the ${String(bytes(ROUTE_TREE))} bytes of the route tree, a heaviest prerendered page of ${String(bytes(document({ body: DOCS_BODY })))} bytes in docs/index.html, ${String(budgets.pages)} prerendered pages within the budgets of their kind (${describeBudgets(budgets)}), a Worker of ${String(server.length)} files and ${String(sizeOf(server))} bytes without any docs or blog content or docs page records, ${String(testChunks)} of them with test doubles or /__test/ endpoints, and one docs search index per locale with every docs page of that locale.\n`
 
 const expectFailure = async ({ fixture, message }: { fixture: BuildFixture; message: string }): Promise<void> => {
   const root = await createBuild(fixture)
@@ -302,11 +305,16 @@ describe("verifyBuild on a whole build", () => {
   it("verifies a test build and reports its sizes", async () => {
     const output = captureProgramOutput()
 
-    await verifyBuild(await createBuild())
+    const root = await createBuild()
+
+    await verifyBuild(root)
+
+    const budgets = verifyPageBudgets(join(root, CLIENT_DIR))
 
     expect(output.stdout()).toBe(
       verifiedMessage({
         boot: [SERVER_MODULE],
+        budgets,
         environment: ENVIRONMENT.TEST,
         server: TEST_WORKER,
         testChunks: 1,
@@ -317,11 +325,16 @@ describe("verifyBuild on a whole build", () => {
   it("verifies a preview build from the Worker's main module", async () => {
     const output = captureProgramOutput()
 
-    await verifyBuild(await createBuild({ environment: ENVIRONMENT.PREVIEW }))
+    const root = await createBuild({ environment: ENVIRONMENT.PREVIEW })
+
+    await verifyBuild(root)
+
+    const budgets = verifyPageBudgets(join(root, CLIENT_DIR))
 
     expect(output.stdout()).toBe(
       verifiedMessage({
         boot: [SERVER_ENTRY, SERVER_MODULE],
+        budgets,
         environment: ENVIRONMENT.PREVIEW,
         server: PREVIEW_WORKER,
         testChunks: 0,

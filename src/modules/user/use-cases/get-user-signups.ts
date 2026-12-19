@@ -7,11 +7,12 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 
 import { type TimePoint, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
-import { totalOf } from "~/src/modules/_core/utils/total"
 import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
+
+import { totalOf } from "~/src/lib/total"
 
 const signupsIn = (points: readonly TimePoint[]): number => totalOf({ rows: points, value: ({ value }) => value })
 

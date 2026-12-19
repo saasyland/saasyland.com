@@ -9,7 +9,6 @@ import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 import { type CurrencyCode } from "~/src/modules/_core/constants/currency"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { type TimeSeries, bucketKey, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
-import { totalOf } from "~/src/modules/_core/utils/total"
 import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { ORDER_QUERY_KEYS, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
@@ -17,6 +16,7 @@ import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 
 import { firstDifference } from "~/src/lib/sort-order"
+import { totalOf } from "~/src/lib/total"
 
 interface RevenueRow {
   readonly bucket: string

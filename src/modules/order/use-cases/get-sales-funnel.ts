@@ -7,13 +7,14 @@ import { countWhere } from "~/src/integrations/drizzle-orm/drizzle.aggregates"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { timeSeries } from "~/src/modules/_core/utils/time-series"
-import { totalOf } from "~/src/modules/_core/utils/total"
 import { license } from "~/src/modules/license/license.schema"
 import { ORDER_QUERY_KEYS, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
+
+import { totalOf } from "~/src/lib/total"
 
 export const getSalesFunnel = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])

@@ -8,12 +8,13 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { timeSeries } from "~/src/modules/_core/utils/time-series"
-import { totalOf } from "~/src/modules/_core/utils/total"
 import { ORDER_QUERY_KEYS, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
+
+import { totalOf } from "~/src/lib/total"
 
 export const getChurn = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])

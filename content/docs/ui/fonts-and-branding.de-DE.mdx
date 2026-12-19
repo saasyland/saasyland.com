@@ -13,14 +13,14 @@ Geist und Geist Mono werden als variable WOFF2-Subsets in `public/fonts` selbst 
 `src/presentation/document-assets.ts` exportiert `DOCUMENT_STYLESHEET` (`globals.css`) und die Schrift-Preloads für eine Locale:
 
 ```ts
-export const fontPreloads = (locale: SupportedLocale) => {
-  const fonts = [GEIST_LATIN, GEIST_MONO_LATIN]
-  if (locale === "pl-PL") {
-    fonts.push(GEIST_LATIN_EXT)
-  } else if (locale === "uk-UA") {
-    fonts.push(GEIST_CYRILLIC)
-  }
-  return fonts
+const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
+
+const LOCALE_FONTS: Partial<Record<SupportedLocale, FontPreload>> = { "pl-PL": GEIST_LATIN_EXT, "uk-UA": GEIST_CYRILLIC }
+
+export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => {
+  const subset = LOCALE_FONTS[locale]
+
+  return subset === undefined ? LATIN_FONTS : [...LATIN_FONTS, subset]
 }
 ```
 

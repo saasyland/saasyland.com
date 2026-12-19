@@ -13,14 +13,14 @@ Geist and Geist Mono are self-hosted as variable WOFF2 subsets in `public/fonts`
 `src/presentation/document-assets.ts` exports `DOCUMENT_STYLESHEET` (`globals.css`) and the font preloads for a locale:
 
 ```ts
-export const fontPreloads = (locale: SupportedLocale) => {
-  const fonts = [GEIST_LATIN, GEIST_MONO_LATIN]
-  if (locale === "pl-PL") {
-    fonts.push(GEIST_LATIN_EXT)
-  } else if (locale === "uk-UA") {
-    fonts.push(GEIST_CYRILLIC)
-  }
-  return fonts
+const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
+
+const LOCALE_FONTS: Partial<Record<SupportedLocale, FontPreload>> = { "pl-PL": GEIST_LATIN_EXT, "uk-UA": GEIST_CYRILLIC }
+
+export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => {
+  const subset = LOCALE_FONTS[locale]
+
+  return subset === undefined ? LATIN_FONTS : [...LATIN_FONTS, subset]
 }
 ```
 

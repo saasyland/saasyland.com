@@ -13,7 +13,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const RESET_PASSWORD_NAMESPACE = "emails.reset-password-email"
 
@@ -36,11 +36,11 @@ export const ResetPasswordEmail = ({ messages, locale, name, resetPasswordUrl }:
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
-        <EmailLead>{t("body", { name })}</EmailLead>
+        <EmailText variant="lead">{t("body", { name })}</EmailText>
         <EmailButton href={resetPasswordUrl}>{t("button")}</EmailButton>
-        <EmailNote>{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailNote>
+        <EmailText variant="note">{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailText>
         <EmailFallbackLink label={t("fallback")} url={resetPasswordUrl} />
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

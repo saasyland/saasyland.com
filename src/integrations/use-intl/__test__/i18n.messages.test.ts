@@ -5,7 +5,7 @@ import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { loadNamespace, loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
+import { combineMessages, loadNamespace, loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
@@ -60,5 +60,13 @@ describe("message namespace loading", () => {
     await expect(loadPageMetadata({ locale: "pl-PL", namespace: "pages.missing" })).rejects.toThrow(
       "No messages/pl-PL/pages.missing.json — every declared namespace needs a file per supported locale.",
     )
+  })
+})
+
+describe("combineMessages", () => {
+  it("nests the namespaces of the loaded message queries into one tree", () => {
+    const results = [{ data: ["common", { title: "Title" }] as const }, { data: ["pages.admin.users", { heading: "Users" }] as const }]
+
+    expect(combineMessages(results)).toStrictEqual({ common: { title: "Title" }, pages: { admin: { users: { heading: "Users" } } } })
   })
 })

@@ -214,10 +214,7 @@ Três peças fazem isso funcionar:
 - **Um único provider os junta.** O provider de traduções combina os namespaces raiz com os namespaces de cada rota correspondente e entrega ao use-intl uma única árvore de mensagens:
 
 ```tsx title="src/providers/translations-provider.tsx"
-const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
-  buildMessageTree(results.map((result) => result.data))
-
-export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
+export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
   const locale = getCurrentLocale()
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],

@@ -15,7 +15,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const EXISTING_ACCOUNT_EMAIL_NAMESPACE = "emails.existing-account-email"
 
@@ -59,12 +59,14 @@ export const ExistingAccountEmail = ({
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading", { appName: APP_NAME })}</EmailHeading>
-        <EmailLead>{t("body", { appName: APP_NAME, name })}</EmailLead>
-        {methods.length > 0 && <EmailLead>{t("methods", { methods: format.list(methods, { type: "disjunction" }) })}</EmailLead>}
+        <EmailText variant="lead">{t("body", { appName: APP_NAME, name })}</EmailText>
+        {methods.length > 0 && (
+          <EmailText variant="lead">{t("methods", { methods: format.list(methods, { type: "disjunction" }) })}</EmailText>
+        )}
         <EmailButton href={signInUrl}>{t("button")}</EmailButton>
         <EmailFallbackLink label={t("fallback")} url={signInUrl} />
-        <EmailNote>{t.rich("resetPassword", { link: resetLink })}</EmailNote>
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailText variant="note">{t.rich("resetPassword", { link: resetLink })}</EmailText>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

@@ -15,7 +15,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const INVITATION_EMAIL_NAMESPACE = "emails.invitation-email"
 
@@ -35,11 +35,11 @@ export const InvitationEmail = ({ acceptUrl, inviter, locale, messages, role }: 
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading", { appName: APP_NAME })}</EmailHeading>
-        <EmailLead>{t("body", { appName: APP_NAME, inviter, role: t(`roles.${role}`) })}</EmailLead>
+        <EmailText variant="lead">{t("body", { appName: APP_NAME, inviter, role: t(`roles.${role}`) })}</EmailText>
         <EmailButton href={acceptUrl}>{t("button")}</EmailButton>
-        <EmailNote>{t("expiry", { days: INVITATION_LIFETIME_DAYS })}</EmailNote>
+        <EmailText variant="note">{t("expiry", { days: INVITATION_LIFETIME_DAYS })}</EmailText>
         <EmailFallbackLink label={t("fallback")} url={acceptUrl} />
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

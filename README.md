@@ -20,7 +20,7 @@ The landing page in December 2026. [View the full page](.github/assets/landing-p
 
 The customer workspace in December 2026, signed in as a test customer with a Complete licence. [More screenshots](#customer-workspace).
 
-![A walk through the admin console: the dashboard down to the revenue chart, the orders grid, an order's page, the users and the courses](.github/assets/admin-console-tour.webp)
+![A walk through the admin console: the dashboard down to its charts and newest users, the orders grid, an order's page, the users and the courses](.github/assets/admin-console-tour.webp)
 
 The admin console in December 2026, signed in as the test administrator. [More screenshots](#admin-console).
 
@@ -93,11 +93,11 @@ The dashboard, the users, an order's page with **Refund**, the courses and the b
 
 **Dashboard,** `/admin`
 
-![The admin dashboard with its counters and the paid orders that have no licence](.github/assets/admin-dashboard.webp)
+![The admin dashboard with its period tabs, its figures beside the period before and the revenue chart](.github/assets/admin-dashboard.webp)
 
 **Dashboard charts,** further down `/admin`
 
-![The revenue and new users charts, each with its range tabs](.github/assets/admin-dashboard-charts.webp)
+![The revenue and new users charts, each with the period before drawn as a dashed line](.github/assets/admin-dashboard-charts.webp)
 
 **Users,** `/admin/users/all`
 
@@ -495,11 +495,11 @@ PageSpeed Insights results for `https://saasyland.com/`, measured on 2 December 
 
 **Mobile** (emulated Moto G Power, Slow 4G throttling)
 
-![PageSpeed Insights mobile scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-mobile.png)
+![PageSpeed Insights mobile scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed/mobile.png)
 
 **Desktop**
 
-![PageSpeed Insights desktop scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-desktop.png)
+![PageSpeed Insights desktop scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed/desktop.png)
 
 | Metric                   | Mobile | Desktop |
 | ------------------------ | ------ | ------- |
@@ -1089,17 +1089,18 @@ npm run check
 
 Normal application builds serve the checked-in assets without installing Remotion or rendering videos. Follow the [rendering instructions](remotion/README.md#rendering) when updating a composition or the messages it shows, and regenerate its video and posters together.
 
-The scroll through the landing page at the top of this README, the full landing page it links to, the walks through the customer workspace and the admin console below it and the features page picture come from the test build, with the real courses added to its database. A pull request that changes what these pages show records them again:
+The scroll through the landing page at the top of this README, the full landing page it links to, the walks through the customer workspace and the admin console below it and the features page picture come from the test build, on a database that holds only the real courses and the demo data. A pull request that changes what these pages show records them again:
 
 ```sh
 VITE_GITHUB_TEST_STAR_COUNT=$(curl -s https://api.github.com/repos/saasyland/saasyland.com | jq .stargazers_count) bun run build:test
-bun run db:reset:test
+rm -rf .cloudflare/test-state
+bun run db:migrate:test
 bun run db:seed:test:courses
 bun run start:test --port 3021
 bun run readme:media --base-url http://127.0.0.1:3021
 ```
 
-`readme:media` writes `.github/assets/landing-page-tour.webp`, `workspace-tour.webp`, `admin-console-tour.webp`, `landing-page.jpg` and `features-page.webp`. The test build's GitHub double answers with a fixed star count, so `VITE_GITHUB_TEST_STAR_COUNT` gives the build the repository's real one, and `readme:media` stops before it records anything when the landing page shows another count than GitHub. For the walks through the workspace and the console it signs in on the sign-in page with the seeded test accounts, a customer with a Complete licence and the administrator, and clicks through each page with a drawn pointer. The tours slow the page's animations and videos while they record and time each frame by the page's slowed clock, so a frame is on time unless its screenshot takes longer than a frame's time on that clock, and the frames after a slower one catch up with the tour's plan. They encode the frames with `img2webp` from libwebp (`brew install webp`), lowering the quality step by step when a file comes out too large for a README.
+`readme:media` writes every picture of `README_MEDIA` in `src/platform/readme-tour.ts` into `.github/assets/`: the tours of the landing page, the workspace and the admin console, the full landing page, and screenshots of the features page, a docs page, the blog, the workspace and the admin console. The README shows no other picture from that folder, which `src/__test__/readme.test.ts` checks, so one run refreshes them all; the PageSpeed Insights results in `.github/assets/pagespeed/` are screenshots of PageSpeed Insights. The test build's GitHub double answers with a fixed star count, so `VITE_GITHUB_TEST_STAR_COUNT` gives the build the repository's real one, and `readme:media` stops before it records anything when the landing page shows another count than GitHub. Before it records, it has the test Worker write the demo data of `e2e/data/demo.seed.ts` through the endpoint in `e2e/data/demo.worker.ts`: people with real names on `example.com`, sign-ups over the past weeks, lesson progress, newsletter subscribers, and orders in US dollars, euros and pounds with a refund. For the workspace and the console it signs in on the sign-in page as the demo learner, who has a Complete licence, and as the demo admin, and, for the tours, clicks through each page with a drawn pointer. The users, courses and orders grids each hide one column through their own column-visibility cookie, so each fits whole in the window; the console's screenshots open an order's **Refund** dialog and fill in a draft post in the blog editor. The tours slow the page's animations and videos while they record and time each frame by the page's slowed clock, so a frame is on time unless its screenshot takes longer than a frame's time on that clock, and the frames after a slower one catch up with the tour's plan. They encode the frames with `img2webp` from libwebp (`brew install webp`), lowering the quality step by step when a file comes out too large for a README.
 
 </details>
 

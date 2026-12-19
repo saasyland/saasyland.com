@@ -433,7 +433,7 @@ KV はどこでも読み取りが速い一方、全体の値が揃うまでに�
 
 ### 実例：捨ててもよいエントリー 1 つ
 
-saasyland.com の `CACHE` 名前空間が保持するエントリーは 3 つで、どれも捨てて取り直せます。Polar から読む価格と地域別割引、GitHub App のインストールトークン、サイトに表示する GitHub のスター数です。この例ではスター数を取り上げます。スター数は Cron Trigger が<RepositoryFact name="starCountRefreshHours" unit="hour" />ごとに更新します。
+saasyland.com の `CACHE` 名前空間が保持するエントリーは 3 つで、どれも捨てて取り直せます。Polar から読む価格と地域別割引、GitHub App のインストールトークン、サイトに表示する GitHub のスター数です。この例ではスター数を取り上げます。スター数は Cron Trigger が<RepositoryFact name="refreshScheduleHours" unit="hour" />ごとに更新します。
 
 読み手はエントリーを Zod で検証し、自分では取得しません。エントリーがないか壊れていればスター数はなく、次の更新までページはプレースホルダーのままです。Worker の `scheduled` ハンドラーがスケジュールどおりに `refreshStarCount` を呼び、更新に失敗しても直前のスター数はそのまま残ります。
 

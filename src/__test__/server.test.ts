@@ -27,6 +27,7 @@ import {
   SECURITY_HEADERS,
   SELF_FRAMING,
 } from "~/src/modules/_core/constants/api"
+import { REFRESH_SCHEDULE } from "~/src/modules/_core/constants/schedule"
 import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
@@ -36,8 +37,6 @@ import { BUNDLE_PATH_PREFIX, LICENSE_TIER } from "~/src/modules/license/license.
 import { PPP_ATTRIBUTE, TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
-
-import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
 
 import { documentPolicy } from "~/src/lib/content-security-policy"
 
@@ -764,15 +763,15 @@ const scheduledEvent = (cron: string): ScheduledController => ({ cron, noRetry: 
 it("refreshes the star count on the schedule that cloudflare.config.ts gives it, and on no other", async () => {
   starCountRefresh.mockReset().mockResolvedValue()
 
-  await worker.scheduled(scheduledEvent(STAR_COUNT_REFRESH_SCHEDULE))
+  await worker.scheduled(scheduledEvent(REFRESH_SCHEDULE))
   expect(starCountRefresh).toHaveBeenCalledOnce()
 
   await worker.scheduled(scheduledEvent("*/5 * * * *"))
   expect(starCountRefresh).toHaveBeenCalledOnce()
-  expect(readWorker(ENVIRONMENT.PRODUCTION).triggers).toStrictEqual([{ schedule: STAR_COUNT_REFRESH_SCHEDULE, type: "scheduled" }])
+  expect(readWorker(ENVIRONMENT.PRODUCTION).triggers).toStrictEqual([{ schedule: REFRESH_SCHEDULE, type: "scheduled" }])
 })
 
-it("refreshes the Polar price snapshot on the star count's schedule, and on no other", async () => {
+it("refreshes the Polar price snapshot on the schedule that cloudflare.config.ts gives it, and on no other", async () => {
   const productId = POLAR_PRODUCT_IDS[LICENSE_TIER.CORE]
   const storedAmount = async () => {
     const snapshot = await readPriceSnapshot()
@@ -785,6 +784,6 @@ it("refreshes the Polar price snapshot on the star count's schedule, and on no o
   await worker.scheduled(scheduledEvent("*/5 * * * *"))
   expect(await storedAmount()).toBe(stored.products.find(({ id }) => id === productId)?.amount)
 
-  await worker.scheduled(scheduledEvent(STAR_COUNT_REFRESH_SCHEDULE))
+  await worker.scheduled(scheduledEvent(REFRESH_SCHEDULE))
   expect(await storedAmount()).toBe(RAISED_CORE_AMOUNT)
 })

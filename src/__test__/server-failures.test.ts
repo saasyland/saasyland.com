@@ -14,8 +14,7 @@ import {
   SECURITY_HEADERS,
 } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-
-import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
+import { REFRESH_SCHEDULE } from "~/src/modules/_core/constants/schedule"
 
 import worker from "~/src/server"
 
@@ -80,8 +79,8 @@ it("logs a scheduled task that fails, with its schedule, instead of failing the 
   const logged = vi.spyOn(console, "error").mockImplementation(() => {})
 
   await expect(
-    worker.scheduled({ cron: STAR_COUNT_REFRESH_SCHEDULE, noRetry: vi.fn<() => void>(), scheduledTime: Date.now() }),
+    worker.scheduled({ cron: REFRESH_SCHEDULE, noRetry: vi.fn<() => void>(), scheduledTime: Date.now() }),
   ).resolves.toBeUndefined()
 
-  expect(logged).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ cron: STAR_COUNT_REFRESH_SCHEDULE }), failure)
+  expect(logged).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ cron: REFRESH_SCHEDULE }), failure)
 })

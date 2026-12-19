@@ -32,6 +32,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { CACHE_CONTROL, CACHE_CONTROL_HEADER, CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+import { REFRESH_SCHEDULE_HOURS } from "~/src/modules/_core/constants/schedule"
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import {
@@ -52,7 +53,7 @@ import { OAUTH_PROVIDERS } from "~/src/data/auth"
 import { CLI_KEY_LINES, SCAFFOLD_TARGET } from "~/src/data/cli"
 import { ANGULARPROJECTS_ACCESS, REACTPROJECTS_ACCESS } from "~/src/data/marketing"
 import { REFUND_TERMS } from "~/src/data/refunds"
-import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
+import { STAR_COUNT_FETCH_TIMEOUT_MS } from "~/src/data/repository-stars"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS } from "~/src/presentation/theme/timing"
 
 import { tableRows } from "~/src/presentation/components/custom/__test__/fixtures/repository-table"
@@ -183,7 +184,7 @@ describe("RepositoryFact of limits, lifetimes and commands", () => {
             <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" />
           </li>
           <li>
-            <RepositoryFact name="starCountRefreshHours" unit="hour" />
+            <RepositoryFact name="refreshScheduleHours" unit="hour" />
           </li>
           <li>
             <RepositoryFact name="liveSiteCheckRetries" />
@@ -198,7 +199,7 @@ describe("RepositoryFact of limits, lifetimes and commands", () => {
 
     expect(listItems()).toEqual([
       inUnit({ unit: "second", value: STAR_COUNT_FETCH_TIMEOUT_MS / MILLISECONDS_PER_SECOND }),
-      inUnit({ unit: "hour", value: STAR_COUNT_REFRESH_HOURS }),
+      inUnit({ unit: "hour", value: REFRESH_SCHEDULE_HOURS }),
       String(LIVE_SITE_CHECK_RETRY_DELAYS_MS.length),
       inUnit({ unit: "second", value: LIVE_SITE_CHECK_RETRY_DELAY_MS / MILLISECONDS_PER_SECOND }),
     ])

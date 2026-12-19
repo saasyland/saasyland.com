@@ -5,6 +5,8 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { BLOG_AUTHORS } from "~/src/data/blog"
 
+import { postTimeTag } from "~/src/lib/post-time-tag"
+
 const route = getRouteApi("/_site/_marketing/blog/$")
 
 const META_ITEM = "flex items-center gap-3 after:text-border after:content-['·'_/_''] last:after:hidden"
@@ -28,31 +30,13 @@ export const PostMeta = (): JSX.Element => {
         <span className="flex items-center gap-2.5">
           <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
           <span>
-            {t.rich("post.published", {
-              date: dateOf(published),
-
-              time: (chunks) => (
-                <time className="tabular-nums" dateTime={published.toISOString()}>
-                  {chunks}
-                </time>
-              ),
-            })}
+            {t.rich("post.published", { date: dateOf(published), time: postTimeTag({ className: "tabular-nums", value: published }) })}
           </span>
         </span>
       </span>
       {updated.getTime() > published.getTime() && (
         <span className={META_ITEM}>
-          <span>
-            {t.rich("post.updated", {
-              date: dateOf(updated),
-
-              time: (chunks) => (
-                <time className="tabular-nums" dateTime={updated.toISOString()}>
-                  {chunks}
-                </time>
-              ),
-            })}
-          </span>
+          <span>{t.rich("post.updated", { date: dateOf(updated), time: postTimeTag({ className: "tabular-nums", value: updated }) })}</span>
         </span>
       )}
       {details.map((item) => (

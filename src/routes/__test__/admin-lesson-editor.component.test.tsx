@@ -669,3 +669,29 @@ describe("lesson material changes", () => {
     expect(mutations.deleteAttachment).toHaveBeenCalledWith({ attachmentId: FILE.id }, expect.anything())
   })
 })
+
+const numbered = ({ message, number }: { readonly message: string; readonly number: number }): string =>
+  message.replace("{number}", String(number))
+
+describe("key moment list", () => {
+  it("keeps each key moment's values when one is removed, and moves focus to the next moment, the previous one, then the add button", async () => {
+    const { user } = await renderLessonEditor()
+    const moments = labels.lessonEditor.keyMoments
+
+    await user.click(screen.getByRole("button", { name: moments.add }))
+    await fill({ field: screen.getByLabelText(numbered({ message: moments.at, number: 2 })), text: "2:00", user })
+    await fill({ field: screen.getByLabelText(numbered({ message: moments.title, number: 2 })), text: "Deploy", user })
+    await user.click(screen.getByRole("button", { name: moments.add }))
+
+    await user.click(screen.getByRole("button", { name: numbered({ message: moments.remove, number: 1 }) }))
+    expect(screen.getByLabelText(numbered({ message: moments.at, number: 1 }))).toHaveValue("2:00")
+    expect(screen.getByLabelText(numbered({ message: moments.title, number: 1 }))).toHaveValue("Deploy")
+    expect(screen.getByLabelText(numbered({ message: moments.at, number: 1 }))).toHaveFocus()
+
+    await user.click(screen.getByRole("button", { name: numbered({ message: moments.remove, number: 2 }) }))
+    expect(screen.getByLabelText(numbered({ message: moments.at, number: 1 }))).toHaveFocus()
+
+    await user.click(screen.getByRole("button", { name: numbered({ message: moments.remove, number: 1 }) }))
+    expect(screen.getByRole("button", { name: moments.add })).toHaveFocus()
+  })
+})

@@ -11,6 +11,7 @@ import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALIZED_LIST_MAX_ITEMS } from "~/src/modules/_core/constants/localized-text"
+import { editableList } from "~/src/modules/_core/utils/localized-text"
 import {
   COURSE_ICON,
   COURSE_ICONS,
@@ -49,7 +50,7 @@ import { COURSE_ICON_COMPONENTS } from "~/src/presentation/components/custom/cou
 
 const LIST_NUMBER_BASE = 1
 
-const NEW_COURSE: Course["createCourse"] = {
+const NEW_COURSE: Course["courseForm"] = {
   icon: COURSE_ICON.BOOK_OPEN,
   kind: COURSE_KIND.COURSE,
   level: COURSE_LEVEL.BEGINNER,
@@ -61,12 +62,12 @@ const NEW_COURSE: Course["createCourse"] = {
   title: { [I18N.DEFAULT_LOCALE]: "" },
 }
 
-const toValues = (course: Course["select"]): Course["createCourse"] => ({
+const toValues = (course: Course["select"]): Course["courseForm"] => ({
   icon: course.icon,
   kind: course.kind,
   level: course.level,
-  outcomes: course.outcomes,
-  prerequisites: course.prerequisites,
+  outcomes: editableList(course.outcomes),
+  prerequisites: editableList(course.prerequisites),
   slug: course.slug,
   status: course.status,
   summary: course.summary,
@@ -115,15 +116,16 @@ const useCourseForm = (course: Course["select"] | undefined) => {
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ formApi, value }) => {
+      const fields = courseZodSchemas.courseForm.parse(value)
       const onError = refuseTakenSlug(formApi)
       if (course === undefined) {
-        create.mutate(value, { onError })
+        create.mutate(fields, { onError })
 
         return
       }
 
       update.mutate(
-        { ...value, courseId: course.id },
+        { ...fields, courseId: course.id },
         {
           onError,
 
@@ -134,7 +136,7 @@ const useCourseForm = (course: Course["select"] | undefined) => {
       )
     },
 
-    validators: { onChange: courseZodSchemas.createCourse },
+    validators: { onChange: courseZodSchemas.courseForm },
   })
 
   const languages = useFormLocale({
@@ -167,7 +169,7 @@ const CourseList = ({ form, languages, list }: CourseFieldsProps & { readonly li
         <CourseListField addLabel={t(`${list}.add`)} field={field} label={t(`${list}.label`)} lang={locale} max={LOCALIZED_LIST_MAX_ITEMS}>
           {(index, remove) => (
             <div className="flex items-start gap-2">
-              <form.Field name={`${list}.${locale}[${index}]`}>
+              <form.Field name={`${list}.${locale}[${index}].text`}>
                 {(item) => (
                   <CourseCompactField
                     field={item}

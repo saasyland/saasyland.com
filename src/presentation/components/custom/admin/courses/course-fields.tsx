@@ -6,9 +6,10 @@ import { useTranslations } from "use-intl/react"
 import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import type { EditableListItem } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
 
-import { useListKeys } from "~/src/hooks/use-list-keys"
+import { useEditableList } from "~/src/hooks/use-editable-list"
 
 import { cn } from "~/src/lib/cn"
 import { selectedOption } from "~/src/lib/select-option"
@@ -162,8 +163,8 @@ export const CourseRichTextField = ({ field, hint, id, label, lang, previewLabel
 }
 
 interface ListField {
-  readonly state: { readonly value: readonly string[] | undefined }
-  pushValue: (value: string) => void
+  readonly state: { readonly value: readonly EditableListItem[] | undefined }
+  pushValue: (value: EditableListItem) => void
   removeValue: (index: number) => void
 }
 
@@ -179,7 +180,7 @@ interface CourseListFieldProps {
 export const CourseListField = ({ addLabel, children, field, label, lang, max }: CourseListFieldProps): JSX.Element => {
   const items = field.state.value ?? []
 
-  const { keys, removeKey } = useListKeys(items.length)
+  const { addRef, listRef, removeItem } = useEditableList()
 
   return (
     <FieldSet className="gap-2">
@@ -190,12 +191,17 @@ export const CourseListField = ({ addLabel, children, field, label, lang, max }:
         <span className="font-mono text-spec text-muted-foreground">{lang}</span>
       </div>
       {items.length > 0 && (
-        <ol className="flex flex-col gap-2">
-          {keys.map((key, index) => (
-            <li key={key}>
+        <ol className="flex flex-col gap-2" ref={listRef}>
+          {items.map(({ id }, index) => (
+            <li key={id}>
               {children(index, () => {
-                removeKey(index)
-                field.removeValue(index)
+                removeItem({
+                  index,
+
+                  remove: () => {
+                    field.removeValue(index)
+                  },
+                })
               })}
             </li>
           ))}
@@ -205,8 +211,9 @@ export const CourseListField = ({ addLabel, children, field, label, lang, max }:
         className="self-start"
         isDisabled={items.length >= max}
         onPress={() => {
-          field.pushValue("")
+          field.pushValue({ id: crypto.randomUUID(), text: "" })
         }}
+        ref={addRef}
         size="sm"
         variant="outline"
       >

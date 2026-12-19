@@ -2,7 +2,7 @@ import * as zod from "zod"
 
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { MIN_FIELD_LENGTH } from "~/src/modules/_core/constants/zod-fields"
-import { localizedListSchema, localizedTextSchema } from "~/src/modules/_core/utils/localized-text"
+import { editableLocalizedListSchema, localizedListSchema, localizedTextSchema } from "~/src/modules/_core/utils/localized-text"
 import { choiceOf, paginationSchema, searchTextField, sortingOf } from "~/src/modules/_core/utils/pagination"
 import { localizedSearchSchema } from "~/src/modules/_core/utils/search"
 import { dateRangeField, idField, localeField, numberRangeField, slugField } from "~/src/modules/_core/utils/zod-fields"
@@ -44,6 +44,8 @@ const courseFields = zod.object({
 })
 
 const createCourse = courseFields
+
+const courseForm = courseFields.extend({ outcomes: editableLocalizedListSchema, prerequisites: editableLocalizedListSchema })
 
 const documentLink = zod.strictObject(lessonAttachmentZodSchemas.createLessonAttachment.omit({ lessonId: true }).shape)
 
@@ -204,6 +206,7 @@ const reorderCurriculum = zod.object({
 export const courseZodSchemas = {
   courseCoverSource,
   courseDocument,
+  courseForm,
   createCourse,
   deleteCourses,
   exportCourses,

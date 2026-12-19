@@ -23,14 +23,35 @@ export const optionalLocalizedTextSchema = zod.partialRecord(
   zod.string().trim().max(LOCALIZED_TEXT_MAX_LENGTH, { error: "textTooLong" }),
 )
 
+const listItemSchema = zod
+  .string()
+  .trim()
+  .min(MIN_FIELD_LENGTH, { error: "itemRequired" })
+  .max(LOCALIZED_LIST_ITEM_MAX_LENGTH, { error: "itemTooLong" })
+
 export const localizedListSchema = zod.partialRecord(
   localeField,
-  zod
-    .array(
-      zod.string().trim().min(MIN_FIELD_LENGTH, { error: "itemRequired" }).max(LOCALIZED_LIST_ITEM_MAX_LENGTH, { error: "itemTooLong" }),
-    )
-    .max(LOCALIZED_LIST_MAX_ITEMS, { error: "tooManyItems" }),
+  zod.array(listItemSchema).max(LOCALIZED_LIST_MAX_ITEMS, { error: "tooManyItems" }),
 )
+
+const editableListItemSchema = zod.object({ id: zod.string(), text: listItemSchema })
+
+export const editableLocalizedListSchema = zod.partialRecord(
+  localeField,
+  zod
+    .array(editableListItemSchema)
+    .max(LOCALIZED_LIST_MAX_ITEMS, { error: "tooManyItems" })
+    .transform((items) => items.map(({ text }) => text)),
+)
+
+export type EditableLocalizedList = zod.input<typeof editableLocalizedListSchema>
+
+export type EditableListItem = zod.input<typeof editableListItemSchema>
+
+const editableItems = (items: readonly string[]): EditableListItem[] => items.map((text, index) => ({ id: String(index), text }))
+
+export const editableList = (list: LocalizedList): EditableLocalizedList =>
+  Object.fromEntries(Object.entries(list).map(([locale, items]) => [locale, editableItems(items)]))
 
 export const localize = ({ locale, text }: { readonly locale: SupportedLocale; readonly text: LocalizedText }): string => {
   const translation = text[locale]

@@ -31,6 +31,14 @@ const momentTime = zod.string().transform((clock, context) => {
 
 const keyMoment = zod.object({ at: momentTime, label: localizedTextSchema }).transform(({ at, label }) => ({ label, seconds: at }))
 
+const keyMomentDraft = zod
+  .object({
+    at: zod.string().refine((clock) => momentTime.safeParse(clock).success, { error: "timeInvalid" }),
+    id: zod.string(),
+    label: localizedTextSchema,
+  })
+  .transform(({ at, label }) => ({ at, label }))
+
 const lessonFields = zod.object({
   access: zod.enum(LESSON_ACCESS_LEVELS),
   slug: slugField,
@@ -75,6 +83,11 @@ const setLessonFormat = lessonIdInput.extend({ format: lessonFormat })
 
 const updateLesson = lessonFields.extend(lessonContent.shape).extend(lessonIdInput.shape)
 
+const lessonForm = lessonFields.extend({
+  description: lessonContent.shape.description,
+  keyMoments: zod.array(keyMomentDraft).max(LESSON_KEY_MOMENTS_MAX_ITEMS, { error: "tooManyKeyMoments" }),
+})
+
 const searchLessons = localizedSearchSchema
 
 export const lessonZodSchemas = {
@@ -83,6 +96,7 @@ export const lessonZodSchemas = {
   getLesson,
   getLessonPlayback,
   getLessonTitle,
+  lessonForm,
   removeLessonVideo,
   replaceLessonVideo,
   searchLessons,

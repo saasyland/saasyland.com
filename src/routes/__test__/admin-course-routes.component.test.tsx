@@ -349,6 +349,26 @@ describe("admin course creation", () => {
     })
   })
 
+  it("keeps each outcome's text when one is removed, and moves focus to the next outcome, the previous one, then the add button", async () => {
+    const { user } = await renderAdminCourses({ path: "/admin/courses/create" })
+
+    for (const [index, text] of ["Deploy", "Bill", "Ship"].entries()) {
+      await user.click(screen.getByRole("button", { name: labels.form.outcomes.add }))
+      await fill({ field: screen.getByLabelText(`Outcome ${String(index + 1)}`), text, user })
+    }
+
+    await user.click(screen.getByRole("button", { name: "Remove outcome 1" }))
+    expect(screen.getByLabelText("Outcome 1")).toHaveValue("Bill")
+    expect(screen.getByLabelText("Outcome 2")).toHaveValue("Ship")
+    expect(screen.getByLabelText("Outcome 1")).toHaveFocus()
+
+    await user.click(screen.getByRole("button", { name: "Remove outcome 2" }))
+    expect(screen.getByLabelText("Outcome 1")).toHaveFocus()
+
+    await user.click(screen.getByRole("button", { name: "Remove outcome 1" }))
+    expect(screen.getByRole("button", { name: labels.form.outcomes.add })).toHaveFocus()
+  })
+
   it("ignores an empty selection from the native select", async () => {
     const { user } = await renderAdminCourses({ path: "/admin/courses/create" })
 

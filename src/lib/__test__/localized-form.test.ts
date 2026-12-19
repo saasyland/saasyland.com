@@ -12,12 +12,22 @@ const stateOf = ({ locale, statuses }: { readonly locale: string; readonly statu
 describe("isFilled", () => {
   it("counts text and lists with something in them", () => {
     expect(isFilled({ locale: "en-US", value: { "en-US": "Title" } })).toBe(true)
-    expect(isFilled({ locale: "en-US", value: { "en-US": ["Ship it"] } })).toBe(true)
+    expect(isFilled({ locale: "en-US", value: { "en-US": [{ id: "0", text: "Ship it" }] } })).toBe(true)
   })
 
   it("treats blank text, blank items and a missing language as empty", () => {
     expect(isFilled({ locale: "en-US", value: { "en-US": "  " } })).toBe(false)
-    expect(isFilled({ locale: "en-US", value: { "en-US": ["", " "] } })).toBe(false)
+    expect(
+      isFilled({
+        locale: "en-US",
+        value: {
+          "en-US": [
+            { id: "0", text: "" },
+            { id: "1", text: " " },
+          ],
+        },
+      }),
+    ).toBe(false)
     expect(isFilled({ locale: "pl-PL", value: { "en-US": "Title" } })).toBe(false)
   })
 })

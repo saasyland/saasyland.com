@@ -1,7 +1,7 @@
 import { GERMAN_NAMES, GERMAN_PHRASES, GERMAN_TERMS } from "~/src/platform/translations/german-glossary"
 import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "~/src/platform/translations/polish-glossary"
 
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { capitalized } from "~/src/lib/capitalized"
 import { firstDifference } from "~/src/lib/sort-order"
@@ -104,7 +104,7 @@ const glossary = ({ rows, ...language }: Omit<Glossary, "checkedTerms" | "contex
 export const GERMAN_GLOSSARY = glossary({
   englishNote: "engl.",
   language: "German",
-  locale: "de-DE",
+  locale: LOCALE.DE_DE,
   quotations: [
     ["„", "“"],
     ["‚", "‘"],
@@ -115,7 +115,7 @@ export const GERMAN_GLOSSARY = glossary({
 export const POLISH_GLOSSARY = glossary({
   englishNote: "ang.",
   language: "Polish",
-  locale: "pl-PL",
+  locale: LOCALE.PL_PL,
   quotations: [["„", "”"]],
   rows: [...POLISH_TERMS, ...POLISH_NAMES, ...POLISH_PHRASES],
 })

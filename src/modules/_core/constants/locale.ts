@@ -75,9 +75,6 @@ export const LOCALES = [
 
 export type LocaleCode = (typeof LOCALES)[number]["code"]
 
-export const LOCALE_CODES: ReadonlySet<string> = new Set(LOCALES.map((locale) => locale.code))
-export const LOCALE_DIRECTIONS: ReadonlyMap<string, TextDirection> = new Map(LOCALES.map((locale) => [locale.code, locale.dir]))
-
 export const LOCALE_SUGGESTION_STORAGE = { KEY: "locale-suggestion", SETTLED: "settled" } as const
 
 export const LOCALE_SUGGESTION_ATTRIBUTE = "data-locale-suggestion"

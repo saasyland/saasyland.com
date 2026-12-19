@@ -1,4 +1,4 @@
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { capitalized } from "~/src/lib/capitalized"
 
@@ -14,7 +14,7 @@ export interface FormOfAddress {
 const NOTHING: readonly string[] = []
 
 export const FORMS_OF_ADDRESS = {
-  "de-DE": {
+  [LOCALE.DE_DE]: {
     clauseOpeners: NOTHING,
     form: "du",
     never: NOTHING,
@@ -40,7 +40,7 @@ export const FORMS_OF_ADDRESS = {
     ],
     neverStartingClause: NOTHING,
   },
-  "en-US": {
+  [LOCALE.EN_US]: {
     clauseOpeners: NOTHING,
     form: "you",
     never: NOTHING,
@@ -48,7 +48,7 @@ export const FORMS_OF_ADDRESS = {
     neverInsideSentence: NOTHING,
     neverStartingClause: NOTHING,
   },
-  "es-ES": {
+  [LOCALE.ES_ES]: {
     clauseOpeners: ["así que", "por eso", "por lo tanto", "por tanto"],
     form: "tú",
     never: ["usted", "ustedes", "Ud.", "Uds.", "Vd.", "Vds.", "vosotros", "vosotras", "vuestro", "vuestra", "vuestros", "vuestras"],
@@ -99,7 +99,7 @@ export const FORMS_OF_ADDRESS = {
       "vuelva",
     ],
   },
-  "fr-FR": {
+  [LOCALE.FR_FR]: {
     clauseOpeners: NOTHING,
     form: "vous",
     never: ["tu", "te", "toi", "ta", "tes", "t'", "t’"],
@@ -107,7 +107,7 @@ export const FORMS_OF_ADDRESS = {
     neverInsideSentence: NOTHING,
     neverStartingClause: NOTHING,
   },
-  "it-IT": {
+  [LOCALE.IT_IT]: {
     clauseOpeners: NOTHING,
     form: "tu",
     never: ["voi", "vostro", "vostra", "vostri", "vostre"],
@@ -115,7 +115,7 @@ export const FORMS_OF_ADDRESS = {
     neverInsideSentence: ["Lei", "Suo", "Sua", "Suoi", "Sue"],
     neverStartingClause: NOTHING,
   },
-  "ja-JP": {
+  [LOCALE.JA_JP]: {
     clauseOpeners: NOTHING,
     form: "です・ます",
     never: NOTHING,
@@ -123,7 +123,7 @@ export const FORMS_OF_ADDRESS = {
     neverInsideSentence: NOTHING,
     neverStartingClause: NOTHING,
   },
-  "pl-PL": {
+  [LOCALE.PL_PL]: {
     clauseOpeners: NOTHING,
     form: "Ty",
     never: NOTHING,
@@ -158,7 +158,7 @@ export const FORMS_OF_ADDRESS = {
     ],
     neverStartingClause: NOTHING,
   },
-  "pt-BR": {
+  [LOCALE.PT_BR]: {
     clauseOpeners: NOTHING,
     form: "você",
     never: ["tu", "te", "ti", "teu", "tua", "teus", "tuas", "contigo"],
@@ -166,7 +166,7 @@ export const FORMS_OF_ADDRESS = {
     neverInsideSentence: NOTHING,
     neverStartingClause: NOTHING,
   },
-  "uk-UA": {
+  [LOCALE.UK_UA]: {
     clauseOpeners: NOTHING,
     form: "ви",
     never: [

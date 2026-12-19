@@ -4,7 +4,7 @@ description: "Every string and every docs page in every locale, one namespace pe
 metaDescription: "Every string and docs page in every locale: one namespace per file, one translator per component, ICU messages and numbers measured, never typed."
 ---
 
-SaaSy Land ships in <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, listed once in `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. English is the source of truth. A change that adds or edits text adds or edits it in every locale in the same commit, and `bun run check:i18n` fails when it does not.
+SaaSy Land ships in <RepositoryFact name="languages" /> locales, <RepositoryFact name="supportedLocales" />, listed once in `I18N.SUPPORTED_LOCALES` in `src/integrations/use-intl/i18n.config.ts`. Code that means one locale uses its name from `i18n.config.ts`, such as `LOCALE.PL_PL`, and never writes the locale code out as a string. English is the source of truth. A change that adds or edits text adds or edits it in every locale in the same commit, and `bun run check:i18n` fails when it does not.
 
 ## Namespaces
 

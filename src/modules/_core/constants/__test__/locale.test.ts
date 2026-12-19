@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { LOCALES, LOCALE_CODES, TEXT_DIRECTION } from "~/src/modules/_core/constants/locale"
+import { LOCALES, TEXT_DIRECTION } from "~/src/modules/_core/constants/locale"
 import { getLocaleDirection, getLocaleName, isLocaleCode } from "~/src/modules/_core/utils/locale"
 
 afterEach(() => {
@@ -12,7 +12,7 @@ afterEach(() => {
 describe("locale catalog", () => {
   it("keeps locale codes unique and BCP 47 shaped", () => {
     expect.hasAssertions()
-    expect(LOCALE_CODES.size).toBe(LOCALES.length)
+    expect(new Set(LOCALES.map(({ code }) => code)).size).toBe(LOCALES.length)
     for (const locale of LOCALES) {
       expect(locale.code).toMatch(/^[a-z]{2}-[A-Z]{2}$/u)
     }

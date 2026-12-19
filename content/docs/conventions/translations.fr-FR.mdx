@@ -4,7 +4,7 @@ description: "Chaque chaîne et chaque page de documentation dans toutes les loc
 metaDescription: "Chaque texte et page de documentation dans chaque locale : un espace de noms par fichier, un traducteur par composant, messages ICU, nombres mesurés."
 ---
 
-SaaSy Land est livré dans <RepositoryFact name="languages" /> locales : <RepositoryFact name="supportedLocales" />, listées une seule fois dans `I18N.SUPPORTED_LOCALES` de `src/integrations/use-intl/i18n.config.ts`. L’anglais fait foi. Une modification qui ajoute ou modifie du texte l’ajoute ou le modifie dans toutes les locales dans le même commit, et `bun run check:i18n` échoue dans le cas contraire.
+SaaSy Land est livré dans <RepositoryFact name="languages" /> locales : <RepositoryFact name="supportedLocales" />, listées une seule fois dans `I18N.SUPPORTED_LOCALES` de `src/integrations/use-intl/i18n.config.ts`. Le code qui désigne une locale précise utilise son nom défini dans `i18n.config.ts`, comme `LOCALE.PL_PL`, et n’écrit jamais le code de la locale sous forme de chaîne. L’anglais fait foi. Une modification qui ajoute ou modifie du texte l’ajoute ou le modifie dans toutes les locales dans le même commit, et `bun run check:i18n` échoue dans le cas contraire.
 
 ## Espaces de noms [#namespaces]
 

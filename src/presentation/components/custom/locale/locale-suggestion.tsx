@@ -4,7 +4,7 @@ import { useLocation } from "@tanstack/react-router"
 import { ArrowRight, Languages, X } from "lucide-react"
 import { createTranslator } from "use-intl"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, LOCALE, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -26,27 +26,27 @@ import ukrainianMessages from "~/messages/uk-UA/locale-suggestion.json"
 const NAMESPACE = "locale-suggestion"
 
 const MESSAGES: Record<SupportedLocale, typeof englishMessages> = {
-  "de-DE": germanMessages,
-  "en-US": englishMessages,
-  "es-ES": spanishMessages,
-  "fr-FR": frenchMessages,
-  "it-IT": italianMessages,
-  "ja-JP": japaneseMessages,
-  "pl-PL": polishMessages,
-  "pt-BR": portugueseMessages,
-  "uk-UA": ukrainianMessages,
+  [LOCALE.DE_DE]: germanMessages,
+  [LOCALE.EN_US]: englishMessages,
+  [LOCALE.ES_ES]: spanishMessages,
+  [LOCALE.FR_FR]: frenchMessages,
+  [LOCALE.IT_IT]: italianMessages,
+  [LOCALE.JA_JP]: japaneseMessages,
+  [LOCALE.PL_PL]: polishMessages,
+  [LOCALE.PT_BR]: portugueseMessages,
+  [LOCALE.UK_UA]: ukrainianMessages,
 }
 
 const SHOWN_WHEN_SUGGESTED: Record<SupportedLocale, string> = {
-  "de-DE": "[html[data-locale-suggestion=de-DE]_&]:flex",
-  "en-US": "[html[data-locale-suggestion=en-US]_&]:flex",
-  "es-ES": "[html[data-locale-suggestion=es-ES]_&]:flex",
-  "fr-FR": "[html[data-locale-suggestion=fr-FR]_&]:flex",
-  "it-IT": "[html[data-locale-suggestion=it-IT]_&]:flex",
-  "ja-JP": "[html[data-locale-suggestion=ja-JP]_&]:flex",
-  "pl-PL": "[html[data-locale-suggestion=pl-PL]_&]:flex",
-  "pt-BR": "[html[data-locale-suggestion=pt-BR]_&]:flex",
-  "uk-UA": "[html[data-locale-suggestion=uk-UA]_&]:flex",
+  [LOCALE.DE_DE]: "[html[data-locale-suggestion=de-DE]_&]:flex",
+  [LOCALE.EN_US]: "[html[data-locale-suggestion=en-US]_&]:flex",
+  [LOCALE.ES_ES]: "[html[data-locale-suggestion=es-ES]_&]:flex",
+  [LOCALE.FR_FR]: "[html[data-locale-suggestion=fr-FR]_&]:flex",
+  [LOCALE.IT_IT]: "[html[data-locale-suggestion=it-IT]_&]:flex",
+  [LOCALE.JA_JP]: "[html[data-locale-suggestion=ja-JP]_&]:flex",
+  [LOCALE.PL_PL]: "[html[data-locale-suggestion=pl-PL]_&]:flex",
+  [LOCALE.PT_BR]: "[html[data-locale-suggestion=pt-BR]_&]:flex",
+  [LOCALE.UK_UA]: "[html[data-locale-suggestion=uk-UA]_&]:flex",
 }
 
 const SUGGESTIONS = I18N.SUPPORTED_LOCALES.map((locale) => {

@@ -45,17 +45,18 @@ El código de Cloudflare está en dos carpetas según su propósito: `src/platfo
 
 ## Carpetas de componentes
 
-`src/presentation/components/custom` contiene solo componentes `.tsx`, en carpetas planas:
+`src/presentation/components/custom` contiene solo componentes `.tsx`, uno por archivo, en una carpeta para cada área del sitio:
 
-- Un componente compartido entre varias partes del sitio está en el nivel superior: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` y `custom/pricing.tsx`, que renderiza las tarjetas de niveles de la página de inicio y de `/app/license`.
 - Un componente de una sola parte del sitio está en su carpeta: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Las secciones y filas de ajustes que comparten `/app/settings` y `/admin/settings` están en `custom/settings/`.
-- Una página de administración con varios widgets tiene una carpeta propia: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
-- `custom/landing-page/` mantiene dos carpetas, `components/` y `sections/`.
+- Los componentes que van juntos comparten una carpeta con el nombre de su área, nunca un prefijo común en el nivel superior: las partes de un control o de un tipo de página forman un área, como los formularios de inicio de sesión, registro y restablecimiento de contraseña comparten `custom/auth/`.
+- Solo una primitiva que usan tres o más áreas está en el nivel superior: `custom/cta-link.tsx`, `custom/page-header.tsx` y `custom/structured-data.tsx`.
+- Una carpeta de área contiene componentes, no más carpetas. La excepción es la consola de administración, con una carpeta para cada página con varios widgets, como `custom/admin/courses/course-form.tsx` y `custom/admin/users/delete-user-dialog.tsx`, y `custom/landing-page/` mantiene dos carpetas, `components/` y `sections/`.
 
-Un widget, diálogo, formulario o conjunto de columnas por archivo. Las columnas de tabla van en `<entity>-columns.tsx` (`course-columns.tsx`). Los esqueletos están en la carpeta del layout que los muestra, en un archivo con el nombre de lo que dibujan: el propio layout (`admin/admin-pending.tsx`), las páginas de una funcionalidad de `src/platform/features/features.ts` (`admin/products-pending.tsx`, y `admin/auth-pending.tsx` y `app/auth-pending.tsx` para las páginas de la consola y del espacio de trabajo de la funcionalidad `auth`), una página o sección (`home-pending.tsx`, `admin/blog-pending.tsx`) o un bloque, junto a él (`data-grid-pending.tsx`).
+Un componente por archivo, con el nombre del archivo. Una parte que solo renderiza un componente es un archivo propio junto a él, llamado `<owner>-<part>.tsx`, salvo que sean unas pocas líneas de JSX sin hooks que pueden quedarse en línea dentro de su componente ([Componentes y estilos](/docs/conventions/components)). Las columnas de tabla van en `<entity>-columns.tsx` (`course-columns.tsx`). Los esqueletos están en la carpeta del layout que los muestra, uno por archivo, con el nombre de lo que dibuja: el propio layout (`admin/admin-pending.tsx`), las páginas de una funcionalidad de `src/platform/features/features.ts` (`admin/products-pending.tsx`, y `admin/auth-pending.tsx` y `app/auth-pending.tsx` para las páginas de la consola y del espacio de trabajo de la funcionalidad `auth`), una página o sección (`home-pending.tsx`, `admin/blog-pending.tsx`) o un bloque, junto a él (`data-grid-pending.tsx`).
 
 No se permite:
 
+- Un segundo componente en un archivo, aunque sea un auxiliar privado.
 - Subcarpetas `components/`, `constants/`, `hooks/`, `lib/` o `types/` dentro de una carpeta de componentes. La única excepción es `landing-page/components/`, con las piezas que comparten sus secciones.
 - Un archivo `.ts` junto a componentes `.tsx`. Los tokens de Motion viven en `src/integrations/motion/motion.constants.ts`, y los helpers de campos en `src/integrations/tanstack-form/form.fields.ts`.
 - Dividir un componente en `x.tsx` y `x-content.tsx` para cargar la mitad de forma diferida, ni una fachada como un helper `toast` sobre la API de un proveedor. Importa directamente la biblioteca del proveedor.

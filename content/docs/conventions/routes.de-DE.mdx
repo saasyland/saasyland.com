@@ -86,7 +86,7 @@ export const Route = createFileRoute("/admin/courses/")({
 })
 ```
 
-- **Die Komponente** ist eine lokale `const` namens `<Name>Page` und wird zuerst definiert. Kleines Markup, das nur diese Seite verwendet, darf als lokale Komponente darüber stehen, wie `CourseProgress` und `CourseList` in `_site._marketing.courses.$course.index.tsx`; alles mit eigenen Daten, einer Mutation oder eigenem Zustand kommt in eine Komponentendatei.
+- **Die Komponente** ist eine lokale `const` namens `<Name>Page`, wird zuerst definiert und ist die einzige Komponente der Datei: Alles andere, was die Seite rendert, auch kleines Markup, ist eine Komponentendatei in `src/presentation/components/custom`.
 - **Ein Namespace.** `const NAMESPACE = "pages.<feature>.<page>"` steht direkt über `export const Route` und wird in `loadPageMetadata`, `preloadNamespaces` und `staticData` verwendet. Alles andere, was die Seite braucht, deklariert ihr Layout.
 - **Ein `Promise.all` für den ersten Teil der Antwort.** Der Loader startet alle Arbeiten gleichzeitig. In einem `Promise.all` wartet er auf das, was der Server braucht, bevor er das erste Byte sendet: die Seitenmetadaten, den Namespace, die Daten, die der Loader selbst liest, und die Daten, die eine Komponente mit `useQuery` liest, etwa die erste Seite eines `DataGrid`. Jede andere Query startet, ohne dass er auf sie wartet, und wird in das Skeleton ihres Abschnitts gestreamt (siehe [Gestreamte Abschnitte](#streamed-sections)). Der Loader gibt `{ locale, metadata }` für `head` zurück. Warte nie auf eine Arbeit, bevor du die nächste startest.
 - **`head: pageHead(ROUTES.X)`** baut Titel, Beschreibung, kanonische URL und Sprachalternativen aus den Metadaten in der Namespace-Datei.

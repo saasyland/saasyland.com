@@ -45,17 +45,18 @@ metaTitle: "Конвенції іменування файлів і папок"
 
 ## Папки компонентів
 
-`src/presentation/components/custom` містить лише компоненти `.tsx` у пласких папках:
+`src/presentation/components/custom` містить лише компоненти `.tsx`, по одному на файл, у папці для кожної області сайту:
 
-- Компонент, спільний для різних частин сайту, лежить на верхньому рівні: `custom/data-grid.tsx`, `custom/newsletter-form.tsx` і `custom/pricing.tsx`, який рендерить картки планів і на лендингу, і на `/app/license`.
 - Компонент однієї частини сайту лежить у її папці: `custom/courses/curriculum.tsx`, `custom/auth/sign-in-form.tsx`. Розділи й рядки налаштувань, спільні для `/app/settings` і `/admin/settings`, лежать у `custom/settings/`.
-- Сторінка адмінки з кількома віджетами отримує власну папку: `custom/admin/courses/course-form.tsx`, `custom/admin/users/delete-user-dialog.tsx`.
-- `custom/landing-page/` має дві папки: `components/` і `sections/`.
+- Пов’язані компоненти мають спільну папку, названу за їхньою областю, а не спільний префікс на верхньому рівні: частини одного елемента керування чи одного виду сторінки утворюють область, як-от форми входу, реєстрації та скидання пароля мають спільну `custom/auth/`.
+- На верхньому рівні лежить лише базовий компонент, який використовують три чи більше областей: `custom/cta-link.tsx`, `custom/page-header.tsx` і `custom/structured-data.tsx`.
+- Папка області містить компоненти, а не інші папки. Виняток — адмінка, де кожна сторінка з кількома віджетами має власну папку, як-от `custom/admin/courses/course-form.tsx` і `custom/admin/users/delete-user-dialog.tsx`, а `custom/landing-page/` має дві папки: `components/` і `sections/`.
 
-Один віджет, діалог, форма чи набір стовпців на файл. Стовпці таблиці — це `<entity>-columns.tsx` (`course-columns.tsx`). Скелетони лежать у папці макета, який їх показує, у файлі, названому за тим, що вони малюють: за самим макетом (`admin/admin-pending.tsx`), за сторінками однієї функції з `src/platform/features/features.ts` (`admin/products-pending.tsx`, а `admin/auth-pending.tsx` і `app/auth-pending.tsx` — для сторінок консолі й робочого простору функції `auth`), за однією сторінкою чи розділом (`home-pending.tsx`, `admin/blog-pending.tsx`) або за одним блоком, поруч із ним (`data-grid-pending.tsx`).
+Один компонент на файл, названий так само, як файл. Частина, яку рендерить лише один компонент, — це окремий файл поруч із ним з назвою `<owner>-<part>.tsx`, якщо тільки це не кілька рядків JSX без хуків, які можуть лишитися вбудованими у свій компонент ([Компоненти та стилізація](/docs/conventions/components)). Стовпці таблиці — це `<entity>-columns.tsx` (`course-columns.tsx`). Скелетони лежать у папці макета, який їх показує, по одному на файл, названий за тим, що він малює: за самим макетом (`admin/admin-pending.tsx`), за сторінками однієї функції з `src/platform/features/features.ts` (`admin/products-pending.tsx`, а `admin/auth-pending.tsx` і `app/auth-pending.tsx` — для сторінок консолі й робочого простору функції `auth`), за однією сторінкою чи розділом (`home-pending.tsx`, `admin/blog-pending.tsx`) або за одним блоком, поруч із ним (`data-grid-pending.tsx`).
 
 Заборонено:
 
+- Другий компонент у файлі, навіть приватний допоміжний.
 - Підпапки `components/`, `constants/`, `hooks/`, `lib/` або `types/` всередині папки компонентів. Єдиний виняток — `landing-page/components/` зі спільними частинами її розділів.
 - Файл `.ts` поруч із компонентами `.tsx`. Токени анімації лежать у `src/integrations/motion/motion.constants.ts`, допоміжні функції полів — у `src/integrations/tanstack-form/form.fields.ts`.
 - Поділ компонента на `x.tsx` і `x-content.tsx`, щоб ліниво завантажувати його половину, або фасад, як-от допоміжна функція `toast` над API постачальника. Імпортуйте постачальника напряму.

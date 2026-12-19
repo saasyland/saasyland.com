@@ -86,7 +86,7 @@ export const Route = createFileRoute("/admin/courses/")({
 })
 ```
 
-- **コンポーネント**は `<Name>Page` という名前のローカルな `const` で、最初に定義します。このページだけで使う小さなマークアップは、`_site._marketing.courses.$course.index.tsx` の `CourseProgress` や `CourseList` のように、ローカルなコンポーネントとしてその上に置いてもかまいません。独自のデータ、ミューテーション、状態を持つものはすべてコンポーネントファイルに置きます。
+- **コンポーネント**は `<Name>Page` という名前のローカルな `const` で、最初に定義し、ファイル内の唯一のコンポーネントとします。小さなマークアップも含め、ページが描画するそれ以外のものはすべて `src/presentation/components/custom` のコンポーネントファイルに置きます。
 - **名前空間は 1 つ。** `const NAMESPACE = "pages.<feature>.<page>"` は `export const Route` の直上に置き、`loadPageMetadata`、`preloadNamespaces`、`staticData` で使います。ページが必要とするその他の名前空間は、レイアウトが宣言します。
 - **レスポンスの最初の送信のための `Promise.all` は 1 つ。** ローダーはすべての処理を一度に開始します。サーバーが最初のバイトを送る前に必要なもの、つまりページのメタデータ、名前空間、ローダー自身が読み取るデータ、そして `DataGrid` の最初のページのようにコンポーネントが `useQuery` で読み取るデータを、1 つの `Promise.all` で await します。それ以外のクエリは await せずに開始し、セクションのスケルトンへストリーミングされます（[ストリーミングされるセクション](#streamed-sections)を参照）。ローダーは `head` のために `{ locale, metadata }` を返します。どれかの処理を await してから次を開始してはいけません。
 - **`head: pageHead(ROUTES.X)`** は、名前空間ファイルのメタデータからタイトル、説明、正規 URL、代替リンクを組み立てます。

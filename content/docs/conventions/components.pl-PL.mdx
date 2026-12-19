@@ -1,7 +1,7 @@
 ---
 title: "Komponenty i stylowanie"
-description: "Minimalne abstrakcje, komponenty, które same odczytują swoje dane i tłumaczenia, składnia obiektowa cn, prymitywy shadcn, obwódki fokusu i rozmieszczenie providerów."
-metaDescription: "Minimalne abstrakcje, komponenty czytające własne dane i tłumaczenia, obiektowa składnia cn, prymitywy shadcn, obwódki fokusu i rozmieszczenie providerów."
+description: "Minimalne abstrakcje, właściwości z typów Reacta, efekty tylko dla zewnętrznych systemów, komponenty, które same odczytują swoje dane, składnia obiektowa cn i prymitywy shadcn."
+metaDescription: "Właściwości z typów Reacta, efekty tylko dla zewnętrznych systemów, komponenty czytające własne dane, obiektowa składnia cn i prymitywy shadcn."
 ---
 
 To w komponentach najłatwiej narastają warstwy, o które nikt nie prosił. Poniższe reguły sprawiają, że każdy ekran da się zrozumieć z jednego pliku: otwierasz komponent i widzisz dane, które odczytuje, tekst, który pokazuje, i klasy, które stosuje.
@@ -74,10 +74,38 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
   const errorMessage = useErrorMessage()
 ```
 
-- Plik nosi nazwę komponentu, który eksportuje, zadeklarowanego jako `export const Name = (...): JSX.Element =>`. Komponent, który może nic nie renderować, zwraca `JSX.Element | undefined`. Plik eksportuje też elementy towarzyszące, które mają sens tylko obok niego, i nic więcej: części komponentu złożonego (`HighlightGroup` i `HighlightItem`), pola wspólne dla kilku formularzy (`course-fields.tsx`), szkielety strony (`docs-pending.tsx`) albo fragment, który renderuje inny ekran tej samej funkcji (`UnlockLink` w `locked-lesson.tsx`, `Price` w `pricing.tsx`).
-- Właściwości są `readonly`, w interfejsie `<Name>Props` nad komponentem lub bezpośrednio w sygnaturze, gdy jest tylko jedna właściwość.
+- Plik zawiera jeden komponent, nazwany tak jak plik i zadeklarowany jako `export const Name = (...): JSX.Element =>`. Komponent, który może nic nie renderować, zwraca `JSX.Element | undefined`. Komponent pomocniczy to osobny plik obok komponentu, który go renderuje, nawet jeśli nic innego go nie renderuje, a powiązane ze sobą komponenty dzielą jeden folder, jak opisuje [Pliki i nazewnictwo](/docs/conventions/files-and-naming). Plik trasy zawiera swój jedyny komponent strony lub layoutu, a prymitywy shadcn zachowują kształt, jaki zapisuje CLI shadcn.
+- Właściwości są `readonly`, w interfejsie `<Name>Props` nad komponentem lub bezpośrednio w sygnaturze, gdy jest tylko jedna właściwość, a ich typy wychodzą od typów Reacta, jak opisuje następna sekcja.
 - Najpierw idą hooki, w kolejności i z odstępami opisanymi na stronie [Styl kodu](/docs/conventions/code-style), potem lokalne callbacki, a potem JSX.
 - Wybór między dwoma fragmentami JSX to para warunków `&&` lub wczesny powrót, nigdy wielowierszowy operator trójargumentowy.
+
+## Właściwości wychodzą od typów Reacta [#props-come-from-reacts-types]
+
+Właściwości komponentu wychodzą od typów samego Reacta, tak jak w [przewodniku Reacta po TypeScripcie](https://react.dev/learn/typescript) i w prymitywach shadcn, więc komponent przyjmuje to, co przyjmuje renderowany przez niego element, i żaden atrybut nie jest typowany dwa razy:
+
+- Komponent, który renderuje jeden element, przyjmuje `ComponentProps<"tag">` tego elementu, łączy `className` od wywołującego ze swoimi klasami przez `cn` i przekazuje pozostałe właściwości do elementu operatorem spread, tak jak `Wordmark`:
+
+```tsx title="src/presentation/components/custom/wordmark.tsx"
+export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span">>): JSX.Element => (
+  <span className={cn("flex items-center gap-2.5 text-foreground", className)} {...props}>
+```
+
+- Komponent, który opakowuje inny komponent, przyjmuje `ComponentProps<typeof Other>` i przekazuje je dalej, tak jak `PasswordInput` w `custom/auth/password-input.tsx` przyjmuje właściwości `InputGroupInput` z shadcn.
+- Każdy inny komponent deklaruje tylko własne właściwości, a zawartość, którą obejmuje, przyjmuje przez `PropsWithChildren<Own>`.
+
+Żaden komponent nie typuje ręcznie `children`, `className` ani atrybutu DOM, takiego jak `id`, `onClick` czy `aria-label`, i żaden nie przyjmuje drugiej właściwości z klasami, takiej jak `menuClassName`, żeby przekazać ją elementowi w swoim wnętrzu. Zamiast tego wywołujący sam składa całość: renderuje wewnętrzny element z własnym `className` i przekazuje go komponentowi.
+
+## Efekty, stan i refy [#effects-state-and-refs]
+
+Przewodniki Reacta wyznaczają granice, których pilnuje ta sekcja: [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect), [Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects), [Separating Events from Effects](https://react.dev/learn/separating-events-from-effects), [Referencing Values with Refs](https://react.dev/learn/referencing-values-with-refs), [Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs) i [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks).
+
+- **Efekt synchronizuje React z systemem spoza Reacta i znajduje się w hooku.** Timer, API przeglądarki, którym React nie zarządza, biblioteka zewnętrzna albo subskrypcja to jedyne powody, by użyć `useEffect`. Efekt znajduje się w hooku w `src/hooks/use-*.ts`, którego nazwa mówi, co synchronizuje, i zwraca funkcję sprzątającą, która go cofa: `useDebouncedCallback` w `src/hooks/use-debounced-callback.ts` kasuje swój timer, gdy jego komponent zostaje odmontowany.
+- **Wszystko inne ma lepsze miejsce niż efekt.** Wartość wyprowadzoną z właściwości lub stanu oblicza się podczas renderowania. To, co wywołuje zdarzenie, dzieje się w jego handlerze, który przez callback powiadamia też komponent nadrzędny. Stan, który ma zacząć się od nowa, gdy zmienia się właściwość, dostaje zamiast tego `key`. Żadna aktualizacja nie wywołuje kolejnej przez efekt, dane pochodzą z zapytania, jak opisuje [Pobieranie danych i cache](/docs/conventions/data-fetching), a praca wykonywana raz przy starcie aplikacji odbywa się tam, gdzie powstaje router.
+- **Wartość przeglądarki, którą React nie zarządza, odczytuje się przez `useSyncExternalStore`**, którego migawka serwera sprawia, że pierwsze renderowanie w przeglądarce zgadza się z serwerowym. `OfflineBanner` w `offline-banner.tsx` subskrybuje zdarzenia `online` i `offline` i odczytuje `navigator.onLine`, a na serwerze połączenie jest zawsze aktywne.
+- **Stan przechowuje tylko to, co użytkownik zmienia na ekranie**, na przykład otwarte okno dialogowe, tekst pola wyszukiwania albo opcję wybraną w kontrolce. `useState` nigdy nie przechowuje kopii właściwości, parametru adresu URL, wartości formularza, statusu, błędu ani zmiennych mutacji, ani danych z cache zapytań: komponent renderuje się ze źródła, które i tak zmienia się wtedy, kiedy powinno.
+- **Ref przechowuje węzeł DOM, którego potrzebuje imperatywne API przeglądarki, albo wartość, którą odczytują tylko handlery zdarzeń**, na przykład identyfikator timera. Renderowanie nigdy nie odczytuje refa, a ref nigdy nie jest flagą, która sprawia, że efekt uruchamia się tylko raz. Zanim sięgniesz po refa, użyj tego, co dają React i przeglądarka: callback refa uruchamia się, gdy jego węzeł zostaje podpięty, `flushSync` w handlerze zatwierdza aktualizację, żeby następna linia mogła ustawić fokus na nowym węźle albo przewinąć do niego, a natywny element lub atrybut, taki jak `<dialog>` czy `popover`, często w ogóle nie potrzebuje refa. Callback refa to funkcja na poziomie modułu albo pochodzi z `useCallback`, gdy odczytuje wartości komponentu: funkcja zapisana inline jest nowa przy każdym renderowaniu, więc React odłącza ją i podłącza ponownie przy każdym commicie.
+
+Żadne automatyczne sprawdzenie nie wykrywa tego wszystkiego, więc pilnuje tego przegląd kodu, a skill `review-change` sprawdza każdy punkt.
 
 ## Nazwy klas
 

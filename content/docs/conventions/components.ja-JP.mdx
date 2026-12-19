@@ -1,6 +1,6 @@
 ---
 title: "コンポーネントとスタイリング"
-description: "最小限の抽象化、データと翻訳を自分で読み込むコンポーネント、cn のオブジェクト構文、shadcn のプリミティブ、フォーカスリング、プロバイダーの配置。"
+description: "最小限の抽象化、React の型から作る props、外部システムだけのためのエフェクト、データを自分で読み込むコンポーネント、cn のオブジェクト構文、shadcn。"
 ---
 
 コンポーネントは、誰も求めていないレイヤーが最も増えやすい場所です。以下のルールに従えば、各画面を 1 つのファイルから読み取れる状態が保たれます。コンポーネントを開けば、それが読み込むデータ、表示するテキスト、適用するクラスがわかります。
@@ -73,10 +73,38 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
   const errorMessage = useErrorMessage()
 ```
 
-- ファイル名は、そのファイルがエクスポートするコンポーネントに合わせ、`export const Name = (...): JSX.Element =>` として宣言します。何も描画しない場合があるコンポーネントは `JSX.Element | undefined` を返します。そのファイルは、隣にあってこそ意味を持つ付随物もエクスポートしますが、それ以外はエクスポートしません。複合コンポーネントの部品（`HighlightGroup` と `HighlightItem`）、複数のフォームが共有するフィールド（`course-fields.tsx`）、ページのスケルトン（`docs-pending.tsx`）、同じ機能の別の画面が描画する部品（`locked-lesson.tsx` の `UnlockLink`、`pricing.tsx` の `Price`）がこれにあたります。
-- props は `readonly` とし、コンポーネントの上の `<Name>Props` インターフェースで定義します。prop が 1 つだけの場合はインラインで書きます。
+- 1 つのファイルには 1 つのコンポーネントだけを置き、ファイル名に合わせた名前で `export const Name = (...): JSX.Element =>` として宣言します。何も描画しない場合があるコンポーネントは `JSX.Element | undefined` を返します。補助のコンポーネントは、ほかから描画されない場合でも、それを描画するコンポーネントの隣に別のファイルとして置き、一緒に使うコンポーネントは[ファイルと命名](/docs/conventions/files-and-naming)のとおり 1 つのフォルダーにまとめます。ルートファイルにはそのページかレイアウトのコンポーネントを 1 つだけ置き、shadcn のプリミティブは shadcn の CLI が書いた形のままにします。
+- props は `readonly` とし、コンポーネントの上の `<Name>Props` インターフェースで定義します。prop が 1 つだけの場合はインラインで書きます。型は、次のセクションのとおり React の型から作ります。
 - まず[コードスタイル](/docs/conventions/code-style)で説明した順序と空行でフックを書き、次にローカルなコールバック、最後に JSX を書きます。
 - 2 つの JSX のどちらかを選ぶ場合は、`&&` の組か早期リターンを使い、複数行の三項演算子は使いません。
+
+## props は React の型から作る [#props-come-from-reacts-types]
+
+コンポーネントの props は、[React の TypeScript ガイド](https://react.dev/learn/typescript)や shadcn のプリミティブと同じく、React 自身の型から作ります。こうすると、コンポーネントは描画する要素が受け付けるものをそのまま受け付け、どの属性も二重に型付けせずに済みます。
+
+- 1 つの要素を描画するコンポーネントは、その要素の `ComponentProps<"tag">` を受け取り、呼び出し側の `className` を `cn` で自分のクラスに結合し、残りの props をスプレッド構文で要素に渡します。`Wordmark` がその例です。
+
+```tsx title="src/presentation/components/custom/wordmark.tsx"
+export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span">>): JSX.Element => (
+  <span className={cn("flex items-center gap-2.5 text-foreground", className)} {...props}>
+```
+
+- 別のコンポーネントを包むコンポーネントは `ComponentProps<typeof Other>` を受け取り、そのまま渡します。`custom/auth/password-input.tsx` の `PasswordInput` は、shadcn の `InputGroupInput` の props をこうして受け取ります。
+- それ以外のコンポーネントは自分の props だけを宣言し、包む内容は `PropsWithChildren<Own>` で受け取ります。
+
+コンポーネントは `children`、`className`、または `id`、`onClick`、`aria-label` のような DOM 属性を手で型付けせず、内側の要素に渡すための `menuClassName` のような 2 つ目のクラスの prop も受け取りません。代わりに呼び出し側が組み立てます。内側の要素を自分の `className` 付きで自ら描画し、それを渡します。
+
+## エフェクト、state、ref [#effects-state-and-refs]
+
+この節の線引きは、React のガイドに従っています。対象は [You Might Not Need an Effect](https://react.dev/learn/you-might-not-need-an-effect)、[Synchronizing with Effects](https://react.dev/learn/synchronizing-with-effects)、[Separating Events from Effects](https://react.dev/learn/separating-events-from-effects)、[Referencing Values with Refs](https://react.dev/learn/referencing-values-with-refs)、[Manipulating the DOM with Refs](https://react.dev/learn/manipulating-the-dom-with-refs)、[Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks) です。
+
+- **エフェクトは React を外部のシステムと同期させるもので、フックの中に置きます。** `useEffect` を使う理由になるのは、タイマー、React が管理しないブラウザー API、サードパーティのライブラリー、購読だけです。エフェクトは、同期する対象を名前で示す `src/hooks/use-*.ts` のフックに置き、それを元に戻すクリーンアップを返します。`src/hooks/use-debounced-callback.ts` の `useDebouncedCallback` は、コンポーネントのアンマウント時にタイマーを解除します。
+- **それ以外には、エフェクトよりふさわしい場所があります。** props や state から導ける値は、レンダリング中に計算します。イベントが引き起こす処理はそのハンドラーで行い、親への通知も、そこで親のコールバックを呼んで行います。prop が変わったときに最初からやり直す state には、代わりに `key` を付けます。ある更新がエフェクトを通して別の更新を起こすことはありません。データは[データの取得とキャッシュ](/docs/conventions/data-fetching)のとおりクエリから取得し、アプリの起動時に一度だけ行う処理は、ルーターを作る場所で行います。
+- **React が管理しないブラウザーの値は `useSyncExternalStore` で読みます。** サーバー用のスナップショットによって、ブラウザーでの最初のレンダリングがサーバーと一致します。`offline-banner.tsx` の `OfflineBanner` は `online` と `offline` のイベントを購読して `navigator.onLine` を読み、サーバーでは常にオンラインとして扱います。
+- **state に持つのは、ユーザーが画面で変えるものだけです。** たとえば、開いたダイアログ、検索ボックスのテキスト、コントロールで選んだ選択肢です。`useState` には、prop、検索パラメーター、フォームの値、ミューテーションのステータス、エラー、変数、クエリキャッシュのデータのコピーを持たせません。コンポーネントは、変わるべきときにすでに変わる元のデータから描画します。
+- **ref に持つのは、命令的なブラウザー API が必要とする DOM ノードか、イベントハンドラーだけが読む値です。** たとえばタイマーの ID です。レンダリング中に ref を読むことはなく、エフェクトを一度だけ実行させるためのフラグにも ref は使いません。ref に頼る前に、React とブラウザーが用意しているものを使ってください。ref コールバックはノードが接続されたときに実行されます。ハンドラー内の `flushSync` は更新を確定させるので、次の行で新しいノードにフォーカスしたり、そこまでスクロールしたりできます。`<dialog>` や `popover` のようなネイティブの要素や属性なら、ref がまったく要らないこともよくあります。ref コールバックはモジュールのトップレベルの関数にするか、コンポーネントの値を読む場合は `useCallback` から得ます。インラインの関数はレンダリングのたびに新しくなるので、React はコミットのたびにそれを外して付け直します。
+
+これらをすべて見つけるチェックはないため、コードレビューで守ります。`review-change` スキルが各項目を確認します。
 
 ## クラス名
 

@@ -28,8 +28,8 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { ActivationLimit } from "~/src/presentation/components/custom/activation-limit"
 import { HeadStartTable } from "~/src/presentation/components/custom/blog/head-start-table"
 import { PostFaq } from "~/src/presentation/components/custom/blog/post-faq"
-import { ChangelogDays, ChangelogLinks } from "~/src/presentation/components/custom/changelog-links"
-import { ChangelogPager } from "~/src/presentation/components/custom/changelog-pager"
+import { ChangelogDays, ChangelogLinks } from "~/src/presentation/components/custom/changelog/changelog-links"
+import { ChangelogPager } from "~/src/presentation/components/custom/changelog/changelog-pager"
 import {
   CliRoadmapLater,
   CliRoadmapNext,
@@ -37,7 +37,7 @@ import {
   CliRoadmapToday,
   CliRoadmapWorkingOn,
 } from "~/src/presentation/components/custom/cli-roadmap"
-import { DocsMap, SectionPages } from "~/src/presentation/components/custom/docs-map"
+import { DocsMap, SectionPages } from "~/src/presentation/components/custom/docs/docs-map"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
 import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx-heading"

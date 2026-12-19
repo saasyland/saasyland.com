@@ -9,7 +9,7 @@ import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
 import { changelogPagePath } from "~/src/lib/changelog-page"
 
-import { ChangelogPager } from "~/src/presentation/components/custom/changelog-pager"
+import { ChangelogPager } from "~/src/presentation/components/custom/changelog/changelog-pager"
 
 import pagerMessages from "~/messages/en-US/components.custom.changelog-pager.json"
 

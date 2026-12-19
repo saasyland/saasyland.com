@@ -12,7 +12,7 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 
 import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
-import { changelogPage } from "~/src/presentation/components/custom/changelog-page"
+import { changelogPage } from "~/src/presentation/components/custom/changelog/changelog-page-content"
 
 const PATH = "en-US/2.mdx"
 const PAGE = {

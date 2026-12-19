@@ -36,7 +36,7 @@ import plPagesBlogMessages from "~/messages/pl-PL/pages.blog.json"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-vi.mock("~/src/presentation/components/custom/blog-content", () => ({
+vi.mock("~/src/presentation/components/custom/blog/blog-content", () => ({
   blogContent: { useContent: vi.fn(() => <p>Article content</p>) },
 }))
 

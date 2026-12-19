@@ -19,7 +19,7 @@ const AppLayout = (): JSX.Element => {
       <SidebarProvider className="h-svh overflow-hidden">
         <AppSidebar />
         <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-          <Background className="z-[-1]" glow={false} />
+          <Background className="z-[-1]" />
           <ImpersonationBanner />
           <AppHeader />
           <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>

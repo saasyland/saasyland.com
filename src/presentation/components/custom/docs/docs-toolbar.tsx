@@ -8,7 +8,7 @@ import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
 
-import { DocsSearchTrigger } from "~/src/presentation/components/custom/docs-search-trigger"
+import { DocsSearchTrigger } from "~/src/presentation/components/custom/docs/docs-search-trigger"
 
 const BUTTON_SIZE = "size-11"
 const CURRENT_PAGE_INDEX = -1

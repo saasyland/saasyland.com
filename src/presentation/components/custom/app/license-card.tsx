@@ -15,6 +15,7 @@ import { useEmailVerification } from "~/src/hooks/use-email-verification"
 import { useLicenseKey } from "~/src/hooks/use-license-key"
 
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
+import { ADDRESS_TAGS } from "~/src/presentation/theme/rich-text-tags"
 
 import { AnchorButton, LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -22,7 +23,6 @@ import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 import { Toggle } from "~/src/presentation/components/shadcn/toggle"
 
 import { ActivationLimit } from "~/src/presentation/components/custom/activation-limit"
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
 import { LicenseKeyDelayed } from "~/src/presentation/components/custom/app/license-key-delayed"
 import { LICENSE_OFFER_ID } from "~/src/presentation/components/custom/app/license-offer"

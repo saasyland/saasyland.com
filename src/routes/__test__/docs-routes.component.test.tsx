@@ -30,8 +30,8 @@ import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 
-import { changelogPage } from "~/src/presentation/components/custom/changelog-page"
-import { docsContent } from "~/src/presentation/components/custom/docs-content"
+import { changelogPage } from "~/src/presentation/components/custom/changelog/changelog-page-content"
+import { docsContent } from "~/src/presentation/components/custom/docs/docs-content"
 
 import changelogPageMessages from "~/messages/en-US/components.custom.changelog-page.json"
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json"
@@ -52,10 +52,10 @@ vi.mock("~/src/integrations/fumadocs/fumadocs.docs", async (original) => ({
   loadChangelogPage: vi.fn(),
   loadDocsPage: vi.fn(),
 }))
-vi.mock("~/src/presentation/components/custom/changelog-page", () => ({
+vi.mock("~/src/presentation/components/custom/changelog/changelog-page-content", () => ({
   changelogPage: { useContent: vi.fn(() => <p>Older changes</p>) },
 }))
-vi.mock("~/src/presentation/components/custom/docs-content", () => ({
+vi.mock("~/src/presentation/components/custom/docs/docs-content", () => ({
   docsContent: { useContent: vi.fn(() => <p>Documentation content</p>) },
 }))
 vi.mock(import("@fumadocs/base-ui/layouts/docs"), async (original) => ({

@@ -8,9 +8,9 @@ import type { TOCItemType } from "fumadocs-core/toc"
 import { docsPages } from "~/src/integrations/fumadocs/fumadocs.collections"
 import type { DocsPage as DocsIndexPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 
-import { DocsPageActions } from "~/src/presentation/components/custom/docs-page-actions"
-import { DocsPageSource } from "~/src/presentation/components/custom/docs-page-source"
-import { DocsToc } from "~/src/presentation/components/custom/docs-toc"
+import { DocsPageActions } from "~/src/presentation/components/custom/docs/docs-page-actions"
+import { DocsPageSource } from "~/src/presentation/components/custom/docs/docs-page-source"
+import { DocsToc } from "~/src/presentation/components/custom/docs/docs-toc"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 
 const SLOTS = { toc: { main: DocsToc, popover: TOCPopover, provider: TOCProvider } }

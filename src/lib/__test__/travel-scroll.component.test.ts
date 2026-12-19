@@ -4,7 +4,7 @@ import { endScroll, scrollAnchoring } from "~/src/platform/testing/lib/scroll-an
 
 import { REDUCED_MOTION_QUERY, STEP_SCROLL, TRAVEL_SCROLL } from "~/src/presentation/theme/motion"
 
-import { holdScrollAnchoring, travelScroll, watchTravelScroll } from "~/src/lib/travel-scroll"
+import { holdScrollAnchoring, returnToTop, travelScroll, watchTravelScroll } from "~/src/lib/travel-scroll"
 
 const motionPreference = ({ matches }: { readonly matches: boolean }) => {
   const preference = {
@@ -20,6 +20,7 @@ const motionPreference = ({ matches }: { readonly matches: boolean }) => {
 
 afterEach(() => {
   endScroll()
+  document.body.replaceChildren()
   vi.unstubAllGlobals()
 })
 
@@ -74,5 +75,37 @@ describe("scroll anchoring during a glide", () => {
     holdScrollAnchoring()
 
     expect(scrollAnchoring()).toBe("none")
+  })
+})
+
+describe("return to top", () => {
+  it("glides to the top with scroll anchoring held and moves focus to the page heading without scrolling to it", () => {
+    motionPreference({ matches: false })
+    const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
+    vi.stubGlobal("scrollTo", scrollTo)
+    const heading = document.createElement("h1")
+    const focus = vi.spyOn(heading, "focus")
+    document.body.replaceChildren(heading)
+
+    returnToTop()
+
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: TRAVEL_SCROLL.behavior, top: 0 })
+    expect(scrollAnchoring()).toBe("none")
+    expect(heading.tabIndex).toBe(-1)
+    expect(focus).toHaveBeenCalledExactlyOnceWith({ preventScroll: true })
+  })
+
+  it("leaves focus where it is on a page without a heading", () => {
+    motionPreference({ matches: true })
+    const scrollTo = vi.fn<(options: ScrollToOptions) => void>()
+    vi.stubGlobal("scrollTo", scrollTo)
+    const button = document.createElement("button")
+    document.body.replaceChildren(button)
+    button.focus()
+
+    returnToTop()
+
+    expect(scrollTo).toHaveBeenCalledExactlyOnceWith({ behavior: STEP_SCROLL.behavior, top: 0 })
+    expect(button).toHaveFocus()
   })
 })

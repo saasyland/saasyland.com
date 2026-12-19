@@ -16,7 +16,7 @@ import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_AUTHORS, BLOG_TAG } from "~/src/data/bl
 
 import { buildTitle } from "~/src/lib/seo"
 
-import { blogContent } from "~/src/presentation/components/custom/blog-content"
+import { blogContent } from "~/src/presentation/components/custom/blog/blog-content"
 import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
@@ -98,7 +98,7 @@ const { loadBlogIndex } = await vi.hoisted(async () => {
 })
 
 vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
-vi.mock("~/src/presentation/components/custom/blog-content", () => ({
+vi.mock("~/src/presentation/components/custom/blog/blog-content", () => ({
   blogContent: { preload: vi.fn(() => Promise.resolve()) },
 }))
 

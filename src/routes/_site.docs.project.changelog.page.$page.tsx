@@ -5,9 +5,9 @@ import { useTranslations } from "use-intl/react"
 
 import { docsHead, docsStructuredData, loadChangelogPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 
-import { changelogPage } from "~/src/presentation/components/custom/changelog-page"
+import { changelogPage } from "~/src/presentation/components/custom/changelog/changelog-page-content"
 import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
-import { DocsPagePending } from "~/src/presentation/components/custom/docs-pending"
+import { DocsPagePending } from "~/src/presentation/components/custom/docs/docs-pending"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const ChangelogPage = (): JSX.Element => {

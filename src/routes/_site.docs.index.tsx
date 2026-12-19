@@ -4,8 +4,8 @@ import { createFileRoute } from "@tanstack/react-router"
 
 import { docsHead, docsStructuredData, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 
-import { docsContent } from "~/src/presentation/components/custom/docs-content"
-import { DocsIndexPending } from "~/src/presentation/components/custom/docs-pending"
+import { docsContent } from "~/src/presentation/components/custom/docs/docs-content"
+import { DocsIndexPending } from "~/src/presentation/components/custom/docs/docs-pending"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const DocumentationIndexPage = (): JSX.Element => {

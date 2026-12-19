@@ -1,60 +1,21 @@
-import { type JSX, useCallback, useEffect, useState } from "react"
+import { type JSX, useCallback, useState } from "react"
 
 import { ArrowUp } from "lucide-react"
 import { Button } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
+import { useIsScrollingUp } from "~/src/hooks/use-is-scrolling-up"
+
 import { cn } from "~/src/lib/cn"
-import { holdScrollAnchoring, travelScroll } from "~/src/lib/travel-scroll"
+import { returnToTop } from "~/src/lib/travel-scroll"
 
 const HALF_SCREEN = "50% 0px 0px 0px"
 
-const SCROLL_DIRECTION_THRESHOLD_PX = 24
-
-const returnToTop = (): void => {
-  holdScrollAnchoring()
-  globalThis.scrollTo({ behavior: travelScroll().behavior, top: 0 })
-
-  const heading = document.querySelector("h1")
-  if (heading) {
-    heading.tabIndex = -1
-    heading.focus({ preventScroll: true })
-  }
-}
-
-const watchScrollDirection = (onFlip: (isScrollingUp: boolean) => void): (() => void) => {
-  let isScrollingUp = false
-  let turn = globalThis.scrollY
-
-  const update = (): void => {
-    const top = globalThis.scrollY
-    const travelled = isScrollingUp ? top - turn : turn - top
-
-    if (travelled < 0) {
-      turn = top
-
-      return
-    }
-
-    if (travelled > SCROLL_DIRECTION_THRESHOLD_PX) {
-      isScrollingUp = !isScrollingUp
-      turn = top
-      onFlip(isScrollingUp)
-    }
-  }
-
-  globalThis.addEventListener("scroll", update, { passive: true })
-
-  return () => {
-    globalThis.removeEventListener("scroll", update)
-  }
-}
-
 export const BackToTop = (): JSX.Element => {
-  const [isPastHalfScreen, setIsPastHalfScreen] = useState(false)
-  const [isScrollingUp, setIsScrollingUp] = useState(false)
-
   const t = useTranslations("components.custom.back-to-top")
+  const isScrollingUp = useIsScrollingUp()
+
+  const [isPastHalfScreen, setIsPastHalfScreen] = useState(false)
 
   const observeSentinel = useCallback((sentinel: HTMLDivElement): (() => void) => {
     const observer = new IntersectionObserver(
@@ -71,8 +32,6 @@ export const BackToTop = (): JSX.Element => {
       observer.disconnect()
     }
   }, [])
-
-  useEffect(() => watchScrollDirection(setIsScrollingUp), [])
 
   return (
     <>

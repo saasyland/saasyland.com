@@ -14,7 +14,7 @@ import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, BLOG_TAG, BLOG_TAGS } from
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
 import { ROUTES } from "~/src/routes"
 
-vi.mock("~/src/presentation/components/custom/blog-content", () => ({
+vi.mock("~/src/presentation/components/custom/blog/blog-content", () => ({
   blogContent: { useContent: vi.fn(() => <p>Article content</p>) },
 }))
 

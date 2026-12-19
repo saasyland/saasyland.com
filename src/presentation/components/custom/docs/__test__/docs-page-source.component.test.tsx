@@ -5,7 +5,7 @@ import { expect, it } from "vite-plus/test"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { DocsPageSource } from "~/src/presentation/components/custom/docs-page-source"
+import { DocsPageSource } from "~/src/presentation/components/custom/docs/docs-page-source"
 
 import germanMessages from "~/messages/de-DE/fumadocs.json"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"

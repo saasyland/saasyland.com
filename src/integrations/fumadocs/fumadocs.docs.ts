@@ -37,7 +37,7 @@ import { ROUTES } from "~/src/routes"
 
 export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
   const [{ docsContent }, pages] = await Promise.all([
-    import("~/src/presentation/components/custom/docs-content"),
+    import("~/src/presentation/components/custom/docs/docs-content"),
     loadDocsPages(getCurrentLocale()),
   ])
   const page = new Map(Object.entries(pages)).get(splat)
@@ -109,7 +109,7 @@ export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPag
   const locale = getCurrentLocale()
   const [{ CHANGELOG_DAYS }, { changelogPage }, docsPages] = await Promise.all([
     import("virtual:changelog-pages"),
-    import("~/src/presentation/components/custom/changelog-page"),
+    import("~/src/presentation/components/custom/changelog/changelog-page-content"),
     loadDocsPages(locale),
   ])
   const page = Number(pageParam)

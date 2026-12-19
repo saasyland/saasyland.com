@@ -16,7 +16,6 @@ import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale
 import { HomeLink } from "~/src/presentation/components/custom/navigation/home-link"
 import { MobileMenuButton } from "~/src/presentation/components/custom/navigation/mobile-menu-button"
 import { MobileMenuPanel } from "~/src/presentation/components/custom/navigation/mobile-menu-panel"
-import { SiteEntryLabel } from "~/src/presentation/components/custom/navigation/site-entry-label"
 import { SiteEntryLink } from "~/src/presentation/components/custom/navigation/site-entry-link"
 
 import { ROUTES } from "~/src/routes"
@@ -47,7 +46,6 @@ export const MobileMenu = (): JSX.Element => {
                     entry={entry}
                     onClick={closeMobileMenu}
                   >
-                    <SiteEntryLabel entry={entry} />
                     <ArrowUpRight
                       aria-hidden
                       className="size-4 shrink-0 text-muted-foreground transition-transform duration-200 ease-exp group-hover:translate-x-px group-hover:-translate-y-px"

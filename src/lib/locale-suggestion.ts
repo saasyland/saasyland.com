@@ -36,10 +36,10 @@ export const suggestLocale = ({ attribute, key, locales }: LocaleSuggestionOptio
       locales.find((locale) => locale.toLowerCase().split("-")[0] === language)
     )
   }
-  const preferred = navigator.languages.map((tag) => localeOf(tag)).find((locale) => locale !== undefined)
   const root = document.documentElement
+  const [preferred = root.lang] = navigator.languages.flatMap((tag) => localeOf(tag) ?? [])
 
-  if (preferred !== undefined && preferred !== root.lang) {
+  if (preferred !== root.lang) {
     root.setAttribute(attribute, preferred)
   }
 }

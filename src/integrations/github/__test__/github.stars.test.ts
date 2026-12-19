@@ -9,7 +9,7 @@ import { getStarCount, starCountQuery, starCountStaleTime } from "~/src/integrat
 import { refreshStarCount } from "~/src/integrations/github/github.stars"
 import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { STAR_COUNT_REFRESH_AFTER_MS } from "~/src/data/repository-stars"
@@ -72,8 +72,8 @@ it("writes the count the scheduled refresh fetches, and the next request reads i
 })
 
 it.each([
-  { name: "rate limited", response: () => Promise.resolve(new Response(undefined, { status: 429 })) },
-  { name: "unavailable", response: () => Promise.resolve(new Response(undefined, { status: 503 })) },
+  { name: "rate limited", response: () => Promise.resolve(new Response(undefined, { status: HTTP_STATUS.TOO_MANY_REQUESTS })) },
+  { name: "unavailable", response: () => Promise.resolve(new Response(undefined, { status: HTTP_STATUS.SERVICE_UNAVAILABLE })) },
   { name: "offline", response: () => Promise.reject(new Error("offline")) },
   { name: "invalid data", response: () => Promise.resolve(Response.json({ stargazers_count: -1 })) },
 ])("keeps the last verified count when GitHub is $name at the scheduled refresh", async ({ response }) => {

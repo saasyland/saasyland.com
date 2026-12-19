@@ -11,6 +11,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { RECIPIENT_PLACEHOLDER } from "~/src/integrations/resend/resend.constants"
 import { sendBatchEmails, sendEmail } from "~/src/integrations/resend/resend.utils"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { businessProfile } from "~/src/modules/business-profile/business-profile.schema"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
@@ -75,7 +76,10 @@ describe("sendEmail", () => {
 
   it("throws with the subject, the purpose and Resend's reason when Resend rejects the email", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      Response.json({ message: "The domain is not verified.", name: "validation_error", statusCode: 403 }, { status: 403 }),
+      Response.json(
+        { message: "The domain is not verified.", name: "validation_error", statusCode: HTTP_STATUS.FORBIDDEN },
+        { status: HTTP_STATUS.FORBIDDEN },
+      ),
     )
 
     await expect(sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-4" } })).rejects.toThrow(
@@ -85,7 +89,10 @@ describe("sendEmail", () => {
 
   it("leaves the recipient's address out of the error, even where Resend's reason repeats it, so a logged failure names no customer", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      Response.json({ message: `${RECIPIENT} is on the suppression list.`, name: "validation_error", statusCode: 422 }, { status: 422 }),
+      Response.json(
+        { message: `${RECIPIENT} is on the suppression list.`, name: "validation_error", statusCode: HTTP_STATUS.UNPROCESSABLE_CONTENT },
+        { status: HTTP_STATUS.UNPROCESSABLE_CONTENT },
+      ),
     )
 
     const failure = sendEmail({ ...message, idempotency: { purpose: PURPOSE, token: "token-9" } })
@@ -136,7 +143,10 @@ describe("sendBatchEmails", () => {
 
   it("throws with the purpose, the size of the batch and Resend's reason when Resend rejects it", async () => {
     vi.spyOn(globalThis, "fetch").mockResolvedValue(
-      Response.json({ message: "Too many requests.", name: "rate_limit_exceeded", statusCode: 429 }, { status: 429 }),
+      Response.json(
+        { message: "Too many requests.", name: "rate_limit_exceeded", statusCode: HTTP_STATUS.TOO_MANY_REQUESTS },
+        { status: HTTP_STATUS.TOO_MANY_REQUESTS },
+      ),
     )
 
     await expect(

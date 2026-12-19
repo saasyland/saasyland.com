@@ -140,6 +140,8 @@ const update = useMutation({
     },
 ```
 
+保存中の自分の変更だけを表示すればよいリストは、キャッシュに何も書き込みません。`lesson-materials.tsx` は保留中の移動を `useMutationState` で読み、TanStack Query の [UI による楽観的更新](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui)のとおり、`placeItems` でレッスンの資料に適用します。失敗した移動は保留中でなくなるだけで、保存された移動はレッスンの再読み込みが終わるまで保留中のままなので、順序が元に戻って見えることはありません。
+
 失敗したときに元に戻す楽観的更新を除き、サーバーが確認していないデータは決して書き込まないでください。
 
 ## 関連ページ

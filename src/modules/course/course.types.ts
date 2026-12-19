@@ -32,6 +32,7 @@ export interface Course {
   document: zod.output<typeof courseZodSchemas.courseDocument>
   courseCoverSource: zod.input<typeof courseZodSchemas.courseCoverSource>
   courseDocument: zod.input<typeof courseZodSchemas.courseDocument>
+  courseForm: zod.input<typeof courseZodSchemas.courseForm>
   createCourse: zod.input<typeof courseZodSchemas.createCourse>
   deleteCourses: zod.input<typeof courseZodSchemas.deleteCourses>
   exportCourses: zod.input<typeof courseZodSchemas.exportCourses>

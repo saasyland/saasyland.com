@@ -13,16 +13,17 @@ Każdy formularz powstaje według [przewodnika shadcn dla TanStack Form](https:/
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : toValues(course),
+  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
+    const fields = courseZodSchemas.courseForm.parse(value)
     if (course === undefined) {
-      create.mutate(value)
+      create.mutate(fields)
       return
     }
-    update.mutate({ ...value, courseId: course.id })
+    update.mutate({ ...fields, courseId: course.id })
   },
-  validators: { onChange: courseZodSchemas.createCourse },
+  validators: { onChange: courseZodSchemas.courseForm },
 })
 
 return (
@@ -35,13 +36,13 @@ return (
   >
 ```
 
-- **Schemat formularza to schemat serwera.** Walidatorem jest ten sam `courseZodSchemas.createCourse`, którym parsuje dane funkcja serwerowa, lub jego `.pick(...)`, tak jak w `chapter-dialog.tsx` z `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Nigdy nie pisz drugiego schematu tylko dla formularza.
+- **Schemat formularza to schemat serwera.** Walidatorem jest ten sam `courseZodSchemas.createCourse`, którym parsuje dane funkcja serwerowa, lub jego `.pick(...)`, tak jak w `chapter-dialog.tsx` z `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Formularz, którego elementy listy mają identyfikatory, waliduje `courseZodSchemas.courseForm`, który moduł buduje z tych samych pól i który przy parsowaniu usuwa identyfikatory ([Listy pól](#lists-of-fields)). Nigdy nie pisz drugiego schematu tylko dla formularza.
 - **Jeden walidator, `onChange`.** TanStack Form uruchamia go przy każdej zmianie i ponownie przy wysyłce. Nie dodawaj jego kopii w `onSubmit`: błąd z walidatora wysyłki znika dopiero wtedy, gdy zmieni się jego własne pole, więc błąd obejmujący kilka pól, taki jak `passwordsMustMatch`, pozostawał czerwony po poprawieniu drugiego pola.
 - **Waliduj pole, które odwiedzający opuszcza.** `listeners: { onBlur: validateOnBlur }` uruchamia ten sam walidator, gdy pole traci fokus, więc pole, przez które odwiedzający tylko przeszedł, dostaje swój błąd właśnie w tej chwili, a nie przy późniejszym naciśnięciu klawisza w innym polu.
 - **Wysyłaj przez `submitForm`.** `submitForm({ event, form })` z `src/integrations/tanstack-form/form.submit.ts` zatrzymuje wbudowaną wysyłkę przeglądarki i wywołuje `form.handleSubmit()`. Gdy formularz jest nieprawidłowy, oznacza wszystkie pola jako opuszczone, więc wszystkie błędy pojawiają się naraz, i przenosi fokus na pierwszą kontrolkę z `aria-invalid="true"`. To krok ustawiania fokusu, który [przewodnik po zarządzaniu fokusem](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) TanStack Form umieszcza w `onSubmitInvalid`; `submitForm` wykonuje go zamiast tego po `handleSubmit()`, dla wszystkich formularzy naraz, bo przed przeniesieniem fokusu oznacza każde pole jako opuszczone i otwiera język, w którym jest pierwszy błąd, a to wie tylko komponent formularza.
 - **`noValidate`.** Wbudowana walidacja przeglądarki jest wyłączona, więc każdy komunikat pochodzi ze schematu i jest przetłumaczony.
 - **`method="post"`.** Każdy `<form>` wysyła metodą POST, więc natywna wysyłka, zanim strona się zhydratuje, na przykład Enter w polu, nigdy nie wpisuje wpisanych danych do adresu, tak jak formularze w [przewodniku po TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) TanStack Start. Strona renderowana przy każdym żądaniu odpowiada na wysyłkę samą stroną, a Worker odpowiada na wysyłkę do strony wyrenderowanej wcześniej przez `303 See Other` do tej strony. `src/__test__/form-method.test.ts` zgłasza błąd dla formularza bez tego atrybutu.
-- **Wartości domyślne są typowane przez interfejs modułu**, jak w `NEW_COURSE: Course["createCourse"]`.
+- **Wartości domyślne są typowane przez interfejs modułu**, jak w `NEW_COURSE: Course["courseForm"]`.
 - **Wysyłaj przez mutację.** `onSubmit` wywołuje `mutate` z opcji mutacji, a przycisk wysyłki pokazuje stan oczekiwania: `<Button isPending={create.isPending || update.isPending} type="submit">`.
 
 ### Kiedy pojawiają się błędy
@@ -122,6 +123,14 @@ onError: (error) => {
 - `showFieldError` z `src/integrations/tanstack-form/form.submit.ts` zapisuje klucz komunikatu jako błąd wysyłki pola, oznacza pole jako opuszczone, aby `isFieldInvalid` pokazało błąd, i przenosi fokus na kontrolkę.
 - Klucz jest wyszukiwany jak każdy inny komunikat walidacji, więc potrzebuje wpisu w przestrzeni nazw walidacji pola, tutaj `auth.validations.passwordCompromised`.
 - Błąd znika przy następnej zmianie tego pola, a wszystkie pozostałe błędy serwera nadal są toastami.
+
+### Listy pól [#lists-of-fields]
+
+Pole z listą edytowaną wiersz po wierszu, na przykład umiejętności i wymagania wstępne kursu albo kluczowe momenty lekcji, daje każdemu wierszowi jako klucz własny identyfikator elementu, nigdy jego miejsce, więc każdy wiersz zachowuje swój tekst, gdy usunie się inny:
+
+- Wartość formularza zawiera `{ id, … }` dla każdego elementu. Identyfikatory są numerowane po kolei przy wczytaniu formularza, więc wartości domyślne są takie same przy każdym renderowaniu, a dodany element dostaje `crypto.randomUUID()`.
+- Schemat formularza modułu (`courseForm`, `lessonForm`) usuwa identyfikatory, gdy parsuje wysłaną wartość, więc dane wejściowe funkcji serwerowej ich nie zawierają.
+- `useEditableList` z `src/hooks/use-editable-list.ts` przenosi fokus po usunięciu wiersza: usuwa element wewnątrz `flushSync`, a potem przenosi fokus na pole następnego wiersza, na pole poprzedniego, gdy usunięto ostatni, albo na przycisk dodawania, gdy lista jest pusta.
 
 ### Niezapisane zmiany [#unsaved-changes]
 

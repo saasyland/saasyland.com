@@ -1,35 +1,18 @@
 import type { JSX } from "react"
 
-import { useForm, useSelector } from "@tanstack/react-form"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { RICH_TEXT_CODE_MARK } from "~/src/modules/_core/constants/text"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
-import {
-  LESSON_ACCESS_LEVELS,
-  LESSON_FORMAT,
-  LESSON_KEY_MOMENTS_MAX_ITEMS,
-  LESSON_SAVED_TOAST_ID,
-  LESSON_STATUSES,
-} from "~/src/modules/lesson/lesson.constants"
-import type { Lesson } from "~/src/modules/lesson/lesson.types"
-import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
-import { updateLessonMutation } from "~/src/modules/lesson/use-cases/update-lesson"
+import { LESSON_ACCESS_LEVELS, LESSON_FORMAT, LESSON_KEY_MOMENTS_MAX_ITEMS, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
-import { type FormLocale, useFormLocale } from "~/src/hooks/use-form-locale"
-import { useListKeys } from "~/src/hooks/use-list-keys"
-import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
-
-import { formatClock } from "~/src/lib/duration"
+import { useEditableList } from "~/src/hooks/use-editable-list"
+import type { FormLocale } from "~/src/hooks/use-form-locale"
+import { useLessonForm } from "~/src/hooks/use-lesson-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -49,73 +32,11 @@ import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin
 const MOMENT_NUMBER_BASE = 1
 const DESCRIPTION_HINT = { example: `${RICH_TEXT_CODE_MARK}bun run dev${RICH_TEXT_CODE_MARK}`, mark: RICH_TEXT_CODE_MARK }
 
-const lessonFormSchema = lessonZodSchemas.updateLesson.omit({ lessonId: true })
-
-type LessonFormValues = Omit<Lesson["updateLesson"], "lessonId">
-
-const toValues = (lesson: Course["editorLesson"]): LessonFormValues => ({
-  access: lesson.access,
-  description: lesson.description,
-  keyMoments: lesson.keyMoments.map(({ label, seconds }) => ({ at: formatClock(seconds * MILLISECONDS_PER_SECOND), label })),
-  slug: lesson.slug,
-  status: lesson.status,
-  summary: lesson.summary,
-  title: lesson.title,
-})
-
-const useLessonForm = (lesson: Course["editorLesson"]) => {
-  const t = useTranslations("pages.admin.courses.lessonEditor")
-  const queryClient = useQueryClient()
-  const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
-
-  const update = useMutation({
-    ...updateLessonMutation,
-
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-      toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
-    },
-  })
-
-  const form = useForm({
-    defaultValues: toValues(lesson),
-    listeners: { onBlur: validateOnBlur },
-
-    onSubmit: ({ formApi, value }) => {
-      update.mutate(
-        { ...value, lessonId: lesson.id },
-        {
-          onError: refuseTakenSlug(formApi),
-
-          onSuccess: () => {
-            formApi.reset(value, { keepDefaultValues: true })
-          },
-        },
-      )
-    },
-
-    validators: { onChange: lessonFormSchema },
-  })
-
-  const languages = useFormLocale({
-    form,
-
-    localized: ({ description, keyMoments, summary, title }) => ({
-      lists: keyMoments.map(({ label }) => label),
-      texts: { description, summary, title },
-    }),
-  })
-
-  return { form, isPending: update.isPending, languages }
-}
-
 type LessonFormApi = ReturnType<typeof useLessonForm>["form"]
 
 const KeyMomentsField = ({ form, locale }: { readonly form: LessonFormApi; readonly locale: SupportedLocale }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.keyMoments")
-  const count = useSelector(form.store, (state) => state.values.keyMoments.length)
-
-  const { keys, removeKey } = useListKeys(count)
+  const { addRef, listRef, removeItem } = useEditableList()
 
   return (
     <form.Field mode="array" name="keyMoments">
@@ -130,9 +51,9 @@ const KeyMomentsField = ({ form, locale }: { readonly form: LessonFormApi; reado
           <FieldDescription>{t("hint")}</FieldDescription>
           {field.state.value.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
           {field.state.value.length > 0 && (
-            <ol className="flex flex-col gap-2">
-              {keys.map((key, index) => (
-                <li className="flex items-start gap-2" key={key}>
+            <ol className="flex flex-col gap-2" ref={listRef}>
+              {field.state.value.map(({ id }, index) => (
+                <li className="flex items-start gap-2" key={id}>
                   <div className="w-24 shrink-0">
                     <form.Field name={`keyMoments[${index}].at`}>
                       {(at) => (
@@ -158,8 +79,13 @@ const KeyMomentsField = ({ form, locale }: { readonly form: LessonFormApi; reado
                   <RemoveItemButton
                     label={t("remove", { number: index + MOMENT_NUMBER_BASE })}
                     onRemove={() => {
-                      removeKey(index)
-                      field.removeValue(index)
+                      removeItem({
+                        index,
+
+                        remove: () => {
+                          field.removeValue(index)
+                        },
+                      })
                     }}
                   />
                 </li>
@@ -170,8 +96,9 @@ const KeyMomentsField = ({ form, locale }: { readonly form: LessonFormApi; reado
             className="self-start"
             isDisabled={field.state.value.length >= LESSON_KEY_MOMENTS_MAX_ITEMS}
             onPress={() => {
-              field.pushValue({ at: "", label: { [I18N.DEFAULT_LOCALE]: "" } })
+              field.pushValue({ at: "", id: crypto.randomUUID(), label: { [I18N.DEFAULT_LOCALE]: "" } })
             }}
+            ref={addRef}
             size="sm"
             variant="outline"
           >

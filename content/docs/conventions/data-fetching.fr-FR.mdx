@@ -140,6 +140,8 @@ Pour la machine libérée, le bouton annule d’abord une lecture de la clé enc
     },
 ```
 
+Une liste qui n’a besoin d’afficher que ses propres changements pendant leur enregistrement n’écrit rien dans le cache : `lesson-materials.tsx` lit les déplacements encore en attente avec `useMutationState` et les applique aux ressources de la leçon avec `placeItems`, comme le montrent les [mises à jour optimistes via l’interface](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) de TanStack Query. Un déplacement qui échoue cesse simplement d’être en attente, et un déplacement enregistré reste en attente jusqu’au rechargement de la leçon, si bien que l’ordre ne revient jamais en arrière.
+
 En dehors d’une mise à jour optimiste qui revient en arrière en cas d’échec, n’écrivez jamais de données que le serveur n’a pas confirmées.
 
 ## Pages associées

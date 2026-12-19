@@ -140,6 +140,8 @@ Para el dispositivo liberado, el botón cancela primero una lectura de la clave 
     },
 ```
 
+Una lista que solo necesita mostrar sus propios cambios mientras se guardan no escribe nada en la caché: `lesson-materials.tsx` lee los movimientos aún pendientes con `useMutationState` y los aplica sobre los materiales de la lección con `placeItems`, como muestran las [actualizaciones optimistas a través de la UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) de TanStack Query. Un movimiento fallido simplemente deja de estar pendiente, y uno guardado sigue pendiente hasta que la lección se ha recargado, así que el orden nunca salta hacia atrás.
+
 Fuera de una actualización optimista que se revierte cuando falla, nunca escribas datos que el servidor no haya confirmado.
 
 ## Páginas relacionadas

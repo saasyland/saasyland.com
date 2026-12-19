@@ -6,11 +6,13 @@ import { useTranslations } from "use-intl/react"
 import { type StringField, fieldErrorMessage, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import type { EditableListItem } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
 
-import { useListKeys } from "~/src/hooks/use-list-keys"
+import { useEditableList } from "~/src/hooks/use-editable-list"
 
 import { cn } from "~/src/lib/cn"
+import { courseFieldDescribedBy } from "~/src/lib/course-field"
 import { selectedOption } from "~/src/lib/select-option"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -29,8 +31,6 @@ interface TextFieldProps {
   readonly lang?: SupportedLocale | undefined
   readonly source?: string | undefined
 }
-
-const describedBy = (id: string): string => `${id}-language ${id}-source ${id}-error`
 
 const FieldHeading = ({ id, label, lang }: Omit<TextFieldProps, "field" | "source">): JSX.Element => (
   <div className="flex items-center justify-between gap-3">
@@ -86,7 +86,7 @@ export const CourseTextField = ({
   <Field data-invalid={isFieldInvalid(field)}>
     <FieldHeading id={id} label={label} lang={lang} />
     <Input
-      aria-describedby={describedBy(id)}
+      aria-describedby={courseFieldDescribedBy(id)}
       aria-invalid={isFieldInvalid(field)}
       className={cn({ "font-mono": isCode })}
       id={id}
@@ -107,7 +107,7 @@ export const CourseTextAreaField = ({ field, id, label, lang, source }: TextFiel
   <Field data-invalid={isFieldInvalid(field)}>
     <FieldHeading id={id} label={label} lang={lang} />
     <Textarea
-      aria-describedby={describedBy(id)}
+      aria-describedby={courseFieldDescribedBy(id)}
       aria-invalid={isFieldInvalid(field)}
       id={id}
       lang={lang}
@@ -136,7 +136,7 @@ export const CourseRichTextField = ({ field, hint, id, label, lang, previewLabel
       <Field data-invalid={isFieldInvalid(field)}>
         <FieldHeading id={id} label={label} lang={lang} />
         <Textarea
-          aria-describedby={`${id}-hint ${describedBy(id)}`}
+          aria-describedby={`${id}-hint ${courseFieldDescribedBy(id)}`}
           aria-invalid={isFieldInvalid(field)}
           className="min-h-40 font-mono text-spec"
           id={id}
@@ -162,8 +162,8 @@ export const CourseRichTextField = ({ field, hint, id, label, lang, previewLabel
 }
 
 interface ListField {
-  readonly state: { readonly value: readonly string[] | undefined }
-  pushValue: (value: string) => void
+  readonly state: { readonly value: readonly EditableListItem[] | undefined }
+  pushValue: (value: EditableListItem) => void
   removeValue: (index: number) => void
 }
 
@@ -179,7 +179,7 @@ interface CourseListFieldProps {
 export const CourseListField = ({ addLabel, children, field, label, lang, max }: CourseListFieldProps): JSX.Element => {
   const items = field.state.value ?? []
 
-  const { keys, removeKey } = useListKeys(items.length)
+  const { addRef, listRef, removeItem } = useEditableList()
 
   return (
     <FieldSet className="gap-2">
@@ -190,12 +190,17 @@ export const CourseListField = ({ addLabel, children, field, label, lang, max }:
         <span className="font-mono text-spec text-muted-foreground">{lang}</span>
       </div>
       {items.length > 0 && (
-        <ol className="flex flex-col gap-2">
-          {keys.map((key, index) => (
-            <li key={key}>
+        <ol className="flex flex-col gap-2" ref={listRef}>
+          {items.map(({ id }, index) => (
+            <li key={id}>
               {children(index, () => {
-                removeKey(index)
-                field.removeValue(index)
+                removeItem({
+                  index,
+
+                  remove: () => {
+                    field.removeValue(index)
+                  },
+                })
               })}
             </li>
           ))}
@@ -205,8 +210,9 @@ export const CourseListField = ({ addLabel, children, field, label, lang, max }:
         className="self-start"
         isDisabled={items.length >= max}
         onPress={() => {
-          field.pushValue("")
+          field.pushValue({ id: crypto.randomUUID(), text: "" })
         }}
+        ref={addRef}
         size="sm"
         variant="outline"
       >

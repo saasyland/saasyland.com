@@ -204,7 +204,7 @@ const renderLessonEditor = async (data: Course["editor"] = editor({ lesson: LESS
   )
   await act(() => router.load())
 
-  return { invalidateQueries, user: userEvent.setup({ delay: null }) }
+  return { invalidateQueries, queryClient, user: userEvent.setup({ delay: null }) }
 }
 
 const chooseLanguage = async ({
@@ -609,8 +609,10 @@ describe("lesson material changes", () => {
     expect(mutations.updateAttachment).toHaveBeenLastCalledWith({ attachmentId: FILE.id, title: { "en-US": "Deck" } }, expect.anything())
   })
 
-  it("moves a material by its handle with the keyboard and saves its new place", async () => {
-    const { user } = await renderLessonEditor()
+  it("moves a material by its handle with the keyboard, shows its new place while it saves, and keeps it once the lesson reloads", async () => {
+    const saved = Promise.withResolvers<{ attachmentId: string }>()
+    mutations.moveAttachment.mockReturnValueOnce(saved.promise)
+    const { invalidateQueries, queryClient, user } = await renderLessonEditor()
 
     expect(screen.getByText(labels.materials.reorderHint)).toBeVisible()
     await dragMaterial({
@@ -626,6 +628,32 @@ describe("lesson material changes", () => {
       expect(mutations.moveAttachment).toHaveBeenCalledWith({ attachmentId: LINK.id, position: 1 }, expect.anything())
     })
     expect(materialTitles()).toStrictEqual(["Course docs", "Slides"])
+    invalidateQueries.mockImplementationOnce(() => {
+      queryClient.setQueryData(
+        courseEditorQuery({ courseId: COURSE_ID }).queryKey,
+        editor({ lesson: { ...LESSON, attachments: [LINK, FILE] } }),
+      )
+
+      return Promise.resolve()
+    })
+    saved.resolve({ attachmentId: LINK.id })
+    await waitFor(() => {
+      expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
+    })
+    expect(materialTitles()).toStrictEqual(["Course docs", "Slides"])
+  })
+
+  it("shows the order the lesson reloads with once a move is saved", async () => {
+    const { invalidateQueries, user } = await renderLessonEditor()
+
+    await dragMaterial({ name: "Slides", steps: [["{ArrowDown}", "Insert after Course docs"]], user })
+
+    await waitFor(() => {
+      expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
+    })
+    await waitFor(() => {
+      expect(materialTitles()).toStrictEqual(["Slides", "Course docs"])
+    })
   })
 
   it("puts a material back when its move fails", async () => {
@@ -667,5 +695,31 @@ describe("lesson material changes", () => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
     })
     expect(mutations.deleteAttachment).toHaveBeenCalledWith({ attachmentId: FILE.id }, expect.anything())
+  })
+})
+
+const numbered = ({ message, number }: { readonly message: string; readonly number: number }): string =>
+  message.replace("{number}", String(number))
+
+describe("key moment list", () => {
+  it("keeps each key moment's values when one is removed, and moves focus to the next moment, the previous one, then the add button", async () => {
+    const { user } = await renderLessonEditor()
+    const moments = labels.lessonEditor.keyMoments
+
+    await user.click(screen.getByRole("button", { name: moments.add }))
+    await fill({ field: screen.getByLabelText(numbered({ message: moments.at, number: 2 })), text: "2:00", user })
+    await fill({ field: screen.getByLabelText(numbered({ message: moments.title, number: 2 })), text: "Deploy", user })
+    await user.click(screen.getByRole("button", { name: moments.add }))
+
+    await user.click(screen.getByRole("button", { name: numbered({ message: moments.remove, number: 1 }) }))
+    expect(screen.getByLabelText(numbered({ message: moments.at, number: 1 }))).toHaveValue("2:00")
+    expect(screen.getByLabelText(numbered({ message: moments.title, number: 1 }))).toHaveValue("Deploy")
+    expect(screen.getByLabelText(numbered({ message: moments.at, number: 1 }))).toHaveFocus()
+
+    await user.click(screen.getByRole("button", { name: numbered({ message: moments.remove, number: 2 }) }))
+    expect(screen.getByLabelText(numbered({ message: moments.at, number: 1 }))).toHaveFocus()
+
+    await user.click(screen.getByRole("button", { name: numbered({ message: moments.remove, number: 1 }) }))
+    expect(screen.getByRole("button", { name: moments.add })).toHaveFocus()
   })
 })

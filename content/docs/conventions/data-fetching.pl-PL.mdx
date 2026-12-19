@@ -140,6 +140,8 @@ Przy zwolnionym urządzeniu przycisk najpierw przerywa odczyt klucza, który jes
     },
 ```
 
+Lista, która ma pokazać tylko własne zmiany w trakcie ich zapisywania, nie zapisuje niczego w cache: `lesson-materials.tsx` odczytuje oczekujące przesunięcia przez `useMutationState` i nakłada je na materiały lekcji przez `placeItems`, tak jak pokazują [aktualizacje optymistyczne przez UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) w TanStack Query. Nieudane przesunięcie po prostu przestaje oczekiwać, a zapisane oczekuje, aż lekcja wczyta się ponownie, więc kolejność nigdy nie wraca do poprzedniej.
+
 Poza aktualizacją optymistyczną, którą błąd wycofuje, nigdy nie zapisuj danych, których serwer nie potwierdził.
 
 ## Powiązane strony

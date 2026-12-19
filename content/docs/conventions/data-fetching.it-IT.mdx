@@ -140,6 +140,8 @@ Per il dispositivo liberato, il pulsante annulla prima una lettura della chiave 
     },
 ```
 
+Un elenco che deve mostrare solo le proprie modifiche mentre si salvano non scrive nulla nella cache: `lesson-materials.tsx` legge gli spostamenti ancora in attesa con `useMutationState` e li applica ai materiali della lezione con `placeItems`, come mostrano gli [aggiornamenti ottimistici tramite la UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) di TanStack Query. Uno spostamento fallito smette semplicemente di essere in attesa, e uno salvato resta in attesa finché la lezione non si è ricaricata, così l’ordine non torna mai indietro.
+
 Al di fuori di un aggiornamento ottimistico che torna indietro in caso di errore, non scrivere mai dati che il server non ha confermato.
 
 ## Pagine correlate

@@ -2,10 +2,11 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { isSupportedLocale } from "~/src/integrations/use-intl/i18n.paths"
 
 import { LOCALE_STATE } from "~/src/modules/_core/constants/locale"
+import type { EditableListItem } from "~/src/modules/_core/utils/localized-text"
 
 export type LocaleState = (typeof LOCALE_STATE)[keyof typeof LOCALE_STATE]
 
-export type LocalizedValue = Partial<Record<SupportedLocale, string | readonly string[]>>
+export type LocalizedValue = Partial<Record<SupportedLocale, string | readonly EditableListItem[]>>
 
 export type LocalizedEntry = LocalizedValue | readonly LocalizedValue[]
 
@@ -27,7 +28,7 @@ export const isFilled = ({ locale, value }: { readonly locale: SupportedLocale; 
     return text.trim().length > 0
   }
 
-  return text?.some((item) => item.trim().length > 0) ?? false
+  return text?.some((item) => item.text.trim().length > 0) ?? false
 }
 
 export const localeOfPath = (path: string): SupportedLocale | undefined =>

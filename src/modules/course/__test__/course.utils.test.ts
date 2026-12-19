@@ -15,6 +15,7 @@ import { COURSE_COVER_STORED_TYPES } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 import {
   catalogueStructuredData,
+  courseFormValues,
   courseLessons,
   courseShareImage,
   courseStructuredData,
@@ -23,6 +24,7 @@ import {
   isFreePreview,
   isOpenToVisitors,
   isPlayable,
+  lessonFormValues,
   lessonNumber,
   lessonPath,
   lessonStructuredData,
@@ -199,6 +201,70 @@ describe("findEditorLesson", () => {
 
     expect(findEditorLesson({ editor, lessonId: "b" })?.id).toBe("b")
     expect(findEditorLesson({ editor, lessonId: "missing" })).toBeUndefined()
+  })
+})
+
+describe("form values", () => {
+  it("gives each outcome and prerequisite of a course an id by its place in its locale's list", () => {
+    const course: Course["select"] = {
+      cover: null,
+      createdAt: UPDATED_AT,
+      icon: COURSE_ICON.ROCKET,
+      id: "course",
+      kind: COURSE_KIND.COURSE,
+      level: COURSE_LEVEL.BEGINNER,
+      outcomes: { "en-US": ["Ship it", "Deploy"], "pl-PL": ["Wdróż"] },
+      position: 1,
+      prerequisites: { "en-US": ["Bun"] },
+      slug: "course",
+      status: COURSE_STATUS.DRAFT,
+      summary: { "en-US": "Course" },
+      title: { "en-US": "Course" },
+      updatedAt: UPDATED_AT,
+    }
+
+    expect(courseFormValues(course)).toStrictEqual({
+      icon: COURSE_ICON.ROCKET,
+      kind: COURSE_KIND.COURSE,
+      level: COURSE_LEVEL.BEGINNER,
+      outcomes: {
+        "en-US": [
+          { id: "0", text: "Ship it" },
+          { id: "1", text: "Deploy" },
+        ],
+        "pl-PL": [{ id: "0", text: "Wdróż" }],
+      },
+      prerequisites: { "en-US": [{ id: "0", text: "Bun" }] },
+      slug: "course",
+      status: COURSE_STATUS.DRAFT,
+      summary: { "en-US": "Course" },
+      title: { "en-US": "Course" },
+    })
+  })
+
+  it("writes each key moment of a lesson as a clock time with an id by its place", () => {
+    const install = { "en-US": "Install" }
+    const deploy = { "en-US": "Deploy" }
+    const setup: Course["editorLesson"] = {
+      ...editorLesson("setup"),
+      keyMoments: [
+        { label: install, seconds: 75 },
+        { label: deploy, seconds: 3725 },
+      ],
+    }
+
+    expect(lessonFormValues(setup)).toStrictEqual({
+      access: LESSON_ACCESS.PAID,
+      description: {},
+      keyMoments: [
+        { at: "1:15", id: "0", label: install },
+        { at: "1:02:05", id: "1", label: deploy },
+      ],
+      slug: "setup",
+      status: LESSON_STATUS.DRAFT,
+      summary: { "en-US": "setup" },
+      title: { "en-US": "setup" },
+    })
   })
 })
 

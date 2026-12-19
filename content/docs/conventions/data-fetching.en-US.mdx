@@ -140,6 +140,8 @@ For the freed machine, the button first cancels a read of the key that is still 
     },
 ```
 
+A list that only needs to show its own changes while they save writes nothing to the cache: `lesson-materials.tsx` reads the moves still pending with `useMutationState` and places them over the lesson's materials with `placeItems`, as TanStack Query's [optimistic updates via the UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) shows. A failed move simply leaves the pending list, and a saved one stays pending until the lesson has reloaded, so the order never jumps back.
+
 Outside an optimistic update that rolls back when it fails, never write data the server has not confirmed.
 
 ## Related pages

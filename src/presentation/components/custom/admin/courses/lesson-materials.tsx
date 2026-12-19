@@ -1,6 +1,6 @@
 import { type JSX, useState } from "react"
 
-import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { useMutation, useMutationState, useQueryClient } from "@tanstack/react-query"
 import { FileText, Link2, Pencil, Plus, Trash2, Upload } from "lucide-react"
 import { DropIndicator, GridList, GridListItem, useDragAndDrop } from "react-aria-components"
 import { toast } from "sonner"
@@ -11,10 +11,12 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import { localize } from "~/src/modules/_core/utils/localized-text"
+import { placeItems } from "~/src/modules/_core/utils/ordering"
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import { DROP_POSITION } from "~/src/modules/course/course.curriculum"
 import type { Course } from "~/src/modules/course/course.types"
-import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { LESSON_ATTACHMENT_KIND, LESSON_ATTACHMENT_MUTATION_KEYS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { deleteLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/delete-lesson-attachment"
 import { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/move-lesson-attachment"
 
@@ -55,11 +57,6 @@ type AttachmentDialogKind = (typeof ATTACHMENT_DIALOG)[keyof typeof ATTACHMENT_D
 
 const ROW_CLASSNAME =
   "border-b border-border outline-none last:border-b-0 data-allows-dragging:cursor-grab data-dragging:opacity-50 data-focus-visible:outline-2 data-focus-visible:-outline-offset-2 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-
-interface MaterialOrder {
-  readonly rows: readonly Attachment[]
-  readonly source: readonly Attachment[]
-}
 
 const AttachmentDetail = ({ attachment }: { readonly attachment: Attachment }): JSX.Element => {
   const fileSize = useFileSize()
@@ -173,21 +170,25 @@ const MaterialList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): 
   const t = useTranslations("pages.admin.courses.materials")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [order, setOrder] = useState<MaterialOrder>()
+  const moves = useMutationState({
+    filters: { mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.MOVE, status: "pending" },
+    select: (mutation) => lessonAttachmentZodSchemas.moveLessonAttachment.parse(mutation.state.variables),
+  })
+  const attachments = placeItems({
+    items: lesson.attachments,
+    places: moves.map(({ attachmentId, position }) => ({ id: attachmentId, position })),
+  })
 
   const save = useMutation({
     ...moveLessonAttachmentMutation,
 
     onError: (error) => {
-      setOrder(undefined)
       toast.error(errorMessage(error))
     },
 
     onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
     scope: { id: lesson.id },
   })
-  const isMoved = order !== undefined && (save.isPending || order.source === lesson.attachments)
-  const attachments = isMoved ? order.rows : lesson.attachments
 
   const { dragAndDropHooks } = useDragAndDrop<Attachment>({
     getItems: (keys) =>
@@ -200,7 +201,6 @@ const MaterialList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): 
       const rest = attachments.filter((attachment) => !keys.has(attachment.id))
       const index = rest.findIndex((attachment) => attachment.id === target.key) + (target.dropPosition === DROP_POSITION.AFTER ? 1 : 0)
       const rows = [...rest.slice(0, index), ...moved, ...rest.slice(index)]
-      setOrder({ rows, source: lesson.attachments })
       for (const attachment of moved) {
         save.mutate({ attachmentId: attachment.id, position: rows.indexOf(attachment) + FIRST_POSITION })
       }

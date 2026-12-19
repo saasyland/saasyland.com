@@ -23,8 +23,13 @@ const numberArguments = (node: MessageFormatElement): string[] => {
   return isNumberElement(node) ? [`{${node.value}, number}`] : []
 }
 
-const hyphenatedWords = (next: MessageFormatElement | undefined): string[] =>
-  next !== undefined && isLiteralElement(next) ? (HYPHEN_WORD.exec(next.value) ?? []) : []
+const hyphenatedWords = (next: MessageFormatElement | undefined): string[] => {
+  if (!next || !isLiteralElement(next)) {
+    return []
+  }
+
+  return HYPHEN_WORD.exec(next.value) ?? []
+}
 
 export const numberHyphenProblems = (nodes: readonly MessageFormatElement[]): string[] =>
   nodes.flatMap((node, index) => {

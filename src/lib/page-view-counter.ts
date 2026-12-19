@@ -82,7 +82,7 @@ export const writeAnalyticsEvent = ({ event, fields }: { readonly event: Analyti
   env.ANALYTICS.writeDataPoint({ blobs: ANALYTICS_COLUMNS.map((column) => columns[column]), indexes: [fields.host] })
 }
 
-export const countPageView = ({ locale, request }: { locale: SupportedLocale; request: Request }): void => {
+export const countPageView = ({ locale, request }: { readonly locale: SupportedLocale; readonly request: Request }): void => {
   const url = new URL(request.url)
   if (!isBrowserNavigation(request) || !isCountedPath(url.pathname)) {
     return

@@ -112,7 +112,7 @@ const serve = (signIns: Partial<Record<Provider, SignIn>> = {}): void => {
     }
 
     const page = PAGES[url.pathname]
-    if (page === undefined) {
+    if (!page) {
       throw new Error(`unexpected request to ${url.href}`)
     }
 

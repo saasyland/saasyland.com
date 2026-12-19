@@ -108,7 +108,7 @@ const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOv
   const opening = PolarEmbedCheckout.create(url, { theme: siteTheme() })
   const frame = checkoutFrame(url)
 
-  if (frame === undefined) {
+  if (!frame) {
     throw new Error(`Polar's script showed no frame for ${url}`)
   }
 

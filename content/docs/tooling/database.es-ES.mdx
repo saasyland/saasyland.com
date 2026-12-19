@@ -10,12 +10,12 @@ Los esquemas están en los módulos de las tablas y los reúne `src/integrations
 
 Cada modo tiene su propia base de datos D1, y ningún script ni servidor llega a los datos de otro entorno:
 
-| Modo          | Base de datos                                            | La usa                                           | Sus datos                                 |
-| ------------- | -------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
-| `development` | `saasyland_com_development` local en `.cloudflare/state` | `bun run dev` y los scripts `:local`             | Los tuyos; `db:seed:local` la rellena     |
-| `preview`     | `saasyland_com_preview` remota                           | `preview.saasyland.com` y los scripts `:preview` | Compras de prueba con el sandbox de Polar |
-| `production`  | `saasyland_com_production` remota                        | `saasyland.com` y los scripts `:production`      | Clientes                                  |
-| `test`        | `saasyland_com_test` local en `.cloudflare/test-state`   | Playwright, la preview aislada y `db:reset:test` | `db:seed:test` la rellena                 |
+| Modo          | Base de datos                                                              | La usa                                           | Sus datos                                 |
+| ------------- | -------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
+| `development` | <RepositoryFact name="databaseDevelopment" /> local en `.cloudflare/state` | `bun run dev` y los scripts `:local`             | Los tuyos; `db:seed:local` la rellena     |
+| `preview`     | <RepositoryFact name="databasePreview" /> remota                           | `preview.saasyland.com` y los scripts `:preview` | Compras de prueba con el sandbox de Polar |
+| `production`  | <RepositoryFact name="databaseProduction" /> remota                        | `saasyland.com` y los scripts `:production`      | Clientes                                  |
+| `test`        | <RepositoryFact name="databaseTest" /> local en `.cloudflare/test-state`   | Playwright, la preview aislada y `db:reset:test` | `db:seed:test` la rellena                 |
 
 `bun run dev` nunca lee ni escribe una base de datos remota. Ningún binding del modo `development` en `cloudflare.config.ts` lleva una opción `dev`, con la que podría llegar a un recurso remoto, el plugin de Vite de Cloudflare se ejecuta con `remoteBindings: false` (`vite.config.ts`), y `src/platform/__test__/cloudflare-config.test.ts` falla cuando un binding de `development` o de `test` lleva una o comparte una base de datos, un espacio de nombres o un bucket con `preview` o `production`. Los demás bindings son locales por el mismo motivo:
 

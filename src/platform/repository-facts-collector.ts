@@ -3,7 +3,7 @@ import { existsSync, globSync, readFileSync, readdirSync } from "node:fs"
 import { posix } from "node:path"
 import * as zod from "zod"
 
-import { BINDING_TYPE, bucketNames, readWorker, resourceIds } from "~/src/platform/cloudflare-config"
+import { BINDING_TYPE, bucketNames, databaseName, readWorker, resourceIds } from "~/src/platform/cloudflare-config"
 import { SECRET_PLACEHOLDER_BRACKETS, SECRET_PLACEHOLDER_WORDS } from "~/src/platform/deploy-secrets"
 import { SYSTEM_DIRECTORIES } from "~/src/platform/executables"
 import { type BrowserTest, FLOWS, TITLE_SEPARATOR, testLabel } from "~/src/platform/flow-inventory"
@@ -466,6 +466,10 @@ export const collectRepositoryFacts = (config: unknown) => {
     coverageSummaryPath: posix.join(test.coverage.reportsDirectory, COVERAGE_SUMMARY_FILE),
     coverageThreshold: test.coverage.thresholds.lines,
     currencies: CURRENCY_CODES.length,
+    databaseDevelopment: databaseName(ENVIRONMENT.DEVELOPMENT),
+    databasePreview: databaseName(ENVIRONMENT.PREVIEW),
+    databaseProduction: databaseName(ENVIRONMENT.PRODUCTION),
+    databaseTest: databaseName(ENVIRONMENT.TEST),
     e2eFullSchedule: readSchedule(E2E_FULL_WORKFLOW),
     e2eShards: readShards(E2E_WORKFLOW),
     e2eSpecs: countFiles(`${e2eSpecsPath}/*.spec.ts`),

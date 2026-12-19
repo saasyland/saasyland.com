@@ -7,6 +7,7 @@ import {
   bucketName,
   bucketNames,
   databaseId,
+  databaseName,
   localStateArguments,
   readWorker,
   resourceIds,
@@ -248,6 +249,13 @@ describe("the resources a script reaches", () => {
 
     expect(databaseId(mode)).toBe(resources.get(DATABASE_BINDING))
     expect(bucketName({ binding: MEDIA_BINDING, mode })).toBe(resources.get(MEDIA_BINDING))
+  })
+
+  it("include a database's name in every mode, a different one in each, which ends in the mode", () => {
+    const databases = Object.values(ENVIRONMENT).map((mode) => [mode, databaseName(mode)] as const)
+
+    expect(new Set(databases.map(([, database]) => database)).size).toBe(databases.length)
+    expect(databases.filter(([mode, database]) => !database.endsWith(mode))).toStrictEqual([])
   })
 
   it("include a bucket's name in every mode, a different one in each", () => {

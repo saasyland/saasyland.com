@@ -10,12 +10,12 @@ Gli schemi si trovano nei moduli delle tabelle e vengono raccolti da `src/integr
 
 Ogni modalità ha il proprio database D1, e nessuno script o server raggiunge i dati di un altro ambiente:
 
-| Modalità      | Database                                                  | Usato da                                         | I suoi dati                               |
-| ------------- | --------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
-| `development` | `saasyland_com_development` locale in `.cloudflare/state` | `bun run dev` e gli script `:local`              | Tuoi; `db:seed:local` lo popola           |
-| `preview`     | `saasyland_com_preview` remoto                            | `preview.saasyland.com` e gli script `:preview`  | Acquisti di prova con la sandbox di Polar |
-| `production`  | `saasyland_com_production` remoto                         | `saasyland.com` e gli script `:production`       | Clienti                                   |
-| `test`        | `saasyland_com_test` locale in `.cloudflare/test-state`   | Playwright, la preview isolata e `db:reset:test` | `db:seed:test` lo popola                  |
+| Modalità      | Database                                                                    | Usato da                                         | I suoi dati                               |
+| ------------- | --------------------------------------------------------------------------- | ------------------------------------------------ | ----------------------------------------- |
+| `development` | <RepositoryFact name="databaseDevelopment" /> locale in `.cloudflare/state` | `bun run dev` e gli script `:local`              | Tuoi; `db:seed:local` lo popola           |
+| `preview`     | <RepositoryFact name="databasePreview" /> remoto                            | `preview.saasyland.com` e gli script `:preview`  | Acquisti di prova con la sandbox di Polar |
+| `production`  | <RepositoryFact name="databaseProduction" /> remoto                         | `saasyland.com` e gli script `:production`       | Clienti                                   |
+| `test`        | <RepositoryFact name="databaseTest" /> locale in `.cloudflare/test-state`   | Playwright, la preview isolata e `db:reset:test` | `db:seed:test` lo popola                  |
 
 `bun run dev` non legge né scrive mai un database remoto. Nessun binding della modalità `development` in `cloudflare.config.ts` ha un’opzione `dev`, con cui potrebbe raggiungere una risorsa remota, il plugin Vite di Cloudflare gira con `remoteBindings: false` (`vite.config.ts`), e `src/platform/__test__/cloudflare-config.test.ts` fallisce quando un binding di `development` o di `test` ne ha una o condivide un database, un namespace o un bucket con `preview` o `production`. Gli altri binding sono locali per lo stesso motivo:
 

@@ -10,12 +10,12 @@ metaTitle: "データベース：D1、マイグレーション、シード"
 
 各モードはそれぞれ専用の D1 データベースを持ち、別の環境のデータに届くスクリプトやサーバーはありません。
 
-| モード        | データベース                                                   | 使用元                                             | データ                                     |
-| ------------- | -------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------ |
-| `development` | `.cloudflare/state` 内のローカルの `saasyland_com_development` | `bun run dev` と `:local` のスクリプト             | 自分のデータ。`db:seed:local` が投入します |
-| `preview`     | リモートの `saasyland_com_preview`                             | `preview.saasyland.com` と `:preview` のスクリプト | Polar のサンドボックスでのテスト購入       |
-| `production`  | リモートの `saasyland_com_production`                          | `saasyland.com` と `:production` のスクリプト      | 顧客                                       |
-| `test`        | `.cloudflare/test-state` 内のローカルの `saasyland_com_test`   | Playwright、隔離されたプレビュー、`db:reset:test`  | `db:seed:test` が投入します                |
+| モード        | データベース                                                                     | 使用元                                             | データ                                     |
+| ------------- | -------------------------------------------------------------------------------- | -------------------------------------------------- | ------------------------------------------ |
+| `development` | `.cloudflare/state` 内のローカルの <RepositoryFact name="databaseDevelopment" /> | `bun run dev` と `:local` のスクリプト             | 自分のデータ。`db:seed:local` が投入します |
+| `preview`     | リモートの <RepositoryFact name="databasePreview" />                             | `preview.saasyland.com` と `:preview` のスクリプト | Polar のサンドボックスでのテスト購入       |
+| `production`  | リモートの <RepositoryFact name="databaseProduction" />                          | `saasyland.com` と `:production` のスクリプト      | 顧客                                       |
+| `test`        | `.cloudflare/test-state` 内のローカルの <RepositoryFact name="databaseTest" />   | Playwright、隔離されたプレビュー、`db:reset:test`  | `db:seed:test` が投入します                |
 
 `bun run dev` がリモートのデータベースを読み書きすることはありません。`cloudflare.config.ts` の `development` モードのバインディングは、リモートのリソースに届きうる `dev` オプションをどれも持たず、Cloudflare Vite プラグインは `remoteBindings: false` で動作します（`vite.config.ts`）。さらに、`development` または `test` のバインディングがこのオプションを持つか、`preview` または `production` とデータベース、名前空間、バケットを共有すると、`src/platform/__test__/cloudflare-config.test.ts` が失敗します。ほかのバインディングも同じ理由でローカルです。
 

@@ -1,4 +1,4 @@
-import { startTransition, useLayoutEffect } from "react"
+import { startTransition } from "react"
 import { createRoot } from "react-dom/client"
 
 import { useForm } from "@tanstack/react-form"
@@ -87,12 +87,6 @@ const renderEditorInTab = () => {
   })
 }
 
-const OnAppear = ({ onAppear }: { readonly onAppear: () => void }) => {
-  useLayoutEffect(onAppear, [onAppear])
-
-  return null
-}
-
 const typeInto = ({ input, value }: { readonly input: HTMLElement; readonly value: string }): void => {
   Reflect.set(HTMLInputElement.prototype, "value", value, input)
   input.dispatchEvent(new Event("input", { bubbles: true }))
@@ -110,19 +104,18 @@ const editWhenTheEditorAppears = (then: (router: ReturnType<typeof createTabRout
     vi.unstubAllGlobals()
   })
   const edited = Promise.withResolvers<void>()
-  const onAppear = (): void => {
-    queueMicrotask(() => {
-      typeInto({ input: screen.getByRole("textbox", { name: TITLE }), value: `${SAVED_TITLE}${EDIT}` })
-      then(router)
-      edited.resolve()
-    })
-  }
+  const appearance = new MutationObserver(() => {
+    appearance.disconnect()
+    typeInto({ input: screen.getByRole("textbox", { name: TITLE }), value: `${SAVED_TITLE}${EDIT}` })
+    then(router)
+    edited.resolve()
+  })
+  appearance.observe(container, { childList: true })
   startTransition(() => {
     root.render(
       <TestProviders queryClient={adminQueryClient()} router={router}>
         <IntlProvider locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
           <Editor />
-          <OnAppear onAppear={onAppear} />
         </IntlProvider>
       </TestProviders>,
     )

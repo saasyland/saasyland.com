@@ -33,7 +33,7 @@ export const CloneOrGenerate = (): JSX.Element => {
 
   return (
     <div className="-mx-6 overflow-x-auto px-6 md:mx-0 md:px-0">
-      <table className="w-full min-w-[36rem] border-collapse text-left">
+      <table className="w-full min-w-xl border-collapse text-left">
         <caption className="sr-only">{t("label")}</caption>
         <thead>
           <tr>

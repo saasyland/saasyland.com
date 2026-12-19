@@ -15,6 +15,7 @@ import {
 } from "~/src/platform/toolchain/dependencies"
 import { type ActionChange, type LatestRelease, latestRelease, updateActions } from "~/src/platform/toolchain/github-actions"
 import { SKILLS_UPDATE_SCRIPT } from "~/src/platform/toolchain/skills"
+import { readTsconfigSchema, recordDeprecatedCompilerOptions } from "~/src/platform/toolchain/tsconfig-deprecations"
 
 const SUCCESS_EXIT_CODE = 0
 
@@ -68,11 +69,13 @@ export const updateDependencies = async ({
   releaseOf,
   root,
   run,
+  schemaOf,
 }: {
   latestOf: LatestVersion
   releaseOf: LatestRelease
   root: string
   run: Run
+  schemaOf: () => Promise<unknown>
 }): Promise<UpdateReport> => {
   const commands = updateCommands({ dependencies: readDependencies(root), latestVitePlus: await latestOf(VITE_PLUS) })
   const failed = commands.find((args) => run(args) !== SUCCESS_EXIT_CODE)
@@ -82,6 +85,7 @@ export const updateDependencies = async ({
   }
 
   const actions = updateActions({ latestOf: releaseOf, root })
+  recordDeprecatedCompilerOptions({ root, schema: await schemaOf() })
 
   return { actions, pinned: pinnedReport(await outdatedDependencies({ dependencies: readDependencies(root), latestOf })) }
 }
@@ -93,6 +97,7 @@ if (import.meta.main) {
     releaseOf: latestRelease,
     root,
     run: (args) => runCommand({ args, command: process.execPath }).status,
+    schemaOf: () => readTsconfigSchema(fetch),
   })
 
   for (const { from, name, to } of actions) {
@@ -104,6 +109,6 @@ if (import.meta.main) {
   }
 
   console.log(
-    "\n✓ Dependencies, agent skills and GitHub Actions updated. Run bun run check, bun run test:coverage and bun run build:test next.",
+    "\n✓ Dependencies, agent skills, GitHub Actions and the deprecated tsconfig options updated. Run bun run check, bun run test:coverage and bun run build:test next.",
   )
 }

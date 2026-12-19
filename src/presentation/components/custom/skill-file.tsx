@@ -23,7 +23,7 @@ export const SkillFile = ({ name }: { readonly name: string }): JSX.Element => {
       <summary className="cursor-pointer px-4 py-3">
         <InlineCode>{`${AGENTS_SKILLS}/${name}/${SKILL_FILE}`}</InlineCode>
       </summary>
-      <pre className="m-0 border-t border-fd-border p-4 text-spec break-words whitespace-pre-wrap">
+      <pre className="m-0 border-t border-fd-border p-4 text-spec wrap-break-word whitespace-pre-wrap">
         <code>{source}</code>
       </pre>
     </details>

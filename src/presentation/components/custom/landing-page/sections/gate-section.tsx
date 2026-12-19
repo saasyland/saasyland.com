@@ -64,7 +64,7 @@ export const GateSection = (): JSX.Element => {
           <ul className="mt-4 flex flex-wrap items-center justify-center gap-x-6 gap-y-1.5 text-label text-muted-foreground uppercase">
             {BADGES.map((badge) => (
               <li
-                className="relative after:absolute after:start-full after:w-6 after:text-center after:text-muted-foreground/30 after:content-['·'_/_''] last:after:hidden"
+                className="relative after:absolute after:inset-s-full after:w-6 after:text-center after:text-muted-foreground/30 after:content-['·'/''] last:after:hidden"
                 key={badge}
               >
                 {t(`badges.${badge}`)}

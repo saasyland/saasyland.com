@@ -47,6 +47,7 @@ export const LINT_SCOPE_FILES = {
     "src/platform/lint/type-plugin.ts",
     "src/platform/lint/__test__/performance-plugin.test.ts",
     "src/platform/lint/__test__/radius-plugin.test.ts",
+    "src/platform/lint/__test__/tailwind-plugin.test.ts",
     "src/platform/lint/__test__/type-plugin.test.ts",
     "src/lib/__test__/cn.test.ts",
   ],
@@ -225,6 +226,12 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     reason: "class-tooling",
     rule: "radius/no-off-scale",
+    scope: LINT_SCOPE.CLASS_TOOLING,
+  },
+  {
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    reason: "class-tooling",
+    rule: "tailwind/canonical-classes",
     scope: LINT_SCOPE.CLASS_TOOLING,
   },
   {

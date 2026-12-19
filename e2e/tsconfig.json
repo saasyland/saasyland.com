@@ -1,7 +1,7 @@
 {
   "extends": "../tsconfig.json",
   "compilerOptions": {
-    "lib": ["ES2025", "ESNext.Array", "DOM", "DOM.Iterable"]
+    "lib": ["ES2025", "ESNext.Array", "DOM"]
   },
   "include": ["./**/*.ts", "../src/types/page-leaving.d.ts"],
   "exclude": ["./data/seed.ts", "./data/*.seed.ts", "./data/worker.ts", "./data/*.worker.ts"]

@@ -296,6 +296,7 @@ const lint = {
     "./src/platform/lint/performance-plugin.ts",
     "./src/platform/lint/radius-plugin.ts",
     "./src/platform/lint/sonar-plugin.ts",
+    "./src/platform/lint/tailwind-plugin.ts",
     "./src/platform/lint/type-plugin.ts",
   ],
   options: {
@@ -315,6 +316,7 @@ const lint = {
         "performance/starting-end-value": "error",
         "performance/transition-names-property": "error",
         "radius/no-off-scale": "error",
+        "tailwind/canonical-classes": "error",
         "type/mono-for-code": "error",
         "type/no-off-scale": "error",
       },

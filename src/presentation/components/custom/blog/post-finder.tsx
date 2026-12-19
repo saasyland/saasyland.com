@@ -97,7 +97,7 @@ const ActiveFilters = ({ finder }: FinderPartProps): JSX.Element | undefined => 
 
   return (
     <fieldset aria-label={t("activeFilters")} className="mt-3 min-w-0" data-active-filters>
-      <div className="-mx-6 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-6 md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+      <div className="-mx-6 flex scrollbar-none items-center gap-2 overflow-x-auto px-6 md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         {BLOG_TAGS.filter((tag) => tag === view.tag).map((tag) => (
           <FilterChip
             key={tag}
@@ -331,7 +331,7 @@ const FiltersSheet = ({ finder, onShowResults, posts }: FiltersSheetProps): JSX.
           <Button className="h-11 flex-1 cursor-pointer" isDisabled={!isFiltered && active === 0} onPress={clear} variant="outline">
             {t("clearAll")}
           </Button>
-          <SheetClose className="h-11 flex-[2] cursor-pointer" onPress={onShowResults} variant="default">
+          <SheetClose className="h-11 flex-2 cursor-pointer" onPress={onShowResults} variant="default">
             {t("showResults", { count: matches.length })}
           </SheetClose>
         </SheetFooter>

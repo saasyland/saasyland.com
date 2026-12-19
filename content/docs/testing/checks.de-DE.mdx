@@ -66,7 +66,8 @@ Manche Regeln sind Tests in `src/__test__/`, die `bun run test` zusammen mit den
 - `workflows.test.ts` schlägt fehl, wenn eine Action nicht samt Tag auf einen Release-Commit fixiert ist, ein Checkout, der den Changelog datiert, weniger als die ganze Historie klont oder ein aufgerufener Workflow mehr Berechtigungen anfordert, als sein Aufrufer gewährt.
 - `readme.test.ts` schlägt fehl, wenn die README einen Wert, ein Skript oder eine Liste nennt, die der Code nicht definiert.
 - `unit-fact-cases.test.ts` schlägt fehl, wenn eine deutsche, polnische oder ukrainische Seite einen `<RepositoryFact>` mit Einheit hinter eine Präposition setzt, deren Kasus der Formatierer nicht ausgeben kann.
-- `tsconfig.test.ts` schlägt fehl, wenn eine TypeScript-Datei, die Git verfolgt, in der Typprüfung fehlt.
+- `tsconfig.test.ts` schlägt fehl, wenn eine TypeScript-Datei, die Git verfolgt, in der Typprüfung fehlt oder eine `tsconfig.json` eine Compiler-Option setzt, die das tsconfig-Schema von SchemaStore, mit dem Editoren die Datei prüfen, als veraltet markiert (die Liste, die `bun run deps:update` in `src/platform/toolchain/tsconfig-deprecations.json` festhält).
+- `tailwind-classes.test.ts` schlägt fehl, wenn eine `@apply`-Regel in einem Stylesheet oder ein `className` in einer MDX-Seite eine Tailwind-Klasse anders als in ihrer kanonischen Form schreibt, wo `tailwind/canonical-classes` sie nicht sieht.
 - `playwright-config.test.ts` schlägt fehl, wenn ein Browsertest, der erst bei einer Wiederholung besteht, den Lauf in der CI nicht fehlschlagen lässt.
 
 ## Wie Skripte Programme starten [#how-scripts-start-programs]

@@ -51,7 +51,7 @@ const LINK_CLASSNAME =
   "rounded-sm transition-colors duration-200 ease-exp focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"
 
 const COURSE_GRID =
-  "relative grid snap-x snap-mandatory auto-cols-[minmax(88%,1fr)] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden [scrollbar-width:none] max-md:-mx-7 max-md:scroll-px-4 max-md:px-4 md:grid-flow-row md:grid-cols-2 md:gap-4 md:overflow-visible"
+  "relative grid snap-x snap-mandatory auto-cols-[minmax(88%,1fr)] grid-flow-col gap-3 overflow-x-auto overflow-y-hidden scrollbar-none max-md:-mx-7 max-md:scroll-px-4 max-md:px-4 md:grid-flow-row md:grid-cols-2 md:gap-4 md:overflow-visible"
 
 const COURSE_TILE =
   "group/tile grid min-w-0 snap-start rounded-lg border border-border bg-background md:row-span-3 md:grid-rows-subgrid md:first:col-span-2"
@@ -88,7 +88,7 @@ const COURSE_TITLE =
   "col-span-2 row-start-2 mt-3 text-title max-md:wrap-break-word md:col-span-1 md:col-start-2 md:mt-0 lg:mt-1 lg:self-start lg:text-title-lg"
 
 const COURSE_FACTS =
-  "col-span-2 row-start-3 mt-3 gap-x-4 text-spec max-md:max-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*--spacing(2))] max-md:overflow-y-clip lg:col-span-1 lg:col-start-2 lg:mt-0"
+  "col-span-2 row-start-3 mt-3 gap-x-4 text-spec max-md:max-h-[calc(var(--fact-rows)*1lh+(var(--fact-rows)-1)*(--spacing(2)))] max-md:overflow-y-clip lg:col-span-1 lg:col-start-2 lg:mt-0"
 
 const COMING_COLLAPSE = "@container @max-[19rem]:**:data-[slot=lesson-coming]:sr-only"
 

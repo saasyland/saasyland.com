@@ -27,7 +27,7 @@ const RowTitlePending = ({ hasBadge = false }: { readonly hasBadge?: boolean }):
 
 export const SettingsSectionsPending = ({ hasBusiness }: { readonly hasBusiness: boolean }): JSX.Element => (
   <div className={SETTINGS_LAYOUT_CLASS}>
-    <div className="no-scrollbar flex h-8 w-full items-center gap-6 overflow-x-auto p-[3px] lg:h-auto lg:flex-col lg:items-stretch lg:gap-0.5 lg:border-l lg:border-border lg:p-0">
+    <div className="no-scrollbar flex h-8 w-full items-center gap-6 overflow-x-auto p-0.75 lg:h-auto lg:flex-col lg:items-stretch lg:gap-0.5 lg:border-l lg:border-border lg:p-0">
       {settingsSections(hasBusiness).map((section) => (
         <div className="shrink-0 lg:py-1.5 lg:pl-3" key={section}>
           <Skeleton className="h-lh w-18 scale-y-70 text-sm lg:w-28" />

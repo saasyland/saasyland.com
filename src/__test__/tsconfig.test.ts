@@ -5,6 +5,7 @@ import { describe, expect, it } from "vite-plus/test"
 import * as zod from "zod"
 
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { TSCONFIG_DEPRECATIONS } from "~/src/platform/toolchain/tsconfig-deprecations"
 
 const TYPESCRIPT_FILES = ["*.cts", "*.mts", "*.ts", "*.tsx"]
 const REMOTION = "remotion"
@@ -86,5 +87,29 @@ describe("the type check", () => {
     expect(scripts["check:types"]).toBe(`tsc --noEmit && tsc --noEmit -p ${BROWSER_SUITE}`)
     expect(scripts["check"]).toMatch(/&& vp check && bun run check:types$/u)
     expect(scripts["check:fix"]).toMatch(/&& vp check --fix && bun run check:types$/u)
+  })
+})
+
+const compilerOptionsSchema = zod.object({ compilerOptions: zod.record(zod.string(), zod.unknown()).default({}) })
+const DEPRECATED_OPTIONS = zod.array(zod.string()).parse(readJson(TSCONFIG_DEPRECATIONS))
+const TSCONFIG_FILES = spawnSync(
+  systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }),
+  ["ls-files", "-z", "--", ":(glob)**/tsconfig.json", ":(glob)**/tsconfig.*.json"],
+  {
+    encoding: "utf8",
+  },
+)
+  .stdout.split("\0")
+  .filter((file) => file.length > 0)
+
+describe("the compiler options", () => {
+  it("reads every tsconfig.json that Git tracks", () => {
+    expect(TSCONFIG_FILES).toStrictEqual(expect.arrayContaining(["tsconfig.json", "e2e/tsconfig.json", "remotion/tsconfig.json"]))
+  })
+
+  it.each(TSCONFIG_FILES)("sets in %s no option that the tsconfig schema marks deprecated", (file) => {
+    const { compilerOptions } = compilerOptionsSchema.parse(readJson(file))
+
+    expect(Object.keys(compilerOptions).filter((option) => DEPRECATED_OPTIONS.includes(option))).toStrictEqual([])
   })
 })

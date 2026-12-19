@@ -79,7 +79,7 @@ export const FeaturedCourseCard = ({ course }: { readonly course: CatalogueCours
       params={{ course: course.slug }}
       to="/courses/$course"
     >
-      <div className="relative overflow-hidden [mask-image:linear-gradient(to_top,rgb(0_0_0/0.3),black_50%)] lg:[mask-image:linear-gradient(to_right,black_50%,transparent)]">
+      <div className="relative overflow-hidden mask-[linear-gradient(to_top,rgb(0_0_0/0.3),black_50%)] lg:mask-[linear-gradient(to_right,black_50%,transparent)]">
         <CourseCover className={COVER_CLASSNAME} course={course} isDecorative isPriority sizes={FEATURED_SIZES} />
       </div>
       <div className="flex flex-col p-7 md:p-10">

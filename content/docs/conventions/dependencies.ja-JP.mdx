@@ -21,6 +21,7 @@ bun run deps:update
 2. `^` または `~` の範囲で宣言されたすべての依存関係に対する `bun update --latest`。新しいメジャーバージョンを含め、十分に時間のたった最新リリースに移し、範囲の書き方は保ちます。
 3. `bun run skills:update`。[エージェントスキル](/docs/agents/skills#vendor-skills)を各ソースの最新コミットに移し、スキルが説明するパッケージのバージョンを記録します。
 4. `src/platform/toolchain/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/testing/ci)）。
+5. `src/platform/toolchain/tsconfig-deprecations.ts`。エディターが `tsconfig.json` の検証に使う SchemaStore の tsconfig スキーマを読み、非推奨とされたコンパイラーオプションを `src/platform/toolchain/tsconfig-deprecations.json` に記録します。そのため、まだそのどれかを設定している `tsconfig.json` は `tsconfig.test.ts` で失敗します。
 
 完全一致で固定したバージョンは、どれもこのページに理由があるため変更せず、最後に新しいリリースがある固定パッケージをすべて表示します。スキルが説明するパッケージが前回の `skills:update` 以降に動いている間は `bun run check` が失敗するため、依存関係とスキルがずれることはありません。毎週、`updates.yml` ワークフローが利用できる更新を 1 つの GitHub Issue にまとめます。[CI/CD](/docs/testing/ci#updates) を参照してください。
 

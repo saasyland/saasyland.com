@@ -8,7 +8,6 @@
     "noEmit": true,
     "lib": ["es2023"],
     "types": ["node", "react", "web"],
-    "esModuleInterop": true,
     "skipLibCheck": true,
     "forceConsistentCasingInFileNames": true,
     "noUnusedLocals": true,

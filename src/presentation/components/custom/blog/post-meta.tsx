@@ -17,7 +17,7 @@ const timeTag = (value: Date): ((chunks: ReactNode) => JSX.Element) => {
   return time
 }
 
-const META_ITEM = "flex items-center gap-3 after:text-border after:content-['·'_/_''] last:after:hidden"
+const META_ITEM = "flex items-center gap-3 after:text-border after:content-['·'/''] last:after:hidden"
 
 export const PostMeta = (): JSX.Element => {
   const { post } = route.useLoaderData()

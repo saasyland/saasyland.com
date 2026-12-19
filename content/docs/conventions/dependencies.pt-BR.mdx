@@ -21,6 +21,7 @@ bun run deps:update
 2. `bun update --latest` para cada dependência declarada com um intervalo `^` ou `~`, o que a leva à versão mais recente com idade suficiente, inclusive uma nova versão major, e mantém o intervalo;
 3. `bun run skills:update`, que leva as [skills para agentes](/docs/agents/skills#vendor-skills) aos commits mais recentes das suas origens e registra as versões dos pacotes que elas documentam;
 4. `src/platform/toolchain/github-actions.ts`, que lê com `git ls-remote` as tags de versão do repositório de cada action em `.github/workflows/` e `.github/actions/`, pega a versão estável mais recente, segue uma tag anotada até o seu commit e reescreve cada `uses:` com esse commit e essa tag ([CI/CD](/docs/testing/ci)).
+5. `src/platform/toolchain/tsconfig-deprecations.ts`, que lê o esquema de tsconfig do SchemaStore, com o qual os editores verificam o `tsconfig.json`, e registra em `src/platform/toolchain/tsconfig-deprecations.json` as opções do compilador que ele marca como obsoletas, de modo que `tsconfig.test.ts` faz falhar um `tsconfig.json` que ainda defina alguma.
 
 Ele não mexe nas versões fixadas exatas, porque cada uma tem um motivo nesta página, e termina listando cada pacote fixado que tem uma versão mais nova. `bun run check` falha enquanto um pacote documentado por uma skill tiver mudado desde o último `skills:update`, então as dependências e as skills não podem se desencontrar. Toda semana, o workflow `updates.yml` lista as atualizações disponíveis em uma única issue do GitHub; veja [CI/CD](/docs/testing/ci#updates).
 

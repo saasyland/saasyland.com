@@ -9,6 +9,7 @@ import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
+import { gitHubStarCount, seedDemoData, wholeGridCookies } from "~/src/platform/readme-staging"
 import {
   CURSOR,
   HALF,
@@ -27,8 +28,6 @@ import {
   travelSeconds,
 } from "~/src/platform/readme-tour"
 
-import { GITHUB_API_HEADERS, GITHUB_REPOSITORY_API_URL } from "~/src/integrations/github/github.constants"
-
 import { BYTES_PER_MEBIBYTE } from "~/src/modules/_core/constants/file-size"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
@@ -38,9 +37,9 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { foldInSequence, mapInSequence } from "~/src/lib/sequence"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
-import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
-import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
+import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
+import { DEMO_ADMIN, DEMO_LEARNER } from "~/e2e/data/demo"
+import { DEMO_LEARNER_ORDER_ID } from "~/e2e/data/license.demo.seed"
 import { totpCode } from "~/e2e/fixtures/totp"
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json" with { type: "json" }
@@ -80,8 +79,6 @@ const USAGE = "Usage: bun run readme:media [--base-url <url of a running test bu
 const STAR_COUNT_VARIABLE = "VITE_GITHUB_TEST_STAR_COUNT"
 
 const SHOWN_STAR_COUNT = `a[href="${APP_GITHUB_STARGAZERS_URL}"]`
-
-const repositorySchema = zod.object({ stargazers_count: zod.int().nonnegative() })
 
 const shownStarCountSchema = zod.string().transform((shown) => Number(shown.replaceAll(/\D/gu, "")))
 
@@ -141,18 +138,15 @@ const onPage =
   (page) =>
     page.locator(`${PAGE_SCROLLER} [href="${path}"]`)
 
-const [admin] = TEST_ACCOUNTS
-const [paidOrder] = TEST_BUYER_ORDERS
-
 const LEARNER_SIGN_IN: SignIn = {
-  email: TEST_COURSE_LEARNER.email,
+  email: DEMO_LEARNER.email,
   from: ROUTES.AUTH.SIGN_IN,
   password: TEST_PASSWORD,
   to: ROUTES.APP.INDEX,
 }
 
 const ADMIN_SIGN_IN: SignIn = {
-  email: admin.email,
+  email: DEMO_ADMIN.email,
   from: ROUTES.AUTH.SIGN_IN,
   password: TEST_PASSWORD,
   secondStep: { at: ROUTES.AUTH.TWO_FACTOR, code: () => totpCode({ secret: TEST_TWO_FACTOR_SECRET }) },
@@ -202,7 +196,7 @@ const SHOT_SESSIONS: readonly ShotSession[] = [
       { file: README_MEDIA.ADMIN_DASHBOARD, path: ROUTES.ADMIN.INDEX },
       { file: README_MEDIA.ADMIN_DASHBOARD_CHARTS, height: 1010, path: ROUTES.ADMIN.INDEX, top: 356 },
       { file: README_MEDIA.ADMIN_USERS, path: ROUTES.ADMIN.USERS.INDEX },
-      { file: README_MEDIA.ADMIN_ORDER_REFUND, path: `${ROUTES.ADMIN.ORDERS}/${paidOrder.id}`, ready: openRefund },
+      { file: README_MEDIA.ADMIN_ORDER_REFUND, path: `${ROUTES.ADMIN.ORDERS}/${DEMO_LEARNER_ORDER_ID}`, ready: openRefund },
       { file: README_MEDIA.ADMIN_COURSES, path: ROUTES.ADMIN.COURSES.INDEX },
       { file: README_MEDIA.ADMIN_BLOG_EDITOR, path: `${ROUTES.ADMIN.BLOG}/${BLOG_DRAFT.SLUG}`, ready: writeDraft },
     ],
@@ -250,7 +244,7 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
         ],
       },
       { open: inSidebar(ROUTES.ADMIN.ORDERS), views: [{ hold: 2, top: 0 }] },
-      { open: onPage(`${ROUTES.ADMIN.ORDERS}/${paidOrder.id}`), views: [{ hold: 2.4, top: 0 }] },
+      { open: onPage(`${ROUTES.ADMIN.ORDERS}/${DEMO_LEARNER_ORDER_ID}`), views: [{ hold: 2.4, top: 0 }] },
       { open: inSidebar(ROUTES.ADMIN.USERS.INDEX), views: [{ hold: 2, top: 0 }] },
       { open: inSidebar(ROUTES.ADMIN.COURSES.INDEX), views: [{ hold: 2, top: 0 }] },
     ],
@@ -599,6 +593,7 @@ const signInAs = async ({
   }
 
   await page.waitForURL((url) => url.pathname === to)
+  await page.context().addCookies(wholeGridCookies(baseUrl))
   await page.reload()
 }
 
@@ -719,16 +714,6 @@ const shootSession = async ({
   await page.close()
 }
 
-const gitHubStarCount = async (): Promise<number> => {
-  const response = await fetch(GITHUB_REPOSITORY_API_URL, { headers: GITHUB_API_HEADERS })
-
-  if (!response.ok) {
-    throw new Error(`${GITHUB_REPOSITORY_API_URL} answered ${String(response.status)}`)
-  }
-
-  return repositorySchema.parse(await response.json()).stargazers_count
-}
-
 const checkStarCount = async ({ baseUrl, browser }: { readonly baseUrl: string; readonly browser: Browser }): Promise<void> => {
   const stars = await gitHubStarCount()
   const page = await browser.newPage()
@@ -744,6 +729,12 @@ const checkStarCount = async ({ baseUrl, browser }: { readonly baseUrl: string; 
   }
 }
 
+const stageTestBuild = async ({ baseUrl, browser }: { readonly baseUrl: string; readonly browser: Browser }): Promise<void> => {
+  await checkStarCount({ baseUrl, browser })
+  const seeded = await seedDemoData(baseUrl)
+  console.log(seeded.join("\n"))
+}
+
 const main = async (): Promise<void> => {
   const { values } = parseArgs({ args: scriptArguments(), options: { "base-url": { type: "string" } } })
   const baseUrl = values["base-url"] ?? process.env["PLAYWRIGHT_BASE_URL"] ?? LOCAL_SERVER_ORIGIN
@@ -752,7 +743,7 @@ const main = async (): Promise<void> => {
   const browser = await chromium.launch()
 
   try {
-    await checkStarCount({ baseUrl, browser })
+    await stageTestBuild({ baseUrl, browser })
     await recordAndEncode({ file: README_MEDIA.LANDING_PAGE_TOUR, record: (frames) => recordTour({ baseUrl, browser, frames }), work })
     await mapInSequence({
       items: WORKSPACE_TOURS,

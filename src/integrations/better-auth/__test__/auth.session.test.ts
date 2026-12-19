@@ -7,6 +7,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { getRequestSession } from "~/src/integrations/better-auth/auth.session"
 import { starCountQuery } from "~/src/integrations/github/github.star-query"
+import { refreshStarCount } from "~/src/integrations/github/github.stars"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
@@ -20,7 +21,7 @@ const UNSCANNED_SOURCES = /\/__test__\/|^src\/platform\/testing\//u
 const PUBLIC_QUERY = "public: true"
 
 const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
-  "src/integrations/github/github.star-query.ts": () => executeQuery(starCountQuery),
+  "src/integrations/github/github.star-query.ts": () => refreshStarCount().then(() => executeQuery(starCountQuery)),
 
   "src/integrations/use-intl/i18n.messages.ts": () =>
     executeQuery(messagesQueryOptions({ locale: I18N.DEFAULT_LOCALE, namespace: "common" })),

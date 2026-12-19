@@ -116,15 +116,15 @@ const writeSocialImages = async ({
   const icons = siteIconFiles(render)
   const cards = new Map<string, () => Promise<Buffer>>([[SOCIAL_IMAGE.SITE_PATH, render.site]])
 
-  for (const page of pages) {
-    const path = imagePath(page.image)
+  for (const { image, lang, section = "", title } of pages) {
+    const path = imagePath(image)
 
     if (path !== SOCIAL_IMAGE.SITE_PATH) {
       if (cards.has(path)) {
         throw new Error(`Two prerendered pages name the social image ${path}.`)
       }
 
-      cards.set(path, () => render.page(page))
+      cards.set(path, () => render.page({ lang, section, title }))
     }
   }
 

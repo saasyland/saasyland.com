@@ -23,7 +23,7 @@ export const ThemeSwitch = (): JSX.Element => {
   const t = useTranslations("components.custom.theme-switch")
   const hydrated = useHydrated()
 
-  const { theme, setTheme } = useTheme()
+  const { setTheme, theme = "" } = useTheme()
 
   if (!hydrated) {
     return <Skeleton className="h-9 w-full" />
@@ -43,12 +43,12 @@ export const ThemeSwitch = (): JSX.Element => {
       fieldLabel={t("label")}
       fieldLabelClassName="sr-only"
       placeholder={t("placeholder")}
+      value={theme}
       onChange={(value) => {
         if (isThemeSelection(value)) {
           setTheme(value)
         }
       }}
-      {...(theme === undefined ? {} : { value: theme })}
     >
       <SelectTrigger className="h-9 w-full capitalize data-[size=default]:h-9">
         <SelectValue>

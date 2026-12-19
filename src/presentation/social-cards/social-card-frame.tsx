@@ -1,28 +1,16 @@
-import type { JSX, PropsWithChildren } from "react"
+import type { ComponentProps, JSX } from "react"
 
-import { SOCIAL_CARD_FONTS } from "~/src/integrations/takumi/takumi.fonts"
+import { cn } from "~/src/lib/cn"
 
 import { APP_DOMAIN } from "~/src/presentation/branding"
 
-export const SocialCardFrame = ({ children }: PropsWithChildren): JSX.Element => (
-  <div
-    style={{
-      backgroundColor: "var(--background)",
-      color: "var(--foreground)",
-      display: "flex",
-      fontFamily: SOCIAL_CARD_FONTS.SANS,
-      height: "100%",
-      position: "relative",
-      width: "100%",
-    }}
-  >
-    <div className="field-grid" style={{ inset: "0", position: "absolute" }} />
-    <div className="field-signal" style={{ inset: "0", position: "absolute" }} />
-    <div style={{ display: "flex", flexDirection: "column", flexGrow: "1", padding: "4.5rem 5rem", position: "relative" }}>
+export const SocialCardFrame = ({ children, className, ...props }: ComponentProps<"div">): JSX.Element => (
+  <div className={cn("relative flex size-full bg-background font-sans leading-normal text-foreground", className)} {...props}>
+    <div className="field-grid absolute inset-0" />
+    <div className="field-signal absolute inset-0" />
+    <div className="relative flex grow flex-col px-20 py-18">
       {children}
-      <span style={{ color: "var(--muted-foreground)", fontFamily: SOCIAL_CARD_FONTS.MONO, fontSize: "1.5rem", letterSpacing: "0.01em" }}>
-        {APP_DOMAIN}
-      </span>
+      <span className="font-mono text-[1.5rem] tracking-[0.01em] text-muted-foreground">{APP_DOMAIN}</span>
     </div>
   </div>
 )

@@ -1,0 +1,1 @@
+- Fixed: a unit test now fails when use-intl logs an error during it, such as a date formatted without a time zone or a message missing one of its values, instead of only writing it to the log ([Unit, integration and component tests](/docs/testing/unit-tests)). The five tests that logged such errors now give use-intl the time zone, formats and values the app gives it.

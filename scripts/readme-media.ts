@@ -93,6 +93,7 @@ interface Segment {
 }
 
 const BLOG_DRAFT = {
+  BODY: "Until now, a refund meant leaving the admin for Polar's dashboard. Now the order's own page sends it, and the licence follows.",
   DESCRIPTION: "Refund all or part of an order in Polar without leaving the admin, and watch the licence follow.",
   EXCERPT: "An order's page now carries a Refund button. Here is what it sends to Polar and what changes afterwards.",
   SLUG: "refunds-from-the-admin",
@@ -171,6 +172,12 @@ const writeDraft = async (page: Page): Promise<void> => {
   await page.getByRole("textbox", { exact: true, name: fields.title }).fill(BLOG_DRAFT.TITLE)
   await page.getByRole("textbox", { exact: true, name: fields.description }).fill(BLOG_DRAFT.DESCRIPTION)
   await page.getByRole("textbox", { exact: true, name: fields.excerpt }).fill(BLOG_DRAFT.EXCERPT)
+
+  const body = page.getByRole("group", { name: fields.body }).getByRole("textbox")
+
+  await body.click()
+  await body.pressSequentially(BLOG_DRAFT.BODY)
+  await body.blur()
 }
 
 const SHOT_SESSIONS: readonly ShotSession[] = [
@@ -193,7 +200,7 @@ const SHOT_SESSIONS: readonly ShotSession[] = [
   {
     shots: [
       { file: README_MEDIA.ADMIN_DASHBOARD, path: ROUTES.ADMIN.INDEX },
-      { file: README_MEDIA.ADMIN_DASHBOARD_CHARTS, path: ROUTES.ADMIN.INDEX, top: 640 },
+      { file: README_MEDIA.ADMIN_DASHBOARD_CHARTS, height: 1010, path: ROUTES.ADMIN.INDEX, top: 356 },
       { file: README_MEDIA.ADMIN_USERS, path: ROUTES.ADMIN.USERS.INDEX },
       { file: README_MEDIA.ADMIN_ORDER_REFUND, path: `${ROUTES.ADMIN.ORDERS}/${paidOrder.id}`, ready: openRefund },
       { file: README_MEDIA.ADMIN_COURSES, path: ROUTES.ADMIN.COURSES.INDEX },
@@ -696,11 +703,12 @@ const shootSession = async ({
   await mapInSequence({
     items: shots,
 
-    run: async ({ file, path, ready, top = 0 }) => {
+    run: async ({ file, height = PAGE_SHOT.VIEWPORT.height, path, ready, top = 0 }) => {
+      await page.setViewportSize({ height, width: PAGE_SHOT.VIEWPORT.width })
       await page.goto(new URL(path, baseUrl).href)
       await settle(page)
-      await scrollTo({ page, top })
       await ready?.(page)
+      await scrollTo({ page, top })
       await finishedAnimations(page)
       await sharp(await page.screenshot())
         .resize({ kernel: "lanczos3", width: PAGE_SHOT.WIDTH })

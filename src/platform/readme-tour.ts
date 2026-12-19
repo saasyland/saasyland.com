@@ -124,6 +124,7 @@ export const cursorOverlay = ({
 
 interface PageShot {
   readonly file: string
+  readonly height?: number
   readonly path: string
   readonly ready?: (page: Page) => Promise<void>
   readonly top?: number

@@ -20,7 +20,7 @@ The landing page in December 2026. [View the full page](.github/assets/landing-p
 
 The customer workspace in December 2026, signed in as a test customer with a Complete licence. [More screenshots](#customer-workspace).
 
-![A walk through the admin console: the dashboard down to the revenue chart, the orders grid, an order's page, the users and the courses](.github/assets/admin-console-tour.webp)
+![A walk through the admin console: the dashboard down to its charts and newest users, the orders grid, an order's page, the users and the courses](.github/assets/admin-console-tour.webp)
 
 The admin console in December 2026, signed in as the test administrator. [More screenshots](#admin-console).
 
@@ -93,11 +93,11 @@ The dashboard, the users, an order's page with **Refund**, the courses and the b
 
 **Dashboard,** `/admin`
 
-![The admin dashboard with its counters and the paid orders that have no licence](.github/assets/admin-dashboard.webp)
+![The admin dashboard with its period tabs, its figures beside the period before and the revenue chart](.github/assets/admin-dashboard.webp)
 
 **Dashboard charts,** further down `/admin`
 
-![The revenue and new users charts, each with its range tabs](.github/assets/admin-dashboard-charts.webp)
+![The revenue and new users charts, each with the period before drawn as a dashed line](.github/assets/admin-dashboard-charts.webp)
 
 **Users,** `/admin/users/all`
 

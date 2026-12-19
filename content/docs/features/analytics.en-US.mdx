@@ -35,6 +35,9 @@ Each event records these fields and nothing else:
 | campaign tags | For an entrance, `utm_source`, `utm_medium` and `utm_campaign`, cut to <RepositoryFact name="analyticsTextMaxLength" /> letters, digits, dots, dashes and underscores |
 | country       | The country in Cloudflare's `cf-ipcountry` header (`requestCountry`), empty for Tor, unknown or any code outside the catalog                                          |
 | tier          | The tier a pricing link or a checkout chose                                                                                                                           |
+| event         | Whether it is a page loaded from the Worker or a started checkout                                                                                                     |
+
+The host is also each event's index. Analytics Engine decides its sampling per index, so each site is sampled by its own traffic alone, and traffic on the preview never changes how the production events are sampled ([Sampling](https://developers.cloudflare.com/analytics/analytics-engine/sampling/)).
 
 No IP address, user agent, cookie or identifier is recorded, so no two events can be linked to each other or to a person. The user agent is read only to leave crawlers out. Analytics Engine keeps the events for three months, then deletes them.
 

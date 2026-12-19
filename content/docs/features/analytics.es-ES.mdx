@@ -35,6 +35,9 @@ Cada evento registra estos campos y nada más:
 | Campaña   | En una entrada, `utm_source`, `utm_medium` y `utm_campaign`, reducidos a letras, dígitos, puntos, guiones y guiones bajos, con un máximo de <RepositoryFact name="analyticsTextMaxLength" /> caracteres |
 | País      | El país de la cabecera `cf-ipcountry` de Cloudflare (`requestCountry`), vacío para Tor, desconocido o cualquier código fuera del catálogo                                                               |
 | Paquete   | El paquete que eligió un enlace de precios o un pago                                                                                                                                                    |
+| Evento    | Si es una página cargada desde el Worker o un pago iniciado                                                                                                                                             |
+
+El host es también el índice de cada evento. Analytics Engine decide el muestreo por índice, así que el muestreo de cada sitio depende solo de su propio tráfico, y el tráfico de la preview nunca cambia el muestreo de los eventos de producción ([muestreo](https://developers.cloudflare.com/analytics/analytics-engine/sampling/)).
 
 No se registra ninguna dirección IP, agente de usuario, cookie ni identificador, así que no se pueden vincular dos eventos entre sí ni con una persona. El agente de usuario solo se lee para dejar fuera a los rastreadores. Analytics Engine conserva los eventos durante tres meses y después los borra.
 

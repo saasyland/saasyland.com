@@ -35,6 +35,9 @@ Każde zdarzenie zapisuje tylko te pola:
 | Kampania          | Przy wejściu `utm_source`, `utm_medium` i `utm_campaign`, ograniczone do liter, cyfr, kropek, łączników i podkreśleń oraz skrócone do <RepositoryFact name="analyticsTextMaxLength" /> znaków |
 | Kraj              | Kraj z nagłówka `cf-ipcountry` od Cloudflare (`requestCountry`), pusty dla Tora, nieznanego kraju i każdego kodu spoza katalogu                                                               |
 | Pakiet            | Pakiet wybrany przez link w cenniku albo przy płatności                                                                                                                                       |
+| Zdarzenie         | Czy to strona wczytana z Workera, czy rozpoczęta płatność                                                                                                                                     |
+
+Host jest też indeksem każdego zdarzenia. Analytics Engine decyduje o próbkowaniu osobno dla każdego indeksu, więc próbkowanie każdej witryny zależy tylko od jej własnego ruchu, a ruch we wdrożeniu podglądowym nigdy nie zmienia próbkowania zdarzeń produkcji ([próbkowanie](https://developers.cloudflare.com/analytics/analytics-engine/sampling/)).
 
 Nie zapisuje się adresu IP, user agenta, pliku cookie ani żadnego identyfikatora, więc żadnych dwóch zdarzeń nie da się powiązać ze sobą ani z konkretną osobą. User agent jest odczytywany tylko po to, żeby pominąć crawlery. Analytics Engine przechowuje zdarzenia przez trzy miesiące, a potem je usuwa.
 

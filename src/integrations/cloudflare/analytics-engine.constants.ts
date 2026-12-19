@@ -22,6 +22,10 @@ export const ANALYTICS_FIELDS = [
 
 export type AnalyticsField = (typeof ANALYTICS_FIELDS)[number]
 
+export const ANALYTICS_COLUMNS = [...ANALYTICS_FIELDS, "event"] as const
+
+export type AnalyticsColumn = (typeof ANALYTICS_COLUMNS)[number]
+
 export type AnalyticsFields = Readonly<Record<AnalyticsField, string>>
 
 export const ANALYTICS_ENTRANCE = {

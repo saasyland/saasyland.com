@@ -35,6 +35,9 @@ Jedes Ereignis speichert diese Felder und sonst nichts:
 | Kampagne | Bei einem Einstieg `utm_source`, `utm_medium` und `utm_campaign`, beschränkt auf Buchstaben, Ziffern, Punkte, Binde- und Unterstriche und gekürzt auf <RepositoryFact name="analyticsTextMaxLength" /> Zeichen |
 | Land     | Das Land im Header `cf-ipcountry` von Cloudflare (`requestCountry`), leer bei Tor, unbekannt oder jedem Code außerhalb des Katalogs                                                                            |
 | Paket    | Das Paket, das ein Preislink oder ein Checkout gewählt hat                                                                                                                                                     |
+| Ereignis | Ob es eine vom Worker geladene Seite oder ein gestarteter Checkout ist                                                                                                                                         |
+
+Der Host ist zugleich der Index jedes Ereignisses. Analytics Engine bildet Stichproben pro Index, daher hängt die Stichprobe jeder Website nur von ihrem eigenen Traffic ab, und Traffic auf der Preview ändert die Stichprobe der Produktion nie ([Sampling](https://developers.cloudflare.com/analytics/analytics-engine/sampling/)).
 
 Weder IP-Adresse noch User-Agent, Cookie oder Kennung werden gespeichert, daher lassen sich keine zwei Ereignisse miteinander oder mit einer Person verknüpfen. Den User-Agent liest der Worker nur, um Crawler auszuschließen. Analytics Engine bewahrt die Ereignisse drei Monate lang auf und löscht sie dann.
 

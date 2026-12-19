@@ -25,16 +25,19 @@ Rien n’est stocké dans le navigateur et aucun script n’est ajouté aux page
 
 Chaque événement enregistre ces champs, et rien d’autre :
 
-| Champ    | Valeur                                                                                                                                                                                              |
-| -------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Hôte     | L’hôte du site, pour que preview et production partagent le jeu de données et que chacune ne lise que ses propres événements                                                                        |
-| Chemin   | Le chemin de la page, sans préfixe de locale ni chaîne de requête                                                                                                                                   |
-| Locale   | La locale de la page                                                                                                                                                                                |
-| Entrée   | Si la page a été ouverte depuis un autre site ou en tapant l’adresse                                                                                                                                |
-| Référent | Pour une entrée, le nom d’hôte du site qui renvoie ici                                                                                                                                              |
-| Campagne | Pour une entrée, `utm_source`, `utm_medium` et `utm_campaign`, réduits aux lettres, chiffres, points, tirets et tirets bas, sur <RepositoryFact name="analyticsTextMaxLength" /> caractères au plus |
-| Pays     | Le pays de l’en-tête `cf-ipcountry` de Cloudflare (`requestCountry`), vide pour Tor, inconnu ou tout code hors du catalogue                                                                         |
-| Forfait  | Le forfait choisi par un lien de la grille tarifaire ou par un paiement                                                                                                                             |
+| Champ     | Valeur                                                                                                                                                                                              |
+| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Hôte      | L’hôte du site, pour que preview et production partagent le jeu de données et que chacune ne lise que ses propres événements                                                                        |
+| Chemin    | Le chemin de la page, sans préfixe de locale ni chaîne de requête                                                                                                                                   |
+| Locale    | La locale de la page                                                                                                                                                                                |
+| Entrée    | Si la page a été ouverte depuis un autre site ou en tapant l’adresse                                                                                                                                |
+| Référent  | Pour une entrée, le nom d’hôte du site qui renvoie ici                                                                                                                                              |
+| Campagne  | Pour une entrée, `utm_source`, `utm_medium` et `utm_campaign`, réduits aux lettres, chiffres, points, tirets et tirets bas, sur <RepositoryFact name="analyticsTextMaxLength" /> caractères au plus |
+| Pays      | Le pays de l’en-tête `cf-ipcountry` de Cloudflare (`requestCountry`), vide pour Tor, inconnu ou tout code hors du catalogue                                                                         |
+| Forfait   | Le forfait choisi par un lien de la grille tarifaire ou par un paiement                                                                                                                             |
+| Événement | S’il s’agit d’une page chargée depuis le Worker ou d’un paiement commencé                                                                                                                           |
+
+L’hôte est aussi l’index de chaque événement. Analytics Engine décide de l’échantillonnage par index : l’échantillonnage de chaque site ne dépend donc que de son propre trafic, et le trafic de la preview ne change jamais l’échantillonnage des événements de production ([échantillonnage](https://developers.cloudflare.com/analytics/analytics-engine/sampling/)).
 
 Aucune adresse IP, aucun agent utilisateur, aucun cookie ni aucun identifiant n’est enregistré : deux événements ne peuvent donc être reliés ni entre eux ni à une personne. L’agent utilisateur n’est lu que pour écarter les robots d’indexation. Analytics Engine conserve les événements trois mois, puis les supprime.
 

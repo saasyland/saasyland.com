@@ -1,5 +1,6 @@
 import { failTables, withFailingTable } from "~/src/platform/testing/failing-tables"
 import { timeD1, timeRequest, timeWait } from "~/src/platform/testing/request-timing"
+import { SCHEDULED_TASKS } from "~/src/platform/worker/scheduled-tasks"
 
 import { AUTH_TEST_WORKER } from "~/e2e/data/auth.worker"
 import { BILLING_ORDERS_TEST_WORKER } from "~/e2e/data/billing.orders.worker"
@@ -65,6 +66,8 @@ const install = async (env: Cloudflare.Env): Promise<void> => {
     },
     { preconnect: nativeFetch.preconnect },
   )
+
+  await Promise.all(SCHEDULED_TASKS.map(({ run }) => run()))
 }
 
 export default {

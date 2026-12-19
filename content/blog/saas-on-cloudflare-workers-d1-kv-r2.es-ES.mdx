@@ -486,7 +486,7 @@ Eso hace que KV sea excelente para algunos datos y peligroso para el resto.
 
 El espacio de nombres `CACHE` de saasyland.com contiene tres entradas, y cada una puede descartarse y volver a obtenerse: los precios y descuentos regionales leídos de Polar, el token de instalación de la GitHub App y el número de estrellas de GitHub que muestra el sitio, que sigue este ejemplo y que un Cron Trigger actualiza cada <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
-Quien lee valida la entrada con Zod, y una entrada que falta o está mal formada se vuelve a obtener. El handler `scheduled` del Worker llama a `refreshStarCount` según el horario, y una actualización que falla deja el último número en su sitio:
+Quien lee valida la entrada con Zod y nunca la obtiene por su cuenta: una entrada que falta o está mal formada no da ningún número, y la página conserva su marcador hasta la siguiente actualización. El handler `scheduled` del Worker llama a `refreshStarCount` según el horario, y una actualización que falla deja el último número en su sitio:
 
 ```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
@@ -495,18 +495,8 @@ export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
-export const readStarCount = async (): Promise<number> => {
-  const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
-
-  if (cached) {
-    return cached.count
-  }
-
-  const count = await fetchStarCount()
-  waitUntil(storeStarCount(count))
-
-  return count
-}
+export const readStarCount = async (): Promise<number | undefined> =>
+  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
 ```
 
 Las sesiones, los límites de frecuencia, las licencias y todo lo demás que decide el acceso están en D1.

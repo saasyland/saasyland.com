@@ -12,15 +12,15 @@ metaDescription: "すべての環境が CACHE としてバインドする KV 名
 サイトに表示する GitHub のスター数で、`src/integrations/github/github.stars.ts` に実装されています。
 
 - `readStarCount` は `github:<owner>/<repo>:stars` エントリーを読み取ります。サーバー関数 `getStarCount` とドキュメントの書き換え `rewriteStarCount`（`src/integrations/github/github.rewrite.ts`）の両方がこれを呼びます。
-- エントリーがない場合は、タイムアウト <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" /> で GitHub API からリポジトリを取得し、スター数を返して `waitUntil` で KV に書き込みます。
-- <RepositoryFact name="starCountRefreshHours" unit="hour" />
-  ごとに、`cloudflare.config.ts` の Cron Trigger（`STAR_COUNT_REFRESH_SCHEDULE`）が `src/server.ts` にある Worker の `scheduled`
-  ハンドラーを呼び出し、その `SCHEDULED_TASKS`（`src/platform/worker/scheduled-tasks.ts`）が `refreshStarCount`
-  を実行します。これがスター数を取得して KV に書き込みます。エントリーがある間はどのリクエストも GitHub
-  を呼ばないため、アクセスが集中しても書き込みは発生せず、GitHub が失敗してもエントリーには直前のスター数が残ります。
+- 有効なエントリーがない場合は何も返さず、どのリクエストも GitHub を呼ばず KV にも書き込みません。`rewriteStarCount` はスター数のスロットをプレースホルダーのままにし、`getStarCount` は `NOT_FOUND` を返します。`starCountQuery` はこれを再試行しません。
+- <RepositoryFact name="starCountRefreshHours" unit="hour" /> ごとに、`cloudflare.config.ts` の Cron
+  Trigger（`STAR_COUNT_REFRESH_SCHEDULE`）が `src/server.ts` にある Worker の `scheduled` ハンドラーを呼び出し、その
+  `SCHEDULED_TASKS`（`src/platform/worker/scheduled-tasks.ts`）が `refreshStarCount` を実行します。これがタイムアウト
+  <RepositoryFact name="starCountFetchTimeoutSeconds" unit="second" /> で GitHub API からリポジトリを取得し、スター数を KV
+  に書き込みます。そのためアクセスが集中しても書き込みは発生せず、GitHub が失敗してもエントリーには直前のスター数が残ります。
 - `starCountQuery` も同じ時間だけ結果をクエリキャッシュに保持します。`STAR_COUNT_REFRESH_AFTER_MS` はその `gcTime` でもあり、テストビルド以外ではその `staleTime` でもあります。テスト用 Worker は GitHub API に固定のスター数で応答するため、テストビルドでは `starCountStaleTime` がスター数を古くならないようにし、ページがスター数を取得するのは、HTML が数を含まずに届いたときだけです（[ランディングページ](/docs/features/landing-page)）。
 
-エントリーには KV の有効期限を設定しておらず、スケジュールで更新します。開発サーバーとテストビルドでは、`cron` パラメーターを `STAR_COUNT_REFRESH_SCHEDULE` にした `/cdn-cgi/local/scheduled` へのリクエストでハンドラーを実行し、デプロイした Worker ではスケジュールどおりに実行します。GitHub へのリクエストは、GitHub OAuth アプリの認証情報 `AUTH_GITHUB_CLIENT_ID` と `AUTH_GITHUB_CLIENT_SECRET` で認証されます。
+エントリーには KV の有効期限を設定しておらず、スケジュールで更新します。開発サーバーとテストビルドでは、`cron` パラメーターを `STAR_COUNT_REFRESH_SCHEDULE` にした `/cdn-cgi/local/scheduled` へのリクエストでハンドラーを実行し、デプロイした Worker ではスケジュールどおりに実行します。テスト用 Worker も、最初のリクエストに応答する前に `SCHEDULED_TASKS` の各タスクを一度実行します。そのためブラウザーテストでも、デプロイした Worker の訪問者と同じように KV にスター数があります。起動したばかりの開発サーバーでは、そのリクエストでハンドラーを実行するまでプレースホルダーが表示されます。GitHub へのリクエストは、GitHub OAuth アプリの認証情報 `AUTH_GITHUB_CLIENT_ID` と `AUTH_GITHUB_CLIENT_SECRET` で認証されます。
 
 ## Polar の価格スナップショット
 

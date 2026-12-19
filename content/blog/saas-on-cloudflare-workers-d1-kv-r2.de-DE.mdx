@@ -486,7 +486,7 @@ Das macht KV hervorragend für manche Daten und gefährlich für den Rest.
 
 Der Namespace `CACHE` von saasyland.com enthält drei Einträge, und jeder davon lässt sich verwerfen und neu abrufen: die Preise und regionalen Rabatte aus Polar, das Installations-Token der GitHub-App und die Anzahl der GitHub-Sterne, die auf der Website angezeigt wird. Das Beispiel folgt der Sternanzahl, die ein Cron Trigger alle <RepositoryFact name="starCountRefreshHours" unit="hour" /> aktualisiert.
 
-Der Leser validiert den Eintrag mit Zod, und ein fehlender oder fehlerhafter Eintrag wird erneut abgerufen. Der `scheduled`-Handler des Workers ruft `refreshStarCount` nach dem Zeitplan auf, und eine gescheiterte Aktualisierung lässt die letzte Anzahl stehen:
+Der Leser validiert den Eintrag mit Zod und ruft ihn nie selbst ab: Ein fehlender oder fehlerhafter Eintrag ergibt keine Anzahl, und die Seite behält ihren Platzhalter bis zur nächsten Aktualisierung. Der `scheduled`-Handler des Workers ruft `refreshStarCount` nach dem Zeitplan auf, und eine gescheiterte Aktualisierung lässt die letzte Anzahl stehen:
 
 ```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
@@ -495,18 +495,8 @@ export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
-export const readStarCount = async (): Promise<number> => {
-  const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
-
-  if (cached) {
-    return cached.count
-  }
-
-  const count = await fetchStarCount()
-  waitUntil(storeStarCount(count))
-
-  return count
-}
+export const readStarCount = async (): Promise<number | undefined> =>
+  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
 ```
 
 Sitzungen, Rate-Limits, Lizenzen und alles andere, was über den Zugriff entscheidet, liegen in D1.

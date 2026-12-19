@@ -23,6 +23,8 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
 | Не приймає вхідних даних         | Константа з назвою `<noun>Query`                                                                                               | `currentLicenseQuery`                                   |
 | Посторінковий список для таблиці | `get<Things>PageQuery(input)`, який loader викликає з розміром сторінки, що його `dataGridPageSize(id)` читає з cookie таблиці | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
+Опції не отримують аргументів типу: TypeScript виводить їх із `queryFn` і `queryKey`. Лише опції, які `DataGrid` отримує як `query`, називають свій тип даних, бо `DataGridQuery` у `src/presentation/components/custom/data-grid.tsx` очікує `queryFn`, що приймає будь-який `QueryKey`, а функція для вужчого виведеного ключа цього не робить (параметри функцій контраваріантні); до того ж `useGridPage` там передає в `useQuery` ключ-об’єднання `options?.queryKey ?? CLIENT_QUERY_KEY`.
+
 ## Ключі запитів
 
 Ключ починається з префікса модуля з `<table>.constants.ts`, далі йде операція, а потім усі вхідні дані, що змінюють результат:

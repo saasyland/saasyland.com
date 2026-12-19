@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers"
 
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
 
@@ -13,6 +13,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { deleteVideoMutation } from "~/src/modules/video/use-cases/delete-video"
 import { videoPlaybackQuery } from "~/src/modules/video/use-cases/get-video-playback"
 import { getVideosPageQuery, getVideosQuery } from "~/src/modules/video/use-cases/get-videos"
+import { VIDEO_QUERY_KEYS } from "~/src/modules/video/video.constants"
 import { videoObjectKey } from "~/src/modules/video/video.files"
 import { video } from "~/src/modules/video/video.schema"
 import type { Video } from "~/src/modules/video/video.types"
@@ -60,6 +61,13 @@ afterEach(() => {
 })
 
 describe("getVideos", () => {
+  it("starts its query key with the module's prefix and keeps the type of each part", () => {
+    const { queryKey } = getVideosPageQuery()
+
+    expectTypeOf(queryKey).items.not.toBeUnknown()
+    expect(queryKey.slice(0, VIDEO_QUERY_KEYS.LIST.length)).toStrictEqual(VIDEO_QUERY_KEYS.LIST)
+  })
+
   it("lists the newest videos first with the total", async () => {
     signInAs(ROLE_CODES.ADMIN)
 

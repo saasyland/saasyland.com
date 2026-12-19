@@ -23,6 +23,8 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
 | 入力を受け取らない               | `<noun>Query` という名前の定数                                                                                           | `currentLicenseQuery`                                   |
 | テーブル用のページ分割された一覧 | `get<Things>PageQuery(input)`（loader は `dataGridPageSize(id)` がテーブルの Cookie から読み取るページサイズで呼び出す） | `getOrdersPageQuery`、`dataGridPageSize(ORDER_GRID_ID)` |
 
+オプションには型引数を渡さず、TypeScript に `queryFn` と `queryKey` から推論させます。例外は `DataGrid` が `query` として受け取るオプションだけで、データの型を明示します。`src/presentation/components/custom/data-grid.tsx` の `DataGridQuery` は任意の `QueryKey` を受け取る `queryFn` を求めますが、より狭く推論されたキー用の関数はそれを満たさないためです（関数の引数は反変です）。さらに、同じファイルの `useGridPage` は `useQuery` にユニオンのキー `options?.queryKey ?? CLIENT_QUERY_KEY` を渡します。
+
 ## クエリキー
 
 キーは `<table>.constants.ts` にあるモジュールのプレフィックスで始まり、次に操作、その後に結果を変えるすべての入力が続きます。

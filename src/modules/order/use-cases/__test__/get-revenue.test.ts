@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { insertEach } from "~/src/platform/testing/lib/d1"
 import { executeQuery } from "~/src/platform/testing/lib/query"
@@ -12,6 +12,7 @@ import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { orderRow } from "~/src/modules/order/__test__/fixtures/order"
+import { ORDER_QUERY_KEYS } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 
@@ -60,6 +61,13 @@ afterEach(() => {
 })
 
 describe("get-revenue", () => {
+  it("starts its query key with the module's prefix and keeps the type of each part", () => {
+    const { queryKey } = revenueQuery()
+
+    expectTypeOf(queryKey).items.not.toBeUnknown()
+    expect(queryKey.slice(0, ORDER_QUERY_KEYS.REVENUE.length)).toStrictEqual(ORDER_QUERY_KEYS.REVENUE)
+  })
+
   it("totals the last 30 days per currency, subtracting each refund from the order it refunds", async () => {
     const { bucket, currencies } = await executeQuery(revenueQuery({ period: TIME_RANGE.LAST_30_DAYS }))
 

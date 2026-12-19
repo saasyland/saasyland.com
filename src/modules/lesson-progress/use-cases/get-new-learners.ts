@@ -39,7 +39,7 @@ export const getNewLearners = createServerFn({ method: "GET" })
   })
 
 export const newLearnersQuery = (input: LessonProgress["getNewLearners"] = {}) =>
-  queryOptions<Awaited<ReturnType<typeof getNewLearners>>>({
+  queryOptions({
     queryFn: () => getNewLearners({ data: input }),
     queryKey: [...LESSON_PROGRESS_QUERY_KEYS.NEW_LEARNERS, lessonProgressZodSchemas.getNewLearners.parse(input)],
   })

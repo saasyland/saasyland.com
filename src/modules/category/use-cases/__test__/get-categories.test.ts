@@ -1,6 +1,6 @@
 import type * as StartServerModule from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
@@ -14,7 +14,7 @@ import * as authServer from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { CATEGORY_KIND, CATEGORY_VISIBILITY } from "~/src/modules/category/category.constants"
+import { CATEGORY_KIND, CATEGORY_QUERY_KEYS, CATEGORY_VISIBILITY } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { getCategoriesPageQuery, getCategoriesQuery } from "~/src/modules/category/use-cases/get-categories"
@@ -53,6 +53,13 @@ beforeEach(async () => {
 afterEach(() => vi.restoreAllMocks())
 
 describe("list-categories", () => {
+  it("starts its query key with the module's prefix and keeps the type of each part", () => {
+    const { queryKey } = getCategoriesPageQuery()
+
+    expectTypeOf(queryKey).items.not.toBeUnknown()
+    expect(queryKey.slice(0, CATEGORY_QUERY_KEYS.LIST.length)).toStrictEqual(CATEGORY_QUERY_KEYS.LIST)
+  })
+
   it("lists categories for admins", async () => {
     expect.hasAssertions()
     getSessionMock.mockReset()

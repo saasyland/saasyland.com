@@ -36,7 +36,7 @@ export const getUserSignups = createServerFn({ method: "GET" })
   })
 
 export const userSignupsQuery = (input: User["getUserSignups"] = {}) =>
-  queryOptions<Awaited<ReturnType<typeof getUserSignups>>>({
+  queryOptions({
     queryFn: () => getUserSignups({ data: input }),
     queryKey: [...USER_QUERY_KEYS.SIGNUPS, userZodSchemas.getUserSignups.parse(input)],
   })

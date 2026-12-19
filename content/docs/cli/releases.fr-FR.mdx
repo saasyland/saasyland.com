@@ -6,6 +6,27 @@ metaTitle: "Notes de version de la CLI et de ses paquets"
 
 La CLI `saasyland`, `create-saasyland` et `@saasyland/stack` sont publiés ensemble sous un même numéro de version, et chaque préversion ci-dessous a été publiée sur le tag `beta` de npm, sauf `saasyland` 0.1.0-beta.3. Le [guide de la CLI](/docs/cli) décrit la version actuelle, et le [journal des modifications](/docs/project/changelog) liste les changements de ce site.
 
+## `saasyland` 0.1.0-beta.8
+
+### saasyland
+
+- Dans un terminal, `init` pose chaque question à laquelle vous n’avez pas répondu par une option, dans l’ordre et en partant de sa valeur par défaut, au lieu de prendre les valeurs par défaut sans demander. Il omet les options que vos réponses précédentes excluent, affiche comme indisponibles celles que cette version ne génère pas, seules ou avec vos autres réponses, et demande par oui ou par non s’il faut ajouter chaque fonctionnalité optionnelle. Avant de continuer, il affiche vos réponses et la commande qui crée le même projet sans questions. Ctrl+C ou Échap à une question arrête `init` avec le code <RepositoryFact name="cliExitCancelled" />, et rien n’est écrit. `--yes`, `--json`, la CI, les agents de programmation et les sessions sans terminal ne posent aucune question, comme avant.
+- `status` fonctionne : dans le répertoire d’un projet, ou avec `--cwd`, il affiche la version de SaaSy Land à partir de laquelle le projet a été créé, ses réponses et la licence active sur cette machine, et `--json` affiche la même chose sous forme d’un seul document. Sans connexion, il montre quand même ce qu’enregistre `saasyland.json` et indique que la licence n’a pas pu être vérifiée. Il se termine avec le code <RepositoryFact name="cliExitSuccess" /> dès qu’il peut lire le projet, et avec le code <RepositoryFact name="cliExitUsage" /> dans un répertoire sans `saasyland.json`.
+- `init --help` liste PayPal comme fournisseur de paiement pas encore disponible, et `init --billing paypal` le dit au lieu de traiter `paypal` comme une valeur inconnue.
+- Un nouveau projet avec Resend passe `bun run check` avec `resend` 6.43, dont l’erreur `resource_in_use` porte `used_by`. Un projet créé plus tôt échoue à cette vérification dès qu’il installe `resend` 6.43 : donnez à `refuse` dans son `src/platform/testing/mocks/email.ts` le type `Exclude<ErrorResponse, { used_by: unknown }>`.
+- Dans un nouveau projet, le double du fournisseur d’e-mail et ses tests lisent la clé d’API par le module client du fournisseur et l’expéditeur par `emailSender`, au lieu de lire eux-mêmes l’environnement, et un projet auto-hébergé a la même copie unique du double et de son test qu’un projet sur Cloudflare.
+- Un projet créé avec `--arch split --api hono` n’a plus de scripts à la racine qui appellent un script que son application web n’a pas : sur Cloudflare, le `package.json` de la racine perd `start`, et en auto-hébergement il perd `build:preview` et `build:production`, puisque `bun run build` construit les deux applications. Un projet séparé créé plus tôt peut supprimer ces scripts ; chacun échouait avec une erreur de script manquant.
+
+### create-saasyland
+
+- Les mêmes changements que `saasyland` : les questions dans un terminal, `status`, les corrections de l’e-mail et les scripts à la racine des projets séparés.
+- Son README dit ce que fait aujourd’hui `npm create saasyland@beta` : il lance `saasyland init`, qui crée le projet à partir de vos réponses.
+
+### @saasyland/stack
+
+- `@saasyland/stack/cli` exporte la référence des commandes de la CLI, pour qu’une documentation puisse l’afficher au lieu de la recopier : `CLI_COMMANDS`, chaque commande avec son argument, ses options et si cette version l’a ; `CLI_FLAGS`, le type, l’alias et les valeurs de chaque option ; `CLI_STACK_FLAGS` et `CLI_EXTRAS_FLAG`, chaque option de la stack avec ses valeurs, celles que génère cette version, sa valeur par défaut avec `--yes` et sa négation avec `--no-` ; et `CLI_COMMAND`, `CLI_FLAG`, `CLI_LOCALE`, `CLI_LOCALES` et `CLI_DEFAULT_LOCALE`.
+- La question sur la facturation liste PayPal, que les modèles ne génèrent pas encore.
+
 ## `saasyland` 0.1.0-beta.7
 
 ### saasyland

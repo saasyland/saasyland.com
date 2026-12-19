@@ -15,7 +15,9 @@ A SaaSy Land licence is a licence to the `saasyland` command line. This page des
   folders it writes with the default answers.
 - `activate`, `whoami` and `deactivate` manage your licence key on a machine.
 - `--help` and `--version` work fully, and every command takes `--json` and `--locale`.
-- `change`, `update` and `status` are not available yet: they check their flags and exit with code <RepositoryFact name="cliExitNotAvailable" />. The [configurator](/#cli) on the landing page lets you pick only what `init` writes today and shows every other option disabled, `init` refuses those options with the same code, and the [roadmap](/docs/project/roadmap) lists what follows.
+- <RepositoryFact name="cliStatus" /> shows the release a project was created from, its answers and the licence active on this machine
+  ([Check a project](#check-a-project)).
+- `change` and `update` are not available yet: they check their flags and exit with code <RepositoryFact name="cliExitNotAvailable" />. The [configurator](/#cli) on the landing page lets you pick only what `init` writes today and shows every other option disabled, `init` refuses those options with the same code, and the [roadmap](/docs/project/roadmap) lists what follows.
 
 ## Run it
 
@@ -23,7 +25,7 @@ Run the CLI from the <RepositoryFact name="cliReleaseChannel" /> tag with your p
 
 <RepositoryTable columns={["Package manager", "Command"]} name="cliRunners" />
 
-Without the tag, your package manager runs npm's `latest` tag, which still holds the placeholder release that reserved the name, and none of its commands work. The CLI needs Node.js <RepositoryFact name="cliNodeEngine" />, or Bun.
+Keep the tag: npm's `latest` tag does not move with every beta release, so without it your package manager may run an older release than the one this page describes. The CLI needs Node.js <RepositoryFact name="cliNodeEngine" />, or Bun.
 
 ## Activate your key
 
@@ -39,7 +41,7 @@ If your key leaks, for example in a CI log, press **Replace key** on [your licen
 
 Run <RepositoryFact name="cliInitCommand" /> with the flags the [configurator](/#cli) builds from your answers, or with `--yes` for the defaults below.
 
-`init` writes the project into the directory you name, which must not exist yet or must be empty, or into the current directory when you name none; `--cwd` runs it as if it were started in another directory. Answers are flags. `--yes` takes the default for every answer no flag gives, and so does a session in a terminal until the questions arrive in a later release. In CI, in a coding agent or without a terminal, `init` without `--yes` names the flags that are missing and prints a command with every answer to copy.
+`init` writes the project into the directory you name, which must not exist yet or must be empty, or into the current directory when you name none; `--cwd` runs it as if it were started in another directory. Answers are flags or, in a terminal, answers to questions: `init` asks each question that no flag answered, in order and starting on its default. It leaves out the options your earlier answers rule out, shows the options this release does not generate, alone or with your other answers, as not available, and then asks whether to add each optional feature. Before it goes on, it prints your answers and the command that creates the same project without questions. `--yes` takes the default for every answer no flag gives and asks nothing. In CI, in a coding agent, without a terminal or with `--json`, `init` asks nothing either: without `--yes` it names the flags that are missing and prints a command with every answer to copy.
 
 The defaults are this website's own stack: React with TanStack Start, a single-tenant monolith on a Cloudflare Worker, SQLite on Cloudflare D1 through Drizzle, Better Auth, Polar billing, Resend, the Fumadocs documentation and the MDX blog. `--no-billing` leaves billing out, and `--no-auth` writes the same project without sign-in, and so without billing, because every order belongs to an account. This release also generates `--billing stripe`, `--email plunk`, `--orm prisma`, your own server with `--deploy self`, a separate Hono API with `--arch split --api hono` and the realtime extra with `--with realtime`; the [roadmap](/docs/project/roadmap#what-it-generates-today) lists what the CLI generates today, the answers that don't work together yet and what comes next. Any other answer or combination exits with code <RepositoryFact name="cliExitNotAvailable" /> before your licence is checked, says that it is not available in this release and names the answers that are.
 
@@ -50,6 +52,10 @@ Every run checks your licence online and downloads the templates of its own rele
 The project's README takes you through the first install: `bun install` writes the lockfile, and the scripts it names generate the files committed with the code, such as the route tree and the database migrations, before your first commit. Its documentation site, at `/docs` in the project, goes from that install to the first deploy.
 
 The project carries the dependency patches its stack needs, such as the TanStack Router patches, which this website carries too, each in `patches/` and `patchedDependencies` with the package pinned to the patched version, and `bun install` applies them. [Dependencies](/docs/conventions/dependencies#when-the-bug-is-upstream) says what each one fixes, how it differs from this site's, and when it goes.
+
+## Check a project
+
+Run <RepositoryFact name="cliStatus" /> in a project's directory, or with `--cwd`, to see the SaaSy Land release the project was created from, when it was created and last updated, its answers and the licence active on this machine; `--json` prints the same as one document. Without a connection it still shows what `saasyland.json` records and says that the licence could not be checked. `status` exits with code <RepositoryFact name="cliExitSuccess" /> whenever it can read the project, whatever the state of the licence, and with code <RepositoryFact name="cliExitUsage" /> in a directory without `saasyland.json` or with one it cannot read.
 
 ## Machines
 
@@ -86,13 +92,13 @@ When `XDG_CONFIG_HOME` is not set, Linux uses <RepositoryFact name="cliCredentia
 
 `--json` prints the result or the error as one JSON document. In CI, in a coding agent or without a terminal, the CLI never waits for input: `activate` without a key, and `init` without an answer it needs, stop with exit code <RepositoryFact name="cliExitUsage" /> and say how to pass it.
 
-| Exit code                                         | When                                                                                                                                                                                                |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <RepositoryFact name="cliExitSuccess" />          | The command did what it says                                                                                                                                                                        |
-| <RepositoryFact name="cliExitFailure" />          | Something went wrong inside the CLI                                                                                                                                                                 |
-| <RepositoryFact name="cliExitUsage" />            | A flag or <RepositoryFact name="cliApiUrlVariable" /> is invalid, the key or an answer is missing in a session that cannot ask for it, or the project's directory is not empty or cannot be written |
-| <RepositoryFact name="cliExitNotAvailable" />     | The command, or one of your answers, is not available in this release, this machine's ID cannot be read, or the system is not Linux, macOS or Windows                                               |
-| <RepositoryFact name="cliExitTemporaryFailure" /> | saasyland.com cannot be reached or asks you to try again later, or the templates could not be downloaded                                                                                            |
-| <RepositoryFact name="cliExitProtocol" />         | saasyland.com and this version of the CLI cannot understand each other, or the templates do not match their digests; update the CLI                                                                 |
-| <RepositoryFact name="cliExitNoPermission" />     | No licence is activated here, this machine's slot was freed, the key is invalid, revoked or refunded, or every slot is taken                                                                        |
-| <RepositoryFact name="cliExitCancelled" />        | You cancelled the question with Ctrl+C, or stopped `init` with it; nothing was written                                                                                                              |
+| Exit code                                         | When                                                                                                                                                                                                                                                |
+| ------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <RepositoryFact name="cliExitSuccess" />          | The command did what it says                                                                                                                                                                                                                        |
+| <RepositoryFact name="cliExitFailure" />          | Something went wrong inside the CLI                                                                                                                                                                                                                 |
+| <RepositoryFact name="cliExitUsage" />            | A flag or <RepositoryFact name="cliApiUrlVariable" /> is invalid, the key or an answer is missing in a session that cannot ask for it, the project's directory is not empty or cannot be written, or `status` finds no `saasyland.json` it can read |
+| <RepositoryFact name="cliExitNotAvailable" />     | The command, or one of your answers, is not available in this release, this machine's ID cannot be read, or the system is not Linux, macOS or Windows                                                                                               |
+| <RepositoryFact name="cliExitTemporaryFailure" /> | saasyland.com cannot be reached or asks you to try again later, or the templates could not be downloaded                                                                                                                                            |
+| <RepositoryFact name="cliExitProtocol" />         | saasyland.com and this version of the CLI cannot understand each other, or the templates do not match their digests; update the CLI                                                                                                                 |
+| <RepositoryFact name="cliExitNoPermission" />     | No licence is activated here, this machine's slot was freed, the key is invalid, revoked or refunded, or every slot is taken                                                                                                                        |
+| <RepositoryFact name="cliExitCancelled" />        | You cancelled a question with Ctrl+C or Escape, or stopped `init` with Ctrl+C; nothing was written                                                                                                                                                  |

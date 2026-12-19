@@ -6,6 +6,27 @@ metaTitle: "CLI とパッケージのリリースノート"
 
 CLI `saasyland`、`create-saasyland`、`@saasyland/stack` は同じバージョン番号でまとめてリリースされ、以下のプレリリースは `saasyland` 0.1.0-beta.3 を除いてすべて npm の `beta` タグで公開されました。現在のリリースは [CLI ガイド](/docs/cli)で、このウェブサイトの変更点は[変更履歴](/docs/project/changelog)で説明しています。
 
+## `saasyland` 0.1.0-beta.8
+
+### saasyland
+
+- ターミナルでは、`init` が既定値を黙って使う代わりに、フラグで答えなかった質問を順に尋ね、それぞれ既定値を選んだ状態から始めます。それまでの回答で除外される選択肢は省き、このリリースが単独で、またはほかの回答との組み合わせで生成しない選択肢は利用不可として表示し、オプション機能はそれぞれ追加するかどうかを尋ねます。先に進む前に、回答と、質問なしで同じプロジェクトを作るコマンドを出力します。質問中に Ctrl+C か Esc を押すと `init` はコード <RepositoryFact name="cliExitCancelled" /> で終了し、何も書き出しません。`--yes`、`--json`、CI、コーディングエージェント、ターミナルのないセッションでは、これまでどおり何も尋ねません。
+- `status` が使えるようになりました。プロジェクトのディレクトリで、または `--cwd` を付けて実行すると、プロジェクトの作成に使った SaaSy Land のリリース、回答、この端末で有効なライセンスを表示し、`--json` を付けると同じ内容を 1 つのドキュメントとして出力します。接続がなくても `saasyland.json` に記録された内容は表示し、ライセンスを確認できなかったことを伝えます。プロジェクトを読めればコード <RepositoryFact name="cliExitSuccess" /> で終了し、`saasyland.json` のないディレクトリではコード <RepositoryFact name="cliExitUsage" /> で終了します。
+- `init --help` は PayPal をまだ利用できない決済プロバイダーとして挙げ、`init --billing paypal` は `paypal` を不明な値とせず、そのことを伝えます。
+- Resend を使う新しいプロジェクトは、`resource_in_use` エラーに `used_by` が付く `resend` 6.43 でも `bun run check` に通ります。以前に作ったプロジェクトは `resend` 6.43 をインストールするとこのチェックに失敗するため、その `src/platform/testing/mocks/email.ts` の `refuse` に型 `Exclude<ErrorResponse, { used_by: unknown }>` を付けてください。
+- 新しいプロジェクトでは、メールプロバイダーのダブルとそのテストが、環境変数を自分で読む代わりに、API キーをプロバイダーのクライアントモジュールから、送信元を `emailSender` から読みます。また、セルフホストのプロジェクトにも、Cloudflare のプロジェクトと同じく、ダブルとそのテストが 1 つずつだけあります。
+- `--arch split --api hono` で作ったプロジェクトのルートには、Web アプリにないスクリプトを呼ぶスクリプトがなくなりました。Cloudflare ではルートの `package.json` から `start` が、セルフホストでは `build:preview` と `build:production` が消えます。`bun run build` が両方のアプリをビルドするからです。以前に作った分割プロジェクトでは、これらのスクリプトを削除できます。どれもスクリプトが見つからないエラーで失敗していました。
+
+### create-saasyland
+
+- `saasyland` と同じ変更です。ターミナルでの質問、`status`、メールの修正、分割プロジェクトのルートのスクリプトです。
+- README に、`npm create saasyland@beta` が今何をするかを書きました。`saasyland init` を実行し、回答からプロジェクトを作ります。
+
+### @saasyland/stack
+
+- `@saasyland/stack/cli` が CLI のコマンドリファレンスをエクスポートするようになり、ドキュメントはそれを写さずに出力できます。`CLI_COMMANDS` はすべてのコマンドとその引数、フラグ、このリリースにあるかどうか、`CLI_FLAGS` は各フラグの種類、エイリアス、値、`CLI_STACK_FLAGS` と `CLI_EXTRAS_FLAG` はスタックの各フラグとその値、このリリースが生成する値、`--yes` での既定値、`--no-` による否定です。ほかに `CLI_COMMAND`、`CLI_FLAG`、`CLI_LOCALE`、`CLI_LOCALES`、`CLI_DEFAULT_LOCALE` があります。
+- 決済の質問に、テンプレートがまだ生成しない PayPal が加わりました。
+
 ## `saasyland` 0.1.0-beta.7
 
 ### saasyland

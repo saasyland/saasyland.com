@@ -6,6 +6,27 @@ metaTitle: "Notas de versão da CLI e dos seus pacotes"
 
 A CLI `saasyland`, o `create-saasyland` e o `@saasyland/stack` são lançados juntos com um único número de versão, e cada pré-release abaixo foi publicada na tag `beta` do npm, exceto a `saasyland` 0.1.0-beta.3. O [guia da CLI](/docs/cli) descreve a versão atual, e o [changelog](/docs/project/changelog) lista as mudanças neste site.
 
+## `saasyland` 0.1.0-beta.8
+
+### saasyland
+
+- Em um terminal, o `init` faz cada pergunta que você não respondeu com uma flag, em ordem e começando pelo padrão, em vez de usar os padrões sem perguntar. Ele deixa de fora as opções que suas respostas anteriores descartam, mostra como indisponíveis as que esta versão não gera, sozinhas ou com suas outras respostas, e pergunta com um sim ou não sobre cada funcionalidade opcional. Antes de seguir, ele imprime suas respostas e o comando que cria o mesmo projeto sem perguntas. Ctrl+C ou Esc em uma pergunta encerra o `init` com o código <RepositoryFact name="cliExitCancelled" />, e nada é escrito. `--yes`, `--json`, a CI, os agentes de programação e as sessões sem terminal não perguntam nada, como antes.
+- `status` funciona: no diretório de um projeto, ou com `--cwd`, ele mostra a versão do SaaSy Land com que o projeto foi criado, as respostas dele e a licença ativa nesta máquina, e `--json` imprime o mesmo como um único documento. Sem conexão, ele ainda mostra o que o `saasyland.json` registra e avisa que a licença não pôde ser verificada. Ele encerra com o código <RepositoryFact name="cliExitSuccess" /> sempre que consegue ler o projeto, e com o código <RepositoryFact name="cliExitUsage" /> em um diretório sem `saasyland.json`.
+- `init --help` lista o PayPal como provedor de pagamento ainda indisponível, e `init --billing paypal` diz isso em vez de chamar `paypal` de valor desconhecido.
+- Um projeto novo com Resend passa no `bun run check` com o `resend` 6.43, cujo erro `resource_in_use` traz `used_by`. Um projeto criado antes falha nessa verificação assim que instala o `resend` 6.43: dê a `refuse` no `src/platform/testing/mocks/email.ts` dele o tipo `Exclude<ErrorResponse, { used_by: unknown }>`.
+- Em um projeto novo, o dublê do provedor de email e os testes dele leem a chave de API pelo módulo cliente do provedor e o remetente por `emailSender`, em vez de lerem o ambiente por conta própria, e um projeto auto-hospedado tem a mesma cópia única do dublê e do teste dele que um projeto na Cloudflare.
+- Um projeto criado com `--arch split --api hono` não tem mais scripts na raiz que chamam um script que o app web não tem: na Cloudflare, o `package.json` da raiz perde `start`, e no auto-hospedado perde `build:preview` e `build:production`, porque `bun run build` compila os dois apps. Um projeto dividido criado antes pode apagar esses scripts; cada um falhava com um erro de script inexistente.
+
+### create-saasyland
+
+- As mesmas mudanças do `saasyland`: as perguntas no terminal, `status`, as correções do email e os scripts na raiz dos projetos divididos.
+- O README dele diz o que `npm create saasyland@beta` faz hoje: roda `saasyland init`, que cria o projeto a partir das suas respostas.
+
+### @saasyland/stack
+
+- `@saasyland/stack/cli` exporta a referência de comandos da CLI, para que uma documentação possa imprimi-la em vez de copiá-la: `CLI_COMMANDS`, cada comando com o argumento, as flags e se esta versão o tem; `CLI_FLAGS`, o tipo, o alias e os valores de cada flag; `CLI_STACK_FLAGS` e `CLI_EXTRAS_FLAG`, cada flag do stack com os valores, os que esta versão gera, o padrão com `--yes` e a negação com `--no-`; e `CLI_COMMAND`, `CLI_FLAG`, `CLI_LOCALE`, `CLI_LOCALES` e `CLI_DEFAULT_LOCALE`.
+- A pergunta de pagamentos lista o PayPal, que os templates ainda não geram.
+
 ## `saasyland` 0.1.0-beta.7
 
 ### saasyland

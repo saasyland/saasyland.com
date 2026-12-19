@@ -325,6 +325,7 @@ const FACTS = {
   cliPackageSpec: CLI_PACKAGE_SPEC,
   cliReleaseChannel: CLI_RELEASE_CHANNEL,
   cliSetupCommands: CLI_SETUP_LINES.map(({ command }) => command),
+  cliStatus: cliCommand(CLI_COMMAND.STATUS),
   cliTestedStacks: Object.keys(TESTED_STACKS).length,
   cliWhoami: cliCommand(CLI_COMMAND.WHOAMI),
   contactEmail: CONTACT_EMAIL,

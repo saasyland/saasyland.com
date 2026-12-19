@@ -43,6 +43,8 @@ const LandingPreviewPage = (): JSX.Element => {
 const PERMISSION: Permission = { page: ["update"] }
 
 export const Route = createFileRoute("/_site/_marketing/preview/landing")({
+  ssr: false,
+
   beforeLoad: async (context) => {
     await requireAdmin(context)
     requirePermission(PERMISSION)(context)
@@ -51,6 +53,5 @@ export const Route = createFileRoute("/_site/_marketing/preview/landing")({
   component: LandingPreviewPage,
   loader: ({ context }) => preloadLandingSections({ locale: getCurrentLocale(), queryClient: context.queryClient }),
   pendingComponent: HomePending,
-  ssr: false,
   staticData: { permission: PERMISSION, underHeader: true },
 })

@@ -169,7 +169,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 ## Option order
 
-`sort-keys` is off in `src/routes` because TanStack Router infers types in declaration order: an option's types come from the options above it. Options are alphabetical, except those the router infers types through, which follow the order of its data-loading guide: `validateSearch` first, before anything that reads the search, then `loaderDeps`, `context`, `beforeLoad` and `loader`, and `head`, `headers` and `scripts` after `loader`, because they read its data. `head` then takes the loader's return type as it is, with no type written by hand, and `code-style/route-option-order` fails a route that declares these options in another order:
+`sort-keys` is off in `src/routes` because TanStack Router infers types in declaration order: an option's types come from the options above it. Options are alphabetical, except those the router infers types through, which follow the order of its data-loading guide: `validateSearch` first, before anything that reads the search, then `search`, `loaderDeps` and `ssr`, then `context`, `beforeLoad` and `loader`, and `head`, `headers` and `scripts` after `loader`, because they read its data. `head` then takes the loader's return type as it is, with no type written by hand, and `code-style/route-option-order` fails a route that declares these options in another order, apart from `search` and `ssr`, which it does not check:
 
 ```tsx title="src/routes/auth.reset-password.tsx"
 export const Route = createFileRoute("/auth/reset-password")({

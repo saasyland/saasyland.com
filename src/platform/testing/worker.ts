@@ -1,3 +1,5 @@
+import { timeD1, timeRequest, timeWait } from "~/src/platform/testing/request-timing"
+
 import { AUTH_TEST_WORKER } from "~/e2e/data/auth.worker"
 import { BILLING_ORDERS_TEST_WORKER } from "~/e2e/data/billing.orders.worker"
 import { BILLING_TEST_WORKER } from "~/e2e/data/billing.worker"
@@ -24,12 +26,11 @@ const ENTRIES: readonly TestWorkerEntry[] = [
   ...RESEND_TEST_WORKER,
 ]
 
-const SLOW_REQUEST_MS = 2000
-
 let installation: Promise<void> | null = null
 let applicationModule: Promise<typeof applicationModuleType> | null = null
 
-const installProviderDoubles = async (): Promise<void> => {
+const install = async (env: Cloudflare.Env): Promise<void> => {
+  timeD1(env.DB)
   const providers = await import("~/src/platform/testing/mocks/providers")
   providers.resetProviderDoubles()
   for (const entry of ENTRIES) {
@@ -42,11 +43,16 @@ const installProviderDoubles = async (): Promise<void> => {
   globalThis.fetch = Object.assign(
     async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
       const request = new Request(input, init)
+      const url = new URL(request.url)
       if (!providers.servesProvider(request)) {
-        return nativeFetch(request)
+        return timeWait({ detail: `${request.method} ${url.pathname}`, label: url.origin, wait: () => nativeFetch(request) })
       }
 
-      const response = await providers.fetchFromProviders(request)
+      const response = await timeWait({
+        detail: `${request.method} ${url.pathname} (double)`,
+        label: url.origin,
+        wait: () => providers.fetchFromProviders(request),
+      })
       for (const refusal of providers.takeProviderRefusals()) {
         console.error(`[provider double] refused ${refusal}`)
       }
@@ -59,7 +65,7 @@ const installProviderDoubles = async (): Promise<void> => {
 
 export default {
   async fetch(request, env) {
-    installation ??= installProviderDoubles()
+    installation ??= install(env)
     await installation
 
     const url = new URL(request.url)
@@ -73,19 +79,19 @@ export default {
 
     applicationModule ??= import("~/src/server")
     const { default: application } = await applicationModule
-    const started = Date.now()
-    const response = await application.fetch(request, env)
 
-    const duration = Date.now() - started
-    if (duration > SLOW_REQUEST_MS) {
-      console.error(`[slow request] ${request.method} ${url.pathname} ${String(response.status)} ${String(duration)} ms`)
-    }
+    return timeRequest({
+      handle: () => application.fetch(request, env),
+      label: `${request.method} ${url.pathname}`,
 
-    return response
+      report: (line) => {
+        console.error(line)
+      },
+    })
   },
 
-  async scheduled(controller) {
-    installation ??= installProviderDoubles()
+  async scheduled(controller, env) {
+    installation ??= install(env)
     await installation
 
     applicationModule ??= import("~/src/server")

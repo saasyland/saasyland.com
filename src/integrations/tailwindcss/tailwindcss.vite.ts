@@ -57,7 +57,15 @@ export const writeUnusedPrimitives = (root: string): boolean => {
   return true
 }
 
-export const excludeUnusedPrimitives = ({ css, root, stylesheet }: { css: string; root: string; stylesheet: string }): string => {
+export const excludeUnusedPrimitives = ({
+  css,
+  root,
+  stylesheet,
+}: {
+  readonly css: string
+  readonly root: string
+  readonly stylesheet: string
+}): string => {
   writeUnusedPrimitives(root)
 
   return css.replace(TAILWIND_IMPORT, (line) => `${line}\n@import "${relative(dirname(stylesheet), join(root, EXCLUSIONS))}";`)

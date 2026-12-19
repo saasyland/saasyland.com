@@ -57,7 +57,15 @@ type DocsPageData = Content & zod.infer<typeof docsSchema>
 
 type BlogPageData = Content & zod.infer<typeof blogSchema>
 
-const readContent = ({ directory, pattern, root }: { directory: string; pattern: string; root: string }): Promise<ContentFile[]> =>
+const readContent = ({
+  directory,
+  pattern,
+  root,
+}: {
+  readonly directory: string
+  readonly pattern: string
+  readonly root: string
+}): Promise<ContentFile[]> =>
   Promise.all(
     globSync(pattern, { cwd: join(root, directory) })
       .toSorted(codeUnitOrder)
@@ -96,7 +104,7 @@ type DocsSource = Awaited<ReturnType<typeof createDocsSource>>
 
 type BlogSource = Awaited<ReturnType<typeof createBlogSource>>
 
-export const readingTimeMinutes = ({ content, locale }: { content: string; locale: SupportedLocale }): number => {
+export const readingTimeMinutes = ({ content, locale }: { readonly content: string; readonly locale: SupportedLocale }): number => {
   const segmenter = new Intl.Segmenter(locale, { granularity: "word" })
   const words = structure(content, MDX_PLUGINS)
     .contents.flatMap((record) => Array.from(segmenter.segment(record.content), ({ isWordLike }) => isWordLike))
@@ -107,7 +115,7 @@ export const readingTimeMinutes = ({ content, locale }: { content: string; local
 
 export const tableOfContents = async (content: string) => tocSchema.parse(await getTableOfContents(content, MDX_PLUGINS))
 
-const docsBreadcrumbs = ({ title, tree, url }: { title: string; tree: Root; url: string }) => {
+const docsBreadcrumbs = ({ title, tree, url }: { readonly title: string; readonly tree: Root; readonly url: string }) => {
   const trail = breadcrumbsSchema.parse(
     [{ name: tree.name, url: ROUTES.DOCS.INDEX }, ...getBreadcrumbItems(url, tree), { name: title, url }].filter(
       (item) => item.url !== undefined,
@@ -123,7 +131,7 @@ type PageModified = (page: PageLocation) => { readonly modified?: string }
 
 const UNDATED: PageModified = () => ({})
 
-const docsLocation = ({ locale, pathname }: { locale: SupportedLocale; pathname: string }): PageLocation => ({
+const docsLocation = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): PageLocation => ({
   label: localizePathname({ locale, pathname }),
   locale,
   pathname,
@@ -132,7 +140,7 @@ const docsLocation = ({ locale, pathname }: { locale: SupportedLocale; pathname:
 const docsLocations = (source: DocsSource): PageLocation[] =>
   I18N.SUPPORTED_LOCALES.flatMap((locale) => source.getPages(locale).map((page) => docsLocation({ locale, pathname: page.url })))
 
-const datedDocs = ({ root, source }: { root: string; source: DocsSource }): PageModified => {
+const datedDocs = ({ root, source }: { readonly root: string; readonly source: DocsSource }): PageModified => {
   const dateOf = pageDates({ cwd: root, pages: docsLocations(source) })
 
   return (page) => ({ modified: dateOf(page) })
@@ -143,9 +151,9 @@ const buildDocsIndex = async ({
   modifiedOf,
   source,
 }: {
-  locale: SupportedLocale
-  modifiedOf: PageModified
-  source: DocsSource
+  readonly locale: SupportedLocale
+  readonly modifiedOf: PageModified
+  readonly source: DocsSource
 }) => {
   const tree = source.getPageTree(locale)
 
@@ -239,7 +247,15 @@ export const collectBreadcrumbs = ({
   return breadcrumbs
 }
 
-const buildSearchIndex = async ({ locale, root, source }: { locale: SupportedLocale; root: string; source: DocsSource }) => {
+const buildSearchIndex = async ({
+  locale,
+  root,
+  source,
+}: {
+  readonly locale: SupportedLocale
+  readonly root: string
+  readonly source: DocsSource
+}) => {
   const breadcrumbs = collectBreadcrumbs({ folder: source.getPageTree(locale) })
   const indexes = await Promise.all(
     source.getPages(locale).map(async (page) => ({

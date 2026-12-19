@@ -147,7 +147,9 @@ export const getCurrentLocale = createIsomorphicFn()
 Канонічні перенаправлення мають відбуватися до рендерингу сторінки, тож їм місце в серверній точці входу, а не в маршруті. На saasyland.com Cloudflare Worker викликає `resolveLocale` для кожного запиту `GET` і `HEAD`:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
-export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+export const resolveLocale = (
+  request: Request,
+): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 

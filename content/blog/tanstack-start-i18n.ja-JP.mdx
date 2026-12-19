@@ -124,7 +124,9 @@ export const getCurrentLocale = createIsomorphicFn()
 正規の URL へのリダイレクトはページのレンダリングより前に行う必要があるので、ルートではなくサーバーのエントリーに置きます。saasyland.com では、Cloudflare Worker が `GET` と `HEAD` のリクエストごとに `resolveLocale` を呼び出します。
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
-export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+export const resolveLocale = (
+  request: Request,
+): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 

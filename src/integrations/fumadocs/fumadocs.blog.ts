@@ -34,9 +34,9 @@ export const relatedBlogPosts = ({
   post,
   posts,
 }: {
-  locale: SupportedLocale
-  post: BlogPost
-  posts: BlogIndex
+  readonly locale: SupportedLocale
+  readonly post: BlogPost
+  readonly posts: BlogIndex
 }): BlogPostSummary[] => {
   const tags = new Set(post.tags)
   const sharedTags = (other: BlogPost): number => other.tags.filter((tag) => tags.has(tag)).length

@@ -160,7 +160,7 @@ export const exportValueOf = <TData extends RowData>({
 }): string => {
   const exported = column.columnDef.meta?.export
 
-  if (exported !== undefined) {
+  if (exported) {
     return exported(row)
   }
 

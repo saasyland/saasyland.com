@@ -76,7 +76,7 @@ describe("changedPages", () => {
 
 const keyServed = ({ key, status = HTTP_STATUS.OK }: { readonly key: string; readonly status?: number }) =>
   vi.fn((url: string, init?: RequestInit) => {
-    if (init === undefined) {
+    if (!init) {
       expect(url).toBe(indexNowKeyLocation(HOST))
 
       return Promise.resolve(new Response(`${key}\n`))
@@ -95,7 +95,7 @@ describe("submitToIndexNow", () => {
       `Submitted ${String(urls.length)} changed pages of ${HOST} to IndexNow.`,
     )
 
-    const posts = fetcher.mock.calls.filter(([, init]) => init !== undefined)
+    const posts = fetcher.mock.calls.filter(([, init]) => Boolean(init))
     expect(posts.map(([url]) => url)).toStrictEqual([INDEXNOW_ENDPOINT, INDEXNOW_ENDPOINT])
     expect(posts.map(([, init]) => submissionSchema.parse(JSON.parse(zod.string().parse(init?.body))))).toStrictEqual([
       { host: HOST, key: INDEXNOW_KEY, keyLocation: indexNowKeyLocation(HOST), urlList: urls.slice(0, INDEXNOW_MAX_URLS) },

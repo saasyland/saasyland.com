@@ -33,7 +33,7 @@ export const updateCourseMutation = mutationOptions({
 
 A cadeia segue sempre esta ordem:
 
-1. `createServerFn({ method: "GET" })` para leituras, `{ method: "POST" }` para tudo o que grava.
+1. `createServerFn({ method: "GET" })` para leituras, `{ method: "POST" }` para tudo o que grava. Uma leitura que registra o que entrega, como `getLesson` e `getLessonPlayback` registram a primeira abertura de uma aula paga, continua sendo um `GET` e monta o seu espectador a partir da sessão no D1 ([Segurança](/docs/features/security#sessions)).
 2. `.middleware([...])` com o middleware de que a operação precisa, descrito abaixo.
 3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))` quando a função recebe uma entrada. O parâmetro é tipado pela [interface do módulo](/docs/conventions/modules), e o schema é o mesmo com que o formulário valida.
 4. `.handler(async ({ context, data }) => ...)`.

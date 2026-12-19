@@ -15,7 +15,7 @@ import { LESSON_PLAYBACK_STALE_MS, LESSON_QUERY_KEYS, LESSON_STATUS } from "~/sr
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
-import { recordPaidLessonOpened, resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import { recordPaidLessonOpened, resolveStoredViewer } from "~/src/modules/lesson/lesson.viewer"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { createPlayback } from "~/src/modules/video/video.playback"
 import { video } from "~/src/modules/video/video.schema"
@@ -45,7 +45,7 @@ export const getLessonPlayback = createServerFn({ method: "GET" })
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
-    const viewer = await resolveViewer()
+    const viewer = await resolveStoredViewer()
     if (!hasLessonAccess({ access: row.access, viewer })) {
       throw new AppError(viewer.userId === undefined ? ERROR_CODES.UNAUTHORIZED : ERROR_CODES.FORBIDDEN)
     }

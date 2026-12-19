@@ -25,7 +25,7 @@ import { LESSON_QUERY_KEYS, LESSON_STALE_MS, LESSON_STATUS } from "~/src/modules
 import { playableVideo } from "~/src/modules/lesson/lesson.playable"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 import type { Lesson } from "~/src/modules/lesson/lesson.types"
-import { recordPaidLessonOpened, recordsOpening, resolveViewer } from "~/src/modules/lesson/lesson.viewer"
+import { recordPaidLessonOpened, recordsOpening, resolveStoredViewer } from "~/src/modules/lesson/lesson.viewer"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
 import { createPlayback } from "~/src/modules/video/video.playback"
 import { video } from "~/src/modules/video/video.schema"
@@ -116,7 +116,7 @@ export const getLesson = createServerFn({ method: "GET" })
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
-    const viewer = await resolveViewer()
+    const viewer = await resolveStoredViewer()
     const [outline, [details], attachments] = await Promise.all([
       readCourseOutline({ course: row, locale, viewer }),
       readDetails({ courseId: row.id, lessonSlug }),

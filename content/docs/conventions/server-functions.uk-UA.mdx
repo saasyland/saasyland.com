@@ -33,7 +33,7 @@ export const updateCourseMutation = mutationOptions({
 
 Ланцюжок завжди має такий порядок:
 
-1. `createServerFn({ method: "GET" })` для читання, `{ method: "POST" }` для всього, що записує.
+1. `createServerFn({ method: "GET" })` для читання, `{ method: "POST" }` для всього, що записує. Читання, яке записує те, що видає, як `getLesson` і `getLessonPlayback` записують перше відкриття платного уроку, лишається `GET` і будує свого глядача із сесії в D1 ([Безпека](/docs/features/security#sessions)).
 2. `.middleware([...])` з middleware, які потрібні операції; їх описано нижче.
 3. `.validator((input: Module["operation"]) => moduleZodSchemas.operation.parse(input))`, коли функція приймає вхідні дані. Параметр типізовано через [інтерфейс модуля](/docs/conventions/modules), а схема та сама, якою валідує форма.
 4. `.handler(async ({ context, data }) => ...)`.

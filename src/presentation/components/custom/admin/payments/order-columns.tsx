@@ -15,6 +15,8 @@ import { useDiscountLabel } from "~/src/hooks/use-discount-label"
 
 import { ORDER_COLUMN_SIZES } from "~/src/presentation/theme/payments-columns"
 
+import { accountText } from "~/src/lib/account-text"
+
 import { OrderCustomer } from "~/src/presentation/components/custom/admin/payments/order-customer"
 import { OrderDiscountCell } from "~/src/presentation/components/custom/admin/payments/order-discount-cell"
 import { OrderPlacedCell } from "~/src/presentation/components/custom/admin/payments/order-placed-cell"
@@ -51,7 +53,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           header: t("pages.admin.orders.table.headers.customer"),
           id: "customer",
           meta: {
-            export: ({ customerId, user }) => (user === null ? customerId : `${user.name} <${user.email}>`),
+            export: ({ customerId, user }) => (user === null ? customerId : accountText(user)),
             filter: { kind: DATA_GRID_FILTER.TEXT },
           },
           size: ORDER_COLUMN_SIZES.customer,

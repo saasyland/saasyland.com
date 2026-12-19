@@ -52,7 +52,7 @@ Cloudflare のコードは目的によって 2 つのフォルダーに分かれ
 - 最上位に置くのは、3 つ以上の領域で使う基本部品だけです（`custom/cta-link.tsx`、`custom/page-header.tsx`、`custom/structured-data.tsx`）。
 - 領域のフォルダーにはコンポーネントだけを置き、さらにフォルダーを作りません。例外は管理画面で、複数のウィジェットを持つページごとにフォルダーがあります（`custom/admin/courses/course-form.tsx`、`custom/admin/users/delete-user-dialog.tsx`）。`custom/landing-page/` には、`components/` と `sections/` の 2 つのフォルダーがあります。
 
-1 ファイルに置くコンポーネントは 1 つだけで、ファイル名に合わせた名前にします。1 つのコンポーネントだけが描画する部品は、その隣に `<owner>-<part>.tsx` という別のファイルとして置きます。ただし、フックを使わない数行の JSX なら、持ち主のコンポーネント内にインラインで残してもかまいません（[コンポーネントとスタイリング](/docs/conventions/components)）。テーブルのカラムは `<entity>-columns.tsx`（`course-columns.tsx`）とします。スケルトンは、それを表示するレイアウトのフォルダーに 1 ファイルに 1 つずつ置き、描く対象にちなんだファイル名を付けます。対象は、レイアウトそのもの（`admin/admin-pending.tsx`）、`src/platform/features/features.ts` の 1 つの機能のページ（`admin/products-pending.tsx`。`auth` 機能のコンソールとワークスペースのページは `admin/auth-pending.tsx` と `app/auth-pending.tsx`）、1 つのページまたはセクション（`home-pending.tsx`、`admin/blog-pending.tsx`）、または 1 つのブロック（そのすぐ隣の `data-grid-pending.tsx`）です。
+1 ファイルに置くコンポーネントは 1 つだけで、ファイル名に合わせた名前にします。1 つのコンポーネントだけが描画する部品は、その隣に `<owner>-<part>.tsx` という別のファイルとして置きます。ただし、フックを使わない数行の JSX なら、持ち主のコンポーネント内にインラインで残してもかまいません（[コンポーネントとスタイリング](/docs/conventions/components)）。テーブルのカラムは `<entity>-columns.tsx`（`course-columns.tsx`）とします。スケルトンは、それを表示するレイアウトのフォルダーに 1 ファイルに 1 つずつ置き、描く対象にちなんだファイル名を付けます。対象は、レイアウトそのもの（`admin/admin-pending.tsx`）、`src/platform/features/features.ts` の 1 つの機能のページ（`admin/products-pending.tsx`。`auth` 機能のワークスペースのページは `app/auth-pending.tsx`）、1 つのページまたはセクション（`home-pending.tsx`、`admin/blog-pending.tsx`）、または 1 つのブロック（そのすぐ隣の `data-grid-pending.tsx`）です。
 
 次のものは許可されません。
 

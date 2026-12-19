@@ -16,11 +16,11 @@ import {
   FOOTER_NAVIGATION,
   HEADER_NAVIGATION,
   KEYBOARD_SHORTCUTS,
+  USER_TABS,
 } from "~/src/data/navigation"
 import type { SiteEntry } from "~/src/data/navigation.constants"
 
 import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
-import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
 
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"

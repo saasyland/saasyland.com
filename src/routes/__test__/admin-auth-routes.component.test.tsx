@@ -15,12 +15,9 @@ import { adminUser } from "~/src/presentation/components/custom/admin/__test__/a
 import { adminQueryClient, breadcrumbDividers, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminBreadcrumbs } from "~/src/presentation/components/custom/admin/admin-breadcrumbs"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminUsersPending } from "~/src/presentation/components/custom/admin/admin-users-pending"
-import {
-  AdminUserProfilePending,
-  AdminUsersAllPending,
-  AdminUsersInvitationsPending,
-} from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminUserProfilePending } from "~/src/presentation/components/custom/admin/users/admin-user-profile-pending"
+import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/users/admin-users-all-pending"
+import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
 
 import navigationAuthMessages from "~/messages/en-US/navigation.auth.json"
 import pagesAdminUsersMessages from "~/messages/en-US/pages.admin.users.json"
@@ -68,8 +65,6 @@ describe("admin users skeletons", () => {
     ["/admin/users/all", AdminUsersPending, AdminUsersAllPending],
     ["/ja-JP/admin/users/ada", AdminUsersPending, AdminUserProfilePending],
     ["/admin/users/ada", AdminUsersPending, AdminUserProfilePending],
-    ["/admin/users/invitations", AdminPending, AdminUsersInvitationsPending],
-    ["/de-DE/admin/users/invitations", AdminUsersPending, AdminUsersInvitationsPending],
   ])("renders the skeleton of the page at %s", (path, Layout, Page) => {
     const page = markupOf(<Page />)
     const { container } = renderWithRouter({ router: createTestRouter({ path, routeTree }), ui: <Layout /> })

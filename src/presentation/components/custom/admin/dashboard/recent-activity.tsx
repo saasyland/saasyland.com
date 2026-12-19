@@ -10,13 +10,12 @@ import { AUDIT_LOG_ACTION_TARGETS, AUDIT_LOG_TARGET } from "~/src/modules/audit-
 import type { AuditLog } from "~/src/modules/audit-log/audit-log.types"
 import { getAuditLogPageQuery } from "~/src/modules/audit-log/use-cases/get-audit-log"
 
-import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
 import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
 import { ViewAllLink } from "~/src/presentation/components/custom/admin/dashboard/view-all-link"
-import { AUDIT_LOG_ACTION_BADGES } from "~/src/presentation/components/custom/admin/users/audit-log-columns"
+import { AuditLogActionBadge } from "~/src/presentation/components/custom/admin/users/audit-log-action-badge"
 import { RelativeTime } from "~/src/presentation/components/custom/relative-time"
 
 import { ROUTES } from "~/src/routes"
@@ -90,7 +89,7 @@ export const RecentActivity = (): JSX.Element => {
             <li className="items-start" key={entry.id}>
               <div className="flex min-w-0 flex-1 flex-col gap-1">
                 <div className="flex min-w-0 items-center gap-2 text-body-sm">
-                  <Badge variant={AUDIT_LOG_ACTION_BADGES[entry.action]}>{tLog(`actions.${entry.action}`)}</Badge>
+                  <AuditLogActionBadge action={entry.action} />
                   <ActivityTarget entry={entry} />
                 </div>
                 <span className="truncate text-spec text-muted-foreground">

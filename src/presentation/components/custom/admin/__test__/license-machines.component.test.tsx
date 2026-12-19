@@ -11,7 +11,7 @@ import type { License } from "~/src/modules/license/license.types"
 import { userActivationsQuery } from "~/src/modules/license/use-cases/get-user-activations"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/license-machines"
+import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/customer-machines"
 
 import labels from "~/messages/en-US/pages.admin.users.license.json"
 

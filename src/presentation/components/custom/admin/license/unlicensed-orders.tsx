@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { CircleCheck, ExternalLink } from "lucide-react"
+import { ExternalLink } from "lucide-react"
 import { Link } from "react-aria-components"
 import { useFormatter, useTranslations } from "use-intl/react"
 
@@ -12,27 +12,12 @@ import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlic
 import { usePermits } from "~/src/hooks/use-permissions"
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
-import { Empty, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
 import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
-import { UnlicensedOrderActions } from "~/src/presentation/components/custom/admin/license/assign-order-dialog"
+import { UnlicensedOrderActions } from "~/src/presentation/components/custom/admin/license/unlicensed-order-actions"
+import { UnlicensedOrdersEmpty } from "~/src/presentation/components/custom/admin/license/unlicensed-orders-empty"
 
 const ASSIGN_PERMISSION: Permission = { license: ["assign"], user: ["list"] }
-
-const NoUnlicensedOrders = (): JSX.Element => {
-  const t = useTranslations("dashboard.license.unlicensedOrders")
-
-  return (
-    <Empty className="border">
-      <EmptyHeader>
-        <EmptyMedia variant="icon">
-          <CircleCheck />
-        </EmptyMedia>
-        <EmptyTitle>{t("empty")}</EmptyTitle>
-      </EmptyHeader>
-    </Empty>
-  )
-}
 
 export const UnlicensedOrders = (): JSX.Element => {
   const t = useTranslations("dashboard.license.unlicensedOrders")
@@ -51,7 +36,7 @@ export const UnlicensedOrders = (): JSX.Element => {
         <CardDescription>{t("description")}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col">
-        {rows.length === 0 && <NoUnlicensedOrders />}
+        {rows.length === 0 && <UnlicensedOrdersEmpty />}
         <ul aria-label={t("title")} className={DASHBOARD_LIST_CLASS}>
           {rows.map((order) => (
             <li className="items-center" key={order.id}>
@@ -75,7 +60,7 @@ export const UnlicensedOrders = (): JSX.Element => {
               <span className="shrink-0 text-body-sm font-medium text-foreground tabular-nums">
                 {format.number(order.amount, { currency: order.currency, style: "currency" })}
               </span>
-              {permits(ASSIGN_PERMISSION) && <UnlicensedOrderActions row={order} />}
+              {permits(ASSIGN_PERMISSION) && <UnlicensedOrderActions orderId={order.id} />}
             </li>
           ))}
         </ul>

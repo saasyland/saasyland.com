@@ -1,9 +1,13 @@
 import type { ComponentType, ReactElement } from "react"
 
-import { QueryClient } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { Outlet, type RouteComponent, RouterProvider, createRootRoute, createRoute } from "@tanstack/react-router"
+import { act, render } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+
+import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
@@ -61,6 +65,40 @@ export const renderAdmin = ({
       </IntlProvider>
     ),
   })
+
+export const renderAdminRoute = async ({
+  Page,
+  path,
+  queryClient = adminQueryClient(),
+  url,
+}: {
+  readonly Page: RouteComponent
+  readonly path: string
+  readonly queryClient?: QueryClient
+  readonly url: string
+}) => {
+  const root = createRootRoute({
+    component: () => (
+      <AriaProvider>
+        <Outlet />
+      </AriaProvider>
+    ),
+  })
+  const router = createTestRouter({
+    path: url,
+    routeTree: root.addChildren([createRoute({ component: Page, getParentRoute: () => root, path })]),
+  })
+  const rendered = render(
+    <QueryClientProvider client={queryClient}>
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <RouterProvider router={router} />
+      </IntlProvider>
+    </QueryClientProvider>,
+  )
+  await act(() => router.load())
+
+  return { ...rendered, queryClient, router }
+}
 
 export const renderAdminPage = ({ Page, ...options }: AdminRenderOptions & { readonly Page: ComponentType | undefined }) => {
   if (!Page) {

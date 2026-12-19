@@ -11,6 +11,7 @@ import type { Order } from "~/src/modules/order/order.types"
 
 import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/theme/payments-columns"
 
+import { accountText } from "~/src/lib/account-text"
 import { customerAccountIds } from "~/src/lib/customer-accounts"
 
 import { CustomerNoAccount } from "~/src/presentation/components/custom/admin/payments/customer-no-account"
@@ -18,7 +19,7 @@ import { CustomerRevenueCell } from "~/src/presentation/components/custom/admin/
 import { CustomerSignedUpCell } from "~/src/presentation/components/custom/admin/payments/customer-signed-up-cell"
 import { CustomerVerifiedCell } from "~/src/presentation/components/custom/admin/payments/customer-verified-cell"
 import { OrderCustomer } from "~/src/presentation/components/custom/admin/payments/order-customer"
-import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/license-machines"
+import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/customer-machines"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 import { DataGridDateTimeCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-time-cell"
 
@@ -40,7 +41,7 @@ export const useCustomerColumns = (): DataGridColumn<CustomerRow>[] => {
         header: t("pages.admin.customers.table.headers.customer"),
         id: "customer",
         meta: {
-          export: ({ customerId, user }) => (user === null ? customerId : `${user.name} <${user.email}>`),
+          export: ({ customerId, user }) => (user === null ? customerId : accountText(user)),
           filter: { kind: DATA_GRID_FILTER.TEXT },
           pinned: DATA_GRID_PIN.START,
         },

@@ -7,8 +7,8 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { ADMIN_DASHBOARD_ACTIONS } from "~/src/data/navigation"
 
 import { adminQueryClient } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { DashboardActions } from "~/src/presentation/components/custom/admin/dashboard/actions"
+import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
 
 const TEST_ACTION = await vi.hoisted(async () => {
   const { FileDown } = await import("lucide-react")

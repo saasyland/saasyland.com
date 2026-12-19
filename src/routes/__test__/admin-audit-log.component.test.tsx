@@ -23,8 +23,8 @@ import { clearStoredLayouts } from "~/src/presentation/components/custom/__test_
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminUsersPending } from "~/src/presentation/components/custom/admin/admin-users-pending"
-import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/users/admin-users-audit-log-pending"
+import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import countriesMessages from "~/messages/en-US/countries.json"

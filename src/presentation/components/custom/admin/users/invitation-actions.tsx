@@ -25,7 +25,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/comp
 
 import { RowMenu } from "~/src/presentation/components/custom/row-menu"
 
-export const InvitationActions = ({ invitation }: { readonly invitation: Invitation["open"] }): JSX.Element => {
+export const InvitationActions = ({ row: invitation }: { readonly row: Invitation["open"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users.invitations")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
@@ -99,5 +99,3 @@ export const InvitationActions = ({ invitation }: { readonly invitation: Invitat
     </div>
   )
 }
-
-export const InvitationRowActions = ({ row }: { readonly row: Invitation["open"] }): JSX.Element => <InvitationActions invitation={row} />

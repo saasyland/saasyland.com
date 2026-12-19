@@ -5,7 +5,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
+import { FieldPending } from "~/src/presentation/components/custom/admin/field-pending"
 
 const SKELETON = '[data-slot="skeleton"]'
 

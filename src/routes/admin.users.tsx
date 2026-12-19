@@ -8,9 +8,11 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { USER_TABS } from "~/src/data/navigation"
+
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
-import { AdminUsersPending, USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
+import { AdminUsersPending } from "~/src/presentation/components/custom/admin/users/admin-users-pending"
 import { UserTabs } from "~/src/presentation/components/custom/admin/users/user-tabs"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 

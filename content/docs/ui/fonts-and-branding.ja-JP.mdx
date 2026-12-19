@@ -16,13 +16,12 @@ Geist と Geist Mono は、可変フォントの WOFF2 サブセットとして 
 ```ts
 const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
 
-const LOCALE_FONTS: Partial<Record<SupportedLocale, FontPreload>> = { "pl-PL": GEIST_LATIN_EXT, "uk-UA": GEIST_CYRILLIC }
-
-export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => {
-  const subset = LOCALE_FONTS[locale]
-
-  return subset === undefined ? LATIN_FONTS : [...LATIN_FONTS, subset]
+const LOCALE_FONTS: Partial<Record<SupportedLocale, readonly FontPreload[]>> = {
+  "pl-PL": [GEIST_LATIN_EXT],
+  "uk-UA": [GEIST_CYRILLIC],
 }
+
+export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]
 ```
 
 ルートルートはこれらを `link` タグとして追加し、Worker（`src/server.ts`）はすべての HTML レスポンスで、同じフォントを `Link` プリロードヘッダーとして送り、Cloudflare はそれを Early Hints として再送します。フォントのファイル名は内容のハッシュなので、フォントを差し替えたら `fonts.css` と `document-assets.ts` の両方を更新してください。

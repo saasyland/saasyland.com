@@ -15,13 +15,12 @@ Geist und Geist Mono werden als variable WOFF2-Subsets in `public/fonts` selbst 
 ```ts
 const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
 
-const LOCALE_FONTS: Partial<Record<SupportedLocale, FontPreload>> = { "pl-PL": GEIST_LATIN_EXT, "uk-UA": GEIST_CYRILLIC }
-
-export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => {
-  const subset = LOCALE_FONTS[locale]
-
-  return subset === undefined ? LATIN_FONTS : [...LATIN_FONTS, subset]
+const LOCALE_FONTS: Partial<Record<SupportedLocale, readonly FontPreload[]>> = {
+  "pl-PL": [GEIST_LATIN_EXT],
+  "uk-UA": [GEIST_CYRILLIC],
 }
+
+export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]
 ```
 
 Die Root-Route fügt sie als `link`-Tags hinzu, und der Worker (`src/server.ts`) sendet dieselben Schriften bei jeder HTML-Antwort in einem `Link`-Preload-Header, den Cloudflare als Early Hints wiederholt. Die Dateinamen der Schriften sind Inhalts-Hashes: Wenn du eine Schrift ersetzt, aktualisiere sowohl `fonts.css` als auch `document-assets.ts`.

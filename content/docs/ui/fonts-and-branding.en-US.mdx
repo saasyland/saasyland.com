@@ -15,13 +15,12 @@ Geist and Geist Mono are self-hosted as variable WOFF2 subsets in `public/fonts`
 ```ts
 const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
 
-const LOCALE_FONTS: Partial<Record<SupportedLocale, FontPreload>> = { "pl-PL": GEIST_LATIN_EXT, "uk-UA": GEIST_CYRILLIC }
-
-export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => {
-  const subset = LOCALE_FONTS[locale]
-
-  return subset === undefined ? LATIN_FONTS : [...LATIN_FONTS, subset]
+const LOCALE_FONTS: Partial<Record<SupportedLocale, readonly FontPreload[]>> = {
+  "pl-PL": [GEIST_LATIN_EXT],
+  "uk-UA": [GEIST_CYRILLIC],
 }
+
+export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]
 ```
 
 The root route adds them as `link` tags, and the Worker (`src/server.ts`) sends the same fonts in a `Link` preload header on every HTML response, which Cloudflare replays as Early Hints. The font file names are content hashes: when you replace a font, update both `fonts.css` and `document-assets.ts`.

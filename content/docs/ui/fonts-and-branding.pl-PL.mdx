@@ -15,13 +15,12 @@ Geist i Geist Mono są serwowane z `public/fonts` jako podzbiory zmiennych czcio
 ```ts
 const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
 
-const LOCALE_FONTS: Partial<Record<SupportedLocale, FontPreload>> = { "pl-PL": GEIST_LATIN_EXT, "uk-UA": GEIST_CYRILLIC }
-
-export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => {
-  const subset = LOCALE_FONTS[locale]
-
-  return subset === undefined ? LATIN_FONTS : [...LATIN_FONTS, subset]
+const LOCALE_FONTS: Partial<Record<SupportedLocale, readonly FontPreload[]>> = {
+  "pl-PL": [GEIST_LATIN_EXT],
+  "uk-UA": [GEIST_CYRILLIC],
 }
+
+export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]
 ```
 
 Trasa główna dodaje je jako znaczniki `link`, a Worker (`src/server.ts`) wysyła te same czcionki w nagłówku `Link` przy każdej odpowiedzi HTML, a Cloudflare odtwarza ten nagłówek jako Early Hints. Nazwy plików czcionek to skróty ich zawartości: po podmianie czcionki zaktualizuj zarówno `fonts.css`, jak i `document-assets.ts`.

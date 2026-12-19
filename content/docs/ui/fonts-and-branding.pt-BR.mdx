@@ -15,13 +15,12 @@ Geist e Geist Mono são auto-hospedadas em `public/fonts` como subconjuntos WOFF
 ```ts
 const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
 
-const LOCALE_FONTS: Partial<Record<SupportedLocale, FontPreload>> = { "pl-PL": GEIST_LATIN_EXT, "uk-UA": GEIST_CYRILLIC }
-
-export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => {
-  const subset = LOCALE_FONTS[locale]
-
-  return subset === undefined ? LATIN_FONTS : [...LATIN_FONTS, subset]
+const LOCALE_FONTS: Partial<Record<SupportedLocale, readonly FontPreload[]>> = {
+  "pl-PL": [GEIST_LATIN_EXT],
+  "uk-UA": [GEIST_CYRILLIC],
 }
+
+export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]
 ```
 
 A rota raiz os adiciona como tags `link`, e o Worker (`src/server.ts`) envia as mesmas fontes em um cabeçalho de pré-carregamento `Link` em toda resposta HTML, que o Cloudflare repete como Early Hints. Os nomes dos arquivos de fonte são hashes do conteúdo: se você trocar uma fonte, atualize `fonts.css` e `document-assets.ts`.

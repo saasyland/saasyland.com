@@ -15,13 +15,12 @@ Geist і Geist Mono розміщено в `public/fonts` як змінні пі�
 ```ts
 const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
 
-const LOCALE_FONTS: Partial<Record<SupportedLocale, FontPreload>> = { "pl-PL": GEIST_LATIN_EXT, "uk-UA": GEIST_CYRILLIC }
-
-export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => {
-  const subset = LOCALE_FONTS[locale]
-
-  return subset === undefined ? LATIN_FONTS : [...LATIN_FONTS, subset]
+const LOCALE_FONTS: Partial<Record<SupportedLocale, readonly FontPreload[]>> = {
+  "pl-PL": [GEIST_LATIN_EXT],
+  "uk-UA": [GEIST_CYRILLIC],
 }
+
+export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]
 ```
 
 Кореневий маршрут додає їх як теги `link`, а Worker (`src/server.ts`) надсилає ті самі шрифти в заголовку попереднього завантаження `Link` у кожній HTML-відповіді, який Cloudflare повторює як Early Hints. Назви файлів шрифтів — це хеші їхнього вмісту: замінивши шрифт, оновіть і `fonts.css`, і `document-assets.ts`.

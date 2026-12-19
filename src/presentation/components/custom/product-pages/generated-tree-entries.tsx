@@ -44,7 +44,7 @@ export const GeneratedTreeEntries = ({
             <code className={cn("font-mono text-spec text-foreground", { "md:col-span-2": note === undefined })}>{name}</code>
             {note !== undefined && <span className="text-spec text-pretty text-muted-foreground">{t(note)}</span>}
           </p>
-          {children !== undefined && (
+          {children && (
             <div className="mt-1.5 ml-1 border-l border-border pl-4">
               <GeneratedTreeEntries depth={depth + 1} entries={children} />
             </div>

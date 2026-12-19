@@ -15,7 +15,7 @@ import { Reveal } from "~/src/presentation/components/custom/landing-page/compon
 import { ROUTES } from "~/src/routes"
 
 const CALL_TO_ACTION_TAGS = {
-  accent: (chunks: ReactNode) => <Accent id="manifesto" text={chunks} />,
+  accent: (chunks: ReactNode) => <Accent>{chunks}</Accent>,
 }
 
 const LINE_STEP_MS = 120

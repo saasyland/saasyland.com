@@ -156,7 +156,7 @@ className={cn("flex items-center gap-4 border-b transition-colors duration-200 e
 
 ## レイアウトは間隔の調整ではなく shadcn のコンポーネントで直す [#fix-a-layout-with-the-shadcn-component-never-with-tuned-spacing]
 
-コントロールの各部分がそろわないときは、その形のために作られた shadcn のコンポーネントを使います。マージンや片側だけのパディングで部分を所定の位置へ押し込んではいけません。GitHub でリポジトリのスター数の横に置くリンクのように、複数の部分からなるボタンは `button-group.tsx` の `ButtonGroup` で作ります。`landing-page/components/repository-stars.tsx` の `RepositoryButtonGroup` がその例です。各部分はそれぞれ独立したボタンで、そのサイズによって両側に同じパディングが付き、グループが部分の共有する枠線を描きます。塗りつぶしのボタンの間には `ButtonGroupSeparator` を置きます。
+コントロールの各部分がそろわないときは、その形のために作られた shadcn のコンポーネントを使います。マージンや片側だけのパディングで部分を所定の位置へ押し込んではいけません。GitHub でリポジトリのスター数の横に置くリンクのように、複数の部分からなるボタンは `button-group.tsx` の `ButtonGroup` で作ります。`landing-page/components/open-source-link.tsx` の `OpenSourceLink` がその例です。各部分はそれぞれ独立したボタンで、そのサイズによって両側に同じパディングが付き、グループが部分の共有する枠線を描きます。塗りつぶしのボタンの間には `ButtonGroupSeparator` を置きます。
 
 以前のスター数は、1 つのボタンの中で区切り線の後ろに `ml-1` と `pl-3` で配置されており、表示される 3 か所のどこでも片側に寄って見えました。ヒーローでは、左が約 11 px、右が 13 px でした。最初の修正では各箇所のパディングを個別に調整しましたが、ボタングループがそれに取って代わり、現在はどこに表示されても、各部分の両側にボタン自身のパディングがサイズに応じて 12、16、20 px あります。残っているのはグリフ自体のサイドベアリングだけです。
 

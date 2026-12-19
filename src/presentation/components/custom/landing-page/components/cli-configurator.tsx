@@ -361,7 +361,7 @@ export const CliConfigurator = (): JSX.Element => {
   return (
     <div className="overflow-hidden border-y border-border sm:rounded-lg sm:border-x">
       <div className="flex flex-wrap items-center gap-x-6 border-b border-border bg-card px-3 md:px-5">
-        <RunnerTabs className="w-auto border-b-0 py-2" onSelect={setRunner} taken={runner.id} />
+        <RunnerTabs className="w-auto border-b-0 py-2" onRunnerChange={setRunner} runner={runner.id} />
         <p className="flex items-center gap-1.5 px-2.5 pb-2.5 text-spec text-muted-foreground md:ml-auto md:pb-0">
           <IconSymbol className={COMING_MARK_CLASSNAME} icon={Hourglass} id={comingMarkId(comingId)} />
           <span id={comingId}>{t("coming")}</span>

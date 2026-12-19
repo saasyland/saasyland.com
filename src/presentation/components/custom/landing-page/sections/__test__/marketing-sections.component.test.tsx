@@ -631,7 +631,7 @@ describe("closing call to action", () => {
     const stack = screen.getByText(english.stack.title).parentElement
     expect(stack).not.toBeNull()
     expect(within(stack ?? document.body).getAllByText("Cloudflare")).toHaveLength(2)
-    expect(container.querySelector('linearGradient[id="accent-stroke-manifesto"]')).toBeInTheDocument()
+    expect(container.querySelector("linearGradient")).toBeInTheDocument()
   })
 
   it("never marks a call to action to a section of the home page as the current page", () => {

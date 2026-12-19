@@ -19,11 +19,12 @@ import { docsPageLink } from "~/src/lib/docs-link"
 import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { AnchorButton } from "~/src/presentation/components/shadcn/button"
+import { ButtonGroup, ButtonGroupSeparator } from "~/src/presentation/components/shadcn/button-group"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { Github } from "~/src/presentation/components/custom/icons"
-import { RepositoryButtonGroup } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
+import { RepositoryStarsButton } from "~/src/presentation/components/custom/landing-page/components/repository-stars-button"
 import { CloneOrGenerate } from "~/src/presentation/components/custom/product-pages/clone-or-generate"
 import {
   ArrowGlyph,
@@ -106,7 +107,7 @@ const OpenSourcePage = (): JSX.Element => {
       <StructuredData data={structuredData} />
       <ContentPage lead={t("lead", REPOSITORY_FACTS)} title={t("title")}>
         <ProductActions>
-          <RepositoryButtonGroup starsClassName={ctaVariants({ variant: "primary" })} variant="default">
+          <ButtonGroup>
             <AnchorButton
               className={ctaVariants({ variant: "primary" })}
               href={APP_GITHUB_URL}
@@ -117,7 +118,9 @@ const OpenSourcePage = (): JSX.Element => {
               <Github className="size-3.5 shrink-0" />
               {t("ctaPrimary")}
             </AnchorButton>
-          </RepositoryButtonGroup>
+            <ButtonGroupSeparator className="bg-primary-foreground/20" />
+            <RepositoryStarsButton className={ctaVariants({ variant: "primary" })} variant="default" />
+          </ButtonGroup>
           <a {...cli} className={ctaVariants({ variant: "secondary" })}>
             {t("ctaSecondary")}
             <ArrowGlyph />

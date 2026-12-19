@@ -26,7 +26,8 @@ import {
   CourseTextField,
   RemoveItemButton,
 } from "~/src/presentation/components/custom/admin/courses/course-fields"
-import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 
 const MOMENT_NUMBER_BASE = 1
@@ -131,7 +132,7 @@ const LessonTexts = ({ form, languages }: LessonTextsProps): JSX.Element => {
           ]}
           languages={languages}
         >
-          {(text, language, label) => (
+          {({ label, language, text }) => (
             <form.Field name={`${text}.${language}`}>
               {(field) => (
                 <>

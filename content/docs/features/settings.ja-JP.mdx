@@ -25,7 +25,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## 事業者プロフィール [#business-profile]
 
-`/admin/settings` の **事業者** セクションは、ログイン中の管理者ではなく、サイトを運営する事業者についての設定です。最初に `BusinessLogoCard`（ロゴとそのボタンの行）、次に `BusinessProfileCard`（3 つの行で、セクションの最後の **プロフィールを保存** でまとめて保存）が並び、どちらも `src/presentation/components/custom/admin/business-profile-card.tsx` にあります。ページのローダーがプリロードする `businessProfileQuery` を読み、その裏にあるすべてのユースケースが `settings: ["manage"]` を確認します。
+`/admin/settings` の **事業者** セクションは、ログイン中の管理者ではなく、サイトを運営する事業者についての設定です。最初に `BusinessLogoCard`（ロゴとそのボタンの行）、次に `BusinessProfileCard`（3 つの行で、セクションの最後の **プロフィールを保存** でまとめて保存）が並び、どちらも `src/presentation/components/custom/admin/` にあります。ページのローダーがプリロードする `businessProfileQuery` を読み、その裏にあるすべてのユースケースが `settings: ["manage"]` を確認します。
 
 - `business_profile` テーブル（`src/modules/business-profile`）は `BUSINESS_PROFILE_ID` の 1 行だけを持ち、この行はテーブルを作るマイグレーションが挿入します。名称とサポート用メールアドレスの初期値は `APP_NAME` と `CONTACT_EMAIL` で、所在地は空、ロゴはありません。
 - **プロフィールを保存** は `updateBusinessProfile` を呼びます。3 つの項目の前後の空白を取り除き、`businessProfileZodSchemas.updateBusinessProfile` で検証します。名称は `BUSINESS_NAME_MAX_LENGTH` 文字以内、メールアドレスは有効な形式、所在地は `BUSINESS_ADDRESS_MAX_LENGTH` 文字以内で、入力した行のまま保存されます。

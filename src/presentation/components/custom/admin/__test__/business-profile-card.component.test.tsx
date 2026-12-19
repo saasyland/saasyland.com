@@ -23,7 +23,8 @@ import type { uploadBusinessLogoMutation } from "~/src/modules/business-profile/
 
 import { adminBusinessProfile } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { BusinessLogoCard, BusinessProfileCard } from "~/src/presentation/components/custom/admin/business-profile-card"
+import { BusinessLogoCard } from "~/src/presentation/components/custom/admin/business-logo-card"
+import { BusinessProfileCard } from "~/src/presentation/components/custom/admin/business-profile-card"
 
 import validations from "~/messages/en-US/business-profile.validations.json"
 import errors from "~/messages/en-US/errors.json"

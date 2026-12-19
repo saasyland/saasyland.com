@@ -33,7 +33,8 @@ import { Dialog, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
 import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-fields"
-import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const uploadSchema = lessonAttachmentZodSchemas.uploadLessonAttachment.out.pick({ file: true, title: true })
@@ -123,7 +124,7 @@ export const FileAttachmentDialog = ({ lessonId, trigger }: FileAttachmentDialog
           <FieldGroup>
             <FormLanguages languages={languages}>
               <TranslationsSheet fields={[{ id: "title", label: t("titleLabel") }]} languages={languages}>
-                {(text, language, label) => (
+                {({ label, language, text }) => (
                   <form.Field name={`${text}.${language}`}>
                     {(field) => <CourseTextField field={field} id={`translation-${text}-${language}`} label={label} lang={language} />}
                   </form.Field>

@@ -23,7 +23,8 @@ import {
   CourseTextField,
   RemoveItemButton,
 } from "~/src/presentation/components/custom/admin/courses/course-fields"
-import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { COURSE_ICON_COMPONENTS } from "~/src/presentation/components/custom/courses/course-cover"
 
@@ -91,7 +92,7 @@ const CourseTexts = ({ form, languages }: CourseFieldsProps): JSX.Element => {
           ]}
           languages={languages}
         >
-          {(text, language, label) => (
+          {({ label, language, text }) => (
             <form.Field name={`${text}.${language}`}>
               {(field) => (
                 <>

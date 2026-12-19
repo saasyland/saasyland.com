@@ -198,7 +198,7 @@ Per ogni ramo scoperto, fai una sola domanda: **quale input fa eseguire questo r
 
 **Un selettore che ha sempre un valore.** La #302 ha messo ogni modulo localizzato dell’amministrazione su un unico selettore della lingua con ricerca. Il `Select` di React Aria passa al suo handler `onChange` una chiave che può essere `null`, per le select che si possono svuotare; questa ha sempre un valore. La prima esecuzione della copertura si è fermata al 99,97% dei rami, sul ramo della chiave `null`, e la soglia unita della CI al 99,96%. Nessun test poteva scegliere una chiave che non esiste senza falsare il componente. La correzione fa il parsing della chiave con lo stesso schema che valida ogni locale, e dice in un’unica espressione cosa farebbe una chiave impossibile: niente.
 
-```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
 languages.setLocale(localeField.catch(languages.locale).parse(key))
 ```
 

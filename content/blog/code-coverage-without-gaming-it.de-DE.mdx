@@ -203,7 +203,7 @@ Stell bei jeder nicht abgedeckten Verzweigung eine einzige Frage: **Welche Einga
 
 **Eine Auswahl, die immer einen Wert hat.** #302 stellte jedes mehrsprachige Formular des Adminbereichs auf eine einzige durchsuchbare Sprachauswahl um. Das `Select` von React Aria übergibt seinem `onChange`-Handler einen Schlüssel, der `null` sein kann, für Auswahlfelder, die sich leeren lassen; dieses hier hat immer einen Wert. Der erste Coverage-Lauf blieb bei 99,97 % der Verzweigungen stehen, an der Verzweigung für den Schlüssel `null`, und das zusammengeführte Gate der CI bei 99,96 %. Kein Test konnte einen Schlüssel auswählen, den es nicht gibt, ohne die Komponente zu fälschen. Die Korrektur parst den Schlüssel mit demselben Schema, das jede Locale validiert, und sagt in einem einzigen Ausdruck, was ein unmöglicher Schlüssel bewirken würde: nichts.
 
-```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
 languages.setLocale(localeField.catch(languages.locale).parse(key))
 ```
 

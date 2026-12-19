@@ -25,7 +25,7 @@ Cada seção é `SettingsSection` (`settings-section.tsx`): um `Card` do shadcn 
 
 ## Perfil da empresa [#business-profile]
 
-A seção **Empresa** de `/admin/settings` trata da empresa que mantém o site, e não do administrador com a sessão iniciada. Primeiro vem `BusinessLogoCard`, uma linha com o logo e seus botões, depois `BusinessProfileCard`, três linhas que **Salvar perfil** salva juntas no fim da seção; os dois ficam em `src/presentation/components/custom/admin/business-profile-card.tsx`. Eles leem `businessProfileQuery`, que o loader da página pré-carrega, e cada caso de uso por trás deles verifica `settings: ["manage"]`.
+A seção **Empresa** de `/admin/settings` trata da empresa que mantém o site, e não do administrador com a sessão iniciada. Primeiro vem `BusinessLogoCard`, uma linha com o logo e seus botões, depois `BusinessProfileCard`, três linhas que **Salvar perfil** salva juntas no fim da seção; os dois ficam em `src/presentation/components/custom/admin/`. Eles leem `businessProfileQuery`, que o loader da página pré-carrega, e cada caso de uso por trás deles verifica `settings: ["manage"]`.
 
 - A tabela `business_profile` (`src/modules/business-profile`) tem uma única linha, `BUSINESS_PROFILE_ID`, que a migração que cria a tabela insere. O nome e o e-mail de suporte começam como `APP_NAME` e `CONTACT_EMAIL`, o endereço postal fica vazio e não há logo.
 - **Salvar perfil** chama `updateBusinessProfile`, que remove os espaços nas pontas dos três campos e os valida com `businessProfileZodSchemas.updateBusinessProfile`: um nome de no máximo `BUSINESS_NAME_MAX_LENGTH` caracteres, um e-mail válido e um endereço de no máximo `BUSINESS_ADDRESS_MAX_LENGTH` caracteres, salvo linha a linha como foi digitado.

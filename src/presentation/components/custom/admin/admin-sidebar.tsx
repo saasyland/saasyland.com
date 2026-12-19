@@ -25,14 +25,6 @@ import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const isActiveUrl = ({ pathname, url }: { readonly pathname: string; readonly url: string }): boolean => {
-  if (url === ROUTES.ADMIN.INDEX) {
-    return pathname === ROUTES.ADMIN.INDEX
-  }
-
-  return pathname === url || pathname.startsWith(`${url}/`)
-}
-
 export const AdminSidebar = (): JSX.Element => {
   const t = useTranslations()
   const pathname = useLocation({ select: (location) => location.pathname })
@@ -60,7 +52,7 @@ export const AdminSidebar = (): JSX.Element => {
               <fieldset aria-labelledby={`admin-sidebar-${group.key}`} className="min-w-0">
                 <SidebarMenu className="gap-0.5">
                   {group.items.map((item) => {
-                    const isActive = isActiveUrl({ pathname, url: item.to })
+                    const isActive = pathname === item.to || (item.to !== ROUTES.ADMIN.INDEX && pathname.startsWith(`${item.to}/`))
                     const label = t(item.label)
 
                     return (

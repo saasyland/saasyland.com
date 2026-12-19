@@ -21,7 +21,8 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 
 import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-fields"
-import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 const titleSchema = lessonAttachmentZodSchemas.updateLessonAttachment.pick({ title: true })
 
@@ -75,7 +76,7 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
         </DialogHeader>
         <FormLanguages languages={languages}>
           <TranslationsSheet fields={[{ id: "title", label: t("titleLabel") }]} languages={languages}>
-            {(text, language, label) => (
+            {({ label, language, text }) => (
               <form.Field name={`${text}.${language}`}>
                 {(field) => <CourseTextField field={field} id={`translation-${text}-${language}`} label={label} lang={language} />}
               </form.Field>

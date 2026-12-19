@@ -25,7 +25,7 @@ Each section is `SettingsSection` (`settings-section.tsx`): one shadcn `Card` wi
 
 ## Business profile [#business-profile]
 
-The **Business** section of `/admin/settings` is about the business that runs the site rather than the signed-in admin. `BusinessLogoCard` comes first, a row with the logo and its buttons, then `BusinessProfileCard`, three rows that **Save profile** saves together at the end of the section; both are in `src/presentation/components/custom/admin/business-profile-card.tsx`. They read `businessProfileQuery`, which the page's loader prefetches, and every use case behind them checks `settings: ["manage"]`.
+The **Business** section of `/admin/settings` is about the business that runs the site rather than the signed-in admin. `BusinessLogoCard` comes first, a row with the logo and its buttons, then `BusinessProfileCard`, three rows that **Save profile** saves together at the end of the section; both are in `src/presentation/components/custom/admin/`. They read `businessProfileQuery`, which the page's loader prefetches, and every use case behind them checks `settings: ["manage"]`.
 
 - The `business_profile` table (`src/modules/business-profile`) holds one row, `BUSINESS_PROFILE_ID`, which the migration that creates the table inserts. The name and the support email start as `APP_NAME` and `CONTACT_EMAIL`, the postal address is empty and there is no logo.
 - **Save profile** calls `updateBusinessProfile`, which trims the three fields and validates them with `businessProfileZodSchemas.updateBusinessProfile`: a name of at most `BUSINESS_NAME_MAX_LENGTH` characters, a valid email and an address of at most `BUSINESS_ADDRESS_MAX_LENGTH` characters, kept line by line as typed.

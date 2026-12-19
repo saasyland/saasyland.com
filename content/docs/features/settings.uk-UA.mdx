@@ -25,7 +25,7 @@ metaDescription: "Екрани /app/settings і /admin/settings: парамет�
 
 ## Профіль компанії [#business-profile]
 
-Розділ **Компанія** на `/admin/settings` стосується компанії, яка керує сайтом, а не адміністратора, що ввійшов. Спершу йде `BusinessLogoCard` — рядок із логотипом і його кнопками, потім `BusinessProfileCard` — три рядки, які кнопка **Зберегти профіль** зберігає разом наприкінці розділу; обидва розташовані в `src/presentation/components/custom/admin/business-profile-card.tsx`. Вони читають `businessProfileQuery`, який loader сторінки завантажує заздалегідь, а кожен сценарій за ними перевіряє `settings: ["manage"]`.
+Розділ **Компанія** на `/admin/settings` стосується компанії, яка керує сайтом, а не адміністратора, що ввійшов. Спершу йде `BusinessLogoCard` — рядок із логотипом і його кнопками, потім `BusinessProfileCard` — три рядки, які кнопка **Зберегти профіль** зберігає разом наприкінці розділу; обидва розташовані в `src/presentation/components/custom/admin/`. Вони читають `businessProfileQuery`, який loader сторінки завантажує заздалегідь, а кожен сценарій за ними перевіряє `settings: ["manage"]`.
 
 - Таблиця `business_profile` (`src/modules/business-profile`) має один рядок, `BUSINESS_PROFILE_ID`, який вставляє міграція, що створює таблицю. Назва й адреса підтримки спершу дорівнюють `APP_NAME` і `CONTACT_EMAIL`, поштова адреса порожня, логотипа немає.
 - Кнопка **Зберегти профіль** викликає `updateBusinessProfile`, який обрізає пробіли на краях трьох полів і перевіряє їх через `businessProfileZodSchemas.updateBusinessProfile`: назва не довша за `BUSINESS_NAME_MAX_LENGTH` символів, дійсна електронна адреса та поштова адреса не довша за `BUSINESS_ADDRESS_MAX_LENGTH` символів, збережена рядок за рядком так, як її ввели.

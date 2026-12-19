@@ -199,7 +199,7 @@ Przy każdej niepokrytej gałęzi zadaj jedno pytanie: **jakie dane wejściowe s
 
 **Pole wyboru, które zawsze ma wartość.** #302 przeniósł każdy formularz panelu administracyjnego z treścią w wielu językach na jedno pole wyboru języka z wyszukiwaniem. `Select` z React Aria przekazuje swojej funkcji obsługi `onChange` klucz, który może być `null`, z myślą o polach wyboru, które da się wyczyścić; to pole zawsze ma wartość. Pierwszy przebieg pokrycia zatrzymał się na 99,97% gałęzi, na gałęzi dla klucza `null`, a scalona kontrola pokrycia w CI na 99,96%. Żaden test nie mógł wybrać klucza, którego nie ma, bez podrabiania komponentu. Poprawka parsuje klucz tym samym schematem, który waliduje każdy język, i jednym wyrażeniem mówi, co zrobiłby niemożliwy klucz: nic.
 
-```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
 languages.setLocale(localeField.catch(languages.locale).parse(key))
 ```
 

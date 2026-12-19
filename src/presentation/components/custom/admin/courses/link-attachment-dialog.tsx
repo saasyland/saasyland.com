@@ -23,7 +23,8 @@ import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentat
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
 import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-fields"
-import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 const linkSchema = lessonAttachmentZodSchemas.createLessonAttachment.pick({ title: true, url: true })
 
@@ -85,7 +86,7 @@ export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: L
         <FieldGroup>
           <FormLanguages languages={languages}>
             <TranslationsSheet fields={[{ id: "title", label: t("titleLabel") }]} languages={languages}>
-              {(text, language, label) => (
+              {({ label, language, text }) => (
                 <form.Field name={`${text}.${language}`}>
                   {(field) => <CourseTextField field={field} id={`translation-${text}-${language}`} label={label} lang={language} />}
                 </form.Field>

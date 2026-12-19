@@ -200,7 +200,7 @@ Para cada rama sin cubrir, hazte una sola pregunta: **¿qué entrada hace que se
 
 **Un selector que siempre tiene un valor.** La #302 puso todos los formularios de administración localizados sobre un único selector de idioma con búsqueda. El `Select` de React Aria le pasa a su manejador `onChange` una clave que puede ser `null`, para los selects que se pueden vaciar; este siempre tiene un valor. La primera ejecución de cobertura se detuvo en el 99,97 % de las ramas, en la rama de la clave `null`, y el control fusionado de la CI se detuvo en el 99,96 %. Ninguna prueba podía elegir una clave que no existe sin falsear el componente. La corrección parsea la clave con el mismo esquema que valida cada idioma, y dice en una sola expresión lo que haría una clave imposible: nada.
 
-```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
 languages.setLocale(localeField.catch(languages.locale).parse(key))
 ```
 

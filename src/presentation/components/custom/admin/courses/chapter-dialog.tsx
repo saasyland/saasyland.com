@@ -23,7 +23,8 @@ import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentat
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
 import { CourseTextAreaField, CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-fields"
-import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 const chapterSchema = chapterZodSchemas.updateChapter.pick({ summary: true, title: true })
 
@@ -90,7 +91,7 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
               ]}
               languages={languages}
             >
-              {(text, language, label) => (
+              {({ label, language, text }) => (
                 <form.Field name={`${text}.${language}`}>
                   {(field) => (
                     <>

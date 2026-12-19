@@ -199,7 +199,7 @@ Para cada ramificação descoberta, faça uma única pergunta: **que entrada faz
 
 **Um seletor que sempre tem um valor.** O #302 colocou todos os formulários localizados do painel administrativo em um único seletor de idioma com busca. O `Select` do React Aria passa ao seu handler `onChange` uma chave que pode ser `null`, para selects que podem ser limpos; este sempre tem um valor. A primeira execução de cobertura parou em 99,97% das ramificações, na ramificação da chave `null`, e o gate mesclado da CI parou em 99,96%. Nenhum teste conseguia escolher uma chave que não existe sem falsificar o componente. A correção faz o parse da chave com o mesmo schema que valida todos os locales, e diz em uma única expressão o que uma chave impossível faria: nada.
 
-```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
 languages.setLocale(localeField.catch(languages.locale).parse(key))
 ```
 

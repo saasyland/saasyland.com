@@ -158,7 +158,7 @@ export const Route = createFileRoute("/_site/_marketing/courses/$course/$lesson"
     ])
 
     const { lesson, playback } = data
-    if (playback !== undefined) {
+    if (playback) {
       void context.queryClient
         .query({ ...lessonPlaybackQuery({ courseSlug: params.course, lessonSlug: params.lesson }), initialData: playback })
         .catch(noop)

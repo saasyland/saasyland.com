@@ -131,7 +131,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
     ])
 
     const post = posts.find(({ url }) => url === `${ROUTES.BLOG.INDEX}/${params._splat ?? ""}`)
-    if (post === undefined) {
+    if (!post) {
       throw notFound()
     }
 

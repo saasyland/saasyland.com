@@ -4,12 +4,15 @@ import {
   EFFECT_FILES,
   HAND_TYPED_PROPS_FILES,
   HOOK_REGISTERING_TESTS,
+  MULTI_COMPONENT_FILES,
   OWN_SIGNATURE_FILES,
   PASS_THROUGH_FILES,
+  PROBE_COMPONENT_TESTS,
+  RELATIVE_IMPORT_FILES,
   SYNC_NODE_MODULES,
   VALUE_REF_FILES,
 } from "./exception-files.ts"
-import { HAND_TYPED_UPSTREAM } from "./shadcn-upstream.ts"
+import { GROUPED_UPSTREAM, HAND_TYPED_UPSTREAM } from "./shadcn-upstream.ts"
 
 export const LINT_CRITERION = {
   CONTRADICTS: "contradicts",
@@ -55,25 +58,7 @@ export const LINT_SCOPE_FILES = {
   [LINT_SCOPE.COMPONENTS_AND_HOOKS]: ["src/presentation/**", "src/hooks/**"],
   [LINT_SCOPE.NODE]: ["src/platform/lint/**", ...PROGRAM_FILES, "*.config.ts", "src/**/*.vite.ts", ...TEST_FILES],
   [LINT_SCOPE.PROGRAMS]: PROGRAM_FILES,
-  [LINT_SCOPE.RELATIVE_IMPORTS]: [
-    "src/data/repository-stars.ts",
-    "src/integrations/fumadocs/fumadocs.changelog.ts",
-    "src/integrations/fumadocs/fumadocs.changelog.vite.ts",
-    "src/integrations/fumadocs/fumadocs.indexes.vite.ts",
-    "src/integrations/fumadocs/fumadocs.schema.ts",
-    "src/integrations/github/github.constants.ts",
-    "src/integrations/tailwindcss/tailwindcss.vite.ts",
-    "src/integrations/use-intl/i18n.vite.ts",
-    "src/lib/changelog-page.ts",
-    "src/lib/changelog.ts",
-    "src/lib/prerender.ts",
-    "src/lib/workspace-routes.ts",
-    "src/modules/_core/constants/api.ts",
-    "src/platform/deployed-worker.vite.ts",
-    "src/platform/dev-site-icons.vite.ts",
-    "src/platform/dev-warmup.vite.ts",
-    "src/platform/lint/exceptions.ts",
-  ],
+  [LINT_SCOPE.RELATIVE_IMPORTS]: RELATIVE_IMPORT_FILES,
   [LINT_SCOPE.ROUTE_FILES]: ["src/routes/*.{ts,tsx}"],
   [LINT_SCOPE.SOCIAL_CARD]: ["src/presentation/social-card.tsx"],
   [LINT_SCOPE.TABLE_FEATURES]: ["src/integrations/tanstack-table/table.features.ts"],
@@ -193,7 +178,6 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "single-line-ternaries", rule: "no-ternary", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "explicit-undefined-checks", rule: "no-undefined", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "spread-props", rule: "react/jsx-props-no-spreading", scope: LINT_SCOPE.ALL },
-  { criterion: LINT_CRITERION.CONTRADICTS, reason: "companion-components", rule: "react/no-multi-comp", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "lists-beside-components", rule: "react/only-export-components", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.CONTRADICTS, reason: "classname-props", rule: "react/forbid-component-props", scope: LINT_SCOPE.ALL },
   {
@@ -629,6 +613,14 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     rule: "code-style/no-hand-typed-dom-props",
     scope: [`src/presentation/components/shadcn/${name}.tsx`],
   })),
+  ...GROUPED_UPSTREAM.map(({ name }): LintException => ({
+    criterion: LINT_CRITERION.CONTRADICTS,
+    reason: `shadcn-${name}-components`,
+    rule: "react/no-multi-comp",
+    scope: [`src/presentation/components/shadcn/${name}.tsx`],
+  })),
+  { criterion: LINT_CRITERION.PENDING, reason: "multi-comp-pending", rule: "react/no-multi-comp", scope: MULTI_COMPONENT_FILES },
+  { criterion: LINT_CRITERION.FALSE_POSITIVES, reason: "probe-components", rule: "react/no-multi-comp", scope: PROBE_COMPONENT_TESTS },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     options: [{ paths: [FORWARD_REF_IMPORT] }],

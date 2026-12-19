@@ -3,12 +3,12 @@ import type { PluginOption } from "vite-plus"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { BINDING_KIND, analyzeModule } from "~/src/platform/features/module-bindings"
+import { BINDING_KIND, DEFAULT_EXPORT, analyzeModule, childNodes } from "~/src/platform/features/module-bindings"
 import { REF_IMPORT, holdsElement } from "~/src/platform/lint/dom-refs"
 import { EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
 import { EFFECT_FILES, VALUE_REF_FILES } from "~/src/platform/lint/exception-files"
-import { EFFECT_IMPORTS, LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
-import { SHADCN_STYLE } from "~/src/platform/lint/shadcn-upstream"
+import { EFFECT_IMPORTS, LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope, isLintScope } from "~/src/platform/lint/exceptions"
+import { GROUPED_UPSTREAM, SHADCN_STYLE } from "~/src/platform/lint/shadcn-upstream"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { LOCAL_STATE } from "~/src/platform/local-server"
 
@@ -86,6 +86,35 @@ const keepsValueRef = (file: string): boolean => {
     .map((reference) => parents.get(reference))
     .some((parent) => parent?.type === "CallExpression" && !holdsElement(parent.typeArguments?.params ?? []))
 }
+
+type ParsedNode = Parameters<typeof childNodes>[0]
+
+const COMPONENT_NAME = /^[A-Z]/u
+
+const COMPONENT_VALUES = new Set(["ArrowFunctionExpression", "CallExpression", "ClassExpression", "FunctionExpression"])
+
+const candidateNames = (node: ParsedNode): readonly string[] => {
+  if (node.type === "VariableDeclarator") {
+    const { id, init } = node
+    const isComponent = id.type === "Identifier" && COMPONENT_NAME.test(id.name) && init !== null && COMPONENT_VALUES.has(init.type)
+
+    return isComponent ? [id.name] : []
+  }
+
+  if (node.type === "FunctionDeclaration" || node.type === "ClassDeclaration") {
+    return node.id === null || COMPONENT_NAME.test(node.id.name) ? [node.id?.name ?? DEFAULT_EXPORT] : []
+  }
+
+  return node.type === "ExportDefaultDeclaration" && COMPONENT_VALUES.has(node.declaration.type) ? [DEFAULT_EXPORT] : []
+}
+
+const componentNames = (node: ParsedNode): readonly string[] => [
+  ...candidateNames(node),
+  ...childNodes(node).flatMap(([, child]) => componentNames(child)),
+]
+
+const declaredComponents = (file: string): readonly string[] =>
+  existsSync(file) ? componentNames(analyzeModule({ file, source: readFileSync(file, "utf8") }).program) : []
 
 const VITE_PLUS_PLUGIN_PREFIX = "vite-plus:"
 
@@ -263,6 +292,18 @@ describe("the lint exceptions", () => {
     expect(EFFECT_FILES.filter((file) => !importsEffect(file)).map((file) => `remove ${file} from EFFECT_FILES`)).toStrictEqual([])
   })
 
+  it("still finds in each upstream-grouped primitive every component its registry evidence names", () => {
+    const missing = GROUPED_UPSTREAM.flatMap(({ components, name }) => {
+      const declared = declaredComponents(`src/presentation/components/shadcn/${name}.tsx`)
+
+      return components
+        .filter((component) => !declared.includes(component))
+        .map((component) => `${name}.tsx no longer declares ${component}`)
+    })
+
+    expect(missing).toStrictEqual([])
+  })
+
   it("compares the shadcn primitives with the registry style that components.json installs", () => {
     const { style } = zod.object({ style: zod.string() }).parse(JSON.parse(readFileSync("components.json", "utf8")))
 
@@ -271,6 +312,16 @@ describe("the lint exceptions", () => {
 
   it("lists in VALUE_REF_FILES only a component that still keeps a value in a ref, so a cleaned one cannot take one back unseen", () => {
     expect(VALUE_REF_FILES.filter((file) => !keepsValueRef(file)).map((file) => `remove ${file} from VALUE_REF_FILES`)).toStrictEqual([])
+  })
+
+  it("lists under react/no-multi-comp only a file that still declares more than one component, so a split file cannot take one back unseen", () => {
+    const listed = LINT_EXCEPTIONS.filter(({ rule }) => rule === "react/no-multi-comp").flatMap(({ scope }) =>
+      isLintScope(scope) ? [] : scope,
+    )
+
+    expect(
+      listed.filter((file) => declaredComponents(file).length <= 1).map((file) => `remove ${file} from its react/no-multi-comp row`),
+    ).toStrictEqual([])
   })
 
   it("lists in EFFECT_SYSTEMS only a file that still imports an effect, so a removed hook leaves no system behind", () => {

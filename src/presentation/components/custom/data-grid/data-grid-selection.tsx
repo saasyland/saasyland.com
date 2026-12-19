@@ -11,7 +11,7 @@ import { DataGridToolbarExportButton } from "~/src/presentation/components/custo
 export const DataGridSelection = (): JSX.Element | undefined => {
   const t = useTranslations("components.custom.data-grid.selection")
   const {
-    meta: { bulkActions },
+    meta: { bulkActions: BulkActions },
     table,
   } = useDataGridTable()
   const rows = table.getSelectedRowModel().rows.map((row) => row.original)
@@ -32,7 +32,7 @@ export const DataGridSelection = (): JSX.Element | undefined => {
         <DataGridToolbarExportButton rows={() => Promise.resolve(rows)} size="sm">
           {t("export")}
         </DataGridToolbarExportButton>
-        {bulkActions?.(rows)}
+        {BulkActions && <BulkActions rows={rows} />}
         <Button
           onPress={() => {
             table.resetRowSelection(true)

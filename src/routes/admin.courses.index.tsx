@@ -70,7 +70,7 @@ const CoursesPage = (): JSX.Element => {
       />
 
       <DataGrid
-        bulkActions={(rows) => <DeleteCoursesButton courses={rows} />}
+        bulkActions={DeleteCoursesButton}
         columns={columns}
         empty={t("table.empty")}
         emptyDescription={t("table.emptyDescription")}

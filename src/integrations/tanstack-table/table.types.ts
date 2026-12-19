@@ -1,4 +1,4 @@
-import type { ComponentType, ReactNode } from "react"
+import type { ComponentType } from "react"
 
 import type { UseQueryOptions } from "@tanstack/react-query"
 import type { ColumnDef, ReactTable, RowData, SortingState, TableFeatures } from "@tanstack/react-table"
@@ -36,7 +36,7 @@ export interface DataGridMove<TData> {
 }
 
 export interface DataGridOptions<TData extends DataGridRow> {
-  readonly bulkActions?: (rows: readonly TData[]) => ReactNode
+  readonly bulkActions?: ComponentType<{ readonly rows: readonly TData[] }>
   readonly columns: readonly DataGridColumn<TData>[]
   readonly data?: readonly TData[]
   readonly empty?: string
@@ -63,7 +63,7 @@ export interface DataGridRowDrag<TData> {
 declare module "@tanstack/react-table" {
   interface TableMeta<in out TFeatures extends TableFeatures, in out TData extends RowData> {
     readonly announce: (message: string) => void
-    readonly bulkActions: ((rows: readonly TData[]) => ReactNode) | undefined
+    readonly bulkActions: ComponentType<{ readonly rows: readonly TData[] }> | undefined
     readonly clear: () => void
     readonly collectRows: (table: ReactTable<TFeatures, TData>) => Promise<readonly TData[]>
     readonly commitSizing: () => void

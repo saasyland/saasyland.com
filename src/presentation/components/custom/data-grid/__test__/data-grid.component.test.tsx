@@ -263,11 +263,12 @@ describe("data grid paging, density and export", () => {
   })
 })
 
+const ChosenCount = ({ rows }: { readonly rows: readonly Person[] }) => <span>{`${String(rows.length)} chosen`}</span>
+
 describe("data grid selection", () => {
   it("selects a row, then exports and acts on the selection", async () => {
     const user = userEvent.setup()
-    const bulkActions = vi.fn((rows: readonly Person[]) => <span>{`${String(rows.length)} chosen`}</span>)
-    renderGrid({ props: { bulkActions, selectable: true } })
+    renderGrid({ props: { bulkActions: ChosenCount, selectable: true } })
 
     expect(headerNames()[0]).toBe("")
     await user.click(within(bodyRows()[0] ?? document.body).getByRole("checkbox", { name: selection.selectRow }))

@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -25,10 +25,6 @@ export const InvoiceButton = ({ order }: { readonly order: InvoiceOrder }): JSX.
   const errorMessage = useErrorMessage()
   const queryClient = useQueryClient()
 
-  const [isWaiting, setIsWaiting] = useState(false)
-
-  const { isPending, mutateAsync } = useMutation(requestCurrentOrderInvoiceMutation)
-
   const readUntilIssued = async (attemptsLeft: number): Promise<CurrentInvoice> => {
     await wait(ORDER_INVOICE_POLL_MS)
     const invoice = await queryClient.query(currentOrderInvoiceQuery({ orderId: order.id }))
@@ -36,54 +32,42 @@ export const InvoiceButton = ({ order }: { readonly order: InvoiceOrder }): JSX.
     return invoice.status === ORDER_INVOICE_STATUS.ISSUED || attemptsLeft === 1 ? invoice : readUntilIssued(attemptsLeft - 1)
   }
 
-  const waitForInvoice = async (): Promise<void> => {
-    setIsWaiting(true)
-    const invoice = await readUntilIssued(ORDER_INVOICE_POLL_ATTEMPTS).finally(() => {
-      setIsWaiting(false)
-    })
+  const { isPending, mutate } = useMutation({
+    ...requestCurrentOrderInvoiceMutation,
 
-    if (invoice.status !== ORDER_INVOICE_STATUS.ISSUED) {
-      toast.info(t("invoiceGenerating"))
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
 
-      return
-    }
+    onSuccess: async (requested) => {
+      if (requested.status === ORDER_INVOICE_STATUS.MISSING_DETAILS) {
+        toast.info(t("invoiceNeedsDetails"))
 
-    globalThis.location.href = invoice.url
-  }
+        return
+      }
 
-  const open = async (): Promise<void> => {
-    const invoice = await mutateAsync({ orderId: order.id })
+      const invoice = requested.status === ORDER_INVOICE_STATUS.GENERATING ? await readUntilIssued(ORDER_INVOICE_POLL_ATTEMPTS) : requested
+      if (invoice.status !== ORDER_INVOICE_STATUS.ISSUED) {
+        toast.info(t("invoiceGenerating"))
 
-    if (invoice.status === ORDER_INVOICE_STATUS.MISSING_DETAILS) {
-      toast.info(t("invoiceNeedsDetails"))
+        return
+      }
 
-      return
-    }
-
-    if (invoice.status === ORDER_INVOICE_STATUS.GENERATING) {
-      await waitForInvoice()
-
-      return
-    }
-
-    globalThis.location.href = invoice.url
-  }
-
-  const isBusy = isPending || isWaiting
+      globalThis.location.href = invoice.url
+    },
+  })
 
   return (
     <Button
       aria-label={t("invoiceFor", { reference: order.invoiceNumber ?? order.id })}
-      isDisabled={isBusy}
+      isDisabled={isPending}
       onPress={() => {
-        open().catch((error: unknown) => {
-          toast.error(errorMessage(error))
-        })
+        mutate({ orderId: order.id })
       }}
       size="sm"
       variant="outline"
     >
-      {isBusy && <Spinner />}
+      {isPending && <Spinner />}
       {t("invoice")}
     </Button>
   )

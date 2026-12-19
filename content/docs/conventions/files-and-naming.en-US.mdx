@@ -39,7 +39,7 @@ A constant or helper used by one file stays in that file. It moves out only when
 
 A program imports no other program, and only its own test, `<program>.test.ts`, imports it: `src/__test__/program-imports.test.ts` fails on any other import of a program in a folder of `PROGRAM_FOLDERS` (`src/platform/programs.ts`) from the root configuration files, `src/`, `e2e/`, `remotion/` or `scripts/`. When two programs need the same code, or a test of something else needs a program's code, that code moves to `src/platform/`.
 
-Cloudflare code sits in two folders by what it is for: `src/platform/` is how the app runs on the Worker, with its bindings, build output, deployment and local and dev servers, and `src/integrations/cloudflare/` holds the Cloudflare products the app uses as features, Analytics Engine today.
+Cloudflare code sits in two folders by what it is for: `src/platform/` is how the app runs on the Worker, with its bindings, build output, deployment and local and dev servers, and `src/integrations/cloudflare/` holds the Cloudflare products the app uses as features, today Analytics Engine, and the R2 calls the features share, such as deleting objects in calls of the size R2 takes (`r2.utils.ts`).
 
 `src/__test__/source-layout.test.ts` fails when a file in `src/lib` or `src/modules/_core/utils` exports a hand-written constant, when a constants file exports a function, when `src/lib` or `src/data` holds a file named after a vendor of `src/integrations`, and when a file in `src/data` holds a class list, imports from `src/presentation` or `lucide-react` (only `navigation.ts` may, for its icons), or is read by fewer than two files, only by files of `src/presentation` or only by files of `e2e` and programs.
 

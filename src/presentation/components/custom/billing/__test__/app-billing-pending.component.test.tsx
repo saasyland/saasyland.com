@@ -56,7 +56,7 @@ const subscriptionOf = (id: string): Subscription["current"] => ({
 
 const renderAt = ({ cache, path, ui }: { readonly cache?: Cache; readonly path: string; readonly ui: ReactElement }) => {
   const queryClient = new QueryClient()
-  if (cache !== undefined) {
+  if (cache) {
     queryClient.setQueryData(currentOrdersQuery.queryKey, { orders: cache.orders.map((id) => orderOf(id)) })
     queryClient.setQueryData(currentSubscriptionsQuery.queryKey, { subscriptions: cache.subscriptions.map((id) => subscriptionOf(id)) })
   }

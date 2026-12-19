@@ -33,6 +33,8 @@ import { ProductFaqList } from "~/src/presentation/components/custom/product-pag
 import { ProductItems } from "~/src/presentation/components/custom/product-pages/product-items"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
 import { ProductSection } from "~/src/presentation/components/custom/product-pages/product-section"
+import { ProductSectionContent } from "~/src/presentation/components/custom/product-pages/product-section-content"
+import { ProductSectionLead } from "~/src/presentation/components/custom/product-pages/product-section-lead"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
@@ -113,47 +115,58 @@ const TanstackStartPage = (): JSX.Element => {
         </CommandCard>
       </ContentPage>
 
-      <ProductSection lead={t.rich("tree.lead", { ...VALUES, ...CODE_TAGS })} title={t("tree.title")}>
-        <div className="max-w-3xl">
-          <GeneratedTree />
-          <p className="mt-4 text-spec text-pretty text-muted-foreground">{t.rich("tree.note", { ...VALUES, ...CODE_TAGS })}</p>
-        </div>
+      <ProductSection title={t("tree.title")}>
+        <ProductSectionLead>{t.rich("tree.lead", { ...VALUES, ...CODE_TAGS })}</ProductSectionLead>
+        <ProductSectionContent>
+          <div className="max-w-3xl">
+            <GeneratedTree />
+            <p className="mt-4 text-spec text-pretty text-muted-foreground">{t.rich("tree.note", { ...VALUES, ...CODE_TAGS })}</p>
+          </div>
+        </ProductSectionContent>
       </ProductSection>
 
-      <ProductSection lead={t("modules.lead")} title={t("modules.title")}>
-        <ProductItems
-          items={MODULES.map((id) => ({
-            body: t.rich(`modules.items.${id}.body`, { ...VALUES, ...CODE_TAGS }),
-            id,
-            label: t(`modules.items.${id}.label`),
-          }))}
-        />
+      <ProductSection title={t("modules.title")}>
+        <ProductSectionLead>{t("modules.lead")}</ProductSectionLead>
+        <ProductSectionContent>
+          <ProductItems
+            items={MODULES.map((id) => ({
+              body: t.rich(`modules.items.${id}.body`, { ...VALUES, ...CODE_TAGS }),
+              id,
+              label: t(`modules.items.${id}.label`),
+            }))}
+          />
+        </ProductSectionContent>
       </ProductSection>
 
-      <ProductSection lead={t("today.lead")} title={t("today.title")}>
-        <div className={ROADMAP_CLASSNAME}>
-          <CliRoadmapToday />
-          <CliRoadmapNotes />
-          <CliRoadmapLater />
-          <p>{t.rich("today.roadmap", TAGS)}</p>
-        </div>
+      <ProductSection title={t("today.title")}>
+        <ProductSectionLead>{t("today.lead")}</ProductSectionLead>
+        <ProductSectionContent>
+          <div className={ROADMAP_CLASSNAME}>
+            <CliRoadmapToday />
+            <CliRoadmapNotes />
+            <CliRoadmapLater />
+            <p>{t.rich("today.roadmap", TAGS)}</p>
+          </div>
+        </ProductSectionContent>
       </ProductSection>
 
-      <ProductSection
-        lead={t("compare.lead", { date: format.dateTime(KITS_CHECKED_ON, KITS_CHECKED_DATE_FORMAT) })}
-        title={t("compare.title")}
-      >
-        <KitComparison />
+      <ProductSection title={t("compare.title")}>
+        <ProductSectionLead>{t("compare.lead", { date: format.dateTime(KITS_CHECKED_ON, KITS_CHECKED_DATE_FORMAT) })}</ProductSectionLead>
+        <ProductSectionContent>
+          <KitComparison />
+        </ProductSectionContent>
       </ProductSection>
 
       <ProductSection title={t("faq.title")}>
-        <ProductFaqList
-          entries={QUESTIONS.map((id) => ({
-            answer: t.rich(`faq.items.${id}.answer`, { ...VALUES, ...TAGS }),
-            id,
-            question: t(`faq.items.${id}.question`),
-          }))}
-        />
+        <ProductSectionContent>
+          <ProductFaqList
+            entries={QUESTIONS.map((id) => ({
+              answer: t.rich(`faq.items.${id}.answer`, { ...VALUES, ...TAGS }),
+              id,
+              question: t(`faq.items.${id}.question`),
+            }))}
+          />
+        </ProductSectionContent>
       </ProductSection>
 
       <ProductCallToAction lead={t.rich("cta.lead", TAGS)} title={t("cta.title")}>

@@ -3,6 +3,7 @@ import type { JSX, PropsWithChildren, ReactNode } from "react"
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { ProductActions } from "~/src/presentation/components/custom/product-pages/product-actions"
+import { ProductSectionLead } from "~/src/presentation/components/custom/product-pages/product-section-lead"
 
 type ProductCallToActionProps = PropsWithChildren<{
   readonly lead: ReactNode
@@ -13,7 +14,7 @@ export const ProductCallToAction = ({ children, lead, title }: ProductCallToActi
   <section className="relative border-t border-border">
     <div className={SECTION_CLASSES.CONTAINER}>
       <h2 className="max-w-[20ch] text-headline-peak text-balance text-foreground">{title}</h2>
-      <p className={SECTION_CLASSES.LEAD}>{lead}</p>
+      <ProductSectionLead>{lead}</ProductSectionLead>
       <ProductActions>{children}</ProductActions>
     </div>
   </section>

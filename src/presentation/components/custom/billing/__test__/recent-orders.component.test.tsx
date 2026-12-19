@@ -35,15 +35,9 @@ const orderOf = ({ index, status = POLAR_ORDER_STATUS.PAID }: { readonly index: 
   total: { amount: 249, currency: DEFAULT_CURRENCY_CODE },
 })
 
-const renderOrders = ({
-  orders,
-  ui = <RecentOrders />,
-}: {
-  readonly orders: ReturnType<typeof orderOf>[] | undefined
-  readonly ui?: JSX.Element
-}) => {
+const renderOrders = ({ orders, ui = <RecentOrders /> }: { readonly orders?: ReturnType<typeof orderOf>[]; readonly ui?: JSX.Element }) => {
   const queryClient = new QueryClient()
-  if (orders !== undefined) {
+  if (orders) {
     queryClient.setQueryData(recentOrdersQuery.queryKey, { orders })
   }
 
@@ -72,7 +66,7 @@ describe("recent orders", () => {
     const items = screen.getAllByRole("listitem")
 
     const [newest, refunded] = items
-    if (newest === undefined || refunded === undefined) {
+    if (!newest || !refunded) {
       throw new Error("The recent orders did not render")
     }
 
@@ -95,7 +89,7 @@ describe("recent orders", () => {
   })
 
   it("draws a row per order it will show, or the empty state", () => {
-    const { container, unmount } = renderOrders({ orders: undefined, ui: <RecentOrdersPending /> })
+    const { container, unmount } = renderOrders({ ui: <RecentOrdersPending /> })
     expect(container.querySelectorAll(".divide-y > div")).toHaveLength(RECENT_ORDERS_LIMIT)
     unmount()
 

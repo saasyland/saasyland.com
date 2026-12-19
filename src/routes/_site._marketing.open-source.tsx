@@ -36,6 +36,8 @@ import { ProductFaqList } from "~/src/presentation/components/custom/product-pag
 import { ProductItems } from "~/src/presentation/components/custom/product-pages/product-items"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
 import { ProductSection } from "~/src/presentation/components/custom/product-pages/product-section"
+import { ProductSectionContent } from "~/src/presentation/components/custom/product-pages/product-section-content"
+import { ProductSectionLead } from "~/src/presentation/components/custom/product-pages/product-section-lead"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
@@ -130,22 +132,36 @@ const OpenSourcePage = (): JSX.Element => {
         </CommandCard>
       </ContentPage>
 
-      <ProductSection lead={t("includes.lead")} title={t("includes.title")}>
-        <ProductItems
-          items={INCLUDED.map((id) => ({ body: t(`includes.items.${id}.body`, values), id, label: t(`includes.items.${id}.label`) }))}
-        />
+      <ProductSection title={t("includes.title")}>
+        <ProductSectionLead>{t("includes.lead")}</ProductSectionLead>
+        <ProductSectionContent>
+          <ProductItems
+            items={INCLUDED.map((id) => ({ body: t(`includes.items.${id}.body`, values), id, label: t(`includes.items.${id}.label`) }))}
+          />
+        </ProductSectionContent>
       </ProductSection>
 
-      <ProductSection id={CLI_SECTION_ID} lead={t("cli.lead")} title={t("cli.title")}>
-        <CloneOrGenerate />
+      <ProductSection id={CLI_SECTION_ID} title={t("cli.title")}>
+        <ProductSectionLead>{t("cli.lead")}</ProductSectionLead>
+        <ProductSectionContent>
+          <CloneOrGenerate />
+        </ProductSectionContent>
       </ProductSection>
 
-      <ProductSection lead={t.rich("licence.body", TAGS)} title={t("licence.title")} />
+      <ProductSection title={t("licence.title")}>
+        <ProductSectionLead>{t.rich("licence.body", TAGS)}</ProductSectionLead>
+      </ProductSection>
 
       <ProductSection title={t("faq.title")}>
-        <ProductFaqList
-          entries={QUESTIONS.map((id) => ({ answer: t.rich(`faq.items.${id}.answer`, TAGS), id, question: t(`faq.items.${id}.question`) }))}
-        />
+        <ProductSectionContent>
+          <ProductFaqList
+            entries={QUESTIONS.map((id) => ({
+              answer: t.rich(`faq.items.${id}.answer`, TAGS),
+              id,
+              question: t(`faq.items.${id}.question`),
+            }))}
+          />
+        </ProductSectionContent>
       </ProductSection>
 
       <ProductCallToAction lead={t.rich("cta.lead", TAGS)} title={t("cta.title")}>

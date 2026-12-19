@@ -45,7 +45,7 @@ afterEach(() => {
 
 const pageOf = (route: typeof OpenSourceRoute | typeof TanstackStartRoute) => {
   const Page = route.options.component
-  if (Page === undefined) {
+  if (!Page) {
     throw new Error("The route has no page component")
   }
 
@@ -81,7 +81,7 @@ type GraphNode = zod.infer<typeof nodeSchema>
 
 const structuredGraph = (container: HTMLElement): GraphNode[] => {
   const script = container.querySelector(STRUCTURED_DATA)
-  if (script === null) {
+  if (!script) {
     throw new Error("The page has no structured data")
   }
 
@@ -90,7 +90,7 @@ const structuredGraph = (container: HTMLElement): GraphNode[] => {
 
 const nodeOf = ({ graph, type }: { readonly graph: readonly GraphNode[]; readonly type: string }): GraphNode => {
   const node = graph.find((entry) => entry["@type"] === type)
-  if (node === undefined) {
+  if (!node) {
     throw new Error(`The structured data has no ${type}`)
   }
 

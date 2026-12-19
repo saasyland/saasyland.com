@@ -3,7 +3,7 @@ import { resolve } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import {
   type LatestVersion,
   type OutdatedDependency,
@@ -22,7 +22,6 @@ import { type SkillsLock, readSkillsLock } from "~/src/platform/toolchain/skills
 export const UPDATE_COMMAND = "bun run deps:update"
 export const UP_TO_DATE_COMMENT = "Every dependency, agent skill and GitHub Action is on its latest version."
 
-const SUCCESS_EXIT_CODE = 0
 const SHORT_COMMIT_LENGTH = 7
 const UNKNOWN_COMMIT = "unknown"
 

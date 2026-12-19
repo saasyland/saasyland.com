@@ -1,6 +1,6 @@
 import { vi } from "vite-plus/test"
 
-const FALLBACK_TYPE = "image/png"
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 
 interface Drawing {
   readonly args: readonly number[]
@@ -20,7 +20,7 @@ export const stubImageEncoding = ({
   decodes = true,
   decoding = Promise.resolve(),
   draws = true,
-  encodes = ["image/webp", "image/jpeg"],
+  encodes = [CONTENT_TYPE.WEBP, CONTENT_TYPE.JPEG],
 }: CanvasOptions = {}) => {
   const bitmap = { close: vi.fn(), height: 1000, width: 2000 }
   const drawings: Drawing[] = []
@@ -51,7 +51,7 @@ export const stubImageEncoding = ({
     }
 
     convertToBlob({ type }: { readonly type: string }) {
-      return Promise.resolve(new Blob([String(this.width)], { type: encodes.includes(type) ? type : FALLBACK_TYPE }))
+      return Promise.resolve(new Blob([String(this.width)], { type: encodes.includes(type) ? type : CONTENT_TYPE.PNG }))
     }
   }
 

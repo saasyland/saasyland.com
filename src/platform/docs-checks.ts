@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
 const NOT_OPEN = -1
 const NOTHING_IGNORED_STATUS = 1
@@ -71,7 +71,7 @@ export const gitOutput = ({
     maxBuffer: GIT_OUTPUT_BYTES,
   })
 
-  if (status !== 0 && status !== NOTHING_IGNORED_STATUS) {
+  if (status !== SUCCESS_EXIT_CODE && status !== NOTHING_IGNORED_STATUS) {
     throw new Error(`git ${args.join(" ")} failed: ${stderr}`)
   }
 
@@ -92,5 +92,5 @@ export const reportedStatus = ({ passed, problems }: { readonly passed: string; 
 
   process.stdout.write(`${passed}\n`)
 
-  return 0
+  return SUCCESS_EXIT_CODE
 }

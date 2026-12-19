@@ -76,6 +76,8 @@ const SCRIPT_ARGUMENTS_START = 2
 
 export const FAILURE_EXIT_CODE = 1
 
+export const SUCCESS_EXIT_CODE = 0
+
 export const scriptArguments = (): string[] => process.argv.slice(SCRIPT_ARGUMENTS_START)
 
 export interface Program {

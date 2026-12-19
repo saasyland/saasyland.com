@@ -2,14 +2,13 @@ import { globSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
+import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
 import { isNewer } from "~/src/platform/toolchain/dependencies"
 
 export const WORKFLOW_FILES: readonly string[] = [".github/workflows/*.yml", ".github/actions/**/action.yml"]
 export const COMMIT = /^[\da-f]{40}$/u
 export const RELEASE_TAG = /^v?\d+\.\d+\.\d+$/u
 
-const SUCCESS_EXIT_CODE = 0
 const LINE_BREAK = "\n"
 const PEELED_SUFFIX = "^{}"
 const VERSION_PREFIX = /^v/u

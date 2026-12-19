@@ -8,19 +8,9 @@ type GetSessionResult = Awaited<ReturnType<typeof auth.api.getSession>>
 type SessionResult = NonNullable<GetSessionResult>
 type BanUserResult = Awaited<ReturnType<typeof auth.api.banUser>>
 
-const readJsonNull = (): null => {
-  const value: unknown = JSON.parse("null")
+export const createMissingAuthSessionResult = (): GetSessionResult => null
 
-  if (value !== null) {
-    throw new Error("Expected JSON null")
-  }
-
-  return value
-}
-
-export const createMissingAuthSessionResult = (): GetSessionResult => readJsonNull()
-
-export const createNullableStringNull = (): string | null => readJsonNull()
+export const createNullableStringNull = (): string | null => null
 
 interface FixtureUserOverrides {
   readonly role?: string

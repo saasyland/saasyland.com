@@ -2,7 +2,6 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { expect, vi } from "vite-plus/test"
 
 import { LOCAL_HOSTS } from "~/src/platform/local-server"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { polarDiscount } from "~/src/platform/testing/lib/polar"
 
 import { POLAR_SERVER } from "~/src/integrations/polar/polar.boot"
@@ -76,12 +75,12 @@ export const fixedPrice = ({
   created_at: CREATED_AT,
   id: `price-${tier}`,
   is_archived: false,
-  modified_at: JSON_NULL,
+  modified_at: null,
   price_amount: TIER_PRICES[tier] * 100,
   price_currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
   product_id: PRODUCT_IDS[tier],
   source: "catalog",
-  tax_behavior: JSON_NULL,
+  tax_behavior: null,
   ...fields,
 })
 
@@ -90,14 +89,14 @@ export const customPrice = (tier: LicenseTier): models.ProductPriceCustom => ({
   created_at: CREATED_AT,
   id: `custom-price-${tier}`,
   is_archived: false,
-  maximum_amount: JSON_NULL,
+  maximum_amount: null,
   minimum_amount: 100,
-  modified_at: JSON_NULL,
-  preset_amount: JSON_NULL,
+  modified_at: null,
+  preset_amount: null,
   price_currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
   product_id: PRODUCT_IDS[tier],
   source: "catalog",
-  tax_behavior: JSON_NULL,
+  tax_behavior: null,
 })
 
 export const BENEFIT_FIELDS = {
@@ -105,7 +104,7 @@ export const BENEFIT_FIELDS = {
   deletable: true,
   is_deleted: false,
   metadata: {},
-  modified_at: JSON_NULL,
+  modified_at: null,
   organization_id: ORGANIZATION_ID,
   selectable: true,
   visibility: "public",
@@ -124,8 +123,8 @@ export const licenseKeys = ({
   id: `license-keys-${tier}`,
   properties: {
     activations: { enable_customer_admin: true, limit: LICENSE_ACTIVATION_LIMITS[tier] },
-    expires: JSON_NULL,
-    limit_usage: JSON_NULL,
+    expires: null,
+    limit_usage: null,
     prefix: "SAASYLAND",
     ...properties,
   },
@@ -136,14 +135,14 @@ export const customBenefit = (tier: LicenseTier): models.BenefitCustom => ({
   ...BENEFIT_FIELDS,
   description: `${tier} welcome note`,
   id: `custom-${tier}`,
-  properties: { note: JSON_NULL },
+  properties: { note: null },
   type: POLAR_BENEFIT_TYPE.CUSTOM,
 })
 
 export const CUSTOM_FIELD_FIELDS = {
   created_at: CREATED_AT,
   metadata: {},
-  modified_at: JSON_NULL,
+  modified_at: null,
   organization_id: ORGANIZATION_ID,
 } as const
 
@@ -181,18 +180,18 @@ export const attached = ({
 
 export const PRODUCT_FIELDS = {
   created_at: CREATED_AT,
-  description: JSON_NULL,
+  description: null,
   is_archived: false,
   is_recurring: false,
   metadata: {},
-  meter_interval: JSON_NULL,
-  meter_interval_count: JSON_NULL,
-  modified_at: JSON_NULL,
+  meter_interval: null,
+  meter_interval_count: null,
+  modified_at: null,
   organization_id: ORGANIZATION_ID,
-  recurring_interval: JSON_NULL,
-  recurring_interval_count: JSON_NULL,
-  trial_interval: JSON_NULL,
-  trial_interval_count: JSON_NULL,
+  recurring_interval: null,
+  recurring_interval_count: null,
+  trial_interval: null,
+  trial_interval_count: null,
   visibility: "public",
 } as const
 
@@ -227,7 +226,7 @@ export const webhookEndpoint = ({
   events: POLAR_EVENTS,
   format: POLAR_WEBHOOK_FORMAT.RAW,
   id: `endpoint-${url}`,
-  modified_at: JSON_NULL,
+  modified_at: null,
   organization_id: ORGANIZATION_ID,
   secret: WEBHOOK_SECRET,
   url,
@@ -244,9 +243,9 @@ export const organization = ({
   readonly featureSettings: models.Organization["feature_settings"]
   readonly taxBehavior?: models.Organization["default_tax_behavior"]
 }): models.Organization => ({
-  account_id: JSON_NULL,
+  account_id: null,
   allow_customer_updates: true,
-  avatar_url: JSON_NULL,
+  avatar_url: null,
   capabilities: {
     api_access: true,
     checkout_payments: true,
@@ -276,15 +275,15 @@ export const organization = ({
   default_presentment_currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
   default_tax_behavior: taxBehavior,
   details_submitted_at: CREATED_AT,
-  dispute_settings: { auto_accept_below_amount: JSON_NULL },
-  email: JSON_NULL,
+  dispute_settings: { auto_accept_below_amount: null },
+  email: null,
   embed_hosts: [...embedHosts],
   feature_settings: featureSettings,
   id: ORGANIZATION_ID,
-  modified_at: JSON_NULL,
+  modified_at: null,
   name: "SaaSy Land",
-  onboarding_resubmission_requested_at: JSON_NULL,
-  payout_account_id: JSON_NULL,
+  onboarding_resubmission_requested_at: null,
+  payout_account_id: null,
   proration_behavior: "prorate",
   slug: "saasyland",
   socials: [],
@@ -297,7 +296,7 @@ export const organization = ({
     prevent_trial_abuse: false,
     proration_behavior: "prorate",
   },
-  website: JSON_NULL,
+  website: null,
 })
 
 export const regionalDiscount = ({

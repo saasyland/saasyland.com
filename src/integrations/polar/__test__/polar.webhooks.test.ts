@@ -2,7 +2,6 @@ import { execFileSync } from "node:child_process"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { packageManagerExecutable } from "~/src/platform/executables"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import {
   POLAR_API_VERSION,
   type PolarProduct,
@@ -45,7 +44,7 @@ const PRODUCT = {
 const CUSTOMER = polarCustomer({ externalId: "billing-customer", organizationId: "organization-billing" })
 
 const ORDER = polarOrder({
-  checkoutId: JSON_NULL,
+  checkoutId: null,
   customer: CUSTOMER,
   metadata: {},
   product: PRODUCT,

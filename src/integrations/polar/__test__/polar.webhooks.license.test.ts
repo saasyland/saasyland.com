@@ -1,7 +1,6 @@
 import type { webhooks } from "@polar-sh/sdk/2026-10"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { POLAR_API_VERSION, type PolarProduct, polarCustomer, polarOrder } from "~/src/platform/testing/lib/polar"
 import { createPolarDispute, createPolarOrder, grantPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
 
@@ -42,7 +41,7 @@ const PRODUCT = {
 } as const satisfies PolarProduct
 
 const ORDER = polarOrder({
-  checkoutId: JSON_NULL,
+  checkoutId: null,
   customer: polarCustomer({ externalId: "billing-customer", organizationId: "organization-billing" }),
   metadata: {},
   product: PRODUCT,

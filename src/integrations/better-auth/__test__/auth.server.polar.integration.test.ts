@@ -4,7 +4,6 @@ import { checkout } from "@polar-sh/better-auth"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { type PolarProduct, polarCustomer, polarOrder, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 
@@ -33,14 +32,14 @@ const PRODUCT = {
   id: "product-sample",
   name: "Sample",
   price: { amount: 1000, currency: DEFAULT_CURRENCY_CODE },
-  recurringInterval: JSON_NULL,
+  recurringInterval: null,
 } as const satisfies PolarProduct
 
 const portal = (headers: Headers) => auth.handler(new Request(new URL(ROUTES.API.AUTH.CUSTOMER_PORTAL, TEST_APP_URL), { headers }))
 
 const deliver = async (type: models.WebhookEventType): Promise<number> => {
   const order = polarOrder({
-    checkoutId: JSON_NULL,
+    checkoutId: null,
     customer: polarCustomer({ externalId: "user-sample", organizationId: env.POLAR_ORGANIZATION_ID }),
     metadata: {},
     product: PRODUCT,

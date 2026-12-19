@@ -4,7 +4,6 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { createHash } from "node:crypto"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
@@ -77,7 +76,7 @@ describe("the unmatched order alert", () => {
   })
 
   it("says so when the order carries no customer email or name, and a reply goes to the support address", async () => {
-    await sendUnmatchedOrderAlert({ order: order({ email: JSON_NULL, name: JSON_NULL }), tier: LICENSE_TIER.CORE })
+    await sendUnmatchedOrderAlert({ order: order({ email: null, name: null }), tier: LICENSE_TIER.CORE })
 
     const { replyTo, text } = onlyAlert()
     expect(text.split(messages.notGiven)).toHaveLength(3)

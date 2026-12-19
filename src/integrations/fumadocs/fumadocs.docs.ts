@@ -36,17 +36,14 @@ import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
-  const [{ docsContent }, pages] = await Promise.all([
-    import("~/src/presentation/components/custom/docs/docs-content"),
-    loadDocsPages(getCurrentLocale()),
-  ])
+  const [{ preloadDocsContent }, pages] = await Promise.all([import("~/src/lib/docs-content"), loadDocsPages(getCurrentLocale())])
   const page = new Map(Object.entries(pages)).get(splat)
 
   if (page === undefined) {
     throw notFound()
   }
 
-  await docsContent.preload(page.path)
+  await preloadDocsContent(page.path)
 
   return page
 }
@@ -107,9 +104,9 @@ export const loadChangelog = async (): Promise<ChangelogPage> => {
 
 export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPage> => {
   const locale = getCurrentLocale()
-  const [{ CHANGELOG_DAYS }, { changelogPage }, docsPages] = await Promise.all([
+  const [{ CHANGELOG_DAYS }, { preloadChangelogContent }, docsPages] = await Promise.all([
     import("virtual:changelog-pages"),
-    import("~/src/presentation/components/custom/changelog/changelog-page-content"),
+    import("~/src/lib/changelog-content"),
     loadDocsPages(locale),
   ])
   const page = Number(pageParam)
@@ -124,7 +121,7 @@ export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPag
   const pathname = changelogPagePath(page)
   const [{ description, title }] = await Promise.all([
     loadPageMetadata({ locale, namespace: CHANGELOG_NAMESPACE, values: { page, pages } }),
-    changelogPage.preload(path),
+    preloadChangelogContent(path),
   ])
 
   return {

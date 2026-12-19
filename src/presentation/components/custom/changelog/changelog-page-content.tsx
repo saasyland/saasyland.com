@@ -1,45 +1,24 @@
-import { type JSX, use } from "react"
+import type { ComponentProps, JSX } from "react"
 
-import { CHANGELOG_PAGES } from "virtual:changelog-pages"
+import { useTranslations } from "use-intl/react"
 
-import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
+import { useChangelogContent } from "~/src/hooks/use-changelog-content"
 
-import { DocsArticle, type DocsArticleToc } from "~/src/presentation/components/custom/docs/docs-content"
+import { DocsArticle } from "~/src/presentation/components/custom/docs/docs-article"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 
-type ChangelogPageModule = Awaited<ReturnType<(typeof CHANGELOG_PAGES)[string]>>
-
-type ChangelogPageProps = Pick<DocsPage, "description" | "title"> & DocsArticleToc
-
-const pageImports = new Map(Object.entries(CHANGELOG_PAGES))
-const loading = new Map<string, Promise<ChangelogPageModule>>()
-const loaded = new Map<string, ChangelogPageModule>()
-
-const loadPage = (path: string): Promise<ChangelogPageModule> => {
-  const started = loading.get(path) ?? pageImports.get(path)?.()
-  if (started === undefined) {
-    throw new Error(`No changelog page at ${path}`)
-  }
-
-  loading.set(path, started)
-
-  return started
+interface ChangelogPageContentProps extends Pick<ComponentProps<typeof DocsArticle>, "description" | "title" | "toc"> {
+  readonly path: string
 }
 
-const ChangelogPageContent = ({ description, path, title, toc, tocTitle }: ChangelogPageProps & { readonly path: string }): JSX.Element => {
-  const { default: Mdx } = loaded.get(path) ?? use(loadPage(path))
+export const ChangelogPageContent = ({ description, path, title, toc }: ChangelogPageContentProps): JSX.Element => {
+  const t = useTranslations("components.custom.changelog-page")
+
+  const { default: Mdx } = useChangelogContent(path)
 
   return (
-    <DocsArticle description={description} title={title} toc={toc} tocTitle={tocTitle}>
+    <DocsArticle description={description} title={title} toc={toc} tocTitle={t("allDays")}>
       <Mdx components={mdxComponents} />
     </DocsArticle>
   )
-}
-
-export const changelogPage = {
-  preload: async (path: string): Promise<void> => {
-    loaded.set(path, await loadPage(path))
-  },
-
-  useContent: (props: ChangelogPageProps & { readonly path: string }): JSX.Element => <ChangelogPageContent {...props} />,
 }

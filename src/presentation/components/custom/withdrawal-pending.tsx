@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { ContentPagePending } from "~/src/presentation/components/custom/content-page"
+import { ContentPagePending } from "~/src/presentation/components/custom/content-page-pending"
 
 const STATEMENT_FIELDS = ["name", "email", "reference"] as const
 

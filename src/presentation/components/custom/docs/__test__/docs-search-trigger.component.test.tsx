@@ -8,7 +8,8 @@ import { expect, it } from "vite-plus/test"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { DocsFullSearchTrigger, DocsSearchTrigger } from "~/src/presentation/components/custom/docs/docs-search-trigger"
+import { DocsFullSearchTrigger } from "~/src/presentation/components/custom/docs/docs-full-search-trigger"
+import { DocsSearchTrigger } from "~/src/presentation/components/custom/docs/docs-search-trigger"
 
 import fumadocsMessages from "~/messages/en-US/fumadocs.json"
 

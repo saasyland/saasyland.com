@@ -15,7 +15,7 @@ import pagesBlogMessages from "~/messages/en-US/pages.blog.json"
 import { ROUTES } from "~/src/routes"
 
 vi.mock("~/src/presentation/components/custom/blog/blog-content", () => ({
-  blogContent: { useContent: vi.fn(() => <p>Article content</p>) },
+  BlogContent: () => <p>Article content</p>,
 }))
 
 prepareBlogTestEnvironment()

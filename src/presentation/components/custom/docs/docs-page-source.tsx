@@ -8,11 +8,11 @@ import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
 const EDIT_URL = `${APP_GITHUB_URL}/edit/main/content/docs/`
 
-export interface DocsPageSourceProps extends Pick<DocsPage, "path"> {
-  readonly modified?: DocsPage["modified"] | undefined
+interface DocsPageSourceProps {
+  readonly page: Pick<DocsPage, "modified" | "path">
 }
 
-export const DocsPageSource = ({ modified, path }: DocsPageSourceProps): JSX.Element => {
+export const DocsPageSource = ({ page: { modified, path } }: DocsPageSourceProps): JSX.Element => {
   const t = useTranslations("fumadocs")
   const format = useFormatter()
 

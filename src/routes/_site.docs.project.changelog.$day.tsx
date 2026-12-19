@@ -8,7 +8,7 @@ import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 import { docsPageLink } from "~/src/lib/docs-link"
 
-import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
+import { DocsNotFound } from "~/src/presentation/components/custom/docs/docs-not-found"
 
 export const Route = createFileRoute("/_site/docs/project/changelog/$day")({
   beforeLoad: async ({ params }) => {

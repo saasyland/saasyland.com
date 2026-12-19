@@ -3,7 +3,9 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { DocsIndexPending, DocsPagePending, DocsPending } from "~/src/presentation/components/custom/docs/docs-pending"
+import { DocsIndexPending } from "~/src/presentation/components/custom/docs/docs-index-pending"
+import { DocsPagePending } from "~/src/presentation/components/custom/docs/docs-page-pending"
+import { DocsPending } from "~/src/presentation/components/custom/docs/docs-pending"
 
 const BREADCRUMB = 1
 

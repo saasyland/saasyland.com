@@ -28,16 +28,16 @@ import { Table, TableBody, TableCaption, TableCell, TableHead, TableHeader, Tabl
 import { ActivationLimit } from "~/src/presentation/components/custom/activation-limit"
 import { HeadStartTable } from "~/src/presentation/components/custom/blog/head-start-table"
 import { PostFaq } from "~/src/presentation/components/custom/blog/post-faq"
-import { ChangelogDays, ChangelogLinks } from "~/src/presentation/components/custom/changelog/changelog-links"
+import { ChangelogDays } from "~/src/presentation/components/custom/changelog/changelog-days"
+import { ChangelogLinks } from "~/src/presentation/components/custom/changelog/changelog-links"
 import { ChangelogPager } from "~/src/presentation/components/custom/changelog/changelog-pager"
-import {
-  CliRoadmapLater,
-  CliRoadmapNext,
-  CliRoadmapNotes,
-  CliRoadmapToday,
-  CliRoadmapWorkingOn,
-} from "~/src/presentation/components/custom/cli-roadmap"
-import { DocsMap, SectionPages } from "~/src/presentation/components/custom/docs/docs-map"
+import { CliRoadmapLater } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-later"
+import { CliRoadmapNext } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-next"
+import { CliRoadmapNotes } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-notes"
+import { CliRoadmapToday } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-today"
+import { CliRoadmapWorkingOn } from "~/src/presentation/components/custom/cli-roadmap/cli-roadmap-working-on"
+import { DocsMap } from "~/src/presentation/components/custom/docs/docs-map"
+import { SectionPages } from "~/src/presentation/components/custom/docs/section-pages"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { LegalNotice } from "~/src/presentation/components/custom/legal-notice"
 import { MDX_HEADINGS } from "~/src/presentation/components/custom/mdx-heading"

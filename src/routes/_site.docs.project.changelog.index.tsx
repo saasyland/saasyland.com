@@ -5,21 +5,20 @@ import { useTranslations } from "use-intl/react"
 
 import { docsHead, docsStructuredData, loadChangelog } from "~/src/integrations/fumadocs/fumadocs.docs"
 
-import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
-import { docsContent } from "~/src/presentation/components/custom/docs/docs-content"
-import { DocsPagePending } from "~/src/presentation/components/custom/docs/docs-pending"
+import { DocsContent } from "~/src/presentation/components/custom/docs/docs-content"
+import { DocsNotFound } from "~/src/presentation/components/custom/docs/docs-not-found"
+import { DocsPagePending } from "~/src/presentation/components/custom/docs/docs-page-pending"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const ChangelogFirstPage = (): JSX.Element => {
   const page = Route.useLoaderData()
   const t = useTranslations("components.custom.changelog-page")
-  const content = docsContent.useContent({ article: { toc: page.toc, tocTitle: t("allDays") }, page })
 
   return (
     <>
       <StructuredData data={docsStructuredData(page)} />
       <Suspense fallback={<DocsPagePending />} key={page.path}>
-        {content}
+        <DocsContent page={page} toc={page.toc} tocTitle={t("allDays")} />
       </Suspense>
     </>
   )

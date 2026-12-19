@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { expect, it } from "vite-plus/test"
 
+import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -14,15 +15,15 @@ const GERMAN = "de-DE"
 const PATH = "getting-started/installation.de-DE.mdx"
 const MODIFIED = "2026-12-09T23:30:00.000Z"
 
-const renderSource = (modified?: string) =>
+const renderSource = (page: Partial<Pick<DocsPage, "modified">> = {}) =>
   render(
     <IntlProvider formats={I18N.FORMATS} locale={GERMAN} messages={getTestMessages(GERMAN)} timeZone="Pacific/Kiritimati">
-      <DocsPageSource modified={modified} path={PATH} />
+      <DocsPageSource page={{ path: PATH, ...page }} />
     </IntlProvider>,
   )
 
 it("names the day the page last changed in the reader's language, on the calendar day of its commit wherever the reader is", () => {
-  renderSource(MODIFIED)
+  renderSource({ modified: MODIFIED })
   const time = screen.getByText("9. Dezember 2026")
 
   expect(time.tagName).toBe("TIME")
@@ -31,7 +32,7 @@ it("names the day the page last changed in the reader's language, on the calenda
 })
 
 it("links the page's own file in the repository's editor on GitHub", () => {
-  renderSource(MODIFIED)
+  renderSource({ modified: MODIFIED })
 
   expect(screen.getByRole("link", { name: germanMessages.page.edit })).toHaveAttribute(
     "href",

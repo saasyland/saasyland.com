@@ -4,7 +4,7 @@ import { Link, useParams, usePathname, useRouter } from "fumadocs-core/framework
 import { TanstackProvider } from "fumadocs-core/framework/tanstack"
 import { expect, it } from "vite-plus/test"
 
-import { DocsFramework, docsPathname } from "~/src/presentation/components/custom/docs/docs-framework"
+import { DocsFramework } from "~/src/presentation/components/custom/docs/docs-framework"
 
 import { ROUTES } from "~/src/routes"
 
@@ -22,15 +22,6 @@ const Probe = () => {
     </>
   )
 }
-
-it.each([
-  [`${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/2`, ROUTES.DOCS.PROJECT.CHANGELOG.INDEX],
-  [`/pl-PL${ROUTES.DOCS.PROJECT.CHANGELOG.PAGE.BASE}/12`, `/pl-PL${ROUTES.DOCS.PROJECT.CHANGELOG.INDEX}`],
-  [ROUTES.DOCS.PROJECT.CHANGELOG.INDEX, ROUTES.DOCS.PROJECT.CHANGELOG.INDEX],
-  [ROUTES.DOCS.PROJECT.ROADMAP, ROUTES.DOCS.PROJECT.ROADMAP],
-])("gives the docs the changelog's own address on each of its older pages, %s", (pathname, docs) => {
-  expect(docsPathname(pathname)).toBe(docs)
-})
 
 it("shows the docs the changelog as the current page on an older page of it, with the router's links, params and navigation", async () => {
   const router = createRouter({

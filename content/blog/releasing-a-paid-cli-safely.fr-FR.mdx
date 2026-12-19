@@ -423,8 +423,10 @@ Le workflow de publication, la configuration de Changesets et les champs des paq
 La vérification ne s’arrête pas à la publication. La suite de parcours du site s’exécute selon la planification <RepositoryFact name="journeySchedule" /> en UTC : elle achète chaque forfait dans le bac à sable de Polar sur le déploiement de preview, puis pilote la CLI publiée, directement depuis npm, à travers l’activation, les limites de machines, la désactivation et le remboursement qui met fin à la licence :
 
 ```ts title="e2e/deployed/cli.ts"
-const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
 ```
+
+Le parcours, le projet `deployed`, prend la version de l’étiquette beta, celle qu’installe un visiteur. Les tests navigateur de chaque pull request exécutent à la place la version que fixe `package.json`, si bien qu’une nouvelle version ne peut pas changer leur résultat.
 
 Le principe est celui par lequel cet article a commencé. Les agents peuvent faire tout ce qui est réversible, ou ce qu’une étape ultérieure rattrapera. Une personne détient les étapes qui ne sont ni l’un ni l’autre, grâce à un facteur que les agents ne peuvent pas détenir.
 

@@ -70,7 +70,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
 - `e2e/data/<feature>.pages.ts` と `e2e/data/<feature>.seed.ts`: 各機能のページ（`accessibility.spec.ts` と `workspaces.spec.ts` が訪れます）と、テスト用データベースに入るその機能の行とメディア。各リストは `e2e/data/pages.ts` の `ENTRIES` と `scripts/seed-test.ts` がインポートします。
 - `e2e/data/<feature>.flows.ts`: 各機能のフロー。それぞれに、そのフローをエンドツーエンドで証明するテスト、またはテストがない理由を記載し、`src/platform/flow-inventory.ts` の `FLOWS` がインポートします。[テストカバレッジ](/docs/testing/coverage)を参照してください。
 - `e2e/global-setup.ts`: スイートのポートで動いているサーバーが別のワークツリーのものであれば実行を止める、グローバルセットアップ。
-- `e2e/deployed/`: 同じ設定の `deployed` プロジェクトである[ジャーニースイート](#journey-suite)。`published-cli.spec.ts` は `e2e/deployed/cli.ts` の `runCli` で公開済みの CLI をテスト用 Worker に対して実行するため、ブラウザースイートには npm レジストリが必要です。
+- `e2e/deployed/`: 同じ設定の `deployed` プロジェクトである[ジャーニースイート](#journey-suite)。`published-cli.spec.ts` は `e2e/deployed/cli.ts` の `runCli` で公開済みの CLI をテスト用 Worker に対して実行するため、ブラウザースイートには npm レジストリが必要です。実行するのは `package.json` が固定する `@saasyland/stack` のリリースである `PINNED_CLI_SPEC` なので、`beta` タグに新しいリリースが出てもプルリクエストの結果は変わりません。タグに従うのは `deployed` プロジェクトだけです（`publishedCliSpec`）。
 
 テスト用 Worker は、各機能が `e2e/data/<feature>.worker.ts` で宣言し、`src/platform/testing/worker.ts` の `ENTRIES` がインポートしたものを実行します。ライセンス機能は Polar のモックにテスト用のライセンスキーを登録し、Resend はキャプチャしたメールを読み取る `/__test/emails` を、ニュースレター機能は購読者の状態を読み取る `/__test/newsletter` を公開します。`src/platform/testing/worker.ts` から起動するのは `test` ビルドの Worker だけです。`src/platform/build/verify-build.ts` は、Worker に `e2e/` か `src/platform/testing/` のモジュールを含む `preview` または `production` のビルドを失敗させるので、モックも `/__test/` のエンドポイントもデプロイされる Worker には入りません。また、それらを一つも含まない `test` ビルドも失敗させます。そのときはチェックがそれらを見分けられなくなっているからです。
 

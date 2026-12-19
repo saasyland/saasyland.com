@@ -37,6 +37,8 @@ Uma frase é polonês ou é código. O inglês aparece num texto polonês só co
 - Títulos, botões e itens de menu só têm maiúscula na primeira palavra e nos nomes próprios: `Zasady zwrotów`, e não `Zasady Zwrotów`. Meses, dias da semana e nomes de idiomas ficam em minúscula: `po angielsku`, `w poniedziałek`.
 - O polonês exige vírgula antes de toda oração subordinada (`że`, `który`, `gdy`, `jeśli`, `aby`, `ponieważ`, `co`) e não usa vírgula antes de `i`, `oraz` ou `lub` numa enumeração.
 - Números, datas, moedas e unidades vêm do formatador, que põe um espaço não separável entre os milhares e uma vírgula decimal, então nunca são digitados. O site não junta palavras de uma letra, como `w` e `z`, à palavra seguinte, então os textos também não digitam espaços não separáveis à mão.
+- Um `<RepositoryFact>` com unidade imprime o nominativo (`1 godzina`, `2 godziny`, `5 godzin`), então ele vai onde cabe o nominativo: depois de dois-pontos ou de `to`, entre parênteses ou depois do substantivo que ele mede, como em `czas oczekiwania …`. Nunca depois de um `po` temporal nem de `przed` ou `przy`, que pedem `sekundach` ou `sekundami`, nem depois de `w ciągu`, `od`, `do` ou outra preposição que rege o genitivo, onde `2 sekundy` deveria ser `2 sekund`; dias podem vir depois delas, porque `dni` também é o genitivo. `src/__test__/unit-fact-cases.test.ts` falha com um valor assim.
+- Depois de `przez`, `co` ou `wynosi`, que regem o acusativo, o nominativo está certo para qualquer valor exceto 1 hora, minuto ou segundo, que pede `godzinę`, então um valor que pode ser 1 vem depois de um substantivo, como em `czas ważności linku to …`.
 
 ## A verificação do glossário [#glossary-check]
 

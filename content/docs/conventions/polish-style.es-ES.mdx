@@ -37,6 +37,8 @@ Una frase es polaco o es código. El inglés aparece en un texto polaco solo com
 - Los encabezados, títulos, botones y entradas de menú solo llevan mayúscula en la primera palabra y en los nombres propios: `Zasady zwrotów`, no `Zasady Zwrotów`. Los meses, los días de la semana y los nombres de idiomas van en minúscula: `po angielsku`, `w poniedziałek`.
 - El polaco exige una coma antes de cada oración subordinada (`że`, `który`, `gdy`, `jeśli`, `aby`, `ponieważ`, `co`) y no pone coma antes de `i`, `oraz` ni `lub` en una enumeración.
 - Los números, las fechas, las monedas y las unidades salen del formateador, que pone un espacio de no separación entre los millares y una coma decimal, así que nunca se escriben a mano. El sitio no une las palabras de una sola letra, como `w` y `z`, a la palabra siguiente, así que los textos tampoco escriben espacios de no separación a mano.
+- Un `<RepositoryFact>` con unidad imprime el nominativo (`1 godzina`, `2 godziny`, `5 godzin`), así que se coloca donde encaja el nominativo: tras dos puntos o `to`, entre paréntesis o tras el sustantivo que mide, como en `czas oczekiwania …`. Nunca va tras un `po` temporal ni tras `przed` o `przy`, que piden `sekundach` o `sekundami`, ni tras `w ciągu`, `od`, `do` u otra preposición que rige genitivo, donde `2 sekundy` debería ser `2 sekund`; los días sí pueden ir ahí, porque `dni` también es el genitivo. `src/__test__/unit-fact-cases.test.ts` falla con un valor así.
+- Tras `przez`, `co` o `wynosi`, que rigen acusativo, el nominativo es correcto para cualquier valor salvo 1 hora, minuto o segundo, que pide `godzinę`, así que un valor que puede ser 1 va tras un sustantivo, como en `czas ważności linku to …`.
 
 ## La comprobación del glosario [#glossary-check]
 

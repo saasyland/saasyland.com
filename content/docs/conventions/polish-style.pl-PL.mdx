@@ -37,6 +37,8 @@ Zdanie jest albo polskie, albo jest kodem. Angielski pojawia się w polskim tek�
 - Nagłówki, tytuły, przyciski i pozycje menu zaczynają się wielką literą tylko w pierwszym słowie i w nazwach własnych: `Zasady zwrotów`, a nie `Zasady Zwrotów`. Nazwy miesięcy, dni tygodnia i języków piszemy małą literą: `po angielsku`, `w poniedziałek`.
 - Polszczyzna wymaga przecinka przed każdym zdaniem podrzędnym (`że`, `który`, `gdy`, `jeśli`, `aby`, `ponieważ`, `co`) i nie stawia przecinka przed `i`, `oraz` ani `lub` w wyliczeniu.
 - Liczby, daty, waluty i jednostki pochodzą z formatera, który wstawia twardą spację między tysiącami i przecinek dziesiętny, więc nigdy ich nie wpisujemy. Strona nie łączy jednoliterowych słów, takich jak `w` i `z`, z następnym słowem, więc tekst też nie wpisuje twardych spacji ręcznie.
+- `<RepositoryFact>` z jednostką wypisuje mianownik (`1 godzina`, `2 godziny`, `5 godzin`), więc wstawiamy go tam, gdzie pasuje mianownik: po dwukropku lub `to`, w nawiasie albo po rzeczowniku, który mierzy, jak w `czas oczekiwania …`. Nie stawiamy go po czasowym `po` ani po `przed` czy `przy`, po których trzeba `sekundach` albo `sekundami`, ani po `w ciągu`, `od`, `do` lub innym przyimku z dopełniaczem, po którym zamiast `2 sekundy` trzeba `2 sekund`; liczba dni może po nich stać, bo `dni` to także dopełniacz. `src/__test__/unit-fact-cases.test.ts` kończy się błędem przy takiej wartości.
+- Po `przez`, `co` lub `wynosi`, które wymagają biernika, mianownik jest poprawny dla każdej wartości oprócz 1 godziny, minuty czy sekundy, dla których trzeba `godzinę`, więc wartość, która może wynosić 1, stawiamy po rzeczowniku, jak w `czas ważności linku to …`.
 
 ## Kontrola słownika [#glossary-check]
 

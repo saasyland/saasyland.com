@@ -54,7 +54,7 @@ Le lecteur est toujours du, et le texte n’a donc jamais besoin d’un nom genr
 - Les titres, les boutons et les entrées de menu suivent les majuscules de l’allemand, qui met une majuscule aux noms et à rien d’autre : `Das stabile Fundament`, et non `Das Stabile Fundament`.
 - L’allemand exige une virgule avant chaque proposition subordonnée (`dass`, `weil`, `wenn`, `sobald`, un pronom relatif) et avant un groupe infinitif avec `um`, `ohne` ou `statt`, et n’en met pas avant `und` ou `oder` dans une énumération.
 - Les nombres, les dates, les devises et les unités viennent du formateur, qui écrit un point entre les milliers (`50.000`), une virgule décimale (`0,50 $`), une espace avant les signes de pourcentage et de devise (`100 %`) et les dates sous la forme `17. November 2026` ; ils ne sont donc jamais saisis à la main. Une valeur que le code définit est affichée avec `<RepositoryFact>`.
-- Un `<RepositoryFact>` en jours affiche le nominatif pluriel (`14 Tage`) ; on le place donc là où le nominatif ou l’accusatif conviennent, comme dans `die Frist beträgt …` ou `jünger als …`, jamais après une préposition qui régit le datif, comme `innerhalb von`, `nach`, `seit` ou `vor`, où l’allemand demande `Tagen` ; `src/__test__/german-unit-facts.test.ts` échoue sur une telle valeur.
+- Un `<RepositoryFact>` en jours affiche le nominatif pluriel (`14 Tage`) ; on le place donc là où le nominatif ou l’accusatif conviennent, comme dans `die Frist beträgt …` ou `jünger als …`, jamais après une préposition qui régit le datif, comme `innerhalb von`, `nach`, `seit` ou `vor`, où l’allemand demande `Tagen` ; `src/__test__/unit-fact-cases.test.ts` échoue sur une telle valeur.
 
 ## La vérification du glossaire [#glossary-check]
 

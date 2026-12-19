@@ -37,6 +37,8 @@ A sentence is either Polish or code. English appears in Polish text only as a pr
 - Headings, titles, buttons and menu entries capitalise only the first word and proper names: `Zasady zwrotów`, not `Zasady Zwrotów`. Months, weekdays and language names are lowercase: `po angielsku`, `w poniedziałek`.
 - Polish needs a comma before every subordinate clause (`że`, `który`, `gdy`, `jeśli`, `aby`, `ponieważ`, `co`) and takes no comma before `i`, `oraz` or `lub` in a list.
 - Numbers, dates, currencies and units come from the formatter, which writes a non-breaking space between thousands and a decimal comma, so they are never typed. The site does not bind single-letter words such as `w` and `z` to the next word, so the copy does not type non-breaking spaces by hand either.
+- A `<RepositoryFact>` with a unit prints the nominative (`1 godzina`, `2 godziny`, `5 godzin`), so write it where the nominative fits: after a colon or `to`, in parentheses, or after the noun it measures, as in `czas oczekiwania …`. Never write it after a temporal `po` or after `przed` or `przy`, which need `sekundach` or `sekundami`, nor after `w ciągu`, `od`, `do` or another preposition that takes the genitive, where `2 sekundy` should read `2 sekund`; days may follow those, since `dni` is the genitive too. `src/__test__/unit-fact-cases.test.ts` fails on such a fact.
+- After `przez`, `co` or `wynosi`, which take the accusative, the nominative is right for every value but 1 hour, minute or second, which needs `godzinę`, so a value that can be 1 goes after a noun instead, as in `czas ważności linku to …`.
 
 ## The glossary check [#glossary-check]
 

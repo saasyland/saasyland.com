@@ -37,6 +37,8 @@ Una frase è polacco oppure codice. L’inglese compare in un testo polacco solo
 - Titoli, pulsanti e voci di menu hanno la maiuscola solo nella prima parola e nei nomi propri: `Zasady zwrotów`, non `Zasady Zwrotów`. Mesi, giorni della settimana e nomi delle lingue sono minuscoli: `po angielsku`, `w poniedziałek`.
 - Il polacco vuole una virgola prima di ogni proposizione subordinata (`że`, `który`, `gdy`, `jeśli`, `aby`, `ponieważ`, `co`) e non la mette prima di `i`, `oraz` o `lub` in un elenco.
 - Numeri, date, valute e unità vengono dal formattatore, che mette uno spazio unificatore tra le migliaia e una virgola decimale, quindi non si scrivono mai a mano. Il sito non lega le parole di una sola lettera come `w` e `z` alla parola successiva, quindi nemmeno i testi scrivono spazi unificatori a mano.
+- Un `<RepositoryFact>` con un’unità stampa il nominativo (`1 godzina`, `2 godziny`, `5 godzin`), quindi va messo dove si adatta il nominativo: dopo i due punti o `to`, tra parentesi o dopo il sostantivo che misura, come in `czas oczekiwania …`. Mai dopo un `po` temporale né dopo `przed` o `przy`, che vogliono `sekundach` o `sekundami`, né dopo `w ciągu`, `od`, `do` o un’altra preposizione che regge il genitivo, dove `2 sekundy` dovrebbe essere `2 sekund`; i giorni possono seguirle, perché `dni` è anche il genitivo. `src/__test__/unit-fact-cases.test.ts` fallisce su un valore così.
+- Dopo `przez`, `co` o `wynosi`, che reggono l’accusativo, il nominativo è giusto per ogni valore tranne 1 ora, minuto o secondo, che vuole `godzinę`, quindi un valore che può essere 1 va dopo un sostantivo, come in `czas ważności linku to …`.
 
 ## Il controllo del glossario [#glossary-check]
 

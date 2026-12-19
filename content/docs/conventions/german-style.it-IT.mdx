@@ -54,7 +54,7 @@ Il lettore è sempre du, quindi il testo non ha mai bisogno di un sostantivo con
 - Titoli, pulsanti e voci di menu seguono le maiuscole del tedesco, che mette la maiuscola ai sostantivi e a nient’altro: `Das stabile Fundament`, non `Das Stabile Fundament`.
 - Il tedesco vuole una virgola prima di ogni proposizione subordinata (`dass`, `weil`, `wenn`, `sobald`, un pronome relativo) e prima di un gruppo infinitivo con `um`, `ohne` o `statt`, e non la mette prima di `und` o `oder` in un elenco.
 - Numeri, date, valute e unità vengono dal formattatore, che scrive un punto tra le migliaia (`50.000`), una virgola decimale (`0,50 $`), uno spazio prima dei segni di percentuale e di valuta (`100 %`) e le date come `17. November 2026`, quindi non si scrivono mai a mano. Un valore che il codice definisce si mostra con `<RepositoryFact>`.
-- Un `<RepositoryFact>` in giorni stampa il nominativo plurale (`14 Tage`), quindi va messo dove si adatta il nominativo o l’accusativo, come in `die Frist beträgt …` o `jünger als …`, mai dopo una preposizione che regge il dativo, come `innerhalb von`, `nach`, `seit` o `vor`, dove il tedesco vuole `Tagen`; `src/__test__/german-unit-facts.test.ts` fallisce su un valore così.
+- Un `<RepositoryFact>` in giorni stampa il nominativo plurale (`14 Tage`), quindi va messo dove si adatta il nominativo o l’accusativo, come in `die Frist beträgt …` o `jünger als …`, mai dopo una preposizione che regge il dativo, come `innerhalb von`, `nach`, `seit` o `vor`, dove il tedesco vuole `Tagen`; `src/__test__/unit-fact-cases.test.ts` fallisce su un valore così.
 
 ## Il controllo del glossario [#glossary-check]
 

@@ -54,7 +54,7 @@ Czytelnik to zawsze du, więc tekst nigdy nie potrzebuje rzeczownika z rodzajem,
 - Nagłówki, tytuły, przyciski i pozycje menu stosują niemiecką zasadę wielkich liter, która obejmuje rzeczowniki i nic więcej: `Das stabile Fundament`, a nie `Das Stabile Fundament`.
 - Niemiecki wymaga przecinka przed każdym zdaniem podrzędnym (`dass`, `weil`, `wenn`, `sobald`, zaimek względny) i przed grupą bezokolicznikową z `um`, `ohne` albo `statt` i nie stawia przecinka przed `und` ani `oder` w wyliczeniu.
 - Liczby, daty, waluty i jednostki pochodzą z formatera, który wstawia kropkę między tysiącami (`50.000`), przecinek dziesiętny (`0,50 $`), spację przed znakiem procentu i waluty (`100 %`) i zapisuje daty jako `17. November 2026`, więc nigdy ich nie wpisujemy. Wartość, którą definiuje kod, wyświetlamy przez `<RepositoryFact>`.
-- `<RepositoryFact>` w dniach wypisuje mianownik liczby mnogiej (`14 Tage`), więc wstawiamy go tam, gdzie pasuje mianownik lub biernik, jak w `die Frist beträgt …` albo `jünger als …`, nigdy po przyimku z celownikiem, takim jak `innerhalb von`, `nach`, `seit` czy `vor`, po którym niemiecki wymaga `Tagen`; `src/__test__/german-unit-facts.test.ts` kończy się błędem przy takiej wartości.
+- `<RepositoryFact>` w dniach wypisuje mianownik liczby mnogiej (`14 Tage`), więc wstawiamy go tam, gdzie pasuje mianownik lub biernik, jak w `die Frist beträgt …` albo `jünger als …`, nigdy po przyimku z celownikiem, takim jak `innerhalb von`, `nach`, `seit` czy `vor`, po którym niemiecki wymaga `Tagen`; `src/__test__/unit-fact-cases.test.ts` kończy się błędem przy takiej wartości.
 
 ## Kontrola słownika [#glossary-check]
 

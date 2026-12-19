@@ -34,7 +34,7 @@ const runSchema = zod.object({
   RELEASE_TAG: zod.string().regex(RELEASE_TAG).optional(),
 })
 
-const nonEmptyVariables = (variables: NodeJS.ProcessEnv): Record<string, string | undefined> =>
+const nonEmptyVariables = (variables: NodeJS.ProcessEnv): Partial<NodeJS.ProcessEnv> =>
   Object.fromEntries(Object.entries(variables).filter(([, value]) => value !== ""))
 
 const releaseProp = (release: string): string => (release.length > 0 ? ` release="${release}"` : "")
@@ -109,13 +109,12 @@ export const listChangelogEntries = async ({
   readonly path: string
   readonly source: string
 }): Promise<string> => {
-  const element = ENTRIES_ELEMENT.exec(source)
+  const { data: element } = elementSchema.safeParse(ENTRIES_ELEMENT.exec(source)?.groups)
 
   if (!element) {
     return source
   }
 
-  const { unreleased } = elementSchema.parse(element.groups)
   const { locale } = pageSchema.parse(PAGE_LOCALE.exec(path)?.groups)
   const { GITHUB_BASE_REF, GITHUB_REF } = runSchema.parse(nonEmptyVariables(process.env))
   const changelog = await readSiteChangelog({ cwd, locale })
@@ -129,10 +128,10 @@ export const listChangelogEntries = async ({
     days: changelog.days,
     locale,
     page: CHANGELOG_FIRST_PAGE,
-    unreleased: section({ entries: changelog.unreleased, heading: unreleased }),
+    unreleased: section({ entries: changelog.unreleased, heading: element.unreleased }),
   })
 
-  return source.replace(element[0], () => content)
+  return source.replace(ENTRIES_ELEMENT, () => content)
 }
 
 export const listChangelogPages = async ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<ChangelogPages> => {

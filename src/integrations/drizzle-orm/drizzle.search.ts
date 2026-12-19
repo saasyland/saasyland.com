@@ -41,8 +41,8 @@ export const anyContains = ({
   ]
 }
 
-export const equalTo = ({ column, value }: { readonly column: SQLWrapper; readonly value: string | undefined }): SQL[] => {
-  if (value === undefined) {
+export const equalTo = ({ column, value = "" }: { readonly column: SQLWrapper; readonly value: string | undefined }): SQL[] => {
+  if (value.length === 0) {
     return []
   }
 
@@ -57,20 +57,32 @@ export const oneOf = ({ column, values = [] }: { readonly column: SQLWrapper; re
   return [inArray(column, values)]
 }
 
-const atLeast = ({ bound, expression }: { readonly bound: number | undefined; readonly expression: SQLWrapper }): SQL[] => {
-  if (bound === undefined) {
-    return []
+const atLeast = ({
+  bound = Number.NEGATIVE_INFINITY,
+  expression,
+}: {
+  readonly bound: number | undefined
+  readonly expression: SQLWrapper
+}): SQL[] => {
+  if (Number.isFinite(bound)) {
+    return [sql`${expression} >= ${bound}`]
   }
 
-  return [sql`${expression} >= ${bound}`]
+  return []
 }
 
-const atMost = ({ bound, expression }: { readonly bound: number | undefined; readonly expression: SQLWrapper }): SQL[] => {
-  if (bound === undefined) {
-    return []
+const atMost = ({
+  bound = Number.POSITIVE_INFINITY,
+  expression,
+}: {
+  readonly bound: number | undefined
+  readonly expression: SQLWrapper
+}): SQL[] => {
+  if (Number.isFinite(bound)) {
+    return [sql`${expression} <= ${bound}`]
   }
 
-  return [sql`${expression} <= ${bound}`]
+  return []
 }
 
 export const withinDates = ({
@@ -95,20 +107,17 @@ const inMinorUnits = ({ amount, currency }: { readonly amount: number; readonly 
 export const withinAmounts = ({
   currency,
   minorUnits,
-  range: { max, min } = NO_RANGE,
+  range: { max = Number.POSITIVE_INFINITY, min = Number.NEGATIVE_INFINITY } = NO_RANGE,
 }: {
   readonly currency: SQLWrapper
   readonly minorUnits: SQLWrapper
   readonly range: NumberRange | undefined
 }): SQL[] => [
-  ...(min === undefined ? [] : [gte(minorUnits, inMinorUnits({ amount: min, currency }))]),
-  ...(max === undefined ? [] : [lte(minorUnits, inMinorUnits({ amount: max, currency }))]),
+  ...(Number.isFinite(min) ? [gte(minorUnits, inMinorUnits({ amount: min, currency }))] : []),
+  ...(Number.isFinite(max) ? [lte(minorUnits, inMinorUnits({ amount: max, currency }))] : []),
 ]
 
-export const flagIs = ({ column, flag }: { readonly column: SQLWrapper; readonly flag: FlagFilter | undefined }): SQL[] => {
-  if (flag === undefined) {
-    return []
-  }
-
-  return [eq(column, flag === FLAG_FILTER.YES)]
-}
+export const flagIs = ({ column, flag }: { readonly column: SQLWrapper; readonly flag: FlagFilter | undefined }): SQL[] =>
+  Object.values(FLAG_FILTER)
+    .filter((answer) => answer === flag)
+    .map((answer) => eq(column, answer === FLAG_FILTER.YES))

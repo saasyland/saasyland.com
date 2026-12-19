@@ -9,7 +9,7 @@ import { HTTP_METHOD, PREVIEW_ALIAS_HOST_PATTERN } from "~/src/modules/_core/con
 export const PREVIEW_LINK_START = "<!-- saasyland:preview -->"
 export const PREVIEW_LINK_END = "<!-- /saasyland:preview -->"
 
-const PREVIEW_LINK = new RegExp(`${PREVIEW_LINK_START}[\\s\\S]*?${PREVIEW_LINK_END}`, "u")
+const PREVIEW_LINK = new RegExp(String.raw`${PREVIEW_LINK_START}[\s\S]*?${PREVIEW_LINK_END}`, "u")
 
 const HOST_WILDCARD = "*"
 

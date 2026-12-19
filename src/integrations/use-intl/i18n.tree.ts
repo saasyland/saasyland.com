@@ -8,7 +8,7 @@ const NAMESPACE_SEPARATOR = "."
 
 export const toNamespace = (path: string): string => path.replaceAll(/^.*\/|\.json$/gu, "")
 
-const isMessageTree = (value: AbstractIntlMessages | string | undefined): value is MessageTree => typeof value === "object"
+const isMessageTree = (value?: AbstractIntlMessages | string): value is MessageTree => typeof value === "object"
 
 const mergeMessages = ({
   existing,

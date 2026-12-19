@@ -20,9 +20,9 @@ const unescapeXml = (value: string): string =>
 
 const pageEntries = (sitemap: string): [string, string][] =>
   [...sitemap.matchAll(URL_ENTRIES)].flatMap(({ 0: entry }) => {
-    const location = LOCATION.exec(entry)?.groups?.["location"]
+    const location = LOCATION.exec(entry)?.groups?.["location"] ?? ""
 
-    return location === undefined ? [] : [[unescapeXml(location), LAST_MODIFIED.exec(entry)?.groups?.["modified"] ?? NOT_MODIFIED]]
+    return location.length > 0 ? [[unescapeXml(location), LAST_MODIFIED.exec(entry)?.groups?.["modified"] ?? NOT_MODIFIED]] : []
   })
 
 const text = async (url: string): Promise<string> => {

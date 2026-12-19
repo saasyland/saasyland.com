@@ -32,7 +32,7 @@ export const blogSchema = pageSchema
     error: "updated is earlier than date, the first publication",
     path: ["updated"],
   })
-  .refine(({ image, imageAlt }) => image === undefined || imageAlt.length > 0, {
+  .refine(({ image = "", imageAlt }) => image.length === 0 || imageAlt.length > 0, {
     error: "image needs an imageAlt that describes the cover",
     path: ["imageAlt"],
   })

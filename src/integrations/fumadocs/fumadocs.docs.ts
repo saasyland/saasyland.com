@@ -11,6 +11,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import {
   HOME_BREADCRUMB,
+  OPEN_GRAPH_TYPE,
   ORGANIZATION,
   ORGANIZATION_REFERENCE,
   SCHEMA_CONTEXT,
@@ -167,7 +168,7 @@ export const docsHead = ({
     pathname,
     section: loaderData?.section,
     title: loaderData?.metaTitle ?? loaderData?.title,
-    type: "article",
+    type: OPEN_GRAPH_TYPE.ARTICLE,
   })
 
   return {
@@ -180,7 +181,7 @@ export const docsStructuredData = ({
   breadcrumbs,
   description,
   locale,
-  modified,
+  modified = "",
   pathname,
   title,
 }: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "modified" | "pathname" | "title">): StructuredDataNode => {
@@ -193,7 +194,7 @@ export const docsStructuredData = ({
         "@id": `${url}#article`,
         "@type": "TechArticle",
         author: ORGANIZATION_REFERENCE,
-        ...(modified === undefined ? {} : { dateModified: modified }),
+        ...(modified.length > 0 ? { dateModified: modified } : {}),
         description,
         headline: title,
         inLanguage: locale,

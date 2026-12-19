@@ -118,7 +118,7 @@ export const tableOfContents = async (content: string) => tocSchema.parse(await 
 const docsBreadcrumbs = ({ title, tree, url }: { readonly title: string; readonly tree: Root; readonly url: string }) => {
   const trail = breadcrumbsSchema.parse(
     [{ name: tree.name, url: ROUTES.DOCS.INDEX }, ...getBreadcrumbItems(url, tree), { name: title, url }].filter(
-      (item) => item.url !== undefined,
+      ({ url: pathname = "" }) => pathname.length > 0,
     ),
   )
 

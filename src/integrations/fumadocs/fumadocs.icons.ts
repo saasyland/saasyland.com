@@ -33,7 +33,7 @@ export const DOCS_ICONS: Readonly<Record<string, LucideIcon>> = {
   Wrench,
 }
 
-export const docsIcon = (name: string | undefined): ReactNode => {
+export const docsIcon = (name?: string): ReactNode => {
   const Icon = Object.entries(DOCS_ICONS).find(([iconName]) => iconName === name)?.[1]
 
   return Icon && createElement(Icon)

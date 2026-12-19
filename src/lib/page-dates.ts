@@ -265,6 +265,7 @@ const sourceDate = ({
     throw new Error(`${page} has no sources in PAGE_SOURCES (src/lib/page-dates.ts), so the sitemap cannot date it`)
   }
 
+  const committed = sources.flatMap((source) => dates.get(source) ?? [])
   const uncommitted = sources.filter((source) => !dates.has(source))
 
   if (uncommitted.length > 0) {
@@ -273,7 +274,7 @@ const sourceDate = ({
 
   let latest = ""
 
-  for (const date of sources.flatMap((source) => dates.get(source) ?? [])) {
+  for (const date of committed) {
     latest = codeUnitOrder(date, latest) > 0 ? date : latest
   }
 

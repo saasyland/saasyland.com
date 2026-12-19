@@ -35,11 +35,11 @@ const git = ({
 export interface GitRepository {
   readonly cloneShallow: () => string
   readonly cloneWithoutTrees: () => string
-  readonly commit: (subject: string, committedAt: string) => string
+  readonly commit: (commit: { readonly committedAt: string; readonly subject: string }) => string
   readonly path: string
   readonly removeFile: (file: string) => void
   readonly tag: (name: string) => void
-  readonly writeFile: (file: string, source: string) => void
+  readonly writeFile: (written: { readonly file: string; readonly source: string }) => void
 }
 
 export const createGitRepository = (): GitRepository => {
@@ -68,7 +68,7 @@ export const createGitRepository = (): GitRepository => {
       return treeless
     },
 
-    commit: (subject, committedAt) => {
+    commit: ({ committedAt, subject }) => {
       git({ args: ["add", "--all"], cwd: path })
       git({
         args: ["commit", "--quiet", "--allow-empty", `--message=${subject}`],
@@ -92,7 +92,7 @@ export const createGitRepository = (): GitRepository => {
       git({ args: ["tag", name], cwd: path })
     },
 
-    writeFile: (file, source) => {
+    writeFile: ({ file, source }) => {
       mkdirSync(dirname(join(path, file)), { recursive: true })
       writeFileSync(join(path, file), source)
     },

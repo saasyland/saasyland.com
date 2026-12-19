@@ -1,7 +1,7 @@
 import type { models } from "@polar-sh/sdk/2026-10"
 import * as zod from "zod"
 
-import { type Endpoint, MAX_PAGE_SIZE, invalid, respond } from "~/src/platform/testing/mocks/polar-http"
+import { type Endpoint, type EndpointCall, MAX_PAGE_SIZE, invalid, respond } from "~/src/platform/testing/mocks/polar-http"
 
 import { POLAR_DISPUTE_NEWEST_FIRST, POLAR_DISPUTE_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
@@ -60,7 +60,7 @@ const disputesQuerySchema = zod.strictObject({
   sorting: zod.literal(POLAR_DISPUTE_NEWEST_FIRST),
 })
 
-const listDisputes = (request: Request) => {
+const listDisputes = ({ request }: EndpointCall) => {
   const query = disputesQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
   if (!query.success) {
     return invalid({ issues: zod.prettifyError(query.error), location: "query" })

@@ -159,13 +159,22 @@ describe("docs index", () => {
     const repository = createGitRepository()
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
-      repository.writeFile(`${DOCS_DIRECTORY}/meta.${locale}.json`, JSON.stringify({ pages: ["index"], title: "Documentation" }))
-      repository.writeFile(`${DOCS_DIRECTORY}/index.${locale}.mdx`, mdx({ body: "Welcome.\n", frontmatter: { title: "Docs" } }))
+      repository.writeFile({
+        file: `${DOCS_DIRECTORY}/meta.${locale}.json`,
+        source: JSON.stringify({ pages: ["index"], title: "Documentation" }),
+      })
+      repository.writeFile({
+        file: `${DOCS_DIRECTORY}/index.${locale}.mdx`,
+        source: mdx({ body: "Welcome.\n", frontmatter: { title: "Docs" } }),
+      })
     }
 
-    repository.commit("docs: write the docs", WRITTEN)
-    repository.writeFile(`${DOCS_DIRECTORY}/index.${POLISH}.mdx`, mdx({ body: "Witamy.\n", frontmatter: { title: "Dokumentacja" } }))
-    repository.commit("docs: translate the docs", TRANSLATED)
+    repository.commit({ committedAt: WRITTEN, subject: "docs: write the docs" })
+    repository.writeFile({
+      file: `${DOCS_DIRECTORY}/index.${POLISH}.mdx`,
+      source: mdx({ body: "Witamy.\n", frontmatter: { title: "Dokumentacja" } }),
+    })
+    repository.commit({ committedAt: TRANSLATED, subject: "docs: translate the docs" })
 
     const { docs } = await createContentIndexes({ dated: true, root: repository.path })
     const [english, polish] = await Promise.all([docs(I18N.DEFAULT_LOCALE), docs(POLISH)])

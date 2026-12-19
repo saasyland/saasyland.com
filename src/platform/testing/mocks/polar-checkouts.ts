@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import { polarCheckoutProduct, polarProductPrice } from "~/src/platform/testing/lib/polar"
 import { discountedPolarCheckout } from "~/src/platform/testing/mocks/polar-discounts"
-import { type Endpoint, found, invalid, respond } from "~/src/platform/testing/mocks/polar-http"
+import { type Endpoint, type EndpointCall, found, invalid, respond } from "~/src/platform/testing/mocks/polar-http"
 import { findPolarProduct } from "~/src/platform/testing/mocks/polar-products"
 import { checkoutCreateSchema } from "~/src/platform/testing/mocks/polar-requests"
 
@@ -54,7 +54,7 @@ export const applyPolarCheckoutDiscount = ({
   return savePolarCheckout(discounted)
 }
 
-const createCheckout = async (request: Request) => {
+const createCheckout = async ({ request }: EndpointCall) => {
   const body = checkoutCreateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })

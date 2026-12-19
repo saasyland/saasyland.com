@@ -56,9 +56,9 @@ describe("readTags", () => {
 
     expect(readTags(repository.path)).toStrictEqual([])
 
-    const first = repository.commit("⚙️ ci(release): tag each production deploy (#135)", "2026-11-14T10:00:00Z")
+    const first = repository.commit({ committedAt: "2026-11-14T10:00:00Z", subject: "⚙️ ci(release): tag each production deploy (#135)" })
     repository.tag("v2026.11.14")
-    const second = repository.commit("📚 docs(ssot): print the values (#137)", "2026-11-14T12:00:00Z")
+    const second = repository.commit({ committedAt: "2026-11-14T12:00:00Z", subject: "📚 docs(ssot): print the values (#137)" })
     repository.tag("v2026.11.14.2")
 
     expect(readTags(repository.path)).toStrictEqual([

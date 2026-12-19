@@ -9,9 +9,9 @@ const RELEASED = "v2026.11.14"
 
 const repositoryWithRelease = (): GitRepository & { readonly released: string; readonly upcoming: string } => {
   const repository = createGitRepository()
-  const released = repository.commit("✨ feat(courses): add courses (#10)", "2026-11-14T09:00:00Z")
+  const released = repository.commit({ committedAt: "2026-11-14T09:00:00Z", subject: "✨ feat(courses): add courses (#10)" })
   repository.tag(RELEASED)
-  const upcoming = repository.commit("🐛 fix(auth): keep the locale (#11)", "2026-11-14T10:00:00Z")
+  const upcoming = repository.commit({ committedAt: "2026-11-14T10:00:00Z", subject: "🐛 fix(auth): keep the locale (#11)" })
 
   return { ...repository, released, upcoming }
 }

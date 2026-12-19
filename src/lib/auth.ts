@@ -19,7 +19,7 @@ const signInAnswerSchema = zod.object({ url: zod.url() })
 
 const findSignInProblems =
   ({ id, name }: OAuthProvider) =>
-  (answer: unknown, origin: string): readonly string[] => {
+  ({ answer, origin }: { readonly answer: unknown; readonly origin: string }): readonly string[] => {
     const signIn = signInAnswerSchema.safeParse(answer)
     if (!signIn.success) {
       return ["the answer carries no authorize URL"]

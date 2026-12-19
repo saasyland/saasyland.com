@@ -6,6 +6,7 @@ import * as zod from "zod"
 import { polarDiscountFrom } from "~/src/platform/testing/lib/polar"
 import {
   type Endpoint,
+  type EndpointCall,
   MAX_PAGE_SIZE,
   type RequestSchema,
   found,
@@ -135,7 +136,7 @@ const discountCreateSchema = zod.union([
   } satisfies RequestSchema<models.DiscountFixedCreate>),
 ])
 
-const listDiscounts = (request: Request) => {
+const listDiscounts = ({ request }: EndpointCall) => {
   const query = discountsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
   if (!query.success) {
     return invalid({ issues: zod.prettifyError(query.error), location: "query" })
@@ -153,7 +154,7 @@ const listDiscounts = (request: Request) => {
   })
 }
 
-const createDiscount = async (request: Request) => {
+const createDiscount = async ({ request }: EndpointCall) => {
   const body = discountCreateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })
@@ -170,7 +171,7 @@ const createDiscount = async (request: Request) => {
   return respond({ body: discount, status: HTTP_STATUS.CREATED })
 }
 
-const deleteDiscount = (_request: Request, match: URLPatternResult) => {
+const deleteDiscount = ({ match }: EndpointCall) => {
   if (!discounts.delete(resourceId(match))) {
     return notFound()
   }

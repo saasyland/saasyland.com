@@ -1,6 +1,6 @@
 const BEFORE = -1
 
-type Comparator<Value> = (left: Value, right: Value) => number
+type Comparator<Value> = NonNullable<Parameters<Value[]["toSorted"]>[0]>
 
 export const codeUnitOrder: Comparator<string> = (left, right) => {
   if (left < right) {

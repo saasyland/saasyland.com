@@ -56,8 +56,7 @@ const isCalled = (call: ESTree.Node | undefined, callee: ESTree.Node): call is E
 
 const testCallOf = ({ call, chain: { kind, tables } }: { readonly call: ESTree.CallExpression; readonly chain: Chain }): TestCall[] => {
   const callbacks = call.arguments.filter((argument) => isCallback(argument))
-  const [first] = call.arguments
-  const titled = kind === TEST_KIND.HOOK || (first !== undefined && !isCallback(first))
+  const titled = kind === TEST_KIND.HOOK || call.arguments.slice(0, 1).some((first) => !isCallback(first))
 
   return callbacks.length > 0 && titled ? [{ call, callbacks, kind, tables }] : []
 }
@@ -112,7 +111,7 @@ const mockCallOf = ({ parents, reference }: { readonly parents: Parents; readonl
   const member = parents.get(reference)
   const isMock = memberOf({ object: reference, parent: member }).some((name) => MOCK_MEMBERS.has(name))
 
-  if (!isMock || member === undefined) {
+  if (!isMock || !member) {
     return []
   }
 

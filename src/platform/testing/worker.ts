@@ -2,6 +2,8 @@ import { failTables, withFailingTable } from "~/src/platform/testing/failing-tab
 import { timeD1, timeRequest, timeWait } from "~/src/platform/testing/request-timing"
 import { SCHEDULED_TASKS } from "~/src/platform/worker/scheduled-tasks"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
+
 import { AUTH_TEST_WORKER } from "~/e2e/data/auth.worker"
 import { BILLING_ORDERS_TEST_WORKER } from "~/e2e/data/billing.orders.worker"
 import { BILLING_TEST_WORKER } from "~/e2e/data/billing.worker"
@@ -76,7 +78,7 @@ export default {
     await installation
 
     const url = new URL(request.url)
-    if (request.method === "GET") {
+    if (request.method === HTTP_METHOD.GET) {
       for (const entry of ENTRIES) {
         if (entry.kind === TEST_WORKER_KIND.ENDPOINT && entry.path === url.pathname) {
           return entry.respond(url, env)

@@ -47,7 +47,7 @@ const isHeading = ({ classes, name }: RenderedElement): boolean =>
 export const roleOf = (chain: RenderChain): RenderRole => {
   const decisive = chain.find((element) => isLabel(element) || isHeading(element))
 
-  if (decisive !== undefined) {
+  if (decisive) {
     return isLabel(decisive) ? RENDER_ROLE.LABEL : RENDER_ROLE.HEADING
   }
 

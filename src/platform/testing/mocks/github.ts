@@ -14,7 +14,7 @@ import {
   GITHUB_REPOSITORY,
 } from "~/src/integrations/github/github.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
@@ -165,7 +165,7 @@ export const failNextGitHubBranchMove = (status: number): void => {
 
 export const mergeGitHubPullRequest = (number: number): void => {
   const pullRequest = pulls.find((candidate) => candidate.number === number)
-  if (pullRequest !== undefined) {
+  if (pullRequest) {
     pullRequest.mergedAt = new Date().toISOString()
   }
 }
@@ -204,7 +204,7 @@ const isValidAppJwt = async (jwt: string): Promise<boolean> => {
   const now = Date.now() / MILLISECONDS_PER_SECOND
   const isSigned = signature === (await expectedSignature(`${header}.${payload}`))
 
-  return isSigned && claims !== undefined && claims.iss === appSecrets().GITHUB_APP_ID && claims.iat <= now && claims.exp > now
+  return isSigned && claims?.iss === appSecrets().GITHUB_APP_ID && claims.iat <= now && claims.exp > now
 }
 
 const credentialOf = (request: Request): string => BEARER.exec(request.headers.get("authorization") ?? "")?.groups?.["credential"] ?? ""
@@ -250,7 +250,7 @@ const createTree = async (request: Request) => {
   const body = treeSchema.safeParse(await request.json())
 
   const base = trees.get(commits.get(body.data?.base_tree ?? "")?.tree ?? "") ?? trees.get(body.data?.base_tree ?? "")
-  if (!body.success || base === undefined) {
+  if (!body.success || !base) {
     return refuse({ reason: "the tree needs a known base tree and blob entries", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
@@ -371,7 +371,7 @@ const respondToRead = ({ request, url }: { readonly request: Request; readonly u
   if (commit !== undefined) {
     const found = commits.get(commit)
 
-    return found === undefined ? notFound() : Response.json({ sha: commit, tree: { sha: found.tree } })
+    return found ? Response.json({ sha: commit, tree: { sha: found.tree } }) : notFound()
   }
 
   if (runs !== undefined) {
@@ -393,17 +393,17 @@ const WRITES = {
 } as const
 
 const respondToRepository = ({ request, url }: { readonly request: Request; readonly url: URL }) => {
-  const branch = ROUTE.BRANCH.exec(url.pathname)?.groups?.["branch"]
+  const branch = ROUTE.BRANCH.exec(url.pathname)?.groups?.["branch"] ?? ""
   const write = Object.entries(WRITES).find(([path]) => path === url.pathname)?.[1]
-  if (request.method === "GET") {
+  if (request.method === HTTP_METHOD.GET) {
     return respondToRead({ request, url })
   }
 
-  if (request.method === "PATCH" && branch !== undefined) {
+  if (request.method === HTTP_METHOD.PATCH && branch.length > 0) {
     return moveReference({ branch: decodeURIComponent(branch), request })
   }
 
-  if (request.method === "POST" && write !== undefined) {
+  if (request.method === HTTP_METHOD.POST && write) {
     return write(request)
   }
 
@@ -412,9 +412,9 @@ const respondToRepository = ({ request, url }: { readonly request: Request; read
 
 const respond = (request: Request) => {
   const url = new URL(request.url)
-  const installation = ROUTE.TOKEN.exec(url.pathname)?.groups?.["installation"]
+  const installation = ROUTE.TOKEN.exec(url.pathname)?.groups?.["installation"] ?? ""
 
-  if (request.method === "POST" && installation !== undefined) {
+  if (request.method === HTTP_METHOD.POST && installation.length > 0) {
     return issueToken({ installation, request })
   }
 

@@ -43,7 +43,7 @@ export const fetchFromProviders: WindowOrWorkerGlobalScope["fetch"] = async (inp
   const request = new Request(input, init)
 
   const provider = PROVIDER_DOUBLES.get(new URL(request.url).origin)
-  if (provider === undefined) {
+  if (!provider) {
     throw new TypeError(`fetch failed: tests run offline and do not reach ${request.url}`)
   }
 

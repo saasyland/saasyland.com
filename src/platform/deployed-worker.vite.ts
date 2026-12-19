@@ -36,7 +36,7 @@ export const deployedWorker = (): Plugin => {
       async handler(builder) {
         const { client, ssr } = builder.environments
 
-        if (client === undefined || ssr === undefined) {
+        if (!client || !ssr) {
           throw new Error("The deployed Worker needs the client and ssr environments")
         }
 

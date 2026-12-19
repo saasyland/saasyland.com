@@ -241,7 +241,7 @@ const isDoomed = ({ declaration, prune }: { readonly declaration: ESTree.Node; r
   )
 
   if (
-    declarator === undefined ||
+    !declarator ||
     prune.deciding.has(declarator) ||
     (declarator !== declaration && !isInside({ node: declaration, ranges: [declarator.id] }))
   ) {
@@ -342,12 +342,14 @@ const pruneExportFrom = ({
 
 const pruneExportAll = ({ prune, statement }: { readonly prune: Prune; readonly statement: ESTree.ExportAllDeclaration }): void => {
   const owner = resolveModule({ from: prune.file, pick: prune.context, specifier: statement.source.value })
-  const prefix = statement.exported === null ? "" : `${nameOf(statement.exported)}${PATH_SEPARATOR}`
+  const prefix = statement.exported ? `${nameOf(statement.exported)}${PATH_SEPARATOR}` : ""
 
   if (owner !== undefined && prune.context.deleted.has(owner)) {
     prune.targets.add(statement)
 
-    if (statement.exported === null) {
+    if (statement.exported) {
+      prune.removed.add(nameOf(statement.exported))
+    } else {
       prune.problems.push(
         problemAt({
           node: statement,
@@ -355,8 +357,6 @@ const pruneExportAll = ({ prune, statement }: { readonly prune: Prune; readonly 
           reason: "`export *` from a removed file: the names it brought cannot be followed into the files that import this one",
         }),
       )
-    } else {
-      prune.removed.add(nameOf(statement.exported))
     }
   }
 
@@ -378,7 +378,7 @@ const pruneModuleStatements = (prune: Prune): void => {
       prune.targets.add(statement)
     }
 
-    if (statement.type === "ExportNamedDeclaration" && statement.source !== null) {
+    if (statement.type === "ExportNamedDeclaration" && statement.source) {
       pruneExportFrom({ prune, source: statement.source, statement })
     }
 
@@ -555,7 +555,7 @@ const pruneEmptied = (prune: Prune): void => {
   const owners = prune.module.blocks.flatMap((block): [ESTree.Node, ESTree.Node][] => {
     const owner = prune.module.parents.get(block)
 
-    return owner !== undefined && !prune.callbacks.has(owner) && isEmptiedBlock({ block, removed }) ? [[block, owner]] : []
+    return owner && !prune.callbacks.has(owner) && isEmptiedBlock({ block, removed }) ? [[block, owner]] : []
   })
 
   strand({

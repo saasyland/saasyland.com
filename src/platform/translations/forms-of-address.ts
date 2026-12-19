@@ -259,7 +259,7 @@ const compiledPatterns = new Map<SupportedLocale, RegExp[]>()
 const patternsFor = (locale: SupportedLocale): RegExp[] => {
   const compiled = compiledPatterns.get(locale)
 
-  if (compiled !== undefined) {
+  if (compiled) {
     return compiled
   }
 

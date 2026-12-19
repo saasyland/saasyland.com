@@ -87,4 +87,4 @@ export const declaredProperties = ({
   readonly name: string
   readonly rest: readonly string[]
 }): ESTree.Node[] =>
-  declaration.type === "VariableDeclarator" && declaration.init !== null ? propertyAt({ name, rest, value: declaration.init }) : []
+  declaration.type === "VariableDeclarator" && declaration.init ? propertyAt({ name, rest, value: declaration.init }) : []

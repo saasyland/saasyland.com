@@ -388,7 +388,7 @@ export const polarProduct = ({
   is_deletable: false,
   medias: [],
   metadata: {},
-  prices: product.prices === undefined ? [polarProductPrice(product)] : [...product.prices],
+  prices: [...(product.prices ?? [polarProductPrice(product)])],
 })
 
 const periodEnd = ({ interval, start }: { readonly interval: models.RecurringInterval; readonly start: Date }): Date => {

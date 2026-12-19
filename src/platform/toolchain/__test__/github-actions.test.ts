@@ -56,7 +56,7 @@ const repository = (checkout: string): string =>
 const latestOf = vi.fn<LatestRelease>((name) => {
   const release = RELEASES.get(name)
 
-  if (release === undefined) {
+  if (!release) {
     throw new Error(`no release for ${name}`)
   }
 

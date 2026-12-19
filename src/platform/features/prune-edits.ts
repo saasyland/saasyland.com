@@ -53,7 +53,7 @@ const isEmptied = ({ node, scope }: { readonly node: ESTree.Node; readonly scope
   }
 
   if (node.type === "ExportNamedDeclaration") {
-    return node.declaration === null ? allRemoved({ nodes: node.specifiers, scope }) : isRemoved({ node: node.declaration, scope })
+    return node.declaration ? isRemoved({ node: node.declaration, scope }) : allRemoved({ nodes: node.specifiers, scope })
   }
 
   if (node.type === "ExportDefaultDeclaration") {
@@ -101,25 +101,19 @@ const removal = ({
   readonly neighbours: Neighbours
   readonly scope: EditScope
 }): Edit => {
-  if (keptAfter && next !== undefined && holes) {
+  if (keptAfter && next && holes) {
     return { end: item.end, start: item.start, text: "" }
   }
 
-  if (
-    keptAfter &&
-    next !== undefined &&
-    keptPrevious &&
-    previous !== undefined &&
-    keepsGapAfter({ item, options: [previous, next], scope })
-  ) {
+  if (keptAfter && next && keptPrevious && previous && keepsGapAfter({ item, options: [previous, next], scope })) {
     return { end: item.end, start: previous.end, text: "" }
   }
 
-  if (keptAfter && next !== undefined) {
+  if (keptAfter && next) {
     return { end: next.start, start: item.start, text: "" }
   }
 
-  const separator = next === undefined && !keptBefore ? (TRAILING_SEPARATOR.exec(scope.source.slice(item.end))?.[0].length ?? 0) : 0
+  const separator = !next && !keptBefore ? (TRAILING_SEPARATOR.exec(scope.source.slice(item.end))?.[0].length ?? 0) : 0
 
   return { end: item.end + separator, start: previous?.end ?? item.start, text: "" }
 }
@@ -143,7 +137,7 @@ const importText = ({ node, scope }: { readonly node: ESTree.ImportDeclaration; 
 const exportText = ({ node, scope }: { readonly node: ESTree.ExportNamedDeclaration; readonly scope: EditScope }): string => {
   const kept = node.specifiers.filter((specifier) => !scope.targets.has(specifier)).map(({ end, start }) => scope.source.slice(start, end))
 
-  return `export ${kindPrefix(node.exportKind)}{ ${kept.join(", ")} }${node.source === null ? "" : " from "}`
+  return `export ${kindPrefix(node.exportKind)}{ ${kept.join(", ")} }${node.source ? " from " : ""}`
 }
 
 const specifierEdits = ({ node, scope }: { readonly node: ESTree.Node; readonly scope: EditScope }): Edit[] => {

@@ -57,7 +57,7 @@ const endingsOf = (nodes: readonly MessageFormatElement[]): string[] => {
   const before = nodes.slice(0, LAST)
   const last = nodes.at(LAST)
 
-  if (last === undefined) {
+  if (!last) {
     return [""]
   }
 

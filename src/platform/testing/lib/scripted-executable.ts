@@ -32,7 +32,7 @@ export const createScriptedExecutable = ({
     name,
     source: `const fs = require("node:fs")
 const answer = ${JSON.stringify(answers)}.find((candidate) => candidate.args.every((arg, index) => args[index] === arg))
-if (answer === undefined) {
+if (!answer) {
   process.stderr.write("unexpected call: " + args.join(" "))
   process.exit(${String(UNEXPECTED_CALL_STATUS)})
 }

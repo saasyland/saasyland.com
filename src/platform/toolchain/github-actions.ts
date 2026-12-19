@@ -54,7 +54,7 @@ type RemoteTag = zod.infer<typeof remoteTagSchema>
 const parseLine = (line: string): ReferenceLine[] => {
   const match = REFERENCE_LINE.exec(line)
 
-  return match === null ? [] : [referenceLineSchema.parse(match.groups)]
+  return match ? [referenceLineSchema.parse(match.groups)] : []
 }
 
 const toReference = ({
@@ -86,7 +86,7 @@ export const actionReferences = (root: string): ActionReference[] =>
 const remoteTag = (line: string): RemoteTag[] => {
   const match = REMOTE_TAG.exec(line)
 
-  return match === null ? [] : [remoteTagSchema.parse(match.groups)]
+  return match ? [remoteTagSchema.parse(match.groups)] : []
 }
 
 const isPeeled = ({ name }: RemoteTag): boolean => name.endsWith(PEELED_SUFFIX)
@@ -104,7 +104,7 @@ export const releaseFromTags = ({ output, repository }: { readonly output: strin
   const releases = [...commits.entries()].filter(([name]) => RELEASE_TAG.test(name))
   const [first, ...rest] = releases
 
-  if (first === undefined) {
+  if (!first) {
     throw new Error(`${repository} has no release tag`)
   }
 

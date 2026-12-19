@@ -46,7 +46,7 @@ const useSite = () => {
 const sitemapFile = (pages?: Readonly<Record<string, string>>): string => {
   const file = join(createContentDirectory({}), SITEMAP_FILE)
 
-  if (pages !== undefined) {
+  if (pages) {
     writeFileSync(file, JSON.stringify(pages))
   }
 

@@ -8,7 +8,7 @@ import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 import { resendClient } from "~/src/integrations/resend/resend.config"
 import { RESEND_BATCH_LIMIT } from "~/src/integrations/resend/resend.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const MAX_RECIPIENTS = 50
 const IDEMPOTENCY_KEY_MAX_LENGTH = 256
@@ -108,7 +108,7 @@ const deliver = async ({
   }
 
   const previous = idempotentRequests.get(idempotencyKey)
-  if (previous !== undefined && previous.body !== body) {
+  if (previous && previous.body !== body) {
     return refuse({
       message: "Same idempotency key used with a different request payload.",
       name: "invalid_idempotent_request",
@@ -116,7 +116,7 @@ const deliver = async ({
     })
   }
 
-  if (previous !== undefined) {
+  if (previous) {
     return Response.json(previous.reply)
   }
 
@@ -184,7 +184,7 @@ export const resendApi = {
 
     const route =
       path === BATCH_PATH && request.headers.get("x-batch-validation") === PERMISSIVE ? permissiveBatchDelivery : ROUTES.get(path)
-    if (request.method !== "POST" || route === undefined) {
+    if (request.method !== HTTP_METHOD.POST || !route) {
       return refuse({
         message: `The test double does not serve ${request.method} ${request.url}`,
         name: "not_found",

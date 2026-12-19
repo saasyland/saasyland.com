@@ -73,7 +73,7 @@ export const changedSkills = ({ after, before }: { readonly after: SkillsLock; r
   Object.entries(before).flatMap(([name, entry]) => {
     const updated = after[name]
 
-    if (updated === undefined || updated.computedHash === entry.computedHash) {
+    if (!updated || updated.computedHash === entry.computedHash) {
       return []
     }
 
@@ -154,7 +154,7 @@ export const syncIssue = ({ gh, updates }: { readonly gh: Gh; readonly updates: 
   const pending = updates.actions.length > 0 || updates.packages.length > 0 || updates.skills.length > 0
 
   if (!pending) {
-    if (open === undefined) {
+    if (!open) {
       return ISSUE_ACTION.NONE
     }
 
@@ -165,7 +165,7 @@ export const syncIssue = ({ gh, updates }: { readonly gh: Gh; readonly updates: 
 
   const body = issueBody(updates)
 
-  if (open === undefined) {
+  if (!open) {
     ghOutput({ args: ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", body], gh })
 
     return ISSUE_ACTION.CREATED

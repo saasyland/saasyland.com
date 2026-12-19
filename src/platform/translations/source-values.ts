@@ -80,7 +80,7 @@ const isType = ({ declaration }: { readonly declaration: ESTree.Node }): number 
 export const indexOf = ({ file, project }: { readonly file: string; readonly project: Project }): IndexedModule => {
   const known = project.modules.get(file)
 
-  if (known !== undefined) {
+  if (known) {
     return known
   }
 
@@ -146,14 +146,14 @@ const elementAt = ({ index, located: { file, node } }: { readonly index: number;
 
   const elements = value.type === "ArrayExpression" ? value.elements.slice(index, index + 1) : []
 
-  return elements.flatMap((element) => (element === null || element.type === "SpreadElement" ? [] : [{ file, node: element }]))
+  return elements.flatMap((element) => (!element || element.type === "SpreadElement" ? [] : [{ file, node: element }]))
 }
 
 const declaredValue = ({ declaration, indexed }: { readonly declaration: ESTree.Node; readonly indexed: IndexedModule }): Located[] => {
   if (declaration.type === "VariableDeclarator") {
-    const isValue = declaration.init !== null && declaration.id.type === "Identifier" && isConstant({ declarator: declaration, indexed })
+    const { id, init } = declaration
 
-    return isValue && declaration.init !== null ? [{ file: indexed.file, node: declaration.init }] : []
+    return init && id.type === "Identifier" && isConstant({ declarator: declaration, indexed }) ? [{ file: indexed.file, node: init }] : []
   }
 
   const pattern = indexed.module.parents.get(declaration)
@@ -164,7 +164,7 @@ const declaredValue = ({ declaration, indexed }: { readonly declaration: ESTree.
 
   const declarator = indexed.module.parents.get(pattern)
 
-  if (declarator?.type !== "VariableDeclarator" || declarator.init === null) {
+  if (declarator?.type !== "VariableDeclarator" || !declarator.init) {
     return []
   }
 
@@ -187,7 +187,7 @@ const reexportedValue = ({
   readonly name: string
   readonly project: Project
 }): Located[] => {
-  if (node.type !== "ExportNamedDeclaration" || node.source === null) {
+  if (node.type !== "ExportNamedDeclaration" || !node.source) {
     return []
   }
 
@@ -203,7 +203,7 @@ const exportedValue = ({ file, name, project }: { readonly file: string; readonl
     (binding) => binding.kind === BINDING_KIND.LOCAL && binding.name === name && binding.declaration.type === "VariableDeclarator",
   )
 
-  if (local !== undefined) {
+  if (local) {
     return declaredValue({ declaration: local.declaration, indexed })
   }
 
@@ -216,7 +216,7 @@ export const definitionOf = ({ located: { file, node }, project }: { readonly lo
   const indexed = indexOf({ file, project })
   const target = indexed.targets.get(node)
 
-  if (target?.declaration !== undefined) {
+  if (target?.declaration) {
     return declaredValue({ declaration: target.declaration, indexed })
   }
 
@@ -313,7 +313,7 @@ export const shapesOf = ({
 }): Shape[] => {
   const [value] = valueOf({ located, project, seen: new Set(seen) })
 
-  if (value === undefined || seen.has(value.node)) {
+  if (!value || seen.has(value.node)) {
     return [WHOLE_KEY]
   }
 

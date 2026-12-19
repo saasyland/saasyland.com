@@ -100,13 +100,13 @@ const createSite = ({ environment, files = {} }: { environment: Environment; fil
   const repository = createGitRepository()
 
   for (const [file, source] of Object.entries(blogSources())) {
-    repository.writeFile(file, source)
+    repository.writeFile({ file, source })
   }
 
-  repository.commit("feat(blog): write the blog page (#1)", COMMITTED_AT)
+  repository.commit({ committedAt: COMMITTED_AT, subject: "feat(blog): write the blog page (#1)" })
 
   for (const [file, source] of Object.entries({ ...siteFiles(), ...files })) {
-    repository.writeFile(file, source)
+    repository.writeFile({ file, source })
   }
 
   withScriptArguments([environment])

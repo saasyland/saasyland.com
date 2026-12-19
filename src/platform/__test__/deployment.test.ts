@@ -25,7 +25,7 @@ const LOOKUP = {
   path: "/api/lookup",
   post: {
     body: { term: "deployment" },
-    findProblems: (answer: unknown, origin: string) => answerSchema.parse(answer).problems.map((problem) => `${problem} on ${origin}`),
+    findProblems: ({ answer, origin }) => answerSchema.parse(answer).problems.map((problem) => `${problem} on ${origin}`),
     name: "lookup",
   },
 } satisfies LiveSiteCheck

@@ -48,10 +48,15 @@ export const invalid = ({ issues, location }: { readonly issues: string; readonl
     status: HTTP_STATUS.UNPROCESSABLE_CONTENT,
   })
 
+export interface EndpointCall {
+  readonly match: URLPatternResult
+  readonly request: Request
+}
+
 export interface Endpoint {
   method: string
   pattern: URLPattern
-  respond: (request: Request, match: URLPatternResult) => Promise<Reply> | Reply
+  respond: (call: EndpointCall) => Promise<Reply> | Reply
   scope: PolarScope
 }
 

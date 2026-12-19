@@ -527,7 +527,7 @@ const visit = async ({
 }): Promise<Reel> => {
   const arrived = open === undefined ? reel : await click({ camera, reel, target: open(camera.page) })
 
-  return foldInSequence({ initial: arrived, items: views, step: (current, view) => look({ camera, reel: current, view }) })
+  return foldInSequence({ initial: arrived, items: views, step: ({ item, state }) => look({ camera, reel: state, view: item }) })
 }
 
 const signInAs = async ({
@@ -572,7 +572,7 @@ const recordWorkspaceTour = async ({
   await foldInSequence({
     initial: start,
     items: stops,
-    step: (reel, stop) => visit({ camera: { frames, page, session }, reel, workspaceStop: stop }),
+    step: ({ item, state }) => visit({ camera: { frames, page, session }, reel: state, workspaceStop: item }),
   })
   await page.close()
 }

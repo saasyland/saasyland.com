@@ -6,6 +6,7 @@ import * as zod from "zod"
 import { type PolarLicenseKeyBenefit, type PolarProduct, polarProduct } from "~/src/platform/testing/lib/polar"
 import {
   type Endpoint,
+  type EndpointCall,
   MAX_PAGE_SIZE,
   type Reply,
   type RequestSchema,
@@ -94,7 +95,7 @@ const withBenefit = (product: PolarProduct): models.Product => {
   return polarProduct({ benefits: benefit === undefined ? [] : [benefit], organizationId: env.POLAR_ORGANIZATION_ID, product })
 }
 
-const listProducts = (request: Request) => {
+const listProducts = ({ request }: EndpointCall) => {
   const query = productsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
   if (!query.success) {
     return invalid({ issues: zod.prettifyError(query.error), location: "query" })
@@ -118,7 +119,7 @@ const listProducts = (request: Request) => {
 const productReply = ({ product, status }: { readonly product: PolarProduct; readonly status: number }): Reply =>
   respond({ body: withBenefit(product), status })
 
-const createProduct = async (request: Request) => {
+const createProduct = async ({ request }: EndpointCall) => {
   const body = productCreateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })
@@ -139,7 +140,7 @@ const createProduct = async (request: Request) => {
   return productReply({ product, status: HTTP_STATUS.CREATED })
 }
 
-const updateProduct = async (request: Request, match: URLPatternResult) => {
+const updateProduct = async ({ match, request }: EndpointCall) => {
   const productId = resourceId(match)
 
   const body = productUpdateSchema.safeParse(await request.json())

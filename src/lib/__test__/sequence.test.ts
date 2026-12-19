@@ -7,14 +7,14 @@ const LETTERS = ["a", "b", "c"]
 describe(foldInSequence, () => {
   it("passes each item the state the previous one left", async () => {
     await expect(
-      foldInSequence({ initial: "", items: LETTERS, step: (text, letter) => Promise.resolve(`${text}${letter}`) }),
+      foldInSequence({ initial: "", items: LETTERS, step: ({ item, state }) => Promise.resolve(`${state}${item}`) }),
     ).resolves.toBe("abc")
   })
 
   it("returns the initial state for no items", async () => {
-    await expect(foldInSequence({ initial: "start", items: [], step: (text: string) => Promise.resolve(`${text}!`) })).resolves.toBe(
-      "start",
-    )
+    await expect(
+      foldInSequence<string, string>({ initial: "start", items: [], step: ({ state }) => Promise.resolve(`${state}!`) }),
+    ).resolves.toBe("start")
   })
 })
 

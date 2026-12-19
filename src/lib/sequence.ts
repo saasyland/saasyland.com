@@ -5,7 +5,7 @@ const foldFrom = async <Item, State>({
 }: {
   readonly items: Iterator<Item>
   readonly state: State
-  readonly step: (state: State, item: Item) => Promise<State> | State
+  readonly step: (next: { readonly item: Item; readonly state: State }) => Promise<State> | State
 }): Promise<State> => {
   const next = items.next()
 
@@ -13,7 +13,7 @@ const foldFrom = async <Item, State>({
     return state
   }
 
-  return foldFrom({ items, state: await step(state, next.value), step })
+  return foldFrom({ items, state: await step({ item: next.value, state }), step })
 }
 
 export const foldInSequence = <Item, State>({
@@ -23,7 +23,7 @@ export const foldInSequence = <Item, State>({
 }: {
   readonly initial: State
   readonly items: Iterable<Item>
-  readonly step: (state: State, item: Item) => Promise<State> | State
+  readonly step: (next: { readonly item: Item; readonly state: State }) => Promise<State> | State
 }): Promise<State> => foldFrom({ items: items[Symbol.iterator](), state: initial, step })
 
 export const mapInSequence = <Item, Result>({
@@ -33,4 +33,4 @@ export const mapInSequence = <Item, Result>({
   readonly items: Iterable<Item>
   readonly run: (item: Item) => Promise<Result>
 }): Promise<Result[]> =>
-  foldInSequence<Item, Result[]>({ initial: [], items, step: async (results, item) => [...results, await run(item)] })
+  foldInSequence<Item, Result[]>({ initial: [], items, step: async ({ item, state }) => [...state, await run(item)] })

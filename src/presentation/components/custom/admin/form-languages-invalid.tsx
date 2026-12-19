@@ -15,7 +15,7 @@ export const FormLanguagesInvalid = ({ languages }: { readonly languages: FormLo
   const invalid = languages.statuses.filter((status) => status.state === LOCALE_STATE.INVALID && status.id !== languages.locale)
 
   const [first] = invalid
-  if (first === undefined) {
+  if (!first) {
     return
   }
 

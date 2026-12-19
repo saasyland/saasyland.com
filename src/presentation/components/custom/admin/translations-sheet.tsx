@@ -111,7 +111,7 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
                 />
               </div>
               <Toggle
-                isSelected={shown !== undefined}
+                isSelected={Boolean(shown)}
                 onChange={(isSelected) => {
                   languages.revalidate()
                   if (!isSelected) {

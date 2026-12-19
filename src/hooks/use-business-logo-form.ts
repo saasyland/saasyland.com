@@ -58,7 +58,7 @@ export const useBusinessLogoForm = () => {
       const { file } = businessProfileZodSchemas.businessLogoSource.parse(value)
 
       const image = await encodeLogo(file).catch(noop)
-      if (image === undefined) {
+      if (!image) {
         toast.error(t("unreadable"))
 
         return

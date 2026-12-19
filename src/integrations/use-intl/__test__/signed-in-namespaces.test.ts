@@ -78,15 +78,21 @@ const specifiersOf = (file: string): string[] => {
   return specifiers
 }
 
-const importsOf = (file: string): string[] =>
-  specifiersOf(file).flatMap((specifier) => resolveSourceFile({ files: fileSet, from: file, specifier }) ?? [])
+const importsByFile = new Map(
+  files.map((file) => [
+    file,
+    specifiersOf(file)
+      .flatMap((specifier) => resolveSourceFile({ files: fileSet, from: file, specifier }) ?? [])
+      .filter((imported) => !imported.startsWith(ROUTES_DIRECTORY)),
+  ]),
+)
 
 const closureOf = (route: string): Set<string> => {
   const reached = new Set([route])
   const pending = [route]
 
   for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
-    for (const imported of importsOf(file).filter((next) => !next.startsWith(ROUTES_DIRECTORY) && !reached.has(next))) {
+    for (const imported of (importsByFile.get(file) ?? []).filter((next) => !reached.has(next))) {
       reached.add(imported)
       pending.push(imported)
     }

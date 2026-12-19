@@ -4,9 +4,7 @@ import { useTranslations } from "use-intl/react"
 
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
-import type { BlogTag } from "~/src/data/blog"
-
-import { omit } from "~/src/lib/omit"
+import { BLOG_TAGS, type BlogTag } from "~/src/data/blog"
 
 import { ToggleGroup } from "~/src/presentation/components/shadcn/toggle-group"
 
@@ -26,37 +24,25 @@ export const PostFinderTopicGroup = ({ onPick, topics, total, ...props }: PostFi
 
   const { filters, show } = useBlogView()
 
-  const pick = (next: typeof filters): void => {
-    show(next)
-    onPick?.()
-  }
-
   return (
     <ToggleGroup
       className="mt-3 w-full gap-0"
+      disallowEmptySelection
+      onSelectionChange={(keys) => {
+        show({ ...filters, tag: BLOG_TAGS.find((tag) => keys.has(tag)) })
+        onPick?.()
+      }}
       orientation="vertical"
       selectedKeys={[filters.tag ?? ALL_TOPICS]}
       selectionMode="single"
       {...props}
     >
-      <PostFinderOption
-        id={ALL_TOPICS}
-        onPress={() => {
-          pick(omit({ keys: ["tag"], object: filters }))
-        }}
-      >
+      <PostFinderOption id={ALL_TOPICS}>
         {t("archive.allTopics")}
         <PostFinderCount>{total}</PostFinderCount>
       </PostFinderOption>
       {topics.map(([tag, count]) => (
-        <PostFinderOption
-          aria-label={t("archive.topic", { count, topic: t(`tags.${tag}`) })}
-          id={tag}
-          key={tag}
-          onPress={() => {
-            pick({ ...filters, tag })
-          }}
-        >
+        <PostFinderOption aria-label={t("archive.topic", { count, topic: t(`tags.${tag}`) })} id={tag} key={tag}>
           {t(`tags.${tag}`)}
           <PostFinderCount>{count}</PostFinderCount>
         </PostFinderOption>

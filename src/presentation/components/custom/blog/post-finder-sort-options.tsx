@@ -1,6 +1,7 @@
 import { type JSX, useId } from "react"
 
 import { useTranslations } from "use-intl/react"
+import * as zod from "zod"
 
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
@@ -23,18 +24,17 @@ export const PostFinderSortOptions = (): JSX.Element => {
       <ToggleGroup
         aria-labelledby={labelId}
         className="mt-3 w-full gap-0"
+        disallowEmptySelection
+        onSelectionChange={(keys) => {
+          const [key] = keys
+          show({ ...filters, sort: zod.enum(BLOG_SORTS).parse(key) })
+        }}
         orientation="vertical"
         selectedKeys={[filters.sort]}
         selectionMode="single"
       >
         {BLOG_SORTS.map((sort) => (
-          <PostFinderOption
-            id={sort}
-            key={sort}
-            onPress={() => {
-              show({ ...filters, sort })
-            }}
-          >
+          <PostFinderOption id={sort} key={sort}>
             {t(`sorts.${sort}`)}
           </PostFinderOption>
         ))}

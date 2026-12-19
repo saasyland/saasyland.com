@@ -2,7 +2,7 @@ import { renderToString } from "react-dom/server"
 
 import { RouterContextProvider } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
-import { fireEvent, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { describe, expect, it, vi } from "vite-plus/test"
@@ -294,6 +294,56 @@ const polishRows = (): HTMLElement[] => {
 
   return within(archive).getAllByRole("heading", { level: 3 })
 }
+
+describe("choosing a topic and a sort with the keyboard", () => {
+  it("chooses a topic with an arrow key and Space, and keeps it when Space is pressed again", async () => {
+    const user = userEvent.setup({ delay: null })
+    const router = await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
+    const topics = within(screen.getByRole("radiogroup", { name: archiveMessages.topics }))
+    const auth = topics.getByRole("radio", { name: nameMatching(`${pagesBlogMessages.tags[BLOG_TAG.AUTH]}, 1 post`) })
+
+    act(() => {
+      topics.getByRole("radio", { name: archiveMessages.allTopics }).focus()
+    })
+    await user.keyboard("{ArrowDown}")
+    expect(auth).toHaveFocus()
+    expect(auth).not.toBeChecked()
+
+    await user.keyboard(" ")
+    await waitFor(() => {
+      expect(archiveRows()).toStrictEqual(["better-auth-vs-clerk"])
+    })
+    expect(auth).toBeChecked()
+
+    await user.keyboard(" ")
+    expect(auth).toBeChecked()
+    expect(router.state.location.search).toMatchObject({ tag: BLOG_TAG.AUTH })
+  })
+
+  it("chooses a sort with an arrow key and Space, and keeps it when Space is pressed again", async () => {
+    const user = userEvent.setup({ delay: null })
+    const router = await renderBlog({ locale: "en-US", path: "/blog", posts: ARCHIVE })
+    const sorts = within(screen.getByRole("radiogroup", { name: archiveMessages.sort }))
+    const updated = sorts.getByRole("radio", { name: archiveMessages.sorts.updated })
+
+    act(() => {
+      sorts.getByRole("radio", { name: archiveMessages.sorts.newest }).focus()
+    })
+    await user.keyboard("{ArrowDown}")
+    expect(updated).toHaveFocus()
+    expect(updated).not.toBeChecked()
+
+    await user.keyboard(" ")
+    await waitFor(() => {
+      expect(archiveRows()).toStrictEqual(["release-notes", "better-auth-vs-clerk", "polar-vs-stripe"])
+    })
+    expect(updated).toBeChecked()
+
+    await user.keyboard(" ")
+    expect(updated).toBeChecked()
+    expect(router.state.location.search).toMatchObject({ sort: BLOG_SORT.UPDATED })
+  })
+})
 
 describe("loading more posts", () => {
   const MANY = Array.from({ length: BLOG_ARCHIVE.PAGE_SIZE + 2 }, (_, index) =>

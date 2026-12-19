@@ -17,7 +17,7 @@ vp exec cf r2 buckets create --name saasyland-preview
 vp exec cf r2 buckets create --name saasyland-bundles-preview
 ```
 
-`cloudflare.config.ts` の `preview` の Worker に、新しい ID と名前を書き込みます。対象は `DB` の `id` と `name`、`CACHE` の `id`、`MEDIA` と `BUNDLES` の `name` です。`ANALYTICS` には上のコマンドはどれも不要です。Analytics Engine は最初の書き込みで `saasyland_page_views` データセットを作成します。`development` の Worker はローカルのリソースを指定しているため、変更は不要です。バインディング名の `DB`、`CACHE`、`MEDIA`、`BUNDLES` はそのままにします。Worker 名は `APP_SLUG` と `PREVIEW_WORKER` から、カスタムドメインは `DEPLOYED_HOSTS` から決まり、どちらも[自分のブランドに変更する](/docs/getting-started/rebrand)の手順で設定します。本番用には `saasyland` バケットと `saasyland-bundles` バケットを含む別のリソースを作成し、`production` の Worker を更新してください。`BUNDLES` には CLI の各リリースのテンプレートバンドルが入り、CLI のリポジトリのリリースがプレビューと本番のバケットにアップロードします。[バンドルの公開](/docs/features/cli-licence-api#publishing-bundles)を参照してください。
+`cloudflare.config.ts` の `RESOURCES` の `preview` の項目に、新しい ID を書き込みます。データベースの ID は `databaseId` に、名前空間の ID は `cacheId` に入れます。`ANALYTICS` には上のコマンドはどれも不要です。Analytics Engine は最初の書き込みで `saasyland_page_views` データセットを作成します。`development` の項目はローカルのリソースを指定しているため、変更は不要です。バインディング名の `DB`、`CACHE`、`MEDIA`、`BUNDLES` はそのままにします。名前は `src/presentation/branding/index.ts` から決まるため、上のコマンドは `saasyland.com` の名前でリソースを作成します。データベース名は `APP_DOMAIN` のドットをアンダースコアに替え、末尾にモードを付けたものです。バケット名と Worker 名は `APP_SLUG` と `PREVIEW_WORKER` から、カスタムドメインは `DEPLOYED_HOSTS` から決まり、いずれも[自分のブランドに変更する](/docs/getting-started/rebrand)の手順で設定します。本番用には `saasyland_com_production` データベース、`saasyland` バケット、`saasyland-bundles` バケットを含む別のリソースを作成し、それらの ID を `production` の項目に書き込んでください。`BUNDLES` には CLI の各リリースのテンプレートバンドルが入り、CLI のリポジトリのリリースがプレビューと本番のバケットにアップロードします。[バンドルの公開](/docs/features/cli-licence-api#publishing-bundles)を参照してください。
 
 ## デプロイする
 

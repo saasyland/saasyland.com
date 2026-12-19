@@ -13,7 +13,7 @@ metaDescription: "手元のコピーに独自の名前、ドメイン、ロゴ�
 
 ## ドメイン
 
-`APP_DOMAIN` は本番のホストです。すべてのページの正規アドレスである `APP_URL` はここから組み立てられ、`CONTACT_EMAIL` と `NOTIFICATIONS_EMAIL` はこのドメインのアドレスで、テーマとロケールの Cookie もこのドメインから名前が付けられます。`APP_PREVIEW_DOMAIN` はプレビューのホスト `preview.<APP_DOMAIN>` です。これを変更するのは、プレビューのホスト名が異なる場合だけです。
+`APP_DOMAIN` は本番のホストです。すべてのページの正規アドレスである `APP_URL` はここから組み立てられ、`CONTACT_EMAIL` と `NOTIFICATIONS_EMAIL` はこのドメインのアドレスで、テーマとロケールの Cookie もこのドメインから名前が付けられます。`cloudflare.config.ts` は各モードの D1 データベースに、このドメインのドットをアンダースコアに替えて末尾にモードを付けた名前を付けます。`APP_PREVIEW_DOMAIN` はプレビューのホスト `preview.<APP_DOMAIN>` です。これを変更するのは、プレビューのホスト名が異なる場合だけです。
 
 `src/modules/_core/constants/api.ts` の `DEPLOYED_HOSTS` は両方のドメインを受け取り、コードの中でデプロイ先のホストを指定しているのはここだけです。`cloudflare.config.ts` はこれらのホストをカスタムドメインとしてプレビューと本番の Worker に渡し、`appHostsForMode` は Better Auth とサイトのフォームが受け付けるホストとしてこれを読み取り、`scripts/verify-deployment.ts` はデプロイ後にこれらのホストへリクエストを送ります。ローカルでは、`appHostsForMode` は開発で <RepositoryFact name="localHosts" /> を、テストではそれらに加えて、ポート <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> までの `localhost` と `127.0.0.1` を受け付けます。`.github/workflows/deploy-reusable.yml` の環境 URL も同じホストを指定しているため、合わせて更新してください。
 
@@ -26,7 +26,7 @@ metaDescription: "手元のコピーに独自の名前、ドメイン、ロゴ�
 `APP_SLUG` は手元のコピーの短い名前で、次の用途に使われます。
 
 - セッション Cookie を含む認証 Cookie のプレフィックスになります。そのため、公開中のサイトで変更すると全員がサインアウトされます。
-- `cloudflare.config.ts` の各モードの Worker と R2 バケット（本番の Worker と `PREVIEW_WORKER` を含む）、そしてローカルの D1 データベースの名前になります。
+- `cloudflare.config.ts` の各モードの Worker と R2 バケット（本番の Worker と `PREVIEW_WORKER` を含む）の名前になります。
 - アカウントがダウンロードするバックアップコードのファイルの名前になります。
 - `bun run db:seed:local` がアカウントを作成するローカル管理者のアドレス <RepositoryFact name="localAdminEmail" /> のドメインになります。
 

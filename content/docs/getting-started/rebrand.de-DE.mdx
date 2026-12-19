@@ -13,7 +13,7 @@ metaDescription: "Gib deiner Kopie Namen, Domains, Logo und Profile und lege vor
 
 ## Die Domains
 
-`APP_DOMAIN` ist der Produktionshost. `APP_URL`, die kanonische Adresse jeder Seite, wird daraus gebildet, `CONTACT_EMAIL` und `NOTIFICATIONS_EMAIL` sind Adressen unter dieser Domain, und die Cookies für Theme und Locale sind nach ihr benannt. `APP_PREVIEW_DOMAIN` ist der Preview-Host, `preview.<APP_DOMAIN>`; ändere ihn nur, wenn dein Preview-Host anders heißt.
+`APP_DOMAIN` ist der Produktionshost. `APP_URL`, die kanonische Adresse jeder Seite, wird daraus gebildet, `CONTACT_EMAIL` und `NOTIFICATIONS_EMAIL` sind Adressen unter dieser Domain, und die Cookies für Theme und Locale sind nach ihr benannt. `cloudflare.config.ts` benennt die D1-Datenbank jedes Modus nach ihr, mit Unterstrichen statt Punkten und dem Modus am Ende. `APP_PREVIEW_DOMAIN` ist der Preview-Host, `preview.<APP_DOMAIN>`; ändere ihn nur, wenn dein Preview-Host anders heißt.
 
 `DEPLOYED_HOSTS` in `src/modules/_core/constants/api.ts` übernimmt beide Domains und ist die einzige Stelle, an der der Code die deployten Hosts nennt: `cloudflare.config.ts` gibt sie den Workern für Preview und Produktion als eigene Domains, `appHostsForMode` liest daraus die Hosts, die Better Auth und die Formulare der Website akzeptieren, und `scripts/verify-deployment.ts` ruft sie nach einem Deployment auf. Lokal akzeptiert `appHostsForMode` in Entwicklung <RepositoryFact name="localHosts" /> und im Test diese sowie zusätzlich `localhost` und `127.0.0.1` auf den Ports <RepositoryFact name="testServerFirstPort" /> bis <RepositoryFact name="testServerLastPort" />. Die Umgebungs-URLs in `.github/workflows/deploy-reusable.yml` nennen dieselben Hosts, halte sie also synchron.
 
@@ -26,7 +26,7 @@ Die Beschriftung der Zustimmungs-Checkbox, `WITHDRAWAL_CONSENT_FIELD.label`, nen
 `APP_SLUG` ist der Kurzname deiner Kopie:
 
 - Er ist das Präfix der Auth-Cookies, darunter des Sitzungs-Cookies, deshalb meldet eine Änderung auf einer Live-Website alle Nutzer ab.
-- Er benennt in `cloudflare.config.ts` den Worker und die R2-Buckets jedes Modus, darunter den Produktions-Worker und `PREVIEW_WORKER`, sowie die lokalen D1-Datenbanken.
+- Er benennt in `cloudflare.config.ts` den Worker und die R2-Buckets jedes Modus, darunter den Produktions-Worker und `PREVIEW_WORKER`.
 - Er benennt die Datei mit den Backup-Codes, die ein Konto herunterlädt.
 - Er benennt die Domain der Adresse des lokalen Admins, <RepositoryFact name="localAdminEmail" />, dessen Konto `bun run db:seed:local` anlegt.
 

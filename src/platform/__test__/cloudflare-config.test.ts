@@ -16,11 +16,13 @@ import {
 import { LOCAL_STATE } from "~/src/platform/local-server"
 import { DOCUMENT_FILE_NAME, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 
+import { ANALYTICS_DATASET } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { D1_HTTP_VARIABLES } from "~/src/integrations/drizzle-orm/drizzle.config"
 
 import { DEPLOYED_HOSTS, ENVIRONMENT, PREVIEW_WORKER } from "~/src/modules/_core/constants/api"
 import { MEDIA_BINDING } from "~/src/modules/video/video.constants"
 
+import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const VARIABLE_NAME = /^[A-Z][A-Z0-9_]*(?==)/gmu
@@ -31,6 +33,10 @@ const DEPLOYED_MODES = [ENVIRONMENT.PREVIEW, ENVIRONMENT.PRODUCTION] as const
 const LOCAL_MODES = [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST] as const
 const RESOURCE_TYPES = new Set<string>([BINDING_TYPE.D1, BINDING_TYPE.KV, BINDING_TYPE.R2])
 const REGULAR_EXPRESSION_CHARACTER = /[-/\\^$*+?.()|[\]{}]/gu
+const UNDERSCORED_RESOURCE_NAME = new RegExp(String.raw`\b${APP_SLUG}(?:_[a-z]+)+\b`, "gu")
+const DOCS_TEXT = globSync(["content/docs/**/*.mdx", "README.md"])
+  .map((file) => readFileSync(file, "utf8"))
+  .join("\n")
 
 const sorted = (names: readonly string[]): string[] => names.toSorted((left, right) => left.localeCompare(right))
 
@@ -110,6 +116,20 @@ describe("the bindings cloudflare.config.ts declares", () => {
 
   it("declares no binding, secret or variable the Worker never reads", () => {
     expect(DECLARED_BINDINGS.filter((name) => !isReadByWorker(name))).toStrictEqual([])
+  })
+})
+
+describe("the resource names the docs type", () => {
+  it("are only D1 databases and the Analytics Engine dataset that cloudflare.config.ts binds", () => {
+    const bound = new Set([
+      ANALYTICS_DATASET,
+      ...Object.values(ENVIRONMENT).flatMap((mode) =>
+        Object.values(readWorker(mode).env).flatMap((binding) => (binding.type === BINDING_TYPE.D1 ? [binding.name] : [])),
+      ),
+    ])
+    const typed = new Set(DOCS_TEXT.match(UNDERSCORED_RESOURCE_NAME))
+
+    expect(sorted([...typed].filter((name) => !bound.has(name)))).toStrictEqual([])
   })
 })
 

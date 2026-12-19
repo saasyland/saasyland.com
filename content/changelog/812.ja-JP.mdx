@@ -1,0 +1,1 @@
+- 変更: `cloudflare.config.ts` は、4 つのコピーを並べた `switch` ではなく、モードごとに異なる値だけを持つ 1 つのレコードから各モードの Worker を組み立てるようになりました。D1 の名前はすべてサイトのドメインから決まります。プレビューと本番の Worker は変わりません。ローカルの開発用とテスト用のデータベースの名前は `saasyland_com_development` と `saasyland_com_test` になり、データはそのまま残ります。

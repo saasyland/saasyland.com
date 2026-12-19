@@ -13,7 +13,7 @@ metaDescription: "Дайте копії власну назву, домени, �
 
 ## Домени
 
-`APP_DOMAIN` — це хост продакшну. З нього будується `APP_URL`, канонічна адреса кожної сторінки, `CONTACT_EMAIL` і `NOTIFICATIONS_EMAIL` — адреси в цьому домені, а cookie теми й мови названо за ним. `APP_PREVIEW_DOMAIN` — це хост preview, `preview.<APP_DOMAIN>`; змінюйте його, лише якщо ваш preview-хост має іншу назву.
+`APP_DOMAIN` — це хост продакшну. З нього будується `APP_URL`, канонічна адреса кожної сторінки, `CONTACT_EMAIL` і `NOTIFICATIONS_EMAIL` — адреси в цьому домені, а cookie теми й мови названо за ним. За ним `cloudflare.config.ts` також називає базу даних D1 кожного режиму, з підкресленнями замість крапок і режимом у кінці. `APP_PREVIEW_DOMAIN` — це хост preview, `preview.<APP_DOMAIN>`; змінюйте його, лише якщо ваш preview-хост має іншу назву.
 
 `DEPLOYED_HOSTS` у `src/modules/_core/constants/api.ts` бере обидва домени й є єдиним місцем, де код називає хости розгортань: `cloudflare.config.ts` передає їх Worker для preview і продакшну як власні домени, `appHostsForMode` бере з нього хости, які приймають Better Auth і форми сайту, а `scripts/verify-deployment.ts` надсилає до них запит після розгортання. Локально `appHostsForMode` приймає <RepositoryFact name="localHosts" /> у режимі розробки, а в режимі тестування ще й `localhost` і `127.0.0.1` на портах від <RepositoryFact name="testServerFirstPort" /> до <RepositoryFact name="testServerLastPort" />. URL середовищ у `.github/workflows/deploy-reusable.yml` називають ті самі хости, тож змінюйте їх узгоджено.
 
@@ -26,7 +26,7 @@ metaDescription: "Дайте копії власну назву, домени, �
 `APP_SLUG` — коротка назва вашої копії:
 
 - Він є префіксом cookie автентифікації, зокрема cookie сесії, тож його зміна на робочому сайті виводить усіх користувачів з облікових записів.
-- Він дає назви Worker і бакетам R2 кожного режиму в `cloudflare.config.ts`, зокрема продакшн-Worker і `PREVIEW_WORKER`, а також локальним базам даних D1.
+- Він дає назви Worker і бакетам R2 кожного режиму в `cloudflare.config.ts`, зокрема продакшн-Worker і `PREVIEW_WORKER`.
 - Він дає назву файлу з резервними кодами, який завантажує обліковий запис.
 - Він дає назву домену адреси локального адміністратора <RepositoryFact name="localAdminEmail" />, обліковий запис якого створює `bun run db:seed:local`.
 

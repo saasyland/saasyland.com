@@ -19,7 +19,7 @@ const { loadBlogIndex } = vi.hoisted(() => ({ loadBlogIndex: vi.fn<(locale: Supp
 
 vi.mock("virtual:content-indexes", () => ({ loadBlogIndex }))
 
-const PRICED_TITLE = "Core costs {corePrice}"
+const FACT_TITLE = "Docs in {languages, number} languages"
 
 interface PostFields {
   readonly date: string
@@ -49,12 +49,12 @@ const indexEntry = ({ date, file = I18N.DEFAULT_LOCALE, slug, title, updated }: 
 
 const INDEXES: Partial<Record<SupportedLocale, BlogIndex>> = {
   "de-DE": [
-    indexEntry({ date: "2026-11-02", file: "de-DE", slug: "pricing", title: PRICED_TITLE }),
+    indexEntry({ date: "2026-11-02", file: "de-DE", slug: "pricing", title: FACT_TITLE }),
     indexEntry({ date: "2026-10-01", slug: "launch", title: "Launch notes" }),
   ],
   "en-US": [
     indexEntry({ date: "2026-12-01T00:00:00.000Z", slug: "ownership", title: "Owning the code", updated: "2026-12-01" }),
-    indexEntry({ date: "2026-11-02", slug: "pricing", title: PRICED_TITLE }),
+    indexEntry({ date: "2026-11-02", slug: "pricing", title: FACT_TITLE }),
     indexEntry({ date: "2026-10-01", slug: "launch", title: "Launch notes", updated: "2026-10-20" }),
   ],
   "pl-PL": [indexEntry({ date: "2026-12-01T00:00:00.000Z", file: "pl-PL", slug: "ownership", title: "Własność kodu" })],
@@ -87,8 +87,8 @@ describe("blogPostsQuery", () => {
         id: "pricing",
         locales: ["en-US", "de-DE"],
         title: {
-          "de-DE": formatPostText({ locale: "de-DE", text: PRICED_TITLE }),
-          "en-US": formatPostText({ locale: "en-US", text: PRICED_TITLE }),
+          "de-DE": formatPostText({ locale: "de-DE", text: FACT_TITLE }),
+          "en-US": formatPostText({ locale: "en-US", text: FACT_TITLE }),
         },
         updated: undefined,
       },

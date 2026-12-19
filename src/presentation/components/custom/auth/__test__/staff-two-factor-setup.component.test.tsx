@@ -3,12 +3,14 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
+import { TWO_FACTOR_INTENT } from "~/src/modules/two-factor/two-factor.constants"
+
 import { SETTINGS_TAB } from "~/src/data/auth"
 
 import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/auth-pending"
 import { StaffTwoFactorSetup } from "~/src/presentation/components/custom/auth/staff-two-factor-setup"
 import { GITHUB_ACCOUNT, renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
-import { TWO_FACTOR_INTENT, type TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
+import type { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 
 import messages from "~/messages/en-US/pages.auth.two-factor-setup.json"
 import { ROUTES } from "~/src/routes"

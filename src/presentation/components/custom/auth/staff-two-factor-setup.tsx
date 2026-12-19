@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
+import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/modules/two-factor/two-factor.constants"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
@@ -14,7 +15,7 @@ import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/al
 import { Button, LinkButton } from "~/src/presentation/components/shadcn/button"
 
 import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/auth-pending"
-import { TWO_FACTOR_INTENT, TwoFactorDialog, type TwoFactorIntent } from "~/src/presentation/components/custom/settings/two-factor-dialog"
+import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 
 import { ROUTES } from "~/src/routes"
 

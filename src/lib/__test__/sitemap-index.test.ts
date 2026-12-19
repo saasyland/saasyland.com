@@ -10,7 +10,7 @@ import { serveSitemapIndex } from "~/src/lib/sitemap-index"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const coursePagesModified = vi.hoisted(() => vi.fn<() => Promise<string | undefined>>())
+const coursePagesModified = vi.hoisted(() => vi.fn<() => Promise<string>>())
 
 vi.mock("~/src/modules/course/course.delivery", () => ({ coursePagesModified }))
 
@@ -58,7 +58,7 @@ describe("serveSitemapIndex", () => {
   })
 
   it("names each sitemap without a date it cannot read, as before a build or while no course is published", async () => {
-    coursePagesModified.mockResolvedValue(undefined)
+    coursePagesModified.mockResolvedValue("")
 
     expect(await readIndex()).toStrictEqual({
       [`${APP_URL}${ROUTES.SITEMAPS.COURSES}`]: undefined,
@@ -67,7 +67,7 @@ describe("serveSitemapIndex", () => {
   })
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {
-    coursePagesModified.mockResolvedValue(undefined)
+    coursePagesModified.mockResolvedValue("")
     const [get, head] = await Promise.all([requestIndex(), requestIndex({ init: { method: "HEAD" } })])
 
     for (const response of [get, head]) {

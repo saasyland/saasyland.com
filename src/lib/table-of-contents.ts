@@ -15,6 +15,8 @@ export interface ReadingFrame {
   readonly thumb: Span
 }
 
+const NO_SPAN: Span = { height: 0, top: 0 }
+
 const clampUnit = (value: number): number => Math.min(Math.max(value, 0), 1)
 
 const mix = ({ from, progress, to }: { readonly from: number; readonly progress: number; readonly to: number }): number =>
@@ -32,11 +34,12 @@ export const readingFrame = ({
   const position = scroll + line
   const next = headings.filter((top) => top <= position).length
   const active = next - 1
-  const current = entries[active] ?? { height: 0, top: entries[0]?.top ?? 0 }
+  const [firstEntry = NO_SPAN] = entries
+  const current = entries[active] ?? { height: 0, top: firstEntry.top }
   const upcoming = entries[next]
-  const arrival = headings[next]
+  const arrival = headings[next] ?? Number.POSITIVE_INFINITY
 
-  if (!glides || upcoming === undefined || arrival === undefined) {
+  if (!glides || !upcoming || !Number.isFinite(arrival)) {
     return { active, thumb: current }
   }
 

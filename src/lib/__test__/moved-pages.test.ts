@@ -25,10 +25,10 @@ describe("MOVED_PAGES", () => {
     expect(new Set(MOVED_PAGES.map(({ from }) => from)).size).toBe(MOVED_PAGES.length)
   })
 
-  it.each(MOVED_PAGES)("$from is no page today, and $to is one in every locale", ({ from, hash, to }) => {
+  it.each(MOVED_PAGES)("$from is no page today, and $to is one in every locale", ({ from, hash = "", to }) => {
     expect(ROUTE_VALUES.has(from)).toBe(false)
     expect(ROUTE_VALUES.has(to) || I18N.SUPPORTED_LOCALES.every((locale) => isContentPage({ locale, path: to })), to).toBe(true)
-    expect(hash === undefined || SECTION_IDS.has(hash), hash).toBe(true)
+    expect(hash === "" || SECTION_IDS.has(hash), hash).toBe(true)
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
       expect(isContentPage({ locale, path: from }), `${from} in ${locale}`).toBe(false)

@@ -26,7 +26,7 @@ interface PostFields {
   readonly file?: SupportedLocale
   readonly slug: string
   readonly title: string
-  readonly updated?: string | undefined
+  readonly updated?: string
 }
 
 const indexEntry = ({ date, file = I18N.DEFAULT_LOCALE, slug, title, updated }: PostFields): BlogPost => ({

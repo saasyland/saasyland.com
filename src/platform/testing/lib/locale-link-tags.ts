@@ -8,7 +8,7 @@ export const localeLinkTags = (pathname: string): string => {
   return [
     ...links.filter(({ rel }) => rel === "canonical").map(({ href }) => `<link rel="canonical" href="${href}">`),
     ...links
-      .filter(({ rel }) => rel === "alternate")
-      .map(({ href, hrefLang = "" }) => `<link rel="alternate" href="${href}" hreflang="${hrefLang}">`),
+      .filter((link) => link.rel === "alternate")
+      .map(({ href, hrefLang }) => `<link rel="alternate" href="${href}" hreflang="${hrefLang}">`),
   ].join("")
 }

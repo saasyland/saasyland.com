@@ -187,7 +187,7 @@ describe("serveCourseSitemap", () => {
     await db.update(course).set({ status: COURSE_STATUS.DRAFT })
 
     expect(await readSitemap()).toStrictEqual({})
-    expect(await coursePagesModified()).toBeUndefined()
+    expect(await coursePagesModified()).toBe("")
   })
 
   it("dates the course sitemap for the sitemap index by the newest change to any page it lists", async () => {

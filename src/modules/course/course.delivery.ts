@@ -27,7 +27,7 @@ import { ROUTES } from "~/src/routes"
 const EDGE_CACHE_NAME = "covers"
 
 const COVER_PATH = new URLPattern({
-  pathname: `${COURSE_COVER_PATH_PREFIX}/:courseId([0-9a-f\\-]{36})/:file([0-9a-f\\-]{36}(?:-\\d{1,4})?\\.[a-z]{3,4})`,
+  pathname: String.raw`${COURSE_COVER_PATH_PREFIX}/:courseId([0-9a-f\-]{36})/:file([0-9a-f\-]{36}(?:-\d{1,4})?\.[a-z]{3,4})`,
 })
 
 export const serveCover = (request: Request): Promise<Response> =>
@@ -108,7 +108,7 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
   ]
 }
 
-export const coursePagesModified = async (): Promise<string | undefined> => newestModified(await listCoursePages())
+export const coursePagesModified = async (): Promise<string> => newestModified(await listCoursePages())
 
 export const serveCourseSitemap = async (request: Request): Promise<Response> => {
   if (!isReadRequest(request)) {

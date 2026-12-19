@@ -31,15 +31,15 @@ const pageSchema = zod.object({ locale: zod.string() })
 const runSchema = zod.object({
   GITHUB_BASE_REF: zod.string().default(""),
   GITHUB_REF: zod.string().default(""),
-  RELEASE_TAG: zod.string().regex(RELEASE_TAG).optional(),
+  RELEASE_TAG: zod.string().regex(RELEASE_TAG).default(""),
 })
 
 const nonEmptyVariables = (variables: NodeJS.ProcessEnv): Record<string, string | undefined> =>
   Object.fromEntries(Object.entries(variables).filter(([, value]) => value !== ""))
 
-const releaseProp = (release: string | undefined): string => (release === undefined ? "" : ` release="${release}"`)
+const releaseProp = (release: string): string => (release.length > 0 ? ` release="${release}"` : "")
 
-const entryLinks = ({ key, release }: ChangelogEntry & Partial<Pick<MergedEntry, "release">>): string =>
+const entryLinks = ({ key, release = "" }: ChangelogEntry & Partial<Pick<MergedEntry, "release">>): string =>
   `<ChangelogLinks ${originOf(key)}="${key}"${releaseProp(release)} />`
 
 const section = ({ entries, heading }: { readonly entries: readonly ChangelogEntry[]; readonly heading: string }): string[] =>

@@ -198,7 +198,7 @@ const importOf = ({
         from: module.file,
         specifier: node.source.value,
       })
-      if (specifier?.type === "ImportSpecifier" && file !== undefined) {
+      if (specifier?.type === "ImportSpecifier" && typeof file === "string") {
         return { file, imported: nameOf(specifier.imported) }
       }
     }

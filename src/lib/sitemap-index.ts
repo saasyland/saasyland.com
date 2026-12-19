@@ -13,13 +13,13 @@ import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 interface IndexedSitemap {
-  readonly modified: (request: Request) => Promise<string | undefined>
+  readonly modified: (request: Request) => Promise<string>
   readonly path: string
 }
 
 const LASTMOD = /(?<=<lastmod>)[^<]+/gu
 
-const pagesModified = async (request: Request): Promise<string | undefined> => {
+const pagesModified = async (request: Request): Promise<string> => {
   const sitemap = await env.ASSETS.fetch(new URL(ROUTES.SITEMAPS.PAGES, request.url))
   const xml = sitemap.ok ? await sitemap.text() : ""
 

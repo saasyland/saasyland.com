@@ -36,16 +36,19 @@ export const resolveCliAnswers = ({
 
 const isAnswer =
   ([choiceId, optionId]: Stack["answer"]) =>
-  (answer: Stack["answer"]): boolean =>
-    answer[0] === choiceId && answer[1] === optionId
+  ([answeredChoiceId, answeredOptionId]: Stack["answer"]): boolean =>
+    answeredChoiceId === choiceId && answeredOptionId === optionId
 
 const ruleAnswers = (rule: Stack["rule"]): readonly Stack["answer"][] =>
   Object.entries(rule).flatMap(([choiceId, optionIds]) => optionIds.map((optionId): Stack["answer"] => [choiceId, optionId]))
 
-export const cliArrivingWith = (answer: Stack["answer"]): readonly Stack["answer"][] =>
-  CLI_TEMPLATE_SUPPORT.arriving
+export const cliArrivingWith = (answer: Stack["answer"]): readonly Stack["answer"][] => {
+  const [answeredChoiceId] = answer
+
+  return CLI_TEMPLATE_SUPPORT.arriving
     .filter((rule) => ruleAnswers(rule).some(isAnswer(answer)))
-    .flatMap((rule) => ruleAnswers(rule).filter(([choiceId]) => choiceId !== answer[0]))
+    .flatMap((rule) => ruleAnswers(rule).filter(([choiceId]) => choiceId !== answeredChoiceId))
+}
 
 const STACK_OPTIONS: readonly (readonly [string, Stack["option"]])[] = [
   ...STACK_CHOICES.flatMap((choice) => choice.options.map((option) => [choice.id, option] as const)),

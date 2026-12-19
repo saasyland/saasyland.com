@@ -82,10 +82,10 @@ const releaseTagsOf = (decorations: string): string[] =>
 const loggedCommitsOf = (log: string): LoggedCommit[] =>
   log.split("\n").map((line) => {
     const [commit = "", seconds = "", decorations = "", ...subject] = line.split(LOG_FIELD_SEPARATOR)
-    const pullRequest = SQUASHED_PULL_REQUEST.exec(subject.join(LOG_FIELD_SEPARATOR))?.groups?.["number"]
+    const { number = "" } = SQUASHED_PULL_REQUEST.exec(subject.join(LOG_FIELD_SEPARATOR))?.groups ?? {}
 
     return {
-      keys: pullRequest === undefined ? [commit] : [commit, pullRequest],
+      keys: [commit, number].filter((key) => key.length > 0),
       releases: releaseTagsOf(decorations),
       time: Number(seconds),
     }
@@ -96,10 +96,10 @@ const withUpcomingRelease = ({
   upcomingRelease,
 }: {
   readonly commits: readonly LoggedCommit[]
-  readonly upcomingRelease: string | undefined
+  readonly upcomingRelease: string
 }): LoggedCommit[] =>
   commits.map((commit, index) => {
-    if (index > 0 || upcomingRelease === undefined || commit.releases.length > 0) {
+    if (index > 0 || upcomingRelease.length === 0 || commit.releases.length > 0) {
       return commit
     }
 
@@ -114,7 +114,8 @@ const firstReleasesOf = (commits: readonly LoggedCommit[]): (string | undefined)
   const found: (string | undefined)[] = []
 
   for (const { releases } of released) {
-    found.push(releases[0] ?? found.at(LAST))
+    const [release = found.at(LAST)] = releases
+    found.push(release)
   }
 
   return found
@@ -127,13 +128,7 @@ const mergesOf = (commits: readonly LoggedCommit[]): ReadonlyMap<string, Merge> 
   return new Map(merges)
 }
 
-const readMerges = ({
-  cwd,
-  upcomingRelease,
-}: {
-  readonly cwd: string
-  readonly upcomingRelease: string | undefined
-}): ReadonlyMap<string, Merge> => {
+const readMerges = ({ cwd, upcomingRelease }: { readonly cwd: string; readonly upcomingRelease: string }): ReadonlyMap<string, Merge> => {
   if (git({ args: ["rev-parse", "--is-shallow-repository"], cwd }) === SHALLOW_REPOSITORY) {
     throw new Error(
       `The changelog dates each entry by the commit that brought it to main, and ${cwd} is a shallow clone: run git fetch --unshallow`,
@@ -163,11 +158,11 @@ const byKeyDescending = (first: ChangelogEntry, second: ChangelogEntry): number 
 export const readChangelog = async ({
   cwd,
   locale,
-  upcomingRelease,
+  upcomingRelease = "",
 }: {
   readonly cwd: string
   readonly locale: string
-  readonly upcomingRelease?: string | undefined
+  readonly upcomingRelease?: string
 }): Promise<Changelog> => {
   const merges = readMerges({ cwd, upcomingRelease })
   const entries = await readEntries({ cwd, locale })
@@ -224,9 +219,9 @@ const unreleasedProblems = ({ entries, rule }: { readonly entries: readonly Chan
   )
 
 export const unreleasedEntryProblems = ({ changelog, run }: { readonly changelog: Changelog; readonly run: ChangelogRun }): string[] => {
-  const awaited = PULL_REQUEST_REF.exec(run.ref)?.groups?.["number"]
+  const awaited = PULL_REQUEST_REF.exec(run.ref)?.groups?.["number"] ?? ""
 
-  if (awaited !== undefined && run.baseRef === GITHUB_MAIN_BRANCH) {
+  if (awaited.length > 0 && run.baseRef === GITHUB_MAIN_BRANCH) {
     return unreleasedProblems({
       entries: changelog.unreleased.filter(({ key }) => key !== awaited),
       rule: `in pull request #${awaited}, only its own entry may wait for the merge`,

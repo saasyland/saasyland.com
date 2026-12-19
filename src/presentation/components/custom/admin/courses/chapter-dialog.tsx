@@ -13,7 +13,7 @@ import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { chapterZodSchemas } from "~/src/modules/chapter/chapter.zod"
 import { createChapterMutation } from "~/src/modules/chapter/use-cases/create-chapter"
 import { updateChapterMutation } from "~/src/modules/chapter/use-cases/update-chapter"
-import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
+import { courseEditorMutation } from "~/src/modules/course/course.utils"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { useFormLocale } from "~/src/hooks/use-form-locale"
@@ -39,16 +39,15 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
-  const onSuccess = async (): Promise<void> => {
-    await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
+  const onSuccess = (): void => {
     toast.success(t("saved"))
     onOpenChange(false)
   }
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
   }
-  const create = useMutation({ ...createChapterMutation, onError, onSuccess })
-  const update = useMutation({ ...updateChapterMutation, onError, onSuccess })
+  const create = useMutation(courseEditorMutation({ ...createChapterMutation, onError, onSuccess, queryClient }))
+  const update = useMutation(courseEditorMutation({ ...updateChapterMutation, onError, onSuccess, queryClient }))
 
   const form = useForm({
     defaultValues: { summary: chapter?.summary ?? {}, title: chapter?.title ?? { [I18N.DEFAULT_LOCALE]: "" } },

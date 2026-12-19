@@ -12,7 +12,8 @@ import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_MUTATION_KEYS, COURSE_ST
 import type { Course } from "~/src/modules/course/course.types"
 import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 import type { reorderCurriculumMutation } from "~/src/modules/course/use-cases/reorder-curriculum"
-import { LESSON_ACCESS, LESSON_FORMAT, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON_ACCESS, LESSON_FORMAT, LESSON_MUTATION_KEYS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
+import type { deleteLessonMutation } from "~/src/modules/lesson/use-cases/delete-lesson"
 
 import { LOCAL_UPLOAD_PHASE, type LocalVideoUpload } from "~/src/hooks/use-video-upload"
 
@@ -23,11 +24,15 @@ import errors from "~/messages/en-US/errors.json"
 import labels from "~/messages/en-US/pages.admin.courses.json"
 
 const reorder = vi.hoisted(() => vi.fn<NonNullable<typeof reorderCurriculumMutation.mutationFn>>())
+const deleteLesson = vi.hoisted(() => vi.fn<NonNullable<typeof deleteLessonMutation.mutationFn>>())
 const storedEditor = vi.hoisted(() => vi.fn<() => Course["editor"]>())
 const localUpload = vi.hoisted(() => vi.fn<(lessonId: string) => LocalVideoUpload | undefined>())
 
 vi.mock(import("~/src/modules/course/use-cases/reorder-curriculum"), () => ({
   reorderCurriculumMutation: { mutationFn: reorder, mutationKey: COURSE_MUTATION_KEYS.REORDER_CURRICULUM },
+}))
+vi.mock(import("~/src/modules/lesson/use-cases/delete-lesson"), () => ({
+  deleteLessonMutation: { mutationFn: deleteLesson, mutationKey: LESSON_MUTATION_KEYS.DELETE },
 }))
 vi.mock(import("~/src/modules/course/use-cases/get-course-editor"), async (importOriginal) => {
   const original = await importOriginal()
@@ -128,11 +133,29 @@ const editorInOrder = ({ chapters }: Course["reorderCurriculum"]): Course["edito
   ),
 })
 
+const holdsLessonsOf = ({ chapters }: Course["reorderCurriculum"]): boolean => {
+  const stored = new Set(storedEditor().chapters.flatMap(({ lessons }) => lessons.map(({ id }) => id)))
+  const wanted = chapters.flatMap(({ lessonIds }) => lessonIds)
+
+  return wanted.length === stored.size && wanted.every((id) => stored.has(id))
+}
+
+const withoutLesson = ({ editor, lessonId }: { readonly editor: Course["editor"]; readonly lessonId: string }): Course["editor"] => ({
+  ...editor,
+  chapters: editor.chapters.map((chapter) => ({ ...chapter, lessons: chapter.lessons.filter(({ id }) => id !== lessonId) })),
+})
+
 const holdSaves = (): (() => void) => {
   const pending: (() => void)[] = []
   reorder.mockImplementation((input) => {
-    const { promise, resolve } = Promise.withResolvers<Awaited<ReturnType<typeof reorder>>>()
+    const { promise, reject, resolve } = Promise.withResolvers<Awaited<ReturnType<typeof reorder>>>()
     pending.push(() => {
+      if (!holdsLessonsOf(input)) {
+        reject(new Error(ERROR_CODES.CONFLICT))
+
+        return
+      }
+
       storedEditor.mockReturnValue(editorInOrder(input))
       resolve({ courseId: input.courseId, moved: 1 })
     })
@@ -204,11 +227,17 @@ beforeEach(() => {
 
     return Promise.resolve({ courseId: input.courseId, moved: 2 })
   })
+  deleteLesson.mockImplementation(({ lessonId }) => {
+    storedEditor.mockReturnValue(withoutLesson({ editor: storedEditor(), lessonId }))
+
+    return Promise.resolve({ id: lessonId })
+  })
   localUpload.mockReset()
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.restoreAllMocks()
 })
 
@@ -325,6 +354,38 @@ describe("curriculum moves while a save is pending", () => {
       expect.anything(),
     )
     expect(rowTitles()).toStrictEqual(["Foundations", "Product", "Boundaries", "Billing", "Sessions"])
+  })
+})
+
+describe("curriculum changes while a move is saving", () => {
+  it("deletes a lesson only after the move saving ahead of it, and keeps the move on screen", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true })
+    const releaseSave = holdSaves()
+    const { queryClient, user } = renderCurriculum()
+
+    await dragWithKeyboard({
+      name: "Sessions",
+      start: "Insert between Sessions and Product",
+      steps: [["{ArrowDown}", "Insert between Product and Billing"]],
+      user,
+    })
+    await act(() => vi.runOnlyPendingTimersAsync())
+    await user.click(screen.getByRole("button", { name: "Actions for Billing" }))
+    await user.click(await screen.findByRole("menuitem", { name: labels.curriculum.delete }))
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: labels.curriculum.delete }))
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).toBeNull()
+    })
+
+    expect(rowTitles()).toStrictEqual(["Foundations", "Boundaries", "Product", "Sessions", "Billing"])
+    releaseSave()
+    await waitFor(() => {
+      expect(queryClient.isMutating()).toBe(0)
+    })
+
+    expect(deleteLesson).toHaveBeenCalledWith({ lessonId: "billing" }, expect.anything())
+    expect(toast.error).not.toHaveBeenCalled()
+    expect(rowTitles()).toStrictEqual(["Foundations", "Boundaries", "Product", "Sessions"])
   })
 })
 

@@ -1,3 +1,4 @@
+import { type QueryClient, type UseMutationOptions, mutationOptions } from "@tanstack/react-query"
 import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
@@ -13,7 +14,7 @@ import {
   WEB_PAGE_TYPE,
 } from "~/src/modules/_core/constants/seo"
 import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
-import { COURSE_MODE, COURSE_OFFER_CATEGORY } from "~/src/modules/course/course.constants"
+import { COURSE_EDITOR_SCOPE_ID, COURSE_MODE, COURSE_OFFER_CATEGORY, COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_SIZE, courseCoverImage, coverContentType } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 import { COURSE_ACCESS_GRANTS, GUEST, hasLessonAccess } from "~/src/modules/lesson/lesson.access"
@@ -25,6 +26,36 @@ import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 type Lesson = Course["pageLesson"]
+
+const refreshAfterLastChange = async (client: QueryClient): Promise<void> => {
+  if (client.isMutating({ predicate: ({ options }) => options.scope?.id === COURSE_EDITOR_SCOPE_ID }) === 1) {
+    await client.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
+  }
+}
+
+export const courseEditorMutation = <TData, TVariables, TOnMutateResult = unknown>({
+  onError,
+  onSuccess,
+  queryClient,
+  ...options
+}: Omit<UseMutationOptions<TData, Error, TVariables, TOnMutateResult>, "onSettled" | "scope"> & {
+  readonly queryClient: QueryClient
+}) =>
+  mutationOptions({
+    ...options,
+
+    onError: async (...settled) => {
+      await refreshAfterLastChange(queryClient)
+      await onError?.(...settled)
+    },
+
+    onSuccess: async (...settled) => {
+      await refreshAfterLastChange(queryClient)
+      await onSuccess?.(...settled)
+    },
+
+    scope: { id: COURSE_EDITOR_SCOPE_ID },
+  })
 
 export const courseLessons = (page: Course["page"]): Lesson[] => page.chapters.flatMap(({ lessons }) => lessons)
 

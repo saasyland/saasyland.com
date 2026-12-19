@@ -208,4 +208,17 @@ describe("admin course lessons", () => {
       expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
     })
   })
+
+  it("explains a failed chapter delete", async () => {
+    mutations.deleteChapter.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
+    const { user } = await renderAdminCourses({ path: `/admin/courses/${COURSE_ID}` })
+
+    await user.click(screen.getByRole("button", { name: "Actions for Foundations" }))
+    await user.click(await screen.findByRole("menuitem", { name: labels.curriculum.delete }))
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: labels.curriculum.delete }))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(errors.codes.NOT_FOUND)
+    })
+  })
 })

@@ -12,22 +12,25 @@ export const usePendingLicenseView = () => {
   const queryClient = useQueryClient()
   const search = useLocation({ select: (location) => licenseSearchSchema.parse(location.search) })
 
-  const license = queryClient.getQueryData(currentLicenseQuery.queryKey)?.license
-  const hasActiveLicense = license?.status === LICENSE_STATUS.ACTIVE
-  const isBuying = search.checkoutId === undefined && !hasActiveLicense
+  const { checkoutId = "", tier = "" } = search
+  const isAwaitingPayment = checkoutId.length > 0
+  const hasChosenTier = tier.length > 0
 
-  const showsLicense = license !== undefined && (hasActiveLicense || search.checkoutId === undefined)
+  const license = queryClient.getQueryData(currentLicenseQuery.queryKey)?.license
+  const hasLicense = Boolean(license)
+  const hasActiveLicense = license?.status === LICENSE_STATUS.ACTIVE
+  const isBuying = !isAwaitingPayment && !hasActiveLicense
 
   return {
     hasActivations: hasActiveLicense && typeof license.polarLicenseKeyId === "string",
     hasActiveLicense,
-    hasLicense: license !== undefined,
-    hasPaymentActivated: search.checkoutId !== undefined && hasReachedTier(license, search.tier),
-    isAwaitingPayment: search.checkoutId !== undefined,
+    hasLicense,
+    hasPaymentActivated: isAwaitingPayment && hasReachedTier(license, search.tier),
+    isAwaitingPayment,
     isBuying,
-    showsChosenTier: isBuying && search.tier !== undefined,
-    showsLicense,
-    showsUpgrade: search.checkoutId === undefined && hasActiveLicense && search.tier !== undefined,
-    supportPerks: search.checkoutId === undefined && hasActiveLicense ? TIER_SUPPORT_PERKS[license.tier] : [],
+    showsChosenTier: isBuying && hasChosenTier,
+    showsLicense: hasActiveLicense || (hasLicense && !isAwaitingPayment),
+    showsUpgrade: !isAwaitingPayment && hasActiveLicense && hasChosenTier,
+    supportPerks: !isAwaitingPayment && hasActiveLicense ? TIER_SUPPORT_PERKS[license.tier] : [],
   }
 }

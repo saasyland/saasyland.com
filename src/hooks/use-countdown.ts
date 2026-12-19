@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
@@ -29,10 +29,10 @@ export const useCountdown = (): Countdown => {
     }
   }, [endsAt])
 
-  const start = useCallback((seconds: number) => {
+  const start = (seconds: number): void => {
     const startedAt = Date.now()
     setClock({ endsAt: startedAt + seconds * MILLISECONDS_PER_SECOND, now: startedAt })
-  }, [])
+  }
 
   return { remainingSeconds: Math.max(0, Math.ceil((endsAt - now) / MILLISECONDS_PER_SECOND)), start }
 }

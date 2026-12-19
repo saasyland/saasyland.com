@@ -42,7 +42,7 @@ export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
   ])
   const page = new Map(Object.entries(pages)).get(splat)
 
-  if (page === undefined) {
+  if (!page) {
     throw notFound()
   }
 
@@ -67,8 +67,16 @@ export interface ChangelogPage extends DocsPage {
   readonly toc: ChangelogTocItem[]
 }
 
-const changelogToc = ({ days, locale, page }: { days: readonly string[]; locale: SupportedLocale; page: number }): ChangelogTocItem[] => {
-  const anchor = ({ id, index }: { id: string; index: number }): string => {
+const changelogToc = ({
+  days,
+  locale,
+  page,
+}: {
+  readonly days: readonly string[]
+  readonly locale: SupportedLocale
+  readonly page: number
+}): ChangelogTocItem[] => {
+  const anchor = ({ id, index }: { readonly id: string; readonly index: number }): string => {
     const holder = changelogPageOf(index)
 
     return holder === page ? `#${id}` : `${localizePathname({ locale, pathname: changelogPagePath(holder) })}#${id}`
@@ -116,7 +124,7 @@ export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPag
   const pages = changelogPageCount(CHANGELOG_DAYS[locale].length)
   const changelog = new Map(Object.entries(docsPages)).get(CHANGELOG_SPLAT)
 
-  if (!PAGE_NUMBER.test(pageParam) || page <= CHANGELOG_FIRST_PAGE || page > pages || changelog === undefined) {
+  if (!PAGE_NUMBER.test(pageParam) || page <= CHANGELOG_FIRST_PAGE || page > pages || !changelog) {
     throw notFound()
   }
 
@@ -140,7 +148,13 @@ export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPag
   }
 }
 
-export const docsHead = ({ loaderData, match }: { loaderData?: DocsPage | undefined; match: { error: unknown } }) => {
+export const docsHead = ({
+  loaderData,
+  match,
+}: {
+  readonly loaderData?: DocsPage | undefined
+  readonly match: { readonly error: unknown }
+}) => {
   if (isNotFound(match.error)) {
     return notFoundHead(getCurrentLocale())
   }

@@ -18,11 +18,7 @@ const PAGE_LOCALE = /\.(?<locale>[\w-]+)\.mdx$/u
 type Pages = ReadonlyMap<string, ChangelogPages>
 
 const localesOf = (root: string): string[] =>
-  globSync(CHANGELOG_PAGES, { cwd: root }).flatMap((page) => {
-    const locale = PAGE_LOCALE.exec(page)?.groups?.["locale"]
-
-    return locale === undefined ? [] : [locale]
-  })
+  globSync(CHANGELOG_PAGES, { cwd: root }).flatMap((page) => PAGE_LOCALE.exec(page)?.groups?.["locale"] ?? [])
 
 const pageModuleId = (path: string): string => `${MODULE_ID}/${path}`
 

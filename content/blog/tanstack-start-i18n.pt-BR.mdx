@@ -149,7 +149,9 @@ O servidor lê a URL da requisição, o navegador lê `location`, e os dois reco
 Os redirecionamentos canônicos precisam acontecer antes de a página ser renderizada, então eles pertencem à entrada do servidor, e não a uma rota. No saasyland.com, o Cloudflare Worker chama `resolveLocale` em cada requisição `GET` e `HEAD`:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
-export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+export const resolveLocale = (
+  request: Request,
+): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 

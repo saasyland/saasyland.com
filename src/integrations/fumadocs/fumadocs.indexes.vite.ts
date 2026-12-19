@@ -5,6 +5,7 @@ import { type Plugin, runnerImport } from "vite-plus"
 import * as zod from "zod"
 
 import { toScriptJson } from "../../lib/script-json.ts"
+import { CONTENT_TYPE } from "../../modules/_core/constants/api.ts"
 import { BUILD_FILES_DIRECTORY } from "../../platform/static-files.ts"
 import type * as Builder from "./fumadocs.indexes.ts"
 
@@ -35,7 +36,6 @@ const SEARCH_INDEX_ROUTE = "/@content-indexes/"
 const SEARCH_INDEX_REQUEST = /^\/search-index-(?<locale>[\w-]+)\.json$/u
 const ASSETS_DIRECTORY = `${BUILD_FILES_DIRECTORY}/`
 const HASH_LENGTH = 8
-const JSON_CONTENT_TYPE = "application/json"
 const CLIENT = "client"
 
 const jsonModule = (data: unknown): string => `export default JSON.parse(${toScriptJson(JSON.stringify(data))})`
@@ -45,7 +45,7 @@ const lazyImportEntry = ({ key, moduleId }: { readonly key: string; readonly mod
 
 const localeIndexId = ({ kind, locale }: { readonly kind: string; readonly locale: Locale }): string => `${MODULE_ID}/${kind}-${locale}`
 
-const importers = ({ kind, locales }: { kind: string; locales: readonly Locale[] }): string =>
+const importers = ({ kind, locales }: { readonly kind: string; readonly locales: readonly Locale[] }): string =>
   `{${locales.map((locale) => lazyImportEntry({ key: locale, moduleId: localeIndexId({ kind, locale }) })).join(",")}}`
 
 const loadersModule = (locales: readonly Locale[]): string =>
@@ -102,7 +102,13 @@ export const contentIndexes = (): Plugin => {
     return built
   }
 
-  const localeIndexOf = async ({ kind, locale }: { kind: zod.infer<typeof localeIndexKindSchema>; locale: Locale }): Promise<unknown> => {
+  const localeIndexOf = async ({
+    kind,
+    locale,
+  }: {
+    readonly kind: zod.infer<typeof localeIndexKindSchema>
+    readonly locale: Locale
+  }): Promise<unknown> => {
     if (kind === BLOG_INDEX) {
       const { blog } = await contentIndexesOf()
 
@@ -135,7 +141,7 @@ export const contentIndexes = (): Plugin => {
           try {
             const requested = SEARCH_INDEX_REQUEST.exec(String(request.url))?.groups?.["locale"]
             const json = await searchIndexOf(await localeOf(requested))
-            response.setHeader("Content-Type", JSON_CONTENT_TYPE)
+            response.setHeader("Content-Type", CONTENT_TYPE.JSON)
             response.end(json)
           } catch (error: unknown) {
             next(error)

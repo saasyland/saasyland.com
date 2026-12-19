@@ -150,7 +150,9 @@ Il server legge l’URL della richiesta, il browser legge `location`, ed entramb
 I reindirizzamenti canonici devono avvenire prima del rendering della pagina, quindi stanno nell’entry del server e non in una route. Su saasyland.com il Worker di Cloudflare chiama `resolveLocale` per ogni richiesta `GET` e `HEAD`:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
-export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+export const resolveLocale = (
+  request: Request,
+): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 

@@ -60,7 +60,7 @@ PLAYWRIGHT_BASE_URL=http://127.0.0.1:3027 bun run test:e2e:pr
 
 Localmente, o Playwright reutiliza um servidor que já responde na URL e então pula o reset do banco de dados e o build, por isso a suíte nunca pode chegar ao servidor de outra worktree. `e2e/global-setup.ts` garante isso: antes do primeiro teste, ele procura com `lsof` os processos que escutam na porta e interrompe a execução quando algum deles roda em outro diretório que não o desta worktree. Um servidor que você iniciou a partir desta worktree passa na verificação e é reutilizado como está, então encerre-o quando a suíte precisar testar um build novo. Na CI, o Playwright nunca reutiliza um servidor e para quando a porta está ocupada, então a configuração executa o setup global só fora da CI.
 
-## Estrutura
+## Estrutura [#layout]
 
 - `e2e/specs/`: specs para smoke checks, a página inicial e seus controles, navegação, locales, tema, SEO, autenticação com seus redirecionamentos e seu roteamento, o painel administrativo e a área do cliente, administração de usuários, newsletter, conteúdo, páginas legais, preços regionais, o funil de checkout, a página de licença, a API de licenças da CLI, afiliados, vídeos, cursos, acesso aos cursos, administração de cursos, capas, importação e materiais dos cursos, painel administrativo, pedidos, produtos e máquinas das licenças, índice do blog e compartilhamento de posts, Content Security Policy, desistência, rodapé, anéis de foco, barras de rolagem, webhooks de licenças, CLI publicada e acessibilidade (<RepositoryFact name="e2eSpecs" /> arquivos).
 - `e2e/pages/`: page objects. `open(path)` em `base-page.ts` abre uma página e espera o app ficar pronto.

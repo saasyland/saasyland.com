@@ -1,0 +1,1 @@
+- Changed: a public page no longer carries the messages of the components that only the customer workspace and the admin console render, which takes 26 message queries and 23 KB of router state off `/` and makes its HTML 4 KB smaller with Brotli ([Page size](/docs/conventions/performance/page-size#a-public-page-carries-only-the-messages-it-renders)).

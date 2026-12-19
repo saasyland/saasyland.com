@@ -28,3 +28,5 @@ export const twoFactorRelations = relations(twoFactor, ({ one }) => ({
     references: [user.id],
   }),
 }))
+
+export const twoFactorsOfUser = relations(user, ({ many }) => ({ twoFactors: many(twoFactor) }))

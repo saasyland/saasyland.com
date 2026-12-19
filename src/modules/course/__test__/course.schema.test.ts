@@ -4,14 +4,30 @@ import { getTableConfig } from "drizzle-orm/sqlite-core"
 import { describe, expect, it } from "vite-plus/test"
 
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
-import { chapter, chapterRelations } from "~/src/modules/chapter/chapter.schema"
-import { course, courseRelations } from "~/src/modules/course/course.schema"
+import { chapter, chapterRelations, chaptersOfCourse } from "~/src/modules/chapter/chapter.schema"
+import { course } from "~/src/modules/course/course.schema"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { lessonAttachment, lessonAttachmentRelations } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
+import { attachmentsOfLesson, lessonAttachment, lessonAttachmentRelations } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.schema"
 import { lessonProgressZodSchemas } from "~/src/modules/lesson-progress/lesson-progress.zod"
-import { lesson, lessonRelations } from "~/src/modules/lesson/lesson.schema"
+import { lesson, lessonRelations, lessonsOfChapter, lessonsOfCourse } from "~/src/modules/lesson/lesson.schema"
 import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
+
+import { codeUnitOrder } from "~/src/lib/sort-order"
+
+const COURSE_TABLES = {
+  attachmentsOfLesson,
+  chapter,
+  chapterRelations,
+  chaptersOfCourse,
+  course,
+  lesson,
+  lessonAttachment,
+  lessonAttachmentRelations,
+  lessonRelations,
+  lessonsOfChapter,
+  lessonsOfCourse,
+}
 
 const parents = (table: typeof lesson | typeof chapter | typeof lessonProgress | typeof lessonAttachment) =>
   getTableConfig(table).foreignKeys.map((foreignKey) => getTableName(foreignKey.reference().foreignTable))
@@ -23,17 +39,7 @@ describe("course schemas", () => {
         {},
         {
           provider: "sqlite",
-          schema: {
-            chapter,
-            chapterRelations,
-            course,
-            courseRelations,
-            lesson,
-            lessonAttachment,
-            lessonAttachmentRelations,
-            lessonProgress,
-            lessonRelations,
-          },
+          schema: { ...COURSE_TABLES, lessonProgress },
         },
       ),
     ).toBeDefined()
@@ -47,15 +53,13 @@ describe("course schemas", () => {
   })
 
   it("relates courses, chapters, lessons, their materials and videos", () => {
-    const { tables } = extractTablesRelationalConfig(
-      { chapter, chapterRelations, course, courseRelations, lesson, lessonAttachment, lessonAttachmentRelations, lessonRelations },
-      createTableRelationsHelpers,
-    )
+    const { tables } = extractTablesRelationalConfig(COURSE_TABLES, createTableRelationsHelpers)
+    const relationsOf = (table: string) => Object.keys(tables[table]?.relations ?? {}).toSorted(codeUnitOrder)
 
-    expect(Object.keys(tables["course"]?.relations ?? {})).toStrictEqual(["chapters", "lessons"])
-    expect(Object.keys(tables["chapter"]?.relations ?? {})).toStrictEqual(["course", "lessons"])
-    expect(Object.keys(tables["lesson"]?.relations ?? {})).toStrictEqual(["attachments", "chapter", "course", "video"])
-    expect(Object.keys(tables["lessonAttachment"]?.relations ?? {})).toStrictEqual(["lesson"])
+    expect(relationsOf("course")).toStrictEqual(["chapters", "lessons"])
+    expect(relationsOf("chapter")).toStrictEqual(["course", "lessons"])
+    expect(relationsOf("lesson")).toStrictEqual(["attachments", "chapter", "course", "video"])
+    expect(relationsOf("lessonAttachment")).toStrictEqual(["lesson"])
   })
 
   it("stamps every update", () => {

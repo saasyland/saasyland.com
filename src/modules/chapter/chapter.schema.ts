@@ -5,7 +5,6 @@ import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { course } from "~/src/modules/course/course.schema"
-import { lesson } from "~/src/modules/lesson/lesson.schema"
 
 export const chapter = sqliteTable(
   "chapter",
@@ -25,7 +24,8 @@ export const chapter = sqliteTable(
   (table) => [index("chapter_course_position_idx").on(table.courseId, table.position)],
 )
 
-export const chapterRelations = relations(chapter, ({ many, one }) => ({
+export const chapterRelations = relations(chapter, ({ one }) => ({
   course: one(course, { fields: [chapter.courseId], references: [course.id] }),
-  lessons: many(lesson),
 }))
+
+export const chaptersOfCourse = relations(course, ({ many }) => ({ chapters: many(chapter) }))

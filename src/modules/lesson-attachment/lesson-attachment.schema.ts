@@ -29,3 +29,5 @@ export const lessonAttachment = sqliteTable(
 export const lessonAttachmentRelations = relations(lessonAttachment, ({ one }) => ({
   lesson: one(lesson, { fields: [lessonAttachment.lessonId], references: [lesson.id] }),
 }))
+
+export const attachmentsOfLesson = relations(lesson, ({ many }) => ({ attachments: many(lessonAttachment) }))

@@ -35,3 +35,5 @@ export const accountRelations = relations(account, ({ one }) => ({
     references: [user.id],
   }),
 }))
+
+export const accountsOfUser = relations(user, ({ many }) => ({ accounts: many(account) }))

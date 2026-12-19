@@ -1,4 +1,3 @@
-import { relations } from "drizzle-orm"
 import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core"
 
 import { DECLARED_COLUMN_LENGTH, IMAGE_URL_MAX_LENGTH } from "~/src/integrations/better-auth/auth.constants"
@@ -6,9 +5,6 @@ import { DEFAULT_ROLE_CODE, ROLE_VALUES } from "~/src/integrations/better-auth/a
 import { timestamps } from "~/src/integrations/drizzle-orm/drizzle.columns"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { account } from "~/src/modules/account/account.schema"
-import { session } from "~/src/modules/session/session.schema"
-import { twoFactor } from "~/src/modules/two-factor/two-factor.schema"
 import { BAN_REASON_MAX_LENGTH, TIMEZONE_CODES } from "~/src/modules/user/user.constants"
 
 export const user = sqliteTable(
@@ -29,9 +25,3 @@ export const user = sqliteTable(
   },
   (table) => [index("user_createdAt_idx").on(table.createdAt), index("user_role_createdAt_idx").on(table.role, table.createdAt)],
 )
-
-export const userRelations = relations(user, ({ many }) => ({
-  accounts: many(account),
-  sessions: many(session),
-  twoFactors: many(twoFactor),
-}))

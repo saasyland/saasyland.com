@@ -7,7 +7,6 @@ import { SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 import { chapter } from "~/src/modules/chapter/chapter.schema"
 import { course } from "~/src/modules/course/course.schema"
-import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
 import {
   LESSON_ACCESS,
   LESSON_ACCESS_LEVELS,
@@ -52,9 +51,12 @@ export const lesson = sqliteTable(
   ],
 )
 
-export const lessonRelations = relations(lesson, ({ many, one }) => ({
-  attachments: many(lessonAttachment),
+export const lessonRelations = relations(lesson, ({ one }) => ({
   chapter: one(chapter, { fields: [lesson.chapterId], references: [chapter.id] }),
   course: one(course, { fields: [lesson.courseId], references: [course.id] }),
   video: one(video, { fields: [lesson.videoId], references: [video.id] }),
 }))
+
+export const lessonsOfChapter = relations(chapter, ({ many }) => ({ lessons: many(lesson) }))
+
+export const lessonsOfCourse = relations(course, ({ many }) => ({ lessons: many(lesson) }))

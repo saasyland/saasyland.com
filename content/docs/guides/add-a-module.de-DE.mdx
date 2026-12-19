@@ -61,7 +61,7 @@ export const category = sqliteTable(
 - IDs sind `text`-Primärschlüssel, die im Insert-Use-Case mit `v7()` aus `uuid` befüllt werden.
 - `...timestamps()` aus `src/integrations/drizzle-orm/drizzle.columns.ts` fügt `createdAt` und `updatedAt` hinzu: Millisekunden-Zeitstempel mit dem Einfügezeitpunkt als Standardwert; `updatedAt` wird bei jedem Update neu gesetzt. Andere Datumswerte sind `integer(..., { mode: "timestamp_ms" })`, boolesche Werte `integer(..., { mode: "boolean" })`.
 - Eine Enum-Spalte erhält das aus dem Konstantenobjekt gebildete Tupel, und ihr Standardwert ist eine Konstante wie `CATEGORY_KIND.CATEGORY`, nie ein String-Literal.
-- Fremdschlüssel verwenden `.references(() => user.id, { onDelete: "cascade" })`, und `relations(...)` deklariert Joins (siehe `session.schema.ts`).
+- Fremdschlüssel verwenden `.references(() => user.id, { onDelete: "cascade" })`, und `relations(...)` deklariert Joins (siehe `session.schema.ts`). Das Schema des Kindes deklariert beide Enden eines Joins: sein eigenes `one(...)` und das `many(...)` des Elternteils, wie `sessionsOfUser`. Das Schema eines Elternteils importiert nie seine Kinder, sodass `import/no-cycle` erfüllt bleibt.
 
 ## 2. Schema registrieren
 

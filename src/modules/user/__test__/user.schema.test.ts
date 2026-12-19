@@ -1,13 +1,23 @@
+import { createTableRelationsHelpers, extractTablesRelationalConfig } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { user, userRelations } from "~/src/modules/user/user.schema"
+import * as SCHEMAS from "~/src/integrations/drizzle-orm/drizzle.schemas"
+
+import { user } from "~/src/modules/user/user.schema"
+
+import { codeUnitOrder } from "~/src/lib/sort-order"
 
 describe("user schema", () => {
-  it("defines relations and updatedAt onUpdate", () => {
-    expect.hasAssertions()
+  it("stamps every update", () => {
     const onUpdate = user.updatedAt.onUpdateFn
+
     expect(onUpdate).toBeDefined()
     expect(onUpdate?.()).toBeInstanceOf(Date)
-    expect(userRelations).toBeDefined()
+  })
+
+  it("joins a user to the accounts, sessions and two-factor rows that its children's schemas declare", () => {
+    const { tables } = extractTablesRelationalConfig(SCHEMAS, createTableRelationsHelpers)
+
+    expect(Object.keys(tables["user"]?.relations ?? {}).toSorted(codeUnitOrder)).toStrictEqual(["accounts", "sessions", "twoFactors"])
   })
 })

@@ -5,7 +5,8 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { BLOG_AUTHORS } from "~/src/data/blog"
 
-import { PostTime } from "~/src/presentation/components/custom/blog/post-time"
+import { PostTimeContext } from "~/src/presentation/components/custom/blog/post-time-context"
+import { POST_TIME_TAGS } from "~/src/presentation/components/custom/blog/post-time-tags"
 
 const route = getRouteApi("/_site/_marketing/blog/$")
 
@@ -18,6 +19,8 @@ export const PostMeta = (): JSX.Element => {
 
   const published = new Date(post.date)
   const updated = new Date(post.updated ?? post.date)
+  const publishedTime = { className: "tabular-nums", dateTime: published.toISOString() }
+  const updatedTime = { className: "tabular-nums", dateTime: updated.toISOString() }
   const dateOf = (value: Date): string => format.dateTime(value, "calendarDate", { month: "long" })
   const tags = post.tags.map((tag) => t(`tags.${tag}`)).join(", ")
   const details = [BLOG_AUTHORS[post.author].name, t("post.readingTime", { minutes: post.readingTimeMinutes }), tags].filter(
@@ -30,30 +33,16 @@ export const PostMeta = (): JSX.Element => {
         <span className="flex items-center gap-2.5">
           <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
           <span>
-            {t.rich("post.published", {
-              date: dateOf(published),
-
-              time: (chunks) => (
-                <PostTime className="tabular-nums" value={published}>
-                  {chunks}
-                </PostTime>
-              ),
-            })}
+            <PostTimeContext value={publishedTime}>
+              {t.rich("post.published", { ...POST_TIME_TAGS, date: dateOf(published) })}
+            </PostTimeContext>
           </span>
         </span>
       </span>
       {updated.getTime() > published.getTime() && (
         <span className={META_ITEM}>
           <span>
-            {t.rich("post.updated", {
-              date: dateOf(updated),
-
-              time: (chunks) => (
-                <PostTime className="tabular-nums" value={updated}>
-                  {chunks}
-                </PostTime>
-              ),
-            })}
+            <PostTimeContext value={updatedTime}>{t.rich("post.updated", { ...POST_TIME_TAGS, date: dateOf(updated) })}</PostTimeContext>
           </span>
         </span>
       )}

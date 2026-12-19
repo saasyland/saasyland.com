@@ -1,41 +1,28 @@
-import type { ReactNode } from "react"
+import type { JSX } from "react"
 
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 
-import { PostTime } from "~/src/presentation/components/custom/blog/post-time"
-
-const TIME_CLASS = "whitespace-nowrap"
+import { PostTimeContext } from "~/src/presentation/components/custom/blog/post-time-context"
+import { POST_TIME_TAGS } from "~/src/presentation/components/custom/blog/post-time-tags"
 
 interface PostDateProps {
   readonly isUpdated?: boolean
   readonly post: Pick<BlogPostSummary, "date" | "updated">
 }
 
-export const PostDate = ({ isUpdated = false, post }: PostDateProps): ReactNode => {
+export const PostDate = ({ isUpdated = false, post }: PostDateProps): JSX.Element => {
   const t = useTranslations("pages.blog.post")
   const format = useFormatter()
 
-  if (!isUpdated) {
-    const published = new Date(post.date)
+  const value = new Date(isUpdated ? (post.updated ?? post.date) : post.date)
+  const date = format.dateTime(value, "calendarDate")
+  const time = { className: "whitespace-nowrap", dateTime: value.toISOString() }
 
-    return (
-      <PostTime className={TIME_CLASS} value={published}>
-        {format.dateTime(published, "calendarDate")}
-      </PostTime>
-    )
+  if (!isUpdated) {
+    return <time {...time}>{date}</time>
   }
 
-  const updated = new Date(post.updated ?? post.date)
-
-  return t.rich("updated", {
-    date: format.dateTime(updated, "calendarDate"),
-
-    time: (chunks) => (
-      <PostTime className={TIME_CLASS} value={updated}>
-        {chunks}
-      </PostTime>
-    ),
-  })
+  return <PostTimeContext value={time}>{t.rich("updated", { ...POST_TIME_TAGS, date })}</PostTimeContext>
 }

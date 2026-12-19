@@ -1,7 +1,5 @@
-import type { ComponentProps, JSX } from "react"
+import { type JSX, type PropsWithChildren, use } from "react"
 
-interface PostTimeProps extends Omit<ComponentProps<"time">, "dateTime"> {
-  readonly value: Date
-}
+import { PostTimeContext } from "~/src/presentation/components/custom/blog/post-time-context"
 
-export const PostTime = ({ value, ...props }: PostTimeProps): JSX.Element => <time dateTime={value.toISOString()} {...props} />
+export const PostTime = ({ children }: PropsWithChildren): JSX.Element => <time {...use(PostTimeContext)}>{children}</time>

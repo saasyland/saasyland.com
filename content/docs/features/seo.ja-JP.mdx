@@ -77,13 +77,13 @@ description: "ページのメタデータ、構造化データ、robots.txt、�
 
 Worker がリクエストごとに描画するページ、つまり <RepositoryFact name="requestRenderedRoutes" /> とその配下のすべてのパスはプリレンダリングされず、`/images/og/site.png` を共有します。このカードはワードマークだけを表示し、代替テキストは `APP_NAME` です。`src/routes.ts` の `REQUEST_RENDERED_ROUTES` が、ほかのパスと並べてそれらを列挙します。`shouldPrerender`（`src/lib/prerender.ts`）はこれらをプリレンダリングの対象から外し、`buildPageHead` は、ルートが独自の画像を渡さない限り、これらにサイトカードを割り当てます。コースのページは独自の画像を渡します。`courseShareImage`（`src/modules/course/course.utils.ts`）が、コースのページとそのすべてのレッスンに、コースのカバー画像を `og:image` と `twitter:image` として、コースのタイトルを代替テキストとして設定するので、どのコースにも専用のカードがあります。[コースのカバー画像](/docs/features/courses#course-covers)を参照してください。カバー画像のないコースはサイトカードを共有します。ビルドはコースのカードを描画しません。Takumi はビルド中に Node で実行されますが、コースは管理者がデプロイ後に変更する D1 の行だからです。
 
-カードは React コンポーネントで、`src/presentation/social-card.tsx` の `PageCard` と `SiteCard` です。同じファイルの `LogoCard` は、組織のロゴ、つまり明るい背景に置いた `APP_LOGO_PATH` のマークを、任意のサイズの正方形の PNG として描画します。`ORGANIZATION_LOGO.PATH` に置く、構造化データがロゴとして指定する画像と、タッチアイコンおよびマニフェストのアイコンです。`MarkCard` は、ファビコン用にマークだけを透明な背景に描画します。`src/integrations/takumi/takumi.render.tsx` の `createSocialCardRenderer` が、これらを [Takumi](https://takumi.kane.tw/docs/)（`@takumi-rs/core`）で描画します。Takumi はネイティブの Node バインディングを持つ Rust 製のレンダラーで、ブラウザーを必要としません。
+カードは React コンポーネントで、`src/presentation/social-cards/` にそれぞれ専用のファイルを持つ `PageCard` と `SiteCard` です。同じフォルダーの `LogoCard` は、組織のロゴ、つまり明るい背景に置いた `APP_LOGO_PATH` のマークを、任意のサイズの正方形の PNG として描画します。`ORGANIZATION_LOGO.PATH` に置く、構造化データがロゴとして指定する画像と、タッチアイコンおよびマニフェストのアイコンです。`MarkCard` は、ファビコン用にマークだけを透明な背景に描画します。`src/integrations/takumi/takumi.render.tsx` の `createSocialCardRenderer` が、これらを [Takumi](https://takumi.kane.tw/docs/)（`@takumi-rs/core`）で描画します。Takumi はネイティブの Node バインディングを持つ Rust 製のレンダラーで、ブラウザーを必要としません。
 
 - 色はライトテーマのトークンです。レンダラーは `src/presentation/styles/globals.css` を読み込むため、`var(--background)`、`var(--foreground)`、`var(--ring)`、そして `field-grid` と `field-signal` のクラスはサイトのものそのままです。
 - フォントはサイトが配信しているファイルそのものです。`takumi.fonts.ts` は、`url()` をソースに持つすべての `@font-face` ルールを、Unicode の範囲付きの Geist と Geist Mono のサブセットを宣言する `fonts.css` と、`@fontsource-variable/noto-sans-jp` から読み込みます。後者を使うのは、サイトでは日本語をシステムフォントに任せているためです。Takumi は、カードのテキストが使うサブセットだけを読み込みます。各フォントフェイスは `APP_NAME` にファミリー名を続けた名前で登録します。Takumi はラテン文字だけの独自の Geist を同梱しており、そうしないとサイトのキリル文字とラテン拡張のサブセットではなく、そちらが選ばれてしまうためです。
 - ロゴは `src/presentation/branding` の `APP_LOGO_PATH` で、`Wordmark` が描画するのと同じパスです。
 
-デザインを変更するには、`social-card.tsx` を編集して `bun run build:test` を実行し、`.cloudflare/output/v1/workers/default/assets/images/og` のカードを開いて確認します。
+デザインを変更するには、`social-cards/` のファイルを編集して `bun run build:test` を実行し、`.cloudflare/output/v1/workers/default/assets/images/og` のカードを開いて確認します。
 
 ## サイトマップと robots.txt [#sitemap-and-robotstxt]
 

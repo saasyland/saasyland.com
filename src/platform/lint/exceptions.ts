@@ -73,7 +73,11 @@ export const LINT_SCOPE_FILES = {
     "src/platform/lint/exceptions.ts",
   ],
   [LINT_SCOPE.ROUTE_FILES]: ["src/routes/*.{ts,tsx}"],
-  [LINT_SCOPE.SOCIAL_CARD]: ["src/presentation/social-card.tsx"],
+  [LINT_SCOPE.SOCIAL_CARD]: [
+    "src/presentation/social-cards/page-card.tsx",
+    "src/presentation/social-cards/site-card.tsx",
+    "src/presentation/social-cards/social-card-frame.tsx",
+  ],
   [LINT_SCOPE.TABLE_FEATURES]: ["src/integrations/tanstack-table/table.features.ts"],
   [LINT_SCOPE.TESTS]: TEST_FILES,
   [LINT_SCOPE.TOOL_ENTRIES]: [

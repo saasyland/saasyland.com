@@ -140,6 +140,8 @@ Para a máquina liberada, o botão primeiro cancela uma leitura da chave que ain
     },
 ```
 
+Uma lista que só precisa mostrar as próprias mudanças enquanto são salvas não grava nada no cache: `lesson-materials.tsx` lê os movimentos ainda pendentes com `useMutationState` e os aplica sobre os materiais da aula com `placeItems`, como mostram as [atualizações otimistas pela UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) do TanStack Query. Um movimento que falha simplesmente deixa de estar pendente, e um salvo continua pendente até a aula recarregar, então a ordem nunca volta para trás.
+
 Fora de uma atualização otimista que é desfeita quando falha, nunca escreva dados que o servidor não confirmou.
 
 ## Páginas relacionadas

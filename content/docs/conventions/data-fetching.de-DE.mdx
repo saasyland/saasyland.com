@@ -140,6 +140,8 @@ Für das freigegebene Gerät bricht der Button zuerst ein noch laufendes Lesen d
     },
 ```
 
+Eine Liste, die nur ihre eigenen Änderungen zeigen muss, solange sie gespeichert werden, schreibt nichts in den Cache: `lesson-materials.tsx` liest die noch laufenden Verschiebungen mit `useMutationState` und legt sie mit `placeItems` über die Materialien der Lektion, wie TanStack Querys [optimistische Updates über die UI](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui) es zeigen. Eine fehlgeschlagene Verschiebung fällt einfach aus den laufenden heraus, und eine gespeicherte läuft weiter, bis die Lektion neu geladen ist, sodass die Reihenfolge nie zurückspringt.
+
 Außerhalb eines optimistischen Updates, das bei einem Fehler zurückgenommen wird, schreibe nie Daten, die der Server nicht bestätigt hat.
 
 ## Verwandte Seiten

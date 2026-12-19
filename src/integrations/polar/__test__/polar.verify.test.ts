@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { LOCAL_HOSTS } from "~/src/platform/local-server"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 
 import {
   ACCESS_TOKEN,
@@ -272,7 +271,7 @@ describe("verifyPolar on the licence keys", () => {
 
   it.each([
     ["another limit", { enable_customer_admin: true, limit: 5 }, "5"],
-    ["no limit", JSON_NULL, "unlimited"],
+    ["no limit", null, "unlimited"],
   ])("reports keys with %s of activations than LICENSE_ACTIVATION_LIMITS", async (_case, activations, allowed) => {
     await expectPreviewProblems({
       organisation: withProduct({
@@ -425,7 +424,7 @@ describe("verifyPolar on the webhook endpoints", () => {
 
 describe("verifyPolar on the organisation", () => {
   it.each([
-    ["no feature settings", JSON_NULL],
+    ["no feature settings", null],
     ["checkout localization unset", {}],
     ["checkout localization off", { checkout_localization_enabled: false }],
   ])("reports an organisation with %s, whose checkout ignores the buyer's language", async (_case, featureSettings) => {

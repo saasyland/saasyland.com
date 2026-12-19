@@ -3,7 +3,6 @@ import { createHash } from "node:crypto"
 import { createFormatter, createTranslator } from "use-intl"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { getSentEmails } from "~/src/platform/testing/mocks/resend"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -159,7 +158,7 @@ describe("the purchase confirmation", () => {
     ["a locale the site does not speak", { [ORDER_CHECKOUT_METADATA.LOCALE]: "xx-XX" }],
   ])("writes in English to an order with %s, naming it by its Polar ID before it has an invoice", async (_case, metadata) => {
     await sendPurchaseConfirmationEmail({
-      order: order({ invoice_number: JSON_NULL, metadata }),
+      order: order({ invoice_number: null, metadata }),
       recipient: BUYER,
       tier: LICENSE_TIER.AGENCY,
       withdrawalConsent: true,

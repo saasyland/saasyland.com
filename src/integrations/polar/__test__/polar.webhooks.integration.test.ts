@@ -5,7 +5,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { type PolarProduct, polarCustomer, polarOrder, polarSubscription, signedPolarWebhook } from "~/src/platform/testing/lib/polar"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
@@ -49,7 +48,7 @@ const ONE_TIME = {
   id: "product-one-time",
   name: "One-time product",
   price: { amount: 9900, currency: DEFAULT_CURRENCY_CODE },
-  recurringInterval: JSON_NULL,
+  recurringInterval: null,
 } as const satisfies PolarProduct
 
 const MONTHLY = {
@@ -114,7 +113,7 @@ describe("the copies of Polar's orders and subscriptions, through Polar's webhoo
   it("copies an order that Polar creates for an account and updates the copy when Polar changes the order", async () => {
     const buyer = await signUpAndVerify()
     const placed = polarOrder({
-      checkoutId: JSON_NULL,
+      checkoutId: null,
       customer: polarCustomer({ externalId: buyer.userId, organizationId: env.POLAR_ORGANIZATION_ID }),
       metadata: {},
       product: ONE_TIME,

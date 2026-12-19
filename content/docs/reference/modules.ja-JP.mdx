@@ -56,6 +56,7 @@ metaDescription: "src/modules のすべてのモジュール。所有するデ�
 - `order/order.invoice.ts`: アカウントの注文でなければ `NOT_FOUND` を返し、そうでなければ注文の請求書が発行済みかどうかを Polar から読み取り、発行済みならそのアドレスも返す `ownedOrderInvoice`
 - `order/order.polar.ts`: Polar の注文の割引と請求先の国を返す `polarOrderTerms` と、その小計、純額、返金された税を返す `polarOrderAmounts`
 - `newsletter-issue/newsletter-issue.audience.ts`: `issueAudience` と `afterRecipient`。号の送信先となる確認済みの購読者と、最後に届いた購読者より後の購読者
+- `session/session.document.ts`: ブラウザーで印を読む `isMarkedSignedIn` と、`getRouter` のクエリキャッシュのリスナーである `markSessionOnDocument`。後者は、セッションのクエリがセッションを受け取ると印を付け、受け取らなければ印を外します
 - `session/session.rewrite.ts`: セッションクッキーを持つリクエストに対して `<html>` に `data-session`（`SESSION_ATTRIBUTE`）を設定し、そのページを <RepositoryFact name="cacheControlPrivate" /> 付きで送るドキュメントの書き換え `markSession`、データベースを読まずにクッキーの有無を調べる `carriesSessionCookie`。`SESSION_ATTRIBUTE` と Better Auth が設定するとおりのクッキー名（`SESSION_COOKIE_NAMES`）は `session.constants.ts` にあるため、ブラウザーのコードとブラウザーテストは Worker の型なしでそれらを読み込めます
 - `verification/verification.links.ts`: `verifyEmailLink`。確認メールと再サインアップのメールに載せる、確認ページへのサーバー専用のリンクで、戻り先ページの言語を使います。
 - `audit-log/audit-log.plugin.ts`: `auditLogPlugin`。利用停止、利用停止の解除、ロールの変更、代理ログインの開始と終了、アカウントの削除を記録する、サーバー専用の Better Auth の after フック

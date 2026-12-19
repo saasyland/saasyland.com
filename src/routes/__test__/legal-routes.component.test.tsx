@@ -1,3 +1,4 @@
+import { API_ENDPOINT } from "@saasyland/stack/api"
 import { getDefaultNormalizer, render, screen, within } from "@testing-library/react"
 import { createTranslator } from "use-intl"
 import { IntlProvider } from "use-intl/react"
@@ -142,6 +143,29 @@ it.each(I18N.SUPPORTED_LOCALES)("renders every legal document completely in %s",
     expect(view.container).toHaveTextContent(CONTACT_EMAIL)
     expect(view.container).not.toHaveTextContent(`pages.legal.${document}`)
     view.unmount()
+  }
+})
+
+const CLI_REQUEST_COPY = {
+  activate: {
+    cliVersion: "the CLI version",
+    kind: "whether the activation is for a machine or for CI",
+    label: "the label is your computer's host name, or in CI the name of the CI provider and of the repository",
+    platform: "its operating system",
+  },
+  bundle: { answers: "the answers that describe your project's stack", version: "that release's version" },
+} as const
+
+it("names in the privacy policy every field the CLI sends when it activates a key or downloads templates", () => {
+  const { body } = privacy.sections.collection
+
+  expect(new Set(Object.keys(API_ENDPOINT.ACTIVATE.request.shape.body.shape))).toStrictEqual(
+    new Set(Object.keys(CLI_REQUEST_COPY.activate)),
+  )
+  expect(new Set(Object.keys(API_ENDPOINT.BUNDLE.request.shape.body.shape))).toStrictEqual(new Set(Object.keys(CLI_REQUEST_COPY.bundle)))
+
+  for (const phrase of [...Object.values(CLI_REQUEST_COPY.activate), ...Object.values(CLI_REQUEST_COPY.bundle)]) {
+    expect(body).toContain(phrase)
   }
 })
 

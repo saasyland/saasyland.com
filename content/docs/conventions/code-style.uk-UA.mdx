@@ -169,48 +169,42 @@ export const COURSE_STATUS = {
 Порожній рядок відокремлює кроки функції. `code-style/statement-spacing` вимагає його після блоку на кілька рядків, перед `return`, якому передують інші інструкції, перед оголошенням, яке перевіряє `if` одразу за ним, і між членами об’єкта чи класу, коли один із них є багаторядковим методом або функцією. `vp lint --fix` додає їх сам. `src/server.ts`:
 
 ```ts title="src/server.ts"
-export default {
-  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
-    const url = new URL(request.url)
-    const { pathname, protocol } = url
+const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
+  const url = new URL(request.url)
+  const { pathname, protocol } = url
 
-    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
-    if (handler) {
-      return withSecurityHeaders({
-        response: await handler.fetch(request),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+  if (handler) {
+    return withSecurityHeaders({
+      response: await handler.fetch(request),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    if (isImmutableFile(pathname)) {
-      return withSecurityHeaders({
-        response: await serveImmutableFile({ env, request }),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  if (isImmutableFile(pathname)) {
+    return withSecurityHeaders({
+      response: await serveImmutableFile({ env, request }),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
+  const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
 
-    const moved = findMovedPage(pathname)
-    if (moved) {
-      return withSecurityHeaders({
-        response: redirectToMovedPage({ movedPage: moved, url }),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  const moved = findMovedPage(pathname)
+  if (moved) {
+    return withSecurityHeaders({
+      response: redirectToMovedPage({ movedPage: moved, url }),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    const { policy, response } = await appResponse({ env, request })
-    if (isSelfFramed(pathname)) {
-      return withSelfFraming({ response, securityContext: { policy, protocol } })
-    }
+  const { policy, response } = await appResponse({ env, request })
+  if (isSelfFramed(pathname)) {
+    return withSelfFraming({ response, securityContext: { policy, protocol } })
+  }
 
-    return withSecurityHeaders({ response, securityContext: { policy, protocol } })
-  },
-
-  async scheduled(controller: ScheduledController): Promise<void> {
-    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
-  },
-} satisfies ExportedHandler<Cloudflare.Env>
+  return withSecurityHeaders({ response, securityContext: { policy, protocol } })
+}
 ```
 
 Єдиний відступ, якого правило не ставить, це відступ між хуками; див. наступний розділ.

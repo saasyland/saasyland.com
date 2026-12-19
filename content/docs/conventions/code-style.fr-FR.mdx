@@ -169,48 +169,42 @@ Une fonction à plus d’un paramètre reçoit un objet et le déstructure, si b
 Une ligne vide sépare les étapes d’une fonction. `code-style/statement-spacing` l’exige après un bloc qui s’étend sur plusieurs lignes, avant un `return` précédé d’autres instructions, avant une déclaration que vérifie le `if` qui la suit directement, et entre les membres d’un objet ou d’une classe quand l’un d’eux est une méthode ou une fonction sur plusieurs lignes. `vp lint --fix` les ajoute. `src/server.ts` :
 
 ```ts title="src/server.ts"
-export default {
-  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
-    const url = new URL(request.url)
-    const { pathname, protocol } = url
+const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
+  const url = new URL(request.url)
+  const { pathname, protocol } = url
 
-    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
-    if (handler) {
-      return withSecurityHeaders({
-        response: await handler.fetch(request),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+  if (handler) {
+    return withSecurityHeaders({
+      response: await handler.fetch(request),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    if (isImmutableFile(pathname)) {
-      return withSecurityHeaders({
-        response: await serveImmutableFile({ env, request }),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  if (isImmutableFile(pathname)) {
+    return withSecurityHeaders({
+      response: await serveImmutableFile({ env, request }),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
+  const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
 
-    const moved = findMovedPage(pathname)
-    if (moved) {
-      return withSecurityHeaders({
-        response: redirectToMovedPage({ movedPage: moved, url }),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  const moved = findMovedPage(pathname)
+  if (moved) {
+    return withSecurityHeaders({
+      response: redirectToMovedPage({ movedPage: moved, url }),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    const { policy, response } = await appResponse({ env, request })
-    if (isSelfFramed(pathname)) {
-      return withSelfFraming({ response, securityContext: { policy, protocol } })
-    }
+  const { policy, response } = await appResponse({ env, request })
+  if (isSelfFramed(pathname)) {
+    return withSelfFraming({ response, securityContext: { policy, protocol } })
+  }
 
-    return withSecurityHeaders({ response, securityContext: { policy, protocol } })
-  },
-
-  async scheduled(controller: ScheduledController): Promise<void> {
-    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
-  },
-} satisfies ExportedHandler<Cloudflare.Env>
+  return withSecurityHeaders({ response, securityContext: { policy, protocol } })
+}
 ```
 
 La seule séparation que la règle ne place pas est celle entre les hooks. Voir la section suivante.

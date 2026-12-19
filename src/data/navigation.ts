@@ -22,6 +22,7 @@ import {
   ADMIN_NAVIGATION_GROUP,
   FOOTER_COLUMN,
   type FooterNavigationColumn,
+  HELP_KEY,
   type KeyboardShortcut,
   MARKETING_SECTION_IDS,
   MODIFIER_KEY,
@@ -123,7 +124,7 @@ export const APP_COMMAND_ACTIONS: readonly IconEntry[] = [
 export const KEYBOARD_SHORTCUTS: readonly KeyboardShortcut[] = [
   { keys: [MODIFIER_KEY, PALETTE_KEY], label: "navigation.auth.shortcuts.palette", scope: SHORTCUT_SCOPE.WORKSPACE },
   { keys: [MODIFIER_KEY, "B"], label: "navigation.auth.shortcuts.sidebar", scope: SHORTCUT_SCOPE.WORKSPACE },
-  { keys: ["?"], label: "navigation.auth.shortcuts.help", scope: SHORTCUT_SCOPE.WORKSPACE },
+  { keys: [HELP_KEY], label: "navigation.auth.shortcuts.help", scope: SHORTCUT_SCOPE.WORKSPACE },
   { keys: ["Esc"], label: "navigation.auth.shortcuts.dismiss", scope: SHORTCUT_SCOPE.WORKSPACE },
   { keys: ["↑", "↓"], label: "navigation.auth.shortcuts.move", scope: SHORTCUT_SCOPE.PALETTE },
   { keys: ["↵"], label: "navigation.auth.shortcuts.open", scope: SHORTCUT_SCOPE.PALETTE },

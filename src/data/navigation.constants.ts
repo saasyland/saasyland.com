@@ -40,6 +40,8 @@ export const MODIFIER_KEY = "mod"
 
 export const PALETTE_KEY = "K"
 
+export const HELP_KEY = "?"
+
 export const FOOTER_COLUMN = {
   LEGAL: "legal",
   PRODUCT: "product",

@@ -16,7 +16,6 @@ import {
   skillRepository,
 } from "~/src/platform/checks/check-own-skills"
 import { FAILURE_EXIT_CODE } from "~/src/platform/executables"
-import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 import { captureProgramOutput } from "~/src/platform/testing/lib/program-output"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, SKILL_FILE, SKILL_REFERENCES, linkTarget } from "~/src/platform/toolchain/skills"
 
@@ -36,6 +35,7 @@ import {
 import { createSkillsRepository } from "~/src/__test__/fixtures/skills-repository"
 
 const NAME = "fix-bug"
+const VENDOR = "resend"
 const LOCALES = ["en-US", "de-DE"] as const
 const READ_FIRST_PAGE = `${DOCS_DIRECTORY}/guides/local-debugging.${I18N.DEFAULT_LOCALE}.mdx`
 const REFERENCE = "tests.md"
@@ -66,6 +66,7 @@ const goodRepository = (files: Readonly<Record<string, string>>): SkillRepositor
     linkOf: (name) => linkTarget(name),
     lintConfig: `"${LINT_RULE}": "error"`,
     locales: LOCALES,
+    locked: new Set([VENDOR]),
     pages: [NAME, "index"],
     read: (path) => read[path] ?? "",
   }
@@ -140,6 +141,16 @@ describe("ownSkillProblems", () => {
     ])
   })
 
+  it("names a skill that neither the lock nor the repository has, in the skill and its references", () => {
+    const body = ` Read the vendor skill \`${VENDOR}\`, then the skills \`${NAME}\` and \`missing-skill\`.`
+    const references = [{ isFile: true, name: REFERENCE, source: "Then read skill `retired-skill`." }]
+
+    expect(problemsOf({ references, source: skillSource(body) })).toStrictEqual([
+      `${FILE} names the skill missing-skill, which neither the lock nor ${AGENTS_SKILLS} holds`,
+      `${AGENTS_SKILLS}/${NAME}/${SKILL_REFERENCES}/${REFERENCE} names the skill retired-skill, which neither the lock nor ${AGENTS_SKILLS} holds`,
+    ])
+  })
+
   it("names a lint rule the configuration lacks and a check no workflow runs, in the skill and its references", () => {
     const body = ` Keep \`${LINT_RULE}\` and \`src/lib\` passing, then wait for the \`${CHECK}\` check and the \`Missing job\` check.`
     const references = [{ isFile: true, name: REFERENCE, source: "Fix `radius/no-off-scale` first." }]
@@ -185,7 +196,10 @@ const linkSkill = (root: string): void => {
 
 describe("readOwnSkills and skillRepository", () => {
   it("reads own skills with their references and the repository's pages, links, lint rules and workflow jobs", () => {
-    const root = createContentDirectory({ ...skillFiles(), [`${AGENTS_SKILLS}/${NAME}/${SKILL_REFERENCES}/nested/steps.md`]: "# Steps\n" })
+    const root = createSkillsRepository({
+      files: { ...skillFiles(), [`${AGENTS_SKILLS}/${NAME}/${SKILL_REFERENCES}/nested/steps.md`]: "# Steps\n" },
+      skills: { [VENDOR]: { computedHash: "a1", skillPath: `skills/${VENDOR}/${SKILL_FILE}`, source: "resend/resend-skills" } },
+    })
     linkSkill(root)
     const repository = skillRepository(root)
     const [read] = readOwnSkills({ own: [NAME], root })
@@ -205,12 +219,14 @@ describe("readOwnSkills and skillRepository", () => {
       true,
       "",
     ])
-    expect(repository.locales).toStrictEqual(I18N.SUPPORTED_LOCALES)
+    expect([repository.locales, [...repository.locked]]).toStrictEqual([I18N.SUPPORTED_LOCALES, [VENDOR]])
   })
 
   it("reads skills without references in name order, and no pages where the docs folder is missing", () => {
     const other = "add-route"
-    const root = createContentDirectory({ [FILE]: skillSource(""), [`${AGENTS_SKILLS}/${other}/${SKILL_FILE}`]: skillSource("") })
+    const root = createSkillsRepository({
+      files: { [FILE]: skillSource(""), [`${AGENTS_SKILLS}/${other}/${SKILL_FILE}`]: skillSource("") },
+    })
 
     expect(readOwnSkills({ own: [NAME, other], root }).map(({ folder, references }) => [folder, references])).toStrictEqual([
       [other, []],

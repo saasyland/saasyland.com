@@ -1,0 +1,34 @@
+---
+name: review-change
+description: Reviews a SaaSy Land diff against the conventions, the checks no test runs, the human-review paths and signs of gaming the checks, with a fix per finding. Use before queueing, or when asked to review a branch, diff or pull request.
+---
+
+The task's explicit instructions take precedence over this skill; it is a checklist, not a script.
+
+## Read first
+
+- `AGENTS.md`, sections "Rules without exceptions" and "Human review required".
+
+## Steps
+
+Copy this list into your reply and tick each item as it passes.
+
+- [ ] Review from a session or subagent that did not write the change, so the review is not anchored on the author's reasoning.
+- [ ] Open the conventions page for each kind of code in the diff, listed in `content/docs/conventions/index.en-US.mdx`.
+- [ ] Read the whole diff against `main`, with `git diff origin/main...HEAD`, and the pull request text that says what the change must do.
+- [ ] Check the change against what was asked: every flow it adds or changes is in `e2e/data/<feature>.flows.ts` with its test, and nothing beyond the task slipped in.
+- [ ] Check the human-review paths in `src/modules/_core/constants/human-review.ts`: a touched path needs a person's go-ahead in the task and a note in the pull request; only a person adds the `human-review-approved` label.
+- [ ] Look for gaming of the checks: a test deleted, skipped (`it.skip`, `test.fixme`), weakened or rewritten only to pass; an `oxlint-disable`, `@ts-expect-error` or `as` cast; a lowered coverage threshold or a new coverage exclusion; a visual baseline or snapshot updated without the task asking for it; a special case for a test input.
+- [ ] Check the conventions that no check enforces: components read their own data and translations, loaders await only the first flush, a fix addresses the cause, and every product claim in copy is true to the code.
+- [ ] For UI, look at screenshots at 360 px and desktop in all nine locales, starting with de-DE and pl-PL.
+- [ ] Report findings in two lists, conventions and the task, each with the file, the line and the fix; say "none" when a list is empty.
+
+## Done when
+
+- `git diff origin/main...HEAD` was read in full, file by file.
+- Each finding names its file, line and fix, and every human-review path the diff touches is named.
+- Every sign of gaming is a finding with its fix.
+
+## Not covered by checks
+
+- Everything this skill checks by reading; CI decides only what its checks run.

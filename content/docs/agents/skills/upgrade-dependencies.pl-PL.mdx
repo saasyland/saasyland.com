@@ -1,0 +1,10 @@
+---
+title: "upgrade-dependencies"
+description: "Aktualizuje zależności, umiejętności agentów i przypięte wersje GitHub Actions do najnowszych wydań, które są wystarczająco stare, dostosowuje kod, a błędy w projektach źródłowych obchodzi łatkami Bun."
+metaTitle: "upgrade-dependencies: aktualizacja wszystkich zależności"
+metaDescription: "Aktualizuje zależności, umiejętności agentów i GitHub Actions do najnowszych dość starych wydań, dostosowuje kod, a błędy obchodzi łatkami Bun."
+---
+
+Tę umiejętność uruchamia tylko człowiek, poleceniem `/upgrade-dependencies` w Claude Code. Umiejętność uruchamia `bun run deps:update`, czyta listę zmian każdego pakietu, który się zmienił, dostosowuje kod do udokumentowanego użycia, a błąd w nowym wydaniu obchodzi łatką `bun patch`, zamiast cofać pakiet do starszej wersji, jak opisuje strona [Zależności](/docs/conventions/dependencies).
+
+<SkillFile name="upgrade-dependencies" />

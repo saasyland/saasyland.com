@@ -1,0 +1,10 @@
+---
+title: "test-flow"
+description: "Writes a Playwright test of one user or admin flow end to end, with seeded data, an asserted outcome, its entry in the flow list and a run on a free test port."
+metaTitle: "test-flow: writing a browser test for a flow"
+metaDescription: "Writes a Playwright test of one user or admin flow end to end, with seeded data, an asserted outcome, its entry in the flow list and a run on a free port."
+---
+
+An agent starts this skill when a flow needs a browser test. It registers the flow in its feature's flow list, takes its data from the test seed, drives the page through roles and labels, asserts the outcome the user came for and runs the spec on a free port, as [Playwright](/docs/testing/browser-tests#running-beside-other-worktrees) describes.
+
+<SkillFile name="test-flow" />

@@ -1,0 +1,10 @@
+---
+title: "fix-bug"
+description: "Behebt einen Bug an seiner Ursache, ausgehend von einem fehlschlagenden Test auf der niedrigsten Ebene, die ihn zeigt, und behält diesen Test als Regressionstest."
+metaTitle: "fix-bug: einen Bug in SaaSy Land an der Ursache beheben"
+metaDescription: "Behebt einen Bug an der Ursache, ausgehend von einem fehlschlagenden Test auf der niedrigsten Ebene, die ihn zeigt, der danach als Regressionstest bleibt."
+---
+
+Ein Agent startet diesen Skill, wenn etwas kaputt ist oder eine Exception wirft und die Ursache bekannt ist. Er schreibt zuerst einen fehlschlagenden Test, behebt die Ursache statt des Symptoms, überbrückt einen Bug in einer Bibliothek mit einem `bun patch` und meldet ihn upstream. Ist die Ursache noch unbekannt, kommt zuerst [investigate-issue](/docs/agents/skills/investigate-issue).
+
+<SkillFile name="fix-bug" />

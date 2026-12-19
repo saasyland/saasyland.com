@@ -1,0 +1,61 @@
+---
+name: implement-feature
+description: Implements a SaaSy Land feature end to end, from the plan and where the code goes to tests, the flow entry, docs in nine locales and the done checks. Use when asked to build or change a feature, page, server function, API route, table, form or email.
+---
+
+The task's explicit instructions take precedence over this skill; it is a checklist, not a script.
+
+## Read first
+
+- `AGENTS.md`, sections "Where code goes" and "Rules without exceptions".
+
+## Steps
+
+Copy this list into your reply and tick each item as it passes.
+
+- [ ] Read the conventions page for each kind of code the feature needs, listed in `content/docs/conventions/index.en-US.mdx`.
+- [ ] Write a short plan in your reply: what the feature must do, the user or admin flows it adds or changes, the files it touches, and any path under human review it needs. A human-review path needs a person's go-ahead in the task; without one, leave those paths unchanged, finish the rest, and say in the report what each path needs and why.
+- [ ] Put each part where `AGENTS.md` says, and open the reference for every kind of code you write:
+  - a new table: `references/table-module.md`;
+  - a schema change or migration: `references/database-schema.md`;
+  - a server function or use case: `references/server-function.md`;
+  - a page or layout: `references/route.md`;
+  - a form or dialog: `references/form.md`;
+  - a list with columns: `references/data-table.md`;
+  - an email: `references/email.md`;
+  - a secret or environment variable: `references/env-variables.md`;
+  - any user-facing string: `references/translations.md`.
+- [ ] Copy the example each reference names instead of starting from nothing, and keep every rule of `AGENTS.md`: no comments but a one-line link, no `as` casts or disables, named constants, Zod at the boundaries.
+- [ ] An optional feature names its files, paths and permissions in `src/platform/features/features.ts`; when `bun run check:features` cannot prune a reference, move the code instead of adding an exception.
+- [ ] Write the tests with the code: unit and component tests that assert behaviour with `toStrictEqual` and the code's own constants, keeping coverage at 100% by deleting unreachable branches rather than reaching them with stubs.
+- [ ] Register every flow the feature adds or changes in `e2e/data/<feature>.flows.ts` with the Playwright test that performs it, or the reason it has none yet; write the test with the `test-flow` skill.
+- [ ] Put every string in all nine locales, and update the README, the docs pages in every locale and the site copy the feature changes, with the `write-content` skill. A change to what the landing page or the features page shows records the README media again with `bun run readme:media`.
+- [ ] For UI, build from the shadcn and React Aria controls of `content/docs/conventions/components.en-US.mdx`, check a 360 px window in all nine locales, starting with de-DE and pl-PL, and the desktop width, add a new public template to `e2e/specs/small-phone.spec.ts`, and keep controls working before JavaScript loads (`content/docs/conventions/performance/index.en-US.mdx`).
+- [ ] Run the done checks below, then ship with the `ship-change` skill.
+
+## Done when
+
+- `bun run check` exits 0.
+- `bun run test:coverage` exits 0 at 100% for lines, statements, functions and branches.
+- `bun run build:test` exits 0.
+- `bun run check:features` exits 0 when the feature is optional.
+- The browser specs the feature touches pass on a free port from 3020 to 3029.
+
+## Not covered by checks
+
+- Whether the plan matches what was asked, and whether every flow it changes is in the flow list.
+- Whether a component reads its own translations and data instead of taking them through props.
+- Whether a loader awaits only what the first flush needs.
+- Whether the docs and the site copy describe what the code now does.
+
+## References
+
+- `references/table-module.md`
+- `references/database-schema.md`
+- `references/server-function.md`
+- `references/route.md`
+- `references/form.md`
+- `references/data-table.md`
+- `references/email.md`
+- `references/env-variables.md`
+- `references/translations.md`

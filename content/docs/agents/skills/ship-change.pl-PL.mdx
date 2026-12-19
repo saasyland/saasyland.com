@@ -1,0 +1,10 @@
+---
+title: "ship-change"
+description: "Dostarcza gotową zmianę: kontrole z definicji ukończenia, konwencjonalny commit, pull request, wpis na liście zmian, zielony wynik CI i kolejkę scalania."
+metaTitle: "ship-change: od gotowej zmiany do kolejki scalania"
+metaDescription: "Dostarcza gotową zmianę: kontrole z definicji ukończenia, konwencjonalny commit, pull request, wpis na liście zmian, zielony wynik CI i kolejkę scalania."
+---
+
+Agent uruchamia tę umiejętność, zanim uzna zmianę za gotową lub otworzy pull request. Przechodzi definicję ukończenia z `AGENTS.md`, tworzy commit w [formacie commitów](/docs/conventions/git-workflow#commits), pisze wpis na liście zmian, gdy pull request dostanie numer, przy zmianie objętej przeglądem przez człowieka czeka na etykietę i umieszcza pull request w kolejce scalania, gdy CI przejdzie. Kończy raportem o tym, co zmienił, pominął lub zostawił niezrobione.
+
+<SkillFile name="ship-change" />

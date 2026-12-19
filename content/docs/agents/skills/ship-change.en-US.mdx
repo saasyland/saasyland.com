@@ -1,0 +1,10 @@
+---
+title: "ship-change"
+description: "Ships a finished change: the done checks, a conventional commit, the pull request, its changelog entry, green CI and the merge queue."
+metaTitle: "ship-change: from a finished change to the merge queue"
+metaDescription: "Ships a finished change: the done checks, a conventional commit, the pull request, its changelog entry, green CI and the merge queue."
+---
+
+An agent starts this skill before it calls a change done or opens a pull request. It runs the definition of done of `AGENTS.md`, commits in the [commit format](/docs/conventions/git-workflow#commits), writes the changelog entry once the pull request has its number, waits for the label on a change under human review, and queues the pull request once CI is green, ending with a report of what it changed, skipped or left undone.
+
+<SkillFile name="ship-change" />

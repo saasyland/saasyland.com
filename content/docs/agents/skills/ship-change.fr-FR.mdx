@@ -1,0 +1,10 @@
+---
+title: "ship-change"
+description: "Livre une modification terminée : les vérifications de la définition de « terminé », un commit conventionnel, la pull request, son entrée du journal des modifications, une CI au vert et la file de fusion."
+metaTitle: "ship-change : de la modification finie à la file de fusion"
+metaDescription: "Livre une modification terminée : définition de « terminé », commit conventionnel, pull request et son entrée de journal, CI au vert, file de fusion."
+---
+
+Un agent lance cette skill avant de déclarer une modification terminée ou d’ouvrir une pull request. Il exécute la définition de « terminé » d’`AGENTS.md`, commite au [format des commits](/docs/conventions/git-workflow#commits), écrit l’entrée du journal des modifications dès que la pull request a son numéro, attend le label sur une modification sous revue humaine et met la pull request dans la file de fusion une fois la CI au vert. Il termine par un compte rendu de ce qu’il a modifié, sauté ou laissé inachevé.
+
+<SkillFile name="ship-change" />

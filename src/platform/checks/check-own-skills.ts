@@ -5,8 +5,9 @@ import process from "node:process"
 import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
+import { namedSkills } from "~/src/platform/toolchain/skill-names"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, SKILL_FILE, SKILL_REFERENCES, linkTarget } from "~/src/platform/toolchain/skills"
-import { ownSkills } from "~/src/platform/toolchain/skills-lock"
+import { ownSkills, readSkillsLock } from "~/src/platform/toolchain/skills-lock"
 
 import { DOCS_DIRECTORY } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -70,6 +71,7 @@ export interface SkillRepository {
   readonly lintConfig: string
   readonly linkOf: (name: string) => string
   readonly locales: readonly string[]
+  readonly locked: ReadonlySet<string>
   readonly pages: readonly string[]
   readonly read: (path: string) => string
 }
@@ -183,12 +185,26 @@ const checkNameProblems = ({ repository, text }: { readonly repository: SkillRep
     .filter((name) => !repository.checkNames.has(name))
     .map((name) => `${text.label} names the ${name} check, which no workflow runs`)
 
-const nameProblems = ({ repository, skill }: { readonly repository: SkillRepository; readonly skill: OwnSkill }): string[] => {
+const skillNameProblems = ({ known, text }: { readonly known: ReadonlySet<string>; readonly text: SkillText }): string[] =>
+  [...new Set(namedSkills(text.text))]
+    .filter((name) => !known.has(name))
+    .map((name) => `${text.label} names the skill ${name}, which neither the lock nor ${AGENTS_SKILLS} holds`)
+
+const nameProblems = ({
+  known,
+  repository,
+  skill,
+}: {
+  readonly known: ReadonlySet<string>
+  readonly repository: SkillRepository
+  readonly skill: OwnSkill
+}): string[] => {
   const texts = textsOf(skill)
 
   return [
     ...texts.flatMap((text) => lintRuleProblems({ repository, text })),
     ...texts.flatMap((text) => checkNameProblems({ repository, text })),
+    ...texts.flatMap((text) => skillNameProblems({ known, text })),
   ]
 }
 
@@ -228,12 +244,13 @@ export const ownSkillProblems = ({
   readonly skills: readonly OwnSkill[]
 }): string[] => {
   const names = new Set(skills.map(({ folder }) => folder))
+  const known = new Set([...repository.locked, ...names])
 
   return [
     ...skills.flatMap((skill) => [
       ...formatProblems(skill),
       ...referenceProblems(skill),
-      ...nameProblems({ repository, skill }),
+      ...nameProblems({ known, repository, skill }),
       ...pageProblems({ repository, skill }),
       ...placementProblems({ repository, skill }),
     ]),
@@ -288,6 +305,7 @@ export const skillRepository = (root: string): SkillRepository => ({
   linkOf: (name) => readLink(join(root, CLAUDE_SKILLS, name)),
   lintConfig: LINT_CONFIGS.map((path) => readIfPresent({ path, root })).join("\n"),
   locales: I18N.SUPPORTED_LOCALES,
+  locked: new Set(Object.keys(readSkillsLock(root))),
   pages: skillPages(join(root, SKILL_DOCS_DIRECTORY)),
   read: (path) => readIfPresent({ path, root }),
 })

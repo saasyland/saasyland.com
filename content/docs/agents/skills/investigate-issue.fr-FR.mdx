@@ -1,0 +1,10 @@
+---
+title: "investigate-issue"
+description: "Trouve la cause d’un problème signalé sans modifier le code : elle reproduit l’état signalé, rassemble des preuves et transmet une cause confirmée à fix-bug."
+metaTitle: "investigate-issue : trouver la cause d’un problème"
+metaDescription: "Trouve la cause d’un problème signalé sans modifier le code : reproduit l’état signalé, rassemble des preuves et transmet une cause confirmée à fix-bug."
+---
+
+Un agent lance cette skill quand un problème est signalé et que sa cause est inconnue. Il ne modifie aucun code : il reproduit l’état que décrit le signalement, ressources en cache comprises, le circonscrit, classe les causes que les preuves permettent de distinguer et les teste une à une, puis termine par une cause confirmée et ses preuves, dont [fix-bug](/docs/agents/skills/fix-bug) part ensuite.
+
+<SkillFile name="investigate-issue" />

@@ -15,7 +15,7 @@ metaDescription: "SaaSy Land 独自のエージェントスキル、すべての
 
 ## チェックが守ること [#checks]
 
-`bun run check:own-skills` は、独自のスキルが上記の形式から外れているとき、リントの設定にないリントルールやどのワークフローも実行しないチェックを挙げているとき、持っていない参照ファイルにリンクしているとき、`.claude/skills` のリンクやいずれかのロケールのドキュメントページがないとき、またはエージェントが起動できるのに `AGENTS.md` に名前がないときに失敗します。`bun run check:agent-files` は、`skills-lock.json` にも `.agents/skills` にもないスキルを `AGENTS.md` が挙げていると失敗します。スキルが最初に読むドキュメントページには、どれもそのスキルのページへのリンクがあります。`bun run check:docs-references` は、リポジトリにないパス、スクリプト、定数があると、スキルでもほかの Markdown ファイルでも失敗します。`bun run check:skills` は、独自のスキルとインストール済みのベンダーのスキルの説明を合わせて <RepositoryFact name="skillDescriptionBudget" /> 文字以内に保ちます。
+`bun run check:own-skills` は、独自のスキルが上記の形式から外れているとき、リントの設定にないリントルール、どのワークフローも実行しないチェック、ロックにも `.agents/skills` にもないスキルを挙げているとき、持っていない参照ファイルにリンクしているとき、`.claude/skills` のリンクやいずれかのロケールのドキュメントページがないとき、またはエージェントが起動できるのに `AGENTS.md` に名前がないときに失敗します。`bun run check:agent-files` は、`skills-lock.json` にも `.agents/skills` にもないスキルを `AGENTS.md` が挙げていると失敗します。スキルが最初に読むドキュメントページには、どれもそのスキルのページへのリンクがあります。`bun run check:docs-references` は、リポジトリにないパス、スクリプト、定数があると、スキルでもほかの Markdown ファイルでも失敗します。`bun run check:skills` は、独自のスキルとインストール済みのベンダーのスキルの説明を合わせて <RepositoryFact name="skillDescriptionBudget" /> 文字以内に保ちます。
 
 ## スキルを書く [#writing]
 

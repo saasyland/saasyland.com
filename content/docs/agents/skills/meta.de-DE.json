@@ -1,4 +1,15 @@
 {
   "title": "Skills",
-  "pages": ["index", "write-skill"]
+  "pages": [
+    "index",
+    "implement-feature",
+    "fix-bug",
+    "investigate-issue",
+    "test-flow",
+    "write-content",
+    "review-change",
+    "ship-change",
+    "upgrade-dependencies",
+    "write-skill"
+  ]
 }

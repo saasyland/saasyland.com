@@ -1,9 +1,9 @@
 import { existsSync, readFileSync } from "node:fs"
 import { join } from "node:path"
 import process from "node:process"
-import * as zod from "zod"
 
 import { FAILURE_EXIT_CODE, runProgram } from "~/src/platform/executables"
+import { namedSkills } from "~/src/platform/toolchain/skill-names"
 import { AGENTS_SKILLS } from "~/src/platform/toolchain/skills"
 import { SKILLS_LOCK, ownSkills, readSkillsLock } from "~/src/platform/toolchain/skills-lock"
 
@@ -18,20 +18,10 @@ import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
 
 import { countWords } from "~/src/lib/word-count"
 
-const SKILL_NAMES = /\bskills? (?<names>`[\w-]+`(?:(?:, | and )`[\w-]+`)*)/gu
-const CODE_SPAN = /`(?<name>[\w-]+)`/gu
 const NEXT_SECTION = /\n## /u
 const HUMAN_REVIEW_FILE = "src/modules/_core/constants/human-review.ts"
 
 export const PASSED = `✅ ${AGENTS_FILE} stays within its word budget, names only skills it has, lists every path under human review, and ${CLAUDE_FILE} imports it.`
-
-const skillNamesSchema = zod.object({ names: zod.string() })
-const skillNameSchema = zod.object({ name: zod.string() })
-
-export const namedSkills = (source: string): string[] =>
-  [...source.matchAll(SKILL_NAMES)].flatMap(({ groups }) =>
-    [...skillNamesSchema.parse(groups).names.matchAll(CODE_SPAN)].map(({ groups: code }) => skillNameSchema.parse(code).name),
-  )
 
 export const budgetProblems = (source: string): string[] => {
   const words = countWords(source)

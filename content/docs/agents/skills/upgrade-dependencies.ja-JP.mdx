@@ -1,0 +1,10 @@
+---
+title: "upgrade-dependencies"
+description: "依存関係、エージェントスキル、Action のピンを、十分に時間がたった最新リリースに上げ、コードを合わせ、アップストリームのバグは Bun のパッチとして保持します。"
+metaTitle: "upgrade-dependencies：すべての依存関係を前に進める"
+metaDescription: "依存関係、エージェントスキル、Action のピンを十分に時間がたった最新リリースに上げ、コードを合わせ、上流のバグを Bun のパッチで保持します。"
+---
+
+このスキルを起動するのは人だけで、Claude Code で `/upgrade-dependencies` を実行します。`bun run deps:update` を実行し、動いたパッケージごとに変更履歴を読み、ドキュメントどおりの使い方にコードを合わせます。新しいリリースのバグは、パッケージを古いバージョンに戻すのではなく `bun patch` で回避します。詳しくは[依存関係](/docs/conventions/dependencies)を参照してください。
+
+<SkillFile name="upgrade-dependencies" />

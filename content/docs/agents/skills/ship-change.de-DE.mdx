@@ -1,0 +1,10 @@
+---
+title: "ship-change"
+description: "Liefert eine fertige Änderung aus: die Prüfungen der Definition of Done, ein Conventional Commit, der Pull-Request, sein Changelog-Eintrag, eine grüne CI und die Merge-Queue."
+metaTitle: "ship-change: von der fertigen Änderung zur Merge-Queue"
+metaDescription: "Liefert eine fertige Änderung aus: Definition of Done, Conventional Commit, Pull-Request mit Changelog-Eintrag, grüne CI und Merge-Queue."
+---
+
+Ein Agent startet diesen Skill, bevor er eine Änderung fertig nennt oder einen Pull-Request öffnet. Er arbeitet die Definition of Done aus `AGENTS.md` ab, committet im [Commit-Format](/docs/conventions/git-workflow#commits), schreibt den Changelog-Eintrag, sobald der Pull-Request seine Nummer hat, wartet bei einer Änderung unter menschlichem Review auf das Label und stellt den Pull-Request in die Merge-Queue, sobald die CI grün ist. Am Ende berichtet er, was er geändert, ausgelassen oder nicht erledigt hat.
+
+<SkillFile name="ship-change" />

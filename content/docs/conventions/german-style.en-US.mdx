@@ -63,7 +63,7 @@ The reader is always du, so the copy never needs a gendered noun for them. For r
 - A term fails in each of its inflected forms and as the first part of a compound. In `src/platform/translations/german-glossary.ts` a bar marks where the ending of a word starts, so `Stufe|` fails `Stufen` and `Stufenkarte` but not `Graustufen`; the tables below print the term without the bar. A word without a bar fails only as written, so `Workspace` does not fail `Workspaces`. A term with a capital also fails as the last part of a hyphenated compound, so `Seat|` fails `Entwickler-Seats`, unless the glossary itself prefers that compound, as it prefers `Bun-Workspace`.
 - Code, links, paths, quotations in „…“ and ‚…‘ and an English term given in parentheses after `engl.` are not German prose, so the check skips them.
 - A capitalised term fails wherever it appears, which covers German nouns; a lowercase term also fails where a sentence, a heading, a list item, a table cell or a link text starts.
-- Another locale joins the check with a glossary of its own in `src/data/` and an entry in `GLOSSARIES` in `src/platform/translations/glossary-terms.ts` that names its locale, its quotation marks and its abbreviation for English.
+- Another locale joins the check with a glossary of its own in `src/platform/translations/` and an entry in `GLOSSARIES` in `src/platform/translations/glossary-terms.ts` that names its locale, its quotation marks and its abbreviation for English.
 
 ## Glossary
 

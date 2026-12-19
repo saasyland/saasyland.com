@@ -63,7 +63,7 @@ O leitor é sempre du, então o texto nunca precisa de um substantivo com gêner
 - Um termo falha em cada uma das suas formas flexionadas e como primeira parte de um composto. Em `src/platform/translations/german-glossary.ts`, uma barra marca onde começa a terminação de uma palavra, então `Stufe|` falha com `Stufen` e `Stufenkarte`, mas não com `Graustufen`; as tabelas abaixo mostram o termo sem a barra. Uma palavra sem barra só falha como está escrita, então `Workspace` não falha com `Workspaces`. Um termo com maiúscula também falha como última parte de um composto com hífen, então `Seat|` falha com `Entwickler-Seats`, a menos que o próprio glossário prefira esse composto, como prefere `Bun-Workspace`.
 - Código, links, caminhos, citações entre „…“ e ‚…‘ e um termo em inglês dado entre parênteses depois de `engl.` não são prosa em alemão, então a verificação os ignora.
 - Um termo com inicial maiúscula falha onde quer que apareça, o que cobre os substantivos alemães; um termo em minúscula também falha onde começa uma frase, um título, um item de lista, uma célula de tabela ou o texto de um link.
-- Outro idioma entra na verificação com um glossário próprio em `src/data/` e uma entrada em `GLOSSARIES` em `src/platform/translations/glossary-terms.ts` que indica seu locale, suas aspas e sua abreviação para inglês.
+- Outro idioma entra na verificação com um glossário próprio em `src/platform/translations/` e uma entrada em `GLOSSARIES` em `src/platform/translations/glossary-terms.ts` que indica seu locale, suas aspas e sua abreviação para inglês.
 
 ## Glossário
 

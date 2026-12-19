@@ -63,7 +63,7 @@ Le lecteur est toujours du, et le texte n’a donc jamais besoin d’un nom genr
 - Un terme échoue sous chacune de ses formes fléchies et comme première partie d’un composé. Dans `src/platform/translations/german-glossary.ts`, une barre marque l’endroit où commence la terminaison d’un mot : `Stufe|` échoue donc sur `Stufen` et `Stufenkarte`, mais pas sur `Graustufen` ; les tableaux ci-dessous affichent le terme sans la barre. Un mot sans barre n’échoue que tel qu’il est écrit : `Workspace` n’échoue donc pas sur `Workspaces`. Un terme à majuscule échoue aussi comme dernière partie d’un composé à trait d’union, si bien que `Seat|` échoue sur `Entwickler-Seats`, sauf si le glossaire préfère lui-même ce composé, comme il préfère `Bun-Workspace`.
 - Le code, les liens, les chemins, les citations entre „…“ et ‚…‘ et un terme anglais donné entre parenthèses après `engl.` ne sont pas de la prose allemande, et la vérification les ignore.
 - Un terme avec majuscule échoue partout où il apparaît, ce qui couvre les noms allemands ; un terme en minuscule échoue aussi là où commence une phrase, un titre, un élément de liste, une cellule de tableau ou le texte d’un lien.
-- Une autre locale rejoint la vérification avec son propre glossaire dans `src/data/` et une entrée dans `GLOSSARIES` de `src/platform/translations/glossary-terms.ts` qui indique sa locale, ses guillemets et son abréviation pour l’anglais.
+- Une autre locale rejoint la vérification avec son propre glossaire dans `src/platform/translations/` et une entrée dans `GLOSSARIES` de `src/platform/translations/glossary-terms.ts` qui indique sa locale, ses guillemets et son abréviation pour l’anglais.
 
 ## Glossaire
 

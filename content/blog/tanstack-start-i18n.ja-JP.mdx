@@ -6,7 +6,7 @@ metaDescription: "TanStack Start アプリの国際化：ルーターの rewrite
 excerpt: "TanStack Start には i18n のレイヤーがないため、どのアプリもルーターのプリミティブとメッセージライブラリを組み合わせて自分で作ることになります。このガイドでは、多言語で配信している本番環境の構成を紹介します。URL の設計とデフォルトロケールにプレフィックスを付けない理由、すべてのルートにロケールのパラメーターを持たせる代わりに使うルーターの rewrite、ルートごとに読み込んで HTML と一緒に送るメッセージ、ハイドレーションの不一致を起こさない日付とタイムゾーン、hreflang とサイトマップ、そして翻訳が欠けると失敗する CI チェックです。"
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-12
+updated: 2026-12-19
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "左にある 1 つのシアンの正方形が、3 本の線で右の 9 つの白い正方形のブロックにつながっています。白い正方形は 3 つずつ 3 列に並んでいます。"
 tags:
@@ -189,21 +189,23 @@ export const Route = createFileRoute("/admin/courses/")({
 - **1 つのプロバイダーがそれらをマージする。** 翻訳のプロバイダーは、root の名前空間とマッチしたすべてのルートの名前空間を組み合わせ、use-intl に 1 つのメッセージツリーを渡します。
 
 ```tsx title="src/providers/translations-provider.tsx"
+const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
+  buildMessageTree(results.map((result) => result.data))
+
 export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
   const locale = getCurrentLocale()
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
     structuralSharing: true,
   })
-  const timeZone = useTimeZone()
 
   const messages = useSuspenseQueries({
-    combine: (results) => buildMessageTree(results.map((result) => result.data)),
+    combine: combineMessages,
     queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
   })
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={timeZone}>
+    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
     </IntlProvider>
   )
@@ -218,7 +220,7 @@ export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNod
 
 数値、通貨、日付をロケールごとにフォーマットする難しい部分は `Intl` がこなしてくれます。`Intl` にできないのはタイムゾーンを選ぶことで、サーバーレンダリングするアプリがつまずくのはそこです。サーバーは自分のタイムゾーンで日付をフォーマットし、ブラウザーはユーザーのタイムゾーンでもう一度フォーマットするので、テキストが食い違い、React がハイドレーションの不一致を報告します。
 
-解決策は、タイムゾーンを明示的に選んで i18n のプロバイダーに渡し、サーバーとブラウザーが同じタイムゾーンでフォーマットするようにすることです。saasyland.com は各アカウントにタイムゾーンを保存し、ログインしていない訪問者には UTC を使い、それを名前付きのフォーマットとともに use-intl の `IntlProvider` に渡しています。
+解決策は、タイムゾーンを明示的に選んで i18n のプロバイダーに渡し、サーバーとブラウザーが同じタイムゾーンでフォーマットするようにすることです。saasyland.com は各アカウントにタイムゾーンを保存しています。root のプロバイダーは UTC でフォーマットするため、プリレンダリングされた公開ページはどの訪問者にも同じ内容になります。ログイン後の画面では 2 つ目の `IntlProvider` をネストし、ルートガードが描画前に読み込むセッションから取ったアカウントのタイムゾーンを渡します。どちらも名前付きのフォーマットを使います。
 
 ```ts title="src/integrations/use-intl/i18n.config.ts"
 const FORMATS = {

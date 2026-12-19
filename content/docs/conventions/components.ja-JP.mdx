@@ -14,22 +14,24 @@ const AppLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.APP.INDEX)
 
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-        <Background className="z-[-1]" glow={false} />
-        <ImpersonationBanner />
-        <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-          <div className={WORKSPACE_CONTENT_CLASS}>
-            <EmailVerificationBanner />
-            <Outlet />
+    <SessionTimeZoneProvider>
+      <SidebarProvider className="h-svh overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+          <Background className="z-[-1]" glow={false} />
+          <ImpersonationBanner />
+          <AppHeader />
+          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+            <div className={WORKSPACE_CONTENT_CLASS}>
+              <EmailVerificationBanner />
+              <Outlet />
+            </div>
+            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
           </div>
-          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-        </div>
-        <AppBottomNavigation />
-      </SidebarInset>
-    </SidebarProvider>
+          <AppBottomNavigation />
+        </SidebarInset>
+      </SidebarProvider>
+    </SessionTimeZoneProvider>
   )
 }
 ```
@@ -144,6 +146,7 @@ React Aria は、ポップオーバー、メニュー、ツールチップ、ダ
 
 - `AriaProvider` は `__root.tsx` で root の outlet を包み、`TranslationsProvider` はドキュメントの body を包みます。どの画面にも必要で、その値はハイドレーションの時点で準備できているためです。
 - `ThemeProvider` が包むのは、`__root.tsx` の `Toaster` と `_site.docs.tsx` の `ThemeSwitch` だけです。
+- `SessionTimeZoneProvider` は `/app`、`/admin`、`/auth` の各レイアウトを包みます。これらのレイアウトは、クエリキャッシュにすでにあるセッションを使ってリクエストごとに描画されるため、タイムゾーンはハイドレーションの時点で準備できており、ユーザーが新しいタイムゾーンを保存したときだけ変わります。
 - `MotionProvider` は、ランディングページのセクションや `license-offer.tsx` のプランのカードのように、ページのうちアニメーションする部分だけを包みます。マウントされるすべての場所は[プロバイダー](/docs/architecture/providers)に一覧があります。
 
 その理由と計測結果は[パフォーマンス](/docs/conventions/performance)にあります。

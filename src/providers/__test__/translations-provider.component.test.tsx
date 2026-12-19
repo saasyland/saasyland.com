@@ -1,8 +1,9 @@
-import { Profiler, type ProfilerOnRenderCallback, type ReactNode, Suspense } from "react"
+import { Profiler, type ProfilerOnRenderCallback, type ReactNode, Suspense, useState } from "react"
 
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query"
 import { Outlet, RouterProvider, createMemoryHistory, createRootRoute, createRoute, createRouter } from "@tanstack/react-router"
 import { act, render, screen } from "@testing-library/react"
+import userEvent from "@testing-library/user-event"
 import { useFormatter, useTranslations } from "use-intl/react"
 import { expect, it, vi } from "vite-plus/test"
 
@@ -10,12 +11,24 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
+import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, messagesQueryOptions, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { buildMessageTree } from "~/src/integrations/use-intl/i18n.tree"
+
+import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import errorsGlobalMessages from "~/messages/en-US/errors.global.json"
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
 import { ROUTES } from "~/src/routes"
+
+vi.mock(import("~/src/integrations/use-intl/i18n.tree"), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return { ...actual, buildMessageTree: vi.fn(actual.buildMessageTree) }
+})
+
+const WARSAW = "Europe/Warsaw"
 
 const ACTIVATED_AT = new Date("2025-01-01T12:00:00Z")
 const PUBLISHED_ON = new Date("2026-11-14")
@@ -66,6 +79,28 @@ const LandingProbe = () => {
   const t = useTranslations("pages.landing")
 
   return <span>{t("metadata.title")}</span>
+}
+
+const SessionZone = () => <p data-testid="session-zone">{useQuery({ ...getCurrentSessionQuery, enabled: false }).data?.user.timezone}</p>
+
+const RerenderingPage = () => {
+  const [count, setCount] = useState(0)
+
+  return (
+    <>
+      <button
+        onClick={() => {
+          setCount(count + 1)
+        }}
+        type="button"
+      >
+        {count}
+      </button>
+      <TranslationsProvider>
+        <Probe />
+      </TranslationsProvider>
+    </>
+  )
 }
 
 it("loads shared translations through React Query before rendering consumers", async () => {
@@ -129,6 +164,44 @@ it("formats dates in UTC for a visitor nobody has signed in as, and keeps calend
 
   expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 12:00 PM UTC")
   expect(screen.getByTestId("calendar-date")).toHaveTextContent("Nov 14, 2026")
+})
+
+it("keeps formatting in UTC when a session in another time zone arrives after the page hydrated", async () => {
+  const queryClient = new QueryClient()
+  await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
+  renderWithRouter({
+    queryClient,
+    ui: (
+      <Suspense fallback={PENDING}>
+        <TranslationsProvider>
+          <DateProbe />
+          <SessionZone />
+        </TranslationsProvider>
+      </Suspense>
+    ),
+  })
+  const session = createAuthSessionFixture()
+
+  act(() => {
+    queryClient.setQueryData(getCurrentSessionQuery.queryKey, { ...session, user: { ...session.user, timezone: WARSAW } })
+  })
+
+  expect(await screen.findByText(WARSAW)).toBeInTheDocument()
+  expect(screen.getByTestId("instant")).toHaveTextContent("Jan 1, 2025, 12:00 PM UTC")
+})
+
+it("builds its message tree once, not again on every render with the same namespaces", async () => {
+  const queryClient = new QueryClient()
+  await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: ROOT_NAMESPACES, queryClient })
+  renderWithRouter({ queryClient, ui: <RerenderingPage /> })
+  const user = userEvent.setup({ delay: null })
+  const builds = vi.mocked(buildMessageTree).mock.calls.length
+
+  await user.click(screen.getByRole("button", { name: "0" }))
+  await user.click(screen.getByRole("button", { name: "1" }))
+
+  expect(screen.getByRole("button", { name: "2" })).toBeInTheDocument()
+  expect(buildMessageTree).toHaveBeenCalledTimes(builds)
 })
 
 it("renders again when navigation changes the namespaces its routes declare, and not on any other navigation", async () => {

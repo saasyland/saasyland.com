@@ -1,17 +1,18 @@
 ---
 title: "Providers"
-description: "The four application providers in src/providers, where each one is mounted and why."
+description: "The five application providers in src/providers, where each one is mounted and why."
 metaTitle: "Application providers and where they mount"
 ---
 
-`src/providers` contains four providers. Each is mounted as close to its consumers as possible.
+`src/providers` contains five providers. Each is mounted as close to its consumers as possible.
 
-| Provider               | Wraps                                                                                                               | Mounted in                                                                |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
-| `TranslationsProvider` | use-intl `IntlProvider` with the root and matched route namespaces, the named date formats and the user's time zone | The root shell, around the document body                                  |
-| `AriaProvider`         | React Aria `I18nProvider` and `RouterProvider`                                                                      | The root component, around every route                                    |
-| `ThemeProvider`        | The `@wrksz/themes` provider, stored in a cookie                                                                    | Around the `Toaster` in the root and the theme switch in the docs sidebar |
-| `MotionProvider`       | Motion `LazyMotion` (strict) and `MotionConfig` with `reducedMotion="user"`                                         | The pages and components that animate; see below                          |
+| Provider                  | Wraps                                                                                                              | Mounted in                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| `TranslationsProvider`    | use-intl `IntlProvider` with the root and matched route namespaces, the named date formats and the `UTC` time zone | The root shell, around the document body                                  |
+| `AriaProvider`            | React Aria `I18nProvider` and `RouterProvider`                                                                     | The root component, around every route                                    |
+| `ThemeProvider`           | The `@wrksz/themes` provider, stored in a cookie                                                                   | Around the `Toaster` in the root and the theme switch in the docs sidebar |
+| `SessionTimeZoneProvider` | A nested use-intl `IntlProvider` with the signed-in user's time zone                                               | The `/app`, `/admin` and `/auth` layouts                                  |
+| `MotionProvider`          | Motion `LazyMotion` (strict) and `MotionConfig` with `reducedMotion="user"`                                        | The pages and components that animate; see below                          |
 
 ## Root composition
 
@@ -30,9 +31,10 @@ const RootComponent = () => (
 )
 ```
 
-- **TranslationsProvider** sits in the shell's `<body>`, so every screen is translated, including the default error and not-found components and the route skeletons. It reads the namespaces from the root namespaces plus each matched route's `staticData.namespaces`, loads them with `useSuspenseQueries` and builds one message tree. It reads them with a `select` on `useMatches`, with structural sharing, so it renders again only when a navigation changes that list, not on every change to the matched routes. It also passes `I18N.FORMATS` and the time zone of the first hook in its `TIME_ZONE_HOOKS`, `UTC` without one. That hook is `useSessionTimeZone`, which reads the session that the route guards loaded, `UTC` without one, and never fetches it; see [Internationalization and locales](/docs/features/internationalization).
+- **TranslationsProvider** sits in the shell's `<body>`, so every screen is translated, including the default error and not-found components and the route skeletons. It reads the namespaces from the root namespaces plus each matched route's `staticData.namespaces`, loads them with `useSuspenseQueries` and builds one message tree. It reads them with a `select` on `useMatches`, with structural sharing, so it renders again only when a navigation changes that list, not on every change to the matched routes. It also passes `I18N.FORMATS` and the `UTC` time zone. Its `combine` is declared outside the component, so a render with the same namespaces keeps the tree instead of building it again.
 - **AriaProvider** passes the current locale to React Aria and connects React Aria links to TanStack Router. Its `useHref` localizes a path and builds the public address of an `href` given as router options, so an `href` on a React Aria component gets the locale prefix either way, and its `navigate` hands a link's `routerOptions`, such as `replace`, to the router ([Route files](/docs/conventions/routes#links)).
 - **ThemeProvider** does not wrap the route outlet. A provider that updates after hydration would re-render every page, so it wraps only the components that need it. The initial theme is applied before hydration by `ThemeScript` in the document head.
+- **SessionTimeZoneProvider** wraps the `/app`, `/admin` and `/auth` layouts in a nested `IntlProvider`, which keeps the messages and formats of `TranslationsProvider` and sets the signed-in user's time zone from the session that the route guards loaded, `UTC` without one. It never fetches the session, and these layouts render on each request, so the zone is ready at hydration; see [Internationalization and locales](/docs/features/internationalization).
 - **MotionProvider** loads the `domMax` feature bundle on demand and is mounted only where animations run: `_site._marketing.index.tsx`, the landing page, and `_site._marketing.preview.landing.tsx`, its preview; `_site._marketing.blog.index.tsx` and `_site._marketing.blog.page.$page.tsx`, the post lists; `_site._marketing.authors.$author.tsx`, an author's posts; `_site._marketing.courses.index.tsx`, the course cards; `product-pages/product-page.tsx`, the product pages such as `/tanstack-start`; and `license-offer.tsx`, the tier cards on `/app` and `/app/license`. Since `motion` 15.0.0, `LazyMotion` ignores a bundle that fails to load, as when Safari cancels it because the visitor is leaving, so the components render without animation instead of the page reporting an unhandled rejection.
 - **AffiliateReferral** is not a provider. It sits beside the outlet and renders Affonso's script only while the affiliate programme is open (`AFFILIATE_PROGRAM`) and the visit carries a referral parameter ([Affiliate programme](/docs/features/affiliates)).
 

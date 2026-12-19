@@ -6,7 +6,7 @@ metaDescription: "Інтернаціоналізація застосунку н
 excerpt: "TanStack Start не має власного шару i18n, тож кожен застосунок збирає його з примітивів роутера й бібліотеки повідомлень. Цей посібник показує багатомовне продакшн-налаштування: схему URL-адрес і те, чому типова локаль не має префікса, rewrite роутера замість параметра локалі в кожному маршруті, повідомлення, які завантажуються для кожного маршруту й надходять разом з HTML, дати й часові пояси без розбіжностей під час гідратації, hreflang і карту сайту, а також перевірки в CI, які падають, коли бракує перекладу."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-12
+updated: 2026-12-19
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Один бірюзовий квадрат ліворуч з’єднано трьома лініями з блоком із дев’яти білих квадратів праворуч, у три ряди по три."
 tags:
@@ -212,21 +212,23 @@ export const Route = createFileRoute("/admin/courses/")({
 - **Один провайдер їх поєднує.** Провайдер перекладів поєднує кореневі простори імен із просторами імен кожного зіставленого маршруту й передає use-intl одне дерево повідомлень:
 
 ```tsx title="src/providers/translations-provider.tsx"
+const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
+  buildMessageTree(results.map((result) => result.data))
+
 export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
   const locale = getCurrentLocale()
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
     structuralSharing: true,
   })
-  const timeZone = useTimeZone()
 
   const messages = useSuspenseQueries({
-    combine: (results) => buildMessageTree(results.map((result) => result.data)),
+    combine: combineMessages,
     queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
   })
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={timeZone}>
+    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
     </IntlProvider>
   )
@@ -241,7 +243,7 @@ Loader-функції всіх файлів повідомлень походя�
 
 `Intl` бере на себе найважчу частину форматування чисел, валют і дат для кожної локалі. Чого він не може, так це обрати часовий пояс, і саме тут застосунки із серверним рендерингом помиляються: сервер форматує дату у своєму часовому поясі, браузер форматує її ще раз у поясі користувача, текст відрізняється, і React повідомляє про розбіжність під час гідратації.
 
-Рішення в тому, щоб явно обрати часовий пояс і передати його провайдеру i18n, тож сервер і браузер форматують з однаковим поясом. saasyland.com зберігає часовий пояс у кожному обліковому записі, для відвідувачів, які не ввійшли, використовує UTC і передає його в `IntlProvider` з use-intl разом з іменованими форматами:
+Рішення в тому, щоб явно обрати часовий пояс і передати його провайдеру i18n, тож сервер і браузер форматують з однаковим поясом. saasyland.com зберігає часовий пояс у кожному обліковому записі. Кореневий провайдер форматує в UTC, тож пререндерена публічна сторінка однакова для кожного відвідувача, а розділи для користувачів, які ввійшли, вкладають другий `IntlProvider` з поясом облікового запису, узятим із сесії, яку їхні функції захисту маршрутів завантажують перед рендером. Обидва використовують іменовані формати:
 
 ```ts title="src/integrations/use-intl/i18n.config.ts"
 const FORMATS = {

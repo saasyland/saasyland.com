@@ -12,7 +12,7 @@ SaaSy Land はすべてのページを <RepositoryFact name="languages" /> 個�
 
 `TranslationsProvider` は `IntlProvider` にさらに 2 つの値を渡します。
 
-- `timeZone`: 現在のセッションクエリから得た、ログイン中のユーザーの `timezone` です。セッションがなければ `I18N.DEFAULT_TIMEZONE`（`UTC`）になります。この値は、`translations-provider.tsx` の `TIME_ZONE_HOOKS` の唯一のフックである `useSessionTimeZone`（`src/hooks/use-session-time-zone.ts`）が提供し（[プラットフォーム層](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)を参照）、`/app`、`/admin`、認証の各ルートガードが読み込んだセッションを読み取るだけで、自分では取得しません。そのため、プリレンダリングされた公開ページはどの訪問者にも同じ内容になり、そのままハイドレーションされます。たとえばユーザーが[アカウント設定](/docs/features/settings)で新しいタイムゾーンを保存してセッションクエリが変わると、すべての日付が再レンダリングされます。
+- `timeZone`: `TranslationsProvider` では `I18N.DEFAULT_TIMEZONE`（`UTC`）です。そのため、プリレンダリングされた公開ページはどの訪問者にも同じ内容になり、そのままハイドレーションされます。`/app`、`/admin`、`/auth` の各レイアウトは `SessionTimeZoneProvider`（`src/providers/session-time-zone-provider.tsx`）の中で描画されます。これはネストした `IntlProvider` で、メッセージとフォーマットを引き継ぎ、ルートガードが読み込んだセッションからログイン中のユーザーの `timezone` を設定します（セッションがなければ `UTC`）。セッションを自分で取得することはありません。たとえばユーザーが[アカウント設定](/docs/features/settings)で新しいタイムゾーンを保存してセッションクエリが変わると、これらのレイアウト内のすべての日付が再レンダリングされます。
 - `formats`: 名前付きの日付フォーマットである `I18N.FORMATS` です。`src/types/use-intl.d.ts` がその名前を use-intl に登録するため、未知の名前を使うと型チェックが失敗します。
 
 | 名前            | 英語での例   | 用途                                                                                                     |

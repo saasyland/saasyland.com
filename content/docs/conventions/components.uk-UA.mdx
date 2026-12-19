@@ -14,22 +14,24 @@ const AppLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.APP.INDEX)
 
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-        <Background className="z-[-1]" glow={false} />
-        <ImpersonationBanner />
-        <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-          <div className={WORKSPACE_CONTENT_CLASS}>
-            <EmailVerificationBanner />
-            <Outlet />
+    <SessionTimeZoneProvider>
+      <SidebarProvider className="h-svh overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+          <Background className="z-[-1]" glow={false} />
+          <ImpersonationBanner />
+          <AppHeader />
+          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+            <div className={WORKSPACE_CONTENT_CLASS}>
+              <EmailVerificationBanner />
+              <Outlet />
+            </div>
+            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
           </div>
-          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-        </div>
-        <AppBottomNavigation />
-      </SidebarInset>
-    </SidebarProvider>
+          <AppBottomNavigation />
+        </SidebarInset>
+      </SidebarProvider>
+    </SessionTimeZoneProvider>
   )
 }
 ```
@@ -144,6 +146,7 @@ React Aria тримає поповер, меню, підказку чи діал
 
 - `AriaProvider` обгортає кореневий outlet у `__root.tsx`, а `TranslationsProvider` — тіло документа, бо вони потрібні кожному екрану, а їхні значення готові на момент гідратації.
 - `ThemeProvider` обгортає лише `Toaster` у `__root.tsx` і `ThemeSwitch` у `_site.docs.tsx`.
+- `SessionTimeZoneProvider` обгортає макети `/app`, `/admin` і `/auth`, які рендеряться на кожен запит до сервера із сесією, що вже є в кеші запитів, тож його пояс готовий на момент гідратації й змінюється лише тоді, коли користувач зберігає новий.
 - `MotionProvider` обгортає лише ті частини сторінки, що анімуються, як-от розділи лендингу й картки тарифів у `license-offer.tsx`; усі місця, де його змонтовано, перелічує сторінка [Провайдери](/docs/architecture/providers).
 
 Причину, підтверджену вимірюваннями, наведено на сторінці [Продуктивність](/docs/conventions/performance).

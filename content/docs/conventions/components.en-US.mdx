@@ -14,22 +14,24 @@ const AppLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.APP.INDEX)
 
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-        <Background className="z-[-1]" glow={false} />
-        <ImpersonationBanner />
-        <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-          <div className={WORKSPACE_CONTENT_CLASS}>
-            <EmailVerificationBanner />
-            <Outlet />
+    <SessionTimeZoneProvider>
+      <SidebarProvider className="h-svh overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+          <Background className="z-[-1]" glow={false} />
+          <ImpersonationBanner />
+          <AppHeader />
+          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+            <div className={WORKSPACE_CONTENT_CLASS}>
+              <EmailVerificationBanner />
+              <Outlet />
+            </div>
+            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
           </div>
-          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-        </div>
-        <AppBottomNavigation />
-      </SidebarInset>
-    </SidebarProvider>
+          <AppBottomNavigation />
+        </SidebarInset>
+      </SidebarProvider>
+    </SessionTimeZoneProvider>
   )
 }
 ```
@@ -144,6 +146,7 @@ A provider whose value changes after hydration never wraps a route `<Outlet />`.
 
 - `AriaProvider` wraps the root outlet in `__root.tsx` and `TranslationsProvider` wraps the document body, because every screen needs them and their values are ready at hydration.
 - `ThemeProvider` wraps only the `Toaster` in `__root.tsx` and the `ThemeSwitch` in `_site.docs.tsx`.
+- `SessionTimeZoneProvider` wraps the `/app`, `/admin` and `/auth` layouts, which render on each request with the session already in the query cache, so its zone is ready at hydration and changes only when the user saves a new one.
 - `MotionProvider` wraps only the parts of a page that animate, such as the landing sections and the tier cards in `license-offer.tsx`; [Providers](/docs/architecture/providers) lists every place it is mounted.
 
 The reason, measured, is on [Performance](/docs/conventions/performance).

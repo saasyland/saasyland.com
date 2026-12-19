@@ -39,7 +39,7 @@ Sekcja **Firma** w `/admin/settings` dotyczy firmy, która prowadzi witrynę, a 
 
 - Combobox z wyszukiwaniem wyświetla każdą strefę z `TIMEZONE_CODES` (`src/modules/user/user.constants.ts`, tworzone z `TIMEZONES`) pod jej nazwą z przestrzeni nazw `timezones`, którą wczytują layouty `/admin` i `/app`.
 - Przycisk **Wykryj z tej przeglądarki** wybiera strefę zgłaszaną przez przeglądarkę. Porównuje strefy w postaci, do której rozwiązuje je `Intl.DateTimeFormat`, więc alias taki jak `Asia/Calcutta` odnajduje `Asia/Kolkata`; gdy strefy nie ma na liście, wyświetla komunikat i zachowuje bieżący wybór.
-- Przycisk **Zapisz preferencje** wywołuje `updatePreferences` (`src/modules/user/use-cases/update-preferences.ts`, dla zalogowanych), który waliduje strefę za pomocą `userZodSchemas.updatePreferences` i zapisuje ją przez `updateUser` z Better Auth. Następnie karta unieważnia bieżące zapytanie o sesję, a `TranslationsProvider` pokazuje każdą datę w nowej strefie ([Internacjonalizacja i języki](/docs/features/internationalization)).
+- Przycisk **Zapisz preferencje** wywołuje `updatePreferences` (`src/modules/user/use-cases/update-preferences.ts`, dla zalogowanych), który waliduje strefę za pomocą `userZodSchemas.updatePreferences` i zapisuje ją przez `updateUser` z Better Auth. Następnie karta unieważnia bieżące zapytanie o sesję, a `SessionTimeZoneProvider` pokazuje każdą datę w nowej strefie ([Internacjonalizacja i języki](/docs/features/internationalization)).
 
 Język nie jest zapisywany: to język z adresu URL, przełączany przez `LocaleSelect`, i to on decyduje też o kolejności elementów daty, zegarze 12- lub 24-godzinnym i separatorach liczb.
 

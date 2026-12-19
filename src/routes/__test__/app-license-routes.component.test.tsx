@@ -673,7 +673,7 @@ describe("owning a license", () => {
     expect(screen.queryByText(LICENSE_KEY)).toBeNull()
     await user.click(screen.getByRole("button", { name: pagesLicenseMessages.reveal }))
     expect(screen.getByText(LICENSE_KEY)).toBeVisible()
-    expect(await screen.findByText("Sep 8, 2026, 10:00 AM UTC")).toBeVisible()
+    expect(await screen.findByText("Sep 8, 2026, 12:00 PM GMT+2")).toBeVisible()
     expect(screen.getByRole("link", { name: pagesLicenseMessages.manage })).toHaveAttribute("href", ROUTES.APP.BILLING)
     expect(screen.getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(screen.queryByRole("region", { name: buy.title })).toBeNull()

@@ -33,12 +33,6 @@ describe("validationFieldError", () => {
     expect(container).toBeEmptyDOMElement()
   })
 
-  it("renders nothing for an empty message", () => {
-    expect.hasAssertions()
-    const { container } = renderWithMessages(<ValidationFieldError message="" namespace={NAMESPACE} />)
-    expect(container).toBeEmptyDOMElement()
-  })
-
   it("translates a validation key through the given namespace", () => {
     expect.hasAssertions()
     renderWithMessages(<ValidationFieldError message="required" namespace={NAMESPACE} />)

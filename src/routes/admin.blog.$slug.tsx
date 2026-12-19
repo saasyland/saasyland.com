@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
@@ -32,7 +32,11 @@ const PostEditorPage = (): JSX.Element => {
   if (!data.configured) {
     return (
       <div className="flex w-full flex-col space-y-8">
-        <PageHeader back={{ label: t("back"), to: ROUTES.ADMIN.BLOG }} description={`${ROUTES.BLOG.INDEX}/${slug}`} title={slug} />
+        <PageHeader
+          back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG }) }}
+          description={`${ROUTES.BLOG.INDEX}/${slug}`}
+          title={slug}
+        />
         <PostEditorUnconfigured />
       </div>
     )

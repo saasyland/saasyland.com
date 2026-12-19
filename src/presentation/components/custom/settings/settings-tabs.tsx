@@ -1,5 +1,6 @@
 import { type JSX, type ReactNode, useEffect, useState } from "react"
 
+import { linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { BUSINESS_PROFILE_PERMISSION } from "~/src/modules/business-profile/business-profile.constants"
@@ -61,12 +62,7 @@ export const SettingsTabs = ({ children, selectedKey, to }: SettingsTabsProps): 
         variant="line"
       >
         {sections.map((section) => (
-          <TabsLink
-            className={TRIGGER_CLASS}
-            href={section === SETTINGS_TAB.PROFILE ? to : `${to}?tab=${section}`}
-            id={section}
-            key={section}
-          >
+          <TabsLink className={TRIGGER_CLASS} href={linkOptions({ search: { tab: section }, to })} id={section} key={section}>
             {t(`${section}.title`)}
           </TabsLink>
         ))}

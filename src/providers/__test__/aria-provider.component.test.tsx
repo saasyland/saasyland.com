@@ -1,41 +1,79 @@
+import type { ReactNode } from "react"
+
 import { CalendarDate } from "@internationalized/date"
+import { RouterContextProvider } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
-import { screen } from "@testing-library/react"
+import { render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { Link } from "react-aria-components"
 import { expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+import { createTestRouter } from "~/src/platform/testing/lib/render"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
 
+import { SETTINGS_TAB } from "~/src/data/auth"
+
 import { Calendar } from "~/src/presentation/components/shadcn/calendar"
 
-const renderLink = () => {
-  vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/pl-PL"))
-  const router = createTestRouter({ path: "/pl-PL" })
-  const navigate = vi.spyOn(router, "navigate").mockResolvedValue()
-  renderWithRouter({
-    router,
-    ui: (
-      <AriaProvider>
-        <Link href="/admin">Console</Link>
-        <Link href="/#pricing">Pricing</Link>
-        <Calendar aria-label="Calendar" defaultValue={new CalendarDate(2026, 9, 6)} />
-      </AriaProvider>
-    ),
-  })
+import { ROUTES } from "~/src/routes"
 
-  return navigate
+const POLISH_PATH = "/pl-PL"
+
+const renderInProvider = (ui: ReactNode) => {
+  vi.mocked(getRequest).mockReturnValue(new Request(`http://localhost${POLISH_PATH}`))
+  const router = createTestRouter({ path: POLISH_PATH })
+  render(
+    <RouterContextProvider router={router}>
+      <AriaProvider>{ui}</AriaProvider>
+    </RouterContextProvider>,
+  )
+
+  return { router, user: userEvent.setup({ delay: null }) }
 }
+
 it("gives React Aria links and calendar labels the selected app locale", () => {
-  renderLink()
-  expect(screen.getByRole("link", { name: "Console" })).toHaveAttribute("href", "/pl-PL/admin")
-  expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", "/pl-PL#pricing")
+  renderInProvider(
+    <>
+      <Link href={ROUTES.ADMIN.INDEX}>Console</Link>
+      <Link href="/#pricing">Pricing</Link>
+      <Link href={{ search: { tab: SETTINGS_TAB.SECURITY }, to: ROUTES.ADMIN.SETTINGS }}>Security</Link>
+      <Calendar aria-label="Calendar" defaultValue={new CalendarDate(2026, 9, 6)} />
+    </>,
+  )
+  expect(screen.getByRole("link", { name: "Console" })).toHaveAttribute("href", `${POLISH_PATH}${ROUTES.ADMIN.INDEX}`)
+  expect(screen.getByRole("link", { name: "Pricing" })).toHaveAttribute("href", `${POLISH_PATH}#pricing`)
+  expect(screen.getByRole("link", { name: "Security" })).toHaveAttribute(
+    "href",
+    `${POLISH_PATH}${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.SECURITY}`,
+  )
   expect(screen.getByText("wrzesień 2026")).toBeVisible()
 })
-it("navigates through TanStack Router on click", async () => {
-  const navigate = renderLink()
-  await userEvent.setup({ delay: null }).click(screen.getByRole("link", { name: "Console" }))
-  expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ to: "/admin" }))
+
+it("opens a link's address with its search and its router options through TanStack Router", async () => {
+  const { router, user } = renderInProvider(
+    <Link href={`${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.SECURITY}`} routerOptions={{ replace: true }}>
+      Security
+    </Link>,
+  )
+  const entries = router.history.length
+
+  await user.click(screen.getByRole("link", { name: "Security" }))
+
+  await waitFor(() => {
+    expect(router.state.location).toMatchObject({ pathname: ROUTES.ADMIN.SETTINGS, search: { tab: SETTINGS_TAB.SECURITY } })
+  })
+  expect(router.history).toHaveLength(entries)
+})
+
+it("opens a link given as router options", async () => {
+  const { router, user } = renderInProvider(
+    <Link href={{ search: { tab: SETTINGS_TAB.SECURITY }, to: ROUTES.ADMIN.SETTINGS }}>Security</Link>,
+  )
+
+  await user.click(screen.getByRole("link", { name: "Security" }))
+
+  await waitFor(() => {
+    expect(router.state.location).toMatchObject({ pathname: ROUTES.ADMIN.SETTINGS, search: { tab: SETTINGS_TAB.SECURITY } })
+  })
 })

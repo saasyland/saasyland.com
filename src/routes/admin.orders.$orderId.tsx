@@ -1,7 +1,7 @@
 import { type JSX, Suspense } from "react"
 
 import { noop, useSuspenseQuery } from "@tanstack/react-query"
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { ExternalLink } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -55,7 +55,7 @@ const OrderPage = (): JSX.Element => {
             </AnchorButton>
           </>
         }
-        back={{ label: t("back"), to: ROUTES.ADMIN.ORDERS }}
+        back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.ORDERS }) }}
         title={order.description}
       >
         <div className="flex flex-wrap items-center gap-2">

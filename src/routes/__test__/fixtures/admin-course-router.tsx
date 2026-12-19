@@ -6,6 +6,8 @@ import userEvent from "@testing-library/user-event"
 import { IntlProvider } from "use-intl"
 import { vi } from "vite-plus/test"
 
+import { AriaProvider } from "~/src/providers/aria-provider"
+
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -159,7 +161,13 @@ const createAdminCourseRouter = ({ editor, path }: { readonly editor: Course["ed
   queryClient.setQueryData(courseEditorQuery({ courseId: editor.course.id }).queryKey, editor)
   queryClient.setQueryData(courseEditorQuery({ courseId: CREATED_ID }).queryKey, { ...EDITOR, course: { ...COURSE, id: CREATED_ID } })
 
-  const root = createRootRouteWithContext<RouterContext>()({ component: Outlet })
+  const root = createRootRouteWithContext<RouterContext>()({
+    component: () => (
+      <AriaProvider>
+        <Outlet />
+      </AriaProvider>
+    ),
+  })
   const metadata = { locale: "en-US", metadata: labels.metadata }
   Object.assign(AdminCoursesRoute.options, {
     getParentRoute: () => root,

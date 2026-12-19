@@ -1,5 +1,6 @@
 import { type JSX, useMemo } from "react"
 
+import { linkOptions } from "@tanstack/react-router"
 import { type CellContext, createColumnHelper } from "@tanstack/react-table"
 import { ExternalLink, Link2, Pencil } from "lucide-react"
 import { toast } from "sonner"
@@ -88,7 +89,7 @@ export const BlogPostActions = ({ row }: { readonly row: BlogPostRow }): JSX.Ele
   return (
     <div className="flex justify-end">
       <RowMenu label={t("menu", { title: localize({ locale, text: row.title }) })}>
-        <DropdownMenuItem href={`${ROUTES.ADMIN.BLOG}/${row.id}`} textValue={t("edit")}>
+        <DropdownMenuItem href={linkOptions({ params: { slug: row.id }, to: "/admin/blog/$slug" })} textValue={t("edit")}>
           <Pencil aria-hidden />
           {t("edit")}
         </DropdownMenuItem>

@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { useQuery } from "@tanstack/react-query"
+import { linkOptions } from "@tanstack/react-router"
 import { GraduationCap, Play } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
@@ -14,7 +15,7 @@ import { CommandGroup } from "~/src/presentation/components/shadcn/command"
 import { PaletteItem, usePaletteNavigation } from "~/src/presentation/components/custom/command-palette"
 import { lastOpenedCourse } from "~/src/presentation/components/custom/courses/courses-pending"
 
-import { ROUTES } from "~/src/routes"
+const courseTarget = (slug: string) => linkOptions({ params: { course: slug }, to: "/courses/$course" })
 
 interface ResumeCommandProps {
   readonly course: Course["currentCourse"]
@@ -25,17 +26,17 @@ interface ResumeCommandProps {
 const ResumeCommand = ({ course, lesson, onClose }: ResumeCommandProps): JSX.Element => {
   const t = useTranslations("components.custom.course-commands")
   const { open, preload } = usePaletteNavigation(onClose)
-  const to = `${ROUTES.COURSES}/${course.slug}/${lesson.slug}`
+  const target = linkOptions({ params: { course: course.slug, lesson: lesson.slug }, to: "/courses/$course/$lesson" })
 
   return (
     <PaletteItem
       entry={{ detail: lesson.title, icon: Play, title: t("resume", { course: course.title }) }}
       id="resume"
       onAction={() => {
-        open(to)
+        open(target)
       }}
       onPreload={() => {
-        preload(to)
+        preload(target)
       }}
     />
   )
@@ -61,10 +62,10 @@ export const CourseCommands = ({ onClose }: { readonly onClose: () => void }): J
           id={`course:${course.slug}`}
           key={course.slug}
           onAction={() => {
-            open(`${ROUTES.COURSES}/${course.slug}`)
+            open(courseTarget(course.slug))
           }}
           onPreload={() => {
-            preload(`${ROUTES.COURSES}/${course.slug}`)
+            preload(courseTarget(course.slug))
           }}
         />
       ))}

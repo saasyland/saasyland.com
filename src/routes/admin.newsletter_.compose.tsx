@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { createFileRoute } from "@tanstack/react-router"
+import { createFileRoute, linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import type { Permission } from "~/src/integrations/better-auth/auth.access"
@@ -25,7 +25,11 @@ const NewsletterComposePage = (): JSX.Element => {
 
   return (
     <div className={ADMIN_PAGE_CLASS}>
-      <PageHeader back={{ label: t("back"), to: ROUTES.ADMIN.NEWSLETTER.ISSUES }} description={t("description")} title={t("title")} />
+      <PageHeader
+        back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.NEWSLETTER.ISSUES }) }}
+        description={t("description")}
+        title={t("title")}
+      />
       <NewsletterIssueForm />
     </div>
   )

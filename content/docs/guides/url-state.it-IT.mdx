@@ -31,7 +31,7 @@ export const settingsSearchSchema = zod.object({
 ## Modificali
 
 - Link: `<Link search={{ tier: higher }} to={ROUTES.APP.LICENSE}>`.
-- I componenti React Aria con un `href`, come `TabsTrigger` in `src/presentation/components/custom/settings/settings-tabs.tsx`, navigano tramite il router perché `AriaProvider` collega React Aria a TanStack Router.
+- I componenti React Aria con un `href`, come `TabsLink` in `src/presentation/components/custom/settings/settings-tabs.tsx`, ricevono le opzioni del router, `href={linkOptions({ search: { tab: section }, to })}`, e navigano tramite il router perché `AriaProvider` collega React Aria a TanStack Router.
 - Codice: `router.navigate({ search: { email }, to: ROUTES.AUTH.VERIFY_EMAIL })`.
 - Guardie e loader: `throw redirect({ replace: true, to: ROUTES.AUTH.CALLBACK })`.
 

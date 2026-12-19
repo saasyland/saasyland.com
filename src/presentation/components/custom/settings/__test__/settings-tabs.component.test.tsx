@@ -85,6 +85,15 @@ describe("settings menu", () => {
     )
   })
 
+  it("loads a section's own address when the pointer rests on its tab", async () => {
+    const { router, user } = renderTabs()
+    const preloadRoute = vi.spyOn(router, "preloadRoute").mockResolvedValue(undefined)
+
+    await user.hover(screen.getByRole("tab", { name: settingsMessages.sections.security.title }))
+
+    expect(preloadRoute).toHaveBeenCalledExactlyOnceWith({ search: { tab: SETTINGS_TAB.SECURITY }, to: ROUTES.APP.SETTINGS.INDEX })
+  })
+
   it("leaves Business out of the console for an editor and opens Profile in its place", () => {
     renderTabs({ path: ROUTES.ADMIN.SETTINGS, role: ROLE_CODES.EDITOR, selectedKey: SETTINGS_TAB.BUSINESS, to: ROUTES.ADMIN.SETTINGS })
 

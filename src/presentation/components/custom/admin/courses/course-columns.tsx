@@ -1,5 +1,6 @@
 import { type JSX, useMemo, useState } from "react"
 
+import { linkOptions } from "@tanstack/react-router"
 import { type CellContext, createColumnHelper } from "@tanstack/react-table"
 import { ExternalLink, Link2, Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
@@ -89,7 +90,7 @@ export const CourseActions = ({ row }: { readonly row: CourseRow }): JSX.Element
   return (
     <div className="flex justify-end">
       <RowMenu label={t("menu", { title })}>
-        <DropdownMenuItem href={`${ROUTES.ADMIN.COURSES.INDEX}/${row.id}`} textValue={t("edit")}>
+        <DropdownMenuItem href={linkOptions({ params: { courseId: row.id }, to: "/admin/courses/$courseId" })} textValue={t("edit")}>
           <Pencil aria-hidden />
           {t("edit")}
         </DropdownMenuItem>

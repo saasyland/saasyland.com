@@ -1,6 +1,6 @@
 import { type JSX, type ReactNode, useEffect, useState } from "react"
 
-import { useRouter } from "@tanstack/react-router"
+import { type NavigateOptions, useRouter } from "@tanstack/react-router"
 import { CornerDownLeft, LoaderCircle, type LucideIcon, Search } from "lucide-react"
 import { Button, Input, SearchField } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
@@ -33,21 +33,21 @@ const closed = (session: PaletteSession): PaletteSession => ({ id: session.id, i
 const toggled = (session: PaletteSession): PaletteSession => (session.isOpen ? closed(session) : opened(session))
 
 interface PaletteNavigation {
-  readonly open: (href: string) => void
-  readonly preload: (to: string) => void
+  readonly open: (target: NavigateOptions) => void
+  readonly preload: (target: NavigateOptions) => void
 }
 
 export const usePaletteNavigation = (onClose: () => void): PaletteNavigation => {
   const router = useRouter()
 
   return {
-    open: (href: string): void => {
+    open: (target: NavigateOptions): void => {
       onClose()
-      void router.navigate({ href })
+      void router.navigate(target)
     },
 
-    preload: (to: string): void => {
-      void router.preloadRoute({ to })
+    preload: (target: NavigateOptions): void => {
+      void router.preloadRoute(target)
     },
   }
 }

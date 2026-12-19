@@ -31,10 +31,10 @@ export const NEWSLETTER_ISSUE_COLUMN_SIZES = {
   subject: 320,
 } as const
 
-export const NEWSLETTER_TABS: readonly NavigationEntry[] = [
+export const NEWSLETTER_TABS = [
   { label: "navigation.newsletter.tabs.subscribers", to: ROUTES.ADMIN.NEWSLETTER.INDEX },
   { label: "navigation.newsletter.tabs.issues", to: ROUTES.ADMIN.NEWSLETTER.ISSUES },
-]
+] as const satisfies readonly NavigationEntry[]
 
 const TextPending = (): JSX.Element => <Skeleton className="h-lh w-24 scale-y-70 text-sm" />
 

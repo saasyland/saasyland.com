@@ -256,10 +256,10 @@ const AdminPaletteContent = ({ onClose }: { readonly onClose: () => void }): JSX
                   key={`${group.id}:${item.to}`}
                   onAction={() => {
                     rememberRecent(item)
-                    open(item.to)
+                    open({ href: item.to })
                   }}
                   onPreload={() => {
-                    preload(item.to)
+                    preload({ href: item.to })
                   }}
                 />
               ))}

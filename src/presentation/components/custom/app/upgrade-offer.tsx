@@ -9,7 +9,7 @@ import { LICENSE_ACTIVATION_LIMITS, type LicenseTier } from "~/src/modules/licen
 import { type getUpgradePrice, upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
 
 import { CheckoutButton, CheckoutNotice } from "~/src/presentation/components/custom/app/checkout"
-import { UpgradeOfferPending } from "~/src/presentation/components/custom/app/license-pending"
+import { UpgradeOfferPending } from "~/src/presentation/components/custom/app/upgrade-offer-pending"
 
 type Upgrade = NonNullable<Awaited<ReturnType<typeof getUpgradePrice>>["upgrade"]>
 

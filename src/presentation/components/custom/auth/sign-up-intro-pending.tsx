@@ -8,7 +8,7 @@ import { redirectTierSchema } from "~/src/modules/license/license.zod"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/license-pending"
+import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/sign-up-order-summary-pending"
 
 interface SignUpIntroOption {
   readonly appliesTo: (redirect: string | undefined) => boolean

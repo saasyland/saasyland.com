@@ -16,7 +16,7 @@ import type { Course } from "~/src/modules/course/course.types"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 
 import { CourseUnlocks } from "~/src/presentation/components/custom/app/course-unlocks"
-import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/courses-pending"
+import { CourseUnlocksPending } from "~/src/presentation/components/custom/app/course-unlocks-pending"
 
 import messages from "~/messages/en-US/components.custom.course-unlocks.json"
 

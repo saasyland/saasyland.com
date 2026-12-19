@@ -13,7 +13,7 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Dialog, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 
-import { WithdrawalCardPending } from "~/src/presentation/components/custom/app/license-pending"
+import { WithdrawalCardPending } from "~/src/presentation/components/custom/app/withdrawal-card-pending"
 import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal-form"
 
 const ContractWithdrawal = (): JSX.Element | undefined => {

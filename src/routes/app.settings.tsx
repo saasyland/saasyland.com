@@ -16,7 +16,7 @@ import { SETTINGS_TAB } from "~/src/data/auth"
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { AppSettingsPending } from "~/src/presentation/components/custom/app/auth-pending"
+import { AppSettingsPending } from "~/src/presentation/components/custom/app/app-settings-pending"
 import { NewsletterCard } from "~/src/presentation/components/custom/newsletter-card"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"

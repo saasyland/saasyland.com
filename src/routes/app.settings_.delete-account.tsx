@@ -20,7 +20,7 @@ import { pageHead } from "~/src/lib/seo"
 import { Button, LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
-import { AppDeleteAccountPending } from "~/src/presentation/components/custom/app/auth-pending"
+import { AppDeleteAccountPending } from "~/src/presentation/components/custom/app/app-delete-account-pending"
 import { ACCOUNT_DELETION_NOTICES, AccountDeletionConsequences } from "~/src/presentation/components/custom/settings/delete-account-card"
 
 import { ROUTES } from "~/src/routes"

@@ -179,7 +179,7 @@ Karta **Okładka** pod formularzem kursu (`course-cover-card.tsx`) pokazuje okł
 
 Edytor programu (`curriculum-editor.tsx`) pokazuje rozdziały po kolei, a pod każdym z nich jego lekcje, jako jedną listę `GridList` z React Aria. W każdym wierszu lekcji tytuł ma własną linię, pod nim są slug i wideo, a jeszcze niżej rząd z etykietami i menu ⋯, który zawija się, gdy karta się zwęża, więc przy żadnej szerokości teksty na siebie nie nachodzą.
 
-### Porządkowanie programu
+### Porządkowanie programu [#ordering-the-curriculum]
 
 Każdy rozdział i każda lekcja zaczynają się od uchwytu. Przeciągnięcie lekcji za uchwyt przenosi ją w obrębie rozdziału albo do innego rozdziału, także pustego; przeciągnięcie rozdziału przenosi go razem ze wszystkimi lekcjami. Z klawiatury działa to tak samo: ustaw fokus na wierszu, naciśnij strzałkę w prawo, aby przejść do uchwytu, naciśnij Enter, wybierz miejsce strzałkami w górę i w dół i ponownie naciśnij Enter albo naciśnij Escape, aby zostawić element tam, gdzie był. React Aria ogłasza czytnikom ekranu każdy krok w języku strony, a karta pod swoim tytułem wyjaśnia, jak to działa.
 

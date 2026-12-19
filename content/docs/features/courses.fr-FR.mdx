@@ -179,7 +179,7 @@ La carte **Couverture**, sous le formulaire du cours (`course-cover-card.tsx`), 
 
 L’éditeur de programme (`curriculum-editor.tsx`) affiche les chapitres dans l’ordre, chacun suivi de ses leçons, dans une seule `GridList` de React Aria. Chaque ligne de leçon donne au titre sa propre ligne, le slug et la vidéo en dessous, puis une rangée avec les étiquettes et son menu ⋯ qui passe à la ligne quand la carte rétrécit, si bien qu’aucun texte n’en chevauche un autre, quelle que soit la largeur.
 
-### Ordre du programme
+### Ordre du programme [#ordering-the-curriculum]
 
 Chaque chapitre et chaque leçon commencent par une poignée. Faire glisser une leçon par sa poignée la déplace au sein de son chapitre ou vers un autre, y compris un chapitre vide ; faire glisser un chapitre le déplace avec toutes ses leçons. Le clavier fait de même : placez le focus sur une ligne, appuyez sur la flèche droite pour atteindre sa poignée, appuyez sur Entrée, choisissez l’emplacement avec les flèches haut et bas et appuyez de nouveau sur Entrée, ou sur Échap pour la laisser où elle était. React Aria annonce chaque étape aux lecteurs d’écran dans la langue de la page, et la carte explique sous son titre comment cela fonctionne.
 

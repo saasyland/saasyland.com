@@ -179,7 +179,7 @@ Die Karte **Cover** unter dem Kursformular (`course-cover-card.tsx`) zeigt das T
 
 Der Lehrplan-Editor (`curriculum-editor.tsx`) zeigt die Kapitel in ihrer Reihenfolge, auf jedes folgen seine Lektionen, als eine einzige `GridList` von React Aria. Jede Lektionszeile gibt dem Titel eine eigene Zeile, darunter Slug und Video und darunter eine Reihe mit Tags und ihrem ⋯-Menü, die umbricht, wenn die Karte schmaler wird, sodass sich bei keiner Breite Text überlagert.
 
-### Reihenfolge des Lehrplans
+### Reihenfolge des Lehrplans [#ordering-the-curriculum]
 
 Jedes Kapitel und jede Lektion beginnt mit einem Griff. Zieht man eine Lektion daran, verschiebt man sie innerhalb ihres Kapitels oder in ein anderes, auch in ein leeres; zieht man ein Kapitel, verschiebt man es mit allen seinen Lektionen. Die Tastatur kann dasselbe: Fokussiere eine Zeile, drücke die Pfeiltaste nach rechts, um ihren Griff zu erreichen, drücke Enter, wähle die Stelle mit den Pfeiltasten nach oben und unten und drücke erneut Enter oder Escape, um die Zeile an ihrem Platz zu lassen. React Aria kündigt Screenreadern jeden Schritt in der Sprache der Seite an, und die Karte erklärt unter ihrem Titel, wie es funktioniert.
 

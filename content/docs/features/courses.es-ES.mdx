@@ -179,7 +179,7 @@ La tarjeta **Portada**, bajo el formulario del curso (`course-cover-card.tsx`), 
 
 El editor del temario (`curriculum-editor.tsx`) muestra los capítulos en orden, cada uno seguido de sus lecciones, como un único `GridList` de React Aria. Cada fila de lección da al título su propia línea, debajo el slug y el vídeo, y debajo una fila con las etiquetas y su menú ⋯ que pasa a la línea siguiente cuando la tarjeta se estrecha, así que ningún texto se solapa con otro en ningún ancho.
 
-### Ordenar el temario
+### Ordenar el temario [#ordering-the-curriculum]
 
 Cada capítulo y cada lección empiezan con un asa. Arrastrar una lección por ella la mueve dentro de su capítulo o a otro, incluido uno vacío; arrastrar un capítulo lo mueve con todas sus lecciones. El teclado hace lo mismo: enfoca una fila, pulsa la flecha derecha para llegar a su asa, pulsa Intro, elige el lugar con las flechas arriba y abajo y vuelve a pulsar Intro, o Escape para dejarla donde estaba. React Aria anuncia cada paso a los lectores de pantalla en el idioma de la página, y la tarjeta explica bajo su título cómo funciona.
 

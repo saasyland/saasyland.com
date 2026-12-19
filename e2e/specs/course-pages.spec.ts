@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
@@ -152,7 +152,7 @@ const VIEWERS = [
 ] as const
 
 const signIn = async ({ authPage, email, page }: { readonly authPage: AuthPage; readonly email: string | undefined; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   if (email === undefined) {
     return
   }
@@ -187,7 +187,7 @@ test.describe("lesson pages for each viewer", () => {
 
 test.describe("course and lesson pages", () => {
   test.beforeEach(async ({ page }) => {
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   })
 
   test("the course page lists each chapter as an accordion with each lesson's access and recording", async ({ appPage, page }) => {

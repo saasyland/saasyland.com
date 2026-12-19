@@ -17,6 +17,7 @@ import polishNavigationMessages from "~/messages/pl-PL/components.custom.navigat
 import polishNavigationAuthMessages from "~/messages/pl-PL/navigation.auth.json" with { type: "json" }
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const [, customer] = TEST_ACCOUNTS
@@ -29,7 +30,7 @@ const PAST_THE_COOLDOWN_MS = (RESEND_COOLDOWN_SECONDS + 1) * MILLISECONDS_PER_SE
 
 const newAddress = async (page: Page): Promise<string> => {
   const id = crypto.randomUUID()
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   return `journey.${id}@example.test`
 }
 

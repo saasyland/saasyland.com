@@ -8,7 +8,7 @@ import { POLAR_ORGANIZATION_SLUG } from "~/src/integrations/polar/polar.constant
 import { POLAR_DASHBOARD_HOSTS } from "~/src/integrations/polar/polar.boot"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
+import { COUNTRY_HEADER, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__test__/fixtures/polar-product"
@@ -168,7 +168,7 @@ test.describe("cached data when the account changes", () => {
     await page.clock.install()
     const licensedSignIn = await page.request.post("/api/auth/sign-in/email", {
       data: { email: TEST_LICENSED_ACCOUNT.email, password: TEST_PASSWORD },
-      headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+      headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(licensedSignIn.ok()).toBe(true)
     await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -181,7 +181,7 @@ test.describe("cached data when the account changes", () => {
 
     const customerSignIn = await page.request.post("/api/auth/sign-in/email", {
       data: { email: customer.email, password: TEST_PASSWORD },
-      headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+      headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(customerSignIn.ok()).toBe(true)
     await page.clock.fastForward(SESSION_STALE_TIME_MS)
@@ -197,7 +197,7 @@ test.describe("cached data when the account changes", () => {
 
   test("signing out and signing in as another account leaves none of the first account's data", async ({ appPage, authPage, page }) => {
     const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
     await authPage.gotoSignIn()
     await authPage.emailField().fill(TEST_LICENSED_ACCOUNT.email)
     await authPage.passwordField().fill(TEST_PASSWORD)
@@ -235,7 +235,7 @@ test.describe("display preferences", () => {
   test("a saved time zone moves every time in the app and names the zone", async ({ authPage, context, page }) => {
     const errors: string[] = []
     context.on("weberror", (webError) => errors.push(webError.error().message))
-    await context.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await context.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
     await authPage.gotoSignIn()
     await authPage.emailField().fill(TEST_LICENSED_ACCOUNT.email)
     await authPage.passwordField().fill(TEST_PASSWORD)
@@ -277,7 +277,7 @@ test.describe("display preferences", () => {
     context.on("weberror", (webError) => errors.push(webError.error().message))
     const signedIn = await context.request.post("/api/auth/sign-in/email", {
       data: { email: TEST_LICENSED_ACCOUNT.email, password: TEST_PASSWORD },
-      headers: { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
+      headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
     })
     expect(signedIn.ok()).toBe(true)
     for (const locale of I18N.SUPPORTED_LOCALES) {

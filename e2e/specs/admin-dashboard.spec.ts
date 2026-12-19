@@ -6,7 +6,7 @@ import * as zod from "zod"
 import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
@@ -213,7 +213,7 @@ test("the dashboard's recent activity lists a ban the admin just made, with the 
 }) => {
   const name = "Recently Banned"
   await signInAsAdmin(page)
-  const headers = { "CF-Connecting-IP": ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN }
+  const headers = { [IP_ADDRESS_HEADER]: ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN }
   const created = await page.request.post("/api/auth/admin/create-user", {
     data: { email: `banned.${crypto.randomUUID()}@example.test`, name, password: TEST_PASSWORD, role: ROLE_CODES.CUSTOMER },
     headers,

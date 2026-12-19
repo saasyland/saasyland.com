@@ -11,6 +11,7 @@ import { courseRow, openCatalogueOrder } from "~/e2e/fixtures/course-admin"
 import { gridMessages } from "~/e2e/fixtures/data-grid"
 import type { AuthPage, BasePage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const PLAN_TITLE = "Importing this file will make these changes:"
@@ -22,7 +23,7 @@ const [firstCourse] = curriculum.courses
 const DELETE_CURRICULUM = `Delete ${String(curriculum.courses.length)} courses`
 
 const signInAsAdmin = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   await authPage.gotoSignIn()
   await authPage.emailField().fill(admin.email)
   await authPage.passwordField().fill(TEST_PASSWORD)

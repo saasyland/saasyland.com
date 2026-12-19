@@ -21,6 +21,7 @@ import {
 } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectVerificationEmail, getSentEmails } from "~/e2e/fixtures/emails"
@@ -108,7 +109,7 @@ const openSettings = async ({ appPage, page }: { readonly appPage: BasePage; rea
 test("localized newsletter signup, confirmation and unsubscribe survive hydration and refresh", async ({ appPage, landingPage, page, request }) => {
   const id = crypto.randomUUID()
   const email = `newsletter.${id}@example.test`
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   await landingPage.goto("/pl-PL")
 
   const footer = page.getByRole("contentinfo")
@@ -198,7 +199,7 @@ test("an unsubscribed reader who signs up again gets a new confirmation email an
 }) => {
   const email = `newsletter-again.${crypto.randomUUID()}@example.test`
   const notifications = async () => (await readEmails({ request, recipient: CONTACT_EMAIL })).filter((message) => message.html.includes(email))
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   expect(await signUpFromFooter({ appPage, page, email })).toBe(SIGN_UP_ANSWER.ACCEPTED)
   const first = await latestConfirmationLink({ request, recipient: email, expected: 1 })
   await pressOnPage({ appPage, page, url: first, action: confirmMessages.prompt.action })
@@ -230,7 +231,7 @@ test("sign-ups from one client address past the limit are refused and send nothi
   request,
 }) => {
   const answers: { readonly answer: SignUpAnswer; readonly email: string }[] = []
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   for (let attempt = 0; attempt < ATTEMPTS_PAST_THE_LIMIT && answers.at(-1)?.answer !== SIGN_UP_ANSWER.REFUSED; attempt += 1) {
     const email = `newsletter-limit.${crypto.randomUUID()}@example.test`
     answers.push({ answer: await signUpFromFooter({ appPage, page, email }), email })
@@ -247,7 +248,7 @@ test("sign-ups from one client address past the limit are refused and send nothi
   expect(await confirmationEmails({ request, recipient: email })).toBe(0)
   expect(await subscriberRow({ request, email })).toBeNull()
 
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   expect(await signUpFromFooter({ appPage, page, email })).toBe(SIGN_UP_ANSWER.ACCEPTED)
   await expect.poll(async () => confirmationEmails({ request, recipient: email })).toBe(1)
 })
@@ -259,7 +260,7 @@ test("a signed-in customer turns the build log on and off from the settings in t
   request,
 }) => {
   const email = `newsletter-app.${crypto.randomUUID()}@example.test`
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   await signInWithUnconfirmedGitHub({ authPage, email, page })
   const unconfirmed = await openSettings({ appPage, page })
   await expect(page.getByRole("heading", { exact: true, level: 3, name: cardMessages.title })).toBeVisible()

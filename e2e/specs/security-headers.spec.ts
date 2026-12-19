@@ -6,7 +6,7 @@ import * as zod from "zod"
 import { CLIENT_DIR } from "~/src/platform/build-output"
 
 import { BUILD_FILES_DIRECTORY, BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, SECURITY_HEADER, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
+import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, IP_ADDRESS_HEADER, SECURITY_HEADER, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
 import { ROUTES } from "~/src/routes"
 import { ownAddress } from "~/e2e/fixtures/address"
 import { startHttpsProxy } from "~/e2e/fixtures/https-proxy"
@@ -82,7 +82,7 @@ test("a server function answers a request from this site and refuses one from an
   const origin = String(baseURL)
   const { id, method } = await builtServerFunction(SESSION_FUNCTION)
   const call = async (headers: Record<string, string>) => {
-    const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { "CF-Connecting-IP": ownAddress(), ...SERVER_FUNCTION_HEADER, ...headers }, method })
+    const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { [IP_ADDRESS_HEADER]: ownAddress(), ...SERVER_FUNCTION_HEADER, ...headers }, method })
     return { body: await response.text(), status: response.status() }
   }
 

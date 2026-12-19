@@ -1,5 +1,5 @@
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 
 import { SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 import { APP_URL } from "~/src/presentation/branding"
@@ -53,7 +53,7 @@ const completeSignUp = async ({ authPage, email, password = SIGN_UP_PASSWORD }: 
 }
 
 const fromNewAddress = (target: Page): Promise<void> =>
-  target.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  target.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
 
 const signedOutAccount = async ({
   authPage,
@@ -216,7 +216,7 @@ test.describe("auth", () => {
   }) => {
     const id = crypto.randomUUID()
     const email = `signup.${id}@example.test`
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
     await completeSignUp({ authPage, email })
 
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
@@ -283,7 +283,7 @@ test.describe("auth", () => {
   }) => {
     const id = crypto.randomUUID()
     const email = `repeat-signup.${id}@example.test`
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
     await completeSignUp({ authPage, email })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expectVerificationEmail({ request, recipient: email })
@@ -553,7 +553,7 @@ test.describe("auth", () => {
   test("verification redirects a new account to its localized app", async ({ authPage, page, request }) => {
     const id = crypto.randomUUID()
     const email = `localized.${id}@example.test`
-    await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
     await completeSignUp({ authPage, email })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     const verificationUrl = await expectVerificationEmail({ request, recipient: email })

@@ -4,7 +4,7 @@ import type { Locator, Page, Request as PlaywrightRequest } from "@playwright/te
 import * as zod from "zod"
 
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { VIDEO_UPLOAD_PART_ATTEMPTS, VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
 import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
 import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
@@ -37,7 +37,7 @@ const partNumberOf = (request: PlaywrightRequest): number =>
   Number(PART_NUMBER_FIELD.exec(request.postDataBuffer()?.subarray(0, MULTIPART_HEAD_BYTES).toString("latin1") ?? "")?.groups?.["part"] ?? 0)
 
 const signIn = async ({ account, authPage, page }: { readonly account: (typeof TEST_ACCOUNTS)[number]; readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ "CF-Connecting-IP": ownAddress() })
+  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
   await authPage.gotoSignIn()
   await authPage.emailField().fill(account.email)
   await authPage.passwordField().fill(TEST_PASSWORD)

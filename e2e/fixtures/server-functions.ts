@@ -6,6 +6,7 @@ import * as zod from "zod"
 
 import { SERVER_DIR } from "~/src/platform/build-output"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const SERVER_BUILD = join(SERVER_DIR, BUILD_FILES_DIRECTORY)
@@ -58,6 +59,6 @@ export const callServerFunction = async ({
   readonly serverFunction: ServerFunction
   readonly serverFunctionCall: ServerFunctionCall
 }): Promise<string> => {
-  const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { "CF-Connecting-IP": address, Origin: origin }, method })
+  const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { [IP_ADDRESS_HEADER]: address, Origin: origin }, method })
   return response.text()
 }

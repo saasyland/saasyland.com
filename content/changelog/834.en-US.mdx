@@ -1,0 +1,1 @@
+- Fixed: a visual test no longer fails when the region it captures shows only after the page has loaded ([Visual tests](/docs/testing/browser-tests#visual-tests)): `expectRegion` waits until the region is visible before it measures it. The browser tests also send each client's address under `IP_ADDRESS_HEADER` instead of typing the header's name in every spec.

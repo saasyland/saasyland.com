@@ -7,11 +7,11 @@ import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { BLOG_TAG } from "~/src/data/blog"
 
+import { blogPostLink } from "~/src/lib/blog-link"
 import { formatPostText } from "~/src/lib/post-text"
 
 export const COMPARISON_GROUP = {
@@ -37,7 +37,7 @@ export const loadComparedPosts = async (locale: SupportedLocale): Promise<Compar
     .map(({ metaTitle, tags, title, url }) => ({
       group: tags.includes(BLOG_TAG.BOILERPLATE) ? COMPARISON_GROUP.KITS : COMPARISON_GROUP.STACK,
       title: formatPostText({ locale, text: metaTitle ?? title }),
-      url: localizePathname({ locale, pathname: url }),
+      url,
     }))
 }
 
@@ -75,7 +75,7 @@ export const ComparedPosts = (): JSX.Element | undefined => {
                 <li key={post.url}>
                   <Link
                     className="group flex items-baseline justify-between gap-4 rounded-sm py-3.5 text-body-sm font-medium text-foreground transition-colors duration-200 ease-exp hover:text-muted-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-                    to={post.url}
+                    {...blogPostLink(post.url)}
                   >
                     <span className="min-w-0 text-pretty">{post.title}</span>
                     <ArrowRight

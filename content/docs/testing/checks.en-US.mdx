@@ -60,18 +60,19 @@ metaTitle: "Checks: what bun run check and the build enforce"
 
 Some rules are tests in `src/__test__/`, which `bun run test` runs with the others:
 
-| Test                                 | Fails when                                                                                                                                                                                              |
-| ------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `import-paths.test.ts`               | A file that Vite, Node or oxlint loads imports from `~/`, or another file imports by a relative path                                                                                                    |
-| `source-layout.test.ts`              | A `*.entries.ts` barrel comes back, `src/data` holds a function or a schema, or `src/routes.ts` or `src/data/navigation.ts` imports more than it may                                                    |
-| `module-tables.test.ts`              | A folder in `src/modules` is not a database table, or the core docs do not describe a file of `src/modules/_core`                                                                                       |
-| `server-function-middleware.test.ts` | A `createServerFn` chain runs none of `authorized`, `withRequest` or `withRateLimit`                                                                                                                    |
-| `cloudflare-config.test.ts`          | A mode lacks one of development's D1, KV and R2 bindings, a deployed resource has no name, preview and production share a resource, or a binding the Worker reads is not declared                       |
-| `workflows.test.ts`                  | An action is not pinned to a release commit with its tag, a checkout that dates the changelog clones less than the whole history, or a called workflow asks for more permissions than its caller grants |
-| `readme.test.ts`                     | The README states a value, a script or a list that the code does not define                                                                                                                             |
-| `german-unit-facts.test.ts`          | A German page puts a `<RepositoryFact>` in days after a preposition that takes the dative                                                                                                               |
-| `tsconfig.test.ts`                   | A TypeScript file that Git tracks is left out of the type check                                                                                                                                         |
-| `playwright-config.test.ts`          | A browser test that passes only on a retry does not fail the run in CI                                                                                                                                  |
+| Test                                  | Fails when                                                                                                                                                                                              |
+| ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `import-paths.test.ts`                | A file that Vite, Node or oxlint loads imports from `~/`, or another file imports by a relative path                                                                                                    |
+| `source-layout.test.ts`               | A `*.entries.ts` barrel comes back, `src/data` holds a function or a schema, or `src/routes.ts` or `src/data/navigation.ts` imports more than it may                                                    |
+| `module-tables.test.ts`               | A folder in `src/modules` is not a database table, or the core docs do not describe a file of `src/modules/_core`                                                                                       |
+| `server-function-middleware.test.ts`  | A `createServerFn` chain runs none of `authorized`, `withRequest` or `withRateLimit`                                                                                                                    |
+| `cloudflare-config.test.ts`           | A mode lacks one of development's D1, KV and R2 bindings, a deployed resource has no name, preview and production share a resource, or a binding the Worker reads is not declared                       |
+| `workflows.test.ts`                   | An action is not pinned to a release commit with its tag, a checkout that dates the changelog clones less than the whole history, or a called workflow asks for more permissions than its caller grants |
+| `readme.test.ts`                      | The README states a value, a script or a list that the code does not define                                                                                                                             |
+| `german-unit-facts.test.ts`           | A German page puts a `<RepositoryFact>` in days after a preposition that takes the dative                                                                                                               |
+| `tsconfig.test.ts`                    | A TypeScript file that Git tracks is left out of the type check                                                                                                                                         |
+| `playwright-config.test.ts`           | A browser test that passes only on a retry does not fail the run in CI                                                                                                                                  |
+| `polish-ukrainian-unit-facts.test.ts` | A Polish or Ukrainian page puts a `<RepositoryFact>` with a unit after a preposition whose case the formatter cannot print                                                                              |
 
 ## How scripts start programs [#how-scripts-start-programs]
 

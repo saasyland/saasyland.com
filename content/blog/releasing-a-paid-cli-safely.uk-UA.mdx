@@ -249,7 +249,7 @@ npm error need auth This command requires you to be logged in to https://registr
 
 ### Перевіряйте двічі, за двома джерелами
 
-Вебсайт відповідає на запит бандла короткоживучою підписаною URL-адресою, дійсною протягом <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, а також розміром і дайджестом бандла, які він читає із заголовка збереженого об’єкта, не відкриваючи архіву:
+Вебсайт відповідає на запит бандла короткоживучою підписаною URL-адресою з терміном дії <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, а також розміром і дайджестом бандла, які він читає із заголовка збереженого об’єкта, не відкриваючи архіву:
 
 ```ts title="src/modules/license/license.api.ts"
 const storedBundle = async (version: string): Promise<StoredBundle> => {

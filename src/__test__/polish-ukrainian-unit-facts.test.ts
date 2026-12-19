@@ -1,0 +1,79 @@
+import { globSync, readFileSync } from "node:fs"
+import { expect, it } from "vite-plus/test"
+
+const FEMININE_UNITS = ["hour", "minute", "second"] as const
+const EVERY_UNIT = ["day", ...FEMININE_UNITS] as const
+
+const POLISH_PREPOSITIONS = {
+  genitive: ["bez", "dla", "do", "od", "około", "podczas", "w ciągu", "w czasie", "w trakcie"],
+  locativeOrInstrumental: ["między", "nad", "o", "po", "pod", "przed", "przy", "z", "ze"],
+} as const
+const POLISH_MODIFIERS = ["co najmniej", "co najwyżej", "maksymalnie", "mniej niż", "najwyżej", "więcej niż"] as const
+const UKRAINIAN_PREPOSITIONS = {
+  genitive: ["без", "близько", "в межах", "від", "впродовж", "для", "до", "з", "зі", "із", "після", "протягом", "у межах", "упродовж"],
+  locativeOrInstrumental: ["між", "над", "о", "об", "перед", "по", "під", "при"],
+} as const
+const UKRAINIAN_MODIFIERS = ["максимум", "менш ніж", "не більше ніж", "не менше ніж", "щонайбільше", "щонайменше"] as const
+
+const words = (phrases: readonly string[]): string => phrases.map((phrase) => phrase.replaceAll(" ", String.raw`\s+`)).join("|")
+
+const unitFactAfter = ({
+  modifiers,
+  prepositions,
+  units,
+}: {
+  modifiers: readonly string[]
+  prepositions: readonly string[]
+  units: readonly string[]
+}): RegExp =>
+  new RegExp(
+    String.raw`(?<!\p{L})(?:${words(prepositions)})(?:\s+(?:${words(modifiers)}))?\s+<RepositoryFact\b[^>]*\bunit="(?:${units.join("|")})"[^>]*/>`,
+    "giu",
+  )
+
+const POLISH_UNIT_FACT_AFTER_PREPOSITION = [
+  unitFactAfter({ modifiers: POLISH_MODIFIERS, prepositions: POLISH_PREPOSITIONS.locativeOrInstrumental, units: EVERY_UNIT }),
+  unitFactAfter({ modifiers: POLISH_MODIFIERS, prepositions: POLISH_PREPOSITIONS.genitive, units: FEMININE_UNITS }),
+]
+const UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION = [
+  unitFactAfter({ modifiers: UKRAINIAN_MODIFIERS, prepositions: UKRAINIAN_PREPOSITIONS.locativeOrInstrumental, units: EVERY_UNIT }),
+  unitFactAfter({ modifiers: UKRAINIAN_MODIFIERS, prepositions: UKRAINIAN_PREPOSITIONS.genitive, units: EVERY_UNIT }),
+]
+
+const factsAfter = ({ patterns, text }: { patterns: readonly RegExp[]; text: string }): string[] =>
+  patterns.flatMap((pattern) => text.match(pattern) ?? [])
+
+const polish = (text: string): string[] => factsAfter({ patterns: POLISH_UNIT_FACT_AFTER_PREPOSITION, text })
+
+const ukrainian = (text: string): string[] => factsAfter({ patterns: UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION, text })
+
+const contentFacts = ({ locale, patterns }: { locale: string; patterns: readonly RegExp[] }): string[] =>
+  globSync(`content/**/*.${locale}.mdx`).flatMap((file) =>
+    factsAfter({ patterns, text: readFileSync(file, "utf8") }).map((fact) => `${file}: ${fact}`),
+  )
+
+it("finds a Polish unit fact after a preposition whose case the formatter cannot print, and none where it prints the right case", () => {
+  expect(polish('gdy po <RepositoryFact name="activationTimeoutSeconds" unit="second" /> licencji')).toHaveLength(1)
+  expect(polish('dopiero po maksymalnie <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />;')).toHaveLength(1)
+  expect(polish('w ciągu <RepositoryFact name="checkoutOverlayGraceSeconds" unit="second" />')).toHaveLength(1)
+  expect(polish('od <RepositoryFact name="headStartLowHours" /> do <RepositoryFact name="headStartHighHours" unit="hour" />')).toHaveLength(
+    1,
+  )
+  expect(polish('pełny zwrot w ciągu <RepositoryFact name="refundWithdrawalDays" unit="day" />')).toStrictEqual([])
+  expect(polish('sprawdza sesję co <RepositoryFact name="verificationPollSeconds" unit="second" />')).toStrictEqual([])
+  expect(polish('okno czasowe to <RepositoryFact name="rateLimitWindowSeconds" unit="second" />')).toStrictEqual([])
+})
+
+it("finds a Ukrainian unit fact after a preposition whose case the formatter cannot print, and none where it prints the right case", () => {
+  expect(ukrainian('повернення коштів протягом <RepositoryFact name="refundWithdrawalDays" unit="day" />')).toHaveLength(1)
+  expect(ukrainian('лише через до <RepositoryFact name="sessionCookieCacheSeconds" unit="second" />;')).toHaveLength(1)
+  expect(ukrainian('повторити спробу через <RepositoryFact name="cliApiRetryAfterSeconds" unit="second" />')).toStrictEqual([])
+  expect(ukrainian('з терміном дії <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />')).toStrictEqual([])
+})
+
+it("puts no unit fact in Polish or Ukrainian content after a preposition whose case the formatter's nominative cannot print", () => {
+  expect([
+    ...contentFacts({ locale: "pl-PL", patterns: POLISH_UNIT_FACT_AFTER_PREPOSITION }),
+    ...contentFacts({ locale: "uk-UA", patterns: UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION }),
+  ]).toStrictEqual([])
+})

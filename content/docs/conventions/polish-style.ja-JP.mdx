@@ -37,6 +37,8 @@ metaDescription: "ポーランド語の文章の書き方。呼びかけの形�
 - 見出し、タイトル、ボタン、メニュー項目で大文字にするのは最初の単語と固有名詞だけです。`Zasady Zwrotów` ではなく `Zasady zwrotów` です。月、曜日、言語名は小文字で書きます。`po angielsku`、`w poniedziałek` です。
 - ポーランド語では、従属節（`że`、`który`、`gdy`、`jeśli`、`aby`、`ponieważ`、`co`）の前に必ずコンマを置き、列挙の `i`、`oraz`、`lub` の前にはコンマを置きません。
 - 数値、日付、通貨、単位はフォーマッターが出力し、3 桁区切りにノーブレークスペース、小数点にコンマを使うので、手で入力しません。サイトは `w` や `z` のような 1 文字の単語を次の単語につなげないので、文章でもノーブレークスペースを手で入力しません。
+- 単位付きの `<RepositoryFact>` は主格を出力する（`1 godzina`、`2 godziny`、`5 godzin`）ので、主格が合う位置、つまりコロンや `to` の後、括弧の中、または `czas oczekiwania …` のように値が測る名詞の後に置きます。時を表す `po` や、`przed`、`przy` の後には置きません。そこでは `sekundach` や `sekundami` が必要です。`w ciągu`、`od`、`do` などの属格を取る前置詞の後にも置きません。そこでは `2 sekundy` ではなく `2 sekund` になるからです。ただし日数は `dni` が属格でもあるので置けます。`src/__test__/polish-ukrainian-unit-facts.test.ts` はそのような値で失敗します。
+- 対格を取る `przez`、`co`、`wynosi` の後では、主格は1時間、1分、1秒を除くすべての値で正しく、1のときは `godzinę` が必要です。そのため1になりうる値は `czas ważności linku to …` のように名詞の後に置きます。
 
 ## 用語集のチェック [#glossary-check]
 

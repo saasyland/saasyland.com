@@ -17,8 +17,8 @@ import { LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { TIER_FEATURES } from "~/src/data/license"
 import { COURSE_PLATFORM_VALUES } from "~/src/data/marketing"
 
-import { tableRows } from "~/src/presentation/components/custom/__test__/fixtures/repository-table"
-import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact"
+import { tableRows } from "~/src/presentation/components/custom/repository-fact/__test__/fixtures/repository-table"
+import { RepositoryTable } from "~/src/presentation/components/custom/repository-fact/repository-table"
 
 import { FLOW_FEATURE, FLOW_STATUS } from "~/e2e/data/flows"
 

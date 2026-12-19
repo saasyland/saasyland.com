@@ -193,7 +193,7 @@ El build falla con ese mensaje, y la persona o el agente que cambió el umbral t
 
 Cuando un valor existe en el código, imprímelo con un solo componente y no escribas nunca a mano su resultado. En nuestra documentación y nuestro blog, ese componente es `<RepositoryFact>`. En MDX, `<RepositoryFact name="testFiles" />` muestra <RepositoryFact name="testFiles" />, `<RepositoryFact name="e2eTests" />` muestra <RepositoryFact name="e2eTests" />, y `<RepositoryFact name="coverageThreshold" unit="percent" />` muestra <RepositoryFact name="coverageThreshold" unit="percent" />, con el formato del idioma de la página que estás leyendo. Toda la regla de formato cabe en una docena de líneas:
 
-```tsx title="src/presentation/components/custom/repository-fact.tsx"
+```tsx title="src/presentation/components/custom/repository-fact/fact-value.tsx"
 const FactValue = ({ unit = "count", value }: FactValueProps): JSX.Element => {
   const format = useFormatter()
 

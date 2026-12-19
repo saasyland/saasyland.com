@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react"
+import { useState } from "react"
 
 import { useSelector } from "@tanstack/react-form"
 
@@ -45,22 +45,20 @@ export const useFormLocale = <TValues, TText extends string>({
     readonly texts: Readonly<Record<TText, LocalizedText>>
   }
 }): FormLocale<TText> => {
-  const [locale, setLocale] = useState<SupportedLocale>(I18N.DEFAULT_LOCALE)
+  const [shownLocale, setShownLocale] = useState<SupportedLocale>(I18N.DEFAULT_LOCALE)
 
   const texts = useSelector(form.store, (state) => localized(state.values).texts, { compare: sameRecords })
   const lists = useSelector(form.store, (state) => localized(state.values).lists?.flat() ?? [], { compare: sameItems })
   const invalid = useSelector(form.store, (state) => invalidLocales(state), { compare: sameItems })
 
-  const statuses = useMemo(
-    () => localeStatuses({ invalid, values: [...Object.values<LocalizedText>(texts), ...lists] }),
-    [texts, lists, invalid],
-  )
-
-  const revalidate = useCallback(() => {
+  const revalidate = (): void => {
     void form.validate("change")
-  }, [form])
+  }
 
-  useEffect(revalidate, [locale, revalidate])
+  const setLocale = (next: SupportedLocale): void => {
+    setShownLocale(next)
+    revalidate()
+  }
 
   const showFirstInvalid = (): void => {
     const [first] = invalidLocales(form.store.get())
@@ -69,5 +67,12 @@ export const useFormLocale = <TValues, TText extends string>({
     }
   }
 
-  return { locale, revalidate, setLocale, showFirstInvalid, statuses, texts }
+  return {
+    locale: shownLocale,
+    revalidate,
+    setLocale,
+    showFirstInvalid,
+    statuses: localeStatuses({ invalid, values: [...Object.values<LocalizedText>(texts), ...lists] }),
+    texts,
+  }
 }

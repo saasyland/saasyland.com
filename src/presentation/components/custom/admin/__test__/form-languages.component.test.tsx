@@ -200,6 +200,19 @@ describe("FormLanguages", () => {
     expect(languagePicker()).toHaveTextContent(copy.states.invalid)
   })
 
+  it("shows a language's errors again when the form comes back to it", async () => {
+    const { user } = renderForm()
+
+    await chooseLanguage({ locale: "de-DE", user })
+    await fill({ field: screen.getByLabelText("Title"), text: TOO_LONG, user })
+    await user.tab()
+    expect(screen.getByLabelText("Title")).toHaveAttribute("aria-invalid", "true")
+    await chooseLanguage({ locale: "en-US", user })
+    await chooseLanguage({ locale: "de-DE", user })
+
+    expect(screen.getByLabelText("Title")).toHaveAttribute("aria-invalid", "true")
+  })
+
   it("moves to the first language with an error when the form is submitted", async () => {
     const { onSave, user } = renderForm()
 
@@ -235,6 +248,15 @@ const fillPolishInPanel = async ({
   await user.clear(search)
 }
 
+const fillTooLongPolish = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
+  const sheet = await openPanel(user)
+  await fill({ field: within(sheet).getByLabelText(locales["pl-PL"]), text: TOO_LONG, user })
+  await user.tab()
+  expect(within(sheet).getByLabelText(locales["pl-PL"])).toHaveAttribute("aria-invalid", "true")
+
+  return sheet
+}
+
 describe("TranslationsSheet", () => {
   it("lists every language for one field, the source first, with what is missing", async () => {
     const { user } = renderForm()
@@ -266,5 +288,50 @@ describe("TranslationsSheet", () => {
     await user.click(screen.getByRole("button", { name: "Save" }))
 
     expect(onSave).toHaveBeenCalledWith({ summary: {}, title: { "en-US": "Pricing", "pl-PL": "Cennik" } })
+  })
+
+  it("shows a language's errors again when the search brings its row back", async () => {
+    const { user } = renderForm()
+    const sheet = await fillTooLongPolish(user)
+
+    const search = within(sheet).getByRole("searchbox", { name: copy.panel.search })
+    await fill({ field: search, text: "ger", user })
+    expect(within(sheet).queryByLabelText(locales["pl-PL"])).toBeNull()
+    await user.clear(search)
+
+    expect(within(sheet).getByLabelText(locales["pl-PL"])).toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("shows a language's errors again when the missing filter is turned off", async () => {
+    const { user } = renderForm()
+    const sheet = await fillTooLongPolish(user)
+
+    const missingOnly = within(sheet).getByRole("button", { name: copy.panel.missingOnly })
+    await user.click(missingOnly)
+    expect(within(sheet).queryByLabelText(locales["pl-PL"])).toBeNull()
+    await user.click(missingOnly)
+
+    expect(within(sheet).getByLabelText(locales["pl-PL"])).toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("shows a field's errors again when its tab is chosen again", async () => {
+    const { user } = renderForm()
+    const sheet = await fillTooLongPolish(user)
+
+    await user.click(within(sheet).getByRole("tab", { name: /Summary/u }))
+    await user.click(within(sheet).getByRole("tab", { name: /Title/u }))
+
+    expect(within(sheet).getByLabelText(locales["pl-PL"])).toHaveAttribute("aria-invalid", "true")
+  })
+
+  it("shows the errors of a language the form has left when the panel opens", async () => {
+    const { user } = renderForm()
+
+    await chooseLanguage({ locale: "pl-PL", user })
+    await fill({ field: screen.getByLabelText("Title"), text: TOO_LONG, user })
+    await chooseLanguage({ locale: "en-US", user })
+    const sheet = await openPanel(user)
+
+    expect(within(sheet).getByLabelText(locales["pl-PL"])).toHaveAttribute("aria-invalid", "true")
   })
 })

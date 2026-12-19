@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useEffect, useRef, useState } from "react"
+import { type JSX, type ReactNode, useState } from "react"
 
 import { noop } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
@@ -53,6 +53,25 @@ const hideOutside = (panel: HTMLElement): (() => void) => {
   }
 }
 
+const hideOutsideWhileOpen = (panel: HTMLDialogElement): (() => void) => {
+  const listening = new AbortController()
+  let restoreOutside: () => void = noop
+
+  panel.addEventListener(
+    "toggle",
+    ({ newState }) => {
+      restoreOutside()
+      restoreOutside = newState === "open" ? hideOutside(panel) : noop
+    },
+    { signal: listening.signal },
+  )
+
+  return () => {
+    listening.abort()
+    restoreOutside()
+  }
+}
+
 const returnFocusToMenuButton = (panel: HTMLElement): void => {
   const focused = document.activeElement
   if (focused === document.body || panel.contains(focused)) {
@@ -78,16 +97,8 @@ export const MobileMenuButton = (): JSX.Element => {
 
 const MenuPanel = ({ children }: { readonly children: ReactNode }): JSX.Element => {
   const [isOpen, setIsOpen] = useState(false)
-  const restoreOutside = useRef<() => void>(noop)
 
   const t = useTranslations("components.custom.navigation")
-
-  useEffect(
-    () => () => {
-      restoreOutside.current()
-    },
-    [],
-  )
 
   return (
     <dialog
@@ -97,14 +108,13 @@ const MenuPanel = ({ children }: { readonly children: ReactNode }): JSX.Element 
       id={SITE_MENU_ID}
       onToggle={(event) => {
         const isOpening = event.newState === "open"
-        restoreOutside.current()
-        restoreOutside.current = isOpening ? hideOutside(event.currentTarget) : noop
         setIsOpen(isOpening)
         if (!isOpening) {
           returnFocusToMenuButton(event.currentTarget)
         }
       }}
       popover="auto"
+      ref={hideOutsideWhileOpen}
     >
       <FocusScope contain={isOpen}>
         <PortalProvider getContainer={menuPanel}>{children}</PortalProvider>

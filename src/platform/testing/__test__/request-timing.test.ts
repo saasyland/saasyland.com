@@ -20,13 +20,23 @@ const RATE_LIMIT_SQL = 'select "count" from "rate_limit" where "key" = ?'
 const USER_SQL = 'select "id" from "user" where "email" = ?'
 const D1_SLOW_MS = SLOW_REQUEST_MS + 400
 const D1_FAST_MS = 30
+const SQL_FAST_MS = 4
+const SQL_SLOW_MS = 9
+const NO_SQL_MS = 0
 const POLAR_MS = 120
 const CODE_MS = 50
 const LONG_SQL_REPEATS = 40
 const FAST_D1_CALLS = 6
-const SLOWEST_DETAIL = /; slowest [^ ]+ \d+ ms: (?<detail>.*); alone$/u
+const REPORTED_FAST_SQL = 4
+const REPORTING_D1_CALLS = 4
+const SLOWEST_DETAIL = /; slowest [^ ]+ \d+ ms(?: \(SQL \d+ ms\))?: (?<detail>.*); alone$/u
 
 type Report = (line: string) => void
+
+interface D1Result {
+  readonly meta: { readonly duration: number }
+  readonly results: readonly string[]
+}
 
 const advance = (milliseconds: number): void => {
   vi.setSystemTime(Date.now() + milliseconds)
@@ -52,16 +62,16 @@ const createDatabase = () => {
       this.statement = statement
     }
 
-    all(): Promise<{ readonly results: readonly string[] }> {
-      return waitFor({ milliseconds: D1_FAST_MS, result: { results: [this.statement] } })
+    all(): Promise<D1Result> {
+      return waitFor({ milliseconds: D1_FAST_MS, result: this.result(SQL_FAST_MS) })
     }
 
-    batch(statements: readonly FakeD1[]): Promise<number> {
-      return waitFor({ milliseconds: D1_FAST_MS, result: statements.length })
+    batch(statements: readonly FakeD1[]): Promise<readonly D1Result[]> {
+      return waitFor({ milliseconds: D1_FAST_MS, result: statements.map((statement) => statement.result(SQL_FAST_MS)) })
     }
 
-    exec(query: string): Promise<{ readonly count: number }> {
-      return waitFor({ milliseconds: D1_FAST_MS, result: { count: query.length } })
+    exec(query: string): Promise<{ readonly count: number; readonly duration: number }> {
+      return waitFor({ milliseconds: D1_FAST_MS, result: { count: query.length, duration: SQL_FAST_MS } })
     }
 
     first(): Promise<string> {
@@ -76,8 +86,12 @@ const createDatabase = () => {
       return waitFor({ milliseconds: D1_FAST_MS, result: [[this.statement]] })
     }
 
-    run(): Promise<{ readonly success: boolean }> {
-      return waitFor({ milliseconds: D1_SLOW_MS, result: { success: true } })
+    result(duration: number): D1Result {
+      return { meta: { duration }, results: [this.statement] }
+    }
+
+    run(): Promise<D1Result> {
+      return waitFor({ milliseconds: D1_SLOW_MS, result: this.result(SQL_SLOW_MS) })
     }
   }
 
@@ -102,9 +116,9 @@ describe("describeSlowRequest", () => {
       ms,
       status: HTTP_STATUS.OK,
       waits: [
-        { detail: USER_SQL, label: D1_WAIT, ms: D1_FAST_MS },
-        { detail: "POST /v1/customers", label: POLAR, ms: POLAR_MS },
-        { detail: RATE_LIMIT_SQL, label: D1_WAIT, ms: D1_SLOW_MS },
+        { detail: USER_SQL, label: D1_WAIT, ms: D1_FAST_MS, sqlMs: [] },
+        { detail: "POST /v1/customers", label: POLAR, ms: POLAR_MS, sqlMs: [] },
+        { detail: RATE_LIMIT_SQL, label: D1_WAIT, ms: D1_SLOW_MS, sqlMs: [] },
       ],
     })
 
@@ -128,12 +142,34 @@ describe("describeSlowRequest", () => {
       ms: D1_SLOW_MS,
       status: HTTP_STATUS.OK,
       waits: [
-        { detail: USER_SQL, label: D1_WAIT, ms: D1_SLOW_MS },
-        { detail: RATE_LIMIT_SQL, label: D1_WAIT, ms: D1_SLOW_MS },
+        { detail: USER_SQL, label: D1_WAIT, ms: D1_SLOW_MS, sqlMs: [] },
+        { detail: RATE_LIMIT_SQL, label: D1_WAIT, ms: D1_SLOW_MS, sqlMs: [] },
       ],
     })
 
     expect(line).toContain("outside them 0 ms")
+  })
+
+  it("adds the time D1 reports for running the SQL of the calls that report one, so a slow call that ran its SQL fast shows it waited", () => {
+    const ms = D1_SLOW_MS + D1_FAST_MS * 2
+
+    const line = describeSlowRequest({
+      alongside: [],
+      label: SIGN_IN,
+      ms,
+      status: HTTP_STATUS.OK,
+      waits: [
+        { detail: USER_SQL, label: D1_WAIT, ms: D1_FAST_MS, sqlMs: [] },
+        { detail: RATE_LIMIT_SQL, label: D1_WAIT, ms: D1_SLOW_MS, sqlMs: [NO_SQL_MS] },
+        { detail: `${USER_SQL} (batch of 2)`, label: D1_WAIT, ms: D1_FAST_MS, sqlMs: [SQL_FAST_MS, SQL_SLOW_MS] },
+      ],
+    })
+
+    expect(line).toBe(
+      `[slow request] ${SIGN_IN} ${String(HTTP_STATUS.OK)} ${String(ms)} ms: ` +
+        `${D1_WAIT} ${String(ms)} ms in 3 (SQL ${String(SQL_FAST_MS + SQL_SLOW_MS)} ms in 2), outside them 0 ms; ` +
+        `slowest ${D1_WAIT} ${String(D1_SLOW_MS)} ms (SQL ${String(NO_SQL_MS)} ms): ${RATE_LIMIT_SQL}; alone`,
+    )
   })
 })
 
@@ -236,7 +272,7 @@ describe("timeWait", () => {
 })
 
 describe("timeD1", () => {
-  it("times every call of the binding as a D1 wait named by its SQL and keeps what each call returns", async () => {
+  it("times every call of the binding as a D1 wait named by its SQL, with the SQL time D1 reports, and keeps what each call returns", async () => {
     const database = createDatabase()
     timeD1(database)
     const report = vi.fn<Report>()
@@ -262,19 +298,23 @@ describe("timeD1", () => {
     })
 
     const waitsMs = D1_FAST_MS * FAST_D1_CALLS + D1_SLOW_MS
+    const sqlMs = SQL_FAST_MS * REPORTED_FAST_SQL + SQL_SLOW_MS
     expect(results).toStrictEqual([
-      { results: [USER_SQL] },
+      { meta: { duration: SQL_FAST_MS }, results: [USER_SQL] },
       USER_SQL,
       [[USER_SQL]],
-      { success: true },
-      2,
-      0,
-      { count: RATE_LIMIT_SQL.length },
+      { meta: { duration: SQL_SLOW_MS }, results: [USER_SQL] },
+      [
+        { meta: { duration: SQL_FAST_MS }, results: [RATE_LIMIT_SQL] },
+        { meta: { duration: SQL_FAST_MS }, results: [USER_SQL] },
+      ],
+      [],
+      { count: RATE_LIMIT_SQL.length, duration: SQL_FAST_MS },
     ])
     expect(report).toHaveBeenCalledExactlyOnceWith(
       `[slow request] ${SIGN_IN} ${String(HTTP_STATUS.OK)} ${String(waitsMs)} ms: ` +
-        `${D1_WAIT} ${String(waitsMs)} ms in ${String(FAST_D1_CALLS + 1)}, outside them 0 ms; ` +
-        `slowest ${D1_WAIT} ${String(D1_SLOW_MS)} ms: ${USER_SQL}; alone`,
+        `${D1_WAIT} ${String(waitsMs)} ms in ${String(FAST_D1_CALLS + 1)} (SQL ${String(sqlMs)} ms in ${String(REPORTING_D1_CALLS)}), outside them 0 ms; ` +
+        `slowest ${D1_WAIT} ${String(D1_SLOW_MS)} ms (SQL ${String(SQL_SLOW_MS)} ms): ${USER_SQL}; alone`,
     )
   })
 

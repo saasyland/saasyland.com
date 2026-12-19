@@ -35,6 +35,8 @@ O `.github/workflows/human-review.yml` roda o job `Human review label` em um pul
 - Quando chegam commits novos a um pull request com o rótulo, a verificação o remove e falha até que uma pessoa leia os commits novos e o adicione de novo, do jeito que o GitHub descarta uma revisão obsoleta. Essa única chamada é o motivo de o job poder escrever em pull requests.
 - Na fila de mesclagem, o job informa sucesso na hora e não roda nenhum script.
 
+O ruleset que protege a `main` exige essa verificação, então um pull request que muda um caminho da lista não pode ser mesclado até que uma pessoa adicione o rótulo `human-review-approved`.
+
 ## Comandos que um agente nunca roda [#commands-an-agent-never-runs]
 
 O `AGENTS.md` diz a todo agente que nunca faça deploy, envie uma versão do Worker, aplique uma migração remota ou altere um secret: quem faz isso é a CI. Para o Claude Code, o `.claude/settings.json` recusa:

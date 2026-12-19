@@ -36,6 +36,8 @@ Sin el visto bueno, el agente no toca esas rutas, termina el resto de la tarea y
 - Cuando llegan commits nuevos a una pull request que lleva la etiqueta, la comprobación la quita y falla hasta que una persona ha leído los commits nuevos y la vuelve a añadir, igual que GitHub descarta una revisión obsoleta. Esa única llamada es el motivo por el que el job puede escribir en las pull requests.
 - En la cola de fusión, el job informa de que pasa enseguida y no ejecuta ningún script.
 
+El ruleset que protege `main` exige esta comprobación, así que una pull request que cambia una ruta de la lista no puede fusionarse hasta que una persona añade la etiqueta `human-review-approved`.
+
 ## Comandos que un agente nunca ejecuta [#commands-an-agent-never-runs]
 
 `AGENTS.md` dice a cada agente que nunca despliegue, suba una versión del Worker, aplique una migración remota ni cambie un secreto: de eso se encarga la CI. Para Claude Code, `.claude/settings.json` rechaza:

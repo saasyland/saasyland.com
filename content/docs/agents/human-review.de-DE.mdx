@@ -36,6 +36,8 @@ Ohne das Okay lässt der Agent diese Pfade in Ruhe, erledigt den Rest der Aufgab
 - Erreichen neue Commits einen Pull-Request mit dem Label, entfernt die Prüfung es und schlägt fehl, bis ein Mensch die neuen Commits gelesen hat und es wieder hinzufügt, so wie GitHub ein veraltetes Review verwirft. Für diesen einen Aufruf darf der Job in Pull-Requests schreiben.
 - In der Merge-Queue meldet der Job sofort ein Bestehen und führt kein Skript aus.
 
+Das Ruleset, das `main` schützt, verlangt diese Prüfung, deshalb kann ein Pull-Request, der einen Pfad der Liste ändert, erst gemergt werden, wenn eine Person das Label `human-review-approved` setzt.
+
 ## Befehle, die ein Agent nie ausführt [#commands-an-agent-never-runs]
 
 `AGENTS.md` sagt jedem Agenten, nie zu deployen, keine Worker-Version hochzuladen, keine Remote-Migration anzuwenden und kein Secret zu ändern: Das tut CI. Für Claude Code verweigert `.claude/settings.json`:

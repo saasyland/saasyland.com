@@ -65,7 +65,7 @@ Playwright 自体のリトライとワーカーは、どのシャードでも [P
 
 ## マージキュー [#merge-queue]
 
-`main` を保護するルールセットは、`Format, lint, types, i18n, tests`、`Build and E2E / Build and E2E (chromium)`、`Build and E2E / Build and E2E (webkit)`、`Worker upload / Upload preview` を必須とし、プルリクエストを GitHub のマージキュー経由でのみマージします。マージキューは各プルリクエストをスカッシュします。`bun scripts/enqueue-pr.ts <number>` でプルリクエストをキューに入れます（[Git とプルリクエスト](/docs/conventions/git-workflow#merging)）。GitHub はキュー内の各プルリクエストについて、`main` とその前に並んでいるプルリクエストの上に、`gh-readonly-queue/main/pr-<number>-<commit>` という名前のブランチでスカッシュコミットを作成し、そのブランチで `merge_group` イベントとして `ci.yml` を実行します。グループ内の各プルリクエストが成功すると、GitHub は `main` をグループの最後のコミット、つまりキューがテストしたまさにそのコミットに移動します。そのため、1 回のプッシュでグループのすべてのプルリクエストが、それぞれ独自のスカッシュコミットとして `main` に入ります。失敗したプルリクエストはキューから外れ、その後ろのプルリクエストはそれを除いてもう一度テストされます。
+`main` を保護するルールセットは、`Format, lint, types, i18n, tests`、`Build and E2E / Build and E2E (chromium)`、`Build and E2E / Build and E2E (webkit)`、`Worker upload / Upload preview`、`Human review label` を必須とし、プルリクエストを GitHub のマージキュー経由でのみマージします。マージキューは各プルリクエストをスカッシュします。`bun scripts/enqueue-pr.ts <number>` でプルリクエストをキューに入れます（[Git とプルリクエスト](/docs/conventions/git-workflow#merging)）。GitHub はキュー内の各プルリクエストについて、`main` とその前に並んでいるプルリクエストの上に、`gh-readonly-queue/main/pr-<number>-<commit>` という名前のブランチでスカッシュコミットを作成し、そのブランチで `merge_group` イベントとして `ci.yml` を実行します。グループ内の各プルリクエストが成功すると、GitHub は `main` をグループの最後のコミット、つまりキューがテストしたまさにそのコミットに移動します。そのため、1 回のプッシュでグループのすべてのプルリクエストが、それぞれ独自のスカッシュコミットとして `main` に入ります。失敗したプルリクエストはキューから外れ、その後ろのプルリクエストはそれを除いてもう一度テストされます。
 
 ルールセットは承認レビューもレビュースレッドの解決も求めないため、プルリクエストが待つのは上の 5 つのチェックだけです。
 

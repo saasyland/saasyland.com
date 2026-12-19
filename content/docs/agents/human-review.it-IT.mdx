@@ -36,6 +36,8 @@ Senza il via libera, l’agente lascia stare quei percorsi, finisce il resto del
 - Quando nuovi commit arrivano a una pull request che ha l’etichetta, il controllo la toglie e fallisce finché una persona non ha letto i nuovi commit e la aggiunge di nuovo, come GitHub scarta una revisione superata. Quella sola chiamata è il motivo per cui il job può scrivere nelle pull request.
 - Nella coda di merge, il job segnala subito un esito positivo e non esegue alcuno script.
 
+Il ruleset che protegge `main` richiede questo controllo, quindi una pull request che modifica un percorso dell’elenco non può essere unita finché una persona non aggiunge l’etichetta `human-review-approved`.
+
 ## I comandi che un agente non esegue mai [#commands-an-agent-never-runs]
 
 `AGENTS.md` dice a ogni agente di non fare mai il deploy, non caricare una versione del Worker, non applicare una migrazione remota e non cambiare un segreto: se ne occupa la CI. Per Claude Code, `.claude/settings.json` rifiuta:

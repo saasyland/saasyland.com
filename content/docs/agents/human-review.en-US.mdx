@@ -35,6 +35,8 @@ Without the go-ahead, the agent leaves those paths alone, finishes the rest of t
 - When new commits reach a pull request that carries the label, the check removes it and fails until a person has read the new commits and adds it again, the way GitHub dismisses a stale review. That one call is why the job may write to pull requests.
 - In the merge queue, the job reports a pass at once and runs no script.
 
+The ruleset that protects `main` requires this check, so a pull request that changes a path on the list cannot merge until a person adds the `human-review-approved` label.
+
 ## Commands an agent never runs [#commands-an-agent-never-runs]
 
 `AGENTS.md` tells every agent never to deploy, upload a Worker version, apply a remote migration or change a secret: CI does those. For Claude Code, `.claude/settings.json` refuses:

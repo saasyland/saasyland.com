@@ -36,6 +36,8 @@ Sans l’accord, l’agent laisse ces chemins de côté, termine le reste de la 
 - Quand de nouveaux commits atteignent une pull request qui porte le label, la vérification le retire et échoue jusqu’à ce qu’une personne ait lu les nouveaux commits et l’ajoute de nouveau, comme GitHub écarte une relecture périmée. C’est pour ce seul appel que le job peut écrire dans les pull requests.
 - Dans la file de fusion, le job signale tout de suite un succès et ne lance aucun script.
 
+Le ruleset qui protège `main` exige cette vérification : une pull request qui modifie un chemin de la liste ne peut donc pas être fusionnée tant qu’une personne n’a pas ajouté le label `human-review-approved`.
+
 ## Les commandes qu’un agent ne lance jamais [#commands-an-agent-never-runs]
 
 `AGENTS.md` dit à chaque agent de ne jamais déployer, téléverser une version du Worker, appliquer une migration distante ni modifier un secret : c’est le rôle de la CI. Pour Claude Code, `.claude/settings.json` refuse :

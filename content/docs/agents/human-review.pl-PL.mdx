@@ -35,6 +35,8 @@ Bez zgody agent zostawia te ścieżki w spokoju, kończy resztę zadania i podaj
 - Gdy do pull requesta z etykietą trafiają nowe commity, kontrola usuwa etykietę i nie przechodzi, dopóki człowiek nie przeczyta nowych commitów i nie doda jej ponownie, tak jak GitHub odrzuca nieaktualny przegląd. To jedno wywołanie jest powodem, dla którego zadanie może zapisywać w pull requestach.
 - W kolejce scalania zadanie od razu zgłasza sukces i nie uruchamia żadnego skryptu.
 
+Zestaw reguł chroniący `main` wymaga tej kontroli, więc pull requesta, który zmienia ścieżkę z listy, nie da się scalić, dopóki osoba nie doda etykiety `human-review-approved`.
+
 ## Polecenia, których agent nigdy nie uruchamia [#commands-an-agent-never-runs]
 
 `AGENTS.md` mówi każdemu agentowi, żeby nigdy nie wdrażał, nie przesyłał wersji Workera, nie stosował zdalnej migracji i nie zmieniał sekretu: robi to CI. Dla Claude Code `.claude/settings.json` odrzuca:

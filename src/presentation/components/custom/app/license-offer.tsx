@@ -8,7 +8,8 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "~/src/presentation/components/shadcn/collapsible"
 
-import { CheckoutButton, CheckoutNotice } from "~/src/presentation/components/custom/app/checkout"
+import { CheckoutButton } from "~/src/presentation/components/custom/app/checkout-button"
+import { CheckoutNotice } from "~/src/presentation/components/custom/app/checkout-notice"
 import { CourseUnlocks } from "~/src/presentation/components/custom/app/course-unlocks"
 import { PricingTiers, type TierAction } from "~/src/presentation/components/custom/pricing"
 

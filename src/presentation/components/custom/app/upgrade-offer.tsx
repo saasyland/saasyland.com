@@ -8,7 +8,8 @@ import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { LICENSE_ACTIVATION_LIMITS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { type getUpgradePrice, upgradePriceQuery } from "~/src/modules/license/use-cases/get-upgrade-price"
 
-import { CheckoutButton, CheckoutNotice } from "~/src/presentation/components/custom/app/checkout"
+import { CheckoutButton } from "~/src/presentation/components/custom/app/checkout-button"
+import { CheckoutNotice } from "~/src/presentation/components/custom/app/checkout-notice"
 import { UpgradeOfferPending } from "~/src/presentation/components/custom/app/upgrade-offer-pending"
 
 type Upgrade = NonNullable<Awaited<ReturnType<typeof getUpgradePrice>>["upgrade"]>

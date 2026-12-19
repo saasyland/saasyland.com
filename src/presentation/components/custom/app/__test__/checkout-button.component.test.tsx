@@ -13,7 +13,7 @@ import type { startCheckoutMutation } from "~/src/modules/license/use-cases/star
 
 import type { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 
-import { CheckoutButton } from "~/src/presentation/components/custom/app/checkout"
+import { CheckoutButton } from "~/src/presentation/components/custom/app/checkout-button"
 
 import checkoutButtonMessages from "~/messages/en-US/components.custom.checkout-button.json"
 import { ROUTES } from "~/src/routes"

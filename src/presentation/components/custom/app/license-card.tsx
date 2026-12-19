@@ -236,7 +236,7 @@ export const LicenseCommands = (): JSX.Element | undefined => {
           {REFERENCE_LINES.map(({ command, id }) => (
             <div className="flex min-w-0 flex-col gap-1.5" key={id}>
               <dt>
-                <CommandLine copyLabel={t("pages.license.copy.command", { command })} isCommand value={command} />
+                <CommandLine isCommand value={command} />
               </dt>
               <dd className="text-sm text-pretty text-muted-foreground">{t(`pages.license.commands.${id}`)}</dd>
             </div>

@@ -62,7 +62,7 @@ export const QuickStart = (): JSX.Element | undefined => {
         <CardDescription>{t(`quickStart.${step}`)}</CardDescription>
       </CardHeader>
       <CardContent className="flex flex-1 flex-col justify-center">
-        <CommandLine copyLabel={t("copy.command", { command: line.command })} isCommand value={line.command} />
+        <CommandLine isCommand value={line.command} />
       </CardContent>
       <CardFooter className="flex-wrap gap-2">
         <LinkButton hash={LICENSE_SETUP_ID} size="sm" to={ROUTES.APP.LICENSE} variant="outline">

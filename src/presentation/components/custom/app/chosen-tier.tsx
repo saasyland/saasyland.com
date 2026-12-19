@@ -4,7 +4,8 @@ import { useTranslations } from "use-intl/react"
 
 import type { LicenseTier } from "~/src/modules/license/license.constants"
 
-import { CheckoutButton, CheckoutNotice } from "~/src/presentation/components/custom/app/checkout"
+import { CheckoutButton } from "~/src/presentation/components/custom/app/checkout-button"
+import { CheckoutNotice } from "~/src/presentation/components/custom/app/checkout-notice"
 import { Price, RegionalLabel } from "~/src/presentation/components/custom/pricing"
 
 export const ChosenTier = ({ tier }: Readonly<{ tier: LicenseTier }>): JSX.Element => {

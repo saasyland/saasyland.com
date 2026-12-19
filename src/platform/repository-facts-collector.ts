@@ -238,12 +238,10 @@ const WORKER_MODES = Object.values(ENVIRONMENT)
 
 type WorkerReader = (mode: string) => { readonly env: Readonly<Record<string, { readonly type: string }>> }
 
-type ResourceReader = (mode: string) => readonly { readonly binding: string; readonly resource?: string | undefined }[]
-
 export const collectWorkerTables = ({
   read = readWorker,
   readResources = resourceIds,
-}: { readonly read?: WorkerReader; readonly readResources?: ResourceReader } = {}) => {
+}: { readonly read?: WorkerReader; readonly readResources?: typeof resourceIds } = {}) => {
   const variables = WORKER_MODES.flatMap((mode) =>
     Object.entries(read(mode).env).flatMap(([name, { type }]) => (WORKER_VARIABLE_TYPES.has(type) ? [{ mode, name, type }] : [])),
   )

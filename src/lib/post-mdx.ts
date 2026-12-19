@@ -34,12 +34,10 @@ export const postFilePath = ({ locale, slug }: { readonly locale: SupportedLocal
 export const changelogFilePath = ({ locale, number }: { readonly locale: SupportedLocale; readonly number: number }): string =>
   `${CHANGELOG_DIRECTORY}/${String(number)}.${locale}${MDX_EXTENSION}`
 
-export const splitPost = (source: string): { readonly body: string; readonly frontmatter: string } => {
-  const match = FRONTMATTER.exec(source)
-  const frontmatter = match?.groups?.["yaml"] ?? ""
-
-  return { body: source.slice(match?.[0].length ?? 0).replace(LEADING_NEWLINES, ""), frontmatter }
-}
+export const splitPost = (source: string): { readonly body: string; readonly frontmatter: string } => ({
+  body: source.replace(FRONTMATTER, "").replace(LEADING_NEWLINES, ""),
+  frontmatter: FRONTMATTER.exec(source)?.groups?.["yaml"] ?? "",
+})
 
 const isEmpty = (value: FrontmatterValue): boolean => (value ?? "") === "" || (Array.isArray(value) && value.length === 0)
 

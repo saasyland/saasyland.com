@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup } from "~/src/presentation/components/shadcn/button-group"
 
-import { Github } from "~/src/presentation/components/custom/icons"
+import { Github } from "~/src/presentation/components/custom/icons/github"
 import { RepositoryStarsButton } from "~/src/presentation/components/custom/landing-page/components/repository-stars-button"
 
 import { ROUTES } from "~/src/routes"

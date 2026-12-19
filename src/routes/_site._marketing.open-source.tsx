@@ -23,7 +23,7 @@ import { ButtonGroup, ButtonGroupSeparator } from "~/src/presentation/components
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
-import { Github } from "~/src/presentation/components/custom/icons"
+import { Github } from "~/src/presentation/components/custom/icons/github"
 import { RepositoryStarsButton } from "~/src/presentation/components/custom/landing-page/components/repository-stars-button"
 import { CloneOrGenerate } from "~/src/presentation/components/custom/product-pages/clone-or-generate"
 import {

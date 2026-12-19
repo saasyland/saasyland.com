@@ -83,7 +83,7 @@ Auf Bildschirmen ab der Breite `xl` hat ein Beitrag zwei Seitenleisten: `PostRai
 - **Per E-Mail teilen** ist ein `mailto:`-Link mit dem Titel als Betreff und der URL als Text, der sich im Mailprogramm des Lesers statt in einem neuen Tab öffnet.
 - **Weitere Möglichkeiten zum Teilen** öffnet mit `navigator.share` das Teilen-Menü des Systems, sofern der Browser eines hat, wie auf Smartphones. Der Button hat seinen Platz ab dem ersten Rendern und wird sichtbar, sobald die Seite in einem solchen Browser hydratisiert ist, sodass sich nichts verschiebt. Bricht der Leser das Menü ab, passiert nichts; schlägt das Teilen fehl, kopiert der Button stattdessen den Link.
 
-Die Zeichen der Netzwerke sind ihre offiziellen Logos aus Simple Icons in `src/presentation/components/custom/icons.tsx`, in der Textfarbe gezeichnet; die übrigen Symbole stammen aus Lucide. Jedes Element ist in jeder Locale unter `post.share` in `pages.blog` benannt.
+Die Zeichen der Netzwerke sind ihre offiziellen Logos aus Simple Icons in `src/presentation/components/custom/icons/`, in der Textfarbe gezeichnet; die übrigen Symbole stammen aus Lucide. Jedes Element ist in jeder Locale unter `post.share` in `pages.blog` benannt.
 
 Jede Überschrift in einem Beitrag verlinkt auf sich selbst, und ihr Kopier-Button kopiert den Link zu diesem Abschnitt, sodass ein Leser nicht nur den ganzen Beitrag, sondern auch einen einzelnen Abschnitt teilen kann.
 

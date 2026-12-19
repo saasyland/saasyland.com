@@ -83,7 +83,7 @@ Em telas com pelo menos a largura `xl`, um post tem duas colunas laterais: `Post
 - **Compartilhar por e-mail** é um link `mailto:` com o título como assunto e a URL como corpo, aberto no app de e-mail do leitor, e não em uma nova aba.
 - **Mais formas de compartilhar** abre o menu de compartilhamento do sistema com `navigator.share` nos navegadores que têm esse menu, como os de celular. O botão ocupa o seu lugar desde a primeira renderização e fica visível quando a página termina a hidratação em um desses navegadores, então nada se mexe. Se o leitor cancela o menu, nada acontece; se o compartilhamento falha, o botão copia o link.
 
-As marcas das redes são os logos oficiais delas no Simple Icons, em `src/presentation/components/custom/icons.tsx`, desenhados na cor do texto; os outros ícones vêm do Lucide. Cada controle tem nome em todos os idiomas em `post.share` no `pages.blog`.
+As marcas das redes são os logos oficiais delas no Simple Icons, em `src/presentation/components/custom/icons/`, desenhados na cor do texto; os outros ícones vêm do Lucide. Cada controle tem nome em todos os idiomas em `post.share` no `pages.blog`.
 
 Todo título de um post tem um link para si mesmo, e o botão de copiar dele copia o link daquela seção, então o leitor pode compartilhar uma única seção, além do post inteiro.
 

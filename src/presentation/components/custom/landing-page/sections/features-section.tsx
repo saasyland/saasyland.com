@@ -27,8 +27,12 @@ import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { cn } from "~/src/lib/cn"
 
-import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
-import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
+import { FeatureCheck } from "~/src/presentation/components/custom/features/feature-check"
+import { FeatureLegend } from "~/src/presentation/components/custom/features/feature-legend"
+import { FeatureNotOpen } from "~/src/presentation/components/custom/features/feature-not-open"
+import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
+import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
@@ -79,40 +83,41 @@ export const FeaturesSection = (): JSX.Element => {
                   className={cn("group rounded-lg border border-border bg-muted/30 lg:col-span-2", {
                     "sm:col-span-2 lg:col-span-4": isWide,
                   })}
-                  contentClassName="h-full overflow-hidden rounded-[inherit] p-6 md:p-7"
                   id={group.id}
                   key={group.id}
                 >
-                  <Icon
-                    aria-hidden
-                    className="pointer-events-none absolute -right-6 -bottom-6 -z-10 size-40 text-foreground/4 transition-[color,rotate,scale] duration-700 ease-out group-hover:scale-110 group-hover:rotate-12 group-hover:text-foreground/7 motion-reduce:transition-none"
-                    strokeWidth={1.5}
-                  />
-                  <div className="flex items-center gap-3">
-                    <span
+                  <HighlightContent className="h-full overflow-hidden rounded-[inherit] p-6 md:p-7">
+                    <Icon
                       aria-hidden
-                      className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-background text-ring"
-                    >
-                      <Icon className="size-4" strokeWidth={2} />
-                    </span>
-                    <h3 className="text-title text-balance text-foreground">
-                      <RouterLink
-                        className="rounded-sm outline-none after:absolute after:inset-0 data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"
-                        hash={`${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`}
-                        to={ROUTES.FEATURES}
+                      className="pointer-events-none absolute -right-6 -bottom-6 -z-10 size-40 text-foreground/4 transition-[color,rotate,scale] duration-700 ease-out group-hover:scale-110 group-hover:rotate-12 group-hover:text-foreground/7 motion-reduce:transition-none"
+                      strokeWidth={1.5}
+                    />
+                    <div className="flex items-center gap-3">
+                      <span
+                        aria-hidden
+                        className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-background text-ring"
                       >
-                        {catalogue(`${group.id}.title`)}
-                      </RouterLink>
-                    </h3>
-                  </div>
-                  <ul className={cn("mt-5 grid gap-3", { "sm:grid-cols-2 sm:gap-x-8": isWide })}>
-                    {highlights.map((feature) => (
-                      <FeatureCheck className="text-body-sm text-pretty text-muted-foreground" key={feature.id} sources={feature.sources}>
-                        {catalogue(`${group.id}.features.${feature.id}`, REPOSITORY_FACTS)}
-                        <FeatureNotOpen status={feature.status} />
-                      </FeatureCheck>
-                    ))}
-                  </ul>
+                        <Icon className="size-4" strokeWidth={2} />
+                      </span>
+                      <h3 className="text-title text-balance text-foreground">
+                        <RouterLink
+                          className="rounded-sm outline-none after:absolute after:inset-0 data-focus-visible:outline-2 data-focus-visible:outline-offset-4 data-focus-visible:outline-ring data-focus-visible:outline-solid"
+                          hash={`${FEATURE_GROUP_ANCHOR_PREFIX}${group.id}`}
+                          to={ROUTES.FEATURES}
+                        >
+                          {catalogue(`${group.id}.title`)}
+                        </RouterLink>
+                      </h3>
+                    </div>
+                    <ul className={cn("mt-5 grid gap-3", { "sm:grid-cols-2 sm:gap-x-8": isWide })}>
+                      {highlights.map((feature) => (
+                        <FeatureCheck className="text-body-sm text-pretty text-muted-foreground" key={feature.id} sources={feature.sources}>
+                          {catalogue(`${group.id}.features.${feature.id}`, REPOSITORY_FACTS)}
+                          <FeatureNotOpen status={feature.status} />
+                        </FeatureCheck>
+                      ))}
+                    </ul>
+                  </HighlightContent>
                 </HighlightItem>
               )
             })}

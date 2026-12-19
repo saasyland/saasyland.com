@@ -24,7 +24,7 @@ import { buildPageHead } from "~/src/lib/seo"
 import { CourseCard, FeaturedCourseCard } from "~/src/presentation/components/custom/courses/course-card"
 import { CataloguePending } from "~/src/presentation/components/custom/courses/courses-pending"
 import { SignInInstead, UnlockLink } from "~/src/presentation/components/custom/courses/locked-lesson"
-import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"

@@ -83,7 +83,7 @@ On screens at least `xl` wide, a post has two rails: `PostRail` on the left list
 - **Share by email** is a `mailto:` link with the title as the subject and the URL as the body, opened in the reader's mail app rather than a new tab.
 - **More ways to share** opens the system share sheet with `navigator.share`, where the browser has one, as on phones. The button keeps its place from the first render and becomes visible once the page has hydrated in such a browser, so nothing moves. When the reader cancels the sheet nothing happens; when sharing fails the button copies the link instead.
 
-The networks' marks are their official logos from Simple Icons, in `src/presentation/components/custom/icons.tsx`, drawn in the text colour; the other icons come from Lucide. Each control is named in every locale under `post.share` in `pages.blog`.
+The networks' marks are their official logos from Simple Icons, in `src/presentation/components/custom/icons/`, drawn in the text colour; the other icons come from Lucide. Each control is named in every locale under `post.share` in `pages.blog`.
 
 Every heading in a post links to itself, and its copy button copies the link to that section, so a reader can share one section as well as the whole post.
 

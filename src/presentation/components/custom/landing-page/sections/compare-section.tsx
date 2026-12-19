@@ -12,7 +12,8 @@ import { AUTH_COST_PER_USER, FIRST_REVENUE_MILESTONE } from "~/src/data/marketin
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
-import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
+import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing"
 
@@ -40,7 +41,7 @@ export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => 
         <Reveal className="mt-14 md:mt-20" delay={TABLE_DELAY_MS}>
           <HighlightGroup className="-mx-4 divide-y divide-border border-y border-border" element="dl" name="compare-options-highlight">
             {OPTIONS.map((id) => (
-              <HighlightItem contentClassName="grid gap-x-10 px-4 py-6 md:grid-cols-[15rem_1fr] md:items-baseline" id={id} key={id}>
+              <HighlightItem className="grid gap-x-10 px-4 py-6 md:grid-cols-[15rem_1fr] md:items-baseline" id={id} key={id}>
                 <dt className="text-title text-foreground">{t(`options.${id}.title`)}</dt>
                 <dd className="mt-2 max-w-[62ch] text-body text-pretty text-muted-foreground md:mt-0">
                   {t(`options.${id}.body`, { firstRevenue: format.number(FIRST_REVENUE_MILESTONE, CURRENCY_FORMAT) })}
@@ -60,7 +61,7 @@ export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => 
             <HighlightGroup className="divide-y divide-border" element="dl" name="compare-rows-highlight">
               {DIMENSIONS.map((id) => (
                 <HighlightItem
-                  contentClassName="grid gap-y-2 px-4 py-5 md:grid-cols-[1.1fr_1fr_1fr] md:items-baseline md:gap-x-0 md:py-0 md:pr-0"
+                  className="grid gap-y-2 px-4 py-5 md:grid-cols-[1.1fr_1fr_1fr] md:items-baseline md:gap-x-0 md:py-0 md:pr-0"
                   id={id}
                   key={id}
                 >

@@ -83,7 +83,7 @@ Sur les écrans d’au moins `xl` de large, un article a deux colonnes latérale
 - **Partager par e-mail** est un lien `mailto:` avec le titre comme objet et l’URL comme corps du message, qui s’ouvre dans l’application de messagerie du lecteur plutôt que dans un nouvel onglet.
 - **Autres options de partage** ouvre la feuille de partage du système avec `navigator.share`, lorsque le navigateur en propose une, comme sur les téléphones. Le bouton occupe sa place dès le premier rendu et devient visible une fois la page hydratée dans un tel navigateur, si bien que rien ne bouge. Si le lecteur ferme la feuille, rien ne se passe ; si le partage échoue, le bouton copie le lien à la place.
 
-Les marques des réseaux sont leurs logos officiels issus de Simple Icons, dans `src/presentation/components/custom/icons.tsx`, dessinés dans la couleur du texte ; les autres icônes viennent de Lucide. Chaque commande est nommée dans chaque langue sous `post.share` dans `pages.blog`.
+Les marques des réseaux sont leurs logos officiels issus de Simple Icons, dans `src/presentation/components/custom/icons/`, dessinés dans la couleur du texte ; les autres icônes viennent de Lucide. Chaque commande est nommée dans chaque langue sous `post.share` dans `pages.blog`.
 
 Chaque titre d’un article renvoie vers lui-même, et son bouton de copie copie le lien vers cette section : un lecteur peut ainsi partager une seule section aussi bien que l’article entier.
 

@@ -24,10 +24,10 @@ export const PostFinderTopicPreview = (): JSX.Element => {
   const allLabelId = useId()
   const posts = useBlogPosts()
 
-  const { view } = useBlogView()
+  const { filters } = useBlogView()
 
   const topics = countBlogTags(posts)
-  const chosen = topics.filter(([tag], index) => index >= BLOG_FINDER_TOPICS && tag === view.tag)
+  const chosen = topics.filter(([tag], index) => index >= BLOG_FINDER_TOPICS && tag === filters.tag)
   const shown = [...topics.slice(0, BLOG_FINDER_TOPICS - chosen.length), ...chosen]
 
   return (

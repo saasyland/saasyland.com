@@ -2,6 +2,8 @@ import { RouterContextProvider } from "@tanstack/react-router"
 import { renderHook } from "@testing-library/react"
 import { describe, expect, it } from "vite-plus/test"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
 import { GUIDE, MINIMAL, RELATED, createBlogRouter } from "~/src/routes/__test__/fixtures/blog-router"
 
 import { useBlogPosts } from "~/src/hooks/use-blog-posts"
@@ -9,7 +11,16 @@ import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 const POSTS = [GUIDE, RELATED, MINIMAL]
 
 const postsAt = async (path: string) => {
-  const router = createBlogRouter({ archive: {}, author: {}, index: {}, locale: "en-US", path, post: GUIDE, posts: POSTS, rail: [] })
+  const router = createBlogRouter({
+    archive: {},
+    author: {},
+    index: {},
+    locale: I18N.DEFAULT_LOCALE,
+    path,
+    post: GUIDE,
+    posts: POSTS,
+    rail: [],
+  })
   await router.load()
 
   return renderHook(() => useBlogPosts(), {

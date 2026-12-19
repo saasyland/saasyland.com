@@ -7,6 +7,8 @@ import { useTranslations } from "use-intl/react"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 import { useSearchDraft } from "~/src/hooks/use-search-draft"
 
+import { omit } from "~/src/lib/omit"
+
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
 
 import { PostFinderActiveFilters } from "~/src/presentation/components/custom/blog/post-finder-active-filters"
@@ -19,17 +21,17 @@ import { PostFinderTopicPreview } from "~/src/presentation/components/custom/blo
 export const PostFinder = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
 
-  const { isIndex, update, view } = useBlogView()
-  const { draft, setDraft } = useSearchDraft(view.q)
+  const { filters, isIndex, show } = useBlogView()
+  const { draft, setDraft } = useSearchDraft(filters.q)
 
   const searchFor = (value: string): void => {
     if (value.trim().length === 0) {
-      update({ q: undefined })
+      show(omit({ keys: ["q"], object: filters }))
 
       return
     }
 
-    update({ q: value })
+    show({ ...filters, q: value })
   }
 
   return (

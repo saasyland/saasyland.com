@@ -6,13 +6,14 @@ import { useTranslations } from "use-intl/react"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { cn } from "~/src/lib/cn"
+import { omit } from "~/src/lib/omit"
 
 import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 
 export const PostArchiveEmpty = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
 
-  const { update } = useBlogView()
+  const { filters, show } = useBlogView()
 
   return (
     <div className="mt-10 flex flex-col items-start gap-5 border-y border-border py-12">
@@ -20,7 +21,7 @@ export const PostArchiveEmpty = (): JSX.Element => {
       <Button
         className={cn(ctaVariants({ variant: "secondary" }), "cursor-pointer")}
         onPress={() => {
-          update({ q: undefined, tag: undefined })
+          show(omit({ keys: ["q", "tag"], object: filters }))
         }}
       >
         {t("showAll")}

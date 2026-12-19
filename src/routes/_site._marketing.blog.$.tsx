@@ -14,8 +14,6 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 
-import { BLOG_COVER } from "~/src/data/blog"
-
 import { buildBlogPostStructuredData, pageAuthor } from "~/src/lib/blog-seo"
 import { notFoundHead } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
@@ -26,10 +24,12 @@ import { BlogPostPending } from "~/src/presentation/components/custom/blog/blog-
 import { PostAuthor } from "~/src/presentation/components/custom/blog/post-author"
 import { PostBodyPending } from "~/src/presentation/components/custom/blog/post-body-pending"
 import { PostCta } from "~/src/presentation/components/custom/blog/post-cta"
+import { PostImage } from "~/src/presentation/components/custom/blog/post-image"
 import { PostMeta } from "~/src/presentation/components/custom/blog/post-meta"
 import { PostRail } from "~/src/presentation/components/custom/blog/post-rail"
 import { PostRelated } from "~/src/presentation/components/custom/blog/post-related"
 import { PostShare } from "~/src/presentation/components/custom/blog/post-share"
+import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostToc } from "~/src/presentation/components/custom/blog/post-toc"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
@@ -89,28 +89,14 @@ const BlogPostPage = (): JSX.Element => {
         <BackToBlogLink />
 
         <h1 className="mt-8 max-w-[24ch] text-display-gate text-balance text-foreground">{post.title}</h1>
-        {post.summary !== undefined && post.summary.length > 0 && (
-          <p className="mt-6 max-w-[46ch] text-statement text-pretty text-muted-foreground">{post.summary}</p>
-        )}
+        <PostSummary className="mt-6 max-w-[46ch] text-statement" post={post} />
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-border py-3">
           <PostMeta />
           <PostShare />
         </div>
 
-        {post.image !== undefined && post.image.length > 0 && (
-          <div className="relative mt-10 aspect-[2.4/1] w-full overflow-hidden rounded-lg border border-border bg-card">
-            <img
-              alt={post.imageAlt}
-              className="absolute inset-0 h-full w-full object-cover"
-              fetchPriority="high"
-              height={BLOG_COVER.HEIGHT}
-              loading="eager"
-              src={post.image}
-              width={BLOG_COVER.WIDTH}
-            />
-          </div>
-        )}
+        <PostImage />
         <div className="mt-14 grid gap-x-16 lg:grid-cols-[minmax(0,72ch)_1fr] xl:grid-cols-[13rem_minmax(0,1fr)_15rem] xl:gap-x-12">
           <PostRail />
           <div className="min-w-0">
@@ -150,7 +136,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
     ])
 
     const post = posts.find(({ url }) => url === `${ROUTES.BLOG.INDEX}/${params._splat ?? ""}`)
-    if (post === undefined) {
+    if (!post) {
       throw notFound()
     }
 

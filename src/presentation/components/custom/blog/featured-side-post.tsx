@@ -12,6 +12,7 @@ import { cn } from "~/src/lib/cn"
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
 import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
+import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostTags } from "~/src/presentation/components/custom/blog/post-tags"
 
 export const FeaturedSidePost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => (
@@ -28,7 +29,7 @@ export const FeaturedSidePost = ({ post }: { readonly post: BlogPostSummary }): 
           {post.title}
         </Link>
       </h3>
-      {post.summary !== undefined && <p className="mt-3 line-clamp-3 text-body-sm text-pretty text-muted-foreground">{post.summary}</p>}
+      <PostSummary className="mt-3 line-clamp-3 text-body-sm" post={post} />
       <PostTags className="mt-auto pt-6" tags={post.tags} />
     </div>
   </article>

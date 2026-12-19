@@ -24,11 +24,10 @@ export const PostArchive = (): JSX.Element => {
 
   const { posts } = route.useLoaderData()
   const navigate = route.useNavigate()
-  const { view } = useBlogView()
-  const { isFiltered, matches } = useBlogMatches(view.q ?? "")
+  const { filters, page } = useBlogView()
+  const { isFiltered, matches } = useBlogMatches(filters.q)
 
-  const loadedPages = view.page ?? BLOG_ARCHIVE.FIRST_PAGE
-  const shown = matches.slice(0, loadedPages * BLOG_ARCHIVE.PAGE_SIZE)
+  const shown = matches.slice(0, page * BLOG_ARCHIVE.PAGE_SIZE)
 
   const loadMore = (event: MouseEvent<HTMLAnchorElement>): void => {
     if (opensElsewhere(event)) {
@@ -36,7 +35,7 @@ export const PostArchive = (): JSX.Element => {
     }
 
     event.preventDefault()
-    void navigate({ replace: true, resetScroll: false, search: (previous) => ({ ...previous, page: loadedPages + 1 }) })
+    void navigate({ replace: true, resetScroll: false, search: (previous) => ({ ...previous, page: page + 1 }) })
   }
 
   return (
@@ -60,7 +59,7 @@ export const PostArchive = (): JSX.Element => {
       {shown.length > 0 && (
         <HighlightGroup className="-mx-4 mt-10 divide-y divide-border border-y border-border md:-mx-6" name="blog-highlight">
           {shown.map((post) => (
-            <PostRow isUpdated={view.sort === BLOG_SORT.UPDATED} key={post.url} post={post} />
+            <PostRow isUpdated={filters.sort === BLOG_SORT.UPDATED} key={post.url} post={post} />
           ))}
         </HighlightGroup>
       )}
@@ -70,7 +69,7 @@ export const PostArchive = (): JSX.Element => {
           <p className="text-spec text-muted-foreground tabular-nums">
             {t("archive.showing", { shown: shown.length, total: matches.length })}
           </p>
-          <CtaLink variant="secondary" onClick={loadMore} params={{ page: String(loadedPages + 1) }} to="/blog/page/$page">
+          <CtaLink variant="secondary" onClick={loadMore} params={{ page: String(page + 1) }} to="/blog/page/$page">
             {t("archive.loadMore")}
           </CtaLink>
         </div>

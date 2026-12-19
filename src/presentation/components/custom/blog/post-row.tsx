@@ -8,6 +8,7 @@ import { type BlogPostSummary, isRevised } from "~/src/integrations/fumadocs/fum
 import { blogPostLink } from "~/src/lib/blog-link"
 
 import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
+import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostTags } from "~/src/presentation/components/custom/blog/post-tags"
 import { HighlightItem } from "~/src/presentation/components/custom/highlight"
 
@@ -45,11 +46,10 @@ export const PostRow = ({ isUpdated = false, post }: PostRowProps): JSX.Element 
             {post.title}
           </Link>
         </h3>
-        {post.summary !== undefined && post.summary.length > 0 && (
-          <p className="mt-2 line-clamp-3 max-w-[68ch] text-body text-pretty text-muted-foreground transition-colors duration-400 ease-exp group-hover:text-foreground">
-            {post.summary}
-          </p>
-        )}
+        <PostSummary
+          className="mt-2 line-clamp-3 max-w-[68ch] text-body transition-colors duration-400 ease-exp group-hover:text-foreground"
+          post={post}
+        />
         <PostTags className="mt-4" tags={post.tags} />
       </div>
     </HighlightItem>

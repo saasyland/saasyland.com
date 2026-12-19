@@ -22,18 +22,18 @@ interface PostFinderTopicGroupProps extends Pick<ComponentProps<typeof ToggleGro
 export const PostFinderTopicGroup = ({ onPick, topics, total, ...props }: PostFinderTopicGroupProps): JSX.Element => {
   const t = useTranslations("pages.blog")
 
-  const { update, view } = useBlogView()
+  const { filters, show } = useBlogView()
 
   return (
     <ToggleGroup
       className="mt-3 w-full gap-0"
       disallowEmptySelection
       onSelectionChange={(keys) => {
-        update({ tag: BLOG_TAGS.find((tag) => keys.has(tag)) })
+        show({ ...filters, tag: BLOG_TAGS.find((tag) => keys.has(tag)) })
         onPick?.()
       }}
       orientation="vertical"
-      selectedKeys={[view.tag ?? ALL_TOPICS]}
+      selectedKeys={[filters.tag ?? ALL_TOPICS]}
       selectionMode="single"
       {...props}
     >

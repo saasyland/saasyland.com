@@ -1,21 +1,10 @@
 import { useHydrated, useMatch, useNavigate } from "@tanstack/react-router"
 
-import { BLOG_ARCHIVE, BLOG_SORT, type BlogSort, type BlogTag } from "~/src/data/blog"
+import { BLOG_ARCHIVE, BLOG_SORT } from "~/src/data/blog"
 
 import { revealArchive } from "~/src/lib/reveal-archive"
 
 import { ROUTES } from "~/src/routes"
-
-export interface BlogView {
-  readonly page?: number | undefined
-  readonly q?: string | undefined
-  readonly sort: BlogSort
-  readonly tag?: BlogTag | undefined
-}
-
-const STATIC_VIEW: BlogView = { sort: BLOG_SORT.NEWEST }
-
-const CLEARED_VIEW = { q: undefined, sort: BLOG_SORT.NEWEST, tag: undefined } as const
 
 export const useBlogView = () => {
   const hydrated = useHydrated()
@@ -23,27 +12,29 @@ export const useBlogView = () => {
 
   const search = useMatch({ from: "/_site/_marketing/blog/", select: (match) => match.search, shouldThrow: false })
 
-  const view: BlogView = hydrated && search !== undefined ? search : STATIC_VIEW
+  const { page = BLOG_ARCHIVE.FIRST_PAGE, ...filters }: NonNullable<typeof search> =
+    hydrated && search ? search : { sort: BLOG_SORT.NEWEST }
 
-  const update = (next: Partial<BlogView>): void => {
-    if (search === undefined) {
-      void navigate({ hash: BLOG_ARCHIVE.SECTION_ID, search: { ...STATIC_VIEW, ...next }, to: ROUTES.BLOG.INDEX })
+  const show = (next: typeof filters): void => {
+    if (search) {
+      void navigate({ replace: true, resetScroll: false, search: next, to: ROUTES.BLOG.INDEX }).then(revealArchive)
 
       return
     }
 
-    void navigate({ replace: true, resetScroll: false, search: { ...search, page: undefined, ...next }, to: ROUTES.BLOG.INDEX }).then(
-      revealArchive,
-    )
+    void navigate({ hash: BLOG_ARCHIVE.SECTION_ID, search: next, to: ROUTES.BLOG.INDEX })
   }
 
   return {
+    activeFilters: Number(Boolean(filters.tag)) + Number(filters.sort !== BLOG_SORT.NEWEST),
+
     clear: (): void => {
-      update(CLEARED_VIEW)
+      show({ sort: BLOG_SORT.NEWEST })
     },
 
-    isIndex: search !== undefined,
-    update,
-    view,
+    filters,
+    isIndex: Boolean(search),
+    page,
+    show,
   }
 }

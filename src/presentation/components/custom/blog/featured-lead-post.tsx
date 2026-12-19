@@ -14,6 +14,7 @@ import { cn } from "~/src/lib/cn"
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
 import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
+import { PostSummary } from "~/src/presentation/components/custom/blog/post-summary"
 import { PostTags } from "~/src/presentation/components/custom/blog/post-tags"
 
 export const FeaturedLeadPost = ({ post }: { readonly post: BlogPostSummary }): JSX.Element => {
@@ -34,9 +35,7 @@ export const FeaturedLeadPost = ({ post }: { readonly post: BlogPostSummary }): 
             {post.title}
           </Link>
         </h3>
-        {post.summary !== undefined && (
-          <p className="mt-4 line-clamp-4 max-w-[56ch] text-body text-pretty text-muted-foreground">{post.summary}</p>
-        )}
+        <PostSummary className="mt-4 line-clamp-4 max-w-[56ch] text-body" post={post} />
         <PostTags className="mt-6" tags={post.tags} />
         <div className="mt-auto pt-8">
           <span aria-hidden className="inline-flex items-center gap-2 text-body-sm font-medium text-foreground">

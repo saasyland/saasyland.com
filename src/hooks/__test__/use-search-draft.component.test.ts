@@ -3,7 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { useSearchDraft } from "~/src/hooks/use-search-draft"
 
-const renderDraft = (initialProps?: string) => renderHook((committed: string | undefined) => useSearchDraft(committed), { initialProps })
+const renderDraft = (initialProps?: string) => renderHook((committed?: string) => useSearchDraft(committed), { initialProps })
 
 describe("search draft", () => {
   it("shows the committed search until the reader types, and then what they typed", () => {

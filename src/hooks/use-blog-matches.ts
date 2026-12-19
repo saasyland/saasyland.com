@@ -13,15 +13,15 @@ interface BlogMatches {
   readonly matches: readonly BlogPostSummary[]
 }
 
-export const useBlogMatches = (query: string): BlogMatches => {
+export const useBlogMatches = (query = ""): BlogMatches => {
   const t = useTranslations("pages.blog")
 
   const posts = useBlogPosts()
 
-  const { sort, tag } = useBlogView().view
+  const { sort, tag } = useBlogView().filters
 
   return {
-    isFiltered: query.trim().length > 0 || tag !== undefined,
+    isFiltered: query.trim().length > 0 || Boolean(tag),
     matches: sortBlogPosts({
       posts: filterBlogPosts({ label: (postTag) => t(`tags.${postTag}`), locale: getCurrentLocale(), posts, query, tag }),
       sort,

@@ -6,7 +6,6 @@ import { useTranslations } from "use-intl/react"
 import { useBlogMatches } from "~/src/hooks/use-blog-matches"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
-import { BLOG_SORT } from "~/src/data/blog"
 import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
 
 import { cn } from "~/src/lib/cn"
@@ -25,10 +24,8 @@ interface PostFinderFiltersSheetProps {
 export const PostFinderFiltersSheet = ({ onShowResults, query }: PostFinderFiltersSheetProps): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
 
-  const { clear, view } = useBlogView()
+  const { activeFilters, clear } = useBlogView()
   const { isFiltered, matches } = useBlogMatches(query)
-
-  const active = Number(view.tag !== undefined) + Number(view.sort !== BLOG_SORT.NEWEST)
 
   return (
     <SheetTrigger>
@@ -42,15 +39,15 @@ export const PostFinderFiltersSheet = ({ onShowResults, query }: PostFinderFilte
       >
         <SlidersHorizontal aria-hidden />
         {t("filters")}
-        {active > 0 && (
+        {activeFilters > 0 && (
           <>
             <span
               aria-hidden
               className="inline-flex min-w-5 justify-center rounded-full bg-ring/15 px-1.5 text-spec text-foreground tabular-nums"
             >
-              {active}
+              {activeFilters}
             </span>
-            <span className="sr-only">{t("activeCount", { count: active })}</span>
+            <span className="sr-only">{t("activeCount", { count: activeFilters })}</span>
           </>
         )}
       </Button>
@@ -63,7 +60,7 @@ export const PostFinderFiltersSheet = ({ onShowResults, query }: PostFinderFilte
           <PostFinderTopicOptions />
         </div>
         <SheetFooter className="flex-row gap-3 border-t border-border px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
-          <Button className="h-11 flex-1 cursor-pointer" isDisabled={!isFiltered && active === 0} onPress={clear} variant="outline">
+          <Button className="h-11 flex-1 cursor-pointer" isDisabled={!isFiltered && activeFilters === 0} onPress={clear} variant="outline">
             {t("clearAll")}
           </Button>
           <SheetClose className="h-11 flex-[2] cursor-pointer" onPress={onShowResults} variant="default">

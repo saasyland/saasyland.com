@@ -14,7 +14,7 @@ export const FeaturedPosts = (): JSX.Element | undefined => {
   const { featured } = route.useLoaderData()
   const [lead, ...others] = featured
 
-  if (lead === undefined) {
+  if (!lead) {
     return
   }
 

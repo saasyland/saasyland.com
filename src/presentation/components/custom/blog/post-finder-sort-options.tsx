@@ -15,7 +15,7 @@ export const PostFinderSortOptions = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
   const labelId = useId()
 
-  const { update, view } = useBlogView()
+  const { filters, show } = useBlogView()
 
   return (
     <div className="shrink-0">
@@ -27,12 +27,12 @@ export const PostFinderSortOptions = (): JSX.Element => {
         onSelectionChange={(keys) => {
           for (const sort of BLOG_SORTS) {
             if (keys.has(sort)) {
-              update({ sort })
+              show({ ...filters, sort })
             }
           }
         }}
         orientation="vertical"
-        selectedKeys={[view.sort]}
+        selectedKeys={[filters.sort]}
         selectionMode="single"
       >
         {BLOG_SORTS.map((sort) => (

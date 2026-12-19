@@ -100,8 +100,6 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
     sort: searchChoice({ choices: BLOG_SORTS, fallback: SEARCH_DEFAULTS.sort }),
     tag: searchParam(TOPIC),
   }),
-
-  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   component: BlogIndexPage,
 
   loader: async ({ context }) => {
@@ -142,5 +140,6 @@ export const Route = createFileRoute("/_site/_marketing/blog/")({
     }),
 
   pendingComponent: BlogIndexPending,
+  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   staticData: { namespaces: [NAMESPACE] },
 })

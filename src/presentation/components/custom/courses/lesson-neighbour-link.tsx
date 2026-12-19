@@ -17,7 +17,7 @@ export const LessonNeighbourLink = ({ direction }: LessonNeighbourLinkProps): JS
   const page = useLessonPage()
 
   const neighbour = page[direction]
-  if (neighbour === undefined) {
+  if (!neighbour) {
     return
   }
 

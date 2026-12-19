@@ -10,6 +10,8 @@ import { relatedBlogPosts, toBlogPostLink, toBlogPostSummary } from "~/src/integ
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { OPEN_GRAPH_TYPE } from "~/src/modules/_core/constants/seo"
+
 import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 
 import { BLOG_COVER } from "~/src/data/blog"
@@ -43,6 +45,7 @@ const BlogPostPage = (): JSX.Element => {
 
   const { locale, post, section } = Route.useLoaderData()
   const content = blogContent.useContent(post.path)
+  const { image = "", summary = "" } = post
 
   const tags = post.tags.map((tag) => t(`tags.${tag}`))
   const structuredData = buildBlogPostStructuredData({
@@ -70,16 +73,14 @@ const BlogPostPage = (): JSX.Element => {
         <BackToBlogLink />
 
         <h1 className="mt-8 max-w-[24ch] text-display-gate text-balance text-foreground">{post.title}</h1>
-        {post.summary !== undefined && post.summary.length > 0 && (
-          <p className="mt-6 max-w-[46ch] text-statement text-pretty text-muted-foreground">{post.summary}</p>
-        )}
+        {summary.length > 0 && <p className="mt-6 max-w-[46ch] text-statement text-pretty text-muted-foreground">{summary}</p>}
 
         <div className="mt-10 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-y border-border py-3">
           <PostMeta />
           <PostShare />
         </div>
 
-        {post.image !== undefined && post.image.length > 0 && (
+        {image.length > 0 && (
           <div className="relative mt-10 aspect-[2.4/1] w-full overflow-hidden rounded-lg border border-border bg-card">
             <img
               alt={post.imageAlt}
@@ -87,7 +88,7 @@ const BlogPostPage = (): JSX.Element => {
               fetchPriority="high"
               height={BLOG_COVER.HEIGHT}
               loading="eager"
-              src={post.image}
+              src={image}
               width={BLOG_COVER.WIDTH}
             />
           </div>
@@ -173,7 +174,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
       pathname: loaderData?.post.url ?? ROUTES.BLOG.INDEX,
       section: loaderData?.section,
       title: loaderData?.post.metaTitle ?? loaderData?.post.title,
-      type: "article",
+      type: OPEN_GRAPH_TYPE.ARTICLE,
     })
   },
 

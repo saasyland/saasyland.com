@@ -10,7 +10,7 @@ export const LessonUpNext = (): JSX.Element | undefined => {
   const t = useTranslations("pages.courses.lesson")
   const { course, next } = useLessonPage()
 
-  if (next === undefined) {
+  if (!next) {
     return
   }
 

@@ -21,9 +21,9 @@ import { NewsletterUnsubscribeResult } from "~/src/presentation/components/custo
 import { ROUTES } from "~/src/routes"
 
 const NewsletterUnsubscribePage = (): JSX.Element => {
-  const { status, token } = Route.useSearch()
+  const { status, token = "" } = Route.useSearch()
 
-  if (token !== undefined) {
+  if (token.length > 0) {
     return <NewsletterUnsubscribePrompt token={token} />
   }
 

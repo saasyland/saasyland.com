@@ -20,9 +20,9 @@ import { NewsletterConfirmResult } from "~/src/presentation/components/custom/ne
 import { ROUTES } from "~/src/routes"
 
 const NewsletterConfirmPage = (): JSX.Element => {
-  const { status, token } = Route.useSearch()
+  const { status, token = "" } = Route.useSearch()
 
-  if (token !== undefined) {
+  if (token.length > 0) {
     return <NewsletterConfirmPrompt token={token} />
   }
 

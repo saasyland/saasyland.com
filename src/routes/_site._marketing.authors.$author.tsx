@@ -12,6 +12,8 @@ import { toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { loadNamespace, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { OPEN_GRAPH_TYPE } from "~/src/modules/_core/constants/seo"
+
 import { AUTHOR_IMAGE_SIZE, BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
 
 import { blogAuthorPath } from "~/src/lib/blog-archive"
@@ -148,7 +150,7 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
       locale: loaderData.locale,
       pathname: blogAuthorPath(loaderData.author),
       title: loaderData.title,
-      type: "profile",
+      type: OPEN_GRAPH_TYPE.PROFILE,
     })
   },
 

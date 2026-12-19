@@ -4,6 +4,7 @@ import { type CellContext, createColumnHelper } from "@tanstack/react-table"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import type { Order } from "~/src/modules/order/order.types"
 
@@ -11,7 +12,6 @@ import { RETENTION_SHARES } from "~/src/data/admin-analytics"
 
 import { DASHBOARD_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/analytics-pending"
 import { CountCell } from "~/src/presentation/components/custom/admin/analytics/page-columns"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 
 type RetentionRow = Order["retentionRow"]
 

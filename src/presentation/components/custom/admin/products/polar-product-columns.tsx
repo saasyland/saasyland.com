@@ -13,6 +13,7 @@ import {
 } from "~/src/integrations/polar/polar.constants"
 import type { PolarCataloguePrice, PolarCatalogueProduct } from "~/src/integrations/polar/polar.products"
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { CURRENCIES } from "~/src/modules/_core/constants/currency"
 import type { Order } from "~/src/modules/order/order.types"
@@ -23,8 +24,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/comp
 import { POLAR_PRODUCT_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/products-pending"
 import { ArchivePolarProductDialog } from "~/src/presentation/components/custom/admin/products/archive-polar-product-dialog"
 import { EditPolarProductDialog } from "~/src/presentation/components/custom/admin/products/polar-product-dialog"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 const POLAR_PRODUCT_STATUS_BADGES: Record<PolarProductStatus, BadgeVariant> = {
   [POLAR_PRODUCT_STATUS.ARCHIVED]: "destructive",

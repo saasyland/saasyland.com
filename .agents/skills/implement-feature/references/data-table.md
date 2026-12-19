@@ -11,7 +11,7 @@ Build or change an admin or workspace table as the one DataGrid with an <entity>
 
 ## Steps
 
-- Render the one `DataGrid` from `src/presentation/components/custom/data-grid.tsx` directly on the page. Its props cover search, filters, sorting, layout, selection, CSV export and empty states, so write no table, header, toolbar or pagination of your own.
+- Render the one `DataGrid` from `src/presentation/components/custom/data-grid/data-grid.tsx` directly on the page. Its props cover search, filters, sorting, layout, selection, CSV export and empty states, so write no table, header, toolbar or pagination of your own.
 - Write a `use<Entity>Columns` hook in `src/presentation/components/custom/<area>/<entity>-columns.tsx` with `createColumnHelper<DataGridFeatures, Row>()`, the row type from the module interface, and the columns returned from `useMemo`.
 - Give each column a translated string `header`, `meta.filter` for its filter kind, `meta.hidden` or `meta.pinned` for the default layout and `meta.export` for its CSV text. Set `enableSorting: false` on a column the server cannot sort by.
 - Write each cell as a small component in the same file that reads its own translations and, for actions, its own mutations; end each row with `RowMenu` through `rowActions`.

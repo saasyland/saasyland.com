@@ -6,9 +6,9 @@ import { type CellContext, createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
 
 const LICENSE_MACHINE_COLUMN_SIZES = {
   activated: 220,

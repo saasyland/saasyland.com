@@ -4,6 +4,7 @@ import { createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { NEWSLETTER_ISSUE_STATUSES } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
@@ -14,7 +15,6 @@ import { NewsletterIssueLocalesCell } from "~/src/presentation/components/custom
 import { NewsletterIssueRecipientsCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-recipients-cell"
 import { NewsletterIssueStatusCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-status-cell"
 import { NewsletterIssueSubjectCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-subject-cell"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
 
 type IssueRow = NewsletterIssue["listRow"]

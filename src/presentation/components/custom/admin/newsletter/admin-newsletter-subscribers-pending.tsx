@@ -6,7 +6,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { NewsletterBadgePending } from "~/src/presentation/components/custom/admin/newsletter/newsletter-badge-pending"
 import { NewsletterTextPending } from "~/src/presentation/components/custom/admin/newsletter/newsletter-text-pending"
-import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [
   { cell: <Skeleton className="h-lh w-44 scale-y-70 text-sm" />, id: "email", width: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.email },

@@ -17,7 +17,7 @@ import { pageHead } from "~/src/lib/seo"
 
 import { AdminUsersAuditLogPending } from "~/src/presentation/components/custom/admin/auth-pending"
 import { AUDIT_LOG_GRID_ID, useAuditLogColumns } from "~/src/presentation/components/custom/admin/users/audit-log-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 import { ROUTES } from "~/src/routes"
 

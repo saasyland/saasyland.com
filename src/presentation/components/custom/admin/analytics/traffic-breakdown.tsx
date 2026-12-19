@@ -16,7 +16,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "~/src/presentation/com
 import { COUNTRY_GRID_ID, useCountryColumns } from "~/src/presentation/components/custom/admin/analytics/country-columns"
 import { PAGE_GRID_ID, usePageColumns } from "~/src/presentation/components/custom/admin/analytics/page-columns"
 import { SOURCE_GRID_ID, useSourceColumns } from "~/src/presentation/components/custom/admin/analytics/source-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 export const TrafficBreakdown = ({ range }: { readonly range: TimeRange }): JSX.Element | undefined => {
   const t = useTranslations("pages.admin.analytics")

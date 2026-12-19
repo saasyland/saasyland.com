@@ -1,12 +1,13 @@
 import type { JSX } from "react"
 
+import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
 import { NEWSLETTER_ISSUE_COLUMN_SIZES } from "~/src/presentation/theme/newsletter-columns"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { NewsletterBadgePending } from "~/src/presentation/components/custom/admin/newsletter/newsletter-badge-pending"
 import { NewsletterTextPending } from "~/src/presentation/components/custom/admin/newsletter/newsletter-text-pending"
-import { DATA_GRID_ACTIONS_SIZE, DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
 const COLUMNS: readonly DataGridPendingColumn[] = [
   { cell: <Skeleton className="h-lh w-56 scale-y-70 text-sm" />, id: "subject", width: NEWSLETTER_ISSUE_COLUMN_SIZES.subject },

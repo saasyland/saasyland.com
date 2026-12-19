@@ -58,7 +58,7 @@ import { ChapterDialog } from "~/src/presentation/components/custom/admin/course
 import { DragHandle } from "~/src/presentation/components/custom/admin/courses/drag-handle"
 import { LessonDialog } from "~/src/presentation/components/custom/admin/courses/lesson-dialog"
 import { LESSON_ACCESS_BADGES } from "~/src/presentation/components/custom/courses/lesson-meta"
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 const LESSON_STATUS_BADGES: Record<Lesson["select"]["status"], BadgeVariant> = {
   [LESSON_STATUS.DRAFT]: "neutral",

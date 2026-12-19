@@ -10,7 +10,7 @@ import { useNewsletterSending } from "~/src/hooks/use-newsletter-sending"
 
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 export const NewsletterIssueActions = ({ row }: { readonly row: NewsletterIssue["listRow"] }): JSX.Element | undefined => {
   const t = useTranslations("pages.admin.newsletter.issues")

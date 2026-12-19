@@ -5,6 +5,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { INVITATION_STATUS } from "~/src/modules/invitation/invitation.constants"
 import type { Invitation } from "~/src/modules/invitation/invitation.types"
@@ -12,7 +13,6 @@ import type { Invitation } from "~/src/modules/invitation/invitation.types"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 
 import { INVITATION_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/auth-pending"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 
 type OpenInvitation = Invitation["open"]
 

@@ -18,7 +18,7 @@ import {
 import { DeactivateActivationButton } from "~/src/presentation/components/custom/app/deactivate-activation-button"
 import { LicenseActivationsPending } from "~/src/presentation/components/custom/app/license-activations-pending"
 import { hasIssuedKey } from "~/src/presentation/components/custom/app/license-summary"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 interface LicenseActivationsProps {
   readonly polarLicenseKeyId: string

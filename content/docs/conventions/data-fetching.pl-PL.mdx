@@ -23,7 +23,7 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
 | Nie przyjmuje danych wejściowych | Stała nazwana `<noun>Query`                                                                                                           | `currentLicenseQuery`                                   |
 | Lista stronicowana dla tabeli    | `get<Things>PageQuery(input)`, które loader wywołuje z rozmiarem strony odczytanym przez `dataGridPageSize(id)` z pliku cookie tabeli | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
-Opcje nie dostają argumentów typu: TypeScript wywnioskowuje je z `queryFn` i `queryKey`. Tylko opcje, które `DataGrid` dostaje jako `query`, podają swój typ danych, bo `DataGridQuery` w `src/presentation/components/custom/data-grid.tsx` oczekuje `queryFn`, która przyjmuje dowolny `QueryKey`, a funkcja dla węższego wywnioskowanego klucza tego nie robi (parametry funkcji są kontrawariantne); do tego `useGridPage` przekazuje tam do `useQuery` klucz będący unią `options?.queryKey ?? CLIENT_QUERY_KEY`.
+Opcje nie dostają argumentów typu: TypeScript wywnioskowuje je z `queryFn` i `queryKey`. Tylko opcje, które `DataGrid` dostaje jako `query`, podają swój typ danych, bo `DataGridQuery` w `src/integrations/tanstack-table/table.types.ts` oczekuje `queryFn`, która przyjmuje dowolny `QueryKey`, a funkcja dla węższego wywnioskowanego klucza tego nie robi (parametry funkcji są kontrawariantne); do tego `useDataGridPage` (`src/hooks/use-data-grid-page.ts`) przekazuje do `useQuery` klucz będący unią `options?.queryKey ?? CLIENT_QUERY_KEY`.
 
 ## Klucze zapytań
 

@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -17,8 +18,7 @@ import type { BlogPostRow } from "~/src/lib/blog-posts"
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
 import { BLOG_POST_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/blog-pending"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 import { ROUTES } from "~/src/routes"
 

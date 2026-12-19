@@ -9,7 +9,7 @@ import { Dialog } from "~/src/presentation/components/shadcn/dialog"
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
 import { AssignOrderForm } from "~/src/presentation/components/custom/admin/license/assign-order-form"
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 export const UnlicensedOrderActions = ({ row }: { readonly row: License["unlicensedOrder"] }): JSX.Element => {
   const t = useTranslations("dashboard.license.unlicensedOrders.assign")

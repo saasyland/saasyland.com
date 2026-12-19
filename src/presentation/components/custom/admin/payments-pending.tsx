@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader } from "~/src/presentation/components/sha
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { CustomerMachinesPending } from "~/src/presentation/components/custom/admin/license-pending"
-import { DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
+import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 export const ORDER_MIRROR_DETAILS = [

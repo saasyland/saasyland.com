@@ -1,9 +1,10 @@
-import { useSyncExternalStore } from "react"
+import { useCallback, useSyncExternalStore } from "react"
 
-import { readBodyStamp, subscribeToBodyStamps } from "~/src/lib/body-stamp"
+import { readBodyStamp, subscribeToBodyStamp } from "~/src/lib/body-stamp"
 
 export const useBodyStamp = (attribute: string): string => {
+  const subscribe = useCallback((onChange: () => void) => subscribeToBodyStamp({ attribute, onChange }), [attribute])
   const readStamp = (): string => readBodyStamp(attribute)
 
-  return useSyncExternalStore(subscribeToBodyStamps, readStamp, readStamp)
+  return useSyncExternalStore(subscribe, readStamp, readStamp)
 }

@@ -225,7 +225,11 @@ const countPreview = async (catalogue: Catalogue): Promise<number[]> => {
     ],
   })
 
-  return results.map((rows) => countSchema.parse(rows)[0].count)
+  return results.map((rows) => {
+    const [{ count }] = countSchema.parse(rows)
+
+    return count
+  })
 }
 
 const summary = ({ change: { created, removed, updated }, table }: { readonly change: Change; readonly table: string }): string =>

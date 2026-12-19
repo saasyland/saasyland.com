@@ -12,7 +12,7 @@ import { checkoutCreateSchema } from "~/src/platform/testing/mocks/polar-request
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { POLAR_CHECKOUT_ID_PLACEHOLDER, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const CHECKOUT_LIFETIME_MS = 3_600_000
 
@@ -70,7 +70,8 @@ const createCheckout = async ({ request }: EndpointCall) => {
   const createdAt = new Date()
   const product = polarCheckoutProduct({ organizationId: env.POLAR_ORGANIZATION_ID, product: catalogueProduct })
   const price = polarProductPrice(catalogueProduct)
-  const amount = body.data.prices?.[productId]?.[0].price_amount ?? catalogueProduct.price.amount
+  const [adHocPrice] = body.data.prices?.[productId] ?? []
+  const amount = adHocPrice?.price_amount ?? catalogueProduct.price.amount
   const checkout: models.Checkout = {
     active_trial_interval: null,
     active_trial_interval_count: null,
@@ -148,7 +149,7 @@ const createCheckout = async ({ request }: EndpointCall) => {
 
 export const POLAR_CHECKOUT_ENDPOINTS: readonly Endpoint[] = [
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_CHECKOUTS_API.CHECKOUTS }),
     respond: createCheckout,
     scope: POLAR_SCOPE.CHECKOUTS,

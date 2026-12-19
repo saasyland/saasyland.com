@@ -25,7 +25,7 @@ import {
   POLAR_SCOPE,
 } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const AD_HOC_CURRENCY = "usd" satisfies models.PresentmentCurrency
 
@@ -168,19 +168,19 @@ const updateProduct = async ({ match, request }: EndpointCall) => {
 
 export const POLAR_PRODUCT_ENDPOINTS: readonly Endpoint[] = [
   {
-    method: "GET",
+    method: HTTP_METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_PRODUCTS_API.PRODUCTS }),
     respond: listProducts,
     scope: POLAR_SCOPE.PRODUCTS,
   },
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_PRODUCTS_API.PRODUCTS }),
     respond: createProduct,
     scope: POLAR_SCOPE.PRODUCTS_WRITE,
   },
   {
-    method: "PATCH",
+    method: HTTP_METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_PRODUCTS_API.PRODUCT }),
     respond: updateProduct,
     scope: POLAR_SCOPE.PRODUCTS_WRITE,

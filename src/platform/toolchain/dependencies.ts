@@ -79,7 +79,7 @@ export const readDependencies = (root: string): Dependency[] => {
   const { packages } = readBunLock(root)
 
   const installed = Object.entries({ ...dependencies, ...devDependencies }).map(([name, spec]) => {
-    const resolved = packages[name]?.[0] ?? ""
+    const [resolved = ""] = packages[name] ?? []
 
     if (resolved.length === 0) {
       throw new Error(`${BUN_LOCK} has no entry for ${name}; run bun install`)

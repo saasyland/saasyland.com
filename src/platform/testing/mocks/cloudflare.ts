@@ -39,11 +39,11 @@ const boundStatement = ({ query, values }: { readonly query: string; readonly va
     return { meta: {}, results: database.prepare(query).all(...values), success: true }
   },
 
-  first(...column: [] | [name: string]) {
+  first(column = "") {
     return Promise.try(() => {
       const row = database.prepare(query).get(...values)
 
-      return (column.length === 0 ? row : row?.[column[0]]) ?? null
+      return (column.length === 0 ? row : row?.[column]) ?? null
     })
   },
 

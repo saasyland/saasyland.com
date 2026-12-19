@@ -126,9 +126,10 @@ const removal = ({
     return { end: next.start, start: item.start, text: "" }
   }
 
-  const separator = !next && !keptBefore ? (TRAILING_SEPARATOR.exec(scope.source.slice(item.end))?.[0].length ?? 0) : 0
+  const [separator = ""] = TRAILING_SEPARATOR.exec(scope.source.slice(item.end)) ?? []
+  const end = !next && !keptBefore ? item.end + separator.length : item.end
 
-  return { end: item.end + separator, start: previous?.end ?? item.start, text: "" }
+  return { end, start: previous?.end ?? item.start, text: "" }
 }
 
 const kindPrefix = (kind = ""): string => (kind === TYPE_KIND ? `${TYPE_KIND} ` : "")

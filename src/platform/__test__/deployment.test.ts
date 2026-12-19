@@ -12,7 +12,7 @@ import {
 import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 import { ENTRY_SCRIPT_PATH, pageNaming, workingAnswer, workingEntryScript } from "~/src/platform/testing/lib/live-site"
 
-import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -193,7 +193,7 @@ describe("verifyDeployment on a working site", () => {
       expect.objectContaining({
         body: JSON.stringify(LOOKUP.post.body),
         headers: { "content-type": JSON_BODY, origin: PREVIEW_ORIGIN },
-        method: "POST",
+        method: HTTP_METHOD.POST,
       }),
     ])
     expect(fetchMock.mock.calls.filter(([url]) => url.pathname !== LOOKUP.path).map(([, init]) => [init.method, init.body])).toStrictEqual(

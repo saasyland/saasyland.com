@@ -387,16 +387,16 @@ const respondToRead = ({ request, url }: { readonly request: Request; readonly u
   return refuse({ reason: `the GitHub double does not serve GET ${pathname}`, status: HTTP_STATUS.NOT_FOUND })
 }
 
-const WRITES = {
-  [ROUTE.COMMITS]: createCommit,
-  [ROUTE.PULLS]: createPullRequest,
-  [ROUTE.REFS]: createReference,
-  [ROUTE.TREES]: createTree,
-} as const
+const WRITES = new Map<string, ProviderDouble["respond"]>([
+  [ROUTE.COMMITS, createCommit],
+  [ROUTE.PULLS, createPullRequest],
+  [ROUTE.REFS, createReference],
+  [ROUTE.TREES, createTree],
+])
 
 const respondToRepository = ({ request, url }: { readonly request: Request; readonly url: URL }) => {
   const branch = pathValue({ name: "branch", pathname: url.pathname, route: ROUTE.BRANCH })
-  const write = Object.entries(WRITES).find(([path]) => path === url.pathname)?.[1]
+  const write = WRITES.get(url.pathname)
   if (request.method === HTTP_METHOD.GET) {
     return respondToRead({ request, url })
   }

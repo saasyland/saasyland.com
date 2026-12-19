@@ -26,7 +26,7 @@ import {
   POLAR_SCOPE,
 } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 export const POLAR_DISCOUNTS_API = {
   DISCOUNT: "/v1/discounts/:id",
@@ -181,19 +181,19 @@ const deleteDiscount = ({ match }: EndpointCall) => {
 
 export const POLAR_DISCOUNT_ENDPOINTS: readonly Endpoint[] = [
   {
-    method: "GET",
+    method: HTTP_METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_DISCOUNTS_API.DISCOUNTS }),
     respond: listDiscounts,
     scope: POLAR_SCOPE.DISCOUNTS,
   },
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_DISCOUNTS_API.DISCOUNTS }),
     respond: createDiscount,
     scope: POLAR_SCOPE.DISCOUNTS_WRITE,
   },
   {
-    method: "DELETE",
+    method: HTTP_METHOD.DELETE,
     pattern: new URLPattern({ pathname: POLAR_DISCOUNTS_API.DISCOUNT }),
     respond: deleteDiscount,
     scope: POLAR_SCOPE.DISCOUNTS_WRITE,

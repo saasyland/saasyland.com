@@ -252,8 +252,8 @@ const render = async (args: readonly string[]): Promise<void> => {
   }
 }
 
-const studio = async (args: readonly string[]): Promise<void> => {
-  const locale = localeField.parse(args[0] ?? I18N.DEFAULT_LOCALE)
+const studio = async ([requestedLocale = I18N.DEFAULT_LOCALE]: readonly string[]): Promise<void> => {
+  const locale = localeField.parse(requestedLocale)
   const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
   const props = writeProps({ directory: work, props: videoProps({ facts: await repositoryFacts(), locale }) })
 

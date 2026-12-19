@@ -53,9 +53,9 @@ const plannedEncoding = async (input: string): Promise<EncodingPlan> => {
 }
 
 const isStillWanted = async (uploadId: string): Promise<boolean> => {
-  const [rows = []] = await execute(encodingStatusQuery({ database: sqlBuilder, uploadId }))
+  const [[upload] = []] = await execute(encodingStatusQuery({ database: sqlBuilder, uploadId }))
 
-  return statusSchema.safeParse(rows[0]).success
+  return statusSchema.safeParse(upload).success
 }
 
 const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> => {

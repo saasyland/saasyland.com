@@ -33,7 +33,7 @@ const sqlOf = (value: unknown): string => sqlSchema.safeParse(value).data ?? ""
 
 const single = ([query = ""]: readonly string[]): string => query
 
-const batched = (sql: readonly string[]): string => `${sql[0] ?? ""} (batch of ${String(sql.length)})`
+const batched = (sql: readonly string[]): string => `${single(sql)} (batch of ${String(sql.length)})`
 
 export const wrapD1 = ({ database, wrap }: { readonly database: D1Binding; readonly wrap: (call: D1Call) => Promise<unknown> }): void => {
   const statement = prototypeSchema.parse(Reflect.getPrototypeOf(database.prepare(D1_STATEMENT_PROBE)))

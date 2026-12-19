@@ -199,7 +199,7 @@ export const metaFileProblems = ({ glossary, source }: CopySource): CopyProblem[
   jsonProblems({ glossary, source, strings: jsonStrings(source).filter(({ key }) => PROSE_FIELDS.has(key)) })
 
 export const mdxFileProblems = ({ glossary, source }: CopySource): CopyProblem[] => {
-  const frontmatter = FRONTMATTER.exec(source)?.[0] ?? ""
+  const [frontmatter = ""] = FRONTMATTER.exec(source) ?? []
   const body = `${blank(frontmatter)}${source.slice(frontmatter.length)}`
   const fields = frontmatterFields(frontmatter.slice(FRONTMATTER_OPEN.length, -FRONTMATTER_CLOSE.length))
 

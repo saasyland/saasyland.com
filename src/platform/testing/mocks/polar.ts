@@ -77,7 +77,7 @@ import {
   type PolarScope,
 } from "~/src/integrations/polar/polar.constants"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LICENSE_POLAR_CATALOGUE } from "~/src/modules/license/__test__/fixtures/license.polar-catalogue"
 
 import { omit } from "~/src/lib/omit"
@@ -238,13 +238,7 @@ export const createGuestPolarOrder = ({
   })
 
   return saveOrder({
-    ...polarOrder({
-      checkoutId: null,
-      customer,
-      metadata: {},
-      product: polarProductOf(productId),
-      status: POLAR_ORDER_STATUS.PAID,
-    }),
+    ...polarOrder({ checkoutId: null, customer, metadata: {}, product: polarProductOf(productId), status: POLAR_ORDER_STATUS.PAID }),
     ...overrides,
   })
 }
@@ -517,10 +511,7 @@ const updateLicenseKey = async ({ match, request }: EndpointCall) => {
     return notFound()
   }
 
-  const updated = {
-    ...licenseKey,
-    ...body.data,
-  }
+  const updated = { ...licenseKey, ...body.data }
   licenseKeys.set(licenseKeyId, updated)
 
   return respond({ body: omit({ keys: ["activations"], object: updated }) satisfies models.LicenseKeyRead, status: HTTP_STATUS.OK })
@@ -537,10 +528,7 @@ const updateExternalCustomer = async ({ match, request }: EndpointCall) => {
     return notFound()
   }
 
-  return respond({
-    body: saveCustomer({ ...customer, ...body.data }),
-    status: HTTP_STATUS.OK,
-  })
+  return respond({ body: saveCustomer({ ...customer, ...body.data }), status: HTTP_STATUS.OK })
 }
 
 const createRefund = async ({ request }: EndpointCall) => {
@@ -677,58 +665,73 @@ const readOrder = ({ match }: EndpointCall): Response => {
 
 const ENDPOINTS: readonly Endpoint[] = [
   {
-    method: "GET",
+    method: HTTP_METHOD.GET,
     pattern: new URLPattern({ pathname: POLAR_API.BENEFIT_GRANTS }),
     respond: listBenefitGrants,
     scope: POLAR_SCOPE.BENEFITS,
   },
   {
-    method: "PATCH",
+    method: HTTP_METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_API.CUSTOMER }),
     respond: updateCustomer,
     scope: POLAR_SCOPE.CUSTOMERS_WRITE,
   },
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.CUSTOMER_SESSIONS }),
     respond: createCustomerSession,
     scope: POLAR_SCOPE.CUSTOMER_SESSIONS,
   },
   {
-    method: "PATCH",
+    method: HTTP_METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_API.EXTERNAL_CUSTOMER }),
     respond: updateExternalCustomer,
     scope: POLAR_SCOPE.CUSTOMERS_WRITE,
   },
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_ACTIVATION }),
     respond: activateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
   {
-    method: "POST",
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_DEACTIVATION }),
     respond: deactivateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }), respond: readLicenseKey, scope: POLAR_SCOPE.LICENSE_KEYS },
   {
-    method: "POST",
+    method: HTTP_METHOD.GET,
+    pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }),
+    respond: readLicenseKey,
+    scope: POLAR_SCOPE.LICENSE_KEYS,
+  },
+  {
+    method: HTTP_METHOD.POST,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY_ROTATION }),
     respond: rotateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
   {
-    method: "PATCH",
+    method: HTTP_METHOD.PATCH,
     pattern: new URLPattern({ pathname: POLAR_API.LICENSE_KEY }),
     respond: updateLicenseKey,
     scope: POLAR_SCOPE.LICENSE_KEYS,
   },
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
+  { method: HTTP_METHOD.GET, pattern: new URLPattern({ pathname: POLAR_API.ORDER }), respond: readOrder, scope: POLAR_SCOPE.ORDERS },
   ...polarInvoiceEndpoints(orders),
-  { method: "POST", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: createRefund, scope: POLAR_SCOPE.REFUNDS_WRITE },
-  { method: "GET", pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }), respond: listRefunds, scope: POLAR_SCOPE.REFUNDS_WRITE },
+  {
+    method: HTTP_METHOD.POST,
+    pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }),
+    respond: createRefund,
+    scope: POLAR_SCOPE.REFUNDS_WRITE,
+  },
+  {
+    method: HTTP_METHOD.GET,
+    pattern: new URLPattern({ pathname: POLAR_API.REFUNDS }),
+    respond: listRefunds,
+    scope: POLAR_SCOPE.REFUNDS_WRITE,
+  },
   ...POLAR_CHECKOUT_ENDPOINTS,
   ...POLAR_PRODUCT_ENDPOINTS,
   ...POLAR_DISCOUNT_ENDPOINTS,
@@ -770,8 +773,10 @@ const route = (request: Request) => {
   })
 }
 
+const [apiUrl] = polarCore.buildRequest(HTTP_METHOD.GET, "/")
+
 export const polarApi = {
-  origin: new URL(polarCore.buildRequest("GET", "/")[0]).origin,
+  origin: new URL(apiUrl).origin,
   reset: resetPolar,
 
   respond: (request: Request) =>

@@ -5,8 +5,8 @@ import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 
-import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
-import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
+import { comparedPostsQuery } from "~/src/lib/compared-posts"
+import { landingNotesQuery } from "~/src/lib/landing-notes"
 
 export const preloadLandingSections = async ({
   locale,

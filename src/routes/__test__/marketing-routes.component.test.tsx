@@ -36,9 +36,10 @@ import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
 
-import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
+import { comparedPostsQuery } from "~/src/lib/compared-posts"
+import { landingNotesQuery } from "~/src/lib/landing-notes"
+
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
-import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 
 import commonMessages from "~/messages/en-US/common.json"
 import componentsNavigationMessages from "~/messages/en-US/components.custom.navigation.json"

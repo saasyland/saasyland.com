@@ -79,6 +79,7 @@
     "pinned-tables": "サイトの権限の定義とライセンスのアクセス表は丸ごと固定しているので、変更は 1 つの差分として表れます。",
     "program-output": "プログラムの出力はコンソールです。",
     "project-timeouts": "タイムアウトは <code>vite.config.ts</code> でテストプロジェクトごとに一度だけ設定します。",
+    "props-pending": "これらのコンポーネントは、children、クラス、DOM 属性をまだ手書きで型付けしています。それぞれ、レンダリングする要素やコンポーネントから props の型を取ります。それまでルールはファイルにまだ手書きの型があることだけを確かめるので、直したファイルは一覧から外れます。",
     "readonly-library-types": "すべての引数の型を深く readonly にすることを求めますが、React、TanStack、DOM の型はそうなっていません。typescript-eslint のドキュメントによると、その場合はそうした型をひとつずつ許可リストに入れる必要があります。",
     "reads-environment": "環境変数を読むのは、Vite の設定、デプロイ済み Worker のプラグインとそのテスト、Cloudflare と Git のテストダブルだけです。",
     "refs-pending": "これらのコンポーネントは、DOM 要素ではない値をまだ ref に保持しています。それぞれの値は <code>src/hooks/</code> のフック、画面に表示する state、またはその値を必要とするイベントへ移します。",

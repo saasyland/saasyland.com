@@ -79,6 +79,7 @@
     "pinned-tables": "Le dichiarazioni dei permessi del sito e la tabella di accesso delle licenze sono fissate per intero, così una modifica appare come un solo diff.",
     "program-output": "L’output di un programma è la sua console.",
     "project-timeouts": "I timeout sono impostati una volta per ogni progetto di test in <code>vite.config.ts</code>.",
+    "props-pending": "Questi componenti tipizzano ancora a mano i children, una classe o un attributo del DOM. Ognuno prende le sue props dall’elemento o dal componente che renderizza. Fino ad allora la regola controlla solo che il file ne abbia ancora uno, così un file ripulito esce dall’elenco.",
     "readonly-library-types": "Richiede che ogni tipo di parametro sia readonly in profondità, e i tipi di React, TanStack e del DOM non lo sono; la documentazione di typescript-eslint dice che allora serve un elenco di eccezioni con ciascuno di questi tipi.",
     "reads-environment": "La configurazione di Vite, il plugin del Worker distribuito e il suo test, e i test double di Cloudflare e Git leggono l’ambiente; nessun altro file lo fa.",
     "refs-pending": "Questi componenti tengono ancora in un ref un valore che non è un elemento del DOM. Ogni valore passa in un hook di <code>src/hooks/</code>, in uno stato che lo schermo mostra o nell’evento che ne ha bisogno.",

@@ -11,35 +11,36 @@ metaDescription: "フォーマッター、リンター、コンパイラー、�
 
 oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicious` の各カテゴリーをエラーとして実行し、型情報を使うルールと型チェックも有効にしています。カテゴリーは、プラグイン `unicorn`、`typescript`、`oxc`、`react`、`jsx-a11y`、`import`、`promise` のルールと、ユニットテストでは `vitest` のルールにも適用されます（[リントとフォーマット](/docs/testing/lint-and-format#plugins)）。コードの形に最も大きく影響する制限は次のとおりです。
 
-| ルール                                  | 設定                                                            | 効果                                                                             |
-| --------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| `max-lines`                             | <RepositoryFact name="maxLines" />                              | 大きくなる前に、責務ごとにファイルを分割する                                     |
-| `max-lines-per-function`                | <RepositoryFact name="maxLinesPerFunction" />                   | コンポーネントとハンドラーを小さく保つ                                           |
-| `max-statements`                        | <RepositoryFact name="maxStatements" />                         | 長い本体を書かず、名前付きのヘルパーに切り出す                                   |
-| `no-magic-numbers`                      | `0` と `1` のみ許可                                             | それ以外の数値はすべて名前付きの定数にする                                       |
-| `id-length`                             | 2 文字以上。ただし `_`、`m`、`t` を除く                         | 識別子は単語にする。`t` は翻訳関数                                               |
-| `one-var`                               | `never`                                                         | 1 つの文で宣言するのは 1 つだけ                                                  |
-| `unicorn/no-null`                       | テストと `src/platform/testing` 以外で有効                      | 値がないことは `undefined` で表す                                                |
-| `typescript/no-explicit-any`            | `error`                                                         | どの値も `any` で型付けしない                                                    |
-| `typescript/ban-ts-comment`             | `@ts-expect-error`、`@ts-ignore`、`@ts-nocheck` に対して `true` | 理由の有無にかかわらず、コンパイラーのエラーを抑制しない                         |
-| `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                       | `as` によるキャストを使わない。`as const` と `satisfies` は使える                |
-| `code-style/dom-only-refs`              | `error`                                                         | コンポーネントの ref は DOM 要素を保持し、その要素として型付けする               |
-| `code-style/effect-external-system`     | `error`                                                         | エフェクトは `EFFECT_SYSTEMS` に載ったファイルでだけ動き、設定したものを元に戻す |
-| `code-style/named-arguments`            | `error`                                                         | 2 つ以上の引数を取る関数は 1 つのオブジェクトを受け取る                          |
-| `code-style/no-comments`                | `error`                                                         | 1 行のリンク以外のコメントを書かず、ディレクティブは決して書かない               |
-| `code-style/no-multiline-ternary`       | `error`                                                         | 三項演算子は 1 行に収める                                                        |
-| `code-style/no-pass-through-props`      | `error`                                                         | コンポーネントは props を自分で使い、フックの値も自分で読む                      |
-| `code-style/no-undefined-branch`        | `error`                                                         | `undefined` や `null` の分岐を持つ三項演算子と `return undefined` を書かない     |
-| `code-style/no-undefined-fallback`      | `error`                                                         | `?? undefined` を書かない                                                        |
-| `code-style/route-option-order`         | `src/routes` で `error`                                         | 型が通るルートオプションは TanStack Router の順に並べる                          |
-| `code-style/statement-spacing`          | `error`                                                         | 空行が関数の手順を区切る                                                         |
-| `code-style/zod-namespace-import`       | `error`                                                         | Zod は `zod` から `* as zod` としてインポートする                                |
-| `performance/no-inert`                  | `error`                                                         | ページを `inert` にしない                                                        |
-| `performance/starting-end-value`        | `error`                                                         | `starting:` の動きには終わりの値も設定する                                       |
-| `performance/transition-names-property` | `error`                                                         | 手書きのトランジションには、ユーティリティが設定するプロパティを挙げる           |
-| `radius/no-off-scale`                   | `error`                                                         | 角の半径はスケールから選ぶ                                                       |
-| `type/no-off-scale`                     | `error`                                                         | 文字サイズはタイプスケールのいずれかの段階                                       |
-| `type/mono-for-code`                    | `error`                                                         | 等幅フォントはコードにだけ使う                                                   |
+| ルール                                  | 設定                                                            | 効果                                                                                            |
+| --------------------------------------- | --------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| `max-lines`                             | <RepositoryFact name="maxLines" />                              | 大きくなる前に、責務ごとにファイルを分割する                                                    |
+| `max-lines-per-function`                | <RepositoryFact name="maxLinesPerFunction" />                   | コンポーネントとハンドラーを小さく保つ                                                          |
+| `max-statements`                        | <RepositoryFact name="maxStatements" />                         | 長い本体を書かず、名前付きのヘルパーに切り出す                                                  |
+| `no-magic-numbers`                      | `0` と `1` のみ許可                                             | それ以外の数値はすべて名前付きの定数にする                                                      |
+| `id-length`                             | 2 文字以上。ただし `_`、`m`、`t` を除く                         | 識別子は単語にする。`t` は翻訳関数                                                              |
+| `one-var`                               | `never`                                                         | 1 つの文で宣言するのは 1 つだけ                                                                 |
+| `unicorn/no-null`                       | テストと `src/platform/testing` 以外で有効                      | 値がないことは `undefined` で表す                                                               |
+| `typescript/no-explicit-any`            | `error`                                                         | どの値も `any` で型付けしない                                                                   |
+| `typescript/ban-ts-comment`             | `@ts-expect-error`、`@ts-ignore`、`@ts-nocheck` に対して `true` | 理由の有無にかかわらず、コンパイラーのエラーを抑制しない                                        |
+| `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                       | `as` によるキャストを使わない。`as const` と `satisfies` は使える                               |
+| `code-style/dom-only-refs`              | `error`                                                         | コンポーネントの ref は DOM 要素を保持し、その要素として型付けする                              |
+| `code-style/effect-external-system`     | `error`                                                         | エフェクトは `EFFECT_SYSTEMS` に載ったファイルでだけ動き、設定したものを元に戻す                |
+| `code-style/named-arguments`            | `error`                                                         | 2 つ以上の引数を取る関数は 1 つのオブジェクトを受け取る                                         |
+| `code-style/no-comments`                | `error`                                                         | 1 行のリンク以外のコメントを書かず、ディレクティブは決して書かない                              |
+| `code-style/no-hand-typed-dom-props`    | `error`                                                         | children、クラス、DOM 属性を受け取るコンポーネントは、レンダリングするものから props の型を取る |
+| `code-style/no-multiline-ternary`       | `error`                                                         | 三項演算子は 1 行に収める                                                                       |
+| `code-style/no-pass-through-props`      | `error`                                                         | コンポーネントは props を自分で使い、フックの値も自分で読む                                     |
+| `code-style/no-undefined-branch`        | `error`                                                         | `undefined` や `null` の分岐を持つ三項演算子と `return undefined` を書かない                    |
+| `code-style/no-undefined-fallback`      | `error`                                                         | `?? undefined` を書かない                                                                       |
+| `code-style/route-option-order`         | `src/routes` で `error`                                         | 型が通るルートオプションは TanStack Router の順に並べる                                         |
+| `code-style/statement-spacing`          | `error`                                                         | 空行が関数の手順を区切る                                                                        |
+| `code-style/zod-namespace-import`       | `error`                                                         | Zod は `zod` から `* as zod` としてインポートする                                               |
+| `performance/no-inert`                  | `error`                                                         | ページを `inert` にしない                                                                       |
+| `performance/starting-end-value`        | `error`                                                         | `starting:` の動きには終わりの値も設定する                                                      |
+| `performance/transition-names-property` | `error`                                                         | 手書きのトランジションには、ユーティリティが設定するプロパティを挙げる                          |
+| `radius/no-off-scale`                   | `error`                                                         | 角の半径はスケールから選ぶ                                                                      |
+| `type/no-off-scale`                     | `error`                                                         | 文字サイズはタイプスケールのいずれかの段階                                                      |
+| `type/mono-for-code`                    | `error`                                                         | 等幅フォントはコードにだけ使う                                                                  |
 
 オーバーライドは限定的で、ファイル単位で適用されます。テストと `src/platform/testing` の共有テストヘルパーは `no-magic-numbers`、`no-await-in-loop`、`unicorn/no-null`、`hydration/no-clock-or-locale-in-render`、`admin-data/no-literal-data` を緩和し、`src/presentation` と `src/hooks` は `typescript/consistent-return` をを緩和します。ルートファイルでは `sort-keys` を無効にしています。ルートのオプションは独自の順序に従うためです（[ルートファイル](/docs/conventions/routes)を参照）。`src/integrations/tanstack-table/table.features.ts` でも `sort-keys` を無効にしています。TanStack Table は各機能を、それを必要とするスロットより前に登録するよう求めているためです（[TanStack Table](/docs/integrations/tanstack-table)を参照）。また、管理画面のルート、コンポーネント、データファイルでは `admin-data/no-literal-data` を有効にしています（[管理ダッシュボード](/docs/features/admin-dashboard#real-data-only)を参照）。`src` 全体では `radius/no-off-scale`、`type/no-off-scale`、`type/mono-for-code` を有効にしています。`src/presentation/social-card.tsx` では `type/no-off-scale` を無効にしています。Takumi はソーシャルカードを固定サイズの画像として描画し、その文字サイズはページのタイプスケールではなくインラインスタイルで指定するためです（[テーマ](/docs/ui/theme#type-scale)を参照）。 3 つの `performance/` ルールも `src` 全体で有効です。クラスのルールを無効にするのは、そのルールが報告するクラスを持つファイルだけです。入力として持つこれらのルールと `cn` のテスト、そして自身のデータとして持つ角丸とタイプのプラグインです（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)と[無効または設定を変えたルール](/docs/testing/lint-and-format#lint-exceptions)を参照）。
 

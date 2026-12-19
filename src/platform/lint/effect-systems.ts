@@ -1,5 +1,6 @@
 import { type ESTree, defineRule } from "vite-plus/lint/plugins"
 
+import { childrenOf } from "./ast.ts"
 import { EFFECT_IMPORTS } from "./exceptions.ts"
 
 interface EffectSystem {
@@ -22,14 +23,6 @@ export const EFFECT_SYSTEMS: Readonly<Record<string, EffectSystem>> = {
 const EFFECT_NAMES: ReadonlySet<string> = new Set(EFFECT_IMPORTS.importNames)
 
 const FUNCTION_TYPES = new Set(["ArrowFunctionExpression", "FunctionDeclaration", "FunctionExpression"])
-
-const isNode = (value: unknown): value is ESTree.Node => typeof value === "object" && value !== null && "type" in value
-
-const childrenOf = (node: ESTree.Node): ESTree.Node[] =>
-  Object.entries(node)
-    .filter(([key]) => key !== "parent")
-    .flatMap(([, value]: [string, unknown]) => [value].flat())
-    .filter((value) => isNode(value))
 
 const returnsValue = (node: ESTree.Node): boolean =>
   (node.type === "ReturnStatement" && node.argument !== null) ||

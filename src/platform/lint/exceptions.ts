@@ -2,6 +2,7 @@ import { PROGRAM_FOLDERS } from "../programs.ts"
 import {
   BUILD_TIME_NODE_MODULES,
   EFFECT_FILES,
+  HAND_TYPED_PROPS_FILES,
   HOOK_REGISTERING_TESTS,
   OWN_SIGNATURE_FILES,
   PASS_THROUGH_FILES,
@@ -614,6 +615,13 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   },
   { criterion: LINT_CRITERION.PENDING, reason: "effects-pending", rule: "code-style/effect-external-system", scope: EFFECT_FILES },
   { criterion: LINT_CRITERION.PENDING, reason: "refs-pending", rule: "code-style/dom-only-refs", scope: VALUE_REF_FILES },
+  {
+    criterion: LINT_CRITERION.PENDING,
+    options: [{ pending: true }],
+    reason: "props-pending",
+    rule: "code-style/no-hand-typed-dom-props",
+    scope: HAND_TYPED_PROPS_FILES,
+  },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     options: [{ paths: [FORWARD_REF_IMPORT] }],

@@ -328,6 +328,10 @@ const lint = {
       rules: { "code-style/dom-only-refs": "error" },
     },
     {
+      files: ["src/presentation/components/custom/**", "src/presentation/emails/**"],
+      rules: { "code-style/no-hand-typed-dom-props": "error" },
+    },
+    {
       files: ["src/routes/**"],
       rules: { "code-style/route-option-order": "error" },
     },

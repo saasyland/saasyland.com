@@ -2,6 +2,7 @@ import { type ESTree, type SourceCode, definePlugin, defineRule } from "vite-plu
 
 import { domOnlyRefs } from "./dom-refs.ts"
 import { effectExternalSystem } from "./effect-systems.ts"
+import { noHandTypedDomProps } from "./hand-typed-props.ts"
 import { noPassThroughProps } from "./pass-through-props.ts"
 
 const SHEBANG = "Shebang"
@@ -769,6 +770,7 @@ export default definePlugin({
     "effect-external-system": effectExternalSystem,
     "named-arguments": namedArguments,
     "no-comments": noComments,
+    "no-hand-typed-dom-props": noHandTypedDomProps,
     "no-multiline-ternary": noMultilineTernary,
     "no-pass-through-props": noPassThroughProps,
     "no-undefined-branch": noUndefinedBranch,

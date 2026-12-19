@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -49,7 +48,7 @@ const ORDERS = [
 ]
 
 const LICENSES = [
-  licenseRow({ activatedAt: RECENTLY, deliveredAt: RECENTLY, id: "lic-recent", purchaseCreatedAt: RECENTLY, userId: JSON_NULL }),
+  licenseRow({ activatedAt: RECENTLY, deliveredAt: RECENTLY, id: "lic-recent", purchaseCreatedAt: RECENTLY, userId: null }),
   licenseRow({
     activatedAt: LAST_QUARTER,
     id: "lic-refunded",
@@ -57,9 +56,9 @@ const LICENSES = [
     polarLicenseKeyId: "polar-2",
     purchaseCreatedAt: LAST_QUARTER,
     status: LICENSE_STATUS.REFUNDED,
-    userId: JSON_NULL,
+    userId: null,
   }),
-  licenseRow({ id: "lic-idle", key: "key-3", polarLicenseKeyId: "polar-3", purchaseCreatedAt: LAST_QUARTER, userId: JSON_NULL }),
+  licenseRow({ id: "lic-idle", key: "key-3", polarLicenseKeyId: "polar-3", purchaseCreatedAt: LAST_QUARTER, userId: null }),
 ]
 
 const SUBSCRIPTIONS = [

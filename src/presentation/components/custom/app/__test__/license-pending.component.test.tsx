@@ -4,7 +4,6 @@ import { QueryClient } from "@tanstack/react-query"
 import { cleanup } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup } from "~/src/platform/testing/lib/skeleton"
 
@@ -199,7 +198,7 @@ describe("license skeletons of a license owner", () => {
 
   it("leaves the machine card out until the key exists and keeps the offer next to a refunded license", () => {
     const container = renderAt({
-      owned: licenseRow({ polarLicenseKeyId: JSON_NULL, status: LICENSE_STATUS.REVOKED }),
+      owned: licenseRow({ polarLicenseKeyId: null, status: LICENSE_STATUS.REVOKED }),
       path: "/app/license",
       ui: <AppLicensePending />,
     })

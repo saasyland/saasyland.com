@@ -4,7 +4,6 @@ import { act, render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -29,12 +28,12 @@ const AT = new Date("2026-11-20T09:00:00.000Z")
 const CHECKOUT_ID = "0f3c2b1a-1234-4abc-8def-0123456789ab"
 
 const licenseOf = (overrides: Partial<Pick<License["select"], "activatedAt" | "deliveredAt" | "status">> = {}) => ({
-  activatedAt: JSON_NULL,
+  activatedAt: null,
   createdAt: AT,
-  deliveredAt: JSON_NULL,
+  deliveredAt: null,
   id: "license-1",
-  lessonOpenedAt: JSON_NULL,
-  openedLessonId: JSON_NULL,
+  lessonOpenedAt: null,
+  openedLessonId: null,
   polarCustomerId: "customer-1",
   polarLicenseKeyId: "key-1",
   polarOrderId: "order-1",
@@ -43,7 +42,7 @@ const licenseOf = (overrides: Partial<Pick<License["select"], "activatedAt" | "d
   tier: LICENSE_TIER.CORE,
   updatedAt: AT,
   userId: "user-1",
-  withdrawalConsentAt: JSON_NULL,
+  withdrawalConsentAt: null,
   ...overrides,
 })
 

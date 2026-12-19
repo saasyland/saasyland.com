@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -56,7 +55,7 @@ describe("get-current-orders", () => {
           total: { amount: 199, currency: "USD" },
         },
         {
-          checkoutId: JSON_NULL,
+          checkoutId: null,
           description: "Agency",
           id: PARTLY_REFUNDED_AGENCY.id,
           invoiceNumber: PARTLY_REFUNDED_AGENCY.invoiceNumber,

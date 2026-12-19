@@ -6,7 +6,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 
@@ -52,7 +51,7 @@ const machine = ({ id, label }: { readonly id: string; readonly label: string })
   label,
   license_key_id: POLAR_LICENSE_KEY_ID,
   meta: {},
-  modified_at: JSON_NULL,
+  modified_at: null,
 })
 
 const renderActivations = () => {
@@ -125,7 +124,7 @@ describe("a licence whose key is gone while its machines show", () => {
   it("offers no slot to free", async () => {
     const { queryClient } = renderActivations()
     queryClient.setQueryData(currentLicenseQuery.queryKey, {
-      license: licenseRow({ polarLicenseKeyId: JSON_NULL, tier: LICENSE_TIER.CORE }),
+      license: licenseRow({ polarLicenseKeyId: null, tier: LICENSE_TIER.CORE }),
     })
 
     expect(await screen.findByText(LAPTOP)).toBeVisible()
@@ -191,7 +190,7 @@ describe("freeing a machine's slot", () => {
     const request = Promise.withResolvers<{ deactivated: true }>()
     deactivateMock.mockReturnValueOnce(request.promise)
     vi.spyOn(toast, "error").mockReturnValue(0)
-    activationsMock.mockResolvedValue({ activations: [machine({ id: "activation-2", label: WORKSTATION })], limitActivations: JSON_NULL })
+    activationsMock.mockResolvedValue({ activations: [machine({ id: "activation-2", label: WORKSTATION })], limitActivations: null })
     const { user } = renderActivations()
 
     expect(await screen.findByText("1 in use")).toBeVisible()

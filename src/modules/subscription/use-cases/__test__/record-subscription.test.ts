@@ -4,7 +4,6 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { type PolarProduct, polarCustomer, polarSubscription } from "~/src/platform/testing/lib/polar"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -83,7 +82,7 @@ describe("recording a Polar subscription", () => {
       currency: DEFAULT_CURRENCY_CODE.toLowerCase(),
       currentPeriodEnd: new Date(PERIOD_END),
       customerId: started.customer_id,
-      endedAt: JSON_NULL,
+      endedAt: null,
       id: started.id,
       productId: PRODUCT.id,
       productName: PRODUCT.name,
@@ -104,7 +103,7 @@ describe("recording a Polar subscription", () => {
     expect(await storedSubscription(started.id)).toMatchObject({
       cancelAtPeriodEnd: true,
       changedAt: new Date(CANCELED_AT),
-      endedAt: JSON_NULL,
+      endedAt: null,
       status: POLAR_SUBSCRIPTION_STATUS.ACTIVE,
     })
 
@@ -142,13 +141,13 @@ describe("recording a Polar subscription", () => {
   it("keeps a subscription that has not started yet without a start", async () => {
     const incomplete = {
       ...startedSubscription(await createAccount()),
-      started_at: JSON_NULL,
+      started_at: null,
       status: POLAR_SUBSCRIPTION_STATUS.INCOMPLETE,
     }
 
     await recordSubscription(incomplete)
 
-    expect(await storedSubscription(incomplete.id)).toMatchObject({ startedAt: JSON_NULL, status: POLAR_SUBSCRIPTION_STATUS.INCOMPLETE })
+    expect(await storedSubscription(incomplete.id)).toMatchObject({ startedAt: null, status: POLAR_SUBSCRIPTION_STATUS.INCOMPLETE })
   })
 
   it("records a trial that ends without a payment as trial_ended, so it is never read as trialing or active", async () => {
@@ -167,13 +166,13 @@ describe("recording a Polar subscription", () => {
 describe("the account of a recorded subscription", () => {
   it.each([
     ["names no account", crypto.randomUUID()],
-    ["is missing", JSON_NULL],
+    ["is missing", null],
   ])("stays empty when the customer's external ID %s", async (_case, externalId) => {
     const started = startedSubscription(externalId)
 
     await recordSubscription(started)
 
-    expect(await storedSubscription(started.id)).toMatchObject({ id: started.id, userId: JSON_NULL })
+    expect(await storedSubscription(started.id)).toMatchObject({ id: started.id, userId: null })
   })
 
   it("stays empty when the account was deleted before the subscription arrived", async () => {
@@ -183,7 +182,7 @@ describe("the account of a recorded subscription", () => {
 
     await recordSubscription(started)
 
-    expect(await storedSubscription(started.id)).toMatchObject({ id: started.id, userId: JSON_NULL })
+    expect(await storedSubscription(started.id)).toMatchObject({ id: started.id, userId: null })
   })
 
   it("empties when the account is deleted and stays empty for later versions of the subscription", async () => {
@@ -192,9 +191,9 @@ describe("the account of a recorded subscription", () => {
     await recordSubscription(started)
 
     await db.delete(user).where(eq(user.id, subscriber))
-    expect(await storedSubscription(started.id)).toMatchObject({ userId: JSON_NULL })
+    expect(await storedSubscription(started.id)).toMatchObject({ userId: null })
 
     await recordSubscription(canceled(started))
-    expect(await storedSubscription(started.id)).toMatchObject({ cancelAtPeriodEnd: true, userId: JSON_NULL })
+    expect(await storedSubscription(started.id)).toMatchObject({ cancelAtPeriodEnd: true, userId: null })
   })
 })

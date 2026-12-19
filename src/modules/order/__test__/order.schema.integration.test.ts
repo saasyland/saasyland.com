@@ -2,7 +2,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 
@@ -32,7 +31,7 @@ describe("order table in D1", () => {
     })
 
     await expect(db.select().from(user).where(eq(user.id, buyer.userId))).resolves.toStrictEqual([])
-    await expect(storedOrders(row.id)).resolves.toStrictEqual([{ ...placed, userId: JSON_NULL }])
+    await expect(storedOrders(row.id)).resolves.toStrictEqual([{ ...placed, userId: null }])
   })
 
   it("stores an order of a customer who has no account", async () => {
@@ -40,7 +39,7 @@ describe("order table in D1", () => {
 
     await db.insert(order).values(row)
 
-    await expect(storedOrders(row.id)).resolves.toMatchObject([{ id: row.id, userId: JSON_NULL }])
+    await expect(storedOrders(row.id)).resolves.toMatchObject([{ id: row.id, userId: null }])
   })
 
   it("refuses an order linked to an account that does not exist", async () => {

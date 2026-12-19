@@ -1,7 +1,6 @@
 import { PolarClientError } from "@polar-sh/sdk"
 import { describe, expect, it } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createPolarOrder, revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
@@ -187,11 +186,11 @@ const copyWithoutAmounts = async (license: ReturnType<typeof coreHolder>) => {
   await copyOrder({
     customerId: license.polarCustomerId,
     overrides: {
-      discountAmount: JSON_NULL,
+      discountAmount: null,
       id: live.id,
-      netAmount: JSON_NULL,
-      refundedTaxAmount: JSON_NULL,
-      subtotalAmount: JSON_NULL,
+      netAmount: null,
+      refundedTaxAmount: null,
+      subtotalAmount: null,
     },
   })
 }

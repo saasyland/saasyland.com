@@ -3,7 +3,6 @@ import { act, cleanup, fireEvent, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -109,7 +108,7 @@ beforeEach(() => {
   vi.useFakeTimers()
   notifyManager.setScheduler(queueMicrotask)
   currentLicenseMock.mockReset().mockResolvedValue({ license: undefined })
-  licenseKeyMock.mockReset().mockResolvedValue({ key: JSON_NULL })
+  licenseKeyMock.mockReset().mockResolvedValue({ key: null })
   sessionRequest.mockReset().mockResolvedValue(session)
   triggerConfettiMock.mockReset()
 })

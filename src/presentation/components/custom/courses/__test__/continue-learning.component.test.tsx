@@ -5,7 +5,6 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -26,7 +25,7 @@ const NOW = new Date("2026-12-13T09:00:00.000Z")
 
 const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["currentCourse"] => ({
   completed: 0,
-  cover: JSON_NULL,
+  cover: null,
   createdAt: CREATED,
   icon: COURSE_ICON.BOOK_OPEN,
   id: "course-1",

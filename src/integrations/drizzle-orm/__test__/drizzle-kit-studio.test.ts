@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs"
-import { describe, expect, it } from "vitest"
+import { describe, expect, it } from "vite-plus/test"
 
 const DRIZZLE_KIT_CLI = "node_modules/drizzle-kit/bin.cjs"
 

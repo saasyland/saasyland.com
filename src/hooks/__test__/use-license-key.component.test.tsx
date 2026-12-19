@@ -5,7 +5,6 @@ import { IntlProvider } from "use-intl/react"
 import { beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -52,7 +51,7 @@ const renderProbe = () =>
   })
 
 beforeEach(() => {
-  licenseKeyMock.mockReset().mockResolvedValue({ key: JSON_NULL })
+  licenseKeyMock.mockReset().mockResolvedValue({ key: null })
 })
 
 it("polls for a key being issued, stops after the wait with the support address, and checks again on request", async () => {

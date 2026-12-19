@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -62,7 +61,7 @@ describe("get-current-subscriptions", () => {
         {
           cancelAtPeriodEnd: false,
           currentPeriodEnd: MONTHLY.currentPeriodEnd,
-          endedAt: JSON_NULL,
+          endedAt: null,
           id: MONTHLY.id,
           price: { amount: 29, currency: "USD" },
           productName: MONTHLY.productName,

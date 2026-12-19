@@ -4,8 +4,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { act, render, screen } from "@testing-library/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
-
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { Route as RootRoute } from "~/src/routes/__root"
@@ -58,7 +56,7 @@ const renderSignIn = async ({
 }
 
 beforeEach(() => {
-  sessionRequest.mockReset().mockResolvedValue(JSON_NULL)
+  sessionRequest.mockReset().mockResolvedValue(null)
   vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
   vi.stubGlobal(
     "matchMedia",

@@ -4,7 +4,6 @@ import { QueryClient } from "@tanstack/react-query"
 import { cleanup } from "@testing-library/react"
 import { afterEach, describe, expect, it } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 import { busyMarkup } from "~/src/platform/testing/lib/skeleton"
 
@@ -33,10 +32,10 @@ interface Cache {
 }
 
 const orderOf = (id: string): Order["currentOrder"] => ({
-  checkoutId: JSON_NULL,
+  checkoutId: null,
   description: "Starter kit",
   id,
-  invoiceNumber: JSON_NULL,
+  invoiceNumber: null,
   placedAt: new Date("2026-11-19T09:00:00.000Z"),
   refunded: { amount: 0, currency: "USD" },
   status: POLAR_ORDER_STATUS.PAID,
@@ -46,7 +45,7 @@ const orderOf = (id: string): Order["currentOrder"] => ({
 const subscriptionOf = (id: string): Subscription["current"] => ({
   cancelAtPeriodEnd: false,
   currentPeriodEnd: new Date("2026-12-16T10:00:00.000Z"),
-  endedAt: JSON_NULL,
+  endedAt: null,
   id,
   price: { amount: 19, currency: "USD" },
   productName: "Team plan",

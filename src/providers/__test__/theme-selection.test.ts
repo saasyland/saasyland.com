@@ -1,8 +1,6 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
-
 import { getStoredTheme, isThemeSelection } from "~/src/providers/theme-provider"
 
 import { THEME } from "~/src/presentation/theme"
@@ -19,7 +17,7 @@ describe("theme value guard", () => {
     expect.hasAssertions()
     expect(isThemeSelection(Number.NaN)).toBe(false)
     expect(isThemeSelection("invalid-theme")).toBe(false)
-    expect(isThemeSelection(JSON_NULL)).toBe(false)
+    expect(isThemeSelection(null)).toBe(false)
   })
 })
 

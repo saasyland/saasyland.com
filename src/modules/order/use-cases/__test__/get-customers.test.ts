@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -96,7 +95,7 @@ describe("get-customers", () => {
   })
 
   it("keeps the account of a customer whose first orders arrived before the account was linked", async () => {
-    await db.insert(order).values({ ...PAID_CORE, id: "ord_before_link", userId: JSON_NULL })
+    await db.insert(order).values({ ...PAID_CORE, id: "ord_before_link", userId: null })
 
     const { rows } = await executeQuery(getCustomersPageQuery())
 
@@ -165,7 +164,7 @@ describe("get-customers on a full page", () => {
   it("reads the revenue of a page of the largest size, which binding each customer would push past D1's 100 parameters", async () => {
     const bulkCustomerIds = Array.from({ length: MAX_PAGE_SIZE }, (_, index) => `cus_bulk_${String(index).padStart(3, "0")}`)
     for (const customerId of bulkCustomerIds) {
-      await db.insert(order).values({ ...PAID_CORE, customerId, id: `ord_${customerId}`, placedAt: LATEST_ORDER_AT, userId: JSON_NULL })
+      await db.insert(order).values({ ...PAID_CORE, customerId, id: `ord_${customerId}`, placedAt: LATEST_ORDER_AT, userId: null })
     }
 
     const { rows } = await executeQuery(getCustomersPageQuery({ pageSize: MAX_PAGE_SIZE }))

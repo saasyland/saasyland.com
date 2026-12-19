@@ -3,7 +3,6 @@ import { screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -39,16 +38,16 @@ const machine = (id: string) => ({
   label: id,
   license_key_id: "key-1",
   meta: {},
-  modified_at: JSON_NULL,
+  modified_at: null,
 })
 
 const licenseOf = (overrides: Partial<Pick<License["select"], "polarLicenseKeyId" | "status">> = {}) => ({
-  activatedAt: JSON_NULL,
+  activatedAt: null,
   createdAt: new Date("2026-11-20T09:00:00.000Z"),
-  deliveredAt: JSON_NULL,
+  deliveredAt: null,
   id: "license-1",
-  lessonOpenedAt: JSON_NULL,
-  openedLessonId: JSON_NULL,
+  lessonOpenedAt: null,
+  openedLessonId: null,
   polarCustomerId: "customer-1",
   polarLicenseKeyId: "key-1",
   polarOrderId: "order-1",
@@ -57,7 +56,7 @@ const licenseOf = (overrides: Partial<Pick<License["select"], "polarLicenseKeyId
   tier: LICENSE_TIER.COMPLETE,
   updatedAt: new Date("2026-11-20T09:00:00.000Z"),
   userId: "user-1",
-  withdrawalConsentAt: JSON_NULL,
+  withdrawalConsentAt: null,
   ...overrides,
 })
 
@@ -93,7 +92,7 @@ describe("licence summary", () => {
   })
 
   it("says how many machines use a licence without a limit, and when Polar cannot say", async () => {
-    activationsMock.mockResolvedValueOnce({ activations: [machine("laptop")], limitActivations: JSON_NULL })
+    activationsMock.mockResolvedValueOnce({ activations: [machine("laptop")], limitActivations: null })
     const { unmount } = renderSummary(licenseOf())
     expect(await screen.findByText(/^1\smachine in use, no limit$/u)).toBeVisible()
     unmount()
@@ -104,7 +103,7 @@ describe("licence summary", () => {
   })
 
   it("says a key is being issued and names a refunded licence", () => {
-    const { unmount } = renderSummary(licenseOf({ polarLicenseKeyId: JSON_NULL }))
+    const { unmount } = renderSummary(licenseOf({ polarLicenseKeyId: null }))
     expect(screen.getByText(statusCard.pending)).toBeVisible()
     expect(screen.getByText(licenseMessages.pending)).toBeVisible()
     unmount()
@@ -128,7 +127,7 @@ describe("licence summary", () => {
   it("loads the licence and starts loading the machines only once a key is issued", async () => {
     const queryClient = new QueryClient()
     const query = vi.spyOn(queryClient, "query")
-    queryClient.setQueryData(currentLicenseQuery.queryKey, { license: licenseOf({ polarLicenseKeyId: JSON_NULL }) })
+    queryClient.setQueryData(currentLicenseQuery.queryKey, { license: licenseOf({ polarLicenseKeyId: null }) })
     await loadLicenseSummary({ queryClient })
     expect(query).toHaveBeenCalledOnce()
 

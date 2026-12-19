@@ -6,8 +6,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
-
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -188,7 +186,7 @@ afterEach(() => {
 
 describe("customer workspace routes", () => {
   it("redirects guests before loading account or overview data", async () => {
-    sessionRequest.mockResolvedValue(JSON_NULL)
+    sessionRequest.mockResolvedValue(null)
     const { router } = await renderApp({ path: ROUTES.APP.INDEX })
     expect(await screen.findByRole("heading", { name: "Sign in required" })).toBeVisible()
     expect(router.state.location.pathname).toBe(ROUTES.AUTH.SIGN_IN)

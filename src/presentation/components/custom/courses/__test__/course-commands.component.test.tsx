@@ -2,8 +2,6 @@ import type { QueryClient } from "@tanstack/react-query"
 import { within } from "@testing-library/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
-
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
@@ -18,7 +16,7 @@ import { ROUTES } from "~/src/routes"
 
 const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["currentCourse"] => ({
   completed: 0,
-  cover: JSON_NULL,
+  cover: null,
   createdAt: new Date("2026-10-01T09:00:00.000Z"),
   icon: COURSE_ICON.BOOK_OPEN,
   id: "course-1",

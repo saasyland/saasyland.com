@@ -6,7 +6,6 @@ import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -86,7 +85,7 @@ describe("email verification banner", () => {
   })
 
   it("shows nothing when the session is gone", () => {
-    renderBanner(JSON_NULL)
+    renderBanner(null)
     expect(screen.queryByRole("region")).toBeNull()
   })
 

@@ -8,7 +8,6 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -98,7 +97,7 @@ const resendButton = (name: string) => screen.findByRole("button", { name: new R
 beforeEach(() => {
   vi.clearAllMocks()
   vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})
-  sessionRequest.mockReset().mockResolvedValue(JSON_NULL)
+  sessionRequest.mockReset().mockResolvedValue(null)
   resendMock.mockReset().mockResolvedValue({ sent: true })
   changeEmailMock.mockReset().mockResolvedValue({ status: true })
   vi.spyOn(toast, "success").mockReturnValue(0)

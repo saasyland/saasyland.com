@@ -17,7 +17,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
 import { pageLeavingScript } from "~/src/platform/page-leaving"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
@@ -129,7 +128,7 @@ const renderAuth = async (path: string) => {
 }
 
 beforeEach(() => {
-  sessionRequest.mockReset().mockResolvedValue(JSON_NULL)
+  sessionRequest.mockReset().mockResolvedValue(null)
   accountsRequest.mockReset().mockResolvedValue([{ createdAt: new Date(), id: "credential-account", providerId: AUTH_PROVIDER.CREDENTIAL }])
   sendVerificationEmail.mockReset().mockResolvedValue({ sent: true })
   vi.spyOn(globalThis, "scrollTo").mockImplementation(() => {})

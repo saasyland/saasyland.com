@@ -3,7 +3,6 @@ import { act, cleanup, fireEvent, screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -62,13 +61,13 @@ const unconfirmedSession = { ...confirmedSession, user: { ...confirmedSession.us
 const UNCONFIRMED_KEY = { key: undefined }
 
 const license = (fields: Partial<License["select"]> = {}): License["select"] => ({
-  activatedAt: JSON_NULL,
+  activatedAt: null,
   createdAt: new Date("2026-11-13T10:00:00Z"),
-  deliveredAt: JSON_NULL,
+  deliveredAt: null,
   id: "license-1",
   key: LICENSE_KEY,
-  lessonOpenedAt: JSON_NULL,
-  openedLessonId: JSON_NULL,
+  lessonOpenedAt: null,
+  openedLessonId: null,
   polarCustomerId: "customer-1",
   polarLicenseKeyId: "polar-license-1",
   polarOrderId: "order-1",
@@ -77,7 +76,7 @@ const license = (fields: Partial<License["select"]> = {}): License["select"] => 
   tier: LICENSE_TIER.COMPLETE,
   updatedAt: new Date("2026-11-13T10:00:00Z"),
   userId: "user-1",
-  withdrawalConsentAt: JSON_NULL,
+  withdrawalConsentAt: null,
   ...fields,
 })
 
@@ -188,9 +187,9 @@ describe("the steps from a licence to a first project", () => {
   })
 
   it("says the key is on its way and shows it as soon as it is issued", async () => {
-    const pending = license({ key: JSON_NULL, polarLicenseKeyId: JSON_NULL })
+    const pending = license({ key: null, polarLicenseKeyId: null })
     currentLicenseMock.mockResolvedValue({ license: pending })
-    licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
+    licenseKeyMock.mockResolvedValue({ key: null })
     renderChecklist({ owned: pending })
 
     expect(within(checklist()).getByText(setup.steps.key.pending)).toBeVisible()
@@ -205,9 +204,9 @@ describe("the steps from a licence to a first project", () => {
   })
 
   it("stops waiting for a key that does not arrive and offers to check again", async () => {
-    const pending = license({ key: JSON_NULL, polarLicenseKeyId: JSON_NULL })
+    const pending = license({ key: null, polarLicenseKeyId: null })
     currentLicenseMock.mockResolvedValue({ license: pending })
-    licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
+    licenseKeyMock.mockResolvedValue({ key: null })
     renderChecklist({ owned: pending })
 
     await advance(LICENSE_KEY_WAIT_MS)

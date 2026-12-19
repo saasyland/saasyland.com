@@ -80,7 +80,6 @@ export const SYNC_NODE_MODULES = [
 export const OWN_SIGNATURE_FILES = [
   "src/hooks/use-stack-names.ts",
   "src/lib/__test__/navigation-focus.component.test.ts",
-  "src/modules/license/license.rewrite.ts",
   "src/presentation/components/custom/__test__/cli-roadmap.component.test.tsx",
   "src/presentation/components/custom/admin/courses/lesson-dialog.tsx",
   "src/presentation/components/custom/admin/dashboard/charts-pending.tsx",

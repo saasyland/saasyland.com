@@ -44,7 +44,7 @@ const fetchHandler = vi.hoisted(() => vi.fn<(request: Request, options: { contex
 
 const rewriteHandlers = vi.hoisted(() => vi.fn<(selector: string, handlers: HTMLRewriterElementContentHandlers) => void>())
 const transformPage = vi.hoisted(() => vi.fn<(page: Response) => Response>())
-const starCountRewrite = vi.hoisted(() => vi.fn((page: Response, _context: { locale: string }) => page))
+const starCountRewrite = vi.hoisted(() => vi.fn(({ page }: { locale: string; page: Response }) => page))
 const starCountRefresh = vi.hoisted(() => vi.fn<() => Promise<void>>())
 
 class TestHTMLRewriter implements HTMLRewriter {
@@ -571,7 +571,7 @@ it("writes the star count into every document in the locale of the page", async 
 
   await worker.fetch(new Request("http://localhost/pl-PL/docs"), env)
 
-  expect(starCountRewrite.mock.calls.map(([, context]) => context.locale)).toStrictEqual(["pl-PL"])
+  expect(starCountRewrite.mock.calls.map(([{ locale }]) => locale)).toStrictEqual(["pl-PL"])
 })
 
 it.each([

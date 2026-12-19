@@ -316,6 +316,14 @@ tester.run("named-arguments", namedArguments, {
       errors: [named],
     },
     { code: "interface Steps {}\nconst steps: readonly Steps[] = [{ add: (total, item) => total + item }]", errors: [named] },
+    { code: "type Rewrite = (page, context) => Response\nconst rewrite = ((page, context) => page) satisfies Rewrite", errors: [named] },
+    { code: "type Rewrite = (page, context) => Response\nconst rewrite = ((page, context) => page) as Rewrite", errors: [named] },
+    { code: "interface Rewrite {}\nconst rewrites: readonly Rewrite[] = [(page, context) => page]", errors: [named] },
+    { code: "const steps = [, (total, item) => total + item]", errors: [named] },
+    {
+      code: "const cache = { get: ((key, type) => read({ key, type })) satisfies (key: string, type: string) => unknown }",
+      errors: [named],
+    },
   ],
   valid: [
     "class Store {\n  handlers: Handlers = { save: (key, value) => write(key, value) }\n}",
@@ -359,5 +367,9 @@ tester.run("named-arguments", namedArguments, {
       code: "type Comparator = (first: number, second: number) => number\nconst byValue: Comparator = (first, second) => first - second",
       options: [{ allowOwnSignatures: true }],
     },
+    "const fetch = ((request, env) => respond({ env, request })) satisfies ExportedHandlerFetchHandler",
+    "const handlers: Handlers = [(request, env) => respond({ env, request })]",
+    "const steps = [((first, second) => first - second) satisfies Comparator, ...defaults, limit]",
+    'const cache = { put: ((key, value) => write({ key, value })) satisfies KVNamespace["put"] }',
   ],
 })

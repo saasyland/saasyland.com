@@ -103,7 +103,11 @@ const rewrite = ({ cookie, country, locale = "en-US" }: { cookie?: string; count
     headers.set("Cookie", cookie)
   }
 
-  return rewriteTierPrices(new Response("<html><body></body></html>"), { locale, request: new Request("https://localhost/", { headers }) })
+  return rewriteTierPrices({
+    locale,
+    page: new Response("<html><body></body></html>"),
+    request: new Request("https://localhost/", { headers }),
+  })
 }
 
 const stampOf = async () => {

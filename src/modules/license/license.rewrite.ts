@@ -28,12 +28,13 @@ import { decodeJson, toScriptJson } from "~/src/lib/script-json"
 
 type RewriterElement = Parameters<NonNullable<Parameters<HTMLRewriter["on"]>[1]["element"]>>[0]
 
-interface SlotText {
+interface Slot {
+  readonly element: RewriterElement
   readonly locale: SupportedLocale
   readonly prices: TierPrices
 }
 
-type Fill = (element: RewriterElement, text: SlotText) => string | false | undefined
+type Fill = (slot: Slot) => string | false | undefined
 
 const productNodeSchema = zod.looseObject({
   "@type": zod.literal("Product"),
@@ -74,30 +75,30 @@ const tierAmounts = ({
 }) => amountsFor({ prices, tier: element.getAttribute(attribute) })
 
 const FILLS: Readonly<Record<string, Fill>> = {
-  [TIER_PRICE_SLOT.HOURS]: (element, { locale, prices }) => {
+  [TIER_PRICE_SLOT.HOURS]: ({ element, locale, prices }) => {
     const amounts = tierAmounts({ attribute: TIER_PRICE_SLOT.HOURS, element, prices })
 
     return amounts && formatNumber({ locale, options: TIER_HOURS_FORMAT, value: priceInHours(amounts.regular) })
   },
 
-  [TIER_PRICE_SLOT.PRICE]: (element, { locale, prices }) => {
+  [TIER_PRICE_SLOT.PRICE]: ({ element, locale, prices }) => {
     const amounts = tierAmounts({ attribute: TIER_PRICE_SLOT.PRICE, element, prices })
 
     return amounts && formatNumber({ locale, options: tierPriceFormat(prices.currency), value: amounts.regular })
   },
 
-  [TIER_PRICE_SLOT.REGION]: (_element, { locale, prices }) => prices.region && regionName({ country: prices.region.country, locale }),
+  [TIER_PRICE_SLOT.REGION]: ({ locale, prices }) => prices.region && regionName({ country: prices.region.country, locale }),
 
-  [TIER_PRICE_SLOT.REGIONAL_DISCOUNT]: (_element, { locale, prices }) =>
+  [TIER_PRICE_SLOT.REGIONAL_DISCOUNT]: ({ locale, prices }) =>
     prices.region && formatNumber({ locale, options: REGIONAL_DISCOUNT_FORMAT, value: prices.region.discount }),
 
-  [TIER_PRICE_SLOT.REGIONAL_PRICE]: (element, { locale, prices }) => {
+  [TIER_PRICE_SLOT.REGIONAL_PRICE]: ({ element, locale, prices }) => {
     const amounts = tierAmounts({ attribute: TIER_PRICE_SLOT.REGIONAL_PRICE, element, prices })
 
     return amounts?.regional !== undefined && formatNumber({ locale, options: tierPriceFormat(prices.currency), value: amounts.regional })
   },
 
-  [TIER_PRICE_SLOT.REGIONAL_TEXT]: (element, { prices }) => prices.region && (element.getAttribute(TIER_PRICE_SLOT.REGIONAL_TEXT) ?? ""),
+  [TIER_PRICE_SLOT.REGIONAL_TEXT]: ({ element, prices }) => prices.region && (element.getAttribute(TIER_PRICE_SLOT.REGIONAL_TEXT) ?? ""),
 }
 
 const withOffers = ({ json, prices }: { readonly json: string; readonly prices: TierPrices | undefined }): string => {
@@ -132,10 +133,15 @@ const withOffers = ({ json, prices }: { readonly json: string; readonly prices: 
   return toScriptJson({ ...graph, "@graph": nodes })
 }
 
-export const rewriteTierPrices = ((
-  page: Response,
-  { locale, request }: { readonly locale: SupportedLocale; readonly request: Request },
-): Response => {
+export const rewriteTierPrices = (({
+  locale,
+  page,
+  request,
+}: {
+  readonly locale: SupportedLocale
+  readonly page: Response
+  readonly request: Request
+}): Response => {
   const country = requestCountry(request.headers)
   const loading = readPriceSnapshot().then((snapshot) => snapshot && tierPricesFor({ country, snapshot }))
   const declined = readCookie({ header: request.headers.get("Cookie"), name: PPP_COOKIE }) === PPP_DECLINED
@@ -181,7 +187,7 @@ export const rewriteTierPrices = ((
     rewriter.on(`[${attribute}]`, {
       element: async (element) => {
         const prices = await loading
-        const text = prices && fill(element, { locale, prices })
+        const text = prices && fill({ element, locale, prices })
 
         if (typeof text === "string") {
           element.setInnerContent(text)

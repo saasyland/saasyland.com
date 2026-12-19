@@ -592,6 +592,13 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     rule: "code-style/named-arguments",
     scope: OWN_SIGNATURE_FILES,
   },
+  {
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    options: [{ allowOwnSignatures: true }],
+    reason: "overloaded-platform-double",
+    rule: "code-style/named-arguments",
+    scope: ["src/platform/testing/mocks/cloudflare.ts"],
+  },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "react/jsx-max-depth", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "import/no-cycle", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.LIMIT, options: [{ max: 800 }], reason: "measured-limit", rule: "max-lines", scope: LINT_SCOPE.ALL },

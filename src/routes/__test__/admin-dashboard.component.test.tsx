@@ -51,14 +51,14 @@ beforeAll(() => TimeSeriesBars.preload?.())
 
 afterEach(() => vi.restoreAllMocks())
 
-const EMPTY_PERIOD_FIGURES: readonly ((queryClient: QueryClient, period: Period) => void)[] = [
-  (queryClient, period) => {
+const EMPTY_PERIOD_FIGURES: readonly ((seed: { readonly period: Period; readonly queryClient: QueryClient }) => void)[] = [
+  ({ period, queryClient }) => {
     queryClient.setQueryData(revenueQuery({ period }).queryKey, { bucket: TIME_BUCKET.DAY, currencies: [] })
   },
-  (queryClient, period) => {
+  ({ period, queryClient }) => {
     queryClient.setQueryData(newLearnersQuery({ period }).queryKey, { current: 0, previous: 0 })
   },
-  (queryClient, period) => {
+  ({ period, queryClient }) => {
     queryClient.setQueryData(newSubscribersQuery({ period }).queryKey, { current: 0, previous: 0 })
   },
 ]
@@ -82,7 +82,7 @@ const seedPeriod = ({
     total: signups,
   })
   for (const seedFigures of EMPTY_PERIOD_FIGURES) {
-    seedFigures(queryClient, period)
+    seedFigures({ period, queryClient })
   }
 }
 

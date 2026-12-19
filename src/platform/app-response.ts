@@ -88,7 +88,7 @@ export const appResponse = async ({ env, request }: { readonly env: Cloudflare.E
   const document = await foldInSequence({
     initial: page,
     items: DOCUMENT_REWRITES,
-    step: ({ item: rewrite, state }) => rewrite(state, { locale, request }),
+    step: ({ item: rewrite, state }) => rewrite({ locale, page: state, request }),
   })
 
   return { policy, response: document }

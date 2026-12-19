@@ -385,6 +385,14 @@ type ContextNode = ESTree.ArrayExpression | ESTree.ObjectExpression | ESTree.Obj
 
 const isFunctionValue = (node: ESTree.Node): node is FunctionNode => FUNCTION_VALUES.has(node.type)
 
+const unwrapped = (node: ESTree.Node): ESTree.Node => {
+  if (node.type === "TSSatisfiesExpression" || node.type === "TSAsExpression") {
+    return unwrapped(node.expression)
+  }
+
+  return node
+}
+
 const takesPositionalArguments = (fn: FunctionNode): boolean =>
   fn.params.filter((param) => param.type !== "Identifier" || param.name !== "this").length > POSITIONAL_PARAMETERS
 
@@ -703,6 +711,19 @@ export const namedArguments = defineRule({
     }
 
     return {
+      ArrayExpression: (node) => {
+        if (isContextual({ names, node })) {
+          return
+        }
+
+        for (const element of node.elements) {
+          const value = element && unwrapped(element)
+          if (value && isFunctionValue(value) && !isContextual({ names, node: value })) {
+            check({ fn: value, name: value })
+          }
+        }
+      },
+
       FunctionDeclaration: (node) => {
         if (node.id && node.body && !isPassedToExternal({ declaration: node, name: node.id })) {
           check({ fn: node, name: node.id })
@@ -723,23 +744,26 @@ export const namedArguments = defineRule({
           return
         }
 
-        for (const property of node.properties) {
-          if (property.type === "Property" && isFunctionValue(property.value)) {
-            check({ fn: property.value, name: property.key })
+        for (const property of node.properties.filter((member) => member.type === "Property")) {
+          const value = unwrapped(property.value)
+          if (isFunctionValue(value) && !isContextual({ names, node: value })) {
+            check({ fn: value, name: property.key })
           }
         }
       },
 
       VariableDeclarator: (node) => {
         const { id, init } = node
+
+        const value = init && unwrapped(init)
         if (
           id.type === "Identifier" &&
-          init !== null &&
-          isFunctionValue(init) &&
-          !isContextual({ names, node: init }) &&
+          value &&
+          isFunctionValue(value) &&
+          !isContextual({ names, node: value }) &&
           !isPassedToExternal({ declaration: node, name: id })
         ) {
-          check({ fn: init, name: id })
+          check({ fn: value, name: id })
         }
       },
     }

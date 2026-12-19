@@ -89,12 +89,12 @@
   },
   "studio": {
     "title": "Everything a starter kit leaves out.",
-    "description": "Two things, specifically, and both are arriving: a page designer your own team can use without a second subscription, and courses on the code, recorded by the person who wrote it.",
+    "description": "Two things, specifically, and both are in progress: a page designer your own team can use without a second subscription, and courses on the code, recorded by the person who wrote it.",
     "builder": {
       "title": "A page designer, on its way.",
       "body": "Landing pages, pricing pages and a blog your marketing team will edit visually, inside your own admin, rendering your own components. This is its design; the screen arrives with the designer. No Framer subscription, no Webflow, no hand-off.",
       "imageAlt": "The design of the page designer: a section library on the left, a live canvas with the hero section selected, and a properties panel for alignment, spacing and content on the right",
-      "spec": "Arriving"
+      "spec": "In progress"
     }
   },
   "record": {
@@ -168,7 +168,7 @@
       "designer": {
         "label": "Page designer",
         "market": "A separate subscription",
-        "ours": "Arriving, at no extra cost"
+        "ours": "In progress, at no extra cost"
       },
       "mau": {
         "label": "Auth pricing",

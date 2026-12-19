@@ -2,6 +2,8 @@ import type { JSX } from "react"
 
 import { Outlet, createFileRoute } from "@tanstack/react-router"
 
+import { SessionTimeZoneProvider } from "~/src/providers/session-time-zone-provider"
+
 import { requireAdmin } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -26,30 +28,32 @@ const AdminLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.ADMIN.INDEX)
 
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
-      <AdminSidebar />
+    <SessionTimeZoneProvider>
+      <SidebarProvider className="h-svh overflow-hidden">
+        <AdminSidebar />
 
-      <SidebarInset className="relative min-h-0 overflow-hidden">
-        <Background className="z-[-1]" glow={false} />
-        <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/80 px-3 backdrop-blur-xl md:px-5">
-          <div className="flex min-w-0 items-center gap-2">
-            <SidebarTrigger className="-ml-1 text-muted-foreground" />
-            <span aria-hidden className="hidden h-4 w-px bg-border sm:block" />
-            <AdminBreadcrumbs />
+        <SidebarInset className="relative min-h-0 overflow-hidden">
+          <Background className="z-[-1]" glow={false} />
+          <header className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/80 px-3 backdrop-blur-xl md:px-5">
+            <div className="flex min-w-0 items-center gap-2">
+              <SidebarTrigger className="-ml-1 text-muted-foreground" />
+              <span aria-hidden className="hidden h-4 w-px bg-border sm:block" />
+              <AdminBreadcrumbs />
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <AdminCommandPalette />
+              <KeyboardShortcutsListener />
+            </div>
+          </header>
+          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+            <div className={WORKSPACE_CONTENT_CLASS}>
+              <Outlet />
+            </div>
+            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
           </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <AdminCommandPalette />
-            <KeyboardShortcutsListener />
-          </div>
-        </header>
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-          <div className={WORKSPACE_CONTENT_CLASS}>
-            <Outlet />
-          </div>
-          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-        </div>
-      </SidebarInset>
-    </SidebarProvider>
+        </SidebarInset>
+      </SidebarProvider>
+    </SessionTimeZoneProvider>
   )
 }
 

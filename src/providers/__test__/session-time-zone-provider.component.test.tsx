@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
+import { SessionTimeZoneProvider } from "~/src/providers/session-time-zone-provider"
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -66,7 +67,9 @@ const renderDates = async (queryClient: QueryClient) => {
     ui: (
       <Suspense fallback="pending">
         <TranslationsProvider>
-          <DateProbe />
+          <SessionTimeZoneProvider>
+            <DateProbe />
+          </SessionTimeZoneProvider>
         </TranslationsProvider>
       </Suspense>
     ),
@@ -83,7 +86,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-describe("the session time zone", () => {
+describe("the session time zone of the signed-in layouts", () => {
   it("formats dates in UTC for a visitor without a session and never fetches one", async () => {
     await renderDates(new QueryClient())
 
@@ -119,7 +122,9 @@ describe("the session time zone", () => {
       component: () => (
         <Suspense fallback="pending">
           <TranslationsProvider>
-            <Outlet />
+            <SessionTimeZoneProvider>
+              <Outlet />
+            </SessionTimeZoneProvider>
           </TranslationsProvider>
         </Suspense>
       ),

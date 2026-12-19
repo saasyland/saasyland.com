@@ -2,6 +2,8 @@ import type { JSX } from "react"
 
 import { Outlet, createFileRoute } from "@tanstack/react-router"
 
+import { SessionTimeZoneProvider } from "~/src/providers/session-time-zone-provider"
+
 import { requireSignedIn } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
@@ -27,22 +29,24 @@ const AppLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.APP.INDEX)
 
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-        <Background className="z-[-1]" glow={false} />
-        <ImpersonationBanner />
-        <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-          <div className={WORKSPACE_CONTENT_CLASS}>
-            <EmailVerificationBanner />
-            <Outlet />
+    <SessionTimeZoneProvider>
+      <SidebarProvider className="h-svh overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+          <Background className="z-[-1]" glow={false} />
+          <ImpersonationBanner />
+          <AppHeader />
+          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+            <div className={WORKSPACE_CONTENT_CLASS}>
+              <EmailVerificationBanner />
+              <Outlet />
+            </div>
+            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
           </div>
-          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-        </div>
-        <AppBottomNavigation />
-      </SidebarInset>
-    </SidebarProvider>
+          <AppBottomNavigation />
+        </SidebarInset>
+      </SidebarProvider>
+    </SessionTimeZoneProvider>
   )
 }
 

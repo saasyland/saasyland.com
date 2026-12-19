@@ -6,7 +6,7 @@ metaDescription: "Internazionalizzare un’app TanStack Start: URL per locale co
 excerpt: "TanStack Start non include un livello di i18n, quindi ogni app ne assembla uno a partire dalle primitive del router e da una libreria di messaggi. Questa guida mostra una configurazione multilingue in produzione: lo schema degli URL e perché il locale predefinito non ha prefisso, i rewrite del router invece di un parametro di locale in ogni route, i messaggi caricati per route e inviati con l’HTML, date e fusi orari senza errori di idratazione, hreflang e la sitemap, e i controlli in CI che falliscono quando manca una traduzione."
 author: piotr-borowiecki
 date: 2026-12-04
-updated: 2026-12-12
+updated: 2026-12-19
 image: /images/blog/tanstack-start-i18n.webp
 imageAlt: "Un quadrato ciano a sinistra è unito da tre linee a un blocco di nove quadrati bianchi, tre file da tre, a destra."
 tags:
@@ -215,21 +215,23 @@ Tre elementi fanno funzionare tutto questo:
 - **Un unico provider li unisce.** Il provider delle traduzioni combina i namespace radice con quelli di ogni route corrispondente e dà a use-intl un unico albero di messaggi:
 
 ```tsx title="src/providers/translations-provider.tsx"
+const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
+  buildMessageTree(results.map((result) => result.data))
+
 export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
   const locale = getCurrentLocale()
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
     structuralSharing: true,
   })
-  const timeZone = useTimeZone()
 
   const messages = useSuspenseQueries({
-    combine: (results) => buildMessageTree(results.map((result) => result.data)),
+    combine: combineMessages,
     queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
   })
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={timeZone}>
+    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
     </IntlProvider>
   )
@@ -244,7 +246,7 @@ Nei componenti la regola è un solo traduttore per componente: `const t = useTra
 
 `Intl` fa la parte difficile della formattazione di numeri, valute e date per ogni locale. Quello che non può fare è scegliere il fuso orario, ed è lì che le app con rendering sul server sbagliano: il server formatta una data nel proprio fuso orario, il browser la formatta di nuovo in quello dell’utente, il testo cambia e React segnala un errore di idratazione.
 
-La soluzione è scegliere il fuso orario in modo esplicito e darlo al provider dell’i18n, così server e browser formattano con lo stesso. saasyland.com salva un fuso orario per ogni account, usa UTC per i visitatori che non hanno effettuato l’accesso e lo passa all’`IntlProvider` di use-intl insieme a formati con nome:
+La soluzione è scegliere il fuso orario in modo esplicito e darlo al provider dell’i18n, così server e browser formattano con lo stesso. saasyland.com salva un fuso orario per ogni account. Il provider radice formatta in UTC, così una pagina pubblica prerenderizzata è identica per ogni visitatore, e le aree per gli utenti autenticati annidano un secondo `IntlProvider` con il fuso dell’account, preso dalla sessione che le loro guard delle route caricano prima del render. Entrambi usano formati con nome:
 
 ```ts title="src/integrations/use-intl/i18n.config.ts"
 const FORMATS = {

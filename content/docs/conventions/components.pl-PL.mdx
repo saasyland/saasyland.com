@@ -15,22 +15,24 @@ const AppLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.APP.INDEX)
 
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-        <Background className="z-[-1]" glow={false} />
-        <ImpersonationBanner />
-        <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-          <div className={WORKSPACE_CONTENT_CLASS}>
-            <EmailVerificationBanner />
-            <Outlet />
+    <SessionTimeZoneProvider>
+      <SidebarProvider className="h-svh overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+          <Background className="z-[-1]" glow={false} />
+          <ImpersonationBanner />
+          <AppHeader />
+          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+            <div className={WORKSPACE_CONTENT_CLASS}>
+              <EmailVerificationBanner />
+              <Outlet />
+            </div>
+            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
           </div>
-          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-        </div>
-        <AppBottomNavigation />
-      </SidebarInset>
-    </SidebarProvider>
+          <AppBottomNavigation />
+        </SidebarInset>
+      </SidebarProvider>
+    </SessionTimeZoneProvider>
   )
 }
 ```
@@ -145,6 +147,7 @@ Provider, którego wartość zmienia się po hydratacji, nigdy nie otacza `<Outl
 
 - `AriaProvider` otacza główny outlet w `__root.tsx`, a `TranslationsProvider` treść dokumentu, ponieważ potrzebuje ich każdy ekran, a ich wartości są gotowe w chwili hydratacji.
 - `ThemeProvider` otacza tylko `Toaster` w `__root.tsx` i `ThemeSwitch` w `_site.docs.tsx`.
+- `SessionTimeZoneProvider` otacza layouty `/app`, `/admin` i `/auth`, które renderują się przy każdym żądaniu z sesją zapisaną już w cache zapytań, więc jego strefa jest gotowa w chwili hydratacji i zmienia się tylko wtedy, gdy użytkownik zapisze nową.
 - `MotionProvider` otacza tylko te części strony, które mają animacje, na przykład sekcje strony głównej i karty pakietów w `license-offer.tsx`; strona [Providery](/docs/architecture/providers) wymienia każde miejsce, w którym jest montowany.
 
 Zmierzone uzasadnienie znajduje się na stronie [Wydajność](/docs/conventions/performance).

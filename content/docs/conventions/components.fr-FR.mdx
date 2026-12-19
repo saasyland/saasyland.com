@@ -15,22 +15,24 @@ const AppLayout = (): JSX.Element => {
   useWorkspacePreload(ROUTES.APP.INDEX)
 
   return (
-    <SidebarProvider className="h-svh overflow-hidden">
-      <AppSidebar />
-      <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
-        <Background className="z-[-1]" glow={false} />
-        <ImpersonationBanner />
-        <AppHeader />
-        <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
-          <div className={WORKSPACE_CONTENT_CLASS}>
-            <EmailVerificationBanner />
-            <Outlet />
+    <SessionTimeZoneProvider>
+      <SidebarProvider className="h-svh overflow-hidden">
+        <AppSidebar />
+        <SidebarInset className="relative min-h-0 min-w-0 overflow-hidden">
+          <Background className="z-[-1]" glow={false} />
+          <ImpersonationBanner />
+          <AppHeader />
+          <div className={WORKSPACE_SCROLLER_CLASS} data-page-scroller data-scroll-restoration-id={WORKSPACE_SCROLL_RESTORATION_ID}>
+            <div className={WORKSPACE_CONTENT_CLASS}>
+              <EmailVerificationBanner />
+              <Outlet />
+            </div>
+            <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
           </div>
-          <WithdrawalLink className="mt-auto w-full max-w-7xl pt-10" />
-        </div>
-        <AppBottomNavigation />
-      </SidebarInset>
-    </SidebarProvider>
+          <AppBottomNavigation />
+        </SidebarInset>
+      </SidebarProvider>
+    </SessionTimeZoneProvider>
   )
 }
 ```
@@ -145,6 +147,7 @@ Un fournisseur dont la valeur change après l’hydratation n’enveloppe jamais
 
 - `AriaProvider` enveloppe l’outlet racine dans `__root.tsx` et `TranslationsProvider` enveloppe le corps du document, car tous les écrans en ont besoin et leurs valeurs sont prêtes à l’hydratation.
 - `ThemeProvider` n’enveloppe que le `Toaster` dans `__root.tsx` et le `ThemeSwitch` dans `_site.docs.tsx`.
+- `SessionTimeZoneProvider` enveloppe les layouts de `/app`, `/admin` et `/auth`, rendus à chaque requête avec la session déjà en cache, si bien que son fuseau est prêt à l’hydratation et ne change que lorsque l’utilisateur en enregistre un nouveau.
 - `MotionProvider` n’enveloppe que les parties d’une page qui s’animent, comme les sections de la page d’accueil et les cartes des offres dans `license-offer.tsx` ; [Providers](/docs/architecture/providers) liste tous les endroits où il est monté.
 
 La raison, mesurée, est expliquée dans [Performances](/docs/conventions/performance).

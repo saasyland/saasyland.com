@@ -1,19 +1,16 @@
 import type { JSX, ReactNode } from "react"
 
-import { useSuspenseQueries } from "@tanstack/react-query"
+import { type UseSuspenseQueryResult, useSuspenseQueries } from "@tanstack/react-query"
 import { useMatches } from "@tanstack/react-router"
 import { IntlProvider } from "use-intl/react"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
-import { buildMessageTree } from "~/src/integrations/use-intl/i18n.tree"
+import { type NamespaceEntry, buildMessageTree } from "~/src/integrations/use-intl/i18n.tree"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { useSessionTimeZone } from "~/src/hooks/use-session-time-zone"
-
-const TIME_ZONE_HOOKS: readonly (() => string)[] = [useSessionTimeZone]
-
-const [useTimeZone = (): string => I18N.DEFAULT_TIMEZONE] = TIME_ZONE_HOOKS
+const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
+  buildMessageTree(results.map((result) => result.data))
 
 export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
   const locale = getCurrentLocale()
@@ -21,15 +18,14 @@ export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNod
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],
     structuralSharing: true,
   })
-  const timeZone = useTimeZone()
 
   const messages = useSuspenseQueries({
-    combine: (results) => buildMessageTree(results.map((result) => result.data)),
+    combine: combineMessages,
     queries: namespaces.map((namespace) => messagesQueryOptions({ locale, namespace })),
   })
 
   return (
-    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={timeZone}>
+    <IntlProvider formats={I18N.FORMATS} locale={locale} messages={messages} timeZone={I18N.DEFAULT_TIMEZONE}>
       {children}
     </IntlProvider>
   )

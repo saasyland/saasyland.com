@@ -38,7 +38,7 @@ La sección **Empresa** de `/admin/settings` trata de la empresa que gestiona el
 
 - Un cuadro combinado con búsqueda lista todas las zonas de `TIMEZONE_CODES` (`src/modules/user/user.constants.ts`, derivado de `TIMEZONES`) por su nombre en el espacio de nombres `timezones`, que cargan los layouts de `/admin` y `/app`.
 - **Detectar desde este navegador** selecciona la zona que indica el navegador. Compara las zonas tal como las resuelve `Intl.DateTimeFormat`, así que un alias como `Asia/Calcutta` encuentra `Asia/Kolkata`; una zona que no está en la lista muestra un mensaje y conserva la selección actual.
-- **Guardar preferencias** llama a `updatePreferences` (`src/modules/user/use-cases/update-preferences.ts`, con sesión), que valida la zona con `userZodSchemas.updatePreferences` y la guarda mediante `updateUser` de Better Auth. Después, la tarjeta invalida la consulta de la sesión actual y `TranslationsProvider` muestra todas las fechas en la nueva zona ([Internacionalización e idiomas](/docs/features/internationalization)).
+- **Guardar preferencias** llama a `updatePreferences` (`src/modules/user/use-cases/update-preferences.ts`, con sesión), que valida la zona con `userZodSchemas.updatePreferences` y la guarda mediante `updateUser` de Better Auth. Después, la tarjeta invalida la consulta de la sesión actual y `SessionTimeZoneProvider` muestra todas las fechas en la nueva zona ([Internacionalización e idiomas](/docs/features/internationalization)).
 
 El idioma no se guarda: es el de la URL, se cambia con `LocaleSelect` y también decide el orden de las fechas, el reloj de 12 o 24 horas y los separadores de los números.
 

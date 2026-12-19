@@ -13,7 +13,7 @@ import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { AppOverviewPending } from "~/src/presentation/components/custom/app/auth-pending"
+import { AppOverviewPending } from "~/src/presentation/components/custom/app/app-overview-pending"
 import { LicenseOverview, loadLicenseOverview } from "~/src/presentation/components/custom/app/license-overview"
 import { LicenseSummary } from "~/src/presentation/components/custom/app/license-summary"
 import { QuickStart } from "~/src/presentation/components/custom/app/quick-start"

@@ -16,8 +16,8 @@ import { TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
 import { PURCHASE_STEP, PURCHASE_STEP_COUNT } from "~/src/data/license"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/license-pending"
 import { SignUpOrderSummary } from "~/src/presentation/components/custom/app/sign-up-order-summary"
+import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/sign-up-order-summary-pending"
 
 import pricing from "~/messages/en-US/components.custom.pricing.json"
 import plPricing from "~/messages/pl-PL/components.custom.pricing.json"

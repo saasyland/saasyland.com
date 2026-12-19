@@ -17,7 +17,7 @@ metaTitle: "Cache e SSR: queries, pré-renderização e KV"
 
 [Busca de dados e cache](/docs/conventions/data-fetching) traz as regras por trás desses padrões: por que só o TanStack Query decide o que está fresco, como os loaders preenchem o cache que os componentes leem e por que as páginas de cursos mantêm o próprio `staleTime`.
 
-- **Mensagens de tradução** ficam em cache por locale e namespace, com `staleTime` e `gcTime` infinitos.
+- **Mensagens de tradução** ficam em cache por locale e namespace, com `staleTime` e `gcTime` infinitos, que `keepMessagesCached` também torna os padrões do cliente de consultas para a chave delas, então as consultas que hidratam a partir do estado do servidor também os têm ([Renderização e hidratação](/docs/conventions/performance/hydration#messages-hydrate-without-a-timer-each)).
 - **A query de sessão** (`getCurrentSessionQuery`) tem `staleTime` de <RepositoryFact name="sessionStaleTimeMinutes" unit="minute" />. Os guards de rota deixam uma navegação passar com a sessão em cache enquanto ela está fresca e a buscam de novo quando fica velha. Uma função de servidor que responde `UNAUTHORIZED` ou `FORBIDDEN` faz `recheckRefusedSession` em `auth.routes.ts` verificar a sessão de novo, e os guards rodam outra vez se ela mudou. Quando o usuário autenticado muda, os guards removem toda query que não esteja marcada com `meta: { public: true }`. As queries públicas, como as traduções e a contagem de estrelas com que uma página pré-renderizada foi renderizada, continuam em cache. Veja [Queries públicas](/docs/conventions/data-fetching#public-queries).
 - **Mutations** invalidam as chaves de query do seu módulo, por exemplo `USER_QUERY_KEYS.ALL`, depois de concluídas com sucesso.
 

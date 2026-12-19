@@ -189,6 +189,17 @@ Auf Builds mit `bun run build:test` das HTML, das der Worker sendet:
 
 `e2e/specs/content.spec.ts` folgt bei abgeschaltetem JavaScript dem Link einer Überschrift zu ihr und prüft, dass er nach der Hydration der Seite ihre Adresse kopiert.
 
+## Texte werden ohne je einen Timer hydriert [#messages-hydrate-without-a-timer-each]
+
+Der Router-Zustand enthält die Texte der Seite als eine TanStack-Query-Query pro Namespace. Die Hydration baut jede Query mit den Standardwerten des Query-Clients, also mit einer `gcTime` von <RepositoryFact name="queryGcTimeMinutes" unit="minute" />, und TanStack Query startet für jede neue Query mit endlicher `gcTime` einen Entfernungs-Timer mit `setTimeout`; die Komponente, die die Query liest, löscht ihn mit `clearTimeout` wieder, sobald sie sie abonniert. Im Browser kosten diese Aufrufe Mikrosekunden, aber Lighthouse und PageSpeed Insights zeichnen beim Tracen eines Ladevorgangs für jeden Timer-Aufruf einen Stack auf, und unter diesem Tracing kosteten die Aufrufe für die Text-Queries von `/` bei 4-facher CPU-Drosselung etwa 20 ms des Hauptthreads, innerhalb der Aufgaben, die die Seite hydrieren. `messagesQueryOptions` gab den Text-Queries schon eine unendliche `gcTime` und `staleTime`, aber die Hydration baut eine Query, bevor eine Komponente ihre Optionen übergibt. `keepMessagesCached` in `src/integrations/use-intl/i18n.messages.ts` macht diese beiden Werte zu Standardwerten des Query-Clients für jede Query unter `MESSAGES_QUERY_KEY`, und `getRouter` ruft es für den Client auf, den es erstellt. Die Hydration baut die Text-Queries also mit unendlicher `gcTime` und startet für sie keinen Timer. `src/__test__/router.test.tsx` hydriert die Root-Namespaces mit Fake-Timern in den Client des Routers und prüft, dass kein Timer aussteht.
+
+Chromium-Traces von `/` bei 4-facher CPU-Drosselung mit den Trace-Kategorien, die Lighthouse aufzeichnet, zwei Ladevorgänge pro Build:
+
+| Messgröße                                      | Vorher   | Nachher |
+| ---------------------------------------------- | -------- | ------- |
+| Während des Ladens gestartete Timer            | 102      | 6       |
+| Hauptthread in `setTimeout` und `clearTimeout` | 21–24 ms | 2–5 ms  |
+
 ## Verwandte Seiten
 
 - [Performance](/docs/conventions/performance)

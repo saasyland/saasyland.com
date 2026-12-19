@@ -189,6 +189,17 @@ React がページをハイドレーションする前に、ルーターは一�
 
 `e2e/specs/content.spec.ts` は、JavaScript が無効な状態で見出しのリンクをたどって見出しへ移動すること、そしてページのハイドレーション後に見出しのアドレスをコピーすることを確認します。
 
+## メッセージは 1 つずつタイマーを持たずにハイドレートする [#messages-hydrate-without-a-timer-each]
+
+ルーターの状態は、ページのメッセージを名前空間ごとに 1 つの TanStack Query のクエリとして持っています。ハイドレーションは各クエリをクエリクライアントの既定値、つまり `gcTime` が <RepositoryFact name="queryGcTimeMinutes" unit="minute" /> の設定で作ります。TanStack Query は `gcTime` が有限の新しいクエリごとに `setTimeout` で削除タイマーを開始し、クエリを読むコンポーネントは購読するときに `clearTimeout` でそれを解除します。ブラウザーではこれらの呼び出しは数マイクロ秒ですが、Lighthouse と PageSpeed Insights は読み込みをトレースする間、タイマー呼び出しのたびにスタックを記録します。そのトレースの下では、`/` のメッセージのクエリに対する呼び出しが、CPU を 4 倍に減速した状態でメインスレッドを約 20 ms 使っており、それはページをハイドレートするタスクの中でした。`messagesQueryOptions` はメッセージのクエリに無限の `gcTime` と `staleTime` をすでに与えていましたが、ハイドレーションはコンポーネントがオプションを渡す前にクエリを作ります。`src/integrations/use-intl/i18n.messages.ts` の `keepMessagesCached` は、`MESSAGES_QUERY_KEY` 以下のすべてのクエリについて、この 2 つの値をクエリクライアントの既定値にします。`getRouter` は作成したクライアントでそれを呼ぶので、ハイドレーションはメッセージのクエリを無限の `gcTime` で作り、タイマーを開始しません。`src/__test__/router.test.tsx` はフェイクタイマーを使って root 名前空間をルーターのクライアントにハイドレートし、保留中のタイマーがないことを確かめます。
+
+Lighthouse が記録するトレースカテゴリーで、CPU を 4 倍に減速して `/` を Chromium でトレースし、ビルドごとに 2 回読み込んだ結果です。
+
+| 指標                                                          | 変更前   | 変更後 |
+| ------------------------------------------------------------- | -------- | ------ |
+| 読み込み中に開始されたタイマー                                | 102      | 6      |
+| `setTimeout` と `clearTimeout` に使われたメインスレッドの時間 | 21–24 ms | 2–5 ms |
+
 ## 関連ページ
 
 - [パフォーマンス](/docs/conventions/performance)

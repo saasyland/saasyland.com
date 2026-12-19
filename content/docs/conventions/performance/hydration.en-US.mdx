@@ -189,6 +189,17 @@ On `bun run build:test` builds, the HTML the Worker sends:
 
 `e2e/specs/content.spec.ts` follows a heading's link to its heading with JavaScript turned off, and checks that it copies the heading's address once the page has hydrated.
 
+## Messages hydrate without a timer each
+
+The router state carries the page's messages as one TanStack Query query per namespace. Hydration builds each query from the query client's defaults, with a `gcTime` of <RepositoryFact name="queryGcTimeMinutes" unit="minute" />, and TanStack Query starts a removal timer with `setTimeout` for every new query whose `gcTime` is finite; the component that reads the query clears it with `clearTimeout` as it subscribes. In a browser those calls take microseconds, but Lighthouse and PageSpeed Insights record a stack for every timer call while they trace a load, and under that tracing the calls for the message queries of `/` took about 20 ms of the main thread at four times CPU slowdown, inside the tasks that hydrate the page. `messagesQueryOptions` already gave the message queries an infinite `gcTime` and `staleTime`, but hydration builds a query before any component passes its options. `keepMessagesCached` in `src/integrations/use-intl/i18n.messages.ts` makes those two values the query client's defaults for every query under `MESSAGES_QUERY_KEY`, and `getRouter` calls it on the client it creates, so hydration builds the message queries with an infinite `gcTime` and starts no timer for them. `src/__test__/router.test.tsx` hydrates the root namespaces into the router's client with fake timers and checks that no timer is pending.
+
+Chromium traces of `/` at four times CPU slowdown with the trace categories Lighthouse records, two loads of each build:
+
+| Measure                                        | Before   | After  |
+| ---------------------------------------------- | -------- | ------ |
+| Timers started during the load                 | 102      | 6      |
+| Main thread in `setTimeout` and `clearTimeout` | 21–24 ms | 2–5 ms |
+
 ## Related pages
 
 - [Performance](/docs/conventions/performance)

@@ -11,7 +11,7 @@ import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-
 import { unlicensedOrdersQuery } from "~/src/modules/license/use-cases/get-unlicensed-orders"
 import { getUsersPageQuery } from "~/src/modules/user/use-cases/get-users"
 
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermitted } from "~/src/hooks/use-permissions"
 
 import { CourseProgressPending } from "~/src/presentation/components/custom/admin/courses/course-progress-pending"
 import { NewestUsersPending, RecentActivityPending } from "~/src/presentation/components/custom/admin/dashboard/newest-users-pending"
@@ -63,11 +63,11 @@ export const DASHBOARD_PANELS = [
 export type DashboardPanelKey = (typeof DASHBOARD_PANELS)[number]["key"]
 
 export const DashboardPanelsPending = (): JSX.Element => {
-  const permits = usePermits()
+  const panels = usePermitted(DASHBOARD_PANELS)
 
   return (
     <div className={DASHBOARD_PANELS_CLASS}>
-      {DASHBOARD_PANELS.filter(({ permission }) => permits(permission)).map(({ Pending, key }) => (
+      {panels.map(({ Pending, key }) => (
         <Pending key={key} />
       ))}
     </div>

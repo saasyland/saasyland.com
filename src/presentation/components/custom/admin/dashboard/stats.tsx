@@ -16,7 +16,7 @@ import type { Order } from "~/src/modules/order/order.types"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermitted } from "~/src/hooks/use-permissions"
 
 import { cn } from "~/src/lib/cn"
 import { isStaleBuildError } from "~/src/lib/stale-build"
@@ -203,6 +203,8 @@ const StatUnavailable = ({ stat }: { readonly stat: DashboardStat }): JSX.Elemen
 }
 
 const GUARDED_STATS = DASHBOARD_STATS.map((stat) => ({
+  ...stat,
+
   Unavailable: ({ error }: ErrorComponentProps): JSX.Element => {
     if (isStaleBuildError(error)) {
       throw error
@@ -210,8 +212,6 @@ const GUARDED_STATS = DASHBOARD_STATS.map((stat) => ({
 
     return <StatUnavailable stat={stat} />
   },
-
-  stat,
 }))
 
 const DashboardStatPending = (): JSX.Element => (
@@ -228,11 +228,11 @@ const DashboardStatPending = (): JSX.Element => (
 )
 
 export const DashboardStatsPending = (): JSX.Element => {
-  const permits = usePermits()
+  const stats = usePermitted(DASHBOARD_STATS)
 
   return (
     <div className={STATS_CLASS}>
-      {DASHBOARD_STATS.filter((stat) => permits(stat.permission)).map((stat) => (
+      {stats.map((stat) => (
         <DashboardStatPending key={stat.label} />
       ))}
     </div>
@@ -240,11 +240,11 @@ export const DashboardStatsPending = (): JSX.Element => {
 }
 
 export const DashboardStats = ({ period }: { readonly period: Period }): JSX.Element => {
-  const permits = usePermits()
+  const stats = usePermitted(GUARDED_STATS)
 
   return (
     <dl className={STATS_CLASS}>
-      {GUARDED_STATS.filter(({ stat }) => permits(stat.permission)).map(({ stat, Unavailable }) => (
+      {stats.map(({ Unavailable, ...stat }) => (
         <CatchBoundary errorComponent={Unavailable} getResetKey={() => `${stat.label}:${period}`} key={stat.label}>
           <Suspense fallback={<DashboardStatPending />}>
             <StatTile period={period} stat={stat} />

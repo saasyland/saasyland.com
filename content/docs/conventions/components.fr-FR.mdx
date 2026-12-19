@@ -56,6 +56,8 @@ Un composant récupère lui-même ses textes et ses données :
 
 Les props ne transportent que ce que seul le parent connaît : l’enregistrement que modifie une boîte de dialogue (`chapter`), un élément déclencheur, `isOpen` et `onOpenChange`. Un composant qui peut lire lui-même un libellé, une liste ou un résultat de query ne le reçoit pas en prop, et une valeur ne transite jamais par un composant qui ne l’utilise pas. Les tables de balises de texte enrichi pour `t.rich` sont des constantes de module placées à côté du composant qui les utilise, jamais des objets créés pendant le rendu.
 
+Une permission se demande sous l’une de ces trois formes. `usePermission({ order: ["refund"] })` répond à une question sur le rôle connecté, à partir de la session que la garde de route a chargée. `usePermitted(items)` renvoie les entrées d’une liste dont le rôle détient la `permission`, comme `permitted({ items, role })` dans un loader. `hasPermission({ permission, role })` sert pour un rôle autre que celui du visiteur et pour le code hors de React. La permission s’écrit dans l’appel, comme une fonction serveur écrit `authorized({ order: ["refund"] })`, et non dans une constante placée au-dessus.
+
 ### Ce que reçoit un composant [#what-a-component-takes]
 
 Un composant ne reçoit que les props qu’il utilise, et seulement ce que son parent est seul à savoir :

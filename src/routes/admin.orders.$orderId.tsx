@@ -13,7 +13,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { getOrderQuery } from "~/src/modules/order/use-cases/get-order"
 import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermission } from "~/src/hooks/use-permissions"
 
 import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
@@ -32,13 +32,11 @@ import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
 
-const REFUND_PERMISSION: Permission = { order: ["refund"] }
-
 const OrderPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail")
-  const { orderId } = Route.useParams()
+  const canRefund = usePermission({ order: ["refund"] })
 
-  const permits = usePermits()
+  const { orderId } = Route.useParams()
 
   const { order, polarUrl } = useSuspenseQuery(getOrderQuery({ orderId })).data
 
@@ -47,7 +45,7 @@ const OrderPage = (): JSX.Element => {
       <PageHeader
         actions={
           <>
-            {permits(REFUND_PERMISSION) && (
+            {canRefund && (
               <Suspense>
                 <RefundOrderButton orderId={order.id} />
               </Suspense>

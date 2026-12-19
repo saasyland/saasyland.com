@@ -56,6 +56,8 @@ Um componente obtém sozinho o seu texto e os seus dados:
 
 As props carregam apenas o que só o pai sabe: o registro que um diálogo edita (`chapter`), um elemento de gatilho, `isOpen` e `onOpenChange`. Um componente que consegue ler sozinho um rótulo, uma lista ou o resultado de uma query não o recebe como prop, e um valor nunca atravessa um componente que não o usa. Os mapas de tags de texto rico para `t.rich` são constantes no nível do módulo, ao lado do componente que os usa, nunca objetos criados durante a renderização.
 
+Uma permissão é consultada de uma destas três formas. `usePermission({ order: ["refund"] })` responde a uma pergunta sobre o papel da conta logada, a partir da sessão que o guard de rota carregou. `usePermitted(items)` retorna os itens de uma lista cujo `permission` o papel tem, como `permitted({ items, role })` faz em um loader. `hasPermission({ permission, role })` serve para um papel que não é o do próprio visitante e para código fora do React. A permissão é escrita na chamada, como uma função de servidor escreve `authorized({ order: ["refund"] })`, e não em uma constante acima dela.
+
 ### O que um componente recebe [#what-a-component-takes]
 
 Um componente recebe só as props que usa, e só o que apenas o componente pai sabe:

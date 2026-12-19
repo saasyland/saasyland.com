@@ -56,6 +56,8 @@ Komponent sam pobiera swoje teksty i dane:
 
 Właściwości przenoszą tylko to, co zna wyłącznie rodzic: rekord edytowany przez okno dialogowe (`chapter`), element wyzwalający, `isOpen` i `onOpenChange`. Komponent, który może sam odczytać etykietę, listę lub wynik zapytania, nie otrzymuje ich przez właściwość, a wartość nigdy nie przechodzi przez komponent, który jej nie używa. Mapy znaczników tekstu sformatowanego dla `t.rich` są stałymi na poziomie modułu obok używającego ich komponentu, nigdy obiektami tworzonymi podczas renderowania.
 
+O uprawnienie pyta się w jednej z trzech form. `usePermission({ order: ["refund"] })` odpowiada na jedno pytanie o zalogowaną rolę na podstawie sesji, którą wczytał guard trasy. `usePermitted(items)` zwraca te wpisy listy, których `permission` ma rola, tak jak `permitted({ items, role })` w loaderze. `hasPermission({ permission, role })` służy do roli innej niż rola odwiedzającego i do kodu poza Reactem. Uprawnienie zapisuje się w wywołaniu, tak jak funkcja serwerowa zapisuje `authorized({ order: ["refund"] })`, a nie w stałej nad nim.
+
 ### Co przyjmuje komponent [#what-a-component-takes]
 
 Komponent przyjmuje tylko te właściwości, których używa, i tylko to, co wie wyłącznie jego rodzic:

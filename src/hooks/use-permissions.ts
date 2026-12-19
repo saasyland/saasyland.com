@@ -6,17 +6,22 @@ import { opensPage } from "~/src/integrations/better-auth/auth.routes"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-const useRole = (): string | null | undefined => useQuery(getCurrentSessionQuery).data?.user.role
+import { permitted } from "~/src/lib/permissions"
 
-export const usePermits = (): ((permission: Permission) => boolean) => {
-  const role = useRole()
+const useRole = () => useQuery({ ...getCurrentSessionQuery, enabled: false, select: (session) => session?.user.role }).data
 
-  return (permission) => hasPermission({ permission, role })
-}
+export const usePermission = (permission: Permission): boolean => hasPermission({ permission, role: useRole() })
+
+export const usePermitted = <Item extends { readonly permission: Permission }>(items: readonly Item[]): readonly Item[] =>
+  permitted({ items, role: useRole() })
 
 export const useCanOpen = (): ((to: string) => boolean) => {
   const router = useRouter()
   const role = useRole()
 
-  return (to) => router.getMatchedRoutes(to)[0].every(({ options }) => opensPage({ pagePermission: options.staticData ?? {}, role }))
+  return (to) => {
+    const [matchedRoutes] = router.getMatchedRoutes(to)
+
+    return matchedRoutes.every(({ options }) => opensPage({ pagePermission: options.staticData ?? {}, role }))
+  }
 }

@@ -1,12 +1,12 @@
 import { type JSX, useEffect, useMemo, useState, useSyncExternalStore } from "react"
 
-import { type UseQueryOptions, useQueries, useQuery } from "@tanstack/react-query"
+import { type UseQueryOptions, useQueries } from "@tanstack/react-query"
 import { BookOpen, GraduationCap, History, type LucideIcon, ReceiptText, UserRound } from "lucide-react"
 import { Autocomplete, useFilter } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 import * as zod from "zod"
 
-import { type Permission, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import type { Permission } from "~/src/integrations/better-auth/auth.access"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -16,10 +16,9 @@ import { type SearchHit } from "~/src/modules/_core/utils/search"
 import { searchCoursesQuery } from "~/src/modules/course/use-cases/search-courses"
 import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lessons"
 import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
-import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 
-import { useCanOpen } from "~/src/hooks/use-permissions"
+import { useCanOpen, usePermitted } from "~/src/hooks/use-permissions"
 
 import { ADMIN_COMMAND_ACTIONS, ADMIN_NAVIGATION } from "~/src/data/navigation"
 
@@ -152,8 +151,7 @@ const useRecordGroups = (query: string): { readonly groups: readonly PaletteGrou
   const t = useTranslations()
   const text = useDebounced(query.trim())
 
-  const role = useQuery(getCurrentSessionQuery).data?.user.role
-  const searches = COMMAND_SEARCHES.filter((search) => hasPermission({ permission: search.permission, role }))
+  const searches = usePermitted(COMMAND_SEARCHES)
   const results = useQueries({ queries: searches.map((search) => search.query({ locale: getCurrentLocale(), text })) })
   const isEnabled = text.length >= SEARCH_TEXT_MIN_LENGTH
 

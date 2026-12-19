@@ -56,6 +56,8 @@ Un componente obtiene por sí mismo sus textos y sus datos:
 
 Las props solo transportan lo que únicamente conoce el padre: el registro que edita un diálogo (`chapter`), un elemento disparador, `isOpen` y `onOpenChange`. Un componente que puede leer por sí mismo una etiqueta, una lista o el resultado de una consulta no lo recibe como prop, y un valor nunca atraviesa un componente que no lo usa. Los mapas de etiquetas de texto enriquecido para `t.rich` son constantes de módulo junto al componente que los usa, nunca objetos creados durante el renderizado.
 
+Un permiso se consulta de una de estas tres formas. `usePermission({ order: ["refund"] })` responde a una pregunta sobre el rol que ha iniciado sesión, a partir de la sesión que ha cargado el guard de ruta. `usePermitted(items)` devuelve las entradas de una lista cuyo `permission` tiene el rol, igual que `permitted({ items, role })` en un loader. `hasPermission({ permission, role })` sirve para un rol distinto del propio visitante y para el código fuera de React. El permiso se escribe en la llamada, como una función de servidor escribe `authorized({ order: ["refund"] })`, no en una constante aparte.
+
 ### Qué recibe un componente [#what-a-component-takes]
 
 Un componente recibe solo las props que usa, y solo lo que únicamente sabe su componente padre:

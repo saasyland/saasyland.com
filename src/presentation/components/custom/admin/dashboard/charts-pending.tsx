@@ -8,7 +8,7 @@ import type { Period } from "~/src/modules/_core/constants/time-series"
 import { revenueQuery } from "~/src/modules/order/use-cases/get-revenue"
 import { userSignupsQuery } from "~/src/modules/user/use-cases/get-user-signups"
 
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermitted } from "~/src/hooks/use-permissions"
 
 import { SignupsChartPending } from "~/src/presentation/components/custom/admin/dashboard/signups-chart-pending"
 import { RevenueChartPending } from "~/src/presentation/components/custom/admin/payments/revenue-chart-pending"
@@ -38,11 +38,11 @@ export const DASHBOARD_CHARTS = [
 export type DashboardChartKey = (typeof DASHBOARD_CHARTS)[number]["key"]
 
 export const DashboardChartsPending = (): JSX.Element => {
-  const permits = usePermits()
+  const charts = usePermitted(DASHBOARD_CHARTS)
 
   return (
     <div className="flex flex-col gap-6 empty:hidden">
-      {DASHBOARD_CHARTS.filter(({ permission }) => permits(permission)).map(({ Pending, key }) => (
+      {charts.map(({ Pending, key }) => (
         <Pending key={key} />
       ))}
     </div>

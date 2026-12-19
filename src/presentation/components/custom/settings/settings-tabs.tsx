@@ -3,9 +3,7 @@ import { type JSX, type ReactNode, useEffect, useState } from "react"
 import { linkOptions } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { BUSINESS_PROFILE_PERMISSION } from "~/src/modules/business-profile/business-profile.constants"
-
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermission } from "~/src/hooks/use-permissions"
 
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
 
@@ -49,10 +47,10 @@ interface SettingsTabsProps {
 
 export const SettingsTabs = ({ children, selectedKey, to }: SettingsTabsProps): JSX.Element => {
   const t = useTranslations("components.custom.settings.sections")
-  const permits = usePermits()
+  const canManageBusiness = usePermission({ settings: ["manage"] })
   const isWide = useWideViewport()
 
-  const sections = settingsSections(to === ROUTES.ADMIN.SETTINGS && permits(BUSINESS_PROFILE_PERMISSION))
+  const sections = settingsSections(to === ROUTES.ADMIN.SETTINGS && canManageBusiness)
   const selected = sections.includes(selectedKey) ? selectedKey : SETTINGS_TAB.PROFILE
 
   return (

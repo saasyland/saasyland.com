@@ -5,14 +5,12 @@ import { Ban, MailCheck } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import type { Permission } from "~/src/integrations/better-auth/auth.access"
-
 import { LICENSE_QUERY_KEYS, type LicenseTier } from "~/src/modules/license/license.constants"
 import { resendPurchaseConfirmationMutation } from "~/src/modules/license/use-cases/resend-purchase-confirmation"
 import { revokeUserLicenseMutation } from "~/src/modules/license/use-cases/revoke-user-license"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermission } from "~/src/hooks/use-permissions"
 
 import {
   AlertDialog,
@@ -25,8 +23,6 @@ import {
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { CardFooter } from "~/src/presentation/components/shadcn/card"
-
-const ACTIONS_PERMISSION: Permission = { license: ["resend", "revoke"] }
 
 const ResendConfirmationButton = ({ userId }: { readonly userId: string }): JSX.Element => {
   const t = useTranslations("pages.admin.users.license.actions")
@@ -119,9 +115,9 @@ const RevokeLicenseButton = ({ tier, userId }: { readonly tier: LicenseTier; rea
 }
 
 export const UserLicenseActions = ({ tier, userId }: { readonly tier: LicenseTier; readonly userId: string }): JSX.Element | undefined => {
-  const permits = usePermits()
+  const canManageLicense = usePermission({ license: ["resend", "revoke"] })
 
-  if (!permits(ACTIONS_PERMISSION)) {
+  if (!canManageLicense) {
     return
   }
 

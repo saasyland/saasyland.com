@@ -56,6 +56,8 @@ Eine Komponente holt sich ihren Text und ihre Daten selbst:
 
 Props transportieren nur, was allein die übergeordnete Komponente weiß: den Datensatz, den ein Dialog bearbeitet (`chapter`), ein Trigger-Element, `isOpen` und `onOpenChange`. Eine Komponente, die ein Label, eine Liste oder ein Query-Ergebnis selbst lesen kann, erhält es nicht als Prop, und ein Wert wandert nie durch eine Komponente, die ihn nicht verwendet. Tag-Maps für `t.rich` sind Konstanten auf Modulebene neben der Komponente, die sie verwendet, niemals Objekte, die während des Renderns erzeugt werden.
 
+Eine Berechtigung wird in einer von drei Formen abgefragt. `usePermission({ order: ["refund"] })` beantwortet eine Frage zur angemeldeten Rolle anhand der Session, die der Route-Guard geladen hat. `usePermitted(items)` gibt die Einträge einer Liste zurück, deren `permission` die Rolle hat, so wie `permitted({ items, role })` in einem Loader. `hasPermission({ permission, role })` ist für eine andere Rolle als die des Besuchers und für Code außerhalb von React da. Die Berechtigung steht im Aufruf, so wie eine Server-Funktion `authorized({ order: ["refund"] })` schreibt, nicht in einer Konstante darüber.
+
 ### Was eine Komponente entgegennimmt [#what-a-component-takes]
 
 Eine Komponente nimmt nur die Props entgegen, die sie verwendet, und nur, was allein ihre übergeordnete Komponente weiß:

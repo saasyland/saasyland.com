@@ -9,11 +9,10 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
-import { BUSINESS_PROFILE_PERMISSION } from "~/src/modules/business-profile/business-profile.constants"
 import { businessProfileQuery } from "~/src/modules/business-profile/use-cases/get-business-profile"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 
-import { usePermits } from "~/src/hooks/use-permissions"
+import { usePermission } from "~/src/hooks/use-permissions"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
@@ -39,7 +38,7 @@ import { ROUTES } from "~/src/routes"
 
 const SettingsPage = (): JSX.Element => {
   const t = useTranslations()
-  const permits = usePermits()
+  const canManageBusiness = usePermission({ settings: ["manage"] })
 
   const { tab } = Route.useSearch()
 
@@ -64,7 +63,7 @@ const SettingsPage = (): JSX.Element => {
         <SettingsSection id={SETTINGS_TAB.CONNECTED_ACCOUNTS}>
           <ConnectedAccountsCard />
         </SettingsSection>
-        {permits(BUSINESS_PROFILE_PERMISSION) && (
+        {canManageBusiness && (
           <SettingsSection id={SETTINGS_TAB.BUSINESS}>
             <BusinessLogoCard />
             <BusinessProfileCard />
@@ -90,7 +89,7 @@ export const Route = createFileRoute("/admin/settings")({
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
-      hasPermission({ permission: BUSINESS_PROFILE_PERMISSION, role: context.session.user.role }) &&
+      hasPermission({ permission: { settings: ["manage"] }, role: context.session.user.role }) &&
         context.queryClient.query({ ...businessProfileQuery, staleTime: "static" }),
       context.queryClient.query({ ...getActiveSessionsQuery, staleTime: "static" }),
       context.queryClient.query({ ...listAccountsQuery, staleTime: "static" }),

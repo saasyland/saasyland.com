@@ -13,7 +13,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const VERIFY_EMAIL_NAMESPACE = "emails.verify-email"
 
@@ -32,11 +32,11 @@ export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<Veri
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
-        <EmailLead>{t("body", { name })}</EmailLead>
+        <EmailText variant="lead">{t("body", { name })}</EmailText>
         <EmailButton href={verifyUrl}>{t("button")}</EmailButton>
-        <EmailNote>{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailNote>
+        <EmailText variant="note">{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailText>
         <EmailFallbackLink label={t("fallback")} url={verifyUrl} />
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

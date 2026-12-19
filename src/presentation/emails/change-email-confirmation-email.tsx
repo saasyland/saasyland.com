@@ -13,7 +13,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const CHANGE_EMAIL_CONFIRMATION_NAMESPACE = "emails.change-email-confirmation-email"
 
@@ -43,11 +43,11 @@ export const ChangeEmailConfirmationEmail = ({
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
-        <EmailLead>{t("body", { name, newEmail })}</EmailLead>
+        <EmailText variant="lead">{t("body", { name, newEmail })}</EmailText>
         <EmailButton href={confirmUrl}>{t("button")}</EmailButton>
-        <EmailNote>{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailNote>
+        <EmailText variant="note">{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailText>
         <EmailFallbackLink label={t("fallback")} url={confirmUrl} />
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

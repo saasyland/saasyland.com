@@ -9,7 +9,7 @@ metaTitle: "テーマ：ライト、ダーク、システムと CSS トークン
 `src/presentation/theme/index.ts` の `THEME` は、テーマ `light`、`dark`、`system`（既定）と Cookie `saasyland.com_theme` を定義します。アプリは `@wrksz/themes` を使います。
 
 - ルートドキュメントの `head`（`src/presentation/components/custom/root-document.tsx`）にある `ThemeScript` が Cookie を読み取り、最初の描画の前にテーマのクラスを設定するため、ちらつきは起きません。
-- `ThemeProvider`（`src/providers/theme-provider.tsx`）は Cookie の値（`getStoredTheme`）から始まり、変更を Cookie に保存し、同じドキュメント内のすべての `ThemeProvider` を同期させます（`enableSameDocumentSync`）。他のタブとは同期しません。
+- `ThemeProvider`（`src/providers/theme-provider.tsx`）は Cookie の値（`src/lib/theme-selection.ts` の `getStoredTheme`）から始まり、変更を Cookie に保存し、同じドキュメント内のすべての `ThemeProvider` を同期させます（`enableSameDocumentSync`）。他のタブとは同期しません。
 - `ThemeProvider` が包むのは、テーマを読み取るか変更するウィジェットだけです。ルートの `Toaster` と、ドキュメントのサイドバーにあってテーマを切り替える `ThemeSwitch`（`src/presentation/components/custom/theme-switch.tsx`）です。ハイドレーション後に更新されるプロバイダーはページ全体を再描画させるため、ルートの `Outlet` を包むことはありません。
 
 ```tsx

@@ -1,5 +1,3 @@
-import { useCallback } from "react"
-
 import { useQueryClient } from "@tanstack/react-query"
 import { useLocation, useRouter } from "@tanstack/react-router"
 
@@ -19,11 +17,11 @@ export const useAuthRedirect = (target?: string) => {
 
   const hrefWithRedirect = (page: AuthPage): string => router.buildLocation({ search: { redirect }, to: page }).publicHref
 
-  const finishSignIn = useCallback(async () => {
+  const finishSignIn = async (): Promise<void> => {
     removeUserData(queryClient)
     router.clearCache()
     await router.navigate({ replace: true, search: { redirect }, to: ROUTES.AUTH.CALLBACK })
-  }, [queryClient, redirect, router])
+  }
 
   return { finishSignIn, hrefWithRedirect, redirect }
 }

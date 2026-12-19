@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useEffect } from "react"
+import type { JSX, ReactNode } from "react"
 
 import { useQueryClient } from "@tanstack/react-query"
 import { Link, useLocation, useRouter } from "@tanstack/react-router"
@@ -16,6 +16,7 @@ import { sendVerificationEmailMutation } from "~/src/modules/verification/use-ca
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
+import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
@@ -145,15 +146,15 @@ const ConfirmEmailToWatch = (): JSX.Element => {
   const queryClient = useQueryClient()
   const redirect = useLocation({ select: (location) => location.publicHref })
 
-  const { confirmed, unconfirmedEmail } = useEmailVerification()
+  const { unconfirmedEmail } = useEmailVerification()
   const { hrefWithRedirect } = useAuthRedirect()
   const resend = useEmailLinkResend(sendVerificationEmailMutation)
 
-  useEffect(() => {
-    if (confirmed) {
+  useEmailConfirmed({
+    onConfirmed: () => {
       void refreshUserData(queryClient)
-    }
-  }, [confirmed, queryClient])
+    },
+  })
 
   return (
     <div className={PANEL_CLASSNAME}>

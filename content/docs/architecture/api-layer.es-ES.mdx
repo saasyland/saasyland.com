@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/auth/$")({
 
 ## Pruebas [#tests]
 
-Las pruebas de los manejadores están en `src/routes/api/__test__/`, un archivo por manejador: `auth.test.ts` e `index.test.ts`. `cli.v1.test.ts` cubre los archivos de ruta de la API de licencias de la CLI, cuyo comportamiento se prueba en `src/modules/license/__test__/license.api.integration.test.ts` y, para los bundles, en `license.bundles.integration.test.ts`.
+Las pruebas de los manejadores están en `src/routes/api/__test__/`, un archivo por manejador: `auth.test.ts` e `index.test.ts`. `cli.v1.test.ts` cubre los archivos de ruta de la API de licencias de la CLI, cuyo comportamiento se prueba en `src/modules/license/__test__/license.api.integration.test.ts` y, para los bundles, en `license.bundles.integration.test.ts`. `license.api-requests.integration.test.ts` prueba el límite de tamaño del cuerpo de una petición y la respuesta a una ruta que el contrato no nombra.
 
 ## Páginas relacionadas
 

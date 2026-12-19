@@ -998,9 +998,12 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.CLI_API,
     id: "cli-invalid-request",
-    outcome: "A malformed request is refused with invalidRequest",
+    outcome: "A malformed request, a body over the size limit or a path the contract does not name is refused with invalidRequest",
     status: FLOW_STATUS.COVERED,
-    tests: [cliApiTest("refuses a malformed request with invalidRequest")],
+    tests: [
+      cliApiTest("refuses a malformed request with invalidRequest"),
+      cliApiTest("answers invalidRequest in JSON on a path the contract does not name"),
+    ],
   },
   {
     feature: FLOW_FEATURE.CLI_API,

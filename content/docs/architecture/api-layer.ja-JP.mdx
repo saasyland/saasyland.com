@@ -35,7 +35,7 @@ export const Route = createFileRoute("/api/auth/$")({
 
 ## テスト [#tests]
 
-ハンドラーのテストは `src/routes/api/__test__/` にハンドラーごとに 1 ファイルずつあります（`auth.test.ts`、`index.test.ts`）。`cli.v1.test.ts` は CLI ライセンス API のルートファイルを対象とし、その動作は `src/modules/license/__test__/license.api.integration.test.ts` で、バンドルについては `license.bundles.integration.test.ts` でテストします。
+ハンドラーのテストは `src/routes/api/__test__/` にハンドラーごとに 1 ファイルずつあります（`auth.test.ts`、`index.test.ts`）。`cli.v1.test.ts` は CLI ライセンス API のルートファイルを対象とし、その動作は `src/modules/license/__test__/license.api.integration.test.ts` で、バンドルについては `license.bundles.integration.test.ts` でテストします。`license.api-requests.integration.test.ts` は、リクエスト本文のサイズ上限と、コントラクトが定めていないパスへの応答をテストします。
 
 ## 関連ページ
 

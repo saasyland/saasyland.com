@@ -62,6 +62,7 @@ export const category = sqliteTable(
 - `...timestamps()` de `src/integrations/drizzle-orm/drizzle.columns.ts` ajoute `createdAt` et `updatedAt` : des horodatages en millisecondes qui valent par défaut l’heure de l’insertion ; `updatedAt` est réhorodaté à chaque mise à jour. Les autres dates sont des `integer(..., { mode: "timestamp_ms" })` ; les booléens des `integer(..., { mode: "boolean" })`.
 - Une colonne énumérée reçoit le tuple construit à partir de l’objet de constantes, et sa valeur par défaut est une constante comme `CATEGORY_KIND.CATEGORY`, jamais une chaîne littérale.
 - Les clés étrangères utilisent `.references(() => user.id, { onDelete: "cascade" })`, et `relations(...)` déclare les jointures (voir `session.schema.ts`).
+- Chaque clé étrangère reçoit un index qui commence par sa colonne, comme `lesson_video_id_idx` dans `lesson.schema.ts`. SQLite y cherche les lignes qui dépendent d’une ligne quand celle-ci est supprimée, et `migrations.test.ts` échoue pour une clé étrangère sans index.
 
 ## 2. Enregistrer le schéma
 

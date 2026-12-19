@@ -34,12 +34,16 @@ export const license = sqliteTable(
   (table) => [index("license_status_tier_idx").on(table.status, table.tier)],
 )
 
-export const revokedLicenseOrder = sqliteTable("revoked_license_order", {
-  polarOrderId: text("polar_order_id", { length: POLAR_ID_MAX_LENGTH }).primaryKey(),
-  userId: text("user_id")
-    .notNull()
-    .references(() => user.id, { onDelete: "cascade" }),
-})
+export const revokedLicenseOrder = sqliteTable(
+  "revoked_license_order",
+  {
+    polarOrderId: text("polar_order_id", { length: POLAR_ID_MAX_LENGTH }).primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+  },
+  (table) => [index("revoked_license_order_user_id_idx").on(table.userId)],
+)
 
 export const licenseRelations = relations(license, ({ one }) => ({
   user: one(user, { fields: [license.userId], references: [user.id] }),

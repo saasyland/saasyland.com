@@ -35,7 +35,7 @@ const NAMESPACE = "pages.auth.invite"
 export const Route = createFileRoute("/auth/invite")({
   validateSearch: inviteSearchSchema,
   component: InvitePage,
-  loaderDeps: ({ search }) => search,
+  loaderDeps: ({ search: { token } }) => ({ token }),
 
   loader: async ({ context, deps }) => {
     const locale = getCurrentLocale()

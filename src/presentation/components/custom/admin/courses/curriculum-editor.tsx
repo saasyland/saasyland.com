@@ -44,8 +44,7 @@ export const CurriculumEditor = (): JSX.Element => {
         <ChapterDialog isOpen={isAdding} onOpenChange={setIsAdding} />
       </CardHeader>
       <CardContent>
-        {chapters.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
-        {chapters.length > 0 && <CurriculumList />}
+        {chapters.length === 0 ? <p className="text-sm text-muted-foreground">{t("empty")}</p> : <CurriculumList />}
       </CardContent>
     </Card>
   )

@@ -189,6 +189,17 @@ Sur des builds `bun run build:test`, le HTML qu’envoie le Worker :
 
 `e2e/specs/content.spec.ts` suit le lien d’un titre jusqu’à lui quand JavaScript est désactivé, et vérifie qu’il copie l’adresse du titre une fois la page hydratée.
 
+## Les messages s’hydratent sans minuteur [#messages-hydrate-without-a-timer-each]
+
+L’état du routeur porte les messages de la page sous la forme d’une requête TanStack Query par espace de noms. L’hydratation construit chaque requête avec les valeurs par défaut du client de requêtes, soit un `gcTime` de <RepositoryFact name="queryGcTimeMinutes" unit="minute" />, et TanStack Query lance un minuteur de suppression avec `setTimeout` pour chaque nouvelle requête dont le `gcTime` est fini ; le composant qui lit la requête l’annule avec `clearTimeout` quand il s’y abonne. Dans un navigateur, ces appels prennent quelques microsecondes, mais Lighthouse et PageSpeed Insights enregistrent une pile pour chaque appel de minuteur pendant qu’ils tracent un chargement, et sous ce traçage les appels des requêtes de messages de `/` ont pris environ 20 ms du thread principal avec un processeur ralenti quatre fois, dans les tâches qui hydratent la page. `messagesQueryOptions` donnait déjà aux requêtes de messages un `gcTime` et un `staleTime` infinis, mais l’hydratation construit une requête avant qu’un composant ne passe ses options. `keepMessagesCached` dans `src/integrations/use-intl/i18n.messages.ts` fait de ces deux valeurs les valeurs par défaut du client de requêtes pour chaque requête sous `MESSAGES_QUERY_KEY`, et `getRouter` l’appelle sur le client qu’il crée : l’hydratation construit donc les requêtes de messages avec un `gcTime` infini et ne lance aucun minuteur pour elles. `src/__test__/router.test.tsx` hydrate les espaces de noms racines dans le client du routeur avec de faux minuteurs et vérifie qu’aucun minuteur n’est en attente.
+
+Traces Chromium de `/` avec un processeur ralenti quatre fois et les catégories de trace que Lighthouse enregistre, deux chargements par build :
+
+| Mesure                                               | Avant    | Après  |
+| ---------------------------------------------------- | -------- | ------ |
+| Minuteurs lancés pendant le chargement               | 102      | 6      |
+| Thread principal dans `setTimeout` et `clearTimeout` | 21–24 ms | 2–5 ms |
+
 ## Pages associées
 
 - [Performances](/docs/conventions/performance)

@@ -17,7 +17,7 @@ metaTitle: "キャッシュと SSR：クエリ、プリレンダリング、KV"
 
 これらの既定値の背後にあるルール、つまり何が新しいかを TanStack Query だけが決める理由、ローダーがコンポーネントの読むキャッシュをどう埋めるか、コースのページが独自の `staleTime` を保つ理由は、[データの取得とキャッシュ](/docs/conventions/data-fetching)で説明しています。
 
-- **翻訳メッセージ**は、ロケールと名前空間ごとに、`staleTime` と `gcTime` を無限に設定してキャッシュされます。
+- **翻訳メッセージ**は、ロケールと名前空間ごとに、`staleTime` と `gcTime` を無限に設定してキャッシュされます。`keepMessagesCached` はこの 2 つをそのキーに対するクエリクライアントの既定値にもするので、サーバーの状態からハイドレートされるクエリもこれらを持ちます（[レンダリングとハイドレーション](/docs/conventions/performance/hydration#messages-hydrate-without-a-timer-each)）。
 - **セッションクエリ**（`getCurrentSessionQuery`）の `staleTime` は <RepositoryFact name="sessionStaleTimeMinutes" unit="minute" /> です。ルートガードは、キャッシュ済みのセッションが新しいうちはそれでナビゲーションを通し、古くなったら再取得します。サーバー関数が `UNAUTHORIZED` または `FORBIDDEN` を返すと、`auth.routes.ts` の `recheckRefusedSession` がセッションを確認し直し、変わっていればガードがもう一度実行されます。サインイン中のユーザーが変わると、ガードは `meta: { public: true }` が付いていないすべてのクエリを削除します。翻訳や、プリレンダリングされたページのレンダリングに使われたスター数などの公開クエリは、キャッシュに残ります。[公開クエリ](/docs/conventions/data-fetching#public-queries) を参照してください。
 - **ミューテーション**は成功後、そのモジュールのクエリキー（例：`USER_QUERY_KEYS.ALL`）を無効化します。
 

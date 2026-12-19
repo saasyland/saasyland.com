@@ -189,6 +189,17 @@ W buildach `bun run build:test` HTML, który wysyła Worker:
 
 `e2e/specs/content.spec.ts` przechodzi linkiem nagłówka do nagłówka przy wyłączonym JavaScripcie i sprawdza, że po hydratacji strony link kopiuje adres nagłówka.
 
+## Teksty hydratują się bez osobnego timera [#messages-hydrate-without-a-timer-each]
+
+Stan routera niesie teksty strony jako jedno zapytanie TanStack Query na przestrzeń nazw. Hydratacja tworzy każde zapytanie z domyślnymi ustawieniami klienta zapytań, czyli z `gcTime` równym <RepositoryFact name="queryGcTimeMinutes" unit="minute" />, a TanStack Query uruchamia przez `setTimeout` timer usunięcia dla każdego nowego zapytania o skończonym `gcTime`; komponent, który czyta zapytanie, kasuje go przez `clearTimeout`, gdy je subskrybuje. W przeglądarce te wywołania trwają mikrosekundy, ale Lighthouse i PageSpeed Insights podczas śledzenia ładowania zapisują stack wywołań przy każdym użyciu timera, a przy takim śledzeniu wywołania dla zapytań z tekstami strony `/` zajęły około 20 ms głównego wątku przy czterokrotnym spowolnieniu procesora, wewnątrz zadań, które hydratują stronę. `messagesQueryOptions` dawało już zapytaniom z tekstami nieskończone `gcTime` i `staleTime`, ale hydratacja tworzy zapytanie, zanim jakikolwiek komponent przekaże swoje opcje. `keepMessagesCached` w `src/integrations/use-intl/i18n.messages.ts` robi z tych dwóch wartości domyślne ustawienia klienta zapytań dla każdego zapytania pod `MESSAGES_QUERY_KEY`, a `getRouter` wywołuje je na kliencie, który tworzy, więc hydratacja tworzy zapytania z tekstami z nieskończonym `gcTime` i nie uruchamia dla nich żadnego timera. `src/__test__/router.test.tsx` hydratuje główne przestrzenie nazw do klienta routera ze sztucznymi timerami i sprawdza, że żaden timer nie czeka.
+
+Ślady Chromium strony `/` przy czterokrotnym spowolnieniu procesora, z kategoriami śladu, które zapisuje Lighthouse, dwa ładowania każdego buildu:
+
+| Miara                                        | Przed    | Po     |
+| -------------------------------------------- | -------- | ------ |
+| Timery uruchomione podczas ładowania         | 102      | 6      |
+| Główny wątek w `setTimeout` i `clearTimeout` | 21–24 ms | 2–5 ms |
+
 ## Powiązane strony
 
 - [Wydajność](/docs/conventions/performance)

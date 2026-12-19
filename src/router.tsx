@@ -6,6 +6,7 @@ import { getGlobalStartContext } from "@tanstack/react-start"
 import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
 import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
+import { keepMessagesCached } from "~/src/integrations/use-intl/i18n.messages"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 import "~/src/integrations/zod/zod.config"
 
@@ -56,6 +57,8 @@ export const getRouter = () => {
     mutationCache: new MutationCache({ onError }),
     queryCache: new QueryCache({ onError }),
   })
+
+  keepMessagesCached(queryClient)
 
   const router = createRouter({
     context: { queryClient },

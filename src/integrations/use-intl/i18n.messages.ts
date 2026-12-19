@@ -9,6 +9,8 @@ import { APP_NAME } from "~/src/presentation/branding"
 
 const MESSAGES_QUERY_KEY = "i18n-messages"
 
+const MESSAGES_CACHING = { gcTime: Infinity, staleTime: Infinity }
+
 const pageMetadataSchema = zod.object({ description: zod.string(), title: zod.string() })
 
 type PageMetadata = zod.infer<typeof pageMetadataSchema>
@@ -70,13 +72,16 @@ export async function loadNamespace({ locale, namespace }: { locale: SupportedLo
 
 export const messagesQueryOptions = ({ locale, namespace }: { locale: SupportedLocale; namespace: string }) =>
   queryOptions({
-    gcTime: Infinity,
+    ...MESSAGES_CACHING,
     meta: { public: true },
     queryFn: () => loadNamespace({ locale, namespace }),
     queryKey: [MESSAGES_QUERY_KEY, locale, namespace],
     select: (messages): NamespaceEntry => [namespace, messages],
-    staleTime: Infinity,
   })
+
+export const keepMessagesCached = (queryClient: QueryClient): void => {
+  queryClient.setQueryDefaults([MESSAGES_QUERY_KEY], MESSAGES_CACHING)
+}
 
 export const preloadNamespaces = async ({
   locale,

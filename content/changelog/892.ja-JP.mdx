@@ -1,0 +1,1 @@
+- 変更: ページのメッセージは、名前空間ごとに削除タイマーを開始して解除することなくハイドレートされるようになりました。これは Lighthouse と PageSpeed Insights が計測するハイドレーションのタスクで、メインスレッドを約 20 ms 使っていました（[レンダリングとハイドレーション](/docs/conventions/performance/hydration#messages-hydrate-without-a-timer-each)）。

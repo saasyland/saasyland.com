@@ -189,6 +189,17 @@ En builds de `bun run build:test`, el HTML que envía el Worker:
 
 `e2e/specs/content.spec.ts` sigue el enlace de un encabezado hasta él con JavaScript desactivado y comprueba que copia su dirección una vez hidratada la página.
 
+## Los mensajes se hidratan sin un temporizador cada uno [#messages-hydrate-without-a-timer-each]
+
+El estado del router lleva los mensajes de la página como una consulta de TanStack Query por espacio de nombres. La hidratación crea cada consulta con los valores por defecto del cliente de consultas, con un `gcTime` de <RepositoryFact name="queryGcTimeMinutes" unit="minute" />, y TanStack Query inicia un temporizador de eliminación con `setTimeout` para cada consulta nueva cuyo `gcTime` es finito; el componente que lee la consulta lo cancela con `clearTimeout` al suscribirse. En un navegador esas llamadas tardan microsegundos, pero Lighthouse y PageSpeed Insights registran una pila por cada llamada a un temporizador mientras trazan una carga, y con ese trazado las llamadas de las consultas de mensajes de `/` ocuparon unos 20 ms del hilo principal con la CPU ralentizada cuatro veces, dentro de las tareas que hidratan la página. `messagesQueryOptions` ya daba a las consultas de mensajes un `gcTime` y un `staleTime` infinitos, pero la hidratación crea una consulta antes de que ningún componente pase sus opciones. `keepMessagesCached` en `src/integrations/use-intl/i18n.messages.ts` convierte esos dos valores en los valores por defecto del cliente de consultas para cada consulta bajo `MESSAGES_QUERY_KEY`, y `getRouter` lo llama sobre el cliente que crea, así que la hidratación crea las consultas de mensajes con un `gcTime` infinito y no inicia ningún temporizador para ellas. `src/__test__/router.test.tsx` hidrata los espacios de nombres raíz en el cliente del router con temporizadores falsos y comprueba que no queda ningún temporizador pendiente.
+
+Trazas de Chromium de `/` con la CPU ralentizada cuatro veces y las categorías de traza que registra Lighthouse, dos cargas por build:
+
+| Medida                                          | Antes    | Después |
+| ----------------------------------------------- | -------- | ------- |
+| Temporizadores iniciados durante la carga       | 102      | 6       |
+| Hilo principal en `setTimeout` y `clearTimeout` | 21–24 ms | 2–5 ms  |
+
 ## Páginas relacionadas
 
 - [Rendimiento](/docs/conventions/performance)

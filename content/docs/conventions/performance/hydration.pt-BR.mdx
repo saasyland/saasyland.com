@@ -189,6 +189,17 @@ Em builds `bun run build:test`, o HTML que o Worker envia:
 
 `e2e/specs/content.spec.ts` segue o link de um título até ele com o JavaScript desativado e verifica que ele copia o endereço do título depois que a página hidrata.
 
+## As mensagens hidratam sem um timer cada [#messages-hydrate-without-a-timer-each]
+
+O estado do router leva as mensagens da página como uma consulta do TanStack Query por namespace. A hidratação cria cada consulta com os padrões do cliente de consultas, com um `gcTime` de <RepositoryFact name="queryGcTimeMinutes" unit="minute" />, e o TanStack Query inicia um timer de remoção com `setTimeout` para cada consulta nova cujo `gcTime` é finito; o componente que lê a consulta o cancela com `clearTimeout` ao se inscrever. Num navegador essas chamadas levam microssegundos, mas o Lighthouse e o PageSpeed Insights registram uma pilha a cada chamada de timer enquanto rastreiam um carregamento, e sob esse rastreamento as chamadas das consultas de mensagens de `/` ocuparam cerca de 20 ms da thread principal com a CPU desacelerada quatro vezes, dentro das tarefas que hidratam a página. `messagesQueryOptions` já dava às consultas de mensagens um `gcTime` e um `staleTime` infinitos, mas a hidratação cria uma consulta antes de qualquer componente passar suas opções. `keepMessagesCached` em `src/integrations/use-intl/i18n.messages.ts` torna esses dois valores os padrões do cliente de consultas para toda consulta sob `MESSAGES_QUERY_KEY`, e `getRouter` o chama no cliente que cria, então a hidratação cria as consultas de mensagens com um `gcTime` infinito e não inicia nenhum timer para elas. `src/__test__/router.test.tsx` hidrata os namespaces raiz no cliente do router com timers falsos e verifica que nenhum timer fica pendente.
+
+Rastros do Chromium de `/` com a CPU desacelerada quatro vezes e as categorias de rastro que o Lighthouse registra, dois carregamentos por build:
+
+| Medida                                            | Antes    | Depois |
+| ------------------------------------------------- | -------- | ------ |
+| Timers iniciados durante o carregamento           | 102      | 6      |
+| Thread principal em `setTimeout` e `clearTimeout` | 21–24 ms | 2–5 ms |
+
 ## Páginas relacionadas
 
 - [Desempenho](/docs/conventions/performance)

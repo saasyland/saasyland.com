@@ -17,7 +17,7 @@ metaTitle: "Caching and SSR: query cache, prerender, KV"
 
 [Data fetching and caching](/docs/conventions/data-fetching) gives the rules behind these defaults: why TanStack Query alone decides what is fresh, how loaders fill the cache that components read, and why the course pages keep their own `staleTime`.
 
-- **Translation messages** are cached per locale and namespace with an infinite `staleTime` and `gcTime`.
+- **Translation messages** are cached per locale and namespace with an infinite `staleTime` and `gcTime`, which `keepMessagesCached` also makes the query client's defaults for their key, so the queries that hydrate from the server's state have them too ([Rendering and hydration](/docs/conventions/performance/hydration#messages-hydrate-without-a-timer-each)).
 - **The session query** (`getCurrentSessionQuery`) has a `staleTime` of <RepositoryFact name="sessionStaleTimeMinutes" unit="minute" />. Route guards let a navigation through on the cached session while it is fresh and fetch it again once it is stale. A server function that answers `UNAUTHORIZED` or `FORBIDDEN` makes `recheckRefusedSession` in `auth.routes.ts` check the session again, and the guards run again when it changed. When the signed-in user changes, the guards remove every query that is not marked `meta: { public: true }`. Public queries, such as the translations and the star count a prerendered page was rendered with, stay cached. See [Public queries](/docs/conventions/data-fetching#public-queries).
 - **Mutations** invalidate their module's query keys, for example `USER_QUERY_KEYS.ALL`, after they succeed.
 

@@ -1,6 +1,6 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server"
 
-import { QueryClientProvider } from "@tanstack/react-query"
+import { QueryClient, QueryClientProvider, dehydrate, hydrate } from "@tanstack/react-query"
 import { type RootRouteOptions, RouterContextProvider, RouterProvider, createMemoryHistory } from "@tanstack/react-router"
 import { getGlobalStartContext } from "@tanstack/react-start"
 import { getGlobalStartContext as readStartContext } from "@tanstack/start-client-core"
@@ -49,6 +49,7 @@ vi.mock("~/src/routeTree.gen", async () => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
   vi.unstubAllEnvs()
   beforeLoad.mockReset()
   vi.mocked(recheckRefusedSession).mockClear()
@@ -173,6 +174,18 @@ it("shows every change to the query cache to the record of whose data it holds a
   queryClient.setQueryData(["router-data"], "Router content")
   expect(vi.mocked(recordUserDataOwner).mock.calls).toContainEqual([{ queryClient, router }])
   expect(vi.mocked(rerouteRevalidatedSession).mock.calls).toContainEqual([{ queryClient, router }])
+})
+
+it("hydrates the page's messages without a removal timer per namespace, which would lengthen the first task", async () => {
+  const server = new QueryClient()
+  await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient: server })
+  vi.useFakeTimers()
+  const { queryClient } = getRouter().options.context
+
+  hydrate(queryClient, dehydrate(server))
+
+  expect(queryClient.getQueryCache().getAll()).toHaveLength(ROOT_NAMESPACES.length)
+  expect(vi.getTimerCount()).toBe(0)
 })
 
 it("leaves loading to TanStack Query: a preloaded route runs its loader again, which reads the query cache", () => {

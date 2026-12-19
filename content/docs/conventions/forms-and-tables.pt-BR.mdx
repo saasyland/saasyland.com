@@ -122,6 +122,18 @@ onError: (error) => {
 - A chave é procurada como qualquer outra mensagem de validação, então precisa de uma entrada no namespace de validação do campo, aqui `auth.validations.passwordCompromised`.
 - O erro some na próxima alteração desse campo, e todos os outros erros do servidor continuam sendo toasts.
 
+### Alterações não salvas [#unsaved-changes]
+
+Um editor que só salva quando seu botão é pressionado pergunta antes que as alterações se percam, como fazem os formulários do post, do curso, da aula, da edição da newsletter e do perfil da empresa. Cada um renderiza `UnsavedChangesDialog`, de `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx`, com o `isDirty` do formulário, lido por `form.Subscribe`, de modo que, quando ele muda, só o diálogo é renderizado de novo:
+
+```tsx
+<form.Subscribe selector={(state) => state.isDirty}>{(isDirty) => <UnsavedChangesDialog isDirty={isDirty} />}</form.Subscribe>
+```
+
+- O diálogo é o [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) do TanStack Router com `withResolver`: um link ou o botão Voltar do navegador o abre, **Continuar editando** fica na página e **Descartar as alterações** segue em frente. Com `enableBeforeUnload`, o navegador também pergunta antes de a aba ser fechada ou recarregada.
+- Um salvamento bem-sucedido limpa `isDirty`: o formulário volta aos valores salvos com `formApi.reset(saved, { keepDefaultValues: true })` ou é montado de novo com uma nova `key`, como faz o editor de posts.
+- Uma navegação que vem depois de um salvamento, como abrir o curso recém-criado ou a lista de edições após o envio, passa `ignoreBlocker: true`.
+
 O menor exemplo completo é `src/presentation/components/custom/newsletter-form.tsx`; o [guia de formulários](/docs/guides/forms-and-validation) mostra passo a passo como construir um.
 
 ## Tabelas

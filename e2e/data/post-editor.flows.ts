@@ -40,4 +40,17 @@ export const POST_EDITOR_FLOWS = [
       },
     ],
   },
+  {
+    feature: FLOW_FEATURE.ADMIN_BLOG,
+    id: "admin-blog-unsaved-changes",
+    outcome:
+      "Leaving the post editor, or closing its tab, with changes that are not saved asks first: Keep editing stays with the changes, Discard changes leaves, and an untouched post leaves without asking",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-unsaved-changes.spec.ts",
+        title: "the post editor lets the admin leave untouched, and asks before unsaved changes are lost, when the tab closes too",
+      },
+    ],
+  },
 ] as const satisfies readonly Flow[]

@@ -22,6 +22,7 @@ metaDescription: "管理画面の購読者一覧と CSV エクスポート、プ
 - 件名と本文は、`FormLanguages` の言語ピッカーで言語ごとに入力します。英語は必須です。ほかの言語は、件名と本文の両方がそろった完全な版にするか、空欄のままにします。件名は <RepositoryFact name="newsletterSubjectMaxLength" /> 文字まで、本文は <RepositoryFact name="newsletterBodyMaxLength" /> 文字まで入力できます。空行で新しい段落になります。
 - `NewsletterIssuePreview` は、選んだ言語の読者に届く形で号を表示します。その言語が未完成の場合は英語の号を表示し、その読者には英語で届くことを示します。
 - フォームは `newsletterSubscribersQuery` から確認済みの購読者が何人いるかを示し、1 人もいない間は配信できません。配信の前に確認を求めます。
+- 号を送信する前にリンク、ブラウザーの戻るボタン、タブを閉じる操作でフォームを離れようとすると、書いた内容を破棄するかを先に確認します（[保存していない変更](/docs/conventions/forms-and-tables#unsaved-changes)）。
 
 各購読者には、購読時に保存された言語で号が届きます。その言語に完全な版がない場合は英語で届きます（`newsletter-issue.utils.ts` の `issueContent`）。フッターを含むメール全体が、本文と同じ言語になります。
 

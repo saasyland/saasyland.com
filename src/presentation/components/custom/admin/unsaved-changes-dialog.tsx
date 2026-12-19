@@ -1,0 +1,45 @@
+import type { JSX } from "react"
+
+import { useBlocker } from "@tanstack/react-router"
+import { useTranslations } from "use-intl/react"
+
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "~/src/presentation/components/shadcn/alert-dialog"
+import { Button } from "~/src/presentation/components/shadcn/button"
+
+export const UnsavedChangesDialog = ({ isDirty }: { readonly isDirty: boolean }): JSX.Element => {
+  const t = useTranslations("pages.admin.components.unsavedChanges")
+
+  const { proceed, reset, status } = useBlocker({ enableBeforeUnload: isDirty, shouldBlockFn: () => isDirty, withResolver: true })
+
+  return (
+    <AlertDialog
+      isOpen={status === "blocked"}
+      onOpenChange={() => {
+        reset?.()
+      }}
+    >
+      <AlertDialogHeader>
+        <AlertDialogTitle>{t("title")}</AlertDialogTitle>
+        <AlertDialogDescription>{t("description")}</AlertDialogDescription>
+      </AlertDialogHeader>
+      <AlertDialogFooter>
+        <AlertDialogCancel>{t("stay")}</AlertDialogCancel>
+        <Button
+          onPress={() => {
+            proceed?.()
+          }}
+          variant="destructive"
+        >
+          {t("leave")}
+        </Button>
+      </AlertDialogFooter>
+    </AlertDialog>
+  )
+}

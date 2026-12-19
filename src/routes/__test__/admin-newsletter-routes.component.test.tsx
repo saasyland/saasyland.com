@@ -391,7 +391,7 @@ describe("writing an issue", () => {
     await user.click(within(dialog).getByRole("button", { name: composeMessages.confirm.send }))
 
     await waitFor(() => {
-      expect(navigate).toHaveBeenCalledWith({ to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
+      expect(navigate).toHaveBeenCalledWith({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
     })
     const created = mutations.createNewsletterIssue.mock.calls[0]?.[0]
     expect(created).toMatchObject({

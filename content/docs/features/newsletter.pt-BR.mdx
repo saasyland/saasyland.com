@@ -22,6 +22,7 @@ Os visitantes se inscrevem no diário de desenvolvimento pelo rodapé e confirma
 - O assunto e o corpo são escritos por idioma com o seletor de idioma de `FormLanguages`. O inglês é obrigatório; qualquer outro idioma fica completo, com assunto e corpo próprios, ou em branco. O assunto aceita até <RepositoryFact name="newsletterSubjectMaxLength" /> caracteres e o corpo até <RepositoryFact name="newsletterBodyMaxLength" />. Uma linha em branco começa um novo parágrafo.
 - `NewsletterIssuePreview` mostra a edição como os leitores do idioma escolhido a recebem. Quando esse idioma está incompleto, mostra a edição em inglês e avisa que esses leitores a recebem em inglês.
 - O formulário informa para quantos assinantes confirmados a edição vai, a partir de `newsletterSubscribersQuery`, e não pode ser enviado enquanto não houver nenhum. Enviar pede confirmação antes.
+- Sair do formulário antes de enviar a edição, por um link, pelo botão Voltar do navegador ou fechando a aba, pergunta antes se o que foi escrito deve ser descartado ([Alterações não salvas](/docs/conventions/forms-and-tables#unsaved-changes)).
 
 Cada assinante recebe a edição no idioma salvo com a inscrição, ou em inglês quando a edição não tem uma versão completa nesse idioma (`issueContent` em `newsletter-issue.utils.ts`). O e-mail inteiro, rodapé incluído, fica no idioma do texto.
 

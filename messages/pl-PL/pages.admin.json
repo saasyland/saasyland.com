@@ -35,6 +35,12 @@
         "missingOnly": "Tylko brakujące",
         "done": "Gotowe"
       }
+    },
+    "unsavedChanges": {
+      "title": "Odrzucić niezapisane zmiany?",
+      "description": "Na tej stronie są zmiany, które nie zostały zapisane. Jeśli ją teraz opuścisz, przepadną.",
+      "stay": "Edytuj dalej",
+      "leave": "Odrzuć zmiany"
     }
   }
 }

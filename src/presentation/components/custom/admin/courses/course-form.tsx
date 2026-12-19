@@ -43,6 +43,7 @@ import {
   RemoveItemButton,
 } from "~/src/presentation/components/custom/admin/courses/course-fields"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { COURSE_ICON_COMPONENTS } from "~/src/presentation/components/custom/courses/course-cover"
 
 const LIST_NUMBER_BASE = 1
@@ -93,7 +94,7 @@ const useCourseForm = (course: Course["select"] | undefined) => {
     onSuccess: async ({ id }) => {
       await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
       toast.success(t("created"))
-      await router.navigate({ params: { courseId: id }, to: "/admin/courses/$courseId" })
+      await router.navigate({ ignoreBlocker: true, params: { courseId: id }, to: "/admin/courses/$courseId" })
     },
   })
   const update = useMutation({
@@ -251,6 +252,7 @@ export const CourseForm = ({ course }: { readonly course?: Course["select"] }): 
         void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
       }}
     >
+      <form.Subscribe selector={(state) => state.isDirty}>{(isDirty) => <UnsavedChangesDialog isDirty={isDirty} />}</form.Subscribe>
       <Card>
         <CardHeader>
           <CardTitle>

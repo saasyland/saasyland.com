@@ -144,4 +144,17 @@ export const NEWSLETTER_FLOWS = [
     status: FLOW_STATUS.COVERED,
     tests: [IN_APP],
   },
+  {
+    feature: FLOW_FEATURE.NEWSLETTER,
+    id: "admin-newsletter-unsaved-changes",
+    outcome:
+      "Leaving the newsletter composer with an issue that is not sent asks first: Keep editing stays with the issue, Discard changes leaves it",
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-unsaved-changes.spec.ts",
+        title: "the newsletter composer asks before an unsent issue is lost, and leaves when the admin discards it",
+      },
+    ],
+  },
 ] as const satisfies readonly Flow[]

@@ -122,6 +122,18 @@ onError: (error) => {
 - La clave se busca como cualquier otro mensaje de validación, así que necesita una entrada en el espacio de nombres de validación del campo, aquí `auth.validations.passwordCompromised`.
 - El error desaparece con el siguiente cambio de ese campo, y todos los demás errores del servidor siguen siendo un toast.
 
+### Cambios sin guardar [#unsaved-changes]
+
+Un editor que solo guarda al pulsar su botón pregunta antes de que se pierdan sus cambios, como hacen los formularios de la entrada, el curso, la lección, el número del boletín y el perfil de la empresa. Cada uno renderiza `UnsavedChangesDialog` de `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` con el `isDirty` del formulario, leído mediante `form.Subscribe`, de modo que, cuando cambia, solo se vuelve a renderizar el diálogo:
+
+```tsx
+<form.Subscribe selector={(state) => state.isDirty}>{(isDirty) => <UnsavedChangesDialog isDirty={isDirty} />}</form.Subscribe>
+```
+
+- El diálogo es [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) de TanStack Router con `withResolver`: un enlace o el botón Atrás del navegador lo abre, **Seguir editando** se queda en la página y **Descartar los cambios** continúa. Con `enableBeforeUnload`, el navegador también pregunta antes de cerrar o recargar la pestaña.
+- Guardar con éxito borra `isDirty`: el formulario vuelve a los valores guardados con `formApi.reset(saved, { keepDefaultValues: true })`, o se vuelve a montar con una nueva `key`, como hace el editor de entradas.
+- Una navegación que sigue a un guardado, como abrir el curso recién creado o la lista de números tras el envío, pasa `ignoreBlocker: true`.
+
 El ejemplo completo más pequeño es `src/presentation/components/custom/newsletter-form.tsx`; la [guía de formularios](/docs/guides/forms-and-validation) explica paso a paso cómo construir uno.
 
 ## Tablas

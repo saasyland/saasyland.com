@@ -22,6 +22,7 @@ Les visiteurs s’inscrivent au journal de développement depuis le pied de page
 - L’objet et le corps se rédigent par langue avec le sélecteur de langue de `FormLanguages`. L’anglais est obligatoire ; toute autre langue est soit complète, avec son propre objet et son propre corps, soit laissée vide. L’objet accepte jusqu’à <RepositoryFact name="newsletterSubjectMaxLength" /> caractères et le corps jusqu’à <RepositoryFact name="newsletterBodyMaxLength" />. Une ligne vide commence un nouveau paragraphe.
 - `NewsletterIssuePreview` montre le numéro tel que le reçoivent les lecteurs de la langue choisie. Si cette langue est incomplète, il montre le numéro en anglais et précise que ces lecteurs le reçoivent en anglais.
 - Le formulaire indique à combien d’abonnés confirmés le numéro part, d’après `newsletterSubscribersQuery`, et ne peut pas être envoyé tant qu’il n’y en a aucun. L’envoi demande d’abord une confirmation.
+- Quitter le formulaire avant l’envoi du numéro, par un lien, le bouton Retour du navigateur ou en fermant l’onglet, demande d’abord s’il faut abandonner ce qui est écrit ([Modifications non enregistrées](/docs/conventions/forms-and-tables#unsaved-changes)).
 
 Chaque abonné reçoit le numéro dans la langue enregistrée avec son abonnement, ou en anglais quand le numéro n’a pas de version complète dans cette langue (`issueContent` dans `newsletter-issue.utils.ts`). Tout l’e-mail, pied de page compris, est dans la langue de son texte.
 

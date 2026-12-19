@@ -22,6 +22,7 @@ I visitatori si iscrivono al diario di sviluppo dal footer e confermano il propr
 - Oggetto e testo si scrivono per lingua con il selettore di lingua di `FormLanguages`. L’inglese è obbligatorio; ogni altra lingua è completa, con oggetto e testo propri, oppure resta vuota. L’oggetto accetta fino a <RepositoryFact name="newsletterSubjectMaxLength" /> caratteri e il testo fino a <RepositoryFact name="newsletterBodyMaxLength" />. Una riga vuota inizia un nuovo paragrafo.
 - `NewsletterIssuePreview` mostra il numero come lo ricevono i lettori della lingua scelta. Se quella lingua è incompleta, mostra il numero in inglese e avvisa che quei lettori lo ricevono in inglese.
 - Il modulo indica a quanti iscritti confermati arriva il numero, da `newsletterSubscribersQuery`, e non si può inviare finché non ce n’è nessuno. L’invio chiede prima una conferma.
+- Lasciare il form prima che il numero sia inviato, con un link, il pulsante Indietro del browser o chiudendo la scheda, chiede prima se scartare quanto scritto ([Modifiche non salvate](/docs/conventions/forms-and-tables#unsaved-changes)).
 
 Ogni iscritto riceve il numero nella lingua salvata con la sua iscrizione, oppure in inglese se il numero non ha una versione completa in quella lingua (`issueContent` in `newsletter-issue.utils.ts`). L’intera email, footer compreso, è nella lingua del suo testo.
 

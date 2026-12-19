@@ -35,6 +35,12 @@
         "missingOnly": "Manquantes seulement",
         "done": "Terminé"
       }
+    },
+    "unsavedChanges": {
+      "title": "Abandonner les modifications non enregistrées ?",
+      "description": "Cette page contient des modifications non enregistrées. Si vous la quittez maintenant, elles seront perdues.",
+      "stay": "Continuer à modifier",
+      "leave": "Abandonner les modifications"
     }
   }
 }

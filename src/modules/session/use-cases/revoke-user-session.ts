@@ -16,7 +16,7 @@ export const revokeUserSession = createServerFn({ method: "POST" })
   .validator((input: Session["revokeUserSession"]) => sessionZodSchemas.revokeUserSession.parse(input))
   .handler(async ({ context, data }) => {
     const [row] = await db.select({ token: session.token }).from(session).where(eq(session.id, data.sessionId)).limit(1)
-    if (row === undefined) {
+    if (!row) {
       return { success: true }
     }
 

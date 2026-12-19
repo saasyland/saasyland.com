@@ -22,7 +22,7 @@ export const deleteLessonAttachment = createServerFn({ method: "POST" })
       .where(eq(lessonAttachment.id, data.attachmentId))
       .returning({ id: lessonAttachment.id, objectKey: lessonAttachment.objectKey })
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

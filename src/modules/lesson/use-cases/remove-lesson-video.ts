@@ -18,28 +18,32 @@ export const removeLessonVideo = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"], video: ["delete"] })])
   .validator((input: Lesson["removeLessonVideo"]) => lessonZodSchemas.removeLessonVideo.parse(input))
   .handler(async ({ data: { lessonId } }) => {
-    const [row] = await db.select({ videoId: lesson.videoId }).from(lesson).where(eq(lesson.id, lessonId)).limit(1)
+    const [attached] = await db
+      .select({ videoId: video.id })
+      .from(lesson)
+      .innerJoin(video, eq(video.id, lesson.videoId))
+      .where(eq(lesson.id, lessonId))
+      .limit(1)
 
-    if (row?.videoId === undefined || row.videoId === null) {
+    if (!attached) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
     const users = db.select({ id: lesson.id }).from(lesson).where(eq(lesson.videoId, video.id))
-    const unusedVideo = and(eq(video.id, row.videoId), notExists(users))
-    const [, deleted] = await db.batch([
+    const unusedVideo = and(eq(video.id, attached.videoId), notExists(users))
+    const [, [removed]] = await db.batch([
       db
         .update(lesson)
         .set({ videoId: sql`null` })
         .where(eq(lesson.id, lessonId)),
       db.delete(video).where(unusedVideo).returning({ id: video.id }),
     ])
-    const [removed] = deleted
 
-    if (removed !== undefined) {
+    if (removed) {
       await removeVideoObjects(removed.id)
     }
 
-    return { deleted: removed !== undefined, lessonId }
+    return { deleted: Boolean(removed), lessonId }
   })
 
 export const removeLessonVideoMutation = mutationOptions({

@@ -24,7 +24,7 @@ export const getBusinessProfile = createServerFn({ method: "GET" })
       .where(eq(businessProfile.id, BUSINESS_PROFILE_ID))
       .limit(1)
 
-    if (profile === undefined) {
+    if (!profile) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

@@ -7,15 +7,13 @@ import { countWhere } from "~/src/integrations/drizzle-orm/drizzle.aggregates"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { timeSeries } from "~/src/modules/_core/utils/time-series"
+import { totalOf } from "~/src/modules/_core/utils/total"
 import { license } from "~/src/modules/license/license.schema"
 import { ORDER_QUERY_KEYS, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { user } from "~/src/modules/user/user.schema"
-
-const totalOf = <TRow>({ pick, rows }: { readonly pick: (row: TRow) => number; readonly rows: readonly TRow[] }): number =>
-  rows.reduce((total, row) => total + pick(row), 0)
 
 export const getSalesFunnel = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
@@ -34,11 +32,11 @@ export const getSalesFunnel = createServerFn({ method: "GET" })
     const [accounts, orders, licenses] = await db.batch([accountCounts, orderCounts, licenseCounts])
 
     return {
-      accounts: totalOf({ pick: (row) => row.accounts, rows: accounts }),
-      activated: totalOf({ pick: (row) => row.activated, rows: licenses }),
-      generated: totalOf({ pick: (row) => row.generated, rows: licenses }),
-      orders: totalOf({ pick: (row) => row.orders, rows: orders }),
-      verified: totalOf({ pick: (row) => row.verified, rows: accounts }),
+      accounts: totalOf({ rows: accounts, value: (row) => row.accounts }),
+      activated: totalOf({ rows: licenses, value: (row) => row.activated }),
+      generated: totalOf({ rows: licenses, value: (row) => row.generated }),
+      orders: totalOf({ rows: orders, value: (row) => row.orders }),
+      verified: totalOf({ rows: accounts, value: (row) => row.verified }),
     }
   })
 

@@ -27,11 +27,11 @@ export const getInvitation = createServerFn({ method: "GET" })
       })
       .from(invitation)
       .where(eq(invitation.tokenHash, await sha256Hex(data.token)))
-    if (row === undefined) {
+    if (!row) {
       return { invitation: undefined }
     }
 
-    return { invitation: { email: row.email, role: row.role, status: invitationStatus({ now: new Date(), pick: row }) } }
+    return { invitation: { email: row.email, role: row.role, status: invitationStatus({ ...row, now: new Date() }) } }
   })
 
 export const invitationQuery = (data: Invitation["getInvitation"]) =>

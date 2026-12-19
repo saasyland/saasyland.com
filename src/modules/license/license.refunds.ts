@@ -51,7 +51,7 @@ export const refundEligibility = ({
 
   const use = firstUse(records)
 
-  if (use === undefined) {
+  if (!use) {
     return { kind: REFUND_ELIGIBILITY.REFUNDABLE, until }
   }
 

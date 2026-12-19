@@ -21,7 +21,7 @@ export const revokeInvitation = createServerFn({ method: "POST" })
       .set({ revokedAt: new Date(), revokedBy: context.auth.user.id })
       .where(and(eq(invitation.id, data.id), isNull(invitation.acceptedAt), isNull(invitation.revokedAt)))
       .returning({ email: invitation.email })
-    if (revoked === undefined) {
+    if (!revoked) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

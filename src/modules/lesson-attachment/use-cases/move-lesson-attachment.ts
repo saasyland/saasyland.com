@@ -23,7 +23,7 @@ export const moveLessonAttachment = createServerFn({ method: "POST" })
       .where(eq(lessonAttachment.id, attachmentId))
       .limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
@@ -36,7 +36,7 @@ export const moveLessonAttachment = createServerFn({ method: "POST" })
       db.update(lessonAttachment).set({ position: entry.position }).where(eq(lessonAttachment.id, entry.id)),
     )
 
-    if (first !== undefined) {
+    if (first) {
       await db.batch([first, ...rest])
     }
 

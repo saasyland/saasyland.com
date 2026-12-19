@@ -31,7 +31,7 @@ export const claimInvitation = createServerFn({ method: "POST" })
       .set({ acceptedAt, acceptedBy: context.auth.user.id })
       .where(and(openInvitation({ now: acceptedAt, tokenHash }), eq(invitation.email, email)))
       .returning({ role: invitation.role })
-    if (claimed === undefined) {
+    if (!claimed) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

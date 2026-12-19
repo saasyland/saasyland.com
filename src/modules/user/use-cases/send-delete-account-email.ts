@@ -11,6 +11,7 @@ import { localeOfCallbackURL, localizePathname } from "~/src/integrations/use-in
 
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { USER_EMAIL_PURPOSE } from "~/src/modules/user/user.constants"
+import type { User } from "~/src/modules/user/user.types"
 
 import type deleteAccountMessages from "~/messages/en-US/emails.delete-account-email.json"
 import { DELETE_ACCOUNT_EMAIL_NAMESPACE, DeleteAccountEmail } from "~/src/presentation/emails/delete-account-email"
@@ -21,9 +22,9 @@ export const sendDeleteAccountEmail = async ({
   url,
   user,
 }: {
-  token: string
-  url: string
-  user: { email: string; name: string }
+  readonly token: string
+  readonly url: string
+  readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
   if (!(await withinRecipientRateLimit({ kind: USER_EMAIL_PURPOSE.DELETE_ACCOUNT, recipient: user.email }))) {
     console.warn("[email] account deletion email not sent: the recipient reached the hourly limit")

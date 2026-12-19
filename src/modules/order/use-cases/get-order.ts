@@ -44,7 +44,7 @@ export const getOrder = createServerFn({ method: "GET" })
       .where(eq(order.id, orderId))
       .limit(1)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

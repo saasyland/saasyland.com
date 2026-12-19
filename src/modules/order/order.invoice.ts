@@ -22,7 +22,7 @@ export const ownedOrderInvoice = async ({ orderId, userId }: OwnedOrder) => {
     .where(and(eq(order.id, orderId), eq(order.userId, userId)))
     .limit(1)
 
-  if (owned === undefined) {
+  if (!owned) {
     throw new AppError(ERROR_CODES.NOT_FOUND)
   }
 

@@ -34,7 +34,7 @@ const isSameFile = ({
   file,
   upload,
 }: {
-  readonly file: { fileName: string; lastModified: number; sizeBytes: number }
+  readonly file: Pick<VideoUpload["select"], "fileName" | "lastModified" | "sizeBytes">
   readonly upload: VideoUpload["select"]
 }): boolean =>
   upload.status === VIDEO_UPLOAD_STATUS.UPLOADING &&
@@ -45,48 +45,57 @@ const isSameFile = ({
 export const startVideoUpload = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...START_RATE_LIMIT, kind: "start-video-upload" }), authorized({ course: ["update"] })])
   .validator((input: VideoUpload["startVideoUpload"]) => videoUploadZodSchemas.startVideoUpload.parse(input))
-  .handler(async ({ data: { fileName, lastModified, lessonId, sizeBytes } }) => {
-    const [owner] = await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, lessonId)).limit(1)
-
-    if (owner === undefined) {
-      throw new AppError(ERROR_CODES.NOT_FOUND)
-    }
-
-    if (owner.format !== LESSON_FORMAT.VIDEO) {
-      throw new AppError(ERROR_CODES.CONFLICT)
-    }
-
-    const [existing] = await db.select().from(videoUpload).where(eq(videoUpload.lessonId, lessonId)).limit(1)
-    const file = { fileName: fileName.fileName, lastModified, sizeBytes }
-
-    if (existing !== undefined && isSameFile({ file, upload: existing })) {
-      return { partBytes: existing.partBytes, parts: uploadedParts(existing.parts), uploadId: existing.id }
-    }
-
-    if (existing !== undefined) {
-      await db.delete(videoUpload).where(eq(videoUpload.id, existing.id))
-      await removeUploadObjects([existing])
-    }
-
-    const id = v7()
-    const objectKey = videoUploadObjectKey({ extension: fileName.extension, uploadId: id })
-    const multipart = await env.MEDIA.createMultipartUpload(objectKey, { httpMetadata: { contentType: fileName.contentType } })
-
-    await db
-      .insert(videoUpload)
-      .values({
-        ...file,
-        contentType: fileName.contentType,
-        id,
+  .handler(
+    async ({
+      data: {
+        fileName: { contentType, extension, fileName },
+        lastModified,
         lessonId,
-        multipartId: multipart.uploadId,
-        objectKey,
-        partBytes: VIDEO_UPLOAD_PART_BYTES,
-      })
-      .catch(rethrowAsConflict)
+        sizeBytes,
+      },
+    }) => {
+      const [owner] = await db.select({ format: lesson.format }).from(lesson).where(eq(lesson.id, lessonId)).limit(1)
 
-    return { partBytes: VIDEO_UPLOAD_PART_BYTES, parts: [], uploadId: id }
-  })
+      if (!owner) {
+        throw new AppError(ERROR_CODES.NOT_FOUND)
+      }
+
+      if (owner.format !== LESSON_FORMAT.VIDEO) {
+        throw new AppError(ERROR_CODES.CONFLICT)
+      }
+
+      const [existing] = await db.select().from(videoUpload).where(eq(videoUpload.lessonId, lessonId)).limit(1)
+      const file = { fileName, lastModified, sizeBytes }
+
+      if (existing) {
+        if (isSameFile({ file, upload: existing })) {
+          return { partBytes: existing.partBytes, parts: uploadedParts(existing.parts), uploadId: existing.id }
+        }
+
+        await db.delete(videoUpload).where(eq(videoUpload.id, existing.id))
+        await removeUploadObjects([existing])
+      }
+
+      const id = v7()
+      const objectKey = videoUploadObjectKey({ extension, uploadId: id })
+      const multipart = await env.MEDIA.createMultipartUpload(objectKey, { httpMetadata: { contentType } })
+
+      await db
+        .insert(videoUpload)
+        .values({
+          ...file,
+          contentType,
+          id,
+          lessonId,
+          multipartId: multipart.uploadId,
+          objectKey,
+          partBytes: VIDEO_UPLOAD_PART_BYTES,
+        })
+        .catch(rethrowAsConflict)
+
+      return { partBytes: VIDEO_UPLOAD_PART_BYTES, parts: [], uploadId: id }
+    },
+  )
 
 export const startVideoUploadMutation = mutationOptions({
   mutationFn: (data: VideoUpload["startVideoUpload"]) => startVideoUpload({ data }),

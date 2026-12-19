@@ -19,11 +19,11 @@ export const updateLessonAttachment = createServerFn({ method: "POST" })
     const linkOnly = url === undefined ? [] : [eq(lessonAttachment.kind, LESSON_ATTACHMENT_KIND.LINK)]
     const [row] = await db
       .update(lessonAttachment)
-      .set({ title, ...(url !== undefined && { url }) })
+      .set({ title, url })
       .where(and(eq(lessonAttachment.id, attachmentId), ...linkOnly))
       .returning({ id: lessonAttachment.id })
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

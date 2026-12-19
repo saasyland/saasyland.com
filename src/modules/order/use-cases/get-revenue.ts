@@ -9,6 +9,7 @@ import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 import { type CurrencyCode } from "~/src/modules/_core/constants/currency"
 import { fromMinorUnits } from "~/src/modules/_core/utils/currency"
 import { type TimeSeries, bucketKey, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
+import { totalOf } from "~/src/modules/_core/utils/total"
 import { currencyCodeField } from "~/src/modules/_core/utils/zod-fields"
 import { ORDER_QUERY_KEYS, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
@@ -30,14 +31,11 @@ interface RevenueSeries {
   readonly previous: TimeSeries
 }
 
-const totalOf = ({ pick, rows }: { readonly pick: (row: RevenueRow) => number; readonly rows: readonly RevenueRow[] }): number =>
-  rows.reduce((total, row) => total + pick(row), 0)
-
 const netOf = ({ refunded, total }: RevenueRow): number => total - refunded
 
 const netByBucket = (rows: readonly RevenueRow[]): Map<string, number> =>
   new Map(
-    [...Map.groupBy(rows, ({ bucket }) => bucket)].map(([bucket, bucketRows]) => [bucket, totalOf({ pick: netOf, rows: bucketRows })]),
+    [...Map.groupBy(rows, ({ bucket }) => bucket)].map(([bucket, bucketRows]) => [bucket, totalOf({ rows: bucketRows, value: netOf })]),
   )
 
 const netPoints = ({
@@ -56,12 +54,12 @@ const netPoints = ({
 
 const revenueIn = ({
   currency,
-  revenueSeries: { current, previous },
   rows,
+  series: { current, previous },
 }: {
   readonly currency: CurrencyCode
-  readonly revenueSeries: RevenueSeries
   readonly rows: readonly RevenueRow[]
+  readonly series: RevenueSeries
 }) => {
   const since = bucketKey({ bucket: current.bucket, start: current.since })
   const currentRows = rows.filter(({ bucket }) => bucket >= since)
@@ -69,16 +67,16 @@ const revenueIn = ({
 
   return {
     currency,
-    gross: fromMinorUnits({ currency, minorUnits: totalOf({ pick: ({ total }) => total, rows: currentRows }) }),
-    net: fromMinorUnits({ currency, minorUnits: totalOf({ pick: netOf, rows: currentRows }) }),
-    orders: totalOf({ pick: ({ orders }) => orders, rows: currentRows }),
+    gross: fromMinorUnits({ currency, minorUnits: totalOf({ rows: currentRows, value: ({ total }) => total }) }),
+    net: fromMinorUnits({ currency, minorUnits: totalOf({ rows: currentRows, value: netOf }) }),
+    orders: totalOf({ rows: currentRows, value: ({ orders }) => orders }),
     points: netPoints({ currency, rows: currentRows, series: current }),
     previous: {
-      net: fromMinorUnits({ currency, minorUnits: totalOf({ pick: netOf, rows: previousRows }) }),
-      orders: totalOf({ pick: ({ orders }) => orders, rows: previousRows }),
+      net: fromMinorUnits({ currency, minorUnits: totalOf({ rows: previousRows, value: netOf }) }),
+      orders: totalOf({ rows: previousRows, value: ({ orders }) => orders }),
       points: netPoints({ currency, rows: previousRows, series: previous }),
     },
-    refunded: fromMinorUnits({ currency, minorUnits: totalOf({ pick: ({ refunded }) => refunded, rows: currentRows }) }),
+    refunded: fromMinorUnits({ currency, minorUnits: totalOf({ rows: currentRows, value: ({ refunded }) => refunded }) }),
   }
 }
 
@@ -102,7 +100,7 @@ export const getRevenue = createServerFn({ method: "GET" })
       .groupBy(bucket, order.currency)
 
     const currencies = [...Map.groupBy(rows, ({ currency }) => currencyCodeField.parse(currency))]
-      .map(([currency, currencyRows]) => revenueIn({ currency, revenueSeries: series, rows: currencyRows }))
+      .map(([currency, currencyRows]) => revenueIn({ currency, rows: currencyRows, series }))
       .toSorted((first, second) =>
         firstDifference(
           second.orders - first.orders,

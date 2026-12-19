@@ -18,7 +18,7 @@ export const deleteCategory = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const [row] = await db.delete(category).where(eq(category.id, data.categoryId)).returning({ id: category.id })
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

@@ -24,10 +24,10 @@ const searched = (search: string): SQL[] =>
   search.length === 0 ? [] : [anyTranslationContains({ column: newsletterIssue.subject, text: search })]
 
 const matching = ({
-  options: { createdAt, status },
+  filters: { createdAt, status },
   search,
 }: {
-  readonly options: NewsletterIssue["issueFilters"]
+  readonly filters: NewsletterIssue["issueFilters"]
   readonly search: string
 }): SQL | undefined =>
   and(
@@ -40,7 +40,7 @@ export const getNewsletterIssues = createServerFn({ method: "GET" })
   .middleware([authorized({ newsletter: ["read"] })])
   .validator((input: NewsletterIssue["getNewsletterIssues"]) => newsletterIssueZodSchemas.getNewsletterIssues.parse(input))
   .handler(async ({ data }) => {
-    const where = matching({ options: data.filters, search: data.search })
+    const where = matching({ filters: data.filters, search: data.search })
     const [rows, totals] = await db.batch([
       db
         .select({

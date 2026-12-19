@@ -41,10 +41,10 @@ describe("invitation schema", () => {
   it("tells an accepted, revoked, expired and pending link apart", () => {
     const pending = { acceptedAt: null, expiresAt: LATER, revokedAt: null }
 
-    expect(invitationStatus({ now: NOW, pick: pending })).toBe(INVITATION_STATUS.PENDING)
-    expect(invitationStatus({ now: NOW, pick: { ...pending, expiresAt: NOW } })).toBe(INVITATION_STATUS.EXPIRED)
-    expect(invitationStatus({ now: NOW, pick: { ...pending, revokedAt: NOW } })).toBe(INVITATION_STATUS.REVOKED)
-    expect(invitationStatus({ now: NOW, pick: { ...pending, acceptedAt: NOW, revokedAt: NOW } })).toBe(INVITATION_STATUS.ACCEPTED)
+    expect(invitationStatus({ ...pending, now: NOW })).toBe(INVITATION_STATUS.PENDING)
+    expect(invitationStatus({ ...pending, expiresAt: NOW, now: NOW })).toBe(INVITATION_STATUS.EXPIRED)
+    expect(invitationStatus({ ...pending, now: NOW, revokedAt: NOW })).toBe(INVITATION_STATUS.REVOKED)
+    expect(invitationStatus({ ...pending, acceptedAt: NOW, now: NOW, revokedAt: NOW })).toBe(INVITATION_STATUS.ACCEPTED)
   })
 
   it("takes an address with a role and a language, and only a token of the issued length", () => {

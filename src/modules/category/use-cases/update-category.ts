@@ -20,7 +20,7 @@ export const updateCategory = createServerFn({ method: "POST" })
 
     const [row] = await db.update(category).set(fields).where(eq(category.id, categoryId)).returning()
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

@@ -76,17 +76,17 @@ const servePartial = async ({
   readonly key: string
 }) => {
   const head = await env.MEDIA.head(key)
-  if (head === null) {
+  if (!head) {
     return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
   const [range] = satisfiableRanges({ header, size: head.size })
-  if (range === undefined) {
+  if (!range) {
     return emptyResponse({ headers: { "Content-Range": `bytes */${String(head.size)}` }, status: HTTP_STATUS.RANGE_NOT_SATISFIABLE })
   }
 
   const object = await env.MEDIA.get(key, { range })
-  if (object === null) {
+  if (!object) {
     return emptyResponse({ status: HTTP_STATUS.NOT_FOUND })
   }
 
@@ -114,7 +114,7 @@ const serveWhole = async ({
   const cache = await caches.open(EDGE_CACHE_NAME)
 
   const cached = await cache.match(cacheKey)
-  if (cached !== undefined) {
+  if (cached) {
     const response = new Response(cached.body, cached)
     response.headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.PRIVATE_IMMUTABLE)
 

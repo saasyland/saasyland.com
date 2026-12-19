@@ -20,10 +20,10 @@ const sortColumns = {
 }
 
 const matching = ({
-  options: { createdAt, locale, source, status, subscribedAt },
+  filters: { createdAt, locale, source, status, subscribedAt },
   search,
 }: {
-  readonly options: NewsletterSubscriber["subscriberFilters"]
+  readonly filters: NewsletterSubscriber["subscriberFilters"]
   readonly search: string
 }): SQL | undefined =>
   and(
@@ -41,7 +41,7 @@ export const listNewsletterSubscribers = createServerFn({ method: "GET" })
     newsletterSubscriberZodSchemas.listNewsletterSubscribers.parse(input),
   )
   .handler(async ({ data }) => {
-    const where = matching({ options: data.filters, search: data.search })
+    const where = matching({ filters: data.filters, search: data.search })
     const [rows, totals] = await db.batch([
       db
         .select({

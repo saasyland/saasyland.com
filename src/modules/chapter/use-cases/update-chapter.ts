@@ -22,7 +22,7 @@ export const updateChapter = createServerFn({ method: "POST" })
       .where(eq(chapter.id, data.chapterId))
       .returning({ id: chapter.id })
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

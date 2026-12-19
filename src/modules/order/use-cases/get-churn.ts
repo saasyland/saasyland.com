@@ -8,14 +8,12 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS, POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import { timeSeries } from "~/src/modules/_core/utils/time-series"
+import { totalOf } from "~/src/modules/_core/utils/total"
 import { ORDER_QUERY_KEYS, REVENUE_ORDER_STATUSES } from "~/src/modules/order/order.constants"
 import { order } from "~/src/modules/order/order.schema"
 import type { Order } from "~/src/modules/order/order.types"
 import { orderZodSchemas } from "~/src/modules/order/order.zod"
 import { subscription } from "~/src/modules/subscription/subscription.schema"
-
-const totalOf = <TRow>({ pick, rows }: { readonly pick: (row: TRow) => number; readonly rows: readonly TRow[] }): number =>
-  rows.reduce((total, row) => total + pick(row), 0)
 
 export const getChurn = createServerFn({ method: "GET" })
   .middleware([authorized({ order: ["read"] })])
@@ -41,11 +39,11 @@ export const getChurn = createServerFn({ method: "GET" })
     const [subscriptions, orders] = await db.batch([subscriptionCounts, orderCounts])
 
     return {
-      activeAtStart: totalOf({ pick: (row) => row.activeAtStart, rows: subscriptions }),
-      cancelling: totalOf({ pick: (row) => row.cancelling, rows: subscriptions }),
-      churned: totalOf({ pick: (row) => row.churned, rows: subscriptions }),
-      orders: totalOf({ pick: (row) => row.orders, rows: orders }),
-      refunded: totalOf({ pick: (row) => row.refunded, rows: orders }),
+      activeAtStart: totalOf({ rows: subscriptions, value: (row) => row.activeAtStart }),
+      cancelling: totalOf({ rows: subscriptions, value: (row) => row.cancelling }),
+      churned: totalOf({ rows: subscriptions, value: (row) => row.churned }),
+      orders: totalOf({ rows: orders, value: (row) => row.orders }),
+      refunded: totalOf({ rows: orders, value: (row) => row.refunded }),
     }
   })
 

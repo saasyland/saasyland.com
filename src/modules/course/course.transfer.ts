@@ -319,13 +319,13 @@ interface LessonTarget {
 }
 
 const resolveVideo = ({
-  lessonTarget: { courseSlug, entry },
   plan,
   state,
+  target: { courseSlug, entry },
 }: {
-  readonly lessonTarget: LessonTarget
   readonly plan: Plan
   readonly state: State
+  readonly target: LessonTarget
 }): string | undefined => {
   const knownVideoId = [...state.videoIds].find((id) => id === entry.videoId)
   if (entry.videoId !== undefined && knownVideoId === undefined) {
@@ -349,7 +349,7 @@ const lessonContent = ({ access, description, format, keyMoments, slug, status, 
 const planLesson = ({ plan, state, target }: { readonly plan: Plan; readonly state: State; readonly target: LessonTarget }): void => {
   const { chapterId, courseId, entry, position, row } = target
   const content = lessonContent(entry)
-  const videoId = resolveVideo({ lessonTarget: target, plan, state })
+  const videoId = resolveVideo({ plan, state, target })
   const fields = { ...content, chapterId, position, ...(videoId === undefined ? {} : { videoId }) }
 
   if (!row) {

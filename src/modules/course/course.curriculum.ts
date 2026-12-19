@@ -49,13 +49,7 @@ export const curriculumRows = (chapters: readonly Chapter[]): CurriculumRow[] =>
     })),
   ])
 
-const gapOf = ({
-  curriculumDrop: { dropPosition, id },
-  rows,
-}: {
-  readonly curriculumDrop: CurriculumDrop
-  readonly rows: readonly CurriculumRow[]
-}): number => {
+const gapOf = ({ dropPosition, id, rows }: CurriculumDrop & { readonly rows: readonly CurriculumRow[] }): number => {
   const index = rows.findIndex((row) => row.id === id)
 
   return dropPosition === DROP_POSITION.BEFORE ? index : index + 1
@@ -74,7 +68,7 @@ export const canDropInCurriculum = ({
     return false
   }
 
-  const gap = gapOf({ curriculumDrop: { dropPosition: target.dropPosition, id: String(target.key) }, rows })
+  const gap = gapOf({ dropPosition: target.dropPosition, id: String(target.key), rows })
   if (kind === CURRICULUM_ROW.LESSON) {
     return gap > 0
   }
@@ -149,7 +143,7 @@ export const moveInCurriculum = ({
 }) => {
   const rows = curriculumRows(chapters)
   const block = blockOf({ id: moved, rows })
-  const gap = gapOf({ curriculumDrop: drop, rows })
+  const gap = gapOf({ ...drop, rows })
   const before = rows.slice(0, gap).filter((row) => !block.includes(row))
   const after = rows.slice(gap).filter((row) => !block.includes(row))
 

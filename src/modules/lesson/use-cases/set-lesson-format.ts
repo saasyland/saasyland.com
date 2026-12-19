@@ -26,13 +26,13 @@ export const setLessonFormat = createServerFn({ method: "POST" })
       .where(format === LESSON_FORMAT.TEXT ? and(target, withoutVideo) : target)
       .returning({ format: lesson.format, id: lesson.id })
 
-    if (row !== undefined) {
+    if (row) {
       return row
     }
 
     const [existing] = await db.select({ id: lesson.id }).from(lesson).where(target).limit(1)
 
-    throw new AppError(existing === undefined ? ERROR_CODES.NOT_FOUND : ERROR_CODES.CONFLICT)
+    throw new AppError(existing ? ERROR_CODES.CONFLICT : ERROR_CODES.NOT_FOUND)
   })
 
 export const setLessonFormatMutation = mutationOptions({

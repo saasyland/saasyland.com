@@ -29,12 +29,8 @@ export const getWithdrawalContract = createServerFn({ method: "GET" })
     const { user } = context.auth
     const [contract, latest] = await Promise.all([accountContract(user.id), latestWithdrawal(user.id)])
 
-    if (contract === undefined) {
-      return { contract }
-    }
-
     return {
-      contract: {
+      contract: contract && {
         eligibility: refundEligibility({ ...contract, now: new Date() }),
         email: user.email,
         name: user.name,

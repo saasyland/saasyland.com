@@ -57,11 +57,11 @@ const sameText = ({ column, value }: { readonly column: SQLWrapper; readonly val
   sql`lower(${column}) = ${value.toLowerCase()}`
 
 const isClaimedBy = ({
+  claim: { email, userId },
   contract,
-  contractClaim: { email, userId },
 }: {
+  readonly claim: ContractClaim
   readonly contract: ActiveContract
-  readonly contractClaim: ContractClaim
 }): boolean => contract.userId === userId || contract.email.toLowerCase() === email.toLowerCase()
 
 export const matchContract = async ({
@@ -77,7 +77,7 @@ export const matchContract = async ({
       sameText({ column: order.invoiceNumber, value: claim.reference }),
     ),
   )
-  const contract = contracts.find((candidate) => isClaimedBy({ contract: candidate, contractClaim: claim }))
+  const contract = contracts.find((candidate) => isClaimedBy({ claim, contract: candidate }))
 
   return (
     contract && {

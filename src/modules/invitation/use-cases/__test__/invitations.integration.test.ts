@@ -75,7 +75,7 @@ const openInvitation = async (email: string) => {
 
 const openId = async (email: string): Promise<string> => {
   const row = await openInvitation(email)
-  if (row === undefined) {
+  if (!row) {
     throw new Error(`No open invitation for ${email}`)
   }
 

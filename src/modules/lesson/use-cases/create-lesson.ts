@@ -22,7 +22,7 @@ export const createLesson = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     const [owner] = await db.select({ courseId: chapter.courseId }).from(chapter).where(eq(chapter.id, data.chapterId)).limit(1)
 
-    if (owner === undefined) {
+    if (!owner) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

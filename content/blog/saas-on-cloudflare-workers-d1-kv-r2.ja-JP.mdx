@@ -291,9 +291,9 @@ const upsertCounter = ({ input, insert, now }: { readonly input: RateLimitInput;
     .onConflictDoUpdate({
       set: {
         attempts: sql`case when ${expired} then 1 else ${rateLimit.attempts} + 1 end`,
-        expiresAt: sql`case when ${expired} then ${windowEnd({ now, rateLimitInput: input }).getTime()} else ${rateLimit.expiresAt} end`,
+        expiresAt: sql`case when ${expired} then ${windowEnd({ now, windowSeconds: input.windowSeconds }).getTime()} else ${rateLimit.expiresAt} end`,
       },
-      setWhere: not(refuses({ now, rateLimitInput: input })),
+      setWhere: not(refuses({ ...input, now })),
       target: rateLimit.key,
     })
     .returning({ resetsAt: rateLimit.expiresAt })

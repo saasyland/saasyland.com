@@ -11,11 +11,7 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 export const banUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["ban"] })])
   .validator((input: User["banUser"]) => userZodSchemas.banUser.parse(input))
-  .handler(async ({ context, data }) => {
-    const result = await auth.api.banUser({ body: data, headers: context.requestHeaders })
-
-    return result
-  })
+  .handler(({ context, data }) => auth.api.banUser({ body: data, headers: context.requestHeaders }))
 
 export const banUserMutation = mutationOptions({
   mutationFn: (data: User["banUser"]) => banUser({ data }),

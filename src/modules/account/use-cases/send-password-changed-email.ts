@@ -9,6 +9,7 @@ import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ACCOUNT_EMAIL_PURPOSE } from "~/src/modules/account/account.constants"
 import { accountEmailLinks } from "~/src/modules/account/account.links"
+import type { User } from "~/src/modules/user/user.types"
 
 import type passwordChangedMessages from "~/messages/en-US/emails.password-changed-email.json"
 import { APP_NAME } from "~/src/presentation/branding"
@@ -18,8 +19,8 @@ export const sendPasswordChangedEmail = async ({
   callbackURL,
   user,
 }: {
-  callbackURL: string
-  user: { email: string; name: string }
+  readonly callbackURL: string
+  readonly user: Pick<User["select"], "email" | "name">
 }): Promise<void> => {
   const { locale, resetPasswordUrl, signInUrl } = accountEmailLinks(callbackURL)
   const messages = await loadNamespace<typeof passwordChangedMessages>({ locale, namespace: PASSWORD_CHANGED_EMAIL_NAMESPACE })

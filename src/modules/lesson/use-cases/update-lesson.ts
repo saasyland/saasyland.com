@@ -20,7 +20,7 @@ export const updateLesson = createServerFn({ method: "POST" })
     const { lessonId, ...fields } = data
     const [row] = await db.update(lesson).set(fields).where(eq(lesson.id, lessonId)).returning({ id: lesson.id }).catch(rethrowAsConflict)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

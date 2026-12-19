@@ -18,13 +18,7 @@ interface NewsletterTokenUrlOptions {
   readonly token: string
 }
 
-const newsletterTokenUrl = ({
-  newsletterTokenUrlOptions: { locale, origin, token },
-  pathname,
-}: {
-  readonly newsletterTokenUrlOptions: NewsletterTokenUrlOptions
-  readonly pathname: string
-}): string => {
+const newsletterTokenUrl = ({ locale, origin, pathname, token }: NewsletterTokenUrlOptions & { readonly pathname: string }): string => {
   const url = new URL(localizePathname({ locale, pathname }), origin)
   url.searchParams.set("token", token)
 
@@ -32,7 +26,7 @@ const newsletterTokenUrl = ({
 }
 
 export const confirmationUrl = (options: NewsletterTokenUrlOptions): string =>
-  newsletterTokenUrl({ newsletterTokenUrlOptions: options, pathname: ROUTES.NEWSLETTER.CONFIRM })
+  newsletterTokenUrl({ ...options, pathname: ROUTES.NEWSLETTER.CONFIRM })
 
 export const unsubscribeUrl = (options: NewsletterTokenUrlOptions): string =>
-  newsletterTokenUrl({ newsletterTokenUrlOptions: options, pathname: ROUTES.NEWSLETTER.UNSUBSCRIBE })
+  newsletterTokenUrl({ ...options, pathname: ROUTES.NEWSLETTER.UNSUBSCRIBE })

@@ -11,11 +11,7 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 export const setUserRole = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["set-role"] })])
   .validator((input: User["setUserRole"]) => userZodSchemas.setUserRole.parse(input))
-  .handler(async ({ context, data }) => {
-    const res = await auth.api.setRole({ body: { role: data.role, userId: data.userId }, headers: context.requestHeaders })
-
-    return res
-  })
+  .handler(({ context, data }) => auth.api.setRole({ body: data, headers: context.requestHeaders }))
 
 export const setUserRoleMutation = mutationOptions({
   mutationFn: (data: User["setUserRole"]) => setUserRole({ data }),

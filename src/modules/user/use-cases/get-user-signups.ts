@@ -7,12 +7,13 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { bucketOf } from "~/src/integrations/drizzle-orm/drizzle.time-series"
 
 import { type TimePoint, pointsOf, previousTimeSeries, timeSeries } from "~/src/modules/_core/utils/time-series"
+import { totalOf } from "~/src/modules/_core/utils/total"
 import { USER_QUERY_KEYS } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
 
-const totalOf = (points: readonly TimePoint[]): number => points.reduce((total, { value }) => total + value, 0)
+const signupsIn = (points: readonly TimePoint[]): number => totalOf({ rows: points, value: ({ value }) => value })
 
 export const getUserSignups = createServerFn({ method: "GET" })
   .middleware([authorized({ user: ["list"] })])
@@ -30,8 +31,8 @@ export const getUserSignups = createServerFn({ method: "GET" })
     return {
       bucket: series.bucket,
       points,
-      previous: { points: previousPoints, total: totalOf(previousPoints) },
-      total: totalOf(points),
+      previous: { points: previousPoints, total: signupsIn(previousPoints) },
+      total: signupsIn(points),
     }
   })
 

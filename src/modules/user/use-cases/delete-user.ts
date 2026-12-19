@@ -11,11 +11,7 @@ import { userZodSchemas } from "~/src/modules/user/user.zod"
 export const deleteUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["delete"] })])
   .validator((input: User["deleteUser"]) => userZodSchemas.deleteUser.parse(input))
-  .handler(async ({ context, data }) => {
-    const result = await auth.api.removeUser({ body: data, headers: context.requestHeaders })
-
-    return result
-  })
+  .handler(({ context, data }) => auth.api.removeUser({ body: data, headers: context.requestHeaders }))
 
 export const deleteUserMutation = mutationOptions({
   mutationFn: (data: User["deleteUser"]) => deleteUser({ data }),

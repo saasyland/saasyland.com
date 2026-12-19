@@ -3,6 +3,7 @@ import { SQLiteTable } from "drizzle-orm/sqlite-core"
 import { globSync, readFileSync, readdirSync } from "node:fs"
 import { basename, dirname, relative } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
 import { collectModuleTables } from "~/src/platform/repository-facts-collector"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
@@ -21,6 +22,8 @@ const CORE_FILE = /^(?:\| |- )`(?<path>[\w-]+\/[\w.-]+\.ts)`/gmu
 
 const GUARDED_OUTSIDE_SERVER_FUNCTIONS = ["admin.access", "page.update"]
 const ANALYTICS_READS = ["get-license-counts", "getTraffic"]
+
+const listedFileSchema = zod.object({ path: zod.string() })
 
 const TABLES = collectModuleTables()
 const USE_CASES = globSync("src/modules/*/use-cases/*.ts").map((path) => basename(path, ".ts"))
@@ -84,7 +87,7 @@ describe("the module catalog", () => {
       })
       .map((path) => `${basename(dirname(path))}/${basename(path)}`)
 
-    expect([...page.matchAll(LISTED_FILE)].map(({ groups }) => groups?.["path"] ?? "").toSorted(codeUnitOrder)).toStrictEqual(
+    expect([...page.matchAll(LISTED_FILE)].map(({ groups }) => listedFileSchema.parse(groups).path).toSorted(codeUnitOrder)).toStrictEqual(
       files.toSorted(codeUnitOrder),
     )
   })
@@ -105,7 +108,7 @@ describe("the modules folder", () => {
       .filter((path) => !path.includes("__test__"))
       .map((path) => relative(CORE_DIRECTORY, path))
 
-    expect([...page.matchAll(CORE_FILE)].map(({ groups }) => groups?.["path"] ?? "").toSorted(codeUnitOrder)).toStrictEqual(
+    expect([...page.matchAll(CORE_FILE)].map(({ groups }) => listedFileSchema.parse(groups).path).toSorted(codeUnitOrder)).toStrictEqual(
       files.toSorted(codeUnitOrder),
     )
   })

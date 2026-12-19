@@ -1,6 +1,7 @@
 import { existsSync, globSync, readFileSync, statSync } from "node:fs"
 import { dirname, join, normalize } from "node:path"
 import { describe, expect, it } from "vite-plus/test"
+import * as zod from "zod"
 
 import { LINT_SCOPE, LINT_SCOPE_FILES } from "~/src/platform/lint/exceptions"
 
@@ -26,10 +27,12 @@ const PARENT = "../"
 const ALIAS = "~/"
 const MODULE_EXTENSIONS = ["", ".ts", ".tsx", "/index.ts", "/index.tsx"] as const
 
+const importSchema = zod.object({ specifier: zod.string() })
+
 const specifiersOf = (file: string): string[] => {
   const source = readFileSync(file, "utf8")
 
-  return SPECIFIER_PATTERNS.flatMap((pattern) => Array.from(source.matchAll(pattern), ({ groups }) => groups?.["specifier"] ?? ""))
+  return SPECIFIER_PATTERNS.flatMap((pattern) => Array.from(source.matchAll(pattern), ({ groups }) => importSchema.parse(groups).specifier))
 }
 
 const resolved = ({ file, specifier }: { readonly file: string; readonly specifier: string }): string[] => {
@@ -41,22 +44,21 @@ const resolved = ({ file, specifier }: { readonly file: string; readonly specifi
   )
 }
 
-const importGraphOf = (roots: readonly string[]): Set<string> => {
-  const seen = new Set<string>()
-  const pending = [...roots]
+const importsOf = (file: string): string[] =>
+  specifiersOf(file)
+    .filter((specifier) => RELATIVE.test(specifier) || specifier.startsWith(ALIAS))
+    .flatMap((specifier) => resolved({ file, specifier }).slice(0, 1))
 
-  for (let file = pending.pop(); file !== undefined; file = pending.pop()) {
-    if (!seen.has(file)) {
-      seen.add(file)
-      pending.push(
-        ...specifiersOf(file)
-          .filter((specifier) => RELATIVE.test(specifier) || specifier.startsWith(ALIAS))
-          .flatMap((specifier) => resolved({ file, specifier }).slice(0, 1)),
-      )
+const importGraphOf = (roots: readonly string[]): Set<string> => {
+  const graph = new Set(roots)
+
+  for (const file of graph) {
+    for (const imported of importsOf(file)) {
+      graph.add(imported)
     }
   }
 
-  return seen
+  return graph
 }
 
 describe("import paths", () => {

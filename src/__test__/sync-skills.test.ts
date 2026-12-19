@@ -3,7 +3,7 @@ import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
 import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE } from "~/src/platform/executables"
-import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, linkTarget } from "~/src/platform/toolchain/skills"
+import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, SKILL_FILE, linkTarget } from "~/src/platform/toolchain/skills"
 import { type LockedSkill, SKILL_PACKAGES, vendorIgnore } from "~/src/platform/toolchain/skills-lock"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
@@ -17,7 +17,6 @@ const RESEND = "resend"
 const START = "react-start"
 const MISSING = "missing"
 const OWN = "fix-bug"
-const SKILL_FILE = "SKILL.md"
 
 const locked = ({ skillPath, source }: { readonly skillPath: string; readonly source: string }): LockedSkill => ({
   commit: "1234567",

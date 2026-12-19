@@ -62,7 +62,7 @@ const callerOf = ({ node, parents }: { readonly node: ESTree.Node; readonly pare
     return CALLER.USE_SERVER_FN
   }
 
-  for (let ancestor = parent; ancestor !== undefined; ancestor = parents.get(ancestor)) {
+  for (let ancestor = parent; ancestor; ancestor = parents.get(ancestor)) {
     if (ancestor.type === "Property" && ancestor.key.type === "Identifier" && QUERY_CALLERS.has(ancestor.key.name)) {
       return ancestor.key.name
     }

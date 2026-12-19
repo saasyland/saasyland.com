@@ -24,9 +24,9 @@ const unitFactAfter = ({
   prepositions,
   units,
 }: {
-  modifiers: readonly string[]
-  prepositions: readonly string[]
-  units: readonly string[]
+  readonly modifiers: readonly string[]
+  readonly prepositions: readonly string[]
+  readonly units: readonly string[]
 }): RegExp =>
   new RegExp(
     String.raw`(?<!\p{L})(?:${words(prepositions)})(?:\s+(?:${words(modifiers)}))?\s+<RepositoryFact\b[^>]*\bunit="(?:${units.join("|")})"[^>]*/>`,
@@ -45,7 +45,7 @@ const UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION = [
   unitFactAfter({ modifiers: UKRAINIAN_MODIFIERS, prepositions: UKRAINIAN_PREPOSITIONS.genitive, units: EVERY_UNIT }),
 ]
 
-const factsAfter = ({ patterns, text }: { patterns: readonly RegExp[]; text: string }): string[] =>
+const factsAfter = ({ patterns, text }: { readonly patterns: readonly RegExp[]; readonly text: string }): string[] =>
   patterns.flatMap((pattern) => text.match(pattern) ?? [])
 
 const german = (text: string): string[] => factsAfter({ patterns: GERMAN_UNIT_FACT_AFTER_PREPOSITION, text })
@@ -54,7 +54,7 @@ const polish = (text: string): string[] => factsAfter({ patterns: POLISH_UNIT_FA
 
 const ukrainian = (text: string): string[] => factsAfter({ patterns: UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION, text })
 
-const contentFacts = ({ locale, patterns }: { locale: string; patterns: readonly RegExp[] }): string[] =>
+const contentFacts = ({ locale, patterns }: { readonly locale: string; readonly patterns: readonly RegExp[] }): string[] =>
   globSync(`content/**/*.${locale}.mdx`).flatMap((file) =>
     factsAfter({ patterns, text: readFileSync(file, "utf8") }).map((fact) => `${file}: ${fact}`),
   )

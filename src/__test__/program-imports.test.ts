@@ -18,7 +18,7 @@ const MODULE_PATH =
 
 const modulePathSchema = zod.object({ path: zod.string() })
 
-const resolvedPath = ({ file, path }: { file: string; path: string }): string => {
+const resolvedPath = ({ file, path }: { readonly file: string; readonly path: string }): string => {
   if (path.startsWith(ALIAS)) {
     return path.slice(ALIAS.length)
   }
@@ -28,10 +28,10 @@ const resolvedPath = ({ file, path }: { file: string; path: string }): string =>
 
 const isProgram = (path: string): boolean => PROGRAM_FOLDERS.some((folder) => folder === dirname(path))
 
-const isOwnTest = ({ file, program }: { file: string; program: string }): boolean =>
+const isOwnTest = ({ file, program }: { readonly file: string; readonly program: string }): boolean =>
   !isProgram(file) && basename(file) === `${basename(program, extname(program))}${TEST_SUFFIX}`
 
-const programImportProblems = ({ file, source }: { file: string; source: string }): string[] =>
+const programImportProblems = ({ file, source }: { readonly file: string; readonly source: string }): string[] =>
   Array.from(source.matchAll(MODULE_PATH), ({ groups }) => resolvedPath({ file, path: modulePathSchema.parse(groups).path }))
     .filter((program) => isProgram(program) && !isOwnTest({ file, program }))
     .map((program) => `${file}: ${program}`)

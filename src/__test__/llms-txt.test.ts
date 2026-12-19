@@ -15,7 +15,8 @@ import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 const LLMS_TXT = readFileSync("public/llms.txt", "utf8")
-const SITE_LINKS = [...LLMS_TXT.matchAll(/\]\((?<url>https:\/\/[^)]+)\)/gu)].map((match) => new URL(match.groups?.["url"] ?? ""))
+const linkSchema = zod.object({ url: zod.url() })
+const SITE_LINKS = [...LLMS_TXT.matchAll(/\]\((?<url>https:\/\/[^)]+)\)/gu)].map(({ groups }) => new URL(linkSchema.parse(groups).url))
 const ENGLISH_POST = ".en-US.mdx"
 const NO_BREAK_SPACE = / /gu
 const GENERATED_CHOICES = [

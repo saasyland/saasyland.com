@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useRef } from "react"
+import { type ComponentProps, type JSX, type PropsWithChildren, useRef } from "react"
 
 import { type MutationKey, type UseMutationOptions, useIsMutating, useMutation } from "@tanstack/react-query"
 import { useLocation } from "@tanstack/react-router"
@@ -14,7 +14,7 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 
-import { Button, type ButtonVariantProps } from "~/src/presentation/components/shadcn/button"
+import { Button } from "~/src/presentation/components/shadcn/button"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
 interface CheckoutPlace {
@@ -26,13 +26,10 @@ type CheckoutMutation<Answer, Variables> = Pick<UseMutationOptions<Answer, Error
   readonly mutationKey: MutationKey
 }
 
-interface PolarCheckoutButtonProps<Answer, Variables> {
+type PolarCheckoutButtonProps<Answer, Variables> = PropsWithChildren<Pick<ComponentProps<typeof Button>, "className" | "variant">> & {
   readonly checkout: CheckoutMutation<Answer, Variables>
-  readonly children: ReactNode
-  readonly className?: string
   readonly onPaid: (checkoutId: string) => void
   readonly variables: (place: CheckoutPlace) => Variables
-  readonly variant?: ButtonVariantProps["variant"]
 }
 
 export const PolarCheckoutButton = <Answer, Variables>({
@@ -52,30 +49,33 @@ export const PolarCheckoutButton = <Answer, Variables>({
     ...checkout,
 
     onSettled: async (answer, error) => {
-      const started = startedCheckoutSchema.safeParse(answer)
-
       if (error !== null) {
         toast.error(errorMessage(error))
       }
 
-      if (started.success) {
-        await openCheckoutOverlay({
-          onClose: () => {
-            buttonRef.current?.focus()
-          },
-
-          onPaid: () => {
-            onPaid(started.data.checkoutId)
-          },
-
-          onUnavailable: () => {
-            globalThis.location.href = started.data.url
-          },
-
-          title: t("overlay"),
-          url: started.data.url,
-        })
+      const started = startedCheckoutSchema.safeParse(answer)
+      if (!started.success) {
+        return
       }
+
+      const { checkoutId, url } = started.data
+
+      await openCheckoutOverlay({
+        onClose: () => {
+          buttonRef.current?.focus()
+        },
+
+        onPaid: () => {
+          onPaid(checkoutId)
+        },
+
+        onUnavailable: () => {
+          globalThis.location.href = url
+        },
+
+        title: t("overlay"),
+        url,
+      })
     },
   })
 

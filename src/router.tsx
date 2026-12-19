@@ -19,7 +19,7 @@ import { DefaultNotFound } from "~/src/presentation/components/custom/default-no
 import { routeTree } from "~/src/routeTree.gen"
 
 export interface RouterContext {
-  queryClient: QueryClient
+  readonly queryClient: QueryClient
 }
 
 interface QueryError {

@@ -6,7 +6,7 @@ import { THEME } from "~/src/presentation/theme"
 
 const STYLESHEET = readFileSync(join(import.meta.dirname, "../../styles/globals.css"), "utf8")
 
-const tokenOf = ({ name, selector }: { name: string; selector: string }): string | undefined => {
+const tokenOf = ({ name, selector }: { readonly name: string; readonly selector: string }): string | undefined => {
   const block = STYLESHEET.slice(STYLESHEET.indexOf(`\n${selector}`))
 
   return new RegExp(`--${name}: (?<value>[^;]+);`, "u").exec(block.slice(0, block.indexOf("}")))?.groups?.["value"]

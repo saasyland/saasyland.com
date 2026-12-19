@@ -1,3 +1,5 @@
+import type { PropsWithChildren } from "react"
+
 import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -43,7 +45,7 @@ const overlayMock = vi.hoisted(() => vi.fn<typeof openCheckoutOverlay>())
 
 vi.mock(import("~/src/lib/checkout-overlay"), () => ({ openCheckoutOverlay: overlayMock }))
 
-const OfferButton = ({ children, offer }: Readonly<{ children: string; offer: string }>) => (
+const OfferButton = ({ children, offer }: PropsWithChildren<{ readonly offer: string }>) => (
   <PolarCheckoutButton
     checkout={{ mutationFn: checkoutMock, mutationKey: CHECKOUT_KEY }}
     onPaid={paidMock}

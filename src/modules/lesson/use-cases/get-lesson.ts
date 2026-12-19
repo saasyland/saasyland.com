@@ -95,7 +95,7 @@ interface LessonStream {
 }
 
 const signStream = async ({ entry, video: stream }: LessonStream): Promise<{ readonly playback?: Video["playback"] }> => {
-  if (!stream || !isPlayable(entry)) {
+  if (stream === null || !isPlayable(entry)) {
     return {}
   }
 
@@ -112,7 +112,7 @@ export const getLesson = createServerFn({ method: "GET" })
       .where(and(eq(course.slug, courseSlug), eq(course.status, COURSE_STATUS.PUBLISHED)))
       .limit(1)
 
-    if (!row) {
+    if (row === undefined) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
@@ -124,7 +124,7 @@ export const getLesson = createServerFn({ method: "GET" })
     ])
     const { lesson: entry, next, previous } = locateLesson({ lessons: courseLessons(outline), slug: lessonSlug })
 
-    if (!entry || !details) {
+    if (entry === undefined || details === undefined) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
@@ -174,7 +174,7 @@ export const loadLesson = async ({ input, preload, queryClient }: LessonLoad): P
   }
 
   const held = queryClient.getQueryData(query.queryKey)
-  if (held) {
+  if (held !== undefined) {
     return held
   }
 

@@ -41,7 +41,7 @@ export const getLessonPlayback = createServerFn({ method: "GET" })
       )
       .limit(1)
 
-    if (!row) {
+    if (row === undefined) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 

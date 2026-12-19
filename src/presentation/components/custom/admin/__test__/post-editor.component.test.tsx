@@ -183,34 +183,6 @@ describe("the post editor", () => {
     expect(invalidate).toHaveBeenCalledTimes(2)
   })
 
-  it("changes only the blocks the admin edits, marks a revision with today's date and leaves untouched languages alone", async () => {
-    save.mockResolvedValue({ outcome: POST_SAVE.CONFLICT })
-    const { user } = renderEditor({ data: EXISTING })
-
-    await user.click(screen.getByRole("button", { name: "normalize" }))
-    await user.type(await bodyEditor(), "{End}{Backspace} More.\n")
-    await user.click(screen.getByRole("checkbox", { name: editor.fields.revision }))
-    await user.click(screen.getByRole("button", { name: editor.save }))
-
-    await waitFor(() => {
-      expect(toast.error).toHaveBeenCalledWith(editor.conflict)
-    })
-    expect(save).toHaveBeenCalledExactlyOnceWith(
-      {
-        files: {
-          "en-US": source({
-            body: "- first\n- second\n\nClosing words. More.\n",
-            extra: 'excerpt: "Short"\nupdated: 2026-12-05\n',
-            title: "Release notes",
-          }),
-        },
-        head: HEAD,
-        slug: SLUG,
-      },
-      expect.anything(),
-    )
-  })
-
   it("says when nothing changed, and names the languages the server refused", async () => {
     save.mockResolvedValue({ locales: ["de-DE"], outcome: POST_SAVE.INVALID })
     const { user } = renderEditor({ data: EXISTING })
@@ -265,6 +237,56 @@ describe("the post editor", () => {
       expect(save).toHaveBeenCalledOnce()
     })
     expect(Object.keys(save.mock.calls[0]?.[0].files ?? {})).toStrictEqual(["pl-PL"])
+  })
+})
+
+describe("saving the body of a post", () => {
+  it("changes only the blocks the admin edits, marks a revision with today's date and leaves untouched languages alone", async () => {
+    save.mockResolvedValue({ outcome: POST_SAVE.CONFLICT })
+    const { user } = renderEditor({ data: EXISTING })
+
+    await user.click(screen.getByRole("button", { name: "normalize" }))
+    await user.type(await bodyEditor(), "{End}{Backspace} More.\n")
+    await user.click(screen.getByRole("checkbox", { name: editor.fields.revision }))
+    await user.click(screen.getByRole("button", { name: editor.save }))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(editor.conflict)
+    })
+    expect(save).toHaveBeenCalledExactlyOnceWith(
+      {
+        files: {
+          "en-US": source({
+            body: "- first\n- second\n\nClosing words. More.\n",
+            extra: 'excerpt: "Short"\nupdated: 2026-12-05\n',
+            title: "Release notes",
+          }),
+        },
+        head: HEAD,
+        slug: SLUG,
+      },
+      expect.anything(),
+    )
+  })
+
+  it("keeps the body as the editor first normalized it without marking the post edited, so normalizing again never undoes an edit", async () => {
+    save.mockResolvedValue({ outcome: POST_SAVE.CONFLICT })
+    const { user } = renderEditor({ data: EXISTING })
+    const body = await bodyEditor()
+
+    await user.click(screen.getByRole("button", { name: "normalize" }))
+    expect(screen.getByRole("button", { name: editor.publish })).toBeEnabled()
+    await user.clear(body)
+    await fill({ field: body, text: "* first\n* second\n\nClosing words. More.\n", user })
+    await user.click(screen.getByRole("button", { name: "normalize" }))
+    await user.click(screen.getByRole("button", { name: editor.save }))
+
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledOnce()
+    })
+    expect(save.mock.calls[0]?.[0].files).toStrictEqual({
+      "en-US": source({ body: "- first\n- second\n\nClosing words. More.\n", extra: 'excerpt: "Short"\n', title: "Release notes" }),
+    })
   })
 })
 

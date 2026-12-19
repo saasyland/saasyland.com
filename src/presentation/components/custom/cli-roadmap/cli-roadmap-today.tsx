@@ -31,9 +31,11 @@ export const CliRoadmapToday = (): JSX.Element => {
 
   return (
     <ul>
-      {generated.map((choiceIds) => (
-        <li key={choiceIds[0]}>{t.rich(`today.${choiceIds[0]}`, { ...optionsOf(choiceIds), ...STRONG_TAGS })}</li>
-      ))}
+      {generated.map((choiceIds) => {
+        const [topic] = choiceIds
+
+        return <li key={topic}>{t.rich(`today.${topic}`, { ...optionsOf(choiceIds), ...STRONG_TAGS })}</li>
+      })}
     </ul>
   )
 }

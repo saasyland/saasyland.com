@@ -1,0 +1,1 @@
+- 変更: リポジトリ独自のコールバックとテストダブルは 1 つのオブジェクトを受け取ります。`foldInSequence` のステップは `{ item, state }`、Polar のテストダブルのエンドポイントは `{ match, request }` を受け取り、テスト用リポジトリは `{ committedAt, subject }` でコミットし、D1 のテストダブルの `prepare` は D1 と同じくクエリだけを受け取ります。[コードスタイル](/docs/conventions/code-style#named-arguments)を参照してください。

@@ -36,6 +36,17 @@ Une liste de classes posée sur chaque élément d’une longue liste se répèt
 
 Stylisez depuis son conteneur un élément qu’une liste répète dès que la liste peut compter des dizaines d’éléments, et donnez au sélecteur quelque chose que seuls ces éléments possèdent, comme un attribut, pour qu’il ne cible rien d’autre dans le conteneur.
 
+## Une page publique n’emporte que les messages qu’elle affiche [#a-public-page-carries-only-the-messages-it-renders]
+
+L’état du routeur à la fin d’une page contient les messages de chaque espace de noms que la page a chargé, une requête par espace de noms, et le navigateur l’analyse en entier et hydrate chaque requête avant que la page ne réponde. La racine chargeait tous les fichiers `components.*` et `dashboard.*` : chaque page publique emportait donc aussi les textes de la palette de commandes, des réglages, de la grille de données, des commandes récentes et des autres composants que seuls l’espace client et la console affichent. `SIGNED_IN_NAMESPACES` dans `src/integrations/use-intl/i18n.messages.ts` nomme ces espaces de noms : la racine les laisse de côté et les layouts de `/app` et `/admin` les chargent ([Traductions et contenu](/docs/conventions/translations#namespaces)). `signed-in-namespaces.test.ts` suit les imports de chaque route et échoue quand une route hors de l’espace client et de la console en lit un, ou quand un nom de la liste n’est pas un espace de noms. Un composant qu’une page publique se met à afficher quitte la liste.
+
+Sur des builds `bun run build:test`, en anglais :
+
+| Page    | HTML, octets      | Avec Brotli, octets | État du routeur, octets | Requêtes de messages |
+| ------- | ----------------- | ------------------- | ----------------------- | -------------------- |
+| `/`     | 559,628 → 536,451 | 50,757 → 46,723     | 117,815 → 94,638        | 96 → 70              |
+| `/blog` | 251,525 → 228,348 | 33,716 → 29,766     | 103,891 → 80,714        | 78 → 52              |
+
 ## Chaque page reste dans un budget de HTML [#every-page-stays-within-an-html-budget]
 
 Le navigateur télécharge et analyse chaque octet de HTML et construit un élément pour chaque balise avant que la page ne soit complète, et les moteurs de recherche n’en lisent qu’une partie : Bing Webmaster Tools signale « HTML size is too long » au-delà d’une limite indicative de 1 Mo. Aucune page n’en approche. Une liste qui ne cesse de grandir garde chacune de ses pages à environ 450 Ko au plus dans sa langue la plus longue : <RepositoryFact name="changelogDaysPerPage" /> jours par page était le maximum qui y gardait chaque page du journal des modifications, en anglais et en ukrainien, alors que le journal des modifications sur une seule page pesait 1 390 Ko en anglais et 1 682 Ko en ukrainien. Le 12 décembre 2026, la page la plus lourde du site était l’article en ukrainien qui compare Vercel et Cloudflare, avec 662 Ko, et la page d’accueil pesait 540 Ko en anglais et 610 Ko en ukrainien.

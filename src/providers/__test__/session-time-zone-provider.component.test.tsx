@@ -15,7 +15,7 @@ import { TranslationsProvider } from "~/src/providers/translations-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { ROOT_NAMESPACES, SIGNED_IN_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import type { TimezoneCode } from "~/src/modules/_core/constants/timezone"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
@@ -29,6 +29,7 @@ import timezonesMessages from "~/messages/en-US/timezones.json"
 
 const ACTIVATED_AT = new Date("2025-01-01T12:00:00Z")
 const PUBLISHED_ON = new Date("2026-11-14")
+const SETTINGS_NAMESPACES = [...SIGNED_IN_NAMESPACES, "timezones"]
 
 const sessionRequest = vi.hoisted(() => vi.fn())
 const save = vi.hoisted(() => vi.fn<NonNullable<typeof updatePreferencesMutation.mutationFn>>())
@@ -139,7 +140,7 @@ describe("the session time zone of the signed-in layouts", () => {
 
       getParentRoute: () => root,
       path: "/settings",
-      staticData: { namespaces: ["timezones"] },
+      staticData: { namespaces: SETTINGS_NAMESPACES },
     })
     const router = createRouter({
       history: createMemoryHistory({ initialEntries: ["/settings"] }),
@@ -148,7 +149,7 @@ describe("the session time zone of the signed-in layouts", () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, sessionIn("Europe/Warsaw"))
     sessionRequest.mockResolvedValue(sessionIn("Asia/Tokyo"))
-    await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: [...ROOT_NAMESPACES, "timezones"], queryClient })
+    await preloadNamespaces({ locale: I18N.DEFAULT_LOCALE, namespaces: [...ROOT_NAMESPACES, ...SETTINGS_NAMESPACES], queryClient })
     render(
       <QueryClientProvider client={queryClient}>
         <RouterProvider router={router} />

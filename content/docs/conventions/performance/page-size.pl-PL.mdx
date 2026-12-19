@@ -36,6 +36,17 @@ Ciąg klas na każdej pozycji długiej listy powtarza się w HTML-u każdej stro
 
 Styluj element, który powtarza lista, z jej kontenera zawsze, gdy lista może liczyć dziesiątki pozycji, i daj selektorowi coś, co mają tylko te elementy, na przykład atrybut, żeby nie pasował do niczego innego w kontenerze.
 
+## Strona publiczna niesie tylko teksty, które renderuje [#a-public-page-carries-only-the-messages-it-renders]
+
+Stan routera na końcu strony zawiera teksty każdej przestrzeni nazw, którą strona załadowała, po jednym zapytaniu na przestrzeń nazw, a przeglądarka parsuje go w całości i hydratuje każde zapytanie, zanim strona zacznie reagować. Poziom główny ładował wcześniej każdy plik `components.*` i `dashboard.*`, więc każda strona publiczna niosła też teksty palety poleceń, ustawień, siatki danych, ostatnich zamówień i pozostałych komponentów, które renderują tylko panel klienta i panel administracyjny. `SIGNED_IN_NAMESPACES` w `src/integrations/use-intl/i18n.messages.ts` wymienia te przestrzenie nazw: poziom główny je pomija, a ładują je layouty `/app` i `/admin` ([Tłumaczenia i treści](/docs/conventions/translations#namespaces)). `signed-in-namespaces.test.ts` śledzi importy każdej trasy i kończy się błędem, gdy trasa spoza panelu klienta i panelu administracyjnego czyta którąś z nich albo gdy nazwa z listy nie jest żadną przestrzenią nazw. Komponent, który zaczyna renderować strona publiczna, wypada z listy.
+
+Na buildach `bun run build:test`, po angielsku:
+
+| Strona  | HTML, bajty       | Z Brotli, bajty | Stan routera, bajty | Zapytania z tekstami |
+| ------- | ----------------- | --------------- | ------------------- | -------------------- |
+| `/`     | 559,628 → 536,451 | 50,757 → 46,723 | 117,815 → 94,638    | 96 → 70              |
+| `/blog` | 251,525 → 228,348 | 33,716 → 29,766 | 103,891 → 80,714    | 78 → 52              |
+
 ## Każda strona mieści się w budżecie HTML-u [#every-page-stays-within-an-html-budget]
 
 Przeglądarka pobiera i parsuje każdy bajt HTML-u i z każdego znacznika buduje element, zanim strona będzie kompletna, a wyszukiwarki czytają tylko określoną ilość: Bing Webmaster Tools zgłasza „HTML size is too long” powyżej miękkiego limitu 1 MB. Żadna strona się do niego nie zbliża. Lista, która stale rośnie, utrzymuje każdą swoją stronę w granicach około 450 KB w najdłuższym języku: lista zmian ma <RepositoryFact name="changelogDaysPerPage" /> dni na stronę, bo to największa liczba, przy której każda jej strona mieściła się w tej granicy, po angielsku i po ukraińsku, a jako jedna strona ważyła 1390 KB po angielsku i 1682 KB po ukraińsku. Według pomiaru z 12 grudnia 2026 roku najcięższą stroną serwisu był ukraiński wpis porównujący Vercel i Cloudflare: 662 KB, a strona główna ważyła 540 KB po angielsku i 610 KB po ukraińsku.

@@ -3,7 +3,11 @@ import type { JSX, ReactNode } from "react"
 import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
+import { blogPostLink } from "~/src/lib/blog-link"
+
 import { FaqItem } from "~/src/presentation/components/custom/landing-page/components/faq-item"
+
+import { ROUTES } from "~/src/routes"
 
 const FAQ_ID = "compare"
 
@@ -31,7 +35,7 @@ export const ComparisonsFaqItem = (): JSX.Element => {
     Object.entries(COMPARISON_FAQ_POSTS).map(([tag, slug]) => [
       tag,
       (chunks: ReactNode) => (
-        <Link className={LINK_CLASSES} params={{ _splat: slug }} to="/blog/$">
+        <Link className={LINK_CLASSES} {...blogPostLink(`${ROUTES.BLOG.INDEX}/${slug}`)}>
           {chunks}
         </Link>
       ),

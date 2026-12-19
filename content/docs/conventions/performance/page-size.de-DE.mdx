@@ -55,6 +55,18 @@ Miss eine Seite nicht nur auf Englisch, sondern auch auf Ukrainisch, wo die Text
 
 `src/platform/build/verify-build.ts` lässt den Build scheitern, wenn eine vorgerenderte Seite mehr als <RepositoryFact name="pageHtmlMaxKilobytes" /> KB HTML enthält (`PAGE_HTML_MAX_KILOBYTES` in `src/modules/_core/constants/performance.ts`), nennt jede solche Seite mit ihrer Größe und gibt die schwerste Seite mit ihrer Größe aus, wenn der Build gelingt. Das Budget lässt der schwersten Seite etwa ein Fünftel Spielraum und bleibt deutlich unter der Grenze von Bing. Eine Seite, die es erreicht, gestaltet ein wiederholtes Element von seinem Container aus oder teilt die wachsende Liste auf mehrere Seiten auf, wie [Eine lange Liste gestaltet ihre Einträge vom Container aus](#a-long-list-styles-its-items-from-the-container) und [Eine Liste, die immer weiter wächst, wird paginiert](#a-list-that-keeps-growing-is-paginated) beschreiben, statt das Budget zu erhöhen. Die Seiten, die der Worker bei jeder Anfrage rendert, etwa die Kursseiten und die Anmeldung, sind nicht in der Ausgabe des Builds: Miss sie mit dem Befehl oben.
 
+## Jede Art von Seite bleibt innerhalb ihrer Budgets [#each-kind-of-page-stays-within-its-budgets]
+
+Eine Seite wird auf einem Smartphone langsam, lange bevor sie diese Grenze erreicht, und die Zeiten von Lighthouse schwanken von Lauf zu Lauf. `src/platform/page-budgets.ts` zählt auf jeder vorgerenderten Seite, womit diese Zeiten wachsen, und kommt auf jedem Rechner zum selben Ergebnis:
+
+- `brotliKilobytes`: das mit Brotli komprimierte HTML, ungefähr das, was ein Besucher herunterlädt;
+- `elements`: die Elemente, die der Browser beim Parsen der Seite aufbaut (mit parse5 gezählt), außerhalb von Skripten, Styles und Template-Inhalten, und die er anschließend anordnet;
+- `routerStateKilobytes`: der Zustand des Routers, den die Seite für die Hydration mitbringt und den der Browser liest und hydriert, bevor die Seite reagiert;
+- `messageQueries`: die Übersetzungs-Namespaces in diesem Zustand, jeder eine Query, die der Browser hydriert;
+- `scriptKilobytes`: das unkomprimierte JavaScript aller Skripte, die die Seite nennt und die der Browser herunterlädt, parst und kompiliert.
+
+Es ordnet jede Seite einer Art aus `PAGE_KIND` zu (der Startseite, der Seite mit den Funktionen, der Dokumentation, dem Changelog, der Übersicht des Blogs, einem Blogbeitrag oder einer anderen Seite), und `verify-build.ts` lässt den Build scheitern, wenn eine Seite eines der Budgets ihrer Art in `PAGE_BUDGETS` (`src/modules/_core/constants/performance.ts`) überschreitet, und nennt die Seite und jeden Messwert darüber. Wenn der Build gelingt, gibt er aus, wie viel jede Art von ihrem knappsten Budget verbraucht. Jedes Budget ist die schwerste Seite seiner Art am 19. Dezember 2026 plus ein kleiner Spielraum. Eine Änderung, die eines überschreitet, macht die Seite leichter; eine, die ein Budget anheben muss, zeigt in ihrem Pull-Request, was die Seiten zugelegt haben, und die Lighthouse-Läufe davor und danach.
+
 ## Eine Liste, die immer weiter wächst, wird paginiert [#a-list-that-keeps-growing-is-paginated]
 
 Eine Liste ohne Obergrenze, etwa der Changelog oder das Archiv des Blogs, wird in Seiten mit einer festen Zahl von Einträgen aufgeteilt, sodass keine Seite mit der Historie wächst. Jede Seite nach der ersten ist eine vollwertige Seite:

@@ -55,6 +55,18 @@ Mierz stronę w wersji ukraińskiej, która ma najdłuższe teksty, i w angielsk
 
 `src/platform/build/verify-build.ts` przerywa build, gdy prerenderowana strona ma więcej niż <RepositoryFact name="pageHtmlMaxKilobytes" /> KB HTML-u (`PAGE_HTML_MAX_KILOBYTES` w `src/modules/_core/constants/performance.ts`), wymienia każdą taką stronę z jej rozmiarem, a gdy build przechodzi, wypisuje najcięższą stronę i jej rozmiar. Budżet zostawia najcięższej stronie około jednej piątej zapasu i jest wyraźnie poniżej limitu Binga. Strona, która go osiąga, nadaje style powtarzanemu elementowi z poziomu jego kontenera albo dzieli rosnącą listę na strony, jak opisują [Długa lista styluje swoje pozycje z kontenera](#a-long-list-styles-its-items-from-the-container) i [Lista, która stale rośnie, jest dzielona na strony](#a-list-that-keeps-growing-is-paginated), zamiast podnosić budżet. Stron, które Worker renderuje przy każdym żądaniu, takich jak strony kursów i logowanie, nie ma w wyniku builda: mierz je poleceniem powyżej.
 
+## Każdy rodzaj strony mieści się w swoich budżetach [#each-kind-of-page-stays-within-its-budgets]
+
+Strona zwalnia na telefonie na długo przed tym, zanim zbliży się do tej granicy, a czasy mierzone w Lighthouse różnią się między uruchomieniami. `src/platform/page-budgets.ts` liczy na każdej prerenderowanej stronie to, od czego te czasy rosną, i na każdym komputerze dostaje ten sam wynik:
+
+- `brotliKilobytes`: HTML skompresowany Brotli, bliski temu, co pobiera odwiedzający;
+- `elements`: elementy, które przeglądarka buduje, analizując stronę (liczone za pomocą parse5), poza skryptami, stylami i zawartością szablonów, a potem rozmieszcza;
+- `routerStateKilobytes`: stan routera, który strona niesie do hydratacji, a który przeglądarka odczytuje i hydratuje, zanim strona zacznie reagować;
+- `messageQueries`: przestrzenie nazw tłumaczeń w tym stanie, każda jako zapytanie, które przeglądarka hydratuje;
+- `scriptKilobytes`: nieskompresowany JavaScript wszystkich skryptów, które strona wymienia, a które przeglądarka pobiera, parsuje i kompiluje.
+
+Przypisuje każdą stronę do rodzaju z `PAGE_KIND` (strona główna, strona funkcji, dokumentacja, lista zmian, indeks bloga, wpis na blogu lub inna strona), a `verify-build.ts` przerywa build, gdy strona przekroczy któryś z budżetów swojego rodzaju w `PAGE_BUDGETS` (`src/modules/_core/constants/performance.ts`), i podaje stronę oraz każdą miarę ponad budżet. Gdy build przechodzi, wypisuje, jaką część najciaśniejszego budżetu zużywa każdy rodzaj. Każdy budżet to najcięższa strona danego rodzaju z 19 grudnia 2026 roku plus niewielki zapas. Zmiana, która któryś przekracza, odchudza stronę; zmiana, która musi podnieść budżet, pokazuje w swoim pull requeście, o ile urosły strony, oraz pomiary w Lighthouse sprzed zmiany i po niej.
+
 ## Lista, która stale rośnie, jest dzielona na strony [#a-list-that-keeps-growing-is-paginated]
 
 Lista bez górnej granicy, taka jak lista zmian czy archiwum bloga, jest dzielona na strony o stałej liczbie pozycji, żeby żadna strona nie rosła razem z historią. Każda strona po pierwszej jest pełnoprawną stroną:

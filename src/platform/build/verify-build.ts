@@ -11,6 +11,7 @@ import * as zod from "zod"
 import { listPrerenderedPages } from "~/src/platform/build-output"
 import { readWorker } from "~/src/platform/cloudflare-config"
 import { runProgram, scriptArguments } from "~/src/platform/executables"
+import { type PageBudgetReport, describeBudgets, verifyPageBudgets } from "~/src/platform/page-budgets"
 import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 
 import { listChangelogPages } from "~/src/integrations/fumadocs/fumadocs.changelog"
@@ -603,6 +604,17 @@ const verifySearchIndexes = async ({ assets, root }: Build): Promise<void> => {
   )
 }
 
+const verifyPrerenderedPages = (build: Build): { budgetedPages: PageBudgetReport; heaviestPage: PageSize | undefined } => {
+  verifyLocalizedPages(build)
+  verifyPrerenderedRoutes(build)
+
+  const heaviestPage = heaviestPageOf(build)
+
+  verifyEntryHints(build)
+
+  return { budgetedPages: verifyPageBudgets(build.client), heaviestPage }
+}
+
 export const verifyBuild = async (root = process.cwd()): Promise<void> => {
   const [environmentArgument] = scriptArguments()
   const environment = environmentSchema.parse(environmentArgument)
@@ -617,12 +629,8 @@ export const verifyBuild = async (root = process.cwd()): Promise<void> => {
   }
   const manifest = await verifyBuildOutput(build)
 
-  verifyLocalizedPages(build)
-  verifyPrerenderedRoutes(build)
+  const { budgetedPages, heaviestPage } = verifyPrerenderedPages(build)
 
-  const heaviestPage = heaviestPageOf(build)
-
-  verifyEntryHints(build)
   verifyContentPages(build)
   await verifyWorkerRenderedPages(build)
   verifyClientAssets(build)
@@ -638,7 +646,7 @@ export const verifyBuild = async (root = process.cwd()): Promise<void> => {
   const routeTreeBytes = bytesOf(staticClosureOf({ entry: routeTree, scans: build.scans }))
 
   process.stdout.write(
-    `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a heaviest prerendered page of ${String(heaviestPage?.bytes)} bytes in ${String(heaviestPage?.page)}, a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content or docs page records, ${String(testChunks)} of them with test doubles or /__test/ endpoints, and one docs search index per locale with every docs page of that locale.\n`,
+    `Verified the ${environment} Worker deployment config, prerendered locales and content pages, one entry script hint per prerendered page, fonts, client assets, an entry script without the page messages or the repository tables, Polar's checkout embed loaded only when a checkout starts, the ${String(bootBytes)} bytes the Worker loads on a cold start, the ${String(routeTreeBytes)} bytes of the route tree, a heaviest prerendered page of ${String(heaviestPage?.bytes)} bytes in ${String(heaviestPage?.page)}, ${String(budgetedPages.pages)} prerendered pages within the budgets of their kind (${describeBudgets(budgetedPages)}), a Worker of ${String(serverChunks.length)} files and ${String(serverBytes)} bytes without any docs or blog content or docs page records, ${String(testChunks)} of them with test doubles or /__test/ endpoints, and one docs search index per locale with every docs page of that locale.\n`,
   )
 }
 

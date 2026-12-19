@@ -54,6 +54,7 @@ El lector es siempre du, así que el texto nunca necesita un sustantivo con gén
 - Los encabezados, los títulos, los botones y las entradas de menú siguen las mayúsculas del alemán, que pone mayúscula a los sustantivos y a nada más: `Das stabile Fundament`, no `Das Stabile Fundament`.
 - El alemán exige coma antes de cada oración subordinada (`dass`, `weil`, `wenn`, `sobald`, un pronombre relativo) y antes de un grupo de infinitivo con `um`, `ohne` o `statt`, y no lleva coma antes de `und` ni `oder` en una enumeración.
 - Los números, las fechas, las monedas y las unidades vienen del formateador, que escribe un punto entre los millares (`50.000`), una coma decimal (`0,50 $`), un espacio antes de los signos de porcentaje y de moneda (`100 %`) y las fechas como `17. November 2026`, así que nunca se escriben a mano. Un valor que define el código se muestra con `<RepositoryFact>`.
+- Un `<RepositoryFact>` en días imprime el nominativo plural (`14 Tage`), así que se coloca donde encaja el nominativo o el acusativo, como en `die Frist beträgt …` o `jünger als …`, y nunca tras una preposición que rige dativo, como `innerhalb von`, `nach`, `seit` o `vor`, donde el alemán pide `Tagen`; `src/__test__/german-unit-facts.test.ts` falla con un valor así.
 
 ## La comprobación del glosario [#glossary-check]
 

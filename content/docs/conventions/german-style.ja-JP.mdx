@@ -54,6 +54,7 @@ metaDescription: "ドイツ語の文章の書き方。小文字の du、文体�
 - 見出し、タイトル、ボタン、メニュー項目はドイツ語の大文字の規則に従い、名詞だけを大文字にします。`Das Stabile Fundament` ではなく `Das stabile Fundament` です。
 - ドイツ語では、すべての従属節（`dass`、`weil`、`wenn`、`sobald`、関係代名詞）の前と、`um`、`ohne`、`statt` を伴う不定詞句の前にコンマを置き、列挙の `und` や `oder` の前にはコンマを置きません。
 - 数値、日付、通貨、単位はフォーマッターが出力します。3 桁区切りはピリオド（`50.000`）、小数点はコンマ（`0,50 $`）、パーセント記号と通貨記号の前には空白（`100 %`）を入れ、日付は `17. November 2026` と書くので、手で入力しません。コードが定義する値は `<RepositoryFact>` で表示します。
+- 日数の `<RepositoryFact>` は主格の複数形（`14 Tage`）を出力するので、`die Frist beträgt …` や `jünger als …` のように主格か対格が合う位置に置き、`innerhalb von`、`nach`、`seit`、`vor` のような与格を取る前置詞の後には置きません。そこではドイツ語は `Tagen` を必要とし、`src/__test__/german-unit-facts.test.ts` はそのような値で失敗します。
 
 ## 用語集のチェック [#glossary-check]
 

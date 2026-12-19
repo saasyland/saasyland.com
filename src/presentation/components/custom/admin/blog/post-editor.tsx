@@ -36,7 +36,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { PostCheckboxField, PostTagsField, PostTextField } from "~/src/presentation/components/custom/admin/blog/post-fields"
 import { PostPublishStatus } from "~/src/presentation/components/custom/admin/blog/post-publish-status"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
-import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
+import { UnsavedChangesDialog, selectUnsavedChanges } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
@@ -475,7 +475,9 @@ export const PostEditor = ({ data, slug, today }: PostEditorProps): JSX.Element 
         void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
       }}
     >
-      <form.Subscribe selector={(state) => state.isDirty}>{(isDirty) => <UnsavedChangesDialog isDirty={isDirty} />}</form.Subscribe>
+      <form.Subscribe selector={selectUnsavedChanges}>
+        {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
+      </form.Subscribe>
       <PageHeader
         actions={
           <>

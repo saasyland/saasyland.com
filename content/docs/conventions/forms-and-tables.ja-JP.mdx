@@ -124,12 +124,15 @@ onError: (error) => {
 
 ### 保存していない変更 [#unsaved-changes]
 
-ボタンを押したときにだけ保存するエディターは、変更が失われる前に確認します。記事、コース、レッスン、ニュースレターの号、事業者プロフィールのフォームがそうです。どれもフォームの `isDirty` を `form.Subscribe` で読んで `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` の `UnsavedChangesDialog` に渡すので、値が変わったときに再レンダリングされるのはダイアログだけです。
+ボタンを押したときにだけ保存するエディターは、変更が失われる前に確認します。記事、コース、レッスン、ニュースレターの号、事業者プロフィールのフォームがそうです。どれも `selectUnsavedChanges` の結果を `form.Subscribe` で読んで `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` の `UnsavedChangesDialog` に渡すので、値が変わったときに再レンダリングされるのはダイアログだけです。
 
 ```tsx
-<form.Subscribe selector={(state) => state.isDirty}>{(isDirty) => <UnsavedChangesDialog isDirty={isDirty} />}</form.Subscribe>
+<form.Subscribe selector={selectUnsavedChanges}>
+  {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
+</form.Subscribe>
 ```
 
+- `selectUnsavedChanges` は `isDirty && !isDefaultValue` を返します。`isDirty` はフィールドが一度変わると、テキストを元に打ち直しても `true` のままです。`isDefaultValue` は保存後、保存した値がデフォルト値として戻ってくるまで `false` です。そのため、どちらか一方だけでは、失う変更がないのに確認してしまいます。
 - ダイアログは TanStack Router の [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) を `withResolver` 付きで使います。リンクやブラウザーの戻るボタンで開き、**編集を続ける** はページにとどまり、**変更を破棄** は移動を続けます。`enableBeforeUnload` により、タブを閉じるときや再読み込みするときにもブラウザーが確認します。
 - 保存に成功すると `isDirty` はクリアされます。フォームは `formApi.reset(saved, { keepDefaultValues: true })` で保存した値に戻るか、記事エディターのように新しい `key` でマウントし直されます。
 - 作成したばかりのコースを開くときや、送信後に号の一覧へ移るときのように、保存に続くナビゲーションは `ignoreBlocker: true` を渡します。

@@ -49,7 +49,7 @@ import { Field, FieldContent, FieldDescription, FieldLabel, FieldTitle } from "~
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Textarea } from "~/src/presentation/components/shadcn/textarea"
 
-import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
+import { UnsavedChangesDialog, selectUnsavedChanges } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { SETTINGS_CONTROL_CLASS, SETTINGS_ROW_CLASS } from "~/src/presentation/components/custom/settings/settings-section"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
@@ -157,7 +157,9 @@ export const BusinessProfileCard = (): JSX.Element => {
         void submitForm({ event, form })
       }}
     >
-      <form.Subscribe selector={(state) => state.isDirty}>{(isDirty) => <UnsavedChangesDialog isDirty={isDirty} />}</form.Subscribe>
+      <form.Subscribe selector={selectUnsavedChanges}>
+        {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
+      </form.Subscribe>
       <form.Field name="name">
         {(field) => <BusinessTextField autoComplete="organization" field={field} id={`${id}-name`} label={t("name")} />}
       </form.Field>

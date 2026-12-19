@@ -44,7 +44,7 @@ import {
   RemoveItemButton,
 } from "~/src/presentation/components/custom/admin/courses/course-fields"
 import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
-import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
+import { UnsavedChangesDialog, selectUnsavedChanges } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 
 const MOMENT_NUMBER_BASE = 1
 const DESCRIPTION_HINT = { example: `${RICH_TEXT_CODE_MARK}bun run dev${RICH_TEXT_CODE_MARK}`, mark: RICH_TEXT_CODE_MARK }
@@ -273,7 +273,9 @@ export const LessonForm = ({ lesson }: { readonly lesson: Course["editorLesson"]
         void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
       }}
     >
-      <form.Subscribe selector={(state) => state.isDirty}>{(isDirty) => <UnsavedChangesDialog isDirty={isDirty} />}</form.Subscribe>
+      <form.Subscribe selector={selectUnsavedChanges}>
+        {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
+      </form.Subscribe>
       <Card>
         <CardHeader>
           <CardTitle>

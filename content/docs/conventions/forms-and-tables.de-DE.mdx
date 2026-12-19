@@ -124,12 +124,15 @@ onError: (error) => {
 
 ### Ungespeicherte Änderungen [#unsaved-changes]
 
-Ein Editor, der erst speichert, wenn sein Button gedrückt wird, fragt nach, bevor seine Änderungen verloren gehen, wie es die Formulare für Beiträge, Kurse, Lektionen, Newsletter-Ausgaben und das Unternehmensprofil tun. Jeder rendert `UnsavedChangesDialog` aus `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` mit dem `isDirty` des Formulars, gelesen über `form.Subscribe`, sodass bei einer Änderung nur der Dialog neu rendert:
+Ein Editor, der erst speichert, wenn sein Button gedrückt wird, fragt nach, bevor seine Änderungen verloren gehen, wie es die Formulare für Beiträge, Kurse, Lektionen, Newsletter-Ausgaben und das Unternehmensprofil tun. Jeder rendert `UnsavedChangesDialog` aus `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` mit dem Ergebnis von `selectUnsavedChanges`, gelesen über `form.Subscribe`, sodass bei einer Änderung nur der Dialog neu rendert:
 
 ```tsx
-<form.Subscribe selector={(state) => state.isDirty}>{(isDirty) => <UnsavedChangesDialog isDirty={isDirty} />}</form.Subscribe>
+<form.Subscribe selector={selectUnsavedChanges}>
+  {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
+</form.Subscribe>
 ```
 
+- `selectUnsavedChanges` gibt `isDirty && !isDefaultValue` zurück. `isDirty` bleibt `true`, sobald sich ein Feld geändert hat, auch wenn sein Text wieder zurückgetippt wurde, und `isDefaultValue` ist nach dem Speichern `false`, bis die gespeicherten Werte als Standardwerte zurückkommen; jedes der beiden Flags allein würde also nachfragen, obwohl nichts verloren ginge.
 - Der Dialog ist [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) von TanStack Router mit `withResolver`: Ein Link oder die Zurück-Schaltfläche des Browsers öffnet ihn, **Weiter bearbeiten** bleibt auf der Seite und **Änderungen verwerfen** geht weiter. Mit `enableBeforeUnload` fragt auch der Browser nach, bevor der Tab geschlossen oder neu geladen wird.
 - Ein erfolgreiches Speichern setzt `isDirty` zurück: Das Formular kehrt mit `formApi.reset(saved, { keepDefaultValues: true })` zu den gespeicherten Werten zurück oder wird wie der Beitragseditor unter einem neuen `key` neu eingehängt.
 - Eine Navigation, die auf ein Speichern folgt, etwa zum gerade erstellten Kurs oder nach dem Senden zur Liste der Ausgaben, übergibt `ignoreBlocker: true`.

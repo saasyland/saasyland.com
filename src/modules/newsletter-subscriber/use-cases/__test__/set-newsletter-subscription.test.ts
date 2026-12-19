@@ -1,7 +1,6 @@
 import type * as StartServerModule from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -112,7 +111,7 @@ describe("set-newsletter-subscription", () => {
     expect.hasAssertions()
     getSessionMock.mockReset()
     vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(JSON_NULL)
+    getSessionMock.mockResolvedValue(null)
 
     await expect(
       executeMutation({ options: setNewsletterSubscriptionMutation, variables: { isSubscribed: true, locale: "en-US" } }),

@@ -24,14 +24,9 @@ const dbMocks = await vi.hoisted(async () => {
   const { DEFAULT_CURRENCY_CODE } = await import("~/src/modules/_core/constants/pricing")
   const { PRODUCT_STATUS, PRODUCT_TYPE } = await import("~/src/modules/product/product.constants")
 
-  const nullableJsonValue: unknown = JSON.parse("null")
-  if (nullableJsonValue !== null) {
-    throw new Error("Expected JSON null")
-  }
-
   const updatedAt = new Date("2026-07-21T12:00:00.000Z")
   const dbRow = {
-    billingCycle: nullableJsonValue,
+    billingCycle: null,
     createdAt: updatedAt,
     currency: DEFAULT_CURRENCY_CODE,
     description: "",

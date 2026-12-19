@@ -7,7 +7,6 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -107,16 +106,16 @@ describe("licence cards", () => {
   })
 
   it("leaves the commands out of a refunded licence", () => {
-    const { container } = renderCard({ key: JSON_NULL, license: licenseRow({ status: LICENSE_STATUS.REFUNDED }), ui: <LicenseCommands /> })
+    const { container } = renderCard({ key: null, license: licenseRow({ status: LICENSE_STATUS.REFUNDED }), ui: <LicenseCommands /> })
 
     expect(container).toBeEmptyDOMElement()
   })
 
   it("tells a buyer whose key has not arrived after the wait to check again or email support", async () => {
-    licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
-    currentLicenseMock.mockResolvedValue({ license: licenseRow({ polarLicenseKeyId: JSON_NULL }) })
+    licenseKeyMock.mockResolvedValue({ key: null })
+    currentLicenseMock.mockResolvedValue({ license: licenseRow({ polarLicenseKeyId: null }) })
     controlTimers()
-    renderCard({ key: JSON_NULL, license: licenseRow({ polarLicenseKeyId: JSON_NULL }), ui: <LicenseCard /> })
+    renderCard({ key: null, license: licenseRow({ polarLicenseKeyId: null }), ui: <LicenseCard /> })
 
     expect(await screen.findByText(pagesLicenseMessages.pending)).toBeVisible()
     await passTime(LICENSE_KEY_WAIT_MS)

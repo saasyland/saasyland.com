@@ -5,7 +5,6 @@ import { screen, within } from "@testing-library/react"
 import { IntlProvider } from "use-intl/react"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
@@ -26,10 +25,10 @@ import billingMessages from "~/messages/en-US/pages.billing.json"
 import { ROUTES } from "~/src/routes"
 
 const orderOf = ({ index, status = POLAR_ORDER_STATUS.PAID }: { readonly index: number; readonly status?: OrderStatus }) => ({
-  checkoutId: JSON_NULL,
+  checkoutId: null,
   description: `Order ${String(index)}`,
   id: `order-${String(index)}`,
-  invoiceNumber: JSON_NULL,
+  invoiceNumber: null,
   placedAt: new Date(Date.UTC(2026, 10, 20 - index)),
   refunded: { amount: 0, currency: DEFAULT_CURRENCY_CODE },
   status,

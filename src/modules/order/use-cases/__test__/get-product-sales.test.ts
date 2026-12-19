@@ -1,7 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { insertEach } from "~/src/platform/testing/lib/d1"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { executeQuery } from "~/src/platform/testing/lib/query"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -29,7 +28,7 @@ const ORDERS = [
   orderRow({ productId: UNSOLD_ID, status: POLAR_ORDER_STATUS.PENDING, totalAmount: 50_000 }),
   orderRow({ productId: UNSOLD_ID, status: POLAR_ORDER_STATUS.DRAFT, totalAmount: 50_000 }),
   orderRow({ productId: UNSOLD_ID, status: POLAR_ORDER_STATUS.VOID, totalAmount: 50_000 }),
-  orderRow({ productId: JSON_NULL, totalAmount: 9900 }),
+  orderRow({ productId: null, totalAmount: 9900 }),
 ]
 
 beforeEach(async () => {

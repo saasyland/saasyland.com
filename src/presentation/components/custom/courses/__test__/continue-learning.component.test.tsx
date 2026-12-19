@@ -6,7 +6,6 @@ import type { IntlError } from "use-intl"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -29,7 +28,7 @@ const onIntlError = vi.fn<(error: IntlError) => void>()
 
 const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["currentCourse"] => ({
   completed: 0,
-  cover: JSON_NULL,
+  cover: null,
   createdAt: CREATED,
   icon: COURSE_ICON.BOOK_OPEN,
   id: "course-1",

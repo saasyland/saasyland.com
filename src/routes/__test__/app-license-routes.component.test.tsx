@@ -10,7 +10,6 @@ import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 
 import { AriaProvider } from "~/src/providers/aria-provider"
 
@@ -567,8 +566,8 @@ describe("returning from checkout", () => {
   })
 
   it("thanks the buyer once the license is active and shows it", async () => {
-    currentLicenseMock.mockResolvedValue({ license: { ...ownedLicense, key: JSON_NULL } })
-    licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
+    currentLicenseMock.mockResolvedValue({ license: { ...ownedLicense, key: null } })
+    licenseKeyMock.mockResolvedValue({ key: null })
     await renderApp({ path: `${ROUTES.APP.LICENSE}?checkoutId=${CHECKOUT_ID}` })
 
     expect(await screen.findByRole("heading", { name: activation.active.title })).toBeVisible()
@@ -606,7 +605,7 @@ describe("returning from checkout", () => {
 describe("owning a license", () => {
   it.each([
     { key: LICENSE_KEY, license: ownedLicense, status: statusCard.active },
-    { key: JSON_NULL, license: { ...ownedLicense, key: JSON_NULL, polarLicenseKeyId: JSON_NULL }, status: statusCard.pending },
+    { key: null, license: { ...ownedLicense, key: null, polarLicenseKeyId: null }, status: statusCard.pending },
   ])(
     "shows the purchased tier, its $status state and the next command on the overview, without the offer or the full steps",
     async ({ key, license, status }) => {
@@ -627,7 +626,7 @@ describe("owning a license", () => {
   it.each([LICENSE_STATUS.REFUNDED, LICENSE_STATUS.REVOKED])(
     "names a %s licence on the overview, without the next command",
     async (status) => {
-      currentLicenseMock.mockResolvedValue({ license: { ...ownedLicense, key: JSON_NULL, status } })
+      currentLicenseMock.mockResolvedValue({ license: { ...ownedLicense, key: null, status } })
       await renderApp({ path: ROUTES.APP.INDEX })
 
       expect(await screen.findByText(statusCard[status])).toBeVisible()
@@ -663,7 +662,7 @@ describe("owning a license", () => {
           label: "Development laptop",
           license_key_id: "polar-license-1",
           meta: {},
-          modified_at: JSON_NULL,
+          modified_at: null,
         },
       ],
       limitActivations: 2,
@@ -744,8 +743,8 @@ describe("the licence key, its commands and its machines", () => {
 
   it("shows a key that arrives without a refresh, with its machine limit at once and again after an upgrade", async () => {
     const core = { ...ownedLicense, tier: LICENSE_TIER.CORE }
-    currentLicenseMock.mockResolvedValue({ license: { ...core, key: JSON_NULL, polarLicenseKeyId: JSON_NULL } })
-    licenseKeyMock.mockResolvedValue({ key: JSON_NULL })
+    currentLicenseMock.mockResolvedValue({ license: { ...core, key: null, polarLicenseKeyId: null } })
+    licenseKeyMock.mockResolvedValue({ key: null })
     activationsMock.mockResolvedValue({ activations: [], limitActivations: LICENSE_ACTIVATION_LIMITS[LICENSE_TIER.CORE] })
     controlTimers()
     const { queryClient, user } = await renderApp({ path: ROUTES.APP.LICENSE })

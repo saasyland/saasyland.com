@@ -5,7 +5,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -66,7 +65,7 @@ beforeEach(() => {
 
 describe("impersonation banner", () => {
   it.each([
-    ["a signed-out visitor", JSON_NULL],
+    ["a signed-out visitor", null],
     ["a session the user signed in to themselves", createAuthSessionFixture({ userId: CUSTOMER_ID })],
   ])("stays hidden for %s", (_kind, session) => {
     renderBanner(session)

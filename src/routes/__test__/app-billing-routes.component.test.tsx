@@ -6,8 +6,6 @@ import { toast } from "sonner"
 import { IntlProvider } from "use-intl/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
-
 import { AriaProvider } from "~/src/providers/aria-provider"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
@@ -79,7 +77,7 @@ vi.mock(import("~/src/modules/order/use-cases/request-current-order-invoice"), a
 })
 
 const orderOf = (overrides: Partial<Order["currentOrder"]> = {}): Order["currentOrder"] => ({
-  checkoutId: JSON_NULL,
+  checkoutId: null,
   description: "Starter kit",
   id: "ord_starter",
   invoiceNumber: "SAASY-0001",
@@ -93,7 +91,7 @@ const orderOf = (overrides: Partial<Order["currentOrder"]> = {}): Order["current
 const subscriptionOf = (overrides: Partial<Subscription["current"]> = {}): Subscription["current"] => ({
   cancelAtPeriodEnd: false,
   currentPeriodEnd: new Date("2026-12-16T10:00:00.000Z"),
-  endedAt: JSON_NULL,
+  endedAt: null,
   id: "sub_team",
   price: { amount: 19, currency: "USD" },
   productName: "Team plan",
@@ -108,7 +106,7 @@ const STARTER = orderOf()
 const REFUNDED = orderOf({
   description: "Team kit",
   id: "ord_team",
-  invoiceNumber: JSON_NULL,
+  invoiceNumber: null,
   placedAt: new Date("2026-10-01T09:00:00.000Z"),
   refunded: { amount: 20, currency: "EUR" },
   status: POLAR_ORDER_STATUS.PARTIALLY_REFUNDED,

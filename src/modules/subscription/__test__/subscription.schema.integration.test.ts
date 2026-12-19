@@ -2,7 +2,6 @@ import { getRequest } from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { executeMutation } from "~/src/platform/testing/lib/query"
 import { TEST_APP_URL } from "~/src/platform/testing/lib/test-request"
 
@@ -32,7 +31,7 @@ describe("subscription table in D1", () => {
     })
 
     await expect(db.select().from(user).where(eq(user.id, subscriber.userId))).resolves.toStrictEqual([])
-    await expect(storedSubscriptions(row.id)).resolves.toStrictEqual([{ ...started, userId: JSON_NULL }])
+    await expect(storedSubscriptions(row.id)).resolves.toStrictEqual([{ ...started, userId: null }])
   })
 
   it("stores a subscription of a customer who has no account", async () => {
@@ -40,7 +39,7 @@ describe("subscription table in D1", () => {
 
     await db.insert(subscription).values(row)
 
-    await expect(storedSubscriptions(row.id)).resolves.toMatchObject([{ id: row.id, userId: JSON_NULL }])
+    await expect(storedSubscriptions(row.id)).resolves.toMatchObject([{ id: row.id, userId: null }])
   })
 
   it("refuses a subscription linked to an account that does not exist", async () => {

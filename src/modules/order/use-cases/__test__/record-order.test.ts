@@ -4,7 +4,6 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { eq } from "drizzle-orm"
 import { describe, expect, it } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import { type PolarProduct, polarCustomer, polarOrder, polarOrderDiscount } from "~/src/platform/testing/lib/polar"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
@@ -19,7 +18,7 @@ const PRODUCT = {
   id: "product-recorded",
   name: "Recorded product",
   price: { amount: 4900, currency: DEFAULT_CURRENCY_CODE },
-  recurringInterval: JSON_NULL,
+  recurringInterval: null,
 } as const satisfies PolarProduct
 
 const DISCOUNT = { basisPoints: 1000, code: "RECORDED10", name: "Recorded discount" } as const
@@ -41,7 +40,7 @@ const createAccount = async (): Promise<string> => {
 
 const placedOrder = (externalId: string | null): models.Order => {
   const placed = polarOrder({
-    checkoutId: JSON_NULL,
+    checkoutId: null,
     customer: { ...polarCustomer({ externalId: "buyer", organizationId: env.POLAR_ORGANIZATION_ID }), external_id: externalId },
     metadata: {},
     product: PRODUCT,
@@ -81,7 +80,7 @@ describe("recording a Polar order", () => {
 
     const stored = await storedOrder(placed.id)
     expect(stored).toStrictEqual({
-      billingCountry: JSON_NULL,
+      billingCountry: null,
       changedAt: new Date(PLACED_AT),
       checkoutId: CHECKOUT_ID,
       createdAt: stored?.createdAt,
@@ -89,9 +88,9 @@ describe("recording a Polar order", () => {
       customerId: placed.customer_id,
       description: PRODUCT.name,
       discountAmount: 0,
-      discountCode: JSON_NULL,
-      discountId: JSON_NULL,
-      discountName: JSON_NULL,
+      discountCode: null,
+      discountId: null,
+      discountName: null,
       id: placed.id,
       invoiceNumber: "SAASY-0001",
       netAmount: PRODUCT.price.amount,
@@ -130,7 +129,7 @@ describe("recording a Polar order", () => {
   })
 
   it("keeps a discount without a code, and the copied terms when a later version omits the address", async () => {
-    const discount = polarOrderDiscount({ ...DISCOUNT, code: JSON_NULL, organizationId: env.POLAR_ORGANIZATION_ID })
+    const discount = polarOrderDiscount({ ...DISCOUNT, code: null, organizationId: env.POLAR_ORGANIZATION_ID })
     const placed: models.Order = {
       ...placedOrder(await createAccount()),
       billing_address: { country: "PL" },
@@ -139,11 +138,11 @@ describe("recording a Polar order", () => {
     }
 
     await recordOrder(placed)
-    await recordOrder({ ...paid(placed), billing_address: JSON_NULL })
+    await recordOrder({ ...paid(placed), billing_address: null })
 
     expect(await storedOrder(placed.id)).toMatchObject({
       billingCountry: "PL",
-      discountCode: JSON_NULL,
+      discountCode: null,
       discountName: DISCOUNT.name,
       status: POLAR_ORDER_STATUS.PAID,
     })
@@ -229,13 +228,13 @@ describe("the amounts of a recorded order", () => {
 describe("the account of a recorded order", () => {
   it.each([
     ["names no account", crypto.randomUUID()],
-    ["is missing", JSON_NULL],
+    ["is missing", null],
   ])("stays empty when the customer's external ID %s", async (_case, externalId) => {
     const placed = placedOrder(externalId)
 
     await recordOrder(placed)
 
-    expect(await storedOrder(placed.id)).toMatchObject({ id: placed.id, userId: JSON_NULL })
+    expect(await storedOrder(placed.id)).toMatchObject({ id: placed.id, userId: null })
   })
 
   it("stays empty when the account was deleted before the order arrived", async () => {
@@ -245,7 +244,7 @@ describe("the account of a recorded order", () => {
 
     await recordOrder(placed)
 
-    expect(await storedOrder(placed.id)).toMatchObject({ id: placed.id, userId: JSON_NULL })
+    expect(await storedOrder(placed.id)).toMatchObject({ id: placed.id, userId: null })
   })
 
   it("empties when the account is deleted and stays empty for later versions of the order", async () => {
@@ -254,9 +253,9 @@ describe("the account of a recorded order", () => {
     await recordOrder(placed)
 
     await db.delete(user).where(eq(user.id, buyer))
-    expect(await storedOrder(placed.id)).toMatchObject({ userId: JSON_NULL })
+    expect(await storedOrder(placed.id)).toMatchObject({ userId: null })
 
     await recordOrder(paid(placed))
-    expect(await storedOrder(placed.id)).toMatchObject({ status: POLAR_ORDER_STATUS.PAID, userId: JSON_NULL })
+    expect(await storedOrder(placed.id)).toMatchObject({ status: POLAR_ORDER_STATUS.PAID, userId: null })
   })
 })

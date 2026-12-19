@@ -4,7 +4,6 @@ import { PolarNetworkError } from "@polar-sh/sdk"
 import type { models } from "@polar-sh/sdk/2026-10"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { JSON_NULL } from "~/src/platform/testing/lib/json-null"
 import {
   createGuestPolarOrder,
   createPolarDispute,
@@ -67,7 +66,7 @@ vi.mock(import("~/src/modules/license/use-cases/send-unmatched-order-alert"), ()
 
 const orderPayload = ({
   externalId,
-  productId = JSON_NULL,
+  productId = null,
   status = POLAR_ORDER_STATUS.PAID,
 }: { readonly externalId?: string; readonly productId?: string | null; readonly status?: models.OrderStatus } = {}) => ({
   data: {
@@ -290,7 +289,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
     { grant: "carries no licence key", payload: grantPayload({ externalId: USER_ID, properties: {} }) },
     {
       grant: "belongs to no order",
-      payload: { data: { ...grantPayload({ externalId: USER_ID, properties: LICENSE_KEY_GRANT }).data, order_id: JSON_NULL } },
+      payload: { data: { ...grantPayload({ externalId: USER_ID, properties: LICENSE_KEY_GRANT }).data, order_id: null } },
     },
   ])("changes no licence when a grant that $grant is created or revoked", async ({ payload }) => {
     expect.hasAssertions()
@@ -366,7 +365,7 @@ describe("license webhooks on keys, refunds and revocations", () => {
       order: "a product this app does not sell",
       payload: orderPayload({ externalId: USER_ID, productId: UNKNOWN_PRODUCT_ID, status: POLAR_ORDER_STATUS.REFUNDED }),
     },
-    { order: "no product", payload: orderPayload({ externalId: USER_ID, productId: JSON_NULL, status: POLAR_ORDER_STATUS.REFUNDED }) },
+    { order: "no product", payload: orderPayload({ externalId: USER_ID, productId: null, status: POLAR_ORDER_STATUS.REFUNDED }) },
   ])("leaves the licence alone when an order for $order is refunded", async ({ payload }) => {
     expect.hasAssertions()
     resetUseCases()

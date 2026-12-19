@@ -5,11 +5,13 @@ import {
   CACHE_CONTROL,
   CACHE_CONTROL_HEADER,
   CONTENT_SECURITY_POLICY,
+  CONTENT_TYPE,
   HTTPS_SECURITY_HEADERS,
   SECURITY_HEADER,
   SECURITY_HEADERS,
   SELF_FRAMING,
 } from "~/src/modules/_core/constants/api"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import { fontPreloads } from "~/src/presentation/document-assets"
 import { ROUTES } from "~/src/routes"
@@ -70,6 +72,7 @@ export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Head
     (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
   )
 
+  headers.set("Content-Type", withUtf8Charset(CONTENT_TYPE.HTML))
   headers.append("Link", fonts.join(", "))
   headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.REVALIDATE)
   headers.append("Vary", "Cookie")

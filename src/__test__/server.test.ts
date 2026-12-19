@@ -26,6 +26,7 @@ import {
   SELF_FRAMING,
 } from "~/src/modules/_core/constants/api"
 import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import { BUSINESS_LOGO_PATH_PREFIX } from "~/src/modules/business-profile/business-profile.logo"
 import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
@@ -385,6 +386,18 @@ it("serves prerendered HTML through the locale middleware without rerendering", 
   expect(response.headers.get("set-cookie")).toContain(`${I18N.COOKIE_NAME}=pl-PL`)
   expect(fetchHandler).not.toHaveBeenCalled()
   assets.mockRestore()
+})
+
+it.each(["prerendered", "rendered"])("names UTF-8 as the encoding of %s HTML served as bare text/html", async (source) => {
+  if (source === "prerendered") {
+    vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(prerenderedPage())
+  } else {
+    fetchHandler.mockResolvedValueOnce(prerenderedPage())
+  }
+
+  const response = await worker.fetch(new Request("https://localhost/docs"), env)
+
+  expect(response.headers.get("content-type")).toBe(withUtf8Charset(CONTENT_TYPE.HTML))
 })
 
 it.each(["prerendered", "rendered"])("preloads the fonts for %s HTML, keeping the links and cookies the response set", async (source) => {

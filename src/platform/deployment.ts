@@ -9,6 +9,7 @@ import {
   HTTP_STATUS,
 } from "~/src/modules/_core/constants/api"
 import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
 import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
 
@@ -53,7 +54,7 @@ export const LIVE_SITE_CHECK_RETRY_DELAYS_MS = [LIVE_SITE_CHECK_RETRY_DELAY_MS, 
 export const LIVE_SITE_CHECK_TIMEOUT_MS = 15_000
 
 export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
-  { contentType: CONTENT_TYPE.HTML, file: ENTRY_SCRIPT, path: ROUTES.HOME },
+  { contentType: withUtf8Charset(CONTENT_TYPE.HTML), file: ENTRY_SCRIPT, path: ROUTES.HOME },
   { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROUTES.ROBOTS_TXT },
   { contentType: CONTENT_TYPE.PLAIN_TEXT, path: ROUTES.WELL_KNOWN.SECURITY_TXT },
   { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.INDEX },
@@ -68,7 +69,7 @@ export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
   { contentType: CONTENT_TYPE.JSON, path: `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}` },
   ...OAUTH_PROVIDERS.map((provider) => ({ contentType: CONTENT_TYPE.JSON, path: SOCIAL_SIGN_IN_PATH, post: signInPost(provider) })),
   { contentType: CONTENT_TYPE.XML, path: ROUTES.BLOG.FEED },
-  { contentType: CONTENT_TYPE.HTML, path: ROUTES.COURSES },
+  { contentType: withUtf8Charset(CONTENT_TYPE.HTML), path: ROUTES.COURSES },
   { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.COURSES },
   ...IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => ({
     cacheControl: CACHE_CONTROL.NO_STORE,

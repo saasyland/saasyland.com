@@ -29,10 +29,11 @@ import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { CACHE_CONTROL, CACHE_CONTROL_HEADER, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER, CONTENT_TYPE, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import {
   BUNDLE_ARCHIVE_EXTENSION,
   BUNDLE_BINDING,
@@ -129,6 +130,12 @@ describe("RepositoryFact", () => {
     renderInLocale({ children: <RepositoryFact name="nodeVersion" />, locale: "en-US" })
 
     expect(screen.getByText(REPOSITORY_FACTS.nodeVersion).tagName).toBe("CODE")
+  })
+
+  it("prints the content type that every HTML page is sent with, charset included", () => {
+    renderInLocale({ children: <RepositoryFact name="htmlContentType" />, locale: "en-US" })
+
+    expect(screen.getByTestId("fact")).toHaveTextContent(withUtf8Charset(CONTENT_TYPE.HTML))
   })
 
   it.each(["en-US", "ja-JP"] as const)("prints a list fact as a %s list of code", (locale) => {

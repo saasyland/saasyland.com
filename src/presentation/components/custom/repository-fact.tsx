@@ -34,7 +34,7 @@ import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } f
 import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CACHE_CONTROL, CACHE_CONTROL_HEADER, DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
 import {
   LOCALIZED_LIST_ITEM_MAX_LENGTH,
@@ -62,6 +62,7 @@ import {
 } from "~/src/modules/_core/constants/time"
 import { DEFAULT_PERIOD, MONTHS_IN_RANGE, PERIODS, TIME_RANGES } from "~/src/modules/_core/constants/time-series"
 import { SLUG_MAX_LENGTH } from "~/src/modules/_core/constants/zod-fields"
+import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 import {
   COURSE_DOCUMENT,
   COURSE_DOCUMENT_MAX_LENGTH,
@@ -383,6 +384,7 @@ const FACTS = {
   headStartClaimMaxHours: HEAD_START_CLAIM_MAX_HOURS,
   headingElements: toolingTables.headingElements,
   headingStyles: toolingTables.headingStyles,
+  htmlContentType: withUtf8Charset(CONTENT_TYPE.HTML),
   humanReviewPaths: HUMAN_REVIEW_PATHS,
   idleFallbackDelayMs: IDLE_FALLBACK_DELAY_MS,
   illustrativeHourlyRate: ILLUSTRATIVE_HOURLY_RATE,

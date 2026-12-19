@@ -3,7 +3,9 @@ import type { JSX, ReactNode } from "react"
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
+
+import { TableContainer } from "~/src/presentation/components/custom/table-container"
 
 export const DATA_GRID_ACTIONS_SIZE = 56
 

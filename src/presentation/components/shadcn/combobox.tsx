@@ -1,6 +1,5 @@
-import { type ComponentProps, type ReactNode, type RefObject, use, useCallback, useMemo, useRef } from "react"
+import { type ComponentProps, type ReactNode, type RefObject, use, useCallback, useRef } from "react"
 
-import type { Key } from "@react-types/shared"
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react"
 import {
   Button as ButtonPrimitive,
@@ -226,37 +225,6 @@ const ComboboxChips = ({ children, className, ...props }: Readonly<GroupProps>) 
   </Group>
 )
 
-const ComboboxChipListBody = <TValue extends object>({
-  className,
-  selectedItems,
-  state,
-  ...props
-}: Omit<TagListProps<TValue>, "className" | "items"> & {
-  className?: string
-  selectedItems: readonly (TValue | null | undefined)[]
-  state: ComboBoxState<TValue>
-}) => {
-  const items = useMemo(() => selectedItems.filter((item): item is TValue => Boolean(item)), [selectedItems])
-
-  const handleRemove = useCallback(
-    (keys: Set<Key>) => {
-      const { value } = state
-      if (!Array.isArray(value)) {
-        return
-      }
-
-      state.setValue(value.filter((key): key is Key => (typeof key === "string" || typeof key === "number") && !keys.has(key)))
-    },
-    [state],
-  )
-
-  return (
-    <TagGroupPrimitive className={cn("contents", className)} data-slot="combobox-chip-list" onRemove={handleRemove}>
-      <TagListPrimitive className="contents" items={items} {...props} />
-    </TagGroupPrimitive>
-  )
-}
-
 const ComboboxChipList = <TValue extends object>({
   className,
   ...props
@@ -265,7 +233,18 @@ const ComboboxChipList = <TValue extends object>({
 }) => (
   <ComboBoxValuePrimitive<TValue> className="contents">
     {({ selectedItems, state }) => (
-      <ComboboxChipListBody selectedItems={selectedItems} state={state} {...(className === undefined ? {} : { className })} {...props} />
+      <TagGroupPrimitive
+        className={cn("contents", className)}
+        data-slot="combobox-chip-list"
+        onRemove={(keys) => {
+          const { value } = state
+          if (typeof value === "object" && value) {
+            state.setValue(value.filter((key) => !keys.has(key)))
+          }
+        }}
+      >
+        <TagListPrimitive className="contents" items={selectedItems.filter((item) => item !== null)} {...props} />
+      </TagGroupPrimitive>
     )}
   </ComboBoxValuePrimitive>
 )

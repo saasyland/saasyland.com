@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { PAGE_SIZES } from "~/src/modules/_core/constants/pagination"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
+import { FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/src/presentation/components/shadcn/select"
 
 import type { DataGridRow, DataGridTableInstance } from "~/src/presentation/components/custom/data-grid"
@@ -31,13 +32,12 @@ export const DataGridPagination = <TData extends DataGridRow>({
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
         <Select
           className="flex-row items-center"
-          fieldLabel={t("rowsPerPage")}
-          fieldLabelClassName="text-spec font-normal text-muted-foreground"
           onChange={(key) => {
             table.setPageSize(Number(key))
           }}
           value={String(pageSize)}
         >
+          <FieldLabel className="text-spec font-normal text-muted-foreground">{t("rowsPerPage")}</FieldLabel>
           <SelectTrigger className="w-18" size="sm">
             <SelectValue />
           </SelectTrigger>

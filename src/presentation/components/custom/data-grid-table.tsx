@@ -29,10 +29,11 @@ import { pinningMinWidth } from "~/src/lib/data-grid-pinning"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
-import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
 
 import type { DataGridRow, DataGridRowDrag, DataGridTableInstance } from "~/src/presentation/components/custom/data-grid"
 import { DataGridColumnMenu } from "~/src/presentation/components/custom/data-grid-column-menu"
+import { TableContainer } from "~/src/presentation/components/custom/table-container"
 
 const COLUMN_DRAG_TYPE = "application/x-data-grid-column"
 

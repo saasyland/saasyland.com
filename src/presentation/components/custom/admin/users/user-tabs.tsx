@@ -2,9 +2,10 @@ import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { TabsLink, TabsList } from "~/src/presentation/components/shadcn/tabs"
+import { TabsList } from "~/src/presentation/components/shadcn/tabs"
 
 import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
+import { TabsLink } from "~/src/presentation/components/custom/tabs-link"
 
 export const UserTabs = (): JSX.Element => {
   const t = useTranslations()

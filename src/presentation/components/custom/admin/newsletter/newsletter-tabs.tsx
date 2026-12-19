@@ -4,7 +4,9 @@ import { useTranslations } from "use-intl/react"
 
 import { NEWSLETTER_TABS } from "~/src/data/newsletter"
 
-import { TabsLink, TabsList } from "~/src/presentation/components/shadcn/tabs"
+import { TabsList } from "~/src/presentation/components/shadcn/tabs"
+
+import { TabsLink } from "~/src/presentation/components/custom/tabs-link"
 
 export const NewsletterTabs = (): JSX.Element => {
   const t = useTranslations()

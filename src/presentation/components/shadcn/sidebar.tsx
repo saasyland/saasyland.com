@@ -14,7 +14,7 @@ import {
 import { createLink } from "@tanstack/react-router"
 import { type VariantProps, cva } from "class-variance-authority"
 import { PanelLeftIcon } from "lucide-react"
-import { Button as ButtonPrimitive, type ButtonProps, Link as LinkPrimitive, type LinkProps } from "react-aria-components"
+import { Button as ButtonPrimitive, type ButtonProps } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
@@ -29,6 +29,7 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Separator } from "~/src/presentation/components/shadcn/separator"
 import { Sheet, SheetDescription, SheetHeader, SheetTitle } from "~/src/presentation/components/shadcn/sheet"
+import { SidebarButton, type SidebarButtonProps } from "~/src/presentation/components/shadcn/sidebar-button"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Tooltip, TooltipTrigger } from "~/src/presentation/components/shadcn/tooltip"
 
@@ -57,16 +58,6 @@ interface SidebarContextProps {
   setOpenMobile: (open: boolean) => void
   state: "collapsed" | "expanded"
   toggleSidebar: () => void
-}
-
-type SidebarButtonProps = (LinkProps & { href: string }) | (ButtonProps & { href?: never })
-
-const SidebarButton = (props: SidebarButtonProps) => {
-  if (props.href === undefined) {
-    return <ButtonPrimitive {...props} />
-  }
-
-  return <LinkPrimitive {...props} />
 }
 
 const SidebarContext = createContext<SidebarContextProps | undefined>(undefined)

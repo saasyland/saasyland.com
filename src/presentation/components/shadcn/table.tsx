@@ -2,10 +2,6 @@ import type { ComponentProps, JSX } from "react"
 
 import { cn } from "~/src/lib/cn"
 
-const TableContainer = ({ className, ...props }: ComponentProps<"div">): JSX.Element => (
-  <div data-slot="table-container" className={cn("custom-scrollbar relative w-full overflow-x-auto", className)} {...props} />
-)
-
 const Table = ({ className, ...props }: ComponentProps<"table">): JSX.Element => (
   <table data-slot="table" className={cn("w-full caption-bottom text-spec", className)} {...props} />
 )
@@ -56,4 +52,4 @@ const TableCaption = ({ className, ...props }: ComponentProps<"caption">): JSX.E
   <caption data-slot="table-caption" className={cn("mt-4 text-spec text-muted-foreground", className)} {...props} />
 )
 
-export { Table, TableBody, TableCaption, TableCell, TableContainer, TableFooter, TableHead, TableHeader, TableRow }
+export { Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TableRow }

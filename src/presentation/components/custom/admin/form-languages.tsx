@@ -15,6 +15,7 @@ import { cn } from "~/src/lib/cn"
 import { type LocaleState, type LocaleStatus, isFilled } from "~/src/lib/localized-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
+import { FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 import {
   Select,
@@ -85,13 +86,12 @@ const LocalePicker = ({ languages }: { readonly languages: FormLocale }): JSX.El
   return (
     <Select
       className="min-w-0 flex-1 @xl:max-w-80"
-      fieldLabel={t("pages.admin.components.formLanguages.label")}
-      fieldLabelClassName="sr-only"
       onChange={(key) => {
         languages.setLocale(localeField.catch(languages.locale).parse(key))
       }}
       value={languages.locale}
     >
+      <FieldLabel className="sr-only">{t("pages.admin.components.formLanguages.label")}</FieldLabel>
       <SelectTrigger className="h-8 w-full bg-background">
         <SelectValue className="min-w-0">
           {languages.statuses

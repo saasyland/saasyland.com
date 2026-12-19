@@ -1,15 +1,4 @@
-import {
-  type CSSProperties,
-  type ComponentProps,
-  type MouseEvent,
-  type ReactNode,
-  type RefObject,
-  use,
-  useCallback,
-  useMemo,
-  useRef,
-  useState,
-} from "react"
+import { type CSSProperties, type ComponentProps, type MouseEvent, type ReactNode, useCallback, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 
 import { cva } from "class-variance-authority"
@@ -24,7 +13,6 @@ import {
   type MenuSectionProps as MenuSectionPrimitiveProps,
   MenuTrigger as MenuTriggerPrimitive,
   type MenuTriggerProps,
-  PopoverContext,
   Popover as PopoverPrimitive,
   type PopoverProps,
   Separator as SeparatorPrimitive,
@@ -36,35 +24,14 @@ import {
 import { cn } from "~/src/lib/cn"
 import { textValueProps } from "~/src/lib/text-value"
 
+import { ContextMenuPopoverProvider } from "~/src/presentation/components/shadcn/context-menu-popover-provider"
+
 const CONTEXT_MENU_OFFSET = 4
 const CONTEXT_MENU_SUB_CROSS_OFFSET = -3
 
 interface ContextMenuPosition {
   item: number
   offset: number
-}
-
-const ContextMenuPopoverProvider = ({
-  children,
-  triggerRef,
-}: Readonly<{
-  children: ReactNode
-  triggerRef: RefObject<HTMLDivElement | null>
-}>) => {
-  const ctx = use(PopoverContext)
-
-  const value = useMemo(() => {
-    if (typeof ctx !== "object" || !ctx) {
-      return { triggerRef }
-    }
-
-    return {
-      ...ctx,
-      triggerRef,
-    }
-  }, [ctx, triggerRef])
-
-  return <PopoverContext.Provider value={value}>{children}</PopoverContext.Provider>
 }
 
 const ContextMenu = ({
@@ -102,9 +69,7 @@ const ContextMenuTrigger = ({
   className,
   onOpenChange,
   ...props
-}: Omit<MenuTriggerProps, "defaultOpen" | "isOpen" | "trigger"> & {
-  className?: string
-}) => {
+}: Omit<MenuTriggerProps, "defaultOpen" | "isOpen" | "trigger"> & Pick<ComponentProps<"div">, "className">) => {
   const [position, setPosition] = useState<ContextMenuPosition | undefined>()
   const positionRef = useRef<HTMLDivElement | null>(null)
 

@@ -8,6 +8,7 @@ import { isThemeSelection } from "~/src/providers/theme-provider"
 
 import { THEME, type ThemeSelection } from "~/src/presentation/theme"
 
+import { FieldLabel } from "~/src/presentation/components/shadcn/field"
 import {
   Select,
   SelectContent,
@@ -40,8 +41,6 @@ export const ThemeSwitch = (): JSX.Element => {
   return (
     <Select
       className="w-full"
-      fieldLabel={t("label")}
-      fieldLabelClassName="sr-only"
       placeholder={t("placeholder")}
       onChange={(value) => {
         if (isThemeSelection(value)) {
@@ -50,6 +49,7 @@ export const ThemeSwitch = (): JSX.Element => {
       }}
       {...(theme === undefined ? {} : { value: theme })}
     >
+      <FieldLabel className="sr-only">{t("label")}</FieldLabel>
       <SelectTrigger className="h-9 w-full capitalize data-[size=default]:h-9">
         <SelectValue>
           {({ selectedText }) => {

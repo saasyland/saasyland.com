@@ -65,6 +65,9 @@ const textPropertyOf = ({ key, value }: { readonly key: string; readonly value: 
   return textOf(value[key])
 }
 
+const itemColorOf = ({ color, payload }: { readonly color?: unknown; readonly payload?: unknown }): string | undefined =>
+  textPropertyOf({ key: "fill", value: payload }) ?? textOf(color)
+
 const toDisplayKey = (value: unknown): string => {
   if (typeof value === "string" || typeof value === "number") {
     return String(value)
@@ -147,123 +150,6 @@ const ChartStyle = ({ config, id }: Readonly<{ config: ChartConfig; id: string }
 
 const ChartTooltip = Tooltip
 
-const ChartTooltipIndicator = ({
-  indicator,
-  indicatorColor,
-  nestLabel,
-}: Readonly<{
-  indicator: "line" | "dot" | "dashed"
-  indicatorColor: string | undefined
-  nestLabel: boolean
-}>) => {
-  const style = useMemo(() => {
-    if (indicatorColor === undefined) {
-      return
-    }
-
-    const indicatorStyle: CSSProperties & Record<`--${string}`, string> = {
-      "--color-bg": indicatorColor,
-      "--color-border": indicatorColor,
-    }
-
-    return indicatorStyle
-  }, [indicatorColor])
-
-  return (
-    <div
-      className={cn("shrink-0 rounded-sm border-(--color-border) bg-(--color-bg)", {
-        "h-2.5 w-2.5": indicator === "dot",
-        "my-0.5": nestLabel && indicator === "dashed",
-        "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
-        "w-1": indicator === "line",
-      })}
-      style={style}
-    />
-  )
-}
-
-type TooltipPayloadItem = NonNullable<DefaultTooltipContentProps<TooltipValueType, TooltipNameType>["payload"]>[number]
-
-const ChartTooltipItem = ({
-  formatter,
-  hideIndicator,
-  index,
-  indicator,
-  item,
-  nameKey,
-  nestLabel,
-  payload,
-  payloadColor,
-  tooltipLabel,
-}: Readonly<{
-  formatter: DefaultTooltipContentProps<TooltipValueType, TooltipNameType>["formatter"] | undefined
-  hideIndicator: boolean
-  index: number
-  indicator: "line" | "dot" | "dashed"
-  item: TooltipPayloadItem
-  nameKey: string | undefined
-  nestLabel: boolean
-  payload: readonly TooltipPayloadItem[]
-  payloadColor: string | undefined
-  tooltipLabel: ReactNode
-}>) => {
-  const { config } = useChart()
-  const format = useFormatter()
-  const key = toDisplayKey(nameKey ?? item.name ?? item.dataKey)
-  const itemConfig = getPayloadConfigFromPayload({ config, key, payload: item })
-  const resolvedIndicatorColor = payloadColor ?? textPropertyOf({ key: "fill", value: item.payload }) ?? textOf(item.color)
-  const Icon = itemConfig?.icon
-
-  const indicatorNode = (() => {
-    if (Icon !== undefined) {
-      return <Icon />
-    }
-
-    if (hideIndicator) {
-      return
-    }
-
-    return <ChartTooltipIndicator indicator={indicator} indicatorColor={resolvedIndicatorColor} nestLabel={nestLabel} />
-  })()
-
-  const valueNode = item.value !== undefined && (
-    <span className="font-medium text-foreground tabular-nums">
-      {typeof item.value === "number" ? format.number(item.value) : String(item.value)}
-    </span>
-  )
-
-  if (formatter !== undefined && item.value !== undefined && item.name !== undefined) {
-    return (
-      <div
-        className={cn(
-          "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground",
-          indicator === "dot" && "items-center",
-        )}
-      >
-        {formatter(item.value, item.name, item, index, payload)}
-      </div>
-    )
-  }
-
-  return (
-    <div
-      className={cn(
-        "flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground",
-        indicator === "dot" && "items-center",
-      )}
-    >
-      {indicatorNode}
-      <div className={cn("flex flex-1 justify-between leading-none", nestLabel ? "items-end" : "items-center")}>
-        <div className="grid gap-1.5">
-          {nestLabel && tooltipLabel}
-          <span className="text-muted-foreground">{itemConfig?.label ?? item.name}</span>
-        </div>
-        {valueNode}
-      </div>
-    </div>
-  )
-}
-
 const ChartTooltipContent = ({
   active,
   className,
@@ -287,6 +173,7 @@ const ChartTooltipContent = ({
     nameKey?: string | undefined
   } & Omit<DefaultTooltipContentProps<TooltipValueType, TooltipNameType>, "accessibilityLayer">) => {
   const { config } = useChart()
+  const format = useFormatter()
 
   const tooltipLabel = useMemo(() => {
     if (hideLabel || payload === undefined || payload.length === 0) {
@@ -327,39 +214,61 @@ const ChartTooltipContent = ({
     >
       {headerLabel}
       <div className="grid gap-1.5">
-        {tooltipItems.map((item, index) => (
-          <ChartTooltipItem
-            formatter={formatter}
-            hideIndicator={hideIndicator}
-            index={index}
-            indicator={indicator}
-            item={item}
-            key={toDisplayKey(item.dataKey ?? item.name ?? index)}
-            nameKey={nameKey}
-            nestLabel={nestLabel}
-            payload={payload}
-            payloadColor={color}
-            tooltipLabel={tooltipLabel}
-          />
-        ))}
+        {tooltipItems.map((item, index) => {
+          const { name, value } = item
+          const itemConfig = getPayloadConfigFromPayload({ config, key: toDisplayKey(nameKey ?? name ?? item.dataKey), payload: item })
+          const indicatorColor = color ?? itemColorOf(item)
+          const indicatorStyle: CSSProperties & Record<`--${string}`, string | undefined> = {
+            "--color-bg": indicatorColor,
+            "--color-border": indicatorColor,
+          }
+          const Icon = itemConfig?.icon
+          const isFormatted = formatter !== undefined && value !== undefined && name !== undefined
+
+          return (
+            <div
+              className={cn("flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground", {
+                "items-center": indicator === "dot",
+              })}
+              key={toDisplayKey(item.dataKey ?? name ?? index)}
+            >
+              {isFormatted && formatter(value, name, item, index, payload)}
+              {!isFormatted && (
+                <>
+                  {Icon !== undefined && <Icon />}
+                  {Icon === undefined && !hideIndicator && (
+                    <div
+                      className={cn("shrink-0 rounded-sm border-(--color-border) bg-(--color-bg)", {
+                        "h-2.5 w-2.5": indicator === "dot",
+                        "my-0.5": nestLabel && indicator === "dashed",
+                        "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
+                        "w-1": indicator === "line",
+                      })}
+                      style={indicatorStyle}
+                    />
+                  )}
+                  <div className={cn("flex flex-1 justify-between leading-none", { "items-center": !nestLabel, "items-end": nestLabel })}>
+                    <div className="grid gap-1.5">
+                      {nestLabel && tooltipLabel}
+                      <span className="text-muted-foreground">{itemConfig?.label ?? name}</span>
+                    </div>
+                    {value !== undefined && (
+                      <span className="font-medium text-foreground tabular-nums">
+                        {typeof value === "number" ? format.number(value) : String(value)}
+                      </span>
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          )
+        })}
       </div>
     </div>
   )
 }
 
 const ChartLegend = Legend
-
-const LegendSwatch = ({ color }: Readonly<{ color: string | undefined }>) => {
-  const style = useMemo((): CSSProperties | undefined => {
-    if (color === undefined) {
-      return
-    }
-
-    return { backgroundColor: color }
-  }, [color])
-
-  return <div className="h-2 w-2 shrink-0 rounded-sm" style={style} />
-}
 
 const isTopLegendPosition = (position: string | undefined): boolean => {
   if (position === undefined) {
@@ -404,7 +313,8 @@ const ChartLegendContent = ({
             className="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"
             key={toDisplayKey(item.dataKey ?? item.value ?? key)}
           >
-            {Icon !== undefined && !hideIcon ? <Icon /> : <LegendSwatch color={item.color} />}
+            {Icon !== undefined && !hideIcon && <Icon />}
+            {(Icon === undefined || hideIcon) && <div className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} />}
             {itemConfig?.label}
           </div>
         )

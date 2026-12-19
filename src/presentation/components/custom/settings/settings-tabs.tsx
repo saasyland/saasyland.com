@@ -9,9 +9,10 @@ import { usePermits } from "~/src/hooks/use-permissions"
 
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
 
-import { Tabs, TabsLink, TabsList } from "~/src/presentation/components/shadcn/tabs"
+import { Tabs, TabsList } from "~/src/presentation/components/shadcn/tabs"
 
 import { SETTINGS_LAYOUT_CLASS, settingsSections } from "~/src/presentation/components/custom/settings/settings-pending"
+import { TabsLink } from "~/src/presentation/components/custom/tabs-link"
 
 import { ROUTES } from "~/src/routes"
 

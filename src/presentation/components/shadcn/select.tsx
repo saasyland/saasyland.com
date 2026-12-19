@@ -1,4 +1,4 @@
-import type { ComponentProps, ReactNode } from "react"
+import type { ComponentProps, PropsWithChildren, ReactNode } from "react"
 
 import { CheckIcon, ChevronDownIcon, SearchIcon } from "lucide-react"
 import {
@@ -34,14 +34,11 @@ import { InputGroup, InputGroupAddon, InputGroupInput } from "~/src/presentation
 
 const SELECT_POPOVER_OFFSET = 4
 
-export type SelectComponentProps<TValue extends object, TSelectionMode extends "single" | "multiple" = "single"> = Omit<
-  SelectProps<TValue, TSelectionMode>,
-  "children"
-> & {
-  children?: ReactNode
-  fieldLabel?: ReactNode
-  fieldLabelClassName?: string
-}
+type SelectComponentProps<TValue extends object, TSelectionMode extends "single" | "multiple" = "single"> = PropsWithChildren<
+  Omit<SelectProps<TValue, TSelectionMode>, "children"> & {
+    fieldLabel?: ReactNode
+  }
+>
 
 const shouldRenderSelectFieldLabel = (fieldLabel: ReactNode | undefined): fieldLabel is Exclude<ReactNode, undefined | false | ""> =>
   fieldLabel !== undefined && fieldLabel !== false && fieldLabel !== ""
@@ -50,11 +47,10 @@ const Select = <TValue extends object, TSelectionMode extends "single" | "multip
   children,
   className,
   fieldLabel,
-  fieldLabelClassName,
   ...props
 }: Readonly<SelectComponentProps<TValue, TSelectionMode>>) => (
   <SelectPrimitive className={cn("flex w-fit flex-col gap-2", className)} data-slot="select" {...props}>
-    {shouldRenderSelectFieldLabel(fieldLabel) && <FieldLabel className={fieldLabelClassName}>{fieldLabel}</FieldLabel>}
+    {shouldRenderSelectFieldLabel(fieldLabel) && <FieldLabel>{fieldLabel}</FieldLabel>}
     {children}
   </SelectPrimitive>
 )

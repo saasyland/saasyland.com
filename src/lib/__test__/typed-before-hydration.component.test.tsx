@@ -1,4 +1,4 @@
-import { type JSX, type RefObject, StrictMode, createRef, useLayoutEffect, useState } from "react"
+import { type ComponentProps, type JSX, StrictMode, createRef, useLayoutEffect, useState } from "react"
 import { hydrateRoot } from "react-dom/client"
 import { renderToString } from "react-dom/server"
 
@@ -19,52 +19,46 @@ const NOTE = "Asked by email within the refund window"
 
 const INVALID_EMAIL = "Enter a valid email address"
 
-interface Handlers {
-  readonly onBlur: () => void
-  readonly onChange: (value: string) => void
+interface ValueChange {
+  readonly onValueChange: (value: string) => void
 }
 
-const EmailField = ({
-  forwardedRef,
-  onBlur,
-  onChange,
-}: Handlers & { readonly forwardedRef?: RefObject<HTMLInputElement | null> }): JSX.Element => {
+const EmailField = ({ onValueChange, ...props }: Omit<ComponentProps<typeof Input>, "onChange" | "value"> & ValueChange): JSX.Element => {
   const [value, setValue] = useState("")
 
   return (
     <Input
       aria-label="Email"
-      onBlur={onBlur}
+      {...props}
       onChange={(event) => {
         setValue(event.target.value)
-        onChange(event.target.value)
+        onValueChange(event.target.value)
       }}
-      ref={forwardedRef}
       value={value}
     />
   )
 }
 
-const UncontrolledEmailField = ({ onBlur, onChange }: Handlers): JSX.Element => (
+const UncontrolledEmailField = ({ onValueChange, ...props }: Omit<ComponentProps<typeof Input>, "onChange"> & ValueChange): JSX.Element => (
   <Input
     aria-label="Email"
-    onBlur={onBlur}
+    {...props}
     onChange={(event) => {
-      onChange(event.target.value)
+      onValueChange(event.target.value)
     }}
   />
 )
 
-const NoteField = ({ onBlur, onChange }: Handlers): JSX.Element => {
+const NoteField = ({ onValueChange, ...props }: Omit<ComponentProps<typeof Textarea>, "onChange" | "value"> & ValueChange): JSX.Element => {
   const [value, setValue] = useState("")
 
   return (
     <Textarea
       aria-label="Note"
-      onBlur={onBlur}
+      {...props}
       onChange={(event) => {
         setValue(event.target.value)
-        onChange(event.target.value)
+        onValueChange(event.target.value)
       }}
       value={value}
     />
@@ -122,7 +116,7 @@ const EmailForm = ({
   )
 }
 
-const handlers = () => ({ onBlur: vi.fn<() => void>(), onChange: vi.fn<(value: string) => void>() })
+const handlers = () => ({ onBlur: vi.fn<() => void>(), onValueChange: vi.fn<(value: string) => void>() })
 
 const prerender = (element: JSX.Element): HTMLDivElement => {
   const container = document.createElement("div")
@@ -149,10 +143,10 @@ it("keeps an email typed before the page hydrated, reports it as a change and gi
   const field = screen.getByRole("textbox", { name: "Email" })
   Reflect.set(field, "value", TYPED)
 
-  hydrate({ container, element: <EmailField {...before} forwardedRef={forwardedRef} /> })
+  hydrate({ container, element: <EmailField {...before} ref={forwardedRef} /> })
 
   expect(field).toHaveValue(TYPED)
-  expect(before.onChange).toHaveBeenCalledExactlyOnceWith(TYPED)
+  expect(before.onValueChange).toHaveBeenCalledExactlyOnceWith(TYPED)
   expect(before.onBlur).toHaveBeenCalledOnce()
   expect(forwardedRef.current).toBe(field)
 })
@@ -171,7 +165,7 @@ it("reports an email typed before the page hydrated once, even when React attach
     ),
   })
 
-  expect(before.onChange).toHaveBeenCalledExactlyOnceWith(TYPED)
+  expect(before.onValueChange).toHaveBeenCalledExactlyOnceWith(TYPED)
   expect(before.onBlur).toHaveBeenCalledOnce()
 })
 
@@ -186,7 +180,7 @@ it("leaves the blur to an email field the visitor is still typing in", () => {
 
   expect(field).toHaveValue(TYPED)
   expect(field).toHaveFocus()
-  expect(before.onChange).toHaveBeenCalledExactlyOnceWith(TYPED)
+  expect(before.onValueChange).toHaveBeenCalledExactlyOnceWith(TYPED)
   expect(before.onBlur).not.toHaveBeenCalled()
 })
 
@@ -199,7 +193,7 @@ it("keeps a note typed before the page hydrated", () => {
   hydrate({ container, element: <NoteField {...before} /> })
 
   expect(field).toHaveValue(NOTE)
-  expect(before.onChange).toHaveBeenCalledExactlyOnceWith(NOTE)
+  expect(before.onValueChange).toHaveBeenCalledExactlyOnceWith(NOTE)
 })
 
 it("reports nothing for a field nobody typed in before the page hydrated", () => {
@@ -209,7 +203,7 @@ it("reports nothing for a field nobody typed in before the page hydrated", () =>
   hydrate({ container, element: <EmailField {...before} /> })
 
   expect(screen.getByRole("textbox", { name: "Email" })).toHaveValue("")
-  expect(before.onChange).not.toHaveBeenCalled()
+  expect(before.onValueChange).not.toHaveBeenCalled()
   expect(before.onBlur).not.toHaveBeenCalled()
 })
 

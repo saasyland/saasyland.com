@@ -50,9 +50,10 @@ const { positionals, values } = parseArgs({
   },
 })
 
-const [environmentArgument, input] = positionals
+const [environmentArgument, input = ""] = positionals
+const { title = "" } = values
 const environment = environmentSchema.parse(environmentArgument)
-if (input === undefined || values.title === undefined) {
+if (input.length === 0 || title.length === 0) {
   throw new Error(USAGE)
 }
 
@@ -73,7 +74,7 @@ try {
     height: source.height,
     id: videoId,
     sizeBytes,
-    title: values.title,
+    title,
     width: source.width,
   })
 

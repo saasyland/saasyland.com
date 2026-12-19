@@ -2,7 +2,7 @@ import { basename } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { FAILURE_EXIT_CODE, runCommand } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE, runCommand } from "~/src/platform/executables"
 import {
   ADVISORY_SEVERITY,
   AUDIT_EXCEPTIONS,
@@ -23,7 +23,7 @@ export const AUDIT_VERDICT = {
   PASSED: "No high or critical advisory affects a production dependency without a current, reviewed exception.",
 } as const
 
-const AUDIT_EXIT_CODES: readonly number[] = [0, 1]
+const AUDIT_EXIT_CODES: readonly number[] = [SUCCESS_EXIT_CODE, FAILURE_EXIT_CODE]
 
 const advisorySchema = zod.object({ severity: zod.enum(ADVISORY_SEVERITY), title: zod.string(), url: zod.url() })
 const auditSchema = zod.record(zod.string(), zod.array(advisorySchema))

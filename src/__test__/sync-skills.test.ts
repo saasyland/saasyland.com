@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, symlink
 import { join } from "node:path"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE } from "~/src/platform/executables"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, linkTarget } from "~/src/platform/toolchain/skills"
 import { type LockedSkill, SKILL_PACKAGES, vendorIgnore } from "~/src/platform/toolchain/skills-lock"
 
@@ -17,8 +18,6 @@ const START = "react-start"
 const MISSING = "missing"
 const OWN = "fix-bug"
 const SKILL_FILE = "SKILL.md"
-const FAILED = 1
-const PASSED = 0
 
 const locked = ({ skillPath, source }: { readonly skillPath: string; readonly source: string }): LockedSkill => ({
   commit: "1234567",
@@ -97,7 +96,7 @@ describe("syncSkills", () => {
     const run = vi.fn((args: readonly string[]) => {
       restore({ names: args === SKILLS_INSTALL ? [RESEND] : [], root })
 
-      return PASSED
+      return SUCCESS_EXIT_CODE
     })
 
     expect(syncSkills({ own: [OWN], root, run, update: false }).failures).toStrictEqual([])
@@ -113,7 +112,7 @@ describe("syncSkills", () => {
     const run = vi.fn((args: readonly string[]) => {
       restore({ names: args === SKILLS_INSTALL ? [RESEND] : [], root })
 
-      return PASSED
+      return SUCCESS_EXIT_CODE
     })
 
     expect(syncSkills({ own: [], root, run, update: true }).summary).toContain("Restored 1 skills")
@@ -125,7 +124,7 @@ describe("syncSkills", () => {
 
   it("stops at the first CLI command that fails and records nothing", () => {
     const root = repository()
-    const run = vi.fn(() => FAILED)
+    const run = vi.fn(() => FAILURE_EXIT_CODE)
 
     expect(syncSkills({ own: [], root, run, update: true })).toStrictEqual({
       failures: [`skills ${SKILLS_INSTALL.join(" ")} failed`],

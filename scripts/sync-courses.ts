@@ -158,7 +158,15 @@ interface Change {
   readonly updated: number
 }
 
-const changeOf = ({ existing, removed, rows }: { existing: ReadonlySet<string>; removed: number; rows: readonly Row[] }): Change => {
+const changeOf = ({
+  existing,
+  removed,
+  rows,
+}: {
+  readonly existing: ReadonlySet<string>
+  readonly removed: number
+  readonly rows: readonly Row[]
+}): Change => {
   const updated = idsOf(rows).filter((id) => existing.has(id)).length
 
   return { created: rows.length - updated, removed, updated }
@@ -231,7 +239,7 @@ const syncCourses = async (): Promise<void> => {
   const preview = await readPreview(catalogue)
 
   const [conflict] = preview.conflicts
-  if (conflict !== undefined) {
+  if (conflict) {
     throw new Error(
       `The ${TARGET} course ${conflict.slug} (${conflict.id}) has the slug of a ${SOURCE} course with another id. Delete it in the ${TARGET} admin, then run this again.`,
     )

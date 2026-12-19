@@ -6,6 +6,7 @@ import * as zod from "zod"
 import {
   FAILURE_EXIT_CODE,
   PACKAGE_EXECUTABLE,
+  SUCCESS_EXIT_CODE,
   SYSTEM_EXECUTABLE,
   packageExecutable,
   runCommand,
@@ -33,7 +34,7 @@ const addressSchema = zod.string().regex(/^127\.0\.0\.1:\d+$/u)
 
 const docker = (args: readonly string[]): string => {
   const { status, stdout } = runCommand({ args, capture: true, command: systemExecutable({ name: SYSTEM_EXECUTABLE.DOCKER }) })
-  if (status !== 0) {
+  if (status !== SUCCESS_EXIT_CODE) {
     throw new Error(`docker ${args.join(" ")} exited with ${String(status)}`)
   }
 
@@ -46,7 +47,7 @@ const startBrowser = (version: string): string => {
     runCommand({
       args: ["pull", "--quiet", "--platform", PLAYWRIGHT_IMAGE.PLATFORM, image],
       command: systemExecutable({ name: SYSTEM_EXECUTABLE.DOCKER }),
-    }).status !== 0
+    }).status !== SUCCESS_EXIT_CODE
   ) {
     throw new Error(`docker could not pull ${image}; start Docker and try again`)
   }

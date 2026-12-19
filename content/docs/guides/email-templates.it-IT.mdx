@@ -114,7 +114,7 @@ export const sendVerifyEmail = async ({
 }
 ```
 
-`sendEmail` (`src/integrations/resend/resend.utils.ts`) invia tramite Resend da `RESEND_EMAIL_FROM` a meno che non venga indicato `from`, passa la chiave di idempotenza in modo che un nuovo tentativo non invii mai due volte e genera un errore quando Resend ne restituisce uno.
+`sendEmail` (`src/integrations/resend/resend.utils.ts`) invia tramite Resend da `RESEND_EMAIL_FROM` a meno che non venga indicato `from`, passa la chiave di idempotenza in modo che un nuovo tentativo non invii mai due volte e genera un errore quando Resend ne restituisce uno. L’errore riporta l’oggetto, lo scopo e il motivo di Resend, con `RECIPIENT_PLACEHOLDER` al posto dell’indirizzo del destinatario dove quel motivo lo ripete, così un errore registrato nei log non nomina alcun cliente.
 
 L’email di verifica usa una chiave nuova a ogni invio, `crypto.randomUUID()`, come le email di account esistente e di password cambiata: Better Auth firma i suoi token di verifica con timestamp al secondo, quindi una registrazione e un accesso nello stesso secondo portano lo stesso token e Resend tratterebbe la seconda email come un nuovo tentativo della prima.
 

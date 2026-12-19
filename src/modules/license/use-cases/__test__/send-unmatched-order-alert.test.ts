@@ -98,7 +98,7 @@ describe("the unmatched order alert", () => {
     )
 
     await expect(sendUnmatchedOrderAlert({ order: order(), tier: LICENSE_TIER.CORE })).rejects.toThrow(
-      `Failed to send "Paid Core order without a licence" to ${CONTACT_EMAIL}`,
+      `Failed to send "Paid Core order without a licence" for ${LICENSE_EMAIL_PURPOSE.UNMATCHED_ORDER_ALERT}`,
     )
   })
 })

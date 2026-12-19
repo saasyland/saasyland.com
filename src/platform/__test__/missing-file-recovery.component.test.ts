@@ -43,7 +43,13 @@ const setSheet = ({ link, sheet }: { readonly link: HTMLLinkElement; readonly sh
   Object.defineProperty(link, "sheet", { configurable: true, value: sheet })
 }
 
-const stylesheet = (href = STYLESHEET, attributes: Readonly<Record<string, string>> = PAGE_STYLESHEET): HTMLLinkElement => {
+const stylesheet = ({
+  attributes = PAGE_STYLESHEET,
+  href = STYLESHEET,
+}: {
+  readonly attributes?: Readonly<Record<string, string>>
+  readonly href?: string
+} = {}): HTMLLinkElement => {
   const link = document.createElement("link")
   link.rel = "stylesheet"
   link.setAttribute("href", new URL(href).pathname)
@@ -298,8 +304,8 @@ it("recovers another file in the same tab", async () => {
 it.each([
   ["a script of another site", () => entryScript("https://example.com/_build/index.js")],
   ["a script outside the build's files", () => entryScript(absolute("/media/index.js"))],
-  ["a stylesheet a lazy chunk added, which the stale build handling reloads for", () => stylesheet(STYLESHEET, {})],
-  ["a hint to preload the entry script", () => stylesheet(ENTRY, { ...PAGE_STYLESHEET, rel: "modulepreload" })],
+  ["a stylesheet a lazy chunk added, which the stale build handling reloads for", () => stylesheet({ attributes: {} })],
+  ["a hint to preload the entry script", () => stylesheet({ attributes: { ...PAGE_STYLESHEET, rel: "modulepreload" }, href: ENTRY })],
   [
     "an image",
     () => {

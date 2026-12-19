@@ -22,19 +22,22 @@ const FIRST_PULL_REQUEST = 100
 const repositoryWithEntries = (): GitRepository => {
   const repository = createGitRepository()
 
-  repository.commit("✨ feat(courses): add courses (#10)", "2026-11-13T15:19:27Z")
-  repository.commit("🐛 fix(auth): keep the locale (#11)", "2026-11-13T18:00:00Z")
-  repository.commit("🚀 perf(modules): keep drizzle out of the browser (#12)", "2026-11-15T23:27:18Z")
-  repository.writeFile(
-    `${CHANGELOG_DIRECTORY}/10.${I18N.DEFAULT_LOCALE}.mdx`,
-    "- Courses: `/courses` lists them. See [Courses](/docs/features/courses).\n",
-  )
-  repository.writeFile(
-    `${CHANGELOG_DIRECTORY}/11.${I18N.DEFAULT_LOCALE}.mdx`,
-    "- Fixed: verification links keep the locale.\n- Fixed: so do reset links, at $<year>.\n",
-  )
-  repository.writeFile(`${CHANGELOG_DIRECTORY}/12.${I18N.DEFAULT_LOCALE}.mdx`, "- The browser no longer downloads Drizzle.\n")
-  repository.writeFile(`${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`, "- Changelog entries.\n")
+  repository.commit({ committedAt: "2026-11-13T15:19:27Z", subject: "✨ feat(courses): add courses (#10)" })
+  repository.commit({ committedAt: "2026-11-13T18:00:00Z", subject: "🐛 fix(auth): keep the locale (#11)" })
+  repository.commit({ committedAt: "2026-11-15T23:27:18Z", subject: "🚀 perf(modules): keep drizzle out of the browser (#12)" })
+  repository.writeFile({
+    file: `${CHANGELOG_DIRECTORY}/10.${I18N.DEFAULT_LOCALE}.mdx`,
+    source: "- Courses: `/courses` lists them. See [Courses](/docs/features/courses).\n",
+  })
+  repository.writeFile({
+    file: `${CHANGELOG_DIRECTORY}/11.${I18N.DEFAULT_LOCALE}.mdx`,
+    source: "- Fixed: verification links keep the locale.\n- Fixed: so do reset links, at $<year>.\n",
+  })
+  repository.writeFile({
+    file: `${CHANGELOG_DIRECTORY}/12.${I18N.DEFAULT_LOCALE}.mdx`,
+    source: "- The browser no longer downloads Drizzle.\n",
+  })
+  repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Changelog entries.\n" })
 
   return repository
 }
@@ -45,8 +48,14 @@ const repositoryWithDays = (count: number): GitRepository => {
   for (const day of Array.from({ length: count }, (_, index) => index)) {
     const pullRequest = String(FIRST_PULL_REQUEST + day)
 
-    repository.commit(`📚 docs: day ${String(day)} (#${pullRequest})`, new Date(FIRST_DAY + day * MILLISECONDS_PER_DAY).toISOString())
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/${pullRequest}.${I18N.DEFAULT_LOCALE}.mdx`, `- Change of day ${String(day)}.\n`)
+    repository.commit({
+      committedAt: new Date(FIRST_DAY + day * MILLISECONDS_PER_DAY).toISOString(),
+      subject: `📚 docs: day ${String(day)} (#${pullRequest})`,
+    })
+    repository.writeFile({
+      file: `${CHANGELOG_DIRECTORY}/${pullRequest}.${I18N.DEFAULT_LOCALE}.mdx`,
+      source: `- Change of day ${String(day)}.\n`,
+    })
   }
 
   return repository
@@ -69,13 +78,13 @@ describe("changelog entries", () => {
   it("lists every day in full under its date in the page's locale, newest first, however many changes the newest day holds, and gives each heading the day as its id", async () => {
     const repository = repositoryWithEntries()
 
-    repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-12-01T04:00:00Z")
-    repository.writeFile(
-      `${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`,
-      Array.from({ length: MANY_CHANGES }, (_, index) => `- Change ${String(index)}.`).join("\n"),
-    )
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/13.pl-PL.mdx`, "- Zmiana.\n")
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/12.pl-PL.mdx`, "- Zmiana.\n")
+    repository.commit({ committedAt: "2026-12-01T04:00:00Z", subject: "📚 docs(changelog): give each change its own entry (#13)" })
+    repository.writeFile({
+      file: `${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`,
+      source: Array.from({ length: MANY_CHANGES }, (_, index) => `- Change ${String(index)}.`).join("\n"),
+    })
+    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/13.pl-PL.mdx`, source: "- Zmiana.\n" })
+    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/12.pl-PL.mdx`, source: "- Zmiana.\n" })
 
     const page = await listIn({ repository, source: CHANGELOG_PAGE })
 
@@ -127,9 +136,9 @@ describe("changelog entries", () => {
 
   it("links an entry that reached main without a pull request to its commit", async () => {
     const repository = repositoryWithEntries()
-    const commit = repository.commit("♻️ chore(deps): update packages", "2026-11-16T09:00:00Z")
+    const commit = repository.commit({ committedAt: "2026-11-16T09:00:00Z", subject: "♻️ chore(deps): update packages" })
 
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/${commit}.${I18N.DEFAULT_LOCALE}.mdx`, "- Dependencies updated.\n")
+    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/${commit}.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Dependencies updated.\n" })
 
     await expect(listIn({ repository, source: CHANGELOG_PAGE })).resolves.toContain(
       `## Monday, November 16, 2026 [#2026-11-16]\n\n- Dependencies updated. <ChangelogLinks commit="${commit}" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
@@ -139,7 +148,7 @@ describe("changelog entries", () => {
   it("fails the build of a pull request into main whose page would list another pull request's entry as unreleased", async () => {
     const repository = repositoryWithEntries()
 
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/14.${I18N.DEFAULT_LOCALE}.mdx`, "- Pull request 14.\n")
+    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/14.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Pull request 14.\n" })
     runIn({ baseRef: GITHUB_MAIN_BRANCH, ref: "refs/pull/14/merge" })
 
     await expect(listIn({ repository, source: CHANGELOG_PAGE })).rejects.toThrow(
@@ -165,7 +174,7 @@ describe("changelog entries", () => {
   it("leaves out the unreleased section when every entry has reached main", async () => {
     const repository = repositoryWithEntries()
 
-    repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
+    repository.commit({ committedAt: "2026-11-16T04:00:00Z", subject: "📚 docs(changelog): give each change its own entry (#13)" })
 
     await expect(listIn({ repository, source: CHANGELOG_PAGE })).resolves.toContain(
       `${INTRODUCTION}\n\n${DAYS.OPEN}\n\n<span id="2026-11" />\n\n## Monday, November 16, 2026 [#2026-11-16]\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n## Sunday, November 15, 2026 [#2026-11-15]`,
@@ -175,8 +184,8 @@ describe("changelog entries", () => {
   it("lists no days while no entry has reached main", async () => {
     const repository = createGitRepository()
 
-    repository.commit("♻️ chore(deps): update packages", "2026-11-16T09:00:00Z")
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`, "- Changelog entries.\n")
+    repository.commit({ committedAt: "2026-11-16T09:00:00Z", subject: "♻️ chore(deps): update packages" })
+    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/13.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Changelog entries.\n" })
 
     await expect(listIn({ repository, source: CHANGELOG_PAGE })).resolves.toBe(
       `${INTRODUCTION}\n\n${DAYS.OPEN}\n\n## Unreleased\n\n- Changelog entries. <ChangelogLinks pullRequest="13" />\n\n${DAYS.CLOSE}\n`,
@@ -227,7 +236,7 @@ describe("changelog releases", () => {
     const repository = repositoryWithEntries()
 
     repository.tag("v2026.11.15")
-    repository.commit("📚 docs(changelog): give each change its own entry (#13)", "2026-11-16T04:00:00Z")
+    repository.commit({ committedAt: "2026-11-16T04:00:00Z", subject: "📚 docs(changelog): give each change its own entry (#13)" })
     vi.stubEnv("RELEASE_TAG", "v2026.11.16")
 
     const page = await listIn({ repository, source: CHANGELOG_PAGE })

@@ -27,20 +27,20 @@ const germanPage = (pathname: string) => ({ canonical: `${APP_URL}/${GERMAN}${pa
 const createSite = () => {
   const repository = createGitRepository()
 
-  repository.writeFile(docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/seo" }), "# SEO")
-  repository.writeFile(docsFile({ locale: GERMAN, name: "features/seo" }), "# SEO")
-  repository.writeFile(docsFile({ locale: I18N.DEFAULT_LOCALE, name: "index" }), "# Docs")
-  repository.writeFile(docsFile({ locale: I18N.DEFAULT_LOCALE, name: "project/changelog" }), "# Changelog")
-  repository.writeFile(`content/changelog/1.${I18N.DEFAULT_LOCALE}.mdx`, "- First")
-  repository.writeFile(`messages/${I18N.DEFAULT_LOCALE}/pages.legal.terms.json`, "{}")
-  repository.writeFile(`messages/${GERMAN}/pages.legal.terms.json`, "{}")
-  repository.commit("feat: write the site", FIRST)
-  repository.writeFile(docsFile({ locale: GERMAN, name: "features/seo" }), "# Suchmaschinen")
-  repository.writeFile(`content/changelog/2.${I18N.DEFAULT_LOCALE}.mdx`, "- Second")
-  repository.commit("docs: translate the SEO page", SECOND)
-  repository.writeFile(`messages/${I18N.DEFAULT_LOCALE}/pages.legal.terms.json`, '{ "title": "Terms" }')
-  repository.writeFile(docsFile({ locale: I18N.DEFAULT_LOCALE, name: "index" }), "# Documentation")
-  repository.commit("fix: reword the terms", THIRD)
+  repository.writeFile({ file: docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/seo" }), source: "# SEO" })
+  repository.writeFile({ file: docsFile({ locale: GERMAN, name: "features/seo" }), source: "# SEO" })
+  repository.writeFile({ file: docsFile({ locale: I18N.DEFAULT_LOCALE, name: "index" }), source: "# Docs" })
+  repository.writeFile({ file: docsFile({ locale: I18N.DEFAULT_LOCALE, name: "project/changelog" }), source: "# Changelog" })
+  repository.writeFile({ file: `content/changelog/1.${I18N.DEFAULT_LOCALE}.mdx`, source: "- First" })
+  repository.writeFile({ file: `messages/${I18N.DEFAULT_LOCALE}/pages.legal.terms.json`, source: "{}" })
+  repository.writeFile({ file: `messages/${GERMAN}/pages.legal.terms.json`, source: "{}" })
+  repository.commit({ committedAt: FIRST, subject: "feat: write the site" })
+  repository.writeFile({ file: docsFile({ locale: GERMAN, name: "features/seo" }), source: "# Suchmaschinen" })
+  repository.writeFile({ file: `content/changelog/2.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Second" })
+  repository.commit({ committedAt: SECOND, subject: "docs: translate the SEO page" })
+  repository.writeFile({ file: `messages/${I18N.DEFAULT_LOCALE}/pages.legal.terms.json`, source: '{ "title": "Terms" }' })
+  repository.writeFile({ file: docsFile({ locale: I18N.DEFAULT_LOCALE, name: "index" }), source: "# Documentation" })
+  repository.commit({ committedAt: THIRD, subject: "fix: reword the terms" })
 
   return repository
 }
@@ -69,44 +69,47 @@ describe("readCommitDates", () => {
     const seo = docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/seo" })
     const terms = termsFile(I18N.DEFAULT_LOCALE)
 
-    repository.writeFile(seo, page({ body: "Every page has a title.", frontmatter: ['title: "SEO"'] }))
-    repository.writeFile(terms, JSON.stringify({ metadata: { title: "Terms" }, title: "Terms" }))
-    repository.commit("feat: write the pages", FIRST)
-    repository.writeFile(
-      seo,
-      page({
+    repository.writeFile({ file: seo, source: page({ body: "Every page has a title.", frontmatter: ['title: "SEO"'] }) })
+    repository.writeFile({ file: terms, source: JSON.stringify({ metadata: { title: "Terms" }, title: "Terms" }) })
+    repository.commit({ committedAt: FIRST, subject: "feat: write the pages" })
+    repository.writeFile({
+      file: seo,
+      source: page({
         body: "Every page has a title.",
         frontmatter: ['title: "SEO"', 'metaDescription: "How each page is found."', 'metaTitle: "SEO and sitemaps"'],
       }),
-    )
-    repository.writeFile(terms, JSON.stringify({ metadata: { description: "The terms of sale.", title: "Terms of sale" }, title: "Terms" }))
-    repository.commit("fix(seo): give every page a search title", SECOND)
+    })
+    repository.writeFile({
+      file: terms,
+      source: JSON.stringify({ metadata: { description: "The terms of sale.", title: "Terms of sale" }, title: "Terms" }),
+    })
+    repository.commit({ committedAt: SECOND, subject: "fix(seo): give every page a search title" })
 
     expect([...readCommitDates({ cwd: repository.path, files: [seo, terms] })]).toStrictEqual([
       [seo, FIRST],
       [terms, FIRST],
     ])
 
-    repository.writeFile(
-      seo,
-      page({
+    repository.writeFile({
+      file: seo,
+      source: page({
         body: "Every page has a title and a description.",
         frontmatter: ['title: "SEO"', 'metaDescription: "Where each page is found."', 'metaTitle: "SEO and sitemaps"'],
       }),
-    )
-    repository.writeFile(
-      terms,
-      JSON.stringify({ metadata: { description: "The terms of sale.", title: "Terms of sale" }, title: "Terms of sale" }),
-    )
-    repository.commit("docs: describe the descriptions", THIRD)
-    repository.writeFile(
-      seo,
-      page({
+    })
+    repository.writeFile({
+      file: terms,
+      source: JSON.stringify({ metadata: { description: "The terms of sale.", title: "Terms of sale" }, title: "Terms of sale" }),
+    })
+    repository.commit({ committedAt: THIRD, subject: "docs: describe the descriptions" })
+    repository.writeFile({
+      file: seo,
+      source: page({
         body: "Every page has a title and a description.",
         frontmatter: ['title: "Search"', 'metaDescription: "Where each page is found."', 'metaTitle: "Search and sitemaps"'],
       }),
-    )
-    repository.commit("docs: rename the page", FOURTH)
+    })
+    repository.commit({ committedAt: FOURTH, subject: "docs: rename the page" })
 
     expect([...readCommitDates({ cwd: repository.path, files: [seo, terms] })]).toStrictEqual([
       [seo, FOURTH],
@@ -120,19 +123,19 @@ describe("readCommitDates", () => {
     const prices = "src/data/license.ts"
     const changelog = `content/changelog/1.${I18N.DEFAULT_LOCALE}.mdx`
 
-    repository.writeFile(terms, "{}")
-    repository.writeFile(prices, "export const PRICE = 1")
-    repository.writeFile(changelog, "- First")
-    repository.commit("feat: write the site", FIRST)
-    repository.writeFile(prices, "export const PRICE = 2")
+    repository.writeFile({ file: terms, source: "{}" })
+    repository.writeFile({ file: prices, source: "export const PRICE = 1" })
+    repository.writeFile({ file: changelog, source: "- First" })
+    repository.commit({ committedAt: FIRST, subject: "feat: write the site" })
+    repository.writeFile({ file: prices, source: "export const PRICE = 2" })
     repository.removeFile(changelog)
-    repository.commit("fix: raise the price and drop the entry", SECOND)
-    repository.writeFile(changelog, "- First")
-    repository.commit("docs: bring the entry back", THIRD)
-    repository.writeFile(terms, "[]")
-    repository.commit("fix: write the terms as a list", FOURTH)
-    repository.writeFile(terms, "[ ]")
-    repository.commit("style: space the list", FIFTH)
+    repository.commit({ committedAt: SECOND, subject: "fix: raise the price and drop the entry" })
+    repository.writeFile({ file: changelog, source: "- First" })
+    repository.commit({ committedAt: THIRD, subject: "docs: bring the entry back" })
+    repository.writeFile({ file: terms, source: "[]" })
+    repository.commit({ committedAt: FOURTH, subject: "fix: write the terms as a list" })
+    repository.writeFile({ file: terms, source: "[ ]" })
+    repository.commit({ committedAt: FIFTH, subject: "style: space the list" })
 
     expect(readCommitDates({ cwd: repository.path, files: [terms, prices, changelog] })).toStrictEqual(
       new Map([
@@ -219,7 +222,7 @@ describe("datePages", () => {
       `${APP_URL}/unknown has no sources in PAGE_SOURCES (src/lib/page-dates.ts), so the sitemap cannot date it`,
     )
 
-    repository.writeFile(docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/new" }), "# New")
+    repository.writeFile({ file: docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/new" }), source: "# New" })
 
     expect(() => datePages({ cwd: repository.path, pages: [englishPage(`${ROUTES.DOCS.INDEX}/features/new`)] })).toThrow(
       `${APP_URL}/docs/features/new is built from ${docsFile({ locale: I18N.DEFAULT_LOCALE, name: "features/new" })}, which no commit has changed: commit it before building`,

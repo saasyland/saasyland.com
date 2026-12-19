@@ -90,5 +90,5 @@ export const executeD1 = ({
   foldInSequence<readonly string[], Record<string, unknown>[][]>({
     initial: [],
     items: batchesOf(statements),
-    step: async (results, batch) => [...results, ...(await executeBatch({ environment, statements: batch }))],
+    step: async ({ item, state }) => [...state, ...(await executeBatch({ environment, statements: item }))],
   })

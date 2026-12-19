@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers"
 
 import type { models } from "@polar-sh/sdk/2026-10"
 
-import { type Endpoint, notFound, refuse, resourceId, respond } from "~/src/platform/testing/mocks/polar-http"
+import { type Endpoint, type EndpointCall, notFound, refuse, resourceId, respond } from "~/src/platform/testing/mocks/polar-http"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
@@ -16,7 +16,7 @@ export const POLAR_INVOICES_API = {
 export const polarInvoiceUrl = (orderId: string): string => `${polarCheckoutOrigin(env.POLAR_SERVER)}/invoices/${orderId}.pdf`
 
 export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readonly Endpoint[] => {
-  const readInvoice = (_request: Request, match: URLPatternResult): Response => {
+  const readInvoice = ({ match }: EndpointCall): Response => {
     const orderId = resourceId(match)
 
     const order = orders.get(orderId)
@@ -33,7 +33,7 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
     POLAR_ORDER_STATUS.REFUNDED,
   ])
 
-  const generateInvoice = (_request: Request, match: URLPatternResult) => {
+  const generateInvoice = ({ match }: EndpointCall) => {
     const orderId = resourceId(match)
 
     const order = orders.get(orderId)

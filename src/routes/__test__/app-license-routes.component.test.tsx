@@ -45,12 +45,12 @@ import { Route as LicenseRoute } from "~/src/routes/app.license"
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
 import { FEATURE_STATUS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
+import { TIER_FEATURE_VALUES } from "~/src/data/tier-feature-values"
 
 import type { openCheckoutOverlay } from "~/src/lib/checkout-overlay"
 import { tierFeatureStatuses } from "~/src/lib/tier-features"
 
 import { LICENSE_OFFER_ID } from "~/src/presentation/components/custom/app/license-offer"
-import { TIER_FEATURE_VALUES } from "~/src/presentation/components/custom/pricing"
 
 import authSessionMessages from "~/messages/en-US/auth.session.json"
 import checkoutButtonMessages from "~/messages/en-US/components.custom.checkout-button.json"

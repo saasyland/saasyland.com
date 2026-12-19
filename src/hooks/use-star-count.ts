@@ -10,9 +10,9 @@ import { STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 const stampSchema = zod.string().regex(/^\d+$/u).transform(Number)
 
 export const useStarCount = (): number | undefined => {
-  const stamped = stampSchema.safeParse(useBodyStamp(STAR_COUNT_STAMP)).data
+  const stamp = stampSchema.safeParse(useBodyStamp(STAR_COUNT_STAMP))
 
-  const { data } = useQuery({ ...starCountQuery, enabled: stamped === undefined })
+  const { data } = useQuery({ ...starCountQuery, enabled: !stamp.success })
 
-  return stamped ?? data
+  return stamp.data ?? data
 }

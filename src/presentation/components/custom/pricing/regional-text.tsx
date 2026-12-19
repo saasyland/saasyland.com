@@ -1,0 +1,17 @@
+import type { ComponentProps, JSX } from "react"
+
+import { TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
+
+import { useTierPrices } from "~/src/hooks/use-tier-prices"
+
+type RegionalTextProps = Omit<ComponentProps<"span">, "children"> & { readonly text: string }
+
+export const RegionalText = ({ text, ...props }: RegionalTextProps): JSX.Element => {
+  const region = useTierPrices()?.region
+
+  return (
+    <span {...props} {...{ [TIER_PRICE_SLOT.REGIONAL_TEXT]: text }} suppressHydrationWarning>
+      {region ? text : ""}
+    </span>
+  )
+}

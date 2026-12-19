@@ -6,9 +6,9 @@ import { useBodyStamp } from "~/src/hooks/use-body-stamp"
 
 export const useTierPrices = (): TierPrices | undefined => parseTierPrices(useBodyStamp(TIER_PRICE_SLOT.STAMP))
 
-export const useTierPriceText = (): ((amount: number | undefined) => string) => {
+export const useTierPriceText = (): ((amount?: number) => string) => {
   const format = useFormatter()
   const prices = useTierPrices()
 
-  return (amount) => (amount === undefined || prices === undefined ? "" : format.number(amount, tierPriceFormat(prices.currency)))
+  return (amount) => (prices && typeof amount === "number" ? format.number(amount, tierPriceFormat(prices.currency)) : "")
 }

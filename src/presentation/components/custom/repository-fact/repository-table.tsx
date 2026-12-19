@@ -15,11 +15,11 @@ import { LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.c
 import { CLI_COMMAND, CLI_PACKAGE_SPEC, PACKAGE_MANAGERS } from "~/src/data/cli"
 import { MOVED_PAGES } from "~/src/data/moved-pages"
 import { FEATURE_STATUSES, type FeatureStatus } from "~/src/data/navigation.constants"
+import { TIER_FEATURE_VALUES } from "~/src/data/tier-feature-values"
 
 import { loadOnce } from "~/src/lib/load-once"
 import { tierFeaturesWith } from "~/src/lib/tier-features"
 
-import { TIER_FEATURE_VALUES } from "~/src/presentation/components/custom/pricing"
 import { type Cell, CellValue, type Row } from "~/src/presentation/components/custom/repository-fact/cell-value"
 import type { CellLabel } from "~/src/presentation/components/custom/repository-fact/cell-value-label"
 import { RepositoryTableBody } from "~/src/presentation/components/custom/repository-fact/repository-table-body"

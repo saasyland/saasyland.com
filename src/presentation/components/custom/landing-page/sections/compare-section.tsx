@@ -14,7 +14,7 @@ import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
-import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing"
+import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price"
 
 import { ROUTES } from "~/src/routes"
 

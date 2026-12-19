@@ -17,7 +17,7 @@ import { Accent } from "~/src/presentation/components/custom/landing-page/compon
 import { ConceptLoop } from "~/src/presentation/components/custom/landing-page/components/concept-loop"
 import { InstallCommand } from "~/src/presentation/components/custom/landing-page/components/install-command"
 import { OpenSourceLink } from "~/src/presentation/components/custom/landing-page/components/open-source-link"
-import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing"
+import { PRICE_TAGS } from "~/src/presentation/components/custom/pricing/price"
 
 import { ROUTES } from "~/src/routes"
 

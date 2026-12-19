@@ -110,19 +110,13 @@ const searchErrorKeySchema = zod
 
 const errorFieldsOf = (value: unknown): zod.infer<typeof errorFieldsSchema> => errorFieldsSchema.safeParse(value).data ?? {}
 
+const statusErrorKey = (statuses: readonly unknown[]): AuthErrorMessageKey =>
+  statuses.includes(HTTP_STATUS.TOO_MANY_REQUESTS) ? AUTH_ERRORS.TOO_MANY_REQUESTS : AUTH_ERRORS.UNKNOWN_ERROR
+
 export const authErrorKey = (error: unknown): AuthErrorMessageKey => {
   const { body, code, status, statusCode } = errorFieldsOf(error)
-  const key = errorKeyOf(code ?? errorFieldsOf(body).code)
 
-  if (key !== undefined) {
-    return key
-  }
-
-  if ([status, statusCode].includes(HTTP_STATUS.TOO_MANY_REQUESTS)) {
-    return AUTH_ERRORS.TOO_MANY_REQUESTS
-  }
-
-  return AUTH_ERRORS.UNKNOWN_ERROR
+  return errorKeyOf(code ?? errorFieldsOf(body).code) ?? statusErrorKey([status, statusCode])
 }
 
 export const authErrorKeyFromSearch = (error: string | undefined): AuthErrorMessageKey | undefined =>

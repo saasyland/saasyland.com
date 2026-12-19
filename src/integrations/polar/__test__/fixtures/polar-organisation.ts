@@ -376,7 +376,7 @@ export const serve = ({
     const refusal = refusals[url.pathname]
     const items = lists[url.pathname]
 
-    if (refusal !== undefined) {
+    if (refusal) {
       return Promise.resolve(refusal.clone())
     }
 
@@ -384,7 +384,7 @@ export const serve = ({
       return Promise.resolve(Response.json(settings))
     }
 
-    if (items === undefined) {
+    if (!items) {
       return Promise.reject(new Error(`unexpected request to ${url.href}`))
     }
 

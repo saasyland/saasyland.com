@@ -136,7 +136,7 @@ export const signIn = async ({ email, password }: Pick<TestAccount, "email" | "p
 
 export const findUser = async (email: string) => {
   const [row] = await db.select().from(user).where(eq(user.email, email))
-  if (row === undefined) {
+  if (!row) {
     throw new Error(`No user has the email ${email}`)
   }
 

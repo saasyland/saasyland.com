@@ -150,7 +150,7 @@ export const opensPage = ({
 }: {
   readonly pagePermission: PagePermission
   readonly role: string | null | undefined
-}): boolean => permission === undefined || hasPermission({ permission, role })
+}): boolean => !permission || hasPermission({ permission, role })
 
 const signInFirst = (search: AuthSearch & { readonly error?: typeof SESSION_EXPIRED_CODE }): never => {
   throw redirect({ replace: true, search, to: ROUTES.AUTH.SIGN_IN })
@@ -176,7 +176,7 @@ const requireSession = async ({
   readonly search: AuthSearch
 }) => {
   const hadSession =
-    admitted || context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user !== undefined || hasSessionCookie()
+    admitted || Boolean(context.context.queryClient.getQueryData(getCurrentSessionQuery.queryKey)?.user) || hasSessionCookie()
 
   const session = await loadRouteSession({ authRouteContext: context, read })
   if (!session) {

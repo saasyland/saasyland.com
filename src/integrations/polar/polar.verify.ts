@@ -292,7 +292,7 @@ const licenseKeyProblems = ({
   const licenseKeys = product.benefits.filter((benefit) => benefit.type === POLAR_BENEFIT_TYPE.LICENSE_KEYS)
   const [licenseKey, ...extraLicenseKeys] = licenseKeys
 
-  if (licenseKey === undefined || extraLicenseKeys.length > 0) {
+  if (!licenseKey || extraLicenseKeys.length > 0) {
     return [`${label} has ${String(licenseKeys.length)} licence-key benefits; it needs exactly one.`]
   }
 
@@ -313,7 +313,7 @@ const consentFieldProblems = ({ label, product }: { readonly label: string; read
   const { slug } = WITHDRAWAL_CONSENT_FIELD
   const attached = product.attached_custom_fields.find(({ custom_field: field }) => field.slug === slug)
 
-  if (attached === undefined) {
+  if (!attached) {
     return [`${label} does not ask for the ${slug} checkout field (WITHDRAWAL_CONSENT_FIELD).`]
   }
 
@@ -342,7 +342,7 @@ const productProblems = ({
   const product = products.find(({ id }) => id === settings[key])
   const label = `The ${tier} product (${key})`
 
-  if (product === undefined) {
+  if (!product) {
     return [`${key} names no product of the organisation in POLAR_ORGANIZATION_ID.`]
   }
 
@@ -367,7 +367,7 @@ const regionalBands = (discounts: readonly models.Discount[]): RegionalBand[] =>
   discounts.flatMap((discount) => {
     const countries = regionalCountries(discount)
 
-    return countries === undefined ? [] : [{ countries, discount, label: `The regional discount ${discount.name} (${discount.id})` }]
+    return countries ? [{ countries, discount, label: `The regional discount ${discount.name} (${discount.id})` }] : []
   })
 
 const bandProblems = ({

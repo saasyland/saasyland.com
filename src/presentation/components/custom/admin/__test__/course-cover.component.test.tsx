@@ -8,21 +8,15 @@ import { stubImageEncoding } from "~/src/platform/testing/mocks/canvas"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import {
-  COURSE_ICON,
-  COURSE_KIND,
-  COURSE_LEVEL,
-  COURSE_MUTATION_KEYS,
-  COURSE_QUERY_KEYS,
-  COURSE_STATUS,
-} from "~/src/modules/course/course.constants"
+import { COURSE_MUTATION_KEYS, COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_MAX_BYTES, COURSE_COVER_STORED_TYPES, coverEntries } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
+import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 import type { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
 import type { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload-course-cover"
 
-import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { COURSE, COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
+import { adminQueryClient, renderAdminRoute } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { CourseCoverCard } from "~/src/presentation/components/custom/admin/courses/course-cover-card"
 
 import validations from "~/messages/en-US/course.validations.json"
@@ -42,33 +36,20 @@ vi.mock(import("~/src/modules/course/use-cases/remove-course-cover"), () => ({
 }))
 
 const { cover: messages } = labels
-const COURSE_ID = "01960000-0000-7000-8000-00000000c001"
-const COVER = `covers/${COURSE_ID}/0195a2b4-6c8d-7e9f-8a0b-00000000c0e1.webp`
-const UPDATED_AT = new Date("2026-11-01T12:00:00Z")
+const COVER = `covers/${COURSE.id}/0195a2b4-6c8d-7e9f-8a0b-00000000c0e1.webp`
 
-const COURSE: Course["select"] = {
-  cover: null,
-  createdAt: UPDATED_AT,
-  icon: COURSE_ICON.ROCKET,
-  id: COURSE_ID,
-  kind: COURSE_KIND.COURSE,
-  level: COURSE_LEVEL.BEGINNER,
-  outcomes: {},
-  position: 1,
-  prerequisites: {},
-  slug: "the-walkthrough",
-  status: COURSE_STATUS.PUBLISHED,
-  summary: { "en-US": "How it works." },
-  title: { "en-US": "The walkthrough" },
-  updatedAt: UPDATED_AT,
-}
-
-const renderCard = (course: Course["select"] = COURSE) => {
+const renderCard = async (course: Course["select"] = COURSE) => {
   const queryClient = adminQueryClient()
+  queryClient.setQueryData(courseEditorQuery({ courseId: COURSE.id }).queryKey, { chapters: [], course })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
 
   return {
-    ...renderAdmin({ path: `/admin/courses/${COURSE_ID}`, queryClient, ui: <CourseCoverCard course={course} /> }),
+    ...(await renderAdminRoute({
+      Page: CourseCoverCard,
+      path: "/admin/courses/$courseId",
+      queryClient,
+      url: `/admin/courses/${COURSE.id}`,
+    })),
     invalidateQueries,
     queryClient,
     user: userEvent.setup({ delay: null }),
@@ -91,7 +72,7 @@ beforeEach(() => {
   vi.spyOn(toast, "error").mockReturnValue(0)
   stubImageEncoding()
   mocks.upload.mockResolvedValue({ cover: COVER })
-  mocks.remove.mockResolvedValue({ id: COURSE_ID })
+  mocks.remove.mockResolvedValue({ id: COURSE.id })
 })
 
 afterEach(() => {
@@ -100,8 +81,8 @@ afterEach(() => {
 })
 
 describe("course cover card", () => {
-  it("shows the fallback of a course without a cover and offers only an upload", () => {
-    const { container } = renderCard()
+  it("shows the fallback of a course without a cover and offers only an upload", async () => {
+    const { container } = await renderCard()
 
     expect(screen.getByRole("heading", { level: 2, name: messages.title })).toBeVisible()
     expect(container.querySelector("[data-slot=course-cover]")).toHaveAttribute("aria-hidden", "true")
@@ -111,7 +92,7 @@ describe("course cover card", () => {
   })
 
   it("encodes the chosen image at every size and uploads it, after checking that one is chosen", async () => {
-    const { invalidateQueries, user } = renderCard()
+    const { invalidateQueries, user } = await renderCard()
 
     await user.click(screen.getByRole("button", { name: messages.upload }))
     expect(await screen.findByText(validations.fileRequired)).toBeVisible()
@@ -131,7 +112,7 @@ describe("course cover card", () => {
     }
 
     const entries = coverEntries(form)
-    expect(entries.courseId).toBe(COURSE_ID)
+    expect(entries.courseId).toBe(COURSE.id)
     expect(entries.variants.map(({ image, width }) => [width, image instanceof File && image.type])).toStrictEqual([
       [480, COURSE_COVER_STORED_TYPES.webp],
       [960, COURSE_COVER_STORED_TYPES.webp],
@@ -150,7 +131,7 @@ describe("course cover card", () => {
       message: matchableText({ message: validations.coverTooLarge, values: { max: 10 } }),
     },
   ])("refuses $file.name before encoding it", async ({ file, message }) => {
-    renderCard()
+    await renderCard()
     const user = userEvent.setup({ applyAccept: false, delay: null })
 
     await user.upload(fileInput(), file)
@@ -162,7 +143,7 @@ describe("course cover card", () => {
 
   it("says so when the browser cannot read the image, and uploads nothing", async () => {
     stubImageEncoding({ decodes: false })
-    const { user } = renderCard()
+    const { user } = await renderCard()
 
     await user.upload(fileInput(), PHOTO)
     await user.click(screen.getByRole("button", { name: messages.upload }))
@@ -175,7 +156,7 @@ describe("course cover card", () => {
 
   it("explains an upload that failed and keeps the chosen image", async () => {
     mocks.upload.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
-    const { user } = renderCard()
+    const { user } = await renderCard()
 
     await user.upload(fileInput(), PHOTO)
     await user.click(screen.getByRole("button", { name: messages.upload }))
@@ -187,7 +168,7 @@ describe("course cover card", () => {
   })
 
   it("shows the stored cover, replaces it and removes it", async () => {
-    const { invalidateQueries, user } = renderCard({ ...COURSE, cover: COVER })
+    const { invalidateQueries, user } = await renderCard({ ...COURSE, cover: COVER })
 
     expect(screen.getByRole("img", { name: "The walkthrough" })).toHaveAttribute("src", `/media/${COVER}`)
     expect(screen.getByRole("button", { name: messages.replace })).toBeVisible()
@@ -199,17 +180,17 @@ describe("course cover card", () => {
     await waitFor(() => {
       expect(toast.success).toHaveBeenCalledWith(messages.removed)
     })
-    expect(mocks.remove.mock.calls[0]?.[0]).toStrictEqual({ courseId: COURSE_ID })
+    expect(mocks.remove.mock.calls[0]?.[0]).toStrictEqual({ courseId: COURSE.id })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
   })
 
   it("removes the cover only after a curriculum change saving ahead of it, and refetches the course once, after both", async () => {
-    const { queryClient, user } = renderCard({ ...COURSE, cover: COVER })
+    const { queryClient, user } = await renderCard({ ...COURSE, cover: COVER })
     const { events, release } = holdCourseEditorChange(queryClient)
     mocks.remove.mockImplementation(() => {
       events.push(COURSE_EDITOR_EVENT.WRITTEN)
 
-      return Promise.resolve({ id: COURSE_ID })
+      return Promise.resolve({ id: COURSE.id })
     })
 
     await user.click(screen.getByRole("button", { name: messages.remove }))
@@ -228,7 +209,7 @@ describe("course cover card", () => {
 
   it("explains a removal that failed", async () => {
     mocks.remove.mockRejectedValueOnce(new Error(ERROR_CODES.NOT_FOUND))
-    const { user } = renderCard({ ...COURSE, cover: COVER })
+    const { user } = await renderCard({ ...COURSE, cover: COVER })
 
     await user.click(screen.getByRole("button", { name: messages.remove }))
     await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.cancel }))
@@ -248,7 +229,7 @@ describe("course cover upload", () => {
     const sending = Promise.withResolvers<{ cover: string }>()
     stubImageEncoding({ decoding: decoding.promise })
     mocks.upload.mockReturnValueOnce(sending.promise)
-    const { user } = renderCard()
+    const { user } = await renderCard()
     const upload = () => screen.getByRole("button", { name: messages.upload })
 
     await user.upload(fileInput(), PHOTO)

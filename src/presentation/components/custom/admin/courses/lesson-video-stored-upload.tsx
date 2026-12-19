@@ -17,11 +17,10 @@ import { CopyButton } from "~/src/presentation/components/custom/copy-button"
 const ENCODE_COMMAND = `bun run video:encode:${import.meta.env.MODE}`
 
 interface LessonVideoStoredUploadProps {
-  readonly lessonId: string
   readonly upload: NonNullable<Course["editorLesson"]["upload"]>
 }
 
-export const LessonVideoStoredUpload = ({ lessonId, upload }: LessonVideoStoredUploadProps): JSX.Element => {
+export const LessonVideoStoredUpload = ({ upload }: LessonVideoStoredUploadProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video")
   const file = { file: upload.fileName }
 
@@ -62,14 +61,10 @@ export const LessonVideoStoredUpload = ({ lessonId, upload }: LessonVideoStoredU
         </>
       )}
       <div className="flex flex-wrap items-center gap-2">
-        {upload.status === VIDEO_UPLOAD_STATUS.UPLOADING && (
-          <LessonVideoFileButton lessonId={lessonId}>{t("resume")}</LessonVideoFileButton>
-        )}
+        {upload.status === VIDEO_UPLOAD_STATUS.UPLOADING && <LessonVideoFileButton>{t("resume")}</LessonVideoFileButton>}
         {upload.status === VIDEO_UPLOAD_STATUS.FAILED && <LessonVideoRetryButton uploadId={upload.id} />}
-        {upload.status === VIDEO_UPLOAD_STATUS.FAILED && (
-          <LessonVideoFileButton lessonId={lessonId}>{t("uploadAnother")}</LessonVideoFileButton>
-        )}
-        <LessonVideoCancelButton lessonId={lessonId} uploadId={upload.id} />
+        {upload.status === VIDEO_UPLOAD_STATUS.FAILED && <LessonVideoFileButton>{t("uploadAnother")}</LessonVideoFileButton>}
+        <LessonVideoCancelButton uploadId={upload.id} />
       </div>
     </div>
   )

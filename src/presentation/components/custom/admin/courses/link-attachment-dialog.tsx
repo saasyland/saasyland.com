@@ -2,6 +2,7 @@ import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -27,21 +28,20 @@ import { CourseTextField } from "~/src/presentation/components/custom/admin/cour
 
 const linkSchema = lessonAttachmentZodSchemas.createLessonAttachment.pick({ title: true, url: true })
 
-interface DialogState {
+const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+
+interface LinkAttachmentDialogProps {
   readonly isOpen: boolean
+  readonly link?: { readonly id: string; readonly title: LocalizedText; readonly url: string }
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-type LinkAttachmentDialogProps = DialogState &
-  (
-    | { readonly lessonId: string; readonly link?: never }
-    | { readonly lessonId?: never; readonly link: { readonly id: string; readonly title: LocalizedText; readonly url: string } }
-  )
-
-export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: LinkAttachmentDialogProps): JSX.Element => {
+export const LinkAttachmentDialog = ({ isOpen, link, onOpenChange }: LinkAttachmentDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { lessonId } = route.useParams()
 
   const onSuccess = async (): Promise<void> => {
     await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })

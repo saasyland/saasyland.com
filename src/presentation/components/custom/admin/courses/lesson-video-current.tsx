@@ -4,6 +4,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import type { Course } from "~/src/modules/course/course.types"
 
+import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useFileSize } from "~/src/hooks/use-file-size"
 import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
@@ -16,14 +17,14 @@ import { LessonVideoFileButton } from "~/src/presentation/components/custom/admi
 import { LessonVideoPreview } from "~/src/presentation/components/custom/admin/courses/lesson-video-preview"
 
 interface LessonVideoCurrentProps {
-  readonly lesson: Course["editorLesson"]
   readonly video: NonNullable<Course["editorLesson"]["video"]>
 }
 
-export const LessonVideoCurrent = ({ lesson, video }: LessonVideoCurrentProps): JSX.Element => {
+export const LessonVideoCurrent = ({ video }: LessonVideoCurrentProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video")
   const format = useFormatter()
   const fileSize = useFileSize()
+  const lesson = useEditorLesson()
 
   const { upload } = useVideoUpload(lesson.id)
 
@@ -49,8 +50,8 @@ export const LessonVideoCurrent = ({ lesson, video }: LessonVideoCurrentProps): 
       </div>
       {!upload && !lesson.upload && (
         <div className="flex flex-wrap items-center gap-2">
-          <LessonVideoFileButton lessonId={lesson.id}>{t("replace")}</LessonVideoFileButton>
-          <LessonVideoDeleteButton lessonId={lesson.id} video={video} />
+          <LessonVideoFileButton>{t("replace")}</LessonVideoFileButton>
+          <LessonVideoDeleteButton video={video} />
         </div>
       )}
     </section>

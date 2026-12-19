@@ -1,5 +1,6 @@
 import type { JSX } from "react"
 
+import { getRouteApi } from "@tanstack/react-router"
 import { X } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
@@ -9,14 +10,17 @@ import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
+const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
+
 interface LessonVideoCancelButtonProps {
-  readonly lessonId: string
   readonly uploadId: string | undefined
 }
 
-export const LessonVideoCancelButton = ({ lessonId, uploadId }: LessonVideoCancelButtonProps): JSX.Element => {
+export const LessonVideoCancelButton = ({ uploadId }: LessonVideoCancelButtonProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video")
   const errorMessage = useErrorMessage()
+
+  const { lessonId } = route.useParams()
 
   const { cancel } = useVideoUpload(lessonId)
 

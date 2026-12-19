@@ -2,6 +2,7 @@ import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -28,18 +29,20 @@ import { CourseTextField } from "~/src/presentation/components/custom/admin/cour
 
 const chapterSchema = chapterZodSchemas.updateChapter.pick({ summary: true, title: true })
 
-interface DialogState {
+const route = getRouteApi("/admin/courses/$courseId")
+
+interface ChapterDialogProps {
+  readonly chapter?: Course["editorChapter"]
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
 
-type ChapterDialogProps = DialogState &
-  ({ readonly chapter: Course["editorChapter"]; readonly courseId?: never } | { readonly chapter?: never; readonly courseId: string })
-
-export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
+export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.chapter")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+
+  const { courseId } = route.useParams()
 
   const onSuccess = (): void => {
     toast.success(t("saved"))

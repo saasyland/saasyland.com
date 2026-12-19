@@ -1,5 +1,7 @@
 import type { JSX } from "react"
 
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { DropIndicator, GridList, GridListItem, useDragAndDrop } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
@@ -15,7 +17,7 @@ import {
   curriculumRows,
   moveInCurriculum,
 } from "~/src/modules/course/course.curriculum"
-import type { Course } from "~/src/modules/course/course.types"
+import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
 import { useCurriculumOrder } from "~/src/hooks/use-curriculum-order"
 
@@ -24,9 +26,16 @@ import { cn } from "~/src/lib/cn"
 import { CurriculumChapter } from "~/src/presentation/components/custom/admin/courses/curriculum-chapter"
 import { CurriculumLesson } from "~/src/presentation/components/custom/admin/courses/curriculum-lesson"
 
-export const CurriculumList = ({ editor }: { readonly editor: Course["editor"] }): JSX.Element => {
+const route = getRouteApi("/admin/courses/$courseId")
+
+export const CurriculumList = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.curriculum")
   const locale = getCurrentLocale()
+
+  const { courseId } = route.useParams()
+
+  const { data: editor } = useSuspenseQuery(courseEditorQuery({ courseId }))
+
   const rows = curriculumRows(editor.chapters)
   const reorder = useCurriculumOrder(editor)
 
@@ -70,7 +79,7 @@ export const CurriculumList = ({ editor }: { readonly editor: Course["editor"] }
           textValue={rowTitle(row)}
         >
           {row.kind === CURRICULUM_ROW.CHAPTER && <CurriculumChapter chapter={row.chapter} isFirst={rows.indexOf(row) === 0} />}
-          {row.kind === CURRICULUM_ROW.LESSON && <CurriculumLesson courseId={editor.course.id} lesson={row.lesson} number={row.number} />}
+          {row.kind === CURRICULUM_ROW.LESSON && <CurriculumLesson lesson={row.lesson} number={row.number} />}
         </GridListItem>
       )}
     </GridList>

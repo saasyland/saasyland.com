@@ -1,9 +1,11 @@
 import { type JSX, useState } from "react"
 
+import { useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { Plus } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { Course } from "~/src/modules/course/course.types"
+import { courseEditorQuery } from "~/src/modules/course/use-cases/get-course-editor"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -11,9 +13,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src
 import { ChapterDialog } from "~/src/presentation/components/custom/admin/courses/chapter-dialog"
 import { CurriculumList } from "~/src/presentation/components/custom/admin/courses/curriculum-list"
 
-export const CurriculumEditor = ({ editor }: { readonly editor: Course["editor"] }): JSX.Element => {
+const route = getRouteApi("/admin/courses/$courseId")
+
+export const CurriculumEditor = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.curriculum")
   const [isAdding, setIsAdding] = useState(false)
+
+  const { courseId } = route.useParams()
+
+  const { chapters } = useSuspenseQuery(courseEditorQuery({ courseId })).data
 
   return (
     <Card>
@@ -22,7 +30,7 @@ export const CurriculumEditor = ({ editor }: { readonly editor: Course["editor"]
           <CardTitle>
             <h2>{t("title")}</h2>
           </CardTitle>
-          {editor.chapters.length > 0 && <CardDescription>{t("reorderHint")}</CardDescription>}
+          {chapters.length > 0 && <CardDescription>{t("reorderHint")}</CardDescription>}
         </div>
         <Button
           onPress={() => {
@@ -33,11 +41,11 @@ export const CurriculumEditor = ({ editor }: { readonly editor: Course["editor"]
           <Plus aria-hidden className="size-4" />
           {t("addChapter")}
         </Button>
-        <ChapterDialog courseId={editor.course.id} isOpen={isAdding} onOpenChange={setIsAdding} />
+        <ChapterDialog isOpen={isAdding} onOpenChange={setIsAdding} />
       </CardHeader>
       <CardContent>
-        {editor.chapters.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
-        {editor.chapters.length > 0 && <CurriculumList editor={editor} />}
+        {chapters.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
+        {chapters.length > 0 && <CurriculumList />}
       </CardContent>
     </Card>
   )

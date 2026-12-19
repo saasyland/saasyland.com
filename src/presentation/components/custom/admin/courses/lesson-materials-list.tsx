@@ -18,16 +18,18 @@ import { LESSON_ATTACHMENT_MUTATION_KEYS } from "~/src/modules/lesson-attachment
 import { lessonAttachmentZodSchemas } from "~/src/modules/lesson-attachment/lesson-attachment.zod"
 import { moveLessonAttachmentMutation } from "~/src/modules/lesson-attachment/use-cases/move-lesson-attachment"
 
+import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
 import { cn } from "~/src/lib/cn"
 
 import { LessonMaterialsItem } from "~/src/presentation/components/custom/admin/courses/lesson-materials-item"
 
-export const LessonMaterialsList = ({ lesson }: { readonly lesson: Course["editorLesson"] }): JSX.Element => {
+export const LessonMaterialsList = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const lesson = useEditorLesson()
   const moves = useMutationState({
     filters: { mutationKey: LESSON_ATTACHMENT_MUTATION_KEYS.MOVE, status: "pending" },
     select: (mutation) => lessonAttachmentZodSchemas.moveLessonAttachment.parse(mutation.state.variables),

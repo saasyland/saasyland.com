@@ -1,7 +1,7 @@
 import { type JSX, useState } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { linkOptions } from "@tanstack/react-router"
+import { getRouteApi, linkOptions } from "@tanstack/react-router"
 import { Pencil, Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
@@ -36,18 +36,21 @@ const LESSON_STATUS_BADGES: Record<Lesson["select"]["status"], BadgeVariant> = {
   [LESSON_STATUS.PUBLISHED]: "accent",
 }
 
+const route = getRouteApi("/admin/courses/$courseId")
+
 interface CurriculumLessonProps {
-  readonly courseId: string
   readonly lesson: Course["editorLesson"]
   readonly number: number
 }
 
-export const CurriculumLesson = ({ courseId, lesson, number }: CurriculumLessonProps): JSX.Element => {
+export const CurriculumLesson = ({ lesson, number }: CurriculumLessonProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
   const [isDeleting, setIsDeleting] = useState(false)
   const title = localize({ locale: getCurrentLocale(), text: lesson.title })
+
+  const { courseId } = route.useParams()
 
   const { holders } = useCourseAccessNames()
   const remove = useMutation(

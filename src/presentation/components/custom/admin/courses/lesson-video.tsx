@@ -3,9 +3,9 @@ import type { JSX } from "react"
 import { FileText } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { Course } from "~/src/modules/course/course.types"
 import { LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
+import { useEditorLesson } from "~/src/hooks/use-editor-lesson"
 import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -17,8 +17,10 @@ import { LessonVideoStoredUpload } from "~/src/presentation/components/custom/ad
 import { VideoDropZone } from "~/src/presentation/components/custom/admin/courses/video-drop-zone"
 import { VideoPickerDialog } from "~/src/presentation/components/custom/admin/courses/video-picker-dialog"
 
-export const LessonVideo = ({ lesson }: { readonly lesson: Course["editorLesson"] }): JSX.Element => {
+export const LessonVideo = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lessonEditor.video")
+
+  const lesson = useEditorLesson()
 
   const { start, upload } = useVideoUpload(lesson.id)
 
@@ -42,9 +44,9 @@ export const LessonVideo = ({ lesson }: { readonly lesson: Course["editorLesson"
         {lesson.format === LESSON_FORMAT.VIDEO && (
           <>
             <div className="flex flex-col gap-5">
-              {lesson.video && <LessonVideoCurrent lesson={lesson} video={lesson.video} />}
-              {upload && <LessonVideoLocalUpload lessonId={lesson.id} upload={upload} />}
-              {!upload && lesson.upload && <LessonVideoStoredUpload lessonId={lesson.id} upload={lesson.upload} />}
+              {lesson.video && <LessonVideoCurrent video={lesson.video} />}
+              {upload && <LessonVideoLocalUpload upload={upload} />}
+              {!upload && lesson.upload && <LessonVideoStoredUpload upload={lesson.upload} />}
               {!lesson.video && !isUploading && (
                 <VideoDropZone
                   label={t("drop.label")}
@@ -54,12 +56,12 @@ export const LessonVideo = ({ lesson }: { readonly lesson: Course["editorLesson"
                 />
               )}
             </div>
-            {!isUploading && <VideoPickerDialog lesson={lesson} />}
+            {!isUploading && <VideoPickerDialog />}
           </>
         )}
       </CardContent>
       <CardFooter>
-        <LessonVideoFormatSwitch lesson={lesson} />
+        <LessonVideoFormatSwitch />
       </CardFooter>
     </Card>
   )

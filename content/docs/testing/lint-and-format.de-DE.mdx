@@ -77,6 +77,16 @@ oxlint gibt einem JavaScript-Plugin kein TypeScript-Programm, deshalb können <R
 
 Sortiert der Code Strings, deren Reihenfolge nur ein Programm liest, etwa Dateipfade oder Sitemap-Einträge, nimmt er `codeUnitOrder` aus `src/lib/sort-order.ts`: die Reihenfolge eines Sortierens ohne Vergleichsfunktion, auf jedem Rechner dieselbe, während `localeCompare` der Locale des Rechners folgen würde.
 
+## React Doctor
+
+`bun run doctor` durchsucht den React-Code mit [React Doctor](https://www.react.doctor/) nach Fehlern, die oxlint nicht prüft, etwa JSX, das sich in mehreren Dateien wiederholt, Routenoptionen in falscher Reihenfolge oder eine Mutation, deren Abfragen veraltet bleiben. Das Ergebnis ist ein Hinweis und keine Pflicht: Weder `bun run check` noch die CI führt die Suche aus, und sie kann sich bei diesem Code irren. Vergleiche deshalb jeden Fund mit den [Konventionen](/docs/conventions), bevor du etwas änderst.
+
+`reactDoctor` in `package.json` konfiguriert die Suche. Sie überspringt die Dateien von shadcn und `remotion`, verzichtet auf die Online-Bewertung und auf die Prüfung der Abhängigkeiten bei Socket.dev und schaltet drei Regeln ab, die den Konventionen widersprechen:
+
+- `js-hoist-intl` verlangt `Intl`-Objekte am Anfang einer Datei, die damit [beim Laden des Einstiegsskripts entstünden](/docs/conventions/performance/entry-script).
+- `js-set-map-lookups` verlangt ein `Set`, wo der Code eine Liste mit wenigen Werten durchsucht.
+- `no-prevent-default` beanstandet ein Formular, das sein Absenden selbst verarbeitet, obwohl jedes Formular `method="post"` für [ein Absenden vor der Hydrierung](/docs/conventions/forms-and-tables) behält.
+
 ## Korrigieren
 
 Der Pre-Commit-Hook führt `bun run check:pre-commit` aus; dessen Schritt `vp staged` führt `vp check --fix` nur auf den gestagten Dateien aus. Führe `bun run check:fix` oder `vp check --fix` nie über das ganze Repository aus: Beide schreiben Dateien um, die du nicht angefasst hast. Um nur deine eigenen Änderungen zu korrigieren, übergib deren Pfade an `vp` (die globale Vite+ CLI oder `bunx vp`):

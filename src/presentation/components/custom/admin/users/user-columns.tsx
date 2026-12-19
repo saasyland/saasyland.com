@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl/react"
 
 import { ROLE_VALUES, isRole } from "~/src/integrations/better-auth/auth.roles"
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
 import { TIMEZONE_CODES, USER_STATUSES } from "~/src/modules/user/user.constants"
@@ -16,7 +17,6 @@ import { cn } from "~/src/lib/cn"
 
 import { USER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/auth-pending"
 import { UserStatusBadge } from "~/src/presentation/components/custom/admin/users/user-status-badge"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 
 type AdminUser = User["select"]
 

@@ -35,9 +35,9 @@ import { Route as UsersRoute } from "~/src/routes/admin.users.all"
 
 import * as download from "~/src/lib/download"
 
-import { clearStoredLayouts } from "~/src/presentation/components/custom/__test__/fixtures/data-grid"
 import { adminUser } from "~/src/presentation/components/custom/admin/__test__/auth.fixtures"
 import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { clearStoredLayouts } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/data-grid"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import errorsMessages from "~/messages/en-US/errors.json"

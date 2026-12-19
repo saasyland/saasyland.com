@@ -7,6 +7,7 @@ import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 import { localizeHref } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -19,8 +20,7 @@ import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/comp
 
 import { COURSE_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/courses-pending"
 import { DeleteCoursesDialog } from "~/src/presentation/components/custom/admin/courses/delete-courses-dialog"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 import { ROUTES } from "~/src/routes"
 

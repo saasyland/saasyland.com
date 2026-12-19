@@ -15,6 +15,7 @@ import {
 } from "~/src/integrations/polar/polar.constants"
 import { type PolarDiscountCode, deletePolarDiscountMutation } from "~/src/integrations/polar/polar.discounts"
 import { DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
@@ -31,8 +32,7 @@ import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/b
 import { DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
 import { POLAR_DISCOUNT_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/products-pending"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 const POLAR_DISCOUNT_STATUS_BADGES: Record<PolarDiscountStatus, BadgeVariant> = {
   [POLAR_DISCOUNT_STATUS.ACTIVE]: "accent",

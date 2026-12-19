@@ -28,7 +28,7 @@ import { COURSE_GRID_ID, CourseActions, useCourseColumns } from "~/src/presentat
 import { DeleteCoursesButton } from "~/src/presentation/components/custom/admin/courses/delete-courses-dialog"
 import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/courses/export-courses-button"
 import { ImportCoursesDialog } from "~/src/presentation/components/custom/admin/courses/import-courses-dialog"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"

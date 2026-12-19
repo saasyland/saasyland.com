@@ -42,7 +42,7 @@ import { AttachmentTitleDialog } from "~/src/presentation/components/custom/admi
 import { DragHandle } from "~/src/presentation/components/custom/admin/courses/drag-handle"
 import { FileAttachmentDialog } from "~/src/presentation/components/custom/admin/courses/file-attachment-dialog"
 import { LinkAttachmentDialog } from "~/src/presentation/components/custom/admin/courses/link-attachment-dialog"
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 type Attachment = Course["editorAttachment"]
 

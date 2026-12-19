@@ -23,7 +23,7 @@ import {
 } from "~/src/presentation/components/shadcn/alert-dialog"
 import { DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
-import { RowMenu } from "~/src/presentation/components/custom/row-menu"
+import { RowMenu } from "~/src/presentation/components/custom/data-grid/row-menu"
 
 export const InvitationActions = ({ invitation }: { readonly invitation: Invitation["open"] }): JSX.Element => {
   const t = useTranslations("pages.admin.users.invitations")

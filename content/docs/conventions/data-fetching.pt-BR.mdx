@@ -23,7 +23,7 @@ export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
 | Não recebe entrada             | Uma constante chamada `<noun>Query`                                                                                         | `currentLicenseQuery`                                   |
 | Lista paginada para uma tabela | `get<Things>PageQuery(input)`, que o loader chama com o tamanho de página que `dataGridPageSize(id)` lê do cookie da tabela | `getOrdersPageQuery`, `dataGridPageSize(ORDER_GRID_ID)` |
 
-As options não recebem argumentos de tipo: o TypeScript os infere de `queryFn` e `queryKey`. Só as options que um `DataGrid` recebe como `query` nomeiam o seu tipo de dados, porque `DataGridQuery`, em `src/presentation/components/custom/data-grid.tsx`, espera uma `queryFn` que aceite qualquer `QueryKey`, e uma função para uma chave inferida mais estreita não aceita (parâmetros de função são contravariantes); além disso, `useGridPage` passa ali para `useQuery` a chave de união `options?.queryKey ?? CLIENT_QUERY_KEY`.
+As options não recebem argumentos de tipo: o TypeScript os infere de `queryFn` e `queryKey`. Só as options que um `DataGrid` recebe como `query` nomeiam o seu tipo de dados, porque `DataGridQuery`, em `src/integrations/tanstack-table/table.types.ts`, espera uma `queryFn` que aceite qualquer `QueryKey`, e uma função para uma chave inferida mais estreita não aceita (parâmetros de função são contravariantes); além disso, `useDataGridPage` (`src/hooks/use-data-grid-page.ts`) passa para `useQuery` a chave de união `options?.queryKey ?? CLIENT_QUERY_KEY`.
 
 ## Chaves de query
 

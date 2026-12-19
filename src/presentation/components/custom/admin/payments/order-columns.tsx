@@ -6,6 +6,7 @@ import { type CellContext, createColumnHelper } from "@tanstack/react-table"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { CURRENCIES } from "~/src/modules/_core/constants/currency"
 import { ORDER_DISCOUNT_FILTERS, ORDER_STATUSES } from "~/src/modules/order/order.constants"
@@ -17,7 +18,6 @@ import { cn } from "~/src/lib/cn"
 import { ORDER_COLUMN_SIZES } from "~/src/presentation/components/custom/admin/payments-pending"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 
 type OrderRow = Order["listRow"]
 

@@ -17,7 +17,7 @@ import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin
 import { CreateUserDialog } from "~/src/presentation/components/custom/admin/users/create-user-dialog"
 import { UserRowActions } from "~/src/presentation/components/custom/admin/users/row-actions"
 import { USER_GRID_ID, useUserColumns } from "~/src/presentation/components/custom/admin/users/user-columns"
-import { DataGrid } from "~/src/presentation/components/custom/data-grid"
+import { DataGrid } from "~/src/presentation/components/custom/data-grid/data-grid"
 
 import { ROUTES } from "~/src/routes"
 

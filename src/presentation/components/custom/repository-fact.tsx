@@ -172,7 +172,7 @@ import { FEATURE_STATUSES, type FeatureStatus } from "~/src/data/navigation.cons
 import { NEWSLETTER_SENDING } from "~/src/data/newsletter"
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_FETCH_TIMEOUT_MS, STAR_COUNT_REFRESH_HOURS } from "~/src/data/repository-stars"
-import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
+import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
 import {
   NAVIGATION_PENDING_MIN_MS,
   NAVIGATION_PENDING_MS,
@@ -186,7 +186,6 @@ import { cn } from "~/src/lib/cn"
 import { tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { ACTIVATION_POLL_MS, ACTIVATION_TIMEOUT_MS } from "~/src/presentation/components/custom/app/checkout-activation"
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/components/custom/data-grid-pending"
 import { InlineCode } from "~/src/presentation/components/custom/inline-code"
 import { TIER_FEATURE_VALUES } from "~/src/presentation/components/custom/pricing"
 

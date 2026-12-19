@@ -5,7 +5,7 @@ metaTitle: "Siatka danych: jedyna tabela w panelu"
 metaDescription: "Tabela panelu administracyjnego: wyszukiwanie, filtry kolumn, sortowanie, zapisywany układ, zaznaczanie, przeciąganie wierszy, menu akcji i eksport CSV."
 ---
 
-`DataGrid` (`src/presentation/components/custom/data-grid.tsx`) to komponent tabeli. Buduje instancję TanStack Table z funkcji w `src/integrations/tanstack-table/table.features.ts` i renderuje ją komponentami tabeli shadcn oraz kontrolkami React Aria. Strona przekazuje mu swoje kolumny oraz albo swoje wiersze, albo zapytanie; cała reszta, od paska narzędzi po pasek paginacji, znajduje się w nim.
+`DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) to komponent tabeli. Buduje instancję TanStack Table z funkcji w `src/integrations/tanstack-table/table.features.ts` i renderuje ją komponentami tabeli shadcn oraz kontrolkami React Aria. Strona przekazuje mu swoje kolumny oraz albo swoje wiersze, albo zapytanie; cała reszta, od paska narzędzi po pasek paginacji, znajduje się w nim. Jego części są w tym samym folderze, po jednym komponencie na plik; stan trzyma `useDataGrid` (`src/hooks/use-data-grid.ts`) razem z hookami, które wywołuje, a typy są w `src/integrations/tanstack-table/table.types.ts`.
 
 ```tsx
 <DataGrid
@@ -115,7 +115,7 @@ Siatka to jedna karta: na górze pasek narzędzi, pod nim tabela, a na dole pase
 
 Wiersz nagłówka pozostaje widoczny, gdy wiersze przewijają się wewnątrz siatki, a przypięte kolumny pozostają widoczne, gdy siatka przewija się w poziomie, o ile zostawiają pozostałym kolumnom co najmniej <RepositoryFact name="dataGridMinScrollWidth" /> pikseli. W węższej siatce, na przykład na telefonie, przewijają się wszystkie kolumny, więc przypięte nigdy nie zasłaniają reszty; decyduje o tym zapytanie kontenera, które `DataGridTable` zapisuje obok tabeli na podstawie szerokości własnych kolumn (`pinningMinWidth` w `src/lib/data-grid-pinning.ts`), więc już HTML z serwera pokazuje kolumny tam, gdzie zostają po hydratacji, a `e2e/specs/text-layout.spec.ts` nie przechodzi, gdy siatka panelu administracyjnego zostawia na telefonie mniej miejsca przewijanym kolumnom. Cień po stronie, po której część kolumn jest jeszcze poza widokiem, oraz na krawędzi przypiętych kolumn, gdy inne przesuwają się pod nimi, pokazuje, że siatkę można przewijać (`.grid-scroller` w `globals.css`).
 
-Kolumna akcji wiersza ma <RepositoryFact name="dataGridActionsSize" /> pikseli szerokości i mieści jeden przycisk ⋯, `RowMenu` (`src/presentation/components/custom/row-menu.tsx`), który otwiera akcje wiersza w menu: najpierw te używane na co dzień, a po separatorze destrukcyjne, które proszą o potwierdzenie w oknie dialogowym. Tym przyciskiem kończą się wiersze każdej siatki w panelu administracyjnym i każdej listy, w której można zmieniać kolejność, na przykład programu kursu – nigdy rzędem ikon. Kolumna nie ma menu w nagłówku: nie można jej sortować, ukryć, przesunąć ani zmienić jej szerokości, nie trafia do pliku CSV i zawsze zostaje ostatnia po prawej.
+Kolumna akcji wiersza ma <RepositoryFact name="dataGridActionsSize" /> pikseli szerokości i mieści jeden przycisk ⋯, `RowMenu` (`src/presentation/components/custom/data-grid/row-menu.tsx`), który otwiera akcje wiersza w menu: najpierw te używane na co dzień, a po separatorze destrukcyjne, które proszą o potwierdzenie w oknie dialogowym. Tym przyciskiem kończą się wiersze każdej siatki w panelu administracyjnym i każdej listy, w której można zmieniać kolejność, na przykład programu kursu – nigdy rzędem ikon. Kolumna nie ma menu w nagłówku: nie można jej sortować, ukryć, przesunąć ani zmienić jej szerokości, nie trafia do pliku CSV i zawsze zostaje ostatnia po prawej.
 
 ## Kolejność wierszy [#row-order]
 
@@ -147,7 +147,7 @@ Własne teksty siatki są w `messages/<locale>/components.custom.data-grid.json`
 
 ## Testy
 
-`src/presentation/components/custom/__test__/` testuje siatkę z danymi w pamięci (`data-grid.component.test.tsx`), jej filtry (`data-grid-filter.component.test.tsx`), jej układ (`data-grid-layout.component.test.tsx`) i tryb serwerowy (`data-grid-query.component.test.tsx`), łącznie z kolejnością wierszy. `e2e/specs/admin-orders.spec.ts` używa jej na `/admin/orders` w przeglądarce, a `e2e/specs/course-catalogue.spec.ts` zmienia kolejność kursów, zaznacza je i usuwa na `/admin/courses`.
+`src/presentation/components/custom/data-grid/__test__/` testuje siatkę z danymi w pamięci (`data-grid.component.test.tsx`), jej filtry (`data-grid-filter.component.test.tsx`), jej układ (`data-grid-layout.component.test.tsx`) i tryb serwerowy (`data-grid-query.component.test.tsx`), łącznie z kolejnością wierszy. `e2e/specs/admin-orders.spec.ts` używa jej na `/admin/orders` w przeglądarce, a `e2e/specs/course-catalogue.spec.ts` zmienia kolejność kursów, zaznacza je i usuwa na `/admin/courses`.
 
 ## Powiązane strony
 

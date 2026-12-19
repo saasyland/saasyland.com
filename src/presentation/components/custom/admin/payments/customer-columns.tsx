@@ -4,6 +4,7 @@ import { type CellContext, createColumnHelper } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_ALIGN, DATA_GRID_FILTER, DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
+import type { DataGridColumn } from "~/src/integrations/tanstack-table/table.types"
 
 import { CURRENCIES } from "~/src/modules/_core/constants/currency"
 import { FLAG_FILTERS } from "~/src/modules/_core/constants/pagination"
@@ -13,7 +14,6 @@ import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/components/custom/admi
 import { OrderCustomer } from "~/src/presentation/components/custom/admin/payments/order-columns"
 import { CustomerMachines } from "~/src/presentation/components/custom/admin/users/license-machines"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
-import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
 
 type CustomerRow = Order["customerRow"]
 

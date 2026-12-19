@@ -62,11 +62,6 @@ const acceptMove = (event: DragEvent<HTMLElement>): void => {
 
 const RESIZE_KEYS = { ArrowLeft: -RESIZE_STEP_PX, ArrowRight: RESIZE_STEP_PX } as const
 
-const DRAG_END_EVENTS = {
-  MOUSE: ["mouseup"],
-  TOUCH: ["touchend", "touchcancel"],
-} as const satisfies Record<string, readonly (keyof DocumentEventMap)[]>
-
 const isResizeKey = (key: string): key is keyof typeof RESIZE_KEYS => Object.hasOwn(RESIZE_KEYS, key)
 
 const ROW_STEPS: Readonly<Record<string, number>> = { ArrowDown: 1, ArrowUp: -1 }
@@ -144,20 +139,6 @@ const ColumnResizer = <TData extends DataGridRow>({
     table.options.meta?.commitSizing()
   }
 
-  const commitWhenDragEnds = (events: readonly (keyof DocumentEventMap)[]): void => {
-    const drag = new AbortController()
-    for (const type of events) {
-      document.addEventListener(
-        type,
-        () => {
-          drag.abort()
-          commitSizing()
-        },
-        { signal: drag.signal },
-      )
-    }
-  }
-
   const setSize = (size: number): void => {
     table.setColumnSizing((sizing) => ({ ...sizing, [column.id]: size }))
     commitSizing()
@@ -200,11 +181,9 @@ const ColumnResizer = <TData extends DataGridRow>({
         onMouseDown={(event) => {
           event.preventDefault()
           resize(event)
-          commitWhenDragEnds(DRAG_END_EVENTS.MOUSE)
         }}
         onTouchStart={(event) => {
           resize(event)
-          commitWhenDragEnds(DRAG_END_EVENTS.TOUCH)
         }}
       />
     </>

@@ -289,6 +289,40 @@ describe("data grid column dragging and resizing", () => {
     expect(JSON.parse(storedLayout("dragged") ?? "")).toStrictEqual({ columnSizing: { team: TEAM_WIDTH + 40 } })
   })
 
+  it("saves the width once when a touch drag on a column's edge is cancelled", () => {
+    vi.stubGlobal("requestAnimationFrame", requestFrame)
+    vi.stubGlobal("cancelAnimationFrame", cancelFrame)
+    renderGrid({ props: { id: "cancelled" } })
+    const resizer = screen.getByRole("slider", { name: "Resize the Team column" })
+    const handle = resizer.nextElementSibling
+    assert(handle)
+    const cookieWrites = vi.spyOn(document, "cookie", "set")
+
+    fireEvent.touchStart(handle, { touches: [{ clientX: 100 }] })
+    fireEvent.touchMove(document, { touches: [{ clientX: 124 }] })
+    runFrame()
+    expect(cookieWrites).not.toHaveBeenCalled()
+    fireEvent.touchCancel(document, { touches: [] })
+
+    expect(resizer).toHaveValue(String(TEAM_WIDTH + 24))
+    expect(cookieWrites).toHaveBeenCalledOnce()
+    expect(JSON.parse(storedLayout("cancelled") ?? "")).toStrictEqual({ columnSizing: { team: TEAM_WIDTH + 24 } })
+  })
+
+  it("writes nothing when two fingers touch a column's edge, which resizes nothing", () => {
+    renderGrid({ props: { id: "pinched" } })
+    const resizer = screen.getByRole("slider", { name: "Resize the Team column" })
+    const handle = resizer.nextElementSibling
+    assert(handle)
+    const cookieWrites = vi.spyOn(document, "cookie", "set")
+
+    fireEvent.touchStart(handle, { touches: [{ clientX: 100 }, { clientX: 140 }] })
+    fireEvent.touchEnd(document, { touches: [] })
+
+    expect(resizer).toHaveValue(String(TEAM_WIDTH))
+    expect(cookieWrites).not.toHaveBeenCalled()
+  })
+
   it("resizes a column by dragging its edge and resets it with a double click", async () => {
     const user = userEvent.setup()
     renderGrid()

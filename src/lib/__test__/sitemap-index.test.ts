@@ -10,7 +10,7 @@ import { serveSitemapIndex } from "~/src/lib/sitemap-index"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const coursePagesModified = vi.hoisted(() => vi.fn<() => Promise<string | undefined>>())
+const coursePagesModified = vi.hoisted(() => vi.fn<() => Promise<{ readonly modified: string } | undefined>>())
 
 vi.mock("~/src/modules/course/course.delivery", () => ({ coursePagesModified }))
 
@@ -48,7 +48,7 @@ afterEach(() => {
 describe("serveSitemapIndex", () => {
   it("dates the pages' sitemap by its newest page and the course sitemap by the newest change to a course", async () => {
     const assets = vi.spyOn(env.ASSETS, "fetch").mockResolvedValue(new Response(PAGES_SITEMAP))
-    coursePagesModified.mockResolvedValue("2026-12-07T09:30:00.000Z")
+    coursePagesModified.mockResolvedValue({ modified: "2026-12-07T09:30:00.000Z" })
 
     expect(await readIndex()).toStrictEqual({
       [`${APP_URL}${ROUTES.SITEMAPS.COURSES}`]: "2026-12-07",

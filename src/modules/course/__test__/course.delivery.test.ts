@@ -196,7 +196,7 @@ describe("serveCourseSitemap", () => {
       .set({ updatedAt: new Date("2026-03-01T12:00:00.000Z") })
       .where(eq(video.id, IDS.VIDEO))
 
-    expect(await coursePagesModified()).toBe("2026-03-01T12:00:00.000Z")
+    expect(await coursePagesModified()).toStrictEqual({ modified: "2026-03-01T12:00:00.000Z" })
   })
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {

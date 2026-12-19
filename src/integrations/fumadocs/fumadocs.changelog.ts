@@ -31,15 +31,15 @@ const pageSchema = zod.object({ locale: zod.string() })
 const runSchema = zod.object({
   GITHUB_BASE_REF: zod.string().default(""),
   GITHUB_REF: zod.string().default(""),
-  RELEASE_TAG: zod.string().regex(RELEASE_TAG).optional(),
+  RELEASE_TAG: zod.string().regex(RELEASE_TAG).default(""),
 })
 
 const nonEmptyVariables = (variables: NodeJS.ProcessEnv): Record<string, string | undefined> =>
   Object.fromEntries(Object.entries(variables).filter(([, value]) => value !== ""))
 
-const releaseProp = (release: string | undefined): string => (release === undefined ? "" : ` release="${release}"`)
+const releaseProp = (release: string): string => (release.length > 0 ? ` release="${release}"` : "")
 
-const entryLinks = ({ key, release }: ChangelogEntry & Partial<Pick<MergedEntry, "release">>): string =>
+const entryLinks = ({ key, release = "" }: ChangelogEntry & Partial<Pick<MergedEntry, "release">>): string =>
   `<ChangelogLinks ${originOf(key)}="${key}"${releaseProp(release)} />`
 
 const section = ({ entries, heading }: { readonly entries: readonly ChangelogEntry[]; readonly heading: string }): string[] =>
@@ -54,10 +54,10 @@ const daySection = ({
   index,
   locale,
 }: {
-  dates: readonly string[]
-  day: ChangelogDay
-  index: number
-  locale: string
+  readonly dates: readonly string[]
+  readonly day: ChangelogDay
+  readonly index: number
+  readonly locale: string
 }): string[] => {
   const sections = section({ entries: day.entries, heading: `${dayName({ date: day.date, locale })} [#${day.date}]` })
 
@@ -68,7 +68,7 @@ const daySection = ({
   return [`<span id="${changelogMonthOf(day.date)}" />`, ...sections]
 }
 
-const pager = ({ page, pages }: { page: number; pages: number }): string[] =>
+const pager = ({ page, pages }: { readonly page: number; readonly pages: number }): string[] =>
   pages > CHANGELOG_FIRST_PAGE ? [`<ChangelogPager page={${String(page)}} pages={${String(pages)}} />`] : []
 
 const pageContent = ({
@@ -77,10 +77,10 @@ const pageContent = ({
   page,
   unreleased,
 }: {
-  days: readonly ChangelogDay[]
-  locale: string
-  page: number
-  unreleased: readonly string[]
+  readonly days: readonly ChangelogDay[]
+  readonly locale: string
+  readonly page: number
+  readonly unreleased: readonly string[]
 }): string => {
   const dates = days.map(({ date }) => date)
   const first = (page - CHANGELOG_FIRST_PAGE) * CHANGELOG_DAYS_PER_PAGE
@@ -94,20 +94,28 @@ const pageContent = ({
   )
 }
 
-const readSiteChangelog = ({ cwd, locale }: { cwd: string; locale: string }): Promise<Changelog> => {
+const readSiteChangelog = ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<Changelog> => {
   const { RELEASE_TAG: upcomingRelease } = runSchema.parse(nonEmptyVariables(process.env))
 
   return readChangelog({ cwd, locale, upcomingRelease })
 }
 
-export const listChangelogEntries = async ({ cwd, path, source }: { cwd: string; path: string; source: string }): Promise<string> => {
-  const element = ENTRIES_ELEMENT.exec(source)
+export const listChangelogEntries = async ({
+  cwd,
+  path,
+  source,
+}: {
+  readonly cwd: string
+  readonly path: string
+  readonly source: string
+}): Promise<string> => {
+  const element = elementSchema.safeParse(ENTRIES_ELEMENT.exec(source)?.groups)
 
-  if (element === null) {
+  if (!element.success) {
     return source
   }
 
-  const { unreleased } = elementSchema.parse(element.groups)
+  const { unreleased } = element.data
   const { locale } = pageSchema.parse(PAGE_LOCALE.exec(path)?.groups)
   const { GITHUB_BASE_REF, GITHUB_REF } = runSchema.parse(nonEmptyVariables(process.env))
   const changelog = await readSiteChangelog({ cwd, locale })
@@ -124,10 +132,10 @@ export const listChangelogEntries = async ({ cwd, path, source }: { cwd: string;
     unreleased: section({ entries: changelog.unreleased, heading: unreleased }),
   })
 
-  return source.replace(element[0], () => content)
+  return source.replace(ENTRIES_ELEMENT, () => content)
 }
 
-export const listChangelogPages = async ({ cwd, locale }: { cwd: string; locale: string }): Promise<ChangelogPages> => {
+export const listChangelogPages = async ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<ChangelogPages> => {
   const { days } = await readSiteChangelog({ cwd, locale })
   const pages = Array.from(
     { length: changelogPageCount(days.length) - CHANGELOG_FIRST_PAGE },

@@ -7,19 +7,19 @@ import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
 
 import { isReadRequest } from "~/src/lib/http"
 import { emptyResponse, methodNotAllowed } from "~/src/lib/media-response"
-import { buildSitemapIndex, newestModified } from "~/src/lib/sitemap"
+import { type SitemapReference, buildSitemapIndex, newestModified } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
 interface IndexedSitemap {
-  readonly modified: (request: Request) => Promise<string | undefined>
+  readonly modified: (request: Request) => Promise<ReturnType<typeof newestModified>>
   readonly path: string
 }
 
 const LASTMOD = /(?<=<lastmod>)[^<]+/gu
 
-const pagesModified = async (request: Request): Promise<string | undefined> => {
+const pagesModified = async (request: Request) => {
   const sitemap = await env.ASSETS.fetch(new URL(ROUTES.SITEMAPS.PAGES, request.url))
   const xml = sitemap.ok ? await sitemap.text() : ""
 
@@ -39,6 +39,14 @@ const SITEMAPS: readonly IndexedSitemap[] = [
   },
 ]
 
+const sitemapReference = async ({
+  request,
+  sitemap: { modified, path },
+}: {
+  readonly request: Request
+  readonly sitemap: IndexedSitemap
+}): Promise<SitemapReference> => ({ location: `${APP_URL}${path}`, ...(await modified(request)) })
+
 export const serveSitemapIndex = async (request: Request): Promise<Response> => {
   if (!isReadRequest(request)) {
     return methodNotAllowed()
@@ -53,9 +61,7 @@ export const serveSitemapIndex = async (request: Request): Promise<Response> => 
     return emptyResponse({ headers, status: HTTP_STATUS.OK })
   }
 
-  const sitemaps = await Promise.all(
-    SITEMAPS.map(async ({ modified, path }) => ({ location: `${APP_URL}${path}`, modified: await modified(request) })),
-  )
+  const sitemaps = await Promise.all(SITEMAPS.map((sitemap) => sitemapReference({ request, sitemap })))
 
   return new Response(buildSitemapIndex(sitemaps), { headers })
 }

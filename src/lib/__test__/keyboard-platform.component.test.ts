@@ -17,10 +17,16 @@ const USER_AGENTS = {
 
 const root = document.documentElement
 
-const markFor = ({ platform, userAgent }: { readonly platform?: string; readonly userAgent: string }): string | null => {
+const markFor = ({
+  userAgent,
+  userAgentData,
+}: {
+  readonly userAgent: string
+  readonly userAgentData?: { readonly platform: string }
+}): string | null => {
   vi.spyOn(navigator, "userAgent", "get").mockReturnValue(userAgent)
-  if (platform !== undefined) {
-    Object.defineProperty(navigator, "userAgentData", { configurable: true, value: { platform } })
+  if (userAgentData) {
+    Object.defineProperty(navigator, "userAgentData", { configurable: true, value: userAgentData })
   }
 
   markKeyboardPlatform(OPTIONS)
@@ -40,7 +46,7 @@ describe("the platform marked before the first paint", () => {
     { expected: KEYBOARD_PLATFORM.OTHER, platform: "Windows" },
     { expected: KEYBOARD_PLATFORM.OTHER, platform: "Android" },
   ])("reads $platform from the client hints first: $expected", ({ expected, platform }) => {
-    expect(markFor({ platform, userAgent: USER_AGENTS.MAC })).toBe(expected)
+    expect(markFor({ userAgent: USER_AGENTS.MAC, userAgentData: { platform } })).toBe(expected)
   })
 
   it.each([

@@ -7,8 +7,8 @@ import type { PageHead } from "~/src/lib/page-head"
 import { isAllowedByRobots, parseRobotsRules } from "~/src/lib/robots"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-const SITEMAP_NAMESPACE = "http://www.sitemaps.org/schemas/sitemap/0.9"
-const XHTML_NAMESPACE = "http://www.w3.org/1999/xhtml"
+const SITEMAP_NAMESPACE = 'xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"'
+const XHTML_NAMESPACE = 'xmlns:xhtml="http://www.w3.org/1999/xhtml"'
 
 const NOINDEX = /\b(?:noindex|none)\b/iu
 const W3C_DATE_LENGTH = "YYYY-MM-DD".length
@@ -19,14 +19,13 @@ export type SitemapPage = Pick<PageHead, "alternates" | "canonical"> & { readonl
 
 export interface SitemapReference {
   readonly location: string
-  readonly modified?: string | undefined
+  readonly modified?: string
 }
 
 export const escapeXml = (value: string): string =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;")
 
-export const isIndexable = (robots: string | undefined): boolean =>
-  robots === undefined || robots === ROBOTS.NOINDEX_NOFOLLOW || !NOINDEX.test(robots)
+export const isIndexable = (robots = ""): boolean => robots === ROBOTS.NOINDEX_NOFOLLOW || !NOINDEX.test(robots)
 
 export const listedPages = <TPage extends Pick<PageHead, "canonical" | "robots">>({
   pages,
@@ -108,7 +107,7 @@ export const buildSitemap = (pages: readonly SitemapPage[]): string => {
 
   return [
     XML_DECLARATION,
-    `<urlset xmlns="${SITEMAP_NAMESPACE}" xmlns:xhtml="${XHTML_NAMESPACE}">`,
+    `<urlset ${SITEMAP_NAMESPACE} ${XHTML_NAMESPACE}>`,
     ...pages.toSorted((first, second) => first.canonical.localeCompare(second.canonical)).map((page) => urlEntry(page)),
     "</urlset>",
     "",
@@ -127,31 +126,28 @@ export const localizedSitemapPages = ({
   I18N.SUPPORTED_LOCALES.map((locale) => {
     const canonical = `${baseUrl}${localizePathname({ locale, pathname })}`
     const alternates = localeLinks({ origin: baseUrl, pathname }).flatMap(({ href, hrefLang }) =>
-      hrefLang === undefined ? [] : [{ href, hreflang: hrefLang }],
+      [hrefLang ?? []].flat().map((hreflang) => ({ href, hreflang })),
     )
 
     return { alternates, canonical, modified: modified.toISOString() }
   })
 
-export const newestModified = (pages: readonly Pick<SitemapPage, "modified">[]): string | undefined =>
+export const newestModified = (pages: readonly Pick<SitemapPage, "modified">[]) =>
   pages
     .map(({ modified }) => modified)
     .toSorted(codeUnitOrder)
+    .map((modified) => ({ modified }))
     .at(NEWEST)
 
 const sitemapEntry = ({ location, modified }: SitemapReference): string =>
   [
     "  <sitemap>",
     `    <loc>${escapeXml(location)}</loc>`,
-    ...(modified === undefined ? [] : [lastmodElement(modified)]),
+    ...[modified ?? []].flat().map((date) => lastmodElement(date)),
     "  </sitemap>",
   ].join("\n")
 
 export const buildSitemapIndex = (sitemaps: readonly SitemapReference[]): string =>
-  [
-    XML_DECLARATION,
-    `<sitemapindex xmlns="${SITEMAP_NAMESPACE}">`,
-    ...sitemaps.map((sitemap) => sitemapEntry(sitemap)),
-    "</sitemapindex>",
-    "",
-  ].join("\n")
+  [XML_DECLARATION, `<sitemapindex ${SITEMAP_NAMESPACE}>`, ...sitemaps.map((sitemap) => sitemapEntry(sitemap)), "</sitemapindex>", ""].join(
+    "\n",
+  )

@@ -28,7 +28,7 @@ describe("MOVED_PAGES", () => {
   it.each(MOVED_PAGES)("$from is no page today, and $to is one in every locale", ({ from, hash, to }) => {
     expect(ROUTE_VALUES.has(from)).toBe(false)
     expect(ROUTE_VALUES.has(to) || I18N.SUPPORTED_LOCALES.every((locale) => isContentPage({ locale, path: to })), to).toBe(true)
-    expect(hash === undefined || SECTION_IDS.has(hash), hash).toBe(true)
+    expect([hash ?? []].flat().filter((id) => !SECTION_IDS.has(id))).toStrictEqual([])
 
     for (const locale of I18N.SUPPORTED_LOCALES) {
       expect(isContentPage({ locale, path: from }), `${from} in ${locale}`).toBe(false)

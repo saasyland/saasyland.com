@@ -37,8 +37,8 @@ const MERGE_QUEUE_RULE = "in the merge queue, whose branch already holds the squ
 const problemOf = ({ key, rule }: { readonly key: string; readonly rule: string }): string =>
   `content/changelog/${key}.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; ${rule}. Delete the entry of a pull request that was closed without merging.`
 
-const readEnglish = ({ repository, upcomingRelease }: { readonly repository: GitRepository; readonly upcomingRelease?: string }) =>
-  readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, upcomingRelease })
+const readEnglish = ({ repository, ...release }: { readonly repository: GitRepository; readonly upcomingRelease?: string }) =>
+  readChangelog({ cwd: repository.path, locale: I18N.DEFAULT_LOCALE, ...release })
 
 const repositoryWithReleases = (): GitRepository => {
   const repository = createGitRepository()

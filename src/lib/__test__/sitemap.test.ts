@@ -162,7 +162,9 @@ describe("localizedSitemapPages", () => {
 
 describe("newestModified", () => {
   it("names the latest change of the pages, and nothing for no pages", () => {
-    expect(newestModified([{ modified: "2026-11-20T10:00:00.000Z" }, { modified: MODIFIED }])).toBe("2026-11-20T10:00:00.000Z")
+    expect(newestModified([{ modified: "2026-11-20T10:00:00.000Z" }, { modified: MODIFIED }])).toStrictEqual({
+      modified: "2026-11-20T10:00:00.000Z",
+    })
     expect(newestModified([])).toBeUndefined()
   })
 })

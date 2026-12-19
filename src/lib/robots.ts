@@ -33,9 +33,9 @@ interface Group {
 }
 
 const readDirective = (line: string): Directive[] => {
-  const match = DIRECTIVE.exec(line.replace(COMMENT, ""))
+  const directive = directiveSchema.safeParse(DIRECTIVE.exec(line.replace(COMMENT, ""))?.groups)
 
-  return match === null ? [] : [directiveSchema.parse(match.groups)]
+  return directive.success ? [directive.data] : []
 }
 
 const addDirective = ({ directive: { field, value }, groups }: { readonly directive: Directive; readonly groups: Group[] }): Group[] => {

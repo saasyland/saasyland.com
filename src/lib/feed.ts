@@ -41,9 +41,9 @@ export const blogFeedLinks = (blog: { readonly locale: SupportedLocale; readonly
 const pathOf = ({ canonical }: Pick<PageHead, "canonical">): string => deLocalizePathname(new URL(canonical).pathname)
 
 const toFeedPost = (page: PageHead): FeedPost => {
-  const { published } = page
+  const { published = "" } = page
 
-  if (published === undefined) {
+  if (published.length === 0) {
     throw new Error(`${page.canonical} is a blog post without an article:published_time, so the feed cannot date it.`)
   }
 
@@ -59,7 +59,7 @@ const itemXml = (post: FeedPost): string =>
     `      <link>${escapeXml(post.canonical)}</link>`,
     `      <guid isPermaLink="true">${escapeXml(post.canonical)}</guid>`,
     `      <pubDate>${toRfc822(post.published)}</pubDate>`,
-    ...(post.author === undefined ? [] : [`      <dc:creator>${escapeXml(post.author)}</dc:creator>`]),
+    ...[post.author ?? []].flat().map((author) => `      <dc:creator>${escapeXml(author)}</dc:creator>`),
     ...post.tags.map((tag) => `      <category>${escapeXml(tag)}</category>`),
     `      <description>${escapeXml(post.description ?? "")}</description>`,
     "    </item>",
@@ -77,7 +77,7 @@ const buildFeed = ({
   const newest = posts
     .map((post) => post.modified ?? post.published)
     .toSorted((first, second) => second.localeCompare(first))
-    .at(0)
+    .slice(0, 1)
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -88,7 +88,7 @@ const buildFeed = ({
     `    <description>${escapeXml(index.description ?? "")}</description>`,
     `    <language>${locale}</language>`,
     `    <atom:link href="${escapeXml(blogFeedUrl(locale))}" rel="self" type="${CONTENT_TYPE.RSS}"/>`,
-    ...(newest === undefined ? [] : [`    <lastBuildDate>${toRfc822(newest)}</lastBuildDate>`]),
+    ...newest.map((date) => `    <lastBuildDate>${toRfc822(date)}</lastBuildDate>`),
     ...posts.toSorted((first, second) => second.published.localeCompare(first.published)).map((post) => itemXml(post)),
     "  </channel>",
     "</rss>",

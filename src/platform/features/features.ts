@@ -307,7 +307,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/integrations/use-intl/__test__/license.labels.ts",
       "scripts/backfill-order-terms.ts",
       "e2e/data/{licenses,polar-settings}.ts",
-      "e2e/fixtures/{buyer,cli-api,license,license-emails,polar-checkout,stack-answers}.ts",
+      "e2e/fixtures/{admin-licence,buyer,cli-api,license,license-emails,polar-checkout,stack-answers}.ts",
       "e2e/fixtures/bundle/**",
       "e2e/deployed/**",
       "src/platform/ci/verify-cli-journey.ts",

@@ -211,7 +211,7 @@ Laissez le stockage des ressources statiques répondre directement lorsque la r�
 saasyland.com laisse le stockage des ressources statiques servir chaque fichier qu’il contient et exécute son Worker pour tout le reste, ce qui inclut chaque page :
 
 ```ts title="cloudflare.config.ts"
-    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
+  assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
 Avec `htmlHandling` réglé sur `none`, le stockage des ressources statiques ne sert un fichier que sous son propre nom. Une page prérendue est stockée sous `<path>/index.html` : l’adresse d’une page ne correspond donc à aucun fichier et atteint le Worker, tout comme une requête pour un fichier manquant. N’excluez pas un chemin par une règle négative telle que `!/assets/*` lorsque ses fichiers sont mis en cache pour longtemps : Cloudflare répond lui-même à une requête qui relève d’une règle négative, y compris quand le fichier manque, avec les en-têtes que `_headers` attribue au chemin, et un navigateur qui demande un nouveau script alors qu’un déploiement se propage encore conserve le `404` aussi longtemps qu’il aurait conservé le script.

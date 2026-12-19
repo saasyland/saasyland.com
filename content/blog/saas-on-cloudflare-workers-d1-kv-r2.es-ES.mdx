@@ -214,7 +214,7 @@ Deja que el almacén de assets responda directamente cuando la respuesta sea la 
 saasyland.com deja que el almacén de assets sirva todos los archivos que tiene y ejecuta su Worker para todo lo demás, lo que incluye todas las páginas:
 
 ```ts title="cloudflare.config.ts"
-    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
+  assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
 Con `htmlHandling` en `none`, el almacén de assets sirve un archivo solo bajo su propio nombre. Una página prerenderizada se guarda como `<path>/index.html`, así que la dirección de una página no coincide con ningún archivo y llega al Worker, igual que la petición de un archivo que falta. No excluyas una ruta con una regla negativa como `!/assets/*` cuando sus archivos se guardan en caché durante mucho tiempo: a una petición que cae bajo una regla negativa responde el propio Cloudflare, también cuando falta el archivo, con las cabeceras que `_headers` da a la ruta, y un navegador que pide un script nuevo mientras un despliegue aún se está propagando conserva el `404` tanto tiempo como conservaría el script.

@@ -214,7 +214,7 @@ Deixe o armazenamento de arquivos estáticos responder diretamente quando a resp
 O saasyland.com deixa o armazenamento de arquivos estáticos servir todo arquivo que ele tem e executa o Worker para todo o resto, o que inclui todas as páginas:
 
 ```ts title="cloudflare.config.ts"
-    assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
+  assets: { htmlHandling: "none", runWorkerFirst: ["/*.html"] },
 ```
 
 Com `htmlHandling` definido como `none`, o armazenamento de arquivos estáticos só serve um arquivo sob o próprio nome. Uma página pré-renderizada fica guardada como `<path>/index.html`, então o endereço de uma página não corresponde a nenhum arquivo e chega ao Worker, assim como a requisição de um arquivo que falta. Não exclua um caminho com uma regra negativa como `!/assets/*` quando os arquivos dele ficam muito tempo em cache: a própria Cloudflare responde a uma requisição que cai em uma regra negativa, também quando o arquivo falta, com os cabeçalhos que `_headers` dá ao caminho, e um navegador que pede um script novo enquanto um deploy ainda está se propagando guarda o `404` pelo mesmo tempo que guardaria o script.

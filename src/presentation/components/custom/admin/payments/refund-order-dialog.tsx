@@ -1,4 +1,4 @@
-import { type JSX, useId, useMemo, useState } from "react"
+import { type JSX, useId, useState } from "react"
 
 import { NumberFormatter, NumberParser } from "@internationalized/number"
 import { useForm } from "@tanstack/react-form"
@@ -40,7 +40,7 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/valid
 type RefundReason = (typeof POLAR_REFUND_REASON)[keyof typeof POLAR_REFUND_REASON]
 
 interface RefundForm {
-  amount: number
+  amount: string
   comment: string
   reason: RefundReason
 }
@@ -50,25 +50,29 @@ interface RefundTarget {
   readonly refundable: Order["money"]
 }
 
-const newRefund = (refundable: Order["money"]): RefundForm => ({
-  amount: refundable.amount,
+const amountFormat = (currency: string) => ({ currency, style: "currency" }) as const
+
+const newRefund = ({ locale, refundable }: { readonly locale: string; readonly refundable: Order["money"] }): RefundForm => ({
+  amount: new NumberFormatter(locale, amountFormat(refundable.currency)).format(refundable.amount),
   comment: "",
   reason: POLAR_REFUND_REASON.CUSTOMER_REQUEST,
 })
 
 interface RefundRequest {
+  readonly currency: string
   readonly idempotencyKey: string
+  readonly locale: string
   readonly orderId: string
 }
 
 const refundTerms = ({
   refundForm: { amount, comment, reason },
-  refundRequest: { idempotencyKey, orderId },
+  refundRequest: { currency, idempotencyKey, locale, orderId },
 }: {
   readonly refundForm: RefundForm
   readonly refundRequest: RefundRequest
 }): Order["refundOrder"] => ({
-  amount,
+  amount: new NumberParser(locale, amountFormat(currency)).parse(amount),
   ...(comment.trim() !== "" && { comment }),
   idempotencyKey,
   orderId,
@@ -81,20 +85,19 @@ const REFUND_ERROR_MESSAGES: Readonly<Record<string, "inProgress" | "refused">> 
 }
 
 const refundErrors = ({
-  idempotencyKey,
-  refundTarget: { orderId, refundable },
+  refundRequest,
+  refundable,
   value,
 }: {
-  readonly idempotencyKey: string
-  readonly refundTarget: RefundTarget
+  readonly refundRequest: RefundRequest
+  readonly refundable: Order["money"]
   readonly value: RefundForm
 }): Record<string, string> => {
-  const issues =
-    orderZodSchemas.refundOrder.safeParse(refundTerms({ refundForm: value, refundRequest: { idempotencyKey, orderId } })).error?.issues ??
-    []
+  const terms = refundTerms({ refundForm: value, refundRequest })
+  const issues = orderZodSchemas.refundOrder.safeParse(terms).error?.issues ?? []
   const errors = Object.fromEntries(issues.map(({ message, path: [field] }) => [String(field), message]))
 
-  if (errors["amount"] === undefined && value.amount > refundable.amount) {
+  if (errors["amount"] === undefined && terms.amount > refundable.amount) {
     return { ...errors, amount: ORDER_REFUND_VALIDATION.AMOUNT_RANGE }
   }
 
@@ -136,8 +139,9 @@ const FieldMessage = ({
 interface AmountFieldProps {
   readonly field: FieldMeta & {
     readonly name: string
+    readonly state: { readonly value: string }
     handleBlur: () => void
-    handleChange: (value: number) => void
+    handleChange: (value: string) => void
   }
   readonly id: string
   readonly refundable: Order["money"]
@@ -145,10 +149,6 @@ interface AmountFieldProps {
 
 const AmountField = ({ field, id, refundable }: AmountFieldProps): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")
-  const locale = useLocale()
-  const options = useMemo(() => ({ currency: refundable.currency, style: "currency" }) as const, [refundable.currency])
-  const parser = useMemo(() => new NumberParser(locale, options), [locale, options])
-  const [text, setText] = useState(() => new NumberFormatter(locale, options).format(refundable.amount))
 
   return (
     <Field data-invalid={isFieldInvalid(field)}>
@@ -161,10 +161,9 @@ const AmountField = ({ field, id, refundable }: AmountFieldProps): JSX.Element =
         name={field.name}
         onBlur={field.handleBlur}
         onChange={(event) => {
-          setText(event.target.value)
-          field.handleChange(parser.parse(event.target.value))
+          field.handleChange(event.target.value)
         }}
-        value={text}
+        value={field.state.value}
       />
       <FieldDescription id={`${id}-hint`}>{t("amountHint")}</FieldDescription>
       <FieldMessage field={field} id={id} refundable={refundable} />
@@ -214,9 +213,11 @@ const RefundOrderForm = ({
 }: RefundTarget & { readonly idempotencyKey: string; readonly onRefunded: () => void }): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")
   const format = useFormatter()
+  const locale = useLocale()
   const id = useId()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
+  const refundRequest = { currency: refundable.currency, idempotencyKey, locale, orderId }
 
   const refund = useMutation({
     ...refundOrderMutation,
@@ -238,14 +239,14 @@ const RefundOrderForm = ({
   })
 
   const form = useForm({
-    defaultValues: newRefund(refundable),
+    defaultValues: newRefund({ locale, refundable }),
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      refund.mutate(refundTerms({ refundForm: value, refundRequest: { idempotencyKey, orderId } }))
+      refund.mutate(refundTerms({ refundForm: value, refundRequest }))
     },
 
-    validators: { onChange: ({ value }) => ({ fields: refundErrors({ idempotencyKey, refundTarget: { orderId, refundable }, value }) }) },
+    validators: { onChange: ({ value }) => ({ fields: refundErrors({ refundRequest, refundable, value }) }) },
   })
 
   return (

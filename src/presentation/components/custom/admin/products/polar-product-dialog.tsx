@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, type SubmitEvent, useId, useMemo, useState } from "react"
+import { type JSX, type ReactNode, type SubmitEvent, useId, useState } from "react"
 
 import { NumberParser } from "@internationalized/number"
 import { useForm } from "@tanstack/react-form"
@@ -6,6 +6,7 @@ import { type UseMutationOptions, useMutation, useQueryClient } from "@tanstack/
 import { Plus } from "lucide-react"
 import { toast } from "sonner"
 import { useFormatter, useLocale, useTranslations } from "use-intl/react"
+import * as zod from "zod"
 
 import { POLAR_PRODUCTS_QUERY_KEY, POLAR_PRODUCT_NAME_MIN_LENGTH, POLAR_PRODUCT_VISIBILITY } from "~/src/integrations/polar/polar.constants"
 import {
@@ -41,14 +42,22 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/valid
 
 const VISIBILITIES = [POLAR_PRODUCT_VISIBILITY.PUBLIC, POLAR_PRODUCT_VISIBILITY.PRIVATE, POLAR_PRODUCT_VISIBILITY.DRAFT] as const
 
-const NEW_PRODUCT: PolarProducts["createProduct"] = {
+const PRICE_INPUT_FORMAT = { currency: DEFAULT_CURRENCY_CODE, style: "currency" } as const
+
+const newProductSchema = (locale: string) =>
+  polarProductZodSchemas.createProduct.extend({
+    price: zod
+      .string()
+      .transform((text) => new NumberParser(locale, PRICE_INPUT_FORMAT).parse(text))
+      .pipe(polarProductZodSchemas.createProduct.shape.price),
+  })
+
+const NEW_PRODUCT: zod.input<ReturnType<typeof newProductSchema>> = {
   description: "",
   name: "",
-  price: Number.NaN,
+  price: "",
   visibility: POLAR_PRODUCT_VISIBILITY.PUBLIC,
 }
-
-const PRICE_INPUT_FORMAT = { currency: DEFAULT_CURRENCY_CODE, style: "currency" } as const
 
 const editSchema = polarProductZodSchemas.createProduct.omit({ price: true })
 
@@ -129,11 +138,8 @@ const ProductTextField = ({
   )
 }
 
-const PriceField = ({ field, id }: { readonly field: ProductField<number>; readonly id: string }): JSX.Element => {
+const PriceField = ({ field, id }: { readonly field: ProductField<string>; readonly id: string }): JSX.Element => {
   const t = useTranslations("pages.admin.products.form")
-  const locale = useLocale()
-  const parser = useMemo(() => new NumberParser(locale, PRICE_INPUT_FORMAT), [locale])
-  const [text, setText] = useState("")
 
   return (
     <Field data-invalid={isFieldInvalid(field)}>
@@ -146,10 +152,9 @@ const PriceField = ({ field, id }: { readonly field: ProductField<number>; reado
         name={field.name}
         onBlur={field.handleBlur}
         onChange={(event) => {
-          setText(event.target.value)
-          field.handleChange(parser.parse(event.target.value))
+          field.handleChange(event.target.value)
         }}
-        value={text}
+        value={field.state.value}
       />
       <FieldDescription id={`${id}-hint`}>{t("priceHint", { currency: DEFAULT_CURRENCY_CODE })}</FieldDescription>
       <FieldMessage field={field} id={id} />
@@ -251,6 +256,8 @@ const useSavedProduct = ({
 const CreateProductForm = ({ onCreated }: { readonly onCreated: () => void }): JSX.Element => {
   const t = useTranslations("pages.admin.products.form")
   const id = useId()
+  const locale = useLocale()
+  const productSchema = newProductSchema(locale)
   const create = useMutation({ ...createPolarProductMutation, ...useSavedProduct({ message: "created", onSaved: onCreated }) })
 
   const form = useForm({
@@ -258,10 +265,10 @@ const CreateProductForm = ({ onCreated }: { readonly onCreated: () => void }): J
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      create.mutate(value)
+      create.mutate(productSchema.parse(value))
     },
 
-    validators: { onChange: polarProductZodSchemas.createProduct },
+    validators: { onChange: productSchema },
   })
 
   return (

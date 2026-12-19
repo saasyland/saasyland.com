@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useId, useMemo, useState } from "react"
+import { type ComponentProps, type JSX, type ReactNode, useId, useState } from "react"
 
 import { parseDate } from "@internationalized/date"
 import { NumberParser } from "@internationalized/number"
@@ -53,7 +53,7 @@ type DiscountType = (typeof POLAR_DISCOUNT_TYPE)[keyof typeof POLAR_DISCOUNT_TYP
 type DiscountDuration = (typeof POLAR_DISCOUNT_DURATION)[keyof typeof POLAR_DISCOUNT_DURATION]
 
 interface DiscountForm {
-  amount: number
+  amount: string
   amountType: DiscountType
   code: string
   duration: DiscountDuration
@@ -64,7 +64,7 @@ interface DiscountForm {
 }
 
 const EMPTY_DISCOUNT: DiscountForm = {
-  amount: Number.NaN,
+  amount: "",
   amountType: POLAR_DISCOUNT_TYPE.PERCENTAGE,
   code: "",
   duration: POLAR_DISCOUNT_DURATION.ONCE,
@@ -78,23 +78,29 @@ const DISCOUNT_TYPES = [POLAR_DISCOUNT_TYPE.PERCENTAGE, POLAR_DISCOUNT_TYPE.FIXE
 
 const DISCOUNT_DURATIONS = [POLAR_DISCOUNT_DURATION.ONCE, POLAR_DISCOUNT_DURATION.FOREVER, POLAR_DISCOUNT_DURATION.REPEATING] as const
 
-const PERCENT_INPUT_FORMAT = { maximumFractionDigits: 0 } as const
-
-const AMOUNT_INPUT_FORMAT = { currency: DEFAULT_CURRENCY_CODE, style: "currency" } as const
+const AMOUNT_INPUT_FORMATS = {
+  [POLAR_DISCOUNT_TYPE.FIXED]: { currency: DEFAULT_CURRENCY_CODE, style: "currency" },
+  [POLAR_DISCOUNT_TYPE.PERCENTAGE]: { maximumFractionDigits: 0 },
+} as const satisfies Record<DiscountType, Intl.NumberFormatOptions>
 
 const LAST_MOMENT_OF_DAY_MS = 1
 
 const endOfDay = ({ date, timeZone }: { readonly date: string; readonly timeZone: string }): string =>
   new Date(parseDate(date).add({ days: 1 }).toDate(timeZone).getTime() - LAST_MOMENT_OF_DAY_MS).toISOString()
 
+interface DiscountContext {
+  readonly locale: string
+  readonly timeZone: string
+}
+
 const discountTerms = ({
-  timeZone,
+  context: { locale, timeZone },
   value,
 }: {
-  readonly timeZone: string
+  readonly context: DiscountContext
   readonly value: DiscountForm
 }): PolarDiscounts["createDiscount"] => ({
-  amount: value.amount,
+  amount: new NumberParser(locale, AMOUNT_INPUT_FORMATS[value.amountType]).parse(value.amount),
   amountType: value.amountType,
   code: value.code,
   duration: value.duration,
@@ -105,15 +111,15 @@ const discountTerms = ({
 })
 
 const discountErrors = ({
+  context,
   takenCodes,
-  timeZone,
   value,
 }: {
+  readonly context: DiscountContext
   readonly takenCodes: ReadonlySet<string>
-  readonly timeZone: string
   readonly value: DiscountForm
 }): Record<string, string> => {
-  const issues = polarDiscountZodSchemas.createDiscount.safeParse(discountTerms({ timeZone, value })).error?.issues ?? []
+  const issues = polarDiscountZodSchemas.createDiscount.safeParse(discountTerms({ context, value })).error?.issues ?? []
   const errors = Object.fromEntries(issues.map(({ message, path: [field] }) => [String(field), message]))
 
   if (errors["code"] === undefined && takenCodes.has(value.code.trim().toLowerCase())) {
@@ -162,7 +168,7 @@ interface TextFieldProps {
   readonly field: ValidatedField<string>
   readonly hint?: string
   readonly id: string
-  readonly inputMode?: "numeric"
+  readonly inputMode?: ComponentProps<"input">["inputMode"]
   readonly label: string
   readonly type?: "date"
 }
@@ -187,45 +193,6 @@ const TextField = ({ field, hint, id, inputMode, label, type }: TextFieldProps):
     <FieldMessage field={field} id={id} />
   </Field>
 )
-
-const AmountField = ({
-  amountType,
-  field,
-  id,
-}: {
-  readonly amountType: DiscountType
-  readonly field: ValidatedField<number>
-  readonly id: string
-}): JSX.Element => {
-  const t = useTranslations("pages.admin.discounts.form")
-  const locale = useLocale()
-  const parser = useMemo(
-    () => new NumberParser(locale, amountType === POLAR_DISCOUNT_TYPE.FIXED ? AMOUNT_INPUT_FORMAT : PERCENT_INPUT_FORMAT),
-    [amountType, locale],
-  )
-  const [text, setText] = useState("")
-
-  return (
-    <Field data-invalid={isFieldInvalid(field)}>
-      <FieldLabel htmlFor={id}>{t(`amounts.${amountType}`)}</FieldLabel>
-      <Input
-        aria-describedby={`${id}-hint ${id}-error`}
-        aria-invalid={isFieldInvalid(field)}
-        id={id}
-        inputMode="decimal"
-        name={field.name}
-        onBlur={field.handleBlur}
-        onChange={(event) => {
-          setText(event.target.value)
-          field.handleChange(parser.parse(event.target.value))
-        }}
-        value={text}
-      />
-      <FieldDescription id={`${id}-hint`}>{t(`amountHints.${amountType}`, { currency: DEFAULT_CURRENCY_CODE })}</FieldDescription>
-      <FieldMessage field={field} id={id} />
-    </Field>
-  )
-}
 
 interface ChoiceFieldProps<TOption extends string> {
   readonly children: (option: TOption) => ReactNode
@@ -268,7 +235,9 @@ const DiscountFormFields = ({
 }): JSX.Element => {
   const t = useTranslations("pages.admin.discounts.form")
   const id = useId()
+  const locale = useLocale()
   const timeZone = useTimeZone() ?? I18N.DEFAULT_TIMEZONE
+  const context = { locale, timeZone }
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
@@ -291,10 +260,10 @@ const DiscountFormFields = ({
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      create.mutate(discountTerms({ timeZone, value }))
+      create.mutate(discountTerms({ context, value }))
     },
 
-    validators: { onChange: ({ value }) => ({ fields: discountErrors({ takenCodes, timeZone, value }) }) },
+    validators: { onChange: ({ value }) => ({ fields: discountErrors({ context, takenCodes, value }) }) },
   })
 
   return (
@@ -323,7 +292,7 @@ const DiscountFormFields = ({
               label={t("type")}
               onChange={(amountType) => {
                 field.handleChange(amountType)
-                form.setFieldValue("amount", Number.NaN)
+                form.setFieldValue("amount", "")
               }}
               options={DISCOUNT_TYPES}
               value={field.state.value}
@@ -334,8 +303,16 @@ const DiscountFormFields = ({
         </form.Field>
         <form.Subscribe selector={(state) => state.values.amountType}>
           {(amountType) => (
-            <form.Field key={amountType} name="amount">
-              {(field) => <AmountField amountType={amountType} field={field} id={`${id}-amount`} />}
+            <form.Field name="amount">
+              {(field) => (
+                <TextField
+                  field={field}
+                  hint={t(`amountHints.${amountType}`, { currency: DEFAULT_CURRENCY_CODE })}
+                  id={`${id}-amount`}
+                  inputMode="decimal"
+                  label={t(`amounts.${amountType}`)}
+                />
+              )}
             </form.Field>
           )}
         </form.Subscribe>
@@ -384,7 +361,7 @@ export const NewPolarDiscountButton = (): JSX.Element => {
   const t = useTranslations("pages.admin.discounts.actions")
   const [isOpen, setIsOpen] = useState(false)
   const { discounts } = useSuspenseQuery(polarDiscountsQuery).data
-  const takenCodes = useMemo(() => new Set(discounts.map(({ code }) => code.toLowerCase())), [discounts])
+  const takenCodes = new Set(discounts.map(({ code }) => code.toLowerCase()))
 
   return (
     <>

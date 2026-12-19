@@ -85,6 +85,7 @@ export const PurchaseConfirmationEmail = ({
 
   const date = format.dateTime(orderedAt, "calendarDate")
   const days = REFUND_TERMS.WITHDRAWAL_DAYS
+  const withdrawalTags = { ...MAIL_TAGS, email: CONTACT_EMAIL, withdrawal: linkTo(links.withdrawal) }
 
   return (
     <EmailLayout lang={locale} preview={t("heading", { tier: tierName })}>
@@ -121,20 +122,10 @@ export const PurchaseConfirmationEmail = ({
         ))}
       </Section>
       <Section>
-        {withdrawalConsent && <EmailText>{t("withdrawal.waived", { days })}</EmailText>}
-        {!withdrawalConsent && (
-          <EmailText>
-            {t.rich("withdrawal.open", { ...MAIL_TAGS, days, email: CONTACT_EMAIL, withdrawal: linkTo(links.withdrawal) })}
-          </EmailText>
-        )}
         <EmailText>
-          {t.rich("refund", {
-            ...MAIL_TAGS,
-            deadline: format.dateTime(refundDeadline, EMAIL_DATE_TIME_FORMAT),
-            email: CONTACT_EMAIL,
-            withdrawal: linkTo(links.withdrawal),
-          })}
+          {withdrawalConsent ? t("withdrawal.waived", { days }) : t.rich("withdrawal.open", { ...withdrawalTags, days })}
         </EmailText>
+        <EmailText>{t.rich("refund", { ...withdrawalTags, deadline: format.dateTime(refundDeadline, EMAIL_DATE_TIME_FORMAT) })}</EmailText>
         <Hr className="my-6 border-neutral-200" />
         <Text className="m-0 text-sm text-neutral-500">
           {t.rich("terms", { date, licence: linkTo(links.licence), refunds: linkTo(links.refunds), terms: linkTo(links.terms) })}

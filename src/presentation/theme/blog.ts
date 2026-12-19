@@ -9,6 +9,5 @@ const FINDER_FOCUS =
 
 export const POST_FINDER_CLASSES = {
   FOCUS: FINDER_FOCUS,
-  LABEL: "text-label text-muted-foreground uppercase",
   OPTION: `h-auto w-full min-w-0 cursor-pointer justify-between gap-3 rounded-none border-0 border-l border-border py-1.5 pr-1 pl-4 text-left text-body-sm font-normal whitespace-normal text-muted-foreground transition-colors duration-200 ease-exp hover:border-ring hover:bg-transparent hover:text-foreground data-focus-visible:-outline-offset-2 data-selected:border-ring data-selected:bg-transparent data-selected:text-foreground ${FINDER_FOCUS}`,
 } as const

@@ -5,8 +5,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { useBlogMatches } from "~/src/hooks/use-blog-matches"
 import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
-
+import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
 import { BLOG_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-pending"
 import { PostRailList } from "~/src/presentation/components/custom/blog/post-rail-list"
 
@@ -25,9 +24,7 @@ export const PostFinderIndex = ({ query }: PostFinderIndexProps): JSX.Element =>
   return (
     <nav aria-labelledby={titleId} className={BLOG_FINDER_CLASSES.INDEX}>
       <div className="flex shrink-0 items-baseline justify-between gap-3">
-        <p className={POST_FINDER_CLASSES.LABEL} id={titleId}>
-          {t("post.rail")}
-        </p>
+        <PostFinderLabel id={titleId}>{t("post.rail")}</PostFinderLabel>
         <p className="text-spec text-muted-foreground tabular-nums">
           {!isFiltered && format.number(posts.length)}
           {isFiltered && t("archive.indexCount", { shown: matches.length, total: posts.length })}

@@ -15,6 +15,7 @@ import { countBlogTags } from "~/src/lib/blog-archive"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Popover, PopoverTrigger } from "~/src/presentation/components/shadcn/popover"
 
+import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
 import { PostFinderTopicGroup } from "~/src/presentation/components/custom/blog/post-finder-topic-group"
 
 export const PostFinderTopicPreview = (): JSX.Element => {
@@ -31,9 +32,7 @@ export const PostFinderTopicPreview = (): JSX.Element => {
 
   return (
     <div className="shrink-0">
-      <p className={POST_FINDER_CLASSES.LABEL} id={labelId}>
-        {t("topics")}
-      </p>
+      <PostFinderLabel id={labelId}>{t("topics")}</PostFinderLabel>
       <PostFinderTopicGroup aria-labelledby={labelId} topics={shown} total={posts.length} />
       {topics.length > BLOG_FINDER_TOPICS && (
         <PopoverTrigger>
@@ -45,9 +44,7 @@ export const PostFinderTopicPreview = (): JSX.Element => {
             <Dialog aria-labelledby={allLabelId} className="custom-scrollbar min-h-0 overflow-y-auto overscroll-contain p-4 outline-hidden">
               {({ close }) => (
                 <>
-                  <p className={POST_FINDER_CLASSES.LABEL} id={allLabelId}>
-                    {t("topics")}
-                  </p>
+                  <PostFinderLabel id={allLabelId}>{t("topics")}</PostFinderLabel>
                   <PostFinderTopicGroup aria-labelledby={allLabelId} onPick={close} topics={topics} total={posts.length} />
                 </>
               )}

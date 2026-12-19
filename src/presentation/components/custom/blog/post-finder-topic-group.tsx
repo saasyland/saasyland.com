@@ -5,11 +5,11 @@ import { useTranslations } from "use-intl/react"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_TAGS, type BlogTag } from "~/src/data/blog"
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
 
-import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
+import { ToggleGroup } from "~/src/presentation/components/shadcn/toggle-group"
 
 import { PostFinderCount } from "~/src/presentation/components/custom/blog/post-finder-count"
+import { PostFinderOption } from "~/src/presentation/components/custom/blog/post-finder-option"
 
 const ALL_TOPICS = "all"
 
@@ -37,20 +37,15 @@ export const PostFinderTopicGroup = ({ onPick, topics, total, ...props }: PostFi
       selectionMode="single"
       {...props}
     >
-      <ToggleGroupItem className={POST_FINDER_CLASSES.OPTION} id={ALL_TOPICS}>
+      <PostFinderOption id={ALL_TOPICS}>
         {t("archive.allTopics")}
         <PostFinderCount>{total}</PostFinderCount>
-      </ToggleGroupItem>
+      </PostFinderOption>
       {topics.map(([tag, count]) => (
-        <ToggleGroupItem
-          aria-label={t("archive.topic", { count, topic: t(`tags.${tag}`) })}
-          className={POST_FINDER_CLASSES.OPTION}
-          id={tag}
-          key={tag}
-        >
+        <PostFinderOption aria-label={t("archive.topic", { count, topic: t(`tags.${tag}`) })} id={tag} key={tag}>
           {t(`tags.${tag}`)}
           <PostFinderCount>{count}</PostFinderCount>
-        </ToggleGroupItem>
+        </PostFinderOption>
       ))}
     </ToggleGroup>
   )

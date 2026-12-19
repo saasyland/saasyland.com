@@ -5,9 +5,11 @@ import { useTranslations } from "use-intl/react"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_SORTS } from "~/src/data/blog"
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
 
-import { ToggleGroup, ToggleGroupItem } from "~/src/presentation/components/shadcn/toggle-group"
+import { ToggleGroup } from "~/src/presentation/components/shadcn/toggle-group"
+
+import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
+import { PostFinderOption } from "~/src/presentation/components/custom/blog/post-finder-option"
 
 export const PostFinderSortOptions = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
@@ -17,9 +19,7 @@ export const PostFinderSortOptions = (): JSX.Element => {
 
   return (
     <div className="shrink-0">
-      <p className={POST_FINDER_CLASSES.LABEL} id={labelId}>
-        {t("sort")}
-      </p>
+      <PostFinderLabel id={labelId}>{t("sort")}</PostFinderLabel>
       <ToggleGroup
         aria-labelledby={labelId}
         className="mt-3 w-full gap-0"
@@ -36,9 +36,9 @@ export const PostFinderSortOptions = (): JSX.Element => {
         selectionMode="single"
       >
         {BLOG_SORTS.map((sort) => (
-          <ToggleGroupItem className={POST_FINDER_CLASSES.OPTION} id={sort} key={sort}>
+          <PostFinderOption id={sort} key={sort}>
             {t(`sorts.${sort}`)}
-          </ToggleGroupItem>
+          </PostFinderOption>
         ))}
       </ToggleGroup>
     </div>

@@ -4,10 +4,9 @@ import { useTranslations } from "use-intl/react"
 
 import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 
-import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
-
 import { countBlogTags } from "~/src/lib/blog-archive"
 
+import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
 import { PostFinderTopicGroup } from "~/src/presentation/components/custom/blog/post-finder-topic-group"
 
 export const PostFinderTopicOptions = (): JSX.Element => {
@@ -17,9 +16,7 @@ export const PostFinderTopicOptions = (): JSX.Element => {
 
   return (
     <div className="shrink-0">
-      <p className={POST_FINDER_CLASSES.LABEL} id={labelId}>
-        {t("topics")}
-      </p>
+      <PostFinderLabel id={labelId}>{t("topics")}</PostFinderLabel>
       <PostFinderTopicGroup aria-labelledby={labelId} topics={countBlogTags(posts)} total={posts.length} />
     </div>
   )

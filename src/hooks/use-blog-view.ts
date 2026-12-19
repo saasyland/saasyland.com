@@ -2,6 +2,8 @@ import { useHydrated, useMatch, useNavigate } from "@tanstack/react-router"
 
 import { BLOG_ARCHIVE, BLOG_SORT, type BlogSort, type BlogTag } from "~/src/data/blog"
 
+import { revealArchive } from "~/src/lib/reveal-archive"
+
 import { ROUTES } from "~/src/routes"
 
 export interface BlogView {
@@ -14,34 +16,6 @@ export interface BlogView {
 const STATIC_VIEW: BlogView = { sort: BLOG_SORT.NEWEST }
 
 const CLEARED_VIEW = { q: undefined, sort: BLOG_SORT.NEWEST, tag: undefined } as const
-
-const READING_ZONE_RATIO = 2
-
-const PIXELS = "px"
-
-const cssLength = ({
-  element,
-  property,
-}: {
-  readonly element: Element
-  readonly property: "scrollMarginTop" | "scrollPaddingTop"
-}): number => Number(getComputedStyle(element)[property].replace(PIXELS, ""))
-
-const revealArchive = (): void => {
-  const archive = document.querySelector(`#${BLOG_ARCHIVE.SECTION_ID}`)
-  if (archive === null) {
-    return
-  }
-
-  const { top } = archive.getBoundingClientRect()
-
-  const resting =
-    cssLength({ element: archive, property: "scrollMarginTop" }) +
-    cssLength({ element: document.documentElement, property: "scrollPaddingTop" })
-  if (Math.round(top) < Math.round(resting) || top > window.innerHeight / READING_ZONE_RATIO) {
-    archive.scrollIntoView({ block: "start" })
-  }
-}
 
 export const useBlogView = () => {
   const hydrated = useHydrated()

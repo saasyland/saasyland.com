@@ -32,7 +32,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics-pending"
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
 import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
@@ -73,7 +73,7 @@ export const Route = createFileRoute("/admin/analytics")({
 
 `PERMISSION` は、ページのクエリが必要とするステートメントです。`requirePermission` はそれを持たないスタッフを `/admin` に戻し、`staticData.permission` はサイドバー、コマンドパレット、ダッシュボードにあるそのページの項目をそのスタッフから隠します（[ロールと権限](/docs/guides/roles-and-permissions#pages-and-menus)）。どのスタッフでも開けるページでは、どちらも省きます。
 
-ページのレスポンスの最初の送信に必要なクエリは、同じ `Promise.all` に入れます。例えば `src/routes/admin.users.all.tsx` では `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` を使っています。統計やパネルのように待てるセクションは、代わりにスケルトンへストリーミングします（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。`pageHead` は、ローダーの `metadata` からタイトル、説明、正規 URL、代替ロケールへのリンクを組み立てます。`AdminAnalyticsPending` はこのページ専用のスケルトンで、ナビゲーションに <RepositoryFact name="navigationPendingMs" unit="millisecond" /> より長くかかった場合にだけ表示されます。このスケルトンは、そのページが属する部分のスケルトンファイル（ここでは `custom/admin/analytics-pending.tsx`）に、ヘッダーには `page-header.tsx` の `PageHeaderPending` を、それ以外には `pending-blocks.tsx` のブロックを組み合わせて、ページのレイアウトを再現するように書きます。管理画面レイアウトのスケルトンはルートからこのスケルトンを読み取るので、管理エリアの外から `/admin/analytics` に入ったときにも表示されます。
+ページのレスポンスの最初の送信に必要なクエリは、同じ `Promise.all` に入れます。例えば `src/routes/admin.users.all.tsx` では `context.queryClient.query({ ...getUsersPageQuery({ pageSize: dataGridPageSize(USER_GRID_ID) }), staleTime: "static" })` を使っています。統計やパネルのように待てるセクションは、代わりにスケルトンへストリーミングします（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。`pageHead` は、ローダーの `metadata` からタイトル、説明、正規 URL、代替ロケールへのリンクを組み立てます。`AdminAnalyticsPending` はこのページ専用のスケルトンで、ナビゲーションに <RepositoryFact name="navigationPendingMs" unit="millisecond" /> より長くかかった場合にだけ表示されます。このスケルトンは、ページのコンポーネントと同じフォルダーにある専用のファイル（ここでは `custom/admin/analytics/admin-analytics-pending.tsx`）に、ヘッダーには `page-header.tsx` の `PageHeaderPending` を、それ以外には `pending-blocks.tsx` のブロックを組み合わせて、ページのレイアウトを再現するように書きます。管理画面レイアウトのスケルトンはルートからこのスケルトンを読み取るので、管理エリアの外から `/admin/analytics` に入ったときにも表示されます。
 
 [スケルトン](/docs/conventions/routes#skeletons) を参照してください。
 

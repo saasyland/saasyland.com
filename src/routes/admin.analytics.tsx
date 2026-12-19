@@ -21,20 +21,18 @@ import { trafficQuery } from "~/src/lib/analytics"
 import { searchChoice } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import {
-  AdminAnalyticsPending,
-  BuyerRetentionPending,
-  ChurnFiguresPending,
-  SalesFunnelPending,
-  TrafficBreakdownPending,
-  TrafficOverviewPending,
-} from "~/src/presentation/components/custom/admin/analytics-pending"
+import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
 import { AnalyticsRangePicker } from "~/src/presentation/components/custom/admin/analytics/analytics-range-picker"
 import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
+import { BuyerRetentionPending } from "~/src/presentation/components/custom/admin/analytics/buyer-retention-pending"
 import { ChurnFigures } from "~/src/presentation/components/custom/admin/analytics/churn-figures"
+import { ChurnFiguresPending } from "~/src/presentation/components/custom/admin/analytics/churn-figures-pending"
 import { SalesFunnel } from "~/src/presentation/components/custom/admin/analytics/sales-funnel"
+import { SalesFunnelPending } from "~/src/presentation/components/custom/admin/analytics/sales-funnel-pending"
 import { TrafficBreakdown } from "~/src/presentation/components/custom/admin/analytics/traffic-breakdown"
+import { TrafficBreakdownPending } from "~/src/presentation/components/custom/admin/analytics/traffic-breakdown-pending"
 import { TrafficOverview } from "~/src/presentation/components/custom/admin/analytics/traffic-overview"
+import { TrafficOverviewPending } from "~/src/presentation/components/custom/admin/analytics/traffic-overview-pending"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
@@ -42,24 +40,23 @@ import { ROUTES } from "~/src/routes"
 
 const AnalyticsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics")
-  const { range } = Route.useSearch()
 
   return (
     <div className="flex w-full animate-in flex-col space-y-8 pb-8 duration-500 fade-in-50">
       <PageHeader description={t("description")} title={t("title")} />
 
-      <AnalyticsRangePicker range={range} />
+      <AnalyticsRangePicker />
 
       <Suspense fallback={<TrafficOverviewPending />}>
-        <TrafficOverview range={range} />
+        <TrafficOverview />
       </Suspense>
 
       <Suspense fallback={<TrafficBreakdownPending />}>
-        <TrafficBreakdown range={range} />
+        <TrafficBreakdown />
       </Suspense>
 
       <Suspense fallback={<SalesFunnelPending />}>
-        <SalesFunnel range={range} />
+        <SalesFunnel />
       </Suspense>
 
       <Suspense fallback={<BuyerRetentionPending />}>
@@ -67,7 +64,7 @@ const AnalyticsPage = (): JSX.Element => {
       </Suspense>
 
       <Suspense fallback={<ChurnFiguresPending />}>
-        <ChurnFigures range={range} />
+        <ChurnFigures />
       </Suspense>
     </div>
   )

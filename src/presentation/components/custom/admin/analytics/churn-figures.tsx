@@ -1,34 +1,23 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import type { TimeRange } from "~/src/modules/_core/constants/time-series"
 import { churnQuery } from "~/src/modules/order/use-cases/get-churn"
 
 import { CHURN_FIGURES } from "~/src/data/admin-analytics"
 
 import { Card } from "~/src/presentation/components/shadcn/card"
 
-interface ChurnFigureProps {
-  readonly detail: string
-  readonly label: string
-  readonly value: string
-}
+import { ChurnFigure } from "~/src/presentation/components/custom/admin/analytics/churn-figure"
 
-const ChurnFigure = ({ detail, label, value }: ChurnFigureProps): JSX.Element => (
-  <div>
-    <dt className="text-label text-muted-foreground uppercase">{label}</dt>
-    <dd className="mt-1 flex flex-col gap-1">
-      <span className="text-headline-support text-foreground tabular-nums">{value}</span>
-      <span className="text-spec text-muted-foreground">{detail}</span>
-    </dd>
-  </div>
-)
+const route = getRouteApi("/admin/analytics")
 
-export const ChurnFigures = ({ range }: { readonly range: TimeRange }): JSX.Element => {
+export const ChurnFigures = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics.churn")
   const format = useFormatter()
+  const range = route.useSearch({ select: (search) => search.range })
   const { activeAtStart, cancelling, churned, orders, refunded } = useSuspenseQuery(churnQuery({ range })).data
   const rate = ({ part, whole }: { readonly part: number; readonly whole: number }): string =>
     whole === 0 ? t("noBase") : format.number(part / whole, { style: "percent" })

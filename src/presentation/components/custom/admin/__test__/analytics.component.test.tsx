@@ -1,9 +1,17 @@
-import { screen, within } from "@testing-library/react"
+import type { ReactElement } from "react"
+
+import { type QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { RouterProvider, createRootRoute, createRoute } from "@tanstack/react-router"
+import { act, render, screen, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
+import { IntlProvider } from "use-intl/react"
 import { beforeAll, describe, expect, it } from "vite-plus/test"
+
+import { createTestRouter } from "~/src/platform/testing/lib/render"
 
 import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 import { churnQuery } from "~/src/modules/order/use-cases/get-churn"
@@ -16,7 +24,7 @@ import {
   analyticsSalesFunnel,
   analyticsTraffic,
 } from "~/src/presentation/components/custom/admin/__test__/analytics.fixtures"
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
 import { ChurnFigures } from "~/src/presentation/components/custom/admin/analytics/churn-figures"
 import { SalesFunnel } from "~/src/presentation/components/custom/admin/analytics/sales-funnel"
@@ -31,6 +39,28 @@ import { ROUTES } from "~/src/routes"
 beforeAll(() => TimeSeriesBars.preload?.())
 
 const RANGE = TIME_RANGE.LAST_30_DAYS
+
+const renderAnalytics = async ({
+  queryClient = adminQueryClient(),
+  ui,
+}: {
+  readonly queryClient?: QueryClient
+  readonly ui: ReactElement
+}) => {
+  const root = createRootRoute()
+  const analytics = createRoute({ component: () => ui, getParentRoute: () => root, path: ROUTES.ADMIN.ANALYTICS })
+  const router = createTestRouter({ path: `${ROUTES.ADMIN.ANALYTICS}?range=${RANGE}`, routeTree: root.addChildren([analytics]) })
+  const view = render(
+    <QueryClientProvider client={queryClient}>
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <RouterProvider router={router} />
+      </IntlProvider>
+    </QueryClientProvider>,
+  )
+  await act(() => router.load())
+
+  return view
+}
 
 const withTraffic = (traffic: Traffic) => {
   const queryClient = adminQueryClient()
@@ -50,8 +80,8 @@ const cellsOf = (row: HTMLElement): (string | null)[] =>
 const bodyRows = (): HTMLElement[] => within(screen.getByRole("table")).getAllByRole("row").slice(1)
 
 describe("traffic overview", () => {
-  it("shows the page views and visits of the period and the page views per day", () => {
-    renderAdmin({ ui: <TrafficOverview range={RANGE} /> })
+  it("shows the page views and visits of the period and the page views per day", async () => {
+    await renderAnalytics({ ui: <TrafficOverview /> })
 
     expect(screen.getByRole("heading", { level: 2, name: labels.traffic.title })).toBeVisible()
     expect(figureOf(labels.traffic.views)).toBe("1,234")
@@ -61,22 +91,22 @@ describe("traffic overview", () => {
     expect(days.at(-1)).toHaveTextContent("1,234")
   })
 
-  it("says when no page was viewed in the period", () => {
-    renderAdmin({ queryClient: withTraffic(analyticsTraffic({ range: RANGE, views: 0 })), ui: <TrafficOverview range={RANGE} /> })
+  it("says when no page was viewed in the period", async () => {
+    await renderAnalytics({ queryClient: withTraffic(analyticsTraffic({ range: RANGE, views: 0 })), ui: <TrafficOverview /> })
 
     expect(screen.getByText(labels.traffic.empty)).toBeVisible()
     expect(screen.queryByRole("table")).toBeNull()
   })
 
-  it("explains that the counts need a token and links to the setup", () => {
-    renderAdmin({ queryClient: withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED }), ui: <TrafficOverview range={RANGE} /> })
+  it("explains that the counts need a token and links to the setup", async () => {
+    await renderAnalytics({ queryClient: withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED }), ui: <TrafficOverview /> })
 
     expect(screen.getByText(labels.traffic.unconfigured)).toBeVisible()
     expect(screen.getByRole("link", { name: labels.traffic.setUp })).toHaveAttribute("href", ROUTES.DOCS.FEATURES.ANALYTICS)
   })
 
-  it("says when Cloudflare did not answer, without the setup link", () => {
-    renderAdmin({ queryClient: withTraffic({ status: ANALYTICS_STATUS.UNAVAILABLE }), ui: <TrafficOverview range={RANGE} /> })
+  it("says when Cloudflare did not answer, without the setup link", async () => {
+    await renderAnalytics({ queryClient: withTraffic({ status: ANALYTICS_STATUS.UNAVAILABLE }), ui: <TrafficOverview /> })
 
     expect(screen.getByText(labels.traffic.unavailable)).toBeVisible()
     expect(screen.queryByRole("link")).toBeNull()
@@ -86,7 +116,7 @@ describe("traffic overview", () => {
 describe("traffic breakdown", () => {
   it("lists the top pages, then the sources and countries of the visits in their own tabs", async () => {
     const user = userEvent.setup()
-    renderAdmin({ ui: <TrafficBreakdown range={RANGE} /> })
+    await renderAnalytics({ ui: <TrafficBreakdown /> })
 
     expect(screen.getByRole("tab", { name: labels.pages.title })).toHaveAttribute("aria-selected", "true")
     expect(bodyRows().map((row) => cellsOf(row))).toStrictEqual([
@@ -107,10 +137,10 @@ describe("traffic breakdown", () => {
     ])
   })
 
-  it("shows nothing while the counts are not available", () => {
-    const { container } = renderAdmin({
+  it("shows nothing while the counts are not available", async () => {
+    const { container } = await renderAnalytics({
       queryClient: withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED }),
-      ui: <TrafficBreakdown range={RANGE} />,
+      ui: <TrafficBreakdown />,
     })
 
     expect(container).toBeEmptyDOMElement()
@@ -123,8 +153,8 @@ const stepsOf = (): (string | null)[] =>
     .map((step) => step.textContent)
 
 describe("sales funnel", () => {
-  it("lists every step from visits to generated projects with its share of the step before", () => {
-    renderAdmin({ ui: <SalesFunnel range={RANGE} /> })
+  it("lists every step from visits to generated projects with its share of the step before", async () => {
+    await renderAnalytics({ ui: <SalesFunnel /> })
 
     expect(screen.getByRole("heading", { level: 2, name: labels.funnel.title })).toBeVisible()
     expect(stepsOf()).toStrictEqual([
@@ -140,10 +170,10 @@ describe("sales funnel", () => {
     expect(screen.getByRole("progressbar", { name: labels.funnel.steps.visits })).toHaveAttribute("aria-valuemax", "456")
   })
 
-  it("leaves the steps the Worker counts out when its counts are not available, and shows no share after a step of zero", () => {
+  it("leaves the steps the Worker counts out when its counts are not available, and shows no share after a step of zero", async () => {
     const queryClient = withTraffic({ status: ANALYTICS_STATUS.UNCONFIGURED })
     queryClient.setQueryData(salesFunnelQuery({ range: RANGE }).queryKey, analyticsSalesFunnel({ accounts: 0, verified: 0 }))
-    renderAdmin({ queryClient, ui: <SalesFunnel range={RANGE} /> })
+    await renderAnalytics({ queryClient, ui: <SalesFunnel /> })
 
     expect(stepsOf()).toStrictEqual([
       `${labels.funnel.steps.visits}${labels.funnel.notCounted}`,
@@ -170,18 +200,18 @@ describe("buyer retention", () => {
 })
 
 describe("churn", () => {
-  it("shows the subscription churn, the subscriptions set to cancel and the refund rate of the period", () => {
-    renderAdmin({ ui: <ChurnFigures range={RANGE} /> })
+  it("shows the subscription churn, the subscriptions set to cancel and the refund rate of the period", async () => {
+    await renderAnalytics({ ui: <ChurnFigures /> })
 
     expect(figureOf(labels.churn.subscriptions)).toBe("13%1 of 8 subscriptions active at the start ended")
     expect(figureOf(labels.churn.cancelling)).toBe(`2${labels.churn.cancellingDetail}`)
     expect(figureOf(labels.churn.refunds)).toBe("0%0 of 6 orders placed in this period were refunded")
   })
 
-  it("says there is no base for a rate without subscriptions or orders", () => {
+  it("says there is no base for a rate without subscriptions or orders", async () => {
     const queryClient = adminQueryClient()
     queryClient.setQueryData(churnQuery({ range: RANGE }).queryKey, analyticsChurn({ activeAtStart: 0, churned: 0, orders: 0 }))
-    renderAdmin({ queryClient, ui: <ChurnFigures range={RANGE} /> })
+    await renderAnalytics({ queryClient, ui: <ChurnFigures /> })
 
     expect(figureOf(labels.churn.subscriptions)).toBe(`${labels.churn.noBase}0 of 0 subscriptions active at the start ended`)
     expect(figureOf(labels.churn.refunds)).toBe(`${labels.churn.noBase}0 of 0 orders placed in this period were refunded`)

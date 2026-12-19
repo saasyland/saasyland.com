@@ -69,7 +69,7 @@ metaDescription: "/app/settings と /admin/settings の画面で、環境設定�
 
 ## アカウントの概要 [#account-summary]
 
-**アカウント** セクションは `AccountSummary`（`account-summary.tsx`）から始まり、ほかの場所で変更する情報を 1 行ずつ表示します。名前とアドレス（アドレスが確認済みかどうかを示す `Badge` とプロフィールへのリンク付き）、ロール（表示名とコード）、ロールが与える権限（`auth.access.ts` の `ROLES[role].statements` から読み、リソースごとにその操作をコードとして表示。権限のない顧客のロールには 1 文だけ表示）、`listAccountsQuery` のログイン方法（連携アカウントへのリンク付き）、そしてアカウントの作成日時（`auth.dates.dateTime` の形式）です。サイトが定義していないロールは `DEFAULT_ROLE_CODE` として扱います。`/app/settings` では、`DeleteAccountCard` がこのセクションの最後に来ます。
+**アカウント** セクションは `AccountSummary`（`account-summary.tsx`）から始まり、ほかの場所で変更する情報を 1 行ずつ表示します。名前とアドレス（アドレスが確認済みかどうかを示す `Badge` とプロフィールへのリンク付き）、ロール（表示名とコード）、ロールが与える権限（`auth.access.ts` の `ROLES[role].statements` から読み、リソースごとにその操作をコードとして表示。権限のない顧客のロールには 1 文だけ表示）、`listAccountsQuery` のログイン方法（連携アカウントへのリンク付き）、そしてアカウントの作成日時（`dates.dateTime` の形式）です。サイトが定義していないロールは `DEFAULT_ROLE_CODE` として扱います。`/app/settings` では、`DeleteAccountCard` がこのセクションの最後に来ます。
 
 ## アカウントの削除 [#delete-account]
 

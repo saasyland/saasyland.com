@@ -69,7 +69,7 @@ En la sección Preferencias de `/app/settings`, `NewsletterCard` sigue a la zona
 
 ## Resumen de la cuenta [#account-summary]
 
-La sección **Cuenta** empieza con `AccountSummary` (`account-summary.tsx`), datos que se cambian en otro sitio, uno por fila: el nombre y la dirección, con un `Badge` que dice si la dirección está verificada y un enlace a Perfil; el rol, con su nombre y su código; los permisos que concede el rol, leídos de `ROLES[role].statements` en `auth.access.ts`, cada recurso con sus acciones como código, o una frase para un cliente, cuyo rol no concede ninguno; los métodos de inicio de sesión de `listAccountsQuery`, con un enlace a Cuentas conectadas; y cuándo se creó la cuenta, con el formato `auth.dates.dateTime`. Un rol que el sitio no define cuenta como `DEFAULT_ROLE_CODE`. En `/app/settings`, `DeleteAccountCard` cierra la sección.
+La sección **Cuenta** empieza con `AccountSummary` (`account-summary.tsx`), datos que se cambian en otro sitio, uno por fila: el nombre y la dirección, con un `Badge` que dice si la dirección está verificada y un enlace a Perfil; el rol, con su nombre y su código; los permisos que concede el rol, leídos de `ROLES[role].statements` en `auth.access.ts`, cada recurso con sus acciones como código, o una frase para un cliente, cuyo rol no concede ninguno; los métodos de inicio de sesión de `listAccountsQuery`, con un enlace a Cuentas conectadas; y cuándo se creó la cuenta, con el formato `dates.dateTime`. Un rol que el sitio no define cuenta como `DEFAULT_ROLE_CODE`. En `/app/settings`, `DeleteAccountCard` cierra la sección.
 
 ## Eliminar la cuenta [#delete-account]
 

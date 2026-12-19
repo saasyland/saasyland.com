@@ -13,13 +13,13 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UnlicensedOrders } from "~/src/presentation/components/custom/admin/license/unlicensed-orders"
 
-import authDatesMessages from "~/messages/en-US/auth.dates.json"
 import dashboardMessages from "~/messages/en-US/dashboard.license.json"
+import datesMessages from "~/messages/en-US/dates.json"
 
 const labels = dashboardMessages.unlicensedOrders
 const PLACED_AT = new Date("2026-11-16T09:30:00.000Z")
 
-const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: authDatesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
+const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: datesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
 
 const unlicensedOrder = (overrides: Partial<License["unlicensedOrder"]> = {}): License["unlicensedOrder"] => ({
   amount: 719.2,

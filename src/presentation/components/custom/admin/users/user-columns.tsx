@@ -85,7 +85,7 @@ const TimezoneCell = ({ getValue }: CellContext<DataGridFeatures, AdminUser, Adm
 )
 
 const DateCell = ({ getValue }: CellContext<DataGridFeatures, AdminUser, Date>): JSX.Element => {
-  const t = useTranslations("auth.dates")
+  const t = useTranslations("dates")
 
   return <span className="text-sm text-muted-foreground">{t("dateTime", { value: getValue() })}</span>
 }

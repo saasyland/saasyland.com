@@ -7,7 +7,7 @@ type DataGridDateCellProps =
   | { readonly date: Date | null; readonly fallback: ReactNode }
 
 export const DataGridDateCell = ({ date, fallback }: DataGridDateCellProps): JSX.Element => {
-  const t = useTranslations("auth.dates")
+  const t = useTranslations("dates")
   const format = useFormatter()
 
   if (date === null) {

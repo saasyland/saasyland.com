@@ -58,7 +58,6 @@ const AdminLayout = (): JSX.Element => {
 }
 
 const NAMESPACES = [
-  "auth.dates",
   "auth.errors",
   "auth.form",
   "auth.security",
@@ -67,6 +66,7 @@ const NAMESPACES = [
   "business-profile.validations",
   ...SIGNED_IN_NAMESPACES,
   "countries",
+  "dates",
   "locales",
   "pages.admin",
   "pages.admin.sidebar",

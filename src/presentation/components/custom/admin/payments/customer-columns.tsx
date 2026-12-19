@@ -32,7 +32,7 @@ const NoAccount = (): JSX.Element => {
 }
 
 const SignedUpCell = ({ row }: CellContext<DataGridFeatures, CustomerRow, Date | undefined>): JSX.Element => {
-  const t = useTranslations("auth.dates")
+  const t = useTranslations("dates")
   const { user } = row.original
 
   if (user === null) {
@@ -77,7 +77,7 @@ const RevenueCell = ({ getValue }: CellContext<DataGridFeatures, CustomerRow, Cu
 }
 
 const LastOrderCell = ({ getValue }: CellContext<DataGridFeatures, CustomerRow, Date>): JSX.Element => {
-  const t = useTranslations("auth.dates")
+  const t = useTranslations("dates")
 
   return <span className="text-sm text-muted-foreground">{t("dateTime", { value: getValue() })}</span>
 }

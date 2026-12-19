@@ -69,7 +69,7 @@ Im Bereich Präferenzen von `/app/settings` folgt auf die Zeitzone `NewsletterCa
 
 ## Kontoübersicht [#account-summary]
 
-Der Bereich **Konto** beginnt mit `AccountSummary` (`account-summary.tsx`), Angaben, die anderswo geändert werden, je eine Zeile: Name und E-Mail-Adresse mit einem `Badge`, das sagt, ob die Adresse bestätigt ist, und einem Link zu Profil; die Rolle mit ihrer Bezeichnung und ihrem Code; die Berechtigungen der Rolle, gelesen aus `ROLES[role].statements` in `auth.access.ts`, jede Ressource mit ihren Aktionen als Code, oder ein Satz für Kunden, deren Rolle keine gewährt; die Anmeldemethoden aus `listAccountsQuery` mit einem Link zu Verknüpfte Konten; und wann das Konto angelegt wurde, im Format `auth.dates.dateTime`. Eine Rolle, die die Website nicht definiert, zählt als `DEFAULT_ROLE_CODE`. In `/app/settings` schließt `DeleteAccountCard` den Bereich ab.
+Der Bereich **Konto** beginnt mit `AccountSummary` (`account-summary.tsx`), Angaben, die anderswo geändert werden, je eine Zeile: Name und E-Mail-Adresse mit einem `Badge`, das sagt, ob die Adresse bestätigt ist, und einem Link zu Profil; die Rolle mit ihrer Bezeichnung und ihrem Code; die Berechtigungen der Rolle, gelesen aus `ROLES[role].statements` in `auth.access.ts`, jede Ressource mit ihren Aktionen als Code, oder ein Satz für Kunden, deren Rolle keine gewährt; die Anmeldemethoden aus `listAccountsQuery` mit einem Link zu Verknüpfte Konten; und wann das Konto angelegt wurde, im Format `dates.dateTime`. Eine Rolle, die die Website nicht definiert, zählt als `DEFAULT_ROLE_CODE`. In `/app/settings` schließt `DeleteAccountCard` den Bereich ab.
 
 ## Konto löschen [#delete-account]
 

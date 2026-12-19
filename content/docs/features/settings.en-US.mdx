@@ -69,7 +69,7 @@ In the Preferences section of `/app/settings`, `NewsletterCard` follows the time
 
 ## Account summary [#account-summary]
 
-The **Account** section opens with `AccountSummary` (`account-summary.tsx`), facts that are changed elsewhere, one row each: the name and the address, with a `Badge` that says whether the address is verified and a link to Profile; the role, by its label and its code; the permissions the role grants, read from `ROLES[role].statements` in `auth.access.ts`, each resource with its actions as code, or one sentence for a customer, whose role grants none; the sign-in methods from `listAccountsQuery`, with a link to Connected accounts; and when the account was created, in the `auth.dates.dateTime` format. A role the site does not define counts as `DEFAULT_ROLE_CODE`. In `/app/settings`, `DeleteAccountCard` ends the section.
+The **Account** section opens with `AccountSummary` (`account-summary.tsx`), facts that are changed elsewhere, one row each: the name and the address, with a `Badge` that says whether the address is verified and a link to Profile; the role, by its label and its code; the permissions the role grants, read from `ROLES[role].statements` in `auth.access.ts`, each resource with its actions as code, or one sentence for a customer, whose role grants none; the sign-in methods from `listAccountsQuery`, with a link to Connected accounts; and when the account was created, in the `dates.dateTime` format. A role the site does not define counts as `DEFAULT_ROLE_CODE`. In `/app/settings`, `DeleteAccountCard` ends the section.
 
 ## Delete account
 

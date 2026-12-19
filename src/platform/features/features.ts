@@ -95,7 +95,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/presentation/components/custom/{admin,app,auth,settings}/**",
       "remotion/src/compositions/app-tour.tsx",
       "remotion/src/components/{app-chrome,console,cursor}.tsx",
-      "src/presentation/components/custom/{command-palette,data-grid/data-grid-date-cell,keyboard-shortcuts,page-header,preferences-card,relative-time,validation-field-error}.tsx",
+      "src/presentation/components/custom/{command-palette,keyboard-shortcuts,page-header,preferences-card,relative-time,validation-field-error}.tsx",
       "src/presentation/components/custom/__test__/{keyboard-shortcuts,preferences-card,relative-time,validation-field-error}.component.test.tsx",
       "src/presentation/emails/{change-email-confirmation-email,delete-account-email,existing-account-email,password-changed-email,repeated-sign-up-email,reset-password-email,verify-email}.tsx",
       "src/presentation/emails/__test__/{change-email-confirmation-email,reset-password-email,verify-email}.component.test.ts",

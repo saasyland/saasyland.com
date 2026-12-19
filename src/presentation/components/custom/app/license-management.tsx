@@ -15,7 +15,7 @@ import { WithdrawalCard } from "~/src/presentation/components/custom/app/withdra
 const route = getRouteApi("/app/license")
 
 export const LicenseManagement = (): JSX.Element => {
-  const { checkoutId } = route.useSearch()
+  const { checkoutId = "" } = route.useSearch()
 
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
@@ -24,7 +24,7 @@ export const LicenseManagement = (): JSX.Element => {
       <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
         <LicenseCard />
         {hasIssuedKey(license) && <LicenseActivations polarLicenseKeyId={license.polarLicenseKeyId} tier={license.tier} />}
-        {checkoutId === undefined && <GetStarted includesKey={false} />}
+        {checkoutId.length === 0 && <GetStarted includesKey={false} />}
         <LicenseCommands />
       </div>
       <div className="flex min-w-0 flex-col gap-6">

@@ -27,7 +27,7 @@ export const AccountDeletionConfirmation = (): JSX.Element => {
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
-  const { token } = route.useSearch()
+  const { token = "" } = route.useSearch()
 
   const confirmDeletion = useMutation({
     ...confirmAccountDeletionMutation,
@@ -44,7 +44,7 @@ export const AccountDeletionConfirmation = (): JSX.Element => {
     },
   })
 
-  if (token === undefined) {
+  if (token.length === 0) {
     return <AccountDeletionLinkMissing />
   }
 

@@ -29,7 +29,7 @@ import { ROUTES } from "~/src/routes"
 const LicensePage = (): JSX.Element => {
   const t = useTranslations("pages.license")
 
-  const { checkoutId } = Route.useSearch()
+  const { checkoutId = "" } = Route.useSearch()
 
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
@@ -40,7 +40,7 @@ const LicensePage = (): JSX.Element => {
       <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
       <LicenseOverview />
       {isActive && <LicenseManagement />}
-      {!isActive && checkoutId === undefined && <LicensePurchase />}
+      {!isActive && checkoutId.length === 0 && <LicensePurchase />}
     </div>
   )
 }

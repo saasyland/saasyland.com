@@ -134,10 +134,6 @@ export const DATA_GRID_ALIGN = {
 export type DataGridAlign = (typeof DATA_GRID_ALIGN)[keyof typeof DATA_GRID_ALIGN]
 
 declare module "@tanstack/react-table" {
-  interface TableMeta<in out TFeatures extends TableFeatures, in out TData extends RowData> {
-    readonly commitSizing: () => void
-  }
-
   interface ColumnMeta<in out TFeatures extends TableFeatures, in out TData extends RowData, TValue extends CellData = CellData> {
     readonly align?: DataGridAlign
     readonly export?: (row: TData) => string

@@ -1,8 +1,9 @@
 import { useRef } from "react"
 
+import type { PaginationState, Updater } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
-import type { DataGridMove, DataGridRow, DataGridRowDrag, DataGridTableInstance } from "~/src/integrations/tanstack-table/table.types"
+import type { DataGridMove, DataGridRow, DataGridRowDrag } from "~/src/integrations/tanstack-table/table.types"
 
 import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 
@@ -26,22 +27,24 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
   announce,
   isEnabled,
   isServer,
+  onPaginationChange,
   onReorder,
   order,
-  table,
+  pagination: { pageIndex, pageSize },
+  total,
 }: {
   readonly announce: (message: string) => void
   readonly isEnabled: boolean
   readonly isServer: boolean
+  readonly onPaginationChange: (updater: Updater<PaginationState>) => void
   readonly onReorder: ((move: DataGridMove<TData>) => Promise<unknown>) | undefined
   readonly order: ReturnType<typeof useDataGridRowOrder<TData>>
-  readonly table: DataGridTableInstance<TData>
+  readonly pagination: PaginationState
+  readonly total: number
 }): DataGridRowDrag<TData> => {
   const t = useTranslations("components.custom.data-grid.rows")
   const draggedRow = useRef<TData>(undefined)
   const draggedRows = useRef<readonly TData[]>([])
-  const { pageIndex, pageSize } = table.state.pagination
-  const total = table.getRowCount()
   const start = pageIndex * pageSize
   const firstRow = isServer ? 0 : start
 
@@ -105,7 +108,7 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
       const target = Math.floor((position - FIRST_POSITION) / pageSize)
       order.place(moveRow({ index: Math.max(index, 0), row, rows: order.rows }))
       if (target !== pageIndex) {
-        table.setPageIndex(target)
+        onPaginationChange({ pageIndex: target, pageSize })
       }
 
       persist({ offset: step, position, row })

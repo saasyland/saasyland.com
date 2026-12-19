@@ -8,6 +8,8 @@ import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
 import { DATA_GRID_PIN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
 import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
+
 import { DropdownMenuGroup, DropdownMenuItem } from "~/src/presentation/components/shadcn/dropdown-menu"
 
 const PIN_ACTION = {
@@ -16,14 +18,11 @@ const PIN_ACTION = {
   UNPIN: "unpin",
 } as const
 
-export const DataGridColumnMenuPinItems = <TData extends DataGridRow>({
-  announce,
-  column,
-}: {
-  readonly announce: (message: string) => void
-  readonly column: Column<DataGridFeatures, TData>
-}): JSX.Element => {
+export const DataGridColumnMenuPinItems = ({ column }: { readonly column: Column<DataGridFeatures, DataGridRow> }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
+  const {
+    meta: { announce },
+  } = useDataGridTable()
   const label = columnLabel(column)
   const pinned = column.getIsPinned()
 

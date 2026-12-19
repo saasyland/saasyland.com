@@ -3,23 +3,21 @@ import type { JSX } from "react"
 import { ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { DataGridRow, DataGridTableInstance } from "~/src/integrations/tanstack-table/table.types"
-
 import { PAGE_SIZES } from "~/src/modules/_core/constants/pagination"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "~/src/presentation/components/shadcn/select"
 
 const FIRST_PAGE_NUMBER = 1
 
-export const DataGridPagination = <TData extends DataGridRow>({
-  isRefreshing,
-  table,
-}: {
-  readonly isRefreshing: boolean
-  readonly table: DataGridTableInstance<TData>
-}): JSX.Element => {
+export const DataGridPagination = (): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.pagination")
+  const {
+    meta: { isRefreshing },
+    table,
+  } = useDataGridTable()
   const { pageIndex, pageSize } = table.state.pagination
   const total = table.getRowCount()
   const pageCount = Math.max(table.getPageCount(), FIRST_PAGE_NUMBER)

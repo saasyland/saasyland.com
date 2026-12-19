@@ -105,11 +105,11 @@ A component spreads the mutation options into `useMutation` and adds only its ow
 
 ```tsx
 const update = useMutation({
-  ...updateCourseMutation,
-  onError,
+  ...updateLessonMutation,
+
   onSuccess: async () => {
     await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-    toast.success(t("saved"))
+    toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
   },
 })
 ```
@@ -124,7 +124,7 @@ The app calls `setQueryData` only in the four cases below; after any other write
 
 - **Data the server returned.** `replace-license-key-button.tsx` stores the key that `replaceLicenseKey` returns, an [update from a mutation response](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` in `get-lesson.ts` stores the lesson query's own answer, which it fetches itself for a preload, unless `getLesson` answers `withheld: true`.
 - **An item the server deleted, when the source reads from a replica that lags.** `deactivate-activation-button.tsx` removes the freed machine from the cached list once `deactivateLicense` succeeds, because Polar can still list it for a moment ([Customer screens](/docs/features/licences#customer-screens)).
-- **An optimistic update.** `curriculum-editor.tsx` shows the new order before the save answers and puts the previous order back when the save fails, as TanStack Query's guide to [optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) describes. Every change to the curriculum, a move, a chapter added, edited or deleted, or a lesson added or deleted, goes through `courseEditorMutation` in `src/modules/course/course.utils.ts`. It gives them one shared [scope](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), so they run one after another, and invalidates only when the last of them settles, before that change's own callbacks run, so no refetch shows the server's order while a move is still saving.
+- **An optimistic update.** `curriculum-editor.tsx` shows the new order before the save answers and puts the previous order back when the save fails, as TanStack Query's guide to [optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) describes. Every change made in the course editor, a move, a chapter added, edited or deleted, a lesson added or deleted, the course details or cover saved, or the end of a lesson video upload, goes through `courseEditorMutation` in `src/modules/course/course.utils.ts`. It gives them one shared [scope](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), so they run one after another, and invalidates only when the last of them settles, before that change's own callbacks run, so no refetch shows the server's order while a move is still saving.
 - **The session.** When the signed-in user changes, `loadRouteSession` in `auth.routes.ts` removes the previous user's data with `removeUserData` and stores the new session, so no private data survives a sign-out or an account switch. See [Public queries](#public-queries).
 
 For the freed machine, the button first cancels a read of the key that is still running, as TanStack Query's optimistic updates guide does, so that read's answer cannot bring the machine back. Then it filters the list that the cache holds through an updater, not the list it rendered:

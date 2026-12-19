@@ -23,6 +23,8 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import { Route as AdminCoursesRoute } from "~/src/routes/admin.courses"
 import { Route as CourseEditorRoute } from "~/src/routes/admin.courses.$courseId"
 
+import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
+
 import labels from "~/messages/en-US/pages.admin.courses.json"
 import type { RouterContext } from "~/src/router"
 
@@ -96,6 +98,7 @@ const renderCourseEditor = async () => {
   await act(() => router.load())
 
   return {
+    queryClient,
     refresh: (editor: Course["editor"]) => queryClient.setQueryData(queryKey, editor),
     user: userEvent.setup({ delay: null }),
   }
@@ -158,5 +161,27 @@ describe("admin course details", () => {
       expect(screen.getByLabelText(labels.form.summary)).toHaveValue("Refreshed summary.")
     })
     expect(screen.getByLabelText(labels.form.courseTitle)).toHaveValue("Typed title")
+  })
+
+  it("saves the details only after a curriculum change saving ahead of them, and refetches the course once, after both", async () => {
+    const { queryClient, user } = await renderCourseEditor()
+    const { events, release } = holdCourseEditorChange(queryClient)
+    updateCourse.mockImplementation(() => {
+      events.push(COURSE_EDITOR_EVENT.WRITTEN)
+
+      return Promise.resolve({ ...COURSE, title: { "en-US": "Typed title" }, updatedAt: REFRESHED_AT })
+    })
+
+    await typeTitle({ title: "Typed title", user })
+    await user.click(screen.getByRole("button", { name: labels.form.save }))
+    await waitFor(() => {
+      expect(queryClient.getMutationCache().find({ mutationKey: COURSE_MUTATION_KEYS.UPDATE })).toBeDefined()
+    })
+    await act(release)
+    await waitFor(() => {
+      expect(queryClient.isMutating()).toBe(0)
+    })
+
+    expect(events).toStrictEqual([COURSE_EDITOR_EVENT.CHANGE_SAVED, COURSE_EDITOR_EVENT.WRITTEN, COURSE_EDITOR_EVENT.REFETCHED])
   })
 })

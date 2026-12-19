@@ -3,6 +3,7 @@ import { useSyncExternalStore } from "react"
 import { MutationObserver, type MutationOptions, type QueryClient, useQueryClient } from "@tanstack/react-query"
 
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
+import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { cancelVideoUploadMutation } from "~/src/modules/video-upload/use-cases/cancel-video-upload"
 import { completeVideoUploadMutation } from "~/src/modules/video-upload/use-cases/complete-video-upload"
 import { startVideoUploadMutation } from "~/src/modules/video-upload/use-cases/start-video-upload"
@@ -173,7 +174,11 @@ const transfer = async ({
     ),
   )
   controller.signal.throwIfAborted()
-  await run({ options: completeVideoUploadMutation, queryClient, variables: { uploadId: started.uploadId } })
+  await run({
+    options: courseEditorMutation({ ...completeVideoUploadMutation, queryClient }),
+    queryClient,
+    variables: { uploadId: started.uploadId },
+  })
 }
 
 export const uploadLessonVideo = async ({ file, lessonId, queryClient }: { file: File; lessonId: string; queryClient: QueryClient }) => {
@@ -184,7 +189,6 @@ export const uploadLessonVideo = async ({ file, lessonId, queryClient }: { file:
 
   try {
     await transfer({ controller, file, lessonId, queryClient })
-    await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
     publish({ lessonId, upload: undefined })
   } catch (error) {
     if (controllers.get(lessonId) === controller) {

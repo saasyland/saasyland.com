@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from "@testing-library/react"
+import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -21,6 +21,7 @@ import type { Course } from "~/src/modules/course/course.types"
 import type { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
 import type { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload-course-cover"
 
+import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { CourseCoverCard } from "~/src/presentation/components/custom/admin/courses/course-cover-card"
 
@@ -69,6 +70,7 @@ const renderCard = (course: Course["select"] = COURSE) => {
   return {
     ...renderAdmin({ path: `/admin/courses/${COURSE_ID}`, queryClient, ui: <CourseCoverCard course={course} /> }),
     invalidateQueries,
+    queryClient,
     user: userEvent.setup({ delay: null }),
   }
 }
@@ -199,6 +201,29 @@ describe("course cover card", () => {
     })
     expect(mocks.remove.mock.calls[0]?.[0]).toStrictEqual({ courseId: COURSE_ID })
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
+  })
+
+  it("removes the cover only after a curriculum change saving ahead of it, and refetches the course once, after both", async () => {
+    const { queryClient, user } = renderCard({ ...COURSE, cover: COVER })
+    const { events, release } = holdCourseEditorChange(queryClient)
+    mocks.remove.mockImplementation(() => {
+      events.push(COURSE_EDITOR_EVENT.WRITTEN)
+
+      return Promise.resolve({ id: COURSE_ID })
+    })
+
+    await user.click(screen.getByRole("button", { name: messages.remove }))
+    await user.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: messages.removeDialog.confirm }))
+    await waitFor(() => {
+      expect(queryClient.getMutationCache().find({ mutationKey: COURSE_MUTATION_KEYS.REMOVE_COVER })).toBeDefined()
+    })
+    await act(release)
+    await waitFor(() => {
+      expect(queryClient.isMutating()).toBe(0)
+    })
+
+    expect(events).toStrictEqual([COURSE_EDITOR_EVENT.CHANGE_SAVED, COURSE_EDITOR_EVENT.WRITTEN, COURSE_EDITOR_EVENT.REFETCHED])
+    expect(toast.success).toHaveBeenCalledWith(messages.removed)
   })
 
   it("explains a removal that failed", async () => {

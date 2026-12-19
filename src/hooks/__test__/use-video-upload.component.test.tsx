@@ -17,6 +17,8 @@ import { LOCAL_UPLOAD_PHASE, uploadLessonVideo, useVideoUpload } from "~/src/hoo
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
+import { COURSE_EDITOR_EVENT, holdCourseEditorChange } from "~/src/presentation/components/custom/admin/__test__/courses.fixtures"
+
 const server = vi.hoisted(() => ({
   cancel: vi.fn<NonNullable<typeof cancelVideoUploadMutation.mutationFn>>(),
   complete: vi.fn<NonNullable<typeof completeVideoUploadMutation.mutationFn>>(),
@@ -104,6 +106,25 @@ describe("useVideoUpload", () => {
     expect(server.complete).toHaveBeenCalledWith({ uploadId: UPLOAD_ID }, expect.anything())
     expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: COURSE_QUERY_KEYS.ALL })
     expect(result.current.upload).toBeUndefined()
+  })
+
+  it("completes an upload only after a curriculum change saving ahead of it, and refetches the course once, after both", async () => {
+    const queryClient = new QueryClient({ defaultOptions: { mutations: { retry: false } } })
+    const { events, release } = holdCourseEditorChange(queryClient)
+    server.complete.mockImplementation(() => {
+      events.push(COURSE_EDITOR_EVENT.WRITTEN)
+
+      return Promise.resolve({ uploadId: UPLOAD_ID })
+    })
+
+    const uploading = uploadLessonVideo({ file: recording(), lessonId: LESSON_ID, queryClient })
+    await waitFor(() => {
+      expect(queryClient.getMutationCache().find({ mutationKey: VIDEO_UPLOAD_MUTATION_KEYS.COMPLETE })).toBeDefined()
+    })
+    await release()
+    await uploading
+
+    expect(events).toStrictEqual([COURSE_EDITOR_EVENT.CHANGE_SAVED, COURSE_EDITOR_EVENT.WRITTEN, COURSE_EDITOR_EVENT.REFETCHED])
   })
 
   it("shows the bytes sent, warns before leaving the page and resumes from the parts the server has", async () => {

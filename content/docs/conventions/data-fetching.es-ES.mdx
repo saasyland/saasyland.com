@@ -105,11 +105,11 @@ Un componente expande las opciones de mutación en `useMutation` y solo añade s
 
 ```tsx
 const update = useMutation({
-  ...updateCourseMutation,
-  onError,
+  ...updateLessonMutation,
+
   onSuccess: async () => {
     await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-    toast.success(t("saved"))
+    toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
   },
 })
 ```
@@ -124,7 +124,7 @@ La aplicación llama a `setQueryData` solo en los cuatro casos de abajo; tras cu
 
 - **Datos que devolvió el servidor.** `replace-license-key-button.tsx` guarda la clave que devuelve `replaceLicenseKey`, una [actualización a partir de la respuesta de una mutación](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` en `get-lesson.ts` guarda la respuesta de la propia consulta de la lección, que obtiene por su cuenta para una precarga, salvo que `getLesson` responda con `withheld: true`.
 - **Un elemento que el servidor eliminó, cuando la fuente lee de una réplica con retraso.** `deactivate-activation-button.tsx` quita el dispositivo liberado de la lista en caché en cuanto `deactivateLicense` tiene éxito, porque Polar todavía puede listarlo durante un momento ([Pantallas del área de clientes](/docs/features/licences#customer-screens)).
-- **Una actualización optimista.** `curriculum-editor.tsx` muestra el nuevo orden antes de que responda el guardado y restaura el orden anterior si el guardado falla, como describe la guía de [actualizaciones optimistas](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) de TanStack Query. Cada cambio del temario, un movimiento, un capítulo añadido, editado o eliminado, o una lección añadida o eliminada, pasa por `courseEditorMutation` en `src/modules/course/course.utils.ts`. La función les da un mismo [ámbito](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), así que se ejecutan uno tras otro, e invalida solo cuando termina el último, antes de los callbacks propios de ese cambio, de modo que ninguna recarga muestra el orden del servidor mientras un movimiento aún se guarda.
+- **Una actualización optimista.** `curriculum-editor.tsx` muestra el nuevo orden antes de que responda el guardado y restaura el orden anterior si el guardado falla, como describe la guía de [actualizaciones optimistas](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) de TanStack Query. Cada cambio del editor del curso, un movimiento, un capítulo añadido, editado o eliminado, una lección añadida o eliminada, los detalles o la portada del curso guardados, o el final de la subida del vídeo de una lección, pasa por `courseEditorMutation` en `src/modules/course/course.utils.ts`. La función les da un mismo [ámbito](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes), así que se ejecutan uno tras otro, e invalida solo cuando termina el último, antes de los callbacks propios de ese cambio, de modo que ninguna recarga muestra el orden del servidor mientras un movimiento aún se guarda.
 - **La sesión.** Cuando cambia el usuario con sesión iniciada, `loadRouteSession` en `auth.routes.ts` elimina los datos del usuario anterior con `removeUserData` y guarda la nueva sesión, para que ningún dato privado sobreviva a un cierre de sesión o a un cambio de cuenta. Consulta [Consultas públicas](#public-queries).
 
 Para el dispositivo liberado, el botón cancela primero una lectura de la clave que aún esté en curso, como hace la guía de actualizaciones optimistas de TanStack Query, para que su respuesta no devuelva el dispositivo a la lista. Después filtra con un updater la lista que guarda la caché, no la que renderizó:

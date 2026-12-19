@@ -115,7 +115,30 @@ const update = useMutation({
 - 変更されたデータを表示するすべての画面をカバーする、最も狭いプレフィックスを無効化します。チャプターとレッスンのミューテーションは `COURSE_QUERY_KEYS.ALL` を無効化します。コースエディターと公開のコースページの両方がそれらを表示するためです。`useLessonProgress` は、レッスンが完了したときにだけ、`COURSE_QUERY_KEYS.DETAIL` のみを無効化します。
 - ページを離れたりダイアログを閉じたりする前に無効化を await し、次の画面が新しいデータで描画されるようにします。
 - エラーは `useErrorMessage()` で処理します。[サーバー関数とエラー](/docs/conventions/server-functions)を参照してください。
-- 結果を偽装するためにキャッシュを手作業で更新してはいけません。唯一の例外はセッションです。サインイン中のユーザーが変わると、`auth.routes.ts` の `loadRouteSession` が `removeUserData` で前のユーザーのデータを削除し、新しいセッションを保存するため、サインアウトやアカウントの切り替えの後に非公開のデータが残ることはありません。[公開クエリ](#public-queries)を参照してください。
+
+## キャッシュを手作業で書き込む
+
+コンポーネントが `setQueryData` を呼ぶのは次の 4 つの場合だけです。それ以外の書き込みの後は、上のとおり無効化します。TanStack Query は 1 つ目と 3 つ目を[ミューテーションの応答による更新](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses)と[楽観的更新](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates)として説明しています。
+
+- **サーバーが返したデータ。** `replace-license-key-button.tsx` は `replaceLicenseKey` が返すキーを保存し、`get-lesson.ts` の `loadLesson` はプリロードで `getLesson` が返すレッスンを保存します。
+- **読み取り元のレプリカが遅れるときに、サーバーが削除した項目。** `deactivate-activation-button.tsx` は、`deactivateLicense` が成功すると、解放した端末をキャッシュの一覧から外します。Polar は少しの間その端末を載せたままのことがあるからです（[顧客向け画面](/docs/features/licences#customer-screens)）。
+- **楽観的更新。** `curriculum-editor.tsx` は保存の応答より先に新しい順序を表示し、保存に失敗すると前の順序に戻し、そのスコープで最後の並べ替えが完了したときに無効化します。
+- **セッション。** サインイン中のユーザーが変わると、`auth.routes.ts` の `loadRouteSession` が `removeUserData` で前のユーザーのデータを削除し、新しいセッションを保存するため、サインアウトやアカウントの切り替えの後に非公開のデータが残ることはありません。[公開クエリ](#public-queries)を参照してください。
+
+解放した端末について、ボタンはまず、まだ実行中のキーの読み込みを取り消します。TanStack Query の楽観的更新のガイドと同じ手順で、その応答で端末が一覧に戻らないようにするためです。続いて、描画した一覧ではなく、キャッシュが保持している一覧を updater で絞り込みます。
+
+```tsx title="src/presentation/components/custom/app/deactivate-activation-button.tsx"
+    onSuccess: async () => {
+      await queryClient.cancelQueries({ queryKey: activationsQuery.queryKey })
+      queryClient.setQueryData(
+        activationsQuery.queryKey,
+        (current) => current && { ...current, activations: current.activations.filter(({ id }) => id !== activationId) },
+      )
+      toast.success(t("success"))
+    },
+```
+
+失敗したときに元に戻す楽観的更新を除き、サーバーが確認していないデータは決して書き込まないでください。
 
 ## 関連ページ
 

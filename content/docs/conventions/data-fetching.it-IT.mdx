@@ -115,7 +115,30 @@ const update = useMutation({
 - Invalida il prefisso più ristretto che copre ogni schermata che mostra i dati modificati. Le mutation di capitoli e lezioni invalidano `COURSE_QUERY_KEYS.ALL`, perché li mostrano l’editor dei corsi e le pagine pubbliche dei corsi. `useLessonProgress` invalida solo `COURSE_QUERY_KEYS.DETAIL`, e solo quando una lezione viene completata.
 - Attendi l’invalidazione prima di navigare altrove o di chiudere una finestra di dialogo, così la schermata successiva mostra dati aggiornati.
 - Gli errori passano per `useErrorMessage()`; vedi [Server function ed errori](/docs/conventions/server-functions).
-- Non aggiornare mai la cache a mano per simulare un risultato. L’unica eccezione è la sessione: quando cambia l’utente che ha effettuato l’accesso, `loadRouteSession` in `auth.routes.ts` rimuove i dati dell’utente precedente con `removeUserData` e salva la nuova sessione, così nessun dato privato sopravvive a un logout o a un cambio di account. Vedi [Query pubbliche](#public-queries).
+
+## Scrivere la cache a mano
+
+Un componente chiama `setQueryData` solo nei quattro casi qui sotto; dopo qualsiasi altra scrittura invalida, come sopra. TanStack Query descrive il primo e il terzo come [aggiornamenti dalle risposte delle mutation](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses) e [aggiornamenti ottimistici](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates).
+
+- **Dati restituiti dal server.** `replace-license-key-button.tsx` salva la chiave che `replaceLicenseKey` restituisce, e `loadLesson` in `get-lesson.ts` salva la lezione che `getLesson` restituisce per un precaricamento.
+- **Un elemento eliminato dal server, quando la sorgente legge da una replica in ritardo.** `deactivate-activation-button.tsx` toglie il dispositivo liberato dall’elenco in cache appena `deactivateLicense` riesce, perché Polar per un attimo può ancora elencarlo ([Schermate per i clienti](/docs/features/licences#customer-screens)).
+- **Un aggiornamento ottimistico.** `curriculum-editor.tsx` mostra il nuovo ordine prima che il salvataggio risponda, ripristina l’ordine precedente se il salvataggio fallisce e invalida quando termina l’ultimo riordino del suo scope.
+- **La sessione.** Quando cambia l’utente che ha effettuato l’accesso, `loadRouteSession` in `auth.routes.ts` rimuove i dati dell’utente precedente con `removeUserData` e salva la nuova sessione, così nessun dato privato sopravvive a un logout o a un cambio di account. Vedi [Query pubbliche](#public-queries).
+
+Per il dispositivo liberato, il pulsante annulla prima una lettura della chiave ancora in corso, come fa la guida agli aggiornamenti ottimistici di TanStack Query, così la sua risposta non riporta il dispositivo nell’elenco. Poi filtra con un updater l’elenco che la cache contiene, non quello che ha renderizzato:
+
+```tsx title="src/presentation/components/custom/app/deactivate-activation-button.tsx"
+    onSuccess: async () => {
+      await queryClient.cancelQueries({ queryKey: activationsQuery.queryKey })
+      queryClient.setQueryData(
+        activationsQuery.queryKey,
+        (current) => current && { ...current, activations: current.activations.filter(({ id }) => id !== activationId) },
+      )
+      toast.success(t("success"))
+    },
+```
+
+Al di fuori di un aggiornamento ottimistico che torna indietro in caso di errore, non scrivere mai dati che il server non ha confermato.
 
 ## Pagine correlate
 

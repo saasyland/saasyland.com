@@ -74,14 +74,15 @@ export const filterBlogPosts = <TPost extends ArchivePost>({
   tag: BlogTag | undefined
 }): TPost[] => {
   const terms = searchTerms({ locale, query })
+  const tagged = typeof tag === "string" ? posts.filter(({ tags }) => tags.includes(tag)) : posts
 
-  return posts.filter((post) => {
+  return tagged.filter((post) => {
     const text = normalizeSearchText({
       locale,
       text: [post.title, post.summary ?? "", ...post.tags, ...post.tags.map((postTag) => label(postTag))].join(" "),
     })
 
-    return (tag === undefined || post.tags.includes(tag)) && terms.every((term) => text.includes(term))
+    return terms.every((term) => text.includes(term))
   })
 }
 

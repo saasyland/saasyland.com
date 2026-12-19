@@ -30,13 +30,11 @@ class TestHTMLRewriter implements HTMLRewriter {
   }
 }
 
-const requestWith = (cookie?: string): Request =>
-  new Request("https://localhost/", cookie === undefined ? {} : { headers: { Cookie: cookie } })
+const requestWith = (cookie: string): Request => new Request("https://localhost/", { headers: { Cookie: cookie } })
 
 const [plainName, secureName] = SESSION_COOKIE_NAMES
 
 const COOKIE_HEADERS = [
-  undefined,
   "",
   `${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.EMAIL}`,
   `${plainName}=token.signature`,
@@ -58,6 +56,13 @@ describe("the session cookie", () => {
     const request = requestWith(cookie)
 
     expect(carriesSessionCookie(request)).toBe(getSessionCookie(request, { cookiePrefix: APP_SLUG }) !== null)
+  })
+
+  it("is not found in a request without a Cookie header, nor does Better Auth's own check find it", () => {
+    const request = new Request("https://localhost/")
+
+    expect(carriesSessionCookie(request)).toBe(false)
+    expect(getSessionCookie(request, { cookiePrefix: APP_SLUG })).toBeNull()
   })
 })
 

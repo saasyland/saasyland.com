@@ -7,8 +7,6 @@ import { useTranslations } from "use-intl/react"
 import { loadBlogIndex } from "virtual:content-indexes"
 
 import { relatedBlogPosts, toBlogPostLink, toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-import type { BlogIndex, BlogPost } from "~/src/integrations/fumadocs/fumadocs.indexes"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -35,32 +33,16 @@ import { StructuredData } from "~/src/presentation/components/custom/structured-
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const toPostData = ({ locale, post, posts }: { locale: SupportedLocale; post: BlogPost; posts: BlogIndex }) => {
-  const { author, description, image, imageAlt, metaDescription, metaTitle, path, toc, updated } = post
+const SEARCH = { enabled: false }
 
-  return {
-    ...toBlogPostSummary({ locale, post }),
-    author,
-    description,
-    image,
-    imageAlt,
-    metaDescription,
-    metaTitle,
-    path,
-    related: relatedBlogPosts({ locale, post, posts }),
-    toc,
-    updated,
-  }
-}
-
-const SEARCH = { enabled: false } as const
-const THEME = { enabled: false } as const
+const THEME = { enabled: false }
 
 const BlogPostPage = (): JSX.Element => {
-  const { locale, post, section } = Route.useLoaderData()
-  const content = blogContent.useContent(post.path)
   const t = useTranslations("pages.blog")
   const i18n = useFumadocsI18n()
+
+  const { locale, post, section } = Route.useLoaderData()
+  const content = blogContent.useContent(post.path)
 
   const tags = post.tags.map((tag) => t(`tags.${tag}`))
   const structuredData = buildBlogPostStructuredData({
@@ -155,10 +137,24 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
 
     await blogContent.preload(post.path)
 
+    const { author, description, image, imageAlt, metaDescription, metaTitle, path, toc, updated } = post
+
     return {
-      author: pageAuthor(post.author),
+      author: pageAuthor(author),
       locale,
-      post: toPostData({ locale, post, posts }),
+      post: {
+        ...toBlogPostSummary({ locale, post }),
+        author,
+        description,
+        image,
+        imageAlt,
+        metaDescription,
+        metaTitle,
+        path,
+        related: relatedBlogPosts({ locale, post, posts }),
+        toc,
+        updated,
+      },
       posts: posts.map((other) => toBlogPostLink({ post: other, locale })),
       section: blog.title,
     }

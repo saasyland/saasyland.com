@@ -84,27 +84,27 @@ const TAGS = {
 }
 
 const OpenSourcePage = (): JSX.Element => {
-  const t = useTranslations(NAMESPACE)
+  const t = useTranslations()
   const locale = getCurrentLocale()
   const format = useFormatter()
-  const tNavigation = useTranslations()
   const cli = useSectionLink({ hash: CLI_SECTION_ID, to: ROUTES.OPEN_SOURCE })
-  const sections = format.list(ADMIN_NAVIGATION.flatMap(({ items }) => items).map(({ label }) => tNavigation(label)))
+
+  const sections = format.list(ADMIN_NAVIGATION.flatMap(({ items }) => items).map(({ label }) => t(label)))
 
   const values = { ...REPOSITORY_FACTS, sections }
   const structuredData = buildWebPageStructuredData({
     about: [SOURCE_CODE],
-    breadcrumb: t("breadcrumb"),
-    description: t("metadata.description", METADATA_VALUES),
+    breadcrumb: t("pages.open-source.breadcrumb"),
+    description: t("pages.open-source.metadata.description", METADATA_VALUES),
     locale,
     pathname: ROUTES.OPEN_SOURCE,
-    title: t("metadata.title"),
+    title: t("pages.open-source.metadata.title"),
   })
 
   return (
     <>
       <StructuredData data={structuredData} />
-      <ContentPage lead={t("lead", REPOSITORY_FACTS)} title={t("title")}>
+      <ContentPage lead={t("pages.open-source.lead", REPOSITORY_FACTS)} title={t("pages.open-source.title")}>
         <ProductActions>
           <RepositoryButtonGroup starsClassName={ctaVariants({ variant: "primary" })} variant="default">
             <AnchorButton
@@ -115,47 +115,55 @@ const OpenSourcePage = (): JSX.Element => {
               variant="default"
             >
               <Github className="size-3.5 shrink-0" />
-              {t("ctaPrimary")}
+              {t("pages.open-source.ctaPrimary")}
             </AnchorButton>
           </RepositoryButtonGroup>
           <a {...cli} className={ctaVariants({ variant: "secondary" })}>
-            {t("ctaSecondary")}
+            {t("pages.open-source.ctaSecondary")}
             <ArrowGlyph />
           </a>
         </ProductActions>
         <CommandCard
           command={CLONE_COMMAND}
-          copiedLabel={t("command.copied")}
-          copyLabel={t("command.copy")}
-          label={t("command.label")}
-          note={t.rich("command.note", TAGS)}
+          copiedLabel={t("pages.open-source.command.copied")}
+          copyLabel={t("pages.open-source.command.copy")}
+          label={t("pages.open-source.command.label")}
+          note={t.rich("pages.open-source.command.note", TAGS)}
         />
       </ContentPage>
 
-      <ProductSection lead={t("includes.lead")} title={t("includes.title")}>
+      <ProductSection lead={t("pages.open-source.includes.lead")} title={t("pages.open-source.includes.title")}>
         <ProductItems
-          items={INCLUDED.map((id) => ({ body: t(`includes.items.${id}.body`, values), id, label: t(`includes.items.${id}.label`) }))}
+          items={INCLUDED.map((id) => ({
+            body: t(`pages.open-source.includes.items.${id}.body`, values),
+            id,
+            label: t(`pages.open-source.includes.items.${id}.label`),
+          }))}
         />
       </ProductSection>
 
-      <ProductSection id={CLI_SECTION_ID} lead={t("cli.lead")} title={t("cli.title")}>
+      <ProductSection id={CLI_SECTION_ID} lead={t("pages.open-source.cli.lead")} title={t("pages.open-source.cli.title")}>
         <CloneOrGenerate />
       </ProductSection>
 
-      <ProductSection lead={t.rich("licence.body", TAGS)} title={t("licence.title")} />
+      <ProductSection lead={t.rich("pages.open-source.licence.body", TAGS)} title={t("pages.open-source.licence.title")} />
 
-      <ProductSection title={t("faq.title")}>
+      <ProductSection title={t("pages.open-source.faq.title")}>
         <FaqList
-          entries={QUESTIONS.map((id) => ({ answer: t.rich(`faq.items.${id}.answer`, TAGS), id, question: t(`faq.items.${id}.question`) }))}
+          entries={QUESTIONS.map((id) => ({
+            answer: t.rich(`pages.open-source.faq.items.${id}.answer`, TAGS),
+            id,
+            question: t(`pages.open-source.faq.items.${id}.question`),
+          }))}
         />
       </ProductSection>
 
-      <ProductCallToAction lead={t.rich("cta.lead", TAGS)} title={t("cta.title")}>
+      <ProductCallToAction lead={t.rich("pages.open-source.cta.lead", TAGS)} title={t("pages.open-source.cta.title")}>
         <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>
-          {t("cta.primary")}
+          {t("pages.open-source.cta.primary")}
         </CtaLink>
         <CtaLink variant="secondary" to={ROUTES.TANSTACK_START}>
-          {t("cta.secondary")}
+          {t("pages.open-source.cta.secondary")}
           <ArrowGlyph />
         </CtaLink>
       </ProductCallToAction>

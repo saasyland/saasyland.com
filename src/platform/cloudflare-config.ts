@@ -44,7 +44,7 @@ export const resourceIds = (mode: string): { readonly binding: string; readonly 
     return []
   })
 
-const resourceOf = ({ binding, mode }: { binding: string; mode: string }): string => {
+const resourceOf = ({ binding, mode }: { readonly binding: string; readonly mode: string }): string => {
   const resource = resourceIds(mode).find((entry) => entry.binding === binding)?.resource
   if (resource === undefined) {
     throw new Error(`cloudflare.config.ts names no resource for the ${binding} binding in the ${mode} mode`)

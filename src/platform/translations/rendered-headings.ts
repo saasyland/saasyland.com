@@ -133,9 +133,9 @@ export const renderedKeys = ({
   readsKey,
   usage,
 }: {
-  keys: readonly string[]
-  readsKey: (read: KeyRead, key: string) => boolean
-  usage: TranslationUsage
+  readonly keys: readonly string[]
+  readonly readsKey: (read: KeyRead, key: string) => boolean
+  readonly usage: TranslationUsage
 }): RenderedKey[] => {
   const kindOf = pageKindOf(usage.components)
 
@@ -173,9 +173,9 @@ export const headingPunctuationProblems = ({
   messages,
   rendered,
 }: {
-  keys: readonly string[]
-  messages: ReadonlyMap<SupportedLocale, AbstractIntlMessages>
-  rendered: readonly RenderedKey[]
+  readonly keys: readonly string[]
+  readonly messages: ReadonlyMap<SupportedLocale, AbstractIntlMessages>
+  readonly rendered: readonly RenderedKey[]
 }): string[] => {
   const checks = [
     ...rendered.map((placement) => ({ endsSentence: endsSentence(placement), key: placement.key, where: placement.where })),

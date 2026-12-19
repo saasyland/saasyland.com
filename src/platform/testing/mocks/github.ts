@@ -97,7 +97,15 @@ const nextSha = (): string => {
   return objects.toString(16).padStart(SHA_LENGTH, "0")
 }
 
-const commitTree = ({ files, message, parent }: { files: ReadonlyMap<string, string>; message: string; parent: string | undefined }) => {
+const commitTree = ({
+  files,
+  message,
+  parent,
+}: {
+  readonly files: ReadonlyMap<string, string>
+  readonly message: string
+  readonly parent: string | undefined
+}) => {
   const tree = nextSha()
   trees.set(tree, files)
   const sha = nextSha()

@@ -116,7 +116,15 @@ const listFiles = async (directory: string): Promise<string[]> => {
   return entries.filter((entry) => entry.isFile()).map((entry) => relative(directory, join(entry.parentPath, entry.name)))
 }
 
-const copyCaption = async ({ locale, output, path }: { locale: string; output: string; path: string }): Promise<void> => {
+const copyCaption = async ({
+  locale,
+  output,
+  path,
+}: {
+  readonly locale: string
+  readonly output: string
+  readonly path: string
+}): Promise<void> => {
   const contents = await readFile(path, "utf8")
   if (extname(path) !== ".vtt" || !contents.startsWith(WEBVTT_SIGNATURE)) {
     throw new Error(`${path} is not a WebVTT file`)

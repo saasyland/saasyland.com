@@ -45,7 +45,7 @@ export const literalType = (value: unknown): string => {
   return JSON.stringify(value)
 }
 
-const valueSource = ({ json, parsed }: { json: string; parsed: boolean }): string => {
+const valueSource = ({ json, parsed }: { readonly json: string; readonly parsed: boolean }): string => {
   if (parsed) {
     return `JSON.parse(${toScriptJson(json)})`
   }

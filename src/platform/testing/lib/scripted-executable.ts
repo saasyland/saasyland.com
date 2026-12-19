@@ -20,7 +20,13 @@ export interface ScriptedExecutable extends FakeExecutable {
   readonly inputs: () => string[]
 }
 
-export const createScriptedExecutable = ({ answers, name }: { answers: readonly ScriptedAnswer[]; name: string }): ScriptedExecutable => {
+export const createScriptedExecutable = ({
+  answers,
+  name,
+}: {
+  readonly answers: readonly ScriptedAnswer[]
+  readonly name: string
+}): ScriptedExecutable => {
   const inputs = join(createContentDirectory({ [INPUTS_FILE]: "" }), INPUTS_FILE)
   const fake = createFakeExecutable({
     name,

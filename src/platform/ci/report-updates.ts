@@ -182,10 +182,10 @@ export const findUpdates = async ({
   root,
   updateSkills,
 }: {
-  latestOf: LatestVersion
-  releaseOf: LatestRelease
-  root: string
-  updateSkills: () => number
+  readonly latestOf: LatestVersion
+  readonly releaseOf: LatestRelease
+  readonly root: string
+  readonly updateSkills: () => number
 }): Promise<Updates> => {
   const packages = await outdatedDependencies({ dependencies: readDependencies(root), latestOf })
   const actions = outdatedActions({ latestOf: releaseOf, root })

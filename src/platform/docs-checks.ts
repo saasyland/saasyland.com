@@ -55,7 +55,15 @@ export const codeBlocksOf = (source: string): { blocks: CodeBlock[]; prose: Pros
   return { blocks, prose }
 }
 
-export const gitOutput = ({ args, input = "", root }: { args: readonly string[]; input?: string; root: string }): string => {
+export const gitOutput = ({
+  args,
+  input = "",
+  root,
+}: {
+  readonly args: readonly string[]
+  readonly input?: string
+  readonly root: string
+}): string => {
   const { status, stderr, stdout } = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), args, {
     cwd: root,
     encoding: "utf8",
@@ -75,7 +83,7 @@ export const trackedFiles = (root: string): string[] =>
     .split("\0")
     .filter((file) => file.length > 0)
 
-export const reportedStatus = ({ passed, problems }: { passed: string; problems: readonly string[] }): number => {
+export const reportedStatus = ({ passed, problems }: { readonly passed: string; readonly problems: readonly string[] }): number => {
   if (problems.length > 0) {
     console.error(problems.join("\n"))
 

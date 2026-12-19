@@ -50,7 +50,7 @@ export const stubImageEncoding = ({
       return context
     }
 
-    convertToBlob({ type }: { type: string }) {
+    convertToBlob({ type }: { readonly type: string }) {
       return Promise.resolve(new Blob([String(this.width)], { type: encodes.includes(type) ? type : FALLBACK_TYPE }))
     }
   }

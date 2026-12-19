@@ -41,10 +41,19 @@ const ABBREVIATION_BEFORE_NUMBER = /(?<![\p{L}\p{N}])\p{Lu}{2,}[ \u202F]\p{N}+/g
 
 const SPACE_BEFORE_PERCENT = new RegExp(`(?<=\\p{N})[${SPACES.map(({ space }) => space).join("")}](?=${PERCENT_SIGN})`, "gu")
 
-const problem = ({ locale, mark, name, side }: { locale: SupportedLocale; mark: string; name: string; side: string }): string =>
-  `puts ${name} ${side} “${mark}” where ${locale} needs a no-break space, U+00A0`
+const problem = ({
+  locale,
+  mark,
+  name,
+  side,
+}: {
+  readonly locale: SupportedLocale
+  readonly mark: string
+  readonly name: string
+  readonly side: string
+}): string => `puts ${name} ${side} “${mark}” where ${locale} needs a no-break space, U+00A0`
 
-export const noBreakSpaceProblems = ({ locale, text }: { locale: SupportedLocale; text: string }): string[] => {
+export const noBreakSpaceProblems = ({ locale, text }: { readonly locale: SupportedLocale; readonly text: string }): string[] => {
   const { after, before }: NoBreakSpaceMarks = NO_BREAK_SPACES[locale]
   const placements = [
     ...before.map((mark) => ({ mark, sequence: (space: string): string => `${space}${mark}`, side: "before" })),
@@ -56,7 +65,7 @@ export const noBreakSpaceProblems = ({ locale, text }: { locale: SupportedLocale
   )
 }
 
-export const percentSpaceProblems = ({ locale, text }: { locale: SupportedLocale; text: string }): string[] => {
+export const percentSpaceProblems = ({ locale, text }: { readonly locale: SupportedLocale; readonly text: string }): string[] => {
   const { before }: NoBreakSpaceMarks = NO_BREAK_SPACES[locale]
 
   if (before.includes(PERCENT_SIGN)) {

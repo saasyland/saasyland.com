@@ -8,7 +8,7 @@ import { codeUnitOrder } from "~/src/lib/sort-order"
 
 const NO_BREAK_SPACE = " "
 
-const problem = ({ context, version }: { context: string; version: string }): string =>
+const problem = ({ context, version }: { readonly context: string; readonly version: string }): string =>
   `writes ${version} in “${context}” without its package right before it: an exact version follows the package's name in a code span, with at most one of “to”, “from”, “at” between them`
 
 describe("VERSION_CONNECTORS", () => {

@@ -50,7 +50,7 @@ const configWith = ({
   hookTimeout = 4000,
   lines = 90,
   reporter = ["text", "json-summary"],
-}: { exclude?: string[]; hookTimeout?: number; lines?: number; reporter?: string[] } = {}) => ({
+}: { readonly exclude?: string[]; readonly hookTimeout?: number; readonly lines?: number; readonly reporter?: string[] } = {}) => ({
   fmt: { printWidth: 120, tabWidth: 4 },
   lint: {
     rules: {

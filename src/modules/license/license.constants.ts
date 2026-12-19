@@ -86,6 +86,8 @@ export const LICENSE_CHECKOUT_METADATA = {
 
 export const LICENSE_API_RETRY_AFTER_SECONDS = 30
 
+export const LICENSE_ACTIVATION_LOCK = { ATTEMPTS: 40, KIND: "cli-activation", POLL_MS: 250, SECONDS: 10 } as const
+
 export const LICENSE_POLL_MS = {
   KEY: 2000,
   SETUP: 5000,
@@ -161,3 +163,5 @@ export const LICENSE_EMAIL_PURPOSE = {
 } as const
 
 export const LICENSE_KEY_REPLACEMENT_RATE_LIMIT_KIND = "replace-licence-key"
+
+export const LICENSE_KEY_REPLACEMENT_LOCK = { ATTEMPTS: 40, KIND: "licence-key-replacement", POLL_MS: 250, SECONDS: 10 } as const

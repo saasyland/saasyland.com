@@ -4,8 +4,8 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
-import { seedPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
-import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
+import { POLAR_API, seedPolarLicenseKey } from "~/src/platform/testing/mocks/polar"
+import { fetchFromProviders, takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { auth } from "~/src/integrations/better-auth/auth.server"
@@ -16,10 +16,14 @@ import { POLAR_LICENSE_KEY_STATUS } from "~/src/integrations/polar/polar.constan
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { auditLog } from "~/src/modules/audit-log/audit-log.schema"
-import { LICENSE_STATUS, LICENSE_TIER, type LicenseStatus } from "~/src/modules/license/license.constants"
+import { LICENSE_KEY_REPLACEMENT_LOCK, LICENSE_STATUS, LICENSE_TIER, type LicenseStatus } from "~/src/modules/license/license.constants"
 import { license } from "~/src/modules/license/license.schema"
+import { licenseLockCounter } from "~/src/modules/license/use-cases/hold-license-lock"
 import { replaceLicenseKeyMutation } from "~/src/modules/license/use-cases/replace-license-key"
+import { countRequest, releaseRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { user } from "~/src/modules/user/user.schema"
+
+import { wait } from "~/src/lib/duration"
 
 const OWNER_ID = "01900000-0000-7000-8000-0000000000c5"
 const LICENSE_KEY_ID = "lk_replace-owner"
@@ -53,6 +57,53 @@ const storedKey = async (): Promise<string | null | undefined> => {
   return row?.key
 }
 
+const ROTATION = new URLPattern({ pathname: POLAR_API.LICENSE_KEY_ROTATION })
+const SECOND_REQUEST_GRACE_MS = 200
+
+const answerRotationsLastFirst = (): { readonly rotations: () => number } => {
+  const held: Promise<Response>[] = []
+  const { promise: bothArrived, resolve } = Promise.withResolvers<void>()
+  vi.stubGlobal("fetch", async (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    const request = new Request(input, init)
+
+    if (!ROTATION.test(request.url)) {
+      return fetchFromProviders(request)
+    }
+
+    const answer = fetchFromProviders(request)
+    held.push(answer)
+
+    if (held.length > 1) {
+      resolve()
+
+      return answer
+    }
+
+    await Promise.race([bothArrived, wait(SECOND_REQUEST_GRACE_MS)])
+    await Promise.all(held)
+
+    return answer
+  })
+
+  return { rotations: () => held.length }
+}
+
+const REPLACED = "replaced"
+const LOCK = licenseLockCounter({ lock: LICENSE_KEY_REPLACEMENT_LOCK, polarLicenseKeyId: LICENSE_KEY_ID })
+
+const replaceWhileLocked = async (meanwhile: () => Promise<void>): Promise<string> => {
+  await countRequest(LOCK)
+  vi.useFakeTimers({ toFake: ["setTimeout"] })
+  const outcome = executeMutation({ options: replaceLicenseKeyMutation, variables: undefined })
+    .then(() => REPLACED)
+    .catch(String)
+  await vi.advanceTimersByTimeAsync(LICENSE_KEY_REPLACEMENT_LOCK.POLL_MS)
+  await meanwhile()
+  await vi.runAllTimersAsync()
+
+  return outcome
+}
+
 const auditActions = () => db.select({ action: auditLog.action, actorId: auditLog.actorId, targetId: auditLog.targetId }).from(auditLog)
 
 beforeEach(async () => {
@@ -70,6 +121,8 @@ beforeEach(async () => {
 })
 
 afterEach(() => {
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
   vi.restoreAllMocks()
 })
 
@@ -86,6 +139,45 @@ describe("replaceLicenseKey", () => {
     expect(polarKey.key).toBe(key)
     expect(polarKey.activations.map(({ id }) => id)).toStrictEqual([ACTIVATION.id])
     expect(await auditActions()).toStrictEqual([{ action: AUDIT_LOG_ACTION.REPLACE_LICENSE_KEY, actorId: OWNER_ID, targetId: OWNER_ID }])
+  })
+
+  it("replaces the key once when Replace key is pressed twice, and keeps the key Polar holds", async () => {
+    signIn()
+    await holdLicense()
+    const { rotations } = answerRotationsLastFirst()
+
+    const [first, second] = await Promise.all([
+      executeMutation({ options: replaceLicenseKeyMutation, variables: undefined }),
+      executeMutation({ options: replaceLicenseKeyMutation, variables: undefined }),
+    ])
+
+    const polarKey = await polar.licenseKeys.get(LICENSE_KEY_ID)
+    expect(rotations()).toBe(1)
+    expect([first.key, second.key, await storedKey()]).toStrictEqual([polarKey.key, polarKey.key, polarKey.key])
+    expect(await auditActions()).toHaveLength(1)
+  })
+
+  it("answers CONFLICT and keeps the key while another replacement holds it for the whole wait", async () => {
+    signIn()
+    await holdLicense()
+
+    expect(await replaceWhileLocked(() => Promise.resolve())).toContain(ERROR_CODES.CONFLICT)
+
+    expect(await storedKey()).toBe(OLD_KEY)
+  })
+
+  it("answers NOT_FOUND when the licence lost its key while it waited for another replacement", async () => {
+    signIn()
+    await holdLicense()
+
+    const outcome = await replaceWhileLocked(async () => {
+      await db.update(license).set({ key: null, polarLicenseKeyId: null }).where(eq(license.userId, OWNER_ID))
+      await releaseRateLimit(LOCK.key)
+    })
+
+    expect(outcome).toContain(ERROR_CODES.NOT_FOUND)
+    const polarKey = await polar.licenseKeys.get(LICENSE_KEY_ID)
+    expect(polarKey.key).toBe(OLD_KEY)
   })
 
   it("refuses an account whose email address is not confirmed, which cannot see the key either", async () => {

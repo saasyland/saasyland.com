@@ -4,7 +4,6 @@ import { toast } from "sonner"
 import { encode } from "uqr"
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { TWO_FACTOR_CODE_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
@@ -30,7 +29,6 @@ type User = ReturnType<typeof userEvent.setup>
 type Enabled = Awaited<ReturnType<NonNullable<typeof EnableTwoFactorUseCase.enableTwoFactorMutation.mutationFn>>>
 type Disabled = Awaited<ReturnType<NonNullable<typeof DisableTwoFactorUseCase.disableTwoFactorMutation.mutationFn>>>
 type Regenerated = Awaited<ReturnType<NonNullable<typeof GenerateBackupCodesUseCase.generateBackupCodesMutation.mutationFn>>>
-type Verified = Awaited<ReturnType<NonNullable<typeof VerifyTotpUseCase.verifyTotpMutation.mutationFn>>>
 
 const finishSignIn = vi.hoisted(() => vi.fn<() => Promise<void>>())
 const enableMock = vi.hoisted(() => vi.fn<NonNullable<typeof EnableTwoFactorUseCase.enableTwoFactorMutation.mutationFn>>())
@@ -68,7 +66,6 @@ const NEW_BACKUP_CODE = "new-backup-code"
 const ENABLED: Enabled = { backupCodes: [FIRST_BACKUP_CODE, "second-backup-code"], method: TOTP_METHOD, totpURI: TOTP_URI }
 const DISABLED: Disabled = { status: true }
 const REGENERATED: Regenerated = { backupCodes: [NEW_BACKUP_CODE], status: true }
-const VERIFIED: Verified = { token: "session-token", user: createAuthSessionFixture().user }
 
 const renderCard = (twoFactorEnabled = false) => renderSettings({ session: settingsSession({ twoFactorEnabled }), ui: <TwoFactorCard /> })
 
@@ -153,7 +150,7 @@ beforeEach(() => {
   enableMock.mockReset().mockResolvedValue(ENABLED)
   disableMock.mockReset().mockResolvedValue(DISABLED)
   regenerateMock.mockReset().mockResolvedValue(REGENERATED)
-  verifyMock.mockReset().mockResolvedValue(VERIFIED)
+  verifyMock.mockReset().mockResolvedValue()
   vi.spyOn(toast, "success").mockReturnValue(0)
   vi.spyOn(toast, "error").mockReturnValue(0)
 })
@@ -464,7 +461,7 @@ describe("two-factor requests that outlive their dialog", () => {
   })
 
   it("refreshes the session but shows no backup codes when the verification finishes after the dialog closed", async () => {
-    const pending = Promise.withResolvers<Verified>()
+    const pending = Promise.withResolvers<void>()
     verifyMock.mockReturnValueOnce(pending.promise)
     const { invalidate, user } = renderCard()
     fireEvent.change(await startSetup(user), { target: { value: CODE } })
@@ -473,7 +470,7 @@ describe("two-factor requests that outlive their dialog", () => {
       launchers: [labels.enable],
 
       settle: async () => {
-        pending.resolve(VERIFIED)
+        pending.resolve()
         await pending.promise
       },
 

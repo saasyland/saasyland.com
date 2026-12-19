@@ -12,15 +12,15 @@ import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 export const verifyBackupCode = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "verify-backup-code" })])
   .validator((input: TwoFactor["verifyBackupCode"]) => twoFactorZodSchemas.verifyBackupCode.parse(input))
-  .handler(({ context, data }) =>
-    auth.api.verifyBackupCode({
+  .handler(async ({ context, data }) => {
+    await auth.api.verifyBackupCode({
       body: {
         code: data.code,
         trustDevice: data.trustDevice,
       },
       headers: context.requestHeaders,
-    }),
-  )
+    })
+  })
 
 export const verifyBackupCodeMutation = mutationOptions({
   mutationFn: (data: TwoFactor["verifyBackupCode"]) => verifyBackupCode({ data }),

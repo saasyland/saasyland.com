@@ -23,16 +23,16 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 }))
 
 describe("verify-totp", () => {
-  it("calls auth.api.verifyTOTP with the submitted code", async () => {
+  it("calls auth.api.verifyTOTP with the submitted code, and answers with nothing", async () => {
     expect.hasAssertions()
     verifyTotpMock.mockReset()
     vi.spyOn(authServer.auth.api, "verifyTOTP").mockImplementation(verifyTotpMock)
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyTotpMock.mockResolvedValue(verifyResult)
 
-    await expect(executeMutation({ options: verifyTotpMutation, variables: { code: "123456", trustDevice: true } })).resolves.toMatchObject(
-      verifyResult,
-    )
+    await expect(
+      executeMutation({ options: verifyTotpMutation, variables: { code: "123456", trustDevice: true } }),
+    ).resolves.toBeUndefined()
     expect(verifyTotpMock).toHaveBeenCalledWith({
       body: { code: "123456", trustDevice: true },
       headers: HEADERS,
@@ -46,7 +46,7 @@ describe("verify-totp", () => {
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyTotpMock.mockResolvedValue(verifyResult)
 
-    await expect(executeMutation({ options: verifyTotpMutation, variables: { code: "123456" } })).resolves.toMatchObject(verifyResult)
+    await expect(executeMutation({ options: verifyTotpMutation, variables: { code: "123456" } })).resolves.toBeUndefined()
     expect(verifyTotpMock).toHaveBeenCalledWith({
       body: { code: "123456" },
       headers: HEADERS,

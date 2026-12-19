@@ -12,12 +12,9 @@ import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 export const verifyTotp = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "verify-totp" })])
   .validator((input: TwoFactor["verifyTotp"]) => twoFactorZodSchemas.verifyTotp.parse(input))
-  .handler(({ context, data }) =>
-    auth.api.verifyTOTP({
-      body: data,
-      headers: context.requestHeaders,
-    }),
-  )
+  .handler(async ({ context, data }) => {
+    await auth.api.verifyTOTP({ body: data, headers: context.requestHeaders })
+  })
 
 export const verifyTotpMutation = mutationOptions({
   mutationFn: (data: TwoFactor["verifyTotp"]) => verifyTotp({ data }),

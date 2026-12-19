@@ -30,7 +30,7 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 }))
 
 describe("change-password", () => {
-  it("changes the signed-in admin password", async () => {
+  it("changes the signed-in admin password, and answers with nothing", async () => {
     expect.hasAssertions()
     getSessionMock.mockReset()
     changePasswordMock.mockReset()
@@ -45,7 +45,7 @@ describe("change-password", () => {
 
     await expect(
       executeMutation({ options: changePasswordMutation, variables: { currentPassword: "OldSecret1!", newPassword: "SecretPass1!" } }),
-    ).resolves.toMatchObject(changeResult)
+    ).resolves.toBeUndefined()
   })
 
   it("returns a domain error when the caller is signed out", async () => {

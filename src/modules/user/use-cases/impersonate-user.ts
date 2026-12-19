@@ -13,7 +13,9 @@ import { settleQueries } from "~/src/lib/settle-queries"
 export const impersonateUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["impersonate"] })])
   .validator((input: User["impersonateUser"]) => userZodSchemas.impersonateUser.parse(input))
-  .handler(({ context, data }) => auth.api.impersonateUser({ body: data, headers: context.requestHeaders }))
+  .handler(async ({ context, data }) => {
+    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
+  })
 
 export const impersonateUserMutation = mutationOptions({
   mutationFn: async (data: User["impersonateUser"], { client }) => {

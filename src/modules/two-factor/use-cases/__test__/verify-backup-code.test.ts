@@ -23,7 +23,7 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 }))
 
 describe("verify-backup-code", () => {
-  it("calls auth.api.verifyBackupCode with the submitted code", async () => {
+  it("calls auth.api.verifyBackupCode with the submitted code, and answers with nothing", async () => {
     expect.hasAssertions()
     verifyBackupCodeMock.mockReset()
     vi.spyOn(authServer.auth.api, "verifyBackupCode").mockImplementation(verifyBackupCodeMock)
@@ -32,7 +32,7 @@ describe("verify-backup-code", () => {
 
     await expect(
       executeMutation({ options: verifyBackupCodeMutation, variables: { code: "backup-code", trustDevice: true } }),
-    ).resolves.toMatchObject(verifyResult)
+    ).resolves.toBeUndefined()
     expect(verifyBackupCodeMock).toHaveBeenCalledWith({
       body: { code: "backup-code", trustDevice: true },
       headers: HEADERS,
@@ -46,9 +46,7 @@ describe("verify-backup-code", () => {
     const verifyResult = { token: "session-token", user: createAuthSessionFixture({ userId: USER_ID }).user }
     verifyBackupCodeMock.mockResolvedValue(verifyResult)
 
-    await expect(executeMutation({ options: verifyBackupCodeMutation, variables: { code: "backup-code" } })).resolves.toMatchObject(
-      verifyResult,
-    )
+    await expect(executeMutation({ options: verifyBackupCodeMutation, variables: { code: "backup-code" } })).resolves.toBeUndefined()
     expect(verifyBackupCodeMock).toHaveBeenCalledWith({
       body: { code: "backup-code" },
       headers: HEADERS,

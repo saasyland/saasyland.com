@@ -16,7 +16,7 @@ const placeItem = <Item extends Pick<Positioned, "id">>({
 }): Item[] => {
   const item = items.find((entry) => entry.id === id)
 
-  if (item === undefined) {
+  if (!item) {
     return [...items]
   }
 

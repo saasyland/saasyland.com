@@ -66,7 +66,7 @@ export const localize = ({ locale, text }: { readonly locale: SupportedLocale; r
 export const localizeList = ({ list, locale }: { readonly list: LocalizedList; readonly locale: SupportedLocale }): string[] => {
   const translation = list[locale]
 
-  if (translation !== undefined && translation.length > 0) {
+  if (translation && translation.length > 0) {
     return translation
   }
 

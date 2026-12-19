@@ -24,12 +24,13 @@ type RefundEligibility =
 export const refundDeadline = (purchaseCreatedAt: Date): Date =>
   new Date(purchaseCreatedAt.getTime() + REFUND_TERMS.WITHDRAWAL_DAYS * MILLISECONDS_PER_DAY)
 
-const firstUse = ({ deliveredAt, lessonOpenedAt }: UseRecords): Use | undefined =>
-  [
-    { usedAt: deliveredAt, via: FIRST_USE.TEMPLATES },
-    { usedAt: lessonOpenedAt, via: FIRST_USE.LESSON },
-  ]
-    .filter((use): use is Use => use.usedAt !== null)
+const usesOf = ({ deliveredAt, lessonOpenedAt }: UseRecords): Use[] => [
+  ...(deliveredAt ? [{ usedAt: deliveredAt, via: FIRST_USE.TEMPLATES }] : []),
+  ...(lessonOpenedAt ? [{ usedAt: lessonOpenedAt, via: FIRST_USE.LESSON }] : []),
+]
+
+const firstUse = (records: UseRecords): Use | undefined =>
+  usesOf(records)
     .toSorted((first, second) => first.usedAt.getTime() - second.usedAt.getTime())
     .at(0)
 
@@ -45,7 +46,7 @@ export const refundEligibility = ({
     return { endedAt: until, kind: REFUND_ELIGIBILITY.EXPIRED }
   }
 
-  if (withdrawalConsentAt === null) {
+  if (!withdrawalConsentAt) {
     return { kind: REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL, until }
   }
 

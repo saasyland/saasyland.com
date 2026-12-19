@@ -141,7 +141,7 @@ export const coursePath = (slug: string): string => `${ROUTES.COURSES}/${slug}`
 export const lessonPath = ({ course, lesson }: { readonly course: string; readonly lesson: string }): string =>
   `${coursePath(course)}/${lesson}`
 
-export const lessonPageTitle = ({ course, lesson }: { course: string; lesson: string }): string =>
+export const lessonPageTitle = ({ course, lesson }: { readonly course: string; readonly lesson: string }): string =>
   fittingTitle({ full: `${lesson} · ${course}`, short: lesson })
 
 const offerCategory = (lessons: readonly Lesson[]): string => {
@@ -213,7 +213,7 @@ export const courseStructuredData = ({
         offers: courseOffers({ category, url }),
         provider: ORGANIZATION,
         url,
-        ...(image === undefined ? {} : { image: absoluteUrl({ baseUrl: APP_URL, path: image.path }) }),
+        ...(image && { image: absoluteUrl({ baseUrl: APP_URL, path: image.path }) }),
         ...optionalList({ items: page.course.outcomes, key: "teaches" }),
         ...optionalList({ items: page.course.prerequisites, key: "coursePrerequisites" }),
       },

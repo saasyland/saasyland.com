@@ -17,7 +17,7 @@ const SHORT_PASSWORD = "a".repeat(PASSWORD_MIN_LENGTH - 1)
 const PASSPHRASE = "correct horse battery staple"
 const LONG_NAME = "n".repeat(NAME_MAX_LENGTH + 1)
 const LONG_EMAIL = `${"e".repeat(EMAIL_MAX_LENGTH)}@example.test`
-const LONG_IMAGE = `https://example.test/${"i".repeat(IMAGE_URL_MAX_LENGTH)}`
+const LONG_IMAGE = `https://avatars.githubusercontent.com/${"i".repeat(IMAGE_URL_MAX_LENGTH)}`
 
 let requestCount = 0
 

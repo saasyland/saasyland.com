@@ -9,6 +9,7 @@ export const OAUTH_CLIENT_ID_VARIABLE = {
 
 interface OAuthClient {
   readonly authorizeOrigin: string
+  readonly avatarHost: string
   readonly clientIdFormat: RegExp
   readonly clientIdVariable: (typeof OAUTH_CLIENT_ID_VARIABLE)[keyof typeof OAUTH_CLIENT_ID_VARIABLE]
 }
@@ -43,11 +44,13 @@ export type SettingsTab = (typeof SETTINGS_TAB)[keyof typeof SETTINGS_TAB]
 export const OAUTH_CLIENTS = {
   [AUTH_PROVIDER.GITHUB]: {
     authorizeOrigin: "https://github.com",
+    avatarHost: "avatars.githubusercontent.com",
     clientIdFormat: /^(?:[\da-f]{20}|Iv1\.[\da-f]{16}|[IO]v23[\dA-Za-z]{16})$/u,
     clientIdVariable: OAUTH_CLIENT_ID_VARIABLE[AUTH_PROVIDER.GITHUB],
   },
   [AUTH_PROVIDER.GOOGLE]: {
     authorizeOrigin: "https://accounts.google.com",
+    avatarHost: "lh3.googleusercontent.com",
     clientIdFormat: /^\d+-[\da-z]+\.apps\.googleusercontent\.com$/u,
     clientIdVariable: OAUTH_CLIENT_ID_VARIABLE[AUTH_PROVIDER.GOOGLE],
   },

@@ -1,5 +1,6 @@
 import { type ESTree, type SourceCode, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
+import { effectExternalSystem } from "./effect-systems.ts"
 import { noPassThroughProps } from "./pass-through-props.ts"
 
 const SHEBANG = "Shebang"
@@ -763,6 +764,7 @@ export const namedArguments = defineRule({
 export default definePlugin({
   meta: { name: "code-style" },
   rules: {
+    "effect-external-system": effectExternalSystem,
     "named-arguments": namedArguments,
     "no-comments": noComments,
     "no-multiline-ternary": noMultilineTernary,

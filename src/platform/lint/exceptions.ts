@@ -611,11 +611,18 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     rule: "no-restricted-imports",
     scope: EFFECT_FILES,
   },
+  { criterion: LINT_CRITERION.PENDING, reason: "effects-pending", rule: "code-style/effect-external-system", scope: EFFECT_FILES },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     options: [{ paths: [FORWARD_REF_IMPORT] }],
     reason: "commit-probes",
     rule: "no-restricted-imports",
+    scope: ["src/lib/__test__/typed-before-hydration.component.test.tsx"],
+  },
+  {
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    reason: "commit-probes",
+    rule: "code-style/effect-external-system",
     scope: ["src/lib/__test__/typed-before-hydration.component.test.tsx"],
   },
   {

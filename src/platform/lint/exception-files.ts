@@ -67,6 +67,7 @@ export const HOOK_REGISTERING_TESTS = [
   "src/modules/video/__test__/video.delivery.test.ts",
   "src/platform/lint/__test__/admin-data-plugin.test.ts",
   "src/platform/lint/__test__/code-style-plugin.test.ts",
+  "src/platform/lint/__test__/effect-systems.test.ts",
   "src/platform/lint/__test__/hydration-plugin.test.ts",
   "src/platform/lint/__test__/pass-through-props.test.ts",
   "src/platform/lint/__test__/performance-plugin.test.ts",

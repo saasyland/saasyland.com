@@ -23,6 +23,7 @@ oxlint traktuje kategorie `correctness`, `nursery`, `pedantic`, `perf`, `style` 
 | `typescript/no-explicit-any`            | `error`                                                     | Żadna wartość nie ma typu `any`                                                             |
 | `typescript/ban-ts-comment`             | `true` dla `@ts-expect-error`, `@ts-ignore` i `@ts-nocheck` | Żaden błąd kompilatora nie jest wyciszany, z uzasadnieniem ani bez niego                    |
 | `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                   | Żadnego rzutowania `as`; `as const` i `satisfies` pozostają dozwolone                       |
+| `code-style/effect-external-system`     | `error`                                                     | Efekt działa tylko w pliku wymienionym w `EFFECT_SYSTEMS` i sprząta po tym, co ustawia      |
 | `code-style/named-arguments`            | `error`                                                     | Funkcja z więcej niż jednym parametrem przyjmuje jeden obiekt                               |
 | `code-style/no-comments`                | `error`                                                     | Żadnego komentarza poza jednowierszowym linkiem, nigdy dyrektywy                            |
 | `code-style/no-multiline-ternary`       | `error`                                                     | Operator trójargumentowy mieści się w jednym wierszu                                        |

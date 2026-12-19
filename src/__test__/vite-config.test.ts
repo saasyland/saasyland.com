@@ -1,9 +1,10 @@
-import { readFileSync } from "node:fs"
+import { existsSync, readFileSync } from "node:fs"
 import type { PluginOption } from "vite-plus"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { analyzeModule } from "~/src/platform/features/module-bindings"
+import { EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
 import { EFFECT_FILES } from "~/src/platform/lint/exception-files"
 import { EFFECT_IMPORTS, LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
@@ -52,6 +53,7 @@ const lintSchema = zod.object({ lint: lintBlockSchema })
 const EFFECT_NAMES: ReadonlySet<string> = new Set(EFFECT_IMPORTS.importNames)
 
 const importsEffect = (file: string): boolean =>
+  existsSync(file) &&
   analyzeModule({ file, source: readFileSync(file, "utf8") }).program.body.some(
     (statement) =>
       statement.type === "ImportDeclaration" &&
@@ -236,6 +238,14 @@ describe("the lint exceptions", () => {
 
   it("lists in EFFECT_FILES only a file that still imports an effect, so a cleaned file cannot take one back unseen", () => {
     expect(EFFECT_FILES.filter((file) => !importsEffect(file)).map((file) => `remove ${file} from EFFECT_FILES`)).toStrictEqual([])
+  })
+
+  it("lists in EFFECT_SYSTEMS only a file that still imports an effect, so a removed hook leaves no system behind", () => {
+    expect(
+      Object.keys(EFFECT_SYSTEMS)
+        .filter((file) => !importsEffect(file))
+        .map((file) => `remove ${file} from EFFECT_SYSTEMS`),
+    ).toStrictEqual([])
   })
 
   it("lists each rule once in each scope", () => {

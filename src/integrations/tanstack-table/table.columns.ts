@@ -75,15 +75,17 @@ export const withFixedColumnsPinned = ({
   }
 }
 
-export const pinnedStyle = <TData extends RowData>(column: Column<DataGridFeatures, TData>): CSSProperties => {
+type PinnedStyle = CSSProperties & Record<`--${string}`, string>
+
+export const pinnedStyle = <TData extends RowData>(column: Column<DataGridFeatures, TData>): PinnedStyle => {
   const pinned = column.getIsPinned()
 
   if (pinned === DATA_GRID_PIN.START) {
-    return { insetInlineStart: column.getStart(DATA_GRID_PIN.START) }
+    return { "--grid-pin-inset": `${String(column.getStart(DATA_GRID_PIN.START))}px` }
   }
 
   if (pinned === DATA_GRID_PIN.END) {
-    return { insetInlineEnd: column.getAfter(DATA_GRID_PIN.END) }
+    return { "--grid-pin-inset": `${String(column.getAfter(DATA_GRID_PIN.END))}px` }
   }
 
   return {}

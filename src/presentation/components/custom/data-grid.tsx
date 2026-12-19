@@ -697,7 +697,6 @@ export const DataGrid = <TData extends DataGridRow>(props: DataGridProps<TData>)
         onClear={clear}
         onWidth={setWidth}
         table={table}
-        width={width}
       />
       {(!isCompact || table.getPageCount() > 1) && <DataGridPagination isRefreshing={page.isRefreshing} table={table} />}
       <div aria-live="polite" className="sr-only">

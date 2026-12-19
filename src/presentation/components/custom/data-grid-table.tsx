@@ -1,4 +1,4 @@
-import { type CSSProperties, type DragEvent, type JSX, type KeyboardEvent, useCallback, useEffect, useRef, useState } from "react"
+import { type CSSProperties, type DragEvent, type JSX, type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from "react"
 
 import type { Column, Header, Row } from "@tanstack/react-table"
 import { ArrowDown, ArrowUp, ChevronsUpDown, GripVertical, Inbox, SearchX } from "lucide-react"
@@ -23,9 +23,8 @@ import {
 
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
-import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
-
 import { cn } from "~/src/lib/cn"
+import { pinningMinWidth } from "~/src/lib/data-grid-pinning"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
@@ -53,6 +52,14 @@ const ARIA_SORT = { asc: "ascending", desc: "descending" } as const
 
 const SELECTED_ROW = { "data-state": "selected" } as const
 
+const PINNED_CELL = { "data-pinned": "" } as const
+
+const narrowGridRule = ({ gridId, minWidth }: { readonly gridId: string; readonly minWidth: number }): string => {
+  const grid = `[data-grid-id="${gridId}"]`
+
+  return `@container grid (width < ${String(minWidth)}px) { ${grid} [data-pinned] { inset-inline: auto } ${grid} td[data-pinned] { z-index: auto } ${grid} :is(.grid-start-edge, .grid-end-edge) { animation: none; border-inline-width: 0; box-shadow: none } }`
+}
+
 const SORT_ICONS = { asc: ArrowUp, desc: ArrowDown } as const
 
 const acceptMove = (event: DragEvent<HTMLElement>): void => {
@@ -72,26 +79,22 @@ interface Pinning {
   readonly style: CSSProperties
 }
 
-const pinningOf = <TData extends DataGridRow>({
-  column,
-  pins,
-}: {
-  readonly column: Column<DataGridFeatures, TData>
-  readonly pins: boolean
-}): Pinning => {
-  const pinned = pins && column.getIsPinned()
+const pinningOf = <TData extends DataGridRow>(column: Column<DataGridFeatures, TData>): Pinning => {
+  const pinned = column.getIsPinned()
 
   const isEndEdge = pinned === DATA_GRID_PIN.END && column.getIsFirstColumn(DATA_GRID_PIN.END)
   const isStartEdge = pinned === DATA_GRID_PIN.START && column.getIsLastColumn(DATA_GRID_PIN.START)
 
   return {
     className: cn({
+      "end-(--grid-pin-inset)": pinned === DATA_GRID_PIN.END,
       "grid-end-edge border-l border-l-border": isEndEdge,
       "grid-start-edge border-r border-r-border": isStartEdge,
+      "start-(--grid-pin-inset)": pinned === DATA_GRID_PIN.START,
       sticky: pinned !== false,
     }),
     isPinned: pinned !== false,
-    style: pins ? pinnedStyle(column) : {},
+    style: pinnedStyle(column),
   }
 }
 
@@ -199,20 +202,18 @@ const DataGridHead = <TData extends DataGridRow>({
   announce,
   dragging,
   header,
-  pins,
   table,
 }: {
   readonly announce: (message: string) => void
   readonly dragging: ColumnDragging
   readonly header: Header<DataGridFeatures, TData>
-  readonly pins: boolean
   readonly table: DataGridTableInstance<TData>
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
   const [isDropTarget, setIsDropTarget] = useState(false)
   const { column } = header
   const label = columnLabel(column)
-  const pinning = pinningOf({ column, pins })
+  const pinning = pinningOf(column)
   const sorted = column.getIsSorted()
   const isMovable = isDataColumn(column.id)
   const isEnd = column.columnDef.meta?.align === DATA_GRID_ALIGN.END
@@ -265,6 +266,7 @@ const DataGridHead = <TData extends DataGridRow>({
 
         announce(t(reorderColumn({ column: draggedColumn, table, target: column }), { column: columnLabel(draggedColumn), target: label }))
       }}
+      {...(pinning.isPinned && PINNED_CELL)}
       style={pinning.style}
     >
       <div className={cn("flex min-w-0 items-center gap-1", { "flex-row-reverse": isEnd })}>
@@ -358,14 +360,12 @@ const DataGridRowHandle = <TData extends DataGridRow>({
 const DataGridBodyRow = <TData extends DataGridRow>({
   drag,
   index,
-  pins,
   row,
   rowIndex,
   table,
 }: {
   readonly drag: DataGridRowDrag<TData>
   readonly index: number
-  readonly pins: boolean
   readonly row: Row<DataGridFeatures, TData>
   readonly rowIndex: number
   readonly table: DataGridTableInstance<TData>
@@ -391,7 +391,7 @@ const DataGridBodyRow = <TData extends DataGridRow>({
     }}
   >
     {row.getVisibleCells().map((cell) => {
-      const pinning = pinningOf({ column: cell.column, pins })
+      const pinning = pinningOf(cell.column)
 
       return (
         <TableCell
@@ -406,6 +406,7 @@ const DataGridBodyRow = <TData extends DataGridRow>({
             },
           )}
           key={cell.id}
+          {...(pinning.isPinned && PINNED_CELL)}
           style={pinning.style}
         >
           {cell.column.id === REORDER_COLUMN_ID && <DataGridRowHandle drag={drag} index={index} row={row.original} />}
@@ -418,15 +419,13 @@ const DataGridBodyRow = <TData extends DataGridRow>({
 
 const SkeletonRows = <TData extends DataGridRow>({
   columns,
-  pins,
 }: {
   readonly columns: readonly Column<DataGridFeatures, TData>[]
-  readonly pins: boolean
 }): JSX.Element[] =>
   SKELETON_ROWS.map((row) => (
     <TableRow className="hover:bg-transparent" key={row}>
       {columns.map((column) => {
-        const pinning = pinningOf({ column, pins })
+        const pinning = pinningOf(column)
 
         return (
           <TableCell
@@ -434,6 +433,7 @@ const SkeletonRows = <TData extends DataGridRow>({
               "z-10 bg-card": pinning.isPinned,
             })}
             key={column.id}
+            {...(pinning.isPinned && PINNED_CELL)}
             style={pinning.style}
           >
             <Skeleton
@@ -512,7 +512,6 @@ export interface DataGridTableProps<TData extends DataGridRow> {
   readonly onClear: () => void
   readonly onWidth: (width: number) => void
   readonly table: DataGridTableInstance<TData>
-  readonly width: number
 }
 
 export const DataGridTable = <TData extends DataGridRow>({
@@ -528,17 +527,14 @@ export const DataGridTable = <TData extends DataGridRow>({
   onClear,
   onWidth,
   table,
-  width,
 }: DataGridTableProps<TData>): JSX.Element => {
   const [dragged, setDragged] = useState<string>()
   const columns = table.getVisibleLeafColumns()
   const { rows } = table.getRowModel()
   const { pageIndex, pageSize } = table.state.pagination
   const stretched = columns.findLast((column) => isDataColumn(column.id))
-  const pins =
-    width === 0 ||
-    table.getTotalSize() <= width ||
-    width - table.getStartTotalSize() - table.getEndTotalSize() >= DATA_GRID_MIN_SCROLL_WIDTH
+  const gridId = useId()
+  const minWidth = pinningMinWidth({ end: table.getEndTotalSize(), start: table.getStartTotalSize(), total: table.getTotalSize() })
 
   const observeWidth = useCallback(
     (scroller: HTMLDivElement) => {
@@ -559,9 +555,11 @@ export const DataGridTable = <TData extends DataGridRow>({
   return (
     <TableContainer
       ref={observeWidth}
-      className="group/grid grid-scroller max-h-[max(24rem,calc(100dvh-16rem))] overflow-auto overscroll-x-contain"
+      className="group/grid grid-scroller @container/grid max-h-[max(24rem,calc(100dvh-16rem))] overflow-auto overscroll-x-contain"
       data-density={density}
+      data-grid-id={gridId}
     >
+      <style>{narrowGridRule({ gridId, minWidth })}</style>
       <Table
         aria-busy={isLoading || isRefreshing}
         aria-label={label}
@@ -578,27 +576,19 @@ export const DataGridTable = <TData extends DataGridRow>({
           {table.getHeaderGroups().map((group) => (
             <TableRow aria-rowindex={HEADER_ROW_INDEX} className="hover:bg-transparent" key={group.id}>
               {group.headers.map((header) => (
-                <DataGridHead
-                  announce={announce}
-                  dragging={{ dragged, setDragged }}
-                  header={header}
-                  key={header.id}
-                  pins={pins}
-                  table={table}
-                />
+                <DataGridHead announce={announce} dragging={{ dragged, setDragged }} header={header} key={header.id} table={table} />
               ))}
             </TableRow>
           ))}
         </TableHeader>
         <TableBody className={cn("transition-opacity duration-200", { "opacity-60": isRefreshing })}>
-          {isLoading && <SkeletonRows columns={columns} pins={pins} />}
+          {isLoading && <SkeletonRows columns={columns} />}
           {!isLoading &&
             rows.map((row, index) => (
               <DataGridBodyRow
                 drag={drag}
                 index={index}
                 key={row.id}
-                pins={pins}
                 row={row}
                 rowIndex={pageIndex * pageSize + index + FIRST_BODY_ROW_INDEX}
                 table={table}

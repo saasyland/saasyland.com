@@ -2,13 +2,13 @@ import { type JSX, useEffect, useState } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import { useModifierKey } from "~/src/hooks/use-modifier-key"
-
 import { KEYBOARD_SHORTCUTS } from "~/src/data/navigation"
 import { MODIFIER_KEY, SHORTCUT_SCOPES } from "~/src/data/navigation.constants"
 
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 import { Kbd, KbdGroup } from "~/src/presentation/components/shadcn/kbd"
+
+import { ModifierKey } from "~/src/presentation/components/custom/modifier-key"
 
 const HELP_KEY = "?"
 
@@ -16,17 +16,13 @@ const TEXT_FIELDS = "input, select, textarea, [contenteditable]:not([contentedit
 
 const typesText = (target: EventTarget | null): boolean => target instanceof Element && Boolean(target.closest(TEXT_FIELDS))
 
-export const ShortcutKeys = ({ keys }: { readonly keys: readonly string[] }): JSX.Element => {
-  const modifier = useModifierKey()
-
-  return (
-    <KbdGroup>
-      {keys.map((key) => (
-        <Kbd key={key}>{key === MODIFIER_KEY ? modifier : key}</Kbd>
-      ))}
-    </KbdGroup>
-  )
-}
+export const ShortcutKeys = ({ keys }: { readonly keys: readonly string[] }): JSX.Element => (
+  <KbdGroup>
+    {keys.map((key) => (
+      <Kbd key={key}>{key === MODIFIER_KEY ? <ModifierKey /> : key}</Kbd>
+    ))}
+  </KbdGroup>
+)
 
 const ShortcutsList = (): JSX.Element => {
   const t = useTranslations()

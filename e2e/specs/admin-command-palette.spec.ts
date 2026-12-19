@@ -4,7 +4,8 @@ import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_BUYER_ORDERS, TEST_ORDER_BUYER } from "~/e2e/data/payments"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { AuthPage } from "~/e2e/pages"
-import { BasePage } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import copy from "~/messages/en-US/components.custom.command-palette.json" with { type: "json" }
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
@@ -12,6 +13,13 @@ import paymentsNavigation from "~/messages/en-US/navigation.payments.json" with 
 
 const [admin] = TEST_ACCOUNTS
 const [paidOrder] = TEST_BUYER_ORDERS
+
+const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
+
+const PLATFORMS = [
+  { modifier: "⌘", platform: "macOS", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" },
+  { modifier: "Ctrl", platform: "Windows", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
+] as const
 
 const signInAsAdmin = async (page: Page): Promise<void> => {
   await new AuthPage(page).signIn(admin.email)
@@ -84,3 +92,29 @@ test("the command palette opens fresh however soon the shortcut follows a result
     await expect(reopened).toBeHidden()
   }
 })
+
+for (const { modifier, platform, userAgent } of PLATFORMS) {
+  test(`the palette's button shows ${modifier} on ${platform} from the server's HTML on, before the console hydrates and after`, async ({ page }) => {
+    await page.addInitScript(
+      (browser) => {
+        Object.defineProperty(Navigator.prototype, "userAgentData", { get: () => ({ platform: browser.platform }) })
+        Object.defineProperty(Navigator.prototype, "userAgent", { get: () => browser.userAgent })
+      },
+      { platform, userAgent },
+    )
+    await signInAsAdmin(page)
+    const button = page.getByRole("button", { name: copy.admin.title })
+    const modifierKey = button.locator("[data-slot=kbd]").first()
+
+    await page.route(CLIENT_SCRIPT, async (route) => route.abort())
+    await page.reload({ waitUntil: "load" })
+    await expect(modifierKey).toHaveText(modifier, { useInnerText: true })
+
+    await page.unroute(CLIENT_SCRIPT)
+    await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    const app = new BasePage(page)
+    await app.waitForAppReady()
+    await app.waitForHydration(button)
+    await expect(modifierKey).toHaveText(modifier, { useInnerText: true })
+  })
+}

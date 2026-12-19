@@ -10,15 +10,25 @@ import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE } from "~/e2e/data/licenses"
-import { PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
+import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { textLayoutProblems } from "~/e2e/fixtures/text-layout"
 import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
+import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
 const [admin] = TEST_ACCOUNTS
+
+const [WIDE_VIEWPORT] = TEXT_LAYOUT_VIEWPORTS
+
+const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
+
+const PINNING_SIDES = [
+  { endInset: "0px", viewport: WIDE_VIEWPORT, where: "pinned to the end" },
+  { endInset: "auto", viewport: SMALL_PHONE_VIEWPORT, where: "scrolling with the others" },
+] as const
 
 const [lessonWithVideo, , , lessonWithoutVideo] = TEST_LESSONS
 
@@ -174,6 +184,29 @@ test("every admin grid on a phone keeps its columns pinned only while they leave
     await expect.poll(async () => (await scrollingRoom(page)).filter((room) => room < DATA_GRID_MIN_SCROLL_WIDTH), path).toStrictEqual([])
   }
 })
+
+for (const { endInset, viewport, where } of PINNING_SIDES) {
+  test(`the users grid's actions column at ${String(viewport.width)} px is ${where} in the server's HTML, before the page hydrates and after`, async ({
+    appPage,
+    authPage,
+    page,
+  }) => {
+    await signInAsAdmin({ page, authPage })
+    await page.setViewportSize(viewport)
+    const actions = page.getByRole("columnheader", { exact: true, name: gridLabels.actions.header })
+    const inset = async (): Promise<string> => actions.evaluate((cell) => getComputedStyle(cell).insetInlineEnd)
+
+    await page.route(CLIENT_SCRIPT, async (route) => route.abort())
+    await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: "load" })
+    expect(await inset()).toBe(endInset)
+
+    await page.unroute(CLIENT_SCRIPT)
+    await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await appPage.waitForAppReady()
+    await appPage.waitForHydration(actions)
+    await expect.poll(inset).toBe(endInset)
+  })
+}
 
 test("the admin course form keeps one language control, and its list reaches every language, at every width", async ({ appPage, authPage, page }) => {
   await signInAsAdmin({ page, authPage })

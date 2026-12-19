@@ -89,11 +89,10 @@ describe("admin command palette", () => {
     expect(within(dialog).getByText(authNavigation.shortcuts.close)).toBeInTheDocument()
   })
 
-  it("toggles with Ctrl+K or ⌘K and shows the modifier of the visitor's platform", async () => {
-    vi.spyOn(globalThis.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)")
+  it("toggles with Ctrl+K or ⌘K and draws both modifiers, of which the platform's stylesheet variant shows one", async () => {
     renderPalette()
 
-    expect(screen.getByRole("button", { name: copy.admin.title })).toHaveTextContent("⌘")
+    expect(screen.getByRole("button", { name: copy.admin.title })).toHaveTextContent("⌘CtrlK")
     fireEvent.keyDown(document, { ctrlKey: true, key: "k" })
     expect(await screen.findByRole("dialog")).toBeVisible()
     fireEvent.keyDown(document, { key: "K", metaKey: true })
@@ -102,12 +101,6 @@ describe("admin command palette", () => {
     })
     fireEvent.keyDown(document, { key: "k" })
     expect(screen.queryByRole("dialog")).toBeNull()
-  })
-
-  it("shows Ctrl on other platforms", () => {
-    renderPalette()
-
-    expect(screen.getByRole("button", { name: copy.admin.title })).toHaveTextContent("Ctrl")
   })
 
   it("finds a user on the server, opens the profile and lists it under recent the next time", async () => {

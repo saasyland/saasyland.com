@@ -5,8 +5,6 @@ import { CornerDownLeft, LoaderCircle, type LucideIcon, Search } from "lucide-re
 import { Button, Input, SearchField } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { useModifierKey } from "~/src/hooks/use-modifier-key"
-
 import { KEYBOARD_SHORTCUTS } from "~/src/data/navigation"
 import { PALETTE_KEY, SHORTCUT_SCOPE } from "~/src/data/navigation.constants"
 
@@ -14,6 +12,7 @@ import { CommandDialog, CommandEmpty, CommandItem, CommandList, CommandShortcut 
 import { Kbd, KbdGroup } from "~/src/presentation/components/shadcn/kbd"
 
 import { ShortcutKeys } from "~/src/presentation/components/custom/keyboard-shortcuts"
+import { ModifierKey } from "~/src/presentation/components/custom/modifier-key"
 
 export interface PaletteEntry {
   readonly detail: string
@@ -158,7 +157,6 @@ interface CommandPaletteProps {
 }
 
 export const CommandPalette = ({ children, description, title }: CommandPaletteProps): JSX.Element => {
-  const modifier = useModifierKey()
   const [session, setSession] = useState<PaletteSession>({ id: 0, isOpen: false })
 
   useEffect(() => {
@@ -191,7 +189,9 @@ export const CommandPalette = ({ children, description, title }: CommandPaletteP
         <Search aria-hidden className="size-3.5 shrink-0" strokeWidth={1.75} />
         <span className="sr-only lg:not-sr-only lg:flex-1 lg:text-left">{title}</span>
         <KbdGroup aria-hidden className="hidden lg:inline-flex">
-          <Kbd>{modifier}</Kbd>
+          <Kbd>
+            <ModifierKey />
+          </Kbd>
           <Kbd>{PALETTE_KEY}</Kbd>
         </KbdGroup>
       </Button>

@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { ROLES } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { DEFAULT_ROLE_CODE, isRole } from "~/src/integrations/better-auth/auth.roles"
 
@@ -11,18 +10,18 @@ import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { OAUTH_PROVIDERS, SETTINGS_TAB } from "~/src/data/auth"
+import { SETTINGS_TOKEN_CLASS } from "~/src/presentation/theme/settings"
 
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
+import { AccountPermissions } from "~/src/presentation/components/custom/settings/account-permissions"
 import { AccountSummaryRow } from "~/src/presentation/components/custom/settings/account-summary-row"
 
 import type { ROUTES } from "~/src/routes"
 
 const VALUE_CLASS =
   "flex min-w-0 flex-col items-start gap-1 text-sm text-foreground @md/field-group:basis-64 @md/field-group:items-end @md/field-group:text-right"
-
-const TOKEN_CLASS = "rounded-sm bg-muted px-1.5 py-0.5 font-mono text-spec text-foreground"
 
 export const AccountSummary = ({
   to,
@@ -40,7 +39,6 @@ export const AccountSummary = ({
   }
 
   const role = isRole(user.role) ? user.role : DEFAULT_ROLE_CODE
-  const permissions = Object.entries(ROLES[role].statements)
   const methods = [{ id: AUTH_PROVIDER.CREDENTIAL, name: t("components.custom.settings.account.methods.credential") }, ...OAUTH_PROVIDERS]
     .filter(({ id }) => accounts.some(({ providerId }) => providerId === id))
     .map(({ name }) => name)
@@ -69,7 +67,7 @@ export const AccountSummary = ({
         value={
           <div className="flex flex-wrap items-center gap-2 @md/field-group:justify-end">
             <Badge>{t(`components.custom.settings.account.roles.${role}`)}</Badge>
-            <code className={TOKEN_CLASS}>{role}</code>
+            <code className={SETTINGS_TOKEN_CLASS}>{role}</code>
           </div>
         }
       />
@@ -77,25 +75,7 @@ export const AccountSummary = ({
         description={t("components.custom.settings.account.permissions.description")}
         title={t("components.custom.settings.account.permissions.title")}
       >
-        {permissions.length === 0 && (
-          <p className="mt-2 text-sm text-pretty text-foreground">{t("components.custom.settings.account.permissions.none")}</p>
-        )}
-        {permissions.length > 0 && (
-          <ul className="mt-2 flex flex-col gap-2">
-            {permissions.map(([resource, actions]) => (
-              <li className="grid grid-cols-[6rem_minmax(0,1fr)] items-start gap-x-1.5" key={resource}>
-                <code className="py-0.5 font-mono text-spec font-medium text-foreground">{resource}</code>
-                <div className="flex flex-wrap gap-1.5">
-                  {actions.map((action) => (
-                    <code className={TOKEN_CLASS} key={action}>
-                      {action}
-                    </code>
-                  ))}
-                </div>
-              </li>
-            ))}
-          </ul>
-        )}
+        <AccountPermissions role={role} />
       </AccountSummaryRow>
       <AccountSummaryRow
         description={t("components.custom.settings.account.methods.description")}

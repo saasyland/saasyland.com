@@ -1,17 +1,16 @@
 import { type JSX, useId } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { useSuspenseQuery } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
 import type { User } from "~/src/modules/user/user.types"
 import { userZodSchemas } from "~/src/modules/user/user.zod"
+
+import { useHasPassword } from "~/src/hooks/use-has-password"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { DialogClose, DialogFooter } from "~/src/presentation/components/shadcn/dialog"
@@ -32,7 +31,7 @@ export const DeleteAccountForm = ({ isPending, onRequest }: DeleteAccountFormPro
   const passwordId = useId()
   const router = useRouter()
 
-  const hasPassword = useSuspenseQuery(listAccountsQuery).data.some(({ providerId }) => providerId === AUTH_PROVIDER.CREDENTIAL)
+  const hasPassword = useHasPassword()
 
   const form = useForm({
     defaultValues: { password: "" },

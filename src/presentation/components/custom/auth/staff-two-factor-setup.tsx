@@ -1,32 +1,24 @@
-import { type JSX, useId, useState } from "react"
+import { type JSX, useId } from "react"
 
-import { useSuspenseQuery } from "@tanstack/react-query"
 import { Check } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { useHasPassword } from "~/src/hooks/use-has-password"
 
-import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
-import { TWO_FACTOR_INTENT } from "~/src/modules/two-factor/two-factor.constants"
-
-import { SETTINGS_TAB } from "~/src/data/auth"
+import { STAFF_TWO_FACTOR_ACTION_CLASS } from "~/src/presentation/theme/auth-forms"
 
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
-import { Button, LinkButton } from "~/src/presentation/components/shadcn/button"
+import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
 import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/auth-pending"
-import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
+import { StaffTwoFactorAction } from "~/src/presentation/components/custom/auth/staff-two-factor-action"
 
 import { ROUTES } from "~/src/routes"
-
-const ACTION_CLASS = "h-auto min-h-11 w-full gap-2 px-5 py-2 text-body-sm font-semibold whitespace-normal text-balance"
 
 export const StaffTwoFactorSetup = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor-setup")
   const needsId = useId()
-  const [isDialogOpen, setIsDialogOpen] = useState(false)
-
-  const hasPassword = useSuspenseQuery(listAccountsQuery).data.some(({ providerId }) => providerId === AUTH_PROVIDER.CREDENTIAL)
+  const hasPassword = useHasPassword()
 
   return (
     <div className="flex flex-col gap-6">
@@ -51,32 +43,11 @@ export const StaffTwoFactorSetup = (): JSX.Element => {
         </Alert>
       )}
       <div className="flex flex-col gap-3">
-        {hasPassword && (
-          <Button
-            className={ACTION_CLASS}
-            onPress={() => {
-              setIsDialogOpen(true)
-            }}
-          >
-            {t("start")}
-          </Button>
-        )}
-        {!hasPassword && (
-          <LinkButton className={ACTION_CLASS} search={{ tab: SETTINGS_TAB.SECURITY }} to={ROUTES.APP.SETTINGS.INDEX}>
-            {t("setPassword")}
-          </LinkButton>
-        )}
-        <LinkButton className={ACTION_CLASS} to={ROUTES.APP.INDEX} variant="outline">
+        <StaffTwoFactorAction />
+        <LinkButton className={STAFF_TWO_FACTOR_ACTION_CLASS} to={ROUTES.APP.INDEX} variant="outline">
           {t("workspace")}
         </LinkButton>
       </div>
-      <TwoFactorDialog
-        intent={TWO_FACTOR_INTENT.ENABLE}
-        isOpen={isDialogOpen}
-        onClose={() => {
-          setIsDialogOpen(false)
-        }}
-      />
     </div>
   )
 }

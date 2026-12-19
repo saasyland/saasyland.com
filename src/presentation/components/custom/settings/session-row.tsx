@@ -1,14 +1,12 @@
 import type { JSX } from "react"
 
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
-import { Laptop, Smartphone } from "lucide-react"
 import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import type { AuthActiveSession } from "~/src/integrations/better-auth/auth.types"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
-import { sessionDevice } from "~/src/modules/session/session.utils"
 import { getActiveSessionsQuery } from "~/src/modules/session/use-cases/get-active-sessions"
 import { revokeSessionMutation } from "~/src/modules/session/use-cases/revoke-session"
 
@@ -30,6 +28,8 @@ import {
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
+
+import { SessionDeviceIcon } from "~/src/presentation/components/custom/settings/session-device-icon"
 
 interface SessionRowProps {
   readonly isCurrent: boolean
@@ -59,7 +59,6 @@ export const SessionRow = ({ isCurrent, session }: SessionRowProps): JSX.Element
     },
   })
 
-  const { isMobile } = sessionDevice(session)
   const device = deviceName(session)
   const location = session.country === null ? t("auth.security.sessions.unknownLocation") : t(`countries.${session.country}`)
   const lastActive = t("auth.security.sessions.activeAgo", { time: format.relativeTime(session.updatedAt, dataUpdatedAt) })
@@ -70,10 +69,7 @@ export const SessionRow = ({ isCurrent, session }: SessionRowProps): JSX.Element
     <li>
       <Field className={SETTINGS_ROW_CLASS} orientation="responsive">
         <div className="flex min-w-0 flex-1 items-start gap-3">
-          <div className="flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-secondary text-muted-foreground">
-            {isMobile && <Smartphone aria-hidden className="size-4" />}
-            {!isMobile && <Laptop aria-hidden className="size-4" />}
-          </div>
+          <SessionDeviceIcon session={session} />
           <FieldContent className="min-w-0">
             <FieldTitle className="flex-wrap">
               <span>{device}</span>

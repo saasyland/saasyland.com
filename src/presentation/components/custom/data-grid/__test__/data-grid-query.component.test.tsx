@@ -186,8 +186,7 @@ type Reorder = NonNullable<DataGridProps<Person>["onReorder"]>
 
 const [ada, grace, alan] = PEOPLE
 
-const copies = (people: readonly (Person | undefined)[]): Person[] =>
-  people.flatMap((person) => (person === undefined ? [] : [{ ...person }]))
+const copies = (people: readonly (Person | undefined)[]): Person[] => people.flatMap((person) => (person ? [{ ...person }] : []))
 
 const renderOrderedGrid = ({ fetchPage, onReorder }: { readonly fetchPage: FetchPage; readonly onReorder: Reorder }) => {
   const queryClient = gridQueryClient()

@@ -87,14 +87,11 @@ describe("locale switcher", () => {
 
     const first = within(menu).getByRole("link", { hidden: true, name: getLocaleName(I18N.SUPPORTED_LOCALES[0]) })
 
-    await user.click(trigger)
-    act(() => {
-      first.focus()
-    })
     act(() => {
       trigger.focus()
     })
-    expect(trigger).toHaveFocus()
+    fireEvent.focusOut(trigger, { relatedTarget: first })
+    fireEvent.focusOut(first, { relatedTarget: trigger })
     expect(hidePopover).not.toHaveBeenCalled()
 
     await user.tab({ shift: true })

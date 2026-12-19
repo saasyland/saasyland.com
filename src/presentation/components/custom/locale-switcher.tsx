@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react"
+import { type JSX, type ReactNode, useRef } from "react"
 
 import { useLocation } from "@tanstack/react-router"
 import { CheckIcon, ChevronDownIcon, Globe } from "lucide-react"
@@ -60,12 +60,14 @@ const LocaleMenu = ({ children, id, menuClassName, triggerClassName }: LocaleMen
 
   const basePath = deLocalizePathname(pathname)
 
+  const menu = useRef<HTMLUListElement>(null)
+
   return (
     <div
       className="group"
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
-          document.querySelector<HTMLElement>(`#${id}`)?.hidePopover()
+          menu.current?.hidePopover()
         }
       }}
     >
@@ -73,7 +75,7 @@ const LocaleMenu = ({ children, id, menuClassName, triggerClassName }: LocaleMen
         {children}
       </button>
 
-      <ul className={cn(MENU_CLASS, menuClassName)} id={id} popover="auto">
+      <ul className={cn(MENU_CLASS, menuClassName)} id={id} popover="auto" ref={menu}>
         {I18N.SUPPORTED_LOCALES.map((locale) => (
           <li key={locale}>
             <a

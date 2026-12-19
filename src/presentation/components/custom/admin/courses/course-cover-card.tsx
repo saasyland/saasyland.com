@@ -12,7 +12,7 @@ import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_QUERY_KEYS, COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
+import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
 import {
   COURSE_COVER_MAX_MEGABYTES,
   COURSE_COVER_QUALITY,
@@ -23,6 +23,7 @@ import {
   coverFormData,
 } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
+import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
 import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload-course-cover"
@@ -81,12 +82,30 @@ const useCoverActions = (course: Course["select"]) => {
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
   }
-  const refresh = async (message: "removed" | "uploaded"): Promise<void> => {
-    await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-    toast.success(t(message))
-  }
-  const upload = useMutation({ ...uploadCourseCoverMutation, onError, onSuccess: () => refresh("uploaded") })
-  const remove = useMutation({ ...removeCourseCoverMutation, onError, onSuccess: () => refresh("removed") })
+  const upload = useMutation(
+    courseEditorMutation({
+      ...uploadCourseCoverMutation,
+      onError,
+
+      onSuccess: () => {
+        toast.success(t("uploaded"))
+      },
+
+      queryClient,
+    }),
+  )
+  const remove = useMutation(
+    courseEditorMutation({
+      ...removeCourseCoverMutation,
+      onError,
+
+      onSuccess: () => {
+        toast.success(t("removed"))
+      },
+
+      queryClient,
+    }),
+  )
 
   const form = useForm({
     defaultValues: NO_FILE,

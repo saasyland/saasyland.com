@@ -23,6 +23,7 @@ import {
   COURSE_STATUSES,
 } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
+import { courseEditorMutation } from "~/src/modules/course/course.utils"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { createCourseMutation } from "~/src/modules/course/use-cases/create-course"
 import { updateCourseMutation } from "~/src/modules/course/use-cases/update-course"
@@ -97,14 +98,17 @@ const useCourseForm = (course: Course["select"] | undefined) => {
       await router.navigate({ ignoreBlocker: true, params: { courseId: id }, to: "/admin/courses/$courseId" })
     },
   })
-  const update = useMutation({
-    ...updateCourseMutation,
+  const update = useMutation(
+    courseEditorMutation({
+      ...updateCourseMutation,
 
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-      toast.success(t("saved"))
-    },
-  })
+      onSuccess: () => {
+        toast.success(t("saved"))
+      },
+
+      queryClient,
+    }),
+  )
 
   const form = useForm({
     defaultValues: course === undefined ? NEW_COURSE : toValues(course),

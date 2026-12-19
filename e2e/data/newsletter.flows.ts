@@ -18,7 +18,7 @@ const ROUND_TRIP = {
 
 const RECIPIENT_LIMIT = {
   spec: "auth-limits.spec.ts",
-  title: "auth limits › a reset or newsletter email over the hourly limit for one recipient is skipped without an error",
+  title: "auth limits › a reset or newsletter email over the hourly limit for one recipient is skipped with the answer any address gets",
 } as const
 
 const CLIENT_LIMIT = {

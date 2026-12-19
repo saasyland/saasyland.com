@@ -60,12 +60,12 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ACCOUNT,
     id: "verification-resend-limit",
     outcome:
-      "Resend waits out a countdown between sends, and once the address has had its emails for the hour it sends nothing and says so instead of claiming a send",
+      "Resend waits out a countdown between sends, and once the page has asked for the hourly number of links to the address it sends no more and says when to try again",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "auth-journeys.spec.ts",
-        title: "the verify page › resends to the address of a new sign-up after a countdown, and says so honestly when the hourly limit stops a send",
+        title: "the verify page › resends to the address of a new sign-up after a countdown, and says so honestly once the page has asked for the hourly number of links",
       },
     ],
   },
@@ -1106,12 +1106,12 @@ export const AUTH_FLOWS = [
   {
     feature: FLOW_FEATURE.SECURITY,
     id: "email-recipient-limit",
-    outcome: "A verification, reset or newsletter email over the hourly limit for one recipient is skipped without an error",
+    outcome: "A verification, reset or newsletter email over the hourly limit for one recipient is skipped, with the answer an address without an account gets",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "auth-limits.spec.ts",
-        title: "auth limits › a reset or newsletter email over the hourly limit for one recipient is skipped without an error",
+        title: "auth limits › a reset or newsletter email over the hourly limit for one recipient is skipped with the answer any address gets",
       },
     ],
   },

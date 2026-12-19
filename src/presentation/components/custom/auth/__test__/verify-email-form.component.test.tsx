@@ -15,6 +15,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.utils"
 
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { ACCOUNT_MUTATION_KEYS } from "~/src/modules/account/account.constants"
 import type * as ChangeEmailUseCase from "~/src/modules/account/use-cases/change-email"
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
@@ -41,6 +42,8 @@ const TEST_EMAIL = "user@example.com"
 const NEW_EMAIL = "new@example.com"
 const RETURN_TO = "/courses/the-walkthrough/billing"
 const messages = pagesAuthVerifyEmailMessages
+const FIRST_REQUEST = new Date("2026-12-19T10:00:00.000Z")
+const RETRY_TIME = "11:00 AM"
 
 const sessionRequest = vi.hoisted(() => vi.fn())
 const resendMock = vi.hoisted(() => vi.fn<NonNullable<typeof SendVerificationEmailUseCase.sendVerificationEmailMutation.mutationFn>>())
@@ -169,18 +172,29 @@ describe("verify email page, signed out", () => {
     expect(waiting).toHaveTextContent(`${String(RESEND_COOLDOWN_SECONDS / 60)}:00`)
   })
 
-  it("says plainly when the hourly limit stopped a send, and when the visitor can try again", async () => {
-    resendMock.mockResolvedValue({ retryAfterSeconds: 1200, sent: false })
+  it("says plainly, once the page has asked for the hourly number of links, that it sends no more and when to try again", async () => {
+    vi.useFakeTimers({ now: FIRST_REQUEST, shouldAdvanceTime: true })
     const { user } = await renderVerifyEmail({ search: `?email=${encodeURIComponent(TEST_EMAIL)}` })
+
+    for (let request = 0; request < RECIPIENT_EMAILS_PER_HOUR; request++) {
+      await user.click(await resendButton(messages.pending.send))
+      await waitFor(async () => {
+        expect(await resendButton(messages.pending.send)).toBeDisabled()
+      })
+      act(() => {
+        vi.advanceTimersByTime(RESEND_COOLDOWN_SECONDS * MILLISECONDS_PER_SECOND)
+      })
+    }
 
     await user.click(await resendButton(messages.pending.send))
 
     const status = await screen.findByRole("status")
     await waitFor(() => {
-      expect(status).toHaveTextContent(`We've sent ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour`)
+      expect(status).toHaveTextContent(`You've asked for ${String(RECIPIENT_EMAILS_PER_HOUR)} links to this address in the last hour`)
     })
-    expect(status).not.toHaveTextContent(resendMessages.sentIfAccount.replace("{email}", TEST_EMAIL))
-    expect(await resendButton(messages.pending.send)).toHaveTextContent("20:00")
+    expect(status).toHaveTextContent(RETRY_TIME)
+    expect(resendMock).toHaveBeenCalledTimes(RECIPIENT_EMAILS_PER_HOUR)
+    expect(await resendButton(messages.pending.send)).toBeDisabled()
   })
 
   it("lets the visitor retry a failed send instead of starting a countdown", async () => {

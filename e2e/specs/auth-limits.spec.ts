@@ -72,7 +72,7 @@ test.describe("auth limits", () => {
     await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
   })
 
-  test("a reset or newsletter email over the hourly limit for one recipient is skipped without an error", async ({
+  test("a reset or newsletter email over the hourly limit for one recipient is skipped with the answer any address gets", async ({
     appPage,
     authPage,
     context,
@@ -89,15 +89,16 @@ test.describe("auth limits", () => {
     await expect.poll(async () => emailsOf({ page, recipient: email, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD })).toBe(RECIPIENT_EMAILS_PER_HOUR)
 
     await askForResetLink({ authPage, page, email, address: ownAddress() })
-    await expect(page.getByRole("status").getByText(resendMessages.limit.split("{")[0] ?? "", { exact: false })).toBeVisible()
+    await expect(page.getByText(`If an account exists for ${email}`, { exact: false })).toBeVisible()
+    await expect(page.getByRole("status")).toHaveText(resendMessages.sentIfAccount.replace("{email}", email))
     await expect(page.getByText(errors.codes.TOO_MANY_REQUESTS)).toHaveCount(0)
-    expect(await emailsOf({ page, recipient: email, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD })).toBe(RECIPIENT_EMAILS_PER_HOUR)
 
     const reader = `newsletter-limit.${crypto.randomUUID()}@example.test`
     for (let attempt = 0; attempt <= RECIPIENT_EMAILS_PER_HOUR; attempt += 1) {
       await subscribe({ appPage, page, email: reader })
     }
     await expect.poll(async () => emailsOf({ page, recipient: reader, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION })).toBe(RECIPIENT_EMAILS_PER_HOUR)
+    expect(await emailsOf({ page, recipient: email, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD })).toBe(RECIPIENT_EMAILS_PER_HOUR)
   })
 
   test("a sign-in or a sign-out from another origin is refused", async ({ authPage, baseURL, page }) => {

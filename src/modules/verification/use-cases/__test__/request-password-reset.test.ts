@@ -6,7 +6,6 @@ import { executeMutation } from "~/src/platform/testing/lib/query"
 import type { auth } from "~/src/integrations/better-auth/auth.server"
 import * as authServer from "~/src/integrations/better-auth/auth.server"
 
-import * as rateLimits from "~/src/modules/rate-limit/rate-limit.limiter"
 import { requestPasswordResetMutation } from "~/src/modules/verification/use-cases/request-password-reset"
 
 const HEADERS = new Headers()
@@ -43,18 +42,5 @@ describe("request-password-reset", () => {
       },
       headers: HEADERS,
     })
-  })
-
-  it("sends nothing, and says when to try again, once the address has had its emails for the hour", async () => {
-    vi.spyOn(rateLimits, "recipientAllowance").mockResolvedValue({ allowed: false, retryAfter: 900 })
-    const request = vi.spyOn(authServer.auth.api, "requestPasswordReset")
-
-    await expect(
-      executeMutation({
-        options: requestPasswordResetMutation,
-        variables: { email: "user@example.com", redirectTo: "https://example.com/reset-password" },
-      }),
-    ).resolves.toStrictEqual({ retryAfterSeconds: 900, sent: false })
-    expect(request).not.toHaveBeenCalled()
   })
 })

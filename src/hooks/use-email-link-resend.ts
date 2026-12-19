@@ -1,17 +1,16 @@
-import { useState } from "react"
+import { useCallback, useState } from "react"
 
 import { type UseMutationOptions, useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
 
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { MILLISECONDS_PER_HOUR, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import { RESEND_COOLDOWN_SECONDS } from "~/src/modules/verification/verification.constants"
 
 import { useCountdown } from "~/src/hooks/use-countdown"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
-type LinkResult = { readonly retryAfterSeconds: number; readonly sent: false } | { readonly sent: true }
-
-type LinkMutation<Input> = Pick<UseMutationOptions<LinkResult, Error, Input>, "mutationFn" | "mutationKey">
+type LinkMutation<Input> = Pick<UseMutationOptions<{ readonly sent: true }, Error, Input>, "mutationFn" | "mutationKey">
 
 export type ResendOutcome = { readonly email: string; readonly sent: true } | { readonly retryAt: Date; readonly sent: false }
 
@@ -22,9 +21,17 @@ export interface EmailLinkResend<Input> {
   readonly send: (input: Input) => void
 }
 
+interface LinkRequest {
+  readonly address: string
+  readonly at: number
+}
+
+const addressOf = (email: string): string => email.trim().toLowerCase()
+
 export const useEmailLinkResend = <Input extends { readonly email: string }>(link: LinkMutation<Input>): EmailLinkResend<Input> => {
   const errorMessage = useErrorMessage()
   const [outcome, setOutcome] = useState<ResendOutcome>()
+  const [requests, setRequests] = useState<readonly LinkRequest[]>([])
 
   const { remainingSeconds, start } = useCountdown()
 
@@ -35,30 +42,36 @@ export const useEmailLinkResend = <Input extends { readonly email: string }>(lin
       toast.error(errorMessage(error))
     },
 
-    onSuccess: (result, { email }) => {
-      if (result.sent) {
-        setOutcome({ email, sent: true })
-        start(RESEND_COOLDOWN_SECONDS)
-
-        return
-      }
-
-      setOutcome({ retryAt: new Date(Date.now() + result.retryAfterSeconds * MILLISECONDS_PER_SECOND), sent: false })
-      start(result.retryAfterSeconds)
+    onSuccess: (_answer, { email }) => {
+      setRequests((earlier) => [...earlier, { address: addressOf(email), at: Date.now() }])
+      setOutcome({ email, sent: true })
+      start(RESEND_COOLDOWN_SECONDS)
     },
   })
 
-  return {
-    cooldownSeconds: remainingSeconds,
-    isPending: resend.isPending,
-    outcome,
+  const { isPending, mutate } = resend
 
-    send: (input) => {
-      if (resend.isPending || remainingSeconds > 0) {
+  const send = useCallback(
+    (input: Input) => {
+      if (isPending || remainingSeconds > 0) {
         return
       }
 
-      resend.mutate(input)
+      const now = Date.now()
+      const lastHour = requests.filter(({ address, at }) => address === addressOf(input.email) && at > now - MILLISECONDS_PER_HOUR)
+
+      if (lastHour.length >= RECIPIENT_EMAILS_PER_HOUR) {
+        const retryAt = Math.min(...lastHour.map(({ at }) => at)) + MILLISECONDS_PER_HOUR
+        setOutcome({ retryAt: new Date(retryAt), sent: false })
+        start(Math.ceil((retryAt - now) / MILLISECONDS_PER_SECOND))
+
+        return
+      }
+
+      mutate(input)
     },
-  }
+    [isPending, mutate, remainingSeconds, requests, start],
+  )
+
+  return { cooldownSeconds: remainingSeconds, isPending, outcome, send }
 }

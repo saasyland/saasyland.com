@@ -6,7 +6,6 @@ import { executeMutation } from "~/src/platform/testing/lib/query"
 import type { auth } from "~/src/integrations/better-auth/auth.server"
 import * as authServer from "~/src/integrations/better-auth/auth.server"
 
-import * as rateLimits from "~/src/modules/rate-limit/rate-limit.limiter"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 
 const HEADERS = new Headers()
@@ -38,18 +37,5 @@ describe("send-verification-email", () => {
       body: { callbackURL: "https://example.com/en/app", email: "ada@example.com" },
       headers: HEADERS,
     })
-  })
-
-  it("sends nothing, and says when to try again, once the address has had its emails for the hour", async () => {
-    vi.spyOn(rateLimits, "recipientAllowance").mockResolvedValue({ allowed: false, retryAfter: 1200 })
-    const send = vi.spyOn(authServer.auth.api, "sendVerificationEmail")
-
-    await expect(
-      executeMutation({
-        options: sendVerificationEmailMutation,
-        variables: { callbackURL: "https://example.com/en/app", email: "ada@example.com" },
-      }),
-    ).resolves.toStrictEqual({ retryAfterSeconds: 1200, sent: false })
-    expect(send).not.toHaveBeenCalled()
   })
 })

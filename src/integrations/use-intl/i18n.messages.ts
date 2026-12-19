@@ -89,11 +89,11 @@ export async function loadNamespace({ locale, namespace }: { locale: SupportedLo
   const { MESSAGE_LOADERS } = await import("~/src/integrations/use-intl/i18n.loaders")
   const load = MESSAGE_LOADERS[modulePath({ locale, namespace })]
 
-  if (load === undefined) {
-    throw missingNamespace({ locale, namespace })
+  if (load) {
+    return load()
   }
 
-  return load()
+  throw missingNamespace({ locale, namespace })
 }
 
 export const messagesQueryOptions = ({ locale, namespace }: { locale: SupportedLocale; namespace: string }) =>

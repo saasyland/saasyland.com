@@ -37,7 +37,7 @@ describe("createSocialCardRenderer", () => {
   it.each([
     { lang: "en-US", section: "Conventions", title: "Files and naming" },
     { lang: "ja-JP", section: "ブログ", title: "2026 年の SaaS 向け AI コーディングエージェント：リポジトリが成果を決める理由" },
-    { lang: "uk-UA", section: undefined, title: "Документація" },
+    { lang: "uk-UA", title: "Документація" },
     {
       lang: "de-DE",
       section: "Blog",

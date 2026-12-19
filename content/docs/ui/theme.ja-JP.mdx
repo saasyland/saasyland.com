@@ -81,7 +81,7 @@ html:has([data-page-scroller]) {
 - スマートフォン（`sm` 未満）では、ドキュメントのページやブログ記事の見出しは、行に収まらない単語をページの `lang` の辞書でハイフネーションします（`hyphens: auto`）。そのため長いドイツ語の複合語は音節の切れ目で改行し、それより広い画面ではハイフネーションしません。`line-break: strict` により、小書きの仮名など日本語の組版で行頭に置かない文字が行頭に来ることはありません。それでも収まらない単語や文節だけが、最後の手段として任意の文字で改行します（`overflow-wrap: anywhere`）。`break-word` と違い、リンクをコピーするボタンと並ぶ Fumadocs のフレックス行の中で見出しのリンクが縮むこともできるため、長いドイツ語の複合語や日本語の文節がスマートフォンの画面を横にはみ出させることはありません。これらのルールは同じベースレイヤーで `.prose` と `.typeset` の中の見出しに指定しています。`word-break: auto-phrase` は日本語（`:lang(ja)`）にだけ適用します。Chrome ではほかの言語の長い単語が、1 行を占めるまでハイフネーションされなくなるためです。`e2e/specs/content-chrome.spec.ts` は、こうした見出しを持つドイツ語の記事と、日本語の記事およびドキュメントページをスマートフォンの幅で開き、ページが横にスクロールすると失敗します。
 - `text-xs` は Fumadocs 自身のコンポーネントが使うためだけに定義を残し、サイズは `text-spec` と同じです。
 
-`src/platform/lint/type-plugin.ts` の lint ルールは、`src/` 以下のコードがスケール外の文字を使うと `bun run check` を失敗させます。`type/no-off-scale` は `text-xs`、`text-[11px]` のような任意のサイズ、`[font-size:…]` プロパティ、スタイルオブジェクトの `fontSize` を拒否します。Takumi がインラインスタイルから描くソーシャルカードは対象外です。`type/mono-for-code` は、ラベルや数字を表す `uppercase`、`tabular-nums`、`text-label` と同じクラス文字列にある `font-mono` を拒否します。`src/presentation/styles/__test__/type-scale.test.ts` は小さいサイズを固定し、すべてのトークンが下限以上であることとスムージングのルールを確かめます。
+`src/platform/lint/type-plugin.ts` の lint ルールは、`src/` 以下のコードがスケール外の文字を使うと `bun run check` を失敗させます。`type/no-off-scale` は `text-xs`、`text-[11px]` のような任意のサイズ、`[font-size:…]` プロパティ、スタイルオブジェクトの `fontSize` を拒否します。Takumi が固定サイズの画像として描くソーシャルカードは対象外です。`type/mono-for-code` は、ラベルや数字を表す `uppercase`、`tabular-nums`、`text-label` と同じクラス文字列にある `font-mono` を拒否します。`src/presentation/styles/__test__/type-scale.test.ts` は小さいサイズを固定し、すべてのトークンが下限以上であることとスムージングのルールを確かめます。
 
 ## 角丸 [#corner-radius]
 

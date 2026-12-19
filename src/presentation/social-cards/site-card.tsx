@@ -6,9 +6,9 @@ import { SocialCardLogo } from "~/src/presentation/social-cards/social-card-logo
 
 export const SiteCard = (): JSX.Element => (
   <SocialCardFrame>
-    <div style={{ alignItems: "center", display: "flex", flexGrow: "1", gap: "2rem" }}>
-      <SocialCardLogo size="6rem" />
-      <span style={{ fontSize: "6.5rem", fontWeight: "600", letterSpacing: "-0.035em" }}>{APP_NAME}</span>
+    <div className="flex grow items-center gap-8">
+      <SocialCardLogo className="size-24" />
+      <span className="text-[6.5rem] font-semibold tracking-[-0.035em]">{APP_NAME}</span>
     </div>
   </SocialCardFrame>
 )

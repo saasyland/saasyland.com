@@ -36,13 +36,13 @@ interface WithdrawalNotificationEmailProps {
 }
 
 export const WithdrawalNotificationEmail = ({
-  accountUrl,
+  accountUrl = "",
   deadline,
   locale,
   messages,
-  polarUrl,
+  polarUrl = "",
   statement,
-  tierName,
+  tierName = "",
 }: Readonly<WithdrawalNotificationEmailProps>): JSX.Element => {
   const format = createFormatter({ formats: I18N.FORMATS, locale, timeZone: I18N.DEFAULT_TIMEZONE })
   const t = createTranslator({
@@ -66,7 +66,7 @@ export const WithdrawalNotificationEmail = ({
     channel: t(`channel.${statement.channel}`),
     eligibility: t(`eligibility.${statement.eligibility}`, { days: REFUND_TERMS.WITHDRAWAL_DAYS }),
     email: statement.email,
-    licence: tierName === undefined ? t("licence.unmatched") : t("licence.matched", { tier: tierName }),
+    licence: tierName.length > 0 ? t("licence.matched", { tier: tierName }) : t("licence.unmatched"),
     name,
     reference: statement.reference,
     submittedAt,
@@ -86,12 +86,12 @@ export const WithdrawalNotificationEmail = ({
         <Text className="mt-6 text-base text-neutral-600">
           {t("next", { deadline: format.dateTime(deadline, EMAIL_DATE_TIME_FORMAT) })}
         </Text>
-        {accountUrl !== undefined && (
+        {accountUrl.length > 0 && (
           <EmailButton className="mt-3 mr-3" href={accountUrl}>
             {t("openAccount")}
           </EmailButton>
         )}
-        {polarUrl !== undefined && (
+        {polarUrl.length > 0 && (
           <EmailButton className="mt-3 mr-3" href={polarUrl}>
             {t("openOrder")}
           </EmailButton>

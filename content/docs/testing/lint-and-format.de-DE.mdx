@@ -18,6 +18,7 @@ Das Skript führt <RepositoryFact name="checkSteps" /> in dieser Reihenfolge aus
 - Keine Semikolons, doppelte Anführungszeichen, abschließende Kommas, Einrückung mit <RepositoryFact name="tabWidth" /> Leerzeichen, eine Zeilenbreite von <RepositoryFact name="printWidth" /> und LF-Zeilenenden.
 - Importe werden in feste Gruppen sortiert: nur serverseitig, `cloudflare:workers`, React, externe Pakete, dann die `~/src`-Ordner (Platform, Providers, Integrations, Modules, Routes, Hooks, Data und Theme, Types, Lib, Branding, shadcn-Komponenten, eigene Komponenten, Styles) und schließlich relative Importe.
 - Tailwind-Klassen werden in `className` sowie innerhalb von `cn`-, `cva`-, `clsx`- und `tw`-Aufrufen sortiert.
+- Markdown und MDX behalten ihre Zeilenumbrüche, und jede Spalte einer Tabelle wird bis zu ihrer breitesten Zelle aufgefüllt, sodass eine längere Zelle jede Zeile der Tabelle ändert. Deshalb sind die [Prüfbefehle](/docs/testing/checks#check-commands) und die [Guard-Tests](/docs/testing/checks#guard-tests), die viele Änderungen ergänzen, Listen: Eine Änderung berührt nur ihre eigene Zeile.
 
 ## Linting
 

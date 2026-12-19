@@ -18,6 +18,7 @@ Ele executa <RepositoryFact name="checkSteps" />, nessa ordem: `vp check` verifi
 - Sem ponto e vírgula, aspas duplas, vírgulas finais, indentação de <RepositoryFact name="tabWidth" /> espaços, largura de linha de <RepositoryFact name="printWidth" /> e quebras de linha LF.
 - Os imports são ordenados em grupos fixos: server-only, `cloudflare:workers`, React, pacotes externos e, em seguida, as pastas de `~/src` (platform, providers, integrations, modules, routes, hooks, data e theme, types, lib, branding, componentes shadcn, componentes custom, styles) e, por fim, os imports relativos.
 - As classes do Tailwind são ordenadas em `className` e dentro de chamadas a `cn`, `cva`, `clsx` e `tw`.
+- Markdown e MDX mantêm as suas quebras de linha, e cada coluna de uma tabela é preenchida até a sua célula mais larga, então alongar uma célula reescreve todas as linhas da tabela. Por isso, os [comandos de verificação](/docs/testing/checks#check-commands) e os [testes de proteção](/docs/testing/checks#guard-tests), que muitas mudanças ampliam, são listas: uma mudança só toca a própria linha.
 
 ## Lint
 

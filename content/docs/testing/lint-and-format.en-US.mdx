@@ -18,6 +18,7 @@ It runs <RepositoryFact name="checkSteps" />, in that order: `vp check` checks f
 - No semicolons, double quotes, trailing commas, <RepositoryFact name="tabWidth" />-space indentation, a print width of <RepositoryFact name="printWidth" /> and LF line endings.
 - Imports are sorted into fixed groups: server-only, `cloudflare:workers`, React, external packages, then the `~/src` folders (platform, providers, integrations, modules, routes, hooks, data and theme, types, lib, branding, shadcn components, custom components, styles), then relative imports.
 - Tailwind classes are sorted in `className` and inside `cn`, `cva`, `clsx` and `tw` calls.
+- Markdown and MDX keep the line breaks they are written with, and each column of a table is padded to its widest cell, so lengthening one cell rewrites every row of the table. The [check commands](/docs/testing/checks#check-commands) and the [guard tests](/docs/testing/checks#guard-tests), which many changes add to, are lists for that reason: a change touches only its own line.
 
 ## Linting
 

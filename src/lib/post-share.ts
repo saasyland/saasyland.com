@@ -3,8 +3,6 @@ interface SharedPost {
   readonly url: string
 }
 
-const ABORT_ERROR = "AbortError"
-
 export const postShareLinks = ({ title, url }: SharedPost) => {
   const sharedTitle = encodeURIComponent(title)
   const sharedUrl = encodeURIComponent(url)
@@ -20,4 +18,4 @@ export const postShareLinks = ({ title, url }: SharedPost) => {
   }
 }
 
-export const isShareCancelled = (error: unknown): boolean => error instanceof DOMException && error.name === ABORT_ERROR
+export const isShareCancelled = (error: unknown): boolean => error instanceof DOMException && error.name === "AbortError"

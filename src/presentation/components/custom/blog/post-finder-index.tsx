@@ -5,9 +5,9 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { useBlogMatches } from "~/src/hooks/use-blog-matches"
 import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 
+import { PostFinderIndexList } from "~/src/presentation/components/custom/blog/post-finder-index-list"
 import { PostFinderLabel } from "~/src/presentation/components/custom/blog/post-finder-label"
 import { BLOG_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-pending"
-import { PostRailList } from "~/src/presentation/components/custom/blog/post-rail-list"
 
 interface PostFinderIndexProps {
   readonly query: string
@@ -26,14 +26,10 @@ export const PostFinderIndex = ({ query }: PostFinderIndexProps): JSX.Element =>
       <div className="flex shrink-0 items-baseline justify-between gap-3">
         <PostFinderLabel id={titleId}>{t("post.rail")}</PostFinderLabel>
         <p className="text-spec text-muted-foreground tabular-nums">
-          {!isFiltered && format.number(posts.length)}
-          {isFiltered && t("archive.indexCount", { shown: matches.length, total: posts.length })}
+          {isFiltered ? t("archive.indexCount", { shown: matches.length, total: posts.length }) : format.number(posts.length)}
         </p>
       </div>
-      {matches.length > 0 && <PostRailList className={BLOG_FINDER_CLASSES.INDEX_LIST} posts={matches} />}
-      {matches.length === 0 && (
-        <p className="mt-3 border-l border-border py-1.5 pl-4 text-body-sm text-muted-foreground">{t("archive.matches", { count: 0 })}</p>
-      )}
+      <PostFinderIndexList posts={matches} />
     </nav>
   )
 }

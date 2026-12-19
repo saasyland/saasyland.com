@@ -47,6 +47,7 @@ export const PostShare = (): JSX.Element => {
   const { post } = route.useLoaderData()
   const [hasCopied, showCopied] = useTransientFlag(CONFIRMATION_MS)
 
+  const CopyIcon = hasCopied ? Check : Link2
   const canShare = hydrated && "share" in navigator
   const url = new URL(post.url, APP_URL).toString()
   const shared = { title: post.title, url }
@@ -89,8 +90,7 @@ export const PostShare = (): JSX.Element => {
               void copyLink()
             }}
           >
-            {hasCopied && <Check aria-hidden className="size-4" strokeWidth={ICON_STROKE} />}
-            {!hasCopied && <Link2 aria-hidden className="size-4" strokeWidth={ICON_STROKE} />}
+            <CopyIcon aria-hidden className="size-4" strokeWidth={ICON_STROKE} />
           </Button>
         </li>
         {SHARE_TARGETS.map(({ icon: Icon, key }) => (

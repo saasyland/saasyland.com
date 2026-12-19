@@ -1,4 +1,4 @@
-import type { JSX, MouseEvent } from "react"
+import type { JSX } from "react"
 
 import { getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
@@ -6,37 +6,19 @@ import { useTranslations } from "use-intl/react"
 import { useBlogMatches } from "~/src/hooks/use-blog-matches"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
-import { BLOG_ARCHIVE, BLOG_SORT } from "~/src/data/blog"
+import { BLOG_ARCHIVE } from "~/src/data/blog"
 
-import { opensElsewhere } from "~/src/lib/opens-elsewhere"
-
-import { PostArchiveEmpty } from "~/src/presentation/components/custom/blog/post-archive-empty"
-import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
-import { CtaLink } from "~/src/presentation/components/custom/cta-link"
-import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { PostArchiveList } from "~/src/presentation/components/custom/blog/post-archive-list"
 
 const route = getRouteApi("/_site/_marketing/blog/")
 
 const TITLE_ID = `${BLOG_ARCHIVE.SECTION_ID}-title`
 
 export const PostArchive = (): JSX.Element => {
-  const t = useTranslations("pages.blog")
+  const t = useTranslations("pages.blog.archive")
 
   const { posts } = route.useLoaderData()
-  const navigate = route.useNavigate()
-  const { filters, page } = useBlogView()
-  const { isFiltered, matches } = useBlogMatches(filters.q)
-
-  const shown = matches.slice(0, page * BLOG_ARCHIVE.PAGE_SIZE)
-
-  const loadMore = (event: MouseEvent<HTMLAnchorElement>): void => {
-    if (opensElsewhere(event)) {
-      return
-    }
-
-    event.preventDefault()
-    void navigate({ replace: true, resetScroll: false, search: (previous) => ({ ...previous, page: page + 1 }) })
-  }
+  const { isFiltered, matches } = useBlogMatches(useBlogView().filters.q)
 
   return (
     <section
@@ -46,34 +28,13 @@ export const PostArchive = (): JSX.Element => {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
         <h2 className="text-headline-support text-balance text-foreground" id={TITLE_ID}>
-          {t("archive.title")}
+          {t("title")}
         </h2>
         <p aria-live="polite" className="text-spec text-muted-foreground tabular-nums">
-          {!isFiltered && t("archive.count", { count: posts.length })}
-          {isFiltered && t("archive.matches", { count: matches.length })}
+          {isFiltered ? t("matches", { count: matches.length }) : t("count", { count: posts.length })}
         </p>
       </div>
-
-      {matches.length === 0 && <PostArchiveEmpty />}
-
-      {shown.length > 0 && (
-        <HighlightGroup className="-mx-4 mt-10 divide-y divide-border border-y border-border md:-mx-6" name="blog-highlight">
-          {shown.map((post) => (
-            <PostRow isUpdated={filters.sort === BLOG_SORT.UPDATED} key={post.url} post={post} />
-          ))}
-        </HighlightGroup>
-      )}
-
-      {shown.length < matches.length && (
-        <div className="mt-10 flex flex-col items-center gap-4">
-          <p className="text-spec text-muted-foreground tabular-nums">
-            {t("archive.showing", { shown: shown.length, total: matches.length })}
-          </p>
-          <CtaLink variant="secondary" onClick={loadMore} params={{ page: String(page + 1) }} to="/blog/page/$page">
-            {t("archive.loadMore")}
-          </CtaLink>
-        </div>
-      )}
+      <PostArchiveList />
     </section>
   )
 }

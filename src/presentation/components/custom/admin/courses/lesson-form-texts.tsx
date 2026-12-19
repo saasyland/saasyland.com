@@ -4,10 +4,12 @@ import { useTranslations } from "use-intl/react"
 
 import type { useLessonForm } from "~/src/hooks/use-lesson-form"
 
-import { CourseFormLanguages } from "~/src/presentation/components/custom/admin/courses/course-form-languages"
 import { CourseTextAreaField } from "~/src/presentation/components/custom/admin/courses/course-text-area-field"
 import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-text-field"
+import { CourseTranslationField } from "~/src/presentation/components/custom/admin/courses/course-translation-field"
 import { LessonDescriptionField } from "~/src/presentation/components/custom/admin/courses/lesson-description-field"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 type LessonFormTextsProps = Readonly<Pick<ReturnType<typeof useLessonForm>, "form" | "languages">>
 
@@ -18,15 +20,18 @@ export const LessonFormTexts = ({ form, languages }: LessonFormTextsProps): JSX.
 
   return (
     <>
-      <CourseFormLanguages
-        fields={[
-          { id: "title", label: t("lesson.title") },
-          { id: "summary", label: t("lesson.summary") },
-          { id: "description", label: t("lessonEditor.description") },
-        ]}
-        form={form}
-        languages={languages}
-      />
+      <FormLanguages languages={languages}>
+        <TranslationsSheet
+          fields={[
+            { id: "title", label: t("lesson.title") },
+            { id: "summary", label: t("lesson.summary") },
+            { id: "description", label: t("lessonEditor.description") },
+          ]}
+          languages={languages}
+        >
+          {({ language, text }) => <CourseTranslationField form={form} language={language} text={text} />}
+        </TranslationsSheet>
+      </FormLanguages>
       <form.Field key={`title-${locale}`} name={`title.${locale}`}>
         {(field) => (
           <CourseTextField field={field} id={`lesson-title-${locale}`} label={t("lesson.title")} lang={locale} source={texts.title} />
@@ -44,7 +49,7 @@ export const LessonFormTexts = ({ form, languages }: LessonFormTextsProps): JSX.
         )}
       </form.Field>
       <form.Field key={`description-${locale}`} name={`description.${locale}`}>
-        {(field) => <LessonDescriptionField field={field} lang={locale} source={texts.description} />}
+        {(field) => <LessonDescriptionField field={field} languages={languages} />}
       </form.Field>
     </>
   )

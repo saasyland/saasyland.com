@@ -124,7 +124,7 @@ onError: (error) => {
 
 ### Niezapisane zmiany [#unsaved-changes]
 
-Edytor, który zapisuje dopiero po naciśnięciu przycisku, pyta, zanim zmiany przepadną, tak jak formularze wpisu, kursu, lekcji, wydania newslettera i profilu firmy. Każdy renderuje `UnsavedChangesDialog` z `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` z wartością `isDirty` formularza, odczytaną przez `form.Subscribe`, więc gdy się zmienia, ponownie renderuje się tylko okno dialogowe:
+Edytor, który zapisuje dopiero po naciśnięciu przycisku, pyta, zanim zmiany przepadną, tak jak formularze wpisu, kursu, lekcji, numeru newslettera i profilu firmy. Każdy renderuje `UnsavedChangesDialog` z `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` z wartością `isDirty` formularza, odczytaną przez `form.Subscribe`, więc gdy się zmienia, ponownie renderuje się tylko okno dialogowe:
 
 ```tsx
 <form.Subscribe selector={(state) => state.isDirty}>{(isDirty) => <UnsavedChangesDialog isDirty={isDirty} />}</form.Subscribe>
@@ -132,7 +132,7 @@ Edytor, który zapisuje dopiero po naciśnięciu przycisku, pyta, zanim zmiany p
 
 - Okno dialogowe to [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) z TanStack Router z opcją `withResolver`: otwiera je link albo przycisk Wstecz przeglądarki, **Edytuj dalej** zostaje na stronie, a **Odrzuć zmiany** przechodzi dalej. Dzięki `enableBeforeUnload` przeglądarka pyta też przed zamknięciem lub odświeżeniem karty.
 - Udany zapis zeruje `isDirty`: formularz wraca do zapisanych wartości przez `formApi.reset(saved, { keepDefaultValues: true })` albo montuje się od nowa z nowym `key`, jak edytor wpisu.
-- Nawigacja następująca po zapisie, na przykład do właśnie utworzonego kursu albo po wysłaniu do listy wydań, przekazuje `ignoreBlocker: true`.
+- Nawigacja następująca po zapisie, na przykład do właśnie utworzonego kursu albo po wysłaniu do listy numerów, przekazuje `ignoreBlocker: true`.
 
 Najmniejszym kompletnym przykładem jest `src/presentation/components/custom/newsletter-form.tsx`; [przewodnik po formularzach](/docs/guides/forms-and-validation) pokazuje krok po kroku, jak go zbudować.
 

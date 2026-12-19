@@ -1,0 +1,1 @@
+- Behoben: `hydration/no-clock-or-locale-in-render` wertet eine Funktion, die in einer Komponente oder einem Hook deklariert ist, als später laufend, außer das Rendern ruft sie auf, sodass eine Aktion, die die Uhr liest, kein `useCallback` mehr braucht, um durchzukommen. Siehe [Codestil](/docs/conventions/code-style).

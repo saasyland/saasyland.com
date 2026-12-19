@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react"
+import { useState } from "react"
 
 import { type UseMutationOptions, useMutation } from "@tanstack/react-query"
 import { toast } from "sonner"
@@ -51,27 +51,24 @@ export const useEmailLinkResend = <Input extends { readonly email: string }>(lin
 
   const { isPending, mutate } = resend
 
-  const send = useCallback(
-    (input: Input) => {
-      if (isPending || remainingSeconds > 0) {
-        return
-      }
+  const send = (input: Input): void => {
+    if (isPending || remainingSeconds > 0) {
+      return
+    }
 
-      const now = Date.now()
-      const lastHour = requests.filter(({ address, at }) => address === addressOf(input.email) && at > now - MILLISECONDS_PER_HOUR)
+    const now = Date.now()
+    const lastHour = requests.filter(({ address, at }) => address === addressOf(input.email) && at > now - MILLISECONDS_PER_HOUR)
 
-      if (lastHour.length >= RECIPIENT_EMAILS_PER_HOUR) {
-        const retryAt = Math.min(...lastHour.map(({ at }) => at)) + MILLISECONDS_PER_HOUR
-        setOutcome({ retryAt: new Date(retryAt), sent: false })
-        start(Math.ceil((retryAt - now) / MILLISECONDS_PER_SECOND))
+    if (lastHour.length >= RECIPIENT_EMAILS_PER_HOUR) {
+      const retryAt = Math.min(...lastHour.map(({ at }) => at)) + MILLISECONDS_PER_HOUR
+      setOutcome({ retryAt: new Date(retryAt), sent: false })
+      start(Math.ceil((retryAt - now) / MILLISECONDS_PER_SECOND))
 
-        return
-      }
+      return
+    }
 
-      mutate(input)
-    },
-    [isPending, mutate, remainingSeconds, requests, start],
-  )
+    mutate(input)
+  }
 
   return { cooldownSeconds: remainingSeconds, isPending, outcome, send }
 }

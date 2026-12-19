@@ -2,7 +2,7 @@ import { type QueryClient, noop } from "@tanstack/react-query"
 import { type AnyRouteMatch, type ParsedLocation, redirect } from "@tanstack/react-router"
 import * as zod from "zod"
 
-import { type Permission, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
+import { type Permission, hasPermission, isStaff, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { hasSessionCookie, removeUserData } from "~/src/integrations/better-auth/auth.session"
 import type { AuthSearch } from "~/src/integrations/better-auth/auth.zod"
@@ -144,8 +144,6 @@ const loadRouteSession = async ({
   return session
 }
 
-const isAdmin = (role: string | null | undefined): boolean => hasPermission({ permission: { admin: ["access"] }, role })
-
 export const opensPage = ({
   pagePermission: { permission },
   role,
@@ -163,7 +161,7 @@ const goToRedirectOrWorkspace = ({ role, search }: { readonly role: string | nul
     throw redirect({ href: search.redirect, replace: true })
   }
 
-  throw redirect({ replace: true, to: isAdmin(role) ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX })
+  throw redirect({ replace: true, to: isStaff(role) ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX })
 }
 
 const requireSession = async ({
@@ -213,7 +211,7 @@ export const requireSignedIn = async (context: ProtectedRouteContext) => ({
 
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
-  if (!isAdmin(result.session.user.role)) {
+  if (!isStaff(result.session.user.role)) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 

@@ -4,7 +4,7 @@ import { useSuspenseQuery } from "@tanstack/react-query"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { isStaff } from "~/src/integrations/better-auth/auth.access"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/modules/two-factor/two-factor.constants"
@@ -38,7 +38,7 @@ export const TwoFactorDialog = ({ intent, onClose }: TwoFactorDialogProps): JSX.
 
   const { finishSignIn } = useAuthRedirect()
   const role = useSuspenseQuery(getCurrentSessionQuery).data?.user.role
-  const opensConsole = intent === TWO_FACTOR_INTENT.ENABLE && hasPermission({ permission: STAFF_PERMISSION, role })
+  const opensConsole = intent === TWO_FACTOR_INTENT.ENABLE && isStaff(role)
 
   const close = (): void => {
     setDialog(PASSWORD_STEP)

@@ -6,10 +6,12 @@ metaTitle: "TanStack Table behind the DataGrid"
 
 `DataGrid` ([Data grid](/docs/ui/data-grid)) builds on the TanStack Table setup in `src/integrations/tanstack-table/`:
 
-| File                | Holds                                                                                                                                                      |
-| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `table.features.ts` | `dataGridFeatures`, the `tableFeatures` registry; the filter kinds and their filter functions; the density and pin values; the `ColumnMeta` the grid reads |
-| `table.columns.ts`  | Column helpers: the default visibility and pinning from `meta`, the column label, the sticky offsets of pinned columns, reordering and the CSV value       |
+| File                | Holds                                                                                                                                                |
+| ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `table.features.ts` | `dataGridFeatures`, the `tableFeatures` registry; the filter kinds and their filter functions; the density and pin values                            |
+| `table.columns.ts`  | Column helpers: the default visibility and pinning from `meta`, the column label, the sticky offsets of pinned columns, reordering and the CSV value |
+
+`src/types/table.d.ts` declares the `ColumnMeta` the grid reads and the grid's `TableMeta`.
 
 ## Features
 

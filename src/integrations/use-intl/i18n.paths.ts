@@ -29,7 +29,7 @@ const extractLocalePrefix = (pathname: string): SupportedLocale | undefined => {
   return I18N.SUPPORTED_LOCALES.find((locale) => locale === segment)
 }
 
-export const extractLocaleFromPath = (pathname: string): SupportedLocale | undefined => {
+const extractLocaleFromPath = (pathname: string): SupportedLocale | undefined => {
   const segment = localeSegment(pathname)
 
   return PREFIXED_LOCALES.find((locale) => locale === segment)

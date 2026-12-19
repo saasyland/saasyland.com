@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { screen, within } from "@testing-library/react"
@@ -48,28 +48,23 @@ interface Values {
 
 const DEFAULTS: Values = { summary: {}, title: { [I18N.DEFAULT_LOCALE]: "" } }
 
-const TextInput = ({
-  field,
-  id,
-  label,
-  lang,
-}: {
+interface TextInputProps extends Readonly<ComponentProps<typeof Input>> {
   readonly field: StringField
-  readonly id: string
   readonly label: string
-  readonly lang: SupportedLocale
-}) => (
+}
+
+const TextInput = ({ field, id, label, ...props }: TextInputProps) => (
   <Field>
     <FieldLabel htmlFor={id}>{label}</FieldLabel>
     <Input
       aria-invalid={isFieldInvalid(field)}
       id={id}
-      lang={lang}
       onBlur={field.handleBlur}
       onChange={(event) => {
         field.handleChange(event.target.value)
       }}
       value={field.state.value ?? ""}
+      {...props}
     />
   </Field>
 )

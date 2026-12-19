@@ -97,25 +97,24 @@ const signInWith = async ({
 }
 
 interface Device {
-  readonly baseURL: string | undefined
   readonly browser: Browser
-  readonly email: string
   readonly userAgent?: string
 }
 
-const openDevice = async ({ baseURL, browser, userAgent }: Omit<Device, "email">): Promise<{ context: BrowserContext; page: Page }> => {
-  const context = await browser.newContext({
-    extraHTTPHeaders: clientHeaders(),
-    ...(baseURL === undefined ? {} : { baseURL }),
-    ...(userAgent === undefined ? {} : { userAgent }),
-  })
+interface SignedInDevice extends Device {
+  readonly baseURL: string | undefined
+  readonly email: string
+}
+
+const openDevice = async ({ browser, ...options }: Device): Promise<{ context: BrowserContext; page: Page }> => {
+  const context = await browser.newContext({ extraHTTPHeaders: clientHeaders(), ...options })
   await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
   return { context, page: await context.newPage() }
 }
 
-const openSignedInDevice = async ({ email, ...device }: Device): Promise<{ context: BrowserContext; page: Page }> => {
+const openSignedInDevice = async ({ baseURL, email, ...device }: SignedInDevice): Promise<{ context: BrowserContext; page: Page }> => {
   const opened = await openDevice(device)
-  await signInThroughTheApi({ email, origin: String(device.baseURL), request: opened.context.request })
+  await signInThroughTheApi({ email, origin: String(baseURL), request: opened.context.request })
   await opened.page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(opened.page).toHaveURL(/\/app\/?$/u)
   return opened
@@ -132,9 +131,9 @@ const signOut = async ({ authPage, page }: { readonly authPage: AuthPage; readon
   await authPage.gotoSignIn()
 }
 
-const openBackupCodeForm = async ({ email, ...device }: Device): Promise<{ context: BrowserContext; page: Page }> => {
+const openBackupCodeForm = async ({ baseURL, email, ...device }: SignedInDevice): Promise<{ context: BrowserContext; page: Page }> => {
   const opened = await openDevice(device)
-  await signInThroughTheApi({ email, origin: String(device.baseURL), request: opened.context.request })
+  await signInThroughTheApi({ email, origin: String(baseURL), request: opened.context.request })
   await opened.page.goto(ROUTES.AUTH.TWO_FACTOR, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(opened.page).toHaveURL(/\/auth\/two-factor/u)
   const authPage = new AuthPage(opened.page)
@@ -142,6 +141,14 @@ const openBackupCodeForm = async ({ email, ...device }: Device): Promise<{ conte
   await authPage.waitForHydration(opened.page.getByRole("main"))
   await opened.page.getByRole("button", { name: "Use a backup code instead" }).click()
   return opened
+}
+
+const changePassword = async (page: Page): Promise<void> => {
+  const password = section({ page, title: "Security" })
+  await password.getByLabel("Current password").fill(TEST_PASSWORD)
+  await password.getByLabel("New password").fill(NEW_PASSWORD)
+  await password.getByRole("button", { name: "Change password" }).click()
+  await expect(page.getByText("Your password was changed, and every other device was signed out.")).toBeVisible()
 }
 
 const submitBackupCode = async ({ code, page }: { readonly code: string; readonly page: Page }): Promise<void> => {
@@ -178,7 +185,7 @@ test.describe("account security settings", () => {
     await other.context.close()
   })
 
-  test("changes the password: every other device is signed out, only the new password signs in, and an email says so", async ({
+  test("changes the password, which signs out every other device and sends an email", async ({
     authPage,
     baseURL,
     browser,
@@ -189,22 +196,24 @@ test.describe("account security settings", () => {
     const other = await openSignedInDevice({ baseURL, browser, email, userAgent: FIREFOX_ON_WINDOWS })
 
     await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
-    const password = section({ page, title: "Security" })
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })
       expect(await accessibilityViolations(page)).toEqual([])
       await page.screenshot({ fullPage: true, path: testInfo.outputPath(`settings-security-${colorScheme}.png`) })
     }
-    await password.getByLabel("Current password").fill(TEST_PASSWORD)
-    await password.getByLabel("New password").fill(NEW_PASSWORD)
-    await password.getByRole("button", { name: "Change password" }).click()
-    await expect(page.getByText("Your password was changed, and every other device was signed out.")).toBeVisible()
+    await changePassword(page)
     await openSection({ page, title: "Sessions" })
     await expect(section({ page, title: "Sessions" }).getByRole("listitem")).toHaveCount(1)
     await expectPasswordChangedEmail({ request, recipient: email })
 
     await expectSignedOut(other.page)
     await other.context.close()
+  })
+
+  test("signs in with the new password only, once it is changed", async ({ authPage, baseURL, page, request }) => {
+    const email = await createAccount({ baseURL, label: "new-password", page, request })
+    await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
+    await changePassword(page)
 
     await signOut({ page, authPage })
     await signInWith({ email, page, password: TEST_PASSWORD })
@@ -333,7 +342,7 @@ test.describe("account security settings", () => {
     await codesDialog.getByRole("button", { name: "I've saved them" }).click()
     await expect(twoFactor.getByText("On", { exact: true })).toBeVisible()
 
-    const withCode = await openDevice({ baseURL, browser })
+    const withCode = await openDevice({ browser })
     await signInWith({ email, page: withCode.page, password: TEST_PASSWORD })
     await expect(withCode.page).toHaveURL(/\/auth\/two-factor/u)
     await new AuthPage(withCode.page).waitForAppReady()
@@ -401,7 +410,7 @@ test.describe("account security settings", () => {
     await expect(page.getByText("Two-factor authentication is off.")).toBeVisible()
     await expect(twoFactor.getByText("Off", { exact: true })).toBeVisible()
 
-    const withoutCode = await openDevice({ baseURL, browser })
+    const withoutCode = await openDevice({ browser })
     await signInWith({ email, page: withoutCode.page, password: TEST_PASSWORD })
     await expect(withoutCode.page).toHaveURL(/\/app\/?$/u)
     await withoutCode.context.close()

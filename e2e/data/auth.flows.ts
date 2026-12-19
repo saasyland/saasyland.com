@@ -463,8 +463,9 @@ export const AUTH_FLOWS = [
     tests: [
       {
         spec: "account-security.spec.ts",
-        title: "account security settings › changes the password: every other device is signed out, only the new password signs in, and an email says so",
+        title: "account security settings › changes the password, which signs out every other device and sends an email",
       },
+      { spec: "account-security.spec.ts", title: "account security settings › signs in with the new password only, once it is changed" },
     ],
   },
   {

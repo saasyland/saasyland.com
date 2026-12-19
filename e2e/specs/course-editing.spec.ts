@@ -228,7 +228,13 @@ test.describe("course editing", () => {
     browser,
     courses,
   }) => {
-    const course = await courses.build({ chapters: [{ lessons: [LESSON], title: CHAPTER }], title: "A chapter that changes" })
+    const course = await courses.build({
+      chapters: [
+        { lessons: [LESSON], title: CHAPTER },
+        { lessons: [SECOND_LESSON], title: "Going further" },
+      ],
+      title: "A chapter that changes",
+    })
     await openCourseEditor({ appPage, course, page })
 
     await chooseRowAction({

@@ -70,6 +70,7 @@
     "null-in-tests": "AGENTS.md dopuszcza <code>null</code> w testach i w <code>src/platform/testing</code>, których atrapy zwracają to, co zwracają prawdziwe API.",
     "one-declaration": "Jedna deklaracja na instrukcję.",
     "ordered-requests": "Pętle celowo wysyłają żądania po kolei, na przykład logowania, po których limit żądań odrzuca następne.",
+    "own-signatures-pending": "Te pliki wciąż dają funkcji parametry pozycyjne, bo własny kod repozytorium tak ją wywołuje: krok <code>foldInSequence</code>, mapa rendererów, funkcja odpowiedzi atrapy. Każda zostanie przepisana tak, by przyjmowała jeden obiekt.",
     "pinned-tables": "Deklaracje uprawnień serwisu i tabela dostępu licencji są utrwalone w całości, więc zmiana jest widoczna jako jeden diff.",
     "program-output": "Wynikiem programu jest jego konsola.",
     "project-timeouts": "Limity czasu są ustawione raz dla każdego projektu testów w <code>vite.config.ts</code>.",

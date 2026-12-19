@@ -70,6 +70,7 @@
     "null-in-tests": "AGENTS.md permite <code>null</code> en las pruebas y en <code>src/platform/testing</code>, cuyos dobles devuelven lo que devuelven las API reales.",
     "one-declaration": "Una declaración por sentencia.",
     "ordered-requests": "Los bucles envían las peticiones en orden a propósito, como los inicios de sesión tras los que el límite de peticiones rechaza el siguiente.",
+    "own-signatures-pending": "Estos archivos aún dan parámetros posicionales a una función porque el propio código del repositorio la llama así: un paso de <code>foldInSequence</code>, un mapa de renderizadores, la respuesta de un doble de prueba. Cada una se reescribe para recibir un objeto.",
     "pinned-tables": "Las declaraciones de permisos del sitio y la tabla de acceso de las licencias se fijan enteras, para que un cambio se vea como un solo diff.",
     "program-output": "La salida de un programa es su consola.",
     "project-timeouts": "Los tiempos límite se fijan una vez para cada proyecto de pruebas en <code>vite.config.ts</code>.",

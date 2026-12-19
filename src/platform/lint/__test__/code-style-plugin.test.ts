@@ -266,6 +266,36 @@ tester.run("named-arguments", namedArguments, {
     { code: "const canUpgrade = (license: License, tier: Tier): boolean => license.tier < tier", errors: [named] },
     { code: "const prepare = (query, values) => bind(query, values)\ntype Statement = ReturnType<typeof prepare>", errors: [named] },
     { code: "function prepare(query, values) {\n  return bind(query, values)\n}\nlet statement: typeof prepare", errors: [named] },
+    {
+      code: 'import { foldInSequence } from "~/src/lib/sequence"\nfoldInSequence({ step: (total, item) => total + item })',
+      errors: [named],
+    },
+    { code: "const run = ({ step }) => step\nconst add = (total, item) => total + item\nrun({ step: add })", errors: [named] },
+    { code: "const render = (node, context) => node\nconst handler = HANDLERS[name] ?? render", errors: [named] },
+    {
+      code: 'const stylesheet = (href, attributes) => link(href, attributes)\nconst cases = [["a stylesheet", stylesheet]]',
+      errors: [named],
+    },
+    {
+      code: 'import type { Fill } from "~/src/modules/license/license.rewrite"\nconst fills: Readonly<Record<string, Fill>> = { price: (element, value) => element.replace(value) }',
+      errors: [named],
+    },
+    {
+      code: "type Fill = (element: Element, value: string) => void\nconst fill: Fill = (element, value) => element.replace(value)",
+      errors: [named],
+    },
+    {
+      code: "const fills: Partial<Record<string, (element: Element, value: string) => void>> = { price: (element, value) => element.replace(value) }",
+      errors: [named],
+    },
+    { code: "const stats = [{ prefetch: (client, range) => client.fetch(range) }] as const", errors: [named] },
+    {
+      code: 'import { DataGrid } from "~/src/presentation/components/custom/data-grid"\nconst onMove = (from, to) => move(from, to)\nconst Table = () => <DataGrid onMove={onMove} />',
+      errors: [named],
+    },
+    { code: "class Base {}\nclass Store extends Base {\n  save(key, value) {\n    return write(key, value)\n  }\n}", errors: [named] },
+    { code: "interface Repository {}\nconst store = { save: (key, value) => write(key, value) } satisfies Repository", errors: [named] },
+    { code: "const serve = (request, env) => respond(request, env)", errors: [named], options: [{ allowOwnSignatures: true }] },
   ],
   valid: [
     "class Store {\n  handlers: Handlers = { save: (key, value) => write(key, value) }\n}",
@@ -290,5 +320,16 @@ tester.run("named-arguments", namedArguments, {
     "vi.fn(function () {\n  return { setAttribute: (name, value) => attributes.set(name, value) }\n})",
     "const canUpgrade = (license: License, tier: Tier): license is Upgradable => license.tier < tier",
     "function isStatus(error: unknown, status: number): error is HttpError {\n  return error instanceof HttpError && error.status === status\n}",
+    'import { useMutation } from "@tanstack/react-query"\nuseMutation({ onSuccess: (data, variables) => save({ data, variables }) })',
+    'import { RuleTester } from "eslint"\nRuleTester.it = (name, test) => run({ name, test })',
+    "new Proxy(target, { get: (object, key) => object[key] })",
+    'type Comparator<T> = NonNullable<Parameters<T[]["toSorted"]>[0]>\nconst byName: Comparator<User> = (first, second) => first.name.localeCompare(second.name)',
+    'import { Button } from "~/src/presentation/components/shadcn/button"\nconst Form = () => <Button onPress={(event, extra) => save({ event, extra })} />',
+    {
+      code: 'import { foldInSequence } from "~/src/lib/sequence"\nconst add = (total, item) => total + item\nfoldInSequence({ step: add })',
+      options: [{ allowOwnSignatures: true }],
+    },
+    { code: "const stats = [{ prefetch: (client, range) => client.fetch(range) }] as const", options: [{ allowOwnSignatures: true }] },
+    'import type { QueryOptions } from "@tanstack/react-query"\ntype ShouldRetry = Exclude<QueryOptions["retry"], boolean | number>\nconst retry: ShouldRetry = (count, error) => count < 3',
   ],
 })

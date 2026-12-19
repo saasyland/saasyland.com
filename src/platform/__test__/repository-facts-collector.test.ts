@@ -366,7 +366,7 @@ const FIXTURE_RESOURCES: Readonly<Record<string, readonly { binding: string; res
     { binding: "MEDIA", resource: "development-media" },
     { binding: "DB", resource: "development-db" },
   ],
-  [ENVIRONMENT.PRODUCTION]: [{ binding: "DB" }],
+  [ENVIRONMENT.PRODUCTION]: [{ binding: "DB", resource: "" }],
   [ENVIRONMENT.TEST]: [{ binding: "DB", resource: "test-db" }],
 }
 

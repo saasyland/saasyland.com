@@ -52,7 +52,7 @@ const findAccount = async (): Promise<Account | undefined> => {
 const describeAccount = ({ email_verified: verified, email: address, id, role }: Account): string =>
   `${address} (${id}), role ${role}, email ${verified === SQLITE_TRUE ? "verified" : "not verified"}`
 
-const refuseUnless = (account: Account | undefined): Account => {
+const refuseUnless = (account?: Account): Account => {
   if (!account) {
     throw new Error(`No account in ${environment.data} uses ${email.data}. Sign up on the site and verify the address first.`)
   }

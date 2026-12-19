@@ -66,7 +66,7 @@ export const ISSUE_ACTION = { CLOSED: "closed", CREATED: "created", NONE: "none"
 
 type IssueAction = (typeof ISSUE_ACTION)[keyof typeof ISSUE_ACTION]
 
-const shortCommit = (commit: string | undefined): string => (commit ?? UNKNOWN_COMMIT).slice(0, SHORT_COMMIT_LENGTH)
+const shortCommit = (commit = UNKNOWN_COMMIT): string => commit.slice(0, SHORT_COMMIT_LENGTH)
 
 export const changedSkills = ({ after, before }: { readonly after: SkillsLock; readonly before: SkillsLock }): SkillChange[] =>
   Object.entries(before).flatMap(([name, entry]) => {

@@ -15,9 +15,9 @@ const host = DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]
 const origin = `https://${host}`
 
 export const submitChangedPages = async (): Promise<void> => {
-  const [command, file] = scriptArguments()
+  const [command, file = ""] = scriptArguments()
 
-  if (file === undefined) {
+  if (file.length === 0) {
     throw new Error(USAGE)
   }
 

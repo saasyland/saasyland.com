@@ -64,7 +64,7 @@ const appSecrets = () => appSecretsSchema.parse(env)
 
 export interface GitHubCommit {
   readonly message: string
-  readonly parent: string | undefined
+  readonly parent: string
   readonly tree: string
 }
 
@@ -100,11 +100,11 @@ const nextSha = (): string => {
 const commitTree = ({
   files,
   message,
-  parent,
+  parent = "",
 }: {
   readonly files: ReadonlyMap<string, string>
   readonly message: string
-  readonly parent: string | undefined
+  readonly parent?: string
 }) => {
   const tree = nextSha()
   trees.set(tree, files)
@@ -123,7 +123,7 @@ const resetGitHub = (): void => {
   tokens.clear()
   failures.length = 0
   objects = 0
-  branches.set(GITHUB_MAIN_BRANCH, commitTree({ files: new Map(), message: "initial", parent: undefined }))
+  branches.set(GITHUB_MAIN_BRANCH, commitTree({ files: new Map(), message: "initial" }))
 }
 
 resetGitHub()
@@ -135,8 +135,8 @@ export const seedGitHubFiles = ({
   readonly branch?: string
   readonly files: Readonly<Record<string, string>>
 }): string => {
-  const head = branches.get(branch) ?? branches.get(GITHUB_MAIN_BRANCH)
-  const base = trees.get(commits.get(head ?? "")?.tree ?? "") ?? new Map<string, string>()
+  const head = branches.get(branch) ?? branches.get(GITHUB_MAIN_BRANCH) ?? ""
+  const base = trees.get(commits.get(head)?.tree ?? "") ?? new Map<string, string>()
   const sha = commitTree({ files: new Map([...base, ...Object.entries(files)]), message: `seed ${branch}`, parent: head })
   branches.set(branch, sha)
 
@@ -232,18 +232,18 @@ const pullRequestJson = (pullRequest: GitHubDoublePullRequest) => ({
   state: pullRequest.state,
 })
 
-const isAncestor = ({ ancestor, sha }: { readonly ancestor: string; readonly sha: string | undefined }): boolean =>
-  sha !== undefined && (sha === ancestor || isAncestor({ ancestor, sha: commits.get(sha)?.parent }))
+const isAncestor = ({ ancestor, sha }: { readonly ancestor: string; readonly sha: string }): boolean =>
+  sha.length > 0 && (sha === ancestor || isAncestor({ ancestor, sha: commits.get(sha)?.parent ?? "" }))
 
 const readContents = ({ path, request, url }: { readonly path: string; readonly request: Request; readonly url: URL }): Response => {
-  const files = gitHubFilesAt(url.searchParams.get("ref") ?? GITHUB_MAIN_BRANCH)
+  const files = gitHubFilesAt(url.searchParams.get("ref") ?? GITHUB_MAIN_BRANCH) ?? new Map<string, string>()
 
-  const content = files?.get(decodeURIComponent(path))
-  if (content === undefined || request.headers.get("accept") !== RAW_CONTENT) {
-    return notFound()
+  const file = decodeURIComponent(path)
+  if (files.has(file) && request.headers.get("accept") === RAW_CONTENT) {
+    return new Response(files.get(file))
   }
 
-  return new Response(content)
+  return notFound()
 }
 
 const createTree = async (request: Request) => {
@@ -288,15 +288,14 @@ const createReference = async (request: Request) => {
 }
 
 const moveReference = async ({ branch, request }: { readonly branch: string; readonly request: Request }) => {
-  const failure = failures.shift()
-  if (failure !== undefined) {
-    return refuse({ reason: "the test asked the next branch move to fail", status: failure })
+  const [refusal] = failures.splice(0, 1).map((status) => refuse({ reason: "the test asked the next branch move to fail", status }))
+  if (refusal) {
+    return refusal
   }
 
   const body = moveReferenceSchema.safeParse(await request.json())
 
-  const head = branches.get(branch)
-  if (!body.success || head === undefined || !isAncestor({ ancestor: head, sha: body.data.sha })) {
+  if (!body.success || !isAncestor({ ancestor: branches.get(branch) ?? "", sha: body.data.sha })) {
     return refuse({ reason: "Update is not a fast forward", status: HTTP_STATUS.UNPROCESSABLE_CONTENT })
   }
 
@@ -351,30 +350,33 @@ const listCheckRuns = (sha: string): Response => {
   return Response.json({ check_runs: runs, total_count: runs.length })
 }
 
+const pathValue = ({ name, pathname, route }: { readonly name: string; readonly pathname: string; readonly route: RegExp }): string =>
+  route.exec(pathname)?.groups?.[name] ?? ""
+
 const respondToRead = ({ request, url }: { readonly request: Request; readonly url: URL }) => {
   const { pathname } = url
-  const contents = ROUTE.CONTENTS.exec(pathname)?.groups?.["path"]
-  const branch = ROUTE.BRANCH.exec(pathname)?.groups?.["branch"]
-  const commit = ROUTE.COMMIT.exec(pathname)?.groups?.["sha"]
-  const runs = ROUTE.CHECK_RUNS.exec(pathname)?.groups?.["sha"]
+  const contents = pathValue({ name: "path", pathname, route: ROUTE.CONTENTS })
+  const branch = pathValue({ name: "branch", pathname, route: ROUTE.BRANCH })
+  const commit = pathValue({ name: "sha", pathname, route: ROUTE.COMMIT })
+  const runs = pathValue({ name: "sha", pathname, route: ROUTE.CHECK_RUNS })
 
-  if (contents !== undefined) {
+  if (contents.length > 0) {
     return readContents({ path: contents, request, url })
   }
 
-  if (branch !== undefined) {
-    const sha = branches.get(decodeURIComponent(branch))
+  if (branch.length > 0) {
+    const sha = branches.get(decodeURIComponent(branch)) ?? ""
 
-    return sha === undefined ? notFound() : Response.json({ object: { sha } })
+    return sha.length > 0 ? Response.json({ object: { sha } }) : notFound()
   }
 
-  if (commit !== undefined) {
+  if (commit.length > 0) {
     const found = commits.get(commit)
 
     return found ? Response.json({ sha: commit, tree: { sha: found.tree } }) : notFound()
   }
 
-  if (runs !== undefined) {
+  if (runs.length > 0) {
     return listCheckRuns(runs)
   }
 
@@ -393,7 +395,7 @@ const WRITES = {
 } as const
 
 const respondToRepository = ({ request, url }: { readonly request: Request; readonly url: URL }) => {
-  const branch = ROUTE.BRANCH.exec(url.pathname)?.groups?.["branch"] ?? ""
+  const branch = pathValue({ name: "branch", pathname: url.pathname, route: ROUTE.BRANCH })
   const write = Object.entries(WRITES).find(([path]) => path === url.pathname)?.[1]
   if (request.method === HTTP_METHOD.GET) {
     return respondToRead({ request, url })
@@ -412,7 +414,7 @@ const respondToRepository = ({ request, url }: { readonly request: Request; read
 
 const respond = (request: Request) => {
   const url = new URL(request.url)
-  const installation = ROUTE.TOKEN.exec(url.pathname)?.groups?.["installation"] ?? ""
+  const installation = pathValue({ name: "installation", pathname: url.pathname, route: ROUTE.TOKEN })
 
   if (request.method === HTTP_METHOD.POST && installation.length > 0) {
     return issueToken({ installation, request })

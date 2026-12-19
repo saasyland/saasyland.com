@@ -31,22 +31,22 @@ export const secretNames = (mode: string): string[] =>
 export const textValues = (mode: string): Record<string, string> =>
   Object.fromEntries(bindingsOf(mode).flatMap(([name, binding]) => (binding.type === BINDING_TYPE.TEXT ? [[name, binding.value]] : [])))
 
-export const resourceIds = (mode: string): { readonly binding: string; readonly resource: string | undefined }[] =>
+export const resourceIds = (mode: string): { readonly binding: string; readonly resource: string }[] =>
   bindingsOf(mode).flatMap(([binding, value]) => {
     if (value.type === BINDING_TYPE.D1 || value.type === BINDING_TYPE.KV) {
-      return [{ binding, resource: value.id }]
+      return [{ binding, resource: value.id ?? "" }]
     }
 
     if (value.type === BINDING_TYPE.R2) {
-      return [{ binding, resource: value.name }]
+      return [{ binding, resource: value.name ?? "" }]
     }
 
     return []
   })
 
 const resourceOf = ({ binding, mode }: { readonly binding: string; readonly mode: string }): string => {
-  const resource = resourceIds(mode).find((entry) => entry.binding === binding)?.resource
-  if (resource === undefined) {
+  const resource = resourceIds(mode).find((entry) => entry.binding === binding)?.resource ?? ""
+  if (resource.length === 0) {
     throw new Error(`cloudflare.config.ts names no resource for the ${binding} binding in the ${mode} mode`)
   }
 

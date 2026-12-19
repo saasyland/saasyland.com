@@ -52,9 +52,8 @@ const GONE = "gone"
 const KEPT = "kept"
 const ISSUE_NUMBER = 42
 
-const skill = ({ commit, computedHash }: { readonly commit?: string; readonly computedHash: string }): LockedSkill => ({
-  ...(commit === undefined ? {} : { commit }),
-  computedHash,
+const skill = (locked: Pick<LockedSkill, "commit" | "computedHash">): LockedSkill => ({
+  ...locked,
   skillPath: "skills/resend/SKILL.md",
   source: RESEND_SOURCE,
 })

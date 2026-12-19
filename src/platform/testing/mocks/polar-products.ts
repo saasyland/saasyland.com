@@ -10,8 +10,8 @@ import {
   MAX_PAGE_SIZE,
   type Reply,
   type RequestSchema,
-  found,
   invalid,
+  missing,
   notFound,
   resourceId,
   respond,
@@ -54,10 +54,10 @@ export const resetPolarProducts = (): void => {
 
 export const findPolarProduct = (productId: string): PolarProduct | undefined => products.get(productId)
 
-export const polarProductOf = (productId: string): PolarProduct => found({ id: productId, kind: "product", value: products.get(productId) })
+export const polarProductOf = (productId: string): PolarProduct => products.get(productId) ?? missing({ id: productId, kind: "product" })
 
 export const polarLicenseKeyBenefitOf = (productId: string): PolarLicenseKeyBenefit =>
-  found({ id: productId, kind: "licence-key benefit of product", value: licenseKeyBenefits.get(productId) })
+  licenseKeyBenefits.get(productId) ?? missing({ id: productId, kind: "licence-key benefit of product" })
 
 export const adHocPriceSchema = zod.strictObject({
   amount_type: zod.literal("fixed"),
@@ -76,10 +76,10 @@ const productsQuerySchema = zod.strictObject({
 const productNameSchema = zod.string().min(POLAR_PRODUCT_NAME_MIN_LENGTH)
 
 const productCreateSchema = zod.strictObject({
-  description: zod.string().nullable().optional(),
+  description: zod.string().nullable().exactOptional(),
   name: productNameSchema,
   prices: zod.tuple([adHocPriceSchema]),
-  visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).optional(),
+  visibility: zod.enum(POLAR_PRODUCT_VISIBILITY).exactOptional(),
 } satisfies RequestSchema<models.ProductCreateOneTime>)
 
 const productUpdateSchema = zod.strictObject({
@@ -92,7 +92,7 @@ const productUpdateSchema = zod.strictObject({
 const withBenefit = (product: PolarProduct): models.Product => {
   const benefit = licenseKeyBenefits.get(product.id)
 
-  return polarProduct({ benefits: benefit === undefined ? [] : [benefit], organizationId: env.POLAR_ORGANIZATION_ID, product })
+  return polarProduct({ benefits: benefit ? [benefit] : [], organizationId: env.POLAR_ORGANIZATION_ID, product })
 }
 
 const listProducts = ({ request }: EndpointCall) => {
@@ -103,7 +103,7 @@ const listProducts = ({ request }: EndpointCall) => {
 
   const { is_archived: archived, limit, page } = query.data
   const items = [...products.values()]
-    .filter(({ isArchived = false }) => archived === undefined || isArchived === archived)
+    .filter(({ isArchived = false }) => isArchived === (archived ?? isArchived))
     .toSorted((first, second) => first.name.localeCompare(second.name))
     .map((product) => withBenefit(product))
 
@@ -125,15 +125,15 @@ const createProduct = async ({ request }: EndpointCall) => {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })
   }
 
-  const { description, name, prices, visibility } = body.data
-  const [price] = prices
+  const {
+    prices: [price],
+    ...details
+  } = body.data
   const product: PolarProduct = {
-    ...(description !== undefined && description !== null && { description }),
+    ...details,
     id: crypto.randomUUID(),
-    name,
     price: { amount: price.price_amount, currency: price.price_currency },
     recurringInterval: null,
-    ...(visibility !== undefined && { visibility }),
   }
   products.set(product.id, product)
 
@@ -149,17 +149,17 @@ const updateProduct = async ({ match, request }: EndpointCall) => {
   }
 
   const product = products.get(productId)
-  if (product === undefined) {
+  if (!product) {
     return notFound()
   }
 
   const { description, is_archived: isArchived, name, visibility } = body.data
   const updated: PolarProduct = {
     ...product,
-    ...(description !== undefined && description !== null && { description }),
-    ...(isArchived !== undefined && isArchived !== null && { isArchived }),
-    ...(name !== undefined && name !== null && { name }),
-    ...(visibility !== undefined && visibility !== null && { visibility }),
+    description: description ?? product.description ?? null,
+    isArchived: isArchived ?? product.isArchived ?? false,
+    name: name ?? product.name,
+    visibility: visibility ?? product.visibility ?? POLAR_PRODUCT_VISIBILITY.PUBLIC,
   }
   products.set(productId, updated)
 

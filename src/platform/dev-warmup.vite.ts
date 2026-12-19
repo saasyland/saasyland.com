@@ -10,9 +10,9 @@ const IPV6 = "IPv6"
 
 export const moduleUrlsOf = (html: string): string[] =>
   [...html.matchAll(MODULE_TAG)].flatMap(([tag]) => {
-    const url = MODULE_URL.exec(tag)?.groups?.["url"]
+    const url = MODULE_URL.exec(tag)?.groups?.["url"] ?? ""
 
-    return MODULE_KIND.test(tag) && url !== undefined ? [url] : []
+    return MODULE_KIND.test(tag) && url.length > 0 ? [url] : []
   })
 
 export const originOf = ({ address, family, port }: AddressInfo): string =>

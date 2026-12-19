@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import { polarCheckoutProduct, polarProductPrice } from "~/src/platform/testing/lib/polar"
 import { discountedPolarCheckout } from "~/src/platform/testing/mocks/polar-discounts"
-import { type Endpoint, type EndpointCall, found, invalid, respond } from "~/src/platform/testing/mocks/polar-http"
+import { type Endpoint, type EndpointCall, invalid, missing, respond } from "~/src/platform/testing/mocks/polar-http"
 import { findPolarProduct } from "~/src/platform/testing/mocks/polar-products"
 import { checkoutCreateSchema } from "~/src/platform/testing/mocks/polar-requests"
 
@@ -33,7 +33,7 @@ export const savePolarCheckout = (checkout: models.Checkout): models.Checkout =>
 }
 
 export const polarCheckoutOf = (checkoutId: string): models.Checkout =>
-  found({ id: checkoutId, kind: "checkout", value: checkouts.get(checkoutId) })
+  checkouts.get(checkoutId) ?? missing({ id: checkoutId, kind: "checkout" })
 
 export const polarCheckouts = (): models.Checkout[] => [...checkouts.values()]
 
@@ -44,11 +44,9 @@ export const applyPolarCheckoutDiscount = ({
   readonly clientSecret: string
   readonly code: string
 }): models.Checkout => {
-  const checkout = found({
-    id: clientSecret,
-    kind: "checkout with client secret",
-    value: [...checkouts.values()].find(({ client_secret: secret }) => secret === clientSecret),
-  })
+  const checkout =
+    [...checkouts.values()].find(({ client_secret: secret }) => secret === clientSecret) ??
+    missing({ id: clientSecret, kind: "checkout with client secret" })
   const discounted = discountedPolarCheckout({ checkout, code })
 
   return savePolarCheckout(discounted)
@@ -63,7 +61,7 @@ const createCheckout = async ({ request }: EndpointCall) => {
   const [productId] = body.data.products
 
   const catalogueProduct = findPolarProduct(productId)
-  if (catalogueProduct === undefined) {
+  if (!catalogueProduct) {
     return invalid({ issues: `${productId} is not a product of the organization`, location: "body.products" })
   }
 

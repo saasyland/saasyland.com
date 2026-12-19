@@ -9,8 +9,8 @@ import {
   type EndpointCall,
   MAX_PAGE_SIZE,
   type RequestSchema,
-  found,
   invalid,
+  missing,
   notFound,
   resourceId,
   respond,
@@ -65,7 +65,7 @@ export const discountedPolarCheckout = ({
     throw new Error(`Polar refuses discount code ${code}: checkout ${checkout.id} does not allow discount codes`)
   }
 
-  const discount = found({ id: code, kind: "discount with code", value: polarDiscountByCode(code) })
+  const discount = polarDiscountByCode(code) ?? missing({ id: code, kind: "discount with code" })
   const discountAmount = polarDiscountAmount({ amount: checkout.amount, discount })
 
   return {
@@ -82,7 +82,7 @@ export const orderDiscount = (checkout: models.Checkout): Partial<models.Order> 
     return {}
   }
 
-  const discount = found({ id: checkout.discount_id, kind: "discount", value: polarDiscountOf(checkout.discount_id) })
+  const discount = polarDiscountOf(checkout.discount_id) ?? missing({ id: checkout.discount_id, kind: "discount" })
   const net = checkout.amount - checkout.discount_amount
 
   return {
@@ -117,9 +117,9 @@ const fixedAmountsSchema = zod.record(zod.literal(POLAR_PRICE_CURRENCY), zod.int
 const discountCreateFields = {
   code: discountCodeSchema,
   duration: zod.enum(POLAR_DISCOUNT_DURATION),
-  duration_in_months: zod.int().positive().optional(),
-  ends_at: zod.iso.datetime({ offset: true }).optional(),
-  max_redemptions: zod.int().positive().optional(),
+  duration_in_months: zod.int().positive().exactOptional(),
+  ends_at: zod.iso.datetime({ offset: true }).exactOptional(),
+  max_redemptions: zod.int().positive().exactOptional(),
   name: zod.string().min(1),
 }
 
@@ -176,7 +176,7 @@ const deleteDiscount = ({ match }: EndpointCall) => {
     return notFound()
   }
 
-  return respond({ status: HTTP_STATUS.NO_CONTENT })
+  return new Response(undefined, { status: HTTP_STATUS.NO_CONTENT })
 }
 
 export const POLAR_DISCOUNT_ENDPOINTS: readonly Endpoint[] = [

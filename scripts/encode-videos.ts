@@ -70,7 +70,6 @@ const encode = async (upload: zod.output<typeof uploadSchema>): Promise<void> =>
       input,
       output,
       plan: await plannedEncoding(input),
-      poster: undefined,
     })
     await uploadVideoFiles({ bucket, environment, files, media, videoId: upload.id })
 

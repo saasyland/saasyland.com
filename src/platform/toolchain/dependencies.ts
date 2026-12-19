@@ -36,7 +36,7 @@ const semverSchema = zod.object({
   major: zod.coerce.number(),
   minor: zod.coerce.number(),
   patch: zod.coerce.number(),
-  prerelease: zod.string().optional(),
+  prerelease: zod.string().default(""),
 })
 
 export interface Dependency {
@@ -79,9 +79,9 @@ export const readDependencies = (root: string): Dependency[] => {
   const { packages } = readBunLock(root)
 
   const installed = Object.entries({ ...dependencies, ...devDependencies }).map(([name, spec]) => {
-    const resolved = packages[name]?.[0]
+    const resolved = packages[name]?.[0] ?? ""
 
-    if (resolved === undefined) {
+    if (resolved.length === 0) {
       throw new Error(`${BUN_LOCK} has no entry for ${name}; run bun install`)
     }
 
@@ -111,7 +111,7 @@ export const isNewer = ({ candidate, current }: { readonly candidate: string; re
     return order > 0
   }
 
-  return now.data.prerelease !== undefined && next.data.prerelease === undefined
+  return now.data.prerelease.length > 0 && next.data.prerelease.length === 0
 }
 
 export const readMinimumReleaseAge = (root: string): number => {
@@ -125,7 +125,7 @@ export const readMinimumReleaseAge = (root: string): number => {
   return age.data.seconds
 }
 
-const isStable = (version: string): boolean => SEMVER.exec(version)?.groups?.["prerelease"] === undefined
+const isStable = (version: string): boolean => (SEMVER.exec(version)?.groups?.["prerelease"] ?? "").length === 0
 
 export const settledVersion = ({
   name,
@@ -137,14 +137,14 @@ export const settledVersion = ({
   readonly releasedBy: number
 }): string => {
   const { latest } = packument["dist-tags"]
-  const [first, ...rest] = Object.entries(packument.time)
+  const [first = "", ...rest] = Object.entries(packument.time)
     .filter(
       ([version]) => SEMVER.test(version) && !isNewer({ candidate: version, current: latest }) && (version === latest || isStable(version)),
     )
     .filter(([, published]) => Date.parse(published) <= releasedBy)
     .map(([version]) => version)
 
-  if (first === undefined) {
+  if (first.length === 0) {
     throw new Error(`${name} has no release published before ${new Date(releasedBy).toISOString()}`)
   }
 

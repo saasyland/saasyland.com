@@ -20,7 +20,7 @@ const DAYS_PER_WEEK = 7
 
 export interface PolarProduct {
   readonly benefits?: readonly models.Benefit[]
-  readonly description?: string
+  readonly description?: string | null
   readonly id: string
   readonly isArchived?: boolean
   readonly name: string
@@ -98,13 +98,13 @@ export const polarOrderProduct = ({
 const FIXED_DISCOUNT_CURRENCY = "usd"
 
 export interface PolarDiscountRequest {
-  readonly amounts?: Readonly<Record<string, number>> | undefined
-  readonly basis_points?: number | undefined
+  readonly amounts?: Readonly<Record<string, number>>
+  readonly basis_points?: number
   readonly code: string
   readonly duration: models.DiscountDuration
-  readonly duration_in_months?: number | undefined
-  readonly ends_at?: string | undefined
-  readonly max_redemptions?: number | undefined
+  readonly duration_in_months?: number
+  readonly ends_at?: string
+  readonly max_redemptions?: number
   readonly name: string
 }
 
@@ -131,8 +131,10 @@ export const polarDiscountFrom = ({
     starts_at: null,
   }
   const months = body.duration === "repeating" ? { duration_in_months: body.duration_in_months ?? 1 } : {}
-  if (body.basis_points !== undefined) {
-    return { ...common, ...months, basis_points: body.basis_points, duration: body.duration, type: "percentage" }
+
+  const { basis_points: basisPoints = 0 } = body
+  if (basisPoints > 0) {
+    return { ...common, ...months, basis_points: basisPoints, duration: body.duration, type: "percentage" }
   }
 
   const amounts = { ...body.amounts }

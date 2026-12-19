@@ -37,7 +37,7 @@ export const polarInvoiceEndpoints = (orders: Map<string, models.Order>): readon
     const orderId = resourceId(match)
 
     const order = orders.get(orderId)
-    if (order === undefined) {
+    if (!order) {
       return notFound()
     }
 

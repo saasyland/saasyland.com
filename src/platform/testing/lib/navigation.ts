@@ -5,5 +5,5 @@ import type { HEADER_NAVIGATION } from "~/src/data/navigation"
 
 export const getHeaderHref =
   (locale: SupportedLocale) =>
-  ({ hash, to }: (typeof HEADER_NAVIGATION)[number]): string =>
-    [localizePathname({ locale, pathname: to }), hash].filter((part) => part !== undefined).join("#")
+  ({ hash = "", to }: (typeof HEADER_NAVIGATION)[number]): string =>
+    [localizePathname({ locale, pathname: to }), hash].filter((part) => part.length > 0).join("#")

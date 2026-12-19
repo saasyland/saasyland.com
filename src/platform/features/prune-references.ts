@@ -90,7 +90,7 @@ interface Mark {
 }
 
 interface Owner {
-  readonly module: string | undefined
+  readonly module: string
   readonly path: readonly string[]
 }
 
@@ -110,10 +110,11 @@ export const resolveModule = ({
   readonly from: string
   readonly pick: Pick<Context, "deleted" | "files">
   readonly specifier: string
-}): string | undefined => (deleted.has(specifier) ? specifier : resolveSourceFile({ files, from, specifier }))
+}): string => (deleted.has(specifier) ? specifier : (resolveSourceFile({ files, from, specifier }) ?? ""))
 
-const pathsOf = ({ context, owner }: { readonly context: Context; readonly owner: string | undefined }): string[] =>
-  owner === undefined ? [] : [...(context.paths.get(owner) ?? [])]
+const pathsOf = ({ context, owner }: { readonly context: Context; readonly owner: string }): string[] => [
+  ...(context.paths.get(owner) ?? []),
+]
 
 const isGone = ({
   context,
@@ -121,12 +122,11 @@ const isGone = ({
   path,
 }: {
   readonly context: Context
-  readonly owner: string | undefined
+  readonly owner: string
   readonly path: readonly string[]
 }): boolean =>
-  owner !== undefined &&
-  (context.deleted.has(owner) ||
-    path.some((_, index) => context.paths.get(owner)?.has(path.slice(0, index + 1).join(PATH_SEPARATOR)) === true))
+  context.deleted.has(owner) ||
+  path.some((_, index) => context.paths.get(owner)?.has(path.slice(0, index + 1).join(PATH_SEPARATOR)) === true)
 
 const positionAt = ({ offset, source }: { readonly offset: number; readonly source: string }): Pick<PruneProblem, "column" | "line"> => ({
   column: offset - source.lastIndexOf(LINE_BREAK, offset - 1),
@@ -344,7 +344,7 @@ const pruneExportAll = ({ prune, statement }: { readonly prune: Prune; readonly 
   const owner = resolveModule({ from: prune.file, pick: prune.context, specifier: statement.source.value })
   const prefix = statement.exported ? `${nameOf(statement.exported)}${PATH_SEPARATOR}` : ""
 
-  if (owner !== undefined && prune.context.deleted.has(owner)) {
+  if (prune.context.deleted.has(owner)) {
     prune.targets.add(statement)
 
     if (statement.exported) {
@@ -390,14 +390,15 @@ const pruneModuleStatements = (prune: Prune): void => {
 
 const pruneNames = (prune: Prune): void => {
   for (const name of prune.context.names) {
-    const [first, next, ...after] = name.split(PATH_SEPARATOR)
+    const [first, ...path] = name.split(PATH_SEPARATOR)
+    const [next = "", ...after] = path
     const declarations = prune.module.bindings
       .filter((binding) => binding.kind === BINDING_KIND.LOCAL && binding.name === first)
       .map(({ declaration }) => declaration)
     const properties =
-      next === undefined ? [] : declarations.flatMap((declaration) => declaredProperties({ declaration, name: next, rest: after }))
+      path.length === 0 ? [] : declarations.flatMap((declaration) => declaredProperties({ declaration, name: next, rest: after }))
 
-    if (declarations.length === 0 || (next !== undefined && properties.length === 0)) {
+    if (declarations.length === 0 || (path.length > 0 && properties.length === 0)) {
       prune.problems.push(
         problemAt({
           node: prune.module.program,

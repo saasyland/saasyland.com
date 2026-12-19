@@ -248,7 +248,7 @@ export const collectWorkerTables = ({
     Object.entries(read(mode).env).flatMap(([name, { type }]) => (WORKER_VARIABLE_TYPES.has(type) ? [{ mode, name, type }] : [])),
   )
   const resourcesIn = (mode: string): Map<string, string> =>
-    new Map(readResources(mode).map(({ binding, resource }) => [binding, resource ?? ""]))
+    new Map(readResources(mode).map(({ binding, resource }) => [binding, resource]))
   const development = resourcesIn(ENVIRONMENT.DEVELOPMENT)
   const test = resourcesIn(ENVIRONMENT.TEST)
   const preview = resourcesIn(ENVIRONMENT.PREVIEW)

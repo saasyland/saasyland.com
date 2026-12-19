@@ -472,9 +472,9 @@ const workflowProblems = (readme: string): string[] => {
 
   return [
     ...STANDALONE_WORKFLOWS.flatMap(({ name, path }) => {
-      const listedName = listed.get(path)
+      const listedName = listed.get(path) ?? ""
 
-      if (listedName === undefined) {
+      if (listedName.length === 0) {
         return [`README.md does not list ${path}`]
       }
 

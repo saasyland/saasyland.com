@@ -258,7 +258,7 @@ const statementDeclarations = ({ node, removable }: { readonly node: ESTree.Node
 const ownName = (node: { readonly id: ESTree.BindingIdentifier | null }): Declared[] =>
   node.id === null ? [] : named({ name: node.id.name, node: node.id, removable: false })
 
-const typeParameters = (declaration: ESTree.TSTypeParameterDeclaration | null | undefined): Declared[] =>
+const typeParameters = (declaration?: ESTree.TSTypeParameterDeclaration | null): Declared[] =>
   declaration?.params.flatMap(({ name }) => named({ name: name.name, node: name, removable: false })) ?? []
 
 const inferred = (node: ESTree.Node): Declared[] => {
@@ -352,7 +352,7 @@ const roleOf = ({ binding, key, node }: { readonly binding: boolean; readonly ke
 
 const addReference = ({ node, scopes, walk }: { readonly node: NamedReference; readonly scopes: Scopes; readonly walk: Walk }): void => {
   const local = scopes.findLast((scope) => scope.has(node.name))?.get(node.name)
-  const references = local === undefined ? walk.references.get(node.name) : local.references
+  const references = local ? local.references : walk.references.get(node.name)
 
   references?.push(node)
 }

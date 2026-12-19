@@ -53,8 +53,8 @@ describe("resolveModule", () => {
 
   it("names a removed ambient module by its specifier, and resolves no package or missing file", () => {
     expect(resolveModule({ from: PAGE, pick: files, specifier: "virtual:gone" })).toBe("virtual:gone")
-    expect(resolveModule({ from: PAGE, pick: files, specifier: "zod" })).toBeUndefined()
-    expect(resolveModule({ from: PAGE, pick: files, specifier: "./missing" })).toBeUndefined()
+    expect(resolveModule({ from: PAGE, pick: files, specifier: "zod" })).toBe("")
+    expect(resolveModule({ from: PAGE, pick: files, specifier: "./missing" })).toBe("")
   })
 })
 

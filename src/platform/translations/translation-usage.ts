@@ -93,10 +93,10 @@ type ImportBinding = Extract<ModuleBinding, { readonly kind: typeof BINDING_KIND
 const FACTORY = { CREATE: "createTranslator", USE: "useTranslations" } as const
 const FACTORIES: ReadonlySet<string> = new Set(Object.values(FACTORY))
 const TRANSLATOR_SOURCES: ReadonlySet<string> = new Set(["use-intl", "use-intl/react"])
-const METHODS: ReadonlyMap<string, TranslatorMethod> = new Map(
+const METHODS: ReadonlyMap<string, Pick<TranslatorCall, "method">> = new Map(
   Object.values(TRANSLATOR_METHOD)
     .filter((method) => method !== TRANSLATOR_METHOD.CALL)
-    .map((method) => [method, method]),
+    .map((method) => [method, { method }]),
 )
 const OPTION = { MESSAGES: "messages", NAMESPACE: "namespace" } as const
 const NAMESPACE_LOADER = "loadNamespace"
@@ -188,10 +188,10 @@ const callAt = ({ indexed, reference }: { readonly indexed: IndexedModule; reado
     return ESCAPED
   }
 
-  const method = METHODS.get(parent.property.name)
+  const called = METHODS.get(parent.property.name)
   const call = indexed.module.parents.get(parent)
 
-  return method !== undefined && call?.type === "CallExpression" && call.callee === parent ? { call, method } : ESCAPED
+  return called && call?.type === "CallExpression" && call.callee === parent ? { call, ...called } : ESCAPED
 }
 
 const translatorCalls = ({
@@ -627,9 +627,9 @@ const importedComponent = ({
   }
 
   const [name = ""] = binding.path
-  const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source })
+  const file = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source }) ?? ""
 
-  return file !== undefined && name.length > 0 ? [{ file, name }] : []
+  return file.length > 0 && name.length > 0 ? [{ file, name }] : []
 }
 
 const reexportedComponents = ({

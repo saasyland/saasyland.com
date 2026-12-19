@@ -28,9 +28,9 @@ export const devSiteIcons = (): Plugin => ({
 
     server.middlewares.use((request, response, next) => {
       const { pathname } = new URL(String(request.url), DEV_ORIGIN)
-      const type = SITE_ICON_TYPES[extname(pathname)]
+      const type = SITE_ICON_TYPES[extname(pathname)] ?? ""
 
-      if (type === undefined) {
+      if (type.length === 0) {
         next()
 
         return

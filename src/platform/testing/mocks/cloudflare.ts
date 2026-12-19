@@ -105,7 +105,7 @@ const bodyBytes = async (value: ObjectBody): Promise<Uint8Array<ArrayBuffer>> =>
 }
 
 const rangeOf = ({ range, size }: { readonly range: R2GetOptions["range"]; readonly size: number }): readonly [number, number] => {
-  if (range === undefined) {
+  if (!range) {
     return [0, size]
   }
 
@@ -215,7 +215,7 @@ const createBucket = (
 
   get: (key, options) => {
     const stored = objects.get(key)
-    if (stored === undefined) {
+    if (!stored) {
       return Promise.resolve(null)
     }
 
@@ -226,7 +226,7 @@ const createBucket = (
 
   head: (key) => {
     const stored = objects.get(key)
-    if (stored === undefined) {
+    if (!stored) {
       return Promise.resolve(null)
     }
 
@@ -278,11 +278,11 @@ export const env = {
     },
 
     get: ((key, typeOrOptions) => {
-      const value = cache.get(key)
-      if (value === undefined) {
+      if (!cache.has(key)) {
         return Promise.resolve(null)
       }
 
+      const value = cache.get(key) ?? ""
       const type = typeof typeOrOptions === "string" ? typeOrOptions : typeOrOptions?.type
 
       return Promise.try((): unknown => (type === "json" ? JSON.parse(value) : value))

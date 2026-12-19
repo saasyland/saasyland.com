@@ -191,10 +191,10 @@ const reexportedValue = ({
     return []
   }
 
-  const origin = resolveSourceFile({ files: project.files, from: file, specifier: node.source.value })
+  const origin = resolveSourceFile({ files: project.files, from: file, specifier: node.source.value }) ?? ""
   const specifiers = node.specifiers.filter(({ exported }) => nameOf(exported) === name)
 
-  return origin === undefined ? [] : specifiers.flatMap(({ local }) => exportedValue({ file: origin, name: nameOf(local), project }))
+  return origin.length > 0 ? specifiers.flatMap(({ local }) => exportedValue({ file: origin, name: nameOf(local), project })) : []
 }
 
 const exportedValue = ({ file, name, project }: { readonly file: string; readonly name: string; readonly project: Project }): Located[] => {
@@ -220,15 +220,10 @@ export const definitionOf = ({ located: { file, node }, project }: { readonly lo
     return declaredValue({ declaration: target.declaration, indexed })
   }
 
-  const [name] = target?.path ?? []
+  const [name = ""] = target?.path ?? []
+  const origin = resolveSourceFile({ files: project.files, from: file, specifier: target?.source ?? "" }) ?? ""
 
-  if (target?.source === undefined || name === undefined) {
-    return []
-  }
-
-  const origin = resolveSourceFile({ files: project.files, from: file, specifier: target.source })
-
-  return origin === undefined ? [] : exportedValue({ file: origin, name, project })
+  return origin.length > 0 && name.length > 0 ? exportedValue({ file: origin, name, project }) : []
 }
 
 export const valueOf = ({

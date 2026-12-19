@@ -362,13 +362,13 @@ const tourPlan = async (page: Page): Promise<TourPlan> => {
 const scrollAt = ({ time, tourPlan: { last, segments } }: { readonly time: number; readonly tourPlan: TourPlan }): number => {
   const segment = segments.find(({ end, start }) => time >= start && time < end)
 
-  if (segment === undefined) {
-    return last
+  if (segment) {
+    const progress = Math.min(1, Math.max(0, (time - segment.start) / (segment.end - segment.start)))
+
+    return between({ from: segment.from, progress: easeInOutSine(progress), to: segment.to })
   }
 
-  const progress = Math.min(1, Math.max(0, (time - segment.start) / (segment.end - segment.start)))
-
-  return between({ from: segment.from, progress: easeInOutSine(progress), to: segment.to })
+  return last
 }
 
 const slowDown = async (page: Page): Promise<void> => {
@@ -525,7 +525,7 @@ const visit = async ({
   readonly reel: Reel
   readonly workspaceStop: WorkspaceStop
 }): Promise<Reel> => {
-  const arrived = open === undefined ? reel : await click({ camera, reel, target: open(camera.page) })
+  const arrived = open ? await click({ camera, reel, target: open(camera.page) }) : reel
 
   return foldInSequence({ initial: arrived, items: views, step: ({ item, state }) => look({ camera, reel: state, view: item }) })
 }
@@ -543,7 +543,7 @@ const signInAs = async ({
   await page.locator(SIGN_IN_FORM.EMAIL).fill(email)
   await page.locator(SIGN_IN_FORM.PASSWORD).fill(password)
   await page.getByTestId(SIGN_IN_FORM.SUBMIT).click()
-  if (secondStep !== undefined) {
+  if (secondStep) {
     await page.waitForURL((url) => url.pathname === secondStep.at)
     await page.locator(TWO_FACTOR_FORM.CODE).fill(secondStep.code())
     await page.getByTestId(TWO_FACTOR_FORM.SUBMIT).click()

@@ -30,7 +30,7 @@ const LOOKUP = {
   },
 } satisfies LiveSiteCheck
 
-const CHECKS: readonly LiveSiteCheck[] = [...LIVE_SITE_CHECKS.filter(({ post }) => post === undefined), LOOKUP]
+const CHECKS: readonly LiveSiteCheck[] = [...LIVE_SITE_CHECKS.filter(({ post }) => !post), LOOKUP]
 
 const PRODUCTION_ORIGIN = `https://${DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]}`
 
@@ -101,11 +101,11 @@ const serve = (overrides: Readonly<Record<string, Answer>> = {}): void => {
   const answers = { ...WORKING_SITE, ...overrides }
   fetchMock.mockImplementation((url) => {
     const answer = answers[url.pathname]
-    if (answer === undefined) {
-      return Promise.reject(new Error(`unexpected request to ${url.href}`))
+    if (answer) {
+      return answer()
     }
 
-    return answer()
+    return Promise.reject(new Error(`unexpected request to ${url.href}`))
   })
 }
 
@@ -140,7 +140,7 @@ describe("LIVE_SITE_CHECKS", () => {
   })
 
   it("asks for a file that no build writes under every path whose files browsers keep for a year, and expects a 404 that nothing may keep", () => {
-    expect(LIVE_SITE_CHECKS.filter(({ status }) => status !== undefined)).toStrictEqual(
+    expect(LIVE_SITE_CHECKS.filter(({ status = HTTP_STATUS.OK }) => status !== HTTP_STATUS.OK)).toStrictEqual(
       MISSING_FILES.map((path) => ({
         cacheControl: CACHE_CONTROL.NO_STORE,
         contentType: CONTENT_TYPE.PLAIN_TEXT,
@@ -151,7 +151,7 @@ describe("LIVE_SITE_CHECKS", () => {
   })
 
   it("follows the home page to the entry script it names, and no other page", () => {
-    expect(LIVE_SITE_CHECKS.filter(({ file }) => file !== undefined).map(({ file, path }) => [path, file?.name])).toStrictEqual([
+    expect(LIVE_SITE_CHECKS.filter(({ file }) => file).map(({ file, path }) => [path, file?.name])).toStrictEqual([
       [ROUTES.HOME, "entry script"],
     ])
   })

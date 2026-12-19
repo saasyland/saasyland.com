@@ -564,12 +564,11 @@ const givenNames = ({
   readonly indexed: IndexedModule
   readonly project: Project
 }): void => {
-  for (const binding of indexed.module.bindings) {
-    const names = binding.kind === BINDING_KIND.IMPORT ? elementNames({ binding, indexed, project }) : []
-    const origin =
-      names.length > 0 && "source" in binding && resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source })
+  for (const binding of indexed.module.bindings.filter((candidate) => candidate.kind === BINDING_KIND.IMPORT)) {
+    const names = elementNames({ binding, indexed, project })
+    const origin = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source }) ?? ""
 
-    if (typeof origin === "string") {
+    if (names.length > 0 && origin.length > 0) {
       const known = given.get(origin) ?? new Set<string>()
 
       addNames({ names: known, values: names })

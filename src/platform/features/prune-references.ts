@@ -459,13 +459,23 @@ const isEmptiedArray = ({ prune, value }: { readonly prune: Prune; readonly valu
   value.elements.length > 0 &&
   value.elements.every((element) => element !== null && prune.targets.has(element))
 
-const ownsEmptiedArray = (prune: Prune, element: ESTree.ArrayExpression["elements"][number]): element is ESTree.ObjectExpression =>
-  element?.type === "ObjectExpression" &&
-  !prune.targets.has(element) &&
-  element.properties.some((property) => property.type === "Property" && isEmptiedArray({ prune, value: property.value }))
+const emptiedArrayOwners = ({
+  elements,
+  prune,
+}: {
+  readonly elements: ESTree.ArrayExpression["elements"]
+  readonly prune: Prune
+}): ESTree.ObjectExpression[] =>
+  elements
+    .filter((element) => element?.type === "ObjectExpression")
+    .filter(
+      (owner) =>
+        !prune.targets.has(owner) &&
+        owner.properties.some((property) => property.type === "Property" && isEmptiedArray({ prune, value: property.value })),
+    )
 
 const pruneEmptiedArrays = (prune: Prune): void => {
-  const owners = prune.module.arrays.flatMap(({ elements }) => elements.filter((element) => ownsEmptiedArray(prune, element)))
+  const owners = prune.module.arrays.flatMap(({ elements }) => emptiedArrayOwners({ elements, prune }))
 
   if (owners.length > 0) {
     for (const owner of owners) {

@@ -149,4 +149,34 @@ describe("lesson dialog", () => {
     expect(mocks.createLesson).toHaveBeenCalledWith(expect.objectContaining({ format: LESSON_FORMAT.TEXT }), expect.anything())
     expect(mocks.uploadLessonVideo).not.toHaveBeenCalled()
   })
+
+  it("opens on an empty form for the next lesson once one is saved, and keeps a closed draft with its recording", async () => {
+    const { dialog, user } = await renderDialog()
+
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.title), text: "Checkout", user })
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.summary), text: "Paying.", user })
+    await fill({ field: within(dialog).getByLabelText(labels.lesson.slug), text: "checkout", user })
+    await user.upload(fileInput(dialog), new File(["take"], "checkout.mp4", { type: "video/mp4" }))
+    await user.click(within(dialog).getByRole("button", { name: labels.lesson.save }))
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull()
+    })
+
+    await user.click(screen.getByRole("button", { name: labels.curriculum.addLesson }))
+    const next = await screen.findByRole("dialog")
+    expect(within(next).getByLabelText(labels.lesson.title)).toHaveValue("")
+    expect(within(next).getByLabelText(labels.lesson.slug)).toHaveValue("")
+    expect(within(next).getByRole("button", { name: labels.lessonEditor.video.drop.choose })).toBeVisible()
+
+    await fill({ field: within(next).getByLabelText(labels.lesson.title), text: "Refunds", user })
+    await user.upload(fileInput(next), new File(["take"], "refunds.mp4", { type: "video/mp4" }))
+    await user.keyboard("{Escape}")
+    await waitFor(() => {
+      expect(screen.queryByRole("dialog")).toBeNull()
+    })
+    await user.click(screen.getByRole("button", { name: labels.curriculum.addLesson }))
+    const draft = await screen.findByRole("dialog")
+    expect(within(draft).getByLabelText(labels.lesson.title)).toHaveValue("Refunds")
+    expect(within(draft).getByText("refunds.mp4 · 0 kB")).toBeVisible()
+  })
 })

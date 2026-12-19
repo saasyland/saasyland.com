@@ -1,6 +1,6 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
-import { useForm } from "@tanstack/react-form"
+import { useForm, useSelector } from "@tanstack/react-form"
 import { noop, useMutation, useQueryClient } from "@tanstack/react-query"
 import { ImageUp, Trash2 } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
@@ -77,7 +77,6 @@ const useCoverActions = (course: Course["select"]) => {
   const t = useTranslations("pages.admin.courses.cover")
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [isEncoding, setIsEncoding] = useState(false)
 
   const onError = (error: Error): void => {
     toast.error(errorMessage(error))
@@ -113,26 +112,29 @@ const useCoverActions = (course: Course["select"]) => {
 
     onSubmit: async ({ formApi, value }) => {
       const { file } = courseZodSchemas.courseCoverSource.parse(value)
-      setIsEncoding(true)
+
       const variants = await encodeCover(file).catch(noop)
-      setIsEncoding(false)
       if (variants === undefined) {
         toast.error(t("unreadable"))
 
         return
       }
 
-      upload.mutate(coverFormData({ courseId: course.id, variants }), {
-        onSuccess: () => {
-          formApi.reset()
-        },
-      })
+      try {
+        await upload.mutateAsync(coverFormData({ courseId: course.id, variants }))
+      } catch {
+        return
+      }
+
+      formApi.reset()
     },
 
     validators: { onChange: courseZodSchemas.courseCoverSource },
   })
 
-  return { form, isUploading: isEncoding || upload.isPending, remove }
+  const isUploading = useSelector(form.store, (state) => state.isSubmitting)
+
+  return { form, isUploading, remove }
 }
 
 export const CourseCoverCard = ({ course }: { readonly course: Course["select"] }): JSX.Element => {

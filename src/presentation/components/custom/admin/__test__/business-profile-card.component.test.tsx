@@ -215,6 +215,34 @@ describe("business logo card", () => {
     expect(createImageBitmap).not.toHaveBeenCalled()
   })
 
+  it("keeps the upload pending from the press while the image is read and sent, until the logo is stored", async () => {
+    const decoding = Promise.withResolvers()
+    const sending = Promise.withResolvers<{ logo: string }>()
+    stubImageEncoding({ decoding: decoding.promise })
+    mocks.upload.mockReturnValueOnce(sending.promise)
+    const { user } = renderCard({ card: "logo" })
+    const upload = () => screen.getByRole("button", { name: logoMessages.upload })
+
+    await user.upload(fileInput(), PHOTO)
+    await user.click(upload())
+    await waitFor(() => {
+      expect(upload()).toHaveAttribute("data-pending", "true")
+    })
+    expect(mocks.upload).not.toHaveBeenCalled()
+
+    decoding.resolve(null)
+    await waitFor(() => {
+      expect(mocks.upload).toHaveBeenCalledOnce()
+    })
+    expect(upload()).toHaveAttribute("data-pending", "true")
+
+    sending.resolve({ logo: LOGO })
+    await waitFor(() => {
+      expect(upload()).not.toHaveAttribute("data-pending")
+    })
+    expect(toast.success).toHaveBeenCalledWith(logoMessages.uploaded)
+  })
+
   it("says so when the browser cannot read the image, and uploads nothing", async () => {
     stubImageEncoding({ decodes: false })
     const { user } = renderCard({ card: "logo" })

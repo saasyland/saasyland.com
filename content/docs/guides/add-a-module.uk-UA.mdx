@@ -62,6 +62,7 @@ export const category = sqliteTable(
 - `...timestamps()` з `src/integrations/drizzle-orm/drizzle.columns.ts` додає `createdAt` і `updatedAt`: мітки часу в мілісекундах, які за замовчуванням дорівнюють моменту вставлення; `updatedAt` оновлюється під час кожного оновлення. Інші дати — це `integer(..., { mode: "timestamp_ms" })`, булеві значення — `integer(..., { mode: "boolean" })`.
 - Колонка-перелічення отримує кортеж, зібраний з об'єкта констант, а її значенням за замовчуванням є константа на кшталт `CATEGORY_KIND.CATEGORY`, ніколи не рядковий літерал.
 - Зовнішні ключі використовують `.references(() => user.id, { onDelete: "cascade" })`, а `relations(...)` оголошує з'єднання (див. `session.schema.ts`).
+- Кожен зовнішній ключ отримує індекс, що починається з його стовпця, як `lesson_video_id_idx` у `lesson.schema.ts`. Через цей індекс SQLite шукає залежні рядки, коли видаляє рядок, на який вони посилаються, а `migrations.test.ts` не проходить для зовнішнього ключа без індексу.
 
 ## 2. Зареєструйте схему
 

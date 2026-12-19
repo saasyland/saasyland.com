@@ -62,6 +62,7 @@ export const category = sqliteTable(
 - `...timestamps()` de `src/integrations/drizzle-orm/drizzle.columns.ts` añade `createdAt` y `updatedAt`: marcas de tiempo en milisegundos cuyo valor por defecto es el momento de la inserción; `updatedAt` se vuelve a sellar en cada actualización. Las demás fechas son `integer(..., { mode: "timestamp_ms" })` y los booleanos `integer(..., { mode: "boolean" })`.
 - Una columna enumerada recibe la tupla construida con el objeto de constantes, y su valor por defecto es una constante como `CATEGORY_KIND.CATEGORY`, nunca un literal de cadena.
 - Las claves foráneas usan `.references(() => user.id, { onDelete: "cascade" })` y `relations(...)` declara los joins (consulta `session.schema.ts`).
+- Cada clave foránea tiene un índice que empieza por su columna, como `lesson_video_id_idx` en `lesson.schema.ts`. SQLite busca a través de ese índice las filas que dependen de una fila cuando esta se borra, y `migrations.test.ts` falla con una clave foránea que no lo tiene.
 
 ## 2. Registra el esquema
 

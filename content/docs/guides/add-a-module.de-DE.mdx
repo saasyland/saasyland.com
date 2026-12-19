@@ -62,6 +62,7 @@ export const category = sqliteTable(
 - `...timestamps()` aus `src/integrations/drizzle-orm/drizzle.columns.ts` fügt `createdAt` und `updatedAt` hinzu: Millisekunden-Zeitstempel mit dem Einfügezeitpunkt als Standardwert; `updatedAt` wird bei jedem Update neu gesetzt. Andere Datumswerte sind `integer(..., { mode: "timestamp_ms" })`, boolesche Werte `integer(..., { mode: "boolean" })`.
 - Eine Enum-Spalte erhält das aus dem Konstantenobjekt gebildete Tupel, und ihr Standardwert ist eine Konstante wie `CATEGORY_KIND.CATEGORY`, nie ein String-Literal.
 - Fremdschlüssel verwenden `.references(() => user.id, { onDelete: "cascade" })`, und `relations(...)` deklariert Joins (siehe `session.schema.ts`).
+- Jeder Fremdschlüssel bekommt einen Index, der mit seiner Spalte beginnt, wie `lesson_video_id_idx` in `lesson.schema.ts`. Über diesen Index findet SQLite die abhängigen Zeilen, wenn eine Zeile gelöscht wird, und `migrations.test.ts` schlägt bei einem Fremdschlüssel ohne Index fehl.
 
 ## 2. Schema registrieren
 

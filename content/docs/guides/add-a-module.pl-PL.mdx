@@ -62,6 +62,7 @@ export const category = sqliteTable(
 - `...timestamps()` z `src/integrations/drizzle-orm/drizzle.columns.ts` dodaje `createdAt` i `updatedAt`: znaczniki czasu w milisekundach, domyślnie ustawiane na chwilę wstawienia; `updatedAt` jest odświeżany przy każdej aktualizacji. Pozostałe daty to `integer(..., { mode: "timestamp_ms" })`, a wartości logiczne to `integer(..., { mode: "boolean" })`.
 - Kolumna wyliczeniowa dostaje krotkę zbudowaną z obiektu stałych, a jej wartością domyślną jest stała, np. `CATEGORY_KIND.CATEGORY`, nigdy literał tekstowy.
 - Klucze obce używają `.references(() => user.id, { onDelete: "cascade" })`, a `relations(...)` deklaruje złączenia (zobacz `session.schema.ts`).
+- Każdy klucz obcy dostaje indeks zaczynający się od jego kolumny, tak jak `lesson_video_id_idx` w `lesson.schema.ts`. Przez ten indeks SQLite wyszukuje wiersze zależne, gdy usuwa wiersz, do którego się odnoszą, a `migrations.test.ts` nie przechodzi, gdy klucz obcy nie ma indeksu.
 
 ## 2. Zarejestruj schemat
 

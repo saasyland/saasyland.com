@@ -49,6 +49,7 @@ export const lesson = sqliteTable(
   (table) => [
     uniqueIndex("lesson_course_slug_idx").on(table.courseId, table.slug),
     index("lesson_chapter_position_idx").on(table.chapterId, table.position),
+    index("lesson_video_id_idx").on(table.videoId),
   ],
 )
 

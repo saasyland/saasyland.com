@@ -57,6 +57,27 @@ const clientHeaders = (): Record<string, string> => ({ [IP_ADDRESS_HEADER]: ownA
 const section = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
   page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })
 
+interface BusinessProfileValues {
+  readonly address: string
+  readonly name: string
+  readonly supportEmail: string
+}
+
+const businessFields = (page: Page): Record<keyof BusinessProfileValues, Locator> => ({
+  address: page.getByRole("textbox", { name: business.address }),
+  name: page.getByRole("textbox", { name: business.name }),
+  supportEmail: page.getByRole("textbox", { name: business.supportEmail }),
+})
+
+const saveBusinessProfile = async ({ page, profile }: { readonly page: Page; readonly profile: BusinessProfileValues }): Promise<void> => {
+  const fields = businessFields(page)
+  await fields.name.fill(profile.name)
+  await fields.supportEmail.fill(profile.supportEmail)
+  await fields.address.fill(profile.address)
+  await page.getByRole("button", { name: business.save }).click()
+  await expect(page.getByText(business.saved)).toBeVisible()
+}
+
 const twoFactorEmails = new Set<string>(TWO_FACTOR_TEST_EMAILS)
 
 const signInWith = async ({ email, page, password = TEST_PASSWORD, withCode = twoFactorEmails.has(email) }: { readonly email: string; readonly page: Page; readonly password?: string; readonly withCode?: boolean }): Promise<void> => {
@@ -273,19 +294,22 @@ test.describe("admin business settings", () => {
     await page.goto(`${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
 
-    await page.getByRole("textbox", { name: business.name }).fill(profile.name)
-    await page.getByRole("textbox", { name: business.supportEmail }).fill(profile.supportEmail)
-    await page.getByRole("textbox", { name: business.address }).fill(profile.address)
-    await page.getByRole("button", { name: business.save }).click()
-    await expect(page.getByText(business.saved)).toBeVisible()
+    const fields = businessFields(page)
+    const original = {
+      address: await fields.address.inputValue(),
+      name: await fields.name.inputValue(),
+      supportEmail: await fields.supportEmail.inputValue(),
+    }
+    await saveBusinessProfile({ page, profile })
 
     await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
-    await expect(page.getByRole("textbox", { name: business.name })).toHaveValue(profile.name)
-    await expect(page.getByRole("textbox", { name: business.supportEmail })).toHaveValue(profile.supportEmail)
-    await expect(page.getByRole("textbox", { name: business.address })).toHaveValue(profile.address)
+    await expect(fields.name).toHaveValue(profile.name)
+    await expect(fields.supportEmail).toHaveValue(profile.supportEmail)
+    await expect(fields.address).toHaveValue(profile.address)
+    await saveBusinessProfile({ page, profile: original })
 
-    const preview = page.getByRole("img", { name: logo.preview.replace("{name}", profile.name) })
+    const preview = page.getByRole("img", { name: logo.preview.replace("{name}", original.name) })
     await page.locator("input[type=file]").setInputFiles(LOGO_PNG)
     await page.getByRole("button", { name: SAVE_LOGO }).click()
     await expect(page.getByText(logo.uploaded)).toBeVisible()

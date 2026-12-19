@@ -23,6 +23,9 @@ import { TEST_LICENSES, TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/
 import { TEST_REVENUE } from "~/e2e/data/payments"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
+import { licenceStatus, openLicenceCard, revokeLicence } from "~/e2e/fixtures/admin-licence"
+import { signUpBuyer } from "~/e2e/fixtures/buyer"
+import { buyLicense } from "~/e2e/fixtures/license"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
 import { AuthPage } from "~/e2e/pages"
 import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
@@ -36,6 +39,7 @@ import paymentsDashboardMessages from "~/messages/en-US/dashboard.payments.json"
 import notFoundMessages from "~/messages/en-US/errors.not-found.json" with { type: "json" }
 import pagesAdminDashboardMessages from "~/messages/en-US/pages.admin.dashboard.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
+import adminLicenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
 import pagesAdminSidebarMessages from "~/messages/en-US/pages.admin.sidebar.json" with { type: "json" }
 import navigationPaymentsMessages from "~/messages/en-US/navigation.payments.json" with { type: "json" }
 import navigationProductsMessages from "~/messages/en-US/navigation.products.json" with { type: "json" }
@@ -174,11 +178,24 @@ test("a press on a dashboard panel right after a full load hydrates the console 
   await expect(panel({ page, title: revenue.title }).getByRole("tab", { exact: true, name: "EUR" })).toBeVisible()
 })
 
-test("the dashboard counts each tier's licences by status, the seeded revoked ones exactly and the active and refunded ones purchases add to", async ({
+// Why at least, not exactly: /docs/conventions/testing#robust-tests
+test("the dashboard counts each tier's licences by status, the licence the admin revokes among the revoked ones and every count at least the seeded one", async ({
+  appPage,
+  baseURL,
   page,
+  request,
 }) => {
   await signInAsAdmin(page)
+  for (const tier of LICENSE_TIERS) {
+    const { userId } = await signUpBuyer(baseURL)
+    await buyLicense({ request, purchase: { tier, userId } })
+    const card = await openLicenceCard({ appPage, page, userId })
+    await revokeLicence({ appPage, card, page })
+    await expect(licenceStatus({ card, page })).toHaveText(adminLicenseMessages.status.revoked)
+  }
 
+  await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
   const tiers = panel({ page, title: licenses.title }).getByRole("list", { name: licenses.title })
   for (const tier of LICENSE_TIERS) {
     const name = pricingMessages.tiers[tier].name
@@ -186,7 +203,7 @@ test("the dashboard counts each tier's licences by status, the seeded revoked on
     const countOf = (status: LicenseStatus): Locator => item.getByRole("definition").nth(LICENSE_STATUSES.indexOf(status))
 
     await expect(item.getByRole("term")).toHaveText(LICENSE_STATUSES.map((status) => licenses.status[status]))
-    await expect(countOf(LICENSE_STATUS.REVOKED)).toHaveText(String(seeded({ tier, status: LICENSE_STATUS.REVOKED })))
+    expect(await countIn(countOf(LICENSE_STATUS.REVOKED)), `${name} ${LICENSE_STATUS.REVOKED}`).toBeGreaterThanOrEqual(seeded({ tier, status: LICENSE_STATUS.REVOKED }) + 1)
     for (const status of STATUSES_PURCHASES_ADD_TO) {
       expect(await countIn(countOf(status)), `${name} ${status}`).toBeGreaterThanOrEqual(seeded({ tier, status }))
     }
@@ -227,10 +244,11 @@ test("the dashboard's recent activity lists a ban the admin just made, with the 
   await appPage.waitForAppReady()
 
   const activity = panel({ page, title: pagesAdminDashboardMessages.activity.title })
-  const entry = activity.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name }) })
+  const profile = page.locator(`a[href="${ROUTES.ADMIN.USERS.INDEX}/${id}"]`)
+  const entry = activity.getByRole("listitem").filter({ has: profile })
   await expect(entry).toContainText(auditLogMessages.actions.ban)
   await expect(entry).toContainText(`by ${admin.name}`)
-  await expect(entry.getByRole("link", { exact: true, name })).toHaveAttribute("href", `${ROUTES.ADMIN.USERS.INDEX}/${id}`)
+  await expect(entry.locator(profile)).toHaveAccessibleName(name)
   await expect(activity.getByRole("link", { name: `View all: ${pagesAdminDashboardMessages.activity.title}` })).toHaveAttribute(
     "href",
     ROUTES.ADMIN.USERS.AUDIT_LOG,

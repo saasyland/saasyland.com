@@ -7,6 +7,7 @@ import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { BUYER_NAME, signUpBuyer } from "~/e2e/fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
+import { licenceStatus, openLicenceCard, revokeLicence } from "~/e2e/fixtures/admin-licence"
 import { signInAsAdmin } from "~/e2e/fixtures/course-admin"
 import { getSentEmails } from "~/e2e/fixtures/emails"
 import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
@@ -24,15 +25,6 @@ const { actions: actionCopy } = licenseMessages
 
 const sentWith = async ({ purpose, recipient, request }: { readonly purpose: string; readonly recipient: string; readonly request: APIRequestContext }): Promise<number> =>
   (await getSentEmails({ request, recipient })).filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`)).length
-
-const openProfile = async ({ appPage, page, userId }: { readonly appPage: BasePage; readonly page: Page; readonly userId: string }) => {
-  await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${userId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  return page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, name: licenseMessages.title }) })
-}
-
-const licenceStatus = ({ card, page }: { readonly card: ReturnType<Page["locator"]>; readonly page: Page }) =>
-  card.locator("dl > div").filter({ has: page.getByText(licenseMessages.details.status, { exact: true }) }).locator("dd")
 
 const auditRow = async ({ action, appPage, page, search }: { readonly action: string; readonly appPage: BasePage; readonly page: Page; readonly search: string }) => {
   await page.goto(ROUTES.ADMIN.USERS.AUDIT_LOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -75,7 +67,7 @@ test("the admin assigns a paid order that matches no account to the buyer's acco
     success: true,
   })
   await expectPurchaseConfirmation({ request, recipient: email })
-  const card = await openProfile({ appPage, page, userId })
+  const card = await openLicenceCard({ appPage, page, userId })
   await expect(licenceStatus({ page, card })).toHaveText(licenseMessages.status.active)
   const assigned = await auditRow({ appPage, page, search: orderId, action: auditLogMessages.actions["assign-licence"] })
   await expect(assigned).toContainText(`${auditLogMessages.table.targets.order}${orderId}`)
@@ -113,7 +105,7 @@ test("the admin sends the purchase confirmation again from the buyer's profile, 
   await expectPurchaseConfirmation({ request, recipient: email })
 
   await signInAsAdmin({ page, authPage })
-  const card = await openProfile({ appPage, page, userId })
+  const card = await openLicenceCard({ appPage, page, userId })
   const resend = card.getByRole("button", { exact: true, name: actionCopy.resend })
   await appPage.waitForHydration(resend)
   await resend.click()
@@ -136,12 +128,8 @@ test("the admin revokes a licence from the buyer's profile: the card says it is 
   expect(await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION, connection })).toMatchObject({ success: true })
 
   await signInAsAdmin({ page, authPage })
-  const card = await openProfile({ appPage, page, userId })
-  const revoke = card.getByRole("button", { exact: true, name: actionCopy.revoke })
-  await appPage.waitForHydration(revoke)
-  await revoke.click()
-  const confirmation = page.getByRole("alertdialog", { name: actionCopy.revokeDialog.title })
-  await confirmation.getByRole("button", { exact: true, name: actionCopy.revokeDialog.confirm }).click()
+  const card = await openLicenceCard({ appPage, page, userId })
+  await revokeLicence({ appPage, card, page })
   await expect(page.getByText(actionCopy.revoked.replace("{email}", email))).toBeVisible()
   await expect(licenceStatus({ page, card })).toHaveText(licenseMessages.status.revoked)
   await expect(card.getByRole("button", { name: actionCopy.revoke })).toHaveCount(0)

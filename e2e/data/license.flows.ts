@@ -734,13 +734,14 @@ export const LICENSE_FLOWS = [
   {
     feature: FLOW_FEATURE.ADMIN_PAYMENTS,
     id: "admin-licence-counts",
-    outcome: "The admin dashboard counts the licences of each tier in D1 by status: active, revoked and refunded",
+    outcome:
+      "The admin dashboard counts the licences of each tier in D1 by status: active, revoked and refunded. get-license-counts.test.ts checks the exact counts; the browser test, on a database other tests write, checks that a licence the admin revokes adds to the revoked count",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "admin-dashboard.spec.ts",
         title:
-          "the dashboard counts each tier's licences by status, the seeded revoked ones exactly and the active and refunded ones purchases add to",
+          "the dashboard counts each tier's licences by status, the licence the admin revokes among the revoked ones and every count at least the seeded one",
       },
     ],
   },

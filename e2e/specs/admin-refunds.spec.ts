@@ -2,6 +2,7 @@ import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { signUpBuyer } from "~/e2e/fixtures/buyer"
+import { licenceStatus, openLicenceCard } from "~/e2e/fixtures/admin-licence"
 import { signInAsAdmin } from "~/e2e/fixtures/course-admin"
 import { buyLicense, deliverOrderRefunded } from "~/e2e/fixtures/license"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
@@ -45,11 +46,8 @@ test("the admin refunds an order from its page in Polar, the audit log names the
 
   await deliverOrderRefunded({ request, orderId })
 
-  await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${userId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  const licence = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, name: licenseMessages.title }) })
-  const status = licence.locator("dl > div").filter({ has: page.getByText(licenseMessages.details.status, { exact: true }) }).locator("dd")
-  await expect(status).toHaveText(licenseMessages.status.refunded)
+  const card = await openLicenceCard({ appPage, page, userId })
+  await expect(licenceStatus({ card, page })).toHaveText(licenseMessages.status.refunded)
 })
 
 test("a refund whose answer is lost on the way back is not made twice when the admin presses Refund again", async ({

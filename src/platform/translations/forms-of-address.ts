@@ -1,5 +1,7 @@
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { capitalized } from "~/src/lib/capitalized"
+
 export interface FormOfAddress {
   readonly form: string
   readonly never: readonly string[]
@@ -215,8 +217,6 @@ const INSIDE_SENTENCE = String.raw`(?<=[\p{L}\p{N},;][^\S\n]+)`
 const SENTENCE_END = "(?=。)"
 const LINE_MARKER = String.raw`(?:#+[^\S\n]+|[-*+][^\S\n]+|\d+\.[^\S\n]+)?[¿¡]?`
 const ENDS_WITH_LETTER = /\p{L}$/u
-
-const capitalized = (word: string): string => word.replace(/^\p{Ll}/u, (letter) => letter.toUpperCase())
 
 const withCapitals = (words: readonly string[]): string[] => words.flatMap((word) => [word, capitalized(word)])
 

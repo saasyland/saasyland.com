@@ -29,6 +29,7 @@ import { PostArchive } from "~/src/presentation/components/custom/blog/post-arch
 import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder"
 import { RecentPosts } from "~/src/presentation/components/custom/blog/recent-posts"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"
 
@@ -50,7 +51,7 @@ const BlogIndexPage = (): JSX.Element => {
 
   return (
     <ContentPage lead={t("index.description")} title={t("index.title")}>
-      <script dangerouslySetInnerHTML={structuredDataHtml} type="application/ld+json" />
+      <StructuredData html={structuredDataHtml} />
       <a
         className="mt-6 inline-flex items-center gap-2 rounded-sm py-1.5 text-label text-muted-foreground uppercase transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         href={blogFeedPath(locale)}

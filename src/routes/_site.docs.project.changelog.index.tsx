@@ -8,6 +8,7 @@ import { docsHead, docsStructuredDataHtml, loadChangelog } from "~/src/integrati
 import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
 import { docsContent } from "~/src/presentation/components/custom/docs-content"
 import { DocsPagePending } from "~/src/presentation/components/custom/docs-pending"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const ChangelogFirstPage = () => {
   const page = Route.useLoaderData()
@@ -16,7 +17,7 @@ const ChangelogFirstPage = () => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={docsStructuredDataHtml(page)} type="application/ld+json" />
+      <StructuredData html={docsStructuredDataHtml(page)} />
       <Suspense fallback={<DocsPagePending />} key={page.path}>
         {content}
       </Suspense>

@@ -1,3 +1,4 @@
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { BYTES_PER_GIGABYTE, BYTES_PER_MEGABYTE } from "~/src/modules/_core/constants/file-size"
 
 export const VIDEO_UPLOAD_STATUS = {
@@ -25,7 +26,7 @@ export const VIDEO_UPLOAD_FILE_TYPES = {
   m4v: { contentType: "video/x-m4v", name: "M4V" },
   mkv: { contentType: "video/x-matroska", name: "MKV" },
   mov: { contentType: "video/quicktime", name: "MOV" },
-  mp4: { contentType: "video/mp4", name: "MP4" },
+  mp4: { contentType: CONTENT_TYPE.MP4, name: "MP4" },
   webm: { contentType: "video/webm", name: "WebM" },
 } as const
 

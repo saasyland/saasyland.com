@@ -25,6 +25,7 @@ import { PostPagination } from "~/src/presentation/components/custom/blog/post-p
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const BlogArchivePage = (): JSX.Element => {
   const t = useTranslations("pages.blog")
@@ -44,7 +45,7 @@ const BlogArchivePage = (): JSX.Element => {
 
   return (
     <ContentPage lead={t("archive.pageLead", { page, pages, total })} title={t("archive.pageHeading", { page })}>
-      <script dangerouslySetInnerHTML={structuredDataHtml} type="application/ld+json" />
+      <StructuredData html={structuredDataHtml} />
       <PostFinderLayout locale={locale} posts={posts}>
         <section aria-labelledby="archive-posts">
           <h2 className="sr-only" id="archive-posts">

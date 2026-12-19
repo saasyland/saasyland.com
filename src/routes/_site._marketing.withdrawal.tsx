@@ -14,6 +14,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/com
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { LegalLink } from "~/src/presentation/components/custom/legal-sections"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { WithdrawalForm } from "~/src/presentation/components/custom/withdrawal-form"
 import { WithdrawalPending } from "~/src/presentation/components/custom/withdrawal-pending"
 
@@ -33,15 +34,14 @@ const WithdrawalPage = (): JSX.Element => {
 
   return (
     <>
-      <script
-        dangerouslySetInnerHTML={buildWebPageStructuredDataHtml({
+      <StructuredData
+        html={buildWebPageStructuredDataHtml({
           breadcrumb: t("breadcrumb"),
           description: t("metadata.description"),
           locale: getCurrentLocale(),
           pathname: ROUTES.WITHDRAWAL,
           title: t("metadata.title"),
         })}
-        type="application/ld+json"
       />
       <ContentPage lead={t("description")} title={t("title")}>
         <div className="mt-12 flex max-w-3xl flex-col gap-8">

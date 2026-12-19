@@ -4,13 +4,10 @@ import { useFormatter } from "use-intl/react"
 
 import { TIER_PRICE_SLOT, type TierPrices, parseTierPrices, tierPriceFormat } from "~/src/modules/license/license.pricing"
 
-const NO_STAMP = ""
-
-const readStamp = (): string =>
-  typeof document === "undefined" ? NO_STAMP : (document.body.getAttribute(TIER_PRICE_SLOT.STAMP) ?? NO_STAMP)
+import { readBodyStamp } from "~/src/lib/body-stamp"
 
 export const useTierPrices = (): TierPrices | undefined => {
-  const stamp = readStamp()
+  const stamp = readBodyStamp(TIER_PRICE_SLOT.STAMP)
 
   return useMemo(() => parseTierPrices(stamp), [stamp])
 }

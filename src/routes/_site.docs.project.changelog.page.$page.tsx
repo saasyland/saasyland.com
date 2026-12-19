@@ -8,6 +8,7 @@ import { docsHead, docsStructuredDataHtml, loadChangelogPage } from "~/src/integ
 import { changelogPage } from "~/src/presentation/components/custom/changelog-page"
 import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
 import { DocsPagePending } from "~/src/presentation/components/custom/docs-pending"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const ChangelogPage = () => {
   const page = Route.useLoaderData()
@@ -16,7 +17,7 @@ const ChangelogPage = () => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={docsStructuredDataHtml(page)} type="application/ld+json" />
+      <StructuredData html={docsStructuredDataHtml(page)} />
       <Suspense fallback={<DocsPagePending />} key={page.path}>
         {content}
       </Suspense>

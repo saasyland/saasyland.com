@@ -1,3 +1,5 @@
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+
 const NONCE_ATTRIBUTE = "nonce"
 
 export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly page: Response }): Response => {
@@ -8,7 +10,7 @@ export const withNonce = ({ nonce, page }: { readonly nonce: string; readonly pa
   }
 
   return new HTMLRewriter()
-    .on('script:not([type="application/ld+json"])', nonceElement)
+    .on(`script:not([type="${CONTENT_TYPE.LD_JSON}"])`, nonceElement)
     .on('link[rel="modulepreload"]', nonceElement)
     .on(`[${NONCE_ATTRIBUTE}]`, nonceElement)
     .on('meta[property="csp-nonce"]', {

@@ -35,6 +35,7 @@ import {
 } from "~/src/presentation/components/custom/product-pages/product-page"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { ROUTES } from "~/src/routes"
@@ -93,7 +94,7 @@ const TanstackStartPage = (): JSX.Element => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
+      <StructuredData html={structuredData} />
       <ContentPage lead={t("lead", VALUES)} title={t("title")}>
         <ProductActions>
           <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>

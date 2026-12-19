@@ -6,6 +6,7 @@ import { docsHead, docsStructuredDataHtml, loadDocsPage } from "~/src/integratio
 
 import { docsContent } from "~/src/presentation/components/custom/docs-content"
 import { DocsIndexPending } from "~/src/presentation/components/custom/docs-pending"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const DocumentationIndexPage = () => {
   const page = Route.useLoaderData()
@@ -13,7 +14,7 @@ const DocumentationIndexPage = () => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={docsStructuredDataHtml(page)} type="application/ld+json" />
+      <StructuredData html={docsStructuredDataHtml(page)} />
       <Suspense fallback={<DocsIndexPending />} key={page.path}>
         {content}
       </Suspense>

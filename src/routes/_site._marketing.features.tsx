@@ -20,6 +20,7 @@ import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-l
 import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
 import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"
 
@@ -40,7 +41,7 @@ const FeaturesPage = (): JSX.Element => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
+      <StructuredData html={structuredData} />
       <ContentPage lead={t("lead")} title={t("title")}>
         <FeatureLegend className="mt-8" />
 

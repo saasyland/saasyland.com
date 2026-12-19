@@ -44,6 +44,7 @@ export const CONTENT_TYPE = {
   JAVASCRIPT: "text/javascript",
   JPEG: "image/jpeg",
   JSON: "application/json",
+  LD_JSON: "application/ld+json",
   MARKDOWN: "text/markdown",
   MP4: "video/mp4",
   MP4_SEGMENT: "video/iso.segment",
@@ -55,6 +56,7 @@ export const CONTENT_TYPE = {
   VTT: "text/vtt",
   WEBP: "image/webp",
   WEB_MANIFEST: "application/manifest+json",
+  WOFF2: "font/woff2",
   XML: "application/xml",
   ZIP: "application/zip",
 } as const

@@ -37,6 +37,7 @@ import {
 } from "~/src/presentation/components/custom/product-pages/product-page"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_GITHUB_URL, APP_NAME } from "~/src/presentation/branding"
@@ -102,7 +103,7 @@ const OpenSourcePage = (): JSX.Element => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
+      <StructuredData html={structuredData} />
       <ContentPage lead={t("lead", REPOSITORY_FACTS)} title={t("title")}>
         <ProductActions>
           <RepositoryButtonGroup starsClassName={ctaVariants({ variant: "primary" })} variant="default">

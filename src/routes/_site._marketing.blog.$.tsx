@@ -30,6 +30,7 @@ import { PostRail } from "~/src/presentation/components/custom/blog/post-rail"
 import { PostRelated } from "~/src/presentation/components/custom/blog/post-related"
 import { PostShare } from "~/src/presentation/components/custom/blog/post-share"
 import { PostToc } from "~/src/presentation/components/custom/blog/post-toc"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -82,7 +83,7 @@ const BlogPostPage = (): JSX.Element => {
       {tags.map((tag) => (
         <meta content={tag} key={tag} property="article:tag" />
       ))}
-      <script dangerouslySetInnerHTML={structuredDataHtml} type="application/ld+json" />
+      <StructuredData html={structuredDataHtml} />
       <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
         <BackToBlogLink />
 

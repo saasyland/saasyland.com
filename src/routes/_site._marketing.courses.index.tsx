@@ -25,6 +25,7 @@ import { CourseCard, FeaturedCourseCard } from "~/src/presentation/components/cu
 import { CataloguePending } from "~/src/presentation/components/custom/courses/courses-pending"
 import { SignInInstead, UnlockLink } from "~/src/presentation/components/custom/courses/locked-lesson"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"
 
@@ -81,14 +82,13 @@ const CoursesPage = (): JSX.Element => {
 
         {featured !== undefined && (
           <>
-            <script
-              dangerouslySetInnerHTML={catalogueStructuredDataHtml({
+            <StructuredData
+              html={catalogueStructuredDataHtml({
                 ...metadata,
                 breadcrumb: t("course.breadcrumb"),
                 courses: data.courses,
                 locale,
               })}
-              type="application/ld+json"
             />
             <MotionProvider>
               <HighlightGroup className="mt-14 grid gap-6 md:mt-20 md:grid-cols-2" element="ul" name="courses-highlight">

@@ -3,6 +3,7 @@ import { POLISH_NAMES, POLISH_PHRASES, POLISH_TERMS } from "~/src/platform/trans
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { capitalized } from "~/src/lib/capitalized"
 import { firstDifference } from "~/src/lib/sort-order"
 
 export const STEM_MARK = "|"
@@ -46,8 +47,6 @@ export interface Glossary {
 }
 
 export const neverTermText = (term: string): string => term.replaceAll(STEM_MARK, "")
-
-const capitalized = (text: string): string => text.replace(LOWERCASE_START, (letter) => letter.toUpperCase())
 
 const wordPattern = (word: string): string =>
   word.includes(STEM_MARK) ? `${RegExp.escape(word.slice(0, word.indexOf(STEM_MARK)))}${ENDING}` : RegExp.escape(word)

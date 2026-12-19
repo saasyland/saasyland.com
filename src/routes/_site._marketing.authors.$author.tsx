@@ -24,6 +24,7 @@ import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-t
 import { AuthorPending } from "~/src/presentation/components/custom/blog/blog-pending"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { APP_URL } from "~/src/presentation/branding"
 
@@ -47,7 +48,7 @@ const AuthorPage = (): JSX.Element => {
 
   return (
     <section className="relative">
-      <script dangerouslySetInnerHTML={structuredDataHtml} type="application/ld+json" />
+      <StructuredData html={structuredDataHtml} />
       <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
         <BackToBlogLink />
 

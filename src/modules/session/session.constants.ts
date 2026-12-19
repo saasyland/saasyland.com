@@ -1,3 +1,5 @@
+import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
+
 import { APP_SLUG } from "~/src/presentation/branding"
 
 const SESSION_TOKEN_COOKIE = `${APP_SLUG}.session_token`
@@ -24,3 +26,13 @@ export const SESSION_MUTATION_KEYS = {
 } as const
 
 export const SESSION_STALE_TIME_MS = 60_000
+
+const SESSION_ABSOLUTE_DAYS = 30
+const SESSION_IDLE_DAYS = 7
+
+export const SESSION_LIFETIME = {
+  ABSOLUTE_SECONDS: SECONDS_PER_DAY * SESSION_ABSOLUTE_DAYS,
+  FRESH_SECONDS: SECONDS_PER_DAY,
+  IDLE_SECONDS: SECONDS_PER_DAY * SESSION_IDLE_DAYS,
+  REFRESH_SECONDS: SECONDS_PER_DAY,
+} as const

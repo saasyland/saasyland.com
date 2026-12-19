@@ -57,6 +57,8 @@ import { auditLogPlugin } from "~/src/modules/audit-log/audit-log.plugin"
 import { invitationPlugin } from "~/src/modules/invitation/invitation.plugin"
 import { revokeAccountLicense } from "~/src/modules/license/use-cases/revoke-account-license"
 import { consumeRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
+import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
+import { capSessionExpiry } from "~/src/modules/session/session.utils"
 import { sendDeleteAccountEmail } from "~/src/modules/user/use-cases/send-delete-account-email"
 import { TIMEZONE_CODES } from "~/src/modules/user/user.constants"
 import { sendResetPasswordEmail } from "~/src/modules/verification/use-cases/send-reset-password-email"
@@ -130,6 +132,9 @@ export const auth = betterAuth({
     session: {
       create: {
         before: (session, context) => Promise.resolve({ data: { ...session, country: requestCountry(context?.headers) } }),
+      },
+      update: {
+        before: (data, context) => Promise.resolve({ data: capSessionExpiry({ data, session: context?.context.session?.session }) }),
       },
     },
   },
@@ -277,6 +282,9 @@ export const auth = betterAuth({
       country: { input: false, required: false, type: "string" },
     },
     cookieCache: { enabled: true, maxAge: SESSION_COOKIE_CACHE_SECONDS },
+    expiresIn: SESSION_LIFETIME.IDLE_SECONDS,
+    freshAge: SESSION_LIFETIME.FRESH_SECONDS,
+    updateAge: SESSION_LIFETIME.REFRESH_SECONDS,
   },
   socialProviders: {
     [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },

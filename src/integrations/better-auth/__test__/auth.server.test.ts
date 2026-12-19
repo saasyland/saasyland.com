@@ -17,6 +17,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { ENVIRONMENT, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
 import { rateLimit } from "~/src/modules/rate-limit/rate-limit.schema"
+import { SESSION_LIFETIME } from "~/src/modules/session/session.constants"
 
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -29,14 +30,21 @@ afterEach(() => {
 })
 
 describe("Cloudflare auth configuration", () => {
-  it("keeps sessions in D1 with Better Auth's default lifetimes and serves them from a signed cookie for SESSION_COOKIE_CACHE_SECONDS", async () => {
+  it("keeps sessions in D1 with the lifetimes of SESSION_LIFETIME and serves them from a signed cookie for SESSION_COOKIE_CACHE_SECONDS", async () => {
     const { sessionConfig } = await auth.$context
 
     expect(auth.options.session).toStrictEqual({
       additionalFields: { country: { input: false, required: false, type: "string" } },
       cookieCache: { enabled: true, maxAge: SESSION_COOKIE_CACHE_SECONDS },
+      expiresIn: SESSION_LIFETIME.IDLE_SECONDS,
+      freshAge: SESSION_LIFETIME.FRESH_SECONDS,
+      updateAge: SESSION_LIFETIME.REFRESH_SECONDS,
     })
-    expect(sessionConfig).toMatchObject({ expiresIn: 604_800, freshAge: 86_400, updateAge: 86_400 })
+    expect(sessionConfig).toMatchObject({
+      expiresIn: SESSION_LIFETIME.IDLE_SECONDS,
+      freshAge: SESSION_LIFETIME.FRESH_SECONDS,
+      updateAge: SESSION_LIFETIME.REFRESH_SECONDS,
+    })
   })
   it("leaves the country of a session created outside a request empty", async () => {
     const createdAt = new Date(0)

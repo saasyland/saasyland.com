@@ -34,9 +34,11 @@ const renderDocument = ({
 
           return <meta {...tag} key={"property" in tag ? tag.property : tag.name} />
         })}
-        {head.links.map((link) => (
-          <link {...link} key={`${link.rel}${link.hrefLang ?? ""}`} />
-        ))}
+        {head.links.map((link) => {
+          const { hrefLang, rel } = { hrefLang: "", ...link }
+
+          return <link {...link} key={`${rel}${hrefLang}`} />
+        })}
       </head>
     </html>,
   )

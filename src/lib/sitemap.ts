@@ -19,11 +19,14 @@ export type SitemapPage = Pick<PageHead, "alternates" | "canonical"> & { readonl
 
 export interface SitemapReference {
   readonly location: string
-  readonly modified?: string
+  readonly modified: string
 }
 
 export const escapeXml = (value: string): string =>
   value.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll('"', "&quot;").replaceAll("'", "&apos;")
+
+export const optionalLine = ({ line, value }: { readonly line: (value: string) => string; readonly value: string }): string[] =>
+  value.length > 0 ? [line(value)] : []
 
 export const isIndexable = (robots = ""): boolean => robots === ROBOTS.NOINDEX_NOFOLLOW || !NOINDEX.test(robots)
 
@@ -125,27 +128,23 @@ export const localizedSitemapPages = ({
 }): SitemapPage[] =>
   I18N.SUPPORTED_LOCALES.map((locale) => {
     const canonical = `${baseUrl}${localizePathname({ locale, pathname })}`
-    const alternates = localeLinks({ origin: baseUrl, pathname }).flatMap(({ href, hrefLang }) =>
-      [hrefLang ?? []].flat().map((hreflang) => ({ href, hreflang })),
-    )
+    const alternates = localeLinks({ origin: baseUrl, pathname })
+      .filter((link) => link.rel === "alternate")
+      .map(({ href, hrefLang }) => ({ href, hreflang: hrefLang }))
 
     return { alternates, canonical, modified: modified.toISOString() }
   })
 
-export const newestModified = (pages: readonly Pick<SitemapPage, "modified">[]) =>
+export const newestModified = (pages: readonly Pick<SitemapPage, "modified">[]): string =>
   pages
     .map(({ modified }) => modified)
     .toSorted(codeUnitOrder)
-    .map((modified) => ({ modified }))
-    .at(NEWEST)
+    .at(NEWEST) ?? ""
 
 const sitemapEntry = ({ location, modified }: SitemapReference): string =>
-  [
-    "  <sitemap>",
-    `    <loc>${escapeXml(location)}</loc>`,
-    ...[modified ?? []].flat().map((date) => lastmodElement(date)),
-    "  </sitemap>",
-  ].join("\n")
+  ["  <sitemap>", `    <loc>${escapeXml(location)}</loc>`, ...optionalLine({ line: lastmodElement, value: modified }), "  </sitemap>"].join(
+    "\n",
+  )
 
 export const buildSitemapIndex = (sitemaps: readonly SitemapReference[]): string =>
   [XML_DECLARATION, `<sitemapindex ${SITEMAP_NAMESPACE}>`, ...sitemaps.map((sitemap) => sitemapEntry(sitemap)), "</sitemapindex>", ""].join(

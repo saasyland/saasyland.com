@@ -187,7 +187,7 @@ describe("serveCourseSitemap", () => {
     await db.update(course).set({ status: COURSE_STATUS.DRAFT })
 
     expect(await readSitemap()).toStrictEqual({})
-    expect(await coursePagesModified()).toBeUndefined()
+    expect(await coursePagesModified()).toBe("")
   })
 
   it("dates the course sitemap for the sitemap index by the newest change to any page it lists", async () => {
@@ -196,7 +196,7 @@ describe("serveCourseSitemap", () => {
       .set({ updatedAt: new Date("2026-03-01T12:00:00.000Z") })
       .where(eq(video.id, IDS.VIDEO))
 
-    expect(await coursePagesModified()).toStrictEqual({ modified: "2026-03-01T12:00:00.000Z" })
+    expect(await coursePagesModified()).toBe("2026-03-01T12:00:00.000Z")
   })
 
   it("answers as XML that may be cached for an hour, and HEAD with the headers alone", async () => {

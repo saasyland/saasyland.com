@@ -162,16 +162,19 @@ describe("localizedSitemapPages", () => {
 
 describe("newestModified", () => {
   it("names the latest change of the pages, and nothing for no pages", () => {
-    expect(newestModified([{ modified: "2026-11-20T10:00:00.000Z" }, { modified: MODIFIED }])).toStrictEqual({
-      modified: "2026-11-20T10:00:00.000Z",
-    })
-    expect(newestModified([])).toBeUndefined()
+    expect(newestModified([{ modified: "2026-11-20T10:00:00.000Z" }, { modified: MODIFIED }])).toBe("2026-11-20T10:00:00.000Z")
+    expect(newestModified([])).toBe("")
   })
 })
 
 describe("buildSitemapIndex", () => {
   it("names each sitemap by its escaped address, with the day it last changed when that is known", () => {
-    expect(buildSitemapIndex([{ location: `${APP_URL}/sitemap-pages.xml`, modified: MODIFIED }, { location: `${APP_URL}/a&b.xml` }])).toBe(
+    expect(
+      buildSitemapIndex([
+        { location: `${APP_URL}/sitemap-pages.xml`, modified: MODIFIED },
+        { location: `${APP_URL}/a&b.xml`, modified: "" },
+      ]),
+    ).toBe(
       [
         '<?xml version="1.0" encoding="UTF-8"?>',
         '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',

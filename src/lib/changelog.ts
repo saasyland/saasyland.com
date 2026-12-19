@@ -82,10 +82,10 @@ const releaseTagsOf = (decorations: string): string[] =>
 const loggedCommitsOf = (log: string): LoggedCommit[] =>
   log.split("\n").map((line) => {
     const [commit = "", seconds = "", decorations = "", ...subject] = line.split(LOG_FIELD_SEPARATOR)
-    const pullRequest = SQUASHED_PULL_REQUEST.exec(subject.join(LOG_FIELD_SEPARATOR))?.groups?.["number"]
+    const { number = "" } = SQUASHED_PULL_REQUEST.exec(subject.join(LOG_FIELD_SEPARATOR))?.groups ?? {}
 
     return {
-      keys: [commit, pullRequest ?? []].flat(),
+      keys: [commit, number].filter((key) => key.length > 0),
       releases: releaseTagsOf(decorations),
       time: Number(seconds),
     }

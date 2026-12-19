@@ -7,7 +7,7 @@ import { BLOG_ARCHIVE } from "~/src/data/blog"
 
 import type { PageHead } from "~/src/lib/page-head"
 import { buildTitle } from "~/src/lib/seo"
-import { escapeXml } from "~/src/lib/sitemap"
+import { escapeXml, optionalLine } from "~/src/lib/sitemap"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -52,14 +52,14 @@ const toFeedPost = (page: PageHead): FeedPost => {
 
 const toRfc822 = (date: string): string => new Date(date).toUTCString()
 
-const itemXml = (post: FeedPost): string =>
+const itemXml = ({ author = "", ...post }: FeedPost): string =>
   [
     "    <item>",
     `      <title>${escapeXml(post.title)}</title>`,
     `      <link>${escapeXml(post.canonical)}</link>`,
     `      <guid isPermaLink="true">${escapeXml(post.canonical)}</guid>`,
     `      <pubDate>${toRfc822(post.published)}</pubDate>`,
-    ...[post.author ?? []].flat().map((author) => `      <dc:creator>${escapeXml(author)}</dc:creator>`),
+    ...optionalLine({ line: (name) => `      <dc:creator>${escapeXml(name)}</dc:creator>`, value: author }),
     ...post.tags.map((tag) => `      <category>${escapeXml(tag)}</category>`),
     `      <description>${escapeXml(post.description ?? "")}</description>`,
     "    </item>",
@@ -74,10 +74,7 @@ const buildFeed = ({
   readonly locale: SupportedLocale
   readonly posts: readonly FeedPost[]
 }): string => {
-  const newest = posts
-    .map((post) => post.modified ?? post.published)
-    .toSorted((first, second) => second.localeCompare(first))
-    .slice(0, 1)
+  const [newest = ""] = posts.map((post) => post.modified ?? post.published).toSorted((first, second) => second.localeCompare(first))
 
   return [
     '<?xml version="1.0" encoding="UTF-8"?>',
@@ -88,7 +85,7 @@ const buildFeed = ({
     `    <description>${escapeXml(index.description ?? "")}</description>`,
     `    <language>${locale}</language>`,
     `    <atom:link href="${escapeXml(blogFeedUrl(locale))}" rel="self" type="${CONTENT_TYPE.RSS}"/>`,
-    ...newest.map((date) => `    <lastBuildDate>${toRfc822(date)}</lastBuildDate>`),
+    ...optionalLine({ line: (date) => `    <lastBuildDate>${toRfc822(date)}</lastBuildDate>`, value: newest }),
     ...posts.toSorted((first, second) => second.published.localeCompare(first.published)).map((post) => itemXml(post)),
     "  </channel>",
     "</rss>",

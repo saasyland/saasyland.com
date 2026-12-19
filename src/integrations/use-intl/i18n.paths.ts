@@ -19,15 +19,9 @@ export const isSupportedLocale = (locale: string): locale is SupportedLocale => 
 
 export const shouldIgnorePath = (pathname: string): boolean => IGNORED_PATHS_REGEX.test(pathname)
 
-const localeSegment = (pathname: string): string | undefined => LOCALE_SEGMENT_REGEX.exec(pathname)?.groups?.["locale"]
+const localeSegment = (pathname: string): string => LOCALE_SEGMENT_REGEX.exec(pathname)?.groups?.["locale"] ?? ""
 
 const withoutLocaleSegment = (pathname: string): string => pathname.replace(LOCALE_SEGMENT_REGEX, "/")
-
-const extractLocalePrefix = (pathname: string): SupportedLocale | undefined => {
-  const segment = localeSegment(pathname)
-
-  return I18N.SUPPORTED_LOCALES.find((locale) => locale === segment)
-}
 
 export const extractLocaleFromPath = (pathname: string): SupportedLocale | undefined => {
   const segment = localeSegment(pathname)
@@ -45,11 +39,11 @@ export const localeOfCallbackURL = (url: string): SupportedLocale => {
 }
 
 export const deLocalizePathname = (pathname: string): string => {
-  if (extractLocalePrefix(pathname) === undefined) {
-    return pathname
+  if (isSupportedLocale(localeSegment(pathname))) {
+    return withoutLocaleSegment(pathname)
   }
 
-  return withoutLocaleSegment(pathname)
+  return pathname
 }
 
 export const localizePathname = ({ locale, pathname }: { locale: SupportedLocale; pathname: string }): string => {
@@ -76,9 +70,9 @@ export const localizeHref = ({ href, locale }: { href: string; locale: Supported
 export const canonicalizePathname = (requested: string): string => {
   const pathname = requested.replace(TRAILING_SLASHES_REGEX, "")
   const segment = localeSegment(pathname)
-  const locale = I18N.SUPPORTED_LOCALES.find((supported) => segment === supported || segment === new Intl.Locale(supported).language)
+  const locale = I18N.SUPPORTED_LOCALES.find((supported) => segment === supported || segment === new Intl.Locale(supported).language) ?? ""
 
-  if (locale === undefined) {
+  if (!isSupportedLocale(locale)) {
     return pathname
   }
 
@@ -87,11 +81,9 @@ export const canonicalizePathname = (requested: string): string => {
   return shouldIgnorePath(rest) ? rest : localizePathname({ locale, pathname: rest })
 }
 
-interface LocaleLink {
-  readonly href: string
-  readonly hrefLang?: string
-  readonly rel: "alternate" | "canonical"
-}
+type LocaleLink =
+  | { readonly href: string; readonly hrefLang: string; readonly rel: "alternate" }
+  | { readonly href: string; readonly rel: "canonical" }
 
 export const localeLinks = ({ origin, pathname }: { origin: string; pathname: string }): LocaleLink[] => {
   const basePath = deLocalizePathname(pathname)

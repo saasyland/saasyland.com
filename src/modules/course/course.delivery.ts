@@ -108,7 +108,7 @@ const listCoursePages = async (): Promise<SitemapPage[]> => {
   ]
 }
 
-export const coursePagesModified = async () => newestModified(await listCoursePages())
+export const coursePagesModified = async (): Promise<string> => newestModified(await listCoursePages())
 
 export const serveCourseSitemap = async (request: Request): Promise<Response> => {
   if (!isReadRequest(request)) {

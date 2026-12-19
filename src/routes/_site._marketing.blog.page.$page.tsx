@@ -59,7 +59,7 @@ const BlogArchivePage = (): JSX.Element => {
             </HighlightGroup>
           </MotionProvider>
         </section>
-        <PostPagination page={page} pages={pages} />
+        <PostPagination />
       </PostFinderLayout>
     </ContentPage>
   )

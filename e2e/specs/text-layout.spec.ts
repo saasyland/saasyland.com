@@ -25,9 +25,11 @@ const [WIDE_VIEWPORT] = TEXT_LAYOUT_VIEWPORTS
 
 const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 
+const TRANSPARENT = "rgba(0, 0, 0, 0)"
+
 const PINNING_SIDES = [
-  { endInset: "0px", viewport: WIDE_VIEWPORT, where: "pinned to the end" },
-  { endInset: "auto", viewport: SMALL_PHONE_VIEWPORT, where: "scrolling with the others" },
+  { endInset: "0px", seeThrough: false, viewport: WIDE_VIEWPORT, where: "stay in view over the scrolling ones" },
+  { endInset: "auto", seeThrough: true, viewport: SMALL_PHONE_VIEWPORT, where: "scroll with the others and let the scroll shade show" },
 ] as const
 
 const [lessonWithVideo, , , lessonWithoutVideo] = TEST_LESSONS
@@ -185,8 +187,8 @@ test("every admin grid on a phone keeps its columns pinned only while they leave
   }
 })
 
-for (const { endInset, viewport, where } of PINNING_SIDES) {
-  test(`the users grid's actions column at ${String(viewport.width)} px is ${where} in the server's HTML, before the page hydrates and after`, async ({
+for (const { endInset, seeThrough, viewport, where } of PINNING_SIDES) {
+  test(`the users grid's pinned columns at ${String(viewport.width)} px ${where} in the server's HTML, before the page hydrates and after`, async ({
     appPage,
     authPage,
     page,
@@ -194,17 +196,21 @@ for (const { endInset, viewport, where } of PINNING_SIDES) {
     await signInAsAdmin({ page, authPage })
     await page.setViewportSize(viewport)
     const actions = page.getByRole("columnheader", { exact: true, name: gridLabels.actions.header })
-    const inset = async (): Promise<string> => actions.evaluate((cell) => getComputedStyle(cell).insetInlineEnd)
+    const pinnedCells = page.locator("tbody td[data-pinned]")
+    const pinning = async (): Promise<{ inset: string; seeThrough: boolean[] }> => ({
+      inset: await actions.evaluate((cell) => getComputedStyle(cell).insetInlineEnd),
+      seeThrough: await pinnedCells.evaluateAll((cells, transparent) => [...new Set(cells.map((cell) => getComputedStyle(cell).backgroundColor === transparent))], TRANSPARENT),
+    })
 
     await page.route(CLIENT_SCRIPT, async (route) => route.abort())
     await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: "load" })
-    expect(await inset()).toBe(endInset)
+    expect(await pinning()).toEqual({ inset: endInset, seeThrough: [seeThrough] })
 
     await page.unroute(CLIENT_SCRIPT)
     await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await appPage.waitForAppReady()
     await appPage.waitForHydration(actions)
-    await expect.poll(inset).toBe(endInset)
+    await expect.poll(pinning).toEqual({ inset: endInset, seeThrough: [seeThrough] })
   })
 }
 

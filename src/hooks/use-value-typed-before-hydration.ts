@@ -5,7 +5,7 @@ import { useObjectRef } from "react-aria"
 import { holdTypingUntilKept, keepValueTypedBeforeHydration } from "~/src/lib/typed-before-hydration"
 
 export const useValueTypedBeforeHydration = <Control extends HTMLInputElement | HTMLTextAreaElement>(
-  ref: Ref<Control> | undefined,
+  ref?: Ref<Control>,
 ): RefObject<Control | null> => {
   const control = useObjectRef(ref)
 

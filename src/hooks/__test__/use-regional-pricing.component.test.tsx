@@ -3,9 +3,10 @@ import { afterEach, describe, expect, it } from "vite-plus/test"
 
 import { PPP_COOKIE, PPP_DECLINED } from "~/src/modules/license/license.pricing"
 
-import { chooseRegionalPricing, useRegionalPricingDeclined } from "~/src/hooks/use-regional-pricing"
+import { useRegionalPricingDeclined } from "~/src/hooks/use-regional-pricing"
 
 import { readCookie } from "~/src/lib/cookie"
+import { chooseRegionalPricing } from "~/src/lib/regional-pricing"
 
 const storedChoice = (): string | undefined => readCookie({ header: document.cookie, name: PPP_COOKIE })
 

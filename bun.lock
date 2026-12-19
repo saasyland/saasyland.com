@@ -120,6 +120,7 @@
     "drizzle-kit@0.31.11": "patches/drizzle-kit@0.31.11.patch",
     "better-auth@1.7.30": "patches/better-auth@1.7.30.patch",
     "@base-ui/react@1.9.0": "patches/@base-ui%2Freact@1.9.0.patch",
+    "@better-auth/core@1.7.30": "patches/@better-auth%2Fcore@1.7.30.patch",
     "@tanstack/react-router@1.171.0": "patches/@tanstack%2Freact-router@1.171.0.patch",
     "@cloudflare/vite-plugin@2.0.3": "patches/@cloudflare%2Fvite-plugin@2.0.3.patch",
   },

@@ -8,6 +8,13 @@ export const AUTH_PROVIDER = {
   GOOGLE: "google",
 } as const
 
+export const AUTH_COOKIE_SECURITY = {
+  DEPLOYED: "host",
+  LOCAL: "none",
+} as const
+
+export type AuthCookieSecurity = (typeof AUTH_COOKIE_SECURITY)[keyof typeof AUTH_COOKIE_SECURITY]
+
 export const SESSION_COOKIE_CACHE_SECONDS = 60
 
 export const TWO_FACTOR_CHALLENGE = {

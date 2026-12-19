@@ -9,7 +9,7 @@ metaTitle: "Theme: light, dark and system with CSS tokens"
 `THEME` in `src/presentation/theme/index.ts` defines the themes `light`, `dark` and `system` (the default) and the cookie `saasyland.com_theme`. The app uses `@wrksz/themes`:
 
 - `ThemeScript` in the `head` of the root document (`src/routes/__root.tsx`) reads the cookie and sets the theme class before the first paint, so there is no flash.
-- `ThemeProvider` (`src/providers/theme-provider.tsx`) starts from the cookie (`getStoredTheme`), stores changes in the cookie and keeps every `ThemeProvider` in the same document in sync (`enableSameDocumentSync`). It does not sync other tabs.
+- `ThemeProvider` (`src/providers/theme-provider.tsx`) starts from the cookie (`getStoredTheme` in `src/lib/theme-selection.ts`), stores changes in the cookie and keeps every `ThemeProvider` in the same document in sync (`enableSameDocumentSync`). It does not sync other tabs.
 - `ThemeProvider` wraps only the widgets that read or change the theme: the root `Toaster` and the `ThemeSwitch` (`src/presentation/components/custom/theme-switch.tsx`) in the docs sidebar, which changes the theme. It never wraps a route `Outlet`, because a provider that updates after hydration would re-render the whole page.
 
 ```tsx

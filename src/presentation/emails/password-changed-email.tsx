@@ -12,7 +12,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const PASSWORD_CHANGED_EMAIL_NAMESPACE = "emails.password-changed-email"
 
@@ -52,12 +52,12 @@ export const PasswordChangedEmail = ({
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
-        <EmailLead>{t("body", { appName: APP_NAME, name })}</EmailLead>
+        <EmailText variant="lead">{t("body", { appName: APP_NAME, name })}</EmailText>
         <EmailButton href={signInUrl}>{t("button")}</EmailButton>
         <EmailFallbackLink label={t("fallback")} url={signInUrl} />
-        <EmailNote>
+        <EmailText variant="note">
           {t.rich("warning", { email: CONTACT_EMAIL, mail: linkTo(`mailto:${CONTACT_EMAIL}`), reset: linkTo(resetPasswordUrl) })}
-        </EmailNote>
+        </EmailText>
       </Section>
     </EmailLayout>
   )

@@ -6,6 +6,7 @@ import { createFormatter, createTranslator } from "use-intl"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
+import { EMAIL_DATE_TIME_FORMAT } from "~/src/modules/_core/constants/email"
 
 import { CLI_SETUP_LINES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
@@ -16,8 +17,8 @@ import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
 import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EMAIL_DATE_TIME_FORMAT, EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailParagraph } from "~/src/presentation/emails/email-paragraph"
+import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const PURCHASE_CONFIRMATION_EMAIL_NAMESPACE = "emails.purchase-confirmation-email"
 
@@ -90,16 +91,16 @@ export const PurchaseConfirmationEmail = ({
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{t("heading", { tier: tierName })}</EmailHeading>
-        <EmailParagraph>{t("intro")}</EmailParagraph>
-        <EmailParagraph>
+        <EmailText>{t("intro")}</EmailText>
+        <EmailText>
           {t("details", { amount: format.number(amount, { currency, style: "currency" }), date, reference, tier: tierName })}
-        </EmailParagraph>
+        </EmailText>
       </Section>
       <Section className="my-6 rounded-lg border border-solid border-neutral-200 px-5 py-4">
         <Heading as="h2" className="m-0 mb-3 text-lg font-bold text-neutral-900">
           {t("getStarted.title")}
         </Heading>
-        <EmailParagraph>{t("getStarted.key")}</EmailParagraph>
+        <EmailText>{t("getStarted.key")}</EmailText>
         <EmailButton href={links.account}>{t("getStarted.button")}</EmailButton>
         <EmailFallbackLink label={t("getStarted.fallback")} url={links.account} />
         {CLI_SETUP_LINES.map(({ command, id }) => (
@@ -120,20 +121,20 @@ export const PurchaseConfirmationEmail = ({
         ))}
       </Section>
       <Section>
-        {withdrawalConsent && <EmailParagraph>{t("withdrawal.waived", { days })}</EmailParagraph>}
+        {withdrawalConsent && <EmailText>{t("withdrawal.waived", { days })}</EmailText>}
         {!withdrawalConsent && (
-          <EmailParagraph>
+          <EmailText>
             {t.rich("withdrawal.open", { ...MAIL_TAGS, days, email: CONTACT_EMAIL, withdrawal: linkTo(links.withdrawal) })}
-          </EmailParagraph>
+          </EmailText>
         )}
-        <EmailParagraph>
+        <EmailText>
           {t.rich("refund", {
             ...MAIL_TAGS,
             deadline: format.dateTime(refundDeadline, EMAIL_DATE_TIME_FORMAT),
             email: CONTACT_EMAIL,
             withdrawal: linkTo(links.withdrawal),
           })}
-        </EmailParagraph>
+        </EmailText>
         <Hr className="my-6 border-neutral-200" />
         <Text className="m-0 text-sm text-neutral-500">
           {t.rich("terms", { date, licence: linkTo(links.licence), refunds: linkTo(links.refunds), terms: linkTo(links.terms) })}

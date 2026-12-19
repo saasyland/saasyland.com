@@ -7,12 +7,13 @@ import { createFormatter, createTranslator } from "use-intl"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
+import { EMAIL_DATE_TIME_FORMAT } from "~/src/modules/_core/constants/email"
 
 import type emailMessages from "~/messages/en-US/emails.unmatched-order-alert-email.json"
 import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
-import { EMAIL_DATE_TIME_FORMAT, EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailParagraph } from "~/src/presentation/emails/email-paragraph"
+import { EmailLayout } from "~/src/presentation/emails/email-layout"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const UNMATCHED_ORDER_ALERT_EMAIL_NAMESPACE = "emails.unmatched-order-alert-email"
 
@@ -63,7 +64,7 @@ export const UnmatchedOrderAlertEmail = ({
     <EmailLayout lang={locale} preview={t("preview", { tier: tierName })}>
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
-        <EmailParagraph>{t("intro", { tier: tierName })}</EmailParagraph>
+        <EmailText>{t("intro", { tier: tierName })}</EmailText>
         {DETAILS.map((detail) => (
           <Text className="m-0 mb-3 text-base text-neutral-900" key={detail}>
             <span className="block text-sm text-neutral-500">{t(`details.${detail}`)}</span>
@@ -73,7 +74,7 @@ export const UnmatchedOrderAlertEmail = ({
         <EmailButton className="mt-3" href={polarUrl}>
           {t("open")}
         </EmailButton>
-        <EmailFooter>{t("recovery")}</EmailFooter>
+        <EmailText variant="footer">{t("recovery")}</EmailText>
       </Section>
     </EmailLayout>
   )

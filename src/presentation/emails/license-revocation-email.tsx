@@ -15,7 +15,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailLead, EmailNote, EmailParagraph } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const LICENSE_REVOCATION_EMAIL_NAMESPACE = "emails.license-revocation-email"
 
@@ -81,13 +81,13 @@ export const LicenseRevocationEmail = ({
       <EmailBrandHeader />
       <Section>
         <EmailHeading>{heading}</EmailHeading>
-        <EmailParagraph>{t(`${status}.details`, { amount, date: format.dateTime(orderedAt, "calendarDate"), reference })}</EmailParagraph>
-        <EmailLead>
+        <EmailText>{t(`${status}.details`, { amount, date: format.dateTime(orderedAt, "calendarDate"), reference })}</EmailText>
+        <EmailText variant="lead">
           {t.rich(`${status}.effect`, { ...keptValues(notice), licence: linkTo(links.licence), refunds: linkTo(links.refunds) })}
-        </EmailLead>
+        </EmailText>
         <EmailButton href={links.account}>{t("button")}</EmailButton>
         <EmailFallbackLink label={t("fallback")} url={links.account} />
-        <EmailNote>{t.rich("contact", { email: CONTACT_EMAIL, mail: linkTo(`mailto:${CONTACT_EMAIL}`) })}</EmailNote>
+        <EmailText variant="note">{t.rich("contact", { email: CONTACT_EMAIL, mail: linkTo(`mailto:${CONTACT_EMAIL}`) })}</EmailText>
       </Section>
     </EmailLayout>
   )

@@ -11,10 +11,9 @@ import { refreshStarCount } from "~/src/integrations/github/github.stars"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
+import { comparedPostsQuery } from "~/src/lib/compared-posts"
+import { landingNotesQuery } from "~/src/lib/landing-notes"
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
-import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 
 const SOURCES = "src/**/*.{ts,tsx}"
 const UNSCANNED_SOURCES = /\/__test__\/|^src\/platform\/testing\//u
@@ -26,8 +25,8 @@ const PUBLIC_QUERIES: Readonly<Record<string, () => Promise<unknown>>> = {
   "src/integrations/use-intl/i18n.messages.ts": () =>
     executeQuery(messagesQueryOptions({ locale: I18N.DEFAULT_LOCALE, namespace: "common" })),
 
-  "src/presentation/components/custom/blog/compared-posts.tsx": () => executeQuery(comparedPostsQuery(I18N.DEFAULT_LOCALE)),
-  "src/presentation/components/custom/landing-page/sections/notes-section.tsx": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
+  "src/lib/compared-posts.ts": () => executeQuery(comparedPostsQuery(I18N.DEFAULT_LOCALE)),
+  "src/lib/landing-notes.ts": () => executeQuery(landingNotesQuery(I18N.DEFAULT_LOCALE)),
 }
 
 vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: () => Promise.resolve([]) }))

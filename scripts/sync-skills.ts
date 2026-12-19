@@ -2,7 +2,7 @@ import { existsSync, lstatSync, mkdirSync, readdirSync, rmSync, symlinkSync, unl
 import { delimiter, join } from "node:path"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE, SYSTEM_DIRECTORIES, runCommand } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE, SYSTEM_DIRECTORIES, runCommand } from "~/src/platform/executables"
 import { readDependencies } from "~/src/platform/toolchain/dependencies"
 import { AGENTS_SKILLS, CLAUDE_SKILLS, IGNORE_FILE, SKILL_FILE, UPDATE_ARGUMENT, linkTarget } from "~/src/platform/toolchain/skills"
 import {
@@ -17,7 +17,6 @@ import {
 export const SKILLS_INSTALL: readonly string[] = ["install"]
 export const SKILLS_UPDATE: readonly string[] = ["update", "--project", "--yes"]
 
-const SUCCESS_EXIT_CODE = 0
 const LEGACY_AGENT_DIRECTORY = "agent"
 const FIXED_PATH = SYSTEM_DIRECTORIES.join(delimiter)
 
@@ -97,10 +96,10 @@ export const syncSkills = ({
   run,
   update,
 }: {
-  own: readonly string[]
-  root: string
-  run: RunSkills
-  update: boolean
+  readonly own: readonly string[]
+  readonly root: string
+  readonly run: RunSkills
+  readonly update: boolean
 }): SyncResult => {
   clearVendorEntries({ directory: join(root, AGENTS_SKILLS), own })
   rmSync(join(root, LEGACY_AGENT_DIRECTORY), { force: true, recursive: true })
@@ -108,7 +107,7 @@ export const syncSkills = ({
   const commands = update ? [SKILLS_INSTALL, SKILLS_UPDATE] : [SKILLS_INSTALL]
   const failed = commands.find((args) => run(args) !== SUCCESS_EXIT_CODE)
 
-  if (failed !== undefined) {
+  if (failed) {
     return { failures: [`skills ${failed.join(" ")} failed`], summary: "", warnings: [] }
   }
 

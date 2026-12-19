@@ -71,7 +71,8 @@ const rowsOf = (suite: Suite): Row[] => [
   ...suite.suites.flatMap((child) => rowsOf(child)),
 ]
 
-const failureBlock = ({ error, title }: { error: string; title: string }): string => `### ${title}\n\n\`\`\`text\n${error}\n\`\`\``
+const failureBlock = ({ error, title }: { readonly error: string; readonly title: string }): string =>
+  `### ${title}\n\n\`\`\`text\n${error}\n\`\`\``
 
 export const journeySummary = (report: unknown): string => {
   const { errors, stats, suites } = reportSchema.parse(report)

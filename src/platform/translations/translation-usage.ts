@@ -174,7 +174,7 @@ const factoryCalls = (indexed: IndexedModule): FactoryCall[] =>
 const outermost = ({ indexed, node }: { readonly indexed: IndexedModule; readonly node: ESTree.Node }): ESTree.Node => {
   const parent = indexed.module.parents.get(node)
 
-  return parent !== undefined && unwrapped(parent) === unwrapped(node) ? outermost({ indexed, node: parent }) : node
+  return parent && unwrapped(parent) === unwrapped(node) ? outermost({ indexed, node: parent }) : node
 }
 
 const callAt = ({ indexed, reference }: { readonly indexed: IndexedModule; readonly reference: ESTree.Node }): TranslatorCall => {
@@ -350,7 +350,7 @@ const attributeChains = ({
   const opening = parents.get(attribute)
   const [element] = opening?.type === "JSXOpeningElement" && !isIntrinsicElement(elementName(opening.name)) ? [parents.get(opening)] : []
 
-  if (opening?.type !== "JSXOpeningElement" || element === undefined) {
+  if (opening?.type !== "JSXOpeningElement" || !element) {
     return []
   }
 
@@ -379,7 +379,7 @@ const chainsOf = ({
   const indexed = indexOf({ file, project })
   const parent = indexed.module.parents.get(node)
 
-  if (parent === undefined || isFunction(parent)) {
+  if (!parent || isFunction(parent)) {
     return RENDERED
   }
 
@@ -484,11 +484,11 @@ const literalNames = ({
 
 const declarationsOf = (statement: ESTree.Node): ESTree.Node[] => {
   if (statement.type === "ExportNamedDeclaration") {
-    return statement.declaration === null ? [] : declarationsOf(statement.declaration)
+    return statement.declaration ? declarationsOf(statement.declaration) : []
   }
 
   if (statement.type === "VariableDeclaration") {
-    return statement.declarations.flatMap(({ init }) => (init === null || isFunction(unwrapped(init)) ? [] : [init]))
+    return statement.declarations.flatMap(({ init }) => (!init || isFunction(unwrapped(init)) ? [] : [init]))
   }
 
   return TYPE_DECLARATIONS.has(statement.type) ? [statement] : []
@@ -532,7 +532,7 @@ const attributeNames = ({
   readonly project: Project
 }): string[] =>
   element.attributes
-    .flatMap((attribute) => (attribute.type === "JSXAttribute" && attribute.value !== null ? [attribute.value] : []))
+    .flatMap((attribute) => (attribute.type === "JSXAttribute" && attribute.value ? [attribute.value] : []))
     .flatMap((value) => (value.type === "JSXExpressionContainer" ? [value.expression] : [value]))
     .flatMap((expression) => stringsOf({ located: { file, node: expression }, project }))
 
@@ -564,12 +564,11 @@ const givenNames = ({
   readonly indexed: IndexedModule
   readonly project: Project
 }): void => {
-  for (const binding of indexed.module.bindings) {
-    const names = binding.kind === BINDING_KIND.IMPORT ? elementNames({ binding, indexed, project }) : []
-    const origin =
-      names.length > 0 && "source" in binding && resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source })
+  for (const binding of indexed.module.bindings.filter((candidate) => candidate.kind === BINDING_KIND.IMPORT)) {
+    const names = elementNames({ binding, indexed, project })
+    const origin = resolveSourceFile({ files: project.files, from: indexed.file, specifier: binding.source }) ?? ""
 
-    if (typeof origin === "string") {
+    if (names.length > 0 && origin.length > 0) {
       const known = given.get(origin) ?? new Set<string>()
 
       addNames({ names: known, values: names })
@@ -584,11 +583,11 @@ const isValueImport = ({ declaration, statement }: ImportBinding): boolean =>
 const isTopLevel = ({ indexed, node }: { readonly indexed: IndexedModule; readonly node: ESTree.Node }): boolean => {
   const parent = indexed.module.parents.get(node)
 
-  if (parent?.type === "Program") {
-    return true
+  if (!parent) {
+    return false
   }
 
-  return parent !== undefined && TOP_LEVEL_WRAPPERS.has(parent.type) && isTopLevel({ indexed, node: parent })
+  return parent.type === "Program" || (TOP_LEVEL_WRAPPERS.has(parent.type) && isTopLevel({ indexed, node: parent }))
 }
 
 const declaredName = (node: ESTree.Node): string[] => {
@@ -597,7 +596,7 @@ const declaredName = (node: ESTree.Node): string[] => {
   }
 
   if (node.type === "FunctionDeclaration") {
-    return node.id === null ? [] : [node.id.name]
+    return node.id ? [node.id.name] : []
   }
 
   return node.type === "ExportDefaultDeclaration" ? [DEFAULT_EXPORT] : []
@@ -607,7 +606,7 @@ const ownerOf = ({ indexed, node }: { readonly indexed: IndexedModule; readonly 
   const parent = indexed.module.parents.get(node)
   const [name = ""] = isTopLevel({ indexed, node }) ? declaredName(node) : []
 
-  return name.length > 0 || parent === undefined ? name : ownerOf({ indexed, node: parent })
+  return name.length > 0 || !parent ? name : ownerOf({ indexed, node: parent })
 }
 
 const importedComponent = ({
@@ -641,7 +640,7 @@ const reexportedComponents = ({
   readonly project: Project
 }): [string, ComponentReference][] =>
   indexed.module.program.body.flatMap((statement) => {
-    if (statement.type !== "ExportNamedDeclaration" || statement.source === null) {
+    if (statement.type !== "ExportNamedDeclaration" || !statement.source) {
       return []
     }
 

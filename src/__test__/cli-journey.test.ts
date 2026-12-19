@@ -1,14 +1,18 @@
 import { API_ERROR } from "@saasyland/stack/api"
 import { describe, expect, it, vi } from "vite-plus/test"
 
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE } from "~/src/platform/executables"
+
 import { CLI_COMMAND, CLI_PACKAGE_SPEC } from "~/src/data/cli"
 
 import { CLI_JOURNEY_COMMANDS, CLI_JOURNEY_RESULT, type CliRun, type CliRunner, verifyCliJourney } from "~/e2e/deployed/cli-journey"
 
 const RELEASE = "0.1.0-beta.6"
-const FAILED = 1
 
-const printed = (outcome: Readonly<Record<string, unknown>>): CliRun => ({ status: 0, stdout: `${JSON.stringify(outcome)}\n` })
+const printed = (outcome: Readonly<Record<string, unknown>>): CliRun => ({
+  status: SUCCESS_EXIT_CODE,
+  stdout: `${JSON.stringify(outcome)}\n`,
+})
 
 const PLANNED = printed({
   files: [{ path: "package.json" }, { path: "src/routes/index.tsx" }],
@@ -39,8 +43,11 @@ describe("verifyCliJourney", () => {
   })
 
   it.each([
-    { init: { status: FAILED, stdout: JSON.stringify({ reason: API_ERROR.LICENSE_REFUNDED }) }, when: "init exits with an error" },
-    { init: { status: 0, stdout: "Created my-app" }, when: "init prints no JSON" },
+    {
+      init: { status: FAILURE_EXIT_CODE, stdout: JSON.stringify({ reason: API_ERROR.LICENSE_REFUNDED }) },
+      when: "init exits with an error",
+    },
+    { init: { status: SUCCESS_EXIT_CODE, stdout: "Created my-app" }, when: "init prints no JSON" },
     {
       init: printed({ files: [], result: CLI_JOURNEY_RESULT.PLANNED, status: CLI_JOURNEY_RESULT.SUCCESS, version: RELEASE }),
       when: "init plans no file",
@@ -55,10 +62,10 @@ describe("verifyCliJourney", () => {
   })
 
   it("fails when the machine cannot be freed after a good run", () => {
-    const refused = { status: FAILED, stdout: JSON.stringify({ reason: API_ERROR.ACTIVATION_NOT_FOUND }) }
+    const refused = { status: FAILURE_EXIT_CODE, stdout: JSON.stringify({ reason: API_ERROR.ACTIVATION_NOT_FOUND }) }
 
     expect(() => verifyCliJourney(runnerOf({ deactivate: refused, init: PLANNED }))).toThrow(
-      `\`${CLI_JOURNEY_COMMANDS.DEACTIVATE.join(" ")}\` exited with ${String(FAILED)} and printed:\n${refused.stdout}`,
+      `\`${CLI_JOURNEY_COMMANDS.DEACTIVATE.join(" ")}\` exited with ${String(FAILURE_EXIT_CODE)} and printed:\n${refused.stdout}`,
     )
   })
 })

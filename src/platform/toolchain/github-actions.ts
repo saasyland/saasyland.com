@@ -2,14 +2,13 @@ import { globSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
+import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
 import { isNewer } from "~/src/platform/toolchain/dependencies"
 
 export const WORKFLOW_FILES: readonly string[] = [".github/workflows/*.yml", ".github/actions/**/action.yml"]
 export const COMMIT = /^[\da-f]{40}$/u
 export const RELEASE_TAG = /^v?\d+\.\d+\.\d+$/u
 
-const SUCCESS_EXIT_CODE = 0
 const LINE_BREAK = "\n"
 const PEELED_SUFFIX = "^{}"
 const VERSION_PREFIX = /^v/u
@@ -52,9 +51,9 @@ type ReferenceLine = zod.infer<typeof referenceLineSchema>
 type RemoteTag = zod.infer<typeof remoteTagSchema>
 
 const parseLine = (line: string): ReferenceLine[] => {
-  const match = REFERENCE_LINE.exec(line)
+  const { data } = referenceLineSchema.safeParse(REFERENCE_LINE.exec(line)?.groups)
 
-  return match === null ? [] : [referenceLineSchema.parse(match.groups)]
+  return data ? [data] : []
 }
 
 const toReference = ({
@@ -84,9 +83,9 @@ export const actionReferences = (root: string): ActionReference[] =>
   workflowPaths(root).flatMap((file) => referencesIn({ file, source: readFileSync(join(root, file), "utf8") }))
 
 const remoteTag = (line: string): RemoteTag[] => {
-  const match = REMOTE_TAG.exec(line)
+  const { data } = remoteTagSchema.safeParse(REMOTE_TAG.exec(line)?.groups)
 
-  return match === null ? [] : [remoteTagSchema.parse(match.groups)]
+  return data ? [data] : []
 }
 
 const isPeeled = ({ name }: RemoteTag): boolean => name.endsWith(PEELED_SUFFIX)
@@ -104,7 +103,7 @@ export const releaseFromTags = ({ output, repository }: { readonly output: strin
   const releases = [...commits.entries()].filter(([name]) => RELEASE_TAG.test(name))
   const [first, ...rest] = releases
 
-  if (first === undefined) {
+  if (!first) {
     throw new Error(`${repository} has no release tag`)
   }
 

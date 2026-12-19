@@ -5,7 +5,7 @@ import type * as zod from "zod"
 
 import { localStateArguments } from "~/src/platform/cloudflare-config"
 import type { D1Environment } from "~/src/platform/d1-execute"
-import { EXECUTABLE_VARIABLE, PROCESS_OUTPUT, configuredExecutable, runProcess } from "~/src/platform/executables"
+import { EXECUTABLE_VARIABLE, PROCESS_OUTPUT, SUCCESS_EXIT_CODE, configuredExecutable, runProcess } from "~/src/platform/executables"
 
 import { type localeField } from "~/src/modules/_core/utils/zod-fields"
 import { VIDEO_FILES } from "~/src/modules/video/video.constants"
@@ -49,7 +49,7 @@ export class UnreadableVideoError extends Error {
 
 export const run = async ({ args, program }: { readonly args: readonly string[]; readonly program: string }): Promise<void> => {
   const { status } = await runProcess({ args, command: program })
-  if (status !== 0) {
+  if (status !== SUCCESS_EXIT_CODE) {
     throw new Error(`${basename(program)} failed: ${args.join(" ")}`)
   }
 }
@@ -76,7 +76,7 @@ export const downloadObject = async ({ file, ...object }: StoredObject & { reado
     command: configuredExecutable(EXECUTABLE_VARIABLE.VP),
     stdout: { file },
   })
-  if (status !== 0) {
+  if (status !== SUCCESS_EXIT_CODE) {
     throw new Error(`cf r2 objects get failed: ${object.bucket}/${object.key}`)
   }
 }
@@ -99,7 +99,7 @@ const probe = async (videoPath: string): Promise<SourceVideo> => {
     command: configuredExecutable(EXECUTABLE_VARIABLE.FFPROBE),
     stdout: PROCESS_OUTPUT.CAPTURE,
   })
-  if (status !== 0) {
+  if (status !== SUCCESS_EXIT_CODE) {
     throw new UnreadableVideoError(`Could not read ${videoPath}. Install FFmpeg (brew install ffmpeg) or set FFMPEG and FFPROBE.`)
   }
 
@@ -116,7 +116,15 @@ const listFiles = async (directory: string): Promise<string[]> => {
   return entries.filter((entry) => entry.isFile()).map((entry) => relative(directory, join(entry.parentPath, entry.name)))
 }
 
-const copyCaption = async ({ locale, output, path }: { locale: string; output: string; path: string }): Promise<void> => {
+const copyCaption = async ({
+  locale,
+  output,
+  path,
+}: {
+  readonly locale: string
+  readonly output: string
+  readonly path: string
+}): Promise<void> => {
   const contents = await readFile(path, "utf8")
   if (extname(path) !== ".vtt" || !contents.startsWith(WEBVTT_SIGNATURE)) {
     throw new Error(`${path} is not a WebVTT file`)

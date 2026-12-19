@@ -27,13 +27,13 @@ const DOT = "."
 const groupsDigitsWithDot = (locale: SupportedLocale): boolean =>
   new Intl.NumberFormat(locale).formatToParts(GROUPED_SAMPLE).some(({ type, value }) => type === "group" && value === DOT)
 
-const blank = ({ mark, pattern, text }: { mark: string; pattern: RegExp; text: string }): string =>
+const blank = ({ mark, pattern, text }: { readonly mark: string; readonly pattern: RegExp; readonly text: string }): string =>
   text.replaceAll(pattern, (found) => mark.repeat(found.length))
 
 const packageBefore = (connectors: readonly string[]): RegExp =>
   new RegExp(`${CODE_MARK}${SPACE}(?:(?:${connectors.map((connector) => connector.replaceAll(" ", SPACE)).join("|")})${SPACE})?$`, "u")
 
-export const packageVersionProblems = ({ locale, text }: { locale: SupportedLocale; text: string }): string[] => {
+export const packageVersionProblems = ({ locale, text }: { readonly locale: SupportedLocale; readonly text: string }): string[] => {
   const connectors: readonly string[] = VERSION_CONNECTORS[locale]
   const before = packageBefore(connectors)
   const marked = blank({

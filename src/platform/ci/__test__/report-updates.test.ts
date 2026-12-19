@@ -17,7 +17,14 @@ import {
   syncIssue,
   writeUpdates,
 } from "~/src/platform/ci/report-updates"
-import { type CommandResult, SYSTEM_EXECUTABLE, runCommand, systemExecutable } from "~/src/platform/executables"
+import {
+  type CommandResult,
+  FAILURE_EXIT_CODE,
+  SUCCESS_EXIT_CODE,
+  SYSTEM_EXECUTABLE,
+  runCommand,
+  systemExecutable,
+} from "~/src/platform/executables"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 import { captureProgramOutput, withScriptArguments } from "~/src/platform/testing/lib/program-output"
 import {
@@ -43,8 +50,6 @@ const RESEND_SOURCE = "resend/resend-skills"
 const RESEND = "resend"
 const GONE = "gone"
 const KEPT = "kept"
-const PASSED = 0
-const FAILED = 1
 const ISSUE_NUMBER = 42
 
 const skill = ({ commit, computedHash }: { readonly commit?: string; readonly computedHash: string }): LockedSkill => ({
@@ -104,7 +109,13 @@ describe("issueBody", () => {
   })
 })
 
-const fakeGh = ({ open, status = PASSED }: { readonly open: readonly { number: number; title: string }[]; readonly status?: number }) => {
+const fakeGh = ({
+  open,
+  status = SUCCESS_EXIT_CODE,
+}: {
+  readonly open: readonly { number: number; title: string }[]
+  readonly status?: number
+}) => {
   const gh = vi.fn<Gh>((args) => ({ status, stdout: args[1] === "list" ? JSON.stringify(open) : "" }))
 
   return gh
@@ -152,7 +163,7 @@ describe("syncIssue", () => {
   })
 
   it("fails when gh fails", () => {
-    expect(() => syncIssue({ gh: fakeGh({ open: [], status: FAILED }), updates: NOTHING })).toThrow("gh issue list")
+    expect(() => syncIssue({ gh: fakeGh({ open: [], status: FAILURE_EXIT_CODE }), updates: NOTHING })).toThrow("gh issue list")
   })
 })
 
@@ -177,7 +188,7 @@ describe("findUpdates", () => {
         JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
       )
 
-      return PASSED
+      return SUCCESS_EXIT_CODE
     }
 
     await expect(findUpdates({ latestOf, releaseOf, root, updateSkills })).resolves.toStrictEqual({
@@ -188,7 +199,7 @@ describe("findUpdates", () => {
   })
 
   it("fails when the skills update fails", async () => {
-    await expect(findUpdates({ latestOf, releaseOf, root: repository(), updateSkills: () => FAILED })).rejects.toThrow(
+    await expect(findUpdates({ latestOf, releaseOf, root: repository(), updateSkills: () => FAILURE_EXIT_CODE })).rejects.toThrow(
       `bun ${SKILLS_UPDATE_SCRIPT.join(" ")} failed`,
     )
   })
@@ -234,10 +245,10 @@ describe("reportUpdates", () => {
           JSON.stringify({ skills: { [RESEND]: skill({ commit: "abcdef1", computedHash: "r2" }) }, version: 2 }),
         )
 
-        return { status: PASSED, stdout: "" }
+        return { status: SUCCESS_EXIT_CODE, stdout: "" }
       }
 
-      return { status: PASSED, stdout: `${NEW_COMMIT}\trefs/tags/v7.0.1\n` }
+      return { status: SUCCESS_EXIT_CODE, stdout: `${NEW_COMMIT}\trefs/tags/v7.0.1\n` }
     })
     withScriptArguments([UPDATES_REPORT_MODE.FIND, UPDATES_FILE])
 
@@ -263,7 +274,7 @@ describe("reportUpdates", () => {
     const root = createContentDirectory({})
 
     writeUpdates({ path: join(root, UPDATES_FILE), updates: EVERYTHING })
-    useCommands(({ args }) => ({ status: PASSED, stdout: args[1] === "list" ? "[]" : "" }))
+    useCommands(({ args }) => ({ status: SUCCESS_EXIT_CODE, stdout: args[1] === "list" ? "[]" : "" }))
     withScriptArguments([UPDATES_REPORT_MODE.ISSUE, UPDATES_FILE])
 
     await reportUpdates(root)

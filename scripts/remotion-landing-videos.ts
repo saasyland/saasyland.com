@@ -10,6 +10,7 @@ import * as zod from "zod"
 import {
   FAILURE_EXIT_CODE,
   PACKAGE_EXECUTABLE,
+  SUCCESS_EXIT_CODE,
   SYSTEM_EXECUTABLE,
   packageExecutable,
   runCommand,
@@ -101,7 +102,7 @@ const run = ({
   readonly command: string
   readonly cwd?: string
 }): void => {
-  if (runCommand({ args, command, cwd }).status !== 0) {
+  if (runCommand({ args, command, cwd }).status !== SUCCESS_EXIT_CODE) {
     throw new Error(`${command} ${args.join(" ")} failed`)
   }
 }
@@ -110,7 +111,7 @@ const tourCourse = (locale: SupportedLocale): LandingVideoProps["course"] => {
   const document = courseZodSchemas.courseDocument.parse(JSON.parse(readFileSync(COURSE_CURRICULUM_FILE, "utf8")))
   const course = document.courses.find(({ slug }) => slug === LANDING_TOUR_COURSE)
 
-  if (course === undefined) {
+  if (!course) {
     throw new Error(`${COURSE_CURRICULUM_FILE} has no course ${LANDING_TOUR_COURSE}`)
   }
 
@@ -214,6 +215,14 @@ const renderComposition = async (job: RenderJob): Promise<void> => {
   console.log(`Rendered ${locale}/${id}`)
 }
 
+const integerFlag = ({ name, value }: { readonly name: string; readonly value: string }): string[] => {
+  if (value.length === 0) {
+    return []
+  }
+
+  return [`--${name}=${String(zod.coerce.number().int().parse(value))}`]
+}
+
 const render = async (args: readonly string[]): Promise<void> => {
   const { positionals, values } = parseArgs({
     allowPositionals: true,
@@ -222,9 +231,8 @@ const render = async (args: readonly string[]): Promise<void> => {
   })
   const ids = zod.array(compositionSchema).parse(positionals.length > 0 ? positionals : Object.keys(LANDING_VIDEO_SIZES))
   const locales = zod.array(localeField).parse(values.locale ?? I18N.SUPPORTED_LOCALES)
-  const port = values.port === undefined ? [] : [`--port=${String(zod.coerce.number().int().parse(values.port))}`]
-  const concurrency =
-    values.concurrency === undefined ? [] : [`--concurrency=${String(zod.coerce.number().int().parse(values.concurrency))}`]
+  const port = integerFlag({ name: "port", value: values.port ?? "" })
+  const concurrency = integerFlag({ name: "concurrency", value: values.concurrency ?? "" })
   const facts = await repositoryFacts()
   const work = mkdtempSync(join(tmpdir(), WORK_PREFIX))
   const bundle = join(work, BUNDLE_DIRECTORY)

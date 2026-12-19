@@ -47,7 +47,7 @@ const project = (files: Readonly<Record<string, string>>): string =>
     ...files,
   })
 
-const builderOf = ({ clientInput, root }: { clientInput: string; root: string }) =>
+const builderOf = ({ clientInput, root }: { readonly clientInput: string; readonly root: string }) =>
   createBuilder({
     build: { assetsInlineLimit: 0 },
     builder: {

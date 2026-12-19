@@ -76,6 +76,8 @@ const SCRIPT_ARGUMENTS_START = 2
 
 export const FAILURE_EXIT_CODE = 1
 
+export const SUCCESS_EXIT_CODE = 0
+
 export const scriptArguments = (): string[] => process.argv.slice(SCRIPT_ARGUMENTS_START)
 
 export interface Program {
@@ -154,7 +156,7 @@ interface ProcessStart {
 
 const finished = async ({ args, command, stdin, stdout }: ProcessStart): Promise<CommandResult> => {
   const child = spawn(command, args, { stdio: [stdin, stdout, "inherit"] })
-  const [output, closed] = await Promise.all([child.stdout === null ? "" : text(child.stdout), once(child, "close")])
+  const [output, closed] = await Promise.all([child.stdout ? text(child.stdout) : "", once(child, "close")])
   const [code] = closeEventSchema.parse(closed)
 
   return { status: code ?? FAILURE_EXIT_CODE, stdout: output }

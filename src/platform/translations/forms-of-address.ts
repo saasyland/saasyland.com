@@ -259,7 +259,7 @@ const compiledPatterns = new Map<SupportedLocale, RegExp[]>()
 const patternsFor = (locale: SupportedLocale): RegExp[] => {
   const compiled = compiledPatterns.get(locale)
 
-  if (compiled !== undefined) {
+  if (compiled) {
     return compiled
   }
 
@@ -269,9 +269,9 @@ const patternsFor = (locale: SupportedLocale): RegExp[] => {
   return patterns
 }
 
-export const formOfAddressProblems = ({ locale, text }: { locale: SupportedLocale; text: string }): string[] => {
+export const formOfAddressProblems = ({ locale, text }: { readonly locale: SupportedLocale; readonly text: string }): string[] => {
   const readable = text.replaceAll(IGNORED_TEXT, " ")
-  const found = new Set(patternsFor(locale).flatMap((pattern) => readable.match(pattern) ?? []))
+  const found = new Set(patternsFor(locale).flatMap((pattern) => Array.from(readable.matchAll(pattern), ([word]) => word)))
 
   return [...found].map((word) => `uses “${word}” where ${locale} addresses the reader as “${FORMS_OF_ADDRESS[locale].form}”`)
 }

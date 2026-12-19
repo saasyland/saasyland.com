@@ -1,7 +1,7 @@
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { startInstance } from "~/src/start"
 
@@ -26,9 +26,9 @@ const run = async ({
   headers = {},
   middleware = CSRF_CHECK,
 }: {
-  handlerType?: "router" | "serverFn"
-  headers?: Record<string, string>
-  middleware?: number
+  readonly handlerType?: "router" | "serverFn"
+  readonly headers?: Readonly<Record<string, string>>
+  readonly middleware?: number
 }) => {
   const { requestMiddleware } = await startInstance.getOptions()
 
@@ -38,7 +38,7 @@ const run = async ({
   }
 
   const next = vi.fn(() => PASSED)
-  const request = new Request(`${APP_ORIGIN}${SERVER_FUNCTION_PATH}`, { headers, method: "POST" })
+  const request = new Request(`${APP_ORIGIN}${SERVER_FUNCTION_PATH}`, { headers, method: HTTP_METHOD.POST })
   const context = { context: { nonce: "nonce" }, handlerType, next, pathname: SERVER_FUNCTION_PATH, request }
   const response: unknown = await Reflect.apply(server, undefined, [context])
 

@@ -51,13 +51,15 @@ const memberOf = ({ object, parent }: { readonly object: ESTree.Node; readonly p
 
 const isCallback = (node: ESTree.Node): node is Callback => node.type === "ArrowFunctionExpression" || node.type === "FunctionExpression"
 
-const isCalled = (call: ESTree.Node | undefined, callee: ESTree.Node): call is ESTree.CallExpression =>
-  call?.type === "CallExpression" && call.callee === callee
+const callsOf = ({ callee, parents }: { readonly callee: ESTree.Node; readonly parents: Parents }): ESTree.CallExpression[] => {
+  const call = parents.get(callee)
+
+  return call?.type === "CallExpression" && call.callee === callee ? [call] : []
+}
 
 const testCallOf = ({ call, chain: { kind, tables } }: { readonly call: ESTree.CallExpression; readonly chain: Chain }): TestCall[] => {
   const callbacks = call.arguments.filter((argument) => isCallback(argument))
-  const [first] = call.arguments
-  const titled = kind === TEST_KIND.HOOK || (first !== undefined && !isCallback(first))
+  const titled = kind === TEST_KIND.HOOK || call.arguments.slice(0, 1).some((first) => !isCallback(first))
 
   return callbacks.length > 0 && titled ? [{ call, callbacks, kind, tables }] : []
 }
@@ -70,18 +72,20 @@ const followChain = ({ chain, parents }: { readonly chain: Chain; readonly paren
     return followChain({ chain: { ...chain, kind: TEST_MEMBERS.get(member) ?? chain.kind, member, node: parent }, parents })
   }
 
-  if (!isCalled(parent, chain.node)) {
+  const [call] = callsOf({ callee: chain.node, parents })
+
+  if (!call) {
     return []
   }
 
-  if (isCalled(parents.get(parent), parent)) {
+  if (callsOf({ callee: call, parents }).length > 0) {
     return followChain({
-      chain: { ...chain, node: parent, tables: TABLE_MEMBERS.has(chain.member) ? parent.arguments : chain.tables },
+      chain: { ...chain, node: call, tables: TABLE_MEMBERS.has(chain.member) ? call.arguments : chain.tables },
       parents,
     })
   }
 
-  return testCallOf({ call: parent, chain })
+  return testCallOf({ call, chain })
 }
 
 const importsOf = ({ name, sourceModule: { bindings } }: { readonly name: string; readonly sourceModule: SourceModule }): ESTree.Node[] =>
@@ -112,13 +116,11 @@ const mockCallOf = ({ parents, reference }: { readonly parents: Parents; readonl
   const member = parents.get(reference)
   const isMock = memberOf({ object: reference, parent: member }).some((name) => MOCK_MEMBERS.has(name))
 
-  if (!isMock || member === undefined) {
+  if (!isMock || !member) {
     return []
   }
 
-  const call = parents.get(member)
-
-  return isCalled(call, member) ? mockOf(call) : []
+  return callsOf({ callee: member, parents }).flatMap((call) => mockOf(call))
 }
 
 export const moduleMocksOf = (module: SourceModule): ModuleMock[] =>

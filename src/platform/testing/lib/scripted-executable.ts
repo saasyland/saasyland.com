@@ -20,13 +20,19 @@ export interface ScriptedExecutable extends FakeExecutable {
   readonly inputs: () => string[]
 }
 
-export const createScriptedExecutable = ({ answers, name }: { answers: readonly ScriptedAnswer[]; name: string }): ScriptedExecutable => {
+export const createScriptedExecutable = ({
+  answers,
+  name,
+}: {
+  readonly answers: readonly ScriptedAnswer[]
+  readonly name: string
+}): ScriptedExecutable => {
   const inputs = join(createContentDirectory({ [INPUTS_FILE]: "" }), INPUTS_FILE)
   const fake = createFakeExecutable({
     name,
     source: `const fs = require("node:fs")
 const answer = ${JSON.stringify(answers)}.find((candidate) => candidate.args.every((arg, index) => args[index] === arg))
-if (answer === undefined) {
+if (!answer) {
   process.stderr.write("unexpected call: " + args.join(" "))
   process.exit(${String(UNEXPECTED_CALL_STATUS)})
 }

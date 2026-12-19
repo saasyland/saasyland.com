@@ -27,9 +27,9 @@ export const TestProviders = ({
   router,
   queryClient,
 }: {
-  children: ReactNode
-  router: ReturnType<typeof createTestRouter>
-  queryClient: QueryClient
+  readonly children: ReactNode
+  readonly router: ReturnType<typeof createTestRouter>
+  readonly queryClient: QueryClient
 }) => (
   <QueryClientProvider client={queryClient}>
     <RouterContextProvider router={router}>

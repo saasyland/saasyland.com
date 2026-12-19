@@ -500,6 +500,14 @@ describe("pruneProject: declarations and statements", () => {
     expect(problemsOf({ kept: { [PAGE]: source } })).toStrictEqual([`${PAGE}:8:19 gone`])
   })
 
+  it("keeps a statement of a function that also names an exported constant, which cannot go, and reports both", () => {
+    const source = `${GONE_IMPORT}\nexport const path = gone\n\nexport const visit = (): void => {\n  Gone(path)\n}\n`
+    const project = { kept: { [PAGE]: source } }
+
+    expect(problemsOf(project)).toStrictEqual([`${PAGE}:3:21 gone`, `${PAGE}:6:3 Gone`])
+    expect(pruned({ project })).toBe(source.replace(`${GONE_IMPORT}\n`, ""))
+  })
+
   it("keeps the statements of a block whose function or condition cannot go once it is empty, and reports them", () => {
     const source = `${GONE_IMPORT}import { open } from "./kept"\n\nexport function reset(): void {\n  gone()\n}\n\nif (open()) {\n  const value = gone()\n  Gone(value)\n}\n`
 

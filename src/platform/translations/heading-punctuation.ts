@@ -57,7 +57,7 @@ const endingsOf = (nodes: readonly MessageFormatElement[]): string[] => {
   const before = nodes.slice(0, LAST)
   const last = nodes.at(LAST)
 
-  if (last === undefined) {
+  if (!last) {
     return [""]
   }
 
@@ -80,7 +80,7 @@ const endingsOf = (nodes: readonly MessageFormatElement[]): string[] => {
 
 const quoted = (marks: readonly string[]): string => marks.map((mark) => `“${mark}”`).join(", ")
 
-export const headingEndingProblems = ({ locale, value }: { locale: SupportedLocale; value: string }): string[] => {
+export const headingEndingProblems = ({ locale, value }: { readonly locale: SupportedLocale; readonly value: string }): string[] => {
   const { exclamation, question, statement }: SentenceEndings = SENTENCE_ENDINGS[locale]
   const marks = [statement, question, exclamation]
 
@@ -91,7 +91,7 @@ export const headingEndingProblems = ({ locale, value }: { locale: SupportedLoca
   return [`is a heading of a marketing page, so it ends with ${quoted(marks)} in ${locale}`]
 }
 
-export const unpunctuatedEndingProblems = ({ locale, value }: { locale: SupportedLocale; value: string }): string[] => {
+export const unpunctuatedEndingProblems = ({ locale, value }: { readonly locale: SupportedLocale; readonly value: string }): string[] => {
   const { exclamation, statement }: SentenceEndings = SENTENCE_ENDINGS[locale]
   const marks = [statement, exclamation]
 

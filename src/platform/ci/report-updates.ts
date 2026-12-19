@@ -3,7 +3,7 @@ import { resolve } from "node:path"
 import process from "node:process"
 import * as zod from "zod"
 
-import { SYSTEM_EXECUTABLE, runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
+import { SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, runCommand, runProgram, scriptArguments, systemExecutable } from "~/src/platform/executables"
 import {
   type LatestVersion,
   type OutdatedDependency,
@@ -22,7 +22,6 @@ import { type SkillsLock, readSkillsLock } from "~/src/platform/toolchain/skills
 export const UPDATE_COMMAND = "bun run deps:update"
 export const UP_TO_DATE_COMMENT = "Every dependency, agent skill and GitHub Action is on its latest version."
 
-const SUCCESS_EXIT_CODE = 0
 const SHORT_COMMIT_LENGTH = 7
 const UNKNOWN_COMMIT = "unknown"
 
@@ -73,7 +72,7 @@ export const changedSkills = ({ after, before }: { readonly after: SkillsLock; r
   Object.entries(before).flatMap(([name, entry]) => {
     const updated = after[name]
 
-    if (updated === undefined || updated.computedHash === entry.computedHash) {
+    if (!updated || updated.computedHash === entry.computedHash) {
       return []
     }
 
@@ -154,7 +153,7 @@ export const syncIssue = ({ gh, updates }: { readonly gh: Gh; readonly updates: 
   const pending = updates.actions.length > 0 || updates.packages.length > 0 || updates.skills.length > 0
 
   if (!pending) {
-    if (open === undefined) {
+    if (!open) {
       return ISSUE_ACTION.NONE
     }
 
@@ -165,7 +164,7 @@ export const syncIssue = ({ gh, updates }: { readonly gh: Gh; readonly updates: 
 
   const body = issueBody(updates)
 
-  if (open === undefined) {
+  if (!open) {
     ghOutput({ args: ["issue", "create", "--title", UPDATES_ISSUE_TITLE, "--body", body], gh })
 
     return ISSUE_ACTION.CREATED
@@ -182,10 +181,10 @@ export const findUpdates = async ({
   root,
   updateSkills,
 }: {
-  latestOf: LatestVersion
-  releaseOf: LatestRelease
-  root: string
-  updateSkills: () => number
+  readonly latestOf: LatestVersion
+  readonly releaseOf: LatestRelease
+  readonly root: string
+  readonly updateSkills: () => number
 }): Promise<Updates> => {
   const packages = await outdatedDependencies({ dependencies: readDependencies(root), latestOf })
   const actions = outdatedActions({ latestOf: releaseOf, root })

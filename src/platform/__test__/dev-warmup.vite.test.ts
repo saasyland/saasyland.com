@@ -18,7 +18,7 @@ const REFUSED = "connection refused"
 const BAD_GATEWAY = { status: 502 }
 const SOCKET = "vite.sock"
 
-const startDevServer = async ({ socket }: { socket: boolean }) => {
+const startDevServer = async ({ socket }: { readonly socket: boolean }) => {
   const root = createContentDirectory({})
   const logger = createLogger("silent")
   const info = vi.spyOn(logger, "info")

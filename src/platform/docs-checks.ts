@@ -1,7 +1,7 @@
 import { spawnSync } from "node:child_process"
 import process from "node:process"
 
-import { FAILURE_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+import { FAILURE_EXIT_CODE, SUCCESS_EXIT_CODE, SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 
 const NOT_OPEN = -1
 const NOTHING_IGNORED_STATUS = 1
@@ -55,7 +55,15 @@ export const codeBlocksOf = (source: string): { blocks: CodeBlock[]; prose: Pros
   return { blocks, prose }
 }
 
-export const gitOutput = ({ args, input = "", root }: { args: readonly string[]; input?: string; root: string }): string => {
+export const gitOutput = ({
+  args,
+  input = "",
+  root,
+}: {
+  readonly args: readonly string[]
+  readonly input?: string
+  readonly root: string
+}): string => {
   const { status, stderr, stdout } = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), args, {
     cwd: root,
     encoding: "utf8",
@@ -63,7 +71,7 @@ export const gitOutput = ({ args, input = "", root }: { args: readonly string[];
     maxBuffer: GIT_OUTPUT_BYTES,
   })
 
-  if (status !== 0 && status !== NOTHING_IGNORED_STATUS) {
+  if (status !== SUCCESS_EXIT_CODE && status !== NOTHING_IGNORED_STATUS) {
     throw new Error(`git ${args.join(" ")} failed: ${stderr}`)
   }
 
@@ -75,7 +83,7 @@ export const trackedFiles = (root: string): string[] =>
     .split("\0")
     .filter((file) => file.length > 0)
 
-export const reportedStatus = ({ passed, problems }: { passed: string; problems: readonly string[] }): number => {
+export const reportedStatus = ({ passed, problems }: { readonly passed: string; readonly problems: readonly string[] }): number => {
   if (problems.length > 0) {
     console.error(problems.join("\n"))
 
@@ -84,5 +92,5 @@ export const reportedStatus = ({ passed, problems }: { passed: string; problems:
 
   process.stdout.write(`${passed}\n`)
 
-  return 0
+  return SUCCESS_EXIT_CODE
 }

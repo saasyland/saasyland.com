@@ -80,10 +80,10 @@ const writeTextFiles = async ({
   listed,
   root,
 }: {
-  client: string
-  environment: Environment
-  listed: readonly PageHead[]
-  root: string
+  readonly client: string
+  readonly environment: Environment
+  readonly listed: readonly PageHead[]
+  readonly root: string
 }): Promise<string[]> => {
   const robotsTxt = environment === ENVIRONMENT.PRODUCTION ? PRODUCTION_ROBOTS_TXT : NON_PRODUCTION_ROBOTS_TXT
 
@@ -109,8 +109,8 @@ const writeSocialImages = async ({
   client,
   pages,
 }: {
-  client: string
-  pages: readonly PageHead[]
+  readonly client: string
+  readonly pages: readonly PageHead[]
 }): Promise<{ cards: number; icons: number }> => {
   const render = await createSocialCardRenderer()
   const icons = siteIconFiles(render)

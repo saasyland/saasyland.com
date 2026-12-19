@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs"
 import process from "node:process"
 import * as zod from "zod"
 
-import { runCommand, scriptArguments } from "~/src/platform/executables"
+import { SUCCESS_EXIT_CODE, runCommand, scriptArguments } from "~/src/platform/executables"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
@@ -22,12 +22,12 @@ const firstFailure = (checks: readonly string[]): number => {
   for (const check of checks) {
     const { status } = runCommand({ args: ["run", check], command: process.execPath })
 
-    if (status !== 0) {
+    if (status !== SUCCESS_EXIT_CODE) {
       return status
     }
   }
 
-  return 0
+  return SUCCESS_EXIT_CODE
 }
 
 if (import.meta.main) {
@@ -41,7 +41,7 @@ if (import.meta.main) {
 
   const status = firstFailure(deployChecks({ environment, scripts }))
 
-  if (status === 0) {
+  if (status === SUCCESS_EXIT_CODE) {
     process.stdout.write(`Ran every <name>${VERIFY_SCRIPT_INFIX}${environment} script in package.json.\n`)
   } else {
     process.exitCode = status

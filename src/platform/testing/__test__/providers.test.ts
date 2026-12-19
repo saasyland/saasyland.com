@@ -23,7 +23,7 @@ import {
 } from "~/src/integrations/polar/polar.constants"
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
 
 const RESEND_EMAILS = `${resendApi.origin}/emails`
@@ -62,8 +62,8 @@ const adHocPrice = (amount: number) => ({ amount_type: POLAR_FIXED_PRICE, price_
 const post = ({ body, token, url }: { readonly body: unknown; readonly token: string; readonly url: string }): Promise<Response> =>
   fetch(url, {
     body: JSON.stringify(body),
-    headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
-    method: "POST",
+    headers: { authorization: `Bearer ${token}`, "content-type": CONTENT_TYPE.JSON },
+    method: HTTP_METHOD.POST,
   })
 
 describe("Resend test double", () => {
@@ -110,7 +110,7 @@ describe("Resend test double", () => {
       fetch(RESEND_EMAILS, {
         body: JSON.stringify({ ...email, subject }),
         headers: { authorization: `Bearer ${env.RESEND_API_KEY}`, "idempotency-key": "same-key" },
-        method: "POST",
+        method: HTTP_METHOD.POST,
       })
 
     await expect(send("Hi")).resolves.toHaveProperty("status", HTTP_STATUS.OK)
@@ -238,7 +238,7 @@ describe("Polar test double", () => {
   it("refuses an endpoint the application never calls", async () => {
     const response = await fetch(`${polarApi.origin}${POLAR_API.PRODUCTS}unused-product`, {
       headers: { authorization: `Bearer ${env.POLAR_ACCESS_TOKEN}` },
-      method: "DELETE",
+      method: HTTP_METHOD.DELETE,
     })
 
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)

@@ -8,6 +8,7 @@ import {
   POLAR_REFUND_STATUS,
 } from "~/src/integrations/polar/polar.constants"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 export const POLAR_API_VERSION = "2026-10"
@@ -388,7 +389,7 @@ export const polarProduct = ({
   is_deletable: false,
   medias: [],
   metadata: {},
-  prices: product.prices === undefined ? [polarProductPrice(product)] : [...product.prices],
+  prices: [...(product.prices ?? [polarProductPrice(product)])],
 })
 
 const periodEnd = ({ interval, start }: { readonly interval: models.RecurringInterval; readonly start: Date }): Date => {
@@ -534,7 +535,7 @@ export const signedPolarWebhook = ({
   return {
     body,
     headers: {
-      "content-type": "application/json",
+      "content-type": CONTENT_TYPE.JSON,
       "webhook-id": id,
       "webhook-signature": `v1,${signature}`,
       "webhook-timestamp": timestamp,

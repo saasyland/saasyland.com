@@ -27,7 +27,7 @@ export const ancestorsOf = ({
 }): ESTree.Node[] => {
   const ancestors: ESTree.Node[] = []
 
-  for (let parent = parents.get(node); parent !== undefined; parent = parents.get(parent)) {
+  for (let parent = parents.get(node); parent; parent = parents.get(parent)) {
     ancestors.push(parent)
   }
 
@@ -43,7 +43,7 @@ const arrayElement = ({
   readonly options: readonly ESTree.Node[]
   readonly scope: UnitScope
 }): ESTree.Node[] => {
-  if (parent === undefined) {
+  if (!parent) {
     return []
   }
 
@@ -56,7 +56,9 @@ const isItem = ({ child, parent }: { readonly child: ESTree.Node; readonly paren
   }
 
   if (parent.type === "JSXElement" || parent.type === "JSXFragment") {
-    return parent.children.some((item) => item === child)
+    const children: readonly ESTree.Node[] = parent.children
+
+    return children.includes(child)
   }
 
   return parent.type === "ExportNamedDeclaration" && child.type === "ExportSpecifier"
@@ -69,7 +71,7 @@ const nearestItem = ({
   readonly child: ESTree.Node
   readonly options: readonly ESTree.Node[]
 }): ESTree.Node[] => {
-  if (parent === undefined || STATEMENT.test(child.type)) {
+  if (!parent || STATEMENT.test(child.type)) {
     return []
   }
 
@@ -95,7 +97,7 @@ const declaresValue = ({
 }: {
   readonly scope: UnitScope
   readonly variableDeclarator: ESTree.VariableDeclarator
-}): boolean => init === null || (!FUNCTION_VALUES.has(valueOf(init).type) && scope.isDerived(init))
+}): boolean => !init || (!FUNCTION_VALUES.has(valueOf(init).type) && scope.isDerived(init))
 
 export const isRemovableDeclarator = ({
   declarator,
@@ -106,18 +108,17 @@ export const isRemovableDeclarator = ({
 }): boolean => {
   const [, parent] = ancestorsOf({ node: declarator, parents: scope.module.parents })
 
-  return (
-    parent !== undefined &&
-    STATEMENT_LISTS.has(parent.type) &&
-    !scope.guarded.has(parent) &&
-    declaresValue({ scope, variableDeclarator: declarator })
-  )
+  if (!parent || !STATEMENT_LISTS.has(parent.type) || scope.guarded.has(parent)) {
+    return false
+  }
+
+  return declaresValue({ scope, variableDeclarator: declarator })
 }
 
 const isSetup = ({ ancestors, scope }: { readonly ancestors: readonly ESTree.Node[]; readonly scope: UnitScope }): boolean => {
   const owner = ancestors.find((ancestor) => FUNCTIONS.has(ancestor.type))
 
-  return owner === undefined || scope.callbacks.has(owner)
+  return !owner || scope.callbacks.has(owner)
 }
 
 const statementUnit = ({
@@ -135,7 +136,7 @@ const statementUnit = ({
   const parent = path[index + 1]
   const child = path[index - 1]
 
-  if (statement === undefined || parent === undefined || !STATEMENT_LISTS.has(parent.type) || scope.guarded.has(parent)) {
+  if (!statement || !parent || !STATEMENT_LISTS.has(parent.type) || scope.guarded.has(parent)) {
     return []
   }
 
@@ -164,7 +165,7 @@ export const unitOf = ({ node, scope }: { readonly node: ESTree.Node; readonly s
   const ancestors = ancestorsOf({ node, parents: scope.module.parents })
   const [testCase] = enclosingTest({ kinds: CASE_KINDS, path: [node, ...ancestors], scope })
 
-  if (testCase !== undefined) {
+  if (testCase) {
     return callUnit({ scope, testCall: testCase })
   }
 
@@ -187,7 +188,7 @@ export const callUnit = ({ scope, testCall: { call } }: { readonly scope: UnitSc
 
 export const emptiedUnit = ({ owner, scope }: { readonly owner: ESTree.Node; readonly scope: UnitScope }): ESTree.Node[] => {
   const parent = scope.module.parents.get(owner)
-  const loops = LOOPS.has(owner.type) && parent !== undefined && STATEMENT_LISTS.has(parent.type) ? [owner] : []
+  const loops = LOOPS.has(owner.type) && parent && STATEMENT_LISTS.has(parent.type) ? [owner] : []
 
   return [...loops, ...unitOf({ node: owner, scope })]
 }

@@ -4,7 +4,7 @@ import * as zod from "zod"
 
 import type { ProviderDouble } from "~/src/platform/testing/mocks/providers"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 
 import { BREACHED_PASSWORD_SHA1 } from "~/e2e/data/accounts"
@@ -24,8 +24,8 @@ export const haveIBeenPwnedApi = {
   reset: () => {},
 
   respond: (request: Request) => {
-    const prefix = RANGE_PATH.exec(new URL(request.url).pathname)?.groups?.["prefix"]
-    if (request.method !== "GET" || prefix === undefined) {
+    const prefix = RANGE_PATH.exec(new URL(request.url).pathname)?.groups?.["prefix"] ?? ""
+    if (request.method !== HTTP_METHOD.GET || prefix.length === 0) {
       return {
         reason: `The test double does not serve ${request.method} ${request.url}`,
         response: new Response(null, { status: HTTP_STATUS.NOT_FOUND }),
@@ -62,18 +62,14 @@ export const githubLogin = {
   reset: () => {},
 
   respond: async (request: Request) => {
-    if (request.method !== "POST" || new URL(request.url).pathname !== GITHUB_TOKEN_PATH) {
+    if (request.method !== HTTP_METHOD.POST || new URL(request.url).pathname !== GITHUB_TOKEN_PATH) {
       return refuse({ request, status: HTTP_STATUS.NOT_FOUND })
     }
 
     const body = new URLSearchParams(await request.text())
 
     const code = body.get("code") ?? ""
-    if (
-      body.get("client_id") !== env.AUTH_GITHUB_CLIENT_ID ||
-      body.get("redirect_uri") === null ||
-      githubTestIdentity(code) === undefined
-    ) {
+    if (body.get("client_id") !== env.AUTH_GITHUB_CLIENT_ID || body.get("redirect_uri") === null || !githubTestIdentity(code)) {
       return Response.json({ error: "bad_verification_code" })
     }
 
@@ -86,12 +82,12 @@ export const githubApi = {
   reset: () => {},
 
   respond: (request: Request) => {
-    if (request.method === "GET" && new URL(request.url).pathname === REPOSITORY_PATH) {
+    if (request.method === HTTP_METHOD.GET && new URL(request.url).pathname === REPOSITORY_PATH) {
       return Response.json({ stargazers_count: GITHUB_TEST_STAR_COUNT })
     }
 
     const identity = githubTestIdentity(request.headers.get("authorization")?.replace(BEARER_PREFIX, "") ?? "")
-    if (request.method !== "GET" || identity === undefined) {
+    if (request.method !== HTTP_METHOD.GET || !identity) {
       return refuse({ request, status: HTTP_STATUS.UNAUTHORIZED })
     }
 
@@ -165,7 +161,7 @@ export const googleOAuth = {
   reset: () => {},
 
   respond: async (request: Request) => {
-    if (request.method !== "POST" || new URL(request.url).pathname !== GOOGLE_TOKEN_PATH) {
+    if (request.method !== HTTP_METHOD.POST || new URL(request.url).pathname !== GOOGLE_TOKEN_PATH) {
       return refuse({ request, status: HTTP_STATUS.NOT_FOUND })
     }
 
@@ -178,7 +174,7 @@ export const googleOAuth = {
     }
 
     const grant = googleTestGrant(body.get("code") ?? "")
-    if (grant === undefined || !(await answersGrant({ body, grant }))) {
+    if (!grant || !(await answersGrant({ body, grant }))) {
       return {
         reason: "The code, its PKCE verifier or the redirect_uri does not match the authorization",
         response: Response.json({ error: "invalid_grant" }, { status: HTTP_STATUS.BAD_REQUEST }),

@@ -53,7 +53,7 @@ const describeAccount = ({ email_verified: verified, email: address, id, role }:
   `${address} (${id}), role ${role}, email ${verified === SQLITE_TRUE ? "verified" : "not verified"}`
 
 const refuseUnless = (account: Account | undefined): Account => {
-  if (account === undefined) {
+  if (!account) {
     throw new Error(`No account in ${environment.data} uses ${email.data}. Sign up on the site and verify the address first.`)
   }
 
@@ -72,7 +72,7 @@ const grantAdmin = async (): Promise<void> => {
   process.stdout.write(`Granting the ${ROLE_CODES.ADMIN} role in the ${environment.data} database\n`)
 
   const found = await findAccount()
-  if (found !== undefined) {
+  if (found) {
     process.stdout.write(`Before: ${describeAccount(found)}\n`)
   }
 

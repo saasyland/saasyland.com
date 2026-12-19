@@ -202,6 +202,6 @@ describe("the purchase confirmation", () => {
 
     await expect(
       sendPurchaseConfirmationEmail({ order: order(), recipient: BUYER, tier: LICENSE_TIER.CORE, withdrawalConsent: true }),
-    ).rejects.toThrow(`Failed to send "${enMessages.subject.replace("{tier}", "Core")}" to ${RECIPIENT}`)
+    ).rejects.toThrow(`Failed to send "${enMessages.subject.replace("{tier}", "Core")}" for ${LICENSE_EMAIL_PURPOSE.PURCHASE_CONFIRMATION}`)
   })
 })

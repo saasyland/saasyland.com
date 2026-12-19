@@ -1,4 +1,4 @@
-import { type JSX, useEffect, useRef, useState } from "react"
+import { type JSX, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { Link, getRouteApi } from "@tanstack/react-router"
@@ -13,6 +13,7 @@ import { sendVerificationEmailMutation } from "~/src/modules/verification/use-ca
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
+import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
@@ -71,7 +72,6 @@ const useVerifyEmailState = () => {
 
   return {
     address: unconfirmedEmail ?? emailSchema.safeParse(search.email?.trim()).data,
-    confirmed,
     resentOnSignIn: status === VERIFY_EMAIL_STATUS.PENDING && search.unverified === true,
     signedIn,
     status,
@@ -125,20 +125,19 @@ export const VerifyEmailHeading = (): JSX.Element => {
 export const VerifyEmailForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.verify-email")
   const [isChanging, setIsChanging] = useState(false)
-  const continued = useRef(false)
 
-  const { address, confirmed, signedIn, status, unconfirmedEmail } = useVerifyEmailState()
+  const { address, signedIn, status, unconfirmedEmail } = useVerifyEmailState()
   const { finishSignIn, hrefWithRedirect, redirect } = useAuthRedirect()
   const resend = useEmailLinkResend(sendVerificationEmailMutation)
+  useEmailConfirmed({
+    awaitsSignIn: true,
+
+    onConfirmed: () => {
+      void finishSignIn()
+    },
+  })
 
   const asksForEmail = !signedIn && (address === undefined || isChanging)
-
-  useEffect(() => {
-    if (confirmed && !continued.current) {
-      continued.current = true
-      void finishSignIn()
-    }
-  }, [confirmed, finishSignIn])
 
   const form = useForm({
     defaultValues: { email: address ?? "" },

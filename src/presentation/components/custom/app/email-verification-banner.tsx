@@ -1,4 +1,4 @@
-import { type JSX, useEffect, useId, useState } from "react"
+import { type JSX, useId, useState } from "react"
 
 import { useQueryClient } from "@tanstack/react-query"
 import { CircleCheck, MailWarning } from "lucide-react"
@@ -10,6 +10,7 @@ import { refreshUserData } from "~/src/integrations/better-auth/auth.session"
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
+import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
@@ -92,21 +93,17 @@ export const EmailVerificationBanner = (): JSX.Element | undefined => {
   const t = useTranslations("components.custom.email-verification-banner")
   const queryClient = useQueryClient()
 
-  const { confirmed, unconfirmedEmail } = useEmailVerification()
-  const [awaitedConfirmation, setAwaitedConfirmation] = useState(false)
-  const confirmedHere = awaitedConfirmation && confirmed
+  const [confirmedHere, setConfirmedHere] = useState(false)
 
-  useEffect(() => {
-    if (confirmedHere) {
+  const { unconfirmedEmail } = useEmailVerification()
+  useEmailConfirmed({
+    onConfirmed: () => {
+      setConfirmedHere(true)
       void refreshUserData(queryClient)
-    }
-  }, [confirmedHere, queryClient])
+    },
+  })
 
   if (unconfirmedEmail !== undefined) {
-    if (!awaitedConfirmation) {
-      setAwaitedConfirmation(true)
-    }
-
     return <PendingConfirmation email={unconfirmedEmail} />
   }
 

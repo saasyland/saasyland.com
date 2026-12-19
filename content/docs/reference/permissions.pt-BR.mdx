@@ -31,7 +31,7 @@ Cada caso de uso de `src/modules/*/use-cases/`, pelo nome do arquivo, e cada out
 
 <RepositoryTable name="permissionChecks" columns={["Middleware", "Casos de uso"]} />
 
-As funções de servidor sem `authorized` executam `withRequest` ou `withRateLimit` e não precisam de sessão: <RepositoryFact name="publicUseCases" />. Fora das funções de servidor, `requireAdmin` no layout `/admin` e o redirecionamento após o login verificam `admin: ["access"]` com `hasPermission`, e `resolveViewer` (`lesson.viewer.ts`) deixa quem tem `course: ["read"]` assistir a toda aula e baixar seus materiais, seja qual for o nível de acesso da aula.
+As funções de servidor sem `authorized` executam `withRequest` ou `withRateLimit` e não precisam de sessão: <RepositoryFact name="publicUseCases" />. Fora das funções de servidor, `requireAdmin` no layout `/admin` e o redirecionamento após o login verificam `admin: ["access"]` com `isStaff`, e `resolveViewer` (`lesson.viewer.ts`) deixa quem tem `course: ["read"]` assistir a toda aula e baixar seus materiais, seja qual for o nível de acesso da aula.
 
 Nenhuma função de servidor verifica <RepositoryFact name="uncheckedStatements" />; a rota `/preview/landing` verifica `page: ["update"]` com `requirePermission`.
 
@@ -40,11 +40,11 @@ Nenhuma função de servidor verifica <RepositoryFact name="uncheckedStatements"
 As funções de servidor usam o middleware, por exemplo `authorized({ category: ["read"] })`. O restante do código chama `hasPermission`, como fazem os guards de rota:
 
 ```ts
-const isAdmin = (role: string | null | undefined): boolean => hasPermission({ permission: { admin: ["access"] }, role })
+export const isStaff = (role: string | null | undefined): boolean => hasPermission({ permission: STAFF_PERMISSION, role })
 
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
-  if (!isAdmin(result.session.user.role)) {
+  if (!isStaff(result.session.user.role)) {
     throw redirect({ replace: true, to: ROUTES.APP.INDEX })
   }
 

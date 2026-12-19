@@ -44,12 +44,13 @@ export const hasPermission = ({
   readonly role: string | null | undefined
 }): boolean => isRole(role) && ROLES[role].authorize(permission).success
 
-export const STAFF_PERMISSION = { admin: ["access"] } as const satisfies Permission
+const STAFF_PERMISSION = { admin: ["access"] } as const satisfies Permission
+
+export const isStaff = (role: string | null | undefined): boolean => hasPermission({ permission: STAFF_PERMISSION, role })
 
 interface TwoFactorHolder {
   readonly role?: string | null | undefined
   readonly twoFactorEnabled?: boolean | null | undefined
 }
 
-export const lacksStaffTwoFactor = ({ role, twoFactorEnabled }: TwoFactorHolder): boolean =>
-  twoFactorEnabled !== true && hasPermission({ permission: STAFF_PERMISSION, role })
+export const lacksStaffTwoFactor = ({ role, twoFactorEnabled }: TwoFactorHolder): boolean => twoFactorEnabled !== true && isStaff(role)

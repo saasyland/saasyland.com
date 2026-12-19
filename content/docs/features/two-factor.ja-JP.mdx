@@ -34,7 +34,7 @@ GitHub や Google でのログインでも 2 つ目の認証要素を求めま�
 
 ## スタッフには必須 [#staff]
 
-スタッフ、つまり `admin: ["access"]` を持つロール（`auth.access.ts` の `STAFF_PERMISSION`。現在は管理者と編集者）は、2FA を有効にしているときだけ管理画面を使えます。`lacksStaffTwoFactor` がセッションのロールと `twoFactorEnabled` から判定し、次の 3 か所で確認します。
+スタッフ、つまり `admin: ["access"]` を持つロール（`auth.access.ts` の `isStaff`。現在は管理者と編集者）は、2FA を有効にしているときだけ管理画面を使えます。`lacksStaffTwoFactor` がセッションのロールと `twoFactorEnabled` から判定し、次の 3 か所で確認します。
 
 - `requireAdmin` は、2FA のないスタッフをすべての `/admin` ページから `/auth/two-factor-setup` に送り、元のページを `redirect` に保持します。この手順では管理画面に 2FA が必要な理由を説明し、設定に必要なものを挙げて `TwoFactorDialog` を開きます。`requireStaffTwoFactorSetup` は、ほかのユーザーをこの手順に入れません。バックアップコードを保存すると、`finishSignIn` がセッションを読み直し、再読み込みせずに `redirect` または `/admin` へ進んで、管理画面が開いたことをトーストで知らせます。あとで 2FA を無効にすると、再びこの手順に送られます。
 - `authorized(...)` は、権限を指定するすべてのサーバー関数を `TWO_FACTOR_REQUIRED` で拒否します。権限を指定しない関数は、アカウント自身の設定も含めて引き続き使えます。

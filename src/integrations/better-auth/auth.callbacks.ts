@@ -2,8 +2,7 @@ import "@tanstack/react-start/server-only"
 
 import { getRequest } from "@tanstack/react-start/server"
 
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ROUTES } from "~/src/routes"
 
@@ -18,7 +17,7 @@ export const pageCallbackURL = (): string => {
     return ROUTES.AUTH.CALLBACK
   }
 
-  const callback = localizePathname({ locale: extractLocaleFromPath(page.pathname) ?? I18N.DEFAULT_LOCALE, pathname: ROUTES.AUTH.CALLBACK })
+  const callback = localizePathname({ locale: localeOfPath(page.pathname), pathname: ROUTES.AUTH.CALLBACK })
   const redirect = page.searchParams.get(REDIRECT_PARAMETER)
 
   return redirect === null ? callback : `${callback}?${new URLSearchParams({ [REDIRECT_PARAMETER]: redirect }).toString()}`

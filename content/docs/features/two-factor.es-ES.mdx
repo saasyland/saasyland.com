@@ -33,7 +33,7 @@ Las longitudes de los códigos están en `auth.constants.ts`: `TWO_FACTOR_CODE_L
 
 ## Obligatoria para el personal [#staff]
 
-El personal, es decir, los roles que tienen `admin: ["access"]` (`STAFF_PERMISSION` en `auth.access.ts`, hoy administrador y editor), solo usa la consola con la 2FA activada. `lacksStaffTwoFactor` lo decide a partir del rol y de `twoFactorEnabled` de la sesión, y tres sitios lo comprueban:
+El personal, es decir, los roles que tienen `admin: ["access"]` (`isStaff` en `auth.access.ts`, hoy administrador y editor), solo usa la consola con la 2FA activada. `lacksStaffTwoFactor` lo decide a partir del rol y de `twoFactorEnabled` de la sesión, y tres sitios lo comprueban:
 
 - `requireAdmin` envía al personal sin 2FA desde cualquier página de `/admin` a `/auth/two-factor-setup`, conservando la página en `redirect`. El paso explica por qué la consola necesita la 2FA, enumera lo que hace falta para configurarla y abre `TwoFactorDialog`; `requireStaffTwoFactorSetup` impide la entrada a cualquier otra persona. Una vez guardados los códigos de respaldo, `finishSignIn` vuelve a leer la sesión y continúa a `redirect` o a `/admin` con un toast que indica que la consola está abierta, sin recargar la página. Desactivar la 2FA más tarde lo devuelve a ese paso.
 - `authorized(...)` rechaza con `TWO_FACTOR_REQUIRED` toda función de servidor que nombra un permiso, mientras que las que no lo nombran, entre ellas los ajustes de la propia cuenta, siguen funcionando.

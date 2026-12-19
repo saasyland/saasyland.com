@@ -33,7 +33,7 @@ Długości kodów są określone w `auth.constants.ts`: `TWO_FACTOR_CODE_LENGTH`
 
 ## Obowiązkowe dla pracowników [#staff]
 
-Pracownicy, czyli role z uprawnieniem `admin: ["access"]` (`STAFF_PERMISSION` w `auth.access.ts`, obecnie administrator i redaktor), korzystają z panelu administracyjnego tylko z włączonym 2FA. Rozstrzyga o tym `lacksStaffTwoFactor` na podstawie roli i `twoFactorEnabled` z sesji, a sprawdzają to trzy miejsca:
+Pracownicy, czyli role z uprawnieniem `admin: ["access"]` (`isStaff` w `auth.access.ts`, obecnie administrator i redaktor), korzystają z panelu administracyjnego tylko z włączonym 2FA. Rozstrzyga o tym `lacksStaffTwoFactor` na podstawie roli i `twoFactorEnabled` z sesji, a sprawdzają to trzy miejsca:
 
 - `requireAdmin` kieruje pracownika bez 2FA z każdej strony `/admin` do `/auth/two-factor-setup`, zachowując tę stronę w `redirect`. Krok wyjaśnia, dlaczego panel administracyjny wymaga 2FA, wymienia, czego potrzeba do konfiguracji, i otwiera `TwoFactorDialog`; `requireStaffTwoFactorSetup` nie wpuszcza tam nikogo innego. Po zapisaniu kodów zapasowych `finishSignIn` odczytuje sesję na nowo i bez przeładowania strony przechodzi do `redirect` lub `/admin` z toastem, że panel administracyjny jest otwarty. Późniejsze wyłączenie 2FA znów kieruje go do tego kroku.
 - `authorized(...)` odrzuca z kodem `TWO_FACTOR_REQUIRED` każdą funkcję serwerową, która wymaga uprawnienia, a funkcje bez uprawnienia, w tym ustawienia własnego konta, działają dalej.

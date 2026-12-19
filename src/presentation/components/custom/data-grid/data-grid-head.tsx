@@ -6,9 +6,11 @@ import { useTranslations } from "use-intl/react"
 
 import { columnLabel, isDataColumn, pinningOf, reorderColumn } from "~/src/integrations/tanstack-table/table.columns"
 import { DATA_GRID_ALIGN, type DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow, DataGridTableInstance } from "~/src/integrations/tanstack-table/table.types"
+import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
 
 import { DROP_EFFECT } from "~/src/modules/_core/constants/drag-and-drop"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { DATA_GRID_PINNED_CELL } from "~/src/presentation/theme/data-grid"
 
@@ -30,18 +32,18 @@ interface ColumnDragging {
   readonly setDragged: (columnId: string | undefined) => void
 }
 
-export const DataGridHead = <TData extends DataGridRow>({
-  announce,
+export const DataGridHead = ({
   dragging,
   header,
-  table,
 }: {
-  readonly announce: (message: string) => void
   readonly dragging: ColumnDragging
-  readonly header: Header<DataGridFeatures, TData>
-  readonly table: DataGridTableInstance<TData>
+  readonly header: Header<DataGridFeatures, DataGridRow>
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
+  const {
+    meta: { announce },
+    table,
+  } = useDataGridTable()
   const [isDropTarget, setIsDropTarget] = useState(false)
   const { column } = header
   const label = columnLabel(column)
@@ -124,9 +126,9 @@ export const DataGridHead = <TData extends DataGridRow>({
           </span>
         )}
         {!column.getCanSort() && typeof column.columnDef.header !== "string" && <table.FlexRender header={header} />}
-        {isMovable && <DataGridColumnMenu announce={announce} column={column} table={table} />}
+        {isMovable && <DataGridColumnMenu column={column} />}
       </div>
-      {column.getCanResize() && <DataGridTableColumnResizer header={header} label={label} table={table} />}
+      {column.getCanResize() && <DataGridTableColumnResizer header={header} label={label} />}
     </TableHead>
   )
 }

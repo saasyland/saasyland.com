@@ -4,7 +4,9 @@ import type { Header } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
 
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow, DataGridTableInstance } from "~/src/integrations/tanstack-table/table.types"
+import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { cn } from "~/src/lib/cn"
 
@@ -12,22 +14,20 @@ const RESIZE_STEP_PX = 16
 
 const RESIZE_STEPS: Readonly<Record<string, number>> = { ArrowLeft: -RESIZE_STEP_PX, ArrowRight: RESIZE_STEP_PX }
 
-export const DataGridTableColumnResizer = <TData extends DataGridRow>({
+export const DataGridTableColumnResizer = ({
   header,
   label,
-  table,
 }: {
-  readonly header: Header<DataGridFeatures, TData>
+  readonly header: Header<DataGridFeatures, DataGridRow>
   readonly label: string
-  readonly table: DataGridTableInstance<TData>
 }): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.column")
+  const {
+    meta: { commitSizing },
+    table,
+  } = useDataGridTable()
   const { column } = header
   const resize = header.getResizeHandler()
-
-  const commitSizing = (): void => {
-    table.options.meta?.commitSizing()
-  }
 
   const setSize = (size: number): void => {
     table.setColumnSizing((sizing) => ({ ...sizing, [column.id]: size }))

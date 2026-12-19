@@ -6,7 +6,8 @@ import { useTranslations } from "use-intl/react"
 
 import { DATA_GRID_FILTER } from "~/src/integrations/tanstack-table/table.features"
 import { filterableColumns } from "~/src/integrations/tanstack-table/table.filters"
-import type { DataGridRow, DataGridTableInstance } from "~/src/integrations/tanstack-table/table.types"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { cn } from "~/src/lib/cn"
 
@@ -17,8 +18,9 @@ import { Popover, PopoverTrigger } from "~/src/presentation/components/shadcn/po
 import { DataGridFilterColumnChooser } from "~/src/presentation/components/custom/data-grid/data-grid-filter-column-chooser"
 import { DataGridFilterEditor } from "~/src/presentation/components/custom/data-grid/data-grid-filter-editor"
 
-export const DataGridFilterMenu = <TData extends DataGridRow>({ table }: { readonly table: DataGridTableInstance<TData> }): JSX.Element => {
+export const DataGridFilterMenu = (): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.filters")
+  const { table } = useDataGridTable()
   const [columnId, setColumnId] = useState<string>()
   const filterable = filterableColumns(table)
   const editing = filterable.find(({ column }) => column.id === columnId)

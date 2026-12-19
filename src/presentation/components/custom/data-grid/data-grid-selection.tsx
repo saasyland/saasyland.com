@@ -1,23 +1,19 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { DataGridRow, DataGridTableInstance } from "~/src/integrations/tanstack-table/table.types"
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { DataGridToolbarExportButton } from "~/src/presentation/components/custom/data-grid/data-grid-toolbar-export-button"
 
-export const DataGridSelection = <TData extends DataGridRow>({
-  bulkActions,
-  id,
-  table,
-}: {
-  readonly bulkActions: ((rows: readonly TData[]) => ReactNode) | undefined
-  readonly id: string
-  readonly table: DataGridTableInstance<TData>
-}): JSX.Element | undefined => {
+export const DataGridSelection = (): JSX.Element | undefined => {
   const t = useTranslations("components.custom.data-grid.selection")
+  const {
+    meta: { bulkActions },
+    table,
+  } = useDataGridTable()
   const rows = table.getSelectedRowModel().rows.map((row) => row.original)
 
   if (rows.length === 0) {
@@ -33,7 +29,7 @@ export const DataGridSelection = <TData extends DataGridRow>({
         <span aria-live="polite" className="text-sm font-medium tabular-nums">
           {t("count", { count: rows.length })}
         </span>
-        <DataGridToolbarExportButton id={id} rows={() => Promise.resolve(rows)} size="sm" table={table}>
+        <DataGridToolbarExportButton rows={() => Promise.resolve(rows)} size="sm">
           {t("export")}
         </DataGridToolbarExportButton>
         {bulkActions?.(rows)}

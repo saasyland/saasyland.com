@@ -5,17 +5,15 @@ import type { Selection } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
 import { columnLabel } from "~/src/integrations/tanstack-table/table.columns"
-import type { DataGridRow, DataGridTableInstance } from "~/src/integrations/tanstack-table/table.types"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { DropdownMenu, DropdownMenuItem, DropdownMenuTrigger } from "~/src/presentation/components/shadcn/dropdown-menu"
 
-export const DataGridToolbarColumnsMenu = <TData extends DataGridRow>({
-  table,
-}: {
-  readonly table: DataGridTableInstance<TData>
-}): JSX.Element => {
+export const DataGridToolbarColumnsMenu = (): JSX.Element => {
   const t = useTranslations("components.custom.data-grid.toolbar")
+  const { table } = useDataGridTable()
   const hideable = table.getAllLeafColumns().filter((column) => column.getCanHide())
 
   return (

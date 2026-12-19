@@ -6,7 +6,9 @@ import { useTranslations } from "use-intl/react"
 
 import { columnLabel, columnRegion, reorderColumn } from "~/src/integrations/tanstack-table/table.columns"
 import type { DataGridFeatures } from "~/src/integrations/tanstack-table/table.features"
-import type { DataGridRow, DataGridTableInstance } from "~/src/integrations/tanstack-table/table.types"
+import type { DataGridRow } from "~/src/integrations/tanstack-table/table.types"
+
+import { useDataGridTable } from "~/src/hooks/use-data-grid-table"
 
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuSeparator } from "~/src/presentation/components/shadcn/dropdown-menu"
 
@@ -19,16 +21,16 @@ const PREVIOUS = -1
 
 const NEXT = 1
 
-export const DataGridColumnMenuMoveItems = <TData extends DataGridRow>({
-  announce,
+export const DataGridColumnMenuMoveItems = ({
   column,
-  table,
 }: {
-  readonly announce: (message: string) => void
-  readonly column: Column<DataGridFeatures, TData>
-  readonly table: DataGridTableInstance<TData>
+  readonly column: Column<DataGridFeatures, DataGridRow>
 }): JSX.Element | undefined => {
   const t = useTranslations("components.custom.data-grid.column")
+  const {
+    meta: { announce },
+    table,
+  } = useDataGridTable()
   const region = columnRegion({ column, table })
   const position = region.indexOf(column)
   const previous = region[position + PREVIOUS]
@@ -38,7 +40,7 @@ export const DataGridColumnMenuMoveItems = <TData extends DataGridRow>({
     return
   }
 
-  const moveOnto = (target: Column<DataGridFeatures, TData>): void => {
+  const moveOnto = (target: Column<DataGridFeatures, DataGridRow>): void => {
     announce(t(reorderColumn({ column, table, target }), { column: columnLabel(column), target: columnLabel(target) }))
   }
 

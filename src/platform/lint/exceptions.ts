@@ -463,7 +463,6 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   { criterion: LINT_CRITERION.PENDING, reason: "test-style-pending", rule: "vitest/require-top-level-describe", scope: LINT_SCOPE.TESTS },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "import/max-dependencies", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "react/jsx-max-depth", scope: LINT_SCOPE.ALL },
-  { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "import/no-cycle", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.LIMIT, options: [{ max: 800 }], reason: "measured-limit", rule: "max-lines", scope: LINT_SCOPE.ALL },
   {
     criterion: LINT_CRITERION.LIMIT,

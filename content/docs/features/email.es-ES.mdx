@@ -45,7 +45,7 @@ if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_E
   return
 }
 const callback = new URL(callbackURL, getRequest().url)
-const locale = extractLocaleFromPath(callback.pathname) ?? I18N.DEFAULT_LOCALE
+const locale = localeOfPath(callback.pathname)
 const verifyUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL }), getRequest().url)
 verifyUrl.search = callback.search
 verifyUrl.searchParams.set("token", token)

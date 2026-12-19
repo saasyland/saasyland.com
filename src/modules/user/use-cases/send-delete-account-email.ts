@@ -6,9 +6,8 @@ import { getRequest } from "@tanstack/react-start/server"
 import { createTranslator } from "use-intl"
 
 import { sendEmail } from "~/src/integrations/resend/resend.utils"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace } from "~/src/integrations/use-intl/i18n.messages"
-import { extractLocaleFromCallbackURL, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { localeOfCallbackURL, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { withinRecipientRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { USER_EMAIL_PURPOSE } from "~/src/modules/user/user.constants"
@@ -32,7 +31,7 @@ export const sendDeleteAccountEmail = async ({
     return
   }
 
-  const locale = extractLocaleFromCallbackURL(url) ?? I18N.DEFAULT_LOCALE
+  const locale = localeOfCallbackURL(url)
   const confirmUrl = new URL(localizePathname({ locale, pathname: ROUTES.APP.SETTINGS.DELETE_ACCOUNT }), getRequest().url)
   confirmUrl.searchParams.set("token", token)
   const messages = await loadNamespace<typeof deleteAccountMessages>({ locale, namespace: DELETE_ACCOUNT_EMAIL_NAMESPACE })

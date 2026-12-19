@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query"
 import { useHydrated } from "@tanstack/react-router"
 import { createClientOnlyFn } from "@tanstack/react-start"
 
-import { hasPermission } from "~/src/integrations/better-auth/auth.access"
+import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
 
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
@@ -14,7 +14,7 @@ import { ROUTES } from "~/src/routes"
 type Workspace = typeof ROUTES.ADMIN.INDEX | typeof ROUTES.APP.INDEX
 
 const workspaceOf = (role: string | null | undefined): Workspace =>
-  hasPermission({ permission: { admin: ["access"] }, role }) ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX
+  hasPermission({ permission: STAFF_PERMISSION, role }) ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX
 
 const isMarkedSignedIn = createClientOnlyFn(() => document.documentElement.hasAttribute(SESSION_ATTRIBUTE))
 

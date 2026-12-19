@@ -141,8 +141,8 @@ Le paramètre optionnel convient mieux quand les routes ont besoin de la locale 
 
 ```ts title="src/integrations/use-intl/i18n.utils.ts"
 export const getCurrentLocale = createIsomorphicFn()
-  .server((): SupportedLocale => extractLocaleFromPath(new URL(getRequest().url).pathname) ?? I18N.DEFAULT_LOCALE)
-  .client((): SupportedLocale => extractLocaleFromPath(globalThis.location.pathname) ?? I18N.DEFAULT_LOCALE)
+  .server((): SupportedLocale => localeOfPath(new URL(getRequest().url).pathname))
+  .client((): SupportedLocale => localeOfPath(globalThis.location.pathname))
 ```
 
 Le serveur lit l’URL de la requête, le navigateur lit `location`, et tous deux se rabattent sur la locale par défaut pour un chemin sans préfixe. Il n’y a qu’une source de vérité, l’URL, et aucun état à synchroniser.
@@ -172,7 +172,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
     return {}
   }
 
-  const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
+  const urlLocale = localeOfPath(pathname)
   const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
 
   if (urlLocale === cookieLocale) {

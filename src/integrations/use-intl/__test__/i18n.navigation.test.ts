@@ -4,7 +4,8 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import {
   canonicalizePathname,
   deLocalizePathname,
-  extractLocaleFromCallbackURL,
+  localeOfCallbackURL,
+  localeOfPath,
   localizeHref,
   localizePathname,
 } from "~/src/integrations/use-intl/i18n.paths"
@@ -52,13 +53,22 @@ it.each([
 ])("drops the trailing slash of %s, as the router never writes one", (pathname, canonical) => {
   expect(canonicalizePathname(pathname)).toBe(canonical)
 })
-it.each([
+it.each<{ locale: SupportedLocale; pathname: string }>([
+  { locale: "pl-PL", pathname: "/pl-PL/app" },
+  { locale: "uk-UA", pathname: "/uk-UA" },
+  { locale: I18N.DEFAULT_LOCALE, pathname: `/${I18N.DEFAULT_LOCALE}/app` },
+  { locale: I18N.DEFAULT_LOCALE, pathname: "/app" },
+  { locale: I18N.DEFAULT_LOCALE, pathname: "/xx-XX/app" },
+])("reads $locale from $pathname", ({ locale, pathname }) => {
+  expect(localeOfPath(pathname)).toBe(locale)
+})
+it.each<{ locale: SupportedLocale; url: string }>([
   { locale: "pl-PL", url: "https://example.com/api/auth/verify-email?token=t&callbackURL=%2Fpl-PL%2Fapp" },
   { locale: "de-DE", url: "https://example.com/api/auth/verify-email?token=t&callbackURL=https%3A%2F%2Fexample.com%2Fde-DE%2Fapp" },
-  { locale: undefined, url: "https://example.com/api/auth/reset-password/t?callbackURL=%2Fauth%2Freset-password" },
-  { locale: undefined, url: "https://example.com/api/auth/reset-password/t?callbackURL=" },
-  { locale: undefined, url: "https://example.com/api/auth/reset-password/t?callbackURL=http%3A%2F%2F%5B%2Fpl-PL" },
-  { locale: undefined, url: "https://example.com/pl-PL/api/auth/verify-email?token=t" },
+  { locale: I18N.DEFAULT_LOCALE, url: "https://example.com/api/auth/reset-password/t?callbackURL=%2Fauth%2Freset-password" },
+  { locale: I18N.DEFAULT_LOCALE, url: "https://example.com/api/auth/reset-password/t?callbackURL=" },
+  { locale: I18N.DEFAULT_LOCALE, url: "https://example.com/api/auth/reset-password/t?callbackURL=http%3A%2F%2F%5B%2Fpl-PL" },
+  { locale: I18N.DEFAULT_LOCALE, url: "https://example.com/pl-PL/api/auth/verify-email?token=t" },
 ])("reads $locale from the page an auth link returns to: $url", ({ locale, url }) => {
-  expect(extractLocaleFromCallbackURL(url)).toBe(locale)
+  expect(localeOfCallbackURL(url)).toBe(locale)
 })

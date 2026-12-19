@@ -2,8 +2,8 @@ import "@tanstack/react-start/server-only"
 
 import { getRequest } from "@tanstack/react-start/server"
 
-import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ROUTES } from "~/src/routes"
 
@@ -15,7 +15,7 @@ interface AccountEmailLinks {
 
 export const accountEmailLinks = (callbackURL: string): AccountEmailLinks => {
   const callback = new URL(callbackURL, getRequest().url)
-  const locale = extractLocaleFromPath(callback.pathname) ?? I18N.DEFAULT_LOCALE
+  const locale = localeOfPath(callback.pathname)
   const signInUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.SIGN_IN }), getRequest().url)
   signInUrl.search = callback.search
 

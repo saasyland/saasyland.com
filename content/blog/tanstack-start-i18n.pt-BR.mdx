@@ -138,8 +138,8 @@ O parâmetro opcional se encaixa melhor quando as rotas precisam do locale para 
 
 ```ts title="src/integrations/use-intl/i18n.utils.ts"
 export const getCurrentLocale = createIsomorphicFn()
-  .server((): SupportedLocale => extractLocaleFromPath(new URL(getRequest().url).pathname) ?? I18N.DEFAULT_LOCALE)
-  .client((): SupportedLocale => extractLocaleFromPath(globalThis.location.pathname) ?? I18N.DEFAULT_LOCALE)
+  .server((): SupportedLocale => localeOfPath(new URL(getRequest().url).pathname))
+  .client((): SupportedLocale => localeOfPath(globalThis.location.pathname))
 ```
 
 O servidor lê a URL da requisição, o navegador lê `location`, e os dois recorrem ao locale padrão em um caminho sem prefixo. Há uma única fonte da verdade, a URL, e nenhum estado para manter sincronizado.
@@ -169,7 +169,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
     return {}
   }
 
-  const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
+  const urlLocale = localeOfPath(pathname)
   const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
 
   if (urlLocale === cookieLocale) {

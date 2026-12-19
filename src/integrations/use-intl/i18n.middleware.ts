@@ -1,7 +1,7 @@
 import "@tanstack/react-start/server-only"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
-import { canonicalizePathname, extractLocaleFromPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
+import { canonicalizePathname, localeOfPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
@@ -49,7 +49,7 @@ export const resolveLocale = (request: Request): { redirect?: Response; setCooki
     return {}
   }
 
-  const urlLocale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
+  const urlLocale = localeOfPath(pathname)
   const cookieLocale = parseLocaleCookie(request.headers.get("cookie")) ?? I18N.DEFAULT_LOCALE
 
   if (urlLocale === cookieLocale) {

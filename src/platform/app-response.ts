@@ -4,7 +4,7 @@ import { DOCUMENT_REWRITES } from "~/src/platform/worker/document-rewrites"
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { resolveLocale } from "~/src/integrations/use-intl/i18n.middleware"
-import { extractLocaleFromPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
+import { localeOfPath, shouldIgnorePath } from "~/src/integrations/use-intl/i18n.paths"
 
 import { BASE_CONTENT_SECURITY_POLICY, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
@@ -82,7 +82,7 @@ export const appResponse = async ({ env, request }: { readonly env: Cloudflare.E
     return { policy, response: page }
   }
 
-  const locale = extractLocaleFromPath(pathname) ?? I18N.DEFAULT_LOCALE
+  const locale = localeOfPath(pathname)
   setDocumentHeaders({ headers: page.headers, locale })
 
   const document = await foldInSequence({

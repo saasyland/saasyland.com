@@ -22,7 +22,7 @@ Chaque changement passe par les mêmes couches de vérifications. Les vérificat
 2. **Avant une pull request.** Vous lancez les commandes de la [définition de terminé](#definition-of-done) ci-dessous.
 3. **Sur une pull request et dans la file de fusion.** `ci.yml` exécute `bun run check` avec l’analyse des dépendances, les projets Vitest avec la couverture sur des shards parallèles, `bun run check:features` pour chaque scénario, la suite de tests du navigateur avec les tests visuels, le téléversement du Worker et le SBOM ([La CI et la file de fusion](/docs/testing/ci)).
 4. **Sur `main`.** `deploy.yml` déploie le commit testé par la file sur la preview, puis en production, et n’exécute d’abord les vérifications de `ci.yml` que pour un commit que la file n’a pas testé ([Déploiements et versions](/docs/testing/deployments)).
-5. **Selon une planification.** `e2e-full.yml` exécute WebKit à chaque push sur `main` et les deux navigateurs selon la planification <RepositoryFact name="e2eFullSchedule" />, `journey.yml` exécute la [suite de parcours client](/docs/testing/journey-suite) selon <RepositoryFact name="journeySchedule" /> et `updates.yml` signale les mises à jour des dépendances et lance l’analyse selon <RepositoryFact name="updatesSchedule" />, le tout en UTC.
+5. **Selon une planification.** `e2e-full.yml` exécute les deux navigateurs selon la planification <RepositoryFact name="e2eFullSchedule" />, `journey.yml` exécute la [suite de parcours client](/docs/testing/journey-suite) selon <RepositoryFact name="journeySchedule" /> et `updates.yml` signale les mises à jour des dépendances et lance l’analyse selon <RepositoryFact name="updatesSchedule" />, le tout en UTC.
 
 ## Définition de terminé [#definition-of-done]
 
@@ -35,7 +35,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` exécute le build Cloudflare complet, que les tests unitaires ne couvrent pas, et la dernière commande exécute dans Chromium les specs que vous nommez : celles que vous avez écrites ou modifiées et celles qui couvrent le code que vous avez touché. `bun run test:e2e:pr` exécute toutes les specs dans Chromium, et `bun run test:e2e` dans Chromium et WebKit, comme le fait la CI.
+`build:test` exécute le build Cloudflare complet, que les tests unitaires ne couvrent pas, et la dernière commande exécute dans Chromium les specs que vous nommez : celles que vous avez écrites ou modifiées et celles qui couvrent le code que vous avez touché. `bun run test:e2e:pr` exécute toutes les specs dans Chromium, et `bun run test:e2e` dans Chromium et WebKit, comme le fait la file de fusion.
 
 Lancez les specs navigateur sur un port à vous quand d’autres worktrees lancent les leurs ([Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Un changement qui ne touche que la documentation peut se passer des specs navigateur, pas du build. La pull request ajoute son [entrée du journal des modifications](/docs/conventions/git-workflow#changelog-entries), et elle est terminée une fois que la CI passe sur elle, puis de nouveau dans la file de fusion, où `bun scripts/enqueue-pr.ts <number>` la place ; rien n’est fusionné à la main.
 

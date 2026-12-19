@@ -22,7 +22,7 @@ Jede Änderung durchläuft dieselben Prüfebenen. Statische Prüfungen und die V
 2. **Vor einem Pull-Request.** Du führst die [Definition of Done](#definition-of-done) unten aus.
 3. **Bei einem Pull-Request und in der Merge-Queue.** `ci.yml` führt aus: `bun run check` samt Audit der Abhängigkeiten, die Vitest-Projekte mit Abdeckung auf parallelen Shards, `bun run check:features` für jedes Szenario, die Browser-Suite mit den visuellen Tests, den Upload des Workers und die SBOM ([CI und die Merge-Queue](/docs/testing/ci)).
 4. **Auf `main`.** `deploy.yml` deployt den Commit, den die Queue getestet hat, zuerst auf Preview und dann in die Produktion; die Prüfungen von `ci.yml` führt es vorher nur für einen Commit aus, den die Queue nicht getestet hat ([Deployments und Releases](/docs/testing/deployments)).
-5. **Nach Zeitplan.** `e2e-full.yml` testet bei jedem Push auf `main` in WebKit und nach dem Zeitplan <RepositoryFact name="e2eFullSchedule" /> in beiden Browsern, `journey.yml` führt die [Journey-Suite](/docs/testing/journey-suite) nach dem Zeitplan <RepositoryFact name="journeySchedule" /> aus, und `updates.yml` meldet Updates der Abhängigkeiten und führt das Audit nach dem Zeitplan <RepositoryFact name="updatesSchedule" /> aus, alle Zeiten in UTC.
+5. **Nach Zeitplan.** `e2e-full.yml` testet nach dem Zeitplan <RepositoryFact name="e2eFullSchedule" /> in beiden Browsern, `journey.yml` führt die [Journey-Suite](/docs/testing/journey-suite) nach dem Zeitplan <RepositoryFact name="journeySchedule" /> aus, und `updates.yml` meldet Updates der Abhängigkeiten und führt das Audit nach dem Zeitplan <RepositoryFact name="updatesSchedule" /> aus, alle Zeiten in UTC.
 
 ## Definition of Done [#definition-of-done]
 
@@ -35,7 +35,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` führt den vollständigen Cloudflare-Build aus, den die Unit-Tests nicht abdecken, und der letzte Befehl führt die Specs, die du angibst, in Chromium aus: die, die du geschrieben oder geändert hast, und die, die den Code abdecken, den du berührt hast. `bun run test:e2e:pr` führt jede Spec in Chromium aus und `bun run test:e2e` in Chromium und WebKit, wie es die CI tut.
+`build:test` führt den vollständigen Cloudflare-Build aus, den die Unit-Tests nicht abdecken, und der letzte Befehl führt die Specs, die du angibst, in Chromium aus: die, die du geschrieben oder geändert hast, und die, die den Code abdecken, den du berührt hast. `bun run test:e2e:pr` führt jede Spec in Chromium aus und `bun run test:e2e` in Chromium und WebKit, wie es die Merge-Queue tut.
 
 Führe die Browser-Specs auf einem eigenen Port aus, wenn andere Worktrees gleichzeitig ihre ausführen ([Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees)). Eine reine Dokumentationsänderung darf die Browser-Specs auslassen, den Build nicht. Der Pull-Request bringt seinen [Changelog-Eintrag](/docs/conventions/git-workflow#changelog-entries) mit und ist fertig, sobald die CI für ihn grün ist und danach auch in der Merge-Queue, in die ihn `bun scripts/enqueue-pr.ts <number>` stellt; nichts wird von Hand gemergt.
 

@@ -7,6 +7,11 @@ on:
         description: Playwright project to run.
         required: true
         type: string
+      run-specs:
+        description: Build the test Worker and run the specs. A pull request leaves WebKit to the merge queue, which runs it on the commit that lands.
+        required: false
+        type: boolean
+        default: true
 
 permissions:
   contents: read
@@ -14,6 +19,7 @@ permissions:
 jobs:
   build:
     name: Build the test Worker (${{ inputs.browser }})
+    if: inputs.run-specs
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -40,6 +46,7 @@ jobs:
 
   image:
     name: Name the Playwright image (${{ inputs.browser }})
+    if: inputs.run-specs
     runs-on: ubuntu-latest
     timeout-minutes: 5
     outputs:
@@ -142,6 +149,8 @@ jobs:
       BUILD_RESULT: ${{ needs.build.result }}
       SHARD_RESULT: ${{ needs.shard.result }}
       VISUAL_RESULT: ${{ needs.visual.result }}
+      BROWSER: ${{ inputs.browser }}
+      RUN_SPECS: ${{ inputs.run-specs }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         if: needs.shard.result == 'failure'
@@ -167,6 +176,10 @@ jobs:
           if-no-files-found: ignore
       - name: Require the build, every shard and, in Chromium, the visual tests to pass
         run: |
+          if [[ "$RUN_SPECS" == "false" ]]; then
+            echo "::notice::The $BROWSER specs run in the merge queue, on the commit that lands on main."
+            exit 0
+          fi
           if [[ "$BUILD_RESULT" != "success" || "$SHARD_RESULT" != "success" || ("$VISUAL_RESULT" != "success" && "$VISUAL_RESULT" != "skipped") ]]; then
             echo "::error::The test build finished with $BUILD_RESULT, the shards with $SHARD_RESULT and the visual tests with $VISUAL_RESULT."
             exit 1

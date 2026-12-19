@@ -29,8 +29,8 @@ import {
 import { cn } from "~/src/lib/cn"
 import { textValueProps } from "~/src/lib/text-value"
 
+import { FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
-import { Label } from "~/src/presentation/components/shadcn/label"
 
 const SELECT_POPOVER_OFFSET = 4
 
@@ -53,8 +53,8 @@ const Select = <TValue extends object, TSelectionMode extends "single" | "multip
   fieldLabelClassName,
   ...props
 }: Readonly<SelectComponentProps<TValue, TSelectionMode>>) => (
-  <SelectPrimitive className={cn("w-fit", className)} data-slot="select" {...props}>
-    {shouldRenderSelectFieldLabel(fieldLabel) && <Label className={fieldLabelClassName}>{fieldLabel}</Label>}
+  <SelectPrimitive className={cn("flex w-fit flex-col gap-2", className)} data-slot="select" {...props}>
+    {shouldRenderSelectFieldLabel(fieldLabel) && <FieldLabel className={fieldLabelClassName}>{fieldLabel}</FieldLabel>}
     {children}
   </SelectPrimitive>
 )

@@ -1,5 +1,3 @@
-import { useMemo } from "react"
-
 import { noop } from "@tanstack/react-query"
 
 import { useVisitorWorkspace } from "~/src/hooks/use-visitor-workspace"
@@ -29,5 +27,5 @@ const signedInNavigation = (workspace: string): SiteNavigation => ({
 export const useSiteNavigation = (): SiteNavigation => {
   const workspace = useWorkspace()
 
-  return useMemo(() => (workspace === undefined ? SIGNED_OUT_NAVIGATION : signedInNavigation(workspace)), [workspace])
+  return workspace === undefined ? SIGNED_OUT_NAVIGATION : signedInNavigation(workspace)
 }

@@ -1,28 +1,23 @@
-import { useEffect } from "react"
-
 import { noop, useQueryClient } from "@tanstack/react-query"
 import { type AnyRoute, type AnyRouter, useRouter } from "@tanstack/react-router"
 
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { preloadAfterInteraction } from "~/src/lib/interaction-preload"
+import { usePreloadAfterInteraction } from "~/src/hooks/use-preload-after-interaction"
+
 import { type Workspace, isWorkspacePage } from "~/src/lib/workspace-routes"
 
 export const useWorkspacePreload = (workspace: Workspace): void => {
   const router: AnyRouter = useRouter()
   const queryClient = useQueryClient()
 
-  useEffect(
-    () =>
-      preloadAfterInteraction(() => {
-        const locale = getCurrentLocale()
-        const routes = Object.values<AnyRoute>(router.routesById).filter((route) => route.isRoot || isWorkspacePage({ route, workspace }))
-        for (const route of routes) {
-          void Promise.resolve(router.loadRouteChunk(route)).catch(noop)
-          void preloadNamespaces({ locale, namespaces: route.options.staticData?.namespaces ?? [], queryClient }).catch(noop)
-        }
-      }),
-    [queryClient, router, workspace],
-  )
+  usePreloadAfterInteraction(() => {
+    const locale = getCurrentLocale()
+    const routes = Object.values<AnyRoute>(router.routesById).filter((route) => route.isRoot || isWorkspacePage({ route, workspace }))
+    for (const route of routes) {
+      void Promise.resolve(router.loadRouteChunk(route)).catch(noop)
+      void preloadNamespaces({ locale, namespaces: route.options.staticData?.namespaces ?? [], queryClient }).catch(noop)
+    }
+  })
 }

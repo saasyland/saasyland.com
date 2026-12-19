@@ -1,10 +1,11 @@
-import { type JSX, useEffect } from "react"
+import type { JSX } from "react"
 
 import { noop } from "@tanstack/react-query"
 import { Link, useMatches, useRouter, useRouterState } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { useHashScroll } from "~/src/hooks/use-hash-scroll"
+import { usePreloadAfterInteraction } from "~/src/hooks/use-preload-after-interaction"
 import { useSectionLink } from "~/src/hooks/use-section-link"
 import { useSiteNavigation } from "~/src/hooks/use-site-navigation"
 
@@ -12,7 +13,6 @@ import { HEADER_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS, type SiteEntry } from "~/src/data/navigation.constants"
 import { SITE_CONTENT_ID, SITE_HEADER_ID } from "~/src/presentation/theme/layout"
 
-import { preloadAfterInteraction } from "~/src/lib/interaction-preload"
 import { followAttributes } from "~/src/lib/seo"
 
 import { Separator } from "~/src/presentation/components/shadcn/separator"
@@ -108,15 +108,11 @@ export const Navigation = (): JSX.Element => {
   const router = useRouter()
   const shownPath = useRouterState({ select: ({ resolvedLocation }) => resolvedLocation?.pathname })
 
-  useEffect(
-    () =>
-      preloadAfterInteraction(() => {
-        for (const entry of header.filter(({ to }) => to !== shownPath)) {
-          void preloadEntry({ router, siteEntry: entry }).catch(noop)
-        }
-      }),
-    [header, router, shownPath],
-  )
+  usePreloadAfterInteraction(() => {
+    for (const entry of header.filter(({ to }) => to !== shownPath)) {
+      void preloadEntry({ router, siteEntry: entry }).catch(noop)
+    }
+  })
 
   return (
     <>

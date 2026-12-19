@@ -118,11 +118,11 @@ const update = useMutation({
 
 ## Writing the cache by hand
 
-A component calls `setQueryData` only in the four cases below; after any other write it invalidates, as above. TanStack Query documents the first and the third as [updates from mutation responses](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses) and [optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates).
+The app calls `setQueryData` only in the four cases below; after any other write, the component invalidates, as above.
 
-- **Data the server returned.** `replace-license-key-button.tsx` stores the key that `replaceLicenseKey` returns, and `loadLesson` in `get-lesson.ts` stores the lesson that `getLesson` returns for a preload.
+- **Data the server returned.** `replace-license-key-button.tsx` stores the key that `replaceLicenseKey` returns, an [update from a mutation response](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` in `get-lesson.ts` stores the lesson query's own answer, which it fetches itself for a preload, unless `getLesson` answers `withheld: true`.
 - **An item the server deleted, when the source reads from a replica that lags.** `deactivate-activation-button.tsx` removes the freed machine from the cached list once `deactivateLicense` succeeds, because Polar can still list it for a moment ([Customer screens](/docs/features/licences#customer-screens)).
-- **An optimistic update.** `curriculum-editor.tsx` shows the new order before the save answers, puts the previous order back when the save fails, and invalidates when the last reorder of its scope settles.
+- **An optimistic update.** `curriculum-editor.tsx` shows the new order before the save answers, puts the previous order back when the save fails, and invalidates when the last reorder of its scope settles, as TanStack Query's guide to [optimistic updates](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) describes.
 - **The session.** When the signed-in user changes, `loadRouteSession` in `auth.routes.ts` removes the previous user's data with `removeUserData` and stores the new session, so no private data survives a sign-out or an account switch. See [Public queries](#public-queries).
 
 For the freed machine, the button first cancels a read of the key that is still running, as TanStack Query's optimistic updates guide does, so that read's answer cannot bring the machine back. Then it filters the list that the cache holds through an updater, not the list it rendered:

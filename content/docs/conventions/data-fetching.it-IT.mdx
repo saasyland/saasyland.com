@@ -118,11 +118,11 @@ const update = useMutation({
 
 ## Scrivere la cache a mano
 
-Un componente chiama `setQueryData` solo nei quattro casi qui sotto; dopo qualsiasi altra scrittura invalida, come sopra. TanStack Query descrive il primo e il terzo come [aggiornamenti dalle risposte delle mutation](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses) e [aggiornamenti ottimistici](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates).
+L’app chiama `setQueryData` solo nei quattro casi qui sotto; dopo qualsiasi altra scrittura, il componente invalida, come sopra.
 
-- **Dati restituiti dal server.** `replace-license-key-button.tsx` salva la chiave che `replaceLicenseKey` restituisce, e `loadLesson` in `get-lesson.ts` salva la lezione che `getLesson` restituisce per un precaricamento.
+- **Dati restituiti dal server.** `replace-license-key-button.tsx` salva la chiave che `replaceLicenseKey` restituisce, un [aggiornamento dalla risposta di una mutation](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses). `loadLesson` in `get-lesson.ts` salva la risposta della query stessa della lezione, che recupera da sé per un precaricamento, a meno che `getLesson` risponda con `withheld: true`.
 - **Un elemento eliminato dal server, quando la sorgente legge da una replica in ritardo.** `deactivate-activation-button.tsx` toglie il dispositivo liberato dall’elenco in cache appena `deactivateLicense` riesce, perché Polar per un attimo può ancora elencarlo ([Schermate per i clienti](/docs/features/licences#customer-screens)).
-- **Un aggiornamento ottimistico.** `curriculum-editor.tsx` mostra il nuovo ordine prima che il salvataggio risponda, ripristina l’ordine precedente se il salvataggio fallisce e invalida quando termina l’ultimo riordino del suo scope.
+- **Un aggiornamento ottimistico.** `curriculum-editor.tsx` mostra il nuovo ordine prima che il salvataggio risponda, ripristina l’ordine precedente se il salvataggio fallisce e invalida quando termina l’ultimo riordino del suo scope, come descrive la guida agli [aggiornamenti ottimistici](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates) di TanStack Query.
 - **La sessione.** Quando cambia l’utente che ha effettuato l’accesso, `loadRouteSession` in `auth.routes.ts` rimuove i dati dell’utente precedente con `removeUserData` e salva la nuova sessione, così nessun dato privato sopravvive a un logout o a un cambio di account. Vedi [Query pubbliche](#public-queries).
 
 Per il dispositivo liberato, il pulsante annulla prima una lettura della chiave ancora in corso, come fa la guida agli aggiornamenti ottimistici di TanStack Query, così la sua risposta non riporta il dispositivo nell’elenco. Poi filtra con un updater l’elenco che la cache contiene, non quello che ha renderizzato:

@@ -63,7 +63,7 @@ Wrażliwa operacja zalogowanego użytkownika łączy jedno i drugie: `change-pas
 
 `authorized` i `withRateLimit` najpierw uruchamiają `withRequest`, więc każda funkcja serwerowa ma tę samą obsługę błędów. `src/__test__/server-function-middleware.test.ts` zgłasza błąd dla łańcucha `createServerFn` w `src`, który przed `.handler(` nie uruchamia żadnego z trzech.
 
-Przed jakimkolwiek middleware każde żądanie do funkcji serwerowej przechodzi kontrolę pochodzenia, którą `src/start.ts` rejestruje jako middleware żądań TanStack Start (`createCsrfMiddleware`): żądanie, którego przeglądarka nie oznaczy jako wysłanego z tego samego pochodzenia, dostaje `403 Forbidden` i nie dociera ani do middleware, ani do handlera.
+Przed jakimkolwiek middleware każde żądanie do funkcji serwerowej przechodzi kontrolę pochodzenia, którą `src/start.ts` rejestruje jako middleware żądań TanStack Start (`createCsrfMiddleware`): żądanie, którego przeglądarka nie oznaczy jako wysłanego z tego samego pochodzenia, dostaje `403 Forbidden` i nie dociera ani do middleware, ani do handlera. Drugie middleware żądań w tym pliku ustawia w każdej odpowiedzi funkcji serwerowej `Cache-Control: private, no-store` (`SERVER_FUNCTION_CACHE_CONTROL`), więc żadna przeglądarka ani proxy nie zachowuje odpowiedzi należącej do jednego konta. Funkcja, której odpowiedź jest taka sama dla każdego odwiedzającego, ustawia w swoim handlerze własne `Cache-Control` przez `setResponseHeader`, które zastępuje tę wartość.
 
 ## Uprawnienia
 

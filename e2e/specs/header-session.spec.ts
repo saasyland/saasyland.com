@@ -13,7 +13,7 @@ import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data
 import { expect, test } from "~/e2e/fixtures/auth"
 import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { HTTP_METHOD, IP_ADDRESS_HEADER, SERVER_FUNCTION_CACHE_CONTROL } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
@@ -163,6 +163,16 @@ test.describe("the header's account link", () => {
       expectSameBoxes({ actual: await linkBoxes({ page, name: locale.navigation }), expected: firstPaint })
     })
   }
+
+  test("asks for its session with a reply that no cache may store", async ({ appPage, baseURL, page }) => {
+    await signInThroughTheApi({ page, email: customer.email, baseURL })
+    const sessionCheck = page.waitForResponse((response) => response.url().includes(SERVER_FUNCTION_PATH))
+    await openQuietly({ page, appPage, path: ROUTES.HOME })
+    const reply = await sessionCheck
+
+    expect(reply.request().method()).toBe(HTTP_METHOD.GET)
+    expect(reply.headers()["cache-control"]).toBe(SERVER_FUNCTION_CACHE_CONTROL)
+  })
 
   test("asks for no session after sign-out, though the browser keeps the last sign-in method, and asks once while signed in", async ({
     appPage,

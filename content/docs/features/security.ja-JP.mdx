@@ -14,7 +14,7 @@ metaDescription: "アプリが実装しているセッション、Cookie、レ�
 - `authorized({ user: ["ban"] })` はさらに、`auth.access.ts` が宣言するロールの権限をチェックし、権限がなければ `FORBIDDEN` をスローします。二段階認証を設定していないスタッフは `TWO_FACTOR_REQUIRED` で拒否します。
 - ハンドラーは、セッションを `context.auth` として受け取ります。呼び出し元自身のデータに対する操作では、入力に含まれるユーザー ID ではなく、必ず `context.auth.user.id` を使います。
 
-これらのミドルウェアが動く前に、`src/start.ts` がサーバー関数の呼び出し元を確認します。TanStack Start の `createCsrfMiddleware` をサーバー関数のリクエストミドルウェアとして登録しており、ブラウザーがそのリクエストを同じオリジンからのものと示さない限り `403 Forbidden` を返します。示し方は `Sec-Fetch-Site: same-origin`、または Fetch Metadata を送らないブラウザーでは同じオリジンの `Origin` か `Referer` です。`SameSite=Lax` の Cookie が同じサイトとして扱う隣のサブドメインのページも拒否されます。ページ、オリジンを自分で確認する Better Auth のエンドポイント、Webhook、CLI ライセンス API は、それぞれ独自の確認に任されます。
+これらのミドルウェアが動く前に、`src/start.ts` がサーバー関数の呼び出し元を確認します。TanStack Start の `createCsrfMiddleware` をサーバー関数のリクエストミドルウェアとして登録しており、ブラウザーがそのリクエストを同じオリジンからのものと示さない限り `403 Forbidden` を返します。示し方は `Sec-Fetch-Site: same-origin`、または Fetch Metadata を送らないブラウザーでは同じオリジンの `Origin` か `Referer` です。`SameSite=Lax` の Cookie が同じサイトとして扱う隣のサブドメインのページも拒否されます。ページ、オリジンを自分で確認する Better Auth のエンドポイント、Webhook、CLI ライセンス API は、それぞれ独自の確認に任されます。同じファイルの 2 つ目のリクエストミドルウェアは、すべてのサーバー関数の応答に `Cache-Control: private, no-store` を設定するため、1 つのアカウントに属する応答をブラウザーやプロキシが保存することはありません。
 
 ## セッション [#sessions]
 

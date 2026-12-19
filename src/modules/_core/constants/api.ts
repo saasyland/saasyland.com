@@ -135,3 +135,5 @@ export const FETCH_SITE = {
 } as const
 
 export const SITEMAP_CACHE_CONTROL = "public, max-age=3600"
+
+export const SERVER_FUNCTION_CACHE_CONTROL = "private, no-store"

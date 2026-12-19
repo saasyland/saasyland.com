@@ -17,7 +17,7 @@ description: "ページのリクエストとサーバー関数の呼び出しが
 
 ## サーバー関数の呼び出し
 
-1. ブラウザがサーバー関数を呼び出します。この呼び出しは、ビルド時に `/_serverFn/…` への RPC リクエストに置き換えられています。Worker はこのパスではロケール処理をスキップします。URL にロケールのプレフィックスがないため、`getCurrentLocale()` はサーバーで `en-US` を返します。ロケールを必要とするサーバー関数は、ロケールを入力として受け取ります。どのミドルウェアよりも先に、`src/start.ts` のリクエストミドルウェア（`createCsrfMiddleware`）が、ブラウザーが `Sec-Fetch-Site`、なければ `Origin` か `Referer` でそのリクエストを同じオリジンからのものと示さない限り `403` を返します。
+1. ブラウザがサーバー関数を呼び出します。この呼び出しは、ビルド時に `/_serverFn/…` への RPC リクエストに置き換えられています。Worker はこのパスではロケール処理をスキップします。URL にロケールのプレフィックスがないため、`getCurrentLocale()` はサーバーで `en-US` を返します。ロケールを必要とするサーバー関数は、ロケールを入力として受け取ります。どのミドルウェアよりも先に、`src/start.ts` のリクエストミドルウェア（`createCsrfMiddleware`）が、ブラウザーが `Sec-Fetch-Site`、なければ `Origin` か `Referer` でそのリクエストを同じオリジンからのものと示さない限り `403` を返します。同じファイルの 2 つ目のリクエストミドルウェアが、応答に `Cache-Control: private, no-store` を設定します。
 2. ミドルウェアが宣言された順に実行されます。`withRequest` はリクエストヘッダーを取得してエラーを正規化し、`withRateLimit` は D1 で試行回数をカウントし、`authorized` はセッションを読み込んで権限をチェックします。
 3. バリデーターが、モジュールの Zod スキーマで入力をパースします。
 4. ハンドラーが D1 にクエリを発行するかプロバイダーを呼び出し、プレーンなデータを返します。
@@ -36,7 +36,7 @@ GET /pl-PL/admin/users/all
   src/server.ts        security headers
 
 POST /_serverFn/…
-  src/start.ts         same-origin check
+  src/start.ts         same-origin check, Cache-Control
   withRequest → withRateLimit → authorized → validator → handler → data or AppError
 ```
 

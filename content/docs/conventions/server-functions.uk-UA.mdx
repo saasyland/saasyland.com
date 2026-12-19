@@ -64,7 +64,7 @@ export const updateCourseMutation = mutationOptions({
 
 `authorized` і `withRateLimit` спершу запускають `withRequest`, тож кожна серверна функція отримує однакову обробку помилок. `src/__test__/server-function-middleware.test.ts` падає на ланцюжку `createServerFn` у `src`, який не виконує жодного з трьох перед `.handler(`.
 
-Ще до будь-якого з них кожен запит до серверної функції проходить перевірку того самого джерела, яку `src/start.ts` реєструє як middleware запитів TanStack Start (`createCsrfMiddleware`): запит, який браузер не позначив як запит із цього самого джерела, отримує `403 Forbidden` і не доходить до жодного middleware чи handler.
+Ще до будь-якого з них кожен запит до серверної функції проходить перевірку того самого джерела, яку `src/start.ts` реєструє як middleware запитів TanStack Start (`createCsrfMiddleware`): запит, який браузер не позначив як запит із цього самого джерела, отримує `403 Forbidden` і не доходить до жодного middleware чи handler. Друге middleware запитів у цьому файлі ставить `Cache-Control: private, no-store` (`SERVER_FUNCTION_CACHE_CONTROL`) на кожну відповідь серверної функції, тож жоден браузер чи проксі не зберігає відповідь, що належить одному обліковому запису. Функція, відповідь якої однакова для кожного відвідувача, ставить власний `Cache-Control` у своєму handler через `setResponseHeader`, і він замінює це значення.
 
 ## Дозволи
 

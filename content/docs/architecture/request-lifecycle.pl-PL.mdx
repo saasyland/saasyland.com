@@ -17,7 +17,7 @@ description: "Etapy, przez które przechodzi żądanie strony i wywołanie funkc
 
 ## Wywołanie funkcji serwerowej
 
-1. Przeglądarka wywołuje funkcję serwerową, którą build zastąpił żądaniem RPC do `/_serverFn/…`. Worker pomija dla tej ścieżki obsługę języka. Adres nie ma prefiksu języka, więc `getCurrentLocale()` zwraca na serwerze `en-US`; funkcja serwerowa, która potrzebuje języka, przyjmuje go jako dane wejściowe. Zanim zadziała jakiekolwiek middleware funkcji, `createCsrfMiddleware`, zarejestrowane w `src/start.ts` jako middleware żądań, odpowiada `403`, chyba że przeglądarka oznaczy żądanie jako wysłane z tego samego pochodzenia nagłówkiem `Sec-Fetch-Site`, a w jego braku `Origin` lub `Referer`.
+1. Przeglądarka wywołuje funkcję serwerową, którą build zastąpił żądaniem RPC do `/_serverFn/…`. Worker pomija dla tej ścieżki obsługę języka. Adres nie ma prefiksu języka, więc `getCurrentLocale()` zwraca na serwerze `en-US`; funkcja serwerowa, która potrzebuje języka, przyjmuje go jako dane wejściowe. Zanim zadziała jakiekolwiek middleware funkcji, `createCsrfMiddleware`, zarejestrowane w `src/start.ts` jako middleware żądań, odpowiada `403`, chyba że przeglądarka oznaczy żądanie jako wysłane z tego samego pochodzenia nagłówkiem `Sec-Fetch-Site`, a w jego braku `Origin` lub `Referer`. Drugie middleware żądań z tego pliku ustawia w odpowiedzi `Cache-Control: private, no-store`.
 2. Middleware działa w zadeklarowanej kolejności. `withRequest` przechwytuje nagłówki żądania i normalizuje błędy, `withRateLimit` zlicza próbę w D1, a `authorized` ładuje sesję i sprawdza uprawnienie.
 3. Walidator parsuje dane wejściowe schematem Zod modułu.
 4. Handler wykonuje zapytanie do D1 lub wywołuje dostawcę i zwraca zwykłe dane.
@@ -36,7 +36,7 @@ GET /pl-PL/admin/users/all
   src/server.ts        security headers
 
 POST /_serverFn/…
-  src/start.ts         same-origin check
+  src/start.ts         same-origin check, Cache-Control
   withRequest → withRateLimit → authorized → validator → handler → data or AppError
 ```
 

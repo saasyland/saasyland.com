@@ -17,7 +17,7 @@ description: "The steps a page request and a server function call go through, fr
 
 ## Server function call
 
-1. The browser calls the server function, which the build replaced with an RPC request to `/_serverFn/…`. The Worker skips locale handling for this path. The URL has no locale prefix, so `getCurrentLocale()` returns `en-US` on the server; a server function that needs the locale takes it as input. Before any middleware, the request middleware of `src/start.ts` (`createCsrfMiddleware`) answers `403` unless the browser marks the request as coming from this origin, through `Sec-Fetch-Site` or else `Origin` or `Referer`.
+1. The browser calls the server function, which the build replaced with an RPC request to `/_serverFn/…`. The Worker skips locale handling for this path. The URL has no locale prefix, so `getCurrentLocale()` returns `en-US` on the server; a server function that needs the locale takes it as input. Before any middleware, the request middleware of `src/start.ts` (`createCsrfMiddleware`) answers `403` unless the browser marks the request as coming from this origin, through `Sec-Fetch-Site` or else `Origin` or `Referer`. A second request middleware there sets `Cache-Control: private, no-store` on the reply.
 2. Middleware runs in the declared order. `withRequest` captures the request headers and normalizes errors, `withRateLimit` counts the attempt in D1, and `authorized` loads the session and checks the permission.
 3. The validator parses the input with the module's Zod schema.
 4. The handler queries D1 or calls a provider and returns plain data.
@@ -36,7 +36,7 @@ GET /pl-PL/admin/users/all
   src/server.ts        security headers
 
 POST /_serverFn/…
-  src/start.ts         same-origin check
+  src/start.ts         same-origin check, Cache-Control
   withRequest → withRateLimit → authorized → validator → handler → data or AppError
 ```
 

@@ -63,7 +63,7 @@ export const updateCourseMutation = mutationOptions({
 
 `authorized` と `withRateLimit` は最初に `withRequest` を実行するため、すべてのサーバー関数で同じエラー処理が行われます。`src/__test__/server-function-middleware.test.ts` は、`.handler(` の前に 3 つのどれも実行しない `src` 内の `createServerFn` チェーンがあると失敗します。
 
-これらより前に、すべてのサーバー関数へのリクエストは、`src/start.ts` が TanStack Start のリクエストミドルウェアとして登録する同一オリジンの確認（`createCsrfMiddleware`）を通ります。ブラウザーが同じオリジンからのものと示さないリクエストは `403 Forbidden` を受け取り、ミドルウェアにもハンドラーにも届きません。
+これらより前に、すべてのサーバー関数へのリクエストは、`src/start.ts` が TanStack Start のリクエストミドルウェアとして登録する同一オリジンの確認（`createCsrfMiddleware`）を通ります。ブラウザーが同じオリジンからのものと示さないリクエストは `403 Forbidden` を受け取り、ミドルウェアにもハンドラーにも届きません。同じファイルの 2 つ目のリクエストミドルウェアは、すべてのサーバー関数の応答に `Cache-Control: private, no-store`（`SERVER_FUNCTION_CACHE_CONTROL`）を設定します。そのため、1 つのアカウントに属する応答をブラウザーやプロキシが保存することはありません。すべての訪問者に同じ応答を返す関数は、ハンドラーで `setResponseHeader` を使って独自の `Cache-Control` を設定し、この値を置き換えます。
 
 ## 権限
 

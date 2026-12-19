@@ -1,9 +1,9 @@
 import type * as ReactStart from "@tanstack/react-start"
 import { afterEach, expect, it, vi } from "vite-plus/test"
 
-import { getStoredTheme } from "~/src/providers/theme-provider"
-
 import { THEME } from "~/src/presentation/theme"
+
+import { getStoredTheme } from "~/src/lib/theme-selection"
 
 vi.mock("@tanstack/react-start", async (importOriginal) => ({
   ...(await importOriginal<typeof ReactStart>()),

@@ -1,9 +1,9 @@
 import { getRequest } from "@tanstack/react-start/server"
 import { describe, expect, it, vi } from "vite-plus/test"
 
-import { getStoredTheme, isThemeSelection } from "~/src/providers/theme-provider"
-
 import { THEME } from "~/src/presentation/theme"
+
+import { getStoredTheme, isThemeSelection } from "~/src/lib/theme-selection"
 
 describe("theme value guard", () => {
   it("accepts known theme keys", () => {

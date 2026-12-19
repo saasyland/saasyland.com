@@ -4,7 +4,7 @@ import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { MESSAGES_QUERY_KEY } from "~/src/integrations/use-intl/i18n.constants"
-import { type NamespaceEntry, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
+import { type NamespaceEntry, buildMessageTree, toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 
 import { APP_NAME } from "~/src/presentation/branding"
 
@@ -104,6 +104,9 @@ export const messagesQueryOptions = ({ locale, namespace }: { locale: SupportedL
     queryKey: [MESSAGES_QUERY_KEY, locale, namespace],
     select: (messages): NamespaceEntry => [namespace, messages],
   })
+
+export const combineMessages = (results: readonly { readonly data: NamespaceEntry }[]): AbstractIntlMessages =>
+  buildMessageTree(results.map((result) => result.data))
 
 export const keepMessagesCached = (queryClient: QueryClient): void => {
   queryClient.setQueryDefaults([MESSAGES_QUERY_KEY], MESSAGES_CACHING)

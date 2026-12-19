@@ -214,10 +214,7 @@ Działa to dzięki trzem elementom:
 - **Jeden provider je łączy.** Provider tłumaczeń łączy główne przestrzenie nazw z przestrzeniami nazw każdej dopasowanej trasy i przekazuje use-intl jedno drzewo komunikatów:
 
 ```tsx title="src/providers/translations-provider.tsx"
-const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
-  buildMessageTree(results.map((result) => result.data))
-
-export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
+export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
   const locale = getCurrentLocale()
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],

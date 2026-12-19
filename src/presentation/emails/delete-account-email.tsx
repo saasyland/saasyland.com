@@ -13,7 +13,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailFooter, EmailLead, EmailNote } from "~/src/presentation/emails/email-paragraph"
+import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const DELETE_ACCOUNT_EMAIL_NAMESPACE = "emails.delete-account-email"
 
@@ -37,11 +37,11 @@ export const DeleteAccountEmail = ({ confirmUrl, locale, messages, name }: Reado
       <Section>
         <EmailHeading>{t("heading")}</EmailHeading>
         <Text className="m-0 mb-4 text-base text-neutral-600">{t("body", { appName: APP_NAME, name })}</Text>
-        <EmailLead>{t("consequences")}</EmailLead>
+        <EmailText variant="lead">{t("consequences")}</EmailText>
         <EmailButton href={confirmUrl}>{t("button")}</EmailButton>
-        <EmailNote>{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailNote>
+        <EmailText variant="note">{t("expiry", { hours: EMAIL_LINK_LIFETIME_HOURS })}</EmailText>
         <EmailFallbackLink label={t("fallback")} url={confirmUrl} />
-        <EmailFooter>{t("footer")}</EmailFooter>
+        <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>
   )

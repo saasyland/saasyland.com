@@ -189,10 +189,7 @@ export const Route = createFileRoute("/admin/courses/")({
 - **1 つのプロバイダーがそれらをマージする。** 翻訳のプロバイダーは、root の名前空間とマッチしたすべてのルートの名前空間を組み合わせ、use-intl に 1 つのメッセージツリーを渡します。
 
 ```tsx title="src/providers/translations-provider.tsx"
-const combineMessages = (results: readonly UseSuspenseQueryResult<NamespaceEntry>[]) =>
-  buildMessageTree(results.map((result) => result.data))
-
-export const TranslationsProvider = ({ children }: Readonly<{ children: ReactNode }>): JSX.Element => {
+export const TranslationsProvider = ({ children }: PropsWithChildren): JSX.Element => {
   const locale = getCurrentLocale()
   const namespaces = useMatches({
     select: (matches) => [...new Set([...ROOT_NAMESPACES, ...matches.flatMap((match) => match.staticData.namespaces ?? [])])],

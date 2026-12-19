@@ -13,8 +13,8 @@ const RECENT_ORDER_ROWS = Array.from({ length: RECENT_ORDERS_LIMIT }, (_, row) =
 export const RecentOrdersPending = (): JSX.Element => {
   const queryClient = useQueryClient()
 
-  const orders = queryClient.getQueryData(recentOrdersQuery.queryKey)?.orders
-  const rows = orders === undefined ? RECENT_ORDER_ROWS : orders.slice(0, RECENT_ORDERS_LIMIT).map(({ id }) => id)
+  const orders = queryClient.getQueryData(recentOrdersQuery.queryKey)?.orders.slice(0, RECENT_ORDERS_LIMIT)
+  const rows = orders?.map(({ id }) => id) ?? RECENT_ORDER_ROWS
 
   return (
     <Card className="lg:col-span-1">

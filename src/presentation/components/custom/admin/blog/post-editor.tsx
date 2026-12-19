@@ -12,6 +12,7 @@ import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { postUrl } from "~/src/lib/blog-link"
 import { isFilled } from "~/src/lib/localized-form"
+import type { EditablePost } from "~/src/lib/post-editor"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 
@@ -26,14 +27,19 @@ import { ROUTES } from "~/src/routes"
 
 const route = getRouteApi("/admin/blog/$slug")
 
-export const PostEditor = (props: Parameters<typeof usePostEditorForm>[0]): JSX.Element => {
+interface PostEditorProps {
+  readonly post: EditablePost
+  readonly today: string
+}
+
+export const PostEditor = ({ post, today }: PostEditorProps): JSX.Element => {
   const t = useTranslations("pages.admin.blog.editor")
 
   const { slug } = route.useParams()
 
-  const { form, isSaving, languages } = usePostEditorForm(props)
+  const { form, isSaving, languages } = usePostEditorForm({ post, today })
 
-  const { head = "", published } = props.post
+  const { head = "", published } = post
   const { title } = languages.texts
 
   return (

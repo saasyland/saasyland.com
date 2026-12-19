@@ -1,1 +1,3 @@
 - Змінено: компоненти, які раніше додали до файлів примітивів shadcn, мають власні файли, як-от `TabsLink` у `custom/tabs-link.tsx`, а мітка `Select` із власними класами — це `FieldLabel` перед тригером замість `fieldLabelClassName` ([Примітиви shadcn](/docs/conventions/components#shadcn-primitives)).
+- Змінено: ширину бічної панелі, шар сповіщень, проміжок у групі перемикачів і стрілку підказки задають класи Tailwind замість вбудованих стилів.
+- Вилучено: примітиви shadcn, яких не рендерить жоден екран, як-от карусель і контекстне меню, та пакети, якими користувалися лише вони: `embla-carousel-react`, `react-resizable-panels` і `@shadcn/react` ([Компоненти shadcn](/docs/ui/shadcn-components)).

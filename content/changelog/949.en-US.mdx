@@ -1,1 +1,3 @@
 - Changed: the components that had been added to the shadcn primitives' files have files of their own, such as `TabsLink` in `custom/tabs-link.tsx`, and a `Select` label with classes of its own is a `FieldLabel` before the trigger instead of `fieldLabelClassName` ([shadcn primitives](/docs/conventions/components#shadcn-primitives)).
+- Changed: the widths of the sidebar, the layer of the toasts, the gap of a toggle group and the arrow of a tooltip are Tailwind classes instead of inline styles.
+- Removed: the shadcn primitives that no screen renders, such as the carousel and the context menu, and the packages that only they used: `embla-carousel-react`, `react-resizable-panels` and `@shadcn/react` ([shadcn components](/docs/ui/shadcn-components)).

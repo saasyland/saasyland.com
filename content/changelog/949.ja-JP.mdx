@@ -1,1 +1,3 @@
 - 変更: shadcn プリミティブのファイルに追加していた独自のコンポーネントを、`custom/tabs-link.tsx` の `TabsLink` のように専用のファイルに移しました。独自のクラスを持つ `Select` のラベルは、`fieldLabelClassName` ではなく、トリガーの前に置く `FieldLabel` になりました（[shadcn のプリミティブ](/docs/conventions/components#shadcn-primitives)）。
+- 変更: サイドバーの幅、トーストのレイヤー、トグルグループの間隔、ツールチップの矢印を、インラインスタイルではなく Tailwind のクラスで指定するようになりました。
+- 削除: カルーセルやコンテキストメニューなど、どの画面も描画しない shadcn プリミティブと、それらだけが使っていたパッケージの `embla-carousel-react`、`react-resizable-panels`、`@shadcn/react`（[shadcn コンポーネント](/docs/ui/shadcn-components)）。

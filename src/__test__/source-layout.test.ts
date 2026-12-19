@@ -164,6 +164,24 @@ const BARRELS = "{e2e,remotion/src,scripts,src}/**/*.entries.ts"
 
 const TYPES_FOLDER = "src/types"
 
+const ROUTE_TREE_FILE = "src/routeTree.gen.ts"
+
+const CODE_SOURCE = /(?<!\.d)\.tsx?$/u
+
+const AUGMENTING_FILES = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files", "-z", "--", "e2e", "scripts", "src"], {
+  encoding: "utf8",
+})
+  .stdout.split("\0")
+  .filter((file) => CODE_SOURCE.test(file))
+  .filter((file) => {
+    const source = readFileSync(file, "utf8")
+
+    return (
+      source.includes("declare ") &&
+      analyzeModule({ file, source }).program.body.some((statement: Node) => statement.type === "TSModuleDeclaration")
+    )
+  })
+
 const DECLARATION_FILES = spawnSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["ls-files", "-z", "*.d.ts"], { encoding: "utf8" })
   .stdout.split("\0")
   .filter((file) => file.length > 0)
@@ -247,6 +265,10 @@ describe("the source layout", () => {
   it(`keeps every hand-written declaration file in ${TYPES_FOLDER}, so one folder holds what the code adds to global and package types`, () => {
     expect(DECLARATION_FILES).toContain(`${TYPES_FOLDER}/vite-env.d.ts`)
     expect(DECLARATION_FILES.filter((file) => !file.startsWith(`${TYPES_FOLDER}/`))).toStrictEqual([])
+  })
+
+  it(`declares what the code adds to package and global types in ${TYPES_FOLDER}, never inside a code file; only the router's generated ${ROUTE_TREE_FILE} registers its own`, () => {
+    expect(AUGMENTING_FILES).toStrictEqual([ROUTE_TREE_FILE])
   })
 
   it("exports no constant from src/lib or src/modules/_core/utils, whose files export code; a constant, written or computed, lives in a constants file", () => {

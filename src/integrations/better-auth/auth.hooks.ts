@@ -6,15 +6,15 @@ import { deleteSessionCookie } from "better-auth/cookies"
 import { generateRandomString } from "better-auth/crypto"
 import * as zod from "zod"
 
-import { STAFF_PERMISSION, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
+import { isStaff, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
 import { AUTH_PROVIDER, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
 import { OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
-import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { localeOfPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
@@ -97,7 +97,7 @@ export const restartUnconfirmedSignUp = createAuthMiddleware(async (ctx) => {
   const existing = await ctx.context.internalAdapter.findUserByEmail(signUp.email)
   const holder = pendingHolderSchema.safeParse(existing?.user)
 
-  if (!holder.success || hasPermission({ permission: STAFF_PERMISSION, role: holder.data.role })) {
+  if (!holder.success || isStaff(holder.data.role)) {
     return
   }
 
@@ -112,7 +112,7 @@ export const restartUnconfirmedSignUp = createAuthMiddleware(async (ctx) => {
 
 const twoFactorPage = ({ baseURL, callbackURL }: { readonly baseURL: string; readonly callbackURL: string }): string => {
   const callback = new URL(callbackURL, baseURL)
-  const locale = extractLocaleFromPath(callback.pathname) ?? I18N.DEFAULT_LOCALE
+  const locale = localeOfPath(callback.pathname)
 
   return `${localizePathname({ locale, pathname: ROUTES.AUTH.TWO_FACTOR })}${callback.search}`
 }
@@ -144,7 +144,7 @@ export const challengeSocialSignIn = createAuthMiddleware(async (ctx) => {
 })
 
 export const isWriteRequest = ({ request }: { readonly request?: Request | undefined }): boolean =>
-  request !== undefined && request.method !== "GET"
+  request !== undefined && request.method !== HTTP_METHOD.GET
 
 const COOKIE_SEPARATOR = /;\s*/u
 

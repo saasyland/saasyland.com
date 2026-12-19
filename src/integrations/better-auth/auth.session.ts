@@ -5,13 +5,9 @@ import { getSessionCookie } from "better-auth/cookies"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
-import { APP_SLUG } from "~/src/presentation/branding"
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 
-declare module "@tanstack/react-query" {
-  interface Register {
-    queryMeta: { public?: true }
-  }
-}
+import { APP_SLUG } from "~/src/presentation/branding"
 
 const cachedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
 const storedSessions = new WeakMap<Request, ReturnType<typeof auth.api.getSession>>()
@@ -30,7 +26,9 @@ const readSession = ({ fromStorage, request }: { readonly fromStorage: boolean; 
   return session
 }
 
-export const getRequestSession = createServerOnlyFn((request: Request) => readSession({ fromStorage: request.method !== "GET", request }))
+export const getRequestSession = createServerOnlyFn((request: Request) =>
+  readSession({ fromStorage: request.method !== HTTP_METHOD.GET, request }),
+)
 
 export const getStoredRequestSession = createServerOnlyFn((request: Request) => readSession({ fromStorage: true, request }))
 

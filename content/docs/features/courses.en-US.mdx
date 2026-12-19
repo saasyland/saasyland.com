@@ -218,7 +218,7 @@ Every delete asks for confirmation first.
 - Deleting a lesson removes its materials, its progress and its upload.
 - Deleting a material removes it from the lesson.
 
-The foreign keys remove the rows with `ON DELETE CASCADE`, and the delete use cases remove the uploaded files from R2 (`attachmentObjectKeys` and `removeAttachmentObjects` in `lesson-attachment.objects.ts`, `uploadObjects` and `removeUploadObjects` in `video-upload.objects.ts`, which also aborts an unfinished multipart upload). Videos are never deleted with a course, a chapter or a lesson, because other lessons may play them: one no lesson uses any more is listed as **Not used by any lesson** under **Use an existing video**, where it can be deleted.
+The foreign keys remove the rows with `ON DELETE CASCADE`, and the delete use cases remove the uploaded files from R2 (`attachmentObjectKeys` and `removeAttachmentObjects` in `lesson-attachment.objects.ts`, `uploadObjects` and `removeUploadObjects` in `video-upload.objects.ts`, which also aborts an unfinished multipart upload). Both collect the keys before the rows go and delete the files afterwards through `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), in calls of at most <RepositoryFact name="r2DeleteKeysMax" /> keys, the most R2 takes in one; a call that R2 refuses is logged as `r2.delete.failed` instead of failing a delete whose rows are already gone. Videos are never deleted with a course, a chapter or a lesson, because other lessons may play them: one no lesson uses any more is listed as **Not used by any lesson** under **Use an existing video**, where it can be deleted.
 
 Deleting a course also deletes the files of its cover (`removeCoverObjects` in `course.objects.ts`).
 

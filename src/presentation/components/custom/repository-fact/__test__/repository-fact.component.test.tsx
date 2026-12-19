@@ -26,6 +26,7 @@ import { VERSION_CONNECTORS } from "~/src/platform/translations/package-versions
 import { AFFONSO } from "~/src/integrations/affonso/affonso.constants"
 import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
+import { R2_DELETE_KEYS_MAX } from "~/src/integrations/cloudflare/r2.constants"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -246,6 +247,12 @@ describe("RepositoryFact of limits, lifetimes and commands", () => {
     })
 
     expect(listItems()).toEqual([new Intl.ListFormat("en-US").format(CLI_KEY_LINES.map(({ command }) => command)), SCAFFOLD_TARGET])
+  })
+
+  it("prints the most keys one R2 delete takes, which the cleanup after a delete splits its keys by", () => {
+    renderInLocale({ children: <RepositoryFact name="r2DeleteKeysMax" />, locale: "en-US" })
+
+    expect(screen.getByTestId("fact")).toHaveTextContent(new Intl.NumberFormat("en-US").format(R2_DELETE_KEYS_MAX))
   })
 
   it("prints the per-recipient email limit that the server-only rate limiter applies", () => {

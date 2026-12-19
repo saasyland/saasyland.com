@@ -67,6 +67,7 @@ Some rules are tests in `src/__test__/`, which `bun run test` runs with the othe
 | `cloudflare-config.test.ts`          | A mode lacks one of development's D1, KV and R2 bindings, a deployed resource has no name, preview and production share a resource, or a binding the Worker reads is not declared                       |
 | `workflows.test.ts`                  | An action is not pinned to a release commit with its tag, a checkout that dates the changelog clones less than the whole history, or a called workflow asks for more permissions than its caller grants |
 | `readme.test.ts`                     | The README states a value, a script or a list that the code does not define                                                                                                                             |
+| `german-unit-facts.test.ts`          | A German page puts a `<RepositoryFact>` in days after a preposition that takes the dative                                                                                                               |
 | `tsconfig.test.ts`                   | A TypeScript file that Git tracks is left out of the type check                                                                                                                                         |
 | `playwright-config.test.ts`          | A browser test that passes only on a retry does not fail the run in CI                                                                                                                                  |
 

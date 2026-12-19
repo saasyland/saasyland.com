@@ -41,12 +41,12 @@ export const isDateInRange = (
 ): boolean => value instanceof Date && value.getTime() >= from && value.getTime() <= to
 
 const filterFn_numberInRange = constructFilterFn({
-  autoRemove: (range: DataGridNumberRange) => range.min === undefined && range.max === undefined,
+  autoRemove: ({ max, min }: DataGridNumberRange) => !Number.isFinite(min) && !Number.isFinite(max),
   filter: isNumberInRange,
 })
 
 const filterFn_dateInRange = constructFilterFn({
-  autoRemove: (range: DataGridDateRange) => range.from === undefined && range.to === undefined,
+  autoRemove: ({ from, to }: DataGridDateRange) => !Number.isFinite(from) && !Number.isFinite(to),
   filter: isDateInRange,
 })
 

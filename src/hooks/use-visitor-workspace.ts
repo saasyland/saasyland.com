@@ -21,15 +21,15 @@ const markSignedIn = createClientOnlyFn((signedIn: boolean) => document.document
 
 export const useVisitorWorkspace = (): Workspace | undefined => {
   const hydrated = useHydrated()
-  const { data } = useQuery({ ...getCurrentSessionQuery, enabled: hydrated && isMarkedSignedIn() })
+  const { data, isSuccess } = useQuery({ ...getCurrentSessionQuery, enabled: hydrated && isMarkedSignedIn() })
 
   useEffect(() => {
-    if (data !== undefined) {
+    if (isSuccess) {
       markSignedIn(data !== null)
     }
-  }, [data])
+  }, [data, isSuccess])
 
-  if (!hydrated || data?.user === undefined) {
+  if (!hydrated || !data) {
     return
   }
 

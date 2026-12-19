@@ -27,11 +27,12 @@ type TwoFactorStep =
 const PASSWORD_STEP = { step: "password" } as const
 
 interface TwoFactorDialogProps {
-  readonly intent: TwoFactorIntent | undefined
+  readonly intent: TwoFactorIntent
+  readonly isOpen: boolean
   readonly onClose: () => void
 }
 
-export const TwoFactorDialog = ({ intent, onClose }: TwoFactorDialogProps): JSX.Element => {
+export const TwoFactorDialog = ({ intent, isOpen, onClose }: TwoFactorDialogProps): JSX.Element => {
   const t = useTranslations("auth.security.twoFactor")
 
   const [dialog, setDialog] = useState<TwoFactorStep>(PASSWORD_STEP)
@@ -54,20 +55,19 @@ export const TwoFactorDialog = ({ intent, onClose }: TwoFactorDialogProps): JSX.
   }
 
   const isPasswordStep = dialog.step === "password"
-  const heading = intent ?? TWO_FACTOR_INTENT.ENABLE
 
   return (
-    <Dialog className="sm:max-w-md" isDismissable={dialog.step !== "codes"} isOpen={intent !== undefined} onOpenChange={close}>
+    <Dialog className="sm:max-w-md" isDismissable={dialog.step !== "codes"} isOpen={isOpen} onOpenChange={close}>
       <DialogHeader>
-        <DialogTitle>{dialog.step === "codes" ? t("backupCodesTitle") : t(`titles.${heading}`)}</DialogTitle>
+        <DialogTitle>{dialog.step === "codes" ? t("backupCodesTitle") : t(`titles.${intent}`)}</DialogTitle>
         <DialogDescription>
-          {isPasswordStep && t(`descriptions.${heading}`, { appName: APP_NAME })}
+          {isPasswordStep && t(`descriptions.${intent}`, { appName: APP_NAME })}
           {dialog.step === "verify" && t("descriptions.verify", { appName: APP_NAME })}
           {dialog.step === "codes" && t("backupCodesDescription")}
         </DialogDescription>
       </DialogHeader>
 
-      {isPasswordStep && intent !== undefined && (
+      {isPasswordStep && isOpen && (
         <TwoFactorPasswordStep
           intent={intent}
           onBackupCodes={(backupCodes) => {

@@ -7,7 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 
 import { listAccountsQuery } from "~/src/modules/account/use-cases/list-accounts"
-import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/modules/two-factor/two-factor.constants"
+import { TWO_FACTOR_INTENT } from "~/src/modules/two-factor/two-factor.constants"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
@@ -24,7 +24,7 @@ const ACTION_CLASS = "h-auto min-h-11 w-full gap-2 px-5 py-2 text-body-sm font-s
 export const StaffTwoFactorSetup = (): JSX.Element => {
   const t = useTranslations("pages.auth.two-factor-setup")
   const needsId = useId()
-  const [intent, setIntent] = useState<TwoFactorIntent>()
+  const [isDialogOpen, setIsDialogOpen] = useState(false)
 
   const hasPassword = useSuspenseQuery(listAccountsQuery).data.some(({ providerId }) => providerId === AUTH_PROVIDER.CREDENTIAL)
 
@@ -55,7 +55,7 @@ export const StaffTwoFactorSetup = (): JSX.Element => {
           <Button
             className={ACTION_CLASS}
             onPress={() => {
-              setIntent(TWO_FACTOR_INTENT.ENABLE)
+              setIsDialogOpen(true)
             }}
           >
             {t("start")}
@@ -71,9 +71,10 @@ export const StaffTwoFactorSetup = (): JSX.Element => {
         </LinkButton>
       </div>
       <TwoFactorDialog
-        intent={intent}
+        intent={TWO_FACTOR_INTENT.ENABLE}
+        isOpen={isDialogOpen}
         onClose={() => {
-          setIntent(undefined)
+          setIsDialogOpen(false)
         }}
       />
     </div>

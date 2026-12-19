@@ -96,7 +96,7 @@ bun run test:e2e:pr
 
 Dependabot のアラートは `remotion/package-lock.json` を対象にしますが、GitHub は `bun.lock` を読みません。そのため、アプリケーションは `bun audit` で、動画プロジェクトは `remotion/` 内の `npm audit` で確認します。アドバイザリーは、脆弱なパッケージを取り込んでいるパッケージの最新リリースで解消します。そのパッケージのバージョン範囲がすでに修正済みのリリースを許容している場合は、ロックファイルを更新するだけで十分です（`bun update`、または `remotion/` での `npm update`）。
 
-親パッケージのどのリリースもまだ修正を許容していない場合は、`overrides` のエントリーで脆弱なパッケージのバージョンを引き上げ、親パッケージのリリースが対応した時点でそのエントリーを削除します。現在は必要ありません。
+親パッケージのどのリリースもまだ修正を許容していない場合は、`overrides` のエントリーで脆弱なパッケージのバージョンを引き上げ、親パッケージのリリースが対応した時点でそのエントリーを削除します。現在は `remotion/package.json` に 1 つあります。`@remotion/cli`、`@remotion/studio`、`@remotion/studio-server` が `semver` を [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6)（バージョン範囲の解析における ReDoS）の修正より前のリリースに固定しているため、このエントリーがそのリリースを修正済みのリリースに引き上げます。
 
 `bun audit` は、適用できる修正のないアドバイザリーを 1 件まだ報告します。
 

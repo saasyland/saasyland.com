@@ -96,7 +96,7 @@ A patch changes a package's files, not the versions Bun installs for it. When a 
 
 Dependabot alerts cover `remotion/package-lock.json`, but GitHub does not read `bun.lock`, so check the application with `bun audit` and the video project with `npm audit` inside `remotion/`. Clear an advisory with the newest release of the package that pulls in the vulnerable one. When that package's version range already allows the fixed release, refreshing the lockfile is enough: `bun update`, or `npm update` in `remotion/`.
 
-When no release of the parent allows the fix yet, an `overrides` entry lifts the vulnerable package, and it is deleted as soon as a parent release does. None is needed today.
+When no release of the parent allows the fix yet, an `overrides` entry lifts the vulnerable package, and it is deleted as soon as a parent release does. Today `remotion/package.json` has one: `@remotion/cli`, `@remotion/studio` and `@remotion/studio-server` pin `semver` to an exact release older than the fix for [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6), a ReDoS in range parsing, and the entry lifts that release to the fixed one.
 
 `bun audit` still reports one advisory that has no fix to take:
 

@@ -186,6 +186,9 @@ const ChartTooltipContent = ({
   const labelContent = labelFormatter ? labelFormatter(ownLabel, payload) : ownLabel
   const tooltipLabel = !hideLabel && isRenderable(labelContent) && <div className={cn("font-medium", labelClassName)}>{labelContent}</div>
   const nestLabel = payload.length === 1 && indicator !== "dot"
+  const itemClass = cn("flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground", {
+    "items-center": indicator === "dot",
+  })
 
   return (
     <div
@@ -200,8 +203,24 @@ const ChartTooltipContent = ({
           .filter((item) => item.type !== "none")
           .map((item, index) => {
             const { dataKey, name, value = "" } = item
+            const key = displayKey([dataKey, name, index])
+
+            if (formatter) {
+              return (
+                <div className={itemClass} key={key}>
+                  {formatter(value, name, item, index, payload)}
+                </div>
+              )
+            }
+
             const itemConfig = itemConfigOf({ config, item, key: displayKey([nameKey, name, dataKey]) })
             const Icon = itemConfig?.icon
+            const indicatorClass = cn("shrink-0 rounded-sm border-(--color-border) bg-(--color-bg)", {
+              "h-2.5 w-2.5": indicator === "dot",
+              "my-0.5": nestLabel && indicator === "dashed",
+              "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
+              "w-1": indicator === "line",
+            })
             const indicatorColor = color ?? itemColorOf(item)
             const indicatorStyle: CSSProperties & Record<`--${string}`, string | undefined> = {
               "--color-bg": indicatorColor,
@@ -210,36 +229,15 @@ const ChartTooltipContent = ({
             const valueText = typeof value === "number" ? format.number(value) : String(value)
 
             return (
-              <div
-                className={cn("flex w-full flex-wrap items-stretch gap-2 [&>svg]:h-2.5 [&>svg]:w-2.5 [&>svg]:text-muted-foreground", {
-                  "items-center": indicator === "dot",
-                })}
-                key={displayKey([dataKey, name, index])}
-              >
-                {formatter?.(value, name, item, index, payload)}
-                {!formatter && (
-                  <>
-                    {Icon && <Icon />}
-                    {!Icon && !hideIndicator && (
-                      <div
-                        className={cn("shrink-0 rounded-sm border-(--color-border) bg-(--color-bg)", {
-                          "h-2.5 w-2.5": indicator === "dot",
-                          "my-0.5": nestLabel && indicator === "dashed",
-                          "w-0 border-[1.5px] border-dashed bg-transparent": indicator === "dashed",
-                          "w-1": indicator === "line",
-                        })}
-                        style={indicatorStyle}
-                      />
-                    )}
-                    <div className={cn("flex flex-1 justify-between leading-none", { "items-center": !nestLabel, "items-end": nestLabel })}>
-                      <div className="grid gap-1.5">
-                        {nestLabel && tooltipLabel}
-                        <span className="text-muted-foreground">{itemConfig?.label ?? name}</span>
-                      </div>
-                      {valueText.length > 0 && <span className="font-medium text-foreground tabular-nums">{valueText}</span>}
-                    </div>
-                  </>
-                )}
+              <div className={itemClass} key={key}>
+                {Icon ? <Icon /> : !hideIndicator && <div className={indicatorClass} style={indicatorStyle} />}
+                <div className={cn("flex flex-1 justify-between leading-none", { "items-center": !nestLabel, "items-end": nestLabel })}>
+                  <div className="grid gap-1.5">
+                    {nestLabel && tooltipLabel}
+                    <span className="text-muted-foreground">{itemConfig?.label ?? name}</span>
+                  </div>
+                  {valueText.length > 0 && <span className="font-medium text-foreground tabular-nums">{valueText}</span>}
+                </div>
               </div>
             )
           })}
@@ -285,8 +283,7 @@ const ChartLegendContent = ({
               className="flex items-center gap-1.5 [&>svg]:h-3 [&>svg]:w-3 [&>svg]:text-muted-foreground"
               key={displayKey([item.dataKey, item.value, key])}
             >
-              {Icon && !hideIcon && <Icon />}
-              {(!Icon || hideIcon) && <div className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} />}
+              {Icon && !hideIcon ? <Icon /> : <div className="h-2 w-2 shrink-0 rounded-sm" style={{ backgroundColor: item.color }} />}
               {itemConfig?.label}
             </div>
           )

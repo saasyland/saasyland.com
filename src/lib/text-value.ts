@@ -1,2 +1,2 @@
-export const textValueProps = (children: unknown): { readonly textValue?: string } =>
-  typeof children === "string" || typeof children === "number" ? { textValue: String(children) } : {}
+export const textValueOf = (children: unknown): string =>
+  typeof children === "string" || typeof children === "number" ? String(children) : ""

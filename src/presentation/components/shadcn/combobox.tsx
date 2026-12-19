@@ -34,7 +34,7 @@ import {
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
-import { textValueProps } from "~/src/lib/text-value"
+import { textValueOf } from "~/src/lib/text-value"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
@@ -162,14 +162,19 @@ const ComboboxList = <TValue extends object>({ className, ...props }: Readonly<L
   />
 )
 
-const ComboboxItem = <TValue extends object>({ children, className, ...props }: Readonly<ListBoxItemProps<TValue>>) => (
+const ComboboxItem = <TValue extends object>({
+  children,
+  className,
+  textValue = textValueOf(children),
+  ...props
+}: Readonly<ListBoxItemProps<TValue>>) => (
   <ListBoxItemPrimitive
     className={cn(
       "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-focused:bg-accent data-focused:text-accent-foreground not-data-[variant=destructive]:data-focused:**:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
       className,
     )}
     data-slot="combobox-item"
-    {...textValueProps(children)}
+    textValue={textValue}
     {...props}
   >
     {composeRenderProps(children, (renderedChildren, { isSelected }) => (

@@ -21,7 +21,7 @@ import {
 } from "react-aria-components"
 
 import { cn } from "~/src/lib/cn"
-import { textValueProps } from "~/src/lib/text-value"
+import { textValueOf } from "~/src/lib/text-value"
 
 const DROPDOWN_MENU_OFFSET = 4
 const DROPDOWN_MENU_SUB_CROSS_OFFSET = -3
@@ -98,6 +98,7 @@ const DropdownMenuItem = ({
   children,
   className,
   inset,
+  textValue = textValueOf(children),
   variant = "default",
   ...props
 }: MenuItemPrimitiveProps & {
@@ -111,7 +112,7 @@ const DropdownMenuItem = ({
     data-inset={inset}
     data-slot="dropdown-menu-item"
     data-variant={variant}
-    {...textValueProps(children)}
+    textValue={textValue}
     {...props}
   >
     {composeRenderProps(children, (renderedChildren, { isSelected, selectionMode }) => (
@@ -138,6 +139,7 @@ const DropdownMenuSubTrigger = ({
   children,
   className,
   inset,
+  textValue = textValueOf(children),
   ...props
 }: MenuItemPrimitiveProps & {
   inset?: boolean
@@ -149,7 +151,7 @@ const DropdownMenuSubTrigger = ({
     )}
     data-inset={inset}
     data-slot="dropdown-menu-sub-trigger"
-    {...textValueProps(children)}
+    textValue={textValue}
     {...props}
   >
     {composeRenderProps(children, (renderedChildren) => (

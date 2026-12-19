@@ -98,15 +98,13 @@ const FieldDescription = ({ className, ...props }: ComponentProps<"p">) => (
   />
 )
 
-const WITH_CONTENT = { "data-content": "true" } as const
-
 const FieldSeparator = ({ children, className, ...props }: ComponentProps<"div">) => {
   const hasContent = isRenderable(children)
 
   return (
     <div
       className={cn("relative -my-2 h-5 text-sm group-data-[variant=outline]/field-group:-mb-2", className)}
-      {...(hasContent && WITH_CONTENT)}
+      data-content={hasContent}
       data-slot="field-separator"
       {...props}
     >
@@ -120,37 +118,8 @@ const FieldSeparator = ({ children, className, ...props }: ComponentProps<"div">
   )
 }
 
-const NO_ERRORS = [] as const
-
-const FieldError = ({
-  children,
-  className,
-  errors = NO_ERRORS,
-  ...props
-}: ComponentProps<"div"> & {
-  errors?: readonly { message?: string }[]
-}) => {
-  const hasChildren = isRenderable(children)
-  const messages = [...new Set(errors.map(({ message = "" }) => message))].filter((message) => message.length > 0)
-  const [firstMessage, ...otherMessages] = messages
-
-  if (!hasChildren && messages.length === 0) {
-    return
-  }
-
-  return (
-    <div className={cn("text-sm font-normal text-destructive", className)} data-slot="field-error" role="alert" {...props}>
-      {hasChildren && children}
-      {!hasChildren && otherMessages.length === 0 && firstMessage}
-      {!hasChildren && otherMessages.length > 0 && (
-        <ul className="ml-4 flex list-disc flex-col gap-1">
-          {messages.map((message) => (
-            <li key={message}>{message}</li>
-          ))}
-        </ul>
-      )}
-    </div>
-  )
-}
+const FieldError = ({ className, ...props }: ComponentProps<"div">) => (
+  <div className={cn("text-sm font-normal text-destructive", className)} data-slot="field-error" role="alert" {...props} />
+)
 
 export { Field, FieldContent, FieldDescription, FieldError, FieldGroup, FieldLabel, FieldLegend, FieldSeparator, FieldSet, FieldTitle }

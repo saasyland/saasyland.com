@@ -28,7 +28,7 @@ import {
 
 import { cn } from "~/src/lib/cn"
 import { isRenderable } from "~/src/lib/renderable-node"
-import { textValueProps } from "~/src/lib/text-value"
+import { textValueOf } from "~/src/lib/text-value"
 
 import { FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { InputGroup, InputGroupAddon, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
@@ -152,14 +152,19 @@ const SelectLabel = ({ className, ...props }: Readonly<HeaderProps>) => (
   <HeaderPrimitive className={cn("px-1.5 py-1 text-spec text-muted-foreground", className)} data-slot="select-label" {...props} />
 )
 
-const SelectItem = <TValue extends object>({ children, className, ...props }: Readonly<ListBoxItemProps<TValue>>) => (
+const SelectItem = <TValue extends object>({
+  children,
+  className,
+  textValue = textValueOf(children),
+  ...props
+}: Readonly<ListBoxItemProps<TValue>>) => (
   <ListBoxItemPrimitive
     className={cn(
       "relative flex w-full cursor-default items-center gap-1.5 rounded-sm py-1.5 pr-8 pl-2 text-sm outline-hidden select-none focus:bg-accent focus:text-accent-foreground not-data-[variant=destructive]:focus:**:text-accent-foreground data-focused:bg-accent data-focused:text-accent-foreground data-hovered:bg-accent data-hovered:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 *:[span]:last:flex *:[span]:last:items-center *:[span]:last:gap-2",
       className,
     )}
     data-slot="select-item"
-    {...textValueProps(children)}
+    textValue={textValue}
     {...props}
   >
     {composeRenderProps(children, (renderedChildren, { isSelected }) => (

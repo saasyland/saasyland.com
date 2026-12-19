@@ -1,17 +1,17 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { textValueProps } from "~/src/lib/text-value"
+import { textValueOf } from "~/src/lib/text-value"
 
-describe("textValueProps", () => {
+describe("textValueOf", () => {
   it("reads the text value from text children", () => {
-    expect(textValueProps("Rename the file")).toStrictEqual({ textValue: "Rename the file" })
+    expect(textValueOf("Rename the file")).toBe("Rename the file")
   })
 
   it("reads the text value from a number child", () => {
-    expect(textValueProps(25)).toStrictEqual({ textValue: "25" })
+    expect(textValueOf(25)).toBe("25")
   })
 
-  it("leaves the text value out for children that are not text", () => {
-    expect(textValueProps(["Rename", "the file"])).toStrictEqual({})
+  it("is empty for children that are not text", () => {
+    expect(textValueOf(["Rename", "the file"])).toBe("")
   })
 })

@@ -22,7 +22,7 @@ import {
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
-import { textValueProps } from "~/src/lib/text-value"
+import { textValueOf } from "~/src/lib/text-value"
 
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 import { InputGroup, InputGroupAddon } from "~/src/presentation/components/shadcn/input-group"
@@ -137,14 +137,19 @@ const CommandSeparator = ({ className, ...props }: Readonly<SeparatorProps>) => 
   <Separator className={cn("-mx-1 h-px bg-border", className)} data-slot="command-separator" {...props} />
 )
 
-const CommandItem = <TValue extends object>({ children, className, ...props }: Readonly<MenuItemProps<TValue>>) => (
+const CommandItem = <TValue extends object>({
+  children,
+  className,
+  textValue = textValueOf(children),
+  ...props
+}: Readonly<MenuItemProps<TValue>>) => (
   <MenuItem
     className={cn(
       "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-focused:bg-muted data-focused:text-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-focused:*:[svg]:text-foreground data-selected:*:[svg]:text-foreground",
       className,
     )}
     data-slot="command-item"
-    {...textValueProps(children)}
+    textValue={textValue}
     {...props}
   >
     {composeRenderProps(children, (renderedChildren) => (

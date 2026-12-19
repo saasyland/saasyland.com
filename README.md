@@ -495,11 +495,11 @@ PageSpeed Insights results for `https://saasyland.com/`, measured on 2 December 
 
 **Mobile** (emulated Moto G Power, Slow 4G throttling)
 
-![PageSpeed Insights mobile scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-mobile.png)
+![PageSpeed Insights mobile scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed/mobile.png)
 
 **Desktop**
 
-![PageSpeed Insights desktop scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed-desktop.png)
+![PageSpeed Insights desktop scores: Performance 100, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 3/3](.github/assets/pagespeed/desktop.png)
 
 | Metric                   | Mobile | Desktop |
 | ------------------------ | ------ | ------- |
@@ -1099,7 +1099,7 @@ bun run start:test --port 3021
 bun run readme:media --base-url http://127.0.0.1:3021
 ```
 
-`readme:media` writes `.github/assets/landing-page-tour.webp`, `workspace-tour.webp`, `admin-console-tour.webp`, `landing-page.jpg` and `features-page.webp`. The test build's GitHub double answers with a fixed star count, so `VITE_GITHUB_TEST_STAR_COUNT` gives the build the repository's real one, and `readme:media` stops before it records anything when the landing page shows another count than GitHub. For the walks through the workspace and the console it signs in on the sign-in page with the seeded test accounts, a customer with a Complete licence and the administrator, and clicks through each page with a drawn pointer. The tours slow the page's animations and videos while they record and time each frame by the page's slowed clock, so a frame is on time unless its screenshot takes longer than a frame's time on that clock, and the frames after a slower one catch up with the tour's plan. They encode the frames with `img2webp` from libwebp (`brew install webp`), lowering the quality step by step when a file comes out too large for a README.
+`readme:media` writes every picture of `README_MEDIA` in `src/platform/readme-tour.ts` into `.github/assets/`: the tours of the landing page, the workspace and the admin console, the full landing page, and screenshots of the features page, a docs page, the blog, the workspace and the admin console. The README shows no other picture from that folder, which `src/__test__/readme.test.ts` checks, so one run refreshes them all; the PageSpeed Insights results in `.github/assets/pagespeed/` are screenshots of PageSpeed Insights. The test build's GitHub double answers with a fixed star count, so `VITE_GITHUB_TEST_STAR_COUNT` gives the build the repository's real one, and `readme:media` stops before it records anything when the landing page shows another count than GitHub. For the workspace and the console it signs in on the sign-in page with the seeded test accounts, a customer with a Complete licence and the administrator, and, for the tours, clicks through each page with a drawn pointer; the console's screenshots open an order's **Refund** dialog and fill in a draft post in the blog editor. The tours slow the page's animations and videos while they record and time each frame by the page's slowed clock, so a frame is on time unless its screenshot takes longer than a frame's time on that clock, and the frames after a slower one catch up with the tour's plan. They encode the frames with `img2webp` from libwebp (`brew install webp`), lowering the quality step by step when a file comes out too large for a README.
 
 </details>
 

@@ -1,7 +1,30 @@
+import type { Locator, Page } from "@playwright/test"
+
 export const HALF = 0.5
 
+export const README_MEDIA_DIRECTORY = ".github/assets"
+
+export const README_MEDIA = {
+  ADMIN_BLOG_EDITOR: "admin-blog-editor.webp",
+  ADMIN_CONSOLE_TOUR: "admin-console-tour.webp",
+  ADMIN_COURSES: "admin-courses.webp",
+  ADMIN_DASHBOARD: "admin-dashboard.webp",
+  ADMIN_DASHBOARD_CHARTS: "admin-dashboard-charts.webp",
+  ADMIN_ORDER_REFUND: "admin-order-refund.webp",
+  ADMIN_USERS: "admin-users.webp",
+  BLOG: "blog.webp",
+  DOCS_PAGE: "docs-page.webp",
+  FEATURES_PAGE: "features-page.webp",
+  LANDING_PAGE: "landing-page.jpg",
+  LANDING_PAGE_TOUR: "landing-page-tour.webp",
+  WORKSPACE_BILLING: "workspace-billing.webp",
+  WORKSPACE_LICENSE: "workspace-license.webp",
+  WORKSPACE_OVERVIEW: "workspace-overview.webp",
+  WORKSPACE_SETTINGS: "workspace-settings.webp",
+  WORKSPACE_TOUR: "workspace-tour.webp",
+} as const
+
 export const TOUR = {
-  FILE: "landing-page-tour.webp",
   FPS: 15,
   HERO_HOLD_SECONDS: 2.5,
   MAX_MEBIBYTES: 5,
@@ -97,4 +120,45 @@ export const cursorOverlay = ({
   })
 
   return Buffer.from(`<svg ${canvas}>${shadow}${rippleRing({ point: pointer, ripple })}${arrow}</svg>`)
+}
+
+interface PageShot {
+  readonly file: string
+  readonly path: string
+  readonly ready?: (page: Page) => Promise<void>
+  readonly top?: number
+}
+
+export interface View {
+  readonly hold: number
+  readonly top: number
+}
+
+export interface WorkspaceStop {
+  readonly open?: (page: Page) => Locator
+  readonly views: readonly View[]
+}
+
+interface SecondStep {
+  readonly at: string
+  readonly code: () => string
+}
+
+export interface SignIn {
+  readonly email: string
+  readonly from: string
+  readonly password: string
+  readonly secondStep?: SecondStep
+  readonly to: string
+}
+
+export interface WorkspaceTour {
+  readonly file: string
+  readonly signIn: SignIn
+  readonly stops: readonly WorkspaceStop[]
+}
+
+export interface ShotSession {
+  readonly shots: readonly PageShot[]
+  readonly signIn?: SignIn
 }

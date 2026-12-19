@@ -42,7 +42,7 @@ A refused request on any auth page, such as a wrong password, a used reset link,
 
 Every form and Better Auth endpoint that takes an email address accepts up to <RepositoryFact name="emailMaxLength" /> characters (`EMAIL_MAX_LENGTH` in `auth.constants.ts`), the longest address RFC 5321 lets a mail server deliver.
 
-Above its form, `/auth/sign-up` renders `SignUpIntro` (`custom/auth/sign-up-intro.tsx`), which shows the first of its intros that applies to `redirect` in place of the page's description, and `SignUpPending` draws that intro's skeleton with `SignUpIntroPending`. `SIGN_UP_INTROS`, beside `SignUpIntroPending` in `custom/auth/sign-up-intro-pending.tsx`, names each intro's `key`, its skeleton and the redirects it applies to, and `sign-up-intro.tsx` gives each key its intro. The only intro is the licence feature's order summary of a tier picked on the landing page ([Licences](/docs/features/licences)); a site built without the licence feature keeps the description.
+Above its form, `/auth/sign-up` renders `SignUpIntro` (`custom/auth/sign-up-intro.tsx`), which shows the first of its intros that applies to `redirect` in place of the page's description, and `SignUpPending` draws that intro's skeleton with `SignUpIntroPending`. `signUpIntroFor` in `src/lib/sign-up-intro.ts` finds it from the `key` of each intro and the redirects it applies to; `sign-up-intro.tsx` gives each key its intro, and `sign-up-intro-pending.tsx` its skeleton. The only intro is the licence feature's order summary of a tier picked on the landing page ([Licences](/docs/features/licences)); a site built without the licence feature keeps the description.
 
 ## Route guards
 

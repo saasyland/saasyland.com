@@ -35,7 +35,7 @@ const serveCachedImage = async ({ image, url }: { readonly image: StoredImage; r
   const cacheKey = new Request(url)
 
   const cached = await cache.match(cacheKey)
-  if (cached !== undefined) {
+  if (cached) {
     return cached
   }
 

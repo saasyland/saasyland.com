@@ -6,6 +6,8 @@ import {
   type BreadcrumbItem,
   HOME_BREADCRUMB,
   NOFOLLOW,
+  OPEN_GRAPH_TYPE,
+  type OpenGraphType,
   ROBOTS,
   SCHEMA_CONTEXT,
   SEARCH_SNIPPET_COLUMNS,
@@ -138,13 +140,14 @@ export const toOpenGraphLocale = (locale: SupportedLocale): string => locale.rep
 
 const fitsSearchTitle = (title: string): boolean => snippetColumns(title) <= SEARCH_SNIPPET_COLUMNS.TITLE
 
-export const buildTitle = ({ locale, title }: { locale: SupportedLocale; title: string }): string => {
+export const buildTitle = ({ locale, title }: { readonly locale: SupportedLocale; readonly title: string }): string => {
   const branded = `${title}${TITLE_SEPARATORS[locale]}${APP_NAME}`
 
   return fitsSearchTitle(branded) ? branded : title
 }
 
-export const fittingTitle = ({ full, short }: { full: string; short: string }): string => (fitsSearchTitle(full) ? full : short)
+export const fittingTitle = ({ full, short }: { readonly full: string; readonly short: string }): string =>
+  fitsSearchTitle(full) ? full : short
 
 export const socialImagePath = (canonicalPath: string): string => {
   const name = canonicalPath === ROUTES.HOME ? HOME_IMAGE_NAME : canonicalPath
@@ -176,7 +179,7 @@ const socialImage = ({
     return { ...card, alt: APP_NAME, path: SOCIAL_IMAGE.SITE_PATH }
   }
 
-  const text = [title, section, APP_NAME].filter((part) => part !== undefined)
+  const text = [title, section, APP_NAME].flatMap((part) => part ?? [])
 
   return { ...card, alt: text.join(TITLE_SEPARATORS[locale]), path: socialImagePath(canonicalPath) }
 }
@@ -205,15 +208,22 @@ const articleTimes = (dates: PostDates): { readonly content: string; readonly pr
 export const absoluteUrl = ({ baseUrl, path }: { readonly baseUrl: string; readonly path: string }): string =>
   new URL(path, baseUrl).toString()
 
-export const localizedUrl = ({ baseUrl, locale, pathname }: { baseUrl: string; locale: SupportedLocale; pathname: string }): string =>
-  absoluteUrl({ baseUrl, path: localizePathname({ locale, pathname }) })
+export const localizedUrl = ({
+  baseUrl,
+  locale,
+  pathname,
+}: {
+  readonly baseUrl: string
+  readonly locale: SupportedLocale
+  readonly pathname: string
+}): string => absoluteUrl({ baseUrl, path: localizePathname({ locale, pathname }) })
 
 export interface PageAuthor {
   readonly name: string
   readonly pathname: string
 }
 
-const authorMeta = ({ author, locale }: { author: PageAuthor; locale: SupportedLocale }) => [
+const authorMeta = ({ author, locale }: { readonly author: PageAuthor; readonly locale: SupportedLocale }) => [
   { content: author.name, name: "author" },
   { content: localizedUrl({ baseUrl: APP_URL, locale, pathname: author.pathname }), property: "article:author" },
 ]
@@ -234,9 +244,9 @@ const sequenceLink = ({
   pathname,
   rel,
 }: {
-  locale: SupportedLocale
-  pathname: string | undefined
-  rel: SequenceLink["rel"]
+  readonly locale: SupportedLocale
+  readonly pathname: string | undefined
+  readonly rel: SequenceLink["rel"]
 }): SequenceLink[] => (pathname === undefined ? [] : [{ href: `${APP_URL}${localizePathname({ locale, pathname })}`, rel }])
 
 export const buildPageHead = ({
@@ -250,7 +260,7 @@ export const buildPageHead = ({
   section,
   sequence = {},
   title,
-  type = "website",
+  type = OPEN_GRAPH_TYPE.WEBSITE,
 }: {
   readonly author?: PageAuthor | undefined
   readonly dates?: PostDates | undefined
@@ -262,7 +272,7 @@ export const buildPageHead = ({
   readonly section?: string | undefined
   readonly sequence?: PageSequence | undefined
   readonly title?: string | undefined
-  readonly type?: "article" | "profile" | "website"
+  readonly type?: OpenGraphType
 }) => {
   const canonicalPath = localizePathname({ locale, pathname })
   const pageTitle = title === undefined ? APP_NAME : buildTitle({ locale, title })
@@ -287,8 +297,8 @@ export const buildPageHead = ({
       { content: `${APP_URL}${canonicalPath}`, property: "og:url" },
       { content: toOpenGraphLocale(locale), property: "og:locale" },
       ...(section === undefined ? [] : [{ content: section, property: "article:section" }]),
-      ...(dates === undefined ? [] : articleTimes(dates)),
-      ...(author === undefined ? [] : authorMeta({ author, locale })),
+      ...(dates ? articleTimes(dates) : []),
+      ...(author ? authorMeta({ author, locale }) : []),
       { content: imageUrl, property: "og:image" },
       { content: image.type, property: "og:image:type" },
       { content: String(image.width), property: "og:image:width" },
@@ -310,7 +320,7 @@ export interface PageLoaderData {
 
 export const pageHead =
   (pathname: string) =>
-  ({ loaderData }: { loaderData?: PageLoaderData | undefined }) =>
+  ({ loaderData }: { readonly loaderData?: PageLoaderData | undefined }) =>
     buildPageHead({ ...loaderData?.metadata, locale: loaderData?.locale, pathname })
 
 export const breadcrumbList = ({
@@ -365,7 +375,7 @@ export const buildWebPageStructuredData = ({
         description,
         inLanguage: locale,
         isPartOf: { "@id": WEBSITE_ID },
-        ...(mainEntity === undefined ? {} : { mainEntity }),
+        ...(mainEntity && { mainEntity }),
         name: title,
         url,
       },

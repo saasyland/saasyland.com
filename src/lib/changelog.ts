@@ -127,7 +127,13 @@ const mergesOf = (commits: readonly LoggedCommit[]): ReadonlyMap<string, Merge> 
   return new Map(merges)
 }
 
-const readMerges = ({ cwd, upcomingRelease }: { cwd: string; upcomingRelease: string | undefined }): ReadonlyMap<string, Merge> => {
+const readMerges = ({
+  cwd,
+  upcomingRelease,
+}: {
+  readonly cwd: string
+  readonly upcomingRelease: string | undefined
+}): ReadonlyMap<string, Merge> => {
   if (git({ args: ["rev-parse", "--is-shallow-repository"], cwd }) === SHALLOW_REPOSITORY) {
     throw new Error(
       `The changelog dates each entry by the commit that brought it to main, and ${cwd} is a shallow clone: run git fetch --unshallow`,
@@ -139,7 +145,7 @@ const readMerges = ({ cwd, upcomingRelease }: { cwd: string; upcomingRelease: st
   return mergesOf(withUpcomingRelease({ commits, upcomingRelease }))
 }
 
-const readEntries = async ({ cwd, locale }: { cwd: string; locale: string }): Promise<ChangelogEntry[]> => {
+const readEntries = async ({ cwd, locale }: { readonly cwd: string; readonly locale: string }): Promise<ChangelogEntry[]> => {
   const directory = join(cwd, CHANGELOG_DIRECTORY)
   const suffix = `.${locale}.mdx`
   const files = await readdir(directory)
@@ -159,9 +165,9 @@ export const readChangelog = async ({
   locale,
   upcomingRelease,
 }: {
-  cwd: string
-  locale: string
-  upcomingRelease?: string | undefined
+  readonly cwd: string
+  readonly locale: string
+  readonly upcomingRelease?: string | undefined
 }): Promise<Changelog> => {
   const merges = readMerges({ cwd, upcomingRelease })
   const entries = await readEntries({ cwd, locale })
@@ -170,7 +176,7 @@ export const readChangelog = async ({
     .flatMap((entry) => {
       const merge = merges.get(entry.key)
 
-      return merge === undefined ? [] : [{ entry: { ...entry, release: merge.release }, time: merge.time }]
+      return merge ? [{ entry: { ...entry, release: merge.release }, time: merge.time }] : []
     })
     .toSorted((first, second) => second.time - first.time)
 
@@ -217,7 +223,7 @@ const unreleasedProblems = ({ entries, rule }: { readonly entries: readonly Chan
       `${CHANGELOG_DIRECTORY}/${key}.<locale>.mdx matches no commit on main, so the changelog would list it as unreleased; ${rule}. Delete the entry of a pull request that was closed without merging.`,
   )
 
-export const unreleasedEntryProblems = ({ changelog, run }: { changelog: Changelog; run: ChangelogRun }): string[] => {
+export const unreleasedEntryProblems = ({ changelog, run }: { readonly changelog: Changelog; readonly run: ChangelogRun }): string[] => {
   const awaited = PULL_REQUEST_REF.exec(run.ref)?.groups?.["number"]
 
   if (awaited !== undefined && run.baseRef === GITHUB_MAIN_BRANCH) {

@@ -12,17 +12,11 @@ interface DocsContentProps extends Partial<Pick<ComponentProps<typeof DocsArticl
   readonly page: Pick<DocsPage, "description" | "modified" | "path" | "title">
 }
 
-export const DocsContent = ({ page, toc, tocTitle }: DocsContentProps): JSX.Element => {
-  const { body: Mdx, toc: pageToc } = useDocsContent(page.path)
+export const DocsContent = ({ page, ...contents }: DocsContentProps): JSX.Element => {
+  const { body: Mdx, toc } = useDocsContent(page.path)
 
   return (
-    <DocsArticle
-      description={page.description}
-      footer={<DocsPageSource page={page} />}
-      title={page.title}
-      toc={toc ?? pageToc}
-      tocTitle={tocTitle}
-    >
+    <DocsArticle description={page.description} footer={<DocsPageSource page={page} />} title={page.title} toc={toc} {...contents}>
       <Mdx components={mdxComponents} />
     </DocsArticle>
   )

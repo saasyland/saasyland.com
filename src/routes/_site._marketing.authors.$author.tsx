@@ -139,7 +139,7 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
   },
 
   head: ({ loaderData, match }) => {
-    if (isNotFound(match.error) || loaderData === undefined) {
+    if (isNotFound(match.error) || !loaderData) {
       return notFoundHead(getCurrentLocale())
     }
 

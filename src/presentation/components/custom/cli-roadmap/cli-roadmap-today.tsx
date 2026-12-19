@@ -18,7 +18,7 @@ const TODAY: readonly (readonly [string, ...string[]])[] = [
   [CHOICE_GROUP.EXTRAS],
 ]
 
-const strong = (chunks: ReactNode): JSX.Element => <strong>{chunks}</strong>
+const STRONG_TAGS = { b: (chunks: ReactNode) => <strong>{chunks}</strong> }
 
 export const CliRoadmapToday = (): JSX.Element => {
   const t = useTranslations("stack.repository-facts.roadmap")
@@ -32,7 +32,7 @@ export const CliRoadmapToday = (): JSX.Element => {
   return (
     <ul>
       {generated.map((choiceIds) => (
-        <li key={choiceIds[0]}>{t.rich(`today.${choiceIds[0]}`, { ...optionsOf(choiceIds), b: strong })}</li>
+        <li key={choiceIds[0]}>{t.rich(`today.${choiceIds[0]}`, { ...optionsOf(choiceIds), ...STRONG_TAGS })}</li>
       ))}
     </ul>
   )

@@ -18,7 +18,7 @@ export const HighlightItem = ({ children, className, id, isDisabled = false }: H
 
   const enter = (): void => {
     if (isDisabled) {
-      setHovered(undefined)
+      setHovered("")
 
       return
     }
@@ -28,7 +28,7 @@ export const HighlightItem = ({ children, className, id, isDisabled = false }: H
 
   const focus = (event: FocusEvent<HTMLElement>): void => {
     if (isDisabled || event.currentTarget.querySelector(":focus-visible") === null) {
-      setFocused(undefined)
+      setFocused("")
 
       return
     }
@@ -43,7 +43,7 @@ export const HighlightItem = ({ children, className, id, isDisabled = false }: H
         onFocus={focus}
         onMouseEnter={enter}
       >
-        <HighlightGlow id={id} />
+        <HighlightGlow itemId={id} />
         {children}
       </div>
     )
@@ -53,7 +53,7 @@ export const HighlightItem = ({ children, className, id, isDisabled = false }: H
 
   return (
     <Item className={cn("relative", className)} onFocus={focus} onMouseEnter={enter}>
-      <HighlightGlow id={id} />
+      <HighlightGlow itemId={id} />
       {children}
     </Item>
   )

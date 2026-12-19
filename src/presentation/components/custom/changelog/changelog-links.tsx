@@ -8,7 +8,7 @@ const SHORT_COMMIT_LENGTH = 7
 
 export type ChangelogLinksProps = ({ readonly commit: string } | { readonly pullRequest: string }) & { readonly release?: string }
 
-export const ChangelogLinks = (props: ChangelogLinksProps): JSX.Element => {
+export const ChangelogLinks = ({ release = "", ...props }: ChangelogLinksProps): JSX.Element => {
   const t = useTranslations("components.custom.changelog-links")
 
   return (
@@ -26,11 +26,11 @@ export const ChangelogLinks = (props: ChangelogLinksProps): JSX.Element => {
           {props.commit.slice(0, SHORT_COMMIT_LENGTH)}
         </a>
       )}
-      {props.release !== undefined && (
+      {release.length > 0 && (
         <>
           {" "}
-          <a aria-label={t("release", { tag: props.release })} href={`${APP_GITHUB_URL}/releases/tag/${props.release}`}>
-            {props.release}
+          <a aria-label={t("release", { tag: release })} href={`${APP_GITHUB_URL}/releases/tag/${release}`}>
+            {release}
           </a>
         </>
       )}

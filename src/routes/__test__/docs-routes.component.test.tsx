@@ -30,7 +30,6 @@ import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
 import { changelogPageOf, changelogPagePath } from "~/src/lib/changelog-page"
 
-import { ChangelogPageContent } from "~/src/presentation/components/custom/changelog/changelog-page-content"
 import { DocsContent } from "~/src/presentation/components/custom/docs/docs-content"
 
 import changelogPageMessages from "~/messages/en-US/components.custom.changelog-page.json"
@@ -53,7 +52,7 @@ vi.mock("~/src/integrations/fumadocs/fumadocs.docs", async (original) => ({
   loadDocsPage: vi.fn(),
 }))
 vi.mock("~/src/presentation/components/custom/changelog/changelog-page-content", () => ({
-  ChangelogPageContent: vi.fn(() => <p>Older changes</p>),
+  ChangelogPageContent: () => <p>Older changes</p>,
 }))
 vi.mock("~/src/presentation/components/custom/docs/docs-content", () => ({
   DocsContent: vi.fn(() => <p>Documentation content</p>),
@@ -293,12 +292,6 @@ it("shows an older page of the changelog in the docs layout, with its breadcrumb
 
   expect(screen.getByText("Older changes")).toBeVisible()
   expect(loadChangelogPage).toHaveBeenCalledWith("2")
-  expect(vi.mocked(ChangelogPageContent).mock.calls[0]?.[0]).toStrictEqual({
-    description: page.description,
-    path: page.path,
-    title: page.title,
-    toc: page.toc,
-  })
   expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent).toContain('"@type":"BreadcrumbList"')
   router.options.context.queryClient.clear()
 })

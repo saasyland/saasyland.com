@@ -71,7 +71,7 @@ const CoursesPage = (): JSX.Element => {
         <h1 className="max-w-[20ch] text-headline-peak text-balance text-foreground">{t("catalogue.title")}</h1>
         <p className="mt-6 max-w-2xl text-lead text-pretty text-muted-foreground">{t("catalogue.description", { offer })}</p>
 
-        {featured === undefined && (
+        {!featured && (
           <div className="mt-14 border-y border-border py-10 md:mt-20">
             <h2 className="text-title text-balance text-foreground">{t("catalogue.empty.title")}</h2>
             <p className="mt-2 max-w-2xl text-body text-pretty text-muted-foreground">
@@ -80,7 +80,7 @@ const CoursesPage = (): JSX.Element => {
           </div>
         )}
 
-        {featured !== undefined && (
+        {featured && (
           <>
             <StructuredData
               data={catalogueStructuredData({

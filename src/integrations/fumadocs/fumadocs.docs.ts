@@ -39,7 +39,7 @@ export const loadDocsPage = async (splat = ""): Promise<DocsPage> => {
   const [{ preloadDocsContent }, pages] = await Promise.all([import("~/src/lib/docs-content"), loadDocsPages(getCurrentLocale())])
   const page = new Map(Object.entries(pages)).get(splat)
 
-  if (page === undefined) {
+  if (!page) {
     throw notFound()
   }
 
@@ -113,7 +113,7 @@ export const loadChangelogPage = async (pageParam: string): Promise<ChangelogPag
   const pages = changelogPageCount(CHANGELOG_DAYS[locale].length)
   const changelog = new Map(Object.entries(docsPages)).get(CHANGELOG_SPLAT)
 
-  if (!PAGE_NUMBER.test(pageParam) || page <= CHANGELOG_FIRST_PAGE || page > pages || changelog === undefined) {
+  if (!PAGE_NUMBER.test(pageParam) || page <= CHANGELOG_FIRST_PAGE || page > pages || !changelog) {
     throw notFound()
   }
 
@@ -163,7 +163,7 @@ export const docsStructuredData = ({
   breadcrumbs,
   description,
   locale,
-  modified,
+  modified = "",
   pathname,
   title,
 }: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "modified" | "pathname" | "title">): StructuredDataNode => {
@@ -176,7 +176,7 @@ export const docsStructuredData = ({
         "@id": `${url}#article`,
         "@type": "TechArticle",
         author: ORGANIZATION_REFERENCE,
-        ...(modified === undefined ? {} : { dateModified: modified }),
+        ...(modified.length > 0 && { dateModified: modified }),
         description,
         headline: title,
         inLanguage: locale,

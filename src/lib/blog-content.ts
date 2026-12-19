@@ -4,7 +4,7 @@ type CompiledBlogPost = NonNullable<ReturnType<typeof blogPosts.get>>
 
 export const compiledBlogPost = (path: string): CompiledBlogPost => {
   const post = blogPosts.get(path)
-  if (post === undefined) {
+  if (!post) {
     throw new Error(`No compiled blog post at ${path}`)
   }
 

@@ -304,6 +304,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/presentation/components/custom/admin/__test__/{assign-order-form,license-counts,license-machines,unlicensed-orders,user-license,user-license-actions,user-withdrawals}.component.test.tsx",
       "src/presentation/components/custom/admin/__test__/license.fixtures.ts",
       "src/presentation/components/custom/{activation-limit,pricing,tier-price,withdrawal-form,withdrawal-link,withdrawal-pending}.tsx",
+      "src/presentation/components/custom/withdrawal/withdrawal-form-pending.tsx",
       "src/presentation/components/custom/landing-page/components/tier-sign-up-link.tsx",
       "src/presentation/components/custom/__test__/{activation-limit,tier-price,withdrawal-form,withdrawal-link,withdrawal-pending}.component.test.tsx",
       "src/hooks/use-{license-key,pending-license-view,tier-prices}.ts",

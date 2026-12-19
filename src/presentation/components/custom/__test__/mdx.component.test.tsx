@@ -38,6 +38,12 @@ describe("MDX components", () => {
     expect(screen.getByRole("link", { name: /Related post/u })).toHaveAttribute("href", expected)
   })
 
+  it("renders a card without an address as plain text", () => {
+    render(<Card title="Related post" />)
+    expect(screen.getByRole("heading", { name: "Related post" })).toBeInTheDocument()
+    expect(screen.queryByRole("link")).toBeNull()
+  })
+
   it("renders fenced code through the code block component", () => {
     render(
       <Pre>

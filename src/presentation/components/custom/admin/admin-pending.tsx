@@ -70,8 +70,8 @@ const BreadcrumbDivider = (): JSX.Element => (
 export const AdminPending = (): JSX.Element => {
   const pathname = useLocation({ select: (location) => deLocalizePathname(location.pathname) })
   const Page = usePendingRoute("/admin")?.options.pendingComponent
-  const [, section, action] = pathname.split("/").filter(Boolean)
-  const hasSection = ADMIN_SIDEBAR_URLS.has(section === undefined ? ROUTES.ADMIN.INDEX : `${ROUTES.ADMIN.INDEX}/${section}`)
+  const [, section = "", action = ""] = pathname.split("/").filter(Boolean)
+  const hasSection = ADMIN_SIDEBAR_URLS.has(section.length > 0 ? `${ROUTES.ADMIN.INDEX}/${section}` : ROUTES.ADMIN.INDEX)
 
   return (
     <div className="flex h-svh w-full overflow-hidden">
@@ -92,7 +92,7 @@ export const AdminPending = (): JSX.Element => {
                   <Skeleton className="h-lh w-20 scale-y-70" />
                 </>
               )}
-              {hasSection && action !== undefined && (
+              {hasSection && action.length > 0 && (
                 <>
                   <BreadcrumbDivider />
                   <Skeleton className="h-lh w-16 scale-y-70" />

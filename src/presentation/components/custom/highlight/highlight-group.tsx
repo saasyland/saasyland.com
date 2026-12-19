@@ -4,17 +4,17 @@ import { HighlightContext, type HighlightElement } from "~/src/hooks/use-highlig
 
 import { cn } from "~/src/lib/cn"
 
-interface HighlightGroupProps extends Pick<ComponentProps<"div">, "children" | "className" | "style"> {
+interface HighlightGroupProps extends Pick<ComponentProps<"div">, "children" | "className"> {
   readonly element?: HighlightElement
   readonly name: string
 }
 
-export const HighlightGroup = ({ children, className, element = "div", name, style }: HighlightGroupProps): JSX.Element => {
-  const [hovered, setHovered] = useState<string>()
-  const [focused, setFocused] = useState<string>()
+export const HighlightGroup = ({ children, className, element = "div", name }: HighlightGroupProps): JSX.Element => {
+  const [hovered, setHovered] = useState("")
+  const [focused, setFocused] = useState("")
 
   const leave = (): void => {
-    setHovered(undefined)
+    setHovered("")
   }
 
   const blur = (event: FocusEvent<HTMLElement>): void => {
@@ -22,15 +22,15 @@ export const HighlightGroup = ({ children, className, element = "div", name, sty
       return
     }
 
-    setFocused(undefined)
+    setFocused("")
   }
 
-  const state = { element, lit: hovered ?? focused, name, setFocused, setHovered }
+  const state = { element, lit: hovered.length > 0 ? hovered : focused, name, setFocused, setHovered }
 
   if (element === "div") {
     return (
       <HighlightContext value={state}>
-        <div className={cn("isolate", className)} onBlur={blur} onMouseLeave={leave} style={style}>
+        <div className={cn("isolate", className)} onBlur={blur} onMouseLeave={leave}>
           {children}
         </div>
       </HighlightContext>
@@ -42,9 +42,7 @@ export const HighlightGroup = ({ children, className, element = "div", name, sty
   return (
     <HighlightContext value={state}>
       <div onBlur={blur} onMouseLeave={leave}>
-        <List className={cn("isolate", className)} style={style}>
-          {children}
-        </List>
+        <List className={cn("isolate", className)}>{children}</List>
       </div>
     </HighlightContext>
   )

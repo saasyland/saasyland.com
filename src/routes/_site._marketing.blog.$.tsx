@@ -119,7 +119,7 @@ const BlogPostPage = (): JSX.Element => {
             <RootProvider i18n={i18n} search={SEARCH} theme={THEME}>
               <Suspense fallback={<PostBodyPending />}>
                 <div className="typeset typeset-article">
-                  <BlogContent path={post.path} />
+                  <BlogContent />
                 </div>
               </Suspense>
             </RootProvider>
@@ -151,7 +151,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/$")({
     ])
 
     const post = posts.find(({ url }) => url === `${ROUTES.BLOG.INDEX}/${params._splat ?? ""}`)
-    if (post === undefined) {
+    if (!post) {
       throw notFound()
     }
 

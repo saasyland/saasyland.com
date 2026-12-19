@@ -6,14 +6,15 @@ export type HighlightElement = "div" | "dl" | "ol" | "ul"
 
 interface HighlightState {
   readonly element: HighlightElement
-  readonly lit?: string | undefined
+  readonly lit: string
   readonly name: string
-  readonly setFocused: (id?: string) => void
-  readonly setHovered: (id?: string) => void
+  readonly setFocused: (id: string) => void
+  readonly setHovered: (id: string) => void
 }
 
 export const HighlightContext = createContext<HighlightState>({
   element: "div",
+  lit: "",
   name: "",
   setFocused: noop,
   setHovered: noop,

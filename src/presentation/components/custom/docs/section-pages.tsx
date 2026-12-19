@@ -18,7 +18,7 @@ export const SectionPages = (): JSX.Element | undefined => {
       {folderPages(section).map((page) => (
         <li key={page.$id}>
           <DocsTreeLink page={page} />
-          {page.description !== undefined && <span>{page.description}</span>}
+          {Boolean(page.description) && <span>{page.description}</span>}
         </li>
       ))}
     </ul>

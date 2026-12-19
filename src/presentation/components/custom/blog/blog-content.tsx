@@ -1,11 +1,16 @@
 import type { JSX } from "react"
 
+import { getRouteApi } from "@tanstack/react-router"
+
 import { compiledBlogPost } from "~/src/lib/blog-content"
 
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 
-export const BlogContent = ({ path }: { readonly path: string }): JSX.Element => {
-  const { body: Mdx } = compiledBlogPost(path)
+const route = getRouteApi("/_site/_marketing/blog/$")
+
+export const BlogContent = (): JSX.Element => {
+  const { post } = route.useLoaderData()
+  const { body: Mdx } = compiledBlogPost(post.path)
 
   return <Mdx components={mdxComponents} />
 }

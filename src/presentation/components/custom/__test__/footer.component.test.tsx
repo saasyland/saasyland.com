@@ -84,7 +84,7 @@ describe("marketing footer", () => {
     )
     expect(within(footer).getByRole("link", { name: CONTACT_EMAIL })).toHaveAttribute("href", `mailto:${CONTACT_EMAIL}`)
     expect(within(footer).getByRole("textbox", { name: newsletterFormMessages.label })).toHaveAttribute("type", "email")
-    expect(within(footer).getByRole("link", { name: "Polski" })).toHaveAttribute("hreflang", "pl-PL")
+    expect(within(footer).getByRole("link", { hidden: true, name: "Polski" })).toHaveAttribute("hreflang", "pl-PL")
   })
 
   it.each([

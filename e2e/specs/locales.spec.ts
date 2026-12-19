@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs"
 
 import * as zod from "zod"
 
+import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json" with { type: "json" }
 import navigationMessages from "~/messages/en-US/components.custom.navigation.json" with { type: "json" }
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
@@ -25,14 +26,15 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
     await expect(page.locator("html")).toHaveAttribute("lang", locale)
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true)
-    const localeSwitch = page.locator("footer details")
-    await expect(localeSwitch).toHaveCount(1)
-    await localeSwitch.locator("summary").click()
-    await expect(localeSwitch).toHaveAttribute("open", "")
-    await expect(localeSwitch.getByRole("link")).toHaveCount(I18N.SUPPORTED_LOCALES.length)
-    await expect(localeSwitch.locator('a[aria-current="true"]')).toHaveAttribute("hreflang", locale)
+    const languageButton = page.locator("footer button[popovertarget]")
+    const languages = page.locator("footer [popover]")
+    await expect(languageButton).toHaveCount(1)
+    await languageButton.click()
+    await expect(languages).toBeVisible()
+    await expect(languages.getByRole("link")).toHaveCount(I18N.SUPPORTED_LOCALES.length)
+    await expect(languages.locator('a[aria-current="true"]')).toHaveAttribute("hreflang", locale)
     await page.keyboard.press("Escape")
-    await expect(localeSwitch).not.toHaveAttribute("open")
+    await expect(languages).toBeHidden()
     for (const slug of legalPages) {
       const messages = legalPageSchema.parse(JSON.parse(readFileSync(`messages/${locale}/pages.legal.${slug}.json`, "utf8")))
       await page.locator(`footer a[href="${prefix}/${slug}"]`).click()
@@ -72,12 +74,11 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
 test("choosing a language in the footer's switcher opens the same page in that language", async ({ appPage, page }) => {
   const path = "/docs/getting-started/installation"
   const choose = async (locale: SupportedLocale): Promise<void> => {
-    const localeSwitch = page.locator("footer details")
-    await localeSwitch.locator("summary").click()
-    await localeSwitch.locator(`a[hreflang="${locale}"]`).click()
+    await page.locator("footer button[popovertarget]").click()
+    await page.locator(`footer [popover] a[hreflang="${locale}"]`).click()
     await appPage.waitForAppReady()
     await expect(page.locator("html")).toHaveAttribute("lang", locale)
-    await expect(localeSwitch.locator('a[aria-current="true"]')).toHaveAttribute("hreflang", locale)
+    await expect(page.locator('footer [popover] a[aria-current="true"]')).toHaveAttribute("hreflang", locale)
   }
   await page.goto(path)
   await appPage.waitForAppReady()
@@ -90,20 +91,36 @@ test("choosing a language in the footer's switcher opens the same page in that l
   await expect(page).toHaveURL(path)
 })
 
+test("the footer's language menu opens and leads to the same page in another language with JavaScript turned off", async ({ pageWithoutJavaScript }) => {
+  const path = "/docs/getting-started/installation"
+  const languages = pageWithoutJavaScript.locator("footer [popover]")
+  await pageWithoutJavaScript.goto(path)
+
+  await pageWithoutJavaScript.locator("footer button[popovertarget]").click()
+  await expect(languages).toBeVisible()
+  await languages.locator(`a[hreflang="${SWITCHED_LOCALE}"]`).click()
+
+  await expect(pageWithoutJavaScript).toHaveURL(`/${SWITCHED_LOCALE}${path}`)
+  await expect(pageWithoutJavaScript.locator("html")).toHaveAttribute("lang", SWITCHED_LOCALE)
+})
+
 test("choosing a language in the header's globe opens the same page in that language", async ({ appPage, page }) => {
   const path = "/docs/getting-started/installation"
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.goto(path)
   await appPage.waitForAppReady()
 
-  const globe = page.getByRole("banner").locator("details")
-  await globe.locator("summary").click()
+  const globe = page.getByRole("banner").locator("[popover]")
+  await page
+    .getByRole("banner")
+    .getByRole("button", { exact: true, name: `${localeSwitcherMessages.label}: ${getLocaleName(I18N.DEFAULT_LOCALE)}` })
+    .click()
   await expect(globe.getByRole("link")).toHaveCount(I18N.SUPPORTED_LOCALES.length)
   await globe.locator(`a[hreflang="${SWITCHED_LOCALE}"]`).click()
 
   await expect(page).toHaveURL(`/${SWITCHED_LOCALE}${path}`)
   await expect(page.locator("html")).toHaveAttribute("lang", SWITCHED_LOCALE)
-  await expect(page.getByRole("banner").locator('details a[aria-current="true"]')).toHaveAttribute("hreflang", SWITCHED_LOCALE)
+  await expect(globe.locator('a[aria-current="true"]')).toHaveAttribute("hreflang", SWITCHED_LOCALE)
 })
 
 test("choosing a language in the mobile menu opens the same page in that language", async ({ appPage, page }) => {

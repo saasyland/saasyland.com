@@ -1,4 +1,4 @@
-import { type CSSProperties, type ComponentProps, type ReactNode, createContext, use } from "react"
+import { type ComponentProps, type ReactNode, createContext, use } from "react"
 
 import {
   Label as LabelPrimitive,
@@ -11,11 +11,6 @@ import {
 import { cn } from "~/src/lib/cn"
 
 const PROGRESS_FULL_PERCENT = 100
-const PROGRESS_WIDTH_STEPS = 101
-
-const PROGRESS_WIDTH_STYLES: Record<number, CSSProperties> = Object.fromEntries(
-  Array.from({ length: PROGRESS_WIDTH_STEPS }, (_, percentage) => [percentage, { width: `${String(percentage)}%` }]),
-)
 
 const ProgressContext = createContext<ProgressBarRenderProps | undefined>(undefined)
 
@@ -58,17 +53,10 @@ const ProgressTrack = ({ className, ...props }: ComponentProps<"span">) => (
 )
 
 const ProgressIndicator = ({ className, ...props }: Omit<ComponentProps<"span">, "style">) => {
-  const { isIndeterminate, percentage = 0 } = useProgress()
-  const widthPercent = isIndeterminate ? PROGRESS_FULL_PERCENT : Math.min(PROGRESS_FULL_PERCENT, Math.max(0, Math.round(percentage)))
+  const { percentage = PROGRESS_FULL_PERCENT } = useProgress()
+  const style = { width: `${String(percentage)}%` }
 
-  return (
-    <span
-      className={cn("h-full bg-primary transition-all", className)}
-      data-slot="progress-indicator"
-      style={PROGRESS_WIDTH_STYLES[widthPercent] ?? PROGRESS_WIDTH_STYLES[0]}
-      {...props}
-    />
-  )
+  return <span className={cn("h-full bg-primary transition-all", className)} data-slot="progress-indicator" style={style} {...props} />
 }
 
 const ProgressLabel = ({ className, ...props }: Readonly<LabelProps>) => (
@@ -86,7 +74,7 @@ const ProgressValue = ({
 
   return (
     <span className={cn("ml-auto text-sm text-muted-foreground tabular-nums", className)} data-slot="progress-value" {...props}>
-      {children ? children(valueText) : valueText}
+      {children && valueText.length > 0 ? children(valueText) : valueText}
     </span>
   )
 }

@@ -132,6 +132,7 @@ const FieldError = ({
 }) => {
   const hasChildren = isRenderable(children)
   const messages = [...new Set(errors.map(({ message = "" }) => message))].filter((message) => message.length > 0)
+  const [firstMessage, ...otherMessages] = messages
 
   if (!hasChildren && messages.length === 0) {
     return
@@ -140,8 +141,8 @@ const FieldError = ({
   return (
     <div className={cn("text-sm font-normal text-destructive", className)} data-slot="field-error" role="alert" {...props}>
       {hasChildren && children}
-      {!hasChildren && messages.length === 1 && messages[0]}
-      {!hasChildren && messages.length > 1 && (
+      {!hasChildren && otherMessages.length === 0 && firstMessage}
+      {!hasChildren && otherMessages.length > 0 && (
         <ul className="ml-4 flex list-disc flex-col gap-1">
           {messages.map((message) => (
             <li key={message}>{message}</li>

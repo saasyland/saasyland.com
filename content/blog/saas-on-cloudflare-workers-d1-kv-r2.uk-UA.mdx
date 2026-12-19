@@ -480,7 +480,7 @@ KV швидко читається всюди й повільно доходит
 
 Простір імен `CACHE` у saasyland.com містить три записи, і кожен можна викинути й отримати знову: ціни й регіональні знижки з Polar, токен встановлення GitHub App і кількість зірок GitHub, яку показує сайт. Приклад стежить за кількістю зірок, яку Cron Trigger оновлює з інтервалом <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
-Читач перевіряє запис через Zod, а відсутній чи пошкоджений запис отримується знову. Обробник `scheduled` у Worker викликає `refreshStarCount` за розкладом, а невдале оновлення залишає останню кількість:
+Читач перевіряє запис через Zod і ніколи не отримує його сам: відсутній чи пошкоджений запис не дає жодної кількості, і сторінка зберігає заглушку до наступного оновлення. Обробник `scheduled` у Worker викликає `refreshStarCount` за розкладом, а невдале оновлення залишає останню кількість:
 
 ```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
@@ -489,18 +489,8 @@ export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
-export const readStarCount = async (): Promise<number> => {
-  const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
-
-  if (cached) {
-    return cached.count
-  }
-
-  const count = await fetchStarCount()
-  waitUntil(storeStarCount(count))
-
-  return count
-}
+export const readStarCount = async (): Promise<number | undefined> =>
+  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
 ```
 
 Сесії, ліміти частоти запитів, ліцензії й усе інше, що вирішує доступ, зберігаються в D1.

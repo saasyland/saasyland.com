@@ -435,7 +435,7 @@ KV はどこでも読み取りが速い一方、全体の値が揃うまでに�
 
 saasyland.com の `CACHE` 名前空間が保持するエントリーは 3 つで、どれも捨てて取り直せます。Polar から読む価格と地域別割引、GitHub App のインストールトークン、サイトに表示する GitHub のスター数です。この例ではスター数を取り上げます。スター数は Cron Trigger が<RepositoryFact name="starCountRefreshHours" unit="hour" />ごとに更新します。
 
-読み手はエントリーを Zod で検証し、エントリーがないか壊れていれば取り直します。Worker の `scheduled` ハンドラーがスケジュールどおりに `refreshStarCount` を呼び、更新に失敗しても直前のスター数はそのまま残ります。
+読み手はエントリーを Zod で検証し、自分では取得しません。エントリーがないか壊れていればスター数はなく、次の更新までページはプレースホルダーのままです。Worker の `scheduled` ハンドラーがスケジュールどおりに `refreshStarCount` を呼び、更新に失敗しても直前のスター数はそのまま残ります。
 
 ```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
@@ -444,18 +444,8 @@ export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
-export const readStarCount = async (): Promise<number> => {
-  const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
-
-  if (cached) {
-    return cached.count
-  }
-
-  const count = await fetchStarCount()
-  waitUntil(storeStarCount(count))
-
-  return count
-}
+export const readStarCount = async (): Promise<number | undefined> =>
+  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
 ```
 
 セッション、レート制限、ライセンス、そのほかアクセスを決めるものはすべて D1 にあります。

@@ -6,8 +6,6 @@ import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 
 import { rewriteStarCount } from "~/src/integrations/github/github.rewrite"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
 import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 
 type Handlers = HTMLRewriterElementContentHandlers
@@ -107,15 +105,30 @@ describe("rewriteStarCount", () => {
     },
   )
 
-  it("leaves the slots empty, for their placeholder, and logs why when GitHub cannot be asked and nothing is cached", async () => {
+  it("leaves the slots empty for their placeholder when nothing is cached, and neither asks GitHub nor writes KV nor logs", async () => {
     await env.CACHE.delete(CACHE_KEY)
-    vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response("", { status: HTTP_STATUS.SERVICE_UNAVAILABLE }))
+    const fetch = vi.spyOn(globalThis, "fetch")
+    const put = vi.spyOn(env.CACHE, "put")
+    const logged = vi.spyOn(console, "error")
+
+    const { content, stamp } = await rewritten()
+
+    expect(content).toStrictEqual([])
+    expect(stamp).toStrictEqual([])
+    expect(fetch).not.toHaveBeenCalled()
+    expect(put).not.toHaveBeenCalled()
+    expect(logged).not.toHaveBeenCalled()
+  })
+
+  it("leaves the slots empty and logs why when KV cannot be read", async () => {
+    const failure = new Error("KV unavailable")
+    vi.spyOn(env.CACHE, "get").mockRejectedValue(failure)
     const logged = vi.spyOn(console, "error").mockReturnValue()
 
     const { content, stamp } = await rewritten()
 
     expect(content).toStrictEqual([])
     expect(stamp).toStrictEqual([])
-    expect(logged).toHaveBeenCalledWith("[github] the star count could not be read", expect.any(Error))
+    expect(logged).toHaveBeenCalledWith("[github] the star count could not be read", failure)
   })
 })

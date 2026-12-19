@@ -478,7 +478,7 @@ That makes KV excellent for some data and dangerous for the rest.
 
 saasyland.com’s `CACHE` namespace holds three entries, and each can be thrown away and fetched again: the prices and regional discounts read from Polar, the GitHub App’s installation token, and the GitHub star count shown on the site, which this example follows, refreshed every <RepositoryFact name="starCountRefreshHours" unit="hour" /> by a Cron Trigger.
 
-The reader validates the entry with Zod, and a missing or malformed entry is fetched again. The Worker's `scheduled` handler calls `refreshStarCount` on the schedule, and a refresh that fails leaves the last count in place:
+The reader validates the entry with Zod and never fetches it: a missing or malformed entry gives no count, and the page keeps its placeholder until the next refresh. The Worker's `scheduled` handler calls `refreshStarCount` on the schedule, and a refresh that fails leaves the last count in place:
 
 ```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
@@ -487,18 +487,8 @@ export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
-export const readStarCount = async (): Promise<number> => {
-  const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
-
-  if (cached) {
-    return cached.count
-  }
-
-  const count = await fetchStarCount()
-  waitUntil(storeStarCount(count))
-
-  return count
-}
+export const readStarCount = async (): Promise<number | undefined> =>
+  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
 ```
 
 Sessions, rate limits, licences and everything else that decides access live in D1.

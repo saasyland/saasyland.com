@@ -483,7 +483,7 @@ KV est donc excellent pour certaines données et dangereux pour les autres.
 
 L’espace de noms `CACHE` de saasyland.com contient trois entrées, et chacune peut être jetée puis récupérée de nouveau : les prix et les remises régionales lus depuis Polar, le jeton d’installation de la GitHub App et le nombre d’étoiles GitHub affiché sur le site, que suit cet exemple et qu’un Cron Trigger actualise toutes les <RepositoryFact name="starCountRefreshHours" unit="hour" />.
 
-Le lecteur valide l’entrée avec Zod, et une entrée manquante ou mal formée est récupérée de nouveau. Le handler `scheduled` du Worker appelle `refreshStarCount` selon le planning, et une actualisation qui échoue laisse le dernier nombre en place :
+Le lecteur valide l’entrée avec Zod et ne la récupère jamais lui-même : une entrée manquante ou mal formée ne donne aucun nombre, et la page garde son espace réservé jusqu’à la prochaine actualisation. Le handler `scheduled` du Worker appelle `refreshStarCount` selon le planning, et une actualisation qui échoue laisse le dernier nombre en place :
 
 ```ts title="src/integrations/github/github.stars.ts"
 const storeStarCount = (count: number): Promise<void> => env.CACHE.put(CACHE_KEY, JSON.stringify({ count }))
@@ -492,18 +492,8 @@ export const refreshStarCount = async (): Promise<void> => {
   await storeStarCount(await fetchStarCount())
 }
 
-export const readStarCount = async (): Promise<number> => {
-  const cached = cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data
-
-  if (cached) {
-    return cached.count
-  }
-
-  const count = await fetchStarCount()
-  waitUntil(storeStarCount(count))
-
-  return count
-}
+export const readStarCount = async (): Promise<number | undefined> =>
+  cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count
 ```
 
 Les sessions, les limites de débit, les licences et tout ce qui décide de l’accès résident dans D1.

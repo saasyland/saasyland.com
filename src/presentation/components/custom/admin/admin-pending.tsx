@@ -12,7 +12,7 @@ import { WORKSPACE_CONTENT_CLASS, WORKSPACE_SCROLLER_CLASS, WORKSPACE_SCROLL_RES
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { IconPending } from "~/src/presentation/components/custom/admin/pending-blocks"
+import { IconPending } from "~/src/presentation/components/custom/admin/icon-pending"
 import { Background } from "~/src/presentation/components/custom/background"
 import { Wordmark } from "~/src/presentation/components/custom/wordmark"
 

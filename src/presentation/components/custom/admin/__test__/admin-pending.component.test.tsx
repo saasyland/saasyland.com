@@ -6,7 +6,8 @@ import { busyMarkup } from "~/src/platform/testing/lib/skeleton"
 
 import { adminQueryClient, breadcrumbDividers } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import { AdminDashboardPending, AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/admin-settings-pending"
+import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
 
 import { routeTree } from "~/src/routeTree.gen"
 

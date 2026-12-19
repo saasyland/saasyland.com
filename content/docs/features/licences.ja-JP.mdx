@@ -194,7 +194,7 @@ Polar は、単発購入の注文に対する支払いの異議申し立てが�
 1. 管理画面のユーザー管理で購入者のアカウントを探すか、**ユーザーを追加** で、アラートに記載されたメールアドレスのアカウントを作成します（[ユーザー（管理）](/docs/features/users-admin)を参照）。
 2. 管理画面のダッシュボードの **ライセンスのない支払い済み注文** で注文の ⋯ メニューを開き、**アカウントに割り当てる** を選び、名前かメールアドレスでアカウントを探して **ライセンスを割り当てる** を選びます。
 
-このメニューは `UnlicensedOrderActions`（`custom/admin/license/assign-order-dialog.tsx`）で、`license: ["assign"]` と `user: ["list"]` を持つロールに表示されます。アカウントの欄は `searchUsersQuery` で検索します。メニューは `assignUnlicensedOrder`（`src/modules/license/use-cases/assign-unlicensed-order.ts`、`license: ["assign"]`、`withRateLimit` と `RATE_LIMITS.SENSITIVE`）を呼び出し、次の処理を行います。
+このメニューは `UnlicensedOrderActions`（`custom/admin/license/unlicensed-order-actions.tsx`）で、`license: ["assign"]` と `user: ["list"]` を持つロールに表示されます。アカウントの欄は `searchUsersQuery` で検索します。メニューは `assignUnlicensedOrder`（`src/modules/license/use-cases/assign-unlicensed-order.ts`、`license: ["assign"]`、`withRateLimit` と `RATE_LIMITS.SENSITIVE`）を呼び出し、次の処理を行います。
 
 1. `polar.orders.get` で注文を読み、不明な注文や別の製品の注文には `NOT_FOUND`、`paid` ではなくなった注文には `CONFLICT` を返します。
 2. アカウントが別の注文の有効なライセンス、またはより新しい注文のライセンスを持っている場合は、`accountLicensed`（`LICENSE_ASSIGNMENT_REFUSAL`）で拒否します。

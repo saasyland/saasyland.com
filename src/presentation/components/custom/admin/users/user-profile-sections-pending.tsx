@@ -8,8 +8,9 @@ import { userLicenseQuery } from "~/src/modules/license/use-cases/get-user-licen
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
 import { userWithdrawalsQuery } from "~/src/modules/withdrawal/use-cases/get-user-withdrawals"
 
-import { UserLicensePending, UserWithdrawalsPending } from "~/src/presentation/components/custom/admin/license-pending"
 import { UserOrdersPending } from "~/src/presentation/components/custom/admin/payments/user-orders-pending"
+import { UserLicensePending } from "~/src/presentation/components/custom/admin/users/user-license-pending"
+import { UserWithdrawalsPending } from "~/src/presentation/components/custom/admin/users/user-withdrawals-pending"
 
 interface UserProfileSectionOption {
   readonly key: string

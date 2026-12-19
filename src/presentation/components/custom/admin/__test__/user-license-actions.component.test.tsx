@@ -24,12 +24,13 @@ import type { resendPurchaseConfirmationMutation } from "~/src/modules/license/u
 import type { revokeUserLicenseMutation } from "~/src/modules/license/use-cases/revoke-user-license"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { adminQueryClient, renderAdminRoute } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UserLicense } from "~/src/presentation/components/custom/admin/users/user-license"
 
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 import labels from "~/messages/en-US/pages.admin.users.license.json"
+import { ROUTES } from "~/src/routes"
 
 const mutations = vi.hoisted(() => ({
   resend: vi.fn<NonNullable<typeof resendPurchaseConfirmationMutation.mutationFn>>(),
@@ -61,7 +62,7 @@ const licence = (status: License["select"]["status"] = LICENSE_STATUS.ACTIVE): N
   withdrawalConsentAt: PURCHASED_AT,
 })
 
-const renderCard = ({ license, role = ROLE_CODES.ADMIN }: { readonly license: License["userLicense"]; readonly role?: string }) => {
+const renderCard = async ({ license, role = ROLE_CODES.ADMIN }: { readonly license: License["userLicense"]; readonly role?: string }) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role }))
   queryClient.setQueryData(userLicenseQuery({ userId: USER_ID }).queryKey, { license })
@@ -69,7 +70,12 @@ const renderCard = ({ license, role = ROLE_CODES.ADMIN }: { readonly license: Li
     machines: [{ state: LICENSE_MACHINES.NO_KEY, userId: USER_ID }],
   })
   const invalidateQueries = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
-  renderAdmin({ queryClient, ui: <UserLicense userId={USER_ID} /> })
+  await renderAdminRoute({
+    Page: UserLicense,
+    path: `${ROUTES.ADMIN.USERS.INDEX}/$userId`,
+    queryClient,
+    url: `${ROUTES.ADMIN.USERS.INDEX}/${USER_ID}`,
+  })
 
   return { invalidateQueries, user: userEvent.setup({ delay: null }) }
 }
@@ -93,7 +99,7 @@ afterEach(() => {
 
 describe("the admin's licence actions", () => {
   it("sends the purchase confirmation again and says where it went", async () => {
-    const { user } = renderCard({ license: licence() })
+    const { user } = await renderCard({ license: licence() })
 
     await user.click(await screen.findByRole("button", { name: copy.resend }))
 
@@ -104,7 +110,7 @@ describe("the admin's licence actions", () => {
   })
 
   it("revokes the licence once the admin confirms, names the tier and refreshes the card", async () => {
-    const { invalidateQueries, user } = renderCard({ license: licence() })
+    const { invalidateQueries, user } = await renderCard({ license: licence() })
 
     const dialog = await openRevoke(user)
     expect(
@@ -122,7 +128,7 @@ describe("the admin's licence actions", () => {
   })
 
   it("keeps the licence when the admin cancels", async () => {
-    const { user } = renderCard({ license: licence() })
+    const { user } = await renderCard({ license: licence() })
 
     const dialog = await openRevoke(user)
     await user.click(within(dialog).getByRole("button", { name: copy.revokeDialog.cancel }))
@@ -136,7 +142,7 @@ describe("the admin's licence actions", () => {
   it("shows the error when either action fails", async () => {
     mutations.resend.mockRejectedValue(new AppError(ERROR_CODES.NOT_FOUND))
     mutations.revoke.mockRejectedValue(new AppError(ERROR_CODES.INTERNAL_ERROR))
-    const { user } = renderCard({ license: licence() })
+    const { user } = await renderCard({ license: licence() })
 
     await user.click(await screen.findByRole("button", { name: copy.resend }))
     const dialog = await openRevoke(user)
@@ -152,7 +158,7 @@ describe("the admin's licence actions", () => {
     { license: licence(LICENSE_STATUS.REVOKED), role: ROLE_CODES.ADMIN, when: "the licence is no longer active" },
     { license: licence(), role: ROLE_CODES.EDITOR, when: "the role may not change licences" },
   ])("offers no action when $when", async ({ license, role }) => {
-    renderCard({ license, role })
+    await renderCard({ license, role })
 
     expect(await screen.findByRole("heading", { level: 2, name: labels.title })).toBeVisible()
     expect(screen.queryByRole("button", { name: copy.resend })).toBeNull()

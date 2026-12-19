@@ -5,7 +5,7 @@ import { usePendingRoute } from "~/src/hooks/use-pending-route"
 import { Card, CardContent, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
+import { FieldPending } from "~/src/presentation/components/custom/admin/field-pending"
 import { DATA_GRID_ACTIONS_SIZE, DataGridPending } from "~/src/presentation/components/custom/data-grid-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 

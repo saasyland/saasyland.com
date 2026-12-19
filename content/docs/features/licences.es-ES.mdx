@@ -191,7 +191,7 @@ El panel enumera cada uno de esos pedidos: su ID, que abre el pedido en Polar en
 1. Busca la cuenta de quien compró en la gestión de usuarios de la consola de administración, o créala con **Añadir usuario** y el correo electrónico del aviso (consulta [Usuarios (admin)](/docs/features/users-admin)).
 2. En el panel de control de la consola de administración, abre el menú ⋯ del pedido en **Pedidos pagados sin licencia**, elige **Asignar a una cuenta**, busca la cuenta por nombre o correo electrónico y elige **Asignar licencia**.
 
-El menú es `UnlicensedOrderActions` (`custom/admin/license/assign-order-dialog.tsx`) y aparece para un rol con `license: ["assign"]` y `user: ["list"]`; su campo de cuenta busca con `searchUsersQuery`. Llama a `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` con `RATE_LIMITS.SENSITIVE`), que:
+El menú es `UnlicensedOrderActions` (`custom/admin/license/unlicensed-order-actions.tsx`) y aparece para un rol con `license: ["assign"]` y `user: ["list"]`; su campo de cuenta busca con `searchUsersQuery`. Llama a `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` con `RATE_LIMITS.SENSITIVE`), que:
 
 1. lee el pedido con `polar.orders.get` y responde `NOT_FOUND` a un pedido desconocido o de otro producto, y `CONFLICT` a un pedido que ya no está `paid`;
 2. se niega con `accountLicensed` (`LICENSE_ASSIGNMENT_REFUSAL`) cuando la cuenta tiene una licencia activa de otro pedido, o una de un pedido más reciente;

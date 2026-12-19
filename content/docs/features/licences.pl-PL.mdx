@@ -191,7 +191,7 @@ Panel wymienia każde takie zamówienie: jego ID, które otwiera zamówienie w P
 1. Znajdź konto kupującego w zarządzaniu użytkownikami w panelu administracyjnym albo utwórz je przyciskiem **Dodaj użytkownika** z adresem e-mail z alertu (zobacz [Użytkownicy (panel administracyjny)](/docs/features/users-admin)).
 2. Na pulpicie panelu administracyjnego otwórz menu ⋯ zamówienia w sekcji **Opłacone zamówienia bez licencji**, wybierz **Przypisz do konta**, znajdź konto po nazwie lub adresie e-mail i wybierz **Przypisz licencję**.
 
-Menu to `UnlicensedOrderActions` (`custom/admin/license/assign-order-dialog.tsx`), widoczne dla roli z `license: ["assign"]` i `user: ["list"]`; jego pole konta szuka przez `searchUsersQuery`. Wywołuje `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` z `RATE_LIMITS.SENSITIVE`), które:
+Menu to `UnlicensedOrderActions` (`custom/admin/license/unlicensed-order-actions.tsx`), widoczne dla roli z `license: ["assign"]` i `user: ["list"]`; jego pole konta szuka przez `searchUsersQuery`. Wywołuje `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` z `RATE_LIMITS.SENSITIVE`), które:
 
 1. czyta zamówienie przez `polar.orders.get` i odpowiada `NOT_FOUND` na nieznane zamówienie lub zamówienie innego produktu, a `CONFLICT` na zamówienie, które nie jest już `paid`;
 2. odmawia z `accountLicensed` (`LICENSE_ASSIGNMENT_REFUSAL`), gdy konto ma aktywną licencję z innego zamówienia albo licencję z nowszego zamówienia;

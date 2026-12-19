@@ -1,7 +1,7 @@
 import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
-import { Link } from "@tanstack/react-router"
+import { Link, getRouteApi } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
 import { userOrdersQuery } from "~/src/modules/order/use-cases/get-user-orders"
@@ -11,9 +11,12 @@ import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/com
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
 import { MoneyAmount } from "~/src/presentation/components/custom/billing/money-amount"
 
-export const UserOrders = ({ userId }: { readonly userId: string }): JSX.Element => {
+const route = getRouteApi("/admin/users/$userId")
+
+export const UserOrders = (): JSX.Element => {
   const t = useTranslations()
 
+  const { userId } = route.useParams()
   const { orders, revenue } = useSuspenseQuery(userOrdersQuery({ userId })).data
 
   return (

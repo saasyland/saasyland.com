@@ -15,7 +15,7 @@ import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
 import { Avatar, AvatarFallback, AvatarImage } from "~/src/presentation/components/shadcn/avatar"
 
-import { AdminUserProfilePending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminUserProfilePending } from "~/src/presentation/components/custom/admin/users/admin-user-profile-pending"
 import { UserActions } from "~/src/presentation/components/custom/admin/users/row-actions"
 import { UserDetails } from "~/src/presentation/components/custom/admin/users/user-details"
 import { UserProfileSections } from "~/src/presentation/components/custom/admin/users/user-profile-sections"
@@ -49,10 +49,10 @@ const UserProfilePage = (): JSX.Element => {
       </div>
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,24rem)_1fr]">
         <div className="flex min-w-0 flex-col gap-6">
-          <UserDetails user={user} />
-          <UserProfileSections userId={user.id} />
+          <UserDetails />
+          <UserProfileSections />
         </div>
-        <UserSessions user={user} />
+        <UserSessions />
       </div>
     </div>
   )

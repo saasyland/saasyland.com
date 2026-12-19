@@ -191,7 +191,7 @@ The panel lists every such order: its ID, which opens the order in Polar in a ne
 1. Find the buyer's account in the admin's user management, or create it with **Add user** and the email from the alert (see [Users (admin)](/docs/features/users-admin)).
 2. On the admin dashboard, open the order's ⋯ menu in **Paid orders without a licence**, choose **Assign to account**, find the account by name or email and choose **Assign licence**.
 
-The menu is `UnlicensedOrderActions` (`custom/admin/license/assign-order-dialog.tsx`), shown to a role that holds `license: ["assign"]` and `user: ["list"]`; its account field searches with `searchUsersQuery`. It calls `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` with `RATE_LIMITS.SENSITIVE`), which:
+The menu is `UnlicensedOrderActions` (`custom/admin/license/unlicensed-order-actions.tsx`), shown to a role that holds `license: ["assign"]` and `user: ["list"]`; its account field searches with `searchUsersQuery`. It calls `assignUnlicensedOrder` (`src/modules/license/use-cases/assign-unlicensed-order.ts`, `license: ["assign"]`, `withRateLimit` with `RATE_LIMITS.SENSITIVE`), which:
 
 1. reads the order with `polar.orders.get`, and answers `NOT_FOUND` for an unknown order or one for another product and `CONFLICT` for an order that is no longer `paid`;
 2. refuses with `accountLicensed` (`LICENSE_ASSIGNMENT_REFUSAL`) when the account holds an active licence from another order, or one from a newer order;

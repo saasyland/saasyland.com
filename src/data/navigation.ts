@@ -104,6 +104,13 @@ export const ADMIN_DASHBOARD_ACTIONS: readonly IconEntry[] = [
   { icon: UsersRound, label: "navigation.payments.dashboard.customers", to: ROUTES.ADMIN.USERS.CUSTOMERS },
 ]
 
+export const USER_TABS = [
+  { label: "navigation.auth.userTabs.allUsers", to: ROUTES.ADMIN.USERS.ALL },
+  { label: "navigation.payments.userTabs.customers", to: ROUTES.ADMIN.USERS.CUSTOMERS },
+  { label: "navigation.team.userTabs.invitations", to: ROUTES.ADMIN.USERS.INVITATIONS },
+  { label: "navigation.auth.userTabs.auditLog", to: ROUTES.ADMIN.USERS.AUDIT_LOG },
+] as const satisfies readonly NavigationEntry[]
+
 export const APP_NAVIGATION: readonly IconEntry[] = [
   { icon: Home, label: "navigation.auth.app.overview", to: ROUTES.APP.INDEX },
   { icon: GraduationCap, label: "navigation.courses.app.courses", to: ROUTES.COURSES },

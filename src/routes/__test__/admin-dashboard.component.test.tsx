@@ -34,7 +34,7 @@ import { Route as DashboardRoute } from "~/src/routes/admin.index"
 
 import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__/fixture-date"
 import { adminMessages, adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
 import { TimeSeriesBars } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart"
 
 import authDashboardMessages from "~/messages/en-US/dashboard.auth.json"

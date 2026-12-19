@@ -57,3 +57,5 @@ export const LOCAL_ADMIN = {
   EMAIL: `admin@${APP_SLUG}.test`,
   PASSWORD_VARIABLE: "LOCAL_ADMIN_PASSWORD",
 } as const
+
+export const ADMIN_USER_DETAILS = ["role", "status", "emailVerified", "twoFactorEnabled", "timezone", "createdAt", "updatedAt"] as const

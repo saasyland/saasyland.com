@@ -18,14 +18,15 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { omit } from "~/src/lib/omit"
 
-import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { UserLicensePending } from "~/src/presentation/components/custom/admin/license-pending"
+import { adminQueryClient, renderAdminRoute } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { UserLicense } from "~/src/presentation/components/custom/admin/users/user-license"
+import { UserLicensePending } from "~/src/presentation/components/custom/admin/users/user-license-pending"
 import { USER_PROFILE_SECTIONS } from "~/src/presentation/components/custom/admin/users/user-profile-sections-pending"
 
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json"
 import datesMessages from "~/messages/en-US/dates.json"
 import labels from "~/messages/en-US/pages.admin.users.license.json"
+import { ROUTES } from "~/src/routes"
 
 const USER_ID = "grace"
 const PURCHASED_AT = new Date("2026-11-10T09:30:00.000Z")
@@ -83,7 +84,12 @@ const renderCard = ({
   })
   queryClient.setQueryData(lessonTitleQuery({ lessonId: "lesson-gone" }).queryKey, { title: undefined })
 
-  return renderAdmin({ queryClient, ui: <UserLicense userId={USER_ID} /> })
+  return renderAdminRoute({
+    Page: UserLicense,
+    path: `${ROUTES.ADMIN.USERS.INDEX}/$userId`,
+    queryClient,
+    url: `${ROUTES.ADMIN.USERS.INDEX}/${USER_ID}`,
+  })
 }
 
 const detail = (label: string): string | null => screen.getByText(label, { selector: "dt" }).nextElementSibling?.textContent ?? null
@@ -101,7 +107,7 @@ const card = async (): Promise<HTMLElement> => {
 
 describe("admin licence card", () => {
   it("shows the tier, status, purchase, consent and first uses of a licence that can still be refunded", async () => {
-    renderCard({ license: licence() })
+    await renderCard({ license: licence() })
     await card()
 
     expect(detail(labels.details.tier)).toBe(pricingMessages.tiers.complete.name)
@@ -117,7 +123,7 @@ describe("admin licence card", () => {
   })
 
   it("names the first template download that ended the voluntary refund", async () => {
-    renderCard({
+    await renderCard({
       license: licence({
         deliveredAt: DELIVERED_AT,
         refund: { kind: REFUND_ELIGIBILITY.USED, usedAt: DELIVERED_AT, via: FIRST_USE.TEMPLATES },
@@ -132,7 +138,7 @@ describe("admin licence card", () => {
   })
 
   it("names the first paid lesson that ended the voluntary refund, before any template download", async () => {
-    renderCard({
+    await renderCard({
       license: licence({
         deliveredAt: DELIVERED_AT,
         lessonOpenedAt: LESSON_OPENED_AT,
@@ -152,14 +158,14 @@ describe("admin licence card", () => {
     ["was not recorded", null],
     ["has been deleted", "lesson-gone"],
   ])("shows only when the first paid lesson was opened when the lesson %s", async (_case, openedLessonId) => {
-    renderCard({ license: licence({ lessonOpenedAt: LESSON_OPENED_AT, openedLessonId }) })
+    await renderCard({ license: licence({ lessonOpenedAt: LESSON_OPENED_AT, openedLessonId }) })
     await card()
 
     expect(detail(labels.details.firstLesson)).toBe(dateTime(LESSON_OPENED_AT))
   })
 
   it("explains the statutory withdrawal of a purchase without recorded consent", async () => {
-    renderCard({
+    await renderCard({
       license: licence({
         deliveredAt: DELIVERED_AT,
         refund: { kind: REFUND_ELIGIBILITY.STATUTORY_WITHDRAWAL, until: PERIOD_END },
@@ -176,7 +182,7 @@ describe("admin licence card", () => {
   })
 
   it("says when the refund period ended", async () => {
-    renderCard({ license: licence({ activatedAt: null, refund: { endedAt: PERIOD_END, kind: REFUND_ELIGIBILITY.EXPIRED } }) })
+    await renderCard({ license: licence({ activatedAt: null, refund: { endedAt: PERIOD_END, kind: REFUND_ELIGIBILITY.EXPIRED } }) })
     await card()
 
     expect(detail(labels.details.firstActivation)).toBe(labels.never)
@@ -186,7 +192,7 @@ describe("admin licence card", () => {
   it("leaves out the refund terms of a licence that is no longer active", async () => {
     const refunded = omit({ keys: ["refund"], object: licence({ status: LICENSE_STATUS.REFUNDED }) })
 
-    renderCard({ license: refunded })
+    await renderCard({ license: refunded })
     await card()
 
     expect(detail(labels.details.status)).toBe(labels.status.refunded)
@@ -194,7 +200,7 @@ describe("admin licence card", () => {
   })
 
   it("lists the machines the licence has activated in Polar, with their system and when they were activated", async () => {
-    renderCard({ license: licence() })
+    await renderCard({ license: licence() })
     await card()
     const shown = screen.getByRole("region", { name: labels.activations.title })
 
@@ -211,28 +217,28 @@ describe("admin licence card", () => {
   })
 
   it.each(MACHINE_STATES)("says so when the licence %s", async (_case, machines, shown) => {
-    renderCard({ license: licence(), machines: [machines] })
+    await renderCard({ license: licence(), machines: [machines] })
     await card()
 
     expect(within(screen.getByRole("region", { name: labels.activations.title })).getByText(shown)).toBeInTheDocument()
   })
 
   it("leaves the machines out when the read has no entry for the account", async () => {
-    renderCard({ license: licence(), machines: [] })
+    await renderCard({ license: licence(), machines: [] })
     await card()
 
     expect(screen.queryByRole("region", { name: labels.activations.title })).toBeNull()
   })
 
   it("says so when the account has no licence", async () => {
-    renderCard({ license: undefined })
+    await renderCard({ license: undefined })
 
     expect(within(await card()).getByText(labels.none)).toBeInTheDocument()
     expect(screen.queryByText(labels.details.tier)).toBeNull()
   })
 
   it("draws a placeholder row for each detail and for the refund, as the card does", async () => {
-    renderCard({ license: licence() })
+    await renderCard({ license: licence() })
     const shown = await card()
     const rows = shown.querySelectorAll("dl > div")
     const { container } = render(<UserLicensePending />)

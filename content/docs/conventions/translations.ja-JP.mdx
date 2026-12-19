@@ -135,7 +135,7 @@ SaaSy Land や TanStack Start のように複数の語からなる製品名も�
 
 ドキュメントページ、README、`AGENTS.md`、その他すべての Markdown ファイルはリポジトリの現状を説明するため、そこに書かれたパス、スクリプト、定数はすべてブランチに存在しなければなりません。`bun run check` の 1 ステップとして `bun run check:docs-references` が実行する `src/platform/checks/check-docs-references.ts` は、Git が追跡しているすべてのドキュメントページ、ブログ記事、Markdown ファイルを全ロケールで読み、次のものがあればファイルと行を示して失敗します。
 
-- リポジトリにないパス。対象は、最上位フォルダーから始まり、存在するフォルダーの中のものを指すインラインコード（`src/lib/seo.ts` など）、最初の 2 つのフォルダーがリポジトリのいずれかのフォルダーの末尾と一致する、より深いフォルダーから書いたパス（`custom/admin/admin-users-pending.tsx` など）、`~/` からのインポート、コードブロックの `title`、Markdown ファイルの相対リンク、GitHub 上のリポジトリのファイルへのリンクです。`e2e/specs/<spec>.spec.ts` や `messages/*/pages.landing.json` のようにプレースホルダーを含むパスには、一致する追跡済みのパスが少なくとも 1 つ必要です。
+- リポジトリにないパス。対象は、最上位フォルダーから始まり、存在するフォルダーの中のものを指すインラインコード（`src/lib/seo.ts` など）、最初の 2 つのフォルダーがリポジトリのいずれかのフォルダーの末尾と一致する、より深いフォルダーから書いたパス（`custom/admin/users/admin-users-pending.tsx` など）、`~/` からのインポート、コードブロックの `title`、Markdown ファイルの相対リンク、GitHub 上のリポジトリのファイルへのリンクです。`e2e/specs/<spec>.spec.ts` や `messages/*/pages.landing.json` のようにプレースホルダーを含むパスには、一致する追跡済みのパスが少なくとも 1 つ必要です。
 - `package.json` が定義していないスクリプトを実行する `bun run` コマンド。`deploy:<environment>` のようにパターンで書いたスクリプトには、プレースホルダーより前の部分で始まるスクリプトが必要です。
 - インラインコードに単独で書かれた UPPER_SNAKE_CASE の定数（`PAGE_HTML_MAX_KILOBYTES` など）のうち、どのコードファイルにも現れず、プロジェクトの npm スコープで公開しているどのパッケージも宣言していないもの。
 

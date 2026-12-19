@@ -3,7 +3,7 @@ import type { JSX } from "react"
 import { Card, CardContent, CardFooter, CardHeader } from "~/src/presentation/components/shadcn/card"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { FieldPending } from "~/src/presentation/components/custom/admin/pending-blocks"
+import { FieldPending } from "~/src/presentation/components/custom/admin/field-pending"
 import { PageHeaderPending } from "~/src/presentation/components/custom/page-header"
 
 const PREVIEW_LINES: readonly string[] = ["first", "second", "third"]

@@ -3,11 +3,9 @@ import type { JSX } from "react"
 import { Link, useLocation } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { ADMIN_NAVIGATION } from "~/src/data/navigation"
+import { ADMIN_NAVIGATION, USER_TABS } from "~/src/data/navigation"
 
 import { cn } from "~/src/lib/cn"
-
-import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
 
 import { ROUTES } from "~/src/routes"
 

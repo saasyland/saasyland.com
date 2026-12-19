@@ -9,7 +9,7 @@ import type { License } from "~/src/modules/license/license.types"
 import { licenseCountsQuery } from "~/src/modules/license/use-cases/get-license-counts"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminDashboardPending } from "~/src/presentation/components/custom/admin/dashboard/admin-dashboard-pending"
 import { LicenseCounts } from "~/src/presentation/components/custom/admin/license/license-counts"
 import { LicenseCountsPending } from "~/src/presentation/components/custom/admin/license/license-counts-pending"
 

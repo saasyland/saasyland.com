@@ -4,8 +4,8 @@ import { CUSTOMER_COLUMN_SIZES } from "~/src/presentation/theme/payments-columns
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
-import { CustomerMachinesPending } from "~/src/presentation/components/custom/admin/license-pending"
 import { PaymentsNamePending } from "~/src/presentation/components/custom/admin/payments/payments-name-pending"
+import { CustomerMachinesPending } from "~/src/presentation/components/custom/admin/users/customer-machines-pending"
 import { DataGridPending, type DataGridPendingColumn } from "~/src/presentation/components/custom/data-grid-pending"
 import { DataGridTextPending } from "~/src/presentation/components/custom/data-grid/data-grid-text-pending"
 

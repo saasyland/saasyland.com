@@ -13,7 +13,7 @@ import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminUsersAllPending } from "~/src/presentation/components/custom/admin/users/admin-users-all-pending"
 import { CreateUserDialog } from "~/src/presentation/components/custom/admin/users/create-user-dialog"
 import { UserRowActions } from "~/src/presentation/components/custom/admin/users/row-actions"
 import { USER_GRID_ID, useUserColumns } from "~/src/presentation/components/custom/admin/users/user-columns"

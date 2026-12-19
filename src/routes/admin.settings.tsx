@@ -20,7 +20,7 @@ import { SETTINGS_TAB } from "~/src/data/auth"
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/auth-pending"
+import { AdminSettingsPending } from "~/src/presentation/components/custom/admin/admin-settings-pending"
 import { BusinessLogoCard, BusinessProfileCard } from "~/src/presentation/components/custom/admin/business-profile-card"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { PreferencesCard } from "~/src/presentation/components/custom/preferences-card"

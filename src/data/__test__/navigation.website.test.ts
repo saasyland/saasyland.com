@@ -17,6 +17,7 @@ import {
   FOOTER_NAVIGATION,
   HEADER_NAVIGATION,
   KEYBOARD_SHORTCUTS,
+  USER_TABS,
 } from "~/src/data/navigation"
 import { ADMIN_NAVIGATION_GROUP, FOOTER_COLUMN, MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { NEWSLETTER_TABS } from "~/src/data/newsletter"
@@ -24,7 +25,6 @@ import { NEWSLETTER_TABS } from "~/src/data/newsletter"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
 import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
-import { USER_TABS } from "~/src/presentation/components/custom/admin/admin-users-pending"
 
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
 import { ROUTES } from "~/src/routes"

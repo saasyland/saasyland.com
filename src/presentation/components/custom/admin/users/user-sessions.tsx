@@ -1,6 +1,7 @@
 import type { JSX } from "react"
 
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { getRouteApi } from "@tanstack/react-router"
 import { Laptop, Smartphone } from "lucide-react"
 import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
@@ -10,7 +11,7 @@ import { sessionDevice } from "~/src/modules/session/session.utils"
 import { listUserSessionsQuery } from "~/src/modules/session/use-cases/list-user-sessions"
 import { revokeUserSessionMutation } from "~/src/modules/session/use-cases/revoke-user-session"
 import { revokeUserSessionsMutation } from "~/src/modules/session/use-cases/revoke-user-sessions"
-import type { User } from "~/src/modules/user/user.types"
+import { getUserQuery } from "~/src/modules/user/use-cases/get-user"
 
 import { useErrorMessage } from "~/src/hooks/use-error-message"
 
@@ -29,13 +30,17 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 
 import { useSessionDeviceName } from "~/src/presentation/components/custom/settings/session-row"
 
-export const UserSessions = ({ user }: { readonly user: User["select"] }): JSX.Element => {
+const route = getRouteApi("/admin/users/$userId")
+
+export const UserSessions = (): JSX.Element => {
   const t = useTranslations("pages.admin.users.profile.sessions")
   const format = useFormatter()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
 
-  const { data: sessions, dataUpdatedAt } = useSuspenseQuery(listUserSessionsQuery({ userId: user.id }))
+  const { userId } = route.useParams()
+  const user = useSuspenseQuery(getUserQuery({ userId })).data
+  const { data: sessions, dataUpdatedAt } = useSuspenseQuery(listUserSessionsQuery({ userId }))
   const deviceName = useSessionDeviceName()
 
   const onError = (error: Error): void => {
@@ -81,7 +86,7 @@ export const UserSessions = ({ user }: { readonly user: User["select"] }): JSX.E
                 <AlertDialogCancel>{t("revokeAllDialog.cancel")}</AlertDialogCancel>
                 <AlertDialogAction
                   onPress={() => {
-                    revokeSessions.mutate({ userId: user.id })
+                    revokeSessions.mutate({ userId })
                   }}
                   variant="destructive"
                 >

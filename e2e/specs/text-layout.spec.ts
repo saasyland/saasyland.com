@@ -7,9 +7,9 @@ import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
-import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_COURSE, TEST_LESSON_WITHOUT_VIDEO, TEST_PREVIEW_LESSON } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE } from "~/e2e/data/licenses"
-import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { textLayoutProblems } from "~/e2e/fixtures/text-layout"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -24,12 +24,10 @@ const PINNING_SIDES = [
   { endInset: "auto", seeThrough: true, viewport: SMALL_PHONE_VIEWPORT, where: "scroll with the others and let the scroll shade show" },
 ] as const
 
-const [lessonWithVideo, , , lessonWithoutVideo] = TEST_LESSONS
-
 const ADMIN_PAGES = [
   `${ROUTES.ADMIN.COURSES.INDEX}/${TEST_COURSE.id}`,
-  `${ROUTES.ADMIN.COURSES.INDEX}/${TEST_COURSE.id}/lessons/${lessonWithVideo.id}`,
-  `${ROUTES.ADMIN.COURSES.INDEX}/${TEST_COURSE.id}/lessons/${lessonWithoutVideo.id}`,
+  `${ROUTES.ADMIN.COURSES.INDEX}/${TEST_COURSE.id}/lessons/${TEST_PREVIEW_LESSON.id}`,
+  `${ROUTES.ADMIN.COURSES.INDEX}/${TEST_COURSE.id}/lessons/${TEST_LESSON_WITHOUT_VIDEO.id}`,
   ROUTES.ADMIN.COURSES.INDEX,
   ROUTES.ADMIN.USERS.ALL,
   ROUTES.ADMIN.USERS.CUSTOMERS,
@@ -221,7 +219,7 @@ test("the landing page's command builder keeps every option and label whole, cle
 
 test("the landing page's command builder fits every question label in its column, in every locale", async ({ page }) => {
   const builder = page.locator(`#${MARKETING_SECTION_IDS.CLI}`)
-  await page.setViewportSize(TEXT_LAYOUT_VIEWPORTS[0])
+  await page.setViewportSize(DESKTOP_VIEWPORT)
 
   for (const locale of I18N.SUPPORTED_LOCALES) {
     await page.goto(locale === I18N.DEFAULT_LOCALE ? "/" : `/${locale}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })

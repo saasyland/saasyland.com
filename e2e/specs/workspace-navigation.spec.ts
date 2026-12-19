@@ -5,7 +5,7 @@ import { APP_NAVIGATION } from "~/src/data/navigation"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_COURSE } from "~/e2e/data/courses"
 import { TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
@@ -19,10 +19,9 @@ import settingsMessages from "~/messages/en-US/components.custom.settings.json" 
 import shortcutsMessages from "~/messages/en-US/components.custom.keyboard-shortcuts.json" with { type: "json" }
 import authNavigationMessages from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import deSidebarMessages from "~/messages/de-DE/pages.app.sidebar.json" with { type: "json" }
+import enLicenseNavigation from "~/messages/en-US/navigation.license.json" with { type: "json" }
 import enSidebarMessages from "~/messages/en-US/pages.app.sidebar.json" with { type: "json" }
 import plSidebarMessages from "~/messages/pl-PL/pages.app.sidebar.json" with { type: "json" }
-
-const [, customer] = TEST_ACCOUNTS
 
 const PHONE_LOCALES = [
   { locale: "en-US", sections: enSidebarMessages.navigation.sections },
@@ -80,7 +79,7 @@ test("? lists the keyboard shortcuts in the workspace and in the console, and th
   origin,
   page,
 }) => {
-  await signInThroughTheApi({ email: customer.email, origin, request: page.request })
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
   await appPage.open(ROUTES.APP.INDEX)
   await appPage.waitForHydration(page.getByRole("button", { exact: true, name: paletteMessages.app.title }))
 
@@ -110,7 +109,7 @@ test.describe("on a 360 px phone", () => {
       origin,
       page,
     }) => {
-      await signInThroughTheApi({ email: customer.email, origin, request: page.request })
+      await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
       await appPage.open(localizePathname({ locale, pathname: ROUTES.APP.INDEX }))
 
       const bar = page.getByRole("navigation", { exact: true, name: sections })
@@ -145,11 +144,11 @@ test.describe("on a 360 px phone", () => {
 
   test("the bar works before the workspace's scripts run", async ({ origin, pageWithoutJavaScript }) => {
     await pageWithoutJavaScript.setViewportSize(SMALL_PHONE_VIEWPORT)
-    await signInThroughTheApi({ email: customer.email, origin, request: pageWithoutJavaScript.request })
+    await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: pageWithoutJavaScript.request })
     await pageWithoutJavaScript.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     const bar = pageWithoutJavaScript.getByRole("navigation", { exact: true, name: enSidebarMessages.navigation.sections })
-    await bar.getByRole("link").nth(2).click()
-    await expect(pageWithoutJavaScript).toHaveURL(PHONE_ENTRIES[2]?.to ?? ROUTES.APP.INDEX)
+    await bar.getByRole("link", { name: enLicenseNavigation.app.license }).click()
+    await expect(pageWithoutJavaScript).toHaveURL(ROUTES.APP.LICENSE)
   })
 })

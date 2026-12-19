@@ -6,7 +6,7 @@ import privacy from "~/messages/en-US/pages.legal.privacy.json" with { type: "js
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ROUTES } from "~/src/routes"
-import { TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
+import { TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
 
@@ -20,9 +20,7 @@ const DECIDING_ERROR = "[data-slot=default-error]"
 
 const LESSON_CODE = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._marketing\.courses\._course\._lesson-[\w-]+\.js$`, "u")
 
-const [freeLesson] = TEST_LESSONS
-
-const LESSON = testLessonPath(freeLesson.slug)
+const LESSON = testLessonPath(TEST_PREVIEW_LESSON.slug)
 
 const RELOADS_BEFORE_THE_ERROR_PAGE = 1
 
@@ -41,7 +39,8 @@ const markWaitingForVisitor = (key: string): void => {
   })
   const listen = EventTarget.prototype.addEventListener
   EventTarget.prototype.addEventListener = function (this: EventTarget, ...listener: Parameters<EventTarget["addEventListener"]>) {
-    if (leaving && this === globalThis && listener[0] === "pageshow") {
+    const [type] = listener
+    if (leaving && this === globalThis && type === "pageshow") {
       waiting.resolve()
     }
     Reflect.apply(listen, this, listener)

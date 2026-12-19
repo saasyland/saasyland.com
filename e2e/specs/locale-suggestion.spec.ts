@@ -8,14 +8,13 @@ import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/mo
 import { ROUTES } from "~/src/routes"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/test"
-import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 const GERMAN: SupportedLocale = "de-DE"
 const PATH = "/docs/getting-started/installation"
 const IDLE_WAIT_MS = 2000
 const BANNER_HEIGHT = 36
 const PHONE = { hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT }
-const DESKTOP_VIEWPORT = { height: 900, width: 1440 }
 const ALIGNED_VIEWPORTS = [PHONE_VIEWPORT, DESKTOP_VIEWPORT, { height: 1080, width: 1920 }] as const
 const LOAD_RECORD = "__localeSuggestionLoad"
 

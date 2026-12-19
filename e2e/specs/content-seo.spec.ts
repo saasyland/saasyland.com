@@ -21,6 +21,7 @@ import { ROUTES } from "~/src/routes"
 import { collapse, readerText } from "~/e2e/fixtures/reader-text"
 import { breadcrumbTrails, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 import { expect, test } from "~/e2e/fixtures/test"
+import { BLOG_POST, BLOG_POST_SLUG } from "~/e2e/data/content"
 
 const LOCATION = /<loc>(?<url>[^<]+)<\/loc>/gu
 const URL_ENTRY = /<url>\s*<loc>(?<url>[^<]+)<\/loc>\s*(?:<lastmod>(?<lastmod>[^<]+)<\/lastmod>)?/gu
@@ -30,8 +31,6 @@ const XML_CONTENT_TYPE = /^(?:application|text)\/xml/u
 const POST_PREFIX = `${ROUTES.BLOG.INDEX}/`
 const ARCHIVE_PREFIX = `${POST_PREFIX}${BLOG_ARCHIVE.PAGE_SEGMENT}/`
 const UNPUBLISHED = /^published:\s*false\s*$/mu
-const BLOG_POST_SLUG = basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")
-const BLOG_POST = `${ROUTES.BLOG.INDEX}/${BLOG_POST_SLUG}`
 const STRUCTURED_DATA_TYPE = /"@type":"(?<type>[^"]+)"/gu
 const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/conventions/files-and-naming`
 const DOCS_SOURCE = "content/docs"
@@ -214,7 +213,8 @@ test("every published post shows its cover with the alt text of its frontmatter,
     }
 
     const html = prerendered(localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
-    const alt = ALT_ATTRIBUTE.exec(COVER(image).exec(html)?.[0] ?? "")?.groups?.["alt"] ?? ""
+    const [cover = ""] = COVER(image).exec(html) ?? []
+    const alt = ALT_ATTRIBUTE.exec(cover)?.groups?.["alt"] ?? ""
 
     return alt.length > 0 && unescapeHtml(alt) === imageAlt ? [] : [file]
   })
@@ -241,13 +241,11 @@ const docsPathnames = ({ locale, pattern }: { readonly locale: SupportedLocale; 
     `${ROUTES.DOCS.INDEX}/${file.slice(0, -`.${locale}.mdx`.length)}`.replace(DOCS_INDEX_ENDING, ""),
   )
 
-const articleLinks = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): Set<string> =>
-  new Set(
-    Array.from(
-      (DOCS_ARTICLE.exec(prerendered(localizePathname({ locale, pathname })))?.[0] ?? "").matchAll(LINK_TARGET),
-      (match) => match.groups?.["href"] ?? "",
-    ),
-  )
+const articleLinks = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): Set<string> => {
+  const [article = ""] = DOCS_ARTICLE.exec(prerendered(localizePathname({ locale, pathname }))) ?? []
+
+  return new Set(Array.from(article.matchAll(LINK_TARGET), (match) => match.groups?.["href"] ?? ""))
+}
 
 const unlinkedDocs = ({ locale, pages, pathname }: { readonly locale: SupportedLocale; readonly pages: readonly string[]; readonly pathname: string }) => {
   const links = articleLinks({ locale, pathname })

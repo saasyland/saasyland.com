@@ -9,7 +9,7 @@ import { sha256Hex } from "~/src/lib/hex"
 import { bundleObjectKey } from "~/src/modules/license/license.bundles"
 import { BUNDLE_BINDING, BUNDLE_CONTENT_TYPE, BUNDLE_METADATA, type LicenseTier } from "~/src/modules/license/license.constants"
 import { accountStatements, userStatement } from "~/e2e/data/auth.seed"
-import { TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_PAID_LESSON } from "~/e2e/data/courses"
 import {
   TEST_BUNDLE,
   TEST_CLI_LICENSES,
@@ -25,14 +25,12 @@ import {
 import { TEST_PRODUCT_IDS } from "~/e2e/data/polar-settings"
 import { type TestSeed, literal } from "~/e2e/data/seed"
 
-const [, , paidLesson] = TEST_LESSONS
-
 const PAID_LICENSES = [TEST_LICENSE, TEST_COURSE_LICENSE, TEST_MACHINES_LICENSE] as const
 
 const machinesLessonStatement = (): string => {
   const { id, lessonOpenedAt } = TEST_MACHINES_LICENSE
 
-  return `UPDATE license SET lesson_opened_at = ${String(Date.parse(lessonOpenedAt))}, opened_lesson_id = ${literal(paidLesson.id)} WHERE id = ${literal(id)};`
+  return `UPDATE license SET lesson_opened_at = ${String(Date.parse(lessonOpenedAt))}, opened_lesson_id = ${literal(TEST_PAID_LESSON.id)} WHERE id = ${literal(id)};`
 }
 
 const tierProduct = (tier: LicenseTier) => licensePolarProduct({ id: TEST_PRODUCT_IDS[tier], tier })

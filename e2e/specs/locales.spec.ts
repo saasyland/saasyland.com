@@ -20,7 +20,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
     await page.setViewportSize(PHONE_VIEWPORT)
-    await page.goto(`/${locale.split("-")[0]}`)
+    await page.goto(`/${new Intl.Locale(locale).language}`)
     await appPage.waitForAppReady()
     await appPage.waitForHydration(page.getByRole("main"))
     await expect(page).toHaveURL(new RegExp(`${prefix}/?$`, "u"))

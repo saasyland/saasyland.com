@@ -22,7 +22,7 @@ import {
   expectVerificationEmail,
 } from "~/e2e/fixtures/emails"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { approveGitHub } from "~/e2e/fixtures/github"
 import { approveGoogle } from "~/e2e/fixtures/google"
 import { expect, expireCookieCache, readSession, test } from "~/e2e/fixtures/auth"
@@ -41,7 +41,6 @@ const POLISH_LOCALE = "pl-PL"
 const POLISH_PREFIX = `/${POLISH_LOCALE}`
 const MIN_TARGET_SIZE = 44
 const ADMIN_GITHUB_ID = 4_242_001
-const [admin, customer] = TEST_ACCOUNTS
 
 const secondOf = (milliseconds: number): number => Math.floor(milliseconds / MILLISECONDS_PER_SECOND)
 
@@ -117,7 +116,7 @@ test.describe("auth", () => {
     authPage,
     page,
   }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.waitForAppReady()
     await page.getByRole("button", { exact: true, name: authSessionMessages.signOut }).click()
@@ -420,7 +419,7 @@ test.describe("auth", () => {
     page,
   }) => {
     await page.setExtraHTTPHeaders(clientHeaders())
-    await approveGitHub({ page, identity: { email: admin.email, id: ADMIN_GITHUB_ID, name: admin.name } })
+    await approveGitHub({ page, identity: { email: TEST_ADMIN.email, id: ADMIN_GITHUB_ID, name: TEST_ADMIN.name } })
     await authPage.gotoSignIn()
 
     await authPage.oauthGitHubButton().click()
@@ -429,7 +428,7 @@ test.describe("auth", () => {
     expect(await readSession(page.request)).toBeNull()
     await authPage.completeTwoFactor()
     await expect(page).toHaveURL(/\/admin\/?$/u)
-    expect(await readSession(page.request)).toMatchObject({ user: { email: admin.email } })
+    expect(await readSession(page.request)).toMatchObject({ user: { email: TEST_ADMIN.email } })
   })
 
   test("signs a visitor in with Google and lands in /app with an account for the Google address", async ({ authPage, page }) => {

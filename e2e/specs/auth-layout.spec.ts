@@ -3,15 +3,15 @@ import type { Locator, Page } from "@playwright/test"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
 import type { BasePage } from "~/e2e/pages/base-page"
-import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, TABLET_VIEWPORT } from "~/e2e/data/viewports"
 
 const SPLIT_WINDOWS = [
-  { height: 900, width: 1440 },
+  DESKTOP_VIEWPORT,
   { height: 800, width: 1280 },
 ] as const
 
 const STACKED_WINDOWS = [
-  { height: 1024, width: 768 },
+  TABLET_VIEWPORT,
   PHONE_VIEWPORT,
 ] as const
 

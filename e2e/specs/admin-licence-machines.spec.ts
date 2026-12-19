@@ -3,7 +3,7 @@ import { createTranslator } from "use-intl"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LICENSE_ACTIVATION_LIMITS } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_COURSE, TEST_PAID_LESSON } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import customersMessages from "~/messages/en-US/pages.admin.customers.json" with { type: "json" }
@@ -11,7 +11,6 @@ import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" wi
 
 const { activations } = licenseMessages
 const { user: licensee } = TEST_MACHINES_LICENSE
-const [, , paidLesson] = TEST_LESSONS
 const [unreadable] = TEST_TIER_LICENSES
 
 const t = createTranslator({ locale: I18N.DEFAULT_LOCALE, messages: licenseMessages })
@@ -63,6 +62,6 @@ test("the profile's licence card names the first paid lesson the licence opened 
   await appPage.waitForAppReady()
 
   const firstLesson = page.getByText(licenseMessages.details.firstLesson, { exact: true }).locator("xpath=following-sibling::dd")
-  await expect(firstLesson).toContainText(paidLesson.title[I18N.DEFAULT_LOCALE])
+  await expect(firstLesson).toContainText(TEST_PAID_LESSON.title[I18N.DEFAULT_LOCALE])
   await expect(firstLesson).toContainText(TEST_COURSE.title[I18N.DEFAULT_LOCALE])
 })

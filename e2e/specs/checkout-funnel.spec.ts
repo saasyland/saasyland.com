@@ -5,7 +5,7 @@ import { STACK_DEFAULTS } from "@saasyland/stack"
 import { ACTIVATION_KIND, API_ENDPOINT, PLATFORM, apiRequest, deriveMachineId, readApiResponse } from "@saasyland/stack/api"
 import * as zod from "zod"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS, TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BUNDLE, TEST_CHECKOUT_ID } from "~/e2e/data/licenses"
 import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
 import { expect, signInAsAdmin, signedInUserId, test } from "~/e2e/fixtures/auth"
@@ -36,7 +36,7 @@ import { LICENSE_TEST_PRICES, testRegionalPrice } from "~/src/modules/license/__
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_KEY_WAIT_MS, LICENSE_TIER, LICENSE_TIERS } from "~/src/modules/license/license.constants"
 import { CHECKOUT_OVERLAY_GRACE_MS, ORDER_CHECKOUT_METADATA } from "~/src/modules/order/order.constants"
 import { CLI_INIT_COMMAND, CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
-import { TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
+import { TEST_PAID_LESSON, testLessonPath } from "~/e2e/data/courses"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -50,8 +50,6 @@ import { clientHeaders, ownAddress } from "~/e2e/fixtures/address"
 import { SIGN_UP_PASSWORD } from "~/e2e/fixtures/sign-up"
 import { cardTitled } from "~/e2e/fixtures/cards"
 
-const [, customer] = TEST_ACCOUNTS
-const [, , paid] = TEST_LESSONS
 const BROWSER_CLOCK_BEHIND_MS = 300_000
 const PAGE_MARKER = "__pageBeforeCheckout"
 const OVERLAY_TITLE = "Polar checkout"
@@ -261,7 +259,7 @@ test.describe("checkout funnel", () => {
       expect(await accessibilityViolations(page)).toEqual([])
     }
 
-    await appPage.open(testLessonPath(paid.slug))
+    await appPage.open(testLessonPath(TEST_PAID_LESSON.slug))
     await expect(page.getByRole("heading", { name: "Confirm your email to watch" })).toBeVisible()
     await expect(page.getByTestId("video-player")).toHaveCount(0)
 
@@ -285,7 +283,7 @@ test.describe("checkout funnel", () => {
     page,
     request,
   }) => {
-    const lesson = testLessonPath(paid.slug)
+    const lesson = testLessonPath(TEST_PAID_LESSON.slug)
     await appPage.open(lesson)
     await expect(page.getByText("Complete · $399 one-time", { exact: true })).toBeVisible()
     await page.getByRole("link", { name: "Get Complete" }).click()
@@ -342,7 +340,7 @@ test.describe("checkout funnel", () => {
     browserName,
     page,
   }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.open(ROUTES.APP.LICENSE)
 
@@ -367,7 +365,7 @@ test.describe("checkout funnel", () => {
     authPage,
     page,
   }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.open(ROUTES.APP.LICENSE)
     await markPage(page)
@@ -398,7 +396,7 @@ test.describe("checkout funnel", () => {
     page,
   }) => {
     await refusePolarCheckoutEmbedding(context)
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     await appPage.open(ROUTES.APP.LICENSE)
 
@@ -455,7 +453,7 @@ test.describe("checkout funnel", () => {
     await page.setExtraHTTPHeaders(clientHeaders())
     await page.clock.install()
     await authPage.gotoSignIn()
-    await authPage.emailField().fill(customer.email)
+    await authPage.emailField().fill(TEST_CUSTOMER.email)
     await authPage.passwordField().fill(TEST_PASSWORD)
     await authPage.signInSubmitButton().click()
     await expect(page).toHaveURL("/app")
@@ -482,7 +480,7 @@ test.describe("checkout funnel", () => {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
     await page.clock.setSystemTime(Date.now() - BROWSER_CLOCK_BEHIND_MS)
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
 
     await appPage.open(`/app/license?checkoutId=${TEST_CHECKOUT_ID}`)

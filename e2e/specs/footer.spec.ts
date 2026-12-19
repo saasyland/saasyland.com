@@ -10,14 +10,13 @@ import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-import { FOOTER_PHONE_WIDTHS } from "~/e2e/data/viewports"
+import { FOOTER_PHONE_WIDTHS, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { NOTIFICATION_REST, isAboveTheNotifications } from "~/e2e/fixtures/notifications"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage } from "~/e2e/pages/base-page"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { SERVER_FUNCTIONS } from "~/e2e/fixtures/server-functions"
 
-const PHONE_HEIGHT = 844
 const MINIMUM_TARGET = 24
 const STACKED_FAILURES = 2
 
@@ -66,7 +65,7 @@ const layoutOf = async (page: Page): Promise<Layout> =>
 for (const locale of I18N.SUPPORTED_LOCALES) {
   test(`${locale}: no two footer links touch, and none leaves the footer, on a phone`, async ({ page }) => {
     for (const width of FOOTER_PHONE_WIDTHS) {
-      await page.setViewportSize({ height: PHONE_HEIGHT, width })
+      await page.setViewportSize({ height: PHONE_VIEWPORT.height, width })
       await new BasePage(page).open(localizePathname({ locale, pathname: ROUTES.LICENCE }))
       const { closest, overflow } = await layoutOf(page)
 
@@ -96,7 +95,7 @@ for (const { name, section } of SECTION_LINKS) {
 }
 
 test("gives the contact address a tap target of at least 24 by 24 pixels", async ({ page }) => {
-  await page.setViewportSize({ height: PHONE_HEIGHT, width: FOOTER_PHONE_WIDTHS[1] })
+  await page.setViewportSize(PHONE_VIEWPORT)
   await new BasePage(page).open(ROUTES.LICENCE)
   const email = await footer(page).getByRole("link", { exact: true, name: CONTACT_EMAIL }).boundingBox()
 

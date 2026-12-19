@@ -2,13 +2,11 @@ import type { APIRequestContext, BrowserContext, Page } from "@playwright/test"
 import * as zod from "zod"
 
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { expect, test as base } from "~/e2e/fixtures/test"
 import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages/auth-page"
-
-const [admin] = TEST_ACCOUNTS
 
 const COOKIE_CACHE = /\.session_data$/u
 
@@ -27,7 +25,7 @@ export const expireCookieCache = async (context: BrowserContext): Promise<void> 
 
 export const signInAsAdmin = async (page: Page): Promise<void> => {
   const authPage = new AuthPage(page)
-  await authPage.signIn(admin.email)
+  await authPage.signIn(TEST_ADMIN.email)
   await expect(page).toHaveURL(ADMIN_HOME)
   await authPage.waitForAppReady()
 }

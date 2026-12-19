@@ -1,16 +1,13 @@
 import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/polar-product"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { TEST_COURSE, TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
+import { TEST_CUSTOMER } from "~/e2e/data/accounts"
+import { TEST_COURSE, TEST_PAID_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
-const [, customer] = TEST_ACCOUNTS
-const [, , paid] = TEST_LESSONS
-
 test("a visitor sees the price on a paid lesson, and one who has Complete signs in and comes back to it", async ({ appPage, page }) => {
-  const lesson = testLessonPath(paid.slug)
+  const lesson = testLessonPath(TEST_PAID_LESSON.slug)
   await appPage.open(lesson)
 
   await expect(page.getByText(`Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true })).toBeVisible()
@@ -26,18 +23,18 @@ test("a visitor sees the price on a paid lesson, and one who has Complete signs 
 
 test.describe("course access through a licence", () => {
   test.beforeEach(async ({ authPage, page }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
   })
 
   test("a customer without Complete is offered it on a paid lesson", async ({ page }) => {
-    await page.goto(testLessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(testLessonPath(TEST_PAID_LESSON.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     await expect(page.getByRole("heading", { name: "This lesson comes with Complete" })).toBeVisible()
     await expect(page.getByText(`Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true })).toBeVisible()
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
       "href",
-      `/app/license?redirect=${encodeURIComponent(testLessonPath(paid.slug))}&tier=${LICENSE_TIER.COMPLETE}`,
+      `/app/license?redirect=${encodeURIComponent(testLessonPath(TEST_PAID_LESSON.slug))}&tier=${LICENSE_TIER.COMPLETE}`,
     )
     await expect(page.getByText("Already have Complete?")).toHaveCount(0)
   })

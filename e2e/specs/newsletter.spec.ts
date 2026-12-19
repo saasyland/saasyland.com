@@ -22,7 +22,7 @@ import {
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { expectVerificationEmail, getSentEmails } from "~/e2e/fixtures/emails"
+import { expectVerificationEmail, getSentEmails, latestEmail, linkTo } from "~/e2e/fixtures/emails"
 import { signInWithUnconfirmedGitHub } from "~/e2e/fixtures/github"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import { clientHeaders } from "~/e2e/fixtures/address"
@@ -63,10 +63,9 @@ const confirmationEmails = async ({ recipient, request }: { readonly recipient: 
   ).length
 
 const latestConfirmationLink = async ({ expected, recipient, request }: { readonly expected: number; readonly recipient: string; readonly request: APIRequestContext }): Promise<URL> => {
-  await expect.poll(async () => (await getSentEmails({ request, recipient })).length).toBe(expected)
-  const link = (await getSentEmails({ request, recipient })).at(-1)?.html.match(/href="([^"]*\/newsletter\/confirm\?token=[^"]+)"/u)?.[1] ?? ""
-  if (link.length === 0) throw new Error("The newsletter email has no confirmation link")
-  return new URL(link.replaceAll("&amp;", "&"))
+  const { html } = await latestEmail({ request, recipient, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, expectedCount: expected })
+
+  return linkTo({ html, path: ROUTES.NEWSLETTER.CONFIRM })
 }
 
 const signUpFromFooter = async ({ appPage, email, page }: { readonly appPage: BasePage; readonly email: string; readonly page: Page }): Promise<SignUpAnswer> => {
@@ -106,14 +105,12 @@ test("localized newsletter signup, confirmation and unsubscribe survive hydratio
   await expect(emailField).toBeEditable()
   await emailField.fill(email)
   await footer.getByRole("button", { exact: true, name: "Zapisz się" }).click()
-  await expect.poll(async () => (await getSentEmails({ request, recipient: email })).length).toBe(1)
-  const [confirmation] = await getSentEmails({ request, recipient: email })
-  expect(confirmation?.subject).toBe("Jedno kliknięcie i jesteś z nami")
-  expect(confirmation?.html).toContain('lang="pl-PL"')
+  const confirmation = await latestEmail({ request, recipient: email, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, expectedCount: 1 })
+  expect(await getSentEmails({ request, recipient: email })).toHaveLength(1)
+  expect(confirmation.subject).toBe("Jedno kliknięcie i jesteś z nami")
+  expect(confirmation.html).toContain('lang="pl-PL"')
 
-  const link = confirmation?.html.match(/href="([^"]*\/newsletter\/confirm\?token=[^"]+)"/u)?.[1] ?? ""
-  if (link.length === 0) throw new Error("The newsletter email has no confirmation link")
-  const confirmationUrl = new URL(link.replaceAll("&amp;", "&"))
+  const confirmationUrl = linkTo({ html: confirmation.html, path: ROUTES.NEWSLETTER.CONFIRM })
   expect(confirmationUrl.origin).toBe(new URL(page.url()).origin)
   expect(confirmationUrl.pathname).toBe("/pl-PL/newsletter/confirm")
   expect((await readSubscriber({ request, email })).status).toBe(NEWSLETTER_STATUS.PENDING)

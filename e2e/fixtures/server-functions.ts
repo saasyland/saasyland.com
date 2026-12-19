@@ -21,9 +21,9 @@ const GET_FUNCTION = /createServerFn\(\{ method: "GET" \}\)/u
 
 const entrySchema = zod.object({ file: zod.string(), id: zod.string(), name: zod.string() })
 
-const serverErrorSchema = zod.object({
-  p: zod.object({ v: zod.tuple([zod.object({ s: zod.object({ message: zod.object({ s: zod.string() }) }) })]) }),
-})
+const serverErrorSchema = zod
+  .object({ p: zod.object({ v: zod.tuple([zod.object({ s: zod.object({ message: zod.object({ s: zod.string() }) }) })]) }) })
+  .transform(({ p: { v: [error] } }) => error.s.message.s)
 
 export interface ServerFunction {
   readonly file: string
@@ -72,7 +72,7 @@ export const callServerFunction = async ({
   return response.text()
 }
 
-export const serverErrorCode = async (response: APIResponse): Promise<string> => serverErrorSchema.parse(await response.json()).p.v[0].s.message.s
+export const serverErrorCode = async (response: APIResponse): Promise<string> => serverErrorSchema.parse(await response.json())
 
 export const serverFunctionRequests = (page: Page): string[] => {
   const requests: string[] = []

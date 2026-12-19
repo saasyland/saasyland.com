@@ -12,7 +12,7 @@ import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import landingNotes from "~/messages/en-US/pages.landing.notes.json" with { type: "json" }
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
-import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 const { archive, index } = pagesBlog
 const POSTS = globSync("content/blog/*.en-US.mdx").length
@@ -23,7 +23,6 @@ const THIRD_PAGE = archivePath(SECOND_PAGE_NUMBER + 1)
 const LAST_PAGE = Math.ceil(POSTS / BLOG_ARCHIVE.PAGE_SIZE)
 const postsThrough = (page: number): number => Math.min(POSTS, page * BLOG_ARCHIVE.PAGE_SIZE)
 const PAGES_AFTER_SECOND = Math.min(1, LAST_PAGE - SECOND_PAGE_NUMBER)
-const WIDE = { height: 900, width: 1280 }
 const PANEL_TOP = 96
 const PANEL_INSET_LIMIT = 8
 const HEADER_HEIGHT = 64
@@ -49,9 +48,11 @@ const archiveHeading = (page: Page): Locator => page.getByRole("heading", { leve
 
 const finderIndex = (page: Page): Locator => finder(page).getByRole("navigation", { name: pagesBlog.post.rail })
 
+const finderSort = (page: Page): Locator => finder(page).getByRole("radiogroup", { name: archive.sort })
+
 const finderControls = (page: Page): Locator[] => [
   finder(page).getByRole("searchbox", { name: archive.search }),
-  finder(page).getByRole("radiogroup", { name: archive.sort }),
+  finderSort(page),
   finder(page).getByRole("radiogroup", { name: archive.topics }),
 ]
 
@@ -153,7 +154,7 @@ test("sorts the posts by their latest update and shows that date", async ({ page
 })
 
 test("loads the next posts in place without moving the page", async ({ page }) => {
-  await page.setViewportSize(WIDE)
+  await page.setViewportSize(LAPTOP_VIEWPORT)
   await openBlog({ page })
   const more = page.getByRole("link", { name: archive.loadMore })
   await expect(more).toHaveAttribute("href", SECOND_PAGE)
@@ -219,7 +220,7 @@ test("hydrates a filtered address onto the prerendered blog without a browser er
 })
 
 test("keeps the finder beside the posts from the featured posts through the archive", async ({ page }) => {
-  await page.setViewportSize(WIDE)
+  await page.setViewportSize(LAPTOP_VIEWPORT)
   await openBlog({ page })
   const search = finder(page).getByRole("searchbox", { name: archive.search })
 
@@ -237,13 +238,15 @@ test("keeps the finder beside the posts from the featured posts through the arch
     resting.push(await topOf(search))
   }
 
+  const [restingTop] = resting
+
   expect(new Set(resting).size).toBe(1)
-  expect(resting[0]).toBeGreaterThanOrEqual(PANEL_TOP)
-  expect(resting[0]).toBeLessThan(PANEL_TOP + PANEL_INSET_LIMIT)
+  expect(restingTop).toBeGreaterThanOrEqual(PANEL_TOP)
+  expect(restingTop).toBeLessThan(PANEL_TOP + PANEL_INSET_LIMIT)
 })
 
 test("keeps the search, the sort and the topics in place while the page and the finder's index scroll, and scrolls only the index", async ({ page }) => {
-  await page.setViewportSize(WIDE)
+  await page.setViewportSize(LAPTOP_VIEWPORT)
   await openBlog({ page })
   await archiveHeading(page).scrollIntoViewIfNeeded()
   const controls = finderControls(page)
@@ -252,7 +255,7 @@ test("keeps the search, the sort and the topics in place while the page and the 
 
   expect(await scrollingInFinder(page)).toEqual(["UL"])
 
-  const { x, y } = await centreOf(controls[1] ?? list)
+  const { x, y } = await centreOf(finderSort(page))
   await page.mouse.move(x, y)
   const scrolled = await page.evaluate(() => window.scrollY)
   await page.mouse.wheel(0, WHEEL_STEP)
@@ -280,7 +283,7 @@ for (const height of WINDOW_HEIGHTS) {
   test(`keeps a few posts of the finder's index in view on a window ${String(height)}px high, and the controls in place from ${String(FIXED_CONTROLS_FROM)}px`, async ({
     page,
   }) => {
-    await page.setViewportSize({ height, width: WIDE.width })
+    await page.setViewportSize({ height, width: LAPTOP_VIEWPORT.width })
     await openBlog({ page })
     await archiveHeading(page).scrollIntoViewIfNeeded()
 
@@ -298,7 +301,7 @@ for (const height of WINDOW_HEIGHTS) {
 }
 
 test("opens every topic from the finder in a popover and keeps the finder's controls the same height", async ({ page }) => {
-  await page.setViewportSize(WIDE)
+  await page.setViewportSize(LAPTOP_VIEWPORT)
   await openBlog({ page })
   const panel = finder(page)
   const topics = panel.getByRole("radiogroup", { name: archive.topics })
@@ -321,7 +324,7 @@ test("opens every topic from the finder in a popover and keeps the finder's cont
 })
 
 test("brings the reader from the featured posts to the posts a finder filter matches, and clears every filter in one press", async ({ page }) => {
-  await page.setViewportSize(WIDE)
+  await page.setViewportSize(LAPTOP_VIEWPORT)
   await openBlog({ page })
   const panel = finder(page)
   const topic = panel.getByRole("radiogroup", { name: archive.topics }).getByRole("radio").nth(1)
@@ -345,7 +348,7 @@ test("brings the reader from the featured posts to the posts a finder filter mat
 })
 
 test("searches every post from an archive page and opens the blog at the matching posts", async ({ page }) => {
-  await page.setViewportSize(WIDE)
+  await page.setViewportSize(LAPTOP_VIEWPORT)
   await page.goto(SECOND_PAGE)
   const panel = finder(page)
   const search = panel.getByRole("searchbox", { name: archive.search })
@@ -396,7 +399,7 @@ test("keeps the search under the header on a phone and filters the posts from a 
 })
 
 test("lists every post beside a post and marks the one being read", async ({ page }) => {
-  await page.setViewportSize(WIDE)
+  await page.setViewportSize(LAPTOP_VIEWPORT)
   const path = `${ROUTES.BLOG.INDEX}/${LEAD}`
   await page.goto(path)
 

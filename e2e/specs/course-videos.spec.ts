@@ -6,7 +6,7 @@ import * as zod from "zod"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { VIDEO_UPLOAD_PART_ATTEMPTS, VIDEO_UPLOAD_PART_BYTES } from "~/src/modules/video-upload/video-upload.constants"
 import { PART_FIELDS } from "~/src/modules/video-upload/video-upload.files"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { choose, deleteLeftoverCourse } from "~/e2e/fixtures/course-admin"
@@ -14,8 +14,6 @@ import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import { SERVER_FUNCTION_PATH } from "~/e2e/fixtures/server-functions"
 import { cardTitled } from "~/e2e/fixtures/cards"
-
-const [, customer] = TEST_ACCOUNTS
 
 const SIGNED_PATH = /^\/media\/[\da-z]+\.[\da-f]{64}\//u
 const FORGED_SIGNATURE = "0".repeat(64)
@@ -250,7 +248,7 @@ test.describe("lesson videos", () => {
   })
 
   test("a customer cannot open the course admin or stream a video without a signed path", async ({ authPage, page }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(/\/app\/?$/u)
     await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/?$/u)

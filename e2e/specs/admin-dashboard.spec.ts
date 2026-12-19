@@ -17,7 +17,7 @@ import {
   type LicenseStatus,
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_LICENSES, TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"
 import { TEST_REVENUE } from "~/e2e/data/payments"
 import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
@@ -48,8 +48,6 @@ import { ownAddress } from "~/e2e/fixtures/address"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
 import { banUser, createUser } from "~/e2e/fixtures/users"
-
-const [admin, customer] = TEST_ACCOUNTS
 
 const REMOVED_SCREENS = [
   "/admin/landing-page",
@@ -234,7 +232,7 @@ test("the dashboard's recent activity lists a ban the admin just made, with the 
   const profile = page.locator(`a[href="${ROUTES.ADMIN.USERS.INDEX}/${id}"]`)
   const entry = activity.getByRole("listitem").filter({ has: profile })
   await expect(entry).toContainText(auditLogMessages.actions.ban)
-  await expect(entry).toContainText(`by ${admin.name}`)
+  await expect(entry).toContainText(`by ${TEST_ADMIN.name}`)
   await expect(entry.locator(profile)).toHaveAccessibleName(name)
   await expect(activity.getByRole("link", { name: `View all: ${pagesAdminDashboardMessages.activity.title}` })).toHaveAttribute(
     "href",
@@ -377,7 +375,7 @@ for (const path of REMOVED_SCREENS) {
 }
 
 test("a customer is sent to the workspace and never sees the dashboard's figures", async ({ page }) => {
-  await new AuthPage(page).signIn(customer.email)
+  await new AuthPage(page).signIn(TEST_CUSTOMER.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
 
   await new BasePage(page).open("/admin")

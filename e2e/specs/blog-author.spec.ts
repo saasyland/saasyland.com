@@ -1,5 +1,5 @@
 import { globSync, readFileSync } from "node:fs"
-import { basename, join } from "node:path"
+import { join } from "node:path"
 
 import * as zod from "zod"
 
@@ -13,14 +13,13 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { readPageHead } from "~/src/lib/page-head"
 import { APP_URL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
 import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
+import { BLOG_POST } from "~/e2e/data/content"
 
 const AUTHOR = BLOG_AUTHOR.PIOTR_BOROWIECKI
 const { name, profiles } = BLOG_AUTHORS[AUTHOR]
 const AUTHOR_PAGE = blogAuthorPath(AUTHOR)
-const POST = `${ROUTES.BLOG.INDEX}/${basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")}`
 const MARKUP = /<[^>]*>/gu
 const EMPLOYER = /\bIBM\b/u
 
@@ -29,7 +28,7 @@ const nodeSchema = zod.record(zod.string(), zod.unknown())
 const graphNodes = (html: string) => nodesOf({ nodes: structuredDataNodes(html), schema: nodeSchema })
 
 test("follows the byline at the end of a post to the author page, which lists the post", async ({ page }) => {
-  await page.goto(POST)
+  await page.goto(BLOG_POST)
   const title = await page.getByRole("heading", { level: 1 }).textContent()
 
   await page.getByRole("link", { exact: true, name }).click()
@@ -37,7 +36,7 @@ test("follows the byline at the end of a post to the author page, which lists th
   await expect(page).toHaveURL(AUTHOR_PAGE)
   await expect(page.getByRole("heading", { level: 1, name })).toBeVisible()
   await expect(page.getByText(pagesBlog.authors[AUTHOR].bio)).toBeVisible()
-  await expect(page.getByRole("link", { exact: true, name: title ?? "" })).toHaveAttribute("href", POST)
+  await expect(page.getByRole("link", { exact: true, name: title ?? "" })).toHaveAttribute("href", BLOG_POST)
   await expect(page.getByText(pagesBlog.author.disclaimer)).toBeVisible()
   for (const { network, url } of profiles) {
     await expect(page.getByRole("link", { name: pagesBlog.author.profiles[network].replace("{name}", name) })).toHaveAttribute("href", url)
@@ -45,7 +44,7 @@ test("follows the byline at the end of a post to the author page, which lists th
 })
 
 test("keeps the language from a Polish post to the Polish author page", async ({ page }) => {
-  await page.goto(`/pl-PL${POST}`)
+  await page.goto(`/pl-PL${BLOG_POST}`)
 
   await page.getByRole("link", { exact: true, name }).click()
 
@@ -63,7 +62,7 @@ test("prerenders the author page in every language with its canonical address an
 })
 
 test("describes the author of a post as a Person that the author page describes as its ProfilePage", async ({ request }) => {
-  const [post, profile] = await Promise.all([request.get(POST), request.get(AUTHOR_PAGE)])
+  const [post, profile] = await Promise.all([request.get(BLOG_POST), request.get(AUTHOR_PAGE)])
   const postNodes = graphNodes(await post.text())
   const profileNodes = graphNodes(await profile.text())
   const person = postNodes.find((node) => node["@type"] === "Person")

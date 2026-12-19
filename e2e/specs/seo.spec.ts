@@ -1,6 +1,6 @@
 import { execFileSync } from "node:child_process"
 import { globSync, readFileSync } from "node:fs"
-import { basename, join } from "node:path"
+import { join } from "node:path"
 
 import { createTranslator } from "use-intl"
 import * as zod from "zod"
@@ -36,6 +36,7 @@ import { expect, test } from "~/e2e/fixtures/test"
 import { iconSizes } from "~/src/modules/_core/utils/seo"
 import { SECURITY_TXT_CONTENT } from "~/src/modules/_core/constants/security-txt"
 import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
+import { BLOG_POST } from "~/e2e/data/content"
 
 const LOCATION = /<loc>(?<url>[^<]+)<\/loc>/gu
 const PNG_WIDTH_OFFSET = 16
@@ -46,7 +47,7 @@ const PLAIN_TEXT_UTF8 = /^text\/plain;\s*charset=utf-8$/iu
 const SHARED_PAGES = [
   ROUTES.HOME,
   `${ROUTES.DOCS.INDEX}/conventions/files-and-naming`,
-  `${ROUTES.BLOG.INDEX}/${basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")}`,
+  BLOG_POST,
 ].flatMap((path) => [path, `/ja-JP${path === ROUTES.HOME ? "" : path}`])
 
 const REGIONAL_BAND = LICENSE_TEST_REGIONAL_BANDS.find(({ countries }) => countries.some((country) => country === TEST_REGIONAL_COUNTRY))
@@ -102,7 +103,9 @@ test("the sitemap index names the pages' sitemap first, and the index and every 
 }) => {
   const sitemaps = await readSitemap({ request, path: ROUTES.SITEMAPS.INDEX })
 
-  expect(sitemaps[0]).toBe(`${APP_URL}${ROUTES.SITEMAPS.PAGES}`)
+  const [firstSitemap] = sitemaps
+
+  expect(firstSitemap).toBe(`${APP_URL}${ROUTES.SITEMAPS.PAGES}`)
   for (const path of [ROUTES.SITEMAPS.INDEX, ...sitemaps.map((url) => new URL(url).pathname)]) {
     const response = await request.get(path)
 
@@ -173,7 +176,11 @@ test("every page of the sitemap names itself, an x-default and the same alternat
 }) => {
   const listed = clusters(await (await request.get(ROUTES.SITEMAPS.PAGES)).text())
   const problems = Array.from(listed, ([url, alternates]) => {
-    const hrefs = alternates.map((alternate) => alternate.split(" ")[1] ?? "")
+    const hrefs = alternates.map((alternate) => {
+      const [, href = ""] = alternate.split(" ")
+
+      return href
+    })
     const strays = hrefs.filter((href) => JSON.stringify(listed.get(href)) !== JSON.stringify(alternates))
     const slashed = [url, ...hrefs].filter((href) => new URL(href).pathname !== ROUTES.HOME && href.endsWith("/"))
 
@@ -338,8 +345,10 @@ test("every tier's offer on the home page of each locale names the return policy
     const policies = nodesOf({ nodes, schema: returnPolicyOwnerSchema }).map(({ hasMerchantReturnPolicy }) => hasMerchantReturnPolicy["@id"])
     const references = nodesOf({ nodes, schema: productOfferSchema }).map(({ offers }) => offers.hasMerchantReturnPolicy["@id"])
 
+    const [policy] = policies
+
     expect(policies, locale).toHaveLength(1)
-    expect(references, locale).toStrictEqual(LICENSE_TIERS.map(() => policies[0]))
+    expect(references, locale).toStrictEqual(LICENSE_TIERS.map(() => policy))
   }
 })
 

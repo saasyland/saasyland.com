@@ -10,7 +10,7 @@ import { NEWSLETTER_EMAIL_PURPOSE } from "~/src/modules/newsletter-subscriber/ne
 import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.constants"
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { expect, readSession, test } from "~/e2e/fixtures/auth"
 import { getSentEmails } from "~/e2e/fixtures/emails"
 import { builtServerFunction, callServerFunction } from "~/e2e/fixtures/server-functions"
@@ -19,7 +19,6 @@ import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
 import type { BasePage } from "~/e2e/pages/base-page"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 
-const [, customer] = TEST_ACCOUNTS
 const OTHER_ORIGIN = "https://attacker.example"
 const SENSITIVE_FUNCTIONS = ["signUpWithPassword", "requestPasswordReset", "sendVerificationEmail", "verifyTotp"] as const
 const ATTEMPTS_PAST_THE_LIMIT = 10
@@ -101,17 +100,17 @@ test.describe("auth limits", () => {
 
   test("a sign-in or a sign-out from another origin is refused", async ({ authPage, origin, page }) => {
     const signIn = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`
-    const credentials = { email: customer.email, password: TEST_PASSWORD }
+    const credentials = { email: TEST_CUSTOMER.email, password: TEST_PASSWORD }
     const refused = await page.request.post(signIn, { data: credentials, headers: { ...clientHeaders(), Origin: OTHER_ORIGIN } })
     expect(refused.status()).toBe(HTTP_STATUS.FORBIDDEN)
     expect(sessionSchema.parse(await readSession(page.request))).toBeNull()
 
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     const signOut = await page.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_OUT}`, { headers: { Origin: OTHER_ORIGIN } })
     expect(signOut.status()).toBe(HTTP_STATUS.FORBIDDEN)
     const session = sessionSchema.parse(await readSession(page.request))
-    expect(session?.user.email).toBe(customer.email)
+    expect(session?.user.email).toBe(TEST_CUSTOMER.email)
 
     const accepted = await page.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_OUT}`, { headers: { Origin: origin } })
     expect(accepted.ok()).toBe(true)

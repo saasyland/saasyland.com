@@ -1,16 +1,13 @@
 import type { Locator, Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
-import { TEST_COURSE, TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
+import { TEST_ADMIN, TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_ACCOUNT_LESSON, TEST_COURSE, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { SERVER_FUNCTIONS, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import { clientHeaders } from "~/e2e/fixtures/address"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-const [admin, customer] = TEST_ACCOUNTS
-const [preview, account, paid] = TEST_LESSONS
 
 const signIn = async ({ authPage, email }: { readonly authPage: AuthPage; readonly email: string }): Promise<void> => {
   await authPage.emailField().fill(email)
@@ -46,9 +43,9 @@ test.describe("courses", () => {
 
     const playlist = signedPlaylist(page)
     await page.getByRole("link", { name: "Start the course" }).click()
-    await expect(page).toHaveURL(testLessonPath(preview.slug))
+    await expect(page).toHaveURL(testLessonPath(TEST_PREVIEW_LESSON.slug))
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
-    await expect(page.getByRole("heading", { level: 1, name: preview.title["en-US"] })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: TEST_PREVIEW_LESSON.title["en-US"] })).toBeVisible()
   })
 
   test("a lesson the pointer rests on, in the curriculum or as the next lesson, opens with its player while every server function is held", async ({
@@ -66,17 +63,17 @@ test.describe("courses", () => {
 
     const releaseLesson = await openWithServerFunctionsHeld({
       page,
-      link: page.getByRole("main").getByRole("link", { name: new RegExp(preview.title["en-US"], "u") }),
+      link: page.getByRole("main").getByRole("link", { name: new RegExp(TEST_PREVIEW_LESSON.title["en-US"], "u") }),
       lessonFunctionId: lessonFunction.id,
     })
-    await expect(page.getByRole("heading", { level: 1, name: preview.title["en-US"] })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: TEST_PREVIEW_LESSON.title["en-US"] })).toBeVisible()
     await expect(page.locator("video")).toHaveCount(1)
     await expect(page.locator("[aria-busy=true], .aspect-video[data-slot=skeleton]")).toHaveCount(0)
     releaseLesson()
     await page.unrouteAll({ behavior: "wait" })
 
     const releaseNext = await openWithServerFunctionsHeld({ page, link: page.getByRole("link", { name: new RegExp(`^Next lesson`, "u") }), lessonFunctionId: lessonFunction.id })
-    await expect(page.getByRole("heading", { level: 1, name: account.title["en-US"] })).toBeVisible()
+    await expect(page.getByRole("heading", { level: 1, name: TEST_ACCOUNT_LESSON.title["en-US"] })).toBeVisible()
     await expect(page.getByRole("heading", { name: "Create a free account to watch" })).toBeVisible()
     releaseNext()
     expect(playbackCalls).toStrictEqual([])
@@ -89,7 +86,7 @@ test.describe("courses", () => {
       await route.continue()
     })
 
-    await appPage.open(testLessonPath(preview.slug))
+    await appPage.open(testLessonPath(TEST_PREVIEW_LESSON.slug))
     const transcript = page.getByRole("region", { name: "Transcript" })
     const neighbours = page.getByRole("navigation", { name: "Previous and next lessons" })
     await expect(transcript).toHaveAttribute("aria-busy", "true")
@@ -129,31 +126,31 @@ test.describe("courses", () => {
     authPage,
     page,
   }) => {
-    await appPage.open(testLessonPath(account.slug))
+    await appPage.open(testLessonPath(TEST_ACCOUNT_LESSON.slug))
     await expect(page.getByRole("heading", { name: "Create a free account to watch" })).toBeVisible()
     await expect(page.getByRole("link", { name: "Create a free account" })).toHaveAttribute(
       "href",
-      `/auth/sign-up?redirect=${encodeURIComponent(testLessonPath(account.slug))}`,
+      `/auth/sign-up?redirect=${encodeURIComponent(testLessonPath(TEST_ACCOUNT_LESSON.slug))}`,
     )
     await page.getByText("Already have an account?").getByRole("link", { name: "Sign in" }).click()
-    await expect(page).toHaveURL(`/auth/sign-in?redirect=${encodeURIComponent(testLessonPath(account.slug))}`)
+    await expect(page).toHaveURL(`/auth/sign-in?redirect=${encodeURIComponent(testLessonPath(TEST_ACCOUNT_LESSON.slug))}`)
     await authPage.waitForAppReady()
 
     const playlist = signedPlaylist(page)
-    await signIn({ authPage, email: customer.email })
-    await expect(page).toHaveURL(testLessonPath(account.slug))
+    await signIn({ authPage, email: TEST_CUSTOMER.email })
+    await expect(page).toHaveURL(testLessonPath(TEST_ACCOUNT_LESSON.slug))
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
   })
 
   test("an administrator can watch every lesson", async ({ authPage, page }) => {
     await page.setExtraHTTPHeaders(clientHeaders())
     await authPage.gotoSignIn()
-    await signIn({ authPage, email: admin.email })
+    await signIn({ authPage, email: TEST_ADMIN.email })
     await authPage.completeTwoFactor()
     await expect(page).toHaveURL("/admin")
 
     const playlist = signedPlaylist(page)
-    await page.goto(testLessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(testLessonPath(TEST_PAID_LESSON.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     expect((await playlist).status()).toBe(HTTP_STATUS.OK)
     await expect(page.getByRole("button", { name: "Mark as complete" })).toBeVisible()

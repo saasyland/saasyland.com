@@ -5,10 +5,11 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { localizedUrl } from "~/src/lib/seo"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
+import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import polishCourseMessages from "~/messages/pl-PL/pages.courses.json" with { type: "json" }
-import { TEST_COURSE, TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
+import { TEST_COURSE, TEST_LESSONS, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { breadcrumbTrails, nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 import { expect, test } from "~/e2e/fixtures/test"
 
@@ -19,7 +20,7 @@ const PENDING_BOUNDARY = "<!--$?-->"
 const STREAMED_SEGMENT = '<div hidden id="S:'
 const PLAYER_POSTER = 'class="media-poster-image"'
 
-const [freeLesson, ...lockedLessons] = TEST_LESSONS
+const LOCKED_LESSONS = TEST_LESSONS.filter(({ access }) => access !== LESSON_ACCESS.PREVIEW)
 const COURSE_PATH = `${ROUTES.COURSES}/${TEST_COURSE.slug}`
 const POLISH = "pl-PL"
 
@@ -52,10 +53,10 @@ test("the course sitemap lists the catalogue, the course and its free lesson in 
 
   expect(response.status()).toBe(HTTP_STATUS.OK)
   expect(response.headers()["content-type"]).toMatch(XML_CONTENT_TYPE)
-  for (const url of [...inEveryLocale(ROUTES.COURSES), ...inEveryLocale(COURSE_PATH), ...inEveryLocale(testLessonPath(freeLesson.slug))]) {
+  for (const url of [...inEveryLocale(ROUTES.COURSES), ...inEveryLocale(COURSE_PATH), ...inEveryLocale(testLessonPath(TEST_PREVIEW_LESSON.slug))]) {
     expect(listed).toContain(url)
   }
-  for (const lesson of lockedLessons) {
+  for (const lesson of LOCKED_LESSONS) {
     expect(listed.filter((url) => url.endsWith(testLessonPath(lesson.slug)))).toStrictEqual([])
   }
 })
@@ -73,9 +74,9 @@ test("a course page describes its course and its place under the catalogue in st
 
   const robots = page.locator('head > meta[name="robots"]')
 
-  await page.goto(testLessonPath(freeLesson.slug))
+  await page.goto(testLessonPath(TEST_PREVIEW_LESSON.slug))
   await expect(robots).toHaveAttribute("content", ROBOTS.NOINDEX_NOFOLLOW)
-  for (const lesson of lockedLessons) {
+  for (const lesson of LOCKED_LESSONS) {
     await page.goto(testLessonPath(lesson.slug))
     await expect(robots).toHaveAttribute("content", ROBOTS.NOINDEX)
   }
@@ -84,7 +85,7 @@ test("a course page describes its course and its place under the catalogue in st
 test("a lesson a visitor may watch is a web page whose breadcrumb leads through the catalogue and its course, in its language", async ({
   request,
 }) => {
-  const lesson = testLessonPath(freeLesson.slug)
+  const lesson = testLessonPath(TEST_PREVIEW_LESSON.slug)
   const nodes = structuredDataNodes(await (await request.get(localizePathname({ locale: POLISH, pathname: lesson }))).text())
 
   expect(breadcrumbTrails(nodes)).toStrictEqual([
@@ -92,7 +93,7 @@ test("a lesson a visitor may watch is a web page whose breadcrumb leads through 
       { item: inPolish(ROUTES.HOME), name: APP_NAME },
       { item: inPolish(ROUTES.COURSES), name: polishCourseMessages.course.breadcrumb },
       { item: inPolish(COURSE_PATH), name: TEST_COURSE.title[POLISH] },
-      { item: inPolish(lesson), name: freeLesson.title[POLISH] },
+      { item: inPolish(lesson), name: TEST_PREVIEW_LESSON.title[POLISH] },
     ],
   ])
 })
@@ -111,7 +112,7 @@ test("the course catalogue is a collection page whose main entity lists the publ
 })
 
 test("a crawler gets a lesson with every streamed section already in place, the player included", async ({ request }) => {
-  const html = await (await request.get(testLessonPath(freeLesson.slug), { headers: { "User-Agent": CRAWLER_USER_AGENT } })).text()
+  const html = await (await request.get(testLessonPath(TEST_PREVIEW_LESSON.slug), { headers: { "User-Agent": CRAWLER_USER_AGENT } })).text()
 
   expect(html).not.toContain(PENDING_BOUNDARY)
   expect(html).not.toContain(STREAMED_SEGMENT)

@@ -5,7 +5,7 @@ import locales from "~/messages/en-US/locales.json" with { type: "json" }
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { ROUTES } from "~/src/routes"
 import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
-import { TEST_COURSE, TEST_MATERIALS } from "~/e2e/data/courses"
+import { TEST_COURSE, TEST_WORKBOOK } from "~/e2e/data/courses"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import {
@@ -196,7 +196,7 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await page.getByRole("button", { name: "Upload a file" }).click()
     const uploadDialog = page.getByRole("dialog", { name: coursesMessages.materials.uploadFile })
     await uploadDialog.getByLabel("Title", { exact: true }).fill("Workbook")
-    await uploadDialog.locator("input[type=file]").setInputFiles(TEST_MATERIALS[0].file)
+    await uploadDialog.locator("input[type=file]").setInputFiles(TEST_WORKBOOK.file)
     await uploadDialog.getByRole("button", { name: "Save material" }).click()
     await expect(uploadDialog).toBeHidden()
     await expect(page.getByText("workbook.pdf ·")).toBeVisible()
@@ -299,8 +299,10 @@ test("an administrator finds a course by its slug, filters the catalogue by stat
   const searched = page.waitForResponse((response) => isListing(response.url()))
   await page.getByRole("searchbox", { name: coursesMessages.table.search }).fill(TEST_COURSE.slug)
   await searched
+  const [searchRequest] = listed
+
   expect(listed).toHaveLength(1)
-  expect(listed[0]).toContain(TEST_COURSE.slug)
+  expect(searchRequest).toContain(TEST_COURSE.slug)
   await resetLayout(grid)
   await expect(headerNames).toHaveText([
     ...fixedHeaders,

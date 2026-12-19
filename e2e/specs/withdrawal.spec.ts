@@ -3,7 +3,7 @@ import assert from "node:assert/strict"
 import type { APIRequestContext, Locator, Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
+import { TEST_LESSONS, TEST_PAID_LESSON, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, signInAsAdmin, signedInUserId, test } from "~/e2e/fixtures/auth"
 import { expectVerificationEmail, getSentEmails, latestEmail } from "~/e2e/fixtures/emails"
@@ -31,7 +31,6 @@ const ORDER_REFERENCE = /Order (?<reference>[^\s<]+)\s·/u
 
 const orderReferenceSchema = zod.object({ reference: zod.string() })
 
-const [preview, , paid] = TEST_LESSONS
 const NOT_USED_YET =
   /^You asked for immediate supply at checkout, so the right of withdrawal ended when your licence key was issued\. You have not used the purchase yet, so a withdrawal until .+ still gets you a full refund under the Refund Policy\.$/u
 const USED_IN_A_LESSON =
@@ -207,16 +206,16 @@ test.describe("withdrawal function", () => {
     const { userId } = await signUpBuyer({ authPage, page, request })
     await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
 
-    await openLesson({ appPage, page, lesson: preview })
-    await restOnLessonLink({ appPage, page, lesson: paid })
+    await openLesson({ appPage, page, lesson: TEST_PREVIEW_LESSON })
+    await restOnLessonLink({ appPage, page, lesson: TEST_PAID_LESSON })
     await appPage.open(ROUTES.APP.LICENSE)
     await expect(withdrawalCard(page).getByText(NOT_USED_YET)).toBeVisible()
 
-    await openLesson({ appPage, page, lesson: preview })
-    const link = await restOnLessonLink({ appPage, page, lesson: paid })
+    await openLesson({ appPage, page, lesson: TEST_PREVIEW_LESSON })
+    const link = await restOnLessonLink({ appPage, page, lesson: TEST_PAID_LESSON })
     const openedFrom = new Date()
     await link.click()
-    await expectLesson({ page, lesson: paid })
+    await expectLesson({ page, lesson: TEST_PAID_LESSON })
     await expect(page.locator("video")).toHaveCount(1)
     const openedUntil = new Date()
     await appPage.open(ROUTES.APP.LICENSE)

@@ -5,7 +5,7 @@ import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
-import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
+import { DESKTOP_VIEWPORT, PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
@@ -93,8 +93,7 @@ test.describe("landing page", () => {
     landingPage,
     page,
   }) => {
-    const [desktop] = TEXT_LAYOUT_VIEWPORTS
-    await page.setViewportSize(desktop)
+    await page.setViewportSize(DESKTOP_VIEWPORT)
     await landingPage.goto()
     expect(await visibleTierBands(page)).toStrictEqual(["", pricing.recommended, ""])
 

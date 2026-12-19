@@ -30,13 +30,15 @@ interface Box {
   readonly y: number
 }
 
-const PRESS_POINTS = [
-  { name: "centre", point: ({ height, width, x, y }: Box) => ({ x: x + width / 2, y: y + height / 2 }) },
-  { name: "left edge", point: ({ height, x, y }: Box) => ({ x: x + EDGE_INSET_PX, y: y + height / 2 }) },
-  { name: "right edge", point: ({ height, width, x, y }: Box) => ({ x: x + width - EDGE_INSET_PX, y: y + height / 2 }) },
-] as const
+type PressPoint = (box: Box) => Pick<Box, "x" | "y">
 
-type PressPoint = (typeof PRESS_POINTS)[number]["point"]
+const centre: PressPoint = ({ height, width, x, y }) => ({ x: x + width / 2, y: y + height / 2 })
+
+const PRESS_POINTS: readonly { readonly name: string; readonly point: PressPoint }[] = [
+  { name: "centre", point: centre },
+  { name: "left edge", point: ({ height, x, y }) => ({ x: x + EDGE_INSET_PX, y: y + height / 2 }) },
+  { name: "right edge", point: ({ height, width, x, y }) => ({ x: x + width - EDGE_INSET_PX, y: y + height / 2 }) },
+]
 
 const configurator = (page: Page): Locator => page.locator(`#${MARKETING_SECTION_IDS.CLI}`)
 
@@ -59,7 +61,7 @@ const optionBoxes = async (page: Page): Promise<string[]> =>
       }),
     )
 
-const press = async ({ option, page, point }: { readonly option: Locator; readonly page: Page; readonly point: PressPoint }): Promise<void> => {
+const press = async ({ option, page, point = centre }: { readonly option: Locator; readonly page: Page; readonly point?: PressPoint }): Promise<void> => {
   await option.evaluate((element) => {
     element.scrollIntoView({ behavior: "instant", block: "center" })
   })
@@ -123,11 +125,11 @@ test("pressing an option the templates do not generate yet changes nothing, and 
   const boxes = await optionBoxes(page)
 
   for (const option of [angular, next, vercel, builder]) {
-    await press({ page, option, point: PRESS_POINTS[0].point })
+    await press({ page, option })
     await expect(option).toBeDisabled()
     await expect(option).toHaveAccessibleDescription(coming)
   }
-  await press({ page, option: analog, point: PRESS_POINTS[0].point })
+  await press({ page, option: analog })
   await expect(analog).toBeDisabled()
   await expect(analog).toHaveAccessibleDescription(`${coming} ${choices.framework.note}`)
   await expect(library).toMatchAriaSnapshot(`
@@ -184,14 +186,14 @@ test("an answer the templates do not generate with the chosen answers yet stays 
   await expect(prisma).toBeEnabled()
   const boxes = await optionBoxes(page)
 
-  await press({ page, option: self, point: PRESS_POINTS[0].point })
+  await press({ page, option: self })
   await expect(command(page)).toContainText("--deploy self")
   await expect(prisma).toBeDisabled()
   await expect(prisma).toHaveAccessibleDescription(prismaWithSelf)
   expect(await optionBoxes(page)).toStrictEqual(boxes)
   const before = await command(page).textContent()
 
-  await press({ page, option: prisma, point: PRESS_POINTS[0].point })
+  await press({ page, option: prisma })
   await expect(prisma).not.toBeChecked()
   await expect(command(page)).toHaveText(before ?? "")
 })
@@ -247,7 +249,7 @@ test("an option answers the first press right after the landing page hydrates", 
   const noAuth = question({ page, label: choices.auth.label }).getByRole("radio", { name: choices.auth.options.none, exact: true })
   await appPage.waitForHydration(configurator(page).locator("dl").first())
 
-  await press({ page, option: noAuth, point: PRESS_POINTS[0].point })
+  await press({ page, option: noAuth })
   expect(await noAuth.getAttribute("aria-checked")).toBe("true")
   await expect(command(page)).toContainText("--no-auth")
 })

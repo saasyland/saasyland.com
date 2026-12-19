@@ -22,7 +22,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { foldInSequence, mapInSequence } from "~/src/lib/sequence"
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_PASSWORD, TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { TEST_BUYER_ORDERS } from "~/e2e/data/payments"
 import { totpCode } from "~/e2e/fixtures/totp"
@@ -152,7 +152,6 @@ const onPage =
   (page) =>
     page.locator(`${PAGE_SCROLLER} [href="${path}"]`)
 
-const [admin] = TEST_ACCOUNTS
 const [paidOrder] = TEST_BUYER_ORDERS
 
 const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
@@ -186,7 +185,7 @@ const WORKSPACE_TOURS: readonly WorkspaceTour[] = [
   {
     file: "admin-console-tour.webp",
     signIn: {
-      email: admin.email,
+      email: TEST_ADMIN.email,
       from: ROUTES.AUTH.SIGN_IN,
       password: TEST_PASSWORD,
       secondStep: { at: ROUTES.AUTH.TWO_FACTOR, code: () => totpCode({ secret: TEST_TWO_FACTOR_SECRET }) },

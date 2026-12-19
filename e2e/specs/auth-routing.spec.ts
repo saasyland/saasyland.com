@@ -4,15 +4,13 @@ import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { SESSION_STALE_TIME_MS } from "~/src/modules/session/session.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { SERVER_FUNCTION_PATH, SESSION_FUNCTION, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
-
-const [, customer] = TEST_ACCOUNTS
 
 const LANDING_CPU_SLOWDOWN = 4
 
@@ -100,7 +98,7 @@ test("a client navigation once the cached session is stale rechecks an ended ses
   page,
 }) => {
   await page.clock.install()
-  await signInThroughTheApi({ email: customer.email, origin, request: page.request })
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
   await openWorkspace({ page, appPage })
   await signOutThroughTheApi({ origin, request: page.request })
   await page.clock.fastForward(SESSION_STALE_TIME_MS)
@@ -114,7 +112,7 @@ test("a client navigation once the cached session is stale rechecks an ended ses
   await appPage.waitForAppReady()
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Settings.")
   await expect(authPage.signInSubmitButton()).toBeVisible()
-  await expect(page.getByText(customer.email, { exact: true })).toHaveCount(0)
+  await expect(page.getByText(TEST_CUSTOMER.email, { exact: true })).toHaveCount(0)
   await page.goto("/auth/sign-up", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/auth\/sign-up$/u)
   await appPage.waitForAppReady()
@@ -134,7 +132,7 @@ test("a workspace link pressed after hovering it, which already found the ended 
     if (request.url().includes(SERVER_FUNCTION_PATH)) serverFunctions.finished += 1
   })
   await page.clock.install()
-  await signInThroughTheApi({ email: customer.email, origin, request: page.request })
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
   await openWorkspace({ page, appPage })
   const navigation = page.getByRole("navigation", { name: "App navigation", exact: true })
   await appPage.waitForHydration(navigation)
@@ -172,7 +170,7 @@ test("a workspace read refused because the session ended elsewhere sends the vis
     await released.promise
     await route.continue()
   })
-  await signInThroughTheApi({ email: customer.email, origin, request: page.request })
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
   await appPage.open(ROUTES.APP.INDEX)
   await requested.promise
   await signOutThroughTheApi({ origin, request: page.request })
@@ -191,7 +189,8 @@ test("a workspace read refused because the session ended elsewhere sends the vis
   )
   await appPage.waitForAppReady()
   await expect(page.getByRole("status")).toHaveText("Your session ended. Sign in to continue to Overview.")
-  expect(readsAfterRefusal[0]).toBe(SESSION_FUNCTION)
+  const [firstRead] = readsAfterRefusal
+  expect(firstRead).toBe(SESSION_FUNCTION)
 })
 
 test("a signed-in visitor who presses a header link while the landing page hydrates opens the workspace without a hydration error", async ({
@@ -202,7 +201,7 @@ test("a signed-in visitor who presses a header link while the landing page hydra
 }) => {
   const errors: string[] = []
   page.on("pageerror", (error) => errors.push(error.message))
-  await signInThroughTheApi({ email: customer.email, origin, request: page.request })
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: page.request })
   if (browserName === "chromium") {
     const devtools = await page.context().newCDPSession(page)
     await devtools.send("Emulation.setCPUThrottlingRate", { rate: LANDING_CPU_SLOWDOWN })

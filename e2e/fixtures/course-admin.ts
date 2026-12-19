@@ -8,14 +8,12 @@ import { COURSE_DOCUMENT, COURSE_STATUS } from "~/src/modules/course/course.cons
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { LESSON_ACCESS, LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN } from "~/e2e/data/accounts"
 import type { BasePage } from "~/e2e/pages/base-page"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { chooseRowAction, gridMessages, gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { expect } from "~/e2e/fixtures/test"
-
-const [admin] = TEST_ACCOUNTS
 
 const MOVE_COURSE_FUNCTION = "moveCourse"
 const MOVE_LESSON_ATTACHMENT_FUNCTION = "moveLessonAttachment"
@@ -44,7 +42,7 @@ export interface DraftLesson {
 export const newSlug = (): string => `e2e-${crypto.randomUUID().slice(0, 8)}`
 
 export const signInAsAdmin = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await authPage.signIn(admin.email)
+  await authPage.signIn(TEST_ADMIN.email)
   await expect(page).toHaveURL(/\/admin\/?$/u)
 }
 

@@ -61,22 +61,22 @@ const DESTINATIONS = [
   { label: coursesNavigation.admin.courses, path: /\/admin\/courses$/u },
   { label: paymentsNavigation.admin.orders, path: /\/admin\/orders$/u },
 ] as const
+const REOPENINGS = REOPEN_DELAYS_MS.flatMap((delayMs) => DESTINATIONS.map((destination) => ({ ...destination, delayMs })))
 
 test("the command palette opens fresh however soon the shortcut follows a result it opened", async ({ page }) => {
   await signInAsAdmin(page)
 
-  for (const [index, delay] of REOPEN_DELAYS_MS.entries()) {
-    const destination = DESTINATIONS[index % DESTINATIONS.length] ?? DESTINATIONS[0]
+  for (const { delayMs, label, path } of REOPENINGS) {
     const palette = await openPalette(page)
-    await page.keyboard.type(destination.label)
+    await page.keyboard.type(label)
     await expect(palette.getByRole("group", { name: copy.groups.pages }).getByRole("menuitem")).toHaveCount(1)
     await page.keyboard.press("Enter")
-    await page.waitForTimeout(delay)
+    await page.waitForTimeout(delayMs)
 
     const reopened = await openPalette(page)
-    await expect(reopened.getByRole("searchbox", { name: copy.admin.placeholder }), `${String(delay)} ms`).toHaveValue("")
-    await expect(reopened.getByRole("group", { name: copy.groups.recent }).getByRole("menuitem").first()).toContainText(destination.label)
-    await expect(page).toHaveURL(destination.path)
+    await expect(reopened.getByRole("searchbox", { name: copy.admin.placeholder }), `${String(delayMs)} ms`).toHaveValue("")
+    await expect(reopened.getByRole("group", { name: copy.groups.recent }).getByRole("menuitem").first()).toContainText(label)
+    await expect(page).toHaveURL(path)
     await page.keyboard.press("Escape")
     await expect(reopened).toBeHidden()
   }

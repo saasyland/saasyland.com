@@ -1,7 +1,7 @@
 import type { Page, Request } from "@playwright/test"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { filterDialog } from "~/e2e/fixtures/data-grid"
@@ -12,7 +12,6 @@ import { clientHeaders } from "~/e2e/fixtures/address"
 import { SERVER_FUNCTION_PATH, serverErrorCode } from "~/e2e/fixtures/server-functions"
 import { chooseUserAction, createUser } from "~/e2e/fixtures/users"
 
-const [admin, customer] = TEST_ACCOUNTS
 const { actions, table } = auditLogMessages
 
 const auditLogTable = (page: Page) => page.getByRole("table", { name: auditLogMessages.title })
@@ -61,7 +60,7 @@ test("the audit log names the admin who banned, unbanned, impersonated, promoted
     actions.unban,
     actions.ban,
   ])
-  await expect(rows.locator("td:nth-child(4)")).toHaveText(Array.from({ length: 6 }, () => `${admin.name}${admin.email}`))
+  await expect(rows.locator("td:nth-child(4)")).toHaveText(Array.from({ length: 6 }, () => `${TEST_ADMIN.name}${TEST_ADMIN.email}`))
   await expect(rows.locator("td:nth-child(5)")).toHaveText(Array.from({ length: 6 }, () => `${table.deletedAccount}${id}`))
   await expect(rows.nth(1).locator("td:nth-child(6)")).toHaveText("New role: Admin")
 
@@ -101,7 +100,7 @@ test("a customer and a signed-out visitor are refused the audit log, and the pag
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
 
   const signedIn = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
-  await signInThroughTheApi({ email: customer.email, origin, request: signedIn })
+  await signInThroughTheApi({ email: TEST_CUSTOMER.email, origin, request: signedIn })
   const visitor = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
   for (const [requester, refusal] of [
     [signedIn, ERROR_CODES.FORBIDDEN],
@@ -114,7 +113,7 @@ test("a customer and a signed-out visitor are refused the audit log, and the pag
   await visitor.dispose()
 
   await page.context().clearCookies()
-  await authPage.signIn(customer.email)
+  await authPage.signIn(TEST_CUSTOMER.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
   await page.goto("/admin/users/audit-log", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/app\/?$/u)

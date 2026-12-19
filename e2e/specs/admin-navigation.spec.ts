@@ -10,15 +10,13 @@ import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN } from "~/e2e/data/accounts"
 import { expect, signInThroughTheApi, signOutThroughTheApi, test } from "~/e2e/fixtures/auth"
 import type { BasePage } from "~/e2e/pages/base-page"
 import { holdServerFunctions, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
 
-const [admin] = TEST_ACCOUNTS
-
 const openConsole = async ({ appPage, origin, page }: { readonly appPage: BasePage; readonly origin: string; readonly page: Page }): Promise<Locator> => {
-  await signInThroughTheApi({ email: admin.email, origin, request: page.request })
+  await signInThroughTheApi({ email: TEST_ADMIN.email, origin, request: page.request })
   await appPage.open(ROUTES.ADMIN.INDEX)
   return page.getByRole("navigation", { exact: true, name: adminSidebar.navigationLabel })
 }
@@ -90,7 +88,7 @@ const expectSessionEnded = async ({ page, returnPath }: { readonly page: Page; r
   await expect(page).toHaveURL(
     (url) => url.pathname === ROUTES.AUTH.SIGN_IN && url.searchParams.get("redirect") === returnPath && url.searchParams.get("error") === SESSION_EXPIRED_CODE,
   )
-  await expect(page.getByText(admin.email, { exact: true })).toHaveCount(0)
+  await expect(page.getByText(TEST_ADMIN.email, { exact: true })).toHaveCount(0)
 }
 
 test("an admin opens every console page again without a request, so returning to a page waits for nothing", async ({

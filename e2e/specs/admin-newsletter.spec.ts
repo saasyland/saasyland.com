@@ -4,7 +4,7 @@ import type { APIRequestContext, Page } from "@playwright/test"
 import * as zod from "zod"
 
 import { EMAIL_HEADER, ONE_CLICK_UNSUBSCRIBE } from "~/src/integrations/resend/resend.constants"
-import { NEWSLETTER_STATUS, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
+import { NEWSLETTER_EMAIL_PURPOSE, NEWSLETTER_STATUS, NEWSLETTER_STATUSES } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_NEWSLETTER_READERS } from "~/e2e/data/newsletter"
 import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
@@ -18,7 +18,7 @@ import navigationMessages from "~/messages/en-US/navigation.newsletter.json" wit
 import newsletterMessages from "~/messages/en-US/pages.admin.newsletter.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
 import { clientHeaders } from "~/e2e/fixtures/address"
-import { getSentEmails } from "~/e2e/fixtures/emails"
+import { getSentEmails, latestEmail, linkTo } from "~/e2e/fixtures/emails"
 
 const [reader, formulaReader] = TEST_NEWSLETTER_READERS
 const { subscribers, issues } = newsletterMessages
@@ -43,10 +43,8 @@ const subscribeInPolish = async ({ appPage, page, request }: { readonly appPage:
   await emailField.scrollIntoViewIfNeeded()
   await emailField.fill(email)
   await footer.getByRole("button", { exact: true, name: "Zapisz się" }).click()
-  await expect.poll(async () => (await getSentEmails({ request, recipient: email })).length).toBe(1)
-  const link = (await getSentEmails({ request, recipient: email }))[0]?.html.match(/href="([^"]*\/newsletter\/confirm\?token=[^"]+)"/u)?.[1] ?? ""
-  if (link.length === 0) throw new Error("The newsletter email has no confirmation link")
-  await appPage.open(link.replaceAll("&amp;", "&"))
+  const { html } = await latestEmail({ request, recipient: email, purpose: NEWSLETTER_EMAIL_PURPOSE.NEWSLETTER_CONFIRMATION, expectedCount: 1 })
+  await appPage.open(linkTo({ html, path: ROUTES.NEWSLETTER.CONFIRM }).href)
   await page.getByRole("button", { exact: true, name: "Potwierdź zapis" }).click()
   await expect.poll(async () => (await readSubscriber({ request, email })).status).toBe(NEWSLETTER_STATUS.SUBSCRIBED)
   await page.setExtraHTTPHeaders({})
@@ -75,8 +73,10 @@ test("the admin finds a subscriber and exports the list to a CSV that keeps a fo
   const lines = (await readFile(await download.path(), "utf8")).replace(/^﻿/u, "").trim().split("\r\n")
 
   expect(download.suggestedFilename()).toMatch(/^newsletter-subscribers-\d{4}-\d{2}-\d{2}\.csv$/u)
+  const [, exportedReader] = lines
+
   expect(lines).toHaveLength(2)
-  expect(lines[1]).toMatch(new RegExp(`^'${formulaReader.email},${subscribers.status.pending},`, "u"))
+  expect(exportedReader).toMatch(new RegExp(`^'${formulaReader.email},${subscribers.status.pending},`, "u"))
 })
 
 test("the admin sends an issue in two languages, each confirmed subscriber gets it once in their language and can unsubscribe in one click", async ({

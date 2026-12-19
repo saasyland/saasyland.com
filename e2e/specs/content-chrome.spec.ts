@@ -12,19 +12,19 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-import { TEST_COURSE } from "~/e2e/data/courses"
-import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { TEST_COURSE, TEST_QUALITY_CHAPTER } from "~/e2e/data/courses"
+import { DESKTOP_VIEWPORT, LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage, tabToLinksKey } from "~/e2e/pages/base-page"
 
 const LOCALES = ["pl-PL", "de-DE"] as const satisfies readonly SupportedLocale[]
 const VIEWPORTS = [
-  { height: 900, width: 1440 },
+  DESKTOP_VIEWPORT,
   PHONE_VIEWPORT,
 ] as const
 const WIDE_VIEWPORTS = [
-  { height: 900, width: 1280 },
-  { height: 900, width: 1440 },
+  LAPTOP_VIEWPORT,
+  DESKTOP_VIEWPORT,
   { height: 900, width: 1583 },
   { height: 1000, width: 1870 },
   { height: 1080, width: 1920 },
@@ -478,7 +478,6 @@ test.describe("course titles on a phone", () => {
       page.evaluate(async () => {
         await document.fonts.ready
       })
-    const [, quality] = TEST_COURSE.chapters
 
     await visit({ page, path: localizePathname({ locale: "ja-JP", pathname: ROUTES.HOME }) })
     await page.locator(COURSE_BLOCK).nth(1).scrollIntoViewIfNeeded()
@@ -492,7 +491,7 @@ test.describe("course titles on a phone", () => {
 
     const coursePath = localizePathname({ locale: "ja-JP", pathname: `${ROUTES.COURSES}/${TEST_COURSE.slug}` })
     await visit({ page, path: coursePath })
-    await page.getByRole("button", { name: quality.title["ja-JP"] }).click()
+    await page.getByRole("button", { name: TEST_QUALITY_CHAPTER.title["ja-JP"] }).click()
     await expect(page.getByRole("main").locator(JAPANESE_TITLES).last()).toBeVisible()
     await fontsReady()
     expect(await japaneseWordBreaks({ scope: page.getByRole("main"), selector: JAPANESE_TITLES }), coursePath).toStrictEqual([])

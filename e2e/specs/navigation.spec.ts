@@ -16,8 +16,8 @@ import { MILLISECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 import { ENTRY_PRELOAD_PRIORITY, IDLE_FALLBACK_DELAY_MS, MODULE_PRELOAD } from "~/src/modules/_core/constants/preload"
 import { PRESS_STYLE } from "~/src/integrations/react-aria/react-aria.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_COURSE, TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
-import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { TEST_COURSE, TEST_PREVIEW_LESSON, testLessonPath } from "~/e2e/data/courses"
+import { DESKTOP_VIEWPORT, LAPTOP_VIEWPORT, PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/test"
 import { BasePage, isPreloaded, turnOnDataSaver } from "~/e2e/pages/base-page"
 import { holdServerFunctions, serverFunctionRequests } from "~/e2e/fixtures/server-functions"
@@ -29,8 +29,8 @@ const SONNER_TOASTER = "[data-sonner-toaster]"
 const WIDEST_VIEWPORT = { height: 1440, width: 2560 }
 const HEADER_VIEWPORTS = [
   PHONE_VIEWPORT,
-  { height: 900, width: 1280 },
-  { height: 900, width: 1440 },
+  LAPTOP_VIEWPORT,
+  DESKTOP_VIEWPORT,
   { height: 1000, width: 1870 },
   { height: 1080, width: 1920 },
   WIDEST_VIEWPORT,
@@ -56,9 +56,8 @@ const PIXEL_TOLERANCE = 1
 const PAGE_CORNER = { x: 1, y: 1 }
 const NEAR_PAGE_CORNER = { x: 2, y: 2 }
 const PRELOAD_POLL_MS = 2000
-const FRAME_VIEWPORTS = [{ height: 900, width: 1440 }, { height: 1080, width: 1920 }, WIDEST_VIEWPORT]
+const FRAME_VIEWPORTS = [DESKTOP_VIEWPORT, { height: 1080, width: 1920 }, WIDEST_VIEWPORT]
 const POLISH = "pl-PL"
-const [freeLesson] = TEST_LESSONS
 
 const DOCS_PAGE = `${ROUTES.DOCS.INDEX}/conventions/components`
 const LONG_DOCS_PAGE = `${ROUTES.DOCS.INDEX}/features/courses`
@@ -68,7 +67,7 @@ const PUBLIC_PAGES = [
   ROUTES.BLOG.INDEX,
   `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness`,
   ROUTES.COURSES,
-  testLessonPath(freeLesson.slug),
+  testLessonPath(TEST_PREVIEW_LESSON.slug),
   ROUTES.DOCS.INDEX,
   DOCS_PAGE,
   ROUTES.LICENCE,
@@ -781,9 +780,11 @@ test.describe("script hints", () => {
       const entry = ENTRY_SCRIPT.exec(html)?.groups?.["entry"]
       const hints = Array.from(html.matchAll(MODULE_PRELOAD_TAG), ([tag]) => tag)
 
+      const [hint] = hints
+
       expect(hints).toHaveLength(1)
-      expect(hints[0]).toContain(` href="${String(entry)}"`)
-      expect(hints[0]?.toLowerCase()).toContain(`fetchpriority="${ENTRY_PRELOAD_PRIORITY}"`)
+      expect(hint).toContain(` href="${String(entry)}"`)
+      expect(hint?.toLowerCase()).toContain(`fetchpriority="${ENTRY_PRELOAD_PRIORITY}"`)
     })
   }
 

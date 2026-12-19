@@ -6,7 +6,7 @@ import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.c
 import { RESEND_COOLDOWN_SECONDS } from "~/src/modules/verification/verification.constants"
 import { APP_SLUG } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { expectResetPasswordEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
@@ -20,7 +20,6 @@ import polishNavigationAuthMessages from "~/messages/pl-PL/navigation.auth.json"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { clientHeaders } from "~/e2e/fixtures/address"
 
-const [, customer] = TEST_ACCOUNTS
 const PASSWORD = "StrongPassword123!"
 const NEW_PASSWORD = "AnotherPassword456!"
 const POLISH_PREFIX = "/pl-PL"
@@ -194,7 +193,7 @@ test.describe("signing in again", () => {
   })
 
   test("lists GitHub first and marks the way the visitor signed in last time", async ({ appPage, authPage, page }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
     await appPage.waitForAppReady()
     expect((await page.context().cookies()).find(({ name }) => name === LAST_LOGIN_METHOD_COOKIE)?.value).toBe(LOGIN_METHOD.EMAIL)
@@ -208,7 +207,7 @@ test.describe("signing in again", () => {
   })
 
   test("says a session ended and names the page it returns to", async ({ appPage, authPage, context, origin, page }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL("/app")
     await appPage.waitForAppReady()
     await context.addCookies([{ name: `${APP_SLUG}.session_token`, url: origin, httpOnly: true, sameSite: "Lax", value: "ended" }])

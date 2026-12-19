@@ -1,21 +1,16 @@
-import { globSync } from "node:fs"
-import { basename } from "node:path"
-
 import type { Page } from "@playwright/test"
 
 import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { APP_URL } from "~/src/presentation/branding"
-import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { BLOG_POST, BLOG_POST_SLUG } from "~/e2e/data/content"
 
-const SLUG = basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")
-const POST = `${ROUTES.BLOG.INDEX}/${SLUG}`
-const ARTICLE_MODULE = new RegExp(`${BUILD_FILES_PATH_PREFIX}${SLUG}\\.en-US-[\\w-]+\\.js$`, "u")
+const ARTICLE_MODULE = new RegExp(`${BUILD_FILES_PATH_PREFIX}${BLOG_POST_SLUG}\\.en-US-[\\w-]+\\.js$`, "u")
 const ARTICLE = ".typeset-article"
 const SERVER_ARTICLE = "__serverArticle"
-const CANONICAL = `${APP_URL}${POST}`
+const CANONICAL = `${APP_URL}${BLOG_POST}`
 const { share } = pagesBlog.post
 const NETWORKS = [share.targets.x, share.targets.linkedin, share.targets.bluesky, share.targets.hackerNews, share.targets.reddit]
 const SHARE_LISTS = 2
@@ -53,7 +48,7 @@ const shareListPlacement = async ({ list, page }: { readonly list: number; reado
 }
 
 test("shares the post's canonical URL on every network from under the title and from the end of the article", async ({ appPage, page }) => {
-  await page.goto(POST)
+  await page.goto(BLOG_POST)
   await appPage.waitForAppReady()
   await expect(page.getByRole("list", { name: share.label })).toHaveCount(SHARE_LISTS)
 
@@ -75,7 +70,7 @@ test("shares the post's canonical URL on every network from under the title and 
 })
 
 test("copies the canonical URL and confirms it on screen", async ({ appPage, page, readClipboard }) => {
-  await page.goto(POST)
+  await page.goto(BLOG_POST)
   await appPage.waitForAppReady()
   const copy = page.getByRole("button", { name: share.copy }).first()
   await appPage.waitForHydration(copy)
@@ -98,7 +93,7 @@ test("copies the canonical URL when pressed before the browser has loaded the ar
     await route.continue()
   })
   await page.addInitScript(keepServerArticle, { key: SERVER_ARTICLE, selector: ARTICLE })
-  await page.goto(POST)
+  await page.goto(BLOG_POST)
   await appPage.waitForAppReady()
   await expect.poll(() => requests.length).toBeGreaterThan(0)
   const copy = page.getByRole("button", { name: share.copy }).first()
@@ -117,7 +112,7 @@ test("copies the canonical URL when pressed before the browser has loaded the ar
 
 test("hands the post to the system share sheet where the browser has one", async ({ appPage, page }) => {
   await page.addInitScript(stubNativeShare)
-  await page.goto(POST)
+  await page.goto(BLOG_POST)
   await appPage.waitForAppReady()
   await page.getByRole("button", { name: share.native }).first().click()
 
@@ -126,7 +121,7 @@ test("hands the post to the system share sheet where the browser has one", async
 
 test("hides the system share button where the browser has no share sheet", async ({ appPage, page }) => {
   await page.addInitScript(removeNativeShare)
-  await page.goto(POST)
+  await page.goto(BLOG_POST)
   await appPage.waitForAppReady()
 
   await expect(page.getByRole("button", { name: share.copy }).first()).toBeVisible()
@@ -141,8 +136,8 @@ test("keeps the share controls on a phone in place and on screen when the system
   await page.setViewportSize(PHONE_VIEWPORT)
   await pageWithoutJavaScript.setViewportSize(PHONE_VIEWPORT)
   await page.addInitScript(stubNativeShare)
-  await pageWithoutJavaScript.goto(POST)
-  await page.goto(POST)
+  await pageWithoutJavaScript.goto(BLOG_POST)
+  await page.goto(BLOG_POST)
   await appPage.waitForAppReady()
   await expect(page.getByRole("button", { name: share.native }).first()).toBeVisible()
 
@@ -159,8 +154,8 @@ test("keeps the end of the article where the server rendered it once the post hy
   pageWithoutJavaScript,
 }) => {
   await page.addInitScript(stubNativeShare)
-  await pageWithoutJavaScript.goto(POST)
-  await page.goto(POST)
+  await pageWithoutJavaScript.goto(BLOG_POST)
+  await page.goto(BLOG_POST)
   await appPage.waitForAppReady()
   await expect(page.getByRole("button", { name: share.native }).nth(END_OF_ARTICLE)).toBeVisible()
 
@@ -168,7 +163,7 @@ test("keeps the end of the article where the server rendered it once the post hy
 })
 
 test("shares by link without JavaScript", async ({ pageWithoutJavaScript }) => {
-  await pageWithoutJavaScript.goto(POST)
+  await pageWithoutJavaScript.goto(BLOG_POST)
 
   for (const name of [...NETWORKS, share.targets.email]) {
     const href = await pageWithoutJavaScript.getByRole("link", { name }).first().getAttribute("href")
@@ -178,7 +173,7 @@ test("shares by link without JavaScript", async ({ pageWithoutJavaScript }) => {
 })
 
 test("links every section of the post to itself, from its words and from its copy link", async ({ pageWithoutJavaScript }) => {
-  await pageWithoutJavaScript.goto(POST)
+  await pageWithoutJavaScript.goto(BLOG_POST)
   const heading = pageWithoutJavaScript.locator("article h2[id]").first()
   const id = (await heading.getAttribute("id")) ?? ""
 

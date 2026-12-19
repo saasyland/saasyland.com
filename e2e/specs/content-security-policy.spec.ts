@@ -1,4 +1,4 @@
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { TEST_ADMIN, TEST_CUSTOMER } from "~/e2e/data/accounts"
 import { TEST_POLAR } from "~/e2e/data/polar-settings"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { checkoutOverlay, payInCheckoutOverlay } from "~/e2e/fixtures/polar-checkout"
@@ -9,7 +9,6 @@ import { CACHE_CONTROL } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
 
-const [admin, customer] = TEST_ACCOUNTS
 const POLICY_HEADER = "content-security-policy"
 const PRERENDERED_PAGES = [ROUTES.HOME, `${ROUTES.DOCS.INDEX}/features/security`, `${ROUTES.BLOG.INDEX}/ai-coding-agents-repository-readiness`]
 const RENDERED_PAGES = [ROUTES.AUTH.SIGN_IN, ROUTES.COURSES]
@@ -45,7 +44,7 @@ test.describe("content security policy", () => {
   }
 
   test("the admin console runs under its policy", async ({ appPage, authPage, page }) => {
-    await authPage.signIn(admin.email)
+    await authPage.signIn(TEST_ADMIN.email)
     await expect(page).toHaveURL(ROUTES.ADMIN.INDEX)
     await appPage.waitForAppReady()
 
@@ -58,7 +57,7 @@ test.describe("content security policy", () => {
     authPage,
     page,
   }) => {
-    await authPage.signIn(customer.email)
+    await authPage.signIn(TEST_CUSTOMER.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     const response = await appPage.open(`${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}`)
     const frameSources = response?.headers()[POLICY_HEADER]?.split("; ").filter((directive) => directive.startsWith("frame-src "))

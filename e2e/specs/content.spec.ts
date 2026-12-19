@@ -343,6 +343,7 @@ test("every day in the first page's list of all days opens the changelog page th
 test("on a phone, every page of the changelog lists every day in the dropdown at its top", async ({ page }) => {
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const dates = days.map(({ date }) => date)
+  const [newestDay = ""] = dates
   await page.setViewportSize(PHONE_VIEWPORT)
   await page.goto(changelogPagePath(CHANGELOG_FIRST_PAGE + 1))
   const dropdown = page.locator(PHONE_CONTENTS).first()
@@ -350,7 +351,7 @@ test("on a phone, every page of the changelog lists every day in the dropdown at
   await expect(summary).toHaveText(englishChangelogPage.allDays)
   await summary.click()
   await expect(dropdown).toHaveAttribute("open", "")
-  await expect(dropdown.getByRole("link", { exact: true, name: changelogDayLabel(dates[0] ?? "") })).toBeVisible()
+  await expect(dropdown.getByRole("link", { exact: true, name: changelogDayLabel(newestDay) })).toBeVisible()
   expect(await dropdown.getByRole("link").count()).toBe(allDaysLinks(dates).length)
 })
 

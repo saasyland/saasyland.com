@@ -9,20 +9,18 @@ import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
 import { videoDirectory } from "~/src/modules/video/video.files"
 import { PLAYBACK_TTL_SECONDS, createPlayback } from "~/src/modules/video/video.playback"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
-import { TEST_MATERIALS } from "~/e2e/data/courses"
+import { TEST_WORKBOOK } from "~/e2e/data/courses"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
-
-const [workbook] = TEST_MATERIALS
 
 const signedBefore = ({ now, ttlSeconds }: { readonly now: number; readonly ttlSeconds: number }): number =>
   now - (ttlSeconds + SECONDS_PER_HOUR) * MILLISECONDS_PER_SECOND
 
 const signedPaths = async ({ download, playback, secret }: { readonly download: number; readonly playback: number; readonly secret: string }) => ({
   download: await signDownload({
-    attachmentId: workbook.id,
+    attachmentId: TEST_WORKBOOK.id,
     now: download,
-    objectKey: attachmentObjectKey({ attachmentId: workbook.id, fileName: workbook.fileName }),
+    objectKey: attachmentObjectKey({ attachmentId: TEST_WORKBOOK.id, fileName: TEST_WORKBOOK.fileName }),
     secret,
   }),
   playlist: (await createPlayback({ now: playback, secret, video: { captionLocales: [...TEST_VIDEO.captionLocales], id: TEST_VIDEO.id } })).src,

@@ -240,9 +240,11 @@ test("the admin exports the orders the search finds to a CSV with the visible co
   const lines = (await readFile(await download.path(), "utf8")).replace(/^\uFEFF/u, "").trim().split("\r\n")
 
   expect(download.suggestedFilename()).toMatch(/^orders-\d{4}-\d{2}-\d{2}\.csv$/u)
-  expect(lines[0]).toBe([headers.placedAt, headers.customer, headers.product, headers.totalAmount, headers.discount, headers.country, headers.status].join(","))
+  const [headerRow, firstOrder] = lines
+
+  expect(headerRow).toBe([headers.placedAt, headers.customer, headers.product, headers.totalAmount, headers.discount, headers.country, headers.status].join(","))
   expect(lines).toHaveLength(TEST_BUYER_ORDERS.length + 1)
-  expect(lines[1]).toContain(`${TEST_ORDER_BUYER.name} <${TEST_ORDER_BUYER.email}>,${TEST_ORDER_PRODUCTS.STARTER.name},149.00 USD,${TEST_BUYER_SHOWN.discount},${TEST_ORDER_BILLING.country},${ordersMessages.status.paid}`)
+  expect(firstOrder).toContain(`${TEST_ORDER_BUYER.name} <${TEST_ORDER_BUYER.email}>,${TEST_ORDER_PRODUCTS.STARTER.name},149.00 USD,${TEST_BUYER_SHOWN.discount},${TEST_ORDER_BILLING.country},${ordersMessages.status.paid}`)
 })
 
 test("the admin filters, hides a column, resizes one and selects a row from the keyboard", async ({ appPage, page }) => {

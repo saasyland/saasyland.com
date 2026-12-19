@@ -1,15 +1,13 @@
 import type { Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_CUSTOMER, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { expect, test } from "~/e2e/fixtures/auth"
 import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import { clientHeaders } from "~/e2e/fixtures/address"
 
-const [, customer] = TEST_ACCOUNTS
-
 const signInAsCustomer = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await page.locator("#sign-in-email").fill(customer.email)
+  await page.locator("#sign-in-email").fill(TEST_CUSTOMER.email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
 }

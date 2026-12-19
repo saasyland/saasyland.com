@@ -54,6 +54,7 @@ import { sendChangeEmailConfirmationEmail } from "~/src/modules/account/use-case
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
 import { auditLogPlugin } from "~/src/modules/audit-log/audit-log.plugin"
+import { securityLogPlugin } from "~/src/modules/audit-log/audit-log.security"
 import { invitationPlugin } from "~/src/modules/invitation/invitation.plugin"
 import { revokeAccountLicense } from "~/src/modules/license/use-cases/revoke-account-license"
 import { consumeRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
@@ -196,6 +197,7 @@ export const auth = betterAuth({
     { hooks: { before: [{ handler: refuseOwnRoleChange, matcher: changesRole }] }, id: "admin-lockout" },
     invitationPlugin(),
     auditLogPlugin(),
+    securityLogPlugin(),
     haveIBeenPwned({ paths: NEW_PASSWORD_PATHS }),
     {
       hooks: {

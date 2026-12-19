@@ -6,7 +6,7 @@ import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 import { revokePolarScope, seedPolarCatalogue, setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
-import { POLAR_DISCOUNT_METADATA, POLAR_PRICE_TYPE, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { POLAR_DISCOUNT_METADATA, POLAR_LOG_EVENT, POLAR_PRICE_TYPE, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 import {
   type PriceSnapshot,
   readPriceSnapshot,
@@ -131,7 +131,7 @@ describe("the Polar price snapshot", () => {
     revokePolarScope(POLAR_SCOPE.DISCOUNTS)
 
     expect(await readPriceSnapshot()).toBeUndefined()
-    expect(report).toHaveBeenCalledWith("[polar] the price snapshot could not be read", expect.any(Error))
+    expect(report).toHaveBeenCalledWith({ event: POLAR_LOG_EVENT.PRICE_SNAPSHOT_UNREAD }, expect.any(Error))
     expect(await env.CACHE.get(SNAPSHOT_KEY)).toBeNull()
     expect(takeProviderRefusals()).toHaveLength(1)
   })

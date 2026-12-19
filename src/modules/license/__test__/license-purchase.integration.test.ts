@@ -44,6 +44,7 @@ import {
   LICENSE_ACTIVATION_LIMITS,
   LICENSE_CHECKOUT_FIELD,
   LICENSE_EMAIL_PURPOSE,
+  LICENSE_LOG_EVENT,
   LICENSE_STATUS,
   LICENSE_TIER,
   LICENSE_WEBHOOK_EVENTS,
@@ -477,7 +478,7 @@ describe("Polar webhook delivery order", () => {
     ]
 
     expect(statuses).toStrictEqual([HTTP_STATUS.OK, HTTP_STATUS.OK, HTTP_STATUS.OK])
-    expect(consoleError).toHaveBeenCalledWith(`[license] paid order ${later.id} maps to no account`)
+    expect(consoleError).toHaveBeenCalledWith({ event: LICENSE_LOG_EVENT.ORDER_WITHOUT_ACCOUNT, orderId: later.id })
     expect(getSentEmails(CONTACT_EMAIL).map(({ subject }) => subject)).toStrictEqual(["Paid Agency order without a licence"])
   })
 })

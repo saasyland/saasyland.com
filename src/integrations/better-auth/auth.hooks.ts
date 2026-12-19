@@ -17,7 +17,10 @@ import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { requestCountry } from "~/src/modules/_core/utils/country"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
+import { SECURITY_EVENT, SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
+import { logSecurityEvent } from "~/src/modules/audit-log/audit-log.security"
 
 import { ROUTES } from "~/src/routes"
 
@@ -57,7 +60,9 @@ const INPUT_POLICY: Readonly<Record<string, zod.ZodType>> = {
   [ROUTES.API.AUTH.UPDATE_USER]: zod.object({ image: imageUrlSchema.nullish(), name: nameSchema.optional() }),
 }
 
-const staffSessionSchema = zod.object({ user: zod.object({ role: zod.string().nullish(), twoFactorEnabled: zod.boolean().nullish() }) })
+const staffSessionSchema = zod.object({
+  user: zod.object({ id: zod.string(), role: zod.string().nullish(), twoFactorEnabled: zod.boolean().nullish() }),
+})
 
 const signUpSchema = zod.object({ email: zod.string(), name: zod.string(), password: zod.string() })
 
@@ -165,6 +170,15 @@ export const requireStaffTwoFactor = createAuthMiddleware(async (ctx) => {
   const session = staffSessionSchema.safeParse(await getSessionFromCtx(ctx, { disableCookieCache: true }))
 
   if (session.success && lacksStaffTwoFactor(session.data.user)) {
+    logSecurityEvent({
+      country: requestCountry(ctx.headers),
+      event: SECURITY_EVENT.PERMISSION_REFUSED,
+      method: ctx.path,
+      outcome: SECURITY_OUTCOME.REFUSED,
+      reason: ERROR_CODES.TWO_FACTOR_REQUIRED,
+      userId: session.data.user.id,
+    })
+
     throw APIError.from("FORBIDDEN", {
       code: ERROR_CODES.TWO_FACTOR_REQUIRED,
       message: "Turn on two-factor authentication before you use the admin console",

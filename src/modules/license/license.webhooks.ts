@@ -6,9 +6,9 @@ import * as zod from "zod"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_DISPUTE_STATUS, POLAR_ORDER_STATUS, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 
-import { LICENSE_STATUS, type LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
+import { LICENSE_LOG_EVENT, LICENSE_STATUS, type LICENSE_WEBHOOK_EVENTS } from "~/src/modules/license/license.constants"
 import {
   grantedLicenseKeyId,
   isLicenseProduct,
@@ -102,7 +102,7 @@ const listedDisputes = async (orderId: string): Promise<readonly models.Dispute[
       throw error
     }
 
-    console.error(`[license] Polar refused to list the disputes of order ${orderId}: POLAR_ACCESS_TOKEN lacks the disputes:read scope`)
+    console.error({ event: LICENSE_LOG_EVENT.DISPUTES_SCOPE_MISSING, orderId, scope: POLAR_SCOPE.DISPUTES })
 
     return []
   }
@@ -165,7 +165,7 @@ export const licenseWebhookHandlers = {
     const account = await findOrderAccount({ customer: data.customer, orderId: data.order_id })
 
     if (account === undefined) {
-      console.error(`[license] benefit grant ${data.id} does not belong to a known account`)
+      console.error({ event: LICENSE_LOG_EVENT.GRANT_WITHOUT_ACCOUNT, grantId: data.id, orderId: data.order_id })
 
       return
     }
@@ -201,7 +201,7 @@ export const licenseWebhookHandlers = {
     const account = await findOrderAccount({ customer: data.customer, orderId: data.id })
 
     if (account === undefined) {
-      console.error(`[license] paid order ${data.id} maps to no account`)
+      console.error({ event: LICENSE_LOG_EVENT.ORDER_WITHOUT_ACCOUNT, orderId: data.id })
       await sendUnmatchedOrderAlert({ order: data, tier })
 
       return

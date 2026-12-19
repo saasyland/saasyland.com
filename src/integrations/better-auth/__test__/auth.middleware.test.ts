@@ -10,9 +10,10 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { COUNTRY_HEADER, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { AppError } from "~/src/modules/_core/utils/errors"
+import { SECURITY_EVENT, SECURITY_OUTCOME } from "~/src/modules/audit-log/audit-log.constants"
 import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 import { withinRateLimit } from "~/src/modules/rate-limit/rate-limit.limiter"
 import { getCurrentSession } from "~/src/modules/session/use-cases/get-current-session"
@@ -119,6 +120,28 @@ describe("authorization middleware", () => {
         .middleware([authorized({ user: ["list"] })])
         .handler(() => "secret")(),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
+  })
+  it.each([
+    { code: ERROR_CODES.FORBIDDEN, role: ROLE_CODES.CUSTOMER, twoFactorEnabled: false },
+    { code: ERROR_CODES.TWO_FACTOR_REQUIRED, role: ROLE_CODES.EDITOR, twoFactorEnabled: false },
+  ])("logs the account and the country of a $role whom a permission check refuses with $code", async ({ code, role, twoFactorEnabled }) => {
+    vi.mocked(getRequest).mockReturnValue(new Request("http://localhost/admin", { headers: { [COUNTRY_HEADER]: "de" } }))
+    const session = createAuthSessionFixture({ role, twoFactorEnabled })
+    vi.spyOn(auth.api, "getSession").mockResolvedValue(session)
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {})
+
+    await expect(
+      createServerFn()
+        .middleware([authorized({ admin: ["access"] })])
+        .handler(() => "secret")(),
+    ).rejects.toThrow(code)
+    expect(warn).toHaveBeenCalledExactlyOnceWith({
+      country: "DE",
+      event: SECURITY_EVENT.PERMISSION_REFUSED,
+      outcome: SECURITY_OUTCOME.REFUSED,
+      reason: code,
+      userId: session.user.id,
+    })
   })
   it("provides the authenticated session to permitted handlers", async () => {
     const session = createAuthSessionFixture({ role: ROLE_CODES.ADMIN })

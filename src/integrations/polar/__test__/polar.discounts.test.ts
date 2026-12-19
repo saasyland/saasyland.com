@@ -17,6 +17,7 @@ import {
   POLAR_DISCOUNT_STATUS,
   POLAR_DISCOUNT_TYPE,
   POLAR_DISCOUNT_VALIDATION,
+  POLAR_LOG_EVENT,
   POLAR_SCOPE,
 } from "~/src/integrations/polar/polar.constants"
 import {
@@ -149,7 +150,7 @@ describe("polar discount codes", () => {
 
     await expect(listed()).resolves.toStrictEqual({ discounts: [], read: POLAR_READ.UNAVAILABLE })
     expect(takeProviderRefusals()).toStrictEqual([expect.stringContaining(`the token lacks the ${POLAR_SCOPE.DISCOUNTS} scope`)])
-    expect(log).toHaveBeenCalledWith("[polar] the discount codes could not be read", expect.any(Error))
+    expect(log).toHaveBeenCalledWith({ event: POLAR_LOG_EVENT.DISCOUNTS_UNREAD }, expect.any(Error))
   })
 })
 

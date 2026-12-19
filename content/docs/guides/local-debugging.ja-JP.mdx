@@ -31,6 +31,8 @@ bun run dev
 
 - 失敗したサーバー関数は、元のエラーとともに `Server function failed` をログに出力します。出力先は、`bun run dev` を実行しているターミナル、またはデプロイ済みの環境では Workers Logs です。ブラウザが受け取るのはエラーコードだけです。
 - `event` が `worker.fetch.failed` のエントリーは、TanStack Start の外で Worker 自体が例外を投げたことを示します。たとえばリクエストハンドラーの中や、`ASSETS` からファイルを読んでいるときです。エントリーにはメソッド、クエリー文字列を除いたパス、エラーが含まれ、訪問者はセキュリティヘッダー付きの `500` を受け取っています。`worker.scheduled-task.failed` には失敗したスケジュールタスクの Cron スケジュールとそのエラーが含まれます。同じスケジュールのほかのタスクはそれでも実行されています。
+- `event` が `security.` で始まるエントリーは、ログイン、2 要素認証のコード、拒否された権限チェック、管理操作のいずれかとその結果です（[セキュリティ](/docs/features/security#audit-log)）。
+- `license.order.no-account` と `license.benefit-grant.no-account` は、どのアカウントにも結び付かない Polar の支払い済み注文またはライセンスの付与を示します。`license.disputes.scope-missing` は `POLAR_ACCESS_TOKEN` が異議申し立てを一覧できない注文を、`polar.discounts.unread`、`polar.products.unread`、`polar.price-snapshot.unread`、`polar.customer-email.kept` は失敗した Polar へのリクエストとそのエラーを示します。
 - `Rate-limit storage unavailable` は、レート制限のチェック中に D1 に到達できなかったことを意味します。そのリクエストは拒否されています。
 - `[license] <method> <path> failed` は、CLI ライセンス API へのリクエストが、たとえば D1 や Polar の失敗によってサーバー側で失敗し、CLI が `serviceUnavailable` を受け取ったことを意味します。このエントリーには、エラーとその原因、スタックが含まれ、呼び出し元のキーは `[licence key]` に置き換わっています。
 - `No messages/<locale>/<namespace>.json` は、そのロケールのファイルが存在しない名前空間を、ルートが宣言していることを意味します。

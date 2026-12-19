@@ -4,7 +4,7 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { type SQL, sql } from "drizzle-orm"
 
 import { polar } from "~/src/integrations/polar/polar.config"
-import { POLAR_REQUEST_TIMEOUT_SECONDS } from "~/src/integrations/polar/polar.constants"
+import { POLAR_LOG_EVENT, POLAR_REQUEST_TIMEOUT_SECONDS } from "~/src/integrations/polar/polar.constants"
 import { isPolarStatus } from "~/src/integrations/polar/polar.errors"
 
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
@@ -26,6 +26,6 @@ export const updatePolarCustomerEmail = async ({ email, id }: AccountEmail): Pro
       return
     }
 
-    console.error(`[polar] the customer record of account ${id} keeps its old email`, error)
+    console.error({ event: POLAR_LOG_EVENT.CUSTOMER_EMAIL_KEPT, userId: id }, error)
   }
 }

@@ -1,0 +1,10 @@
+{
+  "subject": "Nouvelle inscription avec votre adresse e-mail",
+  "preview": "Confirmez la nouvelle inscription sur {appName} uniquement si elle vient de vous",
+  "heading": "Cette inscription vient-elle de vous ?",
+  "body": "Quelqu’un vient de s’inscrire de nouveau sur {appName} avec cette adresse e-mail avant qu’elle soit confirmée. Si c’est vous, confirmez l’adresse avec le bouton ci-dessous, puis connectez-vous avec le mot de passe choisi cette fois-ci.",
+  "button": "Vérifier l’adresse e-mail",
+  "expiry": "Le lien est valable {hours, plural, one {# heure} other {# heures}}.",
+  "fallback": "Si le bouton ne fonctionne pas, copiez ce lien dans votre navigateur :",
+  "footer": "Si ce n’est pas vous, ignorez cet e-mail. Le mot de passe de cette inscription ne fonctionne qu’après l’ouverture de ce lien."
+}

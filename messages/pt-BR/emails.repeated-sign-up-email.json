@@ -1,0 +1,10 @@
+{
+  "subject": "Alguém se cadastrou de novo com seu endereço de e-mail",
+  "preview": "Confirme o novo cadastro no {appName} só se foi você",
+  "heading": "Foi você que se cadastrou?",
+  "body": "Alguém acabou de se cadastrar de novo no {appName} com este endereço de e-mail antes de ele ser confirmado. Se foi você, confirme o endereço no botão abaixo e entre com a senha que você escolheu desta vez.",
+  "button": "Verificar e-mail",
+  "expiry": "O link vale por {hours, plural, one {# hora} other {# horas}}.",
+  "fallback": "Se o botão não funcionar, copie e cole este link no navegador:",
+  "footer": "Se não foi você, ignore este e-mail. A senha deste cadastro só funciona depois que este link for aberto."
+}

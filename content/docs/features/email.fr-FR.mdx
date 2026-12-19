@@ -13,6 +13,7 @@ Les modèles se trouvent dans `src/presentation/emails`. Chaque fichier ne conti
 | `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail` (hook Better Auth)                                                                                                                                           |
 | `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail` (hook Better Auth)                                                                                                                                 |
 | `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail` (`onExistingUserSignUp` de Better Auth)                                                                                                                    |
+| `RepeatedSignUpEmail`            | `emails.repeated-sign-up-email`           | `sendRepeatedSignUpEmail` (`restartUnconfirmedSignUp`)                                                                                                                                |
 | `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail` (`onPasswordReset` de Better Auth, les hooks de `password-change-notice` après un changement et une réinitialisation par un administrateur, `setPassword`) |
 | `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail` (`sendDeleteAccountVerification` de Better Auth)                                                                                                             |
 | `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail` (`createInvitation`, `resendInvitation`)                                                                                                                        |
@@ -33,7 +34,7 @@ const t = createTranslator({ locale, messages: { emails: { "verify-email": messa
 
 Les e-mails envoyés à `CONTACT_EMAIL` s’adressent au propriétaire du site, si bien que leurs cas d’usage passent `I18N.DEFAULT_LOCALE` comme `locale`, quelle que soit la page où se trouvait le visiteur. La notification de newsletter reçoit à part la langue de l’abonné, sous le nom `subscriberLocale`, et l’indique dans son texte.
 
-Les e-mails de compte commencent par `EmailBrandHeader`, le nom de l’application, et placent `EmailFallbackLink` sous leur bouton : le même lien en texte brut, pour les clients qui masquent les boutons. Les e-mails de vérification, de réinitialisation du mot de passe, de changement d’e-mail et de suppression du compte indiquent la durée de validité de leur lien, d’après `EMAIL_LINK_LIFETIME_HOURS`, la valeur avec laquelle Better Auth est configuré.
+Les e-mails de compte commencent par `EmailBrandHeader`, le nom de l’application, et placent `EmailFallbackLink` sous leur bouton : le même lien en texte brut, pour les clients qui masquent les boutons. Les e-mails de vérification, de nouvelle inscription, de réinitialisation du mot de passe, de changement d’e-mail et de suppression du compte indiquent la durée de validité de leur lien, d’après `EMAIL_LINK_LIFETIME_HOURS`, la valeur avec laquelle Better Auth est configuré.
 
 ## Envoi
 
@@ -44,16 +45,11 @@ if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_E
   console.warn("[email] verification email not sent: the recipient reached the hourly limit")
   return
 }
-const callback = new URL(callbackURL, getRequest().url)
-const locale = localeOfPath(callback.pathname)
-const verifyUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL }), getRequest().url)
-verifyUrl.search = callback.search
-verifyUrl.searchParams.set("token", token)
-
+const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
 const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 await sendEmail({
   idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl: verifyUrl.toString() }),
+  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
   subject: createTranslator({ locale, messages })("subject"),
   to: user.email,
 })

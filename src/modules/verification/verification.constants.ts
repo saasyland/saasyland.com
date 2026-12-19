@@ -9,6 +9,7 @@ export const RESEND_COOLDOWN_SECONDS = 60
 export const VERIFICATION_POLL_MS = 5000
 
 export const VERIFICATION_EMAIL_PURPOSE = {
+  REPEATED_SIGN_UP: "repeated-sign-up",
   RESET_PASSWORD: "reset-password",
   VERIFY_EMAIL: "verify-email",
 } as const

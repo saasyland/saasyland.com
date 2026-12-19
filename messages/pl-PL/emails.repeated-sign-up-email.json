@@ -1,0 +1,10 @@
+{
+  "subject": "Ktoś ponownie zarejestrował się z Twoim adresem e-mail",
+  "preview": "Potwierdź nową rejestrację w {appName} tylko wtedy, gdy to Ty",
+  "heading": "Czy to Twoja rejestracja?",
+  "body": "Ktoś właśnie ponownie zarejestrował się w {appName} z tym adresem e-mail, zanim został on potwierdzony. Jeśli to Ty, potwierdź adres przyciskiem poniżej, a potem zaloguj się hasłem wybranym tym razem.",
+  "button": "Potwierdź e-mail",
+  "expiry": "Link działa przez {hours, plural, one {# godzinę} few {# godziny} many {# godzin} other {# godziny}}.",
+  "fallback": "Jeśli przycisk nie działa, skopiuj ten link do przeglądarki:",
+  "footer": "Jeśli to nie Ty, zignoruj tę wiadomość. Hasło z tej rejestracji zacznie działać dopiero po otwarciu tego linku."
+}

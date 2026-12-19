@@ -79,7 +79,7 @@ export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<Veri
 
 ## Надсилання
 
-Сценарій використання бере мову з отриманого callback-URL, перевіряє ліміт на одержувача, завантажує повідомлення, будує абсолютні посилання через `localizePathname` і викликає `sendEmail`. `src/modules/verification/use-cases/send-verify-email.ts`:
+Сценарій використання бере мову з отриманого callback-URL, перевіряє ліміт на одержувача, завантажує повідомлення, будує абсолютні посилання через `verifyEmailLink` і викликає `sendEmail`. `src/modules/verification/use-cases/send-verify-email.ts`:
 
 ```ts title="src/modules/verification/use-cases/send-verify-email.ts"
 export const sendVerifyEmail = async ({
@@ -97,17 +97,12 @@ export const sendVerifyEmail = async ({
     return
   }
 
-  const callback = new URL(callbackURL, getRequest().url)
-  const locale = localeOfPath(callback.pathname)
-  const verifyUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL }), getRequest().url)
-  verifyUrl.search = callback.search
-  verifyUrl.searchParams.set("token", token)
-
+  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
   const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 
   await sendEmail({
     idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl: verifyUrl.toString() }),
+    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
     subject: createTranslator({ locale, messages })("subject"),
     to: user.email,
   })

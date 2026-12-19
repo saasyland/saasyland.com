@@ -13,6 +13,7 @@ description: "src/presentation/emails の React Email テンプレート。ユ�
 | `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail`（Better Auth のフック）                                                                                                 |
 | `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail`（Better Auth のフック）                                                                                       |
 | `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail`（Better Auth の `onExistingUserSignUp`）                                                                              |
+| `RepeatedSignUpEmail`            | `emails.repeated-sign-up-email`           | `sendRepeatedSignUpEmail` (`restartUnconfirmedSignUp`)                                                                                           |
 | `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail`（Better Auth の `onPasswordReset`、変更後と管理者によるリセット後の `password-change-notice` フック、`setPassword`）  |
 | `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail`（Better Auth の `sendDeleteAccountVerification`）                                                                       |
 | `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail`（`createInvitation`、`resendInvitation`）                                                                                  |
@@ -33,7 +34,7 @@ const t = createTranslator({ locale, messages: { emails: { "verify-email": messa
 
 `CONTACT_EMAIL` 宛てのメールはサイトのオーナーに向けたものなので、そのユースケースは訪問者がどのページにいたかにかかわらず `I18N.DEFAULT_LOCALE` を `locale` として渡します。ニュースレターの通知は、購読者の言語を別に `subscriberLocale` として受け取り、本文に記載します。
 
-アカウント関連のメールは、アプリケーション名を表示する `EmailBrandHeader` で始まり、ボタンの下に `EmailFallbackLink` を置きます。これは同じリンクをプレーンテキストにしたもので、ボタンを表示しないメールクライアントのためのものです。メールアドレス確認、パスワードリセット、メールアドレス変更、アカウント削除のメールには、Better Auth に設定された値である `EMAIL_LINK_LIFETIME_HOURS` から、リンクの有効期間が記載されます。
+アカウント関連のメールは、アプリケーション名を表示する `EmailBrandHeader` で始まり、ボタンの下に `EmailFallbackLink` を置きます。これは同じリンクをプレーンテキストにしたもので、ボタンを表示しないメールクライアントのためのものです。メールアドレス確認、再登録の通知、パスワードリセット、メールアドレス変更、アカウント削除のメールには、Better Auth に設定された値である `EMAIL_LINK_LIFETIME_HOURS` から、リンクの有効期間が記載されます。
 
 ## 送信
 
@@ -44,16 +45,11 @@ if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_E
   console.warn("[email] verification email not sent: the recipient reached the hourly limit")
   return
 }
-const callback = new URL(callbackURL, getRequest().url)
-const locale = localeOfPath(callback.pathname)
-const verifyUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL }), getRequest().url)
-verifyUrl.search = callback.search
-verifyUrl.searchParams.set("token", token)
-
+const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
 const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 await sendEmail({
   idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl: verifyUrl.toString() }),
+  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
   subject: createTranslator({ locale, messages })("subject"),
   to: user.email,
 })

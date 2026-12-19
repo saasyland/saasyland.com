@@ -1,0 +1,10 @@
+{
+  "subject": "Erneute Registrierung mit deiner E-Mail-Adresse",
+  "preview": "Bestätige die neue Registrierung bei {appName} nur, wenn sie von dir stammt",
+  "heading": "War diese Registrierung von dir?",
+  "body": "Gerade hat sich jemand erneut mit dieser E-Mail-Adresse bei {appName} registriert, bevor sie bestätigt wurde. Wenn du das warst, bestätige die Adresse mit der Schaltfläche unten und melde dich dann mit dem Passwort an, das du diesmal gewählt hast.",
+  "button": "E-Mail-Adresse bestätigen",
+  "expiry": "Der Link ist {hours, plural, one {# Stunde} other {# Stunden}} lang gültig.",
+  "fallback": "Falls die Schaltfläche nicht funktioniert, kopiere diesen Link in deinen Browser:",
+  "footer": "Wenn du das nicht warst, ignoriere diese E-Mail. Das Passwort aus dieser Registrierung gilt erst, wenn jemand diesen Link öffnet."
+}

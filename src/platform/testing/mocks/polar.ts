@@ -34,7 +34,17 @@ import {
   resetPolarDisputes,
   seedPolarDispute,
 } from "~/src/platform/testing/mocks/polar-disputes"
-import { type Endpoint, found, invalid, notFound, notPermitted, refuse, resourceId, respond } from "~/src/platform/testing/mocks/polar-http"
+import {
+  type Endpoint,
+  type EndpointCall,
+  found,
+  invalid,
+  notFound,
+  notPermitted,
+  refuse,
+  resourceId,
+  respond,
+} from "~/src/platform/testing/mocks/polar-http"
 import { POLAR_INVOICES_API, polarInvoiceEndpoints } from "~/src/platform/testing/mocks/polar-invoices"
 import {
   POLAR_PRODUCTS_API,
@@ -414,7 +424,7 @@ export const activatePolarLicenseKey = ({
 
 const MAX_REFUNDS_PAGE_SIZE = 100
 
-const createCustomerSession = async (request: Request) => {
+const createCustomerSession = async ({ request }: EndpointCall) => {
   const body = customerSessionCreateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })
@@ -446,7 +456,7 @@ const createCustomerSession = async (request: Request) => {
   })
 }
 
-const activateLicenseKey = async (request: Request) => {
+const activateLicenseKey = async ({ request }: EndpointCall) => {
   const body = licenseKeyActivateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })
@@ -478,7 +488,7 @@ const activateLicenseKey = async (request: Request) => {
   })
 }
 
-const deactivateLicenseKey = async (request: Request) => {
+const deactivateLicenseKey = async ({ request }: EndpointCall) => {
   const body = licenseKeyDeactivateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })
@@ -494,7 +504,7 @@ const deactivateLicenseKey = async (request: Request) => {
   return respond({ status: HTTP_STATUS.NO_CONTENT })
 }
 
-const updateLicenseKey = async (request: Request, match: URLPatternResult) => {
+const updateLicenseKey = async ({ match, request }: EndpointCall) => {
   const licenseKeyId = resourceId(match)
 
   const body = licenseKeyUpdateSchema.safeParse(await request.json())
@@ -517,7 +527,7 @@ const updateLicenseKey = async (request: Request, match: URLPatternResult) => {
   return respond({ body: omit({ keys: ["activations"], object: updated }) satisfies models.LicenseKeyRead, status: HTTP_STATUS.OK })
 }
 
-const updateExternalCustomer = async (request: Request, match: URLPatternResult) => {
+const updateExternalCustomer = async ({ match, request }: EndpointCall) => {
   const body = customerUpdateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })
@@ -534,7 +544,7 @@ const updateExternalCustomer = async (request: Request, match: URLPatternResult)
   })
 }
 
-const createRefund = async (request: Request) => {
+const createRefund = async ({ request }: EndpointCall) => {
   const body = refundCreateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })
@@ -564,7 +574,7 @@ const refundsQuerySchema = zod.strictObject({
   sorting: zod.string().optional(),
 })
 
-const listRefunds = (request: Request) => {
+const listRefunds = ({ request }: EndpointCall) => {
   const query = refundsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
   if (!query.success) {
     return invalid({ issues: zod.prettifyError(query.error), location: "query" })
@@ -582,7 +592,7 @@ const listRefunds = (request: Request) => {
   })
 }
 
-const updateCustomer = async (request: Request, match: URLPatternResult) => {
+const updateCustomer = async ({ match, request }: EndpointCall) => {
   const body = customerIdUpdateSchema.safeParse(await request.json())
   if (!body.success) {
     return invalid({ issues: zod.prettifyError(body.error), location: "body" })
@@ -605,7 +615,7 @@ const updateCustomer = async (request: Request, match: URLPatternResult) => {
   return respond({ body: saveCustomer({ ...customer, external_id: externalId }), status: HTTP_STATUS.OK })
 }
 
-const listBenefitGrants = (request: Request) => {
+const listBenefitGrants = ({ request }: EndpointCall) => {
   const query = benefitGrantsQuerySchema.safeParse(Object.fromEntries(new URL(request.url).searchParams))
   if (!query.success) {
     return invalid({ issues: zod.prettifyError(query.error), location: "query" })
@@ -627,7 +637,7 @@ const listBenefitGrants = (request: Request) => {
 
 const ROTATABLE_LICENSE_KEY_STATUSES: ReadonlySet<string> = new Set([POLAR_LICENSE_KEY_STATUS.GRANTED, POLAR_LICENSE_KEY_STATUS.DISABLED])
 
-const rotateLicenseKey = (_request: Request, match: URLPatternResult) => {
+const rotateLicenseKey = ({ match }: EndpointCall) => {
   const licenseKey = licenseKeys.get(resourceId(match))
   if (licenseKey === undefined) {
     return notFound()
@@ -648,7 +658,7 @@ const rotateLicenseKey = (_request: Request, match: URLPatternResult) => {
   return respond({ body: omit({ keys: ["activations"], object: rotated }), status: HTTP_STATUS.OK })
 }
 
-const readLicenseKey = (_request: Request, match: URLPatternResult): Response => {
+const readLicenseKey = ({ match }: EndpointCall): Response => {
   const licenseKey = licenseKeys.get(resourceId(match))
   if (licenseKey === undefined) {
     return notFound()
@@ -657,7 +667,7 @@ const readLicenseKey = (_request: Request, match: URLPatternResult): Response =>
   return respond({ body: licenseKey, status: HTTP_STATUS.OK })
 }
 
-const readOrder = (_request: Request, match: URLPatternResult): Response => {
+const readOrder = ({ match }: EndpointCall): Response => {
   const order = orders.get(resourceId(match))
   if (order === undefined) {
     return notFound()
@@ -748,7 +758,7 @@ const route = (request: Request) => {
     }
 
     if (endpoint.method === request.method && match !== null) {
-      return endpoint.respond(request, match)
+      return endpoint.respond({ match, request })
     }
   }
 

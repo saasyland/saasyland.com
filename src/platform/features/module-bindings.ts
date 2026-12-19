@@ -74,6 +74,12 @@ interface Walk {
   readonly references: ReadonlyMap<string, ESTree.Node[]>
 }
 
+interface Visit {
+  readonly node: ESTree.Node
+  readonly scopes: Scopes
+  readonly walk: Walk
+}
+
 const LOWERCASE_START = /^[a-z]/u
 const ROOT_ALIAS = "~/"
 const RELATIVE_PREFIX = "."
@@ -351,7 +357,7 @@ const addReference = ({ node, scopes, walk }: { readonly node: NamedReference; r
   references?.push(node)
 }
 
-const record = ({ node, scopes, walk }: { readonly node: ESTree.Node; readonly scopes: Scopes; readonly walk: Walk }): void => {
+const record = ({ node, scopes, walk }: Visit): void => {
   if (node.type === "Identifier") {
     addReference({ node, scopes, walk })
   }
@@ -373,7 +379,7 @@ const record = ({ node, scopes, walk }: { readonly node: ESTree.Node; readonly s
   }
 }
 
-const visitJsxObject = ({ node, scopes, walk }: { readonly node: ESTree.Node; readonly scopes: Scopes; readonly walk: Walk }): void => {
+const visitJsxObject = ({ node, scopes, walk }: Visit): void => {
   if (node.type === "JSXIdentifier") {
     addReference({ node, scopes, walk })
   }
@@ -409,23 +415,23 @@ const visitChildren = ({ frame, node, walk }: { readonly frame: Frame; readonly 
     walk.parents.set(child, node)
 
     if (role !== "skip") {
-      VISITORS[role](walk, child, scopes)
+      VISITORS[role]({ node: child, scopes, walk })
     }
   }
 }
 
-const VISITORS: Readonly<Record<Exclude<Role, "skip">, (walk: Walk, node: ESTree.Node, scopes: Scopes) => void>> = {
-  binding: (walk, node, scopes) => {
+const VISITORS: Readonly<Record<Exclude<Role, "skip">, (visit: Visit) => void>> = {
+  binding: ({ node, scopes, walk }) => {
     visitChildren({ frame: { binding: true, scopes }, node, walk })
   },
 
-  jsxName: (walk, node, scopes) => {
+  jsxName: ({ node, scopes, walk }) => {
     if (node.type !== "JSXIdentifier" || !isIntrinsicElement(node.name)) {
       visitJsxObject({ node, scopes, walk })
     }
   },
 
-  visit: (walk, node, scopes) => {
+  visit: ({ node, scopes, walk }) => {
     record({ node, scopes, walk })
     visitChildren({ frame: { binding: false, scopes }, node, walk })
   },
@@ -493,7 +499,7 @@ export const analyzeModule = ({ file, source }: { readonly file: string; readonl
 
   for (const statement of program.body) {
     walk.parents.set(statement, program)
-    VISITORS.visit(walk, statement, [])
+    VISITORS.visit({ node: statement, scopes: [], walk })
   }
 
   return {

@@ -25,10 +25,10 @@ const VIEW = ["release", "view", UPCOMING]
 const releaseRepository = (): GitRepository => {
   const repository = createGitRepository()
 
-  repository.commit("✨ feat(courses): add courses (#10)", "2026-11-14T09:00:00Z")
+  repository.commit({ committedAt: "2026-11-14T09:00:00Z", subject: "✨ feat(courses): add courses (#10)" })
   repository.tag(RELEASED)
-  repository.commit("🐛 fix(auth): keep the locale (#11)", "2026-11-14T10:00:00Z")
-  repository.commit("🚀 perf(worker): load less (#12)", "2026-11-14T11:00:00Z")
+  repository.commit({ committedAt: "2026-11-14T10:00:00Z", subject: "🐛 fix(auth): keep the locale (#11)" })
+  repository.commit({ committedAt: "2026-11-14T11:00:00Z", subject: "🚀 perf(worker): load less (#12)" })
 
   return repository
 }
@@ -53,7 +53,7 @@ describe("publishRelease", () => {
     const repository = releaseRepository()
 
     for (const key of ["10", "11", "12"]) {
-      repository.writeFile(`${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, `- Change ${key}.\n`)
+      repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/${key}.${I18N.DEFAULT_LOCALE}.mdx`, source: `- Change ${key}.\n` })
     }
 
     withScriptArguments([COMMIT, UPCOMING])
@@ -79,7 +79,7 @@ describe("publishRelease", () => {
     useGh({ created: NOT_FOUND, viewed: NOT_FOUND })
     const repository = releaseRepository()
 
-    repository.writeFile(`${CHANGELOG_DIRECTORY}/12.${I18N.DEFAULT_LOCALE}.mdx`, "- Change 12.\n")
+    repository.writeFile({ file: `${CHANGELOG_DIRECTORY}/12.${I18N.DEFAULT_LOCALE}.mdx`, source: "- Change 12.\n" })
     withScriptArguments([COMMIT, UPCOMING])
 
     await expect(publishRelease(repository.path)).rejects.toThrow("Command failed")

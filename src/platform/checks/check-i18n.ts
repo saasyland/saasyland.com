@@ -271,7 +271,7 @@ export const renderedMessageKeys = ({
 }): RenderedKey[] => {
   const declaredOnly = { ...usage, given: new Map(), own: new Map() }
 
-  return renderedKeys({ keys, readsKey: (read, key) => readsKey({ key, keyRead: read, usage: declaredOnly }), usage })
+  return renderedKeys({ keys, readsKey: ({ key, read }) => readsKey({ key, keyRead: read, usage: declaredOnly }), usage })
 }
 
 const checkHeadingPunctuation = ({ root, usage }: UsageCheck): boolean => {

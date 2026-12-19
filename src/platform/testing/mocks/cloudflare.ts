@@ -25,10 +25,10 @@ const bindWithinD1Limit = ({ parameters, query }: { readonly parameters: SQLInpu
     throw new Error(`D1_ERROR: too many SQL variables: ${String(parameters.length)} bound, D1 allows ${String(D1_MAX_BOUND_PARAMETERS)}`)
   }
 
-  return prepare(query, parameters)
+  return boundStatement({ query, values: parameters })
 }
 
-const prepare = (query: string, values: SQLInputValue[] = []) => ({
+const boundStatement = ({ query, values }: { readonly query: string; readonly values: readonly SQLInputValue[] }) => ({
   all() {
     return Promise.resolve(this.execute())
   },
@@ -299,7 +299,7 @@ export const env = {
     }) satisfies VendorDouble<KVNamespace, "put">["put"],
   },
   DB: {
-    batch: (statements: ReturnType<typeof prepare>[]) => {
+    batch: (statements: ReturnType<typeof boundStatement>[]) => {
       database.exec("BEGIN")
       try {
         const results = statements.map((statement) => statement.execute())
@@ -313,7 +313,7 @@ export const env = {
       }
     },
 
-    prepare,
+    prepare: (query: string) => boundStatement({ query, values: [] }),
   },
   ...Object.fromEntries([...buckets].map(([binding, objects]) => [binding, createBucket(objects)] as const)),
 }

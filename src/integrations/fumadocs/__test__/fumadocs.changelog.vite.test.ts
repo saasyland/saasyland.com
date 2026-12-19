@@ -35,16 +35,19 @@ const dateOf = (day: number): string => dayOf(day).slice(0, ISO_DATE_LENGTH)
 const addDay = ({ day, repository }: { readonly day: number; readonly repository: GitRepository }): void => {
   const pullRequest = String(FIRST_PULL_REQUEST + day)
 
-  repository.writeFile(`${CHANGELOG_DIRECTORY}/${pullRequest}.${I18N.DEFAULT_LOCALE}.mdx`, `- Change of day ${String(day)}.\n`)
-  repository.commit(`📚 docs: day ${String(day)} (#${pullRequest})`, dayOf(day))
+  repository.writeFile({
+    file: `${CHANGELOG_DIRECTORY}/${pullRequest}.${I18N.DEFAULT_LOCALE}.mdx`,
+    source: `- Change of day ${String(day)}.\n`,
+  })
+  repository.commit({ committedAt: dayOf(day), subject: `📚 docs: day ${String(day)} (#${pullRequest})` })
 }
 
 const repositoryWithDays = (count: number): GitRepository => {
   const repository = createGitRepository()
 
-  repository.writeFile(pageOf(I18N.DEFAULT_LOCALE), CHANGELOG_PAGE)
-  repository.writeFile(pageOf(SECOND_LOCALE), CHANGELOG_PAGE)
-  repository.writeFile("content/docs/project/changelog.no locale.mdx", CHANGELOG_PAGE)
+  repository.writeFile({ file: pageOf(I18N.DEFAULT_LOCALE), source: CHANGELOG_PAGE })
+  repository.writeFile({ file: pageOf(SECOND_LOCALE), source: CHANGELOG_PAGE })
+  repository.writeFile({ file: "content/docs/project/changelog.no locale.mdx", source: CHANGELOG_PAGE })
   for (const day of Array.from({ length: count }, (_, index) => index)) {
     addDay({ day, repository })
   }
@@ -179,7 +182,7 @@ describe("the dev server", () => {
 describe("the production build", () => {
   it("bundles the changelog days", async () => {
     const repository = repositoryWithDays(1)
-    repository.writeFile("entry.js", `import { CHANGELOG_DAYS } from "${MODULE}"\nconsole.log(CHANGELOG_DAYS)\n`)
+    repository.writeFile({ file: "entry.js", source: `import { CHANGELOG_DAYS } from "${MODULE}"\nconsole.log(CHANGELOG_DAYS)\n` })
 
     await build({
       build: { outDir: "dist", rolldownOptions: { input: join(repository.path, "entry.js") } },

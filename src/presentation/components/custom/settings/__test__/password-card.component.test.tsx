@@ -2,7 +2,6 @@ import { act, fireEvent, screen, waitFor } from "@testing-library/react"
 import { toast } from "sonner"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import { AUTH_ERRORS } from "~/src/integrations/better-auth/auth.errors"
 import { matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -24,8 +23,6 @@ import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import authValidationsMessages from "~/messages/en-US/auth.validations.json"
 import errorsMessages from "~/messages/en-US/errors.json"
 
-type PasswordChanged = Awaited<ReturnType<NonNullable<typeof ChangePasswordUseCase.changePasswordMutation.mutationFn>>>
-
 const changePasswordMock = vi.hoisted(() => vi.fn<NonNullable<typeof ChangePasswordUseCase.changePasswordMutation.mutationFn>>())
 const setPasswordMock = vi.hoisted(() => vi.fn<NonNullable<typeof SetPasswordUseCase.setPasswordMutation.mutationFn>>())
 
@@ -40,7 +37,6 @@ const labels = authSecurityMessages.password
 const CURRENT_PASSWORD = "OldPassword1!"
 const NEW_PASSWORD = "NewPassword1!"
 const PASSWORD_SAVED = { status: true } satisfies Awaited<ReturnType<typeof setPasswordMock>>
-const PASSWORD_CHANGED: PasswordChanged = { token: null, user: createAuthSessionFixture().user }
 
 const fill = ({ label, value }: { readonly label: string; readonly value: string }): void => {
   const field = screen.getByLabelText(label)
@@ -67,7 +63,7 @@ beforeEach(() => {
 
 describe("changing the password of an account that has one", () => {
   it("waits for the change, signs out the other devices, refreshes sessions and accounts and clears the fields", async () => {
-    const pending = Promise.withResolvers<PasswordChanged>()
+    const pending = Promise.withResolvers<void>()
     changePasswordMock.mockReturnValueOnce(pending.promise)
     const { invalidate } = renderSettings({ ui: <PasswordCard /> })
 
@@ -82,7 +78,7 @@ describe("changing the password of an account that has one", () => {
     expect(changePasswordMock).toHaveBeenCalledWith({ currentPassword: CURRENT_PASSWORD, newPassword: NEW_PASSWORD }, expect.anything())
 
     await act(async () => {
-      pending.resolve(PASSWORD_CHANGED)
+      pending.resolve()
       await pending.promise
     })
     expect(await screen.findByText(labels.updated, { exact: true })).toHaveRole("status")
@@ -92,7 +88,7 @@ describe("changing the password of an account that has one", () => {
   })
 
   it("moves focus to the confirmation of a changed password, so leaving the emptied fields shows no error", async () => {
-    changePasswordMock.mockResolvedValueOnce(PASSWORD_CHANGED)
+    changePasswordMock.mockResolvedValueOnce()
     const { user } = renderSettings({ ui: <PasswordCard /> })
     await user.type(screen.getByLabelText(labels.current), CURRENT_PASSWORD)
     await user.type(screen.getByLabelText(labels.new), `${NEW_PASSWORD}{Enter}`)

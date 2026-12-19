@@ -12,16 +12,16 @@ import { RATE_LIMITS } from "~/src/modules/rate-limit/rate-limit.constants"
 export const changePassword = createServerFn({ method: "POST" })
   .middleware([withRateLimit({ ...RATE_LIMITS.SENSITIVE, kind: "change-password" }), authorized()])
   .validator((input: Account["changePassword"]) => accountZodSchemas.changePassword.parse(input))
-  .handler(({ context, data }) =>
-    auth.api.changePassword({
+  .handler(async ({ context, data }) => {
+    await auth.api.changePassword({
       body: {
         currentPassword: data.currentPassword,
         newPassword: data.newPassword,
         revokeOtherSessions: true,
       },
       headers: context.requestHeaders,
-    }),
-  )
+    })
+  })
 
 export const changePasswordMutation = mutationOptions({
   mutationFn: (data: Account["changePassword"]) => changePassword({ data }),

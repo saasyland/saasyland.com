@@ -31,7 +31,7 @@ vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerMo
 }))
 
 describe("impersonate-user", () => {
-  it("impersonates a user when the caller is an admin", async () => {
+  it("impersonates a user when the caller is an admin, and answers with nothing", async () => {
     expect.hasAssertions()
     getSessionMock.mockReset()
     impersonateUserMock.mockReset()
@@ -51,9 +51,7 @@ describe("impersonate-user", () => {
     }
     impersonateUserMock.mockResolvedValue(impersonationResult)
 
-    await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: TARGET_USER_ID } })).resolves.toMatchObject(
-      impersonationResult,
-    )
+    await expect(executeMutation({ options: impersonateUserMutation, variables: { userId: TARGET_USER_ID } })).resolves.toBeUndefined()
     expect(impersonateUserMock).toHaveBeenCalledWith({
       body: { userId: TARGET_USER_ID },
       headers: HEADERS,

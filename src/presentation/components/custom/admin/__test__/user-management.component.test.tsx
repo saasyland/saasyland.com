@@ -423,14 +423,14 @@ describe("changing a user's role", () => {
 
 describe("impersonating a user", () => {
   it("signs in as the user, drops the admin's cached data and opens their workspace", async () => {
-    const pending = Promise.withResolvers<Awaited<ReturnType<typeof impersonate>>>()
+    const pending = Promise.withResolvers<void>()
     impersonate.mockReturnValueOnce(pending.promise)
     const { queryClient, router, user } = renderUsers()
     await chooseAction({ action: labels.actions.row.impersonate, user })
     expect(screen.getByRole("button", { name: menuLabel(ada.name) })).toHaveAttribute("data-pending", "true")
 
     await act(async () => {
-      pending.resolve({ session: createAuthSessionFixture().session, user: createAuthUserMutationResult().user })
+      pending.resolve()
       await pending.promise
     })
     await waitFor(() => {

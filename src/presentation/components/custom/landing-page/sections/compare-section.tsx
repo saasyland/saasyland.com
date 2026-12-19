@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX, PropsWithChildren } from "react"
 
 import { ArrowRight } from "lucide-react"
 import { useFormatter, useTranslations } from "use-intl/react"
@@ -24,7 +24,7 @@ const DIMENSIONS = ["model", "coverage", "designer", "mau", "course", "license"]
 
 const TABLE_DELAY_MS = 100
 
-export const CompareSection = ({ children }: { readonly children?: ReactNode }): JSX.Element => {
+export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => {
   const t = useTranslations("pages.landing.compare")
   const format = useFormatter()
   const pricing = useSectionLink({ hash: MARKETING_SECTION_IDS.PRICING, to: ROUTES.HOME })

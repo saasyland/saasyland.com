@@ -11,7 +11,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { STAR_COUNT_SLOT, STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 
-import { OpenSourceLink, RepositoryButtonGroup } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
+import { OpenSourceLink } from "~/src/presentation/components/custom/landing-page/components/open-source-link"
 
 import german from "~/messages/de-DE/components.custom.repository-stars.json"
 import english from "~/messages/en-US/components.custom.repository-stars.json"
@@ -113,19 +113,5 @@ describe("repository stars", () => {
     expect(screen.getByRole("link", { name: english.openSource })).toHaveAttribute("href", ROUTES.OPEN_SOURCE)
     expect(screen.getAllByRole("link")).toHaveLength(2)
     expect(container.querySelector("[data-slot=button-group-separator]")).toBeNull()
-  })
-
-  it("divides a filled group's star count from its first button with a separator", () => {
-    document.body.setAttribute(STAR_COUNT_STAMP, "7")
-
-    const { container } = renderStars({
-      ui: (
-        <RepositoryButtonGroup variant="default">
-          <a href={ROUTES.OPEN_SOURCE}>{english.openSource}</a>
-        </RepositoryButtonGroup>
-      ),
-    })
-
-    expect(container.querySelector("[data-slot=button-group-separator]")).toBeInTheDocument()
   })
 })

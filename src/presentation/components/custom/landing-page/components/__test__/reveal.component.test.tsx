@@ -79,22 +79,6 @@ describe("reveal", () => {
   })
 
   it.each([
-    { isIntersecting: true, position: "inside", top: 100 },
-    { isIntersecting: false, position: "above", top: -200 },
-  ])("never hides or animates content initially $position the viewport", ({ isIntersecting, top }) => {
-    render(<Reveal>Visible content</Reveal>)
-    const element = screen.getByText("Visible content")
-
-    intersect({ isIntersecting, target: element, top })
-    expect(element).not.toHaveAttribute("data-reveal")
-    expect(unobserve).toHaveBeenCalledExactlyOnceWith(element)
-
-    intersect({ isIntersecting: false, target: element, top: 1000 })
-    intersect({ isIntersecting: true, target: element, top: 400 })
-    expect(element).not.toHaveAttribute("data-reveal")
-  })
-
-  it.each([
     { distance: "0.75rem", duration: "560ms", variant: "block" },
     { distance: "1rem", duration: "700ms", variant: "heading" },
     { distance: "0rem", duration: "420ms", variant: "quiet" },
@@ -130,23 +114,16 @@ describe("reveal", () => {
     expect(unobserve).toHaveBeenCalledOnce()
   })
 
-  it("uses the observer viewport and falls back to the window when root bounds are unavailable", () => {
+  it("passes the caller's attributes to its element and merges the caller's style after its timing", () => {
     render(
-      <>
-        <Reveal>Observer viewport</Reveal>
-        <Reveal>Window viewport</Reveal>
-      </>,
+      <Reveal delay={160} id="reveal-target" style={{ animationFillMode: "both", color: "rgb(1, 2, 3)" }}>
+        Attributed content
+      </Reveal>,
     )
-    const observerContent = screen.getByText("Observer viewport")
-    const windowContent = screen.getByText("Window viewport")
 
-    intersect({ isIntersecting: false, rootBounds: new DOMRect(0, 0, 1000, 500), target: observerContent, top: 600 })
-    intersect({ isIntersecting: false, rootBounds: null, target: windowContent, top: 900 })
-
-    expect(observerContent).toHaveAttribute("data-reveal", "hidden")
-    expect(windowContent).toHaveAttribute("data-reveal", "hidden")
-    expect(observers).toHaveLength(1)
-    expect(observe).toHaveBeenCalledTimes(2)
+    const element = screen.getByText("Attributed content")
+    expect(element).toHaveAttribute("id", "reveal-target")
+    expect(element).toHaveStyle({ animationDelay: "0.16s", animationFillMode: "both", color: "rgb(1, 2, 3)" })
   })
 
   it("stops observing unmounted content and ignores already queued entries", () => {

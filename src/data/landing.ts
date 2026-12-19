@@ -22,3 +22,15 @@ export const LANDING_NAMESPACES = [
   "stack",
   "feature-catalogue",
 ] as const
+
+export const TERMINAL_LINE_KIND = {
+  BLANK: "blank",
+  COMMAND: "command",
+  OUTPUT: "output",
+  PASS: "pass",
+} as const
+
+export interface TerminalLine {
+  readonly kind: (typeof TERMINAL_LINE_KIND)[keyof typeof TERMINAL_LINE_KIND]
+  readonly text: string
+}

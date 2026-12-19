@@ -1,0 +1,53 @@
+const REVEAL_THRESHOLD = 0.12
+
+type OnIntersection = (entry: IntersectionObserverEntry) => void
+
+const observerHolder: { current?: IntersectionObserver } = {}
+const observedTargets = new WeakMap<Element, OnIntersection>()
+
+const observe = ({ element, onIntersection }: { readonly element: Element; readonly onIntersection: OnIntersection }): (() => void) => {
+  observerHolder.current ??= new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        observedTargets.get(entry.target)?.(entry)
+      }
+    },
+    { threshold: REVEAL_THRESHOLD },
+  )
+
+  observedTargets.set(element, onIntersection)
+  observerHolder.current.observe(element)
+
+  return () => {
+    observedTargets.delete(element)
+    observerHolder.current?.unobserve(element)
+  }
+}
+
+export const observeReveal = (element: HTMLDivElement): (() => void) => {
+  let isInitial = true
+  const unobserve = observe({
+    element,
+
+    onIntersection: (entry): void => {
+      if (isInitial) {
+        isInitial = false
+        if (entry.boundingClientRect.top < (entry.rootBounds?.bottom ?? globalThis.innerHeight)) {
+          unobserve()
+
+          return
+        }
+
+        element.dataset["reveal"] = "hidden"
+      } else if (entry.isIntersecting) {
+        element.dataset["reveal"] = "revealed"
+        unobserve()
+      }
+    },
+  })
+
+  return () => {
+    unobserve()
+    delete element.dataset["reveal"]
+  }
+}

@@ -179,11 +179,12 @@ describe("the TanStack Start page", () => {
 
 describe("the open-source page", () => {
   it("shows the stars, the repository and the clone command", () => {
-    renderPage({ route: OpenSourceRoute })
+    const { container } = renderPage({ route: OpenSourceRoute })
 
     expect(screen.getByRole("heading", { level: 1, name: openSourceMessages.title })).toBeVisible()
     expect(screen.getByText(new Intl.NumberFormat("en-US").format(STAR_COUNT))).toBeVisible()
     expect(screen.getByRole("link", { name: new RegExp(`^${openSourceMessages.ctaPrimary}`, "u") })).toHaveAttribute("href", APP_GITHUB_URL)
+    expect(container.querySelector("[data-slot=button-group-separator]")).toBeInTheDocument()
     expect(screen.getByRole("link", { name: openSourceMessages.ctaSecondary })).toHaveAttribute("href", `${ROUTES.OPEN_SOURCE}#cli`)
     expect(screen.getByText(`git clone ${APP_GITHUB_URL}.git`)).toBeVisible()
     expect(screen.getAllByRole("link", { name: "the getting-started guide" })[0]).toHaveAttribute("href", ROUTES.DOCS.GETTING_STARTED)

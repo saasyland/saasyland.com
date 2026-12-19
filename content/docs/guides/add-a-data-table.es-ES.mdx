@@ -9,7 +9,7 @@ Todas las tablas nuevas se renderizan con `DataGrid` en `src/presentation/compon
 
 ## 1. Escribe el hook de columnas
 
-Crea `<entity>-columns.tsx` junto a los demás widgets de la página. Exporta un hook que lea las traducciones y los datos que ofrecen los filtros, y que devuelva las columnas memorizadas. Las celdas son componentes pequeños del mismo archivo que leen sus propias traducciones. Versión resumida de `order-columns.tsx`:
+Crea `<entity>-columns.tsx` junto a los demás widgets de la página. Exporta un hook que lea las traducciones y los datos que ofrecen los filtros, y que devuelva las columnas memorizadas. Cada celda es un componente en su propio archivo junto a las columnas, `<entity>-<column>-cell.tsx`, que recibe el valor que muestra y lee sus propias traducciones; la columna lo renderiza desde una función flecha, y unas pocas líneas de marcado sin hooks se quedan dentro de esa función flecha. Versión resumida de `order-columns.tsx`:
 
 ```tsx
 const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
@@ -23,13 +23,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
     () =>
       columnHelper.columns([
         columnHelper.accessor("placedAt", {
-          cell: PlacedCell,
+          cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("description", {
-          cell: ProductCell,
+          cell: ({ getValue }) => <span className="text-sm text-foreground">{getValue()}</span>,
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
@@ -37,7 +37,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           size: ORDER_COLUMN_SIZES.product,
         }),
         columnHelper.accessor("refunded", {
-          cell: RefundedCell,
+          cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
           meta: { export: ({ refunded }) => exportedMoney(refunded), hidden: true },
@@ -53,7 +53,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` es la etiqueta traducida como cadena. La cuadrícula la usa en la cabecera, los menús, los chips de filtro, sus anuncios y el CSV.
 - `meta.filter` da a la columna un filtro de un tipo: <RepositoryFact name="dataGridFilterKinds" />. Una elección enumera sus `options` como `{ label, value }`.
 - `meta.hidden` oculta la columna hasta que el administrador la muestra, `meta.pinned` la fija al `start` o al `end`, y `meta.export` escribe el texto de la columna en el CSV para una fila.
-- `size` es el ancho inicial en píxeles. Guarda los tamaños en una constante del esqueleto de la ruta, como `ORDER_COLUMN_SIZES` en `payments-pending.tsx`, e impórtala en el archivo de columnas, para que el esqueleto dibuje los mismos anchos sin cargar las columnas.
+- `size` es el ancho inicial en píxeles. Guarda los tamaños en una constante de `src/presentation/theme/<feature>-columns.ts`, como `ORDER_COLUMN_SIZES` en `payments-columns.ts`, e impórtala en el archivo de columnas y en el esqueleto, para que el esqueleto dibuje los mismos anchos sin cargar las columnas.
 - Una columna por la que el servidor no puede ordenar fija `enableSorting: false`.
 
 ## 2. Renderízalo
@@ -109,7 +109,7 @@ Precarga la primera página en el loader de la ruta con `context.queryClient.que
 
 ## 4. Refléjalo en el esqueleto
 
-El `pendingComponent` de la ruta renderiza `DataGridPending` de `data-grid-pending.tsx` con un esqueleto de celda y un ancho por cada columna visible, como hace `AdminOrdersPending` en `payments-pending.tsx`.
+El `pendingComponent` de la ruta renderiza `DataGridPending` de `data-grid-pending.tsx` con un esqueleto de celda y un ancho por cada columna visible, como hace `AdminOrdersPending` en `admin-orders-pending.tsx`.
 
 ## 5. Mensajes
 

@@ -18,7 +18,7 @@ import { ADMIN_PAGE_CLASS } from "~/src/presentation/theme/layout"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments-pending"
+import { AdminOrdersPending } from "~/src/presentation/components/custom/admin/payments/admin-orders-pending"
 import { ORDER_GRID_ID, useOrderColumns } from "~/src/presentation/components/custom/admin/payments/order-columns"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"

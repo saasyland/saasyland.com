@@ -39,11 +39,11 @@ metaDescription: "The admin table component: search, column filters, sorting, a 
 
 ## Columns
 
-A column set is a hook in `custom/<feature>/<entity>-columns.tsx`, such as `useOrderColumns`. A column that another feature adds is one element of the hook's columns that names that feature's cell, as the licence's **Machines** column is in `useCustomerColumns`, and the skeleton's column list names that feature's skeleton cell the same way, so leaving the feature out removes both. It reads its translations and the data its filters offer, and returns the columns memoised, so every label is a plain string the grid can use in its menus, its announcements and the CSV header. Each cell is a small component in the same file that reads its own translations.
+A column set is a hook in `custom/<feature>/<entity>-columns.tsx`, such as `useOrderColumns`. A column that another feature adds is one element of the hook's columns that names that feature's cell, as the licence's **Machines** column is in `useCustomerColumns`, and the skeleton's column list names that feature's skeleton cell the same way, so leaving the feature out removes both. It reads its translations and the data its filters offer, and returns the columns memoised, so every label is a plain string the grid can use in its menus, its announcements and the CSV header. Each cell is a component in its own file beside the columns that takes the value it shows and reads its own translations; the column renders it from an arrow function, and a few lines of markup without hooks stay inline in that arrow.
 
 ```tsx
 columnHelper.accessor("status", {
-  cell: StatusCell,
+  cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
   header: t("pages.admin.orders.table.headers.status"),
   meta: {
     export: ({ status }) => t(`pages.admin.orders.status.${status}`),

@@ -8,7 +8,7 @@ Every new table renders through `DataGrid` in `src/presentation/components/custo
 
 ## 1. Write the columns hook
 
-Create `<entity>-columns.tsx` beside the page's other widgets. Export a hook that reads the translations and the data the filters offer, and returns the columns memoised. Cells are small components in the same file that read their own translations. Condensed from `order-columns.tsx`:
+Create `<entity>-columns.tsx` beside the page's other widgets. Export a hook that reads the translations and the data the filters offer, and returns the columns memoised. Each cell is a component in its own file beside the columns, `<entity>-<column>-cell.tsx`, that takes the value it shows and reads its own translations; the column renders it from an arrow function, and a few lines of markup without hooks stay inline in that arrow. Condensed from `order-columns.tsx`:
 
 ```tsx
 const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
@@ -22,13 +22,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
     () =>
       columnHelper.columns([
         columnHelper.accessor("placedAt", {
-          cell: PlacedCell,
+          cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("description", {
-          cell: ProductCell,
+          cell: ({ getValue }) => <span className="text-sm text-foreground">{getValue()}</span>,
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
@@ -36,7 +36,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           size: ORDER_COLUMN_SIZES.product,
         }),
         columnHelper.accessor("refunded", {
-          cell: RefundedCell,
+          cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
           meta: { export: ({ refunded }) => exportedMoney(refunded), hidden: true },
@@ -52,7 +52,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` is the translated label as a string. The grid uses it in the header, the menus, the filter chips, its announcements and the CSV.
 - `meta.filter` gives the column a filter of one kind: <RepositoryFact name="dataGridFilterKinds" />. A choice lists its `options` as `{ label, value }`.
 - `meta.hidden` hides the column until the admin shows it, `meta.pinned` pins it to the `start` or the `end`, and `meta.export` writes the column's CSV text for a row.
-- `size` is the starting width in pixels. Keep the sizes in one constant in the route's skeleton, such as `ORDER_COLUMN_SIZES` in `payments-pending.tsx`, and import it in the columns file, so the skeleton draws the same widths without loading the columns.
+- `size` is the starting width in pixels. Keep the sizes in one constant in `src/presentation/theme/<feature>-columns.ts`, such as `ORDER_COLUMN_SIZES` in `payments-columns.ts`, and import it in the columns file and the skeleton, so the skeleton draws the same widths without loading the columns.
 - A column the server cannot sort by sets `enableSorting: false`.
 
 ## 2. Render it
@@ -108,7 +108,7 @@ Prefetch the first page in the route loader with `context.queryClient.query({ ..
 
 ## 4. Mirror it in the skeleton
 
-The route's `pendingComponent` renders `DataGridPending` from `data-grid-pending.tsx` with one cell skeleton and width per visible column, as `AdminOrdersPending` does in `payments-pending.tsx`.
+The route's `pendingComponent` renders `DataGridPending` from `data-grid-pending.tsx` with one cell skeleton and width per visible column, as `AdminOrdersPending` does in `admin-orders-pending.tsx`.
 
 ## 5. Messages
 

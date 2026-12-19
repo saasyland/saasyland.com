@@ -9,7 +9,7 @@ Jede neue Tabelle wird über `DataGrid` in `src/presentation/components/custom/d
 
 ## 1. Den Spalten-Hook schreiben
 
-`<entity>-columns.tsx` neben den anderen Widgets der Seite anlegen. Einen Hook exportieren, der die Übersetzungen und die Daten liest, die die Filter anbieten, und die Spalten memoisiert zurückgibt. Zellen sind kleine Komponenten in derselben Datei, die ihre eigenen Übersetzungen lesen. Gekürzt aus `order-columns.tsx`:
+`<entity>-columns.tsx` neben den anderen Widgets der Seite anlegen. Einen Hook exportieren, der die Übersetzungen und die Daten liest, die die Filter anbieten, und die Spalten memoisiert zurückgibt. Jede Zelle ist eine Komponente in einer eigenen Datei neben den Spalten, `<entity>-<column>-cell.tsx`, die den angezeigten Wert erhält und ihre eigenen Übersetzungen liest; die Spalte rendert sie aus einer Pfeilfunktion, und wenige Zeilen Markup ohne Hooks bleiben direkt in dieser Pfeilfunktion. Gekürzt aus `order-columns.tsx`:
 
 ```tsx
 const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
@@ -23,13 +23,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
     () =>
       columnHelper.columns([
         columnHelper.accessor("placedAt", {
-          cell: PlacedCell,
+          cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("description", {
-          cell: ProductCell,
+          cell: ({ getValue }) => <span className="text-sm text-foreground">{getValue()}</span>,
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
@@ -37,7 +37,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           size: ORDER_COLUMN_SIZES.product,
         }),
         columnHelper.accessor("refunded", {
-          cell: RefundedCell,
+          cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
           meta: { export: ({ refunded }) => exportedMoney(refunded), hidden: true },
@@ -53,7 +53,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` ist die übersetzte Beschriftung als String. Das Raster verwendet sie in der Kopfzeile, den Menüs, den Filter-Chips, seinen Ansagen und der CSV.
 - `meta.filter` gibt der Spalte einen Filter einer Art: <RepositoryFact name="dataGridFilterKinds" />. Eine Auswahl listet ihre `options` als `{ label, value }`.
 - `meta.hidden` blendet die Spalte aus, bis der Admin sie einblendet, `meta.pinned` heftet sie am `start` oder am `end` an, und `meta.export` schreibt den CSV-Text der Spalte für eine Zeile.
-- `size` ist die Anfangsbreite in Pixeln. Die Größen in einer Konstante im Skeleton der Route halten, etwa `ORDER_COLUMN_SIZES` in `payments-pending.tsx`, und sie in der Spaltendatei importieren, damit das Skeleton dieselben Breiten zeichnet, ohne die Spalten zu laden.
+- `size` ist die Anfangsbreite in Pixeln. Die Größen in einer Konstante in `src/presentation/theme/<feature>-columns.ts` halten, etwa `ORDER_COLUMN_SIZES` in `payments-columns.ts`, und sie in der Spaltendatei und im Skeleton importieren, damit das Skeleton dieselben Breiten zeichnet, ohne die Spalten zu laden.
 - Eine Spalte, nach der der Server nicht sortieren kann, setzt `enableSorting: false`.
 
 ## 2. Rendern
@@ -109,7 +109,7 @@ Die erste Seite im Route-Loader mit `context.queryClient.query({ ...getOrdersPag
 
 ## 4. Im Skeleton spiegeln
 
-Das `pendingComponent` der Route rendert `DataGridPending` aus `data-grid-pending.tsx` mit einem Zellen-Skeleton und einer Breite pro sichtbarer Spalte, so wie `AdminOrdersPending` in `payments-pending.tsx`.
+Das `pendingComponent` der Route rendert `DataGridPending` aus `data-grid-pending.tsx` mit einem Zellen-Skeleton und einer Breite pro sichtbarer Spalte, so wie `AdminOrdersPending` in `admin-orders-pending.tsx`.
 
 ## 5. Messages
 

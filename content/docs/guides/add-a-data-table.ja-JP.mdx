@@ -8,7 +8,7 @@ metaTitle: "絞り込みと CSV 出力付きのデータグリッドを追加"
 
 ## 1. カラムのフックを書く
 
-ページの他のウィジェットの隣に `<entity>-columns.tsx` を作成します。翻訳と、絞り込みが選択肢として示すデータを読み込み、カラムをメモ化して返すフックをエクスポートします。セルは同じファイル内の小さなコンポーネントで、自分の翻訳を自ら読み込みます。`order-columns.tsx` を簡略化した例です。
+ページの他のウィジェットの隣に `<entity>-columns.tsx` を作成します。翻訳と、絞り込みが選択肢として示すデータを読み込み、カラムをメモ化して返すフックをエクスポートします。各セルはカラムの隣にある専用ファイル `<entity>-<column>-cell.tsx` のコンポーネントで、表示する値を受け取り、自分の翻訳を読み込みます。カラムはアロー関数からそれをレンダリングし、フックを使わない数行のマークアップはそのアロー関数の中に書きます。`order-columns.tsx` を簡略化した例です。
 
 ```tsx
 const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
@@ -22,13 +22,13 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
     () =>
       columnHelper.columns([
         columnHelper.accessor("placedAt", {
-          cell: PlacedCell,
+          cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
           header: t("pages.admin.orders.table.headers.placedAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
         columnHelper.accessor("description", {
-          cell: ProductCell,
+          cell: ({ getValue }) => <span className="text-sm text-foreground">{getValue()}</span>,
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.product"),
           id: "product",
@@ -36,7 +36,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           size: ORDER_COLUMN_SIZES.product,
         }),
         columnHelper.accessor("refunded", {
-          cell: RefundedCell,
+          cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
           meta: { export: ({ refunded }) => exportedMoney(refunded), hidden: true },
@@ -52,7 +52,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 - `header` は翻訳済みのラベルの文字列です。グリッドはこれをヘッダー、メニュー、絞り込みのチップ、読み上げ、CSV に使います。
 - `meta.filter` はカラムに 1 種類の絞り込みを与えます。種類は <RepositoryFact name="dataGridFilterKinds" /> です。選択式の場合は `options` を `{ label, value }` 形式で列挙します。
 - `meta.hidden` は管理者が表示するまでカラムを非表示にし、`meta.pinned` はカラムを `start` または `end` に固定し、`meta.export` は行ごとのカラムの CSV テキストを書きます。
-- `size` はピクセル単位の初期幅です。サイズはルートのスケルトンの 1 つの定数にまとめ、カラムのファイルでインポートします。`payments-pending.tsx` の `ORDER_COLUMN_SIZES` がその例で、スケルトンがカラムを読み込まずに同じ幅を描けるようにするためです。
+- `size` はピクセル単位の初期幅です。サイズは `src/presentation/theme/<feature>-columns.ts` の 1 つの定数にまとめ、カラムのファイルとスケルトンでインポートします。`payments-columns.ts` の `ORDER_COLUMN_SIZES` がその例で、スケルトンがカラムを読み込まずに同じ幅を描けるようにするためです。
 - サーバーが並べ替えに対応していないカラムには `enableSorting: false` を指定します。
 
 ## 2. レンダリングする
@@ -108,7 +108,7 @@ const getOrders = paginationSchema.extend({
 
 ## 4. スケルトンに反映する
 
-ルートの `pendingComponent` は、`data-grid-pending.tsx` の `DataGridPending` を、表示するカラムごとに 1 つのセルのスケルトンと幅を指定してレンダリングします。`payments-pending.tsx` の `AdminOrdersPending` がその例です。
+ルートの `pendingComponent` は、`data-grid-pending.tsx` の `DataGridPending` を、表示するカラムごとに 1 つのセルのスケルトンと幅を指定してレンダリングします。`admin-orders-pending.tsx` の `AdminOrdersPending` がその例です。
 
 ## 5. メッセージ
 

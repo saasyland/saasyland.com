@@ -19,11 +19,14 @@ import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
 import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
-import { AdminOrderPending, OrderDisputesPending, OrderPolarPending } from "~/src/presentation/components/custom/admin/payments-pending"
+import { AdminOrderPending } from "~/src/presentation/components/custom/admin/payments/admin-order-pending"
+import { OrderAccount } from "~/src/presentation/components/custom/admin/payments/order-account"
 import { OrderDisputes } from "~/src/presentation/components/custom/admin/payments/order-disputes"
+import { OrderDisputesPending } from "~/src/presentation/components/custom/admin/payments/order-disputes-pending"
 import { OrderPolar } from "~/src/presentation/components/custom/admin/payments/order-polar"
+import { OrderPolarPending } from "~/src/presentation/components/custom/admin/payments/order-polar-pending"
 import { OrderStatusBadge } from "~/src/presentation/components/custom/admin/payments/order-status-badge"
-import { OrderAccount, OrderSummary } from "~/src/presentation/components/custom/admin/payments/order-summary"
+import { OrderSummary } from "~/src/presentation/components/custom/admin/payments/order-summary"
 import { OrderRefund } from "~/src/presentation/components/custom/admin/payments/refund-order-dialog"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
@@ -66,8 +69,8 @@ const OrderPage = (): JSX.Element => {
 
       <div className="grid items-start gap-6 lg:grid-cols-2">
         <div className="flex min-w-0 flex-col gap-6">
-          <OrderSummary order={order} />
-          <OrderAccount order={order} />
+          <OrderSummary />
+          <OrderAccount />
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <Suspense
@@ -78,8 +81,8 @@ const OrderPage = (): JSX.Element => {
               </>
             }
           >
-            <OrderPolar orderId={order.id} />
-            <OrderDisputes orderId={order.id} />
+            <OrderPolar />
+            <OrderDisputes />
           </Suspense>
         </div>
       </div>

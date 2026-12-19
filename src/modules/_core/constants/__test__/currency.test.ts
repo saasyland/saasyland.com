@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { CURRENCIES, CURRENCY_CODES, CURRENCY_CODE_LENGTH } from "~/src/modules/_core/constants/currency"
 import { DEFAULT_CURRENCY_CODE } from "~/src/modules/_core/constants/pricing"
-import { fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
+import { amountWithCode, fromMinorUnits, toMinorUnits } from "~/src/modules/_core/utils/currency"
 
 describe("currency catalog", () => {
   it("derives one code per catalog entry, uppercase ISO 4217", () => {
@@ -32,5 +32,13 @@ describe("currency catalog", () => {
     { amount: 12.346, currency: "BHD", minorUnits: 12_346 },
   ] as const)("reads $minorUnits minor units of $currency as $amount by the ISO 4217 exponent", ({ amount, currency, minorUnits }) => {
     expect(fromMinorUnits({ currency, minorUnits })).toBe(amount)
+  })
+
+  it.each([
+    { amount: 174.3, currency: "USD", text: "174.30 USD" },
+    { amount: 1235, currency: "JPY", text: "1235 JPY" },
+    { amount: 12.3456, currency: "BHD", text: "12.346 BHD" },
+  ] as const)("writes $amount $currency as $text, with the digits of its ISO 4217 exponent", ({ amount, currency, text }) => {
+    expect(amountWithCode({ amount, currency })).toBe(text)
   })
 })

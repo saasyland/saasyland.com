@@ -13,6 +13,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
+import { routePage } from "~/src/routes/__test__/fixtures/route-page"
 import { Route as OpenSourceRoute } from "~/src/routes/_site._marketing.open-source"
 import { Route as TanstackStartRoute } from "~/src/routes/_site._marketing.tanstack-start"
 
@@ -43,15 +44,6 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-const pageOf = (route: typeof OpenSourceRoute | typeof TanstackStartRoute) => {
-  const Page = route.options.component
-  if (Page === undefined) {
-    throw new Error("The route has no page component")
-  }
-
-  return Page
-}
-
 const renderPage = ({
   locale = "en-US",
   route,
@@ -59,7 +51,7 @@ const renderPage = ({
   readonly locale?: SupportedLocale
   readonly route: typeof OpenSourceRoute | typeof TanstackStartRoute
 }) => {
-  const Page = pageOf(route)
+  const Page = routePage(route)
   const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   queryClient.setQueryData(starCountQuery.queryKey, STAR_COUNT)
 
@@ -90,7 +82,7 @@ const structuredGraph = (container: HTMLElement): GraphNode[] => {
 
 const nodeOf = ({ graph, type }: { readonly graph: readonly GraphNode[]; readonly type: string }): GraphNode => {
   const node = graph.find((entry) => entry["@type"] === type)
-  if (node === undefined) {
+  if (!node) {
     throw new Error(`The structured data has no ${type}`)
   }
 

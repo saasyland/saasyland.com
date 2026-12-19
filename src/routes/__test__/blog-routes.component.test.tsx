@@ -6,13 +6,12 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getNavigationLabel, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
-import { NOTES, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
+import { NOTES, noteSummary, postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import {
   type BlogPost,
   GUIDE,
@@ -162,17 +161,7 @@ describe("blog routes", () => {
     { label: "14 min de lecture", locale: "fr-FR" as const },
     { label: "Час читання: 14 хв", locale: "uk-UA" as const },
   ])("preserves the server reading time when browser word segmentation differs in $locale", async ({ label, locale }) => {
-    const post: BlogPostSummary = {
-      date: "2026-09-01",
-      image: undefined,
-      imageAlt: "",
-      readingTimeMinutes: 14,
-      summary: "A post with a reading time calculated by the server.",
-      tags: [],
-      title: "Server-provided reading time",
-      updated: undefined,
-      url: `/${locale}/blog/post`,
-    }
+    const post = postSummary({ fields: { readingTimeMinutes: 14, url: `/${locale}/blog/post` }, slug: "post" })
     const browserWords = new Intl.Segmenter(locale, { granularity: "word" }).segment("one")
     const segment = vi.spyOn(Intl.Segmenter.prototype, "segment").mockReturnValue(browserWords)
     await renderBlog({ locale, path: `/${locale}/blog`, posts: [post] })

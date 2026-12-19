@@ -10,6 +10,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { routePage } from "~/src/routes/__test__/fixtures/route-page"
 import { Route as AffiliatesRoute } from "~/src/routes/_site._marketing.affiliates"
 import { Route as LicenceRoute } from "~/src/routes/_site._marketing.licence"
 import { Route as PrivacyRoute } from "~/src/routes/_site._marketing.privacy"
@@ -49,12 +50,7 @@ const affiliatesPageWith = async (program: FeatureStatus) => {
   vi.doMock(import("~/src/data/affiliates"), async (importOriginal) => ({ ...(await importOriginal()), AFFILIATE_PROGRAM: program }))
   const { Route } = await import("~/src/routes/_site._marketing.affiliates")
 
-  const Page = Route.options.component
-  if (Page === undefined) {
-    throw new Error("The affiliates route has no page component")
-  }
-
-  return Page
+  return routePage(Route)
 }
 
 const affiliatesCopy = ({ locale, program }: { locale: SupportedLocale; program: FeatureStatus }) => {
@@ -94,10 +90,7 @@ const renderPrivacy = async ({ locale, program }: { locale: SupportedLocale; pro
   vi.doMock(import("~/src/data/affiliates"), async (importOriginal) => ({ ...(await importOriginal()), AFFILIATE_PROGRAM: program }))
   const { Route } = await import("~/src/routes/_site._marketing.privacy")
 
-  const Page = Route.options.component
-  if (Page === undefined) {
-    throw new Error("The privacy route has no page component")
-  }
+  const Page = routePage(Route)
 
   const t = createTranslator({ locale, messages: privacyMessagesSchema.parse(getTestMessages(locale)).pages.legal.privacy })
   const copy = t("sections.cookies.body", {
@@ -124,11 +117,7 @@ it.each(I18N.SUPPORTED_LOCALES)("renders every legal document completely in %s",
   const messages = getTestMessages(locale)
 
   for (const { copy, document, route } of DOCUMENTS) {
-    const Page = route.options.component
-    if (Page === undefined) {
-      throw new Error(`The ${document} route has no page component`)
-    }
-
+    const Page = routePage(route)
     const view = renderWithRouter({
       ui: (
         <IntlProvider locale={locale} messages={messages}>

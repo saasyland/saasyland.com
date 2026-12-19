@@ -84,15 +84,7 @@ vi.mock(import("~/src/modules/course/use-cases/get-course"), async (importOrigin
   return {
     ...actual,
 
-    courseQuery: (input: Course["getCourse"]) => ({
-      ...actual.courseQuery(input),
-
-      queryFn: () => {
-        const current = fixtures.currentCoursePage()
-
-        return current === undefined ? Promise.reject(new Error("No course page")) : Promise.resolve(current)
-      },
-    }),
+    courseQuery: (input: Course["getCourse"]) => ({ ...actual.courseQuery(input), queryFn: fixtures.queryCoursePage }),
   }
 })
 
@@ -105,17 +97,7 @@ vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOrigin
 
     lessonQuery: (input: Lesson["getLesson"]) => ({
       ...actual.lessonQuery(input),
-
-      queryFn: () => {
-        const source = fixtures.currentCoursePage()
-        if (source === undefined) {
-          return Promise.reject(new Error("No course page"))
-        }
-
-        const lessonPage = fixtures.lessonPageOf({ slug: input.lessonSlug, source })
-
-        return lessonPage === undefined ? Promise.reject(new Error("No lesson page")) : Promise.resolve(lessonPage)
-      },
+      queryFn: () => fixtures.queryLessonPage(input.lessonSlug),
     }),
   }
 })
@@ -309,12 +291,12 @@ describe("lesson locks", () => {
     const router = createCourseRouter({ catalogue: CATALOGUE, data: holder, locale: "en-US", path: "/courses/the-walkthrough/billing" })
     const { queryClient } = router.options.context
     const signedIn = createAuthSessionFixture()
-    const { user } = signedIn
+    const { email } = signedIn.user
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, unconfirmed())
     await mountCourseRouter({ router })
 
     expect(screen.getByRole("heading", { name: messages.lesson.locked.confirm.title })).toBeVisible()
-    expect(screen.getByText(user.email, { selector: "strong" })).toBeVisible()
+    expect(screen.getByText(email, { selector: "strong" })).toBeVisible()
     expect(screen.queryByRole("link", { name: withOffer(messages.lesson.locked.paid.cta) })).toBeNull()
     expect(screen.getByRole("link", { name: messages.lesson.locked.confirm.change })).toHaveAttribute(
       "href",
@@ -322,7 +304,7 @@ describe("lesson locks", () => {
     )
     await userEvent.setup({ delay: null }).click(screen.getByRole("button", { name: messages.lesson.locked.confirm.resend }))
     await waitFor(() => {
-      expect(resendVerification).toHaveBeenCalledWith({ callbackURL: ROUTES.AUTH.CALLBACK, email: user.email }, expect.anything())
+      expect(resendVerification).toHaveBeenCalledWith({ callbackURL: ROUTES.AUTH.CALLBACK, email }, expect.anything())
     })
 
     queryClient.setQueryData(getCurrentSessionQuery.queryKey, signedIn)

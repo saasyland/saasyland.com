@@ -12,7 +12,6 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { catalogueStructuredData } from "~/src/modules/course/course.utils"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 
@@ -22,33 +21,12 @@ import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 import { buildPageHead } from "~/src/lib/seo"
 
 import { CourseCard, FeaturedCourseCard } from "~/src/presentation/components/custom/courses/course-card"
+import { CoursesCompleteBand } from "~/src/presentation/components/custom/courses/courses-complete-band"
 import { CataloguePending } from "~/src/presentation/components/custom/courses/courses-pending"
-import { SignInInstead, UnlockLink } from "~/src/presentation/components/custom/courses/locked-lesson"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"
-
-const CompleteBand = ({ signedIn }: { readonly signedIn: boolean }): JSX.Element => {
-  const t = useTranslations("pages.courses.course.unlock")
-
-  const { offer } = useCourseAccessNames()
-
-  return (
-    <aside className="mt-6 flex flex-col gap-8 overflow-hidden rounded-lg border border-ring/30 bg-radial-[ellipse_at_0%_0%] from-ring/14 via-card via-60% to-card p-8 md:flex-row md:items-center md:justify-between md:p-12">
-      <div className="max-w-2xl">
-        <h2 className="text-headline-support text-balance text-foreground">{t("title", { offer })}</h2>
-        <p className="mt-3 text-body text-pretty text-muted-foreground">{t("body", { offer })}</p>
-      </div>
-      <div className="flex shrink-0 flex-col items-start gap-4 md:items-stretch">
-        <div className="flex flex-col gap-3 [&>a]:w-full">
-          <UnlockLink access={LESSON_ACCESS.PAID} signedIn={signedIn} />
-        </div>
-        {!signedIn && <SignInInstead access={LESSON_ACCESS.PAID} className="md:text-center" />}
-      </div>
-    </aside>
-  )
-}
 
 const CoursesPage = (): JSX.Element => {
   const t = useTranslations("pages.courses")
@@ -59,7 +37,6 @@ const CoursesPage = (): JSX.Element => {
   const { metadata } = Route.useLoaderData()
 
   const [featured, ...others] = data.courses
-  const offersComplete = !data.viewer.unlocked && !data.viewer.mustConfirmEmail && data.courses.some((course) => course.paid > 0)
 
   return (
     <section className="relative isolate overflow-hidden">
@@ -71,7 +48,7 @@ const CoursesPage = (): JSX.Element => {
         <h1 className="max-w-[20ch] text-headline-peak text-balance text-foreground">{t("catalogue.title")}</h1>
         <p className="mt-6 max-w-2xl text-lead text-pretty text-muted-foreground">{t("catalogue.description", { offer })}</p>
 
-        {featured === undefined && (
+        {!featured && (
           <div className="mt-14 border-y border-border py-10 md:mt-20">
             <h2 className="text-title text-balance text-foreground">{t("catalogue.empty.title")}</h2>
             <p className="mt-2 max-w-2xl text-body text-pretty text-muted-foreground">
@@ -80,7 +57,7 @@ const CoursesPage = (): JSX.Element => {
           </div>
         )}
 
-        {featured !== undefined && (
+        {featured && (
           <>
             <StructuredData
               data={catalogueStructuredData({
@@ -101,7 +78,7 @@ const CoursesPage = (): JSX.Element => {
           </>
         )}
 
-        {offersComplete && <CompleteBand signedIn={data.viewer.signedIn} />}
+        <CoursesCompleteBand />
       </div>
     </section>
   )

@@ -169,7 +169,7 @@ export const Route = createFileRoute("/admin/courses")({
 
 ## オプションの順序
 
-TanStack Router は宣言順に型を推論し、各オプションの型はそれより上のオプションから決まるため、`src/routes` では `sort-keys` を無効にしています。オプションはアルファベット順に並べますが、ルーターが型を推論する経路になるオプションだけは、データ読み込みのガイドが示す順に並べます。`validateSearch` を先頭に置いて検索パラメーターを読み取るどのオプションよりも前にし、続けて `loaderDeps`、`context`、`beforeLoad`、`loader` の順に置き、`head`、`headers`、`scripts` は `loader` のデータを読むので `loader` の後に置きます。こうすると `head` は手書きの型なしで loader の戻り値の型をそのまま受け取り、これらのオプションを別の順で宣言したルートは `code-style/route-option-order` で失敗します。
+TanStack Router は宣言順に型を推論し、各オプションの型はそれより上のオプションから決まるため、`src/routes` では `sort-keys` を無効にしています。オプションはアルファベット順に並べますが、ルーターが型を推論する経路になるオプションだけは、データ読み込みのガイドが示す順に並べます。`validateSearch` を先頭に置いて検索パラメーターを読み取るどのオプションよりも前にし、続けて `search`、`loaderDeps` と `ssr`、その後に `context`、`beforeLoad`、`loader` の順に置き、`head`、`headers`、`scripts` は `loader` のデータを読むので `loader` の後に置きます。こうすると `head` は手書きの型なしで loader の戻り値の型をそのまま受け取り、これらのオプションを別の順で宣言したルートは `code-style/route-option-order` で失敗します。ただし、`search` と `ssr` の位置はこのルールの検査対象外です。
 
 ```tsx title="src/routes/auth.reset-password.tsx"
 export const Route = createFileRoute("/auth/reset-password")({

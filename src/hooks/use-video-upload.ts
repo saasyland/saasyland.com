@@ -118,16 +118,17 @@ const sendPart = async ({
   }
 }
 
-const sendParts = async (plan: PartPlan & { readonly lessonId: string; readonly queue: number[] }): Promise<void> => {
-  const partNumber = plan.queue.shift()
-  if (partNumber === undefined) {
+const sendParts = async (plan: PartPlan & { readonly lessonId: string; readonly queue: Iterator<number> }): Promise<void> => {
+  const next = plan.queue.next()
+  if (next.done === true) {
     return
   }
 
+  const partNumber = next.value
   await sendPart({ partNumber, plan })
 
   const current = uploads.get(plan.lessonId)
-  if (current !== undefined) {
+  if (current) {
     const length = uploadPartLength({ partBytes: plan.partBytes, partNumber, sizeBytes: plan.file.size })
     publish({ lessonId: plan.lessonId, upload: { ...current, uploadedBytes: current.uploadedBytes + length } })
   }
@@ -169,7 +170,7 @@ const transfer = async ({
 
   publish({ lessonId, upload: { file, phase: LOCAL_UPLOAD_PHASE.UPLOADING, uploadId: started.uploadId, uploadedBytes } })
 
-  const pending = { ...plan, lessonId, queue: queue.filter((partNumber) => !done.has(partNumber)) }
+  const pending = { ...plan, lessonId, queue: queue.filter((partNumber) => !done.has(partNumber)).values() }
   await Promise.all(
     Array.from({ length: VIDEO_UPLOAD_CONCURRENCY }, () =>
       sendParts(pending).catch((error: unknown) => {
@@ -229,13 +230,13 @@ const cancelLessonVideoUpload = async ({
 }: {
   readonly lessonId: string
   readonly queryClient: QueryClient
-  readonly uploadId: string | undefined
+  readonly uploadId: string
 }): Promise<void> => {
   controllers.get(lessonId)?.abort()
   controllers.delete(lessonId)
   forget(lessonId)
 
-  if (uploadId !== undefined) {
+  if (uploadId.length > 0) {
     await run({ options: cancelVideoUploadMutation, queryClient, variables: { uploadId } })
   }
 
@@ -249,7 +250,7 @@ export const useVideoUpload = (lessonId: string) => {
   const upload = useSyncExternalStore(subscribe, read, read)
 
   return {
-    cancel: (uploadId: string | undefined) => cancelLessonVideoUpload({ lessonId, queryClient, uploadId: upload?.uploadId ?? uploadId }),
+    cancel: (uploadId = "") => cancelLessonVideoUpload({ lessonId, queryClient, uploadId: upload?.uploadId ?? uploadId }),
     start: (file: File) => uploadLessonVideo({ file, lessonId, queryClient }),
     upload,
   }

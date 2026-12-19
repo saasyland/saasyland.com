@@ -1,46 +1,16 @@
-import { type JSX, useCallback, useState } from "react"
+import { type ComponentProps, type JSX, useCallback, useState } from "react"
 import { preload } from "react-dom"
-
-import { noop } from "@tanstack/react-query"
-import * as zod from "zod"
 
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import {
-  LANDING_LOOP_VISIBLE_PERCENT,
-  LANDING_VIDEO_POSTER_WIDTHS,
-  LANDING_VIDEO_SIZES,
-  type LandingVideoId,
-} from "~/src/data/landing-videos"
-import { REDUCED_MOTION_QUERY } from "~/src/presentation/theme/motion"
+import { LANDING_VIDEO_SIZES, type LandingVideoId } from "~/src/data/landing-videos"
 
 import { cn } from "~/src/lib/cn"
-
-const LOOP_MEDIA = import.meta.glob<string>(["./*/*.{webm,webp}", "!./*/course-tour*"], {
-  base: "/src/presentation/assets/motion",
-  eager: true,
-  import: "default",
-  query: "?url",
-})
-
-const PERCENT = 100
-
-const VISIBLE_FRACTION = LANDING_LOOP_VISIBLE_PERCENT / PERCENT
+import { landingMedia, landingPosterSrcSet, playWhileVisible } from "~/src/lib/landing-media"
 
 const DECORATIVE = { "aria-hidden": true } as const
 
-const play = ({ offsetSeconds, video }: { readonly offsetSeconds: number; readonly video: HTMLVideoElement }): void => {
-  if (offsetSeconds > 0 && video.currentTime === 0) {
-    video.currentTime = offsetSeconds
-  }
-
-  video.play().catch(noop)
-}
-
-const sizedPosterFile = ({ name, width }: { readonly name: string; readonly width: number }): string => `${name}-${String(width)}.webp`
-
-interface ConceptLoopProps {
-  readonly className?: string
+interface ConceptLoopProps extends ComponentProps<"div"> {
   readonly isDecorative?: boolean
   readonly label: string
   readonly name: Exclude<LandingVideoId, "course-tour">
@@ -57,55 +27,24 @@ export const ConceptLoop = ({
   offsetSeconds = 0,
   preloadMedia,
   sizes,
+  ...props
 }: ConceptLoopProps): JSX.Element => {
   const [hasPlayed, setHasPlayed] = useState(false)
 
   const locale = getCurrentLocale()
-  const media = (file: string): string => zod.string().parse(LOOP_MEDIA[`./${locale}/${file}`])
-  const poster = media(`${name}.webp`)
+  const poster = landingMedia({ file: `${name}.webp`, locale })
+  const posterSrcSet = landingPosterSrcSet({ format: "webp", locale, name })
   const { height, width } = LANDING_VIDEO_SIZES[name]
-  const posterSrcSet = [
-    ...LANDING_VIDEO_POSTER_WIDTHS[name].map(
-      (posterWidth) => `${media(sizedPosterFile({ name, width: posterWidth }))} ${String(posterWidth)}w`,
-    ),
-    `${poster} ${String(width)}w`,
-  ].join(", ")
-
-  const isAboveTheFold = preloadMedia !== undefined
+  const isAboveTheFold = typeof preloadMedia === "string"
 
   if (isAboveTheFold) {
     preload(poster, { as: "image", fetchPriority: "high", imageSizes: sizes, imageSrcSet: posterSrcSet, media: preloadMedia })
   }
 
-  const observeVideo = useCallback(
-    (video: HTMLVideoElement | null): (() => void) | undefined => {
-      if (!video || globalThis.matchMedia(REDUCED_MOTION_QUERY).matches) {
-        return
-      }
-
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          if (entry?.isIntersecting !== true) {
-            video.pause()
-
-            return
-          }
-
-          play({ offsetSeconds, video })
-        },
-        { threshold: VISIBLE_FRACTION },
-      )
-      observer.observe(video)
-
-      return () => {
-        observer.disconnect()
-      }
-    },
-    [offsetSeconds],
-  )
+  const observeVideo = useCallback((video: HTMLVideoElement) => playWhileVisible({ offsetSeconds, video }), [offsetSeconds])
 
   return (
-    <div className={cn("relative block w-full", className)}>
+    <div className={cn("relative block w-full", className)} {...props}>
       <video
         ref={observeVideo}
         {...(isDecorative && DECORATIVE)}
@@ -126,7 +65,7 @@ export const ConceptLoop = ({
         tabIndex={-1}
         width={width}
       >
-        <source src={media(`${name}.webm`)} type="video/webm" />
+        <source src={landingMedia({ file: `${name}.webm`, locale })} type="video/webm" />
       </video>
       <img
         alt={label}

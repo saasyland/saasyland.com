@@ -55,6 +55,18 @@ Measure a page in Ukrainian, whose copy runs longest, as well as in English, and
 
 `src/platform/build/verify-build.ts` fails the build when a prerendered page holds more than <RepositoryFact name="pageHtmlMaxKilobytes" /> KB of HTML (`PAGE_HTML_MAX_KILOBYTES` in `src/modules/_core/constants/performance.ts`), names each such page with its size, and prints the heaviest page and its size when the build passes. The budget leaves the heaviest page about a fifth to grow and stays well below Bing's limit. A page that reaches it styles a repeated element from its container or splits the list that grows into pages, as [A long list styles its items from the container](#a-long-list-styles-its-items-from-the-container) and [A list that keeps growing is paginated](#a-list-that-keeps-growing-is-paginated) describe, rather than raising the budget. The pages that the Worker renders on each request, such as the course pages and sign-in, are not in the build's output: measure those with the command above.
 
+## Each kind of page stays within its budgets
+
+A page grows slow on a phone long before it nears that limit, and Lighthouse's timings vary from one run to the next. `src/platform/build/verify-page-budgets.ts` counts, on every prerendered page, what those timings grow with, and gets the same result on every machine:
+
+- `brotliKilobytes`: the HTML compressed with Brotli, close to what a visitor downloads;
+- `elements`: the elements its markup opens outside scripts and styles, which the browser builds and lays out;
+- `routerStateKilobytes`: the router's state that the page carries for hydration, which the browser reads and hydrates before the page responds;
+- `messageQueries`: the translation namespaces in that state, each a query the browser hydrates;
+- `scriptKilobytes`: the uncompressed JavaScript of every script the page names, which the browser downloads, parses and compiles.
+
+It sorts each page into a kind of `PAGE_KIND` (the home page, the features page, the docs, the changelog, the blog's index, a blog post or another page), and `verify-build.ts` fails the build when a page goes over one of its kind's budgets in `PAGE_BUDGETS` (`src/modules/_core/constants/performance.ts`), naming the page and each measure over it. When the build passes, it prints how much of its tightest budget each kind uses. Each budget is the heaviest page of its kind on 19 December 2026 plus a small margin. A change that goes over one makes the page lighter; one that has to raise a budget shows in its pull request what the pages gained and the Lighthouse runs before and after.
+
 ## A list that keeps growing is paginated
 
 A list without an upper bound, such as the changelog or the blog's archive, is split into pages of a fixed number of items, so that no page grows with the history. Each page after the first is a page in its own right:

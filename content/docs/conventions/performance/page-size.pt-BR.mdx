@@ -55,6 +55,18 @@ Meça uma página em ucraniano, cujo texto é o mais longo, além de em inglês,
 
 `src/platform/build/verify-build.ts` faz o build falhar quando uma página pré-renderizada tem mais de <RepositoryFact name="pageHtmlMaxKilobytes" /> KB de HTML (`PAGE_HTML_MAX_KILOBYTES` em `src/modules/_core/constants/performance.ts`), nomeia cada uma dessas páginas com o seu tamanho e imprime a página mais pesada e o seu tamanho quando o build passa. O orçamento deixa à página mais pesada cerca de um quinto de margem para crescer e fica bem abaixo do limite do Bing. Uma página que o atinge estiliza um elemento repetido a partir do seu contêiner ou divide em páginas a lista que cresce, como descrevem [Uma lista longa estiliza os itens a partir do contêiner](#a-long-list-styles-its-items-from-the-container) e [Uma lista que não para de crescer é paginada](#a-list-that-keeps-growing-is-paginated), em vez de aumentar o orçamento. As páginas que o Worker renderiza a cada requisição, como as dos cursos e o login, não estão na saída do build: meça-as com o comando acima.
 
+## Cada tipo de página fica dentro dos seus orçamentos [#each-kind-of-page-stays-within-its-budgets]
+
+Uma página fica lenta num celular muito antes de chegar perto desse limite, e os tempos do Lighthouse variam de uma execução para outra. `src/platform/build/verify-page-budgets.ts` conta, em cada página pré-renderizada, aquilo com que esses tempos crescem, e chega ao mesmo resultado em qualquer máquina:
+
+- `brotliKilobytes`: o HTML comprimido com Brotli, próximo do que um visitante baixa;
+- `elements`: os elementos que a sua marcação abre fora dos scripts e estilos, que o navegador constrói e posiciona;
+- `routerStateKilobytes`: o estado do roteador que a página leva para a hidratação, que o navegador lê e hidrata antes de a página responder;
+- `messageQueries`: os namespaces de tradução nesse estado, cada um uma query que o navegador hidrata;
+- `scriptKilobytes`: o JavaScript sem compressão de todos os scripts que a página cita, que o navegador baixa, analisa e compila.
+
+Ele coloca cada página num tipo de `PAGE_KIND` (a página inicial, a página de recursos, a documentação, o changelog, o índice do blog, um post do blog ou outra página), e `verify-build.ts` faz o build falhar quando uma página passa de um dos orçamentos do seu tipo em `PAGE_BUDGETS` (`src/modules/_core/constants/performance.ts`), citando a página e cada medida acima dele. Quando o build passa, ele imprime quanto cada tipo usa do seu orçamento mais apertado. Cada orçamento é a página mais pesada do seu tipo em 19 de dezembro de 2026 mais uma pequena margem. Uma mudança que passa de um deixa a página mais leve; uma que precisa subir um orçamento mostra no seu pull request quanto as páginas cresceram e as execuções do Lighthouse de antes e de depois.
+
 ## Uma lista que não para de crescer é paginada [#a-list-that-keeps-growing-is-paginated]
 
 Uma lista sem limite superior, como o changelog ou o arquivo do blog, é dividida em páginas com um número fixo de itens, para que nenhuma página cresça com o histórico. Cada página depois da primeira é uma página de verdade:

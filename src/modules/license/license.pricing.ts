@@ -37,6 +37,8 @@ export const PPP_COOKIE = "regional_pricing"
 
 export const PPP_DECLINED = "off"
 
+export const PPP_CHOICE_EVENT = "regional-pricing-choice"
+
 export const TIER_PRICE_SLOT = {
   HOURS: "data-tier-hours",
   OFFERS: "data-tier-offers",

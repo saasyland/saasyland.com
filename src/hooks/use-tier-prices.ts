@@ -4,10 +4,10 @@ import { useFormatter } from "use-intl/react"
 
 import { TIER_PRICE_SLOT, type TierPrices, parseTierPrices, tierPriceFormat } from "~/src/modules/license/license.pricing"
 
-import { readBodyStamp } from "~/src/lib/body-stamp"
+import { useBodyStamp } from "~/src/hooks/use-body-stamp"
 
 export const useTierPrices = (): TierPrices | undefined => {
-  const stamp = readBodyStamp(TIER_PRICE_SLOT.STAMP)
+  const stamp = useBodyStamp(TIER_PRICE_SLOT.STAMP)
 
   return useMemo(() => parseTierPrices(stamp), [stamp])
 }

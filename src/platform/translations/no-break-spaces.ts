@@ -39,7 +39,7 @@ const NUMBER_BEFORE_WORD = /(?<![\p{L}\p{N}\-.,:])\p{N}+(?:[.,:]\p{N}+)*[ \u202F
 
 const ABBREVIATION_BEFORE_NUMBER = /(?<![\p{L}\p{N}])\p{Lu}{2,}[ \u202F]\p{N}+/gu
 
-const SPACE_BEFORE_PERCENT = new RegExp(`(?<=\\p{N})[${SPACES.map(({ space }) => space).join("")}](?=${PERCENT_SIGN})`, "gu")
+const SPACE_BEFORE_PERCENT = new RegExp(String.raw`(?<=\p{N})[${SPACES.map(({ space }) => space).join("")}](?=${PERCENT_SIGN})`, "gu")
 
 const problem = ({
   locale,

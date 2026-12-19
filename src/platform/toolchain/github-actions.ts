@@ -51,9 +51,9 @@ type ReferenceLine = zod.infer<typeof referenceLineSchema>
 type RemoteTag = zod.infer<typeof remoteTagSchema>
 
 const parseLine = (line: string): ReferenceLine[] => {
-  const match = REFERENCE_LINE.exec(line)
+  const { data } = referenceLineSchema.safeParse(REFERENCE_LINE.exec(line)?.groups)
 
-  return match ? [referenceLineSchema.parse(match.groups)] : []
+  return data ? [data] : []
 }
 
 const toReference = ({
@@ -83,9 +83,9 @@ export const actionReferences = (root: string): ActionReference[] =>
   workflowPaths(root).flatMap((file) => referencesIn({ file, source: readFileSync(join(root, file), "utf8") }))
 
 const remoteTag = (line: string): RemoteTag[] => {
-  const match = REMOTE_TAG.exec(line)
+  const { data } = remoteTagSchema.safeParse(REMOTE_TAG.exec(line)?.groups)
 
-  return match ? [remoteTagSchema.parse(match.groups)] : []
+  return data ? [data] : []
 }
 
 const isPeeled = ({ name }: RemoteTag): boolean => name.endsWith(PEELED_SUFFIX)

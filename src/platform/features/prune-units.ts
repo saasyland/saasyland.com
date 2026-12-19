@@ -56,7 +56,9 @@ const isItem = ({ child, parent }: { readonly child: ESTree.Node; readonly paren
   }
 
   if (parent.type === "JSXElement" || parent.type === "JSXFragment") {
-    return parent.children.some((item) => item === child)
+    const children: readonly ESTree.Node[] = parent.children
+
+    return children.includes(child)
   }
 
   return parent.type === "ExportNamedDeclaration" && child.type === "ExportSpecifier"

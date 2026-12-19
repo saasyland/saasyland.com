@@ -10,12 +10,12 @@ Os schemas ficam nos módulos das tabelas e são reunidos por `src/integrations/
 
 Cada modo tem o próprio banco de dados D1, e nenhum script ou servidor alcança os dados de outro ambiente:
 
-| Modo          | Banco de dados                                           | Usado por                                       | Os dados dele                           |
-| ------------- | -------------------------------------------------------- | ----------------------------------------------- | --------------------------------------- |
-| `development` | `saasyland_com_development` local em `.cloudflare/state` | `bun run dev` e os scripts `:local`             | Seus; `db:seed:local` o preenche        |
-| `preview`     | `saasyland_com_preview` remoto                           | `preview.saasyland.com` e os scripts `:preview` | Compras de teste com o sandbox da Polar |
-| `production`  | `saasyland_com_production` remoto                        | `saasyland.com` e os scripts `:production`      | Clientes                                |
-| `test`        | `saasyland_com_test` local em `.cloudflare/test-state`   | Playwright, o preview isolado e `db:reset:test` | `db:seed:test` o preenche               |
+| Modo          | Banco de dados                                                             | Usado por                                       | Os dados dele                           |
+| ------------- | -------------------------------------------------------------------------- | ----------------------------------------------- | --------------------------------------- |
+| `development` | <RepositoryFact name="databaseDevelopment" /> local em `.cloudflare/state` | `bun run dev` e os scripts `:local`             | Seus; `db:seed:local` o preenche        |
+| `preview`     | <RepositoryFact name="databasePreview" /> remoto                           | `preview.saasyland.com` e os scripts `:preview` | Compras de teste com o sandbox da Polar |
+| `production`  | <RepositoryFact name="databaseProduction" /> remoto                        | `saasyland.com` e os scripts `:production`      | Clientes                                |
+| `test`        | <RepositoryFact name="databaseTest" /> local em `.cloudflare/test-state`   | Playwright, o preview isolado e `db:reset:test` | `db:seed:test` o preenche               |
 
 `bun run dev` nunca lê nem grava em um banco de dados remoto. Nenhum binding do modo `development` em `cloudflare.config.ts` tem uma opção `dev`, pela qual poderia alcançar um recurso remoto, o plugin Vite da Cloudflare roda com `remoteBindings: false` (`vite.config.ts`), e `src/platform/__test__/cloudflare-config.test.ts` falha quando um binding de `development` ou de `test` ganha uma ou compartilha um banco de dados, um namespace ou um bucket com `preview` ou `production`. Os outros bindings são locais pelo mesmo motivo:
 

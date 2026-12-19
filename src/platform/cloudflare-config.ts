@@ -1,3 +1,5 @@
+import * as zod from "zod"
+
 import { LOCAL_STATE } from "~/src/platform/local-server"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
@@ -54,6 +56,8 @@ const resourceOf = ({ binding, mode }: { binding: string; mode: string }): strin
 export const bucketName = ({ binding, mode }: { readonly binding: string; readonly mode: string }): string => resourceOf({ binding, mode })
 
 export const databaseId = (mode: string): string => resourceOf({ binding: DATABASE_BINDING, mode })
+
+export const databaseName = (mode: string): string => zod.string().parse(readWorker(mode).env.DB.name)
 
 export const bucketNames = (binding: string): (readonly [mode: string, bucket: string])[] =>
   Object.values(ENVIRONMENT).map((mode) => [mode, bucketName({ binding, mode })] as const)

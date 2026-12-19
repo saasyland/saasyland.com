@@ -1,0 +1,55 @@
+---
+title: "Revisión, cola de fusión y registro de cambios"
+description: "Cómo llega a main la rama en verde de un agente: la lectura del diff, una segunda lectura, la pull request, la entrada del registro de cambios y la cola de fusión."
+metaDescription: "Cómo llega a main la rama en verde de un agente: la lectura del diff, una segunda lectura, la pull request, el registro de cambios y la cola."
+metaTitle: "Revisar el cambio de un agente y ponerlo en la cola"
+---
+
+Una rama cuyas comprobaciones pasan está lista para la revisión, no para `main`. Esta página la sigue desde la lectura del propio diff por el agente hasta la cola de fusión, y dice qué lee una persona antes de que entre en ella.
+
+## El agente lee su propio diff [#the-agent-reads-its-own-diff]
+
+Antes de subirla, el agente lee su diff entero contra `main` con `git diff origin/main...HEAD`, como lo hará quien revise. Busca lo que ninguna comprobación detecta: un valor escrito a mano donde existe una constante, un comentario que explica en lugar de enlazar, textos que suenan a traducción, un archivo de otra tarea, restos de la depuración y cada ruta bajo revisión humana. Lo que encuentra va al cambio, no al informe. Esta lectura y la [segunda](#a-second-read-in-a-fresh-context) siguen la skill [review-change](/docs/agents/skills/review-change).
+
+## Una segunda lectura con contexto nuevo [#a-second-read-in-a-fresh-context]
+
+Un segundo agente, iniciado en una sesión nueva solo con la tarea y el diff, lee el cambio sin las suposiciones del primero. Encuentra lo que el contexto del autor oculta: un requisito que el cambio pasó por alto, una prueba que ejecuta una línea sin comprobar lo que hace, una afirmación de la documentación que el código no respalda. Sus hallazgos son consejos. No aprueba nada ni bloquea nada: deciden las comprobaciones y la persona que lee el cambio. GitHub tampoco hace ninguna revisión automática de las pull requests ([Git y pull requests](/docs/conventions/git-workflow)).
+
+## La pull request [#the-pull-request]
+
+- **El título es el commit del squash**, en el formato convencional sin el emoji, como `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` añade el emoji cuando pone la pull request en la cola.
+- **La descripción sigue `.github/pull_request_template.md`**: un resumen de qué cambió y por qué, el plan de pruebas con los comandos que ejecutó el agente y sus resultados, y la documentación que actualizó.
+- **El texto da solo motivos técnicos.** Nunca cuenta una conversación ni dice quién pidió o aprobó el cambio, y nombra cada ruta bajo revisión humana que toca el cambio.
+- **Ninguna atribución a la IA.** Ningún trailer `Co-Authored-By` para una herramienta de IA y ninguna línea «Generated with», ni en los commits ni en la descripción; el hook `commit-msg` rechaza un mensaje de commit que lleve uno ([Hooks de Git](/docs/testing/checks#git-hooks)).
+
+## La entrada del registro de cambios [#the-changelog-entry]
+
+Cuando la pull request tiene su número, el agente añade `content/changelog/<number>.<locale>.mdx` en cada idioma: una lista de lo que cambió para quienes usan el código, con enlaces a las páginas de la documentación afectadas, sin fecha. En la ejecución de CI de la pull request, `bun run check` falla mientras falte la entrada en inglés, y `check:content` compara cada traducción con ella ([Git y pull requests](/docs/conventions/git-workflow)).
+
+## Lo que lee una persona [#what-a-person-reads]
+
+La persona que revisa el cambio de un agente lee, en este orden:
+
+1. la tarea y el plan que escribió el agente para ella;
+2. el informe final del agente: las pruebas que cambió y por qué, las comprobaciones que se saltó o vio fallar y lo que dejó sin hacer ([Pruebas y la definición de terminado](/docs/agents/tests-and-done#the-final-report));
+3. el diff, con las rutas bajo revisión humana primero;
+4. la preview de la pull request, en la dirección `pr-<number>` que la CI enlaza al principio de la descripción, para cualquier cambio que pueda ver un visitante.
+
+## A la cola de fusión [#into-the-merge-queue]
+
+Cuando la CI está en verde en la pull request y su entrada del registro de cambios está hecha, el cambio entra en la cola de fusión:
+
+```sh
+bun scripts/enqueue-pr.ts 280
+```
+
+El script falla con un título que no sigue el formato de los commits, pone como título el asunto que escribiría el hook del commit y pide a GitHub que fusione la pull request a través de la cola en cuanto pasen sus comprobaciones. La cola la vuelve a probar sobre `main` y sobre las pull requests que van delante, y después la condensa en un solo commit en `main`. Una pull request que falla en la cola sale de ella: el agente corrige la causa, sube y vuelve a ejecutar el script. Nadie fusiona a mano, y los ajustes de los agentes rechazan `gh pr merge` ([Fusionar](/docs/conventions/git-workflow#merging), [Cola de fusión](/docs/testing/ci#merge-queue)).
+
+La skill [ship-change](/docs/agents/skills/ship-change) lleva un cambio por los pasos de esta página, desde las comprobaciones de la definición de terminado y el commit hasta la cola.
+
+## Páginas relacionadas
+
+- [Git y pull requests](/docs/conventions/git-workflow)
+- [La CI y la cola de fusión](/docs/testing/ci)
+- [Permisos y revisión humana](/docs/agents/human-review)
+- [Revisar código generado por IA](/blog/reviewing-ai-generated-code)

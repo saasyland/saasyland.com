@@ -1,0 +1,38 @@
+---
+title: "Tests und die Definition of Done"
+description: "Die Tests, die die Änderung eines Agenten mitbringt, die Definition of Done, die Tests, die er nie anpasst, damit sie bestehen, und sein Bericht am Ende jeder Aufgabe."
+metaDescription: "Die Tests einer Änderung eines Agenten, die Definition of Done, die Tests, die er nie anpasst, damit sie bestehen, und sein Bericht am Ende."
+metaTitle: "Tests und die Definition of Done für Coding-Agenten"
+---
+
+Die Änderung eines Agenten ist zu denselben Bedingungen fertig wie die aller anderen: Die Befehle der [Definition of Done](/docs/testing#definition-of-done) enden mit 0 auf dem Branch, den er pusht, CI besteht auf dem Pull-Request und noch einmal in der Merge-Queue, und `bun scripts/enqueue-pr.ts <number>` hat ihn in die Queue gestellt. `AGENTS.md` wiederholt diese Definition unter einer eigenen Überschrift und fügt einen Satz für Agenten hinzu: Nichts anderes zählt als fertig, auch keine Zusammenfassung, die das behauptet.
+
+## Tests, die die Änderung mitbringt [#tests-the-change-carries]
+
+- **Unit-, Integrations- und Komponententests** neben dem Code, den sie testen, in seinem Ordner `__test__` ([Unit-, Integrations- und Komponententests](/docs/testing/unit-tests)). [Tests schreiben](/docs/testing/writing-tests) zeigt das Muster für einen Use-Case, einen Anbieter, einen Auth-Ablauf und eine Komponente.
+- **Abdeckung jeder Zeile, die sie hinzufügt.** Der gemessene Code bleibt bei <RepositoryFact name="coverageThreshold" unit="percent" />, und ein Zweig, den kein Test erreichen kann, wird gelöscht statt mit einem Stub abgedeckt ([Code- und Ablaufabdeckung](/docs/testing/coverage)).
+- **Ein Ablauf für jedes Verhalten von Nutzern oder Admins**, in `e2e/data/<feature>.flows.ts`, mit dem Browsertest, der ihn ausführt. `bun run check:flows` schlägt bei einem Ablauf fehl, dessen Test fehlt oder übersprungen wird oder der nicht sagt, warum er keinen hat. Der Skill [test-flow](/docs/agents/skills/test-flow) schreibt den Test und seinen Eintrag in der Ablaufliste.
+- **Die Browser-Specs, die die Änderung abdecken**, auf einem eigenen Port des Agenten ausgeführt ([Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees)). Eine reine Doku-Änderung darf sie auslassen, nie den Build.
+
+## Tests, die ein Agent nicht anpasst, damit sie bestehen [#tests-an-agent-does-not-edit]
+
+`AGENTS.md` sagt: „Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why.“ Ein fehlschlagender Test ist ein Befund. Entweder hat die Änderung ein Verhalten gebrochen, das der Test beschreibt, und die Änderung ist falsch, oder das Verhalten soll sich ändern, und dann sagt die Aufgabe das.
+
+Dasselbe gilt für das, womit ein Test vergleicht: ein visuelles Referenzbild, das Ergebnis eines Ablaufs, den erwarteten Text einer E-Mail. Soll eine Änderung eines davon verschieben, nennt die Aufgabe es, und der Agent aktualisiert es mit Absicht, etwa neue Referenzbilder mit `bun run test:visual:update` ([Referenzbilder aktualisieren](/docs/testing/browser-tests#updating-the-baselines)). Eine Erwartung, die sich verschiebt, ohne dass die Aufgabe es verlangt, ist ein Test, der angepasst wurde, damit er besteht.
+
+## Der Abschlussbericht [#the-final-report]
+
+`AGENTS.md` beendet jede Aufgabe mit einem Bericht über:
+
+- die Tests, die der Agent geändert hat, und warum;
+- die Prüfungen, die er übersprungen oder fehlschlagen gesehen hat;
+- alles, was als Sonderfall behandelt oder nicht erledigt wurde.
+
+Den Bericht liest ein Reviewer neben dem Diff. Eine Prüfung, die fehlschlug und erneut lief, eine Spec, die nicht lief, oder ein Schritt, der für später bleibt, steht im Bericht, damit der Reviewer ihn nicht in den Logs suchen muss ([Review, Merge-Queue und Changelog](/docs/agents/review-and-merge)).
+
+## Verwandte Seiten
+
+- [Wie der Code geprüft wird](/docs/testing)
+- [Die Prüfungen, die entscheiden](/docs/agents/checks)
+- [Tests schreiben](/docs/testing/writing-tests)
+- [Leitplanken statt Prompts](/blog/ai-coding-agent-guardrails)

@@ -1,0 +1,68 @@
+---
+title: "Permissions and human review"
+description: "The paths an agent changes only with a person's go-ahead, the label check, the commands Claude Code refuses, its hooks, and what a merge does."
+metaTitle: "Agent permissions and the paths under human review"
+---
+
+Some files decide who pays, who may open what, where secrets go and what every later change is checked against. An agent changes them only with a person's explicit go-ahead in the task, and some commands it never runs at all. This page lists both and how the repository applies them.
+
+## Paths under human review [#paths-under-human-review]
+
+`src/modules/_core/constants/human-review.ts` holds the list: <RepositoryFact name="humanReviewPaths" />.
+
+They fall into a few groups, and `AGENTS.md` gives each its reason:
+
+- **The database migrations**, which are applied to the production databases and cannot be undone.
+- **Payments, licences and affiliate referrals**: the licence webhooks and use cases, `src/integrations/polar/`, which holds `polar.webhooks.ts`, the code each Polar webhook event reaches, and `src/integrations/affonso/`.
+- **Sign-in**: `src/integrations/better-auth/` holds the sessions, the tokens, the permissions and the plugins.
+- **Paid content**: `src/modules/lesson/lesson.access.ts` decides who may open a paid lesson.
+- **The CLI licence API**, which activates, checks and releases licence keys.
+- **The deploy configuration and secrets**: `cloudflare.config.ts`, the `.env*` files and the workflows.
+- **The checks and this list**: the files that define a check, lint rule, hook or budget, the agent settings and `src/modules/_core/constants/human-review.ts` itself, so that no change loosens what judges it.
+
+`AGENTS.md` lists the same paths, and `bun run check:agent-files` fails when it leaves one out. Claude Code asks before it edits any of them: the ask rules of `.claude/settings.json` are these paths and nothing else, as `src/__test__/agent-settings.test.ts` checks.
+
+## What the agent does instead [#what-the-agent-does-instead]
+
+Without the go-ahead, the agent leaves those paths alone, finishes the rest of the task and says in its report what the paths would need and why. With it, the agent changes them and names them in its commit messages and the pull request, so the reviewer reads them with that in mind ([Git and pull requests](/docs/conventions/git-workflow)). The go-ahead comes before the code is written, not before it ships, because of [what a merge does by itself](#what-a-merge-does-by-itself).
+
+## The label check [#the-label-check]
+
+`.github/workflows/human-review.yml` runs the `Human review label` job on a pull request when it is opened, reopened or marked ready for review, when new commits reach it, and when a label is added or removed. The workflow runs on `pull_request_target`, so GitHub takes it from the default branch. It checks out the default branch, lists the files the pull request changes, renamed files under both names, and runs that branch's `src/platform/ci/verify-human-review.ts` on the list. The list, the script and the workflow that judge a pull request all come from `main`, and no code of the pull request runs.
+
+- A pull request that changes no path under human review passes.
+- One that changes such a path fails, and the message lists the paths, until a person who has read the change adds the `human-review-approved` label. Adding it runs the check again, and it passes. `AGENTS.md` tells every agent never to add the label.
+- When new commits reach a pull request that carries the label, the check removes it and fails until a person has read the new commits and adds it again, the way GitHub dismisses a stale review. That one call is why the job may write to pull requests.
+- In the merge queue, the job reports a pass at once and runs no script.
+
+The ruleset that protects `main` requires this check, so a pull request that changes a path on the list cannot merge until a person adds the `human-review-approved` label.
+
+## Commands an agent never runs [#commands-an-agent-never-runs]
+
+`AGENTS.md` tells every agent never to deploy, upload a Worker version, apply a remote migration or change a secret: CI does those. For Claude Code, `.claude/settings.json` refuses:
+
+- a force push other than `git push --force-with-lease`;
+- skipping the Git hooks, with `--no-verify`, `git commit -n` or `-c core.hooksPath`;
+- merging by hand with `gh pr merge`; the merge queue merges ([Review, merge queue and changelog](/docs/agents/review-and-merge));
+- `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, any command with `--remote` or `--secrets-file`, and the deploy scripts;
+- the scripts that migrate, inspect or change the preview and production databases, and the scripts that grant admin roles, backfill orders, sync courses or publish videos;
+- `bun run check:fix` and `vp check --fix`, which rewrite files the change did not touch;
+- `bun test`, which runs Bun's test runner instead of Vitest;
+- reading `.env*` other than `.env.example` and `.env.test`, `.dev.vars*` and `.cloudflare/secrets.*`.
+
+`src/__test__/agent-settings.test.ts` checks part of this list: that the settings refuse `git push --force`, a push with a `+` refspec, `--no-verify`, `git -c core.hooksPath`, `gh pr merge`, `cf deploy`, `cf workers versions create`, `cf workers secrets`, `cf d1 migrations apply`, any command with `--remote` or `--secrets-file`, the deploy scripts, `bun run check:fix`, `bun test` and reads of `.env*` and `.cloudflare/secrets.*`, that `.env.example` and `.env.test` are the only files carved out of `.env*`, and that every hook script exists.
+
+## Hooks [#hooks]
+
+After each file Claude Code edits or writes, `src/platform/agent-hooks/format-edited-file.ts` runs `vp fmt` on it, and `vp lint --fix` too for a JavaScript or TypeScript file. A file outside the repository is left alone. When the linter still reports a problem, the hook hands its output back to the agent, which fixes it before it goes on. When a session starts, `src/platform/agent-hooks/output-free-test-port.ts` names a free browser test port ([Set up your agent](/docs/agents/set-up#worktree-and-port)).
+
+## What a merge does by itself [#what-a-merge-does-by-itself]
+
+Every commit that reaches `main` runs `.github/workflows/deploy.yml`. It deploys the commit to preview and then to production, applying its database migrations on the way, and then publishes a release; it reruns the checks first only for a commit that the merge queue did not test ([Deploys and releases](/docs/testing/deployments)). A merged change reaches production on its own, so the person's go-ahead for a path under human review has to come before the change is written.
+
+## Related pages
+
+- [Set up your agent](/docs/agents/set-up)
+- [Review, merge queue and changelog](/docs/agents/review-and-merge)
+- [Git and pull requests](/docs/conventions/git-workflow)
+- [Deploys and releases](/docs/testing/deployments)

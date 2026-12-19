@@ -16,7 +16,7 @@ Les agents de code travaillent dans ce dépôt comme une personne : ils lisent 
 ## Ce qui décide
 
 - Les vérifications requises de la CI et de la file de fusion : formatage, lint, types, traductions et contenu, couverture à <RepositoryFact name="coverageThreshold" unit="percent" />, le build, l’envoi du Worker et chaque spec de navigateur. Voir [Git et pull requests](/docs/conventions/git-workflow#checks).
-- Les [réglages des agents](/docs/conventions/git-workflow#agent-settings) dans `.claude/settings.json`, qui refusent les commandes qu’une règle d’`AGENTS.md` interdit et demandent avant de modifier un chemin sous revue humaine.
+- Les [réglages des agents](/docs/agents/human-review) dans `.claude/settings.json`, qui refusent les commandes qu’une règle d’`AGENTS.md` interdit et demandent avant de modifier un chemin sous revue humaine.
 
 La CI et la file de fusion relancent chaque vérification, et aucun agent ne peut les contourner.
 

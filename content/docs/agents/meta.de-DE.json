@@ -1,5 +1,17 @@
 {
   "title": "Arbeiten mit KI-Agenten",
-  "pages": ["index", "skills"],
+  "pages": [
+    "index",
+    "set-up",
+    "skills",
+    "plan-and-prompt",
+    "features-bugs-investigations",
+    "tests-and-done",
+    "checks",
+    "human-review",
+    "review-and-merge",
+    "parallel-agents",
+    "docs-in-sync"
+  ],
   "icon": "Bot"
 }

@@ -1,0 +1,54 @@
+---
+title: "Planificar y encargar un cambio"
+description: "Qué nombra una tarea para un agente de código, por qué el agente escribe un plan antes del código y cómo mantener una tarea en una sesión, con su estado en archivos."
+metaDescription: "Qué nombra una tarea para un agente de código, por qué el agente escribe un plan antes del código y cómo mantener una tarea en una sesión."
+metaTitle: "Planificar y encargar un cambio a un agente de código"
+---
+
+Un agente termina la tarea que recibe, no la que tenías en mente. Una tarea que nombra su resultado, sus comprobaciones y sus límites da un cambio que puedes revisar de una pasada; una tarea que solo nombra archivos da esos archivos cambiados. Esta página muestra qué escribir y qué plan pedir antes de cualquier código.
+
+## Escribir la tarea [#write-the-task]
+
+Una tarea que un agente puede terminar nombra:
+
+- **El resultado**, tal como lo ve una visitante, un cliente o un administrador, en lugar de los archivos que hay que editar.
+- **Los flujos** que añade o cambia, por su `id` en `e2e/data/<feature>.flows.ts`. Ahí figura cada flujo de usuarios y administradores con la prueba en el navegador que lo recorre, así que un comportamiento nuevo lleva un flujo nuevo, y `bun run check:flows` falla mientras falte su prueba.
+- **Las comprobaciones que lo aceptan**: la [definición de terminado](/docs/testing#definition-of-done) y las specs del navegador que cubren el cambio.
+- **Las rutas bajo revisión humana** que toca, y si una persona ha dado el visto bueno para ellas. Sin el visto bueno, el agente no toca esas rutas y dice qué necesitarían ([Permisos y revisión humana](/docs/agents/human-review)).
+- **Lo que no se toca**: archivos que son de otra tarea, comportamiento que no debe cambiar y todo lo que decidirás más adelante.
+
+El primer párrafo de `AGENTS.md` termina con «The task's instructions override this file», así que la tarea es el lugar donde das un visto bueno o acotas el alcance para un cambio. Escribe solo lo propio de la tarea: `AGENTS.md` ya está cargado y sus reglas se cumplen sin repetirlas.
+
+Un ejemplo de tarea que nombra las cinco cosas:
+
+- Añade a cada página de lección un botón «Copiar enlace» que copie la dirección de la lección.
+- Añade el flujo `lesson-copy-link` a `e2e/data/courses.flows.ts`, con su prueba en el navegador.
+- Terminada cuando la definición de terminado pase, con las specs de las lecciones.
+- Ninguna ruta bajo revisión humana.
+- Deja el reproductor de lecciones como está.
+
+## Planificar antes del código [#plan-before-code]
+
+Pide primero un plan y léelo antes de que el agente escriba código. El plan enumera los archivos que cambiará, los flujos y pruebas que añadirá, las páginas de la documentación y los idiomas que actualizará, las rutas bajo revisión humana que tocaría y los comandos con los que comprobará el cambio. Corregir un plan cuesta un mensaje; corregir un cambio terminado cuesta una revisión y un segundo cambio. Un plan también deja ver que falta un visto bueno antes de que exista código.
+
+## Señalar las páginas correctas [#point-it-at-the-right-pages]
+
+`AGENTS.md` asigna a cada tipo de tarea la skill y las páginas de la documentación que hay que leer primero, como la skill [implement-feature](/docs/agents/skills/implement-feature) para una funcionalidad o `polar-integration` para los pagos. Nombrarlas en la tarea asegura que el agente las lea. Las convenciones nombran una referencia que copiar para cada tipo de código, como `src/modules/course` para un módulo y `src/routes/admin.courses.index.tsx` para una ruta, y un cambio que copia una encaja con el código que lo rodea ([Convenciones](/docs/conventions)).
+
+## Una tarea, una sesión, el estado en archivos [#one-task-one-session]
+
+Empieza cada tarea en una sesión nueva, en su propio worktree. Guarda lo que la tarea necesitará después, como el plan, los pasos hechos y las preguntas abiertas, en un archivo o en la pull request en lugar de en la conversación: una sesión larga condensa sus mensajes anteriores, y un detalle que solo vive ahí puede perderse. Una segunda tarea lleva una segunda sesión, para que parta de los archivos y no de las suposiciones de la primera.
+
+## Instrucciones que no ayudan [#instructions-that-do-not-help]
+
+- **Repetir una regla que sostiene una comprobación.** La comprobación falla tanto si la tarea la repite como si no. Nombra la comprobación ([Las comprobaciones que deciden](/docs/agents/checks)).
+- **Mayúsculas y énfasis.** No hacen que una regla obligue; una comprobación sí.
+- **Un objetivo de cobertura a secas.** La cobertura se queda en <RepositoryFact name="coverageThreshold" unit="percent" /> de todos modos. Pide el comportamiento y su prueba, y la cobertura viene sola.
+- **Un reglamento pegado.** Las instrucciones largas compiten con `AGENTS.md` y la documentación por la atención del agente. Enlaza la página.
+
+## Páginas relacionadas
+
+- [Configurar tu agente](/docs/agents/set-up)
+- [Funcionalidades, errores e investigaciones](/docs/agents/features-bugs-investigations)
+- [Convenciones](/docs/conventions)
+- [Agentes de programación con IA para SaaS en 2026](/blog/ai-coding-agents-repository-readiness)

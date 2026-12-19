@@ -1,0 +1,51 @@
+---
+title: "エージェントを設定する"
+description: "全エージェントが読み込む指示ファイル、エージェントが読むスキルとパッケージのドキュメント、Claude Code の設定、エージェントごとのワークツリーとポート。"
+metaTitle: "コーディングエージェントの設定：指示、スキル、設定ファイル"
+---
+
+コーディングエージェントは、人と同じファイルとコマンドでこのリポジトリを扱い、さらにエージェントだけが読むファイルをいくつか読みます。このページでは、エージェントが出会う順にそれらを紹介します。エージェントの設定が済んだら、タスクの渡し方を [変更を計画して依頼する](/docs/agents/plan-and-prompt) で説明しています。
+
+## 指示ファイル [#instruction-files]
+
+リポジトリのルートにある `AGENTS.md` が唯一の指示ファイルです。Codex、Cursor、GitHub Copilot など、`AGENTS.md` の慣習に従うエージェントはこのファイルを直接読みます。Claude Code は `CLAUDE.md` を読みます。このファイルには `@AGENTS.md` の 1 行だけがあり、それによって `AGENTS.md` を取り込みます。ルートより下のフォルダーには、独自の指示ファイルはありません。
+
+`AGENTS.md` には、次の順に内容が並びます。コマンド、完了の定義、タスクの種類ごとに最初に読むスキルとドキュメントのページ、コードの置き場所、例外のないルール、人によるレビューが必要なパス。それ以外はリンク先のドキュメントのページにあります。すべてのエージェントがセッションごとにファイル全体を読み込むからです。最初の段落は「The task's instructions override this file」で終わります。つまり、1 つの変更についてこのファイルを広げたり絞ったりする場所は、あなたが書くタスクです。
+
+`bun run check:agent-files` は、このファイルを短く、コードと一致した状態に保ちます。次の場合に失敗します。
+
+- `AGENTS.md` が <RepositoryFact name="agentsFileMaxWords" /> 語を超えた場合。現在は <RepositoryFact name="agentsFileWords" /> 語です。
+- `skills-lock.json` にも `.agents/skills` にもないスキルを挙げている場合。
+- 人によるレビューが必要なパスの一覧に、`src/modules/_core/constants/human-review.ts` のパスが欠けている場合。
+- `CLAUDE.md` に `@AGENTS.md` 以外の内容がある場合。
+
+## スキルとパッケージのドキュメント [#skills-and-package-docs]
+
+リポジトリ独自のスキルは、スキルごとのフォルダーとして `.agents/skills` にコミットされています。たとえば機能には `implement-feature`、バグには `fix-bug` があります。`bun run skills:sync` は、`skills-lock.json` が固定するベンダーのスキルを、コードが使うライブラリの分だけその隣に追加します。`AGENTS.md` は、タスクの種類ごとに最初に使うスキルを挙げています。各スキル、エージェントがスキルを見つける場所、スキルをコードやパッケージと一致させるチェックは[スキル](/docs/agents/skills)で説明しています。
+
+パッケージの中には独自のドキュメントを同梱するものがあり、常にインストール済みのバージョンと一致します。TanStack Start、Router、Table はスキルを `node_modules/@tanstack/<package>/skills` に置き、Vite+ はドキュメントを `node_modules/vite-plus/docs` に置いています。`AGENTS.md` は、ツールチェーンを変更する前にこのドキュメントを読むようエージェントに求めています。
+
+## エージェントの設定 [#agent-settings]
+
+`.claude/settings.json` はリポジトリにコミットされているため、リポジトリ内のすべての Claude Code のセッションが同じルールで始まります。共有の履歴を書き換えるコマンド、Git フックを飛ばすコマンド、手作業でのマージ、デプロイ、プレビューや本番環境やシークレットを変更するコマンドを拒否し、シークレットを保持するファイルの読み取りも拒否します。人によるレビューが必要なパスを編集する前には確認を求めます。2 つのフックは、エージェントが編集した各ファイルを整形してリントし、セッションの開始時にブラウザーテスト用の空きポートを示します。各ルールは [権限と人によるレビュー](/docs/agents/human-review) に一覧があります。ほかのエージェントには独自の設定形式があります。それらのエージェントに対しては、`AGENTS.md` が同じルールを文章で示しています。
+
+## シークレット [#secrets]
+
+設定は、コミット済みの `.env.example` と `.env.test` を除く `.env*`、`.dev.vars*`、`.cloudflare/secrets.*` の読み取りを拒否します。エージェントはサンプルとテストの値で作業します。Vitest のプロジェクトとテストビルドは `.env.test` を読みます（[環境とバインディング](/docs/reference/environment)）。タスクにもシークレットを書かないでください。エージェントがコマンドをサンドボックスで実行できる場合は、有効にしてください。
+
+## コード検索 [#code-search]
+
+エージェントは `grep` や `rg` などのテキスト検索と、`AGENTS.md` やドキュメントが挙げるファイルを読むことでコードを見つけます。リポジトリには MCP サーバーの設定もコードのインデックスもコミットされていません。そのため、どのエージェントもほかの誰もが読むのと同じファイルを読み、頼りにしている情報が変更と次のインデックス作成のあいだに古くなることはありません。
+
+## 専用のワークツリーとポート [#worktree-and-port]
+
+各エージェントは、[Git とプルリクエスト](/docs/conventions/git-workflow) で説明しているとおり、専用の Git ワークツリーで専用のブランチを使って作業します。`git worktree add` は `post-checkout` フックを実行し、このフックが新しいワークツリーに Git フックのディスパッチャーと依存関係をインストールします。そこでフックが有効かどうかは `vp hooks status` で確認できます。
+
+Claude Code のセッションが始まると、`src/platform/agent-hooks/output-free-test-port.ts` が <RepositoryFact name="testServerFirstPort" /> から <RepositoryFact name="testServerLastPort" /> のうち何も待ち受けていない最初のポートを、ブラウザーテストを実行するための `PLAYWRIGHT_BASE_URL` とともに出力します。すべてのポートが使用中の場合はそう伝えます。各エージェントに専用のポートが必要な理由は [複数のエージェントを同時に](/docs/agents/parallel-agents) で説明しています。
+
+## 関連ページ
+
+- [変更を計画して依頼する](/docs/agents/plan-and-prompt)
+- [権限と人によるレビュー](/docs/agents/human-review)
+- [スキル](/docs/agents/skills)
+- [SaaS のための AGENTS.md テンプレート](/blog/agents-md-for-a-real-saas)

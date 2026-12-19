@@ -1,0 +1,49 @@
+---
+title: "判断を下すチェック"
+description: "AGENTS.md の各ルールをどのチェックが守り、どこで実行され、どのチェックにも判断できないことは何か。エージェントが、どの失敗で変更が止まるのかを知るために。"
+metaTitle: "AGENTS.md のルールを守るチェック"
+---
+
+ルールを述べるのは `AGENTS.md` で、ルールを守るのはチェックです。チェックが守るルールを破ったエージェントは、遅くとも CI でそれを知ります。CI はプルリクエストでチェックを実行し、マージキューでもう一度実行します。次の表は、<RepositoryFact name="agentsFileRules" /> 個の例外のないルールそれぞれを何が守っているかを示します。各コマンドの説明は [各チェックが強制すること](/docs/testing/checks) に、コミットフックから本番環境まで各チェックがどこで実行されるかは [コードをチェックする仕組み](/docs/testing#where-each-check-runs) にあります。
+
+## ルールごとに [#rule-by-rule]
+
+| `AGENTS.md` のルール                                | 守るもの                                                                                                                                    |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. 1 行のリンク以外のコメントを書かない             | `check:comments` と `code-style/no-comments`                                                                                                |
+| 2. 無効化コメント、キャスト、`any` を使わない       | `respectEslintDisableDirectives: false`、`typescript/ban-ts-comment`、`typescript/consistent-type-assertions`、`typescript/no-explicit-any` |
+| 3. 複数行の三項演算子を使わない、1 つのオブジェクト | `code-style/no-multiline-ternary` と `code-style/named-arguments`                                                                           |
+| 4. `?? undefined` を使わない                        | `code-style/no-undefined-fallback` と `code-style/no-undefined-branch`                                                                      |
+| 5. 名前付きの定数                                   | テスト以外では `no-magic-numbers`、テストではレビュー                                                                                       |
+| 6. サーバー関数は検証して認可する                   | `server-function-middleware.test.ts`                                                                                                        |
+| 7. 1 つのフォームの型、1 つの `DataGrid`            | レビュー                                                                                                                                    |
+| 8. すべての文言をすべてのロケールに                 | `check:i18n` と `check:content`                                                                                                             |
+| 9. カバレッジとフロー                               | `test:coverage` と `check:flows`                                                                                                            |
+| 10. ドキュメント、README、変更履歴                  | `check:content`、`check:docs-references`、`check:docs-anchors`、`readme.test.ts`                                                            |
+| 11. Conventional Commits、線形の履歴                | `prepare-commit-msg`、`commit-msg`、`scripts/enqueue-pr.ts`、`main` のルールセット                                                          |
+| 12. 最新の依存関係                                  | `bunfig.toml` の `minimumReleaseAge`、`check:skills`、`deps:audit`                                                                          |
+
+`AGENTS.md` 自体のチェックも `bun run check` で実行されます。`check:agent-files` は、ファイルが語数の上限内に収まり、挙げたスキルが `skills-lock.json` か `.agents/skills` にあり、人によるレビューが必要なパスの一覧が欠けず、`CLAUDE.md` がこのファイルを取り込んでいる状態を保ちます（[エージェントを設定する](/docs/agents/set-up#instruction-files)）。`check:own-skills` は、リポジトリ独自のスキルの形とドキュメントのページを保ちます（[スキル](/docs/agents/skills#checks)）。
+
+## チェックが失敗したとき [#when-a-check-fails]
+
+チェックの失敗は変更の問題であり、原因のところで直します。メッセージはファイル、ルール、たいていは直し方も示します。さらに説明が必要なものは [トラブルシューティング](/docs/reference/troubleshooting) にあります。エージェントはチェックを飛ばさず、`--no-verify` を渡さず、通すためにテストやチェックを書き換えません。チェック自体が間違っていると思えるときは、手を止めて理由を報告に書きます。`src/platform/checks/` のチェックと `src/platform/lint/` のリントプラグインが人によるレビューの対象になっているのも同じ理由です。チェックを変えれば、その後のすべての変更が従う基準が変わります。
+
+## どのチェックにも判断できないこと [#what-no-check-judges]
+
+緑の実行結果が示すのは、コードがルールに従っていることであり、タスクが求めたことをしているかどうかではありません。レビューでは引き続き次を読みます。
+
+- 変更がタスクの求めたことをしていて、それ以外のことをしていないか。
+- テストが行を実行するだけでなく、振る舞いを確かめているか。
+- 文言が各ロケールで自然に読め、その主張が正しいか。
+- 人によるレビューが必要なパスへの変更が正しいか。
+- 上の表でレビューとしている行。
+
+このレビューは [レビュー、マージキュー、変更履歴](/docs/agents/review-and-merge) で説明しています。
+
+## 関連ページ
+
+- [各チェックが強制すること](/docs/testing/checks)
+- [リントとフォーマット](/docs/testing/lint-and-format)
+- [CI とマージキュー](/docs/testing/ci)
+- [テストと完了の定義](/docs/agents/tests-and-done)

@@ -1,0 +1,45 @@
+---
+title: "Mehrere Agenten gleichzeitig"
+description: "Wann sich Agenten nebeneinander lohnen und wie sie sich einen Rechner teilen: je ein Worktree, Branch und Testport, und die Queue ordnet die Merges."
+metaTitle: "Mehrere Coding-Agenten gleichzeitig ohne Kollisionen"
+---
+
+Mehrere Agenten können gleichzeitig am Repository arbeiten, jeder an seiner eigenen Aufgabe. Sie teilen sich den Rechner, das Remote und `main`. Jeder braucht also seine eigene Arbeitskopie und seinen eigenen Testport, und ihre Branches treffen sich erst in der Merge-Queue.
+
+## Wann es sich lohnt [#when-it-pays-off]
+
+Agenten nebeneinander lohnen sich für Aufgaben, die nicht dieselben Dateien berühren: etwa ein Doku-Abschnitt und eine Bugbehebung in einem Modul. Zwei Aufgaben an denselben Dateien kollidieren im Review und beim Rebase und sind nacheinander schneller erledigt. Gib jeder Art von Arbeit einen Verantwortlichen, etwa einen Agenten für Texte und Übersetzungen oder einen für Abhängigkeiten, damit die Änderung eines Agenten nicht die eines anderen zurücknimmt, und lies die Änderungen zusammen, bevor sie in die Queue kommen.
+
+## Je ein Worktree und ein Branch [#a-worktree-and-a-branch-each]
+
+Jeder Agent bekommt seinen eigenen Git-Worktree auf seinem eigenen Branch, damit kein Agent die Dateien ändert, die ein anderer oder dein Editor geöffnet hat:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+```
+
+Der Hook `post-checkout` installiert die Git-Hooks und die Abhängigkeiten des neuen Worktrees ([Git und Pull-Requests](/docs/conventions/git-workflow)). Sobald der Pull-Request gemergt ist, entferne den Worktree und seinen Branch, denn jeder Worktree hat sein eigenes `node_modules` und seine eigene Build-Ausgabe:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -D fix/locale-links
+```
+
+## Je ein Port, und nur die eigenen Server [#a-port-each]
+
+Die Browsertests führen den Test-Worker auf einem Port von <RepositoryFact name="testServerFirstPort" /> bis <RepositoryFact name="testServerLastPort" /> aus, und zwei Suiten auf einem Port würden den Build der jeweils anderen testen. Jeder Agent führt seine Suite über `PLAYWRIGHT_BASE_URL` auf einem eigenen freien Port aus; in Claude Code nennt der Hook beim Sitzungsstart einen. `e2e/global-setup.ts` stoppt einen Lauf, wenn der Server auf seinem Port zu einem anderen Worktree gehört, und kein Agent stoppt oder nutzt einen Server, den er nicht gestartet hat ([Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees)).
+
+## Ein schwerer Job nach dem anderen [#one-heavy-job-at-a-time]
+
+`bun run build:test`, `bun run test:coverage` und eine Browsersuite lasten jeweils die Kerne des Rechners aus. Zwei gleichzeitig dauern länger als nacheinander, und die Zeitlimits der Tests zählen echte Zeit, sodass ein Test auf einem ausgelasteten Rechner fehlschlagen kann, obwohl nichts kaputt ist ([Tests schreiben](/docs/testing/writing-tests)). Führe auf einem geteilten Rechner einen schweren Job nach dem anderen aus und überlass den Rest CI: Es führt ohnehin jede Prüfung auf dem Pull-Request aus.
+
+## Rebases und die Queue [#rebases-and-the-queue]
+
+Jeder Pull-Request fügt seine eigene Changelog-Datei hinzu, also bearbeiten nebeneinander offene Pull-Requests nie denselben Eintrag. Wenn sich `main` bewegt, braucht ein Branch ohne Konflikte nichts: Die Merge-Queue testet ihn auf dem neuesten `main` und den Pull-Requests vor ihm. Ein Branch mit Konflikten wird auf `main` rebased, nie mit ihm gemergt, und mit `git push --force-with-lease` gepusht, das sich weigert, Commits zu überschreiben, die seit dem letzten Fetch gepusht wurden. Die Queue entscheidet, in welcher Reihenfolge die Branches landen ([Lineare Historie](/docs/conventions/git-workflow#linear-history)).
+
+## Verwandte Seiten
+
+- [Deinen Agenten einrichten](/docs/agents/set-up)
+- [Git und Pull-Requests](/docs/conventions/git-workflow)
+- [Browsertests](/docs/testing/browser-tests)
+- [Lehren aus dem Einsatz eines Teams von KI-Coding-Agenten](/blog/running-ai-coding-agents-in-parallel)

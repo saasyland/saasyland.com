@@ -108,11 +108,11 @@ Every pull request adds its own entry to the [changelog](/docs/project/changelog
 
 ## Human review [#human-review]
 
-A pull request that changes a path that `src/modules/_core/constants/human-review.ts` lists, the paths `AGENTS.md` names under human review, fails the `Human review label` check of `.github/workflows/human-review.yml` until a person adds the `human-review-approved` label, which runs the check again. `AGENTS.md` tells every agent never to add it. The workflow runs on `pull_request_target`, so GitHub takes it from `main`; it checks out `main` and runs that commit's `src/platform/ci/verify-human-review.ts` against the files the pull request changes, renamed files under both names. A pull request cannot pass the check by editing the list, the script or the workflow, because none of them comes from the pull request, and no code of the pull request runs. New commits make the approval stale, the way GitHub dismisses a stale review: when a push reaches a pull request that changes such a path and carries the label, the check removes the label and fails until a person has read the new commits and adds it again. For that one call the job may write to pull requests (`pull-requests: write`); it still runs no code of the pull request. In the merge queue the check passes at once, because the queue takes only pull requests that passed it.
+A pull request that changes a path under human review fails the `Human review label` check until a person who has read the change adds the `human-review-approved` label; [Permissions and human review](/docs/agents/human-review#the-label-check) lists the paths and describes the check.
 
 ## Agent settings [#agent-settings]
 
-`.claude/settings.json` holds these rules for Claude Code. It refuses a force push other than `--force-with-lease`, skipped Git hooks, `gh pr merge`, deploys, version uploads, remote migrations, the other scripts that change preview or production, secret commands, `bun test`, `bun run check:fix` and reads of `.env*` other than `.env.example` and `.env.test`. It asks before an edit to a path under human review: `src/modules/_core/constants/human-review.ts` lists these paths, and `bun run check:agent-files` fails while the list in `AGENTS.md` leaves one out. Its hooks format and lint each file Claude Code edits and name a free browser test port when a session starts. CI and the merge queue run every check again, and no agent can skip them.
+`.claude/settings.json` refuses the commands an agent never runs and asks before an edit to a path under human review; [Permissions and human review](/docs/agents/human-review#commands-an-agent-never-runs) lists each rule and the hooks.
 
 ## Checks [#checks]
 

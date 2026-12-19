@@ -1,0 +1,48 @@
+---
+title: "Mantener al día la documentación y los artículos"
+description: "Qué textos actualiza el cambio de un agente, cómo la documentación imprime números del código, qué detectan las comprobaciones y qué solo detecta quien lee."
+metaDescription: "Qué textos actualiza el cambio de un agente, cómo la documentación imprime números del código, qué detectan las comprobaciones y qué no."
+metaTitle: "Documentación, README y artículos fieles al código"
+---
+
+Un cambio que deja una frase en falso no está terminado. `AGENTS.md` pide a cada cambio que actualice el README, la documentación en cada idioma y los textos del sitio a los que afecta, y a un cambio en la página de inicio que vuelva a grabar las imágenes del README. Esta página muestra cómo los textos siguen siendo ciertos: los números salen del código, las comprobaciones detectan la mayoría de las desviaciones y quien lee detecta el resto. La skill [write-content](/docs/agents/skills/write-content) guía a un agente que escribe documentación, mensajes, entradas o el registro de cambios.
+
+## Qué actualiza un cambio [#what-a-change-updates]
+
+- **Las páginas de la documentación** que describen lo que cambió, en los <RepositoryFact name="languages" /> idiomas, escritas como describe [Traducciones y contenido](/docs/conventions/translations).
+- **El README**, cuando dice lo que cambió.
+- **Los textos del sitio**: la página de inicio, las páginas de funcionalidades y los mensajes de `messages/<locale>/`. Un cambio en lo que muestran la página de inicio o la de funcionalidades también vuelve a grabar el recorrido y las imágenes del README con `bun run readme:media`.
+- **La entrada del registro de cambios** de la pull request ([Revisión, cola de fusión y registro de cambios](/docs/agents/review-and-merge#the-changelog-entry)).
+
+Una inexactitud en código que el cambio no toca lleva una pull request propia.
+
+## Los números salen del código [#numbers-come-from-the-code]
+
+La documentación nunca escribe a mano un número, un límite o una lista que define el código. `<RepositoryFact>` imprime un valor y `<RepositoryTable>` una tabla, ambos desde `REPOSITORY_FACTS`, que `bun run generate:repository-facts` recoge del código, o desde las constantes que importan. Una página que menciona el umbral de cobertura imprime <RepositoryFact name="coverageThreshold" unit="percent" /> de esta forma, así que cambiar el umbral en el código cambia la página. Los textos del sitio toman sus números de los mismos datos o de `src/data`, mediante argumentos de los mensajes.
+
+## Qué detectan las comprobaciones [#what-the-checks-catch]
+
+| Comprobación            | Detecta                                                                                                                                         |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check:content`         | Una página, un artículo o una entrada del registro de cambios cuyas traducciones difieren en enlaces, código en línea, componentes o tablas     |
+| `check:docs-references` | Una ruta, un script o una constante del texto que la rama no tiene                                                                              |
+| `check:docs-anchors`    | Un enlace a un encabezado que su página no tiene                                                                                                |
+| `check:glossary`        | Textos en alemán o polaco que usan un término que su glosario no permite                                                                        |
+| `check:i18n`            | Un mensaje que falta en un idioma, o un mensaje que rompe su formato                                                                            |
+| `check:agent-files`     | `AGENTS.md` por encima de su presupuesto de palabras, nombrando una skill que el repositorio no tiene u omitiendo una ruta bajo revisión humana |
+| `check:own-skills`      | Una skill propia sin su página de documentación en un idioma, o una página que lee primero sin un enlace de vuelta a ella                       |
+| `readme.test.ts`        | Un valor, script, archivo o ruta del README que el código no tiene                                                                              |
+| `llms-txt.test.ts`      | Un enlace de `public/llms.txt` a una página que el sitio no sirve, o una sección de la documentación que falta                                  |
+
+[Qué impone cada comprobación](/docs/testing/checks) tiene la lista completa.
+
+## Lo que solo detecta quien lee [#what-only-a-reader-catches]
+
+Una comprobación compara el texto con los nombres y valores del código; no puede saber si una frase es cierta. Una afirmación sobre lo que hace una funcionalidad, lo rápida que es una página o cómo se compara un producto con otro la comprueba una persona que la lee frente al código, la medición o la fuente que cita, antes de fusionar el cambio. Eso vale sobre todo para el blog y la página de inicio, que hacen más afirmaciones y en los que más confían los lectores. Una traducción la lee alguien que conoce el idioma, con las guías de estilo del [alemán](/docs/conventions/german-style) y del [polaco](/docs/conventions/polish-style) a mano donde se aplican.
+
+## Páginas relacionadas
+
+- [Traducciones y contenido](/docs/conventions/translations)
+- [Qué impone cada comprobación](/docs/testing/checks)
+- [Revisión, cola de fusión y registro de cambios](/docs/agents/review-and-merge)
+- [Deriva de la documentación](/blog/documentation-drift-numbers-from-code)

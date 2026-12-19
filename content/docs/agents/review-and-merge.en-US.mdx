@@ -1,0 +1,54 @@
+---
+title: "Review, merge queue and changelog"
+description: "How an agent's green branch reaches main: a read of the diff, a second read, the pull request, the changelog entry and the merge queue."
+metaTitle: "Review an agent's change and put it in the merge queue"
+---
+
+A branch whose checks pass is ready for review, not for `main`. This page follows it from the agent's own read of the diff to the merge queue, and says what a person reads before it goes there.
+
+## The agent reads its own diff [#the-agent-reads-its-own-diff]
+
+Before it pushes, the agent reads its whole diff against `main` with `git diff origin/main...HEAD`, the way a reviewer will. It looks for what no check catches: a value typed where a constant exists, a comment that explains instead of linking, copy that reads like a translation, a file from another task, output left from debugging, and every path under human review. What it finds goes into the change, not into the report. This read and the [second one](#a-second-read-in-a-fresh-context) follow the skill [review-change](/docs/agents/skills/review-change).
+
+## A second read in a fresh context [#a-second-read-in-a-fresh-context]
+
+A second agent, started in a fresh session with only the task and the diff, reads the change without the first agent's assumptions. It finds what the author's context hides: a requirement the change missed, a test that runs a line without checking what it does, a claim in the docs that the code does not support. Its findings are advice. It approves nothing and blocks nothing: the checks and the person who reads the change decide. GitHub runs no automated review on the pull requests either ([Git and pull requests](/docs/conventions/git-workflow)).
+
+## The pull request [#the-pull-request]
+
+- **The title is the squash commit**, in the conventional format without the emoji, such as `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` adds the emoji when it puts the pull request in the queue.
+- **The description follows `.github/pull_request_template.md`**: a summary of what changed and why, the test plan with the commands the agent ran and their results, and the docs it updated.
+- **The text gives technical reasons only.** It never retells a conversation and never says who asked for the change or approved it, and it names every path under human review that the change touches.
+- **No AI attribution.** No `Co-Authored-By` trailer for an AI tool and no "Generated with" line, in the commits or in the description; the `commit-msg` hook refuses a commit message that carries one ([Git hooks](/docs/testing/checks#git-hooks)).
+
+## The changelog entry [#the-changelog-entry]
+
+Once the pull request has its number, the agent adds `content/changelog/<number>.<locale>.mdx` in every locale: a bulleted list of what changed for the people using the code, linking the docs pages it affects, without a date. In the pull request's CI run, `bun run check` fails while the English entry is missing, and `check:content` compares each translation with it ([Git and pull requests](/docs/conventions/git-workflow)).
+
+## What a person reads [#what-a-person-reads]
+
+The person who reviews an agent's change reads, in this order:
+
+1. the task and the plan the agent wrote for it;
+2. the agent's final report: the tests it changed and why, the checks it skipped or saw fail, and what it left undone ([Tests and the definition of done](/docs/agents/tests-and-done#the-final-report));
+3. the diff, with the paths under human review first;
+4. the pull request's preview, at the `pr-<number>` address that CI links at the top of the description, for any change a visitor can see.
+
+## Into the merge queue [#into-the-merge-queue]
+
+When CI is green on the pull request and its changelog entry is in, the change goes into the merge queue:
+
+```sh
+bun scripts/enqueue-pr.ts 280
+```
+
+The script fails on a title that does not follow the commit format, sets the title to the subject the commit hook would write, and asks GitHub to merge the pull request through the queue once its checks pass. The queue tests it again on top of `main` and of the pull requests ahead of it, then squashes it into one commit on `main`. A pull request that fails in the queue leaves it: the agent fixes the cause, pushes and runs the script again. Nobody merges by hand, and the agent settings refuse `gh pr merge` ([Merging](/docs/conventions/git-workflow#merging), [Merge queue](/docs/testing/ci#merge-queue)).
+
+The skill [ship-change](/docs/agents/skills/ship-change) takes a change through this page, from the done checks and the commit to the queue.
+
+## Related pages
+
+- [Git and pull requests](/docs/conventions/git-workflow)
+- [CI and the merge queue](/docs/testing/ci)
+- [Permissions and human review](/docs/agents/human-review)
+- [How to review AI-generated code](/blog/reviewing-ai-generated-code)

@@ -19,7 +19,7 @@ bun run deps:update
 
 1. `vp migrate` aus dem neuesten Vite+-Release, das alt genug ist, wenn es neuer ist als das `vite-plus` in `package.json`; das bewegt `vite-plus`, den `vite`-Alias und `vitest` gemeinsam;
 2. `bun update --latest` für jede Abhängigkeit, die mit einem `^`- oder `~`-Bereich angegeben ist; das bringt sie auf ihr neuestes Release, das alt genug ist, auch auf eine neue Major-Version, und behält den Bereich bei;
-3. `bun run skills:update`, das die [Agent-Skills](/docs/tooling/agent-skills) auf die neuesten Commits ihrer Quellen bringt und die Versionen der Pakete festhält, die sie beschreiben;
+3. `bun run skills:update`, das die [Agent-Skills](/docs/agents/skills#vendor-skills) auf die neuesten Commits ihrer Quellen bringt und die Versionen der Pakete festhält, die sie beschreiben;
 4. `src/platform/toolchain/github-actions.ts`, das mit `git ls-remote` die Release-Tags des Repositorys jeder Action in `.github/workflows/` und `.github/actions/` liest, das neueste stabile Release nimmt, einem annotierten Tag bis zu seinem Commit folgt und jedes `uses:` auf diesen Commit und Tag umschreibt ([CI/CD](/docs/testing/ci)).
 
 Exakte Pins lässt es unverändert, weil jeder einen Grund auf dieser Seite hat, und am Ende nennt es jedes fixierte Paket, für das es ein neueres Release gibt. `bun run check` schlägt fehl, solange sich ein Paket, das ein Skill beschreibt, seit dem letzten `skills:update` bewegt hat, sodass Abhängigkeiten und Skills nicht auseinanderlaufen können. Jede Woche listet der Workflow `updates.yml` die verfügbaren Updates in einem GitHub-Issue auf; siehe [CI/CD](/docs/testing/ci#updates).
@@ -128,7 +128,7 @@ Diese Zeilen sowie derselbe `vite`-Alias und dieselbe `vitest`-Version unter `ov
 
 ## Eine Abhängigkeit hinzufügen
 
-Prüfe zuerst, ob ein Paket, das bereits in `package.json` steht, die Aufgabe erledigt, damit jeder Belang bei einer Bibliothek bleibt. Füge eine Laufzeitabhängigkeit mit `bun add` hinzu, ein Werkzeug mit `bun add --dev`, und verwende den Agent-Skill des Anbieters aus `skills-lock.json`, wenn es einen gibt (siehe [Agent-Skills](/docs/tooling/agent-skills)). Beschreibt ein Skill eines Anbieters das neue Paket, trage das Paket bei seiner Quelle in `SKILL_SOURCES` (`src/platform/toolchain/skills.ts`) ein und führe `bun run skills:update` aus.
+Prüfe zuerst, ob ein Paket, das bereits in `package.json` steht, die Aufgabe erledigt, damit jeder Belang bei einer Bibliothek bleibt. Füge eine Laufzeitabhängigkeit mit `bun add` hinzu, ein Werkzeug mit `bun add --dev`, und verwende den Agent-Skill des Anbieters aus `skills-lock.json`, wenn es einen gibt (siehe [Agent-Skills](/docs/agents/skills#vendor-skills)). Beschreibt ein Skill eines Anbieters das neue Paket, trage das Paket bei seiner Quelle in `SKILL_SOURCES` (`src/platform/toolchain/skills.ts`) ein und führe `bun run skills:update` aus.
 
 ## Verwandte Seiten
 

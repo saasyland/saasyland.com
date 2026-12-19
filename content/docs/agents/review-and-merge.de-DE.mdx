@@ -1,0 +1,54 @@
+---
+title: "Review, Merge-Queue und Changelog"
+description: "Wie der grüne Branch eines Agenten main erreicht: das Lesen des Diffs, ein zweites Lesen, der Pull-Request, der Changelog-Eintrag und die Merge-Queue."
+metaTitle: "Die Änderung eines Agenten reviewen und in die Queue stellen"
+---
+
+Ein Branch, dessen Prüfungen bestehen, ist bereit für das Review, nicht für `main`. Diese Seite begleitet ihn vom Lesen des eigenen Diffs durch den Agenten bis in die Merge-Queue und sagt, was ein Mensch liest, bevor er dorthin geht.
+
+## Der Agent liest seinen eigenen Diff [#the-agent-reads-its-own-diff]
+
+Bevor er pusht, liest der Agent seinen ganzen Diff gegen `main` mit `git diff origin/main...HEAD`, so wie ein Reviewer es tun wird. Er sucht nach dem, was keine Prüfung findet: einem Wert, der getippt ist, wo es eine Konstante gibt, einem Kommentar, der erklärt statt zu verlinken, Texten, die sich wie eine Übersetzung lesen, einer Datei aus einer anderen Aufgabe, Resten vom Debugging und jedem Pfad unter menschlicher Prüfung. Was er findet, kommt in die Änderung, nicht in den Bericht. Diese Durchsicht und die [zweite](#a-second-read-in-a-fresh-context) folgen dem Skill [review-change](/docs/agents/skills/review-change).
+
+## Ein zweites Lesen mit frischem Kontext [#a-second-read-in-a-fresh-context]
+
+Ein zweiter Agent, in einer neuen Sitzung nur mit der Aufgabe und dem Diff gestartet, liest die Änderung ohne die Annahmen des ersten. Er findet, was der Kontext des Autors verbirgt: eine Anforderung, die die Änderung verfehlt hat, einen Test, der eine Zeile ausführt, ohne zu prüfen, was sie tut, eine Aussage in der Doku, die der Code nicht stützt. Seine Befunde sind Ratschläge. Er genehmigt nichts und blockiert nichts: Es entscheiden die Prüfungen und der Mensch, der die Änderung liest. Auch GitHub führt auf den Pull-Requests kein automatisches Review aus ([Git und Pull-Requests](/docs/conventions/git-workflow)).
+
+## Der Pull-Request [#the-pull-request]
+
+- **Der Titel ist der Squash-Commit**, im Conventional-Format ohne Emoji, etwa `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` fügt das Emoji hinzu, wenn es den Pull-Request in die Queue stellt.
+- **Die Beschreibung folgt `.github/pull_request_template.md`**: eine Zusammenfassung dessen, was sich geändert hat und warum, der Testplan mit den Befehlen, die der Agent ausgeführt hat, und ihren Ergebnissen, und die Doku, die er aktualisiert hat.
+- **Der Text nennt nur technische Gründe.** Er gibt nie ein Gespräch wieder und sagt nie, wer die Änderung verlangt oder genehmigt hat, und er nennt jeden Pfad unter menschlicher Prüfung, den die Änderung berührt.
+- **Keine KI-Attribution.** Kein `Co-Authored-By`-Trailer für ein KI-Werkzeug und keine Zeile „Generated with“, weder in den Commits noch in der Beschreibung; der Hook `commit-msg` verweigert eine Commit-Nachricht, die so etwas enthält ([Git-Hooks](/docs/testing/checks#git-hooks)).
+
+## Der Changelog-Eintrag [#the-changelog-entry]
+
+Sobald der Pull-Request seine Nummer hat, fügt der Agent `content/changelog/<number>.<locale>.mdx` in jeder Locale hinzu: eine Aufzählung dessen, was sich für die Menschen geändert hat, die den Code nutzen, mit Links auf die betroffenen Doku-Seiten, ohne Datum. Im CI-Lauf des Pull-Requests schlägt `bun run check` fehl, solange der englische Eintrag fehlt, und `check:content` vergleicht jede Übersetzung mit ihm ([Git und Pull-Requests](/docs/conventions/git-workflow)).
+
+## Was ein Mensch liest [#what-a-person-reads]
+
+Der Mensch, der die Änderung eines Agenten reviewt, liest in dieser Reihenfolge:
+
+1. die Aufgabe und den Plan, den der Agent für sie geschrieben hat;
+2. den Abschlussbericht des Agenten: die Tests, die er geändert hat, und warum, die Prüfungen, die er übersprungen oder fehlschlagen gesehen hat, und was er nicht erledigt hat ([Tests und die Definition of Done](/docs/agents/tests-and-done#the-final-report));
+3. den Diff, die Pfade unter menschlicher Prüfung zuerst;
+4. die Preview des Pull-Requests unter der Adresse `pr-<number>`, die CI oben in der Beschreibung verlinkt, für jede Änderung, die Besucher sehen können.
+
+## In die Merge-Queue [#into-the-merge-queue]
+
+Wenn CI auf dem Pull-Request grün ist und sein Changelog-Eintrag vorliegt, kommt die Änderung in die Merge-Queue:
+
+```sh
+bun scripts/enqueue-pr.ts 280
+```
+
+Das Skript schlägt bei einem Titel fehl, der nicht dem Commit-Format folgt, setzt den Titel auf den Betreff, den der Commit-Hook schreiben würde, und bittet GitHub, den Pull-Request über die Queue zu mergen, sobald seine Prüfungen bestehen. Die Queue testet ihn erneut auf dem neuesten `main` und den Pull-Requests vor ihm und squasht ihn dann zu einem Commit auf `main`. Ein Pull-Request, der in der Queue fehlschlägt, verlässt sie: Der Agent behebt die Ursache, pusht und führt das Skript erneut aus. Niemand merged von Hand, und die Agent-Einstellungen verweigern `gh pr merge` ([Mergen](/docs/conventions/git-workflow#merging), [Merge-Queue](/docs/testing/ci#merge-queue)).
+
+Der Skill [ship-change](/docs/agents/skills/ship-change) führt eine Änderung durch die Schritte dieser Seite, von den Prüfungen der Definition of Done und dem Commit bis zur Queue.
+
+## Verwandte Seiten
+
+- [Git und Pull-Requests](/docs/conventions/git-workflow)
+- [CI und die Merge-Queue](/docs/testing/ci)
+- [Berechtigungen und menschliche Prüfung](/docs/agents/human-review)
+- [KI-generierten Code reviewen](/blog/reviewing-ai-generated-code)

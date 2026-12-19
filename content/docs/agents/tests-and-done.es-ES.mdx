@@ -1,0 +1,38 @@
+---
+title: "Pruebas y la definición de terminado"
+description: "Las pruebas que lleva el cambio de un agente, la definición de terminado, las pruebas que nunca edita para que pasen y el informe con el que cierra cada tarea."
+metaDescription: "Las pruebas del cambio de un agente, la definición de terminado, las pruebas que nunca edita para que pasen y el informe con el que cierra cada tarea."
+metaTitle: "Pruebas y la definición de terminado para agentes"
+---
+
+El cambio de un agente está terminado en las mismas condiciones que el de cualquiera: los comandos de la [definición de terminado](/docs/testing#definition-of-done) salen con 0 en la rama que sube, la CI pasa en la pull request y otra vez en la cola de fusión, y `bun scripts/enqueue-pr.ts <number>` la ha puesto en la cola. `AGENTS.md` repite esa definición bajo su propio encabezado y añade una frase para los agentes: nada más cuenta como terminado, tampoco un resumen que diga que lo está.
+
+## Las pruebas que lleva el cambio [#tests-the-change-carries]
+
+- **Pruebas unitarias, de integración y de componentes** junto al código que prueban, en su carpeta `__test__` ([Pruebas unitarias, de integración y de componentes](/docs/testing/unit-tests)). [Escribir tests](/docs/testing/writing-tests) muestra el patrón para un caso de uso, un proveedor, un flujo de autenticación y un componente.
+- **Cobertura de cada línea que añade.** El código medido se queda en <RepositoryFact name="coverageThreshold" unit="percent" />, y una rama que ninguna prueba puede alcanzar se borra en lugar de cubrirse con un stub ([Cobertura de código y de flujos](/docs/testing/coverage)).
+- **Un flujo por cada comportamiento de usuarios o administradores**, en `e2e/data/<feature>.flows.ts`, con la prueba en el navegador que lo recorre. `bun run check:flows` falla con un flujo cuya prueba ha desaparecido o se salta, o que no dice por qué no la tiene. La skill [test-flow](/docs/agents/skills/test-flow) escribe la prueba y su entrada en la lista de flujos.
+- **Las specs del navegador que cubren el cambio**, ejecutadas en un puerto propio del agente ([Ejecutar junto a otros worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Un cambio solo de documentación puede saltárselas, nunca la build.
+
+## Pruebas que un agente no edita para que pasen [#tests-an-agent-does-not-edit]
+
+`AGENTS.md` dice: «Never special-case a test, weaken an assertion, skip a check or edit a test only to make it pass; if a test or check looks wrong, stop and say why.» Una prueba que falla es un hallazgo. O el cambio rompió un comportamiento que la prueba describe, y el cambio está mal, o el comportamiento debe cambiar, y entonces la tarea lo dice.
+
+Lo mismo vale para aquello con lo que compara una prueba: una captura de referencia, el resultado de un flujo, el texto esperado de un correo. Cuando un cambio debe mover uno de ellos, la tarea lo nombra, y el agente lo actualiza a propósito, como las capturas nuevas con `bun run test:visual:update` ([Actualizar las capturas de referencia](/docs/testing/browser-tests#updating-the-baselines)). Una expectativa que se mueve sin que la tarea lo pida es una prueba editada para que pase.
+
+## El informe final [#the-final-report]
+
+`AGENTS.md` cierra cada tarea con un informe de:
+
+- las pruebas que cambió el agente, y por qué;
+- las comprobaciones que se saltó o vio fallar;
+- todo lo que trató como caso especial o dejó sin hacer.
+
+El informe es lo que lee quien revisa, junto al diff. Una comprobación que falló y se volvió a ejecutar, una spec que no se ejecutó o un paso que queda para más adelante está en el informe, para que quien revisa no tenga que buscarlo en los logs ([Revisión, cola de fusión y registro de cambios](/docs/agents/review-and-merge)).
+
+## Páginas relacionadas
+
+- [Cómo se comprueba el código](/docs/testing)
+- [Las comprobaciones que deciden](/docs/agents/checks)
+- [Escribir tests](/docs/testing/writing-tests)
+- [Barreras de protección, no prompts](/blog/ai-coding-agent-guardrails)

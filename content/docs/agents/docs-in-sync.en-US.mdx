@@ -1,0 +1,47 @@
+---
+title: "Keep docs and posts in sync"
+description: "Which prose an agent's change updates, how the docs print numbers from the code, what the checks catch and what only a reader catches."
+metaTitle: "Keep the docs, README and posts true to the code"
+---
+
+A change that makes a sentence untrue is not finished. `AGENTS.md` asks every change to update the README, the docs in every locale and the site copy it affects, and a change to the landing page to record the README's pictures again. This page shows how the prose stays true: numbers come from the code, checks catch most drift, and a reader catches the rest. The skill [write-content](/docs/agents/skills/write-content) guides an agent that writes docs, messages, posts or the changelog.
+
+## What a change updates [#what-a-change-updates]
+
+- **The docs pages** that describe what changed, in all <RepositoryFact name="languages" /> locales, written as [Translations and content](/docs/conventions/translations) describes.
+- **The README**, when it states what changed.
+- **The site copy**: the landing page, the feature pages and the messages in `messages/<locale>/`. A change to what the landing page or the features page shows also records the README's tour and pictures again with `bun run readme:media`.
+- **The changelog entry** of the pull request ([Review, merge queue and changelog](/docs/agents/review-and-merge#the-changelog-entry)).
+
+An inaccuracy found in code the change does not touch gets a pull request of its own.
+
+## Numbers come from the code [#numbers-come-from-the-code]
+
+The docs never type a number, a limit or a list that the code defines. `<RepositoryFact>` prints one value and `<RepositoryTable>` a table, both from `REPOSITORY_FACTS`, which `bun run generate:repository-facts` collects from the code, or from the constants they import. A page that says the coverage threshold prints <RepositoryFact name="coverageThreshold" unit="percent" /> this way, so changing the threshold in the code changes the page. The site copy takes its numbers from the same facts or from `src/data`, through message arguments.
+
+## What the checks catch [#what-the-checks-catch]
+
+| Check                   | Catches                                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `check:content`         | A docs page, post or changelog entry whose translations differ in links, inline code, components or tables             |
+| `check:docs-references` | A path, a script or a constant in the prose that the branch does not have                                              |
+| `check:docs-anchors`    | A link to a heading that its page does not have                                                                        |
+| `check:glossary`        | German or Polish copy that uses a term its glossary does not allow                                                     |
+| `check:i18n`            | A message missing in a locale, or a message that breaks its format                                                     |
+| `check:agent-files`     | `AGENTS.md` past its word budget, naming a skill the repository does not have or leaving out a path under human review |
+| `check:own-skills`      | A skill of the repository's own without its docs page in a locale, or a page it reads first without a link back to it  |
+| `readme.test.ts`        | A value, script, file or route in the README that the code does not have                                               |
+| `llms-txt.test.ts`      | A link in `public/llms.txt` to a page the site does not serve, or a docs section it leaves out                         |
+
+[What each check enforces](/docs/testing/checks) has the full list.
+
+## What only a reader catches [#what-only-a-reader-catches]
+
+A check compares the prose with the code's names and values; it cannot tell whether a sentence is true. A claim about what a feature does, how fast a page is or how one product compares with another is checked by a person who reads it against the code, the measurement or the source it cites, before the change is merged. That holds most of all for the blog and the landing page, which make the most claims and which readers trust most. A translation is read by someone who knows the language, with the [German](/docs/conventions/german-style) and [Polish](/docs/conventions/polish-style) style guides at hand where they apply.
+
+## Related pages
+
+- [Translations and content](/docs/conventions/translations)
+- [What each check enforces](/docs/testing/checks)
+- [Review, merge queue and changelog](/docs/agents/review-and-merge)
+- [Documentation drift](/blog/documentation-drift-numbers-from-code)

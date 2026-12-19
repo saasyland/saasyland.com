@@ -1,0 +1,54 @@
+---
+title: "Eine Änderung planen und beauftragen"
+description: "Was eine Aufgabe für einen Coding-Agenten nennt, warum der Agent vor dem Code einen Plan schreibt und wie eine Aufgabe in einer Sitzung bleibt, mit ihrem Stand in Dateien."
+metaDescription: "Was eine Aufgabe für einen Coding-Agenten nennt, warum er vor dem Code einen Plan schreibt und wie eine Aufgabe in einer Sitzung bleibt."
+metaTitle: "Eine Änderung für einen Coding-Agenten planen"
+---
+
+Ein Agent erledigt die Aufgabe, die er bekommt, nicht die, die du gemeint hast. Eine Aufgabe, die ihr Ergebnis, ihre Prüfungen und ihre Grenzen nennt, ergibt eine Änderung, die du in einem Durchgang reviewen kannst; eine Aufgabe, die nur Dateien nennt, ergibt geänderte Dateien. Diese Seite zeigt, was du schreibst und welchen Plan du vor jedem Code verlangst.
+
+## Die Aufgabe schreiben [#write-the-task]
+
+Eine Aufgabe, die ein Agent zu Ende bringen kann, nennt:
+
+- **Das Ergebnis**, so wie eine Besucherin, ein Kunde oder ein Admin es sieht, statt der Dateien, die zu bearbeiten sind.
+- **Die Abläufe**, die sie hinzufügt oder ändert, mit ihrer `id` in `e2e/data/<feature>.flows.ts`. Dort steht jeder Ablauf von Nutzern und Admins mit dem Browsertest, der ihn ausführt. Ein neues Verhalten bekommt also einen neuen Ablauf, und `bun run check:flows` schlägt fehl, solange sein Test fehlt.
+- **Die Prüfungen, die sie abnehmen**: die [Definition of Done](/docs/testing#definition-of-done) und die Browser-Specs, die die Änderung abdecken.
+- **Die Pfade unter menschlicher Prüfung**, die sie berührt, und ob ein Mensch dafür das Okay gegeben hat. Ohne das Okay lässt der Agent diese Pfade in Ruhe und sagt, was sie bräuchten ([Berechtigungen und menschliche Prüfung](/docs/agents/human-review)).
+- **Was unberührt bleibt**: Dateien, die einer anderen Aufgabe gehören, Verhalten, das sich nicht ändern darf, und alles, was du später entscheidest.
+
+Der erste Absatz von `AGENTS.md` endet mit „The task's instructions override this file“. Die Aufgabe ist also der Ort, an dem du für eine Änderung ein Okay gibst oder den Umfang einschränkst. Schreib nur, was für die Aufgabe eigen ist: `AGENTS.md` ist schon geladen, und ihre Regeln gelten, ohne dass du sie wiederholst.
+
+Ein Beispiel für eine Aufgabe, die alle fünf nennt:
+
+- Füge jeder Lektionsseite eine Schaltfläche „Link kopieren“ hinzu, die die Adresse der Lektion kopiert.
+- Füge `e2e/data/courses.flows.ts` den Ablauf `lesson-copy-link` mit seinem Browsertest hinzu.
+- Fertig, wenn die Definition of Done mit den Specs der Lektionen besteht.
+- Kein Pfad unter menschlicher Prüfung.
+- Lass den Lektionsplayer, wie er ist.
+
+## Erst planen, dann coden [#plan-before-code]
+
+Verlange zuerst einen Plan und lies ihn, bevor der Agent Code schreibt. Der Plan nennt die Dateien, die er ändern wird, die Abläufe und Tests, die er hinzufügt, die Doku-Seiten und Locales, die er aktualisiert, die Pfade unter menschlicher Prüfung, die er berühren würde, und die Befehle, mit denen er die Änderung prüft. Einen Plan zu korrigieren kostet eine Nachricht; eine fertige Änderung zu korrigieren kostet ein Review und eine zweite Änderung. Ein Plan zeigt auch ein fehlendes Okay, bevor es Code gibt.
+
+## Auf die richtigen Seiten verweisen [#point-it-at-the-right-pages]
+
+`AGENTS.md` ordnet jeder Art von Aufgabe den Skill und die Doku-Seiten zu, die zuerst zu lesen sind, etwa den Skill [implement-feature](/docs/agents/skills/implement-feature) für ein Feature oder `polar-integration` für Zahlungen. Nennst du sie in der Aufgabe, liest der Agent sie sicher. Die Konventionen nennen für jede Art von Code eine Referenz zum Kopieren, etwa `src/modules/course` für ein Modul und `src/routes/admin.courses.index.tsx` für eine Route, und eine Änderung, die eine davon kopiert, passt zum Code um sie herum ([Konventionen](/docs/conventions)).
+
+## Eine Aufgabe, eine Sitzung, der Stand in Dateien [#one-task-one-session]
+
+Beginne jede Aufgabe in einer neuen Sitzung, in ihrem eigenen Worktree. Halte fest, was die Aufgabe später braucht, etwa den Plan, die erledigten Schritte und die offenen Fragen, und zwar in einer Datei oder im Pull-Request statt im Gespräch: Eine lange Sitzung verdichtet ihre früheren Nachrichten, und ein Detail, das nur dort steht, kann verloren gehen. Eine zweite Aufgabe bekommt eine zweite Sitzung, damit sie von den Dateien ausgeht und nicht von den Annahmen der ersten Aufgabe.
+
+## Anweisungen, die nicht helfen [#instructions-that-do-not-help]
+
+- **Eine Regel wiederholen, die eine Prüfung hält.** Die Prüfung schlägt fehl, ob die Aufgabe sie wiederholt oder nicht. Nenn stattdessen die Prüfung ([Die Prüfungen, die entscheiden](/docs/agents/checks)).
+- **Großbuchstaben und Nachdruck.** Sie machen eine Regel nicht verbindlich; eine Prüfung tut es.
+- **Ein Abdeckungsziel für sich allein.** Die Abdeckung bleibt ohnehin bei <RepositoryFact name="coverageThreshold" unit="percent" />. Verlange das Verhalten und seinen Test, dann folgt die Abdeckung.
+- **Ein eingefügtes Regelwerk.** Lange Anweisungen konkurrieren mit `AGENTS.md` und der Doku um die Aufmerksamkeit des Agenten. Verlinke lieber die Seite.
+
+## Verwandte Seiten
+
+- [Deinen Agenten einrichten](/docs/agents/set-up)
+- [Features, Bugs und Untersuchungen](/docs/agents/features-bugs-investigations)
+- [Konventionen](/docs/conventions)
+- [KI-Coding-Agenten für SaaS im Jahr 2026](/blog/ai-coding-agents-repository-readiness)

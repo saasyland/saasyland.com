@@ -1,8 +1,8 @@
 ---
 title: "ツール"
-description: "データベース、Vite+、エージェントスキルといったツールチェーンです。"
-metaTitle: "ツール：データベース、Vite+、エージェントスキル"
-metaDescription: "ツールチェーン。ローカルとリモートのデータベース、開発サーバー・ビルド・チェックを動かす Vite+、エージェントスキル。"
+description: "データベースと Vite+ からなるツールチェーンです。"
+metaTitle: "ツール：ローカルとリモートのデータベース、Vite+"
+metaDescription: "ツールチェーン。ローカルとリモートのデータベースと、開発サーバー・ビルド・テスト・lint・フォーマットを動かす Vite+。"
 ---
 
 このリポジトリでは、パッケージマネージャー兼スクリプトランナーとして Bun を、開発サーバー、ビルド、テスト、リント、フォーマットには Vite+（`vp`）を使います。Cloudflare の `cf` CLI は `vp exec cf` を通じて Node 上で動き、`cloudflare.config.ts` がモードごとに宣言する Worker をデプロイして D1 のマイグレーションを適用します。ブラウザーテストは Playwright が実行します。

@@ -1,0 +1,49 @@
+---
+title: "Funcionalidades, bugs e investigações"
+description: "Onde um agente começa e para em cada tipo de tarefa: uma funcionalidade pelo guia dela, um bug por um teste que falha, uma investigação em um relatório."
+metaTitle: "Funcionalidades, bugs e investigações com um agente"
+---
+
+A maioria das tarefas é de um de três tipos. Cada um começa em páginas diferentes e termina em um ponto diferente: uma funcionalidade e um bug terminam em um pull request que passa na [definição de pronto](/docs/testing#definition-of-done), e uma investigação termina em um relatório que uma pessoa lê antes que alguém mude o código.
+
+## Adicionar uma funcionalidade [#add-a-feature]
+
+Uma funcionalidade começa pela skill [implement-feature](/docs/agents/skills/implement-feature) e pelo guia do tipo de código que ela adiciona, e o agente copia a implementação de referência que o guia indica:
+
+| A funcionalidade adiciona                         | Guia                                                                    |
+| ------------------------------------------------- | ----------------------------------------------------------------------- |
+| Uma tabela e o módulo dela                        | [Adicionar um módulo](/docs/guides/add-a-module)                        |
+| Uma coluna ou um índice                           | [Alterar o schema do banco de dados](/docs/guides/database-migrations)  |
+| Uma operação sobre um módulo                      | [Adicionar um caso de uso](/docs/guides/add-a-use-case)                 |
+| Uma página do painel de administração             | [Adicionar uma página de administração](/docs/guides/add-an-admin-page) |
+| Uma lista com ordenação, filtros e paginação      | [Adicionar uma grade de dados](/docs/guides/add-a-data-table)           |
+| Um formulário                                     | [Adicionar um formulário](/docs/guides/forms-and-validation)            |
+| Textos em todos os idiomas                        | [Adicionar mensagens traduzidas](/docs/guides/i18n-messages)            |
+| Um e-mail                                         | [Enviar um e-mail](/docs/guides/email-templates)                        |
+| Um endpoint para outro programa                   | [Adicionar uma rota de API](/docs/guides/add-an-api-route)              |
+| Uma parte do produto que o comprador pode remover | [Adicionar uma funcionalidade](/docs/guides/add-a-feature)              |
+
+Seja qual for o guia, a mudança também adiciona o fluxo a `e2e/data/<feature>.flows.ts` com o teste de navegador dele, coloca cada texto novo em todos os idiomas e atualiza a documentação, o README e os textos do site que ela deixa incorretos. Uma tabela nova precisa de uma migração, e `src/integrations/drizzle-orm/migrations/` está sob revisão humana, então a tarefa dá o aval antes que o agente escreva uma ([Permissões e revisão humana](/docs/agents/human-review)).
+
+## Corrigir um bug [#fix-a-bug]
+
+A correção de um bug começa reproduzindo o bug no estado que o relato descreve: o mesmo ambiente, idioma, conta e dados. [Depuração local](/docs/guides/local-debugging) mostra como escolher o ambiente, ler os erros do servidor e inspecionar os dados. Em seguida, o agente escreve um teste que falha por causa do bug, corrige a causa e roda o teste de novo; o teste fica na mudança, para que o bug não volte sem ninguém perceber. Para um bug, o `AGENTS.md` indica as skills [investigate-issue](/docs/agents/skills/investigate-issue) e depois [fix-bug](/docs/agents/skills/fix-bug), que reúne esses passos.
+
+A correção muda o código, nunca o teste para se encaixar nele: o `AGENTS.md` proíbe tratar um teste como caso especial, enfraquecer uma asserção ou pular uma verificação, e pede que o agente pare e diga por quê quando um teste parecer errado. Quando a causa está em uma dependência, a correção é um `bun patch` desse pacote com um relato aos mantenedores, nunca fixar uma versão mais antiga ([Dependências](/docs/conventions/dependencies)).
+
+## Investigar um problema [#investigate-an-issue]
+
+Uma investigação responde a uma pergunta, como por que uma página está lenta ou por que um pagamento não ativou uma licença, e não muda código. Ela termina em um relatório com:
+
+- o que o agente rodou e o que cada comando imprimiu;
+- a causa, ou as candidatas que ele não conseguiu descartar e o que decidiria entre elas;
+- a mudança que ele propõe, que vira uma tarefa própria quando uma pessoa concorda.
+
+Quando uma pessoa relata um problema no site em produção, o agente reproduz o estado que essa pessoa vê antes de explicá-lo: a mesma página, idioma e conta, e os mesmos arquivos em cache quando o relato depende deles. Para velocidade, [Desempenho](/docs/conventions/performance) diz o que medir e como.
+
+## Páginas relacionadas
+
+- [Planejar e pedir uma mudança](/docs/agents/plan-and-prompt)
+- [Testes e a definição de pronto](/docs/agents/tests-and-done)
+- [Guias](/docs/guides)
+- [Depuração local](/docs/guides/local-debugging)

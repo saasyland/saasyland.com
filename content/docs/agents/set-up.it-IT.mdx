@@ -1,0 +1,52 @@
+---
+title: "Configurare il tuo agente"
+description: "Il file di istruzioni che ogni agente carica, le skill e la documentazione dei pacchetti che legge, le impostazioni di Claude Code e un worktree e una porta per agente."
+metaDescription: "Il file di istruzioni che ogni agente carica, le skill e la documentazione che legge, le impostazioni di Claude Code e un worktree e una porta per agente."
+metaTitle: "Configurare un agente: istruzioni, skill e impostazioni"
+---
+
+Un agente di codice lavora su questo repository con gli stessi file e gli stessi comandi di una persona, e legge in più alcuni file che leggono solo gli agenti. Questa pagina li elenca nell’ordine in cui un agente li incontra. Quando il tuo agente è configurato, [Pianificare e affidare una modifica](/docs/agents/plan-and-prompt) spiega come affidargli un compito.
+
+## File di istruzioni [#instruction-files]
+
+`AGENTS.md`, nella radice del repository, è l’unico file di istruzioni. Codex, Cursor, GitHub Copilot e gli altri agenti che seguono la convenzione di `AGENTS.md` lo leggono direttamente. Claude Code legge `CLAUDE.md`, che contiene solo la riga `@AGENTS.md` e così lo importa. Nessuna cartella sotto la radice ha un file di istruzioni suo.
+
+`AGENTS.md` contiene, in quest’ordine: i comandi, la definizione di fatto, le skill e le pagine della documentazione da leggere per prime per ogni tipo di compito, dove va il codice, le regole senza eccezioni e i percorsi soggetti a revisione umana. Tutto il resto sta nelle pagine della documentazione che collega, perché ogni agente carica l’intero file in ogni sessione. Il suo primo paragrafo finisce con «The task's instructions override this file», quindi il compito che scrivi è il posto in cui lo allarghi o lo restringi per una modifica.
+
+`bun run check:agent-files` mantiene il file breve e allineato al codice. Fallisce quando:
+
+- `AGENTS.md` supera le <RepositoryFact name="agentsFileMaxWords" /> parole; oggi ne ha <RepositoryFact name="agentsFileWords" />;
+- nomina una skill che né `skills-lock.json` né `.agents/skills` contiene;
+- il suo elenco dei percorsi soggetti a revisione umana tralascia un percorso di `src/modules/_core/constants/human-review.ts`;
+- `CLAUDE.md` contiene altro oltre a `@AGENTS.md`.
+
+## Skill e documentazione dei pacchetti [#skills-and-package-docs]
+
+Le skill proprie del repository sono versionate in `.agents/skills`, una cartella per skill, come `implement-feature` per una funzionalità o `fix-bug` per un bug, e `bun run skills:sync` aggiunge accanto a esse le skill dei fornitori che `skills-lock.json` blocca, solo per le librerie che il codice usa. `AGENTS.md` nomina la skill da cui partire per ogni tipo di compito. [Skill](/docs/agents/skills) descrive ogni skill, dove gli agenti le trovano e i controlli che le tengono allineate al codice e ai pacchetti.
+
+Alcuni pacchetti includono la propria documentazione, sempre allineata alla versione installata: TanStack Start, Router e Table tengono le skill in `node_modules/@tanstack/<package>/skills`, e Vite+ tiene la sua documentazione in `node_modules/vite-plus/docs`, che `AGENTS.md` chiede a un agente di leggere prima di cambiare la toolchain.
+
+## Impostazioni degli agenti [#agent-settings]
+
+`.claude/settings.json` è nel repository, quindi ogni sessione di Claude Code nel repository parte con le stesse regole. Rifiuta i comandi che riscrivono la cronologia condivisa, saltano un hook Git, fanno il merge a mano, fanno il deploy o cambiano il preview, la produzione o un segreto, e rifiuta la lettura dei file che contengono segreti. Chiede conferma prima di modificare un percorso soggetto a revisione umana. I suoi due hook formattano e passano al linter ogni file che l’agente modifica, e indicano una porta libera per i test nel browser all’avvio di una sessione. [Permessi e revisione umana](/docs/agents/human-review) elenca ogni regola. Gli altri agenti hanno formati di impostazioni propri; per loro `AGENTS.md` dice le stesse regole a parole.
+
+## Segreti [#secrets]
+
+Le impostazioni rifiutano la lettura di `.env*` tranne i `.env.example` e `.env.test` del repository, di `.dev.vars*` e di `.cloudflare/secrets.*`. Un agente lavora con i valori di esempio e di test: i progetti Vitest e la build di test leggono `.env.test` ([Ambiente e binding](/docs/reference/environment)). Tieni i segreti fuori anche dal compito. Se il tuo agente può eseguire i suoi comandi in una sandbox, attivala.
+
+## Ricerca nel codice [#code-search]
+
+Gli agenti trovano il codice con la ricerca di testo, come `grep` o `rg`, e leggendo i file che nominano `AGENTS.md` e la documentazione. Il repository non include alcuna configurazione di server MCP né alcun indice del codice, così ogni agente legge gli stessi file di tutti gli altri, e niente di ciò su cui si basa può diventare obsoleto tra una modifica e la successiva indicizzazione.
+
+## Un worktree e una porta propri [#worktree-and-port]
+
+Ogni agente lavora nel proprio worktree Git, sul proprio branch, come descrive [Git e pull request](/docs/conventions/git-workflow). `git worktree add` esegue l’hook `post-checkout`, che installa il dispatcher degli hook Git e le dipendenze del nuovo worktree, e `vp hooks status` mostra se gli hook sono attivi lì.
+
+Quando parte una sessione di Claude Code, `src/platform/agent-hooks/output-free-test-port.ts` stampa la prima porta da <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" /> su cui non è in ascolto nulla, con la `PLAYWRIGHT_BASE_URL` con cui eseguire i test nel browser, oppure dice che tutte le porte sono occupate. [Più agenti insieme](/docs/agents/parallel-agents) spiega perché ogni agente ha bisogno della propria porta.
+
+## Pagine correlate
+
+- [Pianificare e affidare una modifica](/docs/agents/plan-and-prompt)
+- [Permessi e revisione umana](/docs/agents/human-review)
+- [Skill](/docs/agents/skills)
+- [Un template di AGENTS.md per un SaaS](/blog/agents-md-for-a-real-saas)

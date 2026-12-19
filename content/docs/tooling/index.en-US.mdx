@@ -1,8 +1,8 @@
 ---
 title: "Toolchain"
-description: "The toolchain: the database, Vite+ and the agent skills."
-metaDescription: "The toolchain: the local and remote databases, Vite+ for the dev server, builds and checks, and the agent skills."
-metaTitle: "Toolchain: database, Vite+ and agent skills"
+description: "The toolchain: the database and Vite+."
+metaDescription: "The toolchain: the local and remote databases, and Vite+ for the dev server, builds, tests, linting and formatting."
+metaTitle: "Toolchain: the database and Vite+"
 ---
 
 The repository uses Bun as package manager and script runner and Vite+ (`vp`) for the dev server, builds, tests, linting and formatting. Cloudflare's `cf` CLI, which runs on Node through `vp exec cf`, deploys the Worker that `cloudflare.config.ts` declares for each mode and applies the D1 migrations, and Playwright runs browser tests.

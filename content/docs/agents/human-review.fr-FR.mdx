@@ -1,0 +1,69 @@
+---
+title: "Permissions et relecture humaine"
+description: "Les chemins qu’un agent ne modifie qu’avec l’accord d’une personne, la vérification du label, les commandes que refuse Claude Code, ses hooks et ce que fait une fusion d’elle-même."
+metaDescription: "Les chemins qu’un agent ne modifie qu’avec l’accord d’une personne, la vérification du label, les commandes refusées, les hooks et l’effet d’une fusion."
+metaTitle: "Permissions des agents et chemins soumis à relecture humaine"
+---
+
+Certains fichiers décident qui paie, qui peut ouvrir quoi, où vont les secrets et à quoi chaque modification suivante est comparée. Un agent ne les modifie qu’avec l’accord explicite d’une personne dans la tâche, et certaines commandes ne sont jamais lancées. Cette page liste les deux et la façon dont le dépôt les applique.
+
+## Chemins soumis à relecture humaine [#paths-under-human-review]
+
+`src/modules/_core/constants/human-review.ts` contient la liste : <RepositoryFact name="humanReviewPaths" />.
+
+Ils se répartissent en quelques groupes, et `AGENTS.md` donne la raison de chacun :
+
+- **Les migrations de la base de données**, appliquées aux bases de production et impossibles à annuler.
+- **Les paiements, les licences et le parrainage des affiliés** : les webhooks et les cas d’usage des licences, `src/integrations/polar/`, qui contient `polar.webhooks.ts`, le code qu’atteint chaque événement de webhook de Polar, et `src/integrations/affonso/`.
+- **La connexion** : `src/integrations/better-auth/` contient les sessions, les jetons, les permissions et les plugins.
+- **Le contenu payant** : `src/modules/lesson/lesson.access.ts` décide qui peut ouvrir une leçon payante.
+- **L’API de licence de la CLI**, qui active, vérifie et libère les clés de licence.
+- **La configuration de déploiement et les secrets** : `cloudflare.config.ts`, les fichiers `.env*` et les workflows.
+- **Les vérifications et cette liste** : les fichiers qui définissent une vérification, une règle de lint, un hook ou un budget, les réglages des agents et `src/modules/_core/constants/human-review.ts` lui-même, pour qu’aucune modification n’assouplisse ce qui la juge.
+
+`AGENTS.md` liste les mêmes chemins, et `bun run check:agent-files` échoue quand il en omet un. Claude Code demande avant de modifier l’un d’eux : les règles de demande de `.claude/settings.json` sont ces chemins et rien d’autre, comme le vérifie `src/__test__/agent-settings.test.ts`.
+
+## Ce que fait l’agent à la place [#what-the-agent-does-instead]
+
+Sans l’accord, l’agent laisse ces chemins de côté, termine le reste de la tâche et dit dans son rapport ce dont les chemins auraient besoin et pourquoi. Avec l’accord, il les modifie et les nomme dans ses messages de commit et dans la pull request, pour que la personne qui relit les lise en connaissance de cause ([Git et pull requests](/docs/conventions/git-workflow)). L’accord vient avant que le code ne soit écrit, pas avant sa mise en ligne, à cause de [ce que fait une fusion d’elle-même](#what-a-merge-does-by-itself).
+
+## La vérification du label [#the-label-check]
+
+`.github/workflows/human-review.yml` lance le job `Human review label` sur une pull request quand elle est ouverte, rouverte ou marquée prête pour la relecture, quand de nouveaux commits l’atteignent et quand un label est ajouté ou retiré. Le workflow tourne sur `pull_request_target`, donc GitHub le prend sur la branche par défaut. Il extrait la branche par défaut, liste les fichiers que modifie la pull request, les fichiers renommés sous leurs deux noms, et lance sur cette liste le `src/platform/ci/verify-human-review.ts` de cette branche. La liste, le script et le workflow qui jugent une pull request viennent tous de `main`, et aucun code de la pull request ne tourne.
+
+- Une pull request qui ne modifie aucun chemin soumis à relecture humaine passe.
+- Une pull request qui en modifie un échoue, et le message liste les chemins, jusqu’à ce qu’une personne qui a lu la modification ajoute le label `human-review-approved`. L’ajout relance la vérification, qui passe. `AGENTS.md` dit à chaque agent de ne jamais ajouter ce label.
+- Quand de nouveaux commits atteignent une pull request qui porte le label, la vérification le retire et échoue jusqu’à ce qu’une personne ait lu les nouveaux commits et l’ajoute de nouveau, comme GitHub écarte une relecture périmée. C’est pour ce seul appel que le job peut écrire dans les pull requests.
+- Dans la file de fusion, le job signale tout de suite un succès et ne lance aucun script.
+
+Le ruleset qui protège `main` exige cette vérification : une pull request qui modifie un chemin de la liste ne peut donc pas être fusionnée tant qu’une personne n’a pas ajouté le label `human-review-approved`.
+
+## Les commandes qu’un agent ne lance jamais [#commands-an-agent-never-runs]
+
+`AGENTS.md` dit à chaque agent de ne jamais déployer, téléverser une version du Worker, appliquer une migration distante ni modifier un secret : c’est le rôle de la CI. Pour Claude Code, `.claude/settings.json` refuse :
+
+- un push forcé autre que `git push --force-with-lease` ;
+- le contournement des hooks Git, avec `--no-verify`, `git commit -n` ou `-c core.hooksPath` ;
+- la fusion à la main avec `gh pr merge` ; c’est la file de fusion qui fusionne ([Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge)) ;
+- `cf deploy`, `cf workers versions create`, `cf workers versions deploy`, `cf workers secrets`, `cf d1 migrations apply`, toute commande avec `--remote` ou `--secrets-file`, et les scripts de déploiement ;
+- les scripts qui migrent, inspectent ou modifient les bases de préproduction et de production, et les scripts qui attribuent des rôles d’administrateur, complètent les commandes, synchronisent les cours ou publient les vidéos ;
+- `bun run check:fix` et `vp check --fix`, qui réécrivent des fichiers que la modification n’a pas touchés ;
+- `bun test`, qui lance le lanceur de tests de Bun au lieu de Vitest ;
+- la lecture de `.env*` hors de `.env.example` et `.env.test`, de `.dev.vars*` et de `.cloudflare/secrets.*`.
+
+`src/__test__/agent-settings.test.ts` vérifie une partie de cette liste : que les réglages refusent `git push --force`, un push avec une refspec qui commence par `+`, `--no-verify`, `git -c core.hooksPath`, `gh pr merge`, `cf deploy`, `cf workers versions create`, `cf workers secrets`, `cf d1 migrations apply`, toute commande avec `--remote` ou `--secrets-file`, les scripts de déploiement, `bun run check:fix`, `bun test` et la lecture de `.env*` et `.cloudflare/secrets.*`, que `.env.example` et `.env.test` sont les seules exceptions à `.env*`, et que chaque script de hook existe.
+
+## Hooks [#hooks]
+
+Après chaque fichier que Claude Code modifie ou écrit, `src/platform/agent-hooks/format-edited-file.ts` lance `vp fmt` dessus, et aussi `vp lint --fix` pour un fichier JavaScript ou TypeScript. Un fichier hors du dépôt n’est pas touché. Quand le linter signale encore un problème, le hook renvoie sa sortie à l’agent, qui le corrige avant de continuer. Au démarrage d’une session, `src/platform/agent-hooks/output-free-test-port.ts` indique un port libre pour les tests navigateur ([Configurer votre agent](/docs/agents/set-up#worktree-and-port)).
+
+## Ce que fait une fusion d’elle-même [#what-a-merge-does-by-itself]
+
+Chaque commit qui arrive sur `main` lance `.github/workflows/deploy.yml`. Le workflow déploie le commit en préproduction puis en production, en appliquant au passage ses migrations de base de données, puis publie une version ; il ne relance d’abord les vérifications que pour un commit que la file de fusion n’a pas testé ([Déploiements et versions](/docs/testing/deployments)). Une modification fusionnée arrive en production d’elle-même : l’accord d’une personne pour un chemin soumis à relecture humaine doit donc venir avant que la modification ne soit écrite.
+
+## Pages associées
+
+- [Configurer votre agent](/docs/agents/set-up)
+- [Relecture, file de fusion et journal des modifications](/docs/agents/review-and-merge)
+- [Git et pull requests](/docs/conventions/git-workflow)
+- [Déploiements et versions](/docs/testing/deployments)

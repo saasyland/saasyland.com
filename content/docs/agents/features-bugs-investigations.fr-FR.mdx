@@ -1,0 +1,50 @@
+---
+title: "Fonctionnalités, bugs et investigations"
+description: "Où un agent commence et s’arrête pour chaque type de tâche : une fonctionnalité à partir de son guide, un bug à partir d’un test qui échoue, une investigation en rapport."
+metaDescription: "Où un agent commence et s’arrête : une fonctionnalité à partir de son guide, un bug à partir d’un test qui échoue, une investigation dans un rapport."
+metaTitle: "Fonctionnalités, bugs et investigations avec un agent"
+---
+
+La plupart des tâches relèvent de trois types. Chacun commence par des pages différentes et se termine à un point différent : une fonctionnalité et un bug se terminent par une pull request qui passe la [définition de terminé](/docs/testing#definition-of-done), et une investigation se termine par un rapport qu’une personne lit avant que quiconque ne modifie le code.
+
+## Ajouter une fonctionnalité [#add-a-feature]
+
+Une fonctionnalité part de la skill [implement-feature](/docs/agents/skills/implement-feature) et du guide du type de code qu’elle ajoute, et l’agent copie l’implémentation de référence que nomme le guide :
+
+| La fonctionnalité ajoute                          | Guide                                                                        |
+| ------------------------------------------------- | ---------------------------------------------------------------------------- |
+| Une table et son module                           | [Ajouter un module](/docs/guides/add-a-module)                               |
+| Une colonne ou un index                           | [Modifier le schéma de la base de données](/docs/guides/database-migrations) |
+| Une opération sur un module                       | [Ajouter un cas d’usage](/docs/guides/add-a-use-case)                        |
+| Une page de la console d’administration           | [Ajouter une page d’administration](/docs/guides/add-an-admin-page)          |
+| Une liste avec tri, filtres et pagination         | [Ajouter une grille de données](/docs/guides/add-a-data-table)               |
+| Un formulaire                                     | [Ajouter un formulaire](/docs/guides/forms-and-validation)                   |
+| Des textes dans chaque langue                     | [Ajouter des messages traduits](/docs/guides/i18n-messages)                  |
+| Un e-mail                                         | [Envoyer un e-mail](/docs/guides/email-templates)                            |
+| Un endpoint pour un autre programme               | [Ajouter une route d’API](/docs/guides/add-an-api-route)                     |
+| Une partie du produit qu’un acheteur peut retirer | [Ajouter une fonctionnalité](/docs/guides/add-a-feature)                     |
+
+Quel que soit le guide, la modification ajoute aussi le parcours à `e2e/data/<feature>.flows.ts` avec son test navigateur, met chaque nouveau texte dans chaque langue et met à jour la documentation, le README et les textes du site qu’elle rend inexacts. Une nouvelle table demande une migration, et `src/integrations/drizzle-orm/migrations/` est soumis à relecture humaine : la tâche donne donc l’accord avant que l’agent n’en écrive une ([Permissions et relecture humaine](/docs/agents/human-review)).
+
+## Corriger un bug [#fix-a-bug]
+
+Une correction commence par reproduire le bug dans l’état que décrit le signalement : le même environnement, la même langue, le même compte et les mêmes données. [Débogage local](/docs/guides/local-debugging) montre comment choisir l’environnement, lire les erreurs du serveur et inspecter les données. L’agent écrit ensuite un test qui échoue à cause du bug, corrige la cause et relance le test ; le test reste dans la modification, pour que le bug ne revienne pas sans que personne le voie. Pour un bug, `AGENTS.md` nomme les skills [investigate-issue](/docs/agents/skills/investigate-issue), puis [fix-bug](/docs/agents/skills/fix-bug), qui contient ces étapes.
+
+La correction modifie le code, jamais le test pour qu’il s’y plie : `AGENTS.md` interdit de traiter un test comme un cas particulier, d’affaiblir une assertion ou de sauter une vérification, et demande à l’agent de s’arrêter et de dire pourquoi quand un test semble faux. Quand la cause se trouve dans une dépendance, la correction est un `bun patch` de ce paquet avec un signalement à ses mainteneurs, jamais le blocage sur une version plus ancienne ([Dépendances](/docs/conventions/dependencies)).
+
+## Investiguer un problème [#investigate-an-issue]
+
+Une investigation répond à une question, comme la raison pour laquelle une page est lente ou un paiement n’a pas activé de licence, et ne modifie pas le code. Elle se termine par un rapport :
+
+- ce que l’agent a lancé et ce que chaque commande a affiché ;
+- la cause, ou les pistes qu’il n’a pas pu écarter et ce qui permettrait de trancher ;
+- la modification qu’il propose, qui devient une tâche à part entière quand une personne est d’accord.
+
+Quand une personne signale un problème sur le site en production, l’agent reproduit l’état que voit cette personne avant de l’expliquer : la même page, la même langue et le même compte, et les mêmes fichiers en cache quand le signalement en dépend. Pour la vitesse, [Performances](/docs/conventions/performance) dit quoi mesurer et comment.
+
+## Pages associées
+
+- [Planifier et confier une modification](/docs/agents/plan-and-prompt)
+- [Les tests et la définition de terminé](/docs/agents/tests-and-done)
+- [Guides](/docs/guides)
+- [Débogage local](/docs/guides/local-debugging)

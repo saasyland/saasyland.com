@@ -1,0 +1,46 @@
+---
+title: "Varios agentes a la vez"
+description: "Cuándo compensan varios agentes en paralelo y cómo comparten una máquina: un worktree, una rama y un puerto de pruebas cada uno, y la cola ordena las fusiones."
+metaDescription: "Cuándo compensan varios agentes en paralelo y cómo comparten una máquina: un worktree, una rama y un puerto cada uno, y la cola de fusión."
+metaTitle: "Varios agentes de código a la vez, sin choques"
+---
+
+Varios agentes pueden trabajar en el repositorio a la vez, cada uno en su tarea. Comparten la máquina, el remoto y `main`, así que cada uno necesita su propia copia de trabajo y su propio puerto de pruebas, y sus ramas solo se encuentran en la cola de fusión.
+
+## Cuándo compensa [#when-it-pays-off]
+
+Varios agentes en paralelo compensan con tareas que no tocan los mismos archivos: una sección de la documentación y la corrección de un error en un módulo, por ejemplo. Dos tareas sobre los mismos archivos chocan en la revisión y en los rebases, y van más rápido una detrás de otra. Da a cada tipo de trabajo un responsable, como un agente para los textos y las traducciones o uno para las dependencias, para que el cambio de un agente no deshaga el de otro, y lee los cambios juntos antes de que entren en la cola.
+
+## Un worktree y una rama cada uno [#a-worktree-and-a-branch-each]
+
+Cada agente tiene su propio worktree de Git en su propia rama, para que ningún agente cambie los archivos que otro, o tu editor, tiene abiertos:
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+```
+
+El hook `post-checkout` instala los hooks de Git y las dependencias del nuevo worktree ([Git y pull requests](/docs/conventions/git-workflow)). Cuando la pull request se haya fusionado, borra el worktree y su rama, porque cada worktree guarda su propio `node_modules` y su salida de build:
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -D fix/locale-links
+```
+
+## Un puerto cada uno, y solo tus propios servidores [#a-port-each]
+
+Las pruebas en el navegador ejecutan el Worker de prueba en un puerto de <RepositoryFact name="testServerFirstPort" /> a <RepositoryFact name="testServerLastPort" />, y dos suites en un mismo puerto probarían la build de la otra. Cada agente ejecuta su suite en un puerto libre propio mediante `PLAYWRIGHT_BASE_URL`; en Claude Code, el hook del inicio de sesión nombra uno. `e2e/global-setup.ts` detiene una ejecución cuando el servidor de su puerto pertenece a otro worktree, y ningún agente detiene ni reutiliza un servidor que no inició ([Ejecutar junto a otros worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)).
+
+## Un trabajo pesado cada vez [#one-heavy-job-at-a-time]
+
+`bun run build:test`, `bun run test:coverage` y una suite del navegador mantienen ocupados los núcleos de la máquina. Dos a la vez tardan más que uno detrás de otro, y los límites de tiempo de las pruebas cuentan tiempo real, así que una prueba puede fallar en una máquina cargada aunque nada esté roto ([Escribir tests](/docs/testing/writing-tests)). Ejecuta un trabajo pesado cada vez en una máquina compartida y deja el resto a la CI: ejecuta cada comprobación en la pull request de todos modos.
+
+## Rebases y la cola [#rebases-and-the-queue]
+
+Cada pull request añade su propio archivo del registro de cambios, así que las pull requests abiertas en paralelo nunca editan la misma entrada. Cuando `main` avanza, una rama sin conflictos no necesita nada: la cola de fusión la prueba sobre el último `main` y sobre las pull requests que van delante. Una rama con conflictos se rebasa sobre `main`, nunca se fusiona con él, y se sube con `git push --force-with-lease`, que se niega a sobrescribir commits subidos desde el último fetch. La cola decide en qué orden llegan las ramas ([Historial lineal](/docs/conventions/git-workflow#linear-history)).
+
+## Páginas relacionadas
+
+- [Configurar tu agente](/docs/agents/set-up)
+- [Git y pull requests](/docs/conventions/git-workflow)
+- [Pruebas en el navegador](/docs/testing/browser-tests)
+- [Lecciones de dirigir un equipo de agentes de programación con IA](/blog/running-ai-coding-agents-in-parallel)

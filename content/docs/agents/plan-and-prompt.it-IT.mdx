@@ -1,0 +1,54 @@
+---
+title: "Pianificare e affidare una modifica"
+description: "Che cosa nomina un compito per un agente di codice, perché l’agente scrive un piano prima del codice e come tenere un compito in una sessione, con il suo stato nei file."
+metaDescription: "Che cosa nomina un compito per un agente di codice, perché l’agente scrive un piano prima del codice e come tenere un compito in una sola sessione."
+metaTitle: "Pianificare e affidare una modifica a un agente di codice"
+---
+
+Un agente porta a termine il compito che riceve, non quello che avevi in mente. Un compito che nomina il risultato, i controlli e i limiti dà una modifica che puoi rivedere in un solo passaggio; un compito che nomina solo dei file dà quei file modificati. Questa pagina mostra che cosa scrivere e quale piano chiedere prima di qualsiasi codice.
+
+## Scrivere il compito [#write-the-task]
+
+Un compito che un agente può portare a termine nomina:
+
+- **Il risultato**, come lo vede una visitatrice, un cliente o un amministratore, invece dei file da modificare.
+- **I flussi** che aggiunge o cambia, con il loro `id` in `e2e/data/<feature>.flows.ts`. Lì è elencato ogni flusso di utenti e amministratori con il test nel browser che lo esegue, quindi un comportamento nuovo riceve un flusso nuovo, e `bun run check:flows` fallisce finché manca il suo test.
+- **I controlli che lo accettano**: la [definizione di fatto](/docs/testing#definition-of-done) e le spec del browser che coprono la modifica.
+- **I percorsi soggetti a revisione umana** che tocca, e se una persona ha dato il via libera per loro. Senza il via libera, l’agente lascia stare quei percorsi e dice di che cosa avrebbero bisogno ([Permessi e revisione umana](/docs/agents/human-review)).
+- **Che cosa non toccare**: i file che appartengono a un altro compito, il comportamento che non deve cambiare e tutto ciò che deciderai più avanti.
+
+Il primo paragrafo di `AGENTS.md` finisce con «The task's instructions override this file», quindi il compito è il posto in cui dai un via libera o restringi la portata per una modifica. Scrivi solo ciò che è proprio del compito: `AGENTS.md` è già caricato, e le sue regole valgono senza ripeterle.
+
+Un esempio di compito che nomina tutte e cinque le cose:
+
+- Aggiungi a ogni pagina di lezione un pulsante «Copia link» che copia l’indirizzo della lezione.
+- Aggiungi il flusso `lesson-copy-link` a `e2e/data/courses.flows.ts`, con il suo test nel browser.
+- Fatto quando la definizione di fatto passa, con le spec delle lezioni.
+- Nessun percorso soggetto a revisione umana.
+- Lascia il player delle lezioni com’è.
+
+## Pianificare prima del codice [#plan-before-code]
+
+Chiedi prima un piano e leggilo prima che l’agente scriva codice. Il piano elenca i file che cambierà, i flussi e i test che aggiungerà, le pagine della documentazione e le lingue che aggiornerà, i percorsi soggetti a revisione umana che toccherebbe e i comandi con cui verificherà la modifica. Correggere un piano costa un messaggio; correggere una modifica finita costa una revisione e una seconda modifica. Un piano mostra anche un via libera mancante prima che esista del codice.
+
+## Indicare le pagine giuste [#point-it-at-the-right-pages]
+
+`AGENTS.md` associa a ogni tipo di compito la skill e le pagine della documentazione da leggere per prime, come la skill [implement-feature](/docs/agents/skills/implement-feature) per una funzionalità o `polar-integration` per i pagamenti. Nominarle nel compito assicura che l’agente le legga. Le convenzioni nominano un riferimento da copiare per ogni tipo di codice, come `src/modules/course` per un modulo e `src/routes/admin.courses.index.tsx` per una route, e una modifica che ne copia uno si adatta al codice che la circonda ([Convenzioni](/docs/conventions)).
+
+## Un compito, una sessione, lo stato nei file [#one-task-one-session]
+
+Inizia ogni compito in una sessione nuova, nel suo worktree. Tieni ciò che servirà più avanti al compito, come il piano, i passi fatti e le domande aperte, in un file o nella pull request invece che nella conversazione: una sessione lunga condensa i messaggi precedenti, e un dettaglio che vive solo lì può andare perso. Un secondo compito riceve una seconda sessione, così parte dai file e non dalle ipotesi del primo.
+
+## Istruzioni che non aiutano [#instructions-that-do-not-help]
+
+- **Ripetere una regola che un controllo già tiene.** Il controllo fallisce che il compito la ripeta o no. Nomina invece il controllo ([I controlli che decidono](/docs/agents/checks)).
+- **Maiuscole ed enfasi.** Non rendono vincolante una regola; un controllo sì.
+- **Un obiettivo di copertura da solo.** La copertura resta comunque al <RepositoryFact name="coverageThreshold" unit="percent" />. Chiedi il comportamento e il suo test, e la copertura segue.
+- **Un regolamento incollato.** Le istruzioni lunghe competono con `AGENTS.md` e la documentazione per l’attenzione dell’agente. Collega piuttosto la pagina.
+
+## Pagine correlate
+
+- [Configurare il tuo agente](/docs/agents/set-up)
+- [Funzionalità, bug e indagini](/docs/agents/features-bugs-investigations)
+- [Convenzioni](/docs/conventions)
+- [Agenti di programmazione AI per il SaaS nel 2026](/blog/ai-coding-agents-repository-readiness)

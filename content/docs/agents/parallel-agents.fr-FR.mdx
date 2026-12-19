@@ -1,0 +1,46 @@
+---
+title: "Plusieurs agents à la fois"
+description: "Quand plusieurs agents en parallèle sont rentables, et comment ils partagent une machine : un worktree, une branche et un port de test chacun, et la file ordonne les fusions."
+metaDescription: "Quand plusieurs agents en parallèle sont rentables, et comment ils partagent une machine : un worktree, une branche et un port chacun, et la file."
+metaTitle: "Plusieurs agents de code à la fois, sans collisions"
+---
+
+Plusieurs agents peuvent travailler sur le dépôt en même temps, chacun sur sa tâche. Ils partagent la machine, le dépôt distant et `main` : chacun a donc besoin de sa propre copie de travail et de son propre port de test, et leurs branches ne se rencontrent que dans la file de fusion.
+
+## Quand c’est rentable [#when-it-pays-off]
+
+Plusieurs agents en parallèle sont rentables pour des tâches qui ne touchent pas les mêmes fichiers : une section de la documentation et la correction d’un bug dans un module, par exemple. Deux tâches sur les mêmes fichiers se heurtent à la relecture et aux rebases, et vont plus vite l’une après l’autre. Donnez à chaque type de travail un seul responsable, comme un agent pour les textes et les traductions ou un pour les dépendances, pour que la modification d’un agent n’annule pas celle d’un autre, et lisez les modifications ensemble avant qu’elles n’entrent dans la file.
+
+## Un worktree et une branche chacun [#a-worktree-and-a-branch-each]
+
+Chaque agent a son propre worktree Git sur sa propre branche, pour qu’aucun agent ne modifie les fichiers qu’un autre, ou votre éditeur, a ouverts :
+
+```sh
+git worktree add ../saasyland-fix-locale -b fix/locale-links main
+```
+
+Le hook `post-checkout` installe les hooks Git et les dépendances du nouveau worktree ([Git et pull requests](/docs/conventions/git-workflow)). Une fois la pull request fusionnée, supprimez le worktree et sa branche, car chaque worktree garde son propre `node_modules` et sa sortie de build :
+
+```sh
+git worktree remove ../saasyland-fix-locale
+git branch -D fix/locale-links
+```
+
+## Un port chacun, et seulement vos propres serveurs [#a-port-each]
+
+Les tests navigateur lancent le Worker de test sur un port de <RepositoryFact name="testServerFirstPort" /> à <RepositoryFact name="testServerLastPort" />, et deux suites sur un même port testeraient le build l’une de l’autre. Chaque agent lance sa suite sur un port libre à lui via `PLAYWRIGHT_BASE_URL` ; dans Claude Code, le hook de démarrage de session en indique un. `e2e/global-setup.ts` arrête une exécution quand le serveur de son port appartient à un autre worktree, et aucun agent n’arrête ni ne réutilise un serveur qu’il n’a pas lancé ([Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)).
+
+## Une tâche lourde à la fois [#one-heavy-job-at-a-time]
+
+`bun run build:test`, `bun run test:coverage` et une suite navigateur occupent chacun les cœurs de la machine. Deux à la fois prennent plus de temps que l’un après l’autre, et les délais des tests comptent le temps réel : un test peut donc échouer sur une machine chargée sans que rien ne soit cassé ([Écrire des tests](/docs/testing/writing-tests)). Lancez une tâche lourde à la fois sur une machine partagée, et laissez le reste à la CI : elle lance de toute façon chaque vérification sur la pull request.
+
+## Les rebases et la file [#rebases-and-the-queue]
+
+Chaque pull request ajoute son propre fichier de journal des modifications : des pull requests ouvertes en parallèle ne modifient donc jamais la même entrée. Quand `main` avance, une branche sans conflit n’a besoin de rien : la file de fusion la teste sur le dernier `main` et sur les pull requests qui la précèdent. Une branche en conflit est rebasée sur `main`, jamais fusionnée avec lui, et poussée avec `git push --force-with-lease`, qui refuse d’écraser des commits poussés depuis le dernier fetch. La file décide de l’ordre dans lequel les branches arrivent ([Historique linéaire](/docs/conventions/git-workflow#linear-history)).
+
+## Pages associées
+
+- [Configurer votre agent](/docs/agents/set-up)
+- [Git et pull requests](/docs/conventions/git-workflow)
+- [Tests navigateur](/docs/testing/browser-tests)
+- [Ce que nous a appris une équipe d’agents de codage IA](/blog/running-ai-coding-agents-in-parallel)

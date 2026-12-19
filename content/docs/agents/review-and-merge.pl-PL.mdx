@@ -1,0 +1,54 @@
+---
+title: "Przegląd, kolejka scalania i lista zmian"
+description: "Jak zielona gałąź agenta trafia do main: lektura diffu, druga lektura, pull request, wpis na liście zmian i kolejka scalania."
+metaTitle: "Przegląd zmiany agenta i kolejka scalania"
+---
+
+Gałąź, której kontrole przechodzą, jest gotowa do przeglądu, a nie do `main`. Ta strona prowadzi ją od lektury diffu przez samego agenta aż do kolejki scalania i mówi, co człowiek czyta, zanim zmiana tam trafi.
+
+## Agent czyta własny diff [#the-agent-reads-its-own-diff]
+
+Przed wypchnięciem agent czyta cały swój diff względem `main` poleceniem `git diff origin/main...HEAD`, tak jak zrobi to recenzent. Szuka tego, czego nie wyłapie żadna kontrola: wartości wpisanej tam, gdzie istnieje stała, komentarza, który wyjaśnia zamiast linkować, tekstu, który brzmi jak tłumaczenie, pliku z innego zadania, pozostałości po debugowaniu i każdej ścieżki wymagającej przeglądu przez człowieka. To, co znajdzie, trafia do zmiany, a nie do raportu. Ten przegląd i [drugi](#a-second-read-in-a-fresh-context) przebiegają według umiejętności [review-change](/docs/agents/skills/review-change).
+
+## Druga lektura w nowym kontekście [#a-second-read-in-a-fresh-context]
+
+Drugi agent, uruchomiony w nowej sesji tylko z zadaniem i diffem, czyta zmianę bez założeń pierwszego agenta. Znajduje to, co ukrywa kontekst autora: wymaganie, które zmiana pominęła, test, który wykonuje wiersz, ale nie sprawdza, co on robi, twierdzenie w dokumentacji, którego kod nie potwierdza. Jego uwagi są radami. Niczego nie zatwierdza i niczego nie blokuje: decydują kontrole i człowiek, który czyta zmianę. GitHub też nie przeprowadza automatycznego przeglądu pull requestów ([Git i pull requesty](/docs/conventions/git-workflow)).
+
+## Pull request [#the-pull-request]
+
+- **Tytuł staje się commitem squash**, w formacie konwencjonalnych commitów bez emoji, na przykład `fix(auth): keep the locale in verification links`. `scripts/enqueue-pr.ts` dodaje emoji, gdy umieszcza pull request w kolejce.
+- **Opis jest zgodny z `.github/pull_request_template.md`**: podsumowanie tego, co się zmieniło i dlaczego, plan testów z poleceniami, które uruchomił agent, i ich wynikami oraz zaktualizowana dokumentacja.
+- **Tekst podaje tylko techniczne powody.** Nigdy nie streszcza rozmowy, nigdy nie mówi, kto poprosił o zmianę ani kto ją zatwierdził, i wymienia każdą ścieżkę wymagającą przeglądu przez człowieka, której dotyka zmiana.
+- **Bez wzmianek o AI.** Ani stopki commita `Co-Authored-By` dla narzędzia AI, ani wiersza „Generated with”, ani w commitach, ani w opisie; hook `commit-msg` odrzuca komunikat commita, który je zawiera ([Hooki Gita](/docs/testing/checks#git-hooks)).
+
+## Wpis na liście zmian [#the-changelog-entry]
+
+Gdy pull request ma już numer, agent dodaje `content/changelog/<number>.<locale>.mdx` we wszystkich językach: listę punktowaną bez daty, która mówi, co zmieniło się dla osób korzystających z kodu, z linkami do stron dokumentacji, których dotyczy. W przebiegu CI pull requesta `bun run check` kończy się błędem, dopóki brakuje wpisu po angielsku, a `check:content` porównuje z nim każde tłumaczenie ([Git i pull requesty](/docs/conventions/git-workflow)).
+
+## Co czyta człowiek [#what-a-person-reads]
+
+Osoba, która przegląda zmianę agenta, czyta w tej kolejności:
+
+1. zadanie i plan, który agent do niego napisał;
+2. raport końcowy agenta: testy, które zmienił, i powód, kontrole, które pominął albo które widział z błędem, oraz to, czego nie dokończył ([Testy i definicja ukończenia](/docs/agents/tests-and-done#the-final-report));
+3. diff, zaczynając od ścieżek wymagających przeglądu przez człowieka;
+4. podgląd pull requesta pod adresem `pr-<number>`, który CI linkuje na początku opisu, przy każdej zmianie widocznej dla odwiedzających.
+
+## Do kolejki scalania [#into-the-merge-queue]
+
+Gdy CI w pull requeście jest zielone, a wpis na liście zmian jest na miejscu, zmiana trafia do kolejki scalania:
+
+```sh
+bun scripts/enqueue-pr.ts 280
+```
+
+Skrypt kończy się błędem przy tytule niezgodnym z formatem commitów, ustawia jako tytuł temat, który napisałby hook commitów, i prosi GitHuba o scalenie pull requesta przez kolejkę, gdy tylko przejdą jego kontrole. Kolejka testuje go ponownie na `main` razem z pull requestami, które są przed nim, a potem łączy go w jeden commit na `main`. Pull request, który nie przejdzie w kolejce, opuszcza ją: agent usuwa przyczynę, wypycha poprawkę i ponownie uruchamia skrypt. Nikt nie scala ręcznie, a ustawienia agentów odrzucają `gh pr merge` ([Scalanie](/docs/conventions/git-workflow#merging), [Kolejka scalania](/docs/testing/ci#merge-queue)).
+
+Umiejętność [ship-change](/docs/agents/skills/ship-change) prowadzi zmianę przez kroki z tej strony, od kontroli z definicji ukończenia i commita aż do kolejki.
+
+## Powiązane strony
+
+- [Git i pull requesty](/docs/conventions/git-workflow)
+- [CI i kolejka scalania](/docs/testing/ci)
+- [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)
+- [Jak przeglądać kod wygenerowany przez AI](/blog/reviewing-ai-generated-code)

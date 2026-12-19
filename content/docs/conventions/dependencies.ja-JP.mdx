@@ -19,7 +19,7 @@ bun run deps:update
 
 1. 十分に時間のたった Vite+ の最新リリースが `package.json` の `vite-plus` より新しい場合は、そのリリースの `vp migrate`。`vite-plus`、`vite` エイリアス、`vitest` をまとめて動かします。
 2. `^` または `~` の範囲で宣言されたすべての依存関係に対する `bun update --latest`。新しいメジャーバージョンを含め、十分に時間のたった最新リリースに移し、範囲の書き方は保ちます。
-3. `bun run skills:update`。[エージェントスキル](/docs/tooling/agent-skills)を各ソースの最新コミットに移し、スキルが説明するパッケージのバージョンを記録します。
+3. `bun run skills:update`。[エージェントスキル](/docs/agents/skills#vendor-skills)を各ソースの最新コミットに移し、スキルが説明するパッケージのバージョンを記録します。
 4. `src/platform/toolchain/github-actions.ts`。`.github/workflows/` と `.github/actions/` の各アクションのリポジトリのリリースタグを `git ls-remote` で読み、最新の安定版リリースを選び、注釈付きタグはコミットまでたどって、各 `uses:` をそのコミットとタグに書き換えます（[CI/CD](/docs/testing/ci)）。
 
 完全一致で固定したバージョンは、どれもこのページに理由があるため変更せず、最後に新しいリリースがある固定パッケージをすべて表示します。スキルが説明するパッケージが前回の `skills:update` 以降に動いている間は `bun run check` が失敗するため、依存関係とスキルがずれることはありません。毎週、`updates.yml` ワークフローが利用できる更新を 1 つの GitHub Issue にまとめます。[CI/CD](/docs/testing/ci#updates) を参照してください。
@@ -128,7 +128,7 @@ Dependabot のアラートは `remotion/package-lock.json` を対象にします
 
 ## 依存関係を追加する
 
-1 つの関心事に使うライブラリを 1 つに保つため、まず `package.json` にすでにあるパッケージでその役割を果たせないかを確認します。ランタイムの依存関係は `bun add` で、ツールは `bun add --dev` で追加し、ベンダーのエージェントスキルが `skills-lock.json` にあればそれを使います（[エージェントスキル](/docs/tooling/agent-skills)を参照）。 ベンダーのスキルが新しいパッケージを説明している場合は、`SKILL_SOURCES`（`src/platform/toolchain/skills.ts`）のそのソースにパッケージを追加し、`bun run skills:update` を実行します。
+1 つの関心事に使うライブラリを 1 つに保つため、まず `package.json` にすでにあるパッケージでその役割を果たせないかを確認します。ランタイムの依存関係は `bun add` で、ツールは `bun add --dev` で追加し、ベンダーのエージェントスキルが `skills-lock.json` にあればそれを使います（[エージェントスキル](/docs/agents/skills#vendor-skills)を参照）。 ベンダーのスキルが新しいパッケージを説明している場合は、`SKILL_SOURCES`（`src/platform/toolchain/skills.ts`）のそのソースにパッケージを追加し、`bun run skills:update` を実行します。
 
 ## 関連ページ
 

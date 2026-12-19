@@ -1,0 +1,54 @@
+---
+title: "Revisão, fila de mesclagem e changelog"
+description: "Como a branch verde de um agente chega à main: uma leitura do diff, uma segunda leitura, o pull request, a entrada do changelog e a fila de mesclagem."
+metaTitle: "Revisar a mudança de um agente e colocá-la na fila"
+---
+
+Uma branch cujas verificações passam está pronta para revisão, não para a `main`. Esta página a acompanha da leitura do diff feita pelo próprio agente até a fila de mesclagem e diz o que uma pessoa lê antes que ela chegue lá.
+
+## O agente lê o próprio diff [#the-agent-reads-its-own-diff]
+
+Antes de enviar, o agente lê o diff inteiro em relação à `main` com `git diff origin/main...HEAD`, do jeito que quem revisa vai ler. Ele procura o que nenhuma verificação pega: um valor digitado onde existe uma constante, um comentário que explica em vez de apontar um link, um texto que soa como tradução, um arquivo de outra tarefa, restos de depuração e cada caminho sob revisão humana. O que ele encontra vai para a mudança, não para o relatório. Esta leitura e a [segunda](#a-second-read-in-a-fresh-context) seguem a skill [review-change](/docs/agents/skills/review-change).
+
+## Uma segunda leitura em um contexto novo [#a-second-read-in-a-fresh-context]
+
+Um segundo agente, iniciado em uma sessão nova só com a tarefa e o diff, lê a mudança sem as suposições do primeiro. Ele encontra o que o contexto do autor esconde: um requisito que a mudança deixou passar, um teste que executa uma linha sem verificar o que ela faz, uma afirmação na documentação que o código não sustenta. As observações dele são conselhos. Ele não aprova nem bloqueia nada: quem decide são as verificações e a pessoa que lê a mudança. O GitHub também não faz revisão automática dos pull requests ([Git e pull requests](/docs/conventions/git-workflow)).
+
+## O pull request [#the-pull-request]
+
+- **O título vira o commit de squash**, no formato dos conventional commits sem o emoji, como `fix(auth): keep the locale in verification links`. O `scripts/enqueue-pr.ts` adiciona o emoji quando coloca o pull request na fila.
+- **A descrição segue `.github/pull_request_template.md`**: um resumo do que mudou e por quê, o plano de testes com os comandos que o agente rodou e os resultados, e a documentação que ele atualizou.
+- **O texto dá só motivos técnicos.** Ele nunca reconta uma conversa, nunca diz quem pediu a mudança ou quem a aprovou, e cita cada caminho sob revisão humana que a mudança toca.
+- **Nenhuma atribuição a IA.** Nenhum trailer `Co-Authored-By` para uma ferramenta de IA e nenhuma linha "Generated with", nem nos commits, nem na descrição; o hook `commit-msg` recusa uma mensagem de commit que traga um deles ([Hooks do Git](/docs/testing/checks#git-hooks)).
+
+## A entrada do changelog [#the-changelog-entry]
+
+Quando o pull request ganha um número, o agente adiciona `content/changelog/<number>.<locale>.mdx` em todos os idiomas: uma lista com marcadores do que mudou para quem usa o código, com links para as páginas da documentação afetadas, sem data. Na execução da CI do pull request, `bun run check` falha enquanto a entrada em inglês não existir, e `check:content` compara cada tradução com ela ([Git e pull requests](/docs/conventions/git-workflow)).
+
+## O que uma pessoa lê [#what-a-person-reads]
+
+A pessoa que revisa a mudança de um agente lê, nesta ordem:
+
+1. a tarefa e o plano que o agente escreveu para ela;
+2. o relatório final do agente: os testes que ele mudou e por quê, as verificações que ele pulou ou viu falhar e o que ficou por fazer ([Testes e a definição de pronto](/docs/agents/tests-and-done#the-final-report));
+3. o diff, começando pelos caminhos sob revisão humana;
+4. o preview do pull request, no endereço `pr-<number>` que a CI coloca no topo da descrição, para qualquer mudança que um visitante possa ver.
+
+## Para a fila de mesclagem [#into-the-merge-queue]
+
+Quando a CI está verde no pull request e a entrada do changelog está lá, a mudança vai para a fila de mesclagem:
+
+```sh
+bun scripts/enqueue-pr.ts 280
+```
+
+O script falha com um título que não segue o formato dos commits, troca o título pelo assunto que o hook de commit escreveria e pede ao GitHub que mescle o pull request pela fila assim que as verificações dele passarem. A fila o testa de novo sobre a `main` e sobre os pull requests à frente dele, depois o junta em um commit na `main`. Um pull request que falha na fila sai dela: o agente corrige a causa, envia e roda o script de novo. Ninguém mescla à mão, e as configurações dos agentes recusam `gh pr merge` ([Mesclagem](/docs/conventions/git-workflow#merging), [Fila de mesclagem](/docs/testing/ci#merge-queue)).
+
+A skill [ship-change](/docs/agents/skills/ship-change) leva uma mudança pelos passos desta página, das verificações da definição de pronto e do commit até a fila.
+
+## Páginas relacionadas
+
+- [Git e pull requests](/docs/conventions/git-workflow)
+- [A CI e a fila de mesclagem](/docs/testing/ci)
+- [Permissões e revisão humana](/docs/agents/human-review)
+- [Como revisar código gerado por IA](/blog/reviewing-ai-generated-code)

@@ -7,7 +7,7 @@ metaDescription: "SaaSy Land への変更の提案方法。Issue で議論し、
 
 1. 大きな変更は、まずバグ報告または機能リクエストのフォームから Issue を作成して議論してください。
 2. `main` からブランチを作成します。
-3. [規約](/docs/conventions)と[アーキテクチャ](/docs/architecture)に従い、ベンダーとの連携を変更する前には対応する[エージェントスキル](/docs/tooling/agent-skills)を読んでください。コーディングエージェントは、リポジトリのルートにある `AGENTS.md` から始めます。Claude Code は `@AGENTS.md` だけを書いた `CLAUDE.md` を通してこのファイルを読みます。どのエージェントもセッションごとに `AGENTS.md` を読み込むため、`bun run check:agent-files` はこれを <RepositoryFact name="agentsFileMaxWords" /> 語以内に保ち、`skills-lock.json` がロックしていないスキル名があるとき、人によるレビューが必要なパスが抜けているとき、`CLAUDE.md` がこれをインポートしなくなったときに失敗します。
+3. [規約](/docs/conventions)と[アーキテクチャ](/docs/architecture)に従い、ベンダーとの連携を変更する前には対応する[エージェントスキル](/docs/agents/skills#vendor-skills)を読んでください。コーディングエージェントは、リポジトリのルートにある `AGENTS.md` から始めます。このファイルと、それを短く保つチェックについては[エージェントを設定する](/docs/agents/set-up#instruction-files)で説明しています。
 4. テストは対象のコードのそばに置き、<RepositoryFact name="coverageThreshold" unit="percent" /> のカバレッジのゲートを維持します。
 5. 以下のチェックを実行します。
 6. [Conventional Commits](/docs/conventions/git-workflow) 形式のメッセージでコミットし、規約に沿ったタイトルでプルリクエストを作成して、そのテンプレートを記入します。

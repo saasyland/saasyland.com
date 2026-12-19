@@ -37,7 +37,7 @@ metaDescription: "ルートファイルがどの URL に対応するか、ルー
 
 デプロイのたびに Worker の静的アセットは置き換わり、Vite は各ファイルに内容に基づく名前を付けるため、デプロイ前に開いたタブはもう存在しないルートのチャンクを要求します。TanStack Start は各ルートのコンポーネントとローダーをそれぞれ別のチャンクに分けます。ローダーのチャンクは router-core が `lazyFn` で読み込み、失敗したインポートをそのままローダーのエラーとしてルートに渡します。TanStack Router の `lazyRouteComponent` は、コンポーネントのチャンクを読み込めないと自分でページを再読み込みしていましたが、リポジトリのパッチにより、失敗したインポートを同じように投げるようになりました（[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)）。どちらの失敗もルートのエラーコンポーネントに届きます。このようなタブで **Blog** をクリックすると、ブログのレイアウトのローダーのチャンクで失敗し、エラーページが表示されていました。
 
-ルーターのデフォルトのエラーコンポーネントである `DefaultError` が、これに対処するようになりました。`src/lib/stale-build.ts` の `isStaleBuildError` は、新しいデプロイが削除したコードをページが実行していることを示すエラーを判別します。
+ルーターのデフォルトのエラーコンポーネントである `DefaultError` が、`useRouteErrorRecovery`（`src/hooks/use-route-error-recovery.ts`） を通じてこれに対処するようになりました。このフックは、エラーページを表示するときにエラーをログに記録し、クエリのエラー境界もリセットします。`src/lib/stale-build.ts` の `isStaleBuildError` は、新しいデプロイが削除したコードをページが実行していることを示すエラーを判別します。
 
 - 失敗した動的インポート。router-core の `isModuleNotFoundError` が Chromium、Firefox、Safari で判別します。
 - チャンクのために Vite がプリロードできなかったファイル（スタイルシートなど）。Vite はこれを `vite:preloadError` イベントで通知します。`getRouter` はブラウザーでルーターを作成した時点から、ページが閉じられるまでこのイベントを監視します（`listenForStaleBuilds`）。

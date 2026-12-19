@@ -20,6 +20,8 @@ import { TierPriceInHours } from "~/src/presentation/components/custom/tier-pric
 
 import { ROUTES } from "~/src/routes"
 
+const LEDGER_TAGS = { ...PRICE_TAGS, hours: () => <TierPriceInHours tier={LICENSE_TIER.CORE} /> }
+
 export const PricingSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.pricing")
   const format = useFormatter()
@@ -66,10 +68,9 @@ export const PricingSection = (): JSX.Element => {
             <p className="text-display-blast text-balance text-foreground">{t("ledger.lead")}</p>
             <p className="text-body text-pretty text-muted-foreground">
               {t.rich("ledger.body", {
-                ...PRICE_TAGS,
+                ...LEDGER_TAGS,
                 ...REPOSITORY_FACTS,
                 hourlyRate: format.number(ILLUSTRATIVE_HOURLY_RATE, CURRENCY_FORMAT),
-                hours: () => <TierPriceInHours tier={LICENSE_TIER.CORE} />,
               })}
             </p>
           </div>

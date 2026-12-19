@@ -15,6 +15,7 @@ import { DATA_GRID_ACTIONS_SIZE, DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presen
 
 import * as download from "~/src/lib/download"
 
+import { ChosenCount } from "~/src/presentation/components/custom/data-grid/__test__/fixtures/chosen-count"
 import {
   PEOPLE,
   type Person,
@@ -262,8 +263,6 @@ describe("data grid paging, density and export", () => {
     })
   })
 })
-
-const ChosenCount = ({ rows }: { readonly rows: readonly Person[] }) => <span>{`${String(rows.length)} chosen`}</span>
 
 describe("data grid selection", () => {
   it("selects a row, then exports and acts on the selection", async () => {

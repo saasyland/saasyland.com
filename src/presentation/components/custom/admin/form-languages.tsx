@@ -1,4 +1,4 @@
-import { type JSX, type ReactNode, useEffect, useState } from "react"
+import { type JSX, type ReactNode, useState } from "react"
 
 import { CircleAlert, CircleCheck, CircleDashed, CircleDot, Filter, Languages, Search } from "lucide-react"
 import { Autocomplete, useFilter } from "react-aria-components"
@@ -210,13 +210,10 @@ const TranslationRows = <TText extends string>({ children, field, languages, que
 
   const { contains } = useFilter({ sensitivity: "base" })
 
-  const { revalidate } = languages
   const text = languages.texts[field]
   const rows = SOURCE_FIRST.filter(
     (locale) => (shown?.get(field)?.has(locale) ?? true) && (contains(t(`locales.${locale}`), query) || contains(locale, query)),
   )
-
-  useEffect(revalidate, [query, revalidate, shown])
 
   return (
     <ul className="flex flex-col divide-y divide-border">
@@ -244,7 +241,11 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
     I18N.SUPPORTED_LOCALES.filter((locale) => !isFilled({ locale, value: languages.texts[field] }))
 
   return (
-    <SheetTrigger>
+    <SheetTrigger
+      onOpenChange={() => {
+        languages.revalidate()
+      }}
+    >
       <Button size="sm" variant="outline">
         <Languages aria-hidden strokeWidth={1.75} />
         {t("open")}
@@ -254,7 +255,12 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
           <SheetTitle>{t("title")}</SheetTitle>
           <SheetDescription>{t("description")}</SheetDescription>
         </SheetHeader>
-        <Tabs className="min-h-0 flex-1 gap-0">
+        <Tabs
+          className="min-h-0 flex-1 gap-0"
+          onSelectionChange={() => {
+            languages.revalidate()
+          }}
+        >
           <div className="flex flex-col gap-3 border-b border-border px-4 pb-3">
             <TabsList aria-label={t("fields")} className="w-full justify-start overflow-x-auto" variant="line">
               {fields.map((field) => (
@@ -277,6 +283,7 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
                   className="h-8 pl-8"
                   onChange={(event) => {
                     setQuery(event.target.value)
+                    languages.revalidate()
                   }}
                   placeholder={t("search")}
                   type="search"
@@ -286,6 +293,7 @@ export const TranslationsSheet = <TText extends string>({ children, fields, lang
               <Toggle
                 isSelected={shown !== undefined}
                 onChange={(isSelected) => {
+                  languages.revalidate()
                   if (!isSelected) {
                     setShown(undefined)
 

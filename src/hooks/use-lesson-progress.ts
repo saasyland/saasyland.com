@@ -1,4 +1,4 @@
-import { useCallback, useRef } from "react"
+import { useRef } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 
@@ -12,6 +12,8 @@ interface LessonProgressOptions {
   readonly enabled: boolean
   readonly lessonId: string
 }
+
+const positionMsAt = (seconds: number): number => Math.round(seconds * MILLISECONDS_PER_SECOND)
 
 export const useLessonProgress = ({ enabled, lessonId }: LessonProgressOptions) => {
   const queryClient = useQueryClient()
@@ -32,37 +34,27 @@ export const useLessonProgress = ({ enabled, lessonId }: LessonProgressOptions) 
     },
   })
 
-  const record = useCallback(
-    (seconds: number) => {
+  const onProgress = (seconds: number): void => {
+    const now = Date.now()
+
+    if (enabled && now - lastSavedAt.current >= LESSON_PROGRESS_SAVE_INTERVAL_MS) {
+      lastSavedAt.current = now
+      mutate({ completed: false, lessonId, positionMs: positionMsAt(seconds) })
+    }
+  }
+
+  const onPause = (seconds: number): void => {
+    if (enabled) {
       lastSavedAt.current = Date.now()
-      mutate({ completed: false, lessonId, positionMs: Math.round(seconds * MILLISECONDS_PER_SECOND) })
-    },
-    [lessonId, mutate],
-  )
+      mutate({ completed: false, lessonId, positionMs: positionMsAt(seconds) })
+    }
+  }
 
-  const save = useCallback(
-    (seconds: number) => {
-      if (enabled && Date.now() - lastSavedAt.current >= LESSON_PROGRESS_SAVE_INTERVAL_MS) {
-        record(seconds)
-      }
-    },
-    [enabled, record],
-  )
-
-  const pause = useCallback(
-    (seconds: number) => {
-      if (enabled) {
-        record(seconds)
-      }
-    },
-    [enabled, record],
-  )
-
-  const complete = useCallback(() => {
+  const onComplete = (): void => {
     if (enabled) {
       mutate({ completed: true, lessonId, positionMs: 0 })
     }
-  }, [enabled, lessonId, mutate])
+  }
 
-  return { complete, pause, save }
+  return { onComplete, onPause, onProgress }
 }

@@ -62,7 +62,7 @@ type Lesson = Course["pageLesson"]
 const CompletionControl = ({ lesson }: { readonly lesson: Lesson }): JSX.Element => {
   const t = useTranslations("pages.courses.lesson")
 
-  const { complete } = useLessonProgress({ enabled: true, lessonId: lesson.id })
+  const { onComplete } = useLessonProgress({ enabled: true, lessonId: lesson.id })
 
   if (lesson.completed) {
     return (
@@ -74,7 +74,7 @@ const CompletionControl = ({ lesson }: { readonly lesson: Lesson }): JSX.Element
   }
 
   return (
-    <Button onPress={complete} size="sm" variant="outline">
+    <Button onPress={onComplete} size="sm" variant="outline">
       <Check aria-hidden className="size-3.5" />
       {t("markComplete")}
     </Button>

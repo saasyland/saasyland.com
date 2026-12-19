@@ -1,0 +1,1 @@
+- Behoben: Die Query-Optionen für Kategorien, Produkte, Videos und die Kennzahlen des Dashboards übergeben `queryOptions` ihren Datentyp nicht mehr, sodass TypeScript jeden Teil ihrer Keys typisiert statt `unknown`; nur die Optionen, die ein `DataGrid` bekommt, behalten ihn, aus dem Grund, den [Datenabruf und Caching](/docs/conventions/data-fetching) nennt.

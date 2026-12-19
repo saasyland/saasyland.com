@@ -1,0 +1,1 @@
+- Fixed: the query options for categories, products, videos and the dashboard figures no longer pass `queryOptions` their data type, so TypeScript types every part of their keys instead of `unknown`; only the options a `DataGrid` takes keep it, for the reason [Data fetching and caching](/docs/conventions/data-fetching) gives.

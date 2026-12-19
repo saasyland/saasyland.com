@@ -135,8 +135,13 @@ const ColumnResizer = <TData extends DataGridRow>({
   const { column } = header
   const resize = header.getResizeHandler()
 
+  const commitSizing = (): void => {
+    table.options.meta?.commitSizing()
+  }
+
   const setSize = (size: number): void => {
     table.setColumnSizing((sizing) => ({ ...sizing, [column.id]: size }))
+    commitSizing()
   }
 
   return (
@@ -171,6 +176,7 @@ const ColumnResizer = <TData extends DataGridRow>({
         draggable={false}
         onDoubleClick={() => {
           column.resetSize()
+          commitSizing()
         }}
         onMouseDown={(event) => {
           event.preventDefault()

@@ -68,6 +68,24 @@ describe("data grid preferences in the browser", () => {
     expect(cookieOf("changes")).toBeUndefined()
   })
 
+  it("shows a previewed change at once and leaves the cookie as it was until the preview is committed", () => {
+    storeCookie({ id: "previewed", value: JSON.stringify({ density: DATA_GRID_DENSITY.COMPACT }) })
+    const { result } = renderHook(() => useDataGridPreferences("previewed"))
+
+    act(() => {
+      result.current.preview({ columnSizing: { email: 240 } })
+    })
+
+    expect(result.current.preferences).toStrictEqual({ columnSizing: { email: 240 }, density: DATA_GRID_DENSITY.COMPACT })
+    expect(JSON.parse(cookieOf("previewed") ?? "")).toStrictEqual({ density: DATA_GRID_DENSITY.COMPACT })
+
+    act(() => {
+      result.current.commit()
+    })
+
+    expect(JSON.parse(cookieOf("previewed") ?? "")).toStrictEqual(result.current.preferences)
+  })
+
   it(`stores a layout of up to ${String(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)} encoded characters and keeps a longer one for the visit only`, () => {
     const { result } = renderHook(() => useDataGridPreferences("bounded"))
     const fits = columnOrderOfLength(DATA_GRID_COOKIE.MAX_VALUE_LENGTH)

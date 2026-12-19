@@ -15,8 +15,10 @@ import {
   type RowSelectionState,
   type SortingState,
   type Updater,
+  type columnResizingState,
   createColumnHelper,
   functionalUpdate,
+  getInitialTableState,
   useTable,
 } from "@tanstack/react-table"
 import { useTranslations } from "use-intl/react"
@@ -127,6 +129,8 @@ const NO_ROWS: never[] = []
 const NO_ORDER: ColumnOrderState = []
 
 const NO_SIZING: ColumnSizingState = {}
+
+const NOT_RESIZING = getInitialTableState(dataGridFeatures).columnResizing
 
 const CLIENT_QUERY_KEY = ["data-grid"]
 
@@ -256,7 +260,8 @@ const useGridLayout = <TData extends DataGridRow>({
   readonly fixed: FixedColumns
   readonly id: string
 }) => {
-  const { preferences, reset, update } = useDataGridPreferences(id)
+  const { commit, preferences, preview, reset, update } = useDataGridPreferences(id)
+  const [columnResizing, setColumnResizing] = useState(NOT_RESIZING)
   const defaults = useMemo(() => ({ columnPinning: defaultPinning(columns), columnVisibility: defaultVisibility(columns) }), [columns])
   const columnPinning = useMemo(
     () => withFixedColumnsPinned({ fixedColumns: fixed, pinning: preferences.columnPinning ?? defaults.columnPinning }),
@@ -270,6 +275,7 @@ const useGridLayout = <TData extends DataGridRow>({
   const columnSizing = preferences.columnSizing ?? NO_SIZING
 
   return {
+    commitSizing: commit,
     density: preferences.density ?? DATA_GRID_DENSITY.COMFORTABLE,
     isChanged: Object.keys(preferences).length > 0,
 
@@ -283,8 +289,16 @@ const useGridLayout = <TData extends DataGridRow>({
       })
     },
 
+    onColumnResizingChange: (updater: Updater<columnResizingState>) => {
+      const next = functionalUpdate(updater, columnResizing)
+      setColumnResizing(next)
+      if (columnResizing.isResizingColumn !== false && next.isResizingColumn === false) {
+        commit()
+      }
+    },
+
     onColumnSizingChange: (updater: Updater<ColumnSizingState>) => {
-      update({ columnSizing: functionalUpdate(updater, columnSizing) })
+      preview({ columnSizing: functionalUpdate(updater, columnSizing) })
     },
 
     onColumnVisibilityChange: (updater: Updater<ColumnVisibilityState>) => {
@@ -302,7 +316,7 @@ const useGridLayout = <TData extends DataGridRow>({
       update({ pageSize })
     },
 
-    state: { columnOrder, columnPinning, columnSizing, columnVisibility },
+    state: { columnOrder, columnPinning, columnResizing, columnSizing, columnVisibility },
   }
 }
 
@@ -604,9 +618,11 @@ const useDataGrid = <TData extends DataGridRow>({
     manualPagination: isServer,
     manualSorting: isServer,
     maxMultiSortColCount: MAX_SORTED_COLUMNS,
+    meta: { commitSizing: layout.commitSizing },
     onColumnFiltersChange: grid.onColumnFiltersChange,
     onColumnOrderChange: layout.onColumnOrderChange,
     onColumnPinningChange: layout.onColumnPinningChange,
+    onColumnResizingChange: layout.onColumnResizingChange,
     onColumnSizingChange: layout.onColumnSizingChange,
     onColumnVisibilityChange: layout.onColumnVisibilityChange,
     onPaginationChange: grid.onPaginationChange,

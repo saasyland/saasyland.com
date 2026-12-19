@@ -169,48 +169,42 @@ export const COURSE_STATUS = {
 空行は関数の手順を区切ります。`code-style/statement-spacing` は、複数行にまたがるブロックの後、ほかの文に続く `return` の前、直後の `if` が確認する宣言の前、そしてオブジェクトやクラスのメンバーのうち一方が複数行のメソッドまたは関数であるときのメンバー間に、空行を求めます。`vp lint --fix` が空行を追加します。`src/server.ts`:
 
 ```ts title="src/server.ts"
-export default {
-  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
-    const url = new URL(request.url)
-    const { pathname, protocol } = url
+const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
+  const url = new URL(request.url)
+  const { pathname, protocol } = url
 
-    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
-    if (handler) {
-      return withSecurityHeaders({
-        response: await handler.fetch(request),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+  if (handler) {
+    return withSecurityHeaders({
+      response: await handler.fetch(request),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    if (isImmutableFile(pathname)) {
-      return withSecurityHeaders({
-        response: await serveImmutableFile({ env, request }),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  if (isImmutableFile(pathname)) {
+    return withSecurityHeaders({
+      response: await serveImmutableFile({ env, request }),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
+  const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
 
-    const moved = findMovedPage(pathname)
-    if (moved) {
-      return withSecurityHeaders({
-        response: redirectToMovedPage({ movedPage: moved, url }),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  const moved = findMovedPage(pathname)
+  if (moved) {
+    return withSecurityHeaders({
+      response: redirectToMovedPage({ movedPage: moved, url }),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    const { policy, response } = await appResponse({ env, request })
-    if (isSelfFramed(pathname)) {
-      return withSelfFraming({ response, securityContext: { policy, protocol } })
-    }
+  const { policy, response } = await appResponse({ env, request })
+  if (isSelfFramed(pathname)) {
+    return withSelfFraming({ response, securityContext: { policy, protocol } })
+  }
 
-    return withSecurityHeaders({ response, securityContext: { policy, protocol } })
-  },
-
-  async scheduled(controller: ScheduledController): Promise<void> {
-    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
-  },
-} satisfies ExportedHandler<Cloudflare.Env>
+  return withSecurityHeaders({ response, securityContext: { policy, protocol } })
+}
 ```
 
 このルールが入れない区切りは、Hooks の間の空行だけです。次のセクションを参照してください。

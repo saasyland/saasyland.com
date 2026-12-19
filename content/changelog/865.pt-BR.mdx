@@ -1,0 +1,1 @@
+- Corrigido: uma requisição que falha antes de o app renderizá-la recebe um `500` do próprio site com todos os cabeçalhos de segurança, em vez da página de erro do Cloudflare, e o log informa o método e o caminho da requisição. Uma tarefa agendada que falha é registrada com o agendamento dela sem parar as outras ([Depuração local](/docs/guides/local-debugging)).

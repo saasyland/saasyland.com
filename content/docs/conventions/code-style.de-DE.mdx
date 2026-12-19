@@ -169,48 +169,42 @@ Eine Funktion mit mehr als einem Parameter nimmt ein Objekt und destrukturiert e
 Eine Leerzeile trennt die Schritte einer Funktion. `code-style/statement-spacing` verlangt sie nach einem Block, der mehrere Zeilen umfasst, vor einem `return`, dem andere Anweisungen vorausgehen, vor einer Deklaration, die das direkt folgende `if` prüft, und zwischen den Elementen eines Objekts oder einer Klasse, wenn eines davon eine mehrzeilige Methode oder Funktion ist. `vp lint --fix` fügt sie ein. `src/server.ts`:
 
 ```ts title="src/server.ts"
-export default {
-  async fetch(request: Request, env: Cloudflare.Env): Promise<Response> {
-    const url = new URL(request.url)
-    const { pathname, protocol } = url
+const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonly request: Request }): Promise<Response> => {
+  const url = new URL(request.url)
+  const { pathname, protocol } = url
 
-    const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
-    if (handler) {
-      return withSecurityHeaders({
-        response: await handler.fetch(request),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  const handler = REQUEST_HANDLERS.find(({ pathPrefix }) => pathname.startsWith(pathPrefix))
+  if (handler) {
+    return withSecurityHeaders({
+      response: await handler.fetch(request),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    if (isImmutableFile(pathname)) {
-      return withSecurityHeaders({
-        response: await serveImmutableFile({ env, request }),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  if (isImmutableFile(pathname)) {
+    return withSecurityHeaders({
+      response: await serveImmutableFile({ env, request }),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
+  const { findMovedPage, redirectToMovedPage } = await import("~/src/lib/moved-pages")
 
-    const moved = findMovedPage(pathname)
-    if (moved) {
-      return withSecurityHeaders({
-        response: redirectToMovedPage({ movedPage: moved, url }),
-        securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
-      })
-    }
+  const moved = findMovedPage(pathname)
+  if (moved) {
+    return withSecurityHeaders({
+      response: redirectToMovedPage({ movedPage: moved, url }),
+      securityContext: { policy: BASE_CONTENT_SECURITY_POLICY, protocol },
+    })
+  }
 
-    const { policy, response } = await appResponse({ env, request })
-    if (isSelfFramed(pathname)) {
-      return withSelfFraming({ response, securityContext: { policy, protocol } })
-    }
+  const { policy, response } = await appResponse({ env, request })
+  if (isSelfFramed(pathname)) {
+    return withSelfFraming({ response, securityContext: { policy, protocol } })
+  }
 
-    return withSecurityHeaders({ response, securityContext: { policy, protocol } })
-  },
-
-  async scheduled(controller: ScheduledController): Promise<void> {
-    await Promise.all(SCHEDULED_TASKS.filter(({ schedule }) => schedule === controller.cron).map(({ run }) => run()))
-  },
-} satisfies ExportedHandler<Cloudflare.Env>
+  return withSecurityHeaders({ response, securityContext: { policy, protocol } })
+}
 ```
 
 Die einzige Leerzeile, die die Regel nicht setzt, ist die zwischen Hooks; siehe den nächsten Abschnitt.

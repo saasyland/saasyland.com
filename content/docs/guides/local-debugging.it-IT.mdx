@@ -30,6 +30,7 @@ bun run dev
 ## Leggi gli errori del server
 
 - Una funzione server che fallisce registra `Server function failed` con l’errore originale nel terminale in cui gira `bun run dev`, oppure in Workers Logs negli ambienti distribuiti. Il browser riceve solo il codice di errore.
+- Una voce il cui `event` è `worker.fetch.failed` significa che il Worker stesso ha lanciato un errore fuori da TanStack Start, per esempio in un request handler o mentre leggeva un file da `ASSETS`. Contiene il metodo, il percorso senza la query string e l’errore, e il visitatore ha ricevuto `500` con gli header di sicurezza. `worker.scheduled-task.failed` contiene la pianificazione Cron di un task pianificato che è fallito e il suo errore; gli altri task di quella pianificazione sono stati eseguiti comunque.
 - `Rate-limit storage unavailable` indica che D1 non era raggiungibile durante un controllo del limite di richieste; la richiesta è stata rifiutata.
 - `[license] <method> <path> failed` indica che una richiesta all’API delle licenze della CLI è fallita sul server, per esempio perché D1 o Polar hanno restituito un errore, e la CLI ha ricevuto `serviceUnavailable`. La voce contiene l’errore con la sua causa e il suo stack, e `[licence key]` al posto della chiave del chiamante.
 - `No messages/<locale>/<namespace>.json` indica che una route dichiara un namespace senza file per quella lingua.

@@ -1,8 +1,11 @@
+import { readFileSync } from "node:fs"
 import type { PluginOption } from "vite-plus"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
+import { analyzeModule } from "~/src/platform/features/module-bindings"
+import { EFFECT_FILES } from "~/src/platform/lint/exception-files"
+import { EFFECT_IMPORTS, LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { LOCAL_STATE } from "~/src/platform/local-server"
 
@@ -45,6 +48,19 @@ const severitySchema = zod.union([zod.literal("error"), zod.tuple([zod.literal("
 const lintBlockSchema = zod.object({ jsPlugins: zod.array(zod.string()), rules: zod.record(zod.string(), zod.unknown()) })
 
 const lintSchema = zod.object({ lint: lintBlockSchema })
+
+const EFFECT_NAMES: ReadonlySet<string> = new Set(EFFECT_IMPORTS.importNames)
+
+const importsEffect = (file: string): boolean =>
+  analyzeModule({ file, source: readFileSync(file, "utf8") }).program.body.some(
+    (statement) =>
+      statement.type === "ImportDeclaration" &&
+      statement.source.value === EFFECT_IMPORTS.name &&
+      statement.specifiers.some(
+        (specifier) =>
+          specifier.type === "ImportSpecifier" && specifier.imported.type === "Identifier" && EFFECT_NAMES.has(specifier.imported.name),
+      ),
+  )
 
 const VITE_PLUS_PLUGIN_PREFIX = "vite-plus:"
 
@@ -216,6 +232,10 @@ describe("the lint exceptions", () => {
 
     expect(listed).toStrictEqual(expect.arrayContaining(expected))
     expect(expected).toStrictEqual(expect.arrayContaining(listed))
+  })
+
+  it("lists in EFFECT_FILES only a file that still imports an effect, so a cleaned file cannot take one back unseen", () => {
+    expect(EFFECT_FILES.filter((file) => !importsEffect(file)).map((file) => `remove ${file} from EFFECT_FILES`)).toStrictEqual([])
   })
 
   it("lists each rule once in each scope", () => {

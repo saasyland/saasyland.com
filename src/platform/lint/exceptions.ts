@@ -107,7 +107,7 @@ const FORWARD_REF_IMPORT = {
   name: "react",
 }
 
-const EFFECT_IMPORTS = {
+export const EFFECT_IMPORTS = {
   importNames: ["useEffect", "useInsertionEffect", "useLayoutEffect"],
   message: "Keep an effect in a src/hooks/use-*.ts hook named after the external system it keeps in sync, and call that hook here.",
   name: "react",

@@ -154,6 +154,7 @@ const PriceField = ({ field, id }: { readonly field: ProductField<string>; reado
         onChange={(event) => {
           field.handleChange(event.target.value)
         }}
+        spellCheck={false}
         value={field.state.value}
       />
       <FieldDescription id={`${id}-hint`}>{t("priceHint", { currency: DEFAULT_CURRENCY_CODE })}</FieldDescription>

@@ -103,7 +103,7 @@
       "title": "Refund this order",
       "description": "Polar returns the amount to the buyer's payment method, with the tax that goes with it. {refundable} can still be refunded. Once a licence order is fully refunded, its licence is marked refunded.",
       "amount": "Amount",
-      "amountHint": "Without tax; Polar adds the tax that goes with it.",
+      "amountHint": "In {currency}, without tax; Polar adds the tax that goes with it.",
       "reason": "Reason",
       "reasons": {
         "customer_request": "The customer asked for it",

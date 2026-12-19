@@ -163,9 +163,10 @@ const AmountField = ({ field, id, refundable }: AmountFieldProps): JSX.Element =
         onChange={(event) => {
           field.handleChange(event.target.value)
         }}
+        spellCheck={false}
         value={field.state.value}
       />
-      <FieldDescription id={`${id}-hint`}>{t("amountHint")}</FieldDescription>
+      <FieldDescription id={`${id}-hint`}>{t("amountHint", { currency: refundable.currency })}</FieldDescription>
       <FieldMessage field={field} id={id} refundable={refundable} />
     </Field>
   )

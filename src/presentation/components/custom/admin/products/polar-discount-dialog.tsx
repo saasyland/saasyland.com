@@ -170,10 +170,11 @@ interface TextFieldProps {
   readonly id: string
   readonly inputMode?: ComponentProps<"input">["inputMode"]
   readonly label: string
+  readonly spellCheck?: ComponentProps<"input">["spellCheck"]
   readonly type?: "date"
 }
 
-const TextField = ({ field, hint, id, inputMode, label, type }: TextFieldProps): JSX.Element => (
+const TextField = ({ field, hint, id, inputMode, label, spellCheck, type }: TextFieldProps): JSX.Element => (
   <Field data-invalid={isFieldInvalid(field)}>
     <FieldLabel htmlFor={id}>{label}</FieldLabel>
     <Input
@@ -186,6 +187,7 @@ const TextField = ({ field, hint, id, inputMode, label, type }: TextFieldProps):
       onChange={(event) => {
         field.handleChange(event.target.value)
       }}
+      spellCheck={spellCheck}
       type={type}
       value={field.state.value}
     />
@@ -284,7 +286,7 @@ const DiscountFormFields = ({
           {(field) => <TextField field={field} hint={t("nameHint")} id={`${id}-name`} label={t("name")} />}
         </form.Field>
         <form.Field name="code">
-          {(field) => <TextField field={field} hint={t("codeHint")} id={`${id}-code`} label={t("code")} />}
+          {(field) => <TextField field={field} hint={t("codeHint")} id={`${id}-code`} label={t("code")} spellCheck={false} />}
         </form.Field>
         <form.Field name="amountType">
           {(field) => (
@@ -311,6 +313,7 @@ const DiscountFormFields = ({
                   id={`${id}-amount`}
                   inputMode="decimal"
                   label={t(`amounts.${amountType}`)}
+                  spellCheck={false}
                 />
               )}
             </form.Field>
@@ -327,7 +330,7 @@ const DiscountFormFields = ({
           {(isRepeating) =>
             isRepeating && (
               <form.Field name="months">
-                {(field) => <TextField field={field} id={`${id}-months`} inputMode="numeric" label={t("months")} />}
+                {(field) => <TextField field={field} id={`${id}-months`} inputMode="numeric" label={t("months")} spellCheck={false} />}
               </form.Field>
             )
           }
@@ -340,6 +343,7 @@ const DiscountFormFields = ({
               id={`${id}-max-redemptions`}
               inputMode="numeric"
               label={t("maxRedemptions")}
+              spellCheck={false}
             />
           )}
         </form.Field>

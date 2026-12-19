@@ -103,7 +103,7 @@
       "title": "この注文を返金",
       "description": "Polar が購入者の支払い方法に、対応する税額とともに金額を返金します。返金できる残額は {refundable} です。ライセンスの注文が全額返金されると、そのライセンスは返金済みになります。",
       "amount": "金額",
-      "amountHint": "税抜き。対応する税額は Polar が加算します。",
+      "amountHint": "税抜き金額（{currency}）。対応する税額は Polar が加算します。",
       "reason": "理由",
       "reasons": {
         "customer_request": "顧客の依頼",

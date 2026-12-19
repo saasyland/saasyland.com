@@ -266,6 +266,26 @@ describe("creating a discount code", () => {
     })
   })
 
+  it("takes a fixed amount typed with its currency sign, with spell checking off for the code and the numbers", async () => {
+    const { user } = renderDiscounts()
+
+    const dialog = await openCreator(user)
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Team offer", user })
+    await fill({ field: within(dialog).getByLabelText(form.code), text: "TEAM6", user })
+    await choose({ dialog, options: [form.type, form.types.fixed], user })
+    await fill({ field: within(dialog).getByLabelText(form.amounts.fixed), text: "$12.50", user })
+    for (const label of [form.code, form.amounts.fixed, form.maxRedemptions]) {
+      expect(within(dialog).getByLabelText(label)).toHaveAttribute("spellcheck", "false")
+    }
+
+    expect(within(dialog).getByLabelText(form.name)).not.toHaveAttribute("spellcheck")
+    await user.click(within(dialog).getByRole("button", { name: form.create }))
+
+    await waitFor(() => {
+      expect(mutations.create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ amount: 12.5 }), expect.anything())
+    })
+  })
+
   it("says what a code still needs before anything goes to Polar", async () => {
     const { user } = renderDiscounts()
 

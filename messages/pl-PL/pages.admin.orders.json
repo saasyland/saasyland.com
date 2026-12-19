@@ -103,7 +103,7 @@
       "title": "Zwrot pieniędzy za zamówienie",
       "description": "Polar zwraca kwotę na metodę płatności kupującego razem z należnym od niej podatkiem. Do zwrotu zostało jeszcze {refundable}. Gdy za zamówienie licencji zwrócono całą kwotę, licencja zostaje oznaczona jako zwrócona.",
       "amount": "Kwota",
-      "amountHint": "Bez podatku; Polar doliczy należny od niej podatek.",
+      "amountHint": "W {currency}, bez podatku; Polar doliczy należny od niej podatek.",
       "reason": "Powód",
       "reasons": {
         "customer_request": "Prośba klienta",

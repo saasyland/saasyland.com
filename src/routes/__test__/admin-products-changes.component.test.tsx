@@ -162,6 +162,23 @@ describe("creating a product", () => {
     })
   })
 
+  it("takes a price typed with its currency sign, with spell checking off", async () => {
+    const { user } = renderProducts()
+
+    await user.click(screen.getByRole("button", { name: actions.new }))
+    const dialog = await screen.findByRole("dialog", { name: form.createTitle })
+    const price = within(dialog).getByLabelText(form.price)
+    expect(price).toHaveAttribute("spellcheck", "false")
+    await fill({ field: within(dialog).getByLabelText(form.name), text: "Course add-on", user })
+    await fill({ field: within(dialog).getByLabelText(form.description), text: "Lifetime access to one course", user })
+    await user.type(price, "$19.50")
+    await user.click(within(dialog).getByRole("button", { name: form.create }))
+
+    await waitFor(() => {
+      expect(mutations.create).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ price: 19.5 }), expect.anything())
+    })
+  })
+
   it("says what a new product still needs before anything goes to Polar, and starts empty again after a cancel", async () => {
     const { user } = renderProducts()
 

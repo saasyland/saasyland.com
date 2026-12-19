@@ -103,7 +103,7 @@
       "title": "Rembourser cette commande",
       "description": "Polar reverse le montant sur le moyen de paiement de l’acheteur, avec la taxe correspondante. Reste à rembourser : {refundable}. Une fois une commande de licence entièrement remboursée, sa licence est marquée comme remboursée.",
       "amount": "Montant",
-      "amountHint": "Hors taxe ; Polar ajoute la taxe correspondante.",
+      "amountHint": "En {currency}, hors taxe ; Polar ajoute la taxe correspondante.",
       "reason": "Motif",
       "reasons": {
         "customer_request": "Demande du client",

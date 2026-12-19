@@ -11,15 +11,16 @@ metaTitle: "Ролі та дозволи: декларації й перевір
 ```ts title="src/integrations/better-auth/auth.access.ts"
 export const APP_STATEMENTS = {
   admin: ["access"],
+  analytics: ["read"],
   auditLog: ["read"],
   blog: ["read", "update", "publish"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
   license: ["assign", "resend", "revoke"],
   newsletter: ["read", "create", "send"],
-  order: ["read", "update", "refund"],
+  order: ["read", "refund"],
   page: ["update"],
-  product: ["create", "read", "update", "delete", "publish"],
+  product: ["create", "read", "update", "delete"],
   settings: ["manage"],
   video: ["read", "delete"],
 } as const
@@ -41,7 +42,7 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` перелічує по одній декларації на ресурс, відсортовані за ресурсом: `admin` і `settings` для адмінпанелі та її налаштувань, `auditLog` для її [журналу аудиту](/docs/features/users-admin#audit-log), `blog` для дописів блогу (`read` для списку й редактора, `update`, щоб зберегти чернетку, і `publish`, щоб відкрити її pull request), `newsletter` для підписників і випусків, `page` для попереднього перегляду головної сторінки в `/preview`, `product` для сторінки продуктів, яка показує каталог Polar, і для модуля продуктів, `category` для сценаріїв використання модуля категорій, яких не використовує жоден екран, `course` і `video` для курсів, а `order` — для замовлень. `license` охоплює [інструменти ліцензій](/docs/features/licences#licence-tools-in-the-admin) адмінпанелі: призначення замовлення обліковому запису, повторне надсилання підтвердження покупки й відкликання ліцензії.
+- `APP_STATEMENTS` перелічує по одній декларації на ресурс, відсортовані за ресурсом: `admin` і `settings` для адмінпанелі та її налаштувань, `auditLog` для її [журналу аудиту](/docs/features/users-admin#audit-log), `blog` для дописів блогу (`read` для списку й редактора, `update`, щоб зберегти чернетку, і `publish`, щоб відкрити її pull request), `newsletter` для підписників і випусків, `page` для попереднього перегляду головної сторінки в `/preview`, `product` для сторінки продуктів, яка показує каталог Polar, і для модуля продуктів, `category` для сценаріїв використання модуля категорій, яких не використовує жоден екран, `course` і `video` для курсів, `order` — для замовлень, а `analytics` — для трафіку й кількості ліцензій. `license` охоплює [інструменти ліцензій](/docs/features/licences#licence-tools-in-the-admin) адмінпанелі: призначення замовлення обліковому запису, повторне надсилання підтвердження покупки й відкликання ліцензії.
 - `defaultStatements` з Better Auth додають ресурси `user` і `session` (наприклад, `user: ["list", "set-role", "ban", "impersonate", "delete"]` і `session: ["list", "revoke"]`).
 - Роль `admin` отримує всі декларації та адміністративні декларації Better Auth. Роль `editor` отримує `admin`, `blog`, `category`, `course`, `newsletter`, `page` і `video`: редактор працює з блогом, курсами й розсилкою в адмінпанелі, відкриває попередній перегляд головної сторінки та ніколи не потрапляє до користувачів, замовлень, продуктів чи профілю компанії. Ролі `customer`, типовій для нових користувачів, не надано жодної.
 - Можливість, яку проєкт пропускає, забирає свої декларації з собою: `src/platform/features/features.ts` їх називає, як-от `APP_STATEMENTS.course`, а правило очищення видаляє їх з об’єкта ([Тестування](/docs/conventions/testing#tests-follow-the-features)).

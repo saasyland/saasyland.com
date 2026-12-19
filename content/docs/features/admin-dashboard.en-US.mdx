@@ -134,7 +134,7 @@ The card lists the <RepositoryFact name="adminPreviewPageSize" /> accounts creat
 
 ### Licences by tier
 
-`getLicenseCounts` (`order: ["read"]`) reads `license` in one query, grouped by `tier` and `status`, and writes nothing. It returns a row for each tier of `LICENSE_TIERS`, in that order, with the number of its licences in each status of `LICENSE_STATUSES`, and zero where a tier has none in a status. The card lists the tiers, each under its name from `components.custom.pricing.json`, with its count in each status beside it. An active licence works in the CLI; a refunded or revoked one no longer does (see [Licences](/docs/features/licences)).
+`getLicenseCounts` (`analytics: ["read"]`) reads `license` in one query, grouped by `tier` and `status`, and writes nothing. It returns a row for each tier of `LICENSE_TIERS`, in that order, with the number of its licences in each status of `LICENSE_STATUSES`, and zero where a tier has none in a status. The card lists the tiers, each under its name from `components.custom.pricing.json`, with its count in each status beside it. An active licence works in the CLI; a refunded or revoked one no longer does (see [Licences](/docs/features/licences)).
 
 ## Real data only
 

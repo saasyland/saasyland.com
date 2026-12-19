@@ -77,7 +77,7 @@ const NAMESPACE = "pages.admin.analytics"
 
 const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
 
-const PERMISSION: Permission = { order: ["read"] }
+const PERMISSION: Permission = { analytics: ["read"], order: ["read"] }
 
 export const Route = createFileRoute("/admin/analytics")({
   validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),

@@ -7,6 +7,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { collectModuleTables } from "~/src/platform/repository-facts-collector"
 import { createContentDirectory } from "~/src/platform/testing/lib/content-directory"
 
+import { APP_STATEMENTS } from "~/src/integrations/better-auth/auth.access"
 import * as SCHEMAS from "~/src/integrations/drizzle-orm/drizzle.schemas"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
@@ -17,6 +18,9 @@ const CORE_FOLDER = "_core"
 const CORE_DIRECTORY = `src/modules/${CORE_FOLDER}`
 const CORE_PAGE = "content/docs/architecture/core.en-US.mdx"
 const CORE_FILE = /^(?:\| |- )`(?<path>[\w-]+\/[\w.-]+\.ts)`/gmu
+
+const GUARDED_OUTSIDE_SERVER_FUNCTIONS = ["admin.access", "page.update"]
+const ANALYTICS_READS = ["get-license-counts", "getTraffic"]
 
 const TABLES = collectModuleTables()
 const USE_CASES = globSync("src/modules/*/use-cases/*.ts").map((path) => basename(path, ".ts"))
@@ -104,5 +108,19 @@ describe("the modules folder", () => {
     expect([...page.matchAll(CORE_FILE)].map(({ groups }) => groups?.["path"] ?? "").toSorted(codeUnitOrder)).toStrictEqual(
       files.toSorted(codeUnitOrder),
     )
+  })
+})
+
+describe("the permission statements", () => {
+  it("are each checked by a server function, apart from admin access, which the admin layout checks, and page update, which the landing preview checks", () => {
+    const declared = Object.entries(APP_STATEMENTS).flatMap(([resource, actions]) => actions.map((action) => `${resource}.${action}`))
+
+    expect(declared.filter((statement) => !TABLES.checkedPermissions.includes(statement))).toStrictEqual(GUARDED_OUTSIDE_SERVER_FUNCTIONS)
+  })
+
+  it("let the traffic and the licence counts be read with analytics: read alone", () => {
+    expect(TABLES.permissions.filter(([, names]) => names.some((name) => ANALYTICS_READS.includes(name)))).toStrictEqual([
+      ['authorized({ analytics: ["read"] })', ANALYTICS_READS],
+    ])
   })
 })

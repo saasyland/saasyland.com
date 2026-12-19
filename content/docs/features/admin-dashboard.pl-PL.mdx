@@ -134,7 +134,7 @@ Karta wymienia <RepositoryFact name="adminPreviewPageSize" /> ostatnio utworzony
 
 ### Licencje według pakietu [#licences-by-tier]
 
-`getLicenseCounts` (`order: ["read"]`) odczytuje `license` jednym zapytaniem, pogrupowanym według `tier` i `status`, i niczego nie zapisuje. Zwraca wiersz dla każdego pakietu z `LICENSE_TIERS`, w tej kolejności, z liczbą jego licencji w każdym statusie z `LICENSE_STATUSES` i zerem tam, gdzie pakiet nie ma żadnej w danym statusie. Karta wymienia pakiety, każdy pod nazwą z `components.custom.pricing.json`, z liczbą licencji w każdym statusie obok. Aktywna licencja działa w CLI, a licencja po zwrocie pieniędzy lub cofnięta już nie (zobacz [Licencje](/docs/features/licences)).
+`getLicenseCounts` (`analytics: ["read"]`) odczytuje `license` jednym zapytaniem, pogrupowanym według `tier` i `status`, i niczego nie zapisuje. Zwraca wiersz dla każdego pakietu z `LICENSE_TIERS`, w tej kolejności, z liczbą jego licencji w każdym statusie z `LICENSE_STATUSES` i zerem tam, gdzie pakiet nie ma żadnej w danym statusie. Karta wymienia pakiety, każdy pod nazwą z `components.custom.pricing.json`, z liczbą licencji w każdym statusie obok. Aktywna licencja działa w CLI, a licencja po zwrocie pieniędzy lub cofnięta już nie (zobacz [Licencje](/docs/features/licences)).
 
 ## Tylko prawdziwe dane [#real-data-only]
 

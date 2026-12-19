@@ -134,7 +134,7 @@ La carte liste les <RepositoryFact name="adminPreviewPageSize" /> derniers compt
 
 ### Licences par forfait [#licences-by-tier]
 
-`getLicenseCounts` (`order: ["read"]`) lit `license` en une seule requête, groupée par `tier` et `status`, et n’écrit rien. Elle renvoie une ligne pour chaque forfait de `LICENSE_TIERS`, dans cet ordre, avec le nombre de ses licences dans chaque statut de `LICENSE_STATUSES`, et zéro là où un forfait n’en a aucune dans un statut. La carte liste les forfaits, chacun sous son nom tiré de `components.custom.pricing.json`, avec à côté son nombre de licences dans chaque statut. Une licence active fonctionne dans la CLI ; une licence remboursée ou révoquée ne fonctionne plus (voir [Licences](/docs/features/licences)).
+`getLicenseCounts` (`analytics: ["read"]`) lit `license` en une seule requête, groupée par `tier` et `status`, et n’écrit rien. Elle renvoie une ligne pour chaque forfait de `LICENSE_TIERS`, dans cet ordre, avec le nombre de ses licences dans chaque statut de `LICENSE_STATUSES`, et zéro là où un forfait n’en a aucune dans un statut. La carte liste les forfaits, chacun sous son nom tiré de `components.custom.pricing.json`, avec à côté son nombre de licences dans chaque statut. Une licence active fonctionne dans la CLI ; une licence remboursée ou révoquée ne fonctionne plus (voir [Licences](/docs/features/licences)).
 
 ## Uniquement des données réelles [#real-data-only]
 

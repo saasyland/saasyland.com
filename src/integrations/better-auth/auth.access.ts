@@ -5,15 +5,16 @@ import { ROLE_CODES, isRole } from "~/src/integrations/better-auth/auth.roles"
 
 export const APP_STATEMENTS = {
   admin: ["access"],
+  analytics: ["read"],
   auditLog: ["read"],
   blog: ["read", "update", "publish"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
   license: ["assign", "resend", "revoke"],
   newsletter: ["read", "create", "send"],
-  order: ["read", "update", "refund"],
+  order: ["read", "refund"],
   page: ["update"],
-  product: ["create", "read", "update", "delete", "publish"],
+  product: ["create", "read", "update", "delete"],
   settings: ["manage"],
   video: ["read", "delete"],
 } as const

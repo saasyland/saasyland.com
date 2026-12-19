@@ -14,7 +14,7 @@ metaTitle: "Analityka bez plików cookie: odsłony i lejek"
 - **Utrzymanie kupujących**: licencje kupione w każdym z ostatnich <RepositoryFact name="buyerRetentionMonths" /> miesięcy oraz to, ile z nich aktywowano, ile użyto do wygenerowania projektu i ile jest nadal aktywnych.
 - **Odpływ**: odsetek subskrypcji aktywnych na początku okresu, które się zakończyły, aktywne subskrypcje z zaplanowanym anulowaniem oraz odsetek zamówień z danego okresu, za które zwrócono pieniądze.
 
-Każda sekcja ładuje się osobno i do czasu nadejścia danych pokazuje swój szkielet. Funkcje serwerowe wywołują `authorized({ order: ["read"] })`, więc odczytać je może tylko administrator.
+Każda sekcja ładuje się osobno i do czasu nadejścia danych pokazuje swój szkielet. Ruch jest odczytywany za `authorized({ analytics: ["read"] })`, a zamówienia lejka, utrzymanie kupujących i odpływ za `authorized({ order: ["read"] })`. Strona wymaga obu deklaracji, a ma je tylko administrator.
 
 ## Co jest liczone [#what-is-counted]
 

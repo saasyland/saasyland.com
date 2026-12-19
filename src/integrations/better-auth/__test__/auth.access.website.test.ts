@@ -11,6 +11,9 @@ describe("the website's access control", () => {
         "admin": [
           "access",
         ],
+        "analytics": [
+          "read",
+        ],
         "auditLog": [
           "read",
         ],
@@ -43,7 +46,6 @@ describe("the website's access control", () => {
         ],
         "order": [
           "read",
-          "update",
           "refund",
         ],
         "page": [
@@ -54,7 +56,6 @@ describe("the website's access control", () => {
           "read",
           "update",
           "delete",
-          "publish",
         ],
         "session": [
           "list",
@@ -94,6 +95,9 @@ describe("the website's roles", () => {
         "admin": [
           "access",
         ],
+        "analytics": [
+          "read",
+        ],
         "auditLog": [
           "read",
         ],
@@ -126,7 +130,6 @@ describe("the website's roles", () => {
         ],
         "order": [
           "read",
-          "update",
           "refund",
         ],
         "page": [
@@ -137,7 +140,6 @@ describe("the website's roles", () => {
           "read",
           "update",
           "delete",
-          "publish",
         ],
         "session": [
           "list",
@@ -217,20 +219,22 @@ describe("the order of the website's access control", () => {
       ["user", [...defaultStatements.user]],
       ["session", [...defaultStatements.session]],
       ["admin", ["access"]],
+      ["analytics", ["read"]],
       ["auditLog", ["read"]],
       ["blog", ["read", "update", "publish"]],
       ["category", ["create", "read", "update", "delete"]],
       ["course", ["create", "read", "update", "delete"]],
       ["license", ["assign", "resend", "revoke"]],
       ["newsletter", ["read", "create", "send"]],
-      ["order", ["read", "update", "refund"]],
+      ["order", ["read", "refund"]],
       ["page", ["update"]],
-      ["product", ["create", "read", "update", "delete", "publish"]],
+      ["product", ["create", "read", "update", "delete"]],
       ["settings", ["manage"]],
       ["video", ["read", "delete"]],
     ])
     expect(Object.keys(ROLES[ROLE_CODES.ADMIN].statements)).toStrictEqual([
       "admin",
+      "analytics",
       "auditLog",
       "blog",
       "category",

@@ -14,7 +14,7 @@ metaTitle: "Statistiche senza cookie: pagine viste e funnel"
 - **Fidelizzazione degli acquirenti**: le licenze acquistate in ciascuno degli ultimi <RepositoryFact name="buyerRetentionMonths" /> mesi e quante di loro sono state attivate, usate per generare un progetto e sono ancora attive.
 - **Abbandono**: la quota degli abbonamenti attivi all’inizio del periodo che sono terminati, gli abbonamenti attivi con disdetta programmata e la quota degli ordini del periodo che sono stati rimborsati.
 
-Ogni sezione si carica per conto suo e mostra il suo scheletro finché non arrivano i dati. Le funzioni server eseguono `authorized({ order: ["read"] })`, quindi solo un amministratore può leggerle.
+Ogni sezione si carica per conto suo e mostra il suo scheletro finché non arrivano i dati. Il traffico si legge dietro `authorized({ analytics: ["read"] })`, e gli ordini del funnel, la fidelizzazione degli acquirenti e l’abbandono dietro `authorized({ order: ["read"] })`. La pagina richiede entrambe le dichiarazioni, che ha solo un amministratore.
 
 ## Cosa viene contato [#what-is-counted]
 

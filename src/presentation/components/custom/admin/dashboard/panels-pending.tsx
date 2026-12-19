@@ -49,7 +49,7 @@ export const DASHBOARD_PANELS = [
   {
     Pending: LicenseCountsPending,
     key: "licenses",
-    permission: { order: ["read"] },
+    permission: { analytics: ["read"] },
     prefetch: (queryClient) => queryClient.query({ ...licenseCountsQuery, staleTime: "static" }),
   },
   {

@@ -134,7 +134,7 @@ Die Karte listet die <RepositoryFact name="adminPreviewPageSize" /> zuletzt erst
 
 ### Lizenzen nach Paket [#licences-by-tier]
 
-`getLicenseCounts` (`order: ["read"]`) liest `license` in einer einzigen Abfrage, gruppiert nach `tier` und `status`, und schreibt nichts. Es gibt für jedes Paket aus `LICENSE_TIERS` in dieser Reihenfolge eine Zeile zurück, mit der Anzahl seiner Lizenzen in jedem Status aus `LICENSE_STATUSES`, und null, wo ein Paket in einem Status keine hat. Die Karte listet die Pakete auf, jedes unter seinem Namen aus `components.custom.pricing.json`, mit seiner Anzahl in jedem Status daneben. Eine aktive Lizenz funktioniert in der CLI, eine erstattete oder widerrufene nicht mehr (siehe [Lizenzen](/docs/features/licences)).
+`getLicenseCounts` (`analytics: ["read"]`) liest `license` in einer einzigen Abfrage, gruppiert nach `tier` und `status`, und schreibt nichts. Es gibt für jedes Paket aus `LICENSE_TIERS` in dieser Reihenfolge eine Zeile zurück, mit der Anzahl seiner Lizenzen in jedem Status aus `LICENSE_STATUSES`, und null, wo ein Paket in einem Status keine hat. Die Karte listet die Pakete auf, jedes unter seinem Namen aus `components.custom.pricing.json`, mit seiner Anzahl in jedem Status daneben. Eine aktive Lizenz funktioniert in der CLI, eine erstattete oder widerrufene nicht mehr (siehe [Lizenzen](/docs/features/licences)).
 
 ## Nur echte Daten [#real-data-only]
 

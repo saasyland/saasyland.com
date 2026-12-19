@@ -8,7 +8,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
 
-import { LocaleSuggestion } from "~/src/presentation/components/custom/locale-suggestion"
+import { LocaleSuggestion } from "~/src/presentation/components/custom/locale/locale-suggestion"
 
 import germanSuggestion from "~/messages/de-DE/locale-suggestion.json"
 import englishSuggestion from "~/messages/en-US/locale-suggestion.json"

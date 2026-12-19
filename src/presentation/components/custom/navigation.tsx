@@ -18,8 +18,8 @@ import { followAttributes } from "~/src/lib/seo"
 import { Separator } from "~/src/presentation/components/shadcn/separator"
 
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
-import { LocaleSuggestion } from "~/src/presentation/components/custom/locale-suggestion"
-import { LocaleGlobe } from "~/src/presentation/components/custom/locale-switcher"
+import { LocaleGlobe } from "~/src/presentation/components/custom/locale/locale-globe"
+import { LocaleSuggestion } from "~/src/presentation/components/custom/locale/locale-suggestion"
 import { MobileMenu, MobileMenuButton } from "~/src/presentation/components/custom/mobile-menu"
 import { SiteEntryLabel } from "~/src/presentation/components/custom/site-entry-label"
 

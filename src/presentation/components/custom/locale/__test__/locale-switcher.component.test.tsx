@@ -16,7 +16,9 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 
-import { LocaleGlobe, LocaleSelect, LocaleSwitcher } from "~/src/presentation/components/custom/locale-switcher"
+import { LocaleGlobe } from "~/src/presentation/components/custom/locale/locale-globe"
+import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
+import { LocaleSwitcher } from "~/src/presentation/components/custom/locale/locale-switcher"
 
 import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json"
 

@@ -21,7 +21,7 @@ import { buttonVariants } from "~/src/presentation/components/shadcn/button"
 
 import { ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { HomeLink } from "~/src/presentation/components/custom/home-link"
-import { LocaleSelect } from "~/src/presentation/components/custom/locale-switcher"
+import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
 import { SiteEntryLabel } from "~/src/presentation/components/custom/site-entry-label"
 
 import { ROUTES } from "~/src/routes"

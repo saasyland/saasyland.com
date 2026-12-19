@@ -8,6 +8,8 @@ const OWN_SOURCE = /^(?:~\/|\.{1,2}\/)/u
 
 const VENDORED_SOURCE = "~/src/presentation/components/shadcn/"
 
+const VENDORED_FILES = "src/presentation/components/shadcn/"
+
 const LOCAL_SOURCE = "./"
 
 const TREE_SOURCES = new Set([
@@ -66,6 +68,32 @@ const innermost = ({ node, sourceCode }: { readonly node: ESTree.Node; readonly 
   }
 
   return node
+}
+
+const isConstant = ({ node, sourceCode }: { readonly node: ESTree.Node; readonly sourceCode: SourceCode }): boolean => {
+  if (node.type === "Literal") {
+    return true
+  }
+
+  if (node.type === "UnaryExpression") {
+    return isConstant({ node: node.argument, sourceCode })
+  }
+
+  if (node.type !== "Identifier") {
+    return false
+  }
+
+  const variable = sourceCode.getScope(node).references.find((reference) => reference.identifier === node)?.resolved
+  const declarator = variable?.defs.at(0)?.node
+
+  return (
+    variable?.scope.type === "module" &&
+    declarator?.type === "VariableDeclarator" &&
+    declarator.parent.type === "VariableDeclaration" &&
+    declarator.parent.kind === "const" &&
+    declarator.init !== null &&
+    isConstant({ node: declarator.init, sourceCode })
+  )
 }
 
 const componentFunctions = (node: ESTree.Node): readonly FunctionNode[] => {
@@ -172,11 +200,19 @@ export const noPassThroughProps = defineRule({
       )
     }
 
+    const isVendoredFile = context.filename.includes(VENDORED_FILES)
+
     const checkProps = ({ fn, props }: { readonly fn: FunctionNode; readonly props: ESTree.ObjectPattern }): void => {
       const isProp = ({ range }: ESTree.Node): boolean => range[0] >= props.range[0] && range[1] <= props.range[1]
-      const defaulted = new Set(
+      const primitiveDefaults = new Set(
         props.properties.flatMap((property) => {
-          if (property.type === "Property" && property.value.type === "AssignmentPattern" && property.value.left.type === "Identifier") {
+          if (
+            isVendoredFile &&
+            property.type === "Property" &&
+            property.value.type === "AssignmentPattern" &&
+            property.value.left.type === "Identifier" &&
+            isConstant({ node: property.value.right, sourceCode })
+          ) {
             return [property.value.left.name]
           }
 
@@ -187,7 +223,12 @@ export const noPassThroughProps = defineRule({
         const prop = variable.identifiers.find((identifier) => isProp(identifier))
 
         const uses = variable.references.filter(({ identifier }) => !variable.identifiers.includes(identifier))
-        if (prop && !defaulted.has(variable.name) && uses.length > 0 && uses.every(({ identifier }) => passesToOwnComponent(identifier))) {
+        if (
+          prop &&
+          !primitiveDefaults.has(variable.name) &&
+          uses.length > 0 &&
+          uses.every(({ identifier }) => passesToOwnComponent(identifier))
+        ) {
           context.report({ data: { name: variable.name }, messageId: "passThrough", node: prop })
         }
       }

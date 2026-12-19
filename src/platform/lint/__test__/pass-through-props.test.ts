@@ -8,8 +8,29 @@ const hookValue = { messageId: "hookValue" }
 
 const CHILD = 'import { Child } from "~/src/presentation/components/custom/child"\n'
 
+const PRIMITIVE = "src/presentation/components/shadcn/dropdown-menu.tsx"
+
+const MENU = 'import { Popover } from "react-aria-components"\nconst Menu = ({ offset }) => <Popover offset={offset} />\n'
+
 tester.run("no-pass-through-props", noPassThroughProps, {
   invalid: [
+    { code: `${CHILD}const Parent = ({ locale = "en-US" }) => <Child locale={locale} />`, errors: [passThrough] },
+    {
+      code: `${MENU}const SubMenu = ({ offset = getCurrentLocale() }) => <Menu offset={offset} />`,
+      errors: [passThrough],
+      filename: PRIMITIVE,
+    },
+    { code: `${MENU}const SubMenu = ({ offset = { x: 1 } }) => <Menu offset={offset} />`, errors: [passThrough], filename: PRIMITIVE },
+    {
+      code: `import { OFFSET } from "~/src/lib/offsets"\n${MENU}const SubMenu = ({ offset = OFFSET }) => <Menu offset={offset} />`,
+      errors: [passThrough],
+      filename: PRIMITIVE,
+    },
+    {
+      code: `let offsetValue = 4\n${MENU}const SubMenu = ({ offset = offsetValue }) => <Menu offset={offset} />`,
+      errors: [passThrough],
+      filename: PRIMITIVE,
+    },
     { code: `${CHILD}const Parent = ({ title }) => <Child title={title} />`, errors: [passThrough] },
     {
       code: `${CHILD}function Parent({ title, count }) {\n  return <Child count={count} title={title} />\n}`,
@@ -66,6 +87,9 @@ tester.run("no-pass-through-props", noPassThroughProps, {
     `${CHILD}const Parent = () => {\n  const { data } = useQuery(getCoursesQuery)\n  return <Child courses={data} />\n}`,
     `${CHILD}const Parent = () => {\n  const [locale, setLocale] = useState(DEFAULT_LOCALE)\n  return <Child locale={locale} onLocaleChange={setLocale} />\n}`,
     `${CHILD}const Parent = ({ issue }) => issue.translations.map((translation) => <Child key={translation.locale} locale={translation.locale} />)`,
-    `${CHILD}const Parent = ({ offset = 4, ...props }) => <Child offset={offset} {...props} />`,
+    {
+      code: `const SUB_CROSS_OFFSET = -3\n${MENU}const SubMenu = ({ crossOffset = SUB_CROSS_OFFSET, offset = 0, placement = "end top" }) => <Menu crossOffset={crossOffset} offset={offset} placement={placement} />`,
+      filename: PRIMITIVE,
+    },
   ],
 })

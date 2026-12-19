@@ -423,8 +423,10 @@ Workflow wydania, konfiguracja Changesets i pola pakietów, które decydują o t
 Weryfikacja nie kończy się na wydaniu. Testy ścieżek użytkownika w serwisie uruchamiają się według harmonogramu <RepositoryFact name="journeySchedule" /> w UTC: kupują licencję w każdym pakiecie w sandboksie Polara na wdrożeniu podglądowym, a potem prowadzą opublikowane CLI, prosto z npm, przez aktywację, limity urządzeń, dezaktywację i zwrot pieniędzy, który kończy licencję:
 
 ```ts title="e2e/deployed/cli.ts"
-const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
 ```
+
+Ścieżka, czyli projekt `deployed`, bierze wydanie z tagu beta, to samo, które instaluje odwiedzający. Testy przeglądarkowe każdego pull requesta uruchamiają zamiast tego wydanie przypięte w `package.json`, więc nowe wydanie nie zmieni ich wyniku.
 
 To ta sama zasada, od której zaczął się ten wpis. Agenci mogą robić wszystko, co jest odwracalne albo co wyłapie późniejszy krok. Kroki, które nie są ani jednym, ani drugim, trzyma człowiek, przez składnik uwierzytelniania, którego agenci nie mogą mieć.
 

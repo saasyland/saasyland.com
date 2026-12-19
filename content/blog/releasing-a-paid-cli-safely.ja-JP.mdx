@@ -391,8 +391,10 @@ concurrency:
 検証は、リリースで終わりません。ウェブサイトのジャーニースイートは、UTC のスケジュール <RepositoryFact name="journeySchedule" /> で実行されます。プレビューのデプロイ上で Polar のサンドボックスを使って各プランを購入し、それから npm から直接取得した公開済みの CLI を使って、有効化、端末数の上限、無効化、そしてライセンスを終わらせる返金までを通します。
 
 ```ts title="e2e/deployed/cli.ts"
-const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
 ```
+
+ジャーニー、つまり `deployed` プロジェクトは、訪問者がインストールする beta タグのリリースを使います。各プルリクエストのブラウザーテストは代わりに `package.json` が固定するリリースを実行するため、新しいリリースが出てもその結果は変わりません。
 
 これは、この記事の出発点にした原則と同じです。エージェントは、元に戻せること、または後のステップが捉えられることなら、何をしてもかまいません。そのどちらでもないステップは、エージェントが持てない要素を通じて、人が持ちます。
 

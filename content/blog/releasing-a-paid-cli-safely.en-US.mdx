@@ -417,8 +417,10 @@ The release workflow, the Changesets configuration and the package fields that d
 Verification does not end at the release. The website’s journey suite runs on the schedule <RepositoryFact name="journeySchedule" /> in UTC: it buys each tier in Polar’s sandbox on the preview deployment, then drives the published CLI, straight from npm, through activation, the machine limits, deactivation and the refund that ends the licence:
 
 ```ts title="e2e/deployed/cli.ts"
-const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
 ```
+
+The journey, the `deployed` project, takes the release on the beta tag, the one a visitor installs. The browser tests of every pull request run the release that `package.json` pins instead, so a new release cannot change their result.
 
 The principle is the one this post started from. Agents may do anything that is reversible, or that a later step will catch. A person holds the steps that are neither, through a factor the agents cannot hold.
 

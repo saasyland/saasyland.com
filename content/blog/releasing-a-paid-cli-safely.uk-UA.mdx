@@ -420,8 +420,10 @@ Workflow релізу, конфігурація Changesets і поля паке�
 Перевірка не закінчується релізом. Набір тестів шляху клієнта на вебсайті працює за розкладом <RepositoryFact name="journeySchedule" /> в UTC: він купує кожен пакет у пісочниці Polar на preview-розгортанні, а потім проводить опублікований CLI, прямо з npm, через активацію, ліміти пристроїв, деактивацію й повернення коштів, яке завершує ліцензію:
 
 ```ts title="e2e/deployed/cli.ts"
-const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
 ```
+
+Шлях клієнта, тобто проєкт `deployed`, бере випуск із тегом beta, той, що встановлює відвідувач. Браузерні тести кожного pull request натомість запускають випуск, закріплений у `package.json`, тож новий випуск не змінить їхнього результату.
 
 Принцип той самий, з якого почався цей допис. Агенти можуть робити все, що оборотне або що впіймає пізніший крок. Людина тримає кроки, які не є ні тим, ні іншим, через фактор, якого агенти мати не можуть.
 

@@ -424,8 +424,10 @@ Der Release-Workflow, die Changesets-Konfiguration und die Paketfelder, die ents
 Die Verifikation endet nicht mit dem Release. Die Journey-Suite der Website läuft nach dem Zeitplan <RepositoryFact name="journeySchedule" /> in UTC: Sie kauft jedes Paket in der Sandbox von Polar auf dem Preview-Deployment und steuert dann die veröffentlichte CLI, direkt von npm, durch die Aktivierung, die Gerätelimits, die Deaktivierung und die Erstattung, die die Lizenz beendet:
 
 ```ts title="e2e/deployed/cli.ts"
-const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
 ```
+
+Die Journey, das Projekt `deployed`, nimmt das Release unter dem Beta-Tag, also das, das ein Besucher installiert. Die Browsertests jedes Pull-Requests führen stattdessen das Release aus, das `package.json` festlegt, sodass ein neues Release ihr Ergebnis nicht ändern kann.
 
 Das Prinzip ist das, mit dem dieser Beitrag begonnen hat. Agenten dürfen alles tun, was umkehrbar ist oder was ein späterer Schritt abfängt. Die Schritte, auf die keins von beidem zutrifft, hält eine Person, über einen Faktor, den die Agenten nicht haben können.
 

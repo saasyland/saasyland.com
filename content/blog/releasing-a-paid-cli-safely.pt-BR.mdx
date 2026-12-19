@@ -422,8 +422,10 @@ O workflow de release, a configuração do Changesets e os campos dos pacotes qu
 A verificação não termina na release. A suíte da jornada do cliente do site roda no agendamento <RepositoryFact name="journeySchedule" /> em UTC: ela compra uma licença de cada pacote no sandbox da Polar no deploy de preview e depois conduz a CLI publicada, direto do npm, pela ativação, pelos limites de máquinas, pela desativação e pelo reembolso que encerra a licença:
 
 ```ts title="e2e/deployed/cli.ts"
-const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
 ```
+
+A jornada, o projeto `deployed`, usa a versão da tag beta, a que um visitante instala. Os testes de navegador de cada pull request executam em vez disso a versão que o `package.json` fixa, então uma nova versão não muda o resultado deles.
 
 O princípio é aquele de onde este post partiu. Os agentes podem fazer qualquer coisa que seja reversível, ou que um passo posterior vá pegar. Uma pessoa guarda os passos que não são nem uma coisa nem outra, por meio de um fator que os agentes não conseguem ter.
 

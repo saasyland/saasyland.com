@@ -16,7 +16,12 @@ const LIMIT = LICENSE_ACTIVATION_LIMITS[TIER]
 const LABEL = "Published CLI workstation"
 
 const machine = async ({ baseURL, name, testInfo }: { readonly baseURL: string | undefined; readonly name: string; readonly testInfo: TestInfo }): Promise<Machine> =>
-  createMachine({ apiUrl: String(baseURL), home: testInfo.outputPath("machines", name), npmCache: testInfo.outputPath("npm-cache") })
+  createMachine({
+    apiUrl: String(baseURL),
+    home: testInfo.outputPath("machines", name),
+    npmCache: testInfo.outputPath("npm-cache"),
+    project: testInfo.project.name,
+  })
 
 test.describe("published CLI", () => {
   test.slow()

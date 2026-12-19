@@ -264,13 +264,14 @@ const machines = async ({
       home: testInfo.outputPath("machines", `ci-${String(slot)}`),
       licenseKey: key,
       npmCache,
+      project: testInfo.project.name,
       repository: ciRepository({ journey, slot }),
     })
 
   return {
     ci: await Promise.all(Array.from({ length: limit - WORKSTATION_SLOT }, async (_, index) => ciMachine(WORKSTATION_SLOT + index + 1))),
     overflow: await ciMachine(limit + 1),
-    workstation: await createMachine({ apiUrl: origin, home: testInfo.outputPath("machines", "workstation"), npmCache }),
+    workstation: await createMachine({ apiUrl: origin, home: testInfo.outputPath("machines", "workstation"), npmCache, project: testInfo.project.name }),
   }
 }
 

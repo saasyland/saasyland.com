@@ -10,8 +10,11 @@ import * as zod from "zod"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
+import { CLI_PACKAGE, CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
+
+import { DEPLOYED_PROJECT } from "~/e2e/playwright.config"
+import manifest from "~/package.json" with { type: "json" }
 
 const ENV = systemExecutable({ name: SYSTEM_EXECUTABLE.ENV })
 
@@ -31,6 +34,12 @@ const CLI_STATUS = {
   ERROR: "error",
   SUCCESS: "success",
 } as const
+
+const CONTRACT_PACKAGE = "@saasyland/stack"
+
+export const PINNED_CLI_SPEC = `${CLI_PACKAGE}@${manifest.dependencies[CONTRACT_PACKAGE]}`
+
+export const publishedCliSpec = (project: string): string => (project === DEPLOYED_PROJECT ? CLI_PACKAGE_SPEC : PINNED_CLI_SPEC)
 
 const CREDENTIALS_PATH = join(CLI_NAME, CREDENTIALS_STORE.FILE)
 const PERMISSION_BITS = 0o777
@@ -54,6 +63,7 @@ const outputSchema = zod.discriminatedUnion("status", [
 const credentialsSchema = apiZodSchemas.credentials.extend({ activationId: apiZodSchemas.activationId })
 
 export interface Machine {
+  readonly cli: string
   readonly env: Readonly<Record<string, string>>
   readonly home: string
 }
@@ -63,6 +73,7 @@ interface MachineOptions {
   readonly home: string
   readonly licenseKey?: string
   readonly npmCache: string
+  readonly project: string
   readonly repository?: string
 }
 
@@ -76,10 +87,11 @@ interface StoredCredentials {
   readonly mode: number
 }
 
-export const createMachine = async ({ apiUrl, home, licenseKey, npmCache, repository }: MachineOptions): Promise<Machine> => {
+export const createMachine = async ({ apiUrl, home, licenseKey, npmCache, project, repository }: MachineOptions): Promise<Machine> => {
   await mkdir(home, { recursive: true })
 
   return {
+    cli: publishedCliSpec(project),
     env: {
       HOME: home,
       PATH: process.env["PATH"] ?? "",
@@ -103,9 +115,9 @@ const readStoredCredentials = async (file: string): Promise<StoredCredentials> =
   mode: (await stat(file)).mode & PERMISSION_BITS,
 })
 
-export const runCli = async ({ inputs, machine: { env, home } }: { readonly inputs: readonly string[]; readonly machine: Machine }): Promise<CliRun> => {
+export const runCli = async ({ inputs, machine: { cli, env, home } }: { readonly inputs: readonly string[]; readonly machine: Machine }): Promise<CliRun> => {
   const variables = Object.entries(env).map(([name, value]) => `${name}=${value}`)
-  const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", CLI_PACKAGE_SPEC, ...inputs, "--json"], { cwd: home })
+  const child = spawn(ENV, ["-i", ...variables, PACKAGE_MANAGER.NPM.exec, "--yes", cli, ...inputs, "--json"], { cwd: home })
   const stdout: Buffer[] = []
   const stderr: Buffer[] = []
   child.stdout.on("data", (chunk: Buffer) => stdout.push(chunk))

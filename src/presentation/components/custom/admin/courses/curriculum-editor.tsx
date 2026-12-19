@@ -101,7 +101,13 @@ const useCurriculumOrder = (editor: Course["editor"]) => {
   const save = useMutation({
     ...reorderCurriculumMutation,
     onError: (error) => toast.error(errorMessage(error)),
-    onSettled: () => queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL }),
+
+    onSettled: async () => {
+      if (queryClient.isMutating({ mutationKey: reorderCurriculumMutation.mutationKey }) === 1) {
+        await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
+      }
+    },
+
     scope: { id: queryKey.join(" ") },
   })
 

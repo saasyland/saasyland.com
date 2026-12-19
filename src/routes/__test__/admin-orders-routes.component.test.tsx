@@ -386,6 +386,12 @@ describe("order page", () => {
     expect(polarValue(polarLabels.fields.discountName)).toHaveTextContent(detail.none)
   })
 
+  it("says that Polar has no name for the customer", async () => {
+    await renderOrder({ polar: adminPolarOrder({ customerName: null }) })
+
+    expect(polarValue(polarLabels.fields.customerName)).toHaveTextContent(detail.none)
+  })
+
   it("says no discount applied when Polar gives a code without a discount's name", async () => {
     await renderOrder({ polar: adminPolarOrder({ discountName: undefined }) })
 

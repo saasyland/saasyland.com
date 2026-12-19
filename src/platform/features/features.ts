@@ -248,7 +248,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/platform/{seed-local-courses,video-pipeline}.ts",
       "src/platform/__test__/{seed-local-courses,video-pipeline}.test.ts",
       "e2e/data/videos.ts",
-      "e2e/fixtures/course-admin.ts",
+      "e2e/fixtures/{course,course-admin}.ts",
       "e2e/fixtures/{attachment,video}/**",
       "e2e/specs/course-*.spec.ts",
       "e2e/specs/courses.spec.ts",

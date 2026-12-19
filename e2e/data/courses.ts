@@ -1,6 +1,9 @@
-import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL } from "~/src/modules/course/course.constants"
+import * as zod from "zod"
+
+import { COURSE_ICON, COURSE_KIND, COURSE_LEVEL, COURSE_STATUS, COURSE_STATUSES } from "~/src/modules/course/course.constants"
 import { LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
-import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { LESSON_ACCESS, LESSON_STATUS, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
+
 import { TEST_VIDEO } from "~/e2e/data/videos"
 
 const FOUNDATIONS = {
@@ -121,3 +124,34 @@ export const TEST_MATERIALS = [
     title: { "en-US": "Webhook checklist" },
   },
 ] as const
+
+export const BUILT_COURSE_PATH = {
+  BUILD: "/__test/courses/build",
+  REMOVE: "/__test/courses/remove",
+} as const
+
+export const BUILT_COURSE_SLUG_PREFIX = "e2e-"
+
+const idSchema = zod.uuid().default(() => crypto.randomUUID())
+
+export const builtLessonSchema = zod.object({
+  id: idSchema,
+  materials: zod.array(zod.string()).default([]),
+  slug: zod.string(),
+  status: zod.enum(LESSON_STATUSES).default(LESSON_STATUS.PUBLISHED),
+  title: zod.string(),
+})
+
+export const builtCourseSlugSchema = zod.string().startsWith(BUILT_COURSE_SLUG_PREFIX)
+
+export const builtCourseSchema = zod.object({
+  chapters: zod.array(zod.object({ id: idSchema, lessons: zod.array(builtLessonSchema), title: zod.string() })),
+  id: idSchema,
+  slug: builtCourseSlugSchema,
+  status: zod.enum(COURSE_STATUSES).default(COURSE_STATUS.PUBLISHED),
+  title: zod.string(),
+})
+
+export type BuiltCourse = zod.infer<typeof builtCourseSchema>
+
+export type BuiltLesson = zod.infer<typeof builtLessonSchema>

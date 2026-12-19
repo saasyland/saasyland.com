@@ -11,6 +11,7 @@ import { ownAddress } from "~/e2e/fixtures/address"
 
 const SERVER_BUILD = join(SERVER_DIR, BUILD_FILES_DIRECTORY)
 export const SERVER_FUNCTION_PATH = "/_serverFn/"
+export const SERVER_FUNCTION_HEADER = { "x-tsr-serverFn": "true" }
 const SERVER_FUNCTION_ENTRY = /id: "(?<id>[\da-f]{64}(?:_\d+)?)",\s*name: "(?<name>\w+)",\s*filename: "(?<file>[^"]+)"/gu
 const GET_FUNCTION = /createServerFn\(\{ method: "GET" \}\)/u
 

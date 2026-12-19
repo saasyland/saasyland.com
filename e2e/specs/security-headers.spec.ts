@@ -10,13 +10,12 @@ import { HTTPS_SECURITY_HEADERS, HTTP_STATUS, IP_ADDRESS_HEADER, SECURITY_HEADER
 import { ROUTES } from "~/src/routes"
 import { ownAddress } from "~/e2e/fixtures/address"
 import { startHttpsProxy } from "~/e2e/fixtures/https-proxy"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { SERVER_FUNCTION_HEADER, SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { expect, test } from "~/e2e/fixtures/test"
 
 const CLIENT_ASSETS = `${CLIENT_DIR}/${BUILD_FILES_DIRECTORY}`
 const SESSION_FUNCTION = "getCurrentSession"
 const REFUSED = "Forbidden"
-const SERVER_FUNCTION_HEADER = { "x-tsr-serverFn": "true" }
 
 const expectSecurityHeaders = ({ label, response }: { readonly label: string; readonly response: APIResponse }): void => {
   const headers = response.headers()

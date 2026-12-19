@@ -10,4 +10,6 @@ export const TEST_ACCOUNTS = [
 
 export const TEST_TWO_FACTOR_SECRET = "KRSXG5CTMVRXEZLUKRSXG5CTMVRXEZLU"
 
+export const TEST_BACKUP_CODES = ["aB3dE-fG5hJ", "kL7mN-pQ9rS"] as const
+
 export const TWO_FACTOR_TEST_EMAILS: readonly string[] = [TEST_ACCOUNTS[0].email]

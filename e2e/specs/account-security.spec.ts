@@ -1,10 +1,13 @@
 import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from "@playwright/test"
 
-import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
-import { TEST_PASSWORD } from "~/e2e/data/accounts"
-import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
-import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
+import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
+
+import { TEST_BACKUP_CODES, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
+import { ownAddress } from "~/e2e/fixtures/address"
+import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
 import {
   expectChangeEmailConfirmation,
   expectDeleteAccountEmail,
@@ -12,11 +15,13 @@ import {
   expectVerificationEmail,
 } from "~/e2e/fixtures/emails"
 import { approveGitHub } from "~/e2e/fixtures/github"
+import { signUpThroughTheApi } from "~/e2e/fixtures/sign-up"
 import { totpCode } from "~/e2e/fixtures/totp"
+import { signInThroughTheApi, turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
+import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
+import { ROUTES } from "~/src/routes"
 
 const DISCONNECT_SETTLE_MS = 3000
 const NEW_PASSWORD = "SecuritySettings456!"
@@ -35,28 +40,36 @@ const clientHeaders = (): Record<string, string> => ({
 const section = ({ page, title }: { readonly page: Page; readonly title: string }): Locator =>
   page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })
 
-const createAccount = async ({
-  authPage,
-  label,
-  page,
-  request,
-}: {
-  readonly authPage: AuthPage
+interface AccountSetup {
+  readonly baseURL: string | undefined
   readonly label: string
   readonly page: Page
   readonly request: APIRequestContext
-}): Promise<string> => {
+}
+
+const createAccount = async ({ baseURL, label, page, request }: AccountSetup): Promise<string> => {
   const email = uniqueEmail(label)
-  await page.setExtraHTTPHeaders(clientHeaders())
-  await authPage.signUp(email, TEST_PASSWORD)
-  await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
-  await page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await expect(page).toHaveURL(/\/app\/?$/u)
-  await authPage.waitForAppReady()
+  await page.context().setExtraHTTPHeaders(clientHeaders())
+  await signUpThroughTheApi({ email, origin: String(baseURL), page, password: TEST_PASSWORD, request })
   return email
 }
 
-const openSettings = async ({ authPage, page, tab }: { readonly authPage: AuthPage; readonly page: Page; readonly tab: SettingsTab }): Promise<void> => {
+const createTwoFactorAccount = async ({ page, request, ...setup }: AccountSetup): Promise<string> => {
+  const email = await createAccount({ ...setup, page, request })
+  await turnOnTestTwoFactor({ email, request })
+  await expireCookieCache(page.context())
+  return email
+}
+
+const openSettings = async ({
+  authPage,
+  page,
+  tab,
+}: {
+  readonly authPage: AuthPage
+  readonly page: Page
+  readonly tab: SettingsTab
+}): Promise<void> => {
   await page.goto(`/app/settings?tab=${tab}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await authPage.waitForAppReady()
   await authPage.waitForHydration(page.getByRole("tabpanel"))
@@ -86,25 +99,26 @@ const signInWith = async ({
 interface Device {
   readonly baseURL: string | undefined
   readonly browser: Browser
+  readonly email: string
+  readonly userAgent?: string
 }
 
-const openDevice = async ({
-  baseURL,
-  browser,
-  email,
-  password = TEST_PASSWORD,
-  userAgent,
-}: Device & {
-  readonly email: string
-  readonly password?: string
-  readonly userAgent?: string
-}): Promise<{ context: BrowserContext; page: Page }> => {
-  const context = await browser.newContext({ ...(baseURL === undefined ? {} : { baseURL }), ...(userAgent === undefined ? {} : { userAgent }) })
+const openDevice = async ({ baseURL, browser, userAgent }: Omit<Device, "email">): Promise<{ context: BrowserContext; page: Page }> => {
+  const context = await browser.newContext({
+    extraHTTPHeaders: clientHeaders(),
+    ...(baseURL === undefined ? {} : { baseURL }),
+    ...(userAgent === undefined ? {} : { userAgent }),
+  })
   await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
-  const page = await context.newPage()
-  await page.setExtraHTTPHeaders(clientHeaders())
-  await signInWith({ email, page, password })
-  return { context, page }
+  return { context, page: await context.newPage() }
+}
+
+const openSignedInDevice = async ({ email, ...device }: Device): Promise<{ context: BrowserContext; page: Page }> => {
+  const opened = await openDevice(device)
+  await signInThroughTheApi({ email, origin: String(device.baseURL), request: opened.context.request })
+  await opened.page.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await expect(opened.page).toHaveURL(/\/app\/?$/u)
+  return opened
 }
 
 const expectSignedOut = async (page: Page): Promise<void> => {
@@ -118,10 +132,14 @@ const signOut = async ({ authPage, page }: { readonly authPage: AuthPage; readon
   await authPage.gotoSignIn()
 }
 
-const openBackupCodeForm = async ({ device, email }: { readonly device: Device; readonly email: string }) => {
-  const opened = await openDevice({ ...device, email })
+const openBackupCodeForm = async ({ email, ...device }: Device): Promise<{ context: BrowserContext; page: Page }> => {
+  const opened = await openDevice(device)
+  await signInThroughTheApi({ email, origin: String(device.baseURL), request: opened.context.request })
+  await opened.page.goto(ROUTES.AUTH.TWO_FACTOR, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(opened.page).toHaveURL(/\/auth\/two-factor/u)
-  await new AuthPage(opened.page).waitForAppReady()
+  const authPage = new AuthPage(opened.page)
+  await authPage.waitForAppReady()
+  await authPage.waitForHydration(opened.page.getByRole("main"))
   await opened.page.getByRole("button", { name: "Use a backup code instead" }).click()
   return opened
 }
@@ -136,16 +154,15 @@ const fillCode = async ({ code, page }: { readonly code: string; readonly page: 
 }
 
 test.describe("account security settings", () => {
-  test("changes the password: every other device is signed out, only the new password signs in, and an email says so", async ({
+  test("lists the account's devices by browser, system and country, this one first", async ({
     authPage,
     baseURL,
     browser,
     page,
     request,
   }, testInfo) => {
-    const email = await createAccount({ authPage, label: "password", page, request })
-    const other = await openDevice({ baseURL, browser, email, userAgent: FIREFOX_ON_WINDOWS })
-    await expect(other.page).toHaveURL(/\/app\/?$/u)
+    const email = await createAccount({ baseURL, label: "devices", page, request })
+    const other = await openSignedInDevice({ baseURL, browser, email, userAgent: FIREFOX_ON_WINDOWS })
 
     await openSettings({ page, authPage, tab: SETTINGS_TAB.SESSIONS })
     const sessions = section({ page, title: "Sessions" })
@@ -158,8 +175,20 @@ test.describe("account security settings", () => {
       expect(await accessibilityViolations(page)).toEqual([])
       await page.screenshot({ fullPage: true, path: testInfo.outputPath(`settings-sessions-${colorScheme}.png`) })
     }
+    await other.context.close()
+  })
 
-    await openSection({ page, title: "Security" })
+  test("changes the password: every other device is signed out, only the new password signs in, and an email says so", async ({
+    authPage,
+    baseURL,
+    browser,
+    page,
+    request,
+  }, testInfo) => {
+    const email = await createAccount({ baseURL, label: "password", page, request })
+    const other = await openSignedInDevice({ baseURL, browser, email, userAgent: FIREFOX_ON_WINDOWS })
+
+    await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
     const password = section({ page, title: "Security" })
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })
@@ -171,7 +200,7 @@ test.describe("account security settings", () => {
     await password.getByRole("button", { name: "Change password" }).click()
     await expect(page.getByText("Your password was changed, and every other device was signed out.")).toBeVisible()
     await openSection({ page, title: "Sessions" })
-    await expect(sessions.getByRole("listitem")).toHaveCount(1)
+    await expect(section({ page, title: "Sessions" }).getByRole("listitem")).toHaveCount(1)
     await expectPasswordChangedEmail({ request, recipient: email })
 
     await expectSignedOut(other.page)
@@ -184,28 +213,40 @@ test.describe("account security settings", () => {
     await expect(page).toHaveURL(/\/app\/?$/u)
   })
 
-  test("signs out one other device, then every other device, and keeps this one signed in", async ({ authPage, baseURL, browser, page, request }) => {
-    const email = await createAccount({ authPage, label: "sessions", page, request })
-    const firefox = await openDevice({ baseURL, browser, email, userAgent: FIREFOX_ON_WINDOWS })
-    const iphone = await openDevice({ baseURL, browser, email, userAgent: SAFARI_ON_IPHONE })
-    await expect(firefox.page).toHaveURL(/\/app\/?$/u)
-    await expect(iphone.page).toHaveURL(/\/app\/?$/u)
+  test("signs out one other device and leaves the rest signed in", async ({ authPage, baseURL, browser, page, request }) => {
+    const email = await createAccount({ baseURL, label: "one-device", page, request })
+    const firefox = await openSignedInDevice({ baseURL, browser, email, userAgent: FIREFOX_ON_WINDOWS })
+    const iphone = await openSignedInDevice({ baseURL, browser, email, userAgent: SAFARI_ON_IPHONE })
 
     await openSettings({ page, authPage, tab: SETTINGS_TAB.SESSIONS })
     const sessions = section({ page, title: "Sessions" })
     await expect(sessions.getByRole("listitem")).toHaveCount(3)
     await sessions.getByRole("button", { name: "Sign out Firefox on Windows" }).click()
-    await page.getByRole("alertdialog", { name: "Sign out Firefox on Windows?" }).getByRole("button", { name: "Sign out", exact: true }).click()
+    await page
+      .getByRole("alertdialog", { name: "Sign out Firefox on Windows?" })
+      .getByRole("button", { name: "Sign out", exact: true })
+      .click()
     await expect(page.getByText("That device is signed out.")).toBeVisible()
     await expect(sessions.getByRole("listitem")).toHaveCount(2)
     await expectSignedOut(firefox.page)
     await iphone.page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(iphone.page).toHaveURL(/\/app\/?$/u)
+    await firefox.context.close()
+    await iphone.context.close()
+  })
 
+  test("signs out every other device and keeps this one signed in", async ({ authPage, baseURL, browser, page, request }) => {
+    const email = await createAccount({ baseURL, label: "other-devices", page, request })
+    const firefox = await openSignedInDevice({ baseURL, browser, email, userAgent: FIREFOX_ON_WINDOWS })
+    const iphone = await openSignedInDevice({ baseURL, browser, email, userAgent: SAFARI_ON_IPHONE })
+
+    await openSettings({ page, authPage, tab: SETTINGS_TAB.SESSIONS })
+    const sessions = section({ page, title: "Sessions" })
     await sessions.getByRole("button", { name: "Sign out other devices" }).click()
     await page.getByRole("alertdialog", { name: "Sign out other devices?" }).getByRole("button", { name: "Sign out other devices" }).click()
     await expect(page.getByText("Every other device is signed out.")).toBeVisible()
     await expect(sessions.getByText("No other device is signed in.")).toBeVisible()
+    await expectSignedOut(firefox.page)
     await expectSignedOut(iphone.page)
     await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/settings/u)
@@ -213,8 +254,13 @@ test.describe("account security settings", () => {
     await iphone.context.close()
   })
 
-  test("changes the account's name, which the sidebar shows at once and keeps after a reload", async ({ authPage, page, request }) => {
-    await createAccount({ authPage, label: "rename", page, request })
+  test("changes the account's name, which the sidebar shows at once and keeps after a reload", async ({
+    authPage,
+    baseURL,
+    page,
+    request,
+  }) => {
+    await createAccount({ baseURL, label: "rename", page, request })
     const newName = `Renamed ${crypto.randomUUID().slice(0, 8)}`
 
     await openSettings({ page, authPage, tab: SETTINGS_TAB.PROFILE })
@@ -230,8 +276,13 @@ test.describe("account security settings", () => {
     await expect(section({ page, title: "Profile" }).getByRole("textbox", { name: "Your name" })).toHaveValue(newName)
   })
 
-  test("changes the email: the old address confirms the change and the new address verifies it", async ({ authPage, page, request }) => {
-    const email = await createAccount({ authPage, label: "old-address", page, request })
+  test("changes the email: the old address confirms the change and the new address verifies it", async ({
+    authPage,
+    baseURL,
+    page,
+    request,
+  }) => {
+    const email = await createAccount({ baseURL, label: "old-address", page, request })
     const newEmail = uniqueEmail("new-address")
 
     await openSettings({ page, authPage, tab: SETTINGS_TAB.PROFILE })
@@ -242,7 +293,9 @@ test.describe("account security settings", () => {
     await address.getByRole("button", { name: "Send the link there" }).click()
     await expect(page.getByText(`a link to confirm the change is on its way to ${email}`, { exact: false })).toBeVisible()
 
-    await page.goto((await expectChangeEmailConfirmation({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto((await expectChangeEmailConfirmation({ request, recipient: email })).toString(), {
+      waitUntil: APP_NAVIGATION_WAIT_UNTIL,
+    })
     await expect(page).toHaveURL(/\/app\/settings/u)
     await page.goto((await expectVerificationEmail({ request, recipient: newEmail })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(page).toHaveURL(/\/app\/settings/u)
@@ -251,14 +304,14 @@ test.describe("account security settings", () => {
     await expect(section({ page, title: "Profile" }).getByText("Verified", { exact: true })).toBeVisible()
   })
 
-  test("turns on two-factor authentication, replaces the backup codes, signs in with a code and once with each new backup code, and turns it off", async ({
+  test("turns on two-factor authentication with a code from the setup key, shows the backup codes to save, and asks for a code at the next sign-in", async ({
     authPage,
     baseURL,
     browser,
     page,
     request,
   }, testInfo) => {
-    const email = await createAccount({ authPage, label: "two-factor", page, request })
+    const email = await createAccount({ baseURL, label: "two-factor", page, request })
     await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
     const twoFactor = section({ page, title: "Security" })
     await expect(twoFactor.getByText("Off", { exact: true })).toBeVisible()
@@ -276,43 +329,71 @@ test.describe("account security settings", () => {
 
     const codesDialog = page.getByRole("dialog", { name: "Save your backup codes" })
     await expect(codesDialog.getByRole("listitem")).toHaveCount(10)
-    const [replacedCode = ""] = await codesDialog.getByRole("listitem").allInnerTexts()
     await expect(codesDialog.getByRole("link", { name: "Download" })).toHaveAttribute("download", /backup-codes\.txt$/u)
     await codesDialog.getByRole("button", { name: "I've saved them" }).click()
     await expect(twoFactor.getByText("On", { exact: true })).toBeVisible()
 
-    await twoFactor.getByRole("button", { name: "New backup codes" }).click()
-    const regenerate = page.getByRole("dialog", { name: "Create new backup codes" })
-    await regenerate.getByLabel("Current password").fill(TEST_PASSWORD)
-    await regenerate.getByRole("button", { name: "Create new codes" }).click()
-    await expect(codesDialog.getByRole("listitem")).toHaveCount(10)
-    const [firstCode = "", secondCode = ""] = await codesDialog.getByRole("listitem").allInnerTexts()
-    expect(firstCode).not.toBe(replacedCode)
-    await codesDialog.getByRole("button", { name: "I've saved them" }).click()
-
-    const withCode = await openDevice({ baseURL, browser, email })
+    const withCode = await openDevice({ baseURL, browser })
+    await signInWith({ email, page: withCode.page, password: TEST_PASSWORD })
     await expect(withCode.page).toHaveURL(/\/auth\/two-factor/u)
     await new AuthPage(withCode.page).waitForAppReady()
     await fillCode({ page: withCode.page, code: totpCode({ secret: setupKey }) })
     await withCode.page.getByTestId("two-factor-form-submit-button").click()
     await expect(withCode.page).toHaveURL(/\/app\/?$/u)
     await withCode.context.close()
+  })
 
-    const withBackupCode = await openBackupCodeForm({ device: { baseURL, browser }, email })
-    await submitBackupCode({ page: withBackupCode.page, code: replacedCode })
-    await expect(withBackupCode.page.getByText(authErrors.invalidBackupCode)).toBeVisible()
+  test("creates new backup codes, which replace every old one", async ({ authPage, baseURL, browser, page, request }) => {
+    const [oldCode] = TEST_BACKUP_CODES
+    const email = await createTwoFactorAccount({ baseURL, label: "new-codes", page, request })
+    await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
+    await section({ page, title: "Security" }).getByRole("button", { name: "New backup codes" }).click()
+    const regenerate = page.getByRole("dialog", { name: "Create new backup codes" })
+    await regenerate.getByLabel("Current password").fill(TEST_PASSWORD)
+    await regenerate.getByRole("button", { name: "Create new codes" }).click()
+    const codesDialog = page.getByRole("dialog", { name: "Save your backup codes" })
+    await expect(codesDialog.getByRole("listitem")).toHaveCount(10)
+    const newCodes = await codesDialog.getByRole("listitem").allInnerTexts()
+    expect(newCodes).not.toContain(oldCode)
+    await codesDialog.getByRole("button", { name: "I've saved them" }).click()
+
+    const [newCode = ""] = newCodes
+    const device = await openBackupCodeForm({ baseURL, browser, email })
+    await submitBackupCode({ page: device.page, code: oldCode })
+    await expect(device.page.getByText(authErrors.invalidBackupCode)).toBeVisible()
+    await submitBackupCode({ page: device.page, code: newCode })
+    await expect(device.page).toHaveURL(/\/app\/?$/u)
+    await device.context.close()
+  })
+
+  test("signs in once with each backup code", async ({ baseURL, browser, page, request }) => {
+    const [firstCode, secondCode] = TEST_BACKUP_CODES
+    const email = await createTwoFactorAccount({ baseURL, label: "backup-codes", page, request })
+    const withBackupCode = await openBackupCodeForm({ baseURL, browser, email })
     await submitBackupCode({ page: withBackupCode.page, code: firstCode })
     await expect(withBackupCode.page).toHaveURL(/\/app\/?$/u)
     await withBackupCode.context.close()
 
-    const withUsedCode = await openBackupCodeForm({ device: { baseURL, browser }, email })
+    const withUsedCode = await openBackupCodeForm({ baseURL, browser, email })
     await submitBackupCode({ page: withUsedCode.page, code: firstCode })
     await expect(withUsedCode.page.getByText(authErrors.invalidBackupCode)).toBeVisible()
     await expect(withUsedCode.page).toHaveURL(/\/auth\/two-factor/u)
     await submitBackupCode({ page: withUsedCode.page, code: secondCode })
     await expect(withUsedCode.page).toHaveURL(/\/app\/?$/u)
     await withUsedCode.context.close()
+  })
 
+  test("turns off two-factor authentication, after which the password alone signs in", async ({
+    authPage,
+    baseURL,
+    browser,
+    page,
+    request,
+  }) => {
+    const email = await createTwoFactorAccount({ baseURL, label: "two-factor-off", page, request })
+    await openSettings({ page, authPage, tab: SETTINGS_TAB.SECURITY })
+    const twoFactor = section({ page, title: "Security" })
+    await expect(twoFactor.getByText("On", { exact: true })).toBeVisible()
     await twoFactor.getByRole("button", { name: "Turn off" }).click()
     const disable = page.getByRole("dialog", { name: "Turn off two-factor authentication" })
     await disable.getByLabel("Current password").fill(TEST_PASSWORD)
@@ -320,17 +401,14 @@ test.describe("account security settings", () => {
     await expect(page.getByText("Two-factor authentication is off.")).toBeVisible()
     await expect(twoFactor.getByText("Off", { exact: true })).toBeVisible()
 
-    const withoutCode = await openDevice({ baseURL, browser, email })
+    const withoutCode = await openDevice({ baseURL, browser })
+    await signInWith({ email, page: withoutCode.page, password: TEST_PASSWORD })
     await expect(withoutCode.page).toHaveURL(/\/app\/?$/u)
     await withoutCode.context.close()
   })
 
-  test("connects and disconnects GitHub, and keeps the only way an account signs in until it sets a password", async ({
-    authPage,
-    page,
-    request,
-  }) => {
-    await createAccount({ authPage, label: "connected", page, request })
+  test("connects GitHub from Settings and disconnects it after a confirmation", async ({ authPage, baseURL, page, request }) => {
+    await createAccount({ baseURL, label: "connected", page, request })
     await approveGitHub({ page, identity: { email: uniqueEmail("github"), id: Math.floor(Math.random() * 1e9) + 1, name: "Octo Cat" } })
     await openSettings({ page, authPage, tab: SETTINGS_TAB.CONNECTED_ACCOUNTS })
     const accounts = section({ page, title: "Connected accounts" })
@@ -344,7 +422,9 @@ test.describe("account security settings", () => {
     await authPage.waitForHydration(accounts)
     await expect(github).toContainText("Connected")
     const disconnect = github.getByRole("button", { name: "Disconnect GitHub" })
-    const confirmDisconnect = page.getByRole("alertdialog", { name: "Disconnect GitHub?" }).getByRole("button", { name: "Disconnect", exact: true })
+    const confirmDisconnect = page
+      .getByRole("alertdialog", { name: "Disconnect GitHub?" })
+      .getByRole("button", { name: "Disconnect", exact: true })
     await expect(async () => {
       if (!(await confirmDisconnect.isVisible()) && (await disconnect.isVisible())) {
         await disconnect.click()
@@ -355,13 +435,18 @@ test.describe("account security settings", () => {
     await expect(page.getByText("GitHub is disconnected.")).toBeVisible()
     await openSection({ page, title: "Security" })
     await expect(section({ page, title: "Security" }).getByLabel("Current password")).toBeVisible()
+  })
 
-    await signOut({ page, authPage })
+  test("signs a visitor in with GitHub and keeps it as the only way in until the account sets a password", async ({ authPage, page }) => {
     const githubEmail = uniqueEmail("github-only")
+    await page.context().setExtraHTTPHeaders(clientHeaders())
+    await authPage.gotoSignIn()
     await approveGitHub({ page, identity: { email: githubEmail, id: Math.floor(Math.random() * 1e9) + 1, name: "Git Hub" } })
     await authPage.oauthGitHubButton().click()
     await expect(page).toHaveURL(/\/app\/?$/u)
     await openSettings({ page, authPage, tab: SETTINGS_TAB.CONNECTED_ACCOUNTS })
+    const accounts = section({ page, title: "Connected accounts" })
+    const github = accounts.getByRole("listitem").filter({ hasText: "GitHub" })
     await expect(github.getByRole("button", { name: "Disconnect GitHub" })).toHaveCount(0)
     await expect(accounts.getByText("This is the only way you sign in.", { exact: false })).toBeVisible()
     await openSection({ page, title: "Security" })
@@ -374,7 +459,7 @@ test.describe("account security settings", () => {
     await expect(page.getByText("Your password was set, and every other device was signed out.")).toBeVisible()
     await openSection({ page, title: "Connected accounts" })
     await github.getByRole("button", { name: "Disconnect GitHub" }).click()
-    await confirmDisconnect.click()
+    await page.getByRole("alertdialog", { name: "Disconnect GitHub?" }).getByRole("button", { name: "Disconnect", exact: true }).click()
     await expect(github).toContainText("Not connected")
 
     await signOut({ page, authPage })
@@ -382,8 +467,13 @@ test.describe("account security settings", () => {
     await expect(page).toHaveURL(/\/app\/?$/u)
   })
 
-  test("deletes the account through the emailed link, after which its address no longer signs in", async ({ authPage, page, request }, testInfo) => {
-    const email = await createAccount({ authPage, label: "delete", page, request })
+  test("deletes the account through the emailed link, after which its address no longer signs in", async ({
+    authPage,
+    baseURL,
+    page,
+    request,
+  }, testInfo) => {
+    const email = await createAccount({ baseURL, label: "delete", page, request })
     await openSettings({ page, authPage, tab: SETTINGS_TAB.ACCOUNT })
     for (const colorScheme of COLOR_SCHEMES) {
       await page.emulateMedia({ colorScheme })

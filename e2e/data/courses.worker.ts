@@ -1,15 +1,27 @@
+import { eq } from "drizzle-orm"
 import { drizzle } from "drizzle-orm/d1"
 
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { FIRST_POSITION } from "~/src/modules/_core/constants/ordering"
 import { MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
-import { LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
+import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
+import { nextPosition } from "~/src/modules/_core/utils/ordering"
+import { chapter } from "~/src/modules/chapter/chapter.schema"
+import { course } from "~/src/modules/course/course.schema"
+import { LESSON_ATTACHMENT_DOWNLOAD_TTL_SECONDS, LESSON_ATTACHMENT_KIND } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { signDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
-import { attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
+import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
+import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
+import { lesson } from "~/src/modules/lesson/lesson.schema"
 import { finishEncodingQueries, queuedUploadsQuery } from "~/src/modules/video-upload/video-upload.encoder"
 import { videoTitle } from "~/src/modules/video-upload/video-upload.files"
 import { videoDirectory } from "~/src/modules/video/video.files"
 import { PLAYBACK_TTL_SECONDS, createPlayback } from "~/src/modules/video/video.playback"
 import { videoZodSchemas } from "~/src/modules/video/video.zod"
-import { TEST_MATERIALS } from "~/e2e/data/courses"
+
+import { BUILT_COURSE_PATH, type BuiltCourse, TEST_MATERIALS, builtCourseSchema, builtCourseSlugSchema } from "~/e2e/data/courses"
 import { TEST_VIDEO } from "~/e2e/data/videos"
 import { TEST_WORKER_KIND, type TestWorkerEntry } from "~/e2e/data/worker"
 
@@ -18,33 +30,161 @@ const [workbook] = TEST_MATERIALS
 const signedBefore = ({ now, ttlSeconds }: { readonly now: number; readonly ttlSeconds: number }): number =>
   now - (ttlSeconds + SECONDS_PER_HOUR) * MILLISECONDS_PER_SECOND
 
-const signedPaths = async ({ download, playback, secret }: { readonly download: number; readonly playback: number; readonly secret: string }) => ({
+const signedPaths = async ({
+  download,
+  playback,
+  secret,
+}: {
+  readonly download: number
+  readonly playback: number
+  readonly secret: string
+}) => ({
   download: await signDownload({
     attachmentId: workbook.id,
     now: download,
     objectKey: attachmentObjectKey({ attachmentId: workbook.id, fileName: workbook.fileName }),
     secret,
   }),
-  playlist: (await createPlayback({ now: playback, secret, video: { captionLocales: [...TEST_VIDEO.captionLocales], id: TEST_VIDEO.id } })).src,
+  playlist: (await createPlayback({ now: playback, secret, video: { captionLocales: [...TEST_VIDEO.captionLocales], id: TEST_VIDEO.id } }))
+    .src,
 })
+
+const copyObject = async ({
+  bucket,
+  from,
+  to,
+}: {
+  readonly bucket: R2Bucket
+  readonly from: string
+  readonly to: string
+}): Promise<number> => {
+  const object = await bucket.get(from)
+  if (object === null) {
+    throw new Error(`The test bucket has no object at ${from}`)
+  }
+  const httpMetadata = new Headers()
+  object.writeHttpMetadata(httpMetadata)
+  await bucket.put(to, object.body, { httpMetadata })
+  return object.size
+}
 
 const copyFixture = async ({ bucket, videoId }: { readonly bucket: R2Bucket; readonly videoId: string }): Promise<number> => {
   const source = videoDirectory(TEST_VIDEO.id)
   const { objects } = await bucket.list({ prefix: source })
-  const copies = objects.map(async ({ key }) => {
-    const object = await bucket.get(key)
-    if (object !== null) {
-      const httpMetadata = new Headers()
-      object.writeHttpMetadata(httpMetadata)
-      await bucket.put(`${videoDirectory(videoId)}${key.slice(source.length)}`, object.body, { httpMetadata })
-    }
-    return object?.size ?? 0
-  })
+  const copies = objects.map(({ key }) => copyObject({ bucket, from: key, to: `${videoDirectory(videoId)}${key.slice(source.length)}` }))
 
   return (await Promise.all(copies)).reduce((total, size) => total + size, 0)
 }
 
+const localized = (text: string): LocalizedText => ({ [I18N.DEFAULT_LOCALE]: text })
+
+const buildMaterial = async ({
+  bucket,
+  lessonId,
+  position,
+  title,
+}: {
+  readonly bucket: R2Bucket
+  readonly lessonId: string
+  readonly position: number
+  readonly title: string
+}) => {
+  const id = crypto.randomUUID()
+  const objectKey = attachmentObjectKey({ attachmentId: id, fileName: workbook.fileName })
+  const sizeBytes = await copyObject({
+    bucket,
+    from: attachmentObjectKey({ attachmentId: workbook.id, fileName: workbook.fileName }),
+    to: objectKey,
+  })
+
+  return {
+    contentType: attachmentContentType(workbook.fileName),
+    id,
+    kind: LESSON_ATTACHMENT_KIND.FILE,
+    lessonId,
+    objectKey,
+    position,
+    sizeBytes,
+    title: localized(title),
+  }
+}
+
+const buildCourse = async ({ built, env: { DB, MEDIA } }: { readonly built: BuiltCourse; readonly env: Cloudflare.Env }): Promise<void> => {
+  const database = drizzle(DB)
+  const { chapters, id: courseId, slug, status, title } = built
+  const lessons = chapters.flatMap((parent) =>
+    parent.lessons.map((entry, index) => ({ ...entry, chapterId: parent.id, position: index + FIRST_POSITION })),
+  )
+  const [positions, materials] = await Promise.all([
+    database.select({ position: course.position }).from(course),
+    Promise.all(
+      lessons.flatMap((entry) =>
+        entry.materials.map((material, index) =>
+          buildMaterial({ bucket: MEDIA, lessonId: entry.id, position: index + FIRST_POSITION, title: material }),
+        ),
+      ),
+    ),
+  ])
+
+  await database.batch([
+    database
+      .insert(course)
+      .values({ id: courseId, position: nextPosition(positions), slug, status, summary: localized(title), title: localized(title) }),
+    ...chapters.map((entry, index) =>
+      database.insert(chapter).values({ courseId, id: entry.id, position: index + FIRST_POSITION, title: localized(entry.title) }),
+    ),
+    ...lessons.map((entry) =>
+      database.insert(lesson).values({
+        access: LESSON_ACCESS.PREVIEW,
+        chapterId: entry.chapterId,
+        courseId,
+        id: entry.id,
+        position: entry.position,
+        slug: entry.slug,
+        status: entry.status,
+        summary: localized(entry.title),
+        title: localized(entry.title),
+      }),
+    ),
+    ...materials.map((material) => database.insert(lessonAttachment).values(material)),
+  ])
+}
+
+const removeCourse = async ({ env: { DB, MEDIA }, slug }: { readonly env: Cloudflare.Env; readonly slug: string }): Promise<void> => {
+  const database = drizzle(DB)
+  const bySlug = eq(course.slug, slug)
+  const materials = await database
+    .select({ objectKey: lessonAttachment.objectKey })
+    .from(lessonAttachment)
+    .innerJoin(lesson, eq(lesson.id, lessonAttachment.lessonId))
+    .innerJoin(course, eq(course.id, lesson.courseId))
+    .where(bySlug)
+
+  await database.delete(course).where(bySlug)
+  await Promise.all(materials.flatMap(({ objectKey }) => (objectKey === null ? [] : [MEDIA.delete(objectKey)])))
+}
+
 export const COURSES_TEST_WORKER = [
+  {
+    kind: TEST_WORKER_KIND.ENDPOINT,
+    path: BUILT_COURSE_PATH.BUILD,
+    respond: async ({ searchParams }, env) => {
+      const built = builtCourseSchema.parse(JSON.parse(searchParams.get("course") ?? ""))
+      await buildCourse({ built, env })
+
+      return Response.json({ id: built.id })
+    },
+  },
+  {
+    kind: TEST_WORKER_KIND.ENDPOINT,
+    path: BUILT_COURSE_PATH.REMOVE,
+    respond: async ({ searchParams }, env) => {
+      const slug = builtCourseSlugSchema.parse(searchParams.get("slug"))
+      await removeCourse({ env, slug })
+
+      return Response.json({ slug })
+    },
+  },
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/media/signed-paths",

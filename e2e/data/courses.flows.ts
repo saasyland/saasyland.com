@@ -79,37 +79,87 @@ const EDIT_LESSON_TEXT = {
 
 const EDIT_COURSE = {
   spec: "course-editing.spec.ts",
-  title: "course editing › an administrator edits a course's title, summary, level, outcomes and status, the course page follows, and unpublishing hides it",
+  title: "course editing › an administrator edits a course's title, summary, level and outcomes, and the course page follows",
 } as const
 
-const DRAFTS_HIDDEN = {
+const UNPUBLISH_COURSE = {
   spec: "course-editing.spec.ts",
-  title: "course editing › a draft course and a draft lesson answer 404 to visitors and customers",
+  title: "course editing › an administrator unpublishes a course, whose page then answers 404 and which the catalogue no longer lists",
 } as const
 
-const EDIT_CHAPTERS = {
+const DRAFT_COURSE_HIDDEN = {
   spec: "course-editing.spec.ts",
-  title: "course editing › an administrator renames a chapter, deletes a lesson and then the chapter, and the course page follows each change",
+  title: "course editing › a draft course answers 404 to visitors and customers",
 } as const
 
-const EDIT_MATERIALS = {
+const DRAFT_LESSON_HIDDEN = {
   spec: "course-editing.spec.ts",
-  title: "course editing › an administrator renames a material and deletes another, and the lesson page and the download path follow",
+  title: "course editing › a draft lesson answers 404 to visitors and customers, and the lessons beside it do not list it",
 } as const
 
-const MATERIAL_LIMITS = {
+const RENAME_CHAPTER = {
   spec: "course-editing.spec.ts",
-  title: "course editing › a material over the size limit, of a type outside the list or past the per-minute limit is refused",
+  title: "course editing › an administrator renames a chapter, and the course page shows its new title",
 } as const
 
-const SLUG_TAKEN = {
+const DELETE_LESSON = {
   spec: "course-editing.spec.ts",
-  title: "course editing › a course or lesson slug already in use is refused with a field error",
+  title: "course editing › an administrator deletes a lesson, whose page then answers 404 while the lesson beside it stays",
+} as const
+
+const DELETE_CHAPTER = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › an administrator deletes a chapter with its lessons, and the course page keeps the other chapter",
+} as const
+
+const RENAME_MATERIAL = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › an administrator renames a material, and the lesson page shows its new title",
+} as const
+
+const DELETE_MATERIAL = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › an administrator deletes a material, and the lesson page and the download path follow",
+} as const
+
+const MATERIAL_SIZE_AND_TYPE = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › a material over the size limit or of a type outside the list is refused before it is uploaded",
+} as const
+
+const MATERIAL_RATE_LIMIT = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › a material past the per-minute limit is refused, and the lesson keeps the ones uploaded before it",
+} as const
+
+const NEW_COURSE_SLUG_TAKEN = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › a new course with a slug already in use is refused with a field error",
+} as const
+
+const COURSE_SLUG_TAKEN = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › a course edited to a slug already in use is refused and keeps its own",
+} as const
+
+const NEW_LESSON_SLUG_TAKEN = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › a new lesson with a slug its course already uses is refused with a field error",
+} as const
+
+const LESSON_SLUG_TAKEN = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › a lesson edited to a slug its course already uses is refused with a field error",
 } as const
 
 const EXPORT_COURSES = {
   spec: "course-editing.spec.ts",
-  title: "course editing › an administrator exports every course or one, and the file of a deleted course imports it back without changes",
+  title: "course editing › an administrator exports every course in one file",
+} as const
+
+const EXPORT_COURSE = {
+  spec: "course-editing.spec.ts",
+  title: "course editing › an administrator exports one course, and its file brings the deleted course back and then changes nothing",
 } as const
 
 const COURSE_FUNCTIONS_REFUSED = {
@@ -387,7 +437,7 @@ export const COURSES_FLOWS = [
     id: "draft-hidden",
     outcome: "A draft course or lesson answers 404 to visitors and customers",
     status: FLOW_STATUS.COVERED,
-    tests: [DRAFTS_HIDDEN],
+    tests: [DRAFT_COURSE_HIDDEN, DRAFT_LESSON_HIDDEN],
   },
   {
     feature: FLOW_FEATURE.COURSES,
@@ -594,14 +644,14 @@ export const COURSES_FLOWS = [
     id: "admin-export-courses",
     outcome: "The admin exports every course, or one, as a JSON file that imports back into a site without changes",
     status: FLOW_STATUS.COVERED,
-    tests: [EXPORT_COURSES],
+    tests: [EXPORT_COURSES, EXPORT_COURSE],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-update-course",
     outcome: "The admin edits a course's title, summary, level, outcomes and status, the course page follows, and unpublishing hides it",
     status: FLOW_STATUS.COVERED,
-    tests: [EDIT_COURSE],
+    tests: [EDIT_COURSE, UNPUBLISH_COURSE],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
@@ -638,7 +688,7 @@ export const COURSES_FLOWS = [
     id: "admin-edit-chapter",
     outcome: "Renaming a chapter shows its new title on the course page",
     status: FLOW_STATUS.COVERED,
-    tests: [EDIT_CHAPTERS],
+    tests: [RENAME_CHAPTER],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
@@ -652,7 +702,7 @@ export const COURSES_FLOWS = [
     id: "admin-delete-chapter",
     outcome: "Deleting a chapter removes it and its lessons from the course",
     status: FLOW_STATUS.COVERED,
-    tests: [EDIT_CHAPTERS],
+    tests: [DELETE_CHAPTER],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
@@ -666,7 +716,7 @@ export const COURSES_FLOWS = [
     id: "admin-delete-lesson",
     outcome: "Deleting a lesson removes it from the course, and its page answers 404",
     status: FLOW_STATUS.COVERED,
-    tests: [EDIT_CHAPTERS],
+    tests: [DELETE_LESSON],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
@@ -680,28 +730,28 @@ export const COURSES_FLOWS = [
     id: "admin-edit-material",
     outcome: "Renaming a material from its ⋯ menu changes its title on the lesson page",
     status: FLOW_STATUS.COVERED,
-    tests: [EDIT_MATERIALS],
+    tests: [RENAME_MATERIAL],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-delete-material",
     outcome: "Deleting a material removes it from the lesson, and its download path answers 404",
     status: FLOW_STATUS.COVERED,
-    tests: [EDIT_MATERIALS],
+    tests: [DELETE_MATERIAL],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-upload-limits",
     outcome: "A file over the size limit or of a type outside the allowed list is refused, and so are uploads over the per-minute limit",
     status: FLOW_STATUS.COVERED,
-    tests: [MATERIAL_LIMITS],
+    tests: [MATERIAL_SIZE_AND_TYPE, MATERIAL_RATE_LIMIT],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,
     id: "admin-slug-taken",
     outcome: "A course or lesson slug already in use is refused with a field error",
     status: FLOW_STATUS.COVERED,
-    tests: [SLUG_TAKEN],
+    tests: [NEW_COURSE_SLUG_TAKEN, COURSE_SLUG_TAKEN, NEW_LESSON_SLUG_TAKEN, LESSON_SLUG_TAKEN],
   },
   {
     feature: FLOW_FEATURE.ADMIN_COURSES,

@@ -1,4 +1,4 @@
-import { type JSX, useEffect, useRef } from "react"
+import type { JSX } from "react"
 
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useActiveTextCues, useCreateTextTrack, useTextCues } from "@videojs/react"
@@ -14,12 +14,11 @@ import type { Video } from "~/src/modules/video/video.types"
 
 import { cn } from "~/src/lib/cn"
 import { formatClock } from "~/src/lib/duration"
+import { scrollIntoList } from "~/src/lib/scroll-into-list"
 
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 const TRANSCRIPT_TRACK = { kind: "metadata", label: "transcript" } as const
-
-const FOLLOW_OFFSET_RATIO = 3
 
 const LIST_CLASSNAME = "relative mt-4 h-96 overflow-y-auto overscroll-contain rounded-lg border border-border bg-card p-2"
 
@@ -53,19 +52,10 @@ export const TranscriptPending = (): JSX.Element => (
 
 const TranscriptCues = ({ caption }: { readonly caption: Caption }): JSX.Element => {
   const player = usePlayer()
-  const list = useRef<HTMLOListElement>(null)
 
   useCreateTextTrack({ ...TRANSCRIPT_TRACK, language: caption.locale, src: caption.src })
   const cues = useTextCues(TRANSCRIPT_TRACK)
   const [active] = useActiveTextCues(TRANSCRIPT_TRACK)
-  const activeIndex = cues.findIndex((cue) => cue.id === active?.id)
-
-  useEffect(() => {
-    const item = list.current?.children.item(activeIndex)
-    if (list.current && item instanceof HTMLElement) {
-      list.current.scrollTop = item.offsetTop - list.current.clientHeight / FOLLOW_OFFSET_RATIO
-    }
-  }, [activeIndex])
 
   if (cues.length === 0) {
     return <TranscriptPending />
@@ -74,9 +64,9 @@ const TranscriptCues = ({ caption }: { readonly caption: Caption }): JSX.Element
   return (
     <section aria-labelledby="lesson-transcript" className="mt-10">
       <TranscriptHeading />
-      <ol ref={list} className={LIST_CLASSNAME} lang={caption.locale}>
+      <ol className={LIST_CLASSNAME} lang={caption.locale}>
         {cues.map((cue) => (
-          <li key={cue.id}>
+          <li key={cue.id} {...(cue.id === active?.id && { ref: scrollIntoList })}>
             <Button
               aria-current={cue.id === active?.id}
               className={cn(

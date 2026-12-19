@@ -1,0 +1,1 @@
+- 変更: サイトのヘッダー、スマートフォン用メニュー、フッターを `src/presentation/components/custom/navigation/` に置き、1 つのファイルに 1 つのコンポーネントだけを置くようにしました。`SiteEntryLink` が 2 つのメニューの両方でヘッダーの各項目のリンクを描画し、`useHeaderPreload` がヘッダーのプリロードを受け持ちます。メニューのフォーカス処理とスクロールの進捗バーは、専用のテストと一緒に `src/lib` に置いています（[コンポーネント](/docs/conventions/components)）。ページの見た目と動作は変わりません。

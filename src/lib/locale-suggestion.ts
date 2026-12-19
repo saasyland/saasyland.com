@@ -50,10 +50,12 @@ export const settleLocaleSuggestion = (): void => {
   withWebStorage({
     read: (area) => {
       area.setItem(LOCALE_SUGGESTION_STORAGE.KEY, LOCALE_SUGGESTION_STORAGE.SETTLED)
+
+      return true
     },
 
     storage: WEB_STORAGE.LOCAL,
-    unavailable: undefined,
+    unavailable: false,
   })
 }
 

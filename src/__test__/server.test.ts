@@ -6,8 +6,10 @@ import { readWorker } from "~/src/platform/cloudflare-config"
 import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
 import { flushWaitUntil, takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
+import { setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
 
 import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
+import { readPriceSnapshot, refreshPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import {
@@ -32,6 +34,7 @@ import { COURSE_COVER_PATH_PREFIX } from "~/src/modules/course/course.cover"
 import { bundleObjectKey, signBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_PATH_PREFIX, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { PPP_ATTRIBUTE, TIER_PRICE_SLOT } from "~/src/modules/license/license.pricing"
+import { POLAR_PRODUCT_IDS } from "~/src/modules/license/license.utils"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 
 import { STAR_COUNT_REFRESH_SCHEDULE } from "~/src/data/repository-stars"
@@ -550,6 +553,7 @@ it.each([
   { pathname: "/pl-PL/docs", price: "174 USD", source: "prerendered" },
   { pathname: "/de-DE/auth/sign-in", price: "174 $", source: "rendered" },
 ])("fills the regional tier prices on $source HTML at $pathname in the locale of the page", async ({ pathname, price, source }) => {
+  await refreshPriceSnapshot()
   const html = new Response("<html>Page</html>", { headers: { "Content-Type": "text/html" } })
   if (source === "prerendered") {
     vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(html)
@@ -753,6 +757,8 @@ it.each(Object.values(ENVIRONMENT))("delegates request observability to Cloudfla
   })
 })
 
+const RAISED_CORE_AMOUNT = 29_900
+
 const scheduledEvent = (cron: string): ScheduledController => ({ cron, noRetry: vi.fn<() => void>(), scheduledTime: Date.now() })
 
 it("refreshes the star count on the schedule that cloudflare.config.ts gives it, and on no other", async () => {
@@ -764,4 +770,21 @@ it("refreshes the star count on the schedule that cloudflare.config.ts gives it,
   await worker.scheduled(scheduledEvent("*/5 * * * *"))
   expect(starCountRefresh).toHaveBeenCalledOnce()
   expect(readWorker(ENVIRONMENT.PRODUCTION).triggers).toStrictEqual([{ schedule: STAR_COUNT_REFRESH_SCHEDULE, type: "scheduled" }])
+})
+
+it("refreshes the Polar price snapshot on the star count's schedule, and on no other", async () => {
+  const productId = POLAR_PRODUCT_IDS[LICENSE_TIER.CORE]
+  const storedAmount = async () => {
+    const snapshot = await readPriceSnapshot()
+
+    return snapshot?.products.find(({ id }) => id === productId)?.amount
+  }
+  const stored = await refreshPriceSnapshot()
+  setPolarProductPrice({ amount: RAISED_CORE_AMOUNT, productId })
+
+  await worker.scheduled(scheduledEvent("*/5 * * * *"))
+  expect(await storedAmount()).toBe(stored.products.find(({ id }) => id === productId)?.amount)
+
+  await worker.scheduled(scheduledEvent(STAR_COUNT_REFRESH_SCHEDULE))
+  expect(await storedAmount()).toBe(RAISED_CORE_AMOUNT)
 })

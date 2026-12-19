@@ -22,8 +22,8 @@ Le voci non hanno una scadenza KV; le aggiorna la pianificazione. Il server di s
 
 `src/integrations/polar/polar.price-snapshot.ts` conserva i prezzi dei piani e gli sconti regionali letti da Polar come un unico valore JSON in `polar:prices`, che il Worker scrive in ogni pagina che serve:
 
-- `readPriceSnapshot` legge la voce, con un `cacheTtl` di `PRICE_SNAPSHOT_CACHE_SECONDS`, e legge Polar stesso tramite `refreshPriceSnapshot` quando il namespace non ne contiene nessuna.
-- `refreshPriceSnapshot` riscrive la voce ogni volta che Polar invia un evento di prodotto o di sconto, tramite il suo elemento di `POLAR_EVENT_HANDLERS`.
+- `readPriceSnapshot` legge la voce, con un `cacheTtl` di `PRICE_SNAPSHOT_CACHE_SECONDS`, e non restituisce nulla quando il namespace non ne contiene nessuna: il Worker allora non scrive alcun prezzo nella pagina, e una raffica di visite non interroga Polar né scrive in KV. `readOrFetchPriceSnapshot` legge Polar in quel caso per il prezzo del passaggio a un pacchetto superiore, che ne ha bisogno, e neanche lui scrive nulla.
+- `refreshPriceSnapshot` riscrive la voce ogni volta che Polar invia un evento di prodotto o di sconto, tramite il suo elemento di `POLAR_EVENT_HANDLERS`, e ogni <RepositoryFact name="starCountRefreshHours" unit="hour" /> tramite la sua attività in `SCHEDULED_TASKS`, con la pianificazione del numero di stelle, così un evento perso viene corretto entro quel tempo. Il Worker di test la esegue prima della sua prima richiesta, e un server di sviluppo appena avviato non mostra alcun prezzo finché una richiesta a `/cdn-cgi/local/scheduled` non ha eseguito l’handler.
 
 [Prezzi e prezzi regionali](/docs/features/pricing-models#where-prices-come-from) descrive cosa contiene lo snapshot e come lo usano le pagine.
 

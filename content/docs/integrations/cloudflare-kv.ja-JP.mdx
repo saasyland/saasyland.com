@@ -26,8 +26,8 @@ metaDescription: "すべての環境が CACHE としてバインドする KV 名
 
 `src/integrations/polar/polar.price-snapshot.ts` は、Polar から読み取ったプランの価格と地域割引を 1 つの JSON 値として `polar:prices` に保存します。Worker は、配信するすべてのページにこの価格を書き込みます。
 
-- `readPriceSnapshot` は `PRICE_SNAPSHOT_CACHE_SECONDS` の `cacheTtl` でエントリーを読み取り、名前空間にエントリーがなければ `refreshPriceSnapshot` で Polar から直接読み取ります。
-- `refreshPriceSnapshot` は、Polar が製品または割引のイベントを送るたびに、`POLAR_EVENT_HANDLERS` の自身の要素を通じてエントリーを書き直します。
+- `readPriceSnapshot` は `PRICE_SNAPSHOT_CACHE_SECONDS` の `cacheTtl` でエントリーを読み取り、名前空間にエントリーがなければ何も返しません。このとき Worker はページに価格を書き込まず、ページへのアクセスが集中しても Polar への問い合わせも KV への書き込みも起きません。上位プランへの変更価格には価格が必要なため、`readOrFetchPriceSnapshot` がこの場合に Polar を読み取りますが、こちらも何も書き込みません。
+- `refreshPriceSnapshot` は、Polar が製品または割引のイベントを送るたびに、`POLAR_EVENT_HANDLERS` の自身の要素を通じてエントリーを書き直し、スター数と同じスケジュールで<RepositoryFact name="starCountRefreshHours" unit="hour" />ごとに `SCHEDULED_TASKS` の自身のタスクを通じても書き直します。そのため、受け取り損ねたイベントもその時間内に正されます。テスト用 Worker は最初のリクエストの前にこれを実行し、起動したばかりの開発サーバーでは、`/cdn-cgi/local/scheduled` へのリクエストでハンドラーを実行するまで価格が表示されません。
 
 スナップショットの内容とページでの使われ方は[価格と地域別価格](/docs/features/pricing-models#where-prices-come-from)で説明しています。
 

@@ -1,6 +1,6 @@
 import { env } from "cloudflare:workers"
 
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
+import { describe, expect, it } from "vite-plus/test"
 
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 import { revokePolarScope, seedPolarCatalogue, setPolarProductPrice } from "~/src/platform/testing/mocks/polar"
@@ -9,6 +9,7 @@ import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 import { POLAR_DISCOUNT_METADATA, POLAR_PRICE_TYPE, POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
 import {
   type PriceSnapshot,
+  readOrFetchPriceSnapshot,
   readPriceSnapshot,
   refreshPriceSnapshot,
   regionalDiscountFor,
@@ -40,10 +41,6 @@ const STORED: PriceSnapshot = {
   regionalDiscounts: [],
 }
 
-afterEach(() => {
-  vi.restoreAllMocks()
-})
-
 describe("the Polar price snapshot", () => {
   it("reads the snapshot the KV namespace holds without asking Polar", async () => {
     await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify(STORED))
@@ -52,19 +49,30 @@ describe("the Polar price snapshot", () => {
     expect(await readPriceSnapshot()).toStrictEqual(STORED)
   })
 
-  it("reads Polar on a miss, keeps the first fixed price of each product and every regional discount, and stores them", async () => {
+  it("finds no snapshot on a miss, and neither asks Polar nor writes the namespace", async () => {
+    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+
+    expect(await readPriceSnapshot()).toBeUndefined()
+    expect(await env.CACHE.get(SNAPSHOT_KEY)).toBeNull()
+    expect(takeProviderRefusals()).toStrictEqual([])
+  })
+
+  it("reads Polar, keeps the first fixed price of each product and every regional discount, and stores them", async () => {
     seedPolarCatalogue({ discounts: [BAND], licenseKeyBenefits: [], products: [KIT] })
 
-    const snapshot = await readPriceSnapshot()
+    const snapshot = await refreshPriceSnapshot()
 
-    expect(snapshot?.products).toContainEqual({ amount: 4900, currency: "USD", id: KIT.id })
-    expect(snapshot?.regionalDiscounts).toContainEqual({ basisPoints: 3000, countries: ["PL", "BR"], productIds: [KIT.id] })
+    expect(snapshot.products).toContainEqual({ amount: 4900, currency: "USD", id: KIT.id })
+    expect(snapshot.regionalDiscounts).toContainEqual({ basisPoints: 3000, countries: ["PL", "BR"], productIds: [KIT.id] })
     expect(await env.CACHE.get(SNAPSHOT_KEY, "json")).toStrictEqual(snapshot)
   })
 
-  it("replaces a stored snapshot whose shape no longer matches", async () => {
+  it("reads a stored snapshot whose shape no longer matches as a miss, until a refresh replaces it", async () => {
     await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify({ products: "old" }))
 
+    expect(await readPriceSnapshot()).toBeUndefined()
+
+    await refreshPriceSnapshot()
     const snapshot = await readPriceSnapshot()
 
     expect(snapshot?.products.length).toBeGreaterThan(0)
@@ -72,7 +80,7 @@ describe("the Polar price snapshot", () => {
 
   it("refreshes the stored snapshot with the prices Polar holds now", async () => {
     seedPolarCatalogue({ licenseKeyBenefits: [], products: [KIT] })
-    await readPriceSnapshot()
+    await refreshPriceSnapshot()
     setPolarProductPrice({ amount: 3900, productId: KIT.id })
 
     await refreshPriceSnapshot()
@@ -126,14 +134,28 @@ describe("the Polar price snapshot", () => {
     expect(snapshot.regionalDiscounts.map(({ basisPoints }) => basisPoints)).not.toContain(1000)
   })
 
-  it("gives up for this request, and says why, when Polar refuses", async () => {
-    const report = vi.spyOn(console, "error").mockImplementation(() => {})
+  it("stores nothing, and throws, when Polar refuses a refresh", async () => {
     revokePolarScope(POLAR_SCOPE.DISCOUNTS)
 
-    expect(await readPriceSnapshot()).toBeUndefined()
-    expect(report).toHaveBeenCalledWith("[polar] the price snapshot could not be read", expect.any(Error))
+    await expect(refreshPriceSnapshot()).rejects.toThrow("insufficient_scope")
     expect(await env.CACHE.get(SNAPSHOT_KEY)).toBeNull()
     expect(takeProviderRefusals()).toHaveLength(1)
+  })
+
+  it("gives the stored snapshot to a reader that needs prices, without asking Polar", async () => {
+    await env.CACHE.put(SNAPSHOT_KEY, JSON.stringify(STORED))
+    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+
+    expect(await readOrFetchPriceSnapshot()).toStrictEqual(STORED)
+  })
+
+  it("reads Polar on a miss for a reader that needs prices, and leaves the write to the refresh", async () => {
+    seedPolarCatalogue({ licenseKeyBenefits: [], products: [KIT] })
+
+    const snapshot = await readOrFetchPriceSnapshot()
+
+    expect(snapshot.products).toContainEqual({ amount: 4900, currency: "USD", id: KIT.id })
+    expect(await env.CACHE.get(SNAPSHOT_KEY)).toBeNull()
   })
 })
 

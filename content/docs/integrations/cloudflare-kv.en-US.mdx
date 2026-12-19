@@ -22,8 +22,8 @@ Entries have no KV expiration; the schedule refreshes them. The dev server and a
 
 `src/integrations/polar/polar.price-snapshot.ts` keeps the tier prices and the regional discounts read from Polar as one JSON value under `polar:prices`, which the Worker writes into every page it serves:
 
-- `readPriceSnapshot` reads the entry, with a `cacheTtl` of `PRICE_SNAPSHOT_CACHE_SECONDS`, and reads Polar itself through `refreshPriceSnapshot` when the namespace holds none.
-- `refreshPriceSnapshot` writes the entry again whenever Polar sends a product or discount event, through its element of `POLAR_EVENT_HANDLERS`.
+- `readPriceSnapshot` reads the entry, with a `cacheTtl` of `PRICE_SNAPSHOT_CACHE_SECONDS`, and returns nothing when the namespace holds none: the Worker then writes no price into the page, and a burst of page views neither calls Polar nor writes to KV. `readOrFetchPriceSnapshot` reads Polar on such a miss for the upgrade price, which needs one, and writes nothing either.
+- `refreshPriceSnapshot` writes the entry again whenever Polar sends a product or discount event, through its element of `POLAR_EVENT_HANDLERS`, and every <RepositoryFact name="starCountRefreshHours" unit="hour" /> through its task in `SCHEDULED_TASKS`, on the star count's schedule, so a missed event is put right within that time. The test Worker runs it before its first request, and a fresh dev server shows no price until a request to `/cdn-cgi/local/scheduled` has run the handler.
 
 [Prices and regional pricing](/docs/features/pricing-models#where-prices-come-from) describes what the snapshot holds and how the pages use it.
 

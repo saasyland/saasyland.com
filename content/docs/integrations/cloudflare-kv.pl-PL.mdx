@@ -22,8 +22,8 @@ Wpisy nie mają ustawionego czasu wygaśnięcia w KV; odświeża je harmonogram.
 
 `src/integrations/polar/polar.price-snapshot.ts` przechowuje ceny pakietów i rabaty regionalne odczytane z Polara jako jedną wartość JSON pod kluczem `polar:prices`, a Worker wpisuje je w każdą serwowaną stronę:
 
-- `readPriceSnapshot` odczytuje wpis z `cacheTtl` równym `PRICE_SNAPSHOT_CACHE_SECONDS`, a gdy przestrzeń nazw go nie ma, odczytuje Polara bezpośrednio przez `refreshPriceSnapshot`.
-- `refreshPriceSnapshot` zapisuje wpis ponownie za każdym razem, gdy Polar wyśle zdarzenie produktu lub rabatu, przez swój element `POLAR_EVENT_HANDLERS`.
+- `readPriceSnapshot` odczytuje wpis z `cacheTtl` równym `PRICE_SNAPSHOT_CACHE_SECONDS`, a gdy przestrzeń nazw go nie ma, nie zwraca nic: Worker nie wpisuje wtedy w stronę żadnej ceny, a fala odsłon ani nie pyta Polara, ani nie zapisuje niczego w KV. `readOrFetchPriceSnapshot` odczytuje w takim przypadku Polara dla ceny przejścia na wyższy pakiet, która jej potrzebuje, i również niczego nie zapisuje.
+- `refreshPriceSnapshot` zapisuje wpis ponownie za każdym razem, gdy Polar wyśle zdarzenie produktu lub rabatu, przez swój element `POLAR_EVENT_HANDLERS`, oraz w stałych odstępach (<RepositoryFact name="starCountRefreshHours" unit="hour" />) przez swoje zadanie w `SCHEDULED_TASKS`, w harmonogramie liczby gwiazdek, więc pominięte zdarzenie zostaje skorygowane w tym czasie. Testowy Worker uruchamia je przed pierwszym żądaniem, a świeżo uruchomiony serwer deweloperski nie pokazuje żadnej ceny, dopóki żądanie do `/cdn-cgi/local/scheduled` nie uruchomi handlera.
 
 Strona [Ceny i ceny regionalne](/docs/features/pricing-models#where-prices-come-from) opisuje, co zawiera migawka i jak korzystają z niej strony.
 

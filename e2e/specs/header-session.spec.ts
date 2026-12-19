@@ -13,7 +13,7 @@ import { TEST_ACCOUNTS, TEST_PASSWORD, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data
 import { expect, test } from "~/e2e/fixtures/auth"
 import { completeTwoFactorThroughTheApi } from "~/e2e/fixtures/two-factor"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
-import { HTTP_METHOD, IP_ADDRESS_HEADER, SERVER_FUNCTION_CACHE_CONTROL } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, HTTP_METHOD, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
 const [admin, customer] = TEST_ACCOUNTS
@@ -115,7 +115,8 @@ test.describe("the header's account link", () => {
   }) => {
     await pageWithoutJavaScript.setViewportSize(DESKTOP_VIEWPORT)
     for (const path of [ROUTES.HOME, ROUTES.COURSES]) {
-      await pageWithoutJavaScript.goto(path)
+      const response = await pageWithoutJavaScript.goto(path)
+      expect(response?.headers()["cache-control"]).toBe(CACHE_CONTROL.REVALIDATE)
       await expect(headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.signIn })).toBeVisible()
       await expect(headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.account })).toHaveCount(0)
     }
@@ -124,7 +125,7 @@ test.describe("the header's account link", () => {
 
     for (const path of [ROUTES.HOME, ROUTES.COURSES]) {
       const response = await pageWithoutJavaScript.goto(path)
-      expect(response?.headers()["cache-control"]).toBe("private, no-cache")
+      expect(response?.headers()["cache-control"]).toBe(CACHE_CONTROL.PRIVATE)
       expect(response?.headers()["vary"]).toContain("Cookie")
       await expect(pageWithoutJavaScript.locator("html")).toHaveAttribute(SESSION_ATTRIBUTE, "")
       await expect(headerOf({ page: pageWithoutJavaScript }).getByRole("link", { exact: true, name: authNavigation.header.account })).toBeVisible()
@@ -171,7 +172,7 @@ test.describe("the header's account link", () => {
     const reply = await sessionCheck
 
     expect(reply.request().method()).toBe(HTTP_METHOD.GET)
-    expect(reply.headers()["cache-control"]).toBe(SERVER_FUNCTION_CACHE_CONTROL)
+    expect(reply.headers()["cache-control"]).toBe(CACHE_CONTROL.PRIVATE)
   })
 
   test("asks for no session after sign-out, though the browser keeps the last sign-in method, and asks once while signed in", async ({

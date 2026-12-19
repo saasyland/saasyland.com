@@ -1,7 +1,7 @@
 import { ENTRY_SCRIPT, type LiveSiteCheck } from "~/src/platform/deployment"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 export const ENTRY_SCRIPT_PATH = `${BUILD_FILES_PATH_PREFIX}index-D6V8qOfL.js`
 
@@ -11,7 +11,7 @@ export const pageNaming = (entryScript: string): string =>
 export const workingAnswer = ({ cacheControl, contentType, file, status = HTTP_STATUS.OK }: LiveSiteCheck): Response => {
   const headers = new Headers({ "content-type": `${contentType}; charset=utf-8` })
   if (cacheControl !== undefined) {
-    headers.set("cache-control", cacheControl)
+    headers.set(CACHE_CONTROL_HEADER, cacheControl)
   }
 
   return new Response(file === undefined ? "body" : pageNaming(ENTRY_SCRIPT_PATH), { headers, status })

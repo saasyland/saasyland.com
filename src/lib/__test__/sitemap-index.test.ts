@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers"
 
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { HTTP_STATUS, SITEMAP_CACHE_CONTROL } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SITEMAP_CONTENT_TYPE } from "~/src/modules/_core/constants/seo"
 
 import { serveSitemapIndex } from "~/src/lib/sitemap-index"
@@ -73,7 +73,7 @@ describe("serveSitemapIndex", () => {
     for (const response of [get, head]) {
       expect(response.status).toBe(HTTP_STATUS.OK)
       expect(response.headers.get("content-type")).toBe(SITEMAP_CONTENT_TYPE)
-      expect(response.headers.get("cache-control")).toBe(SITEMAP_CACHE_CONTROL)
+      expect(response.headers.get("cache-control")).toBe(CACHE_CONTROL.HOURLY)
     }
 
     expect(await head.text()).toBe("")

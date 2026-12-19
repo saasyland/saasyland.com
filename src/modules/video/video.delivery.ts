@@ -4,9 +4,7 @@ import { env, waitUntil } from "cloudflare:workers"
 
 import * as zod from "zod"
 
-import { IMMUTABLE_CACHE_CONTROL } from "~/src/platform/static-files"
-
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { mediaContentType, videoObjectKey } from "~/src/modules/video/video.files"
 import { verifyPlayback } from "~/src/modules/video/video.playback"
 
@@ -16,7 +14,6 @@ import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/s
 const MEDIA_REQUEST = /^\/media\/(?<expires>[\da-z]{1,10})\.(?<signature>[\da-f]{64})\/(?<videoId>[\da-f-]{36})\/(?<file>[\w./-]+)$/u
 const BYTE_RANGE = /^bytes=(?<start>\d*)-(?<end>\d*)$/u
 
-const CLIENT_CACHE_CONTROL = "private, max-age=86400, immutable"
 const EDGE_CACHE_PATH = "/media/_"
 const EDGE_CACHE_NAME = "media"
 const INCLUSIVE_END = 1
@@ -36,7 +33,7 @@ interface ByteRange {
 }
 
 const mediaHeaders = ({ contentType, object }: { readonly contentType: string; readonly object: R2Object }): Headers => {
-  const headers = objectHeaders({ object, objectHeaders: { cacheControl: CLIENT_CACHE_CONTROL, contentType } })
+  const headers = objectHeaders({ object, objectHeaders: { cacheControl: CACHE_CONTROL.PRIVATE_IMMUTABLE, contentType } })
   headers.set("Accept-Ranges", "bytes")
 
   return headers
@@ -119,7 +116,7 @@ const serveWhole = async ({
   const cached = await cache.match(cacheKey)
   if (cached !== undefined) {
     const response = new Response(cached.body, cached)
-    response.headers.set("Cache-Control", CLIENT_CACHE_CONTROL)
+    response.headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.PRIVATE_IMMUTABLE)
 
     return response
   }
@@ -127,7 +124,7 @@ const serveWhole = async ({
   const response = await serveObjectOf({ contentType, key, method })
   if (response.ok) {
     const edgeCopy = response.clone()
-    edgeCopy.headers.set("Cache-Control", IMMUTABLE_CACHE_CONTROL)
+    edgeCopy.headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.IMMUTABLE)
     waitUntil(cache.put(cacheKey, edgeCopy))
   }
 

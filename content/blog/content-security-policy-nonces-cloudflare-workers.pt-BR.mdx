@@ -368,9 +368,18 @@ Se o seu HTML precisa ficar em cache em uma CDN, as opções que realmente funci
 `src/lib/response-headers.ts` torna privada toda resposta HTML e remove os validadores que um arquivo estático manteria:
 
 ```ts title="src/lib/response-headers.ts"
-const DOCUMENT_CACHE_CONTROL = "private, no-cache"
+export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: SupportedLocale }): void => {
+  const fonts = fontPreloads(locale).map(
+    (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
+  )
 
-const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
+  headers.append("Link", fonts.join(", "))
+  headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.REVALIDATE)
+  headers.append("Vary", "Cookie")
+  for (const name of STALE_DOCUMENT_HEADERS) {
+    headers.delete(name)
+  }
+}
 ```
 
 O `Content-Length` também sai, porque o rewriter muda o tamanho do corpo. Tudo em `/_build/` e `/fonts/` mantém um `Cache-Control` imutável de um ano.

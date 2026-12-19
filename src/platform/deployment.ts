@@ -1,6 +1,13 @@
-import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/platform/static-files"
+import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 
-import { CONTENT_TYPE, DEPLOYED_HOSTS, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import {
+  CACHE_CONTROL,
+  CACHE_CONTROL_HEADER,
+  CONTENT_TYPE,
+  DEPLOYED_HOSTS,
+  HTTP_METHOD,
+  HTTP_STATUS,
+} from "~/src/modules/_core/constants/api"
 import { ORGANIZATION_LOGO, SITE_ICONS, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
 
 import { OAUTH_PROVIDERS, SOCIAL_SIGN_IN_PATH } from "~/src/data/auth"
@@ -30,8 +37,6 @@ export interface LiveSiteCheck {
   readonly post?: LiveSitePost
   readonly status?: number
 }
-
-const CACHE_CONTROL = "cache-control"
 
 export const ENTRY_SCRIPT: LiveSiteFile = {
   contentType: CONTENT_TYPE.JAVASCRIPT,
@@ -66,7 +71,7 @@ export const LIVE_SITE_CHECKS: readonly LiveSiteCheck[] = [
   { contentType: CONTENT_TYPE.HTML, path: ROUTES.COURSES },
   { contentType: CONTENT_TYPE.XML, path: ROUTES.SITEMAPS.COURSES },
   ...IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => ({
-    cacheControl: MISSING_FILE_CACHE_CONTROL,
+    cacheControl: CACHE_CONTROL.NO_STORE,
     contentType: CONTENT_TYPE.PLAIN_TEXT,
     path: `${prefix}${MISSING_FILE_NAME}`,
     status: HTTP_STATUS.NOT_FOUND,
@@ -111,7 +116,7 @@ const describeAnswer = ({
 
 const describeDifference = ({ check, response }: { readonly check: LiveSiteCheck; readonly response: Response }): string => {
   const expectedCaching = check.cacheControl === undefined ? [] : [check.cacheControl]
-  const answeredCaching = expectedCaching.map(() => response.headers.get(CACHE_CONTROL) ?? UNSET)
+  const answeredCaching = expectedCaching.map(() => response.headers.get(CACHE_CONTROL_HEADER) ?? UNSET)
   const answered = describeAnswer({ caching: answeredCaching, contentType: response.headers.get("content-type"), status: response.status })
 
   return `answered ${answered} instead of ${describeAnswer({ caching: expectedCaching, contentType: check.contentType, status: expectedStatus(check) })}`
@@ -120,7 +125,7 @@ const describeDifference = ({ check, response }: { readonly check: LiveSiteCheck
 const answersAsExpected = ({ check, response }: { readonly check: LiveSiteCheck; readonly response: Response }): boolean =>
   response.status === expectedStatus(check) &&
   response.headers.get("content-type")?.startsWith(check.contentType) === true &&
-  (check.cacheControl === undefined || response.headers.get(CACHE_CONTROL) === check.cacheControl)
+  (check.cacheControl === undefined || response.headers.get(CACHE_CONTROL_HEADER) === check.cacheControl)
 
 const findFileProblems = async ({
   liveSiteFile: { contentType, name, reference },

@@ -2,6 +2,8 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import {
+  CACHE_CONTROL,
+  CACHE_CONTROL_HEADER,
   CONTENT_SECURITY_POLICY,
   HTTPS_SECURITY_HEADERS,
   SECURITY_HEADER,
@@ -16,8 +18,6 @@ interface SecurityContext {
   readonly policy: string
   readonly protocol: string
 }
-
-const DOCUMENT_CACHE_CONTROL = "private, no-cache"
 
 const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
 
@@ -71,7 +71,7 @@ export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Head
   )
 
   headers.append("Link", fonts.join(", "))
-  headers.set("Cache-Control", DOCUMENT_CACHE_CONTROL)
+  headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.REVALIDATE)
   headers.append("Vary", "Cookie")
   for (const name of STALE_DOCUMENT_HEADERS) {
     headers.delete(name)

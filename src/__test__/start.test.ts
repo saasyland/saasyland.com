@@ -1,7 +1,7 @@
 import { setResponseHeader } from "@tanstack/react-start/server"
 import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { HTTP_STATUS, SERVER_FUNCTION_CACHE_CONTROL } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { startInstance } from "~/src/start"
 
@@ -82,7 +82,7 @@ describe("server function replies", () => {
   it("tell every cache not to store them, so a private answer stays with the browser that asked", async () => {
     const { next, response } = await run({ headers: { "Sec-Fetch-Site": "same-origin" }, middleware: PRIVATE_REPLIES })
 
-    expect(setResponseHeader).toHaveBeenCalledExactlyOnceWith("Cache-Control", SERVER_FUNCTION_CACHE_CONTROL)
+    expect(setResponseHeader).toHaveBeenCalledExactlyOnceWith(CACHE_CONTROL_HEADER, CACHE_CONTROL.PRIVATE)
     expect(next).toHaveBeenCalledOnce()
     expect(response).toBe(PASSED)
   })

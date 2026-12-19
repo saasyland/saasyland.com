@@ -63,7 +63,7 @@ A sensitive operation of a signed-in user combines both: `change-password.ts` us
 
 `authorized` and `withRateLimit` run `withRequest` first, so every server function gets the same error handling. `src/__test__/server-function-middleware.test.ts` fails a `createServerFn` chain in `src` that runs none of the three before `.handler(`.
 
-Before any of them, every server function request passes the same-origin check that `src/start.ts` registers as TanStack Start request middleware (`createCsrfMiddleware`): a request that the browser does not mark as coming from this origin gets `403 Forbidden` and reaches no middleware or handler. The second request middleware there sets `Cache-Control: private, no-store` (`SERVER_FUNCTION_CACHE_CONTROL`) on every server function reply, so no browser or proxy keeps an answer that belongs to one account. A function whose answer is the same for every visitor sets its own `Cache-Control` in its handler with `setResponseHeader`, which replaces that value.
+Before any of them, every server function request passes the same-origin check that `src/start.ts` registers as TanStack Start request middleware (`createCsrfMiddleware`): a request that the browser does not mark as coming from this origin gets `403 Forbidden` and reaches no middleware or handler. The second request middleware there sets <RepositoryFact name="cacheControlPrivate" /> on every server function reply, so no browser or proxy keeps an answer that belongs to one account. A function whose answer is the same for every visitor sets its own `Cache-Control` in its handler with `setResponseHeader`, which replaces that value.
 
 ## Permissions
 

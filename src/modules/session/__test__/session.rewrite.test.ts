@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import { LAST_LOGIN_METHOD_COOKIE, LOGIN_METHOD } from "~/src/integrations/better-auth/auth.constants"
 import { auth } from "~/src/integrations/better-auth/auth.server"
 
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER } from "~/src/modules/_core/constants/api"
 import { SESSION_ATTRIBUTE, SESSION_COOKIE_NAMES } from "~/src/modules/session/session.constants"
 import { carriesSessionCookie, markSession } from "~/src/modules/session/session.rewrite"
 
@@ -95,6 +96,15 @@ describe("the session mark on a page", () => {
     expect(transformPage).toHaveBeenCalledExactlyOnceWith(page)
     expect(rewriteHandlers).toHaveBeenCalledOnce()
     expect(setAttribute).toHaveBeenCalledExactlyOnceWith(SESSION_ATTRIBUTE, "")
+  })
+
+  it("tells the browser not to store the document of a request that carries the session cookie", () => {
+    const page = new Response("<html>Page</html>", { headers: { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.REVALIDATE } })
+    transformPage.mockImplementation((original) => new Response("marked page", original))
+
+    const marked = markSession(page, { request: requestWith(`${plainName}=token.signature`) })
+
+    expect(marked.headers.get(CACHE_CONTROL_HEADER)).toBe(CACHE_CONTROL.PRIVATE)
   })
 
   it("is the attribute the stylesheet's signed-in variant matches", () => {

@@ -29,7 +29,7 @@ import { AUTH_PROVIDER } from "~/src/integrations/better-auth/auth.constants"
 import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } from "~/src/integrations/tanstack-query/query.constants"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { IDLE_FALLBACK_DELAY_MS, PRELOAD_INTERACTION_EVENTS } from "~/src/modules/_core/constants/preload"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND, SECONDS_PER_HOUR } from "~/src/modules/_core/constants/time"
@@ -256,6 +256,21 @@ describe("email link facts", () => {
     renderInLocale({ children: <RepositoryFact name={name} unit={unit} />, locale: "en-US" })
 
     expect(screen.getByTestId("fact")).toHaveTextContent(text)
+  })
+})
+
+describe("cache policy facts", () => {
+  it.each([
+    { name: "cacheControlHourly", policy: CACHE_CONTROL.HOURLY },
+    { name: "cacheControlImmutable", policy: CACHE_CONTROL.IMMUTABLE },
+    { name: "cacheControlNoStore", policy: CACHE_CONTROL.NO_STORE },
+    { name: "cacheControlPrivate", policy: CACHE_CONTROL.PRIVATE },
+    { name: "cacheControlPrivateImmutable", policy: CACHE_CONTROL.PRIVATE_IMMUTABLE },
+    { name: "cacheControlRevalidate", policy: CACHE_CONTROL.REVALIDATE },
+  ] as const)("prints $name as the header line the responses send, $policy", ({ name, policy }) => {
+    renderInLocale({ children: <RepositoryFact name={name} />, locale: "en-US" })
+
+    expect(screen.getByTestId("fact")).toHaveTextContent(`${CACHE_CONTROL_HEADER}: ${policy}`)
   })
 })
 

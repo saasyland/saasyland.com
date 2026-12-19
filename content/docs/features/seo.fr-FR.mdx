@@ -123,7 +123,7 @@ Les pages de cours sont lues dans D1 à chaque requête et ne sont pas prérendu
 - chaque cours publié ;
 - chaque leçon publiée qu’un visiteur non connecté peut regarder (`isOpenToVisitors`) : un aperçu gratuit dont l’enregistrement est publié, ou une leçon écrite gratuite. Une leçon qui exige un compte ou une licence, et une leçon en cours d’enregistrement, en sont exclues et portent `noindex`.
 
-Chaque `<lastmod>` est le jour du `updatedAt` le plus récent enregistré pour ce que la page affiche : pour une leçon, sa ligne et celle de sa vidéo ; pour un cours, sa ligne, ses chapitres et ses leçons publiées avec leurs vidéos ; pour le catalogue, le cours modifié en dernier. La modification d’un administrateur atteint donc le sitemap dès la requête suivante. La réponse est en `application/xml` avec `Cache-Control: public, max-age=3600`, et `HEAD` ne reçoit que les en-têtes. Tant qu’aucun cours n’est publié, le sitemap est vide et `/courses` porte `noindex`.
+Chaque `<lastmod>` est le jour du `updatedAt` le plus récent enregistré pour ce que la page affiche : pour une leçon, sa ligne et celle de sa vidéo ; pour un cours, sa ligne, ses chapitres et ses leçons publiées avec leurs vidéos ; pour le catalogue, le cours modifié en dernier. La modification d’un administrateur atteint donc le sitemap dès la requête suivante. La réponse est en `application/xml` avec <RepositoryFact name="cacheControlHourly" />, et `HEAD` ne reçoit que les en-têtes. Tant qu’aucun cours n’est publié, le sitemap est vide et `/courses` porte `noindex`.
 
 ### Index des sitemaps [#sitemap-index]
 

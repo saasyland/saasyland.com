@@ -3,10 +3,10 @@ import { readdir } from "node:fs/promises"
 import type { APIRequestContext, Page, Request, Route } from "@playwright/test"
 import * as zod from "zod"
 
-import { BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/platform/static-files"
+import { BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 import { ENTRY_SCRIPT, MISSING_FILE_NAME } from "~/src/platform/deployment"
 import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
@@ -165,7 +165,7 @@ test.describe("a file under a path whose files browsers keep for a year", () => 
       const response = await request.get(`${prefix}${MISSING_FILE_NAME}`)
 
       expect(response.status()).toBe(HTTP_STATUS.NOT_FOUND)
-      expect(response.headers()["cache-control"]).toBe(MISSING_FILE_CACHE_CONTROL)
+      expect(response.headers()["cache-control"]).toBe(CACHE_CONTROL.NO_STORE)
       expect(await response.text()).toBe("")
     })
   }

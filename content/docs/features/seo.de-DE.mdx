@@ -123,7 +123,7 @@ Die Kursseiten werden bei jedem Request aus D1 gelesen und nicht vorgerendert, d
 - jeden veröffentlichten Kurs;
 - jede veröffentlichte Lektion, die ein abgemeldeter Besucher ansehen darf (`isOpenToVisitors`): eine kostenlose Vorschau, deren Aufzeichnung veröffentlicht ist, oder eine kostenlose Textlektion. Eine Lektion, die ein Konto oder eine Lizenz erfordert, und eine Lektion, die gerade aufgezeichnet wird, fehlen darin und tragen `noindex`.
 
-Jedes `<lastmod>` ist der Tag des jüngsten `updatedAt`, das für den Inhalt der Seite gespeichert ist: bei einer Lektion ihre Zeile und die ihres Videos, bei einem Kurs seine Zeile, seine Kapitel und seine veröffentlichten Lektionen mit ihren Videos, beim Katalog der zuletzt geänderte Kurs. Eine Änderung im Admin erreicht die Sitemap daher mit dem nächsten Request. Die Antwort ist `application/xml` mit `Cache-Control: public, max-age=3600`, und `HEAD` erhält nur die Header. Solange kein Kurs veröffentlicht ist, ist die Sitemap leer, und `/courses` trägt `noindex`.
+Jedes `<lastmod>` ist der Tag des jüngsten `updatedAt`, das für den Inhalt der Seite gespeichert ist: bei einer Lektion ihre Zeile und die ihres Videos, bei einem Kurs seine Zeile, seine Kapitel und seine veröffentlichten Lektionen mit ihren Videos, beim Katalog der zuletzt geänderte Kurs. Eine Änderung im Admin erreicht die Sitemap daher mit dem nächsten Request. Die Antwort ist `application/xml` mit <RepositoryFact name="cacheControlHourly" />, und `HEAD` erhält nur die Header. Solange kein Kurs veröffentlicht ist, ist die Sitemap leer, und `/courses` trägt `noindex`.
 
 ### Sitemap-Index [#sitemap-index]
 

@@ -1,0 +1,1 @@
+- Fixed: a page sent to a signed-in visitor tells the browser not to store it, so no copy of a page that can show account data stays on the device, while public pages keep their caching. Every cache policy the site sends now comes from one list, `CACHE_CONTROL` ([Caching and SSR](/docs/architecture/caching-and-ssr)).

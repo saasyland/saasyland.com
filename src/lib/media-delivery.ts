@@ -2,9 +2,9 @@ import "@tanstack/react-start/server-only"
 
 import { env, waitUntil } from "cloudflare:workers"
 
-import { IMMUTABLE_CACHE_CONTROL, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
+import { MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 
-import { HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, HTTP_METHOD, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { isReadRequest } from "~/src/lib/http"
 import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
@@ -25,7 +25,7 @@ export interface StoredImageRoute {
 const serveImage = ({ contentType, key, method }: StoredImage): Promise<Response> =>
   serveObject({
     bucket: env.MEDIA,
-    headers: (object) => objectHeaders({ object, objectHeaders: { cacheControl: IMMUTABLE_CACHE_CONTROL, contentType } }),
+    headers: (object) => objectHeaders({ object, objectHeaders: { cacheControl: CACHE_CONTROL.IMMUTABLE, contentType } }),
     key,
     method,
   })

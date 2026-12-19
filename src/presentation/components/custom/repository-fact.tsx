@@ -34,7 +34,7 @@ import { QUERY_GC_TIME_MS, QUERY_STALE_TIME_MS, ROUTER_PRELOAD_STALE_TIME_MS } f
 import { DATA_GRID_DENSITIES, DATA_GRID_FILTER, DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER, DEPLOYED_HOSTS, ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import { HUMAN_REVIEW_PATHS } from "~/src/modules/_core/constants/human-review"
 import {
   LOCALIZED_LIST_ITEM_MAX_LENGTH,
@@ -228,6 +228,8 @@ const FILE_MODE_DIGITS = 4
 
 const renditionName = (height: number): string => `${String(height)}p`
 
+const cacheControlLine = (policy: string): string => `${CACHE_CONTROL_HEADER}: ${policy}`
+
 const polarWebhookUrl = (host: string): string => `https://${host}${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.POLAR.WEBHOOKS}`
 
 const statusLabel = (status: FeatureStatus): Label => ({
@@ -292,6 +294,12 @@ const FACTS = {
   backupCodeMinLength: BACKUP_CODE_MIN_LENGTH,
   billingGeneration: BILLING_GENERATION,
   buyerRetentionMonths: MONTHS_IN_RANGE,
+  cacheControlHourly: cacheControlLine(CACHE_CONTROL.HOURLY),
+  cacheControlImmutable: cacheControlLine(CACHE_CONTROL.IMMUTABLE),
+  cacheControlNoStore: cacheControlLine(CACHE_CONTROL.NO_STORE),
+  cacheControlPrivate: cacheControlLine(CACHE_CONTROL.PRIVATE),
+  cacheControlPrivateImmutable: cacheControlLine(CACHE_CONTROL.PRIVATE_IMMUTABLE),
+  cacheControlRevalidate: cacheControlLine(CACHE_CONTROL.REVALIDATE),
   checkSteps,
   checkoutOverlayGraceSeconds: CHECKOUT_OVERLAY_GRACE_MS / MILLISECONDS_PER_SECOND,
   checkoutsPerMinute: CHECKOUT_RATE_LIMIT.max,

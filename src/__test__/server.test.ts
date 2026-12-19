@@ -3,12 +3,7 @@ import { env } from "cloudflare:workers"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
 import { readWorker } from "~/src/platform/cloudflare-config"
-import {
-  IMMUTABLE_CACHE_CONTROL,
-  IMMUTABLE_FILE_PATH_PREFIXES,
-  MEDIA_PATH_PREFIX,
-  MISSING_FILE_CACHE_CONTROL,
-} from "~/src/platform/static-files"
+import { IMMUTABLE_FILE_PATH_PREFIXES, MEDIA_PATH_PREFIX } from "~/src/platform/static-files"
 import { createEdgeCache } from "~/src/platform/testing/mocks/cache"
 import { flushWaitUntil, takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
@@ -16,6 +11,7 @@ import { POLAR_SERVER, polarCheckoutOrigin } from "~/src/integrations/polar/pola
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import {
+  CACHE_CONTROL,
   CONTENT_SECURITY_POLICY,
   CONTENT_TYPE,
   COUNTRY_HEADER,
@@ -218,7 +214,7 @@ it.each(["prerendered", "rendered"])(
     const response = await worker.fetch(new Request("http://localhost/docs"), env)
 
     expect(headersNamed({ names: ["cache-control", "content-length", "etag", "last-modified"], response })).toStrictEqual({
-      "cache-control": "private, no-cache",
+      "cache-control": CACHE_CONTROL.REVALIDATE,
       "content-length": null,
       etag: null,
       "last-modified": null,
@@ -339,7 +335,7 @@ it.each(MISSING_FILES)(
 
     expect(assets).toHaveBeenCalledExactlyOnceWith(request)
     expect(response.status).toBe(HTTP_STATUS.NOT_FOUND)
-    expect(response.headers.get("cache-control")).toBe(MISSING_FILE_CACHE_CONTROL)
+    expect(response.headers.get("cache-control")).toBe(CACHE_CONTROL.NO_STORE)
     expect(await response.text()).toBe("")
     expect(headersNamed({ names: Object.keys({ ...SECURITY_HEADERS, ...HTTPS_SECURITY_HEADERS }), response })).toStrictEqual({
       ...SECURITY_HEADERS,
@@ -352,19 +348,19 @@ it.each(MISSING_FILES)(
 it("drops the caching that the static files' header rules give a missing file's address, a year as if the file existed", async () => {
   const [pathname = ""] = MISSING_FILES
   vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(
-    new Response("", { headers: { "Cache-Control": IMMUTABLE_CACHE_CONTROL }, status: HTTP_STATUS.NOT_FOUND }),
+    new Response("", { headers: { "Cache-Control": CACHE_CONTROL.IMMUTABLE }, status: HTTP_STATUS.NOT_FOUND }),
   )
 
   const response = await worker.fetch(new Request(`http://localhost${pathname}`), env)
 
-  expect(response.headers.get("cache-control")).toBe(MISSING_FILE_CACHE_CONTROL)
+  expect(response.headers.get("cache-control")).toBe(CACHE_CONTROL.NO_STORE)
 })
 
 it.each(MISSING_FILES)(
   "hands on %s unchanged when the static files have it, with the caching their header rules give it",
   async (pathname) => {
     const file = new Response("file", {
-      headers: { "Cache-Control": IMMUTABLE_CACHE_CONTROL, "Content-Type": "text/javascript" },
+      headers: { "Cache-Control": CACHE_CONTROL.IMMUTABLE, "Content-Type": "text/javascript" },
     })
     vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(file)
 
@@ -373,7 +369,7 @@ it.each(MISSING_FILES)(
     expect(response.status).toBe(HTTP_STATUS.OK)
     expect(response.body).toBe(file.body)
     expect(headersNamed({ names: ["cache-control", "content-type"], response })).toStrictEqual({
-      "cache-control": IMMUTABLE_CACHE_CONTROL,
+      "cache-control": CACHE_CONTROL.IMMUTABLE,
       "content-type": "text/javascript",
     })
     expect(fetchHandler).not.toHaveBeenCalled()
@@ -578,9 +574,13 @@ it("writes the star count into every document in the locale of the page", async 
   expect(starCountRewrite.mock.calls.map(([, context]) => context.locale)).toStrictEqual(["pl-PL"])
 })
 
-it.each(["prerendered", "rendered"])(
-  "marks %s HTML for a request that carries the session cookie, and keeps it private to that browser",
-  async (source) => {
+it.each([
+  { path: "/docs", source: "prerendered" },
+  { path: "/docs", source: "rendered" },
+  { path: ROUTES.APP.LICENSE, source: "rendered" },
+])(
+  "marks $source HTML of $path for a request that carries the session cookie, and tells the browser not to store it",
+  async ({ path, source }) => {
     const html = new Response("<html>Page</html>", { headers: { "Content-Type": "text/html", Vary: "Accept-Encoding" } })
     if (source === "prerendered") {
       vi.spyOn(env.ASSETS, "fetch").mockResolvedValueOnce(html)
@@ -592,14 +592,14 @@ it.each(["prerendered", "rendered"])(
     transformPage.mockImplementationOnce((page) => new Response("marked page", page))
     const [sessionCookie] = SESSION_COOKIE_NAMES
 
-    const response = await worker.fetch(new Request("http://localhost/docs", { headers: { Cookie: `${sessionCookie}=token` } }), env)
+    const response = await worker.fetch(new Request(`http://localhost${path}`, { headers: { Cookie: `${sessionCookie}=token` } }), env)
     const setAttribute = vi.fn()
     await runElementHandler({ element: { setAttribute }, selector: "html" })
 
     expect(await response.text()).toBe("marked page")
     expect(setAttribute).toHaveBeenCalledExactlyOnceWith(SESSION_ATTRIBUTE, "")
     expect(headersNamed({ names: ["Cache-Control", "Vary"], response })).toStrictEqual({
-      "Cache-Control": "private, no-cache",
+      "Cache-Control": CACHE_CONTROL.PRIVATE,
       Vary: "Accept-Encoding, Cookie",
     })
   },
@@ -613,7 +613,7 @@ it("leaves the HTML of a request without the session cookie unmarked, and still 
   expect(await response.text()).toBe("<html>Page</html>")
   expect(rewriteHandlers).not.toHaveBeenCalledWith("html", expect.anything())
   expect(headersNamed({ names: ["Cache-Control", "Vary"], response })).toStrictEqual({
-    "Cache-Control": "private, no-cache",
+    "Cache-Control": CACHE_CONTROL.REVALIDATE,
     Vary: "Cookie",
   })
 })

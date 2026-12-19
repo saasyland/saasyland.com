@@ -18,6 +18,7 @@ Ejecuta <RepositoryFact name="checkSteps" />, en ese orden: `vp check` comprueba
 - Sin punto y coma, comillas dobles, comas finales, sangría de <RepositoryFact name="tabWidth" /> espacios, un ancho de línea de <RepositoryFact name="printWidth" /> y finales de línea LF.
 - Las importaciones se ordenan en grupos fijos: solo servidor, `cloudflare:workers`, React, paquetes externos, después las carpetas de `~/src` (platform, providers, integrations, modules, routes, hooks, datos y tema, types, lib, branding, componentes de shadcn, componentes personalizados, estilos) y, por último, las importaciones relativas.
 - Las clases de Tailwind se ordenan en `className` y dentro de las llamadas a `cn`, `cva`, `clsx` y `tw`.
+- Markdown y MDX conservan sus saltos de línea, y cada columna de una tabla se rellena hasta su celda más ancha, así que alargar una celda reescribe todas las filas de la tabla. Por eso los [comandos de comprobación](/docs/testing/checks#check-commands) y las [pruebas de salvaguarda](/docs/testing/checks#guard-tests), que muchos cambios amplían, son listas: un cambio solo toca su propia línea.
 
 ## Linting
 

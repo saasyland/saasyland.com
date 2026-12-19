@@ -18,6 +18,7 @@ Il exécute <RepositoryFact name="checkSteps" />, dans cet ordre : `vp check` v
 - Pas de points-virgules, guillemets doubles, virgules finales, indentation de <RepositoryFact name="tabWidth" /> espaces, largeur de ligne de <RepositoryFact name="printWidth" /> et fins de ligne LF.
 - Les imports sont triés en groupes fixes : server-only, `cloudflare:workers`, React, paquets externes, puis les dossiers de `~/src` (platform, providers, integrations, modules, routes, hooks, données et thème, types, lib, branding, composants shadcn, composants custom, styles), puis les imports relatifs.
 - Les classes Tailwind sont triées dans `className` et dans les appels à `cn`, `cva`, `clsx` et `tw`.
+- Le Markdown et le MDX gardent leurs retours à la ligne, et chaque colonne d’un tableau est complétée jusqu’à sa cellule la plus large : allonger une cellule réécrit donc toutes les lignes du tableau. C’est pourquoi les [commandes de vérification](/docs/testing/checks#check-commands) et les [tests garde-fous](/docs/testing/checks#guard-tests), que beaucoup de modifications complètent, sont des listes : une modification ne touche que sa propre ligne.
 
 ## Lint
 

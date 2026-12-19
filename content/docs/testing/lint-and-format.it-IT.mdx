@@ -18,6 +18,7 @@ Esegue <RepositoryFact name="checkSteps" />, in quest’ordine: `vp check` verif
 - Niente punti e virgola, virgolette doppie, virgole finali, indentazione di <RepositoryFact name="tabWidth" /> spazi, larghezza di riga di <RepositoryFact name="printWidth" /> caratteri e fine riga LF.
 - Gli import sono ordinati in gruppi fissi: solo server, `cloudflare:workers`, React, pacchetti esterni, poi le cartelle di `~/src` (platform, providers, integrations, modules, routes, hooks, dati e tema, types, lib, branding, componenti shadcn, componenti custom, styles), infine gli import relativi.
 - Le classi Tailwind vengono ordinate in `className` e all’interno delle chiamate a `cn`, `cva`, `clsx` e `tw`.
+- Markdown e MDX mantengono i loro a capo, e ogni colonna di una tabella viene riempita fino alla sua cella più larga, quindi allungare una cella riscrive tutte le righe della tabella. Per questo i [comandi di controllo](/docs/testing/checks#check-commands) e i [test di salvaguardia](/docs/testing/checks#guard-tests), a cui molte modifiche aggiungono qualcosa, sono elenchi: una modifica tocca solo la propria riga.
 
 ## Linting
 

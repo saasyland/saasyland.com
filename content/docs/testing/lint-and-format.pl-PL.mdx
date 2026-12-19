@@ -18,6 +18,7 @@ Uruchamia <RepositoryFact name="checkSteps" />, w tej kolejności: `vp check` sp
 - Bez średników, podwójne cudzysłowy, przecinki końcowe i końce linii LF; szerokość wcięcia w spacjach: <RepositoryFact name="tabWidth" />, szerokość wiersza: <RepositoryFact name="printWidth" />.
 - Importy są układane w stałych grupach: tylko serwerowe, `cloudflare:workers`, React, pakiety zewnętrzne, następnie foldery `~/src` (platforma, providery, integracje, moduły, trasy, hooki, dane i motyw, typy, lib, branding, komponenty shadcn, komponenty własne, style), a na końcu importy względne.
 - Klasy Tailwinda są sortowane w `className` oraz w wywołaniach `cn`, `cva`, `clsx` i `tw`.
+- Markdown i MDX zachowują swoje podziały wierszy, a każda kolumna tabeli jest dopełniana do szerokości najszerszej komórki, więc wydłużenie jednej komórki zmienia wszystkie wiersze tabeli. Dlatego [polecenia kontrolne](/docs/testing/checks#check-commands) i [testy pilnujące reguł](/docs/testing/checks#guard-tests), do których wiele zmian coś dodaje, są listami: zmiana dotyka tylko własnego wiersza.
 
 ## Lintowanie
 

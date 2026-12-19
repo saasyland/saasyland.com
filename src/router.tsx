@@ -1,4 +1,4 @@
-import { MutationCache, QueryCache, QueryClient } from "@tanstack/react-query"
+import { MutationCache, QueryCache, type QueryCacheNotifyEvent, QueryClient } from "@tanstack/react-query"
 import { type AnyRouter, createRouter } from "@tanstack/react-router"
 import { setupRouterSsrQueryIntegration } from "@tanstack/react-router-ssr-query"
 import { getGlobalStartContext } from "@tanstack/react-start"
@@ -10,8 +10,14 @@ import { keepMessagesCached } from "~/src/integrations/use-intl/i18n.messages"
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 import "~/src/integrations/zod/zod.config"
 
+import { markSessionOnDocument } from "~/src/modules/session/session.document"
+
 import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS, NAVIGATION_PRELOAD_DELAY_MS } from "~/src/presentation/theme/timing"
+
+import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
+import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
+import { listenForStaleBuilds } from "~/src/lib/stale-build"
 
 import { DefaultError } from "~/src/presentation/components/custom/default-error"
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
@@ -31,11 +37,16 @@ interface QueryError {
 const QUERY_ERROR_HANDLERS: readonly ((queryError: QueryError) => Promise<void>)[] = [recheckRefusedSession]
 
 interface QueryCacheEvent {
+  readonly event: QueryCacheNotifyEvent
   readonly queryClient: QueryClient
   readonly router: AnyRouter
 }
 
-const QUERY_CACHE_LISTENERS: readonly ((cacheEvent: QueryCacheEvent) => void)[] = [recordUserDataOwner, rerouteRevalidatedSession]
+const QUERY_CACHE_LISTENERS: readonly ((cacheEvent: QueryCacheEvent) => void)[] = [
+  recordUserDataOwner,
+  rerouteRevalidatedSession,
+  markSessionOnDocument,
+]
 
 export const getRouter = () => {
   const startContext = getGlobalStartContext()
@@ -78,13 +89,19 @@ export const getRouter = () => {
     ssr: startContext ? { nonce: startContext.nonce } : {},
   })
 
-  queryClient.getQueryCache().subscribe(() => {
+  queryClient.getQueryCache().subscribe((event) => {
     for (const listen of QUERY_CACHE_LISTENERS) {
-      listen({ queryClient, router })
+      listen({ event, queryClient, router })
     }
   })
 
   setupRouterSsrQueryIntegration({ queryClient, router })
+
+  if (!router.isServer) {
+    listenForStaleBuilds()
+    restoreLostPointerDowns()
+    moveFocusAfterNavigation(router)
+  }
 
   return router
 }

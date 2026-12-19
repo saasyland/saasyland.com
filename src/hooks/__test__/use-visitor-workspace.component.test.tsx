@@ -12,6 +12,7 @@ import {
 } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 
+import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
@@ -50,7 +51,7 @@ it("hydrates the signed-out text a prerendered page holds, even when the browser
   document.body.replaceChildren(container)
   container.innerHTML = renderToString(withQueries(new QueryClient()))
   document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
-  const cached = new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } })
+  const cached = createMarkingQueryClient(new QueryClient({ defaultOptions: { queries: { staleTime: Infinity } } }))
   cached.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
   const onRecoverableError = vi.fn<() => void>()
 
@@ -67,7 +68,7 @@ it("asks a page the Worker marked as signed in for its session, and leads a cust
   document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
   sessionRequest.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER }))
 
-  render(withQueries(new QueryClient()))
+  render(withQueries(createMarkingQueryClient()))
 
   expect(await screen.findByText(ROUTES.APP.INDEX)).toBeVisible()
   expect(sessionRequest).toHaveBeenCalledOnce()
@@ -76,7 +77,7 @@ it("asks a page the Worker marked as signed in for its session, and leads a cust
 it("asks for no session on a page the Worker left unmarked, whatever cookies the browser kept from an earlier sign-in", () => {
   sessionRequest.mockResolvedValue(createAuthSessionFixture())
 
-  render(withQueries(new QueryClient()))
+  render(withQueries(createMarkingQueryClient()))
 
   expect(screen.getByText(SIGNED_OUT)).toBeVisible()
   expect(sessionRequest).not.toHaveBeenCalled()
@@ -87,7 +88,7 @@ it("removes the mark when the session behind the cookie has ended, so the page s
   document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
   sessionRequest.mockResolvedValue(createMissingAuthSessionResult())
 
-  render(withQueries(new QueryClient()))
+  render(withQueries(createMarkingQueryClient()))
 
   await waitFor(() => {
     expect(isMarked()).toBe(false)
@@ -96,7 +97,7 @@ it("removes the mark when the session behind the cookie has ended, so the page s
 })
 
 it("marks the page once the visitor signs in without reloading it", async () => {
-  const queryClient = new QueryClient()
+  const queryClient = createMarkingQueryClient()
   render(withQueries(queryClient))
 
   act(() => {

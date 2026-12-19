@@ -1,12 +1,10 @@
-import { useEffect } from "react"
+import { useSyncExternalStore } from "react"
 
-import { useQuery } from "@tanstack/react-query"
-import { useHydrated } from "@tanstack/react-router"
-import { createClientOnlyFn } from "@tanstack/react-start"
+import { noop, useQuery } from "@tanstack/react-query"
 
 import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
 
-import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
+import { isMarkedSignedIn } from "~/src/modules/session/session.document"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
 import { ROUTES } from "~/src/routes"
@@ -16,21 +14,15 @@ type Workspace = typeof ROUTES.ADMIN.INDEX | typeof ROUTES.APP.INDEX
 const workspaceOf = (role: string | null | undefined): Workspace =>
   hasPermission({ permission: STAFF_PERMISSION, role }) ? ROUTES.ADMIN.INDEX : ROUTES.APP.INDEX
 
-const isMarkedSignedIn = createClientOnlyFn(() => document.documentElement.hasAttribute(SESSION_ATTRIBUTE))
+const subscribeToMark = (): (() => void) => noop
 
-const markSignedIn = createClientOnlyFn((signedIn: boolean) => document.documentElement.toggleAttribute(SESSION_ATTRIBUTE, signedIn))
+const isMarkedOnServer = (): boolean => false
 
 export const useVisitorWorkspace = (): Workspace | undefined => {
-  const hydrated = useHydrated()
-  const { data } = useQuery({ ...getCurrentSessionQuery, enabled: hydrated && isMarkedSignedIn() })
+  const isMarked = useSyncExternalStore(subscribeToMark, isMarkedSignedIn, isMarkedOnServer)
+  const { data } = useQuery({ ...getCurrentSessionQuery, enabled: isMarked })
 
-  useEffect(() => {
-    if (data !== undefined) {
-      markSignedIn(data !== null)
-    }
-  }, [data])
-
-  if (!hydrated || data?.user === undefined) {
+  if (!isMarked || data?.user === undefined) {
     return
   }
 

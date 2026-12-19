@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect } from "react"
+import type { ReactNode } from "react"
 
 import { Outlet, ScriptOnce, Scripts, createRootRouteWithContext, useRouter } from "@tanstack/react-router"
 import { ThemeScript } from "@wrksz/themes/script"
@@ -22,10 +22,7 @@ import { THEME } from "~/src/presentation/theme"
 
 import { keyboardPlatformScript } from "~/src/lib/keyboard-platform"
 import { localeSuggestionScript } from "~/src/lib/locale-suggestion"
-import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
-import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
 import { documentRobots, toOpenGraphLocale } from "~/src/lib/seo"
-import { listenForStaleBuilds } from "~/src/lib/stale-build"
 
 import { Toaster } from "~/src/presentation/components/shadcn/sonner"
 
@@ -37,24 +34,16 @@ import { OfflineBanner } from "~/src/presentation/components/custom/offline-bann
 import { DOCUMENT_STYLESHEET, fontPreloads } from "~/src/presentation/document-assets"
 import type { RouterContext } from "~/src/router"
 
-const RootComponent = () => {
-  const router = useRouter()
-
-  useEffect(listenForStaleBuilds, [])
-  useEffect(restoreLostPointerDowns, [])
-  useEffect(() => moveFocusAfterNavigation(router), [router])
-
-  return (
-    <AriaProvider>
-      <OfflineBanner />
-      <AffiliateReferral />
-      <Outlet />
-      <ThemeProvider>
-        <Toaster />
-      </ThemeProvider>
-    </AriaProvider>
-  )
-}
+const RootComponent = () => (
+  <AriaProvider>
+    <OfflineBanner />
+    <AffiliateReferral />
+    <Outlet />
+    <ThemeProvider>
+      <Toaster />
+    </ThemeProvider>
+  </AriaProvider>
+)
 
 const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
   const locale = getCurrentLocale()

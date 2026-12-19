@@ -1,6 +1,6 @@
 import { renderToStaticMarkup, renderToString } from "react-dom/server"
 
-import { QueryClient, QueryClientProvider, dehydrate, hydrate } from "@tanstack/react-query"
+import { type QueryCacheNotifyEvent, QueryClient, QueryClientProvider, dehydrate, hydrate } from "@tanstack/react-query"
 import { type RootRouteOptions, RouterContextProvider, RouterProvider, createMemoryHistory } from "@tanstack/react-router"
 import { getGlobalStartContext } from "@tanstack/react-start"
 import { getGlobalStartContext as readStartContext } from "@tanstack/start-client-core"
@@ -15,8 +15,12 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { markSessionOnDocument } from "~/src/modules/session/session.document"
 
 import { Route as RootRoute } from "~/src/routes/__root"
+
+import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
+import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
 
 import { getRouter } from "~/src/router"
 
@@ -27,6 +31,21 @@ vi.mock(import("~/src/integrations/better-auth/auth.routes"), async (importOrigi
   recheckRefusedSession: vi.fn<typeof recheckRefusedSession>().mockResolvedValue(undefined),
   recordUserDataOwner: vi.fn<typeof recordUserDataOwner>(),
   rerouteRevalidatedSession: vi.fn<typeof rerouteRevalidatedSession>(),
+}))
+
+vi.mock(import("~/src/modules/session/session.document"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  markSessionOnDocument: vi.fn<typeof markSessionOnDocument>(),
+}))
+
+vi.mock(import("~/src/lib/lost-pointer-down"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  restoreLostPointerDowns: vi.fn<typeof restoreLostPointerDowns>(),
+}))
+
+vi.mock(import("~/src/lib/navigation-focus"), async (importOriginal) => ({
+  ...(await importOriginal()),
+  moveFocusAfterNavigation: vi.fn<typeof moveFocusAfterNavigation>(),
 }))
 
 vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => ({
@@ -168,12 +187,25 @@ it("hands every failed query and mutation to the session recheck with the router
   ])
 })
 
-it("shows every change to the query cache to the record of whose data it holds and to the background session check", () => {
+it("shows every change to the query cache to the record of whose data it holds, the background session check and the page's session mark", () => {
   const router = getRouter()
   const { queryClient } = router.options.context
+  const events: QueryCacheNotifyEvent[] = []
+  queryClient.getQueryCache().subscribe((event) => {
+    events.push(event)
+  })
   queryClient.setQueryData(["router-data"], "Router content")
-  expect(vi.mocked(recordUserDataOwner).mock.calls).toContainEqual([{ queryClient, router }])
-  expect(vi.mocked(rerouteRevalidatedSession).mock.calls).toContainEqual([{ queryClient, router }])
+  const change = [{ event: events.at(-1), queryClient, router }]
+  expect(vi.mocked(recordUserDataOwner).mock.calls).toContainEqual(change)
+  expect(vi.mocked(rerouteRevalidatedSession).mock.calls).toContainEqual(change)
+  expect(vi.mocked(markSessionOnDocument).mock.calls).toContainEqual(change)
+})
+
+it("starts no browser listener while it renders on the server", () => {
+  getRouter()
+
+  expect(restoreLostPointerDowns).not.toHaveBeenCalled()
+  expect(moveFocusAfterNavigation).not.toHaveBeenCalled()
 })
 
 it("hydrates the page's messages without a removal timer per namespace, which would lengthen the first task", async () => {

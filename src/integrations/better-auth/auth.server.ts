@@ -5,7 +5,6 @@ import { env, waitUntil } from "cloudflare:workers"
 import { polar, portal, webhooks } from "@polar-sh/better-auth"
 import { betterAuth } from "better-auth"
 import { drizzleAdapter } from "better-auth/adapters/drizzle"
-import { createEmailVerificationToken } from "better-auth/api"
 import { lastLoginMethod } from "better-auth/plugins"
 import { admin } from "better-auth/plugins/admin"
 import { haveIBeenPwned } from "better-auth/plugins/haveibeenpwned"
@@ -28,6 +27,7 @@ import {
   TWO_FACTOR_CHALLENGE,
 } from "~/src/integrations/better-auth/auth.constants"
 import {
+  applyRepeatedSignUp,
   challengeSocialSignIn,
   changesRole,
   endSessionsAfterAdminPasswordReset,
@@ -139,19 +139,9 @@ export const auth = betterAuth({
     minPasswordLength: PASSWORD_MIN_LENGTH,
 
     onExistingUserSignUp: async ({ user }, request) => {
-      const callbackURL = await readSignUpCallbackURL(request)
-
       if (user.emailVerified) {
-        await sendExistingAccountEmail({ callbackURL, user })
-
-        return
+        await sendExistingAccountEmail({ callbackURL: await readSignUpCallbackURL(request), user })
       }
-
-      await sendVerifyEmail({
-        callbackURL,
-        token: await createEmailVerificationToken(env.AUTH_SECRET, user.email, undefined, EMAIL_LINK_LIFETIME_SECONDS),
-        user,
-      })
     },
 
     onPasswordReset: ({ user }) => sendInBackground(sendPasswordChangedEmail({ callbackURL: pageCallbackURL(), user })),
@@ -199,7 +189,10 @@ export const auth = betterAuth({
     haveIBeenPwned({ paths: NEW_PASSWORD_PATHS }),
     {
       hooks: {
-        before: [{ handler: restartUnconfirmedSignUp, matcher: ({ path }) => path === ROUTES.API.AUTH.SIGN_UP_EMAIL }],
+        before: [
+          { handler: restartUnconfirmedSignUp, matcher: ({ path }) => path === ROUTES.API.AUTH.SIGN_UP_EMAIL },
+          { handler: applyRepeatedSignUp, matcher: ({ path }) => `${ROUTES.API.AUTH.BASE}${path ?? ""}` === ROUTES.API.AUTH.VERIFY_EMAIL },
+        ],
       },
       id: "unconfirmed-sign-up",
     },

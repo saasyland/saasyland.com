@@ -1,0 +1,1 @@
+- Changed: `import/no-cycle` is on. A child table's schema now declares both ends of its join, its own `one()` and the parent's `many()`, so no parent schema imports its children, and the two-factor intents live in `two-factor.constants.ts` instead of the dialog. [Add a module](/docs/guides/add-a-module) describes the pattern.

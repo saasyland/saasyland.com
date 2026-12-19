@@ -10,7 +10,7 @@ import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integra
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { SESSION_QUERY_KEYS } from "~/src/modules/session/session.constants"
-import { TWO_FACTOR_METHOD } from "~/src/modules/two-factor/two-factor.constants"
+import { TWO_FACTOR_INTENT, TWO_FACTOR_METHOD, type TwoFactorIntent } from "~/src/modules/two-factor/two-factor.constants"
 import { twoFactorZodSchemas } from "~/src/modules/two-factor/two-factor.zod"
 import { disableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/disable-two-factor"
 import { enableTwoFactorMutation } from "~/src/modules/two-factor/use-cases/enable-two-factor"
@@ -22,7 +22,6 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
 import { PasswordInput } from "~/src/presentation/components/custom/auth/password-input"
-import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const passwordSchema = twoFactorZodSchemas.enableTwoFactor

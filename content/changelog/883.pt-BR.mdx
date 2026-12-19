@@ -1,0 +1,1 @@
+- Alterado: `import/no-cycle` está ativa. O schema de uma tabela filha agora declara as duas pontas do seu join, o próprio `one()` e o `many()` do pai, então nenhum schema pai importa os filhos, e as intenções da autenticação em dois fatores ficam em `two-factor.constants.ts` em vez do diálogo. [Adicionar um módulo](/docs/guides/add-a-module) descreve o padrão.

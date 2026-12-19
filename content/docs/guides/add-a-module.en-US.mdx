@@ -61,7 +61,7 @@ export const category = sqliteTable(
 - IDs are `text` primary keys filled with `v7()` from `uuid` in the insert use case.
 - `...timestamps()` from `src/integrations/drizzle-orm/drizzle.columns.ts` adds `createdAt` and `updatedAt`: millisecond timestamps that default to the insert time, and `updatedAt` is restamped on every update. Other dates are `integer(..., { mode: "timestamp_ms" })`; booleans are `integer(..., { mode: "boolean" })`.
 - An enum column takes the tuple built from the constant object, and its default is a constant such as `CATEGORY_KIND.CATEGORY`, never a string literal.
-- Foreign keys use `.references(() => user.id, { onDelete: "cascade" })`, and `relations(...)` declares joins (see `session.schema.ts`).
+- Foreign keys use `.references(() => user.id, { onDelete: "cascade" })`, and `relations(...)` declares joins (see `session.schema.ts`). The child's schema declares both ends of a join: its own `one(...)` and the parent's `many(...)`, as `sessionsOfUser` does. A parent's schema never imports its children, so `import/no-cycle` holds.
 
 ## 2. Register the schema
 

@@ -61,7 +61,7 @@ export const category = sqliteTable(
 - Les identifiants sont des clés primaires `text` remplies avec `v7()` de `uuid` dans le cas d’usage d’insertion.
 - `...timestamps()` de `src/integrations/drizzle-orm/drizzle.columns.ts` ajoute `createdAt` et `updatedAt` : des horodatages en millisecondes qui valent par défaut l’heure de l’insertion ; `updatedAt` est réhorodaté à chaque mise à jour. Les autres dates sont des `integer(..., { mode: "timestamp_ms" })` ; les booléens des `integer(..., { mode: "boolean" })`.
 - Une colonne énumérée reçoit le tuple construit à partir de l’objet de constantes, et sa valeur par défaut est une constante comme `CATEGORY_KIND.CATEGORY`, jamais une chaîne littérale.
-- Les clés étrangères utilisent `.references(() => user.id, { onDelete: "cascade" })`, et `relations(...)` déclare les jointures (voir `session.schema.ts`).
+- Les clés étrangères utilisent `.references(() => user.id, { onDelete: "cascade" })`, et `relations(...)` déclare les jointures (voir `session.schema.ts`). Le schéma de l’enfant déclare les deux bouts d’une jointure : son propre `one(...)` et le `many(...)` du parent, comme le fait `sessionsOfUser`. Le schéma d’un parent n’importe jamais ses enfants, donc `import/no-cycle` est respectée.
 
 ## 2. Enregistrer le schéma
 

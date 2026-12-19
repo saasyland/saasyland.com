@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl/react"
 import { STAFF_PERMISSION, hasPermission } from "~/src/integrations/better-auth/auth.access"
 
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+import { TWO_FACTOR_INTENT, type TwoFactorIntent } from "~/src/modules/two-factor/two-factor.constants"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
@@ -17,14 +18,6 @@ import { TwoFactorPasswordStep } from "~/src/presentation/components/custom/sett
 import { TwoFactorVerifyStep } from "~/src/presentation/components/custom/settings/two-factor-verify-step"
 
 import { APP_NAME } from "~/src/presentation/branding"
-
-export const TWO_FACTOR_INTENT = {
-  DISABLE: "disable",
-  ENABLE: "enable",
-  REGENERATE: "regenerate",
-} as const
-
-export type TwoFactorIntent = (typeof TWO_FACTOR_INTENT)[keyof typeof TWO_FACTOR_INTENT]
 
 type TwoFactorStep =
   | { readonly step: "password" }

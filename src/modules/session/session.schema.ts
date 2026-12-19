@@ -30,3 +30,5 @@ export const sessionRelations = relations(session, ({ one }) => ({
     references: [user.id],
   }),
 }))
+
+export const sessionsOfUser = relations(user, ({ many }) => ({ sessions: many(session) }))

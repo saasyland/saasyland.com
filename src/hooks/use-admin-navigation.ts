@@ -1,5 +1,3 @@
-import { useMemo } from "react"
-
 import { useCanOpen } from "~/src/hooks/use-permissions"
 
 import { ADMIN_NAVIGATION, type AdminNavigationGroup } from "~/src/data/navigation"
@@ -7,11 +5,7 @@ import { ADMIN_NAVIGATION, type AdminNavigationGroup } from "~/src/data/navigati
 export const useAdminNavigation = (): readonly AdminNavigationGroup[] => {
   const canOpen = useCanOpen()
 
-  return useMemo(
-    () =>
-      ADMIN_NAVIGATION.map(({ items, key }) => ({ items: items.filter((item) => canOpen(item.to)), key })).filter(
-        ({ items }) => items.length > 0,
-      ),
-    [canOpen],
+  return ADMIN_NAVIGATION.map(({ items, key }) => ({ items: items.filter((item) => canOpen(item.to)), key })).filter(
+    ({ items }) => items.length > 0,
   )
 }

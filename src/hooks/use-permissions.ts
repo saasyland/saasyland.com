@@ -1,5 +1,3 @@
-import { useCallback } from "react"
-
 import { useQuery } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 
@@ -13,15 +11,12 @@ const useRole = (): string | null | undefined => useQuery(getCurrentSessionQuery
 export const usePermits = (): ((permission: Permission) => boolean) => {
   const role = useRole()
 
-  return useCallback((permission: Permission) => hasPermission({ permission, role }), [role])
+  return (permission) => hasPermission({ permission, role })
 }
 
 export const useCanOpen = (): ((to: string) => boolean) => {
   const router = useRouter()
   const role = useRole()
 
-  return useCallback(
-    (to: string) => router.getMatchedRoutes(to)[0].every(({ options }) => opensPage({ pagePermission: options.staticData ?? {}, role })),
-    [role, router],
-  )
+  return (to) => router.getMatchedRoutes(to)[0].every(({ options }) => opensPage({ pagePermission: options.staticData ?? {}, role }))
 }

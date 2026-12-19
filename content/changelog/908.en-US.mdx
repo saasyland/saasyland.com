@@ -1,0 +1,1 @@
+- Changed: `usePermits`, `useCanOpen` and `useAdminNavigation` work out what a role may open or read while the page renders, without memoized callbacks, so the admin sidebar, its loading skeleton and the admin menus no longer depend on a chain of memos kept in step ([Roles and permissions](/docs/guides/roles-and-permissions)). Every role sees the same entries as before.

@@ -122,7 +122,7 @@ export const mergeEditedBody = ({
     const index = pairs.findIndex((pair, position) => position >= next && pair.normalized === block)
 
     const pair = pairs[index]
-    if (pair === undefined) {
+    if (!pair) {
       return block
     }
 

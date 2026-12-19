@@ -1,11 +1,11 @@
 type SameSite = "Lax" | "None" | "Strict"
 
 export interface CookieOptions {
-  httpOnly?: boolean
-  maxAge?: number
-  path?: string
-  sameSite?: SameSite
-  secure?: boolean
+  readonly httpOnly?: boolean
+  readonly maxAge?: number
+  readonly path?: string
+  readonly sameSite?: SameSite
+  readonly secure?: boolean
 }
 
 const ONE_YEAR_IN_SECONDS = 31_536_000
@@ -42,14 +42,22 @@ const decodedValue = ({ value }: Cookie): string[] => {
   }
 }
 
-export const readCookie = ({ header, name }: { header: string | null | undefined; name: string }): string | undefined =>
+export const readCookie = ({ header, name }: { readonly header: string | null | undefined; readonly name: string }): string | undefined =>
   cookiesOf(header ?? "")
     .filter((cookie) => cookie.name === name)
     .slice(0, 1)
     .flatMap((cookie) => decodedValue(cookie))
     .at(0)
 
-export const serializeCookie = ({ name, options = {}, value }: { name: string; options?: CookieOptions; value: string }): string => {
+export const serializeCookie = ({
+  name,
+  options = {},
+  value,
+}: {
+  readonly name: string
+  readonly options?: CookieOptions
+  readonly value: string
+}): string => {
   const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
 
   const secure = sameSite === "None" || (options.secure ?? import.meta.env.PROD)

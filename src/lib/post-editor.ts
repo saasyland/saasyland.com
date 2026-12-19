@@ -105,7 +105,7 @@ export const isValidPostSource = (source: string): boolean => {
 
 const readPostEditor = async (slug: string) => {
   const credentials = githubAppCredentials()
-  if (credentials === undefined) {
+  if (!credentials) {
     return { configured: false } as const
   }
 
@@ -135,7 +135,7 @@ const isRefused = (error: unknown): boolean => error instanceof GitHubRequestErr
 
 const savePost = async ({ files, head, slug }: zod.output<typeof saveInputSchema>) => {
   const credentials = githubAppCredentials()
-  if (credentials === undefined) {
+  if (!credentials) {
     return { outcome: POST_SAVE.UNCONFIGURED } as const
   }
 
@@ -193,10 +193,10 @@ const changelogEntry = async ({
   slug,
   source,
 }: {
-  isNew: boolean
-  locale: SupportedLocale
-  slug: string
-  source: string
+  readonly isNew: boolean
+  readonly locale: SupportedLocale
+  readonly slug: string
+  readonly source: string
 }) => {
   const messages = await loadNamespace<typeof changelogMessages>({ locale, namespace: CHANGELOG_NAMESPACE })
   const t = createTranslator({ locale, messages })
@@ -233,7 +233,7 @@ const openPullRequest = ({
 
 const publish = async ({ head, slug }: zod.output<typeof publishInputSchema>) => {
   const credentials = githubAppCredentials()
-  if (credentials === undefined) {
+  if (!credentials) {
     return { outcome: POST_PUBLISH.UNCONFIGURED } as const
   }
 
@@ -293,12 +293,12 @@ export const publishPostMutation = mutationOptions({
 
 const readPublishStatus = async (slug: string) => {
   const credentials = githubAppCredentials()
-  if (credentials === undefined) {
+  if (!credentials) {
     return { pullRequest: credentials }
   }
 
   const pullRequest = await findPullRequest({ branch: draftBranch(slug), credentials })
-  if (pullRequest === undefined) {
+  if (!pullRequest) {
     return { pullRequest }
   }
 

@@ -16,9 +16,9 @@ export const changelogDateName = ({
   format,
   locale,
 }: {
-  date: string
-  format: Intl.DateTimeFormatOptions
-  locale: string
+  readonly date: string
+  readonly format: Intl.DateTimeFormatOptions
+  readonly locale: string
 }): string => {
   const name = new Intl.DateTimeFormat(locale, format).format(new Date(date))
 

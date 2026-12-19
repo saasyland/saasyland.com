@@ -163,7 +163,7 @@ const readShownVersions = ({
   versions,
 }: {
   readonly cwd: string
-  readonly versions: readonly { file: string; version: string }[]
+  readonly versions: readonly { readonly file: string; readonly version: string }[]
 }): ReadonlyMap<string, string> => {
   const output = execFileSync(systemExecutable({ name: SYSTEM_EXECUTABLE.GIT }), ["cat-file", "--batch"], {
     cwd,
@@ -190,7 +190,7 @@ const readShownVersions = ({
 }
 
 const toCandidates = ({ file, options: [commit, ...older] }: { readonly file: string; readonly options: readonly Commit[] }): Candidate[] =>
-  commit === undefined ? [] : [{ commit, file, older }]
+  commit ? [{ commit, file, older }] : []
 
 const dateCandidates = ({ candidates, cwd }: { readonly candidates: readonly Candidate[]; readonly cwd: string }): [string, string][] => {
   if (candidates.length === 0) {
@@ -236,19 +236,31 @@ export const readCommitDates = ({
 const covers = ({ pathname, route }: { readonly pathname: string; readonly route: string }): boolean =>
   pathname === route || pathname.startsWith(`${route}/`)
 
-export const sourcesOf = ({ cwd, locale, pathname }: { cwd: string; locale: SupportedLocale; pathname: string }): string[] =>
+export const sourcesOf = ({
+  cwd,
+  locale,
+  pathname,
+}: {
+  readonly cwd: string
+  readonly locale: SupportedLocale
+  readonly pathname: string
+}): string[] =>
   PAGE_SOURCES.filter((page) => covers({ pathname, route: page.pathname }))
     .flatMap(({ pathname: route, sources }) =>
       sources.flatMap((source) => globSync(source.replaceAll(LOCALE, locale).replace(PATH, pathname.slice(route.length)), { cwd })),
     )
     .toSorted(codeUnitOrder)
 
-const sourceDate = ({ dates, page, sources }: { dates: ReadonlyMap<string, string>; page: string; sources: readonly string[] }): string => {
-  const committed = sources.flatMap((source) => {
-    const date = dates.get(source)
-
-    return date === undefined ? [] : [date]
-  })
+const sourceDate = ({
+  dates,
+  page,
+  sources,
+}: {
+  readonly dates: ReadonlyMap<string, string>
+  readonly page: string
+  readonly sources: readonly string[]
+}): string => {
+  const committed = sources.flatMap((source) => dates.get(source) ?? [])
 
   if (committed.length < sources.length) {
     const uncommitted = sources.filter((source) => !dates.has(source))
@@ -271,7 +283,13 @@ export interface PageLocation {
   readonly pathname: string
 }
 
-export const pageDates = ({ cwd, pages }: { cwd: string; pages: readonly PageLocation[] }): ((page: PageLocation) => string) => {
+export const pageDates = ({
+  cwd,
+  pages,
+}: {
+  readonly cwd: string
+  readonly pages: readonly PageLocation[]
+}): ((page: PageLocation) => string) => {
   const sourcesOfPage = ({ locale, pathname }: PageLocation): string[] => sourcesOf({ cwd, locale, pathname })
   const dates = readCommitDates({ cwd, files: [...new Set(pages.flatMap((page) => sourcesOfPage(page)))] })
 
@@ -282,8 +300,8 @@ export const datePages = <TPage extends Pick<PageHead, "canonical" | "lang" | "m
   cwd,
   pages,
 }: {
-  cwd: string
-  pages: readonly TPage[]
+  readonly cwd: string
+  readonly pages: readonly TPage[]
 }): DatedPage<TPage>[] => {
   const locationOf = ({ canonical, lang }: TPage): PageLocation => ({
     label: canonical,

@@ -29,7 +29,7 @@ export const blogFeedPath = (locale: SupportedLocale): string => localizePathnam
 const blogFeedUrl = (locale: SupportedLocale): string => `${APP_URL}${blogFeedPath(locale)}`
 
 export const blogFeedLinks = (blog: { readonly locale: SupportedLocale; readonly title: string } | undefined) => {
-  if (blog === undefined) {
+  if (!blog) {
     return []
   }
 
@@ -65,7 +65,15 @@ const itemXml = (post: FeedPost): string =>
     "    </item>",
   ].join("\n")
 
-const buildFeed = ({ index, locale, posts }: { index: PageHead; locale: SupportedLocale; posts: readonly FeedPost[] }): string => {
+const buildFeed = ({
+  index,
+  locale,
+  posts,
+}: {
+  readonly index: PageHead
+  readonly locale: SupportedLocale
+  readonly posts: readonly FeedPost[]
+}): string => {
   const newest = posts
     .map((post) => post.modified ?? post.published)
     .toSorted((first, second) => second.localeCompare(first))
@@ -93,7 +101,7 @@ export const buildBlogFeeds = (pages: readonly PageHead[]): BlogFeed[] =>
     const own = pages.filter(({ lang }) => lang === locale)
     const index = own.find((page) => pathOf(page) === ROUTES.BLOG.INDEX)
 
-    if (index === undefined) {
+    if (!index) {
       throw new Error(`No ${locale} blog index is listed, so its blog feed would have no channel.`)
     }
 

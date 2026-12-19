@@ -18,7 +18,7 @@ const keepLegalAnswers = (selection: Stack["selection"]): Stack["selection"] => 
   const kept: Record<string, unknown> = {}
   for (const choice of STACK_CHOICES) {
     const answer = choice.options.find((option) => option.id === selection[choice.id])
-    if (answer !== undefined && isOptionLegal(answer, kept)) {
+    if (answer && isOptionLegal(answer, kept)) {
       kept[choice.id] = answer.id
     }
   }

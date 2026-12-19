@@ -3,6 +3,7 @@ import { describe, expect, it } from "vite-plus/test"
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 import {
   NOFOLLOW,
+  OPEN_GRAPH_TYPE,
   ORGANIZATION_LOGO,
   ROBOTS,
   SEARCH_SNIPPET_COLUMNS,
@@ -118,7 +119,11 @@ it("leaves og:locale:alternate to the root document, because route heads keep on
 
 describe("article times", () => {
   it("names when a post was published and last modified", () => {
-    const { meta } = buildPageHead({ dates: { date: "2026-08-15", updated: "2026-11-17" }, pathname: "/blog/a-post", type: "article" })
+    const { meta } = buildPageHead({
+      dates: { date: "2026-08-15", updated: "2026-11-17" },
+      pathname: "/blog/a-post",
+      type: OPEN_GRAPH_TYPE.ARTICLE,
+    })
 
     expect(meta).toStrictEqual(
       expect.arrayContaining([
@@ -129,13 +134,13 @@ describe("article times", () => {
   })
 
   it("dates the last modification at the publication when the post was never updated", () => {
-    const { meta } = buildPageHead({ dates: { date: "2026-08-15" }, pathname: "/blog/a-post", type: "article" })
+    const { meta } = buildPageHead({ dates: { date: "2026-08-15" }, pathname: "/blog/a-post", type: OPEN_GRAPH_TYPE.ARTICLE })
 
     expect(meta).toContainEqual({ content: "2026-08-15T00:00:00.000Z", property: "article:modified_time" })
   })
 
   it("leaves both out of a page without dates", () => {
-    const { meta } = buildPageHead({ pathname: ROUTES.DOCS.INDEX, type: "article" })
+    const { meta } = buildPageHead({ pathname: ROUTES.DOCS.INDEX, type: OPEN_GRAPH_TYPE.ARTICLE })
 
     expect(meta).not.toContainEqual(expect.objectContaining({ property: "article:published_time" }))
     expect(meta).not.toContainEqual(expect.objectContaining({ property: "article:modified_time" }))
@@ -151,7 +156,7 @@ describe("social preview", () => {
       pathname: "/docs/conventions",
       section: "Konventionen",
       title: "Dateien",
-      type: "article",
+      type: OPEN_GRAPH_TYPE.ARTICLE,
     })
 
     expect(meta).toStrictEqual(
@@ -230,7 +235,7 @@ describe("article author", () => {
       locale: "pl-PL",
       pathname: "/blog/post",
       title: "Post",
-      type: "article",
+      type: OPEN_GRAPH_TYPE.ARTICLE,
     })
 
     expect(meta).toStrictEqual(

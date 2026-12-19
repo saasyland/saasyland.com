@@ -48,7 +48,7 @@ export const releaseTag = ({
 }): string => {
   const released = tags.find((tag) => tag.commit === commit && RELEASE_TAG.test(tag.name))
 
-  if (released !== undefined) {
+  if (released) {
     return released.name
   }
 

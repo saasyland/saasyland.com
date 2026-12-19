@@ -128,7 +128,7 @@ export const getTraffic = createServerFn({ method: "GET" })
   .validator((input: zod.input<typeof timeRangeSchema>) => timeRangeSchema.parse(input))
   .handler(({ data }): Promise<Traffic> => {
     const credentials = analyticsCredentials()
-    if (credentials === undefined) {
+    if (!credentials) {
       return Promise.resolve({ status: ANALYTICS_STATUS.UNCONFIGURED })
     }
 

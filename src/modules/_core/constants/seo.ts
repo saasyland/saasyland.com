@@ -124,6 +124,14 @@ export const WEB_PAGE_TYPE = {
 
 export type WebPageType = (typeof WEB_PAGE_TYPE)[keyof typeof WEB_PAGE_TYPE]
 
+export const OPEN_GRAPH_TYPE = {
+  ARTICLE: "article",
+  PROFILE: "profile",
+  WEBSITE: "website",
+} as const
+
+export type OpenGraphType = (typeof OPEN_GRAPH_TYPE)[keyof typeof OPEN_GRAPH_TYPE]
+
 export const ROBOTS_ANY_AGENT = "*"
 
 const LAYOUT_ROUTE_IDS = ["/_landing", "/_site"] as const

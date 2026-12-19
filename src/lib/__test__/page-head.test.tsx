@@ -5,7 +5,7 @@ import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
-import { ROBOTS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
+import { OPEN_GRAPH_TYPE, ROBOTS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 
 import { readPageHead } from "~/src/lib/page-head"
 import { buildPageHead, buildTitle } from "~/src/lib/seo"
@@ -48,7 +48,13 @@ const renderDocument = ({
 
 describe("readPageHead", () => {
   it("reads back the social and search metadata buildPageHead renders", () => {
-    const head = buildPageHead({ locale: "ja-JP", pathname: DOCS_PAGE, section: "規約", title: "ファイルと命名", type: "article" })
+    const head = buildPageHead({
+      locale: "ja-JP",
+      pathname: DOCS_PAGE,
+      section: "規約",
+      title: "ファイルと命名",
+      type: OPEN_GRAPH_TYPE.ARTICLE,
+    })
 
     const { alternates, ...page } = readPageHead(renderDocument({ head, locale: "ja-JP" }))
 
@@ -74,7 +80,7 @@ describe("readPageHead", () => {
     const head = buildPageHead({
       dates: { date: "2026-08-15", updated: "2026-11-17" },
       pathname: `${ROUTES.BLOG.INDEX}/post`,
-      type: "article",
+      type: OPEN_GRAPH_TYPE.ARTICLE,
     })
 
     expect(readPageHead(renderDocument({ head, locale: "en-US" })).modified).toBe("2026-11-17T00:00:00.000Z")
@@ -87,7 +93,7 @@ describe("readPageHead", () => {
       description: "A post about tests",
       pathname: `${ROUTES.BLOG.INDEX}/post`,
       title: "Post",
-      type: "article",
+      type: OPEN_GRAPH_TYPE.ARTICLE,
     })
     const tags = '<meta property="article:tag" content="Testing"/><meta property="article:tag" content="Tooling"/>'
     const document = renderDocument({ head, locale: "en-US" }).replace("</head>", `${tags}</head>`)

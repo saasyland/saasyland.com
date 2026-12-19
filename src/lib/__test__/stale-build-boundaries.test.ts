@@ -223,14 +223,17 @@ const passesOn = ({ module, modules, node, seen }: Walk & { readonly module: Mod
 
   const imported = importOf({ module, modules, name: node.name })
   if (imported !== null) {
-    const target = modules.get(imported.file)
     if (imported.file === DECISION_POINT.file && imported.imported === DECISION_POINT.name) {
       return true
     }
 
-    return (
-      target !== undefined &&
-      declarationsOf({ module: target, name: imported.imported }).some((found) => passesOn({ ...visited, module: target, node: found }))
+    const target = modules.get(imported.file)
+    if (!target) {
+      return false
+    }
+
+    return declarationsOf({ module: target, name: imported.imported }).some((found) =>
+      passesOn({ ...visited, module: target, node: found }),
     )
   }
 

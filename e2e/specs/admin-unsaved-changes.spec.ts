@@ -109,12 +109,14 @@ test("the lesson editor asks before unsaved changes are lost, and lets the admin
   await expect(page.getByRole("heading", { level: 1, name: LESSON.title })).toBeVisible()
   await appPage.waitForAppReady()
   const back = backLink({ label: course.title, page })
+  const saveButton = page.getByRole("button", { name: coursesMessages.lesson.save })
 
   await summary.fill(EDITED)
   await keepEditing({ leave: back, page })
   await expect(summary).toHaveValue(EDITED)
 
-  await saveLesson({ page, save: async () => page.getByRole("button", { name: coursesMessages.lesson.save }).click() })
+  await saveLesson({ page, save: async () => saveButton.click() })
+  await expect(saveButton).toBeEnabled()
   await back.click()
   await expect(page).toHaveURL(pathOf(`${ROUTES.ADMIN.COURSES.INDEX}/${courseId}`))
   await expect(unsavedDialog(page)).toHaveCount(0)

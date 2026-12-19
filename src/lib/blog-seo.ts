@@ -5,17 +5,7 @@ import { HOME_BREADCRUMB, ORGANIZATION, SCHEMA_CONTEXT, type StructuredDataNode 
 import { BLOG_AUTHORS, BLOG_COVER, type BlogAuthor } from "~/src/data/blog"
 
 import { blogAuthorPath } from "~/src/lib/blog-archive"
-import {
-  type PageAuthor,
-  type PostDates,
-  absoluteUrl,
-  breadcrumbList,
-  buildTitle,
-  localizedUrl,
-  postDates,
-  toIsoDate,
-  toStructuredDataHtml,
-} from "~/src/lib/seo"
+import { type PageAuthor, type PostDates, absoluteUrl, breadcrumbList, buildTitle, localizedUrl, postDates, toIsoDate } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -111,9 +101,6 @@ export const buildBlogPostStructuredData = (input: PostStructuredDataInput): Pos
   return { "@context": SCHEMA_CONTEXT, "@graph": graph }
 }
 
-export const buildBlogPostStructuredDataHtml = (input: PostStructuredDataInput): { __html: string } =>
-  toStructuredDataHtml(buildBlogPostStructuredData(input))
-
 type BlogListing = Readonly<{ date: string | Date; title: string; url: string }>
 
 type BlogListInput = Readonly<{
@@ -188,9 +175,6 @@ export const buildBlogStructuredData = ({ description, posts, title, ...list }: 
   }
 }
 
-export const buildBlogStructuredDataHtml = (input: BlogStructuredDataInput): { __html: string } =>
-  toStructuredDataHtml(buildBlogStructuredData(input))
-
 export const buildBlogArchiveStructuredData = ({
   blogTitle,
   description,
@@ -221,9 +205,6 @@ export const buildBlogArchiveStructuredData = ({
     ],
   }
 }
-
-export const buildBlogArchiveStructuredDataHtml = (input: BlogArchiveStructuredDataInput): { __html: string } =>
-  toStructuredDataHtml(buildBlogArchiveStructuredData(input))
 
 type ProfileStructuredDataInput = AuthorStructuredDataInput &
   Readonly<{
@@ -257,6 +238,3 @@ export const buildAuthorStructuredData = ({ blogTitle, description, ...input }: 
     ],
   }
 }
-
-export const buildAuthorStructuredDataHtml = (input: ProfileStructuredDataInput): { __html: string } =>
-  toStructuredDataHtml(buildAuthorStructuredData(input))

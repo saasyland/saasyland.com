@@ -4,7 +4,7 @@ import { CHANGELOG_DAYS } from "virtual:changelog-pages"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { docsHead, docsStructuredDataHtml, loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsHead, docsStructuredData, loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
@@ -207,7 +207,7 @@ const nodeSchema = zod.record(zod.string(), zod.unknown())
 
 const graphSchema = zod.object({ "@graph": zod.array(nodeSchema) })
 
-const graphOf = (html: string): Record<string, unknown>[] => graphSchema.parse(JSON.parse(html))["@graph"]
+const graphOf = (data: unknown): Record<string, unknown>[] => graphSchema.parse(data)["@graph"]
 
 describe("documentation structured data", () => {
   const page: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "pathname" | "title"> = {
@@ -224,9 +224,9 @@ describe("documentation structured data", () => {
   const url = `${APP_URL}/pl-PL/docs/testing/unit-tests`
 
   it("describes a docs page as a technical article of the site, by and from the organisation, dated by its last change", () => {
-    const { __html: html } = docsStructuredDataHtml({ ...page, modified: "2026-12-01T10:00:00.000Z" })
+    const data = docsStructuredData({ ...page, modified: "2026-12-01T10:00:00.000Z" })
 
-    expect(graphOf(html)[0]).toStrictEqual({
+    expect(graphOf(data)[0]).toStrictEqual({
       "@id": `${url}#article`,
       "@type": "TechArticle",
       author: { "@id": ORGANIZATION_ID, "@type": "Organization", name: APP_NAME, url: APP_URL },
@@ -242,15 +242,15 @@ describe("documentation structured data", () => {
   })
 
   it("leaves the date out of a page the build has not dated", () => {
-    const { __html: html } = docsStructuredDataHtml(page)
+    const data = docsStructuredData(page)
 
-    expect(graphOf(html)[0]).not.toHaveProperty("dateModified")
+    expect(graphOf(data)[0]).not.toHaveProperty("dateModified")
   })
 
   it("leads a docs page's breadcrumb from the home page through its docs trail, in its own locale", () => {
-    const { __html: html } = docsStructuredDataHtml(page)
+    const data = docsStructuredData(page)
 
-    expect(graphOf(html)[1]).toStrictEqual({
+    expect(graphOf(data)[1]).toStrictEqual({
       "@type": "BreadcrumbList",
       itemListElement: [
         { "@type": "ListItem", item: `${APP_URL}/pl-PL`, name: APP_NAME, position: 1 },

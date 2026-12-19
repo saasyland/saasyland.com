@@ -5,14 +5,12 @@ import { starCountQuery } from "~/src/integrations/github/github.star-query"
 
 import { STAR_COUNT_STAMP } from "~/src/data/repository-stars"
 
-const NO_STAMP = ""
+import { readBodyStamp } from "~/src/lib/body-stamp"
 
 const stampSchema = zod.string().regex(/^\d+$/u).transform(Number)
 
-const readStamp = (): string => (typeof document === "undefined" ? NO_STAMP : (document.body.getAttribute(STAR_COUNT_STAMP) ?? NO_STAMP))
-
 export const useStarCount = (): number | undefined => {
-  const stamped = stampSchema.safeParse(readStamp()).data
+  const stamped = stampSchema.safeParse(readBodyStamp(STAR_COUNT_STAMP)).data
 
   const { data } = useQuery({ ...starCountQuery, enabled: stamped === undefined })
 

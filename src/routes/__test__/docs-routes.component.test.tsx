@@ -15,6 +15,8 @@ import { loadChangelog, loadChangelogPage, loadDocsPage } from "~/src/integratio
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+
 import { Route as SiteRoute } from "~/src/routes/_site"
 import { Route as DocsRoute } from "~/src/routes/_site.docs"
 import { Route as DocsPageRoute } from "~/src/routes/_site.docs.$"
@@ -202,7 +204,7 @@ it.each([
     title,
   })
   expect(router.state.matches.some((match) => match.links?.some((link) => link?.rel === "stylesheet") === true)).toBe(true)
-  expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('"@type":"BreadcrumbList"')
+  expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent).toContain('"@type":"BreadcrumbList"')
   router.options.context.queryClient.clear()
 })
 
@@ -292,7 +294,7 @@ it("shows an older page of the changelog in the docs layout, with its breadcrumb
   expect(screen.getByText("Older changes")).toBeVisible()
   expect(loadChangelogPage).toHaveBeenCalledWith("2")
   expect(changelogPage.useContent).toHaveBeenCalledWith({ ...page, tocTitle: changelogPageMessages.allDays })
-  expect(document.querySelector('script[type="application/ld+json"]')?.textContent).toContain('"@type":"BreadcrumbList"')
+  expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent).toContain('"@type":"BreadcrumbList"')
   router.options.context.queryClient.clear()
 })
 

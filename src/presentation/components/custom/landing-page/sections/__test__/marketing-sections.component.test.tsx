@@ -13,6 +13,7 @@ import { MotionProvider } from "~/src/providers/motion-provider"
 import { getNavigationLabel, getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import {
@@ -308,7 +309,7 @@ describe("tier structured data", () => {
   it("describes each tier to search engines as a new product whose offer has its price in the currency the page shows, sold by the organisation that states the refund window of the refunds page once and names it from every offer, and the kit as a developer application offered at those prices", () => {
     stampTierPrices()
     const { container } = renderSection({ ui: <PricingSection /> })
-    const script = container.querySelector('script[type="application/ld+json"]')
+    const script = container.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)
     const translate = createTranslator({ locale: "en-US", messages: pricing })
     const home = `${APP_URL}${ROUTES.HOME}`
     const returnPolicy = `${home}#return-policy`
@@ -379,7 +380,7 @@ describe("tier structured data", () => {
     const reference = { hasMerchantReturnPolicy: { "@id": returnPolicy } }
     page.locale = locale
     const { container } = renderSection({ locale, ui: <PricingSection /> })
-    const script = container.querySelector('script[type="application/ld+json"]')
+    const script = container.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)
 
     expect(JSON.parse(script?.textContent ?? "")).toMatchObject({
       "@graph": [

@@ -15,7 +15,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { docsPageLink } from "~/src/lib/docs-link"
-import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { CliRoadmapLater, CliRoadmapNotes, CliRoadmapToday } from "~/src/presentation/components/custom/cli-roadmap"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
@@ -35,6 +35,7 @@ import {
 } from "~/src/presentation/components/custom/product-pages/product-page"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { ROUTES } from "~/src/routes"
@@ -83,7 +84,7 @@ const TanstackStartPage = (): JSX.Element => {
   const format = useFormatter()
   const locale = getCurrentLocale()
 
-  const structuredData = buildWebPageStructuredDataHtml({
+  const structuredData = buildWebPageStructuredData({
     breadcrumb: t("breadcrumb"),
     description: t("metadata.description", METADATA_VALUES),
     locale,
@@ -93,7 +94,7 @@ const TanstackStartPage = (): JSX.Element => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
+      <StructuredData data={structuredData} />
       <ContentPage lead={t("lead", VALUES)} title={t("title")}>
         <ProductActions>
           <CtaLink variant="primary" hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>

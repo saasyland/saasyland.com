@@ -30,10 +30,11 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { cn } from "~/src/lib/cn"
 import { readCookie, serializeCookie } from "~/src/lib/cookie"
-import { absoluteUrl, localizedUrl, toStructuredDataHtml } from "~/src/lib/seo"
+import { absoluteUrl, localizedUrl } from "~/src/lib/seo"
 import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
@@ -362,10 +363,9 @@ export const TierStructuredData = (): JSX.Element => {
   }
 
   return (
-    <script
-      dangerouslySetInnerHTML={toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [organization, ...products, application] })}
+    <StructuredData
+      data={{ "@context": SCHEMA_CONTEXT, "@graph": [organization, ...products, application] }}
       suppressHydrationWarning
-      type="application/ld+json"
       {...{ [TIER_PRICE_SLOT.OFFERS]: "" }}
     />
   )

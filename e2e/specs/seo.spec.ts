@@ -9,7 +9,7 @@ import { CLIENT_DIR } from "~/src/platform/build-output"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { X_DEFAULT_HREFLANG, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { COUNTRY_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CONTENT_TYPE, COUNTRY_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { CURRENCY_FORMAT } from "~/src/modules/_core/constants/pricing"
 import {
   LICENSE_TEST_PRICES,
@@ -23,7 +23,8 @@ import { MOVED_PAGES } from "~/src/data/moved-pages"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { readPageHead } from "~/src/lib/page-head"
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
-import { isNoindexRoute, toOpenGraphLocale, toStructuredDataHtml } from "~/src/lib/seo"
+import { toScriptJson } from "~/src/lib/script-json"
+import { isNoindexRoute, toOpenGraphLocale } from "~/src/lib/seo"
 import { NOFOLLOW, NON_PRODUCTION_ROBOTS_TXT, ORGANIZATION_LOGO, PRODUCTION_ROBOTS_TXT, SITEMAP_CONTENT_TYPE, SITE_ICONS, SITE_STRUCTURED_DATA, SOCIAL_IMAGE, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
@@ -324,11 +325,11 @@ test("serves security.txt as UTF-8 plain text at its well-known path, without a 
 })
 
 test("the prerendered home page describes the organisation in structured data", async ({ request }) => {
-  const { __html: html } = toStructuredDataHtml(SITE_STRUCTURED_DATA)
+  const html = toScriptJson(SITE_STRUCTURED_DATA)
   const response = await request.get(ROUTES.HOME)
 
   expect(response.status()).toBe(HTTP_STATUS.OK)
-  expect(await response.text()).toContain(`<script type="application/ld+json">${html}</script>`)
+  expect(await response.text()).toContain(`<script type="${CONTENT_TYPE.LD_JSON}">${html}</script>`)
 })
 
 test("every tier's offer on the home page of each locale names the return policy that the page's organisation declares, by its identifier alone", async ({

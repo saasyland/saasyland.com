@@ -10,7 +10,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import type { Course } from "~/src/modules/course/course.types"
-import { courseLessons, coursePath, courseShareImage, courseStructuredDataHtml, isFreePreview } from "~/src/modules/course/course.utils"
+import { courseLessons, coursePath, courseShareImage, courseStructuredData, isFreePreview } from "~/src/modules/course/course.utils"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
 
 import { notFoundHead, rethrowAsNotFound } from "~/src/lib/not-found"
@@ -24,6 +24,7 @@ import { CourseFacts } from "~/src/presentation/components/custom/courses/course
 import { CoursePanel } from "~/src/presentation/components/custom/courses/course-panel"
 import { CoursePending } from "~/src/presentation/components/custom/courses/courses-pending"
 import { Curriculum } from "~/src/presentation/components/custom/courses/curriculum"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"
 
@@ -72,14 +73,13 @@ const CoursePage = (): JSX.Element => {
 
   return (
     <section className="relative isolate">
-      <script
-        dangerouslySetInnerHTML={courseStructuredDataHtml({
+      <StructuredData
+        data={courseStructuredData({
           catalogue: t("course.breadcrumb"),
           level: t(`levels.${data.course.level}`),
           locale,
           page: data,
         })}
-        type="application/ld+json"
       />
       <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[38rem] overflow-hidden mask-b-from-20% opacity-40">
         <CourseCover className="size-full scale-110 blur-3xl" course={data.course} isDecorative isPriority sizes="10vw" />

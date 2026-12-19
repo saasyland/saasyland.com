@@ -16,7 +16,7 @@ import { ADMIN_NAVIGATION } from "~/src/data/navigation"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { docsPageLink } from "~/src/lib/docs-link"
-import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
@@ -37,6 +37,7 @@ import {
 } from "~/src/presentation/components/custom/product-pages/product-page"
 import { ProductPagePending } from "~/src/presentation/components/custom/product-pages/product-page-pending"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 import { TierPrice } from "~/src/presentation/components/custom/tier-price"
 
 import { APP_GITHUB_URL, APP_NAME } from "~/src/presentation/branding"
@@ -91,7 +92,7 @@ const OpenSourcePage = (): JSX.Element => {
   const sections = format.list(ADMIN_NAVIGATION.flatMap(({ items }) => items).map(({ label }) => tNavigation(label)))
 
   const values = { ...REPOSITORY_FACTS, sections }
-  const structuredData = buildWebPageStructuredDataHtml({
+  const structuredData = buildWebPageStructuredData({
     about: [SOURCE_CODE],
     breadcrumb: t("breadcrumb"),
     description: t("metadata.description", METADATA_VALUES),
@@ -102,7 +103,7 @@ const OpenSourcePage = (): JSX.Element => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
+      <StructuredData data={structuredData} />
       <ContentPage lead={t("lead", REPOSITORY_FACTS)} title={t("title")}>
         <ProductActions>
           <RepositoryButtonGroup starsClassName={ctaVariants({ variant: "primary" })} variant="default">

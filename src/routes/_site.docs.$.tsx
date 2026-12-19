@@ -2,11 +2,12 @@ import { Suspense } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
 
-import { docsHead, docsStructuredDataHtml, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsHead, docsStructuredData, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 
 import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
 import { docsContent } from "~/src/presentation/components/custom/docs-content"
 import { DocsPagePending } from "~/src/presentation/components/custom/docs-pending"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const DocumentationPage = () => {
   const page = Route.useLoaderData()
@@ -14,7 +15,7 @@ const DocumentationPage = () => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={docsStructuredDataHtml(page)} type="application/ld+json" />
+      <StructuredData data={docsStructuredData(page)} />
       <Suspense fallback={<DocsPagePending />} key={page.path}>
         {content}
       </Suspense>

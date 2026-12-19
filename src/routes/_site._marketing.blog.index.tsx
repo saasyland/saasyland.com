@@ -18,7 +18,7 @@ import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { BLOG_ARCHIVE, BLOG_SORT, BLOG_SORTS, BLOG_TAGS } from "~/src/data/blog"
 
 import { blogArchivePage, blogArchivePageCount, blogArchiveSequence } from "~/src/lib/blog-archive"
-import { buildBlogStructuredDataHtml } from "~/src/lib/blog-seo"
+import { buildBlogStructuredData } from "~/src/lib/blog-seo"
 import { blogFeedPath } from "~/src/lib/feed"
 import { searchChoice, searchParam, searchText } from "~/src/lib/search-params"
 import { buildPageHead } from "~/src/lib/seo"
@@ -29,6 +29,7 @@ import { PostArchive } from "~/src/presentation/components/custom/blog/post-arch
 import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post-finder"
 import { RecentPosts } from "~/src/presentation/components/custom/blog/recent-posts"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"
 
@@ -37,7 +38,7 @@ const BlogIndexPage = (): JSX.Element => {
 
   const { locale, metadata, posts } = Route.useLoaderData()
 
-  const structuredDataHtml = buildBlogStructuredDataHtml({
+  const structuredData = buildBlogStructuredData({
     description: metadata.description,
     listed: blogArchivePage({ posts, page: BLOG_ARCHIVE.FIRST_PAGE }),
     locale,
@@ -50,7 +51,7 @@ const BlogIndexPage = (): JSX.Element => {
 
   return (
     <ContentPage lead={t("index.description")} title={t("index.title")}>
-      <script dangerouslySetInnerHTML={structuredDataHtml} type="application/ld+json" />
+      <StructuredData data={structuredData} />
       <a
         className="mt-6 inline-flex items-center gap-2 rounded-sm py-1.5 text-label text-muted-foreground uppercase transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
         href={blogFeedPath(locale)}

@@ -19,15 +19,7 @@ import type { Course } from "~/src/modules/course/course.types"
 import { COURSE_ACCESS_GRANTS, GUEST, hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
 
-import {
-  type ShareImage,
-  absoluteUrl,
-  breadcrumbList,
-  buildWebPageStructuredData,
-  fittingTitle,
-  localizedUrl,
-  toStructuredDataHtml,
-} from "~/src/lib/seo"
+import { type ShareImage, absoluteUrl, breadcrumbList, buildWebPageStructuredData, fittingTitle, localizedUrl } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -129,7 +121,7 @@ const courseTrail = ({
   { name: course.title, pathname: coursePath(course.slug) },
 ]
 
-export const courseStructuredDataHtml = ({
+export const courseStructuredData = ({
   catalogue,
   level,
   locale,
@@ -139,14 +131,14 @@ export const courseStructuredDataHtml = ({
   readonly level: string
   readonly locale: SupportedLocale
   readonly page: Course["page"]
-}): { __html: string } => {
+}): StructuredDataNode => {
   const lessons = courseLessons(page)
   const pathname = coursePath(page.course.slug)
   const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
   const category = offerCategory(lessons)
   const image = courseShareImage(page.course)
 
-  return toStructuredDataHtml({
+  return {
     "@context": SCHEMA_CONTEXT,
     "@graph": [
       {
@@ -167,10 +159,10 @@ export const courseStructuredDataHtml = ({
       },
       breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...courseTrail({ catalogue, course: page.course })], locale }),
     ],
-  })
+  }
 }
 
-export const lessonStructuredDataHtml = ({
+export const lessonStructuredData = ({
   catalogue,
   course,
   lesson,
@@ -180,19 +172,17 @@ export const lessonStructuredDataHtml = ({
   readonly course: Pick<Course["page"]["course"], "slug" | "title">
   readonly lesson: { readonly slug: string; readonly summary: string; readonly title: string }
   readonly locale: SupportedLocale
-}): { __html: string } =>
-  toStructuredDataHtml(
-    buildWebPageStructuredData({
-      breadcrumb: lesson.title,
-      description: lesson.summary,
-      locale,
-      parents: courseTrail({ catalogue, course }),
-      pathname: lessonPath({ course: course.slug, lesson: lesson.slug }),
-      title: lessonPageTitle({ course: course.title, lesson: lesson.title }),
-    }),
-  )
+}): StructuredDataNode =>
+  buildWebPageStructuredData({
+    breadcrumb: lesson.title,
+    description: lesson.summary,
+    locale,
+    parents: courseTrail({ catalogue, course }),
+    pathname: lessonPath({ course: course.slug, lesson: lesson.slug }),
+    title: lessonPageTitle({ course: course.title, lesson: lesson.title }),
+  })
 
-export const catalogueStructuredDataHtml = ({
+export const catalogueStructuredData = ({
   breadcrumb,
   courses,
   description,
@@ -204,7 +194,7 @@ export const catalogueStructuredDataHtml = ({
   readonly description: string
   readonly locale: SupportedLocale
   readonly title: string
-}): { __html: string } => {
+}): StructuredDataNode => {
   const list = {
     "@id": `${localizedUrl({ baseUrl: APP_URL, locale, pathname: ROUTES.COURSES })}#courses`,
     "@type": "ItemList",
@@ -215,16 +205,14 @@ export const catalogueStructuredDataHtml = ({
     })),
   }
 
-  return toStructuredDataHtml(
-    buildWebPageStructuredData({
-      about: [list],
-      breadcrumb,
-      description,
-      locale,
-      mainEntity: { "@id": list["@id"] },
-      pathname: ROUTES.COURSES,
-      title,
-      type: WEB_PAGE_TYPE.COLLECTION,
-    }),
-  )
+  return buildWebPageStructuredData({
+    about: [list],
+    breadcrumb,
+    description,
+    locale,
+    mainEntity: { "@id": list["@id"] },
+    pathname: ROUTES.COURSES,
+    title,
+    type: WEB_PAGE_TYPE.COLLECTION,
+  })
 }

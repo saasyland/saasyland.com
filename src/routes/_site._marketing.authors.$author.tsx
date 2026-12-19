@@ -15,7 +15,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { AUTHOR_IMAGE_SIZE, BLOG_AUTHOR, BLOG_AUTHORS } from "~/src/data/blog"
 
 import { blogAuthorPath } from "~/src/lib/blog-archive"
-import { buildAuthorStructuredDataHtml } from "~/src/lib/blog-seo"
+import { buildAuthorStructuredData } from "~/src/lib/blog-seo"
 import { notFoundHead } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
 
@@ -24,6 +24,7 @@ import { BackToBlogLink } from "~/src/presentation/components/custom/blog/back-t
 import { AuthorPending } from "~/src/presentation/components/custom/blog/blog-pending"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { APP_URL } from "~/src/presentation/branding"
 
@@ -36,7 +37,7 @@ const AuthorPage = (): JSX.Element => {
   const { image, name } = BLOG_AUTHORS[author]
   const role = t(`authors.${author}.role`)
   const bio = t(`authors.${author}.bio`)
-  const structuredDataHtml = buildAuthorStructuredDataHtml({
+  const structuredData = buildAuthorStructuredData({
     author,
     authorRole: role,
     baseUrl: APP_URL,
@@ -47,7 +48,7 @@ const AuthorPage = (): JSX.Element => {
 
   return (
     <section className="relative">
-      <script dangerouslySetInnerHTML={structuredDataHtml} type="application/ld+json" />
+      <StructuredData data={structuredData} />
       <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
         <BackToBlogLink />
 

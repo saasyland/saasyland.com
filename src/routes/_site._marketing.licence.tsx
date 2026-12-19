@@ -6,11 +6,12 @@ import { useTranslations } from "use-intl/react"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { LegalPending } from "~/src/presentation/components/custom/legal-pending"
 import { LegalSection, LegalSections } from "~/src/presentation/components/custom/legal-sections"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -33,15 +34,14 @@ const LicencePage = (): JSX.Element => {
 
   return (
     <>
-      <script
-        dangerouslySetInnerHTML={buildWebPageStructuredDataHtml({
+      <StructuredData
+        data={buildWebPageStructuredData({
           breadcrumb: t("breadcrumb"),
           description: t("metadata.description"),
           locale: getCurrentLocale(),
           pathname: ROUTES.LICENCE,
           title: t("metadata.title"),
         })}
-        type="application/ld+json"
       />
       <ContentPage lead={t("description")} title={t("title")}>
         <LegalSections lastUpdated={t("lastUpdated")}>

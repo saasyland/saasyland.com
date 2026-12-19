@@ -13,13 +13,14 @@ import { FEATURE_CATALOGUE, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/featu
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { docsPageLink } from "~/src/lib/docs-link"
-import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
 import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
 import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"
 
@@ -30,7 +31,7 @@ const FeaturesPage = (): JSX.Element => {
 
   const values = { ...REPOSITORY_FACTS, withdrawal: navigation("withdrawal") }
 
-  const structuredData = buildWebPageStructuredDataHtml({
+  const structuredData = buildWebPageStructuredData({
     breadcrumb: t("breadcrumb"),
     description: t("metadata.description", { languages: REPOSITORY_FACTS.languages }),
     locale: getCurrentLocale(),
@@ -40,7 +41,7 @@ const FeaturesPage = (): JSX.Element => {
 
   return (
     <>
-      <script dangerouslySetInnerHTML={structuredData} type="application/ld+json" />
+      <StructuredData data={structuredData} />
       <ContentPage lead={t("lead")} title={t("title")}>
         <FeatureLegend className="mt-8" />
 

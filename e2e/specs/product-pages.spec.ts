@@ -1,4 +1,5 @@
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { CLI_INIT_COMMAND } from "~/src/data/cli"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
@@ -9,7 +10,7 @@ import pricingLicense from "~/messages/en-US/pages.landing.pricing.license.json"
 import tanstackStart from "~/messages/en-US/pages.tanstack-start.json" with { type: "json" }
 import { expect, test } from "~/e2e/fixtures/test"
 
-const STRUCTURED_DATA = 'script[type="application/ld+json"]'
+const STRUCTURED_DATA = `script[type="${CONTENT_TYPE.LD_JSON}"]`
 
 test("the TanStack Start page, linked from the pricing, shows the command, the project it writes and the comparison, and leads to pricing", async ({
   appPage,

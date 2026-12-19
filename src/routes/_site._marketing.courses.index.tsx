@@ -10,7 +10,7 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
-import { catalogueStructuredDataHtml } from "~/src/modules/course/course.utils"
+import { catalogueStructuredData } from "~/src/modules/course/course.utils"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
@@ -25,6 +25,7 @@ import { CourseCard, FeaturedCourseCard } from "~/src/presentation/components/cu
 import { CataloguePending } from "~/src/presentation/components/custom/courses/courses-pending"
 import { SignInInstead, UnlockLink } from "~/src/presentation/components/custom/courses/locked-lesson"
 import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 import { ROUTES } from "~/src/routes"
 
@@ -81,14 +82,13 @@ const CoursesPage = (): JSX.Element => {
 
         {featured !== undefined && (
           <>
-            <script
-              dangerouslySetInnerHTML={catalogueStructuredDataHtml({
+            <StructuredData
+              data={catalogueStructuredData({
                 ...metadata,
                 breadcrumb: t("course.breadcrumb"),
                 courses: data.courses,
                 locale,
               })}
-              type="application/ld+json"
             />
             <MotionProvider>
               <HighlightGroup className="mt-14 grid gap-6 md:mt-20 md:grid-cols-2" element="ul" name="courses-highlight">

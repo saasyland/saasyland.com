@@ -15,6 +15,7 @@ import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { ROBOTS, SITE_STRUCTURED_DATA } from "~/src/modules/_core/constants/seo"
 
 import { COMPARED, type LandingNotes, NOTES, landingNotes, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
@@ -34,8 +35,6 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 import { STAR_COUNT_SLOT } from "~/src/data/repository-stars"
 import { DATA_GRID_COOKIE } from "~/src/presentation/theme/data-grid"
 import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
-
-import { toStructuredDataHtml } from "~/src/lib/seo"
 
 import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
@@ -281,9 +280,10 @@ describe("public route content", () => {
   })
 
   it("describes the organisation in the landing page's structured data", async () => {
-    const { __html: html } = toStructuredDataHtml(SITE_STRUCTURED_DATA)
     await renderRoute({ path: "/" })
-    expect(document.querySelector('script[type="application/ld+json"]')?.innerHTML).toBe(html)
+    expect(JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "")).toStrictEqual(
+      SITE_STRUCTURED_DATA,
+    )
   })
 
   it("leads the notes with the featured post and its cover, then lists the latest posts in the order the server selected them", async () => {

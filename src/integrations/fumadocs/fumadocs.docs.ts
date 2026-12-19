@@ -9,7 +9,14 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
-import { HOME_BREADCRUMB, ORGANIZATION, ORGANIZATION_REFERENCE, SCHEMA_CONTEXT, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
+import {
+  HOME_BREADCRUMB,
+  ORGANIZATION,
+  ORGANIZATION_REFERENCE,
+  SCHEMA_CONTEXT,
+  type StructuredDataNode,
+  WEBSITE_ID,
+} from "~/src/modules/_core/constants/seo"
 
 import { CHANGELOG_FIRST_PAGE } from "~/src/data/changelog"
 
@@ -23,7 +30,7 @@ import {
 } from "~/src/lib/changelog-page"
 import { docsMarkdownPath } from "~/src/lib/docs-markdown-path"
 import { notFoundHead } from "~/src/lib/not-found"
-import { breadcrumbList, buildPageHead, localizedUrl, toStructuredDataHtml } from "~/src/lib/seo"
+import { breadcrumbList, buildPageHead, localizedUrl } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
@@ -155,17 +162,17 @@ export const docsHead = ({ loaderData, match }: { loaderData?: DocsPage | undefi
   }
 }
 
-export const docsStructuredDataHtml = ({
+export const docsStructuredData = ({
   breadcrumbs,
   description,
   locale,
   modified,
   pathname,
   title,
-}: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "modified" | "pathname" | "title">): { __html: string } => {
+}: Pick<DocsPage, "breadcrumbs" | "description" | "locale" | "modified" | "pathname" | "title">): StructuredDataNode => {
   const url = localizedUrl({ baseUrl: APP_URL, locale, pathname })
 
-  return toStructuredDataHtml({
+  return {
     "@context": SCHEMA_CONTEXT,
     "@graph": [
       {
@@ -183,5 +190,5 @@ export const docsStructuredDataHtml = ({
       },
       breadcrumbList({ baseUrl: APP_URL, items: [HOME_BREADCRUMB, ...breadcrumbs], locale }),
     ],
-  })
+  }
 }

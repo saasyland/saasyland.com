@@ -10,6 +10,7 @@ import { starCountQuery } from "~/src/integrations/github/github.star-query"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { Route as OpenSourceRoute } from "~/src/routes/_site._marketing.open-source"
@@ -29,7 +30,7 @@ import { ROUTES } from "~/src/routes"
 
 const STAR_COUNT = 4321
 
-const STRUCTURED_DATA = 'script[type="application/ld+json"]'
+const STRUCTURED_DATA = `script[type="${CONTENT_TYPE.LD_JSON}"]`
 
 const NO_BREAK_SPACE = /\u00A0/gu
 

@@ -17,6 +17,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import {
   CONTENT_SECURITY_POLICY,
+  CONTENT_TYPE,
   COUNTRY_HEADER,
   ENVIRONMENT,
   FETCH_METADATA,
@@ -174,7 +175,7 @@ const prerenderedPage = (): Response =>
   })
 
 const nonceOnScripts = async (): Promise<unknown[][]> => {
-  const handlers = new Map(rewriteHandlers.mock.calls).get('script:not([type="application/ld+json"])')
+  const handlers = new Map(rewriteHandlers.mock.calls).get(`script:not([type="${CONTENT_TYPE.LD_JSON}"])`)
   const setAttribute = vi.fn()
   if (!handlers?.element) {
     throw new Error("The Worker registered no script handler")

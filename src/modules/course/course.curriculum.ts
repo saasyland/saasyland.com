@@ -113,7 +113,10 @@ const regroup = (rows: readonly CurriculumRow[]): Chapter[] => {
 
   return starts.map(({ chapter, start }, index) => {
     const end = rows.findIndex((row, rowIndex) => rowIndex >= start && isChapterRow(row))
-    const lessons = rows.slice(start, end === NOT_FOUND ? rows.length : end).flatMap((row) => (isLessonRow(row) ? [row.lesson] : []))
+    const lessons = rows
+      .slice(start, end === NOT_FOUND ? rows.length : end)
+      .filter((row) => isLessonRow(row))
+      .map(({ lesson }) => lesson)
 
     return chapterAt({ chapter, index, lessons })
   })

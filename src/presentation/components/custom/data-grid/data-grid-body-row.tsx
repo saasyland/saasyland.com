@@ -37,14 +37,14 @@ export const DataGridBodyRow = ({
       className={cn("group/row", { "opacity-40": drag.dragged === row.original })}
       {...(row.getIsSelected() && SELECTED_ROW)}
       onDragEnter={(event: DragEvent<HTMLTableRowElement>) => {
-        if (drag.dragged) {
+        if (drag.isDragging()) {
           acceptMove(event)
         }
 
         drag.onDragOver(row.original)
       }}
       onDragOver={(event: DragEvent<HTMLTableRowElement>) => {
-        if (drag.dragged) {
+        if (drag.isDragging()) {
           acceptMove(event)
         }
       }}

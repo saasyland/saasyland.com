@@ -44,6 +44,7 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
 }): DataGridRowDrag<TData> => {
   const t = useTranslations("components.custom.data-grid.rows")
   const draggedFrom = useRef(0)
+  const draggedRow = useRef<TData>(undefined)
   const draggedRows = useRef<readonly TData[]>([])
   const start = pageIndex * pageSize
   const firstRow = isServer ? 0 : start
@@ -62,11 +63,13 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
 
   return {
     dragged: order.dragged,
+    isDragging: () => Boolean(draggedRow.current),
     isEnabled,
 
     onDragEnd: ({ isDropped, row }) => {
       const from = draggedFrom.current
       const rows = draggedRows.current
+      draggedRow.current = undefined
       order.setDragged(undefined)
       if (!isDropped) {
         order.place(moveRow({ index: from, row, rows }))
@@ -81,7 +84,7 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
     },
 
     onDragOver: (row) => {
-      const { dragged } = order
+      const dragged = draggedRow.current
       if (!dragged || dragged === row) {
         return
       }
@@ -92,6 +95,7 @@ export const useDataGridRowDrag = <TData extends DataGridRow>({
 
     onDragStart: (row) => {
       draggedFrom.current = order.rows.indexOf(row)
+      draggedRow.current = row
       draggedRows.current = order.rows
       order.setDragged(row)
     },

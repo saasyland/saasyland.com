@@ -52,6 +52,7 @@ export interface DataGridOptions<TData extends DataGridRow> {
 
 export interface DataGridRowDrag<TData> {
   readonly dragged: TData | undefined
+  readonly isDragging: () => boolean
   readonly isEnabled: boolean
   readonly onDragEnd: (end: { readonly isDropped: boolean; readonly row: TData }) => void
   readonly onDragOver: (row: TData) => void

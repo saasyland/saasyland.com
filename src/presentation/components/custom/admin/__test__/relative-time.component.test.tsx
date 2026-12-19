@@ -6,7 +6,7 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { RelativeTime } from "~/src/presentation/components/custom/relative-time"
+import { RelativeTime } from "~/src/presentation/components/custom/admin/dashboard/relative-time"
 
 const DATE = new Date("2026-12-15T09:00:00.000Z")
 const FIVE_MINUTES_LATER = DATE.getTime() + 5 * 60 * 1000

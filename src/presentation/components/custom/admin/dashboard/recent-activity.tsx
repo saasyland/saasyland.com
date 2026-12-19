@@ -14,9 +14,9 @@ import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle }
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from "~/src/presentation/components/shadcn/empty"
 
 import { DASHBOARD_LIST_CLASS } from "~/src/presentation/components/custom/admin/dashboard/panel-card-pending"
+import { RelativeTime } from "~/src/presentation/components/custom/admin/dashboard/relative-time"
 import { ViewAllLink } from "~/src/presentation/components/custom/admin/dashboard/view-all-link"
 import { AuditLogActionBadge } from "~/src/presentation/components/custom/admin/users/audit-log-action-badge"
-import { RelativeTime } from "~/src/presentation/components/custom/relative-time"
 
 import { ROUTES } from "~/src/routes"
 

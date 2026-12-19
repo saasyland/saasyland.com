@@ -7,27 +7,15 @@ import { ADMIN_NAVIGATION, USER_TABS } from "~/src/data/navigation"
 
 import { cn } from "~/src/lib/cn"
 
+import { AdminBreadcrumbsCurrentPage } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-current-page"
+import { AdminBreadcrumbsDivider } from "~/src/presentation/components/custom/admin/admin-breadcrumbs-divider"
+
 import { ROUTES } from "~/src/routes"
 
 const SIDEBAR_ITEMS = ADMIN_NAVIGATION.flatMap((group) => group.items)
 
 const LINK_CLASSNAME =
   "shrink-0 rounded-sm whitespace-nowrap transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-
-const Divider = (): JSX.Element => (
-  <span aria-hidden className="shrink-0 text-muted-foreground/40 select-none">
-    /
-  </span>
-)
-
-const CurrentPage = ({ label }: { readonly label: string }): JSX.Element => (
-  <>
-    <Divider />
-    <span aria-current="page" className="min-w-0 truncate font-medium text-foreground" title={label}>
-      {label}
-    </span>
-  </>
-)
 
 export const AdminBreadcrumbs = (): JSX.Element | undefined => {
   const pathname = useLocation({ select: (location) => location.pathname })
@@ -54,7 +42,7 @@ export const AdminBreadcrumbs = (): JSX.Element | undefined => {
       </Link>
       {item && (
         <>
-          <Divider />
+          <AdminBreadcrumbsDivider className="shrink-0" />
           <Link
             activeOptions={{ exact: true, includeSearch: false }}
             className={cn(LINK_CLASSNAME, "data-[status=active]:font-medium data-[status=active]:text-foreground")}
@@ -64,8 +52,8 @@ export const AdminBreadcrumbs = (): JSX.Element | undefined => {
           </Link>
         </>
       )}
-      {tab && <CurrentPage label={t(tab.label)} />}
-      {!tab && crumb !== undefined && <CurrentPage label={t(crumb)} />}
+      {tab && <AdminBreadcrumbsCurrentPage label={t(tab.label)} />}
+      {!tab && crumb !== undefined && <AdminBreadcrumbsCurrentPage label={t(crumb)} />}
     </nav>
   )
 }

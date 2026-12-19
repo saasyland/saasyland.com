@@ -3,7 +3,9 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { MotionProvider } from "~/src/providers/motion-provider"
 
-import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
+import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
+import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 
 const glowOf = (item: Element): Element | null => item.querySelector(":scope > [aria-hidden]")
 
@@ -17,8 +19,8 @@ describe("group highlights", () => {
     const { container } = render(
       <MotionProvider>
         <HighlightGroup className="group" element={element} name="specifications">
-          <HighlightItem className="first" contentClassName="content" id="first">
-            First
+          <HighlightItem className="first" id="first">
+            <HighlightContent className="content">First</HighlightContent>
           </HighlightItem>
           <HighlightItem className="second" id="second">
             Second
@@ -34,6 +36,7 @@ describe("group highlights", () => {
     }
 
     expect(container.querySelector(`${element}.group`)).toHaveClass("isolate")
+    expect(screen.getByText("First")).toHaveClass("content", "relative", "z-20")
     expect(first.tagName).toBe(item)
     expect(glowOf(first)).toBeNull()
     fireEvent.mouseEnter(first)

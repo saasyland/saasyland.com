@@ -83,7 +83,7 @@ En pantallas de al menos `xl` de ancho, una entrada tiene dos columnas laterales
 - **Compartir por correo electrónico** es un enlace `mailto:` con el título como asunto y la URL como cuerpo, que se abre en la aplicación de correo del lector y no en una pestaña nueva.
 - **Más formas de compartir** abre el menú de compartir del sistema con `navigator.share` en los navegadores que lo tienen, como los de los móviles. El botón ocupa su sitio desde el primer renderizado y se hace visible cuando la página termina de hidratarse en uno de esos navegadores, así que nada se desplaza. Si el lector cierra el menú sin compartir, no pasa nada; si compartir falla, el botón copia el enlace.
 
-Las marcas de las redes son sus logotipos oficiales de Simple Icons, en `src/presentation/components/custom/icons.tsx`, dibujados con el color del texto; los demás iconos son de Lucide. Cada control tiene su nombre en todos los idiomas bajo `post.share` en `pages.blog`.
+Las marcas de las redes son sus logotipos oficiales de Simple Icons, en `src/presentation/components/custom/icons/`, dibujados con el color del texto; los demás iconos son de Lucide. Cada control tiene su nombre en todos los idiomas bajo `post.share` en `pages.blog`.
 
 Cada encabezado de una entrada enlaza a sí mismo, y su botón de copiar copia el enlace a esa sección, así que un lector puede compartir una sola sección además de la entrada completa.
 

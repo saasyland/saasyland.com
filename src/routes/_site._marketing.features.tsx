@@ -17,8 +17,10 @@ import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
-import { FeatureCheck, FeatureLegend, FeatureNotOpen } from "~/src/presentation/components/custom/feature-check"
-import { FeaturesPending } from "~/src/presentation/components/custom/features-pending"
+import { FeatureCheck } from "~/src/presentation/components/custom/features/feature-check"
+import { FeatureLegend } from "~/src/presentation/components/custom/features/feature-legend"
+import { FeatureNotOpen } from "~/src/presentation/components/custom/features/feature-not-open"
+import { FeaturesPending } from "~/src/presentation/components/custom/features/features-pending"
 import { RouterLink } from "~/src/presentation/components/custom/router-link"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 

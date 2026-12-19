@@ -12,7 +12,7 @@ import { cn } from "~/src/lib/cn"
 
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
-import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 
 const route = getRouteApi("/_site/_marketing/blog/")
 

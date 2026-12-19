@@ -13,8 +13,8 @@ import { cn } from "~/src/lib/cn"
 import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup } from "~/src/presentation/components/shadcn/button-group"
 
-import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
-import { Github } from "~/src/presentation/components/custom/icons"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
+import { Github } from "~/src/presentation/components/custom/icons/github"
 import { OtherOption } from "~/src/presentation/components/custom/landing-page/components/other-option"
 import { RepositoryStarsButton } from "~/src/presentation/components/custom/landing-page/components/repository-stars-button"
 

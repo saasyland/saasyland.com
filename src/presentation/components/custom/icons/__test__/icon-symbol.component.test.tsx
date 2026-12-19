@@ -2,7 +2,8 @@ import { render } from "@testing-library/react"
 import { Hourglass } from "lucide-react"
 import { expect, it } from "vite-plus/test"
 
-import { IconSymbol, IconUse } from "~/src/presentation/components/custom/icon-symbol"
+import { IconSymbol } from "~/src/presentation/components/custom/icons/icon-symbol"
+import { IconUse } from "~/src/presentation/components/custom/icons/icon-use"
 
 const ICON_ID = "coming-mark"
 const REPEATS = 3
@@ -10,9 +11,11 @@ const REPEATS = 3
 it("draws the icon once and has every other copy point at that drawing", () => {
   const { container } = render(
     <>
-      <IconSymbol className="size-2.5" icon={Hourglass} id={ICON_ID} />
+      <IconSymbol className="size-2.5" symbolId={ICON_ID}>
+        <Hourglass />
+      </IconSymbol>
       {Array.from({ length: REPEATS }, (_, index) => (
-        <IconUse className="size-2.5" id={ICON_ID} key={index} />
+        <IconUse className="size-2.5" key={index} symbolId={ICON_ID} />
       ))}
     </>,
   )
@@ -23,5 +26,8 @@ it("draws the icon once and has every other copy point at that drawing", () => {
   expect(container.querySelectorAll("path")).toHaveLength(alone.querySelectorAll("path").length)
   expect(Array.from(container.querySelectorAll(":scope > svg"), (svg) => svg.getAttribute("aria-hidden"))).toStrictEqual(
     Array.from({ length: REPEATS + 1 }, () => "true"),
+  )
+  expect(Array.from(container.querySelectorAll(":scope > svg"), (svg) => svg.getAttribute("class"))).toStrictEqual(
+    Array.from({ length: REPEATS + 1 }, () => "size-2.5"),
   )
 })

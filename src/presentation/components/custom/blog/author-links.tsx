@@ -4,7 +4,8 @@ import { useTranslations } from "use-intl/react"
 
 import { AUTHOR_PROFILE, type AuthorProfile, BLOG_AUTHORS, type BlogAuthor } from "~/src/data/blog"
 
-import { Github, LinkedIn } from "~/src/presentation/components/custom/icons"
+import { Github } from "~/src/presentation/components/custom/icons/github"
+import { LinkedIn } from "~/src/presentation/components/custom/icons/linked-in"
 
 const PROFILE_ICONS: Record<AuthorProfile, (props: ComponentProps<"svg">) => JSX.Element> = {
   [AUTHOR_PROFILE.GITHUB]: Github,

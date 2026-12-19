@@ -83,7 +83,7 @@ Sugli schermi larghi almeno `xl`, un articolo ha due colonne laterali: `PostRail
 - **Condividi via email** è un link `mailto:` con il titolo come oggetto e l’URL come corpo del messaggio, che si apre nell’app di posta del lettore invece che in una nuova scheda.
 - **Altri modi per condividere** apre il pannello di condivisione del sistema con `navigator.share`, dove il browser ne ha uno, come sui telefoni. Il pulsante occupa il suo posto fin dal primo render e diventa visibile quando la pagina è stata idratata in un browser di questo tipo, così niente si sposta. Quando il lettore chiude il pannello non succede nulla; quando la condivisione non riesce, il pulsante copia invece il link.
 
-I marchi dei social network sono i loro loghi ufficiali di Simple Icons, in `src/presentation/components/custom/icons.tsx`, disegnati nel colore del testo; le altre icone vengono da Lucide. Ogni controllo ha un nome in ogni lingua sotto `post.share` in `pages.blog`.
+I marchi dei social network sono i loro loghi ufficiali di Simple Icons, in `src/presentation/components/custom/icons/`, disegnati nel colore del testo; le altre icone vengono da Lucide. Ogni controllo ha un nome in ogni lingua sotto `post.share` in `pages.blog`.
 
 Ogni titolo di un articolo è un link a sé stesso, e il suo pulsante di copia copia il link a quella sezione, così un lettore può condividere una singola sezione oltre all’articolo intero.
 

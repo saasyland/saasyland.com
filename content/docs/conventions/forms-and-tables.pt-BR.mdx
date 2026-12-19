@@ -53,7 +53,7 @@ Os erros seguem a regra de recompensar cedo e punir tarde:
 - A partir daí o campo é revalidado a cada alteração, então o erro desaparece na tecla que corrige o valor.
 - O texto que o visitante digita, ou que o navegador preenche, antes de a página hidratar conta como qualquer outro: o formulário o recebe ao hidratar, e um campo do qual o visitante já saiu mostra seu erro como se ele tivesse acabado de sair ([Desempenho](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - O retorno que recompensa o progresso, como a lista de requisitos da senha, é atualizado desde a primeira tecla: não é um erro.
-- Os erros do servidor, como um e-mail que já está cadastrado, são um toast.
+- Os erros do servidor, como um e-mail que já está cadastrado, são um toast. Os formulários de cadastro, de redefinição de senha e de autenticação de dois fatores mostram os seus em um `Alert` acima do botão de envio, a partir do `error` da mutation.
 
 `isFieldInvalid(field)`, de `src/integrations/tanstack-form/form.fields.ts`, é o único lugar que decide isso: `field.state.meta.isBlurred && !field.state.meta.isValid`. Não copie a verificação de `isTouched` do guia do shadcn: o TanStack Form define `isTouched` na primeira tecla, o que deixava vermelha uma senha digitada pela metade.
 
@@ -113,15 +113,13 @@ Quando o servidor rejeita um campo, o erro fica abaixo desse campo, e não em um
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError`, de `src/integrations/tanstack-form/form.submit.ts`, guarda a chave da mensagem como erro de envio do campo, marca o campo como deixado para que `isFieldInvalid` o mostre e coloca o foco no controle.
 - A chave é procurada como qualquer outra mensagem de validação, então precisa de uma entrada no namespace de validação do campo, aqui `auth.validations.passwordCompromised`.
-- O erro some na próxima alteração desse campo, e todos os outros erros do servidor continuam sendo toasts.
+- O erro some na próxima alteração desse campo. Qualquer outro erro do servidor aparece onde o formulário mostra os demais: um toast, ou o `Alert` acima do botão dos formulários de cadastro e de redefinição de senha.
 
 ### Alterações não salvas [#unsaved-changes]
 

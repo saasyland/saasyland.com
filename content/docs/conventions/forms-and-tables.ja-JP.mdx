@@ -53,7 +53,7 @@ return (
 - それ以降、フィールドは変更のたびに再検証されるため、値を直したキー入力でエラーが消えます。
 - ページのハイドレーション前に訪問者が入力したテキストやブラウザーが自動入力したテキストも、ほかの入力と同じように扱われます。フォームはハイドレート時にそれを受け取り、訪問者がすでに離れたフィールドには、たったいま離れたときと同じようにエラーが表示されます（[パフォーマンス](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)）。
 - パスワードの要件リストのように進捗に報いるフィードバックは、最初のキー入力から更新されます。これはエラーではありません。
-- すでに登録済みのメールアドレスのようなサーバーのエラーは、トーストで表示します。
+- すでに登録済みのメールアドレスのようなサーバーのエラーは、トーストで表示します。登録、パスワード再設定、二要素認証のフォームは、ミューテーションの `error` から送信ボタンの上の `Alert` に表示します。
 
 これを判定するのは `src/integrations/tanstack-form/form.fields.ts` の `isFieldInvalid(field)` だけで、その中身は `field.state.meta.isBlurred && !field.state.meta.isValid` です。shadcn のガイドにある `isTouched` のチェックをコピーしてはいけません。TanStack Form は最初のキー入力で `isTouched` を設定するため、入力途中のパスワードが赤くなっていました。
 
@@ -113,15 +113,13 @@ shadcn の `Button` は `type="submit"` のボタンに `preventFocusOnPress` �
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `src/integrations/tanstack-form/form.submit.ts` の `showFieldError` は、メッセージキーをフィールドの送信エラーとして保存し、`isFieldInvalid` がそれを表示するようにフィールドを離れた状態としてマークして、コントロールにフォーカスを移します。
 - キーはほかのバリデーションメッセージと同じように参照されるため、フィールドのバリデーション名前空間にエントリーが必要です。ここでは `auth.validations.passwordCompromised` です。
-- エラーはそのフィールドが次に変更されたときに消え、それ以外のサーバーのエラーはすべてトーストのままです。
+- エラーはそのフィールドが次に変更されたときに消えます。それ以外のサーバーのエラーは、フォームがほかのエラーを表示する場所に出ます。トースト、または登録とパスワード再設定のフォームではボタンの上の `Alert` です。
 
 ### 保存していない変更 [#unsaved-changes]
 

@@ -24,7 +24,7 @@ export const settingsSearchSchema = zod.object({
 
 - У компоненті маршруту: `const { tab } = Route.useSearch()`.
 - Із селектором компонент перерендерюється лише тоді, коли змінюється вибране значення: `Route.useSearch({ select: (search) => search.error !== undefined })`.
-- У компоненті поза файлом маршруту: `getRouteApi("/auth/verify-email").useSearch()`, як у `verify-email-form.tsx`. Маршрут також може передати перевірене значення як пропс, як `auth.reset-password.tsx` передає `token` у `ResetPasswordForm`.
+- У компоненті або хуку поза файлом маршруту: `getRouteApi("/auth/verify-email").useSearch()`, як у `src/hooks/use-verify-email-state.ts`. Маршрут також може передати перевірене значення як пропс, як `auth.reset-password.tsx` передає `token` у `ResetPasswordForm`.
 - Решта адреси, наприклад шлях: `useLocation({ select: (location) => location.pathname })`. Як і селектор у `useSearch`, він рендерить знову лише тоді, коли змінюється вибране значення; `useRouterState` повертає весь стан маршрутизатора, тож лишається для того, що є тільки в ньому, наприклад статусу навігації.
 - Хук або компонент, який рендерять кілька маршрутів, як-от `useAuthRedirect`, `usePrefilledEmail` і `ConnectedAccountsCard`, і скелетон layout, що малюється до появи збігу сторінки, читають локацію й розбирають її параметри пошуку схемою сторінки, тож значення перевірене навіть на сторінці, чий маршрут його не оголошує, і збіг їм не потрібен: `useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })`.
 

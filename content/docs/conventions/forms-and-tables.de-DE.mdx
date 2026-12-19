@@ -53,7 +53,7 @@ Fehler folgen der Regel „früh belohnen, spät bestrafen“:
 - Ab dann validiert das Feld bei jeder Änderung neu, sodass der Fehler mit dem Tastendruck verschwindet, der den Wert korrigiert.
 - Text, den der Besucher tippt oder den der Browser einfüllt, bevor die Seite hydriert ist, zählt wie jeder andere: Das Formular übernimmt ihn beim Hydrieren, und ein Feld, das der Besucher schon verlassen hat, zeigt seinen Fehler, als wäre es gerade verlassen worden ([Performance](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Rückmeldungen, die Fortschritt belohnen, etwa die Liste der Passwortanforderungen, aktualisieren sich ab dem ersten Tastendruck, denn sie sind kein Fehler.
-- Serverfehler, etwa eine bereits registrierte E-Mail-Adresse, erscheinen als Toast.
+- Serverfehler, etwa eine bereits registrierte E-Mail-Adresse, erscheinen als Toast. Die Formulare der Registrierung, der Passwortzurücksetzung und der Zwei-Faktor-Authentifizierung zeigen ihre stattdessen in einem `Alert` über dem Absende-Button, gerendert aus dem `error` der Mutation.
 
 `isFieldInvalid(field)` aus `src/integrations/tanstack-form/form.fields.ts` ist die eine Stelle, die das entscheidet: `field.state.meta.isBlurred && !field.state.meta.isValid`. Übernimm nicht die `isTouched`-Prüfung aus der Anleitung von shadcn: TanStack Form setzt `isTouched` beim ersten Tastendruck, wodurch ein halb getipptes Passwort rot wurde.
 
@@ -113,15 +113,13 @@ Wenn der Server ein einzelnes Feld zurückweist, gehört der Fehler unter dieses
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError` aus `src/integrations/tanstack-form/form.submit.ts` speichert den Nachrichtenschlüssel als Absendefehler des Felds, markiert das Feld als verlassen, damit `isFieldInvalid` den Fehler anzeigt, und setzt den Fokus auf das Steuerelement.
 - Der Schlüssel wird wie jede andere Validierungsmeldung nachgeschlagen und braucht daher einen Eintrag im Validierungs-Namespace des Felds, hier `auth.validations.passwordCompromised`.
-- Der Fehler verschwindet bei der nächsten Änderung dieses Felds, und jeder andere Serverfehler bleibt ein Toast.
+- Der Fehler verschwindet bei der nächsten Änderung dieses Felds. Jeder andere Serverfehler erscheint dort, wo das Formular die übrigen zeigt: als Toast oder im `Alert` über dem Button der Registrierung und der Passwortzurücksetzung.
 
 ### Ungespeicherte Änderungen [#unsaved-changes]
 

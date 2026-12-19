@@ -110,7 +110,7 @@ export const NewsletterForm = (): JSX.Element => {
 - Le champ définit toujours `aria-describedby` sur l’id de son erreur, `<input id>-error`. Un champ transmet cet id à `ValidationFieldError`, qui ne s’affiche que tant que le champ est invalide, comme le fait `UserTextField` dans `src/presentation/components/custom/admin/users/user-text-field.tsx`. Les navigateurs ignorent une référence à un élément absent, donc un champ valide n’a pas de description. Le formulaire de newsletter ci-dessus garde à la place un élément vide portant cet id sous son champ d’une ligne, pour que la rangée garde sa hauteur quand une erreur apparaît.
 - Les messages Zod sont des clés de traduction, comme `emailInvalid`. `fieldErrorMessage` prend le premier, et `ValidationFieldError` affiche `<namespace>.<key>` avec l’entrée correspondante de `params`, par exemple `max` (<RepositoryFact name="emailMaxLength" />) pour `emailMaxLength`. Une clé inexistante se rabat sur `errors.codes.VALIDATION`.
 - Un formulaire transmet à `ValidationFieldError` l’espace de noms qui contient les messages de son schéma, comme `course.validations` pour les schémas des cours ou `auth.validations` pour ceux de `auth.zod.ts`. Le layout ou la route qui rend le formulaire liste cet espace de noms dans `NAMESPACES`, si bien que les messages sont chargés avant que la première erreur s’affiche.
-- Les erreurs serveur passent par `useErrorMessage()` dans le `onError` de la mutation.
+- Les erreurs serveur passent par `useErrorMessage()` : dans le `onError` de la mutation pour un toast, ou au rendu pour l’`error` de la mutation, qu’un formulaire affiche au-dessus de son bouton sans le copier dans un état.
 
 ## Envoi
 
@@ -121,4 +121,4 @@ export const NewsletterForm = (): JSX.Element => {
 - Une erreur serveur qui concerne un seul champ, comme `passwordCompromised` pour un mot de passe qui figure dans une fuite de données connue, s’affiche sous ce champ avec `showFieldError({ fieldError: { controlId, field, message }, form: formApi })` de `form.submit.ts` au lieu d’un toast ; elle disparaît quand le champ change.
 - Réinitialisez le formulaire ou naviguez dans le `onSuccess` de la mutation, et invalidez les queries du module que la mutation modifie.
 
-Autres exemples : `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` et `two-factor-form.tsx` dans `src/presentation/components/custom/auth/`.
+Autres exemples : `sign-in-form.tsx`, `sign-up-form.tsx`, `reset-password-form.tsx` et `two-factor-totp-form.tsx` dans `src/presentation/components/custom/auth/`.

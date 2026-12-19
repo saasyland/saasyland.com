@@ -52,7 +52,7 @@ Errors follow the reward-early, punish-late rule:
 - From then on the field revalidates on every change, so the error disappears on the keystroke that fixes the value.
 - Text that the visitor types, or that the browser fills in, before the page hydrates counts like any other: the form takes it as the page hydrates, and a field the visitor has already left shows its error as if just left ([Performance](/docs/conventions/performance/hydration#controls-work-before-the-page-hydrates)).
 - Feedback that rewards progress, such as the password requirements list, updates from the first keystroke: it is not an error.
-- Server errors, such as an email that is already registered, are a toast.
+- Server errors, such as an email that is already registered, are a toast. The sign-up, reset password and two-factor forms show theirs in an `Alert` above the submit button instead, rendered from the mutation's `error`.
 
 `isFieldInvalid(field)` from `src/integrations/tanstack-form/form.fields.ts` is the one place that decides this: `field.state.meta.isBlurred && !field.state.meta.isValid`. Do not copy the `isTouched` check from shadcn's guide: TanStack Form sets `isTouched` on the first keystroke, which turned a half-typed password red.
 
@@ -112,15 +112,13 @@ When the server rejects one field, the error belongs under that field rather tha
 onError: (error) => {
   if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
     showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-    return
   }
-  toast.error(errorMessage(error))
 },
 ```
 
 - `showFieldError` from `src/integrations/tanstack-form/form.submit.ts` stores the message key as the field's submit error, marks the field as left so `isFieldInvalid` shows it, and focuses the control.
 - The key is looked up like any other validation message, so it needs an entry in the field's validation namespace, here `auth.validations.passwordCompromised`.
-- The error clears on the next change to that field, and every other server error stays a toast.
+- The error clears on the next change to that field. Every other server error shows where the form shows the rest: a toast, or the `Alert` above the button of the sign-up and reset password forms.
 
 ### Unsaved changes
 

@@ -6,11 +6,12 @@ import { useFormatter, useTranslations } from "use-intl/react"
 import { POLAR_SUBSCRIPTION_STATUS } from "~/src/integrations/polar/polar.constants"
 
 import type { SubscriptionStatus } from "~/src/modules/subscription/subscription.constants"
-import type { Subscription } from "~/src/modules/subscription/subscription.types"
 import { currentSubscriptionsQuery } from "~/src/modules/subscription/use-cases/get-current-subscriptions"
 
 import { Badge, type BadgeVariant } from "~/src/presentation/components/shadcn/badge"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
+
+import { SubscriptionPeriod } from "~/src/presentation/components/custom/billing/subscription-period"
 
 const SUBSCRIPTION_STATUS_BADGES: Record<SubscriptionStatus, BadgeVariant> = {
   [POLAR_SUBSCRIPTION_STATUS.ACTIVE]: "accent",
@@ -22,24 +23,6 @@ const SUBSCRIPTION_STATUS_BADGES: Record<SubscriptionStatus, BadgeVariant> = {
   [POLAR_SUBSCRIPTION_STATUS.TRIALING]: "accent",
   [POLAR_SUBSCRIPTION_STATUS.TRIAL_ENDED]: "neutral",
   [POLAR_SUBSCRIPTION_STATUS.UNPAID]: "destructive",
-}
-
-const SubscriptionPeriod = ({
-  subscription,
-}: {
-  readonly subscription: Pick<Subscription["current"], "cancelAtPeriodEnd" | "currentPeriodEnd" | "endedAt">
-}): JSX.Element => {
-  const t = useTranslations("pages.billing.subscriptions")
-
-  if (subscription.endedAt !== null) {
-    return <>{t("ended", { date: subscription.endedAt })}</>
-  }
-
-  if (subscription.cancelAtPeriodEnd) {
-    return <>{t("ends", { date: subscription.currentPeriodEnd })}</>
-  }
-
-  return <>{t("renews", { date: subscription.currentPeriodEnd })}</>
 }
 
 export const BillingSubscriptions = (): JSX.Element | undefined => {

@@ -10,21 +10,25 @@ Geist et Geist Mono sont auto-hébergées dans `public/fonts` sous forme de sous
 
 ## Préchargements
 
-`src/presentation/document-assets.ts` exporte `DOCUMENT_STYLESHEET` (`globals.css`) et les préchargements de polices pour une langue :
+`LOCALE_FONTS`, dans `src/modules/_core/constants/fonts.ts`, indique les fichiers de police dont une page a besoin dès le départ dans chaque langue :
 
-```ts
-export const fontPreloads = (locale: SupportedLocale) => {
-  const fonts = [GEIST_LATIN, GEIST_MONO_LATIN]
-  if (locale === "pl-PL") {
-    fonts.push(GEIST_LATIN_EXT)
-  } else if (locale === "uk-UA") {
-    fonts.push(GEIST_CYRILLIC)
-  }
-  return fonts
+```ts title="src/modules/_core/constants/fonts.ts"
+const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
+
+export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
+  "de-DE": LATIN_FONTS,
+  "en-US": LATIN_FONTS,
+  "es-ES": LATIN_FONTS,
+  "fr-FR": LATIN_FONTS,
+  "it-IT": LATIN_FONTS,
+  "ja-JP": LATIN_FONTS,
+  "pl-PL": [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
+  "pt-BR": LATIN_FONTS,
+  "uk-UA": [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
 }
 ```
 
-La route racine les ajoute sous forme de balises `link`, et le Worker (`src/server.ts`) envoie les mêmes polices dans un en-tête de préchargement `Link` sur chaque réponse HTML, que Cloudflare rejoue sous forme d’Early Hints. Les noms des fichiers de police sont des empreintes de leur contenu : si vous remplacez une police, mettez à jour `fonts.css` et `document-assets.ts`.
+`fontPreloads`, dans `src/lib/font-preloads.ts`, en fait des préchargements. La route racine les ajoute sous forme de balises `link` après la feuille de style `globals.css`, et le Worker (`src/server.ts`) envoie les mêmes polices dans un en-tête de préchargement `Link` sur chaque réponse HTML, que Cloudflare rejoue sous forme d’Early Hints. Les noms des fichiers de police sont des empreintes de leur contenu : si vous remplacez une police, mettez à jour `fonts.css` et `constants/fonts.ts`.
 
 ## Constantes de marque
 

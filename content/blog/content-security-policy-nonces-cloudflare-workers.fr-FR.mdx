@@ -290,7 +290,7 @@ declare module "@tanstack/react-router" {
 }
 ```
 
-`getRouter`, dans `src/router.tsx`, transmet au routeur le contexte Start de la requête comme option `ssr`, avec `getGlobalStartContext() ?? {}` : sur le serveur, ce contexte contient le nonce, et dans le navigateur, le routeur trouve la valeur dans la balise meta. Le seul script du document que le routeur ne rend pas est le script du thème dans `__root.tsx`, qui reçoit les mêmes props `ssr`, nonce compris : la page n’affiche donc jamais brièvement le mauvais thème, et n’enfreint jamais la politique pour l’éviter. `router.test.tsx` vérifie que le routeur prend le nonce de la requête qu’il rend, et aucun en dehors d’une requête.
+`getRouter`, dans `src/router.tsx`, transmet au routeur le contexte Start de la requête comme option `ssr`, avec `getGlobalStartContext() ?? {}` : sur le serveur, ce contexte contient le nonce, et dans le navigateur, le routeur trouve la valeur dans la balise meta. Le seul script du document que le routeur ne rend pas est le script du thème dans `root-document.tsx`, qui reçoit les mêmes props `ssr`, nonce compris : la page n’affiche donc jamais brièvement le mauvais thème, et n’enfreint jamais la politique pour l’éviter. `router.test.tsx` vérifie que le routeur prend le nonce de la requête qu’il rend, et aucun en dehors d’une requête.
 
 ## Pages statiques et prérendues
 

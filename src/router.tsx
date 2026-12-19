@@ -13,13 +13,17 @@ import "~/src/integrations/zod/zod.config"
 import { WORKSPACE_SCROLL_RESTORATION_ID } from "~/src/presentation/theme/layout"
 import { NAVIGATION_PENDING_MIN_MS, NAVIGATION_PENDING_MS, NAVIGATION_PRELOAD_DELAY_MS } from "~/src/presentation/theme/timing"
 
+import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
+import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
+import { listenForStaleBuilds } from "~/src/lib/stale-build"
+
 import { DefaultError } from "~/src/presentation/components/custom/default-error"
 import { DefaultNotFound } from "~/src/presentation/components/custom/default-not-found"
 
 import { routeTree } from "~/src/routeTree.gen"
 
 export interface RouterContext {
-  queryClient: QueryClient
+  readonly queryClient: QueryClient
 }
 
 interface QueryError {
@@ -85,6 +89,12 @@ export const getRouter = () => {
   })
 
   setupRouterSsrQueryIntegration({ queryClient, router })
+
+  if (!router.isServer) {
+    listenForStaleBuilds()
+    restoreLostPointerDowns()
+    moveFocusAfterNavigation(router)
+  }
 
   return router
 }

@@ -10,21 +10,25 @@ Geist e Geist Mono sono self-hosted in `public/fonts` come sottoinsiemi WOFF2 va
 
 ## Precaricamenti
 
-`src/presentation/document-assets.ts` esporta `DOCUMENT_STYLESHEET` (`globals.css`) e i precaricamenti dei font per una lingua:
+`LOCALE_FONTS`, in `src/modules/_core/constants/fonts.ts`, indica i file dei font di cui una pagina ha bisogno fin dall’inizio in ogni lingua:
 
-```ts
-export const fontPreloads = (locale: SupportedLocale) => {
-  const fonts = [GEIST_LATIN, GEIST_MONO_LATIN]
-  if (locale === "pl-PL") {
-    fonts.push(GEIST_LATIN_EXT)
-  } else if (locale === "uk-UA") {
-    fonts.push(GEIST_CYRILLIC)
-  }
-  return fonts
+```ts title="src/modules/_core/constants/fonts.ts"
+const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
+
+export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
+  "de-DE": LATIN_FONTS,
+  "en-US": LATIN_FONTS,
+  "es-ES": LATIN_FONTS,
+  "fr-FR": LATIN_FONTS,
+  "it-IT": LATIN_FONTS,
+  "ja-JP": LATIN_FONTS,
+  "pl-PL": [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
+  "pt-BR": LATIN_FONTS,
+  "uk-UA": [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
 }
 ```
 
-La rotta radice li aggiunge come tag `link`, e il Worker (`src/server.ts`) invia gli stessi font in un header di precaricamento `Link` a ogni risposta HTML, che Cloudflare ripete come Early Hints. I nomi dei file dei font sono hash del contenuto: se sostituisci un font, aggiorna sia `fonts.css` sia `document-assets.ts`.
+`fontPreloads`, in `src/lib/font-preloads.ts`, li trasforma in precaricamenti. La rotta radice li aggiunge come tag `link` dopo il foglio di stile `globals.css`, e il Worker (`src/server.ts`) invia gli stessi font in un header di precaricamento `Link` a ogni risposta HTML, che Cloudflare ripete come Early Hints. I nomi dei file dei font sono hash del contenuto: se sostituisci un font, aggiorna sia `fonts.css` sia `constants/fonts.ts`.
 
 ## Costanti del brand
 

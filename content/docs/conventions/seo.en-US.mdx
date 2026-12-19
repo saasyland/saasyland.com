@@ -24,7 +24,7 @@ A public page is one a signed-out visitor can open: the landing page, the market
 
 - Every page names itself as canonical with an absolute URL and no trailing slash, and lists an `alternate` with `hreflang` for every locale and for `x-default` (`localeLinks` in `src/integrations/use-intl/i18n.paths.ts`). A page route gets them from `head: pageHead(ROUTES.X)`, a docs page from `docsHead` in `src/integrations/fumadocs/fumadocs.docs.ts` and a page titled after a record from `recordHead` in `src/lib/not-found.ts`; each calls `buildPageHead` in `src/lib/seo.ts`. No route writes these links by hand.
 - `buildSitemap` in `src/lib/sitemap.ts` fails the build when a listed page does not name itself or an `x-default`, names an alternate the sitemap does not list, names different alternates from a page of its cluster, or names an address that ends in a slash. `src/platform/build/verify-build.ts` checks that each page of `LOCALIZED_PAGES` carries its `lang`, one canonical link to its own path and every alternate, in every locale. `src/lib/__test__/sitemap.test.ts` covers the cluster checks, and `seo.spec.ts` checks the served sitemap and that a localized docs page keeps its links after it hydrates.
-- Every page names its locale in `og:locale`, which `buildPageHead` writes, and the root route, `src/routes/__root.tsx`, adds an `og:locale:alternate` for every other locale. `seo.spec.ts` checks both on every prerendered page.
+- Every page names its locale in `og:locale`, which `buildPageHead` writes, and the root document, `src/presentation/components/custom/root-document.tsx`, adds an `og:locale:alternate` for every other locale. `seo.spec.ts` checks both on every prerendered page.
 
 ## Which pages are indexed [#indexing]
 

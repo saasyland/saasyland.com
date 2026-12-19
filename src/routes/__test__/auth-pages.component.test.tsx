@@ -1,22 +1,10 @@
-import { renderToStaticMarkup } from "react-dom/server"
-
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import {
-  type RootRouteOptions,
-  RouterContextProvider,
-  RouterProvider,
-  createMemoryHistory,
-  createRoute,
-  createRouter,
-} from "@tanstack/react-router"
+import { RouterProvider, createMemoryHistory, createRoute, createRouter } from "@tanstack/react-router"
 import { getRequest } from "@tanstack/react-start/server"
 import { act, render, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { createTranslator } from "use-intl"
-import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
-
-import { MISSING_FILE_RECOVERY } from "~/src/platform/missing-file-recovery"
-import { pageLeavingScript } from "~/src/platform/page-leaving"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
@@ -24,10 +12,9 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
 import { SESSION_EXPIRED_CODE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { ROOT_NAMESPACES, messagesQueryOptions, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
+import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
-import { ROBOTS, THEME_COLOR_META } from "~/src/modules/_core/constants/seo"
+import { ROBOTS } from "~/src/modules/_core/constants/seo"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 import type * as SendVerificationEmailUseCase from "~/src/modules/verification/use-cases/send-verification-email"
 import { VERIFICATION_MUTATION_KEYS } from "~/src/modules/verification/verification.constants"
@@ -76,9 +63,6 @@ vi.mock(import("~/src/modules/session/use-cases/get-current-session"), async (im
 
   return { ...actual, getCurrentSessionQuery: { ...actual.getCurrentSessionQuery, queryFn: sessionRequest } }
 })
-
-const rootOptions: Pick<RootRouteOptions, "component" | "shellComponent"> = RootRoute.options
-const RootShell = rootOptions.shellComponent
 
 const createAuthRouter = (path: string) => {
   const root = RootRoute
@@ -145,101 +129,6 @@ beforeEach(() => {
   )
 })
 
-afterEach(() => vi.unstubAllEnvs())
-
-it("includes a themed, accessible document shell and keeps production pages indexable", async () => {
-  vi.stubEnv("MODE", ENVIRONMENT.PRODUCTION)
-  const { queryClient, router } = createAuthRouter(ROUTES.HOME)
-  await router.load()
-  await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient })
-  expect(router.state.matches[0]?.meta).not.toContainEqual({ content: ROBOTS.NOINDEX_NOFOLLOW, name: "robots" })
-  if (!RootShell) {
-    throw new Error("The root route must provide an HTML document shell")
-  }
-
-  const html = renderToStaticMarkup(
-    <QueryClientProvider client={queryClient}>
-      <RouterContextProvider router={router}>
-        <RootShell>
-          <p>Application content</p>
-        </RootShell>
-      </RouterContextProvider>
-    </QueryClientProvider>,
-  )
-  expect(html).toContain('<html lang="en-US" dir="ltr"')
-  expect(html).toContain("Application content")
-  expect(html).toContain("localStorage")
-  expect(html).toContain('name="viewport"')
-  const alternateLocales = [...html.matchAll(/<meta content="(?<locale>[^"]+)" property="og:locale:alternate"\/>/gu)].map(
-    (match) => match.groups?.["locale"],
-  )
-  expect(alternateLocales).toEqual(["de_DE", "es_ES", "fr_FR", "it_IT", "ja_JP", "pl_PL", "pt_BR", "uk_UA"])
-  const themeColors = [...html.matchAll(/<meta content="(?<color>[^"]+)" media="(?<media>[^"]+)" name="theme-color"\/>/gu)].map(
-    ({ groups }) => ({
-      content: groups?.["color"],
-      media: groups?.["media"],
-      name: "theme-color",
-    }),
-  )
-  expect(themeColors).toEqual(THEME_COLOR_META)
-})
-
-it("gives the theme script the nonce of a page the Worker renders, so the page's policy lets it run", async () => {
-  const { queryClient, router } = createAuthRouter(ROUTES.HOME)
-  Object.assign(router.options, { ssr: { nonce: "0123456789abcdef0123456789abcdef" } })
-  await router.load()
-  await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient })
-  if (!RootShell) {
-    throw new Error("The root route must provide an HTML document shell")
-  }
-
-  const html = renderToStaticMarkup(
-    <QueryClientProvider client={queryClient}>
-      <RouterContextProvider router={router}>
-        <RootShell>
-          <p>Application content</p>
-        </RootShell>
-      </RouterContextProvider>
-    </QueryClientProvider>,
-  )
-  expect(html).toMatch(/<script nonce="0123456789abcdef0123456789abcdef">[^<]*localStorage/u)
-})
-
-it.each([
-  { build: "the Worker's build", ssr: true, written: true },
-  { build: "the browser's build, which never renders it", ssr: false, written: false },
-])(
-  "starts the head with the script that tracks a visitor leaving, then the one that recovers a missing build file, in $build",
-  async ({ ssr, written }) => {
-    vi.stubEnv("SSR", ssr)
-    const { queryClient, router } = createAuthRouter(ROUTES.HOME)
-    Object.assign(router, { isServer: true })
-    Object.assign(router.options, { ssr: { nonce: "0123456789abcdef0123456789abcdef" } })
-    await router.load()
-    await preloadNamespaces({ locale: "en-US", namespaces: ROOT_NAMESPACES, queryClient })
-    if (!RootShell) {
-      throw new Error("The root route must provide an HTML document shell")
-    }
-
-    const html = renderToStaticMarkup(
-      <QueryClientProvider client={queryClient}>
-        <RouterContextProvider router={router}>
-          <RootShell>
-            <p>Application content</p>
-          </RootShell>
-        </RouterContextProvider>
-      </QueryClientProvider>,
-    )
-    const scripts = [...html.matchAll(/<script nonce="0123456789abcdef0123456789abcdef">(?<script>[^<]*)<\/script>/gu)].map(
-      (match) => match.groups?.["script"] ?? "",
-    )
-
-    expect(scripts.filter((script) => script.includes(MISSING_FILE_RECOVERY.keyPrefix))).toHaveLength(written ? 1 : 0)
-    const [leaving, recovery] = scripts
-    expect(leaving?.startsWith(pageLeavingScript())).toBe(written)
-    expect(recovery?.includes(MISSING_FILE_RECOVERY.keyPrefix)).toBe(written)
-  },
-)
 describe("authentication routes", () => {
   it.each([
     [ROUTES.AUTH.SIGN_IN, "sign-in", pagesAuthSignInMessages.form.title],

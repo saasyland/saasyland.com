@@ -10,21 +10,25 @@ Geist e Geist Mono são auto-hospedadas em `public/fonts` como subconjuntos WOFF
 
 ## Pré-carregamentos
 
-`src/presentation/document-assets.ts` exporta `DOCUMENT_STYLESHEET` (`globals.css`) e os pré-carregamentos de fontes de um idioma:
+`LOCALE_FONTS`, em `src/modules/_core/constants/fonts.ts`, indica os arquivos de fonte de que uma página precisa desde o início em cada idioma:
 
-```ts
-export const fontPreloads = (locale: SupportedLocale) => {
-  const fonts = [GEIST_LATIN, GEIST_MONO_LATIN]
-  if (locale === "pl-PL") {
-    fonts.push(GEIST_LATIN_EXT)
-  } else if (locale === "uk-UA") {
-    fonts.push(GEIST_CYRILLIC)
-  }
-  return fonts
+```ts title="src/modules/_core/constants/fonts.ts"
+const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
+
+export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
+  "de-DE": LATIN_FONTS,
+  "en-US": LATIN_FONTS,
+  "es-ES": LATIN_FONTS,
+  "fr-FR": LATIN_FONTS,
+  "it-IT": LATIN_FONTS,
+  "ja-JP": LATIN_FONTS,
+  "pl-PL": [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
+  "pt-BR": LATIN_FONTS,
+  "uk-UA": [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
 }
 ```
 
-A rota raiz os adiciona como tags `link`, e o Worker (`src/server.ts`) envia as mesmas fontes em um cabeçalho de pré-carregamento `Link` em toda resposta HTML, que o Cloudflare repete como Early Hints. Os nomes dos arquivos de fonte são hashes do conteúdo: se você trocar uma fonte, atualize `fonts.css` e `document-assets.ts`.
+`fontPreloads`, em `src/lib/font-preloads.ts`, transforma-os em pré-carregamentos. A rota raiz os adiciona como tags `link` depois da folha de estilos `globals.css`, e o Worker (`src/server.ts`) envia as mesmas fontes em um cabeçalho de pré-carregamento `Link` em toda resposta HTML, que o Cloudflare repete como Early Hints. Os nomes dos arquivos de fonte são hashes do conteúdo: se você trocar uma fonte, atualize `fonts.css` e `constants/fonts.ts`.
 
 ## Constantes da marca
 

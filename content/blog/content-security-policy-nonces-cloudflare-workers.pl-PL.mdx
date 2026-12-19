@@ -285,7 +285,7 @@ declare module "@tanstack/react-router" {
 }
 ```
 
-`getRouter` w `src/router.tsx` przekazuje routerowi kontekst Start danego żądania jako jego opcję `ssr`, przez `getGlobalStartContext() ?? {}`: na serwerze kontekst zawiera nonce, a w przeglądarce router znajduje wartość w znaczniku meta. Jedynym skryptem w dokumencie, którego router nie renderuje, jest skrypt motywu w `__root.tsx`, który dostaje te same propsy `ssr`, łącznie z nonce, więc strona nigdy nie mignie złym motywem i nigdy nie łamie polityki, żeby tego uniknąć. `router.test.tsx` sprawdza, czy router bierze nonce żądania, które renderuje, i żadnego poza żądaniem.
+`getRouter` w `src/router.tsx` przekazuje routerowi kontekst Start danego żądania jako jego opcję `ssr`, przez `getGlobalStartContext() ?? {}`: na serwerze kontekst zawiera nonce, a w przeglądarce router znajduje wartość w znaczniku meta. Jedynym skryptem w dokumencie, którego router nie renderuje, jest skrypt motywu w `root-document.tsx`, który dostaje te same propsy `ssr`, łącznie z nonce, więc strona nigdy nie mignie złym motywem i nigdy nie łamie polityki, żeby tego uniknąć. `router.test.tsx` sprawdza, czy router bierze nonce żądania, które renderuje, i żadnego poza żądaniem.
 
 ## Strony statyczne i prerenderowane
 

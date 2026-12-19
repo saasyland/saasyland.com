@@ -11,21 +11,25 @@ Geist と Geist Mono は、可変フォントの WOFF2 サブセットとして 
 
 ## プリロード
 
-`src/presentation/document-assets.ts` は `DOCUMENT_STYLESHEET`（`globals.css`）と、言語ごとのフォントのプリロードをエクスポートします。
+`src/modules/_core/constants/fonts.ts` の `LOCALE_FONTS` は、各言語のページが最初から必要とするフォントファイルを示します。
 
-```ts
-export const fontPreloads = (locale: SupportedLocale) => {
-  const fonts = [GEIST_LATIN, GEIST_MONO_LATIN]
-  if (locale === "pl-PL") {
-    fonts.push(GEIST_LATIN_EXT)
-  } else if (locale === "uk-UA") {
-    fonts.push(GEIST_CYRILLIC)
-  }
-  return fonts
+```ts title="src/modules/_core/constants/fonts.ts"
+const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
+
+export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
+  "de-DE": LATIN_FONTS,
+  "en-US": LATIN_FONTS,
+  "es-ES": LATIN_FONTS,
+  "fr-FR": LATIN_FONTS,
+  "it-IT": LATIN_FONTS,
+  "ja-JP": LATIN_FONTS,
+  "pl-PL": [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
+  "pt-BR": LATIN_FONTS,
+  "uk-UA": [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
 }
 ```
 
-ルートルートはこれらを `link` タグとして追加し、Worker（`src/server.ts`）はすべての HTML レスポンスで、同じフォントを `Link` プリロードヘッダーとして送り、Cloudflare はそれを Early Hints として再送します。フォントのファイル名は内容のハッシュなので、フォントを差し替えたら `fonts.css` と `document-assets.ts` の両方を更新してください。
+`src/lib/font-preloads.ts` の `fontPreloads` がこれらをプリロードに変換します。ルートルートはそれを `globals.css` のスタイルシートの後に `link` タグとして追加し、Worker（`src/server.ts`）はすべての HTML レスポンスで、同じフォントを `Link` プリロードヘッダーとして送り、Cloudflare はそれを Early Hints として再送します。フォントのファイル名は内容のハッシュなので、フォントを差し替えたら `fonts.css` と `constants/fonts.ts` の両方を更新してください。
 
 ## ブランド定数
 

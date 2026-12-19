@@ -1,6 +1,7 @@
-import { type JSX, useMemo } from "react"
+import type { JSX } from "react"
 
 import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
+import type { LinkItemType } from "@fumadocs/base-ui/layouts/shared"
 import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
 import { Outlet, createFileRoute } from "@tanstack/react-router"
 import { useFumadocsLoader } from "fumadocs-core/source/client"
@@ -31,7 +32,7 @@ import docsCss from "~/src/presentation/styles/docs.css?url"
 import { APP_GITHUB_OWNER, APP_GITHUB_REPO, APP_GITHUB_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 
-const LINKS = [
+const LINKS: LinkItemType[] = [
   {
     children: (
       <a
@@ -46,17 +47,21 @@ const LINKS = [
         </p>
       </a>
     ),
-    type: "custom" as const,
+    type: "custom",
   },
 ]
 
 const CONTAINER = {
   className:
     "mx-auto w-full max-w-site pt-header [--fd-banner-height:var(--spacing-header)] max-md:[--fd-header-height:--spacing(12)] md:px-10",
-} as const
-const THEME = { enabled: false } as const
+}
+
+const THEME = { enabled: false }
+
 const SEARCH = { SearchDialog: DocsSearchDialog }
-const THEME_SWITCH = { enabled: false } as const
+
+const THEME_SWITCH = { enabled: false }
+
 const SLOTS = { header: DocsToolbar, languageSelect: false, searchTrigger: { full: DocsFullSearchTrigger, sm: DocsSearchTrigger } } as const
 
 const SIDEBAR = {
@@ -73,12 +78,12 @@ const SIDEBAR = {
 }
 
 const DocumentationLayout = (): JSX.Element => {
+  const t = useTranslations("navigation.content")
   const i18n = useFumadocsI18n()
 
-  const t = useTranslations("navigation.content")
-  const nav = useMemo(() => ({ title: t("header.docs"), url: ROUTES.DOCS.INDEX }), [t])
-
   const { tree } = useFumadocsLoader(Route.useLoaderData())
+
+  const nav = { title: t("header.docs"), url: ROUTES.DOCS.INDEX }
 
   return (
     <>

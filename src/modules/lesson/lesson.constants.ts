@@ -32,6 +32,12 @@ export const LESSON_PLAYBACK_STALE_MS = 3_600_000
 
 export const LESSON_SAVED_TOAST_ID = "lesson-saved"
 
+export const LESSON_SECTION_IDS = {
+  DESCRIPTION: "lesson-description",
+  KEY_MOMENTS: "lesson-key-moments",
+  MATERIALS: "lesson-materials",
+} as const
+
 export const LESSON_QUERY_KEYS = {
   ALL: ["lesson"],
   DETAIL: ["lesson", "getLesson"],

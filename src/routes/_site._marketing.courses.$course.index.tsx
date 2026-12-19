@@ -1,26 +1,26 @@
 import type { JSX } from "react"
 
-import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link, createFileRoute, isNotFound, notFound } from "@tanstack/react-router"
-import { ArrowLeft, Check } from "lucide-react"
+import { ArrowLeft } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
-import type { Course } from "~/src/modules/course/course.types"
 import { courseLessons, coursePath, courseShareImage, courseStructuredData, isFreePreview } from "~/src/modules/course/course.utils"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
+
+import { useCoursePage } from "~/src/hooks/use-course-page"
 
 import { notFoundHead, rethrowAsNotFound } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
 
-import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
-
 import { CourseBadges } from "~/src/presentation/components/custom/courses/course-card"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { CourseFacts } from "~/src/presentation/components/custom/courses/course-facts"
+import { CoursePageList } from "~/src/presentation/components/custom/courses/course-page-list"
+import { CoursePageProgress } from "~/src/presentation/components/custom/courses/course-page-progress"
 import { CoursePanel } from "~/src/presentation/components/custom/courses/course-panel"
 import { CoursePending } from "~/src/presentation/components/custom/courses/courses-pending"
 import { Curriculum } from "~/src/presentation/components/custom/courses/curriculum"
@@ -28,40 +28,12 @@ import { StructuredData } from "~/src/presentation/components/custom/structured-
 
 import { ROUTES } from "~/src/routes"
 
-const CourseProgress = ({ lessons }: { readonly lessons: readonly Course["pageLesson"][] }): JSX.Element => {
-  const t = useTranslations("pages.courses.course")
-  const completed = lessons.filter((lesson) => lesson.completed).length
-
-  return (
-    <Progress className="mt-8 max-w-md **:data-[slot=progress-indicator]:bg-ring" maxValue={lessons.length} value={completed}>
-      <ProgressLabel className="text-spec text-muted-foreground">{t("progress", { completed, total: lessons.length })}</ProgressLabel>
-    </Progress>
-  )
-}
-
-const CourseList = ({ items, title }: { readonly items: readonly string[]; readonly title: string }): JSX.Element | false =>
-  items.length > 0 && (
-    <section className="min-w-0">
-      <h2 className="text-title text-foreground">{title}</h2>
-      <ul className="mt-4 flex flex-col gap-3">
-        {items.map((item) => (
-          <li className="flex gap-3 text-body text-pretty text-muted-foreground" key={item}>
-            <span aria-hidden className="flex h-lh shrink-0 items-center">
-              <Check className="size-3.5 text-ring" strokeWidth={2.5} />
-            </span>
-            {item}
-          </li>
-        ))}
-      </ul>
-    </section>
-  )
+const CURRICULUM_TITLE_ID = "course-curriculum"
 
 const CoursePage = (): JSX.Element => {
   const t = useTranslations("pages.courses")
   const locale = getCurrentLocale()
-  const params = Route.useParams()
-
-  const { data } = useSuspenseQuery(courseQuery({ locale, slug: params.course }))
+  const data = useCoursePage()
 
   const lessons = courseLessons(data)
   const facts = {
@@ -97,7 +69,7 @@ const CoursePage = (): JSX.Element => {
           <h1 className="mt-5 max-w-[20ch] text-display-gate text-balance text-foreground">{data.course.title}</h1>
           <p className="mt-6 max-w-2xl text-lead text-pretty text-muted-foreground">{data.course.summary}</p>
           <CourseFacts className="mt-6" course={facts} />
-          {data.viewer.signedIn && <CourseProgress lessons={lessons} />}
+          {data.viewer.signedIn && <CoursePageProgress />}
         </header>
 
         <div
@@ -112,12 +84,12 @@ const CoursePage = (): JSX.Element => {
 
         <div className="min-w-0 lg:col-start-1 lg:row-start-2">
           <div className="mt-16 grid gap-10 md:grid-cols-2 md:gap-12">
-            <CourseList items={data.course.outcomes} title={t("course.outcomes")} />
-            <CourseList items={data.course.prerequisites} title={t("course.prerequisites")} />
+            <CoursePageList list="outcomes" />
+            <CoursePageList list="prerequisites" />
           </div>
 
-          <section aria-labelledby="course-curriculum" className="mt-16">
-            <h2 className="text-headline-support text-foreground" id="course-curriculum">
+          <section aria-labelledby={CURRICULUM_TITLE_ID} className="mt-16">
+            <h2 className="text-headline-support text-foreground" id={CURRICULUM_TITLE_ID}>
               {t("course.curriculum")}
             </h2>
             <div className="mt-8">

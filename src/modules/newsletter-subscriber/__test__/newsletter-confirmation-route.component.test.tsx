@@ -76,6 +76,7 @@ vi.mock("~/src/modules/newsletter-subscriber/use-cases/unsubscribe-from-newslett
     mutationFn: unsubscribeMock,
     mutationKey: NEWSLETTER_SUBSCRIBER_MUTATION_KEYS.UNSUBSCRIBE,
   }),
+  unsubscribeInOneClick: vi.fn<(request: { readonly request: Request }) => Promise<Response>>(),
 }))
 
 const createNewsletterRouter = (path: string) => {

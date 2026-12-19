@@ -22,13 +22,18 @@ export const NEWSLETTER_SUBSCRIBER_SORT_COLUMNS = ["email", "createdAt", "subscr
 
 export const CONFIRMATION_STATUS = {
   CONFIRMED: "confirmed",
+  ERROR: "error",
   EXPIRED: "expired",
 } as const
+
+export type ConfirmationStatus = (typeof CONFIRMATION_STATUS)[keyof typeof CONFIRMATION_STATUS]
 
 export const UNSUBSCRIBE_STATUS = {
   ERROR: "error",
   SUCCESS: "success",
 } as const
+
+export type UnsubscribeStatus = (typeof UNSUBSCRIBE_STATUS)[keyof typeof UNSUBSCRIBE_STATUS]
 
 export const SUBSCRIPTION_RESULT = {
   ALREADY_SUBSCRIBED: "alreadySubscribed",

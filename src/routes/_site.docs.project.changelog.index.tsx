@@ -1,4 +1,4 @@
-import { Suspense } from "react"
+import { type JSX, Suspense } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
@@ -10,7 +10,7 @@ import { docsContent } from "~/src/presentation/components/custom/docs-content"
 import { DocsPagePending } from "~/src/presentation/components/custom/docs-pending"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
-const ChangelogFirstPage = () => {
+const ChangelogFirstPage = (): JSX.Element => {
   const page = Route.useLoaderData()
   const t = useTranslations("components.custom.changelog-page")
   const content = docsContent.useContent({ article: { toc: page.toc, tocTitle: t("allDays") }, page })

@@ -126,7 +126,7 @@ export const Route = createFileRoute("/_site/_marketing/authors/$author")({
     const t = createTranslator({
       locale,
       messages: { pages: { blog: authorMessagesSchema.parse(messages) } },
-      namespace: "pages.blog",
+      namespace: NAMESPACE,
     })
 
     return {

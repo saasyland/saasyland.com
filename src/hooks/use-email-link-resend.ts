@@ -21,37 +21,16 @@ export interface EmailLinkResend<Input> {
   readonly send: (input: Input) => void
 }
 
-const LATEST = -1
-
 interface LinkRequest {
   readonly address: string
   readonly at: number
-  readonly email: string
 }
 
 const addressOf = (email: string): string => email.trim().toLowerCase()
 
-const resendOutcome = ({
-  refusal,
-  sent,
-}: {
-  readonly refusal: Date | undefined
-  readonly sent: LinkRequest | undefined
-}): ResendOutcome | undefined => {
-  if (refusal !== undefined) {
-    return { retryAt: refusal, sent: false }
-  }
-
-  if (sent === undefined) {
-    return
-  }
-
-  return { email: sent.email, sent: true }
-}
-
 export const useEmailLinkResend = <Input extends { readonly email: string }>(link: LinkMutation<Input>): EmailLinkResend<Input> => {
   const errorMessage = useErrorMessage()
-  const [refusal, setRefusal] = useState<Date>()
+  const [outcome, setOutcome] = useState<ResendOutcome>()
   const [requests, setRequests] = useState<readonly LinkRequest[]>([])
 
   const { remainingSeconds, start } = useCountdown()
@@ -64,8 +43,8 @@ export const useEmailLinkResend = <Input extends { readonly email: string }>(lin
     },
 
     onSuccess: (_answer, { email }) => {
-      setRequests((earlier) => [...earlier, { address: addressOf(email), at: Date.now(), email }])
-      setRefusal(undefined)
+      setRequests((earlier) => [...earlier, { address: addressOf(email), at: Date.now() }])
+      setOutcome({ email, sent: true })
       start(RESEND_COOLDOWN_SECONDS)
     },
   })
@@ -83,7 +62,7 @@ export const useEmailLinkResend = <Input extends { readonly email: string }>(lin
 
       if (lastHour.length >= RECIPIENT_EMAILS_PER_HOUR) {
         const retryAt = Math.min(...lastHour.map(({ at }) => at)) + MILLISECONDS_PER_HOUR
-        setRefusal(new Date(retryAt))
+        setOutcome({ retryAt: new Date(retryAt), sent: false })
         start(Math.ceil((retryAt - now) / MILLISECONDS_PER_SECOND))
 
         return
@@ -94,5 +73,5 @@ export const useEmailLinkResend = <Input extends { readonly email: string }>(lin
     [isPending, mutate, remainingSeconds, requests, start],
   )
 
-  return { cooldownSeconds: remainingSeconds, isPending, outcome: resendOutcome({ refusal, sent: requests.at(LATEST) }), send }
+  return { cooldownSeconds: remainingSeconds, isPending, outcome, send }
 }

@@ -15,9 +15,17 @@ const ALPHA = -1
 const TRANSPARENT = 0
 const OPAQUE = 255
 
-const pixelAt = ({ column, pixels, row, size }: { column: number; pixels: Buffer; row: number; size: number }): number[] => [
-  ...pixels.subarray((row * size + column) * RGBA, (row * size + column + 1) * RGBA),
-]
+const pixelAt = ({
+  column,
+  pixels,
+  row,
+  size,
+}: {
+  readonly column: number
+  readonly pixels: Buffer
+  readonly row: number
+  readonly size: number
+}): number[] => [...pixels.subarray((row * size + column) * RGBA, (row * size + column + 1) * RGBA)]
 
 const expectSocialImage = (png: Buffer): void => {
   expect(png.subarray(0, PNG_SIGNATURE.length)).toStrictEqual(PNG_SIGNATURE)

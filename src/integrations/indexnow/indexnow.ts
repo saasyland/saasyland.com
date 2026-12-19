@@ -52,7 +52,7 @@ export const changedPages = ({ after, before }: { readonly after: SitemapPages; 
 
 export const indexNowKeyLocation = (host: string): string => `https://${host}/${INDEXNOW_KEY}.txt`
 
-export const submitToIndexNow = async ({ host, urls }: { host: string; urls: readonly string[] }): Promise<string> => {
+export const submitToIndexNow = async ({ host, urls }: { readonly host: string; readonly urls: readonly string[] }): Promise<string> => {
   const keyLocation = indexNowKeyLocation(host)
 
   const servedKey = await text(keyLocation)

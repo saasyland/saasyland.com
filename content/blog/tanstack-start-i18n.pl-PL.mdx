@@ -149,7 +149,9 @@ Serwer odczytuje adres URL żądania, przeglądarka odczytuje `location`, a dla 
 Przekierowania kanoniczne muszą nastąpić, zanim strona się wyrenderuje, więc należą do punktu wejścia serwera, a nie do trasy. W saasyland.com Worker Cloudflare wywołuje `resolveLocale` dla każdego żądania `GET` i `HEAD`:
 
 ```ts title="src/integrations/use-intl/i18n.middleware.ts"
-export const resolveLocale = (request: Request): { redirect?: Response; setCookie?: { name: string; value: string } } => {
+export const resolveLocale = (
+  request: Request,
+): { readonly redirect?: Response; readonly setCookie?: { readonly name: string; readonly value: string } } => {
   const url = new URL(request.url)
   const { pathname } = url
 

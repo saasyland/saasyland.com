@@ -46,10 +46,8 @@ const namespacesReadBy = new Map<string, Set<string>>()
 for (const { file, parts } of analyzeTranslations({ files, read }).reads) {
   const found = namespacesReadBy.get(file) ?? new Set<string>()
 
-  for (const namespace of parts.map((part) => namespaceOf(part))) {
-    if (namespace !== undefined) {
-      found.add(namespace)
-    }
+  for (const namespace of parts.flatMap((part) => namespaceOf(part) ?? [])) {
+    found.add(namespace)
   }
 
   namespacesReadBy.set(file, found)
@@ -57,8 +55,8 @@ for (const { file, parts } of analyzeTranslations({ files, read }).reads) {
 
 const specifiersOf = (file: string): string[] => {
   const specifiers: string[] = []
-  const statement = ({ source }: { source: ESTree.StringLiteral | null }): void => {
-    if (source !== null) {
+  const statement = ({ source }: { readonly source: ESTree.StringLiteral | null }): void => {
+    if (source) {
       specifiers.push(source.value)
     }
   }

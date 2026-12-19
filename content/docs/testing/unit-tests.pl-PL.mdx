@@ -29,6 +29,7 @@ Używaj `bun run test`, a nie `bun test`: wbudowany w Buna runner testów pomija
 `src/platform/testing/` zawiera wspólną infrastrukturę testów; wszystko inne leży obok kodu, do którego należy.
 
 - `setup.ts` rejestruje matchery jest-dom, resetuje bindingi przed każdym testem i zastępuje `createServerFn` wersją, która uruchamia funkcje serwerowe w tym samym procesie.
+- `setup.ts` oznacza też jako nieudany każdy test, w którym use-intl zapisał błąd w logu, na przykład datę sformatowaną bez strefy czasowej albo komunikat bez jednej ze swoich wartości. Test, który renderuje tłumaczenia, przekazuje swojemu `IntlProvider` to samo, co `TranslationsProvider` przekazuje aplikacji: `formats={I18N.FORMATS}` i `timeZone={I18N.DEFAULT_TIMEZONE}`.
 - `mocks/cloudflare.ts` zastępuje `cloudflare:workers`: D1 to baza `node:sqlite` w pamięci, która stosuje każdą migrację z repozytorium, KV to mapa w pamięci, a każdy bucket R2, `MEDIA` i `BUNDLES`, to magazyn w pamięci, który obsługuje zakresy i listowanie ze stronicowaniem.
 - `mocks/cache.ts` eksportuje `createEdgeCache`, który w testach serwowania mediów zastępuje cache Workers zaślepką.
 - `lib/server-function.ts` wywołuje funkcje serwerowe przez prawdziwy potok middleware i walidacji TanStack. Tak jest w projektach `node` i `integration`. W projekcie `component` wywołanie funkcji serwerowej jest odrzucane, ponieważ jsdom pełni tam rolę przeglądarki.

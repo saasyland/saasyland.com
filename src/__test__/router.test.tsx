@@ -11,6 +11,7 @@ import { afterEach, expect, it, vi } from "vite-plus/test"
 import { recheckRefusedSession, recordUserDataOwner, rerouteRevalidatedSession } from "~/src/integrations/better-auth/auth.routes"
 import { retryTransientFailures } from "~/src/integrations/tanstack-query/query.retry"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROOT_NAMESPACES, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -138,7 +139,7 @@ it("renders a translated root loading failure during SSR without private details
   router.update({ context: router.options.context, history: createMemoryHistory({ initialEntries: ["/"] }) })
   await router.load()
   const html = renderToString(
-    <IntlProvider locale="en-US" messages={getTestMessages("en-US")}>
+    <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
       <RouterProvider router={router} />
     </IntlProvider>,
   )

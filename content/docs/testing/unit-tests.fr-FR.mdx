@@ -29,6 +29,7 @@ Utilisez `bun run test`, et non `bun test` : le lanceur de tests propre à Bun 
 `src/platform/testing/` contient le câblage partagé ; tout le reste est placé à côté de son propriétaire.
 
 - `setup.ts` enregistre les matchers jest-dom, réinitialise les bindings avant chaque test et remplace `createServerFn` par une version qui exécute les fonctions serveur dans le processus.
+- `setup.ts` fait aussi échouer un test pendant lequel use-intl a journalisé une erreur, comme une date formatée sans fuseau horaire ou un message auquel manque l’une de ses valeurs. Un test qui affiche des traductions donne à son `IntlProvider` ce que `TranslationsProvider` donne à l’application : `formats={I18N.FORMATS}` et `timeZone={I18N.DEFAULT_TIMEZONE}`.
 - `mocks/cloudflare.ts` remplace `cloudflare:workers` : D1 est une base de données `node:sqlite` en mémoire qui applique chaque migration versionnée, KV est une map en mémoire, et chaque bucket R2, `MEDIA` et `BUNDLES`, est un stockage en mémoire qui gère les plages et le listage paginé.
 - `mocks/cache.ts` exporte `createEdgeCache`, qui simule le cache des Workers pour les tests de diffusion des médias.
 - `lib/server-function.ts` appelle les fonctions serveur via le véritable pipeline de middleware et de validation de TanStack. Cela vaut pour les projets `node` et `integration`. Dans le projet `component`, une fonction serveur échoue, car jsdom est le navigateur.

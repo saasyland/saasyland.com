@@ -10,6 +10,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 import { createTestRouter, renderWithRouter as render } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages, matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import type * as RequestPasswordResetUseCase from "~/src/modules/verification/use-cases/request-password-reset"
@@ -39,7 +40,7 @@ const renderWithAuthMessages = ({ path = "/", ui }: { readonly path?: string; re
   render({
     router: createTestRouter({ path }),
     ui: (
-      <IntlProvider locale="en-US" messages={enMessages}>
+      <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={enMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
         {ui}
       </IntlProvider>
     ),

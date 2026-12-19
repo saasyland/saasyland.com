@@ -11,7 +11,7 @@ import { fill } from "~/src/platform/testing/lib/fill"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { getTestMessages, matchableText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { deLocalizeUrl, localizeUrl } from "~/src/integrations/use-intl/i18n.utils"
 
@@ -82,7 +82,7 @@ const renderVerifyEmail = async ({ locale = "en-US", search = "" }: Readonly<{ l
   })
   render(
     <QueryClientProvider client={queryClient}>
-      <IntlProvider locale={locale} messages={getTestMessages(locale)}>
+      <IntlProvider formats={I18N.FORMATS} locale={locale} messages={getTestMessages(locale)} timeZone={I18N.DEFAULT_TIMEZONE}>
         <RouterProvider router={router} />
       </IntlProvider>
     </QueryClientProvider>,

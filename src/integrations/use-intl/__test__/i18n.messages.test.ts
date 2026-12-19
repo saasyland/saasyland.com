@@ -8,12 +8,15 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { loadNamespace, loadPageMetadata } from "~/src/integrations/use-intl/i18n.messages"
 import { toNamespace } from "~/src/integrations/use-intl/i18n.tree"
 
+import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
+
 import { APP_NAME } from "~/src/presentation/branding"
 
 const MESSAGES_DIRECTORY = resolve("messages")
 const STORED_MESSAGES_SCHEMA = zod.record(zod.string(), zod.unknown())
 const PAGE_METADATA_SCHEMA = zod.object({ description: zod.string(), title: zod.string() })
-const PRICE = "$1"
+const CHANGELOG_PAGE = { page: 2, pages: 3 } as const
+const METADATA_VALUES = { ...CHANGELOG_PAGE, coverageThreshold: REPOSITORY_FACTS.coverageThreshold, languages: REPOSITORY_FACTS.languages }
 
 const readStoredMessages = ({ file, locale }: { readonly file: string; readonly locale: string }) => {
   const stored = readFileSync(resolve(MESSAGES_DIRECTORY, locale, file), "utf8")
@@ -40,14 +43,14 @@ describe("message namespace loading", () => {
       page.metadata.success ? [{ ...page, messages: page.metadata.data }] : [],
     )) {
       const t = createTranslator({ locale, messages })
-      await expect(loadPageMetadata({ locale, namespace, values: { price: PRICE } })).resolves.toStrictEqual({
-        description: t("description", { appName: APP_NAME, price: PRICE }),
-        title: t("title", { appName: APP_NAME, price: PRICE }),
+      await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).resolves.toStrictEqual({
+        description: t("description", { appName: APP_NAME, ...METADATA_VALUES }),
+        title: t("title", { appName: APP_NAME, ...METADATA_VALUES }),
       })
     }
 
     for (const { namespace } of pages.filter((page) => !page.metadata.success)) {
-      await expect(loadPageMetadata({ locale, namespace, values: { price: PRICE } })).rejects.toThrow(
+      await expect(loadPageMetadata({ locale, namespace, values: METADATA_VALUES })).rejects.toThrow(
         `messages/${locale}/${namespace}.json has no page metadata`,
       )
     }

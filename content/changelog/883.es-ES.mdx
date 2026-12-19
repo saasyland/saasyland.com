@@ -1,0 +1,1 @@
+- Cambiado: `import/no-cycle` está activa. El esquema de una tabla hija declara ahora los dos extremos de su join, su propio `one()` y el `many()` del padre, así que ningún esquema padre importa a sus hijos, y las intenciones de la verificación en dos pasos están en `two-factor.constants.ts` en lugar del diálogo. [Añadir un módulo](/docs/guides/add-a-module) describe el patrón.

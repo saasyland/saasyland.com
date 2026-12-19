@@ -41,7 +41,7 @@ The content area scrolls instead of the window, so it carries `data-page-scrolle
 ## Minimal abstractions
 
 - **One obvious mechanism per concern.** Call the library directly: `toast.error(...)` from `sonner`, `hasPermission(...)` from `auth.access.ts`, the shadcn `Button`. Do not add a facade, a factory, a provider or a wrapper component that only forwards props or renames them.
-- **Abstract on the third use, not the first.** A helper earns its place when at least three call sites share logic that is not trivial, and it lives in the one file that owns the concern. `course-fields.tsx` exists because the course form, the chapter dialog and the lesson dialog render the same localized text field with the same validation display.
+- **Abstract on the third use, not the first.** A helper earns its place when at least three call sites share logic that is not trivial, and it lives in the one file that owns the concern. `course-text-field.tsx` exists because the course form, the chapter dialog and the lesson dialog render the same localized text field with the same validation display.
 - **Delete before you extend.** When a mechanism no longer pulls its weight, remove it rather than adding options to it. Speculative options, props and parameters "for later" are not added.
 - **No cosmetic machinery.** Constants or helpers whose only job is to look tidy, such as a builder for one emoji or a `className` prop for one call site, are not added.
 

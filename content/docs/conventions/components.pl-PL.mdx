@@ -42,7 +42,7 @@ Zamiast okna przewija się obszar treści, dlatego ma on `data-page-scroller`; z
 ## Minimalne abstrakcje
 
 - **Jeden oczywisty mechanizm na zagadnienie.** Wywołuj bibliotekę bezpośrednio: `toast.error(...)` z `sonner`, `hasPermission(...)` z `auth.access.ts`, `Button` z shadcn. Nie dodawaj fasady, fabryki, providera ani komponentu opakowującego, który tylko przekazuje właściwości dalej lub zmienia ich nazwy.
-- **Abstrahuj przy trzecim użyciu, nie przy pierwszym.** Funkcja pomocnicza zasługuje na swoje miejsce, gdy co najmniej trzy miejsca wywołania współdzielą nietrywialną logikę, i mieszka w jednym pliku, do którego należy to zagadnienie. `course-fields.tsx` istnieje, ponieważ formularz kursu, okno dialogowe rozdziału i okno dialogowe lekcji renderują to samo zlokalizowane pole tekstowe i tak samo pokazują błędy walidacji.
+- **Abstrahuj przy trzecim użyciu, nie przy pierwszym.** Funkcja pomocnicza zasługuje na swoje miejsce, gdy co najmniej trzy miejsca wywołania współdzielą nietrywialną logikę, i mieszka w jednym pliku, do którego należy to zagadnienie. `course-text-field.tsx` istnieje, ponieważ formularz kursu, okno dialogowe rozdziału i okno dialogowe lekcji renderują to samo zlokalizowane pole tekstowe i tak samo pokazują błędy walidacji.
 - **Usuwaj, zanim rozbudujesz.** Gdy mechanizm przestaje się opłacać, usuń go, zamiast dodawać mu opcje. Spekulacyjnych opcji, właściwości i parametrów „na później” się nie dodaje.
 - **Żadnej kosmetycznej maszynerii.** Nie dodaje się stałych ani funkcji pomocniczych, których jedynym zadaniem jest schludny wygląd, takich jak funkcja budująca jedno emoji czy właściwość `className` dla jednego miejsca wywołania.
 

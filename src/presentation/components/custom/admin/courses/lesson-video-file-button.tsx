@@ -1,0 +1,31 @@
+import type { JSX, PropsWithChildren } from "react"
+
+import { Upload } from "lucide-react"
+import { FileTrigger } from "react-aria-components"
+
+import { VIDEO_UPLOAD_ACCEPTED_TYPES } from "~/src/modules/video-upload/video-upload.constants"
+
+import { useVideoUpload } from "~/src/hooks/use-video-upload"
+
+import { Button } from "~/src/presentation/components/shadcn/button"
+
+export const LessonVideoFileButton = ({ children, lessonId }: PropsWithChildren<{ readonly lessonId: string }>): JSX.Element => {
+  const { start } = useVideoUpload(lessonId)
+
+  return (
+    <FileTrigger
+      acceptedFileTypes={VIDEO_UPLOAD_ACCEPTED_TYPES}
+      onSelect={(files) => {
+        const file = files?.[0]
+        if (file) {
+          void start(file)
+        }
+      }}
+    >
+      <Button size="sm" variant="outline">
+        <Upload aria-hidden className="size-4" />
+        {children}
+      </Button>
+    </FileTrigger>
+  )
+}

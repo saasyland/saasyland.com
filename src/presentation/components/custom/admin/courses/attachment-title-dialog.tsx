@@ -20,9 +20,8 @@ import { useFormLocale } from "~/src/hooks/use-form-locale"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 
-import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-fields"
-import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
-import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
+import { CourseFormLanguages } from "~/src/presentation/components/custom/admin/courses/course-form-languages"
+import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-text-field"
 
 const titleSchema = lessonAttachmentZodSchemas.updateLessonAttachment.pick({ title: true })
 
@@ -74,15 +73,7 @@ export const AttachmentTitleDialog = ({ attachment, isOpen, onOpenChange }: Atta
         <DialogHeader>
           <DialogTitle>{t("editFile")}</DialogTitle>
         </DialogHeader>
-        <FormLanguages languages={languages}>
-          <TranslationsSheet fields={[{ id: "title", label: t("titleLabel") }]} languages={languages}>
-            {({ label, language, text }) => (
-              <form.Field name={`${text}.${language}`}>
-                {(field) => <CourseTextField field={field} id={`translation-${text}-${language}`} label={label} lang={language} />}
-              </form.Field>
-            )}
-          </TranslationsSheet>
-        </FormLanguages>
+        <CourseFormLanguages fields={[{ id: "title", label: t("titleLabel") }]} form={form} languages={languages} />
         <form.Field key={languages.locale} name={`title.${languages.locale}`}>
           {(field) => (
             <CourseTextField

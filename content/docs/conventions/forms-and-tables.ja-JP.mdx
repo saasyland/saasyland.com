@@ -60,7 +60,7 @@ return (
 
 ### フィールド [#fields]
 
-各フィールドは shadcn の `Field` で、無効な状態は `isFieldInvalid` から得ます。`course-fields.tsx` の例です。
+各フィールドは shadcn の `Field` で、無効な状態は `isFieldInvalid` から得ます。`course-text-field.tsx` の例です。
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
@@ -68,7 +68,6 @@ return (
   <Input
     aria-describedby={`${id}-error`}
     aria-invalid={isFieldInvalid(field)}
-    className={cn({ "font-mono": isCode })}
     id={id}
     lang={lang}
     name={field.name}
@@ -77,8 +76,9 @@ return (
       field.handleChange(event.target.value)
     }}
     value={field.state.value ?? ""}
+    {...props}
   />
-  <FieldMessage field={field} id={id} />
+  <CourseFieldError field={field} fieldId={id} />
 </Field>
 ```
 

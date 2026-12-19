@@ -59,7 +59,7 @@ return (
 
 ### Поля [#fields]
 
-Кожне поле — це `Field` із shadcn, некоректний стан якого береться з `isFieldInvalid`. З `course-fields.tsx`:
+Кожне поле — це `Field` із shadcn, некоректний стан якого береться з `isFieldInvalid`. З `course-text-field.tsx`:
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
@@ -67,7 +67,6 @@ return (
   <Input
     aria-describedby={`${id}-error`}
     aria-invalid={isFieldInvalid(field)}
-    className={cn({ "font-mono": isCode })}
     id={id}
     lang={lang}
     name={field.name}
@@ -76,8 +75,9 @@ return (
       field.handleChange(event.target.value)
     }}
     value={field.state.value ?? ""}
+    {...props}
   />
-  <FieldMessage field={field} id={id} />
+  <CourseFieldError field={field} fieldId={id} />
 </Field>
 ```
 

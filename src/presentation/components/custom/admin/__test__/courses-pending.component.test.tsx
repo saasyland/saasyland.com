@@ -5,13 +5,11 @@ import { busyMarkup, markupOf } from "~/src/platform/testing/lib/skeleton"
 
 import { breadcrumbDividers } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import {
-  AdminCourseCreatePending,
-  AdminCourseEditorPending,
-  AdminCourseSectionPending,
-  AdminCoursesPending,
-  AdminLessonEditorPending,
-} from "~/src/presentation/components/custom/admin/courses-pending"
+import { AdminCourseCreatePending } from "~/src/presentation/components/custom/admin/courses/admin-course-create-pending"
+import { AdminCourseEditorPending } from "~/src/presentation/components/custom/admin/courses/admin-course-editor-pending"
+import { AdminCourseSectionPending } from "~/src/presentation/components/custom/admin/courses/admin-course-section-pending"
+import { AdminCoursesPending } from "~/src/presentation/components/custom/admin/courses/admin-courses-pending"
+import { AdminLessonEditorPending } from "~/src/presentation/components/custom/admin/courses/admin-lesson-editor-pending"
 
 import { routeTree } from "~/src/routeTree.gen"
 

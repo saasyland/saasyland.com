@@ -42,7 +42,7 @@ La zone de contenu défile à la place de la fenêtre ; elle porte donc `data-p
 ## Abstractions minimales
 
 - **Un seul mécanisme évident par préoccupation.** Appelez directement la bibliothèque : `toast.error(...)` de `sonner`, `hasPermission(...)` de `auth.access.ts`, le `Button` de shadcn. N’ajoutez pas de façade, de fabrique, de fournisseur ou de composant enveloppe qui ne fait que transmettre des props ou les renommer.
-- **Abstrayez à la troisième utilisation, pas à la première.** Un utilitaire mérite sa place lorsqu’au moins trois appels partagent une logique non triviale, et il se trouve dans l’unique fichier qui possède la préoccupation. `course-fields.tsx` existe parce que le formulaire de cours, la boîte de dialogue de chapitre et la boîte de dialogue de leçon affichent le même champ de texte localisé avec le même affichage de validation.
+- **Abstrayez à la troisième utilisation, pas à la première.** Un utilitaire mérite sa place lorsqu’au moins trois appels partagent une logique non triviale, et il se trouve dans l’unique fichier qui possède la préoccupation. `course-text-field.tsx` existe parce que le formulaire de cours, la boîte de dialogue de chapitre et la boîte de dialogue de leçon affichent le même champ de texte localisé avec le même affichage de validation.
 - **Supprimez avant d’étendre.** Lorsqu’un mécanisme ne justifie plus sa présence, retirez-le au lieu de lui ajouter des options. Les options, props et paramètres spéculatifs « pour plus tard » ne sont pas ajoutés.
 - **Pas de machinerie cosmétique.** Les constantes ou utilitaires dont le seul rôle est de faire propre, comme un constructeur pour un seul emoji ou une prop `className` pour un seul appel, ne sont pas ajoutés.
 

@@ -19,7 +19,7 @@ import { recordHead, rethrowAsNotFound } from "~/src/lib/not-found"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
-import { AdminLessonEditorPending } from "~/src/presentation/components/custom/admin/courses-pending"
+import { AdminLessonEditorPending } from "~/src/presentation/components/custom/admin/courses/admin-lesson-editor-pending"
 import { LessonForm } from "~/src/presentation/components/custom/admin/courses/lesson-form"
 import { LessonMaterials } from "~/src/presentation/components/custom/admin/courses/lesson-materials"
 import { LessonVideo } from "~/src/presentation/components/custom/admin/courses/lesson-video"

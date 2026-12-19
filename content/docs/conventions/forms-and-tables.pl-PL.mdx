@@ -60,7 +60,7 @@ Błędy pojawiają się według zasady „nagradzaj wcześnie, karz późno”:
 
 ### Pola [#fields]
 
-Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvalid`. Z `course-fields.tsx`:
+Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvalid`. Z `course-text-field.tsx`:
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
@@ -68,7 +68,6 @@ Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvali
   <Input
     aria-describedby={`${id}-error`}
     aria-invalid={isFieldInvalid(field)}
-    className={cn({ "font-mono": isCode })}
     id={id}
     lang={lang}
     name={field.name}
@@ -77,8 +76,9 @@ Każde pole to `Field` z shadcn, którego stan błędu pochodzi z `isFieldInvali
       field.handleChange(event.target.value)
     }}
     value={field.state.value ?? ""}
+    {...props}
   />
-  <FieldMessage field={field} id={id} />
+  <CourseFieldError field={field} fieldId={id} />
 </Field>
 ```
 

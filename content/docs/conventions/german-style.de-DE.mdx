@@ -54,7 +54,7 @@ Der Leser ist immer du, daher braucht der Text für ihn nie ein Substantiv mit G
 - Überschriften, Titel, Buttons und Menüeinträge folgen der deutschen Großschreibung, die Substantive großschreibt und sonst nichts: `Das stabile Fundament`, nicht `Das Stabile Fundament`.
 - Deutsch braucht ein Komma vor jedem Nebensatz (`dass`, `weil`, `wenn`, `sobald`, ein Relativpronomen) und vor einer Infinitivgruppe mit `um`, `ohne` oder `statt`, aber keines vor `und` oder `oder` in einer Aufzählung.
 - Zahlen, Daten, Währungen und Einheiten kommen vom Formatierer, der Tausender mit Punkt trennt (`50.000`), ein Dezimalkomma setzt (`0,50 $`), vor Prozent- und Währungszeichen ein Leerzeichen schreibt (`100 %`) und Daten als `17. November 2026` ausgibt. Sie werden daher nie getippt. Ein Wert, den der Code festlegt, wird mit `<RepositoryFact>` ausgegeben.
-- Ein `<RepositoryFact>` in Tagen gibt den Nominativ Plural aus (`14 Tage`). Setze ihn daher dort ein, wo Nominativ oder Akkusativ passen, etwa in `die Frist beträgt …` oder `jünger als …`, nie nach einer Präposition mit Dativ wie `innerhalb von`, `nach`, `seit` oder `vor`, nach der es `Tagen` heißen müsste; `src/__test__/german-unit-facts.test.ts` schlägt bei einem solchen Wert fehl.
+- Ein `<RepositoryFact>` in Tagen gibt den Nominativ Plural aus (`14 Tage`). Setze ihn daher dort ein, wo Nominativ oder Akkusativ passen, etwa in `die Frist beträgt …` oder `jünger als …`, nie nach einer Präposition mit Dativ wie `innerhalb von`, `nach`, `seit` oder `vor`, nach der es `Tagen` heißen müsste; `src/__test__/unit-fact-cases.test.ts` schlägt bei einem solchen Wert fehl.
 
 ## Die Glossarprüfung [#glossary-check]
 

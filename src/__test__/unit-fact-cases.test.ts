@@ -4,6 +4,8 @@ import { expect, it } from "vite-plus/test"
 const FEMININE_UNITS = ["hour", "minute", "second"] as const
 const EVERY_UNIT = ["day", ...FEMININE_UNITS] as const
 
+const GERMAN_DATIVE_PREPOSITIONS = ["aus", "bei", "binnen", "in", "mit", "nach", "seit", "von", "vor", "zu"] as const
+const GERMAN_MODIFIERS = ["mehr als", "weniger als"] as const
 const POLISH_PREPOSITIONS = {
   genitive: ["bez", "dla", "do", "od", "około", "podczas", "w ciągu", "w czasie", "w trakcie"],
   locativeOrInstrumental: ["między", "nad", "o", "po", "pod", "przed", "przy", "z", "ze"],
@@ -31,6 +33,9 @@ const unitFactAfter = ({
     "giu",
   )
 
+const GERMAN_UNIT_FACT_AFTER_PREPOSITION = [
+  unitFactAfter({ modifiers: GERMAN_MODIFIERS, prepositions: GERMAN_DATIVE_PREPOSITIONS, units: ["day"] }),
+]
 const POLISH_UNIT_FACT_AFTER_PREPOSITION = [
   unitFactAfter({ modifiers: POLISH_MODIFIERS, prepositions: POLISH_PREPOSITIONS.locativeOrInstrumental, units: EVERY_UNIT }),
   unitFactAfter({ modifiers: POLISH_MODIFIERS, prepositions: POLISH_PREPOSITIONS.genitive, units: FEMININE_UNITS }),
@@ -43,6 +48,8 @@ const UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION = [
 const factsAfter = ({ patterns, text }: { patterns: readonly RegExp[]; text: string }): string[] =>
   patterns.flatMap((pattern) => text.match(pattern) ?? [])
 
+const german = (text: string): string[] => factsAfter({ patterns: GERMAN_UNIT_FACT_AFTER_PREPOSITION, text })
+
 const polish = (text: string): string[] => factsAfter({ patterns: POLISH_UNIT_FACT_AFTER_PREPOSITION, text })
 
 const ukrainian = (text: string): string[] => factsAfter({ patterns: UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION, text })
@@ -51,6 +58,12 @@ const contentFacts = ({ locale, patterns }: { locale: string; patterns: readonly
   globSync(`content/**/*.${locale}.mdx`).flatMap((file) =>
     factsAfter({ patterns, text: readFileSync(file, "utf8") }).map((fact) => `${file}: ${fact}`),
   )
+
+it("finds a German day fact after a preposition that takes the dative, and none after a verb that takes the nominative", () => {
+  expect(german('innerhalb von <RepositoryFact name="refundWithdrawalDays" unit="day" /> zurück')).toHaveLength(1)
+  expect(german('vor weniger als <RepositoryFact name="minimumReleaseAgeDays" unit="day" /> veröffentlicht')).toHaveLength(1)
+  expect(german('die Frist beträgt <RepositoryFact name="refundWithdrawalDays" unit="day" />')).toStrictEqual([])
+})
 
 it("finds a Polish unit fact after a preposition whose case the formatter cannot print, and none where it prints the right case", () => {
   expect(polish('gdy po <RepositoryFact name="activationTimeoutSeconds" unit="second" /> licencji')).toHaveLength(1)
@@ -71,8 +84,9 @@ it("finds a Ukrainian unit fact after a preposition whose case the formatter can
   expect(ukrainian('з терміном дії <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />')).toStrictEqual([])
 })
 
-it("puts no unit fact in Polish or Ukrainian content after a preposition whose case the formatter's nominative cannot print", () => {
+it("puts no unit fact in German, Polish or Ukrainian content after a preposition whose case the formatter's nominative cannot print", () => {
   expect([
+    ...contentFacts({ locale: "de-DE", patterns: GERMAN_UNIT_FACT_AFTER_PREPOSITION }),
     ...contentFacts({ locale: "pl-PL", patterns: POLISH_UNIT_FACT_AFTER_PREPOSITION }),
     ...contentFacts({ locale: "uk-UA", patterns: UKRAINIAN_UNIT_FACT_AFTER_PREPOSITION }),
   ]).toStrictEqual([])

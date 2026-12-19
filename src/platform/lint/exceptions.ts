@@ -1,5 +1,11 @@
 import { PROGRAM_FOLDERS } from "../programs.ts"
-import { BUILD_TIME_NODE_MODULES, HOOK_REGISTERING_TESTS, OWN_SIGNATURE_FILES, SYNC_NODE_MODULES } from "./exception-files.ts"
+import {
+  BUILD_TIME_NODE_MODULES,
+  HOOK_REGISTERING_TESTS,
+  OWN_SIGNATURE_FILES,
+  PASS_THROUGH_FILES,
+  SYNC_NODE_MODULES,
+} from "./exception-files.ts"
 
 export const LINT_CRITERION = {
   CONTRADICTS: "contradicts",
@@ -591,6 +597,12 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     reason: "own-signatures-pending",
     rule: "code-style/named-arguments",
     scope: OWN_SIGNATURE_FILES,
+  },
+  {
+    criterion: LINT_CRITERION.PENDING,
+    reason: "pass-through-pending",
+    rule: "code-style/no-pass-through-props",
+    scope: PASS_THROUGH_FILES,
   },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "react/jsx-max-depth", scope: LINT_SCOPE.ALL },
   { criterion: LINT_CRITERION.PENDING, reason: "structure-pending", rule: "import/no-cycle", scope: LINT_SCOPE.ALL },

@@ -71,6 +71,7 @@
     "one-declaration": "Una dichiarazione per istruzione.",
     "ordered-requests": "I cicli inviano le richieste in ordine di proposito, come gli accessi dopo i quali il limite di richieste rifiuta il successivo.",
     "own-signatures-pending": "Questi file danno ancora parametri posizionali a una funzione perché il codice stesso del repository la chiama così: un passo di <code>foldInSequence</code>, una mappa di renderer, la risposta di un test double. Ognuna viene riscritta per prendere un oggetto.",
+    "pass-through-pending": "Questi componenti passano ancora una prop così com’è a un altro componente del repository, o passano verso il basso un valore che dà un hook. Ognuno viene riscritto perché il componente che ha bisogno del valore lo legga dall’hook, dal loader o dall’import che lo dà, o riceva il contenuto come figli.",
     "pinned-tables": "Le dichiarazioni dei permessi del sito e la tabella di accesso delle licenze sono fissate per intero, così una modifica appare come un solo diff.",
     "program-output": "L’output di un programma è la sua console.",
     "project-timeouts": "I timeout sono impostati una volta per ogni progetto di test in <code>vite.config.ts</code>.",

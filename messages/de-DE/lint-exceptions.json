@@ -71,6 +71,7 @@
     "one-declaration": "Eine Deklaration pro Anweisung.",
     "ordered-requests": "Die Schleifen senden Anfragen mit Absicht nacheinander, etwa die Anmeldungen, nach denen das Rate-Limit die nächste ablehnt.",
     "own-signatures-pending": "Diese Dateien geben einer Funktion noch Positionsparameter, weil eigener Code des Repositorys sie so aufruft: ein Schritt von <code>foldInSequence</code>, eine Tabelle von Renderern, die Antwortfunktion eines Test-Doubles. Jede wird so umgeschrieben, dass sie ein Objekt nimmt.",
+    "pass-through-pending": "Diese Komponenten reichen eine Prop noch direkt an eine andere Komponente des Repositorys weiter oder geben einen Wert nach unten, den ein Hook liefert. Jede wird so umgeschrieben, dass die Komponente, die den Wert braucht, ihn aus dem Hook, Loader oder Import liest, der ihn liefert, oder den Inhalt als Kinder nimmt.",
     "pinned-tables": "Die Berechtigungsangaben der Website und die Zugriffstabelle der Lizenzen sind vollständig festgehalten, damit eine Änderung als ein Diff erscheint.",
     "program-output": "Die Ausgabe eines Programms ist seine Konsole.",
     "project-timeouts": "Timeouts werden einmal für jedes Testprojekt in <code>vite.config.ts</code> gesetzt.",

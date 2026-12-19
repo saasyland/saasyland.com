@@ -26,6 +26,7 @@ oxlint traktuje kategorie `correctness`, `nursery`, `pedantic`, `perf`, `style` 
 | `code-style/named-arguments`            | `error`                                                     | Funkcja z więcej niż jednym parametrem przyjmuje jeden obiekt                               |
 | `code-style/no-comments`                | `error`                                                     | Żadnego komentarza poza jednowierszowym linkiem, nigdy dyrektywy                            |
 | `code-style/no-multiline-ternary`       | `error`                                                     | Operator trójargumentowy mieści się w jednym wierszu                                        |
+| `code-style/no-pass-through-props`      | `error`                                                     | Komponent sam używa swoich propsów i sam czyta wartości hooków                              |
 | `code-style/no-undefined-branch`        | `error`                                                     | Żadnego operatora trójargumentowego z gałęzią `undefined` lub `null` ani `return undefined` |
 | `code-style/no-undefined-fallback`      | `error`                                                     | Żadnego `?? undefined`                                                                      |
 | `code-style/route-option-order`         | `error` w `src/routes`                                      | Opcje trasy, przez które przechodzą typy, stoją w kolejności TanStack Router                |

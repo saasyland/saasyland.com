@@ -26,6 +26,7 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 | `code-style/named-arguments`            | `error`                                                         | 2 つ以上の引数を取る関数は 1 つのオブジェクトを受け取る                      |
 | `code-style/no-comments`                | `error`                                                         | 1 行のリンク以外のコメントを書かず、ディレクティブは決して書かない           |
 | `code-style/no-multiline-ternary`       | `error`                                                         | 三項演算子は 1 行に収める                                                    |
+| `code-style/no-pass-through-props`      | `error`                                                         | コンポーネントは props を自分で使い、フックの値も自分で読む                  |
 | `code-style/no-undefined-branch`        | `error`                                                         | `undefined` や `null` の分岐を持つ三項演算子と `return undefined` を書かない |
 | `code-style/no-undefined-fallback`      | `error`                                                         | `?? undefined` を書かない                                                    |
 | `code-style/route-option-order`         | `src/routes` で `error`                                         | 型が通るルートオプションは TanStack Router の順に並べる                      |

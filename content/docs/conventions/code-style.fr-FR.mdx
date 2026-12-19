@@ -26,6 +26,7 @@ oxlint traite les catégories `correctness`, `nursery`, `pedantic`, `perf`, `sty
 | `code-style/named-arguments`            | `error`                                                       | Une fonction à plus d’un paramètre reçoit un objet                                       |
 | `code-style/no-comments`                | `error`                                                       | Aucun commentaire hormis un lien sur une ligne, et jamais une directive                  |
 | `code-style/no-multiline-ternary`       | `error`                                                       | Un ternaire tient sur une ligne                                                          |
+| `code-style/no-pass-through-props`      | `error`                                                       | Un composant utilise ses props et lit lui-même les valeurs des hooks                     |
 | `code-style/no-undefined-branch`        | `error`                                                       | Aucun ternaire avec une branche `undefined` ou `null`, aucun `return undefined`          |
 | `code-style/no-undefined-fallback`      | `error`                                                       | Aucun `?? undefined`                                                                     |
 | `code-style/route-option-order`         | `error` dans `src/routes`                                     | Les options de route par lesquelles passent les types suivent l’ordre de TanStack Router |

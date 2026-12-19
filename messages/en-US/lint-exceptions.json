@@ -71,6 +71,7 @@
     "one-declaration": "One declaration per statement.",
     "ordered-requests": "The loops send requests in order on purpose, such as the sign-ins after which the rate limit refuses the next one.",
     "own-signatures-pending": "These files still give a function positional parameters because the repository's own code calls it that way: a step of <code>foldInSequence</code>, a map of renderers, a test double's responder. Each one is rewritten to take one object.",
+    "pass-through-pending": "These components still hand a prop straight to another of the repository's components, or pass down a value a hook gives. Each one is rewritten so that the component that needs the value reads it from the hook, loader or import that gives it, or takes the content as children.",
     "pinned-tables": "The website's permission statements and the licence access table are pinned whole, so a change shows as one diff.",
     "program-output": "A program's output is its console.",
     "project-timeouts": "Timeouts are set once for each test project in <code>vite.config.ts</code>.",

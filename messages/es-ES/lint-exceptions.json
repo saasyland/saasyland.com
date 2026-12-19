@@ -71,6 +71,7 @@
     "one-declaration": "Una declaración por sentencia.",
     "ordered-requests": "Los bucles envían las peticiones en orden a propósito, como los inicios de sesión tras los que el límite de peticiones rechaza el siguiente.",
     "own-signatures-pending": "Estos archivos aún dan parámetros posicionales a una función porque el propio código del repositorio la llama así: un paso de <code>foldInSequence</code>, un mapa de renderizadores, la respuesta de un doble de prueba. Cada una se reescribe para recibir un objeto.",
+    "pass-through-pending": "Estos componentes aún pasan una prop tal cual a otro componente del repositorio, o pasan hacia abajo un valor que da un hook. Cada uno se reescribe para que el componente que necesita el valor lo lea del hook, el loader o el import que lo da, o reciba el contenido como hijos.",
     "pinned-tables": "Las declaraciones de permisos del sitio y la tabla de acceso de las licencias se fijan enteras, para que un cambio se vea como un solo diff.",
     "program-output": "La salida de un programa es su consola.",
     "project-timeouts": "Los tiempos límite se fijan una vez para cada proyecto de pruebas en <code>vite.config.ts</code>.",

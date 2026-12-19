@@ -1,5 +1,7 @@
 import { type ESTree, type SourceCode, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
+import { noPassThroughProps } from "./pass-through-props.ts"
+
 const SHEBANG = "Shebang"
 
 const DIRECTIVE =
@@ -764,6 +766,7 @@ export default definePlugin({
     "named-arguments": namedArguments,
     "no-comments": noComments,
     "no-multiline-ternary": noMultilineTernary,
+    "no-pass-through-props": noPassThroughProps,
     "no-undefined-branch": noUndefinedBranch,
     "no-undefined-fallback": noUndefinedFallback,
     "route-option-order": routeOptionOrder,

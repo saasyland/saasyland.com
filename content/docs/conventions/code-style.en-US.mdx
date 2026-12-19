@@ -26,6 +26,7 @@ oxlint runs the `correctness`, `nursery`, `pedantic`, `perf`, `style` and `suspi
 | `code-style/named-arguments`            | `error`                                                       | A function with more than one parameter takes one object               |
 | `code-style/no-comments`                | `error`                                                       | No comment but a one-line link, and never a directive                  |
 | `code-style/no-multiline-ternary`       | `error`                                                       | A ternary fits on one line                                             |
+| `code-style/no-pass-through-props`      | `error`                                                       | A component uses its props itself and reads hook values itself         |
 | `code-style/no-undefined-branch`        | `error`                                                       | No ternary with an `undefined` or `null` branch, no `return undefined` |
 | `code-style/no-undefined-fallback`      | `error`                                                       | No `?? undefined`                                                      |
 | `code-style/route-option-order`         | `error` in `src/routes`                                       | Route options that types flow through follow TanStack Router's order   |

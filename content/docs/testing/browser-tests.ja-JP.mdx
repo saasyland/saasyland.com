@@ -106,7 +106,7 @@ bun run test:visual:update
 | `visual-landing.spec.ts`, `visual-facts.spec.ts` | ランディングページのヘッダー、ヒーロー、数字のグリッド、ほかの選択肢を含む料金、事例、マニフェスト、締めのセクション、フッター | すべてのロケールをすべての幅で                               |
 | `visual-content.spec.ts`                         | ブログ記事の末尾にある著者カードと行動喚起                                                                                     | すべてのロケールをスマートフォン幅で、英語をデスクトップ幅で |
 | `visual-content.spec.ts`                         | ドキュメントのページ                                                                                                           | 英語を両方の幅で、ドイツ語をデスクトップ幅で                 |
-| `visual-auth.spec.ts`                            | サインインした訪問者のヘッダー、`/admin`、`/admin/settings`                                                                    | 英語を両方の幅で、ドイツ語をデスクトップ幅で                 |
+| `visual-auth.spec.ts`                            | サインインした訪問者のヘッダー、`/admin`、`/admin/settings`、ユーザーを追加するダイアログ                                      | 英語を両方の幅で、ドイツ語をデスクトップ幅で                 |
 | `visual-billing.spec.ts`                         | `/app/billing`                                                                                                                 | 英語を両方の幅で、ドイツ語をデスクトップ幅で                 |
 
 ロケールは <RepositoryFact name="visualLocales" />、幅は <RepositoryFact name="visualWidths" /> px で、スクリーンショットは全部で <RepositoryFact name="visualScreenshots" /> 枚です。ランディングページで変わるのは主に文章なので、各セクションはすべてのロケールで両方の幅を撮ります。ブログ記事の下のカードは長い単語が折り返すスマートフォンで崩れるので、すべてのロケールでスマートフォン幅を撮ります。管理画面と顧客向け画面のレイアウトは文章ではなくコンポーネントで決まります。英語の両方の幅でレイアウトを確かめ、単語がいちばん長いドイツ語で収まらなくなったラベルを確かめます。

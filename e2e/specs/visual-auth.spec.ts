@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs"
+
 import * as zod from "zod"
 
 import { ROUTES } from "~/src/routes"
@@ -19,6 +21,8 @@ const ADMIN_SCREENS = [
 ] as const
 
 const datedSchema = zod.object({ dated: zod.number() })
+
+const usersMessagesSchema = zod.object({ actions: zod.object({ addUser: zod.string(), createDialog: zod.object({ title: zod.string() }) }) })
 
 for (const target of APP_MATRIX) {
   const { locale, viewport } = target
@@ -49,5 +53,17 @@ for (const target of APP_MATRIX) {
       await openForScreenshots({ page, visit: { locale, path, viewport } })
       await expectScreen({ page, name: visualName({ locale, target: name, viewport }), stylePath })
     }
+  })
+
+  test(`the dialog that adds a user in ${locale} at ${String(viewport.width)}px matches its approved screenshot`, async ({ authPage, page }) => {
+    const { actions } = usersMessagesSchema.parse(JSON.parse(readFileSync(`messages/${locale}/pages.admin.users.json`, "utf8")))
+    await authPage.signIn(admin.email)
+    await expect(page).not.toHaveURL(SIGN_IN_PAGE)
+    await openForScreenshots({ page, visit: { locale, path: ROUTES.ADMIN.USERS.ALL, viewport } })
+    await page.getByRole("button", { exact: true, name: actions.addUser }).click()
+    const content = page.locator("[data-slot=dialog-content]").filter({ has: page.getByRole("dialog", { name: actions.createDialog.title }) })
+    await expect(content).not.toHaveAttribute("data-entering")
+
+    await expectRegion({ page, region: content, name: visualName({ locale, target: "admin-add-user-dialog", viewport }) })
   })
 }

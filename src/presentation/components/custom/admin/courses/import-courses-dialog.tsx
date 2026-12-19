@@ -11,6 +11,8 @@ import { COURSE_DOCUMENT_MEDIA_TYPE } from "~/src/modules/course/course.constant
 
 import { useCourseImport } from "~/src/hooks/use-course-import"
 
+import { chosenFile } from "~/src/lib/chosen-file"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Checkbox } from "~/src/presentation/components/shadcn/checkbox"
 import {
@@ -84,7 +86,7 @@ export const ImportCoursesDialog = (): JSX.Element => {
                       <FileTrigger
                         acceptedFileTypes={ACCEPTED_TYPES}
                         onSelect={(files) => {
-                          const file = files?.[0]
+                          const file = chosenFile(files)
                           if (file) {
                             void readDocument(file)
                           }

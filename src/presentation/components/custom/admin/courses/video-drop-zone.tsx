@@ -14,6 +14,7 @@ import {
 } from "~/src/modules/video-upload/video-upload.constants"
 import { videoUploadZodSchemas } from "~/src/modules/video-upload/video-upload.zod"
 
+import { chosenFile } from "~/src/lib/chosen-file"
 import { cn } from "~/src/lib/cn"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -81,7 +82,7 @@ export const VideoDropZone = ({ isCompact = false, label, onFile }: VideoDropZon
             <FileTrigger
               acceptedFileTypes={VIDEO_UPLOAD_ACCEPTED_TYPES}
               onSelect={(files) => {
-                const file = files?.[0]
+                const file = chosenFile(files)
                 if (file) {
                   choose(file)
                 }

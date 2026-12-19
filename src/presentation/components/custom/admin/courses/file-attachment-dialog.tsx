@@ -19,6 +19,8 @@ import { useFileSize } from "~/src/hooks/use-file-size"
 
 import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
+import { chosenFile } from "~/src/lib/chosen-file"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle, DialogTrigger } from "~/src/presentation/components/shadcn/dialog"
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/src/presentation/components/shadcn/field"
@@ -95,7 +97,7 @@ export const FileAttachmentDialog = (): JSX.Element => {
                     <FileTrigger
                       acceptedFileTypes={ACCEPTED_TYPES}
                       onSelect={(files) => {
-                        field.handleChange(files?.[0])
+                        field.handleChange(chosenFile(files))
                         field.handleBlur()
                       }}
                     >

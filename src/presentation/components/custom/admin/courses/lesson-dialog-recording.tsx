@@ -18,7 +18,16 @@ export const LessonDialogRecording = ({ form }: LessonDialogRecordingProps): JSX
   return (
     <Field>
       <FieldLabel>{t("recording")}</FieldLabel>
-      <form.Field name="recording">{(field) => <LessonDialogRecordingFile field={field} />}</form.Field>
+      <form.Field name="recording">
+        {(field) => (
+          <LessonDialogRecordingFile
+            field={field}
+            onRemove={() => {
+              form.deleteField("recording")
+            }}
+          />
+        )}
+      </form.Field>
       <FieldDescription>{t("recordingHint")}</FieldDescription>
     </Field>
   )

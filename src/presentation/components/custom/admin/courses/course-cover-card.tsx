@@ -19,6 +19,8 @@ import { useFileSize } from "~/src/hooks/use-file-size"
 
 import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
+import { chosenFile } from "~/src/lib/chosen-file"
+
 import {
   AlertDialog,
   AlertDialogAction,
@@ -85,7 +87,7 @@ export const CourseCoverCard = (): JSX.Element => {
                   <FileTrigger
                     acceptedFileTypes={ACCEPTED_TYPES}
                     onSelect={(files) => {
-                      field.handleChange(files?.[0])
+                      field.handleChange(chosenFile(files))
                       field.handleBlur()
                     }}
                   >

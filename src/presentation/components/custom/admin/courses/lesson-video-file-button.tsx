@@ -8,6 +8,8 @@ import { VIDEO_UPLOAD_ACCEPTED_TYPES } from "~/src/modules/video-upload/video-up
 
 import { useVideoUpload } from "~/src/hooks/use-video-upload"
 
+import { chosenFile } from "~/src/lib/chosen-file"
+
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 const route = getRouteApi("/admin/courses/$courseId_/lessons/$lessonId")
@@ -21,7 +23,7 @@ export const LessonVideoFileButton = ({ children }: Readonly<PropsWithChildren>)
     <FileTrigger
       acceptedFileTypes={VIDEO_UPLOAD_ACCEPTED_TYPES}
       onSelect={(files) => {
-        const file = files?.[0]
+        const file = chosenFile(files)
         if (file) {
           void start(file)
         }

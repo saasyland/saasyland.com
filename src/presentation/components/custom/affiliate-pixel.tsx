@@ -12,7 +12,6 @@ const programIdSchema = zod.string().min(1)
 
 const affonsoProgramQuery = queryOptions({
   gcTime: Infinity,
-  meta: { public: true },
   queryFn: () => getAffonsoProgramId(),
   queryKey: ["affonso", "programId"],
   select: (programId) => programIdSchema.safeParse(programId),

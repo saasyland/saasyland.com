@@ -17,7 +17,7 @@ description: "As etapas pelas quais passam uma requisição de página e uma cha
 
 ## Chamada de função de servidor
 
-1. O navegador chama a função de servidor, que o build substituiu por uma requisição RPC para `/_serverFn/…`. O Worker pula o tratamento de locale nesse caminho. A URL não tem prefixo de locale, então `getCurrentLocale()` retorna `en-US` no servidor; uma função de servidor que precisa do locale o recebe como entrada. Antes de qualquer middleware, o middleware de requisição de `src/start.ts` (`createCsrfMiddleware`) responde `403` a menos que o navegador marque a requisição como vinda desta origem, com `Sec-Fetch-Site` ou, sem ele, com `Origin` ou `Referer`.
+1. O navegador chama a função de servidor, que o build substituiu por uma requisição RPC para `/_serverFn/…`. O Worker pula o tratamento de locale nesse caminho. A URL não tem prefixo de locale, então `getCurrentLocale()` retorna `en-US` no servidor; uma função de servidor que precisa do locale o recebe como entrada. Antes de qualquer middleware, o middleware de requisição de `src/start.ts` (`createCsrfMiddleware`) responde `403` a menos que o navegador marque a requisição como vinda desta origem, com `Sec-Fetch-Site` ou, sem ele, com `Origin` ou `Referer`. Um segundo middleware de requisição desse arquivo define `Cache-Control: private, no-store` na resposta.
 2. O middleware roda na ordem declarada. `withRequest` captura os headers da requisição e normaliza os erros, `withRateLimit` contabiliza a tentativa no D1 e `authorized` carrega a sessão e verifica a permissão.
 3. O validator analisa a entrada com o schema Zod do módulo.
 4. O handler consulta o D1 ou chama um provedor e retorna dados simples.
@@ -36,7 +36,7 @@ GET /pl-PL/admin/users/all
   src/server.ts        security headers
 
 POST /_serverFn/…
-  src/start.ts         same-origin check
+  src/start.ts         same-origin check, Cache-Control
   withRequest → withRateLimit → authorized → validator → handler → data or AppError
 ```
 

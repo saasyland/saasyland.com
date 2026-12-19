@@ -64,7 +64,7 @@ Una operación sensible de un usuario con sesión iniciada combina ambos: `chang
 
 `authorized` y `withRateLimit` ejecutan primero `withRequest`, así que todas las funciones de servidor tienen el mismo tratamiento de errores. `src/__test__/server-function-middleware.test.ts` falla con una cadena de `createServerFn` en `src` que no ejecuta ninguno de los tres antes de `.handler(`.
 
-Antes de cualquiera de ellos, cada petición a una función de servidor pasa la comprobación de mismo origen que `src/start.ts` registra como middleware de petición de TanStack Start (`createCsrfMiddleware`): una petición que el navegador no marque como procedente de este origen recibe `403 Forbidden` y no llega a ningún middleware ni handler.
+Antes de cualquiera de ellos, cada petición a una función de servidor pasa la comprobación de mismo origen que `src/start.ts` registra como middleware de petición de TanStack Start (`createCsrfMiddleware`): una petición que el navegador no marque como procedente de este origen recibe `403 Forbidden` y no llega a ningún middleware ni handler. El segundo middleware de petición de ese archivo pone `Cache-Control: private, no-store` (`SERVER_FUNCTION_CACHE_CONTROL`) en cada respuesta de una función de servidor, así que ningún navegador ni proxy guarda una respuesta que pertenece a una cuenta. Una función cuya respuesta es igual para todos los visitantes pone su propio `Cache-Control` en su handler con `setResponseHeader`, que sustituye ese valor.
 
 ## Permisos
 

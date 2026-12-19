@@ -17,7 +17,7 @@ description: "Кроки, які проходять запит сторінки 
 
 ## Виклик серверної функції
 
-1. Браузер викликає серверну функцію, яку збірка замінила RPC-запитом до `/_serverFn/…`. Для цього шляху Worker пропускає обробку локалі. URL не має префікса локалі, тож на сервері `getCurrentLocale()` повертає `en-US`; серверна функція, якій потрібна локаль, отримує її як вхідний параметр. Перш ніж запуститься будь-яке middleware функції, `createCsrfMiddleware`, зареєстроване в `src/start.ts` як middleware запитів, відповідає `403`, якщо браузер не позначив запит як запит із цього самого джерела через `Sec-Fetch-Site`, а без нього через `Origin` чи `Referer`.
+1. Браузер викликає серверну функцію, яку збірка замінила RPC-запитом до `/_serverFn/…`. Для цього шляху Worker пропускає обробку локалі. URL не має префікса локалі, тож на сервері `getCurrentLocale()` повертає `en-US`; серверна функція, якій потрібна локаль, отримує її як вхідний параметр. Перш ніж запуститься будь-яке middleware функції, `createCsrfMiddleware`, зареєстроване в `src/start.ts` як middleware запитів, відповідає `403`, якщо браузер не позначив запит як запит із цього самого джерела через `Sec-Fetch-Site`, а без нього через `Origin` чи `Referer`. Друге middleware запитів із цього файлу ставить на відповідь `Cache-Control: private, no-store`.
 2. Middleware виконуються в оголошеному порядку. `withRequest` захоплює заголовки запиту й нормалізує помилки, `withRateLimit` зараховує спробу в D1, а `authorized` завантажує сесію та перевіряє дозвіл.
 3. Валідатор розбирає вхідні дані Zod-схемою модуля.
 4. Обробник робить запит до D1 або викликає провайдера й повертає звичайні дані.
@@ -36,7 +36,7 @@ GET /pl-PL/admin/users/all
   src/server.ts        security headers
 
 POST /_serverFn/…
-  src/start.ts         same-origin check
+  src/start.ts         same-origin check, Cache-Control
   withRequest → withRateLimit → authorized → validator → handler → data or AppError
 ```
 

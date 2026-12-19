@@ -64,7 +64,7 @@ Eine sensible Operation eines angemeldeten Nutzers kombiniert beides: `change-pa
 
 `authorized` und `withRateLimit` führen zuerst `withRequest` aus, sodass jede Serverfunktion dieselbe Fehlerbehandlung erhält. `src/__test__/server-function-middleware.test.ts` schlägt bei einer `createServerFn`-Kette in `src` fehl, die vor `.handler(` keine der drei ausführt.
 
-Vor jeder Middleware durchläuft jeder Request an eine Serverfunktion die Same-Origin-Prüfung, die `src/start.ts` als Request-Middleware von TanStack Start registriert (`createCsrfMiddleware`): Ein Request, den der Browser nicht als Request von diesem Origin kennzeichnet, erhält `403 Forbidden` und erreicht weder Middleware noch Handler.
+Vor jeder Middleware durchläuft jeder Request an eine Serverfunktion die Same-Origin-Prüfung, die `src/start.ts` als Request-Middleware von TanStack Start registriert (`createCsrfMiddleware`): Ein Request, den der Browser nicht als Request von diesem Origin kennzeichnet, erhält `403 Forbidden` und erreicht weder Middleware noch Handler. Die zweite Request-Middleware dort setzt auf jeder Antwort einer Serverfunktion `Cache-Control: private, no-store` (`SERVER_FUNCTION_CACHE_CONTROL`), sodass kein Browser und kein Proxy eine Antwort speichert, die zu einem Konto gehört. Eine Funktion, deren Antwort für jeden Besucher gleich ist, setzt in ihrem Handler mit `setResponseHeader` ihr eigenes `Cache-Control`, das diesen Wert ersetzt.
 
 ## Berechtigungen
 

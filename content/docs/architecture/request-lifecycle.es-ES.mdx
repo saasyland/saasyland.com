@@ -17,7 +17,7 @@ description: "Los pasos por los que pasan una petición de página y una llamada
 
 ## Llamada a una función de servidor
 
-1. El navegador llama a la función de servidor, que el build sustituyó por una petición RPC a `/_serverFn/…`. El Worker omite la gestión del locale en esta ruta. La URL no tiene prefijo de locale, así que `getCurrentLocale()` devuelve `en-US` en el servidor; una función de servidor que necesita el locale lo recibe como entrada. Antes de cualquier middleware, el middleware de petición de `src/start.ts` (`createCsrfMiddleware`) responde `403` salvo que el navegador marque la petición como procedente de este origen, con `Sec-Fetch-Site` o, si falta, con `Origin` o `Referer`.
+1. El navegador llama a la función de servidor, que el build sustituyó por una petición RPC a `/_serverFn/…`. El Worker omite la gestión del locale en esta ruta. La URL no tiene prefijo de locale, así que `getCurrentLocale()` devuelve `en-US` en el servidor; una función de servidor que necesita el locale lo recibe como entrada. Antes de cualquier middleware, el middleware de petición de `src/start.ts` (`createCsrfMiddleware`) responde `403` salvo que el navegador marque la petición como procedente de este origen, con `Sec-Fetch-Site` o, si falta, con `Origin` o `Referer`. Un segundo middleware de petición de ese archivo pone `Cache-Control: private, no-store` en la respuesta.
 2. El middleware se ejecuta en el orden declarado. `withRequest` captura las cabeceras de la petición y normaliza los errores, `withRateLimit` cuenta el intento en D1 y `authorized` carga la sesión y comprueba el permiso.
 3. El validador parsea la entrada con el esquema Zod del módulo.
 4. El handler consulta D1 o llama a un proveedor y devuelve datos planos.
@@ -36,7 +36,7 @@ GET /pl-PL/admin/users/all
   src/server.ts        security headers
 
 POST /_serverFn/…
-  src/start.ts         same-origin check
+  src/start.ts         same-origin check, Cache-Control
   withRequest → withRateLimit → authorized → validator → handler → data or AppError
 ```
 

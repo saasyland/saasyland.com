@@ -1,23 +1,38 @@
-import { describe, expect, it, vi } from "vite-plus/test"
+import { setResponseHeader } from "@tanstack/react-start/server"
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS, SERVER_FUNCTION_CACHE_CONTROL } from "~/src/modules/_core/constants/api"
 
 import { startInstance } from "~/src/start"
 
 const APP_ORIGIN = "https://saasyland.test"
 const SERVER_FUNCTION_PATH = "/_serverFn/abc"
 const PASSED = new Response("passed")
+const CSRF_CHECK = 0
+const PRIVATE_REPLIES = 1
+
+vi.mock(import("@tanstack/react-start/server"), async (importOriginal) => {
+  const actual = await importOriginal()
+
+  return { ...actual, setResponseHeader: vi.fn<typeof actual.setResponseHeader>() }
+})
+
+beforeEach(() => {
+  vi.mocked(setResponseHeader).mockReset()
+})
 
 const run = async ({
   handlerType = "serverFn",
   headers = {},
+  middleware = CSRF_CHECK,
 }: {
   handlerType?: "router" | "serverFn"
   headers?: Record<string, string>
+  middleware?: number
 }) => {
   const { requestMiddleware } = await startInstance.getOptions()
 
-  const server = requestMiddleware?.[0]?.options.server
+  const server = requestMiddleware?.[middleware]?.options.server
   if (!server) {
     throw new Error("src/start.ts registers no request middleware")
   }
@@ -58,6 +73,24 @@ describe("server function requests", () => {
   it("leaves page, API and webhook requests to their own checks", async () => {
     const { next, response } = await run({ handlerType: "router", headers: { "Sec-Fetch-Site": "cross-site" } })
 
+    expect(next).toHaveBeenCalledOnce()
+    expect(response).toBe(PASSED)
+  })
+})
+
+describe("server function replies", () => {
+  it("tell every cache not to store them, so a private answer stays with the browser that asked", async () => {
+    const { next, response } = await run({ headers: { "Sec-Fetch-Site": "same-origin" }, middleware: PRIVATE_REPLIES })
+
+    expect(setResponseHeader).toHaveBeenCalledExactlyOnceWith("Cache-Control", SERVER_FUNCTION_CACHE_CONTROL)
+    expect(next).toHaveBeenCalledOnce()
+    expect(response).toBe(PASSED)
+  })
+
+  it("leave the caching of pages, API routes and webhooks to them", async () => {
+    const { next, response } = await run({ handlerType: "router", middleware: PRIVATE_REPLIES })
+
+    expect(setResponseHeader).not.toHaveBeenCalled()
     expect(next).toHaveBeenCalledOnce()
     expect(response).toBe(PASSED)
   })

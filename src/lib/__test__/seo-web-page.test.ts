@@ -3,7 +3,7 @@ import * as zod from "zod"
 
 import { SCHEMA_CONTEXT, WEBSITE_ID } from "~/src/modules/_core/constants/seo"
 
-import { buildWebPageStructuredData, buildWebPageStructuredDataHtml } from "~/src/lib/seo"
+import { buildWebPageStructuredData } from "~/src/lib/seo"
 
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 
@@ -44,13 +44,10 @@ describe("web page structured data", () => {
     })
   })
 
-  it("adds the nodes the page is about to the graph, as a script body", () => {
+  it("adds the nodes the page is about to the graph", () => {
     const about = { "@type": "SoftwareSourceCode", name: APP_NAME }
-    const { __html: html } = buildWebPageStructuredDataHtml({ ...INPUT, about: [about] })
 
-    const data: unknown = JSON.parse(html)
-
-    const { "@graph": graph } = GRAPH_SCHEMA.parse(data)
+    const { "@graph": graph } = GRAPH_SCHEMA.parse(buildWebPageStructuredData({ ...INPUT, about: [about] }))
 
     expect(graph).toContainEqual(about)
   })

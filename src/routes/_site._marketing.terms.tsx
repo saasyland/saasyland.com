@@ -6,7 +6,7 @@ import { useTranslations } from "use-intl/react"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { LegalPending } from "~/src/presentation/components/custom/legal-pending"
@@ -23,7 +23,7 @@ const TermsPage = (): JSX.Element => {
   return (
     <>
       <StructuredData
-        html={buildWebPageStructuredDataHtml({
+        data={buildWebPageStructuredData({
           breadcrumb: t("breadcrumb"),
           description: t("metadata.description"),
           locale: getCurrentLocale(),

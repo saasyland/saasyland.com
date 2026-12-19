@@ -16,7 +16,7 @@ import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 
 import { BLOG_COVER } from "~/src/data/blog"
 
-import { buildBlogPostStructuredDataHtml, pageAuthor } from "~/src/lib/blog-seo"
+import { buildBlogPostStructuredData, pageAuthor } from "~/src/lib/blog-seo"
 import { notFoundHead } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
 
@@ -63,7 +63,7 @@ const BlogPostPage = (): JSX.Element => {
   const i18n = useFumadocsI18n()
 
   const tags = post.tags.map((tag) => t(`tags.${tag}`))
-  const structuredDataHtml = buildBlogPostStructuredDataHtml({
+  const structuredData = buildBlogPostStructuredData({
     author: post.author,
     authorRole: t(`authors.${post.author}.role`),
     baseUrl: APP_URL,
@@ -83,7 +83,7 @@ const BlogPostPage = (): JSX.Element => {
       {tags.map((tag) => (
         <meta content={tag} key={tag} property="article:tag" />
       ))}
-      <StructuredData html={structuredDataHtml} />
+      <StructuredData data={structuredData} />
       <div className="mx-auto w-full max-w-site px-6 py-section md:px-10 md:py-28">
         <BackToBlogLink />
 

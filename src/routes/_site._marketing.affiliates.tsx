@@ -9,7 +9,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { AFFILIATE_PORTAL_URL, AFFILIATE_PROGRAM, AFFILIATE_TERMS } from "~/src/data/affiliates"
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
 
-import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { LegalPending } from "~/src/presentation/components/custom/legal-pending"
@@ -55,7 +55,7 @@ const AffiliatesPage = (): JSX.Element => {
   return (
     <>
       <StructuredData
-        html={buildWebPageStructuredDataHtml({
+        data={buildWebPageStructuredData({
           breadcrumb: t("breadcrumb"),
           description: t("metadata.description"),
           locale: getCurrentLocale(),

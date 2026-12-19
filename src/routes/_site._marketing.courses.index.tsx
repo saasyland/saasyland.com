@@ -10,7 +10,7 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { ROBOTS } from "~/src/modules/_core/constants/seo"
-import { catalogueStructuredDataHtml } from "~/src/modules/course/course.utils"
+import { catalogueStructuredData } from "~/src/modules/course/course.utils"
 import { catalogueQuery } from "~/src/modules/course/use-cases/get-catalogue"
 import { LESSON_ACCESS } from "~/src/modules/lesson/lesson.constants"
 
@@ -83,7 +83,7 @@ const CoursesPage = (): JSX.Element => {
         {featured !== undefined && (
           <>
             <StructuredData
-              html={catalogueStructuredDataHtml({
+              data={catalogueStructuredData({
                 ...metadata,
                 breadcrumb: t("course.breadcrumb"),
                 courses: data.courses,

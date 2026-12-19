@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+
 import { withNonce } from "~/src/lib/content-security-policy.rewrite"
 
 const NONCE = "0123456789abcdef0123456789abcdef"
@@ -48,14 +50,14 @@ describe("withNonce", () => {
 
     expect(await page.text()).toBe("rewritten 200")
     expect(rewriteHandlers.mock.calls.map(([selector]) => selector)).toStrictEqual([
-      'script:not([type="application/ld+json"])',
+      `script:not([type="${CONTENT_TYPE.LD_JSON}"])`,
       'link[rel="modulepreload"]',
       "[nonce]",
       'meta[property="csp-nonce"]',
     ])
   })
 
-  it.each(['script:not([type="application/ld+json"])', 'link[rel="modulepreload"]', "[nonce]"])(
+  it.each([`script:not([type="${CONTENT_TYPE.LD_JSON}"])`, 'link[rel="modulepreload"]', "[nonce]"])(
     "gives %s the nonce of this response, replacing the one prerendering baked in",
     async (selector) => {
       withNonce({ nonce: NONCE, page: new Response("<html></html>") })

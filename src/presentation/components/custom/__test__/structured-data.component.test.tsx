@@ -3,19 +3,35 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 
-import { toStructuredDataHtml } from "~/src/lib/seo"
-
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
+
+const renderScript = (data: Record<string, unknown>) => {
+  const { container } = render(<StructuredData data={data} data-slot="offers" />)
+
+  const script = container.querySelector("script")
+  if (script === null) {
+    throw new Error("Missing script")
+  }
+
+  return script
+}
 
 describe("StructuredData", () => {
   it("renders the JSON-LD in a script of its own type, with the attributes it is given", () => {
-    const { container } = render(
-      <StructuredData html={toStructuredDataHtml({ "@type": "WebSite", name: "SaaSy Land" })} data-slot="offers" />,
-    )
-    const script = container.querySelector("script")
+    const script = renderScript({ "@type": "WebSite", name: "SaaSy Land" })
 
     expect(script).toHaveAttribute("type", CONTENT_TYPE.LD_JSON)
     expect(script).toHaveAttribute("data-slot", "offers")
-    expect(JSON.parse(script?.textContent ?? "")).toStrictEqual({ "@type": "WebSite", name: "SaaSy Land" })
+    expect(JSON.parse(script.textContent)).toStrictEqual({ "@type": "WebSite", name: "SaaSy Land" })
   })
+
+  it.each(["</script><script>alert(1)</script>", "<!-- a comment -->", "a\u2028line\u2029break", "Q&A"])(
+    "escapes %j so the value cannot end the script element or break the line it is on, and parses back unchanged",
+    (headline) => {
+      const script = renderScript({ "@type": "BlogPosting", headline })
+
+      expect(script.innerHTML).not.toMatch(/[<>&\u2028\u2029]/u)
+      expect(JSON.parse(script.textContent)).toStrictEqual({ "@type": "BlogPosting", headline })
+    },
+  )
 })

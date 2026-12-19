@@ -15,7 +15,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { BLOG_ARCHIVE } from "~/src/data/blog"
 
 import { blogArchivePage, blogArchivePageCount, blogArchivePath, blogArchiveSequence } from "~/src/lib/blog-archive"
-import { buildBlogArchiveStructuredDataHtml } from "~/src/lib/blog-seo"
+import { buildBlogArchiveStructuredData } from "~/src/lib/blog-seo"
 import { notFoundHead } from "~/src/lib/not-found"
 import { buildPageHead } from "~/src/lib/seo"
 
@@ -32,7 +32,7 @@ const BlogArchivePage = (): JSX.Element => {
 
   const { blogTitle, listed, locale, metadata, offset, page, pages, posts, total } = Route.useLoaderData()
 
-  const structuredDataHtml = buildBlogArchiveStructuredDataHtml({
+  const structuredData = buildBlogArchiveStructuredData({
     blogTitle,
     description: metadata.description,
     listed,
@@ -45,7 +45,7 @@ const BlogArchivePage = (): JSX.Element => {
 
   return (
     <ContentPage lead={t("archive.pageLead", { page, pages, total })} title={t("archive.pageHeading", { page })}>
-      <StructuredData html={structuredDataHtml} />
+      <StructuredData data={structuredData} />
       <PostFinderLayout locale={locale} posts={posts}>
         <section aria-labelledby="archive-posts">
           <h2 className="sr-only" id="archive-posts">

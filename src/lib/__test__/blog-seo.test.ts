@@ -6,13 +6,9 @@ import { BLOG_AUTHOR, BLOG_AUTHORS, BLOG_COVER } from "~/src/data/blog"
 
 import {
   buildAuthorStructuredData,
-  buildAuthorStructuredDataHtml,
   buildBlogArchiveStructuredData,
-  buildBlogArchiveStructuredDataHtml,
   buildBlogPostStructuredData,
-  buildBlogPostStructuredDataHtml,
   buildBlogStructuredData,
-  buildBlogStructuredDataHtml,
   pageAuthor,
 } from "~/src/lib/blog-seo"
 
@@ -193,37 +189,25 @@ describe("blog structured data", () => {
     })
   })
 
-  it("escapes the blog's structured data", () => {
-    const { __html: html } = buildBlogStructuredDataHtml({
-      description: "</script>",
-      listed: [],
-      locale: "en-US",
-      offset: 0,
-      pathname: ROUTES.BLOG.INDEX,
-      posts: [],
-      title: "Blog",
-      total: 0,
-    })
-    expect(html).not.toContain("<")
-    expect(JSON.parse(html)).toMatchObject({
-      "@graph": [{ blogPost: [], description: "</script>", url: `${APP_URL}${ROUTES.BLOG.INDEX}` }, {}, {}],
+  it("describes a blog without posts at its own address", () => {
+    expect(
+      buildBlogStructuredData({
+        description: "Notes",
+        listed: [],
+        locale: "en-US",
+        offset: 0,
+        pathname: ROUTES.BLOG.INDEX,
+        posts: [],
+        title: "Blog",
+        total: 0,
+      }),
+    ).toMatchObject({
+      "@graph": [{ blogPost: [], description: "Notes", url: `${APP_URL}${ROUTES.BLOG.INDEX}` }, {}, {}],
     })
   })
 
   it("describes a later archive page as part of the blog, with its posts numbered across the archive and its breadcrumbs", () => {
-    const { __html: html } = buildBlogArchiveStructuredDataHtml({
-      blogTitle: "Blog",
-      description: "Notizen",
-      listed: POSTS.slice(1),
-      locale: "de-DE",
-      offset: 12,
-      pathname: "/blog/page/2",
-      title: "Blog, Seite 2",
-      total: 13,
-    })
-
-    expect(html).not.toContain("<")
-    expect(JSON.parse(html)).toStrictEqual(
+    expect(
       buildBlogArchiveStructuredData({
         blogTitle: "Blog",
         description: "Notizen",
@@ -234,8 +218,7 @@ describe("blog structured data", () => {
         title: "Blog, Seite 2",
         total: 13,
       }),
-    )
-    expect(JSON.parse(html)).toStrictEqual({
+    ).toStrictEqual({
       "@context": "https://schema.org",
       "@graph": [
         {
@@ -266,13 +249,6 @@ describe("blog structured data", () => {
       ],
     })
   })
-})
-
-it("escapes structured data so post titles cannot close the script element", () => {
-  const output = buildBlogPostStructuredDataHtml({ ...BASE_INPUT, title: "</script><script>alert(1)</script>" })
-  const { __html: html } = output
-  expect(html).not.toContain("<")
-  expect(JSON.parse(html)).toEqual(buildBlogPostStructuredData({ ...BASE_INPUT, title: "</script><script>alert(1)</script>" }))
 })
 
 describe("author structured data", () => {
@@ -309,12 +285,5 @@ describe("author structured data", () => {
         ],
       },
     ])
-  })
-
-  it("serialises the profile for a script element without a closing tag", () => {
-    const { __html: html } = buildAuthorStructuredDataHtml({ ...input, description: "</script>" })
-
-    expect(html).not.toContain("</script>")
-    expect(JSON.parse(html)).toMatchObject({ "@context": "https://schema.org" })
   })
 })

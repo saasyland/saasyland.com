@@ -13,6 +13,8 @@ import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getTestMessages, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+
 import {
   GUIDE,
   createBlogRouter,
@@ -376,7 +378,7 @@ describe("the archive pages", () => {
     expect(pages.getByRole("link", { name: archiveMessages.newer })).toHaveAttribute("rel", "prev")
     expect(pages.getByRole("link", { name: archiveMessages.older })).toHaveAttribute("href", "/blog/page/3")
     expect(pages.getByText("Page 2 of 3")).toBeVisible()
-    const structuredData: unknown = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}")
+    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "{}")
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "CollectionPage", url: `${APP_URL}/blog/page/2` },

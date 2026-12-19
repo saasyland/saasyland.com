@@ -14,10 +14,10 @@ import {
 import { COURSE_COVER_STORED_TYPES } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 import {
-  catalogueStructuredDataHtml,
+  catalogueStructuredData,
   courseLessons,
   courseShareImage,
-  courseStructuredDataHtml,
+  courseStructuredData,
   findEditorLesson,
   isAvailable,
   isFreePreview,
@@ -25,7 +25,7 @@ import {
   isPlayable,
   lessonNumber,
   lessonPath,
-  lessonStructuredDataHtml,
+  lessonStructuredData,
   locateLesson,
   nextLessonToWatch,
 } from "~/src/modules/course/course.utils"
@@ -262,14 +262,14 @@ const coursePage = ({
 })
 
 const readGraph = (page: Course["page"]): unknown[] => {
-  const { __html: html } = courseStructuredDataHtml({ catalogue: "Kursy", level: "Początkujący", locale: "pl-PL", page })
+  const data = courseStructuredData({ catalogue: "Kursy", level: "Początkujący", locale: "pl-PL", page })
 
-  return zod.object({ "@graph": zod.array(zod.unknown()) }).parse(JSON.parse(html))["@graph"]
+  return zod.object({ "@graph": zod.array(zod.unknown()) }).parse(data)["@graph"]
 }
 
 const readCourse = (page: Course["page"]): unknown => readGraph(page)[0]
 
-describe("courseStructuredDataHtml", () => {
+describe("courseStructuredData", () => {
   it("describes a course with free and paid lessons, its cover, what it teaches and its length in its language", () => {
     const page = coursePage({
       lessons: [
@@ -357,9 +357,9 @@ describe("courseStructuredDataHtml", () => {
   })
 })
 
-describe("catalogueStructuredDataHtml", () => {
+describe("catalogueStructuredData", () => {
   it("describes the catalogue as a collection page whose main entity lists the courses in order, with its breadcrumb, in its language", () => {
-    const { __html: html } = catalogueStructuredDataHtml({
+    const data = catalogueStructuredData({
       breadcrumb: "Kurse",
       courses: [{ slug: "a" }, { slug: "b" }],
       description: "Alle Kurse.",
@@ -368,7 +368,7 @@ describe("catalogueStructuredDataHtml", () => {
     })
     const url = `${APP_URL}/de-DE/courses`
 
-    expect(JSON.parse(html)).toStrictEqual({
+    expect(data).toStrictEqual({
       "@context": "https://schema.org",
       "@graph": [
         {
@@ -401,9 +401,9 @@ describe("catalogueStructuredDataHtml", () => {
   })
 })
 
-describe("lessonStructuredDataHtml", () => {
+describe("lessonStructuredData", () => {
   it("describes a lesson as a web page whose breadcrumb leads through the catalogue and its course, in its language", () => {
-    const { __html: html } = lessonStructuredDataHtml({
+    const data = lessonStructuredData({
       catalogue: "Kursy",
       course: { slug: "the-walkthrough", title: "The walkthrough" },
       lesson: { slug: "module-boundaries", summary: "Where each module ends.", title: "Module boundaries" },
@@ -413,7 +413,7 @@ describe("lessonStructuredDataHtml", () => {
     const url = `${course}/module-boundaries`
 
     expect(lessonPath({ course: "the-walkthrough", lesson: "module-boundaries" })).toBe("/courses/the-walkthrough/module-boundaries")
-    expect(JSON.parse(html)).toStrictEqual({
+    expect(data).toStrictEqual({
       "@context": "https://schema.org",
       "@graph": [
         {

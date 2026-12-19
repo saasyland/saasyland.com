@@ -13,7 +13,7 @@ import { FEATURE_CATALOGUE, FEATURE_GROUP_ANCHOR_PREFIX } from "~/src/data/featu
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { docsPageLink } from "~/src/lib/docs-link"
-import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
@@ -31,7 +31,7 @@ const FeaturesPage = (): JSX.Element => {
 
   const values = { ...REPOSITORY_FACTS, withdrawal: navigation("withdrawal") }
 
-  const structuredData = buildWebPageStructuredDataHtml({
+  const structuredData = buildWebPageStructuredData({
     breadcrumb: t("breadcrumb"),
     description: t("metadata.description", { languages: REPOSITORY_FACTS.languages }),
     locale: getCurrentLocale(),
@@ -41,7 +41,7 @@ const FeaturesPage = (): JSX.Element => {
 
   return (
     <>
-      <StructuredData html={structuredData} />
+      <StructuredData data={structuredData} />
       <ContentPage lead={t("lead")} title={t("title")}>
         <FeatureLegend className="mt-8" />
 

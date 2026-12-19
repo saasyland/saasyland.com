@@ -30,7 +30,7 @@ import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { cn } from "~/src/lib/cn"
 import { readCookie, serializeCookie } from "~/src/lib/cookie"
-import { absoluteUrl, localizedUrl, toStructuredDataHtml } from "~/src/lib/seo"
+import { absoluteUrl, localizedUrl } from "~/src/lib/seo"
 import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
@@ -364,7 +364,7 @@ export const TierStructuredData = (): JSX.Element => {
 
   return (
     <StructuredData
-      html={toStructuredDataHtml({ "@context": SCHEMA_CONTEXT, "@graph": [organization, ...products, application] })}
+      data={{ "@context": SCHEMA_CONTEXT, "@graph": [organization, ...products, application] }}
       suppressHydrationWarning
       {...{ [TIER_PRICE_SLOT.OFFERS]: "" }}
     />

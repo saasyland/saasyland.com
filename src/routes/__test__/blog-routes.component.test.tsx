@@ -9,6 +9,7 @@ import { getHeaderHref } from "~/src/platform/testing/lib/navigation"
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getNavigationLabel, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { NOTES, noteSummary } from "~/src/routes/__test__/fixtures/blog-notes"
@@ -226,7 +227,7 @@ describe("the end of a blog post and its metadata", () => {
   it("describes the article to search engines and social networks in the page's language", async () => {
     await renderBlog({ locale: "pl-PL", path: "/pl-PL/blog/guide", post: POLISH_GUIDE })
     const tags = [plPagesBlogMessages.tags[BLOG_TAG.TESTING], plPagesBlogMessages.tags[BLOG_TAG.TOOLING]]
-    const structuredData: unknown = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}")
+    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "{}")
     expect([...document.querySelectorAll('meta[property="article:tag"]')].map((meta) => meta.getAttribute("content"))).toStrictEqual(tags)
     const person = `${APP_URL}/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}#person`
     expect(structuredData).toMatchObject({
@@ -247,7 +248,7 @@ describe("the end of a blog post and its metadata", () => {
   it("links the feed of the blog's language and describes the blog to search engines", async () => {
     await renderBlog({ locale: "pl-PL", path: "/pl-PL/blog", posts: [GUIDE] })
     expect(screen.getByRole("link", { name: plPagesBlogMessages.index.feed })).toHaveAttribute("href", "/pl-PL/blog/rss.xml")
-    const structuredData: unknown = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}")
+    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "{}")
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "Blog", blogPost: [{ headline: SHARED_TITLE }], inLanguage: "pl-PL" },
@@ -281,7 +282,7 @@ describe("the author page", () => {
     await renderBlog({ locale: "pl-PL", path: `/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}` })
     const messages = plPagesBlogMessages.authors[BLOG_AUTHOR.PIOTR_BOROWIECKI]
     const page = `${APP_URL}/pl-PL${ROUTES.AUTHORS}/${BLOG_AUTHOR.PIOTR_BOROWIECKI}`
-    const structuredData: unknown = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.textContent ?? "{}")
+    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.textContent ?? "{}")
 
     expect(screen.getByText(matchedText(messages.bio))).toBeVisible()
     expect(structuredData).toMatchObject({
@@ -476,7 +477,7 @@ describe("blog pages", () => {
     expect(screen.getAllByRole("link", { name: "Ship it today" }).every((link) => link.getAttribute("href") === "#ship")).toBe(true)
     expect(document.querySelector('img[src="/article.webp"]')).toHaveAttribute("fetchpriority", "high")
     expect(screen.getByRole("img", { name: "A cover diagram" })).toHaveAttribute("src", "/article.webp")
-    expect(document.querySelector('script[type="application/ld+json"]')).toHaveTextContent("BlogPosting")
+    expect(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)).toHaveTextContent("BlogPosting")
   })
 
   it("renders a minimal article without empty summary, image or tags", async () => {

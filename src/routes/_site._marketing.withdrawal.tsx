@@ -8,7 +8,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
 
-import { buildWebPageStructuredDataHtml, pageHead } from "~/src/lib/seo"
+import { buildWebPageStructuredData, pageHead } from "~/src/lib/seo"
 
 import { Card, CardContent, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 
@@ -35,7 +35,7 @@ const WithdrawalPage = (): JSX.Element => {
   return (
     <>
       <StructuredData
-        html={buildWebPageStructuredDataHtml({
+        data={buildWebPageStructuredData({
           breadcrumb: t("breadcrumb"),
           description: t("metadata.description"),
           locale: getCurrentLocale(),

@@ -12,7 +12,7 @@ import { SITE_STRUCTURED_DATA } from "~/src/modules/_core/constants/seo"
 
 import { LANDING_NAMESPACE, LANDING_NAMESPACES } from "~/src/data/landing"
 
-import { pageHead, toStructuredDataHtml } from "~/src/lib/seo"
+import { pageHead } from "~/src/lib/seo"
 
 import { HomePending } from "~/src/presentation/components/custom/home-pending"
 import { LandingSections, preloadLandingSections } from "~/src/presentation/components/custom/landing-page/sections/landing-sections"
@@ -20,11 +20,9 @@ import { StructuredData } from "~/src/presentation/components/custom/structured-
 
 import { ROUTES } from "~/src/routes"
 
-const SITE_STRUCTURED_DATA_HTML = toStructuredDataHtml(SITE_STRUCTURED_DATA)
-
 const LandingPage = (): JSX.Element => (
   <MotionProvider>
-    <StructuredData html={SITE_STRUCTURED_DATA_HTML} />
+    <StructuredData data={SITE_STRUCTURED_DATA} />
     <LandingSections />
   </MotionProvider>
 )

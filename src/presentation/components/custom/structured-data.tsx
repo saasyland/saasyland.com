@@ -1,11 +1,14 @@
 import type { ComponentProps, JSX } from "react"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
+import type { StructuredDataNode } from "~/src/modules/_core/constants/seo"
 
-type StructuredDataProps = Omit<ComponentProps<"script">, "dangerouslySetInnerHTML" | "type"> & {
-  readonly html: { readonly __html: string }
+import { toScriptJson } from "~/src/lib/script-json"
+
+type StructuredDataProps = Omit<ComponentProps<"script">, "children" | "dangerouslySetInnerHTML" | "type"> & {
+  readonly data: StructuredDataNode
 }
 
-export const StructuredData = ({ html, ...props }: StructuredDataProps): JSX.Element => (
-  <script dangerouslySetInnerHTML={html} type={CONTENT_TYPE.LD_JSON} {...props} />
+export const StructuredData = ({ data, ...props }: StructuredDataProps): JSX.Element => (
+  <script dangerouslySetInnerHTML={{ __html: toScriptJson(data) }} type={CONTENT_TYPE.LD_JSON} {...props} />
 )

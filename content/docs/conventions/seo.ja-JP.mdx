@@ -55,9 +55,9 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 ## 構造化データ [#structured-data]
 
-- すべての JSON-LD のスクリプトは、`src/lib/script-json.ts` の `toScriptJson` を呼び出す `src/lib/seo.ts` の `toStructuredDataHtml` でシリアライズするため、どの値も `script` 要素を閉じられません。`src/presentation/components/custom/structured-data.tsx` の `StructuredData` が、それぞれを `CONTENT_TYPE.LD_JSON` 型の `script` としてレンダリングします。エスケープは `src/lib/__test__/script-json.component.test.ts` がテストします。ほかの方法でシリアライズしたスクリプトを見つけるチェックはないため、それはレビューで見つけます。
-- サイトの組織とウェブサイトはそれぞれ 1 つです。ホームページが `SITE_STRUCTURED_DATA_HTML` で両方を宣言し、ほかのすべてのノードは同じ `@id` でそれらを指します。ウェブサイトは `WEBSITE_ID` で、組織は `ORGANIZATION_ID` で指すか、その `@id` を持つ `ORGANIZATION` または `ORGANIZATION_REFERENCE` を埋め込んで指します。`seo.spec.ts` はホームページのグラフを確認し、各プランのオファー（`src/presentation/components/custom/pricing.tsx` の `TierStructuredData`）が組織の返金ポリシーを `@id` だけで指すことも確認します。
-- ホームページより下のページは、自分の種類のノードと、`APP_NAME` からそのページまでの `BreadcrumbList` を、ページのロケールで追加します。ドキュメントページは `TechArticle`（`src/integrations/fumadocs/fumadocs.docs.ts` の `docsStructuredDataHtml`）、ブログ記事は `BlogPosting`、ブログの一覧は `Blog`、アーカイブのページは `CollectionPage`、執筆者のページは `ProfilePage`（`src/lib/blog-seo.ts`）、コースは `Course`、レッスンは `WebPage`、カタログは `CollectionPage`（`src/modules/course/course.utils.ts`）、法務ページとその他のマーケティングページは `WebPage`（`src/lib/seo.ts` の `buildWebPageStructuredDataHtml`）です。配信されたページでは `content-seo.spec.ts`、`course-seo.spec.ts`、`e2e/specs/legal.spec.ts`、`e2e/specs/blog-author.spec.ts` がこれらを確認し、プランの `Product` ノードは `marketing-sections.component.test.tsx` が確認します。
+- すべての JSON-LD のスクリプトは `src/presentation/components/custom/structured-data.tsx` の `StructuredData` がレンダリングします。ノードを受け取り、`src/lib/script-json.ts` の `toScriptJson` でシリアライズするため、どの値も `script` 要素を閉じられません。それを `CONTENT_TYPE.LD_JSON` 型の `script` としてレンダリングします。以下のビルダーが返すのはノードで、HTML は返しません。エスケープは `src/presentation/components/custom/__test__/structured-data.component.test.tsx` がテストし、`src/__test__/raw-html.test.ts` は、一覧にないファイルが `dangerouslySetInnerHTML` か JSON-LD の型を書くと失敗します。
+- サイトの組織とウェブサイトはそれぞれ 1 つです。ホームページが `SITE_STRUCTURED_DATA` で両方を宣言し、ほかのすべてのノードは同じ `@id` でそれらを指します。ウェブサイトは `WEBSITE_ID` で、組織は `ORGANIZATION_ID` で指すか、その `@id` を持つ `ORGANIZATION` または `ORGANIZATION_REFERENCE` を埋め込んで指します。`seo.spec.ts` はホームページのグラフを確認し、各プランのオファー（`src/presentation/components/custom/pricing.tsx` の `TierStructuredData`）が組織の返金ポリシーを `@id` だけで指すことも確認します。
+- ホームページより下のページは、自分の種類のノードと、`APP_NAME` からそのページまでの `BreadcrumbList` を、ページのロケールで追加します。ドキュメントページは `TechArticle`（`src/integrations/fumadocs/fumadocs.docs.ts` の `docsStructuredData`）、ブログ記事は `BlogPosting`、ブログの一覧は `Blog`、アーカイブのページは `CollectionPage`、執筆者のページは `ProfilePage`（`src/lib/blog-seo.ts`）、コースは `Course`、レッスンは `WebPage`、カタログは `CollectionPage`（`src/modules/course/course.utils.ts`）、法務ページとその他のマーケティングページは `WebPage`（`src/lib/seo.ts` の `buildWebPageStructuredData`）です。配信されたページでは `content-seo.spec.ts`、`course-seo.spec.ts`、`e2e/specs/legal.spec.ts`、`e2e/specs/blog-author.spec.ts` がこれらを確認し、プランの `Product` ノードは `marketing-sections.component.test.tsx` が確認します。
 - `FAQPage` を追加するページはありません。すべての質問と回答は、すでにプリレンダリングされた HTML にあります。`content-seo.spec.ts` は、ブログ記事の FAQ が本文にあり構造化データにはないことを、`seo.spec.ts` は、ランディングページの FAQ のすべての回答がプリレンダリングされたテキストにあることを確認します。
 - ドキュメントページの `dateModified` は、その `<lastmod>` と同じ日です。`src/integrations/fumadocs/fumadocs.indexes.ts` の `createContentIndexes` が、`datePages` も使う `pageDates` でこの日付を付け、`content-seo.spec.ts` が両者を比較します。
 
@@ -95,7 +95,7 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 3. head は `head: pageHead(ROUTES.X)` で組み立てます。タイトルがレコードから決まるページなら `recordHead` を使います。
 4. インデックスしてよいかを決めます。訪問者が利用するだけのページは `NOINDEX_ROUTES` の配下に置くか、`robots: ROBOTS.NOINDEX` を渡します。インデックスしてよい、リクエストごとに描画するページには、`REQUEST_HANDLERS` と `SITEMAPS` でサイトマップを用意し、そのパスを `route-robots.test.ts` の `PUBLIC_REQUEST_RENDERED_ROUTES` に加えます。
 5. プリレンダリングするページのパスがどのエントリーの対象にもなっていなければ、`PAGE_SOURCES` にエントリーを追加します。
-6. ページの種類の構造化データを `BreadcrumbList` とともに追加し、`toStructuredDataHtml` でシリアライズします。普通のページなら `buildWebPageStructuredDataHtml` を呼び出します。どちらも `StructuredData` でレンダリングします。
+6. ページの種類の構造化データを `BreadcrumbList` とともに組み立てます。普通のページなら `buildWebPageStructuredData` を呼び出します。どちらもノードを `StructuredData` に渡します。
 7. インデックスページか `src/data/navigation.ts` のメニューから、`ROUTES` の定数でリンクします。
 8. ページ上の増え続けるリストはページに分け、HTML を `PAGE_HTML_MAX_KILOBYTES` 以内に収めます。
 9. 古いアドレスを置き換えるページなら、古いパスを `MOVED_PAGES` に追加します。

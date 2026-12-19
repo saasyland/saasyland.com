@@ -20,7 +20,7 @@ import {
   lessonNumber,
   lessonPageTitle,
   lessonPath,
-  lessonStructuredDataHtml,
+  lessonStructuredData,
 } from "~/src/modules/course/course.utils"
 import type { Lesson as LessonDetail } from "~/src/modules/lesson/lesson.types"
 import { lessonQuery, loadLesson } from "~/src/modules/lesson/use-cases/get-lesson"
@@ -169,7 +169,7 @@ const LessonPage = (): JSX.Element => {
 
   return (
     <section className="relative">
-      <StructuredData html={lessonStructuredDataHtml({ catalogue: t("course.breadcrumb"), course: data.course, lesson, locale })} />
+      <StructuredData data={lessonStructuredData({ catalogue: t("course.breadcrumb"), course: data.course, lesson, locale })} />
       <div
         className={cn("mx-auto grid w-full max-w-site gap-8 px-4 pt-6 pb-20 md:px-6 md:pt-8 xl:gap-10", {
           "lg:grid-cols-[18rem_minmax(0,1fr)]": isSidebarOpen,

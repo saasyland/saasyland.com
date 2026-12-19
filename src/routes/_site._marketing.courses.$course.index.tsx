@@ -10,7 +10,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { slugField } from "~/src/modules/_core/utils/zod-fields"
 import type { Course } from "~/src/modules/course/course.types"
-import { courseLessons, coursePath, courseShareImage, courseStructuredDataHtml, isFreePreview } from "~/src/modules/course/course.utils"
+import { courseLessons, coursePath, courseShareImage, courseStructuredData, isFreePreview } from "~/src/modules/course/course.utils"
 import { courseQuery } from "~/src/modules/course/use-cases/get-course"
 
 import { notFoundHead, rethrowAsNotFound } from "~/src/lib/not-found"
@@ -74,7 +74,7 @@ const CoursePage = (): JSX.Element => {
   return (
     <section className="relative isolate">
       <StructuredData
-        html={courseStructuredDataHtml({
+        data={courseStructuredData({
           catalogue: t("course.breadcrumb"),
           level: t(`levels.${data.course.level}`),
           locale,

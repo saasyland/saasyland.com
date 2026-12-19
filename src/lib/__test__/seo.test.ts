@@ -22,7 +22,6 @@ import {
   snippetColumns,
   snippetLengthProblems,
   socialImagePath,
-  toStructuredDataHtml,
   untranslatedSnippetProblems,
 } from "~/src/lib/seo"
 
@@ -60,8 +59,7 @@ describe("page sequences", () => {
 })
 
 it("describes the organisation with its logo and its profiles on other sites, and the website it publishes", () => {
-  const { __html: html } = toStructuredDataHtml(SITE_STRUCTURED_DATA)
-  expect(JSON.parse(html)).toStrictEqual({
+  expect(SITE_STRUCTURED_DATA).toStrictEqual({
     "@context": "https://schema.org",
     "@graph": [
       ORGANIZATION,

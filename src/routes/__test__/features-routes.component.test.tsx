@@ -9,6 +9,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { Route as FeaturesRoute } from "~/src/routes/_site._marketing.features"
@@ -57,7 +58,7 @@ describe("the features page", () => {
     })
 
     expect(screen.getByRole("heading", { level: 1, name: page.title })).toBeVisible()
-    const structuredData: unknown = JSON.parse(document.querySelector('script[type="application/ld+json"]')?.innerHTML ?? "")
+    const structuredData: unknown = JSON.parse(document.querySelector(`script[type="${CONTENT_TYPE.LD_JSON}"]`)?.innerHTML ?? "")
     expect(structuredData).toMatchObject({
       "@graph": [
         { "@type": "WebPage", name: page.metadata.title },

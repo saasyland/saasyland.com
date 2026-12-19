@@ -2,7 +2,7 @@ import { Suspense } from "react"
 
 import { createFileRoute } from "@tanstack/react-router"
 
-import { docsHead, docsStructuredDataHtml, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsHead, docsStructuredData, loadDocsPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 
 import { docsContent } from "~/src/presentation/components/custom/docs-content"
 import { DocsIndexPending } from "~/src/presentation/components/custom/docs-pending"
@@ -14,7 +14,7 @@ const DocumentationIndexPage = () => {
 
   return (
     <>
-      <StructuredData html={docsStructuredDataHtml(page)} />
+      <StructuredData data={docsStructuredData(page)} />
       <Suspense fallback={<DocsIndexPending />} key={page.path}>
         {content}
       </Suspense>

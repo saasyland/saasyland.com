@@ -3,7 +3,7 @@ import { Suspense } from "react"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { docsHead, docsStructuredDataHtml, loadChangelogPage } from "~/src/integrations/fumadocs/fumadocs.docs"
+import { docsHead, docsStructuredData, loadChangelogPage } from "~/src/integrations/fumadocs/fumadocs.docs"
 
 import { changelogPage } from "~/src/presentation/components/custom/changelog-page"
 import { DocsNotFound } from "~/src/presentation/components/custom/default-not-found"
@@ -17,7 +17,7 @@ const ChangelogPage = () => {
 
   return (
     <>
-      <StructuredData html={docsStructuredDataHtml(page)} />
+      <StructuredData data={docsStructuredData(page)} />
       <Suspense fallback={<DocsPagePending />} key={page.path}>
         {content}
       </Suspense>

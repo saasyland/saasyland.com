@@ -18,8 +18,6 @@ import {
   type WebPageType,
 } from "~/src/modules/_core/constants/seo"
 
-import { toScriptJson } from "~/src/lib/script-json"
-
 import { APP_NAME, APP_URL } from "~/src/presentation/branding"
 import { ROUTES, isRequestRenderedRoute } from "~/src/routes"
 
@@ -333,10 +331,6 @@ export const breadcrumbList = ({
   })),
 })
 
-export const toStructuredDataHtml = (data: StructuredDataNode): { __html: string } => ({
-  __html: toScriptJson(data),
-})
-
 interface WebPageStructuredDataInput {
   readonly about?: readonly StructuredDataNode[]
   readonly breadcrumb: string
@@ -380,6 +374,3 @@ export const buildWebPageStructuredData = ({
     ],
   }
 }
-
-export const buildWebPageStructuredDataHtml = (input: WebPageStructuredDataInput): { __html: string } =>
-  toStructuredDataHtml(buildWebPageStructuredData(input))

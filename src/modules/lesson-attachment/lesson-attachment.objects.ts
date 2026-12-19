@@ -4,6 +4,7 @@ import { env } from "cloudflare:workers"
 
 import { type SQL, eq } from "drizzle-orm"
 
+import { deleteObjectsOfDeletedRows } from "~/src/integrations/cloudflare/r2.utils"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { lessonAttachment } from "~/src/modules/lesson-attachment/lesson-attachment.schema"
@@ -19,8 +20,4 @@ export const attachmentObjectKeys = async (lessons: SQL): Promise<string[]> => {
   return rows.flatMap(({ objectKey }) => objectKey ?? [])
 }
 
-export const removeAttachmentObjects = async (keys: readonly string[]): Promise<void> => {
-  if (keys.length > 0) {
-    await env.MEDIA.delete([...keys])
-  }
-}
+export const removeAttachmentObjects = (keys: readonly string[]): Promise<void> => deleteObjectsOfDeletedRows({ bucket: env.MEDIA, keys })

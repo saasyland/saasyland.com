@@ -218,7 +218,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 - レッスンを削除すると、その資料、進捗、アップロードが削除されます。
 - 資料を削除すると、その資料はレッスンから取り除かれます。
 
-行は外部キーの `ON DELETE CASCADE` によって削除され、アップロードされたファイルは削除のユースケースが R2 から削除します（`lesson-attachment.objects.ts` の `attachmentObjectKeys` と `removeAttachmentObjects`、そして未完了のマルチパートアップロードも中止する `video-upload.objects.ts` の `uploadObjects` と `removeUploadObjects`）。ほかのレッスンが再生しているかもしれないため、コース、章、レッスンと一緒に動画が削除されることはありません。どのレッスンももう使っていない動画は、**既存の動画を使う** に **どのレッスンでも未使用** として表示され、そこで削除できます。
+行は外部キーの `ON DELETE CASCADE` によって削除され、アップロードされたファイルは削除のユースケースが R2 から削除します（`lesson-attachment.objects.ts` の `attachmentObjectKeys` と `removeAttachmentObjects`、そして未完了のマルチパートアップロードも中止する `video-upload.objects.ts` の `uploadObjects` と `removeUploadObjects`）。どちらも行を削除する前にキーを集め、その後で `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`) によってファイルを削除します。1 回の呼び出しで R2 が受け付ける最大数である <RepositoryFact name="r2DeleteKeysMax" /> 個までのキーに分けて呼び出し、R2 が拒否した呼び出しは、行がすでに消えた削除を失敗させる代わりに `r2.delete.failed` として記録します。ほかのレッスンが再生しているかもしれないため、コース、章、レッスンと一緒に動画が削除されることはありません。どのレッスンももう使っていない動画は、**既存の動画を使う** に **どのレッスンでも未使用** として表示され、そこで削除できます。
 
 コースを削除すると、そのカバー画像のファイルも削除されます（`course.objects.ts` の `removeCoverObjects`）。
 

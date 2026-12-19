@@ -5,6 +5,8 @@ import { DatabaseSync, type SQLInputValue } from "node:sqlite"
 import { BINDING_TYPE, readWorker } from "~/src/platform/cloudflare-config"
 import type { VendorDouble } from "~/src/platform/testing/lib/vendor-double"
 
+import { R2_DELETE_KEYS_MAX, R2_LIST_LIMIT } from "~/src/integrations/cloudflare/r2.constants"
+
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
@@ -86,8 +88,6 @@ interface PendingUpload {
   readonly key: string
   readonly parts: Map<number, UploadedPart>
 }
-
-const BUCKET_LIST_LIMIT = 1000
 
 const testBuckets = Object.entries(readWorker(ENVIRONMENT.TEST).env).flatMap(([binding, { type }]) =>
   type === BINDING_TYPE.R2 ? [binding] : [],
@@ -206,6 +206,10 @@ const createBucket = (
   },
 
   delete: (keys) => {
+    if ([keys].flat().length > R2_DELETE_KEYS_MAX) {
+      return Promise.reject(new RangeError(`R2 deletes at most ${String(R2_DELETE_KEYS_MAX)} keys in one call`))
+    }
+
     for (const key of [keys].flat()) {
       objects.delete(key)
     }
@@ -233,7 +237,7 @@ const createBucket = (
     return Promise.resolve(objectMetadata({ key, stored }))
   },
 
-  list: ({ cursor = "", limit = BUCKET_LIST_LIMIT, prefix = "" } = {}) => {
+  list: ({ cursor = "", limit = R2_LIST_LIMIT, prefix = "" } = {}) => {
     const keys = [...objects.keys()].filter((key) => key.startsWith(prefix) && key > cursor).toSorted(codeUnitOrder)
     const page = keys.slice(0, limit)
     const truncated = keys.length > limit

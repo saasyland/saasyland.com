@@ -60,7 +60,7 @@ export interface BlogViewState {
   readonly isFiltered: boolean
   readonly isIndex: boolean
   readonly label: (tag: BlogTag) => string
-  readonly matches: BlogPostSummary[]
+  readonly matches: readonly BlogPostSummary[]
   readonly update: (next: Partial<BlogView>) => void
   readonly view: BlogView
 }

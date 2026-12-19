@@ -7,7 +7,7 @@ type CurrentSession = Awaited<ReturnType<typeof getCurrentSession>>
 
 interface EmailVerification {
   readonly confirmed: boolean
-  readonly unconfirmedEmail: string | undefined
+  readonly unconfirmedEmail?: string
 }
 
 interface EmailVerificationOptions {
@@ -35,5 +35,5 @@ export const useEmailVerification = ({ awaitsSignIn = false }: EmailVerification
     return { confirmed: false, unconfirmedEmail: data.user.email }
   }
 
-  return { confirmed: data?.user.emailVerified === true, unconfirmedEmail: undefined }
+  return { confirmed: data?.user.emailVerified === true }
 }

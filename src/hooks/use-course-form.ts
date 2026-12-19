@@ -29,7 +29,7 @@ const NEW_COURSE: Course["courseForm"] = {
   title: { [I18N.DEFAULT_LOCALE]: "" },
 }
 
-export const useCourseForm = (course: Course["select"] | undefined) => {
+export const useCourseForm = (course?: Course["select"]) => {
   const t = useTranslations("pages.admin.courses.form")
   const router = useRouter()
   const queryClient = useQueryClient()

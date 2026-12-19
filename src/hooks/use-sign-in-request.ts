@@ -1,6 +1,4 @@
-import { useState } from "react"
-
-import { useMutation } from "@tanstack/react-query"
+import { type UseMutationResult, useMutation } from "@tanstack/react-query"
 import { useRouter } from "@tanstack/react-router"
 import { createClientOnlyFn } from "@tanstack/react-start"
 import { toast } from "sonner"
@@ -13,36 +11,46 @@ import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 
 import { ROUTES } from "~/src/routes"
 
-const signInEmail = createClientOnlyFn((data: Parameters<typeof signIn.email>[0]) => signIn.email(data))
+type SignInInput = Parameters<typeof signIn.email>[0]
+
+const signInEmail = createClientOnlyFn((data: SignInInput) => signIn.email(data))
+
+type SignInAnswer = Awaited<ReturnType<typeof signInEmail>>
+
+const failureOf = ({
+  data,
+  isError,
+}: Pick<UseMutationResult<SignInAnswer, Error, SignInInput>, "data" | "isError">): AuthErrorMessageKey | undefined => {
+  if (isError) {
+    return AUTH_ERRORS.UNKNOWN_ERROR
+  }
+
+  if (!data?.error) {
+    return
+  }
+
+  const reason = authErrorKey(data.error)
+  if (reason === AUTH_ERRORS.EMAIL_NOT_VERIFIED) {
+    return
+  }
+
+  return reason
+}
 
 export const useSignInRequest = () => {
   const t = useTranslations("pages.auth.sign-in.form")
   const router = useRouter()
-  const [failure, setFailure] = useState<AuthErrorMessageKey>()
 
   const { finishSignIn, redirect } = useAuthRedirect()
 
   const request = useMutation({
     mutationFn: signInEmail,
 
-    onError: () => {
-      setFailure(AUTH_ERRORS.UNKNOWN_ERROR)
-    },
-
-    onMutate: () => {
-      setFailure(undefined)
-    },
-
     onSuccess: async ({ data, error }, { email }) => {
       if (error) {
-        const reason = authErrorKey(error)
-        if (reason === AUTH_ERRORS.EMAIL_NOT_VERIFIED) {
+        if (authErrorKey(error) === AUTH_ERRORS.EMAIL_NOT_VERIFIED) {
           await router.navigate({ search: { email, redirect, unverified: true }, to: ROUTES.AUTH.VERIFY_EMAIL })
-
-          return
         }
-
-        setFailure(reason)
 
         return
       }
@@ -58,5 +66,5 @@ export const useSignInRequest = () => {
     },
   })
 
-  return { failure, request }
+  return { failure: failureOf(request), request }
 }

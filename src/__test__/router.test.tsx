@@ -51,6 +51,7 @@ vi.mock("~/src/routeTree.gen", async () => {
 afterEach(() => {
   vi.useRealTimers()
   vi.unstubAllEnvs()
+  vi.unstubAllGlobals()
   beforeLoad.mockReset()
   vi.mocked(recheckRefusedSession).mockClear()
   vi.mocked(recordUserDataOwner).mockClear()
@@ -110,6 +111,14 @@ it("writes only the request's nonce into the page, whatever else a global middle
 
 it("leaves the nonce out where no request is rendered, as in the browser and in prerendered pages", () => {
   expect(getRouter().options.ssr).toStrictEqual({})
+})
+
+it("adds no listener on the server, which creates a router for every request", () => {
+  const addEventListener = vi.fn<typeof globalThis.addEventListener>()
+  vi.stubGlobal("addEventListener", addEventListener)
+
+  expect(getRouter().subscribers.size).toBe(0)
+  expect(addEventListener).not.toHaveBeenCalled()
 })
 
 it("creates isolated query caches for separate requests", () => {

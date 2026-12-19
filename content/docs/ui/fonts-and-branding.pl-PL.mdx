@@ -10,20 +10,25 @@ Geist i Geist Mono są serwowane z `public/fonts` jako podzbiory zmiennych czcio
 
 ## Wstępne ładowanie
 
-`src/presentation/document-assets.ts` eksportuje `DOCUMENT_STYLESHEET` (`globals.css`) i czcionki do wstępnego ładowania dla danego języka:
+`LOCALE_FONTS` w `src/modules/_core/constants/fonts.ts` wymienia pliki czcionek, których strona w danym języku potrzebuje od początku:
 
-```ts
-const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
+```ts title="src/modules/_core/constants/fonts.ts"
+const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
 
-const LOCALE_FONTS: Partial<Record<SupportedLocale, readonly FontPreload[]>> = {
-  "pl-PL": [GEIST_LATIN_EXT],
-  "uk-UA": [GEIST_CYRILLIC],
+export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
+  "de-DE": LATIN_FONTS,
+  "en-US": LATIN_FONTS,
+  "es-ES": LATIN_FONTS,
+  "fr-FR": LATIN_FONTS,
+  "it-IT": LATIN_FONTS,
+  "ja-JP": LATIN_FONTS,
+  "pl-PL": [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
+  "pt-BR": LATIN_FONTS,
+  "uk-UA": [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
 }
-
-export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]
 ```
 
-Trasa główna dodaje je jako znaczniki `link`, a Worker (`src/server.ts`) wysyła te same czcionki w nagłówku `Link` przy każdej odpowiedzi HTML, a Cloudflare odtwarza ten nagłówek jako Early Hints. Nazwy plików czcionek to skróty ich zawartości: po podmianie czcionki zaktualizuj zarówno `fonts.css`, jak i `document-assets.ts`.
+`fontPreloads` w `src/lib/font-preloads.ts` zamienia je w znaczniki wstępnego ładowania. Trasa główna dodaje je jako znaczniki `link` po arkuszu stylów `globals.css`, a Worker (`src/server.ts`) wysyła te same czcionki w nagłówku `Link` przy każdej odpowiedzi HTML, a Cloudflare odtwarza ten nagłówek jako Early Hints. Nazwy plików czcionek to skróty ich zawartości: po podmianie czcionki zaktualizuj zarówno `fonts.css`, jak i `constants/fonts.ts`.
 
 ## Stałe marki
 

@@ -13,7 +13,8 @@ import {
 } from "~/src/modules/_core/constants/api"
 import { withUtf8Charset } from "~/src/modules/_core/utils/content-type"
 
-import { fontPreloads } from "~/src/presentation/document-assets"
+import { fontPreloads } from "~/src/lib/font-preloads"
+
 import { ROUTES } from "~/src/routes"
 
 interface SecurityContext {

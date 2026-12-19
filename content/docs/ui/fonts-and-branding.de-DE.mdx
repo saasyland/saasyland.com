@@ -10,20 +10,25 @@ Geist und Geist Mono werden als variable WOFF2-Subsets in `public/fonts` selbst 
 
 ## Preloads
 
-`src/presentation/document-assets.ts` exportiert `DOCUMENT_STYLESHEET` (`globals.css`) und die Schrift-Preloads für eine Locale:
+`LOCALE_FONTS` in `src/modules/_core/constants/fonts.ts` nennt die Schriftdateien, die eine Seite je Locale von Anfang an braucht:
 
-```ts
-const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
+```ts title="src/modules/_core/constants/fonts.ts"
+const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
 
-const LOCALE_FONTS: Partial<Record<SupportedLocale, readonly FontPreload[]>> = {
-  "pl-PL": [GEIST_LATIN_EXT],
-  "uk-UA": [GEIST_CYRILLIC],
+export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
+  "de-DE": LATIN_FONTS,
+  "en-US": LATIN_FONTS,
+  "es-ES": LATIN_FONTS,
+  "fr-FR": LATIN_FONTS,
+  "it-IT": LATIN_FONTS,
+  "ja-JP": LATIN_FONTS,
+  "pl-PL": [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
+  "pt-BR": LATIN_FONTS,
+  "uk-UA": [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
 }
-
-export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]
 ```
 
-Die Root-Route fügt sie als `link`-Tags hinzu, und der Worker (`src/server.ts`) sendet dieselben Schriften bei jeder HTML-Antwort in einem `Link`-Preload-Header, den Cloudflare als Early Hints wiederholt. Die Dateinamen der Schriften sind Inhalts-Hashes: Wenn du eine Schrift ersetzt, aktualisiere sowohl `fonts.css` als auch `document-assets.ts`.
+`fontPreloads` in `src/lib/font-preloads.ts` macht daraus Preloads. Die Root-Route fügt sie als `link`-Tags nach dem Stylesheet `globals.css` hinzu, und der Worker (`src/server.ts`) sendet dieselben Schriften bei jeder HTML-Antwort in einem `Link`-Preload-Header, den Cloudflare als Early Hints wiederholt. Die Dateinamen der Schriften sind Inhalts-Hashes: Wenn du eine Schrift ersetzt, aktualisiere sowohl `fonts.css` als auch `constants/fonts.ts`.
 
 ## Markenkonstanten
 

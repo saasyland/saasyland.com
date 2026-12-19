@@ -24,7 +24,7 @@ metaTitle: "SEO の規約：アドレス、タイトル、サイトマップ"
 
 - どのページも、末尾にスラッシュのない絶対 URL で自分自身を正規 URL として示し、すべてのロケールと `x-default` に対する `hreflang` 付きの `alternate` を挙げます（`src/integrations/use-intl/i18n.paths.ts` の `localeLinks`）。ページルートは `head: pageHead(ROUTES.X)` から、ドキュメントページは `src/integrations/fumadocs/fumadocs.docs.ts` の `docsHead` から、タイトルがレコードから決まるページは `src/lib/not-found.ts` の `recordHead` からこれらのリンクを得て、いずれも `src/lib/seo.ts` の `buildPageHead` を呼び出します。これらのリンクを手で書くルートはありません。
 - `src/lib/sitemap.ts` の `buildSitemap` は、サイトマップに載るページが自分自身や `x-default` を指定していない場合、サイトマップに載っていない代替ページを指定している場合、同じ言語グループのページと異なる代替ページを指定している場合、末尾がスラッシュのアドレスを指定している場合に、ビルドを失敗させます。`src/platform/build/verify-build.ts` は、`LOCALIZED_PAGES` の各ページが、すべてのロケールで、自分の `lang`、自分のパスへの 1 つの正規リンク、すべての代替リンクを持つことを確認します。言語グループのチェックは `src/lib/__test__/sitemap.test.ts` がテストし、`seo.spec.ts` は配信されたサイトマップと、翻訳されたドキュメントページがハイドレーション後もリンクを保つことを確認します。
-- どのページも、`buildPageHead` が書き出す `og:locale` で自分のロケールを示し、ルートルート `src/routes/__root.tsx` がほかのすべてのロケールの `og:locale:alternate` を加えます。`seo.spec.ts` は、プリレンダリングされたすべてのページで両方を確認します。
+- どのページも、`buildPageHead` が書き出す `og:locale` で自分のロケールを示し、ルートドキュメント `src/presentation/components/custom/root-document.tsx` がほかのすべてのロケールの `og:locale:alternate` を加えます。`seo.spec.ts` は、プリレンダリングされたすべてのページで両方を確認します。
 
 ## インデックスされるページ [#indexing]
 

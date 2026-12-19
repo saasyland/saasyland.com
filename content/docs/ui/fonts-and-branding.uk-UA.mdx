@@ -10,20 +10,25 @@ Geist і Geist Mono розміщено в `public/fonts` як змінні пі�
 
 ## Попереднє завантаження
 
-`src/presentation/document-assets.ts` експортує `DOCUMENT_STYLESHEET` (`globals.css`) і шрифти для попереднього завантаження для певної мови:
+`LOCALE_FONTS` у `src/modules/_core/constants/fonts.ts` називає файли шрифтів, потрібні сторінці кожною мовою від самого початку:
 
-```ts
-const LATIN_FONTS: readonly FontPreload[] = [GEIST_LATIN, GEIST_MONO_LATIN]
+```ts title="src/modules/_core/constants/fonts.ts"
+const LATIN_FONTS = [FONT_FILES.GEIST_LATIN, FONT_FILES.GEIST_MONO_LATIN] as const
 
-const LOCALE_FONTS: Partial<Record<SupportedLocale, readonly FontPreload[]>> = {
-  "pl-PL": [GEIST_LATIN_EXT],
-  "uk-UA": [GEIST_CYRILLIC],
+export const LOCALE_FONTS: Record<SupportedLocale, readonly string[]> = {
+  "de-DE": LATIN_FONTS,
+  "en-US": LATIN_FONTS,
+  "es-ES": LATIN_FONTS,
+  "fr-FR": LATIN_FONTS,
+  "it-IT": LATIN_FONTS,
+  "ja-JP": LATIN_FONTS,
+  "pl-PL": [...LATIN_FONTS, FONT_FILES.GEIST_LATIN_EXT],
+  "pt-BR": LATIN_FONTS,
+  "uk-UA": [...LATIN_FONTS, FONT_FILES.GEIST_CYRILLIC],
 }
-
-export const fontPreloads = (locale: SupportedLocale): readonly FontPreload[] => [...LATIN_FONTS, ...(LOCALE_FONTS[locale] ?? [])]
 ```
 
-Кореневий маршрут додає їх як теги `link`, а Worker (`src/server.ts`) надсилає ті самі шрифти в заголовку попереднього завантаження `Link` у кожній HTML-відповіді, який Cloudflare повторює як Early Hints. Назви файлів шрифтів — це хеші їхнього вмісту: замінивши шрифт, оновіть і `fonts.css`, і `document-assets.ts`.
+`fontPreloads` у `src/lib/font-preloads.ts` перетворює їх на попередні завантаження. Кореневий маршрут додає їх як теги `link` після таблиці стилів `globals.css`, а Worker (`src/server.ts`) надсилає ті самі шрифти в заголовку попереднього завантаження `Link` у кожній HTML-відповіді, який Cloudflare повторює як Early Hints. Назви файлів шрифтів — це хеші їхнього вмісту: замінивши шрифт, оновіть і `fonts.css`, і `constants/fonts.ts`.
 
 ## Константи бренду
 

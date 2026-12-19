@@ -39,7 +39,7 @@ Every deploy replaces the Worker's static assets, and Vite names each file after
 `DefaultError`, the router's default error component, recovers from that. `isStaleBuildError` in `src/lib/stale-build.ts` recognises an error that means the page runs code a newer deploy removed:
 
 - a dynamic import that failed, which router-core's `isModuleNotFoundError` recognises in Chromium, Firefox and Safari;
-- a file Vite failed to preload for a chunk, such as its stylesheet, which Vite reports with a `vite:preloadError` event. The root route listens for the event while the application is open (`listenForStaleBuilds`).
+- a file Vite failed to preload for a chunk, such as its stylesheet, which Vite reports with a `vite:preloadError` event. `getRouter` listens for the event from the moment it creates the router in the browser until the page closes (`listenForStaleBuilds`).
 
 For such an error, `DefaultError` loads the address the visitor navigated to as a new page, with `router.navigate({ href, reloadDocument: true, replace: true })`, so the visitor lands on the page they clicked, served by the new deploy; until the browser leaves, it renders an empty, busy `main` instead of the error message. `claimReload` allows one such reload for each destination and build. It records the destination in `sessionStorage` with the URL of the page's entry script, which changes with every deploy that changes a file the browser loads, because every chunk is reached from the entry through its content-hashed name. A second failure for the same destination in the same build shows the error page, so a file that is really missing cannot make the page reload forever, and the next deploy gets a reload of its own. When the browser refuses session storage, nothing reloads.
 

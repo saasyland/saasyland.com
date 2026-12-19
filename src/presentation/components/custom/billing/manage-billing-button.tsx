@@ -12,9 +12,9 @@ import { CustomerPortalButton } from "~/src/presentation/components/custom/billi
 export const ManageBillingButton = (): JSX.Element | undefined => {
   const { orders } = useSuspenseQuery(currentOrdersQuery).data
   const { subscriptions } = useSuspenseQuery(currentSubscriptionsQuery).data
-  const { unconfirmedEmail } = useEmailVerification()
+  const { confirmed } = useEmailVerification()
 
-  if (unconfirmedEmail !== undefined || orders.length + subscriptions.length === 0) {
+  if (!confirmed || orders.length + subscriptions.length === 0) {
     return
   }
 

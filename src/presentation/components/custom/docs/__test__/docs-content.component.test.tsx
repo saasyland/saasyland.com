@@ -13,7 +13,7 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { DOCS_CONTENT_ID } from "~/src/presentation/theme/layout"
 
-import { type DocsArticleToc, docsContent } from "~/src/presentation/components/custom/docs-content"
+import { type DocsArticleToc, docsContent } from "~/src/presentation/components/custom/docs/docs-content"
 
 import fumadocsMessages from "~/messages/en-US/fumadocs.json"
 import { APP_GITHUB_URL } from "~/src/presentation/branding"

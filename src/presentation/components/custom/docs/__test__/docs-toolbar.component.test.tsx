@@ -13,7 +13,7 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 
 import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 
-import { DocsToolbar } from "~/src/presentation/components/custom/docs-toolbar"
+import { DocsToolbar } from "~/src/presentation/components/custom/docs/docs-toolbar"
 
 import fumadocsMessages from "~/messages/pl-PL/fumadocs.json"
 import contentNavigationMessages from "~/messages/pl-PL/navigation.content.json"

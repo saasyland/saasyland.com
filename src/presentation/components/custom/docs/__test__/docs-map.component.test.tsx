@@ -7,7 +7,7 @@ import { FrameworkProvider } from "fumadocs-core/framework"
 import type { Root } from "fumadocs-core/page-tree"
 import { beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { DocsMap, SectionPages } from "~/src/presentation/components/custom/docs-map"
+import { DocsMap, SectionPages } from "~/src/presentation/components/custom/docs/docs-map"
 
 const TREE: Root = {
   children: [

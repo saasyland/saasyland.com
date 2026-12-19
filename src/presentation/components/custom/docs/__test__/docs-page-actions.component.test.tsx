@@ -7,7 +7,7 @@ import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/r
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
-import { DOCS_PAGE_ASSISTANTS_ID, DocsPageActions } from "~/src/presentation/components/custom/docs-page-actions"
+import { DOCS_PAGE_ASSISTANTS_ID, DocsPageActions } from "~/src/presentation/components/custom/docs/docs-page-actions"
 
 import germanMessages from "~/messages/de-DE/fumadocs.json"
 import { APP_URL } from "~/src/presentation/branding"

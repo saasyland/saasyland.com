@@ -5,7 +5,7 @@ import { expect, it } from "vite-plus/test"
 
 import { renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { blogContent } from "~/src/presentation/components/custom/blog-content"
+import { blogContent } from "~/src/presentation/components/custom/blog/blog-content"
 
 const BlogContent = () => blogContent.useContent("post.mdx")
 

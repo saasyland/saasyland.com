@@ -13,6 +13,7 @@ import { useLicenseKey } from "~/src/hooks/use-license-key"
 
 import { CLI_COMMAND, CLI_SETUP_LINES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
+import { ADDRESS_TAGS } from "~/src/presentation/theme/rich-text-tags"
 
 import { cn } from "~/src/lib/cn"
 
@@ -20,7 +21,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "~/src
 import { Progress, ProgressLabel } from "~/src/presentation/components/shadcn/progress"
 import { Spinner } from "~/src/presentation/components/shadcn/spinner"
 
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { CommandLine } from "~/src/presentation/components/custom/app/command-line"
 import { LicenseKeyDelayed } from "~/src/presentation/components/custom/app/license-key-delayed"
 

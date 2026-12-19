@@ -7,7 +7,7 @@ import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.con
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
-import { ChangelogDays, ChangelogLinks, type ChangelogLinksProps } from "~/src/presentation/components/custom/changelog-links"
+import { ChangelogDays, ChangelogLinks, type ChangelogLinksProps } from "~/src/presentation/components/custom/changelog/changelog-links"
 
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 

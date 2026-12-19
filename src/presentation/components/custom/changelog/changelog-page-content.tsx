@@ -4,7 +4,7 @@ import { CHANGELOG_PAGES } from "virtual:changelog-pages"
 
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 
-import { DocsArticle, type DocsArticleToc } from "~/src/presentation/components/custom/docs-content"
+import { DocsArticle, type DocsArticleToc } from "~/src/presentation/components/custom/docs/docs-content"
 import { mdxComponents } from "~/src/presentation/components/custom/mdx"
 
 type ChangelogPageModule = Awaited<ReturnType<(typeof CHANGELOG_PAGES)[string]>>

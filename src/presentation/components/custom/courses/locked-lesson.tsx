@@ -20,9 +20,10 @@ import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
+import { ADDRESS_TAGS } from "~/src/presentation/theme/rich-text-tags"
+
 import { cn } from "~/src/lib/cn"
 
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
 import { CtaLink } from "~/src/presentation/components/custom/cta-link"
 

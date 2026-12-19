@@ -18,6 +18,7 @@ import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 import { useEmailVerification } from "~/src/hooks/use-email-verification"
 
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
+import { ADDRESS_TAGS } from "~/src/presentation/theme/rich-text-tags"
 
 import { cn } from "~/src/lib/cn"
 
@@ -25,7 +26,6 @@ import { Button, buttonVariants } from "~/src/presentation/components/shadcn/but
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
 import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"

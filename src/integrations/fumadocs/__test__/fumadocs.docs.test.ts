@@ -54,8 +54,8 @@ const { loadDocsPages, preload } = vi.hoisted(() => {
 })
 
 vi.mock("virtual:content-indexes", () => ({ loadDocsPages }))
-vi.mock("~/src/presentation/components/custom/docs-content", () => ({ docsContent: { preload } }))
-vi.mock("~/src/presentation/components/custom/changelog-page", () => ({ changelogPage: { preload } }))
+vi.mock("~/src/presentation/components/custom/docs/docs-content", () => ({ docsContent: { preload } }))
+vi.mock("~/src/presentation/components/custom/changelog/changelog-page-content", () => ({ changelogPage: { preload } }))
 
 afterEach(() => {
   vi.clearAllMocks()

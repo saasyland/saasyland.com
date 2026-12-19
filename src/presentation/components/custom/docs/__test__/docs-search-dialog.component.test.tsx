@@ -17,7 +17,7 @@ import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { useFumadocsI18n } from "~/src/hooks/use-fumadocs-i18n"
 
-import { DocsSearchDialog } from "~/src/presentation/components/custom/docs-search-dialog"
+import { DocsSearchDialog } from "~/src/presentation/components/custom/docs/docs-search-dialog"
 
 import englishFumadocs from "~/messages/en-US/fumadocs.json"
 import polishFumadocs from "~/messages/pl-PL/fumadocs.json"

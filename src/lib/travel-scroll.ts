@@ -23,3 +23,14 @@ export const holdScrollAnchoring = (): void => {
   document.documentElement.style.setProperty(ANCHORING, "none")
   globalThis.addEventListener("scrollend", releaseScrollAnchoring, { once: true })
 }
+
+export const returnToTop = (): void => {
+  holdScrollAnchoring()
+  globalThis.scrollTo({ behavior: travelScroll().behavior, top: 0 })
+
+  const heading = document.querySelector("h1")
+  if (heading) {
+    heading.tabIndex = -1
+    heading.focus({ preventScroll: true })
+  }
+}

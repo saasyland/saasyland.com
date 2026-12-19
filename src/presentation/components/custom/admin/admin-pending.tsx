@@ -77,7 +77,7 @@ export const AdminPending = (): JSX.Element => {
     <div className="flex h-svh w-full overflow-hidden">
       <AdminSidebarPending />
       <div className="relative flex min-h-0 w-full flex-1 flex-col overflow-hidden bg-background">
-        <Background className="z-[-1]" glow={false} />
+        <Background className="z-[-1]" />
         <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-border bg-background/80 px-3 backdrop-blur-xl md:px-5">
           <div className="flex min-w-0 items-center gap-2">
             <div className="-ml-1 flex size-7 shrink-0 items-center justify-center">

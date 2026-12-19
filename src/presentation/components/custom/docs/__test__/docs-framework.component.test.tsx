@@ -4,7 +4,7 @@ import { Link, useParams, usePathname, useRouter } from "fumadocs-core/framework
 import { TanstackProvider } from "fumadocs-core/framework/tanstack"
 import { expect, it } from "vite-plus/test"
 
-import { DocsFramework, docsPathname } from "~/src/presentation/components/custom/docs-framework"
+import { DocsFramework, docsPathname } from "~/src/presentation/components/custom/docs/docs-framework"
 
 import { ROUTES } from "~/src/routes"
 

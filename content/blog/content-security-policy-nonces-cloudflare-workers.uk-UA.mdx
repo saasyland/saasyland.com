@@ -410,7 +410,7 @@ const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOv
 **Партнерський піксель завантажуватиметься завдяки `'strict-dynamic'`.** Щойно відкриється партнерська програма, під час візиту з реферальним параметром React рендеритиме піксель Affonso після гідратації; доти він не рендерить нічого:
 
 ```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
-return <script async data-affonso={programId} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
+return <script async data-affonso={programId.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
 React вставляє цей елемент зі скрипта, який уже виконується з nonce, тож елемент не вставлений парсером, і `'strict-dynamic'` дає йому завантажитися без хоста пікселя в списку дозволених. Те саме правило охоплює чанки маршрутів, які імпортує TanStack Router, і blob-воркер canvas-confetti.

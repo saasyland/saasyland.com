@@ -7,19 +7,12 @@ import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
 import { KEYBOARD_SHORTCUTS } from "~/src/data/navigation"
 import { MODIFIER_KEY, SHORTCUT_SCOPES } from "~/src/data/navigation.constants"
 
+import { isHelpKey } from "~/src/lib/keyboard-shortcuts"
+
 import { Dialog, DialogDescription, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 import { Kbd, KbdGroup } from "~/src/presentation/components/shadcn/kbd"
 
 import { ModifierKey } from "~/src/presentation/components/custom/modifier-key"
-
-const HELP_KEY = "?"
-
-const TEXT_FIELDS = "input, select, textarea, [contenteditable]:not([contenteditable='false'])"
-
-const typesText = (target: EventTarget | null): boolean => target instanceof Element && Boolean(target.closest(TEXT_FIELDS))
-
-const isHelpKey = (event: KeyboardEvent): boolean =>
-  event.key === HELP_KEY && !event.metaKey && !event.ctrlKey && !event.altKey && !typesText(event.target)
 
 export const ShortcutKeys = ({ keys }: { readonly keys: readonly string[] }): JSX.Element => (
   <KbdGroup>

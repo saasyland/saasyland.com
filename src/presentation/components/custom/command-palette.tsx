@@ -10,6 +10,8 @@ import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
 import { KEYBOARD_SHORTCUTS } from "~/src/data/navigation"
 import { PALETTE_KEY, SHORTCUT_SCOPE } from "~/src/data/navigation.constants"
 
+import { isPaletteKey } from "~/src/lib/keyboard-shortcuts"
+
 import { CommandDialog, CommandEmpty, CommandItem, CommandList, CommandShortcut } from "~/src/presentation/components/shadcn/command"
 import { Kbd, KbdGroup } from "~/src/presentation/components/shadcn/kbd"
 
@@ -32,8 +34,6 @@ const opened = (session: PaletteSession): PaletteSession => ({ id: session.id + 
 const closed = (session: PaletteSession): PaletteSession => ({ id: session.id, isOpen: false })
 
 const toggled = (session: PaletteSession): PaletteSession => (session.isOpen ? closed(session) : opened(session))
-
-const isPaletteKey = (event: KeyboardEvent): boolean => event.key.toUpperCase() === PALETTE_KEY && (event.metaKey || event.ctrlKey)
 
 interface PaletteNavigation {
   readonly open: (target: NavigateOptions) => void

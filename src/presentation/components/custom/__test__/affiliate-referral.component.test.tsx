@@ -1,9 +1,12 @@
+import { hydrateRoot } from "react-dom/client"
+import { renderToString } from "react-dom/server"
+
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { RouterProvider, createMemoryHistory, createRoute, createRouter } from "@tanstack/react-router"
-import { act, render, waitFor } from "@testing-library/react"
+import { act, render, screen, waitFor } from "@testing-library/react"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
-import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+import { TestProviders, createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
 import { TranslationsProvider } from "~/src/providers/translations-provider"
 
@@ -31,10 +34,19 @@ vi.mock(import("~/src/data/affiliates"), async (importOriginal) => ({
 
 const PROGRAM_ID = "cmh7q6ayf0000jz08program"
 const PIXEL_SELECTOR = `script[src="${AFFONSO.PIXEL_URL}"]`
+const REFERRAL_VISIT = "/?via=jane"
+const PAGE_TEXT = "Page content"
 
 const visit = (path: string): void => {
   renderWithRouter({ router: createTestRouter({ path }), ui: <AffiliateReferral /> })
 }
+
+const page = (path: string) => (
+  <TestProviders queryClient={new QueryClient({ defaultOptions: { queries: { retry: false } } })} router={createTestRouter({ path })}>
+    <AffiliateReferral />
+    <p>{PAGE_TEXT}</p>
+  </TestProviders>
+)
 
 const programId = (value: string | undefined) => vi.spyOn(affonsoProgram, "getAffonsoProgramId").mockResolvedValue(value)
 
@@ -91,6 +103,44 @@ describe("affiliate referral", () => {
     visit("/?via=jane")
 
     expect(getProgramId).not.toHaveBeenCalled()
+    expect(document.querySelector(PIXEL_SELECTOR)).toBeNull()
+  })
+
+  it("asks the server nothing while the Worker renders a referral visit", () => {
+    const getProgramId = programId(PROGRAM_ID)
+
+    expect(renderToString(page(REFERRAL_VISIT))).not.toContain(AFFONSO.PIXEL_URL)
+    expect(getProgramId).not.toHaveBeenCalled()
+  })
+
+  it("hydrates a prerendered page on a referral visit without a mismatch, and asks for the programme only then", async () => {
+    const getProgramId = programId(undefined)
+    const container = document.createElement("div")
+    document.body.replaceChildren(container)
+    container.innerHTML = renderToString(page(ROUTES.HOME))
+    const onRecoverableError = vi.fn<() => void>()
+
+    const root = hydrateRoot(container, page(REFERRAL_VISIT), { onRecoverableError })
+
+    await waitFor(() => {
+      expect(getProgramId).toHaveBeenCalledOnce()
+    })
+    expect(onRecoverableError).not.toHaveBeenCalled()
+    expect(container).toHaveTextContent(PAGE_TEXT)
+    act(() => {
+      root.unmount()
+    })
+    container.remove()
+  })
+
+  it("keeps the page and loads no script when the programme request fails", async () => {
+    const getProgramId = vi.spyOn(affonsoProgram, "getAffonsoProgramId").mockRejectedValue(new Error("network"))
+    render(page(REFERRAL_VISIT))
+
+    await waitFor(() => {
+      expect(getProgramId).toHaveBeenCalledOnce()
+    })
+    expect(screen.getByText(PAGE_TEXT)).toBeVisible()
     expect(document.querySelector(PIXEL_SELECTOR)).toBeNull()
   })
 

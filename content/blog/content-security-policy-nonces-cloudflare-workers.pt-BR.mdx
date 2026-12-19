@@ -412,7 +412,7 @@ O pacote faz parte do bundle, então o `'strict-dynamic'` confia no chunk dele c
 **O pixel de afiliados vai carregar por meio de `'strict-dynamic'`.** Quando o programa de afiliados abrir, o React vai renderizar o pixel do Affonso depois da hidratação em uma visita com um parâmetro de indicação; até lá, ele não renderiza nada:
 
 ```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
-return <script async data-affonso={programId} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
+return <script async data-affonso={programId.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
 O React insere esse elemento a partir de um script que já roda com o nonce, então ele não é inserido pelo parser, e `'strict-dynamic'` permite que ele carregue sem o host do pixel em uma lista de permissões. A mesma regra cobre os chunks de rota que o TanStack Router importa e o worker de blob do canvas-confetti.

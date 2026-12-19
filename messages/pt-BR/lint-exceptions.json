@@ -104,7 +104,7 @@
     "use-before-define": "A página de uma rota lê <code>Route</code>, que a convenção de rotas declara abaixo dela; um uso antes da declaração no mesmo escopo continua sendo apontado.",
     "void-statement": "<code>void</code> marca uma promise deixada rodando de propósito, como pede <code>typescript/no-floating-promises</code>; <code>void</code> dentro de uma expressão continua sendo apontado.",
     "void-type-arguments": "Ela aponta <code>void</code> como argumento de tipo de uma chamada, o que o typescript-eslint permite, como em uma promise resolvida sem valor, e como variáveis de uma mutation do TanStack Query que não recebe nenhuma.",
-    "worker-logs": "Esses módulos do Worker registram falhas com <code>console.error</code> e <code>console.warn</code>, que o Workers Logs coleta; qualquer outra chamada ao console é apontada.",
+    "worker-logs": "O Worker registra com <code>console.error</code>, <code>console.warn</code> e <code>console.info</code>, porque o Workers Logs grava o método do console como o nível do evento: a referência de Tail Workers da Cloudflare define o <code>level</code> de um log como a função de console chamada. <code>console.log</code> e os demais métodos continuam apontados, então todo log informa seu nível.",
     "zero-and-one": "<code>0</code> e <code>1</code> se leem sozinhos; qualquer outro número é uma constante nomeada.",
     "zod-catch": "Toma o <code>.catch()</code> do Zod pelo de uma promise, e o TanStack Query inicia uma consulta sem esperar por ela com <code>.catch(noop)</code>."
   }

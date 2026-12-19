@@ -1,5 +1,5 @@
 import { PROGRAM_FOLDERS } from "../programs.ts"
-import { BUILD_TIME_NODE_MODULES, HOOK_REGISTERING_TESTS, SYNC_NODE_MODULES, WORKER_LOG_FILES } from "./exception-files.ts"
+import { BUILD_TIME_NODE_MODULES, HOOK_REGISTERING_TESTS, SYNC_NODE_MODULES } from "./exception-files.ts"
 
 export const LINT_CRITERION = {
   CONTRADICTS: "contradicts",
@@ -363,10 +363,10 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
   },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,
-    options: [{ allow: ["error", "warn"] }],
+    options: [{ allow: ["error", "info", "warn"] }],
     reason: "worker-logs",
     rule: "no-console",
-    scope: WORKER_LOG_FILES,
+    scope: LINT_SCOPE.ALL,
   },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,

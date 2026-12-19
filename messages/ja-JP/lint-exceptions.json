@@ -104,7 +104,7 @@
     "use-before-define": "ルートのページは、ルートの規約でその下に宣言する <code>Route</code> を読みます。同じスコープで宣言前に使うものは引き続き報告されます。",
     "void-statement": "<code>void</code> は、<code>typescript/no-floating-promises</code> が求めるとおり、意図的に走らせたままにする Promise を示します。式の中の <code>void</code> は引き続き報告されます。",
     "void-type-arguments": "typescript-eslint が許している、呼び出しの型引数としての <code>void</code> を報告します。値なしで解決するプロミスや、変数を取らない TanStack Query のミューテーションの変数がその例です。",
-    "worker-logs": "これらの Worker のモジュールは失敗を <code>console.error</code> と <code>console.warn</code> で記録し、Workers Logs がそれを集めます。それ以外のコンソール呼び出しはすべて報告されます。",
+    "worker-logs": "Worker は <code>console.error</code>、<code>console.warn</code>、<code>console.info</code> でログを出します。Workers Logs はコンソールのメソッドをイベントのレベルとして記録するためで、Cloudflare の Tail Worker のリファレンスは、ログの <code>level</code> を呼び出されたコンソール関数と定義しています。<code>console.log</code> とその他のメソッドは引き続き報告されるので、どのログもレベルを明示します。",
     "zero-and-one": "<code>0</code> と <code>1</code> はそのまま読めます。それ以外の数はすべて名前付き定数です。",
     "zod-catch": "Zod の <code>.catch()</code> を Promise のものと取り違え、TanStack Query は <code>.catch(noop)</code> で待たずにクエリを始めます。"
   }

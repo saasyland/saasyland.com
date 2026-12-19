@@ -104,7 +104,7 @@
     "use-before-define": "Strona trasy czyta <code>Route</code>, które konwencja tras deklaruje pod nią; użycie przed deklaracją w tym samym zakresie nadal jest zgłaszane.",
     "void-statement": "<code>void</code> oznacza obietnicę celowo pozostawioną do wykonania, jak wymaga <code>typescript/no-floating-promises</code>; <code>void</code> wewnątrz wyrażenia nadal jest zgłaszane.",
     "void-type-arguments": "Zgłasza <code>void</code> jako argument typu wywołania, na który typescript-eslint pozwala, na przykład przy obietnicy spełnianej bez wartości, i jako zmienne mutacji TanStack Query, która żadnych nie przyjmuje.",
-    "worker-logs": "Te moduły Workera zapisują błędy przez <code>console.error</code> i <code>console.warn</code>, które zbiera Workers Logs; każde inne wywołanie konsoli jest zgłaszane.",
+    "worker-logs": "Worker zapisuje logi przez <code>console.error</code>, <code>console.warn</code> i <code>console.info</code>, bo Workers Logs zapisuje metodę konsoli jako poziom zdarzenia: dokumentacja Tail Workers Cloudflare definiuje <code>level</code> logu jako wywołaną funkcję konsoli. <code>console.log</code> i pozostałe metody są nadal zgłaszane, więc każdy log podaje swój poziom.",
     "zero-and-one": "<code>0</code> i <code>1</code> znaczą same siebie; każda inna liczba jest nazwaną stałą.",
     "zod-catch": "Bierze <code>.catch()</code> z Zoda za metodę obietnicy, a TanStack Query uruchamia zapytanie bez czekania na nie przez <code>.catch(noop)</code>."
   }

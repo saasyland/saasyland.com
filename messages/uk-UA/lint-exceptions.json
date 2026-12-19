@@ -104,7 +104,7 @@
     "use-before-define": "Сторінка маршруту читає <code>Route</code>, яке конвенція маршрутів оголошує нижче; використання до оголошення в тій самій області видимості й далі позначається.",
     "void-statement": "<code>void</code> позначає проміс, який навмисно залишено виконуватися, як вимагає <code>typescript/no-floating-promises</code>; <code>void</code> усередині виразу й далі позначається.",
     "void-type-arguments": "Правило повідомляє про <code>void</code> як аргумент типу виклику, який typescript-eslint дозволяє, як-от у проміса, виконаного без значення, і як змінні мутації TanStack Query, що їх не приймає.",
-    "worker-logs": "Ці модулі Worker записують збої через <code>console.error</code> і <code>console.warn</code>, які збирає Workers Logs; про будь-який інший виклик консолі правило повідомляє.",
+    "worker-logs": "Worker записує логи через <code>console.error</code>, <code>console.warn</code> і <code>console.info</code>, бо Workers Logs зберігає метод консолі як рівень події: довідник Tail Workers від Cloudflare визначає <code>level</code> логу як викликану функцію консолі. Про <code>console.log</code> та інші методи правило й далі повідомляє, тож кожен лог називає свій рівень.",
     "zero-and-one": "<code>0</code> і <code>1</code> читаються самі по собі; будь-яке інше число є іменованою константою.",
     "zod-catch": "Сприймає <code>.catch()</code> з Zod як метод промісу, а TanStack Query запускає запит без очікування через <code>.catch(noop)</code>."
   }

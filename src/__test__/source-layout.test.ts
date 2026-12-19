@@ -89,6 +89,7 @@ const COMPONENT_HELPERS_PENDING: ReadonlySet<string> = new Set([
   "src/presentation/components/custom/admin/courses/curriculum-editor.tsx",
   "src/presentation/components/custom/admin/courses/file-attachment-dialog.tsx",
   "src/presentation/components/custom/admin/courses/import-courses-dialog.tsx",
+  "src/presentation/components/custom/admin/courses/lesson-dialog.tsx",
   "src/presentation/components/custom/admin/courses/lesson-form.tsx",
   "src/presentation/components/custom/admin/courses/lesson-video.tsx",
   "src/presentation/components/custom/admin/courses/video-picker-dialog.tsx",

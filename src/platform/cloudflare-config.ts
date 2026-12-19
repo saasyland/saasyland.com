@@ -19,6 +19,8 @@ export const DATABASE_BINDING = "DB"
 const LOCAL_FLAG = "--local"
 const PERSIST_FLAG = "--persist-to"
 
+const resourceSchema = zod.string()
+
 export const readWorker = (mode: string) => worker({ isPreview: false, mode })
 
 const bindingsOf = (mode: string) => Object.entries(readWorker(mode).env)
@@ -34,11 +36,11 @@ export const textValues = (mode: string): Record<string, string> =>
 export const resourceIds = (mode: string): { readonly binding: string; readonly resource: string }[] =>
   bindingsOf(mode).flatMap(([binding, value]) => {
     if (value.type === BINDING_TYPE.D1 || value.type === BINDING_TYPE.KV) {
-      return [{ binding, resource: value.id ?? "" }]
+      return [{ binding, resource: resourceSchema.parse(value.id) }]
     }
 
     if (value.type === BINDING_TYPE.R2) {
-      return [{ binding, resource: value.name ?? "" }]
+      return [{ binding, resource: resourceSchema.parse(value.name) }]
     }
 
     return []
@@ -57,7 +59,7 @@ export const bucketName = ({ binding, mode }: { readonly binding: string; readon
 
 export const databaseId = (mode: string): string => resourceOf({ binding: DATABASE_BINDING, mode })
 
-export const databaseName = (mode: string): string => zod.string().parse(readWorker(mode).env[DATABASE_BINDING].name)
+export const databaseName = (mode: string): string => resourceSchema.parse(readWorker(mode).env[DATABASE_BINDING].name)
 
 export const bucketNames = (binding: string): (readonly [mode: string, bucket: string])[] =>
   Object.values(ENVIRONMENT).map((mode) => [mode, bucketName({ binding, mode })] as const)

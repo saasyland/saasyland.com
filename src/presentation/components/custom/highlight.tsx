@@ -7,6 +7,7 @@ import * as m from "motion/react-m"
 import { PRESS } from "~/src/integrations/motion/motion.constants"
 
 import { cn } from "~/src/lib/cn"
+import { focusLeft } from "~/src/lib/focus"
 
 type HighlightElement = "div" | "dl" | "ol" | "ul"
 
@@ -49,11 +50,9 @@ export const HighlightGroup = ({ children, className, element = "div", name, sty
   }
 
   const blur = (event: FocusEvent<HTMLElement>): void => {
-    if (event.relatedTarget instanceof Node && event.currentTarget.contains(event.relatedTarget)) {
-      return
+    if (focusLeft(event)) {
+      setFocused(undefined)
     }
-
-    setFocused(undefined)
   }
 
   if (element === "div") {

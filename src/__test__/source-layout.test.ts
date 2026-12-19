@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process"
 import { existsSync, globSync, readFileSync, readdirSync, statSync } from "node:fs"
 import { describe, expect, it } from "vite-plus/test"
+import type { ESTree } from "vite/rolldown/utils"
 
 import { SYSTEM_EXECUTABLE, systemExecutable } from "~/src/platform/executables"
 import { BINDING_KIND, type ModuleBinding, analyzeModule } from "~/src/platform/features/module-bindings"
@@ -62,6 +63,111 @@ const PRESENTATION_IMPORT = /^(?:~\/|(?:\.\.\/)+)src\/presentation\/|^lucide-rea
 const TOOLING_FOLDERS = ["e2e/", ...PROGRAM_FOLDERS.map((folder) => `${folder}/`)]
 
 const UNIT_TEST_FOLDER = "/__test__/"
+
+const CUSTOM_COMPONENT_FILES = globSync("src/presentation/components/custom/**/*.tsx")
+  .filter((file) => !file.includes(UNIT_TEST_FOLDER))
+  .toSorted(codeUnitOrder)
+
+const COMPONENT_NAME = /^[A-Z](?=.*[a-z])/u
+
+const COLUMNS_FILE = "-columns.tsx"
+
+const COLUMN_HOOK = /^use[A-Z]/u
+
+const COMPONENT_HELPERS_PENDING: ReadonlySet<string> = new Set([
+  "src/presentation/components/custom/admin/admin-command-palette.tsx",
+  "src/presentation/components/custom/admin/admin-sidebar.tsx",
+  "src/presentation/components/custom/admin/analytics/sales-funnel.tsx",
+  "src/presentation/components/custom/admin/blog/blog-post-columns.tsx",
+  "src/presentation/components/custom/admin/blog/post-body-editor.tsx",
+  "src/presentation/components/custom/admin/blog/post-editor.tsx",
+  "src/presentation/components/custom/admin/blog/post-publish-status.tsx",
+  "src/presentation/components/custom/admin/business-profile-card.tsx",
+  "src/presentation/components/custom/admin/courses/course-cover-card.tsx",
+  "src/presentation/components/custom/admin/courses/course-fields.tsx",
+  "src/presentation/components/custom/admin/courses/course-form.tsx",
+  "src/presentation/components/custom/admin/courses/curriculum-editor.tsx",
+  "src/presentation/components/custom/admin/courses/file-attachment-dialog.tsx",
+  "src/presentation/components/custom/admin/courses/import-courses-dialog.tsx",
+  "src/presentation/components/custom/admin/courses/lesson-form.tsx",
+  "src/presentation/components/custom/admin/courses/lesson-video.tsx",
+  "src/presentation/components/custom/admin/courses/video-picker-dialog.tsx",
+  "src/presentation/components/custom/admin/dashboard/stats.tsx",
+  "src/presentation/components/custom/admin/newsletter/newsletter-issue-form.tsx",
+  "src/presentation/components/custom/admin/payments/customer-columns.tsx",
+  "src/presentation/components/custom/admin/payments/order-columns.tsx",
+  "src/presentation/components/custom/admin/payments/refund-order-dialog.tsx",
+  "src/presentation/components/custom/admin/products/polar-discount-dialog.tsx",
+  "src/presentation/components/custom/admin/products/polar-product-columns.tsx",
+  "src/presentation/components/custom/admin/products/polar-product-dialog.tsx",
+  "src/presentation/components/custom/admin/users/audit-log-columns.tsx",
+  "src/presentation/components/custom/app/app-command-palette.tsx",
+  "src/presentation/components/custom/app/license-card.tsx",
+  "src/presentation/components/custom/app/license-overview.tsx",
+  "src/presentation/components/custom/app/license-pending.tsx",
+  "src/presentation/components/custom/app/license-summary.tsx",
+  "src/presentation/components/custom/app/quick-start.tsx",
+  "src/presentation/components/custom/app/support-perks.tsx",
+  "src/presentation/components/custom/auth/email-suggestion.tsx",
+  "src/presentation/components/custom/auth/oauth-buttons.tsx",
+  "src/presentation/components/custom/auth/sign-up-form.tsx",
+  "src/presentation/components/custom/auth/sign-up-intro-pending.tsx",
+  "src/presentation/components/custom/auth/verify-email-form.tsx",
+  "src/presentation/components/custom/back-to-top.tsx",
+  "src/presentation/components/custom/billing/billing-pending.tsx",
+  "src/presentation/components/custom/billing/recent-orders.tsx",
+  "src/presentation/components/custom/blog-content.tsx",
+  "src/presentation/components/custom/blog/compared-posts.tsx",
+  "src/presentation/components/custom/blog/post-archive.tsx",
+  "src/presentation/components/custom/blog/post-facts.tsx",
+  "src/presentation/components/custom/blog/post-meta.tsx",
+  "src/presentation/components/custom/blog/post-share.tsx",
+  "src/presentation/components/custom/changelog-page.tsx",
+  "src/presentation/components/custom/changelog-pager.tsx",
+  "src/presentation/components/custom/cli-roadmap.tsx",
+  "src/presentation/components/custom/command-palette.tsx",
+  "src/presentation/components/custom/courses/continue-learning.tsx",
+  "src/presentation/components/custom/courses/course-commands.tsx",
+  "src/presentation/components/custom/courses/courses-pending.tsx",
+  "src/presentation/components/custom/courses/curriculum.tsx",
+  "src/presentation/components/custom/courses/locked-lesson.tsx",
+  "src/presentation/components/custom/data-grid-column-menu.tsx",
+  "src/presentation/components/custom/data-grid-filter.tsx",
+  "src/presentation/components/custom/data-grid-table.tsx",
+  "src/presentation/components/custom/data-grid-toolbar.tsx",
+  "src/presentation/components/custom/data-grid.tsx",
+  "src/presentation/components/custom/docs-content.tsx",
+  "src/presentation/components/custom/docs-framework.tsx",
+  "src/presentation/components/custom/docs-map.tsx",
+  "src/presentation/components/custom/docs-page-actions.tsx",
+  "src/presentation/components/custom/docs-search-dialog.tsx",
+  "src/presentation/components/custom/document-head.tsx",
+  "src/presentation/components/custom/feature-check.tsx",
+  "src/presentation/components/custom/keyboard-shortcuts.tsx",
+  "src/presentation/components/custom/landing-page/components/cli-configurator.tsx",
+  "src/presentation/components/custom/landing-page/components/concept-loop.tsx",
+  "src/presentation/components/custom/landing-page/components/course-showcase.tsx",
+  "src/presentation/components/custom/landing-page/components/reveal.tsx",
+  "src/presentation/components/custom/landing-page/sections/cli-section.tsx",
+  "src/presentation/components/custom/landing-page/sections/landing-sections.tsx",
+  "src/presentation/components/custom/landing-page/sections/notes-section.tsx",
+  "src/presentation/components/custom/locale/locale-suggestion.tsx",
+  "src/presentation/components/custom/mdx-heading.tsx",
+  "src/presentation/components/custom/mobile-menu.tsx",
+  "src/presentation/components/custom/navigation.tsx",
+  "src/presentation/components/custom/offline-banner.tsx",
+  "src/presentation/components/custom/preferences-card.tsx",
+  "src/presentation/components/custom/pricing.tsx",
+  "src/presentation/components/custom/repository-fact.tsx",
+  "src/presentation/components/custom/settings/password-card.tsx",
+  "src/presentation/components/custom/settings/session-row.tsx",
+  "src/presentation/components/custom/settings/settings-pending.tsx",
+  "src/presentation/components/custom/settings/settings-tabs.tsx",
+  "src/presentation/components/custom/settings/two-factor-qr-code.tsx",
+  "src/presentation/components/custom/settings/two-factor-verify-step.tsx",
+  "src/presentation/components/custom/skill-file.tsx",
+  "src/presentation/components/custom/table-of-contents.tsx",
+])
 
 const TAILWIND_UTILITIES = [
   "bg",
@@ -205,6 +311,34 @@ const exportedValuesOf = (file: string): ExportedValue[] =>
 const isCodeExport = ({ kind }: ExportedValue): boolean =>
   kind === "FunctionDeclaration" || kind === "ClassDeclaration" || FUNCTION_NODES.has(kind)
 
+const unwrapped = (node: ESTree.Expression | null): ESTree.Expression | null => {
+  if (node !== null && (node.type === "TSAsExpression" || node.type === "TSSatisfiesExpression")) {
+    return unwrapped(node.expression)
+  }
+
+  return node
+}
+
+const functionsDeclaredBy = (statement: Node): string[] => {
+  const declaration = statement.type === "ExportNamedDeclaration" ? statement.declaration : statement
+  if (declaration?.type === "FunctionDeclaration") {
+    return [declaration.id?.name ?? ""]
+  }
+
+  if (declaration?.type === "VariableDeclaration") {
+    return declaration.declarations.flatMap((declarator) =>
+      declarator.id.type === "Identifier" && FUNCTION_NODES.has(unwrapped(declarator.init)?.type ?? "") ? [declarator.id.name] : [],
+    )
+  }
+
+  return []
+}
+
+const helpersOf = (file: string): string[] =>
+  analyzeModule({ file, source: readFileSync(file, "utf8") })
+    .program.body.flatMap((statement: Node) => functionsDeclaredBy(statement))
+    .filter((name) => !COMPONENT_NAME.test(name) && !(file.endsWith(COLUMNS_FILE) && COLUMN_HOOK.test(name)))
+
 const importsOf = (file: string): string[] => {
   const { imports, program } = analyzeModule({ file, source: readFileSync(file, "utf8") })
   const statements = program.body.flatMap((statement) => {
@@ -322,5 +456,17 @@ describe("the source layout", () => {
         .filter(({ readers: files }) => files.every((reader) => TOOLING_FOLDERS.some((folder) => reader.startsWith(folder))))
         .map(({ file }) => file),
     ).toStrictEqual([])
+  })
+  it("keeps every function but the component out of a component file, so a helper lives in src/lib, a utils file or src/hooks and nowhere else", () => {
+    const withHelpers = CUSTOM_COMPONENT_FILES.flatMap((file) => {
+      const helpers = helpersOf(file)
+
+      return helpers.length > 0 ? [{ file, helpers }] : []
+    })
+
+    expect(
+      withHelpers.filter(({ file }) => !COMPONENT_HELPERS_PENDING.has(file)).map(({ file, helpers }) => `${file}: ${helpers.join(", ")}`),
+    ).toStrictEqual([])
+    expect([...COMPONENT_HELPERS_PENDING].filter((file) => !withHelpers.some((entry) => entry.file === file))).toStrictEqual([])
   })
 })

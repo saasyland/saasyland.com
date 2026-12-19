@@ -85,7 +85,7 @@ export const ChapterDialog = ({ chapter, courseId, isOpen, onOpenChange }: Chapt
   const errorMessage = useErrorMessage()
 ```
 
-- A file holds one component, named after the file and declared as `export const Name = (...): JSX.Element =>`. A component that can render nothing returns `JSX.Element | undefined`. A helper component is a file of its own beside the one that renders it, even when nothing else renders it, and components that belong together share a folder, as [Files and naming](/docs/conventions/files-and-naming) says. A route file holds its one page or layout component, and the shadcn primitives keep the shape the shadcn CLI writes.
+- A file holds one component, named after the file and declared as `export const Name = (...): JSX.Element =>`. A component that can render nothing returns `JSX.Element | undefined`. A helper component is a file of its own beside the one that renders it, even when nothing else renders it, and components that belong together share a folder, as [Files and naming](/docs/conventions/files-and-naming) says. A route file holds its one page or layout component, and the shadcn primitives keep the shape the shadcn CLI writes. In `src/presentation/components/custom`, nothing else is declared beside the component: any other function lives in `src/lib`, a utils file or `src/hooks`.
 - Props are `readonly`, in a `<Name>Props` interface above the component, or inline when there is a single prop, and their types start from React's, as the next section says.
 - Hooks come first, in the order and spacing described in [Code style](/docs/conventions/code-style), then local callbacks, then the JSX.
 - Choices between two pieces of JSX use `&&` pairs or an early return, never a multi-line ternary.

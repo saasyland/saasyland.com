@@ -137,14 +137,14 @@ const holdsNothing = async ({
     return false
   }
 
-  const [sessions, orders, licenses, subscriptions] = await Promise.all([
-    context.internalAdapter.listSessions(user.id),
+  const holdings = await Promise.all([
+    context.internalAdapter.listSessions(user.id).then(({ length }) => length),
     db.$count(order, eq(order.userId, user.id)),
     db.$count(license, eq(license.userId, user.id)),
     db.$count(subscription, eq(subscription.userId, user.id)),
   ])
 
-  return sessions.length + orders + licenses + subscriptions === 0
+  return holdings.every((held) => held === 0)
 }
 
 const bindRepeatedSignUp = async ({

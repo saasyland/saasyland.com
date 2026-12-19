@@ -62,7 +62,7 @@ const BREAKDOWN_PENDING_COLUMNS = [
 
 export const TrafficBreakdownPending = (): JSX.Element => (
   <div className="flex flex-col gap-2">
-    <div className="flex h-8 w-fit gap-1 rounded-md bg-muted p-[3px]">
+    <div className="flex h-8 w-fit gap-1 rounded-md bg-muted p-0.75">
       {TRAFFIC_BREAKDOWNS.map((breakdown) => (
         <Skeleton className="h-full w-20 rounded-sm" key={breakdown} />
       ))}

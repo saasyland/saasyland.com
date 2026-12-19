@@ -87,10 +87,10 @@ const pinningOf = <TData extends DataGridRow>(column: Column<DataGridFeatures, T
 
   return {
     className: cn({
-      "end-(--grid-pin-inset)": pinned === DATA_GRID_PIN.END,
       "grid-end-edge border-l border-l-border": isEndEdge,
       "grid-start-edge border-r border-r-border": isStartEdge,
-      "start-(--grid-pin-inset)": pinned === DATA_GRID_PIN.START,
+      "inset-e-(--grid-pin-inset)": pinned === DATA_GRID_PIN.END,
+      "inset-s-(--grid-pin-inset)": pinned === DATA_GRID_PIN.START,
       sticky: pinned !== false,
     }),
     isPinned: pinned !== false,

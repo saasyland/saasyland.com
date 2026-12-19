@@ -172,7 +172,7 @@ const DropdownMenuSubContent = ({
 }: ComponentProps<typeof DropdownMenu>) => (
   <DropdownMenu
     className={cn(
-      "w-auto min-w-[96px] rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 animation-duration-100",
+      "w-auto min-w-24 rounded-lg bg-popover p-1 text-popover-foreground shadow-lg ring-1 ring-foreground/10 animation-duration-100",
       className,
     )}
     crossOffset={crossOffset}

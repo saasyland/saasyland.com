@@ -4,6 +4,7 @@ import * as zod from "zod"
 
 import { LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
+import { TAILWIND_STYLESHEET } from "~/src/platform/lint/tailwind-plugin"
 import { LOCAL_STATE } from "~/src/platform/local-server"
 
 import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
@@ -171,6 +172,16 @@ describe("the Sonar rules", () => {
       options: ["expect.requireAssertions"],
     })
     expect(test.expect.requireAssertions).toBe(true)
+  })
+})
+
+const tailwindFormatSchema = zod.object({ sortTailwindcss: zod.object({ stylesheet: zod.string() }) })
+
+describe("the Tailwind classes", () => {
+  it("lints them against the stylesheet the formatter sorts them with", () => {
+    const { fmt } = zod.object({ fmt: tailwindFormatSchema }).parse(viteConfig({ command: "build", mode: ENVIRONMENT.TEST }))
+
+    expect(fmt.sortTailwindcss.stylesheet).toBe(TAILWIND_STYLESHEET)
   })
 })
 

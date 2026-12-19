@@ -142,7 +142,7 @@ export const TableOfContents = ({ className, items }: TableOfContentsProps): JSX
     <div className={cn("custom-scrollbar relative overflow-y-auto overscroll-contain pr-3", className)} ref={track}>
       <span
         aria-hidden
-        className="pointer-events-none absolute top-0 left-0 h-px w-px origin-top translate-y-(--thumb-top) scale-y-[var(--thumb-height,0)] bg-ring"
+        className="pointer-events-none absolute top-0 left-0 h-px w-px origin-top translate-y-(--thumb-top) scale-y-(--thumb-height,0) bg-ring"
       />
       <ul>
         {items.map((item, link) => (

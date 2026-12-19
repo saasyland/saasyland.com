@@ -1,0 +1,1 @@
+- Fixed: a request that fails before the app renders it gets a `500` from the site itself with every security header, instead of Cloudflare's error page, and the log names the request's method and path. A scheduled task that fails is logged with its schedule without stopping the others ([Local debugging](/docs/guides/local-debugging)).

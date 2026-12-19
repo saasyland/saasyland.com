@@ -12,15 +12,16 @@ Il controllo degli accessi usa il plugin admin di Better Auth. `src/integrations
 ```ts title="src/integrations/better-auth/auth.access.ts"
 export const APP_STATEMENTS = {
   admin: ["access"],
+  analytics: ["read"],
   auditLog: ["read"],
   blog: ["read", "update", "publish"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
   license: ["assign", "resend", "revoke"],
   newsletter: ["read", "create", "send"],
-  order: ["read", "update", "refund"],
+  order: ["read", "refund"],
   page: ["update"],
-  product: ["create", "read", "update", "delete", "publish"],
+  product: ["create", "read", "update", "delete"],
   settings: ["manage"],
   video: ["read", "delete"],
 } as const
@@ -42,7 +43,7 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` elenca una dichiarazione per risorsa, ordinate per risorsa: `admin` e `settings` per la console di amministrazione e le sue impostazioni, `auditLog` per il suo [registro di controllo](/docs/features/users-admin#audit-log), `blog` per gli articoli del blog (`read` per l’elenco e l’editor, `update` per salvare una bozza e `publish` per aprirne la pull request), `newsletter` per gli iscritti e i numeri, `page` per l’anteprima della landing page sotto `/preview`, `product` per la pagina dei prodotti, che elenca il catalogo Polar, e per il modulo dei prodotti, `category` per i casi d’uso del modulo delle categorie, che nessuna schermata usa, `course` e `video` per i corsi e `order` per gli ordini. `license` copre gli [strumenti per le licenze](/docs/features/licences#licence-tools-in-the-admin) della console di amministrazione: assegnare un ordine a un account, inviare di nuovo una conferma d’acquisto e revocare una licenza.
+- `APP_STATEMENTS` elenca una dichiarazione per risorsa, ordinate per risorsa: `admin` e `settings` per la console di amministrazione e le sue impostazioni, `auditLog` per il suo [registro di controllo](/docs/features/users-admin#audit-log), `blog` per gli articoli del blog (`read` per l’elenco e l’editor, `update` per salvare una bozza e `publish` per aprirne la pull request), `newsletter` per gli iscritti e i numeri, `page` per l’anteprima della landing page sotto `/preview`, `product` per la pagina dei prodotti, che elenca il catalogo Polar, e per il modulo dei prodotti, `category` per i casi d’uso del modulo delle categorie, che nessuna schermata usa, `course` e `video` per i corsi, `order` per gli ordini e `analytics` per il traffico e i conteggi delle licenze. `license` copre gli [strumenti per le licenze](/docs/features/licences#licence-tools-in-the-admin) della console di amministrazione: assegnare un ordine a un account, inviare di nuovo una conferma d’acquisto e revocare una licenza.
 - I `defaultStatements` di Better Auth aggiungono le risorse `user` e `session` (ad esempio `user: ["list", "set-role", "ban", "impersonate", "delete"]` e `session: ["list", "revoke"]`).
 - `admin` riceve ogni dichiarazione e anche le dichiarazioni di amministrazione di Better Auth. `editor` riceve `admin`, `blog`, `category`, `course`, `newsletter`, `page` e `video`: un editore lavora al blog, ai corsi e alla newsletter nella console di amministrazione, apre l’anteprima della landing page e non raggiunge mai gli utenti, gli ordini, i prodotti o il profilo aziendale. A `customer`, il ruolo predefinito dei nuovi utenti, non ne viene concessa nessuna.
 - Una funzionalità che un progetto esclude porta con sé le proprie dichiarazioni: `src/platform/features/features.ts` le nomina, come `APP_STATEMENTS.course`, e la regola di potatura le elimina dall’oggetto ([Test](/docs/conventions/testing#tests-follow-the-features)).

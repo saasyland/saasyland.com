@@ -14,7 +14,7 @@ metaTitle: "Analytics without cookies or trackers"
 - **Buyer retention**: the licences bought in each of the last <RepositoryFact name="buyerRetentionMonths" /> months, and how many of them were activated, used to generate a project and are still active.
 - **Churn**: the share of subscriptions active at the start of the period that ended, the active subscriptions set to cancel, and the share of the period's orders that were refunded.
 
-Every section loads on its own and shows its skeleton until its data arrives. The server functions run `authorized({ order: ["read"] })`, so only an administrator reads them.
+Every section loads on its own and shows its skeleton until its data arrives. The traffic is read behind `authorized({ analytics: ["read"] })`, and the orders of the funnel, the buyer retention and the churn behind `authorized({ order: ["read"] })`. The page requires both statements, which only an administrator holds.
 
 ## What is counted
 

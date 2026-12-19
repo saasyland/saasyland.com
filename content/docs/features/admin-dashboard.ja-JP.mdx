@@ -134,7 +134,7 @@ metaDescription: "/admin の骨格と、D1 から読み取るダッシュボー�
 
 ### プラン別のライセンス [#licences-by-tier]
 
-`getLicenseCounts`（`order: ["read"]`）は、`license` を `tier` と `status` でグループ化した 1 回のクエリで読み取り、何も書き込みません。`LICENSE_TIERS` の各プランについてその順序で 1 行を返し、`LICENSE_STATUSES` の各ステータスにあるライセンスの数を示します。あるステータスにライセンスがないプランは 0 です。カードはプランを一覧にし、それぞれを `components.custom.pricing.json` の名前で表示して、その横に各ステータスの件数を示します。有効なライセンスは CLI で使えますが、返金済みまたは取り消し済みのライセンスは使えなくなります（[ライセンス](/docs/features/licences)を参照）。
+`getLicenseCounts`（`analytics: ["read"]`）は、`license` を `tier` と `status` でグループ化した 1 回のクエリで読み取り、何も書き込みません。`LICENSE_TIERS` の各プランについてその順序で 1 行を返し、`LICENSE_STATUSES` の各ステータスにあるライセンスの数を示します。あるステータスにライセンスがないプランは 0 です。カードはプランを一覧にし、それぞれを `components.custom.pricing.json` の名前で表示して、その横に各ステータスの件数を示します。有効なライセンスは CLI で使えますが、返金済みまたは取り消し済みのライセンスは使えなくなります（[ライセンス](/docs/features/licences)を参照）。
 
 ## 実データのみ [#real-data-only]
 

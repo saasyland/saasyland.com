@@ -134,7 +134,7 @@ O card lista as <RepositoryFact name="adminPreviewPageSize" /> contas criadas po
 
 ### Licenças por pacote [#licences-by-tier]
 
-`getLicenseCounts` (`order: ["read"]`) lê `license` em uma única query, agrupada por `tier` e `status`, e não grava nada. Retorna uma linha para cada pacote de `LICENSE_TIERS`, nessa ordem, com o número de suas licenças em cada status de `LICENSE_STATUSES`, e zero onde um pacote não tem nenhuma em um status. O card lista os pacotes, cada um com o seu nome de `components.custom.pricing.json` e, ao lado, a sua contagem em cada status. Uma licença ativa funciona na CLI; uma reembolsada ou revogada não funciona mais (veja [Licenças](/docs/features/licences)).
+`getLicenseCounts` (`analytics: ["read"]`) lê `license` em uma única query, agrupada por `tier` e `status`, e não grava nada. Retorna uma linha para cada pacote de `LICENSE_TIERS`, nessa ordem, com o número de suas licenças em cada status de `LICENSE_STATUSES`, e zero onde um pacote não tem nenhuma em um status. O card lista os pacotes, cada um com o seu nome de `components.custom.pricing.json` e, ao lado, a sua contagem em cada status. Uma licença ativa funciona na CLI; uma reembolsada ou revogada não funciona mais (veja [Licenças](/docs/features/licences)).
 
 ## Somente dados reais [#real-data-only]
 

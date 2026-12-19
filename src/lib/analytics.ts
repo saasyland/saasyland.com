@@ -124,7 +124,7 @@ const readTraffic = async ({
 }
 
 export const getTraffic = createServerFn({ method: "GET" })
-  .middleware([authorized({ order: ["read"] })])
+  .middleware([authorized({ analytics: ["read"] })])
   .validator((input: zod.input<typeof timeRangeSchema>) => timeRangeSchema.parse(input))
   .handler(({ data }): Promise<Traffic> => {
     const credentials = analyticsCredentials()

@@ -14,7 +14,7 @@ metaTitle: "Analytik ohne Cookies: Seitenaufrufe, Trichter"
 - **Käuferbindung**: die Lizenzen, die in jedem der letzten <RepositoryFact name="buyerRetentionMonths" /> Monate gekauft wurden, und wie viele davon aktiviert wurden, ein Projekt generiert haben und noch aktiv sind.
 - **Abwanderung**: der Anteil der zu Beginn des Zeitraums aktiven Abonnements, die geendet haben, die aktiven Abonnements mit vorgemerkter Kündigung und der Anteil der Bestellungen aus dem Zeitraum, die erstattet wurden.
 
-Jeder Abschnitt lädt für sich und zeigt sein Skeleton, bis seine Daten da sind. Die Serverfunktionen laufen mit `authorized({ order: ["read"] })`, sodass nur ein Administrator sie lesen kann.
+Jeder Abschnitt lädt für sich und zeigt sein Skeleton, bis seine Daten da sind. Die Zugriffe werden hinter `authorized({ analytics: ["read"] })` gelesen, die Bestellungen des Trichters, die Käuferbindung und die Abwanderung hinter `authorized({ order: ["read"] })`. Die Seite verlangt beide Statements, und nur ein Administrator hat sie.
 
 ## Was gezählt wird [#what-is-counted]
 

@@ -14,7 +14,7 @@ metaTitle: "Statistiques sans cookies : visites, entonnoir"
 - **Fidélisation des acheteurs** : les licences achetées chacun des <RepositoryFact name="buyerRetentionMonths" /> derniers mois, et combien d’entre elles ont été activées, utilisées pour générer un projet et sont toujours actives.
 - **Attrition** : la part des abonnements actifs au début de la période qui ont pris fin, les abonnements actifs dont la résiliation est prévue, et la part des commandes de la période qui ont été remboursées.
 
-Chaque section se charge indépendamment et affiche son squelette jusqu’à l’arrivée de ses données. Les fonctions serveur exécutent `authorized({ order: ["read"] })` : seul un administrateur peut donc les lire.
+Chaque section se charge indépendamment et affiche son squelette jusqu’à l’arrivée de ses données. Le trafic se lit derrière `authorized({ analytics: ["read"] })`, et les commandes de l’entonnoir, la fidélisation des acheteurs et l’attrition derrière `authorized({ order: ["read"] })`. La page exige les deux déclarations, que seul un administrateur détient.
 
 ## Ce qui est compté [#what-is-counted]
 

@@ -302,6 +302,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/hooks/__test__/use-license-key.component.test.tsx",
       "src/hooks/__test__/use-tier-prices.test.ts",
       "src/lib/tier-features.ts",
+      "src/integrations/better-auth/__test__/auth.access.analytics.test.ts",
       "src/integrations/polar/polar.verify.ts",
       "src/integrations/polar/__test__/polar.verify{,.regional-discounts}.test.ts",
       "src/integrations/polar/__test__/fixtures/polar-organisation.ts",
@@ -323,7 +324,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "messages/*/emails.{license-revocation-email,purchase-confirmation-email,unmatched-order-alert-email,withdrawal-acknowledgement-email,withdrawal-notification-email}.json",
     ],
     names: {
-      [ACCESS_FILE]: ["APP_STATEMENTS.license"],
+      [ACCESS_FILE]: ["APP_STATEMENTS.analytics", "APP_STATEMENTS.license"],
       [ROUTES_FILE]: ["ROUTES.APP.LICENSE", "ROUTES.OPEN_SOURCE", "ROUTES.TANSTACK_START", "ROUTES.WITHDRAWAL"],
     },
     requires: [FEATURE.AUTH, FEATURE.BILLING, FEATURE.COURSES, FEATURE.LEGAL, FEATURE.POLAR],

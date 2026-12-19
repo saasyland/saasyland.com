@@ -14,7 +14,7 @@ metaTitle: "Análise sem cookies: visitas, funil e churn"
 - **Retenção de compradores**: as licenças compradas em cada um dos últimos <RepositoryFact name="buyerRetentionMonths" /> meses e quantas delas foram ativadas, usadas para gerar um projeto e continuam ativas.
 - **Churn**: a proporção das assinaturas ativas no início do período que terminaram, as assinaturas ativas com cancelamento agendado e a proporção dos pedidos do período que foram reembolsados.
 
-Cada seção carrega por conta própria e mostra o seu esqueleto até os dados chegarem. As funções de servidor executam `authorized({ order: ["read"] })`, então só um administrador consegue lê-las.
+Cada seção carrega por conta própria e mostra o seu esqueleto até os dados chegarem. O tráfego é lido atrás de `authorized({ analytics: ["read"] })`, e os pedidos do funil, a retenção de compradores e o churn atrás de `authorized({ order: ["read"] })`. A página exige as duas declarações, que só um administrador tem.
 
 ## O que é contado [#what-is-counted]
 

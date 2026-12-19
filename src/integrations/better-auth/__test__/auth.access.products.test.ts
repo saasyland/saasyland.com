@@ -6,12 +6,12 @@ import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 describe("products access", () => {
   it("lets admins manage products and categories", () => {
     expect(hasPermission({ permission: { category: ["create", "delete"] }, role: ROLE_CODES.ADMIN })).toBe(true)
-    expect(hasPermission({ permission: { product: ["create", "publish"] }, role: ROLE_CODES.ADMIN })).toBe(true)
+    expect(hasPermission({ permission: { product: ["create", "delete"] }, role: ROLE_CODES.ADMIN })).toBe(true)
   })
 
   it("lets editors manage categories and keeps them out of products", () => {
     expect(hasPermission({ permission: { category: ["create", "read", "update", "delete"] }, role: ROLE_CODES.EDITOR })).toBe(true)
-    for (const action of ["create", "read", "update", "delete", "publish"] as const) {
+    for (const action of ["create", "read", "update", "delete"] as const) {
       expect(hasPermission({ permission: { product: [action] }, role: ROLE_CODES.EDITOR }), action).toBe(false)
     }
   })

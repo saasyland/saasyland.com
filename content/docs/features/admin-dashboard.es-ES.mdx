@@ -134,7 +134,7 @@ La tarjeta enumera las <RepositoryFact name="adminPreviewPageSize" /> últimas c
 
 ### Licencias por paquete [#licences-by-tier]
 
-`getLicenseCounts` (`order: ["read"]`) lee `license` en una sola consulta, agrupada por `tier` y `status`, y no escribe nada. Devuelve una fila por cada paquete de `LICENSE_TIERS`, en ese orden, con el número de sus licencias en cada estado de `LICENSE_STATUSES`, y cero donde un paquete no tiene ninguna en un estado. La tarjeta enumera los paquetes, cada uno con su nombre de `components.custom.pricing.json` y, a su lado, su recuento en cada estado. Una licencia activa funciona en la CLI; una reembolsada o revocada ya no (consulta [Licencias](/docs/features/licences)).
+`getLicenseCounts` (`analytics: ["read"]`) lee `license` en una sola consulta, agrupada por `tier` y `status`, y no escribe nada. Devuelve una fila por cada paquete de `LICENSE_TIERS`, en ese orden, con el número de sus licencias en cada estado de `LICENSE_STATUSES`, y cero donde un paquete no tiene ninguna en un estado. La tarjeta enumera los paquetes, cada uno con su nombre de `components.custom.pricing.json` y, a su lado, su recuento en cada estado. Una licencia activa funciona en la CLI; una reembolsada o revocada ya no (consulta [Licencias](/docs/features/licences)).
 
 ## Solo datos reales [#real-data-only]
 

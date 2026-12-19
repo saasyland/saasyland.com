@@ -10,15 +10,16 @@ Access control uses the Better Auth admin plugin. `src/integrations/better-auth/
 ```ts title="src/integrations/better-auth/auth.access.ts"
 export const APP_STATEMENTS = {
   admin: ["access"],
+  analytics: ["read"],
   auditLog: ["read"],
   blog: ["read", "update", "publish"],
   category: ["create", "read", "update", "delete"],
   course: ["create", "read", "update", "delete"],
   license: ["assign", "resend", "revoke"],
   newsletter: ["read", "create", "send"],
-  order: ["read", "update", "refund"],
+  order: ["read", "refund"],
   page: ["update"],
-  product: ["create", "read", "update", "delete", "publish"],
+  product: ["create", "read", "update", "delete"],
   settings: ["manage"],
   video: ["read", "delete"],
 } as const
@@ -40,7 +41,7 @@ export const ROLES = {
 }
 ```
 
-- `APP_STATEMENTS` lists one statement per resource, sorted by resource: `admin` and `settings` for the admin console and its settings, `auditLog` for its [audit log](/docs/features/users-admin#audit-log), `blog` for the blog posts (`read` for the list and the editor, `update` to save a draft and `publish` to open its pull request), `newsletter` for the subscribers and the issues, `page` for the landing preview under `/preview`, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, and `order` for the orders. `license` covers the admin's [licence tools](/docs/features/licences#licence-tools-in-the-admin): assigning an order to an account, resending a purchase confirmation and revoking a licence.
+- `APP_STATEMENTS` lists one statement per resource, sorted by resource: `admin` and `settings` for the admin console and its settings, `auditLog` for its [audit log](/docs/features/users-admin#audit-log), `blog` for the blog posts (`read` for the list and the editor, `update` to save a draft and `publish` to open its pull request), `newsletter` for the subscribers and the issues, `page` for the landing preview under `/preview`, `product` for the products page, which lists the Polar catalogue, and for the product module, `category` for the category module's use cases, which no screen uses, `course` and `video` for the courses, `order` for the orders, and `analytics` for the traffic and the licence counts. `license` covers the admin's [licence tools](/docs/features/licences#licence-tools-in-the-admin): assigning an order to an account, resending a purchase confirmation and revoking a licence.
 - `defaultStatements` from Better Auth add the `user` and `session` resources (such as `user: ["list", "set-role", "ban", "impersonate", "delete"]` and `session: ["list", "revoke"]`).
 - `admin` is granted every statement and Better Auth's admin statements. `editor` is granted `admin`, `blog`, `category`, `course`, `newsletter`, `page` and `video`: an editor works on the blog, the courses and the newsletter in the admin console, opens the landing preview and never reaches the users, the orders, the products or the business profile. `customer`, the default role for new users, is granted none.
 - A feature that a project leaves out takes its statements with it: `src/platform/features/features.ts` names them, such as `APP_STATEMENTS.course`, and the pruning rule deletes them from the object ([Testing](/docs/conventions/testing#tests-follow-the-features)).

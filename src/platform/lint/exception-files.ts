@@ -151,19 +151,6 @@ export const HAND_TYPED_PROPS_FILES = [
   "src/presentation/emails/email-paragraph.tsx",
 ] as const
 
-export const UPSTREAM_SHAPED_PRIMITIVES = [
-  "accordion",
-  "alert-dialog",
-  "breadcrumb",
-  "button",
-  "dialog",
-  "popover",
-  "progress",
-  "sheet",
-  "slider",
-  "toggle-group",
-] as const
-
 export const HOOK_REGISTERING_TESTS = [
   "src/hooks/__test__/use-workspace-preload.component.test.tsx",
   "src/integrations/better-auth/__test__/auth.hooks.integration.test.ts",

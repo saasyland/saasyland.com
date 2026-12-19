@@ -7,9 +7,9 @@ import {
   OWN_SIGNATURE_FILES,
   PASS_THROUGH_FILES,
   SYNC_NODE_MODULES,
-  UPSTREAM_SHAPED_PRIMITIVES,
   VALUE_REF_FILES,
 } from "./exception-files.ts"
+import { HAND_TYPED_UPSTREAM } from "./shadcn-upstream.ts"
 
 export const LINT_CRITERION = {
   CONTRADICTS: "contradicts",
@@ -623,7 +623,7 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     rule: "code-style/no-hand-typed-dom-props",
     scope: HAND_TYPED_PROPS_FILES,
   },
-  ...UPSTREAM_SHAPED_PRIMITIVES.map((name): LintException => ({
+  ...HAND_TYPED_UPSTREAM.map(({ name }): LintException => ({
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     reason: `shadcn-${name}-props`,
     rule: "code-style/no-hand-typed-dom-props",

@@ -8,6 +8,7 @@ import { REF_IMPORT, holdsElement } from "~/src/platform/lint/dom-refs"
 import { EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
 import { EFFECT_FILES, VALUE_REF_FILES } from "~/src/platform/lint/exception-files"
 import { EFFECT_IMPORTS, LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
+import { SHADCN_STYLE } from "~/src/platform/lint/shadcn-upstream"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { LOCAL_STATE } from "~/src/platform/local-server"
 
@@ -260,6 +261,12 @@ describe("the lint exceptions", () => {
 
   it("lists in EFFECT_FILES only a file that still imports an effect, so a cleaned file cannot take one back unseen", () => {
     expect(EFFECT_FILES.filter((file) => !importsEffect(file)).map((file) => `remove ${file} from EFFECT_FILES`)).toStrictEqual([])
+  })
+
+  it("compares the shadcn primitives with the registry style that components.json installs", () => {
+    const { style } = zod.object({ style: zod.string() }).parse(JSON.parse(readFileSync("components.json", "utf8")))
+
+    expect(style).toBe(SHADCN_STYLE)
   })
 
   it("lists in VALUE_REF_FILES only a component that still keeps a value in a ref, so a cleaned one cannot take one back unseen", () => {

@@ -206,17 +206,17 @@ const prerendered = (pathname: string): string => readFileSync(join(CLIENT_DIR, 
 
 test("every published post shows its cover with the alt text of its frontmatter, in every locale", () => {
   const problems = globSync("content/blog/*.mdx").flatMap((file) => {
-    const { image, imageAlt, published } = readContentFrontmatter(file)
+    const { image = "", imageAlt, published = true } = readContentFrontmatter(file)
     const { locale, slug } = contentFileSchema.parse(BLOG_POST_FILE.exec(basename(file))?.groups)
 
-    if (image === undefined || published === false) {
+    if (image.length === 0 || !published) {
       return []
     }
 
     const html = prerendered(localizePathname({ locale, pathname: `${POST_PREFIX}${slug}` }))
-    const alt = ALT_ATTRIBUTE.exec(COVER(image).exec(html)?.[0] ?? "")?.groups?.["alt"]
+    const alt = ALT_ATTRIBUTE.exec(COVER(image).exec(html)?.[0] ?? "")?.groups?.["alt"] ?? ""
 
-    return alt !== undefined && unescapeHtml(alt) === imageAlt && alt.length > 0 ? [] : [file]
+    return alt.length > 0 && unescapeHtml(alt) === imageAlt ? [] : [file]
   })
 
   expect(problems).toStrictEqual([])
@@ -241,11 +241,11 @@ const docsPathnames = ({ locale, pattern }: { readonly locale: SupportedLocale; 
     `${ROUTES.DOCS.INDEX}/${file.slice(0, -`.${locale}.mdx`.length)}`.replace(DOCS_INDEX_ENDING, ""),
   )
 
-const articleLinks = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): Set<string | undefined> =>
+const articleLinks = ({ locale, pathname }: { readonly locale: SupportedLocale; readonly pathname: string }): Set<string> =>
   new Set(
     Array.from(
       (DOCS_ARTICLE.exec(prerendered(localizePathname({ locale, pathname })))?.[0] ?? "").matchAll(LINK_TARGET),
-      (match) => match.groups?.["href"],
+      (match) => match.groups?.["href"] ?? "",
     ),
   )
 
@@ -281,12 +281,12 @@ test("a docs page shows the day it last changed, the date its structured data gi
 
     return {
       edits: html.includes(`href="${APP_GITHUB_URL}/edit/main/content${DOCS_PAGE}.${locale}.mdx"`),
-      shown: DOCS_PAGE_DATE.exec(html)?.groups?.["date"],
+      shown: DOCS_PAGE_DATE.exec(html)?.groups?.["date"] ?? "",
       structured: nodesOf({ nodes: structuredDataNodes(html), schema: techArticleSchema }).at(0)?.dateModified,
     }
   })
 
-  expect(pages.filter(({ edits, shown, structured }) => !edits || shown === undefined || shown !== structured)).toStrictEqual([])
+  expect(pages.filter(({ edits, shown, structured }) => !edits || shown.length === 0 || shown !== structured)).toStrictEqual([])
 })
 
 test("serves a docs page as Markdown for agents, kept out of search results, and points its HTML at it", async ({ request }) => {

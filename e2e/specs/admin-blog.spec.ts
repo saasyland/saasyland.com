@@ -7,14 +7,11 @@ import * as zod from "zod"
 import { FEATURED_BLOG_POSTS } from "~/src/data/blog"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { gridOf, showLargestPage } from "~/e2e/fixtures/data-grid"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import locales from "~/messages/en-US/locales.json" with { type: "json" }
 import blogMessages from "~/messages/en-US/pages.admin.blog.json" with { type: "json" }
 
-const [admin] = TEST_ACCOUNTS
 const [LEAD = ""] = FEATURED_BLOG_POSTS
 const ENGLISH_POST = ".en-US.mdx"
 
@@ -32,13 +29,10 @@ const LEAD_DATE = new Intl.DateTimeFormat(I18N.DEFAULT_LOCALE, I18N.FORMATS.date
 
 test("the blog list shows every published post with the languages it is written in, its dates and a link to it on the site", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await page.goto(ROUTES.ADMIN.BLOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.BLOG)
   const grid = gridOf({ page, label: blogMessages.title })
   await showLargestPage(grid)
 

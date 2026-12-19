@@ -1,20 +1,14 @@
-import type { Page } from "@playwright/test"
-
 import { createTranslator } from "use-intl"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { LICENSE_ACTIVATION_LIMITS } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"
-import { expect, test } from "~/e2e/fixtures/auth"
-import type { AuthPage } from "~/e2e/pages"
-import type { BasePage } from "~/e2e/pages/base-page"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import customersMessages from "~/messages/en-US/pages.admin.customers.json" with { type: "json" }
 import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
 
-const [admin] = TEST_ACCOUNTS
 const { activations } = licenseMessages
 const { user: licensee } = TEST_MACHINES_LICENSE
 const [, , paidLesson] = TEST_LESSONS
@@ -26,18 +20,11 @@ const machinesInUse = t("activations.count", {
   used: TEST_MACHINES_LICENSE.activations.length,
 })
 
-const signInAsAdmin = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<void> => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await appPage.waitForAppReady()
-}
-
 test("the customers tab and the profile show the machines a licence has activated in Polar, with their system", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   await page.goto(ROUTES.ADMIN.USERS.CUSTOMERS)
   await appPage.waitForAppReady()
 
@@ -60,8 +47,8 @@ test("the customers tab and the profile show the machines a licence has activate
   )
 })
 
-test("a licence whose key Polar does not answer for keeps its card and says Polar could not be reached", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("a licence whose key Polar does not answer for keeps its card and says Polar could not be reached", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
   await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${unreadable.user.id}`)
   await appPage.waitForAppReady()
 
@@ -70,8 +57,8 @@ test("a licence whose key Polar does not answer for keeps its card and says Pola
   await expect(page.getByText(licenseMessages.details.machineLimit, { exact: true })).toBeVisible()
 })
 
-test("the profile's licence card names the first paid lesson the licence opened and its course", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("the profile's licence card names the first paid lesson the licence opened and its course", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
   await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${licensee.id}`)
   await appPage.waitForAppReady()
 

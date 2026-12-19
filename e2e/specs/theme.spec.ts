@@ -1,9 +1,8 @@
-import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { THEME } from "~/src/presentation/theme"
 import { expect, test } from "~/e2e/fixtures/test"
 
-test("documentation theme selector changes and persists the selected theme", async ({ appPage, baseURL, page }) => {
-  await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: baseURL ?? LOCAL_SERVER_ORIGIN, value: "dark" }])
+test("documentation theme selector changes and persists the selected theme", async ({ appPage, origin, page }) => {
+  await page.context().addCookies([{ name: THEME.COOKIE_NAME, url: origin, value: "dark" }])
   await page.goto("/docs/getting-started")
   await appPage.waitForAppReady()
   await page.getByRole("button", { name: /Dark/u }).click()

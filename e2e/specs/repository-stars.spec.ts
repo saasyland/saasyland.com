@@ -1,3 +1,5 @@
+import assert from "node:assert/strict"
+
 import sharp from "sharp"
 
 import repositoryStars from "~/messages/en-US/components.custom.repository-stars.json" with { type: "json" }
@@ -7,7 +9,7 @@ import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { APP_GITHUB_STARGAZERS_URL, APP_GITHUB_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
-import { BasePage } from "~/e2e/pages"
+import { BasePage } from "~/e2e/pages/base-page"
 
 const SLOTS_WITH_STARS = 3
 
@@ -77,12 +79,7 @@ test.describe("the star beside the count", () => {
     await expect(link.locator(`[${STAR_COUNT_SLOT}]`)).not.toBeEmpty()
 
     const [box, icon, count] = await Promise.all([link.boundingBox(), link.locator("svg").boundingBox(), link.locator(`[${STAR_COUNT_SLOT}]`).boundingBox()])
-    expect(box).not.toBeNull()
-    expect(icon).not.toBeNull()
-    expect(count).not.toBeNull()
-    if (box === null || icon === null || count === null) {
-      return
-    }
+    assert(box && icon && count)
     const png = await page.screenshot({ clip: box })
     const column = ({ from, width }: { readonly from: number; readonly width: number }) => ({
       from: Math.round((from - box.x) * SCREENSHOT_SCALE),

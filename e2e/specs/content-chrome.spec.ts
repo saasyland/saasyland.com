@@ -13,15 +13,15 @@ import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { APP_NAME } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { TEST_COURSE } from "~/e2e/data/courses"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, tabToLinksKey } from "~/e2e/pages/base-page"
+import { BasePage, tabToLinksKey } from "~/e2e/pages/base-page"
 
 const LOCALES = ["pl-PL", "de-DE"] as const satisfies readonly SupportedLocale[]
 const VIEWPORTS = [
   { height: 900, width: 1440 },
-  { height: 844, width: 390 },
+  PHONE_VIEWPORT,
 ] as const
-const [, PHONE_VIEWPORT] = VIEWPORTS
 const WIDE_VIEWPORTS = [
   { height: 900, width: 1280 },
   { height: 900, width: 1440 },
@@ -106,7 +106,7 @@ const ownMessages = (locale: SupportedLocale): Set<string> =>
       .flatMap((file) => valuesOf(readMessages({ locale, namespace: file.replace(/\.json$/u, "") }))),
   )
 
-const fumadocsEnglishIn = ({ name, role }: { name: string; role: string }): string[] =>
+const fumadocsEnglishIn = ({ name, role }: { readonly name: string; readonly role: string }): string[] =>
   FUMADOCS_ENGLISH.filter((english) => name === english || (role === "button" && name.startsWith(`${english} `)))
 
 const untranslatedFumadocsNames = async ({ locale, page }: { readonly locale: SupportedLocale; readonly page: Page }): Promise<string[]> => {
@@ -116,8 +116,11 @@ const untranslatedFumadocsNames = async ({ locale, page }: { readonly locale: Su
   return snapshot
     .split("\n")
     .flatMap((line) => {
-      const { name, role = "", text } = SNAPSHOT_LINE.exec(line)?.groups ?? {}
-      return NAMED_ROLES.has(role) ? [name, text].flatMap((value) => (value === undefined ? [] : [{ name: value.trim(), role }])) : []
+      const { name = "", role = "", text = "" } = SNAPSHOT_LINE.exec(line)?.groups ?? {}
+      if (!NAMED_ROLES.has(role)) {
+        return []
+      }
+      return [name, text].filter((value) => value.length > 0).map((value) => ({ name: value.trim(), role }))
     })
     .filter((entry) => fumadocsEnglishIn(entry).some((english) => !own.has(english)))
     .map(({ name, role }) => `${role} "${name}"`)
@@ -135,8 +138,7 @@ const tagsOf = ({ locale, slug }: { readonly locale: SupportedLocale; readonly s
 
 const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
   const app = new BasePage(page)
-  await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await app.waitForAppReady()
+  await app.open(path)
   await app.waitForHydration(page.getByRole("main"))
 }
 
@@ -147,26 +149,24 @@ const japaneseWordBreaks = ({ scope, selector }: { readonly scope: Locator; read
     const range = document.createRange()
 
     const lineStarts = (heading: Element): number[] => {
-      const starts: number[] = []
+      const characters: { offset: number; rect: DOMRect }[] = []
       const walker = document.createTreeWalker(heading, NodeFilter.SHOW_TEXT)
       let offset = 0
-      let top: number | undefined
-      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const text = node.textContent ?? ""
         for (let index = 0; index < text.length; index += 1) {
           range.setStart(node, index)
           range.setEnd(node, index + 1)
           const [rect] = range.getClientRects()
-          if (rect !== undefined && rect.width > 0) {
-            if (top !== undefined && Math.abs(rect.top - top) > rect.height / 2) {
-              starts.push(offset + index)
-            }
-            top = rect.top
+          if (rect && rect.width > 0) {
+            characters.push({ offset: offset + index, rect })
           }
         }
         offset += text.length
       }
-      return starts
+      return characters
+        .filter(({ rect }, index) => Math.abs(rect.top - (characters[index - 1]?.rect ?? rect).top) > rect.height / 2)
+        .map((character) => character.offset)
     }
 
     const phraseBreaks = (heading: HTMLElement): number[] => {
@@ -274,7 +274,7 @@ for (const locale of LOCALES) {
           .evaluateAll((links) =>
             links
               .map((link) => link.getAttribute("href") ?? "")
-              .filter((href) => href.length > 1 && document.getElementById(decodeURIComponent(href.slice(1))) === null),
+              .filter((href) => href.length > 1 && !document.getElementById(decodeURIComponent(href.slice(1)))),
           )
         expect(missing, path).toEqual([])
         const skipLink = page.getByRole("link", { exact: true, name: skipToContent })
@@ -292,7 +292,7 @@ for (const locale of LOCALES) {
         await page.keyboard.press("Enter")
         await expect(page, path).toHaveURL(new RegExp(`#${contentId}$`, "u"))
         await page.keyboard.press(tabToLinksKey(browserName))
-        expect(await page.evaluate((id) => document.activeElement?.closest(`#${id}`) !== null, contentId), path).toBe(true)
+        expect(await page.evaluate((id) => Boolean(document.activeElement?.closest(`#${id}`)), contentId), path).toBe(true)
       }
     })
 
@@ -325,7 +325,7 @@ test.describe("a docs page while it hydrates", () => {
             new MutationObserver((records) => {
               for (const { removedNodes } of records) {
                 for (const node of removedNodes) {
-                  if (node instanceof Element && (node.matches(content) || node.querySelector(content) !== null)) {
+                  if (node instanceof Element && (node.matches(content) || node.querySelector(content))) {
                     removals.push(node.outerHTML.slice(0, 120))
                   }
                 }
@@ -440,8 +440,7 @@ test.describe("docs on a phone", () => {
     test.skip(browserName !== "chromium", "Only Chromium breaks Japanese between phrases, with word-break: auto-phrase")
     for (const path of JAPANESE_HEADING_PAGES) {
       const pathname = localizePathname({ locale: "ja-JP", pathname: path })
-      await page.goto(pathname, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await new BasePage(page).waitForAppReady()
+      await new BasePage(page).open(pathname)
       await page.evaluate(async () => {
         await document.fonts.ready
       })
@@ -455,8 +454,7 @@ test.describe("docs on a phone", () => {
   }) => {
     for (const { locale, path } of LONG_HEADING_PAGES) {
       const pathname = localizePathname({ locale, pathname: path })
-      await page.goto(pathname, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await new BasePage(page).waitForAppReady()
+      await new BasePage(page).open(pathname)
       await page.evaluate(async () => {
         await document.fonts.ready
       })

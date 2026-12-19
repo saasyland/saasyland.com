@@ -1,14 +1,14 @@
 import type { Page } from "@playwright/test"
 import * as zod from "zod"
 
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { LESSON_ATTACHMENT_FILE_TYPES, LESSON_ATTACHMENT_PATH_PREFIX } from "~/src/modules/lesson-attachment/lesson-attachment.constants"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
+import { TEST_LESSONS, TEST_MATERIALS, testLessonPath } from "~/e2e/data/courses"
 import { TEST_COURSE_LEARNER } from "~/e2e/data/licenses"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { ownAddress } from "~/e2e/fixtures/address"
+import { clientHeaders } from "~/e2e/fixtures/address"
 
 const [, customer] = TEST_ACCOUNTS
 const [preview, , paid, recording] = TEST_LESSONS
@@ -16,8 +16,6 @@ const [workbook, reference, checklist] = TEST_MATERIALS
 
 const SIGNED_DOWNLOAD = new RegExp(`^${LESSON_ATTACHMENT_PATH_PREFIX}/[\\da-z]+\\.[\\da-f]{64}/[\\da-f-]{36}/[\\w.-]+$`, "u")
 const FORGED_SIGNATURE = "0".repeat(64)
-
-const lessonPath = (slug: string): string => `/courses/${TEST_COURSE.slug}/${slug}`
 
 const signedPathsSchema = zod.object({ download: zod.string(), playlist: zod.string() })
 
@@ -33,12 +31,11 @@ const downloadOf = async ({ page, title }: { readonly page: Page; readonly title
 
 test.describe("lesson materials", () => {
   test.beforeEach(async ({ page }) => {
-    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+    await page.setExtraHTTPHeaders(clientHeaders())
   })
 
   test("a visitor downloads the materials of a free lesson through a signed, expiring path", async ({ appPage, page }) => {
-    await page.goto(lessonPath(preview.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(testLessonPath(preview.slug))
 
     const href = await downloadOf({ page, title: workbook.title["en-US"] })
     const response = await page.request.get(href)
@@ -58,15 +55,13 @@ test.describe("lesson materials", () => {
     authPage,
     page,
   }) => {
-    await page.goto(lessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(testLessonPath(paid.slug))
     await expect(materials(page).getByText(checklist.title["en-US"])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
 
     await authPage.signIn(customer.email)
     await expect(page).toHaveURL("/app")
-    await page.goto(lessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(testLessonPath(paid.slug))
     await expect(materials(page).getByText(checklist.title["en-US"])).toBeVisible()
     await expect(materials(page).getByRole("link")).toHaveCount(0)
   })
@@ -78,8 +73,7 @@ test.describe("lesson materials", () => {
   }) => {
     await authPage.signIn(TEST_COURSE_LEARNER.email)
     await expect(page).toHaveURL("/app")
-    await page.goto(lessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(testLessonPath(paid.slug))
 
     const response = await page.request.get(await downloadOf({ page, title: checklist.title["en-US"] }))
     expect(response.status()).toBe(HTTP_STATUS.OK)
@@ -92,7 +86,7 @@ test.describe("lesson materials", () => {
         streams.push(request.url())
       }
     })
-    await recordingPage.goto(lessonPath(recording.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await recordingPage.goto(testLessonPath(recording.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(recordingPage.getByText("The recording for this lesson is on its way.")).toBeVisible()
     expect(streams).toStrictEqual([])
     await recordingPage.close()

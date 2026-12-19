@@ -1,8 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
 import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
-import { expect, test } from "~/e2e/fixtures/auth"
-import { deleteLeftoverCourse, findCourse, importCourse, newSlug, saveCurriculumMove, signInAsAdmin } from "~/e2e/fixtures/course-admin"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
+import { deleteLeftoverCourse, findCourse, importCourse, newSlug, saveCurriculumMove } from "~/e2e/fixtures/course-admin"
 import { chooseRowAction } from "~/e2e/fixtures/data-grid"
 import { dragOnto } from "~/e2e/fixtures/drag"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -15,12 +15,11 @@ const order = async (page: Page): Promise<string[]> => curriculum(page).locator(
 
 test("an administrator orders chapters and lessons by dragging them, a lesson into another chapter too, and visitors see the new order", async ({
   appPage,
-  authPage,
   browser,
   page,
 }) => {
   const slug = newSlug()
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   try {
     const chapters = [
       { lessons: ["Install", "Deploy"], title: "Basics" },

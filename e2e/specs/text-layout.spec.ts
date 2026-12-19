@@ -7,23 +7,15 @@ import { DATA_GRID_MIN_SCROLL_WIDTH } from "~/src/presentation/theme/layout"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
 import { TEST_MACHINES_LICENSE } from "~/e2e/data/licenses"
 import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT, TEXT_LAYOUT_VIEWPORTS } from "~/e2e/data/viewports"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { textLayoutProblems } from "~/e2e/fixtures/text-layout"
-import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-
-const [admin] = TEST_ACCOUNTS
+import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
 
 const [WIDE_VIEWPORT] = TEXT_LAYOUT_VIEWPORTS
-
-const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 
 const TRANSPARENT = "rgba(0, 0, 0, 0)"
 
@@ -62,31 +54,20 @@ const GRID_PAGES = [
 
 const CLEAR = { clipped: [], overflow: [], overlaps: [], truncated: [] }
 
-const signInAsAdmin = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-  await authPage.gotoSignIn()
-  await authPage.emailField().fill(admin.email)
-  await authPage.passwordField().fill(TEST_PASSWORD)
-  await authPage.signInSubmitButton().click()
-  await authPage.completeTwoFactor()
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-}
-
 const fontsLoaded = async (page: Page): Promise<void> => {
   await page.evaluate(async () => {
     await document.fonts.ready
   })
 }
 
-test("the admin course form and tables keep every line of text whole, clear of the others and inside the window", async ({ appPage, authPage, page }) => {
+test("the admin course form and tables keep every line of text whole, clear of the others and inside the window", async ({ appPage, page }) => {
   test.setTimeout(Math.max(test.info().timeout, ADMIN_PAGES.length * TEXT_LAYOUT_VIEWPORTS.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
 
   for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
     await page.setViewportSize(viewport)
     for (const path of ADMIN_PAGES) {
-      await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
+      await appPage.open(path)
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible()
       await fontsLoaded(page)
 
@@ -119,18 +100,16 @@ const scrollingRoom = (page: Page): Promise<number[]> =>
 
 test("every admin grid fits each header label in its column on at most two lines, in every locale, on a phone, where no column takes the room left over", async ({
   appPage,
-  authPage,
   page,
 }) => {
   test.setTimeout(Math.max(test.info().timeout, GRID_PAGES.length * I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   await page.setViewportSize(PHONE_VIEWPORT)
 
   for (const locale of I18N.SUPPORTED_LOCALES) {
     const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
     for (const path of GRID_PAGES) {
-      await page.goto(`${prefix}${path}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
+      await appPage.open(`${prefix}${path}`)
       await expect(page.locator("[data-slot=data-grid-header-label]").first()).toBeVisible()
       await fontsLoaded(page)
 
@@ -141,14 +120,12 @@ test("every admin grid fits each header label in its column on at most two lines
 
 test("the users grid fits the header of every column it hides by default in its column on at most two lines, in every locale, on a phone", async ({
   appPage,
-  authPage,
   page,
 }) => {
   test.setTimeout(Math.max(test.info().timeout, I18N.SUPPORTED_LOCALES.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   await page.setViewportSize(PHONE_VIEWPORT)
-  await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.USERS.ALL)
 
   const hidden = page.getByRole("menuitemcheckbox", { checked: false })
   await page.getByRole("button", { name: gridLabels.toolbar.columns }).click()
@@ -160,8 +137,7 @@ test("the users grid fits the header of every column it hides by default in its 
 
   for (const locale of I18N.SUPPORTED_LOCALES) {
     const prefix = locale === I18N.DEFAULT_LOCALE ? "" : `/${locale}`
-    await page.goto(`${prefix}${ROUTES.ADMIN.USERS.ALL}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`${prefix}${ROUTES.ADMIN.USERS.ALL}`)
     await expect(page.locator("[data-slot=data-grid-header-label]").first()).toBeVisible()
     await fontsLoaded(page)
 
@@ -171,16 +147,14 @@ test("the users grid fits the header of every column it hides by default in its 
 
 test("every admin grid on a phone keeps its columns pinned only while they leave the others room to scroll into view", async ({
   appPage,
-  authPage,
   page,
 }) => {
   test.setTimeout(Math.max(test.info().timeout, GRID_PAGES.length * PAGE_LAYOUT_TIMEOUT_MS))
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   await page.setViewportSize(PHONE_VIEWPORT)
 
   for (const path of GRID_PAGES) {
-    await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(path)
     await expect(page.locator("[data-slot=data-grid-header-label]").first()).toBeVisible()
 
     await expect.poll(async () => (await scrollingRoom(page)).filter((room) => room < DATA_GRID_MIN_SCROLL_WIDTH), path).toStrictEqual([])
@@ -190,10 +164,9 @@ test("every admin grid on a phone keeps its columns pinned only while they leave
 for (const { endInset, seeThrough, viewport, where } of PINNING_SIDES) {
   test(`the users grid's pinned columns at ${String(viewport.width)} px ${where} in the server's HTML, before the page hydrates and after`, async ({
     appPage,
-    authPage,
     page,
   }) => {
-    await signInAsAdmin({ page, authPage })
+    await signInAsAdmin(page)
     await page.setViewportSize(viewport)
     const actions = page.getByRole("columnheader", { exact: true, name: gridLabels.actions.header })
     const pinnedCells = page.locator("tbody td[data-pinned]")
@@ -207,20 +180,18 @@ for (const { endInset, seeThrough, viewport, where } of PINNING_SIDES) {
     expect(await pinning()).toEqual({ inset: endInset, seeThrough: [seeThrough] })
 
     await page.unroute(CLIENT_SCRIPT)
-    await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.ADMIN.USERS.ALL)
     await appPage.waitForHydration(actions)
     await expect.poll(pinning).toEqual({ inset: endInset, seeThrough: [seeThrough] })
   })
 }
 
-test("the admin course form keeps one language control, and its list reaches every language, at every width", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ page, authPage })
+test("the admin course form keeps one language control, and its list reaches every language, at every width", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
 
   for (const viewport of TEXT_LAYOUT_VIEWPORTS) {
     await page.setViewportSize(viewport)
-    await page.goto(`${ROUTES.ADMIN.COURSES.INDEX}/${TEST_COURSE.id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`${ROUTES.ADMIN.COURSES.INDEX}/${TEST_COURSE.id}`)
     await expect(page.getByRole("tablist")).toHaveCount(0)
     const picker = page.getByRole("button", { name: new RegExp(labels.components.formLanguages.label, "u") })
     await picker.scrollIntoViewIfNeeded()

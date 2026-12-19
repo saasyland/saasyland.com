@@ -1,42 +1,21 @@
 import type { Page, Request } from "@playwright/test"
-import * as zod from "zod"
 
-import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { expect, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { filterDialog } from "~/e2e/fixtures/data-grid"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
+import { clientHeaders } from "~/e2e/fixtures/address"
+import { SERVER_FUNCTION_PATH, serverErrorCode } from "~/e2e/fixtures/server-functions"
+import { chooseUserAction, createUser } from "~/e2e/fixtures/users"
 
 const [admin, customer] = TEST_ACCOUNTS
 const { actions, table } = auditLogMessages
 
-const SERVER_FUNCTION_PATH = "/_serverFn/"
-
-const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
-
-const serverErrorSchema = zod.object({
-  p: zod.object({ v: zod.tuple([zod.object({ s: zod.object({ message: zod.object({ s: zod.string() }) }) })]) }),
-})
-
-const clientHeaders = (origin: string): Record<string, string> => ({
-  [IP_ADDRESS_HEADER]: ownAddress(),
-  Origin: origin,
-})
-
 const auditLogTable = (page: Page) => page.getByRole("table", { name: auditLogMessages.title })
-
-const userActions = ({ name, page }: { readonly name: string; readonly page: Page }) => page.getByRole("button", { name: `Actions for ${name}`, exact: true })
-
-const chooseUserAction = async ({ action, name, page }: { readonly action: string; readonly name: string; readonly page: Page }): Promise<void> => {
-  await userActions({ page, name }).click()
-  await page.getByRole("menuitem", { name: action }).click()
-}
 
 const openAuditLog = async ({ page, search }: { readonly page: Page; readonly search: string }): Promise<void> => {
   await page.goto("/admin/users/audit-log", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -45,24 +24,14 @@ const openAuditLog = async ({ page, search }: { readonly page: Page; readonly se
 
 test("the audit log names the admin who banned, unbanned, impersonated, promoted and deleted an account, and filters by action", async ({
   appPage,
-  authPage,
-  baseURL,
+  origin,
   page,
 }) => {
-  const origin = baseURL ?? LOCAL_SERVER_ORIGIN
   const name = "Audited Customer"
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await appPage.waitForAppReady()
-  const created = await page.request.post("/api/auth/admin/create-user", {
-    data: { email: `audited.${crypto.randomUUID()}@example.test`, name, password: TEST_PASSWORD, role: ROLE_CODES.CUSTOMER },
-    headers: clientHeaders(origin),
-  })
-  expect(created.ok()).toBe(true)
-  const { id } = createdUserSchema.parse(await created.json()).user
+  await signInAsAdmin(page)
+  const { id } = await createUser({ name, origin, request: page.request })
 
-  await page.goto(`/admin/users/${id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(`/admin/users/${id}`)
   await chooseUserAction({ page, name, action: "Ban user" })
   await page.getByRole("alertdialog", { name: "Ban user?" }).getByRole("button", { name: "Ban user" }).click()
   await expect(page.getByText("User banned.")).toBeVisible()
@@ -106,13 +75,11 @@ test("the audit log names the admin who banned, unbanned, impersonated, promoted
 })
 
 test.describe("on a phone", () => {
-  test.use({ viewport: { height: 844, width: 390 } })
+  test.use({ viewport: PHONE_VIEWPORT })
 
-  test("the users tabs scroll sideways to show the open audit log tab, and the page stays in place", async ({ appPage, authPage, page }) => {
-    await authPage.signIn(admin.email)
-    await expect(page).toHaveURL(/\/admin\/?$/u)
-    await page.goto("/pl-PL/admin/users/audit-log", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+  test("the users tabs scroll sideways to show the open audit log tab, and the page stays in place", async ({ appPage, page }) => {
+    await signInAsAdmin(page)
+    await appPage.open("/pl-PL/admin/users/audit-log")
 
     await expect(page.getByRole("tab", { selected: true })).toBeInViewport()
     await expect(page.getByRole("heading", { level: 1 })).toBeInViewport({ ratio: 1 })
@@ -120,32 +87,28 @@ test.describe("on a phone", () => {
 })
 
 test("a customer and a signed-out visitor are refused the audit log, and the page sends a customer to the workspace", async ({
-  appPage,
   authPage,
-  baseURL,
+  origin,
   page,
   playwright,
 }) => {
-  const origin = baseURL ?? LOCAL_SERVER_ORIGIN
   const marker = `refused-${crypto.randomUUID()}`
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
   const read = page.waitForRequest((request: Request) => request.url().includes(SERVER_FUNCTION_PATH) && decodeURIComponent(request.url()).includes(marker))
   await openAuditLog({ page, search: marker })
   const request = await read
   const headers = Object.fromEntries(Object.entries(request.headers()).filter(([header]) => header !== "cookie"))
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
 
-  const signedIn = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: clientHeaders(origin) })
-  expect((await signedIn.post("/api/auth/sign-in/email", { data: { email: customer.email, password: TEST_PASSWORD } })).ok()).toBe(true)
-  const visitor = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: clientHeaders(origin) })
+  const signedIn = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
+  await signInThroughTheApi({ email: customer.email, origin, request: signedIn })
+  const visitor = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
   for (const [requester, refusal] of [
     [signedIn, ERROR_CODES.FORBIDDEN],
     [visitor, ERROR_CODES.UNAUTHORIZED],
   ] as const) {
     const response = await requester.get(request.url(), { headers: { ...headers, origin } })
-    expect(serverErrorSchema.parse(await response.json()).p.v[0].s.message.s).toBe(refusal)
+    expect(await serverErrorCode(response)).toBe(refusal)
   }
   await signedIn.dispose()
   await visitor.dispose()

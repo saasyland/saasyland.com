@@ -10,6 +10,8 @@ import pricingLicense from "~/messages/en-US/pages.landing.pricing.license.json"
 import tanstackStart from "~/messages/en-US/pages.tanstack-start.json" with { type: "json" }
 import { expect, test } from "~/e2e/fixtures/test"
 
+const GERMAN = "de-DE"
+
 const STRUCTURED_DATA = `script[type="${CONTENT_TYPE.LD_JSON}"]`
 
 test("the TanStack Start page, linked from the pricing, shows the command, the project it writes and the comparison, and leads to pricing", async ({
@@ -41,10 +43,10 @@ test("the open-source page in German links the repository, shows the clone comma
   appPage,
   page,
 }) => {
-  await page.goto(localizePathname({ locale: "de-DE", pathname: ROUTES.OPEN_SOURCE }))
+  await page.goto(localizePathname({ locale: GERMAN, pathname: ROUTES.OPEN_SOURCE }))
   await appPage.waitForAppReady()
 
-  await expect(page.locator("html")).toHaveAttribute("lang", "de-DE")
+  await expect(page.locator("html")).toHaveAttribute("lang", GERMAN)
   await expect(page.getByRole("heading", { level: 1, name: openSource.title })).toBeVisible()
   await expect(page.getByRole("main").getByRole("link", { name: new RegExp(`^${openSource.ctaPrimary}`, "u") })).toHaveAttribute(
     "href",
@@ -57,6 +59,6 @@ test("the open-source page in German links the repository, shows the clone comma
   await expect(page.getByRole("table", { name: openSource.cli.label })).toBeInViewport()
   await expect(page.getByRole("table", { name: openSource.cli.label }).getByRole("link")).toHaveAttribute(
     "href",
-    localizePathname({ locale: "de-DE", pathname: ROUTES.TANSTACK_START }),
+    localizePathname({ locale: GERMAN, pathname: ROUTES.TANSTACK_START }),
   )
 })

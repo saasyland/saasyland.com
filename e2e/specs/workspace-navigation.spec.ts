@@ -1,16 +1,15 @@
 import type { Page } from "@playwright/test"
 
 import { SETTINGS_TAB } from "~/src/data/auth"
-import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
 import { APP_NAVIGATION } from "~/src/data/navigation"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 import { ROUTES } from "~/src/routes"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_COURSE } from "~/e2e/data/courses"
 import { TEST_LICENSE, TEST_LICENSED_ACCOUNT } from "~/e2e/data/licenses"
 import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
 import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 import paletteMessages from "~/messages/en-US/components.custom.command-palette.json" with { type: "json" }
@@ -22,10 +21,8 @@ import authNavigationMessages from "~/messages/en-US/navigation.auth.json" with 
 import deSidebarMessages from "~/messages/de-DE/pages.app.sidebar.json" with { type: "json" }
 import enSidebarMessages from "~/messages/en-US/pages.app.sidebar.json" with { type: "json" }
 import plSidebarMessages from "~/messages/pl-PL/pages.app.sidebar.json" with { type: "json" }
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
 
-const [admin, customer] = TEST_ACCOUNTS
+const [, customer] = TEST_ACCOUNTS
 
 const PHONE_LOCALES = [
   { locale: "en-US", sections: enSidebarMessages.navigation.sections },
@@ -34,19 +31,6 @@ const PHONE_LOCALES = [
 ] as const satisfies readonly { readonly locale: SupportedLocale; readonly sections: string }[]
 
 const PHONE_ENTRIES = APP_NAVIGATION.filter(({ to }) => to !== ROUTES.APP.SETTINGS.INDEX)
-
-const signInThroughApi = async ({ baseURL, email, page }: { readonly baseURL: string | undefined; readonly email: string; readonly page: Page }): Promise<void> => {
-  const response = await page.request.post("/api/auth/sign-in/email", {
-    data: { email, password: TEST_PASSWORD },
-    headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN },
-  })
-  expect(response.ok()).toBe(true)
-}
-
-const openWorkspace = async ({ appPage, page, path = ROUTES.APP.INDEX }: { readonly appPage: BasePage; readonly page: Page; readonly path?: string }): Promise<void> => {
-  await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-}
 
 const openPalette = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }) => {
   const trigger = page.getByRole("button", { exact: true, name: paletteMessages.app.title })
@@ -59,12 +43,12 @@ const openPalette = async ({ appPage, page }: { readonly appPage: BasePage; read
 
 test("⌘K in the workspace finds a page, a course and a settings section, and copies the licence key", async ({
   appPage,
-  baseURL,
+  origin,
   page,
   readClipboard,
 }) => {
-  await signInThroughApi({ page, email: TEST_LICENSED_ACCOUNT.email, baseURL })
-  await openWorkspace({ appPage, page })
+  await signInThroughTheApi({ email: TEST_LICENSED_ACCOUNT.email, origin, request: page.request })
+  await appPage.open(ROUTES.APP.INDEX)
 
   const palette = await openPalette({ appPage, page })
   const search = palette.getByRole("searchbox", { name: paletteMessages.app.placeholder })
@@ -93,12 +77,11 @@ test("⌘K in the workspace finds a page, a course and a settings section, and c
 
 test("? lists the keyboard shortcuts in the workspace and in the console, and the sidebar opens the same list", async ({
   appPage,
-  authPage,
-  baseURL,
+  origin,
   page,
 }) => {
-  await signInThroughApi({ page, email: customer.email, baseURL })
-  await openWorkspace({ appPage, page })
+  await signInThroughTheApi({ email: customer.email, origin, request: page.request })
+  await appPage.open(ROUTES.APP.INDEX)
   await appPage.waitForHydration(page.getByRole("button", { exact: true, name: paletteMessages.app.title }))
 
   await page.keyboard.press("?")
@@ -112,9 +95,7 @@ test("? lists the keyboard shortcuts in the workspace and in the console, and th
   await page.keyboard.press("Escape")
 
   await page.context().clearCookies()
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
   await appPage.waitForHydration(page.getByRole("button", { exact: true, name: paletteMessages.admin.title }))
   await page.keyboard.press("?")
   await expect(dialog.getByRole("region", { name: shortcutsMessages.scopes.workspace })).toContainText(authNavigationMessages.shortcuts.sidebar)
@@ -126,11 +107,11 @@ test.describe("on a 360 px phone", () => {
   for (const { locale, sections } of PHONE_LOCALES) {
     test(`the workspace keeps its four main pages in a bar under the page, inside the window, in ${locale}`, async ({
       appPage,
-      baseURL,
+      origin,
       page,
     }) => {
-      await signInThroughApi({ page, email: customer.email, baseURL })
-      await openWorkspace({ appPage, page, path: localizePathname({ locale, pathname: ROUTES.APP.INDEX }) })
+      await signInThroughTheApi({ email: customer.email, origin, request: page.request })
+      await appPage.open(localizePathname({ locale, pathname: ROUTES.APP.INDEX }))
 
       const bar = page.getByRole("navigation", { exact: true, name: sections })
       const links = bar.getByRole("link")
@@ -153,18 +134,18 @@ test.describe("on a 360 px phone", () => {
     })
   }
 
-  test("the palette fits the window and cuts a long course summary short", async ({ appPage, baseURL, page }) => {
-    await signInThroughApi({ page, email: TEST_LICENSED_ACCOUNT.email, baseURL })
-    await openWorkspace({ appPage, page })
+  test("the palette fits the window and cuts a long course summary short", async ({ appPage, origin, page }) => {
+    await signInThroughTheApi({ email: TEST_LICENSED_ACCOUNT.email, origin, request: page.request })
+    await appPage.open(ROUTES.APP.INDEX)
 
     const palette = await openPalette({ appPage, page })
     await expect(palette.getByRole("group", { name: courseCommandsMessages.courses })).toBeVisible()
     expect(await sidewaysOverflow(page)).toStrictEqual([])
   })
 
-  test("the bar works before the workspace's scripts run", async ({ baseURL, pageWithoutJavaScript }) => {
+  test("the bar works before the workspace's scripts run", async ({ origin, pageWithoutJavaScript }) => {
     await pageWithoutJavaScript.setViewportSize(SMALL_PHONE_VIEWPORT)
-    await signInThroughApi({ page: pageWithoutJavaScript, email: customer.email, baseURL })
+    await signInThroughTheApi({ email: customer.email, origin, request: pageWithoutJavaScript.request })
     await pageWithoutJavaScript.goto(ROUTES.APP.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     const bar = pageWithoutJavaScript.getByRole("navigation", { exact: true, name: enSidebarMessages.navigation.sections })

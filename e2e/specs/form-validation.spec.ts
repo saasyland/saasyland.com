@@ -4,13 +4,12 @@ import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constan
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { ROUTES } from "~/src/routes"
 import { BREACHED_PASSWORD } from "~/e2e/data/accounts"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 import validations from "~/messages/en-US/auth.validations.json" with { type: "json" }
+import { clientHeaders } from "~/e2e/fixtures/address"
 
 const VALID_PASSWORD = "correct horse battery staple"
 const PASSWORD_TOO_SHORT = validations.passwordMinLength.replace("{min, number}", String(PASSWORD_MIN_LENGTH))
@@ -85,7 +84,7 @@ test.describe("form validation timing", () => {
 
   test("a password that is too short or found in a known data breach is refused under the password field", async ({ authPage, page }) => {
     const id = crypto.randomUUID()
-    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+    await page.setExtraHTTPHeaders(clientHeaders())
     await authPage.gotoSignUp()
     await authPage.nameField().fill("Test User")
     await authPage.emailField().fill(`breached.${id}@example.test`)
@@ -127,7 +126,7 @@ test.describe("form validation timing", () => {
     authPage,
     page,
   }) => {
-    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+    await page.setExtraHTTPHeaders(clientHeaders())
     const form = Promise.withResolvers<void>()
     await page.route(SIGN_UP_CHUNK, async (route) => {
       await form.promise

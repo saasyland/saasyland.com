@@ -8,6 +8,7 @@ import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 const SLUG = basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")
 const POST = `${ROUTES.BLOG.INDEX}/${SLUG}`
@@ -17,7 +18,6 @@ const SERVER_ARTICLE = "__serverArticle"
 const CANONICAL = `${APP_URL}${POST}`
 const { share } = pagesBlog.post
 const NETWORKS = [share.targets.x, share.targets.linkedin, share.targets.bluesky, share.targets.hackerNews, share.targets.reddit]
-const PHONE = { height: 844, width: 390 }
 const SHARE_LISTS = 2
 const UNDER_THE_TITLE = 0
 const END_OF_ARTICLE = SHARE_LISTS - 1
@@ -33,7 +33,7 @@ const stubNativeShare = (): void => {
   })
 }
 
-const keepServerArticle = ({ key, selector }: { key: string; selector: string }): void => {
+const keepServerArticle = ({ key, selector }: { readonly key: string; readonly selector: string }): void => {
   document.addEventListener("DOMContentLoaded", () => {
     Reflect.set(window, key, document.querySelector(selector))
   })
@@ -138,8 +138,8 @@ test("keeps the share controls on a phone in place and on screen when the system
   page,
   pageWithoutJavaScript,
 }) => {
-  await page.setViewportSize(PHONE)
-  await pageWithoutJavaScript.setViewportSize(PHONE)
+  await page.setViewportSize(PHONE_VIEWPORT)
+  await pageWithoutJavaScript.setViewportSize(PHONE_VIEWPORT)
   await page.addInitScript(stubNativeShare)
   await pageWithoutJavaScript.goto(POST)
   await page.goto(POST)
@@ -147,7 +147,7 @@ test("keeps the share controls on a phone in place and on screen when the system
   await expect(page.getByRole("button", { name: share.native }).first()).toBeVisible()
 
   expect(await shareListPlacement({ page, list: UNDER_THE_TITLE })).toStrictEqual(await shareListPlacement({ page: pageWithoutJavaScript, list: UNDER_THE_TITLE }))
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE.width)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(PHONE_VIEWPORT.width)
   const nativeShare = page.getByRole("button", { name: share.native }).first()
   await nativeShare.scrollIntoViewIfNeeded()
   await expect(nativeShare).toBeInViewport()

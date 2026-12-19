@@ -21,8 +21,9 @@ import { changelogDateName, changelogPageCount, changelogPageDays, changelogPage
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, turnOnDataSaver } from "~/e2e/pages/base-page"
-import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { turnOnDataSaver } from "~/e2e/pages/base-page"
+import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
 
 const titleOf = (file: string) => /^title: "(?<title>.+)"$/mu.exec(readFileSync(file, "utf8"))?.groups?.["title"]
 
@@ -41,8 +42,6 @@ const INSTALLATION_CHUNK = "/installation.en-US-"
 const PAGER = `#${DOCS_CONTENT_ID} > :last-child a`
 const PHONE_CONTENTS = `#${DOCS_CONTENT_ID} details`
 const HEADING_COPY_LINKS = `#${DOCS_CONTENT_ID} h2 > [data-heading-link]`
-const PHONE_VIEWPORT = { height: 844, width: 390 }
-const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 const CHANGELOG_PATH = ROUTES.DOCS.PROJECT.CHANGELOG.INDEX
 const ENGLISH_ENTRY = ".en-US.mdx"
 const SHORT_COMMIT_LENGTH = 7
@@ -159,8 +158,7 @@ test("documentation loads MDX and follows a sidebar link through the router befo
 })
 
 test("the docs' steps follow each other without a gap, also a step whose source wraps onto several lines", async ({ appPage, page }) => {
-  await page.goto(GETTING_STARTED_PATH, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(GETTING_STARTED_PATH)
   const steps = page.locator(".fd-step")
   await expect(steps.locator(":scope > p")).not.toHaveCount(0)
 
@@ -202,8 +200,7 @@ test("a heading's copy link copies the heading's address once the page has hydra
   page,
   readClipboard,
 }) => {
-  await page.goto(INSTALLATION_PATH, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(INSTALLATION_PATH)
   const link = page.locator(HEADING_COPY_LINKS).first()
   await appPage.waitForHydration(link)
   const anchor = (await link.getAttribute("href")) ?? ""
@@ -363,7 +360,7 @@ test("every page of the changelog lists its own days, links every bullet to its 
   const { days } = await readChangelog({ cwd: process.cwd(), locale: I18N.DEFAULT_LOCALE })
   const pages = changelogPageCount(days.length)
   expect(pages).toBeGreaterThan(CHANGELOG_FIRST_PAGE)
-  expect(days.at(-1)?.entries.every(({ release }) => release === undefined)).toBe(true)
+  expect(days.at(-1)?.entries.every(({ release = "" }) => release.length === 0)).toBe(true)
   expect(days.some(({ entries }) => entries.some(({ key }) => originOf(key) === ENTRY_ORIGIN.COMMIT))).toBe(true)
   for (const number of changelogPageNumbers(pages)) {
     const path = changelogPagePath(number)
@@ -373,8 +370,8 @@ test("every page of the changelog lists its own days, links every bullet to its 
     const served = await servedChangelogPage({ dates: shown.map(({ date }) => date), html: await response.text(), page })
     expect(served.days, path).toStrictEqual(shown.map(({ date }) => date))
     for (const { date, entries } of shown) {
-      const expected = entries.flatMap(({ key, release }) =>
-        perBullet({ key, item: { entry: entryLinkOf(key).href, release: release === undefined ? "" : releaseHrefOf(release) } }),
+      const expected = entries.flatMap(({ key, release = "" }) =>
+        perBullet({ key, item: { entry: entryLinkOf(key).href, release: release.length > 0 ? releaseHrefOf(release) : "" } }),
       )
       expect((served.links[date] ?? []).toSorted(byEntry), date).toStrictEqual(expected.toSorted(byEntry))
     }
@@ -459,7 +456,7 @@ test.describe("server rendering and client navigation", () => {
   })
 
   for (const prefix of ["", "/ja-JP", "/pt-BR"]) {
-    test(`${prefix || "/"} docs navigation during hydration keeps the next page intact`, async ({ appPage, browserName, page }) => {
+    test(`${prefix.length > 0 ? prefix : "/"} docs navigation during hydration keeps the next page intact`, async ({ appPage, browserName, page }) => {
       test.skip(browserName !== "chromium", "CPU throttling uses the Chrome DevTools Protocol")
       const errors: string[] = []
       page.on("pageerror", (error) => errors.push(error.message))
@@ -488,8 +485,7 @@ test.describe("server rendering and client navigation", () => {
       await (route.request().url().includes(INSTALLATION_CHUNK) ? next.promise : current.promise)
       await route.continue()
     })
-    await page.goto(GETTING_STARTED_PATH, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(GETTING_STARTED_PATH)
 
     await page.locator(`a[href="${INSTALLATION_PATH}"]`).first().click()
     await expect(page).toHaveURL(INSTALLATION_PATH)
@@ -518,8 +514,7 @@ test.describe("a slow navigation to the docs", () => {
 
   test("shows the docs skeleton below the site header until the docs layout and page have loaded", async ({ appPage, page }) => {
     const loaded = Promise.withResolvers<void>()
-    await page.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.HOME)
     await page.route(ENGLISH_DOCS_INDEX_CHUNK, async (route) => {
       await loaded.promise
       await route.continue()
@@ -537,8 +532,7 @@ test.describe("a slow navigation to the docs", () => {
 
   test("keeps the docs sidebar and shows the page skeleton until the next docs page has loaded", async ({ appPage, page }) => {
     const loaded = Promise.withResolvers<void>()
-    await page.goto(GETTING_STARTED_PATH, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(GETTING_STARTED_PATH)
     await page.route(ENGLISH_MDX_CHUNK, async (route) => {
       if (route.request().url().includes(INSTALLATION_CHUNK)) {
         await loaded.promise
@@ -563,8 +557,7 @@ test.describe("content without the Worker", () => {
   })
 
   test("client navigations through the docs and the blog request nothing but static files", async ({ appPage, page }) => {
-    await page.goto(ROUTES.HOME, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.HOME)
     const requests: string[] = []
     page.on("request", (request) => requests.push(new URL(request.url()).pathname))
 
@@ -589,8 +582,7 @@ test.describe("content without the Worker", () => {
     { label: polishFumadocs.search.label, locale: "pl-PL", prefix: "/pl-PL", query: "instalacja" },
   ]) {
     test(`the ${locale} docs search downloads its own static index and finds pages in it`, async ({ appPage, page }) => {
-      await page.goto(`${prefix}${GETTING_STARTED_PATH}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await appPage.waitForAppReady()
+      await appPage.open(`${prefix}${GETTING_STARTED_PATH}`)
       const requests: string[] = []
       page.on("request", (request) => requests.push(new URL(request.url()).pathname))
 

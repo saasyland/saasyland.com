@@ -2,7 +2,7 @@ import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/pol
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_COURSE, TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
@@ -10,9 +10,8 @@ const [, customer] = TEST_ACCOUNTS
 const [, , paid] = TEST_LESSONS
 
 test("a visitor sees the price on a paid lesson, and one who has Complete signs in and comes back to it", async ({ appPage, page }) => {
-  const lesson = `/courses/${TEST_COURSE.slug}/${paid.slug}`
-  await page.goto(lesson, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  const lesson = testLessonPath(paid.slug)
+  await appPage.open(lesson)
 
   await expect(page.getByText(`Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true })).toBeVisible()
   await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
@@ -32,13 +31,13 @@ test.describe("course access through a licence", () => {
   })
 
   test("a customer without Complete is offered it on a paid lesson", async ({ page }) => {
-    await page.goto(`/courses/${TEST_COURSE.slug}/${paid.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(testLessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
     await expect(page.getByRole("heading", { name: "This lesson comes with Complete" })).toBeVisible()
     await expect(page.getByText(`Complete · $${String(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])} one-time`, { exact: true })).toBeVisible()
     await expect(page.getByRole("link", { name: "Get Complete" })).toHaveAttribute(
       "href",
-      `/app/license?redirect=${encodeURIComponent(`/courses/${TEST_COURSE.slug}/${paid.slug}`)}&tier=${LICENSE_TIER.COMPLETE}`,
+      `/app/license?redirect=${encodeURIComponent(testLessonPath(paid.slug))}&tier=${LICENSE_TIER.COMPLETE}`,
     )
     await expect(page.getByText("Already have Complete?")).toHaveCount(0)
   })
@@ -55,8 +54,7 @@ test.describe("course access through a licence", () => {
   })
 
   test("a customer without Complete sees the locked courses beside the licence offer", async ({ appPage, page }) => {
-    await page.goto(ROUTES.APP.LICENSE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(ROUTES.APP.LICENSE)
 
     const courses = page.getByRole("region", { name: "Courses included with Complete and Agency" })
     await expect(courses).toContainText("Your account cannot open 1 lesson in 1 course yet.")

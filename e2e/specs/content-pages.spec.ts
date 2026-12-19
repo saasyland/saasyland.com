@@ -1,4 +1,4 @@
-import type { Locator, Page } from "@playwright/test"
+import type { Locator } from "@playwright/test"
 
 import { NEWSLETTER_TOKEN_LENGTH } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.constants"
 import { ROUTES } from "~/src/routes"
@@ -6,7 +6,7 @@ import common from "~/messages/en-US/common.json" with { type: "json" }
 import confirm from "~/messages/en-US/pages.newsletter.confirm.json" with { type: "json" }
 import landing from "~/messages/en-US/pages.landing.json" with { type: "json" }
 import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import { BasePage } from "~/e2e/pages/base-page"
 
 const CONTENT_PAGES = [
   ROUTES.BLOG.INDEX,
@@ -25,11 +25,6 @@ const CONTENT_PAGES = [
 
 const TOKEN = "a".repeat(NEWSLETTER_TOKEN_LENGTH)
 
-const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
-  await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await new BasePage(page).waitForAppReady()
-}
-
 const typeAndPlace = async (heading: Locator) =>
   heading.evaluate((element) => {
     const { fontFamily, fontSize, fontWeight, letterSpacing, lineHeight } = getComputedStyle(element)
@@ -46,7 +41,7 @@ const buttonShape = async (button: Locator) =>
 test("every content page sets its title in the same type at the same place", async ({ page }) => {
   const titles = new Map<string, Awaited<ReturnType<typeof typeAndPlace>>>()
   for (const path of CONTENT_PAGES) {
-    await visit({ page, path })
+    await new BasePage(page).open(path)
     titles.set(path, await typeAndPlace(page.getByRole("heading", { level: 1 })))
   }
 
@@ -57,13 +52,13 @@ test("every content page sets its title in the same type at the same place", asy
 })
 
 test("the primary call to action has one size on the landing page, the not-found page and the newsletter pages", async ({ page }) => {
-  await visit({ page, path: ROUTES.HOME })
+  await new BasePage(page).open(ROUTES.HOME)
   const landingButton = await buttonShape(page.getByRole("main").getByRole("link", { exact: true, name: landing.hero.ctaPrimary }).first())
 
-  await visit({ page, path: "/this-page-does-not-exist" })
+  await new BasePage(page).open("/this-page-does-not-exist")
   const notFoundButton = await buttonShape(page.getByRole("main").getByRole("link", { exact: true, name: common.backHome }))
 
-  await visit({ page, path: `${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}` })
+  await new BasePage(page).open(`${ROUTES.NEWSLETTER.CONFIRM}?token=${TOKEN}`)
   const newsletterButton = await buttonShape(page.getByRole("button", { exact: true, name: confirm.prompt.action }))
 
   expect(notFoundButton).toStrictEqual(landingButton)
@@ -71,7 +66,7 @@ test("the primary call to action has one size on the landing page, the not-found
 })
 
 test("the spent newsletter link offers the same way home as the not-found page", async ({ page }) => {
-  await visit({ page, path: ROUTES.NEWSLETTER.CONFIRM })
+  await new BasePage(page).open(ROUTES.NEWSLETTER.CONFIRM)
 
   await expect(page.getByRole("heading", { exact: true, level: 1, name: confirm.expired.title })).toBeVisible()
   await expect(page.getByRole("main").getByRole("link", { exact: true, name: common.backHome })).toHaveAttribute("href", ROUTES.HOME)

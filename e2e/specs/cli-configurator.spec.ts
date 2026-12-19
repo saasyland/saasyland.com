@@ -11,6 +11,7 @@ import choices from "~/messages/en-US/stack.json" with { type: "json" }
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 const { coming } = landing.cli
 
@@ -19,7 +20,7 @@ const EDGE_INSET_PX = 1
 const HYDRATION_CPU_SLOWDOWN = 4
 const PHONES = [
   { height: 780, width: 360 },
-  { height: 844, width: 390 },
+  PHONE_VIEWPORT,
 ] as const
 
 interface Box {

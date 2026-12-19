@@ -1,30 +1,22 @@
 import type { Locator, Page } from "@playwright/test"
 
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
-import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_COURSE, TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
-import type { AuthPage } from "~/e2e/pages"
+import { SERVER_FUNCTIONS, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import type { AuthPage } from "~/e2e/pages/auth-page"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
+import { clientHeaders } from "~/e2e/fixtures/address"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const [admin, customer] = TEST_ACCOUNTS
 const [preview, account, paid] = TEST_LESSONS
-
-const lessonPath = (slug: string): string => `/courses/${TEST_COURSE.slug}/${slug}`
-
-const useOwnRateLimit = async (page: Page): Promise<void> => {
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-}
 
 const signIn = async ({ authPage, email }: { readonly authPage: AuthPage; readonly email: string }): Promise<void> => {
   await authPage.emailField().fill(email)
   await authPage.passwordField().fill(TEST_PASSWORD)
   await authPage.signInSubmitButton().click()
 }
-
-const SERVER_FUNCTIONS = `**${SERVER_FUNCTION_PATH}**`
 
 const openWithServerFunctionsHeld = async ({ lessonFunctionId, link, page }: { readonly lessonFunctionId: string; readonly link: Locator; readonly page: Page }): Promise<() => void> => {
   const preloaded = page.waitForResponse((response) => response.url().includes(lessonFunctionId))
@@ -43,20 +35,19 @@ const signedPlaylist = (page: Page) => page.waitForResponse((response) => /\/med
 
 test.describe("courses", () => {
   test.beforeEach(async ({ page }) => {
-    await useOwnRateLimit(page)
+    await page.setExtraHTTPHeaders(clientHeaders())
   })
 
   test("a visitor finds the course and watches its free lesson", async ({ appPage, page }) => {
-    await page.goto("/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/courses")
     await page.getByRole("link", { name: new RegExp(TEST_COURSE.title["en-US"], "u") }).click()
     await expect(page).toHaveURL(`/courses/${TEST_COURSE.slug}`)
     await appPage.waitForAppReady()
 
     const playlist = signedPlaylist(page)
     await page.getByRole("link", { name: "Start the course" }).click()
-    await expect(page).toHaveURL(lessonPath(preview.slug))
-    expect((await playlist).status()).toBe(200)
+    await expect(page).toHaveURL(testLessonPath(preview.slug))
+    expect((await playlist).status()).toBe(HTTP_STATUS.OK)
     await expect(page.getByRole("heading", { level: 1, name: preview.title["en-US"] })).toBeVisible()
   })
 
@@ -71,8 +62,7 @@ test.describe("courses", () => {
         playbackCalls.push(request.url())
       }
     })
-    await page.goto(`/courses/${TEST_COURSE.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(`/courses/${TEST_COURSE.slug}`)
 
     const releaseLesson = await openWithServerFunctionsHeld({
       page,
@@ -99,8 +89,7 @@ test.describe("courses", () => {
       await route.continue()
     })
 
-    await page.goto(lessonPath(preview.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(testLessonPath(preview.slug))
     const transcript = page.getByRole("region", { name: "Transcript" })
     const neighbours = page.getByRole("navigation", { name: "Previous and next lessons" })
     await expect(transcript).toHaveAttribute("aria-busy", "true")
@@ -113,8 +102,7 @@ test.describe("courses", () => {
   })
 
   test("a course card lights under the pointer and under the keyboard focus, and goes dark when both leave", async ({ appPage, page }) => {
-    await page.goto("/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/courses")
     const link = page.getByRole("link", { name: new RegExp(TEST_COURSE.title["en-US"], "u") })
     const card = page.getByRole("listitem").filter({ has: link })
     const glow = card.locator(":scope > [aria-hidden]")
@@ -141,34 +129,33 @@ test.describe("courses", () => {
     authPage,
     page,
   }) => {
-    await page.goto(lessonPath(account.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open(testLessonPath(account.slug))
     await expect(page.getByRole("heading", { name: "Create a free account to watch" })).toBeVisible()
     await expect(page.getByRole("link", { name: "Create a free account" })).toHaveAttribute(
       "href",
-      `/auth/sign-up?redirect=${encodeURIComponent(lessonPath(account.slug))}`,
+      `/auth/sign-up?redirect=${encodeURIComponent(testLessonPath(account.slug))}`,
     )
     await page.getByText("Already have an account?").getByRole("link", { name: "Sign in" }).click()
-    await expect(page).toHaveURL(`/auth/sign-in?redirect=${encodeURIComponent(lessonPath(account.slug))}`)
+    await expect(page).toHaveURL(`/auth/sign-in?redirect=${encodeURIComponent(testLessonPath(account.slug))}`)
     await authPage.waitForAppReady()
 
     const playlist = signedPlaylist(page)
     await signIn({ authPage, email: customer.email })
-    await expect(page).toHaveURL(lessonPath(account.slug))
-    expect((await playlist).status()).toBe(200)
+    await expect(page).toHaveURL(testLessonPath(account.slug))
+    expect((await playlist).status()).toBe(HTTP_STATUS.OK)
   })
 
   test("an administrator can watch every lesson", async ({ authPage, page }) => {
-    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+    await page.setExtraHTTPHeaders(clientHeaders())
     await authPage.gotoSignIn()
     await signIn({ authPage, email: admin.email })
     await authPage.completeTwoFactor()
     await expect(page).toHaveURL("/admin")
 
     const playlist = signedPlaylist(page)
-    await page.goto(lessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+    await page.goto(testLessonPath(paid.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
 
-    expect((await playlist).status()).toBe(200)
+    expect((await playlist).status()).toBe(HTTP_STATUS.OK)
     await expect(page.getByRole("button", { name: "Mark as complete" })).toBeVisible()
   })
 })

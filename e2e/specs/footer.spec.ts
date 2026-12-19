@@ -6,20 +6,19 @@ import formMessages from "~/messages/en-US/components.custom.newsletter-form.jso
 import errors from "~/messages/en-US/errors.json" with { type: "json" }
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { localizePathname } from "~/src/integrations/use-intl/i18n.paths"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { FOOTER_PHONE_WIDTHS } from "~/e2e/data/viewports"
-import { ownAddress } from "~/e2e/fixtures/address"
 import { NOTIFICATION_REST, isAboveTheNotifications } from "~/e2e/fixtures/notifications"
 import { expect, test } from "~/e2e/fixtures/test"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import { BasePage } from "~/e2e/pages/base-page"
+import { clientHeaders } from "~/e2e/fixtures/address"
+import { SERVER_FUNCTIONS } from "~/e2e/fixtures/server-functions"
 
 const PHONE_HEIGHT = 844
 const MINIMUM_TARGET = 24
-const SERVER_FUNCTION = "**/_serverFn/**"
 const STACKED_FAILURES = 2
 
 const SECTION_LINKS = [
@@ -31,11 +30,6 @@ const SECTION_LINKS = [
 interface Layout {
   readonly closest: { readonly gap: number; readonly pair: string }
   readonly overflow: number
-}
-
-const visit = async ({ page, path }: { readonly page: Page; readonly path: string }): Promise<void> => {
-  await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await new BasePage(page).waitForAppReady()
 }
 
 const footer = (page: Page): Locator => page.getByRole("contentinfo")
@@ -73,7 +67,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   test(`${locale}: no two footer links touch, and none leaves the footer, on a phone`, async ({ page }) => {
     for (const width of FOOTER_PHONE_WIDTHS) {
       await page.setViewportSize({ height: PHONE_HEIGHT, width })
-      await visit({ page, path: localizePathname({ locale, pathname: ROUTES.LICENCE }) })
+      await new BasePage(page).open(localizePathname({ locale, pathname: ROUTES.LICENCE }))
       const { closest, overflow } = await layoutOf(page)
 
       expect(closest.gap, `${String(width)} px: ${closest.pair}`).toBeGreaterThan(0)
@@ -83,7 +77,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
 }
 
 test("marks no landing section current on the rest of the home page", async ({ page }) => {
-  await visit({ page, path: ROUTES.HOME })
+  await new BasePage(page).open(ROUTES.HOME)
 
   for (const { name } of SECTION_LINKS) {
     await expect(footer(page).getByRole("link", { exact: true, name })).not.toHaveAttribute("aria-current")
@@ -92,7 +86,7 @@ test("marks no landing section current on the rest of the home page", async ({ p
 
 for (const { name, section } of SECTION_LINKS) {
   test(`marks only ${name} current on the ${section} section`, async ({ page }) => {
-    await visit({ page, path: `${ROUTES.HOME}#${section}` })
+    await new BasePage(page).open(`${ROUTES.HOME}#${section}`)
 
     await expect(footer(page).getByRole("link", { exact: true, name })).toHaveAttribute("aria-current", "page")
     for (const other of SECTION_LINKS.filter((link) => link.section !== section)) {
@@ -103,7 +97,7 @@ for (const { name, section } of SECTION_LINKS) {
 
 test("gives the contact address a tap target of at least 24 by 24 pixels", async ({ page }) => {
   await page.setViewportSize({ height: PHONE_HEIGHT, width: FOOTER_PHONE_WIDTHS[1] })
-  await visit({ page, path: ROUTES.LICENCE })
+  await new BasePage(page).open(ROUTES.LICENCE)
   const email = await footer(page).getByRole("link", { exact: true, name: CONTACT_EMAIL }).boundingBox()
 
   expect(email?.width).toBeGreaterThanOrEqual(MINIMUM_TARGET)
@@ -117,8 +111,8 @@ const SEND_SIGN_UP = [
 
 for (const { send, way } of SEND_SIGN_UP) {
   test(`a sign-up sent with ${way} is confirmed in the form, which takes the focus, so leaving the emptied field shows no error`, async ({ page }) => {
-    await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-    await visit({ page, path: ROUTES.LICENCE })
+    await page.setExtraHTTPHeaders(clientHeaders())
+    await new BasePage(page).open(ROUTES.LICENCE)
     const form = footer(page).locator("form")
     await new BasePage(page).waitForHydration(form)
     const field = form.getByRole("textbox", { exact: true, name: formMessages.label })
@@ -134,9 +128,9 @@ for (const { send, way } of SEND_SIGN_UP) {
 }
 
 test("the language menu opens above the notifications the newsletter form shows when sign-ups fail", async ({ page }) => {
-  await visit({ page, path: ROUTES.LICENCE })
+  await new BasePage(page).open(ROUTES.LICENCE)
   await new BasePage(page).waitForHydration(footer(page).locator("form"))
-  await page.route(SERVER_FUNCTION, async (route) => route.abort())
+  await page.route(SERVER_FUNCTIONS, async (route) => route.abort())
   await footer(page).getByRole("textbox", { exact: true, name: formMessages.label }).fill(`footer.${crypto.randomUUID()}@example.test`)
   const failures = page.getByRole("listitem").filter({ hasText: errors.codes.INTERNAL_ERROR })
   for (const count of Array.from({ length: STACKED_FAILURES }, (_, index) => index + 1)) {

@@ -8,14 +8,15 @@ import { LOCALE_SUGGESTION_ATTRIBUTE, LOCALE_SUGGESTION_STORAGE } from "~/src/mo
 import { ROUTES } from "~/src/routes"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
 import { expect, test } from "~/e2e/fixtures/test"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 const GERMAN: SupportedLocale = "de-DE"
 const PATH = "/docs/getting-started/installation"
 const IDLE_WAIT_MS = 2000
 const BANNER_HEIGHT = 36
-const PHONE = { hasTouch: true, isMobile: true, viewport: { height: 844, width: 390 } }
+const PHONE = { hasTouch: true, isMobile: true, viewport: PHONE_VIEWPORT }
 const DESKTOP_VIEWPORT = { height: 900, width: 1440 }
-const ALIGNED_VIEWPORTS = [{ height: 844, width: 390 }, DESKTOP_VIEWPORT, { height: 1080, width: 1920 }] as const
+const ALIGNED_VIEWPORTS = [PHONE_VIEWPORT, DESKTOP_VIEWPORT, { height: 1080, width: 1920 }] as const
 const LOAD_RECORD = "__localeSuggestionLoad"
 
 interface MovedElement {
@@ -46,7 +47,7 @@ const waitPastIdle = async (page: Page): Promise<void> => {
 
 const top = async (locator: Locator): Promise<number> => (await locator.boundingBox())?.y ?? Number.NaN
 
-const recordLoad = ({ attribute, key }: { attribute: string; key: string }): void => {
+const recordLoad = ({ attribute, key }: { readonly attribute: string; readonly key: string }): void => {
   const record: LoadRecord = { moved: [] }
   Reflect.set(globalThis, key, record)
   const describe = (node: unknown): string => {
@@ -65,7 +66,7 @@ const recordLoad = ({ attribute, key }: { attribute: string; key: string }): voi
     }
   }).observe({ buffered: true, type: "layout-shift" })
   const watcher = new MutationObserver(() => {
-    if (document.querySelector("header") !== null) {
+    if (document.querySelector("header")) {
       watcher.disconnect()
       record.suggestedBeforeHeader = document.documentElement.getAttribute(attribute)
     }

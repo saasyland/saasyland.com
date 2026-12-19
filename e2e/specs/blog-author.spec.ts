@@ -15,23 +15,18 @@ import { readPageHead } from "~/src/lib/page-head"
 import { APP_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/test"
+import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 
 const AUTHOR = BLOG_AUTHOR.PIOTR_BOROWIECKI
 const { name, profiles } = BLOG_AUTHORS[AUTHOR]
 const AUTHOR_PAGE = blogAuthorPath(AUTHOR)
 const POST = `${ROUTES.BLOG.INDEX}/${basename(globSync("content/blog/*.en-US.mdx").toSorted()[0] ?? "", ".en-US.mdx")}`
-const STRUCTURED_DATA = /<script type="application\/ld\+json">(?<json>.*?)<\/script>/gu
 const MARKUP = /<[^>]*>/gu
 const EMPLOYER = /\bIBM\b/u
 
-const graphSchema = zod.object({ "@graph": zod.array(zod.record(zod.string(), zod.unknown())) })
+const nodeSchema = zod.record(zod.string(), zod.unknown())
 
-const graphNodes = (html: string) =>
-  Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => JSON.parse(groups?.["json"] ?? "{}")).flatMap((data: unknown) => {
-    const parsed = graphSchema.safeParse(data)
-
-    return parsed.success ? parsed.data["@graph"] : []
-  })
+const graphNodes = (html: string) => nodesOf({ nodes: structuredDataNodes(html), schema: nodeSchema })
 
 test("follows the byline at the end of a post to the author page, which lists the post", async ({ page }) => {
   await page.goto(POST)

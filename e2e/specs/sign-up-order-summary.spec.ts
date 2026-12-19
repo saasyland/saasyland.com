@@ -6,15 +6,13 @@ import { LICENSE_TEST_PRICES } from "~/src/modules/license/__test__/fixtures/pol
 import { REFUND_TERMS } from "~/src/data/refunds"
 import { ROUTES } from "~/src/routes"
 import { expect, test } from "~/e2e/fixtures/auth"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 import pricing from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
 import signUp from "~/messages/en-US/pages.auth.sign-up.json" with { type: "json" }
 
 const COMPLETE_PRICE = new Intl.NumberFormat("en-US", CURRENCY_FORMAT).format(LICENSE_TEST_PRICES[LICENSE_TIER.COMPLETE])
 
-const signUpPath = (redirect?: string): string =>
-  redirect === undefined ? ROUTES.AUTH.SIGN_UP : `${ROUTES.AUTH.SIGN_UP}?${new URLSearchParams({ redirect }).toString()}`
+const COMPLETE_SIGN_UP = `${ROUTES.AUTH.SIGN_UP}?${new URLSearchParams({ redirect: `${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}` }).toString()}`
 
 const orderSummary = (page: Page) => page.getByRole("region", { name: new RegExp(`^${pricing.tiers.complete.name}`, "u") })
 
@@ -23,8 +21,7 @@ test.describe("sign-up order summary", () => {
     authPage,
     page,
   }) => {
-    await page.goto(signUpPath(`${ROUTES.APP.INDEX}?tier=${LICENSE_TIER.COMPLETE}`), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await authPage.waitForAppReady()
+    await authPage.open(COMPLETE_SIGN_UP)
 
     const summary = orderSummary(page)
     await expect(summary).toBeVisible()
@@ -39,8 +36,7 @@ test.describe("sign-up order summary", () => {
   })
 
   test("without a tier the page keeps the description", async ({ authPage, page }) => {
-    await page.goto(signUpPath(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await authPage.waitForAppReady()
+    await authPage.open(ROUTES.AUTH.SIGN_UP)
 
     await expect(authPage.heading()).toBeVisible()
     await expect(page.getByText(signUp.form.description, { exact: true })).toBeVisible()

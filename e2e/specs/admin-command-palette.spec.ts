@@ -1,31 +1,20 @@
 import type { Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_BUYER_ORDERS, TEST_ORDER_BUYER } from "~/e2e/data/payments"
-import { expect, test } from "~/e2e/fixtures/auth"
-import { AuthPage } from "~/e2e/pages"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import copy from "~/messages/en-US/components.custom.command-palette.json" with { type: "json" }
 import authNavigation from "~/messages/en-US/navigation.auth.json" with { type: "json" }
 import coursesNavigation from "~/messages/en-US/navigation.courses.json" with { type: "json" }
 import paymentsNavigation from "~/messages/en-US/navigation.payments.json" with { type: "json" }
+import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
 
-const [admin] = TEST_ACCOUNTS
 const [paidOrder] = TEST_BUYER_ORDERS
-
-const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
 
 const PLATFORMS = [
   { modifier: "⌘", platform: "macOS", userAgent: "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)" },
   { modifier: "Ctrl", platform: "Windows", userAgent: "Mozilla/5.0 (Windows NT 10.0; Win64; x64)" },
 ] as const
-
-const signInAsAdmin = async (page: Page): Promise<void> => {
-  await new AuthPage(page).signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await new BasePage(page).waitForAppReady()
-}
 
 const openPalette = async (page: Page) => {
   await page.keyboard.press("ControlOrMeta+k")

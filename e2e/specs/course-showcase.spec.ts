@@ -2,18 +2,18 @@ import type { Locator, Page, Route } from "@playwright/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
-import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_COURSE, TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
 import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
 import { BADGE_INK_TOLERANCE_PX, META_ROW_TOLERANCE_PX, TITLE_GAP_TOLERANCE_PX, badgeLayout } from "~/e2e/fixtures/badge-layout"
 import { expect, test } from "~/e2e/fixtures/test"
-import type { LandingPage } from "~/e2e/pages"
+import type { LandingPage } from "~/e2e/pages/landing-page"
+import { SERVER_FUNCTIONS } from "~/e2e/fixtures/server-functions"
 
 const [freeLesson, accountLesson, paidLesson, recordingLesson] = TEST_LESSONS
 const OVERLONG_TITLE_REPEATS = 12
 const overlong = (title: string): string => Array.from({ length: OVERLONG_TITLE_REPEATS }, () => title).join(" ")
 const OVERLONG_COURSE_TITLE = overlong(TEST_COURSE.title["en-US"])
 const OVERLONG_LESSON_TITLE = overlong(freeLesson.title["en-US"])
-const SERVER_FUNCTION = /\/_serverFn\//u
 const LAYOUT_SHIFTS_KEY = "__layoutShifts"
 const COURSES_FAILED_TIMEOUT_MS = 20_000
 const NO_COURSES = /^No course is published yet/u
@@ -23,7 +23,7 @@ const SUBPIXEL_ROUNDING_PX = 1
 const BADGE_VIEWPORTS = [
   { height: 900, width: 1280 },
   { height: 1024, width: 768 },
-  { height: 844, width: 390 },
+  PHONE_VIEWPORT,
 ] as const
 
 const SHOWCASE_TILE_VIEWPORTS = [
@@ -39,7 +39,7 @@ const MORE_LESSONS = /^\+ (\d+)\smore lessons?$/u
 
 const COURSE_BLOCK_VIEWPORTS = [
   { maxEmptyLines: 1, name: "desktop", viewport: { height: 720, width: 1280 } },
-  { maxEmptyLines: 3, name: "phone", viewport: { height: 844, width: 390 } },
+  { maxEmptyLines: 3, name: "phone", viewport: PHONE_VIEWPORT },
 ] as const
 
 const answerNoCourses = async (request: Route): Promise<void> => {
@@ -142,7 +142,7 @@ test.describe("landing page", () => {
     await expect(tile.getByRole("link", { name: `${paidLesson.title["en-US"]} Locked: included with Complete` })).toBeVisible()
     await expect(tile.getByRole("link", { name: new RegExp(`^${recordingLesson.title["en-US"]}`, "u") })).toHaveAttribute(
       "href",
-      `/courses/${TEST_COURSE.slug}/${recordingLesson.slug}`,
+      testLessonPath(recordingLesson.slug),
     )
     await expect(tile.getByRole("listitem").filter({ hasText: recordingLesson.title["en-US"] })).toContainText("Coming soon")
     await expect(tile.locator("[data-slot=lesson-number]")).toHaveText(["01", "02", "03", "04", "05", "06"])
@@ -150,7 +150,7 @@ test.describe("landing page", () => {
     await expect(showcase.getByRole("link", { name: "Browse all courses" })).toHaveAttribute("href", "/courses")
 
     await tile.getByRole("link", { name: new RegExp(`^${freeLesson.title["en-US"]}`, "u") }).click()
-    await expect(page).toHaveURL(`/courses/${TEST_COURSE.slug}/${freeLesson.slug}`)
+    await expect(page).toHaveURL(testLessonPath(freeLesson.slug))
     await expect(page.getByRole("heading", { level: 1, name: freeLesson.title["en-US"] })).toBeVisible()
   })
 
@@ -382,7 +382,7 @@ const centreBlockEnd = (article: Element): void => {
 const holdCourses = async ({ page, settle }: { readonly page: Page; readonly settle: (request: Route) => Promise<void> }) => {
   const requested = Promise.withResolvers<void>()
   const released = Promise.withResolvers<void>()
-  await page.route(SERVER_FUNCTION, async (route) => {
+  await page.route(SERVER_FUNCTIONS, async (route) => {
     requested.resolve()
     await released.promise
     await settle(route)
@@ -457,7 +457,7 @@ test.describe("the course block", () => {
         await tile.evaluate(
           (element, rounding) =>
             [element.querySelector("h4 a"), element.querySelector("[data-slot=lesson-title]")].map(
-              (title) => title !== null && title.scrollHeight > title.clientHeight + rounding,
+              (title) => title && title.scrollHeight > title.clientHeight + rounding,
             ),
           SUBPIXEL_ROUNDING_PX,
         ),
@@ -513,7 +513,7 @@ test.describe("the course block", () => {
       await page.setViewportSize(viewport)
       await landingPage.goto()
       const showcase = landingPage.courseShowcase()
-      await page.route(SERVER_FUNCTION, answerNoCourses)
+      await page.route(SERVER_FUNCTIONS, answerNoCourses)
 
       await showcase.scrollIntoViewIfNeeded()
       await expect(showcase.getByText(NO_COURSES)).toBeVisible()

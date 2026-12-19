@@ -11,13 +11,13 @@ import { RECIPIENT_EMAILS_PER_HOUR } from "~/src/modules/rate-limit/rate-limit.c
 import { VERIFICATION_EMAIL_PURPOSE } from "~/src/modules/verification/verification.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, readSession, test } from "~/e2e/fixtures/auth"
 import { getSentEmails } from "~/e2e/fixtures/emails"
 import { builtServerFunction, callServerFunction } from "~/e2e/fixtures/server-functions"
-import { ownAddress } from "~/e2e/fixtures/address"
+import { clientHeaders, ownAddress } from "~/e2e/fixtures/address"
 import { signUpAndVerify } from "~/e2e/fixtures/sign-up"
-import type { AuthPage, BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import type { BasePage } from "~/e2e/pages/base-page"
+import type { AuthPage } from "~/e2e/pages/auth-page"
 
 const [, customer] = TEST_ACCOUNTS
 const OTHER_ORIGIN = "https://attacker.example"
@@ -37,9 +37,8 @@ const askForResetLink = async ({ address, authPage, email, page }: { readonly ad
 }
 
 const subscribe = async ({ appPage, email, page }: { readonly appPage: BasePage; readonly email: string; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-  await page.goto(ROUTES.BLOG.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await page.setExtraHTTPHeaders(clientHeaders())
+  await appPage.open(ROUTES.BLOG.INDEX)
   const footer = page.getByRole("contentinfo")
   await footer.getByRole("textbox", { exact: true, name: newsletterMessages.label }).fill(email)
   await footer.getByRole("button", { exact: true, name: newsletterMessages.button }).click()
@@ -49,10 +48,9 @@ const subscribe = async ({ appPage, email, page }: { readonly appPage: BasePage;
 test.describe("auth limits", () => {
   test("a sign-up, reset request, verification email or two-factor code over the limit for one address is refused", async ({
     authPage,
-    baseURL,
+    origin,
     page,
   }) => {
-    const origin = new URL(baseURL ?? "").origin
     const exhausted = ownAddress()
     for (const name of SENSITIVE_FUNCTIONS) {
       const serverFunction = await builtServerFunction(name)
@@ -101,22 +99,22 @@ test.describe("auth limits", () => {
     expect(await emailsOf({ page, recipient: email, purpose: VERIFICATION_EMAIL_PURPOSE.RESET_PASSWORD })).toBe(RECIPIENT_EMAILS_PER_HOUR)
   })
 
-  test("a sign-in or a sign-out from another origin is refused", async ({ authPage, baseURL, page }) => {
+  test("a sign-in or a sign-out from another origin is refused", async ({ authPage, origin, page }) => {
     const signIn = `${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`
     const credentials = { email: customer.email, password: TEST_PASSWORD }
-    const refused = await page.request.post(signIn, { data: credentials, headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: OTHER_ORIGIN } })
+    const refused = await page.request.post(signIn, { data: credentials, headers: { ...clientHeaders(), Origin: OTHER_ORIGIN } })
     expect(refused.status()).toBe(HTTP_STATUS.FORBIDDEN)
-    expect(sessionSchema.parse(await (await page.request.get(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}`)).json())).toBeNull()
+    expect(sessionSchema.parse(await readSession(page.request))).toBeNull()
 
     await authPage.signIn(customer.email)
     await expect(page).toHaveURL(ROUTES.APP.INDEX)
     const signOut = await page.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_OUT}`, { headers: { Origin: OTHER_ORIGIN } })
     expect(signOut.status()).toBe(HTTP_STATUS.FORBIDDEN)
-    const session = sessionSchema.parse(await (await page.request.get(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}`)).json())
+    const session = sessionSchema.parse(await readSession(page.request))
     expect(session?.user.email).toBe(customer.email)
 
-    const accepted = await page.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_OUT}`, { headers: { Origin: new URL(baseURL ?? "").origin } })
+    const accepted = await page.request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_OUT}`, { headers: { Origin: origin } })
     expect(accepted.ok()).toBe(true)
-    expect(sessionSchema.parse(await (await page.request.get(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.GET_SESSION}`)).json())).toBeNull()
+    expect(sessionSchema.parse(await readSession(page.request))).toBeNull()
   })
 })

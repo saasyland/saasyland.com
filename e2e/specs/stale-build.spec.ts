@@ -6,7 +6,7 @@ import privacy from "~/messages/en-US/pages.legal.privacy.json" with { type: "js
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ROUTES } from "~/src/routes"
-import { TEST_COURSE, TEST_LESSONS } from "~/e2e/data/courses"
+import { TEST_LESSONS, testLessonPath } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, turnOnDataSaver } from "~/e2e/pages/base-page"
 
@@ -22,7 +22,7 @@ const LESSON_CODE = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}_site\._mark
 
 const [freeLesson] = TEST_LESSONS
 
-const LESSON = `${ROUTES.COURSES}/${TEST_COURSE.slug}/${freeLesson.slug}`
+const LESSON = testLessonPath(freeLesson.slug)
 
 const RELOADS_BEFORE_THE_ERROR_PAGE = 1
 

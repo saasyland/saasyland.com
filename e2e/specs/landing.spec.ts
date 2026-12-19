@@ -10,6 +10,7 @@ import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 const MOTION_FEATURES_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}motion\.features-[\w-]+\.js$`, "u")
+const POLISH = "pl-PL"
 const BROWSER_TIMEZONE = "Pacific/Kiritimati"
 const BROWSER_TIME = new Date("2099-01-01T00:05:00+14:00")
 
@@ -58,11 +59,11 @@ test.describe("landing page", () => {
   test("prefixed locale route renders localized landing page", async ({ landingPage, page }) => {
     await landingPage.goto("/pl")
 
-    await expect(page).toHaveURL(/\/pl-PL\/?$/u)
+    await expect(page).toHaveURL(new RegExp(`/${POLISH}/?$`, "u"))
     await expect(landingPage.heroHeading()).toBeVisible()
-    await expect(page.locator("html")).toHaveAttribute("lang", "pl-PL")
+    await expect(page.locator("html")).toHaveAttribute("lang", POLISH)
     expect(await page.context().cookies()).toEqual(
-      expect.arrayContaining([expect.objectContaining({ name: "saasyland.com_locale", value: "pl-PL" })]),
+      expect.arrayContaining([expect.objectContaining({ name: I18N.COOKIE_NAME, value: POLISH })]),
     )
   })
 
@@ -110,7 +111,7 @@ test.describe("landing page", () => {
     }
 
     const [englishVideo, englishPoster] = await heroMedia("")
-    const [polishVideo, polishPoster] = await heroMedia("/pl-PL")
+    const [polishVideo, polishPoster] = await heroMedia(`/${POLISH}`)
 
     expect(polishVideo).toMatch(/\.webm$/u)
     expect(polishVideo).not.toBe(englishVideo)

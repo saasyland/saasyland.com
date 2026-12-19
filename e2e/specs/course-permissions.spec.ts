@@ -4,7 +4,7 @@ import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { TEST_COURSE, TEST_LESSONS, TEST_MATERIALS } from "~/e2e/data/courses"
+import { TEST_LESSONS, TEST_MATERIALS, testLessonPath } from "~/e2e/data/courses"
 import { expect, test } from "~/e2e/fixtures/auth"
 import { type ServerFunction, builtServerFunctions, callServerFunction } from "~/e2e/fixtures/server-functions"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
@@ -31,7 +31,7 @@ const expectRefused = async ({ code, functions, origin, request }: { readonly co
 
 const expectSeededCourseIntact = async (page: Page): Promise<void> => {
   const playlist = page.waitForResponse((response) => new URL(response.url()).pathname.endsWith(".m3u8"))
-  const response = await page.goto(`${ROUTES.COURSES}/${TEST_COURSE.slug}/${preview.slug}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  const response = await page.goto(testLessonPath(preview.slug), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   expect(response?.status()).toBe(HTTP_STATUS.OK)
   expect((await playlist).status()).toBe(HTTP_STATUS.OK)
   await expect(page.getByRole("heading", { level: 1, name: preview.title["en-US"] })).toBeVisible()
@@ -45,11 +45,10 @@ for (const { area, modules } of [
 ]) {
   test(`a customer and a signed-out visitor are refused by every ${area} server function, and nothing changes`, async ({
     authPage,
-    baseURL,
+    origin,
     page,
     playwright,
   }) => {
-    const origin = new URL(baseURL ?? "").origin
     const functions = await guardedServerFunctions(modules)
     expect(functions.length).toBeGreaterThan(0)
 

@@ -4,6 +4,7 @@ import { CLI_PACKAGE_SPEC, PACKAGE_MANAGER } from "~/src/data/cli"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 
 import { expect, test } from "~/e2e/fixtures/test"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 const scrollY = async (page: Page): Promise<number> => page.evaluate(() => window.scrollY)
 
@@ -147,7 +148,7 @@ for (const slide of SLIDES) {
 }
 
 test("mobile menu closes with Escape and after choosing the pricing section", async ({ landingPage, page }) => {
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize(PHONE_VIEWPORT)
   await landingPage.goto()
   const menu = page.getByRole("dialog", { name: "Menu", exact: true })
   await page.getByRole("button", { name: "Open menu", exact: true }).click()

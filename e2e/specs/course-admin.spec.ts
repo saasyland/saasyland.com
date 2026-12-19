@@ -1,14 +1,13 @@
-import type { Locator, Page } from "@playwright/test"
+import type { Page } from "@playwright/test"
 
 import labels from "~/messages/en-US/pages.admin.json" with { type: "json" }
 import locales from "~/messages/en-US/locales.json" with { type: "json" }
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 import { ROUTES } from "~/src/routes"
 import coursesMessages from "~/messages/en-US/pages.admin.courses.json" with { type: "json" }
 import { TEST_COURSE, TEST_MATERIALS } from "~/e2e/data/courses"
 import { TEST_VIDEO } from "~/e2e/data/videos"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import {
   chooseRowAction,
   filterByOption,
@@ -21,32 +20,13 @@ import {
   rowsPerPage,
   showLargestPage,
 } from "~/e2e/fixtures/data-grid"
-import { deleteLeftoverCourse, findCourse, saveLesson, saveMaterialMove } from "~/e2e/fixtures/course-admin"
+import { choose, deleteLeftoverCourse, findCourse, saveLesson, saveMaterialMove } from "~/e2e/fixtures/course-admin"
 import { dragOnto } from "~/e2e/fixtures/drag"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
-import type { AuthPage } from "~/e2e/pages"
 import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
-
-const [admin] = TEST_ACCOUNTS
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 const GET_COURSES_FUNCTION = "getCourses"
-
-const signInAsAdmin = async ({ authPage, page }: { readonly authPage: AuthPage; readonly page: Page }): Promise<void> => {
-  await page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
-  await authPage.gotoSignIn()
-  await authPage.emailField().fill(admin.email)
-  await authPage.passwordField().fill(TEST_PASSWORD)
-  await authPage.signInSubmitButton().click()
-  await authPage.completeTwoFactor()
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-}
-
-const choose = async ({ label, option, scope }: { readonly label: string; readonly option: string; readonly scope: Locator }): Promise<void> => {
-  await scope.getByRole("button", { name: new RegExp(label, "u") }).click()
-  await scope.page().getByRole("option", { name: option, exact: true }).click()
-}
 
 const useLibraryVideo = async (page: Page): Promise<void> => {
   await chooseRowAction({ row: page.getByRole("row", { name: "A first look" }), menu: "Actions for A first look", item: "Edit" })
@@ -55,7 +35,7 @@ const useLibraryVideo = async (page: Page): Promise<void> => {
   await expect(page.getByText("Video added to the lesson")).toBeVisible()
 }
 
-test("an administrator builds a course whose free lesson visitors can watch", async ({ appPage, authPage, browser, page }) => {
+test("an administrator builds a course whose free lesson visitors can watch", async ({ appPage, browser, page }) => {
   const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {
@@ -66,10 +46,9 @@ test("an administrator builds a course whose free lesson visitors can watch", as
       },
     })
   })
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   try {
-    await page.goto("/admin/courses", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/admin/courses")
     await page.getByRole("link", { name: "New course" }).click()
     await expect(page.getByRole("heading", { level: 1, name: "New course" })).toBeVisible()
     await page.getByLabel("Title", { exact: true }).fill("Shipping the first release")
@@ -104,7 +83,7 @@ test("an administrator builds a course whose free lesson visitors can watch", as
     const playlist = visitor.waitForResponse((response) => response.url().endsWith(`/${TEST_VIDEO.id}/master.m3u8`))
     await visitor.goto(`/courses/${slug}/first-look`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(visitor.getByRole("heading", { level: 1, name: "A first look" })).toBeVisible()
-    expect((await playlist).status()).toBe(200)
+    expect((await playlist).status()).toBe(HTTP_STATUS.OK)
     await visitor.close()
 
     const row = await findCourse({ page, appPage, slug })
@@ -130,13 +109,12 @@ test("an administrator builds a course whose free lesson visitors can watch", as
   }
 })
 
-test("an administrator translates a course from one language control and visitors read it in their language", async ({ appPage, authPage, page }) => {
+test("an administrator translates a course from one language control and visitors read it in their language", async ({ appPage, page }) => {
   const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
   const languages = labels.components.formLanguages
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   try {
-    await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/admin/courses/create")
     await page.getByLabel("Title", { exact: true }).fill("Shipping the first release")
     await page.getByLabel("Summary", { exact: true }).fill("From an empty repository to a paying customer.")
     await page.getByLabel("URL slug").fill(slug)
@@ -170,16 +148,14 @@ test("an administrator translates a course from one language control and visitor
 
 test("an administrator writes a lesson, swaps its video and adds materials that visitors download", async ({
   appPage,
-  authPage,
   browser,
   page,
 }) => {
   const slug = `e2e-${crypto.randomUUID().slice(0, 8)}`
   const lessonPath = `/courses/${slug}/first-look`
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   try {
-    await page.goto("/admin/courses/create", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await appPage.open("/admin/courses/create")
     await page.getByLabel("Title", { exact: true }).fill("Materials and recordings")
     await page.getByLabel("Summary", { exact: true }).fill("A course to try the lesson editor.")
     await page.getByLabel("URL slug").fill(slug)
@@ -251,7 +227,7 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
     await visitor.goto(lessonPath, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await expect(visitor.getByText("The recording for this lesson is on its way.")).toBeVisible()
     const download = await visitor.getByRole("region", { name: "Materials" }).getByRole("link", { name: "Workbook" }).getAttribute("href")
-    expect((await visitor.request.get(download ?? "")).status()).toBe(200)
+    expect((await visitor.request.get(download ?? "")).status()).toBe(HTTP_STATUS.OK)
     await expect(visitor.getByRole("link", { name: "Course docs" })).toHaveAttribute("href", "/docs/features/courses")
     await expect(visitor.getByRole("region", { name: "Materials" }).getByRole("link").first()).toHaveAccessibleName("Course docs")
 
@@ -261,14 +237,14 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
 
     const playlist = visitor.waitForResponse((response) => response.url().endsWith(`/${TEST_VIDEO.id}/master.m3u8`))
     await visitor.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    expect((await playlist).status()).toBe(200)
+    expect((await playlist).status()).toBe(HTTP_STATUS.OK)
     await visitor.close()
 
     const row = await findCourse({ page, appPage, slug })
     await chooseRowAction({ row, menu: "Actions for Materials and recordings", item: "Delete" })
     await page.getByRole("alertdialog", { name: "Delete this course?" }).getByRole("button", { name: "Delete course" }).click()
     await expect(row).toHaveCount(0)
-    expect((await page.request.get(download ?? "")).status()).toBe(404)
+    expect((await page.request.get(download ?? "")).status()).toBe(HTTP_STATUS.NOT_FOUND)
   } finally {
     await deleteLeftoverCourse({ page, appPage, pick: { slug } })
   }
@@ -276,13 +252,11 @@ test("an administrator writes a lesson, swaps its video and adds materials that 
 
 test("an administrator finds a course by its slug, filters the catalogue by status, hides a column, shows the largest page and gets that layout from the server after a reload", async ({
   appPage,
-  authPage,
   browser,
   page,
 }) => {
-  await signInAsAdmin({ page, authPage })
-  await page.goto(ROUTES.ADMIN.COURSES.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.COURSES.INDEX)
   const { headers } = coursesMessages.table
   const grid = gridOf({ page, label: coursesMessages.title })
   const rows = grid.locator("tbody tr")

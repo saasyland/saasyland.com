@@ -12,6 +12,7 @@ import pagesBlog from "~/messages/en-US/pages.blog.json" with { type: "json" }
 import landingNotes from "~/messages/en-US/pages.landing.notes.json" with { type: "json" }
 import { expect, test } from "~/e2e/fixtures/test"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
+import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
 
 const { archive, index } = pagesBlog
 const POSTS = globSync("content/blog/*.en-US.mdx").length
@@ -23,7 +24,6 @@ const LAST_PAGE = Math.ceil(POSTS / BLOG_ARCHIVE.PAGE_SIZE)
 const postsThrough = (page: number): number => Math.min(POSTS, page * BLOG_ARCHIVE.PAGE_SIZE)
 const PAGES_AFTER_SECOND = Math.min(1, LAST_PAGE - SECOND_PAGE_NUMBER)
 const WIDE = { height: 900, width: 1280 }
-const PHONE = { height: 844, width: 390 }
 const PANEL_TOP = 96
 const PANEL_INSET_LIMIT = 8
 const HEADER_HEIGHT = 64
@@ -225,7 +225,6 @@ test("keeps the finder beside the posts from the featured posts through the arch
 
   await expect(finder(page).getByRole("navigation", { name: pagesBlog.post.rail }).getByRole("link")).toHaveCount(POSTS)
 
-  const top = async (): Promise<number> => Math.round((await search.boundingBox())?.y ?? 0)
   const resting: number[] = []
 
   for (const target of [
@@ -235,7 +234,7 @@ test("keeps the finder beside the posts from the featured posts through the arch
   ]) {
     await target.scrollIntoViewIfNeeded()
     await expect(search).toBeInViewport()
-    resting.push(await top())
+    resting.push(await topOf(search))
   }
 
   expect(new Set(resting).size).toBe(1)
@@ -366,14 +365,14 @@ test("searches every post from an archive page and opens the blog at the matchin
 })
 
 test("keeps the search under the header on a phone and filters the posts from a sheet that shows and clears the active filters", async ({ page }) => {
-  await page.setViewportSize(PHONE)
+  await page.setViewportSize(PHONE_VIEWPORT)
   await openBlog({ page })
   const bar = finder(page)
 
   await scrollToFraction({ page, fraction: 0.5 })
 
   await expect(bar.getByRole("searchbox", { name: archive.search })).toBeInViewport()
-  await expect.poll(async () => Math.round((await bar.boundingBox())?.y ?? 0)).toBe(HEADER_HEIGHT)
+  await expect.poll(() => topOf(bar)).toBe(HEADER_HEIGHT)
 
   await bar.getByRole("button", { name: archive.filters }).click()
   const sheet = page.getByRole("dialog", { name: archive.filters })

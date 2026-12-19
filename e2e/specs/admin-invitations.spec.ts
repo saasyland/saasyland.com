@@ -1,36 +1,29 @@
 import type { Browser, Locator, Page } from "@playwright/test"
 
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_PASSWORD } from "~/e2e/data/accounts"
 import { accessibilityViolations, COLOR_SCHEMES } from "~/e2e/fixtures/accessibility"
-import { ownAddress } from "~/e2e/fixtures/address"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { filterByOption, gridMessages, gridOf, hideColumn, removeFilter, resetLayout } from "~/e2e/fixtures/data-grid"
 import { expectInvitationEmail } from "~/e2e/fixtures/invitation-emails"
-import { approveGitHub } from "~/e2e/fixtures/github"
-import type { AuthPage } from "~/e2e/pages"
+import { approveGitHub, githubId } from "~/e2e/fixtures/github"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
 import sonnerMessages from "~/messages/en-US/components.shadcn.sonner.json" with { type: "json" }
 import invitationsMessages from "~/messages/en-US/pages.admin.users.invitations.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-
-const [admin] = TEST_ACCOUNTS
+import { clientHeaders } from "~/e2e/fixtures/address"
 
 const INVITATIONS_PAGE = "/admin/users/invitations"
 
 const TWO_FACTOR_SETUP = /\/auth\/two-factor-setup(?:\?.*)?$/u
 const INVITEE_NAME = "Invited Admin"
-const GITHUB_ID_RANGE = 1e9
 const GITHUB_RETURN = "/auth/callback?redirect="
 
 const inviteeEmail = (): string => `invited.${crypto.randomUUID()}@example.test`
 
-const openInvitations = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<void> => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await page.goto(INVITATIONS_PAGE, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+const openInvitations = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
+  await signInAsAdmin(page)
+  await appPage.open(INVITATIONS_PAGE)
 }
 
 const invite = async ({ email, page, role }: { readonly email: string; readonly page: Page; readonly role: "Admin" | "Customer" }): Promise<void> => {
@@ -61,13 +54,11 @@ const continueWithGitHub = async (page: Page): Promise<void> => {
   await settle(page)
 }
 
-const githubId = (): number => Math.floor(Math.random() * GITHUB_ID_RANGE) + 1
-
-const openLink = async ({ baseURL, browser, github, link }: { readonly baseURL: string | undefined; readonly browser: Browser; readonly github?: string; readonly link: URL }): Promise<Page> => {
-  const context = await browser.newContext({ ...(baseURL === undefined ? {} : { baseURL }), extraHTTPHeaders: { [IP_ADDRESS_HEADER]: ownAddress() } })
+const openLink = async ({ browser, github = "", link }: { readonly browser: Browser; readonly github?: string; readonly link: URL }): Promise<Page> => {
+  const context = await browser.newContext({ extraHTTPHeaders: clientHeaders() })
   await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
   const page = await context.newPage()
-  if (github !== undefined) {
+  if (github.length > 0) {
     await approveGitHub({ page, identity: { email: github, id: githubId(), name: INVITEE_NAME } })
   }
   await page.goto(`${link.pathname}${link.search}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -77,13 +68,11 @@ const openLink = async ({ baseURL, browser, github, link }: { readonly baseURL: 
 
 test("an admin invites a person as an admin, who chooses a name and password and is asked to turn on two-factor authentication before the admin console", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await openInvitations({ appPage, authPage, page })
+  await openInvitations({ appPage, page })
   const email = inviteeEmail()
   await invite({ page, email, role: "Admin" })
   const sent = toast({ page, text: invitationsMessages.feedback.sent.replace("{email}", email) })
@@ -96,7 +85,7 @@ test("an admin invites a person as an admin, who chooses a name and password and
   }
   await expect(sent).toBeVisible()
 
-  const invitee = await openLink({ browser, baseURL, link: await expectInvitationEmail({ request, recipient: email }) })
+  const invitee = await openLink({ browser, link: await expectInvitationEmail({ request, recipient: email }) })
   await expect(invitee.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
   await expect(invitee.getByLabel("Email", { exact: true })).toHaveValue(email)
   expect(await accessibilityViolations(invitee)).toEqual([])
@@ -114,13 +103,11 @@ test("an admin invites a person as an admin, who chooses a name and password and
 
 test("resending an invitation sends a new link, and the earlier one stops working", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await openInvitations({ appPage, authPage, page })
+  await openInvitations({ appPage, page })
   const email = inviteeEmail()
   await invite({ page, email, role: "Customer" })
   const first = await expectInvitationEmail({ request, recipient: email })
@@ -131,23 +118,21 @@ test("resending an invitation sends a new link, and the earlier one stops workin
   const second = await expectInvitationEmail({ request, recipient: email, expectedCount: 2 })
   expect(second.toString()).not.toBe(first.toString())
 
-  const stale = await openLink({ browser, baseURL, link: first })
+  const stale = await openLink({ browser, link: first })
   await expect(stale.getByRole("heading", { level: 1, name: "This invitation link doesn't work" })).toBeVisible()
   await stale.context().close()
-  const fresh = await openLink({ browser, baseURL, link: second })
+  const fresh = await openLink({ browser, link: second })
   await expect(fresh.getByRole("heading", { level: 1, name: "Join SaaSy Land" })).toBeVisible()
   await fresh.context().close()
 })
 
 test("revoking an invitation takes it off the list and its link says it was withdrawn", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await openInvitations({ appPage, authPage, page })
+  await openInvitations({ appPage, page })
   const email = inviteeEmail()
   await invite({ page, email, role: "Customer" })
   const link = await expectInvitationEmail({ request, recipient: email })
@@ -161,20 +146,18 @@ test("revoking an invitation takes it off the list and its link says it was with
   await expect(page.getByText(`The invitation to ${email} was revoked.`)).toBeVisible()
   await expect(rowOf({ page, email })).toHaveCount(0)
 
-  const invitee = await openLink({ browser, baseURL, link })
+  const invitee = await openLink({ browser, link })
   await expect(invitee.getByRole("heading", { level: 1, name: "This invitation was withdrawn" })).toBeVisible()
   await invitee.context().close()
 })
 
 test("an expired invitation is marked on the list and its link asks for a new one", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await openInvitations({ appPage, authPage, page })
+  await openInvitations({ appPage, page })
   const email = inviteeEmail()
   await invite({ page, email, role: "Customer" })
   const link = await expectInvitationEmail({ request, recipient: email })
@@ -185,24 +168,22 @@ test("an expired invitation is marked on the list and its link asks for a new on
   await appPage.waitForAppReady()
   await expect(rowOf({ page, email })).toContainText("Link expired")
 
-  const invitee = await openLink({ browser, baseURL, link })
+  const invitee = await openLink({ browser, link })
   await expect(invitee.getByRole("heading", { level: 1, name: "This invitation has expired" })).toBeVisible()
   await invitee.context().close()
 })
 
 test("an invitee who continues with GitHub under the invited address comes back signed in and accepts the role", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await openInvitations({ appPage, authPage, page })
+  await openInvitations({ appPage, page })
   const email = inviteeEmail()
   await invite({ page, email, role: "Admin" })
 
-  const invitee = await openLink({ browser, baseURL, link: await expectInvitationEmail({ request, recipient: email }), github: email })
+  const invitee = await openLink({ browser, link: await expectInvitationEmail({ request, recipient: email }), github: email })
   await continueWithGitHub(invitee)
   await expect(invitee.getByRole("heading", { level: 1, name: "Accept your invitation" })).toBeVisible()
   await expect(invitee.getByText(`You're signed in as ${email}.`, { exact: false })).toBeVisible()
@@ -218,18 +199,16 @@ test("an invitee who continues with GitHub under the invited address comes back 
 
 test("an invitee signed in with another address is told so, signs out and can then accept with the invited one", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await openInvitations({ appPage, authPage, page })
+  await openInvitations({ appPage, page })
   const email = inviteeEmail()
   const other = inviteeEmail()
   await invite({ page, email, role: "Customer" })
 
-  const invitee = await openLink({ browser, baseURL, link: await expectInvitationEmail({ request, recipient: email }), github: other })
+  const invitee = await openLink({ browser, link: await expectInvitationEmail({ request, recipient: email }), github: other })
   await continueWithGitHub(invitee)
   await expect(invitee.getByRole("heading", { level: 1, name: "This invitation is for another address" })).toBeVisible()
   await expect(invitee.getByText(other, { exact: false })).toBeVisible()
@@ -241,10 +220,9 @@ test("an invitee signed in with another address is told so, signs out and can th
 
 test("the admin searches the open invitations, filters them by role, hides a column and keeps the layout after a reload", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  await openInvitations({ appPage, authPage, page })
+  await openInvitations({ appPage, page })
   const asAdmin = inviteeEmail()
   const asCustomer = inviteeEmail()
   await invite({ page, email: asAdmin, role: "Admin" })

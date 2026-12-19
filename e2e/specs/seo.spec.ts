@@ -35,6 +35,7 @@ import { collapse, readerText } from "~/e2e/fixtures/reader-text"
 import { expect, test } from "~/e2e/fixtures/test"
 import { iconSizes } from "~/src/modules/_core/utils/seo"
 import { SECURITY_TXT_CONTENT } from "~/src/modules/_core/constants/security-txt"
+import { nodesOf, structuredDataNodes } from "~/e2e/fixtures/structured-data"
 
 const LOCATION = /<loc>(?<url>[^<]+)<\/loc>/gu
 const PNG_WIDTH_OFFSET = 16
@@ -64,10 +65,6 @@ const pricingCopySchema = zod.object({
 const landingCopySchema = zod.object({
   faq: zod.object({ items: zod.record(zod.string(), zod.object({ answer: zod.string() })) }),
 })
-
-const STRUCTURED_DATA = /<script type="application\/ld\+json"[^>]*>(?<json>[^<]+)<\/script>/gu
-
-const graphSchema = zod.object({ "@graph": zod.array(zod.unknown()) })
 
 const returnPolicyOwnerSchema = zod.object({
   "@type": zod.literal("Organization"),
@@ -128,9 +125,9 @@ test("the sitemap lists every prerendered page that allows indexing and nothing 
 const DATED_ENTRY = /<(?<kind>url|sitemap)>\s*<loc>(?<url>[^<]+)<\/loc>\s*(?:<lastmod>(?<lastmod>[^<]+)<\/lastmod>)?/gu
 const W3C_DATE = /^\d{4}-\d{2}-\d{2}$/u
 
-const readDates = async ({ path, request }: { readonly path: string; readonly request: Requester }): Promise<Map<string, string | undefined>> =>
+const readDates = async ({ path, request }: { readonly path: string; readonly request: Requester }): Promise<Map<string, string>> =>
   new Map(
-    Array.from((await (await request.get(path)).text()).matchAll(DATED_ENTRY), ({ groups }) => [groups?.["url"] ?? "", groups?.["lastmod"]]),
+    Array.from((await (await request.get(path)).text()).matchAll(DATED_ENTRY), ({ groups }) => [groups?.["url"] ?? "", groups?.["lastmod"] ?? ""]),
   )
 
 const builtCommitDay = (): string => {
@@ -143,8 +140,8 @@ test("every page of the sitemap carries the day its content last changed, and th
   request,
 }) => {
   const pages = await readDates({ request, path: ROUTES.SITEMAPS.PAGES })
-  const days = [...pages.values()].map((day) => day ?? "")
-  const courseDays = [...(await readDates({ request, path: ROUTES.SITEMAPS.COURSES })).values()].map((day) => day ?? "")
+  const days = [...pages.values()]
+  const courseDays = [...(await readDates({ request, path: ROUTES.SITEMAPS.COURSES })).values()]
   const index = await readDates({ request, path: ROUTES.SITEMAPS.INDEX })
   const lastCommit = builtCommitDay()
 
@@ -278,9 +275,9 @@ for (const { from, hash = "", to } of MOVED_PAGES) {
     const path = localizePathname({ locale, pathname: from })
     const successor = localizePathname({ locale, pathname: to })
 
-    test(`${path}, an address that moved, answers 301 with the address of ${successor}`, async ({ baseURL, request }) => {
+    test(`${path}, an address that moved, answers 301 with the address of ${successor}`, async ({ origin, request }) => {
       const response = await request.get(path, { headers: { accept: "text/html" }, maxRedirects: 0 })
-      const location = new URL(response.headers()["location"] ?? "", baseURL)
+      const location = new URL(response.headers()["location"] ?? "", origin)
 
       expect(response.status()).toBe(HTTP_STATUS.MOVED_PERMANENTLY)
       expect(`${location.pathname}${location.hash}`).toBe(`${successor}${hash === "" ? "" : `#${hash}`}`)
@@ -304,11 +301,11 @@ const canonicalRedirects = (pathname: string): (readonly [string, string])[] => 
 const CANONICAL_REDIRECTS = [ROUTES.HOME, ROUTES.FEATURES].flatMap((pathname) => canonicalRedirects(pathname))
 
 for (const [path, canonical] of CANONICAL_REDIRECTS) {
-  test(`${path} answers 308 with ${canonical}, for a browser and for any other client`, async ({ baseURL, request }) => {
+  test(`${path} answers 308 with ${canonical}, for a browser and for any other client`, async ({ origin, request }) => {
     for (const accept of ["text/html", "*/*"]) {
       const response = await request.get(path, { headers: { accept }, maxRedirects: 0 })
 
-      expect([response.status(), new URL(response.headers()["location"] ?? "", baseURL).pathname], accept).toStrictEqual([
+      expect([response.status(), new URL(response.headers()["location"] ?? "", origin).pathname], accept).toStrictEqual([
         HTTP_STATUS.PERMANENT_REDIRECT,
         canonical,
       ])
@@ -337,10 +334,9 @@ test("every tier's offer on the home page of each locale names the return policy
 }) => {
   for (const locale of I18N.SUPPORTED_LOCALES) {
     const html = await (await request.get(localizePathname({ locale, pathname: ROUTES.HOME }))).text()
-    const nodes = Array.from(html.matchAll(STRUCTURED_DATA), ({ groups }) => graphSchema.safeParse(JSON.parse(groups?.["json"] ?? "")).data)
-      .flatMap((graph) => graph?.["@graph"] ?? [])
-    const policies = nodes.flatMap((node) => returnPolicyOwnerSchema.safeParse(node).data?.hasMerchantReturnPolicy["@id"] ?? [])
-    const references = nodes.flatMap((node) => productOfferSchema.safeParse(node).data?.offers.hasMerchantReturnPolicy["@id"] ?? [])
+    const nodes = structuredDataNodes(html)
+    const policies = nodesOf({ nodes, schema: returnPolicyOwnerSchema }).map(({ hasMerchantReturnPolicy }) => hasMerchantReturnPolicy["@id"])
+    const references = nodesOf({ nodes, schema: productOfferSchema }).map(({ offers }) => offers.hasMerchantReturnPolicy["@id"])
 
     expect(policies, locale).toHaveLength(1)
     expect(references, locale).toStrictEqual(LICENSE_TIERS.map(() => policies[0]))
@@ -415,7 +411,7 @@ for (const locale of I18N.SUPPORTED_LOCALES) {
   const pricing = pricingCopySchema.parse(readCopy({ locale, namespace: "components.custom.pricing" }))
   const landing = landingCopySchema.parse(readCopy({ locale, namespace: "pages.landing" }))
   const featureAnswers = globSync(`messages/${locale}/pages.landing.faq.*.json`).flatMap((file) =>
-    Object.values(featureFaqSchema.parse(JSON.parse(readFileSync(file, "utf8"))).items).filter(({ answer }) => answer !== undefined),
+    Object.values(featureFaqSchema.parse(JSON.parse(readFileSync(file, "utf8"))).items).filter(({ answer = "" }) => answer.length > 0),
   )
   const { consulting } = consultingCopySchema.parse(readCopy({ locale, namespace: "pages.landing.pricing.license" }))
   const price = (amount: number): string => new Intl.NumberFormat(locale, CURRENCY_FORMAT).format(amount)

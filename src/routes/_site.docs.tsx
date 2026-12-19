@@ -22,7 +22,7 @@ import { DocsSearchDialog } from "~/src/presentation/components/custom/docs-sear
 import { DocsFullSearchTrigger, DocsSearchTrigger } from "~/src/presentation/components/custom/docs-search-trigger"
 import { DocsToolbar } from "~/src/presentation/components/custom/docs-toolbar"
 import { Footer } from "~/src/presentation/components/custom/footer"
-import { Github } from "~/src/presentation/components/custom/icons"
+import { Github } from "~/src/presentation/components/custom/icons/github"
 import { LocaleSelect } from "~/src/presentation/components/custom/locale/locale-select"
 import { ThemeSwitch } from "~/src/presentation/components/custom/theme-switch"
 

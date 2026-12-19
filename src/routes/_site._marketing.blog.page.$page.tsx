@@ -24,7 +24,7 @@ import { PostFinderLayout } from "~/src/presentation/components/custom/blog/post
 import { PostPagination } from "~/src/presentation/components/custom/blog/post-pagination"
 import { PostRow } from "~/src/presentation/components/custom/blog/post-row"
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
-import { HighlightGroup } from "~/src/presentation/components/custom/highlight"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
 import { StructuredData } from "~/src/presentation/components/custom/structured-data"
 
 const BlogArchivePage = (): JSX.Element => {

@@ -18,7 +18,8 @@ import { OAUTH_PROVIDERS } from "~/src/data/auth"
 import { Badge } from "~/src/presentation/components/shadcn/badge"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
-import { Github, Google } from "~/src/presentation/components/custom/icons"
+import { Github } from "~/src/presentation/components/custom/icons/github"
+import { Google } from "~/src/presentation/components/custom/icons/google"
 
 import { ROUTES } from "~/src/routes"
 

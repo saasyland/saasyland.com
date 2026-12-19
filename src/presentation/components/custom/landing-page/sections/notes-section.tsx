@@ -17,7 +17,9 @@ import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
 import { blogPostLink } from "~/src/lib/blog-link"
 
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
-import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
+import { HighlightContent } from "~/src/presentation/components/custom/highlight/highlight-content"
+import { HighlightGroup } from "~/src/presentation/components/custom/highlight/highlight-group"
+import { HighlightItem } from "~/src/presentation/components/custom/highlight/highlight-item"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
 import { ROUTES } from "~/src/routes"
@@ -112,18 +114,20 @@ export const NotesSection = (): JSX.Element => {
             <h3 className="text-label text-muted-foreground uppercase lg:px-5">{t("latest")}</h3>
             <HighlightGroup className="-mx-4 mt-4 divide-y divide-border border-y border-border lg:mx-0" name="notes-highlight">
               {notes.latest.map((post) => (
-                <HighlightItem className="group" contentClassName="px-4 py-6 lg:px-5" id={post.url} key={post.url}>
-                  <NoteFacts post={post} />
-                  <h4 className="mt-2 text-title text-balance text-foreground">
-                    <Link className={TITLE_LINK_CLASSNAME} {...blogPostLink(post.url)}>
-                      {post.title}
-                    </Link>
-                  </h4>
-                  {post.summary !== undefined && (
-                    <p className="mt-2 line-clamp-2 text-body-sm text-pretty text-muted-foreground transition-colors duration-400 ease-exp group-hover:text-foreground">
-                      {post.summary}
-                    </p>
-                  )}
+                <HighlightItem className="group" id={post.url} key={post.url}>
+                  <HighlightContent className="px-4 py-6 lg:px-5">
+                    <NoteFacts post={post} />
+                    <h4 className="mt-2 text-title text-balance text-foreground">
+                      <Link className={TITLE_LINK_CLASSNAME} {...blogPostLink(post.url)}>
+                        {post.title}
+                      </Link>
+                    </h4>
+                    {post.summary !== undefined && (
+                      <p className="mt-2 line-clamp-2 text-body-sm text-pretty text-muted-foreground transition-colors duration-400 ease-exp group-hover:text-foreground">
+                        {post.summary}
+                      </p>
+                    )}
+                  </HighlightContent>
                 </HighlightItem>
               ))}
             </HighlightGroup>

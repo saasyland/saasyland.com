@@ -12,7 +12,7 @@ import { cn } from "~/src/lib/cn"
 import { AnchorButton, type ButtonVariantProps, LinkButton } from "~/src/presentation/components/shadcn/button"
 import { ButtonGroup, ButtonGroupSeparator } from "~/src/presentation/components/shadcn/button-group"
 
-import { Github } from "~/src/presentation/components/custom/icons"
+import { Github } from "~/src/presentation/components/custom/icons/github"
 
 import { APP_GITHUB_STARGAZERS_URL } from "~/src/presentation/branding"
 import { ROUTES } from "~/src/routes"

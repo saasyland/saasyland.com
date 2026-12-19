@@ -22,7 +22,7 @@ import { AnchorButton } from "~/src/presentation/components/shadcn/button"
 
 import { ContentPage } from "~/src/presentation/components/custom/content-page"
 import { CtaLink, ctaVariants } from "~/src/presentation/components/custom/cta-link"
-import { Github } from "~/src/presentation/components/custom/icons"
+import { Github } from "~/src/presentation/components/custom/icons/github"
 import { RepositoryButtonGroup } from "~/src/presentation/components/custom/landing-page/components/repository-stars"
 import { CloneOrGenerate } from "~/src/presentation/components/custom/product-pages/clone-or-generate"
 import {

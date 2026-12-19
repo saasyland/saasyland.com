@@ -10,7 +10,11 @@ import { useTransientFlag } from "~/src/hooks/use-transient-flag"
 
 import { cn } from "~/src/lib/cn"
 
-import { Bluesky, HackerNews, LinkedIn, Reddit, XLogo } from "~/src/presentation/components/custom/icons"
+import { Bluesky } from "~/src/presentation/components/custom/icons/bluesky"
+import { HackerNews } from "~/src/presentation/components/custom/icons/hacker-news"
+import { LinkedIn } from "~/src/presentation/components/custom/icons/linked-in"
+import { Reddit } from "~/src/presentation/components/custom/icons/reddit"
+import { XLogo } from "~/src/presentation/components/custom/icons/x-logo"
 
 import { APP_URL } from "~/src/presentation/branding"
 

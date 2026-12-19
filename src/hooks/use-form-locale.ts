@@ -14,10 +14,10 @@ interface LocalizedFormState<TValues> extends FormErrors {
 
 interface LocalizedForm<TValues> {
   readonly store: {
-    get: () => LocalizedFormState<TValues>
-    subscribe: (listener: (state: LocalizedFormState<TValues>) => void) => { unsubscribe: () => void }
+    readonly get: () => LocalizedFormState<TValues>
+    readonly subscribe: (listener: (state: LocalizedFormState<TValues>) => void) => { readonly unsubscribe: () => void }
   }
-  validate: (cause: "change") => unknown
+  readonly validate: (cause: "change") => unknown
 }
 
 export interface FormLocale<TText extends string = string> {

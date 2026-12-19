@@ -16,8 +16,8 @@ import { pageHead } from "~/src/lib/seo"
 import { buttonVariants } from "~/src/presentation/components/shadcn/button"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
-import { ResetPasswordPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { ResetPasswordForm } from "~/src/presentation/components/custom/auth/reset-password-form"
+import { ResetPasswordPending } from "~/src/presentation/components/custom/auth/reset-password-pending"
 
 import { ROUTES } from "~/src/routes"
 

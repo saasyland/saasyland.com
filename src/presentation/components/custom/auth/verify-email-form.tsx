@@ -1,21 +1,21 @@
 import { type JSX, useState } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { Link, getRouteApi } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
 
-import { AUTH_VALIDATION_PARAMS, EMAIL_LINK_LIFETIME_HOURS } from "~/src/integrations/better-auth/auth.constants"
-import { emailSchema } from "~/src/integrations/better-auth/auth.zod"
+import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
 import { sendVerificationEmailMutation } from "~/src/modules/verification/use-cases/send-verification-email"
+import { VERIFY_EMAIL_STATUS } from "~/src/modules/verification/verification.constants"
 import { verificationZodSchemas } from "~/src/modules/verification/verification.zod"
 
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useEmailConfirmed } from "~/src/hooks/use-email-confirmed"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
-import { useEmailVerification } from "~/src/hooks/use-email-verification"
+import { useVerifyEmailState } from "~/src/hooks/use-verify-email-state"
 
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
 
@@ -25,110 +25,26 @@ import { Button, buttonVariants } from "~/src/presentation/components/shadcn/but
 import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
-import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
-import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
+import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
+import { ResendLinkStatus } from "~/src/presentation/components/custom/auth/resend-link-status"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 import { ROUTES } from "~/src/routes"
-
-const routeApi = getRouteApi("/auth/verify-email")
 
 const fieldSchema = verificationZodSchemas.sendVerificationEmail.pick({ email: true })
 
 const SECONDARY_LINK_CLASS =
   "inline-flex h-11 items-center justify-center self-center text-body-sm text-muted-foreground underline-offset-4 transition-colors duration-200 ease-exp hover:text-foreground hover:underline"
 
-const VERIFY_EMAIL_STATUS = {
-  CONFIRMED: "confirmed",
-  INVALID: "invalid",
-  PENDING: "pending",
-} as const
-
-type VerifyEmailStatus = (typeof VERIFY_EMAIL_STATUS)[keyof typeof VERIFY_EMAIL_STATUS]
-
-const statusOf = ({
-  failed,
-  signedIn,
-  verified,
-}: Readonly<{ failed: boolean; signedIn: boolean; verified: boolean }>): VerifyEmailStatus => {
-  if (failed) {
-    return VERIFY_EMAIL_STATUS.INVALID
-  }
-
-  if (verified && !signedIn) {
-    return VERIFY_EMAIL_STATUS.CONFIRMED
-  }
-
-  return VERIFY_EMAIL_STATUS.PENDING
-}
-
-const useVerifyEmailState = () => {
-  const search = routeApi.useSearch()
-
-  const { confirmed, unconfirmedEmail } = useEmailVerification({ awaitsSignIn: true })
-  const signedIn = confirmed || unconfirmedEmail !== undefined
-  const status = statusOf({ failed: search.error !== undefined, signedIn, verified: search.verified === true })
-
-  return {
-    address: unconfirmedEmail ?? emailSchema.safeParse(search.email?.trim()).data,
-    resentOnSignIn: status === VERIFY_EMAIL_STATUS.PENDING && search.unverified === true,
-    signedIn,
-    status,
-    unconfirmedEmail,
-  }
-}
-
-const VerifyEmailDescription = ({
-  address,
-  resentOnSignIn,
-  status,
-}: Readonly<{ address: string | undefined; resentOnSignIn: boolean; status: VerifyEmailStatus }>) => {
-  const t = useTranslations("pages.auth.verify-email")
-  const hours = EMAIL_LINK_LIFETIME_HOURS
-
-  if (status === VERIFY_EMAIL_STATUS.CONFIRMED) {
-    return <p className="mt-3 text-body text-pretty text-muted-foreground">{t("confirmed.description")}</p>
-  }
-
-  if (address === undefined) {
-    return <p className="mt-3 text-body text-pretty text-muted-foreground">{t(`${status}.askEmail`, { hours })}</p>
-  }
-
-  if (resentOnSignIn) {
-    return (
-      <p className="mt-3 text-body text-pretty text-muted-foreground">
-        {t.rich("pending.unverified", { ...ADDRESS_TAGS, email: address, hours })}
-      </p>
-    )
-  }
-
-  return (
-    <p className="mt-3 text-body text-pretty text-muted-foreground">
-      {t.rich(`${status}.description`, { ...ADDRESS_TAGS, email: address, hours })}
-    </p>
-  )
-}
-
-export const VerifyEmailHeading = (): JSX.Element => {
-  const t = useTranslations("pages.auth.verify-email")
-  const { address, resentOnSignIn, status } = useVerifyEmailState()
-
-  return (
-    <>
-      <h1 className="text-headline-support text-balance text-foreground">{t(`${status}.title`)}</h1>
-      <VerifyEmailDescription address={address} resentOnSignIn={resentOnSignIn} status={status} />
-    </>
-  )
-}
-
 export const VerifyEmailForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.verify-email")
+  const resend = useEmailLinkResend(sendVerificationEmailMutation)
   const [isChanging, setIsChanging] = useState(false)
 
   const { address, signedIn, status, unconfirmedEmail } = useVerifyEmailState()
   const { finishSignIn, hrefWithRedirect, redirect } = useAuthRedirect()
-  const resend = useEmailLinkResend(sendVerificationEmailMutation)
+
   useEmailConfirmed({
     awaitsSignIn: true,
 

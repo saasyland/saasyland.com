@@ -1,4 +1,4 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
@@ -33,21 +33,18 @@ import { ROUTES } from "~/src/routes"
 
 const INVALID_LINK_CODE = "INVALID_TOKEN" satisfies keyof typeof AUTH_ERRORS
 
+const ERRORS_SHOWN_ELSEWHERE = new Set<string>([AUTH_ERRORS.INVALID_TOKEN, AUTH_ERRORS.PASSWORD_COMPROMISED])
+
 export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.Element => {
   const t = useTranslations("pages.auth.reset-password.form")
   const router = useRouter()
   const queryClient = useQueryClient()
   const errorMessage = useErrorMessage()
-  const [failure, setFailure] = useState<string>()
 
   const { redirect } = useAuthRedirect()
 
   const resetPassword = useMutation({
     ...resetPasswordMutation,
-
-    onMutate: () => {
-      setFailure(undefined)
-    },
 
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: SESSION_QUERY_KEYS.ALL })
@@ -76,11 +73,7 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
                 fieldError: { controlId: "reset-password-password", field: "password", message: error.message },
                 form: formApi,
               })
-
-              return
             }
-
-            setFailure(errorMessage(error))
           },
         },
       )
@@ -137,7 +130,9 @@ export const ResetPasswordForm = ({ token }: { readonly token: string }): JSX.El
         {(password) => <PasswordRequirements id="reset-password-requirements" password={password} />}
       </form.Subscribe>
 
-      {failure !== undefined && <AuthError message={failure} />}
+      {resetPassword.error !== null && !ERRORS_SHOWN_ELSEWHERE.has(resetPassword.error.message) && (
+        <AuthError message={errorMessage(resetPassword.error)} />
+      )}
 
       <Button
         aria-label={t("submit")}

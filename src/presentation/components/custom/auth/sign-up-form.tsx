@@ -1,10 +1,7 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { useForm } from "@tanstack/react-form"
-import { useMutation } from "@tanstack/react-query"
-import { useRouter } from "@tanstack/react-router"
 import { Loader2 } from "lucide-react"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
 import { AUTH_VALIDATION_PARAMS } from "~/src/integrations/better-auth/auth.constants"
@@ -13,10 +10,9 @@ import { signUpWithPasswordSchema } from "~/src/integrations/better-auth/auth.zo
 import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { showFieldError, submitForm } from "~/src/integrations/tanstack-form/form.submit"
 
-import { signUpWithPasswordMutation } from "~/src/modules/account/use-cases/sign-up-with-password"
-
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useSignUp } from "~/src/hooks/use-sign-up"
 
 import { AUTH_FIELD_CLASSES } from "~/src/presentation/theme/auth-forms"
 
@@ -39,27 +35,10 @@ const TEXT_FIELDS = [
   { describedBy: `sign-up-email-error ${EMAIL_SUGGESTION_ID}`, name: "email", type: "email" },
 ] as const
 
-const useSignUp = () => {
-  const t = useTranslations("pages.auth.sign-up.form")
-  const router = useRouter()
-
-  const { redirect } = useAuthRedirect()
-
-  return useMutation({
-    ...signUpWithPasswordMutation,
-
-    onSuccess: async (_signedUp, { email }) => {
-      await router.navigate({ search: { email, redirect }, to: ROUTES.AUTH.VERIFY_EMAIL })
-      toast.success(t("successCheckEmail"))
-    },
-  })
-}
-
 export const SignUpForm = (): JSX.Element => {
   const t = useTranslations()
   const errorMessage = useErrorMessage()
   const signUp = useSignUp()
-  const [failure, setFailure] = useState<string>()
 
   const { hrefWithRedirect } = useAuthRedirect()
 
@@ -68,18 +47,13 @@ export const SignUpForm = (): JSX.Element => {
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ formApi, value }) => {
-      setFailure(undefined)
       signUp.mutate(
         { ...value, callbackURL: hrefWithRedirect(ROUTES.AUTH.CALLBACK) },
         {
           onError: (error) => {
             if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
               showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-
-              return
             }
-
-            setFailure(errorMessage(error))
           },
         },
       )
@@ -186,7 +160,9 @@ export const SignUpForm = (): JSX.Element => {
         {(password) => <PasswordRequirements id="sign-up-password-requirements" password={password} />}
       </form.Subscribe>
 
-      {failure !== undefined && <AuthError message={failure} />}
+      {signUp.error !== null && signUp.error.message !== AUTH_ERRORS.PASSWORD_COMPROMISED && (
+        <AuthError message={errorMessage(signUp.error)} />
+      )}
 
       <Button
         aria-label={t("pages.auth.sign-up.form.submit")}

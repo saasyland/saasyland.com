@@ -13,3 +13,11 @@ export const VERIFICATION_EMAIL_PURPOSE = {
   RESET_PASSWORD: "reset-password",
   VERIFY_EMAIL: "verify-email",
 } as const
+
+export const VERIFY_EMAIL_STATUS = {
+  CONFIRMED: "confirmed",
+  INVALID: "invalid",
+  PENDING: "pending",
+} as const
+
+export type VerifyEmailStatus = (typeof VERIFY_EMAIL_STATUS)[keyof typeof VERIFY_EMAIL_STATUS]

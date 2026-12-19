@@ -11,10 +11,11 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 import { pageHead } from "~/src/lib/seo"
 
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
-import { SignUpPending } from "~/src/presentation/components/custom/auth/auth-pending"
-import { OAuthButtons, OAuthDivider } from "~/src/presentation/components/custom/auth/oauth-buttons"
+import { OAuthButtons } from "~/src/presentation/components/custom/auth/oauth-buttons"
+import { OAuthDivider } from "~/src/presentation/components/custom/auth/oauth-divider"
 import { SignUpForm } from "~/src/presentation/components/custom/auth/sign-up-form"
 import { SignUpIntro } from "~/src/presentation/components/custom/auth/sign-up-intro"
+import { SignUpPending } from "~/src/presentation/components/custom/auth/sign-up-pending"
 import { SignUpConsent } from "~/src/presentation/components/custom/sign-up-consent"
 
 import { ROUTES } from "~/src/routes"

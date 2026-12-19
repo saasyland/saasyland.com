@@ -20,9 +20,10 @@ import { Alert, AlertTitle } from "~/src/presentation/components/shadcn/alert"
 
 import { AuthError } from "~/src/presentation/components/custom/auth/auth-error"
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
-import { SignInPending } from "~/src/presentation/components/custom/auth/auth-pending"
-import { OAuthButtons, OAuthDivider } from "~/src/presentation/components/custom/auth/oauth-buttons"
+import { OAuthButtons } from "~/src/presentation/components/custom/auth/oauth-buttons"
+import { OAuthDivider } from "~/src/presentation/components/custom/auth/oauth-divider"
 import { SignInForm } from "~/src/presentation/components/custom/auth/sign-in-form"
+import { SignInPending } from "~/src/presentation/components/custom/auth/sign-in-pending"
 
 import { ROUTES } from "~/src/routes"
 

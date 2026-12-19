@@ -12,8 +12,9 @@ import { readUnverifiedJwtPayload } from "~/src/lib/jwt"
 import { searchFlag, searchText } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { VerifyEmailPending } from "~/src/presentation/components/custom/auth/auth-pending"
-import { VerifyEmailForm, VerifyEmailHeading } from "~/src/presentation/components/custom/auth/verify-email-form"
+import { VerifyEmailForm } from "~/src/presentation/components/custom/auth/verify-email-form"
+import { VerifyEmailHeading } from "~/src/presentation/components/custom/auth/verify-email-heading"
+import { VerifyEmailPending } from "~/src/presentation/components/custom/auth/verify-email-pending"
 
 import { ROUTES } from "~/src/routes"
 

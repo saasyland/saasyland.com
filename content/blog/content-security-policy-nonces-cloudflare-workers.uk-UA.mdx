@@ -371,6 +371,7 @@ export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Head
     (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
   )
 
+  headers.set("Content-Type", withUtf8Charset(CONTENT_TYPE.HTML))
   headers.append("Link", fonts.join(", "))
   headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.REVALIDATE)
   headers.append("Vary", "Cookie")

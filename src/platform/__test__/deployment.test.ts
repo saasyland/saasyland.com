@@ -36,6 +36,8 @@ const PRODUCTION_ORIGIN = `https://${DEPLOYED_HOSTS[ENVIRONMENT.PRODUCTION]}`
 
 const PREVIEW_ORIGIN = `https://${DEPLOYED_HOSTS[ENVIRONMENT.PREVIEW]}`
 
+const BARE_HTML = "text/html"
+
 const HTML = "text/html; charset=utf-8"
 
 const JSON_BODY = "application/json"
@@ -221,7 +223,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
   it("refuses a home page that cannot render", async () => {
     serve({ "/": page({ contentType: HTML, status: 500 }) })
 
-    await expectProductionRefusal(productionRefusal(`GET ${PRODUCTION_ORIGIN}/ answered 500 ${HTML} instead of 200 text/html.`))
+    await expectProductionRefusal(productionRefusal(`GET ${PRODUCTION_ORIGIN}/ answered 500 ${HTML} instead of 200 ${HTML}.`))
   })
 
   it("refuses a home page that redirects, naming the status alone when there is no content type", async () => {
@@ -230,7 +232,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
     const refusal = new Error(
       [
         `The preview Worker at ${PREVIEW_ORIGIN} is deployed but does not answer as expected:`,
-        `GET ${PREVIEW_ORIGIN}/ answered 302 instead of 200 text/html.`,
+        `GET ${PREVIEW_ORIGIN}/ answered 302 instead of 200 ${HTML}.`,
       ].join("\n"),
     )
 
@@ -240,10 +242,16 @@ describe("verifyDeployment on a site that answers wrongly", () => {
     ])
   })
 
+  it("refuses a home page that does not name its charset", async () => {
+    serve({ "/": page({ contentType: BARE_HTML, status: 200 }) })
+
+    await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/ answered 200 ${BARE_HTML} instead of 200 ${HTML}.`)
+  })
+
   it("refuses a page that answers 200 with no content type", async () => {
     serve({ "/": untyped(200) })
 
-    await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/ answered 200 instead of 200 text/html.`)
+    await expectProductionRefusal(`GET ${PRODUCTION_ORIGIN}/ answered 200 instead of 200 ${HTML}.`)
   })
 
   it("refuses an API endpoint that fails, as when the Worker is missing a secret", async () => {
@@ -277,7 +285,7 @@ describe("verifyDeployment on a site that answers wrongly", () => {
 
     await expectProductionRefusal(
       productionRefusal(
-        `GET ${PRODUCTION_ORIGIN}/ answered 500 ${HTML} instead of 200 text/html.`,
+        `GET ${PRODUCTION_ORIGIN}/ answered 500 ${HTML} instead of 200 ${HTML}.`,
         `GET ${PRODUCTION_ORIGIN}/api answered 404 ${HTML} instead of 200 application/json.`,
       ),
     )

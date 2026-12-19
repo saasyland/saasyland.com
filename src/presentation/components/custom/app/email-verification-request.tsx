@@ -10,10 +10,9 @@ import { sendVerificationEmailMutation } from "~/src/modules/verification/use-ca
 import { useAuthRedirect } from "~/src/hooks/use-auth-redirect"
 import { useEmailLinkResend } from "~/src/hooks/use-email-link-resend"
 
-import { ADDRESS_TAGS } from "~/src/presentation/theme/rich-text-tags"
-
 import { Button } from "~/src/presentation/components/shadcn/button"
 
+import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
 import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
 

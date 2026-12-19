@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from "use-intl/react"
 
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
 
-import { timeTag } from "~/src/presentation/theme/rich-text-tags"
+import { docsTimeTags } from "~/src/presentation/components/custom/docs/docs-time-tags"
 
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
@@ -24,7 +24,7 @@ export const DocsPageSource = ({ page: { modified = "", path } }: DocsPageSource
         <span>
           {t.rich("page.updated", {
             date: format.dateTime(new Date(modified), "calendarDate", { month: "long" }),
-            time: timeTag(modified),
+            ...docsTimeTags(modified),
           })}
         </span>
       )}

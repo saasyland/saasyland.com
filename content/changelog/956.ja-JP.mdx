@@ -1,0 +1,1 @@
+- 変更: 管理画面の注文ページと顧客ページの各セル、各パーツ、各スケルトンが `src/presentation/components/custom/admin/payments/` にそれぞれ専用のファイルを持つようになりました。セルはテーブルのセルコンテキストではなく表示する値を受け取り、注文の各パーツはページのクエリキャッシュから注文を読み、割引のラベルは `src/hooks/use-discount-label.ts` の `useDiscountLabel` から得て、カラム幅は `src/presentation/theme/payments-columns.ts` にあります（[フォームとテーブル](/docs/conventions/forms-and-tables)）。ページの見た目と動作は変わりません。

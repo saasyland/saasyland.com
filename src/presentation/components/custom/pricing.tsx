@@ -1,6 +1,6 @@
 import { Children, type ComponentType, type JSX, type ReactNode, useId } from "react"
 
-import { Link, useHydrated } from "@tanstack/react-router"
+import { Link } from "@tanstack/react-router"
 import { BadgeCheck, Check, CircleDashed, FlaskConical, Receipt, RotateCcw } from "lucide-react"
 import { CheckboxButton, CheckboxField } from "react-aria-components"
 import { useFormatter, useLocale, useTranslations } from "use-intl/react"
@@ -18,8 +18,9 @@ import {
   SOCIAL_IMAGE,
 } from "~/src/modules/_core/constants/seo"
 import { LICENSE_ACTIVATION_LIMITS, LICENSE_TIER, LICENSE_TIERS, type LicenseTier } from "~/src/modules/license/license.constants"
-import { PPP_COOKIE, PPP_DECLINED, REGIONAL_DISCOUNT_FORMAT, TIER_PRICE_SLOT, regionName } from "~/src/modules/license/license.pricing"
+import { REGIONAL_DISCOUNT_FORMAT, TIER_PRICE_SLOT, regionName } from "~/src/modules/license/license.pricing"
 
+import { useRegionalPricingDeclined } from "~/src/hooks/use-regional-pricing"
 import { useTierPriceText, useTierPrices } from "~/src/hooks/use-tier-prices"
 
 import { CLI_GENERATION_VALUES } from "~/src/data/cli"
@@ -29,7 +30,7 @@ import { FEATURE_STATUS, type FeatureStatus, MARKETING_SECTION_IDS } from "~/src
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import { cn } from "~/src/lib/cn"
-import { readCookie, serializeCookie } from "~/src/lib/cookie"
+import { chooseRegionalPricing } from "~/src/lib/regional-pricing"
 import { absoluteUrl, localizedUrl } from "~/src/lib/seo"
 import { tierFeatureStatuses, tierFeaturesWith } from "~/src/lib/tier-features"
 
@@ -112,14 +113,6 @@ export const RegionalLabel = (): JSX.Element => {
 }
 
 export const PRICE_TAGS = { price: () => <Price tier={LICENSE_TIER.CORE} /> }
-
-const storeRegionalChoice = (isSelected: boolean): void => {
-  document.cookie = serializeCookie({
-    name: PPP_COOKIE,
-    options: { secure: globalThis.location.protocol === "https:" },
-    value: isSelected ? "" : PPP_DECLINED,
-  })
-}
 
 const FEATURE_ICONS = { [FEATURE_STATUS.ARRIVING]: CircleDashed, [FEATURE_STATUS.AVAILABLE]: Check } as const
 
@@ -217,14 +210,13 @@ const TierColumn = ({ Action, tier }: Readonly<{ Action: TierAction; tier: Licen
 
 const RegionalPricing = ({ className }: Readonly<{ className: string }>): JSX.Element => {
   const t = useTranslations("components.custom.pricing")
-  const declined = useHydrated() && readCookie({ header: document.cookie, name: PPP_COOKIE }) === PPP_DECLINED
+  const isDeclined = useRegionalPricingDeclined()
 
   return (
     <CheckboxField
       className={cn("ppp-offer pointer-events-none sticky z-20 mb-4 justify-end", className)}
-      defaultSelected={!declined}
-      key={String(declined)}
-      onChange={storeRegionalChoice}
+      isSelected={!isDeclined}
+      onChange={chooseRegionalPricing}
     >
       <CheckboxButton className="group pointer-events-auto flex w-full cursor-pointer items-start gap-3 rounded-lg border border-ring/35 bg-[color-mix(in_oklab,var(--ring)_8%,var(--background))] px-4 py-3 shadow-lg shadow-background/60 sm:w-fit">
         <span className="relative mt-0.75 flex size-4 shrink-0 rounded-sm border border-input bg-background transition-colors group-has-checked:border-primary group-has-checked:bg-primary group-data-focus-visible:outline-2 group-data-focus-visible:outline-offset-2 group-data-focus-visible:outline-ring">

@@ -14,11 +14,12 @@ import { VideoDropZone } from "~/src/presentation/components/custom/admin/course
 interface LessonDialogRecordingFileProps {
   readonly field: {
     readonly state: { readonly value: File | undefined }
-    handleChange: (file: File | undefined) => void
+    handleChange: (file: File) => void
   }
+  readonly onRemove: () => void
 }
 
-export const LessonDialogRecordingFile = ({ field }: LessonDialogRecordingFileProps): JSX.Element => {
+export const LessonDialogRecordingFile = ({ field, onRemove }: LessonDialogRecordingFileProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.lesson")
   const fileSize = useFileSize()
 
@@ -39,9 +40,7 @@ export const LessonDialogRecordingFile = ({ field }: LessonDialogRecordingFilePr
       <Button
         aria-label={t("removeRecording", { name: file.name })}
         className="size-8 text-muted-foreground"
-        onPress={() => {
-          field.handleChange(undefined)
-        }}
+        onPress={onRemove}
         size="icon"
         variant="ghost"
       >

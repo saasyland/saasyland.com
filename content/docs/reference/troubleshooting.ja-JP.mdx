@@ -59,7 +59,7 @@ metaDescription: "データベース、開発サーバー、翻訳、ドキュ�
 
 **`check:features` が刈り込めない参照を報告する。** あるシナリオの機能を除くと、残るファイルが、削除されたファイルだけが宣言する名前を、関数の本体や条件のように刈り込みで切り取れない場所でまだ使っています。各行はファイル、行、列を示し、`package.json` についての行は、機能とともに消えるものを実行するスクリプトのステップを示します。そのコードを機能のファイルへ移すか、残るファイルから名前を読むようにしてください。刈り込みの例外は決して追加しないでください（[オプションの機能](/docs/testing/checks#optional-features)）。最後の行 `the site does not check in …` は、これらの参照、生成ファイル、フォーマット、型チェック、翻訳チェックのいずれかが失敗したシナリオを示します。
 
-**`check:skills` が失敗する。** インストール済みのエージェントスキル、`skills-lock.json`、`src/platform/toolchain/skills.ts` の `SKILL_SOURCES`、`src/platform/toolchain/skills-packages.json` のバージョンが一致していません。各メッセージの最後に直し方が書かれています。`bun run skills:sync` は `skills-lock.json` のスキルと `.claude/skills` のリンクを元に戻し、`bun run skills:update` は変わった依存関係に追従します。`SKILL_SOURCES` についてのメッセージは、追加または削除するソースを示します（[ずれの検査](/docs/tooling/agent-skills#drift-checks)）。
+**`check:skills` が失敗する。** インストール済みのエージェントスキル、`skills-lock.json`、`src/platform/toolchain/skills.ts` の `SKILL_SOURCES`、`src/platform/toolchain/skills-packages.json` のバージョンが一致していません。各メッセージの最後に直し方が書かれています。`bun run skills:sync` は `skills-lock.json` のスキルと `.claude/skills` のリンクを元に戻し、`bun run skills:update` は変わった依存関係に追従します。`SKILL_SOURCES` についてのメッセージは、追加または削除するソースを示します（[ずれの検査](/docs/agents/skills#drift-checks)）。
 
 **`The recommended rules of eslint-plugin-sonarjs differ from src/platform/lint/sonar.ts`.** `eslint-plugin-sonarjs` のアップグレードで推奨ルールが追加または削除されたため、リンターがプラグインを読み込みません。続く各行は、そのルールと、`SONAR_RULES` または `SONAR_TYPE_AWARE_RULES` に追加するのか、そこから削除するのかを示します（[SonarSource のルール](/docs/testing/lint-and-format#sonarsource-rules)）。
 

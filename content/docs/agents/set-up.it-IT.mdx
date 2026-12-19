@@ -11,18 +11,18 @@ Un agente di codice lavora su questo repository con gli stessi file e gli stessi
 
 `AGENTS.md`, nella radice del repository, è l’unico file di istruzioni. Codex, Cursor, GitHub Copilot e gli altri agenti che seguono la convenzione di `AGENTS.md` lo leggono direttamente. Claude Code legge `CLAUDE.md`, che contiene solo la riga `@AGENTS.md` e così lo importa. Nessuna cartella sotto la radice ha un file di istruzioni suo.
 
-`AGENTS.md` contiene, in quest’ordine: i comandi, la definizione di fatto, le pagine della documentazione e le skill dei fornitori da leggere per prime per ogni tipo di compito, dove va il codice, le regole senza eccezioni e i percorsi soggetti a revisione umana. Tutto il resto sta nelle pagine della documentazione che collega, perché ogni agente carica l’intero file in ogni sessione. Il suo primo paragrafo finisce con «The task's instructions override this file», quindi il compito che scrivi è il posto in cui lo allarghi o lo restringi per una modifica.
+`AGENTS.md` contiene, in quest’ordine: i comandi, la definizione di fatto, le skill e le pagine della documentazione da leggere per prime per ogni tipo di compito, dove va il codice, le regole senza eccezioni e i percorsi soggetti a revisione umana. Tutto il resto sta nelle pagine della documentazione che collega, perché ogni agente carica l’intero file in ogni sessione. Il suo primo paragrafo finisce con «The task's instructions override this file», quindi il compito che scrivi è il posto in cui lo allarghi o lo restringi per una modifica.
 
 `bun run check:agent-files` mantiene il file breve e allineato al codice. Fallisce quando:
 
 - `AGENTS.md` supera le <RepositoryFact name="agentsFileMaxWords" /> parole; oggi ne ha <RepositoryFact name="agentsFileWords" />;
-- nomina una skill che `skills-lock.json` non blocca;
+- nomina una skill che né `skills-lock.json` né `.agents/skills` contiene;
 - il suo elenco dei percorsi soggetti a revisione umana tralascia un percorso di `src/modules/_core/constants/human-review.ts`;
 - `CLAUDE.md` contiene altro oltre a `@AGENTS.md`.
 
 ## Skill e documentazione dei pacchetti [#skills-and-package-docs]
 
-`bun run skills:sync` installa le skill dei fornitori che `skills-lock.json` blocca, solo per le librerie che il codice usa, e collega ciascuna in `.claude/skills/`. [Skill per agenti](/docs/tooling/agent-skills) spiega le versioni bloccate, gli aggiornamenti e i controlli che tengono le skill allineate ai pacchetti. `AGENTS.md` nomina la skill da leggere per ogni tipo di compito, come `start-core` per una funzione server.
+Le skill proprie del repository sono versionate in `.agents/skills`, una cartella per skill, come `implement-feature` per una funzionalità o `fix-bug` per un bug, e `bun run skills:sync` aggiunge accanto a esse le skill dei fornitori che `skills-lock.json` blocca, solo per le librerie che il codice usa. `AGENTS.md` nomina la skill da cui partire per ogni tipo di compito. [Skill](/docs/agents/skills) descrive ogni skill, dove gli agenti le trovano e i controlli che le tengono allineate al codice e ai pacchetti.
 
 Alcuni pacchetti includono la propria documentazione, sempre allineata alla versione installata: TanStack Start, Router e Table tengono le skill in `node_modules/@tanstack/<package>/skills`, e Vite+ tiene la sua documentazione in `node_modules/vite-plus/docs`, che `AGENTS.md` chiede a un agente di leggere prima di cambiare la toolchain.
 
@@ -48,5 +48,5 @@ Quando parte una sessione di Claude Code, `src/platform/agent-hooks/output-free-
 
 - [Pianificare e affidare una modifica](/docs/agents/plan-and-prompt)
 - [Permessi e revisione umana](/docs/agents/human-review)
-- [Skill per agenti](/docs/tooling/agent-skills)
+- [Skill](/docs/agents/skills)
 - [Un template di AGENTS.md per un SaaS](/blog/agents-md-for-a-real-saas)

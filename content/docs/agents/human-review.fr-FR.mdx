@@ -49,7 +49,7 @@ Sans l’accord, l’agent laisse ces chemins de côté, termine le reste de la 
 - `bun test`, qui lance le lanceur de tests de Bun au lieu de Vitest ;
 - la lecture de `.env*` hors de `.env.example` et `.env.test`, de `.dev.vars*` et de `.cloudflare/secrets.*`.
 
-`src/__test__/agent-settings.test.ts` vérifie le cœur de ces règles : les push forcés, les hooks contournés, `gh pr merge`, les déploiements, les téléversements de versions, les migrations distantes et les commandes de secrets, `bun run check:fix`, `bun test` et la lecture de `.env*` et `.cloudflare/secrets.*`, seuls `.env.example` et `.env.test` restant permis.
+`src/__test__/agent-settings.test.ts` vérifie une partie de cette liste : que les réglages refusent `git push --force`, un push avec une refspec qui commence par `+`, `--no-verify`, `git -c core.hooksPath`, `gh pr merge`, `cf deploy`, `cf workers versions create`, `cf workers secrets`, `cf d1 migrations apply`, toute commande avec `--remote` ou `--secrets-file`, les scripts de déploiement, `bun run check:fix`, `bun test` et la lecture de `.env*` et `.cloudflare/secrets.*`, que `.env.example` et `.env.test` sont les seules exceptions à `.env*`, et que chaque script de hook existe.
 
 ## Hooks [#hooks]
 

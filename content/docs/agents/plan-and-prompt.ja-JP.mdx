@@ -32,7 +32,7 @@ metaTitle: "コーディングエージェントに変更を計画して依頼�
 
 ## 正しいページを示す [#point-it-at-the-right-pages]
 
-`AGENTS.md` は、タスクの種類ごとに最初に読むドキュメントのページとベンダーのスキルを対応づけています。たとえばテーブルなら [モジュールを追加する](/docs/guides/add-a-module)、決済ならスキル `polar-integration` です。タスクにそのページを書けば、エージェントが確実に読みます。規約は、コードの種類ごとに写す参照実装を挙げています。たとえばモジュールなら `src/modules/course`、ルートなら `src/routes/admin.courses.index.tsx` です。参照実装を写した変更は、周りのコードになじみます（[規約](/docs/conventions)）。
+`AGENTS.md` は、タスクの種類ごとに最初に読むスキルとドキュメントのページを対応づけています。たとえば機能ならスキル [implement-feature](/docs/agents/skills/implement-feature)、決済なら `polar-integration` です。タスクにそれらを書けば、エージェントが確実に読みます。規約は、コードの種類ごとに写す参照実装を挙げています。たとえばモジュールなら `src/modules/course`、ルートなら `src/routes/admin.courses.index.tsx` です。参照実装を写した変更は、周りのコードになじみます（[規約](/docs/conventions)）。
 
 ## 1 つのタスク、1 つのセッション、状態はファイルに [#one-task-one-session]
 

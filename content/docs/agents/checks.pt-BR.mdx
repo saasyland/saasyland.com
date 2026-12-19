@@ -23,7 +23,7 @@ O `AGENTS.md` enuncia as regras, e as verificações as garantem. Um agente que 
 | 11. Conventional commits, histórico linear            | `prepare-commit-msg`, `commit-msg`, `scripts/enqueue-pr.ts` e o ruleset da `main`                                                            |
 | 12. Dependências atualizadas                          | `minimumReleaseAge` em `bunfig.toml`, `check:skills` e `deps:audit`                                                                          |
 
-As verificações do próprio `AGENTS.md` também rodam em `bun run check`: `check:agent-files` mantém o arquivo dentro do limite de palavras, as skills dele fixadas, a lista de caminhos sob revisão humana completa e o `CLAUDE.md` importando-o ([Configurar seu agente](/docs/agents/set-up#instruction-files)).
+As verificações do próprio `AGENTS.md` também rodam em `bun run check`: `check:agent-files` mantém o arquivo dentro do limite de palavras, cada skill que ele cita em `skills-lock.json` ou em `.agents/skills`, a lista de caminhos sob revisão humana completa e o `CLAUDE.md` importando-o ([Configurar seu agente](/docs/agents/set-up#instruction-files)). `check:own-skills` mantém o formato das skills próprias do repositório e as páginas da documentação delas ([Skills](/docs/agents/skills#checks)).
 
 ## Quando uma verificação falha [#when-a-check-fails]
 

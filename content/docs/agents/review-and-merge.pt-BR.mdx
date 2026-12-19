@@ -8,7 +8,7 @@ Uma branch cujas verificações passam está pronta para revisão, não para a `
 
 ## O agente lê o próprio diff [#the-agent-reads-its-own-diff]
 
-Antes de enviar, o agente lê o diff inteiro em relação à `main` com `git diff origin/main...HEAD`, do jeito que quem revisa vai ler. Ele procura o que nenhuma verificação pega: um valor digitado onde existe uma constante, um comentário que explica em vez de apontar um link, um texto que soa como tradução, um arquivo de outra tarefa, restos de depuração e cada caminho sob revisão humana. O que ele encontra vai para a mudança, não para o relatório.
+Antes de enviar, o agente lê o diff inteiro em relação à `main` com `git diff origin/main...HEAD`, do jeito que quem revisa vai ler. Ele procura o que nenhuma verificação pega: um valor digitado onde existe uma constante, um comentário que explica em vez de apontar um link, um texto que soa como tradução, um arquivo de outra tarefa, restos de depuração e cada caminho sob revisão humana. O que ele encontra vai para a mudança, não para o relatório. Esta leitura e a [segunda](#a-second-read-in-a-fresh-context) seguem a skill [review-change](/docs/agents/skills/review-change).
 
 ## Uma segunda leitura em um contexto novo [#a-second-read-in-a-fresh-context]
 
@@ -43,6 +43,8 @@ bun scripts/enqueue-pr.ts 280
 ```
 
 O script falha com um título que não segue o formato dos commits, troca o título pelo assunto que o hook de commit escreveria e pede ao GitHub que mescle o pull request pela fila assim que as verificações dele passarem. A fila o testa de novo sobre a `main` e sobre os pull requests à frente dele, depois o junta em um commit na `main`. Um pull request que falha na fila sai dela: o agente corrige a causa, envia e roda o script de novo. Ninguém mescla à mão, e as configurações dos agentes recusam `gh pr merge` ([Mesclagem](/docs/conventions/git-workflow#merging), [Fila de mesclagem](/docs/testing/ci#merge-queue)).
+
+A skill [ship-change](/docs/agents/skills/ship-change) leva uma mudança pelos passos desta página, das verificações da definição de pronto e do commit até a fila.
 
 ## Páginas relacionadas
 

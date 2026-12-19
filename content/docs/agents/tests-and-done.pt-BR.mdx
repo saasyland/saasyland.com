@@ -10,7 +10,7 @@ A mudança de um agente está pronta nas mesmas condições que a de qualquer pe
 
 - **Testes unitários, de integração e de componente** ao lado do código que testam, na pasta `__test__` dele ([Testes unitários, de integração e de componente](/docs/testing/unit-tests)). [Escrever testes](/docs/testing/writing-tests) mostra o padrão para um caso de uso, um provider, um fluxo de autenticação e um componente.
 - **Cobertura de cada linha que ela adiciona.** O código medido fica em <RepositoryFact name="coverageThreshold" unit="percent" />, e um ramo que nenhum teste alcança é apagado, e não coberto com um stub ([Cobertura de código e de fluxos](/docs/testing/coverage)).
-- **Um fluxo para cada comportamento de usuário ou de administrador**, em `e2e/data/<feature>.flows.ts`, com o teste de navegador que o executa. `bun run check:flows` falha em um fluxo cujo teste sumiu ou está pulado, ou que não diz por que não tem teste.
+- **Um fluxo para cada comportamento de usuário ou de administrador**, em `e2e/data/<feature>.flows.ts`, com o teste de navegador que o executa. `bun run check:flows` falha em um fluxo cujo teste sumiu ou está pulado, ou que não diz por que não tem teste. A skill [test-flow](/docs/agents/skills/test-flow) escreve o teste e a entrada dele na lista de fluxos.
 - **As specs de navegador que cobrem a mudança**, rodadas em uma porta própria do agente ([Rodar ao lado de outras worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Uma mudança só de documentação pode pulá-las, nunca o build.
 
 ## Testes que um agente não edita para passar [#tests-an-agent-does-not-edit]

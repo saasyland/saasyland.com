@@ -1,11 +1,11 @@
 ---
 title: "Umiejętności"
-description: "Własne umiejętności agentów w repozytorium, budowa, której trzyma się każda z nich, i kontrole, które pilnują jej zgodności z opisywanym kodem."
-metaTitle: "Własne umiejętności agentów AI i ich kontrole"
-metaDescription: "Własne umiejętności agentów AI w SaaSy Land, budowa, której trzyma się każda z nich, i kontrole, które pilnują jej zgodności z opisywanym kodem."
+description: "Własne umiejętności agentów w repozytorium, ich budowa i kontrole oraz umiejętności dostawców przypięte w skills-lock.json."
+metaTitle: "Umiejętności agentów AI: własne i dostawców"
+metaDescription: "Własne umiejętności agentów AI w SaaSy Land, ich budowa i kontrole oraz umiejętności dostawców przypięte w skills-lock.json."
 ---
 
-Umiejętność to folder z plikiem `SKILL.md`, czyli listą kontrolną dla jednego rodzaju zadań; agent wczytuje ją, gdy zadanie pasuje do jej opisu. Własne umiejętności repozytorium trafiają do niego w `.agents/skills/<name>/SKILL.md` i mają dowiązania w `.claude/skills/<name>`, jeden folder w głąb, gdzie znajdują je Claude Code, Codex, Cursor, GitHub Copilot i Gemini CLI. Obok nich leżą umiejętności dostawców: instaluje je `bun run skills:sync`, a Git je ignoruje dzięki plikowi `.gitignore`, który to polecenie zapisuje w obu folderach. Opisuje je strona [Umiejętności agentów](/docs/tooling/agent-skills).
+Umiejętność to folder z plikiem `SKILL.md`, czyli listą kontrolną dla jednego rodzaju zadań; agent wczytuje ją, gdy zadanie pasuje do jej opisu. Własne umiejętności repozytorium trafiają do niego w `.agents/skills/<name>/SKILL.md` i mają dowiązania w `.claude/skills/<name>`, jeden folder w głąb, gdzie znajdują je Claude Code, Codex, Cursor, GitHub Copilot i Gemini CLI. Obok nich leżą umiejętności dostawców: instaluje je `bun run skills:sync`, a Git je ignoruje dzięki plikowi `.gitignore`, który to polecenie zapisuje w obu folderach. Opisuje je sekcja [Umiejętności dostawców](#vendor-skills).
 
 ## Budowa umiejętności [#shape]
 
@@ -20,6 +20,53 @@ Umiejętność to folder z plikiem `SKILL.md`, czyli listą kontrolną dla jedne
 ## Pisanie umiejętności [#writing]
 
 Umiejętność [write-skill](/docs/agents/skills/write-skill) to lista kontrolna dla nowej umiejętności albo zmiany istniejącej. Umiejętność zasługuje na swoje miejsce, jeśli zmienia wynik zadania: zanim ją dodasz, uruchom ją na dwóch lub trzech wcześniejszych zadaniach, z nią i bez niej.
+
+## Umiejętności dostawców [#vendor-skills]
+
+`skills-lock.json` przypina umiejętności agentów używane w tym repozytorium, tylko dla bibliotek, których używa jego kod. Zainstalowane umiejętności nie trafiają do repozytorium: `skills:sync` zapisuje w `.agents/skills` i `.claude/skills` plik `.gitignore`, który wymienia każdą z nich. Obok leżą własne umiejętności repozytorium, które do niego trafiają. CLI `skills`, które je instaluje, jest zależnością deweloperską, więc `bun.lock` przypina jego wersję.
+
+```sh
+bun run skills:sync
+```
+
+`scripts/sync-skills.ts` usuwa każdą umiejętność dostawcy i każde dowiązanie w `.agents/skills` i `.claude/skills`, instaluje od nowa każdą umiejętność z pliku blokady przez `bunx skills install` w `.agents/skills/<name>/SKILL.md`, jeden folder w głąb, i tworzy do każdej dowiązanie w `.claude/skills/<name>`. Claude Code znajduje umiejętność tylko jeden folder w głąb, w `.claude/skills/<name>`, a GitHub Copilot i Gemini CLI tylko jeden folder pod `.agents/skills`, więc nie pokazują umiejętności leżącej głębiej. Codex i Cursor też czytają `.agents/skills`.
+
+Każdy wpis zapisuje `commit` w Gicie, z którego pochodzi umiejętność, oraz `computedHash` jej plików, więc `skills:sync` przywraca te same pliki na każdym komputerze. Aby przenieść każdą umiejętność na najnowszy commit jej źródła:
+
+```sh
+bun run skills:update
+```
+
+Aktualizacja przywraca przypięte umiejętności i uruchamia `bunx skills update --project --yes`, które aktualizuje `commit` i `computedHash` każdej umiejętności, której pliki zmieniły się w źródle. Potem tworzy dowiązania tak jak `skills:sync`, a w `src/platform/toolchain/skills-packages.json` zapisuje wersję, którą `bun.lock` ustala dla każdego pakietu opisanego przez źródło umiejętności. Umiejętność usunięta w źródle zachowuje swój wpis i jest zgłaszana jako usunięta; usuń ten wpis z `skills-lock.json`. Aby zaktualizować zależności i umiejętności za jednym razem, uruchom `bun run deps:update` (zobacz [Zależności](/docs/conventions/dependencies#upgrading)).
+
+### Źródła i ich pakiety [#sources]
+
+`SKILL_SOURCES` w `src/platform/toolchain/skills.ts` to jedyna lista źródeł umiejętności i pakietów, które opisują ich umiejętności. `@polar-sh/*` oznacza każdy pakiet z tego zakresu w `package.json`. `remotion-dev/skills` nie opisuje żadnego pakietu z głównego `package.json`: jego umiejętność służy projektowi filmów strony głównej w `remotion/`, który ma własny.
+
+Agent pokazuje w każdej sesji opis każdej zainstalowanej umiejętności, więc plik blokady zawiera tylko umiejętności dla bibliotek, których używa kod. Ogólne pakiety, na przykład umiejętności marketingowe, procesowe czy projektowe, trzymaj we własnych umiejętnościach na poziomie użytkownika.
+
+<RepositoryTable columns={["Źródło", "Pakiety"]} name="skillSources" />
+
+TanStack Start, Router i Table dostarczają też umiejętności w swoich pakietach npm, w `node_modules/@tanstack/<package>/skills`; te zawsze odpowiadają zainstalowanej wersji.
+
+### Kontrola rozbieżności [#drift-checks]
+
+`bun run check` uruchamia `bun run check:skills` (`src/platform/checks/check-skills.ts`). Kontrola kończy się błędem, gdy:
+
+- źródła z `skills-lock.json` brakuje w `SKILL_SOURCES` albo źródło z `SKILL_SOURCES` nie ma żadnej przypiętej umiejętności;
+- pakiet z `SKILL_SOURCES` nie pasuje do żadnej zależności w `package.json`;
+- `bun.lock` ustala dla opisanego pakietu inną wersję niż ta w `src/platform/toolchain/skills-packages.json`, więc zmiana, która przesuwa `resend`, `better-auth` albo `cf` bez `bun run skills:update`, kończy się błędem, w CI tak samo jak lokalnie;
+- `.gitignore` w `.agents/skills` lub `.claude/skills` nie wymienia dokładnie przypiętych umiejętności;
+- zainstalowana jest umiejętność dostawcy, a brakuje przypiętej umiejętności, jej pliki nie pasują już do jej `computedHash`, w `.agents/skills` leży plik lub katalog, którego nie ma w pliku blokady i który nie jest własną umiejętnością, umiejętność leży folder głębiej niż `.agents/skills/<name>/SKILL.md` albo `.claude/skills/<name>` brakuje lub wskazuje gdzie indziej. Lokalna edycja, przerwana synchronizacja albo układ ze starszej synchronizacji kończy się w ten sposób błędem, a `bun run skills:sync` to naprawia. Bez zainstalowanej umiejętności dostawcy, jak w CI, nie ma czego porównywać;
+- zainstalowana lub własna umiejętność nie ma opisu albo opisy, które pokazuje agent, czyli opisy zainstalowanych i własnych umiejętności bez `disable-model-invocation: true`, mają razem więcej niż <RepositoryFact name="skillDescriptionBudget" /> znaków. To lista, którą agent wczytuje w każdej sesji, a ponad jej limit Claude Code pomija opisy, zaczynając od najrzadziej używanych umiejętności.
+
+Hash jest liczony tak samo jak w CLI skills: SHA-256 ze ścieżki i zawartości każdego pliku, posortowanych według ścieżki, bez `metadata.json`, `.git`, `__pycache__` i `__pypackages__`, ze znormalizowanymi końcami wierszy z Windowsa i z dowiązaniami śledzonymi tylko wewnątrz umiejętności.
+
+Synchronizacja zastępuje każdą umiejętność dostawcy i jej dowiązanie, a zachowuje własne umiejętności, które śledzi Git.
+
+### Zasada
+
+Zanim zmienisz kod, który korzysta z TanStack Start, Router lub Table, Better Auth, Cloudflare, Polara, Resend albo projektu Remotion, przeczytaj odpowiednią umiejętność. Umiejętności opisują aktualne API dostawców, a konwencje tego repozytorium są udokumentowane w rozdziałach [Architektura](/docs/architecture) i [Konwencje](/docs/conventions).
 
 ## W tej sekcji
 

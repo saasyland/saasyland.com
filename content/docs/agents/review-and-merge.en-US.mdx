@@ -8,7 +8,7 @@ A branch whose checks pass is ready for review, not for `main`. This page follow
 
 ## The agent reads its own diff [#the-agent-reads-its-own-diff]
 
-Before it pushes, the agent reads its whole diff against `main` with `git diff origin/main...HEAD`, the way a reviewer will. It looks for what no check catches: a value typed where a constant exists, a comment that explains instead of linking, copy that reads like a translation, a file from another task, output left from debugging, and every path under human review. What it finds goes into the change, not into the report.
+Before it pushes, the agent reads its whole diff against `main` with `git diff origin/main...HEAD`, the way a reviewer will. It looks for what no check catches: a value typed where a constant exists, a comment that explains instead of linking, copy that reads like a translation, a file from another task, output left from debugging, and every path under human review. What it finds goes into the change, not into the report. This read and the [second one](#a-second-read-in-a-fresh-context) follow the skill [review-change](/docs/agents/skills/review-change).
 
 ## A second read in a fresh context [#a-second-read-in-a-fresh-context]
 
@@ -43,6 +43,8 @@ bun scripts/enqueue-pr.ts 280
 ```
 
 The script fails on a title that does not follow the commit format, sets the title to the subject the commit hook would write, and asks GitHub to merge the pull request through the queue once its checks pass. The queue tests it again on top of `main` and of the pull requests ahead of it, then squashes it into one commit on `main`. A pull request that fails in the queue leaves it: the agent fixes the cause, pushes and runs the script again. Nobody merges by hand, and the agent settings refuse `gh pr merge` ([Merging](/docs/conventions/git-workflow#merging), [Merge queue](/docs/testing/ci#merge-queue)).
+
+The skill [ship-change](/docs/agents/skills/ship-change) takes a change through this page, from the done checks and the commit to the queue.
 
 ## Related pages
 

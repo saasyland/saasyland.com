@@ -8,7 +8,7 @@ Ein Branch, dessen Prüfungen bestehen, ist bereit für das Review, nicht für `
 
 ## Der Agent liest seinen eigenen Diff [#the-agent-reads-its-own-diff]
 
-Bevor er pusht, liest der Agent seinen ganzen Diff gegen `main` mit `git diff origin/main...HEAD`, so wie ein Reviewer es tun wird. Er sucht nach dem, was keine Prüfung findet: einem Wert, der getippt ist, wo es eine Konstante gibt, einem Kommentar, der erklärt statt zu verlinken, Texten, die sich wie eine Übersetzung lesen, einer Datei aus einer anderen Aufgabe, Resten vom Debugging und jedem Pfad unter menschlicher Prüfung. Was er findet, kommt in die Änderung, nicht in den Bericht.
+Bevor er pusht, liest der Agent seinen ganzen Diff gegen `main` mit `git diff origin/main...HEAD`, so wie ein Reviewer es tun wird. Er sucht nach dem, was keine Prüfung findet: einem Wert, der getippt ist, wo es eine Konstante gibt, einem Kommentar, der erklärt statt zu verlinken, Texten, die sich wie eine Übersetzung lesen, einer Datei aus einer anderen Aufgabe, Resten vom Debugging und jedem Pfad unter menschlicher Prüfung. Was er findet, kommt in die Änderung, nicht in den Bericht. Diese Durchsicht und die [zweite](#a-second-read-in-a-fresh-context) folgen dem Skill [review-change](/docs/agents/skills/review-change).
 
 ## Ein zweites Lesen mit frischem Kontext [#a-second-read-in-a-fresh-context]
 
@@ -43,6 +43,8 @@ bun scripts/enqueue-pr.ts 280
 ```
 
 Das Skript schlägt bei einem Titel fehl, der nicht dem Commit-Format folgt, setzt den Titel auf den Betreff, den der Commit-Hook schreiben würde, und bittet GitHub, den Pull-Request über die Queue zu mergen, sobald seine Prüfungen bestehen. Die Queue testet ihn erneut auf dem neuesten `main` und den Pull-Requests vor ihm und squasht ihn dann zu einem Commit auf `main`. Ein Pull-Request, der in der Queue fehlschlägt, verlässt sie: Der Agent behebt die Ursache, pusht und führt das Skript erneut aus. Niemand merged von Hand, und die Agent-Einstellungen verweigern `gh pr merge` ([Mergen](/docs/conventions/git-workflow#merging), [Merge-Queue](/docs/testing/ci#merge-queue)).
+
+Der Skill [ship-change](/docs/agents/skills/ship-change) führt eine Änderung durch die Schritte dieser Seite, von den Prüfungen der Definition of Done und dem Commit bis zur Queue.
 
 ## Verwandte Seiten
 

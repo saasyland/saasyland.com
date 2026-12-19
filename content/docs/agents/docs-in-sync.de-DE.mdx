@@ -5,7 +5,7 @@ metaDescription: "Welche Texte die Änderung eines Agenten mitändert, wie die D
 metaTitle: "Doku, README und Beiträge im Einklang mit dem Code"
 ---
 
-Eine Änderung, die einen Satz unwahr macht, ist nicht fertig. `AGENTS.md` verlangt von jeder Änderung, das README, die Doku in jeder Locale und die Texte der Website zu aktualisieren, die sie betrifft, und von einer Änderung an der Landingpage, die Bilder des README neu aufzunehmen. Diese Seite zeigt, wie die Texte wahr bleiben: Zahlen kommen aus dem Code, Prüfungen finden den Großteil der Abweichungen, und ein Mensch beim Lesen findet den Rest.
+Eine Änderung, die einen Satz unwahr macht, ist nicht fertig. `AGENTS.md` verlangt von jeder Änderung, das README, die Doku in jeder Locale und die Texte der Website zu aktualisieren, die sie betrifft, und von einer Änderung an der Landingpage, die Bilder des README neu aufzunehmen. Diese Seite zeigt, wie die Texte wahr bleiben: Zahlen kommen aus dem Code, Prüfungen finden den Großteil der Abweichungen, und ein Mensch beim Lesen findet den Rest. Der Skill [write-content](/docs/agents/skills/write-content) leitet einen Agenten an, der Doku, Oberflächentexte, Beiträge oder den Changelog schreibt.
 
 ## Was eine Änderung aktualisiert [#what-a-change-updates]
 
@@ -29,7 +29,8 @@ Die Doku tippt nie eine Zahl, ein Limit oder eine Liste, die der Code festlegt. 
 | `check:docs-anchors`    | Einen Link auf eine Überschrift, die seine Seite nicht hat                                                                                      |
 | `check:glossary`        | Deutsche oder polnische Texte, die einen Begriff verwenden, den ihr Glossar nicht erlaubt                                                       |
 | `check:i18n`            | Eine Nachricht, die in einer Locale fehlt, oder eine Nachricht, die ihr Format bricht                                                           |
-| `check:agent-files`     | `AGENTS.md` über ihrem Wortbudget, mit einem nicht festgeschriebenen Skill oder ohne einen Pfad unter menschlicher Prüfung                      |
+| `check:agent-files`     | `AGENTS.md` über ihrem Wortbudget, mit einem Skill, den das Repository nicht hat, oder ohne einen Pfad unter menschlicher Prüfung               |
+| `check:own-skills`      | Ein eigener Skill ohne seine Doku-Seite in einer Sprache oder eine Seite, die er zuerst liest, ohne Link zurück zu ihm                          |
 | `readme.test.ts`        | Einen Wert, ein Skript, eine Datei oder Route im README, die der Code nicht hat                                                                 |
 | `llms-txt.test.ts`      | Einen Link in `public/llms.txt` auf eine Seite, die die Website nicht ausliefert, oder einen fehlenden Doku-Abschnitt                           |
 

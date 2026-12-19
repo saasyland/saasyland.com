@@ -23,7 +23,7 @@ metaTitle: "AGENTS.md のルールを守るチェック"
 | 11. Conventional Commits、線形の履歴                | `prepare-commit-msg`、`commit-msg`、`scripts/enqueue-pr.ts`、`main` のルールセット                                                          |
 | 12. 最新の依存関係                                  | `bunfig.toml` の `minimumReleaseAge`、`check:skills`、`deps:audit`                                                                          |
 
-`AGENTS.md` 自体のチェックも `bun run check` で実行されます。`check:agent-files` は、ファイルが語数の上限内に収まり、挙げたスキルが固定され、人によるレビューが必要なパスの一覧が欠けず、`CLAUDE.md` がこのファイルを取り込んでいる状態を保ちます（[エージェントを設定する](/docs/agents/set-up#instruction-files)）。
+`AGENTS.md` 自体のチェックも `bun run check` で実行されます。`check:agent-files` は、ファイルが語数の上限内に収まり、挙げたスキルが `skills-lock.json` か `.agents/skills` にあり、人によるレビューが必要なパスの一覧が欠けず、`CLAUDE.md` がこのファイルを取り込んでいる状態を保ちます（[エージェントを設定する](/docs/agents/set-up#instruction-files)）。`check:own-skills` は、リポジトリ独自のスキルの形とドキュメントのページを保ちます（[スキル](/docs/agents/skills#checks)）。
 
 ## チェックが失敗したとき [#when-a-check-fails]
 

@@ -16,7 +16,7 @@ Los agentes de programación trabajan en este repositorio como lo haría una per
 ## Qué decide
 
 - Las comprobaciones obligatorias de la CI y de la cola de fusión: formato, lint, tipos, traducciones y contenido, cobertura del <RepositoryFact name="coverageThreshold" unit="percent" />, el build, la subida del Worker y cada spec de navegador. Consulta [Git y pull requests](/docs/conventions/git-workflow#checks).
-- Los [ajustes de los agentes](/docs/conventions/git-workflow#agent-settings) en `.claude/settings.json`, que rechazan los comandos que prohíbe una regla de `AGENTS.md` y preguntan antes de editar una ruta en revisión humana.
+- Los [ajustes de los agentes](/docs/agents/human-review) en `.claude/settings.json`, que rechazan los comandos que prohíbe una regla de `AGENTS.md` y preguntan antes de editar una ruta en revisión humana.
 
 La CI y la cola de fusión vuelven a ejecutar cada comprobación, y ningún agente puede saltárselas.
 

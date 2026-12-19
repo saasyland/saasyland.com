@@ -4,7 +4,7 @@ description: "Które teksty aktualizuje zmiana agenta, jak dokumentacja wyświet
 metaTitle: "Dokumentacja, README i wpisy zgodne z kodem"
 ---
 
-Zmiana, przez którą zdanie przestaje być prawdą, nie jest ukończona. `AGENTS.md` wymaga, żeby każda zmiana aktualizowała README, dokumentację we wszystkich językach i teksty serwisu, których dotyczy, a zmiana strony głównej nagrywała od nowa obrazy w README. Ta strona pokazuje, jak teksty pozostają prawdziwe: liczby pochodzą z kodu, kontrole wyłapują większość rozbieżności, a resztę wyłapuje czytelnik.
+Zmiana, przez którą zdanie przestaje być prawdą, nie jest ukończona. `AGENTS.md` wymaga, żeby każda zmiana aktualizowała README, dokumentację we wszystkich językach i teksty serwisu, których dotyczy, a zmiana strony głównej nagrywała od nowa obrazy w README. Ta strona pokazuje, jak teksty pozostają prawdziwe: liczby pochodzą z kodu, kontrole wyłapują większość rozbieżności, a resztę wyłapuje czytelnik. Umiejętność [write-content](/docs/agents/skills/write-content) prowadzi agenta, który pisze dokumentację, komunikaty, wpisy albo listę zmian.
 
 ## Co aktualizuje zmiana [#what-a-change-updates]
 
@@ -21,16 +21,17 @@ Dokumentacja nigdy nie wpisuje ręcznie liczby, limitu ani listy, które definiu
 
 ## Co wyłapują kontrole [#what-the-checks-catch]
 
-| Kontrola                | Wyłapuje                                                                                                                                   |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
-| `check:content`         | Stronę dokumentacji, wpis na blogu lub na liście zmian, którego tłumaczenia różnią się linkami, kodem w tekście, komponentami lub tabelami |
-| `check:docs-references` | Ścieżkę, skrypt lub stałą w tekście, których nie ma w gałęzi                                                                               |
-| `check:docs-anchors`    | Link do nagłówka, którego nie ma na stronie docelowej                                                                                      |
-| `check:glossary`        | Tekst po niemiecku lub po polsku z terminem, na który nie pozwala jego słownik                                                             |
-| `check:i18n`            | Komunikat, którego brakuje w którymś języku, albo komunikat, który psuje swój format                                                       |
-| `check:agent-files`     | `AGENTS.md` ponad limitem słów, z nieprzypiętą umiejętnością albo bez którejś ścieżki wymagającej przeglądu przez człowieka                |
-| `readme.test.ts`        | Wartość, skrypt, plik lub trasę w README, których nie ma w kodzie                                                                          |
-| `llms-txt.test.ts`      | Link w `public/llms.txt` do strony, której serwis nie udostępnia, albo pominiętą sekcję dokumentacji                                       |
+| Kontrola                | Wyłapuje                                                                                                                                    |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check:content`         | Stronę dokumentacji, wpis na blogu lub na liście zmian, którego tłumaczenia różnią się linkami, kodem w tekście, komponentami lub tabelami  |
+| `check:docs-references` | Ścieżkę, skrypt lub stałą w tekście, których nie ma w gałęzi                                                                                |
+| `check:docs-anchors`    | Link do nagłówka, którego nie ma na stronie docelowej                                                                                       |
+| `check:glossary`        | Tekst po niemiecku lub po polsku z terminem, na który nie pozwala jego słownik                                                              |
+| `check:i18n`            | Komunikat, którego brakuje w którymś języku, albo komunikat, który psuje swój format                                                        |
+| `check:agent-files`     | `AGENTS.md` ponad limitem słów, z umiejętnością, której repozytorium nie ma, albo bez którejś ścieżki wymagającej przeglądu przez człowieka |
+| `check:own-skills`      | Własna umiejętność repozytorium bez strony dokumentacji w którymś języku albo strona, którą czyta najpierw, bez linku zwrotnego do niej     |
+| `readme.test.ts`        | Wartość, skrypt, plik lub trasę w README, których nie ma w kodzie                                                                           |
+| `llms-txt.test.ts`      | Link w `public/llms.txt` do strony, której serwis nie udostępnia, albo pominiętą sekcję dokumentacji                                        |
 
 [Czego pilnuje każda kontrola](/docs/testing/checks) zawiera pełną listę.
 

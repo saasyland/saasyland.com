@@ -1,2 +1,2 @@
-- 変更: `bun run skills:sync` はベンダーの各スキルを 1 階層の `.agents/skills/<name>` にインストールし、Claude Code が見つけられる `.claude/skills/<name>` にリンクします。ロックにはコードが使うライブラリのスキルだけが残ります。`bun run check:skills` は、それより深いスキル、欠けたリンク、予算を超える説明で失敗します。[エージェントスキル](/docs/tooling/agent-skills)を参照してください。
+- 変更: `bun run skills:sync` はベンダーの各スキルを 1 階層の `.agents/skills/<name>` にインストールし、Claude Code が見つけられる `.claude/skills/<name>` にリンクします。ロックにはコードが使うライブラリのスキルだけが残ります。`bun run check:skills` は、それより深いスキル、欠けたリンク、予算を超える説明で失敗します。[エージェントスキル](/docs/agents/skills#vendor-skills)を参照してください。
 - 変更: `bun run clean:hardcore` は `skills-lock.json` を残します。

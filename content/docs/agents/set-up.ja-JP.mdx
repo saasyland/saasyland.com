@@ -10,18 +10,18 @@ metaTitle: "コーディングエージェントの設定：指示、スキル�
 
 リポジトリのルートにある `AGENTS.md` が唯一の指示ファイルです。Codex、Cursor、GitHub Copilot など、`AGENTS.md` の慣習に従うエージェントはこのファイルを直接読みます。Claude Code は `CLAUDE.md` を読みます。このファイルには `@AGENTS.md` の 1 行だけがあり、それによって `AGENTS.md` を取り込みます。ルートより下のフォルダーには、独自の指示ファイルはありません。
 
-`AGENTS.md` には、次の順に内容が並びます。コマンド、完了の定義、タスクの種類ごとに最初に読むドキュメントのページとベンダーのスキル、コードの置き場所、例外のないルール、人によるレビューが必要なパス。それ以外はリンク先のドキュメントのページにあります。すべてのエージェントがセッションごとにファイル全体を読み込むからです。最初の段落は「The task's instructions override this file」で終わります。つまり、1 つの変更についてこのファイルを広げたり絞ったりする場所は、あなたが書くタスクです。
+`AGENTS.md` には、次の順に内容が並びます。コマンド、完了の定義、タスクの種類ごとに最初に読むスキルとドキュメントのページ、コードの置き場所、例外のないルール、人によるレビューが必要なパス。それ以外はリンク先のドキュメントのページにあります。すべてのエージェントがセッションごとにファイル全体を読み込むからです。最初の段落は「The task's instructions override this file」で終わります。つまり、1 つの変更についてこのファイルを広げたり絞ったりする場所は、あなたが書くタスクです。
 
 `bun run check:agent-files` は、このファイルを短く、コードと一致した状態に保ちます。次の場合に失敗します。
 
 - `AGENTS.md` が <RepositoryFact name="agentsFileMaxWords" /> 語を超えた場合。現在は <RepositoryFact name="agentsFileWords" /> 語です。
-- `skills-lock.json` が固定していないスキルを挙げている場合。
+- `skills-lock.json` にも `.agents/skills` にもないスキルを挙げている場合。
 - 人によるレビューが必要なパスの一覧に、`src/modules/_core/constants/human-review.ts` のパスが欠けている場合。
 - `CLAUDE.md` に `@AGENTS.md` 以外の内容がある場合。
 
 ## スキルとパッケージのドキュメント [#skills-and-package-docs]
 
-`bun run skills:sync` は、`skills-lock.json` が固定するベンダーのスキルを、コードが使うライブラリの分だけインストールし、それぞれを `.claude/skills/` にリンクします。固定の仕組み、更新、スキルをパッケージと一致させるチェックは [エージェントスキル](/docs/tooling/agent-skills) で説明しています。`AGENTS.md` は、タスクの種類ごとに読むスキルを挙げています。たとえばサーバー関数なら `start-core` です。
+リポジトリ独自のスキルは、スキルごとのフォルダーとして `.agents/skills` にコミットされています。たとえば機能には `implement-feature`、バグには `fix-bug` があります。`bun run skills:sync` は、`skills-lock.json` が固定するベンダーのスキルを、コードが使うライブラリの分だけその隣に追加します。`AGENTS.md` は、タスクの種類ごとに最初に使うスキルを挙げています。各スキル、エージェントがスキルを見つける場所、スキルをコードやパッケージと一致させるチェックは[スキル](/docs/agents/skills)で説明しています。
 
 パッケージの中には独自のドキュメントを同梱するものがあり、常にインストール済みのバージョンと一致します。TanStack Start、Router、Table はスキルを `node_modules/@tanstack/<package>/skills` に置き、Vite+ はドキュメントを `node_modules/vite-plus/docs` に置いています。`AGENTS.md` は、ツールチェーンを変更する前にこのドキュメントを読むようエージェントに求めています。
 
@@ -47,5 +47,5 @@ Claude Code のセッションが始まると、`src/platform/agent-hooks/output
 
 - [変更を計画して依頼する](/docs/agents/plan-and-prompt)
 - [権限と人によるレビュー](/docs/agents/human-review)
-- [エージェントスキル](/docs/tooling/agent-skills)
+- [スキル](/docs/agents/skills)
 - [SaaS のための AGENTS.md テンプレート](/blog/agents-md-for-a-real-saas)

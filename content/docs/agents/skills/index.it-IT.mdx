@@ -1,11 +1,11 @@
 ---
 title: "Skill"
-description: "Le skill per agenti proprie del repository, la forma che ogni skill rispetta e i controlli che legano ciascuna al codice che descrive."
-metaTitle: "Le skill proprie del repository e i loro controlli"
-metaDescription: "Le skill per agenti proprie di SaaSy Land, la forma che ogni skill rispetta e i controlli che legano ciascuna al codice che descrive."
+description: "Le skill per agenti proprie del repository, la loro forma e i loro controlli, e le skill dei fornitori fissate in skills-lock.json."
+metaTitle: "Skill per agenti: le proprie e quelle dei fornitori"
+metaDescription: "Le skill per agenti proprie di SaaSy Land, la loro forma e i loro controlli, e le skill dei fornitori fissate in skills-lock.json."
 ---
 
-Una skill è una cartella con un `SKILL.md`, una checklist per un tipo di attività; un agente la carica quando l’attività corrisponde alla sua descrizione. Le skill proprie del repository sono versionate in `.agents/skills/<name>/SKILL.md` e collegate in `.claude/skills/<name>`, a una cartella di profondità, dove le trovano Claude Code, Codex, Cursor, GitHub Copilot e Gemini CLI. Accanto a loro ci sono le skill dei fornitori, installate da `bun run skills:sync` e ignorate da Git tramite il file `.gitignore` che il comando scrive in entrambe le cartelle; [Skill per agenti](/docs/tooling/agent-skills) le descrive.
+Una skill è una cartella con un `SKILL.md`, una checklist per un tipo di attività; un agente la carica quando l’attività corrisponde alla sua descrizione. Le skill proprie del repository sono versionate in `.agents/skills/<name>/SKILL.md` e collegate in `.claude/skills/<name>`, a una cartella di profondità, dove le trovano Claude Code, Codex, Cursor, GitHub Copilot e Gemini CLI. Accanto a loro ci sono le skill dei fornitori, installate da `bun run skills:sync` e ignorate da Git tramite il file `.gitignore` che il comando scrive in entrambe le cartelle; [Skill dei fornitori](#vendor-skills) le descrive.
 
 ## La forma di una skill [#shape]
 
@@ -20,6 +20,53 @@ Una skill è una cartella con un `SKILL.md`, una checklist per un tipo di attivi
 ## Scrivere una skill [#writing]
 
 La skill [write-skill](/docs/agents/skills/write-skill) è la checklist per una skill nuova o per la modifica di una esistente. Una skill si guadagna il suo posto se cambia il risultato di un’attività: prima di aggiungerla, provala su due o tre attività passate, con e senza la skill.
+
+## Skill dei fornitori [#vendor-skills]
+
+`skills-lock.json` fissa le versioni delle skill per agenti usate con questo repository, solo per le librerie che il suo codice usa. Le skill installate non vengono versionate: `skills:sync` scrive in `.agents/skills` e `.claude/skills` un `.gitignore` che le nomina una per una. Accanto a loro ci sono le skill proprie del repository, che invece sono versionate. La CLI `skills` che le installa è una dipendenza di sviluppo, quindi `bun.lock` ne fissa la versione.
+
+```sh
+bun run skills:sync
+```
+
+`scripts/sync-skills.ts` elimina ogni skill dei fornitori e ogni collegamento in `.agents/skills` e `.claude/skills`, reinstalla ogni skill bloccata con `bunx skills install` in `.agents/skills/<name>/SKILL.md`, a una cartella di profondità, e collega ciascuna in `.claude/skills/<name>`. Claude Code trova una skill solo a una cartella di profondità, in `.claude/skills/<name>`, e GitHub Copilot e Gemini CLI solo una cartella sotto `.agents/skills`, quindi non elencano nessuna skill più in profondità. Anche Codex e Cursor leggono `.agents/skills`.
+
+Ogni voce registra il `commit` Git da cui proviene la sua skill e un `computedHash` dei suoi file, così `skills:sync` ripristina gli stessi file su ogni macchina. Per portare ogni skill all’ultimo commit della sua sorgente:
+
+```sh
+bun run skills:update
+```
+
+L’aggiornamento ripristina le skill bloccate ed esegue `bunx skills update --project --yes`, che fa avanzare `commit` e `computedHash` di ogni skill i cui file sono cambiati a monte. Poi collega le skill come `skills:sync` e scrive in `src/platform/toolchain/skills-packages.json` la versione a cui `bun.lock` risolve ogni pacchetto documentato da una sorgente di skill. Una skill eliminata a monte mantiene la sua voce e viene segnalata come eliminata; rimuovi quella voce da `skills-lock.json`. Per aggiornare dipendenze e skill in un colpo solo, esegui `bun run deps:update` (vedi [Dipendenze](/docs/conventions/dependencies#upgrading)).
+
+### Sorgenti e i loro pacchetti [#sources]
+
+`SKILL_SOURCES` in `src/platform/toolchain/skills.ts` è l’unico elenco delle sorgenti di skill e dei pacchetti che le loro skill documentano. `@polar-sh/*` indica ogni pacchetto di quello scope in `package.json`. `remotion-dev/skills` non documenta nessun pacchetto del `package.json` alla radice: la sua skill serve il progetto dei video della landing page in `remotion/`, che ha il proprio.
+
+Un agente elenca la descrizione di ogni skill installata in ogni sessione, quindi il lock tiene solo le skill delle librerie che il codice usa. I pacchetti generici, come le skill di marketing, di processo o di design, vanno tra le tue skill a livello utente.
+
+<RepositoryTable columns={["Sorgente", "Pacchetti"]} name="skillSources" />
+
+TanStack Start, Router e Table distribuiscono anche skill dentro i loro pacchetti npm, in `node_modules/@tanstack/<package>/skills`; queste corrispondono sempre alla versione installata.
+
+### Controlli di deriva [#drift-checks]
+
+`bun run check` esegue `bun run check:skills` (`src/platform/checks/check-skills.ts`). Fallisce quando:
+
+- una sorgente di `skills-lock.json` manca in `SKILL_SOURCES`, o una sorgente di `SKILL_SOURCES` non ha nessuna skill bloccata;
+- un pacchetto di `SKILL_SOURCES` non corrisponde a nessuna dipendenza di `package.json`;
+- `bun.lock` risolve un pacchetto documentato a una versione diversa da quella in `src/platform/toolchain/skills-packages.json`, così una modifica che sposta `resend`, `better-auth` o `cf` senza `bun run skills:update` fallisce, in CI come in locale;
+- il `.gitignore` di `.agents/skills` o di `.claude/skills` non nomina esattamente le skill bloccate;
+- è installata una skill di un fornitore e manca una skill bloccata, i suoi file non corrispondono più al suo `computedHash`, `.agents/skills` contiene un file o una directory che non è nel lock né una skill propria, una skill si trova una cartella più in basso di `.agents/skills/<name>/SKILL.md`, oppure `.claude/skills/<name>` manca o punta altrove. Una modifica locale, una sincronizzazione interrotta o la struttura di una sincronizzazione precedente fallisce così, e `bun run skills:sync` la ripara. Senza skill dei fornitori installate, come in CI, non c’è nulla di installato da confrontare;
+- una skill installata o propria non ha una descrizione, oppure le descrizioni che un agente elenca, quelle delle skill installate e proprie senza `disable-model-invocation: true`, superano insieme <RepositoryFact name="skillDescriptionBudget" /> caratteri. È l’elenco che un agente carica in ogni sessione, e oltre il suo budget Claude Code toglie descrizioni, a partire dalle skill usate meno.
+
+L’hash è quello che scrive la CLI skills: SHA-256 su percorso e contenuto di ogni file, ordinati per percorso, senza `metadata.json`, `.git`, `__pycache__` e `__pypackages__`, con i fine riga di Windows normalizzati e i collegamenti seguiti solo all’interno della skill.
+
+La sincronizzazione sostituisce ogni skill dei fornitori con il suo collegamento e mantiene le skill proprie, che Git traccia.
+
+### Regola
+
+Prima di modificare codice che riguarda TanStack Start, Router o Table, Better Auth, Cloudflare, Polar, Resend o il progetto Remotion, leggi la skill corrispondente. Le skill descrivono le API attuali dei fornitori; le convenzioni di questo repository sono documentate in [Architettura](/docs/architecture) e [Convenzioni](/docs/conventions).
 
 ## In questa sezione
 

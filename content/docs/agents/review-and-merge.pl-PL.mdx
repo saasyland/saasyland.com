@@ -8,7 +8,7 @@ Gałąź, której kontrole przechodzą, jest gotowa do przeglądu, a nie do `mai
 
 ## Agent czyta własny diff [#the-agent-reads-its-own-diff]
 
-Przed wypchnięciem agent czyta cały swój diff względem `main` poleceniem `git diff origin/main...HEAD`, tak jak zrobi to recenzent. Szuka tego, czego nie wyłapie żadna kontrola: wartości wpisanej tam, gdzie istnieje stała, komentarza, który wyjaśnia zamiast linkować, tekstu, który brzmi jak tłumaczenie, pliku z innego zadania, pozostałości po debugowaniu i każdej ścieżki wymagającej przeglądu przez człowieka. To, co znajdzie, trafia do zmiany, a nie do raportu.
+Przed wypchnięciem agent czyta cały swój diff względem `main` poleceniem `git diff origin/main...HEAD`, tak jak zrobi to recenzent. Szuka tego, czego nie wyłapie żadna kontrola: wartości wpisanej tam, gdzie istnieje stała, komentarza, który wyjaśnia zamiast linkować, tekstu, który brzmi jak tłumaczenie, pliku z innego zadania, pozostałości po debugowaniu i każdej ścieżki wymagającej przeglądu przez człowieka. To, co znajdzie, trafia do zmiany, a nie do raportu. Ten przegląd i [drugi](#a-second-read-in-a-fresh-context) przebiegają według umiejętności [review-change](/docs/agents/skills/review-change).
 
 ## Druga lektura w nowym kontekście [#a-second-read-in-a-fresh-context]
 
@@ -43,6 +43,8 @@ bun scripts/enqueue-pr.ts 280
 ```
 
 Skrypt kończy się błędem przy tytule niezgodnym z formatem commitów, ustawia jako tytuł temat, który napisałby hook commitów, i prosi GitHuba o scalenie pull requesta przez kolejkę, gdy tylko przejdą jego kontrole. Kolejka testuje go ponownie na `main` razem z pull requestami, które są przed nim, a potem łączy go w jeden commit na `main`. Pull request, który nie przejdzie w kolejce, opuszcza ją: agent usuwa przyczynę, wypycha poprawkę i ponownie uruchamia skrypt. Nikt nie scala ręcznie, a ustawienia agentów odrzucają `gh pr merge` ([Scalanie](/docs/conventions/git-workflow#merging), [Kolejka scalania](/docs/testing/ci#merge-queue)).
+
+Umiejętność [ship-change](/docs/agents/skills/ship-change) prowadzi zmianę przez kroki z tej strony, od kontroli z definicji ukończenia i commita aż do kolejki.
 
 ## Powiązane strony
 

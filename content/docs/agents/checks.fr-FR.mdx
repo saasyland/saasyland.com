@@ -24,7 +24,7 @@ metaTitle: "Les vérifications qui tiennent les règles d’AGENTS.md"
 | 11. Conventional commits, historique linéaire          | `prepare-commit-msg`, `commit-msg`, `scripts/enqueue-pr.ts` et le ruleset de `main`                                                           |
 | 12. Des dépendances à jour                             | `minimumReleaseAge` dans `bunfig.toml`, `check:skills` et `deps:audit`                                                                        |
 
-Les vérifications d’`AGENTS.md` lui-même tournent aussi dans `bun run check` : `check:agent-files` garde le fichier dans son budget de mots, ses skills verrouillées, sa liste des chemins soumis à relecture humaine complète et `CLAUDE.md` en train de l’importer ([Configurer votre agent](/docs/agents/set-up#instruction-files)).
+Les vérifications d’`AGENTS.md` lui-même tournent aussi dans `bun run check` : `check:agent-files` garde le fichier dans son budget de mots, chaque skill qu’il nomme dans `skills-lock.json` ou dans `.agents/skills`, sa liste des chemins soumis à relecture humaine complète et `CLAUDE.md` en train de l’importer ([Configurer votre agent](/docs/agents/set-up#instruction-files)). `check:own-skills` garde la forme des skills propres au dépôt et leurs pages de documentation ([Skills](/docs/agents/skills#checks)).
 
 ## Quand une vérification échoue [#when-a-check-fails]
 

@@ -48,7 +48,7 @@ O `AGENTS.md` diz a todo agente que nunca faça deploy, envie uma versão do Wor
 - `bun test`, que roda o executor de testes do Bun em vez do Vitest;
 - a leitura de `.env*`, exceto `.env.example` e `.env.test`, de `.dev.vars*` e de `.cloudflare/secrets.*`.
 
-O `src/__test__/agent-settings.test.ts` verifica o núcleo dessas regras: os force pushes, os hooks pulados, `gh pr merge`, os deploys, os envios de versões, as migrações remotas e os comandos de secrets, `bun run check:fix`, `bun test` e as leituras de `.env*` e `.cloudflare/secrets.*`, com apenas `.env.example` e `.env.test` permitidos.
+O `src/__test__/agent-settings.test.ts` verifica parte desta lista: que as configurações recusam `git push --force`, um push com refspec iniciado por `+`, `--no-verify`, `git -c core.hooksPath`, `gh pr merge`, `cf deploy`, `cf workers versions create`, `cf workers secrets`, `cf d1 migrations apply`, qualquer comando com `--remote` ou `--secrets-file`, os scripts de deploy, `bun run check:fix`, `bun test` e as leituras de `.env*` e `.cloudflare/secrets.*`; que `.env.example` e `.env.test` são as únicas exceções a `.env*`; e que todo script de hook existe.
 
 ## Hooks [#hooks]
 

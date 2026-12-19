@@ -8,7 +8,7 @@ Most tasks are one of three kinds. Each starts from different pages and ends at 
 
 ## Add a feature [#add-a-feature]
 
-A feature starts from the guide for the kind of code it adds, and the agent copies the reference implementation that the guide names:
+A feature starts from the skill [implement-feature](/docs/agents/skills/implement-feature) and the guide for the kind of code it adds, and the agent copies the reference implementation that the guide names:
 
 | The feature adds                              | Guide                                                          |
 | --------------------------------------------- | -------------------------------------------------------------- |
@@ -27,7 +27,7 @@ Whatever the guide, the change also adds the flow to `e2e/data/<feature>.flows.t
 
 ## Fix a bug [#fix-a-bug]
 
-A bug fix starts by reproducing the bug in the state the report describes: the same environment, locale, account and data. [Local debugging](/docs/guides/local-debugging) shows how to pick the environment, read the server's errors and inspect the data. The agent then writes a test that fails because of the bug, fixes the cause and runs the test again; the test stays in the change, so the bug cannot return unnoticed.
+A bug fix starts by reproducing the bug in the state the report describes: the same environment, locale, account and data. [Local debugging](/docs/guides/local-debugging) shows how to pick the environment, read the server's errors and inspect the data. The agent then writes a test that fails because of the bug, fixes the cause and runs the test again; the test stays in the change, so the bug cannot return unnoticed. For a bug, `AGENTS.md` names the skills [investigate-issue](/docs/agents/skills/investigate-issue), then [fix-bug](/docs/agents/skills/fix-bug), which holds these steps.
 
 The fix changes the code, never the test to fit it: `AGENTS.md` forbids special-casing a test, weakening an assertion or skipping a check, and asks the agent to stop and say why when a test looks wrong. When the cause is in a dependency, the fix is a `bun patch` of that package with a report to its maintainers, never a pin to an older release ([Dependencies](/docs/conventions/dependencies)).
 

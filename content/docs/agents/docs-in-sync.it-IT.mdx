@@ -5,7 +5,7 @@ metaDescription: "Quali testi aggiorna la modifica di un agente, come la documen
 metaTitle: "Documentazione, README e articoli fedeli al codice"
 ---
 
-Una modifica che rende falsa una frase non è finita. `AGENTS.md` chiede a ogni modifica di aggiornare il README, la documentazione in ogni lingua e i testi del sito che tocca, e a una modifica della landing page di registrare di nuovo le immagini del README. Questa pagina mostra come i testi restano veri: i numeri vengono dal codice, i controlli trovano la maggior parte degli scostamenti e chi legge trova il resto.
+Una modifica che rende falsa una frase non è finita. `AGENTS.md` chiede a ogni modifica di aggiornare il README, la documentazione in ogni lingua e i testi del sito che tocca, e a una modifica della landing page di registrare di nuovo le immagini del README. Questa pagina mostra come i testi restano veri: i numeri vengono dal codice, i controlli trovano la maggior parte degli scostamenti e chi legge trova il resto. La skill [write-content](/docs/agents/skills/write-content) guida un agente che scrive la documentazione, i messaggi, gli articoli o il changelog.
 
 ## Che cosa aggiorna una modifica [#what-a-change-updates]
 
@@ -22,16 +22,17 @@ La documentazione non scrive mai a mano un numero, un limite o un elenco che il 
 
 ## Che cosa trovano i controlli [#what-the-checks-catch]
 
-| Controllo               | Trova                                                                                                                         |
-| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `check:content`         | Una pagina, un articolo o una voce del changelog le cui traduzioni differiscono per link, codice inline, componenti o tabelle |
-| `check:docs-references` | Un percorso, uno script o una costante del testo che il branch non ha                                                         |
-| `check:docs-anchors`    | Un link a un titolo che la sua pagina non ha                                                                                  |
-| `check:glossary`        | Testi in tedesco o in polacco che usano un termine che il loro glossario non permette                                         |
-| `check:i18n`            | Un messaggio che manca in una lingua, o un messaggio che rompe il suo formato                                                 |
-| `check:agent-files`     | `AGENTS.md` oltre il suo budget di parole, con una skill non bloccata o senza un percorso soggetto a revisione umana          |
-| `readme.test.ts`        | Un valore, uno script, un file o una route del README che il codice non ha                                                    |
-| `llms-txt.test.ts`      | Un link di `public/llms.txt` a una pagina che il sito non serve, o una sezione della documentazione mancante                  |
+| Controllo               | Trova                                                                                                                                           |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `check:content`         | Una pagina, un articolo o una voce del changelog le cui traduzioni differiscono per link, codice inline, componenti o tabelle                   |
+| `check:docs-references` | Un percorso, uno script o una costante del testo che il branch non ha                                                                           |
+| `check:docs-anchors`    | Un link a un titolo che la sua pagina non ha                                                                                                    |
+| `check:glossary`        | Testi in tedesco o in polacco che usano un termine che il loro glossario non permette                                                           |
+| `check:i18n`            | Un messaggio che manca in una lingua, o un messaggio che rompe il suo formato                                                                   |
+| `check:agent-files`     | `AGENTS.md` oltre il suo budget di parole, con una skill che il repository non ha o senza un percorso soggetto a revisione umana                |
+| `check:own-skills`      | Una skill propria del repository senza la sua pagina di documentazione in una lingua, o una pagina che legge per prima senza un link di ritorno |
+| `readme.test.ts`        | Un valore, uno script, un file o una route del README che il codice non ha                                                                      |
+| `llms-txt.test.ts`      | Un link di `public/llms.txt` a una pagina che il sito non serve, o una sezione della documentazione mancante                                    |
 
 [Cosa impone ogni controllo](/docs/testing/checks) ha l’elenco completo.
 

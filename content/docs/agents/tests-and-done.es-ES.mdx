@@ -11,7 +11,7 @@ El cambio de un agente está terminado en las mismas condiciones que el de cualq
 
 - **Pruebas unitarias, de integración y de componentes** junto al código que prueban, en su carpeta `__test__` ([Pruebas unitarias, de integración y de componentes](/docs/testing/unit-tests)). [Escribir tests](/docs/testing/writing-tests) muestra el patrón para un caso de uso, un proveedor, un flujo de autenticación y un componente.
 - **Cobertura de cada línea que añade.** El código medido se queda en <RepositoryFact name="coverageThreshold" unit="percent" />, y una rama que ninguna prueba puede alcanzar se borra en lugar de cubrirse con un stub ([Cobertura de código y de flujos](/docs/testing/coverage)).
-- **Un flujo por cada comportamiento de usuarios o administradores**, en `e2e/data/<feature>.flows.ts`, con la prueba en el navegador que lo recorre. `bun run check:flows` falla con un flujo cuya prueba ha desaparecido o se salta, o que no dice por qué no la tiene.
+- **Un flujo por cada comportamiento de usuarios o administradores**, en `e2e/data/<feature>.flows.ts`, con la prueba en el navegador que lo recorre. `bun run check:flows` falla con un flujo cuya prueba ha desaparecido o se salta, o que no dice por qué no la tiene. La skill [test-flow](/docs/agents/skills/test-flow) escribe la prueba y su entrada en la lista de flujos.
 - **Las specs del navegador que cubren el cambio**, ejecutadas en un puerto propio del agente ([Ejecutar junto a otros worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Un cambio solo de documentación puede saltárselas, nunca la build.
 
 ## Pruebas que un agente no edita para que pasen [#tests-an-agent-does-not-edit]

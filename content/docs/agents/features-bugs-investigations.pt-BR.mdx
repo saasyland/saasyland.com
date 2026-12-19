@@ -8,7 +8,7 @@ A maioria das tarefas é de um de três tipos. Cada um começa em páginas difer
 
 ## Adicionar uma funcionalidade [#add-a-feature]
 
-Uma funcionalidade começa pelo guia do tipo de código que ela adiciona, e o agente copia a implementação de referência que o guia indica:
+Uma funcionalidade começa pela skill [implement-feature](/docs/agents/skills/implement-feature) e pelo guia do tipo de código que ela adiciona, e o agente copia a implementação de referência que o guia indica:
 
 | A funcionalidade adiciona                         | Guia                                                                    |
 | ------------------------------------------------- | ----------------------------------------------------------------------- |
@@ -27,7 +27,7 @@ Seja qual for o guia, a mudança também adiciona o fluxo a `e2e/data/<feature>.
 
 ## Corrigir um bug [#fix-a-bug]
 
-A correção de um bug começa reproduzindo o bug no estado que o relato descreve: o mesmo ambiente, idioma, conta e dados. [Depuração local](/docs/guides/local-debugging) mostra como escolher o ambiente, ler os erros do servidor e inspecionar os dados. Em seguida, o agente escreve um teste que falha por causa do bug, corrige a causa e roda o teste de novo; o teste fica na mudança, para que o bug não volte sem ninguém perceber.
+A correção de um bug começa reproduzindo o bug no estado que o relato descreve: o mesmo ambiente, idioma, conta e dados. [Depuração local](/docs/guides/local-debugging) mostra como escolher o ambiente, ler os erros do servidor e inspecionar os dados. Em seguida, o agente escreve um teste que falha por causa do bug, corrige a causa e roda o teste de novo; o teste fica na mudança, para que o bug não volte sem ninguém perceber. Para um bug, o `AGENTS.md` indica as skills [investigate-issue](/docs/agents/skills/investigate-issue) e depois [fix-bug](/docs/agents/skills/fix-bug), que reúne esses passos.
 
 A correção muda o código, nunca o teste para se encaixar nele: o `AGENTS.md` proíbe tratar um teste como caso especial, enfraquecer uma asserção ou pular uma verificação, e pede que o agente pare e diga por quê quando um teste parecer errado. Quando a causa está em uma dependência, a correção é um `bun patch` desse pacote com um relato aos mantenedores, nunca fixar uma versão mais antiga ([Dependências](/docs/conventions/dependencies)).
 

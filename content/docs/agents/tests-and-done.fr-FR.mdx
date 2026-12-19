@@ -11,7 +11,7 @@ La modification d’un agent est terminée aux mêmes conditions que celle de n�
 
 - **Des tests unitaires, d’intégration et de composants** à côté du code qu’ils testent, dans son dossier `__test__` ([Tests unitaires, d’intégration et de composants](/docs/testing/unit-tests)). [Écrire des tests](/docs/testing/writing-tests) montre le modèle pour un cas d’usage, un fournisseur, un parcours d’authentification et un composant.
 - **La couverture de chaque ligne qu’elle ajoute.** Le code mesuré reste à <RepositoryFact name="coverageThreshold" unit="percent" />, et une branche qu’aucun test ne peut atteindre est supprimée plutôt que couverte par un stub ([Couverture du code et des parcours](/docs/testing/coverage)).
-- **Un parcours pour chaque comportement des utilisateurs ou des administrateurs**, dans `e2e/data/<feature>.flows.ts`, avec le test navigateur qui le réalise. `bun run check:flows` échoue sur un parcours dont le test a disparu ou est sauté, ou qui ne dit pas pourquoi il n’en a pas.
+- **Un parcours pour chaque comportement des utilisateurs ou des administrateurs**, dans `e2e/data/<feature>.flows.ts`, avec le test navigateur qui le réalise. `bun run check:flows` échoue sur un parcours dont le test a disparu ou est sauté, ou qui ne dit pas pourquoi il n’en a pas. La skill [test-flow](/docs/agents/skills/test-flow) écrit le test et son entrée dans la liste des parcours.
 - **Les specs navigateur qui couvrent la modification**, lancées sur un port propre à l’agent ([Lancer la suite à côté d’autres worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). Une modification de la seule documentation peut s’en passer, jamais du build.
 
 ## Les tests qu’un agent ne modifie pas pour les faire passer [#tests-an-agent-does-not-edit]

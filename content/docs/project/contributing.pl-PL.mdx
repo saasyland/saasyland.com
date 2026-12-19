@@ -7,7 +7,7 @@ metaTitle: "Współtworzenie: jak zaproponować zmianę"
 
 1. Większe zmiany najpierw omów w zgłoszeniu otwartym z formularza błędu lub propozycji funkcji.
 2. Utwórz gałąź od `main`.
-3. Trzymaj się [konwencji](/docs/conventions) i [architektury](/docs/architecture), a przed zmianą integracji z dostawcą przeczytaj odpowiednią [umiejętność agenta](/docs/tooling/agent-skills). Agenci AI piszący kod zaczynają od `AGENTS.md` w katalogu głównym repozytorium, a Claude Code czyta go przez `CLAUDE.md`, który zawiera tylko `@AGENTS.md`. Każdy agent wczytuje `AGENTS.md` w każdej sesji, więc `bun run check:agent-files` utrzymuje go w limicie <RepositoryFact name="agentsFileMaxWords" /> słów i kończy się błędem, gdy wymienia on umiejętność, której `skills-lock.json` nie przypina, gdy pomija ścieżkę objętą przeglądem przez człowieka i gdy `CLAUDE.md` przestaje go importować.
+3. Trzymaj się [konwencji](/docs/conventions) i [architektury](/docs/architecture), a przed zmianą integracji z dostawcą przeczytaj odpowiednią [umiejętność agenta](/docs/agents/skills#vendor-skills). Agenci AI piszący kod zaczynają od `AGENTS.md` w katalogu głównym repozytorium; ten plik i kontrolę, która utrzymuje go krótkim, opisuje strona [Konfiguracja agenta](/docs/agents/set-up#instruction-files).
 4. Trzymaj testy obok kodu, który testują, i nie schodź poniżej progu pokrycia <RepositoryFact name="coverageThreshold" unit="percent" />.
 5. Uruchom poniższe kontrole.
 6. Utwórz commit z komunikatem w formacie [konwencjonalnego commita](/docs/conventions/git-workflow), otwórz pull request z tytułem w tym samym formacie i wypełnij jego szablon.

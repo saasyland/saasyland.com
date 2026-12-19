@@ -9,7 +9,7 @@ La maggior parte dei compiti è di uno di tre tipi. Ognuno parte da pagine diver
 
 ## Aggiungere una funzionalità [#add-a-feature]
 
-Una funzionalità parte dalla guida per il tipo di codice che aggiunge, e l’agente copia l’implementazione di riferimento che la guida nomina:
+Una funzionalità parte dalla skill [implement-feature](/docs/agents/skills/implement-feature) e dalla guida per il tipo di codice che aggiunge, e l’agente copia l’implementazione di riferimento che la guida nomina:
 
 | La funzionalità aggiunge                              | Guida                                                                      |
 | ----------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ Qualunque sia la guida, la modifica aggiunge anche il flusso a `e2e/data/<featur
 
 ## Correggere un bug [#fix-a-bug]
 
-Una correzione inizia riproducendo il bug nello stato che la segnalazione descrive: lo stesso ambiente, la stessa lingua, lo stesso account e gli stessi dati. [Debug in locale](/docs/guides/local-debugging) mostra come scegliere l’ambiente, leggere gli errori del server e ispezionare i dati. Poi l’agente scrive un test che fallisce a causa del bug, corregge la causa ed esegue di nuovo il test; il test resta nella modifica, così il bug non può tornare senza che nessuno se ne accorga.
+Una correzione inizia riproducendo il bug nello stato che la segnalazione descrive: lo stesso ambiente, la stessa lingua, lo stesso account e gli stessi dati. [Debug in locale](/docs/guides/local-debugging) mostra come scegliere l’ambiente, leggere gli errori del server e ispezionare i dati. Poi l’agente scrive un test che fallisce a causa del bug, corregge la causa ed esegue di nuovo il test; il test resta nella modifica, così il bug non può tornare senza che nessuno se ne accorga. Per un bug, `AGENTS.md` nomina le skill [investigate-issue](/docs/agents/skills/investigate-issue), poi [fix-bug](/docs/agents/skills/fix-bug), che contiene questi passi.
 
 La correzione cambia il codice, mai il test perché ci si adatti: `AGENTS.md` vieta di trattare un test come caso speciale, indebolire un’asserzione o saltare un controllo, e chiede all’agente di fermarsi e dire perché quando un test sembra sbagliato. Quando la causa sta in una dipendenza, la correzione è un `bun patch` di quel pacchetto con una segnalazione ai suoi manutentori, mai il blocco su una release più vecchia ([Dipendenze](/docs/conventions/dependencies)).
 

@@ -10,18 +10,18 @@ Agent AI do programowania pracuje w tym repozytorium na tych samych plikach i po
 
 `AGENTS.md` w katalogu głównym repozytorium to jedyny plik instrukcji. Codex, Cursor, GitHub Copilot i pozostali agenci, którzy stosują konwencję `AGENTS.md`, czytają go bezpośrednio. Claude Code czyta `CLAUDE.md`, który zawiera tylko wiersz `@AGENTS.md` i w ten sposób go importuje. Żaden katalog poniżej głównego nie ma własnego pliku instrukcji.
 
-`AGENTS.md` zawiera, w tej kolejności: polecenia, definicję ukończenia, strony dokumentacji i umiejętności dostawców, które trzeba przeczytać najpierw przy każdym rodzaju zadania, miejsca na kod, reguły bez wyjątków i ścieżki wymagające przeglądu przez człowieka. Wszystko inne jest na stronach dokumentacji, do których linkuje, bo każdy agent wczytuje cały plik w każdej sesji. Jego pierwszy akapit kończy się zdaniem „The task's instructions override this file”, więc to w zadaniu, które piszesz, rozszerzasz go lub zawężasz na potrzeby jednej zmiany.
+`AGENTS.md` zawiera, w tej kolejności: polecenia, definicję ukończenia, umiejętności i strony dokumentacji, które trzeba przeczytać najpierw przy każdym rodzaju zadania, miejsca na kod, reguły bez wyjątków i ścieżki wymagające przeglądu przez człowieka. Wszystko inne jest na stronach dokumentacji, do których linkuje, bo każdy agent wczytuje cały plik w każdej sesji. Jego pierwszy akapit kończy się zdaniem „The task's instructions override this file”, więc to w zadaniu, które piszesz, rozszerzasz go lub zawężasz na potrzeby jednej zmiany.
 
 `bun run check:agent-files` pilnuje, żeby plik był krótki i zgodny z kodem. Kończy się błędem, gdy:
 
 - `AGENTS.md` ma więcej niż <RepositoryFact name="agentsFileMaxWords" /> słów; dziś ma ich <RepositoryFact name="agentsFileWords" />;
-- wymienia umiejętność, której `skills-lock.json` nie przypina;
+- wymienia umiejętność, której nie ma ani w `skills-lock.json`, ani w `.agents/skills`;
 - jego lista ścieżek wymagających przeglądu przez człowieka pomija ścieżkę z `src/modules/_core/constants/human-review.ts`;
 - `CLAUDE.md` zawiera cokolwiek poza `@AGENTS.md`.
 
 ## Umiejętności i dokumentacja pakietów [#skills-and-package-docs]
 
-`bun run skills:sync` instaluje umiejętności dostawców przypięte w `skills-lock.json`, tylko dla bibliotek, których używa kod, i linkuje każdą z nich do `.claude/skills/`. [Umiejętności agentów](/docs/tooling/agent-skills) wyjaśnia przypięcia, aktualizacje i kontrole, które utrzymują umiejętności w zgodzie z pakietami. `AGENTS.md` podaje, którą umiejętność przeczytać przy danym rodzaju zadania, na przykład `start-core` przy funkcji serwerowej.
+Własne umiejętności repozytorium leżą w `.agents/skills`, po jednym folderze na umiejętność, na przykład `implement-feature` dla nowej funkcji albo `fix-bug` dla błędu, a `bun run skills:sync` dokłada obok nich umiejętności dostawców przypięte w `skills-lock.json`, tylko dla bibliotek, których używa kod. `AGENTS.md` podaje, od której umiejętności zacząć przy danym rodzaju zadania. Strona [Umiejętności](/docs/agents/skills) opisuje każdą umiejętność, miejsce, w którym znajdują je agenci, i kontrole, które utrzymują je w zgodzie z kodem i pakietami.
 
 Niektóre pakiety mają własną dokumentację, zawsze zgodną z zainstalowaną wersją: TanStack Start, Router i Table trzymają umiejętności w `node_modules/@tanstack/<package>/skills`, a Vite+ trzyma dokumentację w `node_modules/vite-plus/docs`, którą `AGENTS.md` każe agentowi przeczytać, zanim zmieni zestaw narzędzi.
 
@@ -47,5 +47,5 @@ Gdy zaczyna się sesja Claude Code, `src/platform/agent-hooks/output-free-test-p
 
 - [Planowanie i zlecanie zmiany](/docs/agents/plan-and-prompt)
 - [Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)
-- [Umiejętności agentów](/docs/tooling/agent-skills)
+- [Umiejętności](/docs/agents/skills)
 - [Szablon AGENTS.md dla aplikacji SaaS](/blog/agents-md-for-a-real-saas)

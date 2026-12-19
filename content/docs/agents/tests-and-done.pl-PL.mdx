@@ -10,7 +10,7 @@ Zmiana agenta jest ukończona na tych samych warunkach co zmiana każdej innej o
 
 - **Testy jednostkowe, integracyjne i komponentów** obok testowanego kodu, w jego katalogu `__test__` ([Testy jednostkowe, integracyjne i komponentów](/docs/testing/unit-tests)). [Pisanie testów](/docs/testing/writing-tests) pokazuje wzorzec dla przypadku użycia, dostawcy, przepływu uwierzytelniania i komponentu.
 - **Pokrycie każdego dodanego wiersza.** Mierzony kod zostaje na poziomie <RepositoryFact name="coverageThreshold" unit="percent" />, a gałąź kodu, do której nie dociera żaden test, jest usuwana, a nie przykrywana atrapą ([Pokrycie kodu i przepływów](/docs/testing/coverage)).
-- **Przepływ dla każdego zachowania użytkownika lub administratora** w `e2e/data/<feature>.flows.ts`, razem z testem w przeglądarce, który go wykonuje. `bun run check:flows` kończy się błędem przy przepływie, którego test zniknął lub jest pomijany albo który nie podaje, dlaczego testu nie ma.
+- **Przepływ dla każdego zachowania użytkownika lub administratora** w `e2e/data/<feature>.flows.ts`, razem z testem w przeglądarce, który go wykonuje. `bun run check:flows` kończy się błędem przy przepływie, którego test zniknął lub jest pomijany albo który nie podaje, dlaczego testu nie ma. Test i jego wpis na liście przepływów pisze umiejętność [test-flow](/docs/agents/skills/test-flow).
 - **Testy w przeglądarce, które obejmują zmianę**, uruchomione na własnym porcie agenta ([Uruchamianie obok innych worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Zmiana samej dokumentacji może je pominąć, ale nigdy buildu.
 
 ## Testy, których agent nie zmienia, żeby przeszły [#tests-an-agent-does-not-edit]

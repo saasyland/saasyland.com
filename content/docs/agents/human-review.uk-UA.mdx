@@ -48,7 +48,7 @@ metaTitle: "Дозволи агентів і шляхи, що потребуют
 - `bun test`, який запускає тестовий раннер Bun замість Vitest;
 - читання `.env*`, крім `.env.example` і `.env.test`, а також `.dev.vars*` і `.cloudflare/secrets.*`.
 
-`src/__test__/agent-settings.test.ts` перевіряє ядро цих правил: force-push, пропуск хуків, `gh pr merge`, розгортання, завантаження версій, віддалені міграції й команди секретів, `bun run check:fix`, `bun test` і читання `.env*` та `.cloudflare/secrets.*`, причому дозволено лише `.env.example` і `.env.test`.
+`src/__test__/agent-settings.test.ts` перевіряє частину цього списку: що налаштування забороняють `git push --force`, push із refspec, що починається з `+`, `--no-verify`, `git -c core.hooksPath`, `gh pr merge`, `cf deploy`, `cf workers versions create`, `cf workers secrets`, `cf d1 migrations apply`, будь-яку команду з `--remote` чи `--secrets-file`, скрипти розгортання, `bun run check:fix`, `bun test` і читання `.env*` та `.cloudflare/secrets.*`, що винятками з `.env*` є лише `.env.example` і `.env.test` і що кожен скрипт хука існує.
 
 ## Хуки [#hooks]
 

@@ -9,7 +9,7 @@ La plupart des tâches relèvent de trois types. Chacun commence par des pages d
 
 ## Ajouter une fonctionnalité [#add-a-feature]
 
-Une fonctionnalité part du guide du type de code qu’elle ajoute, et l’agent copie l’implémentation de référence que nomme le guide :
+Une fonctionnalité part de la skill [implement-feature](/docs/agents/skills/implement-feature) et du guide du type de code qu’elle ajoute, et l’agent copie l’implémentation de référence que nomme le guide :
 
 | La fonctionnalité ajoute                          | Guide                                                                        |
 | ------------------------------------------------- | ---------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ Quel que soit le guide, la modification ajoute aussi le parcours à `e2e/data/<f
 
 ## Corriger un bug [#fix-a-bug]
 
-Une correction commence par reproduire le bug dans l’état que décrit le signalement : le même environnement, la même langue, le même compte et les mêmes données. [Débogage local](/docs/guides/local-debugging) montre comment choisir l’environnement, lire les erreurs du serveur et inspecter les données. L’agent écrit ensuite un test qui échoue à cause du bug, corrige la cause et relance le test ; le test reste dans la modification, pour que le bug ne revienne pas sans que personne le voie.
+Une correction commence par reproduire le bug dans l’état que décrit le signalement : le même environnement, la même langue, le même compte et les mêmes données. [Débogage local](/docs/guides/local-debugging) montre comment choisir l’environnement, lire les erreurs du serveur et inspecter les données. L’agent écrit ensuite un test qui échoue à cause du bug, corrige la cause et relance le test ; le test reste dans la modification, pour que le bug ne revienne pas sans que personne le voie. Pour un bug, `AGENTS.md` nomme les skills [investigate-issue](/docs/agents/skills/investigate-issue), puis [fix-bug](/docs/agents/skills/fix-bug), qui contient ces étapes.
 
 La correction modifie le code, jamais le test pour qu’il s’y plie : `AGENTS.md` interdit de traiter un test comme un cas particulier, d’affaiblir une assertion ou de sauter une vérification, et demande à l’agent de s’arrêter et de dire pourquoi quand un test semble faux. Quand la cause se trouve dans une dépendance, la correction est un `bun patch` de ce paquet avec un signalement à ses mainteneurs, jamais le blocage sur une version plus ancienne ([Dépendances](/docs/conventions/dependencies)).
 

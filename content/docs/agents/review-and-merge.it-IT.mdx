@@ -8,7 +8,7 @@ Un branch i cui controlli passano è pronto per la revisione, non per `main`. Qu
 
 ## L’agente legge il proprio diff [#the-agent-reads-its-own-diff]
 
-Prima del push, l’agente legge tutto il suo diff rispetto a `main` con `git diff origin/main...HEAD`, come farà chi rivede. Cerca ciò che nessun controllo trova: un valore scritto a mano dove esiste una costante, un commento che spiega invece di collegare, testi che sanno di traduzione, un file di un altro compito, resti del debug e ogni percorso soggetto a revisione umana. Ciò che trova va nella modifica, non nel rapporto.
+Prima del push, l’agente legge tutto il suo diff rispetto a `main` con `git diff origin/main...HEAD`, come farà chi rivede. Cerca ciò che nessun controllo trova: un valore scritto a mano dove esiste una costante, un commento che spiega invece di collegare, testi che sanno di traduzione, un file di un altro compito, resti del debug e ogni percorso soggetto a revisione umana. Ciò che trova va nella modifica, non nel rapporto. Questa lettura e la [seconda](#a-second-read-in-a-fresh-context) seguono la skill [review-change](/docs/agents/skills/review-change).
 
 ## Una seconda lettura con un contesto nuovo [#a-second-read-in-a-fresh-context]
 
@@ -43,6 +43,8 @@ bun scripts/enqueue-pr.ts 280
 ```
 
 Lo script fallisce con un titolo che non segue il formato dei commit, imposta come titolo l’oggetto che scriverebbe l’hook del commit e chiede a GitHub di fare il merge della pull request tramite la coda appena i suoi controlli passano. La coda la testa di nuovo sopra `main` e sopra le pull request che la precedono, poi la condensa in un solo commit su `main`. Una pull request che fallisce nella coda ne esce: l’agente corregge la causa, fa il push ed esegue di nuovo lo script. Nessuno fa il merge a mano, e le impostazioni degli agenti rifiutano `gh pr merge` ([Merge](/docs/conventions/git-workflow#merging), [Coda di merge](/docs/testing/ci#merge-queue)).
+
+La skill [ship-change](/docs/agents/skills/ship-change) porta una modifica attraverso i passi di questa pagina, dai controlli della definizione di fatto e dal commit fino alla coda.
 
 ## Pagine correlate
 

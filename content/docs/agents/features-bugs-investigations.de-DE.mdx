@@ -9,7 +9,7 @@ Die meisten Aufgaben gehören zu einer von drei Arten. Jede beginnt auf anderen 
 
 ## Ein Feature hinzufügen [#add-a-feature]
 
-Ein Feature beginnt mit der Anleitung für die Art von Code, die es hinzufügt, und der Agent kopiert die Referenzimplementierung, die die Anleitung nennt:
+Ein Feature beginnt mit dem Skill [implement-feature](/docs/agents/skills/implement-feature) und der Anleitung für die Art von Code, die es hinzufügt, und der Agent kopiert die Referenzimplementierung, die die Anleitung nennt:
 
 | Das Feature fügt hinzu                               | Anleitung                                                       |
 | ---------------------------------------------------- | --------------------------------------------------------------- |
@@ -28,7 +28,7 @@ Unabhängig von der Anleitung fügt die Änderung auch den Ablauf mit seinem Bro
 
 ## Einen Bug beheben [#fix-a-bug]
 
-Eine Bugbehebung beginnt damit, den Bug in dem Zustand nachzustellen, den die Meldung beschreibt: dieselbe Umgebung, Locale, dasselbe Konto und dieselben Daten. [Lokales Debugging](/docs/guides/local-debugging) zeigt, wie du die Umgebung wählst, die Fehler des Servers liest und die Daten untersuchst. Dann schreibt der Agent einen Test, der wegen des Bugs fehlschlägt, behebt die Ursache und führt den Test erneut aus; der Test bleibt in der Änderung, damit der Bug nicht unbemerkt zurückkommt.
+Eine Bugbehebung beginnt damit, den Bug in dem Zustand nachzustellen, den die Meldung beschreibt: dieselbe Umgebung, Locale, dasselbe Konto und dieselben Daten. [Lokales Debugging](/docs/guides/local-debugging) zeigt, wie du die Umgebung wählst, die Fehler des Servers liest und die Daten untersuchst. Dann schreibt der Agent einen Test, der wegen des Bugs fehlschlägt, behebt die Ursache und führt den Test erneut aus; der Test bleibt in der Änderung, damit der Bug nicht unbemerkt zurückkommt. Für einen Bug nennt `AGENTS.md` die Skills [investigate-issue](/docs/agents/skills/investigate-issue), dann [fix-bug](/docs/agents/skills/fix-bug), der diese Schritte enthält.
 
 Die Behebung ändert den Code, nie den Test, damit er passt: `AGENTS.md` verbietet, einen Test als Sonderfall zu behandeln, eine Assertion abzuschwächen oder eine Prüfung zu überspringen, und verlangt, dass der Agent anhält und sagt, warum, wenn ein Test falsch aussieht. Liegt die Ursache in einer Abhängigkeit, ist die Behebung ein `bun patch` dieses Pakets mit einer Meldung an seine Maintainer, nie ein Festhalten an einem älteren Release ([Abhängigkeiten](/docs/conventions/dependencies)).
 

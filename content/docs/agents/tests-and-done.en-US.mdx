@@ -10,7 +10,7 @@ An agent's change is done on the same terms as anyone's: the commands of the [de
 
 - **Unit, integration and component tests** beside the code they test, in its `__test__` folder ([Unit, integration and component tests](/docs/testing/unit-tests)). [Writing tests](/docs/testing/writing-tests) shows the pattern for a use case, a provider, an auth flow and a component.
 - **Coverage of every line it adds.** The measured code stays at <RepositoryFact name="coverageThreshold" unit="percent" />, and a branch that no test can reach is deleted rather than covered by a stub ([Code and flow coverage](/docs/testing/coverage)).
-- **A flow for every user or admin behaviour**, in `e2e/data/<feature>.flows.ts`, with the browser test that performs it. `bun run check:flows` fails on a flow whose test is gone or skipped, or that does not say why it has none.
+- **A flow for every user or admin behaviour**, in `e2e/data/<feature>.flows.ts`, with the browser test that performs it. `bun run check:flows` fails on a flow whose test is gone or skipped, or that does not say why it has none. The skill [test-flow](/docs/agents/skills/test-flow) writes the test and its flow entry.
 - **The browser specs that cover the change**, run on a port of the agent's own ([Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). A documentation-only change may skip them, never the build.
 
 ## Tests an agent does not edit to pass [#tests-an-agent-does-not-edit]

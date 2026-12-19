@@ -24,7 +24,7 @@ metaTitle: "Las comprobaciones que sostienen las reglas de AGENTS.md"
 | 11. Conventional commits, historial lineal             | `prepare-commit-msg`, `commit-msg`, `scripts/enqueue-pr.ts` y el ruleset de `main`                                                           |
 | 12. Dependencias al día                                | `minimumReleaseAge` en `bunfig.toml`, `check:skills` y `deps:audit`                                                                          |
 
-Las comprobaciones del propio `AGENTS.md` también se ejecutan en `bun run check`: `check:agent-files` mantiene el archivo dentro de su presupuesto de palabras, sus skills fijadas, su lista de rutas bajo revisión humana completa y `CLAUDE.md` importándolo ([Configurar tu agente](/docs/agents/set-up#instruction-files)).
+Las comprobaciones del propio `AGENTS.md` también se ejecutan en `bun run check`: `check:agent-files` mantiene el archivo dentro de su presupuesto de palabras, cada skill que nombra en `skills-lock.json` o en `.agents/skills`, su lista de rutas bajo revisión humana completa y `CLAUDE.md` importándolo ([Configurar tu agente](/docs/agents/set-up#instruction-files)). `check:own-skills` mantiene la forma de las skills propias del repositorio y sus páginas de documentación ([Skills](/docs/agents/skills#checks)).
 
 ## Cuando una comprobación falla [#when-a-check-fails]
 

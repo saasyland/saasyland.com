@@ -9,7 +9,7 @@ La mayoría de las tareas son de uno de tres tipos. Cada uno empieza en páginas
 
 ## Añadir una funcionalidad [#add-a-feature]
 
-Una funcionalidad empieza en la guía del tipo de código que añade, y el agente copia la implementación de referencia que nombra la guía:
+Una funcionalidad empieza en la skill [implement-feature](/docs/agents/skills/implement-feature) y en la guía del tipo de código que añade, y el agente copia la implementación de referencia que nombra la guía:
 
 | La funcionalidad añade                               | Guía                                                                       |
 | ---------------------------------------------------- | -------------------------------------------------------------------------- |
@@ -28,7 +28,7 @@ Sea cual sea la guía, el cambio también añade el flujo a `e2e/data/<feature>.
 
 ## Corregir un error [#fix-a-bug]
 
-Una corrección empieza reproduciendo el error en el estado que describe el aviso: el mismo entorno, idioma, cuenta y datos. [Depuración local](/docs/guides/local-debugging) muestra cómo elegir el entorno, leer los errores del servidor e inspeccionar los datos. Después el agente escribe una prueba que falla por culpa del error, corrige la causa y vuelve a ejecutar la prueba; la prueba se queda en el cambio, para que el error no vuelva sin que nadie lo note.
+Una corrección empieza reproduciendo el error en el estado que describe el aviso: el mismo entorno, idioma, cuenta y datos. [Depuración local](/docs/guides/local-debugging) muestra cómo elegir el entorno, leer los errores del servidor e inspeccionar los datos. Después el agente escribe una prueba que falla por culpa del error, corrige la causa y vuelve a ejecutar la prueba; la prueba se queda en el cambio, para que el error no vuelva sin que nadie lo note. Para un error, `AGENTS.md` nombra las skills [investigate-issue](/docs/agents/skills/investigate-issue) y después [fix-bug](/docs/agents/skills/fix-bug), que reúne estos pasos.
 
 La corrección cambia el código, nunca la prueba para que encaje: `AGENTS.md` prohíbe tratar una prueba como caso especial, debilitar una aserción o saltarse una comprobación, y pide al agente que se detenga y diga por qué cuando una prueba parece incorrecta. Cuando la causa está en una dependencia, la corrección es un `bun patch` de ese paquete con un aviso a sus mantenedores, nunca fijar una versión anterior ([Dependencias](/docs/conventions/dependencies)).
 

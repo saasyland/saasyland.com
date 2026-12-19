@@ -4,7 +4,7 @@ description: "Quais textos a mudança de um agente atualiza, como a documentaç�
 metaTitle: "Manter a documentação, o README e os posts fiéis ao código"
 ---
 
-Uma mudança que torna uma frase falsa não está pronta. O `AGENTS.md` pede que toda mudança atualize o README, a documentação em todos os idiomas e os textos do site que ela afeta, e que uma mudança na landing page grave de novo as imagens do README. Esta página mostra como os textos continuam verdadeiros: os números vêm do código, as verificações pegam a maior parte das divergências, e um leitor pega o resto.
+Uma mudança que torna uma frase falsa não está pronta. O `AGENTS.md` pede que toda mudança atualize o README, a documentação em todos os idiomas e os textos do site que ela afeta, e que uma mudança na landing page grave de novo as imagens do README. Esta página mostra como os textos continuam verdadeiros: os números vêm do código, as verificações pegam a maior parte das divergências, e um leitor pega o resto. A skill [write-content](/docs/agents/skills/write-content) orienta um agente que escreve a documentação, as mensagens, os posts ou o changelog.
 
 ## O que uma mudança atualiza [#what-a-change-updates]
 
@@ -28,7 +28,8 @@ A documentação nunca digita um número, um limite ou uma lista que o código d
 | `check:docs-anchors`    | Um link para um título que a página não tem                                                                                             |
 | `check:glossary`        | Textos em alemão ou polonês que usam um termo que o glossário não permite                                                               |
 | `check:i18n`            | Uma mensagem que falta em um idioma, ou uma mensagem que quebra o próprio formato                                                       |
-| `check:agent-files`     | Um `AGENTS.md` acima do limite de palavras, que cita uma skill não fixada ou deixa de fora um caminho sob revisão humana                |
+| `check:agent-files`     | Um `AGENTS.md` acima do limite de palavras, que cita uma skill que o repositório não tem ou deixa de fora um caminho sob revisão humana |
+| `check:own-skills`      | Uma skill própria sem a página de documentação em um idioma, ou uma página que ela lê primeiro sem link de volta para ela               |
 | `readme.test.ts`        | Um valor, script, arquivo ou rota no README que o código não tem                                                                        |
 | `llms-txt.test.ts`      | Um link em `public/llms.txt` para uma página que o site não serve, ou uma seção da documentação que ele omite                           |
 

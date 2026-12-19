@@ -48,7 +48,7 @@ metaTitle: "エージェントの権限と人によるレビューが必要な�
 - `bun test`。Vitest ではなく Bun のテストランナーを実行するためです。
 - `.env.example` と `.env.test` を除く `.env*`、`.dev.vars*`、`.cloudflare/secrets.*` の読み取り。
 
-`src/__test__/agent-settings.test.ts` は、これらのルールの中核を確かめています。強制プッシュ、フックの省略、`gh pr merge`、デプロイ、バージョンのアップロード、リモートのマイグレーション、シークレットのコマンド、`bun run check:fix`、`bun test`、そして `.env*` と `.cloudflare/secrets.*` の読み取りで、許可されるのは `.env.example` と `.env.test` だけです。
+`src/__test__/agent-settings.test.ts` が確かめるのは、この一覧の一部です。設定が `git push --force`、`+` で始まる refspec によるプッシュ、`--no-verify`、`git -c core.hooksPath`、`gh pr merge`、`cf deploy`、`cf workers versions create`、`cf workers secrets`、`cf d1 migrations apply`、`--remote` または `--secrets-file` を含むコマンド、デプロイ用のスクリプト、`bun run check:fix`、`bun test`、`.env*` と `.cloudflare/secrets.*` の読み取りを拒否すること、`.env*` の例外が `.env.example` と `.env.test` だけであること、そしてすべてのフックスクリプトが存在することです。
 
 ## フック [#hooks]
 

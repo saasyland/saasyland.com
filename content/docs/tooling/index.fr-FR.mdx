@@ -1,8 +1,8 @@
 ---
 title: "Outillage"
-description: "La chaîne d’outils : base de données, Vite+ et skills pour agents."
-metaTitle: "Outillage : base de données, Vite+ et skills"
-metaDescription: "Bases de données locales et distantes, Vite+ pour le serveur de développement, les builds et les vérifications, et skills pour agents."
+description: "La chaîne d’outils : base de données et Vite+."
+metaTitle: "Outillage : la base de données et Vite+"
+metaDescription: "Bases de données locales et distantes, et Vite+ pour le serveur de développement, les builds, les tests, le lint et le formatage."
 ---
 
 Le dépôt utilise Bun comme gestionnaire de paquets et lanceur de scripts, et Vite+ (`vp`) pour le serveur de développement, les builds, les tests, le lint et le formatage. La CLI `cf` de Cloudflare, lancée sous Node via `vp exec cf`, déploie le Worker que `cloudflare.config.ts` déclare pour chaque mode et applique les migrations D1, et Playwright exécute les tests dans le navigateur.

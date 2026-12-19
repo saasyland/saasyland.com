@@ -9,7 +9,7 @@ Una rama cuyas comprobaciones pasan está lista para la revisión, no para `main
 
 ## El agente lee su propio diff [#the-agent-reads-its-own-diff]
 
-Antes de subirla, el agente lee su diff entero contra `main` con `git diff origin/main...HEAD`, como lo hará quien revise. Busca lo que ninguna comprobación detecta: un valor escrito a mano donde existe una constante, un comentario que explica en lugar de enlazar, textos que suenan a traducción, un archivo de otra tarea, restos de la depuración y cada ruta bajo revisión humana. Lo que encuentra va al cambio, no al informe.
+Antes de subirla, el agente lee su diff entero contra `main` con `git diff origin/main...HEAD`, como lo hará quien revise. Busca lo que ninguna comprobación detecta: un valor escrito a mano donde existe una constante, un comentario que explica en lugar de enlazar, textos que suenan a traducción, un archivo de otra tarea, restos de la depuración y cada ruta bajo revisión humana. Lo que encuentra va al cambio, no al informe. Esta lectura y la [segunda](#a-second-read-in-a-fresh-context) siguen la skill [review-change](/docs/agents/skills/review-change).
 
 ## Una segunda lectura con contexto nuevo [#a-second-read-in-a-fresh-context]
 
@@ -44,6 +44,8 @@ bun scripts/enqueue-pr.ts 280
 ```
 
 El script falla con un título que no sigue el formato de los commits, pone como título el asunto que escribiría el hook del commit y pide a GitHub que fusione la pull request a través de la cola en cuanto pasen sus comprobaciones. La cola la vuelve a probar sobre `main` y sobre las pull requests que van delante, y después la condensa en un solo commit en `main`. Una pull request que falla en la cola sale de ella: el agente corrige la causa, sube y vuelve a ejecutar el script. Nadie fusiona a mano, y los ajustes de los agentes rechazan `gh pr merge` ([Fusionar](/docs/conventions/git-workflow#merging), [Cola de fusión](/docs/testing/ci#merge-queue)).
+
+La skill [ship-change](/docs/agents/skills/ship-change) lleva un cambio por los pasos de esta página, desde las comprobaciones de la definición de terminado y el commit hasta la cola.
 
 ## Páginas relacionadas
 

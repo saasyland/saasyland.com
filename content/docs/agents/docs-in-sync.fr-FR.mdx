@@ -5,7 +5,7 @@ metaDescription: "Quels textes la modification d’un agent met à jour, comment
 metaTitle: "Une documentation, un README et des articles fidèles au code"
 ---
 
-Une modification qui rend une phrase fausse n’est pas terminée. `AGENTS.md` demande à chaque modification de mettre à jour le README, la documentation dans chaque langue et les textes du site qu’elle touche, et à une modification de la page d’accueil d’enregistrer de nouveau les images du README. Cette page montre comment les textes restent vrais : les nombres viennent du code, les vérifications trouvent la plupart des écarts, et un lecteur trouve le reste.
+Une modification qui rend une phrase fausse n’est pas terminée. `AGENTS.md` demande à chaque modification de mettre à jour le README, la documentation dans chaque langue et les textes du site qu’elle touche, et à une modification de la page d’accueil d’enregistrer de nouveau les images du README. Cette page montre comment les textes restent vrais : les nombres viennent du code, les vérifications trouvent la plupart des écarts, et un lecteur trouve le reste. La skill [write-content](/docs/agents/skills/write-content) guide un agent qui écrit la documentation, les messages, les articles ou le changelog.
 
 ## Ce qu’une modification met à jour [#what-a-change-updates]
 
@@ -29,7 +29,8 @@ La documentation ne tape jamais un nombre, une limite ou une liste que le code d
 | `check:docs-anchors`    | Un lien vers un titre que sa page n’a pas                                                                                                    |
 | `check:glossary`        | Des textes allemands ou polonais qui emploient un terme que leur glossaire n’autorise pas                                                    |
 | `check:i18n`            | Un message absent d’une langue, ou un message qui casse son format                                                                           |
-| `check:agent-files`     | `AGENTS.md` au-delà de son budget de mots, nommant une skill non verrouillée ou omettant un chemin soumis à relecture humaine                |
+| `check:agent-files`     | `AGENTS.md` au-delà de son budget de mots, nommant une skill que le dépôt n’a pas ou omettant un chemin soumis à relecture humaine           |
+| `check:own-skills`      | Une skill propre au dépôt sans sa page de documentation dans une langue, ou une page qu’elle lit d’abord sans lien retour vers elle          |
 | `readme.test.ts`        | Une valeur, un script, un fichier ou une route du README que le code n’a pas                                                                 |
 | `llms-txt.test.ts`      | Un lien de `public/llms.txt` vers une page que le site ne sert pas, ou une section de la documentation absente                               |
 

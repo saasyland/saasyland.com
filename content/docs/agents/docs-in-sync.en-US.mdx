@@ -4,7 +4,7 @@ description: "Which prose an agent's change updates, how the docs print numbers 
 metaTitle: "Keep the docs, README and posts true to the code"
 ---
 
-A change that makes a sentence untrue is not finished. `AGENTS.md` asks every change to update the README, the docs in every locale and the site copy it affects, and a change to the landing page to record the README's pictures again. This page shows how the prose stays true: numbers come from the code, checks catch most drift, and a reader catches the rest.
+A change that makes a sentence untrue is not finished. `AGENTS.md` asks every change to update the README, the docs in every locale and the site copy it affects, and a change to the landing page to record the README's pictures again. This page shows how the prose stays true: numbers come from the code, checks catch most drift, and a reader catches the rest. The skill [write-content](/docs/agents/skills/write-content) guides an agent that writes docs, messages, posts or the changelog.
 
 ## What a change updates [#what-a-change-updates]
 
@@ -21,16 +21,17 @@ The docs never type a number, a limit or a list that the code defines. `<Reposit
 
 ## What the checks catch [#what-the-checks-catch]
 
-| Check                   | Catches                                                                                                      |
-| ----------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `check:content`         | A docs page, post or changelog entry whose translations differ in links, inline code, components or tables   |
-| `check:docs-references` | A path, a script or a constant in the prose that the branch does not have                                    |
-| `check:docs-anchors`    | A link to a heading that its page does not have                                                              |
-| `check:glossary`        | German or Polish copy that uses a term its glossary does not allow                                           |
-| `check:i18n`            | A message missing in a locale, or a message that breaks its format                                           |
-| `check:agent-files`     | `AGENTS.md` past its word budget, naming a skill that is not locked or leaving out a path under human review |
-| `readme.test.ts`        | A value, script, file or route in the README that the code does not have                                     |
-| `llms-txt.test.ts`      | A link in `public/llms.txt` to a page the site does not serve, or a docs section it leaves out               |
+| Check                   | Catches                                                                                                                |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| `check:content`         | A docs page, post or changelog entry whose translations differ in links, inline code, components or tables             |
+| `check:docs-references` | A path, a script or a constant in the prose that the branch does not have                                              |
+| `check:docs-anchors`    | A link to a heading that its page does not have                                                                        |
+| `check:glossary`        | German or Polish copy that uses a term its glossary does not allow                                                     |
+| `check:i18n`            | A message missing in a locale, or a message that breaks its format                                                     |
+| `check:agent-files`     | `AGENTS.md` past its word budget, naming a skill the repository does not have or leaving out a path under human review |
+| `check:own-skills`      | A skill of the repository's own without its docs page in a locale, or a page it reads first without a link back to it  |
+| `readme.test.ts`        | A value, script, file or route in the README that the code does not have                                               |
+| `llms-txt.test.ts`      | A link in `public/llms.txt` to a page the site does not serve, or a docs section it leaves out                         |
 
 [What each check enforces](/docs/testing/checks) has the full list.
 

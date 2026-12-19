@@ -9,7 +9,7 @@ Une branche dont les vérifications passent est prête pour la relecture, pas po
 
 ## L’agent lit son propre diff [#the-agent-reads-its-own-diff]
 
-Avant de pousser, l’agent lit tout son diff par rapport à `main` avec `git diff origin/main...HEAD`, comme le fera la personne qui relit. Il cherche ce qu’aucune vérification ne détecte : une valeur tapée là où une constante existe, un commentaire qui explique au lieu de lier, des textes qui sentent la traduction, un fichier d’une autre tâche, des restes de débogage et chaque chemin soumis à relecture humaine. Ce qu’il trouve va dans la modification, pas dans le rapport.
+Avant de pousser, l’agent lit tout son diff par rapport à `main` avec `git diff origin/main...HEAD`, comme le fera la personne qui relit. Il cherche ce qu’aucune vérification ne détecte : une valeur tapée là où une constante existe, un commentaire qui explique au lieu de lier, des textes qui sentent la traduction, un fichier d’une autre tâche, des restes de débogage et chaque chemin soumis à relecture humaine. Ce qu’il trouve va dans la modification, pas dans le rapport. Cette lecture et la [deuxième](#a-second-read-in-a-fresh-context) suivent la skill [review-change](/docs/agents/skills/review-change).
 
 ## Une deuxième lecture dans un contexte neuf [#a-second-read-in-a-fresh-context]
 
@@ -44,6 +44,8 @@ bun scripts/enqueue-pr.ts 280
 ```
 
 Le script échoue sur un titre qui ne suit pas le format des commits, remplace le titre par le sujet qu’écrirait le hook de commit et demande à GitHub de fusionner la pull request par la file dès que ses vérifications passent. La file la teste de nouveau sur `main` et sur les pull requests qui la précèdent, puis l’écrase en un seul commit sur `main`. Une pull request qui échoue dans la file en sort : l’agent corrige la cause, pousse et relance le script. Personne ne fusionne à la main, et les réglages des agents refusent `gh pr merge` ([Fusion](/docs/conventions/git-workflow#merging), [File de fusion](/docs/testing/ci#merge-queue)).
+
+La skill [ship-change](/docs/agents/skills/ship-change) mène une modification à travers les étapes de cette page, des vérifications de la définition de terminé et du commit jusqu’à la file.
 
 ## Pages associées
 

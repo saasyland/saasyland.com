@@ -11,7 +11,7 @@ La modifica di un agente è fatta alle stesse condizioni di quella di chiunque: 
 
 - **Test unitari, di integrazione e dei componenti** accanto al codice che testano, nella sua cartella `__test__` ([Test unitari, di integrazione e dei componenti](/docs/testing/unit-tests)). [Scrivere i test](/docs/testing/writing-tests) mostra lo schema per un caso d’uso, un fornitore, un flusso di autenticazione e un componente.
 - **La copertura di ogni riga che aggiunge.** Il codice misurato resta al <RepositoryFact name="coverageThreshold" unit="percent" />, e un ramo che nessun test può raggiungere si cancella invece di coprirlo con uno stub ([Copertura del codice e dei flussi](/docs/testing/coverage)).
-- **Un flusso per ogni comportamento di utenti o amministratori**, in `e2e/data/<feature>.flows.ts`, con il test nel browser che lo esegue. `bun run check:flows` fallisce su un flusso il cui test è sparito o viene saltato, o che non dice perché non ne ha uno.
+- **Un flusso per ogni comportamento di utenti o amministratori**, in `e2e/data/<feature>.flows.ts`, con il test nel browser che lo esegue. `bun run check:flows` fallisce su un flusso il cui test è sparito o viene saltato, o che non dice perché non ne ha uno. La skill [test-flow](/docs/agents/skills/test-flow) scrive il test e la sua voce nell’elenco dei flussi.
 - **Le spec del browser che coprono la modifica**, eseguite su una porta tutta dell’agente ([Eseguire la suite accanto ad altri worktree](/docs/testing/browser-tests#running-beside-other-worktrees)). Una modifica solo alla documentazione può saltarle, mai la build.
 
 ## I test che un agente non modifica per farli passare [#tests-an-agent-does-not-edit]

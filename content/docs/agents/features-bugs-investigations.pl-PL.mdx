@@ -8,7 +8,7 @@ Większość zadań należy do jednego z trzech rodzajów. Każdy zaczyna się o
 
 ## Dodawanie funkcji [#add-a-feature]
 
-Funkcja zaczyna się od poradnika dla rodzaju kodu, który dodaje, a agent kopiuje implementację wzorcową, którą wskazuje poradnik:
+Funkcja zaczyna się od umiejętności [implement-feature](/docs/agents/skills/implement-feature) i poradnika dla rodzaju kodu, który dodaje, a agent kopiuje implementację wzorcową, którą wskazuje poradnik:
 
 | Funkcja dodaje                                 | Poradnik                                                                    |
 | ---------------------------------------------- | --------------------------------------------------------------------------- |
@@ -27,7 +27,7 @@ Niezależnie od poradnika zmiana dodaje też przepływ do `e2e/data/<feature>.fl
 
 ## Naprawianie błędu [#fix-a-bug]
 
-Poprawka błędu zaczyna się od odtworzenia go w stanie, który opisuje zgłoszenie: w tym samym środowisku, języku, na tym samym koncie i tych samych danych. [Debugowanie lokalne](/docs/guides/local-debugging) pokazuje, jak wybrać środowisko, odczytać błędy serwera i sprawdzić dane. Potem agent pisze test, który nie przechodzi z powodu błędu, usuwa przyczynę i uruchamia test ponownie; test zostaje w zmianie, więc błąd nie wróci niezauważony.
+Poprawka błędu zaczyna się od odtworzenia go w stanie, który opisuje zgłoszenie: w tym samym środowisku, języku, na tym samym koncie i tych samych danych. [Debugowanie lokalne](/docs/guides/local-debugging) pokazuje, jak wybrać środowisko, odczytać błędy serwera i sprawdzić dane. Potem agent pisze test, który nie przechodzi z powodu błędu, usuwa przyczynę i uruchamia test ponownie; test zostaje w zmianie, więc błąd nie wróci niezauważony. Przy błędzie `AGENTS.md` wskazuje umiejętności [investigate-issue](/docs/agents/skills/investigate-issue), a potem [fix-bug](/docs/agents/skills/fix-bug), która zawiera te kroki.
 
 Poprawka zmienia kod, nigdy test, żeby do niego pasował: `AGENTS.md` zabrania specjalnego traktowania testu, osłabiania asercji i pomijania kontroli, a gdy test wygląda na błędny, każe agentowi przerwać i powiedzieć dlaczego. Gdy przyczyna leży w zależności, poprawką jest łatka tego pakietu przez `bun patch` ze zgłoszeniem do jego opiekunów, nigdy przypięcie starszego wydania ([Zależności](/docs/conventions/dependencies)).
 

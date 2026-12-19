@@ -11,7 +11,7 @@ Die Änderung eines Agenten ist zu denselben Bedingungen fertig wie die aller an
 
 - **Unit-, Integrations- und Komponententests** neben dem Code, den sie testen, in seinem Ordner `__test__` ([Unit-, Integrations- und Komponententests](/docs/testing/unit-tests)). [Tests schreiben](/docs/testing/writing-tests) zeigt das Muster für einen Use-Case, einen Anbieter, einen Auth-Ablauf und eine Komponente.
 - **Abdeckung jeder Zeile, die sie hinzufügt.** Der gemessene Code bleibt bei <RepositoryFact name="coverageThreshold" unit="percent" />, und ein Zweig, den kein Test erreichen kann, wird gelöscht statt mit einem Stub abgedeckt ([Code- und Ablaufabdeckung](/docs/testing/coverage)).
-- **Ein Ablauf für jedes Verhalten von Nutzern oder Admins**, in `e2e/data/<feature>.flows.ts`, mit dem Browsertest, der ihn ausführt. `bun run check:flows` schlägt bei einem Ablauf fehl, dessen Test fehlt oder übersprungen wird oder der nicht sagt, warum er keinen hat.
+- **Ein Ablauf für jedes Verhalten von Nutzern oder Admins**, in `e2e/data/<feature>.flows.ts`, mit dem Browsertest, der ihn ausführt. `bun run check:flows` schlägt bei einem Ablauf fehl, dessen Test fehlt oder übersprungen wird oder der nicht sagt, warum er keinen hat. Der Skill [test-flow](/docs/agents/skills/test-flow) schreibt den Test und seinen Eintrag in der Ablaufliste.
 - **Die Browser-Specs, die die Änderung abdecken**, auf einem eigenen Port des Agenten ausgeführt ([Neben anderen Worktrees ausführen](/docs/testing/browser-tests#running-beside-other-worktrees)). Eine reine Doku-Änderung darf sie auslassen, nie den Build.
 
 ## Tests, die ein Agent nicht anpasst, damit sie bestehen [#tests-an-agent-does-not-edit]

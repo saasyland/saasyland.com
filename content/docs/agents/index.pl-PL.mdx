@@ -16,7 +16,7 @@ Agenci AI do programowania pracują w tym repozytorium tak jak człowiek: czytaj
 ## Co decyduje
 
 - Wymagane kontrole CI i kolejki scalania: formatowanie, linter, typy, tłumaczenia i treści, pokrycie kodu testami równe <RepositoryFact name="coverageThreshold" unit="percent" />, build, przesłanie Workera i każda specyfikacja testów w przeglądarce. Zobacz [Git i pull requesty](/docs/conventions/git-workflow#checks).
-- [Ustawienia agentów](/docs/conventions/git-workflow#agent-settings) w `.claude/settings.json`, które odrzucają polecenia zakazane przez regułę z `AGENTS.md` i pytają o zgodę przed edycją ścieżki objętej przeglądem przez człowieka.
+- [Ustawienia agentów](/docs/agents/human-review) w `.claude/settings.json`, które odrzucają polecenia zakazane przez regułę z `AGENTS.md` i pytają o zgodę przed edycją ścieżki objętej przeglądem przez człowieka.
 
 CI i kolejka scalania uruchamiają każdą kontrolę ponownie i żaden agent nie może jej pominąć.
 

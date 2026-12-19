@@ -80,7 +80,7 @@ describe("the session mark on a page", () => {
   it("leaves the page of a request without a session cookie untouched", () => {
     const page = new Response("<html>Page</html>")
 
-    expect(markSession(page, { request: requestWith(`${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.EMAIL}`) })).toBe(page)
+    expect(markSession({ locale: "en-US", page, request: requestWith(`${LAST_LOGIN_METHOD_COOKIE}=${LOGIN_METHOD.EMAIL}`) })).toBe(page)
     expect(rewriteHandlers).not.toHaveBeenCalled()
   })
 
@@ -88,7 +88,7 @@ describe("the session mark on a page", () => {
     const page = new Response("<html>Page</html>")
     const setAttribute = vi.fn()
 
-    const marked = markSession(page, { request: requestWith(`${secureName}=token.signature`) })
+    const marked = markSession({ locale: "en-US", page, request: requestWith(`${secureName}=token.signature`) })
 
     const handlers = new Map(rewriteHandlers.mock.calls).get("html")
     if (!handlers?.element) {
@@ -107,7 +107,7 @@ describe("the session mark on a page", () => {
     const page = new Response("<html>Page</html>", { headers: { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.REVALIDATE } })
     transformPage.mockImplementation((original) => new Response("marked page", original))
 
-    const marked = markSession(page, { request: requestWith(`${plainName}=token.signature`) })
+    const marked = markSession({ locale: "en-US", page, request: requestWith(`${plainName}=token.signature`) })
 
     expect(marked.headers.get(CACHE_CONTROL_HEADER)).toBe(CACHE_CONTROL.PRIVATE)
   })

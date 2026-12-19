@@ -94,8 +94,9 @@ const fill = async ({
 }
 
 const rewrite = ({ cookie = "", country = "", locale = "en-US" }: { cookie?: string; country?: string; locale?: SupportedLocale } = {}) =>
-  rewriteTierPrices(new Response("<html><body></body></html>"), {
+  rewriteTierPrices({
     locale,
+    page: new Response("<html><body></body></html>"),
     request: new Request("https://localhost/", { headers: { [COUNTRY_HEADER]: country, Cookie: cookie } }),
   })
 

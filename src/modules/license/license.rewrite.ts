@@ -133,10 +133,7 @@ const withOffers = ({ json, prices }: { readonly json: string; readonly prices: 
   return toScriptJson({ ...graph, "@graph": nodes })
 }
 
-export const rewriteTierPrices = ((
-  page: Response,
-  { locale, request }: { readonly locale: SupportedLocale; readonly request: Request },
-): Response => {
+export const rewriteTierPrices = (({ locale, page, request }): Response => {
   const country = requestCountry(request.headers)
   const loading = readPriceSnapshot().then((snapshot) => snapshot && tierPricesFor({ country, snapshot }))
   const declined = readCookie({ header: request.headers.get("Cookie"), name: PPP_COOKIE }) === PPP_DECLINED

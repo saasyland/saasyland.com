@@ -1,9 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
+import { IMAGE_URL_MAX_LENGTH, NAME_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constants"
 import {
   callbackPathSchema,
   emailSchema,
+  imageUrlSchema,
   signInWithPasswordSchema,
   signUpWithPasswordSchema,
 } from "~/src/integrations/better-auth/auth.zod"
@@ -90,5 +91,27 @@ describe("sign in with password schema component", () => {
         password: "SecretPass1!",
       }).success,
     ).toBe(false)
+  })
+})
+
+const plainHttp = (url: string): string => Object.assign(new URL(url), { protocol: "http" }).href
+
+describe("image URL schema", () => {
+  const GITHUB_AVATAR = "https://avatars.githubusercontent.com/u/1?v=4"
+
+  it.each([GITHUB_AVATAR, "https://lh3.googleusercontent.com/a/ACg8ocJ=s96-c"])("accepts the avatar %s from a sign-in provider", (url) => {
+    expect(imageUrlSchema.safeParse(url).success).toBe(true)
+  })
+
+  it.each([
+    plainHttp(GITHUB_AVATAR),
+    "https://tracker.example.test/pixel.gif",
+    "https://avatars.githubusercontent.com.tracker.example.test/u/1",
+    "https://avatars.githubusercontent.com@tracker.example.test/u/1",
+    "data:image/gif;base64,R0lGODlhAQABAAAAACw=",
+    "/u/1",
+    `${GITHUB_AVATAR}&${"i".repeat(IMAGE_URL_MAX_LENGTH)}`,
+  ])("refuses %s", (url) => {
+    expect(imageUrlSchema.safeParse(url).success).toBe(false)
   })
 })

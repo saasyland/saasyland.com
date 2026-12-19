@@ -2,13 +2,13 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
-import { ANALYTICS_ENTRANCE, ANALYTICS_EVENT, ANALYTICS_FIELDS } from "~/src/integrations/cloudflare/analytics-engine.constants"
+import { ANALYTICS_COLUMNS, ANALYTICS_ENTRANCE, ANALYTICS_EVENT } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { COUNTRY_HEADER, FETCH_METADATA, FETCH_SITE, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
-import { countPageView, isCountedPath, pageViewOf, tierOf } from "~/src/lib/page-view-counter"
+import { countPageView, isCountedPath, pageViewOf, tierOf, writeAnalyticsEvent } from "~/src/lib/page-view-counter"
 
 import { ROUTES } from "~/src/routes"
 
@@ -37,8 +37,34 @@ const signUpWithTier = (tier: string): URL => {
   return url
 }
 
+const PREVIEW_HOST = "preview.saasyland.com"
+
 const fieldsOf = (blobs: readonly unknown[] | undefined) =>
-  Object.fromEntries(ANALYTICS_FIELDS.map((field, index) => [field, blobs?.[index]]))
+  Object.fromEntries(ANALYTICS_COLUMNS.map((column, index) => [column, blobs?.[index]]))
+
+const fieldsOfHost = (host: string) => ({
+  country: "",
+  entrance: ANALYTICS_ENTRANCE.FIRST_PAGE,
+  host,
+  locale: I18N.DEFAULT_LOCALE,
+  path: ROUTES.HOME,
+  referrer: "",
+  tier: "",
+  utmCampaign: "",
+  utmMedium: "",
+  utmSource: "",
+})
+
+describe("writeAnalyticsEvent", () => {
+  it("indexes each event by its host, so Analytics Engine samples the sites that share the dataset apart, and keeps the event in a column", () => {
+    writeAnalyticsEvent({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: fieldsOfHost(new URL(ORIGIN).host) })
+    writeAnalyticsEvent({ event: ANALYTICS_EVENT.CHECKOUT_STARTED, fields: fieldsOfHost(PREVIEW_HOST) })
+
+    const points = takeAnalyticsDataPoints()
+    expect(points.map(({ indexes }) => indexes)).toStrictEqual([[new URL(ORIGIN).host], [PREVIEW_HOST]])
+    expect(points.map(({ blobs }) => blobs?.at(-1))).toStrictEqual([ANALYTICS_EVENT.PAGE_VIEW, ANALYTICS_EVENT.CHECKOUT_STARTED])
+  })
+})
 
 describe("countPageView", () => {
   it("counts a visit from another site with its source, campaign, country and tier, and nothing that identifies the visitor", () => {
@@ -50,10 +76,10 @@ describe("countPageView", () => {
 
     const [point, ...others] = takeAnalyticsDataPoints()
     expect(others).toStrictEqual([])
-    expect(point?.indexes).toStrictEqual([ANALYTICS_EVENT.PAGE_VIEW])
     expect(fieldsOf(point?.blobs)).toStrictEqual({
       country: "PL",
       entrance: ANALYTICS_ENTRANCE.FIRST_PAGE,
+      event: ANALYTICS_EVENT.PAGE_VIEW,
       host: "saasyland.com",
       locale: "de-DE",
       path: ROUTES.AUTH.SIGN_UP,

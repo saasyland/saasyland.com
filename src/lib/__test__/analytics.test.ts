@@ -1,25 +1,83 @@
 import { env } from "cloudflare:workers"
 
+import { DatabaseSync } from "node:sqlite"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
+import * as zod from "zod"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
 import { failAnalyticsEngine } from "~/src/platform/testing/mocks/analytics-engine"
+import { takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { auth } from "~/src/integrations/better-auth/auth.server"
-import { ANALYTICS_STATUS } from "~/src/integrations/cloudflare/analytics-engine.constants"
+import {
+  ANALYTICS_COLUMNS,
+  ANALYTICS_DATASET,
+  ANALYTICS_ENTRANCE,
+  ANALYTICS_EVENT,
+  ANALYTICS_FIELDS,
+  ANALYTICS_STATUS,
+  type AnalyticsEvent,
+  type AnalyticsFields,
+} from "~/src/integrations/cloudflare/analytics-engine.constants"
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { TIME_BUCKET, TIME_RANGE } from "~/src/modules/_core/constants/time-series"
 
 import { trafficQuery } from "~/src/lib/analytics"
+import { writeAnalyticsEvent } from "~/src/lib/page-view-counter"
 
 import { TEST_TRAFFIC } from "~/e2e/data/analytics"
+import { ROUTES } from "~/src/routes"
 
 const NOW = new Date("2026-11-20T15:00:00.000Z")
+const HOST = "127.0.0.1:3000"
+const PREVIEW_HOST = "preview.saasyland.com"
+const BUCKET = "2026-11-20"
+const FORMAT_JSON = " FORMAT JSON"
+const textSchema = zod.string()
 const WEEK_START = new Date("2026-11-14T00:00:00.000Z")
 const TOKEN = String(env.CLOUDFLARE_ANALYTICS_TOKEN)
+
+const visitOf = (host: string): AnalyticsFields => ({
+  country: "",
+  entrance: ANALYTICS_ENTRANCE.FIRST_PAGE,
+  host,
+  locale: I18N.DEFAULT_LOCALE,
+  path: ROUTES.HOME,
+  referrer: "",
+  tier: "",
+  utmCampaign: "",
+  utmMedium: "",
+  utmSource: "",
+})
+
+const earlierPoint = ({
+  event,
+  fields,
+}: {
+  readonly event: AnalyticsEvent
+  readonly fields: AnalyticsFields
+}): AnalyticsEngineDataPoint => ({
+  blobs: ANALYTICS_FIELDS.map((field) => fields[field]),
+  indexes: [event],
+})
+
+const runOnPoints = ({ points, query }: { readonly points: readonly AnalyticsEngineDataPoint[]; readonly query: string }) => {
+  const database = new DatabaseSync(":memory:")
+  database.function("formatDateTime", { varargs: true }, () => BUCKET)
+  database.function("toDateTime", (seconds) => seconds)
+  const blobs = ANALYTICS_COLUMNS.map((_, index) => `blob${String(index + 1)}`)
+  database.exec(`CREATE TABLE ${ANALYTICS_DATASET} (timestamp INTEGER, index1 TEXT, ${blobs.join(", ")}, _sample_interval INTEGER)`)
+  const insert = database.prepare(`INSERT INTO ${ANALYTICS_DATASET} VALUES (?, ?, ${blobs.map(() => "?").join(", ")}, 1)`)
+  for (const { blobs: values = [], indexes = [] } of points) {
+    insert.run(NOW.getTime() / 1000, textSchema.parse(indexes[0]), ...blobs.map((_, index) => textSchema.default("").parse(values[index])))
+  }
+
+  return database.prepare(query).all()
+}
 
 const signInAs = (role: string): void => {
   vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role }))
@@ -62,9 +120,30 @@ describe("getTraffic", () => {
     expect(bodies).toHaveLength(4)
     for (const body of bodies) {
       expect(body).toContain(
-        `FROM saasyland_page_views WHERE timestamp >= toDateTime(${String(WEEK_START.getTime() / 1000)}) AND blob1 = '127.0.0.1:3000'`,
+        `FROM saasyland_page_views WHERE timestamp >= toDateTime(${String(WEEK_START.getTime() / 1000)}) AND blob1 = '${HOST}'`,
       )
     }
+  })
+
+  it("counts the events indexed by their host and those written earlier with their kind as the index, and leaves out another host's", async () => {
+    const fetchSpy = vi.spyOn(globalThis, "fetch")
+    writeAnalyticsEvent({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: visitOf(HOST) })
+    writeAnalyticsEvent({ event: ANALYTICS_EVENT.CHECKOUT_STARTED, fields: visitOf(HOST) })
+    writeAnalyticsEvent({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: visitOf(PREVIEW_HOST) })
+    const points = [
+      ...takeAnalyticsDataPoints(),
+      earlierPoint({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: visitOf(HOST) }),
+      earlierPoint({ event: ANALYTICS_EVENT.CHECKOUT_STARTED, fields: visitOf(HOST) }),
+      earlierPoint({ event: ANALYTICS_EVENT.PAGE_VIEW, fields: visitOf(PREVIEW_HOST) }),
+    ]
+
+    await executeQuery(trafficQuery({ range: TIME_RANGE.LAST_7_DAYS }))
+
+    const bodies = await Promise.all(fetchSpy.mock.calls.map(([input, init]) => new Request(input, init).text()))
+    const buckets = bodies.find((body) => body.includes("GROUP BY bucket")) ?? ""
+    expect(runOnPoints({ points, query: buckets.slice(0, -FORMAT_JSON.length) })).toEqual([
+      { bucket: BUCKET, checkouts: 2, signUps: 0, views: 2, visits: 2 },
+    ])
   })
 
   it("groups a 12-month period by month", async () => {

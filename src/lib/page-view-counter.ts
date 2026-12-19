@@ -1,10 +1,11 @@
 import { env } from "cloudflare:workers"
 
 import {
+  ANALYTICS_COLUMNS,
   ANALYTICS_ENTRANCE,
   ANALYTICS_EVENT,
-  ANALYTICS_FIELDS,
   ANALYTICS_TEXT_MAX_LENGTH,
+  type AnalyticsColumn,
   type AnalyticsEvent,
   type AnalyticsFields,
 } from "~/src/integrations/cloudflare/analytics-engine.constants"
@@ -76,7 +77,9 @@ const sourceOf = ({ request, url }: { readonly request: Request; readonly url: U
 export const countryOf = (request: Request): string => requestCountry(request.headers) ?? ""
 
 export const writeAnalyticsEvent = ({ event, fields }: { readonly event: AnalyticsEvent; readonly fields: AnalyticsFields }): void => {
-  env.ANALYTICS.writeDataPoint({ blobs: ANALYTICS_FIELDS.map((field) => fields[field]), indexes: [event] })
+  const columns: Readonly<Record<AnalyticsColumn, string>> = { ...fields, event }
+
+  env.ANALYTICS.writeDataPoint({ blobs: ANALYTICS_COLUMNS.map((column) => columns[column]), indexes: [fields.host] })
 }
 
 export const countPageView = ({ locale, request }: { locale: SupportedLocale; request: Request }): void => {

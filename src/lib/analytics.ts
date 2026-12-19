@@ -9,6 +9,7 @@ import {
   ANALYTICS_ENTRANCE,
   ANALYTICS_EVENT,
   ANALYTICS_STATUS,
+  type AnalyticsEvent,
 } from "~/src/integrations/cloudflare/analytics-engine.constants"
 import { type AnalyticsCredentials, analyticsCredentials, queryAnalyticsEngine } from "~/src/integrations/cloudflare/analytics-engine.sql"
 import { analyticsColumn } from "~/src/integrations/cloudflare/analytics-engine.utils"
@@ -64,13 +65,17 @@ export type Traffic = TrafficReport | { readonly status: typeof ANALYTICS_STATUS
 
 const weighted = (condition: string): string => `sum(if(${condition}, _sample_interval, 0))`
 
-const PAGE_VIEW = `index1 = '${ANALYTICS_EVENT.PAGE_VIEW}'`
+const EARLIER_EVENT_INDEX = "index1"
+
+const eventIs = (event: AnalyticsEvent): string => `(${analyticsColumn("event")} = '${event}' OR ${EARLIER_EVENT_INDEX} = '${event}')`
+
+const PAGE_VIEW = eventIs(ANALYTICS_EVENT.PAGE_VIEW)
 
 const VISIT = `${PAGE_VIEW} AND ${analyticsColumn("entrance")} = '${ANALYTICS_ENTRANCE.FIRST_PAGE}'`
 
 const SIGN_UP_WITH_TIER = `${PAGE_VIEW} AND ${analyticsColumn("path")} = '${ROUTES.AUTH.SIGN_UP}' AND ${analyticsColumn("tier")} != ''`
 
-const CHECKOUT = `index1 = '${ANALYTICS_EVENT.CHECKOUT_STARTED}'`
+const CHECKOUT = eventIs(ANALYTICS_EVENT.CHECKOUT_STARTED)
 
 const scopeOf = ({ host, since }: { readonly host: string; readonly since: Date }): string =>
   `FROM ${ANALYTICS_DATASET} WHERE timestamp >= toDateTime(${String(since.getTime() / MILLISECONDS_PER_SECOND)}) AND ${analyticsColumn("host")} = '${host}'`

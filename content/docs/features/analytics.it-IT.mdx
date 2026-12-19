@@ -35,6 +35,9 @@ Ogni evento registra questi campi e nient’altro:
 | Campagna  | Per un ingresso, `utm_source`, `utm_medium` e `utm_campaign`, ridotti a lettere, cifre, punti, trattini e trattini bassi, fino a <RepositoryFact name="analyticsTextMaxLength" /> caratteri |
 | Paese     | Il paese nell’header `cf-ipcountry` di Cloudflare (`requestCountry`), vuoto per Tor, sconosciuto o qualsiasi codice fuori dal catalogo                                                      |
 | Pacchetto | Il pacchetto scelto da un link dei prezzi o da un pagamento                                                                                                                                 |
+| Evento    | Se è una pagina caricata dal Worker o un pagamento avviato                                                                                                                                  |
+
+L’host è anche l’indice di ogni evento. Analytics Engine decide il campionamento per indice, quindi il campionamento di ogni sito dipende solo dal suo traffico, e il traffico della preview non cambia mai il campionamento degli eventi di produzione ([campionamento](https://developers.cloudflare.com/analytics/analytics-engine/sampling/)).
 
 Non vengono registrati indirizzi IP, user agent, cookie o identificativi, quindi nessun evento può essere collegato a un altro o a una persona. Lo user agent viene letto solo per escludere i crawler. Analytics Engine conserva gli eventi per tre mesi, poi li elimina.
 

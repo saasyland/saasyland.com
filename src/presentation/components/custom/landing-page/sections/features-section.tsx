@@ -34,8 +34,6 @@ import { RouterLink } from "~/src/presentation/components/custom/router-link"
 
 import { ROUTES } from "~/src/routes"
 
-const GRID_DELAY_MS = 120
-
 const CARD_HIGHLIGHTS = 4
 
 const GROUP_ICONS: Record<FeatureGroup, LucideIcon> = {
@@ -66,7 +64,7 @@ export const FeaturesSection = (): JSX.Element => {
           <p className={SECTION_CLASSES.LEAD}>{t("lead")}</p>
         </Reveal>
 
-        <Reveal className="mt-12 md:mt-16" delay={GRID_DELAY_MS}>
+        <Reveal className="mt-12 [--rise-delay:120ms] md:mt-16">
           <FeatureLegend className="mb-4 lg:ms-auto" />
           <HighlightGroup className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6" element="ul" name="feature-group-highlight">
             {FEATURE_CATALOGUE.map((group) => {

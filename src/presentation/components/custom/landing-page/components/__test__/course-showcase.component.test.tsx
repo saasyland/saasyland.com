@@ -286,7 +286,7 @@ describe("course showcase data", () => {
     expect(screen.getByRole("link", { name: /^Billing/u })).toHaveAttribute("href", "/courses/code-walkthrough/billing")
     expect(screen.getByText("Billing").parentElement).toHaveTextContent(withOffer(meta.locked.paid))
     expect(screen.getByRole("link", { name: nameMatching("+ 5 more lessons") })).toHaveAttribute("href", "/courses/code-walkthrough")
-    expect(lessonList(WALKTHROUGH.title)).toHaveStyle({ gridTemplateRows: "repeat(2, auto)" })
+    expect(lessonList(WALKTHROUGH.title)).toHaveClass("grid-rows-[repeat(2,auto)]")
     expect(container.querySelector(`img[src="/media/${COVER_KEY}"]`)).toHaveAttribute("alt", WALKTHROUGH.title)
     expect(container.querySelector(`img[src="/media/${COVER_KEY}"]`)).toHaveAttribute("aria-hidden", "true")
     expect(container.querySelector('[data-slot="skeleton"]')).toBeNull()
@@ -413,7 +413,7 @@ describe("course showcase lessons", () => {
     const numbers = [...(lessons?.querySelectorAll('[data-slot="lesson-number"]') ?? [])]
     expect(numbers.map((number) => number.textContent)).toStrictEqual(["01", "02", "03", "04", "05", "06"])
     expect(numbers.every((number) => number.getAttribute("aria-hidden") === "true")).toBe(true)
-    expect(lessons).toHaveStyle({ gridTemplateRows: "repeat(3, auto)" })
+    expect(lessons).toHaveClass("grid-rows-[repeat(3,auto)]")
     expect(screen.getByRole("link", { name: "Lesson 0 Free preview 2:05" })).toHaveAttribute(
       "href",
       "/courses/empty-folder-to-production/lesson-0",
@@ -426,13 +426,14 @@ describe("course showcase lessons", () => {
 
   it("shows a phone only the first lessons of a course and counts the rest at that width", async () => {
     loadShowcase.mockResolvedValue([FULL])
-    renderShowcase()
+    const { container } = renderShowcase()
     await showcaseLoaded()
 
     const hidden = [...(lessonList(FULL.title)?.children ?? [])].map((lesson) => lesson.classList.contains("max-md:hidden"))
     const shown = `+ ${String(FULL.lessonCount - COURSE_SHOWCASE.LESSONS)} more lessons`
     const shownOnPhone = `+ ${String(FULL.lessonCount - COURSE_SHOWCASE.PHONE_LESSONS)} more lessons`
     expect(hidden).toStrictEqual(Array.from({ length: COURSE_SHOWCASE.LESSONS }, (_, index) => index >= COURSE_SHOWCASE.PHONE_LESSONS))
+    expect(container.querySelector('[class*="--phone-lessons"]')).toHaveClass(`[--phone-lessons:${String(COURSE_SHOWCASE.PHONE_LESSONS)}]`)
     expect(screen.getByRole("link", { name: nameMatching(shown) })).toHaveClass("max-md:hidden")
     expect(screen.getByRole("link", { name: nameMatching(shownOnPhone) })).toHaveClass("md:hidden")
   })

@@ -20,8 +20,6 @@ import { TierPriceInHours } from "~/src/presentation/components/custom/tier-pric
 
 import { ROUTES } from "~/src/routes"
 
-const GRID_DELAY_MS = 100
-
 export const PricingSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.pricing")
   const format = useFormatter()
@@ -50,7 +48,7 @@ export const PricingSection = (): JSX.Element => {
           </div>
         </Reveal>
 
-        <Reveal className="mt-14 md:mt-20" delay={GRID_DELAY_MS}>
+        <Reveal className="mt-14 [--rise-delay:100ms] md:mt-20">
           <PricingTiers Action={TierSignUpLink} offerClassName="top-[calc(var(--spacing-header)+var(--spacing)*3)]" />
 
           <p className="mt-8 flex max-w-3xl items-start gap-3">
@@ -59,11 +57,11 @@ export const PricingSection = (): JSX.Element => {
           </p>
         </Reveal>
 
-        <Reveal className="mt-12 md:mt-14" delay={GRID_DELAY_MS} variant="quiet">
+        <Reveal className="mt-12 [--rise-delay:100ms] md:mt-14" variant="quiet">
           <OtherOptions />
         </Reveal>
 
-        <Reveal className="mt-20 border-t border-border pt-14 md:mt-28 md:pt-16" delay={GRID_DELAY_MS}>
+        <Reveal className="mt-20 border-t border-border pt-14 [--rise-delay:100ms] md:mt-28 md:pt-16">
           <div className="grid gap-x-16 gap-y-6 md:grid-cols-[1fr_1fr] md:items-start">
             <p className="text-display-blast text-balance text-foreground">{t("ledger.lead")}</p>
             <p className="text-body text-pretty text-muted-foreground">

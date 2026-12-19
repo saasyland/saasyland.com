@@ -11,11 +11,12 @@ export const COURSE_SHOWCASE_CLASSES = {
     "mt-4 border-t border-border pt-2 max-md:mb-auto md:group-first/tile:grid md:group-first/tile:auto-cols-fr md:group-first/tile:grid-flow-col md:group-first/tile:gap-x-8",
   LESSON_ITEM: "-mx-2 rounded-md",
   LESSON_META: "col-span-2 col-start-2 mt-2 md:col-span-1 md:col-start-3",
+  LESSON_ROWS: ["grid-rows-[auto]", "grid-rows-[repeat(2,auto)]", "grid-rows-[repeat(3,auto)]"],
   LINK: "rounded-sm transition-colors duration-200 ease-exp focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring",
   MORE: "mt-2 h-lh place-self-start text-body-sm font-medium",
   THUMBNAIL: "aspect-video w-16 shrink-0 overflow-hidden rounded-md border border-border md:w-28",
   TILE: "group/tile grid min-w-0 snap-start rounded-lg border border-border bg-background md:row-span-3 md:grid-rows-subgrid md:first:col-span-2",
-  TILE_CONTENT: "flex flex-col p-4 max-md:min-h-(--phone-tile) md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0 md:p-6",
+  TILE_CONTENT: "flex flex-col p-4 max-md:min-h-phone-tile md:row-span-3 md:grid md:grid-rows-subgrid md:gap-y-0 md:p-6",
   TITLE:
     "col-span-2 row-start-2 mt-3 text-title max-md:wrap-break-word md:col-span-1 md:col-start-2 md:mt-0 lg:mt-1 lg:self-start lg:text-title-lg",
 } as const

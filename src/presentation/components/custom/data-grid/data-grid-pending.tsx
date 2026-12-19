@@ -2,8 +2,6 @@ import type { JSX, ReactNode } from "react"
 
 import { DEFAULT_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
 
-import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
-
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow } from "~/src/presentation/components/shadcn/table"
 
@@ -57,7 +55,7 @@ export const DataGridPending = ({
           {columns.map((column) => (
             <col key={column.id} style={{ width: column.width }} />
           ))}
-          {hasActions && <col style={{ width: DATA_GRID_ACTIONS_SIZE }} />}
+          {hasActions && <col className="w-14" />}
         </colgroup>
         <TableHeader>
           <TableRow className="hover:bg-transparent">

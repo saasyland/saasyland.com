@@ -10,7 +10,7 @@ import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/theme/course-showcas
 import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
 
 import { cn } from "~/src/lib/cn"
-import { showcaseLessonItem, showcaseLessonRows } from "~/src/lib/course-showcase"
+import { showcaseLessonItem, showcaseLessonList } from "~/src/lib/course-showcase"
 
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
 import { CourseFacts } from "~/src/presentation/components/custom/courses/course-facts"
@@ -67,7 +67,7 @@ export const ShowcaseCourse = ({ course }: { readonly course: Course["showcase"]
           }}
         />
       </div>
-      <ol className={COURSE_SHOWCASE_CLASSES.LESSONS} style={showcaseLessonRows(course.lessons.length)}>
+      <ol className={showcaseLessonList(course.lessons.length)}>
         {course.lessons.map((lesson, index) => (
           <li className={showcaseLessonItem(index)} key={lesson.slug}>
             <Link

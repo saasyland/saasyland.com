@@ -13,8 +13,6 @@ import { GeneratedStack } from "~/src/presentation/components/custom/landing-pag
 import { INIT_COMMAND_TAGS } from "~/src/presentation/components/custom/landing-page/components/init-command"
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
-const FRAME_DELAY_MS = 100
-
 const REUSE_VALUES = {
   ...CLI_GENERATION_VALUES,
   accent: (chunks: ReactNode) => <strong className="font-medium text-foreground">{chunks}</strong>,
@@ -32,13 +30,13 @@ export const CliSection = (): JSX.Element => {
           <GeneratedStack />
         </Reveal>
 
-        <Reveal className="-mx-6 mt-14 sm:mx-0 md:mt-20" delay={FRAME_DELAY_MS} variant="quiet">
+        <Reveal className="-mx-6 mt-14 [--rise-delay:100ms] sm:mx-0 md:mt-20" variant="quiet">
           <Suspense>
             <CliConfigurator />
           </Suspense>
         </Reveal>
 
-        <Reveal className="mt-14 md:mt-16" delay={FRAME_DELAY_MS} variant="quiet">
+        <Reveal className="mt-14 [--rise-delay:100ms] md:mt-16" variant="quiet">
           <h3 className="max-w-[34ch] text-headline-support text-balance text-foreground">{t("reuse.title")}</h3>
           <p className={SECTION_CLASSES.LEAD}>{t.rich("reuse.body", REUSE_VALUES)}</p>
         </Reveal>

@@ -21,8 +21,6 @@ import { Reveal } from "~/src/presentation/components/custom/landing-page/compon
 
 import { ROUTES } from "~/src/routes"
 
-const GRID_DELAY_MS = 100
-
 export const NotesSection = (): JSX.Element => {
   const t = useTranslations("pages.landing.notes")
 
@@ -36,7 +34,7 @@ export const NotesSection = (): JSX.Element => {
           <p className={SECTION_CLASSES.LEAD}>{t("repository-facts.description", REPOSITORY_FACTS)}</p>
         </Reveal>
 
-        <Reveal className="mt-14 grid gap-12 md:mt-20 lg:grid-cols-[1.3fr_1fr] lg:gap-14" delay={GRID_DELAY_MS}>
+        <Reveal className="mt-14 grid gap-12 [--rise-delay:100ms] md:mt-20 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
           {notes.lead && <LeadNote post={notes.lead} />}
 
           <div className="flex flex-col">

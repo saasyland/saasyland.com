@@ -22,8 +22,6 @@ const OPTIONS = ["free", "weekend", "heavyweights"] as const
 
 const DIMENSIONS = ["model", "coverage", "designer", "mau", "course", "license"] as const
 
-const TABLE_DELAY_MS = 100
-
 export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => {
   const t = useTranslations("pages.landing.compare")
   const format = useFormatter()
@@ -37,7 +35,7 @@ export const CompareSection = ({ children }: PropsWithChildren): JSX.Element => 
           <p className={SECTION_CLASSES.LEAD}>{t("description")}</p>
         </Reveal>
 
-        <Reveal className="mt-14 md:mt-20" delay={TABLE_DELAY_MS}>
+        <Reveal className="mt-14 [--rise-delay:100ms] md:mt-20">
           <HighlightGroup className="-mx-4 divide-y divide-border border-y border-border" element="dl" name="compare-options-highlight">
             {OPTIONS.map((id) => (
               <HighlightItem contentClassName="grid gap-x-10 px-4 py-6 md:grid-cols-[15rem_1fr] md:items-baseline" id={id} key={id}>

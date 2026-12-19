@@ -14,8 +14,6 @@ import { Reveal } from "~/src/presentation/components/custom/landing-page/compon
 
 import { ROUTES } from "~/src/routes"
 
-const CTA_DELAY_MS = 100
-
 export const RallySection = (): JSX.Element => {
   const t = useTranslations("pages.landing.rally")
   const cli = useSectionLink({ hash: MARKETING_SECTION_IDS.CLI, to: ROUTES.HOME })
@@ -32,7 +30,7 @@ export const RallySection = (): JSX.Element => {
           <p className={SECTION_CLASSES.LEAD}>{t("body", { billing: BILLING_GENERATION })}</p>
         </Reveal>
 
-        <Reveal className="flex flex-wrap items-center gap-x-3 gap-y-4 md:pb-1" delay={CTA_DELAY_MS} variant="quiet">
+        <Reveal className="flex flex-wrap items-center gap-x-3 gap-y-4 [--rise-delay:100ms] md:pb-1" variant="quiet">
           <a {...cli} className={ctaVariants({ variant: "primary" })}>
             {t("ctaPrimary")}
           </a>

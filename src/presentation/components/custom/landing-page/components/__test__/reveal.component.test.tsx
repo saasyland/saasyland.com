@@ -84,7 +84,7 @@ describe("reveal", () => {
     { distance: "0rem", duration: "420ms", variant: "quiet" },
   ] as const)("reveals a below-fold $variant once with its original timing and distance", ({ distance, duration, variant }) => {
     render(
-      <Reveal className="mt-14" delay={160} variant={variant}>
+      <Reveal className="mt-14 [--rise-delay:160ms]" variant={variant}>
         Below-fold content
       </Reveal>,
     )
@@ -105,8 +105,9 @@ describe("reveal", () => {
       `[--rise-duration:${duration}]`,
       `[--rise-distance:${distance}]`,
       "mt-14",
+      "[--rise-delay:160ms]",
     )
-    expect(element).toHaveStyle({ animationDelay: "0.16s", animationFillMode: "backwards" })
+    expect(element).not.toHaveClass("[--rise-delay:0ms]")
     expect(unobserve).toHaveBeenCalledExactlyOnceWith(element)
 
     intersect({ isIntersecting: false, target: element, top: 1000 })
@@ -114,16 +115,17 @@ describe("reveal", () => {
     expect(unobserve).toHaveBeenCalledOnce()
   })
 
-  it("passes the caller's attributes to its element and merges the caller's style after its timing", () => {
+  it("passes the caller's attributes to its element and starts at once unless the caller delays it", () => {
     render(
-      <Reveal delay={160} id="reveal-target" style={{ animationFillMode: "both", color: "rgb(1, 2, 3)" }}>
+      <Reveal id="reveal-target" style={{ color: "rgb(1, 2, 3)" }}>
         Attributed content
       </Reveal>,
     )
 
     const element = screen.getByText("Attributed content")
     expect(element).toHaveAttribute("id", "reveal-target")
-    expect(element).toHaveStyle({ animationDelay: "0.16s", animationFillMode: "both", color: "rgb(1, 2, 3)" })
+    expect(element).toHaveStyle({ color: "rgb(1, 2, 3)" })
+    expect(element).toHaveClass("[--rise-delay:0ms]")
   })
 
   it("stops observing unmounted content and ignores already queued entries", () => {
@@ -163,15 +165,14 @@ describe("reveal lifecycle", () => {
     intersect({ isIntersecting: false, target: element, top: 1000 })
 
     rerender(
-      <Reveal className="mt-14" delay={160} variant="heading">
+      <Reveal className="mt-14 [--rise-delay:160ms]" variant="heading">
         Updated content
       </Reveal>,
     )
 
     expect(screen.getByText("Updated content")).toBe(element)
     expect(element).toHaveAttribute("data-reveal", "hidden")
-    expect(element).toHaveClass("mt-14", "[--rise-duration:700ms]")
-    expect(element).toHaveStyle({ animationDelay: "0.16s" })
+    expect(element).toHaveClass("mt-14", "[--rise-duration:700ms]", "[--rise-delay:160ms]")
     expect(observe).toHaveBeenCalledOnce()
     expect(unobserve).not.toHaveBeenCalled()
 

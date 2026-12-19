@@ -8,6 +8,8 @@ import { DATA_GRID_ACTIONS_SIZE } from "~/src/presentation/theme/layout"
 
 import { DataGridPending } from "~/src/presentation/components/custom/data-grid/data-grid-pending"
 
+const SPACING_PX = 4
+
 const COLUMNS = [
   { cell: <span>name</span>, id: "name", width: 200 },
   { cell: <span>team</span>, id: "team", width: 120 },
@@ -25,12 +27,8 @@ describe("data grid skeleton", () => {
   it("adds the selection and actions columns when the grid has them", () => {
     const { container } = renderWithRouter({ ui: <DataGridPending columns={COLUMNS} hasActions isSelectable /> })
 
-    expect([...container.querySelectorAll("col")].map((col) => col.style.width)).toStrictEqual([
-      "",
-      "200px",
-      "120px",
-      `${String(DATA_GRID_ACTIONS_SIZE)}px`,
-    ])
+    expect([...container.querySelectorAll("col")].map((col) => col.style.width)).toStrictEqual(["", "200px", "120px", ""])
+    expect(container.querySelector("col:last-child")).toHaveClass(`w-${String(DATA_GRID_ACTIONS_SIZE / SPACING_PX)}`)
     expect(container.querySelectorAll("tbody tr:first-child td")).toHaveLength(COLUMNS.length + 2)
   })
 })

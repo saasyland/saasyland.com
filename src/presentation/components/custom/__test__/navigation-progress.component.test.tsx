@@ -4,8 +4,6 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
 
-import { NAVIGATION_PROGRESS_DELAY_MS } from "~/src/presentation/theme/timing"
-
 import { NavigationProgress } from "~/src/presentation/components/custom/navigation-progress"
 
 const PROGRESS = "[data-navigation-progress]"
@@ -47,7 +45,7 @@ describe("navigation progress", () => {
 
     const bar = container.querySelector(PROGRESS)
     expect(bar).toHaveAttribute("aria-hidden", "true")
-    expect(bar).toHaveAttribute("style", `animation-delay: ${String(NAVIGATION_PROGRESS_DELAY_MS)}ms;`)
+    expect(bar).toHaveClass("motion-safe:animate-navigation-progress", "motion-reduce:animate-navigation-progress-reveal")
     expect(screen.queryByRole("progressbar")).not.toBeInTheDocument()
 
     loaded.resolve()

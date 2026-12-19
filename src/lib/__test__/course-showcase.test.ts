@@ -4,7 +4,7 @@ import { COURSE_SHOWCASE } from "~/src/modules/course/course.constants"
 
 import { COURSE_SHOWCASE_CLASSES } from "~/src/presentation/theme/course-showcase"
 
-import { showcaseLessonItem, showcaseLessonRows } from "~/src/lib/course-showcase"
+import { showcaseLessonItem, showcaseLessonList } from "~/src/lib/course-showcase"
 
 describe("course showcase layout", () => {
   it("hides on a phone every lesson after the ones a phone shows", () => {
@@ -13,7 +13,11 @@ describe("course showcase layout", () => {
   })
 
   it("gives the lessons as many rows as it takes to fill every column", () => {
-    expect(showcaseLessonRows(COURSE_SHOWCASE.LESSON_COLUMNS)).toStrictEqual({ gridTemplateRows: "repeat(1, auto)" })
-    expect(showcaseLessonRows(COURSE_SHOWCASE.LESSON_COLUMNS + 1)).toStrictEqual({ gridTemplateRows: "repeat(2, auto)" })
+    const { LESSONS, LESSON_ROWS } = COURSE_SHOWCASE_CLASSES
+
+    expect(showcaseLessonList(COURSE_SHOWCASE.LESSON_COLUMNS)).toBe(`${LESSONS} grid-rows-[auto]`)
+    expect(showcaseLessonList(COURSE_SHOWCASE.LESSON_COLUMNS + 1)).toBe(`${LESSONS} grid-rows-[repeat(2,auto)]`)
+    expect(showcaseLessonList(COURSE_SHOWCASE.LESSONS)).toBe(`${LESSONS} ${LESSON_ROWS.at(-1) ?? ""}`)
+    expect(LESSON_ROWS).toHaveLength(COURSE_SHOWCASE.LESSONS / COURSE_SHOWCASE.LESSON_COLUMNS)
   })
 })

@@ -14,6 +14,8 @@ import { CliRunCount } from "~/src/presentation/components/custom/landing-page/c
 const ROW_ENTER = { opacity: 0, x: -8 }
 const ROW_SETTLED = { opacity: 1, x: 0 }
 
+const runTags = (modules: number) => ({ counter: () => <CliRunCount value={modules} /> })
+
 export const CliRunOutput = ({ modules }: Readonly<{ modules: readonly string[] }>): JSX.Element => {
   const t = useTranslations("pages.landing.cli")
 
@@ -44,7 +46,7 @@ export const CliRunOutput = ({ modules }: Readonly<{ modules: readonly string[] 
       <m.p className="mt-8 flex items-center gap-3 border-t border-border pt-6 text-body-sm text-foreground" layout transition={EXP_FAST}>
         <span aria-hidden className="size-1.25 shrink-0 rounded-full bg-ring" />
         <span>
-          {t.rich("run.modules", { count: modules.length, counter: () => <CliRunCount value={modules.length} /> })}
+          {t.rich("run.modules", { count: modules.length, ...runTags(modules.length) })}
           {TEXT_SEPARATOR}
           {t("run.green")}
         </span>

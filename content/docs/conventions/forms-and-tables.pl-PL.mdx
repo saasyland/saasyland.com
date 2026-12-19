@@ -9,19 +9,19 @@ Formularze i tabele to dwa miejsca, w których ręcznie pisane warianty mnożą 
 
 ## Formularze
 
-Każdy formularz powstaje według [przewodnika shadcn dla TanStack Form](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` z `@tanstack/react-form`, schemat Zod modułu jako walidator oraz `Field`, `FieldLabel`, `Input`, `Textarea` lub `Select` z shadcn. `src/presentation/components/custom/admin/courses/course-form.tsx`:
+Każdy formularz powstaje według [przewodnika shadcn dla TanStack Form](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` z `@tanstack/react-form`, schemat Zod modułu jako walidator oraz `Field`, `FieldLabel`, `Input`, `Textarea` lub `Select` z shadcn. `src/hooks/use-course-form.ts` i `src/presentation/components/custom/admin/courses/course-form.tsx`:
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
+  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
     const fields = courseZodSchemas.courseForm.parse(value)
-    if (course === undefined) {
-      create.mutate(fields)
+    if (course) {
+      update.mutate({ ...fields, courseId: course.id })
       return
     }
-    update.mutate({ ...fields, courseId: course.id })
+    create.mutate(fields)
   },
   validators: { onChange: courseZodSchemas.courseForm },
 })

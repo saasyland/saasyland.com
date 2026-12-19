@@ -73,7 +73,7 @@ Pré-carregue a query no `Promise.all` do loader da rota com `context.queryClien
 Para falhas esperadas, lance `AppError` com um código de `src/modules/_core/constants/errors.ts`:
 
 ```ts
-if (row === undefined) {
+if (!row) {
   throw new AppError(ERROR_CODES.NOT_FOUND)
 }
 ```

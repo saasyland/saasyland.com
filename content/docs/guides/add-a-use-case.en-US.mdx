@@ -73,7 +73,7 @@ Preload the query in the route loader's `Promise.all` with `context.queryClient.
 Throw `AppError` with a code from `src/modules/_core/constants/errors.ts` for expected failures:
 
 ```ts
-if (row === undefined) {
+if (!row) {
   throw new AppError(ERROR_CODES.NOT_FOUND)
 }
 ```

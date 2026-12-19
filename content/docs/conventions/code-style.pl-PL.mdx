@@ -101,9 +101,27 @@ export const authSearchSchema = zod.object({
 })
 ```
 
+### Nigdy nie porównuj z undefined [#never-compare-with-undefined]
+
+Żaden warunek, operator trójargumentowy ani JSX nie porównuje wartości z `undefined`, a `typeof value !== "undefined"` to takie samo porównanie. To, czy wartości może brakować, rozstrzyga się raz, w miejscu, w którym kod ją odczytuje. Co napisać zamiast porównania, zależy od wartości:
+
+- **Obiekt, element lub funkcję** sprawdza się jako wartość logiczną, zaczynając od przypadku pozytywnego: `if (handler)` w `src/server.ts`, `if (!row)` po zapytaniu, `course ? courseFormValues(course) : NEW_COURSE` w formularzu, `{icon && <Icon />}` w JSX.
+- **Tekst** nie jest warunkiem, bo pusty też daje fałsz, a `typescript/strict-boolean-expressions` go odrzuca. Odczytaj go przez `?.` albo podaj wartość zastępczą przez `??` lub wartość domyślną. Gdy kod musi podjąć decyzję, wartością domyślną jest `""`, a warunkiem `name.length > 0`.
+- **Liczby** też nigdy nie sprawdza się jako wartości logicznej, bo `0` jest wartością. Dostaje wartość domyślną tam, gdzie kod ją odczytuje, albo jest porównywana z prawdziwą granicą.
+- **Opcjonalna wartość logiczna** dostaje wartość domyślną na liście parametrów.
+- **Wartości sprawdzanej dwa razy** brakuje wczesnego powrotu albo osobnego komponentu, który przyjmuje ją jako wymagany prop.
+- **Dwa stany, które zawsze zmieniają się razem,** to jeden stan, a wartość obliczona ze stanu to zwykłe wyrażenie, a nie `useMemo`, które może niczego nie zwrócić.
+- **Brak wartości i wartość pustą, które znaczą co innego,** rozróżnia schemat Zod albo typ, a nie porównanie.
+
+`serializeCookie` nadaje każdej opcji wartość domyślną w chwili odczytu, więc żaden dalszy wiersz nie pyta, które z nich podał kod wywołujący:
+
+```ts title="src/lib/cookie.ts"
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+```
+
 ## Operatory trójargumentowe i wczesne powroty
 
-Operator trójargumentowy mieści się w jednym wierszu, np. `{t(course === undefined ? "create" : "save")}` w `course-form.tsx`. Wszystko, co dłuższe, oraz każdy wybór między dwoma fragmentami JSX staje się wczesnym powrotem, parą warunków `&&` lub małym komponentem; klasa warunkowa staje się wywołaniem `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` odrzuca każdy operator trójargumentowy rozciągający się na kilka wierszy, także taki, który formatter złamał, bo przekroczył szerokość wiersza. `src/routes/auth.reset-password.tsx` renderuje swoje dwa stany dwoma warunkami:
+Operator trójargumentowy mieści się w jednym wierszu, np. `aria-label={t(isVisible ? "hidePassword" : "showPassword")}` w `password-input.tsx`. Wszystko, co dłuższe, oraz każdy wybór między dwoma fragmentami JSX staje się wczesnym powrotem, parą warunków `&&` lub małym komponentem; klasa warunkowa staje się wywołaniem `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` odrzuca każdy operator trójargumentowy rozciągający się na kilka wierszy, także taki, który formatter złamał, bo przekroczył szerokość wiersza. `src/routes/auth.reset-password.tsx` renderuje swoje dwa stany dwoma warunkami:
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}
@@ -112,19 +130,19 @@ Operator trójargumentowy mieści się w jednym wierszu, np. `{t(course === unde
     <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
 ```
 
-Funkcje kończą się wcześnie w przypadkach szczególnych, a główna ścieżka zostaje bez wcięcia, tak jak `hasLessonAccess` w `src/modules/lesson/lesson.access.ts`:
+Funkcje kończą się wcześnie w przypadkach szczególnych, a główna ścieżka zostaje bez wcięcia, tak jak `getUserStatus` w `src/modules/user/user.utils.ts`:
 
 ```ts
-export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: Viewer): boolean => {
-  if (access === LESSON_ACCESS.PREVIEW || viewer.isStaff) {
-    return true
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+  if (row.banned) {
+    return USER_STATUS.BANNED
   }
 
-  if (access === LESSON_ACCESS.ACCOUNT) {
-    return viewer.userId !== undefined
+  if (!row.emailVerified) {
+    return USER_STATUS.PENDING
   }
 
-  return viewer.entitled
+  return USER_STATUS.ACTIVE
 }
 ```
 

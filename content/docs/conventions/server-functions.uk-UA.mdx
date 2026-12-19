@@ -18,7 +18,7 @@ export const updateCourse = createServerFn({ method: "POST" })
     const { courseId, ...fields } = data
     const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning({ id: course.id }).catch(rethrowAsConflict)
 
-    if (row === undefined) {
+    if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
     }
 
@@ -111,7 +111,7 @@ export const ROLES = {
 | `INTERNAL_ERROR`      | Усе інше; причину логують, але ніколи не надсилають                                                 |
 
 - Збій, який може статися в будь-якій можливості, отримує свій код в `ERROR_CODES` і повідомлення в `errors.codes` у кожній локалі. Браузер отримує лише код. Відмова, яку пояснює лише одна можливість, натомість входить до результату його серверної функції: `startCheckout` повертає `{ alreadyActive: true }` для облікового запису, який уже має активну ліцензію, а кнопка оплати показує `buy.alreadyActive` з `pages.license`.
-- Визначайте відсутність рядка за результатом (`const [row] = await ... .returning(...)`, потім `if (row === undefined)`), а не другим запитом.
+- Визначайте відсутність рядка за результатом (`const [row] = await ... .returning(...)`, потім `if (!row)`), а не другим запитом.
 - Перетворюйте порушення унікальності на `CONFLICT` через `.catch(rethrowAsConflict)` з `src/integrations/drizzle-orm/drizzle.errors.ts`, як це роблять `create-course.ts` і `update-course.ts`.
 - `withRequest` повторно викидає `AppError` лише з його кодом, а для `AUTH_API_ERROR` — ще й із ключем помилки автентифікації, перетворює помилки Zod на `VALIDATION`, а все інше логує, перш ніж відповісти `INTERNAL_ERROR`, тож жоден стек викликів чи SQL не потрапляє в браузер. `authorized` і `withRateLimit` перед цим перетворюють помилку API Better Auth на `AUTH_API_ERROR`; якщо працює лише `withRequest`, така помилка логується й повертається як `INTERNAL_ERROR`. `redirect()` чи `notFound()`, які кидає обробник, проходять без змін, раніше за все це, тож на них реагує маршрутизатор, а в запиті чи мутації `setupRouterSsrQueryIntegration`: TanStack Router вимагає, щоб код, який перехоплює помилки довкола перенаправлення, кидав його далі.
 - У браузері `useErrorMessage()` з `src/hooks/use-error-message.ts` перетворює будь-яку помилку на перекладений текст `errors.codes.<CODE>` або `auth.errors.<key>`. Форми показують його через `toast.error(errorMessage(error))`.

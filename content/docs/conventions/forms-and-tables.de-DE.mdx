@@ -9,19 +9,19 @@ Formulare und Tabellen sind die beiden Stellen, an denen sich selbstgebaute Vari
 
 ## Formulare
 
-Jedes Formular folgt der [TanStack-Form-Anleitung von shadcn](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` aus `@tanstack/react-form`, das Zod-Schema des Moduls als Validator und die shadcn-Komponenten `Field`, `FieldLabel`, `Input`, `Textarea` oder `Select`. `src/presentation/components/custom/admin/courses/course-form.tsx`:
+Jedes Formular folgt der [TanStack-Form-Anleitung von shadcn](https://ui.shadcn.com/docs/forms/tanstack-form): `useForm` aus `@tanstack/react-form`, das Zod-Schema des Moduls als Validator und die shadcn-Komponenten `Field`, `FieldLabel`, `Input`, `Textarea` oder `Select`. `src/hooks/use-course-form.ts` und `src/presentation/components/custom/admin/courses/course-form.tsx`:
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
+  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
     const fields = courseZodSchemas.courseForm.parse(value)
-    if (course === undefined) {
-      create.mutate(fields)
+    if (course) {
+      update.mutate({ ...fields, courseId: course.id })
       return
     }
-    update.mutate({ ...fields, courseId: course.id })
+    create.mutate(fields)
   },
   validators: { onChange: courseZodSchemas.courseForm },
 })

@@ -101,9 +101,27 @@ export const authSearchSchema = zod.object({
 })
 ```
 
+### Nie mit undefined vergleichen [#never-compare-with-undefined]
+
+Keine Bedingung, kein ternärer Ausdruck und kein JSX vergleicht einen Wert mit `undefined`, und `typeof value !== "undefined"` ist derselbe Vergleich. Ob ein Wert fehlen darf, klärt der Code einmal, dort, wo er ihn liest. Was du stattdessen schreibst, hängt vom Wert ab:
+
+- **Ein Objekt, ein Element oder eine Funktion** wird auf seinen Wahrheitswert geprüft, der positive Fall zuerst: `if (handler)` in `src/server.ts`, `if (!row)` nach einer Abfrage, `course ? courseFormValues(course) : NEW_COURSE` in einem Formular, `{icon && <Icon />}` in JSX.
+- **Ein String** ist keine Bedingung, denn auch ein leerer ist falsch, und `typescript/strict-boolean-expressions` lässt ihn scheitern. Lies ihn mit `?.` oder gib ihm mit `??` einen Ersatzwert oder einen Standardwert. Muss der Code entscheiden, ist der Standardwert `""` und die Bedingung `name.length > 0`.
+- **Eine Zahl** wird ebenfalls nie auf ihren Wahrheitswert geprüft, denn `0` ist ein Wert. Sie bekommt einen Standardwert, wo der Code sie liest, oder wird mit einer echten Grenze verglichen.
+- **Ein optionaler Boolean** bekommt seinen Standardwert in der Parameterliste.
+- **Einem Wert, der zweimal geprüft wird,** fehlt ein früher Return oder eine eigene Komponente, die ihn als Pflicht-Prop nimmt.
+- **Zwei Zustände, die sich immer gemeinsam ändern,** sind ein Zustand, und ein aus dem Zustand berechneter Wert ist ein einfacher Ausdruck, kein `useMemo`, das auch nichts zurückgeben kann.
+- **Ein fehlender und ein leerer Wert, die Verschiedenes bedeuten,** werden im Zod-Schema oder im Typ unterschieden, nicht durch einen Vergleich.
+
+`serializeCookie` gibt jeder Option beim Lesen ihren Standardwert, sodass keine Zeile danach fragt, welche der Aufrufer übergeben hat:
+
+```ts title="src/lib/cookie.ts"
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+```
+
 ## Ternäre Ausdrücke und frühe Returns
 
-Ein ternärer Ausdruck passt in eine Zeile, etwa `{t(course === undefined ? "create" : "save")}` in `course-form.tsx`. Alles, was länger ist, und jede Wahl zwischen zwei JSX-Teilen wird zu einem frühen Return, einem Paar von `&&`-Bedingungen oder einer kleinen Komponente; eine bedingte Klasse wird zu `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` lässt jeden ternären Ausdruck scheitern, der sich über mehrere Zeilen erstreckt, auch einen, den der Formatter umgebrochen hat, weil er über die Zeilenbreite hinausgewachsen ist. `src/routes/auth.reset-password.tsx` rendert seine beiden Zustände mit zwei Bedingungen:
+Ein ternärer Ausdruck passt in eine Zeile, etwa `aria-label={t(isVisible ? "hidePassword" : "showPassword")}` in `password-input.tsx`. Alles, was länger ist, und jede Wahl zwischen zwei JSX-Teilen wird zu einem frühen Return, einem Paar von `&&`-Bedingungen oder einer kleinen Komponente; eine bedingte Klasse wird zu `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` lässt jeden ternären Ausdruck scheitern, der sich über mehrere Zeilen erstreckt, auch einen, den der Formatter umgebrochen hat, weil er über die Zeilenbreite hinausgewachsen ist. `src/routes/auth.reset-password.tsx` rendert seine beiden Zustände mit zwei Bedingungen:
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}
@@ -112,19 +130,19 @@ Ein ternärer Ausdruck passt in eine Zeile, etwa `{t(course === undefined ? "cre
     <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
 ```
 
-Funktionen kehren bei Sonderfällen früh zurück und halten den Hauptpfad ohne Einrückung, wie `hasLessonAccess` in `src/modules/lesson/lesson.access.ts`:
+Funktionen kehren bei Sonderfällen früh zurück und halten den Hauptpfad ohne Einrückung, wie `getUserStatus` in `src/modules/user/user.utils.ts`:
 
 ```ts
-export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: Viewer): boolean => {
-  if (access === LESSON_ACCESS.PREVIEW || viewer.isStaff) {
-    return true
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+  if (row.banned) {
+    return USER_STATUS.BANNED
   }
 
-  if (access === LESSON_ACCESS.ACCOUNT) {
-    return viewer.userId !== undefined
+  if (!row.emailVerified) {
+    return USER_STATUS.PENDING
   }
 
-  return viewer.entitled
+  return USER_STATUS.ACTIVE
 }
 ```
 

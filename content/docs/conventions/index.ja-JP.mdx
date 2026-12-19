@@ -34,7 +34,7 @@ metaTitle: "すべての変更が従うコーディング規約"
 
 1. 本当に必要な場合を除いてコメントを書きません。必要な場合も、ドキュメントのページ、README、ロードマップ、上流の issue など、理由が書かれた場所への 1 行のリンクだけにします。[コードスタイル](/docs/conventions/code-style#comments)を参照してください。
 2. ルールを回避するために `oxlint-disable`、`eslint-disable`、`@ts-expect-error`、`@ts-ignore`、`@ts-nocheck`、`as` によるキャスト、`any` を使いません。原因を修正してください。
-3. 複数行の三項演算子と `?? undefined` を使いません。テストと `src/platform/testing` 以外で `null` を書くのは、API がそれを決めている箇所だけです。`null` になりうる値との比較と、React の DOM ref（`useRef<HTMLElement>(null)`）がそれにあたります。[コードスタイル](/docs/conventions/code-style)を参照してください。
+3. 複数行の三項演算子と `?? undefined` を使わず、`undefined` との比較もしません。テストと `src/platform/testing` 以外で `null` を書くのは、API がそれを決めている箇所だけです。`null` になりうる値との比較と、React の DOM ref（`useRef<HTMLElement>(null)`）がそれにあたります。[コードスタイル](/docs/conventions/code-style)を参照してください。
 4. ステータス、種別、ティア、ロールなどのドメインの値は名前付きの定数にし、テストでも文字列リテラルを繰り返しません。保存される値をそのまま書くのは、スキーマのテストだけです。[テスト](/docs/conventions/testing)を参照してください。
 5. `src/modules` 内のフォルダーは、データベーステーブルのためだけに存在します。[モジュール](/docs/conventions/modules)を参照してください。
 6. ユーザーに表示されるすべての文字列はどのロケールにも存在し、すべてのドキュメントページも同様です。サイトに表示する数値は計測したものか `src/data` で一度だけ宣言したものであり、手入力はしません。[翻訳とコンテンツ](/docs/conventions/translations)を参照してください。

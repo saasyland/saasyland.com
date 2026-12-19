@@ -73,7 +73,7 @@ Załaduj zapytanie z wyprzedzeniem w `Promise.all` loadera trasy przez `context.
 Przy spodziewanych błędach rzucaj `AppError` z kodem z `src/modules/_core/constants/errors.ts`:
 
 ```ts
-if (row === undefined) {
+if (!row) {
   throw new AppError(ERROR_CODES.NOT_FOUND)
 }
 ```

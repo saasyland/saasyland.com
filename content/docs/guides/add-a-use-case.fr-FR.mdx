@@ -73,7 +73,7 @@ Préchargez la query dans le `Promise.all` du loader de la route avec `context.q
 Pour les échecs attendus, levez un `AppError` avec un code de `src/modules/_core/constants/errors.ts` :
 
 ```ts
-if (row === undefined) {
+if (!row) {
   throw new AppError(ERROR_CODES.NOT_FOUND)
 }
 ```

@@ -101,9 +101,27 @@ export const authSearchSchema = zod.object({
 })
 ```
 
+### Never compare with undefined
+
+No condition, ternary or JSX compares a value with `undefined`, and `typeof value !== "undefined"` is the same comparison. Whether a value may be missing is settled once, where the code reads it, and what to write instead depends on the value:
+
+- **An object, an element or a function** is tested by its truth, with the positive case first: `if (handler)` in `src/server.ts`, `if (!row)` after a query, `course ? courseFormValues(course) : NEW_COURSE` in a form, `{icon && <Icon />}` in JSX.
+- **A string** is not a condition, because an empty one is false too, and `typescript/strict-boolean-expressions` fails it. Read it with `?.`, or give it a fallback with `??` or a default. When the code has to decide, the default is `""` and the condition is `name.length > 0`.
+- **A number** is never tested by its truth either, because `0` is a value. It gets a default where the code reads it, or is compared with a real bound.
+- **An optional boolean** gets its default in the parameter list.
+- **A value checked twice** lacks an early return, or a component of its own that takes the value as a required prop.
+- **Two states that always change together** are one state, and a value computed from state is a plain expression, not a `useMemo` that may return nothing.
+- **A missing value and an empty one that mean different things** are told apart in the Zod schema or the type, not by a comparison.
+
+`serializeCookie` gives every option its default as it reads them, so no line after it asks which ones the caller passed:
+
+```ts title="src/lib/cookie.ts"
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+```
+
 ## Ternaries and early returns
 
-A ternary fits on one line, such as `{t(course === undefined ? "create" : "save")}` in `course-form.tsx`. Anything longer, and every choice between two pieces of JSX, becomes an early return, a pair of `&&` conditions or a small component; a conditional class becomes `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` fails every ternary that spans lines, including one the formatter broke because it grew past the print width. `src/routes/auth.reset-password.tsx` renders its two states with two conditions:
+A ternary fits on one line, such as `aria-label={t(isVisible ? "hidePassword" : "showPassword")}` in `password-input.tsx`. Anything longer, and every choice between two pieces of JSX, becomes an early return, a pair of `&&` conditions or a small component; a conditional class becomes `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` fails every ternary that spans lines, including one the formatter broke because it grew past the print width. `src/routes/auth.reset-password.tsx` renders its two states with two conditions:
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}
@@ -112,19 +130,19 @@ A ternary fits on one line, such as `{t(course === undefined ? "create" : "save"
     <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
 ```
 
-Functions return early for the special cases and keep the main path unindented, as `hasLessonAccess` in `src/modules/lesson/lesson.access.ts` does:
+Functions return early for the special cases and keep the main path unindented, as `getUserStatus` in `src/modules/user/user.utils.ts` does:
 
 ```ts
-export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: Viewer): boolean => {
-  if (access === LESSON_ACCESS.PREVIEW || viewer.isStaff) {
-    return true
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+  if (row.banned) {
+    return USER_STATUS.BANNED
   }
 
-  if (access === LESSON_ACCESS.ACCOUNT) {
-    return viewer.userId !== undefined
+  if (!row.emailVerified) {
+    return USER_STATUS.PENDING
   }
 
-  return viewer.entitled
+  return USER_STATUS.ACTIVE
 }
 ```
 

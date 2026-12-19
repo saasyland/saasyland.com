@@ -23,7 +23,7 @@ export const settingsSearchSchema = zod.object({
 ## Léelos
 
 - En el componente de la ruta: `const { tab } = Route.useSearch()`.
-- Con un selector, el componente solo se vuelve a renderizar cuando cambia el valor seleccionado: `Route.useSearch({ select: (search) => search.error !== undefined })`.
+- Con un selector, el componente solo se vuelve a renderizar cuando cambia el valor seleccionado: `Route.useSearch({ select: (search) => search.tier })`.
 - En un componente fuera del archivo de ruta: `getRouteApi("/auth/verify-email").useSearch()`, como en `verify-email-form.tsx`. Una ruta también puede pasar como prop un valor que ya ha validado, como `auth.reset-password.tsx` pasa `token` a `ResetPasswordForm`.
 - El resto de la dirección, como la ruta: `useLocation({ select: (location) => location.pathname })`. Igual que un selector en `useSearch`, solo vuelve a renderizar cuando cambia el valor seleccionado; `useRouterState` devuelve todo el estado del router, así que se reserva para lo que solo él contiene, como el estado de la navegación.
 - Un hook o un componente que renderizan varias rutas, como `useAuthRedirect`, `usePrefilledEmail` y `ConnectedAccountsCard`, y el esqueleto de un layout que se dibuja antes de que exista el match de la página, leen la ubicación y analizan su búsqueda con el esquema de la página, así que el valor se valida incluso en una página cuya ruta no lo declara, y no necesitan un match: `useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })`.

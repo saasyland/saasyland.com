@@ -73,7 +73,7 @@ export const getCategoriesQuery = getCategoriesPageQuery()
 想定される失敗には、`src/modules/_core/constants/errors.ts` のコードを指定して `AppError` をスローします。
 
 ```ts
-if (row === undefined) {
+if (!row) {
   throw new AppError(ERROR_CODES.NOT_FOUND)
 }
 ```

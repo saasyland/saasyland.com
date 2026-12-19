@@ -29,7 +29,7 @@ const NEW_COURSE: Course["courseForm"] = {
   title: { [I18N.DEFAULT_LOCALE]: "" },
 }
 
-export const useCourseForm = (course?: Course["select"]) => {
+export const useCourseForm = (course: Course["select"] | undefined) => {
   const t = useTranslations("pages.admin.courses.form")
   const router = useRouter()
   const queryClient = useQueryClient()
@@ -63,22 +63,22 @@ export const useCourseForm = (course?: Course["select"]) => {
     onSubmit: ({ formApi, value }) => {
       const fields = courseZodSchemas.courseForm.parse(value)
       const onError = refuseTakenSlug(formApi)
-      if (!course) {
-        create.mutate(fields, { onError })
+      if (course) {
+        update.mutate(
+          { ...fields, courseId: course.id },
+          {
+            onError,
+
+            onSuccess: (saved) => {
+              formApi.reset(courseFormValues(saved), { keepDefaultValues: true })
+            },
+          },
+        )
 
         return
       }
 
-      update.mutate(
-        { ...fields, courseId: course.id },
-        {
-          onError,
-
-          onSuccess: (saved) => {
-            formApi.reset(courseFormValues(saved), { keepDefaultValues: true })
-          },
-        },
-      )
+      create.mutate(fields, { onError })
     },
 
     validators: { onChange: courseZodSchemas.courseForm },

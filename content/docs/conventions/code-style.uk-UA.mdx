@@ -101,9 +101,27 @@ export const authSearchSchema = zod.object({
 })
 ```
 
+### Ніколи не порівнюйте з undefined [#never-compare-with-undefined]
+
+Жодна умова, тернарний оператор чи JSX не порівнює значення з `undefined`, а `typeof value !== "undefined"` — це таке саме порівняння. Чи може значення бути відсутнім, вирішують один раз, там, де код його читає. Що писати натомість, залежить від значення:
+
+- **Об’єкт, елемент або функцію** перевіряють на істинність, починаючи з позитивного випадку: `if (handler)` у `src/server.ts`, `if (!row)` після запиту, `course ? courseFormValues(course) : NEW_COURSE` у формі, `{icon && <Icon />}` у JSX.
+- **Рядок** не буває умовою, бо порожній теж хибний, і `typescript/strict-boolean-expressions` його відхиляє. Читайте його через `?.` або дайте йому запасне значення через `??` чи значення за замовчуванням. Коли код має вирішити, значенням за замовчуванням є `""`, а умовою — `name.length > 0`.
+- **Число** теж ніколи не перевіряють на істинність, бо `0` — це значення. Воно отримує значення за замовчуванням там, де код його читає, або його порівнюють зі справжньою межею.
+- **Необов’язкове логічне значення** отримує значення за замовчуванням у списку параметрів.
+- **Значенню, яке перевіряють двічі,** бракує раннього повернення або окремого компонента, який приймає його як обов’язковий prop.
+- **Два стани, що завжди змінюються разом,** — це один стан, а значення, обчислене зі стану, — це простий вираз, а не `useMemo`, який може нічого не повернути.
+- **Відсутнє й порожнє значення, що означають різне,** розрізняє схема Zod або тип, а не порівняння.
+
+`serializeCookie` дає кожній опції значення за замовчуванням під час читання, тож жоден подальший рядок не запитує, які з них передав код, що викликає:
+
+```ts title="src/lib/cookie.ts"
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+```
+
 ## Тернарні оператори та ранні повернення
 
-Тернарний оператор має вміщуватися в один рядок, як-от `{t(course === undefined ? "create" : "save")}` у `course-form.tsx`. Усе довше, а також кожен вибір між двома фрагментами JSX, стає раннім поверненням, парою умов `&&` або невеликим компонентом; умовний клас стає `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` відхиляє кожен тернарний оператор, що займає кілька рядків, зокрема той, який розбив форматер, бо той переріс ширину рядка. `src/routes/auth.reset-password.tsx` рендерить два свої стани двома умовами:
+Тернарний оператор має вміщуватися в один рядок, як-от `aria-label={t(isVisible ? "hidePassword" : "showPassword")}` у `password-input.tsx`. Усе довше, а також кожен вибір між двома фрагментами JSX, стає раннім поверненням, парою умов `&&` або невеликим компонентом; умовний клас стає `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` відхиляє кожен тернарний оператор, що займає кілька рядків, зокрема той, який розбив форматер, бо той переріс ширину рядка. `src/routes/auth.reset-password.tsx` рендерить два свої стани двома умовами:
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}
@@ -112,19 +130,19 @@ export const authSearchSchema = zod.object({
     <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
 ```
 
-Функції виходять раніше в особливих випадках і залишають основний шлях без додаткового відступу, як це робить `hasLessonAccess` у `src/modules/lesson/lesson.access.ts`:
+Функції виходять раніше в особливих випадках і залишають основний шлях без додаткового відступу, як це робить `getUserStatus` у `src/modules/user/user.utils.ts`:
 
 ```ts
-export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: Viewer): boolean => {
-  if (access === LESSON_ACCESS.PREVIEW || viewer.isStaff) {
-    return true
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+  if (row.banned) {
+    return USER_STATUS.BANNED
   }
 
-  if (access === LESSON_ACCESS.ACCOUNT) {
-    return viewer.userId !== undefined
+  if (!row.emailVerified) {
+    return USER_STATUS.PENDING
   }
 
-  return viewer.entitled
+  return USER_STATUS.ACTIVE
 }
 ```
 

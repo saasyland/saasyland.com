@@ -101,9 +101,27 @@ export const authSearchSchema = zod.object({
 })
 ```
 
+### undefined と比較しない [#never-compare-with-undefined]
+
+条件、三項演算子、JSX のどこでも、値を `undefined` と比較しません。`typeof value !== "undefined"` も同じ比較です。値が欠けうるかどうかは、コードがその値を読む場所で一度だけ決めます。代わりに何を書くかは、値の種類によって変わります。
+
+- **オブジェクト、要素、関数**は真偽で判定し、値がある場合を先に書きます。`src/server.ts` の `if (handler)`、クエリの後の `if (!row)`、フォームの `course ? courseFormValues(course) : NEW_COURSE`、JSX の `{icon && <Icon />}` がその例です。
+- **文字列**は条件にしません。空文字列も偽になるためで、`typescript/strict-boolean-expressions` が失敗させます。`?.` で読むか、`??` の代替値またはデフォルト値を与えます。コードが判断する必要があるときは、デフォルト値を `""` にし、条件を `name.length > 0` にします。
+- **数値**も真偽では判定しません。`0` も値だからです。コードが読む場所でデフォルト値を与えるか、実際の境界値と比較します。
+- **省略可能な真偽値**には、パラメーターリストでデフォルト値を与えます。
+- **2 回確認している値**には、早期リターンか、その値を必須の prop として受け取る独立したコンポーネントが足りません。
+- **必ず一緒に変わる 2 つの state** は 1 つの state です。state から計算する値は単純な式で書き、何も返さないことがある `useMemo` にはしません。
+- **値がないことと空であることの意味が違う場合**は、比較ではなく、Zod スキーマか型で区別します。
+
+`serializeCookie` は、オプションを読むと同時にそれぞれのデフォルト値を与えます。そのため、後の行で、呼び出し側がどのオプションを渡したかを確かめることはありません。
+
+```ts title="src/lib/cookie.ts"
+const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
+```
+
 ## 三項演算子と早期リターン
 
-三項演算子は、`course-form.tsx` の `{t(course === undefined ? "create" : "save")}` のように 1 行に収めます。それより長いものや、2 つの JSX のどちらかを選ぶ場合はすべて、早期リターン、`&&` 条件の組、または小さなコンポーネントにします。条件付きのクラスは `cn("base", { "classes": condition })` にします。`code-style/no-multiline-ternary` は、複数行にまたがるすべての三項演算子を失敗させます。行幅を超えて長くなったためにフォーマッターが改行したものも含みます。`src/routes/auth.reset-password.tsx` は、2 つの状態を 2 つの条件で描画しています。
+三項演算子は、`password-input.tsx` の `aria-label={t(isVisible ? "hidePassword" : "showPassword")}` のように 1 行に収めます。それより長いものや、2 つの JSX のどちらかを選ぶ場合はすべて、早期リターン、`&&` 条件の組、または小さなコンポーネントにします。条件付きのクラスは `cn("base", { "classes": condition })` にします。`code-style/no-multiline-ternary` は、複数行にまたがるすべての三項演算子を失敗させます。行幅を超えて長くなったためにフォーマッターが改行したものも含みます。`src/routes/auth.reset-password.tsx` は、2 つの状態を 2 つの条件で描画しています。
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}
@@ -112,19 +130,19 @@ export const authSearchSchema = zod.object({
     <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
 ```
 
-関数は特殊なケースで早期にリターンし、メインの処理はインデントせずに書きます。`src/modules/lesson/lesson.access.ts` の `hasLessonAccess` がその例です。
+関数は特殊なケースで早期にリターンし、メインの処理はインデントせずに書きます。`src/modules/user/user.utils.ts` の `getUserStatus` がその例です。
 
 ```ts
-export const hasLessonAccess = (access: Lesson["select"]["access"], viewer: Viewer): boolean => {
-  if (access === LESSON_ACCESS.PREVIEW || viewer.isStaff) {
-    return true
+export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
+  if (row.banned) {
+    return USER_STATUS.BANNED
   }
 
-  if (access === LESSON_ACCESS.ACCOUNT) {
-    return viewer.userId !== undefined
+  if (!row.emailVerified) {
+    return USER_STATUS.PENDING
   }
 
-  return viewer.entitled
+  return USER_STATUS.ACTIVE
 }
 ```
 

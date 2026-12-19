@@ -10,7 +10,6 @@ import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
-import type { Course } from "~/src/modules/course/course.types"
 import { courseZodSchemas } from "~/src/modules/course/course.zod"
 import { getCoursesPageQuery } from "~/src/modules/course/use-cases/get-courses"
 import { moveCourseMutation } from "~/src/modules/course/use-cases/move-course"
@@ -35,8 +34,6 @@ import { PageHeader } from "~/src/presentation/components/custom/page-header"
 import { ROUTES } from "~/src/routes"
 
 const COURSE_ORDER_SCOPE = { id: COURSE_GRID_ID }
-
-const bulkActions = (courses: readonly Course["listRow"][]): JSX.Element => <DeleteCoursesButton courses={courses} />
 
 const CoursesPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.courses")
@@ -73,7 +70,7 @@ const CoursesPage = (): JSX.Element => {
       />
 
       <DataGrid
-        bulkActions={bulkActions}
+        bulkActions={(rows) => <DeleteCoursesButton courses={rows} />}
         columns={columns}
         empty={t("table.empty")}
         emptyDescription={t("table.emptyDescription")}

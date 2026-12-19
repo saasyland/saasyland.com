@@ -4,6 +4,7 @@ import { useSelector } from "@tanstack/react-form"
 import { deepEqual } from "@tanstack/react-router"
 
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
+import { isSupportedLocale } from "~/src/integrations/use-intl/i18n.paths"
 
 import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 
@@ -55,8 +56,10 @@ export const useFormLocale = <TValues, TText extends string>({
   }
 
   const showFirstInvalid = (): void => {
-    const [first = shownLocale] = invalidLocales(form.store.get())
-    setLocale(first)
+    const [first = ""] = invalidLocales(form.store.get())
+    if (isSupportedLocale(first)) {
+      setLocale(first)
+    }
   }
 
   return {

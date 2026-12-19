@@ -124,16 +124,14 @@ onError: (error) => {
 
 ### Modifications non enregistrées [#unsaved-changes]
 
-Un éditeur qui n’enregistre que lorsqu’on appuie sur son bouton demande confirmation avant que ses modifications soient perdues, comme le font les formulaires de l’article, du cours, de la leçon, du numéro de la newsletter et du profil de l’entreprise. Chacun affiche `UnsavedChangesDialog` de `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` avec le résultat de `selectUnsavedChanges`, lu via `form.Subscribe`, de sorte que seul le dialogue s’affiche à nouveau lorsqu’il change :
+Un éditeur qui n’enregistre que lorsqu’on appuie sur son bouton demande confirmation avant que ses modifications soient perdues, comme le font les formulaires de l’article, du cours, de la leçon, du numéro de la newsletter et du profil de l’entreprise. Chacun affiche `UnsavedChangesDialog` de `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` avec son formulaire :
 
 ```tsx
-<form.Subscribe selector={selectUnsavedChanges}>
-  {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
-</form.Subscribe>
+<UnsavedChangesDialog form={form} />
 ```
 
-- `selectUnsavedChanges` renvoie `isDirty && !isDefaultValue`. `isDirty` reste à `true` dès qu’un champ a changé, même si son texte est ensuite retapé, et `isDefaultValue` vaut `false` après un enregistrement jusqu’à ce que les valeurs enregistrées reviennent comme valeurs par défaut ; chacun seul demanderait donc confirmation sans rien à perdre.
-- Le dialogue est le [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) de TanStack Router avec `withResolver` : un lien ou le bouton Retour du navigateur l’ouvre, **Continuer à modifier** reste sur la page et **Abandonner les modifications** poursuit. Avec `enableBeforeUnload`, le navigateur demande aussi confirmation avant que l’onglet soit fermé ou rechargé.
+- Le dialogue demande confirmation quand `isDirty && !isDefaultValue` est vrai. `isDirty` reste à `true` dès qu’un champ a changé, même si son texte est ensuite retapé, et `isDefaultValue` vaut `false` après un enregistrement jusqu’à ce que les valeurs enregistrées reviennent comme valeurs par défaut ; chacun seul demanderait donc confirmation sans rien à perdre.
+- Le dialogue est le [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) de TanStack Router avec `withResolver` : un lien ou le bouton Retour du navigateur l’ouvre, **Continuer à modifier** reste sur la page et **Abandonner les modifications** poursuit. Avec `enableBeforeUnload`, le navigateur demande aussi confirmation avant que l’onglet soit fermé ou rechargé. Les deux options reçoivent la même fonction, qui lit `form.state` quand le routeur ou le navigateur pose la question, si bien que rien ne s’affiche à nouveau pendant la saisie et qu’une modification compte dès qu’elle atteint le formulaire. Le patch du site pour `@tanstack/react-router` fait mettre en place le blocage par `useBlocker` pendant le commit de l’éditeur par React ([Quand le bug est en amont](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - Un enregistrement réussi remet `isDirty` à zéro : le formulaire revient aux valeurs enregistrées avec `formApi.reset(saved, { keepDefaultValues: true })`, ou se monte à nouveau sous une nouvelle `key`, comme le fait l’éditeur d’articles.
 - Une navigation qui suit un enregistrement, comme l’ouverture du cours qui vient d’être créé ou de la liste des numéros après l’envoi, passe `ignoreBlocker: true`.
 

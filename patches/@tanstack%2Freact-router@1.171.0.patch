@@ -39,3 +39,23 @@ index 072f54acdca387e869051e860b7c5fb18d667615..707bdef448249f03858a8d42b20fc133
  		if (!comp) {
  			if (reactUse) reactUse(load());
  			else throw load();
+diff --git a/dist/esm/useBlocker.js b/dist/esm/useBlocker.js
+index 6496098868ea970661e41d277af1fcb4e3af904d..721518a696efd8e4e9988d5b376ea74ac721498a 100644
+--- a/dist/esm/useBlocker.js
++++ b/dist/esm/useBlocker.js
+@@ -1,5 +1,6 @@
+ "use client";
+ import { useRouter } from "./useRouter.js";
++import { useLayoutEffect } from "./utils.js";
+ import * as React$1 from "react";
+ // src/useBlocker.tsx
+ function _resolveBlockerOpts(opts, condition) {
+@@ -44,7 +45,7 @@ function useBlocker(opts, condition) {
+ 		proceed: void 0,
+ 		reset: void 0
+ 	});
+-	React$1.useEffect(() => {
++	useLayoutEffect(() => {
+ 		const blockerFnComposed = async (blockerFnArgs) => {
+ 			function getLocation(location) {
+ 				const parsedLocation = router.parseLocation(location);

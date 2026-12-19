@@ -123,16 +123,14 @@ onError: (error) => {
 
 ### Unsaved changes
 
-An editor that saves only when its button is pressed asks before its changes are lost, as the post, course, lesson, newsletter issue and business profile forms do. Each renders `UnsavedChangesDialog` from `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` with the result of `selectUnsavedChanges`, read through `form.Subscribe`, so only the dialog renders again when it changes:
+An editor that saves only when its button is pressed asks before its changes are lost, as the post, course, lesson, newsletter issue and business profile forms do. Each renders `UnsavedChangesDialog` from `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` with its form:
 
 ```tsx
-<form.Subscribe selector={selectUnsavedChanges}>
-  {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
-</form.Subscribe>
+<UnsavedChangesDialog form={form} />
 ```
 
-- `selectUnsavedChanges` returns `isDirty && !isDefaultValue`. `isDirty` stays `true` once a field has changed, even after its text is typed back, and `isDefaultValue` is `false` after a save until the saved values come back as the defaults, so either flag alone would ask with nothing to lose.
-- The dialog is TanStack Router's [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) with `withResolver`: a link or the browser's back button opens it, **Keep editing** stays on the page and **Discard changes** goes on. With `enableBeforeUnload`, the browser also asks before the tab is closed or reloaded.
+- The dialog asks when `isDirty && !isDefaultValue`. `isDirty` stays `true` once a field has changed, even after its text is typed back, and `isDefaultValue` is `false` after a save until the saved values come back as the defaults, so either flag alone would ask with nothing to lose.
+- The dialog is TanStack Router's [`useBlocker`](https://tanstack.com/router/latest/docs/framework/react/guide/navigation-blocking) with `withResolver`: a link or the browser's back button opens it, **Keep editing** stays on the page and **Discard changes** goes on. With `enableBeforeUnload`, the browser also asks before the tab is closed or reloaded. Both options get one function that reads `form.state` when the router or the browser asks, so nothing renders again while the admin types, and an edit counts as soon as it reaches the form. The site's patch to `@tanstack/react-router` makes `useBlocker` set up the block while React commits the editor ([When the bug is upstream](/docs/conventions/dependencies#when-the-bug-is-upstream)).
 - A successful save clears `isDirty`: the form resets to the saved values with `formApi.reset(saved, { keepDefaultValues: true })`, or mounts again under a new `key`, as the post editor does.
 - A navigation that follows a save, such as opening the course just created or the issue list after sending, passes `ignoreBlocker: true`.
 

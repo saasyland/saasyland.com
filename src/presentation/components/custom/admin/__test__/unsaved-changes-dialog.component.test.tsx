@@ -1,10 +1,19 @@
+import { startTransition } from "react"
+import { createRoot } from "react-dom/client"
+
 import { useForm } from "@tanstack/react-form"
+import { createBrowserHistory } from "@tanstack/react-router"
 import { act, screen, waitFor } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
-import { describe, expect, it } from "vite-plus/test"
+import { IntlProvider } from "use-intl/react"
+import { describe, expect, it, onTestFinished, vi } from "vite-plus/test"
 
-import { renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { UnsavedChangesDialog, selectUnsavedChanges } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
+import { TestProviders, createTestRouter, renderWithRouter } from "~/src/platform/testing/lib/render"
+
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+
+import { adminMessages, adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
+import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 
 import labels from "~/messages/en-US/pages.admin.json"
 
@@ -41,9 +50,7 @@ const Editor = () => {
       >
         {SAVE}
       </button>
-      <form.Subscribe selector={selectUnsavedChanges}>
-        {(hasUnsavedChanges) => <UnsavedChangesDialog hasUnsavedChanges={hasUnsavedChanges} />}
-      </form.Subscribe>
+      <UnsavedChangesDialog form={form} />
     </>
   )
 }
@@ -58,6 +65,63 @@ const renderEditor = () => {
   }
 
   return { leave, router, title: screen.getByRole("textbox", { name: TITLE }), user: userEvent.setup({ delay: null }) }
+}
+
+const createTabRouter = () => {
+  const history = createBrowserHistory()
+  onTestFinished(() => {
+    history.destroy()
+  })
+
+  return createTestRouter({ history })
+}
+
+const renderEditorInTab = () => {
+  renderWithRouter({
+    router: createTabRouter(),
+    ui: (
+      <IntlProvider locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+        <Editor />
+      </IntlProvider>
+    ),
+  })
+}
+
+const typeInto = ({ input, value }: { readonly input: HTMLElement; readonly value: string }): void => {
+  Reflect.set(HTMLInputElement.prototype, "value", value, input)
+  input.dispatchEvent(new Event("input", { bubbles: true }))
+}
+
+const editWhenTheEditorAppears = (then: (router: ReturnType<typeof createTabRouter>) => void) => {
+  vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", false)
+  const router = createTabRouter()
+  const container = document.createElement("div")
+  document.body.replaceChildren(container)
+  const root = createRoot(container)
+  onTestFinished(() => {
+    root.unmount()
+    document.body.replaceChildren()
+    vi.unstubAllGlobals()
+  })
+  const edited = Promise.withResolvers<void>()
+  const appearance = new MutationObserver(() => {
+    appearance.disconnect()
+    typeInto({ input: screen.getByRole("textbox", { name: TITLE }), value: `${SAVED_TITLE}${EDIT}` })
+    then(router)
+    edited.resolve()
+  })
+  appearance.observe(container, { childList: true })
+  startTransition(() => {
+    root.render(
+      <TestProviders queryClient={adminQueryClient()} router={router}>
+        <IntlProvider locale="en-US" messages={adminMessages} timeZone={I18N.DEFAULT_TIMEZONE}>
+          <Editor />
+        </IntlProvider>
+      </TestProviders>,
+    )
+  })
+
+  return { edited: edited.promise, router }
 }
 
 const expectLeft = async (router: ReturnType<typeof renderEditor>["router"]): Promise<void> => {
@@ -111,6 +175,38 @@ describe("unsaved changes dialog", () => {
     })
     expect(router.history.location.pathname).toBe(EDITOR_PATH)
     expect(title).toHaveValue(`${SAVED_TITLE}${EDIT}`)
+  })
+
+  it("asks before the admin leaves with an edit typed as the editor appears, before React has run its effects", async () => {
+    const { edited, router } = editWhenTheEditorAppears((tab) => {
+      tab.history.push(ELSEWHERE)
+    })
+    const { pathname } = router.history.location
+
+    await edited
+
+    expect(await screen.findByRole("alertdialog", { name: messages.title })).toBeVisible()
+    expect(router.history.location.pathname).toBe(pathname)
+  })
+
+  it("keeps the tab open when it closes right after an edit typed as the editor appears, before React has run its effects", async () => {
+    const unload = new Event("beforeunload", { cancelable: true })
+    const { edited } = editWhenTheEditorAppears(() => {
+      globalThis.dispatchEvent(unload)
+    })
+
+    await edited
+
+    expect(unload.defaultPrevented).toBe(true)
+  })
+
+  it("lets the tab close without asking when nothing changed", () => {
+    renderEditorInTab()
+    const unload = new Event("beforeunload", { cancelable: true })
+
+    globalThis.dispatchEvent(unload)
+
+    expect(unload.defaultPrevented).toBe(false)
   })
 
   it("leaves the page when the admin discards the changes", async () => {

@@ -14,9 +14,9 @@ import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current
 
 import { CLI_KEY_LINES, CLI_SETUP_LINES } from "~/src/data/cli"
 
+import { AppLicensePending } from "~/src/presentation/components/custom/app/app-license-pending"
+import { AppOverviewPending } from "~/src/presentation/components/custom/app/app-overview-pending"
 import { AppPending } from "~/src/presentation/components/custom/app/app-pending"
-import { AppOverviewPending } from "~/src/presentation/components/custom/app/auth-pending"
-import { AppLicensePending } from "~/src/presentation/components/custom/app/license-pending"
 
 import { routeTree } from "~/src/routeTree.gen"
 
@@ -35,7 +35,7 @@ const SELECTORS = {
   UPGRADE: "[class*='lg:grid-cols-[1fr_18rem]']",
 } as const
 
-vi.mock(import("~/src/presentation/components/custom/app/courses-pending"), () => ({
+vi.mock(import("~/src/presentation/components/custom/app/course-unlocks-pending"), () => ({
   CourseUnlocksPending: () => <div data-section="included" />,
 }))
 

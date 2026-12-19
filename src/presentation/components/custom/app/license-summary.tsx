@@ -24,7 +24,7 @@ import {
 } from "~/src/presentation/components/shadcn/card"
 import { Progress, ProgressLabel, ProgressValue } from "~/src/presentation/components/shadcn/progress"
 
-import { MachineUsagePending } from "~/src/presentation/components/custom/app/license-pending"
+import { MachineUsagePending } from "~/src/presentation/components/custom/app/machine-usage-pending"
 
 import { ROUTES } from "~/src/routes"
 

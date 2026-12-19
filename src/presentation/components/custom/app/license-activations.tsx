@@ -16,7 +16,7 @@ import {
   useActivationColumns,
 } from "~/src/presentation/components/custom/app/activation-columns"
 import { DeactivateActivationButton } from "~/src/presentation/components/custom/app/deactivate-activation-button"
-import { LicenseActivationsPending } from "~/src/presentation/components/custom/app/license-pending"
+import { LicenseActivationsPending } from "~/src/presentation/components/custom/app/license-activations-pending"
 import { hasIssuedKey } from "~/src/presentation/components/custom/app/license-summary"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid"
 

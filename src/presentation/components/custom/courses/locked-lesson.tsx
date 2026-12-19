@@ -23,7 +23,8 @@ import { useEmailVerification } from "~/src/hooks/use-email-verification"
 import { cn } from "~/src/lib/cn"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
-import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
+import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
+import { ResendLinkStatus } from "~/src/presentation/components/custom/auth/resend-link-status"
 import { CtaLink } from "~/src/presentation/components/custom/cta-link"
 
 import { ROUTES } from "~/src/routes"

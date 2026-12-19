@@ -18,7 +18,8 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
 import { ChangeEmailForm } from "~/src/presentation/components/custom/auth/change-email-form"
-import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
+import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
+import { ResendLinkStatus } from "~/src/presentation/components/custom/auth/resend-link-status"
 
 import { ROUTES } from "~/src/routes"
 

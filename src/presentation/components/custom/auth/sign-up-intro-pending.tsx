@@ -26,17 +26,14 @@ export const SIGN_UP_INTROS = [
 
 export type SignUpIntroKey = (typeof SIGN_UP_INTROS)[number]["key"]
 
-interface SignUpIntro extends SignUpIntroOption {
+export interface SignUpIntroEntry extends SignUpIntroOption {
   readonly key: SignUpIntroKey
 }
-
-export const signUpIntroFor = (redirect: string | undefined): SignUpIntro | undefined =>
-  SIGN_UP_INTROS.find((intro: SignUpIntro) => intro.appliesTo(redirect))
 
 export const SignUpIntroPending = (): JSX.Element => {
   const redirect = useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })
 
-  const intro = signUpIntroFor(redirect)
+  const intro = SIGN_UP_INTROS.find((option: SignUpIntroEntry) => option.appliesTo(redirect))
 
   if (intro === undefined) {
     return <Skeleton className="mt-3 h-lh w-4/5 scale-y-70 text-body" />

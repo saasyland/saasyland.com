@@ -9,8 +9,8 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { TwoFactorPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { TwoFactorForm } from "~/src/presentation/components/custom/auth/two-factor-form"
+import { TwoFactorPending } from "~/src/presentation/components/custom/auth/two-factor-pending"
 
 import { ROUTES } from "~/src/routes"
 

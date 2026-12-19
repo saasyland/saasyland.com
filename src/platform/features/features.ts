@@ -101,7 +101,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/presentation/components/custom/__test__/{keyboard-shortcuts,preferences-card,relative-time,validation-field-error}.component.test.tsx",
       "src/presentation/emails/{change-email-confirmation-email,delete-account-email,existing-account-email,password-changed-email,repeated-sign-up-email,reset-password-email,verify-email}.tsx",
       "src/presentation/emails/__test__/{change-email-confirmation-email,reset-password-email,verify-email}.component.test.ts",
-      "src/hooks/use-{admin-navigation,auth-redirect,email-confirmed,email-link-resend,email-verification,keyboard-shortcut,last-login-method,modifier-key,permissions,prefilled-email,sign-in-request,sign-out,visitor-workspace,workspace-preload}.ts",
+      "src/hooks/use-{admin-navigation,auth-redirect,email-confirmed,email-link-resend,email-verification,keyboard-shortcut,last-login-method,modifier-key,permissions,prefilled-email,sign-in-request,sign-out,sign-up,social-sign-in,verify-email-state,visitor-workspace,workspace-preload}.ts",
       "src/hooks/__test__/use-{auth-redirect,email-confirmed,email-link-resend,keyboard-shortcut,visitor-workspace,workspace-preload}.component.test.tsx",
       "src/providers/session-time-zone-provider.tsx",
       "src/providers/__test__/session-time-zone-provider.component.test.tsx",

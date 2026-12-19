@@ -3,16 +3,18 @@ import { type ComponentProps, type JSX, useState } from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
+import { cn } from "~/src/lib/cn"
+
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
 
-export const PasswordInput = (props: Readonly<ComponentProps<typeof InputGroupInput>>): JSX.Element => {
+export const PasswordInput = ({ className, ...props }: Readonly<ComponentProps<typeof InputGroupInput>>): JSX.Element => {
   const t = useTranslations("auth.form")
   const [isVisible, setIsVisible] = useState(false)
 
   return (
     <InputGroup className="h-11 rounded-md border-input transition-[border-color,box-shadow] duration-200 ease-exp dark:bg-input/30">
       <InputGroupInput
-        className="px-3 text-base text-foreground placeholder:text-muted-foreground md:text-sm"
+        className={cn("px-3 text-base text-foreground placeholder:text-muted-foreground md:text-sm", className)}
         type={isVisible ? "text" : "password"}
         {...props}
       />

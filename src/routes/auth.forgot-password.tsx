@@ -11,8 +11,8 @@ import { searchText } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
-import { ForgotPasswordPending } from "~/src/presentation/components/custom/auth/auth-pending"
 import { ForgotPasswordForm } from "~/src/presentation/components/custom/auth/forgot-password-form"
+import { ForgotPasswordPending } from "~/src/presentation/components/custom/auth/forgot-password-pending"
 
 import { ROUTES } from "~/src/routes"
 

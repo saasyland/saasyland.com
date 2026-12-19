@@ -14,7 +14,7 @@ import { SETTINGS_TAB } from "~/src/data/auth"
 import { Alert, AlertDescription } from "~/src/presentation/components/shadcn/alert"
 import { Button, LinkButton } from "~/src/presentation/components/shadcn/button"
 
-import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/auth-pending"
+import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"
 import { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 
 import { ROUTES } from "~/src/routes"

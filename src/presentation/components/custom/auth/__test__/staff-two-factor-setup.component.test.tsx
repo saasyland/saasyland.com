@@ -7,8 +7,8 @@ import { TWO_FACTOR_INTENT } from "~/src/modules/two-factor/two-factor.constants
 
 import { SETTINGS_TAB } from "~/src/data/auth"
 
-import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/auth-pending"
 import { StaffTwoFactorSetup } from "~/src/presentation/components/custom/auth/staff-two-factor-setup"
+import { STAFF_TWO_FACTOR_NEEDS } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"
 import { GITHUB_ACCOUNT, renderSettings, settingsSession } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import type { TwoFactorDialog } from "~/src/presentation/components/custom/settings/two-factor-dialog"
 

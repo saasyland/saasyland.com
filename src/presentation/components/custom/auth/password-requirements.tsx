@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { Check, Minus } from "lucide-react"
 import { useTranslations } from "use-intl/react"
@@ -7,12 +7,17 @@ import { PASSWORD_MIN_LENGTH } from "~/src/integrations/better-auth/auth.constan
 
 import { cn } from "~/src/lib/cn"
 
-export const PasswordRequirements = ({ id, password }: Readonly<{ id: string; password: string }>): JSX.Element => {
+type PasswordRequirementsProps = Omit<ComponentProps<"div">, "children"> & {
+  readonly password: string
+}
+
+export const PasswordRequirements = ({ className, password, ...props }: Readonly<PasswordRequirementsProps>): JSX.Element => {
   const t = useTranslations("auth.validations")
+
   const isLongEnough = password.length >= PASSWORD_MIN_LENGTH
 
   return (
-    <div className="flex flex-col gap-2" id={id}>
+    <div className={cn("flex flex-col gap-2", className)} {...props}>
       <ul aria-label={t("requirementsListLabel")} className="flex list-none flex-col gap-2">
         <li className="flex items-start gap-2.5">
           <span

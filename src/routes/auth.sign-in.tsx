@@ -12,10 +12,11 @@ import { searchText } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
 import { AUTH_LINK_TAGS } from "~/src/presentation/components/custom/auth/auth-link-tags"
-import { SignInPending } from "~/src/presentation/components/custom/auth/auth-pending"
-import { OAuthButtons, OAuthDivider } from "~/src/presentation/components/custom/auth/oauth-buttons"
+import { OAuthButtons } from "~/src/presentation/components/custom/auth/oauth-buttons"
+import { OAuthDivider } from "~/src/presentation/components/custom/auth/oauth-divider"
 import { SignInForm } from "~/src/presentation/components/custom/auth/sign-in-form"
 import { SignInNotice } from "~/src/presentation/components/custom/auth/sign-in-notice"
+import { SignInPending } from "~/src/presentation/components/custom/auth/sign-in-pending"
 
 import { ROUTES } from "~/src/routes"
 

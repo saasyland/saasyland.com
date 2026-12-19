@@ -12,17 +12,15 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 
 import { SignUpOrderSummaryPending } from "~/src/presentation/components/custom/app/sign-up-order-summary-pending"
-import {
-  AcceptInvitationPending,
-  AuthPending,
-  ForgotPasswordPending,
-  ResetPasswordPending,
-  SignInPending,
-  SignUpPending,
-  TwoFactorPending,
-  TwoFactorSetupPending,
-  VerifyEmailPending,
-} from "~/src/presentation/components/custom/auth/auth-pending"
+import { AcceptInvitationPending } from "~/src/presentation/components/custom/auth/accept-invitation-pending"
+import { AuthPending } from "~/src/presentation/components/custom/auth/auth-pending"
+import { ForgotPasswordPending } from "~/src/presentation/components/custom/auth/forgot-password-pending"
+import { ResetPasswordPending } from "~/src/presentation/components/custom/auth/reset-password-pending"
+import { SignInPending } from "~/src/presentation/components/custom/auth/sign-in-pending"
+import { SignUpPending } from "~/src/presentation/components/custom/auth/sign-up-pending"
+import { TwoFactorPending } from "~/src/presentation/components/custom/auth/two-factor-pending"
+import { TwoFactorSetupPending } from "~/src/presentation/components/custom/auth/two-factor-setup-pending"
+import { VerifyEmailPending } from "~/src/presentation/components/custom/auth/verify-email-pending"
 
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"

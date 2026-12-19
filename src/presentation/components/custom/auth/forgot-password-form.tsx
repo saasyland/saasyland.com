@@ -22,7 +22,8 @@ import { Field, FieldGroup, FieldLabel } from "~/src/presentation/components/sha
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { ADDRESS_TAGS } from "~/src/presentation/components/custom/address-tags"
-import { ResendLinkButton, ResendLinkStatus } from "~/src/presentation/components/custom/auth/email-link-resend"
+import { ResendLinkButton } from "~/src/presentation/components/custom/auth/resend-link-button"
+import { ResendLinkStatus } from "~/src/presentation/components/custom/auth/resend-link-status"
 import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 import { ROUTES } from "~/src/routes"
@@ -30,13 +31,13 @@ import { ROUTES } from "~/src/routes"
 export const ForgotPasswordForm = (): JSX.Element => {
   const t = useTranslations("pages.auth.forgot-password")
   const prefilledEmail = usePrefilledEmail()
-  const [requestedFor, setRequestedFor] = useState<string>()
+  const resetLink = useEmailLinkResend(requestPasswordResetMutation)
+  const [isChangingEmail, setIsChangingEmail] = useState(false)
 
   const { hrefWithRedirect } = useAuthRedirect()
-  const resetLink = useEmailLinkResend(requestPasswordResetMutation)
 
   const request = (email: string) => {
-    setRequestedFor(email)
+    setIsChangingEmail(false)
     resetLink.send({ email, redirectTo: hrefWithRedirect(ROUTES.AUTH.RESET_PASSWORD) })
   }
 
@@ -51,7 +52,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
     validators: { onChange: verificationZodSchemas.forgotPassword },
   })
 
-  if (requestedFor !== undefined && resetLink.outcome !== undefined) {
+  if (!isChangingEmail && resetLink.outcome !== undefined) {
     return (
       <form
         className="flex flex-col gap-4"
@@ -59,14 +60,18 @@ export const ForgotPasswordForm = (): JSX.Element => {
         noValidate
         onSubmit={(event) => {
           event.preventDefault()
-          request(requestedFor)
+          request(form.state.values.email)
         }}
       >
         <div className="flex items-start gap-3 rounded-lg border border-border bg-card px-4 py-3">
           <MailCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-ring" strokeWidth={2} />
-          <p className="text-body-sm text-pretty text-muted-foreground">
-            {t.rich("sent.description", { ...ADDRESS_TAGS, email: requestedFor, hours: EMAIL_LINK_LIFETIME_HOURS })}
-          </p>
+          <form.Subscribe selector={(state) => state.values.email}>
+            {(email) => (
+              <p className="text-body-sm text-pretty text-muted-foreground">
+                {t.rich("sent.description", { ...ADDRESS_TAGS, email, hours: EMAIL_LINK_LIFETIME_HOURS })}
+              </p>
+            )}
+          </form.Subscribe>
         </div>
         <ResendLinkButton className="w-full" cooldownSeconds={resetLink.cooldownSeconds} isPending={resetLink.isPending} variant="outline">
           {t("sent.resend")}
@@ -76,7 +81,7 @@ export const ForgotPasswordForm = (): JSX.Element => {
           className="h-11 px-5 text-body-sm"
           onPress={() => {
             form.setFieldValue("email", "", { dontUpdateMeta: true, dontValidate: true })
-            setRequestedFor(undefined)
+            setIsChangingEmail(true)
           }}
           variant="ghost"
         >

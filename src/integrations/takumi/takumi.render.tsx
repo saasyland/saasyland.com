@@ -12,7 +12,10 @@ import { SITE_ICONS, SOCIAL_IMAGE } from "~/src/modules/_core/constants/seo"
 
 import { icoFile } from "~/src/lib/site-icons"
 
-import { LogoCard, MarkCard, PageCard, SiteCard } from "~/src/presentation/social-card"
+import { LogoCard } from "~/src/presentation/social-cards/logo-card"
+import { MarkCard } from "~/src/presentation/social-cards/mark-card"
+import { PageCard } from "~/src/presentation/social-cards/page-card"
+import { SiteCard } from "~/src/presentation/social-cards/site-card"
 
 const STYLESHEET = "src/presentation/styles/globals.css"
 

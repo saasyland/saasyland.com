@@ -138,10 +138,30 @@ export const HAND_TYPED_PROPS_FILES = [
   "src/presentation/components/custom/video-player.tsx",
   "src/presentation/components/custom/withdrawal-form.tsx",
   "src/presentation/components/custom/withdrawal-link.tsx",
+  "src/presentation/components/shadcn/combobox.tsx",
+  "src/presentation/components/shadcn/context-menu.tsx",
+  "src/presentation/components/shadcn/dropdown-menu.tsx",
+  "src/presentation/components/shadcn/select.tsx",
+  "src/presentation/components/shadcn/switch.tsx",
+  "src/presentation/components/shadcn/tabs.tsx",
+  "src/presentation/components/shadcn/tooltip.tsx",
   "src/presentation/emails/email-button.tsx",
   "src/presentation/emails/email-heading.tsx",
   "src/presentation/emails/email-layout.tsx",
   "src/presentation/emails/email-paragraph.tsx",
+] as const
+
+export const UPSTREAM_SHAPED_PRIMITIVES = [
+  "accordion",
+  "alert-dialog",
+  "breadcrumb",
+  "button",
+  "dialog",
+  "popover",
+  "progress",
+  "sheet",
+  "slider",
+  "toggle-group",
 ] as const
 
 export const HOOK_REGISTERING_TESTS = [

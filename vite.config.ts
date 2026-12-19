@@ -328,7 +328,7 @@ const lint = {
       rules: { "code-style/dom-only-refs": "error" },
     },
     {
-      files: ["src/presentation/components/custom/**", "src/presentation/emails/**"],
+      files: ["src/presentation/components/**", "src/presentation/emails/**"],
       rules: { "code-style/no-hand-typed-dom-props": "error" },
     },
     {

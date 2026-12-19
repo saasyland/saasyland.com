@@ -7,6 +7,7 @@ import {
   OWN_SIGNATURE_FILES,
   PASS_THROUGH_FILES,
   SYNC_NODE_MODULES,
+  UPSTREAM_SHAPED_PRIMITIVES,
   VALUE_REF_FILES,
 } from "./exception-files.ts"
 
@@ -622,6 +623,12 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     rule: "code-style/no-hand-typed-dom-props",
     scope: HAND_TYPED_PROPS_FILES,
   },
+  ...UPSTREAM_SHAPED_PRIMITIVES.map((name): LintException => ({
+    criterion: LINT_CRITERION.FALSE_POSITIVES,
+    reason: `shadcn-${name}-props`,
+    rule: "code-style/no-hand-typed-dom-props",
+    scope: [`src/presentation/components/shadcn/${name}.tsx`],
+  })),
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     options: [{ paths: [FORWARD_REF_IMPORT] }],

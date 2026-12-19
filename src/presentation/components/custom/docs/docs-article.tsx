@@ -24,7 +24,7 @@ export const DocsArticle = ({ children, description, footer, title, toc, tocTitl
     <div className="hidden" id="nd-toc-column" />
     <DocsPage
       slots={SLOTS}
-      tableOfContent={{ enabled: toc.length > 0, ...(tocTitle !== undefined && { header: tocTitle }) }}
+      tableOfContent={{ enabled: toc.length > 0, header: tocTitle }}
       tableOfContentPopover={TABLE_OF_CONTENTS_POPOVER}
       toc={toc}
     >

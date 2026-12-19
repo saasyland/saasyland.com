@@ -114,7 +114,7 @@ export const Route = createFileRoute("/_site/_marketing/blog/page/$page")({
   },
 
   head: ({ loaderData, match }) => {
-    if (isNotFound(match.error) || loaderData === undefined) {
+    if (isNotFound(match.error) || !loaderData) {
       return notFoundHead(getCurrentLocale())
     }
 

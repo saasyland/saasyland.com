@@ -1,22 +1,32 @@
-import { Suspense } from "react"
-
-import { screen } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { RouterProvider, createRootRoute, createRoute } from "@tanstack/react-router"
+import { render, screen } from "@testing-library/react"
 import { expect, it } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
+import { createTestRouter } from "~/src/platform/testing/lib/render"
 
 import { preloadBlogContent } from "~/src/lib/blog-content"
 
 import { BlogContent } from "~/src/presentation/components/custom/blog/blog-content"
 
-it("renders blog MDX through the shared component map", async () => {
-  await preloadBlogContent("post.mdx")
-  renderWithRouter({
-    ui: (
-      <Suspense>
-        <BlogContent path="post.mdx" />
-      </Suspense>
-    ),
-  })
+const PATH = "post.mdx"
+
+const rootRoute = createRootRoute()
+
+const postRoute = createRoute({
+  component: BlogContent,
+  getParentRoute: () => rootRoute,
+  loader: () => ({ post: { path: PATH } }),
+  path: "/_site/_marketing/blog/$",
+})
+
+it("renders the post that its route loaded through the shared component map", async () => {
+  await preloadBlogContent(PATH)
+  render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider router={createTestRouter({ path: "/_site/_marketing/blog/post", routeTree: rootRoute.addChildren([postRoute]) })} />
+    </QueryClientProvider>,
+  )
+
   expect(await screen.findByText("Compiled MDX body")).toBeInTheDocument()
 })

@@ -10,12 +10,12 @@ import { useHighlight } from "~/src/hooks/use-highlight"
 const HIDDEN = { opacity: 0 }
 const SHOWN = { opacity: 1 }
 
-export const HighlightGlow = ({ id }: { readonly id: string }): JSX.Element => {
+export const HighlightGlow = ({ itemId }: { readonly itemId: string }): JSX.Element => {
   const { lit, name } = useHighlight()
 
   return (
     <AnimatePresence>
-      {lit === id && (
+      {lit === itemId && (
         <m.div
           animate={SHOWN}
           aria-hidden

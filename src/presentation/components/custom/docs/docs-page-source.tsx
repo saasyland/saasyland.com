@@ -1,8 +1,10 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import type { DocsPage } from "~/src/integrations/fumadocs/fumadocs.indexes"
+
+import { timeTag } from "~/src/presentation/theme/rich-text-tags"
 
 import { APP_GITHUB_URL } from "~/src/presentation/branding"
 
@@ -12,22 +14,17 @@ interface DocsPageSourceProps {
   readonly page: Pick<DocsPage, "modified" | "path">
 }
 
-export const DocsPageSource = ({ page: { modified, path } }: DocsPageSourceProps): JSX.Element => {
+export const DocsPageSource = ({ page: { modified = "", path } }: DocsPageSourceProps): JSX.Element => {
   const t = useTranslations("fumadocs")
   const format = useFormatter()
 
   return (
     <p className="mt-12 flex flex-wrap gap-x-6 gap-y-2 text-sm text-fd-muted-foreground [&_a]:underline [&_a]:decoration-fd-muted-foreground/40 [&_a]:underline-offset-4 [&_a]:transition-colors [&_a]:hover:text-fd-foreground [&_a]:hover:decoration-current [&_a]:motion-reduce:transition-none">
-      {modified !== undefined && (
+      {modified.length > 0 && (
         <span>
           {t.rich("page.updated", {
             date: format.dateTime(new Date(modified), "calendarDate", { month: "long" }),
-
-            time: (chunks: ReactNode) => (
-              <time className="tabular-nums" dateTime={modified}>
-                {chunks}
-              </time>
-            ),
+            time: timeTag(modified),
           })}
         </span>
       )}

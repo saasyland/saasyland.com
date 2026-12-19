@@ -16,7 +16,7 @@ const ChangelogPage = (): JSX.Element => {
     <>
       <StructuredData data={docsStructuredData(page)} />
       <Suspense fallback={<DocsPagePending />} key={page.path}>
-        <ChangelogPageContent description={page.description} path={page.path} title={page.title} toc={page.toc} />
+        <ChangelogPageContent />
       </Suspense>
     </>
   )

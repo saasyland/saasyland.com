@@ -8,7 +8,7 @@ const loaded = new Map<string, ChangelogContent>()
 
 export const loadChangelogContent = (path: string): Promise<ChangelogContent> => {
   const started = loading.get(path) ?? pageImports.get(path)?.()
-  if (started === undefined) {
+  if (!started) {
     throw new Error(`No changelog page at ${path}`)
   }
 

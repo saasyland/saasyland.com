@@ -102,7 +102,7 @@ const BlogPostPage = (): JSX.Element => {
             <RootProvider i18n={i18n} search={SEARCH} theme={THEME}>
               <Suspense fallback={<PostBodyPending />}>
                 <div className="typeset typeset-article">
-                  <BlogContent path={post.path} />
+                  <BlogContent />
                 </div>
               </Suspense>
             </RootProvider>

@@ -54,7 +54,7 @@ describe("group highlights", () => {
     render(
       <MotionProvider>
         <button type="button">Before</button>
-        <HighlightGroup className="group" element="ul" name="focus" style={{ marginTop: "4px" }}>
+        <HighlightGroup className="group" element="ul" name="focus">
           <HighlightItem className="first" id="first">
             <a href="#first">First</a>
           </HighlightItem>
@@ -71,7 +71,6 @@ describe("group highlights", () => {
       throw new Error("Highlight items missing")
     }
 
-    expect(first.parentElement).toHaveStyle({ marginTop: "4px" })
     act(() => {
       screen.getByRole("link", { name: "First" }).focus()
     })

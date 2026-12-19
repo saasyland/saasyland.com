@@ -1,12 +1,14 @@
-import { Suspense } from "react"
+import { type JSX, Suspense } from "react"
 
 import { DocsLayout } from "@fumadocs/base-ui/layouts/docs"
 import { RootProvider } from "@fumadocs/base-ui/provider/tanstack"
-import { act, screen } from "@testing-library/react"
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
+import { RouterProvider, createRootRoute, createRoute } from "@tanstack/react-router"
+import { act, render, screen } from "@testing-library/react"
 import { IntlProvider } from "use-intl"
 import { afterEach, beforeEach, expect, it, vi } from "vite-plus/test"
 
-import { renderWithRouter } from "~/src/platform/testing/lib/render"
+import { createTestRouter } from "~/src/platform/testing/lib/render"
 
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
@@ -50,20 +52,35 @@ afterEach(() => {
   Reflect.deleteProperty(Element.prototype, "getAnimations")
 })
 
-const renderPage = (path: string) =>
-  renderWithRouter({
-    ui: (
-      <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
-        <RootProvider theme={{ enabled: false }}>
-          <DocsLayout tree={{ children: [], name: "Docs" }}>
-            <Suspense>
-              <ChangelogPageContent {...PAGE} path={path} />
-            </Suspense>
-          </DocsLayout>
-        </RootProvider>
-      </IntlProvider>
-    ),
+const ChangelogPage = (): JSX.Element => (
+  <IntlProvider locale="en-US" messages={getTestMessages("en-US")} timeZone="UTC">
+    <RootProvider theme={{ enabled: false }}>
+      <DocsLayout tree={{ children: [], name: "Docs" }}>
+        <Suspense>
+          <ChangelogPageContent />
+        </Suspense>
+      </DocsLayout>
+    </RootProvider>
+  </IntlProvider>
+)
+
+const renderPage = (path: string) => {
+  const rootRoute = createRootRoute()
+  const pageRoute = createRoute({
+    component: ChangelogPage,
+    getParentRoute: () => rootRoute,
+    loader: () => ({ ...PAGE, path }),
+    path: "/_site/docs/project/changelog/page/$page",
   })
+
+  return render(
+    <QueryClientProvider client={new QueryClient()}>
+      <RouterProvider
+        router={createTestRouter({ path: "/_site/docs/project/changelog/page/2", routeTree: rootRoute.addChildren([pageRoute]) })}
+      />
+    </QueryClientProvider>,
+  )
+}
 
 it("renders an older page of the changelog in the docs article with its title, its description, its days and the list of every day", async () => {
   await preloadChangelogContent(PATH)
@@ -82,5 +99,5 @@ it("renders an older page of the changelog in the docs article with its title, i
 it("loads a page that its route did not preload while its section waits", async () => {
   await act(() => renderPage("en-US/3.mdx"))
 
-  expect(screen.getByText("Changes of page 3")).toBeInTheDocument()
+  expect(await screen.findByText("Changes of page 3")).toBeInTheDocument()
 })

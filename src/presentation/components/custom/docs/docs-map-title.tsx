@@ -8,7 +8,7 @@ import { DocsTreeLink } from "~/src/presentation/components/custom/docs/docs-tre
 
 export const DocsMapTitle = ({ folder }: { readonly folder: Folder }): ReactNode => {
   const page = folderIndexPage(folder)
-  if (page === undefined) {
+  if (!page) {
     return folder.name
   }
 

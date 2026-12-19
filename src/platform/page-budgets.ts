@@ -25,7 +25,7 @@ import { BLOG_ARCHIVE } from "~/src/data/blog"
 
 import { ROUTES } from "~/src/routes"
 
-const SCRIPT_PATH = new RegExp(`${BUILD_FILES_PATH_PREFIX}[^"'\\s)]+\\.js`, "gu")
+const SCRIPT_PATH = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[^"'\s)]+\.js`, "gu")
 const ROUTER_STATE = "$_TSR.router="
 const MESSAGE_QUERY = `["${MESSAGES_QUERY_KEY}",`
 const PATH_SEPARATOR = "/"

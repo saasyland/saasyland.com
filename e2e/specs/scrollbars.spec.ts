@@ -1,5 +1,8 @@
 import type { Locator, Page } from "@playwright/test"
 
+import localeSwitcherMessages from "~/messages/en-US/components.custom.locale-switcher.json" with { type: "json" }
+import { I18N } from "~/src/integrations/use-intl/i18n.config"
+import { getLocaleName } from "~/src/modules/_core/utils/locale"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { MENU_WINDOW_WIDTH } from "~/e2e/data/viewports"
@@ -115,7 +118,13 @@ test("opening the docs search leaves the docs page in place", async ({ appPage, 
 
 test("opening the language select leaves the docs page in place", async ({ appPage, page }) => {
   await openScrollingPage({ pageFixtures: { appPage, page }, path: ROUTES.DOCS.INDEX })
-  await expectPageToStayWhileOpen({ page, trigger: page.getByRole("button", { name: /Choose a language/u }), overlay: page.getByRole("listbox") })
+  await expectPageToStayWhileOpen({
+    page,
+    trigger: page
+      .getByRole("complementary")
+      .getByRole("button", { exact: true, name: `${getLocaleName(I18N.DEFAULT_LOCALE)} ${localeSwitcherMessages.label}` }),
+    overlay: page.getByRole("listbox"),
+  })
 })
 
 test("opening and closing the site menu leaves the page in place", async ({ appPage, page }) => {

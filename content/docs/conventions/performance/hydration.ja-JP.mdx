@@ -32,6 +32,10 @@ metaTitle: "パフォーマンス：レンダリングとハイドレーショ�
 
 ドキュメントのサイドバーは、下端のフッターにある `LocaleSelect` と `ThemeSwitch` で終わるため、フッターは上に向かって伸びます。Chromium が言語の欄の後、テーマの欄の前でフレームを描くと、次のフレームで言語の欄がテーマの欄の高さだけ上に動き、ドキュメントのページでの `locale-suggestion.spec.ts` のレイアウトシフトのテストが CI でときどき失敗していました。`_site.docs.tsx` はフッターを欄と同じ高さの 2 行のグリッド `grid-rows-[repeat(2,--spacing(9))]` にしているので、フッターは開始タグが解析された時点で全体の高さを持ちます。`navigation.spec.ts` は言語の欄の後で切ったドキュメントのページを返し、その欄がページ全体のときと同じ位置にあることを確かめます。
 
+## ブラウザーだけが知る値は最初のフレームにある [#what-only-the-browser-knows-is-in-the-first-frame]
+
+ブラウザーに依存する値は最初の描画の前に決め、ハイドレーション後の再レンダリングでは決めません。後から決めると訪問者の目の前でページが変わるためです。`src/lib/keyboard-platform.ts` の `keyboardPlatformScript` は `localeSuggestionScript` と同じくドキュメントの head で動き、`<html>` に `data-platform` を付けます。`globals.css` の `apple` バリアントはそれを見て ⌘ か Ctrl を表示します。`DataGrid` は、固定した列がスクロールに切り替わる幅を、コンテナクエリとしてテーブルの隣に書きます（[データグリッド](/docs/ui/data-grid)）。`admin-command-palette.spec.ts` と `text-layout.spec.ts` は、スクリプトを止めた状態とハイドレーション後の状態でページを 1 回ずつ読み込み、両者が違うと失敗します。
+
 ## コントロールはページのハイドレーション前から動作する [#controls-work-before-the-page-hydrates]
 
 プリレンダリングされたページは、スクリプトが動くよりずっと前にコントロールを表示します。saasyland.com で Lighthouse の低速 4G を使い、CPU を 4 倍に減速した条件では、ランディングページはナビゲーション開始から 1.3 秒でメニューボタンを表示し、6.3 秒でそれをハイドレートしました。動作が React の中にあるコントロールはその間何もせず、押しても反応しません。次のセクションの変更の前は、この間に押した 8 回のうち 8 回とも何も開きませんでした。

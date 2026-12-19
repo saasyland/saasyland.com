@@ -154,7 +154,7 @@ describe("data grid column menu", () => {
     )
     await user.click(screen.getByRole("menuitem", { name: column.pinStart }))
     expect(headerNames()).toStrictEqual(["", "Name", "Age", "Team", "Role", "Profile"])
-    expect(header("Age")).toHaveStyle({ insetInlineStart: "220px" })
+    expect(header("Age")).toHaveStyle({ "--grid-pin-inset": "220px" })
     expect(announced()).toBe("Age pinned to the left.")
 
     const menu = await openColumnMenu({ name: "Age", user })
@@ -171,7 +171,7 @@ describe("data grid column menu", () => {
 
     await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.pinEnd }))
     expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Profile", "Age"])
-    expect(header("Age")).toHaveStyle({ insetInlineEnd: "0px" })
+    expect(header("Age")).toHaveStyle({ "--grid-pin-inset": "0px" })
     expect(announced()).toBe("Age pinned to the right.")
 
     await user.click(within(await openColumnMenu({ name: "Age", user })).getByRole("menuitem", { name: column.unpin }))

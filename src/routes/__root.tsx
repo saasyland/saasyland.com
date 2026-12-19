@@ -20,6 +20,7 @@ import { getLocaleDirection } from "~/src/modules/_core/utils/locale"
 
 import { THEME } from "~/src/presentation/theme"
 
+import { keyboardPlatformScript } from "~/src/lib/keyboard-platform"
 import { localeSuggestionScript } from "~/src/lib/locale-suggestion"
 import { restoreLostPointerDowns } from "~/src/lib/lost-pointer-down"
 import { moveFocusAfterNavigation } from "~/src/lib/navigation-focus"
@@ -66,6 +67,7 @@ const RootDocument = ({ children }: Readonly<{ children: ReactNode }>) => {
         <ScriptOnce>{import.meta.env.SSR ? pageLeavingScript() : ""}</ScriptOnce>
         <ScriptOnce>{import.meta.env.SSR ? missingFileRecoveryScript() : ""}</ScriptOnce>
         <ScriptOnce>{import.meta.env.SSR ? localeSuggestionScript() : ""}</ScriptOnce>
+        <ScriptOnce>{import.meta.env.SSR ? keyboardPlatformScript() : ""}</ScriptOnce>
         <ThemeScript {...ssr} defaultTheme={THEME.DEFAULT_THEME} storage="cookie" storageKey={THEME.COOKIE_NAME} />
         <style id={PRESS_STYLE.id}>{PRESS_STYLE.css}</style>
         <DocumentHead />

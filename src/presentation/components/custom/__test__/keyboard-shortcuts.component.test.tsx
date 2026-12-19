@@ -27,8 +27,7 @@ const renderListener = () =>
 afterEach(() => vi.restoreAllMocks())
 
 describe("keyboard shortcuts", () => {
-  it("opens on ? with every shortcut of both areas, grouped by where it works, the modifier of the visitor's platform included", async () => {
-    vi.spyOn(globalThis.navigator, "userAgent", "get").mockReturnValue("Mozilla/5.0 (X11; Linux x86_64)")
+  it("opens on ? with every shortcut of both areas, grouped by where it works, with both modifiers for the platform's stylesheet variant to choose from", async () => {
     renderListener()
 
     fireEvent.keyDown(document.body, { key: "?" })
@@ -49,7 +48,7 @@ describe("keyboard shortcuts", () => {
     expect(within(palette).getAllByRole("term")).toHaveLength(
       KEYBOARD_SHORTCUTS.filter(({ scope }) => scope === SHORTCUT_SCOPE.PALETTE).length,
     )
-    expect(within(anywhere).getAllByRole("definition").at(0)).toHaveTextContent("CtrlK")
+    expect(within(anywhere).getAllByRole("definition").at(0)).toHaveTextContent("⌘CtrlK")
   })
 
   it("leaves ? alone in a text field and with a modifier", () => {

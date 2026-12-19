@@ -5,7 +5,6 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { controlTimers, passTime } from "~/src/platform/testing/lib/clock"
 import { fill } from "~/src/platform/testing/lib/fill"
-import { reportElementSize } from "~/src/platform/testing/lib/resize-observer"
 
 import { DATA_GRID_TYPING_DELAY_MS } from "~/src/integrations/tanstack-table/table.features"
 import { matchableText, matchedText } from "~/src/integrations/use-intl/__test__/fixtures/messages"
@@ -44,15 +43,7 @@ const MANY_PEOPLE: Person[] = Array.from({ length: 23 }, (_, index) => ({
 
 const COLUMN_WIDTH = 176
 
-const VISIBLE_COLUMNS = 5
-
 const PINNED_COLUMNS = 2
-
-const GRID_HEIGHT = 480
-
-const reportGridWidth = (width: number): void => {
-  reportElementSize({ height: GRID_HEIGHT, width })
-}
 
 const pinnedCells = (): string[] =>
   within(bodyRows()[0] ?? document.body)
@@ -90,27 +81,15 @@ describe("data grid", () => {
     expect(bodyRows().map((row) => row.getAttribute("aria-rowindex"))).toStrictEqual(["2", "3", "4"])
   })
 
-  it.each([
-    { case: "leave the others room to scroll", width: PINNED_COLUMNS * COLUMN_WIDTH + DATA_GRID_MIN_SCROLL_WIDTH },
-    { case: "fit with every other column", width: VISIBLE_COLUMNS * COLUMN_WIDTH },
-  ])("keeps its pinned columns in place while they $case", ({ width }) => {
-    reportGridWidth(width)
+  it("renders its pinned columns pinned whatever its width, with a container rule that lets them scroll below the width that leaves the others room", () => {
     renderGrid()
 
     expect(pinnedCells()).toStrictEqual(["Ada", "Open"])
-    expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveStyle({ insetInlineStart: "0px" })
-    expect(screen.getByRole("columnheader", { name: /^Profile/u })).toHaveStyle({ insetInlineEnd: "0px" })
-  })
-
-  it("lets every column scroll in a grid too narrow to keep its pinned columns beside the room the others need", () => {
-    reportGridWidth(PINNED_COLUMNS * COLUMN_WIDTH + DATA_GRID_MIN_SCROLL_WIDTH - 1)
-    renderGrid()
-
-    expect(pinnedCells()).toStrictEqual([])
-    expect(headerNames()).toStrictEqual(["Name", "Team", "Role", "Age", "Profile"])
-    expect(screen.getByRole("columnheader", { name: /^Name/u }).style.insetInlineStart).toBe("")
-    expect(screen.getByRole("columnheader", { name: /^Profile/u }).style.insetInlineEnd).toBe("")
-    expect(within(bodyRows()[0] ?? document.body).getByRole("cell", { name: "Ada" })).not.toHaveClass("bg-card")
+    expect(screen.getByRole("columnheader", { name: /^Name/u })).toHaveStyle({ "--grid-pin-inset": "0px" })
+    expect(screen.getByRole("columnheader", { name: /^Profile/u })).toHaveStyle({ "--grid-pin-inset": "0px" })
+    expect(screen.getByRole("table").closest("[data-grid-id]")?.querySelector("style")?.textContent).toContain(
+      `@container grid (width < ${String(PINNED_COLUMNS * COLUMN_WIDTH + DATA_GRID_MIN_SCROLL_WIDTH)}px)`,
+    )
   })
 
   it("sorts by a column both ways and reports the order to screen readers", async () => {

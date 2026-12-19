@@ -2,7 +2,7 @@ import { type JSX, useId } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
+import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 
 import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
 
@@ -10,9 +10,10 @@ import { countBlogTags } from "~/src/lib/blog-archive"
 
 import { PostFinderTopicGroup } from "~/src/presentation/components/custom/blog/post-finder-topic-group"
 
-export const PostFinderTopicOptions = ({ posts }: { readonly posts: readonly BlogPostSummary[] }): JSX.Element => {
+export const PostFinderTopicOptions = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
   const labelId = useId()
+  const posts = useBlogPosts()
 
   return (
     <div className="shrink-0">

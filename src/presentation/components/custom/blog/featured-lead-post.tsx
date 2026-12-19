@@ -12,6 +12,7 @@ import { blogPostLink } from "~/src/lib/blog-link"
 import { cn } from "~/src/lib/cn"
 
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
+import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 import { PostTags } from "~/src/presentation/components/custom/blog/post-tags"
 
@@ -25,7 +26,9 @@ export const FeaturedLeadPost = ({ post }: { readonly post: BlogPostSummary }): 
         <span aria-hidden className="absolute inset-0 hidden bg-linear-to-r from-transparent via-transparent to-card/80 xl:block" />
       </div>
       <div className="flex flex-col p-7 md:p-10">
-        <PostFacts isUpdated={isRevised(post)} post={post} />
+        <PostFacts readingTimeMinutes={post.readingTimeMinutes}>
+          <PostDate isUpdated={isRevised(post)} post={post} />
+        </PostFacts>
         <h3 className="mt-5 text-headline-support text-balance text-foreground">
           <Link className={POST_CARD_CLASSES.TITLE_LINK} {...blogPostLink(post.url)}>
             {post.title}

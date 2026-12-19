@@ -4,8 +4,6 @@ import { SearchIcon, X } from "lucide-react"
 import { SearchField } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-
 import { useBlogView } from "~/src/hooks/use-blog-view"
 import { useSearchDraft } from "~/src/hooks/use-search-draft"
 
@@ -18,7 +16,7 @@ import { BLOG_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/p
 import { PostFinderSortOptions } from "~/src/presentation/components/custom/blog/post-finder-sort-options"
 import { PostFinderTopicPreview } from "~/src/presentation/components/custom/blog/post-finder-topic-preview"
 
-export const PostFinder = ({ posts }: { readonly posts: readonly BlogPostSummary[] }): JSX.Element => {
+export const PostFinder = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
 
   const { isIndex, update, view } = useBlogView()
@@ -68,15 +66,14 @@ export const PostFinder = ({ posts }: { readonly posts: readonly BlogPostSummary
             onShowResults={() => {
               searchFor(draft)
             }}
-            posts={posts}
             query={draft}
           />
         </div>
         <PostFinderActiveFilters />
         <div className={BLOG_FINDER_CLASSES.BODY}>
           <PostFinderSortOptions />
-          <PostFinderTopicPreview posts={posts} />
-          <PostFinderIndex posts={posts} query={draft} />
+          <PostFinderTopicPreview />
+          <PostFinderIndex query={draft} />
         </div>
       </div>
     </aside>

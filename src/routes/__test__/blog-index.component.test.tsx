@@ -348,7 +348,7 @@ describe("the server-rendered blog index", () => {
     const html = renderToString(
       <IntlProvider formats={I18N.FORMATS} locale="en-US" messages={getTestMessages("en-US")} timeZone={I18N.DEFAULT_TIMEZONE}>
         <RouterContextProvider router={router}>
-          <PostFinderLayout posts={ARCHIVE}>
+          <PostFinderLayout>
             <PostArchive />
           </PostFinderLayout>
         </RouterContextProvider>

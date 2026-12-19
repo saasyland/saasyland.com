@@ -3,8 +3,6 @@ import type { JSX } from "react"
 import { SlidersHorizontal } from "lucide-react"
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-
 import { useBlogMatches } from "~/src/hooks/use-blog-matches"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
@@ -21,15 +19,14 @@ import { PostFinderTopicOptions } from "~/src/presentation/components/custom/blo
 
 interface PostFinderFiltersSheetProps {
   readonly onShowResults: () => void
-  readonly posts: readonly BlogPostSummary[]
   readonly query: string
 }
 
-export const PostFinderFiltersSheet = ({ onShowResults, posts, query }: PostFinderFiltersSheetProps): JSX.Element => {
+export const PostFinderFiltersSheet = ({ onShowResults, query }: PostFinderFiltersSheetProps): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
 
   const { clear, view } = useBlogView()
-  const { isFiltered, matches } = useBlogMatches({ posts, query })
+  const { isFiltered, matches } = useBlogMatches(query)
 
   const active = Number(view.tag !== undefined) + Number(view.sort !== BLOG_SORT.NEWEST)
 
@@ -63,7 +60,7 @@ export const PostFinderFiltersSheet = ({ onShowResults, posts, query }: PostFind
         </SheetHeader>
         <div className="flex min-h-0 flex-1 flex-col gap-8 overflow-y-auto overscroll-contain px-6 py-6">
           <PostFinderSortOptions />
-          <PostFinderTopicOptions posts={posts} />
+          <PostFinderTopicOptions />
         </div>
         <SheetFooter className="flex-row gap-3 border-t border-border px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           <Button className="h-11 flex-1 cursor-pointer" isDisabled={!isFiltered && active === 0} onPress={clear} variant="outline">

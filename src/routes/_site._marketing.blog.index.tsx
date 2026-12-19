@@ -66,7 +66,7 @@ const BlogIndexPage = (): JSX.Element => {
       )}
 
       {posts.length > 0 && (
-        <PostFinderLayout posts={posts}>
+        <PostFinderLayout>
           <div className="flex flex-col gap-20 md:gap-28">
             <FeaturedPosts />
             <RecentPosts />

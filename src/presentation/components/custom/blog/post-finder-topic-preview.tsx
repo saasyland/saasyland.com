@@ -4,8 +4,7 @@ import { ChevronRight } from "lucide-react"
 import { Dialog } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-
+import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { BLOG_FINDER_TOPICS } from "~/src/data/blog"
@@ -18,10 +17,11 @@ import { Popover, PopoverTrigger } from "~/src/presentation/components/shadcn/po
 
 import { PostFinderTopicGroup } from "~/src/presentation/components/custom/blog/post-finder-topic-group"
 
-export const PostFinderTopicPreview = ({ posts }: { readonly posts: readonly BlogPostSummary[] }): JSX.Element => {
+export const PostFinderTopicPreview = (): JSX.Element => {
   const t = useTranslations("pages.blog.archive")
   const labelId = useId()
   const allLabelId = useId()
+  const posts = useBlogPosts()
 
   const { view } = useBlogView()
 

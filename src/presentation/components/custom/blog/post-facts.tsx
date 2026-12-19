@@ -1,26 +1,21 @@
-import type { JSX } from "react"
+import type { JSX, PropsWithChildren } from "react"
 
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-
-import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
-
-interface PostFactsProps {
-  readonly isUpdated?: boolean
-  readonly post: Pick<BlogPostSummary, "date" | "readingTimeMinutes" | "updated">
+interface PostFactsProps extends PropsWithChildren {
+  readonly readingTimeMinutes: number
 }
 
-export const PostFacts = ({ isUpdated = false, post }: PostFactsProps): JSX.Element => {
+export const PostFacts = ({ children, readingTimeMinutes }: PostFactsProps): JSX.Element => {
   const t = useTranslations("pages.blog.post")
 
   return (
     <p className="text-spec text-muted-foreground tabular-nums">
-      <PostDate isUpdated={isUpdated} post={post} />
+      {children}
       <span aria-hidden className="mx-2 text-border">
         ·
       </span>
-      <span className="whitespace-nowrap">{t("readingTime", { minutes: post.readingTimeMinutes })}</span>
+      <span className="whitespace-nowrap">{t("readingTime", { minutes: readingTimeMinutes })}</span>
     </p>
   )
 }

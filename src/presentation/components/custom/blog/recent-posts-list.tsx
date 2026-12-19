@@ -5,6 +5,7 @@ import { useTranslations } from "use-intl/react"
 
 import { blogPostLink } from "~/src/lib/blog-link"
 
+import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 
 const route = getRouteApi("/_site/_marketing/blog/")
@@ -32,7 +33,9 @@ export const RecentPostsList = ({ list }: RecentPostsListProps): JSX.Element | u
       <ol className="mt-6 divide-y divide-border border-t border-border">
         {posts.map((post) => (
           <li className="group relative py-5" key={post.url}>
-            <PostFacts isUpdated={isUpdated} post={post} />
+            <PostFacts readingTimeMinutes={post.readingTimeMinutes}>
+              <PostDate isUpdated={isUpdated} post={post} />
+            </PostFacts>
             <h3 className="mt-2 text-title text-balance text-foreground decoration-border underline-offset-4 group-hover:underline">
               <Link
                 className="after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-ring"

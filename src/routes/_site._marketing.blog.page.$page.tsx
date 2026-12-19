@@ -30,7 +30,7 @@ import { StructuredData } from "~/src/presentation/components/custom/structured-
 const BlogArchivePage = (): JSX.Element => {
   const t = useTranslations("pages.blog")
 
-  const { blogTitle, listed, locale, metadata, offset, page, pages, posts, total } = Route.useLoaderData()
+  const { blogTitle, listed, locale, metadata, offset, page, pages, total } = Route.useLoaderData()
 
   const structuredData = buildBlogArchiveStructuredData({
     blogTitle,
@@ -46,7 +46,7 @@ const BlogArchivePage = (): JSX.Element => {
   return (
     <ContentPage lead={t("archive.pageLead", { page, pages, total })} title={t("archive.pageHeading", { page })}>
       <StructuredData data={structuredData} />
-      <PostFinderLayout posts={posts}>
+      <PostFinderLayout>
         <section aria-labelledby="archive-posts">
           <h2 className="sr-only" id="archive-posts">
             {t("archive.title")}

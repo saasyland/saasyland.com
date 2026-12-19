@@ -2,26 +2,25 @@ import { type JSX, useId } from "react"
 
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-
 import { useBlogMatches } from "~/src/hooks/use-blog-matches"
+import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 
 import { POST_FINDER_CLASSES } from "~/src/presentation/theme/blog"
 
 import { BLOG_FINDER_CLASSES } from "~/src/presentation/components/custom/blog/post-finder-pending"
-import { PostRailList } from "~/src/presentation/components/custom/blog/post-rail"
+import { PostRailList } from "~/src/presentation/components/custom/blog/post-rail-list"
 
 interface PostFinderIndexProps {
-  readonly posts: readonly BlogPostSummary[]
   readonly query: string
 }
 
-export const PostFinderIndex = ({ posts, query }: PostFinderIndexProps): JSX.Element => {
+export const PostFinderIndex = ({ query }: PostFinderIndexProps): JSX.Element => {
   const t = useTranslations("pages.blog")
   const format = useFormatter()
   const titleId = useId()
+  const posts = useBlogPosts()
 
-  const { isFiltered, matches } = useBlogMatches({ posts, query })
+  const { isFiltered, matches } = useBlogMatches(query)
 
   return (
     <nav aria-labelledby={titleId} className={BLOG_FINDER_CLASSES.INDEX}>

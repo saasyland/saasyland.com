@@ -25,7 +25,7 @@ export const PostArchive = (): JSX.Element => {
   const { posts } = route.useLoaderData()
   const navigate = route.useNavigate()
   const { view } = useBlogView()
-  const { isFiltered, matches } = useBlogMatches({ posts, query: view.q ?? "" })
+  const { isFiltered, matches } = useBlogMatches(view.q ?? "")
 
   const loadedPages = view.page ?? BLOG_ARCHIVE.FIRST_PAGE
   const shown = matches.slice(0, loadedPages * BLOG_ARCHIVE.PAGE_SIZE)

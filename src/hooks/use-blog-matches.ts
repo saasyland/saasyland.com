@@ -1,19 +1,16 @@
 import { useTranslations } from "use-intl/react"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { useBlogPosts } from "~/src/hooks/use-blog-posts"
 import { useBlogView } from "~/src/hooks/use-blog-view"
 
 import { filterBlogPosts, sortBlogPosts } from "~/src/lib/blog-archive"
 
-interface BlogMatchesOptions {
-  readonly posts: readonly BlogPostSummary[]
-  readonly query: string
-}
-
-export const useBlogMatches = ({ posts, query }: BlogMatchesOptions) => {
+export const useBlogMatches = (query: string) => {
   const t = useTranslations("pages.blog")
+
+  const posts = useBlogPosts()
 
   const { sort, tag } = useBlogView().view
 

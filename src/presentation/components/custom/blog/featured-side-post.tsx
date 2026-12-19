@@ -10,6 +10,7 @@ import { blogPostLink } from "~/src/lib/blog-link"
 import { cn } from "~/src/lib/cn"
 
 import { PostCover } from "~/src/presentation/components/custom/blog/post-cover"
+import { PostDate } from "~/src/presentation/components/custom/blog/post-date"
 import { PostFacts } from "~/src/presentation/components/custom/blog/post-facts"
 import { PostTags } from "~/src/presentation/components/custom/blog/post-tags"
 
@@ -19,7 +20,9 @@ export const FeaturedSidePost = ({ post }: { readonly post: BlogPostSummary }): 
       <PostCover alt={post.imageAlt} className={POST_CARD_CLASSES.COVER} image={post.image} />
     </div>
     <div className="flex flex-1 flex-col p-6 md:p-8">
-      <PostFacts isUpdated={isRevised(post)} post={post} />
+      <PostFacts readingTimeMinutes={post.readingTimeMinutes}>
+        <PostDate isUpdated={isRevised(post)} post={post} />
+      </PostFacts>
       <h3 className="mt-4 text-title text-balance text-foreground md:text-lead md:font-semibold">
         <Link className={POST_CARD_CLASSES.TITLE_LINK} {...blogPostLink(post.url)}>
           {post.title}

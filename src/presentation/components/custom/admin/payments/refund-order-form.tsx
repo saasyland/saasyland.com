@@ -26,12 +26,13 @@ import { RefundCommentField } from "~/src/presentation/components/custom/admin/p
 import { RefundReasonField } from "~/src/presentation/components/custom/admin/payments/refund-reason-field"
 
 interface RefundOrderFormProps {
+  readonly idempotencyKey: string
   readonly onRefunded: () => void
   readonly orderId: string
   readonly refundable: Order["money"]
 }
 
-export const RefundOrderForm = ({ onRefunded, orderId, refundable }: RefundOrderFormProps): JSX.Element => {
+export const RefundOrderForm = ({ idempotencyKey, onRefunded, orderId, refundable }: RefundOrderFormProps): JSX.Element => {
   const t = useTranslations("pages.admin.orders.detail.refund")
   const format = useFormatter()
   const locale = useLocale()
@@ -68,7 +69,7 @@ export const RefundOrderForm = ({ onRefunded, orderId, refundable }: RefundOrder
     onSubmit: ({ value }) => {
       refund.mutate({
         ...refundTerms({ locale, refundForm: value, refundable }),
-        idempotencyKey: refund.variables?.idempotencyKey ?? crypto.randomUUID(),
+        idempotencyKey,
         orderId,
       })
     },

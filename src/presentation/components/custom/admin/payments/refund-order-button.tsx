@@ -17,6 +17,7 @@ export const RefundOrderButton = ({ orderId }: { readonly orderId: string }): JS
   const { polar } = useSuspenseQuery(orderPolarQuery({ orderId })).data
 
   const [isOpen, setIsOpen] = useState(false)
+  const [idempotencyKey, setIdempotencyKey] = useState("")
 
   if (polar.read !== POLAR_READ.AVAILABLE || polar.refundable.amount <= 0) {
     return
@@ -27,6 +28,7 @@ export const RefundOrderButton = ({ orderId }: { readonly orderId: string }): JS
       <Button
         className="h-9 gap-2"
         onPress={() => {
+          setIdempotencyKey(crypto.randomUUID())
           setIsOpen(true)
         }}
         size="sm"
@@ -37,6 +39,7 @@ export const RefundOrderButton = ({ orderId }: { readonly orderId: string }): JS
       </Button>
       <Dialog className="sm:max-w-lg" isOpen={isOpen} onOpenChange={setIsOpen}>
         <RefundOrderForm
+          idempotencyKey={idempotencyKey}
           onRefunded={() => {
             setIsOpen(false)
           }}

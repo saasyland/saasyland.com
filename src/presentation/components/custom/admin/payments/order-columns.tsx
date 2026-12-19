@@ -100,7 +100,7 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           size: ORDER_COLUMN_SIZES.discount,
         }),
         columnHelper.accessor("billingCountry", {
-          cell: ({ getValue }) => <DataGridCountryCell country={getValue()} fallback={t("pages.admin.orders.table.noCountry")} />,
+          cell: ({ getValue }) => <DataGridCountryCell country={getValue() ?? ""} fallback={t("pages.admin.orders.table.noCountry")} />,
           enableSorting: false,
           header: t("pages.admin.orders.table.headers.country"),
           id: "country",

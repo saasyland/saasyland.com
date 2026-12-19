@@ -386,6 +386,13 @@ describe("order page", () => {
     expect(polarValue(polarLabels.fields.discountName)).toHaveTextContent(detail.none)
   })
 
+  it("says no discount applied when Polar gives a code without a discount's name", async () => {
+    await renderOrder({ polar: adminPolarOrder({ discountName: undefined }) })
+
+    expect(polarValue(polarLabels.fields.discountName)).toHaveTextContent(detail.none)
+    expect(polarValue(polarLabels.fields.discountName)).not.toHaveTextContent("LAUNCH")
+  })
+
   it("keeps the saved copy and says so when Polar cannot be read, and says when no account matches", async () => {
     await renderOrder({ order: adminOrderDetail({ user: null }), polar: { read: POLAR_READ.UNAVAILABLE } })
 

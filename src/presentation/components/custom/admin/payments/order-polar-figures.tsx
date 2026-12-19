@@ -20,16 +20,23 @@ export const OrderPolarFigures = ({ live }: { readonly live: Order["polarOrder"]
 
   const given = (text: string): string => (text.length > 0 ? text : none)
 
-  const discountCode = live.discountCode ?? ""
-  const discountName = given(live.discountName ?? "")
+  const discount = (): string => {
+    const code = live.discountCode ?? ""
+    const name = live.discountName ?? ""
+
+    if (name.length > 0 && code.length > 0) {
+      return t("pages.admin.orders.discount.withCode", { code, name })
+    }
+
+    return given(name)
+  }
 
   const values: Record<PolarDetail, JSX.Element | string> = {
     billingCountry: isCountryCode(live.billingCountry) ? t(`countries.${live.billingCountry}`) : none,
     billingName: given(live.billingName ?? ""),
     customerEmail: given(live.customerEmail ?? ""),
     customerName: given(live.customerName ?? ""),
-    discountName:
-      discountCode.length > 0 ? t("pages.admin.orders.discount.withCode", { code: discountCode, name: discountName }) : discountName,
+    discountName: discount(),
     status: <OrderStatusBadge status={live.orderStatus} />,
   }
 

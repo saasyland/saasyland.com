@@ -54,8 +54,8 @@ export interface UserProfileSection extends UserProfileSectionOption {
 
 export const UserProfileSectionsPending = (): JSX.Element => (
   <>
-    {USER_PROFILE_SECTIONS.map(({ key, Pending }: UserProfileSection) => (
-      <Pending key={key} />
+    {USER_PROFILE_SECTIONS.map((section: UserProfileSection) => (
+      <section.Pending key={section.key} />
     ))}
   </>
 )

@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl/react"
 import { isCountryCode } from "~/src/modules/_core/utils/country"
 
 interface DataGridCountryCellProps {
-  readonly country: string | undefined
+  readonly country: string
   readonly fallback: ReactNode
 }
 

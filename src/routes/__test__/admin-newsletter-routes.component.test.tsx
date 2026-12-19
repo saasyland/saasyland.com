@@ -35,12 +35,10 @@ import { fixtureDate } from "~/src/presentation/components/custom/admin/__test__
 import { adminQueryClient, renderAdminPage } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { newsletterIssueRow, newsletterSubscriberRow } from "~/src/presentation/components/custom/admin/__test__/newsletter.fixtures"
 import { AdminPending } from "~/src/presentation/components/custom/admin/admin-pending"
-import {
-  AdminNewsletterComposePending,
-  AdminNewsletterIssuesPending,
-  AdminNewsletterPending,
-  AdminNewsletterSubscribersPending,
-} from "~/src/presentation/components/custom/admin/newsletter-pending"
+import { AdminNewsletterComposePending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-compose-pending"
+import { AdminNewsletterIssuesPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-issues-pending"
+import { AdminNewsletterPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-pending"
+import { AdminNewsletterSubscribersPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-subscribers-pending"
 
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json"
 import errors from "~/messages/en-US/errors.json"
@@ -424,6 +422,28 @@ describe("writing an issue", () => {
     const ids = mutations.createNewsletterIssue.mock.calls.map(([texts]) => texts.issueId)
     expect(ids).toHaveLength(2)
     expect(new Set(ids).size).toBe(1)
+  })
+
+  it("saves a retried issue under the ID of the save that failed, then sends it", async () => {
+    const { navigate, user } = renderCompose(1)
+    mutations.createNewsletterIssue.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+
+    await writeEnglishIssue(user)
+    await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: composeMessages.confirm.send }))
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
+    })
+    expect(mutations.sendNewsletterIssue).not.toHaveBeenCalled()
+
+    await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
+    await user.click(within(await screen.findByRole("alertdialog")).getByRole("button", { name: composeMessages.confirm.send }))
+    await waitFor(() => {
+      expect(navigate).toHaveBeenCalledWith({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
+    })
+    const [first, retry] = mutations.createNewsletterIssue.mock.calls.map(([texts]) => texts.issueId)
+    expect(retry).toBe(first)
+    expect(mutations.sendNewsletterIssue).toHaveBeenCalledExactlyOnceWith({ issueId: first }, expect.anything())
   })
 })
 

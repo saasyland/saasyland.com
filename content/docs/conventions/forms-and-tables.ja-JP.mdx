@@ -173,8 +173,8 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 
 - `header` は翻訳済みのラベルの文字列です。グリッドはメニュー、チップ、読み上げ、CSV のために、これをテキストとして必要とします。
 - `meta.filter` は絞り込みの種類と、選択式の場合はその選択肢を宣言します。`meta.hidden` と `meta.pinned` は既定のレイアウトを決めます。`meta.export` は CSV のテキストを書きます。
-- 各セルは同じファイル内の小さなコンポーネントで、自分の翻訳を読み込み（`StatusCell`、`CountryCell`）、アクションの場合は自分のミューテーションも持ちます。
-- 初期幅はルートのスケルトンの 1 つの定数（`payments-pending.tsx` の `ORDER_COLUMN_SIZES`）にあり、カラムはこれをインポートします。そのため、スケルトンはカラムを読み込まずに同じ幅を描きます。
+- 各セルはカラムの隣にある専用ファイル `<entity>-<column>-cell.tsx` のコンポーネントで、表示する値を prop で受け取り、自分の翻訳を読み込み、アクションの場合は自分のミューテーションも持ちます。カラムはアロー関数からセルを描画します（`newsletter-issue-columns.tsx` の `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />`）。
+- 初期幅は `src/presentation/theme/<feature>-columns.ts` の 1 つの定数（`newsletter-columns.ts` の `NEWSLETTER_ISSUE_COLUMN_SIZES`）にあり、カラムとスケルトンの両方がこれをインポートします。そのため、スケルトンはカラムを読み込まずに同じ幅を描きます。
 
 ## 関連ページ
 

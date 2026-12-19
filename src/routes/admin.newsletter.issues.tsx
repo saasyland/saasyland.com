@@ -13,7 +13,7 @@ import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminNewsletterIssuesPending } from "~/src/presentation/components/custom/admin/newsletter-pending"
+import { AdminNewsletterIssuesPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-issues-pending"
 import { NewsletterIssueActions } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-actions"
 import {
   NEWSLETTER_ISSUE_GRID_ID,

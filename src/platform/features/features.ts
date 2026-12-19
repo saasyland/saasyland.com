@@ -342,7 +342,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/routes/__test__/admin-newsletter-*",
       "src/hooks/use-newsletter-sending.ts",
       "src/presentation/components/custom/admin/newsletter/**",
-      "src/presentation/components/custom/admin/newsletter-pending.tsx",
+      "src/presentation/theme/newsletter-columns.ts",
       "src/presentation/components/custom/{newsletter-card,newsletter-form,newsletter-pending}.tsx",
       "src/presentation/components/custom/__test__/{newsletter-card,newsletter-form,newsletter-pending}.component.test.tsx",
       "src/presentation/components/custom/admin/__test__/newsletter.fixtures.ts",

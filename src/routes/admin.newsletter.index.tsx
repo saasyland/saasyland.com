@@ -13,7 +13,7 @@ import { dataGridPageSize } from "~/src/hooks/use-data-grid-preferences"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminNewsletterSubscribersPending } from "~/src/presentation/components/custom/admin/newsletter-pending"
+import { AdminNewsletterSubscribersPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-subscribers-pending"
 import {
   NEWSLETTER_SUBSCRIBER_GRID_ID,
   useNewsletterSubscriberColumns,

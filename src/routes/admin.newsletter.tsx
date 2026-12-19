@@ -9,10 +9,12 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
+import { NEWSLETTER_TABS } from "~/src/data/newsletter"
+
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 import { Tabs, TabsContent } from "~/src/presentation/components/shadcn/tabs"
 
-import { AdminNewsletterPending, NEWSLETTER_TABS } from "~/src/presentation/components/custom/admin/newsletter-pending"
+import { AdminNewsletterPending } from "~/src/presentation/components/custom/admin/newsletter/admin-newsletter-pending"
 import { NewsletterTabs } from "~/src/presentation/components/custom/admin/newsletter/newsletter-tabs"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 

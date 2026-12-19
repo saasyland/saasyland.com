@@ -173,8 +173,8 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 
 - `header` to przetłumaczona etykieta jako tekst; siatka potrzebuje jej jako tekstu do swoich menu, chipów, komunikatów dla czytników ekranu i CSV.
 - `meta.filter` deklaruje rodzaj filtra, a dla wyboru jego opcje; `meta.hidden` i `meta.pinned` ustawiają domyślny układ; `meta.export` zapisuje tekst CSV.
-- Każda komórka to mały komponent w tym samym pliku, który sam odczytuje swoje tłumaczenia (`StatusCell`, `CountryCell`), a w przypadku akcji także własne mutacje.
-- Początkowe szerokości są w jednej stałej w szkielecie trasy (`ORDER_COLUMN_SIZES` w `payments-pending.tsx`), którą importują kolumny, więc szkielet rysuje je bez ładowania kolumn.
+- Każda komórka to komponent we własnym pliku obok kolumn, `<entity>-<column>-cell.tsx`, który dostaje wyświetlaną wartość jako prop i sam odczytuje swoje tłumaczenia, a w przypadku akcji także własne mutacje. Kolumna renderuje ją z funkcji strzałkowej: `cell: ({ getValue }) => <NewsletterIssueStatusCell status={getValue()} />` w `newsletter-issue-columns.tsx`.
+- Początkowe szerokości są w jednej stałej w `src/presentation/theme/<feature>-columns.ts` (`NEWSLETTER_ISSUE_COLUMN_SIZES` w `newsletter-columns.ts`), którą importują kolumny i szkielet, więc szkielet rysuje je bez ładowania kolumn.
 
 ## Powiązane strony
 

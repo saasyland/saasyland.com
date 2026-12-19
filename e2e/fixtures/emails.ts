@@ -36,8 +36,10 @@ const emailsFor = async ({ purpose, recipient, request }: { readonly purpose: st
 
 const subjectSchema = zod.object({ subject: zod.string() })
 
-const verificationSubject = (locale: SupportedLocale): string =>
-  subjectSchema.parse(JSON.parse(readFileSync(new URL(`../../messages/${locale}/emails.verify-email.json`, import.meta.url), "utf8"))).subject
+const subjectOf = ({ locale, namespace }: { readonly locale: SupportedLocale; readonly namespace: string }): string =>
+  subjectSchema.parse(JSON.parse(readFileSync(new URL(`../../messages/${locale}/${namespace}.json`, import.meta.url), "utf8"))).subject
+
+const verificationSubject = (locale: SupportedLocale): string => subjectOf({ locale, namespace: "emails.verify-email" })
 
 export const expectNoEmail = async ({ recipient, request }: { readonly recipient: string; readonly request: APIRequestContext }): Promise<void> => {
   expect(await getSentEmails({ request, recipient })).toEqual([])
@@ -97,6 +99,22 @@ export const linkTo = ({ html, path }: { readonly html: string; readonly path: s
   if (link === undefined) throw new Error(`The email has no link to ${path}`)
 
   return new URL(link.replaceAll("&amp;", "&"))
+}
+
+export const expectRepeatedSignUpEmail = async ({
+  expectedCount = 1,
+  recipient,
+  request,
+}: {
+  readonly expectedCount?: number
+  readonly recipient: string
+  readonly request: APIRequestContext
+}): Promise<URL> => {
+  const email = await latestEmail({ request, recipient, purpose: VERIFICATION_EMAIL_PURPOSE.REPEATED_SIGN_UP, expectedCount })
+
+  expect(email.subject).toBe(subjectOf({ locale: I18N.DEFAULT_LOCALE, namespace: "emails.repeated-sign-up-email" }))
+  expect(email.html).toContain(`lang="${I18N.DEFAULT_LOCALE}"`)
+  return linkTo({ html: email.html, path: "/auth/verify-email" })
 }
 
 export const expectExistingAccountEmail = async ({

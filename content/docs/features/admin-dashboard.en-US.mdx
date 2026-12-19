@@ -19,10 +19,10 @@ metaDescription: "The /admin shell and dashboard: figures against the previous p
 
 ⌘K or Ctrl+K, or the search button in the top bar, which shows the shortcut of the visitor's platform, opens `AdminCommandPalette`. The console and the [customer workspace](/docs/features/customer-app#command-palette) share its frame, `CommandPalette` in `custom/command-palette.tsx`: the button, the shortcut, the dialog, the search field, the list, its empty state and the footer that names the keys. Each area adds only what it finds. Its list scrolls inside the dialog and groups what it finds, each row with its icon, its name and a line of detail:
 
-- **Recent**: the last pages and records opened from the palette, at most `RECENT_LIMIT`, shown while the search is empty. They are kept in the browser's `localStorage` only.
+- **Recent**: the last pages and records opened from the palette, at most `RECENT_COMMANDS.LIMIT`, shown while the search is empty. They are kept in the browser's `localStorage` only.
 - **Quick actions**: the entries of `ADMIN_COMMAND_ACTIONS` in `src/data/navigation.ts`: **New course** and **Open the website**.
 - **Pages**: every entry of `ADMIN_NAVIGATION`, with its sidebar group, filtered in the browser.
-- Records: the searches of `COMMAND_SEARCHES`, which `custom/admin/admin-command-palette.tsx` declares in the order of the table below, each with its icon, the full key of its heading, the permission it needs and its query. Once the search holds `SEARCH_TEXT_MIN_LENGTH` characters and typing pauses, the palette runs every search the signed-in role may run, in parallel, and each returns at most `SEARCH_HITS_LIMIT` matches.
+- Records: the searches of `COMMAND_SEARCHES`, which `src/hooks/use-admin-palette-groups.ts` declares in the order of the table below, each with its icon, the full key of its heading, the permission it needs and its query. Once the search holds `SEARCH_TEXT_MIN_LENGTH` characters and typing pauses, the palette runs every search the signed-in role may run, in parallel, and each returns at most `SEARCH_HITS_LIMIT` matches.
 
 | Group   | Feature    | Server function | Permission     | Matches                                                     |
 | ------- | ---------- | --------------- | -------------- | ----------------------------------------------------------- |

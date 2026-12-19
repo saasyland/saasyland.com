@@ -7,6 +7,8 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 import { ROUTE_PATHS } from "~/src/modules/_core/constants/route-paths"
 
+import { COMMAND_SEARCHES } from "~/src/hooks/use-admin-palette-groups"
+
 import {
   ADMIN_COMMAND_ACTIONS,
   ADMIN_DASHBOARD_ACTIONS,
@@ -23,8 +25,6 @@ import { ADMIN_NAVIGATION_GROUP, FOOTER_COLUMN, MARKETING_SECTION_IDS } from "~/
 import { NEWSLETTER_TABS } from "~/src/data/newsletter"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
-
-import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
 
 import sidebarMessages from "~/messages/en-US/pages.admin.sidebar.json"
 import { ROUTES } from "~/src/routes"

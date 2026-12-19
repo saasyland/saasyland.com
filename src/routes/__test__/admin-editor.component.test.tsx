@@ -12,6 +12,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { RECENT_COMMANDS } from "~/src/modules/_core/constants/search"
 import { DEFAULT_PERIOD } from "~/src/modules/_core/constants/time-series"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
 
@@ -65,8 +66,6 @@ const STAFF_ONLY_PAGES = [
   navigationAuthMessages.admin.userManagement,
 ]
 
-const RECENT_STORAGE_KEY = "admin-command-palette-recent"
-
 const editorQueryClient = () => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(getCurrentSessionQuery.queryKey, createAuthSessionFixture({ role: ROLE_CODES.EDITOR }))
@@ -117,7 +116,7 @@ describe("the admin console of an editor", () => {
 
   it("offers in the command palette only the pages, actions and recent entries an editor can open", async () => {
     globalThis.localStorage.setItem(
-      RECENT_STORAGE_KEY,
+      RECENT_COMMANDS.STORAGE_KEY,
       JSON.stringify([
         { detail: "", group: "pages", title: "Orders", to: ROUTES.ADMIN.ORDERS },
         { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },

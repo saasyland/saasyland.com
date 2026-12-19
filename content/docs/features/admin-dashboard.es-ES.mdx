@@ -19,10 +19,10 @@ metaDescription: "El panel de control de /admin: cifras frente al periodo anteri
 
 ⌘K o Ctrl+K, o el botón de búsqueda de la barra superior, que muestra el atajo de la plataforma del visitante, abre `AdminCommandPalette`. La consola y el [área de clientes](/docs/features/customer-app#command-palette) comparten su marco, `CommandPalette` en `custom/command-palette.tsx`: el botón, el atajo, el diálogo, el campo de búsqueda, la lista, su estado vacío y el pie que nombra las teclas. Cada área añade solo lo que encuentra. Su lista se desplaza dentro del diálogo y agrupa lo que encuentra, cada fila con su icono, su nombre y una línea de detalle:
 
-- **Recientes**: las últimas páginas y registros abiertos desde la paleta, como mucho `RECENT_LIMIT`, mostrados mientras la búsqueda está vacía. Se guardan solo en el `localStorage` del navegador.
+- **Recientes**: las últimas páginas y registros abiertos desde la paleta, como mucho `RECENT_COMMANDS.LIMIT`, mostrados mientras la búsqueda está vacía. Se guardan solo en el `localStorage` del navegador.
 - **Acciones rápidas**: las entradas de `ADMIN_COMMAND_ACTIONS` en `src/data/navigation.ts`: **Nuevo curso** y **Abrir el sitio web**.
 - **Páginas**: cada entrada de `ADMIN_NAVIGATION`, con su grupo de la barra lateral, filtradas en el navegador.
-- Registros: las búsquedas de `COMMAND_SEARCHES`, que `custom/admin/admin-command-palette.tsx` declara en el orden de la tabla siguiente, cada una con su icono, la clave completa de su encabezado, el permiso que necesita y su consulta. En cuanto la búsqueda tiene `SEARCH_TEXT_MIN_LENGTH` caracteres y se deja de escribir, la paleta ejecuta en paralelo cada búsqueda que el rol con sesión iniciada puede ejecutar, y cada una devuelve como mucho `SEARCH_HITS_LIMIT` resultados.
+- Registros: las búsquedas de `COMMAND_SEARCHES`, que `src/hooks/use-admin-palette-groups.ts` declara en el orden de la tabla siguiente, cada una con su icono, la clave completa de su encabezado, el permiso que necesita y su consulta. En cuanto la búsqueda tiene `SEARCH_TEXT_MIN_LENGTH` caracteres y se deja de escribir, la paleta ejecuta en paralelo cada búsqueda que el rol con sesión iniciada puede ejecutar, y cada una devuelve como mucho `SEARCH_HITS_LIMIT` resultados.
 
 | Grupo     | Funcionalidad | Función de servidor | Permiso        | Coincide con                                                       |
 | --------- | ------------- | ------------------- | -------------- | ------------------------------------------------------------------ |

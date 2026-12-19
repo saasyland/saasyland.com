@@ -8,6 +8,7 @@ import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test_
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { COMMAND_SEARCH_DEBOUNCE_MS, RECENT_COMMANDS } from "~/src/modules/_core/constants/search"
 import type { SearchHit } from "~/src/modules/_core/utils/search"
 import { searchCoursesQuery } from "~/src/modules/course/use-cases/search-courses"
 import { searchLessonsQuery } from "~/src/modules/lesson/use-cases/search-lessons"
@@ -16,7 +17,7 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 import { searchUsersQuery } from "~/src/modules/user/use-cases/search-users"
 
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { AdminCommandPalette, COMMAND_SEARCH_DEBOUNCE_MS } from "~/src/presentation/components/custom/admin/admin-command-palette"
+import { AdminCommandPalette } from "~/src/presentation/components/custom/admin/admin-command-palette"
 
 import copy from "~/messages/en-US/components.custom.command-palette.json"
 import authNavigation from "~/messages/en-US/navigation.auth.json"
@@ -24,7 +25,6 @@ import coursesNavigation from "~/messages/en-US/navigation.courses.json"
 import paymentsNavigation from "~/messages/en-US/navigation.payments.json"
 import { ROUTES } from "~/src/routes"
 
-const RECENT_STORAGE_KEY = "admin-command-palette-recent"
 const ADA: SearchHit = { detail: "ada@example.test", id: "user-ada", title: "Ada Lovelace", to: `${ROUTES.ADMIN.USERS.INDEX}/user-ada` }
 
 const seedSearch = ({
@@ -189,7 +189,7 @@ describe("admin command palette", () => {
 describe("admin command palette history", () => {
   it("lists recent pages and records with their own icons and ignores a damaged or foreign history", async () => {
     globalThis.localStorage.setItem(
-      RECENT_STORAGE_KEY,
+      RECENT_COMMANDS.STORAGE_KEY,
       JSON.stringify([
         { detail: "", group: "pages", title: "Settings", to: ROUTES.ADMIN.SETTINGS },
         { detail: ADA.detail, group: "auth.users", title: ADA.title, to: ADA.to },
@@ -203,7 +203,7 @@ describe("admin command palette history", () => {
     expect(recent.map((item) => item.textContent)).toStrictEqual(["Settings", `${ADA.title}${ADA.detail}`, "Old page"])
     await user.click(recent[1] ?? dialog)
     expect(navigate).toHaveBeenCalledExactlyOnceWith({ href: ADA.to })
-    expect(JSON.parse(globalThis.localStorage.getItem(RECENT_STORAGE_KEY) ?? "[]")).toMatchObject([
+    expect(JSON.parse(globalThis.localStorage.getItem(RECENT_COMMANDS.STORAGE_KEY) ?? "[]")).toMatchObject([
       { to: ADA.to },
       { to: ROUTES.ADMIN.SETTINGS },
       { to: "/admin/retired" },
@@ -212,12 +212,12 @@ describe("admin command palette history", () => {
       expect(screen.queryByRole("dialog")).toBeNull()
     })
 
-    globalThis.localStorage.setItem(RECENT_STORAGE_KEY, "{")
+    globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, "{")
     const reopened = await openPalette(user)
     expect(within(reopened).queryByText(copy.groups.recent)).toBeNull()
     await user.keyboard("{Escape}")
 
-    globalThis.localStorage.setItem(RECENT_STORAGE_KEY, JSON.stringify([{ title: "No path" }]))
+    globalThis.localStorage.setItem(RECENT_COMMANDS.STORAGE_KEY, JSON.stringify([{ title: "No path" }]))
     const again = await openPalette(user)
     expect(within(again).queryByText(copy.groups.recent)).toBeNull()
   })

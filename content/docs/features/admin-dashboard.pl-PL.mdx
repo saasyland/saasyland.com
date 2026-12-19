@@ -19,10 +19,10 @@ metaDescription: "Układ /admin i pulpit z danymi z D1: wskaźniki w porównaniu
 
 ⌘K albo Ctrl+K, albo przycisk wyszukiwania na górnym pasku, który pokazuje skrót platformy odwiedzającego, otwiera `AdminCommandPalette`. Panel administracyjny i [panel klienta](/docs/features/customer-app#command-palette) dzielą jej ramę, `CommandPalette` z `custom/command-palette.tsx`: przycisk, skrót, okno, pole wyszukiwania, listę, jej pusty stan i stopkę, która podaje klawisze. Każdy z nich dodaje tylko to, co sam wyszukuje. Jej lista przewija się wewnątrz okna i grupuje to, co znajdzie, a każdy wiersz ma ikonę, nazwę i linijkę szczegółów:
 
-- **Ostatnie**: ostatnio otwarte z palety strony i rekordy, najwyżej `RECENT_LIMIT`, widoczne, dopóki wyszukiwanie jest puste. Są przechowywane tylko w `localStorage` przeglądarki.
+- **Ostatnie**: ostatnio otwarte z palety strony i rekordy, najwyżej `RECENT_COMMANDS.LIMIT`, widoczne, dopóki wyszukiwanie jest puste. Są przechowywane tylko w `localStorage` przeglądarki.
 - **Szybkie akcje**: wpisy z `ADMIN_COMMAND_ACTIONS` w `src/data/navigation.ts`: **Nowy kurs** i **Otwórz stronę**.
 - **Strony**: każdy wpis z `ADMIN_NAVIGATION` z jego grupą z paska bocznego, filtrowane w przeglądarce.
-- Rekordy: wyszukiwania z `COMMAND_SEARCHES`, które `custom/admin/admin-command-palette.tsx` deklaruje w kolejności z poniższej tabeli, każde z ikoną, pełnym kluczem nagłówka, wymaganym uprawnieniem i zapytaniem. Gdy pole wyszukiwania zawiera `SEARCH_TEXT_MIN_LENGTH` znaków, a pisanie ustanie, paleta uruchamia równolegle każde wyszukiwanie, na które pozwala rola zalogowanego konta, a każde zwraca najwyżej `SEARCH_HITS_LIMIT` wyników.
+- Rekordy: wyszukiwania z `COMMAND_SEARCHES`, które `src/hooks/use-admin-palette-groups.ts` deklaruje w kolejności z poniższej tabeli, każde z ikoną, pełnym kluczem nagłówka, wymaganym uprawnieniem i zapytaniem. Gdy pole wyszukiwania zawiera `SEARCH_TEXT_MIN_LENGTH` znaków, a pisanie ustanie, paleta uruchamia równolegle każde wyszukiwanie, na które pozwala rola zalogowanego konta, a każde zwraca najwyżej `SEARCH_HITS_LIMIT` wyników.
 
 | Grupa       | Funkcja    | Funkcja serwerowa | Uprawnienie    | Dopasowuje                                                               |
 | ----------- | ---------- | ----------------- | -------------- | ------------------------------------------------------------------------ |

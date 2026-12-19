@@ -19,10 +19,10 @@ metaDescription: "A estrutura de /admin e o painel: indicadores frente ao perío
 
 ⌘K ou Ctrl+K, ou o botão de busca da barra superior, que mostra o atalho da plataforma do visitante, abre o `AdminCommandPalette`. O painel administrativo e a [área do cliente](/docs/features/customer-app#command-palette) compartilham a moldura dele, `CommandPalette` em `custom/command-palette.tsx`: o botão, o atalho, a caixa de diálogo, o campo de busca, a lista, o estado vazio dela e o rodapé que nomeia as teclas. Cada área adiciona só o que encontra. A lista rola dentro da caixa de diálogo e agrupa o que encontra, cada linha com seu ícone, seu nome e uma linha de detalhe:
 
-- **Recentes**: as últimas páginas e registros abertos pela paleta, no máximo `RECENT_LIMIT`, mostrados enquanto a busca está vazia. Ficam guardados apenas no `localStorage` do navegador.
+- **Recentes**: as últimas páginas e registros abertos pela paleta, no máximo `RECENT_COMMANDS.LIMIT`, mostrados enquanto a busca está vazia. Ficam guardados apenas no `localStorage` do navegador.
 - **Ações rápidas**: os itens de `ADMIN_COMMAND_ACTIONS` em `src/data/navigation.ts`: **Novo curso** e **Abrir o site**.
 - **Páginas**: cada item de `ADMIN_NAVIGATION`, com seu grupo da barra lateral, filtrados no navegador.
-- Registros: as buscas de `COMMAND_SEARCHES`, que `custom/admin/admin-command-palette.tsx` declara na ordem da tabela abaixo, cada uma com o seu ícone, a chave completa do seu título, a permissão de que precisa e a sua query. Assim que a busca tem `SEARCH_TEXT_MIN_LENGTH` caracteres e a digitação para, a paleta executa em paralelo cada busca que a função da conta com sessão iniciada pode executar, e cada uma retorna no máximo `SEARCH_HITS_LIMIT` resultados.
+- Registros: as buscas de `COMMAND_SEARCHES`, que `src/hooks/use-admin-palette-groups.ts` declara na ordem da tabela abaixo, cada uma com o seu ícone, a chave completa do seu título, a permissão de que precisa e a sua query. Assim que a busca tem `SEARCH_TEXT_MIN_LENGTH` caracteres e a digitação para, a paleta executa em paralelo cada busca que a função da conta com sessão iniciada pode executar, e cada uma retorna no máximo `SEARCH_HITS_LIMIT` resultados.
 
 | Grupo    | Funcionalidade | Função de servidor | Permissão      | Encontra                                                        |
 | -------- | -------------- | ------------------ | -------------- | --------------------------------------------------------------- |

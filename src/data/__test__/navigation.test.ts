@@ -6,6 +6,8 @@ import { createTestRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { COMMAND_SEARCHES } from "~/src/hooks/use-admin-palette-groups"
+
 import {
   ADMIN_COMMAND_ACTIONS,
   ADMIN_DASHBOARD_ACTIONS,
@@ -19,8 +21,6 @@ import {
   USER_TABS,
 } from "~/src/data/navigation"
 import type { SiteEntry } from "~/src/data/navigation.constants"
-
-import { COMMAND_SEARCHES } from "~/src/presentation/components/custom/admin/admin-command-palette"
 
 import { ROUTES } from "~/src/routes"
 import { routeTree } from "~/src/routeTree.gen"

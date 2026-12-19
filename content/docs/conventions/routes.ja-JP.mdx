@@ -210,6 +210,7 @@ export const Route = createFileRoute("/auth/reset-password")({
 ## リンク [#links]
 
 - ルーターのリンクには定数を渡します。`<Link to={ROUTES.COURSES}>`、`<Link hash={MARKETING_SECTION_IDS.PRICING} to={ROUTES.HOME}>`、あるいは動的なパスであれば `params` 付きのルートパターンです。shadcn の `LinkButton` と `SidebarMenuLink` も同じように `to` を受け取り、ルートツリーの外のアドレスには `AnchorButton` が `href` を受け取ります。React Aria の押下、ホバー、フォーカスの状態を保つテキストリンクは `RouterLink` で、同じように `to` を受け取ります。ドキュメントページには `docsPageLink(ROUTES.DOCS.PROJECT.ROADMAP)`（`src/lib/docs-link.ts`）をスプレッドで渡します。ドキュメントのルートの `to` と `_splat` を返すので、ルートツリーがリンクを検査します。
+- コードで組み立てる遷移先、つまりタブ、メニュー項目、コマンドパレットの項目、`PageHeader` の戻るリンクの遷移先は、ルーターのオプションオブジェクトにし、パラメーターや `?` のクエリを書き込んだ文字列にはしません。`linkOptions({ params: { courseId }, to: "/admin/courses/$courseId" })` や `linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })` のように書きます。React Aria のコンポーネントは同じオブジェクトを `href` で受け取ります。`AriaProvider` が React Aria の [`RouterConfig`](https://react-spectrum.adobe.com/react-aria/routing.html) を TanStack Router の `ToOptions` で宣言し、リンクの `routerOptions`（`replace` など）をルーターに渡すからです。文字列の `href` は組み立て済みのアドレスで、たとえばコマンドパレットの検索結果がそうです。パレットはそれを `{ href }` として開き、プリロードします。
 - ルーターのリンクにロケールプレフィックスを付けてはいけません。ルーターの rewrite が付けます。文字列としてルーターの外に出る値のために現在のロケールの完全な URL が必要な場合は、`use-auth-redirect.ts` がサインインのリンクを組み立てるときのように、`router.buildLocation({ ... }).publicHref` から取得します。`localizePathname` は、ルーターのコンテキストの外で組み立てる URL や、別のロケールの URL に使います。メール、Better Auth のリダイレクト先、MDX 内のリンク、言語切り替えがこれにあたります。
 
 ## パスとナビゲーション [#paths-and-navigation]

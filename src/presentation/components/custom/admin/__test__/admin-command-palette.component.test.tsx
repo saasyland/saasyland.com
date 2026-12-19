@@ -152,7 +152,7 @@ describe("admin command palette", () => {
     await searchFor({ text: "ord_ada", user })
     await user.hover(await within(dialog).findByRole("menuitem", { name: /ord_ada/u }))
 
-    expect(preloadRoute).toHaveBeenCalledExactlyOnceWith({ to: order.to })
+    expect(preloadRoute).toHaveBeenCalledExactlyOnceWith({ href: order.to })
   })
 
   it("keeps the pages and actions that match beside the records, and drops the records below two letters", async () => {

@@ -8,12 +8,12 @@ import { PageHeaderPending } from "~/src/presentation/components/custom/page-hea
 
 import { ROUTES } from "~/src/routes"
 
-export const USER_TABS: readonly NavigationEntry[] = [
+export const USER_TABS = [
   { label: "navigation.auth.userTabs.allUsers", to: ROUTES.ADMIN.USERS.ALL },
   { label: "navigation.payments.userTabs.customers", to: ROUTES.ADMIN.USERS.CUSTOMERS },
   { label: "navigation.team.userTabs.invitations", to: ROUTES.ADMIN.USERS.INVITATIONS },
   { label: "navigation.auth.userTabs.auditLog", to: ROUTES.ADMIN.USERS.AUDIT_LOG },
-]
+] as const satisfies readonly NavigationEntry[]
 
 export const AdminUsersPending = (): JSX.Element => {
   const Page = usePendingRoute("/admin/users")?.options.pendingComponent

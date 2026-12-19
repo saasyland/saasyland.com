@@ -3,7 +3,6 @@ import type { JSX } from "react"
 import type { QueryClient } from "@tanstack/react-query"
 import { createFileRoute } from "@tanstack/react-router"
 import { useTranslations } from "use-intl/react"
-import * as zod from "zod"
 
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
@@ -45,8 +44,6 @@ const OverviewPage = (): JSX.Element => {
 
 const NAMESPACE = "pages.app"
 
-const overviewSearchSchema = zod.object({ ...licenseSearchSchema.shape })
-
 interface StreamedSectionContext {
   readonly locale: SupportedLocale
   readonly queryClient: QueryClient
@@ -55,7 +52,7 @@ interface StreamedSectionContext {
 const STREAMED_SECTIONS: readonly ((context: StreamedSectionContext) => void)[] = [loadContinueLearning, loadRecentOrders]
 
 export const Route = createFileRoute("/app/")({
-  validateSearch: overviewSearchSchema,
+  validateSearch: licenseSearchSchema,
   component: OverviewPage,
 
   loader: async ({ context }) => {
@@ -75,6 +72,6 @@ export const Route = createFileRoute("/app/")({
 
   head: pageHead(ROUTES.APP.INDEX),
   pendingComponent: AppOverviewPending,
-  search: { middlewares: [onlyDeclaredSearch(overviewSearchSchema)] },
+  search: { middlewares: [onlyDeclaredSearch(licenseSearchSchema)] },
   staticData: { namespaces: [NAMESPACE] },
 })

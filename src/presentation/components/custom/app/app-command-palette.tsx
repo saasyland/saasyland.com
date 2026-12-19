@@ -1,10 +1,11 @@
 import { type JSX, useState } from "react"
 
+import { linkOptions } from "@tanstack/react-router"
 import { Settings2 } from "lucide-react"
 import { Autocomplete, useFilter } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
 
-import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
+import type { SettingsTab } from "~/src/data/auth"
 import { APP_COMMAND_ACTIONS, APP_NAVIGATION } from "~/src/data/navigation"
 
 import { CommandGroup } from "~/src/presentation/components/shadcn/command"
@@ -24,13 +25,7 @@ import { ROUTES } from "~/src/routes"
 
 const GROUP_CLASS = "p-0 pb-2 last:pb-0"
 
-const settingsPath = (tab: SettingsTab): string => {
-  if (tab === SETTINGS_TAB.PROFILE) {
-    return ROUTES.APP.SETTINGS.INDEX
-  }
-
-  return `${ROUTES.APP.SETTINGS.INDEX}?tab=${tab}`
-}
+const settingsTarget = (tab: SettingsTab) => linkOptions({ search: { tab }, to: ROUTES.APP.SETTINGS.INDEX })
 
 const AppPaletteContent = ({ onClose }: { readonly onClose: () => void }): JSX.Element => {
   const t = useTranslations()
@@ -54,10 +49,10 @@ const AppPaletteContent = ({ onClose }: { readonly onClose: () => void }): JSX.E
               id={`page:${page.to}`}
               key={page.to}
               onAction={() => {
-                open(page.to)
+                open({ href: page.to })
               }}
               onPreload={() => {
-                preload(page.to)
+                preload({ href: page.to })
               }}
             />
           ))}
@@ -74,10 +69,10 @@ const AppPaletteContent = ({ onClose }: { readonly onClose: () => void }): JSX.E
               id={`settings:${tab}`}
               key={tab}
               onAction={() => {
-                open(settingsPath(tab))
+                open(settingsTarget(tab))
               }}
               onPreload={() => {
-                preload(ROUTES.APP.SETTINGS.INDEX)
+                preload(settingsTarget(tab))
               }}
             />
           ))}
@@ -90,10 +85,10 @@ const AppPaletteContent = ({ onClose }: { readonly onClose: () => void }): JSX.E
               id={`action:${action.to}`}
               key={action.to}
               onAction={() => {
-                open(action.to)
+                open({ href: action.to })
               }}
               onPreload={() => {
-                preload(action.to)
+                preload({ href: action.to })
               }}
             />
           ))}

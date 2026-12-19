@@ -2,7 +2,7 @@ import { type JSX, Suspense, useRef } from "react"
 
 import { useForm, useSelector } from "@tanstack/react-form"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { lazyRouteComponent } from "@tanstack/react-router"
+import { lazyRouteComponent, linkOptions } from "@tanstack/react-router"
 import { Send } from "lucide-react"
 import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
@@ -489,7 +489,7 @@ export const PostEditor = ({ data, slug, today }: PostEditorProps): JSX.Element 
             {head !== undefined && <PublishButton editor={editor} head={head} slug={slug} />}
           </>
         }
-        back={{ label: t("back"), to: ROUTES.ADMIN.BLOG }}
+        back={{ label: t("back"), link: linkOptions({ to: ROUTES.ADMIN.BLOG }) }}
         description={`${ROUTES.BLOG.INDEX}/${slug}`}
         title={hasTitle ? languages.texts.title[I18N.DEFAULT_LOCALE] : t("newTitle")}
       />

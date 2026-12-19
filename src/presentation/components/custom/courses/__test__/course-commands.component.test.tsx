@@ -12,7 +12,6 @@ import { renderAppPalette } from "~/src/presentation/components/custom/app/__tes
 
 import paletteMessages from "~/messages/en-US/components.custom.command-palette.json"
 import courseCommandsMessages from "~/messages/en-US/components.custom.course-commands.json"
-import { ROUTES } from "~/src/routes"
 
 const courseOf = (overrides: Partial<Course["currentCourse"]> = {}): Course["currentCourse"] => ({
   completed: 0,
@@ -62,9 +61,10 @@ describe("courses in the workspace palette", () => {
       "The walkthroughHow it works.",
     ])
     await user.hover(items[0] ?? courses)
-    expect(preloadRoute).toHaveBeenLastCalledWith({ to: `${ROUTES.COURSES}/the-walkthrough/first-lesson` })
+    const lesson = { params: { course: "the-walkthrough", lesson: "first-lesson" }, to: "/courses/$course/$lesson" }
+    expect(preloadRoute).toHaveBeenLastCalledWith(lesson)
     await user.click(items[0] ?? courses)
-    expect(navigate).toHaveBeenLastCalledWith({ href: `${ROUTES.COURSES}/the-walkthrough/first-lesson` })
+    expect(navigate).toHaveBeenLastCalledWith(lesson)
   })
 
   it("opens a course's page", async () => {
@@ -72,9 +72,10 @@ describe("courses in the workspace palette", () => {
 
     const course = within(await open()).getByRole("menuitem", { name: /^Older course/u })
     await user.hover(course)
-    expect(preloadRoute).toHaveBeenLastCalledWith({ to: `${ROUTES.COURSES}/older` })
+    const page = { params: { course: "older" }, to: "/courses/$course" }
+    expect(preloadRoute).toHaveBeenLastCalledWith(page)
     await user.click(course)
-    expect(navigate).toHaveBeenLastCalledWith({ href: `${ROUTES.COURSES}/older` })
+    expect(navigate).toHaveBeenLastCalledWith(page)
   })
 
   it("offers no resume when the course opened last is finished, or nothing was opened yet", async () => {

@@ -4,6 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { type AnyRoute, RouterContextProvider, createMemoryHistory, createRootRoute, createRouter } from "@tanstack/react-router"
 import { type RenderOptions, render } from "@testing-library/react"
 
+import { AriaProvider } from "~/src/providers/aria-provider"
+
 import { LOCALE_REWRITE } from "~/src/integrations/use-intl/i18n.utils"
 
 export const createTestRouter = ({
@@ -22,7 +24,9 @@ export const TestProviders = ({
   queryClient: QueryClient
 }) => (
   <QueryClientProvider client={queryClient}>
-    <RouterContextProvider router={router}>{children}</RouterContextProvider>
+    <RouterContextProvider router={router}>
+      <AriaProvider>{children}</AriaProvider>
+    </RouterContextProvider>
   </QueryClientProvider>
 )
 

@@ -1,6 +1,6 @@
 import type { ComponentProps, RefAttributes } from "react"
 
-import { useRouter } from "@tanstack/react-router"
+import { type ToOptions, useRouter } from "@tanstack/react-router"
 import { type VariantProps, cva } from "class-variance-authority"
 import {
   TabList as TabListPrimitive,
@@ -52,7 +52,7 @@ const TabsTrigger = ({ className, ...props }: Omit<TabProps, "className"> & RefA
   />
 )
 
-type TabsLinkProps = Omit<ComponentProps<typeof TabsTrigger>, "href" | "onFocus" | "onHoverStart" | "ref"> & { href: string }
+type TabsLinkProps = Omit<ComponentProps<typeof TabsTrigger>, "href" | "onFocus" | "onHoverStart" | "ref"> & { href: ToOptions }
 
 const revealSelected = (tab: HTMLDivElement | null): void => {
   const list = tab?.parentElement
@@ -67,7 +67,7 @@ const TabsLink = ({ href, ...props }: TabsLinkProps) => {
   const router = useRouter()
 
   const preload = (): void => {
-    void router.preloadRoute({ to: href })
+    void router.preloadRoute(href)
   }
 
   return <TabsTrigger {...props} href={href} onFocus={preload} onHoverStart={preload} ref={revealSelected} />

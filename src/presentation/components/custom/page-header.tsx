@@ -1,6 +1,6 @@
 import type { JSX, ReactNode } from "react"
 
-import { Link } from "@tanstack/react-router"
+import { Link, type LinkOptions } from "@tanstack/react-router"
 import { ArrowLeft } from "lucide-react"
 
 import { cn } from "~/src/lib/cn"
@@ -9,7 +9,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 interface PageHeaderProps {
   readonly actions?: ReactNode
-  readonly back?: { readonly label: string; readonly to: string }
+  readonly back?: { readonly label: string; readonly link: LinkOptions }
   readonly children?: ReactNode
   readonly description?: ReactNode
   readonly tabs?: ReactNode
@@ -23,7 +23,7 @@ export const PageHeader = ({ actions, back, children, description, tabs, title }
         {back !== undefined && (
           <Link
             className="mb-2 flex w-fit items-center gap-1.5 rounded-sm text-body-sm text-muted-foreground transition-colors duration-200 ease-exp hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
-            to={back.to}
+            {...back.link}
           >
             <ArrowLeft aria-hidden className="size-4" strokeWidth={1.75} />
             <span className="truncate">{back.label}</span>

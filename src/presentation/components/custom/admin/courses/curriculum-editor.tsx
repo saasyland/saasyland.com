@@ -1,6 +1,7 @@
 import { type JSX, useState } from "react"
 
 import { type UseMutationOptions, useMutation, useQueryClient } from "@tanstack/react-query"
+import { linkOptions } from "@tanstack/react-router"
 import { Pencil, Plus, Trash2 } from "lucide-react"
 import { type DragTypes, DropIndicator, type DropTarget, GridList, GridListItem, useDragAndDrop } from "react-aria-components"
 import { toast } from "sonner"
@@ -58,8 +59,6 @@ import { DragHandle } from "~/src/presentation/components/custom/admin/courses/d
 import { LessonDialog } from "~/src/presentation/components/custom/admin/courses/lesson-dialog"
 import { LESSON_ACCESS_BADGES } from "~/src/presentation/components/custom/courses/lesson-meta"
 import { RowMenu } from "~/src/presentation/components/custom/row-menu"
-
-import { ROUTES } from "~/src/routes"
 
 const LESSON_STATUS_BADGES: Record<Lesson["select"]["status"], BadgeVariant> = {
   [LESSON_STATUS.DRAFT]: "neutral",
@@ -257,7 +256,10 @@ const LessonRow = ({ courseId, lesson, number }: LessonRowProps): JSX.Element =>
         </div>
         <div className="ml-auto flex items-center">
           <RowMenu label={t("curriculum.menu", { name: title })}>
-            <DropdownMenuItem href={`${ROUTES.ADMIN.COURSES.INDEX}/${courseId}/lessons/${lesson.id}`} textValue={t("curriculum.edit")}>
+            <DropdownMenuItem
+              href={linkOptions({ params: { courseId, lessonId: lesson.id }, to: "/admin/courses/$courseId/lessons/$lessonId" })}
+              textValue={t("curriculum.edit")}
+            >
               <Pencil aria-hidden />
               {t("curriculum.edit")}
             </DropdownMenuItem>

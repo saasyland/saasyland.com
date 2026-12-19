@@ -362,8 +362,8 @@ const showOverlay = async ({ onUnavailable, title, url, ...outcome }: CheckoutOv
 
 **アフィリエイトのピクセルは `'strict-dynamic'` を通じて読み込まれる予定です。** アフィリエイトプログラムが始まると、紹介パラメーター付きの訪問では、React がハイドレーションの後に Affonso のピクセルをレンダリングします。それまでは何もレンダリングしません。
 
-```tsx title="src/presentation/components/custom/affiliate-referral.tsx"
-return <script async data-affonso={programId} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
+```tsx title="src/presentation/components/custom/affiliate-pixel.tsx"
+return <script async data-affonso={programId.data} data-cookie_duration={AFFILIATE_TERMS.COOKIE_DAYS} src={AFFONSO.PIXEL_URL} />
 ```
 
 React はすでに nonce 付きで実行されているスクリプトからこの要素を挿入するので、これはパーサーが挿入したものではなく、`'strict-dynamic'` によって、ピクセルのホストを許可リストに載せなくても読み込めます。TanStack Router がインポートするルートのチャンクや、canvas-confetti の blob ワーカーにも同じルールが適用されます。

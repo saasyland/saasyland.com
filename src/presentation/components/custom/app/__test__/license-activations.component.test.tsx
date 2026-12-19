@@ -1,5 +1,5 @@
 import { PLATFORM } from "@saasyland/stack/api"
-import { QueryClient } from "@tanstack/react-query"
+import { QueryClient, defaultScheduler, notifyManager } from "@tanstack/react-query"
 import { act, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
@@ -13,7 +13,7 @@ import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/m
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { licenseRow } from "~/src/modules/license/__test__/fixtures/license-row"
-import { LICENSE_MUTATION_KEYS, LICENSE_TIER } from "~/src/modules/license/license.constants"
+import { LICENSE_MUTATION_KEYS, LICENSE_QUERY_KEYS, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import type { deactivateLicenseMutation } from "~/src/modules/license/use-cases/deactivate-license"
 import { currentLicenseQuery } from "~/src/modules/license/use-cases/get-current-license"
 import type { getCurrentLicenseActivations } from "~/src/modules/license/use-cases/get-current-license-activations"
@@ -207,6 +207,53 @@ describe("freeing a machine's slot", () => {
     })
     expect(screen.getByText(WORKSTATION)).toBeVisible()
     expect(freeSlotOf(WORKSTATION)).toBeEnabled()
+  })
+})
+
+describe("a read of the key that is still running when a slot is freed", () => {
+  beforeEach(() => {
+    notifyManager.setScheduler(queueMicrotask)
+  })
+
+  afterEach(() => {
+    notifyManager.setScheduler(defaultScheduler)
+  })
+
+  it("lands without bringing the freed machine back", async () => {
+    const deactivation = Promise.withResolvers<{ deactivated: true }>()
+    deactivateMock.mockReturnValueOnce(deactivation.promise)
+    const { queryClient, user } = renderActivations()
+
+    expect(await screen.findByText(LAPTOP)).toBeVisible()
+    await user.click(freeSlotOf(LAPTOP))
+    await user.click(confirmIn(copy.confirm.action))
+    const replicaRead = Promise.withResolvers<Awaited<ReturnType<typeof getCurrentLicenseActivations>>>()
+    activationsMock.mockReturnValueOnce(replicaRead.promise)
+    const refetch = queryClient.refetchQueries({ queryKey: LICENSE_QUERY_KEYS.ACTIVATIONS })
+    await act(async () => {
+      deactivation.resolve({ deactivated: true })
+      await deactivation.promise
+    })
+    await waitFor(() => {
+      expect(screen.queryByText(LAPTOP)).toBeNull()
+    })
+    await act(async () => {
+      replicaRead.resolve({
+        activations: [machine({ id: "activation-1", label: LAPTOP }), machine({ id: "activation-2", label: WORKSTATION })],
+        limitActivations: LIMIT,
+      })
+      await refetch
+    })
+
+    expect(queryClient.getQueriesData({ queryKey: LICENSE_QUERY_KEYS.ACTIVATIONS })).toStrictEqual([
+      [
+        [...LICENSE_QUERY_KEYS.ACTIVATIONS, POLAR_LICENSE_KEY_ID, LICENSE_TIER.CORE],
+        { activations: [machine({ id: "activation-2", label: WORKSTATION })], limitActivations: LIMIT },
+      ],
+    ])
+    expect(screen.queryByText(LAPTOP)).toBeNull()
+    expect(screen.getByText(`1 of ${String(LIMIT)}`)).toBeVisible()
+    expect(activationsMock).toHaveBeenCalledTimes(2)
   })
 })
 

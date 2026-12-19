@@ -1,6 +1,6 @@
 import type { JSX } from "react"
 
-import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
+import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { Unplug } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
@@ -38,16 +38,16 @@ export const DeactivateActivationButton = ({ activationId, machine, ...issued }:
   const errorMessage = useErrorMessage()
   const activationsQuery = licenseActivationsQuery(issued)
 
-  const { data } = useSuspenseQuery(activationsQuery)
   const { isPending, mutate } = useMutation({
     ...deactivateLicenseMutation,
     onError: (error) => toast.error(errorMessage(error)),
 
-    onSuccess: () => {
-      queryClient.setQueryData(activationsQuery.queryKey, {
-        ...data,
-        activations: data.activations.filter(({ id }) => id !== activationId),
-      })
+    onSuccess: async () => {
+      await queryClient.cancelQueries({ queryKey: activationsQuery.queryKey })
+      queryClient.setQueryData(
+        activationsQuery.queryKey,
+        (current) => current && { ...current, activations: current.activations.filter(({ id }) => id !== activationId) },
+      )
       toast.success(t("success"))
     },
   })

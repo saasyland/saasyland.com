@@ -64,9 +64,11 @@ Jedes Feld ist ein shadcn-`Field`, dessen ungültiger Zustand von `isFieldInvali
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
-  <FieldLabel htmlFor={id}>{label}</FieldLabel>
+  <CourseFieldHeading fieldId={id} lang={lang}>
+    {label}
+  </CourseFieldHeading>
   <Input
-    aria-describedby={`${id}-error`}
+    aria-describedby={courseFieldDescribedBy(id)}
     aria-invalid={isFieldInvalid(field)}
     id={id}
     lang={lang}
@@ -78,6 +80,7 @@ Jedes Feld ist ein shadcn-`Field`, dessen ungültiger Zustand von `isFieldInvali
     value={field.state.value ?? ""}
     {...props}
   />
+  {source && <CourseFieldSource fieldId={id} lang={lang} source={source} />}
   <CourseFieldError field={field} fieldId={id} />
 </Field>
 ```

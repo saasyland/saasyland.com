@@ -23,9 +23,11 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
-import { CourseFormLanguages } from "~/src/presentation/components/custom/admin/courses/course-form-languages"
 import { CourseTextAreaField } from "~/src/presentation/components/custom/admin/courses/course-text-area-field"
 import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-text-field"
+import { CourseTranslationField } from "~/src/presentation/components/custom/admin/courses/course-translation-field"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 const chapterSchema = chapterZodSchemas.updateChapter.pick({ summary: true, title: true })
 
@@ -87,14 +89,17 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
           <DialogTitle>{t(chapter ? "edit" : "add")}</DialogTitle>
         </DialogHeader>
         <FieldGroup>
-          <CourseFormLanguages
-            fields={[
-              { id: "title", label: t("title") },
-              { id: "summary", label: t("summary") },
-            ]}
-            form={form}
-            languages={languages}
-          />
+          <FormLanguages languages={languages}>
+            <TranslationsSheet
+              fields={[
+                { id: "title", label: t("title") },
+                { id: "summary", label: t("summary") },
+              ]}
+              languages={languages}
+            >
+              {({ language, text }) => <CourseTranslationField form={form} language={language} text={text} />}
+            </TranslationsSheet>
+          </FormLanguages>
           <form.Field key={`title-${languages.locale}`} name={`title.${languages.locale}`}>
             {(field) => (
               <CourseTextField

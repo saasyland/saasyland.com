@@ -1,15 +1,14 @@
-import type { ComponentProps, JSX } from "react"
+import type { ComponentProps, JSX, PropsWithChildren } from "react"
 
 import { FieldLabel } from "~/src/presentation/components/shadcn/field"
 
-interface CourseFieldHeadingProps extends Readonly<Pick<ComponentProps<"input">, "lang">> {
+interface CourseFieldHeadingProps extends Readonly<PropsWithChildren<Pick<ComponentProps<"input">, "lang">>> {
   readonly fieldId: string
-  readonly label: string
 }
 
-export const CourseFieldHeading = ({ fieldId, label, lang }: CourseFieldHeadingProps): JSX.Element => (
+export const CourseFieldHeading = ({ children, fieldId, lang }: CourseFieldHeadingProps): JSX.Element => (
   <div className="flex items-center justify-between gap-3">
-    <FieldLabel htmlFor={fieldId}>{label}</FieldLabel>
+    <FieldLabel htmlFor={fieldId}>{children}</FieldLabel>
     {Boolean(lang) && (
       <span className="font-mono text-spec text-muted-foreground" id={`${fieldId}-language`}>
         {lang}

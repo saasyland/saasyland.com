@@ -22,7 +22,9 @@ interface CourseTextAreaFieldProps extends Readonly<ComponentProps<typeof Textar
 
 export const CourseTextAreaField = ({ field, id, label, lang, source, ...props }: CourseTextAreaFieldProps): JSX.Element => (
   <Field data-invalid={isFieldInvalid(field)}>
-    <CourseFieldHeading fieldId={id} label={label} lang={lang} />
+    <CourseFieldHeading fieldId={id} lang={lang}>
+      {label}
+    </CourseFieldHeading>
     <Textarea
       aria-describedby={courseFieldDescribedBy(id)}
       aria-invalid={isFieldInvalid(field)}

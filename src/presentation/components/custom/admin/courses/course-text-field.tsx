@@ -22,7 +22,9 @@ interface CourseTextFieldProps extends Readonly<ComponentProps<typeof Input>> {
 
 export const CourseTextField = ({ field, id, label, lang, source, ...props }: CourseTextFieldProps): JSX.Element => (
   <Field data-invalid={isFieldInvalid(field)}>
-    <CourseFieldHeading fieldId={id} label={label} lang={lang} />
+    <CourseFieldHeading fieldId={id} lang={lang}>
+      {label}
+    </CourseFieldHeading>
     <Input
       aria-describedby={courseFieldDescribedBy(id)}
       aria-invalid={isFieldInvalid(field)}

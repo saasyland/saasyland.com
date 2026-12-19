@@ -4,9 +4,11 @@ import { useTranslations } from "use-intl/react"
 
 import type { useCourseForm } from "~/src/hooks/use-course-form"
 
-import { CourseFormLanguages } from "~/src/presentation/components/custom/admin/courses/course-form-languages"
 import { CourseTextAreaField } from "~/src/presentation/components/custom/admin/courses/course-text-area-field"
 import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-text-field"
+import { CourseTranslationField } from "~/src/presentation/components/custom/admin/courses/course-translation-field"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 type CourseFormTextsProps = Readonly<Pick<ReturnType<typeof useCourseForm>, "form" | "languages">>
 
@@ -17,14 +19,17 @@ export const CourseFormTexts = ({ form, languages }: CourseFormTextsProps): JSX.
 
   return (
     <>
-      <CourseFormLanguages
-        fields={[
-          { id: "title", label: t("courseTitle") },
-          { id: "summary", label: t("summary") },
-        ]}
-        form={form}
-        languages={languages}
-      />
+      <FormLanguages languages={languages}>
+        <TranslationsSheet
+          fields={[
+            { id: "title", label: t("courseTitle") },
+            { id: "summary", label: t("summary") },
+          ]}
+          languages={languages}
+        >
+          {({ language, text }) => <CourseTranslationField form={form} language={language} text={text} />}
+        </TranslationsSheet>
+      </FormLanguages>
       <form.Field key={`title-${locale}`} name={`title.${locale}`}>
         {(field) => (
           <CourseTextField field={field} id={`course-title-${locale}`} label={t("courseTitle")} lang={locale} source={texts.title} />

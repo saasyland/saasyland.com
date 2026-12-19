@@ -52,6 +52,7 @@ export const CourseCoverCard = (): JSX.Element => {
   const { courseId } = route.useParams()
 
   const { course } = useSuspenseQuery(courseEditorQuery({ courseId })).data
+  const hasCover = Boolean(course.cover)
 
   const { form, isUploading, remove } = useCourseCoverForm(courseId)
 
@@ -115,7 +116,7 @@ export const CourseCoverCard = (): JSX.Element => {
           </form.Field>
         </CardContent>
         <CardFooter className="flex-wrap justify-end gap-2">
-          {course.cover !== null && (
+          {hasCover && (
             <AlertDialogTrigger>
               <Button isPending={remove.isPending} size="sm" variant="outline">
                 <Trash2 aria-hidden className="size-4" />
@@ -141,7 +142,7 @@ export const CourseCoverCard = (): JSX.Element => {
             </AlertDialogTrigger>
           )}
           <Button isPending={isUploading} size="sm" type="submit">
-            {t(course.cover === null ? "upload" : "replace")}
+            {t(hasCover ? "replace" : "upload")}
           </Button>
         </CardFooter>
       </Card>

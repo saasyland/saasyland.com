@@ -1,11 +1,10 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { FieldLabel } from "~/src/presentation/components/shadcn/field"
 
-interface CourseFieldHeadingProps {
+interface CourseFieldHeadingProps extends Readonly<Pick<ComponentProps<"input">, "lang">> {
   readonly fieldId: string
   readonly label: string
-  readonly lang: string | undefined
 }
 
 export const CourseFieldHeading = ({ fieldId, label, lang }: CourseFieldHeadingProps): JSX.Element => (

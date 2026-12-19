@@ -16,10 +16,10 @@ import { useErrorMessage } from "~/src/hooks/use-error-message"
 import { encodeImages } from "~/src/lib/image-encoding"
 
 interface CoverValues {
-  readonly file: File | undefined
+  readonly file?: File
 }
 
-const NO_FILE: CoverValues = { file: undefined }
+const NO_FILE: CoverValues = {}
 
 const encodeCover = (file: File) =>
   encodeImages({

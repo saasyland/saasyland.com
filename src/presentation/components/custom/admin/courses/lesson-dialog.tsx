@@ -3,7 +3,6 @@ import { type JSX, type ReactNode, useState } from "react"
 import { useTranslations } from "use-intl/react"
 
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
-import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LESSON_ACCESS_LEVELS, LESSON_FORMAT, LESSON_FORMATS, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
 
@@ -69,7 +68,7 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
                   id={`lesson-title-${languages.locale}`}
                   label={t("title")}
                   lang={languages.locale}
-                  source={languages.texts.title[I18N.DEFAULT_LOCALE]}
+                  source={languages.texts.title}
                 />
               )}
             </form.Field>
@@ -80,7 +79,7 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
                   id={`lesson-summary-${languages.locale}`}
                   label={t("summary")}
                   lang={languages.locale}
-                  source={languages.texts.summary[I18N.DEFAULT_LOCALE]}
+                  source={languages.texts.summary}
                 />
               )}
             </form.Field>
@@ -118,13 +117,7 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
               </form.Field>
             </div>
             <form.Subscribe selector={(state) => state.values.format}>
-              {(format) =>
-                format === LESSON_FORMAT.VIDEO && (
-                  <form.Field name="recording">
-                    {(field) => <LessonDialogRecording onChange={field.handleChange} recording={field.state.value} />}
-                  </form.Field>
-                )
-              }
+              {(format) => format === LESSON_FORMAT.VIDEO && <LessonDialogRecording form={form} />}
             </form.Subscribe>
           </FieldGroup>
           <DialogFooter>

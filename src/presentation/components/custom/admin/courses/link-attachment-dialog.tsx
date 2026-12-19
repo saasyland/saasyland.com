@@ -95,7 +95,7 @@ export const LinkAttachmentDialog = ({ isOpen, link, onOpenChange }: LinkAttachm
                 id={`link-title-${languages.locale}`}
                 label={t("titleLabel")}
                 lang={languages.locale}
-                source={languages.texts.title[I18N.DEFAULT_LOCALE]}
+                source={languages.texts.title}
               />
             )}
           </form.Field>

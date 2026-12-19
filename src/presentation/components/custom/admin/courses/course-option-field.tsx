@@ -25,10 +25,7 @@ export const CourseOptionField = <TOption extends string>({
       className="w-full"
       fieldLabel={label}
       onChange={(key) => {
-        const option = selectedOption({ key, options })
-        if (option !== undefined) {
-          onChange(option)
-        }
+        onChange(selectedOption({ fallback: value, key, options }))
       }}
       value={value}
     >

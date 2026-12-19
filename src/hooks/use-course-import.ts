@@ -16,7 +16,7 @@ const importSchema = courseZodSchemas.importCourses.pick({ document: true, remov
 
 const importFormSchema = importSchema.extend({ file: zod.file().optional() })
 
-const NEW_IMPORT: zod.input<typeof importFormSchema> = { document: "", file: undefined, removeMissing: false }
+const NEW_IMPORT: zod.input<typeof importFormSchema> = { document: "", removeMissing: false }
 
 export const useCourseImport = ({ onImported }: { readonly onImported: () => void }) => {
   const t = useTranslations("pages.admin.courses.transfer.dialog")

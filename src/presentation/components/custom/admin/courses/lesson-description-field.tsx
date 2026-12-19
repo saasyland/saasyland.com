@@ -6,6 +6,7 @@ import { type StringField, isFieldInvalid } from "~/src/integrations/tanstack-fo
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { RICH_TEXT_CODE_MARK } from "~/src/modules/_core/constants/text"
+import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
 
 import { courseFieldDescribedBy } from "~/src/lib/course-field"
 
@@ -22,7 +23,7 @@ const DESCRIPTION_HINT = { example: `${RICH_TEXT_CODE_MARK}bun run dev${RICH_TEX
 interface LessonDescriptionFieldProps {
   readonly field: StringField
   readonly lang: SupportedLocale
-  readonly source: string | undefined
+  readonly source: LocalizedText
 }
 
 export const LessonDescriptionField = ({ field, lang, source }: LessonDescriptionFieldProps): JSX.Element => {

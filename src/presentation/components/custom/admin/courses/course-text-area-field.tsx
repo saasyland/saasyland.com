@@ -2,6 +2,8 @@ import type { ComponentProps, JSX } from "react"
 
 import { type StringField, isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 
+import type { LocalizedText } from "~/src/modules/_core/utils/localized-text"
+
 import { courseFieldDescribedBy } from "~/src/lib/course-field"
 
 import { Field } from "~/src/presentation/components/shadcn/field"
@@ -15,7 +17,7 @@ interface CourseTextAreaFieldProps extends Readonly<ComponentProps<typeof Textar
   readonly field: StringField
   readonly id: string
   readonly label: string
-  readonly source?: string | undefined
+  readonly source?: LocalizedText
 }
 
 export const CourseTextAreaField = ({ field, id, label, lang, source, ...props }: CourseTextAreaFieldProps): JSX.Element => (
@@ -34,7 +36,7 @@ export const CourseTextAreaField = ({ field, id, label, lang, source, ...props }
       value={field.state.value ?? ""}
       {...props}
     />
-    <CourseFieldSource fieldId={id} lang={lang} source={source} />
+    {source && <CourseFieldSource fieldId={id} lang={lang} source={source} />}
     <CourseFieldError field={field} fieldId={id} />
   </Field>
 )

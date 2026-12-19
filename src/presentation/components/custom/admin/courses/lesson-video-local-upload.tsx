@@ -52,7 +52,7 @@ export const LessonVideoLocalUpload = ({ upload }: LessonVideoLocalUploadProps):
             {t("resumeUpload")}
           </Button>
         )}
-        <LessonVideoCancelButton uploadId={upload.uploadId} />
+        <LessonVideoCancelButton />
       </div>
     </div>
   )

@@ -64,7 +64,7 @@ export const LessonVideoStoredUpload = ({ upload }: LessonVideoStoredUploadProps
         {upload.status === VIDEO_UPLOAD_STATUS.UPLOADING && <LessonVideoFileButton>{t("resume")}</LessonVideoFileButton>}
         {upload.status === VIDEO_UPLOAD_STATUS.FAILED && <LessonVideoRetryButton uploadId={upload.id} />}
         {upload.status === VIDEO_UPLOAD_STATUS.FAILED && <LessonVideoFileButton>{t("uploadAnother")}</LessonVideoFileButton>}
-        <LessonVideoCancelButton uploadId={upload.id} />
+        <LessonVideoCancelButton />
       </div>
     </div>
   )

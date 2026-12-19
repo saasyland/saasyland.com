@@ -145,7 +145,7 @@ const renderVideo = async ({
     course: COURSE,
   })
   queryClient.setQueryData(videoPlaybackQuery({ videoId: VIDEO.id }).queryKey, PLAYBACK)
-  if (library !== null) {
+  if (library) {
     queryClient.setQueryData(getVideosPageQuery({ pageSize: VIDEO_LIBRARY_PAGE_SIZE }).queryKey, { rows: library, total: library.length })
   }
 
@@ -166,7 +166,7 @@ const renderVideo = async ({
 
 const fileInput = (): HTMLInputElement => {
   const input = document.querySelector<HTMLInputElement>("input[type=file]")
-  if (input === null) {
+  if (!input) {
     throw new Error("Missing file input")
   }
 

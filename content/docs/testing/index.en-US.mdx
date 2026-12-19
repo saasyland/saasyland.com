@@ -22,7 +22,7 @@ Every change passes the same layers of checks. Static checks and the Vitest proj
 2. **Before a pull request.** You run the [definition of done](#definition-of-done) below.
 3. **On a pull request and in the merge queue.** `ci.yml` runs `bun run check` with the dependency audit, the Vitest projects with coverage on parallel shards, `bun run check:features` for each scenario, the browser suite with the visual tests, the Worker upload and the SBOM ([CI and the merge queue](/docs/testing/ci)).
 4. **On `main`.** `deploy.yml` deploys the commit that the queue tested to preview and then to production, and runs the checks of `ci.yml` first only for a commit the queue did not test ([Deploys and releases](/docs/testing/deployments)).
-5. **On a schedule.** `e2e-full.yml` runs WebKit on every push to `main` and both browsers on the schedule <RepositoryFact name="e2eFullSchedule" />, `journey.yml` runs the [journey suite](/docs/testing/journey-suite) on <RepositoryFact name="journeySchedule" /> and `updates.yml` reports dependency updates and runs the audit on <RepositoryFact name="updatesSchedule" />, all in UTC.
+5. **On a schedule.** `e2e-full.yml` runs both browsers on the schedule <RepositoryFact name="e2eFullSchedule" />, `journey.yml` runs the [journey suite](/docs/testing/journey-suite) on <RepositoryFact name="journeySchedule" /> and `updates.yml` reports dependency updates and runs the audit on <RepositoryFact name="updatesSchedule" />, all in UTC.
 
 ## Definition of done [#definition-of-done]
 
@@ -35,7 +35,7 @@ bun run build:test
 bunx playwright test -c e2e e2e/specs/<spec>.spec.ts --project=chromium
 ```
 
-`build:test` runs the full Cloudflare build, which the unit tests do not exercise, and the last command runs the specs you name in Chromium: the ones you wrote or changed and the ones that cover the code you touched. `bun run test:e2e:pr` runs every spec in Chromium, and `bun run test:e2e` in Chromium and WebKit, as CI does.
+`build:test` runs the full Cloudflare build, which the unit tests do not exercise, and the last command runs the specs you name in Chromium: the ones you wrote or changed and the ones that cover the code you touched. `bun run test:e2e:pr` runs every spec in Chromium, and `bun run test:e2e` in Chromium and WebKit, as the merge queue does.
 
 Run the browser specs on a port of your own when other worktrees run theirs ([Running beside other worktrees](/docs/testing/browser-tests#running-beside-other-worktrees)). A documentation-only change may skip the browser specs, not the build. The pull request adds its [changelog entry](/docs/conventions/git-workflow#changelog-entries), and it is done once CI passes on it and again in the merge queue, which `bun scripts/enqueue-pr.ts <number>` puts it in; nothing is merged by hand.
 

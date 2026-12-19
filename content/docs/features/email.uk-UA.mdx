@@ -13,6 +13,7 @@ description: "Шаблони React Email у src/presentation/emails, які на
 | `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail` (хук Better Auth)                                                                                                                    |
 | `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail` (хук Better Auth)                                                                                                          |
 | `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail` (`onExistingUserSignUp` з Better Auth)                                                                                             |
+| `RepeatedSignUpEmail`            | `emails.repeated-sign-up-email`           | `sendRepeatedSignUpEmail` (`restartUnconfirmedSignUp`)                                                                                                        |
 | `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail` (`onPasswordReset` з Better Auth, хуки `password-change-notice` після зміни й після скидання адміністратором, `setPassword`)       |
 | `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail` (`sendDeleteAccountVerification` з Better Auth)                                                                                      |
 | `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail` (`createInvitation`, `resendInvitation`)                                                                                                |
@@ -33,7 +34,7 @@ const t = createTranslator({ locale, messages: { emails: { "verify-email": messa
 
 Листи на `CONTACT_EMAIL` призначені власникові сайту, тому їхні сценарії використання передають як `locale` значення `I18N.DEFAULT_LOCALE`, хоч би на якій сторінці був відвідувач. Сповіщення про розсилку отримує мову підписника окремо, як `subscriberLocale`, і називає її в тексті.
 
-Листи облікового запису починаються з `EmailBrandHeader`, назви застосунку, а під кнопкою містять `EmailFallbackLink`: те саме посилання звичайним текстом для поштових клієнтів, які приховують кнопки. Листи підтвердження адреси, скидання пароля, зміни пошти й видалення облікового запису вказують, скільки діє їхнє посилання, з `EMAIL_LINK_LIFETIME_HOURS` — значення, з яким налаштовано Better Auth.
+Листи облікового запису починаються з `EmailBrandHeader`, назви застосунку, а під кнопкою містять `EmailFallbackLink`: те саме посилання звичайним текстом для поштових клієнтів, які приховують кнопки. Листи підтвердження адреси, повторної реєстрації, скидання пароля, зміни пошти й видалення облікового запису вказують, скільки діє їхнє посилання, з `EMAIL_LINK_LIFETIME_HOURS` — значення, з яким налаштовано Better Auth.
 
 ## Надсилання
 
@@ -44,16 +45,11 @@ if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_E
   console.warn("[email] verification email not sent: the recipient reached the hourly limit")
   return
 }
-const callback = new URL(callbackURL, getRequest().url)
-const locale = localeOfPath(callback.pathname)
-const verifyUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL }), getRequest().url)
-verifyUrl.search = callback.search
-verifyUrl.searchParams.set("token", token)
-
+const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
 const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 await sendEmail({
   idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl: verifyUrl.toString() }),
+  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
   subject: createTranslator({ locale, messages })("subject"),
   to: user.email,
 })

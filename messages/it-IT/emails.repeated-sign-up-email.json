@@ -1,0 +1,10 @@
+{
+  "subject": "Nuova registrazione con il tuo indirizzo email",
+  "preview": "Conferma la nuova registrazione su {appName} solo se l’hai fatta tu",
+  "heading": "Questa registrazione è tua?",
+  "body": "Qualcuno si è appena registrato di nuovo su {appName} con questo indirizzo email, prima che venisse confermato. Se sei tu, conferma l’indirizzo con il pulsante qui sotto e accedi con la password che hai scelto questa volta.",
+  "button": "Verifica l’email",
+  "expiry": "Il link è valido per {hours, plural, one {# ora} other {# ore}}.",
+  "fallback": "Se il pulsante non funziona, copia questo link nel browser:",
+  "footer": "Se non sei tu, ignora questa email. La password di questa registrazione funziona solo dopo l’apertura di questo link."
+}

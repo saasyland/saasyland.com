@@ -1,23 +1,30 @@
 import "@tanstack/react-start/server-only"
 
-import type { HookEndpointContext } from "better-auth"
-import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api"
+import type { AuthContext, HookEndpointContext } from "better-auth"
+import { APIError, createAuthMiddleware, createEmailVerificationToken, getSessionFromCtx } from "better-auth/api"
 import { deleteSessionCookie } from "better-auth/cookies"
 import { generateRandomString } from "better-auth/crypto"
+import { eq } from "drizzle-orm"
 import * as zod from "zod"
 
 import { STAFF_PERMISSION, hasPermission, lacksStaffTwoFactor } from "~/src/integrations/better-auth/auth.access"
 import { pageCallbackURL } from "~/src/integrations/better-auth/auth.callbacks"
-import { AUTH_PROVIDER, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
+import { AUTH_PROVIDER, EMAIL_LINK_LIFETIME_SECONDS, TWO_FACTOR_CHALLENGE } from "~/src/integrations/better-auth/auth.constants"
 import { OWN_ROLE_CHANGE } from "~/src/integrations/better-auth/auth.errors"
 import { ROLE_VALUES } from "~/src/integrations/better-auth/auth.roles"
 import { emailSchema, imageUrlSchema, nameSchema, strictPasswordSchema } from "~/src/integrations/better-auth/auth.zod"
+import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
 import { sendPasswordChangedEmail } from "~/src/modules/account/use-cases/send-password-changed-email"
+import { license } from "~/src/modules/license/license.schema"
+import { order } from "~/src/modules/order/order.schema"
+import { subscription } from "~/src/modules/subscription/subscription.schema"
+import { sendRepeatedSignUpEmail } from "~/src/modules/verification/use-cases/send-repeated-sign-up-email"
 
 import { ROUTES } from "~/src/routes"
 
@@ -59,11 +66,34 @@ const INPUT_POLICY: Readonly<Record<string, zod.ZodType>> = {
 
 const staffSessionSchema = zod.object({ user: zod.object({ role: zod.string().nullish(), twoFactorEnabled: zod.boolean().nullish() }) })
 
-const signUpSchema = zod.object({ email: zod.string(), name: zod.string(), password: zod.string() })
+const signUpSchema = zod.object({ callbackURL: zod.string().optional(), email: zod.string(), name: zod.string(), password: zod.string() })
 
-const pendingHolderSchema = zod.object({ emailVerified: zod.literal(false), id: zod.string(), role: zod.string().nullish() })
+const linkedAccountSchema = zod.object({ providerId: zod.string() })
 
-const TWO_FACTOR_MODEL = "twoFactor"
+const unconfirmedAccountSchema = zod.object({
+  accounts: zod.array(linkedAccountSchema),
+  user: zod.object({
+    email: zod.string(),
+    emailVerified: zod.literal(false),
+    id: zod.string(),
+    name: zod.string(),
+    role: zod.string().nullish(),
+    twoFactorEnabled: zod.boolean().nullish(),
+  }),
+})
+
+type UnconfirmedAccount = zod.infer<typeof unconfirmedAccountSchema>
+
+const REPEATED_SIGN_UP_PREFIX = "repeated-sign-up:"
+
+const repeatedSignUpSchema = zod.object({ name: zod.string(), password: zod.string(), userId: zod.string() })
+
+const repeatedSignUpValueSchema = zod
+  .string()
+  .transform((value): unknown => JSON.parse(value))
+  .pipe(repeatedSignUpSchema)
+
+const verifyEmailQuerySchema = zod.object({ token: zod.string() })
 
 const passwordChangeResponseSchema = zod.object({ user: zod.object({ email: zod.string(), name: zod.string() }) })
 
@@ -92,22 +122,112 @@ export const enforceInputPolicy = createAuthMiddleware(async ({ body, path }) =>
   }
 })
 
-export const restartUnconfirmedSignUp = createAuthMiddleware(async (ctx) => {
-  const signUp = signUpSchema.parse(ctx.body)
-  const existing = await ctx.context.internalAdapter.findUserByEmail(signUp.email)
-  const holder = pendingHolderSchema.safeParse(existing?.user)
+const holdsNothing = async ({
+  context,
+  unconfirmed: { accounts, user },
+}: {
+  readonly context: AuthContext
+  readonly unconfirmed: UnconfirmedAccount
+}): Promise<boolean> => {
+  if (
+    user.twoFactorEnabled === true ||
+    hasPermission({ permission: STAFF_PERMISSION, role: user.role }) ||
+    accounts.some(({ providerId }) => providerId !== AUTH_PROVIDER.CREDENTIAL)
+  ) {
+    return false
+  }
 
-  if (!holder.success || hasPermission({ permission: STAFF_PERMISSION, role: holder.data.role })) {
+  const holdings = await Promise.all([
+    context.internalAdapter.listSessions(user.id).then(({ length }) => length),
+    db.$count(order, eq(order.userId, user.id)),
+    db.$count(license, eq(license.userId, user.id)),
+    db.$count(subscription, eq(subscription.userId, user.id)),
+  ])
+
+  return holdings.every((held) => held === 0)
+}
+
+const bindRepeatedSignUp = async ({
+  callbackURL,
+  context,
+  signUp,
+  user,
+}: {
+  readonly callbackURL: string
+  readonly context: AuthContext
+  readonly signUp: zod.infer<typeof signUpSchema>
+  readonly user: UnconfirmedAccount["user"]
+}): Promise<void> => {
+  const token = await createEmailVerificationToken(context.secret, user.email, undefined, EMAIL_LINK_LIFETIME_SECONDS, {
+    jti: crypto.randomUUID(),
+    userId: user.id,
+  })
+  const bound: zod.infer<typeof repeatedSignUpSchema> = {
+    name: signUp.name,
+    password: await context.password.hash(signUp.password),
+    userId: user.id,
+  }
+  await context.internalAdapter.createVerificationValue({
+    expiresAt: new Date(Date.now() + EMAIL_LINK_LIFETIME_SECONDS * MILLISECONDS_PER_SECOND),
+    identifier: `${REPEATED_SIGN_UP_PREFIX}${token}`,
+    value: JSON.stringify(bound),
+  })
+  await sendRepeatedSignUpEmail({ callbackURL, email: user.email, token })
+}
+
+const answerUnconfirmedSignUp = async ({
+  context,
+  signUp,
+  unconfirmed,
+}: {
+  readonly context: AuthContext
+  readonly signUp: zod.infer<typeof signUpSchema>
+  readonly unconfirmed: UnconfirmedAccount
+}): Promise<void> => {
+  const callbackURL = signUp.callbackURL ?? pageCallbackURL()
+
+  if (await holdsNothing({ context, unconfirmed })) {
+    await bindRepeatedSignUp({ callbackURL, context, signUp, user: unconfirmed.user })
+
     return
   }
 
-  const { id } = holder.data
-  const password = await ctx.context.password.hash(signUp.password)
-  await ctx.context.internalAdapter.deleteUserSessions(id)
-  await ctx.context.internalAdapter.deleteAccounts(id)
-  await ctx.context.adapter.deleteMany({ model: TWO_FACTOR_MODEL, where: [{ field: "userId", value: id }] })
-  await ctx.context.internalAdapter.linkAccount({ accountId: id, password, providerId: AUTH_PROVIDER.CREDENTIAL, userId: id })
-  await ctx.context.internalAdapter.updateUser(id, { name: signUp.name, twoFactorEnabled: false })
+  await sendExistingAccountEmail({ callbackURL, user: unconfirmed.user })
+}
+
+export const restartUnconfirmedSignUp = createAuthMiddleware(async (ctx) => {
+  const signUp = signUpSchema.parse(ctx.body)
+  const unconfirmed = unconfirmedAccountSchema.safeParse(
+    await ctx.context.internalAdapter.findUserByEmail(signUp.email, { includeAccounts: true }),
+  )
+
+  if (unconfirmed.success) {
+    await ctx.context.runInBackgroundOrAwait(answerUnconfirmedSignUp({ context: ctx.context, signUp, unconfirmed: unconfirmed.data }))
+  }
+})
+
+export const applyRepeatedSignUp = createAuthMiddleware(async (ctx) => {
+  const { token } = verifyEmailQuerySchema.parse(ctx.query)
+  const bound = await ctx.context.internalAdapter.consumeVerificationValue(`${REPEATED_SIGN_UP_PREFIX}${token}`)
+
+  if (bound === null) {
+    return
+  }
+
+  const { name, password, userId } = repeatedSignUpValueSchema.parse(bound.value)
+  const [accounts, user] = await Promise.all([
+    ctx.context.internalAdapter.findAccounts(userId),
+    ctx.context.internalAdapter.findUserById(userId),
+  ])
+  const unconfirmed = unconfirmedAccountSchema.safeParse({ accounts, user })
+
+  if (!unconfirmed.success || !(await holdsNothing({ context: ctx.context, unconfirmed: unconfirmed.data }))) {
+    return
+  }
+
+  await ctx.context.internalAdapter.deleteAccounts(userId)
+  await ctx.context.internalAdapter.linkAccount({ accountId: userId, password, providerId: AUTH_PROVIDER.CREDENTIAL, userId })
+  await ctx.context.internalAdapter.updateUser(userId, { name })
 })
 
 const twoFactorPage = ({ baseURL, callbackURL }: { readonly baseURL: string; readonly callbackURL: string }): string => {

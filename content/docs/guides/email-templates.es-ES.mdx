@@ -79,7 +79,7 @@ Las rutas nunca precargan los espacios de nombres de correo; los carga en el ser
 
 ## Envío
 
-El caso de uso toma el idioma de la URL de callback que recibe, comprueba el límite por destinatario, carga los mensajes, construye enlaces absolutos con `localizePathname` y llama a `sendEmail`. `src/modules/verification/use-cases/send-verify-email.ts`:
+El caso de uso toma el idioma de la URL de callback que recibe, comprueba el límite por destinatario, carga los mensajes, construye enlaces absolutos con `verifyEmailLink` y llama a `sendEmail`. `src/modules/verification/use-cases/send-verify-email.ts`:
 
 ```ts title="src/modules/verification/use-cases/send-verify-email.ts"
 export const sendVerifyEmail = async ({
@@ -97,17 +97,12 @@ export const sendVerifyEmail = async ({
     return
   }
 
-  const callback = new URL(callbackURL, getRequest().url)
-  const locale = localeOfPath(callback.pathname)
-  const verifyUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL }), getRequest().url)
-  verifyUrl.search = callback.search
-  verifyUrl.searchParams.set("token", token)
-
+  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
   const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 
   await sendEmail({
     idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl: verifyUrl.toString() }),
+    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
     subject: createTranslator({ locale, messages })("subject"),
     to: user.email,
   })

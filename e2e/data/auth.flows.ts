@@ -42,7 +42,8 @@ export const AUTH_FLOWS = [
   {
     feature: FLOW_FEATURE.ACCOUNT,
     id: "verification-resend",
-    outcome: "Signing up again with an unverified address, and pressing Resend, each send a new verification email whose link works",
+    outcome:
+      "Signing up again with an unverified address sends a link for that sign-up, and pressing Resend sends a new verification email whose link works",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
@@ -93,13 +94,13 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.SECURITY,
     id: "pre-registered-address",
     outcome:
-      "A sign-up with an address whose account nobody has confirmed starts that registration over, so the earlier password stops working and the link signs the later registrant in with their own",
+      "A sign-up with an address whose account nobody has confirmed changes the account only through its own link: opening it sets the later password, so the earlier password stops working and the link signs the later registrant in with their own",
     status: FLOW_STATUS.COVERED,
     tests: [
       {
         spec: "auth.spec.ts",
         title:
-          "auth › a later sign-up takes over an address nobody has confirmed, so the earlier password stops working and the link signs the later one in",
+          "auth › a later sign-up for an address nobody has confirmed sets its password only through its own link, so the earlier password stops working and the link signs the later one in",
       },
     ],
   },

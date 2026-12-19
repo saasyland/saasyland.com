@@ -17,6 +17,7 @@ import type licenseRevocationMessages from "~/messages/en-US/emails.license-revo
 import type newsletterNotificationMessages from "~/messages/en-US/emails.newsletter-notification-email.json"
 import type passwordChangedMessages from "~/messages/en-US/emails.password-changed-email.json"
 import type purchaseConfirmationMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
+import type repeatedSignUpMessages from "~/messages/en-US/emails.repeated-sign-up-email.json"
 import type resetPasswordMessages from "~/messages/en-US/emails.reset-password-email.json"
 import type unmatchedOrderAlertMessages from "~/messages/en-US/emails.unmatched-order-alert-email.json"
 import type verifyEmailMessages from "~/messages/en-US/emails.verify-email.json"
@@ -29,6 +30,7 @@ import { LICENSE_REVOCATION_EMAIL_NAMESPACE, LicenseRevocationEmail } from "~/sr
 import { NEWSLETTER_NOTIFICATION_NAMESPACE, NewsletterNotificationEmail } from "~/src/presentation/emails/newsletter-notification-email"
 import { PASSWORD_CHANGED_EMAIL_NAMESPACE, PasswordChangedEmail } from "~/src/presentation/emails/password-changed-email"
 import { PURCHASE_CONFIRMATION_EMAIL_NAMESPACE, PurchaseConfirmationEmail } from "~/src/presentation/emails/purchase-confirmation-email"
+import { REPEATED_SIGN_UP_EMAIL_NAMESPACE, RepeatedSignUpEmail } from "~/src/presentation/emails/repeated-sign-up-email"
 import { ResetPasswordEmail } from "~/src/presentation/emails/reset-password-email"
 import { UNMATCHED_ORDER_ALERT_EMAIL_NAMESPACE, UnmatchedOrderAlertEmail } from "~/src/presentation/emails/unmatched-order-alert-email"
 import { VerifyEmail } from "~/src/presentation/emails/verify-email"
@@ -91,6 +93,19 @@ it.each(I18N.SUPPORTED_LOCALES)("renders the existing account notice in %s with 
   expect(html).toContain(APP_NAME)
   expect(html).toContain("GitHub")
   expect(html).not.toMatch(/\{\w+\}|<\/?link>/u)
+})
+
+it.each(I18N.SUPPORTED_LOCALES)("renders the repeated sign-up notice in %s with its verification link and no name", async (locale) => {
+  const verifyUrl = `https://example.com/${locale}/auth/verify-email?token=example`
+  const messages = await loadNamespace<typeof repeatedSignUpMessages>({ locale, namespace: REPEATED_SIGN_UP_EMAIL_NAMESPACE })
+
+  const html = await render(<RepeatedSignUpEmail locale={locale} messages={messages} verifyUrl={verifyUrl} />)
+
+  expect(html).toContain(`lang="${locale}"`)
+  expect(html).toContain(`href="${verifyUrl}"`)
+  expect(html).toContain(APP_NAME)
+  expect(html).toContain(String(EMAIL_LINK_LIFETIME_HOURS))
+  expect(html).not.toMatch(/\{\w+\}/u)
 })
 
 it.each(I18N.SUPPORTED_LOCALES)("renders the password change notice in %s with its sign-in, reset and contact links", async (locale) => {

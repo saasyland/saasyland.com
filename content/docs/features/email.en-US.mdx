@@ -13,6 +13,7 @@ Templates live in `src/presentation/emails`. Each file holds markup only and exp
 | `ResetPasswordEmail`             | `emails.reset-password-email`             | `sendResetPasswordEmail` (Better Auth hook)                                                                                                       |
 | `ChangeEmailConfirmationEmail`   | `emails.change-email-confirmation-email`  | `sendChangeEmailConfirmationEmail` (Better Auth hook)                                                                                             |
 | `ExistingAccountEmail`           | `emails.existing-account-email`           | `sendExistingAccountEmail` (Better Auth `onExistingUserSignUp`)                                                                                   |
+| `RepeatedSignUpEmail`            | `emails.repeated-sign-up-email`           | `sendRepeatedSignUpEmail` (`restartUnconfirmedSignUp`)                                                                                            |
 | `PasswordChangedEmail`           | `emails.password-changed-email`           | `sendPasswordChangedEmail` (Better Auth `onPasswordReset`, the `password-change-notice` hooks after a change and an admin's reset, `setPassword`) |
 | `DeleteAccountEmail`             | `emails.delete-account-email`             | `sendDeleteAccountEmail` (Better Auth `sendDeleteAccountVerification`)                                                                            |
 | `InvitationEmail`                | `emails.invitation-email`                 | `sendInvitationEmail` (`createInvitation`, `resendInvitation`)                                                                                    |
@@ -33,7 +34,7 @@ const t = createTranslator({ locale, messages: { emails: { "verify-email": messa
 
 The emails to `CONTACT_EMAIL` are written for the site owner, so their use cases pass `I18N.DEFAULT_LOCALE` as `locale`, whatever page the visitor was on. The newsletter notification receives the subscriber's language apart from it, as `subscriberLocale`, and names it in its body.
 
-The account emails start with `EmailBrandHeader`, the application's name, and put `EmailFallbackLink` under their button: the same link as plain text, for clients that hide buttons. The verification, password reset, email change and account deletion emails say how long their link works, from `EMAIL_LINK_LIFETIME_HOURS`, the value Better Auth is configured with.
+The account emails start with `EmailBrandHeader`, the application's name, and put `EmailFallbackLink` under their button: the same link as plain text, for clients that hide buttons. The verification, repeated sign-up, password reset, email change and account deletion emails say how long their link works, from `EMAIL_LINK_LIFETIME_HOURS`, the value Better Auth is configured with.
 
 ## Sending
 
@@ -44,16 +45,11 @@ if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_E
   console.warn("[email] verification email not sent: the recipient reached the hourly limit")
   return
 }
-const callback = new URL(callbackURL, getRequest().url)
-const locale = localeOfPath(callback.pathname)
-const verifyUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL }), getRequest().url)
-verifyUrl.search = callback.search
-verifyUrl.searchParams.set("token", token)
-
+const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
 const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 await sendEmail({
   idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl: verifyUrl.toString() }),
+  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
   subject: createTranslator({ locale, messages })("subject"),
   to: user.email,
 })

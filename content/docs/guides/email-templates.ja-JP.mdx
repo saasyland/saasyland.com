@@ -79,7 +79,7 @@ export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<Veri
 
 ## 送信
 
-ユースケースは受け取ったコールバック URL からロケールを取り出し、受信者ごとの上限を確認し、メッセージを読み込み、`localizePathname` で絶対リンクを組み立て、`sendEmail` を呼び出します。`src/modules/verification/use-cases/send-verify-email.ts`：
+ユースケースは受け取ったコールバック URL からロケールを取り出し、受信者ごとの上限を確認し、メッセージを読み込み、`verifyEmailLink` で絶対リンクを組み立て、`sendEmail` を呼び出します。`src/modules/verification/use-cases/send-verify-email.ts`：
 
 ```ts title="src/modules/verification/use-cases/send-verify-email.ts"
 export const sendVerifyEmail = async ({
@@ -97,17 +97,12 @@ export const sendVerifyEmail = async ({
     return
   }
 
-  const callback = new URL(callbackURL, getRequest().url)
-  const locale = localeOfPath(callback.pathname)
-  const verifyUrl = new URL(localizePathname({ locale, pathname: ROUTES.AUTH.VERIFY_EMAIL }), getRequest().url)
-  verifyUrl.search = callback.search
-  verifyUrl.searchParams.set("token", token)
-
+  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
   const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
 
   await sendEmail({
     idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl: verifyUrl.toString() }),
+    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
     subject: createTranslator({ locale, messages })("subject"),
     to: user.email,
   })

@@ -18,6 +18,7 @@ import {
   expectNoEmail,
   expectPasswordChangedEmail,
   expectResetPasswordEmail,
+  expectRepeatedSignUpEmail,
   expectVerificationEmail,
 } from "~/e2e/fixtures/emails"
 import { PHONE_VIEWPORT } from "~/e2e/data/viewports"
@@ -242,7 +243,7 @@ test.describe("auth", () => {
     expect(await replaySession.json()).toBeNull()
   })
 
-  test("a later sign-up takes over an address nobody has confirmed, so the earlier password stops working and the link signs the later one in", async ({
+  test("a later sign-up for an address nobody has confirmed sets its password only through its own link, so the earlier password stops working and the link signs the later one in", async ({
     authPage,
     baseURL,
     browser,
@@ -262,7 +263,7 @@ test.describe("auth", () => {
     await fromNewAddress(ownerPage)
     await completeSignUp({ authPage: owner, email })
     await expect(ownerPage).toHaveURL(/\/auth\/verify-email\?email=/u)
-    await ownerPage.goto((await expectVerificationEmail({ request, recipient: email, expectedCount: 2 })).toString())
+    await ownerPage.goto((await expectRepeatedSignUpEmail({ request, recipient: email })).toString())
     await expect(ownerPage).toHaveURL(/\/app\/?$/u)
 
     await signInWith({ authPage, page, email, password: EARLIER_PASSWORD })
@@ -291,7 +292,7 @@ test.describe("auth", () => {
 
     await completeSignUp({ authPage, email })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
-    await expectVerificationEmail({ request, recipient: email, expectedCount: 2 })
+    await expectRepeatedSignUpEmail({ request, recipient: email })
 
     await expect
       .poll(() => secondOf(Date.now()), {
@@ -299,7 +300,7 @@ test.describe("auth", () => {
       })
       .toBeGreaterThan(secondOf(firstEmailDeliveredBy))
     await authPage.verifyEmailResendButton().click()
-    const verificationUrl = await expectVerificationEmail({ request, recipient: email, expectedCount: 3 })
+    const verificationUrl = await expectVerificationEmail({ request, recipient: email, expectedCount: 2 })
     expect(verificationUrl.origin).toBe(new URL(page.url()).origin)
     await page.goto(verificationUrl.toString())
     await expect(page).toHaveURL(/\/app\/?$/u)
@@ -349,7 +350,7 @@ test.describe("auth", () => {
     await completeSignUp({ authPage: visitor, email: pending })
     await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expect(nextScreen).toBeVisible()
-    await expectVerificationEmail({ request, recipient: pending, expectedCount: 2 })
+    await expectRepeatedSignUpEmail({ request, recipient: pending })
 
     await fromNewAddress(visitorPage)
     await visitor.gotoSignIn()
@@ -359,7 +360,7 @@ test.describe("auth", () => {
     await expect(visitorPage).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
     await expect(visitorPage.getByText(unconfirmedNotice)).toBeVisible()
     await expect(visitor.verifyEmailResendButton()).toBeVisible()
-    await expectVerificationEmail({ request, recipient: pending, expectedCount: 3 })
+    await expectVerificationEmail({ request, recipient: pending, expectedCount: 2 })
 
     await fromNewAddress(visitorPage)
     await visitorPage.goto(resetPasswordUrl.toString())

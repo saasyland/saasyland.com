@@ -44,7 +44,7 @@ const PlatformName = ({ activation }: { readonly activation: Activation }): stri
 }
 
 const ActivationDate = ({ value }: { readonly value: Date }): string => {
-  const t = useTranslations("auth.dates")
+  const t = useTranslations("dates")
 
   return t("dateTime", { value })
 }

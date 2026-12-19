@@ -69,7 +69,7 @@ W sekcji Preferencje w `/app/settings` zaraz po strefie czasowej jest `Newslette
 
 ## Podsumowanie konta [#account-summary]
 
-Sekcja **Konto** zaczyna się od `AccountSummary` (`account-summary.tsx`), czyli danych zmienianych gdzie indziej, po jednej w wierszu: imię i nazwisko oraz adres e-mail z `Badge`, który mówi, czy adres jest potwierdzony, i linkiem do sekcji Profil; rola z nazwą i kodem; uprawnienia, które daje rola, odczytane z `ROLES[role].statements` w `auth.access.ts`, każdy zasób z akcjami jako kod, albo jedno zdanie dla klienta, którego rola nie daje żadnych; sposoby logowania z `listAccountsQuery` z linkiem do sekcji Połączone konta; oraz data i godzina utworzenia konta w formacie `auth.dates.dateTime`. Rola, której witryna nie definiuje, liczy się jako `DEFAULT_ROLE_CODE`. W `/app/settings` sekcję zamyka `DeleteAccountCard`.
+Sekcja **Konto** zaczyna się od `AccountSummary` (`account-summary.tsx`), czyli danych zmienianych gdzie indziej, po jednej w wierszu: imię i nazwisko oraz adres e-mail z `Badge`, który mówi, czy adres jest potwierdzony, i linkiem do sekcji Profil; rola z nazwą i kodem; uprawnienia, które daje rola, odczytane z `ROLES[role].statements` w `auth.access.ts`, każdy zasób z akcjami jako kod, albo jedno zdanie dla klienta, którego rola nie daje żadnych; sposoby logowania z `listAccountsQuery` z linkiem do sekcji Połączone konta; oraz data i godzina utworzenia konta w formacie `dates.dateTime`. Rola, której witryna nie definiuje, liczy się jako `DEFAULT_ROLE_CODE`. W `/app/settings` sekcję zamyka `DeleteAccountCard`.
 
 ## Usuwanie konta [#delete-account]
 

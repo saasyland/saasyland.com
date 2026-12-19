@@ -36,7 +36,7 @@ const NoUnlicensedOrders = (): JSX.Element => {
 
 export const UnlicensedOrders = (): JSX.Element => {
   const t = useTranslations("dashboard.license.unlicensedOrders")
-  const tDates = useTranslations("auth.dates")
+  const tDates = useTranslations("dates")
   const format = useFormatter()
   const permits = usePermits()
 

@@ -54,8 +54,8 @@ const OrderDispute = ({ dispute }: { readonly dispute: Order["dispute"] }): JSX.
 
   const values: Record<DisputeDetail, ReactNode> = {
     amount: <MoneyAmount money={dispute.amount} />,
-    evidenceDueBy: optional({ shown: (dueBy) => t("auth.dates.dateTime", { value: new Date(dueBy) }), value: dispute.evidenceDueBy }),
-    openedAt: t("auth.dates.dateTime", { value: dispute.openedAt }),
+    evidenceDueBy: optional({ shown: (dueBy) => t("dates.dateTime", { value: new Date(dueBy) }), value: dispute.evidenceDueBy }),
+    openedAt: t("dates.dateTime", { value: dispute.openedAt }),
     reason: optional({ shown: (reason) => reason.replaceAll(REASON_WORD_SEPARATOR, " "), value: dispute.reason }),
   }
 

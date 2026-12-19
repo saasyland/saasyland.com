@@ -69,7 +69,7 @@ Na seção Preferências de `/app/settings`, `NewsletterCard` vem depois do fuso
 
 ## Resumo da conta [#account-summary]
 
-A seção **Conta** começa com `AccountSummary` (`account-summary.tsx`), dados que se alteram em outro lugar, um por linha: o nome e o endereço, com um `Badge` que diz se o endereço está verificado e um link para Perfil; a função, com seu rótulo e seu código; as permissões que a função concede, lidas de `ROLES[role].statements` em `auth.access.ts`, cada recurso com suas ações como código, ou uma frase para um cliente, cuja função não concede nenhuma; os métodos de login de `listAccountsQuery`, com um link para Contas conectadas; e quando a conta foi criada, no formato `auth.dates.dateTime`. Uma função que o site não define conta como `DEFAULT_ROLE_CODE`. Em `/app/settings`, `DeleteAccountCard` fecha a seção.
+A seção **Conta** começa com `AccountSummary` (`account-summary.tsx`), dados que se alteram em outro lugar, um por linha: o nome e o endereço, com um `Badge` que diz se o endereço está verificado e um link para Perfil; a função, com seu rótulo e seu código; as permissões que a função concede, lidas de `ROLES[role].statements` em `auth.access.ts`, cada recurso com suas ações como código, ou uma frase para um cliente, cuja função não concede nenhuma; os métodos de login de `listAccountsQuery`, com um link para Contas conectadas; e quando a conta foi criada, no formato `dates.dateTime`. Uma função que o site não define conta como `DEFAULT_ROLE_CODE`. Em `/app/settings`, `DeleteAccountCard` fecha a seção.
 
 ## Excluir conta [#delete-account]
 

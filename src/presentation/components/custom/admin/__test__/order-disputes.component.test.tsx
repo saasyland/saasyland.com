@@ -13,7 +13,7 @@ import { orderPolarQuery } from "~/src/modules/order/use-cases/get-order-polar"
 import { adminQueryClient, renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
 import { OrderDisputes } from "~/src/presentation/components/custom/admin/payments/order-disputes"
 
-import authDatesMessages from "~/messages/en-US/auth.dates.json"
+import datesMessages from "~/messages/en-US/dates.json"
 import ordersMessages from "~/messages/en-US/pages.admin.orders.json"
 
 const labels = ordersMessages.detail.disputes
@@ -21,7 +21,7 @@ const OPENED_AT = new Date("2026-11-20T10:00:00.000Z")
 const EVIDENCE_DUE_BY = "2026-11-27T10:00:00.000Z"
 const EVIDENCE_DUE_AT = new Date(EVIDENCE_DUE_BY)
 
-const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: authDatesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
+const dates = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: datesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
 const dateTime = (value: Date): string => dates("dateTime", { value })
 
 const dispute = (overrides: Partial<Order["dispute"]> = {}): Order["dispute"] => ({

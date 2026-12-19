@@ -51,7 +51,6 @@ const AppLayout = (): JSX.Element => {
 }
 
 const NAMESPACES = [
-  "auth.dates",
   "auth.errors",
   "auth.form",
   "auth.layout",
@@ -60,6 +59,7 @@ const NAMESPACES = [
   "auth.validations",
   ...SIGNED_IN_NAMESPACES,
   "countries",
+  "dates",
   "pages.app.sidebar",
   "pages.billing",
   "pages.license",

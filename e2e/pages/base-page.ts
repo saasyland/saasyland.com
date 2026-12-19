@@ -9,6 +9,9 @@ const REACT_KEY_PREFIX = { FIBER: "__reactFiber$", PROPS: "__reactProps$" } as c
 
 const APP_READY_TIMEOUT_MS = 30_000
 
+// React's queue of boundaries to reveal: https://github.com/facebook/react/blob/v19.3.1/packages/react-dom-bindings/src/server/fizz-instruction-set/ReactDOMFizzInlineCompleteBoundary.js#L8
+const REACT_REVEAL_QUEUE = "$RB"
+
 export const recordRenderedLocations = (key: string): void => {
   let router: AnyRouter | undefined
   Object.defineProperty(window, "__TSR_ROUTER__", {
@@ -114,10 +117,16 @@ export class BasePage {
 
   private async waitForRender(): Promise<void> {
     await this.page.waitForFunction(
-      (key) =>
-        Reflect.get(window, key) === `${location.pathname}${location.search}${location.hash}` &&
-        [...document.querySelectorAll('div[id^="S:"]')].every((node) => globalThis.getComputedStyle(node).display !== "none"),
-      RENDERED_LOCATION_KEY,
+      ({ key, revealQueue }) => {
+        const pending: unknown = Reflect.get(window, revealQueue)
+        const streamEnded = document.readyState !== "loading" && Array.isArray(pending) && pending.length === 0
+
+        return (
+          Reflect.get(window, key) === `${location.pathname}${location.search}${location.hash}` &&
+          [...document.querySelectorAll('div[id^="S:"]')].every((node) => streamEnded || globalThis.getComputedStyle(node).display !== "none")
+        )
+      },
+      { key: RENDERED_LOCATION_KEY, revealQueue: REACT_REVEAL_QUEUE },
       { timeout: APP_READY_TIMEOUT_MS },
     )
   }

@@ -724,9 +724,14 @@ export const AUTH_FLOWS = [
     feature: FLOW_FEATURE.ADMIN_USERS,
     id: "admin-dashboard-source-unavailable",
     outcome: "A dashboard figure, chart or panel whose source fails shows that it is unavailable while the rest of the dashboard renders",
-    reason:
-      "The browser suite reads every dashboard source from its own D1 and has no switch that makes one of them fail, so dashboard-stats.component.test.tsx and admin-dashboard.component.test.tsx cover a failing figure and panel.",
-    status: FLOW_STATUS.MISSING,
+    status: FLOW_STATUS.COVERED,
+    tests: [
+      {
+        spec: "admin-dashboard.spec.ts",
+        title:
+          "a dashboard figure whose source fails says it is unavailable, and the other figures and the panels still show, on a load and a change of period",
+      },
+    ],
   },
   {
     feature: FLOW_FEATURE.ADMIN_USERS,

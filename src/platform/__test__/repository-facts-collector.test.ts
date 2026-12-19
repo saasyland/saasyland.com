@@ -262,7 +262,7 @@ describe("collectFlowTables", () => {
       "cli-init-project",
       FLOW_FEATURE.CLI_API,
       expect.any(String),
-      expect.stringMatching(/^The published CLI asks for the bundle of its own release/u),
+      expect.stringMatching(/^The published CLI writes a project only from a bundle whose digest equals the one its release pinned/u),
       [],
     ])
   })

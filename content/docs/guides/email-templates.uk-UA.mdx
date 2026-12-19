@@ -54,7 +54,7 @@ export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<Veri
 
 `EmailActionLayout` (`email-action-layout.tsx`) — це лист з одним посиланням, яке має термін дії: назва застосунку, заголовок, власний текст шаблону, кнопка, строк дії посилання, посилання текстом і нижній колонтитул. Лист іншої будови містить ті самі частини всередині `EmailLayout`.
 
-Заголовок, абзаци, посилання й кнопка походять з `email-heading.tsx`, `email-text.tsx` (`EmailText`, чий `variant` — `lead` перед кнопкою, типово `paragraph`, `note` після неї та `footer`), `email-link.tsx` і `email-button.tsx`, тож усі листи мають один набір стилів.
+Заголовок, абзаци, посилання й кнопка походять з `email-heading.tsx`, `email-text.tsx` (`EmailText`, чий `variant` — `lead` перед кнопкою, типово `paragraph`, `note` після неї та `footer`), `email-link.tsx` і `email-button.tsx`, тож усі листи мають один набір стилів. Посилання в перекладеному реченні — це тег `t.rich`: `emailLinkTag` у `email-link-tags.tsx` створює його для адреси, а `CONTACT_EMAIL_TAGS` містить контактну адресу та її посилання.
 
 ## Повідомлення
 

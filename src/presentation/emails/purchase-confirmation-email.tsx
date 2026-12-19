@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 
 import { CodeInline, Heading, Hr, Section, Text } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
@@ -12,18 +12,16 @@ import { CLI_SETUP_LINES } from "~/src/data/cli"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import type emailMessages from "~/messages/en-US/emails.purchase-confirmation-email.json"
-import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
 import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
 import { EmailLink } from "~/src/presentation/emails/email-link"
+import { CONTACT_EMAIL_TAGS, emailLinkTag } from "~/src/presentation/emails/email-link-tags"
 import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const PURCHASE_CONFIRMATION_EMAIL_NAMESPACE = "emails.purchase-confirmation-email"
-
-const MAIL_TAGS = { mail: (chunks: ReactNode) => <EmailLink href={`mailto:${CONTACT_EMAIL}`}>{chunks}</EmailLink> }
 
 export interface PurchaseConfirmationLinks {
   readonly account: string
@@ -101,9 +99,7 @@ export const PurchaseConfirmationEmail = ({
             <CodeInline className="rounded-sm bg-neutral-100 px-1.5 py-0.5 font-mono text-sm text-neutral-900">{command}</CodeInline>
           </Text>
         ))}
-        <Text className="m-0 mt-4 text-base text-neutral-600">
-          {t.rich("getStarted.docs", { docs: (chunks) => <EmailLink href={links.docs}>{chunks}</EmailLink> })}
-        </Text>
+        <Text className="m-0 mt-4 text-base text-neutral-600">{t.rich("getStarted.docs", { docs: emailLinkTag(links.docs) })}</Text>
         {steps.map(({ link, text, url }) => (
           <Text className="m-0 mt-4 text-base text-neutral-600" key={url}>
             {text} <EmailLink href={url}>{link}</EmailLink>
@@ -115,28 +111,26 @@ export const PurchaseConfirmationEmail = ({
         {!withdrawalConsent && (
           <EmailText>
             {t.rich("withdrawal.open", {
-              ...MAIL_TAGS,
+              ...CONTACT_EMAIL_TAGS,
               days,
-              email: CONTACT_EMAIL,
-              withdrawal: (chunks) => <EmailLink href={links.withdrawal}>{chunks}</EmailLink>,
+              withdrawal: emailLinkTag(links.withdrawal),
             })}
           </EmailText>
         )}
         <EmailText>
           {t.rich("refund", {
-            ...MAIL_TAGS,
+            ...CONTACT_EMAIL_TAGS,
             deadline: format.dateTime(refundDeadline, EMAIL_DATE_TIME_FORMAT),
-            email: CONTACT_EMAIL,
-            withdrawal: (chunks) => <EmailLink href={links.withdrawal}>{chunks}</EmailLink>,
+            withdrawal: emailLinkTag(links.withdrawal),
           })}
         </EmailText>
         <Hr className="my-6 border-neutral-200" />
         <Text className="m-0 text-sm text-neutral-500">
           {t.rich("terms", {
             date,
-            licence: (chunks) => <EmailLink href={links.licence}>{chunks}</EmailLink>,
-            refunds: (chunks) => <EmailLink href={links.refunds}>{chunks}</EmailLink>,
-            terms: (chunks) => <EmailLink href={links.terms}>{chunks}</EmailLink>,
+            licence: emailLinkTag(links.licence),
+            refunds: emailLinkTag(links.refunds),
+            terms: emailLinkTag(links.terms),
           })}
         </Text>
       </Section>

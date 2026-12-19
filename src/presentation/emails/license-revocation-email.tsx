@@ -9,13 +9,12 @@ import type { CurrencyCode } from "~/src/modules/_core/constants/currency"
 import type { LicenseUpgradeNotice, RevokedLicenseStatus } from "~/src/modules/license/license.constants"
 
 import type emailMessages from "~/messages/en-US/emails.license-revocation-email.json"
-import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
 import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailLink } from "~/src/presentation/emails/email-link"
+import { CONTACT_EMAIL_TAGS, emailLinkTag } from "~/src/presentation/emails/email-link-tags"
 import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const LICENSE_REVOCATION_EMAIL_NAMESPACE = "emails.license-revocation-email"
@@ -73,15 +72,13 @@ export const LicenseRevocationEmail = ({
         <EmailText variant="lead">
           {t.rich(`${status}.effect`, {
             ...("kept" in notice && { fromTier: notice.kept.tierName, machines: notice.kept.machines }),
-            licence: (chunks) => <EmailLink href={links.licence}>{chunks}</EmailLink>,
-            refunds: (chunks) => <EmailLink href={links.refunds}>{chunks}</EmailLink>,
+            licence: emailLinkTag(links.licence),
+            refunds: emailLinkTag(links.refunds),
           })}
         </EmailText>
         <EmailButton href={links.account}>{t("button")}</EmailButton>
         <EmailFallbackLink url={links.account}>{t("fallback")}</EmailFallbackLink>
-        <EmailText variant="note">
-          {t.rich("contact", { email: CONTACT_EMAIL, mail: (chunks) => <EmailLink href={`mailto:${CONTACT_EMAIL}`}>{chunks}</EmailLink> })}
-        </EmailText>
+        <EmailText variant="note">{t.rich("contact", CONTACT_EMAIL_TAGS)}</EmailText>
       </Section>
     </EmailLayout>
   )

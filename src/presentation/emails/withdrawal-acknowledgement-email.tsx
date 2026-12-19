@@ -1,4 +1,4 @@
-import type { JSX, ReactNode } from "react"
+import type { JSX } from "react"
 
 import { Heading, Section, Text } from "react-email"
 import { createFormatter, createTranslator } from "use-intl"
@@ -11,11 +11,10 @@ import type { Withdrawal } from "~/src/modules/withdrawal/withdrawal.types"
 import { REFUND_TERMS } from "~/src/data/refunds"
 
 import type emailMessages from "~/messages/en-US/emails.withdrawal-acknowledgement-email.json"
-import { CONTACT_EMAIL } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailLink } from "~/src/presentation/emails/email-link"
+import { CONTACT_EMAIL_TAGS } from "~/src/presentation/emails/email-link-tags"
 import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE = "emails.withdrawal-acknowledgement-email"
@@ -23,12 +22,6 @@ export const WITHDRAWAL_ACKNOWLEDGEMENT_EMAIL_NAMESPACE = "emails.withdrawal-ack
 const CONTENT = ["name", "reference", "email", "submittedAt"] as const
 
 type Content = (typeof CONTENT)[number]
-
-const MAIL_TAGS = {
-  email: CONTACT_EMAIL,
-
-  mail: (chunks: ReactNode): JSX.Element => <EmailLink href={`mailto:${CONTACT_EMAIL}`}>{chunks}</EmailLink>,
-}
 
 interface WithdrawalAcknowledgementEmailProps {
   readonly locale: SupportedLocale
@@ -77,7 +70,7 @@ export const WithdrawalAcknowledgementEmail = ({
       </Section>
       <Section>
         <EmailText>{t("next", { days: REFUND_TERMS.REIMBURSEMENT_DAYS })}</EmailText>
-        <EmailText>{t.rich("questions", MAIL_TAGS)}</EmailText>
+        <EmailText>{t.rich("questions", CONTACT_EMAIL_TAGS)}</EmailText>
       </Section>
     </EmailLayout>
   )

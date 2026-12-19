@@ -54,7 +54,7 @@ export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<Veri
 
 `EmailActionLayout` (`email-action-layout.tsx`) to e-mail z jednym linkiem, który wygasa: nazwa aplikacji, nagłówek, własny tekst szablonu, przycisk, czas działania linku, link jako tekst i stopka. E-mail o innym układzie umieszcza te same części w `EmailLayout`.
 
-Nagłówek, akapity, linki i przycisk pochodzą z `email-heading.tsx`, `email-text.tsx` (`EmailText`, którego `variant` to `lead` przed przyciskiem, domyślnie `paragraph`, `note` po nim i `footer`), `email-link.tsx` oraz `email-button.tsx`, więc wszystkie e-maile mają jeden zestaw stylów.
+Nagłówek, akapity, linki i przycisk pochodzą z `email-heading.tsx`, `email-text.tsx` (`EmailText`, którego `variant` to `lead` przed przyciskiem, domyślnie `paragraph`, `note` po nim i `footer`), `email-link.tsx` oraz `email-button.tsx`, więc wszystkie e-maile mają jeden zestaw stylów. Link w przetłumaczonym zdaniu to znacznik `t.rich`: `emailLinkTag` w `email-link-tags.tsx` tworzy go dla podanego adresu, a `CONTACT_EMAIL_TAGS` zawiera adres kontaktowy i link do niego.
 
 ## Komunikaty
 

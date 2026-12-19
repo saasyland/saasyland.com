@@ -54,7 +54,7 @@ export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<Veri
 
 `EmailActionLayout` (`email-action-layout.tsx`) est un e-mail avec un seul lien qui expire : le nom de l’application, le titre, le texte propre au modèle, le bouton, la durée de validité du lien, le lien en texte et le pied de page. Un e-mail d’une autre forme place les mêmes parties dans `EmailLayout`.
 
-Le titre, les paragraphes, les liens et le bouton viennent de `email-heading.tsx`, `email-text.tsx` (`EmailText`, dont la `variant` vaut `lead` avant un bouton, `paragraph` par défaut, `note` après et `footer`), `email-link.tsx` et `email-button.tsx`, si bien que tous les e-mails partagent un même jeu de styles.
+Le titre, les paragraphes, les liens et le bouton viennent de `email-heading.tsx`, `email-text.tsx` (`EmailText`, dont la `variant` vaut `lead` avant un bouton, `paragraph` par défaut, `note` après et `footer`), `email-link.tsx` et `email-button.tsx`, si bien que tous les e-mails partagent un même jeu de styles. Un lien dans une phrase traduite est une balise de `t.rich` : `emailLinkTag`, dans `email-link-tags.tsx`, la crée pour une adresse, et `CONTACT_EMAIL_TAGS` contient l’adresse de contact et son lien.
 
 ## Messages
 

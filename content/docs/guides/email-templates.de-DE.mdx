@@ -54,7 +54,7 @@ export const VerifyEmail = ({ messages, locale, name, verifyUrl }: Readonly<Veri
 
 `EmailActionLayout` (`email-action-layout.tsx`) ist eine E-Mail mit einem Link, der abläuft: der Name der Anwendung, die Überschrift, der eigene Text der Vorlage, die Schaltfläche, die Gültigkeit des Links, der Link als Text und die Fußzeile. Eine anders aufgebaute E-Mail setzt dieselben Teile in `EmailLayout`.
 
-Die Überschrift, die Absätze, die Links und die Schaltfläche kommen aus `email-heading.tsx`, `email-text.tsx` (`EmailText`, dessen `variant` vor einer Schaltfläche `lead` ist, standardmäßig `paragraph`, danach `note` und `footer`), `email-link.tsx` und `email-button.tsx`, sodass alle E-Mails dieselben Stile teilen.
+Die Überschrift, die Absätze, die Links und die Schaltfläche kommen aus `email-heading.tsx`, `email-text.tsx` (`EmailText`, dessen `variant` vor einer Schaltfläche `lead` ist, standardmäßig `paragraph`, danach `note` und `footer`), `email-link.tsx` und `email-button.tsx`, sodass alle E-Mails dieselben Stile teilen. Ein Link in einem übersetzten Satz ist ein Tag von `t.rich`: `emailLinkTag` in `email-link-tags.tsx` erzeugt ihn für eine Adresse, und `CONTACT_EMAIL_TAGS` enthält die Kontaktadresse und ihren Link.
 
 ## Messages
 

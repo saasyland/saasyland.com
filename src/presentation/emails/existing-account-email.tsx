@@ -15,7 +15,7 @@ import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailLink } from "~/src/presentation/emails/email-link"
+import { emailLinkTag } from "~/src/presentation/emails/email-link-tags"
 import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const EXISTING_ACCOUNT_EMAIL_NAMESPACE = "emails.existing-account-email"
@@ -60,9 +60,7 @@ export const ExistingAccountEmail = ({
         )}
         <EmailButton href={signInUrl}>{t("button")}</EmailButton>
         <EmailFallbackLink url={signInUrl}>{t("fallback")}</EmailFallbackLink>
-        <EmailText variant="note">
-          {t.rich("resetPassword", { link: (chunks) => <EmailLink href={resetPasswordUrl}>{chunks}</EmailLink> })}
-        </EmailText>
+        <EmailText variant="note">{t.rich("resetPassword", { link: emailLinkTag(resetPasswordUrl) })}</EmailText>
         <EmailText variant="footer">{t("footer")}</EmailText>
       </Section>
     </EmailLayout>

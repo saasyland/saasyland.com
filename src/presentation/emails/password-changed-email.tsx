@@ -6,13 +6,13 @@ import { createTranslator } from "use-intl"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import type emailMessages from "~/messages/en-US/emails.password-changed-email.json"
-import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
+import { APP_NAME } from "~/src/presentation/branding"
 import { EmailBrandHeader } from "~/src/presentation/emails/email-brand-header"
 import { EmailButton } from "~/src/presentation/emails/email-button"
 import { EmailFallbackLink } from "~/src/presentation/emails/email-fallback-link"
 import { EmailHeading } from "~/src/presentation/emails/email-heading"
 import { EmailLayout } from "~/src/presentation/emails/email-layout"
-import { EmailLink } from "~/src/presentation/emails/email-link"
+import { CONTACT_EMAIL_TAGS, emailLinkTag } from "~/src/presentation/emails/email-link-tags"
 import { EmailText } from "~/src/presentation/emails/email-text"
 
 export const PASSWORD_CHANGED_EMAIL_NAMESPACE = "emails.password-changed-email"
@@ -48,9 +48,8 @@ export const PasswordChangedEmail = ({
         <EmailFallbackLink url={signInUrl}>{t("fallback")}</EmailFallbackLink>
         <EmailText variant="note">
           {t.rich("warning", {
-            email: CONTACT_EMAIL,
-            mail: (chunks) => <EmailLink href={`mailto:${CONTACT_EMAIL}`}>{chunks}</EmailLink>,
-            reset: (chunks) => <EmailLink href={resetPasswordUrl}>{chunks}</EmailLink>,
+            ...CONTACT_EMAIL_TAGS,
+            reset: emailLinkTag(resetPasswordUrl),
           })}
         </EmailText>
       </Section>

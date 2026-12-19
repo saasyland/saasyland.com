@@ -12,6 +12,7 @@ import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
 import { useEditableList } from "~/src/hooks/use-editable-list"
 
 import { cn } from "~/src/lib/cn"
+import { courseFieldDescribedBy } from "~/src/lib/course-field"
 import { selectedOption } from "~/src/lib/select-option"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
@@ -30,8 +31,6 @@ interface TextFieldProps {
   readonly lang?: SupportedLocale | undefined
   readonly source?: string | undefined
 }
-
-const describedBy = (id: string): string => `${id}-language ${id}-source ${id}-error`
 
 const FieldHeading = ({ id, label, lang }: Omit<TextFieldProps, "field" | "source">): JSX.Element => (
   <div className="flex items-center justify-between gap-3">
@@ -87,7 +86,7 @@ export const CourseTextField = ({
   <Field data-invalid={isFieldInvalid(field)}>
     <FieldHeading id={id} label={label} lang={lang} />
     <Input
-      aria-describedby={describedBy(id)}
+      aria-describedby={courseFieldDescribedBy(id)}
       aria-invalid={isFieldInvalid(field)}
       className={cn({ "font-mono": isCode })}
       id={id}
@@ -108,7 +107,7 @@ export const CourseTextAreaField = ({ field, id, label, lang, source }: TextFiel
   <Field data-invalid={isFieldInvalid(field)}>
     <FieldHeading id={id} label={label} lang={lang} />
     <Textarea
-      aria-describedby={describedBy(id)}
+      aria-describedby={courseFieldDescribedBy(id)}
       aria-invalid={isFieldInvalid(field)}
       id={id}
       lang={lang}
@@ -137,7 +136,7 @@ export const CourseRichTextField = ({ field, hint, id, label, lang, previewLabel
       <Field data-invalid={isFieldInvalid(field)}>
         <FieldHeading id={id} label={label} lang={lang} />
         <Textarea
-          aria-describedby={`${id}-hint ${describedBy(id)}`}
+          aria-describedby={`${id}-hint ${courseFieldDescribedBy(id)}`}
           aria-invalid={isFieldInvalid(field)}
           className="min-h-40 font-mono text-spec"
           id={id}

@@ -1,35 +1,18 @@
 import type { JSX } from "react"
 
-import { useForm } from "@tanstack/react-form"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N, type SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { RICH_TEXT_CODE_MARK } from "~/src/modules/_core/constants/text"
-import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
-import { COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
-import {
-  LESSON_ACCESS_LEVELS,
-  LESSON_FORMAT,
-  LESSON_KEY_MOMENTS_MAX_ITEMS,
-  LESSON_SAVED_TOAST_ID,
-  LESSON_STATUSES,
-} from "~/src/modules/lesson/lesson.constants"
-import type { Lesson } from "~/src/modules/lesson/lesson.types"
-import { lessonZodSchemas } from "~/src/modules/lesson/lesson.zod"
-import { updateLessonMutation } from "~/src/modules/lesson/use-cases/update-lesson"
+import { LESSON_ACCESS_LEVELS, LESSON_FORMAT, LESSON_KEY_MOMENTS_MAX_ITEMS, LESSON_STATUSES } from "~/src/modules/lesson/lesson.constants"
 
 import { useCourseAccessNames } from "~/src/hooks/use-course-access-names"
 import { useEditableList } from "~/src/hooks/use-editable-list"
-import { type FormLocale, useFormLocale } from "~/src/hooks/use-form-locale"
-import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
-
-import { formatClock } from "~/src/lib/duration"
+import type { FormLocale } from "~/src/hooks/use-form-locale"
+import { useLessonForm } from "~/src/hooks/use-lesson-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -48,66 +31,6 @@ import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin
 
 const MOMENT_NUMBER_BASE = 1
 const DESCRIPTION_HINT = { example: `${RICH_TEXT_CODE_MARK}bun run dev${RICH_TEXT_CODE_MARK}`, mark: RICH_TEXT_CODE_MARK }
-
-const toValues = (lesson: Course["editorLesson"]): Lesson["lessonForm"] => ({
-  access: lesson.access,
-  description: lesson.description,
-  keyMoments: lesson.keyMoments.map(({ label, seconds }, index) => ({
-    at: formatClock(seconds * MILLISECONDS_PER_SECOND),
-    id: String(index),
-    label,
-  })),
-  slug: lesson.slug,
-  status: lesson.status,
-  summary: lesson.summary,
-  title: lesson.title,
-})
-
-const useLessonForm = (lesson: Course["editorLesson"]) => {
-  const t = useTranslations("pages.admin.courses.lessonEditor")
-  const queryClient = useQueryClient()
-  const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
-
-  const update = useMutation({
-    ...updateLessonMutation,
-
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-      toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
-    },
-  })
-
-  const form = useForm({
-    defaultValues: toValues(lesson),
-    listeners: { onBlur: validateOnBlur },
-
-    onSubmit: ({ formApi, value }) => {
-      update.mutate(
-        { ...lessonZodSchemas.lessonForm.parse(value), lessonId: lesson.id },
-        {
-          onError: refuseTakenSlug(formApi),
-
-          onSuccess: () => {
-            formApi.reset(value, { keepDefaultValues: true })
-          },
-        },
-      )
-    },
-
-    validators: { onChange: lessonZodSchemas.lessonForm },
-  })
-
-  const languages = useFormLocale({
-    form,
-
-    localized: ({ description, keyMoments, summary, title }) => ({
-      lists: keyMoments.map(({ label }) => label),
-      texts: { description, summary, title },
-    }),
-  })
-
-  return { form, isPending: update.isPending, languages }
-}
 
 type LessonFormApi = ReturnType<typeof useLessonForm>["form"]
 

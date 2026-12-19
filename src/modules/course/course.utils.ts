@@ -13,13 +13,16 @@ import {
   type StructuredDataNode,
   WEB_PAGE_TYPE,
 } from "~/src/modules/_core/constants/seo"
-import { MILLISECONDS_PER_MINUTE } from "~/src/modules/_core/constants/time"
+import { MILLISECONDS_PER_MINUTE, MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import { editableList } from "~/src/modules/_core/utils/localized-text"
 import { COURSE_EDITOR_SCOPE_ID, COURSE_MODE, COURSE_OFFER_CATEGORY, COURSE_QUERY_KEYS } from "~/src/modules/course/course.constants"
 import { COURSE_COVER_SIZE, courseCoverImage, coverContentType } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
 import { COURSE_ACCESS_GRANTS, GUEST, hasLessonAccess } from "~/src/modules/lesson/lesson.access"
 import { LESSON_ACCESS, LESSON_FORMAT } from "~/src/modules/lesson/lesson.constants"
+import type { Lesson as LessonModule } from "~/src/modules/lesson/lesson.types"
 
+import { formatClock } from "~/src/lib/duration"
 import { type ShareImage, absoluteUrl, breadcrumbList, buildWebPageStructuredData, fittingTitle, localizedUrl } from "~/src/lib/seo"
 
 import { APP_URL } from "~/src/presentation/branding"
@@ -92,6 +95,32 @@ export const findEditorLesson = ({
   readonly editor: Course["editor"]
   readonly lessonId: string
 }): Course["editorLesson"] | undefined => editor.chapters.flatMap(({ lessons }) => lessons).find((lesson) => lesson.id === lessonId)
+
+export const courseFormValues = (course: Course["select"]): Course["courseForm"] => ({
+  icon: course.icon,
+  kind: course.kind,
+  level: course.level,
+  outcomes: editableList(course.outcomes),
+  prerequisites: editableList(course.prerequisites),
+  slug: course.slug,
+  status: course.status,
+  summary: course.summary,
+  title: course.title,
+})
+
+export const lessonFormValues = (lesson: Course["editorLesson"]): LessonModule["lessonForm"] => ({
+  access: lesson.access,
+  description: lesson.description,
+  keyMoments: lesson.keyMoments.map(({ label, seconds }, index) => ({
+    at: formatClock(seconds * MILLISECONDS_PER_SECOND),
+    id: String(index),
+    label,
+  })),
+  slug: lesson.slug,
+  status: lesson.status,
+  summary: lesson.summary,
+  title: lesson.title,
+})
 
 const shareImageSchema = zod.object({ cover: zod.string(), title: zod.string() }).transform(({ cover, title }, context): ShareImage => {
   const type = coverContentType(cover)

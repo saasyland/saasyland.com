@@ -13,16 +13,17 @@ Todos los formularios siguen la [guía de TanStack Form de shadcn](https://ui.sh
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : toValues(course),
+  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
+    const fields = courseZodSchemas.courseForm.parse(value)
     if (course === undefined) {
-      create.mutate(value)
+      create.mutate(fields)
       return
     }
-    update.mutate({ ...value, courseId: course.id })
+    update.mutate({ ...fields, courseId: course.id })
   },
-  validators: { onChange: courseZodSchemas.createCourse },
+  validators: { onChange: courseZodSchemas.courseForm },
 })
 
 return (
@@ -35,13 +36,13 @@ return (
   >
 ```
 
-- **El esquema es el del servidor.** El validador es el mismo `courseZodSchemas.createCourse` con el que parsea la función de servidor, o un `.pick(...)` suyo, como hace `chapter-dialog.tsx` con `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Nunca escribas un segundo esquema solo para el formulario.
+- **El esquema es el del servidor.** El validador es el mismo `courseZodSchemas.createCourse` con el que parsea la función de servidor, o un `.pick(...)` suyo, como hace `chapter-dialog.tsx` con `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Un formulario cuyos elementos de lista llevan ids valida con `courseZodSchemas.courseForm`, que el módulo construye a partir de los mismos campos y que quita los ids al parsear ([Listas de campos](#lists-of-fields)). Nunca escribas un segundo esquema solo para el formulario.
 - **Un solo validador, `onChange`.** TanStack Form lo ejecuta en cada cambio y otra vez al enviar. No añadas una copia en `onSubmit`: un error del validador de envío solo se borra cuando cambia su propio campo, así que un error entre campos como `passwordsMustMatch` seguía en rojo después de corregir el otro campo.
 - **Valida el campo que el visitante abandona.** `listeners: { onBlur: validateOnBlur }` ejecuta el mismo validador cuando un campo pierde el foco, así que un campo por el que el visitante solo ha pasado recibe su error en ese momento y no con una pulsación posterior en otro campo.
 - **Envía mediante `submitForm`.** `submitForm({ event, form })` de `src/integrations/tanstack-form/form.submit.ts` detiene el envío propio del navegador y llama a `form.handleSubmit()`. Cuando el formulario no es válido, marca todos los campos como abandonados, de modo que todos los errores aparecen a la vez, y mueve el foco al primer control con `aria-invalid="true"`. Es el paso de foco que la [guía de gestión del foco](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) de TanStack Form pone en `onSubmitInvalid`; `submitForm` lo ejecuta después de `handleSubmit()`, para todos los formularios a la vez, porque antes de mover el foco marca cada campo como abandonado y abre el idioma que contiene el primer error, algo que solo sabe el componente del formulario.
 - **`noValidate`.** La validación propia del navegador está desactivada, así que cada mensaje viene del esquema y está traducido.
 - **`method="post"`.** Cada `<form>` envía por POST, así que un envío nativo antes de que la página se haya hidratado, como pulsar Enter en un campo, nunca pone lo escrito en la dirección, como hacen los formularios de la [guía de TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) de TanStack Start. Una página renderizada en cada petición responde al envío con la propia página, y el Worker responde a un envío a una página prerenderizada con `303 See Other` hacia esa página. `src/__test__/form-method.test.ts` falla con un formulario que no lo tenga.
-- **Los valores por defecto se tipan a través de la interfaz del módulo**, como `NEW_COURSE: Course["createCourse"]`.
+- **Los valores por defecto se tipan a través de la interfaz del módulo**, como `NEW_COURSE: Course["courseForm"]`.
 - **Envía con la mutación.** `onSubmit` llama a `mutate` de las opciones de mutación, y el botón de envío muestra el estado pendiente: `<Button isPending={create.isPending || update.isPending} type="submit">`.
 
 ### Cuándo se muestran los errores
@@ -121,6 +122,14 @@ onError: (error) => {
 - `showFieldError` de `src/integrations/tanstack-form/form.submit.ts` guarda la clave del mensaje como error de envío del campo, marca el campo como abandonado para que `isFieldInvalid` lo muestre y mueve el foco al control.
 - La clave se busca como cualquier otro mensaje de validación, así que necesita una entrada en el espacio de nombres de validación del campo, aquí `auth.validations.passwordCompromised`.
 - El error desaparece con el siguiente cambio de ese campo, y todos los demás errores del servidor siguen siendo un toast.
+
+### Listas de campos [#lists-of-fields]
+
+Un campo que guarda una lista que se edita fila a fila, como los objetivos y los requisitos previos de un curso o los momentos clave de una lección, usa como clave de cada fila el id propio del elemento, nunca su posición, para que cada fila conserve su texto cuando se elimina otra:
+
+- El valor del formulario guarda `{ id, … }` para cada elemento. Los ids se numeran en orden al cargar el formulario, así que los valores por defecto son los mismos en cada renderizado, y un elemento añadido recibe `crypto.randomUUID()`.
+- El esquema de formulario del módulo (`courseForm`, `lessonForm`) quita los ids al parsear el valor enviado, así que la entrada de la función de servidor no lleva ninguno.
+- `useEditableList` de `src/hooks/use-editable-list.ts` mueve el foco cuando se elimina una fila: elimina el elemento dentro de `flushSync` y luego pone el foco en el campo de la fila siguiente, en el de la anterior si se eliminó la última, o en el botón para añadir de la lista cuando queda vacía.
 
 ### Cambios sin guardar [#unsaved-changes]
 

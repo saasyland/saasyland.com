@@ -1,36 +1,15 @@
 import type { JSX } from "react"
 
-import { useForm } from "@tanstack/react-form"
-import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { useRouter } from "@tanstack/react-router"
-import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
-import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { LOCALIZED_LIST_MAX_ITEMS } from "~/src/modules/_core/constants/localized-text"
-import { editableList } from "~/src/modules/_core/utils/localized-text"
-import {
-  COURSE_ICON,
-  COURSE_ICONS,
-  COURSE_KIND,
-  COURSE_KINDS,
-  COURSE_LEVEL,
-  COURSE_LEVELS,
-  COURSE_QUERY_KEYS,
-  COURSE_STATUS,
-  COURSE_STATUSES,
-} from "~/src/modules/course/course.constants"
+import { COURSE_ICONS, COURSE_KINDS, COURSE_LEVELS, COURSE_STATUSES } from "~/src/modules/course/course.constants"
 import type { Course } from "~/src/modules/course/course.types"
-import { courseEditorMutation } from "~/src/modules/course/course.utils"
-import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { createCourseMutation } from "~/src/modules/course/use-cases/create-course"
-import { updateCourseMutation } from "~/src/modules/course/use-cases/update-course"
 
-import { useFormLocale } from "~/src/hooks/use-form-locale"
-import { useSlugConflict } from "~/src/hooks/use-slug-conflict"
+import { useCourseForm } from "~/src/hooks/use-course-form"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
@@ -50,30 +29,6 @@ import { COURSE_ICON_COMPONENTS } from "~/src/presentation/components/custom/cou
 
 const LIST_NUMBER_BASE = 1
 
-const NEW_COURSE: Course["courseForm"] = {
-  icon: COURSE_ICON.BOOK_OPEN,
-  kind: COURSE_KIND.COURSE,
-  level: COURSE_LEVEL.BEGINNER,
-  outcomes: {},
-  prerequisites: {},
-  slug: "",
-  status: COURSE_STATUS.DRAFT,
-  summary: { [I18N.DEFAULT_LOCALE]: "" },
-  title: { [I18N.DEFAULT_LOCALE]: "" },
-}
-
-const toValues = (course: Course["select"]): Course["courseForm"] => ({
-  icon: course.icon,
-  kind: course.kind,
-  level: course.level,
-  outcomes: editableList(course.outcomes),
-  prerequisites: editableList(course.prerequisites),
-  slug: course.slug,
-  status: course.status,
-  summary: course.summary,
-  title: course.title,
-})
-
 const CourseIconPreview = ({ icon }: { readonly icon: Course["select"]["icon"] }): JSX.Element => {
   const Icon = COURSE_ICON_COMPONENTS[icon]
 
@@ -82,73 +37,6 @@ const CourseIconPreview = ({ icon }: { readonly icon: Course["select"]["icon"] }
       <Icon className="size-4 text-foreground" />
     </span>
   )
-}
-
-const useCourseForm = (course: Course["select"] | undefined) => {
-  const t = useTranslations("pages.admin.courses.form")
-  const router = useRouter()
-  const queryClient = useQueryClient()
-  const refuseTakenSlug = useSlugConflict({ controlId: "course-slug", message: "courseSlugTaken" })
-
-  const create = useMutation({
-    ...createCourseMutation,
-
-    onSuccess: async ({ id }) => {
-      await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-      toast.success(t("created"))
-      await router.navigate({ ignoreBlocker: true, params: { courseId: id }, to: "/admin/courses/$courseId" })
-    },
-  })
-  const update = useMutation(
-    courseEditorMutation({
-      ...updateCourseMutation,
-
-      onSuccess: () => {
-        toast.success(t("saved"))
-      },
-
-      queryClient,
-    }),
-  )
-
-  const form = useForm({
-    defaultValues: course === undefined ? NEW_COURSE : toValues(course),
-    listeners: { onBlur: validateOnBlur },
-
-    onSubmit: ({ formApi, value }) => {
-      const fields = courseZodSchemas.courseForm.parse(value)
-      const onError = refuseTakenSlug(formApi)
-      if (course === undefined) {
-        create.mutate(fields, { onError })
-
-        return
-      }
-
-      update.mutate(
-        { ...fields, courseId: course.id },
-        {
-          onError,
-
-          onSuccess: (saved) => {
-            formApi.reset(toValues(saved), { keepDefaultValues: true })
-          },
-        },
-      )
-    },
-
-    validators: { onChange: courseZodSchemas.courseForm },
-  })
-
-  const languages = useFormLocale({
-    form,
-
-    localized: ({ outcomes, prerequisites, summary, title }) => ({
-      lists: [outcomes, prerequisites],
-      texts: { summary, title },
-    }),
-  })
-
-  return { form, isPending: create.isPending || update.isPending, languages }
 }
 
 type CourseFormApi = ReturnType<typeof useCourseForm>["form"]

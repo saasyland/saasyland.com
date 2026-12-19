@@ -12,16 +12,17 @@ metaTitle: "Форми на TanStack Form, таблиці на DataGrid"
 
 ```tsx
 const form = useForm({
-  defaultValues: course === undefined ? NEW_COURSE : toValues(course),
+  defaultValues: course === undefined ? NEW_COURSE : courseFormValues(course),
   listeners: { onBlur: validateOnBlur },
   onSubmit: ({ value }) => {
+    const fields = courseZodSchemas.courseForm.parse(value)
     if (course === undefined) {
-      create.mutate(value)
+      create.mutate(fields)
       return
     }
-    update.mutate({ ...value, courseId: course.id })
+    update.mutate({ ...fields, courseId: course.id })
   },
-  validators: { onChange: courseZodSchemas.createCourse },
+  validators: { onChange: courseZodSchemas.courseForm },
 })
 
 return (
@@ -34,13 +35,13 @@ return (
   >
 ```
 
-- **Схема — це схема сервера.** Валідатор — той самий `courseZodSchemas.createCourse`, яким розбирає дані серверна функція, або його `.pick(...)`, як це робить `chapter-dialog.tsx` з `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Ніколи не пишіть другу схему лише для форми.
+- **Схема — це схема сервера.** Валідатор — той самий `courseZodSchemas.createCourse`, яким розбирає дані серверна функція, або його `.pick(...)`, як це робить `chapter-dialog.tsx` з `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })`. Форма, елементи списку якої мають ідентифікатори, перевіряє дані через `courseZodSchemas.courseForm`, який модуль будує з тих самих полів і який прибирає ідентифікатори під час розбору ([Списки полів](#lists-of-fields)). Ніколи не пишіть другу схему лише для форми.
 - **Один валідатор, `onChange`.** TanStack Form запускає його під час кожної зміни й ще раз під час надсилання. Не додавайте копію для `onSubmit`: помилка від валідатора надсилання зникає лише тоді, коли змінюється її власне поле, тож помилка, що стосується кількох полів, як-от `passwordsMustMatch`, залишалася червоною після того, як інше поле вже виправили.
 - **Валідуйте поле, яке залишає відвідувач.** `listeners: { onBlur: validateOnBlur }` запускає той самий валідатор, коли поле втрачає фокус, тож поле, через яке відвідувач лише пройшов, отримує свою помилку саме в цю мить, а не під час пізнішого натискання клавіші в іншому полі.
 - **Надсилайте через `submitForm`.** `submitForm({ event, form })` з `src/integrations/tanstack-form/form.submit.ts` зупиняє власне надсилання браузера й викликає `form.handleSubmit()`. Якщо форма некоректна, він позначає кожне поле як залишене, тож усі помилки з’являються одразу, і переводить фокус на перший елемент керування з `aria-invalid="true"`. Це крок фокусування, який [посібник із керування фокусом](https://tanstack.com/form/latest/docs/framework/react/guides/focus-management) TanStack Form розміщує в `onSubmitInvalid`; `submitForm` виконує його натомість після `handleSubmit()`, для всіх форм одразу, бо перед перенесенням фокуса позначає кожне поле як залишене й відкриває мову з першою помилкою, а це знає лише компонент форми.
 - **`noValidate`.** Власну валідацію браузера вимкнено, тож кожне повідомлення походить зі схеми й має переклад.
 - **`method="post"`.** Кожен `<form>` надсилає методом POST, тож нативне надсилання до гідратації сторінки, як-от Enter у полі, ніколи не додає введене до адреси, як це роблять форми з [посібника з TanStack Query](https://tanstack.com/start/latest/docs/framework/react/guide/tanstack-query) TanStack Start. Сторінка, що рендериться на кожен запит, відповідає на надсилання самою сторінкою, а Worker відповідає на надсилання до попередньо відрендереної сторінки кодом `303 See Other` на цю сторінку. `src/__test__/form-method.test.ts` падає на формі без нього.
-- **Значення за замовчуванням типізовано через інтерфейс модуля**, як `NEW_COURSE: Course["createCourse"]`.
+- **Значення за замовчуванням типізовано через інтерфейс модуля**, як `NEW_COURSE: Course["courseForm"]`.
 - **Надсилайте через мутацію.** `onSubmit` викликає `mutate` з опцій мутації, а кнопка надсилання показує стан очікування: `<Button isPending={create.isPending || update.isPending} type="submit">`.
 
 ### Коли з’являються помилки
@@ -120,6 +121,14 @@ onError: (error) => {
 - `showFieldError` з `src/integrations/tanstack-form/form.submit.ts` зберігає ключ повідомлення як помилку надсилання поля, позначає поле як залишене, щоб `isFieldInvalid` її показав, і переводить фокус на елемент керування.
 - Ключ шукається так само, як будь-яке інше повідомлення валідації, тож йому потрібен запис у просторі імен валідації поля, тут `auth.validations.passwordCompromised`.
 - Помилка зникає з наступною зміною цього поля, а всі інші помилки сервера й далі показуються сповіщеннями.
+
+### Списки полів [#lists-of-fields]
+
+Поле зі списком, який редагують рядок за рядком, як-от вміння й попередні вимоги курсу або ключові моменти уроку, дає кожному рядку ключем власний ідентифікатор елемента, а не його місце, тож кожен рядок зберігає свій текст, коли видаляють інший:
+
+- Значення форми містить `{ id, … }` для кожного елемента. Ідентифікатори нумерують по черзі під час завантаження форми, тож значення за замовчуванням однакові під час кожного рендерингу, а доданий елемент отримує `crypto.randomUUID()`.
+- Схема форми модуля (`courseForm`, `lessonForm`) прибирає ідентифікатори, коли розбирає надіслане значення, тож вхідні дані серверної функції їх не містять.
+- `useEditableList` з `src/hooks/use-editable-list.ts` переводить фокус, коли рядок видаляють: видаляє елемент усередині `flushSync`, а тоді переводить фокус на поле наступного рядка, на поле попереднього, якщо видалили останній, або на кнопку додавання списку, коли список порожній.
 
 ### Незбережені зміни [#unsaved-changes]
 

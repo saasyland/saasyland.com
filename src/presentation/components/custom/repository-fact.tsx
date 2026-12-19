@@ -8,7 +8,7 @@ import type { TranslationValues } from "use-intl"
 import { useFormatter, useTranslations } from "use-intl/react"
 
 import { LIVE_SITE_CHECKS, LIVE_SITE_CHECK_RETRY_DELAYS_MS, LIVE_SITE_CHECK_RETRY_DELAY_MS } from "~/src/platform/deployment"
-import type { LintException } from "~/src/platform/lint/exceptions"
+import { type LintException, isLintScope } from "~/src/platform/lint/exceptions"
 import { DEV_SERVER_ORIGIN, LOCAL_HOSTS, LOCAL_SERVER_ORIGIN, TEST_SERVER_PORTS } from "~/src/platform/local-server"
 import { MISSING_FILE_RECOVERY_RETRIES, MISSING_FILE_RECOVERY_RETRY_DELAY_MS } from "~/src/platform/static-files"
 
@@ -250,11 +250,19 @@ const tierFeatureRows = (tier: LicenseTier) =>
     ),
   )
 
+const lintScopeCell = (scope: LintException["scope"]): Cell => {
+  if (isLintScope(scope)) {
+    return { label: `lint-exceptions.scopes.${scope}` }
+  }
+
+  return scope
+}
+
 const lintExceptionRow = ({ criterion, options, reason, rule, scope }: LintException) =>
   [
     { label: `lint-exceptions.criteria.${criterion}` },
     rule,
-    { label: `lint-exceptions.scopes.${scope}` },
+    lintScopeCell(scope),
     options?.map((option) => JSON.stringify(option)).join(", ") ?? "off",
     { label: `lint-exceptions.reasons.${reason}` },
   ] as const

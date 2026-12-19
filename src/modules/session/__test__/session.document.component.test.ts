@@ -1,5 +1,5 @@
 import { QueryClient } from "@tanstack/react-query"
-import { afterEach, describe, expect, it } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import {
   createAuthSessionFixture,
@@ -8,14 +8,17 @@ import {
 
 import { createMarkingQueryClient } from "~/src/modules/session/__test__/fixtures/marking-query-client"
 import { SESSION_ATTRIBUTE } from "~/src/modules/session/session.constants"
-import { isMarkedSignedIn, markSessionOnDocument } from "~/src/modules/session/session.document"
+import { isMarkedSignedIn, markSessionOnDocument, subscribeToSessionMark } from "~/src/modules/session/session.document"
 import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-current-session"
+
+const OTHER_ATTRIBUTE = "data-test-other"
 
 const isMarked = (): boolean => document.documentElement.hasAttribute(SESSION_ATTRIBUTE)
 
 describe("the session mark on the document", () => {
   afterEach(() => {
     document.documentElement.removeAttribute(SESSION_ATTRIBUTE)
+    document.documentElement.removeAttribute(OTHER_ATTRIBUTE)
   })
 
   it("reads the mark the Worker put on a page whose request carried the session cookie", () => {
@@ -24,6 +27,28 @@ describe("the session mark on the document", () => {
     document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
 
     expect(isMarkedSignedIn()).toBe(true)
+  })
+
+  it("tells a subscriber when the mark comes or goes, and nothing about other attributes, until it unsubscribes", async () => {
+    const onChange = vi.fn<() => void>()
+    const unsubscribe = subscribeToSessionMark(onChange)
+
+    document.documentElement.setAttribute(OTHER_ATTRIBUTE, "")
+    await Promise.resolve()
+
+    expect(onChange).not.toHaveBeenCalled()
+
+    document.documentElement.setAttribute(SESSION_ATTRIBUTE, "")
+
+    await vi.waitFor(() => {
+      expect(onChange).toHaveBeenCalledOnce()
+    })
+
+    unsubscribe()
+    document.documentElement.removeAttribute(SESSION_ATTRIBUTE)
+    await Promise.resolve()
+
+    expect(onChange).toHaveBeenCalledOnce()
   })
 
   it("follows every session the cache receives: marked while signed in, unmarked once the session has ended", () => {

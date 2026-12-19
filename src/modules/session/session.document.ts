@@ -6,6 +6,15 @@ import { getCurrentSessionQuery } from "~/src/modules/session/use-cases/get-curr
 
 export const isMarkedSignedIn = (): boolean => document.documentElement.hasAttribute(SESSION_ATTRIBUTE)
 
+export const subscribeToSessionMark = (onChange: () => void): (() => void) => {
+  const observer = new MutationObserver(onChange)
+  observer.observe(document.documentElement, { attributeFilter: [SESSION_ATTRIBUTE] })
+
+  return () => {
+    observer.disconnect()
+  }
+}
+
 export const markSessionOnDocument = ({
   event,
   router,

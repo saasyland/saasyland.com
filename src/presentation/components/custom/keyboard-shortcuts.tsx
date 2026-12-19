@@ -1,6 +1,8 @@
-import { type JSX, useEffect, useState } from "react"
+import { type JSX, useState } from "react"
 
 import { useTranslations } from "use-intl/react"
+
+import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
 
 import { KEYBOARD_SHORTCUTS } from "~/src/data/navigation"
 import { MODIFIER_KEY, SHORTCUT_SCOPES } from "~/src/data/navigation.constants"
@@ -15,6 +17,9 @@ const HELP_KEY = "?"
 const TEXT_FIELDS = "input, select, textarea, [contenteditable]:not([contenteditable='false'])"
 
 const typesText = (target: EventTarget | null): boolean => target instanceof Element && Boolean(target.closest(TEXT_FIELDS))
+
+const isHelpKey = (event: KeyboardEvent): boolean =>
+  event.key === HELP_KEY && !event.metaKey && !event.ctrlKey && !event.altKey && !typesText(event.target)
 
 export const ShortcutKeys = ({ keys }: { readonly keys: readonly string[] }): JSX.Element => (
   <KbdGroup>
@@ -70,19 +75,13 @@ export const KeyboardShortcutsDialog = ({ isOpen, onOpenChange }: KeyboardShortc
 export const KeyboardShortcutsListener = (): JSX.Element => {
   const [isOpen, setIsOpen] = useState(false)
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key === HELP_KEY && !event.metaKey && !event.ctrlKey && !event.altKey && !typesText(event.target)) {
-        event.preventDefault()
-        setIsOpen(true)
-      }
-    }
-    document.addEventListener("keydown", handleKeyDown)
+  useKeyboardShortcut({
+    isShortcut: isHelpKey,
 
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [])
+    onPress: () => {
+      setIsOpen(true)
+    },
+  })
 
   return <KeyboardShortcutsDialog isOpen={isOpen} onOpenChange={setIsOpen} />
 }

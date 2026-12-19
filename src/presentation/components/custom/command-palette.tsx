@@ -1,9 +1,11 @@
-import { type JSX, type ReactNode, useEffect, useState } from "react"
+import { type JSX, type ReactNode, useState } from "react"
 
 import { type NavigateOptions, useRouter } from "@tanstack/react-router"
 import { CornerDownLeft, LoaderCircle, type LucideIcon, Search } from "lucide-react"
 import { Button, Input, SearchField } from "react-aria-components"
 import { useTranslations } from "use-intl/react"
+
+import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
 
 import { KEYBOARD_SHORTCUTS } from "~/src/data/navigation"
 import { PALETTE_KEY, SHORTCUT_SCOPE } from "~/src/data/navigation.constants"
@@ -30,6 +32,8 @@ const opened = (session: PaletteSession): PaletteSession => ({ id: session.id + 
 const closed = (session: PaletteSession): PaletteSession => ({ id: session.id, isOpen: false })
 
 const toggled = (session: PaletteSession): PaletteSession => (session.isOpen ? closed(session) : opened(session))
+
+const isPaletteKey = (event: KeyboardEvent): boolean => event.key.toUpperCase() === PALETTE_KEY && (event.metaKey || event.ctrlKey)
 
 interface PaletteNavigation {
   readonly open: (target: NavigateOptions) => void
@@ -159,19 +163,13 @@ interface CommandPaletteProps {
 export const CommandPalette = ({ children, description, title }: CommandPaletteProps): JSX.Element => {
   const [session, setSession] = useState<PaletteSession>({ id: 0, isOpen: false })
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent): void => {
-      if (event.key.toUpperCase() === PALETTE_KEY && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault()
-        setSession(toggled)
-      }
-    }
-    document.addEventListener("keydown", handleKeyDown)
+  useKeyboardShortcut({
+    isShortcut: isPaletteKey,
 
-    return () => {
-      document.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [])
+    onPress: () => {
+      setSession(toggled)
+    },
+  })
 
   const close = (): void => {
     setSession(closed)

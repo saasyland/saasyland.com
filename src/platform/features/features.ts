@@ -53,7 +53,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "e2e/specs/admin-analytics.spec.ts",
       "messages/*/{navigation.analytics,pages.admin.analytics}.json",
       "src/data/admin-analytics.ts",
-      "src/integrations/cloudflare/**",
+      "src/integrations/cloudflare/analytics-engine.*.ts",
       "src/lib/{analytics,checkout-counter,page-view-counter}.ts",
       "src/lib/__test__/{analytics,checkout-counter,page-view-counter}.test.ts",
       "src/modules/order/use-cases/get-{buyer-retention,churn,sales-funnel}.ts",

@@ -4,6 +4,7 @@ import { env } from "cloudflare:workers"
 
 import { type SQL, eq } from "drizzle-orm"
 
+import { deleteObjectsOfDeletedRows } from "~/src/integrations/cloudflare/r2.utils"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { lesson } from "~/src/modules/lesson/lesson.schema"
@@ -29,10 +30,6 @@ const abortMultipart = async ({ multipartId, objectKey }: UploadObject): Promise
 }
 
 export const removeUploadObjects = async (uploads: readonly UploadObject[]): Promise<void> => {
-  if (uploads.length === 0) {
-    return
-  }
-
   await Promise.all(uploads.filter(({ status }) => status === VIDEO_UPLOAD_STATUS.UPLOADING).map((upload) => abortMultipart(upload)))
-  await env.MEDIA.delete(uploads.map(({ objectKey }) => objectKey))
+  await deleteObjectsOfDeletedRows({ bucket: env.MEDIA, keys: uploads.map(({ objectKey }) => objectKey) })
 }

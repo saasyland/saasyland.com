@@ -50,13 +50,7 @@ const warnBeforeLeaving = (event: BeforeUnloadEvent): void => {
 
 const isUploading = (): boolean => [...uploads.values()].some(({ phase }) => phase === LOCAL_UPLOAD_PHASE.UPLOADING)
 
-const publish = ({ lessonId, upload }: { readonly lessonId: string; readonly upload: LocalVideoUpload | undefined }): void => {
-  if (upload === undefined) {
-    uploads.delete(lessonId)
-  } else {
-    uploads.set(lessonId, upload)
-  }
-
+const announce = (): void => {
   window.removeEventListener("beforeunload", warnBeforeLeaving)
   if (isUploading()) {
     window.addEventListener("beforeunload", warnBeforeLeaving)
@@ -65,6 +59,16 @@ const publish = ({ lessonId, upload }: { readonly lessonId: string; readonly upl
   for (const listener of listeners) {
     listener()
   }
+}
+
+const publish = ({ lessonId, upload }: { readonly lessonId: string; readonly upload: LocalVideoUpload }): void => {
+  uploads.set(lessonId, upload)
+  announce()
+}
+
+const forget = (lessonId: string): void => {
+  uploads.delete(lessonId)
+  announce()
 }
 
 const subscribe = (listener: () => void): (() => void) => {
@@ -137,11 +141,11 @@ const transfer = async ({
   lessonId,
   queryClient,
 }: {
-  controller: AbortController
-  file: File
-  lessonId: string
-  queryClient: QueryClient
-}) => {
+  readonly controller: AbortController
+  readonly file: File
+  readonly lessonId: string
+  readonly queryClient: QueryClient
+}): Promise<void> => {
   const started = await run({
     options: startVideoUploadMutation,
     queryClient,
@@ -181,7 +185,15 @@ const transfer = async ({
   })
 }
 
-export const uploadLessonVideo = async ({ file, lessonId, queryClient }: { file: File; lessonId: string; queryClient: QueryClient }) => {
+export const uploadLessonVideo = async ({
+  file,
+  lessonId,
+  queryClient,
+}: {
+  readonly file: File
+  readonly lessonId: string
+  readonly queryClient: QueryClient
+}): Promise<void> => {
   controllers.get(lessonId)?.abort()
   const controller = new AbortController()
   controllers.set(lessonId, controller)
@@ -189,7 +201,7 @@ export const uploadLessonVideo = async ({ file, lessonId, queryClient }: { file:
 
   try {
     await transfer({ controller, file, lessonId, queryClient })
-    publish({ lessonId, upload: undefined })
+    forget(lessonId)
   } catch (error) {
     if (controllers.get(lessonId) === controller) {
       publish({
@@ -210,18 +222,18 @@ export const uploadLessonVideo = async ({ file, lessonId, queryClient }: { file:
   }
 }
 
-export const cancelLessonVideoUpload = async ({
+const cancelLessonVideoUpload = async ({
   lessonId,
   queryClient,
   uploadId,
 }: {
-  lessonId: string
-  queryClient: QueryClient
-  uploadId: string | undefined
-}) => {
+  readonly lessonId: string
+  readonly queryClient: QueryClient
+  readonly uploadId: string | undefined
+}): Promise<void> => {
   controllers.get(lessonId)?.abort()
   controllers.delete(lessonId)
-  publish({ lessonId, upload: undefined })
+  forget(lessonId)
 
   if (uploadId !== undefined) {
     await run({ options: cancelVideoUploadMutation, queryClient, variables: { uploadId } })

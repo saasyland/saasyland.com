@@ -10,12 +10,12 @@ import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-
 
 import { NEWSLETTER_ISSUE_COLUMN_SIZES } from "~/src/presentation/theme/newsletter-columns"
 
-import { NewsletterIssueDateCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-date-cell"
 import { NewsletterIssueLocalesCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-locales-cell"
 import { NewsletterIssueRecipientsCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-recipients-cell"
 import { NewsletterIssueStatusCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-status-cell"
 import { NewsletterIssueSubjectCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-issue-subject-cell"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
+import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
 
 type IssueRow = NewsletterIssue["listRow"]
 
@@ -66,13 +66,13 @@ export const useNewsletterIssueColumns = (): DataGridColumn<IssueRow>[] => {
           size: NEWSLETTER_ISSUE_COLUMN_SIZES.locales,
         }),
         columnHelper.accessor("createdAt", {
-          cell: ({ getValue }) => <NewsletterIssueDateCell date={getValue()} />,
+          cell: ({ getValue }) => <DataGridDateCell date={getValue()} />,
           header: t("table.createdAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
           size: NEWSLETTER_ISSUE_COLUMN_SIZES.createdAt,
         }),
         columnHelper.accessor("sentAt", {
-          cell: ({ getValue }) => <NewsletterIssueDateCell date={getValue()} />,
+          cell: ({ getValue }) => <DataGridDateCell date={getValue()} fallback={t("notSent")} />,
           header: t("table.sentAt"),
           size: NEWSLETTER_ISSUE_COLUMN_SIZES.sentAt,
         }),

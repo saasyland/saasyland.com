@@ -11,12 +11,12 @@ import type { NewsletterSubscriber } from "~/src/modules/newsletter-subscriber/n
 
 import { NEWSLETTER_SUBSCRIBER_COLUMN_SIZES } from "~/src/presentation/theme/newsletter-columns"
 
-import { NewsletterSubscriberDateCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-date-cell"
 import { NewsletterSubscriberEmailCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-email-cell"
 import { NewsletterSubscriberLocaleCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-locale-cell"
 import { NewsletterSubscriberSourceCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-source-cell"
 import { NewsletterSubscriberStatusCell } from "~/src/presentation/components/custom/admin/newsletter/newsletter-subscriber-status-cell"
 import type { DataGridColumn } from "~/src/presentation/components/custom/data-grid"
+import { DataGridDateCell } from "~/src/presentation/components/custom/data-grid/data-grid-date-cell"
 
 type SubscriberRow = NewsletterSubscriber["listRow"]
 
@@ -50,13 +50,13 @@ export const useNewsletterSubscriberColumns = (): DataGridColumn<SubscriberRow>[
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.status,
         }),
         columnHelper.accessor("createdAt", {
-          cell: ({ getValue }) => <NewsletterSubscriberDateCell date={getValue()} />,
+          cell: ({ getValue }) => <DataGridDateCell date={getValue()} />,
           header: t("pages.admin.newsletter.subscribers.table.createdAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.createdAt,
         }),
         columnHelper.accessor("subscribedAt", {
-          cell: ({ getValue }) => <NewsletterSubscriberDateCell date={getValue()} />,
+          cell: ({ getValue }) => <DataGridDateCell date={getValue()} fallback={t("pages.admin.newsletter.subscribers.notConfirmed")} />,
           header: t("pages.admin.newsletter.subscribers.table.subscribedAt"),
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE } },
           size: NEWSLETTER_SUBSCRIBER_COLUMN_SIZES.subscribedAt,

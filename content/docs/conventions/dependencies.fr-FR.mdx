@@ -96,7 +96,7 @@ Un patch modifie les fichiers d’un paquet, pas les versions que Bun installe p
 
 Les alertes Dependabot couvrent `remotion/package-lock.json`, mais GitHub ne lit pas `bun.lock` : vérifiez donc l’application avec `bun audit` et le projet vidéo avec `npm audit` dans `remotion/`. Corrigez un avis avec la dernière version du paquet qui introduit le paquet vulnérable. Quand la plage de versions de ce paquet admet déjà la version corrigée, il suffit de rafraîchir le lockfile : `bun update`, ou `npm update` dans `remotion/`.
 
-Tant qu’aucune version du parent n’admet le correctif, une entrée `overrides` relève la version du paquet vulnérable, et elle est supprimée dès qu’une version du parent le fait. Aucune n’est nécessaire aujourd’hui.
+Tant qu’aucune version du parent n’admet le correctif, une entrée `overrides` relève la version du paquet vulnérable, et elle est supprimée dès qu’une version du parent le fait. Aujourd’hui, `remotion/package.json` en a une : `@remotion/cli`, `@remotion/studio` et `@remotion/studio-server` fixent `semver` à une version exacte antérieure au correctif de [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6), un ReDoS dans l’analyse des plages de versions, et l’entrée relève cette version à la version corrigée.
 
 `bun audit` signale encore un avis pour lequel il n’existe aucun correctif à appliquer :
 

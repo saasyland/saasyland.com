@@ -96,7 +96,7 @@ Projekty, które zapisuje `saasyland init`, mają własne kopie łatek potrzebny
 
 Alerty Dependabota obejmują `remotion/package-lock.json`, ale GitHub nie czyta `bun.lock`, więc sprawdzaj aplikację przez `bun audit`, a projekt wideo przez `npm audit` w `remotion/`. Usuwaj podatność najnowszym wydaniem pakietu, który wciąga podatny pakiet. Jeśli zakres wersji tego pakietu już dopuszcza poprawione wydanie, wystarczy odświeżyć lockfile: `bun update` albo `npm update` w `remotion/`.
 
-Dopóki żadne wydanie pakietu nadrzędnego nie dopuszcza poprawki, wpis w `overrides` podnosi wersję podatnego pakietu i zostaje usunięty, gdy tylko zrobi to wydanie pakietu nadrzędnego. Dziś żaden nie jest potrzebny.
+Dopóki żadne wydanie pakietu nadrzędnego nie dopuszcza poprawki, wpis w `overrides` podnosi wersję podatnego pakietu i zostaje usunięty, gdy tylko zrobi to wydanie pakietu nadrzędnego. Dziś `remotion/package.json` ma jeden: `@remotion/cli`, `@remotion/studio` i `@remotion/studio-server` przypinają `semver` do dokładnego wydania starszego niż poprawka [GHSA-rfgr-cjwv-66j6](https://github.com/advisories/GHSA-rfgr-cjwv-66j6), czyli ReDoS przy parsowaniu zakresów wersji, a wpis podnosi to wydanie do poprawionego.
 
 `bun audit` nadal zgłasza jedno ostrzeżenie, dla którego nie ma poprawki do zastosowania:
 

@@ -51,8 +51,11 @@ const waitFor = async <Result>({ milliseconds, result }: { readonly milliseconds
 
 const respond = (status: number = HTTP_STATUS.OK): Response => new Response(null, { status })
 
-const slowestDetail = (report: ReturnType<typeof vi.fn<Report>>): string =>
-  SLOWEST_DETAIL.exec(report.mock.lastCall?.[0] ?? "")?.groups?.["detail"] ?? ""
+const slowestDetail = (report: ReturnType<typeof vi.fn<Report>>): string => {
+  const [line = ""] = report.mock.lastCall ?? []
+
+  return SLOWEST_DETAIL.exec(line)?.groups?.["detail"] ?? ""
+}
 
 const createDatabase = () => {
   class FakeD1 {

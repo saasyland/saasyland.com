@@ -32,9 +32,11 @@ const pruned = ({ file = PAGE, project }: { readonly file?: string; readonly pro
   prune(project).sources.get(file)
 
 const problemsOf = (project: Project): string[] =>
-  prune(project).problems.map(
-    ({ column, file, line, reason }) => `${file}:${String(line)}:${String(column)} ${reason.split("`")[1] ?? reason}`,
-  )
+  prune(project).problems.map(({ column, file, line, reason }) => {
+    const [, quotedName = reason] = reason.split("`")
+
+    return `${file}:${String(line)}:${String(column)} ${quotedName}`
+  })
 
 describe("resolveModule", () => {
   const files = {
@@ -135,9 +137,10 @@ describe("pruneProject: what it cannot prune", () => {
   it("reports a reference in a statement by file, line and column, and keeps it for the type-check to show", () => {
     const source = `${GONE_IMPORT}\nexport const value = gone()\nexport const Other = () => {\n  const result = Gone.call()\n\n  return result\n}\nexport = gone\n`
     const project = { kept: { [PAGE]: source } }
+    const [problem] = prune(project).problems
 
     expect(problemsOf(project)).toStrictEqual([`${PAGE}:3:22 gone`, `${PAGE}:5:18 Gone`, `${PAGE}:9:10 gone`])
-    expect(prune(project).problems[0]?.reason).toBe(
+    expect(problem?.reason).toBe(
       "`gone` names what the removed features take away, and no array element, object property, JSX element, test, statement or declaration around it can go with it",
     )
     expect(pruned({ project })).toBe(

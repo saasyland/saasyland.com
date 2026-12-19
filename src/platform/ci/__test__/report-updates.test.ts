@@ -115,7 +115,7 @@ const fakeGh = ({
   readonly open: readonly { number: number; title: string }[]
   readonly status?: number
 }) => {
-  const gh = vi.fn<Gh>((args) => ({ status, stdout: args[1] === "list" ? JSON.stringify(open) : "" }))
+  const gh = vi.fn<Gh>(([, command]) => ({ status, stdout: command === "list" ? JSON.stringify(open) : "" }))
 
   return gh
 }
@@ -273,7 +273,7 @@ describe("reportUpdates", () => {
     const root = createContentDirectory({})
 
     writeUpdates({ path: join(root, UPDATES_FILE), updates: EVERYTHING })
-    useCommands(({ args }) => ({ status: SUCCESS_EXIT_CODE, stdout: args[1] === "list" ? "[]" : "" }))
+    useCommands(({ args: [, command] }) => ({ status: SUCCESS_EXIT_CODE, stdout: command === "list" ? "[]" : "" }))
     withScriptArguments([UPDATES_REPORT_MODE.ISSUE, UPDATES_FILE])
 
     await reportUpdates(root)

@@ -99,7 +99,11 @@ const POLICY_HEADER = SECURITY_HEADER.CONTENT_SECURITY_POLICY
 
 const { [POLICY_HEADER]: BASE_POLICY, ...OTHER_SECURITY_HEADERS } = SECURITY_HEADERS
 
-const renderedNonce = (call: number): string => fetchHandler.mock.calls[call]?.[1].context.nonce ?? ""
+const renderedNonce = (call: number): string => {
+  const [, options] = fetchHandler.mock.calls[call] ?? []
+
+  return options?.context.nonce ?? ""
+}
 
 it.each([
   { kind: "page", url: "http://localhost/" },
@@ -501,10 +505,11 @@ it("sends a form posted to a prerendered page before it hydrated back to the pag
   })
 
   const response = await worker.fetch(request, env)
+  const [assetRequest] = assets.mock.lastCall ?? []
 
   expect(response.status).toBe(HTTP_STATUS.SEE_OTHER)
   expect(response.headers.get("location")).toBe(request.url)
-  expect(assets.mock.calls[0]?.[0]).toMatchObject({ method: HTTP_METHOD.GET })
+  expect(assetRequest).toMatchObject({ method: HTTP_METHOD.GET })
   expect(fetchHandler).not.toHaveBeenCalled()
 })
 
@@ -578,11 +583,10 @@ it.each([
     element: { getAttribute: () => LICENSE_TIER.CORE, setInnerContent },
     selector: `[${TIER_PRICE_SLOT.REGIONAL_PRICE}]`,
   })
+  const [page] = transformPage.mock.lastCall ?? []
 
   expect(await response.text()).toBe("regional page")
-  expect(transformPage.mock.calls.at(-1)?.[0].headers.get("link")).toContain(
-    "</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload",
-  )
+  expect(page?.headers.get("link")).toContain("</fonts/caa3a2e1cccd8315-s.p.0wgildi0cnwt9.woff2>; rel=preload")
   expect(setAttribute.mock.calls.map(([name]) => name)).toStrictEqual([TIER_PRICE_SLOT.STAMP, PPP_ATTRIBUTE])
   expect(setInnerContent.mock.calls.map(([text]) => text.replaceAll(/\s/gu, " "))).toStrictEqual([price])
   expect(headersNamed({ names: Object.keys(OTHER_SECURITY_HEADERS), response })).toStrictEqual(OTHER_SECURITY_HEADERS)

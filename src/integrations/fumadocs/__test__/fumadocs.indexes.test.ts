@@ -196,9 +196,10 @@ describe("blog index", () => {
   it("lists a locale's published posts newest first with their frontmatter, leaving the FAQ to the post that renders it", async () => {
     const { blog } = await createContentIndexes({ root: createContentDirectory(BLOG) })
     const posts = await blog("en-US")
+    const [newer, older] = posts
 
     expect(posts.map(({ title }) => title)).toStrictEqual(["Newer", "Older"])
-    expect(posts[0]).toMatchObject({
+    expect(newer).toMatchObject({
       author: BLOG_AUTHOR.PIOTR_BOROWIECKI,
       date: "2026-09-02",
       description: "Newer description",
@@ -209,8 +210,8 @@ describe("blog index", () => {
       updated: undefined,
       url: "/blog/newer",
     })
-    expect(posts[1]).not.toHaveProperty("faq")
-    expect(posts[1]).toMatchObject({
+    expect(older).not.toHaveProperty("faq")
+    expect(older).toMatchObject({
       image: "/older.webp",
       imageAlt: "An older cover",
       summary: "Older description",

@@ -77,8 +77,10 @@ describe("analyzeModule: module bindings", () => {
       source: "function f(value: string): string\nfunction f(value: unknown) {\n  return value\n}\nf(1)\n",
     })
 
+    const [signature, implementation] = bindings
+
     expect(bindings.map(({ references }) => references.length)).toStrictEqual([1, 1])
-    expect(bindings[0]?.references).toBe(bindings[1]?.references)
+    expect(signature?.references).toBe(implementation?.references)
   })
 
   it("refuses a file it cannot parse, rather than prune references it never read", () => {

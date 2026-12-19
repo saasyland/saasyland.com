@@ -54,11 +54,11 @@ it("asks GitHub with the OAuth app's credentials and a timeout at the scheduled 
   await refreshStarCount()
 
   expect(put).toHaveBeenCalledExactlyOnceWith(CACHE_KEY, JSON.stringify({ count: 456 }))
-  const [request] = fetch.mock.calls
+  const [url, init] = fetch.mock.lastCall ?? []
   const clientCredentials = `${env.AUTH_GITHUB_CLIENT_ID}:${env.AUTH_GITHUB_CLIENT_SECRET}`
-  expect(request?.[0]).toBe(GITHUB_REPOSITORY_API_URL)
-  expect(request?.[1]?.headers).toEqual({ ...GITHUB_API_HEADERS, authorization: `Basic ${btoa(clientCredentials)}` })
-  expect(request?.[1]?.signal).toBeInstanceOf(AbortSignal)
+  expect(url).toBe(GITHUB_REPOSITORY_API_URL)
+  expect(init?.headers).toEqual({ ...GITHUB_API_HEADERS, authorization: `Basic ${btoa(clientCredentials)}` })
+  expect(init?.signal).toBeInstanceOf(AbortSignal)
 })
 
 it("writes the count the scheduled refresh fetches, and the next request reads it without calling GitHub", async () => {

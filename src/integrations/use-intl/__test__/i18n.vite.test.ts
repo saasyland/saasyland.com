@@ -60,8 +60,8 @@ describe("the Worker's locale messages", () => {
     const code = localeMessagesModule(locale)
 
     expect(code.match(/^import messages\d+ from /gmu)).toHaveLength(files.length)
-    expect(code).toContain(`import messages0 from ${JSON.stringify(resolve(MESSAGES_DIRECTORY, locale, "auth.dates.json"))}`)
-    expect(code).toMatch(/^export default \{ "auth\.dates": messages0, /mu)
+    expect(code).toContain(`import messages0 from ${JSON.stringify(resolve(MESSAGES_DIRECTORY, locale, "auth.errors.json"))}`)
+    expect(code).toMatch(/^export default \{ "auth\.errors": messages0, /mu)
   })
 
   it("replaces i18n.loaders.ts and serves the module of a locale", () => {

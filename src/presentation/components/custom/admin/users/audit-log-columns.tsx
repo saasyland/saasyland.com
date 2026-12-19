@@ -50,7 +50,7 @@ const LINK_CLASSES =
   "truncate rounded-sm font-medium text-foreground underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring"
 
 const TimeCell = ({ getValue }: CellContext<DataGridFeatures, AuditLogRow, Date>): JSX.Element => {
-  const t = useTranslations("auth.dates")
+  const t = useTranslations("dates")
 
   const value = getValue()
 

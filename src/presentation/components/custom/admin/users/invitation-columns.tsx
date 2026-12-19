@@ -47,7 +47,7 @@ const InviterCell = ({ getValue }: CellContext<DataGridFeatures, OpenInvitation,
 }
 
 const DateCell = ({ getValue }: CellContext<DataGridFeatures, OpenInvitation, Date>): JSX.Element => {
-  const t = useTranslations("auth.dates")
+  const t = useTranslations("dates")
   const format = useFormatter()
 
   const value = getValue()

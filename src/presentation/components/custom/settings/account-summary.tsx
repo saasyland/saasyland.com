@@ -137,7 +137,7 @@ export const AccountSummary = ({
         title={t("components.custom.settings.account.created.title")}
         value={
           <div className={VALUE_CLASS}>
-            <time dateTime={user.createdAt.toISOString()}>{t("auth.dates.dateTime", { value: user.createdAt })}</time>
+            <time dateTime={user.createdAt.toISOString()}>{t("dates.dateTime", { value: user.createdAt })}</time>
           </div>
         }
       />

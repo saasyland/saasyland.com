@@ -69,7 +69,7 @@ Nella sezione Preferenze di `/app/settings`, `NewsletterCard` segue il fuso orar
 
 ## Riepilogo dell’account [#account-summary]
 
-La sezione **Account** si apre con `AccountSummary` (`account-summary.tsx`), dati che si modificano altrove, uno per riga: il nome e l’indirizzo, con un `Badge` che dice se l’indirizzo è verificato e un link a Profilo; il ruolo, con la sua etichetta e il suo codice; i permessi che il ruolo concede, letti da `ROLES[role].statements` in `auth.access.ts`, ogni risorsa con le sue azioni come codice, oppure una frase per un cliente, il cui ruolo non ne concede nessuno; i metodi di accesso da `listAccountsQuery`, con un link ad Account collegati; e quando è stato creato l’account, nel formato `auth.dates.dateTime`. Un ruolo che il sito non definisce vale come `DEFAULT_ROLE_CODE`. In `/app/settings`, `DeleteAccountCard` chiude la sezione.
+La sezione **Account** si apre con `AccountSummary` (`account-summary.tsx`), dati che si modificano altrove, uno per riga: il nome e l’indirizzo, con un `Badge` che dice se l’indirizzo è verificato e un link a Profilo; il ruolo, con la sua etichetta e il suo codice; i permessi che il ruolo concede, letti da `ROLES[role].statements` in `auth.access.ts`, ogni risorsa con le sue azioni come codice, oppure una frase per un cliente, il cui ruolo non ne concede nessuno; i metodi di accesso da `listAccountsQuery`, con un link ad Account collegati; e quando è stato creato l’account, nel formato `dates.dateTime`. Un ruolo che il sito non definisce vale come `DEFAULT_ROLE_CODE`. In `/app/settings`, `DeleteAccountCard` chiude la sezione.
 
 ## Eliminare l’account [#delete-account]
 

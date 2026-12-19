@@ -17,9 +17,9 @@ import {
 } from "~/src/presentation/components/custom/settings/__test__/fixtures"
 import { AccountSummary } from "~/src/presentation/components/custom/settings/account-summary"
 
-import authDatesMessages from "~/messages/en-US/auth.dates.json"
 import authSecurityMessages from "~/messages/en-US/auth.security.json"
 import settingsMessages from "~/messages/en-US/components.custom.settings.json"
+import datesMessages from "~/messages/en-US/dates.json"
 import { ROUTES } from "~/src/routes"
 
 const labels = settingsMessages.account
@@ -119,7 +119,7 @@ describe("account summary", () => {
   it("shows when the account was created, in the date and time format of the site", () => {
     const session = settingsSession()
     renderSettings({ session, ui: <AccountSummary to={ROUTES.APP.SETTINGS.INDEX} /> })
-    const t = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: authDatesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
+    const t = createTranslator({ formats: I18N.FORMATS, locale: "en-US", messages: datesMessages, timeZone: I18N.DEFAULT_TIMEZONE })
     const created = within(rowOf(labels.created.title)).getByText(t("dateTime", { value: session.user.createdAt }))
 
     expect(created).toHaveAttribute("dateTime", session.user.createdAt.toISOString())

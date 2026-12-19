@@ -16,7 +16,7 @@ Write or change user-facing strings in every locale, with ICU arguments, one for
 - Call `useTranslations` once per component, with its namespace, and name the result `t`; a component that needs two namespaces calls it without one and uses full keys.
 - Write plurals, numbers and dates in ICU syntax inside the message, never by joining strings in code, and declare a numeric argument as one, as in `{count, number}`.
 - Pass counts, prices, file paths and commands as arguments from `REPOSITORY_FACTS`, `src/data` or the branding, never typed into a message, so no locale can translate or misquote them.
-- Format dates, numbers and prices with `useFormatter` and a named format from `I18N.FORMATS`; a date with its time is the `auth.dates.dateTime` message.
+- Format dates, numbers and prices with `useFormatter` and a named format from `I18N.FORMATS`; a date with its time is the `dates.dateTime` message.
 - Write each locale as a native speaker would: read the English, write its meaning, and take the terms the locale's messages already use. Keep code identifiers, file paths, commands and product names as they are, and leave Markdown backticks out of messages, which do not render them.
 - Address the reader in the one form that `FORMS_OF_ADDRESS` in `src/platform/translations/forms-of-address.ts` gives the locale, as [One form of address](../../../../content/docs/conventions/translations.en-US.mdx#one-form-of-address) describes.
 - Write U+00A0 wherever `NO_BREAK_SPACES` in `src/platform/translations/no-break-spaces.ts` asks for one, as [No-break spaces](../../../../content/docs/conventions/translations.en-US.mdx#no-break-spaces) describes. Join the words of a name in `PRODUCT_NAMES` with it too, and never write U+202F, which the site's typeface lacks.
@@ -37,7 +37,7 @@ Write or change user-facing strings in every locale, with ICU arguments, one for
 
 - German pages switched between du and Sie, even on one screen, until the checks failed a form of address the locale does not use (#220).
 - The landing page's list of claims showed translated file paths and a command that does not exist in five locales, until paths and commands became arguments from `REPOSITORY_FACTS` (#169).
-- Safari joins a date and its time with "at", so one format for both rendered other text than the server and broke hydration; a date with its time is the `auth.dates.dateTime` message (#147).
+- Safari joins a date and its time with "at", so one format for both rendered other text than the server and broke hydration; a date with its time is the `dates.dateTime` message (#147).
 - A percent sign could start a line until German, Spanish and French put U+00A0 before it and the other locales no space at all (#472).
 - The Ukrainian toast after signing in was a calque of "Signed in successfully!" until it read «Вхід виконано.» (#439).
 - The German glossary check missed a forbidden English term at the end of a hyphenated compound (#610).

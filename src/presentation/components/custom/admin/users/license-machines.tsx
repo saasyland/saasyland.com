@@ -48,9 +48,7 @@ const MachineList = ({ machines }: { readonly machines: ListedMachines }): JSX.E
           <span className="text-sm font-medium wrap-anywhere text-foreground">{machine.label}</span>
           <span className="flex flex-wrap gap-x-3 text-spec text-muted-foreground">
             <span>{platform(machine)}</span>
-            <span>
-              {t("pages.admin.users.license.activations.activated", { date: t("auth.dates.dateTime", { value: machine.createdAt }) })}
-            </span>
+            <span>{t("pages.admin.users.license.activations.activated", { date: t("dates.dateTime", { value: machine.createdAt }) })}</span>
           </span>
         </li>
       ))}

@@ -109,7 +109,7 @@ export const getCurrentCourses = createServerFn({ method: "GET" })
             icon: row.icon,
             id: row.id,
             kind: row.kind,
-            lastOpenedAt: latest(outline.flatMap(({ openedAt }) => (openedAt === undefined ? [] : [openedAt]))),
+            lastOpenedAt: latest(outline.flatMap(({ openedAt }) => openedAt ?? [])),
             lessons: outline.length,
             level: row.level,
             locked: outline.filter((entry) => !hasLessonAccess({ access: entry.access, viewer })).length,

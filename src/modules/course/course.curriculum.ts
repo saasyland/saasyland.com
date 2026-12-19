@@ -90,17 +90,38 @@ const isChapterRow = (row: CurriculumRow): row is ChapterRow => row.kind === CUR
 
 const isLessonRow = (row: CurriculumRow): row is LessonRow => row.kind === CURRICULUM_ROW.LESSON
 
+const lessonAt = ({
+  chapterId,
+  index,
+  lesson,
+}: {
+  readonly chapterId: string
+  readonly index: number
+  readonly lesson: Lesson
+}): Lesson => ({ ...lesson, chapterId, position: index + FIRST_POSITION })
+
+const chapterAt = ({
+  chapter,
+  index,
+  lessons,
+}: {
+  readonly chapter: Chapter
+  readonly index: number
+  readonly lessons: readonly Lesson[]
+}): Chapter => ({
+  ...chapter,
+  lessons: lessons.map((lesson, lessonIndex) => lessonAt({ chapterId: chapter.id, index: lessonIndex, lesson })),
+  position: index + FIRST_POSITION,
+})
+
 const regroup = (rows: readonly CurriculumRow[]): Chapter[] => {
-  const starts = rows.flatMap((row, index) => (isChapterRow(row) ? [{ chapter: row.chapter, index }] : []))
+  const starts = rows.flatMap((row, index) => (isChapterRow(row) ? [{ chapter: row.chapter, start: index + 1 }] : []))
 
-  return starts.map(({ chapter, index }, order) => {
-    const end = starts[order + 1]?.index ?? rows.length
-    const lessons = rows
-      .slice(index + 1, end)
-      .filter((row) => isLessonRow(row))
-      .map(({ lesson }, position) => Object.assign(structuredClone(lesson), { chapterId: chapter.id, position: position + FIRST_POSITION }))
+  return starts.map(({ chapter, start }, index) => {
+    const end = rows.findIndex((row, rowIndex) => rowIndex >= start && isChapterRow(row))
+    const lessons = rows.slice(start, end === NOT_FOUND ? rows.length : end).flatMap((row) => (isLessonRow(row) ? [row.lesson] : []))
 
-    return Object.assign(structuredClone(chapter), { lessons, position: order + FIRST_POSITION })
+    return chapterAt({ chapter, index, lessons })
   })
 }
 

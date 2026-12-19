@@ -93,12 +93,15 @@ const fill = async ({
   return content.map((text) => spaced(text))
 }
 
-const rewrite = ({ cookie = "", country = "", locale = "en-US" }: { cookie?: string; country?: string; locale?: SupportedLocale } = {}) =>
-  rewriteTierPrices({
+const rewrite = ({ cookie = "", country = "", locale = "en-US" }: { cookie?: string; country?: string; locale?: SupportedLocale } = {}) => {
+  const headers = Object.entries({ [COUNTRY_HEADER]: country, Cookie: cookie }).filter(([, value]) => value.length > 0)
+
+  return rewriteTierPrices({
     locale,
     page: new Response("<html><body></body></html>"),
-    request: new Request("https://localhost/", { headers: { [COUNTRY_HEADER]: country, Cookie: cookie } }),
+    request: new Request("https://localhost/", { headers }),
   })
+}
 
 const stampOf = async () => {
   const { element, set } = fakeElement()

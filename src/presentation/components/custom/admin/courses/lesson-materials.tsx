@@ -27,8 +27,7 @@ export const LessonMaterials = (): JSX.Element => {
         {lesson.attachments.length > 1 && <CardDescription>{t("reorderHint")}</CardDescription>}
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        {lesson.attachments.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
-        {lesson.attachments.length > 0 && <LessonMaterialsList />}
+        {lesson.attachments.length === 0 ? <p className="text-sm text-muted-foreground">{t("empty")}</p> : <LessonMaterialsList />}
         <div className="flex flex-wrap gap-2">
           <FileAttachmentDialog />
           <Button

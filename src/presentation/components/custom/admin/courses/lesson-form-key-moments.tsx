@@ -12,10 +12,7 @@ import type { useLessonForm } from "~/src/hooks/use-lesson-form"
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { FieldDescription, FieldLegend, FieldSet } from "~/src/presentation/components/shadcn/field"
 
-import { CourseCompactField } from "~/src/presentation/components/custom/admin/courses/course-compact-field"
-import { RemoveItemButton } from "~/src/presentation/components/custom/admin/courses/remove-item-button"
-
-const MOMENT_NUMBER_BASE = 1
+import { LessonFormKeyMomentsList } from "~/src/presentation/components/custom/admin/courses/lesson-form-key-moments-list"
 
 interface LessonFormKeyMomentsProps {
   readonly form: ReturnType<typeof useLessonForm>["form"]
@@ -38,49 +35,21 @@ export const LessonFormKeyMoments = ({ form, locale }: LessonFormKeyMomentsProps
             <span className="font-mono text-spec text-muted-foreground">{locale}</span>
           </div>
           <FieldDescription>{t("hint")}</FieldDescription>
-          {field.state.value.length === 0 && <p className="text-sm text-muted-foreground">{t("empty")}</p>}
-          {field.state.value.length > 0 && (
-            <ol className="flex flex-col gap-2" ref={listRef}>
-              {field.state.value.map(({ id }, index) => (
-                <li className="flex items-start gap-2" key={id}>
-                  <div className="w-24 shrink-0">
-                    <form.Field name={`keyMoments[${index}].at`}>
-                      {(at) => (
-                        <CourseCompactField
-                          className="font-mono"
-                          field={at}
-                          id={`key-moment-at-${String(index)}`}
-                          label={t("at", { number: index + MOMENT_NUMBER_BASE })}
-                        />
-                      )}
-                    </form.Field>
-                  </div>
-                  <form.Field key={locale} name={`keyMoments[${index}].label.${locale}`}>
-                    {(label) => (
-                      <CourseCompactField
-                        field={label}
-                        id={`key-moment-label-${locale}-${String(index)}`}
-                        label={t("title", { number: index + MOMENT_NUMBER_BASE })}
-                        lang={locale}
-                      />
-                    )}
-                  </form.Field>
-                  <RemoveItemButton
-                    aria-label={t("remove", { number: index + MOMENT_NUMBER_BASE })}
-                    onPress={() => {
-                      removeItem({
-                        index,
+          <LessonFormKeyMomentsList
+            form={form}
+            locale={locale}
+            moments={field.state.value}
+            onRemove={(index) => {
+              removeItem({
+                index,
 
-                        remove: () => {
-                          field.removeValue(index)
-                        },
-                      })
-                    }}
-                  />
-                </li>
-              ))}
-            </ol>
-          )}
+                remove: () => {
+                  field.removeValue(index)
+                },
+              })
+            }}
+            ref={listRef}
+          />
           <Button
             className="self-start"
             isDisabled={field.state.value.length >= LESSON_KEY_MOMENTS_MAX_ITEMS}

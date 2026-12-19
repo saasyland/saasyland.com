@@ -1,0 +1,2 @@
+- 変更: アイコン、ハイライト、機能の一覧、ドキュメント、変更履歴、CLI のロードマップは、`src/presentation/components/custom/` の下にそれぞれ専用のフォルダーを持ちます。1 つのファイルに 1 つのコンポーネントを置き、props は各コンポーネントが描画するものの型を拡張します（[props は React の型から作る](/docs/conventions/components#props-come-from-reacts-types)）。
+- 変更: `DocsContent`、`ChangelogPageContent`、`BlogContent` は普通のコンポーネントになり、描画するコンパイル済みのページは `src/lib` が読み込みます。そのため、コンポーネントをインポートするインテグレーションはありません（[依存関係のルール](/docs/architecture/dependency-rules)）。

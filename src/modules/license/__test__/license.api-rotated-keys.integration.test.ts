@@ -1,18 +1,25 @@
-import { API_ERROR, HTTP_STATUS } from "@saasyland/stack/api"
+import { API_ERROR } from "@saasyland/stack/api"
 import { eq } from "drizzle-orm"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { polarLicenseKeyOf } from "~/src/platform/testing/mocks/polar"
+import { POLAR_LICENSE_KEYS_API } from "~/src/platform/testing/mocks/polar-license-keys"
+import { fetchFromProviders } from "~/src/platform/testing/mocks/providers"
 
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { polar } from "~/src/integrations/polar/polar.config"
 
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import {
   ENDPOINT_CALLS,
   STUDIO,
   UNKNOWN_KEY,
   activate,
   buy,
+  consoleErrors,
+  expectFailureLogged,
+  expectKeyNotLogged,
+  expectServiceUnavailable,
   getLicense,
   licenseRecords,
 } from "~/src/modules/license/__test__/fixtures/license-api"
@@ -23,6 +30,20 @@ const rotatedOutsideTheSite = async (buyer: Awaited<ReturnType<typeof buy>>) => 
   const { key } = await polar.licenseKeys.rotate(id)
 
   return { id, key }
+}
+
+const POLAR_FAILURE = "upstream failed"
+
+const failingKeyValidation = (): void => {
+  vi.stubGlobal("fetch", (input: Parameters<typeof fetch>[0], init?: Parameters<typeof fetch>[1]) => {
+    const request = new Request(input, init)
+
+    if (new URL(request.url).pathname === POLAR_LICENSE_KEYS_API.LICENSE_KEY_VALIDATION) {
+      return Promise.resolve(new Response(POLAR_FAILURE, { status: HTTP_STATUS.INTERNAL_SERVER_ERROR }))
+    }
+
+    return fetchFromProviders(request)
+  })
 }
 
 const keysOfLicence = async (polarLicenseKeyId: string) => {
@@ -76,6 +97,18 @@ describe("a key the licence rows do not hold", () => {
 
     expect(result).toStrictEqual({ failure: { code: API_ERROR.INVALID_LICENSE_KEY }, success: false })
   })
+
+  it.each(ENDPOINT_CALLS)(
+    "answers $name with serviceUnavailable when Polar fails to check it, and logs the failure without the key",
+    async ({ call, endpoint }) => {
+      const errors = consoleErrors()
+      failingKeyValidation()
+
+      expectServiceUnavailable(await call({ key: UNKNOWN_KEY, machine: STUDIO }))
+      expectFailureLogged({ errors, pick: endpoint, reason: POLAR_FAILURE })
+      expectKeyNotLogged({ errors, key: UNKNOWN_KEY })
+    },
+  )
 
   it("answers invalidLicenseKey when Polar knows it but no licence names its Polar key", async () => {
     const buyer = await buy()

@@ -23,6 +23,7 @@ oxlint は `correctness`、`nursery`、`pedantic`、`perf`、`style`、`suspicio
 | `typescript/no-explicit-any`            | `error`                                                         | どの値も `any` で型付けしない                                                    |
 | `typescript/ban-ts-comment`             | `@ts-expect-error`、`@ts-ignore`、`@ts-nocheck` に対して `true` | 理由の有無にかかわらず、コンパイラーのエラーを抑制しない                         |
 | `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                       | `as` によるキャストを使わない。`as const` と `satisfies` は使える                |
+| `code-style/dom-only-refs`              | `error`                                                         | コンポーネントの ref は DOM 要素を保持し、その要素として型付けする               |
 | `code-style/effect-external-system`     | `error`                                                         | エフェクトは `EFFECT_SYSTEMS` に載ったファイルでだけ動き、設定したものを元に戻す |
 | `code-style/named-arguments`            | `error`                                                         | 2 つ以上の引数を取る関数は 1 つのオブジェクトを受け取る                          |
 | `code-style/no-comments`                | `error`                                                         | 1 行のリンク以外のコメントを書かず、ディレクティブは決して書かない               |

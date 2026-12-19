@@ -1,5 +1,6 @@
 import { type ESTree, type SourceCode, definePlugin, defineRule } from "vite-plus/lint/plugins"
 
+import { domOnlyRefs } from "./dom-refs.ts"
 import { effectExternalSystem } from "./effect-systems.ts"
 import { noPassThroughProps } from "./pass-through-props.ts"
 
@@ -764,6 +765,7 @@ export const namedArguments = defineRule({
 export default definePlugin({
   meta: { name: "code-style" },
   rules: {
+    "dom-only-refs": domOnlyRefs,
     "effect-external-system": effectExternalSystem,
     "named-arguments": namedArguments,
     "no-comments": noComments,

@@ -54,6 +54,14 @@ export const EFFECT_FILES = [
   "src/routes/_site._marketing.preview.landing.tsx",
 ] as const
 
+export const VALUE_REF_FILES = [
+  "src/presentation/components/custom/admin/blog/post-editor.tsx",
+  "src/presentation/components/custom/auth/verify-email-form.tsx",
+  "src/presentation/components/custom/data-grid-table.tsx",
+  "src/presentation/components/custom/data-grid.tsx",
+  "src/presentation/components/custom/mobile-menu.tsx",
+] as const
+
 export const HOOK_REGISTERING_TESTS = [
   "src/hooks/__test__/use-workspace-preload.component.test.tsx",
   "src/integrations/better-auth/__test__/auth.hooks.integration.test.ts",
@@ -67,6 +75,7 @@ export const HOOK_REGISTERING_TESTS = [
   "src/modules/video/__test__/video.delivery.test.ts",
   "src/platform/lint/__test__/admin-data-plugin.test.ts",
   "src/platform/lint/__test__/code-style-plugin.test.ts",
+  "src/platform/lint/__test__/dom-refs.test.ts",
   "src/platform/lint/__test__/effect-systems.test.ts",
   "src/platform/lint/__test__/hydration-plugin.test.ts",
   "src/platform/lint/__test__/pass-through-props.test.ts",

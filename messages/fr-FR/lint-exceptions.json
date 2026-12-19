@@ -81,6 +81,7 @@
     "project-timeouts": "Les délais sont fixés une fois pour chaque projet de tests dans <code>vite.config.ts</code>.",
     "readonly-library-types": "Elle exige que chaque type de paramètre soit entièrement readonly, ce que ne sont pas les types de React, de TanStack et du DOM ; la documentation de typescript-eslint indique qu’il faut alors une liste d’exceptions pour chacun de ces types.",
     "reads-environment": "La configuration de Vite, le plugin du Worker déployé et son test, ainsi que les doublures de test de Cloudflare et de Git lisent l’environnement ; aucun autre fichier ne le fait.",
+    "refs-pending": "Ces composants gardent encore dans un ref une valeur qui n’est pas un élément du DOM. Chaque valeur passe dans un hook de <code>src/hooks/</code>, dans un état que l’écran affiche ou dans l’événement qui en a besoin.",
     "relative-import-graph": "Vite empaquette sa configuration sans les chemins de tsconfig, et Node.js et oxlint ne les lisent pas, donc les modules que chargent ces outils importent par chemin relatif.",
     "render-functions": "Les balises <code>t.rich</code> de use-intl, les formateurs des graphiques et les <code>bulkActions</code> de la grille de données sont des fonctions que React appelle, pas des composants qu’il affiche ; <code>react/static-components</code> signale toujours un composant créé pendant le rendu.",
     "require-assertions": "<code>expect.requireAssertions</code> vérifie chaque test à l’exécution, sans ligne dans chaque test.",

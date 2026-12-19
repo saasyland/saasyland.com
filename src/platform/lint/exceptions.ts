@@ -6,6 +6,7 @@ import {
   OWN_SIGNATURE_FILES,
   PASS_THROUGH_FILES,
   SYNC_NODE_MODULES,
+  VALUE_REF_FILES,
 } from "./exception-files.ts"
 
 export const LINT_CRITERION = {
@@ -612,6 +613,7 @@ export const LINT_EXCEPTIONS: readonly LintException[] = [
     scope: EFFECT_FILES,
   },
   { criterion: LINT_CRITERION.PENDING, reason: "effects-pending", rule: "code-style/effect-external-system", scope: EFFECT_FILES },
+  { criterion: LINT_CRITERION.PENDING, reason: "refs-pending", rule: "code-style/dom-only-refs", scope: VALUE_REF_FILES },
   {
     criterion: LINT_CRITERION.FALSE_POSITIVES,
     options: [{ paths: [FORWARD_REF_IMPORT] }],

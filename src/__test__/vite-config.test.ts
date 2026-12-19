@@ -3,9 +3,10 @@ import type { PluginOption } from "vite-plus"
 import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
-import { analyzeModule } from "~/src/platform/features/module-bindings"
+import { BINDING_KIND, analyzeModule } from "~/src/platform/features/module-bindings"
+import { REF_IMPORT, holdsElement } from "~/src/platform/lint/dom-refs"
 import { EFFECT_SYSTEMS } from "~/src/platform/lint/effect-systems"
-import { EFFECT_FILES } from "~/src/platform/lint/exception-files"
+import { EFFECT_FILES, VALUE_REF_FILES } from "~/src/platform/lint/exception-files"
 import { EFFECT_IMPORTS, LINT_EXCEPTIONS, LINT_SCOPE, LINT_SCOPE_FILES, type LintScope } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_STAND_IN_RULES, SONAR_TYPE_AWARE_RULES } from "~/src/platform/lint/sonar"
 import { LOCAL_STATE } from "~/src/platform/local-server"
@@ -63,6 +64,27 @@ const importsEffect = (file: string): boolean =>
           specifier.type === "ImportSpecifier" && specifier.imported.type === "Identifier" && EFFECT_NAMES.has(specifier.imported.name),
       ),
   )
+
+const keepsValueRef = (file: string): boolean => {
+  if (!existsSync(file)) {
+    return false
+  }
+
+  const { bindings, parents } = analyzeModule({ file, source: readFileSync(file, "utf8") })
+
+  return bindings
+    .filter(
+      (binding) =>
+        binding.kind === BINDING_KIND.IMPORT &&
+        binding.source === REF_IMPORT.name &&
+        binding.declaration.type === "ImportSpecifier" &&
+        binding.declaration.imported.type === "Identifier" &&
+        binding.declaration.imported.name === REF_IMPORT.importName,
+    )
+    .flatMap(({ references }) => references)
+    .map((reference) => parents.get(reference))
+    .some((parent) => parent?.type === "CallExpression" && !holdsElement(parent.typeArguments?.params ?? []))
+}
 
 const VITE_PLUS_PLUGIN_PREFIX = "vite-plus:"
 
@@ -238,6 +260,10 @@ describe("the lint exceptions", () => {
 
   it("lists in EFFECT_FILES only a file that still imports an effect, so a cleaned file cannot take one back unseen", () => {
     expect(EFFECT_FILES.filter((file) => !importsEffect(file)).map((file) => `remove ${file} from EFFECT_FILES`)).toStrictEqual([])
+  })
+
+  it("lists in VALUE_REF_FILES only a component that still keeps a value in a ref, so a cleaned one cannot take one back unseen", () => {
+    expect(VALUE_REF_FILES.filter((file) => !keepsValueRef(file)).map((file) => `remove ${file} from VALUE_REF_FILES`)).toStrictEqual([])
   })
 
   it("lists in EFFECT_SYSTEMS only a file that still imports an effect, so a removed hook leaves no system behind", () => {

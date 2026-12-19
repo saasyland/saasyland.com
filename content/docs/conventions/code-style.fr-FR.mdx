@@ -23,6 +23,7 @@ oxlint traite les catégories `correctness`, `nursery`, `pedantic`, `perf`, `sty
 | `typescript/no-explicit-any`            | `error`                                                       | Aucune valeur n’est typée `any`                                                                   |
 | `typescript/ban-ts-comment`             | `true` pour `@ts-expect-error`, `@ts-ignore` et `@ts-nocheck` | Aucune erreur du compilateur n’est masquée, avec ou sans raison                                   |
 | `typescript/consistent-type-assertions` | `assertionStyle: "never"`                                     | Aucune conversion `as` ; `as const` et `satisfies` restent permis                                 |
+| `code-style/dom-only-refs`              | `error`                                                       | Un ref de composant contient un élément du DOM, typé comme cet élément                            |
 | `code-style/effect-external-system`     | `error`                                                       | Un effet ne tourne que dans un fichier que liste `EFFECT_SYSTEMS` et défait ce qu’il met en place |
 | `code-style/named-arguments`            | `error`                                                       | Une fonction à plus d’un paramètre reçoit un objet                                                |
 | `code-style/no-comments`                | `error`                                                       | Aucun commentaire hormis un lien sur une ligne, et jamais une directive                           |

@@ -324,6 +324,10 @@ const lint = {
       rules: { "admin-data/no-literal-data": "error" },
     },
     {
+      files: ["src/presentation/**"],
+      rules: { "code-style/dom-only-refs": "error" },
+    },
+    {
       files: ["src/routes/**"],
       rules: { "code-style/route-option-order": "error" },
     },

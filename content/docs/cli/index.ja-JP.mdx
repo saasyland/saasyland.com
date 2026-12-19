@@ -15,7 +15,9 @@ SaaSy Land のライセンスは、コマンドライン `saasyland` のライ�
   [TanStack Start スターターキットのページ](/tanstack-start)で確認できます。
 - `activate`、`whoami`、`deactivate` で端末上のライセンスキーを管理します。
 - `--help` と `--version` はすべて動作し、どのコマンドも `--json` と `--locale` を受け付けます。
-- `change`、`update`、`status` はまだ利用できません。フラグを検証したうえでコード <RepositoryFact name="cliExitNotAvailable" /> で終了します。ランディングページの[コンフィギュレーター](/#cli)では、`init` が現在書き出すものだけを選択でき、それ以外のオプションは無効として表示されます。`init` はそれらのオプションを同じコードで拒否します。今後の予定は[ロードマップ](/docs/project/roadmap)にあります。
+- <RepositoryFact name="cliStatus" />
+  は、プロジェクトの作成に使ったリリース、その回答、この端末で有効なライセンスを表示します（[プロジェクトを確認する](#check-a-project)）。
+- `change` と `update` はまだ利用できません。フラグを検証したうえでコード <RepositoryFact name="cliExitNotAvailable" /> で終了します。ランディングページの[コンフィギュレーター](/#cli)では、`init` が現在書き出すものだけを選択でき、それ以外のオプションは無効として表示されます。`init` はそれらのオプションを同じコードで拒否します。今後の予定は[ロードマップ](/docs/project/roadmap)にあります。
 
 ## 実行する
 
@@ -23,7 +25,7 @@ SaaSy Land のライセンスは、コマンドライン `saasyland` のライ�
 
 <RepositoryTable columns={["パッケージマネージャー", "コマンド"]} name="cliRunners" />
 
-タグを付けないと、パッケージマネージャーは npm の `latest` タグを実行します。このタグには名前を確保したときのプレースホルダーのリリースがまだ残っており、どのコマンドも動きません。CLI には Node.js <RepositoryFact name="cliNodeEngine" /> または Bun が必要です。
+タグは省かないでください。npm の `latest` タグはベータ版のリリースごとには更新されないため、タグがないと、このページが説明するものより古いリリースをパッケージマネージャーが実行することがあります。CLI には Node.js <RepositoryFact name="cliNodeEngine" /> または Bun が必要です。
 
 ## キーを有効化する
 
@@ -39,7 +41,7 @@ CI のログなどでキーが漏れた場合は、[ライセンスページ](/a
 
 [コンフィギュレーター](/#cli)が回答から組み立てるフラグを付けて、または下の既定値を使う `--yes` を付けて、<RepositoryFact name="cliInitCommand" /> を実行します。
 
-`init` は指定したディレクトリにプロジェクトを書き出します。そのディレクトリはまだ存在しないか、空でなければなりません。ディレクトリを指定しない場合は現在のディレクトリに書き出します。`--cwd` を付けると、別のディレクトリで起動したかのように実行します。回答はフラグで指定します。`--yes` は、どのフラグも指定していない回答すべてに既定値を使います。今後のリリースで質問が提供されるまでは、ターミナルのセッションも同じです。CI、コーディングエージェント、ターミナルのない環境では、`--yes` なしの `init` は足りないフラグを示し、すべての回答を含むコピー用のコマンドを出力します。
+`init` は指定したディレクトリにプロジェクトを書き出します。そのディレクトリはまだ存在しないか、空でなければなりません。ディレクトリを指定しない場合は現在のディレクトリに書き出します。`--cwd` を付けると、別のディレクトリで起動したかのように実行します。回答はフラグで指定するか、ターミナルでは質問に答えて指定します。`init` は、どのフラグにも答えのない質問を順に尋ね、それぞれ既定値を選んだ状態から始めます。それまでの回答で除外される選択肢は省き、このリリースが単独で、またはほかの回答との組み合わせで生成しない選択肢は利用不可として表示し、そのあとオプション機能を追加するかを 1 つずつ尋ねます。先に進む前に、回答と、質問なしで同じプロジェクトを作るコマンドを出力します。`--yes` は、どのフラグも指定していない回答すべてに既定値を使い、何も尋ねません。CI、コーディングエージェント、ターミナルのない環境、または `--json` を付けたときも `init` は何も尋ねず、`--yes` がなければ足りないフラグを示し、すべての回答を含むコピー用のコマンドを出力します。
 
 既定値は、このサイト自身のスタックです。React と TanStack Start、Cloudflare Worker 上のシングルテナントのモノリス、Drizzle 経由の Cloudflare D1 上の SQLite、Better Auth、Polar による課金、Resend、Fumadocs のドキュメント、MDX のブログです。`--no-billing` は課金を省き、`--no-auth` は同じプロジェクトをサインインなしで書き出します。注文はすべてアカウントに属するため、サインインがなければ課金もありません。このリリースでは、`--billing stripe`、`--email plunk`、`--orm prisma`、`--deploy self` による自前のサーバー、`--arch split --api hono` による独立した Hono API、`--with realtime` によるリアルタイムの追加機能も生成できます。CLI が現在生成できるもの、まだ併用できない回答、次に対応するものは、[ロードマップ](/docs/project/roadmap#what-it-generates-today)にまとめています。それ以外の回答や組み合わせは、ライセンスが確認される前にコード <RepositoryFact name="cliExitNotAvailable" /> で終了し、このリリースでは利用できないことを伝え、利用できる回答を示します。
 
@@ -50,6 +52,10 @@ CI のログなどでキーが漏れた場合は、[ライセンスページ](/a
 プロジェクトの README が最初のインストールを案内します。`bun install` がロックファイルを書き出し、最初のコミットの前に、README に記載されたスクリプトが、ルートツリーやデータベースのマイグレーションなど、コードと一緒にコミットするファイルを生成します。プロジェクトの `/docs` にあるドキュメントサイトは、そのインストールから最初のデプロイまでを説明します。
 
 プロジェクトは、そのスタックに必要な依存関係のパッチを持ちます。たとえばこのサイトも持つ TanStack Router のパッチで、どれも `patches/` と `patchedDependencies` にあり、パッケージはパッチ対象のバージョンに固定され、`bun install` が当てます。それぞれが何を直し、このサイトのものとどう違い、いつ削除するかは[依存関係](/docs/conventions/dependencies#when-the-bug-is-upstream)にあります。
+
+## プロジェクトを確認する [#check-a-project]
+
+プロジェクトのディレクトリで、または `--cwd` を付けて <RepositoryFact name="cliStatus" /> を実行すると、プロジェクトの作成に使った SaaSy Land のリリース、作成日時と最終更新日時、回答、この端末で有効なライセンスが表示されます。`--json` を付けると同じ内容を 1 つのドキュメントとして出力します。接続がなくても `saasyland.json` に記録された内容は表示し、ライセンスを確認できなかったことを伝えます。`status` は、プロジェクトを読めればライセンスの状態にかかわらずコード <RepositoryFact name="cliExitSuccess" /> で終了し、`saasyland.json` がないか読めないディレクトリではコード <RepositoryFact name="cliExitUsage" /> で終了します。
 
 ## 端末
 
@@ -86,13 +92,13 @@ CLI はライセンスを設定ディレクトリの <RepositoryFact name="cliCr
 
 `--json` は結果またはエラーを 1 つの JSON ドキュメントとして出力します。CI、コーディングエージェント、ターミナルのない環境では、CLI は入力を待ちません。キーなしの `activate` と、必要な回答がない `init` は、終了コード <RepositoryFact name="cliExitUsage" /> で停止し、その渡し方を表示します。
 
-| 終了コード                                        | 状況                                                                                                                                                                          |
-| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| <RepositoryFact name="cliExitSuccess" />          | コマンドが説明どおりに完了した                                                                                                                                                |
-| <RepositoryFact name="cliExitFailure" />          | CLI の内部で問題が起きた                                                                                                                                                      |
-| <RepositoryFact name="cliExitUsage" />            | フラグまたは <RepositoryFact name="cliApiUrlVariable" /> が無効、入力を求められないセッションでキーまたは回答がない、またはプロジェクトのディレクトリが空でないか書き込めない |
-| <RepositoryFact name="cliExitNotAvailable" />     | コマンドまたは回答のいずれかがこのリリースでは提供されていない、この端末の ID を読み取れない、またはシステムが Linux、macOS、Windows 以外                                     |
-| <RepositoryFact name="cliExitTemporaryFailure" /> | saasyland.com に接続できない、後で再試行するよう求められた、またはテンプレートをダウンロードできなかった                                                                      |
-| <RepositoryFact name="cliExitProtocol" />         | saasyland.com とこのバージョンの CLI の間に通信の互換性がない、またはテンプレートがダイジェストと一致しない。CLI を更新してください                                           |
-| <RepositoryFact name="cliExitNoPermission" />     | この端末でライセンスが有効化されていない、この端末の枠が解放された、キーが無効・取り消し済み・返金済み、またはすべての枠が使用中                                              |
-| <RepositoryFact name="cliExitCancelled" />        | Ctrl+C で質問をキャンセルした、または `init` を停止した。何も書き出されていない                                                                                               |
+| 終了コード                                        | 状況                                                                                                                                                                                                                                |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <RepositoryFact name="cliExitSuccess" />          | コマンドが説明どおりに完了した                                                                                                                                                                                                      |
+| <RepositoryFact name="cliExitFailure" />          | CLI の内部で問題が起きた                                                                                                                                                                                                            |
+| <RepositoryFact name="cliExitUsage" />            | フラグまたは <RepositoryFact name="cliApiUrlVariable" /> が無効、入力を求められないセッションでキーまたは回答がない、プロジェクトのディレクトリが空でないか書き込めない、または `status` が読める `saasyland.json` を見つけられない |
+| <RepositoryFact name="cliExitNotAvailable" />     | コマンドまたは回答のいずれかがこのリリースでは提供されていない、この端末の ID を読み取れない、またはシステムが Linux、macOS、Windows 以外                                                                                           |
+| <RepositoryFact name="cliExitTemporaryFailure" /> | saasyland.com に接続できない、後で再試行するよう求められた、またはテンプレートをダウンロードできなかった                                                                                                                            |
+| <RepositoryFact name="cliExitProtocol" />         | saasyland.com とこのバージョンの CLI の間に通信の互換性がない、またはテンプレートがダイジェストと一致しない。CLI を更新してください                                                                                                 |
+| <RepositoryFact name="cliExitNoPermission" />     | この端末でライセンスが有効化されていない、この端末の枠が解放された、キーが無効・取り消し済み・返金済み、またはすべての枠が使用中                                                                                                    |
+| <RepositoryFact name="cliExitCancelled" />        | Ctrl+C か Esc で質問をキャンセルした、または Ctrl+C で `init` を停止した。何も書き出されていない                                                                                                                                    |

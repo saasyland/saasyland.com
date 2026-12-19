@@ -15,7 +15,9 @@ Uma licença do SaaSy Land é uma licença para a linha de comando `saasyland`. 
   pastas que ele escreve com as respostas padrão.
 - `activate`, `whoami` e `deactivate` gerenciam sua chave de licença em uma máquina.
 - `--help` e `--version` funcionam por completo, e todo comando aceita `--json` e `--locale`.
-- `change`, `update` e `status` ainda não estão disponíveis: verificam suas flags e encerram com o código <RepositoryFact name="cliExitNotAvailable" />. O [configurador](/#cli) da página inicial só deixa escolher o que o `init` escreve hoje e mostra desativada qualquer outra opção, o `init` recusa essas opções com o mesmo código, e o [roadmap](/docs/project/roadmap) lista o que vem depois.
+- <RepositoryFact name="cliStatus" /> mostra a versão com que um projeto foi criado, as respostas dele e a licença ativa nesta máquina
+  ([Verifique um projeto](#check-a-project)).
+- `change` e `update` ainda não estão disponíveis: verificam suas flags e encerram com o código <RepositoryFact name="cliExitNotAvailable" />. O [configurador](/#cli) da página inicial só deixa escolher o que o `init` escreve hoje e mostra desativada qualquer outra opção, o `init` recusa essas opções com o mesmo código, e o [roadmap](/docs/project/roadmap) lista o que vem depois.
 
 ## Como executar
 
@@ -23,7 +25,7 @@ Execute a CLI a partir da tag <RepositoryFact name="cliReleaseChannel" /> com o 
 
 <RepositoryTable columns={["Gerenciador de pacotes", "Comando"]} name="cliRunners" />
 
-Sem a tag, o seu gerenciador de pacotes executa a tag `latest` do npm, que ainda contém a versão provisória que reservou o nome, e nenhum dos comandos dela funciona. A CLI precisa do Node.js <RepositoryFact name="cliNodeEngine" /> ou do Bun.
+Mantenha a tag: a tag `latest` do npm não acompanha cada versão beta, então sem ela o seu gerenciador de pacotes pode executar uma versão mais antiga do que a que esta página descreve. A CLI precisa do Node.js <RepositoryFact name="cliNodeEngine" /> ou do Bun.
 
 ## Ative sua chave
 
@@ -39,7 +41,7 @@ Se a sua chave vazar, por exemplo em um log de CI, pressione **Substituir chave*
 
 Execute <RepositoryFact name="cliInitCommand" /> com as flags que o [configurador](/#cli) monta a partir das suas respostas, ou com `--yes` para os padrões abaixo.
 
-O `init` escreve o projeto no diretório que você indicar, que não pode existir ou precisa estar vazio, ou no diretório atual quando você não indica nenhum; `--cwd` o executa como se ele tivesse sido iniciado em outro diretório. As respostas são flags. `--yes` usa o padrão para cada resposta que nenhuma flag dá, e uma sessão em um terminal faz o mesmo até que as perguntas cheguem em uma versão futura. Na CI, em um agente de programação ou sem terminal, o `init` sem `--yes` nomeia as flags que faltam e imprime um comando com todas as respostas para você copiar.
+O `init` escreve o projeto no diretório que você indicar, que não pode existir ou precisa estar vazio, ou no diretório atual quando você não indica nenhum; `--cwd` o executa como se ele tivesse sido iniciado em outro diretório. As respostas são flags ou, em um terminal, respostas a perguntas: o `init` faz cada pergunta que nenhuma flag respondeu, em ordem e começando pelo padrão. Ele deixa de fora as opções que suas respostas anteriores descartam, mostra como indisponíveis as que esta versão não gera, sozinhas ou com suas outras respostas, e depois pergunta se você quer adicionar cada funcionalidade opcional. Antes de seguir, ele imprime suas respostas e o comando que cria o mesmo projeto sem perguntas. `--yes` usa o padrão para cada resposta que nenhuma flag dá e não pergunta nada. Na CI, em um agente de programação, sem terminal ou com `--json`, o `init` também não pergunta nada: sem `--yes`, ele nomeia as flags que faltam e imprime um comando com todas as respostas para você copiar.
 
 Os padrões são o stack deste próprio site: React com TanStack Start, um monólito com tenant único em um Cloudflare Worker, SQLite no Cloudflare D1 via Drizzle, Better Auth, cobrança com Polar, Resend, a documentação com Fumadocs e o blog em MDX. `--no-billing` deixa a cobrança de fora, e `--no-auth` escreve o mesmo projeto sem login e, portanto, sem cobrança, porque todo pedido pertence a uma conta. Esta versão também gera `--billing stripe`, `--email plunk`, `--orm prisma`, seu próprio servidor com `--deploy self`, uma API Hono separada com `--arch split --api hono` e o extra de tempo real com `--with realtime`; o [roadmap](/docs/project/roadmap#what-it-generates-today) mostra o que a CLI gera hoje, quais respostas ainda não funcionam juntas e o que vem em seguida. Qualquer outra resposta ou combinação encerra com o código <RepositoryFact name="cliExitNotAvailable" /> antes de a sua licença ser verificada, diz que ela não está disponível nesta versão e nomeia as respostas que estão.
 
@@ -50,6 +52,10 @@ O `saasyland.json` do projeto registra a versão, as suas respostas e o SHA-256 
 O README do projeto guia você pela primeira instalação: `bun install` escreve o lockfile, e os scripts que ele indica geram, antes do seu primeiro commit, os arquivos que entram no commit junto com o código, como a árvore de rotas e as migrações do banco de dados. O site de documentação do projeto, em `/docs`, vai dessa instalação até o primeiro deploy.
 
 O projeto leva os patches de dependências de que o stack dele precisa, por exemplo os do TanStack Router, que este site também leva, cada um em `patches/` e `patchedDependencies` com o pacote fixado na versão do patch, e o `bun install` os aplica. [Dependências](/docs/conventions/dependencies#when-the-bug-is-upstream) diz o que cada um corrige, em que difere do deste site e quando será removido.
+
+## Verifique um projeto [#check-a-project]
+
+Rode <RepositoryFact name="cliStatus" /> no diretório de um projeto, ou com `--cwd`, para ver a versão do SaaSy Land com que o projeto foi criado, quando ele foi criado e atualizado pela última vez, as respostas dele e a licença ativa nesta máquina; `--json` imprime o mesmo como um único documento. Sem conexão, ele ainda mostra o que o `saasyland.json` registra e avisa que a licença não pôde ser verificada. O `status` encerra com o código <RepositoryFact name="cliExitSuccess" /> sempre que consegue ler o projeto, seja qual for o estado da licença, e com o código <RepositoryFact name="cliExitUsage" /> em um diretório sem `saasyland.json` ou com um que ele não consegue ler.
 
 ## Máquinas
 
@@ -86,13 +92,13 @@ Quando `XDG_CONFIG_HOME` não está definida, o Linux usa <RepositoryFact name="
 
 `--json` imprime o resultado ou o erro como um único documento JSON. Na CI, em um agente de programação ou sem terminal, a CLI nunca espera uma entrada: `activate` sem chave e `init` sem uma resposta de que precisa param com o código de saída <RepositoryFact name="cliExitUsage" /> e explicam como passá-la.
 
-| Código de saída                                   | Quando                                                                                                                                                                                                 |
-| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| <RepositoryFact name="cliExitSuccess" />          | O comando fez o que diz                                                                                                                                                                                |
-| <RepositoryFact name="cliExitFailure" />          | Algo deu errado dentro da CLI                                                                                                                                                                          |
-| <RepositoryFact name="cliExitUsage" />            | Uma flag ou <RepositoryFact name="cliApiUrlVariable" /> é inválida, falta a chave ou uma resposta em uma sessão que não pode pedi-la, ou o diretório do projeto não está vazio ou não pode ser escrito |
-| <RepositoryFact name="cliExitNotAvailable" />     | O comando, ou uma das suas respostas, não está disponível nesta versão, o ID desta máquina não pode ser lido, ou o sistema não é Linux, macOS nem Windows                                              |
-| <RepositoryFact name="cliExitTemporaryFailure" /> | O saasyland.com não pode ser alcançado ou pede para tentar de novo mais tarde, ou não foi possível baixar os templates                                                                                 |
-| <RepositoryFact name="cliExitProtocol" />         | O saasyland.com e esta versão da CLI não se entendem, ou os templates não correspondem aos seus digests; atualize a CLI                                                                                |
-| <RepositoryFact name="cliExitNoPermission" />     | Nenhuma licença está ativada aqui, a ativação desta máquina foi liberada, a chave é inválida, revogada ou reembolsada, ou todas as ativações estão em uso                                              |
-| <RepositoryFact name="cliExitCancelled" />        | Você cancelou a pergunta com Ctrl+C ou interrompeu o `init` com ele; nada foi escrito                                                                                                                  |
+| Código de saída                                   | Quando                                                                                                                                                                                                                                                              |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| <RepositoryFact name="cliExitSuccess" />          | O comando fez o que diz                                                                                                                                                                                                                                             |
+| <RepositoryFact name="cliExitFailure" />          | Algo deu errado dentro da CLI                                                                                                                                                                                                                                       |
+| <RepositoryFact name="cliExitUsage" />            | Uma flag ou <RepositoryFact name="cliApiUrlVariable" /> é inválida, falta a chave ou uma resposta em uma sessão que não pode pedi-la, o diretório do projeto não está vazio ou não pode ser escrito, ou o `status` não encontra um `saasyland.json` que consiga ler |
+| <RepositoryFact name="cliExitNotAvailable" />     | O comando, ou uma das suas respostas, não está disponível nesta versão, o ID desta máquina não pode ser lido, ou o sistema não é Linux, macOS nem Windows                                                                                                           |
+| <RepositoryFact name="cliExitTemporaryFailure" /> | O saasyland.com não pode ser alcançado ou pede para tentar de novo mais tarde, ou não foi possível baixar os templates                                                                                                                                              |
+| <RepositoryFact name="cliExitProtocol" />         | O saasyland.com e esta versão da CLI não se entendem, ou os templates não correspondem aos seus digests; atualize a CLI                                                                                                                                             |
+| <RepositoryFact name="cliExitNoPermission" />     | Nenhuma licença está ativada aqui, a ativação desta máquina foi liberada, a chave é inválida, revogada ou reembolsada, ou todas as ativações estão em uso                                                                                                           |
+| <RepositoryFact name="cliExitCancelled" />        | Você cancelou uma pergunta com Ctrl+C ou Esc, ou interrompeu o `init` com Ctrl+C; nada foi escrito                                                                                                                                                                  |

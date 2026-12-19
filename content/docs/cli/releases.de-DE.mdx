@@ -6,6 +6,27 @@ metaTitle: "Release-Notes der CLI und ihrer Pakete"
 
 Die CLI `saasyland`, `create-saasyland` und `@saasyland/stack` erscheinen gemeinsam unter einer Versionsnummer, und jede Vorabversion unten wurde auf dem npm-Tag `beta` veröffentlicht, außer `saasyland` 0.1.0-beta.3. Der [CLI-Leitfaden](/docs/cli) beschreibt die aktuelle Version, und der [Changelog](/docs/project/changelog) listet die Änderungen an dieser Website.
 
+## `saasyland` 0.1.0-beta.8
+
+### saasyland
+
+- In einem Terminal stellt `init` jede Frage, die du nicht mit einem Flag beantwortet hast, der Reihe nach und mit dem Standardwert vorausgewählt, statt die Standardwerte ohne Nachfrage zu übernehmen. Optionen, die deine früheren Antworten ausschließen, lässt es weg, Optionen, die diese Version allein oder zusammen mit deinen anderen Antworten nicht erzeugt, zeigt es als nicht verfügbar, und nach jedem optionalen Feature fragt es mit Ja oder Nein. Bevor es weitermacht, gibt es deine Antworten aus und den Befehl, der dasselbe Projekt ohne Fragen erstellt. Strg+C oder Esc bei einer Frage beendet `init` mit dem Code <RepositoryFact name="cliExitCancelled" />, und es wird nichts geschrieben. `--yes`, `--json`, CI, Coding-Agents und Sitzungen ohne Terminal fragen wie bisher nichts.
+- `status` funktioniert: Im Verzeichnis eines Projekts, oder mit `--cwd`, zeigt es die Version von SaaSy Land, aus der das Projekt erstellt wurde, seine Antworten und die auf diesem Gerät aktive Lizenz, und `--json` gibt dasselbe als ein Dokument aus. Ohne Verbindung zeigt es trotzdem, was `saasyland.json` festhält, und sagt, dass die Lizenz nicht geprüft werden konnte. Es beendet sich mit dem Code <RepositoryFact name="cliExitSuccess" />, sobald es das Projekt lesen kann, und mit dem Code <RepositoryFact name="cliExitUsage" /> in einem Verzeichnis ohne `saasyland.json`.
+- `init --help` führt PayPal als Zahlungsanbieter auf, der noch nicht verfügbar ist, und `init --billing paypal` sagt das, statt `paypal` einen unbekannten Wert zu nennen.
+- Ein neues Projekt mit Resend besteht `bun run check` mit `resend` 6.43, dessen Fehler `resource_in_use` ein `used_by` mitbringt. Ein früher erstelltes Projekt scheitert an dieser Prüfung, sobald es `resend` 6.43 installiert: Gib `refuse` in seiner `src/platform/testing/mocks/email.ts` den Typ `Exclude<ErrorResponse, { used_by: unknown }>`.
+- In einem neuen Projekt lesen das Double des E-Mail-Anbieters und seine Tests den API-Schlüssel über das Client-Modul des Anbieters und den Absender über `emailSender`, statt die Umgebung selbst zu lesen, und ein selbst gehostetes Projekt hat dieselbe einzige Kopie des Doubles und seines Tests wie ein Projekt auf Cloudflare.
+- Ein mit `--arch split --api hono` erstelltes Projekt hat keine Root-Skripte mehr, die ein Skript aufrufen, das seine Web-App nicht hat: Auf Cloudflare verliert die Root-`package.json` `start`, und selbst gehostet verliert sie `build:preview` und `build:production`, weil `bun run build` beide Apps baut. Ein früher erstelltes geteiltes Projekt kann diese Skripte löschen; jedes schlug mit einem Fehler über ein fehlendes Skript fehl.
+
+### create-saasyland
+
+- Dieselben Änderungen wie bei `saasyland`: die Fragen im Terminal, `status`, die E-Mail-Korrekturen und die Root-Skripte geteilter Projekte.
+- Seine README sagt, was `npm create saasyland@beta` heute tut: Es führt `saasyland init` aus, das das Projekt aus deinen Antworten erstellt.
+
+### @saasyland/stack
+
+- `@saasyland/stack/cli` exportiert die Befehlsreferenz der CLI, damit eine Dokumentation sie ausgeben kann, statt sie abzuschreiben: `CLI_COMMANDS`, jeder Befehl mit seinem Argument, seinen Flags und der Angabe, ob diese Version ihn hat; `CLI_FLAGS`, Art, Alias und Werte jedes Flags; `CLI_STACK_FLAGS` und `CLI_EXTRAS_FLAG`, jedes Stack-Flag mit seinen Werten, denen, die diese Version erzeugt, seinem Standardwert für `--yes` und seiner Verneinung mit `--no-`; sowie `CLI_COMMAND`, `CLI_FLAG`, `CLI_LOCALE`, `CLI_LOCALES` und `CLI_DEFAULT_LOCALE`.
+- Die Frage nach der Abrechnung führt PayPal auf, das die Vorlagen noch nicht erzeugen.
+
 ## `saasyland` 0.1.0-beta.7
 
 ### saasyland

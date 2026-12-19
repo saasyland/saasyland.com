@@ -29,6 +29,7 @@ export const CLI_COMMAND = {
   ACTIVATE: "activate",
   DEACTIVATE: "deactivate",
   INIT: "init",
+  STATUS: "status",
   WHOAMI: "whoami",
 } as const
 

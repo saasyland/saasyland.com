@@ -25,6 +25,8 @@ const importOf = (name: string): string => `import { Part } from "~/src/presenta
 
 const exclusionOf = (name: string): string => `@source not "../${PRIMITIVES}/${name}.tsx";\n`
 
+const UNUSED_EXCLUSIONS = ["calendar", "calendar/calendar-day", "tabs"].map((name) => exclusionOf(name)).join("")
+
 const project = mkdtempSync(join(tmpdir(), "primitives-"))
 
 const write = ({ path, source }: { readonly path: string; readonly source: string }): void => {
@@ -33,9 +35,12 @@ const write = ({ path, source }: { readonly path: string; readonly source: strin
 }
 
 const files = {
+  [`${PRIMITIVES}/badge.tsx`]: "",
   [`${PRIMITIVES}/button.tsx`]: "",
-  [`${PRIMITIVES}/calendar.tsx`]: "",
-  [`${PRIMITIVES}/dialog.tsx`]: importOf("button"),
+  [`${PRIMITIVES}/calendar.tsx`]: importOf("calendar/calendar-day"),
+  [`${PRIMITIVES}/calendar/calendar-day.tsx`]: "",
+  [`${PRIMITIVES}/dialog.tsx`]: importOf("button") + importOf("dialog/dialog-close"),
+  [`${PRIMITIVES}/dialog/dialog-close.tsx`]: importOf("badge"),
   [`${PRIMITIVES}/tabs.tsx`]: "",
   [PAGE]: importOf("dialog"),
   "src/platform/testing/render.tsx": importOf("calendar"),
@@ -53,7 +58,7 @@ afterAll(() => {
 })
 
 describe("unused shadcn primitives", () => {
-  it("finds the primitives that no application source imports, directly or through another primitive", () => {
+  it("finds the primitives that no application source imports, directly or through another primitive or a file of its folder", () => {
     expect(unusedPrimitives(project)).toStrictEqual(["calendar", "tabs"])
   })
 
@@ -63,7 +68,7 @@ describe("unused shadcn primitives", () => {
     expect(excludeUnusedPrimitives({ css: `${TAILWIND_IMPORT}\n@import "./fonts.css";\n`, root: project, stylesheet })).toBe(
       [TAILWIND_IMPORT, `@import "../../../${EXCLUSIONS}";`, '@import "./fonts.css";', ""].join("\n"),
     )
-    expect(exclusions()).toBe(exclusionOf("calendar") + exclusionOf("tabs"))
+    expect(exclusions()).toBe(UNUSED_EXCLUSIONS)
   })
 
   it("rewrites the exclusions only when a source starts or stops importing a primitive, so Tailwind recompiles only then", () => {
@@ -79,7 +84,7 @@ describe("unused shadcn primitives", () => {
 
     write({ path: PAGE, source: importOf("dialog") })
     expect(writeUnusedPrimitives(project)).toBe(true)
-    expect(exclusions()).toBe(exclusionOf("calendar") + exclusionOf("tabs"))
+    expect(exclusions()).toBe(UNUSED_EXCLUSIONS)
   })
 
   it("keeps the stylesheet free of any hand-written list, which the plugin derives for the project's own areas", () => {
@@ -122,7 +127,7 @@ describe("unused shadcn primitives", () => {
     await server.environments.ssr.transformRequest(`/${OTHER_STYLESHEET}`)
 
     expect(transformed).toStrictEqual([`${TAILWIND_IMPORT}\n@import "../../../${EXCLUSIONS}";`, TAILWIND_IMPORT])
-    expect(exclusions()).toBe(exclusionOf("calendar") + exclusionOf("tabs"))
+    expect(exclusions()).toBe(UNUSED_EXCLUSIONS)
   })
 
   it("runs the exclusions before Tailwind's own plugins", async () => {

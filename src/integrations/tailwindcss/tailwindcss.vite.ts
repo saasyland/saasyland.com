@@ -10,11 +10,12 @@ const SHADCN_DIRECTORY = "src/presentation/components/shadcn"
 const EXCLUSIONS = ".source/unused-primitives.css"
 const SCANNED_SOURCES = "src/**/*.{ts,tsx}"
 const UNSCANNED_SOURCES = /\.(?:test|spec)\.tsx?$|\/__test__\/|^src\/platform\/testing\/|^src\/presentation\/components\/shadcn\//u
-const PRIMITIVE_IMPORT = /~\/src\/presentation\/components\/shadcn\/(?<name>[a-z-]+)"/gu
+const PRIMITIVE_IMPORT = /~\/src\/presentation\/components\/shadcn\/(?<name>[a-z-]+)["/]/gu
 const TAILWIND_IMPORT = /^@import "tailwindcss"[^;]*;$/mu
 const primitiveImportSchema = zod.object({ name: zod.string() })
 
-const primitiveFile = (name: string): string => `${name}.tsx`
+const primitiveFiles = ({ name, root }: { readonly name: string; readonly root: string }): string[] =>
+  globSync([`${SHADCN_DIRECTORY}/${name}.tsx`, `${SHADCN_DIRECTORY}/${name}/*.tsx`], { cwd: root }).toSorted(codeUnitOrder)
 
 const importedPrimitives = ({ path, root }: { readonly path: string; readonly root: string }): string[] =>
   [...readFileSync(join(root, path), "utf8").matchAll(PRIMITIVE_IMPORT)].map(({ groups }) => primitiveImportSchema.parse(groups).name)
@@ -24,7 +25,7 @@ const usedPrimitives = (root: string): Set<string> => {
   const used = new Set(sources.flatMap((path) => importedPrimitives({ path, root })))
 
   for (const name of used) {
-    for (const dependency of importedPrimitives({ path: `${SHADCN_DIRECTORY}/${name}.tsx`, root })) {
+    for (const dependency of primitiveFiles({ name, root }).flatMap((path) => importedPrimitives({ path, root }))) {
       used.add(dependency)
     }
   }
@@ -44,7 +45,8 @@ export const unusedPrimitives = (root: string): string[] => {
 export const writeUnusedPrimitives = (root: string): boolean => {
   const path = join(root, EXCLUSIONS)
   const exclusions = unusedPrimitives(root)
-    .map((name) => `@source not "${relative(dirname(path), join(root, SHADCN_DIRECTORY, primitiveFile(name)))}";\n`)
+    .flatMap((name) => primitiveFiles({ name, root }))
+    .map((file) => `@source not "${relative(dirname(path), join(root, file))}";\n`)
     .join("")
 
   if (existsSync(path) && readFileSync(path, "utf8") === exclusions) {

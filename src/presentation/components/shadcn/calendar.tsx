@@ -23,7 +23,7 @@ import type { CalendarHeadingProps } from "react-aria/useCalendar"
 import { cn } from "~/src/lib/cn"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
-import { CalendarPickerSelect } from "~/src/presentation/components/shadcn/calendar-picker-select"
+import { CalendarPickerSelect } from "~/src/presentation/components/shadcn/calendar/calendar-picker-select"
 
 type HeaderFormat = NonNullable<CalendarHeadingProps["format"]>
 

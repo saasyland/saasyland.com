@@ -19,7 +19,7 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Input } from "~/src/presentation/components/shadcn/input"
 import { Separator } from "~/src/presentation/components/shadcn/separator"
 import { Sheet, SheetDescription, SheetHeader, SheetTitle } from "~/src/presentation/components/shadcn/sheet"
-import { SidebarButton, type SidebarButtonProps } from "~/src/presentation/components/shadcn/sidebar-button"
+import { SidebarButton, type SidebarButtonProps } from "~/src/presentation/components/shadcn/sidebar/sidebar-button"
 import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Tooltip, TooltipTrigger } from "~/src/presentation/components/shadcn/tooltip"
 

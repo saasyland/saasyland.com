@@ -38,3 +38,44 @@ it("lowers the flag at once when asked", () => {
   })
   expect(result.current[0]).toBe(false)
 })
+
+it("keeps the flag up for the whole time again when raised again", () => {
+  const { result } = renderHook(() => useTransientFlag(MILLISECONDS))
+
+  act(() => {
+    result.current[1]()
+  })
+  act(() => {
+    vi.advanceTimersByTime(MILLISECONDS / 2)
+  })
+  act(() => {
+    result.current[1]()
+  })
+  act(() => {
+    vi.advanceTimersByTime(MILLISECONDS / 2)
+  })
+  expect(result.current[0]).toBe(true)
+
+  act(() => {
+    vi.advanceTimersByTime(MILLISECONDS / 2)
+  })
+  expect(result.current[0]).toBe(false)
+})
+
+it("leaves no timer behind once lowered or unmounted", () => {
+  const { result, unmount } = renderHook(() => useTransientFlag(MILLISECONDS))
+
+  act(() => {
+    result.current[1]()
+  })
+  act(() => {
+    result.current[2]()
+  })
+  expect(vi.getTimerCount()).toBe(0)
+
+  act(() => {
+    result.current[1]()
+  })
+  unmount()
+  expect(vi.getTimerCount()).toBe(0)
+})

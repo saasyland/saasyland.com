@@ -34,8 +34,15 @@ describe("use is mobile component", () => {
 
     Object.defineProperty(globalThis, "innerWidth", { configurable: true, value: MOBILE_VIEWPORT_WIDTH, writable: true })
 
-    const { result } = renderHook(() => useIsMobile())
+    const rendered: boolean[] = []
+    const { result } = renderHook(() => {
+      const isMobile = useIsMobile()
+      rendered.push(isMobile)
+
+      return isMobile
+    })
     expect(result.current).toBe(true)
+    expect(rendered).toStrictEqual([true])
 
     Object.defineProperty(globalThis, "innerWidth", { configurable: true, value: DESKTOP_VIEWPORT_WIDTH, writable: true })
     act(() => {

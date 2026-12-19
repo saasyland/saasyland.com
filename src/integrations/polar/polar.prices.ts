@@ -35,7 +35,7 @@ const productPrice = ({ id, prices }: models.Product): SnapshotProduct[] =>
 const regionalDiscount = (discount: models.Discount): SnapshotDiscount[] => {
   const countries = regionalCountries(discount)
 
-  if (countries === undefined || !("basis_points" in discount)) {
+  if (!countries || !("basis_points" in discount)) {
     return []
   }
 

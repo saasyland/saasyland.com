@@ -17,6 +17,7 @@ import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 import { extractLocaleFromPath, localizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
+import { HTTP_METHOD } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
 import { sendExistingAccountEmail } from "~/src/modules/account/use-cases/send-existing-account-email"
@@ -210,7 +211,7 @@ export const applyRepeatedSignUp = createAuthMiddleware(async (ctx) => {
   const { token } = verifyEmailQuerySchema.parse(ctx.query)
   const bound = await ctx.context.internalAdapter.consumeVerificationValue(`${REPEATED_SIGN_UP_PREFIX}${token}`)
 
-  if (bound === null) {
+  if (!bound) {
     return
   }
 
@@ -264,7 +265,7 @@ export const challengeSocialSignIn = createAuthMiddleware(async (ctx) => {
 })
 
 export const isWriteRequest = ({ request }: { readonly request?: Request | undefined }): boolean =>
-  request !== undefined && request.method !== "GET"
+  (request?.method ?? HTTP_METHOD.GET) !== HTTP_METHOD.GET
 
 const COOKIE_SEPARATOR = /;\s*/u
 
@@ -351,7 +352,7 @@ export const endSessionsAfterAdminPasswordReset = createAuthMiddleware(async (ct
 
   const target = await ctx.context.internalAdapter.findUserById(reset.data.userId)
 
-  if (target === null) {
+  if (!target) {
     return
   }
 

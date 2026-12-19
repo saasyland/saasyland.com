@@ -36,6 +36,17 @@ A class list on every item of a long list is repeated in the HTML of every page 
 
 Style an element that a list repeats from its container whenever the list can run to dozens of items, and give the selector something only those elements have, such as an attribute, so that it matches nothing else in the container.
 
+## A public page carries only the messages it renders
+
+The router state at the end of a page holds the messages of every namespace the page loaded, one query per namespace, and the browser parses all of it and hydrates each query before the page responds. The root used to load every `components.*` and `dashboard.*` file, so every public page also carried the copy of the command palette, the settings, the data grid, the recent orders and the other components that only the workspace and the console render. `SIGNED_IN_NAMESPACES` in `src/integrations/use-intl/i18n.messages.ts` names those namespaces: the root leaves them out, and the layouts of `/app` and `/admin` load them ([Translations](/docs/conventions/translations#namespaces)). `signed-in-namespaces.test.ts` follows the imports of every route and fails when a route outside the workspace and the console reads one of them, and when a name in the list is no namespace at all. A component that a public page starts to render leaves the list.
+
+On `bun run build:test` builds, in English:
+
+| Page    | HTML, bytes       | With Brotli, bytes | Router state, bytes | Message queries |
+| ------- | ----------------- | ------------------ | ------------------- | --------------- |
+| `/`     | 559,628 → 536,451 | 50,757 → 46,723    | 117,815 → 94,638    | 96 → 70         |
+| `/blog` | 251,525 → 228,348 | 33,716 → 29,766    | 103,891 → 80,714    | 78 → 52         |
+
 ## Every page stays within an HTML budget
 
 The browser downloads and parses every byte of HTML and builds an element from every tag before the page is complete, and search engines read only so much: Bing Webmaster Tools reports "HTML size is too long" past a soft limit of 1 MB. No page comes near it. A list that keeps growing keeps each of its pages at or below about 450 KB in its longest locale: <RepositoryFact name="changelogDaysPerPage" /> days a page was the most that kept every page of the changelog there, in English and in Ukrainian, where the changelog as one page had weighed 1,390 KB in English and 1,682 KB in Ukrainian. On 12 December 2026 the heaviest page of the site was the Ukrainian post comparing Vercel and Cloudflare, at 662 KB, and the landing page weighed 540 KB in English and 610 KB in Ukrainian.

@@ -36,6 +36,17 @@ Eine Klassenliste an jedem Eintrag einer langen Liste wiederholt sich im HTML je
 
 Gestalte ein Element, das eine Liste wiederholt, von seinem Container aus, sobald die Liste Dutzende Einträge erreichen kann, und gib dem Selektor etwas, das nur diese Elemente haben, etwa ein Attribut, damit er sonst nichts im Container trifft.
 
+## Eine öffentliche Seite bringt nur die Texte mit, die sie rendert [#a-public-page-carries-only-the-messages-it-renders]
+
+Der Router-Zustand am Ende einer Seite enthält die Texte jedes Namespaces, den die Seite geladen hat, eine Query pro Namespace, und der Browser parst ihn vollständig und hydriert jede Query, bevor die Seite reagiert. Die Root-Route lud früher jede Datei `components.*` und `dashboard.*`, also brachte jede öffentliche Seite auch die Texte der Befehlspalette, der Einstellungen, des Datenrasters, der letzten Bestellungen und der anderen Komponenten mit, die nur der Kunden- und der Adminbereich rendern. `SIGNED_IN_NAMESPACES` in `src/integrations/use-intl/i18n.messages.ts` nennt diese Namespaces: Die Root-Route lässt sie aus, und die Layouts von `/app` und `/admin` laden sie ([Übersetzungen und Inhalte](/docs/conventions/translations#namespaces)). `signed-in-namespaces.test.ts` folgt den Importen jeder Route und schlägt fehl, wenn eine Route außerhalb des Kunden- und des Adminbereichs einen davon liest oder wenn ein Name der Liste gar kein Namespace ist. Eine Komponente, die eine öffentliche Seite zu rendern beginnt, verlässt die Liste.
+
+Auf Builds von `bun run build:test`, auf Englisch:
+
+| Seite   | HTML, Bytes       | Mit Brotli, Bytes | Router-Zustand, Bytes | Queries mit Texten |
+| ------- | ----------------- | ----------------- | --------------------- | ------------------ |
+| `/`     | 559,628 → 536,451 | 50,757 → 46,723   | 117,815 → 94,638      | 96 → 70            |
+| `/blog` | 251,525 → 228,348 | 33,716 → 29,766   | 103,891 → 80,714      | 78 → 52            |
+
 ## Jede Seite bleibt innerhalb eines HTML-Budgets [#every-page-stays-within-an-html-budget]
 
 Der Browser lädt jedes Byte HTML herunter, parst es und baut aus jedem Tag ein Element, bevor die Seite vollständig ist, und Suchmaschinen lesen nur bis zu einer bestimmten Menge: Die Bing Webmaster Tools melden „HTML size is too long“ ab einer weichen Grenze von 1 MB. Keine Seite kommt in ihre Nähe. Eine Liste, die immer weiter wächst, hält jede ihrer Seiten in ihrer längsten Sprache bei höchstens etwa 450 KB: <RepositoryFact name="changelogDaysPerPage" /> Tage pro Seite waren das Maximum, bei dem jede Seite des Changelogs darunter blieb, auf Englisch und auf Ukrainisch, während der Changelog als eine einzige Seite auf Englisch 1.390 KB und auf Ukrainisch 1.682 KB gewogen hatte. Am 12. Dezember 2026 war der ukrainische Beitrag, der Vercel und Cloudflare vergleicht, mit 662 KB die schwerste Seite der Website, und die Landingpage wog 540 KB auf Englisch und 610 KB auf Ukrainisch.

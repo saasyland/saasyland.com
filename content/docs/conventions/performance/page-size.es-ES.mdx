@@ -36,6 +36,17 @@ Una lista de clases en cada elemento de una lista larga se repite en el HTML de 
 
 Da estilo desde su contenedor a un elemento que una lista repite siempre que la lista pueda llegar a decenas de elementos, y dale al selector algo que solo tengan esos elementos, como un atributo, para que no coincida con nada más del contenedor.
 
+## Una página pública lleva solo los mensajes que muestra [#a-public-page-carries-only-the-messages-it-renders]
+
+El estado del router al final de una página contiene los mensajes de cada espacio de nombres que la página cargó, una consulta por espacio de nombres, y el navegador lo analiza entero e hidrata cada consulta antes de que la página responda. La raíz cargaba todos los archivos `components.*` y `dashboard.*`, así que cada página pública llevaba también los textos de la paleta de comandos, los ajustes, la cuadrícula de datos, los pedidos recientes y los demás componentes que solo muestran el área de cliente y la consola. `SIGNED_IN_NAMESPACES` en `src/integrations/use-intl/i18n.messages.ts` nombra esos espacios de nombres: la raíz los deja fuera y los layouts de `/app` y `/admin` los cargan ([Traducciones y contenido](/docs/conventions/translations#namespaces)). `signed-in-namespaces.test.ts` sigue los imports de cada ruta y falla cuando una ruta fuera del área de cliente y de la consola lee uno de ellos, y cuando un nombre de la lista no es ningún espacio de nombres. Un componente que una página pública empieza a mostrar sale de la lista.
+
+En builds de `bun run build:test`, en inglés:
+
+| Página  | HTML, bytes       | Con Brotli, bytes | Estado del router, bytes | Consultas de mensajes |
+| ------- | ----------------- | ----------------- | ------------------------ | --------------------- |
+| `/`     | 559,628 → 536,451 | 50,757 → 46,723   | 117,815 → 94,638         | 96 → 70               |
+| `/blog` | 251,525 → 228,348 | 33,716 → 29,766   | 103,891 → 80,714         | 78 → 52               |
+
 ## Cada página se mantiene dentro de un presupuesto de HTML [#every-page-stays-within-an-html-budget]
 
 El navegador descarga y analiza cada byte de HTML y construye un elemento por cada etiqueta antes de que la página esté completa, y los buscadores solo leen hasta cierto punto: Bing Webmaster Tools avisa con «HTML size is too long» a partir de un límite orientativo de 1 MB. Ninguna página se le acerca. Una lista que no deja de crecer mantiene cada una de sus páginas en unos 450 KB o menos en su idioma más largo: <RepositoryFact name="changelogDaysPerPage" /> días por página fue el máximo con el que todas las páginas del registro de cambios se quedaban ahí, en inglés y en ucraniano, cuando el registro de cambios como una sola página había llegado a pesar 1390 KB en inglés y 1682 KB en ucraniano. El 12 de diciembre de 2026, la página más pesada del sitio era el artículo en ucraniano que compara Vercel y Cloudflare, con 662 KB, y la página de inicio pesaba 540 KB en inglés y 610 KB en ucraniano.

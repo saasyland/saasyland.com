@@ -54,6 +54,7 @@ The reader is always du, so the copy never needs a gendered noun for them. For r
 - Headings, titles, buttons and menu entries follow German capitalisation, which capitalises nouns and nothing else: `Das stabile Fundament`, not `Das Stabile Fundament`.
 - German needs a comma before every subordinate clause (`dass`, `weil`, `wenn`, `sobald`, a relative pronoun) and before an infinitive group with `um`, `ohne` or `statt`, and takes no comma before `und` or `oder` in a list.
 - Numbers, dates, currencies and units come from the formatter, which writes a period between thousands (`50.000`), a decimal comma (`0,50 $`), a space before the percent and currency signs (`100 %`) and dates as `17. November 2026`, so they are never typed. A value the code defines is printed with `<RepositoryFact>`.
+- A `<RepositoryFact>` in days prints the nominative plural (`14 Tage`), so write it where the nominative or the accusative fits, as in `die Frist beträgt …` or `jünger als …`, never after a preposition that takes the dative, such as `innerhalb von`, `nach`, `seit` or `vor`, where German needs `Tagen`; `src/__test__/german-unit-facts.test.ts` fails on such a fact.
 
 ## The glossary check [#glossary-check]
 

@@ -54,6 +54,7 @@ O leitor é sempre du, então o texto nunca precisa de um substantivo com gêner
 - Títulos, botões e itens de menu seguem as maiúsculas do alemão, que põe maiúscula nos substantivos e em nada mais: `Das stabile Fundament`, e não `Das Stabile Fundament`.
 - O alemão exige vírgula antes de toda oração subordinada (`dass`, `weil`, `wenn`, `sobald`, um pronome relativo) e antes de um grupo infinitivo com `um`, `ohne` ou `statt`, e não usa vírgula antes de `und` ou `oder` numa enumeração.
 - Números, datas, moedas e unidades vêm do formatador, que escreve um ponto entre os milhares (`50.000`), uma vírgula decimal (`0,50 $`), um espaço antes dos sinais de porcentagem e de moeda (`100 %`) e as datas como `17. November 2026`, então nunca são digitados. Um valor que o código define é exibido com `<RepositoryFact>`.
+- Um `<RepositoryFact>` em dias imprime o nominativo plural (`14 Tage`), então ele vai onde cabe o nominativo ou o acusativo, como em `die Frist beträgt …` ou `jünger als …`, nunca depois de uma preposição que rege o dativo, como `innerhalb von`, `nach`, `seit` ou `vor`, onde o alemão pede `Tagen`; `src/__test__/german-unit-facts.test.ts` falha com um valor assim.
 
 ## A verificação do glossário [#glossary-check]
 

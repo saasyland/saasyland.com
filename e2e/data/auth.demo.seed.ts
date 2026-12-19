@@ -16,7 +16,7 @@ export const seedDemoPeople: DemoSeed = async (now) => {
   const { db } = await import("~/src/integrations/drizzle-orm/drizzle.database")
 
   await Promise.all(
-    DEMO_PEOPLE.map(async ({ daysAgo, email, id, isVerified, name, role }) => {
+    Object.values(DEMO_PEOPLE).map(async ({ daysAgo, email, id, isVerified, name, role }) => {
       const createdAt = daysBefore({ days: daysAgo, now })
 
       await db
@@ -26,7 +26,7 @@ export const seedDemoPeople: DemoSeed = async (now) => {
     }),
   )
 
-  return `Demo people created over the last ${String(DEMO_ADMIN.daysAgo)} days: ${String(DEMO_PEOPLE.length)}`
+  return `Demo people created over the last ${String(DEMO_ADMIN.daysAgo)} days: ${String(Object.keys(DEMO_PEOPLE).length)}`
 }
 
 export const seedDemoAccounts: DemoSeed = async () => {

@@ -8,26 +8,26 @@ import { lessonProgress } from "~/src/modules/lesson-progress/lesson-progress.sc
 import { LESSON_STATUS } from "~/src/modules/lesson/lesson.constants"
 import { lesson } from "~/src/modules/lesson/lesson.schema"
 
-import { type DemoSeed, daysBefore, demoPerson } from "~/e2e/data/demo"
+import { DEMO_PEOPLE, type DemoSeed, daysBefore } from "~/e2e/data/demo"
 
 const DAYS_BETWEEN_LESSONS = 2
 
 const WATCHED_MINUTES = 4
 
 const DEMO_PROGRESS = [
-  { completed: 7, isWatching: true, name: "Maya Chen" },
-  { completed: 3, isWatching: false, name: "Jonas Weber" },
-  { completed: 2, isWatching: true, name: "Sofia Rossi" },
-  { completed: 1, isWatching: false, name: "Liam O'Brien" },
-  { completed: 4, isWatching: true, name: "Hannah Schmidt" },
-  { completed: 2, isWatching: false, name: "Wei Chen" },
-  { completed: 5, isWatching: true, name: "Olena Kovalenko" },
-  { completed: 1, isWatching: false, name: "Emma Larsen" },
-  { completed: 3, isWatching: true, name: "Yuki Tanaka" },
-  { completed: 2, isWatching: false, name: "Amara Mensah" },
-  { completed: 1, isWatching: true, name: "Chloé Bernard" },
-  { completed: 2, isWatching: false, name: "Arjun Mehta" },
-  { completed: 1, isWatching: false, name: "Julia Kowalska" },
+  { completed: 7, isWatching: true, learner: DEMO_PEOPLE.MAYA_CHEN },
+  { completed: 3, isWatching: false, learner: DEMO_PEOPLE.JONAS_WEBER },
+  { completed: 2, isWatching: true, learner: DEMO_PEOPLE.SOFIA_ROSSI },
+  { completed: 1, isWatching: false, learner: DEMO_PEOPLE.LIAM_OBRIEN },
+  { completed: 4, isWatching: true, learner: DEMO_PEOPLE.HANNAH_SCHMIDT },
+  { completed: 2, isWatching: false, learner: DEMO_PEOPLE.WEI_CHEN },
+  { completed: 5, isWatching: true, learner: DEMO_PEOPLE.OLENA_KOVALENKO },
+  { completed: 1, isWatching: false, learner: DEMO_PEOPLE.EMMA_LARSEN },
+  { completed: 3, isWatching: true, learner: DEMO_PEOPLE.YUKI_TANAKA },
+  { completed: 2, isWatching: false, learner: DEMO_PEOPLE.AMARA_MENSAH },
+  { completed: 1, isWatching: true, learner: DEMO_PEOPLE.CHLOE_BERNARD },
+  { completed: 2, isWatching: false, learner: DEMO_PEOPLE.ARJUN_MEHTA },
+  { completed: 1, isWatching: false, learner: DEMO_PEOPLE.JULIA_KOWALSKA },
 ] as const
 
 const lessonDay = ({ daysAgo, index }: { readonly daysAgo: number; readonly index: number }): number =>
@@ -42,8 +42,7 @@ export const seedDemoProgress: DemoSeed = async (now) => {
     .innerJoin(course, eq(course.id, lesson.courseId))
     .where(and(eq(lesson.status, LESSON_STATUS.PUBLISHED), eq(course.status, COURSE_STATUS.PUBLISHED)))
     .orderBy(asc(course.position), asc(chapter.position), asc(lesson.position))
-  const rows = DEMO_PROGRESS.flatMap(({ completed, isWatching, name }) => {
-    const { daysAgo, id: userId } = demoPerson(name)
+  const rows = DEMO_PROGRESS.flatMap(({ completed, isWatching, learner: { daysAgo, id: userId } }) => {
     const watched = isWatching ? 1 : 0
 
     return lessons.slice(0, completed + watched).map(({ id: lessonId }, index) => {

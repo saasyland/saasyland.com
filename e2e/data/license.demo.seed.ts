@@ -12,7 +12,7 @@ import { order } from "~/src/modules/order/order.schema"
 
 import { TIER_PRICES } from "~/src/data/license"
 
-import { DEMO_LEARNER, type DemoSeed, daysBefore, demoEmail, demoId, demoPerson } from "~/e2e/data/demo"
+import { DEMO_LEARNER, DEMO_PEOPLE, type DemoPerson, type DemoSeed, daysBefore, demoEmail, demoId } from "~/e2e/data/demo"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
 
 const EURO: CurrencyCode = "EUR"
@@ -33,8 +33,8 @@ const KEY_GROUP_LENGTH = 4
 
 const KEY_GROUPS = 3
 
-interface DemoOrder {
-  readonly buyer: string
+interface DemoOrder<Buyer extends Pick<DemoPerson, "name"> = Pick<DemoPerson, "name">> {
+  readonly buyer: Buyer
   readonly country: models.Address["country"]
   readonly currency: CurrencyCode
   readonly daysAgo: number
@@ -42,36 +42,36 @@ interface DemoOrder {
   readonly tier: LicenseTier
 }
 
-const LEARNER_ORDER: DemoOrder = {
-  buyer: DEMO_LEARNER.name,
+const LEARNER_ORDER: DemoOrder<DemoPerson> = {
+  buyer: DEMO_LEARNER,
   country: "US",
   currency: DEFAULT_CURRENCY_CODE,
   daysAgo: 49,
   tier: LICENSE_TIER.COMPLETE,
 }
 
-const DEMO_ORDERS: readonly DemoOrder[] = [
+const DEMO_ORDERS: readonly DemoOrder<DemoPerson>[] = [
   LEARNER_ORDER,
-  { buyer: "Jonas Weber", country: "DE", currency: EURO, daysAgo: 46, tier: LICENSE_TIER.CORE },
-  { buyer: "Lucas Martin", country: "FR", currency: EURO, daysAgo: 42, tier: LICENSE_TIER.COMPLETE },
-  { buyer: "Kenji Sato", country: "JP", currency: DEFAULT_CURRENCY_CODE, daysAgo: 37, tier: LICENSE_TIER.AGENCY },
-  { buyer: "Camille Dubois", country: "FR", currency: EURO, daysAgo: 32, tier: LICENSE_TIER.COMPLETE },
-  { buyer: "Hannah Schmidt", country: "DE", currency: EURO, daysAgo: 28, tier: LICENSE_TIER.CORE },
-  { buyer: "Wei Chen", country: "SG", currency: DEFAULT_CURRENCY_CODE, daysAgo: 26, tier: LICENSE_TIER.COMPLETE },
-  { buyer: "Diego Fernández", country: "ES", currency: EURO, daysAgo: 23, isRefunded: true, tier: LICENSE_TIER.CORE },
-  { buyer: "Emma Larsen", country: "DK", currency: EURO, daysAgo: 21, tier: LICENSE_TIER.COMPLETE },
-  { buyer: "Noah Williams", country: "GB", currency: POUND, daysAgo: 16, tier: LICENSE_TIER.CORE },
-  { buyer: "Rafael Costa", country: "BR", currency: DEFAULT_CURRENCY_CODE, daysAgo: 12, tier: LICENSE_TIER.COMPLETE },
-  { buyer: "Arjun Mehta", country: "IN", currency: DEFAULT_CURRENCY_CODE, daysAgo: 8, tier: LICENSE_TIER.CORE },
-  { buyer: "Julia Kowalska", country: "PL", currency: EURO, daysAgo: 6, tier: LICENSE_TIER.COMPLETE },
-  { buyer: "Marco Bianchi", country: "IT", currency: EURO, daysAgo: 4, tier: LICENSE_TIER.AGENCY },
-  { buyer: "Daniel Kim", country: "US", currency: DEFAULT_CURRENCY_CODE, daysAgo: 2, tier: LICENSE_TIER.COMPLETE },
-  { buyer: "Oliver Brown", country: "GB", currency: POUND, daysAgo: 0, tier: LICENSE_TIER.COMPLETE },
+  { buyer: DEMO_PEOPLE.JONAS_WEBER, country: "DE", currency: EURO, daysAgo: 46, tier: LICENSE_TIER.CORE },
+  { buyer: DEMO_PEOPLE.LUCAS_MARTIN, country: "FR", currency: EURO, daysAgo: 42, tier: LICENSE_TIER.COMPLETE },
+  { buyer: DEMO_PEOPLE.KENJI_SATO, country: "JP", currency: DEFAULT_CURRENCY_CODE, daysAgo: 37, tier: LICENSE_TIER.AGENCY },
+  { buyer: DEMO_PEOPLE.CAMILLE_DUBOIS, country: "FR", currency: EURO, daysAgo: 32, tier: LICENSE_TIER.COMPLETE },
+  { buyer: DEMO_PEOPLE.HANNAH_SCHMIDT, country: "DE", currency: EURO, daysAgo: 28, tier: LICENSE_TIER.CORE },
+  { buyer: DEMO_PEOPLE.WEI_CHEN, country: "SG", currency: DEFAULT_CURRENCY_CODE, daysAgo: 26, tier: LICENSE_TIER.COMPLETE },
+  { buyer: DEMO_PEOPLE.DIEGO_FERNANDEZ, country: "ES", currency: EURO, daysAgo: 23, isRefunded: true, tier: LICENSE_TIER.CORE },
+  { buyer: DEMO_PEOPLE.EMMA_LARSEN, country: "DK", currency: EURO, daysAgo: 21, tier: LICENSE_TIER.COMPLETE },
+  { buyer: DEMO_PEOPLE.NOAH_WILLIAMS, country: "GB", currency: POUND, daysAgo: 16, tier: LICENSE_TIER.CORE },
+  { buyer: DEMO_PEOPLE.RAFAEL_COSTA, country: "BR", currency: DEFAULT_CURRENCY_CODE, daysAgo: 12, tier: LICENSE_TIER.COMPLETE },
+  { buyer: DEMO_PEOPLE.ARJUN_MEHTA, country: "IN", currency: DEFAULT_CURRENCY_CODE, daysAgo: 8, tier: LICENSE_TIER.CORE },
+  { buyer: DEMO_PEOPLE.JULIA_KOWALSKA, country: "PL", currency: EURO, daysAgo: 6, tier: LICENSE_TIER.COMPLETE },
+  { buyer: DEMO_PEOPLE.MARCO_BIANCHI, country: "IT", currency: EURO, daysAgo: 4, tier: LICENSE_TIER.AGENCY },
+  { buyer: DEMO_PEOPLE.DANIEL_KIM, country: "US", currency: DEFAULT_CURRENCY_CODE, daysAgo: 2, tier: LICENSE_TIER.COMPLETE },
+  { buyer: DEMO_PEOPLE.OLIVER_BROWN, country: "GB", currency: POUND, daysAgo: 0, tier: LICENSE_TIER.COMPLETE },
 ]
 
 const DEMO_GUEST_ORDERS: readonly DemoOrder[] = [
-  { buyer: "Brightline Labs", country: "US", currency: DEFAULT_CURRENCY_CODE, daysAgo: 30, tier: LICENSE_TIER.COMPLETE },
-  { buyer: "Northwind Studio", country: "CA", currency: DEFAULT_CURRENCY_CODE, daysAgo: 9, tier: LICENSE_TIER.AGENCY },
+  { buyer: { name: "Brightline Labs" }, country: "US", currency: DEFAULT_CURRENCY_CODE, daysAgo: 30, tier: LICENSE_TIER.COMPLETE },
+  { buyer: { name: "Northwind Studio" }, country: "CA", currency: DEFAULT_CURRENCY_CODE, daysAgo: 9, tier: LICENSE_TIER.AGENCY },
 ]
 
 const DEMO_MACHINES = [
@@ -79,7 +79,7 @@ const DEMO_MACHINES = [
   { daysAgo: 20, label: "Release runner", platform: PLATFORM.LINUX },
 ] as const
 
-const orderId = ({ buyer, daysAgo }: DemoOrder): string => demoId(`order:${buyer}:${String(daysAgo)}`)
+const orderId = ({ buyer: { name }, daysAgo }: DemoOrder): string => demoId(`order:${name}:${String(daysAgo)}`)
 
 export const DEMO_LEARNER_ORDER_ID = orderId(LEARNER_ORDER)
 
@@ -124,7 +124,7 @@ const writeOrder = async ({
   const placed = place({
     overrides: {
       billing_address: { country },
-      billing_name: demoOrder.buyer,
+      billing_name: demoOrder.buyer.name,
       created_at: placedAt.toISOString(),
       currency: currency.toLowerCase(),
       discount_amount: 0,
@@ -161,10 +161,10 @@ const writeOrder = async ({
   return { customerId: placed.customer_id, id, placedAt }
 }
 
-const writeLicense = async ({ now, order: demoOrder }: { readonly now: number; readonly order: DemoOrder }): Promise<void> => {
+const writeLicense = async ({ now, order: demoOrder }: { readonly now: number; readonly order: DemoOrder<DemoPerson> }): Promise<void> => {
   const { db } = await import("~/src/integrations/drizzle-orm/drizzle.database")
   const polar = await import("~/src/platform/testing/mocks/polar")
-  const { email, id: userId, name } = demoPerson(demoOrder.buyer)
+  const { email, id: userId, name } = demoOrder.buyer
   const { customerId, id, placedAt } = await writeOrder({
     now,
     order: demoOrder,
@@ -198,7 +198,7 @@ const writeGuestOrder = async ({ now, order: demoOrder }: { readonly now: number
   await writeOrder({
     now,
     order: demoOrder,
-    place: (input) => polar.createGuestPolarOrder({ ...input, email: demoEmail(demoOrder.buyer), name: demoOrder.buyer }),
+    place: (input) => polar.createGuestPolarOrder({ ...input, email: demoEmail(demoOrder.buyer.name), name: demoOrder.buyer.name }),
     userId: null,
   })
 }

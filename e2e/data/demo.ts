@@ -46,50 +46,40 @@ const person = ({ daysAgo, isVerified = true, name, role = ROLE_CODES.CUSTOMER }
   return { daysAgo, email, id: demoId(email), isVerified, name, role }
 }
 
-export const DEMO_ADMIN = person({ daysAgo: 56, name: "Alex Morgan", role: ROLE_CODES.ADMIN })
+export const DEMO_PEOPLE = {
+  AISHA_OKAFOR: person({ daysAgo: 45, name: "Aisha Okafor" }),
+  ALEX_MORGAN: person({ daysAgo: 56, name: "Alex Morgan", role: ROLE_CODES.ADMIN }),
+  AMARA_MENSAH: person({ daysAgo: 15, name: "Amara Mensah" }),
+  ARJUN_MEHTA: person({ daysAgo: 8, name: "Arjun Mehta" }),
+  CAMILLE_DUBOIS: person({ daysAgo: 33, name: "Camille Dubois" }),
+  CHLOE_BERNARD: person({ daysAgo: 10, name: "Chloé Bernard" }),
+  DANIEL_KIM: person({ daysAgo: 2, name: "Daniel Kim" }),
+  DIEGO_FERNANDEZ: person({ daysAgo: 24, name: "Diego Fernández" }),
+  EMMA_LARSEN: person({ daysAgo: 22, name: "Emma Larsen" }),
+  HANNAH_SCHMIDT: person({ daysAgo: 29, name: "Hannah Schmidt" }),
+  INES_MOREAU: person({ daysAgo: 1, isVerified: false, name: "Inès Moreau" }),
+  JONAS_WEBER: person({ daysAgo: 47, name: "Jonas Weber" }),
+  JULIA_KOWALSKA: person({ daysAgo: 7, name: "Julia Kowalska" }),
+  KENJI_SATO: person({ daysAgo: 38, name: "Kenji Sato" }),
+  LENA_FISCHER: person({ daysAgo: 14, name: "Lena Fischer" }),
+  LIAM_OBRIEN: person({ daysAgo: 34, name: "Liam O'Brien" }),
+  LUCAS_MARTIN: person({ daysAgo: 43, name: "Lucas Martin" }),
+  MARCO_BIANCHI: person({ daysAgo: 7, name: "Marco Bianchi" }),
+  MATEO_GARCIA: person({ daysAgo: 31, name: "Mateo García" }),
+  MAYA_CHEN: person({ daysAgo: 50, name: "Maya Chen" }),
+  NOAH_WILLIAMS: person({ daysAgo: 17, name: "Noah Williams" }),
+  OLENA_KOVALENKO: person({ daysAgo: 26, name: "Olena Kovalenko" }),
+  OLIVER_BROWN: person({ daysAgo: 0, name: "Oliver Brown" }),
+  PRIYA_RAMAN: person({ daysAgo: 54, name: "Priya Raman", role: ROLE_CODES.EDITOR }),
+  RAFAEL_COSTA: person({ daysAgo: 14, name: "Rafael Costa" }),
+  SARA_LINDQVIST: person({ daysAgo: 4, isVerified: false, name: "Sara Lindqvist" }),
+  SOFIA_ROSSI: person({ daysAgo: 40, name: "Sofia Rossi" }),
+  TOMAS_SILVA: person({ daysAgo: 21, name: "Tomás Silva" }),
+  WEI_CHEN: person({ daysAgo: 27, name: "Wei Chen" }),
+  YUKI_TANAKA: person({ daysAgo: 19, name: "Yuki Tanaka" }),
+  ZOFIA_NOWAK: person({ daysAgo: 36, name: "Zofia Nowak" }),
+} as const satisfies Readonly<Record<string, DemoPerson>>
 
-export const DEMO_LEARNER = person({ daysAgo: 50, name: "Maya Chen" })
+export const DEMO_ADMIN = DEMO_PEOPLE.ALEX_MORGAN
 
-export const DEMO_PEOPLE: readonly DemoPerson[] = [
-  DEMO_ADMIN,
-  person({ daysAgo: 54, name: "Priya Raman", role: ROLE_CODES.EDITOR }),
-  DEMO_LEARNER,
-  person({ daysAgo: 47, name: "Jonas Weber" }),
-  person({ daysAgo: 45, name: "Aisha Okafor" }),
-  person({ daysAgo: 43, name: "Lucas Martin" }),
-  person({ daysAgo: 40, name: "Sofia Rossi" }),
-  person({ daysAgo: 38, name: "Kenji Sato" }),
-  person({ daysAgo: 36, name: "Zofia Nowak" }),
-  person({ daysAgo: 34, name: "Liam O'Brien" }),
-  person({ daysAgo: 33, name: "Camille Dubois" }),
-  person({ daysAgo: 31, name: "Mateo García" }),
-  person({ daysAgo: 29, name: "Hannah Schmidt" }),
-  person({ daysAgo: 27, name: "Wei Chen" }),
-  person({ daysAgo: 26, name: "Olena Kovalenko" }),
-  person({ daysAgo: 24, name: "Diego Fernández" }),
-  person({ daysAgo: 22, name: "Emma Larsen" }),
-  person({ daysAgo: 21, name: "Tomás Silva" }),
-  person({ daysAgo: 19, name: "Yuki Tanaka" }),
-  person({ daysAgo: 17, name: "Noah Williams" }),
-  person({ daysAgo: 15, name: "Amara Mensah" }),
-  person({ daysAgo: 14, name: "Lena Fischer" }),
-  person({ daysAgo: 14, name: "Rafael Costa" }),
-  person({ daysAgo: 10, name: "Chloé Bernard" }),
-  person({ daysAgo: 8, name: "Arjun Mehta" }),
-  person({ daysAgo: 7, name: "Julia Kowalska" }),
-  person({ daysAgo: 7, name: "Marco Bianchi" }),
-  person({ daysAgo: 4, isVerified: false, name: "Sara Lindqvist" }),
-  person({ daysAgo: 2, name: "Daniel Kim" }),
-  person({ daysAgo: 1, isVerified: false, name: "Inès Moreau" }),
-  person({ daysAgo: 0, name: "Oliver Brown" }),
-]
-
-export const demoPerson = (name: string): DemoPerson => {
-  const found = DEMO_PEOPLE.find((candidate) => candidate.name === name)
-
-  if (found === undefined) {
-    throw new Error(`${name} is not one of the demo people`)
-  }
-
-  return found
-}
+export const DEMO_LEARNER = DEMO_PEOPLE.MAYA_CHEN

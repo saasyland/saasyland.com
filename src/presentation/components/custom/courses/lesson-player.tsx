@@ -22,13 +22,13 @@ interface LessonPlayerProps {
 const PlaybackPlayer = ({ courseSlug, lesson, signedIn }: LessonPlayerProps): JSX.Element => {
   const { data } = useSuspenseQuery(lessonPlaybackQuery({ courseSlug, lessonSlug: lesson.slug }))
 
-  const { complete, pause, save } = useLessonProgress({ enabled: signedIn, lessonId: lesson.id })
+  const { onComplete, onPause, onProgress } = useLessonProgress({ enabled: signedIn, lessonId: lesson.id })
 
   return (
     <VideoPlayer
-      onEnded={complete}
-      onPause={pause}
-      onProgress={save}
+      onEnded={onComplete}
+      onPause={onPause}
+      onProgress={onProgress}
       playback={data}
       sizes={PLAYER_SIZES}
       startAt={lesson.positionMs / MILLISECONDS_PER_SECOND}

@@ -60,7 +60,7 @@ Measure a page in Ukrainian, whose copy runs longest, as well as in English, and
 A page grows slow on a phone long before it nears that limit, and Lighthouse's timings vary from one run to the next. `src/platform/build/verify-page-budgets.ts` counts, on every prerendered page, what those timings grow with, and gets the same result on every machine:
 
 - `brotliKilobytes`: the HTML compressed with Brotli, close to what a visitor downloads;
-- `elements`: the elements its markup opens outside scripts and styles, which the browser builds and lays out;
+- `elements`: the elements the browser builds when it parses the page (counted with parse5), outside scripts, styles and template content, which it then lays out;
 - `routerStateKilobytes`: the router's state that the page carries for hydration, which the browser reads and hydrates before the page responds;
 - `messageQueries`: the translation namespaces in that state, each a query the browser hydrates;
 - `scriptKilobytes`: the uncompressed JavaScript of every script the page names, which the browser downloads, parses and compiles.

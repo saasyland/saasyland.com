@@ -60,7 +60,7 @@ Miss eine Seite nicht nur auf Englisch, sondern auch auf Ukrainisch, wo die Text
 Eine Seite wird auf einem Smartphone langsam, lange bevor sie diese Grenze erreicht, und die Zeiten von Lighthouse schwanken von Lauf zu Lauf. `src/platform/build/verify-page-budgets.ts` zählt auf jeder vorgerenderten Seite, womit diese Zeiten wachsen, und kommt auf jedem Rechner zum selben Ergebnis:
 
 - `brotliKilobytes`: das mit Brotli komprimierte HTML, ungefähr das, was ein Besucher herunterlädt;
-- `elements`: die Elemente, die das Markup außerhalb von Skripten und Styles öffnet und die der Browser aufbaut und anordnet;
+- `elements`: die Elemente, die der Browser beim Parsen der Seite aufbaut (mit parse5 gezählt), außerhalb von Skripten, Styles und Template-Inhalten, und die er anschließend anordnet;
 - `routerStateKilobytes`: der Zustand des Routers, den die Seite für die Hydration mitbringt und den der Browser liest und hydriert, bevor die Seite reagiert;
 - `messageQueries`: die Übersetzungs-Namespaces in diesem Zustand, jeder eine Query, die der Browser hydriert;
 - `scriptKilobytes`: das unkomprimierte JavaScript aller Skripte, die die Seite nennt und die der Browser herunterlädt, parst und kompiliert.

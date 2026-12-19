@@ -1,6 +1,7 @@
 import { readFileSync, statSync } from "node:fs"
 import { join, posix } from "node:path"
 import { brotliCompressSync, constants } from "node:zlib"
+import { type DefaultTreeAdapterTypes, defaultTreeAdapter, html as htmlSpec, parse } from "parse5"
 
 import { listPrerenderedPages } from "~/src/platform/build-output"
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
@@ -9,21 +10,46 @@ import { MESSAGES_QUERY_KEY } from "~/src/integrations/use-intl/i18n.constants"
 import { deLocalizePathname } from "~/src/integrations/use-intl/i18n.paths"
 
 import { BYTES_PER_KILOBYTE } from "~/src/modules/_core/constants/file-size"
-import { BUDGET_BROTLI_QUALITY, PAGE_BUDGETS, PAGE_KIND, type PageBudget, type PageKind } from "~/src/modules/_core/constants/performance"
+import {
+  BUDGET_BROTLI_QUALITY,
+  PAGE_BUDGETS,
+  PAGE_KIND,
+  PAGE_ROUTE_MATCH,
+  type PageBudget,
+  type PageKind,
+  type PageRouteMatch,
+} from "~/src/modules/_core/constants/performance"
 
 import { BLOG_ARCHIVE } from "~/src/data/blog"
 
 import { ROUTES } from "~/src/routes"
 
-const SCRIPT = /<script\b[^>]*>[\s\S]*?<\/script>/gu
-const STYLE = /<style\b[^>]*>[\s\S]*?<\/style>/gu
-const COMMENT = /<!--[\s\S]*?-->/gu
-const START_TAG = /<[a-zA-Z]/gu
 const SCRIPT_PATH = new RegExp(`${BUILD_FILES_PATH_PREFIX}[^"'\\s)]+\\.js`, "gu")
 const ROUTER_STATE = "$_TSR.router="
 const MESSAGE_QUERY = `["${MESSAGES_QUERY_KEY}",`
 const PATH_SEPARATOR = "/"
 const SHARE = new Intl.NumberFormat("en-US", { style: "percent" })
+const SCRIPT_TAG: string = htmlSpec.TAG_NAMES.SCRIPT
+const UNRENDERED: ReadonlySet<string> = new Set([SCRIPT_TAG, htmlSpec.TAG_NAMES.STYLE])
+
+type ParentNode = DefaultTreeAdapterTypes.ParentNode
+type Element = DefaultTreeAdapterTypes.Element
+
+interface PageKindRoute {
+  readonly kind: PageKind
+  readonly match: PageRouteMatch
+  readonly route: string
+}
+
+const PAGE_KIND_ROUTES: readonly PageKindRoute[] = [
+  { kind: PAGE_KIND.CHANGELOG, match: PAGE_ROUTE_MATCH.UNDER, route: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX },
+  { kind: PAGE_KIND.DOCS, match: PAGE_ROUTE_MATCH.UNDER, route: ROUTES.DOCS.INDEX },
+  { kind: PAGE_KIND.BLOG_INDEX, match: PAGE_ROUTE_MATCH.EXACT, route: ROUTES.BLOG.INDEX },
+  { kind: PAGE_KIND.BLOG_INDEX, match: PAGE_ROUTE_MATCH.UNDER, route: `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}` },
+  { kind: PAGE_KIND.BLOG_POST, match: PAGE_ROUTE_MATCH.UNDER, route: ROUTES.BLOG.INDEX },
+  { kind: PAGE_KIND.FEATURES, match: PAGE_ROUTE_MATCH.EXACT, route: ROUTES.FEATURES },
+  { kind: PAGE_KIND.HOME, match: PAGE_ROUTE_MATCH.EXACT, route: ROUTES.HOME },
+]
 
 export interface PageMeasures {
   readonly brotliKilobytes: number
@@ -43,52 +69,51 @@ const kilobytes = (bytes: number): number => bytes / BYTES_PER_KILOBYTE
 export const brotliBytesOf = (content: Buffer): number =>
   brotliCompressSync(content, { params: { [constants.BROTLI_PARAM_QUALITY]: BUDGET_BROTLI_QUALITY } }).length
 
-const isUnder = ({ pathname, route }: { pathname: string; route: string }): boolean =>
-  pathname === route || pathname.startsWith(`${route}${PATH_SEPARATOR}`)
+interface RouteCandidate {
+  readonly pathname: string
+  readonly route: string
+}
+
+const ROUTE_MATCHERS: Readonly<Record<PageRouteMatch, (candidate: RouteCandidate) => boolean>> = {
+  EXACT: ({ pathname, route }) => pathname === route,
+  UNDER: ({ pathname, route }) => pathname === route || pathname.startsWith(`${route}${PATH_SEPARATOR}`),
+}
 
 export const pageKindOf = (page: string): PageKind => {
   const pathname = deLocalizePathname(posix.join(PATH_SEPARATOR, posix.dirname(page)))
 
-  if (pathname === ROUTES.HOME) {
-    return PAGE_KIND.HOME
-  }
-
-  if (isUnder({ pathname, route: ROUTES.DOCS.PROJECT.CHANGELOG.INDEX })) {
-    return PAGE_KIND.CHANGELOG
-  }
-
-  if (isUnder({ pathname, route: ROUTES.DOCS.INDEX })) {
-    return PAGE_KIND.DOCS
-  }
-
-  if (pathname === ROUTES.BLOG.INDEX || isUnder({ pathname, route: `${ROUTES.BLOG.INDEX}/${BLOG_ARCHIVE.PAGE_SEGMENT}` })) {
-    return PAGE_KIND.BLOG_INDEX
-  }
-
-  if (isUnder({ pathname, route: ROUTES.BLOG.INDEX })) {
-    return PAGE_KIND.BLOG_POST
-  }
-
-  if (pathname === ROUTES.FEATURES) {
-    return PAGE_KIND.FEATURES
-  }
-
-  return PAGE_KIND.PAGE
+  return PAGE_KIND_ROUTES.find(({ match, route }) => ROUTE_MATCHERS[match]({ pathname, route }))?.kind ?? PAGE_KIND.PAGE
 }
 
+const elementsUnder = (node: ParentNode): Element[] => {
+  const children = defaultTreeAdapter.getChildNodes(node).filter((child) => defaultTreeAdapter.isElementNode(child))
+
+  return [...children, ...children.flatMap((child) => elementsUnder(child))]
+}
+
+const textOf = (element: Element): string =>
+  defaultTreeAdapter
+    .getChildNodes(element)
+    .filter((child) => defaultTreeAdapter.isTextNode(child))
+    .map((text) => text.value)
+    .join("")
+
+const scriptPathsIn = (text: string): string[] => [...text.matchAll(SCRIPT_PATH)].map(([path]) => path)
+
 export const measurePage = ({ html, scriptBytes }: { html: Buffer; scriptBytes: (path: string) => number }): PageMeasures => {
-  const text = html.toString("utf8")
-  const routerState = text.match(SCRIPT)?.find((script) => script.includes(ROUTER_STATE)) ?? ""
-  const markup = text.replaceAll(SCRIPT, "").replaceAll(STYLE, "").replaceAll(COMMENT, "")
+  const elements = elementsUnder(parse(html.toString("utf8")))
+  const scripts = elements.filter(({ tagName }) => tagName === SCRIPT_TAG).map((script) => textOf(script))
+  const routerState = scripts.find((script) => script.includes(ROUTER_STATE)) ?? ""
+  const named = [...elements.flatMap(({ attrs }) => attrs.map(({ value }) => value)), ...scripts].flatMap((text) => scriptPathsIn(text))
   let scriptTotal = 0
 
-  for (const path of new Set(text.match(SCRIPT_PATH))) {
+  for (const path of new Set(named)) {
     scriptTotal += scriptBytes(path)
   }
 
   return {
     brotliKilobytes: kilobytes(brotliBytesOf(html)),
-    elements: [...markup.matchAll(START_TAG)].length,
+    elements: elements.filter(({ tagName }) => !UNRENDERED.has(tagName)).length,
     messageQueries: routerState.split(MESSAGE_QUERY).length - 1,
     routerStateKilobytes: kilobytes(Buffer.byteLength(routerState)),
     scriptKilobytes: kilobytes(scriptTotal),

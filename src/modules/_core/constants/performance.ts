@@ -18,6 +18,13 @@ export const PAGE_KIND = {
 
 export type PageKind = (typeof PAGE_KIND)[keyof typeof PAGE_KIND]
 
+export const PAGE_ROUTE_MATCH = {
+  EXACT: "EXACT",
+  UNDER: "UNDER",
+} as const
+
+export type PageRouteMatch = (typeof PAGE_ROUTE_MATCH)[keyof typeof PAGE_ROUTE_MATCH]
+
 export interface PageBudget {
   readonly brotliKilobytes: number
   readonly elements: number

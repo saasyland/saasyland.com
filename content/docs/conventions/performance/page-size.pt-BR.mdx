@@ -60,7 +60,7 @@ Meça uma página em ucraniano, cujo texto é o mais longo, além de em inglês,
 Uma página fica lenta num celular muito antes de chegar perto desse limite, e os tempos do Lighthouse variam de uma execução para outra. `src/platform/build/verify-page-budgets.ts` conta, em cada página pré-renderizada, aquilo com que esses tempos crescem, e chega ao mesmo resultado em qualquer máquina:
 
 - `brotliKilobytes`: o HTML comprimido com Brotli, próximo do que um visitante baixa;
-- `elements`: os elementos que a sua marcação abre fora dos scripts e estilos, que o navegador constrói e posiciona;
+- `elements`: os elementos que o navegador constrói ao analisar a página (contados com parse5), fora dos scripts, dos estilos e do conteúdo dos templates, e que depois posiciona;
 - `routerStateKilobytes`: o estado do roteador que a página leva para a hidratação, que o navegador lê e hidrata antes de a página responder;
 - `messageQueries`: os namespaces de tradução nesse estado, cada um uma query que o navegador hidrata;
 - `scriptKilobytes`: o JavaScript sem compressão de todos os scripts que a página cita, que o navegador baixa, analisa e compila.

@@ -18,6 +18,9 @@ const ROUTE_SCRIPT_BYTES = BYTES_PER_KILOBYTE
 const SCRIPT_BYTES: Readonly<Record<string, number>> = { [ENTRY_SCRIPT]: ENTRY_SCRIPT_BYTES, [ROUTE_SCRIPT]: ROUTE_SCRIPT_BYTES }
 const ROUTER_STATE = `$_TSR.router=($R=>$R[0]={manifest:{routes:{__root__:{preloads:["${ENTRY_SCRIPT}","${ROUTE_SCRIPT}"]}}},queries:[{queryKey:["${MESSAGES_QUERY_KEY}","en-US","common"]},{queryKey:["${MESSAGES_QUERY_KEY}","en-US","errors"]},{queryKey:["session"]}]})($R=[])`
 const PAGE_ELEMENTS = ["html", "head", "body", "main", "p", "p"]
+const DOCUMENT_ELEMENTS = ["html", "head", "body"]
+const STATIC_ELEMENTS = [...DOCUMENT_ELEMENTS, "p"]
+const PARSED_ELEMENTS = [...DOCUMENT_ELEMENTS, "template", "p"]
 const PAGE = `<!doctype html><html><head><style>p{color:red}</style><script>${ROUTER_STATE}</script></head><body><!-- <p>skipped</p> --><main><p>One</p><p>Two</p></main><script type="module" src="${ENTRY_SCRIPT}"></script></body></html>`
 
 const CLOSEST_SHARE = 0.9
@@ -74,7 +77,7 @@ describe("page measures", () => {
     expect(measures).toMatchObject({
       elements: PAGE_ELEMENTS.length,
       messageQueries: 2,
-      routerStateKilobytes: Buffer.byteLength(`<script>${ROUTER_STATE}</script>`) / BYTES_PER_KILOBYTE,
+      routerStateKilobytes: Buffer.byteLength(ROUTER_STATE) / BYTES_PER_KILOBYTE,
       scriptKilobytes: (ENTRY_SCRIPT_BYTES + ROUTE_SCRIPT_BYTES) / BYTES_PER_KILOBYTE,
     })
     expect(measures.brotliKilobytes).toBeGreaterThan(0)
@@ -82,11 +85,28 @@ describe("page measures", () => {
 
   it.each(["<p>Static</p>", "<script>self.ready=true</script><p>Static</p>"])("measures no router state or script in %s", (html) => {
     expect(measurePage({ html: Buffer.from(html), scriptBytes })).toMatchObject({
-      elements: 1,
+      elements: STATIC_ELEMENTS.length,
       messageQueries: 0,
       routerStateKilobytes: 0,
       scriptKilobytes: 0,
     })
+  })
+
+  it("reads the page as a browser parses it: tags in any case, an end tag with a space, comments and template content", () => {
+    const html = `<!doctype html><HTML><HEAD><SCRIPT>${ROUTER_STATE}</SCRIPT ></HEAD><BODY><!-- <script>${ROUTER_STATE}</script> <p> --><TEMPLATE><p>Later</p></TEMPLATE><P>One</P></BODY></HTML>`
+
+    expect(measurePage({ html: Buffer.from(html), scriptBytes })).toMatchObject({
+      elements: PARSED_ELEMENTS.length,
+      messageQueries: 2,
+      routerStateKilobytes: Buffer.byteLength(ROUTER_STATE) / BYTES_PER_KILOBYTE,
+      scriptKilobytes: (ENTRY_SCRIPT_BYTES + ROUTE_SCRIPT_BYTES) / BYTES_PER_KILOBYTE,
+    })
+  })
+
+  it("counts a script that only a link names", () => {
+    const html = `<link rel="modulepreload" href="${ROUTE_SCRIPT}"><p>Static</p>`
+
+    expect(measurePage({ html: Buffer.from(html), scriptBytes }).scriptKilobytes).toBe(ROUTE_SCRIPT_BYTES / BYTES_PER_KILOBYTE)
   })
 })
 
@@ -113,10 +133,10 @@ describe("page budgets", () => {
   })
 
   it("names every page over its budget with the budget and the measures it exceeds", () => {
-    const crowded = `<div>${"<p>Item</p>".repeat(PAGE_BUDGETS.PAGE.elements)}</div>`
+    const crowded = "<p>Item</p>".repeat(PAGE_BUDGETS.PAGE.elements)
 
     expect(() => verifyPageBudgets(clientWith({ "index.html": PAGE, "terms/index.html": crowded }))).toThrow(
-      `terms/index.html (PAGE_BUDGETS.PAGE): elements ${String(PAGE_BUDGETS.PAGE.elements + 1)} > ${String(PAGE_BUDGETS.PAGE.elements)}`,
+      `terms/index.html (PAGE_BUDGETS.PAGE): elements ${String(PAGE_BUDGETS.PAGE.elements + DOCUMENT_ELEMENTS.length)} > ${String(PAGE_BUDGETS.PAGE.elements)}`,
     )
   })
 })

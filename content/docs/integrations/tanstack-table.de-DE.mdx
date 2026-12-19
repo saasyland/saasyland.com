@@ -10,6 +10,7 @@ metaTitle: "TanStack Table hinter dem DataGrid"
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `table.features.ts` | `dataGridFeatures`, die `tableFeatures`-Registry; die Filterarten und ihre Filterfunktionen; die Werte für Dichte und Anheften; die `ColumnMeta`, die das Raster liest             |
 | `table.columns.ts`  | Spalten-Helfer: die Standard-Sichtbarkeit und das Standard-Anheften aus `meta`, die Spaltenbeschriftung, die Sticky-Offsets angehefteter Spalten, das Umsortieren und der CSV-Wert |
+| `table.hook.ts`     | `useAppTable` und `useTableContext` aus `createTableHook`, gebunden an `dataGridFeatures` und die Standardwerte, die jedes Raster teilt                                            |
 
 ## Features
 
@@ -32,6 +33,10 @@ Jede Filterart entspricht einer registrierten Funktion in `DATA_GRID_FILTER_FNS`
 ## Zustand
 
 Das Raster steuert jeden Teil des Zustands, den es verwendet. Paginierung, Sortierung, Spaltenfilter, die Suche und die Auswahl liegen im Komponenten-State und springen auf die erste Seite und eine leere Auswahl zurück, wenn sich die Suche, ein Filter, die Sortierung oder die Seite ändert. Sichtbarkeit, Reihenfolge, Anheften und Größen der Spalten kommen zusammen mit der Dichte und der Seitengröße aus `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), das sie in einem Cookie pro Raster speichert und dieses über `useSyncExternalStore` liest: auf dem Server aus der Anfrage, im Browser aus `document.cookie`, sodass der Server das gespeicherte Layout rendert und die Hydration es beibehält. Während der Rand einer Kopfzeile gezogen wird, hält `onColumnSizingChange` die Breiten mit `preview` im Speicher. Das Raster steuert auch `columnResizing` und schreibt die Breiten mit `commit` in das Cookie, wenn table-core dessen `isResizingColumn` wieder auf `false` setzt, was das Ende des Ziehens anzeigt. Nach einer Pfeiltaste oder einem Doppelklick schreibt `DataGridTableColumnResizer` sie sofort mit `commitSizing`, das das Raster im `meta` der Tabelle übergibt.
+
+## Tabellenkontext [#table-context]
+
+`useDataGrid` baut die Tabelle mit `useAppTable`, und `DataGrid` rendert seine Teile in `table.AppTable`. Jeder Teil liest die Tabelle und die eigenen Werte des Rasters mit `useDataGridTable` (`src/hooks/use-data-grid-table.ts`), statt sie als Props zu bekommen. Das `meta` der Tabelle trägt, was kein Tabellenzustand ist: die Ansagen für Screenreader, die Dichte, das Ziehen der Zeilen, den Text des Suchfelds, die zu exportierenden Zeilen und ob eine Seite lädt. `TableMeta` in `table.types.ts` deklariert es. `useDataGridTable` wirft bei einer Tabelle ohne `meta`, und eine solche Tabelle hat nie `DataGrid` gebaut.
 
 ## Verwandte Seiten
 

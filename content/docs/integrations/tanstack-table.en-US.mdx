@@ -10,6 +10,7 @@ metaTitle: "TanStack Table behind the DataGrid"
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `table.features.ts` | `dataGridFeatures`, the `tableFeatures` registry; the filter kinds and their filter functions; the density and pin values; the `ColumnMeta` the grid reads |
 | `table.columns.ts`  | Column helpers: the default visibility and pinning from `meta`, the column label, the sticky offsets of pinned columns, reordering and the CSV value       |
+| `table.hook.ts`     | `useAppTable` and `useTableContext` from `createTableHook`, bound to `dataGridFeatures` and the defaults every grid shares                                 |
 
 ## Features
 
@@ -32,6 +33,10 @@ Each filter kind maps to one registered function in `DATA_GRID_FILTER_FNS`, whic
 ## State
 
 The grid controls every slice it uses. Pagination, sorting, column filters, the search and the selection live in component state and go back to the first page and an empty selection when the search, a filter, the sorting or the page changes. Column visibility, order, pinning and sizing, with the density and the page size, come from `useDataGridPreferences` (`src/hooks/use-data-grid-preferences.ts`), which keeps them in one cookie per grid and reads it through `useSyncExternalStore`: from the request on the server and from `document.cookie` in the browser, so the server renders the stored layout and hydration keeps it. While a header's edge is dragged, `onColumnSizingChange` keeps the widths in memory with `preview`. The grid also controls `columnResizing` and writes the widths to the cookie with `commit` when table-core sets its `isResizingColumn` back to `false`, which marks the end of the drag. After an arrow key or a double click, `DataGridTableColumnResizer` writes them at once with `commitSizing`, which the grid passes in the table's `meta`.
+
+## Table context
+
+`useDataGrid` builds the table with `useAppTable`, and `DataGrid` renders its parts inside `table.AppTable`. Each part reads the table and the grid's own values with `useDataGridTable` (`src/hooks/use-data-grid-table.ts`) instead of taking them as props. The table's `meta` carries what is not table state: what to announce to screen readers, the density, the row drag, the text of the search box, the rows to export and whether a page is loading. `TableMeta` in `table.types.ts` declares it. `useDataGridTable` throws for a table without `meta`, which only a table that `DataGrid` did not build can be.
 
 ## Related pages
 

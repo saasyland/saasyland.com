@@ -5,6 +5,7 @@ import { revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
 import { POLAR_SCOPE } from "~/src/integrations/polar/polar.constants"
+import { refreshPriceSnapshot } from "~/src/integrations/polar/polar.price-snapshot"
 import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 
 import { COUNTRY_HEADER } from "~/src/modules/_core/constants/api"
@@ -173,6 +174,10 @@ afterEach(() => {
 })
 
 describe("the tier prices the Worker writes into a page", () => {
+  beforeEach(async () => {
+    await refreshPriceSnapshot()
+  })
+
   it("stamps the body with the regular prices from Polar and fills each price slot in the page's locale", async () => {
     rewrite({ country: "US", locale: "de-DE" })
 
@@ -230,18 +235,6 @@ describe("the tier prices the Worker writes into a page", () => {
 
     expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: "enterprise" } })).toStrictEqual([])
     expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: {} })).toStrictEqual([])
-  })
-
-  it("leaves the page as it is, and says why, when Polar's prices cannot be read", async () => {
-    const report = vi.spyOn(console, "error").mockImplementation(() => {})
-    revokePolarScope(POLAR_SCOPE.DISCOUNTS)
-    rewrite({ country: "PL" })
-
-    expect(await stampOf()).toStrictEqual([])
-    expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE } })).toStrictEqual([])
-    expect(await offersFrom('{"@graph":[]}')).toStrictEqual(['{"@graph":[]}'])
-    expect(report).toHaveBeenCalledWith("[polar] the price snapshot could not be read", expect.any(Error))
-    expect(takeProviderRefusals()).toHaveLength(1)
   })
 
   it.each([
@@ -309,5 +302,17 @@ describe("the tier prices the Worker writes into a page", () => {
 
     expect(transformPage).toHaveBeenCalledOnce()
     expect(page).toBeInstanceOf(Response)
+  })
+})
+
+describe("a page served while no price snapshot is stored", () => {
+  it("is left as it is, without asking Polar", async () => {
+    revokePolarScope(POLAR_SCOPE.PRODUCTS)
+    rewrite({ country: "PL" })
+
+    expect(await stampOf()).toStrictEqual([])
+    expect(await fill({ attribute: TIER_PRICE_SLOT.PRICE, attributes: { [TIER_PRICE_SLOT.PRICE]: LICENSE_TIER.CORE } })).toStrictEqual([])
+    expect(await offersFrom('{"@graph":[]}')).toStrictEqual(['{"@graph":[]}'])
+    expect(takeProviderRefusals()).toStrictEqual([])
   })
 })

@@ -481,7 +481,7 @@ KV est donc excellent pour certaines données et dangereux pour les autres.
 
 ### Exemple concret : une entrée jetable
 
-L’espace de noms `CACHE` de saasyland.com contient trois entrées, et chacune peut être jetée puis récupérée de nouveau : les prix et les remises régionales lus depuis Polar, le jeton d’installation de la GitHub App et le nombre d’étoiles GitHub affiché sur le site, que suit cet exemple et qu’un Cron Trigger actualise toutes les <RepositoryFact name="starCountRefreshHours" unit="hour" />.
+L’espace de noms `CACHE` de saasyland.com contient trois entrées, et chacune peut être jetée puis récupérée de nouveau : les prix et les remises régionales lus depuis Polar, le jeton d’installation de la GitHub App et le nombre d’étoiles GitHub affiché sur le site, que suit cet exemple et qu’un Cron Trigger actualise toutes les <RepositoryFact name="refreshScheduleHours" unit="hour" />.
 
 Le lecteur valide l’entrée avec Zod et ne la récupère jamais lui-même : une entrée manquante ou mal formée ne donne aucun nombre, et la page garde son espace réservé jusqu’à la prochaine actualisation. Le handler `scheduled` du Worker appelle `refreshStarCount` selon le planning, et une actualisation qui échoue laisse le dernier nombre en place :
 

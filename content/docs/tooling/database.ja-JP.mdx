@@ -19,7 +19,7 @@ metaTitle: "データベース：D1、マイグレーション、シード"
 
 `bun run dev` がリモートのデータベースを読み書きすることはありません。`cloudflare.config.ts` の `development` モードのバインディングは、リモートのリソースに届きうる `dev` オプションをどれも持たず、Cloudflare Vite プラグインは `remoteBindings: false` で動作します（`vite.config.ts`）。さらに、`development` または `test` のバインディングがこのオプションを持つか、`preview` または `production` とデータベース、名前空間、バケットを共有すると、`src/platform/__test__/cloudflare-config.test.ts` が失敗します。ほかのバインディングも同じ理由でローカルです。
 
-- `CACHE`（KV）が保持するのは、Worker が元のデータから書き直せるエントリーだけです。GitHub のスター数、GitHub App のトークン、そして Polar の価格スナップショットで、ローカルの名前空間にスナップショットがなければ Polar のサンドボックスから読み取ります。そのため、ローカルの名前空間は空の状態で始まり、すぐに動作します。
+- `CACHE`（KV）が保持するのは、Worker が元のデータから書き直せるエントリーだけです。GitHub のスター数、GitHub App のトークン、そして Polar の価格スナップショットです。ローカルの名前空間は空の状態で始まり、`/cdn-cgi/local/scheduled` へのリクエストで定期タスクが実行されると、スター数と、Polar のサンドボックスから読み取った価格スナップショットが入ります（[Cloudflare KV](/docs/integrations/cloudflare-kv)）。
 - `MEDIA` と `BUNDLES`（R2）は、ローカルのバケット `saasyland-local` と `saasyland-bundles-local` です。そのファイル（動画、レッスンの資料、テンプレートバンドル）を指す行は D1 にあるため、ローカルのデータベースにリモートのバケットを組み合わせると、存在しない行に対してプレビューのファイルが見えてしまい、プレビューのバケットには孤立したファイルが残ります。
 - Better Auth はユーザー、セッション、確認トークン、レート制限を D1 に保持するため、サインアップ、サインイン、管理画面はローカルで動作します。メールは引き続き `.env.development` のキーを使って Resend から送信され、Polar の呼び出しは `POLAR_SERVER` で指定したサンドボックスに送られます。
 

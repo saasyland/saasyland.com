@@ -52,7 +52,7 @@ metaDescription: "ライセンスのプランを販売する Polar の決済画�
 - そこから充当額を差し引きます。充当額は、Polar にリクエストせずに [D1 の注文のコピー](/docs/features/payments#orders-and-subscriptions-in-d1)から読み取った Polar の顧客の、`DEFAULT_CURRENCY_CODE` 建ての支払い済みまたは一部返金済みのライセンス注文すべてについて、請求した価格（`subtotal_amount` から `discount_amount` を引いた額）から、`refunded_amount` と、価格が税込みだった場合はあわせて返金された `refunded_tax_amount` を引いた額です。`net_amount` では EU の価格に含まれる VAT が抜け、購入者が支払った額より少なく差し引くことになります。`subtotal_amount`、`net_amount`、`refunded_tax_amount` が保存されるようになる前に作られたコピーは、`orders:backfill-amounts` が埋めるまで `polar.orders.get` で Polar から読み取ります（[データベース](/docs/tooling/database#amounts-of-older-orders)）。Polar が応答できない間は、購入者が支払った額より少なく差し引くのではなく、価格の計算が失敗します。
 - 残りが Polar の米ドルでの最低価格である `POLAR_MINIMUM_PRICE_AMOUNT`（`polar.constants.ts`）未満なら、無料になります。Polar は無料の決済は受け付けますが、それより小さい価格は受け付けないためです。
 
-Polar が応答しない、または価格スナップショットがないために `upgradePrice` が失敗すると、`getUpgradePrice` はエラーをログに記録して `unavailable` を返し、`UpgradeOffer` はページを失敗させる代わりに、チェックアウトなしで価格を計算できなかったことを伝えます。
+Polar が応答しない、またはそのプランの価格を持っていないために `upgradePrice` が失敗すると、`getUpgradePrice` はエラーをログに記録して `unavailable` を返し、`UpgradeOffer` はページを失敗させる代わりに、チェックアウトなしで価格を計算できなかったことを伝えます。
 
 `startCheckout` は上位プランの製品に対してその金額を請求し、`metadata` にライセンスの注文とプランを記します。有効でないライセンスや、まだ Polar の注文やキーがないライセンスはアップグレードできず、決済も引き続き拒否されます。下位プランへの変更は、引き続きサポートを通じて行います。
 

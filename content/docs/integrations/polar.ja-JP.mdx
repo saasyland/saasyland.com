@@ -15,15 +15,15 @@ Polar はプランの価格を保持し、チェックアウトで販売し、�
 
 ## ファイル
 
-| ファイル                                     | 内容                                                                                                                                                                                                                                                    |
-| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `polar.constants.ts`                         | Polar 自身の値。ステータス、価格・割引・特典の種類、ページサイズ、リクエストのタイムアウト、トークンのスコープ、チェックアウトの言語、フィールドの上限                                                                                                  |
-| `polar.customers.ts`                         | Polar の `external_id` で注文の顧客をアカウントに結び付ける `polarCustomerAccount` と、変更されたアドレスを Polar に送る `updatePolarCustomerEmail`（[アカウント設定](/docs/features/settings#email-address)）                                          |
-| `polar.products.ts`、`polar.discounts.ts`    | 製品の一覧・作成・更新・アーカイブと、割引コードの一覧・作成・削除を行う管理者のサーバー関数（[製品と割引コード](/docs/features/products)）                                                                                                             |
-| `polar.prices.ts`、`polar.price-snapshot.ts` | Polar から製品の価格と地域別割引を読む `readPolarPrices` と、ページに表示する KV の価格スナップショットの `refreshPriceSnapshot`、`readPriceSnapshot`、`regionalDiscountFor`（[価格と地域別価格](/docs/features/pricing-models)）                       |
-| `polar.webhooks.ts`                          | 各イベントを処理する機能に渡す `POLAR_EVENT_HANDLERS`、Webhook が送るべきイベントの `POLAR_EVENTS`、イベントのすべてのハンドラーを実行し、1 つでも失敗すると失敗して Polar にイベントを再送させる `handlePolarEvent`（[決済](/docs/features/payments)） |
-| `polar.verify.ts`                            | `polar:verify:<environment>` が実行する、組織とコードの比較 `verifyPolar`                                                                                                                                                                               |
-| `polar.utils.ts`                             | `polarDashboardUrl`、`polarCheckoutLanguage`、`isPolarCheckoutTranslated`、`regionalCountries`                                                                                                                                                          |
+| ファイル                                     | 内容                                                                                                                                                                                                                                                          |
+| -------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `polar.constants.ts`                         | Polar 自身の値。ステータス、価格・割引・特典の種類、ページサイズ、リクエストのタイムアウト、トークンのスコープ、チェックアウトの言語、フィールドの上限                                                                                                        |
+| `polar.customers.ts`                         | Polar の `external_id` で注文の顧客をアカウントに結び付ける `polarCustomerAccount` と、変更されたアドレスを Polar に送る `updatePolarCustomerEmail`（[アカウント設定](/docs/features/settings#email-address)）                                                |
+| `polar.products.ts`、`polar.discounts.ts`    | 製品の一覧・作成・更新・アーカイブと、割引コードの一覧・作成・削除を行う管理者のサーバー関数（[製品と割引コード](/docs/features/products)）                                                                                                                   |
+| `polar.prices.ts`、`polar.price-snapshot.ts` | Polar から製品の価格と地域別割引を読む `readPolarPrices` と、ページに表示する KV の価格スナップショットの `refreshPriceSnapshot`、`readPriceSnapshot`、`readOrFetchPriceSnapshot`、`regionalDiscountFor`（[価格と地域別価格](/docs/features/pricing-models)） |
+| `polar.webhooks.ts`                          | 各イベントを処理する機能に渡す `POLAR_EVENT_HANDLERS`、Webhook が送るべきイベントの `POLAR_EVENTS`、イベントのすべてのハンドラーを実行し、1 つでも失敗すると失敗して Polar にイベントを再送させる `handlePolarEvent`（[決済](/docs/features/payments)）       |
+| `polar.verify.ts`                            | `polar:verify:<environment>` が実行する、組織とコードの比較 `verifyPolar`                                                                                                                                                                                     |
+| `polar.utils.ts`                             | `polarDashboardUrl`、`polarCheckoutLanguage`、`isPolarCheckoutTranslated`、`regionalCountries`                                                                                                                                                                |
 
 ## 関連ページ
 

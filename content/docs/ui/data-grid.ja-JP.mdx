@@ -5,7 +5,7 @@ metaTitle: "データグリッド：管理画面の唯一のテーブル"
 metaDescription: "管理画面のテーブルコンポーネント。検索、列ごとの絞り込み、並べ替え、管理者ごとに保存できるレイアウト、選択、行のドラッグ移動、行の操作、CSV の書き出し。"
 ---
 
-`DataGrid`（`src/presentation/components/custom/data-grid/data-grid.tsx`）はテーブルコンポーネントです。`src/integrations/tanstack-table/table.features.ts` の機能から TanStack Table のインスタンスを作り、shadcn のテーブルプリミティブと React Aria のコントロールで描画します。ページが渡すのは列と、行またはクエリのどちらかだけです。ツールバーからページネーションのバーまで、それ以外はすべて内部にあります。部品は同じフォルダーに 1 ファイル 1 コンポーネントで置かれ、状態は `useDataGrid`（`src/hooks/use-data-grid.ts`）とそこから呼ぶフックが持ち、型は `src/integrations/tanstack-table/table.types.ts` にあります。
+`DataGrid`（`src/presentation/components/custom/data-grid/data-grid.tsx`）はテーブルコンポーネントです。`src/integrations/tanstack-table/table.features.ts` の機能から TanStack Table のインスタンスを作り、shadcn のテーブルプリミティブと React Aria のコントロールで描画します。ページが渡すのは列と、行またはクエリのどちらかだけです。ツールバーからページネーションのバーまで、それ以外はすべて内部にあります。部品は同じフォルダーに 1 ファイル 1 コンポーネントで置かれ、状態は `useDataGrid`（`src/hooks/use-data-grid.ts`）とそこから呼ぶフックが持ち、型は `src/integrations/tanstack-table/table.types.ts` にあります。その部品は、[TanStack Table](/docs/integrations/tanstack-table#table-context) で説明するとおり、テーブルのコンテキストからテーブルとグリッド自身の値を読み取ります。
 
 ```tsx
 <DataGrid

@@ -53,6 +53,7 @@ const STREAMED_SECTIONS: readonly ((context: StreamedSectionContext) => void)[] 
 
 export const Route = createFileRoute("/app/")({
   validateSearch: licenseSearchSchema,
+  search: { middlewares: [onlyDeclaredSearch(licenseSearchSchema)] },
   component: OverviewPage,
 
   loader: async ({ context }) => {
@@ -72,6 +73,5 @@ export const Route = createFileRoute("/app/")({
 
   head: pageHead(ROUTES.APP.INDEX),
   pendingComponent: AppOverviewPending,
-  search: { middlewares: [onlyDeclaredSearch(licenseSearchSchema)] },
   staticData: { namespaces: [NAMESPACE] },
 })

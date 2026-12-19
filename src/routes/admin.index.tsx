@@ -62,6 +62,7 @@ const SEARCH_DEFAULTS = { period: DEFAULT_PERIOD }
 
 export const Route = createFileRoute("/admin/")({
   validateSearch: zod.object({ period: searchChoice({ choices: PERIODS, fallback: SEARCH_DEFAULTS.period }) }),
+  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { period } }) => ({ period }),
   component: DashboardPage,
 
@@ -87,6 +88,5 @@ export const Route = createFileRoute("/admin/")({
 
   head: pageHead(ROUTES.ADMIN.INDEX),
   pendingComponent: AdminDashboardPending,
-  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   staticData: { namespaces: [NAMESPACE] },
 })

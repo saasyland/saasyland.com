@@ -34,6 +34,7 @@ const NAMESPACE = "pages.auth.invite"
 
 export const Route = createFileRoute("/auth/invite")({
   validateSearch: inviteSearchSchema,
+  search: { middlewares: [onlyDeclaredSearch(inviteSearchSchema)] },
   component: InvitePage,
   loaderDeps: ({ search: { token } }) => ({ token }),
 
@@ -52,6 +53,5 @@ export const Route = createFileRoute("/auth/invite")({
 
   head: pageHead(ROUTES.AUTH.INVITE),
   pendingComponent: AcceptInvitationPending,
-  search: { middlewares: [onlyDeclaredSearch(inviteSearchSchema)] },
   staticData: { namespaces: [NAMESPACE] },
 })

@@ -50,6 +50,7 @@ const NAMESPACES = ["pages.admin.blog", "pages.blog"] as const
 const PERMISSION: Permission = { blog: ["update"] }
 
 export const Route = createFileRoute("/admin/blog/$slug")({
+  ssr: "data-only",
   beforeLoad: requirePermission(PERMISSION),
   component: PostEditorPage,
 
@@ -65,6 +66,5 @@ export const Route = createFileRoute("/admin/blog/$slug")({
 
   head: recordHead(ROUTES.ADMIN.BLOG),
   pendingComponent: AdminPostEditorPending,
-  ssr: "data-only",
   staticData: { namespaces: NAMESPACES, permission: PERMISSION },
 })

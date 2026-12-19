@@ -17,16 +17,11 @@ import { withdrawalContractQuery } from "~/src/modules/withdrawal/use-cases/get-
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
-import { AppLicensePending, LICENSE_PAGE_GRID_CLASS } from "~/src/presentation/components/custom/app/app-license-pending"
-import { CheckoutActivation } from "~/src/presentation/components/custom/app/checkout-activation"
-import { ChosenTier } from "~/src/presentation/components/custom/app/chosen-tier"
-import { GetStarted } from "~/src/presentation/components/custom/app/get-started"
-import { LicenseActivations } from "~/src/presentation/components/custom/app/license-activations"
-import { LicenseCard, LicenseCommands, LicenseDetails } from "~/src/presentation/components/custom/app/license-card"
-import { LicenseOffer } from "~/src/presentation/components/custom/app/license-offer"
-import { hasIssuedKey, loadLicenseSummary } from "~/src/presentation/components/custom/app/license-summary"
-import { UpgradeOffer } from "~/src/presentation/components/custom/app/upgrade-offer"
-import { WithdrawalCard } from "~/src/presentation/components/custom/app/withdrawal-card"
+import { AppLicensePending } from "~/src/presentation/components/custom/app/app-license-pending"
+import { LicenseManagement } from "~/src/presentation/components/custom/app/license-management"
+import { LicenseOverview } from "~/src/presentation/components/custom/app/license-overview"
+import { LicensePurchase } from "~/src/presentation/components/custom/app/license-purchase"
+import { loadLicenseSummary } from "~/src/presentation/components/custom/app/license-summary"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
 import { ROUTES } from "~/src/routes"
@@ -34,36 +29,18 @@ import { ROUTES } from "~/src/routes"
 const LicensePage = (): JSX.Element => {
   const t = useTranslations("pages.license")
 
-  const { checkoutId, tier } = Route.useSearch()
+  const { checkoutId } = Route.useSearch()
 
   const { license } = useSuspenseQuery(currentLicenseQuery).data
 
-  const hasActiveLicense = license?.status === LICENSE_STATUS.ACTIVE
-  const isBuying = checkoutId === undefined && !hasActiveLicense
-  const isUpgrading = checkoutId === undefined && hasActiveLicense && tier !== undefined
-  const showsLicense = license !== undefined && (hasActiveLicense || checkoutId === undefined)
+  const isActive = license?.status === LICENSE_STATUS.ACTIVE
 
   return (
     <div className="flex w-full flex-col gap-8">
       <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
-      {checkoutId !== undefined && <CheckoutActivation checkoutId={checkoutId} tier={tier} />}
-      {isBuying && tier !== undefined && <ChosenTier tier={tier} />}
-      {isUpgrading && <UpgradeOffer tier={tier} />}
-      {showsLicense && (
-        <div className={LICENSE_PAGE_GRID_CLASS}>
-          <div className="flex min-w-0 flex-col gap-6 lg:col-span-2">
-            <LicenseCard />
-            {hasIssuedKey(license) && <LicenseActivations polarLicenseKeyId={license.polarLicenseKeyId} tier={license.tier} />}
-            {hasActiveLicense && checkoutId === undefined && <GetStarted includesKey={false} />}
-            <LicenseCommands />
-          </div>
-          <div className="flex min-w-0 flex-col gap-6">
-            <LicenseDetails />
-            {hasActiveLicense && <WithdrawalCard />}
-          </div>
-        </div>
-      )}
-      {isBuying && <LicenseOffer />}
+      <LicenseOverview />
+      {isActive && <LicenseManagement />}
+      {!isActive && checkoutId === undefined && <LicensePurchase />}
     </div>
   )
 }
@@ -72,6 +49,7 @@ const NAMESPACE = "pages.license"
 
 export const Route = createFileRoute("/app/license")({
   validateSearch: licenseSearchSchema,
+  search: { middlewares: [onlyDeclaredSearch(licenseSearchSchema)] },
   component: LicensePage,
 
   loader: async ({ context }) => {
@@ -90,6 +68,5 @@ export const Route = createFileRoute("/app/license")({
 
   head: pageHead(ROUTES.APP.LICENSE),
   pendingComponent: AppLicensePending,
-  search: { middlewares: [onlyDeclaredSearch(licenseSearchSchema)] },
   staticData: { namespaces: [NAMESPACE] },
 })

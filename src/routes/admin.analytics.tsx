@@ -81,6 +81,7 @@ const PERMISSION: Permission = { analytics: ["read"], order: ["read"] }
 
 export const Route = createFileRoute("/admin/analytics")({
   validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission(PERMISSION),
   component: AnalyticsPage,
@@ -102,6 +103,5 @@ export const Route = createFileRoute("/admin/analytics")({
 
   head: pageHead(ROUTES.ADMIN.ANALYTICS),
   pendingComponent: AdminAnalyticsPending,
-  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
   staticData: { namespaces: [NAMESPACE], permission: PERMISSION },
 })

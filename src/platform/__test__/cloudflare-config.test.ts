@@ -35,6 +35,11 @@ const LOCAL_MODES = [ENVIRONMENT.DEVELOPMENT, ENVIRONMENT.TEST] as const
 const RESOURCE_TYPES = new Set<string>([BINDING_TYPE.D1, BINDING_TYPE.KV, BINDING_TYPE.R2])
 const REGULAR_EXPRESSION_CHARACTER = /[-/\\^$*+?.()|[\]{}]/gu
 const UNDERSCORED_RESOURCE_NAME = new RegExp(String.raw`\b${APP_SLUG}(?:_[a-z]+)+\b`, "gu")
+const CODE_SPAN_MARK = "`"
+const HYPHENATED_RESOURCE_NAME = new RegExp(
+  String.raw`(?<=${CODE_SPAN_MARK}|--name )${APP_SLUG}(?:-[a-z]+)+(?=${CODE_SPAN_MARK}|\s|$)`,
+  "gmu",
+)
 const DOCS_TEXT = globSync(["content/docs/**/*.mdx", "README.md"])
   .map((file) => readFileSync(file, "utf8"))
   .join("\n")
@@ -131,6 +136,20 @@ describe("the resource names the docs type", () => {
     const typed = new Set(DOCS_TEXT.match(UNDERSCORED_RESOURCE_NAME))
 
     expect(sorted([...typed].filter((name) => !bound.has(name)))).toStrictEqual([])
+  })
+
+  it("are only R2 buckets and Workers that cloudflare.config.ts names, where a hyphenated name is a code span or follows --name", () => {
+    const modes = Object.values(ENVIRONMENT)
+    const named = new Set([
+      ...modes.map((mode) => readWorker(mode).name),
+      ...modes.flatMap((mode) =>
+        Object.values(readWorker(mode).env).flatMap((binding) => (binding.type === BINDING_TYPE.R2 ? [binding.name] : [])),
+      ),
+    ])
+    const typed = new Set(DOCS_TEXT.match(HYPHENATED_RESOURCE_NAME))
+
+    expect(typed).toContain(PREVIEW_WORKER)
+    expect(sorted([...typed].filter((name) => !named.has(name)))).toStrictEqual([])
   })
 })
 

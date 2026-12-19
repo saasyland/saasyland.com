@@ -14,10 +14,10 @@ import { Route as BlogArchiveRoute } from "~/src/routes/_site._marketing.blog.pa
 
 import { BLOG_ARCHIVE, BLOG_AUTHOR, BLOG_AUTHORS, BLOG_TAG } from "~/src/data/blog"
 
+import { landingNotesQuery } from "~/src/lib/landing-notes"
 import { buildTitle } from "~/src/lib/seo"
 
 import { blogContent } from "~/src/presentation/components/custom/blog-content"
-import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 
 import notFoundMessages from "~/messages/en-US/errors.not-found.json"
 import pagesBlogMessages from "~/messages/en-US/pages.blog.json"

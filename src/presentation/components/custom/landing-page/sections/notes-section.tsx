@@ -1,18 +1,17 @@
 import type { JSX } from "react"
 
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query"
+import { useSuspenseQuery } from "@tanstack/react-query"
 import { Link } from "@tanstack/react-router"
 import { ArrowRight } from "lucide-react"
 import { useTranslations } from "use-intl/react"
-import { loadBlogIndex } from "virtual:content-indexes"
 
-import { type BlogPostSummary, blogNotes, toBlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
-import type { SupportedLocale } from "~/src/integrations/use-intl/i18n.config"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { REPOSITORY_FACTS } from "~/src/modules/_core/constants/repository-facts"
 
 import { SECTION_CLASSES } from "~/src/presentation/theme/layout"
+
+import { landingNotesQuery } from "~/src/lib/landing-notes"
 
 import { HighlightGroup, HighlightItem } from "~/src/presentation/components/custom/highlight"
 import { LeadNote } from "~/src/presentation/components/custom/landing-page/components/lead-note"
@@ -21,25 +20,6 @@ import { NoteTitleLink } from "~/src/presentation/components/custom/landing-page
 import { Reveal } from "~/src/presentation/components/custom/landing-page/components/reveal"
 
 import { ROUTES } from "~/src/routes"
-
-interface LandingNotes {
-  readonly latest: BlogPostSummary[]
-  readonly lead: BlogPostSummary | undefined
-}
-
-export const loadLandingNotes = async (locale: SupportedLocale): Promise<LandingNotes> => {
-  const { latest, lead } = blogNotes(await loadBlogIndex(locale))
-
-  return { latest: latest.map((post) => toBlogPostSummary({ locale, post })), lead: lead && toBlogPostSummary({ locale, post: lead }) }
-}
-
-export const landingNotesQuery = (locale: SupportedLocale) =>
-  queryOptions({
-    meta: { public: true },
-    queryFn: () => loadLandingNotes(locale),
-    queryKey: ["blog", "notes", locale],
-    staleTime: Infinity,
-  })
 
 const GRID_DELAY_MS = 100
 

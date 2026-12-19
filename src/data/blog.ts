@@ -36,6 +36,13 @@ export const BLOG_TAGS = [
 
 export type BlogTag = (typeof BLOG_TAGS)[number]
 
+export const COMPARISON_GROUP = {
+  KITS: "kits",
+  STACK: "stack",
+} as const
+
+export type ComparisonGroup = (typeof COMPARISON_GROUP)[keyof typeof COMPARISON_GROUP]
+
 export const BLOG_AUTHOR = {
   PIOTR_BOROWIECKI: "piotr-borowiecki",
 } as const

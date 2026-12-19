@@ -21,8 +21,8 @@ import { Route as PreviewRoute } from "~/src/routes/_site._marketing.preview.lan
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 import { LANDING_PREVIEW_MESSAGE } from "~/src/data/page-builder"
 
-import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
-import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
+import { comparedPostsQuery } from "~/src/lib/compared-posts"
+import { landingNotesQuery } from "~/src/lib/landing-notes"
 
 import pagesLandingMessages from "~/messages/en-US/pages.landing.json"
 import type { RouterContext } from "~/src/router"

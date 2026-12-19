@@ -1,8 +1,8 @@
 import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 
-import { BLOG_TAG } from "~/src/data/blog"
+import { BLOG_TAG, COMPARISON_GROUP } from "~/src/data/blog"
 
-import { COMPARISON_GROUP, type ComparedPost } from "~/src/presentation/components/custom/blog/compared-posts"
+import type { ComparedPost } from "~/src/lib/compared-posts"
 
 export interface LandingNotes {
   readonly latest: BlogPostSummary[]

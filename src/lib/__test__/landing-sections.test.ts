@@ -6,10 +6,9 @@ import { messagesQueryOptions } from "~/src/integrations/use-intl/i18n.messages"
 
 import { LANDING_NAMESPACES } from "~/src/data/landing"
 
+import { comparedPostsQuery } from "~/src/lib/compared-posts"
+import { landingNotesQuery } from "~/src/lib/landing-notes"
 import { preloadLandingSections } from "~/src/lib/landing-sections"
-
-import { comparedPostsQuery } from "~/src/presentation/components/custom/blog/compared-posts"
-import { landingNotesQuery } from "~/src/presentation/components/custom/landing-page/sections/notes-section"
 
 vi.mock("virtual:content-indexes", () => ({ loadBlogIndex: () => Promise.resolve([]) }))
 

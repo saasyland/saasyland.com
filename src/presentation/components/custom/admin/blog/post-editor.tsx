@@ -35,7 +35,8 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 
 import { PostCheckboxField, PostTagsField, PostTextField } from "~/src/presentation/components/custom/admin/blog/post-fields"
 import { PostPublishStatus } from "~/src/presentation/components/custom/admin/blog/post-publish-status"
-import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 import { UnsavedChangesDialog } from "~/src/presentation/components/custom/admin/unsaved-changes-dialog"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 
@@ -309,7 +310,7 @@ const PostContent = ({ data, editor }: { readonly data: EditorData; readonly edi
               ]}
               languages={languages}
             >
-              {(text, language, label) => (
+              {({ label, language, text }) => (
                 <form.Field name={`${text}.${language}`}>
                   {(field) => (
                     <PostTextField

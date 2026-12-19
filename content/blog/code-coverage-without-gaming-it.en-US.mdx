@@ -194,7 +194,7 @@ For every uncovered branch, ask one question: **what input makes this branch run
 
 **A picker that always has a value.** #302 put every localized admin form on one searchable language picker. React Aria’s `Select` passes its `onChange` handler a key that may be `null`, for selects that can be cleared; this one always has a value. The first coverage run stopped at 99.97% of branches, on the branch for the `null` key, and CI’s merged gate stopped at 99.96%. No test could press a key that does not exist without faking the component. The fix parses the key with the same schema that validates every locale, and says in one expression what an impossible key would do: nothing.
 
-```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
 languages.setLocale(localeField.catch(languages.locale).parse(key))
 ```
 

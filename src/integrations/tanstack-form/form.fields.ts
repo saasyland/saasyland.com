@@ -5,12 +5,13 @@ interface FieldErrorTiming {
   readonly state: { readonly meta: { readonly isBlurred: boolean; readonly isValid: boolean } }
 }
 
+export interface FieldErrors {
+  readonly state: { readonly meta: FieldErrorTiming["state"]["meta"] & { readonly errors: readonly unknown[] } }
+}
+
 export interface StringField {
   readonly name: string
-  readonly state: {
-    readonly value: string | undefined
-    readonly meta: { readonly errors: readonly unknown[]; readonly isBlurred: boolean; readonly isValid: boolean }
-  }
+  readonly state: FieldErrors["state"] & { readonly value: string | undefined }
   handleBlur: () => void
   handleChange: (value: string) => void
 }

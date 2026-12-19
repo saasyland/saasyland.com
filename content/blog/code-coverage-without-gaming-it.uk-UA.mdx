@@ -197,7 +197,7 @@ const DIRECTIVE =
 
 **Поле вибору мови, яке завжди має значення.** #302 перевів кожну локалізовану форму адмінпанелі на одне поле вибору мови з пошуком. `Select` у React Aria передає своєму обробнику `onChange` ключ, який може бути `null`, для полів вибору, які можна очистити; це поле завжди має значення. Перший запуск покриття зупинився на 99,97% гілок, на гілці для ключа `null`, а об’єднаний поріг у CI — на 99,96%. Жоден тест не міг вибрати ключ, якого не існує, не підробивши компонент. Виправлення розбирає ключ тією самою схемою, яка валідує кожну локаль, і одним виразом каже, що зробив би неможливий ключ: нічого.
 
-```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
 languages.setLocale(localeField.catch(languages.locale).parse(key))
 ```
 

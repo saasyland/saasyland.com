@@ -201,7 +201,7 @@ Pour chaque branche non couverte, posez une seule question : **quelle entrée f
 
 **Un sélecteur qui a toujours une valeur.** #302 a placé chaque formulaire localisé de l’administration sur un même sélecteur de langue avec recherche. Le `Select` de React Aria passe à son gestionnaire `onChange` une clé qui peut être `null`, pour les sélecteurs que l’on peut vider ; celui-ci a toujours une valeur. La première exécution de la couverture s’est arrêtée à 99,97 % des branches, sur la branche de la clé `null`, et le contrôle fusionné de la CI s’est arrêté à 99,96 %. Aucun test ne pouvait choisir une clé qui n’existe pas sans truquer le composant. Le correctif analyse la clé avec le même schéma que celui qui valide chaque locale, et dit en une seule expression ce que ferait une clé impossible : rien.
 
-```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
 languages.setLocale(localeField.catch(languages.locale).parse(key))
 ```
 

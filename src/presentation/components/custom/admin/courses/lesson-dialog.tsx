@@ -38,7 +38,8 @@ import { Field, FieldDescription, FieldGroup, FieldLabel } from "~/src/presentat
 
 import { CourseOptionField, CourseTextAreaField, CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-fields"
 import { VideoDropZone } from "~/src/presentation/components/custom/admin/courses/video-drop-zone"
-import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 const lessonFormSchema = lessonZodSchemas.createLesson.omit({ chapterId: true }).extend({ recording: zod.file().optional() })
 
@@ -171,7 +172,7 @@ export const LessonDialog = ({ chapterId, trigger }: LessonDialogProps): JSX.Ele
                 ]}
                 languages={languages}
               >
-                {(text, language, label) => (
+                {({ label, language, text }) => (
                   <form.Field name={`${text}.${language}`}>
                     {(field) => (
                       <>

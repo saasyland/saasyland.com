@@ -25,7 +25,7 @@ Każda sekcja to `SettingsSection` (`settings-section.tsx`): jedna `Card` z shad
 
 ## Profil firmy [#business-profile]
 
-Sekcja **Firma** w `/admin/settings` dotyczy firmy, która prowadzi witrynę, a nie zalogowanego administratora. Najpierw jest `BusinessLogoCard`, wiersz z logo i jego przyciskami, potem `BusinessProfileCard`, trzy wiersze, które przycisk **Zapisz profil** zapisuje razem na końcu sekcji; oba są w `src/presentation/components/custom/admin/business-profile-card.tsx`. Czytają `businessProfileQuery`, który loader strony wczytuje z wyprzedzeniem, a każdy przypadek użycia za nimi sprawdza `settings: ["manage"]`.
+Sekcja **Firma** w `/admin/settings` dotyczy firmy, która prowadzi witrynę, a nie zalogowanego administratora. Najpierw jest `BusinessLogoCard`, wiersz z logo i jego przyciskami, potem `BusinessProfileCard`, trzy wiersze, które przycisk **Zapisz profil** zapisuje razem na końcu sekcji; oba są w `src/presentation/components/custom/admin/`. Czytają `businessProfileQuery`, który loader strony wczytuje z wyprzedzeniem, a każdy przypadek użycia za nimi sprawdza `settings: ["manage"]`.
 
 - Tabela `business_profile` (`src/modules/business-profile`) ma jeden wiersz, `BUSINESS_PROFILE_ID`, który wstawia migracja tworząca tabelę. Nazwa i adres e-mail pomocy technicznej zaczynają się od `APP_NAME` i `CONTACT_EMAIL`, adres pocztowy jest pusty, a logo nie ma.
 - **Zapisz profil** wywołuje `updateBusinessProfile`, który obcina spacje na brzegach trzech pól i sprawdza je przez `businessProfileZodSchemas.updateBusinessProfile`: nazwa ma najwyżej `BUSINESS_NAME_MAX_LENGTH` znaków, adres e-mail musi być poprawny, a adres pocztowy ma najwyżej `BUSINESS_ADDRESS_MAX_LENGTH` znaków i zostaje zapisany wiersz po wierszu tak, jak go wpisano.

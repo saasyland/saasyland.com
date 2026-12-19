@@ -24,7 +24,8 @@ import { Field, FieldLabel } from "~/src/presentation/components/shadcn/field"
 import { Input } from "~/src/presentation/components/shadcn/input"
 
 import { renderAdmin } from "~/src/presentation/components/custom/admin/__test__/fixtures"
-import { FormLanguages, TranslationsSheet } from "~/src/presentation/components/custom/admin/form-languages"
+import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
+import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
 
 import locales from "~/messages/en-US/locales.json"
 import labels from "~/messages/en-US/pages.admin.json"
@@ -101,9 +102,9 @@ const LocalizedForm = ({ onSave }: { readonly onSave: (values: Values) => void }
           ]}
           languages={languages}
         >
-          {(text, locale, label) => (
-            <form.Field name={`${text}.${locale}`}>
-              {(field) => <TextInput field={field} id={`panel-${text}-${locale}`} label={label} lang={locale} />}
+          {({ label, language, text }) => (
+            <form.Field name={`${text}.${language}`}>
+              {(field) => <TextInput field={field} id={`panel-${text}-${language}`} label={label} lang={language} />}
             </form.Field>
           )}
         </TranslationsSheet>

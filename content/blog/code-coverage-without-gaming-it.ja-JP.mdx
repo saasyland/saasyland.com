@@ -162,7 +162,7 @@ const DIRECTIVE =
 
 **常に値を持つピッカー。** #302 は、ローカライズされた管理画面のすべてのフォームを、検索できる 1 つの言語ピッカーにまとめました。React Aria の `Select` は、選択を解除できるセレクトのために、`onChange` のハンドラーに `null` かもしれないキーを渡します。このピッカーには常に値があります。最初のカバレッジの実行は `null` のキーの分岐で引っかかって分岐の 99.97% で止まり、CI の統合されたゲートは 99.96% で止まりました。コンポーネントを偽らずに、存在しないキーを押せるテストはありません。修正では、すべてのロケールをバリデーションするのと同じスキーマでキーをパースし、ありえないキーが何をするかを 1 つの式で示しています。何もしない、です。
 
-```tsx title="src/presentation/components/custom/admin/form-languages.tsx"
+```tsx title="src/presentation/components/custom/admin/form-languages-picker.tsx"
 languages.setLocale(localeField.catch(languages.locale).parse(key))
 ```
 

@@ -1,0 +1,1 @@
+- 変更: 管理画面のフォームの言語、翻訳パネル、事業者情報のカードは、コンポーネントごとに専用のファイルを持ちます。翻訳パネルの render prop は 1 つのオブジェクトを受け取り、事業者情報のテキスト欄は shadcn の `Input` の props を受け取ります。ロゴのフォームはフック `useBusinessLogoForm` になり、言語の選択欄は非表示のラベルの代わりに `aria-label` を持ちます（[props は React の型から作る](/docs/conventions/components#props-come-from-reacts-types)）。

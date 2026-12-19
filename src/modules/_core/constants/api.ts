@@ -134,6 +134,16 @@ export const FETCH_SITE = {
   SAME_ORIGIN: "same-origin",
 } as const
 
-export const SITEMAP_CACHE_CONTROL = "public, max-age=3600"
+export const CACHE_CONTROL_HEADER = "Cache-Control"
 
-export const SERVER_FUNCTION_CACHE_CONTROL = "private, no-store"
+export const IMMUTABLE_CACHE_SECONDS = 31_536_000
+
+export const CACHE_CONTROL = {
+  DAILY: "public, max-age=86400, stale-while-revalidate=604800",
+  HOURLY: "public, max-age=3600",
+  IMMUTABLE: `public, max-age=${String(IMMUTABLE_CACHE_SECONDS)}, immutable`,
+  NO_STORE: "no-store",
+  PRIVATE: "private, no-store",
+  PRIVATE_IMMUTABLE: "private, max-age=86400, immutable",
+  REVALIDATE: "private, no-cache",
+} as const

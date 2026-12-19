@@ -123,7 +123,7 @@ As páginas dos cursos são lidas do D1 a cada requisição e não são pré-ren
 - todo curso publicado;
 - toda aula publicada que um visitante sem login pode assistir (`isOpenToVisitors`): uma prévia gratuita cuja gravação está publicada ou uma aula em texto gratuita. Uma aula que exige uma conta ou uma licença e uma aula em gravação ficam de fora e trazem `noindex`.
 
-Cada `<lastmod>` é o dia do `updatedAt` mais recente guardado para o que a página mostra: numa aula, a linha dela e a do vídeo dela; num curso, a linha dele, os capítulos e as aulas publicadas com os vídeos delas; no catálogo, o curso alterado por último. Por isso, uma alteração de um administrador chega ao sitemap já na requisição seguinte. A resposta é `application/xml` com `Cache-Control: public, max-age=3600`, e `HEAD` recebe só os cabeçalhos. Enquanto nenhum curso está publicado, o sitemap fica vazio e `/courses` traz `noindex`.
+Cada `<lastmod>` é o dia do `updatedAt` mais recente guardado para o que a página mostra: numa aula, a linha dela e a do vídeo dela; num curso, a linha dele, os capítulos e as aulas publicadas com os vídeos delas; no catálogo, o curso alterado por último. Por isso, uma alteração de um administrador chega ao sitemap já na requisição seguinte. A resposta é `application/xml` com <RepositoryFact name="cacheControlHourly" />, e `HEAD` recebe só os cabeçalhos. Enquanto nenhum curso está publicado, o sitemap fica vazio e `/courses` traz `noindex`.
 
 ### Índice de sitemaps [#sitemap-index]
 

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vite-plus/test"
 
-import { IMAGES_PATH_PREFIX, IMMUTABLE_CACHE_CONTROL, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
+import { IMAGES_PATH_PREFIX, IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 
 import { DOCS_MARKDOWN_EXTENSION } from "~/src/integrations/fumadocs/fumadocs.constants"
 
-import { HTTPS_SECURITY_HEADERS, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, HTTPS_SECURITY_HEADERS, SECURITY_HEADERS } from "~/src/modules/_core/constants/api"
 import { ROBOTS, SITEMAP_CONTENT_TYPE, SITE_ICONS, WEB_MANIFEST } from "~/src/modules/_core/constants/seo"
 import { STATIC_HEADER_RULES } from "~/src/modules/_core/constants/static-headers"
 
@@ -22,7 +22,7 @@ describe("STATIC_HEADER_RULES", () => {
 
   it("keeps the files that never change for a year in the browser, each kind with the same rule", () => {
     expect(IMMUTABLE_FILE_PATH_PREFIXES.map((prefix) => headersOf(`${prefix}*`))).toStrictEqual(
-      IMMUTABLE_FILE_PATH_PREFIXES.map(() => ({ "Cache-Control": IMMUTABLE_CACHE_CONTROL })),
+      IMMUTABLE_FILE_PATH_PREFIXES.map(() => ({ "Cache-Control": CACHE_CONTROL.IMMUTABLE })),
     )
   })
 

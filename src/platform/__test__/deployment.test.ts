@@ -9,10 +9,10 @@ import {
   MISSING_FILE_NAME,
   verifyDeployment,
 } from "~/src/platform/deployment"
-import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/platform/static-files"
+import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 import { ENTRY_SCRIPT_PATH, pageNaming, workingAnswer, workingEntryScript } from "~/src/platform/testing/lib/live-site"
 
-import { CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CONTENT_TYPE, DEPLOYED_HOSTS, ENVIRONMENT, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 import { codeUnitOrder } from "~/src/lib/sort-order"
 
@@ -140,7 +140,7 @@ describe("LIVE_SITE_CHECKS", () => {
   it("asks for a file that no build writes under every path whose files browsers keep for a year, and expects a 404 that nothing may keep", () => {
     expect(LIVE_SITE_CHECKS.filter(({ status }) => status !== undefined)).toStrictEqual(
       MISSING_FILES.map((path) => ({
-        cacheControl: MISSING_FILE_CACHE_CONTROL,
+        cacheControl: CACHE_CONTROL.NO_STORE,
         contentType: CONTENT_TYPE.PLAIN_TEXT,
         path,
         status: HTTP_STATUS.NOT_FOUND,
@@ -320,7 +320,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
   })
 
   it("refuses a home page whose entry script is missing, which leaves every visitor without JavaScript", async () => {
-    serve({ [ENTRY_SCRIPT_PATH]: missingFile({ headers: { "cache-control": MISSING_FILE_CACHE_CONTROL }, status: HTTP_STATUS.NOT_FOUND }) })
+    serve({ [ENTRY_SCRIPT_PATH]: missingFile({ headers: { "cache-control": CACHE_CONTROL.NO_STORE }, status: HTTP_STATUS.NOT_FOUND }) })
 
     await expectProductionRefusal(
       productionRefusal(
@@ -389,7 +389,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
 
     await expectProductionRefusal(
       productionRefusal(
-        `GET ${PRODUCTION_ORIGIN}${MISSING_BUILD_FILE} answered 404 text/plain;charset=UTF-8 with Cache-Control ${IMMUTABLE} instead of 404 text/plain with Cache-Control ${MISSING_FILE_CACHE_CONTROL}.`,
+        `GET ${PRODUCTION_ORIGIN}${MISSING_BUILD_FILE} answered 404 text/plain;charset=UTF-8 with Cache-Control ${IMMUTABLE} instead of 404 text/plain with Cache-Control ${CACHE_CONTROL.NO_STORE}.`,
       ),
     )
   })
@@ -398,7 +398,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
     serve({ [MISSING_BUILD_FILE]: page({ contentType: HTML, status: HTTP_STATUS.NOT_FOUND }) })
 
     await expectProductionRefusal(
-      `GET ${PRODUCTION_ORIGIN}${MISSING_BUILD_FILE} answered 404 ${HTML} with Cache-Control unset instead of 404 text/plain with Cache-Control ${MISSING_FILE_CACHE_CONTROL}.`,
+      `GET ${PRODUCTION_ORIGIN}${MISSING_BUILD_FILE} answered 404 ${HTML} with Cache-Control unset instead of 404 text/plain with Cache-Control ${CACHE_CONTROL.NO_STORE}.`,
     )
   })
 
@@ -408,7 +408,7 @@ describe("verifyDeployment on a site whose files answer wrongly", () => {
     })
 
     await expectProductionRefusal(
-      `GET ${PRODUCTION_ORIGIN}${MISSING_BUILD_FILE} answered 200 ${JAVASCRIPT} with Cache-Control ${IMMUTABLE} instead of 404 text/plain with Cache-Control ${MISSING_FILE_CACHE_CONTROL}.`,
+      `GET ${PRODUCTION_ORIGIN}${MISSING_BUILD_FILE} answered 200 ${JAVASCRIPT} with Cache-Control ${IMMUTABLE} instead of 404 text/plain with Cache-Control ${CACHE_CONTROL.NO_STORE}.`,
     )
   })
 })

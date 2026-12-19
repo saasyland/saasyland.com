@@ -1,6 +1,6 @@
-import { IMMUTABLE_FILE_PATH_PREFIXES, MISSING_FILE_CACHE_CONTROL } from "~/src/platform/static-files"
+import { IMMUTABLE_FILE_PATH_PREFIXES } from "~/src/platform/static-files"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, CACHE_CONTROL_HEADER, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 
 export const isImmutableFile = (pathname: string): boolean => IMMUTABLE_FILE_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix))
 
@@ -16,5 +16,5 @@ export const serveImmutableFile = async ({
     return file
   }
 
-  return new Response("", { headers: { "Cache-Control": MISSING_FILE_CACHE_CONTROL }, status: HTTP_STATUS.NOT_FOUND })
+  return new Response("", { headers: { [CACHE_CONTROL_HEADER]: CACHE_CONTROL.NO_STORE }, status: HTTP_STATUS.NOT_FOUND })
 }

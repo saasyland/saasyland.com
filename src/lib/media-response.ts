@@ -1,4 +1,4 @@
-import { HTTP_METHOD, HTTP_STATUS, READ_METHODS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL_HEADER, HTTP_METHOD, HTTP_STATUS, READ_METHODS } from "~/src/modules/_core/constants/api"
 
 export const emptyResponse = ({ headers = {}, status }: { readonly headers?: HeadersInit; readonly status: number }): Response =>
   new Response(undefined, { headers, status })
@@ -19,7 +19,7 @@ export const objectHeaders = ({
   readonly objectHeaders: ObjectHeaders
 }): Headers =>
   new Headers({
-    "Cache-Control": cacheControl,
+    [CACHE_CONTROL_HEADER]: cacheControl,
     "Content-Length": String(object.size),
     "Content-Type": contentType,
     ETag: object.httpEtag,

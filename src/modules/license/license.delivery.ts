@@ -5,14 +5,12 @@ import { env } from "cloudflare:workers"
 import { apiZodSchemas } from "@saasyland/stack/api"
 import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SIGNED_BUNDLE_PATH, bundleObjectKey, verifyBundle } from "~/src/modules/license/license.bundles"
 import { BUNDLE_CONTENT_TYPE } from "~/src/modules/license/license.constants"
 
 import { isReadRequest } from "~/src/lib/http"
 import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
-
-const CACHE_CONTROL = "private, no-store"
 
 const signedPathSchema = zod.object({ expiry: zod.string(), signature: zod.string(), version: apiZodSchemas.version })
 
@@ -33,7 +31,10 @@ export const serveBundle = async (request: Request): Promise<Response> => {
 
   return serveObject({
     bucket: env.BUNDLES,
-    headers: (object) => objectHeaders({ object, objectHeaders: { cacheControl: CACHE_CONTROL, contentType: BUNDLE_CONTENT_TYPE } }),
+
+    headers: (object) =>
+      objectHeaders({ object, objectHeaders: { cacheControl: CACHE_CONTROL.PRIVATE, contentType: BUNDLE_CONTENT_TYPE } }),
+
     key: bundleObjectKey(version),
     method: request.method,
   })

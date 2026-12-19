@@ -319,9 +319,18 @@ HTML を CDN でキャッシュしなければならない場合、現実的な�
 `src/lib/response-headers.ts` はすべての HTML レスポンスを private にし、静的ファイルなら残るはずの検証子を取り除きます。
 
 ```ts title="src/lib/response-headers.ts"
-const DOCUMENT_CACHE_CONTROL = "private, no-cache"
+export const setDocumentHeaders = ({ headers, locale }: { readonly headers: Headers; readonly locale: SupportedLocale }): void => {
+  const fonts = fontPreloads(locale).map(
+    (font) => `<${font.href}>; rel=preload; as=font; type="${font.type}"; crossorigin=${font.crossOrigin}`,
+  )
 
-const STALE_DOCUMENT_HEADERS = ["Content-Length", "ETag", "Last-Modified"]
+  headers.append("Link", fonts.join(", "))
+  headers.set(CACHE_CONTROL_HEADER, CACHE_CONTROL.REVALIDATE)
+  headers.append("Vary", "Cookie")
+  for (const name of STALE_DOCUMENT_HEADERS) {
+    headers.delete(name)
+  }
+}
 ```
 
 リライターが本文の長さを変えるので、`Content-Length` も取り除きます。`/_build/` と `/fonts/` 配下のものはすべて、1 年間有効な immutable の `Cache-Control` を保ちます。

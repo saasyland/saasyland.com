@@ -4,14 +4,12 @@ import { env } from "cloudflare:workers"
 
 import * as zod from "zod"
 
-import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
+import { CACHE_CONTROL, HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { SIGNED_DOWNLOAD_PATH, verifyDownload } from "~/src/modules/lesson-attachment/lesson-attachment.download"
 import { attachmentContentType, attachmentObjectKey } from "~/src/modules/lesson-attachment/lesson-attachment.files"
 
 import { isReadRequest } from "~/src/lib/http"
 import { emptyResponse, methodNotAllowed, objectHeaders, serveObject } from "~/src/lib/media-response"
-
-const CACHE_CONTROL = "private, no-store"
 
 const signedPathSchema = zod.object({
   attachmentId: zod.string(),
@@ -33,7 +31,7 @@ const downloadHeaders = ({
   readonly download: Download
   readonly object: R2Object
 }): Headers => {
-  const headers = objectHeaders({ object, objectHeaders: { cacheControl: CACHE_CONTROL, contentType } })
+  const headers = objectHeaders({ object, objectHeaders: { cacheControl: CACHE_CONTROL.PRIVATE, contentType } })
   headers.set("Content-Disposition", `attachment; filename="${fileName}"`)
 
   return headers

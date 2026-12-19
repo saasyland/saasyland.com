@@ -123,7 +123,7 @@ The course pages are read from D1 for each request and are not prerendered, so t
 - every published course;
 - every published lesson that a signed-out visitor may watch (`isOpenToVisitors`): a free preview whose recording is published, or a free text lesson. A lesson that needs an account or a licence, and a lesson being recorded, are left out and carry `noindex`.
 
-Each `<lastmod>` is the day of the latest `updatedAt` stored for what the page shows: for a lesson, its row and its video's; for a course, its row, its chapters and its published lessons with their videos; for the catalogue, the latest course. An admin's change therefore reaches the sitemap with the next request. The response is `application/xml` with `Cache-Control: public, max-age=3600`, and `HEAD` gets the headers alone. While no course is published the sitemap is empty, and `/courses` carries `noindex`.
+Each `<lastmod>` is the day of the latest `updatedAt` stored for what the page shows: for a lesson, its row and its video's; for a course, its row, its chapters and its published lessons with their videos; for the catalogue, the latest course. An admin's change therefore reaches the sitemap with the next request. The response is `application/xml` with <RepositoryFact name="cacheControlHourly" />, and `HEAD` gets the headers alone. While no course is published the sitemap is empty, and `/courses` carries `noindex`.
 
 ### Sitemap index
 

@@ -6,6 +6,7 @@ import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
 
 import { polarCheckoutOrigin } from "~/src/integrations/polar/polar.boot"
 import { documentPolicy } from "~/src/lib/content-security-policy"
+import { CACHE_CONTROL } from "~/src/modules/_core/constants/api"
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
 
@@ -37,7 +38,7 @@ test.describe("content security policy", () => {
       expect(Array.from(html.matchAll(MODULE_PRELOAD), ([tag]) => tag).filter((tag) => !tag.includes(` nonce="${nonce}"`))).toEqual([])
       expect(ROUTER_NONCE.exec(html)?.groups?.["nonce"]).toBe(nonce)
       expect(html).not.toContain('http-equiv="Content-Security-Policy"')
-      expect(first.headers()["cache-control"]).toBe("private, no-cache")
+      expect(first.headers()["cache-control"]).toBe(CACHE_CONTROL.REVALIDATE)
       expect(first.headers()["etag"]).toBeUndefined()
 
       await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })

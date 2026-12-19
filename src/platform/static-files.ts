@@ -10,12 +10,6 @@ export const MEDIA_PATH_PREFIX = "/media"
 
 export const IMMUTABLE_FILE_PATH_PREFIXES = [BUILD_FILES_PATH_PREFIX, FONTS_PATH_PREFIX] as const
 
-export const IMMUTABLE_CACHE_SECONDS = 31_536_000
-
-export const IMMUTABLE_CACHE_CONTROL = `public, max-age=${String(IMMUTABLE_CACHE_SECONDS)}, immutable`
-
-export const MISSING_FILE_CACHE_CONTROL = "no-store"
-
 export const DOCUMENT_FILE_NAME = "index.html"
 
 export const MISSING_FILE_RECOVERY_RETRIES = 3

@@ -109,7 +109,7 @@ metaDescription: "無料、アカウント必須、ライセンス必須のレ�
 
 `course.cover` はフルサイズのカバー画像の R2 キー `covers/<courseId>/<coverId>.webp` を保持し、小さいサイズは `<coverId>-480.webp` のように幅を名前に含めてその隣に置かれます。`src/modules/course/course.cover.ts` の `courseCoverImage` は、キーを `/media/covers/` 以下の `src` と `srcset`（幅 <RepositoryFact name="courseCoverWidths" /> ピクセル）に変換します。`CourseCover`（`course-cover.tsx`）は、<RepositoryFact name="courseCoverWidth" /> × <RepositoryFact name="courseCoverHeight" /> で `srcset` と `sizes` を付けて描画し、ページで最も大きな画像になる場所では高い優先度で、それ以外では遅延して読み込み、代替テキストにはコースのタイトルを使い、テキストがすでにコース名を示しているカードの中では装飾として扱います。カバー画像のないコースは、代わりにティールの光の上にアイコンを表示します。カタログ、コースページとそのパネル、レッスンページ、ランディングページのコースブロックは、それぞれのクエリ（`getCatalogue`、`getCourse`、`getLesson`、`getCourseShowcase`）からカバー画像を読み込みます。
 
-カバー画像は Worker 自身が配信します。`courses` 機能の `/media/` ハンドラーの後ろで、`serveCover`（`course.delivery.ts`）は、コース ID、カバー ID、任意の幅、`.webp` または `.jpg` を含むパスへの `GET` と `HEAD` に `Cache-Control: public, max-age=31536000, immutable` で応答し、Workers のキャッシュにコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。コースページとそのすべてのレッスンは、フルサイズのカバー画像をリンクプレビューとして共有します（`courseShareImage`）。`og:image` と `twitter:image` に、その種類、サイズ、代替テキストとしてのコースのタイトルを付けます。カバー画像のないコースはサイトのカードを共有します。
+カバー画像は Worker 自身が配信します。`courses` 機能の `/media/` ハンドラーの後ろで、`serveCover`（`course.delivery.ts`）は、コース ID、カバー ID、任意の幅、`.webp` または `.jpg` を含むパスへの `GET` と `HEAD` に <RepositoryFact name="cacheControlImmutable" /> で応答し、Workers のキャッシュにコピーを保持します。新しいカバー画像には毎回新しい ID が付くため、キャッシュされたコピーが古くなることはありません。コースページとそのすべてのレッスンは、フルサイズのカバー画像をリンクプレビューとして共有します（`courseShareImage`）。`og:image` と `twitter:image` に、その種類、サイズ、代替テキストとしてのコースのタイトルを付けます。カバー画像のないコースはサイトのカードを共有します。
 
 ## ランディングページでの表示 [#on-the-landing-page]
 

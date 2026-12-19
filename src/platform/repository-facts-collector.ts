@@ -10,7 +10,6 @@ import { type BrowserTest, FLOWS, TITLE_SEPARATOR, testLabel } from "~/src/platf
 import { LINK_COMMENT_WORDS } from "~/src/platform/lint/code-style-plugin"
 import { LINT_EXCEPTIONS, LINT_EXCEPTION_CRITERIA, LINT_PRINTED_CRITERIA } from "~/src/platform/lint/exceptions"
 import { SONAR_COVERAGE, SONAR_LINTED_RULES, SONAR_PLUGIN, SONAR_TYPE_AWARE_RULES, type SonarCoverage } from "~/src/platform/lint/sonar"
-import { IMMUTABLE_CACHE_SECONDS } from "~/src/platform/static-files"
 import { UPDATES_ISSUE_TITLE, readMinimumReleaseAge } from "~/src/platform/toolchain/dependencies"
 import { AUDIT_EXCEPTION_MAX_DAYS, BLOCKING_SEVERITIES } from "~/src/platform/toolchain/dependency-audit"
 import { PLAYWRIGHT_DISTRIBUTION, playwrightImage } from "~/src/platform/toolchain/playwright-image"
@@ -37,7 +36,7 @@ import {
   SKILL_DESCRIPTION_MAX_LENGTH,
   SKILL_MAX_LINES,
 } from "~/src/modules/_core/constants/agent-files"
-import { ENVIRONMENT } from "~/src/modules/_core/constants/api"
+import { ENVIRONMENT, IMMUTABLE_CACHE_SECONDS } from "~/src/modules/_core/constants/api"
 import { COUNTRIES } from "~/src/modules/_core/constants/country"
 import { CURRENCY_CODES } from "~/src/modules/_core/constants/currency"
 import { PAGE_HTML_MAX_KILOBYTES, WORKER_MAX_FILES, WORKER_MAX_MEBIBYTES } from "~/src/modules/_core/constants/performance"

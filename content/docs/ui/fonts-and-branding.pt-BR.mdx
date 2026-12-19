@@ -6,7 +6,7 @@ metaTitle: "Fontes e marca: Geist e constantes da marca"
 
 ## Fontes
 
-Geist e Geist Mono são auto-hospedadas em `public/fonts` como subconjuntos WOFF2 variáveis, servidas com cache imutável de um ano (`IMMUTABLE_CACHE_CONTROL`). `src/presentation/styles/fonts.css` declara um `@font-face` por faixa Unicode (latino, latino estendido, cirílico), fontes de fallback com métricas ajustadas e as variáveis `--font-geist-sans` e `--font-geist-mono`. `globals.css` as associa a `--font-sans`, `--font-heading` e `--font-mono`. O texto em japonês usa as fontes do sistema. Geist compõe todo o texto; Geist Mono fica para código, comandos, teclas e identificadores. Veja [Tema](/docs/ui/theme#type-scale).
+Geist e Geist Mono são auto-hospedadas em `public/fonts` como subconjuntos WOFF2 variáveis, servidas com cache imutável de um ano (<RepositoryFact name="cacheControlImmutable" />). `src/presentation/styles/fonts.css` declara um `@font-face` por faixa Unicode (latino, latino estendido, cirílico), fontes de fallback com métricas ajustadas e as variáveis `--font-geist-sans` e `--font-geist-mono`. `globals.css` as associa a `--font-sans`, `--font-heading` e `--font-mono`. O texto em japonês usa as fontes do sistema. Geist compõe todo o texto; Geist Mono fica para código, comandos, teclas e identificadores. Veja [Tema](/docs/ui/theme#type-scale).
 
 ## Pré-carregamentos
 

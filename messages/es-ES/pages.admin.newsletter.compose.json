@@ -27,5 +27,8 @@
     "description": "{count, plural, one {# suscriptor confirmado lo recibirá} other {# suscriptores confirmados lo recibirán}} por correo. Un número enviado no se puede retirar.",
     "cancel": "Seguir editando",
     "send": "Enviar ahora"
+  },
+  "feedback": {
+    "conflict": "Ya hay guardada una versión anterior de este número, así que tus cambios no se han guardado y ahora no se ha enviado nada. En «Números» puedes ver si esa versión se envió. Si no se envió, elige allí «Reanudar el envío»."
   }
 }

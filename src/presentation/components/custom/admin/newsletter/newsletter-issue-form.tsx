@@ -3,6 +3,7 @@ import { type JSX, useState } from "react"
 import { useForm } from "@tanstack/react-form"
 import { useSuspenseQuery } from "@tanstack/react-query"
 import { useTranslations } from "use-intl/react"
+import { v7 } from "uuid"
 
 import { validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
@@ -39,6 +40,7 @@ const NEW_ISSUE: NewsletterIssue["issueTexts"] = { body: { [I18N.DEFAULT_LOCALE]
 export const NewsletterIssueForm = (): JSX.Element => {
   const t = useTranslations("pages.admin.newsletter.compose")
   const [isConfirming, setIsConfirming] = useState(false)
+  const [issueId, setIssueId] = useState("")
 
   const recipients = useSuspenseQuery(newsletterSubscribersQuery).data.total
   const { isPending, send } = useNewIssueSending()
@@ -48,6 +50,10 @@ export const NewsletterIssueForm = (): JSX.Element => {
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: () => {
+      if (issueId.length === 0) {
+        setIssueId(v7())
+      }
+
       setIsConfirming(true)
     },
 
@@ -104,7 +110,7 @@ export const NewsletterIssueForm = (): JSX.Element => {
           <AlertDialogCancel>{t("confirm.cancel")}</AlertDialogCancel>
           <AlertDialogAction
             onPress={() => {
-              send(form.state.values)
+              send({ ...form.state.values, issueId })
             }}
           >
             {t("confirm.send")}

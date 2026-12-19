@@ -27,5 +27,8 @@
     "description": "{count, plural, one {# assinante confirmado vai recebê-la} other {# assinantes confirmados vão recebê-la}} por e-mail. Não é possível desfazer o envio.",
     "cancel": "Continuar editando",
     "send": "Enviar agora"
+  },
+  "feedback": {
+    "conflict": "Uma versão anterior desta edição já está salva, então suas alterações não foram salvas e nada foi enviado agora. Em “Edições” você vê se aquela versão foi enviada. Se não foi, escolha ali “Retomar envio”."
   }
 }

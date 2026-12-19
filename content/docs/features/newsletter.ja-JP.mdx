@@ -30,7 +30,7 @@ metaDescription: "管理画面の購読者一覧と CSV エクスポート、プ
 
 配信は `src/modules/newsletter-issue/use-cases/` の 2 つのサーバー関数で行います。
 
-1. `createNewsletterIssue` は、フォームの `useNewIssueSending`（`src/hooks/use-new-issue-sending.ts`）が最初の送信時に生成し、再試行のたびに使い回す ID で号を `newsletter_issue` に保存し、受信者を数えます。受信者は、ステータスが `subscribed` で、その時点より前に確認した購読者です。同じ ID でもう一度実行しても何も書き込みません。
+1. `createNewsletterIssue` は、号を ID 付きで `newsletter_issue` に保存し、受信者を数えます。受信者は、ステータスが `subscribed` で、その時点より前に確認した購読者です。ID は、確認ダイアログが最初に開いたときに `NewsletterIssueForm` が生成します。そのため、ダブルクリックしても、`useNewIssueSending`（`src/hooks/use-new-issue-sending.ts`）で再試行しても、同じ ID が送られます。同じ ID と同じ内容でもう一度実行しても何も書き込みません。同じ ID で内容が違う場合は `CONFLICT` を返し、フォームは、保存されているのは以前の内容であること、今回は何も配信されなかったこと、「配信履歴」タブの「**配信を再開**」でその内容を配信できることを説明します。
 2. `sendNewsletterIssue` は号を <RepositoryFact name="newsletterLeaseSeconds" unit="second" /> 確保し、`sendBatchEmails`（`src/integrations/resend/resend.utils.ts`）で <RepositoryFact name="newsletterBatchSize" /> 通のバッチを最大 <RepositoryFact name="newsletterBatchesPerStep" /> 個、Resend へのリクエストを 1 つずつ順に送ります。バッチごとに、最後に届けた購読者と送ったメールの数を記録します。進行状況を返し、号の配信が終わるまで `sendNewsletterIssueMutation` が繰り返し呼び出します。
 
 1 回のリクエストで送るメールは最大 <RepositoryFact name="newsletterStepRecipients" /> 通なので、リストがどれほど長くても各リクエストは Worker の制限内に収まり、リクエストを 1 つずつ送ることで Resend のレート制限も守れます。どちらの関数も、1 つのクライアントアドレスから 1 分あたり <RepositoryFact name="newsletterRateLimit" /> 回まで受け付けます。

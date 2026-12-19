@@ -27,5 +27,8 @@
     "description": "Numer trafi e-mailem do {count, plural, one {# potwierdzonego subskrybenta} few {# potwierdzonych subskrybentów} many {# potwierdzonych subskrybentów} other {# potwierdzonego subskrybenta}}. Wysłanego numeru nie da się cofnąć.",
     "cancel": "Wróć do edycji",
     "send": "Wyślij teraz"
+  },
+  "feedback": {
+    "conflict": "Wcześniejsza wersja tego numeru jest już zapisana, więc zmiany nie zostały zapisane i tym razem nic nie wysłano. W zakładce Numery widać, czy tamta wersja została wysłana. Jeśli nie, wybierz tam „Wznów wysyłkę”."
   }
 }

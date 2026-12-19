@@ -1,16 +1,19 @@
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
-import { and, count } from "drizzle-orm"
+import { and, count, eq } from "drizzle-orm"
 
 import { authorized, withRateLimit } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
+import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
+import { AppError } from "~/src/modules/_core/utils/errors"
 import { AUDIT_LOG_ACTION } from "~/src/modules/audit-log/audit-log.constants"
 import { recordRequestAuditEvent } from "~/src/modules/audit-log/use-cases/record-audit-event"
 import { issueAudience } from "~/src/modules/newsletter-issue/newsletter-issue.audience"
 import { NEWSLETTER_ISSUE_MUTATION_KEYS, NEWSLETTER_ISSUE_RATE_LIMIT } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import { newsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.schema"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
+import { hasSameTexts } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
 import { newsletterIssueZodSchemas } from "~/src/modules/newsletter-issue/newsletter-issue.zod"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 
@@ -33,6 +36,17 @@ export const createNewsletterIssue = createServerFn({ method: "POST" })
 
     if (created.length > 0) {
       await recordRequestAuditEvent({ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, actorId: auth.user.id, targetId: issueId })
+
+      return { issueId }
+    }
+
+    const saved = await db
+      .select({ body: newsletterIssue.body, subject: newsletterIssue.subject })
+      .from(newsletterIssue)
+      .where(eq(newsletterIssue.id, issueId))
+
+    if (!saved.some((stored) => hasSameTexts({ sent: { body, subject }, stored }))) {
+      throw new AppError(ERROR_CODES.CONFLICT)
     }
 
     return { issueId }

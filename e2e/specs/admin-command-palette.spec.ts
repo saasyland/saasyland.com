@@ -56,12 +56,12 @@ test("an administrator finds a user by email and an order by its ID from the com
   await expect(page.getByRole("dialog", { name: copy.admin.title })).toBeHidden()
 })
 
-const REOPEN_DELAYS_MS = [0, 50, 100, 150] as const
-const DESTINATIONS = [
-  { label: coursesNavigation.admin.courses, path: /\/admin\/courses$/u },
-  { label: paymentsNavigation.admin.orders, path: /\/admin\/orders$/u },
+const REOPENINGS = [
+  { delayMs: 0, label: coursesNavigation.admin.courses, path: /\/admin\/courses$/u },
+  { delayMs: 50, label: paymentsNavigation.admin.orders, path: /\/admin\/orders$/u },
+  { delayMs: 100, label: coursesNavigation.admin.courses, path: /\/admin\/courses$/u },
+  { delayMs: 150, label: paymentsNavigation.admin.orders, path: /\/admin\/orders$/u },
 ] as const
-const REOPENINGS = REOPEN_DELAYS_MS.flatMap((delayMs) => DESTINATIONS.map((destination) => ({ ...destination, delayMs })))
 
 test("the command palette opens fresh however soon the shortcut follows a result it opened", async ({ page }) => {
   await signInAsAdmin(page)

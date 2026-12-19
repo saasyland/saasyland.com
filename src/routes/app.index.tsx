@@ -10,11 +10,12 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { licenseSearchSchema } from "~/src/modules/license/license.zod"
 
+import { loadLicenseOverview } from "~/src/lib/license-overview"
 import { onlyDeclaredSearch } from "~/src/lib/search-params"
 import { pageHead } from "~/src/lib/seo"
 
 import { AppOverviewPending } from "~/src/presentation/components/custom/app/app-overview-pending"
-import { LicenseOverview, loadLicenseOverview } from "~/src/presentation/components/custom/app/license-overview"
+import { LicenseOverview } from "~/src/presentation/components/custom/app/license-overview"
 import { LicenseSummary } from "~/src/presentation/components/custom/app/license-summary"
 import { QuickStart } from "~/src/presentation/components/custom/app/quick-start"
 import { SupportPerks } from "~/src/presentation/components/custom/app/support-perks"
@@ -53,6 +54,7 @@ const STREAMED_SECTIONS: readonly ((context: StreamedSectionContext) => void)[] 
 
 export const Route = createFileRoute("/app/")({
   validateSearch: licenseSearchSchema,
+  search: { middlewares: [onlyDeclaredSearch(licenseSearchSchema)] },
   component: OverviewPage,
 
   loader: async ({ context }) => {
@@ -72,6 +74,5 @@ export const Route = createFileRoute("/app/")({
 
   head: pageHead(ROUTES.APP.INDEX),
   pendingComponent: AppOverviewPending,
-  search: { middlewares: [onlyDeclaredSearch(licenseSearchSchema)] },
   staticData: { namespaces: [NAMESPACE] },
 })

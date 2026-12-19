@@ -38,7 +38,7 @@ const LessonEditorPage = (): JSX.Element => {
 
   const lesson = findEditorLesson({ editor: data, lessonId })
 
-  if (lesson === undefined) {
+  if (!lesson) {
     return <DefaultNotFound />
   }
 
@@ -88,7 +88,7 @@ export const Route = createFileRoute("/admin/courses/$courseId_/lessons/$lessonI
     const data = await context.queryClient.query(courseEditorQuery({ courseId: params.courseId })).catch(rethrowAsNotFound)
 
     const lesson = findEditorLesson({ editor: data, lessonId: params.lessonId })
-    if (lesson === undefined) {
+    if (!lesson) {
       throw notFound()
     }
 

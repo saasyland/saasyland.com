@@ -83,7 +83,8 @@ vi.mock("~/src/presentation/components/custom/courses/course-progress-badge", ()
 }))
 vi.mock("~/src/presentation/components/custom/app/license-overview", () => ({
   LicenseOverview: () => <section aria-label={SUMMARY_SECTION} />,
-
+}))
+vi.mock("~/src/lib/license-overview", () => ({
   loadLicenseOverview: ({ queryClient }: { readonly queryClient: QueryClient }) =>
     queryClient.query({ queryFn: summaryRequest, queryKey: SUMMARY_QUERY_KEY, staleTime: "static" }),
 }))

@@ -81,6 +81,7 @@ const NAMESPACE = "pages.admin.settings"
 
 export const Route = createFileRoute("/admin/settings")({
   validateSearch: settingsSearchSchema,
+  search: { middlewares: [onlyDeclaredSearch(settingsSearchSchema), stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },
   component: SettingsPage,
 
   loader: async ({ context }) => {
@@ -99,6 +100,5 @@ export const Route = createFileRoute("/admin/settings")({
 
   head: pageHead(ROUTES.ADMIN.SETTINGS),
   pendingComponent: AdminSettingsPending,
-  search: { middlewares: [onlyDeclaredSearch(settingsSearchSchema), stripSearchParams({ tab: SETTINGS_TAB.PROFILE })] },
   staticData: { namespaces: [NAMESPACE] },
 })

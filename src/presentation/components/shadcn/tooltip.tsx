@@ -1,10 +1,9 @@
-import { type CSSProperties, Children, type ReactElement, type ReactNode, isValidElement } from "react"
+import { Children, type ReactElement, type ReactNode, isValidElement } from "react"
 
 import type { DOMAttributes } from "@react-types/shared"
 import {
   Focusable,
   OverlayArrow,
-  type OverlayArrowRenderProps,
   Tooltip as TooltipPrimitive,
   type TooltipProps as TooltipPrimitiveProps,
   type TooltipTriggerComponentProps,
@@ -14,29 +13,6 @@ import {
 import { cn } from "~/src/lib/cn"
 
 const TOOLTIP_OFFSET = 4
-
-const OVERLAY_ARROW_TRANSFORMS = {
-  bottom: "translate(-50%, calc(50% + 2px)) rotate(45deg)",
-  center: "translate(-50%, calc(-50% - 2px)) rotate(45deg)",
-  left: "translate(calc(-50% - 2px), -50%) rotate(45deg)",
-  right: "translate(calc(50% + 2px), -50%) rotate(45deg)",
-  top: "translate(-50%, calc(-50% - 2px)) rotate(45deg)",
-} as const
-
-type OverlayArrowStyleValues = OverlayArrowRenderProps & {
-  defaultStyle: CSSProperties
-}
-
-const getOverlayArrowStyle = ({ defaultStyle, placement: arrowPlacement }: OverlayArrowStyleValues): CSSProperties => {
-  const transform = arrowPlacement === null ? OVERLAY_ARROW_TRANSFORMS.top : OVERLAY_ARROW_TRANSFORMS[arrowPlacement]
-
-  return {
-    ...defaultStyle,
-    rotate: "0deg",
-    transform,
-    translate: "0 0",
-  }
-}
 
 const isFocusableTrigger = (node: ReactNode): node is ReactElement<DOMAttributes, string> => isValidElement(node)
 
@@ -74,10 +50,7 @@ const Tooltip = ({
     {...props}
   >
     {children}
-    <OverlayArrow
-      className="z-50 size-2.5 translate-y-[calc(-50%-2px)] rotate-45 rounded-sm bg-foreground fill-foreground"
-      style={getOverlayArrowStyle}
-    />
+    <OverlayArrow className="z-50 size-2.5 rotate-45 transform-none! rounded-sm bg-foreground fill-foreground data-[placement=bottom]:-translate-x-1/2 data-[placement=bottom]:translate-y-[calc(50%+2px)] data-[placement=left]:translate-x-[calc(-50%-2px)] data-[placement=left]:-translate-y-1/2 data-[placement=right]:translate-x-[calc(50%+2px)] data-[placement=right]:-translate-y-1/2 data-[placement=top]:-translate-x-1/2 data-[placement=top]:translate-y-[calc(-50%-2px)]" />
   </TooltipPrimitive>
 )
 

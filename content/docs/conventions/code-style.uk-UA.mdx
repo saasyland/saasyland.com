@@ -87,7 +87,7 @@ const UNINSTALLED_POLAR_SDK_OPTIONAL_PEERS = [/^@opentelemetry\//u, "ioredis"]
 
 - **Валідуйте замість тверджень.** Дані зі сховища, мережі чи запиту розбираються через Zod: `src/integrations/github/github.stars.ts` читає кешовану кількість зірок як `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, що є числом або `undefined`, а не здогадкою.
 - **Звужуйте тип через type guard.** `isRole` в `src/integrations/better-auth/auth.roles.ts` і `isSupportedLocale` в `src/integrations/use-intl/i18n.paths.ts` перетворюють `string` на union-тип за допомогою справжньої перевірки.
-- **Анотуйте, а не стверджуйте.** Надавайте значенню потрібний тип там, де його оголошено: сайдбар shadcn оголошує `SIDEBAR_MOBILE_STYLE: StyleWithCssVars`, тобто властивості CSS разом із власною властивістю сайдбара `--sidebar-width`, замість приведення об’єктного літерала.
+- **Анотуйте, а не стверджуйте.** Надавайте значенню потрібний тип там, де його оголошено: графік shadcn анотує `indicatorStyle` як властивості CSS разом із будь-якою власною властивістю, що починається з `--`, бо задає `--color-bg` і `--color-border`, замість приведення об’єктного літерала.
 - **Перевіряйте, а не перетворюйте.** `as const` і `satisfies` дозволені, бо ніколи не змінюють тип: `POLAR_ORDER_STATUS` закінчується на `as const satisfies Record<string, models.OrderStatus>`, тож статус Polar з помилкою в написанні не скомпілюється.
 - **Змінюйте структуру, коли контракт бібліотеки заважає.** Обгорніть значення в об’єкт, розділіть функцію або читайте з типізованого джерела замість приведення.
 

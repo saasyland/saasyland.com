@@ -98,7 +98,6 @@ const DropdownMenuItem = ({
   children,
   className,
   inset,
-  textValue,
   variant = "default",
   ...props
 }: MenuItemPrimitiveProps & {
@@ -112,7 +111,7 @@ const DropdownMenuItem = ({
     data-inset={inset}
     data-slot="dropdown-menu-item"
     data-variant={variant}
-    {...textValueProps({ children, textValue })}
+    {...textValueProps(children)}
     {...props}
   >
     {composeRenderProps(children, (renderedChildren, { isSelected, selectionMode }) => (
@@ -139,7 +138,6 @@ const DropdownMenuSubTrigger = ({
   children,
   className,
   inset,
-  textValue,
   ...props
 }: MenuItemPrimitiveProps & {
   inset?: boolean
@@ -151,7 +149,7 @@ const DropdownMenuSubTrigger = ({
     )}
     data-inset={inset}
     data-slot="dropdown-menu-sub-trigger"
-    {...textValueProps({ children, textValue })}
+    {...textValueProps(children)}
     {...props}
   >
     {composeRenderProps(children, (renderedChildren) => (

@@ -87,7 +87,7 @@ Never write `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ignore`
 
 - **Validate instead of asserting.** Data from storage, the network or a request is parsed with Zod: `src/integrations/github/github.stars.ts` reads the cached star count with `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, which is a number or `undefined`, never a guess.
 - **Narrow with a type guard.** `isRole` in `src/integrations/better-auth/auth.roles.ts` and `isSupportedLocale` in `src/integrations/use-intl/i18n.paths.ts` turn a `string` into a union with a real check.
-- **Annotate, do not assert.** Give a value the type it needs where it is declared: the shadcn sidebar declares `SIDEBAR_MOBILE_STYLE: StyleWithCssVars`, the CSS properties plus its `--sidebar-width` custom property, instead of casting the object literal.
+- **Annotate, do not assert.** Give a value the type it needs where it is declared: the shadcn chart annotates `indicatorStyle` as the CSS properties plus any `--` custom property, because it sets `--color-bg` and `--color-border`, instead of casting the object literal.
 - **Check, do not convert.** `as const` and `satisfies` are allowed because they never change a type: `POLAR_ORDER_STATUS` ends in `as const satisfies Record<string, models.OrderStatus>`, so a misspelled Polar status fails to compile.
 - **Restructure when a library contract fights you.** Wrap a value in an object, split a function, or read from a typed source rather than casting.
 

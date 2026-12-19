@@ -1,4 +1,4 @@
-import { type ComponentProps, type ReactNode, type RefObject, use, useCallback, useRef } from "react"
+import { type ComponentProps, type ReactNode, use, useCallback } from "react"
 
 import { CheckIcon, ChevronDownIcon, XIcon } from "lucide-react"
 import {
@@ -34,6 +34,7 @@ import {
 import { useTranslations } from "use-intl/react"
 
 import { cn } from "~/src/lib/cn"
+import { textValueProps } from "~/src/lib/text-value"
 
 import { Button } from "~/src/presentation/components/shadcn/button"
 import { InputGroup, InputGroupAddon, InputGroupButton, InputGroupInput } from "~/src/presentation/components/shadcn/input-group"
@@ -129,14 +130,12 @@ const ComboboxInput = ({
 const CONTENT_OFFSET = 6
 
 const ComboboxContent = ({
-  anchor,
   className,
   crossOffset = 0,
   offset = CONTENT_OFFSET,
   placement = "bottom",
   ...props
 }: Omit<PopoverProps, "className"> & {
-  anchor?: RefObject<Element | null>
   className?: string
 }) => (
   <PopoverPrimitive
@@ -148,7 +147,6 @@ const ComboboxContent = ({
     data-slot="combobox-content"
     offset={offset}
     placement={placement}
-    {...(anchor === undefined ? {} : { triggerRef: anchor })}
     {...props}
   />
 )
@@ -164,30 +162,26 @@ const ComboboxList = <TValue extends object>({ className, ...props }: Readonly<L
   />
 )
 
-const ComboboxItem = <TValue extends object>({ children, className, ...props }: Readonly<ListBoxItemProps<TValue>>) => {
-  const textValueProps = typeof children === "string" ? { textValue: children } : {}
-
-  return (
-    <ListBoxItemPrimitive
-      className={cn(
-        "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-focused:bg-accent data-focused:text-accent-foreground not-data-[variant=destructive]:data-focused:**:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
-        className,
-      )}
-      data-slot="combobox-item"
-      {...textValueProps}
-      {...props}
-    >
-      {composeRenderProps(children, (renderedChildren, { isSelected }) => (
-        <>
-          {renderedChildren}
-          <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
-            {isSelected && <CheckIcon className="pointer-events-none" />}
-          </span>
-        </>
-      ))}
-    </ListBoxItemPrimitive>
-  )
-}
+const ComboboxItem = <TValue extends object>({ children, className, ...props }: Readonly<ListBoxItemProps<TValue>>) => (
+  <ListBoxItemPrimitive
+    className={cn(
+      "relative flex w-full cursor-default items-center gap-2 rounded-sm py-1 pr-8 pl-1.5 text-sm outline-hidden select-none data-focused:bg-accent data-focused:text-accent-foreground not-data-[variant=destructive]:data-focused:**:text-accent-foreground data-highlighted:bg-accent data-highlighted:text-accent-foreground not-data-[variant=destructive]:data-highlighted:**:text-accent-foreground data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+      className,
+    )}
+    data-slot="combobox-item"
+    {...textValueProps(children)}
+    {...props}
+  >
+    {composeRenderProps(children, (renderedChildren, { isSelected }) => (
+      <>
+        {renderedChildren}
+        <span className="pointer-events-none absolute right-2 flex size-4 items-center justify-center">
+          {isSelected && <CheckIcon className="pointer-events-none" />}
+        </span>
+      </>
+    ))}
+  </ListBoxItemPrimitive>
+)
 
 const ComboboxGroup = <TValue extends object>({ className, ...props }: Readonly<ListBoxSectionProps<TValue>>) => (
   <ListBoxSectionPrimitive className={cn(className)} data-slot="combobox-group" {...props} />
@@ -300,8 +294,6 @@ const ComboboxChipsInput = ({ className, onKeyDown, ...props }: Readonly<InputPr
   )
 }
 
-const useComboboxAnchor = (): RefObject<HTMLDivElement | null> => useRef<HTMLDivElement | null>(null)
-
 export { ComboBox as Combobox, Collection as ComboboxCollection } from "react-aria-components"
 
 export {
@@ -319,5 +311,4 @@ export {
   ComboboxSeparator,
   ComboboxTrigger,
   ComboboxValue,
-  useComboboxAnchor,
 }

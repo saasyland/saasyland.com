@@ -87,7 +87,7 @@ Schreibe niemals `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ig
 
 - **Validieren statt behaupten.** Daten aus dem Speicher, dem Netzwerk oder einer Anfrage werden mit Zod geparst: `src/integrations/github/github.stars.ts` liest die zwischengespeicherte Anzahl der Sterne mit `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, was eine Zahl oder `undefined` ergibt, niemals eine Vermutung.
 - **Mit einem Type-Guard eingrenzen.** `isRole` in `src/integrations/better-auth/auth.roles.ts` und `isSupportedLocale` in `src/integrations/use-intl/i18n.paths.ts` machen aus einem `string` mit einer echten Prüfung eine Union.
-- **Annotieren, nicht behaupten.** Gib einem Wert den Typ, den er braucht, dort, wo er deklariert wird: Die shadcn-Sidebar deklariert `SIDEBAR_MOBILE_STYLE: StyleWithCssVars`, die CSS-Eigenschaften plus ihre Custom Property `--sidebar-width`, statt das Objektliteral zu casten.
+- **Annotieren, nicht behaupten.** Gib einem Wert den Typ, den er braucht, dort, wo er deklariert wird: Das shadcn-Diagramm annotiert `indicatorStyle` als die CSS-Eigenschaften plus beliebige Custom Properties mit `--`, weil es `--color-bg` und `--color-border` setzt, statt das Objektliteral zu casten.
 - **Prüfen, nicht umwandeln.** `as const` und `satisfies` sind erlaubt, weil sie einen Typ nie verändern: `POLAR_ORDER_STATUS` endet mit `as const satisfies Record<string, models.OrderStatus>`, sodass ein falsch geschriebener Polar-Status nicht kompiliert.
 - **Umstrukturieren, wenn der Vertrag einer Bibliothek dagegenhält.** Packe einen Wert in ein Objekt, teile eine Funktion auf oder lies aus einer typisierten Quelle, statt zu casten.
 

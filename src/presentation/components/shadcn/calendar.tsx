@@ -18,19 +18,18 @@ import {
   type DateValue,
   type RangeCalendarProps,
 } from "react-aria-components"
-import type { CalendarHeadingProps, CalendarYearPickerProps } from "react-aria/useCalendar"
+import type { CalendarHeadingProps } from "react-aria/useCalendar"
 
 import { cn } from "~/src/lib/cn"
 
 import { Button, buttonVariants } from "~/src/presentation/components/shadcn/button"
 import { CalendarPickerSelect } from "~/src/presentation/components/shadcn/calendar-picker-select"
 
-const DEFAULT_VISIBLE_MONTH_COUNT = 1
-
 type HeaderFormat = NonNullable<CalendarHeadingProps["format"]>
-type YearFormat = NonNullable<CalendarYearPickerProps["format"]>
 
-type CalendarRenderCell = (renderProps: CalendarCellRenderProps & { defaultChildren: ReactNode | undefined }) => ReactNode
+const DEFAULT_VISIBLE_MONTH_COUNT = 1
+const DEFAULT_HEADER_FORMAT: HeaderFormat = {}
+const DEFAULT_PICKER_MONTH_FORMAT = "short"
 
 const CALENDAR_DAY_BUTTON_CLASSNAME = cn(
   buttonVariants({ size: "icon", variant: "ghost" }),
@@ -67,21 +66,13 @@ const cellVariants = cva(
   },
 )
 
-const toYearFormat = ({ era, year }: HeaderFormat = {}): YearFormat | undefined => {
-  if (era === undefined && year === undefined) {
-    return
-  }
-
-  return { ...(era !== undefined && { era }), ...(year !== undefined && { year }) }
-}
-
 interface CalendarExtraProps {
-  buttonVariant?: ComponentProps<typeof Button>["variant"] | undefined
-  captionLayout?: "label" | "dropdown" | undefined
-  headerFormat?: HeaderFormat | undefined
-  numberOfMonths?: number | undefined
-  renderCell?: CalendarRenderCell | undefined
-  showWeekNumber?: boolean | undefined
+  buttonVariant?: ComponentProps<typeof Button>["variant"]
+  captionLayout?: "label" | "dropdown"
+  headerFormat?: HeaderFormat
+  numberOfMonths?: number
+  renderCell?: (renderProps: CalendarCellRenderProps & { defaultChildren: ReactNode }) => ReactNode
+  showWeekNumber?: boolean
 }
 
 const Calendar = <TValue extends DateValue, TSelectionMode extends "single" | "multiple" = "single">(
@@ -117,13 +108,13 @@ const RangeCalendar = <TValue extends DateValue>(props: RangeCalendarProps<TValu
 const CalendarInner = ({
   buttonVariant = "ghost",
   captionLayout = "label",
-  headerFormat,
+  headerFormat = DEFAULT_HEADER_FORMAT,
   isRange = false,
   numberOfMonths = DEFAULT_VISIBLE_MONTH_COUNT,
   renderCell,
   showWeekNumber = false,
 }: CalendarExtraProps & {
-  isRange?: boolean | undefined
+  isRange?: boolean
 }) => (
   <div className="relative flex flex-col gap-4 md:flex-row">
     <header className="absolute inset-x-0 top-0 flex w-full items-center justify-between gap-1">
@@ -139,16 +130,14 @@ const CalendarInner = ({
         <div className="flex h-(--cell-size) w-full items-center justify-center gap-1 px-(--cell-size)">
           {captionLayout === "dropdown" && (
             <>
-              <MonthDropdown format={headerFormat} />
-              <YearDropdown format={headerFormat} />
+              <CalendarMonthPicker format={headerFormat.month ?? DEFAULT_PICKER_MONTH_FORMAT}>
+                {(picker) => <CalendarPickerSelect {...picker} />}
+              </CalendarMonthPicker>
+              <CalendarYearPicker format={headerFormat}>{(picker) => <CalendarPickerSelect {...picker} />}</CalendarYearPicker>
             </>
           )}
-          {captionLayout !== "dropdown" && (
-            <CalendarHeading
-              className="text-sm font-medium select-none"
-              offset={{ months: monthIndex }}
-              {...(headerFormat !== undefined && { format: headerFormat })}
-            />
+          {captionLayout === "label" && (
+            <CalendarHeading className="text-sm font-medium select-none" format={headerFormat} offset={{ months: monthIndex }} />
           )}
         </div>
         <CalendarGrid className="w-full border-collapse" offset={{ months: monthIndex }}>
@@ -168,7 +157,7 @@ const CalendarInner = ({
                     data-range-start={renderProps.isSelectionStart && isRange}
                     data-selected-single={renderProps.isSelected && !isRange}
                   >
-                    {renderCell === undefined ? renderProps.defaultChildren : renderCell(renderProps)}
+                    {renderCell ? renderCell(renderProps) : renderProps.defaultChildren}
                   </div>
                 )}
               </CalendarCell>
@@ -179,21 +168,5 @@ const CalendarInner = ({
     ))}
   </div>
 )
-
-const MonthDropdown = ({ format }: Readonly<{ format?: HeaderFormat | undefined }>) => (
-  <CalendarMonthPicker {...(format?.month !== undefined && { format: format.month })}>
-    {(picker) => <CalendarPickerSelect {...picker} />}
-  </CalendarMonthPicker>
-)
-
-const YearDropdown = ({ format }: Readonly<{ format?: HeaderFormat | undefined }>) => {
-  const yearFormat = toYearFormat(format)
-
-  return (
-    <CalendarYearPicker {...(yearFormat !== undefined && { format: yearFormat })}>
-      {(picker) => <CalendarPickerSelect {...picker} />}
-    </CalendarYearPicker>
-  )
-}
 
 export { Calendar, RangeCalendar }

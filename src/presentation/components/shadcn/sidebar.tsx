@@ -1,15 +1,4 @@
-import {
-  type CSSProperties,
-  type ComponentProps,
-  type ElementType,
-  type HTMLAttributes,
-  createContext,
-  use,
-  useCallback,
-  useEffect,
-  useMemo,
-  useState,
-} from "react"
+import { type ComponentProps, type ElementType, type HTMLAttributes, createContext, use, useCallback, useMemo, useState } from "react"
 
 import { createLink } from "@tanstack/react-router"
 import { type VariantProps, cva } from "class-variance-authority"
@@ -19,6 +8,7 @@ import { useTranslations } from "use-intl/react"
 
 import { SECONDS_PER_DAY } from "~/src/modules/_core/constants/time"
 
+import { useKeyboardShortcut } from "~/src/hooks/use-keyboard-shortcut"
 import { useIsMobile } from "~/src/hooks/use-mobile"
 
 import { SIDEBAR_COOKIE } from "~/src/presentation/theme/sidebar"
@@ -34,21 +24,7 @@ import { Skeleton } from "~/src/presentation/components/shadcn/skeleton"
 import { Tooltip, TooltipTrigger } from "~/src/presentation/components/shadcn/tooltip"
 
 const SIDEBAR_COOKIE_MAX_AGE = SECONDS_PER_DAY * SIDEBAR_COOKIE.DAYS
-const SIDEBAR_WIDTH = "16rem"
-const SIDEBAR_WIDTH_MOBILE = "18rem"
-const SIDEBAR_WIDTH_ICON = "3rem"
 const SIDEBAR_KEYBOARD_SHORTCUT = "b"
-
-type StyleWithCssVars = CSSProperties & Record<`--${string}`, string>
-
-const SIDEBAR_WRAPPER_STYLE: StyleWithCssVars = {
-  "--sidebar-width": SIDEBAR_WIDTH,
-  "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-}
-
-const SIDEBAR_MOBILE_STYLE: StyleWithCssVars = {
-  "--sidebar-width": SIDEBAR_WIDTH_MOBILE,
-}
 
 interface SidebarContextProps {
   isMobile: boolean
@@ -62,9 +38,12 @@ interface SidebarContextProps {
 
 const SidebarContext = createContext<SidebarContextProps | undefined>(undefined)
 
+const isSidebarShortcut = (event: KeyboardEvent): boolean => event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)
+
 const useSidebar = () => {
   const context = use(SidebarContext)
-  if (context === undefined) {
+
+  if (!context) {
     throw new Error("useSidebar must be used within a SidebarProvider.")
   }
 
@@ -77,7 +56,6 @@ const SidebarProvider = ({
   defaultOpen = true,
   onOpenChange: setOpenProp,
   open: openProp,
-  style,
   ...props
 }: ComponentProps<"div"> & {
   defaultOpen?: boolean
@@ -113,20 +91,7 @@ const SidebarProvider = ({
     setOpen((isOpen) => !isOpen)
   }, [isMobile, setOpen])
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === SIDEBAR_KEYBOARD_SHORTCUT && (event.metaKey || event.ctrlKey)) {
-        event.preventDefault()
-        toggleSidebar()
-      }
-    }
-
-    globalThis.addEventListener("keydown", handleKeyDown)
-
-    return () => {
-      globalThis.removeEventListener("keydown", handleKeyDown)
-    }
-  }, [toggleSidebar])
+  useKeyboardShortcut({ isShortcut: isSidebarShortcut, onPress: toggleSidebar })
 
   const state = open ? "expanded" : "collapsed"
 
@@ -143,23 +108,14 @@ const SidebarProvider = ({
     [isMobile, open, openMobile, setOpen, state, toggleSidebar],
   )
 
-  const wrapperStyle = useMemo(() => {
-    if (style === undefined) {
-      return SIDEBAR_WRAPPER_STYLE
-    }
-
-    return {
-      ...SIDEBAR_WRAPPER_STYLE,
-      ...style,
-    }
-  }, [style])
-
   return (
     <SidebarContext value={contextValue}>
       <div
-        className={cn("group/sidebar-wrapper flex min-h-svh w-full has-data-[variant=inset]:bg-sidebar", className)}
+        className={cn(
+          "group/sidebar-wrapper flex min-h-svh w-full [--sidebar-width-icon:--spacing(12)] [--sidebar-width:--spacing(64)] has-data-[variant=inset]:bg-sidebar",
+          className,
+        )}
         data-slot="sidebar-wrapper"
-        style={wrapperStyle}
         {...props}
       >
         {children}
@@ -199,12 +155,11 @@ const Sidebar = ({
   if (isMobile) {
     return (
       <Sheet
-        className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [&>button]:hidden"
+        className="w-(--sidebar-width) bg-sidebar p-0 text-sidebar-foreground [--sidebar-width:--spacing(72)] [&>button]:hidden"
         isOpen={openMobile}
         onOpenChange={setOpenMobile}
         showCloseButton={false}
         side={side}
-        style={SIDEBAR_MOBILE_STYLE}
       >
         <SheetHeader className="sr-only">
           <SheetTitle>{t("title")}</SheetTitle>
@@ -424,12 +379,12 @@ const SidebarMenuButton = ({
   className,
   isActive = false,
   size = "default",
-  tooltip,
+  tooltip = "",
   variant = "default",
   ...props
 }: SidebarButtonProps & {
   isActive?: boolean
-  tooltip?: string | ComponentProps<typeof Tooltip>
+  tooltip?: string
 } & VariantProps<typeof sidebarMenuButtonVariants>) => {
   const { isMobile, state } = useSidebar()
 
@@ -444,23 +399,14 @@ const SidebarMenuButton = ({
     />
   )
 
-  if (tooltip === undefined) {
+  if (tooltip.length === 0) {
     return button
-  }
-
-  if (typeof tooltip === "string") {
-    return (
-      <TooltipTrigger isDisabled={state !== "collapsed" || isMobile}>
-        {button}
-        <Tooltip placement="right">{tooltip}</Tooltip>
-      </TooltipTrigger>
-    )
   }
 
   return (
     <TooltipTrigger isDisabled={state !== "collapsed" || isMobile}>
       {button}
-      <Tooltip placement="right" {...tooltip} />
+      <Tooltip placement="right">{tooltip}</Tooltip>
     </TooltipTrigger>
   )
 }

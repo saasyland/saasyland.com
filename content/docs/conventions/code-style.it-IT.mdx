@@ -87,7 +87,7 @@ Non scrivere mai `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-ig
 
 - **Valida invece di asserire.** I dati provenienti dallo storage, dalla rete o da una richiesta vengono analizzati con Zod: `src/integrations/github/github.stars.ts` legge il numero di stelle in cache con `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, che è un numero o `undefined`, mai un’ipotesi.
 - **Restringi con un type guard.** `isRole` in `src/integrations/better-auth/auth.roles.ts` e `isSupportedLocale` in `src/integrations/use-intl/i18n.paths.ts` trasformano una `string` in una union con un controllo reale.
-- **Annota, non asserire.** Dai a un valore il tipo di cui ha bisogno dove viene dichiarato: la sidebar di shadcn dichiara `SIDEBAR_MOBILE_STYLE: StyleWithCssVars`, le proprietà CSS più la sua proprietà personalizzata `--sidebar-width`, invece di fare un cast dell’oggetto letterale.
+- **Annota, non asserire.** Dai a un valore il tipo di cui ha bisogno dove viene dichiarato: il grafico di shadcn annota `indicatorStyle` come le proprietà CSS più qualsiasi proprietà personalizzata con `--`, perché imposta `--color-bg` e `--color-border`, invece di fare un cast dell’oggetto letterale.
 - **Verifica, non convertire.** `as const` e `satisfies` sono ammessi perché non cambiano mai un tipo: `POLAR_ORDER_STATUS` termina con `as const satisfies Record<string, models.OrderStatus>`, quindi uno stato di Polar scritto male non compila.
 - **Ristruttura quando il contratto di una libreria ti ostacola.** Avvolgi un valore in un oggetto, dividi una funzione o leggi da una sorgente tipizzata invece di fare un cast.
 

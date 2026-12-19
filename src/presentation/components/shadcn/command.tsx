@@ -1,10 +1,9 @@
-import type { CSSProperties, ComponentProps, HTMLAttributes, ReactNode } from "react"
+import type { CSSProperties, ComponentProps, HTMLAttributes, PropsWithChildren, ReactNode } from "react"
 
 import { CheckIcon, SearchIcon } from "lucide-react"
 import {
   Autocomplete,
   type AutocompleteProps,
-  Collection,
   Header,
   Input,
   type InputProps,
@@ -120,20 +119,17 @@ const CommandEmpty = ({ className, ...props }: ComponentProps<"div">) => (
   <div className={cn("py-6 text-center text-sm", className)} data-slot="command-empty" {...props} />
 )
 
-const CommandGroup = <TValue extends object>({
+const CommandGroup = ({
   children,
   className,
   heading,
-  items,
   ...props
-}: MenuSectionProps<TValue> & {
-  heading: string
-}) => (
+}: PropsWithChildren<Omit<MenuSectionProps<object>, "children" | "items"> & { heading: string }>) => (
   <MenuSection className={cn("overflow-hidden p-1 text-foreground", className)} data-slot="command-group" {...props}>
     <Header className="px-2 py-1.5 text-label text-muted-foreground" data-slot="command-group-heading">
       {heading}
     </Header>
-    <Collection {...(items === undefined ? {} : { items })}>{children}</Collection>
+    {children}
   </MenuSection>
 )
 
@@ -141,14 +137,14 @@ const CommandSeparator = ({ className, ...props }: Readonly<SeparatorProps>) => 
   <Separator className={cn("-mx-1 h-px bg-border", className)} data-slot="command-separator" {...props} />
 )
 
-const CommandItem = <TValue extends object>({ children, className, textValue, ...props }: Readonly<MenuItemProps<TValue>>) => (
+const CommandItem = <TValue extends object>({ children, className, ...props }: Readonly<MenuItemProps<TValue>>) => (
   <MenuItem
     className={cn(
       "group/command-item relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-hidden select-none data-focused:bg-muted data-focused:text-foreground data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50 data-selected:bg-muted data-selected:text-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 data-focused:*:[svg]:text-foreground data-selected:*:[svg]:text-foreground",
       className,
     )}
     data-slot="command-item"
-    {...textValueProps({ children, textValue })}
+    {...textValueProps(children)}
     {...props}
   >
     {composeRenderProps(children, (renderedChildren) => (

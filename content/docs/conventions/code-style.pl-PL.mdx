@@ -87,7 +87,7 @@ Nigdy nie pisz `oxlint-disable`, `eslint-disable`, `@ts-expect-error`, `@ts-igno
 
 - **Waliduj zamiast stosować asercje typów.** Dane z magazynu danych, z sieci lub z żądania parsuje Zod: `src/integrations/github/github.stars.ts` odczytuje zapisaną w cache liczbę gwiazdek przez `cachedStarCountSchema.safeParse(await env.CACHE.get(CACHE_KEY, "json")).data?.count`, co daje liczbę albo `undefined`, nigdy domysł.
 - **Zawężaj strażnikiem typu.** `isRole` w `src/integrations/better-auth/auth.roles.ts` i `isSupportedLocale` w `src/integrations/use-intl/i18n.paths.ts` zawężają `string` do unii prawdziwym sprawdzeniem.
-- **Podaj typ, zamiast go wymuszać.** Nadaj wartości potrzebny jej typ tam, gdzie jest deklarowana: pasek boczny shadcn deklaruje `SIDEBAR_MOBILE_STYLE: StyleWithCssVars`, czyli właściwości CSS wraz z jego niestandardową właściwością `--sidebar-width`, zamiast rzutować literał obiektu.
+- **Podaj typ, zamiast go wymuszać.** Nadaj wartości potrzebny jej typ tam, gdzie jest deklarowana: wykres shadcn podaje dla `indicatorStyle` typ łączący właściwości CSS z dowolną właściwością niestandardową zaczynającą się od `--`, bo ustawia `--color-bg` i `--color-border`, zamiast rzutować literał obiektu.
 - **Sprawdzaj, nie konwertuj.** `as const` i `satisfies` są dozwolone, ponieważ nigdy nie zmieniają typu: `POLAR_ORDER_STATUS` kończy się na `as const satisfies Record<string, models.OrderStatus>`, więc literówka w statusie Polara nie przejdzie kompilacji.
 - **Przebuduj kod, gdy kontrakt biblioteki stawia opór.** Opakuj wartość w obiekt, podziel funkcję lub odczytaj dane z typowanego źródła zamiast rzutować.
 

@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, createContext, use, useMemo } from "react"
+import { type ReactNode, createContext, use, useMemo } from "react"
 
 import { type VariantProps } from "class-variance-authority"
 import {
@@ -15,16 +15,10 @@ import { toggleVariants } from "~/src/presentation/components/shadcn/toggle"
 const DEFAULT_SPACING = 2
 
 type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & {
-  orientation?: "horizontal" | "vertical"
-  spacing?: number
+  spacing: 0 | typeof DEFAULT_SPACING
 }
 
-const ToggleGroupContext = createContext<ToggleGroupContextValue>({
-  orientation: "horizontal",
-  size: "default",
-  spacing: DEFAULT_SPACING,
-  variant: "default",
-})
+const ToggleGroupContext = createContext<ToggleGroupContextValue>({ spacing: DEFAULT_SPACING })
 
 const ToggleGroup = ({
   children,
@@ -35,32 +29,15 @@ const ToggleGroup = ({
   variant,
   ...props
 }: Omit<ToggleButtonGroupProps, "children"> &
-  VariantProps<typeof toggleVariants> & {
+  Partial<ToggleGroupContextValue> & {
     children?: ReactNode
-    orientation?: "horizontal" | "vertical"
-    spacing?: number
   }) => {
-  const contextValue = useMemo(
-    (): ToggleGroupContextValue => ({
-      orientation,
-      size,
-      spacing,
-      variant,
-    }),
-    [orientation, size, spacing, variant],
-  )
-
-  const gapStyle = useMemo(
-    (): CSSProperties & Record<`--${string}`, string> => ({
-      "--gap": `calc(var(--spacing) * ${String(spacing)})`,
-    }),
-    [spacing],
-  )
+  const contextValue = useMemo((): ToggleGroupContextValue => ({ size, spacing, variant }), [size, spacing, variant])
 
   return (
     <ToggleGroupPrimitive
       className={cn(
-        "group/toggle-group flex w-fit flex-row items-center gap-(--gap) rounded-md data-vertical:flex-col data-vertical:items-stretch",
+        "group/toggle-group flex w-fit flex-row items-center gap-2 rounded-md data-[spacing=0]:gap-0 data-vertical:flex-col data-vertical:items-stretch",
         className,
       )}
       data-size={size}
@@ -68,7 +45,6 @@ const ToggleGroup = ({
       data-spacing={spacing}
       data-variant={variant}
       orientation={orientation}
-      style={gapStyle}
       {...props}
     >
       <ToggleGroupContext value={contextValue}>{children}</ToggleGroupContext>

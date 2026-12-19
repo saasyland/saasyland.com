@@ -1,3 +1,5 @@
+import { isDeepStrictEqual } from "node:util"
+
 import type { APIRequestContext, Browser, BrowserContext, Locator, Page } from "@playwright/test"
 
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
@@ -12,7 +14,7 @@ import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtu
 import { totpCode } from "~/e2e/fixtures/totp"
 import { signInThroughTheApi, turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
 import { AuthPage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage, recordRenderedLocations, RENDERED_LOCATION_KEY } from "~/e2e/pages/base-page"
 import twoFactorSetupMessages from "~/messages/en-US/pages.auth.two-factor-setup.json" with { type: "json" }
 import { SETTINGS_TAB, type SettingsTab } from "~/src/data/auth"
 import { ownAddress } from "~/e2e/fixtures/address"
@@ -77,6 +79,33 @@ const saveBusinessProfile = async ({ page, profile }: { readonly page: Page; rea
   await page.getByRole("button", { name: business.save }).click()
   await expect(page.getByText(business.saved)).toBeVisible()
 }
+
+const readBusinessProfile = async (page: Page): Promise<BusinessProfileValues> => {
+  const fields = businessFields(page)
+
+  return { address: await fields.address.inputValue(), name: await fields.name.inputValue(), supportEmail: await fields.supportEmail.inputValue() }
+}
+
+const openBusinessSettings = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
+  await page.goto(`${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  await appPage.waitForAppReady()
+}
+
+const businessTest = test.extend<{ originalBusinessProfile: BusinessProfileValues }>({
+  originalBusinessProfile: async ({ appPage, authPage, page }, runWith) => {
+    await authPage.signIn(admin.email)
+    await expect(page).toHaveURL(ADMIN_HOME)
+    await openBusinessSettings({ appPage, page })
+    const original = await readBusinessProfile(page)
+
+    await runWith(original)
+
+    await openBusinessSettings({ appPage, page })
+    if (!isDeepStrictEqual(await readBusinessProfile(page), original)) {
+      await saveBusinessProfile({ page, profile: original })
+    }
+  },
+})
 
 const twoFactorEmails = new Set<string>(TWO_FACTOR_TEST_EMAILS)
 
@@ -281,25 +310,15 @@ test.describe("admin security settings", () => {
   })
 })
 
-test.describe("admin business settings", () => {
-  test("the admin saves the business profile, and uploads, replaces and removes its logo", async ({ appPage, authPage, page }) => {
+businessTest.describe("admin business settings", () => {
+  businessTest("the admin saves the business profile, and uploads, replaces and removes its logo", async ({ appPage, originalBusinessProfile: original, page }) => {
     const suffix = crypto.randomUUID().slice(0, 8)
     const profile = {
       address: `${suffix} Example Street\n00-001 Warsaw`,
       name: `Example Studio ${suffix}`,
       supportEmail: `support.${suffix}@example.test`,
     }
-    await authPage.signIn(admin.email)
-    await expect(page).toHaveURL(ADMIN_HOME)
-    await page.goto(`${ROUTES.ADMIN.SETTINGS}?tab=${SETTINGS_TAB.BUSINESS}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
-
     const fields = businessFields(page)
-    const original = {
-      address: await fields.address.inputValue(),
-      name: await fields.name.inputValue(),
-      supportEmail: await fields.supportEmail.inputValue(),
-    }
     await saveBusinessProfile({ page, profile })
 
     await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })

@@ -102,6 +102,10 @@ export const CONTENT_FLOWS = [
       },
       {
         spec: "content.spec.ts",
+        title: "the changelog pager marks the page it is on and leads to the newer and older pages, on the first, a middle and the last page",
+      },
+      {
+        spec: "content.spec.ts",
         title: "a link to a day of the changelog, or to the page each day had, opens the changelog page that holds that day at that day",
       },
       { spec: "content.spec.ts", title: "every day in the first page's list of all days opens the changelog page that holds it, at that day" },

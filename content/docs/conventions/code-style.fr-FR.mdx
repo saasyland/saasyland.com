@@ -103,7 +103,7 @@ export const authSearchSchema = zod.object({
 
 ## Ternaires et retours anticipés
 
-Un ternaire tient sur une ligne, comme `{t(course === undefined ? "create" : "save")}` dans `course-form.tsx`. Tout ce qui est plus long, ainsi que tout choix entre deux morceaux de JSX, devient un retour anticipé, une paire de conditions `&&` ou un petit composant ; une classe conditionnelle devient `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` fait échouer tout ternaire qui s’étend sur plusieurs lignes, y compris celui que le formateur a coupé parce qu’il dépassait la largeur de ligne. `src/routes/auth.reset-password.tsx` affiche ses deux états avec deux conditions :
+Un ternaire tient sur une ligne, comme `{t(course ? "save" : "create")}` dans `course-form.tsx`. Tout ce qui est plus long, ainsi que tout choix entre deux morceaux de JSX, devient un retour anticipé, une paire de conditions `&&` ou un petit composant ; une classe conditionnelle devient `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` fait échouer tout ternaire qui s’étend sur plusieurs lignes, y compris celui que le formateur a coupé parce qu’il dépassait la largeur de ligne. `src/routes/auth.reset-password.tsx` affiche ses deux états avec deux conditions :
 
 ```tsx
 {hasValidToken && <ResetPasswordForm token={token} />}

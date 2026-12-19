@@ -41,7 +41,7 @@ L’area dei contenuti scorre al posto della finestra, quindi porta `data-page-s
 ## Astrazioni minime
 
 - **Un solo meccanismo evidente per ogni aspetto.** Chiama direttamente la libreria: `toast.error(...)` da `sonner`, `hasPermission(...)` da `auth.access.ts`, il `Button` di shadcn. Non aggiungere una facciata, una factory, un provider o un componente wrapper che si limita a inoltrare le props o a rinominarle.
-- **Astrai al terzo utilizzo, non al primo.** Un helper si guadagna il suo posto quando almeno tre punti di chiamata condividono una logica non banale, e si trova nell’unico file che possiede quell’aspetto. `course-fields.tsx` esiste perché il form del corso, la finestra di dialogo del capitolo e quella della lezione rendono lo stesso campo di testo localizzato con la stessa visualizzazione della validazione.
+- **Astrai al terzo utilizzo, non al primo.** Un helper si guadagna il suo posto quando almeno tre punti di chiamata condividono una logica non banale, e si trova nell’unico file che possiede quell’aspetto. `course-text-field.tsx` esiste perché il form del corso, la finestra di dialogo del capitolo e quella della lezione rendono lo stesso campo di testo localizzato con la stessa visualizzazione della validazione.
 - **Elimina prima di estendere.** Quando un meccanismo non giustifica più la sua esistenza, rimuovilo invece di aggiungergli opzioni. Opzioni, props e parametri speculativi «per dopo» non si aggiungono.
 - **Nessun meccanismo cosmetico.** Costanti o helper il cui unico scopo è sembrare ordinati, come un builder per una sola emoji o una prop `className` per un solo punto di chiamata, non si aggiungono.
 

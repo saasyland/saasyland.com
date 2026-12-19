@@ -60,7 +60,7 @@ Os erros seguem a regra de recompensar cedo e punir tarde:
 
 ### Campos [#fields]
 
-Cada campo é um `Field` do shadcn cujo estado inválido vem de `isFieldInvalid`. De `course-fields.tsx`:
+Cada campo é um `Field` do shadcn cujo estado inválido vem de `isFieldInvalid`. De `course-text-field.tsx`:
 
 ```tsx
 <Field data-invalid={isFieldInvalid(field)}>
@@ -68,7 +68,6 @@ Cada campo é um `Field` do shadcn cujo estado inválido vem de `isFieldInvalid`
   <Input
     aria-describedby={`${id}-error`}
     aria-invalid={isFieldInvalid(field)}
-    className={cn({ "font-mono": isCode })}
     id={id}
     lang={lang}
     name={field.name}
@@ -77,8 +76,9 @@ Cada campo é um `Field` do shadcn cujo estado inválido vem de `isFieldInvalid`
       field.handleChange(event.target.value)
     }}
     value={field.state.value ?? ""}
+    {...props}
   />
-  <FieldMessage field={field} id={id} />
+  <CourseFieldError field={field} fieldId={id} />
 </Field>
 ```
 

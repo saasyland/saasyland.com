@@ -42,7 +42,7 @@ El área de contenido se desplaza en lugar de la ventana, así que lleva `data-p
 ## Abstracciones mínimas
 
 - **Un único mecanismo evidente por responsabilidad.** Llama directamente a la biblioteca: `toast.error(...)` de `sonner`, `hasPermission(...)` de `auth.access.ts`, el `Button` de shadcn. No añadas una fachada, una factoría, un proveedor ni un componente envoltorio que solo reenvíe props o les cambie el nombre.
-- **Abstrae en el tercer uso, no en el primero.** Un helper se gana su sitio cuando al menos tres puntos de llamada comparten una lógica que no es trivial, y vive en el único archivo que es dueño de esa responsabilidad. `course-fields.tsx` existe porque el formulario del curso, el diálogo de capítulo y el diálogo de lección renderizan el mismo campo de texto localizado con la misma presentación de la validación.
+- **Abstrae en el tercer uso, no en el primero.** Un helper se gana su sitio cuando al menos tres puntos de llamada comparten una lógica que no es trivial, y vive en el único archivo que es dueño de esa responsabilidad. `course-text-field.tsx` existe porque el formulario del curso, el diálogo de capítulo y el diálogo de lección renderizan el mismo campo de texto localizado con la misma presentación de la validación.
 - **Elimina antes de ampliar.** Cuando un mecanismo ya no compensa, elimínalo en lugar de añadirle opciones. No se añaden opciones, props ni parámetros especulativos «para más adelante».
 - **Nada de maquinaria cosmética.** No se añaden constantes ni helpers cuya única función sea parecer ordenados, como un constructor para un solo emoji o una prop `className` para un único punto de llamada.
 

@@ -5,7 +5,7 @@ import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
 import { preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
-import { AdminCourseSectionPending } from "~/src/presentation/components/custom/admin/courses-pending"
+import { AdminCourseSectionPending } from "~/src/presentation/components/custom/admin/courses/admin-course-section-pending"
 
 const NAMESPACES = ["course.validations", "pages.admin.courses"] as const
 

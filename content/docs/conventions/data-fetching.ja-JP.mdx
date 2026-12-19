@@ -124,7 +124,7 @@ const update = useMutation({
 
 - **サーバーが返したデータ。** `replace-license-key-button.tsx` は `replaceLicenseKey` が返すキーを保存します。これは[ミューテーションの応答による更新](https://tanstack.com/query/latest/docs/framework/react/guides/updates-from-mutation-responses)です。`get-lesson.ts` の `loadLesson` は、プリロードのために自分で取得したレッスンのクエリ自身の応答を保存します。ただし `getLesson` が `withheld: true` で応答した場合は保存しません。
 - **読み取り元のレプリカが遅れるときに、サーバーが削除した項目。** `deactivate-activation-button.tsx` は、`deactivateLicense` が成功すると、解放した端末をキャッシュの一覧から外します。Polar は少しの間その端末を載せたままのことがあるからです（[顧客向け画面](/docs/features/licences#customer-screens)）。
-- **楽観的更新。** `curriculum-editor.tsx` は保存の応答より先に新しい順序を表示し、保存に失敗すると前の順序に戻します。TanStack Query の[楽観的更新](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates)のガイドが説明しているとおりです。コースエディターでの変更、つまり移動、章の追加・編集・削除、レッスンの追加・削除、コースの詳細やカバーの保存、レッスン動画のアップロードの完了は、すべて `src/modules/course/course.utils.ts` の `courseEditorMutation` を通ります。この関数はそれらに共通の 1 つの[スコープ](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes)を与えるので変更は 1 つずつ順に実行され、最後の変更が完了したときだけ、その変更自身のコールバックより先に無効化します。そのため、移動の保存中に再取得がサーバー側の順序を表示することはありません。
+- **楽観的更新。** `use-curriculum-order.ts` は保存の応答より先に新しい順序を表示し、保存に失敗すると前の順序に戻します。TanStack Query の[楽観的更新](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates)のガイドが説明しているとおりです。コースエディターでの変更、つまり移動、章の追加・編集・削除、レッスンの追加・削除、コースの詳細やカバーの保存、レッスン動画のアップロードの完了は、すべて `src/modules/course/course.utils.ts` の `courseEditorMutation` を通ります。この関数はそれらに共通の 1 つの[スコープ](https://tanstack.com/query/latest/docs/framework/react/guides/mutations#mutation-scopes)を与えるので変更は 1 つずつ順に実行され、最後の変更が完了したときだけ、その変更自身のコールバックより先に無効化します。そのため、移動の保存中に再取得がサーバー側の順序を表示することはありません。
 - **セッション。** サインイン中のユーザーが変わると、`auth.routes.ts` の `loadRouteSession` が `removeUserData` で前のユーザーのデータを削除し、新しいセッションを保存するため、サインアウトやアカウントの切り替えの後に非公開のデータが残ることはありません。[公開クエリ](#public-queries)を参照してください。
 
 解放した端末について、ボタンはまず、まだ実行中のキーの読み込みを取り消します。TanStack Query の楽観的更新のガイドと同じ手順で、その応答で端末が一覧に戻らないようにするためです。続いて、描画した一覧ではなく、キャッシュが保持している一覧を updater で絞り込みます。
@@ -140,7 +140,7 @@ const update = useMutation({
     },
 ```
 
-保存中の自分の変更だけを表示すればよいリストは、キャッシュに何も書き込みません。`lesson-materials.tsx` は保留中の移動を `useMutationState` で読み、TanStack Query の [UI による楽観的更新](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui)のとおり、`placeItems` でレッスンの資料に適用します。失敗した移動は保留中でなくなるだけで、保存された移動はレッスンの再読み込みが終わるまで保留中のままなので、順序が元に戻って見えることはありません。
+保存中の自分の変更だけを表示すればよいリストは、キャッシュに何も書き込みません。`lesson-materials-list.tsx` は保留中の移動を `useMutationState` で読み、TanStack Query の [UI による楽観的更新](https://tanstack.com/query/latest/docs/framework/react/guides/optimistic-updates#via-the-ui)のとおり、`placeItems` でレッスンの資料に適用します。失敗した移動は保留中でなくなるだけで、保存された移動はレッスンの再読み込みが終わるまで保留中のままなので、順序が元に戻って見えることはありません。
 
 失敗したときに元に戻す楽観的更新を除き、サーバーが確認していないデータは決して書き込まないでください。
 

@@ -1,39 +1,21 @@
 import type { JSX } from "react"
 
-import { useForm, useSelector } from "@tanstack/react-form"
-import { noop, useMutation, useQueryClient } from "@tanstack/react-query"
 import { ImageUp, Trash2 } from "lucide-react"
 import { FileTrigger } from "react-aria-components"
-import { toast } from "sonner"
 import { useFormatter, useTranslations } from "use-intl/react"
 
-import { fieldErrorMessage, isFieldInvalid, validateOnBlur } from "~/src/integrations/tanstack-form/form.fields"
+import { isFieldInvalid } from "~/src/integrations/tanstack-form/form.fields"
 import { submitForm } from "~/src/integrations/tanstack-form/form.submit"
 import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { localize } from "~/src/modules/_core/utils/localized-text"
-import { COURSE_VALIDATION_PARAMS } from "~/src/modules/course/course.constants"
-import {
-  COURSE_COVER_MAX_MEGABYTES,
-  COURSE_COVER_QUALITY,
-  COURSE_COVER_SIZE,
-  COURSE_COVER_SOURCE_TYPES,
-  COURSE_COVER_STORED_TYPES,
-  COVER_SIZES,
-  coverFormData,
-} from "~/src/modules/course/course.cover"
+import { COURSE_COVER_MAX_MEGABYTES, COURSE_COVER_SIZE, COURSE_COVER_SOURCE_TYPES } from "~/src/modules/course/course.cover"
 import type { Course } from "~/src/modules/course/course.types"
-import { courseEditorMutation } from "~/src/modules/course/course.utils"
-import { courseZodSchemas } from "~/src/modules/course/course.zod"
-import { removeCourseCoverMutation } from "~/src/modules/course/use-cases/remove-course-cover"
-import { uploadCourseCoverMutation } from "~/src/modules/course/use-cases/upload-course-cover"
 
-import { useErrorMessage } from "~/src/hooks/use-error-message"
+import { useCourseCoverForm } from "~/src/hooks/use-course-cover-form"
 import { useFileSize } from "~/src/hooks/use-file-size"
 
 import { TEXT_SEPARATOR } from "~/src/presentation/theme/typography"
-
-import { encodeImages } from "~/src/lib/image-encoding"
 
 import {
   AlertDialog,
@@ -49,100 +31,21 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "~/src/presentation/components/shadcn/card"
 import { Field, FieldDescription, FieldLabel } from "~/src/presentation/components/shadcn/field"
 
+import { CourseFieldError } from "~/src/presentation/components/custom/admin/courses/course-field-error"
 import { CourseCover } from "~/src/presentation/components/custom/courses/course-cover"
-import { ValidationFieldError } from "~/src/presentation/components/custom/validation-field-error"
 
 const PREVIEW_SIZES = "28rem"
 const SOURCE_EXTENSIONS = Object.keys(COURSE_COVER_SOURCE_TYPES)
 const SOURCE_NAMES = SOURCE_EXTENSIONS.map((extension) => extension.toUpperCase())
 const ACCEPTED_TYPES = [...SOURCE_EXTENSIONS.map((extension) => `.${extension}`), ...Object.values(COURSE_COVER_SOURCE_TYPES)]
-const FILE_ERROR_ID = "course-cover-file-error"
-
-interface CoverValues {
-  readonly file: File | undefined
-}
-
-const NO_FILE: CoverValues = { file: undefined }
-
-const encodeCover = (file: File) =>
-  encodeImages({
-    fallbackType: COURSE_COVER_STORED_TYPES.jpg,
-    file,
-    preferredType: COURSE_COVER_STORED_TYPES.webp,
-    quality: COURSE_COVER_QUALITY,
-    sizes: COVER_SIZES,
-  })
-
-const useCoverActions = (course: Course["select"]) => {
-  const t = useTranslations("pages.admin.courses.cover")
-  const queryClient = useQueryClient()
-  const errorMessage = useErrorMessage()
-
-  const onError = (error: Error): void => {
-    toast.error(errorMessage(error))
-  }
-  const upload = useMutation(
-    courseEditorMutation({
-      ...uploadCourseCoverMutation,
-      onError,
-
-      onSuccess: () => {
-        toast.success(t("uploaded"))
-      },
-
-      queryClient,
-    }),
-  )
-  const remove = useMutation(
-    courseEditorMutation({
-      ...removeCourseCoverMutation,
-      onError,
-
-      onSuccess: () => {
-        toast.success(t("removed"))
-      },
-
-      queryClient,
-    }),
-  )
-
-  const form = useForm({
-    defaultValues: NO_FILE,
-    listeners: { onBlur: validateOnBlur },
-
-    onSubmit: async ({ formApi, value }) => {
-      const { file } = courseZodSchemas.courseCoverSource.parse(value)
-
-      const variants = await encodeCover(file).catch(noop)
-      if (variants === undefined) {
-        toast.error(t("unreadable"))
-
-        return
-      }
-
-      try {
-        await upload.mutateAsync(coverFormData({ courseId: course.id, variants }))
-      } catch {
-        return
-      }
-
-      formApi.reset()
-    },
-
-    validators: { onChange: courseZodSchemas.courseCoverSource },
-  })
-
-  const isUploading = useSelector(form.store, (state) => state.isSubmitting)
-
-  return { form, isUploading, remove }
-}
+const FILE_ID = "course-cover-file"
 
 export const CourseCoverCard = ({ course }: { readonly course: Course["select"] }): JSX.Element => {
   const t = useTranslations("pages.admin.courses.cover")
   const format = useFormatter()
   const fileSize = useFileSize()
 
-  const { form, isUploading, remove } = useCoverActions(course)
+  const { form, isUploading, remove } = useCourseCoverForm(course)
 
   return (
     <form
@@ -177,12 +80,12 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
                       field.handleBlur()
                     }}
                   >
-                    <Button aria-describedby={FILE_ERROR_ID} aria-invalid={isFieldInvalid(field)} size="sm" variant="outline">
+                    <Button aria-describedby={`${FILE_ID}-error`} aria-invalid={isFieldInvalid(field)} size="sm" variant="outline">
                       <ImageUp aria-hidden className="size-4" />
                       {t("choose")}
                     </Button>
                   </FileTrigger>
-                  {field.state.value !== undefined && (
+                  {field.state.value && (
                     <span className="min-w-0 truncate font-mono text-spec text-muted-foreground">
                       {field.state.value.name}
                       {TEXT_SEPARATOR}
@@ -198,14 +101,7 @@ export const CourseCoverCard = ({ course }: { readonly course: Course["select"] 
                     width: String(COURSE_COVER_SIZE.width),
                   })}
                 </FieldDescription>
-                {isFieldInvalid(field) && (
-                  <ValidationFieldError
-                    id={FILE_ERROR_ID}
-                    message={fieldErrorMessage(field.state.meta.errors)}
-                    namespace="course.validations"
-                    params={COURSE_VALIDATION_PARAMS}
-                  />
-                )}
+                <CourseFieldError field={field} fieldId={FILE_ID} />
               </Field>
             )}
           </form.Field>

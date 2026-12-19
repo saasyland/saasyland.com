@@ -1,7 +1,6 @@
-import { type JSX, useState } from "react"
+import type { JSX } from "react"
 
 import { useMutation, useQueryClient } from "@tanstack/react-query"
-import { Trash2 } from "lucide-react"
 import { toast } from "sonner"
 import { useTranslations } from "use-intl/react"
 
@@ -23,12 +22,9 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "~/src/presentation/components/shadcn/alert-dialog"
-import { Button } from "~/src/presentation/components/shadcn/button"
-
-type CourseRow = Course["listRow"]
 
 interface DeleteCoursesDialogProps {
-  readonly courses: readonly CourseRow[]
+  readonly courses: readonly Course["listRow"][]
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
@@ -71,27 +67,5 @@ export const DeleteCoursesDialog = ({ courses, isOpen, onOpenChange }: DeleteCou
         </AlertDialogAction>
       </AlertDialogFooter>
     </AlertDialog>
-  )
-}
-
-export const DeleteCoursesButton = ({ courses }: { readonly courses: readonly CourseRow[] }): JSX.Element => {
-  const t = useTranslations("pages.admin.courses.delete")
-  const [isOpen, setIsOpen] = useState(false)
-
-  return (
-    <>
-      <Button
-        className="text-destructive hover:bg-destructive/10 hover:text-destructive"
-        onPress={() => {
-          setIsOpen(true)
-        }}
-        size="sm"
-        variant="outline"
-      >
-        <Trash2 aria-hidden />
-        {t("confirm", { count: courses.length })}
-      </Button>
-      <DeleteCoursesDialog courses={courses} isOpen={isOpen} onOpenChange={setIsOpen} />
-    </>
   )
 }

@@ -22,18 +22,21 @@ import { Button } from "~/src/presentation/components/shadcn/button"
 import { Dialog, DialogFooter, DialogHeader, DialogTitle } from "~/src/presentation/components/shadcn/dialog"
 import { FieldGroup } from "~/src/presentation/components/shadcn/field"
 
-import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-fields"
-import { FormLanguages } from "~/src/presentation/components/custom/admin/form-languages"
-import { TranslationsSheet } from "~/src/presentation/components/custom/admin/translations-sheet"
+import { CourseFormLanguages } from "~/src/presentation/components/custom/admin/courses/course-form-languages"
+import { CourseTextField } from "~/src/presentation/components/custom/admin/courses/course-text-field"
 
 const linkSchema = lessonAttachmentZodSchemas.createLessonAttachment.pick({ title: true, url: true })
 
-interface LinkAttachmentDialogProps {
-  readonly link?: { readonly id: string; readonly title: LocalizedText; readonly url: string }
-  readonly lessonId: string
+interface DialogState {
   readonly isOpen: boolean
   readonly onOpenChange: (isOpen: boolean) => void
 }
+
+type LinkAttachmentDialogProps = DialogState &
+  (
+    | { readonly lessonId: string; readonly link?: never }
+    | { readonly lessonId?: never; readonly link: { readonly id: string; readonly title: LocalizedText; readonly url: string } }
+  )
 
 export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: LinkAttachmentDialogProps): JSX.Element => {
   const t = useTranslations("pages.admin.courses.materials")
@@ -56,7 +59,7 @@ export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: L
     listeners: { onBlur: validateOnBlur },
 
     onSubmit: ({ value }) => {
-      if (link === undefined) {
+      if (!link) {
         create.mutate({ ...value, lessonId })
 
         return
@@ -81,18 +84,10 @@ export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: L
         }}
       >
         <DialogHeader>
-          <DialogTitle>{t(link === undefined ? "addLink" : "editLink")}</DialogTitle>
+          <DialogTitle>{t(link ? "editLink" : "addLink")}</DialogTitle>
         </DialogHeader>
         <FieldGroup>
-          <FormLanguages languages={languages}>
-            <TranslationsSheet fields={[{ id: "title", label: t("titleLabel") }]} languages={languages}>
-              {({ label, language, text }) => (
-                <form.Field name={`${text}.${language}`}>
-                  {(field) => <CourseTextField field={field} id={`translation-${text}-${language}`} label={label} lang={language} />}
-                </form.Field>
-              )}
-            </TranslationsSheet>
-          </FormLanguages>
+          <CourseFormLanguages fields={[{ id: "title", label: t("titleLabel") }]} form={form} languages={languages} />
           <form.Field key={languages.locale} name={`title.${languages.locale}`}>
             {(field) => (
               <CourseTextField
@@ -104,7 +99,9 @@ export const LinkAttachmentDialog = ({ lessonId, link, isOpen, onOpenChange }: L
               />
             )}
           </form.Field>
-          <form.Field name="url">{(field) => <CourseTextField field={field} id="link-url" isCode label={t("url")} />}</form.Field>
+          <form.Field name="url">
+            {(field) => <CourseTextField className="font-mono" field={field} id="link-url" label={t("url")} />}
+          </form.Field>
         </FieldGroup>
         <DialogFooter>
           <Button isPending={create.isPending || update.isPending} type="submit">

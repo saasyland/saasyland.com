@@ -10,7 +10,7 @@ import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
 
 import { pageHead } from "~/src/lib/seo"
 
-import { AdminCourseCreatePending } from "~/src/presentation/components/custom/admin/courses-pending"
+import { AdminCourseCreatePending } from "~/src/presentation/components/custom/admin/courses/admin-course-create-pending"
 import { CourseForm } from "~/src/presentation/components/custom/admin/courses/course-form"
 import { PageHeader } from "~/src/presentation/components/custom/page-header"
 

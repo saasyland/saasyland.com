@@ -23,9 +23,10 @@ import { pageHead } from "~/src/lib/seo"
 
 import { LinkButton } from "~/src/presentation/components/shadcn/button"
 
-import { AdminCoursesPending } from "~/src/presentation/components/custom/admin/courses-pending"
-import { COURSE_GRID_ID, CourseActions, useCourseColumns } from "~/src/presentation/components/custom/admin/courses/course-columns"
-import { DeleteCoursesButton } from "~/src/presentation/components/custom/admin/courses/delete-courses-dialog"
+import { AdminCoursesPending } from "~/src/presentation/components/custom/admin/courses/admin-courses-pending"
+import { CourseActions } from "~/src/presentation/components/custom/admin/courses/course-actions"
+import { COURSE_GRID_ID, useCourseColumns } from "~/src/presentation/components/custom/admin/courses/course-columns"
+import { DeleteCoursesButton } from "~/src/presentation/components/custom/admin/courses/delete-courses-button"
 import { ExportCoursesButton } from "~/src/presentation/components/custom/admin/courses/export-courses-button"
 import { ImportCoursesDialog } from "~/src/presentation/components/custom/admin/courses/import-courses-dialog"
 import { DataGrid } from "~/src/presentation/components/custom/data-grid"

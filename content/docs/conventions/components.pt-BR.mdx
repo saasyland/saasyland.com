@@ -42,7 +42,7 @@ A área de conteúdo rola no lugar da janela, por isso recebe `data-page-scrolle
 ## Abstrações mínimas
 
 - **Um mecanismo óbvio por aspecto.** Chame a biblioteca diretamente: `toast.error(...)` de `sonner`, `hasPermission(...)` de `auth.access.ts`, o `Button` do shadcn. Não adicione uma fachada, uma factory, um provider ou um componente wrapper que apenas repassa props ou as renomeia.
-- **Abstraia no terceiro uso, não no primeiro.** Um helper conquista o seu lugar quando pelo menos três pontos de chamada compartilham uma lógica que não é trivial, e ele fica no único arquivo que é dono do aspecto. `course-fields.tsx` existe porque o formulário de curso, o diálogo de capítulo e o diálogo de aula renderizam o mesmo campo de texto localizado com a mesma exibição de validação.
+- **Abstraia no terceiro uso, não no primeiro.** Um helper conquista o seu lugar quando pelo menos três pontos de chamada compartilham uma lógica que não é trivial, e ele fica no único arquivo que é dono do aspecto. `course-text-field.tsx` existe porque o formulário de curso, o diálogo de capítulo e o diálogo de aula renderizam o mesmo campo de texto localizado com a mesma exibição de validação.
 - **Exclua antes de estender.** Quando um mecanismo não compensa mais, remova-o em vez de adicionar opções a ele. Opções, props e parâmetros especulativos “para depois” não são adicionados.
 - **Nada de maquinário cosmético.** Constantes ou helpers cuja única função é parecer organizados, como um builder para um único emoji ou uma prop `className` para um único ponto de chamada, não são adicionados.
 

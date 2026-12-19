@@ -1,6 +1,6 @@
 import { type JSX, type ReactNode, type SubmitEvent, useId, useState } from "react"
 
-import { NumberParser } from "@internationalized/number"
+import { type NumberFormatOptions, NumberParser } from "@internationalized/number"
 import { useForm } from "@tanstack/react-form"
 import { type UseMutationOptions, useMutation, useQueryClient } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
@@ -42,7 +42,7 @@ import { ValidationFieldError } from "~/src/presentation/components/custom/valid
 
 const VISIBILITIES = [POLAR_PRODUCT_VISIBILITY.PUBLIC, POLAR_PRODUCT_VISIBILITY.PRIVATE, POLAR_PRODUCT_VISIBILITY.DRAFT] as const
 
-const PRICE_INPUT_FORMAT = { currency: DEFAULT_CURRENCY_CODE, style: "currency" } as const
+const PRICE_INPUT_FORMAT: NumberFormatOptions = { currency: DEFAULT_CURRENCY_CODE, style: "currency" }
 
 const newProductSchema = (locale: string) =>
   polarProductZodSchemas.createProduct.extend({

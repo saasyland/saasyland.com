@@ -1,6 +1,6 @@
 import { type JSX, useId, useState } from "react"
 
-import { NumberFormatter, NumberParser } from "@internationalized/number"
+import { type NumberFormatOptions, NumberFormatter, NumberParser } from "@internationalized/number"
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { Undo2 } from "lucide-react"
@@ -50,7 +50,7 @@ interface RefundTarget {
   readonly refundable: Order["money"]
 }
 
-const amountFormat = (currency: string) => ({ currency, style: "currency" }) as const
+const amountFormat = (currency: string): NumberFormatOptions => ({ currency, style: "currency" })
 
 const newRefund = ({ locale, refundable }: { readonly locale: string; readonly refundable: Order["money"] }): RefundForm => ({
   amount: new NumberFormatter(locale, amountFormat(refundable.currency)).format(refundable.amount),

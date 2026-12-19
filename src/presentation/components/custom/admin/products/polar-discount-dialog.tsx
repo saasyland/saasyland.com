@@ -1,7 +1,7 @@
 import { type ComponentProps, type JSX, type ReactNode, useId, useState } from "react"
 
 import { parseDate } from "@internationalized/date"
-import { NumberParser } from "@internationalized/number"
+import { type NumberFormatOptions, NumberParser } from "@internationalized/number"
 import { useForm } from "@tanstack/react-form"
 import { useMutation, useQueryClient, useSuspenseQuery } from "@tanstack/react-query"
 import { Plus } from "lucide-react"
@@ -78,10 +78,10 @@ const DISCOUNT_TYPES = [POLAR_DISCOUNT_TYPE.PERCENTAGE, POLAR_DISCOUNT_TYPE.FIXE
 
 const DISCOUNT_DURATIONS = [POLAR_DISCOUNT_DURATION.ONCE, POLAR_DISCOUNT_DURATION.FOREVER, POLAR_DISCOUNT_DURATION.REPEATING] as const
 
-const AMOUNT_INPUT_FORMATS = {
+const AMOUNT_INPUT_FORMATS: Readonly<Record<DiscountType, NumberFormatOptions>> = {
   [POLAR_DISCOUNT_TYPE.FIXED]: { currency: DEFAULT_CURRENCY_CODE, style: "currency" },
   [POLAR_DISCOUNT_TYPE.PERCENTAGE]: { maximumFractionDigits: 0 },
-} as const satisfies Record<DiscountType, Intl.NumberFormatOptions>
+}
 
 const LAST_MOMENT_OF_DAY_MS = 1
 

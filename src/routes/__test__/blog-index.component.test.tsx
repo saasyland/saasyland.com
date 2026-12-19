@@ -9,12 +9,12 @@ import { describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { getTestMessages, matchedText, nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { CONTENT_TYPE } from "~/src/modules/_core/constants/api"
 
+import { postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import {
   GUIDE,
   createBlogRouter,
@@ -40,21 +40,8 @@ vi.mock("~/src/presentation/components/custom/blog-content", () => ({
 
 prepareBlogTestEnvironment()
 
-const indexPost = ({ fields = {}, slug }: { readonly fields?: Partial<BlogPostSummary>; readonly slug: string }): BlogPostSummary => ({
-  date: "2026-09-01",
-  image: undefined,
-  imageAlt: "",
-  readingTimeMinutes: 5,
-  summary: `${slug} summary`,
-  tags: [],
-  title: slug,
-  updated: undefined,
-  url: `/blog/${slug}`,
-  ...fields,
-})
-
 const ARCHIVE = [
-  indexPost({
+  postSummary({
     fields: {
       date: "2026-11-20",
       readingTimeMinutes: 13,
@@ -63,11 +50,11 @@ const ARCHIVE = [
     },
     slug: "better-auth-vs-clerk",
   }),
-  indexPost({
+  postSummary({
     fields: { date: "2026-11-17", readingTimeMinutes: 9, tags: [BLOG_TAG.PAYMENTS], updated: "2026-11-19" },
     slug: "polar-vs-stripe",
   }),
-  indexPost({
+  postSummary({
     fields: { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], updated: "2026-11-21" },
     slug: "release-notes",
   }),
@@ -86,9 +73,9 @@ const { archive: archiveMessages, index: indexMessages } = pagesBlogMessages
 describe("the blog index", () => {
   it("leads with the featured posts, then the latest and the most recently updated posts", async () => {
     const [lead, side, plain] = [
-      indexPost({ fields: { image: "/images/blog/lead.webp", tags: [BLOG_TAG.COMPARISON], updated: "2026-12-05" }, slug: "lead-post" }),
-      indexPost({ fields: { image: "/images/blog/side.webp" }, slug: "side-post" }),
-      indexPost({ fields: { summary: undefined }, slug: "plain-post" }),
+      postSummary({ fields: { image: "/images/blog/lead.webp", tags: [BLOG_TAG.COMPARISON], updated: "2026-12-05" }, slug: "lead-post" }),
+      postSummary({ fields: { image: "/images/blog/side.webp" }, slug: "side-post" }),
+      postSummary({ fields: { summary: undefined }, slug: "plain-post" }),
     ]
     await renderBlog({
       index: { featured: [lead, side, plain], latest: [ARCHIVE[0] ?? lead], updated: [ARCHIVE[2] ?? lead] },
@@ -130,7 +117,7 @@ describe("the blog index", () => {
 
   it("leaves out the lists it has nothing for", async () => {
     await renderBlog({
-      index: { featured: [indexPost({ slug: "only-feature" })], latest: [ARCHIVE[0] ?? indexPost({ slug: "x" })] },
+      index: { featured: [postSummary({ slug: "only-feature" })], latest: [ARCHIVE[0] ?? postSummary({ slug: "x" })] },
       locale: "en-US",
       path: "/blog",
       posts: ARCHIVE,
@@ -297,7 +284,7 @@ const polishRows = (): HTMLElement[] => {
 
 describe("loading more posts", () => {
   const MANY = Array.from({ length: BLOG_ARCHIVE.PAGE_SIZE + 2 }, (_, index) =>
-    indexPost({ fields: { date: new Date(Date.UTC(2026, 10, 30 - index)).toISOString() }, slug: `post-${String(index + 1)}` }),
+    postSummary({ fields: { date: new Date(Date.UTC(2026, 10, 30 - index)).toISOString() }, slug: `post-${String(index + 1)}` }),
   )
 
   it("shows the next page in place, keeping it in the address, through a link to the archive page that works without JavaScript", async () => {

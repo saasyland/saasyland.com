@@ -4,9 +4,9 @@ import { beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { fill } from "~/src/platform/testing/lib/fill"
 
-import type { BlogPostSummary } from "~/src/integrations/fumadocs/fumadocs.blog"
 import { nameMatching } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 
+import { postSummary } from "~/src/routes/__test__/fixtures/blog-notes"
 import { prepareBlogTestEnvironment, renderBlog, section } from "~/src/routes/__test__/fixtures/blog-router"
 
 import { BLOG_ARCHIVE, BLOG_FINDER_TOPICS, BLOG_SORT, BLOG_TAG, BLOG_TAGS } from "~/src/data/blog"
@@ -34,25 +34,12 @@ beforeEach(() => {
 
 const { archive, tags } = pagesBlogMessages
 
-const summary = ({ fields, slug }: { readonly fields: Partial<BlogPostSummary>; readonly slug: string }): BlogPostSummary => ({
-  date: "2026-09-01",
-  image: undefined,
-  imageAlt: "",
-  readingTimeMinutes: 5,
-  summary: `${slug} summary`,
-  tags: [],
-  title: slug,
-  updated: undefined,
-  url: `/blog/${slug}`,
-  ...fields,
-})
-
 const POSTS = [
-  summary({
+  postSummary({
     fields: { date: "2026-11-20", readingTimeMinutes: 13, tags: [BLOG_TAG.AUTH, BLOG_TAG.SAAS], title: "Better Auth guide" },
     slug: "better-auth",
   }),
-  summary({
+  postSummary({
     fields: {
       date: "2026-11-17",
       readingTimeMinutes: 9,
@@ -62,13 +49,16 @@ const POSTS = [
     },
     slug: "polar",
   }),
-  summary({ fields: { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], title: "Release notes" }, slug: "release" }),
+  postSummary({
+    fields: { date: "2026-08-15", readingTimeMinutes: 22, tags: [BLOG_TAG.RELEASE], title: "Release notes" },
+    slug: "release",
+  }),
 ]
 
 const TOPIC_COUNT = 7
 
 const MANY_TOPICS = Array.from({ length: TOPIC_COUNT }, (_, index) =>
-  summary({ fields: { tags: BLOG_TAGS.slice(0, TOPIC_COUNT - index) }, slug: `topic-${String(index)}` }),
+  postSummary({ fields: { tags: BLOG_TAGS.slice(0, TOPIC_COUNT - index) }, slug: `topic-${String(index)}` }),
 )
 
 const finder = () => within(screen.getByRole("complementary", { name: archive.finder }))

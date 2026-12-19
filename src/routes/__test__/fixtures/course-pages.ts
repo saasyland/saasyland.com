@@ -37,7 +37,11 @@ export const setCoursePage = (page: Course["page"]): void => {
   coursePages.set("current", page)
 }
 
-export const currentCoursePage = (): Course["page"] | undefined => coursePages.get("current")
+export const queryCoursePage = (): Promise<Course["page"]> => {
+  const current = coursePages.get("current")
+
+  return current ? Promise.resolve(current) : Promise.reject(new Error("No course page"))
+}
 
 export const setLessonMaterials = ({
   attachments,
@@ -83,6 +87,15 @@ export const lessonPageOf = ({ slug, source }: { readonly slug: string; readonly
       withheld: false,
     }
   )
+}
+
+export const queryLessonPage = async (slug: string): Promise<Lesson["page"]> => {
+  const lessonPage = lessonPageOf({ slug, source: await queryCoursePage() })
+  if (!lessonPage) {
+    throw new Error("No lesson page")
+  }
+
+  return lessonPage
 }
 
 export const withOffer = (message: string): string => message.replace("{offer}", COURSE_ACCESS_TEST_NAMES.offer)

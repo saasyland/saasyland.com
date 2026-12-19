@@ -9,17 +9,27 @@ export interface LandingNotes {
   readonly lead: BlogPostSummary | undefined
 }
 
-export const noteSummary = ({ slug, title }: { readonly slug: string; readonly title: string }): BlogPostSummary => ({
+export const postSummary = ({
+  fields = {},
+  slug,
+}: {
+  readonly fields?: Partial<BlogPostSummary>
+  readonly slug: string
+}): BlogPostSummary => ({
   date: "2026-09-01",
   image: undefined,
   imageAlt: "",
   readingTimeMinutes: 5,
-  summary: "Article summary",
-  tags: [BLOG_TAG.TANSTACK_START],
-  title,
+  summary: `${slug} summary`,
+  tags: [],
+  title: slug,
   updated: undefined,
   url: `/blog/${slug}`,
+  ...fields,
 })
+
+export const noteSummary = ({ slug, title }: { readonly slug: string; readonly title: string }): BlogPostSummary =>
+  postSummary({ fields: { summary: "Article summary", tags: [BLOG_TAG.TANSTACK_START], title }, slug })
 
 export const NOTES: readonly BlogPostSummary[] = [
   noteSummary({ slug: "featured", title: "Featured" }),

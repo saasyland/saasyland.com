@@ -8,6 +8,7 @@ import { renderWithRouter } from "~/src/platform/testing/lib/render"
 import { getTestMessages } from "~/src/integrations/use-intl/__test__/fixtures/messages"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
+import { routePage } from "~/src/routes/__test__/fixtures/route-page"
 import { Route as WithdrawalRoute } from "~/src/routes/_site._marketing.withdrawal"
 
 import { REFUND_TERMS } from "~/src/data/refunds"
@@ -18,10 +19,7 @@ import { ROUTES } from "~/src/routes"
 const t = createTranslator({ locale: "en-US", messages: pageMessages })
 
 const renderPage = (locale: (typeof I18N.SUPPORTED_LOCALES)[number]) => {
-  const Page = WithdrawalRoute.options.component
-  if (Page === undefined) {
-    throw new Error("The withdrawal route has no page component")
-  }
+  const Page = routePage(WithdrawalRoute)
 
   return renderWithRouter({
     ui: (

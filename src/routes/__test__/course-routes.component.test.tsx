@@ -69,15 +69,7 @@ vi.mock(import("~/src/modules/course/use-cases/get-course"), async (importOrigin
   return {
     ...actual,
 
-    courseQuery: (input: Course["getCourse"]) => ({
-      ...actual.courseQuery(input),
-
-      queryFn: () => {
-        const current = fixtures.currentCoursePage()
-
-        return current === undefined ? Promise.reject(new Error("No course page")) : Promise.resolve(current)
-      },
-    }),
+    courseQuery: (input: Course["getCourse"]) => ({ ...actual.courseQuery(input), queryFn: fixtures.queryCoursePage }),
   }
 })
 
@@ -90,17 +82,7 @@ vi.mock(import("~/src/modules/lesson/use-cases/get-lesson"), async (importOrigin
 
     lessonQuery: (input: Lesson["getLesson"]) => ({
       ...actual.lessonQuery(input),
-
-      queryFn: () => {
-        const source = fixtures.currentCoursePage()
-        if (source === undefined) {
-          return Promise.reject(new Error("No course page"))
-        }
-
-        const lessonPage = fixtures.lessonPageOf({ slug: input.lessonSlug, source })
-
-        return lessonPage === undefined ? Promise.reject(new Error("No lesson page")) : Promise.resolve(lessonPage)
-      },
+      queryFn: () => fixtures.queryLessonPage(input.lessonSlug),
     }),
   }
 })

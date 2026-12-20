@@ -1,13 +1,10 @@
-import { interpolate, useCurrentFrame } from "remotion"
+import { Maximize, Pause } from "lucide-react"
+import { Img, interpolate, staticFile, useCurrentFrame } from "remotion"
 
 import { cn } from "../../lib/cn"
-import { CUE } from "../../lib/course-tour"
-import { CODE_LENGTH, typedLines } from "../../lib/course-tour-code"
+import { AUTHOR_PHOTO, CUE } from "../../lib/course-tour"
+import { CODE_LENGTH, codeTokens, typedLines } from "../../lib/course-tour-code"
 import { CLAMP, FPS } from "../../timing"
-import { Camera } from "./camera"
-import { CodeLine } from "./code-line"
-import { FullscreenIcon } from "./fullscreen-icon"
-import { PauseIcon } from "./pause-icon"
 
 const FILE = "src/modules/course/use-cases/get-catalogue.ts"
 const ACTIVE_FILE = "get-catalogue.ts"
@@ -53,20 +50,28 @@ export function CoursePlayer() {
         </div>
         <div className="min-w-0 grow overflow-hidden pt-2.5 pl-3.5 text-[10.5px]">
           {typedLines(typed).map(({ shown, text }) => (
-            <CodeLine key={text} text={shown} />
+            <div className="h-4.75 whitespace-pre" key={text}>
+              {codeTokens(shown).map((token) => (
+                <span className={token.className} key={token.start}>
+                  {token.text}
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </div>
 
-      <Camera />
+      <div className="absolute right-3 bottom-11.5 h-23 w-30.5 overflow-hidden rounded-card border border-hairline-lit">
+        <Img className="absolute -top-3 -left-51.25 w-100 max-w-none" src={staticFile(AUTHOR_PHOTO)} />
+      </div>
 
-      <div className="absolute inset-x-0 bottom-0 flex h-9.5 items-center gap-3 bg-linear-to-t from-background to-transparent px-3.5">
-        <PauseIcon className="size-3.25" />
+      <div className="absolute inset-x-0 bottom-0 flex h-9.5 items-center gap-3 bg-linear-to-t from-background to-transparent px-3.5 [&_svg]:size-3.25">
+        <Pause className="fill-foreground stroke-none" />
         <span className="text-[10.5px]">{`0:${String(seconds).padStart(SECONDS_DIGITS, "0")}`}</span>
         <div className="relative h-0.75 grow rounded-xs bg-hairline-lit">
           <div className="h-0.75 rounded-xs bg-ring" style={{ width: `${progress.toFixed(2)}%` }} />
         </div>
-        <FullscreenIcon className="size-3.25" />
+        <Maximize />
       </div>
     </div>
   )

@@ -1,11 +1,17 @@
-import { CoursePages } from "../components/course-tour/course-pages"
+import { CoursePage } from "../components/course-tour/course-page"
+import { LessonPage } from "../components/course-tour/lesson-page"
+import { Portrait } from "../components/course-tour/portrait"
 import { Plate } from "../components/plate"
 import type { VideoProps } from "../props"
 
 export function CourseTour({ course, locale, messages, values }: VideoProps) {
   return (
     <Plate hasSeam={false} locale={locale} messages={messages}>
-      <CoursePages course={course} offerTier={values.offerTier} />
+      <div className="absolute top-0 left-0 h-135 w-240 origin-top-left scale-[calc(5/3)] overflow-hidden">
+        <CoursePage course={course} offerTier={values.offerTier} />
+        <LessonPage course={course} offerTier={values.offerTier} />
+      </div>
+      <Portrait />
     </Plate>
   )
 }

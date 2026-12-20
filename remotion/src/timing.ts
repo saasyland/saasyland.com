@@ -19,6 +19,7 @@ export const CLAMP = { extrapolateLeft: "clamp", extrapolateRight: "clamp" } as 
 export const EASE = {
   GLIDE: Easing.bezier(0.4, 0, 0.2, 1),
   OUT: Easing.bezier(0.16, 1, 0.3, 1),
+  SCROLL: Easing.bezier(0.65, 0, 0.35, 1),
   SWEEP: Easing.bezier(0.32, 0, 0.2, 1),
   TYPE: Easing.bezier(0.35, 0, 0.25, 1),
 } as const

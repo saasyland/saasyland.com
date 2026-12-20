@@ -1,6 +1,9 @@
 import type { Page, Route } from "@playwright/test"
 
 import pricing from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
+import landing from "~/messages/en-US/pages.landing.json" with { type: "json" }
+import openSource from "~/messages/en-US/pages.open-source.json" with { type: "json" }
+import tanstackStart from "~/messages/en-US/pages.tanstack-start.json" with { type: "json" }
 import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
 import { MARKETING_SECTION_IDS } from "~/src/data/navigation.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -13,6 +16,13 @@ const MOTION_FEATURES_CHUNK = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}mo
 const POLISH = "pl-PL"
 const BROWSER_TIMEZONE = "Pacific/Kiritimati"
 const BROWSER_TIME = new Date("2099-01-01T00:05:00+14:00")
+
+const COPY_BUTTONS = [
+  { name: landing.hero.surface.copy, route: ROUTES.HOME },
+  { name: landing.cli.copy, route: ROUTES.HOME },
+  { name: openSource.command.copy, route: ROUTES.OPEN_SOURCE },
+  { name: tanstackStart.command.copy, route: ROUTES.TANSTACK_START },
+]
 
 const visibleTierBands = (page: Page): Promise<string[]> =>
   page
@@ -177,4 +187,26 @@ test.describe("a browser whose clock reads 1 January of a later year, east of UT
     expect(html, `the build printed "${printed}"`).toContain(printed)
     expect(errors).toEqual([])
   })
+})
+
+test.describe("copy buttons", () => {
+  for (const { name, route } of COPY_BUTTONS) {
+    test(`on ${route}, the text beside "${name}" keeps its place while the button, which follows it in the document, is still on its way`, async ({
+      appPage,
+      page,
+    }) => {
+      await appPage.open(route)
+
+      const { withButton, withoutButton } = await page.getByRole("button", { exact: true, name }).evaluate((button) => {
+        const text = button.previousElementSibling
+        const top = () => (text instanceof HTMLElement ? text.offsetTop : 0)
+        const before = top()
+        button.remove()
+        return { withButton: before, withoutButton: top() }
+      })
+
+      expect(withButton).toBeGreaterThan(0)
+      expect(withoutButton).toBe(withButton)
+    })
+  }
 })

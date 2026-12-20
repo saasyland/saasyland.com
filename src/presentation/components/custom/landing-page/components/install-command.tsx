@@ -18,7 +18,7 @@ export const InstallCommand = (): JSX.Element => {
     <div>
       <RunnerTabs className="bg-background/40 px-2 py-1.5" onRunnerChange={setRunner} runner={runner.id} />
       <div className="flex items-center justify-between gap-4 border-b border-border bg-background/40 py-2 pr-2 pl-4">
-        <code className="truncate font-mono text-spec text-muted-foreground">
+        <code className="truncate font-mono text-spec leading-7 text-muted-foreground">
           <ShellPrompt />
           {command}
         </code>

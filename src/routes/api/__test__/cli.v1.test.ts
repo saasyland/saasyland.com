@@ -4,6 +4,7 @@ import { expect, it, vi } from "vite-plus/test"
 import { licenseApiHandlers } from "~/src/modules/license/license.api"
 import { LICENSE_API_ENDPOINTS } from "~/src/modules/license/license.constants"
 
+import { Route as UnknownPathRoute } from "~/src/routes/api/cli.v1.$"
 import { Route as ActivationsRoute } from "~/src/routes/api/cli.v1.activations"
 import { Route as ActivationRoute } from "~/src/routes/api/cli.v1.activations.$activationId"
 import { Route as BundlesRoute } from "~/src/routes/api/cli.v1.activations.$activationId.bundles"
@@ -32,6 +33,8 @@ const CONTRACT_ROUTES = [
     route: ActivationRoute,
   },
 ]
+
+const UNKNOWN_PATHS = ["/", "/licence", `/activations/${ACTIVATION_ID}/bundles/latest`, "/v2/license"]
 
 const requestPath = (route: string): string => `${API_BASE_PATH}${route}`.replace(CONTRACT_SEGMENT, ACTIVATION_ID)
 
@@ -64,6 +67,16 @@ it("answers each contract method with its licence API handler and no other metho
     [API_ENDPOINT.VALIDATE.method]: licenseApiHandlers.validate,
   })
   expect(BundlesRoute.options.server?.handlers).toStrictEqual({ [API_ENDPOINT.BUNDLE.method]: licenseApiHandlers.bundle })
+})
+
+it.each(UNKNOWN_PATHS)("routes %s, a path the contract does not name, to the route that answers the contract's error", (path) => {
+  const [matchedRoutes] = getRouter().getMatchedRoutes(`${API_BASE_PATH}${path}`)
+
+  expect(matchedRoutes.at(-1)).toBe(UnknownPathRoute)
+})
+
+it("answers every method on a path the contract does not name with the licence API's error", () => {
+  expect(UnknownPathRoute.options.server?.handlers).toStrictEqual({ ANY: licenseApiHandlers.unknown })
 })
 
 it("sends the CLI to the licence page this app serves", () => {

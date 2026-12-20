@@ -1,0 +1,62 @@
+---
+title: "Dodawanie języka"
+description: "Nazwij język, uzupełnij to, o co prosi kontrola typów, przetłumacz komunikaty i treści, a resztę znajdź dzięki testom."
+metaTitle: "Dodawanie języka do serwisu i jego treści"
+---
+
+Serwis, e-maile i dokumentacja istnieją w <RepositoryFact name="languages" /> językach. Język nazywa się w jednym miejscu i większość rzeczy wynika z tego sama: menu języków, adresy, linki między językami i mapa witryny czytają tę samą listę. To, co nie może z niej wynikać, zgłaszają kontrola typów, sprawdzenia i testy, dlatego dodawaj język w tej kolejności. Baza danych nie potrzebuje migracji, bo tłumaczona kolumna przechowuje teksty według języka.
+
+## 1. Nazwij język
+
+Dodaj go do `LOCALE` i do `SUPPORTED_LOCALES` w `src/integrations/use-intl/i18n.config.ts`:
+
+```ts title="src/integrations/use-intl/i18n.config.ts"
+export const LOCALE = {
+  DE_DE: "de-DE",
+  EN_US: "en-US",
+```
+
+Nazwa składa się z języka i regionu, np. `de-DE`, i jest zarazem pierwszą częścią każdego adresu w tym języku. Sam język, np. `/de`, przekierowuje do pierwszej pozycji tego języka na liście.
+
+## 2. Uzupełnij to, o co prosi kontrola typów
+
+`bun run check:types` zgłasza błąd w każdym pliku, który musi coś określić dla każdego języka:
+
+- `TITLE_SEPARATORS` w `src/lib/seo.ts`: co stoi między tytułem strony a nazwą serwisu
+- `LOCALE_FONTS` w `src/modules/_core/constants/fonts.ts`: pliki fontów, których potrzebują litery tego języka i które strona wczytuje najpierw
+- `src/platform/translations/`: forma zwracania się do czytelnika, znak kończący nagłówek, twarde spacje i słowa wokół wersji pakietu, z którymi sprawdzenia porównują potem każdy tekst
+- `src/presentation/components/custom/locale/locale-suggestion.tsx`: komunikaty i klasy paska, który proponuje odwiedzającemu jego własny język
+
+Następnie uruchom `bun run generate:repository-facts`. To polecenie zapisuje listę języków, którą wypisuje dokumentacja.
+
+## 3. Przetłumacz
+
+Skopiuj każdy angielski plik pod nową nazwą, a potem go przetłumacz. `bun run check:i18n` i `bun run check:content` wymieniają każdy brakujący plik, każdy tekst, który wciąż jest po angielsku, i każdą stronę, której linki, kod lub tabele różnią się od angielskiej:
+
+| Co                         | Gdzie                                      |
+| -------------------------- | ------------------------------------------ |
+| Interfejs, e-maile i błędy | `messages/<locale>/`                       |
+| Dokumentacja i jej menu    | `content/docs/` i jej `meta.<locale>.json` |
+| Wpisy na blogu             | `content/blog/<slug>.<locale>.mdx`         |
+| Lista zmian                | `content/changelog/<number>.<locale>.mdx`  |
+| Kursy i lekcje             | `content/courses/saasy-land-courses.json`  |
+
+Pisz w tym języku osobny tekst, a nie słowo w słowo ([Tłumaczenia i treści](/docs/conventions/translations)). Niemiecki i polski mają też glosariusz, który nowy język może dostać w tym samym folderze.
+
+## 4. Dokończ to, co zgłaszają testy
+
+`bun run test` wymienia listy i pliki, których nie obejmuje żaden typ:
+
+- filmy na stronie głównej i ich plakaty, które `bun run video:landing:render` renderuje w każdym języku
+- `POLAR_CHECKOUT_LANGUAGES` w `src/integrations/polar/polar.constants.ts`, jeśli strona płatności Polar obsługuje ten język; każdą zmianę w tym folderze sprawdza człowiek ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review))
+- języki wymienione w `README.md`
+
+## 5. Obejrzyj wynik
+
+Uruchom `bun run check`, `bun run test:coverage` i `bun run build:test`, a potem `e2e/specs/small-phone.spec.ts` i `e2e/specs/text-layout.spec.ts`. Otwierają one strony i tabele panelu administracyjnego w każdym języku i zgłaszają błąd, gdy słowo się nie mieści. Przyciskom i kolumnom najczęściej brakuje miejsca w języku, który ma dłuższe słowa niż niemiecki albo własne pismo.
+
+## Powiązane strony
+
+- [Dodawanie przetłumaczonych komunikatów](/docs/guides/i18n-messages)
+- [Architektura internacjonalizacji](/docs/architecture/i18n-architecture)
+- [Tłumaczenia i treści](/docs/conventions/translations)

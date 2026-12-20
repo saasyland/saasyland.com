@@ -1,0 +1,99 @@
+---
+title: "Dodawanie strony publicznej"
+description: "Dodaj ścieżkę, komunikaty, trasę, pozycję w menu, datę w mapie witryny i testy strony, którą może otworzyć każdy."
+metaTitle: "Dodawanie strony publicznej w każdym języku"
+---
+
+Strony publiczne to płaskie pliki tras pod layoutami `_site` i `_marketing`, które dają im nagłówek, stopkę i ramę strony. Build prerenderuje każdą z nich w każdym języku, więc odwiedzający dostaje gotowy dokument. Poniższe kroki dodają stronę na przykładzie regulaminu pod `/terms`: każdy blok kodu cytuje swój plik, a nowa strona powtarza każdy krok pod własną nazwą.
+
+## 1. Dodaj ścieżkę
+
+Dodaj ścieżkę do `ROUTES` w `src/routes.ts`, w jej miejscu w porządku alfabetycznym:
+
+```ts title="src/routes.ts"
+  TERMS: "/terms",
+```
+
+Build prerenderuje każdą ścieżkę oprócz tych pod `REQUEST_RENDERED_ROUTES` w tym samym pliku. Dodaj tam ścieżkę tylko wtedy, gdy strona pokazuje dane, które zmieniają się między dwoma wdrożeniami, tak jak strony kursów.
+
+Jeśli strona należy do funkcji, którą projekt może pominąć, dodaj jej pliki do `files` tej funkcji w `src/platform/features/features.ts`, a ścieżkę, np. `ROUTES.TERMS`, do jej `names` ([Dodawanie funkcji](/docs/guides/add-a-feature)).
+
+## 2. Napisz komunikaty
+
+Utwórz `messages/<locale>/pages.legal.terms.json` w każdym języku. `metadata` jest wymagane, bo loader czyta z niego nagłówek dokumentu:
+
+```json title="messages/en-US/pages.legal.terms.json"
+  "metadata": {
+    "title": "Terms of Service for the website and the CLI",
+    "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key."
+  },
+```
+
+- Tytuł dla wyszukiwarki ma od <RepositoryFact name="searchTitleMinColumns" /> do <RepositoryFact name="searchTitleColumns" /> kolumn, opis od <RepositoryFact name="searchDescriptionMinColumns" /> do <RepositoryFact name="searchDescriptionColumns" />, a oba są niepowtarzalne w swoim języku. W przeciwnym razie build się nie powiedzie ([Reguły SEO dla stron publicznych](/docs/conventions/seo)).
+- Nagłówek strony publicznej kończy się w każdym języku kropką, znakiem zapytania lub wykrzyknikiem, co sprawdza `bun run check:i18n`.
+- Każdy język pisz jako osobny tekst, a nie słowo w słowo ([Tłumaczenia i treści](/docs/conventions/translations)).
+
+## 3. Utwórz plik trasy
+
+Utwórz `src/routes/_site._marketing.terms.tsx`. Nazwy zaczynające się od podkreślenia to layouty i nie pojawiają się w adresie. Trasa zawiera komponent strony, jego `NAMESPACE`, loader, `head` i `pendingComponent`:
+
+```tsx title="src/routes/_site._marketing.terms.tsx"
+const NAMESPACE = "pages.legal.terms"
+
+export const Route = createFileRoute("/_site/_marketing/terms")({
+  component: TermsPage,
+
+  loader: async ({ context }) => {
+    const locale = getCurrentLocale()
+    const [metadata] = await Promise.all([
+      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+    ])
+
+    return { locale, metadata }
+  },
+
+  head: pageHead(ROUTES.TERMS),
+  pendingComponent: LegalPending,
+  staticData: { namespaces: [NAMESPACE] },
+})
+```
+
+- `pageHead` buduje z `metadata` loadera tytuł, opis, adres kanoniczny i linki do pozostałych języków.
+- `TermsPage` renderuje `ContentPage` z `title` i `lead` strony, dzięki czemu każda strona z treścią ma tytuł w tym samym miejscu, i przekazuje `buildWebPageStructuredData` do `StructuredData`.
+- `LegalPending` to szkielet, który odwzorowuje stronę ([Szkielety](/docs/conventions/routes#skeletons)).
+
+## 4. Podlinkuj stronę
+
+Dodaj stronę do menu w `src/data/navigation.ts`, tutaj do kolumny prawnej w stopce, a jej etykietę do `messages/<locale>/navigation.legal.json` w każdym języku:
+
+```ts title="src/data/navigation.ts"
+      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```
+
+Dopisz ścieżkę do oczekiwanego menu w `src/data/__test__/navigation.website.test.ts`. Jeśli strona zastępuje stary adres, dodaj ten adres do `MOVED_PAGES` w `src/data/moved-pages.ts`.
+
+## 5. Podaj datę dla mapy witryny
+
+Mapa witryny datuje stronę według ostatniego commita, który zmienił pliki, z jakich strona powstaje. Wymień je w `PAGE_SOURCES`:
+
+```ts title="src/lib/page-dates.ts"
+  { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
+```
+
+Build się nie powiedzie, gdy prerenderowana strona nie ma wpisu albo gdy żaden commit nie zmienił jeszcze któregoś z jej źródeł. Zacommituj nową stronę, zanim uruchomisz `bun run build:test`.
+
+## 6. Przetestuj stronę
+
+- Wyrenderuj trasę w teście, tak jak `src/routes/__test__/marketing-routes.component.test.tsx` robi to dla stron z `DOCUMENT_ROUTES`.
+- Dodaj ścieżkę do `e2e/data/<feature>.pages.ts`. Testy dostępności i nawigacji otwierają każdą wymienioną tam stronę.
+- Dodaj ją do `CONTENT_PAGES` w `e2e/specs/content-pages.spec.ts`, który porównuje położenie i krój tytułów, oraz do `PAGES` w `e2e/specs/small-phone.spec.ts`, który otwiera ją na małym telefonie w każdym języku.
+- Uruchom `bun run check`, `bun run test:coverage` i `bun run build:test`, a potem te testy w przeglądarce.
+
+[Lista kontrolna dla nowej strony publicznej](/docs/conventions/seo#new-page-checklist) wymienia to, czego potrzebują od niej wyszukiwarki.
+
+## Powiązane strony
+
+- [Pliki tras](/docs/conventions/routes)
+- [Reguły SEO dla stron publicznych](/docs/conventions/seo)
+- [Dodawanie strony panelu administracyjnego](/docs/guides/add-an-admin-page)

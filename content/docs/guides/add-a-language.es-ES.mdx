@@ -1,0 +1,62 @@
+---
+title: "Añadir un idioma"
+description: "Nombra el idioma, completa lo que pide la comprobación de tipos, traduce los mensajes y el contenido, y encuentra el resto con las pruebas."
+metaTitle: "Añadir un idioma al sitio y a su contenido"
+---
+
+El sitio, los correos y la documentación existen en <RepositoryFact name="languages" /> idiomas. Un idioma se nombra en un solo lugar y casi todo lo demás se deduce de ahí: los menús de idioma, las direcciones, los enlaces entre idiomas y el sitemap leen la misma lista. De lo que no se puede deducir avisan la comprobación de tipos, las comprobaciones y las pruebas, así que añade un idioma en este orden. La base de datos no necesita una migración, porque una columna traducida guarda sus textos por idioma.
+
+## 1. Nombra el idioma
+
+Añádelo a `LOCALE` y a `SUPPORTED_LOCALES` en `src/integrations/use-intl/i18n.config.ts`:
+
+```ts title="src/integrations/use-intl/i18n.config.ts"
+export const LOCALE = {
+  DE_DE: "de-DE",
+  EN_US: "en-US",
+```
+
+El nombre es un idioma y una región, como `de-DE`, y también es la primera parte de todas las direcciones en ese idioma. El idioma solo, como `/de`, redirige al primer elemento de ese idioma en la lista.
+
+## 2. Completa lo que pide la comprobación de tipos
+
+`bun run check:types` falla en todos los archivos que tienen que definir algo para cada idioma:
+
+- `TITLE_SEPARATORS` en `src/lib/seo.ts`: lo que separa el título de una página del nombre del sitio
+- `LOCALE_FONTS` en `src/modules/_core/constants/fonts.ts`: los archivos de fuente que necesitan las letras del idioma y que una página carga primero
+- `src/platform/translations/`: el tratamiento, el signo con que termina un encabezado, los espacios de no separación y las palabras que rodean la versión de un paquete, con los que las comprobaciones comparan después cada texto
+- `src/presentation/components/custom/locale/locale-suggestion.tsx`: los mensajes y las clases de la barra que ofrece al visitante su propio idioma
+
+Después ejecuta `bun run generate:repository-facts`, que escribe la lista de idiomas que muestra la documentación.
+
+## 3. Traduce
+
+Copia cada archivo en inglés con su nombre nuevo y tradúcelo. `bun run check:i18n` y `bun run check:content` nombran cada archivo que falta, cada texto que sigue en inglés y cada página cuyos enlaces, código o tablas difieren de los de la inglesa:
+
+| Qué                         | Dónde                                     |
+| --------------------------- | ----------------------------------------- |
+| Interfaz, correos y errores | `messages/<locale>/`                      |
+| Documentación y sus menús   | `content/docs/` y su `meta.<locale>.json` |
+| Artículos del blog          | `content/blog/<slug>.<locale>.mdx`        |
+| Registro de cambios         | `content/changelog/<number>.<locale>.mdx` |
+| Cursos y lecciones          | `content/courses/saasy-land-courses.json` |
+
+Escribe el idioma como un texto propio, no palabra por palabra ([Traducciones y contenido](/docs/conventions/translations)). El alemán y el polaco tienen además un glosario, y un idioma nuevo puede tener el suyo en la misma carpeta.
+
+## 4. Termina lo que indican las pruebas
+
+`bun run test` nombra las listas y los archivos que ningún tipo puede cubrir:
+
+- los vídeos de la página de inicio y sus carteles, que `bun run video:landing:render` renderiza en cada idioma
+- `POLAR_CHECKOUT_LANGUAGES` en `src/integrations/polar/polar.constants.ts`, si el checkout de Polar habla el idioma; una persona revisa cada cambio en esa carpeta ([Permisos y revisión humana](/docs/agents/human-review))
+- los idiomas que nombra `README.md`
+
+## 5. Mira el resultado
+
+Ejecuta `bun run check`, `bun run test:coverage` y `bun run build:test`, y después `e2e/specs/small-phone.spec.ts` y `e2e/specs/text-layout.spec.ts`. Abren las páginas y las tablas de administración en todos los idiomas y fallan cuando una palabra no cabe. Un idioma con palabras más largas que las alemanas, o con su propia escritura, es donde antes se queda sin espacio un botón o una columna.
+
+## Páginas relacionadas
+
+- [Añadir mensajes traducidos](/docs/guides/i18n-messages)
+- [Arquitectura de la internacionalización](/docs/architecture/i18n-architecture)
+- [Traducciones y contenido](/docs/conventions/translations)

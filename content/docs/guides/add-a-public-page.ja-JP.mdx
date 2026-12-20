@@ -1,0 +1,99 @@
+---
+title: "公開ページを追加する"
+description: "誰でも開けるページに必要なパス、メッセージ、ルート、メニューのリンク、サイトマップの日付、テストを順に追加します。"
+metaTitle: "すべての言語で公開ページを追加する手順"
+---
+
+公開ページは、`_site` と `_marketing` のレイアウトの下に置く平坦なルートファイルです。ヘッダー、フッター、ページの枠はこの 2 つのレイアウトが用意します。ビルドは各ページをすべての言語で事前レンダリングするので、訪問者には完成した文書が届きます。以下の手順では、`/terms` の利用規約を例にページを追加します。各コードブロックは該当するファイルの引用です。新しいページでは、同じ手順をそのページの名前で繰り返します。
+
+## 1. パスを追加する
+
+`src/routes.ts` の `ROUTES` に、アルファベット順の位置でパスを追加します。
+
+```ts title="src/routes.ts"
+  TERMS: "/terms",
+```
+
+ビルドは、同じファイルの `REQUEST_RENDERED_ROUTES` にあるパスを除き、すべてのパスを事前レンダリングします。そこにパスを追加するのは、コースのページのように、デプロイとデプロイの間に変わるデータを表示する場合だけです。
+
+プロジェクトから外せる機能に属するページなら、そのファイルを `src/platform/features/features.ts` にある機能の `files` に、`ROUTES.TERMS` のようなパスを `names` に追加します（[機能を追加する](/docs/guides/add-a-feature)）。
+
+## 2. メッセージを書く
+
+すべての言語で `messages/<locale>/pages.legal.terms.json` を作成します。loader が文書のヘッダー情報をここから読むため、`metadata` は必須です。
+
+```json title="messages/en-US/pages.legal.terms.json"
+  "metadata": {
+    "title": "Terms of Service for the website and the CLI",
+    "description": "Terms for using saasyland.com, purchasing the proprietary SaaSy Land CLI, and managing your account and licence key."
+  },
+```
+
+- 検索用のタイトルは <RepositoryFact name="searchTitleMinColumns" />～<RepositoryFact name="searchTitleColumns" /> 桁、説明文は <RepositoryFact name="searchDescriptionMinColumns" />～<RepositoryFact name="searchDescriptionColumns" /> 桁で、どちらも同じ言語の中で重複できません。守られていないとビルドが失敗します（[公開ページの SEO ルール](/docs/conventions/seo)）。
+- 公開ページの見出しは、どの言語でも句点、疑問符、感嘆符のいずれかで終えます。`bun run check:i18n` がこれを確認します。
+- どの言語も逐語訳ではなく、その言語の文章として書きます（[翻訳とコンテンツ](/docs/conventions/translations)）。
+
+## 3. ルートファイルを作成する
+
+`src/routes/_site._marketing.terms.tsx` を作成します。アンダースコアで始まる名前はレイアウトで、アドレスには現れません。ルートには、ページのコンポーネント、`NAMESPACE`、loader、`head`、`pendingComponent` を置きます。
+
+```tsx title="src/routes/_site._marketing.terms.tsx"
+const NAMESPACE = "pages.legal.terms"
+
+export const Route = createFileRoute("/_site/_marketing/terms")({
+  component: TermsPage,
+
+  loader: async ({ context }) => {
+    const locale = getCurrentLocale()
+    const [metadata] = await Promise.all([
+      loadPageMetadata({ locale, namespace: NAMESPACE }),
+      preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+    ])
+
+    return { locale, metadata }
+  },
+
+  head: pageHead(ROUTES.TERMS),
+  pendingComponent: LegalPending,
+  staticData: { namespaces: [NAMESPACE] },
+})
+```
+
+- `pageHead` は、loader の `metadata` からタイトル、説明文、正規アドレス、ほかの言語へのリンクを組み立てます。
+- `TermsPage` は、ページの `title` と `lead` を渡して `ContentPage` を描画するので、どのコンテンツページでもタイトルが同じ位置に来ます。また、`buildWebPageStructuredData` を `StructuredData` に渡します。
+- `LegalPending` は、ページの形をなぞったスケルトンです（[スケルトン](/docs/conventions/routes#skeletons)）。
+
+## 4. ページへのリンクを追加する
+
+`src/data/navigation.ts` のメニューにページを追加します。この例ではフッターの法的情報の列です。ラベルは、すべての言語の `messages/<locale>/navigation.legal.json` に追加します。
+
+```ts title="src/data/navigation.ts"
+      { label: "navigation.legal.footer.terms", to: ROUTES.TERMS },
+```
+
+`src/data/__test__/navigation.website.test.ts` にある期待値のメニューにもパスを追加します。古いアドレスを置き換えるページなら、そのアドレスを `src/data/moved-pages.ts` の `MOVED_PAGES` に追加します。
+
+## 5. サイトマップの日付を決める
+
+サイトマップに載るページの日付は、そのページの元になるファイルを最後に変更したコミットの日付です。元になるファイルを `PAGE_SOURCES` に書きます。
+
+```ts title="src/lib/page-dates.ts"
+  { pathname: ROUTES.TERMS, sources: [`messages/${LOCALE}/pages.legal.terms.json`] },
+```
+
+事前レンダリングするページの項目がない場合や、元になるファイルを変更したコミットがまだない場合、ビルドは失敗します。新しいページは `bun run build:test` を実行する前にコミットしてください。
+
+## 6. ページをテストする
+
+- `src/routes/__test__/marketing-routes.component.test.tsx` が `DOCUMENT_ROUTES` のページに対して行っているように、テストでルートを描画します。
+- パスを `e2e/data/<feature>.pages.ts` に追加します。アクセシビリティとナビゲーションのテストは、ここに並ぶページをすべて開きます。
+- タイトルの位置と書体を比べる `e2e/specs/content-pages.spec.ts` の `CONTENT_PAGES` と、すべての言語で小さなスマートフォンの画面に開く `e2e/specs/small-phone.spec.ts` の `PAGES` にも追加します。
+- `bun run check`、`bun run test:coverage`、`bun run build:test` を実行し、続けてこれらのブラウザーテストを実行します。
+
+検索エンジンに必要なものは、[新しい公開ページのチェックリスト](/docs/conventions/seo#new-page-checklist)にまとめてあります。
+
+## 関連ページ
+
+- [ルートファイル](/docs/conventions/routes)
+- [公開ページの SEO ルール](/docs/conventions/seo)
+- [管理画面のページを追加する](/docs/guides/add-an-admin-page)

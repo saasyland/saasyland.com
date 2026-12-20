@@ -1,0 +1,66 @@
+---
+title: "Geplante Aufgabe hinzufügen"
+description: "Führe Code im Worker nach einem Zeitplan aus: Funktion schreiben, in die Liste eintragen, Cron Trigger geben, testen und beobachten."
+metaTitle: "Geplante Aufgabe mit einem Cron Trigger hinzufügen"
+---
+
+Der Worker führt Code nach einem Zeitplan über einen [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) von Cloudflare aus. Jede Aufgabe ist ein Element von `SCHEDULED_TASKS`, und heute aktualisieren sie alle <RepositoryFact name="refreshScheduleHours" unit="hour" /> die Anzahl der GitHub-Sterne und die Kopie der Preise von Polar. Eine Aufgabe passt zu Arbeit, auf die kein Besucher warten soll, etwa wenn eine Kopie der Daten eines anderen Dienstes aktualisiert wird. Arbeit, die auf eine Aktion eines Besuchers folgt, gehört in die Serverfunktion, die diese Aktion ausführt.
+
+## 1. Funktion schreiben
+
+Lege die Arbeit in eine Funktion ohne Argumente, neben den Code, zu dem sie gehört, so wie `refreshStarCount` in `src/integrations/github/github.stars.ts`. Schreibe sie so, dass sie zweimal laufen oder einmal ausfallen darf:
+
+- Ein Lauf kann ausfallen, etwa während Cloudflare einen geänderten Zeitplan verteilt. Lies den Stand deshalb aus seiner Quelle, statt anzunehmen, dass der letzte Lauf stattgefunden hat.
+- Schreibe ganze Werte, statt sie zu erhöhen, damit ein zweiter Lauf nichts ändert.
+- Lass einen Fehler bis zum Aufrufer durch. Der Worker schreibt ihn ins Log, und der nächste Lauf versucht es erneut.
+
+## 2. In die Liste eintragen
+
+Füge `SCHEDULED_TASKS` ein Element hinzu. Es importiert sein Modul erst, wenn es läuft, sodass die Aufgabe den Code, den der Worker für einen Besucher lädt, nicht vergrößert:
+
+```ts title="src/platform/worker/scheduled-tasks.ts"
+  {
+    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
+    schedule: REFRESH_SCHEDULE,
+  },
+```
+
+Aufgaben mit demselben Zeitplan laufen gleichzeitig. Schlägt eine fehl, laufen die anderen trotzdem zu Ende.
+
+## 3. Zeitplan festlegen
+
+`REFRESH_SCHEDULE` passt zu einer Aufgabe, die alle <RepositoryFact name="refreshScheduleHours" unit="hour" /> laufen darf. Für einen anderen Rhythmus lege daneben in `src/modules/_core/constants/schedule.ts` eine Konstante an:
+
+```ts title="src/modules/_core/constants/schedule.ts"
+export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+```
+
+Trage sie dann unter `triggers` in `cloudflare.config.ts` ein; diese Datei prüft ein Mensch ([Berechtigungen und menschliche Prüfung](/docs/agents/human-review)):
+
+```ts title="cloudflare.config.ts"
+  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+```
+
+Cloudflare liest einen Zeitplan in UTC, und ein geänderter kann bis zu 15 Minuten brauchen, bis er jeden Standort erreicht. Eine Aufgabe, deren Zeitplan kein Trigger nennt, läuft nie.
+
+## 4. Aufgabe testen
+
+`src/__test__/server-schedule.test.ts` ruft den `scheduled`-Handler des Workers mit einem Zeitplan auf. Füge dort einen Test hinzu, der zeigt, was die Aufgabe in ihrem eigenen Zeitplan ändert, dass sie in einem anderen nichts tut und dass `cloudflare.config.ts` den Zeitplan nennt.
+
+Um sie auf dem Entwicklungsserver auszuführen, rufe diese lokale Adresse mit dem Zeitplan in `cron` und einem `+` für jedes Leerzeichen auf:
+
+```sh
+curl "http://localhost:3000/cdn-cgi/local/scheduled?cron=0+*/1+*+*+*"
+```
+
+Der Worker des Test-Builds führt jede Aufgabe einmal aus, bevor er seine erste Anfrage beantwortet, sodass ein Browsertest das Ergebnis vorfindet.
+
+## 5. Aufgabe beobachten
+
+Eine fehlgeschlagene Aufgabe steht als `worker.scheduled-task.failed` mit ihrem Zeitplan und dem Fehler im Log. Im Dashboard von Cloudflare zeigen die Einstellungen des Workers unter **Trigger Events** die letzten Läufe.
+
+## Verwandte Seiten
+
+- [Was der Worker und der Build ausführen](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)
+- [Cloudflare KV](/docs/integrations/cloudflare-kv)
+- [Lokales Debugging](/docs/guides/local-debugging)

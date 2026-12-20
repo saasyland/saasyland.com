@@ -1,0 +1,62 @@
+---
+title: "Adicionar um idioma"
+description: "Dê nome ao idioma, complete o que a verificação de tipos pede, traduza as mensagens e o conteúdo e ache o resto com os testes."
+metaTitle: "Adicionar um idioma ao site e ao seu conteúdo"
+---
+
+O site, os e-mails e a documentação existem em <RepositoryFact name="languages" /> idiomas. Um idioma recebe o nome em um só lugar e quase tudo decorre disso: os menus de idioma, os endereços, os links entre idiomas e o sitemap leem a mesma lista. O que não pode decorrer dela é apontado pela verificação de tipos, pelas verificações e pelos testes, então adicione um idioma nesta ordem. O banco de dados não precisa de migração, porque uma coluna traduzida guarda os textos por idioma.
+
+## 1. Dê nome ao idioma
+
+Adicione-o a `LOCALE` e a `SUPPORTED_LOCALES` em `src/integrations/use-intl/i18n.config.ts`:
+
+```ts title="src/integrations/use-intl/i18n.config.ts"
+export const LOCALE = {
+  DE_DE: "de-DE",
+  EN_US: "en-US",
+```
+
+O nome é um idioma e uma região, como `de-DE`, e também é a primeira parte de todo endereço nesse idioma. O idioma sozinho, como `/de`, redireciona para o primeiro item desse idioma na lista.
+
+## 2. Complete o que a verificação de tipos pede
+
+`bun run check:types` falha em todo arquivo que precisa definir algo para cada idioma:
+
+- `TITLE_SEPARATORS` em `src/lib/seo.ts`: o que fica entre o título de uma página e o nome do site
+- `LOCALE_FONTS` em `src/modules/_core/constants/fonts.ts`: os arquivos de fonte de que as letras do idioma precisam e que uma página carrega primeiro
+- `src/platform/translations/`: a forma de tratamento, o sinal que encerra um título, os espaços não separáveis e as palavras em volta da versão de um pacote, com os quais as verificações comparam depois cada texto
+- `src/presentation/components/custom/locale/locale-suggestion.tsx`: as mensagens e as classes da barra que oferece ao visitante o próprio idioma
+
+Depois execute `bun run generate:repository-facts`, que grava a lista de idiomas que a documentação mostra.
+
+## 3. Traduza
+
+Copie cada arquivo em inglês com o novo nome e traduza-o. `bun run check:i18n` e `bun run check:content` citam cada arquivo que falta, cada texto que ainda está em inglês e cada página cujos links, código ou tabelas diferem dos da página em inglês:
+
+| O quê                      | Onde                                       |
+| -------------------------- | ------------------------------------------ |
+| Interface, e-mails e erros | `messages/<locale>/`                       |
+| Documentação e seus menus  | `content/docs/` e seu `meta.<locale>.json` |
+| Artigos do blog            | `content/blog/<slug>.<locale>.mdx`         |
+| Registro de alterações     | `content/changelog/<number>.<locale>.mdx`  |
+| Cursos e aulas             | `content/courses/saasy-land-courses.json`  |
+
+Escreva o idioma como um texto próprio, não palavra por palavra ([Traduções e conteúdo](/docs/conventions/translations)). O alemão e o polonês também têm um glossário, e um idioma novo pode ter o seu na mesma pasta.
+
+## 4. Termine o que os testes apontam
+
+`bun run test` cita as listas e os arquivos que nenhum tipo cobre:
+
+- os vídeos da página inicial e os seus pôsteres, que `bun run video:landing:render` renderiza em cada idioma
+- `POLAR_CHECKOUT_LANGUAGES` em `src/integrations/polar/polar.constants.ts`, se o checkout da Polar fala o idioma; uma pessoa revisa toda alteração nessa pasta ([Permissões e revisão humana](/docs/agents/human-review))
+- os idiomas que `README.md` cita
+
+## 5. Veja o resultado
+
+Execute `bun run check`, `bun run test:coverage` e `bun run build:test`, e depois `e2e/specs/small-phone.spec.ts` e `e2e/specs/text-layout.spec.ts`. Eles abrem as páginas e as tabelas de administração em todos os idiomas e falham quando uma palavra não cabe. Um idioma com palavras mais longas que as do alemão, ou com escrita própria, é onde um botão ou uma coluna fica sem espaço primeiro.
+
+## Páginas relacionadas
+
+- [Adicionar mensagens traduzidas](/docs/guides/i18n-messages)
+- [Arquitetura de internacionalização](/docs/architecture/i18n-architecture)
+- [Traduções e conteúdo](/docs/conventions/translations)

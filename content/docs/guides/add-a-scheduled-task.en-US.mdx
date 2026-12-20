@@ -1,0 +1,66 @@
+---
+title: "Add a scheduled task"
+description: "Run code on a schedule in the Worker: write the function, add it to the list, give it a Cron Trigger, then test and watch it."
+metaTitle: "Add a scheduled task with a Cron Trigger"
+---
+
+The Worker runs code on a schedule through a Cloudflare [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/). Each task is one element of `SCHEDULED_TASKS`, and today they refresh the GitHub star count and the copy of Polar's prices every <RepositoryFact name="refreshScheduleHours" unit="hour" />. A task suits work that no visitor should wait for, such as refreshing a copy of another service's data. Work that follows from something a visitor does belongs in the server function that does it.
+
+## 1. Write the function
+
+Put the work in a function without arguments, beside the code it belongs to, such as `refreshStarCount` in `src/integrations/github/github.stars.ts`. Write it so that it may run twice or be skipped once:
+
+- A run can be missed, for example while Cloudflare spreads a changed schedule, so read the state from its source instead of assuming that the last run took place.
+- Write whole values instead of adding to them, so that a second run changes nothing.
+- Let an error reach the caller. The Worker logs it, and the next run tries again.
+
+## 2. Add it to the list
+
+Add an element to `SCHEDULED_TASKS`. It imports its module when it runs, so the task adds nothing to the code that the Worker loads for a visitor:
+
+```ts title="src/platform/worker/scheduled-tasks.ts"
+  {
+    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
+    schedule: REFRESH_SCHEDULE,
+  },
+```
+
+Tasks with the same schedule run at the same time. When one fails, the others still finish.
+
+## 3. Give it a schedule
+
+`REFRESH_SCHEDULE` suits a task that may run every <RepositoryFact name="refreshScheduleHours" unit="hour" />. For another rhythm, add a constant beside it in `src/modules/_core/constants/schedule.ts`:
+
+```ts title="src/modules/_core/constants/schedule.ts"
+export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+```
+
+Then add it to `triggers` in `cloudflare.config.ts`, which a person reviews ([Permissions and human review](/docs/agents/human-review)):
+
+```ts title="cloudflare.config.ts"
+  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+```
+
+Cloudflare reads a schedule in UTC, and a changed one can take up to 15 minutes to reach every location. A task whose schedule no trigger names never runs.
+
+## 4. Test it
+
+`src/__test__/server-schedule.test.ts` calls the Worker's `scheduled` handler with a schedule. Add a test there that shows what the task changes on its own schedule, that it does nothing on another one, and that `cloudflare.config.ts` names the schedule.
+
+To run it on the dev server, request this local address with the schedule in `cron` and a `+` for each space:
+
+```sh
+curl "http://localhost:3000/cdn-cgi/local/scheduled?cron=0+*/1+*+*+*"
+```
+
+The Worker of the test build runs every task once before it answers its first request, so a browser test finds the result.
+
+## 5. Watch it
+
+A task that fails is logged as `worker.scheduled-task.failed` with its schedule and the error. In Cloudflare's dashboard, the Worker's settings list the latest runs under **Trigger Events**.
+
+## Related pages
+
+- [What the Worker and the build run](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)
+- [Cloudflare KV](/docs/integrations/cloudflare-kv)
+- [Local debugging](/docs/guides/local-debugging)

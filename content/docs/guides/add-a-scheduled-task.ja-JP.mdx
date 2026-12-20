@@ -1,0 +1,68 @@
+---
+title: "定期実行タスクを追加する"
+description: "Worker で決まった時刻にコードを実行します。関数を書き、一覧に加え、Cron Trigger を設定し、テストして見守ります。"
+metaTitle: "Cron Trigger で定期実行タスクを追加する"
+---
+
+Worker は、Cloudflare の [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) を使って決まった時刻にコードを実行します。タスクは 1 つずつ `SCHEDULED_TASKS` の要素になっていて、現在は<RepositoryFact name="refreshScheduleHours" unit="hour" />ごとに GitHub のスター数と Polar の価格の写しを更新しています。タスクに向いているのは、別のサービスのデータの写しを更新するような、訪問者を待たせるべきではない処理です。訪問者の操作に続く処理は、その操作を行うサーバー関数に置きます。
+
+## 1. 関数を書く
+
+`src/integrations/github/github.stars.ts` の `refreshStarCount` のように、処理を引数のない関数にまとめ、関係するコードのそばに置きます。2 回実行されても、1 回抜けても問題がないように書きます。
+
+- 変更したスケジュールを Cloudflare が配布している間などに、実行が抜けることがあります。前回の実行が済んでいると決めつけず、状態を元の場所から読みます。
+- 値を増やすのではなく丸ごと書き込み、2 回目の実行で何も変わらないようにします。
+- エラーは呼び出し元まで届くようにします。Worker がログに記録し、次の実行でもう一度試します。
+
+## 2. 一覧に加える
+
+`SCHEDULED_TASKS` に要素を追加します。モジュールは実行時に読み込まれるため、Worker が訪問者のために読み込むコードは増えません。
+
+```ts title="src/platform/worker/scheduled-tasks.ts"
+  {
+    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
+    schedule: REFRESH_SCHEDULE,
+  },
+```
+
+同じスケジュールのタスクは同時に実行されます。1 つが失敗しても、ほかのタスクは最後まで実行されます。
+
+## 3. スケジュールを決める
+
+<RepositoryFact name="refreshScheduleHours" unit="hour" />
+ごとの実行でよいタスクには `REFRESH_SCHEDULE` を使います。別の間隔にするときは、`src/modules/_core/constants/schedule.ts`
+でその隣に定数を追加します。
+
+```ts title="src/modules/_core/constants/schedule.ts"
+export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+```
+
+続けて、人がレビューする `cloudflare.config.ts` の `triggers` に追加します（[権限と人によるレビュー](/docs/agents/human-review)）。
+
+```ts title="cloudflare.config.ts"
+  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+```
+
+Cloudflare はスケジュールを UTC で読みます。変更したスケジュールがすべての拠点に届くまで、最大 15 分かかることがあります。どのトリガーにも書かれていないスケジュールのタスクは、決して実行されません。
+
+## 4. テストする
+
+`src/__test__/server-schedule.test.ts` は、スケジュールを渡して Worker の `scheduled` ハンドラーを呼び出します。タスクが自分のスケジュールで何を変えるか、別のスケジュールでは何もしないこと、`cloudflare.config.ts` にそのスケジュールがあることを示すテストを、ここに追加します。
+
+開発サーバーで実行するには、`cron` にスケジュールを入れ、空白を `+` に置き換えて、次のローカルアドレスにリクエストを送ります。
+
+```sh
+curl "http://localhost:3000/cdn-cgi/local/scheduled?cron=0+*/1+*+*+*"
+```
+
+テスト用ビルドの Worker は、最初のリクエストに答える前にすべてのタスクを 1 回ずつ実行するので、ブラウザーテストでは結果がすでにそろっています。
+
+## 5. 見守る
+
+失敗したタスクは、スケジュールとエラーとともに `worker.scheduled-task.failed` としてログに残ります。Cloudflare のダッシュボードでは、Worker の設定の **Trigger Events** に最近の実行が並びます。
+
+## 関連ページ
+
+- [Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)
+- [Cloudflare KV](/docs/integrations/cloudflare-kv)
+- [ローカルでのデバッグ](/docs/guides/local-debugging)

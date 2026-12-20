@@ -1,0 +1,66 @@
+---
+title: "Dodawanie zadania cyklicznego"
+description: "Uruchamiaj kod w Workerze według harmonogramu: napisz funkcję, dodaj ją do listy, nadaj jej Cron Trigger, przetestuj i obserwuj."
+metaTitle: "Dodawanie zadania cyklicznego z Cron Triggerem"
+---
+
+Worker uruchamia kod według harmonogramu przez [Cron Trigger](https://developers.cloudflare.com/workers/configuration/cron-triggers/) Cloudflare. Każde zadanie to jeden element `SCHEDULED_TASKS`. Obecne zadania odświeżają liczbę gwiazdek na GitHubie i kopię cen z Polar (<RepositoryFact name="refreshScheduleHours" unit="hour" /> między uruchomieniami). Zadanie pasuje do pracy, na którą nie powinien czekać żaden odwiedzający, np. do odświeżania kopii danych z innej usługi. Praca, która wynika z działania odwiedzającego, należy do funkcji serwerowej, która to działanie wykonuje.
+
+## 1. Napisz funkcję
+
+Umieść pracę w funkcji bez argumentów, obok kodu, do którego należy, tak jak `refreshStarCount` w `src/integrations/github/github.stars.ts`. Napisz ją tak, żeby mogła wykonać się dwa razy albo raz się nie wykonać:
+
+- Uruchomienie może przepaść, np. gdy Cloudflare rozsyła zmieniony harmonogram, więc czytaj stan z jego źródła, zamiast zakładać, że poprzednie uruchomienie się odbyło.
+- Zapisuj całe wartości, zamiast je zwiększać, żeby drugie uruchomienie niczego nie zmieniło.
+- Pozwól, żeby błąd dotarł do wywołującego. Worker zapisze go w logach, a następne uruchomienie spróbuje ponownie.
+
+## 2. Dodaj ją do listy
+
+Dodaj element do `SCHEDULED_TASKS`. Importuje on swój moduł dopiero w chwili uruchomienia, więc zadanie nie powiększa kodu, który Worker wczytuje dla odwiedzającego:
+
+```ts title="src/platform/worker/scheduled-tasks.ts"
+  {
+    run: () => import("~/src/integrations/github/github.stars").then(({ refreshStarCount }) => refreshStarCount()),
+    schedule: REFRESH_SCHEDULE,
+  },
+```
+
+Zadania o tym samym harmonogramie działają jednocześnie. Gdy jedno się nie powiedzie, pozostałe i tak się dokończą.
+
+## 3. Nadaj jej harmonogram
+
+`REFRESH_SCHEDULE` pasuje do zadania, któremu wystarczy ten sam odstęp (<RepositoryFact name="refreshScheduleHours" unit="hour" />). Dla innego rytmu dodaj obok stałą w `src/modules/_core/constants/schedule.ts`:
+
+```ts title="src/modules/_core/constants/schedule.ts"
+export const REFRESH_SCHEDULE = `0 */${String(REFRESH_SCHEDULE_HOURS)} * * *`
+```
+
+Następnie dodaj ją do `triggers` w `cloudflare.config.ts`, którego zmiany sprawdza człowiek ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)):
+
+```ts title="cloudflare.config.ts"
+  triggers: [triggers.scheduled({ schedule: REFRESH_SCHEDULE })],
+```
+
+Cloudflare odczytuje harmonogram w czasie UTC, a zmieniony może docierać do wszystkich lokalizacji nawet 15 minut. Zadanie, którego harmonogramu nie wymienia żaden trigger, nigdy się nie uruchomi.
+
+## 4. Przetestuj ją
+
+`src/__test__/server-schedule.test.ts` wywołuje handler `scheduled` Workera z podanym harmonogramem. Dodaj tam test, który pokazuje, co zadanie zmienia w swoim harmonogramie, że w innym nie robi nic i że `cloudflare.config.ts` wymienia ten harmonogram.
+
+Żeby uruchomić zadanie na serwerze deweloperskim, wyślij żądanie pod ten lokalny adres, z harmonogramem w `cron` i znakiem `+` zamiast każdej spacji:
+
+```sh
+curl "http://localhost:3000/cdn-cgi/local/scheduled?cron=0+*/1+*+*+*"
+```
+
+Worker z buildu testowego uruchamia każde zadanie raz, zanim odpowie na pierwsze żądanie, więc test w przeglądarce zastaje gotowy wynik.
+
+## 5. Obserwuj ją
+
+Zadanie, które się nie powiodło, trafia do logów jako `worker.scheduled-task.failed` z harmonogramem i błędem. W panelu Cloudflare ustawienia Workera pokazują ostatnie uruchomienia w sekcji **Trigger Events**.
+
+## Powiązane strony
+
+- [Co uruchamiają Worker i build](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)
+- [Cloudflare KV](/docs/integrations/cloudflare-kv)
+- [Debugowanie lokalne](/docs/guides/local-debugging)

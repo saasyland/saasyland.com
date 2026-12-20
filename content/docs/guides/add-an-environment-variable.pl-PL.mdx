@@ -1,0 +1,68 @@
+---
+title: "Dodawanie zmiennej środowiskowej"
+description: "Wybierz między stałą, zwykłą zmienną a sekretem, zadeklaruj wartość, odczytaj ją w Workerze i ustaw przed wdrożeniem, które jej wymaga."
+metaTitle: "Dodawanie zmiennej środowiskowej lub sekretu"
+---
+
+Każda wartość, którą Worker czyta spoza swojego kodu, jest zadeklarowana w `cloudflare.config.ts`. Dzięki temu ma typ, a wdrożenie, któremu jej brakuje, zostaje zatrzymane. Poniższe kroki dodają sekret na przykładzie `RESEND_API_KEY`: każdy blok kodu cytuje swój plik. [Środowisko i bindingi](/docs/reference/environment#variables) wymienia istniejące zmienne.
+
+## 1. Zdecyduj, czym jest ta wartość
+
+- **Stała**, gdy wartość jest taka sama w każdym środowisku i nie jest tajna. Jej miejsce jest w kodzie, w pliku `constants` danego tematu ([Pliki i nazewnictwo](/docs/conventions/files-and-naming)), gdzie widzą ją testy i kontrola typów.
+- **Zwykła zmienna**, gdy wartość różni się między środowiskami i każdy może ją znać. Zapisujesz ją w `cloudflare.config.ts` przez `bindings.text()`, tak jak `AFFONSO_PROGRAM_ID`.
+- **Sekret**, gdy znajomość wartości daje do czegoś dostęp: klucz, token, sekret podpisu. Jego wartość nigdy nie trafia do Gita.
+
+Przeglądarka nie dostaje żadnej z nich. Wartość, której potrzebuje klient, zwraca funkcja serwerowa, tak jak `getAffonsoProgramId`. Zmienna `VITE_` jest wbudowywana w pliki klienta, gdzie każdy może ją przeczytać, więc nigdy nie dawaj sekretowi tego prefiksu.
+
+## 2. Zadeklaruj ją
+
+Dodaj sekret do `SECRETS` w `cloudflare.config.ts`, w jego miejscu w porządku alfabetycznym. Każdą zmianę tego pliku sprawdza człowiek ([Uprawnienia i przegląd przez człowieka](/docs/agents/human-review)):
+
+```ts title="cloudflare.config.ts"
+  RESEND_API_KEY: bindings.secret(),
+```
+
+Potem dodaj mu wiersz w dwóch plikach, które śledzi Git: pusty w `.env.example` i z wartością testową w `.env.test`, który czytają testy i build testowy. `src/platform/__test__/cloudflare-config.test.ts` zgłasza błąd, gdy nazwy w tych plikach różnią się od zadeklarowanych sekretów albo gdy Worker czyta nazwę, która nie jest zadeklarowana.
+
+`bun run typegen` zapisuje nową nazwę w typie `env`.
+
+## 3. Odczytaj ją
+
+Odczytaj wartość z `cloudflare:workers` w kodzie serwera, tam, gdzie jest używana:
+
+```ts title="src/integrations/resend/resend.config.ts"
+export const resendClient = (): Resend => new Resend(env.RESEND_API_KEY)
+```
+
+Wartość, której może brakować, np. klucz opcjonalnej funkcji, najpierw sprawdza schemat Zod, a funkcja informuje, że nie jest skonfigurowana, zamiast kończyć się błędem, tak jak ekran analityki bez `CLOUDFLARE_ANALYTICS_TOKEN`.
+
+Nigdy nie zapisuj tej wartości w logach ani nie umieszczaj jej w komunikacie błędu.
+
+## 4. Ustaw ją w każdym środowisku
+
+| Środowisko                    | Gdzie trafia wartość                                  |
+| ----------------------------- | ----------------------------------------------------- |
+| Twój komputer                 | `.env.development`                                    |
+| Wdrożenia z Twojego komputera | `.env.preview` i `.env.production`                    |
+| Wdrożenia z CI                | Sekrety Workera w Cloudflare, jeszcze przed scaleniem |
+
+Git ignoruje te trzy pliki `.env`. `bun run deploy:<environment>` odrzuca pustą wartość lub wartość zastępczą, a pozostałe wysyła razem z wdrożeniem.
+
+CI nie ma kopii sekretów: wdraża kod i zachowuje sekrety, które Worker już ma. Wdrożenie się nie powiedzie, gdy brakuje tam zadeklarowanego sekretu, więc ustaw go w obu Workerach przed scaleniem, podając `name` Workera z `cloudflare.config.ts`:
+
+```sh
+vp exec cf workers secrets update RESEND_API_KEY --worker <name>
+```
+
+Kolejność liczy się też w drugą stronę. Żeby usunąć sekret, najpierw wdróż kod, który go już nie deklaruje, a dopiero potem usuń go w Cloudflare.
+
+## 5. Opisz ją i sprawdź
+
+- Napisz na stronie [Środowisko i bindingi](/docs/reference/environment#variables), do czego służy zmienna. Tamtejsza tabela nazw i trybów powstaje z `cloudflare.config.ts`.
+- Uruchom `bun run check`, `bun run test:coverage` i `bun run build:test`.
+
+## Powiązane strony
+
+- [Zmienne środowiskowe](/docs/getting-started/environment-variables)
+- [Wdrożenia i wydania](/docs/testing/deployments)
+- [Bezpieczeństwo i utwardzanie](/docs/features/security)

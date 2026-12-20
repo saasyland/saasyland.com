@@ -1,0 +1,68 @@
+---
+title: "環境変数を追加する"
+description: "定数、通常の変数、シークレットのどれにするかを決め、宣言し、Worker で読み、必要になるデプロイの前に設定します。"
+metaTitle: "環境変数またはシークレットを追加する手順"
+---
+
+Worker がコードの外から読む値は、すべて `cloudflare.config.ts` で宣言します。宣言によって値に型が付き、値が足りないデプロイは止まります。以下の手順では、`RESEND_API_KEY` を例にシークレットを追加します。各コードブロックは該当するファイルの引用です。今ある変数の一覧は[環境とバインディング](/docs/reference/environment#variables)にあります。
+
+## 1. 種類を決める
+
+- **定数**: どの環境でも同じ値で、秘密ではない場合。そのトピックの `constants` ファイルに置き（[ファイルと命名](/docs/conventions/files-and-naming)）、テストと型チェックの対象にします。
+- **通常の変数**: 環境によって値が変わり、誰に知られてもよい場合。`AFFONSO_PROGRAM_ID` のように、`cloudflare.config.ts` に `bindings.text()` で書きます。
+- **シークレット**: キー、トークン、署名用の秘密の値のように、知っていると何かを利用できてしまう場合。値を Git に入れることはありません。
+
+ブラウザーにはどれも渡りません。クライアントに必要な値は、`getAffonsoProgramId` のようにサーバー関数が返します。`VITE_` で始まる変数はクライアントのファイルに埋め込まれ、誰でも読めます。シークレットには決してこの接頭辞を付けないでください。
+
+## 2. 宣言する
+
+`cloudflare.config.ts` の `SECRETS` に、アルファベット順の位置でシークレットを追加します。このファイルの変更は、すべて人がレビューします（[権限と人によるレビュー](/docs/agents/human-review)）。
+
+```ts title="cloudflare.config.ts"
+  RESEND_API_KEY: bindings.secret(),
+```
+
+続けて、Git で管理している 2 つのファイルに 1 行ずつ加えます。`.env.example` には空の値、テストとテスト用ビルドが読む `.env.test` にはダミーの値を書きます。この 2 つのファイルの名前と宣言したシークレットが食い違う場合や、宣言していない名前を Worker が読む場合は、`src/platform/__test__/cloudflare-config.test.ts` が失敗します。
+
+`bun run typegen` は、新しい名前を `env` の型に書き込みます。
+
+## 3. 読む
+
+サーバーのコードで、使う場所から `cloudflare:workers` を通して読みます。
+
+```ts title="src/integrations/resend/resend.config.ts"
+export const resendClient = (): Resend => new Resend(env.RESEND_API_KEY)
+```
+
+省略できる機能のキーのように、値がないこともある場合は、先に Zod スキーマで確認します。`CLOUDFLARE_ANALYTICS_TOKEN` がないときの分析画面のように、機能は失敗する代わりに未設定であることを伝えます。
+
+値をログに書いたり、エラーメッセージに入れたりしないでください。
+
+## 4. すべての環境で設定する
+
+| 環境                       | 値を置く場所                                          |
+| -------------------------- | ----------------------------------------------------- |
+| 自分のマシン               | `.env.development`                                    |
+| 自分のマシンからのデプロイ | `.env.preview` と `.env.production`                   |
+| CI からのデプロイ          | Cloudflare にある Worker のシークレット（マージの前） |
+
+この 3 つの `.env` ファイルは Git の対象外です。`bun run deploy:<environment>` は、空の値や仮の値があると止まり、そうでなければ値をデプロイと一緒にアップロードします。
+
+CI はシークレットの写しを持ちません。コードだけをデプロイし、Worker がすでに持っているシークレットをそのまま残します。宣言したシークレットがそこにないとデプロイが失敗するので、マージの前に、`cloudflare.config.ts` にある Worker の `name` を指定して、両方の Worker に設定してください。
+
+```sh
+vp exec cf workers secrets update RESEND_API_KEY --worker <name>
+```
+
+削除するときも順序が大切です。先にそのシークレットを宣言しないコードをデプロイし、その後で Cloudflare から削除します。
+
+## 5. ドキュメントに書いて確認する
+
+- 変数の用途を[環境とバインディング](/docs/reference/environment#variables)に書きます。そのページの名前とモードの表は `cloudflare.config.ts` から読み込まれます。
+- `bun run check`、`bun run test:coverage`、`bun run build:test` を実行します。
+
+## 関連ページ
+
+- [環境変数](/docs/getting-started/environment-variables)
+- [デプロイとリリース](/docs/testing/deployments)
+- [セキュリティと堅牢化](/docs/features/security)

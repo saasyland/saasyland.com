@@ -17,7 +17,7 @@ Chaque ressource de leçon téléversée se trouve sous `attachments/<attachment
 
 Chaque couverture de cours se trouve sous `covers/<courseId>/<coverId>.<extension>` en taille réelle, et chaque taille plus petite à côté sous `<coverId>-<width>.<extension>`. `coverObjectKey` et `coverVariantKey` dans `src/modules/course/course.cover.ts` construisent les clés, et `COURSE_COVER_FORMATS` donne le type de média d’une couverture stockée, WebP ou JPEG.
 
-## Diffusion signée
+## Diffusion signée [#signed-delivery]
 
 Le lecteur ne voit jamais de clé de bucket. Une fonction serveur appelle `createPlayback` (`src/modules/video/video.playback.ts`), qui renvoie des chemins de la forme :
 
@@ -60,12 +60,13 @@ Chaque environnement lie aussi le bucket `BUNDLES` de la fonctionnalité des lic
 
 Il contient un objet par version de la CLI, le bundle de modèles de cette version sous <RepositoryFact name="cliBundleKey" />, que la publication du dépôt de la CLI téléverse avec le SHA-256 de son contenu comme métadonnée personnalisée <RepositoryFact name="cliBundleDigestMetadata" /> ; le Worker n’y écrit jamais et lit cette empreinte avec `head()` au lieu de l’archive. L'[API de licence de la CLI](/docs/features/cli-licence-api#template-bundles) signe les URL <RepositoryFact name="cliBundleUrlPath" /> comme le sont les chemins `/media/`, avec une clé qui lui est propre et une durée de validité de <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />, et `serveBundle` (`src/modules/license/license.delivery.ts`) diffuse l’objet en flux sans le mettre en cache. [Publier les bundles](/docs/features/cli-licence-api#publishing-bundles) indique la clé, le type de contenu et les buckets dans lesquels une version est publiée.
 
-## Tests
+## Tests [#tests]
 
 Dans Vitest, `cloudflare:workers` est résolu vers `src/platform/testing/mocks/cloudflare.ts`, qui fournit un bucket en mémoire pour chaque binding R2 de l’environnement `test`, `MEDIA` et `BUNDLES`, avec `get` (plages comprises), `head`, `put` de texte, d’octets ou d’un fichier avec des métadonnées personnalisées, `delete` et `list` paginé. `src/platform/testing/mocks/cache.ts` simule le cache des Workers. Le build de test utilise les buckets locaux du mode `test` sous `.cloudflare/test-state`.
 
 ## Pages associées
 
+- [Stocker un fichier téléversé](/docs/guides/store-an-uploaded-file)
 - [Vidéos](/docs/features/videos)
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)
 - [Sécurité et durcissement](/docs/features/security)

@@ -23,7 +23,7 @@ Desarrollo y preview pueden compartir una organización del sandbox, pero su web
 
 No pongas nunca un token, un ID de organización o un ID de producto de producción en `.env.development` ni en `.env.preview`. La API del sandbox rechaza un token de producción, y con `POLAR_SERVER=production` un pago de prueba haría un cargo en una tarjeta real y concedería la licencia en la base de datos local o de preview. `polar:verify` rechaza `POLAR_SERVER=production` para desarrollo y preview, y `POLAR_SERVER=sandbox` para producción.
 
-## Organización y token
+## Organización y token [#organisation-and-token]
 
 En el sandbox y, después, en producción:
 

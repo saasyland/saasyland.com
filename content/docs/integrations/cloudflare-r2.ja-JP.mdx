@@ -17,7 +17,7 @@ metaDescription: "MEDIA と BUNDLES のバケット：動画、レッスンの�
 
 コースのカバー画像は、フルサイズが `covers/<courseId>/<coverId>.<extension>` に置かれ、小さいサイズはその横に `<coverId>-<width>.<extension>` として置かれます。キーは `src/modules/course/course.cover.ts` の `coverObjectKey` と `coverVariantKey` が組み立て、`COURSE_COVER_FORMATS` が保存されたカバー画像（WebP または JPEG）のメディアタイプを定めています。
 
-## 署名済みの配信
+## 署名済みの配信 [#signed-delivery]
 
 プレーヤーがバケットのキーを目にすることはありません。サーバー関数が `createPlayback`（`src/modules/video/video.playback.ts`）を呼び出し、この関数が次の形式のパスを返します。
 
@@ -60,12 +60,13 @@ Worker はほかに、レッスンの資料、コースのカバー画像、事�
 
 このバケットには、CLI のリリースごとに 1 つのオブジェクト、つまり <RepositoryFact name="cliBundleKey" /> に置かれたそのリリースのテンプレートバンドルが入ります。アップロードするのは CLI のリポジトリのリリースで、内容の SHA-256 をカスタムメタデータ <RepositoryFact name="cliBundleDigestMetadata" /> として付けます。Worker がこのバケットに書き込むことはなく、そのダイジェストはアーカイブではなく `head()` で読み取ります。[CLI ライセンス API](/docs/features/cli-licence-api#template-bundles) は、`/media/` パスと同じ方法で、ただし専用の鍵と <RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />の有効期間で <RepositoryFact name="cliBundleUrlPath" /> の URL に署名し、`serveBundle`（`src/modules/license/license.delivery.ts`）はオブジェクトをキャッシュせずにストリーミングします。[バンドルの公開](/docs/features/cli-licence-api#publishing-bundles)に、キー、コンテンツタイプ、リリースのアップロード先のバケットが記載されています。
 
-## テスト
+## テスト [#tests]
 
 Vitest では、`cloudflare:workers` が `src/platform/testing/mocks/cloudflare.ts` に解決され、`test` 環境の R2 バインディング（`MEDIA` と `BUNDLES`）ごとに、`get`（範囲指定を含む）、`head`、カスタムメタデータ付きのテキスト、バイト列、ファイルの `put`、`delete`、ページ単位の `list` を備えたインメモリのバケットが提供されます。`src/platform/testing/mocks/cache.ts` は Workers のキャッシュをスタブします。テストビルドは `.cloudflare/test-state` 配下にある `test` モードのローカルバケットを使います。
 
 ## 関連ページ
 
+- [アップロードされたファイルを保存する](/docs/guides/store-an-uploaded-file)
 - [動画](/docs/features/videos)
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)
 - [セキュリティと堅牢化](/docs/features/security)

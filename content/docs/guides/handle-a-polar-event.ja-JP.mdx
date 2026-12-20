@@ -1,0 +1,78 @@
+---
+title: "Polar のイベントを処理する"
+description: "Polar のイベントに反応します。名前を加え、2 回実行されてもよいユースケースを書き、一覧に加え、エンドポイントで購読し、テストします。"
+metaTitle: "Polar の Webhook イベントを処理する"
+---
+
+Polar は、注文、サブスクリプション、製品、ライセンスキーについて Webhook でサイトに知らせます。`POLAR_EVENT_HANDLERS` は各イベントが届くコードを列挙していて、新しい処理はこの一覧に要素を 1 つ加えるだけです。署名の検証、エンドポイント、再送への対応はすでに用意されています（[決済](/docs/features/payments#webhooks)）。
+
+`src/integrations/polar/` の中はすべて人によるレビューの対象です。変更を書く前に合意を取ってください（[権限と人によるレビュー](/docs/agents/human-review)）。
+
+## 1. イベントに名前を付ける
+
+`POLAR_WEBHOOK_EVENT` は、コードが使うイベントの名前を持っています。必要な名前を追加します。Polar が送らない名前は TypeScript が拒否します。
+
+```ts title="src/integrations/polar/polar.boot.ts"
+  SUBSCRIPTION_CREATED: "subscription.created",
+  SUBSCRIPTION_UPDATED: "subscription.updated",
+} as const satisfies Record<string, models.WebhookEventType>
+```
+
+次に、コードが処理するイベントを、変更するモジュールの定数に並べます。
+
+```ts title="src/modules/subscription/subscription.constants.ts"
+export const SUBSCRIPTION_WEBHOOK_EVENTS = [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED, POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED] as const
+```
+
+## 2. 2 回実行されてもよいユースケースを書く
+
+処理は、そのモジュールのユースケースに書きます。`src/modules/subscription/use-cases/record-subscription.ts` の `recordSubscription` のように、Polar のレコードを受け取ります。Polar は、同じイベントを 2 回届けることも、遅れて、あるいは新しいイベントの後に届けることもあります。そのため、次のようにします。
+
+- **Polar の ID の下に値を丸ごと書き込みます。** 書き込むのは、手元のレコードより古くないときだけです。
+
+```ts title="src/modules/subscription/use-cases/record-subscription.ts"
+    .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
+```
+
+- **メールには、レコードの ID を冪等性のトークンとして渡します。** 同じイベントがもう一度届いても、2 通目のメールは送られません（[メールを送信する](/docs/guides/email-templates)）。
+- **エラーは呼び出し元まで届くようにします。** エンドポイントが 500 を返し、Polar がイベントを再送します。
+
+## 3. 一覧に加える
+
+```ts title="src/integrations/polar/polar.webhooks.ts"
+  {
+    events: SUBSCRIPTION_WEBHOOK_EVENTS,
+
+    handle: async (event) => {
+      if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
+        const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
+        await recordSubscription(event.data)
+      }
+    },
+  },
+```
+
+`isOneOf` は、イベントがどのレコードを運ぶかを TypeScript に伝えます。ユースケースは `handle` の中でインポートします。`polar:verify` はこのファイルを Worker の外で読み、そこではユースケースを読み込めないからです。
+
+同じイベントを複数の要素が列挙してもかまいません。それらは同時に実行され、1 つが失敗しても残りは最後まで実行されます。その後 Polar はすべての要素に向けてイベントを再送するので、この点からも、どの要素も 2 回実行されて安全でなければなりません。
+
+## 4. エンドポイントで購読する
+
+Polar で、プレビューを受け持つサンドボックス組織の Webhook エンドポイントと、本番組織の Webhook エンドポイントにイベントを追加します（[Polar の設定](/docs/getting-started/polar-setup#webhook)）。コードをデプロイする前に行います。どの要素にもないイベントをサイトは受領するだけで何もしませんが、エンドポイントが送らないイベントには気づくことができません。
+
+`bun run polar:verify:preview` と `bun run polar:verify:production` は、それぞれのエンドポイントを一覧と比べ、足りないイベントや処理されないイベントを示します。
+
+ユースケースが Polar からほかのものも読む場合は、アクセストークンにそのスコープが必要です（[組織とトークン](/docs/getting-started/polar-setup#organisation-and-token)）。
+
+## 5. テストする
+
+- `src/integrations/polar/__test__/polar.webhooks.test.ts` は、要素がどのイベントを列挙し、どのユースケースを呼び出すかを確かめます。
+- 隣の `polar.webhooks.integration.test.ts` は、`signedPolarWebhook` でイベントに署名し、本物のエンドポイントに送り、データベースを読みます。ここで自分のイベントを 2 回届け、さらに古いレコードでも 1 回届けてください。
+
+Polar は `localhost` に到達できないので、全体の流れはプレビューで、サンドボックスのテストカードを使って試します。
+
+## 関連ページ
+
+- [決済](/docs/features/payments)
+- [Polar](/docs/integrations/polar)
+- [テストを書く](/docs/testing/writing-tests)

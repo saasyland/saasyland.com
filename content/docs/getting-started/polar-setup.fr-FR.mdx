@@ -23,7 +23,7 @@ Le développement et la préversion peuvent partager une même organisation sand
 
 Ne mettez jamais un jeton, un identifiant d’organisation ou un identifiant de produit de production dans `.env.development` ou `.env.preview`. L’API de la sandbox rejette un jeton de production, et avec `POLAR_SERVER=production`, un paiement de test débiterait une vraie carte et accorderait la licence dans la base de données locale ou de préversion. `polar:verify` refuse `POLAR_SERVER=production` pour le développement et la préversion, et `POLAR_SERVER=sandbox` pour la production.
 
-## Organisation et jeton
+## Organisation et jeton [#organisation-and-token]
 
 Dans la sandbox, puis en production :
 

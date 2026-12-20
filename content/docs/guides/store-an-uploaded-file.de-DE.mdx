@@ -1,0 +1,100 @@
+---
+title: "Hochgeladene Datei speichern"
+description: "Nimm eine Datei aus einem Formular an, prüfe sie auf dem Server, lege sie in R2 ab, liefere sie über den Worker aus und lösche sie mit ihrer Zeile."
+metaTitle: "Hochgeladene Datei in Cloudflare R2 speichern"
+---
+
+Hochgeladene Dateien liegen im privaten R2-Bucket `MEDIA`, und eine Zeile in D1 enthält den Schlüssel jeder Datei, nie eine URL. Der Browser sendet die Datei an eine Serverfunktion, die sie prüft und in den Bucket schreibt, und der Worker liefert sie unter `/media/` aus. Die Materialien der Lektionen in `src/modules/lesson-attachment/` sind das Beispiel zum Kopieren, und [Cloudflare R2](/docs/integrations/cloudflare-r2) beschreibt jede Datei, die die Website aufbewahrt.
+
+Diese Anleitung passt zu einer Datei, die in eine einzige Anfrage passt. Eine größere, etwa die Aufzeichnung einer Lektion, kommt in Teilen an ([Upload in Teilen](/docs/features/videos#upload-in-parts)).
+
+## 1. Formate und Grenzen festlegen
+
+Die Konstanten des Moduls enthalten die Dateiendungen, die hochgeladen werden dürfen, jede mit ihrem Medientyp, dazu die maximale Größe und die erlaubten Uploads pro Minute:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
+export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+```
+
+Die Dateiauswahl, die Prüfung auf dem Server und die Antwort des Workers lesen alle diese eine Liste. Lass jeden Typ weg, den ein Browser als Seite oder Skript ausführen kann, etwa HTML und SVG.
+
+## 2. Schlüssel wählen
+
+Setze in den Schlüssel jeder Datei eine neue ID. So geraten zwei Dateien mit demselben Namen nie aneinander, und eine ersetzte Datei bekommt eine neue Adresse, sodass kein Cache die alte ausliefert:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
+  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+```
+
+Wenn der Schlüssel den Namen der hochgeladenen Datei behält, reduziere ihn zuerst auf sichere Zeichen, wie es `attachmentFileName` in derselben Datei tut.
+
+## 3. Datei auf dem Server prüfen
+
+Das Formular sendet `FormData`, und das Zod-Schema der Serverfunktion prüft die Datei erneut, denn eine Anfrage kann auch von etwas anderem als deinem Formular kommen:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
+const fileField = zod
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+```
+
+Danach sucht das Schema die Dateiendung in der Liste aus Schritt 1 und nimmt den Medientyp von dort, nie den Typ, den die Anfrage nennt.
+
+## 4. Datei und Zeile speichern
+
+Die Serverfunktion prüft Berechtigung und Rate-Limit in ihrer Middleware, wie jede andere auch ([Use-Case hinzufügen](/docs/guides/add-a-use-case)). D1 und R2 teilen sich keine Transaktion, also entscheide, was ein Fehler auf halbem Weg hinterlässt. Füge bei einer neuen Datei zuerst die Zeile ein, und lösche sie, wenn der Bucket die Datei nicht annimmt:
+
+```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
+    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
+      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+      throw error
+    })
+
+    return row
+  })
+```
+
+Um eine Datei zu ersetzen, speichere die neue, lass die Zeile auf sie zeigen und lösche erst dann die alte, wie es `uploadCourseCover` in `src/modules/course/use-cases/upload-course-cover.ts` tut. So verweist nie eine Seite auf eine fehlende Datei.
+
+## 5. Datei ausliefern
+
+Füge `REQUEST_HANDLERS` ein Element hinzu, vor dem Element für alle übrigen Pfade unter `/media/`:
+
+```ts title="src/platform/worker/request-handlers.ts"
+  {
+    fetch: (request) =>
+      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+
+    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
+  },
+```
+
+Wer die Datei sehen darf, bestimmt, wie der Handler antwortet:
+
+- **Alle.** Ein Bild auf einer öffentlichen Seite läuft über `serveStoredImage` (`src/lib/media-delivery.ts`), wie bei `serveCover`. Browser und Edge dürfen es dauerhaft behalten, weil ein neues Bild eine neue Adresse hat.
+- **Nur bestimmte Personen.** Die Serverfunktion, die den Zugriff prüft, signiert einen Pfad, der abläuft, und der Handler prüft die Signatur, bevor er den Bucket liest, wie bei `serveAttachment` ([Signierte Auslieferung](/docs/integrations/cloudflare-r2#signed-delivery)).
+
+## 6. Datei mit ihrer Zeile löschen
+
+Lösche zuerst die Zeile und übergib dann ihren Schlüssel an `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), wie es `removeAttachmentObjects` tut. Die Funktion schreibt eine fehlgeschlagene Löschung als `r2.delete.failed` ins Log, statt die Anfrage scheitern zu lassen, denn die Zeile ist bereits weg.
+
+Eine Zeile kann auch verschwinden, weil ihre übergeordnete Zeile verschwindet. `deleteLesson`, `deleteChapter` und `deleteCourses` lesen die Schlüssel deshalb mit `attachmentObjectKeys`, bevor sie etwas löschen.
+
+## 7. Testen
+
+In Vitest ist `MEDIA` ein Bucket im Arbeitsspeicher ([Cloudflare R2](/docs/integrations/cloudflare-r2#tests)), also teste die echten Use-Cases:
+
+- Der Upload speichert die Datei unter ihrem Schlüssel und legt die Zeile an, und er lehnt einen Typ ab, der nicht auf der Liste steht.
+- Es bleibt keine Zeile zurück, wenn der Bucket die Datei nicht annimmt.
+- Mit der Zeile wird auch die Datei gelöscht.
+- Der Handler beantwortet `GET` und `HEAD`, lehnt jede andere Methode ab und lehnt eine falsche oder abgelaufene Signatur ab.
+
+`lesson-attachment-use-cases.test.ts` und `lesson-attachment.delivery.test.ts` zeigen jeden dieser Tests.
+
+## Verwandte Seiten
+
+- [Cloudflare R2](/docs/integrations/cloudflare-r2)
+- [Formular hinzufügen](/docs/guides/forms-and-validation)
+- [Materialien der Kurse](/docs/features/courses#materials)

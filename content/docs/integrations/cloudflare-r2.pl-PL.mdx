@@ -16,7 +16,7 @@ Każdy przesłany materiał lekcji znajduje się pod `attachments/<attachmentId>
 
 Każda okładka kursu leży w pełnym rozmiarze pod `covers/<courseId>/<coverId>.<extension>`, a każdy mniejszy rozmiar obok jako `<coverId>-<width>.<extension>`. Klucze budują `coverObjectKey` i `coverVariantKey` w `src/modules/course/course.cover.ts`, a `COURSE_COVER_FORMATS` podaje typ MIME zapisanej okładki, WebP lub JPEG.
 
-## Dostarczanie przez podpisane ścieżki
+## Dostarczanie przez podpisane ścieżki [#signed-delivery]
 
 Odtwarzacz nigdy nie widzi klucza obiektu w buckecie. Funkcja serwerowa wywołuje `createPlayback` (`src/modules/video/video.playback.ts`), który zwraca ścieżki w postaci:
 
@@ -59,12 +59,13 @@ Każde środowisko wiąże też bucket `BUNDLES` funkcji licencji:
 
 Przechowuje on jeden obiekt na każde wydanie CLI, czyli paczkę szablonów wydania pod <RepositoryFact name="cliBundleKey" />, którą proces wydania w repozytorium CLI przesyła ze skrótem SHA-256 jej zawartości jako własnymi metadanymi <RepositoryFact name="cliBundleDigestMetadata" />; Worker nigdy do niego nie zapisuje, a skrót odczytuje przez `head()`, bez pobierania archiwum. [API licencji CLI](/docs/features/cli-licence-api#template-bundles) podpisuje adresy URL <RepositoryFact name="cliBundleUrlPath" /> tak samo, jak podpisywane są ścieżki `/media/`, z własnym kluczem i czasem ważności (<RepositoryFact name="cliApiBundleUrlTtlSeconds" unit="second" />), a `serveBundle` (`src/modules/license/license.delivery.ts`) przesyła obiekt strumieniowo, nie zapisując go w cache. [Publikowanie paczek](/docs/features/cli-licence-api#publishing-bundles) podaje klucz, typ zawartości i buckety, do których wydanie przesyła paczki.
 
-## Testy
+## Testy [#tests]
 
 W Vitest `cloudflare:workers` wskazuje na `src/platform/testing/mocks/cloudflare.ts`, który zapewnia bucket w pamięci dla każdego bindingu R2 środowiska `test`, `MEDIA` i `BUNDLES`, z metodami `get` (także z zakresami), `head`, `put` dla tekstu, bajtów lub pliku z własnymi metadanymi, `delete` i stronicowanym `list`. `src/platform/testing/mocks/cache.ts` zastępuje cache Workers zaślepką. Build testowy używa lokalnych bucketów trybu `test` w `.cloudflare/test-state`.
 
 ## Powiązane strony
 
+- [Zapisywanie przesłanego pliku](/docs/guides/store-an-uploaded-file)
 - [Wideo](/docs/features/videos)
 - [Cloudflare Workers](/docs/integrations/cloudflare-workers)
 - [Bezpieczeństwo i utwardzanie](/docs/features/security)

@@ -1,0 +1,100 @@
+---
+title: "Stocker un fichier téléversé"
+description: "Recevez un fichier d’un formulaire, vérifiez-le sur le serveur, stockez-le dans R2, servez-le par le Worker et supprimez-le avec sa ligne."
+metaTitle: "Stocker un fichier téléversé dans Cloudflare R2"
+---
+
+Les fichiers téléversés se trouvent dans le bucket R2 privé `MEDIA`, et une ligne de D1 contient la clé de chaque fichier, jamais une URL. Le navigateur envoie le fichier à une fonction serveur, qui le vérifie et l’écrit dans le bucket, et le Worker le sert sous `/media/`. Les ressources des leçons, dans `src/modules/lesson-attachment/`, sont l’exemple à copier, et [Cloudflare R2](/docs/integrations/cloudflare-r2) décrit chaque fichier que le site conserve.
+
+Ce guide convient à un fichier qui tient dans une seule requête. Un fichier plus gros, comme l’enregistrement d’une leçon, arrive par parties ([Téléversement par parties](/docs/features/videos#upload-in-parts)).
+
+## 1. Définissez les formats et les limites
+
+Les constantes du module contiennent les extensions que l’on peut téléverser, chacune avec son type de média, ainsi que la taille maximale et le nombre de téléversements autorisés par minute :
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
+export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+```
+
+Le sélecteur de fichiers, la vérification sur le serveur et la réponse du Worker lisent tous cette seule liste. Écartez tout type qu’un navigateur peut exécuter comme une page ou un script, par exemple HTML et SVG.
+
+## 2. Choisissez la clé
+
+Mettez un nouvel identifiant dans la clé de chaque fichier. Deux fichiers du même nom n’entrent alors jamais en conflit, et un fichier remplacé reçoit une nouvelle adresse, si bien qu’aucun cache ne sert l’ancien :
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
+  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+```
+
+Si la clé garde le nom du fichier téléversé, réduisez-le d’abord à des caractères sûrs, comme le fait `attachmentFileName` dans le même fichier.
+
+## 3. Vérifiez le fichier sur le serveur
+
+Le formulaire envoie `FormData`, et le schéma Zod de la fonction serveur vérifie de nouveau le fichier, car une requête peut venir d’ailleurs que de votre formulaire :
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
+const fileField = zod
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+```
+
+Le schéma cherche ensuite l’extension dans la liste de l’étape 1 et y prend le type de média, jamais le type que la requête annonce.
+
+## 4. Stockez le fichier et sa ligne
+
+La fonction serveur vérifie la permission et la limite de débit dans son middleware, comme toutes les autres ([Ajouter un cas d’usage](/docs/guides/add-a-use-case)). D1 et R2 ne partagent aucune transaction : décidez donc de ce que laisse un échec à mi-chemin. Pour un nouveau fichier, insérez d’abord la ligne et supprimez-la si le bucket refuse le fichier :
+
+```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
+    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
+      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+      throw error
+    })
+
+    return row
+  })
+```
+
+Pour remplacer un fichier, stockez le nouveau, faites pointer la ligne vers lui, et seulement ensuite supprimez l’ancien, comme le fait `uploadCourseCover` dans `src/modules/course/use-cases/upload-course-cover.ts`. Ainsi, aucune page ne pointe jamais vers un fichier manquant.
+
+## 5. Servez-le
+
+Ajoutez un élément à `REQUEST_HANDLERS`, avant celui qui traite tous les autres chemins `/media/` :
+
+```ts title="src/platform/worker/request-handlers.ts"
+  {
+    fetch: (request) =>
+      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+
+    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
+  },
+```
+
+La réponse du handler dépend de qui peut voir le fichier :
+
+- **Tout le monde.** Une image d’une page publique passe par `serveStoredImage` (`src/lib/media-delivery.ts`), comme le fait `serveCover`. Les navigateurs et l’edge peuvent la garder indéfiniment, car une nouvelle image a une nouvelle adresse.
+- **Certaines personnes.** La fonction serveur qui vérifie l’accès signe un chemin qui expire, et le handler vérifie la signature avant de lire le bucket, comme le fait `serveAttachment` ([Diffusion signée](/docs/integrations/cloudflare-r2#signed-delivery)).
+
+## 6. Supprimez le fichier avec sa ligne
+
+Supprimez d’abord la ligne, puis transmettez sa clé à `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), comme le fait `removeAttachmentObjects`. Si la suppression du fichier échoue, la fonction la consigne sous `r2.delete.failed` au lieu de faire échouer la requête, puisque la ligne n’existe déjà plus.
+
+Une ligne peut aussi disparaître parce que la ligne dont elle dépend disparaît. `deleteLesson`, `deleteChapter` et `deleteCourses` lisent donc les clés avec `attachmentObjectKeys` avant de supprimer quoi que ce soit.
+
+## 7. Testez-le
+
+Dans Vitest, `MEDIA` est un bucket en mémoire ([Cloudflare R2](/docs/integrations/cloudflare-r2#tests)) ; testez donc les vrais cas d’usage :
+
+- le téléversement stocke le fichier sous sa clé et ajoute la ligne, et il refuse un type absent de la liste ;
+- aucune ligne ne subsiste quand le bucket refuse le fichier ;
+- la suppression de la ligne supprime le fichier ;
+- le handler répond à `GET` et à `HEAD`, refuse toute autre méthode et refuse une signature fausse ou expirée.
+
+`lesson-attachment-use-cases.test.ts` et `lesson-attachment.delivery.test.ts` montrent chacun de ces tests.
+
+## Pages associées
+
+- [Cloudflare R2](/docs/integrations/cloudflare-r2)
+- [Ajouter un formulaire](/docs/guides/forms-and-validation)
+- [Ressources des cours](/docs/features/courses#materials)

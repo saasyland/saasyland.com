@@ -1,0 +1,100 @@
+---
+title: "Збереження завантаженого файлу"
+description: "Прийміть файл із форми, перевірте його на сервері, збережіть у приватному бакеті R2, віддавайте через Worker і видаліть разом із його рядком."
+metaTitle: "Збереження завантаженого файлу в Cloudflare R2"
+---
+
+Завантажені файли лежать у приватному бакеті R2 `MEDIA`, а рядок у D1 зберігає ключ кожного файлу, але ніколи не URL. Браузер надсилає файл серверній функції, яка перевіряє його й записує в бакет, а Worker віддає його за адресою `/media/`. Приклад, який варто скопіювати, — матеріали уроків у `src/modules/lesson-attachment/`, а [Cloudflare R2](/docs/integrations/cloudflare-r2) описує кожен файл, який зберігає сайт.
+
+Цей посібник підходить для файлу, який уміщується в один запит. Більший, наприклад запис уроку, надходить частинами ([Завантаження частинами](/docs/features/videos#upload-in-parts)).
+
+## 1. Визначте формати й обмеження
+
+Константи модуля містять розширення, які можна завантажувати, кожне зі своїм медіатипом, а також найбільший розмір і кількість завантажень, дозволену за хвилину:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.constants.ts"
+export const LESSON_ATTACHMENT_FORMATS = fileFormats(LESSON_ATTACHMENT_FILE_TYPES)
+```
+
+Вікно вибору файлу, перевірка на сервері й відповідь Worker читають цей єдиний список. Не додавайте жодного типу, який браузер може виконати як сторінку чи скрипт, наприклад HTML і SVG.
+
+## 2. Виберіть ключ
+
+Додайте новий ідентифікатор у ключ кожного файлу. Тоді два файли з однаковою назвою ніколи не зіткнуться, а замінений файл отримає нову адресу, тож жоден кеш не віддасть старий:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.files.ts"
+export const attachmentObjectKey = ({ attachmentId, fileName }: { readonly attachmentId: string; readonly fileName: string }): string =>
+  `${LESSON_ATTACHMENT_KEY_PREFIX}/${attachmentId}/${fileName}`
+```
+
+Якщо ключ зберігає назву завантаженого файлу, спершу зведіть її до безпечних символів, як це робить `attachmentFileName` у тому самому файлі.
+
+## 3. Перевірте файл на сервері
+
+Форма надсилає `FormData`, а схема Zod серверної функції перевіряє файл ще раз, бо запит може надійти не лише з вашої форми:
+
+```ts title="src/modules/lesson-attachment/lesson-attachment.zod.ts"
+const fileField = zod
+  .file({ error: "fileRequired" })
+  .min(MIN_FIELD_LENGTH, { error: "fileRequired" })
+  .max(LESSON_ATTACHMENT_MAX_BYTES, { error: "fileTooLarge" })
+```
+
+Потім схема шукає розширення у списку з кроку 1 і бере медіатип звідти, а не той, який вказано в запиті.
+
+## 4. Збережіть файл і його рядок
+
+Серверна функція перевіряє дозвіл і ліміт запитів у своєму middleware, як і кожна інша ([Додавання сценарію використання](/docs/guides/add-a-use-case)). D1 і R2 не мають спільної транзакції, тож вирішіть, що залишиться після помилки на півдорозі. Для нового файлу спершу вставте рядок і видаліть його, якщо бакет не прийме файл:
+
+```ts title="src/modules/lesson-attachment/use-cases/upload-lesson-attachment.ts"
+    await env.MEDIA.put(objectKey, file.file, { httpMetadata: { contentType: file.contentType } }).catch(async (error: unknown) => {
+      await db.delete(lessonAttachment).where(eq(lessonAttachment.id, id))
+      throw error
+    })
+
+    return row
+  })
+```
+
+Щоб замінити файл, збережіть новий, спрямуйте на нього рядок і лише тоді видаліть старий, як це робить `uploadCourseCover` у `src/modules/course/use-cases/upload-course-cover.ts`. Так жодна сторінка не вказуватиме на файл, якого немає.
+
+## 5. Віддавайте його
+
+Додайте елемент до `REQUEST_HANDLERS`, перед тим, який обробляє всі інші шляхи `/media/`:
+
+```ts title="src/platform/worker/request-handlers.ts"
+  {
+    fetch: (request) =>
+      import("~/src/modules/lesson-attachment/lesson-attachment.delivery").then(({ serveAttachment }) => serveAttachment(request)),
+
+    pathPrefix: `${LESSON_ATTACHMENT_PATH_PREFIX}/`,
+  },
+```
+
+Відповідь обробника залежить від того, кому можна бачити файл:
+
+- **Усім.** Зображення на публічній сторінці проходить через `serveStoredImage` (`src/lib/media-delivery.ts`), як у `serveCover`. Браузери й edge можуть зберігати його назавжди, бо нове зображення має нову адресу.
+- **Декому.** Серверна функція, яка перевіряє доступ, підписує шлях з обмеженим строком дії, а обробник перевіряє підпис, перш ніж читати бакет, як у `serveAttachment` ([Підписана доставка](/docs/integrations/cloudflare-r2#signed-delivery)).
+
+## 6. Видаліть файл разом із рядком
+
+Спершу видаліть рядок, а потім передайте його ключ у `deleteObjectsOfDeletedRows` (`src/integrations/cloudflare/r2.utils.ts`), як це робить `removeAttachmentObjects`. Якщо видалити файл не вдалося, функція записує це в журнал як `r2.delete.failed` і не завершує запит помилкою, бо рядка вже немає.
+
+Рядок може зникнути й тому, що зникає його батьківський рядок. Тому `deleteLesson`, `deleteChapter` і `deleteCourses` читають ключі через `attachmentObjectKeys`, перш ніж щось видаляти.
+
+## 7. Протестуйте його
+
+У Vitest `MEDIA` — це бакет у пам’яті ([Cloudflare R2](/docs/integrations/cloudflare-r2#tests)), тож тестуйте справжні сценарії використання:
+
+- завантаження зберігає файл за його ключем і додає рядок, а тип, якого немає у списку, відхиляється;
+- коли бакет не приймає файл, не залишається жодного рядка;
+- видалення рядка видаляє файл;
+- обробник відповідає на `GET` і `HEAD`, відхиляє будь-який інший метод, а також неправильний чи прострочений підпис.
+
+Кожен із цих тестів можна побачити в `lesson-attachment-use-cases.test.ts` і `lesson-attachment.delivery.test.ts`.
+
+## Пов’язані сторінки
+
+- [Cloudflare R2](/docs/integrations/cloudflare-r2)
+- [Додавання форми](/docs/guides/forms-and-validation)
+- [Матеріали курсів](/docs/features/courses#materials)

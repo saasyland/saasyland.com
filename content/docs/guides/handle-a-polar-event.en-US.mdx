@@ -1,0 +1,78 @@
+---
+title: "Handle a Polar event"
+description: "React to an event from Polar: name it, write a use case that may run twice, add it to the list of handlers, subscribe the endpoint and test it."
+metaTitle: "Handle a Polar webhook event"
+---
+
+Polar tells the site about orders, subscriptions, products and licence keys with webhooks. `POLAR_EVENT_HANDLERS` lists the code that each event reaches, and each new reaction is one more element of that list. The signature check, the endpoint and the repeated deliveries are already there ([Payments](/docs/features/payments#webhooks)).
+
+Everything in `src/integrations/polar/` is under human review, so agree on the change before you write it ([Permissions and human review](/docs/agents/human-review)).
+
+## 1. Name the event
+
+`POLAR_WEBHOOK_EVENT` holds the names of the events that the code uses. Add the one you need. TypeScript refuses a name that Polar does not send:
+
+```ts title="src/integrations/polar/polar.boot.ts"
+  SUBSCRIPTION_CREATED: "subscription.created",
+  SUBSCRIPTION_UPDATED: "subscription.updated",
+} as const satisfies Record<string, models.WebhookEventType>
+```
+
+Then list the events your code handles in the constants of the module it changes:
+
+```ts title="src/modules/subscription/subscription.constants.ts"
+export const SUBSCRIPTION_WEBHOOK_EVENTS = [POLAR_WEBHOOK_EVENT.SUBSCRIPTION_CREATED, POLAR_WEBHOOK_EVENT.SUBSCRIPTION_UPDATED] as const
+```
+
+## 2. Write a use case that may run twice
+
+The work goes into a use case of that module, which takes Polar's record, as `recordSubscription` in `src/modules/subscription/use-cases/record-subscription.ts` does. Polar can deliver an event twice, late or after a newer one, so:
+
+- **Write whole values under Polar's ID**, and only when the record is not older than the one you hold:
+
+```ts title="src/modules/subscription/use-cases/record-subscription.ts"
+    .onConflictDoUpdate({ set: copy, setWhere: lte(subscription.changedAt, copy.changedAt), target: subscription.id })
+```
+
+- **Give an email the ID of the record as its idempotency token**, so that a repeated event sends no second email ([Email templates](/docs/guides/email-templates)).
+- **Let an error reach the caller.** The endpoint then answers 500, and Polar delivers the event again.
+
+## 3. Add it to the list
+
+```ts title="src/integrations/polar/polar.webhooks.ts"
+  {
+    events: SUBSCRIPTION_WEBHOOK_EVENTS,
+
+    handle: async (event) => {
+      if (isOneOf(SUBSCRIPTION_WEBHOOK_EVENTS, event)) {
+        const { recordSubscription } = await import("~/src/modules/subscription/use-cases/record-subscription")
+        await recordSubscription(event.data)
+      }
+    },
+  },
+```
+
+`isOneOf` tells TypeScript which record the event carries. Import the use case inside `handle`: `polar:verify` reads this file outside the Worker, where the use case cannot load.
+
+Several elements may list the same event. They run at the same time, and when one fails, the others still finish. Polar then repeats the event for all of them, which is the other reason why each must be safe to run twice.
+
+## 4. Subscribe the endpoint
+
+In Polar, add the event to the webhook endpoint of the sandbox organisation, which serves preview, and of the production organisation ([Polar setup](/docs/getting-started/polar-setup#webhook)). Do it before you deploy the code. The site acknowledges an event that no element lists and does nothing, but it never learns of an event that the endpoint does not send.
+
+`bun run polar:verify:preview` and `bun run polar:verify:production` compare each endpoint with the list and name an event that is missing or not handled.
+
+When your use case reads something else from Polar, the access token needs the scope for it ([Organisation and token](/docs/getting-started/polar-setup#organisation-and-token)).
+
+## 5. Test it
+
+- `src/integrations/polar/__test__/polar.webhooks.test.ts` checks which events an element lists and which use case it calls.
+- `polar.webhooks.integration.test.ts` beside it signs an event with `signedPolarWebhook`, posts it to the real endpoint and reads the database. Deliver your event twice there, and once with an older record.
+
+Polar cannot reach `localhost`, so try the whole flow on preview, with a test card in the sandbox.
+
+## Related pages
+
+- [Payments](/docs/features/payments)
+- [Polar](/docs/integrations/polar)
+- [Writing tests](/docs/testing/writing-tests)

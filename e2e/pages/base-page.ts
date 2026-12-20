@@ -34,10 +34,10 @@ export const tabToLinksKey = (browserName: string): string => (browserName === W
 export const isPreloaded = async ({ page, to }: { readonly page: Page; readonly to: string }): Promise<boolean> =>
   page.evaluate((path) => {
     const router = Reflect.get(window, "__TSR_ROUTER__")
-    if (router === undefined) {
+    if (!router) {
       return false
     }
-    return router.matchRoutes(router.buildLocation({ to: path })).every(({ status }: { status: string }) => status === "success")
+    return router.matchRoutes(router.buildLocation({ to: path })).every(({ status }: { readonly status: string }) => status === "success")
   }, to)
 
 export const turnOnDataSaver = (): void => {
@@ -51,9 +51,11 @@ export class BasePage {
     this.page = page
   }
 
-  protected async open(path: string): Promise<void> {
-    await this.page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+  async open(path: string): Promise<Response | null> {
+    const response = await this.page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     await this.waitForAppReady()
+
+    return response
   }
 
   async waitForAppReady(): Promise<void> {
@@ -87,10 +89,10 @@ export class BasePage {
             const rawHtmlOwners = nodes.filter((node) => {
               const props = reactValue({ node, key: prefix.PROPS })
 
-              return typeof props === "object" && props !== null && "dangerouslySetInnerHTML" in props
+              return props && typeof props === "object" && "dangerouslySetInnerHTML" in props
             })
 
-            return nodes.every((node) => reactValue({ node, key: prefix.FIBER }) !== undefined || rawHtmlOwners.some((owner) => owner.contains(node)))
+            return nodes.every((node) => reactValue({ node, key: prefix.FIBER }) || rawHtmlOwners.some((owner) => owner.contains(node)))
           }, REACT_KEY_PREFIX),
         { timeout: APP_READY_TIMEOUT_MS },
       )

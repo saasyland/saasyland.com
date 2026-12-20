@@ -44,8 +44,8 @@ const discountColumns = (discounted: boolean): readonly string[] => {
   return [literal(TEST_ORDER_DISCOUNT.id), literal(TEST_ORDER_DISCOUNT.code), literal(TEST_ORDER_DISCOUNT.name)]
 }
 
-const termsColumns = (terms: SeededTerms | undefined): string => {
-  if (terms === undefined) {
+const termsColumns = (terms?: SeededTerms): string => {
+  if (!terms) {
     return NO_TERMS
   }
 
@@ -54,9 +54,10 @@ const termsColumns = (terms: SeededTerms | undefined): string => {
 
 const orderStatement = ({ now, order }: { readonly now: number; readonly order: SeededOrder }): string => {
   const placed = String(now - order.daysAgo * MILLISECONDS_PER_DAY)
-  const userId = order.userId === undefined ? "NULL" : literal(order.userId)
+  const { userId = "" } = order
+  const owner = userId.length > 0 ? literal(userId) : "NULL"
 
-  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, billing_country, discount_amount, discount_id, discount_code, discount_name) VALUES (${literal(order.id)}, ${literal(order.customerId)}, ${literal(order.productId)}, ${literal(order.status)}, ${literal(order.currency)}, ${String(order.totalAmount)}, ${String(order.refundedAmount)}, ${literal(order.description)}, ${placed}, ${placed}, ${userId}, ${termsColumns(order.terms)}) ON CONFLICT(id) DO UPDATE SET placed_at = excluded.placed_at, changed_at = excluded.changed_at, description = excluded.description, user_id = excluded.user_id, billing_country = excluded.billing_country, discount_amount = excluded.discount_amount, discount_id = excluded.discount_id, discount_code = excluded.discount_code, discount_name = excluded.discount_name;`
+  return `INSERT INTO "order" (id, customer_id, product_id, status, currency, total_amount, refunded_amount, description, placed_at, changed_at, user_id, billing_country, discount_amount, discount_id, discount_code, discount_name) VALUES (${literal(order.id)}, ${literal(order.customerId)}, ${literal(order.productId)}, ${literal(order.status)}, ${literal(order.currency)}, ${String(order.totalAmount)}, ${String(order.refundedAmount)}, ${literal(order.description)}, ${placed}, ${placed}, ${owner}, ${termsColumns(order.terms)}) ON CONFLICT(id) DO UPDATE SET placed_at = excluded.placed_at, changed_at = excluded.changed_at, description = excluded.description, user_id = excluded.user_id, billing_country = excluded.billing_country, discount_amount = excluded.discount_amount, discount_id = excluded.discount_id, discount_code = excluded.discount_code, discount_name = excluded.discount_name;`
 }
 
 export const paymentsSeed = (): Promise<TestSeed> => {

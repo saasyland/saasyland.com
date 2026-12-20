@@ -5,9 +5,9 @@ export const NEWSLETTER_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/newsletter",
-    respond: async (url, env) => {
-      const email = url.searchParams.get("email")
-      if (email === null || !email.endsWith("@example.test")) {
+    respond: async ({ env, url }) => {
+      const email = url.searchParams.get("email") ?? ""
+      if (!email.endsWith("@example.test")) {
         return Response.json({ error: "A test email address is required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
       const subscriber = await env.DB.prepare(

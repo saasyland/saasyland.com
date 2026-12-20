@@ -18,6 +18,7 @@ export const SYSTEM_EXECUTABLE = {
   IMG2WEBP: "img2webp",
   LSOF: "lsof",
   MKFIFO: "mkfifo",
+  OPENSSL: "openssl",
 } as const
 
 export const PACKAGE_EXECUTABLE = {
@@ -43,13 +44,13 @@ export const systemExecutable = ({
   readonly directories?: readonly string[]
   readonly name: string
 }): string => {
-  const path = directories.map((directory) => join(directory, name)).find((candidate) => isExecutable(candidate))
+  const path = directories.map((directory) => join(directory, name)).find((candidate) => isExecutable(candidate)) ?? ""
 
-  if (path === undefined) {
-    throw new Error(`${name} is not installed in ${directories.join(", ")}`)
+  if (path.length > 0) {
+    return path
   }
 
-  return path
+  throw new Error(`${name} is not installed in ${directories.join(", ")}`)
 }
 
 export const packageExecutable = ({
@@ -61,13 +62,13 @@ export const packageExecutable = ({
 }): string => join(root, "node_modules", ".bin", name)
 
 export const packageManagerExecutable = (environment: NodeJS.ProcessEnv = process.env): string => {
-  const path = environment["npm_execpath"]
+  const path = environment["npm_execpath"] ?? ""
 
-  if (path === undefined) {
-    throw new Error("npm_execpath is not set: start this through bun run, which names its own executable there")
+  if (path.length > 0) {
+    return path
   }
 
-  return path
+  throw new Error("npm_execpath is not set: start this through bun run, which names its own executable there")
 }
 
 export const SYSTEM_DIRECTORIES: readonly string[] = ["/usr/bin", "/bin", "/usr/sbin", "/sbin", "/usr/local/bin", "/opt/homebrew/bin"]

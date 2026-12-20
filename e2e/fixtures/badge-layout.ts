@@ -19,17 +19,17 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
     const moving = document.getAnimations().filter((animation) => {
       const target = animation.effect instanceof KeyframeEffect ? animation.effect.target : null
       const isFinite = animation.effect?.getComputedTiming().iterations !== Number.POSITIVE_INFINITY
-      return isFinite && target !== null && (target.contains(root) || root.contains(target))
+      return isFinite && target && (target.contains(root) || root.contains(target))
     })
     await Promise.allSettled(moving.map(async (animation) => animation.finished))
 
     const context = document.createElement("canvas").getContext("2d")
-    if (context === null) {
+    if (!context) {
       throw new Error("no canvas context to measure type with")
     }
 
     const isShown = (element: Element): boolean => {
-      for (let node: Element | null = element; node !== null; node = node.parentElement) {
+      for (let node: Element | null = element; node; node = node.parentElement) {
         if (getComputedStyle(node).clipPath === "inset(50%)") {
           return false
         }
@@ -48,9 +48,9 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
 
     const capCentre = (element: Element): number => {
       const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT)
-      for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+      for (let node = walker.nextNode(); node; node = walker.nextNode()) {
         const parent = node.parentElement
-        if (parent !== null && isShown(parent) && (node.textContent ?? "").trim().length > 0) {
+        if (parent && isShown(parent) && (node.textContent ?? "").trim().length > 0) {
           const firstBaseline = baselineAt({ parent, before: parent.firstChild })
           const lastBaseline = baselineAt({ parent, before: null })
           const style = getComputedStyle(parent)
@@ -71,7 +71,7 @@ export const badgeLayout = async (scope: Locator): Promise<BadgeLayout> =>
 
     const rowDrift = (row: Element): number => {
       const badge = row.querySelector("[data-slot=badge]")
-      if (badge === null || !isShown(badge)) {
+      if (!badge || !isShown(badge)) {
         return 0
       }
       const line = capCentre(badge)

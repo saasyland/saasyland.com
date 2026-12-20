@@ -52,7 +52,7 @@ export const PAYMENTS_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/orders/date-from-now",
-    respond: async (_url, env) => {
+    respond: async ({ env }) => {
       const now = Date.now()
       const database = drizzle(env.DB)
       const dated = await Promise.all(

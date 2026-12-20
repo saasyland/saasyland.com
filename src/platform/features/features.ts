@@ -112,7 +112,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
       "src/integrations/use-intl/__test__/auth.labels.ts",
       "src/platform/testing/mocks/auth.providers.ts",
       "e2e/data/{accounts,demo,google,two-factor}.ts",
-      "e2e/fixtures/{auth,emails,github,google,oauth,sign-up,totp,two-factor}.ts",
+      "e2e/fixtures/{auth,devices,emails,github,google,oauth,sign-up,totp,two-factor,users}.ts",
       "e2e/pages/auth-page.ts",
       "e2e/specs/{account-security,admin-audit-log,admin-command-palette,admin-editor,admin-dashboard,admin-navigation,admin-settings,admin-users,auth,auth-journeys,auth-layout,auth-limits,auth-redirect,auth-routing,form-validation,header-session,settings-sections,visual-auth,workspace-navigation,workspaces}.spec.ts",
       "e2e/specs/__screenshots__/visual-auth.spec.ts/**",
@@ -410,6 +410,7 @@ export const FEATURES: Readonly<Record<Feature, FeatureFootprint>> = {
   },
   [FEATURE.POLAR]: {
     files: [
+      "e2e/fixtures/polar-webhooks.ts",
       "src/integrations/polar/**",
       "src/integrations/better-auth/__test__/auth.server.polar.integration.test.ts",
       "src/integrations/drizzle-orm/__test__/polar.rows.ts",

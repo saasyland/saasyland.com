@@ -5,9 +5,9 @@ import type { models } from "@polar-sh/sdk/2026-10"
 import { CLI_VARIABLE, CREDENTIALS_STORE, EXIT_CODE } from "@saasyland/stack/cli"
 import * as zod from "zod"
 
-import { expect, test as base } from "~/e2e/fixtures/auth"
-import type { AuthPage, BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import { expect, signedInUserId, test as base } from "~/e2e/fixtures/auth"
+import type { AuthPage } from "~/e2e/pages/auth-page"
+import { APP_NAVIGATION_WAIT_UNTIL, type BasePage } from "~/e2e/pages/base-page"
 
 import { POLAR_LICENSE_KEY_STATUS, POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -35,6 +35,7 @@ import { deliveredEmailHtml, inboxAddress, verificationLink } from "~/e2e/deploy
 import { POLAR_SANDBOX_CHECKOUT, PolarCheckoutPage } from "~/e2e/deployed/polar-checkout-page"
 import { accountOrders, orderLicenseKey, refundOrder, refundPaidOrders } from "~/e2e/deployed/sandbox"
 import { PRODUCT_IDS } from "~/e2e/deployed/settings"
+import { ROUTES } from "~/src/routes"
 
 interface Buyer {
   readonly email: string
@@ -77,14 +78,12 @@ const LICENCE_KEY = /^SAASYLAND(?:-[\dA-F]+)+$/u
 const RUNNER_COUNTRY = /^loc=(?<country>[A-Z]{2})$/mu
 const REFUNDED_NOTICE = "This licence was refunded, so its key no longer works. Write to us if that looks wrong."
 
-const sessionSchema = zod.object({ user: zod.object({ id: zod.string() }) })
-
 const OVERLAY_EVENT = { CONFIRMED: "confirmed", LOADED: "loaded", SUCCESS: "success" } as const
 const OVERLAY_MESSAGE = { LOG: "Polar checkout event:", TYPE: "POLAR_CHECKOUT" } as const
 
-const logOverlayEvents = ({ prefix, type }: { prefix: string; type: string }): void => {
+const logOverlayEvents = ({ prefix, type }: { readonly prefix: string; readonly type: string }): void => {
   globalThis.addEventListener("message", ({ data }: MessageEvent<unknown>) => {
-    if (typeof data === "object" && data !== null && Reflect.get(data, "type") === type) {
+    if (data && typeof data === "object" && Reflect.get(data, "type") === type) {
       console.info(`${prefix} ${String(Reflect.get(data, "event"))}`)
     }
   })
@@ -130,11 +129,6 @@ const limitReached = ({ machinesUsed, tier }: { readonly machinesUsed: number; r
   },
 })
 
-const openLicence = async ({ appPage, page }: Pages): Promise<void> => {
-  await page.goto("/app/license", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-}
-
 const signUp = async ({
   authPage,
   journey,
@@ -160,9 +154,9 @@ const signUp = async ({
 
   await page.goto((await verificationLink(email)).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(page).toHaveURL(/\/app\/?$/u)
-  const { user } = sessionSchema.parse(await (await page.request.get("/api/auth/get-session")).json())
+  const userId = await signedInUserId(page)
 
-  return { email, name, tier, userId: user.id }
+  return { email, name, tier, userId }
 }
 
 const checkOut = async ({
@@ -199,7 +193,7 @@ const checkOut = async ({
 }
 
 const buy = async ({ buyer, pages, price }: { readonly buyer: Buyer; readonly pages: Pages; readonly price: number }): Promise<void> => {
-  await openLicence(pages)
+  await pages.appPage.open(ROUTES.APP.LICENSE)
   const offer = pages.page.getByRole("region", { name: "Get your licence" })
   await expect.poll(async () => offer.ariaSnapshot()).toContain(formatPrice(price))
 
@@ -208,7 +202,7 @@ const buy = async ({ buyer, pages, price }: { readonly buyer: Buyer; readonly pa
 
 const paidOrder = async ({ buyer: { tier, userId }, price }: { readonly buyer: Buyer; readonly price: number }): Promise<models.Order> => {
   const [order, ...others] = await accountOrders(userId)
-  assert(order !== undefined)
+  assert(order)
   expect(others).toEqual([])
   expect(order).toMatchObject({
     custom_field_data: { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true },
@@ -225,10 +219,10 @@ const issuedKey = async ({ pages, tier }: { readonly pages: Pages; readonly tier
   const { page } = pages
   const key = page.getByText(LICENCE_KEY)
   await expect(async () => {
-    await openLicence(pages)
+    await pages.appPage.open(ROUTES.APP.LICENSE)
     await expect(key).toBeVisible()
   }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
-  await openLicence(pages)
+  await pages.appPage.open(ROUTES.APP.LICENSE)
 
   await expect(page.getByRole("heading", { exact: true, level: 2, name: TIER_NAMES[tier] })).toBeVisible()
   await expect(page.getByText("Activate the key with the SaaSy Land CLI on each machine you build on. Keep the key private.")).toBeVisible()
@@ -261,11 +255,10 @@ const machines = async ({
   const ciMachine = async (slot: number): Promise<Machine> =>
     createMachine({
       apiUrl: origin,
+      ci: { licenseKey: key, repository: ciRepository({ journey, slot }) },
       home: testInfo.outputPath("machines", `ci-${String(slot)}`),
-      licenseKey: key,
       npmCache,
       project: testInfo.project.name,
-      repository: ciRepository({ journey, slot }),
     })
 
   return {
@@ -282,8 +275,8 @@ for (const tier of LICENSE_TIERS) {
   test(`${TIER_NAMES[tier]}: pays in the Polar sandbox, uses its ${String(limit)} machines with the published CLI and loses the key to a refund`, { tag: journeyTag(tier) }, async ({
     appPage,
     authPage,
-    baseURL,
     buyers,
+    origin,
     page,
     request,
   }, testInfo) => {
@@ -300,7 +293,7 @@ for (const tier of LICENSE_TIERS) {
       )
     })
     const key = await test.step("the webhooks issue the key on /app/license", async () => issuedKey({ pages, tier }))
-    const { ci, overflow, workstation } = await machines({ journey: tier, key, origin: String(baseURL), testInfo, tier })
+    const { ci, overflow, workstation } = await machines({ journey: tier, key, origin, testInfo, tier })
 
     const activationId = await test.step("activate this machine with the key", async () => {
       expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.ACTIVATE, key, "--label", label] })).toMatchObject({
@@ -308,7 +301,7 @@ for (const tier of LICENSE_TIERS) {
         output: { license: { machineLimit: limit, machinesUsed: WORKSTATION_SLOT, tier }, result: CLI_RESULT.ACTIVATED },
       })
       const stored = await storedCredentials(workstation)
-      assert(stored !== undefined)
+      assert(stored)
       expect(stored).toMatchObject({ credentials: { key }, mode: CREDENTIALS_STORE.FILE_MODE })
 
       return stored.credentials.activationId
@@ -343,8 +336,8 @@ for (const tier of LICENSE_TIERS) {
 
     await test.step("free a CI slot on /app/license, and the refused machine takes it", async () => {
       const freed = ci.at(-1)
-      assert(freed !== undefined)
-      await openLicence(pages)
+      assert(freed)
+      await pages.appPage.open(ROUTES.APP.LICENSE)
       await expect(page.getByText(usage({ used: limit, tier }))).toBeVisible()
       await expect(page.getByText(label, { exact: true })).toBeVisible()
 
@@ -382,7 +375,7 @@ for (const tier of LICENSE_TIERS) {
     await test.step("a refund in the Polar sandbox stops the key and removes the credentials", async () => {
       await refundOrder(order)
       await expect(async () => {
-        await openLicence(pages)
+        await pages.appPage.open(ROUTES.APP.LICENSE)
         await expect(page.getByText(REFUNDED_NOTICE)).toBeVisible()
       }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
       expect(await accountOrders(buyer.userId)).toMatchObject([{ status: POLAR_ORDER_STATUS.REFUNDED }])
@@ -406,8 +399,8 @@ for (const tier of LICENSE_TIERS) {
   test(`${TIER_NAMES[from]} to ${TIER_NAMES[to]}: pays the difference in the Polar sandbox, keeps the key with ${String(toLimit)} machines, and a refund of the upgrade returns ${TIER_NAMES[from]}`, { tag: journeyTag(journey) }, async ({
     appPage,
     authPage,
-    baseURL,
     buyers,
+    origin,
     page,
     request,
   }, testInfo) => {
@@ -420,11 +413,11 @@ for (const tier of LICENSE_TIERS) {
     await test.step("pay the regional price with the Stripe test card", async () => buy({ pages, buyer, price }))
     const order = await test.step("Polar records the order of the tier", async () => paidOrder({ buyer, price }))
     const key = await test.step("the webhooks issue the key on /app/license", async () => issuedKey({ pages, tier: from }))
-    const { ci, overflow, workstation } = await machines({ journey, key, origin: String(baseURL), testInfo, tier: to })
+    const { ci, overflow, workstation } = await machines({ journey, key, origin, testInfo, tier: to })
     const lowerSlots = ci.slice(0, fromLimit - WORKSTATION_SLOT)
     const addedSlots = ci.slice(fromLimit - WORKSTATION_SLOT)
     const [firstAdded] = addedSlots
-    assert(firstAdded !== undefined)
+    assert(firstAdded)
 
     const activationId = await test.step("the key fills the lower tier's machines, and the next one is refused", async () => {
       expect(await runCli({ machine: workstation, inputs: [CLI_COMMAND.ACTIVATE, key, "--label", label] })).toMatchObject({
@@ -443,13 +436,13 @@ for (const tier of LICENSE_TIERS) {
         status: POLAR_LICENSE_KEY_STATUS.GRANTED,
       })
       const stored = await storedCredentials(workstation)
-      assert(stored !== undefined)
+      assert(stored)
 
       return stored.credentials.activationId
     })
 
     await test.step("the licence page offers the higher tier for its price less what was paid", async () => {
-      await openLicence(pages)
+      await pages.appPage.open(ROUTES.APP.LICENSE)
       await page.getByRole("link", { name: upgradeName }).click()
       await expect(page).toHaveURL(`/app/license?tier=${to}`)
       const offer = page.getByRole("region", { name: upgradeName })
@@ -470,7 +463,7 @@ for (const tier of LICENSE_TIERS) {
     })
     const upgrade = await test.step("Polar records the upgrade order at the difference", async () => {
       const [upgradeOrder, ...others] = (await accountOrders(buyer.userId)).filter(({ id }) => id !== order.id)
-      assert(upgradeOrder !== undefined)
+      assert(upgradeOrder)
       expect(others).toEqual([])
       expect(upgradeOrder).toMatchObject({
         custom_field_data: { [LICENSE_CHECKOUT_FIELD.WITHDRAWAL_CONSENT]: true },
@@ -495,7 +488,7 @@ for (const tier of LICENSE_TIERS) {
         })
         expect(await orderLicenseKey({ userId: buyer.userId, orderId: upgrade.id })).toMatchObject({ status: POLAR_LICENSE_KEY_STATUS.DISABLED })
       }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
-      await openLicence(pages)
+      await pages.appPage.open(ROUTES.APP.LICENSE)
       await expect(page.getByRole("heading", { exact: true, level: 2, name: TIER_NAMES[to] })).toBeVisible()
       await expect(page.getByText(LICENCE_KEY)).toHaveText(key)
       await expect(page.getByText(usage({ used: fromLimit, tier: to }))).toBeVisible()
@@ -523,7 +516,7 @@ for (const tier of LICENSE_TIERS) {
           limit_activations: fromLimit,
           status: POLAR_LICENSE_KEY_STATUS.GRANTED,
         })
-        await openLicence(pages)
+        await pages.appPage.open(ROUTES.APP.LICENSE)
         await expect(page.getByRole("heading", { exact: true, level: 2, name: TIER_NAMES[from] })).toBeVisible()
       }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
       await expect(page.getByText(LICENCE_KEY)).toHaveText(key)
@@ -548,7 +541,7 @@ for (const tier of LICENSE_TIERS) {
     await test.step("a refund of the first order stops the key", async () => {
       await refundOrder(order)
       await expect(async () => {
-        await openLicence(pages)
+        await pages.appPage.open(ROUTES.APP.LICENSE)
         await expect(page.getByText(REFUNDED_NOTICE)).toBeVisible()
       }).toPass({ timeout: WEBHOOK_TIMEOUT_MS })
 

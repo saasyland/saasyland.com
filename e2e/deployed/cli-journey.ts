@@ -3,6 +3,7 @@ import * as zod from "zod"
 import { CLI_COMMAND, CLI_DRY_RUN_FLAG, CLI_JSON_FLAG, CLI_PACKAGE_SPEC, CLI_YES_FLAG, SCAFFOLD_DIR } from "~/src/data/cli"
 
 import { decodeJson } from "~/src/lib/script-json"
+import { SUCCESS_EXIT_CODE } from "~/src/platform/executables"
 
 export const CLI_TEST_LICENSE_KEY_SECRET = "CLI_TEST_LICENSE_KEY"
 
@@ -50,7 +51,7 @@ const parsedOutcome = <Outcome>({ command, run, schema }: { readonly command: re
   const [printed] = decodeJson(lastLine(run.stdout))
   const outcome = schema.safeParse(printed)
 
-  if (run.status !== 0 || !outcome.success) {
+  if (run.status !== SUCCESS_EXIT_CODE || !outcome.success) {
     throw new Error(`\`${command.join(" ")}\` exited with ${String(run.status)} and printed:${LINE_BREAK}${run.stdout}`)
   }
 

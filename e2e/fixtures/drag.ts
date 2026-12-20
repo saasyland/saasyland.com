@@ -14,13 +14,13 @@ interface DragPoints {
 
 const centreInScroller = async ({ source, target }: { readonly source: Locator; readonly target: Locator }): Promise<void> => {
   const [first, second] = await Promise.all([source.boundingBox(), target.boundingBox()])
-  if (first === null || second === null) {
+  if (!first || !second) {
     throw new Error("A drag needs both of its rows on the page")
   }
   const middle = (Math.min(first.y, second.y) + Math.max(first.y + first.height, second.y + second.height)) / 2
   await source.evaluate((element, y) => {
     const scroller = element.closest("[data-page-scroller]")
-    if (scroller === null) {
+    if (!scroller) {
       throw new Error("A drag needs its rows inside the page's scroller")
     }
     const { height, top } = scroller.getBoundingClientRect()

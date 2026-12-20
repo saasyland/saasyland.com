@@ -14,6 +14,7 @@ import { expect } from "~/e2e/fixtures/test"
 const sentEmailsSchema = zod.array(
   zod.object({
     from: zod.string(),
+    headers: zod.record(zod.string(), zod.string()),
     html: zod.string(),
     id: zod.string(),
     idempotencyKey: zod.string(),
@@ -65,8 +66,8 @@ export const expectVerificationEmail = async ({
   expect(email.subject).toBe(verificationSubject(locale))
   expect(email.to).toEqual([recipient])
   expect(email.html).toContain(`lang="${locale}"`)
-  const verificationLink = email.html.match(/href="([^"]*\/auth\/verify-email\?[^"]*token=[^"]+)"/u)?.[1]
-  if (!verificationLink) throw new Error("The verification email has no account verification link")
+  const verificationLink = email.html.match(/href="([^"]*\/auth\/verify-email\?[^"]*token=[^"]+)"/u)?.[1] ?? ""
+  if (verificationLink.length === 0) throw new Error("The verification email has no account verification link")
 
   const verificationUrl = new URL(verificationLink.replaceAll("&amp;", "&"))
   expect(verificationUrl.searchParams.get("token")).toBeTruthy()
@@ -95,8 +96,8 @@ export const latestEmail = async ({
 }
 
 export const linkTo = ({ html, path }: { readonly html: string; readonly path: string }): URL => {
-  const link = [...html.matchAll(/href="([^"]+)"/gu)].map(([, href]) => href ?? "").find((href) => new URL(href.replaceAll("&amp;", "&")).pathname.includes(path))
-  if (link === undefined) throw new Error(`The email has no link to ${path}`)
+  const link = [...html.matchAll(/href="([^"]+)"/gu)].map(([, href]) => href ?? "").find((href) => new URL(href.replaceAll("&amp;", "&")).pathname.includes(path)) ?? ""
+  if (link.length === 0) throw new Error(`The email has no link to ${path}`)
 
   return new URL(link.replaceAll("&amp;", "&"))
 }

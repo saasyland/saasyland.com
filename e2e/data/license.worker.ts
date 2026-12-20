@@ -66,9 +66,9 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/checkouts",
-    respond: async (url) => {
-      const customer = url.searchParams.get("customer")
-      if (customer === null || customer.length === 0) {
+    respond: async ({ url }) => {
+      const customer = url.searchParams.get("customer") ?? ""
+      if (customer.length === 0) {
         return Response.json({ error: "A customer external ID is required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
       const { polarCheckouts } = await import("~/src/platform/testing/mocks/polar-checkouts")
@@ -78,10 +78,10 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/checkout",
-    respond: async (url) => {
+    respond: async ({ url }) => {
       const { polarCheckouts } = await import("~/src/platform/testing/mocks/polar-checkouts")
       const checkout = polarCheckouts().find(({ client_secret: secret }) => secret === url.searchParams.get("secret"))
-      if (checkout === undefined) {
+      if (!checkout) {
         return Response.json({ error: "No checkout has that client secret" }, { status: HTTP_STATUS.NOT_FOUND })
       }
       return Response.json(checkout)
@@ -90,7 +90,7 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/checkout-discount",
-    respond: async (url) => {
+    respond: async ({ url }) => {
       const discount = checkoutDiscountSchema.safeParse(Object.fromEntries(url.searchParams))
       if (!discount.success) {
         return invalid("A checkout client secret and a discount code are required")
@@ -106,7 +106,7 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/purchase",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const purchase = purchaseSchema.safeParse(Object.fromEntries(url.searchParams))
       if (!purchase.success) {
         return Response.json({ error: "A customer external ID and a licence tier are required" }, { status: HTTP_STATUS.BAD_REQUEST })
@@ -133,9 +133,9 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/pay",
-    respond: async (url, env) => {
-      const checkoutId = url.searchParams.get("checkout")
-      if (checkoutId === null || checkoutId.length === 0) {
+    respond: async ({ env, url }) => {
+      const checkoutId = url.searchParams.get("checkout") ?? ""
+      if (checkoutId.length === 0) {
         return Response.json({ error: "A checkout ID is required" }, { status: HTTP_STATUS.BAD_REQUEST })
       }
       const { payPolarCheckout } = await import("~/src/platform/testing/mocks/polar")
@@ -146,7 +146,7 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/guest-purchase",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const purchase = guestPurchaseSchema.safeParse(Object.fromEntries(url.searchParams))
       if (!purchase.success) {
         return invalid("An email address, a name and a licence tier are required")
@@ -161,7 +161,7 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/refund",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const refund = refundSchema.safeParse(Object.fromEntries(url.searchParams))
       if (!refund.success) {
         return invalid("An order ID is required, and an amount is a positive number of minor units")
@@ -177,7 +177,7 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/refunded",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const refunded = orderSchema.safeParse(Object.fromEntries(url.searchParams))
       if (!refunded.success) {
         return invalid("An order ID is required")
@@ -191,7 +191,7 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/revoke",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const revocation = orderSchema.safeParse(Object.fromEntries(url.searchParams))
       if (!revocation.success) {
         return invalid("An order ID is required")
@@ -205,7 +205,7 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/dispute",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const closed = disputeSchema.safeParse(Object.fromEntries(url.searchParams))
       if (!closed.success) {
         return invalid("An order ID and the status the dispute closed with are required")
@@ -224,27 +224,27 @@ export const LICENSE_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/cut-off",
-    respond: async (url) => {
+    respond: async ({ url }) => {
       const cutOff = keySchema.safeParse(Object.fromEntries(url.searchParams))
       if (!cutOff.success) {
         return invalid("A licence key is required")
       }
       const { cutOffPolarLicenseKey } = await import("~/src/platform/testing/mocks/polar")
       cutOffPolarLicenseKey(cutOff.data.key)
-      return new Response(undefined, { status: HTTP_STATUS.NO_CONTENT })
+      return new Response(null, { status: HTTP_STATUS.NO_CONTENT })
     },
   },
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/polar/customer",
-    respond: async (url) => {
+    respond: async ({ url }) => {
       const query = customerSchema.safeParse(Object.fromEntries(url.searchParams))
       if (!query.success) {
         return invalid("A customer external ID is required")
       }
       const { polarCustomerOf } = await import("~/src/platform/testing/mocks/polar")
       const customer = polarCustomerOf(query.data.customer)
-      if (customer === undefined) {
+      if (!customer) {
         return Response.json({ error: "No Polar customer has that external ID" }, { status: HTTP_STATUS.NOT_FOUND })
       }
       return Response.json({ email: customer.email })

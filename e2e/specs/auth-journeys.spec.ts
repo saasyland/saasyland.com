@@ -64,7 +64,7 @@ test.describe("the verify page", () => {
   }) => {
     const email = await newAddress(page)
     await page.clock.install()
-    await authPage.signUp(email, PASSWORD)
+    await authPage.signUp({ email, password: PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await expectVerificationEmail({ request, recipient: email })
     await authPage.waitForAppReady()
@@ -101,7 +101,7 @@ test.describe("the verify page", () => {
 
   test("continues by itself once the link is opened in another tab", async ({ authPage, context, page, request }) => {
     const email = await newAddress(page)
-    await authPage.signUp(email, PASSWORD, `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(ROUTES.APP.LICENSE)}`)
+    await authPage.signUp({ email, password: PASSWORD, path: `${ROUTES.AUTH.SIGN_UP}?redirect=${encodeURIComponent(ROUTES.APP.LICENSE)}` })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     await authPage.waitForAppReady()
     await expect(page.getByRole("heading", { level: 1, name: "Check your inbox" })).toBeVisible()
@@ -120,7 +120,7 @@ test.describe("the verify page", () => {
     request,
   }) => {
     const email = await newAddress(page)
-    await authPage.signUp(email, PASSWORD)
+    await authPage.signUp({ email, password: PASSWORD })
     await expect(page).toHaveURL(/\/auth\/verify-email\?email=/u)
     const link = await expectVerificationEmail({ request, recipient: email })
     const unsigned = `e30.${Buffer.from(JSON.stringify({ email, exp: 1 })).toString("base64url")}.signature`
@@ -155,7 +155,7 @@ test.describe("signing in again", () => {
     request,
   }) => {
     const email = await newAddress(page)
-    await signUpAndConfirm({ email, page, request, signUp: () => authPage.signUp(email, PASSWORD) })
+    await signUpAndConfirm({ email, page, request, signUp: () => authPage.signUp({ email, password: PASSWORD }) })
     await context.clearCookies()
     await page.clock.install()
 

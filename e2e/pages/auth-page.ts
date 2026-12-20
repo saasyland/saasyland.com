@@ -3,16 +3,25 @@ import { type Locator, expect } from "@playwright/test"
 import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
 import { totpCode } from "~/e2e/fixtures/totp"
 import { BasePage } from "~/e2e/pages/base-page"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
+import { ROUTES } from "~/src/routes"
+import { clientHeaders } from "~/e2e/fixtures/address"
+
+interface LinkTarget {
+  readonly localePrefix?: string
+  readonly query?: string
+}
 
 export class AuthPage extends BasePage {
-  async signIn(email: string): Promise<void> {
-    await this.page.setExtraHTTPHeaders({ [IP_ADDRESS_HEADER]: ownAddress() })
+  async submitSignIn({ email, password = TEST_PASSWORD }: { readonly email: string; readonly password?: string }): Promise<void> {
+    await this.page.setExtraHTTPHeaders(clientHeaders())
     await this.gotoSignIn()
     await this.emailField().fill(email)
-    await this.passwordField().fill(TEST_PASSWORD)
+    await this.passwordField().fill(password)
     await this.signInSubmitButton().click()
+  }
+
+  async signIn(email: string): Promise<void> {
+    await this.submitSignIn({ email })
     if (TWO_FACTOR_TEST_EMAILS.includes(email)) {
       await this.completeTwoFactor()
     }
@@ -21,11 +30,15 @@ export class AuthPage extends BasePage {
   async completeTwoFactor(): Promise<void> {
     await expect(this.page).toHaveURL(/\/auth\/two-factor/u)
     await this.waitForAppReady()
-    await this.page.getByRole("textbox", { name: /code/iu }).first().fill(totpCode({ secret: TEST_TWO_FACTOR_SECRET }))
+    await this.fillCode(totpCode({ secret: TEST_TWO_FACTOR_SECRET }))
     await this.twoFactorSubmitButton().click()
   }
 
-  async signUp(email: string, password: string, path = "/auth/sign-up"): Promise<void> {
+  async fillCode(code: string): Promise<void> {
+    await this.page.getByRole("textbox", { name: /code/iu }).first().fill(code)
+  }
+
+  async signUp({ email, password, path = ROUTES.AUTH.SIGN_UP }: { readonly email: string; readonly password: string; readonly path?: string }): Promise<void> {
     await this.open(path)
     await this.nameField().fill("Test User")
     await this.emailField().fill(email)
@@ -34,27 +47,27 @@ export class AuthPage extends BasePage {
   }
 
   async gotoSignIn(localePrefix = ""): Promise<void> {
-    await this.open(`${localePrefix}/auth/sign-in`)
+    await this.open(`${localePrefix}${ROUTES.AUTH.SIGN_IN}`)
   }
 
   async gotoSignUp(localePrefix = ""): Promise<void> {
-    await this.open(`${localePrefix}/auth/sign-up`)
+    await this.open(`${localePrefix}${ROUTES.AUTH.SIGN_UP}`)
   }
 
   async gotoForgotPassword(localePrefix = ""): Promise<void> {
-    await this.open(`${localePrefix}/auth/forgot-password`)
+    await this.open(`${localePrefix}${ROUTES.AUTH.FORGOT_PASSWORD}`)
   }
 
-  async gotoResetPassword(localePrefix = "", query = ""): Promise<void> {
-    await this.open(`${localePrefix}/auth/reset-password${query}`)
+  async gotoResetPassword({ localePrefix = "", query = "" }: LinkTarget = {}): Promise<void> {
+    await this.open(`${localePrefix}${ROUTES.AUTH.RESET_PASSWORD}${query}`)
   }
 
-  async gotoVerifyEmail(localePrefix = "", query = ""): Promise<void> {
-    await this.open(`${localePrefix}/auth/verify-email${query}`)
+  async gotoVerifyEmail({ localePrefix = "", query = "" }: LinkTarget = {}): Promise<void> {
+    await this.open(`${localePrefix}${ROUTES.AUTH.VERIFY_EMAIL}${query}`)
   }
 
   async gotoTwoFactor(localePrefix = ""): Promise<void> {
-    await this.open(`${localePrefix}/auth/two-factor`)
+    await this.open(`${localePrefix}${ROUTES.AUTH.TWO_FACTOR}`)
   }
 
   heading(): Locator {

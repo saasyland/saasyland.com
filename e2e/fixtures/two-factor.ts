@@ -2,11 +2,10 @@ import type { APIRequestContext } from "@playwright/test"
 import * as zod from "zod"
 
 import { ROUTES } from "~/src/routes"
-import { TEST_PASSWORD, TEST_TWO_FACTOR_SECRET, TWO_FACTOR_TEST_EMAILS } from "~/e2e/data/accounts"
-import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
-import { ownAddress } from "~/e2e/fixtures/address"
+import { TEST_TWO_FACTOR_SECRET } from "~/e2e/data/accounts"
 import { expect } from "~/e2e/fixtures/test"
 import { totpCode } from "~/e2e/fixtures/totp"
+import { clientHeaders } from "~/e2e/fixtures/address"
 
 const TWO_FACTOR_VERIFY_TOTP = "/two-factor/verify-totp"
 
@@ -21,18 +20,7 @@ export const turnOnTestTwoFactor = async ({ email, request }: { readonly email: 
 export const completeTwoFactorThroughTheApi = async ({ origin, request }: { readonly origin: string; readonly request: APIRequestContext }): Promise<void> => {
   const verified = await request.post(`${ROUTES.API.AUTH.BASE}${TWO_FACTOR_VERIFY_TOTP}`, {
     data: { code: totpCode({ secret: TEST_TWO_FACTOR_SECRET }) },
-    headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: origin },
+    headers: { ...clientHeaders(), Origin: origin },
   })
   expect(verified.ok()).toBe(true)
-}
-
-export const signInThroughTheApi = async ({ email, origin, request }: { readonly email: string; readonly origin: string; readonly request: APIRequestContext }): Promise<void> => {
-  const signedIn = await request.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, {
-    data: { email, password: TEST_PASSWORD },
-    headers: { [IP_ADDRESS_HEADER]: ownAddress(), Origin: origin },
-  })
-  expect(signedIn.ok()).toBe(true)
-  if (TWO_FACTOR_TEST_EMAILS.includes(email)) {
-    await completeTwoFactorThroughTheApi({ request, origin })
-  }
 }

@@ -1,13 +1,18 @@
 import assert from "node:assert/strict"
 
-import type { APIRequestContext, Browser, BrowserContext, Page, PlaywrightWorkerArgs, Request, Route } from "@playwright/test"
+import {
+  type APIRequestContext,
+  type Browser,
+  type BrowserContextOptions,
+  type Page,
+  type PlaywrightWorkerArgs,
+  type Request,
+  type Route,
+} from "@playwright/test"
 import { STACK_DEFAULTS } from "@saasyland/stack"
 import { API_ENDPOINT } from "@saasyland/stack/api"
-import * as zod from "zod"
 
-import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
+import { HTTP_STATUS } from "~/src/modules/_core/constants/api"
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
@@ -20,36 +25,32 @@ import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
 import { TEST_BUNDLE } from "~/e2e/data/licenses"
 import { COLOR_SCHEMES, accessibilityViolations } from "~/e2e/fixtures/accessibility"
-import { expect, expireCookieCache, test } from "~/e2e/fixtures/auth"
+import { expect, expireCookieCache, readSession, signInAsAdmin, signInThroughTheApi, test } from "~/e2e/fixtures/auth"
 import { expectPasswordChangedEmail, expectVerificationEmail } from "~/e2e/fixtures/emails"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
-import { filterDialog } from "~/e2e/fixtures/data-grid"
 import { buyLicense, deliverPaidOrder } from "~/e2e/fixtures/license"
-import { signInThroughTheApi, turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
-import { AuthPage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL, BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { turnOnTestTwoFactor } from "~/e2e/fixtures/two-factor"
+import { AuthPage } from "~/e2e/pages/auth-page"
+import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 import authErrors from "~/messages/en-US/auth.errors.json" with { type: "json" }
 import gridMessages from "~/messages/en-US/components.custom.data-grid.json" with { type: "json" }
 import notFoundMessages from "~/messages/en-US/errors.not-found.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
-import { ownAddress } from "~/e2e/fixtures/address"
+import { clientHeaders } from "~/e2e/fixtures/address"
+import { SERVER_FUNCTIONS, SERVER_FUNCTION_PATH, serverErrorCode } from "~/e2e/fixtures/server-functions"
+import { type Device, FIREFOX_ON_WINDOWS, SAFARI_ON_IPHONE, expectSignedOut, openSignedInDevice } from "~/e2e/fixtures/devices"
+import { filterByOption, gridOf } from "~/e2e/fixtures/data-grid"
+import { type CreatedUser, banUser, chooseUserAction, createUser, userActions } from "~/e2e/fixtures/users"
+import { confirmAfterSignIn } from "~/e2e/fixtures/sign-up"
+import { cardTitled } from "~/e2e/fixtures/cards"
 
 const [admin, customer] = TEST_ACCOUNTS
 const { headers } = usersMessages.table
 
 const NEW_PASSWORD = "AdminChosenPassword789!"
-const FIREFOX_ON_WINDOWS = "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:145.0) Gecko/20100101 Firefox/145.0"
-const SAFARI_ON_IPHONE =
-  "Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1"
 
 const BROWSER_TIMEZONE = "America/Los_Angeles"
 const BROWSER_TIME = new Date("2026-11-16T00:05:00Z")
-
-const signInAsAdmin = async ({ appPage, authPage, page }: { appPage: BasePage; authPage: AuthPage; page: Page }): Promise<void> => {
-  await authPage.signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await appPage.waitForAppReady()
-}
 
 const addUser = async ({
   appPage,
@@ -59,10 +60,9 @@ const addUser = async ({
   readonly appPage: BasePage
   readonly name: string
   readonly page: Page
-}): Promise<{ email: string; id: string }> => {
+}): Promise<CreatedUser> => {
   const email = `managed.${crypto.randomUUID()}@example.test`
-  await page.goto("/admin/users/all", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open("/admin/users/all")
   await page.getByRole("button", { name: "Add user", exact: true }).click()
   const dialog = page.getByRole("dialog", { name: "Add user" })
   await dialog.getByRole("textbox", { name: "Name" }).fill(name)
@@ -71,74 +71,19 @@ const addUser = async ({
   await dialog.getByRole("button", { name: "Add user", exact: true }).click()
   await expect(page).toHaveURL(/\/admin\/users\/(?!all$)[^/]+$/u)
   await expect(page.getByRole("heading", { level: 2, name })).toBeVisible()
-  const id = new URL(page.url()).pathname.split("/").at(-1)
-  if (id === undefined) throw new Error("The new user's profile has no id")
+  const id = new URL(page.url()).pathname.split("/").at(-1) ?? ""
+  if (id.length === 0) throw new Error("The new user's profile has no id")
   return { email, id }
 }
 
-interface Device {
-  readonly context: BrowserContext
-  readonly page: Page
-}
+const accountDetail = ({ label, page }: { readonly label: string; readonly page: Page }) => cardTitled({ page, title: "Account" }).getByText(label, { exact: true }).locator("xpath=following-sibling::dd")
 
-interface Browsers {
-  readonly baseURL: string | undefined
-  readonly browser: Browser
-}
-
-const clientHeaders = (): Record<string, string> => ({ [IP_ADDRESS_HEADER]: ownAddress() })
-
-const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
-
-const createUserAsAdmin = async ({ name, origin, page }: { readonly name: string; readonly origin: string; readonly page: Page }): Promise<{ email: string; id: string }> => {
-  const email = `managed.${crypto.randomUUID()}@example.test`
-  const response = await page.request.post("/api/auth/admin/create-user", {
-    data: { email, name, password: TEST_PASSWORD, role: ROLE_CODES.CUSTOMER },
-    headers: { ...clientHeaders(), Origin: origin },
-  })
-  expect(response.ok()).toBe(true)
-  return { email, id: createdUserSchema.parse(await response.json()).user.id }
-}
-
-const card = ({ page, title }: { readonly page: Page; readonly title: string }) =>
-  page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, level: 2, name: title }) })
-
-const accountDetail = ({ label, page }: { readonly label: string; readonly page: Page }) => card({ page, title: "Account" }).getByText(label, { exact: true }).locator("xpath=following-sibling::dd")
-
-const signInWith = async ({ email, page, password = TEST_PASSWORD }: { readonly email: string; readonly page: Page; readonly password?: string }): Promise<void> => {
-  const authPage = new AuthPage(page)
-  await page.setExtraHTTPHeaders(clientHeaders())
-  await authPage.gotoSignIn()
-  await authPage.emailField().fill(email)
-  await authPage.passwordField().fill(password)
-  await authPage.signInSubmitButton().click()
-}
-
-const openDevice = async ({ browsers: { baseURL, browser }, email, userAgent }: { readonly browsers: Browsers; readonly email: string; readonly userAgent?: string | undefined }): Promise<Device> => {
-  const context = await browser.newContext({ ...(baseURL === undefined ? {} : { baseURL }), ...(userAgent === undefined ? {} : { userAgent }) })
-  await context.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
-  const page = await context.newPage()
-  await signInWith({ page, email })
-  return { context, page }
-}
-
-const openVerifiedDevice = async ({ browsers, email, request, userAgent }: { readonly browsers: Browsers; readonly email: string; readonly request: APIRequestContext; readonly userAgent?: string }): Promise<Device> => {
-  const device = await openDevice({ browsers, email, userAgent })
-  await expect(device.page).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
-  await new AuthPage(device.page).waitForAppReady()
-  await device.page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
+const openVerifiedDevice = async ({ browser, contextOptions = {}, email, request }: { readonly browser: Browser; readonly contextOptions?: BrowserContextOptions; readonly email: string; readonly request: APIRequestContext }): Promise<Device> => {
+  const device = await openSignedInDevice({ browser, contextOptions, email })
+  await confirmAfterSignIn({ authPage: device.authPage, email, page: device.page, request })
   await expect(device.page).toHaveURL(/\/app\/?$/u)
   return device
 }
-
-const expectSignedOut = async (page: Page): Promise<void> => {
-  await expireCookieCache(page.context())
-  await page.goto("/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await expect(page).toHaveURL(/\/auth\/sign-in/u)
-}
-
-const SERVER_FUNCTION = "**/_serverFn/**"
-const SERVER_FUNCTION_PATH = "/_serverFn/"
 
 interface ServerCall {
   readonly body: Buffer | null
@@ -146,10 +91,6 @@ interface ServerCall {
   readonly method: string
   readonly url: string
 }
-
-const serverErrorSchema = zod.object({
-  p: zod.object({ v: zod.tuple([zod.object({ s: zod.object({ message: zod.object({ s: zod.string() }) }) })]) }),
-})
 
 const serverCallOf = (request: Request): ServerCall => ({
   body: request.postDataBuffer(),
@@ -177,7 +118,7 @@ const recordReads = async ({ act, marker, page }: { readonly act: () => Promise<
 
 const interceptMutation = async ({ act, marker, page }: { readonly act: () => Promise<void>; readonly marker: string; readonly page: Page }): Promise<ServerCall> => {
   const intercepted = Promise.withResolvers<ServerCall>()
-  await page.route(SERVER_FUNCTION, async (route) => {
+  await page.route(SERVER_FUNCTIONS, async (route) => {
     if (route.request().method() !== "POST" || !carries({ request: route.request(), marker })) {
       await route.fallback()
       return
@@ -187,7 +128,7 @@ const interceptMutation = async ({ act, marker, page }: { readonly act: () => Pr
   })
   await act()
   const call = await intercepted.promise
-  await page.unroute(SERVER_FUNCTION)
+  await page.unroute(SERVER_FUNCTIONS)
   return call
 }
 
@@ -204,25 +145,24 @@ const expectRefusal = async ({
   readonly serverCall: ServerCall
   readonly who: string
 }): Promise<void> => {
-  const response = await requester.fetch(url, { headers: { ...headers, origin }, method, ...(body === null ? {} : { data: body }) })
+  const response = await requester.fetch(url, { headers: { ...headers, origin }, method, ...(body ? { data: body } : {}) })
   expect(response.ok()).toBe(true)
-  expect(serverErrorSchema.safeParse(await response.json()).data?.p.v[0].s.message.s, `${method} ${url} ${who}`).toBe(code)
+  expect(await serverErrorCode(response), `${method} ${url} ${who}`).toBe(code)
 }
 
 const verifiedRequest = async ({
-  baseURL,
   email,
+  origin,
   playwright,
   request,
 }: {
-  readonly baseURL: string | undefined
+  readonly origin: string
   readonly email: string
   readonly playwright: PlaywrightWorkerArgs["playwright"]
   readonly request: APIRequestContext
 }): Promise<APIRequestContext> => {
-  const origin = baseURL ?? LOCAL_SERVER_ORIGIN
   const context = await playwright.request.newContext({ baseURL: origin, extraHTTPHeaders: { ...clientHeaders(), Origin: origin } })
-  const unverified = await context.post("/api/auth/sign-in/email", { data: { email, password: TEST_PASSWORD } })
+  const unverified = await context.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, { data: { email, password: TEST_PASSWORD } })
   expect(unverified.status()).toBe(HTTP_STATUS.FORBIDDEN)
   expect((await context.get((await expectVerificationEmail({ request, recipient: email })).toString())).ok()).toBe(true)
   return context
@@ -231,32 +171,34 @@ const verifiedRequest = async ({
 const REFUSED_PROBE = "Refused Probe"
 
 interface Refusal {
-  readonly attacker: { readonly email: string; readonly id: string }
+  readonly attacker: CreatedUser
   readonly customer: APIRequestContext
   readonly origin: string
-  readonly probe: { readonly email: string; readonly id: string }
+  readonly probe: CreatedUser
   readonly probeSession: APIRequestContext
   readonly visitor: APIRequestContext
 }
 
 const prepareRefusal = async ({
-  baseURL,
+  origin,
   page,
   playwright,
   request,
 }: {
-  baseURL: string | undefined
-  page: Page
-  playwright: PlaywrightWorkerArgs["playwright"]
-  request: APIRequestContext
+  readonly origin: string
+  readonly page: Page
+  readonly playwright: PlaywrightWorkerArgs["playwright"]
+  readonly request: APIRequestContext
 }): Promise<Refusal> => {
-  const origin = baseURL ?? LOCAL_SERVER_ORIGIN
   await page.setExtraHTTPHeaders(clientHeaders())
   await signInThroughTheApi({ request: page.request, origin, email: admin.email })
-  const [attacker, probe] = await Promise.all([createUserAsAdmin({ page, origin, name: "Refused Customer" }), createUserAsAdmin({ page, origin, name: REFUSED_PROBE })])
+  const [attacker, probe] = await Promise.all([
+    createUser({ name: "Refused Customer", origin, request: page.request }),
+    createUser({ name: REFUSED_PROBE, origin, request: page.request }),
+  ])
   const [probeSession, customer, visitor] = await Promise.all([
-    verifiedRequest({ baseURL, email: probe.email, playwright, request }),
-    verifiedRequest({ baseURL, email: attacker.email, playwright, request }),
+    verifiedRequest({ origin, email: probe.email, playwright, request }),
+    verifiedRequest({ origin, email: attacker.email, playwright, request }),
     playwright.request.newContext({ baseURL: origin }),
   ])
   return { attacker, customer, origin, probe, probeSession, visitor }
@@ -272,29 +214,17 @@ const expectRefused = async ({ calls, refusal: { customer, origin, visitor } }: 
 }
 
 const expectSignedIn = async ({ email, session }: { readonly email: string; readonly session: APIRequestContext }): Promise<void> => {
-  expect(await (await session.get("/api/auth/get-session")).json()).toMatchObject({ user: { email } })
+  expect(await readSession(session)).toMatchObject({ user: { email } })
 }
 
 const disposeRefusal = async ({ customer, probeSession, visitor }: Refusal): Promise<void> => {
   await Promise.all([probeSession.dispose(), customer.dispose(), visitor.dispose()])
 }
 
-const openProfile = async ({ appPage, id, page }: { readonly appPage: BasePage; readonly id: string; readonly page: Page }): Promise<void> => {
-  await page.goto(`/admin/users/${id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-}
-
-const chooseUserAction = async ({ action, name, page }: { readonly action: string; readonly name: string; readonly page: Page }): Promise<void> => {
-  await userActions({ page, name }).click()
-  await page.getByRole("menuitem", { name: action }).click()
-}
-
-const reloadProfile = async ({ appPage, page }: { appPage: BasePage; page: Page }): Promise<void> => {
+const reloadProfile = async ({ appPage, page }: { readonly appPage: BasePage; readonly page: Page }): Promise<void> => {
   await page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await appPage.waitForAppReady()
 }
-
-const userActions = ({ name, page }: { readonly name: string; readonly page: Page }) => page.getByRole("button", { name: `Actions for ${name}`, exact: true })
 
 const PAGE_RANGE = new RegExp(
   `^${gridMessages.pagination.range.replace("{from, number}", "1").replace("{to, number}", "\\d+").replace("{total, number}", "(?<total>\\d+)")}$`,
@@ -303,23 +233,9 @@ const PAGE_RANGE = new RegExp(
 
 const usersTable = (page: Page) => page.getByRole("table", { name: usersMessages.table.label })
 
-const gotoUsers = async ({ appPage, page }: { appPage: BasePage; page: Page }): Promise<void> => {
-  await page.goto("/admin/users/all", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-}
-
-const filterBy = async ({ column, option, page }: { readonly column: string; readonly option: string; readonly page: Page }): Promise<void> => {
-  await page.getByRole("button", { name: new RegExp(`^${gridMessages.filters.filter}`, "u") }).click()
-  const dialog = filterDialog(page)
-  await dialog.getByRole("option", { name: new RegExp(`^${column}`, "u") }).click()
-  await dialog.getByRole("option", { exact: true, name: option }).click()
-  await page.keyboard.press("Escape")
-  await expect(dialog).toHaveCount(0)
-}
-
-test("admin sorts the user table by name, selects a range of rows with Shift and then every row", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
-  await gotoUsers({ appPage, page })
+test("admin sorts the user table by name, selects a range of rows with Shift and then every row", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.USERS.ALL)
 
   const table = usersTable(page)
   const userHeader = table.getByRole("columnheader", { name: new RegExp(`^${headers.user}`, "u") })
@@ -356,9 +272,10 @@ test("admin sorts the user table by name, selects a range of rows with Shift and
   await expect(selectionRegion).toContainText(String(descending.length))
 })
 
-test("the admin finds users by name or email and filters them by role and status on the server", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
-  await gotoUsers({ appPage, page })
+test("the admin finds users by name or email and filters them by role and status on the server", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.USERS.ALL)
+  const grid = gridOf({ label: usersMessages.table.label, page })
   const rows = usersTable(page).locator("tbody tr")
   const search = page.getByRole("searchbox", { name: usersMessages.table.search })
 
@@ -368,13 +285,13 @@ test("the admin finds users by name or email and filters them by role and status
   await search.fill(customer.name)
   await expect(rows.filter({ hasText: customer.email })).toHaveCount(1)
 
-  await filterBy({ page, column: headers.status, option: usersMessages.filters.status.options.pending })
+  await filterByOption({ column: headers.status, grid, option: usersMessages.filters.status.options.pending })
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
   await page.getByRole("button", { name: gridMessages.filters.remove.replace("{column}", headers.status) }).click()
   await expect(rows).toHaveCount(1)
 
   await search.fill(admin.email)
-  await filterBy({ page, column: headers.role, option: usersMessages.filters.role.options.admin })
+  await filterByOption({ column: headers.role, grid, option: usersMessages.filters.role.options.admin })
   await expect(rows).toHaveCount(1)
   await expect(rows).toContainText(admin.name)
   await search.fill(customer.email)
@@ -390,9 +307,9 @@ test("the admin finds users by name or email and filters them by role and status
   await expect(rows).toHaveCount(Math.min(total, DEFAULT_PAGE_SIZE))
 })
 
-test("the admin hides and shows the users' columns, keeps the layout after a reload and resets it", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
-  await gotoUsers({ appPage, page })
+test("the admin hides and shows the users' columns, keeps the layout after a reload and resets it", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.USERS.ALL)
 
   const headerNames = usersTable(page).getByRole("columnheader")
   const defaults = ["", headers.user, headers.role, headers.status, headers.emailVerified, headers.createdAt, gridMessages.actions.header]
@@ -419,15 +336,13 @@ test("the admin hides and shows the users' columns, keeps the layout after a rel
 
 test("admin adds a user, renames them and makes them an admin, who opens the console once two-factor authentication is on", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Managed Customer", page })
-  const account = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Account" }) })
+  const account = cardTitled({ page, title: "Account" })
   await expect(account.getByText("Role", { exact: true }).locator("xpath=following-sibling::dd")).toHaveText("Customer")
 
   await userActions({ page, name: "Managed Customer" }).click()
@@ -446,7 +361,7 @@ test("admin adds a user, renames them and makes them an admin, who opens the con
   await expect(page.getByRole("menuitem", { name: "Edit user" })).toBeVisible()
   await expect(page.getByRole("menuitem", { name: "Impersonate" })).toHaveCount(0)
 
-  const promoted = await openDevice({ browsers: { baseURL, browser }, email })
+  const promoted = await openSignedInDevice({ browser, email })
   await expect(promoted.page).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
   await new AuthPage(promoted.page).waitForAppReady()
   await promoted.page.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
@@ -458,8 +373,8 @@ test("admin adds a user, renames them and makes them an admin, who opens the con
   await promoted.context.close()
 })
 
-test("admin impersonates a customer and stops impersonating", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("admin impersonates a customer and stops impersonating", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
   const { email, id } = await addUser({ appPage, name: "Impersonated Customer", page })
 
   await userActions({ page, name: "Impersonated Customer" }).click()
@@ -479,17 +394,15 @@ test("admin impersonates a customer and stops impersonating", async ({ appPage, 
   await banner.getByRole("button", { name: "Stop impersonating" }).click()
   await expect(page).toHaveURL(new RegExp(`/admin/users/${id}$`, "u"))
   await expect(page.getByRole("heading", { level: 2, name: "Impersonated Customer" })).toBeVisible()
-  await page.goto("/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open("/app")
   await expect(page.getByRole("region", { name: "Impersonation", exact: true })).toHaveCount(0)
 })
 
 test("stopping an impersonation waits for the session read in flight, and the admin stays signed in", async ({
   appPage,
-  authPage,
   page,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   const { id } = await addUser({ appPage, name: "Polled Customer", page })
   await chooseUserAction({ page, name: "Polled Customer", action: "Impersonate" })
   await expect(page).toHaveURL(/\/app\/?$/u)
@@ -497,7 +410,7 @@ test("stopping an impersonation waits for the session read in flight, and the ad
 
   const inFlight = Promise.withResolvers<Route>()
   await page.route(
-    SERVER_FUNCTION,
+    SERVER_FUNCTIONS,
     (route) => {
       inFlight.resolve(route)
     },
@@ -526,29 +439,18 @@ test("stopping an impersonation waits for the session read in flight, and the ad
 
 test("a user the admin adds verifies their email, signs in and is signed out when the admin revokes every session", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   const { email, id } = await addUser({ appPage, name: "Signed In Customer", page })
   await expect(page.getByText("No active sessions.")).toBeVisible()
 
-  const customerContext = await browser.newContext(baseURL === undefined ? {} : { baseURL })
-  await customerContext.addInitScript(recordRenderedLocations, RENDERED_LOCATION_KEY)
-  const customerPage = await customerContext.newPage()
-  const customerAuth = new AuthPage(customerPage)
-  await customerAuth.signIn(email)
-  await expect(customerPage).toHaveURL(/\/auth\/verify-email\?.*unverified=true/u)
-  await customerAuth.waitForAppReady()
-  await customerPage.goto((await expectVerificationEmail({ request, recipient: email })).toString(), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await expect(customerPage).toHaveURL(/\/app\/?$/u)
+  const device = await openVerifiedDevice({ browser, email, request })
 
-  await page.goto(`/admin/users/${id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
-  const sessions = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Sessions" }) })
+  await appPage.open(`/admin/users/${id}`)
+  const sessions = cardTitled({ page, title: "Sessions" })
   await expect(sessions.getByRole("listitem")).toHaveCount(1)
   await sessions.getByRole("button", { name: "Revoke all" }).click()
   await page
@@ -557,35 +459,31 @@ test("a user the admin adds verifies their email, signs in and is signed out whe
     .click()
   await expect(sessions.getByText("No active sessions.")).toBeVisible()
 
-  await expireCookieCache(customerContext)
-  await customerPage.goto("/app", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await expect(customerPage).toHaveURL(/\/auth\/sign-in/u)
-  await customerContext.close()
+  await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
+  await device.context.close()
 })
 
 test("revoking one of a user's sessions signs out that browser and keeps the others", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Two Device Customer", page })
-  const firefox = await openVerifiedDevice({ browsers: { baseURL, browser }, request, email, userAgent: FIREFOX_ON_WINDOWS })
-  const iphone = await openDevice({ browsers: { baseURL, browser }, email, userAgent: SAFARI_ON_IPHONE })
+  const firefox = await openVerifiedDevice({ browser, contextOptions: { userAgent: FIREFOX_ON_WINDOWS }, email, request })
+  const iphone = await openSignedInDevice({ browser, contextOptions: { userAgent: SAFARI_ON_IPHONE }, email })
   await expect(iphone.page).toHaveURL(/\/app\/?$/u)
 
   await reloadProfile({ appPage, page })
-  const sessions = card({ page, title: "Sessions" }).getByRole("listitem")
+  const sessions = cardTitled({ page, title: "Sessions" }).getByRole("listitem")
   await expect(sessions).toHaveCount(2)
   await sessions.filter({ hasText: "Firefox on Windows" }).getByRole("button", { exact: true, name: "Revoke" }).click()
   await expect(page.getByText("Session revoked.")).toBeVisible()
   await expect(sessions).toHaveCount(1)
   await expect(sessions.filter({ hasText: "Firefox on Windows" })).toHaveCount(0)
 
-  await expectSignedOut(firefox.page)
+  await expectSignedOut({ page: firefox.page, path: ROUTES.APP.INDEX })
   await iphone.page.reload({ waitUntil: APP_NAVIGATION_WAIT_UNTIL })
   await expect(iphone.page).toHaveURL(/\/app\/?$/u)
   await firefox.context.close()
@@ -594,15 +492,13 @@ test("revoking one of a user's sessions signs out that browser and keeps the oth
 
 test("banning a user ends their sessions and refuses their sign-in, and unbanning lets them sign in again", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Banned Customer", page })
-  const device = await openVerifiedDevice({ browsers: { baseURL, browser }, request, email })
+  const device = await openVerifiedDevice({ browser, email, request })
 
   await reloadProfile({ appPage, page })
   await userActions({ page, name: "Banned Customer" }).click()
@@ -610,10 +506,10 @@ test("banning a user ends their sessions and refuses their sign-in, and unbannin
   await page.getByRole("alertdialog", { name: "Ban user?" }).getByRole("button", { name: "Ban user" }).click()
   await expect(page.getByText("User banned.")).toBeVisible()
   await expect(accountDetail({ page, label: "Status" })).toHaveText("Banned")
-  await expect(card({ page, title: "Sessions" }).getByText("No active sessions.")).toBeVisible()
+  await expect(cardTitled({ page, title: "Sessions" }).getByText("No active sessions.")).toBeVisible()
 
-  await expectSignedOut(device.page)
-  await signInWith({ page: device.page, email })
+  await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
+  await device.authPage.submitSignIn({ email })
   await expect(device.page.getByText(authErrors.accountSuspended)).toBeVisible()
   await expect(device.page).toHaveURL(/\/auth\/sign-in/u)
 
@@ -622,22 +518,20 @@ test("banning a user ends their sessions and refuses their sign-in, and unbannin
   await expect(page.getByText("User unbanned.")).toBeVisible()
   await expect(accountDetail({ page, label: "Status" })).toHaveText("Active")
 
-  await signInWith({ page: device.page, email })
+  await device.authPage.submitSignIn({ email })
   await expect(device.page).toHaveURL(/\/app\/?$/u)
   await device.context.close()
 })
 
 test("the admin sets a new password for a user, which signs them out everywhere and emails them, and only the new password signs them in", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Reset Customer", page })
-  const device = await openVerifiedDevice({ browsers: { baseURL, browser }, request, email })
+  const device = await openVerifiedDevice({ browser, email, request })
 
   await userActions({ page, name: "Reset Customer" }).click()
   await page.getByRole("menuitem", { name: "Reset password" }).click()
@@ -648,25 +542,23 @@ test("the admin sets a new password for a user, which signs them out everywhere 
   await expect(dialog).toHaveCount(0)
 
   await expectPasswordChangedEmail({ request, recipient: email })
-  await expectSignedOut(device.page)
-  await signInWith({ page: device.page, email })
+  await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
+  await device.authPage.submitSignIn({ email })
   await expect(device.page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
-  await signInWith({ page: device.page, email, password: NEW_PASSWORD })
+  await device.authPage.submitSignIn({ email, password: NEW_PASSWORD })
   await expect(device.page).toHaveURL(/\/app\/?$/u)
   await device.context.close()
 })
 
 test("deleting a user removes them from the table, and their address can no longer sign in", async ({
   appPage,
-  authPage,
-  baseURL,
   browser,
   page,
   request,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   const { email } = await addUser({ appPage, name: "Deleted Customer", page })
-  const device = await openVerifiedDevice({ browsers: { baseURL, browser }, request, email })
+  const device = await openVerifiedDevice({ browser, email, request })
 
   await userActions({ page, name: "Deleted Customer" }).click()
   await page.getByRole("menuitem", { name: "Delete user" }).click()
@@ -677,24 +569,24 @@ test("deleting a user removes them from the table, and their address can no long
   await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(email)
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
 
-  await expectSignedOut(device.page)
-  await signInWith({ page: device.page, email })
+  await expectSignedOut({ page: device.page, path: ROUTES.APP.INDEX })
+  await device.authPage.submitSignIn({ email })
   await expect(device.page.getByText(authErrors.invalidEmailOrPassword)).toBeVisible()
   await device.context.close()
 })
 
 test("a customer and a signed-out visitor are refused the user list, a user's profile and adding a user, and nothing changes", async ({
   appPage,
-  baseURL,
+  origin,
   page,
   playwright,
   request,
 }) => {
-  const refusal = await prepareRefusal({ baseURL, page, playwright, request })
+  const refusal = await prepareRefusal({ origin, page, playwright, request })
   const { probe } = refusal
   const refusedEmail = `refused.${crypto.randomUUID()}@example.test`
 
-  await gotoUsers({ appPage, page })
+  await appPage.open(ROUTES.ADMIN.USERS.ALL)
   const list = await recordReads({
     page,
     marker: probe.email,
@@ -724,13 +616,13 @@ test("a customer and a signed-out visitor are refused the user list, a user's pr
       await usersTable(page).getByRole("link", { name: REFUSED_PROBE }).click()
       await expect(page).toHaveURL(new RegExp(`/admin/users/${probe.id}$`, "u"))
       await appPage.waitForAppReady()
-      await expect(card({ page, title: "Sessions" }).getByRole("listitem")).toHaveCount(1)
+      await expect(cardTitled({ page, title: "Sessions" }).getByRole("listitem")).toHaveCount(1)
     },
   })
 
   await expectRefused({ calls: [...list, ...read, create], refusal })
 
-  await gotoUsers({ appPage, page })
+  await appPage.open(ROUTES.ADMIN.USERS.ALL)
   await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(refusedEmail)
   await expect(page.getByRole("status").filter({ hasText: gridMessages.empty.filteredTitle })).toBeVisible()
   await disposeRefusal(refusal)
@@ -738,18 +630,17 @@ test("a customer and a signed-out visitor are refused the user list, a user's pr
 
 test("a customer and a signed-out visitor are refused editing a user, changing their role, banning, unbanning and resetting their password, and nothing changes", async ({
   appPage,
-  baseURL,
+  origin,
   page,
   playwright,
   request,
 }) => {
-  const refusal = await prepareRefusal({ baseURL, page, playwright, request })
-  const { origin, probe, probeSession, visitor } = refusal
-  const banned = await createUserAsAdmin({ page, origin, name: "Refused Banned Customer" })
-  const banning = await page.request.post("/api/auth/admin/ban-user", { data: { userId: banned.id }, headers: { ...clientHeaders(), Origin: origin } })
-  expect(banning.ok()).toBe(true)
+  const refusal = await prepareRefusal({ origin, page, playwright, request })
+  const { probe, probeSession, visitor } = refusal
+  const banned = await createUser({ name: "Refused Banned Customer", origin, request: page.request })
+  await banUser({ origin, request: page.request, userId: banned.id })
 
-  await openProfile({ appPage, id: probe.id, page })
+  await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${probe.id}`)
   const update = await interceptMutation({
     page,
     marker: probe.id,
@@ -793,7 +684,7 @@ test("a customer and a signed-out visitor are refused editing a user, changing t
       await expect(dialog).toHaveCount(0)
     },
   })
-  await openProfile({ appPage, id: banned.id, page })
+  await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${banned.id}`)
   const unban = await interceptMutation({
     page,
     marker: banned.id,
@@ -806,27 +697,27 @@ test("a customer and a signed-out visitor are refused editing a user, changing t
 
   await reloadProfile({ appPage, page })
   await expect(accountDetail({ page, label: "Status" })).toHaveText("Banned")
-  await openProfile({ appPage, id: probe.id, page })
+  await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${probe.id}`)
   await expect(page.getByRole("heading", { level: 2, name: REFUSED_PROBE })).toBeVisible()
   await expect(accountDetail({ page, label: "Role" })).toHaveText("Customer")
   await expect(accountDetail({ page, label: "Status" })).toHaveText("Active")
   await expectSignedIn({ email: probe.email, session: probeSession })
-  const signIn = await visitor.post("/api/auth/sign-in/email", { data: { email: probe.email, password: TEST_PASSWORD }, headers: { ...clientHeaders(), Origin: origin } })
+  const signIn = await visitor.post(`${ROUTES.API.AUTH.BASE}${ROUTES.API.AUTH.SIGN_IN_EMAIL}`, { data: { email: probe.email, password: TEST_PASSWORD }, headers: { ...clientHeaders(), Origin: origin } })
   expect(signIn.ok()).toBe(true)
   await disposeRefusal(refusal)
 })
 
 test("a customer and a signed-out visitor are refused impersonating a user, revoking their sessions and deleting them, and nothing changes", async ({
   appPage,
-  baseURL,
+  origin,
   page,
   playwright,
   request,
 }) => {
-  const refusal = await prepareRefusal({ baseURL, page, playwright, request })
+  const refusal = await prepareRefusal({ origin, page, playwright, request })
   const { attacker, customer, probe, probeSession } = refusal
 
-  await openProfile({ appPage, id: probe.id, page })
+  await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${probe.id}`)
   const impersonate = await interceptMutation({
     page,
     marker: probe.id,
@@ -834,7 +725,7 @@ test("a customer and a signed-out visitor are refused impersonating a user, revo
       await chooseUserAction({ page, name: REFUSED_PROBE, action: "Impersonate" })
     },
   })
-  const sessions = card({ page, title: "Sessions" })
+  const sessions = cardTitled({ page, title: "Sessions" })
   const revokeSession = await interceptMutation({
     page,
     marker: "sessionId",
@@ -867,7 +758,7 @@ test("a customer and a signed-out visitor are refused impersonating a user, revo
 
   await reloadProfile({ appPage, page })
   await expect(page.getByRole("heading", { level: 2, name: REFUSED_PROBE })).toBeVisible()
-  await expect(card({ page, title: "Sessions" }).getByRole("listitem")).toHaveCount(1)
+  await expect(cardTitled({ page, title: "Sessions" }).getByRole("listitem")).toHaveCount(1)
   await expectSignedIn({ email: probe.email, session: probeSession })
   await expectSignedIn({ email: attacker.email, session: customer })
   await disposeRefusal(refusal)
@@ -875,13 +766,12 @@ test("a customer and a signed-out visitor are refused impersonating a user, revo
 
 test("admin reads a buyer's licence, consent, first uses and refund terms on the profile", async ({
   appPage,
-  authPage,
   page,
   request,
 }, testInfo) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   const { id } = await addUser({ appPage, name: "Licensed Buyer", page })
-  const licence = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Licence", exact: true }) })
+  const licence = cardTitled({ page, title: "Licence" })
   const detail = (label: string) => licence.getByText(label, { exact: true }).locator("xpath=following-sibling::dd")
   await expect(licence.getByText("This account has not bought a licence.")).toBeVisible()
 
@@ -907,17 +797,16 @@ test("admin reads a buyer's licence, consent, first uses and refund terms on the
 
 test("admin reads the first CLI activation and the first template download on the buyer's profile, and the refund terms they end", async ({
   appPage,
-  authPage,
-  baseURL,
+  origin,
   page,
   request,
 }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+  await signInAsAdmin(page)
   const { id } = await addUser({ appPage, name: "Using Buyer", page })
-  const licence = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Licence", exact: true }) })
+  const licence = cardTitled({ page, title: "Licence" })
   const detail = (label: string) => licence.getByText(label, { exact: true }).locator("xpath=following-sibling::dd")
   const { key } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId: id } })
-  const connection = await machineConnection({ key, baseURL })
+  const connection = await machineConnection({ key, origin })
 
   const activation = await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION, connection })
   assert(activation.success)
@@ -945,18 +834,17 @@ test("admin reads the first CLI activation and the first template download on th
 test.describe("a browser whose clock and time zone are not the server's", () => {
   test.use({ timezoneId: BROWSER_TIMEZONE })
 
-  test("hydrates the dashboard and a user's sessions as the server printed them", async ({ appPage, authPage, page }) => {
+  test("hydrates the dashboard and a user's sessions as the server printed them", async ({ appPage, page }) => {
     const errors: string[] = []
     page.on("pageerror", (error) => errors.push(error.message))
     await page.clock.setSystemTime(BROWSER_TIME)
-    await signInAsAdmin({ appPage, authPage, page })
-    await page.goto("/admin", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await appPage.waitForAppReady()
+    await signInAsAdmin(page)
+    await appPage.open("/admin")
 
     const response = await page.goto(`/admin/users/${admin.id}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
     const html = (await response?.text()) ?? ""
     await appPage.waitForAppReady()
-    const sessions = page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { name: "Sessions" }) })
+    const sessions = cardTitled({ page, title: "Sessions" })
     const activity = sessions.getByRole("listitem").first().locator("p").last()
     await appPage.waitForHydration(sessions)
     const printed = await activity.innerText()
@@ -965,11 +853,10 @@ test.describe("a browser whose clock and time zone are not the server's", () => 
   })
 })
 
-test("a user who does not exist answers 404 with the not-found page and its title", async ({ appPage, authPage, page }) => {
-  await signInAsAdmin({ appPage, authPage, page })
+test("a user who does not exist answers 404 with the not-found page and its title", async ({ appPage, page }) => {
+  await signInAsAdmin(page)
 
-  const response = await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${crypto.randomUUID()}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  const response = await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${crypto.randomUUID()}`)
 
   expect(response?.status()).toBe(HTTP_STATUS.NOT_FOUND)
   await expect(page).toHaveTitle(buildTitle({ locale: I18N.DEFAULT_LOCALE, title: notFoundMessages.metadata.title }))

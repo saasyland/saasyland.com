@@ -16,7 +16,7 @@ const revealWholePage = async (page: Page): Promise<void> => {
     const visited = new Set<Element>()
     const nextWaiting = (): Element | undefined => [...document.querySelectorAll(waiting)].find((element) => !visited.has(element))
     await nextFrame()
-    for (let element = nextWaiting(); element !== undefined; element = nextWaiting()) {
+    for (let element = nextWaiting(); element; element = nextWaiting()) {
       visited.add(element)
       element.scrollIntoView({ behavior: "instant", block: "center" })
       await nextFrame()

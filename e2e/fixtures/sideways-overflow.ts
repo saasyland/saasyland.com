@@ -16,7 +16,7 @@ export const sidewaysOverflow = async (page: Page): Promise<string[]> =>
       style.textOverflow === "ellipsis" || style.maskImage !== "none" || node.getAnimations({ subtree: true }).length > 0
 
     const isContained = ({ readable, start }: { readonly readable: boolean; readonly start: Element | null }): boolean => {
-      for (let node = start; node !== null && node !== document.body; node = node.parentElement) {
+      for (let node = start; node && node !== document.body; node = node.parentElement) {
         const style = getComputedStyle(node)
         if (isHiddenByClip(style)) {
           return true
@@ -46,13 +46,13 @@ export const sidewaysOverflow = async (page: Page): Promise<string[]> =>
 
     const lines: string[] = []
     const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT)
-    for (let node = walker.nextNode(); node !== null; node = walker.nextNode()) {
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const element = node.parentElement
-      if (element !== null && (node.textContent ?? "").trim() !== "" && isShown(element)) {
+      if (element && (node.textContent ?? "").trim() !== "" && isShown(element)) {
         const range = document.createRange()
         range.selectNodeContents(node)
         const line = [...range.getClientRects()].find((rect) => isOutside(rect))
-        if (line !== undefined && !isContained({ start: element, readable: true })) {
+        if (line && !isContained({ start: element, readable: true })) {
           lines.push(`text of ${label({ element, rect: line })}`)
         }
       }

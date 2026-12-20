@@ -1,7 +1,7 @@
 import { readFile, readdir } from "node:fs/promises"
 import { join } from "node:path"
 
-import type { APIRequestContext } from "@playwright/test"
+import type { APIRequestContext, APIResponse, Page } from "@playwright/test"
 import * as zod from "zod"
 
 import { SERVER_DIR } from "~/src/platform/build-output"
@@ -9,12 +9,21 @@ import { BUILD_FILES_DIRECTORY } from "~/src/platform/static-files"
 import { IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { ownAddress } from "~/e2e/fixtures/address"
 
-const SERVER_BUILD = join(SERVER_DIR, BUILD_FILES_DIRECTORY)
 export const SERVER_FUNCTION_PATH = "/_serverFn/"
+
+export const SERVER_FUNCTIONS = `**${SERVER_FUNCTION_PATH}**`
+
+export const SESSION_FUNCTION = "getCurrentSession"
+
+const SERVER_BUILD = join(SERVER_DIR, BUILD_FILES_DIRECTORY)
 const SERVER_FUNCTION_ENTRY = /id: "(?<id>[\da-f]{64}(?:_\d+)?)",\s*name: "(?<name>\w+)",\s*filename: "(?<file>[^"]+)"/gu
 const GET_FUNCTION = /createServerFn\(\{ method: "GET" \}\)/u
 
 const entrySchema = zod.object({ file: zod.string(), id: zod.string(), name: zod.string() })
+
+const serverErrorSchema = zod.object({
+  p: zod.object({ v: zod.tuple([zod.object({ s: zod.object({ message: zod.object({ s: zod.string() }) }) })]) }),
+})
 
 export interface ServerFunction {
   readonly file: string
@@ -39,7 +48,7 @@ export const builtServerFunctions = async (): Promise<ServerFunction[]> => {
 
 export const builtServerFunction = async (name: string): Promise<ServerFunction> => {
   const found = (await builtServerFunctions()).find((serverFunction) => serverFunction.name === name)
-  if (found === undefined) {
+  if (!found) {
     throw new Error(`The build has no server function named ${name}`)
   }
   return found
@@ -61,4 +70,25 @@ export const callServerFunction = async ({
 }): Promise<string> => {
   const response = await request.fetch(`${SERVER_FUNCTION_PATH}${id}`, { headers: { [IP_ADDRESS_HEADER]: address, Origin: origin }, method })
   return response.text()
+}
+
+export const serverErrorCode = async (response: APIResponse): Promise<string> => serverErrorSchema.parse(await response.json()).p.v[0].s.message.s
+
+export const serverFunctionRequests = (page: Page): string[] => {
+  const requests: string[] = []
+  page.on("request", (request) => {
+    if (request.url().includes(SERVER_FUNCTION_PATH)) requests.push(request.url())
+  })
+
+  return requests
+}
+
+export const holdServerFunctions = async (page: Page): Promise<() => void> => {
+  const held = Promise.withResolvers<void>()
+  await page.route(SERVER_FUNCTIONS, async (route) => {
+    await held.promise
+    await route.continue()
+  })
+
+  return held.resolve
 }

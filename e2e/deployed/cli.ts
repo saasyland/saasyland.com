@@ -68,11 +68,10 @@ export interface Machine {
 
 interface MachineOptions {
   readonly apiUrl: string
+  readonly ci?: { readonly licenseKey: string; readonly repository: string }
   readonly home: string
-  readonly licenseKey?: string
   readonly npmCache: string
   readonly project: string
-  readonly repository?: string
 }
 
 interface CliRun {
@@ -85,7 +84,7 @@ interface StoredCredentials {
   readonly mode: number
 }
 
-export const createMachine = async ({ apiUrl, home, licenseKey, npmCache, project, repository }: MachineOptions): Promise<Machine> => {
+export const createMachine = async ({ apiUrl, ci, home, npmCache, project }: MachineOptions): Promise<Machine> => {
   await mkdir(home, { recursive: true })
 
   return {
@@ -97,8 +96,7 @@ export const createMachine = async ({ apiUrl, home, licenseKey, npmCache, projec
       [CLI_VARIABLE.LOCALE]: I18N.DEFAULT_LOCALE,
       npm_config_cache: npmCache,
       npm_config_update_notifier: String(false),
-      ...(licenseKey === undefined ? {} : { [CLI_VARIABLE.LICENSE_KEY]: licenseKey }),
-      ...(repository === undefined ? {} : { [CI_REPOSITORY_VARIABLE]: repository }),
+      ...(ci ? { [CI_REPOSITORY_VARIABLE]: ci.repository, [CLI_VARIABLE.LICENSE_KEY]: ci.licenseKey } : {}),
     },
     home,
   }

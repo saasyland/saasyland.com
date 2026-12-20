@@ -4,16 +4,14 @@ import { API_ENDPOINT, API_ERROR } from "@saasyland/stack/api"
 import { LICENSE_EMAIL_PURPOSE, LICENSE_TIER } from "~/src/modules/license/license.constants"
 import { ROUTES } from "~/src/routes"
 import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { BUYER_NAME, signUpBuyer } from "~/e2e/fixtures/buyer"
 import { CLI_ACTIVATION, machineConnection, sendToApi } from "~/e2e/fixtures/cli-api"
 import { licenceStatus, openLicenceCard, revokeLicence } from "~/e2e/fixtures/admin-licence"
-import { signInAsAdmin } from "~/e2e/fixtures/course-admin"
 import { getSentEmails } from "~/e2e/fixtures/emails"
 import { expectPurchaseConfirmation } from "~/e2e/fixtures/license-emails"
 import { buyLicense, deliverGuestOrder } from "~/e2e/fixtures/license"
-import type { BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import type { BasePage } from "~/e2e/pages/base-page"
 import dashboardMessages from "~/messages/en-US/dashboard.license.json" with { type: "json" }
 import usersMessages from "~/messages/en-US/pages.admin.users.json" with { type: "json" }
 import auditLogMessages from "~/messages/en-US/pages.admin.users.audit-log.json" with { type: "json" }
@@ -27,8 +25,7 @@ const sentWith = async ({ purpose, recipient, request }: { readonly purpose: str
   (await getSentEmails({ request, recipient })).filter(({ idempotencyKey }) => idempotencyKey.startsWith(`${purpose}/`)).length
 
 const auditRow = async ({ action, appPage, page, search }: { readonly action: string; readonly appPage: BasePage; readonly page: Page; readonly search: string }) => {
-  await page.goto(ROUTES.ADMIN.USERS.AUDIT_LOG, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.USERS.AUDIT_LOG)
   await page.getByRole("searchbox", { name: auditLogMessages.search }).fill(search)
   const row = page.getByRole("row").filter({ hasText: action })
   await expect(row).toHaveCount(1)
@@ -38,16 +35,15 @@ const auditRow = async ({ action, appPage, page, search }: { readonly action: st
 
 test("the admin assigns a paid order that matches no account to the buyer's account: the key Polar issued works in the CLI, the buyer gets the purchase confirmation and the audit log names the admin and the order", async ({
   appPage,
-  authPage,
-  baseURL,
+  origin,
   page,
   request,
 }) => {
-  const { email, userId } = await signUpBuyer(baseURL)
+  const { email, userId } = await signUpBuyer(origin)
   const guest = { email: `guest.${crypto.randomUUID()}@example.test`, name: "Guest Buyer", tier: LICENSE_TIER.CORE }
   const { key, orderId } = await deliverGuestOrder({ request, guestPurchase: guest })
 
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   await appPage.waitForAppReady()
   const row = page.getByRole("listitem").filter({ has: page.getByRole("link", { exact: true, name: `Open order ${orderId} in Polar` }) })
   const menu = row.getByRole("button", { name: assignCopy.menu.replace("{order}", orderId) })
@@ -62,7 +58,7 @@ test("the admin assigns a paid order that matches no account to the buyer's acco
   await expect(dialog).toBeHidden()
   await expect(row).toHaveCount(0)
 
-  expect(await sendToApi({ endpoint: API_ENDPOINT.LICENSE, input: {}, connection: await machineConnection({ key, baseURL }) })).toMatchObject({
+  expect(await sendToApi({ endpoint: API_ENDPOINT.LICENSE, input: {}, connection: await machineConnection({ key, origin }) })).toMatchObject({
     data: { license: { tier: LICENSE_TIER.CORE } },
     success: true,
   })
@@ -75,17 +71,15 @@ test("the admin assigns a paid order that matches no account to the buyer's acco
 
 test("the admin finds the account that holds a licence key by pasting the whole key into the users search", async ({
   appPage,
-  authPage,
-  baseURL,
+  origin,
   page,
   request,
 }) => {
-  const { email, userId } = await signUpBuyer(baseURL)
+  const { email, userId } = await signUpBuyer(origin)
   const { key } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.COMPLETE, userId } })
 
-  await signInAsAdmin({ page, authPage })
-  await page.goto(ROUTES.ADMIN.USERS.ALL, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await signInAsAdmin(page)
+  await appPage.open(ROUTES.ADMIN.USERS.ALL)
   await page.getByRole("searchbox", { name: usersMessages.table.search }).fill(key)
 
   const rows = page.getByRole("table").locator("tbody tr")
@@ -95,16 +89,15 @@ test("the admin finds the account that holds a licence key by pasting the whole 
 
 test("the admin sends the purchase confirmation again from the buyer's profile, and the audit log names the admin", async ({
   appPage,
-  authPage,
-  baseURL,
+  origin,
   page,
   request,
 }) => {
-  const { email, userId } = await signUpBuyer(baseURL)
+  const { email, userId } = await signUpBuyer(origin)
   await buyLicense({ request, purchase: { tier: LICENSE_TIER.CORE, userId } })
   await expectPurchaseConfirmation({ request, recipient: email })
 
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   const card = await openLicenceCard({ appPage, page, userId })
   const resend = card.getByRole("button", { exact: true, name: actionCopy.resend })
   await appPage.waitForHydration(resend)
@@ -117,17 +110,16 @@ test("the admin sends the purchase confirmation again from the buyer's profile, 
 
 test("the admin revokes a licence from the buyer's profile: the card says it is revoked, the CLI refuses the key with licenseRevoked, the buyer is told by email and the audit log names the admin", async ({
   appPage,
-  authPage,
-  baseURL,
+  origin,
   page,
   request,
 }) => {
-  const { email, userId } = await signUpBuyer(baseURL)
+  const { email, userId } = await signUpBuyer(origin)
   const { key } = await buyLicense({ request, purchase: { tier: LICENSE_TIER.AGENCY, userId } })
-  const connection = await machineConnection({ key, baseURL })
+  const connection = await machineConnection({ key, origin })
   expect(await sendToApi({ endpoint: API_ENDPOINT.ACTIVATE, input: CLI_ACTIVATION, connection })).toMatchObject({ success: true })
 
-  await signInAsAdmin({ page, authPage })
+  await signInAsAdmin(page)
   const card = await openLicenceCard({ appPage, page, userId })
   await revokeLicence({ appPage, card, page })
   await expect(page.getByText(actionCopy.revoked.replace("{email}", email))).toBeVisible()

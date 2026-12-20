@@ -1,8 +1,9 @@
-import { type BrowserContext, type Page, type PlaywrightWorkerOptions, expect, test as base } from "@playwright/test"
+import { type BrowserContext, type Page, type PlaywrightWorkerOptions, expect } from "@playwright/test"
 
 import { LOCALE_SUGGESTION_STORAGE } from "~/src/modules/_core/constants/locale"
-import { BasePage, LandingPage } from "~/e2e/pages"
-import { RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { LandingPage } from "~/e2e/pages/landing-page"
+import { BasePage, RENDERED_LOCATION_KEY, recordRenderedLocations } from "~/e2e/pages/base-page"
+import { test as base } from "~/e2e/fixtures/origin"
 import { servePolarCheckout } from "~/e2e/fixtures/polar-checkout"
 
 const CSP_VIOLATION = "Content Security Policy violation:"
@@ -112,8 +113,8 @@ export const test = base.extend<AppFixtures & AppOptions>({
     { auto: true },
   ],
   localeSuggestionEnabled: [false, { option: true }],
-  pageWithoutJavaScript: async ({ baseURL, browser }, runWith) => {
-    const context = await browser.newContext({ ...(baseURL === undefined ? {} : { baseURL }), javaScriptEnabled: false })
+  pageWithoutJavaScript: async ({ browser }, runWith) => {
+    const context = await browser.newContext({ javaScriptEnabled: false })
     await runWith(await context.newPage())
     await context.close()
   },

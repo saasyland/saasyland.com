@@ -2,11 +2,7 @@ import { setTimeout as delay } from "node:timers/promises"
 
 import type { Locator, Page, Response } from "@playwright/test"
 import { getTableName } from "drizzle-orm"
-import * as zod from "zod"
 
-import { LOCAL_SERVER_ORIGIN } from "~/src/platform/local-server"
-import { BUILD_FILES_PATH_PREFIX } from "~/src/platform/static-files"
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
 import { HTTP_STATUS, IP_ADDRESS_HEADER } from "~/src/modules/_core/constants/api"
 import { newsletterSubscriber } from "~/src/modules/newsletter-subscriber/newsletter-subscriber.schema"
 import { FAILED_TABLE_HEADER, FAILING_TABLE_HEADER } from "~/src/platform/testing/failing-tables"
@@ -21,16 +17,16 @@ import {
   type LicenseStatus,
   type LicenseTier,
 } from "~/src/modules/license/license.constants"
-import { TEST_ACCOUNTS, TEST_PASSWORD } from "~/e2e/data/accounts"
+import { TEST_ACCOUNTS } from "~/e2e/data/accounts"
 import { TEST_LICENSES, TEST_MACHINES_LICENSE, TEST_TIER_LICENSES } from "~/e2e/data/licenses"
 import { TEST_REVENUE } from "~/e2e/data/payments"
-import { SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
-import { expect, test } from "~/e2e/fixtures/auth"
+import { PHONE_VIEWPORT, SMALL_PHONE_VIEWPORT } from "~/e2e/data/viewports"
+import { expect, signInAsAdmin, test } from "~/e2e/fixtures/auth"
 import { licenceStatus, openLicenceCard, revokeLicence } from "~/e2e/fixtures/admin-licence"
 import { signUpBuyer } from "~/e2e/fixtures/buyer"
 import { buyLicense } from "~/e2e/fixtures/license"
 import { sidewaysOverflow } from "~/e2e/fixtures/sideways-overflow"
-import { AuthPage } from "~/e2e/pages"
+import { AuthPage } from "~/e2e/pages/auth-page"
 import { rangeLabel } from "~/src/platform/testing/lib/time-range-labels"
 import { APP_NAVIGATION_WAIT_UNTIL, BasePage } from "~/e2e/pages/base-page"
 import pricingMessages from "~/messages/en-US/components.custom.pricing.json" with { type: "json" }
@@ -50,6 +46,8 @@ import navigationProductsMessages from "~/messages/en-US/navigation.products.jso
 import sidebarMessages from "~/messages/en-US/components.shadcn.sidebar.json" with { type: "json" }
 import { ownAddress } from "~/e2e/fixtures/address"
 import { SERVER_FUNCTION_PATH, builtServerFunction } from "~/e2e/fixtures/server-functions"
+import { CLIENT_SCRIPT } from "~/e2e/fixtures/client-scripts"
+import { banUser, createUser } from "~/e2e/fixtures/users"
 
 const [admin, customer] = TEST_ACCOUNTS
 
@@ -63,16 +61,12 @@ const REMOVED_SCREENS = [
 
 const REMOVED_LABELS = /pricing models|payments|landing page|roles/iu
 
-const CLIENT_SCRIPT = new RegExp(String.raw`${BUILD_FILES_PATH_PREFIX}[\w.-]+\.js$`, "u")
-
 const SCRIPT_LATENCY_MS = 400
 
 const REACT_FIBER_KEY_PREFIX = "__reactFiber$"
 
 const revenue = paymentsDashboardMessages.revenue
 const licenses = licenseDashboardMessages.licenses
-
-const createdUserSchema = zod.object({ user: zod.object({ id: zod.string() }) })
 
 const SEEDED_LICENSES = [...TEST_LICENSES, ...TEST_TIER_LICENSES, TEST_MACHINES_LICENSE]
 
@@ -86,7 +80,7 @@ const CHART_LOCALES = ["pl-PL", "de-DE", "ja-JP"] as const
 const clippedTicks = async (chart: Locator): Promise<string[]> =>
   chart.evaluate((element) => {
     const surface = element.querySelector("svg.recharts-surface")
-    if (surface === null) {
+    if (!surface) {
       return ["no chart"]
     }
     const { left } = surface.getBoundingClientRect()
@@ -101,7 +95,7 @@ const descriptionsBesideActions = async (page: Page): Promise<string[]> =>
       (header) => {
         const action = header.querySelector("[data-slot=card-action]")?.getBoundingClientRect()
         const description = header.querySelector("[data-slot=card-description]")?.getBoundingClientRect()
-        if (action === undefined || description === undefined || (description.top >= action.bottom - 1 && description.right >= action.right - 1)) {
+        if (!action || !description || (description.top >= action.bottom - 1 && description.right >= action.right - 1)) {
           return []
         }
         return [header.textContent.slice(0, 40)]
@@ -121,12 +115,6 @@ const countIn = async (cell: Locator): Promise<number> => Number((await cell.inn
 
 const failedAnswer = ({ page, path }: { readonly page: Page; readonly path: string }): Promise<Response> =>
   page.waitForResponse((response) => response.url().includes(path) && FAILED_TABLE_HEADER in response.headers())
-
-const signInAsAdmin = async (page: Page): Promise<void> => {
-  await new AuthPage(page).signIn(admin.email)
-  await expect(page).toHaveURL(/\/admin\/?$/u)
-  await new BasePage(page).waitForAppReady()
-}
 
 test("the dashboard totals the seeded orders per currency, refunds subtracted, and keeps the period it follows after a reload", async ({ page }) => {
   await signInAsAdmin(page)
@@ -176,7 +164,7 @@ test("a press on a dashboard panel right after a full load hydrates the console 
     (prefix) => {
       const sidebar = document.querySelector("[data-slot=sidebar]")
 
-      return sidebar !== null && Object.keys(sidebar).some((key) => key.startsWith(prefix))
+      return Object.keys(sidebar ?? {}).some((key) => key.startsWith(prefix))
     },
     REACT_FIBER_KEY_PREFIX,
     { polling: "raf" },
@@ -189,21 +177,20 @@ test("a press on a dashboard panel right after a full load hydrates the console 
 // Why at least, not exactly: /docs/conventions/testing#robust-tests
 test("the dashboard counts each tier's licences by status, the licence the admin revokes among the revoked ones and every count at least the seeded one", async ({
   appPage,
-  baseURL,
+  origin,
   page,
   request,
 }) => {
   await signInAsAdmin(page)
   for (const tier of LICENSE_TIERS) {
-    const { userId } = await signUpBuyer(baseURL)
+    const { userId } = await signUpBuyer(origin)
     await buyLicense({ request, purchase: { tier, userId } })
     const card = await openLicenceCard({ appPage, page, userId })
     await revokeLicence({ appPage, card, page })
     await expect(licenceStatus({ card, page })).toHaveText(adminLicenseMessages.status.revoked)
   }
 
-  await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.INDEX)
   const tiers = panel({ page, title: licenses.title }).getByRole("list", { name: licenses.title })
   for (const tier of LICENSE_TIERS) {
     const name = pricingMessages.tiers[tier].name
@@ -233,23 +220,15 @@ test("the dashboard counts the new accounts of the period and links the newest t
 
 test("the dashboard's recent activity lists a ban the admin just made, with the account and the admin, and leads to the audit log", async ({
   appPage,
-  baseURL,
+  origin,
   page,
 }) => {
   const name = "Recently Banned"
   await signInAsAdmin(page)
-  const headers = { [IP_ADDRESS_HEADER]: ownAddress(), Origin: baseURL ?? LOCAL_SERVER_ORIGIN }
-  const created = await page.request.post("/api/auth/admin/create-user", {
-    data: { email: `banned.${crypto.randomUUID()}@example.test`, name, password: TEST_PASSWORD, role: ROLE_CODES.CUSTOMER },
-    headers,
-  })
-  expect(created.ok()).toBe(true)
-  const { id } = createdUserSchema.parse(await created.json()).user
-  const banned = await page.request.post("/api/auth/admin/ban-user", { data: { userId: id }, headers })
-  expect(banned.ok()).toBe(true)
+  const { id } = await createUser({ name, origin, request: page.request })
+  await banUser({ origin, request: page.request, userId: id })
 
-  await page.goto(ROUTES.ADMIN.INDEX, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(ROUTES.ADMIN.INDEX)
 
   const activity = panel({ page, title: pagesAdminDashboardMessages.activity.title })
   const profile = page.locator(`a[href="${ROUTES.ADMIN.USERS.INDEX}/${id}"]`)
@@ -327,8 +306,7 @@ test.describe("on a 360 px phone", () => {
   for (const locale of CHART_LOCALES) {
     test(`the revenue chart's axis fits the ticks of every currency in ${locale}`, async ({ page }) => {
       await signInAsAdmin(page)
-      await page.goto(localizePathname({ locale, pathname: ROUTES.ADMIN.INDEX }), { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-      await new BasePage(page).waitForAppReady()
+      await new BasePage(page).open(localizePathname({ locale, pathname: ROUTES.ADMIN.INDEX }))
 
       const revenuePanel = page.locator("[data-slot=card]").filter({ has: page.getByRole("tablist") })
       const tabs = revenuePanel.getByRole("tab")
@@ -377,7 +355,7 @@ test("the admin menu files orders under Sales and keeps the products and discoun
   await expect(sales.getByRole("link", { exact: true, name: navigationPaymentsMessages.admin.orders })).toHaveAttribute("aria-current", "page")
   await page.screenshot({ animations: "disabled", path: testInfo.outputPath("admin-sidebar-1280.png") })
 
-  await page.setViewportSize({ height: 844, width: 390 })
+  await page.setViewportSize(PHONE_VIEWPORT)
   await page.getByRole("button", { exact: true, name: sidebarMessages.toggle }).click()
   const sheet = page.getByRole("dialog", { exact: true, name: sidebarMessages.title })
   await expect(sheet).toBeInViewport({ ratio: 1 })
@@ -391,8 +369,7 @@ for (const path of REMOVED_SCREENS) {
   test(`${path} is gone and answers 404 to an admin`, async ({ page }) => {
     await signInAsAdmin(page)
 
-    const response = await page.goto(path, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-    await new BasePage(page).waitForAppReady()
+    const response = await new BasePage(page).open(path)
 
     expect(response?.status()).toBe(HTTP_STATUS.NOT_FOUND)
     await expect(page.getByRole("heading", { level: 1, name: notFoundMessages.title })).toBeVisible()
@@ -403,8 +380,7 @@ test("a customer is sent to the workspace and never sees the dashboard's figures
   await new AuthPage(page).signIn(customer.email)
   await expect(page).toHaveURL(/\/app\/?$/u)
 
-  await page.goto("/admin", { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await new BasePage(page).waitForAppReady()
+  await new BasePage(page).open("/admin")
 
   await expect(page).toHaveURL(/\/app\/?$/u)
   await expect(page.getByRole("heading", { name: revenue.title })).toHaveCount(0)

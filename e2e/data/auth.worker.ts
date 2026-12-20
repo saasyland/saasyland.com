@@ -28,10 +28,14 @@ const refuseAuthorization = (error: string): Response => Response.json({ error }
 
 const testEmailSchema = zod.email().endsWith(TEST_EMAIL_DOMAIN)
 
-const isAppCallback = (url: URL, redirectUri: ReturnType<typeof URL.parse>, path: string): redirectUri is URL =>
-  redirectUri?.origin === url.origin && redirectUri.pathname === path
+const appCallback = ({ path, url: { origin, searchParams } }: { readonly path: string; readonly url: URL }): URL | undefined =>
+  zod
+    .url()
+    .transform((value) => new URL(value))
+    .refine((redirectUri) => redirectUri.origin === origin && redirectUri.pathname === path)
+    .safeParse(searchParams.get("redirect_uri")).data
 
-const testEmail = (url: URL): string | undefined => testEmailSchema.safeParse(url.searchParams.get("email")).data
+const testEmail = (url: URL): string => testEmailSchema.safeParse(url.searchParams.get("email")).data ?? ""
 
 const turnOnTwoFactor = async ({ email, env: { AUTH_SECRET, DB } }: { readonly email: string; readonly env: Cloudflare.Env }): Promise<number> => {
   const { backupCodes, secret } = await encryptedTestTwoFactor(AUTH_SECRET)
@@ -50,9 +54,9 @@ export const AUTH_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/two-factor/turn-on",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const email = testEmail(url)
-      if (email === undefined) {
+      if (email.length === 0) {
         return requireTestEmail()
       }
       return Response.json({ enabled: await turnOnTwoFactor({ env, email }) })
@@ -61,17 +65,17 @@ export const AUTH_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: GITHUB_AUTHORIZE_TEST_PATH,
-    respond: (url, env) => {
-      const redirectUri = URL.parse(url.searchParams.get("redirect_uri") ?? "")
+    respond: ({ env, url }) => {
+      const redirectUri = appCallback({ path: GITHUB_CALLBACK_PATH, url })
       const state = url.searchParams.get("state") ?? ""
       const code = url.searchParams.get("code") ?? ""
       if (url.searchParams.get("client_id") !== env.AUTH_GITHUB_CLIENT_ID) {
         return Promise.resolve(refuseAuthorization("The client_id is not the app's GitHub client"))
       }
-      if (!isAppCallback(url, redirectUri, GITHUB_CALLBACK_PATH)) {
+      if (!redirectUri) {
         return Promise.resolve(refuseAuthorization("The redirect_uri is not the app's GitHub callback"))
       }
-      if (state.length === 0 || githubTestIdentity(code) === undefined) {
+      if (state.length === 0 || !githubTestIdentity(code)) {
         return Promise.resolve(refuseAuthorization("A state and a test identity code are required"))
       }
       redirectUri.searchParams.set("code", code)
@@ -82,9 +86,9 @@ export const AUTH_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: GOOGLE_AUTHORIZE_TEST_PATH,
-    respond: (url, env) => {
+    respond: ({ env, url }) => {
       const { searchParams } = url
-      const redirectUri = URL.parse(searchParams.get("redirect_uri") ?? "")
+      const redirectUri = appCallback({ path: GOOGLE_CALLBACK_PATH, url })
       const scopes = (searchParams.get("scope") ?? "").split(SCOPE_SEPARATOR)
       const state = searchParams.get("state") ?? ""
       const codeChallenge = searchParams.get("code_challenge") ?? ""
@@ -92,7 +96,7 @@ export const AUTH_TEST_WORKER = [
       if (searchParams.get("client_id") !== env.AUTH_GOOGLE_CLIENT_ID) {
         return Promise.resolve(refuseAuthorization("The client_id is not the app's Google client"))
       }
-      if (!isAppCallback(url, redirectUri, GOOGLE_CALLBACK_PATH)) {
+      if (!redirectUri) {
         return Promise.resolve(refuseAuthorization("The redirect_uri is not the app's Google callback"))
       }
       if (
@@ -102,7 +106,7 @@ export const AUTH_TEST_WORKER = [
       ) {
         return Promise.resolve(refuseAuthorization("Google answers only an authorization code request with PKCE for the openid, email and profile scopes"))
       }
-      if (state.length === 0 || codeChallenge.length === 0 || identity === undefined) {
+      if (state.length === 0 || codeChallenge.length === 0 || !identity) {
         return Promise.resolve(refuseAuthorization("A state, a code challenge and a test identity are required"))
       }
       redirectUri.searchParams.set("code", googleTestCode({ ...identity, codeChallenge }))
@@ -113,9 +117,9 @@ export const AUTH_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/invitations/expire",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const email = testEmail(url)
-      if (email === undefined) {
+      if (email.length === 0) {
         return requireTestEmail()
       }
       const { meta } = await env.DB.prepare("UPDATE invitation SET expires_at = ? WHERE email = ? AND accepted_at IS NULL AND revoked_at IS NULL")
@@ -127,9 +131,9 @@ export const AUTH_TEST_WORKER = [
   {
     kind: TEST_WORKER_KIND.ENDPOINT,
     path: "/__test/password-resets/expire",
-    respond: async (url, env) => {
+    respond: async ({ env, url }) => {
       const email = testEmail(url)
-      if (email === undefined) {
+      if (email.length === 0) {
         return requireTestEmail()
       }
       const { meta } = await env.DB.prepare('UPDATE verification SET expires_at = ? WHERE value = (SELECT id FROM "user" WHERE email = ?)')

@@ -30,7 +30,7 @@ export const sendToApi = async <Input extends zod.ZodType, Output extends zod.Zo
   readonly input: zod.input<Input>
 }) => readApiResponse(endpoint, await fetch(fromAddress({ request: apiRequest(endpoint, input, connection) })))
 
-export const machineConnection = async ({ baseURL, key }: { readonly baseURL: string | undefined; readonly key: string }): Promise<Api["connection"]> => ({
+export const machineConnection = async ({ key, origin }: { readonly origin: string; readonly key: string }): Promise<Api["connection"]> => ({
   credentials: { key, machine: await deriveMachineId(ACTIVATION_KIND.MACHINE, [crypto.randomUUID()]) },
-  origin: String(baseURL),
+  origin,
 })

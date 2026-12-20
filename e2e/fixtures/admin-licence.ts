@@ -1,17 +1,16 @@
 import type { Locator, Page } from "@playwright/test"
 
 import { ROUTES } from "~/src/routes"
-import type { BasePage } from "~/e2e/pages"
-import { APP_NAVIGATION_WAIT_UNTIL } from "~/e2e/pages/base-page"
+import type { BasePage } from "~/e2e/pages/base-page"
 import licenseMessages from "~/messages/en-US/pages.admin.users.license.json" with { type: "json" }
+import { cardTitled } from "~/e2e/fixtures/cards"
 
 const { actions } = licenseMessages
 
 export const openLicenceCard = async ({ appPage, page, userId }: { readonly appPage: BasePage; readonly page: Page; readonly userId: string }): Promise<Locator> => {
-  await page.goto(`${ROUTES.ADMIN.USERS.INDEX}/${userId}`, { waitUntil: APP_NAVIGATION_WAIT_UNTIL })
-  await appPage.waitForAppReady()
+  await appPage.open(`${ROUTES.ADMIN.USERS.INDEX}/${userId}`)
 
-  return page.locator("[data-slot=card]").filter({ has: page.getByRole("heading", { exact: true, name: licenseMessages.title }) })
+  return cardTitled({ page, title: licenseMessages.title })
 }
 
 export const licenceStatus = ({ card, page }: { readonly card: Locator; readonly page: Page }): Locator =>

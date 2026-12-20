@@ -27,7 +27,7 @@ export const PostFinderActiveFilters = (): JSX.Element | undefined => {
 
   return (
     <fieldset aria-label={t("archive.activeFilters")} className="mt-3 min-w-0" data-active-filters>
-      <div className="-mx-6 flex [scrollbar-width:none] items-center gap-2 overflow-x-auto px-6 md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
+      <div className="-mx-6 flex scrollbar-none items-center gap-2 overflow-x-auto px-6 md:-mx-10 md:px-10 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0">
         {tag !== "" && (
           <PostFinderChip
             name={t(`tags.${tag}`)}

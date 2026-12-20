@@ -68,6 +68,7 @@ Algumas regras são testes, que `bun run test` executa junto com os demais. Eles
 - `readme.test.ts` falha quando o README afirma um valor, um script ou uma lista que o código não define.
 - `unit-fact-cases.test.ts` falha quando uma página em alemão, polonês ou ucraniano coloca um `<RepositoryFact>` com unidade depois de uma preposição cujo caso o formatador não consegue imprimir.
 - `tsconfig.test.ts` falha quando um arquivo TypeScript rastreado pelo Git fica fora da verificação de tipos.
+- `tailwind-classes.test.ts` falha quando uma regra `@apply` de uma folha de estilos, um `className` de uma página MDX ou uma string dos vídeos da página inicial (`remotion/src/`) viola `tailwind/canonical-classes` ou `tailwind/no-conflicting-classes`, porque o linter não lê esses arquivos.
 - `playwright-config.test.ts` falha quando um teste de navegador que só passa numa nova tentativa não faz a execução falhar na CI.
 - `directory-structure.test.ts` e `root-files.test.ts` falham quando [Estrutura de diretórios](/docs/architecture/directory-structure) deixa de fora uma pasta cujas vizinhas ela lista, ou um arquivo na raiz do repositório.
 - `integration-folders.test.ts` falha quando [Pastas de integrações](/docs/architecture/integrations-layer) deixa de fora uma pasta de `src/integrations` ou um arquivo dentro dela.

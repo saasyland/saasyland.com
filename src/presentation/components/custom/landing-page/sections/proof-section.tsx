@@ -25,7 +25,7 @@ export const ProofSection = (): JSX.Element => {
         <HighlightGroup className="grid grid-cols-2 gap-px bg-border md:grid-cols-5" element="dl" name="proof-highlight">
           {FACT_KEYS.map((key) => (
             <HighlightItem className="bg-background px-6 py-8 md:px-8 md:py-10" id={key} key={key}>
-              <dt className="text-label break-words text-muted-foreground uppercase">{t(`facts.${key}.label`)}</dt>
+              <dt className="text-label wrap-break-word text-muted-foreground uppercase">{t(`facts.${key}.label`)}</dt>
               <dd className="mt-3 text-headline-support leading-none text-foreground tabular-nums">
                 {key === "stars" ? <StarCount /> : t(`facts.${key}.value`, values)}
               </dd>

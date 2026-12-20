@@ -29,9 +29,7 @@ export const ManifestoSection = (): JSX.Element => {
           <p className="max-w-[24ch] text-headline-peak text-balance text-foreground">{t("p1")}</p>
         </Reveal>
         <Reveal className="[--rise-delay:120ms]" variant="quiet">
-          <p className="mt-8 max-w-[43.5rem] text-statement text-pretty text-muted-foreground">
-            {t("repository-facts.p2", REPOSITORY_FACTS)}
-          </p>
+          <p className="mt-8 max-w-174 text-statement text-pretty text-muted-foreground">{t("repository-facts.p2", REPOSITORY_FACTS)}</p>
         </Reveal>
         <Reveal className="[--rise-delay:240ms]" variant="block">
           <p className="mt-12 text-display-gate text-balance text-foreground">

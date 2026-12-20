@@ -24,7 +24,7 @@ describe("classNamesOf", () => {
 describe("cardStylesheet", () => {
   it("keeps the theme and the rules of the card's classes, and drops every other rule with the block it leaves empty", () => {
     const theme = ":root { --ring: blue; }"
-    const cardRule = String.raw`.max-w-\[2rem\] { max-width: 2rem; &:hover { color: red; } }`
+    const cardRule = String.raw`.max-w-\[37ch\] { max-width: 37ch; &:hover { color: red; } }`
     const css = [
       theme,
       "* { margin: 0; }",
@@ -34,7 +34,7 @@ describe("cardStylesheet", () => {
       "@layer properties { @supports (not (margin-trim: block)) { :root { --shimmer-angle: 20deg; } } }",
     ].join("\n")
 
-    expect(cardStylesheet({ classNames: ["max-w-[2rem]"], css })).toBe([theme, cardRule].join("\n"))
+    expect(cardStylesheet({ classNames: ["max-w-[37ch]"], css })).toBe([theme, cardRule].join("\n"))
   })
 
   it("leaves none of the properties of the site's stylesheet that Takumi warns about", async () => {

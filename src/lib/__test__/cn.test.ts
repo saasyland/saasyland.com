@@ -60,14 +60,13 @@ describe("cn helper", () => {
 
   it.each([
     "hover:text-body hover:text-title hover:text-foreground",
-    "!text-body !text-title text-muted-foreground",
     "text-body! text-title! text-muted-foreground",
-    "text-[length:15px] text-spec text-red-500",
+    "text-[length:env(--size)] text-spec text-red-500",
     "text-(length:--custom-size) text-title text-foreground",
     "md:px-2 md:py-3 md:p-4",
-    "data-[state=open]:bg-red-500 data-[state=open]:bg-blue-500",
+    ["data-[state=open]:bg-red-500", "data-[state=open]:bg-blue-500"],
     "[&>p]:text-body [&>p]:text-title [&>p]:text-foreground",
-  ])("matches runtime compilation for %s", (classes) => {
-    expect(cn(classes)).toBe(referenceCn(classes))
+  ])("matches runtime compilation for %s", (...classes) => {
+    expect(cn(...classes)).toBe(referenceCn(...classes))
   })
 })

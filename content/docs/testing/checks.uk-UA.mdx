@@ -68,6 +68,7 @@ metaTitle: "Перевірки: що вимагають bun run check і збі�
 - `readme.test.ts` падає, коли README наводить значення, скрипт чи список, яких не визначає код.
 - `unit-fact-cases.test.ts` падає, коли німецька, польська чи українська сторінка ставить `<RepositoryFact>` з одиницею після прийменника, відмінка якого форматувальник не може вивести.
 - `tsconfig.test.ts` падає, коли TypeScript-файл, який відстежує Git, не потрапляє до перевірки типів.
+- `tailwind-classes.test.ts` падає, коли правило `@apply` у таблиці стилів, `className` на сторінці MDX або рядок у відео головної сторінки (`remotion/src/`) порушує `tailwind/canonical-classes` чи `tailwind/no-conflicting-classes`, бо лінтер не читає цих файлів.
 - `playwright-config.test.ts` падає, коли браузерний тест, що проходить лише з повтору, не провалює запуск у CI.
 - `directory-structure.test.ts` і `root-files.test.ts` падають, коли [Структура каталогів](/docs/architecture/directory-structure) пропускає теку, сусідні з якою перелічено, або файл у корені репозиторію.
 - `integration-folders.test.ts` падає, коли [Папки інтеграцій](/docs/architecture/integrations-layer) пропускає теку з `src/integrations` або файл у ній.

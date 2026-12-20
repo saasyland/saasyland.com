@@ -23,7 +23,7 @@ export const FeaturedCourseCard = ({ course }: { readonly course: Course["catalo
         params={{ course: course.slug }}
         to="/courses/$course"
       >
-        <div className="relative overflow-hidden [mask-image:linear-gradient(to_top,rgb(0_0_0/0.3),black_50%)] lg:[mask-image:linear-gradient(to_right,black_50%,transparent)]">
+        <div className="relative overflow-hidden mask-[linear-gradient(to_top,rgb(0_0_0/0.3),black_50%)] lg:mask-[linear-gradient(to_right,black_50%,transparent)]">
           <CourseCover
             aria-hidden
             className={COURSE_CARD_CLASSES.COVER}

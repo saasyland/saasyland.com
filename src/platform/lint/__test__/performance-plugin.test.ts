@@ -45,7 +45,7 @@ ruleTester.run("starting-end-value", startingEndValue, {
     'const Wide = () => <div className="translate-y-0 md:starting:-translate-y-2" />',
     'const Spin = () => <div className="rotate-0 starting:rotate-12 scale-100 starting:scale-95" />',
     'const Fade = () => <div className="starting:opacity-0" />',
-    'const Slide = () => <div className="data-[open]:translate-x-0 data-[open]:starting:-translate-x-full" />',
+    'const Slide = () => <div className="data-open:translate-x-0 data-open:starting:-translate-x-full" />',
   ],
 })
 

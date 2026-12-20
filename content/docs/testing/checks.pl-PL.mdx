@@ -68,6 +68,7 @@ Niektóre zasady są testami, które `bun run test` uruchamia razem z pozostały
 - `readme.test.ts` kończy się błędem, gdy README podaje wartość, skrypt albo listę, których kod nie definiuje.
 - `unit-fact-cases.test.ts` kończy się błędem, gdy strona po niemiecku, polsku albo ukraińsku stawia `<RepositoryFact>` z jednostką po przyimku, którego przypadku formater nie potrafi wypisać.
 - `tsconfig.test.ts` kończy się błędem, gdy plik TypeScript śledzony przez Gita nie jest objęty sprawdzaniem typów.
+- `tailwind-classes.test.ts` kończy się błędem, gdy reguła `@apply` w arkuszu stylów, `className` na stronie MDX albo ciąg znaków w filmach ze strony głównej (`remotion/src/`) łamie `tailwind/canonical-classes` lub `tailwind/no-conflicting-classes`, bo linter nie czyta tych plików.
 - `playwright-config.test.ts` kończy się błędem, gdy test w przeglądarce, który przechodzi dopiero przy ponownej próbie, nie oblewa przebiegu w CI.
 - `directory-structure.test.ts` i `root-files.test.ts` kończą się błędem, gdy [Struktura katalogów](/docs/architecture/directory-structure) pomija folder, którego sąsiadów wymienia, albo plik z katalogu głównego repozytorium.
 - `integration-folders.test.ts` kończy się błędem, gdy [Foldery integracji](/docs/architecture/integrations-layer) pomija folder z `src/integrations` albo plik w nim.

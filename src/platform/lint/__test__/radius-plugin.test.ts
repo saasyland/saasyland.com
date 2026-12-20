@@ -25,7 +25,7 @@ ruleTester.run("no-off-scale", noOffScale, {
     { code: `const Tile = ({ size }) => <div className={\`border rounded-\${size}\`} />`, errors: [step] },
     { code: "const card = tw`\\unknown rounded-xl`", errors: [step] },
     { code: '((classes) => classes)("rounded-xl")', errors: [step] },
-    { code: 'const Corner = () => <div className="[border-radius:12px]" />', errors: [property] },
+    { code: 'const Corner = () => <div className={cn("px-2", { "[border-radius:12px]": square })} />', errors: [property] },
     { code: 'const Corner = () => <div className="[border-top-left-radius:var(--radius-lg)]" />', errors: [property] },
     { code: 'const Media = () => <div className="[--media-border-radius:14px]" />', errors: [custom] },
     { code: 'const Media = () => <div className="[--media-border-radius:var(--radius-xl)]" />', errors: [custom] },

@@ -27,7 +27,7 @@ export const DocsSearchDialog = ({ dialogHandle, onOpenChange, open }: SharedPro
           <SearchDialogInput />
           <SearchDialogClose />
         </SearchDialogHeader>
-        <SearchDialogList className="[&_[role=option]]:rounded-sm" />
+        <SearchDialogList className="**:[[role=option]]:rounded-sm" />
       </SearchDialogContent>
     </SearchDialog>
   )

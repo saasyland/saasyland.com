@@ -85,7 +85,8 @@ const readIssue = async () => {
   return issue
 }
 
-const createIssue = () => executeMutation({ options: createNewsletterIssueMutation, variables: { ...TEXTS, issueId: ISSUE_ID } })
+const createIssue = (texts: Partial<typeof TEXTS> = {}) =>
+  executeMutation({ options: createNewsletterIssueMutation, variables: { ...TEXTS, ...texts, issueId: ISSUE_ID } })
 
 const sendToReaders = async () => {
   const confirmedLater = new Date(Date.now() + MILLISECONDS_PER_SECOND * NEWSLETTER_ISSUE_LEASE_SECONDS)
@@ -124,6 +125,27 @@ describe("the audit log", () => {
     expect(
       await db.select({ action: auditLog.action, actorId: auditLog.actorId, targetId: auditLog.targetId }).from(auditLog),
     ).toStrictEqual([{ action: AUDIT_LOG_ACTION.SEND_NEWSLETTER, actorId: ADMIN_ID, targetId: ISSUE_ID }])
+  })
+})
+
+describe("create-newsletter-issue", () => {
+  it("accepts a retry with the text it saved, and keeps that issue", async () => {
+    await createIssue()
+    const saved = await readIssue()
+
+    await expect(createIssue()).resolves.toStrictEqual({ issueId: ISSUE_ID })
+    expect(await readIssue()).toStrictEqual(saved)
+  })
+
+  it.each([
+    { changed: { body: { ...TEXTS.body, [POLISH]: "Poprawiona treść." } }, text: "body" },
+    { changed: { subject: { ...TEXTS.subject, [I18N.DEFAULT_LOCALE]: "Issue one, corrected" } }, text: "subject" },
+  ])("refuses another $text under the ID of a saved issue, which stays as it was", async ({ changed }) => {
+    await createIssue()
+    const saved = await readIssue()
+
+    await expect(createIssue(changed)).rejects.toThrow(ERROR_CODES.CONFLICT)
+    expect(await readIssue()).toStrictEqual(saved)
   })
 })
 

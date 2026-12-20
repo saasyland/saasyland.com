@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test"
 
 import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
-import { issueContent, issueLocale } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
+import { hasSameTexts, issueContent, issueLocale } from "~/src/modules/newsletter-issue/newsletter-issue.utils"
 
 const POLISH = "pl-PL"
 const GERMAN = "de-DE"
@@ -20,6 +20,26 @@ describe("issueLocale", () => {
   it("falls back to the default language when a language misses the subject or the body", () => {
     expect(issueLocale({ locale: GERMAN, texts: TEXTS })).toBe(I18N.DEFAULT_LOCALE)
     expect(issueLocale({ locale: "ja-JP", texts: TEXTS })).toBe(I18N.DEFAULT_LOCALE)
+  })
+})
+
+describe("hasSameTexts", () => {
+  it("matches the same texts in another order, and a language left empty with one never written", () => {
+    const sent = {
+      body: { ...TEXTS.body, "ja-JP": "" },
+      subject: { [POLISH]: TEXTS.subject[POLISH], [I18N.DEFAULT_LOCALE]: TEXTS.subject[I18N.DEFAULT_LOCALE] },
+    }
+
+    expect(hasSameTexts({ sent, stored: TEXTS })).toBe(true)
+    expect(hasSameTexts({ sent: TEXTS, stored: sent })).toBe(true)
+  })
+
+  it.each([
+    { change: "a changed subject", sent: { ...TEXTS, subject: { ...TEXTS.subject, [POLISH]: "Numer drugi" } } },
+    { change: "an added language", sent: { ...TEXTS, body: { ...TEXTS.body, "ja-JP": "本文" } } },
+    { change: "a removed language", sent: { ...TEXTS, body: { [I18N.DEFAULT_LOCALE]: TEXTS.body[I18N.DEFAULT_LOCALE] } } },
+  ])("tells $change apart", ({ sent }) => {
+    expect(hasSameTexts({ sent, stored: TEXTS })).toBe(false)
   })
 })
 

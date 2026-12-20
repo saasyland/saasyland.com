@@ -1,5 +1,5 @@
 import type * as RouterModule from "@tanstack/react-router"
-import { screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { toast } from "sonner"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
@@ -13,7 +13,13 @@ import { I18N } from "~/src/integrations/use-intl/i18n.config"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { MAX_PAGE_SIZE } from "~/src/modules/_core/constants/pagination"
-import { NEWSLETTER_ISSUE_MUTATION_KEYS, NEWSLETTER_ISSUE_STATUS } from "~/src/modules/newsletter-issue/newsletter-issue.constants"
+import { MILLISECONDS_PER_SECOND } from "~/src/modules/_core/constants/time"
+import {
+  NEWSLETTER_ISSUE_CONFLICT_TOAST_SECONDS,
+  NEWSLETTER_ISSUE_MUTATION_KEYS,
+  NEWSLETTER_ISSUE_QUERY_KEYS,
+  NEWSLETTER_ISSUE_STATUS,
+} from "~/src/modules/newsletter-issue/newsletter-issue.constants"
 import type { NewsletterIssue } from "~/src/modules/newsletter-issue/newsletter-issue.types"
 import type { createNewsletterIssueMutation } from "~/src/modules/newsletter-issue/use-cases/create-newsletter-issue"
 import { getNewsletterIssuesPageQuery } from "~/src/modules/newsletter-issue/use-cases/get-newsletter-issues"
@@ -126,11 +132,11 @@ const renderIssues = (rows: readonly NewsletterIssue["listRow"][]) => {
 const renderCompose = (recipients: number) => {
   const queryClient = adminQueryClient()
   queryClient.setQueryData(newsletterSubscribersQuery.queryKey, { total: recipients })
-  vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
+  const invalidate = vi.spyOn(queryClient, "invalidateQueries").mockResolvedValue()
   const rendered = renderAdminPage({ Page: ComposeRoute.options.component, path: ROUTES.ADMIN.NEWSLETTER.COMPOSE, queryClient })
   const navigate = vi.spyOn(rendered.router, "navigate").mockResolvedValue()
 
-  return { ...rendered, navigate, user: userEvent.setup({ delay: null }) }
+  return { ...rendered, invalidate, navigate, user: userEvent.setup({ delay: null }) }
 }
 
 const chooseLanguage = async ({
@@ -148,6 +154,14 @@ const writeEnglishIssue = async (user: ReturnType<typeof userEvent.setup>): Prom
   await fill({ field: screen.getByLabelText(composeMessages.form.subject), text: "Issue two", user })
   await fill({ field: screen.getByLabelText(composeMessages.form.body), text: "First paragraph.\n\nSecond paragraph.", user })
 }
+
+const openConfirmation = async (user: ReturnType<typeof userEvent.setup>): Promise<HTMLElement> => {
+  await user.click(screen.getByRole("button", { name: composeMessages.form.send }))
+
+  return within(await screen.findByRole("alertdialog")).getByRole("button", { name: composeMessages.confirm.send })
+}
+
+const createdIds = (): string[] => mutations.createNewsletterIssue.mock.calls.map(([{ issueId }]) => issueId)
 
 const preview = (): HTMLElement => screen.getByRole("region", { name: composeMessages.preview.title })
 
@@ -444,6 +458,68 @@ describe("writing an issue", () => {
     const [first, retry] = mutations.createNewsletterIssue.mock.calls.map(([texts]) => texts.issueId)
     expect(retry).toBe(first)
     expect(mutations.sendNewsletterIssue).toHaveBeenCalledExactlyOnceWith({ issueId: first }, expect.anything())
+  })
+})
+
+describe("the ID of a new issue", () => {
+  it("stays the same when the admin confirms twice before the page updates", async () => {
+    const { navigate, user } = renderCompose(1)
+    await writeEnglishIssue(user)
+    const confirm = await openConfirmation(user)
+
+    act(() => {
+      fireEvent.click(confirm)
+      fireEvent.click(confirm)
+    })
+
+    await waitFor(() => {
+      expect(navigate).toHaveBeenCalledWith({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
+    })
+    const [first, second] = createdIds()
+    expect(createdIds()).toHaveLength(2)
+    expect(second).toBe(first)
+    expect(mutations.sendNewsletterIssue).toHaveBeenCalledExactlyOnceWith({ issueId: first }, expect.anything())
+  })
+
+  it("stays the same when the admin closes the confirmation and opens it again after a failed sending", async () => {
+    const { navigate, user } = renderCompose(1)
+    mutations.sendNewsletterIssue.mockRejectedValueOnce(new Error(ERROR_CODES.TOO_MANY_REQUESTS))
+    await writeEnglishIssue(user)
+    await user.click(await openConfirmation(user))
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledWith(errors.codes.TOO_MANY_REQUESTS)
+    })
+    expect(navigate).not.toHaveBeenCalled()
+
+    await openConfirmation(user)
+    await user.click(screen.getByRole("button", { name: composeMessages.confirm.cancel }))
+    await waitFor(() => {
+      expect(screen.queryByRole("alertdialog")).not.toBeInTheDocument()
+    })
+    await user.click(await openConfirmation(user))
+
+    await waitFor(() => {
+      expect(navigate).toHaveBeenCalledWith({ ignoreBlocker: true, to: ROUTES.ADMIN.NEWSLETTER.ISSUES })
+    })
+    const [first, retry] = createdIds()
+    expect(createdIds()).toHaveLength(2)
+    expect(retry).toBe(first)
+    expect(mutations.sendNewsletterIssue).toHaveBeenLastCalledWith({ issueId: first }, expect.anything())
+  })
+
+  it("belongs to the text saved first: another text is refused, explained and not sent", async () => {
+    const { invalidate, user } = renderCompose(1)
+    mutations.createNewsletterIssue.mockRejectedValueOnce(new Error(ERROR_CODES.CONFLICT))
+    await writeEnglishIssue(user)
+    await user.click(await openConfirmation(user))
+
+    await waitFor(() => {
+      expect(toast.error).toHaveBeenCalledExactlyOnceWith(composeMessages.feedback.conflict, {
+        duration: NEWSLETTER_ISSUE_CONFLICT_TOAST_SECONDS * MILLISECONDS_PER_SECOND,
+      })
+    })
+    expect(invalidate).toHaveBeenCalledWith({ queryKey: NEWSLETTER_ISSUE_QUERY_KEYS.ALL })
+    expect(mutations.sendNewsletterIssue).not.toHaveBeenCalled()
   })
 })
 

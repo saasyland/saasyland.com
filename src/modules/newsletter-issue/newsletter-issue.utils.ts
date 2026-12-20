@@ -22,6 +22,11 @@ export const issueLocale = ({
   readonly texts: NewsletterIssueTexts
 }): SupportedLocale => (NEWSLETTER_ISSUE_TEXTS.every((text) => isFilled({ locale, value: texts[text] })) ? locale : I18N.DEFAULT_LOCALE)
 
+export const hasSameTexts = ({ sent, stored }: { readonly sent: NewsletterIssueTexts; readonly stored: NewsletterIssueTexts }): boolean =>
+  NEWSLETTER_ISSUE_TEXTS.every((text) =>
+    I18N.SUPPORTED_LOCALES.every((locale) => (sent[text][locale] ?? "") === (stored[text][locale] ?? "")),
+  )
+
 export const issueContent = ({
   locale,
   texts,

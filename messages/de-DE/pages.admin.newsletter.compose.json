@@ -27,5 +27,8 @@
     "description": "{count, plural, one {# bestätigter Abonnent erhält sie} other {# bestätigte Abonnenten erhalten sie}} per E-Mail. Eine verschickte Ausgabe lässt sich nicht zurückholen.",
     "cancel": "Weiter bearbeiten",
     "send": "Jetzt verschicken"
+  },
+  "feedback": {
+    "conflict": "Eine frühere Fassung dieser Ausgabe ist schon gespeichert. Deine Änderungen wurden deshalb nicht gespeichert, und es wurde jetzt nichts verschickt. Unter Ausgaben siehst du, ob die frühere Fassung verschickt wurde. Falls nicht, wähle dort „Versand fortsetzen“."
   }
 }

@@ -27,5 +27,8 @@
     "description": "{count, plural, one {# iscritto confermato lo riceve} other {# iscritti confermati lo ricevono}} via email. L’invio non si può annullare.",
     "cancel": "Continua a modificare",
     "send": "Invia ora"
+  },
+  "feedback": {
+    "conflict": "Una versione precedente di questo numero è già salvata, quindi le tue modifiche non sono state salvate e questa volta non è stato inviato nulla. In «Numeri» vedi se quella versione è stata inviata. Se non lo è stata, scegli lì «Riprendi l’invio»."
   }
 }

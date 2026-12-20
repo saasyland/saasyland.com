@@ -27,5 +27,8 @@
     "description": "{count, plural, one {# confirmed subscriber gets it} other {# confirmed subscribers get it}} by email. A sent issue cannot be recalled.",
     "cancel": "Keep editing",
     "send": "Send now"
+  },
+  "feedback": {
+    "conflict": "An earlier version of this issue is already saved, so your changes were not saved and nothing was sent now. Issues shows whether that version went out. If it did not, choose Resume sending there."
   }
 }

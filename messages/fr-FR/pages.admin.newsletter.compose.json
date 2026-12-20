@@ -27,5 +27,8 @@
     "description": "{count, plural, one {# abonné confirmé le reçoit} other {# abonnés confirmés le reçoivent}} par e-mail. Un numéro envoyé ne peut pas être annulé.",
     "cancel": "Continuer la rédaction",
     "send": "Envoyer maintenant"
+  },
+  "feedback": {
+    "conflict": "Une version antérieure de ce numéro est déjà enregistrée. Vos modifications n’ont donc pas été enregistrées et rien n’a été envoyé cette fois. L’onglet « Numéros » indique si cette version est partie. Si elle ne l’est pas, choisissez-y « Reprendre l’envoi »."
   }
 }

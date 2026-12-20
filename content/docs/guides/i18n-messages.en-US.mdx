@@ -23,19 +23,22 @@ Add the key to the same file in every locale with the same structure. `bun run c
 1. Create `messages/<locale>/pages.<feature>.<page>.json` in every locale. Every page namespace has `metadata.title` and `metadata.description`; `loadPageMetadata` reads them for the document head and formats them with the app's name as `{appName}`.
 2. Declare and load it in the route:
 
-```tsx
+```tsx title="src/routes/_site._marketing.terms.tsx"
 const NAMESPACE = "pages.legal.terms"
 
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.TERMS),
   pendingComponent: LegalPending,
   staticData: { namespaces: [NAMESPACE] },

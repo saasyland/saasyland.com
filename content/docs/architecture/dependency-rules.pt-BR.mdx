@@ -26,7 +26,7 @@ Entre as integrações seguras para o navegador estão `i18n.paths.ts`, `i18n.ut
 - **Bindings e secrets** vêm de `env` em `cloudflare:workers` e só são lidos por código de servidor: módulos exclusivos do servidor, handlers de funções de servidor e helpers que só eles importam. `src/platform/build/verify-build.ts` faz o build falhar quando um asset do cliente importa `cloudflare:workers`.
 - **Entrada do Worker.** `src/server.ts` roda em toda requisição que nenhum arquivo estático atende. A Cloudflare serve sem ele os arquivos em `/_build/`, `/fonts/` e `/images/`, `robots.txt`, `llms.txt` e todos os outros arquivos estáticos, e `htmlHandling: "none"` em `cloudflare.config.ts` deixa todas as páginas para o Worker. Ele mantém seus imports estáticos enxutos: cada entrada de `REQUEST_HANDLERS`, declarado em `src/platform/worker/request-handlers.ts`, carrega seu handler com um `import()` dinâmico apenas para os próprios caminhos ([O que o Worker e o build executam](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)). `src/server.ts` carrega `findMovedPage` (`src/lib/moved-pages.ts`) com sua tabela de endereços movidos da mesma forma, apenas para uma requisição que nem um handler nem um arquivo do build respondeu, e `src/platform/app-response.ts` carrega o handler do TanStack Start apenas para uma página que não tem arquivo pré-renderizado.
 
-```ts
+```ts title="src/integrations/drizzle-orm/drizzle.database.ts"
 import "@tanstack/react-start/server-only"
 
 import { env } from "cloudflare:workers"

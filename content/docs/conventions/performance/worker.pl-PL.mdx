@@ -8,12 +8,12 @@ metaTitle: "Wydajność: Worker, serwer i zimny start"
 
 `src/server.ts` działa przy każdym żądaniu HTML (`htmlHandling` ma w `cloudflare.config.ts` wartość `none`, więc Cloudflare nie serwuje bez niego żadnej strony), a wszystko, co importuje statycznie, jest wykonywane przy każdym zimnym starcie. On i handlery Workera dodawane przez funkcje importują tylko stałe i czyste funkcje pomocnicze, a resztę ładują wtedy, gdy potrzebuje jej żądanie:
 
-```ts
+```ts title="src/platform/app-response.ts"
 const { default: handler } = await import("@tanstack/react-start/server-entry")
 ```
 
-```ts
-const { serveMedia } = await import("~/src/modules/video/video.delivery")
+```ts title="src/platform/worker/request-handlers.ts"
+    fetch: (request) => import("~/src/modules/video/video.delivery").then(({ serveMedia }) => serveMedia(request)),
 ```
 
 Jeden statyczny import nazwy nagłówka z modułu, który importował też klienta Polara, wciągał kiedyś około 1,4 MB SDK do każdego zimnego startu, a pierwszy bajt strony głównej przychodził nawet po 1,4 sekundy. Dlatego `COUNTRY_HEADER` i `IP_ADDRESS_HEADER` znajdują się w `src/modules/_core/constants/api.ts`, który nie importuje niczego ciężkiego. Zanim dodasz statyczny import do `server.ts` lub do modułu, który on importuje, prześledź jego łańcuch importów: wszystko, co dociera do `polar`, `drizzle-orm` lub `resend`, jest regresją. `src/platform/build/verify-build.ts` sprawdza to przy każdym buildzie: śledzi statyczne importy tego chunku bundla Workera, który zawiera `src/server.ts`, i kończy się błędem, gdy docierają one do kodu zbundlowanego z `@polar-sh`, `drizzle-orm` lub `resend` albo gdy razem przekraczają `BOOT_CLOSURE_MAX_BYTES`. Ścieżki należą do tego domknięcia importów, dlatego `src/routes.ts` je deklaruje i niczego nie importuje.

@@ -73,7 +73,7 @@ So a layout that receives `locale` only to hand it to a search box loses the pro
 
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` is a typical file:
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/chapter-dialog.tsx"
 const route = getRouteApi("/admin/courses/$courseId")
 
 interface ChapterDialogProps {
@@ -94,7 +94,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
 - Props are `readonly`, in a `<Name>Props` interface above the component, or inline when there is a single prop, and their types start from React's, as the next section says.
 - Hooks come first, in the order and spacing described in [Code style](/docs/conventions/code-style), then local callbacks, then the JSX.
 - A component calls no effect itself. An effect lives in a `src/hooks/use-*.ts` hook named after the external system it keeps in sync, as react.dev advises in [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), and the component calls that hook. `ref` is a prop, never `forwardRef`. `no-restricted-imports` refuses `useEffect`, `useLayoutEffect` and `useInsertionEffect` outside `src/hooks/`, and `forwardRef` everywhere. `code-style/effect-external-system` then lets an effect run only in a file that `EFFECT_SYSTEMS` in `src/platform/lint/effect-systems.ts` lists with that system, and makes it return a cleanup unless the entry says there is nothing to undo. `react/set-state-in-effect` and `react/no-deriving-state-in-effects`, which the `correctness` and `perf` categories turn on, fail a state setter called synchronously in an effect's body. `code-style/dom-only-refs` fails a `useRef` in `src/presentation/` whose type is not a DOM element, so a value that only event handlers read lives in a hook in `src/hooks/`.
-- Choices between two pieces of JSX use `&&` pairs or an early return, never a multi-line ternary.
+- A choice between two pieces of JSX is a one-line ternary, and JSX that is there or not uses `&&`; anything longer is an early return or a small component ([Ternaries](/docs/conventions/code-style#ternaries-and-early-returns)).
 
 ## Props come from React's types
 
@@ -128,11 +128,11 @@ No check finds all of these, so review holds them, and the `review-change` skill
 
 Styling is Tailwind utilities in `className`. Conditional classes go through `cn` from `~/src/lib/cn` with the object syntax, never a ternary inside the call:
 
-```tsx
-className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
-  "border-border focus-within:border-foreground": !isInvalid,
-  "border-destructive": isInvalid,
-})}
+```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
+                className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
+                  "border-border focus-within:border-foreground": !isInvalid,
+                  "border-destructive": isInvalid,
+                })}
 ```
 
 A two-way choice is two entries, the second negated, as in `newsletter-form.tsx` above. Keys can be computed: `curriculum-lessons.tsx` writes `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. A long class string used more than once in a file becomes a constant in that file, such as `LINK_CLASSNAME` in `src/presentation/components/custom/navigation/footer.tsx`. Class strings that several files share live in `src/presentation/theme/`, as `SECTION_CLASSES` in `layout.ts` do, and a style that several elements of one kind share is a component with `cva` variants, as `CtaLink` and `ctaVariants` in `cta-link.tsx` are. An element that a long list repeats never carries a long class list of its own: the element around the list styles every item once with an arbitrary variant, as `ChangelogDays` in `changelog-days.tsx` does with `[&_li>a[aria-label]]:`, because a class list on each item is repeated in the HTML ([Performance](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).

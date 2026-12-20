@@ -9,15 +9,16 @@ Jede neue Tabelle wird über `DataGrid` in `src/presentation/components/custom/d
 
 ## 1. Den Spalten-Hook schreiben
 
-`<entity>-columns.tsx` neben den anderen Widgets der Seite anlegen. Einen Hook exportieren, der die Übersetzungen und die Daten liest, die die Filter anbieten, und die Spalten memoisiert zurückgibt. Jede Zelle ist eine Komponente in einer eigenen Datei neben den Spalten, `<entity>-<column>-cell.tsx`, die den angezeigten Wert erhält und ihre eigenen Übersetzungen liest; die Spalte rendert sie aus einer Pfeilfunktion, und wenige Zeilen Markup ohne Hooks bleiben direkt in dieser Pfeilfunktion. Gekürzt aus `order-columns.tsx`:
+`<entity>-columns.tsx` neben den anderen Widgets der Seite anlegen. Einen Hook exportieren, der die Übersetzungen und die Daten liest, die die Filter anbieten, und die Spalten memoisiert zurückgibt. Jede Zelle ist eine Komponente in einer eigenen Datei neben den Spalten, `<entity>-<column>-cell.tsx`, die den angezeigten Wert erhält und ihre eigenen Übersetzungen liest; die Spalte rendert sie aus einer Pfeilfunktion, und wenige Zeilen Markup ohne Hooks bleiben direkt in dieser Pfeilfunktion. Aus `order-columns.tsx`:
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
 const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
 
 export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
   const t = useTranslations()
+  const discountLabel = useDiscountLabel()
 
-  const { products } = useSuspenseQuery(orderFiltersQuery).data
+  const { countries, discounts, products } = useSuspenseQuery(orderFiltersQuery).data
 
   return useMemo(
     () =>
@@ -28,6 +29,17 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
           size: ORDER_COLUMN_SIZES.placedAt,
         }),
+        columnHelper.accessor("customerId", {
+          cell: ({ getValue, row }) => <OrderCustomer customerId={getValue()} user={row.original.user} />,
+          enableSorting: false,
+          header: t("pages.admin.orders.table.headers.customer"),
+          id: "customer",
+          meta: {
+            export: ({ customerId, user }) => (user ? accountText(user) : customerId),
+            filter: { kind: DATA_GRID_FILTER.TEXT },
+          },
+          size: ORDER_COLUMN_SIZES.customer,
+        }),
         columnHelper.accessor("description", {
           cell: ({ getValue }) => <span className="text-sm text-foreground">{getValue()}</span>,
           enableSorting: false,
@@ -36,17 +48,16 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
           meta: { filter: { kind: DATA_GRID_FILTER.MULTI_SELECT, options: products.map(({ id, name }) => ({ label: name, value: id })) } },
           size: ORDER_COLUMN_SIZES.product,
         }),
+```
+
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
         columnHelper.accessor("refunded", {
           cell: ({ getValue }) => <OrderRefundedCell refunded={getValue()} />,
           header: t("pages.admin.orders.table.headers.refundedAmount"),
           id: "refundedAmount",
-          meta: { export: ({ refunded }) => exportedMoney(refunded), hidden: true },
+          meta: { align: DATA_GRID_ALIGN.END, export: ({ refunded }) => amountWithCode(refunded), hidden: true },
           size: ORDER_COLUMN_SIZES.refundedAmount,
         }),
-      ]),
-    [products, t],
-  )
-}
 ```
 
 - Zeilen müssen eine `id` vom Typ String haben; sie wird zur Zeilen-ID für die Auswahl.
@@ -60,21 +71,26 @@ export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
 
 Die Spalten, eine eindeutige `id`, das `label` der Tabelle und entweder `data` oder `query` übergeben:
 
-```tsx
+```tsx title="src/routes/admin.orders.index.tsx"
 const OrdersPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.orders")
   const columns = useOrderColumns()
 
   return (
-    <DataGrid
-      columns={columns}
-      empty={t("empty")}
-      id={ORDER_GRID_ID}
-      label={t("title")}
-      query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
-      search={t("filters.search")}
-      selectable
-    />
+    <div className={ADMIN_PAGE_CLASS}>
+      <PageHeader description={t("description")} title={t("title")} />
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        emptyDescription={t("emptyDescription")}
+        id={ORDER_GRID_ID}
+        label={t("title")}
+        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        search={t("filters.search")}
+        selectable
+      />
+    </div>
   )
 }
 ```
@@ -85,7 +101,7 @@ Mit `data` sucht, filtert, sortiert und paginiert das Raster die Zeilen im Brows
 
 Das Zod-Schema des Moduls nimmt die Anfrage so, wie sie ist. `filters` enthält die gefilterten Spalten nach ID mit den Werten, die unter [Datenraster](/docs/ui/data-grid#filters) beschrieben sind, also verwendet das Schema die gemeinsamen Felder wieder, aus `src/modules/order/order.zod.ts`:
 
-```ts
+```ts title="src/modules/order/order.zod.ts"
 const orderFilters = zod.object({
   country: zod.array(countryCodeField).max(COUNTRY_CODES.length).optional(),
   customer: searchTextField.optional(),
@@ -95,7 +111,9 @@ const orderFilters = zod.object({
   status: zod.array(choiceOf(ORDER_STATUSES)).max(ORDER_STATUSES.length).optional(),
   totalAmount: numberRangeField.optional(),
 })
+```
 
+```ts title="src/modules/order/order.zod.ts"
 const getOrders = paginationSchema.extend({
   filters: orderFilters.default({}),
   search: searchTextField.default(""),

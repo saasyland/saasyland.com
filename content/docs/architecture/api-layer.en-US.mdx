@@ -15,7 +15,7 @@ The Worker also answers `/media/<expiry>.<signature>/<videoId>/<file>` itself. I
 
 A handler is declared with `server.handlers` on `createFileRoute`. It receives the Web `Request` and returns a `Response`:
 
-```ts
+```ts title="src/routes/api/auth.$.ts"
 import { createFileRoute } from "@tanstack/react-router"
 
 import { auth } from "~/src/integrations/better-auth/auth.server"

@@ -12,7 +12,7 @@ Build or change a form on the shadcn TanStack Form pattern, with the module's Zo
 
 - Call `useForm` from `@tanstack/react-form` with the module's own Zod schema, or a `.pick(...)` of it, as the one `onChange` validator. The server parses the same schema, so write no second, form-only schema and no `onSubmit` copy.
 - Add `listeners: { onBlur: validateOnBlur }` from `src/integrations/tanstack-form/form.fields.ts`, and type the default values through the module interface, as `NEW_COURSE: Course["createCourse"]` does.
-- Render `<form noValidate>` and submit with `submitForm(event, form)` from `src/integrations/tanstack-form/form.submit.ts`, which shows every error and focuses the first invalid control.
+- Render `<form noValidate>` and submit with `submitForm({ event, form })` from `src/integrations/tanstack-form/form.submit.ts`, which shows every error and focuses the first invalid control.
 - Build each field as a shadcn `Field` with `FieldLabel` and `Input`, `Textarea` or `Select`. Read `isFieldInvalid(field)` for `data-invalid`, `aria-invalid` and the error element, call `field.handleBlur` in `onBlur`, and point `aria-describedby` at the error's ID.
 - Show errors with `ValidationFieldError` in the module's `<table>.validations` namespace, with the numbers from `<MODULE>_VALIDATION_PARAMS`, and make sure the route's layout preloads that namespace.
 - Keep the submit button enabled while the form is incomplete; only the mutation's `isPending` disables it.

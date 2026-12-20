@@ -51,4 +51,4 @@ export const Route = createFileRoute("/api/auth/$")({
 
 ## テスト
 
-`src/routes/api/__test__/auth.test.ts` が `Route.options.server.handlers` で行っているように、ルートのオプションを通じてハンドラーを呼び出し、転送先のプロバイダーをモックします。
+`src/routes/api/__test__/auth.test.ts` が `AuthRoute.options.server?.handlers` で行っているように、ルートのオプションを通じてハンドラーを呼び出し、転送先のプロバイダーをモックします。

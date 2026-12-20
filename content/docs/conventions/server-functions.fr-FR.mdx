@@ -10,13 +10,13 @@ Chaque opération que le navigateur peut appeler est une fonction serveur TanSta
 
 `src/modules/course/use-cases/update-course.ts` :
 
-```ts
+```ts title="src/modules/course/use-cases/update-course.ts"
 export const updateCourse = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning({ id: course.id }).catch(rethrowAsConflict)
+    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
     if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
@@ -120,7 +120,7 @@ Le code serveur lève une `AppError` avec un code de `ERROR_CODES`, défini dans
 
 ## Valeurs de retour
 
-- Renvoyez ce que l’appelant utilise. Une mutation renvoie l’identifiant qu’elle a touché (`returning({ id: course.id })`), une lecture paginée renvoie `{ rows, total }`, et un enregistrement facultatif est enveloppé dans un objet, comme `{ license }`, pour que les données de la query ne soient jamais `undefined`.
+- Renvoyez ce que l’appelant utilise. Une mutation renvoie en général l’identifiant qu’elle a touché (`returning({ id: course.id })`) ; `updateCourse` renvoie la ligne enregistrée, car le formulaire du cours repart d’elle. Une lecture paginée renvoie `{ rows, total }`, et un enregistrement facultatif est enveloppé dans un objet, comme `{ license }`, pour que les données de la query ne soient jamais `undefined`.
 - Envoyez plusieurs instructions en un seul aller-retour avec `db.batch([...])`. D1 exécute un batch comme une seule transaction : c’est ainsi que `moveCourse` renumérote toutes les positions d’un coup et que `getCourses` lit une page et son total ensemble.
 - Résolvez la langue d’affichage sur le serveur lorsque la forme est localisée : `getCourse` renvoie des titres déjà passés par `localize({ locale, text })`.
 
@@ -146,17 +146,30 @@ Les composants n’importent jamais `db`, `env` de `cloudflare:workers` ni le cl
 
 Les composants déploient les options exportées dans `useQuery`, `useSuspenseQuery` ou `useMutation`, traduisent les erreurs avec `useErrorMessage()` de `src/hooks/use-error-message.ts` et invalident les clés de requête du module après une mutation réussie :
 
-```tsx
-const deleteUser = useMutation({
-  ...deleteUserMutation,
-  onError: (error) => {
-    toast.error(errorMessage(error))
-  },
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
-    toast.success(t("feedback.deleteSuccess"))
-  },
-})
+```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
+export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
+  const t = useTranslations("pages.admin.users.actions")
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  const matchRoute = useMatchRoute()
+  const errorMessage = useErrorMessage()
+
+  const deleteUser = useMutation({
+    ...deleteUserMutation,
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+
+    onSuccess: async () => {
+      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+        await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
+      }
+
+      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      toast.success(t("feedback.deleteSuccess"))
+    },
+  })
 ```
 
 - Les loaders préchargent avec `context.queryClient.query(...)` pour que la page s’affiche depuis le cache.

@@ -39,14 +39,32 @@ Une intégration configure un fournisseur. Les décisions concernant les donnée
 - Les hooks e-mail de Better Auth appellent directement `sendVerifyEmail`, `sendExistingAccountEmail`, `sendResetPasswordEmail`, `sendPasswordChangedEmail`, `sendDeleteAccountEmail` et `sendChangeEmailConfirmationEmail`, issus des modules verification, account et user.
 - Un cas d’usage envoie un e-mail dans la locale que lui transmet son appelant (l’e-mail de vérification la lit dans l’URL de callback) : il charge le namespace du modèle, effectue le rendu du modèle, puis appelle `sendEmail` :
 
-```ts
-const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
-await sendEmail({
-  idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl: verifyUrl.toString() }),
-  subject: createTranslator({ locale, messages })("subject"),
-  to: user.email,
-})
+```ts title="src/modules/verification/use-cases/send-verify-email.ts"
+export const sendVerifyEmail = async ({
+  callbackURL,
+  token,
+  user,
+}: {
+  readonly callbackURL: string
+  readonly token: string
+  readonly user: Pick<User["select"], "email" | "name">
+}): Promise<void> => {
+  if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email }))) {
+    console.warn("[email] verification email not sent: the recipient reached the hourly limit")
+
+    return
+  }
+
+  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
+  const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
+
+  await sendEmail({
+    idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
+    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
+    subject: createTranslator({ locale, messages })("subject"),
+    to: user.email,
+  })
+}
 ```
 
 ## Pages associées

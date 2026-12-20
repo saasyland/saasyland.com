@@ -8,9 +8,9 @@ Os formulários seguem o padrão do shadcn para TanStack Form: `useForm` com o s
 
 ## Exemplo
 
-Versão resumida de `src/presentation/components/custom/newsletter/newsletter-form.tsx` (sem estilos):
+De `src/presentation/components/custom/newsletter/newsletter-form.tsx`:
 
-```tsx
+```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
 const emailSchema = newsletterSubscriberZodSchemas.subscribeToNewsletter.pick({ email: true })
 
 export const NewsletterForm = (): JSX.Element => {
@@ -18,14 +18,22 @@ export const NewsletterForm = (): JSX.Element => {
   const inputId = useId()
   const errorMessage = useErrorMessage()
   const queryClient = useQueryClient()
+  const confirmation = useFormConfirmation()
 
   const subscribe = useMutation({
     ...subscribeToNewsletterMutation,
+
     onError: (error) => {
       toast.error(errorMessage(error))
     },
+
+    onMutate: () => {
+      confirmation.clear()
+    },
+
     onSuccess: ({ status }) => {
-      toast.success(t(status))
+      confirmation.confirm(t(status))
+
       return queryClient.invalidateQueries({ queryKey: NEWSLETTER_SUBSCRIBER_QUERY_KEYS.ALL })
     },
   })
@@ -33,6 +41,7 @@ export const NewsletterForm = (): JSX.Element => {
   const form = useForm({
     defaultValues: { email: "" },
     listeners: { onBlur: validateOnBlur },
+
     onSubmit: ({ value, formApi }) => {
       subscribe.mutate(
         { email: value.email, locale: getCurrentLocale() },
@@ -43,11 +52,14 @@ export const NewsletterForm = (): JSX.Element => {
         },
       )
     },
+
     validators: { onChange: emailSchema },
   })
 
   return (
     <form
+      className="mt-6"
+      method="post"
       noValidate
       onSubmit={(event) => {
         void submitForm({ event, form })
@@ -59,32 +71,50 @@ export const NewsletterForm = (): JSX.Element => {
 
           return (
             <Field data-invalid={isInvalid}>
-              <FieldLabel htmlFor={inputId}>{t("label")}</FieldLabel>
-              <Input
-                aria-describedby={`${inputId}-error`}
-                aria-invalid={isInvalid}
-                autoComplete="email"
-                id={inputId}
-                name={field.name}
-                onBlur={field.handleBlur}
-                onChange={(event) => {
-                  field.handleChange(event.target.value)
-                }}
-                placeholder={t("placeholder")}
-                type="email"
-                value={field.state.value}
-              />
-              <Button isPending={subscribe.isPending} type="submit">
-                {subscribe.isPending ? t("submitting") : t("button")}
-              </Button>
-              <div id={`${inputId}-error`}>
+              <FieldLabel className="sr-only" htmlFor={inputId}>
+                {t("label")}
+              </FieldLabel>
+              <div
+                className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
+                  "border-border focus-within:border-foreground": !isInvalid,
+                  "border-destructive": isInvalid,
+                })}
+              >
+                <Input
+                  aria-describedby={`${inputId}-error`}
+                  aria-invalid={isInvalid}
+                  autoComplete="email"
+                  className="h-11 rounded-none border-0 bg-transparent px-3 font-sans text-body-sm font-medium text-foreground focus-visible:ring-0 aria-invalid:ring-0 dark:bg-transparent"
+                  disabled={subscribe.isPending}
+                  id={inputId}
+                  name={field.name}
+                  onBlur={field.handleBlur}
+                  onChange={(event) => {
+                    field.handleChange(event.target.value)
+                  }}
+                  placeholder={t("placeholder")}
+                  type="email"
+                  value={field.state.value}
+                />
+                <Button
+                  className="group/cta h-11 shrink-0 gap-2 px-0 font-sans text-body-sm font-semibold text-foreground hover:bg-transparent hover:text-muted-foreground"
+                  isPending={subscribe.isPending}
+                  type="submit"
+                  variant="ghost"
+                >
+                  <NewsletterSubmitLabel isPending={subscribe.isPending} />
+                </Button>
+              </div>
+              <div className="min-h-5 text-spec">
                 {isInvalid && (
                   <ValidationFieldError
+                    id={`${inputId}-error`}
                     message={fieldErrorMessage(field.state.meta.errors)}
                     namespace="auth.validations"
                     params={AUTH_VALIDATION_PARAMS}
                   />
                 )}
+                <FormConfirmation ref={confirmation.ref}>{confirmation.message}</FormConfirmation>
               </div>
             </Field>
           )

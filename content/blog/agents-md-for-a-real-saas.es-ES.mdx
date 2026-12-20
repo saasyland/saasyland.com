@@ -6,7 +6,7 @@ metaDescription: "Qué archivos leen Claude Code, Codex, Copilot y Cursor, qué 
 excerpt: "Un archivo de instrucciones es el único texto que lee cada sesión de un agente. Esta guía empieza por qué archivo lee cada agente de programación y explica después qué poner en él y qué trasladar a comprobaciones, cómo escribir reglas que un agente cumpla, la definición de terminado, las rutas que necesitan a una persona y cómo mantener el archivo corto y exacto, con la historia de nuestro propio AGENTS.md y una plantilla para copiar."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Cinco filas de cuadrados grises de distinta longitud, como las líneas de un archivo corto, cruzan una línea cian y terminan cada una en dos cuadrados blancos; una fila está tachada antes de la línea, y el último cuadrado blanco lleva un marco cian."
 tags:
@@ -308,7 +308,7 @@ Es en ese último punto donde más creció nuestra sección de comandos. El 21 d
 Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
-Todo comando que aparezca en el archivo debe existir, y eso es fácil de comprobar. La CLI de SaaSy Land se impone esa regla en los proyectos que genera; sus [notas de la versión](/docs/cli/releases) públicas de `saasyland` 0.1.0-beta.2 dicen: «El README y AGENTS.md describen el stack que elegiste, así que un proyecto creado con --no-auth no tiene instrucciones de inicio de sesión, y cada comando que indican es uno de los scripts del propio proyecto». El `AGENTS.md` de nuestro sitio web todavía no tiene esa prueba. La página de scripts de nuestra documentación sí, porque `bun run check:content` compara su tabla con `package.json`; el archivo que todo agente lee primero, no. La plantilla del final incluye una prueba que cierra ese hueco.
+Todo comando que aparezca en el archivo debe existir, y eso es fácil de comprobar. La CLI de SaaSy Land se impone esa regla en los proyectos que genera; sus [notas de la versión](/docs/cli/releases) públicas de `saasyland` 0.1.0-beta.2 dicen: «El README y AGENTS.md describen el stack que elegiste, así que un proyecto creado con --no-auth no tiene instrucciones de inicio de sesión, y cada comando que indican es uno de los scripts del propio proyecto». Nuestro sitio web comprueba sus propios archivos de la misma manera: `bun run check:docs-references` falla cuando `AGENTS.md`, una página de la documentación o un artículo nombra un script o una ruta que el repositorio no tiene, y `bun run check:content` falla cuando la página de scripts de la documentación y `package.json` difieren. La plantilla del final incluye una prueba que hace lo primero para tu `AGENTS.md`.
 
 ## Mantenerlo corto y exacto
 

@@ -108,7 +108,7 @@ Lighthouse 13.7, a `bun run build:test` build behind an HTTP/2 proxy with compre
 
 Only `src/presentation/styles/globals.css` runs Tailwind. Route stylesheets such as `docs.css` and `typeset.css` are plain CSS, and Fumadocs' own styles come in through `globals.css`:
 
-```css
+```css title="src/presentation/styles/globals.css"
 @import "@fumadocs/base-ui/css/shadcn.css";
 @import "@fumadocs/base-ui/css/preset.css";
 ```

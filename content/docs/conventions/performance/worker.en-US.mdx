@@ -8,12 +8,12 @@ metaTitle: "Performance: the Worker and the server"
 
 `src/server.ts` runs for every HTML request (`htmlHandling` is `none` in `cloudflare.config.ts`, so Cloudflare serves no page without it), and everything it imports statically is evaluated on every cold start. It and the Worker handlers that the features add import only constants and pure helpers, and load the rest when a request needs it:
 
-```ts
+```ts title="src/platform/app-response.ts"
 const { default: handler } = await import("@tanstack/react-start/server-entry")
 ```
 
-```ts
-const { serveMedia } = await import("~/src/modules/video/video.delivery")
+```ts title="src/platform/worker/request-handlers.ts"
+    fetch: (request) => import("~/src/modules/video/video.delivery").then(({ serveMedia }) => serveMedia(request)),
 ```
 
 One static import of a header name from a module that also imported the Polar client once pulled about 1.4 MB of SDK into every cold start, and the first byte of the landing page took up to 1.4 seconds. That is why `COUNTRY_HEADER` and `IP_ADDRESS_HEADER` live in `src/modules/_core/constants/api.ts`, which imports nothing heavy. Before adding a static import to `server.ts` or to a module it imports, follow its import chain: anything that reaches `polar`, `drizzle-orm` or `resend` is a regression. `src/platform/build/verify-build.ts` checks it on every build: it follows the static imports of the chunk of the Worker bundle that holds `src/server.ts`, and fails when they reach code bundled from `@polar-sh`, `drizzle-orm` or `resend`, or add up to more than `BOOT_CLOSURE_MAX_BYTES`. The paths are part of that closure, so `src/routes.ts` declares them and imports nothing.

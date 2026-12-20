@@ -19,17 +19,30 @@ metaDescription: "Gerenciamento de usuários em /admin/users: grade filtrada no 
 
 ## Todos os usuários
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={USER_GRID_ID}
-  label={t("label")}
-  query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-  rowActions={UserActions}
-  search={t("search")}
-  selectable
-/>
+```tsx title="src/routes/admin.users.all.tsx"
+const UsersAllPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.users.table")
+  const columns = useUserColumns()
+
+  return (
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
+      <div className="flex justify-end">
+        <CreateUserDialog />
+      </div>
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        id={USER_GRID_ID}
+        label={t("label")}
+        query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
+        rowActions={UserActions}
+        search={t("search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 - `getUsersPageQuery` chama a função de servidor `getUsers` (`src/modules/user/use-cases/get-users.ts`, permissão `user: ["list"]`). `userZodSchemas.getUsers` valida a requisição da grade, e paginação, ordenação, busca e todos os filtros rodam no servidor.

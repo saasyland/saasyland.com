@@ -7,16 +7,28 @@ metaDescription: "La tabella dell’amministrazione: ricerca, filtri per colonna
 
 `DataGrid` (`src/presentation/components/custom/data-grid/data-grid.tsx`) è il componente tabella. Costruisce un’istanza di TanStack Table dalle funzionalità di `src/integrations/tanstack-table/table.features.ts` e la mostra con le primitive tabella di shadcn e i controlli di React Aria. Una pagina gli passa le sue colonne e, in alternativa, le sue righe o una query; tutto il resto, dalla barra degli strumenti alla barra di paginazione, sta al suo interno. Le sue parti stanno nella stessa cartella, un componente per file; il suo stato vive in `useDataGrid` (`src/hooks/use-data-grid.ts`) e negli hook che chiama, e i suoi tipi in `src/integrations/tanstack-table/table.types.ts`. Le sue parti leggono la tabella e i valori propri della griglia dal contesto della tabella, come descrive [TanStack Table](/docs/integrations/tanstack-table#table-context).
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={ORDER_GRID_ID}
-  label={t("title")}
-  query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
-  search={t("filters.search")}
-  selectable
-/>
+```tsx title="src/routes/admin.orders.index.tsx"
+const OrdersPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.orders")
+  const columns = useOrderColumns()
+
+  return (
+    <div className={ADMIN_PAGE_CLASS}>
+      <PageHeader description={t("description")} title={t("title")} />
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        emptyDescription={t("emptyDescription")}
+        id={ORDER_GRID_ID}
+        label={t("title")}
+        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        search={t("filters.search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 ## Props
@@ -41,19 +53,20 @@ metaDescription: "La tabella dell’amministrazione: ricerca, filtri per colonna
 
 Un insieme di colonne è un hook in `custom/<feature>/<entity>-columns.tsx`, come `useOrderColumns`. Una colonna che aggiunge un’altra funzionalità è un elemento delle colonne dell’hook che indica la cella di quella funzionalità, come la colonna **Dispositivi** della licenza in `useCustomerColumns`, e l’elenco delle colonne dello scheletro indica allo stesso modo la cella scheletro di quella funzionalità, così escludere la funzionalità le rimuove entrambe. L’hook legge le sue traduzioni e i dati che offrono i suoi filtri, e restituisce le colonne memoizzate, così ogni etichetta è una semplice stringa che la griglia può usare nei suoi menu, nei suoi annunci e nell’intestazione del CSV. Ogni cella è un componente in un proprio file accanto alle colonne, che riceve il valore che mostra e legge le proprie traduzioni; la colonna lo mostra da una funzione freccia, e poche righe di markup senza hook restano dentro quella funzione freccia.
 
-```tsx
-columnHelper.accessor("status", {
-  cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
-  header: t("pages.admin.orders.table.headers.status"),
-  meta: {
-    export: ({ status }) => t(`pages.admin.orders.status.${status}`),
-    filter: {
-      kind: DATA_GRID_FILTER.MULTI_SELECT,
-      options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
-    },
-  },
-  size: ORDER_COLUMN_SIZES.status,
-})
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
+        columnHelper.accessor("status", {
+          cell: ({ getValue }) => <OrderStatusBadge status={getValue()} />,
+          header: t("pages.admin.orders.table.headers.status"),
+          meta: {
+            export: ({ status }) => t(`pages.admin.orders.status.${status}`),
+
+            filter: {
+              kind: DATA_GRID_FILTER.MULTI_SELECT,
+              options: ORDER_STATUSES.map((value) => ({ label: t(`pages.admin.orders.status.${value}`), value })),
+            },
+          },
+          size: ORDER_COLUMN_SIZES.status,
+        }),
 ```
 
 `meta` è ciò che la griglia legge da una colonna:
@@ -87,8 +100,8 @@ I giorni vengono trasformati in istanti nel fuso orario dell’amministratore, d
 
 Con `query`, la griglia pagina, ordina, cerca e filtra sul server. Chiama `query` con:
 
-```ts
-interface DataGridRequest {
+```ts title="src/integrations/tanstack-table/table.types.ts"
+export interface DataGridRequest {
   readonly filters: Readonly<Record<string, unknown>>
   readonly pageIndex: number
   readonly pageSize: number

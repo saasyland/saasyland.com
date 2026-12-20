@@ -32,7 +32,7 @@ The root namespaces are found by file name (`common.json`, `components.*.json`, 
 
 A component calls `useTranslations` once, with its namespace, and names the result `t`:
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/course-form.tsx"
 const t = useTranslations("pages.admin.courses.form")
 ```
 

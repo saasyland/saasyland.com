@@ -6,7 +6,7 @@ metaDescription: "Welche Dateien Claude Code, Codex, Copilot und Cursor lesen, w
 excerpt: "Eine Anweisungsdatei ist der eine Text, den jede Sitzung eines Agenten liest. Dieser Leitfaden beginnt damit, welche Datei jeder Coding-Agent liest, und zeigt dann, was hineingehört und was besser in Prüfungen wandert, wie du Regeln schreibst, denen ein Agent folgt, die Definition of Done, die Pfade, die eine Person brauchen, und wie die Datei kurz und wahr bleibt, mit der Geschichte unserer eigenen AGENTS.md und einer Vorlage zum Kopieren."
 author: piotr-borowiecki
 date: 2026-12-01
-updated: 2026-12-18
+updated: 2026-12-20
 image: /images/blog/agents-md-for-a-real-saas.webp
 imageAlt: "Fünf unterschiedlich lange Reihen grauer Quadrate, wie die Zeilen einer kurzen Datei, überqueren eine cyanfarbene Linie und werden dahinter zu je zwei weißen Quadraten; eine Reihe ist vor der Linie durchgestrichen, und das letzte weiße Quadrat ist cyanfarben umrahmt."
 tags:
@@ -310,7 +310,7 @@ An diesem letzten Punkt ist unser Abschnitt mit den Befehlen am stärksten gewac
 Run unit tests with `bun run test`, never `bun test`. Other worktrees share this machine, so run browser tests with `PLAYWRIGHT_BASE_URL` on a free port from 3020 to 3029 ([how](content/docs/testing/browser-tests.en-US.mdx#running-beside-other-worktrees)), and never stop or reuse a server you did not start. Format and lint only the files you changed, with `bunx vp fmt <files>` and `bunx vp lint --fix <files>`, never `bun run check:fix`.
 ```
 
-Jeder Befehl, den eine Datei nennt, muss existieren, und das lässt sich leicht prüfen. Die CLI von SaaSy Land hält sich bei den Projekten, die sie generiert, an diese Regel; ihre öffentlichen [Release-Notes](/docs/cli/releases) zu `saasyland` 0.1.0-beta.2 sagen: „Die README und die AGENTS.md beschreiben den Stack, den du gewählt hast, sodass ein mit --no-auth erstelltes Projekt keine Anleitung zur Anmeldung enthält, und jeder Befehl, den sie nennen, ist eines der eigenen Skripte des Projekts.“ Die eigene `AGENTS.md` unserer Website hat noch keinen solchen Test. Unsere Dokumentationsseite zu den Skripten hat einen, weil `bun run check:content` ihre Tabelle mit `package.json` vergleicht; die Datei, die jeder Agent zuerst liest, hat keinen. Die Vorlage am Ende enthält einen Test, der diese Lücke schließt.
+Jeder Befehl, den eine Datei nennt, muss existieren, und das lässt sich leicht prüfen. Die CLI von SaaSy Land hält sich bei den Projekten, die sie generiert, an diese Regel; ihre öffentlichen [Release-Notes](/docs/cli/releases) zu `saasyland` 0.1.0-beta.2 sagen: „Die README und die AGENTS.md beschreiben den Stack, den du gewählt hast, sodass ein mit --no-auth erstelltes Projekt keine Anleitung zur Anmeldung enthält, und jeder Befehl, den sie nennen, ist eines der eigenen Skripte des Projekts.“ Unsere Website prüft ihre eigenen Dateien genauso: `bun run check:docs-references` schlägt fehl, wenn `AGENTS.md`, eine Dokumentationsseite oder ein Beitrag ein Skript oder einen Pfad nennt, den es im Repository nicht gibt, und `bun run check:content` schlägt fehl, wenn die Dokumentationsseite zu den Skripten von `package.json` abweicht. Die Vorlage am Ende enthält einen Test, der das Erste für deine `AGENTS.md` übernimmt.
 
 ## Kurz und wahr bleiben
 

@@ -7,11 +7,13 @@ metaDescription: "Identitätswechsel mit dem Admin-Plugin von Better Auth: Ein A
 
 Das Better-Auth-Plugin `admin` stellt den Identitätswechsel bereit, und `src/modules/user/use-cases` kapselt ihn:
 
-```ts
+```ts title="src/modules/user/use-cases/impersonate-user.ts"
 export const impersonateUser = createServerFn({ method: "POST" })
   .middleware([authorized({ user: ["impersonate"] })])
   .validator((input: User["impersonateUser"]) => userZodSchemas.impersonateUser.parse(input))
-  .handler(({ context, data }) => auth.api.impersonateUser({ body: data, headers: context.requestHeaders }))
+  .handler(async ({ context, data }) => {
+    await auth.api.impersonateUser({ body: data, headers: context.requestHeaders })
+  })
 ```
 
 `stopImpersonatingUser` benötigt nur eine angemeldete Sitzung. Beide Dateien exportieren Mutation-Optionen (`impersonateUserMutation`, `stopImpersonatingUserMutation`).

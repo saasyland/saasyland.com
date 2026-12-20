@@ -28,7 +28,7 @@ description: "Шаблони React Email у src/presentation/emails, які на
 
 Шаблон отримує `locale` і `messages` та перекладає через `createTranslator` з use-intl:
 
-```tsx
+```tsx title="src/presentation/emails/verify-email.tsx"
 const t = createTranslator({ locale, messages: { emails: { "verify-email": messages } }, namespace: VERIFY_EMAIL_NAMESPACE })
 ```
 
@@ -40,19 +40,32 @@ const t = createTranslator({ locale, messages: { emails: { "verify-email": messa
 
 Сценарій використання бере мову й `redirect` з callback-URL, який передає Better Auth, перевіряє ліміт на одержувача, завантажує повідомлення, рендерить шаблон і надсилає його (`src/modules/verification/use-cases/send-verify-email.ts`):
 
-```ts
-if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email }))) {
-  console.warn("[email] verification email not sent: the recipient reached the hourly limit")
-  return
+```ts title="src/modules/verification/use-cases/send-verify-email.ts"
+export const sendVerifyEmail = async ({
+  callbackURL,
+  token,
+  user,
+}: {
+  readonly callbackURL: string
+  readonly token: string
+  readonly user: Pick<User["select"], "email" | "name">
+}): Promise<void> => {
+  if (!(await withinRecipientRateLimit({ kind: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, recipient: user.email }))) {
+    console.warn("[email] verification email not sent: the recipient reached the hourly limit")
+
+    return
+  }
+
+  const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
+  const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
+
+  await sendEmail({
+    idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
+    react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
+    subject: createTranslator({ locale, messages })("subject"),
+    to: user.email,
+  })
 }
-const { locale, verifyUrl } = verifyEmailLink({ callbackURL, token })
-const messages = await loadNamespace<typeof verifyEmailMessages>({ locale, namespace: VERIFY_EMAIL_NAMESPACE })
-await sendEmail({
-  idempotency: { purpose: VERIFICATION_EMAIL_PURPOSE.VERIFY_EMAIL, token: crypto.randomUUID() },
-  react: createElement(VerifyEmail, { locale, messages, name: user.name, verifyUrl }),
-  subject: createTranslator({ locale, messages })("subject"),
-  to: user.email,
-})
 ```
 
 `sendEmail` (`src/integrations/resend/resend.utils.ts`) надсилає через Resend з адреси `RESEND_EMAIL_FROM`, якщо не вказано `from` (сповіщення власнику, сповіщення про замовлення без облікового запису та сповіщення про відмову від договору використовують `NOTIFICATIONS_EMAIL`), передає ключ ідемпотентності й кидає помилку в разі невдачі. `sendBatchEmails` надсилає до <RepositoryFact name="newsletterBatchSize" /> листів, кожен із власними заголовками, одним запитом з одним ключем ідемпотентності, записує в журнал ті, які Resend відхиляє, і повертає ідентифікатори решти; її використовують лише випуски розсилки ([Розсилка](/docs/features/newsletter#sending)). `sendEmail` і `sendBatchEmails` задають адресою для відповіді електронну адресу підтримки з профілю компанії (`getSupportEmail`, або `CONTACT_EMAIL`, якщо профіль не збережено), тож відповідь, до якої запрошують підтвердження покупки й підтвердження отримання відмови, потрапляє до підтримки. Сценарій використання може передати інший `replyTo`: сповіщення про замовлення без облікового запису та сповіщення про відмову від договору передають адресу покупця, тож відповідь з контактної адреси сайту потрапляє до покупця.

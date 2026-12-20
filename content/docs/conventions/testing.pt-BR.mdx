@@ -23,7 +23,7 @@ Toda alteração é entregue com os testes que a comprovam, no mesmo commit, e a
 
 Chame-a pelas options que ela exporta, para que o teste exercite o middleware, a validação e o handler reais. `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts`:
 
-```ts
+```ts title="src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts"
 beforeEach(async () => {
   await seedCatalogue()
 })

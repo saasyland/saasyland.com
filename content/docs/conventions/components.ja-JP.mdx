@@ -73,7 +73,7 @@ props が運ぶのは、親だけが知っているものに限ります。ダ�
 
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` が典型的なファイルです。
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/chapter-dialog.tsx"
 const route = getRouteApi("/admin/courses/$courseId")
 
 interface ChapterDialogProps {
@@ -94,7 +94,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
 - props は `readonly` とし、コンポーネントの上の `<Name>Props` インターフェースで定義します。prop が 1 つだけの場合はインラインで書きます。型は、次のセクションのとおり React の型から作ります。
 - まず[コードスタイル](/docs/conventions/code-style)で説明した順序と空行でフックを書き、次にローカルなコールバック、最後に JSX を書きます。
 - コンポーネントはエフェクトを自分で呼び出しません。エフェクトは、同期する外部システムにちなんで名付けた `src/hooks/use-*.ts` のフックに置き、コンポーネントはそのフックを呼び出します。これは react.dev が [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks) で勧めるやり方です。`ref` は props で受け取り、`forwardRef` は使いません。`no-restricted-imports` は `src/hooks/` の外での `useEffect`、`useLayoutEffect`、`useInsertionEffect` と、あらゆる場所での `forwardRef` を拒否します。さらに `code-style/effect-external-system` は、`src/platform/lint/effect-systems.ts` の `EFFECT_SYSTEMS` がその外部システムとともに載せたファイルでだけエフェクトを許し、元に戻すものがないとエントリーに書かれていない限り、クリーンアップを返すよう求めます。`correctness` と `perf` のカテゴリーが有効にする `react/set-state-in-effect` と `react/no-deriving-state-in-effects` は、エフェクトの本体で同期的に呼び出す state のセッターを失敗させます。`code-style/dom-only-refs` は、型が DOM 要素ではない `src/presentation/` の `useRef` を失敗させるため、イベントハンドラーだけが読む値は `src/hooks/` のフックに置きます。
-- 2 つの JSX のどちらかを選ぶ場合は、`&&` の組か早期リターンを使い、複数行の三項演算子は使いません。
+- 2 つの JSX のどちらかを選ぶ場合は 1 行の三項演算子を、表示するかしないかの JSX には `&&` を使います。それより長いものは、早期リターンか小さなコンポーネントにします（[三項演算子](/docs/conventions/code-style#ternaries-and-early-returns)）。
 
 ## props は React の型から作る [#props-come-from-reacts-types]
 
@@ -128,11 +128,11 @@ export const Wordmark = ({ className, ...props }: Readonly<ComponentProps<"span"
 
 スタイリングは `className` 内の Tailwind ユーティリティで行います。条件付きのクラスは `~/src/lib/cn` の `cn` をオブジェクト構文で使って指定し、呼び出しの中で三項演算子は使いません。
 
-```tsx
-className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
-  "border-border focus-within:border-foreground": !isInvalid,
-  "border-destructive": isInvalid,
-})}
+```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
+                className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
+                  "border-border focus-within:border-foreground": !isInvalid,
+                  "border-destructive": isInvalid,
+                })}
 ```
 
 上の `newsletter-form.tsx` の例のように、二者択一は 2 つのエントリで表し、2 つ目は条件を否定します。キーは計算してもかまいません。`curriculum-lessons.tsx` では `[CURRICULUM_CLASSES.COMPACT_ROW]: compact` と書いています。1 つのファイルで 2 回以上使う長いクラス文字列は、`src/presentation/components/custom/navigation/footer.tsx` の `LINK_CLASSNAME` のように、そのファイル内の定数にします。複数のファイルで共有するクラス文字列は、`layout.ts` の `SECTION_CLASSES` のように `src/presentation/theme/` に置きます。同じ種類の複数の要素が共有するスタイルは、`cta-link.tsx` の `CtaLink` と `ctaVariants` のように、`cva` のバリアントを持つコンポーネントにします。長いリストが繰り返す要素には、それ自身の長いクラスのリストを付けません。`changelog-days.tsx` の `ChangelogDays` が `[&_li>a[aria-label]]:` で行っているように、リストを囲む要素が任意のバリアントで各項目のスタイルを一度に指定します。各項目に付けたクラスのリストは HTML の中で繰り返されるためです（[パフォーマンス](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)）。

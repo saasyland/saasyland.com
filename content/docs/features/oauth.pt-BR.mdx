@@ -7,15 +7,15 @@ metaTitle: "Login OAuth com GitHub e Google"
 
 `auth.server.ts` registra dois provedores com credenciais do ambiente do Worker, indexados pelos ids de provedor em `AUTH_PROVIDER` (`auth.constants.ts`):
 
-```ts
-socialProviders: {
-  [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-  [AUTH_PROVIDER.GOOGLE]: {
-    clientId: env.AUTH_GOOGLE_CLIENT_ID,
-    clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
-    disableIdTokenSignIn: true,
+```ts title="src/integrations/better-auth/auth.server.ts"
+  socialProviders: {
+    [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
+    [AUTH_PROVIDER.GOOGLE]: {
+      clientId: env.AUTH_GOOGLE_CLIENT_ID,
+      clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+      disableIdTokenSignIn: true,
+    },
   },
-},
 ```
 
 ## Fluxo

@@ -10,36 +10,50 @@ Name a test after its source file: `category.zod.ts` is covered by `__test__/cat
 
 ## Test a use case
 
-Condensed from `src/modules/category/use-cases/__test__/create-category.test.ts`:
+From `src/modules/category/use-cases/__test__/create-category.test.ts`:
 
-```ts
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
-import { createCategoryMutation } from "~/src/modules/category/use-cases/create-category"
-
+```ts title="src/modules/category/use-cases/__test__/create-category.test.ts"
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("create-category", () => {
+  it("creates a category for admins", async () => {
+    expect.hasAssertions()
+    signInAs({ role: ROLE_CODES.ADMIN })
+
+    await expect(
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
+      }),
+    ).resolves.toMatchObject(dbMocks.dbRow)
+
+    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
+    expect(auth.api.getSession).toHaveBeenCalledOnce()
+  })
+
   it("returns a domain error when the caller is not an admin", async () => {
+    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(
-      executeMutation({ options: createCategoryMutation, variables: { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" } }),
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
+      }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })
 ```
 
-Test every outcome of a use case: success, each `AppError` code, missing session and missing permission. Domain values and error codes come from their constants (`CATEGORY_KIND`, `ERROR_CODES`), never from repeated strings.
+Test every outcome of a use case: success, each `AppError` code, missing session and missing permission. Domain values and error codes come from their constants (`ROLE_CODES`, `ERROR_CODES`), never from repeated strings.
 
 ## Test against Resend and Polar
 

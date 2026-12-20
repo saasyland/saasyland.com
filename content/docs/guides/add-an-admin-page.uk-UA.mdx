@@ -3,65 +3,81 @@ title: "Додавання сторінки адмін-панелі"
 description: "Зареєструйте маршрут, пункт бічної панелі, повідомлення й віджети нової сторінки адмін-панелі."
 ---
 
-Сторінки адмін-панелі — це пласкі файли маршрутів під layout `/admin` (`src/routes/admin.tsx`), який виконує `requireAdmin` у `beforeLoad` і рендерить бічну панель, хлібні крихти та палітру команд. Наведені нижче кроки додають сторінку на прикладі сторінки аналітики за адресою `/admin/analytics`: кожен блок коду показує скорочену версію її файлу, а нова сторінка повторює кожен крок під власною назвою. Повний маршрут — `src/routes/admin.analytics.tsx`, а повна сторінка з таблицею — `src/routes/admin.orders.index.tsx`.
+Сторінки адмін-панелі — це пласкі файли маршрутів під layout `/admin` (`src/routes/admin.tsx`), який виконує `requireAdmin` у `beforeLoad` і рендерить бічну панель, хлібні крихти та палітру команд. Наведені нижче кроки додають сторінку на прикладі сторінки аналітики за адресою `/admin/analytics`: кожен блок коду цитує її файл, а нова сторінка повторює кожен крок під власною назвою. Повний маршрут — `src/routes/admin.analytics.tsx`, а повна сторінка з таблицею — `src/routes/admin.orders.index.tsx`.
 
 ## 1. Додайте шлях
 
 Додайте шлях до `ROUTES.ADMIN` у `src/routes.ts`, на його місці за абеткою:
 
-```ts
-ANALYTICS: "/admin/analytics",
+```ts title="src/routes.ts"
+    ANALYTICS: "/admin/analytics",
 ```
 
 Якщо сторінка належить можливості, яку проєкт може пропустити, додайте файл маршруту, його компоненти, повідомлення, тести й дані e2e до `files` цієї можливості в `src/platform/features/features.ts`, а шлях, як-от `ROUTES.ADMIN.ANALYTICS`, до її `names`, щоб `bun run check:features` разом із можливістю прибирав їх і кожен пункт, що називає цей шлях.
 
 ## 2. Створіть файл маршруту
 
-Створіть `src/routes/admin.analytics.tsx`. Маршрут визначає лише компонент сторінки, `NAMESPACE`, loader, `head` і `pendingComponent`; генератор роутера реєструє файл у `src/routeTree.gen.ts`.
+Створіть `src/routes/admin.analytics.tsx`. Маршрут визначає лише компонент сторінки, `NAMESPACE`, loader, `head` і `pendingComponent`, а цей ще й свій дозвіл та період, який тримає в адресі ([Збереження стану сторінки в URL](/docs/guides/url-state)); генератор роутера реєструє файл у `src/routeTree.gen.ts`.
 
-```tsx
-import type { JSX } from "react"
-
-import { createFileRoute } from "@tanstack/react-router"
-import { useTranslations } from "use-intl/react"
-
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
-
-import { pageHead } from "~/src/lib/seo"
-
-import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
-import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-
-import { ROUTES } from "~/src/routes"
-
+```tsx title="src/routes/admin.analytics.tsx"
 const AnalyticsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics")
 
   return (
-    <div className="flex w-full flex-col space-y-8">
-      <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
+    <div className="flex w-full animate-in flex-col space-y-8 pb-8 duration-500 fade-in-50">
+      <PageHeader description={t("description")} title={t("title")} />
 
-      <BuyerRetention />
+      <AnalyticsRangePicker />
+
+      <Suspense fallback={<TrafficOverviewPending />}>
+        <TrafficOverview />
+      </Suspense>
+
+      <Suspense fallback={<TrafficBreakdownPending />}>
+        <TrafficBreakdown />
+      </Suspense>
+
+      <Suspense fallback={<SalesFunnelPending />}>
+        <SalesFunnel />
+      </Suspense>
+
+      <Suspense fallback={<BuyerRetentionPending />}>
+        <BuyerRetention />
+      </Suspense>
+
+      <Suspense fallback={<ChurnFiguresPending />}>
+        <ChurnFigures />
+      </Suspense>
     </div>
   )
 }
 
 const NAMESPACE = "pages.admin.analytics"
 
+const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
+
 export const Route = createFileRoute("/admin/analytics")({
+  validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
+  loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
-  loader: async ({ context }) => {
+
+  loader: async ({ context, deps: { range } }) => {
     const locale = getCurrentLocale()
+    void context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }).catch(noop)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      TimeSeriesBars.preload?.(),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.ANALYTICS),
   pendingComponent: AdminAnalyticsPending,
   staticData: { namespaces: [NAMESPACE] },
@@ -78,13 +94,13 @@ export const Route = createFileRoute("/admin/analytics")({
 
 Додайте пункт до `items` його групи бічної панелі в `ADMIN_NAVIGATION` (`src/data/navigation.ts`) там, де він має з’явитися, наприклад після пункту Панель у групі огляду. Пункт називає свою іконку з `lucide-react`, повний ключ свого підпису, декларацію, якої вимагає сторінка, і свій шлях:
 
-```ts
-{
-  icon: ChartLine,
-  label: "navigation.analytics.admin.analytics",
-  permission: { analytics: ["read"], order: ["read"] },
-  to: ROUTES.ADMIN.ANALYTICS,
-},
+```ts title="src/data/navigation.ts"
+      {
+        icon: ChartLine,
+        label: "navigation.analytics.admin.analytics",
+        permission: { analytics: ["read"], order: ["read"] },
+        to: ROUTES.ADMIN.ANALYTICS,
+      },
 ```
 
 Додайте підпис як `admin.analytics` до `messages/<locale>/navigation.analytics.json` для кожної мови. Нова група також потребує значення в `ADMIN_NAVIGATION_GROUP`, місця серед груп `ADMIN_NAVIGATION` і `groups.<group>` у `pages.admin.sidebar`. Бічна панель, хлібні крихти й палітра команд ⌘K читають `ADMIN_NAVIGATION` (`src/data/navigation.ts`), тож сторінка з'являється в усіх трьох місцях. Додайте шлях до очікуваного меню в `src/data/__test__/navigation.website.test.ts`, а підпис до рядка адмін-панелі в `README.md`, який перевіряє `src/__test__/readme.test.ts`. Головна сторінка й сторінка open source рахують розділи адмін-панелі, тож запишіть медіа README заново командою `bun run readme:media`. Відео `app-tour` на головній сторінці її не показує, бо показує лише адмін-панель, яку генерує CLI (див. `remotion/README.md`). Третій сегмент URL, наприклад `/admin/courses/create`, показує хлібну крихту, коли `breadcrumbs` пункту називає для нього підпис, як-от `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, а якщо ні, третьої крихти немає.

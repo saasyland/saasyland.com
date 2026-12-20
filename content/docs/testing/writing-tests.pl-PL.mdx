@@ -10,36 +10,50 @@ Nazywaj test od pliku źródłowego: testy do `category.zod.ts` leżą w `__test
 
 ## Przetestuj przypadek użycia [#test-a-use-case]
 
-Skrócona wersja `src/modules/category/use-cases/__test__/create-category.test.ts`:
+Z `src/modules/category/use-cases/__test__/create-category.test.ts`:
 
-```ts
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
-import { createCategoryMutation } from "~/src/modules/category/use-cases/create-category"
-
+```ts title="src/modules/category/use-cases/__test__/create-category.test.ts"
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("create-category", () => {
+  it("creates a category for admins", async () => {
+    expect.hasAssertions()
+    signInAs({ role: ROLE_CODES.ADMIN })
+
+    await expect(
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
+      }),
+    ).resolves.toMatchObject(dbMocks.dbRow)
+
+    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
+    expect(auth.api.getSession).toHaveBeenCalledOnce()
+  })
+
   it("returns a domain error when the caller is not an admin", async () => {
+    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(
-      executeMutation({ options: createCategoryMutation, variables: { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" } }),
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
+      }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })
 ```
 
-Testuj każdy wynik przypadku użycia: sukces, każdy kod `AppError`, brak sesji i brak uprawnienia. Wartości domenowe i kody błędów pochodzą z ich stałych (`CATEGORY_KIND`, `ERROR_CODES`), nigdy z powtarzanych napisów.
+Testuj każdy wynik przypadku użycia: sukces, każdy kod `AppError`, brak sesji i brak uprawnienia. Wartości domenowe i kody błędów pochodzą z ich stałych (`ROLE_CODES`, `ERROR_CODES`), nigdy z powtarzanych napisów.
 
 ## Przetestuj wywołania Resend i Polara
 

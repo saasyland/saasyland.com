@@ -30,18 +30,21 @@ metaDescription: "Продукти з Polar в адмінпанелі: ство�
 
 `src/routes/admin.products.index.tsx` заздалегідь завантажує `polarProductsQuery` і `productSalesQuery` та показує `PolarProductGrid` (`custom/admin/products/polar-product-grid.tsx`). Компонент поєднує обидва результати за ID продукту й передає рядки в `DataGrid` з `usePolarProductColumns` (`polar-product-columns.tsx`):
 
-```tsx
-<DataGrid
-  columns={columns}
-  data={rows}
-  empty={t("table.empty")}
-  emptyDescription={t("table.emptyDescription")}
-  id={POLAR_PRODUCT_GRID_ID}
-  label={t("title")}
-  rowActions={PolarProductActions}
-  search={t("table.search")}
-  selectable
-/>
+```tsx title="src/presentation/components/custom/admin/products/polar-product-grid.tsx"
+  return (
+    <DataGrid
+      columns={columns}
+      data={rows}
+      empty={t("table.empty")}
+      emptyDescription={t("table.emptyDescription")}
+      id={POLAR_PRODUCT_GRID_ID}
+      label={t("title")}
+      rowActions={PolarProductActions}
+      search={t("table.search")}
+      selectable
+    />
+  )
+}
 ```
 
 Стовпці — це продукт з описом, ціни з періодом оплати, кількість пристроїв, які активує його ліцензійний ключ, статус, продажі, суми, які покупці сплатили після повернень у кожній валюті, і ID у Polar із посиланням на сторінку продукту на панелі Polar. Увесь каталог уже є в браузері, тож пошук за назвою, фільтр за статусом, діапазон продажів і сортування за назвою, статусом і продажами працюють там. Прапорці вибирають продукти для експорту в CSV.

@@ -42,7 +42,7 @@ metaDescription: "ロールごとの権限ステートメントと、それら�
 
 サーバー関数では、`authorized({ category: ["read"] })` のようにミドルウェアを使います。それ以外のコードでは、ルートガードと同じように `hasPermission` を呼び出します。
 
-```ts
+```ts title="src/integrations/better-auth/auth.routes.ts"
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
 

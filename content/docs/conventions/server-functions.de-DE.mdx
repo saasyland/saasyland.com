@@ -10,13 +10,13 @@ Jede Operation, die der Browser aufrufen kann, ist eine Serverfunktion von TanSt
 
 `src/modules/course/use-cases/update-course.ts`:
 
-```ts
+```ts title="src/modules/course/use-cases/update-course.ts"
 export const updateCourse = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning({ id: course.id }).catch(rethrowAsConflict)
+    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
     if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
@@ -120,7 +120,7 @@ Servercode wirft `AppError` mit einem Code aus `ERROR_CODES` in `src/modules/_co
 
 ## Rückgabewerte
 
-- Gib zurück, was der Aufrufer verwendet. Eine Mutation gibt die ID zurück, die sie berührt hat (`returning({ id: course.id })`), ein paginierter Lesezugriff gibt `{ rows, total }` zurück, und ein optionaler Datensatz wird in ein Objekt gepackt, etwa `{ license }`, damit die Query-Daten nie `undefined` sind.
+- Gib zurück, was der Aufrufer verwendet. Eine Mutation gibt meist die ID zurück, die sie berührt hat (`returning({ id: course.id })`); `updateCourse` gibt die gespeicherte Zeile zurück, weil das Kursformular von ihr aus neu beginnt. Ein paginierter Lesezugriff gibt `{ rows, total }` zurück, und ein optionaler Datensatz wird in ein Objekt gepackt, etwa `{ license }`, damit die Query-Daten nie `undefined` sind.
 - Sende mehrere Anweisungen mit `db.batch([...])` in einem Roundtrip. D1 führt einen Batch als eine Transaktion aus; so nummeriert `moveCourse` alle Positionen auf einmal neu, und `getCourses` liest eine Seite zusammen mit ihrer Gesamtzahl.
 - Löse die Anzeigesprache auf dem Server auf, wenn die Daten lokalisiert sind: `getCourse` gibt Titel zurück, die bereits durch `localize({ locale, text })` gelaufen sind.
 
@@ -146,17 +146,30 @@ Komponenten importieren niemals `db`, `env` aus `cloudflare:workers` oder einen 
 
 Komponenten übernehmen die exportierten Optionen per Spread in `useQuery`, `useSuspenseQuery` oder `useMutation`, übersetzen Fehler mit `useErrorMessage()` aus `src/hooks/use-error-message.ts` und invalidieren nach einer erfolgreichen Mutation die Query-Schlüssel des Moduls:
 
-```tsx
-const deleteUser = useMutation({
-  ...deleteUserMutation,
-  onError: (error) => {
-    toast.error(errorMessage(error))
-  },
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
-    toast.success(t("feedback.deleteSuccess"))
-  },
-})
+```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
+export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
+  const t = useTranslations("pages.admin.users.actions")
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  const matchRoute = useMatchRoute()
+  const errorMessage = useErrorMessage()
+
+  const deleteUser = useMutation({
+    ...deleteUserMutation,
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+
+    onSuccess: async () => {
+      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+        await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
+      }
+
+      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      toast.success(t("feedback.deleteSuccess"))
+    },
+  })
 ```
 
 - Loader laden mit `context.queryClient.query(...)` vorab, sodass die Seite aus dem Cache rendert.

@@ -11,29 +11,58 @@ metaDescription: "フォームはモジュールの Zod スキーマを使って
 
 すべてのフォームは [shadcn の TanStack Form ガイド](https://ui.shadcn.com/docs/forms/tanstack-form)に従います。`@tanstack/react-form` の `useForm`、バリデーターとしてのモジュールの Zod スキーマ、そして shadcn の `Field`、`FieldLabel`、`Input`、`Textarea`、`Select` を使います。`src/hooks/use-course-form.ts`、`src/presentation/components/custom/admin/courses/course-form.tsx` の例です。
 
-```tsx
-const form = useForm({
-  defaultValues: course ? courseFormValues(course) : NEW_COURSE,
-  listeners: { onBlur: validateOnBlur },
-  onSubmit: ({ value }) => {
-    const fields = courseZodSchemas.courseForm.parse(value)
-    if (course) {
-      update.mutate({ ...fields, courseId: course.id })
-      return
-    }
-    create.mutate(fields)
-  },
-  validators: { onChange: courseZodSchemas.courseForm },
-})
+```ts title="src/hooks/use-course-form.ts"
+  const form = useForm({
+    defaultValues: course ? courseFormValues(course) : NEW_COURSE,
+    listeners: { onBlur: validateOnBlur },
 
-return (
-  <form
-    method="post"
-    noValidate
-    onSubmit={(event) => {
-      void submitForm({ event, form })
-    }}
-  >
+    onSubmit: ({ formApi, value }) => {
+      const fields = courseZodSchemas.courseForm.parse(value)
+      const onError = refuseTakenSlug(formApi)
+      if (course) {
+        update.mutate(
+          { ...fields, courseId: course.id },
+          {
+            onError,
+
+            onSuccess: (saved) => {
+              formApi.reset(courseFormValues(saved), { keepDefaultValues: true })
+            },
+          },
+        )
+
+        return
+      }
+
+      create.mutate(fields, { onError })
+    },
+
+    validators: { onChange: courseZodSchemas.courseForm },
+  })
+
+  const languages = useFormLocale({
+    form,
+
+    localized: ({ outcomes, prerequisites, summary, title }) => ({
+      lists: [outcomes, prerequisites],
+      texts: { summary, title },
+    }),
+  })
+
+  return { form, isPending: create.isPending || update.isPending, languages }
+}
+```
+
+```tsx title="src/presentation/components/custom/admin/courses/course-form.tsx"
+  return (
+    <form
+      method="post"
+      noValidate
+      onSubmit={(event) => {
+        void submitForm({ event, form, revealInvalid: languages.showFirstInvalid })
+      }}
+    >
+      <UnsavedChangesDialog form={form} />
 ```
 
 - **スキーマはサーバーのスキーマと同じ。** バリデーターは、サーバー関数がパースに使うのと同じ `courseZodSchemas.createCourse` か、`chapter-dialog.tsx` が `chapterZodSchemas.updateChapter.pick({ summary: true, title: true })` で行っているように、その `.pick(...)` です。リストの項目が ID を持つフォームは、モジュールが同じフィールドから作り、パース時に ID を取り除く `courseZodSchemas.courseForm` で検証します（[フィールドのリスト](#lists-of-fields)）。フォーム専用の 2 つ目のスキーマを書いてはいけません。
@@ -62,28 +91,30 @@ return (
 
 各フィールドは shadcn の `Field` で、無効な状態は `isFieldInvalid` から得ます。`localized-text-field.tsx` の例です。
 
-```tsx
-<Field data-invalid={isFieldInvalid(field)}>
-  <LocalizedFieldHeading fieldId={id} lang={lang}>
-    {label}
-  </LocalizedFieldHeading>
-  <Input
-    aria-describedby={localizedFieldDescribedBy(id)}
-    aria-invalid={isFieldInvalid(field)}
-    id={id}
-    lang={lang}
-    name={field.name}
-    onBlur={field.handleBlur}
-    onChange={(event) => {
-      field.handleChange(event.target.value)
-    }}
-    value={field.state.value ?? ""}
-    {...props}
-  />
-  {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
-  {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
-  {children}
-</Field>
+```tsx title="src/presentation/components/custom/admin/localized-text-field.tsx"
+export const LocalizedTextField = ({ children, field, hint, id, label, lang, source, ...props }: LocalizedTextFieldProps): JSX.Element => (
+  <Field data-invalid={isFieldInvalid(field)}>
+    <LocalizedFieldHeading fieldId={id} lang={lang}>
+      {label}
+    </LocalizedFieldHeading>
+    <Input
+      aria-describedby={localizedFieldDescribedBy(id)}
+      aria-invalid={isFieldInvalid(field)}
+      id={id}
+      lang={lang}
+      name={field.name}
+      onBlur={field.handleBlur}
+      onChange={(event) => {
+        field.handleChange(event.target.value)
+      }}
+      value={field.state.value ?? ""}
+      {...props}
+    />
+    {Boolean(hint) && <FieldDescription id={`${id}-hint`}>{hint}</FieldDescription>}
+    {source && <LocalizedFieldSource fieldId={id} lang={lang} source={source} />}
+    {children}
+  </Field>
+)
 ```
 
 - `data-invalid`、`aria-invalid`、エラー要素はすべて `isFieldInvalid(field)` を読み取ります。そのため、スクリーンリーダーがフィールドの無効を伝えるのはエラーが表示されるのとまったく同時で、訪問者がまだ入力している間に伝えることはありません。
@@ -91,13 +122,21 @@ return (
 - 入力は常に `aria-describedby` で自身のエラーの ID を参照します。エラー要素はフィールドが無効な間だけ描画され、存在しない要素への参照は何も説明しません。
 - エラーは `custom/validation-field-error.tsx` の `ValidationFieldError` で描画します。Zod のメッセージは翻訳キーなので、このコンポーネントはモジュールの `<table>.validations` 名前空間でキーを引き、`<MODULE>_VALIDATION_PARAMS` の数値を埋め込みます。
 
-```tsx
-<ValidationFieldError
-  id={`${id}-error`}
-  message={fieldErrorMessage(field.state.meta.errors)}
-  namespace="course.validations"
-  params={COURSE_VALIDATION_PARAMS}
-/>
+```tsx title="src/presentation/components/custom/admin/courses/course-field-error.tsx"
+export const CourseFieldError = ({ field, fieldId }: CourseFieldErrorProps): JSX.Element | undefined => {
+  if (!isFieldInvalid(field)) {
+    return
+  }
+
+  return (
+    <ValidationFieldError
+      id={`${fieldId}-error`}
+      message={fieldErrorMessage(field.state.meta.errors)}
+      namespace="course.validations"
+      params={COURSE_VALIDATION_PARAMS}
+    />
+  )
+}
 ```
 
 - `<input>`、`<label>`、`<button>` 要素を手書きせず、1 つのフォームの 1 つのフィールドを包むだけのラッパーコンポーネントも作りません。サイトの 1 つの部分の複数のフォームで共有するフィールドコンポーネントは、コース、記事、商品のフォームで使う `LocalizedTextField`、`LocalizedTextAreaField`、`OptionField` のように、1 つのファイルに置きます。テキストフィールドはエラーを子要素として受け取るので、各フォームは `CourseFieldError` のような自分のエラーを描画します。
@@ -114,12 +153,12 @@ shadcn の `Button` は `type="submit"` のボタンに `preventFocusOnPress` �
 
 サーバーが 1 つのフィールドを拒否した場合、そのエラーはトーストではなくそのフィールドの下に表示します。サインアップ、パスワードのリセット、設定のパスワードの各フォームは、既知のデータ漏洩に含まれるパスワードに対してこれを行い、`onSubmit` の中でミューテーションの `onError` から処理します。`sign-up-form.tsx` の例です。
 
-```tsx
-onError: (error) => {
-  if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
-    showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
-  }
-},
+```tsx title="src/presentation/components/custom/auth/sign-up-form.tsx"
+          onError: (error) => {
+            if (error.message === AUTH_ERRORS.PASSWORD_COMPROMISED) {
+              showFieldError({ fieldError: { controlId: "sign-up-password", field: "password", message: error.message }, form: formApi })
+            }
+          },
 ```
 
 - `src/integrations/tanstack-form/form.submit.ts` の `showFieldError` は、メッセージキーをフィールドの送信エラーとして保存し、`isFieldInvalid` がそれを表示するようにフィールドを離れた状態としてマークして、コントロールにフォーカスを移します。
@@ -138,7 +177,7 @@ onError: (error) => {
 
 ボタンを押したときにだけ保存するエディターは、変更が失われる前に確認します。記事、コース、レッスン、ニュースレターの号、事業者プロフィールのフォームがそうです。どれも `src/presentation/components/custom/admin/unsaved-changes-dialog.tsx` の `UnsavedChangesDialog` に自分のフォームを渡します。
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/course-form.tsx"
 <UnsavedChangesDialog form={form} />
 ```
 
@@ -153,16 +192,28 @@ onError: (error) => {
 
 すべてのテーブルは `src/presentation/components/custom/data-grid/data-grid.tsx` の `DataGrid` で、ページ内で直接使います。
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={ORDER_GRID_ID}
-  label={t("title")}
-  query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
-  search={t("filters.search")}
-  selectable
-/>
+```tsx title="src/routes/admin.orders.index.tsx"
+const OrdersPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.orders")
+  const columns = useOrderColumns()
+
+  return (
+    <div className={ADMIN_PAGE_CLASS}>
+      <PageHeader description={t("description")} title={t("title")} />
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        emptyDescription={t("emptyDescription")}
+        id={ORDER_GRID_ID}
+        label={t("title")}
+        query={(request) => getOrdersPageQuery(orderZodSchemas.getOrders.parse(request))}
+        search={t("filters.search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 props の一覧は[データグリッド](/docs/ui/data-grid#props)にあります。
@@ -173,14 +224,24 @@ props の一覧は[データグリッド](/docs/ui/data-grid#props)にありま�
 
 カラムセットは `custom/<feature>/<entity>-columns.tsx` にあるフックで、`createColumnHelper<DataGridFeatures, Row>()` で組み立てます。行の型はモジュールのインターフェース（`Order["listRow"]`）から取ります。フックは自分の翻訳と、絞り込みが選択肢として示すデータを読み込み、カラムをメモ化して返します。
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/payments/order-columns.tsx"
+const columnHelper = createColumnHelper<DataGridFeatures, OrderRow>()
+
 export const useOrderColumns = (): DataGridColumn<OrderRow>[] => {
   const t = useTranslations()
+  const discountLabel = useDiscountLabel()
 
   const { countries, discounts, products } = useSuspenseQuery(orderFiltersQuery).data
 
-  return useMemo(() => columnHelper.columns([...]), [countries, discounts, products, t])
-}
+  return useMemo(
+    () =>
+      columnHelper.columns([
+        columnHelper.accessor("placedAt", {
+          cell: ({ getValue, row }) => <OrderPlacedCell id={row.original.id} placedAt={getValue()} />,
+          header: t("pages.admin.orders.table.headers.placedAt"),
+          meta: { filter: { kind: DATA_GRID_FILTER.DATE_RANGE }, pinned: DATA_GRID_PIN.START },
+          size: ORDER_COLUMN_SIZES.placedAt,
+        }),
 ```
 
 - `header` は翻訳済みのラベルの文字列です。グリッドはメニュー、チップ、読み上げ、CSV のために、これをテキストとして必要とします。

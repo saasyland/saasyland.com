@@ -23,19 +23,22 @@ description: "すべてのロケールにメッセージの名前空間とキー
 1. すべてのロケールに `messages/<locale>/pages.<feature>.<page>.json` を作成します。ページの名前空間にはすべて `metadata.title` と `metadata.description` があり、`loadPageMetadata` がドキュメントの head のためにそれらを読み取り、アプリ名を `{appName}` として埋め込みます。
 2. ルートで宣言して読み込みます。
 
-```tsx
+```tsx title="src/routes/_site._marketing.terms.tsx"
 const NAMESPACE = "pages.legal.terms"
 
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.TERMS),
   pendingComponent: LegalPending,
   staticData: { namespaces: [NAMESPACE] },

@@ -21,7 +21,7 @@ Add or change a page or layout route with its path in ROUTES, its namespace, one
 - Order the options as the router infers them: `validateSearch`, `loaderDeps`, `context`, `beforeLoad`, `loader`, then `head`, and the rest alphabetically. Declare arrays and objects as constants above `createFileRoute`.
 - Build `validateSearch` as a `zod.object` of `searchText`, `searchFlag`, `searchParam` and `searchChoice` from `src/lib/search-params.ts`.
 - Give the route a `pendingComponent` from its area's `*-pending.tsx` that mirrors the page with `Skeleton`, its list lengths taken from the page's constants. A skeleton imports only skeletons, primitives and constants, never a form or the file that holds one.
-- Put a guard in the `beforeLoad` of the layout that owns the pages, such as `requirePermission(PERMISSION)` with the same `PERMISSION` in `staticData`, and keep every server function the page calls authorized on its own.
+- Put a guard in the `beforeLoad` of the layout that owns the pages, such as `requirePermission({ order: ["read"] })`, and keep every server function the page calls authorized on its own.
 - In a layout, declare `NAMESPACES` with every namespace its pages and their components need, and render an `<Outlet />` in `<Name>Layout`.
 - Add a menu entry to `src/data/navigation.ts` with its `to`, the full message key in `label`, kept in `messages/<locale>/navigation.<feature>.json`, and, in the console or the workspace, its icon.
 - Render dates, numbers and the time through the translations, not `new Date()` or the runtime's locale, so the server and the browser print the same text.

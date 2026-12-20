@@ -26,20 +26,22 @@ Cada tabla pertenece a un módulo de `src/modules/<table>/`. [Módulos](/docs/co
 
 D1 no tiene transacciones interactivas. Mantén una operación atómica con una única sentencia, como un upsert con `onConflictDoUpdate`, o agrupa sentencias con `db.batch`. Los casos de uso de listas paginadas obtienen una página y su total en un único batch (`src/modules/category/use-cases/get-categories.ts`):
 
-```ts
-const filter = matching(data)
-const [rows, totals] = await db.batch([
-  db
-    .select()
-    .from(category)
-    .where(filter)
-    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
-    .limit(data.pageSize)
-    .offset(data.pageIndex * data.pageSize),
-  db.select({ total: count() }).from(category).where(filter),
-])
+```ts title="src/modules/category/use-cases/get-categories.ts"
+  .handler(async ({ data }) => {
+    const filter = matching(data)
+    const [rows, totals] = await db.batch([
+      db
+        .select()
+        .from(category)
+        .where(filter)
+        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
+        .limit(data.pageSize)
+        .offset(data.pageIndex * data.pageSize),
+      db.select({ total: count() }).from(category).where(filter),
+    ])
 
-return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+  })
 ```
 
 El limitador de frecuencia de `src/modules/rate-limit/rate-limit.limiter.ts` lee los contadores que rechazan una petición, elimina un número acotado de contadores caducados y cuenta la petición con un upsert atómico por límite, todo en un único batch, de modo que las instancias del Worker comparten los mismos límites y una petición rechazada no escribe nada. `rateLimitBatch` devuelve estas sentencias para que quien lo llame añada su propia consulta al mismo batch; la API de licencias de la CLI añade la consulta de la licencia.

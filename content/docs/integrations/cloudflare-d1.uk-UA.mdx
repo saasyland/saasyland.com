@@ -26,20 +26,22 @@ Cloudflare D1 (SQLite) — це база даних застосунку, пр�
 
 D1 не підтримує інтерактивних транзакцій. Зберігайте атомарність операції за допомогою одного запиту, наприклад upsert з `onConflictDoUpdate`, або групуйте запити через `db.batch`. Сценарії використання посторінкових списків отримують сторінку та загальну кількість в одному пакеті (`src/modules/category/use-cases/get-categories.ts`):
 
-```ts
-const filter = matching(data)
-const [rows, totals] = await db.batch([
-  db
-    .select()
-    .from(category)
-    .where(filter)
-    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
-    .limit(data.pageSize)
-    .offset(data.pageIndex * data.pageSize),
-  db.select({ total: count() }).from(category).where(filter),
-])
+```ts title="src/modules/category/use-cases/get-categories.ts"
+  .handler(async ({ data }) => {
+    const filter = matching(data)
+    const [rows, totals] = await db.batch([
+      db
+        .select()
+        .from(category)
+        .where(filter)
+        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
+        .limit(data.pageSize)
+        .offset(data.pageIndex * data.pageSize),
+      db.select({ total: count() }).from(category).where(filter),
+    ])
 
-return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+  })
 ```
 
 Обмежувач частоти запитів у `src/modules/rate-limit/rate-limit.limiter.ts` читає лічильники, які відхиляють запит, видаляє обмежену кількість прострочених лічильників і рахує запит атомарним upsert для кожного ліміту, усе в одному пакеті, тож екземпляри Worker мають спільні ліміти, а відхилений запит нічого не записує. `rateLimitBatch` повертає ці інструкції, щоб викликач міг додати власний запит до того самого пакета; API ліцензій для CLI додає пошук ліцензії.

@@ -26,20 +26,22 @@ Chaque table appartient à un module de `src/modules/<table>/`. [Modules](/docs/
 
 D1 ne propose pas de transactions interactives. Gardez une opération atomique avec une seule instruction, comme un upsert avec `onConflictDoUpdate`, ou regroupez les instructions avec `db.batch`. Les cas d’usage de liste paginée récupèrent une page et son total dans un seul batch (`src/modules/category/use-cases/get-categories.ts`) :
 
-```ts
-const filter = matching(data)
-const [rows, totals] = await db.batch([
-  db
-    .select()
-    .from(category)
-    .where(filter)
-    .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
-    .limit(data.pageSize)
-    .offset(data.pageIndex * data.pageSize),
-  db.select({ total: count() }).from(category).where(filter),
-])
+```ts title="src/modules/category/use-cases/get-categories.ts"
+  .handler(async ({ data }) => {
+    const filter = matching(data)
+    const [rows, totals] = await db.batch([
+      db
+        .select()
+        .from(category)
+        .where(filter)
+        .orderBy(...data.sorting.map((sort) => (sort.desc ? desc : asc)(sortColumns[sort.id])), desc(category.createdAt), desc(category.id))
+        .limit(data.pageSize)
+        .offset(data.pageIndex * data.pageSize),
+      db.select({ total: count() }).from(category).where(filter),
+    ])
 
-return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+    return { rows, total: totals.reduce((sum, row) => sum + row.total, 0) }
+  })
 ```
 
 Le limiteur de débit de `src/modules/rate-limit/rate-limit.limiter.ts` lit les compteurs qui refusent une requête, supprime un nombre borné de compteurs expirés et compte la requête avec un upsert atomique par limite, le tout dans un seul batch, de sorte que les instances du Worker partagent les mêmes limites et qu’une requête refusée n’écrit rien. `rateLimitBatch` renvoie ces instructions pour qu’un appelant ajoute sa propre requête au même batch ; l’API de licence de la CLI y ajoute la lecture de la licence.

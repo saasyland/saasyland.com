@@ -26,7 +26,7 @@ metaTitle: "依存関係のルール：import とサーバーコード"
 - **バインディングとシークレット**は `cloudflare:workers` の `env` から取得し、サーバーコード、つまりサーバー専用モジュール、サーバー関数のハンドラー、およびそれらだけがインポートするヘルパーでのみ読み取ります。クライアントアセットが `cloudflare:workers` をインポートしている場合、`src/platform/build/verify-build.ts` がビルドを失敗させます。
 - **Worker のエントリー。** `src/server.ts` は、静的ファイルが応答しないすべてのリクエストで実行されます。`/_build/`、`/fonts/`、`/images/` 配下のファイル、`robots.txt`、`llms.txt`、そのほかのすべての静的ファイルは、Worker を実行せずに Cloudflare が配信し、`cloudflare.config.ts` の `htmlHandling: "none"` によって、すべてのページは Worker に任されます。そのため静的インポートを最小限に抑えています。`src/platform/worker/request-handlers.ts` で宣言する `REQUEST_HANDLERS` の各エントリーは、自分のパスの場合にだけハンドラーを動的 `import()` で読み込みます（[Worker とビルドが実行するもの](/docs/architecture/platform-layer#what-the-worker-and-the-build-run)）。`src/server.ts` も同じように、ハンドラーにもビルドのファイルにも応答されなかったリクエストの場合にだけ、移動したアドレスの表とともに `findMovedPage`（`src/lib/moved-pages.ts`）を読み込みます。また、`src/platform/app-response.ts` はプリレンダリング済みのファイルがないページの場合にだけ TanStack Start のハンドラーを読み込みます。
 
-```ts
+```ts title="src/integrations/drizzle-orm/drizzle.database.ts"
 import "@tanstack/react-start/server-only"
 
 import { env } from "cloudflare:workers"

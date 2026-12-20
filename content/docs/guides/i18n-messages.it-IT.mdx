@@ -23,19 +23,22 @@ Aggiungi la chiave allo stesso file in tutte le lingue, con la stessa struttura.
 1. Crea `messages/<locale>/pages.<feature>.<page>.json` in tutte le lingue. Ogni namespace di pagina ha `metadata.title` e `metadata.description`; `loadPageMetadata` li legge per l’intestazione del documento e li formatta con il nome dell’applicazione come `{appName}`.
 2. Dichiaralo e caricalo nella route:
 
-```tsx
+```tsx title="src/routes/_site._marketing.terms.tsx"
 const NAMESPACE = "pages.legal.terms"
 
 export const Route = createFileRoute("/_site/_marketing/terms")({
   component: TermsPage,
+
   loader: async ({ context }) => {
     const locale = getCurrentLocale()
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.TERMS),
   pendingComponent: LegalPending,
   staticData: { namespaces: [NAMESPACE] },

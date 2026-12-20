@@ -11,7 +11,7 @@ Toda página pública, toda página da documentação, todo post do blog e todas
 
 A spec executa o axe-core por meio de `@axe-core/playwright` com as regras A e AA da WCAG 2.0, 2.1 e 2.2 e as boas práticas do axe, usando os helpers de `e2e/fixtures/accessibility.ts`, que `checkout-funnel.spec.ts` também usa:
 
-```ts
+```ts title="e2e/fixtures/accessibility.ts"
 const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"]
 
 export const COLOR_SCHEMES = ["light", "dark"] as const

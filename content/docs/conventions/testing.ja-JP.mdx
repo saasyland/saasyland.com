@@ -23,7 +23,7 @@ metaDescription: "テストが属する Vitest のプロジェクト、インメ
 
 サーバー関数は、エクスポートされたオプションを通して呼び出します。そうすることで、テストが本物のミドルウェア、バリデーション、ハンドラーを実行します。`src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts` の例です。
 
-```ts
+```ts title="src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts"
 beforeEach(async () => {
   await seedCatalogue()
 })

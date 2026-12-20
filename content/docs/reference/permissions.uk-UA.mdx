@@ -41,7 +41,7 @@ metaDescription: "Ролі, декларації дозволів, які їм �
 
 Серверні функції використовують middleware, наприклад `authorized({ category: ["read"] })`. Інший код викликає `hasPermission`, як це роблять guard-функції маршрутів:
 
-```ts
+```ts title="src/integrations/better-auth/auth.routes.ts"
 export const requireAdmin = async (context: ProtectedRouteContext) => {
   const result = await requireSignedIn(context)
 

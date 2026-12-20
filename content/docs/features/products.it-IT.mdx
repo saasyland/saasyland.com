@@ -30,18 +30,21 @@ Quando Polar rifiuta la richiesta o non risponde, `getPolarProducts` registra l�
 
 `src/routes/admin.products.index.tsx` precarica `polarProductsQuery` e `productSalesQuery` e mostra `PolarProductGrid` (`custom/admin/products/polar-product-grid.tsx`), che unisce i due per ID del prodotto e passa le righe al `DataGrid` con `usePolarProductColumns` (`polar-product-columns.tsx`):
 
-```tsx
-<DataGrid
-  columns={columns}
-  data={rows}
-  empty={t("table.empty")}
-  emptyDescription={t("table.emptyDescription")}
-  id={POLAR_PRODUCT_GRID_ID}
-  label={t("title")}
-  rowActions={PolarProductActions}
-  search={t("table.search")}
-  selectable
-/>
+```tsx title="src/presentation/components/custom/admin/products/polar-product-grid.tsx"
+  return (
+    <DataGrid
+      columns={columns}
+      data={rows}
+      empty={t("table.empty")}
+      emptyDescription={t("table.emptyDescription")}
+      id={POLAR_PRODUCT_GRID_ID}
+      label={t("title")}
+      rowActions={PolarProductActions}
+      search={t("table.search")}
+      selectable
+    />
+  )
+}
 ```
 
 Le colonne sono il prodotto con la sua descrizione, i prezzi con il periodo di fatturazione, il numero di dispositivi che la sua chiave di licenza attiva, lo stato, le vendite, quanto hanno pagato gli acquirenti al netto dei rimborsi in ogni valuta e il suo ID Polar, collegato alla sua pagina nella dashboard di Polar. L’intero catalogo è nel browser, quindi la ricerca per nome, il filtro per stato, l’intervallo di vendite e l’ordinamento per nome, stato e vendite avvengono lì. Le caselle di controllo selezionano i prodotti da esportare in CSV.

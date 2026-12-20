@@ -19,17 +19,30 @@ metaDescription: "User management under /admin/users: a users grid filtered on t
 
 ## All users
 
-```tsx
-<DataGrid
-  columns={columns}
-  empty={t("empty")}
-  id={USER_GRID_ID}
-  label={t("label")}
-  query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
-  rowActions={UserActions}
-  search={t("search")}
-  selectable
-/>
+```tsx title="src/routes/admin.users.all.tsx"
+const UsersAllPage = (): JSX.Element => {
+  const t = useTranslations("pages.admin.users.table")
+  const columns = useUserColumns()
+
+  return (
+    <div className="flex min-h-0 w-full flex-1 flex-col gap-4">
+      <div className="flex justify-end">
+        <CreateUserDialog />
+      </div>
+
+      <DataGrid
+        columns={columns}
+        empty={t("empty")}
+        id={USER_GRID_ID}
+        label={t("label")}
+        query={(request) => getUsersPageQuery(userZodSchemas.getUsers.parse(request))}
+        rowActions={UserActions}
+        search={t("search")}
+        selectable
+      />
+    </div>
+  )
+}
 ```
 
 - `getUsersPageQuery` calls the `getUsers` server function (`src/modules/user/use-cases/get-users.ts`, permission `user: ["list"]`). `userZodSchemas.getUsers` validates the grid's request, and paging, sorting, the search and every filter run on the server.

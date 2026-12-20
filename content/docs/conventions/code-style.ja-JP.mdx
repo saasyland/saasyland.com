@@ -5,7 +5,7 @@ metaTitle: "リンターとチェックが強制するコードスタイル"
 metaDescription: "フォーマッター、リンター、コンパイラー、コメントチェックが強制するルール。リンクだけのコメント、抜け道の禁止、1 行の三項演算子、名前付きの定数。"
 ---
 
-`bun run check` は `bun run generate:cn`、`bun run generate:repository-facts`、`bun run check:comments`、`bun run check:i18n`、`bun run check:content`、`bun run check:docs-references`、`bun run check:docs-anchors`、`bun run check:glossary`、`bun run check:flows`、`bun run check:skills` を実行し、次に `vp check`、最後に `bun run check:types` を実行します。`vp check` は `vite.config.ts` と `tsconfig.json` の設定に従い、oxfmt によるフォーマット、oxlint によるリント、TypeScript による型チェックを一度に行います。CI も同じコマンドを実行します。`vp check` が型をチェックするのはリンターが読むファイルだけで、`e2e` のブラウザーテストは含まれません。そのため `check:types` が、`tsconfig.json` に含まれるすべてのファイルに対して `tsc --noEmit` を実行します。また `tsc --noEmit -p e2e` も実行します。Worker の `HTMLRewriter` の型は `Element` の DOM の `append`、`before`、`prepend` を置き換えてしまうため、`e2e/tsconfig.json` はブラウザーテストを DOM の型だけでチェックします。`remotion/` の Remotion プロジェクトは独自のパッケージをインストールし、`remotion.yml` で自身の型をチェックします。ここに好みの問題は何もありません。このページのルールに反するコードをツールが受け入れたとしても、レビューで却下されます。
+`bun run check` は <RepositoryFact name="checkSteps" /> をこの順序で実行します。各ステップが失敗する条件は[各チェックが強制すること](/docs/testing/checks)で説明しています。`vp check` は `vite.config.ts` と `tsconfig.json` の設定に従い、oxfmt によるフォーマット、oxlint によるリント、TypeScript による型チェックを一度に行います。CI も同じコマンドを実行します。`vp check` が型をチェックするのはリンターが読むファイルだけで、`e2e` のブラウザーテストは含まれません。そのため `check:types` が、`tsconfig.json` に含まれるすべてのファイルに対して `tsc --noEmit` を実行します。また `tsc --noEmit -p e2e` も実行します。Worker の `HTMLRewriter` の型は `Element` の DOM の `append`、`before`、`prepend` を置き換えてしまうため、`e2e/tsconfig.json` はブラウザーテストを DOM の型だけでチェックします。`remotion/` の Remotion プロジェクトは独自のパッケージをインストールし、`remotion.yml` で自身の型をチェックします。ここに好みの問題は何もありません。このページのルールに反するコードをツールが受け入れたとしても、レビューで却下されます。
 
 ## ツールが強制すること
 
@@ -100,7 +100,7 @@ const UNINSTALLED_POLAR_SDK_OPTIONAL_PEERS = [/^@opentelemetry\//u, "ioredis"]
 
 テストと `src/platform/testing` 以外では、値がないことは `undefined` で表し、`null` を値として書くことはありません。リンターが `null` を許すのは、API がそれを決めている箇所だけです。1 つは `null` になりうる値との比較で、null 許容のカラム（`course.outline.ts` の `entry.completedAt !== null`）がその例です。もう 1 つは React の DOM ref で、React は `ref` を `RefObject<T | null>` として型付けし、アンマウント時に `null` に戻すため、`useRef<HTMLElement>(null)` から始めます（`course-showcase.tsx`）。`null` を返す API を `?? undefined` で橋渡ししてはいけません。`code-style/no-undefined-fallback` がそれを失敗させます。先に入力をバリデーションして呼び出しが失敗しないようにするか、最初から `undefined` を返すパーサーを使います。よくあるのは検索パラメーターで、`src/lib/search-params.ts` の `searchParam(schema)` は、値がない場合や不正な場合に `undefined` を返します。
 
-```ts
+```ts title="src/integrations/better-auth/auth.zod.ts"
 export const authSearchSchema = zod.object({
   redirect: searchParam(callbackPathSchema),
 })
@@ -124,20 +124,17 @@ export const authSearchSchema = zod.object({
 const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
 ```
 
-## 三項演算子と早期リターン
+## 三項演算子と早期リターン [#ternaries-and-early-returns]
 
-三項演算子は、`course-form.tsx` の `{t(course ? "save" : "create")}` のように 1 行に収めます。それより長いものや、2 つの JSX のどちらかを選ぶ場合はすべて、早期リターン、`&&` 条件の組、または小さなコンポーネントにします。条件付きのクラスは `cn("base", { "classes": condition })` にします。`code-style/no-multiline-ternary` は、複数行にまたがるすべての三項演算子を失敗させます。行幅を超えて長くなったためにフォーマッターが改行したものも含みます。`src/routes/auth.reset-password.tsx` は、2 つの状態を 2 つの条件で描画しています。
+2 つの値や 2 つの JSX のどちらかを選ぶ場合は、`course-form.tsx` の `{t(course ? "save" : "create")}` のように、肯定のケースを先に書いた 1 行の三項演算子にします。表示するかしないかの JSX には、[React のドキュメント](https://react.dev/learn/conditional-rendering)と同じく `&&` を使います。1 行に収まらないものは、早期リターンか小さなコンポーネントにします。条件付きのクラスは `cn("base", { "classes": condition })` にします。`code-style/no-multiline-ternary` は、複数行にまたがるすべての三項演算子を失敗させます。行幅を超えて長くなったためにフォーマッターが改行したものも含みます。`src/routes/auth.reset-password.tsx` は、2 つのコンポーネントのどちらかを描画しています。
 
-```tsx
-{hasValidToken && <ResetPasswordForm token={token} />}
-{!hasValidToken && (
-  <>
-    <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
+```tsx title="src/routes/auth.reset-password.tsx"
+<div className="mt-10 flex flex-col gap-6">{hasValidToken ? <ResetPasswordForm /> : <ResetPasswordLinkInvalid />}</div>
 ```
 
 関数は特殊なケースで早期にリターンし、メインの処理はインデントせずに書きます。`src/modules/user/user.utils.ts` の `getUserStatus` がその例です。
 
-```ts
+```ts title="src/modules/user/user.utils.ts"
 export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
   if (row.banned) {
     return USER_STATUS.BANNED
@@ -165,7 +162,7 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
 
 `0` と `1` 以外の数値には名前を付けます（`COURSE_STALE_MS = 60_000`、`LESSON_PROGRESS_SAVE_INTERVAL_MS = 15_000`）。`0` と `1` は `.limit(1)`、`index + 1`、`toHaveBeenCalledTimes(1)` のようにリテラルで書きます。ただし、それ自体に意味がある場合は名前を付けます。プロセスの終了コードは `FAILURE_EXIT_CODE`、HTTP のバイト範囲の終端を含めるための値は `INCLUSIVE_END` です。ステータス、種別、アクセスレベル、ティア、ロール、プロバイダーのイベント値など、ドメインに属する値は `as const` オブジェクトとして一度だけ宣言し、テストやフィクスチャを含むあらゆる場所で名前で参照します。
 
-```ts
+```ts title="src/modules/course/course.constants.ts"
 export const COURSE_STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
@@ -239,12 +236,13 @@ const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonl
 
 単一の値を返すフックの呼び出しを先に書き、空行を挟んでから、分割代入するフックの結果をそれぞれ書きます。こうすると、コンポーネントが分解して取り出す値が独立したグループとして読めます。`src/presentation/components/custom/auth/sign-in-form.tsx` の例です。
 
-```tsx
-const t = useTranslations()
-const prefilledEmail = usePrefilledEmail()
+```tsx title="src/presentation/components/custom/auth/sign-in-form.tsx"
+export const SignInForm = (): JSX.Element => {
+  const t = useTranslations()
+  const prefilledEmail = usePrefilledEmail()
 
-const { isLastUsed } = useLastLoginMethod()
-const { failure, request: signInRequest } = useSignInRequest()
+  const { isLastUsed } = useLastLoginMethod()
+  const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 コンポーネントは `useTranslations` を 1 回だけ呼び出し、その結果を `t` と名付けます。理由は[翻訳とコンテンツ](/docs/conventions/translations)を参照してください。

@@ -33,7 +33,7 @@ root 名前空間は、`src/integrations/use-intl/i18n.messages.ts` でファイ
 
 コンポーネントは自分の名前空間を指定して `useTranslations` を 1 回だけ呼び出し、その結果を `t` と名付けます。
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/course-form.tsx"
 const t = useTranslations("pages.admin.courses.form")
 ```
 

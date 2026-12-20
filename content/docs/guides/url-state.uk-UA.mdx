@@ -11,7 +11,7 @@ metaDescription: "Зберігайте вкладки, режими перегл
 
 `validateSearch` отримує об'єкт zod, тож параметри пошуку маршруту типізуються й перевіряються в одному місці. Поля беруться з `src/lib/search-params.ts`: `searchText()` і `searchFlag()` дорівнюють `undefined`, коли значення немає, воно порожнє чи некоректне, тож відсутні значення ніколи не потрапляють в URL; `searchChoice({ choices, fallback })` повертається до одного з варіантів. `searchParam(schema)` застосовує те саме правило до будь-якої zod-схеми; маршрути розсилки читають `token` схемою токена з модуля. Некоректне значення ніколи не веде до сторінки помилки. З `src/integrations/better-auth/auth.zod.ts`:
 
-```tsx
+```tsx title="src/integrations/better-auth/auth.zod.ts"
 export const settingsSearchSchema = zod.object({
   error: searchText(),
   tab: searchChoice({ choices: SETTINGS_TABS, fallback: SETTINGS_TAB.PROFILE }),
@@ -24,7 +24,7 @@ export const settingsSearchSchema = zod.object({
 
 - У компоненті маршруту: `const { tab } = Route.useSearch()`.
 - Із селектором компонент перерендерюється лише тоді, коли змінюється вибране значення: `Route.useSearch({ select: (search) => search.tier })`.
-- У компоненті або хуку поза файлом маршруту: `getRouteApi("/auth/verify-email").useSearch()`, як у `src/hooks/use-verify-email-state.ts`. Маршрут також може передати перевірене значення як пропс, як `auth.reset-password.tsx` передає `token` у `ResetPasswordForm`.
+- У компоненті або хуку поза файлом маршруту: `getRouteApi("/auth/verify-email").useSearch()`, як у `src/hooks/use-verify-email-state.ts`. `ResetPasswordForm` так само читає свій `token`, тож сторінка не передає йому пропсів.
 - Решта адреси, наприклад шлях: `useLocation({ select: (location) => location.pathname })`. Як і селектор у `useSearch`, він рендерить знову лише тоді, коли змінюється вибране значення; `useRouterState` повертає весь стан маршрутизатора, тож лишається для того, що є тільки в ньому, наприклад статусу навігації.
 - Хук або компонент, який рендерять кілька маршрутів, як-от `useAuthRedirect`, `usePrefilledEmail` і `ConnectedAccountsCard`, і скелетон layout, що малюється до появи збігу сторінки, читають локацію й розбирають її параметри пошуку схемою сторінки, тож значення перевірене навіть на сторінці, чий маршрут його не оголошує, і збіг їм не потрібен: `useLocation({ select: (location) => authSearchSchema.parse(location.search).redirect })`.
 
@@ -39,8 +39,8 @@ export const settingsSearchSchema = zod.object({
 
 Компонент читає параметри пошуку через `Route.useSearch()`; loader, що залежить від параметра, оголошує його в `loaderDeps` і читає з `deps`. Ніколи не витрачайте токен з URL у loader, бо loader запускають попереднє завантаження, пошукові роботи й поштові сканери. Сторінки підтвердження й відписки від розсилки читають свій токен і діють лише тоді, коли відвідувач натискає кнопку:
 
-```tsx
-const { status, token } = Route.useSearch()
+```tsx title="src/routes/_site._marketing.newsletter.confirm.tsx"
+const { status, token = "" } = Route.useSearch()
 ```
 
 ## Мови та URL

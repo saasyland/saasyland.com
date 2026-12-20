@@ -8,11 +8,12 @@ metaDescription: "サーバー関数の隣に置くクエリとミューテー�
 
 ## クエリオプション
 
-```ts
+```ts title="src/modules/course/use-cases/get-course-editor.ts"
 export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   queryOptions({
     queryFn: () => getCourseEditor({ data: input }),
     queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
+    refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
     staleTime: COURSE_STALE_MS,
   })
 ```
@@ -57,16 +58,27 @@ export const starCountQuery = queryOptions({
 
 `src/router.tsx` の `getRouter()` は、リクエストごとに `src/integrations/tanstack-query/query.constants.ts` のキャッシュ時間で `QueryClient` を 1 つ作成します。ルーターは `defaultPreloadStaleTime` を `ROUTER_PRELOAD_STALE_TIME_MS` に設定し、`defaultStaleTime` は既定値のままにするため、データが新しいかどうかはこのキャッシュ時間だけで決まります。
 
-```ts
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      gcTime: QUERY_GC_TIME_MS,
-      retry: import.meta.env.SSR ? false : retryTransientFailures,
-      staleTime: QUERY_STALE_TIME_MS,
+```tsx title="src/router.tsx"
+export const getRouter = () => {
+  const startContext = getGlobalStartContext()
+
+  const onError = (error: Error): void => {
+    for (const handle of QUERY_ERROR_HANDLERS) {
+      void handle({ error, queryClient, router })
+    }
+  }
+
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        gcTime: QUERY_GC_TIME_MS,
+        retry: import.meta.env.SSR ? false : retryTransientFailures,
+        staleTime: QUERY_STALE_TIME_MS,
+      },
     },
-  },
-})
+    mutationCache: new MutationCache({ onError }),
+    queryCache: new QueryCache({ onError }),
+  })
 ```
 
 別の鮮度が必要なクエリは、その理由がわかる名前付きの定数で `staleTime` を設定します。`LESSON_PLAYBACK_STALE_MS`（<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />。署名付き再生 URL の有効期間内に収まる長さ）、GitHub のスター数には `STAR_COUNT_REFRESH_AFTER_MS`（テストビルドでは `starCountStaleTime` が `Infinity` にします）、デプロイ時にしか変わらない翻訳メッセージには `Infinity` を使います。モジュールレベルで `QueryClient` を作成してはいけません。サーバー上では、あるユーザーのデータが次のリクエストと共有されてしまいます。
@@ -75,15 +87,20 @@ const queryClient = new QueryClient({
 
 ## ローダーはプリフェッチし、コンポーネントは読み取る
 
-ページのローダーは、コンポーネントが読み取るクエリをプリフェッチします。レスポンスの最初の送信に必要なクエリは[ルートファイル](/docs/conventions/routes)で説明している 1 つの `Promise.all` の中で、残りはストリーミングされるように await せずにプリフェッチします（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。`src/routes/app.license.tsx` の例です。
+ページのローダーは、コンポーネントが読み取るクエリをプリフェッチします。レスポンスの最初の送信に必要なクエリは[ルートファイル](/docs/conventions/routes)で説明している 1 つの `Promise.all` の中で、残りはストリーミングされるように await せずにプリフェッチします（[ストリーミングされるセクション](/docs/conventions/routes#streamed-sections)）。あるクエリの結果が分からないと次のクエリを要求できないローダーは、`/app/license` のように、両方を順番に実行する関数を呼び出します。
 
-```ts
-context.queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
+```ts title="src/lib/license-summary.ts"
+export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
+  const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
+  if (hasIssuedKey(license)) {
+    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+  }
+}
 ```
 
 `staleTime: "static"` を指定すると、ローダーはキャッシュ済みのデータがあれば再取得せずにそれを返します。その後、コンポーネントが同じオプションを読み取り、クエリ自身の `staleTime` を適用します。
 
-```tsx
+```tsx title="src/presentation/components/custom/app/license-summary.tsx"
 const { license } = useSuspenseQuery(currentLicenseQuery).data
 ```
 
@@ -91,8 +108,8 @@ const { license } = useSuspenseQuery(currentLicenseQuery).data
 
 ただし、`"static"` の読み取りは無効化も無視します。ミューテーションがデータを無効化した後でもキャッシュ済みのデータを返し、新しいデータはコンポーネントが再取得したときに初めて届きます。そのため、訪問者が直前に行った操作より古いデータを決して表示してはいけないページや、タイトルや 404 の応答のためにローダー自身がデータを必要とする場合は、代わりにクエリ自身の `staleTime` のままでクエリを await します。コースのページと管理画面のコースエディターはこの方法を取っています。レッスンを完了したりエディターで保存したりした後は、次の画面に更新後のカリキュラムを表示しなければならないためです。
 
-```ts
-context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound)
+```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
+      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
 ```
 
 - ローダーがプリフェッチしたデータには `useSuspenseQuery` を使い、`useQuery` は HTML が数を含まずに届いたときだけ取得する `useStarCount` のスター数のように、ページをブロックせずに後から届いてもよいデータにだけ使います。ローダーがストリーミングするクエリは、必ず `Suspense` 境界の中で `useSuspenseQuery` を使って読み取ります。`useQuery` で読み取ると、サーバーではデータなしで、ブラウザーではデータ付きでレンダリングされてしまいます。
@@ -103,15 +120,20 @@ context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(re
 
 コンポーネントはミューテーションオプションを `useMutation` に展開し、自分のコールバックだけを追加します。書き込みが成功したら、モジュールのプレフィックスを無効化してからフィードバックを表示します。
 
-```tsx
-const update = useMutation({
-  ...updateLessonMutation,
+```tsx title="src/hooks/use-lesson-form.ts"
+export const useLessonForm = (lesson: Course["editorLesson"]) => {
+  const t = useTranslations("pages.admin.courses.lessonEditor")
+  const queryClient = useQueryClient()
+  const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
 
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-    toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
-  },
-})
+  const update = useMutation({
+    ...updateLessonMutation,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
+      toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
+    },
+  })
 ```
 
 - 変更されたデータを表示するすべての画面をカバーする、最も狭いプレフィックスを無効化します。チャプターとレッスンのミューテーションは `COURSE_QUERY_KEYS.ALL` を無効化します。コースエディターと公開のコースページの両方がそれらを表示するためです。`useLessonProgress` は、レッスンが完了したときにだけ、`COURSE_QUERY_KEYS.DETAIL` のみを無効化します。

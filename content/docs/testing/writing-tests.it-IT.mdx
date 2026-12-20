@@ -10,36 +10,50 @@ Dai a ogni test il nome del suo file sorgente: `category.zod.ts` è coperto da `
 
 ## Testa un caso d’uso [#test-a-use-case]
 
-Versione ridotta di `src/modules/category/use-cases/__test__/create-category.test.ts`:
+Da `src/modules/category/use-cases/__test__/create-category.test.ts`:
 
-```ts
-import { afterEach, describe, expect, it, vi } from "vite-plus/test"
-
-import { executeMutation } from "~/src/platform/testing/lib/query"
-import { signInAs } from "~/src/platform/testing/lib/session"
-
-import { ROLE_CODES } from "~/src/integrations/better-auth/auth.access"
-
-import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
-import { CATEGORY_KIND } from "~/src/modules/category/category.constants"
-import { createCategoryMutation } from "~/src/modules/category/use-cases/create-category"
-
+```ts title="src/modules/category/use-cases/__test__/create-category.test.ts"
 afterEach(() => {
   vi.restoreAllMocks()
 })
 
 describe("create-category", () => {
+  it("creates a category for admins", async () => {
+    expect.hasAssertions()
+    signInAs({ role: ROLE_CODES.ADMIN })
+
+    await expect(
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
+      }),
+    ).resolves.toMatchObject(dbMocks.dbRow)
+
+    expect(dbMocks.insertMock).toHaveBeenCalledOnce()
+    expect(auth.api.getSession).toHaveBeenCalledOnce()
+  })
+
   it("returns a domain error when the caller is not an admin", async () => {
+    expect.hasAssertions()
     signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(
-      executeMutation({ options: createCategoryMutation, variables: { kind: CATEGORY_KIND.CATEGORY, name: "SaaS Plans" } }),
+      executeMutation({
+        options: createCategoryMutation,
+        variables: {
+          kind: dbMocks.dbRow.kind,
+          name: "SaaS Plans",
+        },
+      }),
     ).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 })
 ```
 
-Testa ogni esito di un caso d’uso: successo, ogni codice di `AppError`, sessione mancante e permesso mancante. I valori di dominio e i codici di errore provengono dalle loro costanti (`CATEGORY_KIND`, `ERROR_CODES`), mai da stringhe ripetute.
+Testa ogni esito di un caso d’uso: successo, ogni codice di `AppError`, sessione mancante e permesso mancante. I valori di dominio e i codici di errore provengono dalle loro costanti (`ROLE_CODES`, `ERROR_CODES`), mai da stringhe ripetute.
 
 ## Testa con Resend e Polar
 

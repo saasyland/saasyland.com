@@ -108,7 +108,7 @@ Lighthouse 13.7, build z `bun run build:test` za proxy HTTP/2 z kompresją, sied
 
 Tylko `src/presentation/styles/globals.css` uruchamia Tailwind. Arkusze stylów tras, takie jak `docs.css` i `typeset.css`, to zwykły CSS, a własne style Fumadocs trafiają przez `globals.css`:
 
-```css
+```css title="src/presentation/styles/globals.css"
 @import "@fumadocs/base-ui/css/shadcn.css";
 @import "@fumadocs/base-ui/css/preset.css";
 ```

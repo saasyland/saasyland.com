@@ -8,11 +8,12 @@ Les données parviennent à un écran via TanStack Query. Un cas d’usage expor
 
 ## Options de query
 
-```ts
+```ts title="src/modules/course/use-cases/get-course-editor.ts"
 export const courseEditorQuery = (input: Course["getCourseEditor"]) =>
   queryOptions({
     queryFn: () => getCourseEditor({ data: input }),
     queryKey: [...COURSE_QUERY_KEYS.EDITOR, input.courseId],
+    refetchInterval: (query) => (awaitsEncoder(query.state.data) ? VIDEO_UPLOAD_POLL_MS : false),
     staleTime: COURSE_STALE_MS,
   })
 ```
@@ -57,16 +58,27 @@ Les traductions (`messagesQueryOptions`), le nombre d’étoiles GitHub (`starCo
 
 `getRouter()` dans `src/router.tsx` crée un `QueryClient` par requête avec les durées de cache de `src/integrations/tanstack-query/query.constants.ts`. Le routeur fixe `defaultPreloadStaleTime` à `ROUTER_PRELOAD_STALE_TIME_MS` et laisse `defaultStaleTime` à sa valeur par défaut, si bien que seules ces durées de cache décident de ce qui est frais :
 
-```ts
-const queryClient = new QueryClient({
-  defaultOptions: {
-    queries: {
-      gcTime: QUERY_GC_TIME_MS,
-      retry: import.meta.env.SSR ? false : retryTransientFailures,
-      staleTime: QUERY_STALE_TIME_MS,
+```tsx title="src/router.tsx"
+export const getRouter = () => {
+  const startContext = getGlobalStartContext()
+
+  const onError = (error: Error): void => {
+    for (const handle of QUERY_ERROR_HANDLERS) {
+      void handle({ error, queryClient, router })
+    }
+  }
+
+  const queryClient = new QueryClient({
+    defaultOptions: {
+      queries: {
+        gcTime: QUERY_GC_TIME_MS,
+        retry: import.meta.env.SSR ? false : retryTransientFailures,
+        staleTime: QUERY_STALE_TIME_MS,
+      },
     },
-  },
-})
+    mutationCache: new MutationCache({ onError }),
+    queryCache: new QueryCache({ onError }),
+  })
 ```
 
 Une query qui a besoin d’une autre fraîcheur définit `staleTime` avec une constante nommée qui en dit la raison : `LESSON_PLAYBACK_STALE_MS` (<RepositoryFact name="lessonPlaybackStaleHours" unit="hour" />, dans la durée de vie d’une URL de lecture signée), `STAR_COUNT_REFRESH_AFTER_MS` pour le nombre d’étoiles GitHub (`starCountStaleTime` le remplace par `Infinity` dans le build de test), `Infinity` pour les messages de traduction, qui ne changent qu’avec un déploiement. Ne créez jamais de `QueryClient` au niveau du module ; côté serveur, il partagerait les données d’un utilisateur avec la requête suivante.
@@ -75,15 +87,20 @@ Dans le navigateur, une requête qui échoue n’est relancée que si l’échec
 
 ## Les loaders préchargent, les composants lisent
 
-Le loader d’une page précharge les queries que lisent ses composants : celles dont la première partie de la réponse a besoin à l’intérieur de l’unique `Promise.all` décrit dans [Fichiers de route](/docs/conventions/routes), et les autres sans les attendre, pour qu’elles arrivent en streaming ([Sections en streaming](/docs/conventions/routes#streamed-sections)). Extrait de `src/routes/app.license.tsx` :
+Le loader d’une page précharge les queries que lisent ses composants : celles dont la première partie de la réponse a besoin à l’intérieur de l’unique `Promise.all` décrit dans [Fichiers de route](/docs/conventions/routes), et les autres sans les attendre, pour qu’elles arrivent en streaming ([Sections en streaming](/docs/conventions/routes#streamed-sections)). Un loader qui doit connaître le résultat d’une query avant de demander la suivante appelle une fonction qui fait les deux dans l’ordre, comme `/app/license` :
 
-```ts
-context.queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
+```ts title="src/lib/license-summary.ts"
+export const loadLicenseSummary = async ({ queryClient }: { readonly queryClient: QueryClient }): Promise<void> => {
+  const { license } = await queryClient.query({ ...currentLicenseQuery, staleTime: "static" })
+  if (hasIssuedKey(license)) {
+    void queryClient.query({ ...licenseActivationsQuery(license), staleTime: "static" }).catch(noop)
+  }
+}
 ```
 
 `staleTime: "static"` fait renvoyer au loader les données en cache au lieu de les récupérer à nouveau. Le composant lit ensuite les mêmes options et applique le `staleTime` propre à la query :
 
-```tsx
+```tsx title="src/presentation/components/custom/app/license-summary.tsx"
 const { license } = useSuspenseQuery(currentLicenseQuery).data
 ```
 
@@ -91,8 +108,8 @@ Naviguer vers une page dont les données sont déjà en cache l’affiche donc i
 
 Une lecture `"static"` ignore aussi l’invalidation : elle renvoie les données en cache même après qu’une mutation les a invalidées, et les données fraîches n’arrivent qu’une fois que le composant relance la query. Un loader attend donc plutôt la query avec le `staleTime` propre à celle-ci lorsque la page ne doit jamais montrer de données antérieures à une action que le visiteur vient d’effectuer, ou lorsque le loader a lui-même besoin des données, pour le titre ou pour répondre 404. Les pages de cours et l’éditeur de cours de l’administration procèdent ainsi, car terminer une leçon ou enregistrer dans l’éditeur doit afficher le programme mis à jour sur l’écran suivant :
 
-```ts
-context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound)
+```tsx title="src/routes/_site._marketing.courses.$course.index.tsx"
+      context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(rethrowAsNotFound),
 ```
 
 - Utilisez `useSuspenseQuery` pour les données que le loader a préchargées, et `useQuery` uniquement pour des données qui peuvent arriver plus tard sans bloquer la page, comme le nombre d’étoiles dans `useStarCount`, qui ne le demande que si le HTML de la page est arrivé sans lui. Une query que le loader diffuse en streaming se lit toujours avec `useSuspenseQuery` dans une frontière `Suspense` ; lue avec `useQuery`, elle serait rendue sans ses données sur le serveur et avec elles dans le navigateur.
@@ -103,15 +120,20 @@ context.queryClient.query(courseQuery({ locale, slug: params.course })).catch(re
 
 Un composant étale les options de mutation dans `useMutation` et n’ajoute que ses propres callbacks. Après une écriture réussie, il invalide le préfixe du module, puis donne un retour à l’utilisateur :
 
-```tsx
-const update = useMutation({
-  ...updateLessonMutation,
+```tsx title="src/hooks/use-lesson-form.ts"
+export const useLessonForm = (lesson: Course["editorLesson"]) => {
+  const t = useTranslations("pages.admin.courses.lessonEditor")
+  const queryClient = useQueryClient()
+  const refuseTakenSlug = useSlugConflict({ controlId: "lesson-slug", message: "lessonSlugTaken" })
 
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
-    toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
-  },
-})
+  const update = useMutation({
+    ...updateLessonMutation,
+
+    onSuccess: async () => {
+      await queryClient.invalidateQueries({ queryKey: COURSE_QUERY_KEYS.ALL })
+      toast.success(t("saved"), { id: LESSON_SAVED_TOAST_ID })
+    },
+  })
 ```
 
 - Invalidez le préfixe le plus étroit qui couvre chaque écran affichant les données modifiées. Les mutations des chapitres et des leçons invalident `COURSE_QUERY_KEYS.ALL`, car l’éditeur de cours et les pages publiques des cours les affichent. `useLessonProgress` n’invalide que `COURSE_QUERY_KEYS.DETAIL`, et seulement lorsqu’une leçon est terminée.

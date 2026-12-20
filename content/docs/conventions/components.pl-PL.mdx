@@ -74,7 +74,7 @@ Layout, który dostaje `locale` tylko po to, żeby przekazać je polu wyszukiwan
 
 `src/presentation/components/custom/admin/courses/chapter-dialog.tsx` to typowy plik:
 
-```tsx
+```tsx title="src/presentation/components/custom/admin/courses/chapter-dialog.tsx"
 const route = getRouteApi("/admin/courses/$courseId")
 
 interface ChapterDialogProps {
@@ -95,7 +95,7 @@ export const ChapterDialog = ({ chapter, isOpen, onOpenChange }: ChapterDialogPr
 - Właściwości są `readonly`, w interfejsie `<Name>Props` nad komponentem lub bezpośrednio w sygnaturze, gdy jest tylko jedna właściwość, a ich typy wychodzą od typów Reacta, jak opisuje następna sekcja.
 - Najpierw idą hooki, w kolejności i z odstępami opisanymi na stronie [Styl kodu](/docs/conventions/code-style), potem lokalne callbacki, a potem JSX.
 - Komponent sam nie wywołuje żadnego efektu. Efekt mieszka w hooku `src/hooks/use-*.ts` nazwanym od zewnętrznego systemu, z którym synchronizuje, jak radzi react.dev w [Reusing Logic with Custom Hooks](https://react.dev/learn/reusing-logic-with-custom-hooks), a komponent wywołuje ten hook. `ref` jest propem, nigdy `forwardRef`. `no-restricted-imports` odrzuca `useEffect`, `useLayoutEffect` i `useInsertionEffect` poza `src/hooks/`, a `forwardRef` wszędzie. `code-style/effect-external-system` pozwala potem uruchomić efekt tylko w pliku, który `EFFECT_SYSTEMS` w `src/platform/lint/effect-systems.ts` wymienia z tym systemem, i wymaga, by zwracał funkcję sprzątającą, chyba że wpis mówi, że nie ma czego cofać. `react/set-state-in-effect` i `react/no-deriving-state-in-effects`, które włączają kategorie `correctness` i `perf`, odrzucają setter stanu wywołany synchronicznie w ciele efektu. `code-style/dom-only-refs` odrzuca `useRef` w `src/presentation/`, którego typ nie jest elementem DOM, więc wartość czytana tylko przez funkcje obsługi zdarzeń mieszka w hooku w `src/hooks/`.
-- Wybór między dwoma fragmentami JSX to para warunków `&&` lub wczesny powrót, nigdy wielowierszowy operator trójargumentowy.
+- Wybór między dwoma fragmentami JSX to jednowierszowy operator trójargumentowy, a JSX, który jest albo go nie ma, używa `&&`; wszystko, co dłuższe, to wczesny powrót lub mały komponent ([Operatory trójargumentowe](/docs/conventions/code-style#ternaries-and-early-returns)).
 
 ## Właściwości wychodzą od typów Reacta [#props-come-from-reacts-types]
 
@@ -129,11 +129,11 @@ Przewodniki Reacta wyznaczają granice, których pilnuje ta sekcja: [You Might N
 
 Stylowanie to klasy narzędziowe Tailwind w `className`. Klasy warunkowe podaje się przez `cn` z `~/src/lib/cn` w składni obiektowej, nigdy z operatorem trójargumentowym wewnątrz wywołania:
 
-```tsx
-className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
-  "border-border focus-within:border-foreground": !isInvalid,
-  "border-destructive": isInvalid,
-})}
+```tsx title="src/presentation/components/custom/newsletter/newsletter-form.tsx"
+                className={cn("flex items-center gap-4 border-b transition-colors duration-200 ease-exp", {
+                  "border-border focus-within:border-foreground": !isInvalid,
+                  "border-destructive": isInvalid,
+                })}
 ```
 
 Wybór jednej z dwóch opcji to dwa wpisy, z których drugi jest zanegowany, jak w powyższym `newsletter-form.tsx`. Klucze mogą być obliczane: `curriculum-lessons.tsx` zapisuje `[CURRICULUM_CLASSES.COMPACT_ROW]: compact`. Długi ciąg klas używany w pliku więcej niż raz staje się stałą w tym pliku, np. `LINK_CLASSNAME` w `src/presentation/components/custom/navigation/footer.tsx`. Ciągi klas, które współdzieli kilka plików, trafiają do `src/presentation/theme/`, jak `SECTION_CLASSES` w `layout.ts`, a styl, który współdzieli kilka elementów jednego rodzaju, jest komponentem z wariantami `cva`, jak `CtaLink` i `ctaVariants` w `cta-link.tsx`. Element, który powtarza długa lista, nigdy nie ma własnego długiego ciągu klas: element otaczający listę styluje wszystkie pozycje naraz dowolnym wariantem, tak jak `ChangelogDays` w `changelog-days.tsx` robi to z `[&_li>a[aria-label]]:`, bo ciąg klas na każdej pozycji powtarza się w HTML-u ([Wydajność](/docs/conventions/performance/page-size#a-long-list-styles-its-items-from-the-container)).

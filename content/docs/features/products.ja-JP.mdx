@@ -30,18 +30,21 @@ Polar がリクエストを拒否するか失敗すると、`getPolarProducts` �
 
 `src/routes/admin.products.index.tsx` は `polarProductsQuery` と `productSalesQuery` を事前に読み込み、`PolarProductGrid`（`custom/admin/products/polar-product-grid.tsx`）を表示します。これは両者を製品 ID で結び付け、その行を `usePolarProductColumns`（`polar-product-columns.tsx`）を使った `DataGrid` に渡します。
 
-```tsx
-<DataGrid
-  columns={columns}
-  data={rows}
-  empty={t("table.empty")}
-  emptyDescription={t("table.emptyDescription")}
-  id={POLAR_PRODUCT_GRID_ID}
-  label={t("title")}
-  rowActions={PolarProductActions}
-  search={t("table.search")}
-  selectable
-/>
+```tsx title="src/presentation/components/custom/admin/products/polar-product-grid.tsx"
+  return (
+    <DataGrid
+      columns={columns}
+      data={rows}
+      empty={t("table.empty")}
+      emptyDescription={t("table.emptyDescription")}
+      id={POLAR_PRODUCT_GRID_ID}
+      label={t("title")}
+      rowActions={PolarProductActions}
+      search={t("table.search")}
+      selectable
+    />
+  )
+}
 ```
 
 列は、説明付きの製品、請求期間付きの価格、ライセンスキーで有効化できる端末の台数、ステータス、販売数、通貨ごとの返金後の支払額、そして Polar のダッシュボードにある製品ページへのリンク付きの Polar ID です。カタログ全体がブラウザーにあるため、名前での検索、ステータスでの絞り込み、販売数の範囲指定、名前・ステータス・販売数での並べ替えはブラウザー側で行います。チェックボックスで製品を選択して CSV にエクスポートできます。

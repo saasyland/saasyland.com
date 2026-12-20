@@ -10,7 +10,7 @@ Un caso de uso es una operación sobre una tabla. Vive en `src/modules/<table>/u
 
 `src/modules/category/use-cases/create-category.ts`:
 
-```ts
+```ts title="src/modules/category/use-cases/create-category.ts"
 import { mutationOptions } from "@tanstack/react-query"
 import { createServerFn } from "@tanstack/react-start"
 import { v7 } from "uuid"
@@ -18,7 +18,7 @@ import { v7 } from "uuid"
 import { authorized } from "~/src/integrations/better-auth/auth.middleware"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
-import { CATEGORY_ICON, CATEGORY_MUTATION_KEYS, CATEGORY_VISIBILITY } from "~/src/modules/category/category.constants"
+import { CATEGORY_MUTATION_KEYS } from "~/src/modules/category/category.constants"
 import { category } from "~/src/modules/category/category.schema"
 import type { Category } from "~/src/modules/category/category.types"
 import { categoryZodSchemas } from "~/src/modules/category/category.zod"
@@ -29,14 +29,7 @@ export const createCategory = createServerFn({ method: "POST" })
   .handler(({ data }) =>
     db
       .insert(category)
-      .values({
-        description: data.description ?? "",
-        icon: data.icon ?? CATEGORY_ICON.FOLDER_OPEN,
-        id: v7(),
-        kind: data.kind,
-        name: data.name,
-        visibility: data.visibility ?? CATEGORY_VISIBILITY.PUBLIC,
-      })
+      .values({ ...data, id: v7() })
       .returning()
       .get(),
   )
@@ -56,7 +49,7 @@ export const createCategoryMutation = mutationOptions({
 
 Las queries exportan opciones cuya clave contiene la entrada validada, de modo que cada página o filtro tiene su propia entrada en la caché (`src/modules/category/use-cases/get-categories.ts`):
 
-```ts
+```ts title="src/modules/category/use-cases/get-categories.ts"
 export const getCategoriesPageQuery = (input: Category["getCategories"] = {}) =>
   queryOptions({
     queryFn: () => getCategories({ data: input }),
@@ -72,10 +65,17 @@ Precarga la query en el `Promise.all` del loader de la ruta con `context.queryCl
 
 Para los fallos esperados, lanza `AppError` con un código de `src/modules/_core/constants/errors.ts`:
 
-```ts
-if (!row) {
-  throw new AppError(ERROR_CODES.NOT_FOUND)
-}
+```ts title="src/modules/course/use-cases/update-course.ts"
+  .handler(async ({ data }) => {
+    const { courseId, ...fields } = data
+    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
+
+    if (!row) {
+      throw new AppError(ERROR_CODES.NOT_FOUND)
+    }
+
+    return row
+  })
 ```
 
 La tabla de errores de [Funciones de servidor y errores](/docs/conventions/server-functions) enumera cada código con el caso en que se lanza y explica qué envía el middleware al navegador.
@@ -84,20 +84,30 @@ La tabla de errores de [Funciones de servidor y errores](/docs/conventions/serve
 
 Expande las opciones exportadas en `useMutation`, traduce los errores con `useErrorMessage` e invalida las queries del módulo al terminar con éxito (`src/presentation/components/custom/admin/users/delete-user-dialog.tsx`):
 
-```tsx
-const queryClient = useQueryClient()
-const errorMessage = useErrorMessage()
+```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
+export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
+  const t = useTranslations("pages.admin.users.actions")
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  const matchRoute = useMatchRoute()
+  const errorMessage = useErrorMessage()
 
-const deleteUser = useMutation({
-  ...deleteUserMutation,
-  onError: (error) => {
-    toast.error(errorMessage(error))
-  },
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
-    toast.success(t("feedback.deleteSuccess"))
-  },
-})
+  const deleteUser = useMutation({
+    ...deleteUserMutation,
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+
+    onSuccess: async () => {
+      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+        await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
+      }
+
+      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      toast.success(t("feedback.deleteSuccess"))
+    },
+  })
 ```
 
 `useErrorMessage` asigna las claves de error de autenticación a `auth.errors.<key>`, los códigos de error a `errors.codes.<CODE>` y todo lo desconocido a `errors.codes.INTERNAL_ERROR`. Invalida solo los módulos cuyos datos cambia la mutation.

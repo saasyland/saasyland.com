@@ -5,7 +5,7 @@ metaTitle: "Стиль коду: правила лінтера й перевір
 metaDescription: "Що забезпечують форматер, лінтер і компілятор: коментарі лише як посилання, жодних обхідних шляхів, однорядкові тернарні оператори та іменовані константи."
 ---
 
-`bun run check` запускає `bun run generate:cn`, `bun run generate:repository-facts`, `bun run check:comments`, `bun run check:i18n`, `bun run check:content`, `bun run check:docs-references`, `bun run check:docs-anchors`, `bun run check:glossary`, `bun run check:flows` і `bun run check:skills`, потім `vp check`, який за один прохід форматує код через oxfmt, лінтить через oxlint і перевіряє типи через TypeScript з конфігурацією з `vite.config.ts` і `tsconfig.json`, а наостанок `bun run check:types`. CI запускає ту саму команду. `vp check` перевіряє типи лише у файлах, які читає його лінтер, і браузерні тести в `e2e` до них не входять, тому `check:types` запускає `tsc --noEmit` для кожного файлу, який охоплює `tsconfig.json`. Також він запускає `tsc --noEmit -p e2e`: `e2e/tsconfig.json` перевіряє браузерні тести лише з типами DOM, бо типи `HTMLRewriter` з Worker замінили б в `Element` методи DOM `append`, `before` і `prepend`. Проєкт Remotion у `remotion/` встановлює власні пакети й сам перевіряє свої типи в `remotion.yml`. Ніщо тут не є справою смаку: якщо інструменти пропускають код, що порушує правило з цієї сторінки, його відхиляють на рев’ю.
+`bun run check` запускає <RepositoryFact name="checkSteps" /> у цьому порядку; на сторінці [Що вимагає кожна перевірка](/docs/testing/checks) сказано, коли кожен крок завершується помилкою. `vp check` за один прохід форматує код через oxfmt, лінтить через oxlint і перевіряє типи через TypeScript з конфігурацією з `vite.config.ts` і `tsconfig.json`. CI запускає ту саму команду. `vp check` перевіряє типи лише у файлах, які читає його лінтер, і браузерні тести в `e2e` до них не входять, тому `check:types` запускає `tsc --noEmit` для кожного файлу, який охоплює `tsconfig.json`. Також він запускає `tsc --noEmit -p e2e`: `e2e/tsconfig.json` перевіряє браузерні тести лише з типами DOM, бо типи `HTMLRewriter` з Worker замінили б в `Element` методи DOM `append`, `before` і `prepend`. Проєкт Remotion у `remotion/` встановлює власні пакети й сам перевіряє свої типи в `remotion.yml`. Ніщо тут не є справою смаку: якщо інструменти пропускають код, що порушує правило з цієї сторінки, його відхиляють на рев’ю.
 
 ## Що забезпечують інструменти
 
@@ -100,7 +100,7 @@ const UNINSTALLED_POLAR_SDK_OPTIONAL_PEERS = [/^@opentelemetry\//u, "ioredis"]
 
 Поза тестами й `src/platform/testing` відсутнє значення — це `undefined`, а `null` ніколи не записують як значення. Лінтер дозволяє його там, де його вимагає API: у порівнянні зі значенням, яке може бути `null`, наприклад зі стовпцем, що допускає NULL (`entry.completedAt !== null` у `course.outline.ts`), і в ref React для DOM-елемента, який починається з `useRef<HTMLElement>(null)`, бо React типізує `ref` як `RefObject<T | null>` і повертає його до `null` під час демонтування (`course-showcase.tsx`). Ніколи не перетворюйте результат API, що повертає `null`, через `?? undefined`; `code-style/no-undefined-fallback` відхиляє такий код. Спершу валідуйте вхідні дані, щоб виклик не міг завершитися невдачею, або використайте парсер, який уже повертає `undefined`. Найчастіший випадок — параметри пошуку, і `searchParam(schema)` з `src/lib/search-params.ts` повертає `undefined` для відсутнього або некоректного значення:
 
-```ts
+```ts title="src/integrations/better-auth/auth.zod.ts"
 export const authSearchSchema = zod.object({
   redirect: searchParam(callbackPathSchema),
 })
@@ -124,20 +124,17 @@ export const authSearchSchema = zod.object({
 const { httpOnly = false, maxAge = ONE_YEAR_IN_SECONDS, path = DEFAULT_PATH, sameSite = DEFAULT_SAME_SITE } = options
 ```
 
-## Тернарні оператори та ранні повернення
+## Тернарні оператори та ранні повернення [#ternaries-and-early-returns]
 
-Тернарний оператор має вміщуватися в один рядок, як-от `{t(course ? "save" : "create")}` у `course-form.tsx`. Усе довше, а також кожен вибір між двома фрагментами JSX, стає раннім поверненням, парою умов `&&` або невеликим компонентом; умовний клас стає `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` відхиляє кожен тернарний оператор, що займає кілька рядків, зокрема той, який розбив форматер, бо той переріс ширину рядка. `src/routes/auth.reset-password.tsx` рендерить два свої стани двома умовами:
+Вибір між двома значеннями чи двома фрагментами JSX — це тернарний оператор в один рядок, де позитивний випадок стоїть першим, як-от `{t(course ? "save" : "create")}` у `course-form.tsx`, а фрагмент JSX, який або є, або його немає, використовує `&&`, як у [документації React](https://react.dev/learn/conditional-rendering). Усе, що довше за один рядок, стає раннім поверненням або невеликим компонентом; умовний клас стає `cn("base", { "classes": condition })`. `code-style/no-multiline-ternary` відхиляє кожен тернарний оператор, що займає кілька рядків, зокрема той, який розбив форматер, бо той переріс ширину рядка. `src/routes/auth.reset-password.tsx` рендерить один із двох компонентів:
 
-```tsx
-{hasValidToken && <ResetPasswordForm token={token} />}
-{!hasValidToken && (
-  <>
-    <p className="text-body text-pretty text-destructive">{t("form.invalidToken")}</p>
+```tsx title="src/routes/auth.reset-password.tsx"
+<div className="mt-10 flex flex-col gap-6">{hasValidToken ? <ResetPasswordForm /> : <ResetPasswordLinkInvalid />}</div>
 ```
 
 Функції виходять раніше в особливих випадках і залишають основний шлях без додаткового відступу, як це робить `getUserStatus` у `src/modules/user/user.utils.ts`:
 
-```ts
+```ts title="src/modules/user/user.utils.ts"
 export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerified">): UserStatus => {
   if (row.banned) {
     return USER_STATUS.BANNED
@@ -165,7 +162,7 @@ export const getUserStatus = (row: Pick<User["select"], "banned" | "emailVerifie
 
 Числа, крім `0` і `1`, мають назви (`COURSE_STALE_MS = 60_000`, `LESSON_PROGRESS_SAVE_INTERVAL_MS = 15_000`). `0` і `1` пишуть як літерали, як-от `.limit(1)`, `index + 1` і `toHaveBeenCalledTimes(1)`, якщо вони не мають власного значення: код виходу процесу — це `FAILURE_EXIT_CODE`, а включний кінець діапазону байтів HTTP — `INCLUSIVE_END`. Значення, що належать до домену, як-от статуси, види, рівні доступу, тарифи, ролі та значення подій постачальників, оголошуються один раз як об’єкт `as const` і всюди використовуються за назвою, зокрема в тестах і фікстурах:
 
-```ts
+```ts title="src/modules/course/course.constants.ts"
 export const COURSE_STATUS = {
   DRAFT: "draft",
   PUBLISHED: "published",
@@ -239,12 +236,13 @@ const respond = async ({ env, request }: { readonly env: Cloudflare.Env; readonl
 
 Спершу йдуть виклики хуків, що повертають одне значення, потім порожній рядок, потім кожен деструктурований результат хука, тож значення, які компонент розбирає на частини, читаються як окрема група. `src/presentation/components/custom/auth/sign-in-form.tsx`:
 
-```tsx
-const t = useTranslations()
-const prefilledEmail = usePrefilledEmail()
+```tsx title="src/presentation/components/custom/auth/sign-in-form.tsx"
+export const SignInForm = (): JSX.Element => {
+  const t = useTranslations()
+  const prefilledEmail = usePrefilledEmail()
 
-const { isLastUsed } = useLastLoginMethod()
-const { failure, request: signInRequest } = useSignInRequest()
+  const { isLastUsed } = useLastLoginMethod()
+  const { failure, request: signInRequest } = useSignInRequest()
 ```
 
 Компонент викликає `useTranslations` один раз і називає результат `t`; чому саме так, пояснено на сторінці [Переклади та контент](/docs/conventions/translations).

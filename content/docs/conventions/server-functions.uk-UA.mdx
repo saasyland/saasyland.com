@@ -10,13 +10,13 @@ metaDescription: "Єдина форма серверної функції: middl
 
 `src/modules/course/use-cases/update-course.ts`:
 
-```ts
+```ts title="src/modules/course/use-cases/update-course.ts"
 export const updateCourse = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning({ id: course.id }).catch(rethrowAsConflict)
+    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
     if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
@@ -120,7 +120,7 @@ export const ROLES = {
 
 ## Значення, що повертаються
 
-- Повертайте те, що використовує той, хто викликає. Мутація повертає ідентифікатор, який вона змінила (`returning({ id: course.id })`), посторінкове читання повертає `{ rows, total }`, а необов’язковий запис обгортається в об’єкт, як-от `{ license }`, щоб дані запиту ніколи не були `undefined`.
+- Повертайте те, що використовує той, хто викликає. Мутація зазвичай повертає ідентифікатор, який вона змінила (`returning({ id: course.id })`); `updateCourse` повертає збережений рядок, бо форма курсу починає з нього заново. Посторінкове читання повертає `{ rows, total }`, а необов’язковий запис обгортається в об’єкт, як-от `{ license }`, щоб дані запиту ніколи не були `undefined`.
 - Надсилайте кілька інструкцій за один обмін із сервером через `db.batch([...])`. D1 виконує пакет як одну транзакцію; саме так `moveCourse` перенумеровує всі позиції одразу, а `getCourses` читає сторінку разом із загальною кількістю.
 - Визначайте мову відображення на сервері, коли дані локалізовано: `getCourse` повертає назви, уже пропущені через `localize({ locale, text })`.
 
@@ -146,17 +146,30 @@ export const ROLES = {
 
 Компоненти розгортають експортовані параметри в `useQuery`, `useSuspenseQuery` або `useMutation`, перекладають помилки за допомогою `useErrorMessage()` з `src/hooks/use-error-message.ts` і після успішної мутації інвалідують ключі запитів модуля:
 
-```tsx
-const deleteUser = useMutation({
-  ...deleteUserMutation,
-  onError: (error) => {
-    toast.error(errorMessage(error))
-  },
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
-    toast.success(t("feedback.deleteSuccess"))
-  },
-})
+```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
+export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
+  const t = useTranslations("pages.admin.users.actions")
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  const matchRoute = useMatchRoute()
+  const errorMessage = useErrorMessage()
+
+  const deleteUser = useMutation({
+    ...deleteUserMutation,
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+
+    onSuccess: async () => {
+      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+        await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
+      }
+
+      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      toast.success(t("feedback.deleteSuccess"))
+    },
+  })
 ```
 
 - Loader завантажують дані заздалегідь через `context.queryClient.query(...)`, щоб сторінка рендерилася з кешу.

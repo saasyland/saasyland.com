@@ -9,13 +9,13 @@ description: "サーバー関数の唯一の形。ミドルウェア、モジュ
 
 `src/modules/course/use-cases/update-course.ts` の例です。
 
-```ts
+```ts title="src/modules/course/use-cases/update-course.ts"
 export const updateCourse = createServerFn({ method: "POST" })
   .middleware([authorized({ course: ["update"] })])
   .validator((input: Course["updateCourse"]) => courseZodSchemas.updateCourse.parse(input))
   .handler(async ({ data }) => {
     const { courseId, ...fields } = data
-    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning({ id: course.id }).catch(rethrowAsConflict)
+    const [row] = await db.update(course).set(fields).where(eq(course.id, courseId)).returning().catch(rethrowAsConflict)
 
     if (!row) {
       throw new AppError(ERROR_CODES.NOT_FOUND)
@@ -119,7 +119,7 @@ export const ROLES = {
 
 ## 戻り値
 
-- 呼び出し側が使うものを返します。ミューテーションは操作した ID を返し（`returning({ id: course.id })`）、ページ分割された読み取りは `{ rows, total }` を返します。存在しない可能性のあるレコードは `{ license }` のようにオブジェクトで包み、クエリのデータが決して `undefined` にならないようにします。
+- 呼び出し側が使うものを返します。ミューテーションは通常、操作した ID を返します（`returning({ id: course.id })`）。`updateCourse` は、コースのフォームが保存後の行から始め直すため、保存した行を返します。ページ分割された読み取りは `{ rows, total }` を返します。存在しない可能性のあるレコードは `{ license }` のようにオブジェクトで包み、クエリのデータが決して `undefined` にならないようにします。
 - 複数のステートメントは `db.batch([...])` で 1 回のラウンドトリップにまとめて送ります。D1 はバッチを 1 つのトランザクションとして実行します。これにより、`moveCourse` はすべての位置を一度に番号付けし直し、`getCourses` はページとその合計件数を一緒に読み取ります。
 - データの形がローカライズされる場合は、表示言語をサーバーで解決します。`getCourse` は、すでに `localize({ locale, text })` を通したタイトルを返します。
 
@@ -145,17 +145,30 @@ export const ROLES = {
 
 コンポーネントは、エクスポートされたオプションを `useQuery`、`useSuspenseQuery`、`useMutation` に展開し、`src/hooks/use-error-message.ts` の `useErrorMessage()` でエラーを翻訳します。ミューテーションが成功したら、モジュールのクエリキーを無効化します。
 
-```tsx
-const deleteUser = useMutation({
-  ...deleteUserMutation,
-  onError: (error) => {
-    toast.error(errorMessage(error))
-  },
-  onSuccess: async () => {
-    await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
-    toast.success(t("feedback.deleteSuccess"))
-  },
-})
+```tsx title="src/presentation/components/custom/admin/users/delete-user-dialog.tsx"
+export const DeleteUserDialog = ({ onOpenChange, user, ...props }: DeleteUserDialogProps): JSX.Element => {
+  const t = useTranslations("pages.admin.users.actions")
+  const queryClient = useQueryClient()
+  const router = useRouter()
+  const matchRoute = useMatchRoute()
+  const errorMessage = useErrorMessage()
+
+  const deleteUser = useMutation({
+    ...deleteUserMutation,
+
+    onError: (error) => {
+      toast.error(errorMessage(error))
+    },
+
+    onSuccess: async () => {
+      if (matchRoute({ params: { userId: user.id }, to: "/admin/users/$userId" }) !== false) {
+        await router.navigate({ replace: true, to: ROUTES.ADMIN.USERS.ALL })
+      }
+
+      await queryClient.invalidateQueries({ queryKey: USER_QUERY_KEYS.ALL })
+      toast.success(t("feedback.deleteSuccess"))
+    },
+  })
 ```
 
 - ローダーは `context.queryClient.query(...)` でプリフェッチし、ページがキャッシュからレンダリングされるようにします。

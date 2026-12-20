@@ -7,15 +7,15 @@ metaDescription: "Accesso con GitHub e Google tramite i provider social di Bette
 
 `auth.server.ts` registra due provider con credenziali prese dall’ambiente del Worker, indicizzate con gli ID dei provider in `AUTH_PROVIDER` (`auth.constants.ts`):
 
-```ts
-socialProviders: {
-  [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
-  [AUTH_PROVIDER.GOOGLE]: {
-    clientId: env.AUTH_GOOGLE_CLIENT_ID,
-    clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
-    disableIdTokenSignIn: true,
+```ts title="src/integrations/better-auth/auth.server.ts"
+  socialProviders: {
+    [AUTH_PROVIDER.GITHUB]: { clientId: env.AUTH_GITHUB_CLIENT_ID, clientSecret: env.AUTH_GITHUB_CLIENT_SECRET },
+    [AUTH_PROVIDER.GOOGLE]: {
+      clientId: env.AUTH_GOOGLE_CLIENT_ID,
+      clientSecret: env.AUTH_GOOGLE_CLIENT_SECRET,
+      disableIdTokenSignIn: true,
+    },
   },
-},
 ```
 
 ## Flusso

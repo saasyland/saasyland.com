@@ -3,65 +3,81 @@ title: "Añadir una página de administración"
 description: "Registra la ruta, la entrada en la barra lateral, los mensajes y los widgets de una nueva página de administración."
 ---
 
-Las páginas de administración son archivos de ruta planos bajo el layout `/admin` (`src/routes/admin.tsx`), que ejecuta `requireAdmin` en `beforeLoad` y renderiza la barra lateral, las migas de pan y la paleta de comandos. Los pasos siguientes añaden una página, con la página de analítica en `/admin/analytics` como ejemplo: cada bloque de código muestra una versión abreviada de su archivo, y una página nueva repite cada paso con su propio nombre. `src/routes/admin.analytics.tsx` es la ruta completa, y `src/routes/admin.orders.index.tsx`, una página completa con una tabla.
+Las páginas de administración son archivos de ruta planos bajo el layout `/admin` (`src/routes/admin.tsx`), que ejecuta `requireAdmin` en `beforeLoad` y renderiza la barra lateral, las migas de pan y la paleta de comandos. Los pasos siguientes añaden una página, con la página de analítica en `/admin/analytics` como ejemplo: cada bloque de código cita su archivo, y una página nueva repite cada paso con su propio nombre. `src/routes/admin.analytics.tsx` es la ruta completa, y `src/routes/admin.orders.index.tsx`, una página completa con una tabla.
 
 ## 1. Añade la ruta
 
 Añade la ruta a `ROUTES.ADMIN` en `src/routes.ts`, en su lugar alfabético:
 
-```ts
-ANALYTICS: "/admin/analytics",
+```ts title="src/routes.ts"
+    ANALYTICS: "/admin/analytics",
 ```
 
 Cuando la página pertenece a una funcionalidad que un proyecto puede dejar fuera, añade el archivo de ruta, sus componentes, mensajes, tests y datos e2e a los `files` de esa funcionalidad en `src/platform/features/features.ts`, y la ruta, como `ROUTES.ADMIN.ANALYTICS`, a sus `names`, para que `bun run check:features` los elimine junto con la funcionalidad, igual que todas las entradas que nombran la ruta.
 
 ## 2. Crea el archivo de ruta
 
-Crea `src/routes/admin.analytics.tsx`. La ruta define solo el componente de página, `NAMESPACE`, el loader, `head` y `pendingComponent`; el generador del router registra el archivo en `src/routeTree.gen.ts`.
+Crea `src/routes/admin.analytics.tsx`. La ruta define solo el componente de página, `NAMESPACE`, el loader, `head` y `pendingComponent`, y esta también su permiso y el periodo que guarda en la dirección ([Guardar el estado de la página en la URL](/docs/guides/url-state)); el generador del router registra el archivo en `src/routeTree.gen.ts`.
 
-```tsx
-import type { JSX } from "react"
-
-import { createFileRoute } from "@tanstack/react-router"
-import { useTranslations } from "use-intl/react"
-
-import { requirePermission } from "~/src/integrations/better-auth/auth.routes"
-import { loadPageMetadata, preloadNamespaces } from "~/src/integrations/use-intl/i18n.messages"
-import { getCurrentLocale } from "~/src/integrations/use-intl/i18n.utils"
-
-import { pageHead } from "~/src/lib/seo"
-
-import { AdminAnalyticsPending } from "~/src/presentation/components/custom/admin/analytics/admin-analytics-pending"
-import { BuyerRetention } from "~/src/presentation/components/custom/admin/analytics/buyer-retention"
-import { PageHeader } from "~/src/presentation/components/custom/page-header"
-
-import { ROUTES } from "~/src/routes"
-
+```tsx title="src/routes/admin.analytics.tsx"
 const AnalyticsPage = (): JSX.Element => {
   const t = useTranslations("pages.admin.analytics")
 
   return (
-    <div className="flex w-full flex-col space-y-8">
-      <PageHeader description={t("metadata.description")} title={t("metadata.title")} />
+    <div className="flex w-full animate-in flex-col space-y-8 pb-8 duration-500 fade-in-50">
+      <PageHeader description={t("description")} title={t("title")} />
 
-      <BuyerRetention />
+      <AnalyticsRangePicker />
+
+      <Suspense fallback={<TrafficOverviewPending />}>
+        <TrafficOverview />
+      </Suspense>
+
+      <Suspense fallback={<TrafficBreakdownPending />}>
+        <TrafficBreakdown />
+      </Suspense>
+
+      <Suspense fallback={<SalesFunnelPending />}>
+        <SalesFunnel />
+      </Suspense>
+
+      <Suspense fallback={<BuyerRetentionPending />}>
+        <BuyerRetention />
+      </Suspense>
+
+      <Suspense fallback={<ChurnFiguresPending />}>
+        <ChurnFigures />
+      </Suspense>
     </div>
   )
 }
 
 const NAMESPACE = "pages.admin.analytics"
 
+const SEARCH_DEFAULTS = { range: TIME_RANGE.LAST_30_DAYS }
+
 export const Route = createFileRoute("/admin/analytics")({
+  validateSearch: zod.object({ range: searchChoice({ choices: ANALYTICS_RANGES, fallback: SEARCH_DEFAULTS.range }) }),
+  search: { middlewares: [stripSearchParams(SEARCH_DEFAULTS)] },
+  loaderDeps: ({ search: { range } }) => ({ range }),
   beforeLoad: requirePermission({ analytics: ["read"], order: ["read"] }),
   component: AnalyticsPage,
-  loader: async ({ context }) => {
+
+  loader: async ({ context, deps: { range } }) => {
     const locale = getCurrentLocale()
+    void context.queryClient.query({ ...trafficQuery({ range }), staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...salesFunnelQuery({ range }), staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...buyerRetentionQuery, staleTime: "static" }).catch(noop)
+    void context.queryClient.query({ ...churnQuery({ range }), staleTime: "static" }).catch(noop)
     const [metadata] = await Promise.all([
       loadPageMetadata({ locale, namespace: NAMESPACE }),
       preloadNamespaces({ locale, namespaces: [NAMESPACE], queryClient: context.queryClient }),
+      TimeSeriesBars.preload?.(),
     ])
+
     return { locale, metadata }
   },
+
   head: pageHead(ROUTES.ADMIN.ANALYTICS),
   pendingComponent: AdminAnalyticsPending,
   staticData: { namespaces: [NAMESPACE] },
@@ -78,13 +94,13 @@ Consulta [Esqueletos](/docs/conventions/routes#skeletons).
 
 Añade una entrada a los `items` de su grupo de la barra lateral en `ADMIN_NAVIGATION` (`src/data/navigation.ts`), donde deba aparecer: por ejemplo, detrás de Panel en el grupo de resumen. La entrada indica su icono de `lucide-react`, la clave completa de su etiqueta, la declaración que exige la página y su ruta:
 
-```ts
-{
-  icon: ChartLine,
-  label: "navigation.analytics.admin.analytics",
-  permission: { analytics: ["read"], order: ["read"] },
-  to: ROUTES.ADMIN.ANALYTICS,
-},
+```ts title="src/data/navigation.ts"
+      {
+        icon: ChartLine,
+        label: "navigation.analytics.admin.analytics",
+        permission: { analytics: ["read"], order: ["read"] },
+        to: ROUTES.ADMIN.ANALYTICS,
+      },
 ```
 
 Añade la etiqueta como `admin.analytics` a `messages/<locale>/navigation.analytics.json`, en todos los idiomas. Un grupo nuevo también necesita un valor en `ADMIN_NAVIGATION_GROUP`, un lugar entre los grupos de `ADMIN_NAVIGATION` y `groups.<group>` en `pages.admin.sidebar`. La barra lateral, las migas de pan y la paleta de comandos ⌘K leen `ADMIN_NAVIGATION` (`src/data/navigation.ts`), así que la página aparece en los tres sitios. Añade la ruta al menú esperado en `src/data/__test__/navigation.website.test.ts`, y la etiqueta a la fila de la consola de administración de `README.md`, que comprueba `src/__test__/readme.test.ts`. La página de inicio y la página de código abierto cuentan las secciones de administración, así que vuelve a grabar los medios del README con `bun run readme:media`. El vídeo `app-tour` de la página de inicio no la muestra, porque solo muestra la consola de administración que escribe la CLI (consulta `remotion/README.md`). Un tercer segmento de la URL, como `/admin/courses/create`, muestra una miga de pan cuando el `breadcrumbs` de la entrada nombra una etiqueta para él, como `breadcrumbs: { create: "navigation.courses.breadcrumbs.create" }`, y ninguna tercera miga cuando no la nombra.

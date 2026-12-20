@@ -11,7 +11,7 @@ import { OAUTH_PROVIDERS } from "~/src/data/auth"
 import { Button } from "~/src/presentation/components/shadcn/button"
 
 import { LastUsedBadge } from "~/src/presentation/components/custom/auth/last-used-badge"
-import { ProviderIcon } from "~/src/presentation/components/custom/icons/provider-icon"
+import { ProviderIcon } from "~/src/presentation/components/custom/auth/provider-icon"
 
 export const OAuthButtons = ({ returnsToPage = false }: { readonly returnsToPage?: boolean }): JSX.Element => {
   const t = useTranslations("auth")

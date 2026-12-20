@@ -10,7 +10,7 @@ import { SETTINGS_ROW_CLASS } from "~/src/presentation/theme/settings"
 
 import { Field, FieldContent, FieldDescription, FieldTitle } from "~/src/presentation/components/shadcn/field"
 
-import { ProviderIcon } from "~/src/presentation/components/custom/icons/provider-icon"
+import { ProviderIcon } from "~/src/presentation/components/custom/auth/provider-icon"
 import { ConnectedAccountActions } from "~/src/presentation/components/custom/settings/connected-account-actions"
 
 interface ConnectedAccountRowProps {

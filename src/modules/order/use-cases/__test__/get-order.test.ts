@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { polarOrderDiscount } from "~/src/platform/testing/lib/polar"
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 import { createPolarDispute, createPolarOrder, revokePolarScope } from "~/src/platform/testing/mocks/polar"
 import { polarInvoiceUrl } from "~/src/platform/testing/mocks/polar-invoices"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
@@ -45,7 +46,7 @@ beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values(ORDER_USERS)
   await db.insert(order).values(ORDERS)
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID }))
+  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
 })
 
 afterEach(() => {

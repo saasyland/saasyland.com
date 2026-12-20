@@ -24,10 +24,6 @@ metaDescription: "テストが属する Vitest のプロジェクト、インメ
 サーバー関数は、エクスポートされたオプションを通して呼び出します。そうすることで、テストが本物のミドルウェア、バリデーション、ハンドラーを実行します。`src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts` の例です。
 
 ```ts
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
-
 beforeEach(async () => {
   await seedCatalogue()
 })
@@ -38,7 +34,7 @@ afterEach(() => {
 
 describe("getCourses", () => {
   it("lists every course with its lesson count, drafts included", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const page = await executeQuery(getCoursesPageQuery())
 
@@ -52,7 +48,7 @@ describe("getCourses", () => {
 ```
 
 - `src/platform/testing/lib/query.ts` の `executeQuery(options)` と `executeMutation({ options, variables })` は、新しい `QueryClient` でオプションを実行します。
-- セッションは `src/integrations/better-auth/__test__/fixtures/auth.session.fixture.ts` の `createAuthSessionFixture` から作ります。すべての権限は、拒否されなければならない側からもテストします（`it("is for staff only")`）。
+- `src/platform/testing/lib/session.ts` の `signInAs({ role, userId })` と `signOut()` でテストのセッションを設定します。すべての権限は、拒否されなければならない側からもテストします（`it("is for staff only")`）。
 - シードデータはモジュールの `__test__/fixtures/` に置き、その ID は名前付きのオブジェクト（`IDS`、`LESSON_IDS`、`USERS`）にまとめます。`seedCatalogue()` は自分が所有する行を削除し、Drizzle を通して挿入し直すため、すべてのテストは同じ状態から始まります。
 - `component` プロジェクトでは jsdom がブラウザーにあたるため、サーバー関数は reject されます。コンポーネントのテストでは、ルートにローダーのデータを与えるか、コンポーネントが読み取るオプションの `queryFn` と `mutationFn` をモックします。
 

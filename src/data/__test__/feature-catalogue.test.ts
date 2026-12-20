@@ -86,10 +86,8 @@ const menuPlacements = (entries: readonly string[]): MenuPlacement[] => {
   return placements
 }
 
-const isLinkedFrom =
-  (groups: readonly MenuGroup[]) =>
-  ({ separator, slug }: MenuPlacement): boolean =>
-    groups.some((group) => group.separator === separator && group.docs.includes(`${FEATURES_DOCS}/${slug}`))
+const isLinked = ({ groups, separator, slug }: MenuPlacement & { readonly groups: readonly MenuGroup[] }): boolean =>
+  groups.some((group) => group.separator === separator && group.docs.includes(`${FEATURES_DOCS}/${slug}`))
 
 describe("the feature catalogue", () => {
   it("lists every group once, in the order the copy names them", () => {
@@ -141,7 +139,7 @@ describe("the features menu", () => {
       expect(separators).toStrictEqual(groups.map(({ separator }) => separator).filter((separator) => separators.includes(separator)))
       expect(new Set(placements.map(({ separator }) => separator)).size).toBe(separators.length)
       expect(placements.map(({ slug }) => slug).toSorted(codeUnitOrder)).toStrictEqual(FEATURE_PAGES)
-      expect(placements.filter((placement) => !isLinkedFrom(groups)(placement))).toStrictEqual([])
+      expect(placements.filter((placement) => !isLinked({ ...placement, groups }))).toStrictEqual([])
     },
   )
 })

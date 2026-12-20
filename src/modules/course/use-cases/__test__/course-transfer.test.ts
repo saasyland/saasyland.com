@@ -2,10 +2,9 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -30,10 +29,6 @@ import { lesson } from "~/src/modules/lesson/lesson.schema"
 
 const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const KEY_MOMENT_SECONDS = 135
-
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
 
 const exportCourses = (input: Course["exportCourses"] = {}) => executeMutation({ options: exportCoursesMutation, variables: input })
 
@@ -86,7 +81,7 @@ afterEach(() => {
 
 describe("exportCourses", () => {
   it("writes every course with its chapters, lessons, key moments, links and video, and leaves uploaded files out", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     await db
       .update(lesson)
       .set({ description: { "en-US": "Read me." }, keyMoments: [{ label: { "en-US": "Setup" }, seconds: KEY_MOMENT_SECONDS }] })
@@ -142,7 +137,7 @@ describe("exportCourses", () => {
   })
 
   it("writes one course on its own", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const document = await exportCourses({ courseId: IDS.TUTORIAL })
 
@@ -163,13 +158,13 @@ describe("exportCourses", () => {
   })
 
   it("reports a course that does not exist", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(exportCourses({ courseId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("is for staff who may read courses", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(exportCourses()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -177,13 +172,13 @@ describe("exportCourses", () => {
 
 describe("importCourses checks the file", () => {
   it("reads a file that is not JSON as one problem", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     expect(await check("{ not json")).toStrictEqual({ problemCount: 1, problems: [{ message: "documentInvalid", path: "" }] })
   })
 
   it("names the format and version it reads", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const result = await problemsOf(documentOf({ courses: [], header: { format: "lessons", version: 2 } }))
 
@@ -194,7 +189,7 @@ describe("importCourses checks the file", () => {
   })
 
   it("points at each field that breaks a rule, with the module's own messages", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const lessons = [
       { ...LESSON, keyMoments: [{ at: "soon", label: { "en-US": "Setup" } }], titel: "typo" },
       { ...LESSON, slug: "Bad Slug" },
@@ -211,7 +206,7 @@ describe("importCourses checks the file", () => {
   })
 
   it("refuses a slug used twice for courses, or for lessons in one course", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const twoChapters = { ...COURSE, chapters: [...COURSE.chapters, ...COURSE.chapters] }
 
     const result = await problemsOf(documentOf({ courses: [twoChapters, COURSE] }))
@@ -223,7 +218,7 @@ describe("importCourses checks the file", () => {
   })
 
   it("lists the first problems and counts the rest", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const broken = Array.from({ length: COURSE_IMPORT_PROBLEMS_MAX + 1 }, (_, index) => ({
       ...COURSE,
       slug: `Not a slug ${String(index)}`,
@@ -236,20 +231,20 @@ describe("importCourses checks the file", () => {
   })
 
   it("refuses an empty or oversized file before reading it", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(check("")).rejects.toThrow(ERROR_CODES.VALIDATION)
     await expect(check(" ".repeat(COURSE_DOCUMENT_MAX_LENGTH + 1))).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("is for staff who may create, update and delete courses", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(check(documentOf({ courses: [] }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
 
   it("limits how often one address imports", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     for (let count = 0; count < COURSE_IMPORTS_PER_MINUTE; count++) {
       await check(documentOf({ courses: [] }))
     }

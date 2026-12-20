@@ -3,10 +3,9 @@ import { env } from "cloudflare:workers"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -28,10 +27,6 @@ import { APP_NAME, CONTACT_EMAIL } from "~/src/presentation/branding"
 const LOGO_KEY = /^logos\/[\da-f-]{36}\.webp$/u
 
 const PROFILE = { address: "1 Example Street\n00-001 Warsaw", name: "Example Ltd", supportEmail: "support@example.test" }
-
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: "business-admin" }))
-}
 
 const image = ({
   body = "logo",
@@ -59,7 +54,7 @@ afterEach(() => {
 
 describe("getBusinessProfile", () => {
   it("starts from the site's name and contact address, with no postal address and no logo", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
 
     await expect(executeQuery(businessProfileQuery)).resolves.toStrictEqual({
       address: "",
@@ -70,18 +65,18 @@ describe("getBusinessProfile", () => {
   })
 
   it("reports a missing profile as not found", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     await removeProfile()
 
     await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("requires the settings permission", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: "business-admin" })
 
     await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
 
-    signInAs(ROLE_CODES.EDITOR)
+    signInAs({ role: ROLE_CODES.EDITOR, userId: "business-admin" })
 
     await expect(executeQuery(businessProfileQuery)).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -89,7 +84,7 @@ describe("getBusinessProfile", () => {
 
 describe("updateBusinessProfile", () => {
   it("saves the trimmed name, support email and address, and keeps the logo", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     const { logo } = await upload()
 
     const saved = await executeMutation({
@@ -111,25 +106,25 @@ describe("updateBusinessProfile", () => {
     { input: { ...PROFILE, supportEmail: "support" }, name: "an address that is no email" },
     { input: { ...PROFILE, address: "x".repeat(BUSINESS_ADDRESS_MAX_LENGTH + 1) }, name: "an address over the limit" },
   ])("refuses $name and keeps the saved profile", async ({ input }) => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
 
     await expect(executeMutation({ options: updateBusinessProfileMutation, variables: input })).rejects.toThrow(ERROR_CODES.VALIDATION)
     await expect(executeQuery(businessProfileQuery)).resolves.toMatchObject({ name: APP_NAME })
   })
 
   it("reports a missing profile as not found", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     await removeProfile()
 
     await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("requires the settings permission", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: "business-admin" })
 
     await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
 
-    signInAs(ROLE_CODES.EDITOR)
+    signInAs({ role: ROLE_CODES.EDITOR, userId: "business-admin" })
 
     await expect(executeMutation({ options: updateBusinessProfileMutation, variables: PROFILE })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -137,7 +132,7 @@ describe("updateBusinessProfile", () => {
 
 describe("uploadBusinessLogo", () => {
   it("stores the logo in R2 under the logos prefix with its type and records its key", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     const put = vi.spyOn(env.MEDIA, "put")
 
     const { logo } = await upload()
@@ -150,7 +145,7 @@ describe("uploadBusinessLogo", () => {
   })
 
   it("stores a PNG logo under a png key", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
 
     const { logo } = await upload(image({ type: BUSINESS_LOGO_STORED_TYPES.png }))
 
@@ -158,7 +153,7 @@ describe("uploadBusinessLogo", () => {
   })
 
   it("replaces the logo and deletes the file of the one it replaces", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     const first = await upload()
 
     const second = await upload()
@@ -176,7 +171,7 @@ describe("uploadBusinessLogo", () => {
       name: "a file over the limit",
     },
   ])("refuses $name and stores nothing", async ({ file }) => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     const put = vi.spyOn(env.MEDIA, "put")
 
     await expect(upload(file)).rejects.toThrow(ERROR_CODES.VALIDATION)
@@ -184,7 +179,7 @@ describe("uploadBusinessLogo", () => {
   })
 
   it("reports a missing profile as not found and stores nothing", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     await removeProfile()
     const put = vi.spyOn(env.MEDIA, "put")
 
@@ -193,7 +188,7 @@ describe("uploadBusinessLogo", () => {
   })
 
   it("deletes the stored file when the profile disappears while it uploads", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     const put = env.MEDIA.put.bind(env.MEDIA)
     const keys: string[] = []
     vi.spyOn(env.MEDIA, "put").mockImplementation(async (key, value, options) => {
@@ -208,7 +203,7 @@ describe("uploadBusinessLogo", () => {
   })
 
   it("limits how often one address uploads", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     for (let count = 0; count < BUSINESS_LOGO_UPLOADS_PER_MINUTE; count++) {
       await upload()
     }
@@ -217,7 +212,7 @@ describe("uploadBusinessLogo", () => {
   })
 
   it("requires the settings permission", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: "business-admin" })
 
     await expect(upload()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -225,7 +220,7 @@ describe("uploadBusinessLogo", () => {
 
 describe("removeBusinessLogo", () => {
   it("clears the logo and deletes its file", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     const { logo } = await upload()
 
     await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
@@ -235,7 +230,7 @@ describe("removeBusinessLogo", () => {
   })
 
   it("leaves a profile without a logo as it is", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     const remove = vi.spyOn(env.MEDIA, "delete")
 
     await executeMutation({ options: removeBusinessLogoMutation, variables: undefined })
@@ -244,14 +239,14 @@ describe("removeBusinessLogo", () => {
   })
 
   it("reports a missing profile as not found", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: "business-admin" })
     await removeProfile()
 
     await expect(executeMutation({ options: removeBusinessLogoMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("requires the settings permission", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: "business-admin" })
 
     await expect(executeMutation({ options: removeBusinessLogoMutation, variables: undefined })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

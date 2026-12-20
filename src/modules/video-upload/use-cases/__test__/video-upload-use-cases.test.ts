@@ -4,10 +4,9 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -34,10 +33,6 @@ const MISSING_ID = "01960000-0000-7000-8000-00000000dead"
 const LAST_MODIFIED = 1_763_856_000_000
 const TAIL_BYTES = 3
 const SIZE_BYTES = VIDEO_UPLOAD_PART_BYTES + TAIL_BYTES
-
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
 
 const start = (overrides: { fileName?: string; lastModified?: number; lessonId?: string; sizeBytes?: number } = {}) =>
   executeMutation({
@@ -85,7 +80,7 @@ afterEach(() => {
 
 describe("startVideoUpload", () => {
   it("opens a multipart upload in R2 for the lesson and records the file it expects", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const started = await start()
 
@@ -104,7 +99,7 @@ describe("startVideoUpload", () => {
   })
 
   it("resumes the upload of the same file with the parts already stored", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { uploadId } = await start()
     await sendPart({ bytes: TAIL_BYTES, partNumber: 2, uploadId })
 
@@ -112,7 +107,7 @@ describe("startVideoUpload", () => {
   })
 
   it("replaces an unfinished upload of another file and aborts its parts", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const first = await start()
 
     const second = await start({ lastModified: LAST_MODIFIED + 1 })
@@ -125,7 +120,7 @@ describe("startVideoUpload", () => {
   })
 
   it("replaces an upload waiting for the encoder and deletes its source", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const uploadId = await uploadWhole()
     await expect(env.MEDIA.head(sourceKey(uploadId))).resolves.not.toBeNull()
 
@@ -136,7 +131,7 @@ describe("startVideoUpload", () => {
   })
 
   it("refuses a lesson without a video", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     await makeTextLesson(LESSON_IDS.PAID_WITHOUT_VIDEO)
 
     await expect(start()).rejects.toThrow(ERROR_CODES.CONFLICT)
@@ -147,19 +142,19 @@ describe("startVideoUpload", () => {
     { input: { sizeBytes: VIDEO_UPLOAD_MAX_BYTES + 1 }, name: "a recording over the size limit" },
     { input: { fileName: " " }, name: "a file without a name" },
   ])("refuses $name", async ({ input }) => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(start(input)).rejects.toThrow(ERROR_CODES.VALIDATION)
   })
 
   it("rejects a missing lesson", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(start({ lessonId: MISSING_ID })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("limits how often one address starts an upload", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     for (let count = 0; count < VIDEO_UPLOADS_PER_MINUTE; count++) {
       await start()
     }
@@ -168,7 +163,7 @@ describe("startVideoUpload", () => {
   })
 
   it("requires the course update permission", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(start()).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -176,7 +171,7 @@ describe("startVideoUpload", () => {
 
 describe("uploadVideoPart", () => {
   it("stores each part in R2 and records its etag", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { uploadId } = await start()
 
     await expect(sendPart({ bytes: VIDEO_UPLOAD_PART_BYTES, partNumber: 1, uploadId })).resolves.toStrictEqual({ partNumber: 1 })
@@ -190,7 +185,7 @@ describe("uploadVideoPart", () => {
     { bytes: TAIL_BYTES, name: "a middle part of the wrong size", partNumber: 1 },
     { bytes: TAIL_BYTES + 1, name: "a last part of the wrong size", partNumber: 2 },
   ])("refuses $name", async ({ bytes, partNumber }) => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { uploadId } = await start()
 
     await expect(sendPart({ bytes, partNumber, uploadId })).rejects.toThrow(ERROR_CODES.VALIDATION)
@@ -198,14 +193,14 @@ describe("uploadVideoPart", () => {
   })
 
   it("refuses a part for an upload that is no longer receiving parts", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const uploadId = await uploadWhole()
 
     await expect(sendPart({ bytes: TAIL_BYTES, partNumber: 2, uploadId })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
   })
 
   it("requires the course update permission", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: USERS.VISITOR })
 
     await expect(sendPart({ bytes: TAIL_BYTES, partNumber: 1, uploadId: MISSING_ID })).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })
@@ -213,7 +208,7 @@ describe("uploadVideoPart", () => {
 
 describe("completeVideoUpload", () => {
   it("joins the parts into the source and queues it for the encoder", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const uploadId = await uploadWhole()
 
@@ -222,7 +217,7 @@ describe("completeVideoUpload", () => {
   })
 
   it("refuses an upload that misses a part", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { uploadId } = await start()
     await sendPart({ bytes: VIDEO_UPLOAD_PART_BYTES, partNumber: 1, uploadId })
 
@@ -231,7 +226,7 @@ describe("completeVideoUpload", () => {
   })
 
   it("rejects a missing upload", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: completeVideoUploadMutation, variables: { uploadId: MISSING_ID } })).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
@@ -241,7 +236,7 @@ describe("completeVideoUpload", () => {
 
 describe("cancelVideoUpload", () => {
   it("aborts an unfinished upload and forgets it", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const { uploadId } = await start()
     const row = await uploadRow(uploadId)
 
@@ -254,7 +249,7 @@ describe("cancelVideoUpload", () => {
   })
 
   it("deletes the source of an upload waiting for the encoder", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const uploadId = await uploadWhole()
 
     await executeMutation({ options: cancelVideoUploadMutation, variables: { uploadId } })
@@ -263,7 +258,7 @@ describe("cancelVideoUpload", () => {
   })
 
   it("forgets an upload whose parts R2 already discarded", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const warn = vi.spyOn(console, "warn").mockReturnValue()
     const { uploadId } = await start()
     const row = await uploadRow(uploadId)
@@ -276,7 +271,7 @@ describe("cancelVideoUpload", () => {
   })
 
   it("rejects a missing upload", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     await expect(executeMutation({ options: cancelVideoUploadMutation, variables: { uploadId: MISSING_ID } })).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
@@ -286,7 +281,7 @@ describe("cancelVideoUpload", () => {
 
 describe("retryVideoUpload", () => {
   it("queues a failed upload for the encoder again", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const uploadId = await uploadWhole()
     await db
       .update(videoUpload)
@@ -299,7 +294,7 @@ describe("retryVideoUpload", () => {
   })
 
   it("rejects an upload that has not failed", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const uploadId = await uploadWhole()
 
     await expect(executeMutation({ options: retryVideoUploadMutation, variables: { uploadId } })).rejects.toThrow(ERROR_CODES.NOT_FOUND)
@@ -315,7 +310,7 @@ describe("deleting what an upload belongs to", () => {
     { name: "its chapter", remove: () => executeMutation({ options: deleteChapterMutation, variables: { chapterId: IDS.CHAPTER_TWO } }) },
     { name: "its course", remove: () => executeMutation({ options: deleteCoursesMutation, variables: { courseIds: [IDS.COURSE] } }) },
   ])("removes the upload and its source with $name", async ({ remove }) => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
     const uploadId = await uploadWhole()
 
     await remove()

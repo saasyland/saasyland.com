@@ -5,12 +5,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 import { failAnalyticsEngine } from "~/src/platform/testing/mocks/analytics-engine"
 import { takeAnalyticsDataPoints } from "~/src/platform/testing/mocks/cloudflare"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import {
   ANALYTICS_COLUMNS,
   ANALYTICS_DATASET,
@@ -79,13 +78,9 @@ const runOnPoints = ({ points, query }: { readonly points: readonly AnalyticsEng
   return database.prepare(query).all()
 }
 
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role }))
-}
-
 beforeEach(() => {
   vi.useFakeTimers({ now: NOW, toFake: ["Date"] })
-  signInAs(ROLE_CODES.ADMIN)
+  signInAs({ role: ROLE_CODES.ADMIN })
 })
 
 afterEach(() => {
@@ -168,7 +163,7 @@ describe("getTraffic", () => {
   })
 
   it.each([ROLE_CODES.CUSTOMER, ROLE_CODES.EDITOR])("refuses a %s", async (role) => {
-    signInAs(role)
+    signInAs({ role })
 
     await expect(executeQuery(trafficQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })

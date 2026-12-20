@@ -3,12 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 import { executeMutation, executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 import { createPolarOrder, polarOrderOf, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
 import { polarInvoiceUrl } from "~/src/platform/testing/mocks/polar-invoices"
 import { takeProviderRefusals } from "~/src/platform/testing/mocks/providers"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -33,10 +32,6 @@ const BILLING_DETAILS = {
   billing_name: "Test Buyer GmbH",
 } satisfies Partial<models.Order>
 
-const signInAs = (userId: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ userId }))
-}
-
 const placeInPolar = (overrides: Partial<models.Order>): void => {
   createPolarOrder({ externalCustomerId: BUYER_ID, overrides: { id: PAID_CORE.id, ...overrides }, productId: STARTER_KIT.id })
 }
@@ -57,7 +52,7 @@ afterEach(() => {
 
 describe("request-current-order-invoice", () => {
   it("hands the buyer the invoice Polar has already issued, without generating it again", async () => {
-    signInAs(BUYER_ID)
+    signInAs({ userId: BUYER_ID })
     placeInPolar({ ...BILLING_DETAILS, is_invoice_generated: true })
     const fetchSpy = vi.spyOn(globalThis, "fetch")
 
@@ -69,7 +64,7 @@ describe("request-current-order-invoice", () => {
   })
 
   it("asks Polar to generate the invoice of a paid order with billing details, which the buyer then opens", async () => {
-    signInAs(BUYER_ID)
+    signInAs({ userId: BUYER_ID })
     placeInPolar({ ...BILLING_DETAILS, is_invoice_generated: false })
 
     await expect(requestInvoice(PAID_CORE.id)).resolves.toStrictEqual({ status: ORDER_INVOICE_STATUS.GENERATING })
@@ -81,7 +76,7 @@ describe("request-current-order-invoice", () => {
   })
 
   it("says Polar needs a billing name and address when the order has none", async () => {
-    signInAs(BUYER_ID)
+    signInAs({ userId: BUYER_ID })
     placeInPolar({ is_invoice_generated: false })
 
     await expect(requestInvoice(PAID_CORE.id)).resolves.toStrictEqual({ status: ORDER_INVOICE_STATUS.MISSING_DETAILS })
@@ -90,7 +85,7 @@ describe("request-current-order-invoice", () => {
   })
 
   it("fails when Polar refuses the invoice for another reason", async () => {
-    signInAs(BUYER_ID)
+    signInAs({ userId: BUYER_ID })
     vi.spyOn(console, "error").mockImplementation(() => {})
     placeInPolar({ ...BILLING_DETAILS, is_invoice_generated: false, status: POLAR_ORDER_STATUS.PENDING })
 
@@ -99,7 +94,7 @@ describe("request-current-order-invoice", () => {
   })
 
   it("answers not found for another account's order, without asking Polar", async () => {
-    signInAs(BUYER_ID)
+    signInAs({ userId: BUYER_ID })
     const fetchSpy = vi.spyOn(globalThis, "fetch")
 
     await expect(requestInvoice(PENDING_CORE.id)).rejects.toMatchObject({ code: ERROR_CODES.NOT_FOUND })
@@ -107,7 +102,7 @@ describe("request-current-order-invoice", () => {
   })
 
   it("refuses a visitor who is not signed in", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
+    signOut()
 
     await expect(requestInvoice(PAID_CORE.id)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
   })

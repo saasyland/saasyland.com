@@ -2,6 +2,7 @@ import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, expectTypeOf, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
@@ -58,7 +59,7 @@ beforeEach(async () => {
       saved({ lessonId: LESSON_IDS.DRAFT, userId: OTHER_USERS.DRAFT_ONLY }),
       saved({ lessonId: LESSON_IDS.PREVIEW, userId: OTHER_USERS.LONG_AGO }),
     ])
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+  signInAs({ role: ROLE_CODES.ADMIN })
 })
 
 afterEach(() => {

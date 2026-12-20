@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -21,10 +20,6 @@ import { searchOrdersQuery } from "~/src/modules/order/use-cases/search-orders"
 import { user } from "~/src/modules/user/user.schema"
 
 import { ROUTES } from "~/src/routes"
-
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: ADMIN_ID }))
-}
 
 const idsFor = async (text: string): Promise<string[]> => {
   const hits = await executeQuery(searchOrdersQuery({ text }))
@@ -45,7 +40,7 @@ afterEach(() => {
 
 describe("search-orders", () => {
   it("finds an order by its ID and names its customer, newest first", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
 
     await expect(executeQuery(searchOrdersQuery({ text: "ORD_PAID" }))).resolves.toStrictEqual([
       {
@@ -58,7 +53,7 @@ describe("search-orders", () => {
   })
 
   it("finds orders by the customer's name, email or Polar customer ID", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
 
     expect(await idsFor("ada buyer")).toStrictEqual([PAID_CORE.id, PARTLY_REFUNDED_AGENCY.id])
     expect(await idsFor("grace@")).toHaveLength(1)
@@ -66,7 +61,7 @@ describe("search-orders", () => {
   })
 
   it("names an order without an account by its Polar customer", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_ID })
 
     const [hit] = await executeQuery(searchOrdersQuery({ text: "cus_guest" }))
 
@@ -74,7 +69,7 @@ describe("search-orders", () => {
   })
 
   it("refuses a caller who may not read orders", async () => {
-    signInAs(ROLE_CODES.CUSTOMER)
+    signInAs({ role: ROLE_CODES.CUSTOMER, userId: ADMIN_ID })
 
     await expect(executeQuery(searchOrdersQuery({ text: "ord" }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

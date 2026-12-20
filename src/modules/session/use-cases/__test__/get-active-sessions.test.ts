@@ -1,9 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -61,7 +60,7 @@ describe("get-active-sessions", () => {
         createSessionRow({ id: "impersonated", overrides: { impersonatedBy: OTHER_USER_ID } }),
         createSessionRow({ id: "someone-else", overrides: { userId: OTHER_USER_ID } }),
       ])
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ userId: USER_ID }))
+    signInAs({ userId: USER_ID })
 
     const sessions = await executeQuery(getActiveSessionsQuery)
 
@@ -78,7 +77,7 @@ describe("get-active-sessions", () => {
   })
 
   it("rejects when the caller is signed out", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
+    signOut()
 
     await expect(executeQuery(getActiveSessionsQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
   })

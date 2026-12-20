@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { LICENSE_TIER } from "~/src/modules/license/license.constants"
@@ -32,7 +31,7 @@ beforeEach(async () => {
   await db
     .insert(license)
     .values({ id: crypto.randomUUID(), key: KEY, polarCustomerId: "cus_holder", tier: LICENSE_TIER.CORE, userId: HOLDER_ID })
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN }))
+  signInAs({ role: ROLE_CODES.ADMIN })
 })
 
 afterEach(() => {

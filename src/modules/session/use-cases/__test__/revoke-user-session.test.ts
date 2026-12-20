@@ -2,6 +2,7 @@ import { getRequest } from "@tanstack/react-start/server"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
@@ -27,7 +28,7 @@ beforeEach(async () => {
   await db.insert(session).values({ expiresAt: EXPIRES_AT, id: "target-session", token: "target-token", userId: TARGET_USER_ID })
   request = new Request("http://127.0.0.1:3000/")
   vi.mocked(getRequest).mockReturnValue(request)
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID }))
+  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID })
 })
 afterEach(() => vi.restoreAllMocks())
 

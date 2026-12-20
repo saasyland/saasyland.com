@@ -1,23 +1,15 @@
-import type * as StartServerModule from "@tanstack/react-start/server"
-import { describe, expect, it, vi } from "vite-plus/test"
+import { afterEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeMutation } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import type { auth } from "~/src/integrations/better-auth/auth.server"
-import * as authServer from "~/src/integrations/better-auth/auth.server"
+import { auth } from "~/src/integrations/better-auth/auth.server"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
 import { deleteCategoryMutation } from "~/src/modules/category/use-cases/delete-category"
 
-const HEADERS = new Headers()
 const CATEGORY_ID = "01900000-0000-7000-8000-000000000002"
-const USER_ID = "01900000-0000-7000-8000-000000000001"
-
-type AuthApi = typeof auth.api
-
-const getSessionMock = vi.hoisted(() => vi.fn<AuthApi["getSession"]>())
 
 const dbMocks = vi.hoisted(() => {
   const returning = vi.fn<() => Promise<{ id: string }[]>>().mockResolvedValue([{ id: "01900000-0000-7000-8000-000000000002" }])
@@ -33,37 +25,31 @@ const dbMocks = vi.hoisted(() => {
   return { deleteMock, mockEmptyDeleteOnce }
 })
 
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
-}))
-
 vi.mock("~/src/integrations/drizzle-orm/drizzle.database", () => ({
   db: { delete: dbMocks.deleteMock },
 }))
 
+afterEach(() => {
+  vi.restoreAllMocks()
+})
+
 describe("delete-category", () => {
   it("deletes a category for admins", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
+    signInAs({ role: ROLE_CODES.ADMIN })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).resolves.toMatchObject({
       id: CATEGORY_ID,
     })
 
     expect(dbMocks.deleteMock).toHaveBeenCalledOnce()
-    expect(getSessionMock).toHaveBeenCalledOnce()
+    expect(auth.api.getSession).toHaveBeenCalledOnce()
   })
 
   it("returns not found when the category does not exist", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
     dbMocks.mockEmptyDeleteOnce()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
+    signInAs({ role: ROLE_CODES.ADMIN })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
       ERROR_CODES.NOT_FOUND,
@@ -72,9 +58,7 @@ describe("delete-category", () => {
 
   it("returns a domain error when the caller is not an admin", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
+    signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeMutation({ options: deleteCategoryMutation, variables: { categoryId: CATEGORY_ID } })).rejects.toThrow(
       ERROR_CODES.FORBIDDEN,

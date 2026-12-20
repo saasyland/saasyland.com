@@ -1,10 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 import { POLAR_ORDER_STATUS } from "~/src/integrations/polar/polar.constants"
 
@@ -22,10 +21,6 @@ import { currentOrdersQuery } from "~/src/modules/order/use-cases/get-current-or
 import { user } from "~/src/modules/user/user.schema"
 
 const CHECKOUT_ID = "4b1f1a63-6d4e-4c3f-9d8e-2f6a0b7c9d10"
-
-const signInAs = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
-}
 
 beforeEach(async () => {
   await db.delete(order)
@@ -75,7 +70,7 @@ describe("get-current-orders", () => {
   })
 
   it("refuses a visitor who is not signed in", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
+    signOut()
 
     await expect(executeQuery(currentOrdersQuery)).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
   })

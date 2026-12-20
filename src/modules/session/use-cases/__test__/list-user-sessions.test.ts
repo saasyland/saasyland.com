@@ -2,10 +2,9 @@ import { QueryClient } from "@tanstack/react-query"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -35,10 +34,6 @@ const createSessionRow = ({
   ...overrides,
 })
 
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: ADMIN_USER_ID }))
-}
-
 beforeEach(async () => {
   await db.delete(user)
   await db.insert(user).values([
@@ -64,7 +59,7 @@ describe("list-user-sessions", () => {
         createSessionRow({ id: "expired", overrides: { createdAt: new Date(NOW - 1000), expiresAt: new Date(NOW - 1000) } }),
         createSessionRow({ id: "someone-else", overrides: { userId: OTHER_TARGET_USER_ID } }),
       ])
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID })
 
     await expect(executeQuery(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toStrictEqual([
       {
@@ -94,7 +89,7 @@ describe("list-user-sessions", () => {
 
   it("isolates target users in one cache and reuses a fresh result for the same user", async () => {
     await db.insert(session).values([createSessionRow({ id: "other-target", overrides: { userId: OTHER_TARGET_USER_ID } })])
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID })
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } })
 
     await expect(queryClient.query(listUserSessionsQuery({ userId: TARGET_USER_ID }))).resolves.toEqual([])
@@ -110,7 +105,7 @@ describe("list-user-sessions", () => {
   })
 
   it.each([ROLE_CODES.CUSTOMER, ROLE_CODES.EDITOR])("returns a domain error when the caller's role is %s", async (role) => {
-    signInAs(role)
+    signInAs({ role, userId: ADMIN_USER_ID })
 
     await expect(executeQuery(listUserSessionsQuery({ userId: TARGET_USER_ID }))).rejects.toThrow(ERROR_CODES.FORBIDDEN)
   })

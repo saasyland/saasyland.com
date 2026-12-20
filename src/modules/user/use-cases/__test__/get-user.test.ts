@@ -2,6 +2,7 @@ import { QueryClient } from "@tanstack/react-query"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs } from "~/src/platform/testing/lib/session"
 
 import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
@@ -22,7 +23,7 @@ beforeEach(async () => {
     { email: "admin@example.test", id: ADMIN_USER_ID, name: "Admin", role: ROLE_CODES.ADMIN },
     { email: "grace@example.test", id: TARGET_USER_ID, name: "Grace Hopper", role: ROLE_CODES.CUSTOMER },
   ])
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID }))
+  signInAs({ role: ROLE_CODES.ADMIN, userId: ADMIN_USER_ID })
 })
 afterEach(() => vi.restoreAllMocks())
 

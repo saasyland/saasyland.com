@@ -24,10 +24,6 @@ Every change ships with the tests that prove it, in the same commit, and coverag
 Call it through its exported options, so the test exercises the real middleware, validation and handler. `src/modules/course/use-cases/__test__/course-admin-use-cases.test.ts`:
 
 ```ts
-const signInAs = (role: string): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId: USERS.VISITOR }))
-}
-
 beforeEach(async () => {
   await seedCatalogue()
 })
@@ -38,7 +34,7 @@ afterEach(() => {
 
 describe("getCourses", () => {
   it("lists every course with its lesson count, drafts included", async () => {
-    signInAs(ROLE_CODES.ADMIN)
+    signInAs({ role: ROLE_CODES.ADMIN, userId: USERS.VISITOR })
 
     const page = await executeQuery(getCoursesPageQuery())
 
@@ -52,7 +48,7 @@ describe("getCourses", () => {
 ```
 
 - `executeQuery(options)` and `executeMutation({ options, variables })` from `src/platform/testing/lib/query.ts` run the options in a fresh `QueryClient`.
-- The session comes from `createAuthSessionFixture` in `src/integrations/better-auth/__test__/fixtures/auth.session.fixture.ts`; every permission is tested from the side that must be refused as well (`it("is for staff only")`).
+- `signInAs({ role, userId })` and `signOut()` from `src/platform/testing/lib/session.ts` set the session of the test; every permission is tested from the side that must be refused as well (`it("is for staff only")`).
 - Seed data lives in the module's `__test__/fixtures/`, with its IDs in named objects (`IDS`, `LESSON_IDS`, `USERS`). `seedCatalogue()` deletes the rows it owns and inserts them again through Drizzle, so every test starts from the same state.
 - In the `component` project a server function rejects, because jsdom stands for the browser. Component tests give a route its loader data or mock the `queryFn` and `mutationFn` of the options the component reads.
 

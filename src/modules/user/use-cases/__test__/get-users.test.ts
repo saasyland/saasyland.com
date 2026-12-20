@@ -1,18 +1,13 @@
-import type * as StartServerModule from "@tanstack/react-start/server"
 import { eq } from "drizzle-orm"
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 import * as zod from "zod"
 
 import { insertEach } from "~/src/platform/testing/lib/d1"
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 
-import {
-  createAuthSessionFixture,
-  createMissingAuthSessionResult,
-} from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import type { auth } from "~/src/integrations/better-auth/auth.server"
-import * as authServer from "~/src/integrations/better-auth/auth.server"
+import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -22,19 +17,6 @@ import { USER_STATUS } from "~/src/modules/user/user.constants"
 import { user } from "~/src/modules/user/user.schema"
 import type { User } from "~/src/modules/user/user.types"
 import { getUserStatus } from "~/src/modules/user/user.utils"
-
-const HEADERS = new Headers()
-const USER_ID = "01900000-0000-7000-8000-000000000001"
-
-type AuthApi = typeof auth.api
-
-const getSessionMock = vi.hoisted(() => vi.fn<AuthApi["getSession"]>())
-
-vi.mock(import("@tanstack/react-start/server-only"), () => ({}))
-
-vi.mock(import("@tanstack/react-start/server"), (): Partial<typeof StartServerModule> => ({
-  getRequest: vi.fn(() => new Request("http://127.0.0.1:3000/", { headers: HEADERS })),
-}))
 
 const idsOf = async (input: User["getUsers"]): Promise<string[]> => {
   const { rows } = await executeQuery(getUsersPageQuery(input))
@@ -54,16 +36,16 @@ beforeEach(async () => {
     })),
     table: user,
   })
-  vi.spyOn(authServer.auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
+  signInAs({ role: ROLE_CODES.ADMIN })
 })
-afterEach(() => vi.restoreAllMocks())
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 describe("list-users", () => {
   it("lists users for admins", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.ADMIN, userId: USER_ID }))
+    signInAs({ role: ROLE_CODES.ADMIN })
 
     const result = await executeQuery(getUsersPageQuery())
     expect(result.rows.map((row) => row.id)).toEqual([
@@ -80,32 +62,26 @@ describe("list-users", () => {
     ])
     expect(result.total).toBe(12)
 
-    expect(getSessionMock).toHaveBeenCalledOnce()
+    expect(auth.api.getSession).toHaveBeenCalledOnce()
   })
 
   it("rejects when the caller is not an admin", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.CUSTOMER, userId: USER_ID }))
+    signInAs({ role: ROLE_CODES.CUSTOMER })
 
     await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects an editor", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createAuthSessionFixture({ role: ROLE_CODES.EDITOR, userId: USER_ID }))
+    signInAs({ role: ROLE_CODES.EDITOR })
 
     await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.FORBIDDEN })
   })
 
   it("rejects when the caller is signed out", async () => {
     expect.hasAssertions()
-    getSessionMock.mockReset()
-    vi.spyOn(authServer.auth.api, "getSession").mockImplementation(getSessionMock)
-    getSessionMock.mockResolvedValue(createMissingAuthSessionResult())
+    signOut()
 
     await expect(executeQuery(getUsersPageQuery())).rejects.toMatchObject({ code: ERROR_CODES.UNAUTHORIZED })
   })

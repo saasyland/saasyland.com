@@ -2,12 +2,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test"
 
 import type { PolarProduct } from "~/src/platform/testing/lib/polar"
 import { executeQuery } from "~/src/platform/testing/lib/query"
+import { signInAs, signOut } from "~/src/platform/testing/lib/session"
 import { createPolarOrder, seedPolarCatalogue } from "~/src/platform/testing/mocks/polar"
 import { polarInvoiceUrl } from "~/src/platform/testing/mocks/polar-invoices"
 
-import { createAuthSessionFixture } from "~/src/integrations/better-auth/__test__/fixtures/auth.session.fixture"
 import { ROLE_CODES } from "~/src/integrations/better-auth/auth.roles"
-import { auth } from "~/src/integrations/better-auth/auth.server"
 import { db } from "~/src/integrations/drizzle-orm/drizzle.database"
 
 import { ERROR_CODES } from "~/src/modules/_core/constants/errors"
@@ -32,10 +31,6 @@ const STARTER_KIT: PolarProduct = {
   name: "Starter kit",
   price: { amount: 4900, currency: DEFAULT_CURRENCY_CODE },
   recurringInterval: null,
-}
-
-const signInAs = ({ role = ROLE_CODES.CUSTOMER, userId }: { readonly role?: string; readonly userId: string }): void => {
-  vi.spyOn(auth.api, "getSession").mockResolvedValue(createAuthSessionFixture({ role, userId }))
 }
 
 const placeInPolar = ({ isInvoiceGenerated, orderId }: { readonly isInvoiceGenerated: boolean; readonly orderId: string }): void => {
@@ -97,7 +92,7 @@ describe("get-current-order-invoice", () => {
   })
 
   it("refuses a visitor who is not signed in", async () => {
-    vi.spyOn(auth.api, "getSession").mockResolvedValue(null)
+    signOut()
 
     await expect(executeQuery(currentOrderInvoiceQuery({ orderId: PAID_CORE.id }))).rejects.toMatchObject({
       code: ERROR_CODES.UNAUTHORIZED,

@@ -11,7 +11,7 @@ export const CliRoadmapWorkingOn = (): JSX.Element => {
   const format = useFormatter()
   const { list } = useStackNames()
 
-  const pairs = cliArrivingPairs().map((pair) => list(pair, "conjunction"))
+  const pairs = cliArrivingPairs().map((answers) => list({ answers, type: "conjunction" }))
 
   return <>{t("workingOn", { pairs: format.list(pairs) })}</>
 }

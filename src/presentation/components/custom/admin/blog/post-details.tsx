@@ -30,7 +30,7 @@ export const PostDetails = ({ form, languages }: Readonly<Pick<PostEditorForm, "
           <form.Field name="date">
             {(field) => (
               <LocalizedTextField className="font-mono" field={field} id="post-date" label={t("fields.date")}>
-                <PostFieldError field={field} fieldId="post-date" />
+                <PostFieldError field={field} id="post-date-error" />
               </LocalizedTextField>
             )}
           </form.Field>
@@ -41,7 +41,7 @@ export const PostDetails = ({ form, languages }: Readonly<Pick<PostEditorForm, "
           <form.Field name="image">
             {(field) => (
               <LocalizedTextField className="font-mono" field={field} id="post-image" label={t("fields.image")}>
-                <PostFieldError field={field} fieldId="post-image" />
+                <PostFieldError field={field} id="post-image-error" />
               </LocalizedTextField>
             )}
           </form.Field>

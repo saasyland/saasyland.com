@@ -7,6 +7,7 @@ import { TIME_BUCKET, type TimeBucket } from "~/src/modules/_core/constants/time
 
 import type { TimeSeriesBarsProps } from "~/src/presentation/components/custom/admin/dashboard/time-series-bars"
 import { TimeSeriesChartPending } from "~/src/presentation/components/custom/admin/dashboard/time-series-chart-pending"
+import { TimeSeriesTooltip } from "~/src/presentation/components/custom/admin/dashboard/time-series-tooltip"
 
 const BUCKET_LABELS = {
   [TIME_BUCKET.DAY]: { day: "numeric", year: "numeric" },
@@ -18,14 +19,18 @@ export const TimeSeriesBars = lazyRouteComponent(
   "TimeSeriesBars",
 )
 
-export const TimeSeriesChart = (props: TimeSeriesBarsProps): JSX.Element => {
-  const { bucket, formatValue, label, points, previous } = props
+interface TimeSeriesChartProps extends Omit<TimeSeriesBarsProps, "content"> {
+  readonly formatValue: (value: number) => string
+}
+
+export const TimeSeriesChart = ({ formatValue, ...props }: TimeSeriesChartProps): JSX.Element => {
+  const { bucket, label, points, previous } = props
   const format = useFormatter()
 
   return (
     <figure className="flex flex-col gap-3">
       <Suspense fallback={<TimeSeriesChartPending />}>
-        <TimeSeriesBars {...props} />
+        <TimeSeriesBars content={<TimeSeriesTooltip formatValue={formatValue} />} {...props} />
       </Suspense>
       {previous && (
         <div aria-hidden className="flex flex-wrap items-center gap-x-4 gap-y-1 text-spec text-muted-foreground">

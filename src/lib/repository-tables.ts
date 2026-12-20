@@ -62,10 +62,18 @@ export const tierFeatureRows = (tier: LicenseTier): Row[] =>
     ]),
   )
 
+const lintScopeCell = (scope: LintException["scope"]): Cell => {
+  if (typeof scope === "string") {
+    return { label: `scopes.${scope}`, namespace: LINT_NAMESPACE }
+  }
+
+  return { label: "files", namespace: LINT_NAMESPACE, values: { count: scope.length } }
+}
+
 export const lintExceptionRow = ({ criterion, options, reason, rule, scope }: LintException): Row => [
   { label: `criteria.${criterion}`, namespace: LINT_NAMESPACE },
   rule,
-  { label: `scopes.${scope}`, namespace: LINT_NAMESPACE },
+  lintScopeCell(scope),
   options?.map((option) => JSON.stringify(option)).join(", ") ?? "off",
   { label: `reasons.${reason}`, namespace: LINT_NAMESPACE },
 ]

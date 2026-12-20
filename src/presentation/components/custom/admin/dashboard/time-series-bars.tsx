@@ -1,4 +1,4 @@
-import type { JSX } from "react"
+import type { ComponentProps, JSX } from "react"
 
 import { Bar, CartesianGrid, ComposedChart, Line, XAxis, YAxis } from "recharts"
 import { useFormatter } from "use-intl/react"
@@ -7,8 +7,6 @@ import { TIME_BUCKET, type TimeBucket } from "~/src/modules/_core/constants/time
 import { type TimePoint } from "~/src/modules/_core/utils/time-series"
 
 import { ChartContainer, ChartTooltip } from "~/src/presentation/components/shadcn/chart"
-
-import { TimeSeriesTooltip } from "~/src/presentation/components/custom/admin/dashboard/time-series-tooltip"
 
 const SERIES_KEY = "value"
 
@@ -29,16 +27,15 @@ const BUCKET_TICKS = {
   [TIME_BUCKET.MONTH]: { year: "numeric" },
 } as const satisfies Record<TimeBucket, Intl.DateTimeFormatOptions>
 
-export interface TimeSeriesBarsProps {
+export interface TimeSeriesBarsProps extends Readonly<Required<Pick<ComponentProps<typeof ChartTooltip>, "content">>> {
   readonly bucket: TimeBucket
   readonly formatTick: (value: number) => string
-  readonly formatValue: (value: number) => string
   readonly label: string
   readonly points: readonly TimePoint[]
   readonly previous?: { readonly label: string; readonly points: readonly TimePoint[] }
 }
 
-export const TimeSeriesBars = ({ bucket, formatTick, formatValue, label, points, previous }: TimeSeriesBarsProps): JSX.Element => {
+export const TimeSeriesBars = ({ bucket, content, formatTick, label, points, previous }: TimeSeriesBarsProps): JSX.Element => {
   const format = useFormatter()
   const config = { [PREVIOUS_KEY]: { label: previous?.label }, [SERIES_KEY]: { label } }
   const data = points.map(({ start, value }, index) => ({
@@ -53,7 +50,7 @@ export const TimeSeriesBars = ({ bucket, formatTick, formatValue, label, points,
         <CartesianGrid vertical={false} />
         <XAxis axisLine={false} dataKey="tick" minTickGap={TICK_GAP} tickLine={false} />
         <YAxis axisLine={false} tickFormatter={formatTick} tickLine={false} width="auto" />
-        <ChartTooltip content={<TimeSeriesTooltip formatValue={formatValue} />} cursor={false} />
+        <ChartTooltip content={content} cursor={false} />
         <Bar dataKey={SERIES_KEY} fill="var(--chart-1)" isAnimationActive={false} name={label} radius={BAR_RADIUS} />
         {previous && (
           <Line

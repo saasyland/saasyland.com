@@ -25,7 +25,7 @@ export const PostLocalizedField = ({ form, id, language, text, ...props }: PostL
     <form.Field key={`${text}-${language}`} name={`${text}.${language}`}>
       {(field) => (
         <TextField field={field} id={id} lang={language} {...props}>
-          <PostFieldError field={field} fieldId={id} />
+          <PostFieldError field={field} id={`${id}-error`} />
         </TextField>
       )}
     </form.Field>

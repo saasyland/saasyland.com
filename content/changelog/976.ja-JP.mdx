@@ -1,0 +1,8 @@
+- 追加: `code-style/effect-external-system` は、同期する外部システムとともに `EFFECT_SYSTEMS` に載ったフックでだけエフェクトを許し、元に戻すものがないとエントリーに書かれていない限り、クリーンアップを返すよう求めます。[コンポーネントとスタイリング](/docs/conventions/components)を参照してください。
+- 追加: `code-style/dom-only-refs` は、型が DOM 要素ではないコンポーネントの `useRef` を失敗させます。イベントハンドラーだけが読む値は `src/hooks/` のフックに置きます。[コンポーネントとスタイリング](/docs/conventions/components)を参照してください。
+- 追加: `code-style/no-hand-typed-dom-props` は、`ComponentProps<"div">` のようにレンダリングするものから props の型を取らず、`children`、クラス、DOM 属性を手書きで型付けするコンポーネントを失敗させます。[コンポーネントとスタイリング](/docs/conventions/components)を参照してください。
+- 追加: `code-style/no-pass-through-props` は、コンポーネントがリポジトリの別のコンポーネントへそのまま渡すだけの props と、読者のロケールやセッションのようにどのコンポーネントでもフックから読める値を props として渡すことを失敗させます。[コードスタイル](/docs/conventions/code-style)にこのルールがあります。
+- 変更: `no-restricted-imports` は `src/hooks/` の外での `useEffect`、`useLayoutEffect`、`useInsertionEffect` を拒否し、あらゆる場所で `forwardRef` を拒否します。新しいエフェクトは、同期する外部システムにちなんで名付けたフックに置きます。[コンポーネントとスタイリング](/docs/conventions/components)を参照してください。
+- 変更: `react/no-multi-comp` は、2 つ目のコンポーネントを定義するファイルを失敗させます。shadcn のプリミティブは対象外です。[コンポーネントとスタイリング](/docs/conventions/components)を参照してください。
+- 変更: `code-style/named-arguments` は `satisfies` や `as` で包まれた関数、配列の中の関数、リポジトリ独自の型で型付けした関数も検査します。[コードスタイル](/docs/conventions/code-style)を参照してください。
+- 変更: すべてのファイル、すべてのテスト、またはすべてのプログラムに適用していた 21 個のリントの例外を、それを必要とする種類のファイルまたは個別のファイルだけに絞りました。これで `node/no-sync`、`react/no-danger`、`jsx-a11y/no-autofocus`、`vitest/require-hook` などは、それ以外のすべての場所で新しいコードを検出します。Workers Logs はコンソールのメソッドをイベントのレベルとして記録するので、`no-console` は `console.info` も許可するようになりました。`console.log` は引き続き報告されます。[リントとフォーマット](/docs/testing/lint-and-format#lint-exceptions)には各例外が対象とするファイルの数が載り、ファイル名は `src/platform/lint/exceptions.ts` にあります。
